@@ -1,0 +1,136 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: 'platform-tools'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Core unit tests & i18n check
+        working-directory: core
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :core:testDebugUnitTest :player-core:testDebugUnitTest :core:verifyI18nLiterals --stacktrace
+
+      - name: Core lint
+        working-directory: core
+        run: ./gradlew :core:lintDebug :player-core:lintDebug --stacktrace
+
+      - name: Room schemas unchanged
+        run: |
+          if ! git diff --exit-code -- core/core/schemas; then
+            echo "::error::A Room schema JSON changed without a committed migration."
+            exit 1
+          fi
+
+      - name: Upload core reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core-check-reports
+          path: |
+            core/core/build/reports/tests/**
+            core/core/build/reports/lint-results-*.html
+            core/player-core/build/reports/tests/**
+            core/player-core/build/reports/lint-results-*.html
+          if-no-files-found: warn
+
+  tv:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: 'platform-tools'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: TV unit tests & lint
+        working-directory: tv
+        run: |
+          chmod +x ./gradlew
+          ./gradlew testDebugUnitTest lintDebug --stacktrace
+
+      - name: Upload TV reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tv-check-reports
+          path: |
+            tv/app/build/reports/tests/**
+            tv/app/build/reports/lint-results-*.html
+          if-no-files-found: warn
+
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: 'platform-tools'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Mobile unit tests & lint
+        working-directory: mobile
+        run: |
+          chmod +x ./gradlew
+          ./gradlew testDebugUnitTest lintDebug --stacktrace
+
+      - name: Upload Mobile reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mobile-check-reports
+          path: |
+            mobile/app/build/reports/tests/**
+            mobile/app/build/reports/lint-results-*.html
+          if-no-files-found: warn

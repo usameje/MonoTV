@@ -1,0 +1,24 @@
+# Local & Secrets
+local.properties
+**/local.properties
+*.jks
+*.keystore
+keystore.properties
+worker/.dev.vars
+worker/.wrangler/
+worker/node_modules/
+
+# Gradle & Build
+.gradle/
+**/.gradle/
+build/
+**/build/
+.kotlin/
+**/.kotlin/
+dist/
+
+# IDE & OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

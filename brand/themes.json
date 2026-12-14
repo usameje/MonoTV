@@ -1,0 +1,38 @@
+[
+  {
+    "theme": "Midnight",
+    "slug": "midnight",
+    "background": "#0F1222",
+    "accent": "#8B9BFF"
+  },
+  {
+    "theme": "Graphite",
+    "slug": "graphite",
+    "background": "#17181B",
+    "accent": "#A3A8B3"
+  },
+  {
+    "theme": "Violet",
+    "slug": "violet",
+    "background": "#1A1226",
+    "accent": "#B794F6"
+  },
+  {
+    "theme": "Emerald",
+    "slug": "emerald",
+    "background": "#0D1A15",
+    "accent": "#3DDC97"
+  },
+  {
+    "theme": "Amber",
+    "slug": "amber",
+    "background": "#1C150C",
+    "accent": "#F5B23D"
+  },
+  {
+    "theme": "Rose",
+    "slug": "rose",
+    "background": "#1F1017",
+    "accent": "#FF7AA8"
+  }
+]

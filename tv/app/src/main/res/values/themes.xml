@@ -1,0 +1,25 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!--
+      Activity window theme. The real UI is pure Jetpack Compose (tv-material3); this framework
+      theme only governs the launch window before Compose draws, so we keep it minimal and paint the
+      window the brand background to avoid a flash. App default theme is AMOLED dark.
+    -->
+    <style name="Theme.OwnTV" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/owntv_window_bg</item>
+        <item name="android:statusBarColor">@color/owntv_window_bg</item>
+        <item name="android:navigationBarColor">@color/owntv_window_bg</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+
+    <!--
+      Launch theme for MonoTV. MainActivity starts in Theme.OwnTV.Starting.Eggshell and switches to
+      Theme.OwnTV via postSplashScreenTheme once Compose draws.
+    -->
+    <style name="Theme.OwnTV.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/owntv_window_bg</item>
+        <item name="postSplashScreenTheme">@style/Theme.OwnTV</item>
+    </style>
+    <style name="Theme.OwnTV.Starting.Eggshell">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    </style>
+</resources>

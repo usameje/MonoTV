@@ -1,0 +1,93 @@
+# MonoTV Roadmap
+
+> **Status Legend:** `⬜ غير منجز` | `🟡 قيد التنفيذ` | `✅ منجز`
+>
+> **Agent Workflow Rules:**
+> 1. Follow `AGENTS.md`: one small step per session, plan first and wait for the owner's OK, build and report. The owner updates a task's badge below to `✅ منجز` when the whole task is done.
+> 2. Never edit `core/` unless the prompt's **"Allowed in `core/`"** section says so, and then only for what it lists. MonoTV keeps the OwnTV engine (`core/`) and changes the apps on top of it.
+>    MonoTV (`tv/`) and MonoTV Mobile (`mobile/`) are **one product**: same screens, same look, same behaviour, adapted to each screen size. Shared UI code lives in `ui-shared/` (created in Task 08).
+> 3. For every task in Phases 4, 5 and 6, read [docs/ui-refactor-guide.md](./docs/ui-refactor-guide.md) first. Its rules win over anything you would otherwise do.
+> 4. **Design gate:** tasks marked 🎨 must not start until an approved mockup exists in `docs/design/` for that screen. If it is missing, stop and say so.
+> 5. TV tasks end with a test on the Fire TV using the remote only; mobile tasks end with a test on a phone in portrait and landscape.
+
+## Versioning
+
+The code is not on GitHub yet, so MonoTV starts fresh: everything before the new interface is a `0.x` release, and **`v1.0.0` is the first stable release with the new UI on TV and mobile**.
+
+| بعد المرحلة | الإصدار |
+| :-- | :-: |
+| Phase 0 — جاهزية النشر وأول رفع للكود | `v0.1.0` |
+| Phase 1 — الهوية والتصليحات | `v0.2.0` |
+| Phase 2 — الأداء | `v0.3.0` |
+| Phase 3 — تقييمات IMDb والفلترة | `v0.4.0` |
+| Phase 4 — واجهة التلفزيون الجديدة (خلف المفتاح) | `v0.5.x` |
+| Phase 5 — واجهة الموبايل الجديدة (خلف المفتاح) | `v0.6.x` |
+| Phase 6 — التحويل والإصدار | **`v1.0.0`** |
+
+- Fixes between phases bump the patch number (`v0.5.1`, `v0.5.2`, …).
+- Publish `0.x` versions as normal GitHub Releases, **not** pre-releases: the in-app updater skips pre-releases.
+- `versionCode = MAJOR*10000 + MINOR*100 + PATCH` keeps working (`v0.1.0` → `100`, `v1.0.0` → `10000`), so every update installs over the previous one.
+
+## Phase 0 — Public-Ready Baseline
+
+> MonoTV is used by other people with their own sources. It must cost nothing to run, need no support, and depend on no service that belongs to someone else.
+
+| # | الميزة / التحسين | ملف البرومبت | يعتمد على | الحالة |
+| :-: | :--- | :--- | :-: | :-: |
+| 00 | تجهيز أول نسخة عامة: الإصدار 0.1.0، بدون Worker مشترك، مفاتيح TMDB وOpenSubtitles من المستخدم، فك الاعتماد على خدمات OwnTV، README | [00-public-baseline.md](./docs/prompts/00-public-baseline.md) | — | ✅ منجز |
+
+## Phase 1 — Branding & Quick Fixes
+
+| # | الميزة / التحسين | ملف البرومبت | يعتمد على | الحالة |
+| :-: | :--- | :--- | :-: | :-: |
+| 01 | تركيب اللوغو النهائي: أيقونة وبانر ثابتين للـ launcher، ولوغو جوّا التطبيق بلون الثيم، وحذف منتقي الأيقونات الميت | [01-logo-firetv-banners.md](./docs/prompts/01-logo-firetv-banners.md) | — | ✅ منجز |
+| 02 | تنظيف شاشة الـ About وتحديث النصوص والاعتمادات | [02-about-screen-cleanup.md](./docs/prompts/02-about-screen-cleanup.md) | — | ⬜ غير منجز |
+
+## Phase 2 — Foundations: Audits & Performance
+
+| # | الميزة / التحسين | ملف البرومبت | يعتمد على | الحالة |
+| :-: | :--- | :--- | :-: | :-: |
+| 04a | تقرير أداء للأجهزة الضعيفة (بدون تعديل) | [04a-performance-audit.md](./docs/prompts/04a-performance-audit.md) | — | ⬜ غير منجز |
+| 04b | تنفيذ أهم تحسينات الأداء من التقرير | [04b-performance-fixes.md](./docs/prompts/04b-performance-fixes.md) | 04a | ⬜ غير منجز |
+| 07 | تقرير بنية الواجهة: فصل الواجهة عن المنطق (بدون تعديل) | [07-ui-architecture-audit.md](./docs/prompts/07-ui-architecture-audit.md) | — | ⬜ غير منجز |
+
+## Phase 3 — IMDb Ratings & Filtering
+
+| # | الميزة / التحسين | ملف البرومبت | يعتمد على | الحالة |
+| :-: | :--- | :--- | :-: | :-: |
+| 05 | دمج تقييمات IMDb محلياً (Zero-RAM Streaming + SQLite) مع شارة مونوكروم | [05-imdb-local-ratings.md](./docs/prompts/05-imdb-local-ratings.md) | — | ⬜ غير منجز |
+| 06 | فلترة وترتيب الأفلام والمسلسلات حسب التقييم عبر SQLite | [06-rating-filter-sort.md](./docs/prompts/06-rating-filter-sort.md) | 05 | ⬜ غير منجز |
+
+## Phase 4 — UI Refactor on TV (Google TV–style experience)
+
+> MonoTV gets its **own Google TV–style experience**, not OwnTV's look: new navigation (top tabs instead of the side dock), new design system and new screens, on top of the OwnTV engine. Existing screens are **restyled in place** (they already have the right structure: Home has a hero and rows, Search uses FTS). Only the new top-tab navigation shell is built next to the old dock, behind a setting (`New interface`, off by default), until the cutover in Phase 6.
+
+| # | الميزة / التحسين | ملف البرومبت | يعتمد على | الحالة |
+| :-: | :--- | :--- | :-: | :-: |
+| 08 | أساس التصميم المشترك `ui-shared/` للتلفزيون والموبايل، ومكوّنات التلفزيون ونظام الفوكس | [08-design-system-components.md](./docs/prompts/08-design-system-components.md) | 04b, 07 | ⬜ غير منجز |
+| 09 | 🎨 هيكل التنقل الجديد بتبويبات علوية (جنب الـ Dock الحالي، خلف مفتاح) | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 08 | ⬜ غير منجز |
+| 10 | 🎨 تطوير الشاشة الرئيسية الحالية لتصير "For you" | [10-home-for-you.md](./docs/prompts/10-home-for-you.md) | 06, 09 | ⬜ غير منجز |
+| 11 | 🎨 صفحة تفاصيل الفيلم والمسلسل | [11-details-screen.md](./docs/prompts/11-details-screen.md) | 09 | ⬜ غير منجز |
+| 12 | 🎨 تصفح الأفلام والمسلسلات مع الفلاتر | [12-movies-series-browse.md](./docs/prompts/12-movies-series-browse.md) | 06, 11 | ⬜ غير منجز |
+| 13 | 🎨 البث المباشر: شبكة الـ EPG وقائمة القنوات فوق المشغّل بالشكل الجديد | [13-live-tv-epg.md](./docs/prompts/13-live-tv-epg.md) | 09 | ⬜ غير منجز |
+| 14 | 🎨 البحث الشامل | [14-search.md](./docs/prompts/14-search.md) | 09 | ⬜ غير منجز |
+| 15 | 🎨 الإعدادات والبروفايلات وشاشة About بالشكل الجديد | [15-settings-profiles.md](./docs/prompts/15-settings-profiles.md) | 09 | ⬜ غير منجز |
+
+## Phase 5 — Mobile App (same experience on phone sizes)
+
+> Each task brings the matching TV screens to MonoTV Mobile with the same data, ViewModels and behaviour, adapted for touch, portrait and landscape.
+
+| # | الميزة / التحسين | ملف البرومبت | يعتمد على | الحالة |
+| :-: | :--- | :--- | :-: | :-: |
+| 18 | 🎨 مكوّنات الموبايل وهيكل التنقل السفلي الجديد والشاشة الرئيسية | [18-mobile-shell-home.md](./docs/prompts/18-mobile-shell-home.md) | 08, 09, 10 | ⬜ غير منجز |
+| 19 | 🎨 صفحة التفاصيل وتصفح الأفلام والمسلسلات على الموبايل | [19-mobile-details-browse.md](./docs/prompts/19-mobile-details-browse.md) | 11, 12, 18 | ⬜ غير منجز |
+| 20 | 🎨 البث المباشر والمشغّل على الموبايل (قائمة بالطول، EPG بالعرض) | [20-mobile-live-player.md](./docs/prompts/20-mobile-live-player.md) | 13, 18 | ⬜ غير منجز |
+| 21 | 🎨 البحث والإعدادات والبروفايلات على الموبايل | [21-mobile-search-settings.md](./docs/prompts/21-mobile-search-settings.md) | 14, 15, 18 | ⬜ غير منجز |
+
+## Phase 6 — Cutover & Release
+
+| # | الميزة / التحسين | ملف البرومبت | يعتمد على | الحالة |
+| :-: | :--- | :--- | :-: | :-: |
+| 16 | اعتماد هيكل التنقل الجديد على التلفزيون وحذف الـ Dock القديم | [16-cutover-remove-old-ui.md](./docs/prompts/16-cutover-remove-old-ui.md) | 10–15 | ⬜ غير منجز |
+| 22 | اعتماد هيكل التنقل الجديد على الموبايل وحذف القديم | [22-mobile-cutover.md](./docs/prompts/22-mobile-cutover.md) | 18–21 | ⬜ غير منجز |
+| 17 | فحص أداء نهائي وإصدار v1.0.0 للتطبيقين | [17-final-performance-release.md](./docs/prompts/17-final-performance-release.md) | 16, 22 | ⬜ غير منجز |

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launch-window background. Matches Midnight (#0F1222) so cold start is seamless. -->
+    <color name="owntv_window_bg">#0F1222</color>
+</resources>

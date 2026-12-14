@@ -1,0 +1,47 @@
+pluginManagement {
+    repositories {
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        // A libmpv built on this PC (OwnTV_libmpv's buildscripts/wsl_build.sh), only while
+        // the build command carries -Powntv.libmpvLocalRepo=<folder> (never a file) — core's :player-core then asks
+        // for version "local". Core's settings carry the same lines.
+        providers.gradleProperty("owntv.libmpvLocalRepo").orNull?.let { dir ->
+            maven {
+                name = "LocalLibmpv"
+                url = uri(file(dir))
+                content { includeVersion("tv.own.owntv", "libmpv", "local") }
+            }
+        }
+        google()
+        mavenCentral()
+        // Local vendored Maven mirror of tv.own.owntv:libmpv (pinned version, no upstream dependency).
+        maven {
+            name = "MonoTVLocalMaven"
+            url = uri(file("../libs/maven"))
+            content { includeModule("tv.own.owntv", "libmpv") }
+        }
+    }
+}
+
+// Nested monorepo: always build against local ../core source.
+includeBuild("../core")
+
+rootProject.name = "MonoTVMobile"
+include(":app")
+// Records the baseline profile against :app. Never built by CI — recording needs a real device.
+include(":baselineprofile")
