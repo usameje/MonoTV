@@ -91,3 +91,11 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 16 | اعتماد هيكل التنقل الجديد على التلفزيون وحذف الـ Dock القديم | [16-cutover-remove-old-ui.md](./docs/prompts/16-cutover-remove-old-ui.md) | 10–15 | ⬜ غير منجز |
 | 22 | اعتماد هيكل التنقل الجديد على الموبايل وحذف القديم | [22-mobile-cutover.md](./docs/prompts/22-mobile-cutover.md) | 18–21 | ⬜ غير منجز |
 | 17 | فحص أداء نهائي وإصدار v1.0.0 للتطبيقين | [17-final-performance-release.md](./docs/prompts/17-final-performance-release.md) | 16, 22 | ⬜ غير منجز |
+
+## Maintenance backlog
+
+| البند | الحالة |
+| :--- | :-: |
+| Every 4–6 months: run the builds with `--warning-mode all`, write a short report of deprecations (Gradle 10 features, `allNetworks`, library warnings) and fix the worthwhile ones in small steps. | ⬜ غير منجز |
+| CI: skip `ci.yml` runs when only `docs/**` or `*.md` files change (`paths-ignore`). | ⬜ غير منجز |
+| Backup file: rename `owntv-backup.own` to a MonoTV name, while still reading old `owntv-backup` files. | ⬜ غير منجز |
