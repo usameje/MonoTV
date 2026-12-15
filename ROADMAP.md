@@ -64,7 +64,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | :-: | :--- | :--- | :-: | :-: |
 | 08 | أساس التصميم المشترك `ui-shared/` للتلفزيون والموبايل، ومكوّنات التلفزيون ونظام الفوكس | [08-design-system-components.md](./docs/prompts/08-design-system-components.md) | 07 | ⬜ غير منجز |
 | 09 | 🎨 هيكل التنقل الجديد بتبويبات علوية (جنب الـ Dock الحالي، خلف مفتاح) | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 08 | ⬜ غير منجز |
-| 10 | 🎨 تطوير الشاشة الرئيسية الحالية لتصير "For you" | [10-home-for-you.md](./docs/prompts/10-home-for-you.md) | 06, 09 | ⬜ غير منجز |
+| 10 | 🎨 تطوير الشاشة الرئيسية الحالية لتصير "For you" | [10-home-for-you.md](./docs/prompts/10-home-for-you.md) | 09 | ⬜ غير منجز |
 | 11 | 🎨 صفحة تفاصيل الفيلم والمسلسل | [11-details-screen.md](./docs/prompts/11-details-screen.md) | 09 | ⬜ غير منجز |
 | 12 | 🎨 تصفح الأفلام والمسلسلات مع الفلاتر | [12-movies-series-browse.md](./docs/prompts/12-movies-series-browse.md) | 06, 11 | ⬜ غير منجز |
 | 13 | 🎨 البث المباشر: شبكة الـ EPG وقائمة القنوات فوق المشغّل بالشكل الجديد | [13-live-tv-epg.md](./docs/prompts/13-live-tv-epg.md) | 09 | ⬜ غير منجز |
