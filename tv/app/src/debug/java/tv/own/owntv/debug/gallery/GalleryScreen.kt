@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -34,10 +35,13 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.ChannelCard
 import tv.own.owntv.ui.components.mono.ChannelSkeleton
 import tv.own.owntv.ui.components.mono.ContentRow
+import tv.own.owntv.ui.components.mono.EmptyState
+import tv.own.owntv.ui.components.mono.ErrorState
 import tv.own.owntv.ui.components.mono.LandscapeCard
 import tv.own.owntv.ui.components.mono.LandscapeSkeleton
 import tv.own.owntv.ui.components.mono.PillButton
@@ -114,14 +118,14 @@ fun GalleryScreen(start: GalleryStart = GalleryStart()) {
     }
     val firstCard = remember { FocusRequester() }
     val ready = images != null
-    val pageButton = remember { FocusRequester() }
+    val retry = remember { FocusRequester() }
     LaunchedEffect(ready, states) {
         if (ready && !states) {
             delay(200)
             runCatching { firstCard.requestFocus() }
         } else if (ready) {
             delay(200)
-            runCatching { pageButton.requestFocus() }
+            runCatching { retry.requestFocus() }
         }
     }
     val direction = if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
@@ -139,11 +143,7 @@ fun GalleryScreen(start: GalleryStart = GalleryStart()) {
                             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                         ) {
                             item(key = "page") {
-                                PillButton(
-                                    if (states) "Home page" else "States page",
-                                    { states = !states },
-                                    Modifier.focusRequester(pageButton),
-                                )
+                                PillButton(if (states) "Home page" else "States page", { states = !states })
                             }
                             item(key = "dark") { PillButton(if (dark) "Dark" else "Light", { dark = !dark }) }
                             item(key = "direction") { PillButton(if (rtl) "RTL" else "LTR", { rtl = !rtl }) }
@@ -159,6 +159,7 @@ fun GalleryScreen(start: GalleryStart = GalleryStart()) {
                         contentPadding = PaddingValues(vertical = spacing.tvSafeVertical),
                         verticalArrangement = Arrangement.spacedBy(spacing.sm),
                     ) {
+                        item(key = "states") { States(rtl, retry) }
                         item(key = "skeletons") { Skeletons() }
                         controls()
                     }
@@ -267,5 +268,25 @@ private fun SkeletonRow(count: Int, card: @Composable () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(spacing.lg),
     ) {
         repeat(count) { card() }
+    }
+}
+
+/** An empty and a failed screen, side by side. */
+@Composable
+private fun States(rtl: Boolean, retry: FocusRequester) {
+    Row(Modifier.fillMaxWidth()) {
+        EmptyState(
+            title = if (rtl) "لا توجد مفضلة بعد" else "No favourites yet",
+            message = if (rtl) "اضغط مطولًا على أي عنوان لإضافته" else "Hold OK on a title to add it here",
+            modifier = Modifier.weight(1f),
+            icon = OwnTVIcon.FAVORITE,
+        )
+        ErrorState(
+            title = if (rtl) "تعذر تحميل القنوات" else "Could not load channels",
+            message = if (rtl) "تحقق من الاتصال بالشبكة" else "Check the network connection",
+            modifier = Modifier.weight(1f),
+            retryLabel = if (rtl) "إعادة المحاولة" else "Retry",
+            buttonModifier = Modifier.focusRequester(retry),
+        )
     }
 }
