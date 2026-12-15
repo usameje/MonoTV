@@ -13,6 +13,8 @@ object CardSizes {
     val landscapeHeight = 126.dp
     val channelWidth = 176.dp
     val channelHeight = 156.dp
+    val channelLogoWidth = 96.dp
+    val channelLogoHeight = 52.dp
 
     /** How much a focused card grows. The gap to its caption and its row's padding must cover it. */
     const val FOCUS_SCALE = 1.06f

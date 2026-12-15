@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -16,7 +17,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.components.ChannelLogoTile
@@ -46,28 +46,28 @@ fun ChannelCard(
         onLongClick = onLongClick,
     ) { focused ->
         Column(Modifier.fillMaxSize().padding(spacing.md), horizontalAlignment = Alignment.CenterHorizontally) {
-            ChannelLogoTile(
-                logoUrl = logo,
-                // Rounded, for the plate the tile puts behind a logo that would not show.
-                modifier = Modifier.fillMaxWidth().weight(1f).clip(MonoThemeTokens.shapes.small),
-                fill = Color.Transparent,
-                surface = colors.surface,
-            ) {
-                MonoText(name.take(1), style = typography.title, color = colors.onSurfaceMuted, maxLines = 1)
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                ChannelLogoTile(
+                    logoUrl = logo,
+                    // Kept small, for the plate the tile puts behind a logo that would not show.
+                    modifier = Modifier
+                        .size(CardSizes.channelLogoWidth, CardSizes.channelLogoHeight)
+                        .clip(MonoThemeTokens.shapes.small),
+                    imageModifier = Modifier.fillMaxSize().padding(spacing.xs),
+                    fill = Color.Transparent,
+                    surface = colors.surface,
+                ) {
+                    MonoText(name.take(1), style = typography.title, color = colors.onSurfaceMuted, maxLines = 1)
+                }
             }
             Spacer(Modifier.height(spacing.xs))
-            MonoText(
-                name,
-                style = typography.label,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            MonoText(
+            TitleText(name, focused, typography.label, colors.onBackground, centered = true)
+            TitleText(
                 programme.orEmpty(),
-                style = typography.label,
-                color = if (focused) colors.onBackground else colors.onSurfaceMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                focused,
+                typography.label,
+                if (focused) colors.onBackground else colors.onSurfaceMuted,
+                centered = true,
             )
             Spacer(Modifier.height(spacing.sm))
             ProgressBar(progress, colors.surfaceVariant, colors.accent)
