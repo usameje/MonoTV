@@ -59,6 +59,7 @@ Borrow **patterns**, never **branding**: no Google logos, colours, fonts, icons 
 - Ratings use the monochrome IMDb/TMDB badges from Task 05; no star icons.
 - Empty, loading and error states are designed for every screen (skeleton cards while loading, a clear message plus Retry on error).
 - Text from providers can be Arabic or English: use `TextDirection.Content` and let titles truncate with an ellipsis.
+- **TV text (`MonoText`, never `androidx.tv.material3.Text`):** New TV components and restyled TV screens must not use `androidx.tv.material3.Text`, because it wraps text in `CompositingStrategy.Offscreen` and clips Readex Pro Arabic descenders. Task `08c` adds `MonoText` built on `BasicText`, and all new TV components use it.
 
 ## Design gate
 Tasks marked 🎨 need an approved mockup in `docs/design/<task-number>-<screen>.png` (TV) or `docs/design/<task-number>-<screen>-mobile.png` (mobile), or `.pdf`. Mobile tasks may also follow the approved TV mockup of the same screen plus the Mobile adaptation rules above when no mobile mockup exists. Match its layout, sizes and spacing. If something in the mockup is impossible or would break the performance budget, stop and report it instead of improvising.

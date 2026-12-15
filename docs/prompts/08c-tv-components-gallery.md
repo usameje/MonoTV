@@ -24,13 +24,17 @@ Task `08` is done (`ui-shared/` tokens, themes, and font are wired into `tv/` an
 - **RatingBadge:** Does not exist yet; built in `ui-shared/` here in `08c` and reused by Task `05`.
 
 ## Step 2: TV components (in `tv/`, package `tv.own.owntv.ui.components.mono`)
-Stateless composables with previews, built on `ui-shared/` tokens and TV scaling:
-1. `FocusableCard`: the shared focus treatment (`graphicsLayer` scale + accent border via `drawWithCache`).
-2. `PosterCard` (2:3) and `LandscapeCard` (16:9) with title, year and rating badge; skeleton state.
-3. `ChannelCard`: logo, channel name, current programme and progress bar.
-4. `ContentRow`: titled `LazyRow` with stable keys, focus restore and a trailing "See all" card.
-5. `BackdropHero`: static backdrop with a gradient scrim, title (or TMDB title logo), metadata line, primary and secondary pill buttons; debounced image changes.
-6. `PillButton`, `TabBar`, `EmptyState`, `ErrorState`.
+Stateless composables with previews, built on `ui-shared/` tokens and TV scaling.
+
+> **Text rule:** New TV components must **not** use `androidx.tv.material3.Text` — it unconditionally appends `CompositingStrategy.Offscreen`, which hard-clips Readex Pro Arabic descenders (dots under final `ي`, bowls of `ج`/`ح`/`ع`/`م`) and shadows at `0.250 em` below the baseline. Build `MonoText` on `androidx.compose.foundation.text.BasicText` (`overflow = TextOverflow.Visible`) and use `MonoText` in every new TV component.
+
+1. `MonoText`: `BasicText` wrapper wired to `MonoTheme` typography and colors, `TextOverflow.Visible` by default, used by all new TV components.
+2. `FocusableCard`: the shared focus treatment (`graphicsLayer` scale + accent border via `drawWithCache`).
+3. `PosterCard` (2:3) and `LandscapeCard` (16:9) with title, year and rating badge; skeleton state.
+4. `ChannelCard`: logo, channel name, current programme and progress bar.
+5. `ContentRow`: titled `LazyRow` with stable keys, focus restore and a trailing "See all" card.
+6. `BackdropHero`: static backdrop with a gradient scrim, title (or TMDB title logo), metadata line, primary and secondary pill buttons; debounced image changes.
+7. `PillButton`, `TabBar`, `EmptyState`, `ErrorState`.
 
 Mobile components are built in Task 18, on the same tokens.
 
