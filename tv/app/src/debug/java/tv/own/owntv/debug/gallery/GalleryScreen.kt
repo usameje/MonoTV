@@ -22,7 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -119,7 +118,7 @@ fun GalleryScreen() {
                     }
                     item(key = "controls") {
                         LazyRow(
-                            modifier = Modifier.focusRestorer().focusGroup(),
+                            modifier = Modifier.focusGroup(),
                             contentPadding = PaddingValues(horizontal = spacing.tvSafeHorizontal, vertical = spacing.xs),
                             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                         ) {

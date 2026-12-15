@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -47,7 +48,8 @@ fun ChannelCard(
         Column(Modifier.fillMaxSize().padding(spacing.md), horizontalAlignment = Alignment.CenterHorizontally) {
             ChannelLogoTile(
                 logoUrl = logo,
-                modifier = Modifier.fillMaxWidth().weight(1f),
+                // Rounded, for the plate the tile puts behind a logo that would not show.
+                modifier = Modifier.fillMaxWidth().weight(1f).clip(MonoThemeTokens.shapes.small),
                 fill = Color.Transparent,
                 surface = colors.surface,
             ) {
