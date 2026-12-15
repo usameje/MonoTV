@@ -8,13 +8,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -44,7 +44,7 @@ fun ChannelCard(
         modifier = modifier,
         onLongClick = onLongClick,
     ) { focused ->
-        Column(Modifier.fillMaxSize().padding(spacing.md)) {
+        Column(Modifier.fillMaxSize().padding(spacing.md), horizontalAlignment = Alignment.CenterHorizontally) {
             ChannelLogoTile(
                 logoUrl = logo,
                 modifier = Modifier.fillMaxWidth().weight(1f),
@@ -56,20 +56,16 @@ fun ChannelCard(
             Spacer(Modifier.height(spacing.xs))
             MonoText(
                 name,
-                Modifier.fillMaxWidth(),
                 style = typography.label,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
             )
             MonoText(
                 programme.orEmpty(),
-                Modifier.fillMaxWidth(),
                 style = typography.label,
                 color = if (focused) colors.onBackground else colors.onSurfaceMuted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(spacing.sm))
             ProgressBar(progress, colors.surfaceVariant, colors.accent)

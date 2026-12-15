@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
@@ -66,7 +65,6 @@ internal fun MediaCard(
             Spacer(Modifier.height(spacing.md))
             MonoText(
                 title,
-                Modifier.fillMaxWidth(),
                 style = style,
                 color = if (focused) colors.onBackground else colors.onSurfaceMuted,
                 maxLines = 1,

@@ -52,7 +52,7 @@ fun <T> ContentRow(
     Column(modifier.fillMaxWidth()) {
         MonoText(
             title,
-            Modifier.fillMaxWidth().padding(horizontal = spacing.tvSafeHorizontal),
+            Modifier.padding(horizontal = spacing.tvSafeHorizontal),
             style = MonoThemeTokens.typography.heading,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -70,7 +70,6 @@ fun <T> ContentRow(
                         Box(Modifier.fillMaxSize().padding(spacing.sm), contentAlignment = Alignment.Center) {
                             MonoText(
                                 seeAll.label,
-                                Modifier.fillMaxWidth(),
                                 style = MonoThemeTokens.typography.label,
                                 textAlign = TextAlign.Center,
                             )
