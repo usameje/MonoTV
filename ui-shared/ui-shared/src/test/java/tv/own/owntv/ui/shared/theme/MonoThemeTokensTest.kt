@@ -90,6 +90,29 @@ class MonoThemeTokensTest {
         assertEquals(14f, MonoType.Mobile.label.fontSize.value)
     }
 
+    @Test
+    fun everyTypographySlotClearsReadexProArabicBounds() {
+        val slots = listOf(
+            "Tv.display" to MonoType.Tv.display,
+            "Tv.title" to MonoType.Tv.title,
+            "Tv.heading" to MonoType.Tv.heading,
+            "Tv.body" to MonoType.Tv.body,
+            "Tv.label" to MonoType.Tv.label,
+            "Mobile.display" to MonoType.Mobile.display,
+            "Mobile.title" to MonoType.Mobile.title,
+            "Mobile.heading" to MonoType.Mobile.heading,
+            "Mobile.body" to MonoType.Mobile.body,
+            "Mobile.label" to MonoType.Mobile.label,
+        )
+        for ((name, style) in slots) {
+            val ratio = style.lineHeight.value / style.fontSize.value
+            assertTrue(
+                "$name lineHeight/fontSize ratio %.4f < 1.473".format(ratio),
+                ratio >= 1.473f,
+            )
+        }
+    }
+
     private fun parseHex(hex: String): Color {
         val raw = hex.trim().removePrefix("#")
         return Color(0xFF000000L or raw.toLong(16))

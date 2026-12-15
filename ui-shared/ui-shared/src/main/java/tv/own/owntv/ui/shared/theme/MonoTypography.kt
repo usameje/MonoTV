@@ -53,31 +53,31 @@ object MonoType {
             fontFamily = ReadexProFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 40.sp,
-            lineHeight = 48.sp,
+            lineHeight = 60.sp,
         ),
         title = TextStyle(
             fontFamily = ReadexProFontFamily,
             fontWeight = FontWeight.SemiBold,
             fontSize = 28.sp,
-            lineHeight = 36.sp,
+            lineHeight = 42.sp,
         ),
         heading = TextStyle(
             fontFamily = ReadexProFontFamily,
             fontWeight = FontWeight.SemiBold,
             fontSize = 22.sp,
-            lineHeight = 28.sp,
+            lineHeight = 34.sp,
         ),
         body = TextStyle(
             fontFamily = ReadexProFontFamily,
             fontWeight = FontWeight.Normal,
             fontSize = 18.sp,
-            lineHeight = 24.sp,
+            lineHeight = 28.sp,
         ),
         label = TextStyle(
             fontFamily = ReadexProFontFamily,
             fontWeight = FontWeight.Medium,
             fontSize = 16.sp,
-            lineHeight = 20.sp,
+            lineHeight = 24.sp,
         ),
     )
 
@@ -86,31 +86,31 @@ object MonoType {
             fontFamily = ReadexProFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 28.sp,
-            lineHeight = 36.sp,
+            lineHeight = 42.sp,
         ),
         title = TextStyle(
             fontFamily = ReadexProFontFamily,
             fontWeight = FontWeight.SemiBold,
             fontSize = 22.sp,
-            lineHeight = 28.sp,
+            lineHeight = 34.sp,
         ),
         heading = TextStyle(
             fontFamily = ReadexProFontFamily,
             fontWeight = FontWeight.SemiBold,
             fontSize = 18.sp,
-            lineHeight = 24.sp,
+            lineHeight = 28.sp,
         ),
         body = TextStyle(
             fontFamily = ReadexProFontFamily,
             fontWeight = FontWeight.Normal,
             fontSize = 16.sp,
-            lineHeight = 22.sp,
+            lineHeight = 24.sp,
         ),
         label = TextStyle(
             fontFamily = ReadexProFontFamily,
             fontWeight = FontWeight.Medium,
             fontSize = 14.sp,
-            lineHeight = 18.sp,
+            lineHeight = 22.sp,
         ),
     )
 }
