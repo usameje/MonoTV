@@ -34,6 +34,7 @@ import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.ProgressDao
 import tv.own.owntv.core.database.dao.SeriesDao
 import tv.own.owntv.core.database.dao.SourceDao
+import tv.own.owntv.core.database.dao.TrendingDao
 import tv.own.owntv.core.database.dao.resolveExistingProfileId
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.WatchHistoryEntity
@@ -77,6 +78,7 @@ class HomeViewModel(
     private val progressDao: ProgressDao,
     private val channelDao: ChannelDao,
     private val categoryDao: CategoryDao,
+    private val trendingDao: TrendingDao,
     private val customize: CustomizationStore,
     libraryLoading: LibraryLoading,
 ) : ViewModel() {
@@ -125,6 +127,10 @@ class HomeViewModel(
         // the rows may show. drop(1): the first load is asked for above.
         viewModelScope.launch {
             customize.sealedCategoryKeys(settings.activeProfileId).drop(1).collect { reloads.tryEmit(Unit) }
+        }
+        // Reload if background Trending refresh replaces snapshots while Home is open.
+        viewModelScope.launch {
+            trendingDao.observeAllItems().drop(1).collect { reloads.tryEmit(Unit) }
         }
         // A film or show gaining or losing a resume point — one watched on another device and brought
         // over by a local sync above all — changes Keep watching while Home is on screen. Keyed on

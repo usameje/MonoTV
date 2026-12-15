@@ -322,7 +322,7 @@
     <string name="settings_shared">Shared</string>
     <string name="settings_open_subtitles_access_priority">Leave both blank for MonoTV’s shared Worker. A custom Worker URL takes priority over a direct API key. Account sessions remain profile-specific.</string>
     <string name="settings_remove_custom_access">Remove custom access</string>
-    <!-- Translators: All three allowance windows on ONE line, e.g. "3/40 min - 150/150 hr - 399/400 day".
+    <!-- Translators: All three allowance windows on ONE line, e.g. "600/600 min - 6000/6000 hr - 50000/50000 day".
          Keep it short: it shares a row with its label on a TV screen. Not a plural - the numbers are
          ratios, and every locale shows the same three fixed windows. -->
     <!-- Translators: InfoRow label for the user's own TMDB API key, shown masked. -->
