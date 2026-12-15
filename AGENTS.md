@@ -6,19 +6,20 @@ MonoTV is an IPTV player for Android TV / Fire TV (`tv/`) and phones (`mobile/`)
 
 ## How every session works
 1. **One small step per session.** The owner names the task and the step (for example "Task 00, step 2"). Do that step only, even if you see other things to fix. Write other problems you notice in your final report instead of fixing them.
-2. **Plan first, then wait.** Before editing anything, reply with:
+2. **Report before change:** before planning any fix or feature, first give a short read-only report of how the current code handles that area: the files, the data flow, where the logic lives, and what else depends on it (DB, search, sync, backups, both TV and mobile). Do not propose a plan in the same step unless the prompt asks for it. Wait for the owner's OK before planning, and again before editing.
+3. **Plan first, then wait.** Before editing anything, reply with:
    - the files you will change, add or delete,
    - what changes in each, in one line,
    - anything unclear or risky.
    Then stop and wait for the owner's "OK". Do not edit before that.
-3. **Edit only the planned files.** If you find you need another file, stop and ask.
-4. **Build and check:** after the edits, run the checks for what you touched:
+4. **Edit only the planned files.** If you find you need another file, stop and ask.
+5. **Build and check:** after the edits, run the checks for what you touched:
    - `core/`: `./gradlew :core:testDebugUnitTest :player-core:testDebugUnitTest :core:verifyI18nLiterals` (inside `core/`)
    - `tv/`: `./gradlew assembleDebug testDebugUnitTest lintDebug` (inside `tv/`; `assembleDebug` already runs its `verifyI18nLiterals`)
    - `mobile/`: `./gradlew assembleDebug testDebugUnitTest lintDebug` (inside `mobile/`; same)
    - A change in `core/` (or `ui-shared/`, once it exists) must pass the checks of `core/` **and** both apps.
    A step is not done until its build is green. If it fails twice in a row for the same reason, stop and report instead of trying more fixes.
-5. **Report and stop.** End with: what changed, `git diff --stat`, check results, what the owner should test on the device, and the commit message you suggest. Do not commit, push or tag unless the owner asks.
+6. **Report and stop.** End with: what changed, `git diff --stat`, check results, what the owner should test on the device, and the commit message you suggest. Do not commit, push or tag unless the owner asks.
 
 ## Hard rules
 - Never change `core/` unless the current prompt has an "Allowed in `core/`" section that covers the change.

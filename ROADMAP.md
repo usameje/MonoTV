@@ -47,8 +47,6 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 
 | # | الميزة / التحسين | ملف البرومبت | يعتمد على | الحالة |
 | :-: | :--- | :--- | :-: | :-: |
-| 04a | تقرير أداء للأجهزة الضعيفة (بدون تعديل) | [04a-performance-audit.md](./docs/prompts/04a-performance-audit.md) | — | ⬜ غير منجز |
-| 04b | تنفيذ أهم تحسينات الأداء من التقرير | [04b-performance-fixes.md](./docs/prompts/04b-performance-fixes.md) | 04a | ⬜ غير منجز |
 | 07 | تقرير بنية الواجهة: فصل الواجهة عن المنطق (بدون تعديل) | [07-ui-architecture-audit.md](./docs/prompts/07-ui-architecture-audit.md) | — | ⬜ غير منجز |
 
 ## Phase 3 — IMDb Ratings & Filtering
@@ -64,7 +62,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 
 | # | الميزة / التحسين | ملف البرومبت | يعتمد على | الحالة |
 | :-: | :--- | :--- | :-: | :-: |
-| 08 | أساس التصميم المشترك `ui-shared/` للتلفزيون والموبايل، ومكوّنات التلفزيون ونظام الفوكس | [08-design-system-components.md](./docs/prompts/08-design-system-components.md) | 04b, 07 | ⬜ غير منجز |
+| 08 | أساس التصميم المشترك `ui-shared/` للتلفزيون والموبايل، ومكوّنات التلفزيون ونظام الفوكس | [08-design-system-components.md](./docs/prompts/08-design-system-components.md) | 07 | ⬜ غير منجز |
 | 09 | 🎨 هيكل التنقل الجديد بتبويبات علوية (جنب الـ Dock الحالي، خلف مفتاح) | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 08 | ⬜ غير منجز |
 | 10 | 🎨 تطوير الشاشة الرئيسية الحالية لتصير "For you" | [10-home-for-you.md](./docs/prompts/10-home-for-you.md) | 06, 09 | ⬜ غير منجز |
 | 11 | 🎨 صفحة تفاصيل الفيلم والمسلسل | [11-details-screen.md](./docs/prompts/11-details-screen.md) | 09 | ⬜ غير منجز |
@@ -72,6 +70,8 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 13 | 🎨 البث المباشر: شبكة الـ EPG وقائمة القنوات فوق المشغّل بالشكل الجديد | [13-live-tv-epg.md](./docs/prompts/13-live-tv-epg.md) | 09 | ⬜ غير منجز |
 | 14 | 🎨 البحث الشامل | [14-search.md](./docs/prompts/14-search.md) | 09 | ⬜ غير منجز |
 | 15 | 🎨 الإعدادات والبروفايلات وشاشة About بالشكل الجديد | [15-settings-profiles.md](./docs/prompts/15-settings-profiles.md) | 09 | ⬜ غير منجز |
+| 04a | تقرير أداء للأجهزة الضعيفة (بدون تعديل) | [04a-performance-audit.md](./docs/prompts/04a-performance-audit.md) | 15 | ⬜ غير منجز |
+| 04b | تنفيذ أهم تحسينات الأداء من التقرير | [04b-performance-fixes.md](./docs/prompts/04b-performance-fixes.md) | 04a | ⬜ غير منجز |
 
 ## Phase 5 — Mobile App (same experience on phone sizes)
 
@@ -91,6 +91,14 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 16 | اعتماد هيكل التنقل الجديد على التلفزيون وحذف الـ Dock القديم | [16-cutover-remove-old-ui.md](./docs/prompts/16-cutover-remove-old-ui.md) | 10–15 | ⬜ غير منجز |
 | 22 | اعتماد هيكل التنقل الجديد على الموبايل وحذف القديم | [22-mobile-cutover.md](./docs/prompts/22-mobile-cutover.md) | 18–21 | ⬜ غير منجز |
 | 17 | فحص أداء نهائي وإصدار v1.0.0 للتطبيقين | [17-final-performance-release.md](./docs/prompts/17-final-performance-release.md) | 16, 22 | ⬜ غير منجز |
+
+## Known issues
+
+| البند | الحالة |
+| :--- | :-: |
+| Metadata: in "TMDB + provider" mode the provider wins over TMDB (e.g. English Xtream plot instead of the Arabic TMDB overview). TMDB should win in the selected TMDB language; the provider only fills empty fields. "Provider only" and "TMDB only" stay unchanged. | ⬜ غير منجز |
+| Trending: after saving an own TMDB key, "Now trending" stays hidden until a manual full re-sync. It should run only the trending-build step in the background (one unique job). Check that the upstream 400-request limit never limits OWN_KEY / SELF_HOST. | ⬜ غير منجز |
+| Local sync TV <-> mobile: pairing works and changes are received, but applying them fails with "sync error". | ⬜ غير منجز |
 
 ## Maintenance backlog
 
