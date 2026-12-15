@@ -104,6 +104,12 @@ jobs:
           chmod +x ./gradlew
           ./gradlew :core:testDebugUnitTest :core:verifyI18nLiterals --stacktrace
 
+      - name: Test ui-shared
+        working-directory: ui-shared
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :ui-shared:testDebugUnitTest :ui-shared:lintDebug --stacktrace
+
       - name: Build & test TV release APK
         working-directory: tv
         env:

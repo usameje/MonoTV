@@ -22,7 +22,7 @@ Borrow **patterns**, never **branding**: no Google logos, colours, fonts, icons 
 7. Small commits, one screen per task. The build of **both** apps must stay green after every commit.
 
 ## Design tokens (Task 08 creates them in `ui-shared/`)
-- **Colours:** come from the active theme only: `background`, `surface`, `surfaceVariant`, `accent`, `onBackground`, `onSurfaceMuted`. No hard-coded colours in screens. Both apps offer the same themes.
+- **Colours:** come from the active theme only: `background`, `surface`, `surfaceVariant`, `accent`, `onBackground`, `onSurfaceMuted`. No hard-coded colours in screens. Both apps offer the same themes. (`brand/themes.json` is canonical for the 6 dark themes' `background` and `accent`; `MonoColors` in `ui-shared/` is the source for the derived dark surface/muted/error/scrim values and light-mode values.)
 - **Type:** Readex Pro for all UI text, one scale per form factor:
   - TV (10-foot, body never below 16sp): `display 40`, `title 28`, `heading 22`, `body 18`, `label 16`.
   - Mobile: `display 28`, `title 22`, `heading 18`, `body 16`, `label 14`.
