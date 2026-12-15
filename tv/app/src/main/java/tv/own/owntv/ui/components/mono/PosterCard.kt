@@ -1,23 +1,16 @@
 package tv.own.owntv.ui.components.mono
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
-import tv.own.owntv.ui.shared.components.RatingBadge
+import tv.own.owntv.ui.shared.components.RatingLabel
 import tv.own.owntv.ui.shared.components.RatingSource
-import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** A title's 2:3 poster with its name, year and rating underneath. */
@@ -53,8 +46,6 @@ internal fun MediaCard(
     val spacing = MonoThemeTokens.spacing
     val style = MonoThemeTokens.typography.label
     val shape = MonoThemeTokens.shapes.card
-    // Held even when empty, so every card in a row is the same height.
-    val metaHeight = with(LocalDensity.current) { style.lineHeight.toDp() }
     FocusableCard(
         onClick = onClick,
         width = width,
@@ -63,21 +54,14 @@ internal fun MediaCard(
         onLongClick = onLongClick,
         caption = { focused ->
             Spacer(Modifier.height(spacing.md))
-            MonoText(
+            TitleText(
                 title,
+                focused = focused,
                 style = style,
                 color = if (focused) colors.onBackground else colors.onSurfaceMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
-            Row(
-                Modifier.heightIn(min = metaHeight),
-                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (year != null) MonoText(year, style = style, color = colors.onSurfaceMuted, maxLines = 1)
-                if (rating != null) RatingBadge(rating, ratingSource)
-            }
+            Spacer(Modifier.height(spacing.xs))
+            RatingLabel(year, rating, ratingSource)
         },
     ) {
         AsyncImage(
