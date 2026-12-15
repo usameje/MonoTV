@@ -1,0 +1,115 @@
+package tv.own.owntv.ui.shared.theme
+
+import androidx.compose.ui.graphics.Color
+import org.json.JSONArray
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
+
+class MonoThemeTokensTest {
+
+    @Test
+    fun darkBackgroundAndAccentMatchBrandThemesJson() {
+        val themesFile = listOf(
+            File("../../brand/themes.json"),
+            File("../brand/themes.json"),
+            File("brand/themes.json"),
+        ).firstOrNull { it.isFile }
+            ?: error("Could not locate brand/themes.json from ${File(".").absolutePath}")
+
+        val array = JSONArray(themesFile.readText())
+        assertEquals(MonoThemeId.entries.size, array.length())
+
+        for (i in 0 until array.length()) {
+            val item = array.getJSONObject(i)
+            val slug = item.getString("slug")
+            val themeId = MonoThemeId.entries.firstOrNull { it.slug == slug }
+                ?: error("Unknown theme slug in brand/themes.json: $slug")
+            val palette = MonoPalettes.dark(themeId)
+            assertEquals("Dark background mismatch for $slug", parseHex(item.getString("background")), palette.background)
+            assertEquals("Dark accent mismatch for $slug", parseHex(item.getString("accent")), palette.accent)
+        }
+    }
+
+    @Test
+    fun allTwelvePalettesMeetWcagContrast() {
+        for (themeId in MonoThemeId.entries) {
+            for (dark in listOf(true, false)) {
+                val label = "${if (dark) "DARK" else "LIGHT"}/${themeId.name}"
+                val p = MonoPalettes.of(themeId, darkTheme = dark)
+
+                val surfaces = listOf(
+                    "background" to p.background,
+                    "surface" to p.surface,
+                    "surfaceVariant" to p.surfaceVariant,
+                )
+                val foregrounds = listOf(
+                    "onBackground" to p.onBackground,
+                    "onSurfaceMuted" to p.onSurfaceMuted,
+                    "accent" to p.accent,
+                    "error" to p.error,
+                )
+
+                for ((fgName, fg) in foregrounds) {
+                    for ((bgName, bg) in surfaces) {
+                        val ratio = contrastRatio(fg, bg)
+                        assertTrue(
+                            "$label: $fgName on $bgName contrast %.2f < 4.5".format(ratio),
+                            ratio >= 4.5,
+                        )
+                    }
+                }
+
+                val onAccentRatio = contrastRatio(p.onAccent, p.accent)
+                assertTrue(
+                    "$label: onAccent on accent contrast %.2f < 4.5".format(onAccentRatio),
+                    onAccentRatio >= 4.5,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun typographyAndWeightsFollowGuide() {
+        assertEquals(listOf(400, 500, 600, 700), ReadexProSupportedWeights.map { it.weight })
+
+        assertEquals(40f, MonoType.Tv.display.fontSize.value)
+        assertEquals(28f, MonoType.Tv.title.fontSize.value)
+        assertEquals(22f, MonoType.Tv.heading.fontSize.value)
+        assertEquals(18f, MonoType.Tv.body.fontSize.value)
+        assertEquals(16f, MonoType.Tv.label.fontSize.value)
+
+        assertEquals(28f, MonoType.Mobile.display.fontSize.value)
+        assertEquals(22f, MonoType.Mobile.title.fontSize.value)
+        assertEquals(18f, MonoType.Mobile.heading.fontSize.value)
+        assertEquals(16f, MonoType.Mobile.body.fontSize.value)
+        assertEquals(14f, MonoType.Mobile.label.fontSize.value)
+    }
+
+    private fun parseHex(hex: String): Color {
+        val raw = hex.trim().removePrefix("#")
+        return Color(0xFF000000L or raw.toLong(16))
+    }
+
+    private fun relativeLuminance(c: Color): Double {
+        fun linearize(channel: Float): Double {
+            val v = channel.toDouble()
+            return if (v <= 0.03928) v / 12.92 else ((v + 0.055) / 1.055).pow(2.4)
+        }
+        return 0.2126 * linearize(c.red) +
+            0.7152 * linearize(c.green) +
+            0.0722 * linearize(c.blue)
+    }
+
+    private fun contrastRatio(a: Color, b: Color): Double {
+        val la = relativeLuminance(a)
+        val lb = relativeLuminance(b)
+        val hi = max(la, lb)
+        val lo = min(la, lb)
+        return (hi + 0.05) / (lo + 0.05)
+    }
+}

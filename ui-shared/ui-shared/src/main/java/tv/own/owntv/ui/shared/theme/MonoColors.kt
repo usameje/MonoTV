@@ -1,0 +1,187 @@
+package tv.own.owntv.ui.shared.theme
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
+
+/**
+ * Design color roles for MonoTV's redesigned TV and Mobile UI.
+ */
+@Immutable
+data class MonoColors(
+    val isDark: Boolean,
+    val background: Color,
+    val surface: Color,
+    val surfaceVariant: Color,
+    val accent: Color,
+    val onAccent: Color,
+    val onBackground: Color,
+    val onSurfaceMuted: Color,
+    val scrim: Color,
+    val error: Color,
+)
+
+/**
+ * Canonical dark and light palettes for every [MonoThemeId].
+ *
+ * Dark `background` and `accent` match `brand/themes.json`; derived dark surface/muted/error/scrim
+ * roles and all light palettes are owned here.
+ */
+object MonoPalettes {
+    private val DarkOnBackground = Color(0xFFF2F2EE)
+    private val DarkError = Color(0xFFFF8A7A)
+    private val DarkScrim = Color(2, 5, 6).copy(alpha = 0.55f)
+
+    private val LightOnBackground = Color(0xFF17181B)
+    private val LightSurface = Color(0xFFFFFFFF)
+    private val LightError = Color(0xFFB3261E)
+    private val LightScrim = Color(20, 32, 28).copy(alpha = 0.30f)
+    private val LightOnAccent = Color(0xFFFFFFFF)
+
+    private fun darkPalette(
+        background: Color,
+        surface: Color,
+        surfaceVariant: Color,
+        accent: Color,
+        onSurfaceMuted: Color,
+    ) = MonoColors(
+        isDark = true,
+        background = background,
+        surface = surface,
+        surfaceVariant = surfaceVariant,
+        accent = accent,
+        onAccent = background,
+        onBackground = DarkOnBackground,
+        onSurfaceMuted = onSurfaceMuted,
+        scrim = DarkScrim,
+        error = DarkError,
+    )
+
+    private fun lightPalette(
+        background: Color,
+        surfaceVariant: Color,
+        accent: Color,
+        onSurfaceMuted: Color,
+    ) = MonoColors(
+        isDark = false,
+        background = background,
+        surface = LightSurface,
+        surfaceVariant = surfaceVariant,
+        accent = accent,
+        onAccent = LightOnAccent,
+        onBackground = LightOnBackground,
+        onSurfaceMuted = onSurfaceMuted,
+        scrim = LightScrim,
+        error = LightError,
+    )
+
+    val MidnightDark = darkPalette(
+        background = Color(0xFF0F1222),
+        surface = Color(0xFF1D1F2E),
+        surfaceVariant = Color(0xFF2A2D3A),
+        accent = Color(0xFF8B9BFF),
+        onSurfaceMuted = Color(0xFFA9AAAD),
+    )
+
+    val GraphiteDark = darkPalette(
+        background = Color(0xFF17181B),
+        surface = Color(0xFF242528),
+        surfaceVariant = Color(0xFF313234),
+        accent = Color(0xFFA3A8B3),
+        onSurfaceMuted = Color(0xFFACACAA),
+    )
+
+    val VioletDark = darkPalette(
+        background = Color(0xFF1A1226),
+        surface = Color(0xFF271F32),
+        surfaceVariant = Color(0xFF342D3E),
+        accent = Color(0xFFB794F6),
+        onSurfaceMuted = Color(0xFFADAAAE),
+    )
+
+    val EmeraldDark = darkPalette(
+        background = Color(0xFF0D1A15),
+        surface = Color(0xFF1B2722),
+        surfaceVariant = Color(0xFF28342F),
+        accent = Color(0xFF3DDC97),
+        onSurfaceMuted = Color(0xFFA9ADA9),
+    )
+
+    val AmberDark = darkPalette(
+        background = Color(0xFF1C150C),
+        surface = Color(0xFF29221A),
+        surfaceVariant = Color(0xFF363027),
+        accent = Color(0xFFF5B23D),
+        onSurfaceMuted = Color(0xFFAEABA6),
+    )
+
+    val RoseDark = darkPalette(
+        background = Color(0xFF1F1017),
+        surface = Color(0xFF2C1E24),
+        surfaceVariant = Color(0xFF382B31),
+        accent = Color(0xFFFF7AA8),
+        onSurfaceMuted = Color(0xFFAEAAA9),
+    )
+
+    val MidnightLight = lightPalette(
+        background = Color(0xFFF8F9FF),
+        surfaceVariant = Color(0xFFECEFFF),
+        accent = Color(0xFF4259EA),
+        onSurfaceMuted = Color(0xFF5A5C5F),
+    )
+
+    val GraphiteLight = lightPalette(
+        background = Color(0xFFF9FAFA),
+        surfaceVariant = Color(0xFFF0F1F3),
+        accent = Color(0xFF656B76),
+        onSurfaceMuted = Color(0xFF5B5C5E),
+    )
+
+    val VioletLight = lightPalette(
+        background = Color(0xFFFBF9FE),
+        surfaceVariant = Color(0xFFF3EEFE),
+        accent = Color(0xFF7E4ADC),
+        onSurfaceMuted = Color(0xFF5B5C5F),
+    )
+
+    val EmeraldLight = lightPalette(
+        background = Color(0xFFF3FDF9),
+        surfaceVariant = Color(0xFFE0F9EE),
+        accent = Color(0xFF237954),
+        onSurfaceMuted = Color(0xFF595D5E),
+    )
+
+    val AmberLight = lightPalette(
+        background = Color(0xFFFEFAF3),
+        surfaceVariant = Color(0xFFFDF3E0),
+        accent = Color(0xFF8F6317),
+        onSurfaceMuted = Color(0xFF5C5C5C),
+    )
+
+    val RoseLight = lightPalette(
+        background = Color(0xFFFFF7FA),
+        surfaceVariant = Color(0xFFFFEAF1),
+        accent = Color(0xFFCE1756),
+        onSurfaceMuted = Color(0xFF5D5B5E),
+    )
+
+    fun dark(theme: MonoThemeId): MonoColors = when (theme) {
+        MonoThemeId.MIDNIGHT -> MidnightDark
+        MonoThemeId.GRAPHITE -> GraphiteDark
+        MonoThemeId.VIOLET -> VioletDark
+        MonoThemeId.EMERALD -> EmeraldDark
+        MonoThemeId.AMBER -> AmberDark
+        MonoThemeId.ROSE -> RoseDark
+    }
+
+    fun light(theme: MonoThemeId): MonoColors = when (theme) {
+        MonoThemeId.MIDNIGHT -> MidnightLight
+        MonoThemeId.GRAPHITE -> GraphiteLight
+        MonoThemeId.VIOLET -> VioletLight
+        MonoThemeId.EMERALD -> EmeraldLight
+        MonoThemeId.AMBER -> AmberLight
+        MonoThemeId.ROSE -> RoseLight
+    }
+
+    fun of(theme: MonoThemeId, darkTheme: Boolean): MonoColors =
+        if (darkTheme) dark(theme) else light(theme)
+}
