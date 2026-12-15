@@ -62,7 +62,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 
 | # | الميزة / التحسين | ملف البرومبت | يعتمد على | الحالة |
 | :-: | :--- | :--- | :-: | :-: |
-| 08 | وحدة التصميم المشتركة `ui-shared/` (الألوان والثيمات والخط والـ tokens) | [08-design-system-components.md](./docs/prompts/08-design-system-components.md) | 07 | ⬜ غير منجز |
+| 08 | وحدة التصميم المشتركة `ui-shared/` (الألوان والثيمات والخط والـ tokens) | [08-design-system-components.md](./docs/prompts/08-design-system-components.md) | 07 | ✅ منجز |
 | 08b | رفع الطبقات العامة خارج `OwnTVShell` (المشغّل الكامل و`AudioPlayerHud` والنوافذ العامة وحوار الخروج وتنسيق البث والـ EPG) فوق حدود الهيكل — إعادة هيكلة فقط دون تغيير مرئي أو سلوكي | — | 08 | ⬜ غير منجز |
 | 08c | مكوّنات التلفزيون ونظام الفوكس و`MonoLogo` وشارة التقييم والمنسّقات المشتركة ومعرض المكوّنات للتطوير | [08c-tv-components-gallery.md](./docs/prompts/08c-tv-components-gallery.md) | 08 | ⬜ غير منجز |
 | 09 | 🎨 هيكل التنقل الجديد بتبويبات علوية (جنب الـ Dock الحالي، خلف مفتاح) | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 08b, 08c | ⬜ غير منجز |
