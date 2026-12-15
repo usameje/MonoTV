@@ -6,26 +6,28 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Text
 import org.koin.compose.koinInject
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.settings.SubtitleStyle
+import tv.own.owntv.core.theme.AppFontFamily
 import tv.own.owntv.ui.theme.LocalUiFontScaleFactor
 import tv.own.owntv.ui.theme.asComposeFamily
 
@@ -69,32 +71,44 @@ fun SubtitleOverlay(
 
     val alignment = anchor.alignment()
     val textAlign = anchor.textAlign()
+    val isReadexPro = styleOn && font == AppFontFamily.READEX_PRO
+    val fontSizeSp = 24f * textScale * sizeScale * uiFontCompensation
+    val lineHeightSp = if (isReadexPro) fontSizeSp * 1.5f else 30f * textScale * sizeScale * uiFontCompensation
+    val baseVerticalPad = 6.dp * sizeScale
+    val extraVerticalPad = if (boxColor.alpha > 0f && textScale > 1f) baseVerticalPad * (textScale - 1f) else 0.dp
+    val innerVerticalPad = baseVerticalPad + extraVerticalPad
+    val baseOuterVerticalPad = (if (anchor.isTop) 40.dp else 56.dp) * sizeScale
+    val outerVerticalPad = (baseOuterVerticalPad - extraVerticalPad).coerceAtLeast(0.dp)
     Box(
         modifier = modifier
             .fillMaxSize()
             .padding(
                 horizontal = 40.dp * sizeScale,
-                vertical = (if (anchor.isTop) 40.dp else 56.dp) * sizeScale,
+                vertical = outerVerticalPad,
             ),
         contentAlignment = alignment,
     ) {
-        Text(
+        BasicText(
             text = line,
-            textAlign = textAlign,
+            overflow = TextOverflow.Visible,
             style = TextStyle(
                 color = textColor,
-                fontSize = (24 * textScale * sizeScale * uiFontCompensation).sp,
-                lineHeight = (30 * textScale * sizeScale * uiFontCompensation).sp,
+                fontSize = fontSizeSp.sp,
+                lineHeight = lineHeightSp.sp,
+                lineHeightStyle = LineHeightStyle(
+                    alignment = LineHeightStyle.Alignment.Proportional,
+                    trim = LineHeightStyle.Trim.Both,
+                ),
                 fontFamily = if (styleOn) font?.asComposeFamily() ?: FontFamily.SansSerif else FontFamily.SansSerif,
                 fontWeight = FontWeight.Medium,
                 shadow = Shadow(color = Color.Black, offset = Offset(0f, 2f), blurRadius = 6f),
+                textAlign = textAlign,
                 textDirection = if (isRtlSubtitle(line)) TextDirection.Rtl else TextDirection.Ltr,
             ),
             modifier = Modifier
                 .widthIn(max = 1100.dp * sizeScale)
-                .clip(RoundedCornerShape(8.dp))
-                .background(boxColor)
-                .padding(horizontal = 16.dp * sizeScale, vertical = 6.dp * sizeScale),
+                .background(boxColor, RoundedCornerShape(8.dp))
+                .padding(horizontal = 16.dp * sizeScale, vertical = innerVerticalPad),
         )
     }
 }

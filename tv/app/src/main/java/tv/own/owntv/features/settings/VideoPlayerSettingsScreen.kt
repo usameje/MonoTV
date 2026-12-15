@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,6 +33,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.settings.SubtitleStyle
 import tv.own.owntv.player.ZoomMode
 import tv.own.owntv.player.alignment
+import tv.own.owntv.player.textAlign
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.core.player.EnginePreference
@@ -2411,6 +2413,12 @@ private fun SubtitlePreview(
     }
     val anchor = if (enabled) position else SubtitleStyle.Position.DEFAULT
     val textScale = if (enabled) scale else SubtitleStyle.SCALE_DEFAULT
+    val baseStyle = tv.own.owntv.ui.theme.stageText(29, 400)
+    val fontSize = baseStyle.fontSize * textScale
+    val isReadexPro = enabled && font == AppFontFamily.READEX_PRO
+    val baseVertPad = 3.dp
+    val extraVertPad = if (boxColor.alpha > 0f && textScale > 1f) baseVertPad * (textScale - 1f) else 0.dp
+    val outerVertPad = (10.dp - extraVertPad).coerceAtLeast(0.dp)
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -2419,19 +2427,25 @@ private fun SubtitlePreview(
             .background(SUB_PREVIEW_BRUSH),
         contentAlignment = anchor.alignment(),
     ) {
-        Text(
-            stringResource(R.string.settings_subtitle_preview_sample),
-            style = tv.own.owntv.ui.theme.stageText(29, 400).copy(
-                fontSize = tv.own.owntv.ui.theme.stageText(29, 400).fontSize * textScale,
-                fontFamily = if (enabled && font != null) font.asComposeFamily()
-                    else tv.own.owntv.ui.theme.stageText(29, 400).fontFamily,
+        BasicText(
+            text = stringResource(R.string.settings_subtitle_preview_sample),
+            overflow = androidx.compose.ui.text.style.TextOverflow.Visible,
+            style = baseStyle.copy(
+                color = textColor,
+                fontSize = fontSize,
+                lineHeight = if (isReadexPro) fontSize * 1.5f else baseStyle.lineHeight,
+                lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
+                    alignment = androidx.compose.ui.text.style.LineHeightStyle.Alignment.Proportional,
+                    trim = androidx.compose.ui.text.style.LineHeightStyle.Trim.Both,
+                ),
+                fontFamily = if (enabled && font != null) font.asComposeFamily() else baseStyle.fontFamily,
+                textAlign = anchor.textAlign(),
+                textDirection = androidx.compose.ui.text.style.TextDirection.Content,
             ),
-            color = textColor,
             modifier = Modifier
-                .padding(10.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(boxColor)
-                .padding(horizontal = 10.dp, vertical = 3.dp),
+                .padding(horizontal = 10.dp, vertical = outerVertPad)
+                .background(boxColor, RoundedCornerShape(6.dp))
+                .padding(horizontal = 10.dp, vertical = baseVertPad + extraVertPad),
         )
         if (!enabled) {
             Text(
