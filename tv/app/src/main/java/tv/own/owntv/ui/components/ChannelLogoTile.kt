@@ -48,6 +48,8 @@ fun ChannelLogoTile(
     imageModifier: Modifier = Modifier.fillMaxSize(),
     fill: Color = tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.04f),
     contentScale: ContentScale = ContentScale.Fit,
+    /** What the tile sits on, which decides whether a logo needs a plate. */
+    surface: Color = tv.own.owntv.ui.theme.StageColors.GlassOff,
     fallback: @Composable () -> Unit,
 ) {
     // null = still loading, true = loaded, false = failed. Keyed on the URL so a recycled row
@@ -73,7 +75,7 @@ fun ChannelLogoTile(
         pending = null
     }
 
-    val surfaceLuminance = tv.own.owntv.ui.theme.StageColors.GlassOff.luminance()
+    val surfaceLuminance = surface.luminance()
     val needsPlate = ink != LOGO_INK_NONE && contrastRatio(Color(ink).luminance(), surfaceLuminance) < MIN_CONTRAST
     val background = when {
         !showLogo -> fill
