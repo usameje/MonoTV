@@ -3,8 +3,10 @@ package tv.own.owntv.ui.shared.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -38,7 +40,12 @@ fun RatingLabel(year: String?, rating: Double?, source: RatingSource, modifier: 
     val score = remember(rating, locale) { rating?.let { String.format(locale, "%.1f", it) } }
     val height = with(LocalDensity.current) { style.lineHeight.toDp() }
     // Parts, not one string: bidi would keep "IMDb 8.9" left to right inside an RTL line.
-    Row(modifier.height(height), horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
+    // The smaller source name, moved down to the shared baseline, makes the parts a few pixels taller than
+    // one line. Let them overflow below: a fixed-height Row would be centred, lifting a line with a score.
+    Row(
+        modifier.height(height).wrapContentHeight(Alignment.Top, unbounded = true),
+        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+    ) {
         if (year != null) {
             MonoText(year, Modifier.alignByBaseline(), style = regular, color = colors.onSurfaceMuted, maxLines = 1)
         }
