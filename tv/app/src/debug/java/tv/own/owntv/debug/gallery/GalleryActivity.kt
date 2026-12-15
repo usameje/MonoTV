@@ -1,0 +1,39 @@
+package tv.own.owntv.debug.gallery
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.koinInject
+import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.core.theme.AnimationLevel
+import tv.own.owntv.core.theme.UiFontScale
+import tv.own.owntv.core.theme.UiZoom
+import tv.own.owntv.ui.theme.LocalAnimationLevel
+
+/** Hosts the gallery at the size the app itself has: the user's UI Zoom, font size and animations. */
+class GalleryActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            val settings: SettingsRepository = koinInject()
+            val zoom by settings.uiZoomPercent.collectAsStateWithLifecycle(initialValue = UiZoom.DEFAULT)
+            val font by settings.fontCustomization.collectAsStateWithLifecycle(initialValue = null)
+            val animations by settings.animationLevel.collectAsStateWithLifecycle(initialValue = AnimationLevel.FULL)
+            val base = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(
+                    base.density * UiZoom.factor(zoom),
+                    base.fontScale * UiFontScale.factor(font?.sizePercent ?: UiFontScale.DEFAULT),
+                ),
+                LocalAnimationLevel provides animations,
+            ) {
+                GalleryScreen()
+            }
+        }
+    }
+}
