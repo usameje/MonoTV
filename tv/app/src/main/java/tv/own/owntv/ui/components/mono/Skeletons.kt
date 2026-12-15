@@ -1,0 +1,87 @@
+package tv.own.owntv.ui.components.mono
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import kotlin.math.ceil
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+
+// What a card shows while its data loads: the same size as the card, so nothing moves when it arrives.
+// Flat and still, and never focusable.
+
+@Composable
+fun PosterSkeleton(modifier: Modifier = Modifier) =
+    MediaSkeleton(CardSizes.posterWidth, CardSizes.posterHeight, modifier)
+
+@Composable
+fun LandscapeSkeleton(modifier: Modifier = Modifier) =
+    MediaSkeleton(CardSizes.landscapeWidth, CardSizes.landscapeHeight, modifier)
+
+@Composable
+fun ChannelSkeleton(modifier: Modifier = Modifier) {
+    val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
+    Column(
+        modifier
+            .size(CardSizes.channelWidth, CardSizes.channelHeight)
+            .background(colors.surface, MonoThemeTokens.shapes.card)
+            .padding(spacing.md),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+            Bone(CardSizes.channelLogoWidth, CardSizes.channelLogoHeight)
+        }
+        Spacer(Modifier.height(spacing.xs))
+        TextBone(0.6f, Alignment.Center)
+        TextBone(0.8f, Alignment.Center)
+        Spacer(Modifier.height(spacing.sm))
+        Box(Modifier.fillMaxWidth().height(spacing.xs).background(colors.surfaceVariant, MonoThemeTokens.shapes.pill))
+    }
+}
+
+@Composable
+private fun MediaSkeleton(width: Dp, height: Dp, modifier: Modifier) {
+    val spacing = MonoThemeTokens.spacing
+    val lineHeight = with(LocalDensity.current) { MonoThemeTokens.typography.label.lineHeight.toDp() }
+    Column(modifier.width(width)) {
+        Box(Modifier.size(width, height).background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.card))
+        Spacer(Modifier.height(spacing.md))
+        TextBone(0.8f)
+        Spacer(Modifier.height(spacing.xs))
+        // The rating line is held to exactly the line height, as RatingLabel is.
+        Box(Modifier.height(lineHeight), contentAlignment = Alignment.CenterStart) {
+            Bone(width * 0.5f, spacing.md)
+        }
+    }
+}
+
+/** A bar in the place of one line of label text, as tall as the line a card really draws. */
+@Composable
+private fun TextBone(fraction: Float, alignment: Alignment = Alignment.CenterStart) {
+    // Text rounds its line up to whole pixels, unlike the rating line's Dp height.
+    val height = with(LocalDensity.current) { ceil(MonoThemeTokens.typography.label.lineHeight.toPx()).toDp() }
+    Box(Modifier.fillMaxWidth().height(height), contentAlignment = alignment) {
+        Box(
+            Modifier
+                .fillMaxWidth(fraction)
+                .height(MonoThemeTokens.spacing.md)
+                .background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.pill),
+        )
+    }
+}
+
+@Composable
+private fun Bone(width: Dp, height: Dp) {
+    Box(Modifier.size(width, height).background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.small))
+}

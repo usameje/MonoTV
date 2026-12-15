@@ -13,12 +13,19 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.theme.AnimationLevel
 import tv.own.owntv.core.theme.UiFontScale
 import tv.own.owntv.core.theme.UiZoom
+import tv.own.owntv.ui.shared.theme.MonoThemeId
 import tv.own.owntv.ui.theme.LocalAnimationLevel
 
 /** Hosts the gallery at the size the app itself has: the user's UI Zoom, font size and animations. */
 class GalleryActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val start = GalleryStart(
+            theme = MonoThemeId.entries.firstOrNull { it.slug == intent.getStringExtra("theme") } ?: MonoThemeId.MIDNIGHT,
+            dark = !intent.getBooleanExtra("light", false),
+            rtl = intent.getBooleanExtra("rtl", false),
+            states = intent.getBooleanExtra("states", false),
+        )
         setContent {
             val settings: SettingsRepository = koinInject()
             val zoom by settings.uiZoomPercent.collectAsStateWithLifecycle(initialValue = UiZoom.DEFAULT)
@@ -32,7 +39,7 @@ class GalleryActivity : ComponentActivity() {
                 ),
                 LocalAnimationLevel provides animations,
             ) {
-                GalleryScreen()
+                GalleryScreen(start)
             }
         }
     }
