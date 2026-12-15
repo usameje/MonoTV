@@ -26,15 +26,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.ui.shared.brand.MonoLogo
 import tv.own.owntv.ui.theme.stageAccent
 
-private const val PATH_LETTERS = "letters"
 private const val PATH_PLAY = "play"
 private val MidnightBackground = Color(0xFF0F1222)
 private val MidnightAccent = Color(0xFF8B9BFF)
 val WordmarkCream = Color(0xFFF2F2EE)
 private val WordmarkDark = Color(0xFF17181B)
-private const val WORDMARK_ASPECT = 373.71f / 65.43f
 
 private fun fillConfig(color: Color): VectorConfig = object : VectorConfig {
     override fun <T> getOrDefault(property: VectorProperty<T>, defaultValue: T): T {
@@ -94,31 +93,7 @@ fun BrandMark(size: Dp, modifier: Modifier = Modifier, followAccent: Boolean = t
 @Composable
 fun Wordmark(width: Dp, modifier: Modifier = Modifier, tv: Color = stageAccent.accent, own: Color = WordmarkCream) {
     val play = accentTriangle()?.let { tv } ?: MidnightAccent
-    val vector = ImageVector.vectorResource(R.drawable.monotv_wordmark)
-    val configs = remember(own, play) {
-        mapOf(
-            PATH_LETTERS to fillConfig(own),
-            PATH_PLAY to fillConfig(play),
-        )
-    }
-    val painter = rememberVectorPainter(
-        defaultWidth = vector.defaultWidth,
-        defaultHeight = vector.defaultHeight,
-        viewportWidth = vector.viewportWidth,
-        viewportHeight = vector.viewportHeight,
-        name = vector.name,
-        tintColor = vector.tintColor,
-        tintBlendMode = vector.tintBlendMode,
-        autoMirror = vector.autoMirror,
-    ) { _, _ ->
-        RenderVectorGroup(group = vector.root, configs = configs)
-    }
-    Image(
-        painter = painter,
-        contentDescription = null,
-        contentScale = ContentScale.FillBounds,
-        modifier = modifier.size(width, width / WORDMARK_ASPECT),
-    )
+    MonoLogo(width = width, modifier = modifier, letters = own, play = play)
 }
 
 /**
