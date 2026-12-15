@@ -16,6 +16,9 @@ object CardSizes {
     val channelLogoWidth = 96.dp
     val channelLogoHeight = 52.dp
 
+    /** Leaves the first row's title and the top of its cards showing under the tab bar. */
+    val heroHeight = 300.dp
+
     /** How much a focused card grows. The gap to its caption and its row's padding must cover it. */
     const val FOCUS_SCALE = 1.06f
     val focusBorder = 2.dp

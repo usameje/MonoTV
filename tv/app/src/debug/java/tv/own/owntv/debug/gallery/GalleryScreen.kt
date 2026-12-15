@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -23,25 +24,30 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.BackdropHero
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.ChannelCard
 import tv.own.owntv.ui.components.mono.ChannelSkeleton
 import tv.own.owntv.ui.components.mono.ContentRow
 import tv.own.owntv.ui.components.mono.EmptyState
 import tv.own.owntv.ui.components.mono.ErrorState
+import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.LandscapeCard
 import tv.own.owntv.ui.components.mono.LandscapeSkeleton
 import tv.own.owntv.ui.components.mono.PillButton
@@ -109,6 +115,13 @@ data class GalleryStart(
 private val englishTabs = listOf("For you", "Live", "Movies", "Series", "Library")
 private val arabicTabs = listOf("لك", "مباشر", "أفلام", "مسلسلات", "المكتبة")
 
+private const val englishStory =
+    "A surveyor follows an old map past the last village, where the river changes course every spring " +
+        "and nobody agrees on which bank the story began."
+private const val arabicStory =
+    "يتبع مسّاحٌ خريطة قديمة إلى ما بعد القرية الأخيرة، حيث يغيّر النهر مجراه كل ربيع، " +
+        "ولا يتفق أحد على الضفة التي بدأت منها الحكاية."
+
 @Composable
 fun GalleryScreen(start: GalleryStart = GalleryStart()) {
     var theme by rememberSaveable { mutableStateOf(start.theme) }
@@ -120,13 +133,16 @@ fun GalleryScreen(start: GalleryStart = GalleryStart()) {
     val images by produceState<GalleryImages?>(null) {
         value = withContext(Dispatchers.Default) { generateGalleryImages(context) }
     }
-    val firstCard = remember { FocusRequester() }
+    val play = remember { FocusRequester() }
+    var featured by rememberSaveable { mutableStateOf(0) }
+    val homeList = rememberLazyListState()
+    val scope = rememberCoroutineScope()
     val ready = images != null
     val retry = remember { FocusRequester() }
     LaunchedEffect(ready, states) {
         if (ready && !states) {
             delay(200)
-            runCatching { firstCard.requestFocus() }
+            runCatching { play.requestFocus() }
         } else if (ready) {
             delay(200)
             runCatching { retry.requestFocus() }
@@ -179,10 +195,32 @@ fun GalleryScreen(start: GalleryStart = GalleryStart()) {
                       onProfile = {},
                   )
                   LazyColumn(
+                    state = homeList,
                     modifier = Modifier.fillMaxWidth().weight(1f),
                     contentPadding = PaddingValues(top = spacing.sm, bottom = spacing.tvSafeVertical),
                     verticalArrangement = Arrangement.spacedBy(spacing.sm),
                 ) {
+                    item(key = "hero") {
+                        val film = films[featured]
+                        BackdropHero(
+                            content = HeroContent(
+                                title = film.name,
+                                backdrop = art.backdrops[featured % art.backdrops.size].toURI().toString(),
+                                description = if (rtl) arabicStory else englishStory,
+                                year = film.year,
+                                rating = film.rating,
+                            ),
+                            playLabel = if (rtl) "تشغيل" else "Play",
+                            onPlay = {},
+                            detailsLabel = if (rtl) "التفاصيل" else "Details",
+                            onDetails = {},
+                            // Coming back up shows the whole hero, not just the focused button.
+                            modifier = Modifier.onFocusChanged {
+                                if (it.hasFocus) scope.launch { homeList.animateScrollToItem(0) }
+                            },
+                            playModifier = Modifier.focusRequester(play),
+                        )
+                    }
                     item(key = "films") {
                         ContentRow(
                             title = if (rtl) "أفلام أضيفت حديثًا" else "Recently added films",
@@ -194,7 +232,8 @@ fun GalleryScreen(start: GalleryStart = GalleryStart()) {
                                 title = film.name,
                                 image = art.posters[film.id % IMAGE_COUNT],
                                 onClick = {},
-                                modifier = if (film.id == 0) Modifier.focusRequester(firstCard) else Modifier,
+                                // The hero follows the card in focus.
+                                modifier = Modifier.onFocusChanged { if (it.hasFocus) featured = film.id },
                                 year = film.year,
                                 rating = film.rating,
                             )
