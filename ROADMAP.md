@@ -107,6 +107,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | TV: in-memory `resolvedMeta`/`cachedPosters` are not cleared when the mode or language changes (needs an app restart). | ⬜ غير منجز |
 | Trending: clearing the TMDB key does not hide the Now Trending row until Home refreshes. | ⬜ غير منجز |
 | Trending: a kids profile can drop below 4 Now Trending items after adult-category filtering. | ⬜ غير منجز |
+| TV subtitles: Arabic subtitles clip at the bottom when using the Readex Pro subtitle font (dots under final `ي` missing; tails of `و`/`ل`/`ي` and drop shadow cut horizontally) because `readex_pro_variable.ttf` declares `hhea`/`sTypo` descent `-250` while Arabic glyphs reach `-473` (and `-787` with tashkeel), and `SubtitleOverlay` clips both at `androidx.tv.material3.Text`'s `CompositingStrategy.Offscreen` layout bounds and at its outer `.clip(RoundedCornerShape(8.dp))`. | ⬜ غير منجز |
 
 ## Maintenance backlog
 
