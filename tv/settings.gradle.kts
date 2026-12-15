@@ -38,8 +38,9 @@ dependencyResolutionManagement {
     }
 }
 
-// Nested monorepo: always build against local ../core source.
+// Nested monorepo: always build against local ../core and ../ui-shared source.
 includeBuild("../core")
+includeBuild("../ui-shared")
 
 rootProject.name = "MonoTV"
 include(":app")

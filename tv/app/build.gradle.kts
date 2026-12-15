@@ -303,6 +303,7 @@ dependencies {
     // The shared playback engine. The TV HUD in app/player/** drives it; it renders nothing itself,
     // so the mobile shell drives the same engine. Always on the same version as core.
     implementation(libs.owntv.player.core)
+    implementation(libs.monotv.ui.shared)
 
     // Core
     implementation(libs.androidx.core.ktx)

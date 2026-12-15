@@ -80,11 +80,13 @@ espressoCore = "3.7.0"
 # takes a core change. For local work, owntv.corePath in ~/.gradle/gradle.properties substitutes
 # core's source for these artifacts, and this number is then ignored.
 owntvCore = "1.0.72"
+monotvUiShared = "0.1.0"
 
 [libraries]
 # The shared engine, from its own repository
 owntv-core = { group = "tv.own.owntv", name = "core", version.ref = "owntvCore" }
 owntv-player-core = { group = "tv.own.owntv", name = "player-core", version.ref = "owntvCore" }
+monotv-ui-shared = { group = "tv.own.owntv", name = "ui-shared", version.ref = "monotvUiShared" }
 
 # Core
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }

@@ -64,6 +64,7 @@ uiautomator = "2.4.0"
 # local work, owntv.corePath in ~/.gradle/gradle.properties substitutes core's source for these
 # artifacts and this number is then ignored.
 owntvCore = "1.0.72"
+monotvUiShared = "0.1.0"
 
 # libmpv is deliberately NOT declared here. `:player-core` exposes it as `api`, so it reaches this
 # app's compile classpath with core — which it must, because OwnTVPlayer implements
@@ -75,6 +76,7 @@ owntvCore = "1.0.72"
 # settings, strings — comes from here; this repo adds the phone/tablet shell only.
 owntv-core = { group = "tv.own.owntv", name = "core", version.ref = "owntvCore" }
 owntv-player-core = { group = "tv.own.owntv", name = "player-core", version.ref = "owntvCore" }
+monotv-ui-shared = { group = "tv.own.owntv", name = "ui-shared", version.ref = "monotvUiShared" }
 androidx-media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
 
 # Core
