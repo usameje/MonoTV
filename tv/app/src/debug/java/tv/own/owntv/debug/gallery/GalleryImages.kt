@@ -12,7 +12,13 @@ import java.io.File
 internal const val IMAGE_COUNT = 12
 
 /** Placeholder pictures drawn on the device, so the gallery ships and downloads no artwork. */
-internal class GalleryImages(val posters: List<File>, val stills: List<File>, val logos: List<File>)
+internal class GalleryImages(
+    val posters: List<File>,
+    val stills: List<File>,
+    val logos: List<File>,
+    val whiteLogo: File,
+    val darkLogo: File,
+)
 
 /** Larger than the cards, so the image loader has to size them down as it does real artwork. */
 internal fun generateGalleryImages(context: Context): GalleryImages {
@@ -26,10 +32,17 @@ internal fun generateGalleryImages(context: Context): GalleryImages {
             }
         }
     }
+    fun ink(name: String, color: Int) = File(dir, "$name.png").also { file ->
+        val bitmap = wordLogo(color)
+        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        bitmap.recycle()
+    }
     return GalleryImages(
         posters = files("poster") { scene(400, 600, it) },
         stills = files("still") { scene(640, 360, it + 5) },
         logos = files("logo", ::logo),
+        whiteLogo = ink("white", Color.WHITE),
+        darkLogo = ink("dark", Color.BLACK),
     )
 }
 
@@ -62,5 +75,17 @@ private fun logo(index: Int): Bitmap {
     paint.textAlign = Paint.Align.CENTER
     paint.isFakeBoldText = true
     canvas.drawText("TV${index + 1}", 160f, 105f, paint)
+    return bitmap
+}
+
+/** Lettering alone in one ink, the kind that disappears into a surface of its own brightness. */
+private fun wordLogo(color: Int): Bitmap {
+    val bitmap = Bitmap.createBitmap(320, 160, Bitmap.Config.ARGB_8888)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    paint.color = color
+    paint.textSize = 96f
+    paint.isFakeBoldText = true
+    paint.textAlign = Paint.Align.CENTER
+    Canvas(bitmap).drawText("NEWS", 160f, 112f, paint)
     return bitmap
 }

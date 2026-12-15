@@ -51,8 +51,9 @@ private fun titles(vararg names: String) = names.mapIndexed { index, name ->
     Title(
         id = index,
         name = name,
-        year = if (index % 5 == 4) null else (2025 - index % 7).toString(),
-        rating = if (index % 4 == 3) null else 8.9 - index % 6 * 0.6,
+        // The third has neither, to show the empty line.
+        year = if (index % 5 == 4 || index == 2) null else (2025 - index % 7).toString(),
+        rating = if (index % 4 == 3 || index == 2) null else 8.9 - index % 6 * 0.6,
     )
 }
 
@@ -76,7 +77,7 @@ private val series = titles(
 
 private val channels = listOf(
     Channel(0, "الأخبار الأولى", "نشرة الظهيرة مع آخر المستجدات", 0.35f),
-    Channel(1, "Sports One", "Championship Final", 0.8f),
+    Channel(1, "Sports One International HD", "Championship Final: the second half, live from the stadium", 0.8f),
     Channel(2, "قناة الوثائقية العالمية", "أعماق المحيط الهادئ", 0.1f),
     Channel(3, "Cinema Gold", "Midnight Feature", 0.55f),
     Channel(4, "أطفال المستقبل", "مغامرات سلمى وياسر", 0.95f),
@@ -172,7 +173,13 @@ fun GalleryScreen() {
                             ChannelCard(
                                 name = channel.name,
                                 // One without a logo, to show the fallback.
-                                logo = if (channel.id == 5) null else art.logos[channel.id % IMAGE_COUNT].toURI().toString(),
+                                // And one in white ink and one in black, which need a plate in light and dark themes.
+                                logo = when (channel.id) {
+                                    1 -> art.whiteLogo
+                                    3 -> art.darkLogo
+                                    5 -> null
+                                    else -> art.logos[channel.id % IMAGE_COUNT]
+                                }?.toURI()?.toString(),
                                 onClick = {},
                                 programme = channel.programme,
                                 progress = channel.progress,
