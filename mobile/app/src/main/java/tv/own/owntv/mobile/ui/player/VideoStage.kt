@@ -22,7 +22,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -33,7 +32,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,6 +48,7 @@ import androidx.compose.material3.Text
 import org.koin.compose.koinInject
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.settings.SubtitleStyle
+import tv.own.owntv.core.theme.AppFontFamily
 import tv.own.owntv.mobile.ui.theme.asComposeFamily
 import org.koin.compose.koinInject
 import tv.own.owntv.mobile.ui.screens.live.LiveTuner
@@ -323,32 +325,44 @@ private fun SubtitleOverlay(player: OwnTVPlayer, modifier: Modifier = Modifier, 
         Color.Black.copy(alpha = 0.45f)
     }
     val anchor = if (styleOn) position else SubtitleStyle.Position.DEFAULT
+    val isReadexPro = styleOn && font == AppFontFamily.READEX_PRO
+    val fontSizeSp = 18f * textScale * sizeScale
+    val lineHeightSp = if (isReadexPro) fontSizeSp * 1.5f else 23f * textScale * sizeScale
+    val baseVerticalPad = 4.dp * sizeScale
+    val extraVerticalPad = if (boxColor.alpha > 0f && textScale > 1f) baseVerticalPad * (textScale - 1f) else 0.dp
+    val innerVerticalPad = baseVerticalPad + extraVerticalPad
+    val baseOuterVerticalPad = (if (anchor.isTop) 24.dp else 32.dp) * sizeScale
+    val outerVerticalPad = (baseOuterVerticalPad - extraVerticalPad).coerceAtLeast(0.dp)
 
     Box(
         modifier = modifier
             .fillMaxSize()
             .padding(
                 horizontal = 24.dp * sizeScale,
-                vertical = (if (anchor.isTop) 24.dp else 32.dp) * sizeScale,
+                vertical = outerVerticalPad,
             ),
         contentAlignment = anchor.alignment(),
     ) {
         Text(
             text = line,
             textAlign = anchor.textAlign(),
+            overflow = TextOverflow.Visible,
             style = TextStyle(
                 color = textColor,
-                fontSize = (18 * textScale * sizeScale).sp,
-                lineHeight = (23 * textScale * sizeScale).sp,
+                fontSize = fontSizeSp.sp,
+                lineHeight = lineHeightSp.sp,
+                lineHeightStyle = LineHeightStyle(
+                    alignment = LineHeightStyle.Alignment.Proportional,
+                    trim = LineHeightStyle.Trim.Both,
+                ),
                 fontFamily = if (styleOn) font?.asComposeFamily() ?: FontFamily.SansSerif else FontFamily.SansSerif,
                 fontWeight = FontWeight.Medium,
                 shadow = Shadow(color = Color.Black, offset = Offset(0f, 2f), blurRadius = 6f),
             ),
             modifier = Modifier
                 .widthIn(max = 600.dp * sizeScale)
-                .clip(RoundedCornerShape(8.dp))
-                .background(boxColor)
-                .padding(horizontal = 12.dp * sizeScale, vertical = 4.dp * sizeScale),
+                .background(boxColor, RoundedCornerShape(8.dp))
+                .padding(horizontal = 12.dp * sizeScale, vertical = innerVerticalPad),
         )
     }
 }
