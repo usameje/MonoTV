@@ -5,8 +5,9 @@ Task `08` is done (`ui-shared/` tokens, themes, and font are wired into `tv/` an
 
 ## Step 1: Shared UI components & formatters (in `ui-shared/`)
 1. `MonoLogo` (the `mono▸tv` vector from `brand/`, play triangle tinted by `accent`).
-2. `RatingBadge` (monochrome IMDb/TMDB/source badge, no star icons). **`RatingBadge` does not exist yet in either app** — Task `08c` builds it in `ui-shared/`, and Task `05` reuses it.
-3. Move clearly shared, low-risk formatters (durations, dates, ratings) and small UI models into `ui-shared/` rather than duplicating existing ones in `tv/` and `mobile/`. Leave ViewModels where they are. One move per commit; both apps must build after each.
+2. `MonoText` (lives in `ui-shared/` because `RatingBadge` needs it): see the text rule in Step 2.
+3. `RatingBadge` (monochrome IMDb/TMDB/source badge, no star icons). **`RatingBadge` does not exist yet in either app** — Task `08c` builds it in `ui-shared/`, and Task `05` reuses it.
+4. Move clearly shared, low-risk formatters (durations, dates, ratings) and small UI models into `ui-shared/` rather than duplicating existing ones in `tv/` and `mobile/`. Leave ViewModels where they are. One move per commit; both apps must build after each.
 
 ### Existing code to move or reuse
 - **Wordmark (`MonoLogo`):**
@@ -28,7 +29,7 @@ Stateless composables with previews, built on `ui-shared/` tokens and TV scaling
 
 > **Text rule:** New TV components must **not** use `androidx.tv.material3.Text` — it unconditionally appends `CompositingStrategy.Offscreen`, which hard-clips Readex Pro Arabic descenders (dots under final `ي`, bowls of `ج`/`ح`/`ع`/`م`) and shadows at `0.250 em` below the baseline. Build `MonoText` on `androidx.compose.foundation.text.BasicText` (`overflow = TextOverflow.Visible`) and use `MonoText` in every new TV component.
 
-1. `MonoText`: `BasicText` wrapper wired to `MonoTheme` typography and colors, `TextOverflow.Visible` by default, used by all new TV components.
+1. `MonoText` (in `ui-shared/`, not this package): `BasicText` wrapper wired to `MonoTheme` typography and colors, `TextOverflow.Visible` by default, no line-height trimming, used by all new TV components.
 2. `FocusableCard`: the shared focus treatment (`graphicsLayer` scale + accent border via `drawWithCache`).
 3. `PosterCard` (2:3) and `LandscapeCard` (16:9) with title, year and rating badge; skeleton state.
 4. `ChannelCard`: logo, channel name, current programme and progress bar.
