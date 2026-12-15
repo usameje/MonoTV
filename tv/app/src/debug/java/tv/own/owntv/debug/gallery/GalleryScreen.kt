@@ -48,7 +48,7 @@ import tv.own.owntv.ui.components.mono.PillButton
 import tv.own.owntv.ui.components.mono.PosterCard
 import tv.own.owntv.ui.components.mono.PosterSkeleton
 import tv.own.owntv.ui.components.mono.SeeAll
-import tv.own.owntv.ui.shared.brand.MonoLogo
+import tv.own.owntv.ui.components.mono.TabBar
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.theme.MonoFormFactor
 import tv.own.owntv.ui.shared.theme.MonoTheme
@@ -106,12 +106,16 @@ data class GalleryStart(
     val states: Boolean = false,
 )
 
+private val englishTabs = listOf("For you", "Live", "Movies", "Series", "Library")
+private val arabicTabs = listOf("لك", "مباشر", "أفلام", "مسلسلات", "المكتبة")
+
 @Composable
 fun GalleryScreen(start: GalleryStart = GalleryStart()) {
     var theme by rememberSaveable { mutableStateOf(start.theme) }
     var dark by rememberSaveable { mutableStateOf(start.dark) }
     var rtl by rememberSaveable { mutableStateOf(start.rtl) }
     var states by rememberSaveable { mutableStateOf(start.states) }
+    var tab by rememberSaveable { mutableStateOf(0) }
     val context = LocalContext.current
     val images by produceState<GalleryImages?>(null) {
         value = withContext(Dispatchers.Default) { generateGalleryImages(context) }
@@ -163,14 +167,22 @@ fun GalleryScreen(start: GalleryStart = GalleryStart()) {
                         item(key = "skeletons") { Skeletons() }
                         controls()
                     }
-                } else LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(vertical = spacing.tvSafeVertical),
+                } else Column(Modifier.fillMaxSize().padding(top = spacing.tvSafeVertical)) {
+                  // The bar stays put and the page scrolls under it.
+                  TabBar(
+                      tabs = if (rtl) arabicTabs else englishTabs,
+                      selected = tab,
+                      onSelect = { tab = it },
+                      searchLabel = if (rtl) "بحث" else "Search",
+                      onSearch = {},
+                      profileLabel = if (rtl) "الملف الشخصي" else "Profile",
+                      onProfile = {},
+                  )
+                  LazyColumn(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    contentPadding = PaddingValues(top = spacing.sm, bottom = spacing.tvSafeVertical),
                     verticalArrangement = Arrangement.spacedBy(spacing.sm),
                 ) {
-                    item(key = "logo") {
-                        MonoLogo(width = 144.dp, modifier = Modifier.padding(horizontal = spacing.tvSafeHorizontal))
-                    }
                     item(key = "films") {
                         ContentRow(
                             title = if (rtl) "أفلام أضيفت حديثًا" else "Recently added films",
@@ -243,6 +255,7 @@ fun GalleryScreen(start: GalleryStart = GalleryStart()) {
                         }
                     }
                     controls()
+                  }
                 }
             }
         }

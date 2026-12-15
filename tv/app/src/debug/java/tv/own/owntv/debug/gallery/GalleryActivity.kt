@@ -37,7 +37,9 @@ class GalleryActivity : ComponentActivity() {
                     base.density * UiZoom.factor(zoom),
                     base.fontScale * UiFontScale.factor(font?.sizePercent ?: UiFontScale.DEFAULT),
                 ),
-                LocalAnimationLevel provides animations,
+                // Still for adb: uiautomator cannot read a screen on which a title keeps scrolling.
+                LocalAnimationLevel provides
+                    if (intent.getBooleanExtra("still", false)) AnimationLevel.OFF else animations,
             ) {
                 GalleryScreen(start)
             }
