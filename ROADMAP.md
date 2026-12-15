@@ -55,6 +55,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | :-: | :--- | :--- | :-: | :-: |
 | 05 | دمج تقييمات IMDb محلياً (Zero-RAM Streaming + SQLite) مع شارة مونوكروم | [05-imdb-local-ratings.md](./docs/prompts/05-imdb-local-ratings.md) | 08c | ⬜ غير منجز |
 | 06 | فلترة وترتيب الأفلام والمسلسلات حسب التقييم عبر SQLite | [06-rating-filter-sort.md](./docs/prompts/06-rating-filter-sort.md) | 05 | ⬜ غير منجز |
+| — | Clean provider titles for display (language prefixes, year, quality tags) | — | — | ⬜ غير منجز |
 
 ## Phase 4 — UI Refactor on TV (Google TV–style experience)
 
@@ -108,6 +109,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | Trending: clearing the TMDB key does not hide the Now Trending row until Home refreshes. | ⬜ غير منجز |
 | Trending: a kids profile can drop below 4 Now Trending items after adult-category filtering. | ⬜ غير منجز |
 | TV subtitles: Arabic subtitles clip at the bottom when using the Readex Pro subtitle font (dots under final `ي` missing; tails of `و`/`ل`/`ي` and drop shadow cut horizontally) because `readex_pro_variable.ttf` declares `hhea`/`sTypo` descent `-250` while Arabic glyphs reach `-473` (and `-787` with tashkeel), and `SubtitleOverlay` clips both at `androidx.tv.material3.Text`'s `CompositingStrategy.Offscreen` layout bounds and at its outer `.clip(RoundedCornerShape(8.dp))`. | ✅ منجز |
+| Check focus restore in today's Home rows. | ⬜ غير منجز |
 
 ## Maintenance backlog
 
