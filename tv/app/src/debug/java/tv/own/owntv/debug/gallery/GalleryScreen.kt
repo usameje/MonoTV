@@ -56,6 +56,7 @@ import tv.own.owntv.ui.components.mono.PosterSkeleton
 import tv.own.owntv.ui.components.mono.SeeAll
 import tv.own.owntv.ui.components.mono.TabBar
 import tv.own.owntv.ui.shared.components.RatingSource
+import tv.own.owntv.ui.shared.format.formatCount
 import tv.own.owntv.ui.shared.theme.MonoFormFactor
 import tv.own.owntv.ui.shared.theme.MonoTheme
 import tv.own.owntv.ui.shared.theme.MonoThemeId
@@ -223,7 +224,7 @@ fun GalleryScreen(start: GalleryStart = GalleryStart()) {
                     }
                     item(key = "films") {
                         ContentRow(
-                            title = if (rtl) "أفلام أضيفت حديثًا" else "Recently added films",
+                            title = (if (rtl) "أفلام أضيفت حديثًا · " else "Recently added films · ") + formatCount(1284),
                             items = films,
                             key = Title::id,
                             seeAll = SeeAll(if (rtl) "عرض الكل" else "See all", CardSizes.posterWidth, CardSizes.posterHeight) {},
