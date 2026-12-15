@@ -150,7 +150,7 @@
     <string name="home_time_left">még <xliff:g id="duration">%1$s</xliff:g></string>
     <string name="settings_trending_status_off">A „Most felkapott” ki van kapcsolva.</string>
     <string name="settings_trending_status_building">A „Most felkapott” a szolgáltatóval való szinkronizálás után készül el.</string>
-    <string name="settings_trending_status_metadata_disabled">A „Most felkapott” TMDB-metaadatokat igényel. Válaszd a „Csak TMDB” vagy a „Szolgáltató + TMDB” lehetőséget.</string>
+    <string name="settings_trending_status_metadata_disabled">A „Most felkapott” TMDB-metaadatokat igényel. Válaszd a „TMDB először” vagy a „Szolgáltató először” lehetőséget.</string>
     <string name="settings_trending_status_no_vod">A „Most felkapott” rejtve van, mert ehhez a szolgáltatóhoz sem a filmek, sem a sorozatok nincsenek bekapcsolva.</string>
     <string name="settings_trending_status_no_matches">A „Most felkapott” rejtve van, mert a szolgáltató egyetlen címe sem egyezik.</string>
     <string name="settings_trending_status_failed">A „Most felkapott” frissítése nem sikerült. Próbáld újra szinkronizálni a szolgáltatót.</string>

@@ -134,8 +134,8 @@
     <string name="settings_metadata_source">Джерело метаданих</string>
     <string name="settings_metadata_source_description">Виберіть, звідки беруться подробиці про фільми та серіали.</string>
     <string name="settings_metadata_provider_description">Використовувати лише те, що надає ваш плейлист. Без запитів до TMDB.</string>
-    <string name="settings_metadata_provider_tmdb_description">Пріоритет у даних вашого плейлиста; TMDB заповнює прогалини й додає акторів, жанри й тла.</string>
-    <string name="settings_metadata_tmdb_only_description">Надавати перевагу TMDB для кожного поля; повертатися до плейлиста, лише коли в TMDB нічого немає.</string>
+    <string name="settings_metadata_provider_tmdb_description">Спочатку дані провайдера; TMDB заповнює прогалини.</string>
+    <string name="settings_metadata_tmdb_only_description">Спочатку дані TMDB; провайдер заповнює прогалини.</string>
     <string name="settings_metadata_allowance">Ваша спільна квота</string>
     <string name="settings_metadata_reset_automatic">Скидається автоматично</string>
     <string name="settings_metadata_library_details">Подробиці бібліотеки</string>
@@ -193,8 +193,8 @@
     <string name="settings_looking_up">Пошук…</string>
     <string name="settings_tmdb_attribution">Цей продукт використовує API TMDB, але не схвалений і не сертифікований TMDB.</string>
     <string name="settings_metadata_provider_only">Лише провайдер</string>
-    <string name="settings_metadata_provider_plus_tmdb">Провайдер + TMDB</string>
-    <string name="settings_metadata_tmdb_only">Лише TMDB</string>
+    <string name="settings_metadata_provider_plus_tmdb">Спочатку провайдер</string>
+    <string name="settings_metadata_tmdb_only">Спочатку TMDB</string>
     <string name="settings_tier_default">Типова спільна служба</string>
     <string name="settings_tier_key">Ваш ключ TMDB</string>
     <string name="settings_tier_self_host">Власний сервер</string>

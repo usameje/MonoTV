@@ -156,7 +156,7 @@
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> restantes</string>
     <string name="settings_trending_status_off">Em alta agora está desativado.</string>
     <string name="settings_trending_status_building">Em alta agora está sendo preparado após a sincronização do provedor.</string>
-    <string name="settings_trending_status_metadata_disabled">Em alta agora precisa dos metadados do TMDB. Escolha Somente TMDB ou Provedor + TMDB.</string>
+    <string name="settings_trending_status_metadata_disabled">Em alta agora precisa dos metadados do TMDB. Escolha TMDB primeiro ou Provedor primeiro.</string>
     <string name="settings_trending_status_no_vod">Em alta agora está oculto porque este provedor não tem Filmes nem Séries ativados.</string>
     <string name="settings_trending_status_no_matches">Em alta agora está oculto porque nenhum título do provedor correspondeu.</string>
     <string name="settings_trending_status_failed">Não foi possível atualizar Em alta agora. Tente sincronizar o provedor novamente.</string>

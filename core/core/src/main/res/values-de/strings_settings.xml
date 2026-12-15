@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">Metadatenquelle</string>
     <string name="settings_metadata_source_description">Wählen Sie aus, woher die Details zu Filmen und Serien stammen.</string>
     <string name="settings_metadata_provider_description">Nur die von Ihrer Wiedergabeliste bereitgestellten Daten verwenden. Keine TMDB-Abfragen.</string>
-    <string name="settings_metadata_provider_tmdb_description">Die Angaben Ihrer Wiedergabeliste haben Vorrang; TMDB füllt Lücken und ergänzt Besetzung, Genres und Hintergrundbilder.</string>
-    <string name="settings_metadata_tmdb_only_description">TMDB für jedes Feld bevorzugen; nur auf Ihre Wiedergabeliste zurückgreifen, wenn TMDB keine Angaben enthält.</string>
+    <string name="settings_metadata_provider_tmdb_description">Anbieterinfos zuerst; TMDB füllt fehlende Angaben.</string>
+    <string name="settings_metadata_tmdb_only_description">TMDB-Infos zuerst; Anbieter füllt fehlende Angaben.</string>
     <string name="settings_metadata_allowance">Ihr Tagesanteil</string>
     <string name="settings_metadata_reset_automatic">Wird automatisch zurückgesetzt</string>
     <string name="settings_metadata_library_details">Bibliotheksdetails</string>
@@ -174,8 +174,8 @@
     <string name="settings_looking_up">Suche läuft…</string>
     <string name="settings_tmdb_attribution">Dieses Produkt verwendet die TMDB-API, wird jedoch nicht von TMDB unterstützt oder zertifiziert.</string>
     <string name="settings_metadata_provider_only">Nur Anbieter</string>
-    <string name="settings_metadata_provider_plus_tmdb">Anbieter + TMDB</string>
-    <string name="settings_metadata_tmdb_only">Nur TMDB</string>
+    <string name="settings_metadata_provider_plus_tmdb">Anbieter zuerst</string>
+    <string name="settings_metadata_tmdb_only">TMDB zuerst</string>
     <string name="settings_tier_default">Standard (gemeinsam)</string>
     <string name="settings_tier_key">Ihr TMDB-Schlüssel</string>
     <string name="settings_tier_self_host">Selbst gehostet</string>

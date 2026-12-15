@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">Meta veri kaynağı</string>
     <string name="settings_metadata_source_description">Film ve dizi ayrıntılarının nereden alınacağını seçin.</string>
     <string name="settings_metadata_provider_description">Yalnızca oynatma listenizin sağladıklarını kullanın. TMDB sorgusu yapılmaz.</string>
-    <string name="settings_metadata_provider_tmdb_description">Oynatma listenizdeki bilgiler önceliklidir; TMDB eksikleri tamamlar ve oyuncu kadrosu, türler ile arka plan görsellerini ekler.</string>
-    <string name="settings_metadata_tmdb_only_description">Her alanda TMDB bilgilerini tercih edin; yalnızca TMDB hiçbir bilgi sunmadığında oynatma listenize başvurun.</string>
+    <string name="settings_metadata_provider_tmdb_description">Önce sağlayıcı bilgileri; eksikleri TMDB tamamlar.</string>
+    <string name="settings_metadata_tmdb_only_description">Önce TMDB bilgileri; eksikleri sağlayıcı tamamlar.</string>
     <string name="settings_metadata_allowance">Günlük payınız</string>
     <string name="settings_metadata_reset_automatic">Otomatik olarak sıfırlanır</string>
     <string name="settings_metadata_library_details">Kitaplık ayrıntıları</string>
@@ -174,8 +174,8 @@
     <string name="settings_looking_up">Aranıyor…</string>
     <string name="settings_tmdb_attribution">Bu ürün TMDB API\'sini kullanır ancak TMDB tarafından desteklenmez veya onaylanmaz.</string>
     <string name="settings_metadata_provider_only">Yalnızca sağlayıcı</string>
-    <string name="settings_metadata_provider_plus_tmdb">Sağlayıcı + TMDB</string>
-    <string name="settings_metadata_tmdb_only">Yalnızca TMDB</string>
+    <string name="settings_metadata_provider_plus_tmdb">Önce sağlayıcı</string>
+    <string name="settings_metadata_tmdb_only">Önce TMDB</string>
     <string name="settings_tier_default">Varsayılan (paylaşımlı)</string>
     <string name="settings_tier_key">TMDB anahtarınız</string>
     <string name="settings_tier_self_host">Kendi sunucunuzda barındırılan</string>

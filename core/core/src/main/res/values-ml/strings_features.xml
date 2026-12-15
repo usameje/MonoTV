@@ -150,7 +150,7 @@
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> ശേഷിക്കുന്നു</string>
     <string name="settings_trending_status_off">ഇപ്പോൾ ട്രെൻഡാകുന്നവ ഓഫാക്കിയിരിക്കുന്നു.</string>
     <string name="settings_trending_status_building">provider sync-ന് ശേഷം ഇപ്പോൾ ട്രെൻഡാകുന്നവ തയ്യാറാക്കുകയാണ്.</string>
-    <string name="settings_trending_status_metadata_disabled">ഇപ്പോൾ ട്രെൻഡാകുന്നവയ്ക്ക് TMDB metadata ആവശ്യമാണ്. TMDB മാത്രം അല്ലെങ്കിൽ Provider + TMDB തിരഞ്ഞെടുക്കുക.</string>
+    <string name="settings_trending_status_metadata_disabled">ഇപ്പോൾ ട്രെൻഡാകുന്നവയ്ക്ക് TMDB metadata ആവശ്യമാണ്. TMDB ആദ്യം അല്ലെങ്കിൽ സേവനദാതാവ് ആദ്യം തിരഞ്ഞെടുക്കുക.</string>
     <string name="settings_trending_status_no_vod">ഈ provider-ൽ movies അല്ലെങ്കിൽ series പ്രവർത്തനക്ഷമമാക്കിയിട്ടില്ലാത്തതിനാൽ ഇപ്പോൾ ട്രെൻഡാകുന്നവ മറച്ചിരിക്കുന്നു.</string>
     <string name="settings_trending_status_no_matches">provider ശീർഷകങ്ങളൊന്നും പൊരുത്തപ്പെടാത്തതിനാൽ ഇപ്പോൾ ട്രെൻഡാകുന്നവ മറച്ചിരിക്കുന്നു.</string>
     <string name="settings_trending_status_failed">ഇപ്പോൾ ട്രെൻഡാകുന്നവ പുതുക്കാനായില്ല. provider വീണ്ടും sync ചെയ്യാൻ ശ്രമിക്കുക.</string>

@@ -150,7 +150,7 @@
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> igjen</string>
     <string name="settings_trending_status_off">Populært nå er slått av.</string>
     <string name="settings_trending_status_building">Populært nå klargjøres etter synkronisering av leverandøren.</string>
-    <string name="settings_trending_status_metadata_disabled">Populært nå krever metadata fra TMDB. Velg Bare TMDB eller Leverandør + TMDB.</string>
+    <string name="settings_trending_status_metadata_disabled">Populært nå krever metadata fra TMDB. Velg TMDB først eller Leverandør først.</string>
     <string name="settings_trending_status_no_vod">Populært nå er skjult fordi filmer eller serier ikke er aktivert for denne leverandøren.</string>
     <string name="settings_trending_status_no_matches">Populært nå er skjult fordi ingen titler fra leverandøren ga treff.</string>
     <string name="settings_trending_status_failed">Populært nå kunne ikke oppdateres. Prøv å synkronisere leverandøren på nytt.</string>

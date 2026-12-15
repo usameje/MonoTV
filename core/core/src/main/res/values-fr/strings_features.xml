@@ -156,7 +156,7 @@
     <string name="home_time_left">encore <xliff:g id="duration">%1$s</xliff:g></string>
     <string name="settings_trending_status_off">Les tendances du moment sont désactivées.</string>
     <string name="settings_trending_status_building">Les tendances du moment sont en cours de préparation après la synchronisation du fournisseur.</string>
-    <string name="settings_trending_status_metadata_disabled">Les tendances du moment nécessitent les métadonnées TMDB. Choisissez TMDB uniquement ou Fournisseur + TMDB.</string>
+    <string name="settings_trending_status_metadata_disabled">Les tendances du moment nécessitent les métadonnées TMDB. Choisissez TMDB d’abord ou Fournisseur d’abord.</string>
     <string name="settings_trending_status_no_vod">Les tendances du moment sont masquées, car aucun film ni aucune série n’est activé pour ce fournisseur.</string>
     <string name="settings_trending_status_no_matches">Les tendances du moment sont masquées, car aucun titre du fournisseur ne correspond.</string>
     <string name="settings_trending_status_failed">Impossible d’actualiser les tendances du moment. Essayez de synchroniser à nouveau le fournisseur.</string>

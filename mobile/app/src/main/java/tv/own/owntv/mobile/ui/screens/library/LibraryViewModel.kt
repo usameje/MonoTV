@@ -881,7 +881,7 @@ class LibraryViewModel(
 
     /** Whether TMDB is enriching at all, and which side wins a field. Gates half of the menu. */
     val metadataMode: StateFlow<MetadataMode> = settings.metadataMode
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MetadataMode.PROVIDER_PLUS_TMDB)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MetadataMode.TMDB_ONLY)
 
     /**
      * The TMDB record for one item, resolved on demand.

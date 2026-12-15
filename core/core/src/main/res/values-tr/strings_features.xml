@@ -150,7 +150,7 @@
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> kaldı</string>
     <string name="settings_trending_status_off">Şu Anda Popüler kapalı.</string>
     <string name="settings_trending_status_building">Şu Anda Popüler, sağlayıcı eşitlemesinden sonra hazırlanıyor.</string>
-    <string name="settings_trending_status_metadata_disabled">Şu Anda Popüler için TMDB meta verisi gereklidir. Yalnızca TMDB veya Sağlayıcı + TMDB seçeneğini belirleyin.</string>
+    <string name="settings_trending_status_metadata_disabled">Şu Anda Popüler için TMDB meta verisi gereklidir. Önce TMDB veya Önce sağlayıcı seçeneğini belirleyin.</string>
     <string name="settings_trending_status_no_vod">Bu sağlayıcıda Filmler veya Diziler etkin olmadığı için Şu Anda Popüler gizlendi.</string>
     <string name="settings_trending_status_no_matches">Hiçbir sağlayıcı başlığı eşleşmediği için Şu Anda Popüler gizlendi.</string>
     <string name="settings_trending_status_failed">Şu Anda Popüler yenilenemedi. Sağlayıcıyı yeniden eşitlemeyi deneyin.</string>

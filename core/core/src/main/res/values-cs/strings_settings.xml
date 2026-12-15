@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">Zdroj metadat</string>
     <string name="settings_metadata_source_description">Zvolte, odkud se mají získávat podrobnosti o filmech a seriálech.</string>
     <string name="settings_metadata_provider_description">Používat pouze údaje z playlistu. Bez vyhledávání v TMDB.</string>
-    <string name="settings_metadata_provider_tmdb_description">Údaje z playlistu mají přednost; TMDB doplní chybějící informace a přidá obsazení, žánry a obrázky na pozadí.</string>
-    <string name="settings_metadata_tmdb_only_description">U všech polí upřednostnit TMDB; údaje z playlistu použít pouze v případě, že TMDB nic nenajde.</string>
+    <string name="settings_metadata_provider_tmdb_description">Informace od poskytovatele mají přednost; TMDB doplní chybějící údaje.</string>
+    <string name="settings_metadata_tmdb_only_description">Informace z TMDB mají přednost; poskytovatel doplní chybějící údaje.</string>
     <string name="settings_metadata_allowance">Váš denní podíl</string>
     <string name="settings_metadata_reset_automatic">Obnovuje se automaticky</string>
     <string name="settings_metadata_library_details">Podrobnosti knihovny</string>
@@ -176,8 +176,8 @@
     <string name="settings_looking_up">Vyhledávání…</string>
     <string name="settings_tmdb_attribution">Tento produkt používá API TMDB, ale není společností TMDB schválen ani certifikován.</string>
     <string name="settings_metadata_provider_only">Pouze poskytovatel</string>
-    <string name="settings_metadata_provider_plus_tmdb">Poskytovatel + TMDB</string>
-    <string name="settings_metadata_tmdb_only">Pouze TMDB</string>
+    <string name="settings_metadata_provider_plus_tmdb">Poskytovatel první</string>
+    <string name="settings_metadata_tmdb_only">TMDB první</string>
     <string name="settings_tier_default">Výchozí (sdílené)</string>
     <string name="settings_tier_key">Váš klíč TMDB</string>
     <string name="settings_tier_self_host">Vlastní server</string>

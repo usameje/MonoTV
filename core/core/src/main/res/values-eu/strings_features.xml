@@ -115,7 +115,7 @@
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> falta dira</string>
     <string name="settings_trending_status_off">Orain joeran desaktibatuta dago.</string>
     <string name="settings_trending_status_building">Orain joeran prestatzen ari da hornitzailea sinkronizatu ondoren.</string>
-    <string name="settings_trending_status_metadata_disabled">Orain joeran TMDB metadatuak behar ditu. Aukeratu TMDB soilik edo Hornitzailea + TMDB.</string>
+    <string name="settings_trending_status_metadata_disabled">Orain joeran TMDB metadatuak behar ditu. Aukeratu TMDB lehenik edo Hornitzailea lehenik.</string>
     <string name="settings_trending_status_no_vod">Orain joeran ezkutatuta dago hornitzaile honek ez duelako Filmik edo Telesailik gaituta.</string>
     <string name="settings_trending_status_no_matches">Orain joeran ezkutatuta dago hornitzailearen izenburuek ez dutelako bat egin.</string>
     <string name="settings_trending_status_failed">Orain joeran ezin izan da eguneratu. Saiatu hornitzailea berriro sinkronizatzen.</string>

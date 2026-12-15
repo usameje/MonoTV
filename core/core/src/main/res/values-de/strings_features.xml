@@ -150,7 +150,7 @@
     <string name="home_time_left">noch <xliff:g id="duration">%1$s</xliff:g></string>
     <string name="settings_trending_status_off">„Aktuell im Trend“ ist deaktiviert.</string>
     <string name="settings_trending_status_building">„Aktuell im Trend“ wird nach der Synchronisierung mit dem Anbieter vorbereitet.</string>
-    <string name="settings_trending_status_metadata_disabled">„Aktuell im Trend“ benötigt TMDB-Metadaten. Wähle „Nur TMDB“ oder „Anbieter + TMDB“.</string>
+    <string name="settings_trending_status_metadata_disabled">„Aktuell im Trend“ benötigt TMDB-Metadaten. Wähle „TMDB zuerst“ oder „Anbieter zuerst“.</string>
     <string name="settings_trending_status_no_vod">„Aktuell im Trend“ ist ausgeblendet, da für diesen Anbieter weder Filme noch Serien aktiviert sind.</string>
     <string name="settings_trending_status_no_matches">„Aktuell im Trend“ ist ausgeblendet, da keine Titel des Anbieters übereinstimmen.</string>
     <string name="settings_trending_status_failed">„Aktuell im Trend“ konnte nicht aktualisiert werden. Versuche erneut, den Anbieter zu synchronisieren.</string>

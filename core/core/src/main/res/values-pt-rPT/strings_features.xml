@@ -156,7 +156,7 @@
     <string name="home_time_left">faltam <xliff:g id="duration">%1$s</xliff:g></string>
     <string name="settings_trending_status_off">As tendências do momento estão desativadas.</string>
     <string name="settings_trending_status_building">As tendências do momento estão a ser preparadas após a sincronização do fornecedor.</string>
-    <string name="settings_trending_status_metadata_disabled">As tendências do momento requerem metadados do TMDB. Escolha Apenas TMDB ou Fornecedor + TMDB.</string>
+    <string name="settings_trending_status_metadata_disabled">As tendências do momento requerem metadados do TMDB. Escolha TMDB primeiro ou Fornecedor primeiro.</string>
     <string name="settings_trending_status_no_vod">As tendências do momento estão ocultas porque este fornecedor não tem filmes nem séries ativados.</string>
     <string name="settings_trending_status_no_matches">As tendências do momento estão ocultas porque nenhum título do fornecedor teve correspondência.</string>
     <string name="settings_trending_status_failed">Não foi possível atualizar as tendências do momento. Tente voltar a sincronizar o fornecedor.</string>

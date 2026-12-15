@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">元数据源</string>
     <string name="settings_metadata_source_description">选择电影和剧集详细信息的来源。</string>
     <string name="settings_metadata_provider_description">仅使用播放列表提供的信息。不查询 TMDB。</string>
-    <string name="settings_metadata_provider_tmdb_description">优先使用播放列表的信息；TMDB 会填补缺失信息，并添加演职人员、类型和背景图。</string>
-    <string name="settings_metadata_tmdb_only_description">所有字段优先使用 TMDB；仅当 TMDB 没有信息时才回退到播放列表。</string>
+    <string name="settings_metadata_provider_tmdb_description">优先使用服务提供商信息；缺失部分由 TMDB 补充。</string>
+    <string name="settings_metadata_tmdb_only_description">优先使用 TMDB 信息；缺失部分由服务提供商补充。</string>
     <string name="settings_metadata_allowance">每日额度</string>
     <string name="settings_metadata_reset_automatic">自动重置</string>
     <string name="settings_metadata_library_details">媒体库详情</string>
@@ -173,8 +173,8 @@
     <string name="settings_looking_up">正在查询…</string>
     <string name="settings_tmdb_attribution">本产品使用 TMDB API，但未获得 TMDB 的认可或认证。</string>
     <string name="settings_metadata_provider_only">仅服务提供商</string>
-    <string name="settings_metadata_provider_plus_tmdb">服务提供商 + TMDB</string>
-    <string name="settings_metadata_tmdb_only">仅 TMDB</string>
+    <string name="settings_metadata_provider_plus_tmdb">服务提供商优先</string>
+    <string name="settings_metadata_tmdb_only">TMDB 优先</string>
     <string name="settings_tier_default">默认（共享）</string>
     <string name="settings_tier_key">你的 TMDB 密钥</string>
     <string name="settings_tier_self_host">自托管</string>

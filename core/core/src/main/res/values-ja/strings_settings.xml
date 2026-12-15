@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">メタデータソース</string>
     <string name="settings_metadata_source_description">映画とシリーズの詳細情報の取得元を選択します。</string>
     <string name="settings_metadata_provider_description">プレイリストから提供される情報のみを使用します。TMDBへの照会は行いません。</string>
-    <string name="settings_metadata_provider_tmdb_description">プレイリストの情報を優先し、不足部分をTMDBで補完して、出演者、ジャンル、背景画像を追加します。</string>
-    <string name="settings_metadata_tmdb_only_description">すべての項目でTMDBを優先し、TMDBに情報がない場合のみプレイリストを使用します。</string>
+    <string name="settings_metadata_provider_tmdb_description">プロバイダー情報を優先し、不足分をTMDBで補います。</string>
+    <string name="settings_metadata_tmdb_only_description">TMDB情報を優先し、不足分をプロバイダーで補います。</string>
     <string name="settings_metadata_allowance">1日の利用枠</string>
     <string name="settings_metadata_reset_automatic">自動的にリセットされます</string>
     <string name="settings_metadata_library_details">ライブラリの詳細</string>
@@ -173,8 +173,8 @@
     <string name="settings_looking_up">検索中…</string>
     <string name="settings_tmdb_attribution">この製品はTMDB APIを使用していますが、TMDBによる承認または認定を受けたものではありません。</string>
     <string name="settings_metadata_provider_only">プロバイダーのみ</string>
-    <string name="settings_metadata_provider_plus_tmdb">プロバイダー + TMDB</string>
-    <string name="settings_metadata_tmdb_only">TMDBのみ</string>
+    <string name="settings_metadata_provider_plus_tmdb">プロバイダー優先</string>
+    <string name="settings_metadata_tmdb_only">TMDB優先</string>
     <string name="settings_tier_default">デフォルト（共有）</string>
     <string name="settings_tier_key">自分のTMDBキー</string>
     <string name="settings_tier_self_host">セルフホスト</string>

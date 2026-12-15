@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">Fuente de metadatos</string>
     <string name="settings_metadata_source_description">Elige de dónde proceden los detalles de películas y series.</string>
     <string name="settings_metadata_provider_description">Usa únicamente lo que proporciona tu lista de reproducción. No se realizan consultas a TMDB.</string>
-    <string name="settings_metadata_provider_tmdb_description">La información de tu lista de reproducción tiene prioridad; TMDB completa los datos que faltan y añade el reparto, los géneros y las imágenes de fondo.</string>
-    <string name="settings_metadata_tmdb_only_description">Da preferencia a TMDB para todos los campos; recurre a tu lista de reproducción solo cuando TMDB no tenga datos.</string>
+    <string name="settings_metadata_provider_tmdb_description">Datos del proveedor primero; TMDB completa lo que falta.</string>
+    <string name="settings_metadata_tmdb_only_description">Datos de TMDB primero; el proveedor completa lo que falta.</string>
     <string name="settings_metadata_allowance">Tu parte diaria</string>
     <string name="settings_metadata_reset_automatic">Se restablece automáticamente</string>
     <string name="settings_metadata_library_details">Detalles de la biblioteca</string>
@@ -175,8 +175,8 @@
     <string name="settings_looking_up">Buscando…</string>
     <string name="settings_tmdb_attribution">Este producto usa la API de TMDB, pero no está respaldado ni certificado por TMDB.</string>
     <string name="settings_metadata_provider_only">Solo proveedor</string>
-    <string name="settings_metadata_provider_plus_tmdb">Proveedor + TMDB</string>
-    <string name="settings_metadata_tmdb_only">Solo TMDB</string>
+    <string name="settings_metadata_provider_plus_tmdb">Proveedor primero</string>
+    <string name="settings_metadata_tmdb_only">TMDB primero</string>
     <string name="settings_tier_default">Predeterminado (compartido)</string>
     <string name="settings_tier_key">Tu clave de TMDB</string>
     <string name="settings_tier_self_host">Autoalojado</string>

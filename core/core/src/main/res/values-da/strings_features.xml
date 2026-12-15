@@ -150,7 +150,7 @@
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> tilbage</string>
     <string name="settings_trending_status_off">Populært lige nu er slået fra.</string>
     <string name="settings_trending_status_building">Populært lige nu klargøres efter synkronisering med udbyderen.</string>
-    <string name="settings_trending_status_metadata_disabled">Populært lige nu kræver metadata fra TMDB. Vælg Kun TMDB eller Udbyder + TMDB.</string>
+    <string name="settings_trending_status_metadata_disabled">Populært lige nu kræver metadata fra TMDB. Vælg TMDB først eller Udbyder først.</string>
     <string name="settings_trending_status_no_vod">Populært lige nu er skjult, fordi film eller serier ikke er aktiveret hos denne udbyder.</string>
     <string name="settings_trending_status_no_matches">Populært lige nu er skjult, fordi ingen titler hos udbyderen matchede.</string>
     <string name="settings_trending_status_failed">Populært lige nu kunne ikke opdateres. Prøv at synkronisere udbyderen igen.</string>

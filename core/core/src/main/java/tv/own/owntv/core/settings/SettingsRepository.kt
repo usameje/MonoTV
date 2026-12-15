@@ -1101,20 +1101,15 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     // One provider, three configs. Enrichment is opt-outable via the master toggle; the two advanced
     // fields (own key / self-host URL) override the default caching Worker when set.
 
-    /** Metadata source mode. Defaults to Provider+TMDB; back-compat: an old boolean master
-     *  toggle maps false→Provider, true→Provider+TMDB when no explicit mode is stored yet. */
+    /** Metadata source mode. Defaults to TMDB first (`TMDB_ONLY`) for fresh installs; back-compat:
+     *  an old boolean master toggle maps `false`→`PROVIDER`, `true`→`PROVIDER_PLUS_TMDB` when no
+     *  explicit mode is stored yet. */
     val metadataMode: Flow<tv.own.owntv.core.metadata.MetadataMode> = prefsFlow { p ->
         parseMetadataMode(p)
     }
 
-    private fun parseMetadataMode(p: Preferences): tv.own.owntv.core.metadata.MetadataMode {
-        p[Keys.METADATA_MODE]?.let { raw ->
-            runCatching { tv.own.owntv.core.metadata.MetadataMode.valueOf(raw) }.getOrNull()?.let { return it }
-        }
-        // No explicit mode yet — derive from the legacy boolean toggle.
-        return if (p[Keys.METADATA_ENABLED] == false) tv.own.owntv.core.metadata.MetadataMode.PROVIDER
-        else tv.own.owntv.core.metadata.MetadataMode.PROVIDER_PLUS_TMDB
-    }
+    private fun parseMetadataMode(p: Preferences): tv.own.owntv.core.metadata.MetadataMode =
+        resolveMetadataMode(p[Keys.METADATA_MODE], p[Keys.METADATA_ENABLED])
 
     suspend fun setMetadataMode(mode: tv.own.owntv.core.metadata.MetadataMode) {
         context.dataStore.edit {
@@ -3678,6 +3673,21 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     }
 
     companion object {
+        /** Resolves [Keys.METADATA_MODE] with legacy [Keys.METADATA_ENABLED] fallback and `TMDB_ONLY` default. */
+        internal fun resolveMetadataMode(
+            storedMode: String?,
+            legacyEnabled: Boolean?,
+        ): tv.own.owntv.core.metadata.MetadataMode {
+            storedMode?.let { raw ->
+                runCatching { tv.own.owntv.core.metadata.MetadataMode.valueOf(raw) }.getOrNull()?.let { return it }
+            }
+            return when (legacyEnabled) {
+                false -> tv.own.owntv.core.metadata.MetadataMode.PROVIDER
+                true -> tv.own.owntv.core.metadata.MetadataMode.PROVIDER_PLUS_TMDB
+                null -> tv.own.owntv.core.metadata.MetadataMode.TMDB_ONLY
+            }
+        }
+
         /** Glass opacity when glass is on: the Stage default and Reset. */
         const val GLASS_ALPHA_DEFAULT_PCT = 50
 

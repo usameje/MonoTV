@@ -45,7 +45,7 @@ fun SettingsMetadataPage(
     modifier: Modifier = Modifier,
     vm: SettingsViewModel = koinViewModel(),
 ) {
-    val mode = vm.settings.metadataMode.pref(MetadataMode.PROVIDER_PLUS_TMDB)
+    val mode = vm.settings.metadataMode.pref(MetadataMode.TMDB_ONLY)
     val language = vm.settings.metadataLanguage.pref("")
     val storedKey = vm.settings.tmdbApiKey.pref("")
     val storedUrl = vm.settings.metadataServerUrl.pref("")

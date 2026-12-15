@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">Metadatakilde</string>
     <string name="settings_metadata_source_description">Velg hvor detaljer om filmer og serier hentes fra.</string>
     <string name="settings_metadata_provider_description">Bruk bare det spillelisten din leverer. Ingen oppslag i TMDB.</string>
-    <string name="settings_metadata_provider_tmdb_description">Informasjonen fra spillelisten prioriteres. TMDB fyller ut mangler og legger til skuespillere, sjangre og bakgrunnsbilder.</string>
-    <string name="settings_metadata_tmdb_only_description">Foretrekk TMDB for alle felt. Bruk bare spillelisten når TMDB ikke har noe.</string>
+    <string name="settings_metadata_provider_tmdb_description">Leverandørinfo først; TMDB fyller inn manglende info.</string>
+    <string name="settings_metadata_tmdb_only_description">TMDB-info først; leverandøren fyller inn manglende info.</string>
     <string name="settings_metadata_allowance">Din daglige andel</string>
     <string name="settings_metadata_reset_automatic">Nullstilles automatisk</string>
     <string name="settings_metadata_library_details">Bibliotekdetaljer</string>
@@ -174,8 +174,8 @@
     <string name="settings_looking_up">Slår opp…</string>
     <string name="settings_tmdb_attribution">Dette produktet bruker TMDB API, men er ikke godkjent eller sertifisert av TMDB.</string>
     <string name="settings_metadata_provider_only">Bare leverandør</string>
-    <string name="settings_metadata_provider_plus_tmdb">Leverandør + TMDB</string>
-    <string name="settings_metadata_tmdb_only">Bare TMDB</string>
+    <string name="settings_metadata_provider_plus_tmdb">Leverandør først</string>
+    <string name="settings_metadata_tmdb_only">TMDB først</string>
     <string name="settings_tier_default">Standard (delt)</string>
     <string name="settings_tier_key">Din TMDB-nøkkel</string>
     <string name="settings_tier_self_host">Egenvertsbasert</string>

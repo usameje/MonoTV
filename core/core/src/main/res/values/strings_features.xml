@@ -213,7 +213,7 @@
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> left</string>
     <string name="settings_trending_status_off">Now Trending is turned off.</string>
     <string name="settings_trending_status_building">Now Trending is being prepared after provider sync.</string>
-    <string name="settings_trending_status_metadata_disabled">Now Trending needs TMDB metadata. Choose TMDB only or Provider + TMDB.</string>
+    <string name="settings_trending_status_metadata_disabled">Now Trending needs TMDB metadata. Choose TMDB first or Provider first.</string>
     <string name="settings_trending_status_missing_key">Now Trending needs a TMDB API key. Add your free key in Settings → TMDB.</string>
     <string name="settings_trending_status_no_vod">Now Trending is hidden because this provider has no Movies or Series enabled.</string>
     <string name="settings_trending_status_no_matches">Now Trending is hidden because no provider titles matched.</string>

@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">中繼資料來源</string>
     <string name="settings_metadata_source_description">選擇電影和影集詳細資料的來源。</string>
     <string name="settings_metadata_provider_description">僅使用播放清單提供的資料。不查詢 TMDB。</string>
-    <string name="settings_metadata_provider_tmdb_description">以播放清單的資訊為準；TMDB 會補齊缺漏，並新增演員、類型和背景圖。</string>
-    <string name="settings_metadata_tmdb_only_description">所有欄位優先使用 TMDB；只有 TMDB 沒有資料時才改用播放清單。</string>
+    <string name="settings_metadata_provider_tmdb_description">優先使用供應商資訊；缺少的部分由 TMDB 補齊。</string>
+    <string name="settings_metadata_tmdb_only_description">優先使用 TMDB 資訊；缺少的部分由供應商補齊。</string>
     <string name="settings_metadata_allowance">每日額度</string>
     <string name="settings_metadata_reset_automatic">自動重設</string>
     <string name="settings_metadata_library_details">媒體庫詳情</string>
@@ -173,8 +173,8 @@
     <string name="settings_looking_up">查詢中…</string>
     <string name="settings_tmdb_attribution">本產品使用 TMDB API，但未獲 TMDB 認可或認證。</string>
     <string name="settings_metadata_provider_only">僅供應商</string>
-    <string name="settings_metadata_provider_plus_tmdb">供應商 + TMDB</string>
-    <string name="settings_metadata_tmdb_only">僅 TMDB</string>
+    <string name="settings_metadata_provider_plus_tmdb">供應商優先</string>
+    <string name="settings_metadata_tmdb_only">TMDB 優先</string>
     <string name="settings_tier_default">預設（共用）</string>
     <string name="settings_tier_key">您的 TMDB 金鑰</string>
     <string name="settings_tier_self_host">自行架設</string>

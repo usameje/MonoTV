@@ -156,7 +156,7 @@
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> restantes</string>
     <string name="settings_trending_status_off">Tendencias actuales está desactivado.</string>
     <string name="settings_trending_status_building">Tendencias actuales se está preparando después de sincronizar el proveedor.</string>
-    <string name="settings_trending_status_metadata_disabled">Tendencias actuales necesita metadatos de TMDB. Elige Solo TMDB o Proveedor + TMDB.</string>
+    <string name="settings_trending_status_metadata_disabled">Tendencias actuales necesita metadatos de TMDB. Elige TMDB primero o Proveedor primero.</string>
     <string name="settings_trending_status_no_vod">Tendencias actuales está oculto porque este proveedor no tiene habilitadas las películas ni las series.</string>
     <string name="settings_trending_status_no_matches">Tendencias actuales está oculto porque no hubo coincidencias con los títulos del proveedor.</string>
     <string name="settings_trending_status_failed">No se pudo actualizar Tendencias actuales. Intenta volver a sincronizar el proveedor.</string>

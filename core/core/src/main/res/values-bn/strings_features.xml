@@ -150,7 +150,7 @@
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> বাকি</string>
     <string name="settings_trending_status_off">এখন ট্রেন্ডিং বন্ধ আছে।</string>
     <string name="settings_trending_status_building">প্রোভাইডার সিঙ্কের পর এখন ট্রেন্ডিং প্রস্তুত করা হচ্ছে।</string>
-    <string name="settings_trending_status_metadata_disabled">এখন ট্রেন্ডিংয়ের জন্য TMDB মেটাডেটা প্রয়োজন। শুধু TMDB অথবা প্রোভাইডার + TMDB বেছে নিন।</string>
+    <string name="settings_trending_status_metadata_disabled">এখন ট্রেন্ডিংয়ের জন্য TMDB মেটাডেটা প্রয়োজন। TMDB আগে অথবা প্রদানকারী আগে বেছে নিন।</string>
     <string name="settings_trending_status_no_vod">এই প্রোভাইডারে চলচ্চিত্র বা সিরিজ চালু নেই বলে এখন ট্রেন্ডিং লুকানো আছে।</string>
     <string name="settings_trending_status_no_matches">প্রোভাইডারের কোনো শিরোনাম মেলেনি বলে এখন ট্রেন্ডিং লুকানো আছে।</string>
     <string name="settings_trending_status_failed">এখন ট্রেন্ডিং রিফ্রেশ করা যায়নি। প্রোভাইডারটি আবার সিঙ্ক করুন।</string>

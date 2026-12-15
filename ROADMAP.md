@@ -96,9 +96,13 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 
 | البند | الحالة |
 | :--- | :-: |
-| Metadata: in "TMDB + provider" mode the provider wins over TMDB (e.g. English Xtream plot instead of the Arabic TMDB overview). TMDB should win in the selected TMDB language; the provider only fills empty fields. "Provider only" and "TMDB only" stay unchanged. | ⬜ غير منجز |
+| Metadata: in "TMDB + provider" mode the provider wins over TMDB (e.g. English Xtream plot instead of the Arabic TMDB overview). TMDB should win in the selected TMDB language; the provider only fills empty fields. "Provider only" and "TMDB only" stay unchanged. — Resolved: modes relabelled (Provider only / Provider first / TMDB first); TMDB first is the default for fresh installs. Merge logic unchanged. | ✅ منجز |
 | Trending: after saving an own TMDB key, "Now trending" stays hidden until a manual full re-sync. It should run only the trending-build step in the background (one unique job). Check that the upstream 400-request limit never limits OWN_KEY / SELF_HOST. | ⬜ غير منجز |
 | Local sync TV <-> mobile: pairing works and changes are received, but applying them fails with "sync error". | ⬜ غير منجز |
+| Cards always show the provider rating (often fake, e.g. 8.0), even in TMDB first (Tasks 05/06). | ⬜ غير منجز |
+| Mobile MoviePage/SeriesPage: year is hardcoded provider-first. | ⬜ غير منجز |
+| Mobile: changing the TMDB language does not call `clearCacheForLanguageChange()` (TV does). | ⬜ غير منجز |
+| TV: in-memory `resolvedMeta`/`cachedPosters` are not cleared when the mode or language changes (needs an app restart). | ⬜ غير منجز |
 
 ## Maintenance backlog
 

@@ -162,7 +162,7 @@
     <string name="home_time_left">pozostało <xliff:g id="duration">%1$s</xliff:g></string>
     <string name="settings_trending_status_off">Sekcja „Teraz popularne” jest wyłączona.</string>
     <string name="settings_trending_status_building">Sekcja „Teraz popularne” jest przygotowywana po synchronizacji dostawcy.</string>
-    <string name="settings_trending_status_metadata_disabled">Sekcja „Teraz popularne” wymaga metadanych TMDB. Wybierz opcję „Tylko TMDB” lub „Dostawca + TMDB”.</string>
+    <string name="settings_trending_status_metadata_disabled">Sekcja „Teraz popularne” wymaga metadanych TMDB. Wybierz opcję „Najpierw TMDB” lub „Najpierw dostawca”.</string>
     <string name="settings_trending_status_no_vod">Sekcja „Teraz popularne” jest ukryta, ponieważ dla tego dostawcy nie włączono filmów ani seriali.</string>
     <string name="settings_trending_status_no_matches">Sekcja „Teraz popularne” jest ukryta, ponieważ nie dopasowano żadnych tytułów dostawcy.</string>
     <string name="settings_trending_status_failed">Nie udało się odświeżyć sekcji „Teraz popularne”. Spróbuj ponownie zsynchronizować dostawcę.</string>

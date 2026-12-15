@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">메타데이터 소스</string>
     <string name="settings_metadata_source_description">영화 및 시리즈 상세 정보를 가져올 위치를 선택합니다.</string>
     <string name="settings_metadata_provider_description">플레이리스트에서 제공하는 정보만 사용합니다. TMDB를 조회하지 않습니다.</string>
-    <string name="settings_metadata_provider_tmdb_description">플레이리스트의 정보를 우선 사용하고 TMDB로 누락된 정보를 보완하며 출연진, 장르 및 배경 이미지를 추가합니다.</string>
-    <string name="settings_metadata_tmdb_only_description">모든 필드에서 TMDB를 우선 사용하며 TMDB에 정보가 없을 때만 플레이리스트를 사용합니다.</string>
+    <string name="settings_metadata_provider_tmdb_description">제공업체 정보 우선; 누락된 정보는 TMDB가 채웁니다.</string>
+    <string name="settings_metadata_tmdb_only_description">TMDB 정보 우선; 누락된 정보는 제공업체가 채웁니다.</string>
     <string name="settings_metadata_allowance">일일 사용량</string>
     <string name="settings_metadata_reset_automatic">자동으로 초기화됩니다</string>
     <string name="settings_metadata_library_details">라이브러리 세부정보</string>
@@ -173,8 +173,8 @@
     <string name="settings_looking_up">조회 중…</string>
     <string name="settings_tmdb_attribution">이 제품은 TMDB API를 사용하지만 TMDB의 보증이나 인증을 받지 않았습니다.</string>
     <string name="settings_metadata_provider_only">제공업체만</string>
-    <string name="settings_metadata_provider_plus_tmdb">제공업체 + TMDB</string>
-    <string name="settings_metadata_tmdb_only">TMDB만</string>
+    <string name="settings_metadata_provider_plus_tmdb">제공업체 우선</string>
+    <string name="settings_metadata_tmdb_only">TMDB 우선</string>
     <string name="settings_tier_default">기본값(공유)</string>
     <string name="settings_tier_key">내 TMDB 키</string>
     <string name="settings_tier_self_host">자체 호스팅</string>

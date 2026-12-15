@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">Bron voor metagegevens</string>
     <string name="settings_metadata_source_description">Kies waar de details van films en series vandaan komen.</string>
     <string name="settings_metadata_provider_description">Gebruik alleen wat je afspeellijst aanbiedt. Geen zoekopdrachten bij TMDB.</string>
-    <string name="settings_metadata_provider_tmdb_description">De informatie uit je afspeellijst heeft voorrang; TMDB vult ontbrekende gegevens aan en voegt cast, genres en achtergrondafbeeldingen toe.</string>
-    <string name="settings_metadata_tmdb_only_description">Geef voor elk veld de voorkeur aan TMDB; val alleen terug op je afspeellijst als TMDB niets heeft.</string>
+    <string name="settings_metadata_provider_tmdb_description">Info van aanbieder eerst; TMDB vult ontbrekende info aan.</string>
+    <string name="settings_metadata_tmdb_only_description">Info van TMDB eerst; aanbieder vult ontbrekende info aan.</string>
     <string name="settings_metadata_allowance">Je dagelijkse deel</string>
     <string name="settings_metadata_reset_automatic">Wordt automatisch opnieuw ingesteld</string>
     <string name="settings_metadata_library_details">Bibliotheekdetails</string>
@@ -174,8 +174,8 @@
     <string name="settings_looking_up">Opzoeken…</string>
     <string name="settings_tmdb_attribution">Dit product gebruikt de TMDB-API, maar wordt niet door TMDB onderschreven of gecertificeerd.</string>
     <string name="settings_metadata_provider_only">Alleen aanbieder</string>
-    <string name="settings_metadata_provider_plus_tmdb">Aanbieder + TMDB</string>
-    <string name="settings_metadata_tmdb_only">Alleen TMDB</string>
+    <string name="settings_metadata_provider_plus_tmdb">Aanbieder eerst</string>
+    <string name="settings_metadata_tmdb_only">TMDB eerst</string>
     <string name="settings_tier_default">Standaard (gedeeld)</string>
     <string name="settings_tier_key">Je TMDB-sleutel</string>
     <string name="settings_tier_self_host">Zelfgehost</string>

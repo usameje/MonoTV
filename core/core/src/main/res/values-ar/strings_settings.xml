@@ -136,8 +136,8 @@
     <string name="settings_metadata_source">مصدر البيانات الوصفية</string>
     <string name="settings_metadata_source_description">اختر مصدر تفاصيل الأفلام والمسلسلات.</string>
     <string name="settings_metadata_provider_description">استخدم فقط ما توفره قائمة التشغيل. بلا عمليات بحث في TMDB.</string>
-    <string name="settings_metadata_provider_tmdb_description">تكون الأولوية لمعلومات قائمة التشغيل؛ ويملأ TMDB الفجوات ويضيف طاقم التمثيل والأنواع والصور الخلفية.</string>
-    <string name="settings_metadata_tmdb_only_description">فضّل TMDB لكل حقل؛ ولا تستخدم قائمة التشغيل إلا عندما لا يحتوي TMDB على أي معلومات.</string>
+    <string name="settings_metadata_provider_tmdb_description">معلومات المزوّد أولاً؛ يملأ TMDB المعلومات الناقصة.</string>
+    <string name="settings_metadata_tmdb_only_description">معلومات TMDB أولاً؛ يملأ المزوّد المعلومات الناقصة.</string>
     <string name="settings_metadata_allowance">حصتك اليومية</string>
     <string name="settings_metadata_reset_automatic">يُعاد التعيين تلقائيًا</string>
     <string name="settings_metadata_library_details">تفاصيل المكتبة</string>
@@ -186,8 +186,8 @@
     <string name="settings_looking_up">جارٍ البحث…</string>
     <string name="settings_tmdb_attribution">يستخدم هذا المنتج TMDB API، لكنه غير معتمد أو مصدّق من TMDB.</string>
     <string name="settings_metadata_provider_only">المزوّد فقط</string>
-    <string name="settings_metadata_provider_plus_tmdb">المزوّد + TMDB</string>
-    <string name="settings_metadata_tmdb_only">TMDB فقط</string>
+    <string name="settings_metadata_provider_plus_tmdb">المزوّد أولاً</string>
+    <string name="settings_metadata_tmdb_only">TMDB أولاً</string>
     <string name="settings_tier_default">الافتراضي (مشترك)</string>
     <string name="settings_tier_key">مفتاح TMDB الخاص بك</string>
     <string name="settings_tier_self_host">مستضاف ذاتيًا</string>

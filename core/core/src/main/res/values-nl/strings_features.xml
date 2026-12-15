@@ -150,7 +150,7 @@
     <string name="home_time_left">nog <xliff:g id="duration">%1$s</xliff:g></string>
     <string name="settings_trending_status_off">Nu populair is uitgeschakeld.</string>
     <string name="settings_trending_status_building">Nu populair wordt voorbereid nadat de aanbieder is gesynchroniseerd.</string>
-    <string name="settings_trending_status_metadata_disabled">Voor Nu populair zijn TMDB-metagegevens nodig. Kies Alleen TMDB of Aanbieder + TMDB.</string>
+    <string name="settings_trending_status_metadata_disabled">Voor Nu populair zijn TMDB-metagegevens nodig. Kies TMDB eerst of Aanbieder eerst.</string>
     <string name="settings_trending_status_no_vod">Nu populair is verborgen omdat voor deze aanbieder geen films of series zijn ingeschakeld.</string>
     <string name="settings_trending_status_no_matches">Nu populair is verborgen omdat geen titels van de aanbieder overeenkwamen.</string>
     <string name="settings_trending_status_failed">Nu populair kon niet worden vernieuwd. Probeer de aanbieder opnieuw te synchroniseren.</string>

@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">മെറ്റാഡാറ്റ ഉറവിടം</string>
     <string name="settings_metadata_source_description">സിനിമകളുടെയും സീരീസിന്റെയും വിശദാംശങ്ങൾ എവിടെനിന്ന് ലഭിക്കണമെന്ന് തിരഞ്ഞെടുക്കുക.</string>
     <string name="settings_metadata_provider_description">നിങ്ങളുടെ പ്ലേലിസ്റ്റ് നൽകുന്ന വിവരങ്ങൾ മാത്രം ഉപയോഗിക്കുക. TMDB തിരയലുകൾ നടത്തില്ല.</string>
-    <string name="settings_metadata_provider_tmdb_description">നിങ്ങളുടെ പ്ലേലിസ്റ്റിലെ വിവരങ്ങൾക്ക് മുൻഗണന നൽകും; ഒഴിവുകൾ TMDB നികത്തുകയും അഭിനേതാക്കൾ, ശൈലികൾ, പശ്ചാത്തല ചിത്രങ്ങൾ എന്നിവ ചേർക്കുകയും ചെയ്യും.</string>
-    <string name="settings_metadata_tmdb_only_description">എല്ലാ ഫീൽഡുകൾക്കും TMDB-യ്ക്ക് മുൻഗണന നൽകുക; TMDB-യിൽ ഒന്നുമില്ലെങ്കിൽ മാത്രം നിങ്ങളുടെ പ്ലേലിസ്റ്റ് ഉപയോഗിക്കുക.</string>
+    <string name="settings_metadata_provider_tmdb_description">സേവനദാതാവിന്റെ വിവരങ്ങൾ ആദ്യം; കുറവുള്ളവ TMDB ചേർക്കും.</string>
+    <string name="settings_metadata_tmdb_only_description">TMDB വിവരങ്ങൾ ആദ്യം; കുറവുള്ളവ സേവനദാതാവ് ചേർക്കും.</string>
     <string name="settings_metadata_allowance">നിങ്ങളുടെ ദൈനംദിന വിഹിതം</string>
     <string name="settings_metadata_reset_automatic">സ്വയമേവ പുനഃസജ്ജമാകുന്നു</string>
     <string name="settings_metadata_library_details">ലൈബ്രറി വിവരങ്ങൾ</string>
@@ -174,8 +174,8 @@
     <string name="settings_looking_up">തിരയുന്നു…</string>
     <string name="settings_tmdb_attribution">ഈ ഉൽപ്പന്നം TMDB API ഉപയോഗിക്കുന്നുണ്ടെങ്കിലും TMDB ഇതിനെ അംഗീകരിക്കുകയോ സാക്ഷ്യപ്പെടുത്തുകയോ ചെയ്തിട്ടില്ല.</string>
     <string name="settings_metadata_provider_only">സേവനദാതാവ് മാത്രം</string>
-    <string name="settings_metadata_provider_plus_tmdb">സേവനദാതാവ് + TMDB</string>
-    <string name="settings_metadata_tmdb_only">TMDB മാത്രം</string>
+    <string name="settings_metadata_provider_plus_tmdb">സേവനദാതാവ് ആദ്യം</string>
+    <string name="settings_metadata_tmdb_only">TMDB ആദ്യം</string>
     <string name="settings_tier_default">ഡിഫോൾട്ട് (പങ്കിട്ടത്)</string>
     <string name="settings_tier_key">നിങ്ങളുടെ TMDB കീ</string>
     <string name="settings_tier_self_host">സ്വയം ഹോസ്റ്റ് ചെയ്തത്</string>

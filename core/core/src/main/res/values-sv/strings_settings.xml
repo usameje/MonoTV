@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">Metadatakälla</string>
     <string name="settings_metadata_source_description">Välj varifrån information om filmer och serier ska hämtas.</string>
     <string name="settings_metadata_provider_description">Använd endast det som din spellista tillhandahåller. Inga sökningar på TMDB.</string>
-    <string name="settings_metadata_provider_tmdb_description">Informationen från din spellista prioriteras. TMDB fyller i luckorna och lägger till skådespelare, genrer och bakgrundsbilder.</string>
-    <string name="settings_metadata_tmdb_only_description">Föredra TMDB för varje fält. Använd endast spellistan som reserv när TMDB saknar information.</string>
+    <string name="settings_metadata_provider_tmdb_description">Leverantörsinfo först; TMDB fyller i det som saknas.</string>
+    <string name="settings_metadata_tmdb_only_description">TMDB-info först; leverantören fyller i det som saknas.</string>
     <string name="settings_metadata_allowance">Din dagliga andel</string>
     <string name="settings_metadata_reset_automatic">Återställs automatiskt</string>
     <string name="settings_metadata_library_details">Biblioteksdetaljer</string>
@@ -174,8 +174,8 @@
     <string name="settings_looking_up">Söker…</string>
     <string name="settings_tmdb_attribution">Den här produkten använder TMDB API men stöds eller certifieras inte av TMDB.</string>
     <string name="settings_metadata_provider_only">Endast leverantören</string>
-    <string name="settings_metadata_provider_plus_tmdb">Leverantör + TMDB</string>
-    <string name="settings_metadata_tmdb_only">Endast TMDB</string>
+    <string name="settings_metadata_provider_plus_tmdb">Leverantör först</string>
+    <string name="settings_metadata_tmdb_only">TMDB först</string>
     <string name="settings_tier_default">Standard (delad)</string>
     <string name="settings_tier_key">Din TMDB-nyckel</string>
     <string name="settings_tier_self_host">Egen server</string>

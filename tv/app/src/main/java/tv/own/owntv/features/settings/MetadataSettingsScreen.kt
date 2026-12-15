@@ -106,6 +106,12 @@ private fun metadataModeLabelRes(mode: tv.own.owntv.core.metadata.MetadataMode):
     tv.own.owntv.core.metadata.MetadataMode.TMDB_ONLY -> R.string.settings_metadata_tmdb_only
 }
 
+private fun metadataModeDescRes(mode: tv.own.owntv.core.metadata.MetadataMode): Int = when (mode) {
+    tv.own.owntv.core.metadata.MetadataMode.PROVIDER -> R.string.settings_metadata_provider_description
+    tv.own.owntv.core.metadata.MetadataMode.PROVIDER_PLUS_TMDB -> R.string.settings_metadata_provider_tmdb_description
+    tv.own.owntv.core.metadata.MetadataMode.TMDB_ONLY -> R.string.settings_metadata_tmdb_only_description
+}
+
 private fun metadataTierLabelRes(tier: tv.own.owntv.core.metadata.MetadataConfig.Tier): Int = when (tier) {
     tv.own.owntv.core.metadata.MetadataConfig.Tier.DISABLED -> R.string.common_off
     tv.own.owntv.core.metadata.MetadataConfig.Tier.DEFAULT_WORKER -> R.string.settings_tier_default
@@ -361,6 +367,9 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 it.name to stringResource(metadataModeLabelRes(it))
             },
             selected = mode.name,
+            descriptions = tv.own.owntv.core.metadata.MetadataMode.entries.associate {
+                it.name to stringResource(metadataModeDescRes(it))
+            },
             onSelect = { picked ->
                 tv.own.owntv.core.metadata.MetadataMode.entries.firstOrNull { it.name == picked }?.let {
                     if (it != mode) {

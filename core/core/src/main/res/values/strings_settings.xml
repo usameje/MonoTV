@@ -273,10 +273,10 @@
     <string name="settings_metadata_source_description">Choose where Movies &amp; Series details come from.</string>
     <!-- Translators: Description of the 'Provider only' metadata option. -->
     <string name="settings_metadata_provider_description">Use only what your playlist provides. No TMDB lookups.</string>
-    <!-- Translators: Description of the 'Provider + TMDB' metadata option. -->
-    <string name="settings_metadata_provider_tmdb_description">Your playlist\'s info wins; TMDB fills the gaps and adds cast, genres &amp; backdrops.</string>
-    <!-- Translators: Description of the 'TMDB only' metadata option. -->
-    <string name="settings_metadata_tmdb_only_description">Prefer TMDB for every field; fall back to your playlist only when TMDB has nothing.</string>
+    <!-- Translators: Description of the 'Provider first' metadata option. -->
+    <string name="settings_metadata_provider_tmdb_description">Provider info first; TMDB fills missing info.</string>
+    <!-- Translators: Description of the 'TMDB first' metadata option. -->
+    <string name="settings_metadata_tmdb_only_description">TMDB info first; provider fills missing info.</string>
     <!-- Translators: Label for the shared metadata service's remaining daily allowance. -->
     <string name="settings_metadata_allowance">Your shared allowance</string>
     <string name="settings_metadata_reset_automatic">Resets automatically</string>
@@ -376,10 +376,10 @@
     <string name="settings_tmdb_attribution">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
     <!-- Translators: Metadata source option: use only playlist-provided metadata. -->
     <string name="settings_metadata_provider_only">Provider only</string>
-    <!-- Translators: Metadata source option: playlist metadata supplemented by TMDB. -->
-    <string name="settings_metadata_provider_plus_tmdb">Provider + TMDB</string>
-    <!-- Translators: Metadata source option: prefer TMDB for all metadata. -->
-    <string name="settings_metadata_tmdb_only">TMDB only</string>
+    <!-- Translators: Metadata source option: playlist metadata first, TMDB fills missing info. -->
+    <string name="settings_metadata_provider_plus_tmdb">Provider first</string>
+    <!-- Translators: Metadata source option: TMDB metadata first, playlist fills missing info. -->
+    <string name="settings_metadata_tmdb_only">TMDB first</string>
     <!-- Translators: TMDB tier option: the built-in shared API key. -->
     <string name="settings_tier_default">Default shared service</string>
     <!-- Translators: TMDB tier option: user's own TMDB API key. -->

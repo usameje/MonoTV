@@ -144,7 +144,7 @@
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> 남음</string>
     <string name="settings_trending_status_off">지금 인기 급상승이 꺼져 있습니다.</string>
     <string name="settings_trending_status_building">제공업체 동기화 후 지금 인기 급상승을 준비하고 있습니다.</string>
-    <string name="settings_trending_status_metadata_disabled">지금 인기 급상승에는 TMDB 메타데이터가 필요합니다. TMDB만 또는 제공업체 + TMDB를 선택하세요.</string>
+    <string name="settings_trending_status_metadata_disabled">지금 인기 급상승에는 TMDB 메타데이터가 필요합니다. TMDB 우선 또는 제공업체 우선을 선택하세요.</string>
     <string name="settings_trending_status_no_vod">이 제공업체에서 영화 또는 시리즈를 사용하도록 설정하지 않아 지금 인기 급상승이 숨겨져 있습니다.</string>
     <string name="settings_trending_status_no_matches">일치하는 제공업체 콘텐츠 제목이 없어 지금 인기 급상승이 숨겨져 있습니다.</string>
     <string name="settings_trending_status_failed">지금 인기 급상승을 새로 고치지 못했습니다. 제공업체를 다시 동기화해 보세요.</string>

@@ -144,7 +144,7 @@
     <string name="home_time_left">剩余 <xliff:g id="duration">%1$s</xliff:g></string>
     <string name="settings_trending_status_off">“当前热门”已关闭。</string>
     <string name="settings_trending_status_building">服务提供商同步后，正在准备“当前热门”。</string>
-    <string name="settings_trending_status_metadata_disabled">“当前热门”需要 TMDB 元数据。请选择“仅 TMDB”或“服务提供商 + TMDB”。</string>
+    <string name="settings_trending_status_metadata_disabled">“当前热门”需要 TMDB 元数据。请选择“TMDB 优先”或“服务提供商优先”。</string>
     <string name="settings_trending_status_no_vod">“当前热门”已隐藏，因为此服务提供商未启用电影或剧集。</string>
     <string name="settings_trending_status_no_matches">“当前热门”已隐藏，因为没有匹配的服务提供商片名。</string>
     <string name="settings_trending_status_failed">无法刷新“当前热门”。请尝试重新同步服务提供商。</string>

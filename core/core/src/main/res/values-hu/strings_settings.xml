@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">Metaadatok forrása</string>
     <string name="settings_metadata_source_description">Válaszd ki, honnan érkezzenek a Filmek és Sorozatok részletei.</string>
     <string name="settings_metadata_provider_description">Csak azt használja, amit a lejátszási listád kínál. Nincs TMDB-lekérdezés.</string>
-    <string name="settings_metadata_provider_tmdb_description">A lejátszási listád adatai az erősebbek; a TMDB kitölti a hiányokat, és hozzáadja a szereplőket, műfajokat és háttérképeket.</string>
-    <string name="settings_metadata_tmdb_only_description">Minden mezőnél a TMDB az elsődleges; a lejátszási listádra csak akkor esik vissza, ha a TMDB-ben nincs adat.</string>
+    <string name="settings_metadata_provider_tmdb_description">A szolgáltató adatai az elsők; a hiányzókat a TMDB tölti ki.</string>
+    <string name="settings_metadata_tmdb_only_description">A TMDB adatai az elsők; a hiányzókat a szolgáltató tölti ki.</string>
     <string name="settings_metadata_allowance">A közös kereted</string>
     <string name="settings_metadata_reset_automatic">Automatikusan visszaáll</string>
     <string name="settings_metadata_library_details">Könyvtár részletei</string>
@@ -187,8 +187,8 @@
     <string name="settings_looking_up">Keresés…</string>
     <string name="settings_tmdb_attribution">Ez a termék a TMDB API-t használja, de nem a TMDB támogatja vagy tanúsítja.</string>
     <string name="settings_metadata_provider_only">Csak a szolgáltató</string>
-    <string name="settings_metadata_provider_plus_tmdb">Szolgáltató + TMDB</string>
-    <string name="settings_metadata_tmdb_only">Csak TMDB</string>
+    <string name="settings_metadata_provider_plus_tmdb">Szolgáltató először</string>
+    <string name="settings_metadata_tmdb_only">TMDB először</string>
     <string name="settings_tier_default">Alapértelmezett közös szolgáltatás</string>
     <string name="settings_tier_key">A saját TMDB-kulcsod</string>
     <string name="settings_tier_self_host">Saját üzemeltetésű</string>

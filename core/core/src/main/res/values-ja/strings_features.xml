@@ -144,7 +144,7 @@
     <string name="home_time_left">残り<xliff:g id="duration">%1$s</xliff:g></string>
     <string name="settings_trending_status_off">現在のトレンドはオフになっています。</string>
     <string name="settings_trending_status_building">プロバイダーの同期後に現在のトレンドを準備しています。</string>
-    <string name="settings_trending_status_metadata_disabled">現在のトレンドにはTMDBのメタデータが必要です。「TMDBのみ」または「プロバイダー + TMDB」を選択してください。</string>
+    <string name="settings_trending_status_metadata_disabled">現在のトレンドにはTMDBのメタデータが必要です。「TMDB優先」または「プロバイダー優先」を選択してください。</string>
     <string name="settings_trending_status_no_vod">このプロバイダーでは映画もシリーズも有効になっていないため、現在のトレンドは非表示になっています。</string>
     <string name="settings_trending_status_no_matches">一致するプロバイダーのタイトルがないため、現在のトレンドは非表示になっています。</string>
     <string name="settings_trending_status_failed">現在のトレンドを更新できませんでした。プロバイダーをもう一度同期してください。</string>

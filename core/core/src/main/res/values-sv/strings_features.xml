@@ -150,7 +150,7 @@
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> kvar</string>
     <string name="settings_trending_status_off">Trendar just nu är inaktiverat.</string>
     <string name="settings_trending_status_building">Trendar just nu förbereds efter synkronisering med leverantören.</string>
-    <string name="settings_trending_status_metadata_disabled">Trendar just nu kräver metadata från TMDB. Välj Endast TMDB eller Leverantör + TMDB.</string>
+    <string name="settings_trending_status_metadata_disabled">Trendar just nu kräver metadata från TMDB. Välj TMDB först eller Leverantör först.</string>
     <string name="settings_trending_status_no_vod">Trendar just nu är dolt eftersom varken Filmer eller Serier har aktiverats för den här leverantören.</string>
     <string name="settings_trending_status_no_matches">Trendar just nu är dolt eftersom inga titlar från leverantören matchade.</string>
     <string name="settings_trending_status_failed">Det gick inte att uppdatera Trendar just nu. Försök att synkronisera leverantören igen.</string>

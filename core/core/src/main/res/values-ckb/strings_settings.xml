@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">سەرچاوەی مێتاداتا</string>
     <string name="settings_metadata_source_description">هەڵبژێرە وردەکاری فیلم &amp; زنجیرەکان لە کوێوە دێن.</string>
     <string name="settings_metadata_provider_description">تەنها ئەوە بەکاربهێنە کە لیستی پەخشەکەت دابینی دەکات. بێ گەڕان لە TMDB.</string>
-    <string name="settings_metadata_provider_tmdb_description">زانیاری لیستی پەخشەکەت سەردەکەوێت؛ TMDB بۆشاییەکان پڕ دەکاتەوە و ئەکتەر، ژانر &amp; پاشبنەما زیاد دەکات.</string>
-    <string name="settings_metadata_tmdb_only_description">TMDB بۆ هەموو خانەیەک پێشبخە؛ تەنها کاتێک TMDB هیچی نییە بگەڕێوە بۆ لیستی پەخشەکەت.</string>
+    <string name="settings_metadata_provider_tmdb_description">سەرەتا زانیاری دابینکەر؛ TMDB زانیارییە ناتەواوەکان پڕ دەکاتەوە.</string>
+    <string name="settings_metadata_tmdb_only_description">سەرەتا زانیاری TMDB؛ دابینکەر زانیارییە ناتەواوەکان پڕ دەکاتەوە.</string>
     <string name="settings_metadata_allowance">بەشی هاوبەشی تۆ</string>
     <string name="settings_metadata_reset_automatic">خۆکارانە دەگەڕێتەوە</string>
     <string name="settings_metadata_library_details">وردەکاری کتێبخانە</string>
@@ -187,8 +187,8 @@
     <string name="settings_looking_up">گەڕان…</string>
     <string name="settings_tmdb_attribution">ئەم بەرهەمە API ی TMDB بەکاردێنێت بەڵام لەلایەن TMDB ەوە پشتگیری یان پەسەندکراو نییە.</string>
     <string name="settings_metadata_provider_only">تەنها دابینکەر</string>
-    <string name="settings_metadata_provider_plus_tmdb">دابینکەر + TMDB</string>
-    <string name="settings_metadata_tmdb_only">تەنها TMDB</string>
+    <string name="settings_metadata_provider_plus_tmdb">سەرەتا دابینکەر</string>
+    <string name="settings_metadata_tmdb_only">سەرەتا TMDB</string>
     <string name="settings_tier_default">خزمەتگوزاری هاوبەشی بنەڕەتی</string>
     <string name="settings_tier_key">کلیلی TMDB ی تۆ</string>
     <string name="settings_tier_self_host">خۆ-میوانداری</string>

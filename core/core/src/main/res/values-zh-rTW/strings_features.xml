@@ -144,7 +144,7 @@
     <string name="home_time_left">剩餘 <xliff:g id="duration">%1$s</xliff:g></string>
     <string name="settings_trending_status_off">「現正熱門」已關閉。</string>
     <string name="settings_trending_status_building">供應商同步後，正在準備「現正熱門」。</string>
-    <string name="settings_trending_status_metadata_disabled">「現正熱門」需要 TMDB 中繼資料。請選擇「僅 TMDB」或「供應商 + TMDB」。</string>
+    <string name="settings_trending_status_metadata_disabled">「現正熱門」需要 TMDB 中繼資料。請選擇「TMDB 優先」或「供應商優先」。</string>
     <string name="settings_trending_status_no_vod">此供應商未啟用電影或影集，因此已隱藏「現正熱門」。</string>
     <string name="settings_trending_status_no_matches">沒有相符的供應商片名，因此已隱藏「現正熱門」。</string>
     <string name="settings_trending_status_failed">無法重新整理「現正熱門」。請嘗試再次同步供應商。</string>

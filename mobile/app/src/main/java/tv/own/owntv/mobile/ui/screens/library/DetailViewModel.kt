@@ -475,7 +475,7 @@ class DetailViewModel(
     }
 
     val metadataMode: StateFlow<MetadataMode> = settings.metadataMode
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MetadataMode.PROVIDER_PLUS_TMDB)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MetadataMode.TMDB_ONLY)
 
     /**
      * TMDB's record for every episode of the listed season, keyed by episode id — the titles, stills, plots

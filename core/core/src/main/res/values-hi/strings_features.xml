@@ -150,7 +150,7 @@
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> शेष</string>
     <string name="settings_trending_status_off">अभी ट्रेंड में बंद है।</string>
     <string name="settings_trending_status_building">प्रदाता सिंक के बाद अभी ट्रेंड में को तैयार किया जा रहा है।</string>
-    <string name="settings_trending_status_metadata_disabled">अभी ट्रेंड में के लिए TMDB मेटाडेटा आवश्यक है। केवल TMDB या प्रदाता + TMDB चुनें।</string>
+    <string name="settings_trending_status_metadata_disabled">अभी ट्रेंड में के लिए TMDB मेटाडेटा आवश्यक है। TMDB पहले या प्रदाता पहले चुनें।</string>
     <string name="settings_trending_status_no_vod">अभी ट्रेंड में छिपा हुआ है क्योंकि इस प्रदाता के लिए फ़िल्में या सीरीज़ सक्षम नहीं हैं।</string>
     <string name="settings_trending_status_no_matches">अभी ट्रेंड में छिपा हुआ है क्योंकि प्रदाता का कोई शीर्षक मेल नहीं खाया।</string>
     <string name="settings_trending_status_failed">अभी ट्रेंड में को रीफ़्रेश नहीं किया जा सका। प्रदाता को फिर से सिंक करने की कोशिश करें।</string>

@@ -174,7 +174,7 @@
     <string name="home_time_left">متبقٍ <xliff:g id="duration">%1$s</xliff:g></string>
     <string name="settings_trending_status_off">ميزة «الرائج الآن» متوقفة.</string>
     <string name="settings_trending_status_building">يجري إعداد «الرائج الآن» بعد مزامنة المزوّد.</string>
-    <string name="settings_trending_status_metadata_disabled">تتطلب ميزة «الرائج الآن» بيانات TMDB الوصفية. اختر TMDB فقط أو المزوّد + TMDB.</string>
+    <string name="settings_trending_status_metadata_disabled">تتطلب ميزة «الرائج الآن» بيانات TMDB الوصفية. اختر TMDB أولاً أو المزوّد أولاً.</string>
     <string name="settings_trending_status_missing_key">تتطلب ميزة «الرائج الآن» مفتاح TMDB API. أضف مفتاحك المجاني في الإعدادات ← TMDB.</string>
     <string name="settings_trending_status_no_vod">ميزة «الرائج الآن» مخفية لأن الأفلام أو المسلسلات غير مفعّلة لدى هذا المزوّد.</string>
     <string name="settings_trending_status_no_matches">ميزة «الرائج الآن» مخفية لعدم تطابق أي عناوين لدى المزوّد.</string>

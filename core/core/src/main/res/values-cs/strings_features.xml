@@ -162,7 +162,7 @@
     <string name="home_time_left">zbývá <xliff:g id="duration">%1$s</xliff:g></string>
     <string name="settings_trending_status_off">Funkce Právě populární je vypnutá.</string>
     <string name="settings_trending_status_building">Funkce Právě populární se připravuje po synchronizaci poskytovatele.</string>
-    <string name="settings_trending_status_metadata_disabled">Funkce Právě populární vyžaduje metadata TMDB. Vyberte Pouze TMDB nebo Poskytovatel + TMDB.</string>
+    <string name="settings_trending_status_metadata_disabled">Funkce Právě populární vyžaduje metadata TMDB. Vyberte TMDB první nebo Poskytovatel první.</string>
     <string name="settings_trending_status_no_vod">Funkce Právě populární je skrytá, protože tento poskytovatel nemá povolené filmy ani seriály.</string>
     <string name="settings_trending_status_no_matches">Funkce Právě populární je skrytá, protože nebyla nalezena shoda s žádným titulem poskytovatele.</string>
     <string name="settings_trending_status_failed">Funkci Právě populární se nepodařilo aktualizovat. Zkuste poskytovatele znovu synchronizovat.</string>

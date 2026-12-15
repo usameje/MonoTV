@@ -162,7 +162,7 @@
     <string name="home_time_left">осталось <xliff:g id="duration">%1$s</xliff:g></string>
     <string name="settings_trending_status_off">Раздел «Сейчас в тренде» отключён.</string>
     <string name="settings_trending_status_building">Раздел «Сейчас в тренде» формируется после синхронизации с провайдером.</string>
-    <string name="settings_trending_status_metadata_disabled">Для раздела «Сейчас в тренде» нужны метаданные TMDB. Выберите «Только TMDB» или «Провайдер + TMDB».</string>
+    <string name="settings_trending_status_metadata_disabled">Для раздела «Сейчас в тренде» нужны метаданные TMDB. Выберите «Сначала TMDB» или «Сначала поставщик».</string>
     <string name="settings_trending_status_no_vod">Раздел «Сейчас в тренде» скрыт, поскольку у этого провайдера не включены фильмы или сериалы.</string>
     <string name="settings_trending_status_no_matches">Раздел «Сейчас в тренде» скрыт, поскольку названия провайдера не совпали с трендами.</string>
     <string name="settings_trending_status_failed">Не удалось обновить раздел «Сейчас в тренде». Попробуйте снова синхронизировать данные провайдера.</string>

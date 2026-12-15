@@ -46,7 +46,7 @@ fun SettingsHomePage(
         if (profileId < 0) flowOf(HomeConfig()) else vm.settings.homeConfig(profileId)
     }.pref(HomeConfig())
     val availability by vm.trendingAvailability.collectAsStateWithLifecycle()
-    val metadataMode = vm.settings.metadataMode.pref(MetadataMode.PROVIDER_PLUS_TMDB)
+    val metadataMode = vm.settings.metadataMode.pref(MetadataMode.TMDB_ONLY)
     val metadataTier by vm.metadataTier.collectAsStateWithLifecycle()
 
     fun editHome(transform: (HomeConfig) -> HomeConfig) {

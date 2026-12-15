@@ -128,7 +128,7 @@
     <string name="home_time_left">Залишилося <xliff:g id="duration">%1$s</xliff:g></string>
     <string name="settings_trending_status_off">«Зараз популярне» вимкнено.</string>
     <string name="settings_trending_status_building">«Зараз популярне» готується після синхронізації провайдера.</string>
-    <string name="settings_trending_status_metadata_disabled">«Зараз популярне» потребує метаданих TMDB. Виберіть «Лише TMDB» або «Провайдер + TMDB».</string>
+    <string name="settings_trending_status_metadata_disabled">«Зараз популярне» потребує метаданих TMDB. Виберіть «Спочатку TMDB» або «Спочатку провайдер».</string>
     <string name="settings_trending_status_no_vod">«Зараз популярне» приховано, бо в цього провайдера не ввімкнено «Фільми» чи «Серіали».</string>
     <string name="settings_trending_status_no_matches">«Зараз популярне» приховано, бо жодна назва провайдера не збіглася.</string>
     <string name="settings_trending_status_failed">Не вдалося оновити «Зараз популярне». Спробуйте синхронізувати провайдера ще раз.</string>

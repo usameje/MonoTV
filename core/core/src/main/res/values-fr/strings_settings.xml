@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">Source des métadonnées</string>
     <string name="settings_metadata_source_description">Choisissez la provenance des informations sur les films et les séries.</string>
     <string name="settings_metadata_provider_description">Utiliser uniquement les informations fournies par votre liste de lecture. Aucune recherche sur TMDB.</string>
-    <string name="settings_metadata_provider_tmdb_description">Les informations de votre liste de lecture sont prioritaires ; TMDB comble les lacunes et ajoute la distribution, les genres et les images d’arrière-plan.</string>
-    <string name="settings_metadata_tmdb_only_description">Privilégier TMDB pour chaque champ ; utiliser votre liste de lecture uniquement lorsque TMDB ne contient aucune information.</string>
+    <string name="settings_metadata_provider_tmdb_description">Infos du fournisseur d’abord ; TMDB complète ce qui manque.</string>
+    <string name="settings_metadata_tmdb_only_description">Infos de TMDB d’abord ; le fournisseur complète ce qui manque.</string>
     <string name="settings_metadata_allowance">Votre part quotidienne</string>
     <string name="settings_metadata_reset_automatic">Se réinitialise automatiquement</string>
     <string name="settings_metadata_library_details">Détails de la bibliothèque</string>
@@ -175,8 +175,8 @@
     <string name="settings_looking_up">Recherche en cours…</string>
     <string name="settings_tmdb_attribution">Ce produit utilise l’API TMDB, mais n’est ni approuvé ni certifié par TMDB.</string>
     <string name="settings_metadata_provider_only">Fournisseur uniquement</string>
-    <string name="settings_metadata_provider_plus_tmdb">Fournisseur + TMDB</string>
-    <string name="settings_metadata_tmdb_only">TMDB uniquement</string>
+    <string name="settings_metadata_provider_plus_tmdb">Fournisseur d’abord</string>
+    <string name="settings_metadata_tmdb_only">TMDB d’abord</string>
     <string name="settings_tier_default">Par défaut (partagé)</string>
     <string name="settings_tier_key">Votre clé TMDB</string>
     <string name="settings_tier_self_host">Auto-hébergé</string>

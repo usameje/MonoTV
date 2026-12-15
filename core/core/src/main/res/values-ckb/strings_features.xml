@@ -114,7 +114,7 @@
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> ماوەتەوە</string>
     <string name="settings_trending_status_off">بەناوبانگەکانی ئێستا ناچالاکە.</string>
     <string name="settings_trending_status_building">بەناوبانگەکانی ئێستا دوای هاوکاتکردنی دابینکەر ئامادە دەکرێت.</string>
-    <string name="settings_trending_status_metadata_disabled">بەناوبانگەکانی ئێستا پێویستی بە مێتاداتای TMDB هەیە. تەنها TMDB یان دابینکەر + TMDB هەڵبژێرە.</string>
+    <string name="settings_trending_status_metadata_disabled">بەناوبانگەکانی ئێستا پێویستی بە مێتاداتای TMDB هەیە. سەرەتا TMDB یان سەرەتا دابینکەر هەڵبژێرە.</string>
     <string name="settings_trending_status_no_vod">بەناوبانگەکانی ئێستا شاراوەتەوە چونکە هیچ فیلم یان زنجیرەیەک بۆ ئەم دابینکەرە چالاک نییە.</string>
     <string name="settings_trending_status_no_matches">بەناوبانگەکانی ئێستا شاراوەتەوە چونکە هیچ ناونیشانێکی دابینکەر هاوتا نەبوو.</string>
     <string name="settings_trending_status_failed">بەناوبانگەکانی ئێستا نوێ نەکرایەوە. دووبارە هەوڵی هاوکاتکردنی دابینکەر بدە.</string>

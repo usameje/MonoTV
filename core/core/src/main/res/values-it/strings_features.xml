@@ -156,7 +156,7 @@
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> rimanenti</string>
     <string name="settings_trending_status_off">Di tendenza ora è disattivato.</string>
     <string name="settings_trending_status_building">Di tendenza ora è in preparazione dopo la sincronizzazione del fornitore.</string>
-    <string name="settings_trending_status_metadata_disabled">Di tendenza ora richiede i metadati TMDB. Scegli Solo TMDB o Fornitore + TMDB.</string>
+    <string name="settings_trending_status_metadata_disabled">Di tendenza ora richiede i metadati TMDB. Scegli Prima TMDB o Prima il fornitore.</string>
     <string name="settings_trending_status_no_vod">Di tendenza ora è nascosto perché per questo fornitore non sono abilitati film o serie.</string>
     <string name="settings_trending_status_no_matches">Di tendenza ora è nascosto perché nessun titolo del fornitore ha trovato corrispondenza.</string>
     <string name="settings_trending_status_failed">Non è stato possibile aggiornare Di tendenza ora. Prova a sincronizzare di nuovo il fornitore.</string>

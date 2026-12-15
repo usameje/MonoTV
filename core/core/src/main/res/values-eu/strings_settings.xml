@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">Metadatuen iturburua</string>
     <string name="settings_metadata_source_description">Aukeratu Filmen eta Telesailen xehetasunak nondik datozen.</string>
     <string name="settings_metadata_provider_description">Erabili zure erreprodukzio-zerrendak eskaintzen duena soilik. TMDB bilaketarik ez.</string>
-    <string name="settings_metadata_provider_tmdb_description">Zure erreprodukzio-zerrendaren informazioak lehentasuna du; TMDBk hutsuneak betetzen ditu eta aktoreak, generoak eta atzealdeak gehitzen ditu.</string>
-    <string name="settings_metadata_tmdb_only_description">Lehenetsi TMDB eremu guztietarako; erabili zure erreprodukzio-zerrenda TMDBk ezer ez duenean soilik.</string>
+    <string name="settings_metadata_provider_tmdb_description">Hornitzailearen informazioa lehenik; TMDBk falta dena betetzen du.</string>
+    <string name="settings_metadata_tmdb_only_description">TMDBren informazioa lehenik; hornitzaileak falta dena betetzen du.</string>
     <string name="settings_metadata_allowance">Zure kuota partekatua</string>
     <string name="settings_metadata_reset_automatic">Automatikoki berrezartzen da</string>
     <string name="settings_metadata_library_details">Liburutegiaren xehetasunak</string>
@@ -187,8 +187,8 @@
     <string name="settings_looking_up">Bilatzen…</string>
     <string name="settings_tmdb_attribution">Produktu honek TMDB APIa erabiltzen du, baina TMDBk ez du babestu edo ziurtatu.</string>
     <string name="settings_metadata_provider_only">Hornitzailea soilik</string>
-    <string name="settings_metadata_provider_plus_tmdb">Hornitzailea + TMDB</string>
-    <string name="settings_metadata_tmdb_only">TMDB soilik</string>
+    <string name="settings_metadata_provider_plus_tmdb">Hornitzailea lehenik</string>
+    <string name="settings_metadata_tmdb_only">TMDB lehenik</string>
     <string name="settings_tier_default">Partekatutako zerbitzu lehenetsia</string>
     <string name="settings_tier_key">Zure TMDB gakoa</string>
     <string name="settings_tier_self_host">Auto-ostatatua</string>

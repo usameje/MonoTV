@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">Fonte de metadados</string>
     <string name="settings_metadata_source_description">Escolha de onde vêm os detalhes de filmes e séries.</string>
     <string name="settings_metadata_provider_description">Use somente o que sua lista de reprodução oferece. Sem consultas ao TMDB.</string>
-    <string name="settings_metadata_provider_tmdb_description">As informações da sua lista de reprodução têm prioridade; o TMDB preenche as lacunas e adiciona elenco, gêneros e imagens de fundo.</string>
-    <string name="settings_metadata_tmdb_only_description">Prefira o TMDB em todos os campos; use sua lista de reprodução somente quando o TMDB não tiver nenhuma informação.</string>
+    <string name="settings_metadata_provider_tmdb_description">Informações do provedor primeiro; o TMDB preenche o que falta.</string>
+    <string name="settings_metadata_tmdb_only_description">Informações do TMDB primeiro; o provedor preenche o que falta.</string>
     <string name="settings_metadata_allowance">Sua parte diária</string>
     <string name="settings_metadata_reset_automatic">Redefine automaticamente</string>
     <string name="settings_metadata_library_details">Detalhes da biblioteca</string>
@@ -175,8 +175,8 @@
     <string name="settings_looking_up">Pesquisando…</string>
     <string name="settings_tmdb_attribution">Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</string>
     <string name="settings_metadata_provider_only">Somente provedor</string>
-    <string name="settings_metadata_provider_plus_tmdb">Provedor + TMDB</string>
-    <string name="settings_metadata_tmdb_only">Somente TMDB</string>
+    <string name="settings_metadata_provider_plus_tmdb">Provedor primeiro</string>
+    <string name="settings_metadata_tmdb_only">TMDB primeiro</string>
     <string name="settings_tier_default">Padrão (compartilhado)</string>
     <string name="settings_tier_key">Sua chave do TMDB</string>
     <string name="settings_tier_self_host">Auto-hospedado</string>

@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">Metadatakilde</string>
     <string name="settings_metadata_source_description">Vælg, hvor oplysninger om film og serier hentes fra.</string>
     <string name="settings_metadata_provider_description">Brug kun det, din afspilningsliste leverer. Ingen opslag hos TMDB.</string>
-    <string name="settings_metadata_provider_tmdb_description">Oplysningerne fra din afspilningsliste har førsteprioritet. TMDB udfylder manglerne og tilføjer medvirkende, genrer og baggrundsbilleder.</string>
-    <string name="settings_metadata_tmdb_only_description">Foretræk TMDB for alle felter. Brug kun din afspilningsliste som reserve, når TMDB ikke har nogen oplysninger.</string>
+    <string name="settings_metadata_provider_tmdb_description">Udbyderinfo først; TMDB udfylder manglende oplysninger.</string>
+    <string name="settings_metadata_tmdb_only_description">TMDB-info først; udbyderen udfylder manglende oplysninger.</string>
     <string name="settings_metadata_allowance">Din daglige andel</string>
     <string name="settings_metadata_reset_automatic">Nulstilles automatisk</string>
     <string name="settings_metadata_library_details">Bibliotekdetaljer</string>
@@ -174,8 +174,8 @@
     <string name="settings_looking_up">Slår op…</string>
     <string name="settings_tmdb_attribution">Dette produkt bruger TMDB API, men er ikke godkendt eller certificeret af TMDB.</string>
     <string name="settings_metadata_provider_only">Kun udbyder</string>
-    <string name="settings_metadata_provider_plus_tmdb">Udbyder + TMDB</string>
-    <string name="settings_metadata_tmdb_only">Kun TMDB</string>
+    <string name="settings_metadata_provider_plus_tmdb">Udbyder først</string>
+    <string name="settings_metadata_tmdb_only">TMDB først</string>
     <string name="settings_tier_default">Standard (fælles)</string>
     <string name="settings_tier_key">Din TMDB-nøgle</string>
     <string name="settings_tier_self_host">Egen hosting</string>

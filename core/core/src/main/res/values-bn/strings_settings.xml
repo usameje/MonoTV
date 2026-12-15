@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">মেটাডেটার উৎস</string>
     <string name="settings_metadata_source_description">সিনেমা ও সিরিজের বিস্তারিত তথ্য কোথা থেকে আসবে তা বেছে নিন।</string>
     <string name="settings_metadata_provider_description">শুধু আপনার প্লেলিস্টে থাকা তথ্য ব্যবহার করুন। TMDB-তে খোঁজা হবে না।</string>
-    <string name="settings_metadata_provider_tmdb_description">আপনার প্লেলিস্টের তথ্য অগ্রাধিকার পাবে; TMDB ঘাটতি পূরণ করবে এবং অভিনয়শিল্পী, ধরন ও পটভূমির ছবি যোগ করবে।</string>
-    <string name="settings_metadata_tmdb_only_description">প্রতিটি ক্ষেত্রের জন্য TMDB-কে অগ্রাধিকার দিন; TMDB-তে কিছু না থাকলেই শুধু প্লেলিস্টের তথ্য ব্যবহার করুন।</string>
+    <string name="settings_metadata_provider_tmdb_description">প্রদানকারীর তথ্য আগে; TMDB বাকি তথ্য পূরণ করবে।</string>
+    <string name="settings_metadata_tmdb_only_description">TMDB-এর তথ্য আগে; প্রদানকারী বাকি তথ্য পূরণ করবে।</string>
     <string name="settings_metadata_allowance">আপনার দৈনিক ভাগ</string>
     <string name="settings_metadata_reset_automatic">স্বয়ংক্রিয়ভাবে রিসেট হয়</string>
     <string name="settings_metadata_library_details">লাইব্রেরির বিবরণ</string>
@@ -174,8 +174,8 @@
     <string name="settings_looking_up">খোঁজা হচ্ছে…</string>
     <string name="settings_tmdb_attribution">এই পণ্যটি TMDB API ব্যবহার করে, তবে এটি TMDB দ্বারা অনুমোদিত বা প্রত্যয়িত নয়।</string>
     <string name="settings_metadata_provider_only">শুধু প্রদানকারী</string>
-    <string name="settings_metadata_provider_plus_tmdb">প্রদানকারী + TMDB</string>
-    <string name="settings_metadata_tmdb_only">শুধু TMDB</string>
+    <string name="settings_metadata_provider_plus_tmdb">প্রদানকারী আগে</string>
+    <string name="settings_metadata_tmdb_only">TMDB আগে</string>
     <string name="settings_tier_default">ডিফল্ট (শেয়ার করা)</string>
     <string name="settings_tier_key">আপনার TMDB কী</string>
     <string name="settings_tier_self_host">স্ব-হোস্ট করা</string>

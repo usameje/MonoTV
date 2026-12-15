@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">Źródło metadanych</string>
     <string name="settings_metadata_source_description">Wybierz źródło informacji o filmach i serialach.</string>
     <string name="settings_metadata_provider_description">Używaj tylko danych dostarczonych przez listę odtwarzania. Bez wyszukiwania w TMDB.</string>
-    <string name="settings_metadata_provider_tmdb_description">Pierwszeństwo mają informacje z listy odtwarzania; TMDB uzupełnia braki oraz dodaje obsadę, gatunki i tła.</string>
-    <string name="settings_metadata_tmdb_only_description">Preferuj TMDB dla każdego pola; używaj listy odtwarzania tylko wtedy, gdy TMDB nie zawiera żadnych danych.</string>
+    <string name="settings_metadata_provider_tmdb_description">Najpierw dane dostawcy; TMDB uzupełnia brakujące informacje.</string>
+    <string name="settings_metadata_tmdb_only_description">Najpierw dane TMDB; dostawca uzupełnia brakujące informacje.</string>
     <string name="settings_metadata_allowance">Twój dzienny przydział</string>
     <string name="settings_metadata_reset_automatic">Resetuje się automatycznie</string>
     <string name="settings_metadata_library_details">Szczegóły biblioteki</string>
@@ -176,8 +176,8 @@
     <string name="settings_looking_up">Wyszukiwanie…</string>
     <string name="settings_tmdb_attribution">Ten produkt korzysta z API TMDB, ale nie jest zatwierdzony ani certyfikowany przez TMDB.</string>
     <string name="settings_metadata_provider_only">Tylko dostawca</string>
-    <string name="settings_metadata_provider_plus_tmdb">Dostawca + TMDB</string>
-    <string name="settings_metadata_tmdb_only">Tylko TMDB</string>
+    <string name="settings_metadata_provider_plus_tmdb">Najpierw dostawca</string>
+    <string name="settings_metadata_tmdb_only">Najpierw TMDB</string>
     <string name="settings_tier_default">Domyślne (współdzielone)</string>
     <string name="settings_tier_key">Twój klucz TMDB</string>
     <string name="settings_tier_self_host">Własny serwer</string>

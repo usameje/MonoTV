@@ -130,8 +130,8 @@
     <string name="settings_metadata_source">Fonte dei metadati</string>
     <string name="settings_metadata_source_description">Scegli da dove ottenere i dettagli di film e serie.</string>
     <string name="settings_metadata_provider_description">Usa solo i dati forniti dalla tua playlist. Nessuna ricerca su TMDB.</string>
-    <string name="settings_metadata_provider_tmdb_description">Le informazioni della tua playlist hanno la priorità; TMDB colma le lacune e aggiunge cast, generi e sfondi.</string>
-    <string name="settings_metadata_tmdb_only_description">Preferisci TMDB per ogni campo; usa la tua playlist come alternativa solo quando TMDB non contiene dati.</string>
+    <string name="settings_metadata_provider_tmdb_description">Prima le info del fornitore; TMDB compila i dati mancanti.</string>
+    <string name="settings_metadata_tmdb_only_description">Prima le info di TMDB; il fornitore compila i dati mancanti.</string>
     <string name="settings_metadata_allowance">La tua quota giornaliera</string>
     <string name="settings_metadata_reset_automatic">Si azzera automaticamente</string>
     <string name="settings_metadata_library_details">Dettagli della libreria</string>
@@ -175,8 +175,8 @@
     <string name="settings_looking_up">Ricerca in corso…</string>
     <string name="settings_tmdb_attribution">Questo prodotto usa l\'API TMDB, ma non è approvato né certificato da TMDB.</string>
     <string name="settings_metadata_provider_only">Solo fornitore</string>
-    <string name="settings_metadata_provider_plus_tmdb">Fornitore + TMDB</string>
-    <string name="settings_metadata_tmdb_only">Solo TMDB</string>
+    <string name="settings_metadata_provider_plus_tmdb">Prima il fornitore</string>
+    <string name="settings_metadata_tmdb_only">Prima TMDB</string>
     <string name="settings_tier_default">Predefinita (condivisa)</string>
     <string name="settings_tier_key">La tua chiave TMDB</string>
     <string name="settings_tier_self_host">Autogestito</string>
