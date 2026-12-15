@@ -24,6 +24,7 @@ This task may change `core/` for: a Room migration **58 → 59** that adds new t
    - **Fallback:** If no `imdb_id` match exists, fall back to the TMDB or provider rating.
    - Works for every source type (Xtream, M3U, Stalker, Jellyfin): code must not assume the owner's provider sends any particular field.
 5. **UI Presentation (Monochrome Brand Badges — No Star Icons):**
+   - **Reuse `RatingBadge` from `ui-shared/` (built in Task `08c`):** `RatingBadge` does not exist yet prior to `08c`. Task `08c` builds the shared monochrome `RatingBadge` component in `ui-shared/`, and this task reuses it across cards and detail screens rather than creating a second badge implementation in `tv/` or `mobile/`.
    - Replace star icons (`★`) on media cards and detail screens with a crisp, compact **monochrome vector IMDb badge** (rounded pill/tag matching the app's soft-corner UI and inheriting the active theme's foreground/accent color via tinting—never hardcode bright IMDb yellow).
    - Pair the monochrome `IMDb` vector mark directly beside the numeric score (e.g., `[IMDb] 8.4`).
    - **Honest Fallback Styling:** When falling back to a TMDB or provider score (no IMDb match), display a matching monochrome `TMDB` (or minimal source) pill instead—never attach the `IMDb` mark to non-IMDb ratings.

@@ -5,8 +5,23 @@ Task `08` is done (`ui-shared/` tokens, themes, and font are wired into `tv/` an
 
 ## Step 1: Shared UI components & formatters (in `ui-shared/`)
 1. `MonoLogo` (the `mono▸tv` vector from `brand/`, play triangle tinted by `accent`).
-2. `RatingBadge` (monochrome IMDb/TMDB badges; move existing badge code here if it lives in one app, do not duplicate).
+2. `RatingBadge` (monochrome IMDb/TMDB/source badge, no star icons). **`RatingBadge` does not exist yet in either app** — Task `08c` builds it in `ui-shared/`, and Task `05` reuses it.
 3. Move clearly shared, low-risk formatters (durations, dates, ratings) and small UI models into `ui-shared/` rather than duplicating existing ones in `tv/` and `mobile/`. Leave ViewModels where they are. One move per commit; both apps must build after each.
+
+### Existing code to move or reuse
+- **Wordmark (`MonoLogo`):**
+  - `tv/app/src/main/java/tv/own/owntv/ui/components/BrandLockup.kt` (`BrandMark`, `Wordmark`, `BrandLockup`)
+  - `mobile/app/src/main/java/tv/own/owntv/mobile/ui/components/Brand.kt` (`BrandMark`, `Wordmark`)
+  - `tv/app/src/main/res/drawable/monotv_wordmark.xml`
+  - `mobile/app/src/main/res/drawable/monotv_wordmark.xml`
+- **Formatters:**
+  - `tv/app/src/main/java/tv/own/owntv/features/home/HomeRowText.kt` (`durationText`, `timeLeftText`)
+  - `tv/app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt` (`vodRating`)
+  - `tv/app/src/main/java/tv/own/owntv/ui/format/NumberFormat.kt` (`localizedInteger`, `localizedDecimal`, etc.)
+  - `tv/app/src/main/java/tv/own/owntv/ui/format/TimeFormat.kt` (`formatSystemTime`, `formatBestDate`, `formatBestDateTime`, etc.)
+  - `tv/app/src/main/java/tv/own/owntv/ui/components/CountFormat.kt` (`formatCount`)
+  - `mobile/app/src/main/java/tv/own/owntv/mobile/ui/screens/home/HomeText.kt` (`durationText`, `timeLeftText`, `formatCount`, `formatYear`, `formatRating`, etc.)
+- **RatingBadge:** Does not exist yet; built in `ui-shared/` here in `08c` and reused by Task `05`.
 
 ## Step 2: TV components (in `tv/`, package `tv.own.owntv.ui.components.mono`)
 Stateless composables with previews, built on `ui-shared/` tokens and TV scaling:

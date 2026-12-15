@@ -53,7 +53,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 
 | # | الميزة / التحسين | ملف البرومبت | يعتمد على | الحالة |
 | :-: | :--- | :--- | :-: | :-: |
-| 05 | دمج تقييمات IMDb محلياً (Zero-RAM Streaming + SQLite) مع شارة مونوكروم | [05-imdb-local-ratings.md](./docs/prompts/05-imdb-local-ratings.md) | — | ⬜ غير منجز |
+| 05 | دمج تقييمات IMDb محلياً (Zero-RAM Streaming + SQLite) مع شارة مونوكروم | [05-imdb-local-ratings.md](./docs/prompts/05-imdb-local-ratings.md) | 08c | ⬜ غير منجز |
 | 06 | فلترة وترتيب الأفلام والمسلسلات حسب التقييم عبر SQLite | [06-rating-filter-sort.md](./docs/prompts/06-rating-filter-sort.md) | 05 | ⬜ غير منجز |
 
 ## Phase 4 — UI Refactor on TV (Google TV–style experience)
