@@ -5,7 +5,7 @@ Task `07` is done. Read `docs/ui-refactor-guide.md`.
 
 ## Scope
 Build the shared `ui-shared/` Gradle project, design tokens, themes, and bundled Readex Pro font.
-Global shell overlay extraction is tracked in Task `08b`; TV components, `MonoLogo`, `RatingBadge`, shared formatters, and the debug gallery are tracked in Task `08c` (`docs/prompts/08c-tv-components-gallery.md`).
+Global shell overlay extraction is tracked in Task `08b`; TV components, `MonoLogo`, `RatingLabel`, shared formatters, and the debug gallery are tracked in Task `08c` (`docs/prompts/08c-tv-components-gallery.md`).
 
 ## Step 1: Create `ui-shared/`
 1. New Gradle project at the repo root: `ui-shared/` (Android library, Kotlin, Compose). Wire it into `tv/settings.gradle.kts` and `mobile/settings.gradle.kts` with `includeBuild("../ui-shared")`, the same way `core/` is wired. Keep its versions aligned with `tv/` and `mobile/` (AGP `9.4.0`, Kotlin `2.4.20`, Compose BOM `2026.08.00`).
