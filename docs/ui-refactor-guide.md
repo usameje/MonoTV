@@ -45,14 +45,28 @@ Borrow **patterns**, never **branding**: no Google logos, colours, fonts, icons 
 - `PillButton` not focused: primary is filled with `accent`, secondary with `surfaceVariant`.
 - Never animate size, padding or layout on focus.
 - Focus is restored when returning to a screen or row (same row, same item).
-- Left/right move inside a row, up/down move between rows; the first press of Up from the top row moves to the tabs.
-- Back: closes overlays first, then returns to the previous tab, then to Home; Back on Home asks before exiting.
+- Left/right move inside a row, up/down move between rows. Up from the top row moves to the tabs; on For you it goes to the hero's Play button first.
+- Back: closes overlays first; from a row it goes to the selected tab; from the tabs it returns to the previous tab, then to For you; Back on For you asks before exiting.
 - No focus traps; every screen is fully usable with the remote alone.
+
+## TV top bar (`TabBar`)
+- Order: logo, **For you · Live · Movies · Series · Sports · Library** (Arabic: لك · مباشر · أفلام · مسلسلات · رياضة · المكتبة), then search, profile, weather and clock at the far end. Mirrored in RTL.
+- No underline, no ring, no accent-coloured text. Tab widths and positions are the same in every state.
+- Selection follows focus: resting on a tab for about 300ms selects it, OK selects at once, passing quickly selects nothing. Leaving the bar downwards first selects the focused tab; coming back lands on the selected tab. Search and profile open only with OK and are never selected.
+- While the bar has focus only the focused item has a pill; otherwise the selected tab has a quiet `surfaceVariant` pill.
+- Weather and clock: `onSurfaceMuted`, label size, not focusable. When space is short the weather is hidden first. Weather off leaves no gap.
+
+## TV home page (`HeroPage`, `HeroCarousel`)
+The backdrop starts at the top of the screen and fades into the page at the bottom and on the text side.
+- **Featured mode** (focus in the bar or on the hero buttons): 5–7 slides, crossfade, every 8 seconds, looping. No advance while a button has focus, in the background or with animations off. One press past the last button or before the first shows the next or previous slide, focus on Play. Dots are not focusable; one slide has none.
+- **Browse mode** (focus in a row): bar, dots and buttons fade out and the hero becomes the focused card's info panel: title (2 lines), year · rating · duration · genre (only what exists), 2 lines of description. Channels: name, programme, times, progress. Continue watching: also time left. No backdrop: plain page.
+- The panel is about half the screen (more if a large font needs it). The focused row sits directly under it; rows never go behind the text.
 
 ## Performance budget (from the 04a report)
 - 60fps while holding a D-pad arrow on the weakest supported device (the Xiaomi Fire TV).
 - No live blur, no `RenderEffect`, no animated shadows. Use a static backdrop image with a gradient scrim instead.
-- Backdrop and metadata updates are debounced 150–250ms during fast scrolling.
+- The TV info panel changes after focus has rested for about 300ms; moving quickly changes nothing. Other backdrop and metadata updates are debounced 150–250ms.
+- At most 2 decoded backdrops, each no larger than the screen. A panel change recomposes no row.
 - Images are decoded at the exact card size; no crossfade while scrolling fast.
 - Lazy rows and grids always have stable `key`s and `contentType`.
 - No trailer autoplay, no video previews in rows.
