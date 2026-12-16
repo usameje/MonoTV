@@ -1,5 +1,6 @@
 package tv.own.owntv.ui.components.mono
 
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,10 +21,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.relocation.BringIntoViewModifierNode
+import androidx.compose.ui.relocation.bringIntoView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -72,13 +81,14 @@ fun BackdropHero(
     val spacing = MonoThemeTokens.spacing
     val typography = MonoThemeTokens.typography
     var shown by remember { mutableStateOf(content) }
+    val play = remember { FocusRequester() }
     LaunchedEffect(content) {
         if (content != shown) {
             delay(CHANGE_DELAY_MS)
             shown = content
         }
     }
-    Box(modifier.fillMaxWidth().height(CardSizes.heroHeight)) {
+    Box(modifier.fillMaxWidth().height(CardSizes.heroHeight).then(WholeInViewElement)) {
         Backdrop(shown.backdrop, colors.background)
         Column(
             Modifier
@@ -104,12 +114,36 @@ fun BackdropHero(
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(spacing.md))
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                PillButton(playLabel, onPlay, playModifier, primary = true)
+            Row(
+                // Focus coming from the bar or a row lands on Play, not on whichever button is nearer.
+                Modifier.focusProperties { onEnter = { runCatching { play.requestFocus() } } }.focusGroup(),
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+            ) {
+                PillButton(playLabel, onPlay, playModifier.focusRequester(play), primary = true)
                 PillButton(detailsLabel, onDetails)
             }
         }
     }
+}
+
+/**
+ * A scrolling page brings the focused item into view, which for a button low in the hero cuts the top of
+ * the hero off. This asks for all of it instead.
+ */
+private class WholeInViewNode : Modifier.Node(), BringIntoViewModifierNode {
+    override suspend fun bringIntoView(childCoordinates: LayoutCoordinates, boundsProvider: () -> Rect?) {
+        bringIntoView()
+    }
+}
+
+private object WholeInViewElement : ModifierNodeElement<WholeInViewNode>() {
+    override fun create() = WholeInViewNode()
+
+    override fun update(node: WholeInViewNode) = Unit
+
+    override fun hashCode() = javaClass.hashCode()
+
+    override fun equals(other: Any?) = other === this
 }
 
 /**
