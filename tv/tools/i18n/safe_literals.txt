@@ -1516,7 +1516,8 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TrailerPlayerScreen.kt	◀ ▶
 1	log	app/src/main/java/tv/own/owntv/ui/components/TvImeMetrics.kt	frame=$rect imeBottom=$imeBottom
 1	assertion	app/src/main/java/tv/own/owntv/ui/components/mono/HeroLayout.kt	Only inside a HeroPage
-1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/TabBar.kt	tnum
+1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/TabBar.kt	0
+2	technical	app/src/main/java/tv/own/owntv/ui/components/mono/TabBar.kt	tnum
 1	technical	app/src/main/java/tv/own/owntv/ui/format/TimeFormat.kt	Hm
 1	technical	app/src/main/java/tv/own/owntv/ui/format/TimeFormat.kt	hHkKjJCmsabB
 1	technical	app/src/main/java/tv/own/owntv/ui/format/TimeFormat.kt	hm

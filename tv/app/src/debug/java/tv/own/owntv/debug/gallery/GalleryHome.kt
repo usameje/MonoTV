@@ -57,7 +57,7 @@ internal fun GalleryTabBar(
         profileLabel = if (rtl) "الملف الشخصي" else "Profile",
         onProfile = {},
         clock = { time.value },
-        weather = TabBarWeather(OwnTVIcon.SUN, "24°"),
+        weather = { TabBarWeather(OwnTVIcon.SUN, "7°", if (rtl) "7° إيسن" else "7° Essen") },
         selectedTab = selectedTab,
         downTarget = downTarget,
     )

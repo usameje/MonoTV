@@ -345,16 +345,25 @@ internal fun MonoShell(
                             value = formatClock(context, System.currentTimeMillis())
                         }
                     }
-                    val weather = weatherInfo?.let { info ->
-                        val degrees = if (weatherFahrenheit) (info.temperatureC * 9 / 5 + 32).toInt() else info.temperatureC.toInt()
-                        TabBarWeather(
-                            icon = OwnTVIcon.SUN,
-                            temperature = stringResource(R.string.common_weather_degrees_city, degrees, "").trim().westernDigits(),
-                            art = { WeatherConditionIcon(info, it) },
-                        )
-                    }
+                    val weather = rememberUpdatedState(
+                        weatherInfo?.let { info ->
+                            val degrees = if (weatherFahrenheit) (info.temperatureC * 9 / 5 + 32).toInt() else info.temperatureC.toInt()
+                            val art: @Composable (Modifier) -> Unit = remember(info) { { WeatherConditionIcon(info, it) } }
+                            TabBarWeather(
+                                icon = OwnTVIcon.SUN,
+                                temperature = stringResource(R.string.common_weather_degrees_city, degrees, "").trim().westernDigits(),
+                                temperatureAndCity = info.city.takeIf { it.isNotBlank() }?.let {
+                                    stringResource(R.string.common_weather_degrees_city, degrees, it).westernDigits()
+                                },
+                                art = art,
+                            )
+                        },
+                    )
+                    // The same list while the names are, so the bar is not recomposed for a new temperature.
+                    val names = tabs.map { stringResource(it.label) }
+                    val tabNames = remember(names) { names }
                     TabBar(
-                        tabs = tabs.map { stringResource(it.label) },
+                        tabs = tabNames,
                         selected = selectedIndex,
                         onSelect = { index ->
                             val chosen = tabs.getOrNull(index)
@@ -379,7 +388,7 @@ internal fun MonoShell(
                             enterScreen()
                         },
                         clock = { time.value },
-                        weather = weather,
+                        weather = { weather.value },
                         selectedTab = selectedTab,
                         focusable = focus::barOpen,
                         landingIcon = if (selectedSection == MainSection.SEARCH) TabBarIcon.SEARCH else TabBarIcon.PROFILE,

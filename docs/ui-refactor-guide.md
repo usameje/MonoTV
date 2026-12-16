@@ -50,11 +50,12 @@ Borrow **patterns**, never **branding**: no Google logos, colours, fonts, icons 
 - No focus traps; every screen is fully usable with the remote alone.
 
 ## TV top bar (`TabBar`)
-- Order: logo, **For you · Live · Movies · Series · Sports · Library** (Arabic: لك · مباشر · أفلام · مسلسلات · رياضة · المكتبة), then search, profile, weather and clock at the far end. Mirrored in RTL.
+- Order: logo, **For you · Live · Movies · Series · Sports · Library** (Arabic: لك · مباشر · أفلام · مسلسلات · رياضة · المكتبة), then search, profile and, at the far end, the clock with the weather under it. Mirrored in RTL.
 - No underline, no ring, no accent-coloured text. Tab widths and positions are the same in every state.
 - Selection follows focus: resting on a tab for about 300ms selects it, OK selects at once, passing quickly selects nothing. Leaving the bar downwards first selects the focused tab; coming back lands on the selected tab. Search and profile open only with OK and are never selected.
 - While the bar has focus only the focused item has a pill; otherwise the selected tab has a quiet `surfaceVariant` pill.
-- Weather and clock: `onSurfaceMuted`, label size, not focusable. When space is short the weather is hidden first. Weather off leaves no gap.
+- Clock and weather are one block of two lines, aligned to the bar's end edge, centred with the tabs and not focusable. Line 1: the time, label size, `onBackground`. Line 2: weather icon (16dp), temperature and city ("7° Essen"; no city: icon and temperature), meta size, `onSurfaceMuted`; the block is at most 120dp wide, the city ending in an ellipsis.
+- The bar is the same height with and without weather. Weather off shows the time alone, centred. When space is short, the city is hidden first, then the second line, then the logo. The tabs never shrink.
 - The bar shows the time only; the date is shown in the EPG guide. Clock and weather have no colour setting of their own (the old one goes in Task 09).
 - **For you** is always there and cannot be hidden. Any other tab disappears only when all of its content is hidden. Library stays while Favourites is available. History is in Library.
 - There is no "Continue" or "Last channel" pill: Continue watching is a row in For you, and the remote shortcuts for it stay.
