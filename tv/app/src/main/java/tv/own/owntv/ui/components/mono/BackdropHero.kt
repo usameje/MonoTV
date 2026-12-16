@@ -211,15 +211,17 @@ private fun Backdrop(image: Any, page: Color, onLoaded: () -> Unit) {
         onError = { onLoaded() },
         modifier = Modifier.fillMaxSize().drawWithCache {
             val rtl = layoutDirection == LayoutDirection.Rtl
-            val textEnd = ((HERO_TEXT_WIDTH + 48.dp).toPx() / size.width).coerceAtMost(0.6f)
+            val textEnd = ((HERO_TEXT_WIDTH + 48.dp).toPx() / size.width).coerceAtMost(1f)
+            // The fade takes what is left of the width when a high UI Zoom leaves little.
+            val step = ((1f - textEnd) / 4f).coerceAtMost(0.10f)
             // Eased out: a straight ramp shows a line where it ends.
             val side = Brush.horizontalGradient(
                 0f to page.copy(alpha = 0.96f),
                 textEnd to page.copy(alpha = HeroScrim.SIDE),
-                textEnd + 0.10f to page.copy(alpha = 0.62f),
-                textEnd + 0.20f to page.copy(alpha = 0.32f),
-                textEnd + 0.30f to page.copy(alpha = 0.10f),
-                textEnd + 0.40f to page.copy(alpha = 0f),
+                textEnd + step * 1 to page.copy(alpha = 0.62f),
+                textEnd + step * 2 to page.copy(alpha = 0.32f),
+                textEnd + step * 3 to page.copy(alpha = 0.10f),
+                textEnd + step * 4 to page.copy(alpha = 0f),
                 startX = if (rtl) size.width else 0f,
                 endX = if (rtl) 0f else size.width,
             )
