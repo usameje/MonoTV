@@ -119,13 +119,10 @@
     <string name="settings_weather">আবহাওয়া</string>
     <string name="settings_show_weather">আবহাওয়া দেখান</string>
     <string name="settings_show_weather_description">শীর্ষ বারে বর্তমান আবহাওয়া দেখান।</string>
-    <string name="settings_custom_location">নিজস্ব অবস্থান</string>
-    <string name="settings_custom_location_description">আবহাওয়ার জন্য ব্যবহৃত শহর বদলে দিন। স্বয়ংক্রিয়ভাবে শনাক্ত করতে ফাঁকা রাখুন, অথবা একটি শহর (যেমন London) বা \"lat,lon\" (যেমন 51.5,-0.12) লিখুন। VPN ব্যবহার করলে এটি উপযোগী, কারণ তখন স্বয়ংক্রিয় শনাক্তকরণ সার্ভারের শহর দেখায়।</string>
     <string name="settings_temperature_unit">তাপমাত্রার একক</string>
     <string name="settings_temperature_description">তাপমাত্রা সেলসিয়াস বা ফারেনহাইটে দেখান।</string>
     <string name="settings_auto">স্বয়ংক্রিয়</string>
     <string name="settings_city_latlon">শহর বা lat,lon</string>
-    <string name="settings_location_hint">পাবলিক IP থেকে স্বয়ংক্রিয়ভাবে শনাক্ত করতে ফাঁকা রাখুন। একটি শহর (যেমন London) বা \"lat,lon\" (যেমন 51.5,-0.12) লিখুন।</string>
     <string name="settings_metadata">মেটাডেটা (TMDB)</string>
     <string name="settings_metadata_source">মেটাডেটার উৎস</string>
     <string name="settings_metadata_source_description">সিনেমা ও সিরিজের বিস্তারিত তথ্য কোথা থেকে আসবে তা বেছে নিন।</string>
@@ -320,9 +317,6 @@
     <string name="settings_color_picker">রং নির্বাচনকারী</string>
     <string name="settings_use_color">এই রং ব্যবহার করুন</string>
     <string name="settings_about_version">সংস্করণ <xliff:g id="version">%1$s</xliff:g></string>
-    <string name="settings_join_telegram">Telegram-এ আমাদের সঙ্গে যোগ দিন</string>
-    <string name="settings_telegram_qr">Telegram গ্রুপের QR কোড</string>
-    <string name="settings_contributions">GitHub-এ অবদান, বাগ প্রতিবেদন ও স্টারকে স্বাগত জানাই।</string>
     <string name="settings_playback_error_description_full">সর্বশেষ ক্র্যাশ এবং সাম্প্রতিক প্লেব্যাক ব্যর্থতাগুলো (সবচেয়ে নতুনটি প্রথমে)। কোনো সমস্যা জানানোর সময় এই বিস্তারিত তথ্য দিন।</string>
     <string name="settings_loading">লোড হচ্ছে…</string>
     <string name="settings_no_playback_errors">কোনো প্লেব্যাক ত্রুটি রেকর্ড করা হয়নি।</string>
@@ -500,7 +494,6 @@
     <string name="settings_open_subtitles_reset_in"><xliff:g id="hours">%1$d</xliff:g> ঘ <xliff:g id="minutes">%2$d</xliff:g> মি পরে</string>
     <string name="settings_open_subtitles_description">সাবটাইটেল অনুসন্ধান ও ডাউনলোড করতে এবং ডাউনলোড করা সাবটাইটেল পরিচালনা করতে সাইন ইন করুন। প্রতিটি প্রোফাইলের জন্য আলাদা; একটি বিনামূল্যের opensubtitles.com অ্যাকাউন্ট প্রয়োজন।</string>
     <string name="settings_open_subtitles_advanced">উন্নত বিকল্প</string>
-    <string name="settings_open_subtitles_advanced_description">নিজের অ্যাপ্লিকেশন API কী বা নিজে হোস্ট করা OpenSubtitles Worker ব্যবহার করুন।</string>
     <string name="settings_open_subtitles_setup_title">OpenSubtitles সেট আপ করুন</string>
     <string name="settings_open_subtitles_setup_description">আপনার OpenSubtitles অ্যাকাউন্ট দিয়ে সাইন ইন করুন।</string>
     <string name="settings_open_subtitles_setup_remote">দূরবর্তী</string>
@@ -510,7 +503,6 @@
     <string name="settings_open_subtitles_api_key">OpenSubtitles অ্যাপ্লিকেশন API কী</string>
     <string name="settings_worker_server_url">Worker / সার্ভার URL</string>
     <string name="settings_shared">শেয়ার করা</string>
-    <string name="settings_open_subtitles_access_priority">MonoTV-এর শেয়ার করা Worker ব্যবহার করতে দুটিই ফাঁকা রাখুন। কাস্টম Worker URL সরাসরি API কী-এর চেয়ে অগ্রাধিকার পায়। অ্যাকাউন্ট সেশন প্রতিটি প্রোফাইলের জন্য আলাদা থাকে।</string>
     <string name="settings_remove_custom_access">কাস্টম অ্যাক্সেস সরান</string>
     <string name="settings_preferred_audio_language">পছন্দের অডিও ভাষা</string>
     <string name="settings_audio_sync">অডিও সিঙ্ক</string>
@@ -1111,13 +1103,6 @@
     <string name="settings_panel_width_total">মোট আকার</string>
     <string name="settings_panel_width_invalid_total">মোট আকার <xliff:g id="total">%1$d</xliff:g>%%। এটি অবশ্যই ১০০%% হতে হবে — অনুগ্রহ করে ঠিক করুন।</string>
     <string name="settings_language_help_translate">MonoTV-কে আপনার ভাষায় অনুবাদ করতে সাহায্য করুন</string>
-    <string name="settings_language_contribution_description">QR কোড স্ক্যান করুন বা লিঙ্কটি খুলে যেকোনো উপলব্ধ ভাষা বেছে নিন এবং MonoTV-এর সব ছয়টি অনুবাদ কম্পোনেন্ট জুড়ে অবদান রাখুন।</string>
-    <string name="settings_language_contribution_qr_description">MonoTV অনুবাদ প্রকল্পের ওভারভিউর QR কোড</string>
-    <string name="settings_language_contribution_qr_failed">QR কোড তৈরি করা যায়নি। পরিবর্তে নিচে দেখানো লিঙ্কটি ব্যবহার করুন।</string>
-    <string name="settings_language_contribution_copy">লিঙ্ক কপি করুন</string>
-    <string name="settings_language_contribution_copied">লিঙ্ক কপি হয়েছে</string>
-    <string name="settings_language_contribution_open_failed">লিঙ্কটি খোলা যায়নি। পরিবর্তে এটি কপি করুন।</string>
-    <string name="settings_language_contribution_copy_failed">লিঙ্কটি কপি করা যায়নি। উপরে দেখানো URL পড়ুন বা টাইপ করুন।</string>
     <string name="settings_auto_frame_rate_warning_suffix">এই টিভিতে সুপারিশ করা হয় না: Android 12-এর নিচে ফ্রেম রেট মসৃণভাবে পরিবর্তন করা যায় না।</string>
     <string name="settings_auto_frame_rate_warning_title">এই টিভিতে সুপারিশ করা হয় না</string>
     <string name="settings_auto_frame_rate_warning_title_mobile">এই ডিভাইসে সুপারিশ করা হয় না</string>
@@ -1125,8 +1110,6 @@
     <string name="settings_auto_frame_rate_warning_description_mobile">এই ডিভাইসে Android <xliff:g id="android_version">%1$s</xliff:g> চলছে। Android 12-এর নিচে ডিভাইসটি MonoTV-কে জানাতে পারে না কোন রিফ্রেশ রেটগুলোতে এটি মসৃণভাবে সুইচ করতে পারে, তাই রেট পরিবর্তন করলে স্ক্রিন এক বা দুই সেকেন্ডের জন্য কালো হয়ে যেতে পারে — কখনও কখনও একটি অনুষ্ঠানের সময় একাধিকবারও।\n\nআমরা এখানে অটো ফ্রেম রেট বন্ধ রাখার পরামর্শ দিই। আপনার স্ক্রিন যদি নির্বিঘ্নে সুইচ করে, তবে এটি চালু করে দেখুন: আপনি যেকোনো সময় আবার বন্ধ করে দিতে পারবেন।</string>
     <string name="settings_auto_frame_rate_keep_off">বন্ধ রাখুন</string>
     <string name="settings_auto_frame_rate_turn_on_anyway">তা সত্ত্বেও চালু করুন</string>
-    <string name="settings_language_request_workflow">তালিকায় নেই এমন একটি ভাষা যোগ করতে চান? প্রথমে একটি ভাষার অনুরোধ খুলুন। একজন মেন্টেইনার এটি নিবন্ধন করবেন এবং বেস অনুবাদ ফাইলগুলো প্রস্তুত করবেন; এটি Hosted Weblate-এ দেখা গেলে, আপনি অবদান রাখা শুরু করতে পারেন।</string>
-    <string name="settings_language_request_new">নতুন ভাষা অনুরোধ করুন</string>
     <string name="settings_panel_width_disable_preview_title">লাইভ প্রিভিউ ভিডিও বন্ধ করবেন?</string>
     <string name="settings_panel_width_disable_preview_description">লাইভ প্রিভিউ ভিডিও বর্তমানে চালু আছে। প্রিভিউ প্যানেল লুকিয়ে রাখলে ভিডিওটি বন্ধ হয়ে যাবে এবং প্যানেলের প্রস্থ সমন্বয়ে প্রিভিউ প্যানেলের জন্য একটি প্রস্থ নির্ধারণ না করা পর্যন্ত এটি আবার চালু করা যাবে না।</string>
     <string name="settings_live_preview_panel_hidden_title">লাইভ প্রিভিউ ভিডিও উপলভ্য নয়</string>
@@ -1335,8 +1318,6 @@
     <string name="more_about_license">GPLv3 · ফ্রি ও ওপেন সোর্স</string>
     <string name="more_about_description">Android TV-এর জন্য আপনার নিজের IPTV প্লেয়ার। এতে কোনো চ্যানেল বা কনটেন্ট থাকে না; আপনি আপনার নিজের আইনসম্মত উৎস যোগ করেন।</string>
     <string name="more_about_description_mobile">Android-এর জন্য আপনার নিজের IPTV প্লেয়ার। এতে কোনো চ্যানেল বা কনটেন্ট থাকে না; আপনি আপনার নিজের আইনসম্মত উৎস যোগ করেন।</string>
-    <string name="more_about_scan">আপনার ফোন দিয়ে স্ক্যান করুন।</string>
-    <string name="more_about_scan_mobile">স্ক্যান করুন, বা খুলতে ট্যাপ করুন</string>
     <plurals name="more_playlist_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g>টি প্লেলিস্ট</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g>টি প্লেলিস্ট</item>
@@ -1547,7 +1528,6 @@
     <string name="settings_help_popup_size">পপআপ, মেনু ও ডায়ালগ পুরোটা বড় বা ছোট করে। পপআপ খুব চাপা লাগলে বা স্ক্রিনের বেশি অংশ ঢেকে দিলে এটি ব্যবহার করুন।</string>
     <string name="settings_help_zoom">স্ক্রিনের সবকিছুর আকার বদলায়। বড় হলে দূর থেকে পড়া সহজ; ছোট হলে স্ক্রিনে বেশি ধরে। ৮৫%%-এর নিচে কম মেমরির টিভি বক্সে মেমরি শেষ হয়ে যেতে পারে।</string>
     <string name="settings_help_animations">চালু থাকলে শিট, মেনু ও ফোকাস মসৃণভাবে নড়ে। বন্ধ থাকলে প্রতিটি পরিবর্তন সঙ্গে সঙ্গে হয়।</string>
-    <string name="settings_help_weather">ঘড়ির পাশে তাপমাত্রা ও আপনার শহর দেখায়। স্বয়ংক্রিয় অবস্থান ভুল হলে — যেমন VPN ব্যবহারে — নিজে অবস্থান দিন, এবং সেলসিয়াস বা ফারেনহাইট বেছে নিন।</string>
     <string name="settings_help_navigation">ভাসমান: মেনু কনটেন্টের ওপর ছোট ক্যাপসুল হয়ে থাকে, বাঁয়ে গেলে খুলে যায়। স্থির: এটি সবসময় নিজের জায়গা নেয়। আকার ঠিক করে এটি কতটা দেখাবে — শুধু আইকন থেকে সংখ্যা ও বিস্তারিত পর্যন্ত।</string>
     <string name="settings_help_live_layout">Stage বিভাগগুলো একটি শিট হিসেবে দেখায়, যা ◀ চাপলে খোলে, ফলে চ্যানেল তালিকা ও প্রিভিউ জায়গা পায়। আলাদা হলে বিভাগগুলো তালিকার পাশে সবসময় থাকে।</string>
     <string name="settings_help_vod_layout">সিনেমাটিক ফোকাস করা টাইটেলের ছবি পোস্টারের গ্রিডের পেছনে দেখায়। আলাদা বিভাগ, টাইটেল ও বিস্তারিত পাশাপাশি দেখায়।</string>
@@ -1602,7 +1582,6 @@
     </plurals>
     <string name="settings_title_date_time_weather">তারিখ, সময় ও আবহাওয়া</string>
     <string name="settings_line_show_weather">উপরের বারে বর্তমান আবহাওয়া</string>
-    <string name="settings_line_custom_location">ফাঁকা = স্বয়ংক্রিয়ভাবে শনাক্ত</string>
     <string name="settings_line_temperature_unit">সেলসিয়াস বা ফারেনহাইট</string>
     <string name="settings_clock_colors">রং</string>
     <string name="settings_clock_time_color">সময়ের রং</string>

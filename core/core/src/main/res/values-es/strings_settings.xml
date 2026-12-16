@@ -119,13 +119,10 @@
     <string name="settings_weather">Tiempo</string>
     <string name="settings_show_weather">Mostrar el tiempo</string>
     <string name="settings_show_weather_description">Muestra el tiempo actual en la barra superior.</string>
-    <string name="settings_custom_location">Ubicación personalizada</string>
-    <string name="settings_custom_location_description">Sustituye la ciudad usada para el tiempo. Déjalo en blanco para detectarla automáticamente o introduce una ciudad (p. ej., Londres) o «lat,lon» (p. ej., 51.5,-0.12). Resulta útil con una VPN, ya que la detección automática obtiene la ciudad del servidor.</string>
     <string name="settings_temperature_unit">Unidad de temperatura</string>
     <string name="settings_temperature_description">Muestra la temperatura en grados Celsius o Fahrenheit.</string>
     <string name="settings_auto">Automático</string>
     <string name="settings_city_latlon">Ciudad o lat,lon</string>
-    <string name="settings_location_hint">Déjalo en blanco para realizar la detección automática a partir de tu IP pública. Introduce una ciudad (p. ej., Londres) o «lat,lon» (p. ej., 51.5,-0.12).</string>
     <string name="settings_metadata">Metadatos (TMDB)</string>
     <string name="settings_metadata_source">Fuente de metadatos</string>
     <string name="settings_metadata_source_description">Elige de dónde proceden los detalles de películas y series.</string>
@@ -322,9 +319,6 @@
     <string name="settings_color_picker">Selector de color</string>
     <string name="settings_use_color">Usar este color</string>
     <string name="settings_about_version">Versión <xliff:g id="version">%1$s</xliff:g></string>
-    <string name="settings_join_telegram">Únete a nosotros en Telegram</string>
-    <string name="settings_telegram_qr">Código QR del grupo de Telegram</string>
-    <string name="settings_contributions">Las contribuciones, los informes de errores y las estrellas son bienvenidos en GitHub.</string>
     <string name="settings_playback_error_description_full">El último fallo de la aplicación y los fallos de reproducción más recientes, empezando por el último. Incluye estos detalles al comunicar un problema.</string>
     <string name="settings_loading">Cargando…</string>
     <string name="settings_no_playback_errors">No se ha registrado ningún error de reproducción.</string>
@@ -502,7 +496,6 @@
     <string name="settings_open_subtitles_reset_in">En <xliff:g id="hours">%1$d</xliff:g> h <xliff:g id="minutes">%2$d</xliff:g> min</string>
     <string name="settings_open_subtitles_description">Inicia sesión para buscar y descargar subtítulos, así como para gestionar los subtítulos descargados. Se configura por perfil y requiere una cuenta gratuita de opensubtitles.com.</string>
     <string name="settings_open_subtitles_advanced">Opciones avanzadas</string>
-    <string name="settings_open_subtitles_advanced_description">Usa tu propia clave de API de aplicación o un OpenSubtitles Worker autoalojado.</string>
     <string name="settings_open_subtitles_setup_title">Configurar OpenSubtitles</string>
     <string name="settings_open_subtitles_setup_description">Inicia sesión con tu cuenta de OpenSubtitles.</string>
     <string name="settings_open_subtitles_setup_remote">A distancia</string>
@@ -512,7 +505,6 @@
     <string name="settings_open_subtitles_api_key">Clave de API de aplicación de OpenSubtitles</string>
     <string name="settings_worker_server_url">URL del Worker o servidor</string>
     <string name="settings_shared">Compartido</string>
-    <string name="settings_open_subtitles_access_priority">Deja ambos campos en blanco para usar el Worker compartido de MonoTV. Una URL de Worker propia tiene prioridad sobre una clave de API directa. Las sesiones de la cuenta siguen siendo específicas de cada perfil.</string>
     <string name="settings_remove_custom_access">Quitar el acceso personalizado</string>
     <string name="settings_preferred_audio_language">Idioma de audio preferido</string>
     <string name="settings_audio_sync">Sincronización de audio</string>
@@ -1130,13 +1122,6 @@
     <string name="settings_panel_width_total">Tamaño total</string>
     <string name="settings_panel_width_invalid_total">El tamaño total es del <xliff:g id="total">%1$d</xliff:g>%%. Debe ser el 100%%: por favor, ajústalo.</string>
     <string name="settings_language_help_translate">Ayuda a traducir MonoTV a tu idioma</string>
-    <string name="settings_language_contribution_description">Escanea el código QR o abre el enlace para elegir cualquier idioma disponible y contribuir en los seis componentes de traducción de MonoTV.</string>
-    <string name="settings_language_contribution_qr_description">Código QR del resumen del proyecto de traducción de MonoTV</string>
-    <string name="settings_language_contribution_qr_failed">No se ha podido generar el código QR. Usa el enlace que se muestra a continuación.</string>
-    <string name="settings_language_contribution_copy">Copiar enlace</string>
-    <string name="settings_language_contribution_copied">Enlace copiado</string>
-    <string name="settings_language_contribution_open_failed">No se ha podido abrir el enlace. Cópialo en su lugar.</string>
-    <string name="settings_language_contribution_copy_failed">No se ha podido copiar el enlace. Lee o escribe la URL que se muestra arriba.</string>
     <string name="settings_auto_frame_rate_warning_suffix">No recomendado en este televisor: por debajo de Android 12, la frecuencia de refresco no se puede cambiar con fluidez.</string>
     <string name="settings_auto_frame_rate_warning_title">No recomendado en este televisor</string>
     <string name="settings_auto_frame_rate_warning_title_mobile">No recomendado en este dispositivo</string>
@@ -1144,8 +1129,6 @@
     <string name="settings_auto_frame_rate_warning_description_mobile">Este dispositivo ejecuta Android <xliff:g id="android_version">%1$s</xliff:g>. Por debajo de Android 12, el dispositivo no puede indicarle a MonoTV a qué frecuencias de refresco puede cambiar con fluidez, así que cambiar la frecuencia puede dejar la pantalla en negro durante un segundo o dos — a veces más de una vez durante un programa.\n\nRecomendamos dejar la frecuencia de refresco automática desactivada en este dispositivo. Si tu pantalla hace el cambio sin problemas, actívala y pruébalo: puedes volver a desactivarla cuando quieras.</string>
     <string name="settings_auto_frame_rate_keep_off">Mantener desactivada</string>
     <string name="settings_auto_frame_rate_turn_on_anyway">Activar de todos modos</string>
-    <string name="settings_language_request_workflow">¿Quieres añadir un idioma que no está en la lista? Abre primero una solicitud de idioma. Un mantenedor lo registrará y preparará los archivos de traducción base; cuando aparezca en Hosted Weblate, podrás empezar a contribuir.</string>
-    <string name="settings_language_request_new">Solicitar un nuevo idioma</string>
     <string name="settings_panel_width_disable_preview_title">¿Desactivar el vídeo de la vista previa en directo?</string>
     <string name="settings_panel_width_disable_preview_description">El vídeo de la vista previa en directo está activado actualmente. Al ocultar el panel de vista previa, se desactivará el vídeo y no se podrá volver a activar hasta que asignes un ancho al panel de vista previa en Ajuste del ancho de los paneles.</string>
     <string name="settings_live_preview_panel_hidden_title">El vídeo de la vista previa en directo no está disponible</string>
@@ -1356,8 +1339,6 @@
     <string name="more_about_license">GPLv3 · gratuito y de código abierto</string>
     <string name="more_about_description">Tu propio reproductor IPTV para Android TV. No ofrece canales ni contenido; tú aportas tus propias fuentes legales.</string>
     <string name="more_about_description_mobile">Tu propio reproductor IPTV para Android. No ofrece canales ni contenido; tú aportas tus propias fuentes legales.</string>
-    <string name="more_about_scan">Escanéalo con tu teléfono.</string>
-    <string name="more_about_scan_mobile">Escanéalo o toca para abrir</string>
     <plurals name="more_playlist_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> lista</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> listas</item>
@@ -1575,7 +1556,6 @@
     <string name="settings_help_popup_size">Hace más grandes o más pequeños los menús, diálogos y ventanas emergentes en conjunto. Úsalo si se ven apretados o tapan demasiada pantalla.</string>
     <string name="settings_help_zoom">Cambia la escala de todo lo que hay en pantalla. Más grande se lee mejor de lejos; más pequeño cabe más. Por debajo del 85 %% los reproductores con poca memoria pueden quedarse sin ella.</string>
     <string name="settings_help_animations">Activadas, los paneles, menús y el foco se mueven con suavidad. Desactivadas, cada cambio es inmediato.</string>
-    <string name="settings_help_weather">Muestra la temperatura y tu localidad junto al reloj. Indica la ubicación a mano cuando la automática falle —detrás de una VPN, por ejemplo— y elige Celsius o Fahrenheit.</string>
     <string name="settings_help_navigation">Flotante: el menú descansa como una pequeña cápsula sobre el contenido y se despliega al ir a la izquierda. Fijo: siempre ocupa su propio espacio. El tamaño decide cuánto muestra, de solo iconos a recuentos y detalles.</string>
     <string name="settings_help_live_layout">Stage muestra las categorías como un panel que entra con ◀, para que la lista de canales y la vista previa tengan el espacio. Separado deja las categorías en pantalla junto a la lista.</string>
     <string name="settings_help_vod_layout">Cinematográfico muestra la imagen del título enfocado detrás de una cuadrícula de pósteres. Separado muestra categorías, títulos y detalles uno junto a otro.</string>
@@ -1633,7 +1613,6 @@
     </plurals>
     <string name="settings_title_date_time_weather">Fecha, hora y tiempo</string>
     <string name="settings_line_show_weather">El tiempo actual en la barra superior</string>
-    <string name="settings_line_custom_location">Vacío = detección automática</string>
     <string name="settings_line_temperature_unit">Celsius o Fahrenheit</string>
     <string name="settings_clock_colors">Colores</string>
     <string name="settings_clock_time_color">Color de la hora</string>

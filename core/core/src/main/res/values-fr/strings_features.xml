@@ -438,7 +438,6 @@
     <string name="sports_no_table_series">Pas de classement — les séries changent chaque semaine</string>
     <string name="sports_follow_league">Suivre le championnat</string>
     <string name="sports_unfollow_league">Ne plus suivre le championnat</string>
-    <string name="sports_no_matches_on">Aucun match dans vos sports le <xliff:g id="day">%1$s</xliff:g></string>
     <string name="sports_nothing_on_day">Rien ce jour-là</string>
     <string name="sports_nothing_in_sport"><xliff:g id="sport">%1$s</xliff:g> : rien ce jour-là</string>
     <string name="sports_change_leagues_hint">Ajoutez ou retirez des championnats dans Réglages → Sports</string>
@@ -450,7 +449,6 @@
     <string name="sports_league_position">Place au classement</string>
     <string name="sports_in_my_teams">Dans Mes équipes</string>
     <string name="sports_open_match_page">Ouvrir la page du match</string>
-    <string name="sports_open_team_page">Ouvrir la page de l’équipe</string>
     <string name="sports_my_teams_leagues">Les championnats où jouent vos équipes</string>
     <string name="sports_tab_drivers">Pilotes</string>
     <string name="sports_tab_constructors">Constructeurs</string>
@@ -458,7 +456,6 @@
     <string name="sports_tab_rankings">Classement</string>
     <string name="sports_tab_matches">Matchs</string>
     <string name="sports_next_race_weekend">Prochain week-end de course</string>
-    <string name="sports_last_weekend">Le week-end dernier</string>
     <string name="sports_session_practice_1">Essais libres 1</string>
     <string name="sports_session_practice_2">Essais libres 2</string>
     <string name="sports_session_practice_3">Essais libres 3</string>

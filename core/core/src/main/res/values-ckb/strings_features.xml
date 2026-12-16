@@ -418,7 +418,6 @@
     <string name="sports_no_table_series">خشتە نییە — زنجیرەکان هەموو هەفتەیەک دەگۆڕێن</string>
     <string name="sports_follow_league">شوێنکەوتنی خول</string>
     <string name="sports_unfollow_league">وەستاندنی شوێنکەوتنی خول</string>
-    <string name="sports_no_matches_on">لە وەرزشەکانتدا هیچ یارییەک نییە لە <xliff:g id="day">%1$s</xliff:g></string>
     <string name="sports_nothing_on_day">لەم ڕۆژەدا هیچ نییە</string>
     <string name="sports_nothing_in_sport">لە <xliff:g id="sport">%1$s</xliff:g> لەم ڕۆژەدا هیچ نییە</string>
     <string name="sports_change_leagues_hint">خولەکان زیاد بکە یان بیانسڕەوە لە ڕێکخستنەکان → وەرزش</string>
@@ -430,7 +429,6 @@
     <string name="sports_league_position">پلە لە خول</string>
     <string name="sports_in_my_teams">لە تیمەکانمدا</string>
     <string name="sports_open_match_page">کردنەوەی پەڕەی یاری</string>
-    <string name="sports_open_team_page">کردنەوەی پەڕەی تیم</string>
     <string name="sports_my_teams_leagues">ئەو خولانەی تیمەکانت تێیاندا یاری دەکەن</string>
     <string name="sports_tab_drivers">شۆفێرەکان</string>
     <string name="sports_tab_constructors">دروستکەرەکان</string>
@@ -438,7 +436,6 @@
     <string name="sports_tab_rankings">پلەبەندی</string>
     <string name="sports_tab_matches">یارییەکان</string>
     <string name="sports_next_race_weekend">کۆتایی هەفتەی پێشبڕکێی داهاتوو</string>
-    <string name="sports_last_weekend">کۆتایی هەفتەی پێشوو</string>
     <string name="sports_session_practice_1">ڕاهێنان 1</string>
     <string name="sports_session_practice_2">ڕاهێنان 2</string>
     <string name="sports_session_practice_3">ڕاهێنان 3</string>

@@ -119,13 +119,10 @@
     <string name="settings_weather">Eguraldia</string>
     <string name="settings_show_weather">Erakutsi eguraldia</string>
     <string name="settings_show_weather_description">Erakutsi uneko eguraldia goiko barran.</string>
-    <string name="settings_custom_location">Kokaleku pertsonalizatua</string>
-    <string name="settings_custom_location_description">Gainidatzi eguraldirako erabiltzen den hiria. Utzi hutsik automatikoki detektatzeko, edo idatzi hiri bat (adib. Bilbo) edo lat,lon (adib. 43.26,-2.93). Baliagarria VPN batean, non detekzio automatikoak zerbitzariaren hiria erabiltzen duen.</string>
     <string name="settings_temperature_unit">Tenperatura-unitatea</string>
     <string name="settings_temperature_description">Erakutsi tenperatura Celsius edo Fahrenheit gradutan.</string>
     <string name="settings_auto">Automatikoa</string>
     <string name="settings_city_latlon">Hiria edo lat,lon</string>
-    <string name="settings_location_hint">Utzi hutsik zure IP publikotik automatikoki detektatzeko. Idatzi hiri bat (adib. Bilbo) edo lat,lon (adib. 43.26,-2.93).</string>
     <string name="settings_metadata">Metadatuak (TMDB)</string>
     <string name="settings_metadata_source">Metadatuen iturburua</string>
     <string name="settings_metadata_source_description">Aukeratu Filmen eta Telesailen xehetasunak nondik datozen.</string>
@@ -151,7 +148,6 @@
     <string name="settings_metadata_remote_advanced">Lortu TMDB informazio aurreratua</string>
     <string name="settings_metadata_remote_advanced_description">Erabili zure TMDB API gakoa edo auto-ostatatutako Worker bat partekatutako lehenetsiaren ordez.</string>
     <string name="settings_open_subtitles_advanced">Aukera aurreratuak</string>
-    <string name="settings_open_subtitles_advanced_description">Erabili zure aplikazioaren API gakoa edo auto-ostatatutako OpenSubtitles Worker bat.</string>
     <string name="settings_open_subtitles_setup_title">Konfiguratu OpenSubtitles</string>
     <string name="settings_open_subtitles_setup_description">Hasi saioa zure OpenSubtitles kontuarekin.</string>
     <string name="settings_open_subtitles_setup_remote">Urrutikoa</string>
@@ -161,7 +157,6 @@
     <string name="settings_open_subtitles_api_key">OpenSubtitles aplikazioaren API gakoa</string>
     <string name="settings_worker_server_url">Worker / zerbitzariaren URLa</string>
     <string name="settings_shared">Partekatua</string>
-    <string name="settings_open_subtitles_access_priority">Utzi bietan hutsik MonoTVren Worker partekatua erabiltzeko. Worker URL pertsonalizatu batek lehentasuna du zuzeneko API gako baten aurretik. Kontu-saioak profilarekiko espezifikoak izaten jarraitzen dute.</string>
     <string name="settings_remove_custom_access">Kendu sarbide pertsonalizatua</string>
     <string name="settings_metadata_key_label">Gakoa</string>
     <string name="settings_metadata_server_label">Zerbitzaria</string>
@@ -395,9 +390,6 @@
     <string name="settings_color_picker">Kolore-hautatzailea</string>
     <string name="settings_use_color">Erabili kolore hau</string>
     <string name="settings_about_version"><xliff:g id="version">%1$s</xliff:g> bertsioa</string>
-    <string name="settings_join_telegram">Batu gurekin Telegramen</string>
-    <string name="settings_telegram_qr">Telegram taldearen QR kodea</string>
-    <string name="settings_contributions">Ekarpenak, akats-txostenak eta izarrak ongi etorriak dira GitHuben.</string>
     <string name="settings_playback_error_description_full">Azken kraskadura eta azken erreprodukzio-hutsegiteak (berrienak lehenik). Sartu xehetasun hauek arazo bat jakinarazten duzunean.</string>
     <string name="settings_loading">Kargatzen…</string>
     <string name="settings_no_playback_errors">Ez da erreprodukzio-erroreik erregistratu.</string>
@@ -1220,15 +1212,6 @@
     <string name="settings_live_preview_panel_hidden_title">Zuzeneko aurrebistaren bideoa ez dago erabilgarri</string>
     <string name="settings_live_preview_panel_hidden_description">Zuzeneko telebistaren Aurrebista-panela ezkutatuta dago. Eman 0%% baino zabalera handiagoa Panelen zabaleraren doikuntzan Aurrebistaren bideoa aktibatu aurretik.</string>
     <string name="settings_language_help_translate">Lagundu MonoTV zure hizkuntzara itzultzen</string>
-    <string name="settings_language_contribution_description">Eskaneatu QR kodea edo ireki esteka erabilgarri dagoen edozein hizkuntza aukeratzeko eta MonoTVren sei itzulpen-osagaietan guztietan laguntzeko.</string>
-    <string name="settings_language_request_workflow">Zerrendatuta ez dagoen hizkuntza bat gehitu nahi duzu? Ireki lehenik hizkuntza-eskaera bat. Mantentzaile batek erregistratuko du eta oinarrizko itzulpen-fitxategiak prestatuko ditu; Hosted Weblate-n agertzen denean, ekarpenak egiten hasi zaitezke.</string>
-    <string name="settings_language_request_new">Eskatu hizkuntza berri bat</string>
-    <string name="settings_language_contribution_qr_description">MonoTV itzulpen-proiektuaren ikuspegi orokorraren QR kodea</string>
-    <string name="settings_language_contribution_qr_failed">Ezin izan da QR kodea sortu. Erabili beheko esteka horren ordez.</string>
-    <string name="settings_language_contribution_copy">Kopiatu esteka</string>
-    <string name="settings_language_contribution_copied">Esteka kopiatu da</string>
-    <string name="settings_language_contribution_open_failed">Ezin izan da esteka ireki. Kopiatu horren ordez.</string>
-    <string name="settings_language_contribution_copy_failed">Ezin izan da esteka kopiatu. Irakurri edo idatzi goian agertzen den URLa.</string>
     <string name="settings_ambient_glow">Inguruko distira</string>
     <string name="settings_ambient_glow_description">Konfigurazio-pantailen antzeko distira gehitzen dio interfaze solidoari</string>
     <string name="settings_ambient_glow_dialog_description">Azentu-aura leun bat gehitzen dio beirarik gabeko interfazeari. Pultsu motelak astiro arnasten du animazioak gaituta daudenean.</string>
@@ -1509,8 +1492,6 @@
     <string name="more_about_license">GPLv3 · doakoa eta kode irekikoa</string>
     <string name="more_about_description">Zure IPTV erreproduzigailu propioa Android TVrako. Ez du kanalik edo edukirik eskaintzen; zuk ekartzen dituzu legez atzitu ditzakezun zure iturburuak.</string>
     <string name="more_about_description_mobile">Zure IPTV erreproduzitzaile propioa Androiderako. Ez du katerik edo edukirik ematen; zuk zeure iturri legezkoak gehitzen dituzu.</string>
-    <string name="more_about_scan">Eskaneatu zure telefonoarekin.</string>
-    <string name="more_about_scan_mobile">Eskaneatu, edo sakatu irekitzeko</string>
     <plurals name="more_playlist_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> erreprodukzio-zerrenda</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> erreprodukzio-zerrenda</item>
@@ -1645,7 +1626,6 @@
     <string name="settings_help_popup_size">Leiho gainerakorrak, menuak eta elkarrizketa-koadroak osotasunean handiago edo txikiago egiten ditu. Erabili leiho gainerakorrak estuak sentitzen direnean edo pantaila gehiegi estaltzen dutenean.</string>
     <string name="settings_help_zoom">Pantailako dena eskalatzen du. Handiagoa errazagoa da urrunetik irakurtzeko; txikiagoak elementu gehiago sartzen ditu pantailan. 85%% azpitik, memoria gutxiko telebista-kutxek memoria agor dezakete.</string>
     <string name="settings_help_animations">Orriak, menuak eta fokua leunki mugitzen dira hau aktibatuta dagoen bitartean. Desaktibatuta, aldaketa guztiak berehalakoak dira.</string>
-    <string name="settings_help_weather">Tenperatura eta zure herria erakusten ditu erlojuaren ondoan. Ezarri kokalekua eskuz automatikoak huts egiten duenean — VPN baten atzean, adibidez — eta aukeratu Celsius edo Fahrenheit.</string>
     <string name="settings_help_navigation">Flotatzailea: menua kapsula txiki gisa geratzen da edukiaren gainean eta irekitzen da ezkerrera mugitzean. Ainguratua: bere lekua hartzen du beti. Tamainak zenbat erakusten duen ezartzen du, ikonoetatik kopuru eta xehetasunetara.</string>
     <string name="settings_help_live_layout">Eszenak kategoriak ◀ botoiarekin irristatzen den orri gisa erakusten ditu, kanal-zerrendak eta aurrebistak lekua izan dezaten. Bereiziak kategoriak pantailan mantentzen ditu zerrendaren ondoan.</string>
     <string name="settings_help_vod_layout">Zinematografikoak fokuan dagoen izenburuaren azala erakusten du poster-sareta baten atzean. Bereiziak kategoriak, izenburuak eta xehetasunak alboz albo erakusten ditu.</string>
@@ -1700,7 +1680,6 @@
     </plurals>
     <string name="settings_title_date_time_weather">Data, ordua &amp; eguraldia</string>
     <string name="settings_line_show_weather">Uneko eguraldia goiko barran</string>
-    <string name="settings_line_custom_location">Hutsik = automatikoki detektatu</string>
     <string name="settings_line_temperature_unit">Celsius edo Fahrenheit</string>
     <string name="settings_clock_colors">Koloreak</string>
     <string name="settings_clock_time_color">Orduaren kolorea</string>

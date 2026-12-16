@@ -15,24 +15,6 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> éléments en pause</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> éléments en pause</item>
     </plurals>
-    <string name="content_genre_action">Action</string>
-    <string name="content_genre_adult">Adulte</string>
-    <string name="content_genre_anime">Animé</string>
-    <string name="content_genre_comedy">Comédie</string>
-    <string name="content_genre_documentary">Documentaire</string>
-    <string name="content_genre_drama">Drame</string>
-    <string name="content_genre_entertainment">Divertissement</string>
-    <string name="content_genre_horror">Horreur</string>
-    <string name="content_genre_kids">Enfants</string>
-    <string name="content_genre_movies">Films</string>
-    <string name="content_genre_music">Musique</string>
-    <string name="content_genre_news">Actualités</string>
-    <string name="content_genre_other">Autre</string>
-    <string name="content_genre_religious">Religion</string>
-    <string name="content_genre_romance">Romance</string>
-    <string name="content_genre_scifi">Science-fiction</string>
-    <string name="content_genre_series">Séries</string>
-    <string name="content_genre_sport">Sport</string>
     <string name="content_exit_owntv">Quitter MonoTV ?</string>
     <string name="content_exit_confirmation">Voulez-vous vraiment fermer l’application ?</string>
     <string name="content_restore_incomplete_title">Une restauration ne s’est pas terminée</string>

@@ -12,24 +12,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> Element pausiert</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> Elemente pausiert</item>
     </plurals>
-    <string name="content_genre_action">Action</string>
-    <string name="content_genre_adult">Erotik</string>
-    <string name="content_genre_anime">Anime</string>
-    <string name="content_genre_comedy">Komödie</string>
-    <string name="content_genre_documentary">Dokumentation</string>
-    <string name="content_genre_drama">Drama</string>
-    <string name="content_genre_entertainment">Unterhaltung</string>
-    <string name="content_genre_horror">Horror</string>
-    <string name="content_genre_kids">Kinder</string>
-    <string name="content_genre_movies">Filme</string>
-    <string name="content_genre_music">Musik</string>
-    <string name="content_genre_news">Nachrichten</string>
-    <string name="content_genre_other">Sonstiges</string>
-    <string name="content_genre_religious">Religion</string>
-    <string name="content_genre_romance">Romantik</string>
-    <string name="content_genre_scifi">Science-Fiction</string>
-    <string name="content_genre_series">Serien</string>
-    <string name="content_genre_sport">Sport</string>
     <string name="content_exit_owntv">MonoTV beenden?</string>
     <string name="content_exit_confirmation">Möchtest du die App wirklich schließen?</string>
     <string name="content_restore_incomplete_title">Eine Wiederherstellung wurde nicht abgeschlossen</string>

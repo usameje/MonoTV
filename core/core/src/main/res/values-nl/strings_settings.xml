@@ -119,13 +119,10 @@
     <string name="settings_weather">Weer</string>
     <string name="settings_show_weather">Weer tonen</string>
     <string name="settings_show_weather_description">Toon het huidige weer in de bovenbalk.</string>
-    <string name="settings_custom_location">Aangepaste locatie</string>
-    <string name="settings_custom_location_description">Overschrijf de plaats die voor het weer wordt gebruikt. Laat dit leeg voor automatische detectie, of voer een plaats (bijv. Londen) of ‘lat,lon’ (bijv. 51.5,-0.12) in. Dit is handig bij een VPN, waarbij automatische detectie de plaats van de server oplevert.</string>
     <string name="settings_temperature_unit">Temperatuureenheid</string>
     <string name="settings_temperature_description">Toon de temperatuur in Celsius of Fahrenheit.</string>
     <string name="settings_auto">Automatisch</string>
     <string name="settings_city_latlon">Plaats of lat,lon</string>
-    <string name="settings_location_hint">Laat leeg voor automatische detectie via je openbare IP-adres. Voer een plaats (bijv. Londen) of ‘lat,lon’ (bijv. 51.5,-0.12) in.</string>
     <string name="settings_metadata">Metagegevens (TMDB)</string>
     <string name="settings_metadata_source">Bron voor metagegevens</string>
     <string name="settings_metadata_source_description">Kies waar de details van films en series vandaan komen.</string>
@@ -320,9 +317,6 @@
     <string name="settings_color_picker">Kleurkiezer</string>
     <string name="settings_use_color">Deze kleur gebruiken</string>
     <string name="settings_about_version">Versie <xliff:g id="version">%1$s</xliff:g></string>
-    <string name="settings_join_telegram">Word lid op Telegram</string>
-    <string name="settings_telegram_qr">QR-code van Telegram-groep</string>
-    <string name="settings_contributions">Bijdragen, bugrapporten en sterren zijn welkom op GitHub.</string>
     <string name="settings_playback_error_description_full">De laatste crash en de meest recente afspeelfouten (nieuwste eerst). Voeg deze details toe wanneer je een probleem meldt.</string>
     <string name="settings_loading">Laden…</string>
     <string name="settings_no_playback_errors">Geen afspeelfouten vastgelegd.</string>
@@ -500,7 +494,6 @@
     <string name="settings_open_subtitles_reset_in">Over <xliff:g id="hours">%1$d</xliff:g> u <xliff:g id="minutes">%2$d</xliff:g> min</string>
     <string name="settings_open_subtitles_description">Meld u aan om ondertiteling te zoeken en te downloaden en om gedownloade ondertiteling te beheren. Dit geldt per profiel; een gratis account op opensubtitles.com is vereist.</string>
     <string name="settings_open_subtitles_advanced">Geavanceerde opties</string>
-    <string name="settings_open_subtitles_advanced_description">Gebruik je eigen applicatie-API-sleutel of een zelfgehoste OpenSubtitles Worker.</string>
     <string name="settings_open_subtitles_setup_title">OpenSubtitles instellen</string>
     <string name="settings_open_subtitles_setup_description">Meld je aan met je OpenSubtitles-account.</string>
     <string name="settings_open_subtitles_setup_remote">Op afstand</string>
@@ -510,7 +503,6 @@
     <string name="settings_open_subtitles_api_key">OpenSubtitles applicatie-API-sleutel</string>
     <string name="settings_worker_server_url">Worker-/server-URL</string>
     <string name="settings_shared">Gedeeld</string>
-    <string name="settings_open_subtitles_access_priority">Laat beide leeg om de gedeelde Worker van MonoTV te gebruiken. Een eigen Worker-URL heeft voorrang op een directe API-sleutel. Accountsessies blijven profielspecifiek.</string>
     <string name="settings_remove_custom_access">Aangepaste toegang verwijderen</string>
     <string name="settings_preferred_audio_language">Voorkeurstaal voor audio</string>
     <string name="settings_audio_sync">Audiosynchronisatie</string>
@@ -1111,13 +1103,6 @@
     <string name="settings_panel_width_total">Totale grootte</string>
     <string name="settings_panel_width_invalid_total">De totale grootte is <xliff:g id="total">%1$d</xliff:g>%%. Die moet 100%% zijn — pas het aan.</string>
     <string name="settings_language_help_translate">Help MonoTV in jouw taal te vertalen</string>
-    <string name="settings_language_contribution_description">Scan de QR-code of open de link om elke beschikbare taal te kiezen en bij te dragen aan alle zes MonoTV-vertaalcomponenten.</string>
-    <string name="settings_language_contribution_qr_description">QR-code voor het overzicht van het MonoTV-vertaalproject.</string>
-    <string name="settings_language_contribution_qr_failed">De QR-code kon niet worden gegenereerd. Gebruik in plaats daarvan de onderstaande link.</string>
-    <string name="settings_language_contribution_copy">Link kopiëren</string>
-    <string name="settings_language_contribution_copied">Link gekopieerd</string>
-    <string name="settings_language_contribution_open_failed">De link kon niet worden geopend. Kopieer hem in plaats daarvan.</string>
-    <string name="settings_language_contribution_copy_failed">De link kon niet worden gekopieerd. Lees of typ de hierboven getoonde URL.</string>
     <string name="settings_auto_frame_rate_warning_suffix">Niet aanbevolen op deze tv: onder Android 12 kan de framesnelheid niet soepel worden gewijzigd.</string>
     <string name="settings_auto_frame_rate_warning_title">Niet aanbevolen op deze tv</string>
     <string name="settings_auto_frame_rate_warning_title_mobile">Niet aanbevolen op dit apparaat</string>
@@ -1125,8 +1110,6 @@
     <string name="settings_auto_frame_rate_warning_description_mobile">Dit apparaat draait op Android <xliff:g id="android_version">%1$s</xliff:g>. Onder Android 12 kan het apparaat MonoTV niet vertellen naar welke verversingsfrequenties het soepel kan overschakelen, dus het wijzigen van de frequentie kan het scherm een seconde of twee zwart maken — soms meerdere keren tijdens een programma.\n\nWe raden aan om Automatische framesnelheid hier uit te laten staan. Als je scherm probleemloos overschakelt, zet je hem aan en kijk je: je kunt hem op elk moment weer uitzetten.</string>
     <string name="settings_auto_frame_rate_keep_off">Uit laten staan</string>
     <string name="settings_auto_frame_rate_turn_on_anyway">Toch inschakelen</string>
-    <string name="settings_language_request_workflow">Wil je een taal toevoegen die niet in de lijst staat? Dien dan eerst een taalverzoek in. Een beheerder registreert de taal en bereidt de basisvertalingsbestanden voor; zodra deze op Hosted Weblate verschijnt, kun je beginnen met bijdragen.</string>
-    <string name="settings_language_request_new">Nieuwe taal aanvragen</string>
     <string name="settings_panel_width_disable_preview_title">Live Preview-video uitschakelen?</string>
     <string name="settings_panel_width_disable_preview_description">Live Preview-video staat momenteel aan. Als u het Preview-paneel verbergt, wordt de video uitgeschakeld. U kunt deze pas weer inschakelen nadat u het Preview-paneel een breedte hebt gegeven bij Paneelbreedte aanpassen.</string>
     <string name="settings_live_preview_panel_hidden_title">Live Preview-video is niet beschikbaar</string>
@@ -1335,8 +1318,6 @@
     <string name="more_about_license">GPLv3 · gratis en open source</string>
     <string name="more_about_description">Je eigen IPTV-speler voor Android TV. Hij levert geen zenders of inhoud; je gebruikt je eigen legaal toegankelijke bronnen.</string>
     <string name="more_about_description_mobile">Je eigen IPTV-speler voor Android. Hij levert geen zenders of inhoud; je gebruikt je eigen legaal toegankelijke bronnen.</string>
-    <string name="more_about_scan">Scan met je telefoon.</string>
-    <string name="more_about_scan_mobile">Scan, of tik om te openen</string>
     <plurals name="more_playlist_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> playlist</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> playlists</item>
@@ -1547,7 +1528,6 @@
     <string name="settings_help_popup_size">Maakt pop-ups, menu’s en dialogen als geheel groter of kleiner. Handig als ze krap aanvoelen of te veel van het scherm bedekken.</string>
     <string name="settings_help_zoom">Schaalt alles op het scherm. Groter leest makkelijker op afstand; kleiner past meer. Onder 85%% kunnen tv-boxen met weinig geheugen zonder geheugen raken.</string>
     <string name="settings_help_animations">Aan laat panelen, menu’s en focus soepel bewegen. Uit maakt elke wijziging direct.</string>
-    <string name="settings_help_weather">Toont de temperatuur en je woonplaats naast de klok. Stel een locatie zelf in als de automatische niet klopt — achter een vpn bijvoorbeeld — en kies Celsius of Fahrenheit.</string>
     <string name="settings_help_navigation">Zwevend: het menu ligt als een kleine capsule over de inhoud en schuift open als je naar links gaat. Vast: het neemt altijd zijn eigen ruimte in. Grootte bepaalt hoeveel het toont, van alleen pictogrammen tot aantallen en details.</string>
     <string name="settings_help_live_layout">Stage toont de categorieën als een paneel dat met ◀ inschuift, zodat de zenderlijst en het voorbeeld de ruimte krijgen. Apart houdt de categorieën in beeld naast de lijst.</string>
     <string name="settings_help_vod_layout">Bioscoop toont de afbeelding van de geselecteerde titel achter een raster van posters. Apart toont categorieën, titels en details naast elkaar.</string>
@@ -1602,7 +1582,6 @@
     </plurals>
     <string name="settings_title_date_time_weather">Datum, tijd &amp; weer</string>
     <string name="settings_line_show_weather">Actueel weer in de bovenbalk</string>
-    <string name="settings_line_custom_location">Leeg = automatisch bepalen</string>
     <string name="settings_line_temperature_unit">Celsius of Fahrenheit</string>
     <string name="settings_clock_colors">Kleuren</string>
     <string name="settings_clock_time_color">Kleur van de tijd</string>

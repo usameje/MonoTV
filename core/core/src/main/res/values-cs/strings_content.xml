@@ -18,24 +18,6 @@
         <item quantity="many">Pozastaveno: <xliff:g id="count">%1$d</xliff:g> položek</item>
         <item quantity="other">Pozastaveno: <xliff:g id="count">%1$d</xliff:g> položek</item>
     </plurals>
-    <string name="content_genre_action">Akční</string>
-    <string name="content_genre_adult">Pro dospělé</string>
-    <string name="content_genre_anime">Anime</string>
-    <string name="content_genre_comedy">Komedie</string>
-    <string name="content_genre_documentary">Dokumentární</string>
-    <string name="content_genre_drama">Drama</string>
-    <string name="content_genre_entertainment">Zábava</string>
-    <string name="content_genre_horror">Horor</string>
-    <string name="content_genre_kids">Dětské</string>
-    <string name="content_genre_movies">Filmy</string>
-    <string name="content_genre_music">Hudba</string>
-    <string name="content_genre_news">Zprávy</string>
-    <string name="content_genre_other">Ostatní</string>
-    <string name="content_genre_religious">Náboženské</string>
-    <string name="content_genre_romance">Romantické</string>
-    <string name="content_genre_scifi">Sci-fi</string>
-    <string name="content_genre_series">Seriály</string>
-    <string name="content_genre_sport">Sport</string>
     <string name="content_exit_owntv">Ukončit MonoTV?</string>
     <string name="content_exit_confirmation">Opravdu chcete aplikaci zavřít?</string>
     <string name="content_restore_incomplete_title">Obnovení nebylo dokončeno</string>

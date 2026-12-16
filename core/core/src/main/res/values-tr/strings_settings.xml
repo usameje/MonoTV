@@ -119,13 +119,10 @@
     <string name="settings_weather">Hava durumu</string>
     <string name="settings_show_weather">Hava durumunu göster</string>
     <string name="settings_show_weather_description">Güncel hava durumunu üst çubukta gösterin.</string>
-    <string name="settings_custom_location">Özel konum</string>
-    <string name="settings_custom_location_description">Hava durumu için kullanılan şehri değiştirin. Otomatik algılama için boş bırakın veya bir şehir (ör. Londra) ya da \"enlem,boylam\" (ör. 51.5,-0.12) girin. Otomatik algılamanın sunucunun şehrini bulduğu VPN bağlantılarında kullanışlıdır.</string>
     <string name="settings_temperature_unit">Sıcaklık birimi</string>
     <string name="settings_temperature_description">Sıcaklığı Celsius veya Fahrenheit cinsinden gösterin.</string>
     <string name="settings_auto">Otomatik</string>
     <string name="settings_city_latlon">Şehir veya enlem,boylam</string>
-    <string name="settings_location_hint">Genel IP adresinizden otomatik algılanması için boş bırakın. Bir şehir (ör. Londra) veya \"enlem,boylam\" (ör. 51.5,-0.12) girin.</string>
     <string name="settings_metadata">Meta veri (TMDB)</string>
     <string name="settings_metadata_source">Meta veri kaynağı</string>
     <string name="settings_metadata_source_description">Film ve dizi ayrıntılarının nereden alınacağını seçin.</string>
@@ -320,9 +317,6 @@
     <string name="settings_color_picker">Renk seçici</string>
     <string name="settings_use_color">Bu rengi kullan</string>
     <string name="settings_about_version">Sürüm <xliff:g id="version">%1$s</xliff:g></string>
-    <string name="settings_join_telegram">Telegram topluluğumuza katılın</string>
-    <string name="settings_telegram_qr">Telegram grubu QR kodu</string>
-    <string name="settings_contributions">Katkılar, hata bildirimleri ve yıldızlar GitHub\'da memnuniyetle karşılanır.</string>
     <string name="settings_playback_error_description_full">Son çökme ve en son oynatma hataları (en yeniden eskiye). Bir sorun bildirirken bu ayrıntıları ekleyin.</string>
     <string name="settings_loading">Yükleniyor…</string>
     <string name="settings_no_playback_errors">Kaydedilmiş oynatma hatası yok.</string>
@@ -500,7 +494,6 @@
     <string name="settings_open_subtitles_reset_in"><xliff:g id="hours">%1$d</xliff:g> sa <xliff:g id="minutes">%2$d</xliff:g> dk sonra</string>
     <string name="settings_open_subtitles_description">Altyazıları aramak ve indirmek, ayrıca indirilen altyazıları yönetmek için oturum açın. Her profil için ayrı ayrı geçerlidir; ücretsiz bir opensubtitles.com hesabı gerekir.</string>
     <string name="settings_open_subtitles_advanced">Gelişmiş seçenekler</string>
-    <string name="settings_open_subtitles_advanced_description">Kendi uygulama API anahtarınızı ya da kendi barındırdığınız OpenSubtitles Worker’ını kullanın.</string>
     <string name="settings_open_subtitles_setup_title">OpenSubtitles kurulumu</string>
     <string name="settings_open_subtitles_setup_description">OpenSubtitles hesabınızla oturum açın.</string>
     <string name="settings_open_subtitles_setup_remote">Uzaktan</string>
@@ -510,7 +503,6 @@
     <string name="settings_open_subtitles_api_key">OpenSubtitles uygulama API anahtarı</string>
     <string name="settings_worker_server_url">Worker / sunucu URL’si</string>
     <string name="settings_shared">Paylaşılan</string>
-    <string name="settings_open_subtitles_access_priority">MonoTV’nin paylaşılan Worker’ını kullanmak için ikisini de boş bırakın. Özel bir Worker URL’si, doğrudan API anahtarına göre önceliklidir. Hesap oturumları profile özel kalır.</string>
     <string name="settings_remove_custom_access">Özel erişimi kaldır</string>
     <string name="settings_preferred_audio_language">Tercih edilen ses dili</string>
     <string name="settings_audio_sync">Ses eşitleme</string>
@@ -1111,13 +1103,6 @@
     <string name="settings_panel_width_total">Toplam boyut</string>
     <string name="settings_panel_width_invalid_total">Toplam boyut <xliff:g id="total">%1$d</xliff:g>%%. %%100 olması gerekiyor — lütfen ayarlayın.</string>
     <string name="settings_language_help_translate">MonoTV\'yi kendi dilinize çevirmeye yardım edin</string>
-    <string name="settings_language_contribution_description">QR kodu okutun veya bağlantıyı açın; dilediğiniz dili seçin ve MonoTV çevirisinin altı bileşeninin tamamına katkıda bulunun.</string>
-    <string name="settings_language_contribution_qr_description">MonoTV çeviri projesi genel bakışı için QR kodu</string>
-    <string name="settings_language_contribution_qr_failed">QR kod oluşturulamadı. Bunun yerine aşağıda gösterilen bağlantıyı kullanın.</string>
-    <string name="settings_language_contribution_copy">Bağlantıyı kopyala</string>
-    <string name="settings_language_contribution_copied">Bağlantı kopyalandı</string>
-    <string name="settings_language_contribution_open_failed">Bağlantı açılamadı. Bunun yerine kopyalayın.</string>
-    <string name="settings_language_contribution_copy_failed">Bağlantı kopyalanamadı. Yukarıda gösterilen URL\'yi okuyun veya yazın.</string>
     <string name="settings_auto_frame_rate_warning_suffix">Bu TV\'de önerilmez: Android 12 altında hız sorunsuz değiştirilemez.</string>
     <string name="settings_auto_frame_rate_warning_title">Bu TV\'de önerilmez</string>
     <string name="settings_auto_frame_rate_warning_title_mobile">Bu cihazda önerilmez</string>
@@ -1125,8 +1110,6 @@
     <string name="settings_auto_frame_rate_warning_description_mobile">Bu cihaz Android <xliff:g id="android_version">%1$s</xliff:g> sürümüyle çalışıyor. Android 12\'den önceki sürümlerde cihaz, MonoTV\'ye hangi yenileme hızlarına sorunsuz geçebileceğini bildiremez; bu yüzden hızı değiştirmek ekranın bir iki saniyeliğine kararmasına neden olabilir — bazen bir program sırasında birden fazla kez.\n\nBurada otomatik yenileme hızını kapalı bırakmanızı öneririz. Ekranınız sorunsuz geçiş yapıyorsa açıp deneyin: istediğiniz zaman geri değiştirebilirsiniz.</string>
     <string name="settings_auto_frame_rate_keep_off">Kapalı bırak</string>
     <string name="settings_auto_frame_rate_turn_on_anyway">Yine de aç</string>
-    <string name="settings_language_request_workflow">Listede olmayan bir dil mi eklemek istiyorsunuz? Önce bir dil talebi açın. Bir proje yöneticisi dili kaydeder ve temel çeviri dosyalarını hazırlar; Hosted Weblate üzerinde göründüğünde katkıda bulunmaya başlayabilirsiniz.</string>
-    <string name="settings_language_request_new">Yeni dil talebinde bulun</string>
     <string name="settings_panel_width_disable_preview_title">Canlı Önizleme videosu kapatılsın mı?</string>
     <string name="settings_panel_width_disable_preview_description">Canlı Önizleme videosu şu anda açık. Önizleme panelini gizlemek videoyu kapatır ve Panel Genişliği Ayarı\'nda Önizleme paneline bir genişlik verene kadar video yeniden açılamaz.</string>
     <string name="settings_live_preview_panel_hidden_title">Canlı Önizleme videosu kullanılamıyor</string>
@@ -1335,8 +1318,6 @@
     <string name="more_about_license">GPLv3 · ücretsiz ve açık kaynak</string>
     <string name="more_about_description">Android TV için kendi IPTV oynatıcınız. Kanal veya içerik sunmaz; yasal olarak erişilebilen kendi kaynaklarınızı eklersiniz.</string>
     <string name="more_about_description_mobile">Android için kendi IPTV oynatıcınız. Kanal veya içerik sunmaz; yasal olarak erişilebilen kendi kaynaklarınızı eklersiniz.</string>
-    <string name="more_about_scan">Telefonunuzla tarayın.</string>
-    <string name="more_about_scan_mobile">Tarayın veya açmak için dokunun</string>
     <plurals name="more_playlist_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> oynatma listesi</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> oynatma listesi</item>
@@ -1547,7 +1528,6 @@
     <string name="settings_help_popup_size">Açılır pencereleri, menüleri ve iletişim kutularını bir bütün olarak büyütür veya küçültür. Sıkışık göründüklerinde ya da ekranın çok fazlasını kapladıklarında kullanın.</string>
     <string name="settings_help_zoom">Ekrandaki her şeyi ölçekler. Büyük boyut uzaktan daha kolay okunur, küçük boyut daha fazlasını sığdırır. %%85’in altında az belleğe sahip TV kutularında bellek tükenebilir.</string>
     <string name="settings_help_animations">Açıkken paneller, menüler ve odak akıcı biçimde hareket eder. Kapalıyken her değişiklik anında olur.</string>
-    <string name="settings_help_weather">Saatin yanında sıcaklığı ve şehrinizi gösterir. Otomatik konum yanlışsa — örneğin bir VPN arkasındayken — konumu elle girin ve Celsius ya da Fahrenheit seçin.</string>
     <string name="settings_help_navigation">Yüzen: menü içeriğin üzerinde küçük bir kapsül olarak durur ve sola gittiğinizde açılır. Sabit: her zaman kendi yerini kaplar. Boyut, yalnızca simgelerden sayılara ve ayrıntılara kadar ne kadar göstereceğini belirler.</string>
     <string name="settings_help_live_layout">Stage, kategorileri ◀ ile kayarak gelen bir panelde gösterir; böylece kanal listesi ve önizleme yer kazanır. Ayrı, kategorileri listenin yanında ekranda tutar.</string>
     <string name="settings_help_vod_layout">Sinematik, odaktaki başlığın görselini afiş ızgarasının arkasında gösterir. Ayrı, kategorileri, başlıkları ve ayrıntıları yan yana gösterir.</string>
@@ -1602,7 +1582,6 @@
     </plurals>
     <string name="settings_title_date_time_weather">Tarih, saat ve hava durumu</string>
     <string name="settings_line_show_weather">Üst çubukta güncel hava durumu</string>
-    <string name="settings_line_custom_location">Boş = otomatik algıla</string>
     <string name="settings_line_temperature_unit">Celsius veya Fahrenheit</string>
     <string name="settings_clock_colors">Renkler</string>
     <string name="settings_clock_time_color">Saat rengi</string>

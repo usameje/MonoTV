@@ -239,10 +239,6 @@
     <string name="settings_show_weather">Show weather</string>
     <!-- Translators: Description of the show-weather toggle. -->
     <string name="settings_show_weather_description">Display the current weather in the top bar.</string>
-    <!-- Translators: Setting label for the custom weather location override. -->
-    <string name="settings_custom_location">Custom location</string>
-    <!-- Translators: Description of the custom location setting. Explains auto-detect vs manual city/coordinates. -->
-    <string name="settings_custom_location_description">Override the city used for weather. Leave blank to auto-detect, or enter a city (e.g. London) or \"lat,lon\" (e.g. 51.5,-0.12). Useful on a VPN, where auto-detect resolves to the server\'s city.</string>
     <!-- Translators: Setting label for the temperature unit (Celsius/Fahrenheit). -->
     <string name="settings_temperature_unit">Temperature unit</string>
     <!-- Translators: Description of the temperature unit setting. -->
@@ -251,8 +247,6 @@
     <string name="settings_auto">Auto</string>
     <!-- Translators: Text-field label for entering a city name or coordinates. -->
     <string name="settings_city_latlon">City or lat,lon</string>
-    <!-- Translators: Placeholder hint text in the custom location field. -->
-    <string name="settings_location_hint">Leave blank to auto-detect from your public IP. Enter a city (e.g. London) or \"lat,lon\" (e.g. 51.5,-0.12).</string>
     <!-- Translators: Setting label for the manual weather location. -->
     <string name="settings_weather_location">Location</string>
     <!-- Translators: Description of the manual weather location setting. -->
@@ -298,7 +292,6 @@
     <string name="settings_metadata_remote_advanced">Get advanced TMDB info</string>
     <string name="settings_metadata_remote_advanced_description">Use your own TMDB API key or self-hosted Worker instead of the shared default.</string>
     <string name="settings_open_subtitles_advanced">Advanced options</string>
-    <string name="settings_open_subtitles_advanced_description">Use your own application API key or self-hosted OpenSubtitles Worker.</string>
     <!-- Translators: Description for the OpenSubtitles API key setting in direct mode. -->
     <string name="settings_open_subtitles_api_key_description">Enter your free OpenSubtitles application API key to search and download subtitles. Account sessions remain profile-specific.</string>
     <!-- Translators: Status label showing that the user has entered an OpenSubtitles API key. -->
@@ -320,7 +313,6 @@
     <string name="settings_open_subtitles_api_key">OpenSubtitles application API key</string>
     <string name="settings_worker_server_url">Worker / server URL</string>
     <string name="settings_shared">Shared</string>
-    <string name="settings_open_subtitles_access_priority">Leave both blank for MonoTV’s shared Worker. A custom Worker URL takes priority over a direct API key. Account sessions remain profile-specific.</string>
     <string name="settings_remove_custom_access">Remove custom access</string>
     <!-- Translators: All three allowance windows on ONE line, e.g. "600/600 min - 6000/6000 hr - 50000/50000 day".
          Keep it short: it shares a row with its label on a TV screen. Not a plural - the numbers are
@@ -729,12 +721,6 @@
     <string name="settings_use_color">Use this color</string>
     <!-- Translators: Version display on the About screen. 'version' is the version string. -->
     <string name="settings_about_version">Version <xliff:g id="version">%1$s</xliff:g></string>
-    <!-- Translators: Link label to join the Telegram community group. 'Telegram' is a brand name. -->
-    <string name="settings_join_telegram">Join us on Telegram</string>
-    <!-- Translators: Accessibility label for the Telegram group QR code. -->
-    <string name="settings_telegram_qr">Telegram group QR code</string>
-    <!-- Translators: Information about contributing to the project. 'GitHub' is a brand name. -->
-    <string name="settings_contributions">Contributions, bug reports &amp; stars are welcome on GitHub.</string>
     <!-- Translators: Description of the error log content. -->
     <string name="settings_playback_error_description_full">The last crash and the most recent playback failures (newest first). Include these details when reporting a problem.</string>
     <!-- Translators: Generic loading status text. -->
@@ -2215,24 +2201,6 @@
     <string name="settings_live_preview_panel_hidden_description">The Live TV Preview panel is hidden. Give it a width above 0%% in Panel Width Adjustment before turning Preview video on.</string>
     <!-- Translators: Global call to action on Language settings for helping translate the app. -->
     <string name="settings_language_help_translate">Help translate MonoTV into your language</string>
-    <!-- Translators: Explains that the QR/link opens the whole translation project, where any language and all app sections are available. -->
-    <string name="settings_language_contribution_description">Scan the QR code or open the link to choose any available language and contribute across all six MonoTV translation components.</string>
-    <!-- Translators: Workflow for adding a language that is not yet listed. Hosted Weblate is a product name. -->
-    <string name="settings_language_request_workflow">Want to add a language that isn\'t listed? Open a language request first. A maintainer will register it and prepare the base translation files; once it appears on Hosted Weblate, you can start contributing.</string>
-    <!-- Translators: Button opening the issue form used to request a language that is not yet listed. -->
-    <string name="settings_language_request_new">Request a new language</string>
-    <!-- Translators: Accessibility description for the QR image linking to the OwnTV translation project. -->
-    <string name="settings_language_contribution_qr_description">QR code for the MonoTV translation project overview</string>
-    <!-- Translators: Graceful fallback shown when the app cannot generate the translation QR code. -->
-    <string name="settings_language_contribution_qr_failed">The QR code could not be generated. Use the link shown below instead.</string>
-    <!-- Translators: Button that copies the translation project URL to the clipboard. -->
-    <string name="settings_language_contribution_copy">Copy link</string>
-    <!-- Translators: Confirmation after copying the translation project URL. -->
-    <string name="settings_language_contribution_copied">Link copied</string>
-    <!-- Translators: Error shown when no app can open the translation project link. -->
-    <string name="settings_language_contribution_open_failed">The link could not be opened. Copy it instead.</string>
-    <!-- Translators: Error shown if copying the translation project URL fails. -->
-    <string name="settings_language_contribution_copy_failed">The link could not be copied. Read or type the URL shown above.</string>
     <string name="settings_ambient_glow">Ambient glow</string>
     <string name="settings_ambient_glow_description">Adds setup-style radiance to the solid interface</string>
     <string name="settings_ambient_glow_dialog_description">Adds a soft accent aura to the non-glass interface. Slow pulse gently breathes when animations are enabled.</string>
@@ -2554,10 +2522,6 @@
     <string name="more_about_description">Your own IPTV player for Android TV. It provides no channels or content; you bring your own legally accessible sources.</string>
     <!-- Translators: Phone version of more_about_description: the paragraph on More › About. -->
     <string name="more_about_description_mobile">Your own IPTV player for Android. It provides no channels or content; you bring your own legally accessible sources.</string>
-    <!-- Translators: More › About, Telegram card: hint under the link. -->
-    <string name="more_about_scan">Scan with your phone.</string>
-    <!-- Translators: Phone version of more_about_scan: under the Telegram QR code; the card can also be tapped to open the link. -->
-    <string name="more_about_scan_mobile">Scan, or tap to open</string>
     <!-- Translators: More menu, under the profile name: how many playlists there are, e.g. "All playlists · 3 playlists". -->
     <plurals name="more_playlist_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> playlist</item>
@@ -2957,8 +2921,6 @@
     <string name="settings_help_zoom">Scales everything on screen. Larger is easier to read from a distance; smaller fits more on screen. Below 85%% low-memory TV boxes can run out of memory.</string>
     <!-- Translators: Explanation shown in the panel beside the Settings rows while this setting has focus. -->
     <string name="settings_help_animations">Sheets, menus and focus move smoothly while this is on. Off makes every change instant.</string>
-    <!-- Translators: Explanation shown in the panel beside the Settings rows while this setting has focus. -->
-    <string name="settings_help_weather">Shows the temperature and your town next to the clock. Set a location by hand when the automatic one is wrong — behind a VPN, for example — and choose Celsius or Fahrenheit.</string>
     <!-- Translators: Explanation shown in the panel beside the Weather row when manual location is the default and IP lookup is opt-in. -->
     <string name="settings_help_weather_manual">Shows the temperature and your city next to the clock. Enter a city manually, or optionally turn on IP-based location lookup, and choose Celsius or Fahrenheit.</string>
     <!-- Translators: Explanation shown in the panel beside the Settings rows while this setting has focus. -->
@@ -3060,8 +3022,6 @@
     <string name="settings_title_date_time_weather">Date, time &amp; weather</string>
     <!-- Translators: Short line under the Show weather row. -->
     <string name="settings_line_show_weather">Current weather in the top bar</string>
-    <!-- Translators: Short line under the Custom location row: leaving it blank detects the city automatically. -->
-    <string name="settings_line_custom_location">Blank = auto-detect</string>
     <!-- Translators: Short line under the Location row in weather settings. -->
     <string name="settings_line_weather_location">City name or lat,lon</string>
     <!-- Translators: Short line under the Auto-detect location from IP row. 'ipapi.co' is a service name. -->

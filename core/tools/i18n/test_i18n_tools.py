@@ -543,56 +543,6 @@ class TestValidateStrings(unittest.TestCase):
         self.assertEqual(rc, 1, out)
         self.assertIn("catalogue-only locale must not have a resource directory", out)
 
-    def test_language_page_has_one_global_cta_and_remote_safe_contribution_panel(self):
-        # Asserts on a TV-app screen. This toolkit is shared with the core repo, which has no app
-        # module at all, so skip rather than fail where the screen legitimately does not exist.
-        path = ROOT / "app/src/main/java/tv/own/owntv/features/settings/LanguageSettingsScreen.kt"
-        if not path.is_file():
-            self.skipTest("no app module in this repo — LanguageSettingsScreen is app-side")
-        screen = path.read_text()
-        page = screen.split("if (showContribution)", 1)[0]
-        self.assertEqual(1, page.count("settings_language_help_translate"))
-        self.assertEqual(1, screen.count("CompanionLink.renderQr(url)"))
-        self.assertIn("trapAllFocusExit", screen)
-        self.assertIn("BackHandler { onDismiss() }", screen)
-        self.assertIn("openContributionLink(context, url)", screen)
-        self.assertIn("openContributionLink(context, requestUrl)", screen)
-        self.assertIn("copyContributionLink(context, copyUrl)", screen)
-        dialog = screen.split("private fun TranslationContributionDialog", 1)[1]
-        self.assertIn("color = colors.primary", dialog)
-        for resource in (
-            "settings_language_contribution_description",
-            "settings_language_request_workflow",
-            "settings_language_request_new",
-            "settings_language_contribution_qr_description",
-            "settings_language_contribution_qr_failed",
-            "settings_language_contribution_copy",
-        ):
-            self.assertIn(f"stringResource(R.string.{resource})", dialog)
-        for resource in (
-            "settings_language_contribution_open_failed",
-            "settings_language_contribution_copied",
-            "settings_language_contribution_copy_failed",
-        ):
-            self.assertIn(f"R.string.{resource}", dialog)
-        self.assertIn("stringResource(it)", dialog)
-        self.assertLess(
-            screen.index("label = stringResource(R.string.settings_language_help_translate)"),
-            screen.index("if (showSystemDefault)"),
-        )
-        settings = (ROOT / "app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt").read_text()
-        appearance = settings.index(
-            'RootGroup("group_appearance", stringResource(R.string.settings_appearance_group)'
-        )
-        app = settings.index('RootGroup("group_app", stringResource(R.string.settings_app_group)')
-        language = settings.index("title = stringResource(R.string.settings_language),")
-        theme = settings.index("title = stringResource(R.string.settings_theme),")
-        self.assertLess(appearance, theme)
-        self.assertLess(app, language)
-        view_model = (ROOT / "app/src/main/java/tv/own/owntv/features/settings/LanguageSettingsViewModel.kt").read_text()
-        self.assertIn("sortedBy { it.englishName.lowercase(Locale.ROOT) }", view_model)
-        self.assertNotIn("sortedBy { it.endonym.lowercase() }", view_model)
-
     def test_canonical_url_and_qr_payload_artifacts_are_consistent(self):
         config = json.loads((ROOT / "tools/i18n/community.json").read_text())
         url = config["projectUrl"]

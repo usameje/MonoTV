@@ -438,7 +438,6 @@
     <string name="sports_no_table_series">Nessuna classifica — le serie cambiano ogni settimana</string>
     <string name="sports_follow_league">Segui il campionato</string>
     <string name="sports_unfollow_league">Non seguire più il campionato</string>
-    <string name="sports_no_matches_on">Nessuna partita nei tuoi sport il <xliff:g id="day">%1$s</xliff:g></string>
     <string name="sports_nothing_on_day">Niente in questo giorno</string>
     <string name="sports_nothing_in_sport"><xliff:g id="sport">%1$s</xliff:g>: niente in questo giorno</string>
     <string name="sports_change_leagues_hint">Aggiungi o rimuovi campionati in Impostazioni → Sport</string>
@@ -450,7 +449,6 @@
     <string name="sports_league_position">Posizione in classifica</string>
     <string name="sports_in_my_teams">Nelle mie squadre</string>
     <string name="sports_open_match_page">Apri la pagina della partita</string>
-    <string name="sports_open_team_page">Apri la pagina della squadra</string>
     <string name="sports_my_teams_leagues">I campionati in cui giocano le tue squadre</string>
     <string name="sports_tab_drivers">Piloti</string>
     <string name="sports_tab_constructors">Costruttori</string>
@@ -458,7 +456,6 @@
     <string name="sports_tab_rankings">Ranking</string>
     <string name="sports_tab_matches">Partite</string>
     <string name="sports_next_race_weekend">Prossimo weekend di gara</string>
-    <string name="sports_last_weekend">Ultimo weekend</string>
     <string name="sports_session_practice_1">Prove libere 1</string>
     <string name="sports_session_practice_2">Prove libere 2</string>
     <string name="sports_session_practice_3">Prove libere 3</string>

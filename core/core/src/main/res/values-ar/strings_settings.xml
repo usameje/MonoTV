@@ -119,13 +119,10 @@
     <string name="settings_weather">الطقس</string>
     <string name="settings_show_weather">عرض الطقس</string>
     <string name="settings_show_weather_description">عرض حالة الطقس الحالية في الشريط العلوي.</string>
-    <string name="settings_custom_location">موقع مخصص</string>
-    <string name="settings_custom_location_description">تجاوز المدينة المستخدمة للطقس. اترك الحقل فارغًا للكشف التلقائي، أو أدخل مدينة (مثل لندن) أو \"lat,lon\" (مثل 51.5,-0.12). يفيد ذلك عند استخدام VPN، حيث قد يحدد الكشف التلقائي مدينة الخادم.</string>
     <string name="settings_temperature_unit">وحدة درجة الحرارة</string>
     <string name="settings_temperature_description">عرض درجة الحرارة بالدرجة المئوية أو الفهرنهايت.</string>
     <string name="settings_auto">تلقائي</string>
     <string name="settings_city_latlon">المدينة أو lat,lon</string>
-    <string name="settings_location_hint">اترك الحقل فارغًا للكشف التلقائي من عنوان IP العام. أدخل مدينة (مثل لندن) أو \"lat,lon\" (مثل 51.5,-0.12).</string>
     <string name="settings_weather_location">الموقع</string>
     <string name="settings_weather_location_description">أدخل اسم مدينة (مثل لندن) أو \"lat,lon\" (مثل 51.5,-0.12) لعرض الطقس في الشريط العلوي. اتركه فارغًا لإخفاء الطقس ما لم يتم تفعيل اكتشاف الموقع من عنوان IP.</string>
     <string name="settings_weather_location_hint">أدخل مدينة (مثل لندن) أو \"lat,lon\" (مثل 51.5,-0.12).</string>
@@ -336,9 +333,6 @@
     <string name="settings_color_picker">أداة اختيار اللون</string>
     <string name="settings_use_color">استخدام هذا اللون</string>
     <string name="settings_about_version">الإصدار <xliff:g id="version">%1$s</xliff:g></string>
-    <string name="settings_join_telegram">انضم إلينا على Telegram</string>
-    <string name="settings_telegram_qr">رمز QR لمجموعة Telegram</string>
-    <string name="settings_contributions">نرحب بالمساهمات وتقارير الأخطاء والنجوم على GitHub.</string>
     <string name="settings_playback_error_description_full">آخر عُطل وأحدث حالات فشل التشغيل (الأحدث أولًا). أرفق هذه التفاصيل عند الإبلاغ عن مشكلة.</string>
     <string name="settings_loading">جارٍ التحميل…</string>
     <string name="settings_no_playback_errors">لم تُسجّل أي أخطاء تشغيل.</string>
@@ -516,7 +510,6 @@
     <string name="settings_open_subtitles_reset_in">بعد <xliff:g id="hours">%1$d</xliff:g> س <xliff:g id="minutes">%2$d</xliff:g> د</string>
     <string name="settings_open_subtitles_description">سجّل الدخول للبحث عن الترجمات وتنزيلها وإدارة الترجمات المنزّلة. الإعداد خاص بكل ملف شخصي؛ ويلزم حساب مجاني على opensubtitles.com.</string>
     <string name="settings_open_subtitles_advanced">خيارات متقدمة</string>
-    <string name="settings_open_subtitles_advanced_description">استخدم مفتاح API الخاص بتطبيقك أو خادم OpenSubtitles Worker المستضاف بنفسك.</string>
     <string name="settings_open_subtitles_api_key_description">أدخل مفتاح OpenSubtitles API المجاني للبحث عن الترجمات وتنزيلها. تبقى جلسات الحساب خاصة بكل ملف شخصي.</string>
     <string name="settings_open_subtitles_key_set">تم تعيين مفتاح API</string>
     <string name="settings_open_subtitles_key_missing">غير معيّن</string>
@@ -529,7 +522,6 @@
     <string name="settings_open_subtitles_api_key">مفتاح API لتطبيق OpenSubtitles</string>
     <string name="settings_worker_server_url">عنوان Worker / الخادم</string>
     <string name="settings_shared">مشترك</string>
-    <string name="settings_open_subtitles_access_priority">اترك الحقلين فارغين لاستخدام Worker المشترك من MonoTV. عنوان Worker المخصص له أولوية على مفتاح API المباشر. جلسات الحساب تبقى خاصة بكل ملف شخصي.</string>
     <string name="settings_remove_custom_access">إزالة الوصول المخصص</string>
     <string name="settings_preferred_audio_language">لغة الصوت المفضّلة</string>
     <string name="settings_audio_sync">مزامنة الصوت</string>
@@ -1198,13 +1190,6 @@
     <string name="settings_panel_width_total">الحجم الإجمالي</string>
     <string name="settings_panel_width_invalid_total">الحجم الإجمالي هو <xliff:g id="total">%1$d</xliff:g>%%. يجب أن يكون 100%% — يرجى التعديل.</string>
     <string name="settings_language_help_translate">ساعد في ترجمة MonoTV إلى لغتك</string>
-    <string name="settings_language_contribution_description">امسح رمز QR أو افتح الرابط لاختيار أي لغة متاحة والمساهمة في جميع مكونات ترجمة MonoTV الستة.</string>
-    <string name="settings_language_contribution_qr_description">رمز QR لنظرة عامة على مشروع ترجمة MonoTV</string>
-    <string name="settings_language_contribution_qr_failed">تعذّر إنشاء رمز QR. استخدم الرابط المعروض أدناه بدلًا من ذلك.</string>
-    <string name="settings_language_contribution_copy">نسخ الرابط</string>
-    <string name="settings_language_contribution_copied">تم نسخ الرابط</string>
-    <string name="settings_language_contribution_open_failed">تعذّر فتح الرابط. انسخه بدلًا من ذلك.</string>
-    <string name="settings_language_contribution_copy_failed">تعذّر نسخ الرابط. اقرأ الرابط المعروض أعلاه أو اكتبه.</string>
     <string name="settings_auto_frame_rate_warning_suffix">غير موصى به على هذا التلفزيون: لا يمكن تغيير معدل الإطارات بسلاسة على الإصدارات الأقدم من Android 12.</string>
     <string name="settings_auto_frame_rate_warning_title">غير موصى به على هذا التلفزيون</string>
     <string name="settings_auto_frame_rate_warning_title_mobile">غير موصى به على هذا الجهاز</string>
@@ -1212,8 +1197,6 @@
     <string name="settings_auto_frame_rate_warning_description_mobile">يعمل هذا الجهاز بنظام Android <xliff:g id="android_version">%1$s</xliff:g>. على الإصدارات الأقدم من Android 12، لا يستطيع الجهاز إخبار MonoTV بمعدلات التحديث التي يمكنه التبديل إليها بسلاسة، لذا قد يؤدي تغيير معدل الإطارات إلى اسوداد الشاشة لثانية أو ثانيتين — وأحيانًا أكثر من مرة أثناء البرنامج.\n\nنوصي بترك معدل الإطارات التلقائي معطّلًا هنا. إذا كانت شاشتك تنتقل بين معدلات التحديث بسلاسة، فعّله وجرّب: يمكنك تغييره مرة أخرى في أي وقت.</string>
     <string name="settings_auto_frame_rate_keep_off">إبقاؤه معطّلًا</string>
     <string name="settings_auto_frame_rate_turn_on_anyway">تفعيله على أي حال</string>
-    <string name="settings_language_request_workflow">هل تريد إضافة لغة غير مدرجة؟ قدّم طلب لغة أولاً. سيقوم أحد المشرفين بتسجيلها وتجهيز ملفات الترجمة الأساسية؛ وبمجرد ظهورها على Hosted Weblate، يمكنك البدء في المساهمة.</string>
-    <string name="settings_language_request_new">طلب لغة جديدة</string>
     <string name="settings_panel_width_disable_preview_title">هل تريد إيقاف فيديو المعاينة المباشرة؟</string>
     <string name="settings_panel_width_disable_preview_description">فيديو المعاينة المباشرة قيد التشغيل حاليًا. سيؤدي إخفاء لوحة المعاينة إلى إيقاف الفيديو، ولن يمكن تشغيله مرة أخرى حتى تحدد عرضًا للوحة المعاينة في ضبط عرض اللوحة.</string>
     <string name="settings_live_preview_panel_hidden_title">فيديو المعاينة المباشرة غير متاح</string>
@@ -1430,8 +1413,6 @@
     <string name="more_about_license">GPLv3 · مجاني ومفتوح المصدر</string>
     <string name="more_about_description">مشغل IPTV الخاص بك لـ Android TV. لا يوفر أي قنوات أو محتوى؛ أنت تضيف مصادرك المتاحة قانونيًا.</string>
     <string name="more_about_description_mobile">مشغل IPTV الخاص بك لـ Android. لا يوفر أي قنوات أو محتوى؛ أنت تضيف مصادرك المتاحة قانونيًا.</string>
-    <string name="more_about_scan">امسح الرمز بهاتفك.</string>
-    <string name="more_about_scan_mobile">امسح الرمز أو اضغط للفتح</string>
     <plurals name="more_playlist_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> قائمة تشغيل</item>
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> قائمة تشغيل</item>
@@ -1670,7 +1651,6 @@
     <string name="settings_help_popup_size">يكبّر النوافذ المنبثقة والقوائم ومربعات الحوار أو يصغّرها كاملة. استخدمه عندما تبدو النوافذ ضيقة أو تغطي جزءًا كبيرًا من الشاشة.</string>
     <string name="settings_help_zoom">يغيّر حجم كل شيء على الشاشة. الأكبر أسهل للقراءة من بعيد، والأصغر يعرض محتوى أكثر. تحت ‎85%%‎ قد تنفد ذاكرة أجهزة التلفاز ذات الذاكرة القليلة.</string>
     <string name="settings_help_animations">عند التشغيل تتحرك الألواح والقوائم والتركيز بسلاسة. عند الإيقاف يصبح كل تغيير فوريًا.</string>
-    <string name="settings_help_weather">يعرض درجة الحرارة ومدينتك بجانب الساعة. حدّد الموقع يدويًا إذا كان الموقع التلقائي خاطئًا — عند استخدام VPN مثلًا — واختر مئوية أو فهرنهايت.</string>
     <string name="settings_help_weather_manual">يعرض درجة الحرارة ومدينتك بجانب الساعة. أدخل مدينة يدويًا، أو فعّل اكتشاف الموقع عبر عنوان IP اختياريًا، واختر مئوية أو فهرنهايت.</string>
     <string name="settings_help_navigation">عائم: تستقر القائمة ككبسولة صغيرة فوق المحتوى وتنفتح عند التحرك يسارًا. مثبَّت: تأخذ دائمًا مساحتها الخاصة. يحدد الحجم ما تعرضه، من الأيقونات فقط إلى الأعداد والتفاصيل.</string>
     <string name="settings_help_live_layout">يعرض Stage الفئات كلوح ينزلق بالضغط على ◀، لتحصل قائمة القنوات والمعاينة على المساحة. أما المنفصل فيُبقي الفئات ظاهرة بجانب القائمة.</string>
@@ -1738,7 +1718,6 @@
     </plurals>
     <string name="settings_title_date_time_weather">التاريخ والوقت والطقس</string>
     <string name="settings_line_show_weather">الطقس الحالي في الشريط العلوي</string>
-    <string name="settings_line_custom_location">فارغ = اكتشاف تلقائي</string>
     <string name="settings_line_weather_location">اسم المدينة أو lat,lon</string>
     <string name="settings_line_weather_auto_location">يستخدم ipapi.co عندما يكون الموقع فارغًا</string>
     <string name="settings_line_temperature_unit">مئوية أو فهرنهايت</string>

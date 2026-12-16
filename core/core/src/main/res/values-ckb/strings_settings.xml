@@ -119,13 +119,10 @@
     <string name="settings_weather">کەشوهەوا</string>
     <string name="settings_show_weather">پیشاندانی کەشوهەوا</string>
     <string name="settings_show_weather_description">کەشوهەوای ئێستا لە شریتی سەرەوە پیشان بدە.</string>
-    <string name="settings_custom_location">شوێنی تایبەت</string>
-    <string name="settings_custom_location_description">ئەو شارەی بۆ کەشوهەوا بەکاردێت بگۆڕە. بەتاڵی بهێڵەرەوە بۆ دۆزینەوەی خۆکار، یان شارێک بنووسە (بۆ نموونە London) یان \"lat,lon\" (بۆ نموونە 51.5,-0.12). لەسەر VPN سوودمەندە، کە دۆزینەوەی خۆکار شاری سێرڤەر دەدۆزێتەوە.</string>
     <string name="settings_temperature_unit">یەکەی پلەی گەرمی</string>
     <string name="settings_temperature_description">پلەی گەرمی بە سیلیزی یان فارنهایت پیشان بدە.</string>
     <string name="settings_auto">خۆکار</string>
     <string name="settings_city_latlon">شار یان lat,lon</string>
-    <string name="settings_location_hint">بەتاڵی بهێڵەرەوە بۆ دۆزینەوەی خۆکار لە IPـی گشتییەوە. شارێک بنووسە (بۆ نموونە London) یان \"lat,lon\" (بۆ نموونە 51.5,-0.12).</string>
     <string name="settings_metadata">مێتاداتا (TMDB)</string>
     <string name="settings_metadata_source">سەرچاوەی مێتاداتا</string>
     <string name="settings_metadata_source_description">هەڵبژێرە وردەکاری فیلم &amp; زنجیرەکان لە کوێوە دێن.</string>
@@ -151,7 +148,6 @@
     <string name="settings_metadata_remote_advanced">وەرگرتنی زانیاری پێشکەوتووی TMDB</string>
     <string name="settings_metadata_remote_advanced_description">کلیلی API ی TMDB ی خۆت یان Workerـی خۆ-میوانداری بەکاربهێنە لەجیاتی ئەوەی هاوبەشی بنەڕەتی.</string>
     <string name="settings_open_subtitles_advanced">هەڵبژاردنە پێشکەوتووەکان</string>
-    <string name="settings_open_subtitles_advanced_description">کلیلی API ی ئەپی خۆت یان Workerـی خۆ-میوانداری OpenSubtitles بەکاربهێنە.</string>
     <string name="settings_open_subtitles_setup_title">ڕێکخستنی OpenSubtitles</string>
     <string name="settings_open_subtitles_setup_description">بە هەژماری OpenSubtitlesـەکەتەوە بچۆ ژوورەوە.</string>
     <string name="settings_open_subtitles_setup_remote">دوورەدەست</string>
@@ -161,7 +157,6 @@
     <string name="settings_open_subtitles_api_key">کلیلی API ی ئەپی OpenSubtitles</string>
     <string name="settings_worker_server_url">URLی Worker / سێرڤەر</string>
     <string name="settings_shared">هاوبەش</string>
-    <string name="settings_open_subtitles_access_priority">هەردووکیان بەتاڵ بهێڵەرەوە بۆ Workerـی هاوبەشی MonoTV. URLی Workerـی تایبەت لە کلیلی API ی ڕاستەوخۆ پێشترە. دانیشتنی هەژمار تایبەتە بە هەر پرۆفایلێک.</string>
     <string name="settings_remove_custom_access">لابردنی دەستپێگەیشتنی تایبەت</string>
     <string name="settings_metadata_key_label">کلیل</string>
     <string name="settings_metadata_server_label">سێرڤەر</string>
@@ -372,9 +367,6 @@
     <string name="settings_color_picker">هەڵبژێری ڕەنگ</string>
     <string name="settings_use_color">ئەم ڕەنگە بەکاربهێنە</string>
     <string name="settings_about_version">وەشان <xliff:g id="version">%1$s</xliff:g></string>
-    <string name="settings_join_telegram">لە Telegram بەشدارمان بە</string>
-    <string name="settings_telegram_qr">کۆدی QR ی گرووپی Telegram</string>
-    <string name="settings_contributions">بەشداریکردن، ڕاپۆرتی هەڵە &amp; ئەستێرە لە GitHub بەخێربێن.</string>
     <string name="settings_playback_error_description_full">دوایین کڕاش و تازەترین سەرکەوتوونەبوونەکانی پەخش (نوێترین یەکەم). ئەم وردەکارییانە لە کاتی ڕاپۆرتکردنی کێشەیەکدا لەگەڵ بنێرە.</string>
     <string name="settings_loading">بارکردن…</string>
     <string name="settings_no_playback_errors">هیچ هەڵەیەکی پەخش تۆمار نەکراوە.</string>
@@ -1160,15 +1152,6 @@
     <string name="settings_live_preview_panel_hidden_title">Live Preview video is unavailable</string>
     <string name="settings_live_preview_panel_hidden_description">The Live TV Preview panel is hidden. Give it a width above 0%% in Panel Width Adjustment before turning Preview video on.</string>
     <string name="settings_language_help_translate">Help translate MonoTV into your language</string>
-    <string name="settings_language_contribution_description">Scan the QR code or open the link to choose any available language and contribute across all six MonoTV translation components.</string>
-    <string name="settings_language_request_workflow">Want to add a language that isn\'t listed? Open a language request first. A maintainer will register it and prepare the base translation files; once it appears on Hosted Weblate, you can start contributing.</string>
-    <string name="settings_language_request_new">Request a new language</string>
-    <string name="settings_language_contribution_qr_description">QR code for the MonoTV translation project overview</string>
-    <string name="settings_language_contribution_qr_failed">The QR code could not be generated. Use the link shown below instead.</string>
-    <string name="settings_language_contribution_copy">Copy link</string>
-    <string name="settings_language_contribution_copied">Link copied</string>
-    <string name="settings_language_contribution_open_failed">The link could not be opened. Copy it instead.</string>
-    <string name="settings_language_contribution_copy_failed">The link could not be copied. Read or type the URL shown above.</string>
     <string name="settings_ambient_glow">Ambient glow</string>
     <string name="settings_ambient_glow_description">Adds setup-style radiance to the solid interface</string>
     <string name="settings_ambient_glow_dialog_description">Adds a soft accent aura to the non-glass interface. Slow pulse gently breathes when animations are enabled.</string>
@@ -1335,8 +1318,6 @@
     <string name="more_about_license">GPLv3 · free and open source</string>
     <string name="more_about_description">Your own IPTV player for Android TV. It provides no channels or content; you bring your own legally accessible sources.</string>
     <string name="more_about_description_mobile">Your own IPTV player for Android. It provides no channels or content; you bring your own legally accessible sources.</string>
-    <string name="more_about_scan">Scan with your phone.</string>
-    <string name="more_about_scan_mobile">Scan, or tap to open</string>
     <plurals name="more_playlist_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> playlist</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> playlists</item>
@@ -1547,7 +1528,6 @@
     <string name="settings_help_popup_size">Makes popups, menus and dialogs larger or smaller as a whole. Use it when popups feel cramped or cover too much of the screen.</string>
     <string name="settings_help_zoom">Scales everything on screen. Larger is easier to read from a distance; smaller fits more on screen. Below 85%% low-memory TV boxes can run out of memory.</string>
     <string name="settings_help_animations">Sheets, menus and focus move smoothly while this is on. Off makes every change instant.</string>
-    <string name="settings_help_weather">Shows the temperature and your town next to the clock. Set a location by hand when the automatic one is wrong — behind a VPN, for example — and choose Celsius or Fahrenheit.</string>
     <string name="settings_help_navigation">Floating: the menu rests as a small capsule over the content and slides open when you move left. Docked: it always takes its own room. Size sets how much it shows, from icons only to counts and details.</string>
     <string name="settings_help_live_layout">Stage shows the categories as a sheet that slides in with ◀, so the channel list and preview get the room. Separate keeps the categories on screen beside the list.</string>
     <string name="settings_help_vod_layout">Cinematic shows the focused title’s artwork behind a grid of posters. Separate shows categories, titles and details side by side.</string>
@@ -1602,7 +1582,6 @@
     </plurals>
     <string name="settings_title_date_time_weather">Date, time &amp; weather</string>
     <string name="settings_line_show_weather">Current weather in the top bar</string>
-    <string name="settings_line_custom_location">Blank = auto-detect</string>
     <string name="settings_line_temperature_unit">Celsius or Fahrenheit</string>
     <string name="settings_clock_colors">Colors</string>
     <string name="settings_clock_time_color">Time color</string>

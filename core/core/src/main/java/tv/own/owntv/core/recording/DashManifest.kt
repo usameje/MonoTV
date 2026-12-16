@@ -230,9 +230,6 @@ data class DashManifest(
             """-?P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:([\d.]+)S)?)?""",
         )
 
-        /** `@timescale` defaults to 1 — seconds — when the manifest does not say. */
-        private const val DEFAULT_TIMESCALE = 1L
-
         /** What to assume when a manifest gives no segment duration at all. The usual live segment. */
         internal const val DEFAULT_SEGMENT_MS = 6_000L
     }

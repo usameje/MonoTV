@@ -400,7 +400,6 @@
     <string name="sports_no_table_series">順位表なし — シリーズは毎週変わります</string>
     <string name="sports_follow_league">リーグをフォロー</string>
     <string name="sports_unfollow_league">リーグのフォローを解除</string>
-    <string name="sports_no_matches_on"><xliff:g id="day">%1$s</xliff:g>はフォロー中のスポーツの試合がありません</string>
     <string name="sports_nothing_on_day">この日は予定がありません</string>
     <string name="sports_nothing_in_sport">この日は<xliff:g id="sport">%1$s</xliff:g>の予定はありません</string>
     <string name="sports_change_leagues_hint">リーグの追加・削除は 設定 → スポーツ で行えます</string>
@@ -412,7 +411,6 @@
     <string name="sports_league_position">リーグ順位</string>
     <string name="sports_in_my_teams">マイチームに登録済み</string>
     <string name="sports_open_match_page">試合ページを開く</string>
-    <string name="sports_open_team_page">チームページを開く</string>
     <string name="sports_my_teams_leagues">マイチームが出場するリーグ</string>
     <string name="sports_tab_drivers">ドライバー</string>
     <string name="sports_tab_constructors">コンストラクター</string>
@@ -420,7 +418,6 @@
     <string name="sports_tab_rankings">ランキング</string>
     <string name="sports_tab_matches">試合</string>
     <string name="sports_next_race_weekend">次のレースウィークエンド</string>
-    <string name="sports_last_weekend">先週末</string>
     <string name="sports_session_practice_1">フリー走行1</string>
     <string name="sports_session_practice_2">フリー走行2</string>
     <string name="sports_session_practice_3">フリー走行3</string>

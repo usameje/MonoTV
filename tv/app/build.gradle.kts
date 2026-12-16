@@ -22,9 +22,8 @@ val packagedLocaleQualifiers: Set<String> = run {
 
 plugins {
     alias(libs.plugins.android.application)
-    // Kotlin is provided by AGP 9's built-in Kotlin support. KSP 2.3.6+ is compatible with it.
+    // Kotlin is provided by AGP 9's built-in Kotlin support.
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.ksp)
     // Consumes :baselineprofile's output and packages it as baseline.prof.
     alias(libs.plugins.baselineprofile)
 }
@@ -318,19 +317,13 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.foundation)
-    implementation(libs.androidx.compose.material.icons.core)
 
     // Compose for TV
     implementation(libs.androidx.tv.material)
-    implementation(libs.androidx.tvprovider)
 
     // Lifecycle / Navigation
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.androidx.navigation.compose)
-
-    // Preferences
-    implementation(libs.androidx.datastore.preferences)
 
     // WorkManager (durable background sync)
     implementation(libs.androidx.work.runtime)
@@ -348,32 +341,19 @@ dependencies {
     // (see baselineprofile/build.gradle.kts) because collection needs an API 33+ device.
     baselineProfile(project(":baselineprofile"))
 
-    // Database (Room, via KSP) + Paging
+    // Room (the database lives in core; the app only opens it) + Paging
     implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
-    implementation(libs.androidx.room.paging)
-    ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.paging.runtime)
     implementation(libs.androidx.paging.compose)
 
     // Networking
     implementation(libs.okhttp)
-    implementation(libs.zxing.core) // QR generation for the Remote (companion) add-source flow
-    implementation(libs.juniversalchardet) // local subtitle charset detection
 
     // Media playback — libmpv (FFmpeg) is NOT declared here. `:player-core` exposes it as `api`, so it
     // arrives with core, on core's version. Two hosts each naming their own copy is exactly the
     // duplicate-class / duplicate-.so conflict the swap to OwnTV's own libmpv build ran into.
-    // Media3 / ExoPlayer — used ONLY for the VOD + image-subtitle (PGS/VOBSUB/DVB) handoff, where it
-    // keeps video zero-copy AND renders bitmap subs on its own layer (mpv's direct path can't). Not a
-    // sidecar: mpv is stopped first, so the provider only ever sees one connection.
-    implementation(libs.androidx.media3.exoplayer)
-    implementation(libs.androidx.media3.exoplayer.hls) // HLS (.m3u8) support for the Live preview engine
-    // DASH (.mpd) — the container protected channels use. DefaultMediaSourceFactory only
-    // builds a DASH source when this is on the classpath; without it a .mpd fails as "unsupported".
-    implementation(libs.androidx.media3.exoplayer.dash)
+    // Media3: only the subtitle view. The ExoPlayer engine and its sources come with :player-core.
     implementation(libs.androidx.media3.ui)
-    implementation(libs.androidx.media3.datasource.okhttp)
 
     // In-app YouTube trailer playback — WebView-backed IFrame player; the only ToS-clean
     // way to play YouTube trailers inside the app. Falls back to an "Open in YouTube" intent.

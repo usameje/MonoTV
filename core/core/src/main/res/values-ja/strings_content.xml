@@ -9,24 +9,6 @@
     <plurals name="content_paused_items">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g>件を一時停止中</item>
     </plurals>
-    <string name="content_genre_action">アクション</string>
-    <string name="content_genre_adult">成人向け</string>
-    <string name="content_genre_anime">アニメ</string>
-    <string name="content_genre_comedy">コメディ</string>
-    <string name="content_genre_documentary">ドキュメンタリー</string>
-    <string name="content_genre_drama">ドラマ</string>
-    <string name="content_genre_entertainment">エンターテインメント</string>
-    <string name="content_genre_horror">ホラー</string>
-    <string name="content_genre_kids">キッズ</string>
-    <string name="content_genre_movies">映画</string>
-    <string name="content_genre_music">音楽</string>
-    <string name="content_genre_news">ニュース</string>
-    <string name="content_genre_other">その他</string>
-    <string name="content_genre_religious">宗教</string>
-    <string name="content_genre_romance">ロマンス</string>
-    <string name="content_genre_scifi">SF</string>
-    <string name="content_genre_series">シリーズ</string>
-    <string name="content_genre_sport">スポーツ</string>
     <string name="content_exit_owntv">MonoTVを終了しますか？</string>
     <string name="content_exit_confirmation">アプリを終了してもよろしいですか？</string>
     <string name="content_restore_incomplete_title">復元が完了しませんでした</string>

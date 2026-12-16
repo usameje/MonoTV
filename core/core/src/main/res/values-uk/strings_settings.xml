@@ -123,13 +123,10 @@
     <string name="settings_weather">Погода</string>
     <string name="settings_show_weather">Показувати погоду</string>
     <string name="settings_show_weather_description">Показувати поточну погоду у верхній панелі.</string>
-    <string name="settings_custom_location">Власне розташування</string>
-    <string name="settings_custom_location_description">Замінити місто, яке використовується для погоди. Залиште порожнім для автовизначення або введіть місто (наприклад, Лондон) чи «lat,lon» (наприклад, 51.5,-0.12). Корисно з VPN, коли автовизначення показує місто сервера.</string>
     <string name="settings_temperature_unit">Одиниця температури</string>
     <string name="settings_temperature_description">Показувати температуру в градусах Цельсія або Фаренгейта.</string>
     <string name="settings_auto">Авто</string>
     <string name="settings_city_latlon">Місто або lat,lon</string>
-    <string name="settings_location_hint">Залиште порожнім, щоб визначати за вашою публічною IP-адресою. Введіть місто (наприклад, Лондон) або «lat,lon» (наприклад, 51.5,-0.12).</string>
     <string name="settings_metadata">Метадані (TMDB)</string>
     <string name="settings_metadata_source">Джерело метаданих</string>
     <string name="settings_metadata_source_description">Виберіть, звідки беруться подробиці про фільми та серіали.</string>
@@ -157,7 +154,6 @@
     <string name="settings_metadata_remote_advanced">Отримати розширену інформацію TMDB</string>
     <string name="settings_metadata_remote_advanced_description">Використовуйте власний ключ API TMDB або власний Worker замість спільного типового.</string>
     <string name="settings_open_subtitles_advanced">Додаткові параметри</string>
-    <string name="settings_open_subtitles_advanced_description">Використовуйте власний ключ API застосунку або власний Worker OpenSubtitles.</string>
     <string name="settings_open_subtitles_setup_title">Налаштування OpenSubtitles</string>
     <string name="settings_open_subtitles_setup_description">Увійдіть за допомогою облікового запису OpenSubtitles.</string>
     <string name="settings_open_subtitles_setup_remote">Інший пристрій</string>
@@ -167,7 +163,6 @@
     <string name="settings_open_subtitles_api_key">Ключ API застосунку OpenSubtitles</string>
     <string name="settings_worker_server_url">URL Worker / сервера</string>
     <string name="settings_shared">Спільний</string>
-    <string name="settings_open_subtitles_access_priority">Залиште обидва порожніми, щоб використовувати спільний Worker MonoTV. URL власного Worker має пріоритет над прямим ключем API. Сесії облікового запису залишаються окремими для кожного профілю.</string>
     <string name="settings_remove_custom_access">Прибрати власний доступ</string>
     <string name="settings_metadata_key_label">Ключ</string>
     <string name="settings_metadata_server_label">Сервер</string>
@@ -383,9 +378,6 @@
     <string name="settings_color_picker">Вибір кольору</string>
     <string name="settings_use_color">Використати цей колір</string>
     <string name="settings_about_version">Версія <xliff:g id="version">%1$s</xliff:g></string>
-    <string name="settings_join_telegram">Приєднуйтеся до нас у Telegram</string>
-    <string name="settings_telegram_qr">QR-код групи Telegram</string>
-    <string name="settings_contributions">Внески, повідомлення про помилки й зірки вітаються на GitHub.</string>
     <string name="settings_playback_error_description_full">Останній збій і найновіші помилки відтворення (спочатку найновіші). Додайте ці дані, коли повідомляєте про проблему.</string>
     <string name="settings_loading">Завантаження…</string>
     <string name="settings_no_playback_errors">Помилок відтворення не записано.</string>
@@ -1203,15 +1195,6 @@
     <string name="settings_live_preview_panel_hidden_title">Відео «Перегляд наживо» недоступне</string>
     <string name="settings_live_preview_panel_hidden_description">Панель «Перегляд» в ТБ наживо прихована. Задайте їй ширину понад 0%% у «Налаштуванні ширини панелей», перш ніж вмикати відео перегляду.</string>
     <string name="settings_language_help_translate">Допоможіть перекласти MonoTV вашою мовою</string>
-    <string name="settings_language_contribution_description">Відскануйте QR-код або відкрийте посилання, щоб вибрати будь-яку доступну мову й зробити внесок у всі шість компонентів перекладу MonoTV.</string>
-    <string name="settings_language_request_workflow">Хочете додати мову, якої немає в списку? Спершу відкрийте запит на мову. Супровідник зареєструє її й підготує базові файли перекладу; коли вона з’явиться на Hosted Weblate, ви зможете починати вносити свій внесок.</string>
-    <string name="settings_language_request_new">Запросити нову мову</string>
-    <string name="settings_language_contribution_qr_description">QR-код огляду проєкту перекладу MonoTV</string>
-    <string name="settings_language_contribution_qr_failed">Не вдалося створити QR-код. Скористайтеся посиланням нижче.</string>
-    <string name="settings_language_contribution_copy">Копіювати посилання</string>
-    <string name="settings_language_contribution_copied">Посилання скопійовано</string>
-    <string name="settings_language_contribution_open_failed">Не вдалося відкрити посилання. Скопіюйте його натомість.</string>
-    <string name="settings_language_contribution_copy_failed">Не вдалося скопіювати посилання. Прочитайте або введіть URL, показаний вище.</string>
     <string name="settings_ambient_glow">Фонове сяйво</string>
     <string name="settings_ambient_glow_description">Додає сяйво в стилі початкового налаштування до суцільного інтерфейсу</string>
     <string name="settings_ambient_glow_dialog_description">Додає м’яку акцентну ауру до нескляного інтерфейсу. Повільна пульсація ледь помітно «дихає», коли анімацію ввімкнено.</string>
@@ -1377,8 +1360,6 @@
     <string name="more_about_license">GPLv3 · вільне програмне забезпечення з відкритим кодом</string>
     <string name="more_about_description">Ваш власний IPTV-плеєр для Android TV. Він не надає каналів чи вмісту; ви приносите власні законно доступні джерела.</string>
     <string name="more_about_description_mobile">Ваш власний IPTV-плеєр для Android. Він не надає каналів чи вмісту; ви приносите власні законно доступні джерела.</string>
-    <string name="more_about_scan">Скануйте телефоном.</string>
-    <string name="more_about_scan_mobile">Скануйте або торкніться, щоб відкрити</string>
     <plurals name="more_playlist_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> плейлист</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> плейлисти</item>
@@ -1603,7 +1584,6 @@
     <string name="settings_help_popup_size">Робить спливні вікна, меню й діалоги більшими чи меншими загалом. Користуйтеся, коли вікна здаються тісними або закривають забагато екрана.</string>
     <string name="settings_help_zoom">Масштабує все на екрані. Більший легше читати здалеку; менший вміщує більше. Нижче 85%% ТВ-приставкам з малою пам’яттю може не вистачати пам’яті.</string>
     <string name="settings_help_animations">Аркуші, меню й фокус рухаються плавно, поки це ввімкнено. Вимкнено: кожна зміна миттєва.</string>
-    <string name="settings_help_weather">Показує температуру й ваше місто поряд з годинником. Задайте розташування вручну, коли автоматичне хибне — наприклад, за VPN, — і виберіть Цельсій чи Фаренгейт.</string>
     <string name="settings_help_navigation">Плаваюча: меню лежить маленькою капсулою над вмістом і висувається, коли ви рухаєтеся ліворуч. Закріплена: завжди займає власне місце. Розмір задає, скільки вона показує — від самих значків до кількостей і подробиць.</string>
     <string name="settings_help_live_layout">«Сцена» показує категорії як аркуш, що висувається за ◀, тож список каналів і перегляд отримують місце. «Окремо» тримає категорії на екрані поряд зі списком.</string>
     <string name="settings_help_vod_layout">«Кінематографічний» показує ілюстрацію вибраної назви за сіткою постерів. «Окремо» показує категорії, назви й подробиці поруч.</string>
@@ -1664,7 +1644,6 @@
     </plurals>
     <string name="settings_title_date_time_weather">Дата, час і погода</string>
     <string name="settings_line_show_weather">Поточна погода у верхній панелі</string>
-    <string name="settings_line_custom_location">Порожньо = автовизначення</string>
     <string name="settings_line_temperature_unit">Цельсій або Фаренгейт</string>
     <string name="settings_clock_colors">Кольори</string>
     <string name="settings_clock_time_color">Колір часу</string>

@@ -9,24 +9,6 @@
     <plurals name="content_paused_items">
         <item quantity="other">일시중지됨: <xliff:g id="count">%1$d</xliff:g>개 항목</item>
     </plurals>
-    <string name="content_genre_action">액션</string>
-    <string name="content_genre_adult">성인</string>
-    <string name="content_genre_anime">애니메이션</string>
-    <string name="content_genre_comedy">코미디</string>
-    <string name="content_genre_documentary">다큐멘터리</string>
-    <string name="content_genre_drama">드라마</string>
-    <string name="content_genre_entertainment">엔터테인먼트</string>
-    <string name="content_genre_horror">공포</string>
-    <string name="content_genre_kids">어린이</string>
-    <string name="content_genre_movies">영화</string>
-    <string name="content_genre_music">음악</string>
-    <string name="content_genre_news">뉴스</string>
-    <string name="content_genre_other">기타</string>
-    <string name="content_genre_religious">종교</string>
-    <string name="content_genre_romance">로맨스</string>
-    <string name="content_genre_scifi">SF</string>
-    <string name="content_genre_series">시리즈</string>
-    <string name="content_genre_sport">스포츠</string>
     <string name="content_exit_owntv">MonoTV를 종료하시겠습니까?</string>
     <string name="content_exit_confirmation">앱을 닫으시겠습니까?</string>
     <string name="content_restore_incomplete_title">복원이 완료되지 않았습니다</string>

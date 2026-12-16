@@ -12,24 +12,6 @@
         <item quantity="one">Elementu <xliff:g id="count">%1$d</xliff:g> pausatuta</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> elementu pausatuta</item>
     </plurals>
-    <string name="content_genre_action">Akzioa</string>
-    <string name="content_genre_adult">Helduentzako</string>
-    <string name="content_genre_anime">Animea</string>
-    <string name="content_genre_comedy">Komedia</string>
-    <string name="content_genre_documentary">Dokumentala</string>
-    <string name="content_genre_drama">Drama</string>
-    <string name="content_genre_entertainment">Entretenimendua</string>
-    <string name="content_genre_horror">Beldurra</string>
-    <string name="content_genre_kids">Haurrentzako</string>
-    <string name="content_genre_movies">Filmak</string>
-    <string name="content_genre_music">Musika</string>
-    <string name="content_genre_news">Albisteak</string>
-    <string name="content_genre_other">Besterik</string>
-    <string name="content_genre_religious">Erlijiosoa</string>
-    <string name="content_genre_romance">Erromantzea</string>
-    <string name="content_genre_scifi">Zientzia fikzioa</string>
-    <string name="content_genre_series">Telesailak</string>
-    <string name="content_genre_sport">Kirola</string>
     <string name="content_exit_owntv">MonoTV itxi?</string>
     <string name="content_exit_confirmation">Ziur aplikazioa itxi nahi duzula?</string>
     <string name="content_restore_incomplete_title">Leheneratze batek ez du amaitu</string>

@@ -119,13 +119,10 @@
     <string name="settings_weather">天気</string>
     <string name="settings_show_weather">天気を表示</string>
     <string name="settings_show_weather_description">現在の天気をトップバーに表示します。</string>
-    <string name="settings_custom_location">カスタム地点</string>
-    <string name="settings_custom_location_description">天気に使用する都市を上書きします。自動検出する場合は空欄にするか、都市名（例：London）または「緯度,経度」（例：51.5,-0.12）を入力してください。自動検出でサーバーの都市が使用されるVPN環境で便利です。</string>
     <string name="settings_temperature_unit">温度単位</string>
     <string name="settings_temperature_description">温度を摂氏または華氏で表示します。</string>
     <string name="settings_auto">自動</string>
     <string name="settings_city_latlon">都市名または緯度,経度</string>
-    <string name="settings_location_hint">公開IPから自動検出する場合は空欄にしてください。都市名（例：London）または「緯度,経度」（例：51.5,-0.12）を入力します。</string>
     <string name="settings_metadata">メタデータ（TMDB）</string>
     <string name="settings_metadata_source">メタデータソース</string>
     <string name="settings_metadata_source_description">映画とシリーズの詳細情報の取得元を選択します。</string>
@@ -318,9 +315,6 @@
     <string name="settings_color_picker">カラーピッカー</string>
     <string name="settings_use_color">この色を使用</string>
     <string name="settings_about_version">バージョン <xliff:g id="version">%1$s</xliff:g></string>
-    <string name="settings_join_telegram">Telegramに参加</string>
-    <string name="settings_telegram_qr">TelegramグループのQRコード</string>
-    <string name="settings_contributions">GitHubでの貢献、バグ報告、スターを歓迎します。</string>
     <string name="settings_playback_error_description_full">直近のクラッシュと再生エラーです（新しい順）。問題を報告する際は、この詳細を含めてください。</string>
     <string name="settings_loading">読み込み中…</string>
     <string name="settings_no_playback_errors">再生エラーは記録されていません。</string>
@@ -498,7 +492,6 @@
     <string name="settings_open_subtitles_reset_in"><xliff:g id="hours">%1$d</xliff:g>時間<xliff:g id="minutes">%2$d</xliff:g>分後</string>
     <string name="settings_open_subtitles_description">サインインすると、字幕の検索とダウンロード、ダウンロード済み字幕の管理ができます。プロフィールごとの設定です。無料のopensubtitles.comアカウントが必要です。</string>
     <string name="settings_open_subtitles_advanced">詳細オプション</string>
-    <string name="settings_open_subtitles_advanced_description">独自のアプリケーションAPIキー、または自分でホストしたOpenSubtitles Workerを使います。</string>
     <string name="settings_open_subtitles_setup_title">OpenSubtitlesを設定</string>
     <string name="settings_open_subtitles_setup_description">OpenSubtitlesのアカウントでサインインします。</string>
     <string name="settings_open_subtitles_setup_remote">リモート</string>
@@ -508,7 +501,6 @@
     <string name="settings_open_subtitles_api_key">OpenSubtitlesのアプリケーションAPIキー</string>
     <string name="settings_worker_server_url">Worker／サーバーのURL</string>
     <string name="settings_shared">共有</string>
-    <string name="settings_open_subtitles_access_priority">どちらも空欄にするとMonoTVの共有Workerを使います。独自のWorker URLは直接指定したAPIキーより優先されます。アカウントのセッションはプロファイルごとに保持されます。</string>
     <string name="settings_remove_custom_access">カスタムアクセスを削除</string>
     <string name="settings_preferred_audio_language">優先する音声言語</string>
     <string name="settings_audio_sync">音声同期</string>
@@ -1092,13 +1084,6 @@
     <string name="settings_panel_width_total">合計サイズ</string>
     <string name="settings_panel_width_invalid_total">合計サイズは<xliff:g id="total">%1$d</xliff:g>%%です。100%%である必要があります。調整してください。</string>
     <string name="settings_language_help_translate">MonoTVの翻訳に協力する</string>
-    <string name="settings_language_contribution_description">QRコードをスキャンするかリンクを開いて、利用可能な任意の言語を選択し、MonoTVの6つの翻訳コンポーネントすべてに貢献できます。</string>
-    <string name="settings_language_contribution_qr_description">MonoTVの翻訳プロジェクト概要のQRコード</string>
-    <string name="settings_language_contribution_qr_failed">QRコードを生成できませんでした。代わりに下に表示されているリンクを使用してください。</string>
-    <string name="settings_language_contribution_copy">リンクをコピー</string>
-    <string name="settings_language_contribution_copied">リンクをコピーしました</string>
-    <string name="settings_language_contribution_open_failed">リンクを開けませんでした。代わりにコピーしてください。</string>
-    <string name="settings_language_contribution_copy_failed">リンクをコピーできませんでした。上に表示されているURLを読み取るか、入力してください。</string>
     <string name="settings_auto_frame_rate_warning_suffix">このテレビでは非推奨：Android 12未満では、フレームレートをスムーズに変更できません。</string>
     <string name="settings_auto_frame_rate_warning_title">このテレビでは非推奨</string>
     <string name="settings_auto_frame_rate_warning_title_mobile">このデバイスでは非推奨</string>
@@ -1106,8 +1091,6 @@
     <string name="settings_auto_frame_rate_warning_description_mobile">このデバイスはAndroid <xliff:g id="android_version">%1$s</xliff:g>で動作しています。Android 12未満では、デバイスがMonoTVにスムーズに切り替え可能なリフレッシュレートを伝えられないため、レートを変更すると1〜2秒間画面が暗転する可能性があります。番組中に複数回発生することもあります。\n\nここではオートフレームレートをオフにしておくことをお勧めします。画面が問題なく切り替えられる場合は、オンにして試してみてください。いつでも元に戻せます。</string>
     <string name="settings_auto_frame_rate_keep_off">オフのまま</string>
     <string name="settings_auto_frame_rate_turn_on_anyway">それでもオンにする</string>
-    <string name="settings_language_request_workflow">リストにない言語を追加したい場合は、まず言語リクエストを開いてください。メンテナーがそれを登録し、ベースの翻訳ファイルを準備します。Hosted Weblate に表示されたら、翻訳に貢献できます。</string>
-    <string name="settings_language_request_new">新しい言語をリクエスト</string>
     <string name="settings_panel_width_disable_preview_title">ライブプレビュー映像をオフにしますか？</string>
     <string name="settings_panel_width_disable_preview_description">現在、ライブプレビュー映像はオンになっています。プレビューパネルを非表示にすると映像がオフになり、［パネル幅の調整］でプレビューパネルに幅を設定するまで再びオンにできません。</string>
     <string name="settings_live_preview_panel_hidden_title">ライブプレビュー映像は利用できません</string>
@@ -1314,8 +1297,6 @@
     <string name="more_about_license">GPLv3 · 無料のオープンソース</string>
     <string name="more_about_description">Android TV 向けのあなた専用 IPTV プレーヤー。チャンネルやコンテンツは提供しません。合法的に利用できるソースをご自身で追加してください。</string>
     <string name="more_about_description_mobile">Android 向けのあなた専用 IPTV プレーヤー。チャンネルやコンテンツは提供しません。合法的に利用できるソースをご自身で追加してください。</string>
-    <string name="more_about_scan">スマートフォンでスキャンしてください。</string>
-    <string name="more_about_scan_mobile">スキャンするか、タップして開きます</string>
     <plurals name="more_playlist_count">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 件のプレイリスト</item>
     </plurals>
@@ -1519,7 +1500,6 @@
     <string name="settings_help_popup_size">ポップアップ、メニュー、ダイアログ全体を大きく、または小さくします。窮屈に感じるときや画面を覆いすぎるときに使います。</string>
     <string name="settings_help_zoom">画面のすべてを拡大・縮小します。大きいほど離れても読みやすく、小さいほど多く表示できます。85%% 未満ではメモリの少ない TV ボックスでメモリ不足になることがあります。</string>
     <string name="settings_help_animations">オンのときはシート、メニュー、フォーカスがなめらかに動きます。オフにするとすべての変化が即座になります。</string>
-    <string name="settings_help_weather">時計の横に気温と地名を表示します。自動の場所が違うとき（VPN 使用中など）は手動で設定し、摂氏か華氏を選べます。</string>
     <string name="settings_help_navigation">フローティング：メニューは小さなカプセルとしてコンテンツの上に置かれ、左へ移動すると開きます。固定：常に専用の場所を使います。サイズでアイコンのみから件数・詳細まで表示量を決めます。</string>
     <string name="settings_help_live_layout">Stage はカテゴリを ◀ で現れるシートとして表示し、チャンネル一覧とプレビューに場所を譲ります。分割はカテゴリを一覧の横に常に表示します。</string>
     <string name="settings_help_vod_layout">シネマはフォーカス中の作品の画像をポスターのグリッドの背後に表示します。分割はカテゴリ、作品、詳細を横に並べます。</string>
@@ -1571,7 +1551,6 @@
     </plurals>
     <string name="settings_title_date_time_weather">日付・時刻・天気</string>
     <string name="settings_line_show_weather">上部バーに現在の天気を表示</string>
-    <string name="settings_line_custom_location">空欄 = 自動検出</string>
     <string name="settings_line_temperature_unit">摂氏または華氏</string>
     <string name="settings_clock_colors">色</string>
     <string name="settings_clock_time_color">時刻の色</string>

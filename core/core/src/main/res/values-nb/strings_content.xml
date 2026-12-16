@@ -12,24 +12,6 @@
         <item quantity="one">Satt på pause: <xliff:g id="count">%1$d</xliff:g> element</item>
         <item quantity="other">Satt på pause: <xliff:g id="count">%1$d</xliff:g> elementer</item>
     </plurals>
-    <string name="content_genre_action">Action</string>
-    <string name="content_genre_adult">Voksen</string>
-    <string name="content_genre_anime">Anime</string>
-    <string name="content_genre_comedy">Komedie</string>
-    <string name="content_genre_documentary">Dokumentar</string>
-    <string name="content_genre_drama">Drama</string>
-    <string name="content_genre_entertainment">Underholdning</string>
-    <string name="content_genre_horror">Skrekk</string>
-    <string name="content_genre_kids">Barn</string>
-    <string name="content_genre_movies">Filmer</string>
-    <string name="content_genre_music">Musikk</string>
-    <string name="content_genre_news">Nyheter</string>
-    <string name="content_genre_other">Annet</string>
-    <string name="content_genre_religious">Religiøst</string>
-    <string name="content_genre_romance">Romantikk</string>
-    <string name="content_genre_scifi">Science fiction</string>
-    <string name="content_genre_series">Serier</string>
-    <string name="content_genre_sport">Sport</string>
     <string name="content_exit_owntv">Avslutt MonoTV?</string>
     <string name="content_exit_confirmation">Er du sikker på at du vil lukke appen?</string>
     <string name="content_restore_incomplete_title">En gjenoppretting ble ikke fullført</string>

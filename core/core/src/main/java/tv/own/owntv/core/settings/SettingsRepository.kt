@@ -1139,7 +1139,6 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     suspend fun setOpenSubtitlesServerUrl(url: String) { context.dataStore.edit { it[Keys.OPEN_SUBTITLES_SERVER_URL] = url.trim() } }
 
     suspend fun currentOpenSubtitlesApiKey(): String = context.dataStore.data.first()[Keys.OPEN_SUBTITLES_API_KEY] ?: ""
-    suspend fun currentOpenSubtitlesServerUrl(): String = context.dataStore.data.first()[Keys.OPEN_SUBTITLES_SERVER_URL] ?: ""
 
     /** Skip intro & credits: what each part does, and how long the skip button stays. */
     val skipChoices: Flow<tv.own.owntv.core.skip.SkipChoices> = prefsFlow { p ->

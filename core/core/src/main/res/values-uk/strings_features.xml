@@ -457,7 +457,6 @@
     <string name="sports_no_table_series">Немає таблиці — серії змінюються щотижня</string>
     <string name="sports_follow_league">Стежити за лігою</string>
     <string name="sports_unfollow_league">Не стежити за лігою</string>
-    <string name="sports_no_matches_on">У вашому спорті немає матчів: <xliff:g id="day">%1$s</xliff:g></string>
     <string name="sports_nothing_on_day">У цей день нічого немає</string>
     <string name="sports_nothing_in_sport">У цей день немає змагань: <xliff:g id="sport">%1$s</xliff:g></string>
     <string name="sports_change_leagues_hint">Додати або прибрати ліги можна в «Налаштування → Спорт»</string>
@@ -469,7 +468,6 @@
     <string name="sports_league_position">Позиція в лізі</string>
     <string name="sports_in_my_teams">У «Моїх командах»</string>
     <string name="sports_open_match_page">Відкрити сторінку матчу</string>
-    <string name="sports_open_team_page">Відкрити сторінку команди</string>
     <string name="sports_my_teams_leagues">Ліги, у яких грають ваші команди</string>
     <string name="sports_tab_drivers">Пілоти</string>
     <string name="sports_tab_constructors">Конструктори</string>
@@ -477,7 +475,6 @@
     <string name="sports_tab_rankings">Рейтинги</string>
     <string name="sports_tab_matches">Матчі</string>
     <string name="sports_next_race_weekend">Наступний гоночний вікенд</string>
-    <string name="sports_last_weekend">Минулі вихідні</string>
     <string name="sports_session_practice_1">Практика 1</string>
     <string name="sports_session_practice_2">Практика 2</string>
     <string name="sports_session_practice_3">Практика 3</string>

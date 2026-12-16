@@ -496,7 +496,6 @@
     <string name="sports_no_table_series">لا يوجد ترتيب — السلاسل تتغير كل أسبوع</string>
     <string name="sports_follow_league">متابعة الدوري</string>
     <string name="sports_unfollow_league">إلغاء متابعة الدوري</string>
-    <string name="sports_no_matches_on">لا مباريات في رياضاتك يوم <xliff:g id="day">%1$s</xliff:g></string>
     <string name="sports_nothing_on_day">لا شيء في هذا اليوم</string>
     <string name="sports_nothing_in_sport"><xliff:g id="sport">%1$s</xliff:g>: لا شيء في هذا اليوم</string>
     <string name="sports_change_leagues_hint">أضف الدوريات أو أزلها من الإعدادات ← الرياضة</string>
@@ -508,7 +507,6 @@
     <string name="sports_league_position">المركز في الدوري</string>
     <string name="sports_in_my_teams">ضمن فرقي</string>
     <string name="sports_open_match_page">فتح صفحة المباراة</string>
-    <string name="sports_open_team_page">فتح صفحة الفريق</string>
     <string name="sports_my_teams_leagues">الدوريات التي تلعب فيها فرقك</string>
     <string name="sports_tab_drivers">السائقون</string>
     <string name="sports_tab_constructors">الصانعون</string>
@@ -516,7 +514,6 @@
     <string name="sports_tab_rankings">التصنيف</string>
     <string name="sports_tab_matches">المباريات</string>
     <string name="sports_next_race_weekend">عطلة السباق القادمة</string>
-    <string name="sports_last_weekend">عطلة نهاية الأسبوع الماضية</string>
     <string name="sports_session_practice_1">التجارب الحرة 1</string>
     <string name="sports_session_practice_2">التجارب الحرة 2</string>
     <string name="sports_session_practice_3">التجارب الحرة 3</string>

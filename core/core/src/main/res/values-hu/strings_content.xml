@@ -12,24 +12,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> elem szüneteltetve</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> elem szüneteltetve</item>
     </plurals>
-    <string name="content_genre_action">Akció</string>
-    <string name="content_genre_adult">Felnőtt</string>
-    <string name="content_genre_anime">Anime</string>
-    <string name="content_genre_comedy">Vígjáték</string>
-    <string name="content_genre_documentary">Dokumentumfilm</string>
-    <string name="content_genre_drama">Dráma</string>
-    <string name="content_genre_entertainment">Szórakozás</string>
-    <string name="content_genre_horror">Horror</string>
-    <string name="content_genre_kids">Gyerek</string>
-    <string name="content_genre_movies">Filmek</string>
-    <string name="content_genre_music">Zene</string>
-    <string name="content_genre_news">Hírek</string>
-    <string name="content_genre_other">Egyéb</string>
-    <string name="content_genre_religious">Vallási</string>
-    <string name="content_genre_romance">Romantikus</string>
-    <string name="content_genre_scifi">Sci-fi</string>
-    <string name="content_genre_series">Sorozatok</string>
-    <string name="content_genre_sport">Sport</string>
     <string name="content_exit_owntv">Kilépsz a MonoTV-ből?</string>
     <string name="content_exit_confirmation">Biztosan bezárod az alkalmazást?</string>
     <string name="content_restore_incomplete_title">Egy visszaállítás nem fejeződött be</string>

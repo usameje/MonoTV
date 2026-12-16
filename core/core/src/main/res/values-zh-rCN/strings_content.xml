@@ -9,24 +9,6 @@
     <plurals name="content_paused_items">
         <item quantity="other">已暂停 <xliff:g id="count">%1$d</xliff:g> 个项目</item>
     </plurals>
-    <string name="content_genre_action">动作</string>
-    <string name="content_genre_adult">成人</string>
-    <string name="content_genre_anime">动漫</string>
-    <string name="content_genre_comedy">喜剧</string>
-    <string name="content_genre_documentary">纪录片</string>
-    <string name="content_genre_drama">剧情</string>
-    <string name="content_genre_entertainment">娱乐</string>
-    <string name="content_genre_horror">恐怖</string>
-    <string name="content_genre_kids">儿童</string>
-    <string name="content_genre_movies">电影</string>
-    <string name="content_genre_music">音乐</string>
-    <string name="content_genre_news">新闻</string>
-    <string name="content_genre_other">其他</string>
-    <string name="content_genre_religious">宗教</string>
-    <string name="content_genre_romance">爱情</string>
-    <string name="content_genre_scifi">科幻</string>
-    <string name="content_genre_series">剧集</string>
-    <string name="content_genre_sport">体育</string>
     <string name="content_exit_owntv">退出 MonoTV？</string>
     <string name="content_exit_confirmation">确定要关闭此应用吗？</string>
     <string name="content_restore_incomplete_title">恢复未完成</string>

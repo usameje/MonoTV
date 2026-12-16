@@ -419,7 +419,6 @@
     <string name="sports_no_table_series">പട്ടികയില്ല — സീരീസുകൾ ഓരോ ആഴ്ചയും മാറുന്നു</string>
     <string name="sports_follow_league">ലീഗ് പിന്തുടരുക</string>
     <string name="sports_unfollow_league">ലീഗ് പിന്തുടരുന്നത് നിർത്തുക</string>
-    <string name="sports_no_matches_on"><xliff:g id="day">%1$s</xliff:g>: നിങ്ങളുടെ കായിക ഇനങ്ങളിൽ മത്സരങ്ങളില്ല</string>
     <string name="sports_nothing_on_day">ഈ ദിവസം ഒന്നുമില്ല</string>
     <string name="sports_nothing_in_sport"><xliff:g id="sport">%1$s</xliff:g>: ഈ ദിവസം ഒന്നുമില്ല</string>
     <string name="sports_change_leagues_hint">ക്രമീകരണങ്ങൾ → സ്പോർട്സ് എന്നതിൽ ലീഗുകൾ ചേർക്കുകയോ നീക്കം ചെയ്യുകയോ ചെയ്യുക</string>
@@ -431,7 +430,6 @@
     <string name="sports_league_position">ലീഗിലെ സ്ഥാനം</string>
     <string name="sports_in_my_teams">എന്റെ ടീമുകളിൽ</string>
     <string name="sports_open_match_page">മത്സര പേജ് തുറക്കുക</string>
-    <string name="sports_open_team_page">ടീം പേജ് തുറക്കുക</string>
     <string name="sports_my_teams_leagues">നിങ്ങളുടെ ടീമുകൾ കളിക്കുന്ന ലീഗുകൾ</string>
     <string name="sports_tab_drivers">ഡ്രൈവർമാർ</string>
     <string name="sports_tab_constructors">കൺസ്ട്രക്ടർമാർ</string>
@@ -439,7 +437,6 @@
     <string name="sports_tab_rankings">റാങ്കിംഗ്</string>
     <string name="sports_tab_matches">മത്സരങ്ങൾ</string>
     <string name="sports_next_race_weekend">അടുത്ത റേസ് വാരാന്ത്യം</string>
-    <string name="sports_last_weekend">കഴിഞ്ഞ വാരാന്ത്യം</string>
     <string name="sports_session_practice_1">പ്രാക്ടീസ് 1</string>
     <string name="sports_session_practice_2">പ്രാക്ടീസ് 2</string>
     <string name="sports_session_practice_3">പ്രാക്ടീസ് 3</string>
