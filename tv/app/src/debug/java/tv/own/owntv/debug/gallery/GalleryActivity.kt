@@ -35,7 +35,10 @@ class GalleryActivity : ComponentActivity() {
             CompositionLocalProvider(
                 LocalDensity provides Density(
                     base.density * UiZoom.factor(zoom),
-                    base.fontScale * UiFontScale.factor(font?.sizePercent ?: UiFontScale.DEFAULT),
+                    base.fontScale * UiFontScale.factor(
+                        // "font" tries another size without changing the user's setting.
+                        intent.getIntExtra("font", font?.sizePercent ?: UiFontScale.DEFAULT),
+                    ),
                 ),
                 // Still for adb: uiautomator cannot read a screen on which a title keeps scrolling.
                 LocalAnimationLevel provides

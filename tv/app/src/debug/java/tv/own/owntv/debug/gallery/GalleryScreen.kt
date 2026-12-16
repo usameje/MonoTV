@@ -1,5 +1,6 @@
 package tv.own.owntv.debug.gallery
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.horizontalScroll
@@ -33,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import java.util.Date
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -52,6 +54,7 @@ import tv.own.owntv.ui.components.mono.PosterCard
 import tv.own.owntv.ui.components.mono.PosterSkeleton
 import tv.own.owntv.ui.components.mono.SeeAll
 import tv.own.owntv.ui.components.mono.TabBar
+import tv.own.owntv.ui.components.mono.TabBarWeather
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.format.formatCount
 import tv.own.owntv.ui.shared.theme.MonoFormFactor
@@ -110,8 +113,8 @@ data class GalleryStart(
     val states: Boolean = false,
 )
 
-private val englishTabs = listOf("For you", "Live", "Movies", "Series", "Library")
-private val arabicTabs = listOf("لك", "مباشر", "أفلام", "مسلسلات", "المكتبة")
+private val englishTabs = listOf("For you", "Live", "Movies", "Series", "Sports", "Library")
+private val arabicTabs = listOf("لك", "مباشر", "أفلام", "مسلسلات", "رياضة", "المكتبة")
 
 private const val englishStory =
     "A surveyor follows an old map past the last village, where the river changes course every spring " +
@@ -132,6 +135,13 @@ fun GalleryScreen(start: GalleryStart = GalleryStart()) {
         value = withContext(Dispatchers.Default) { generateGalleryImages(context) }
     }
     val play = remember { FocusRequester() }
+    // Read only by the bar's clock.
+    val time = produceState("") {
+        while (true) {
+            value = DateFormat.getTimeFormat(context).format(Date())
+            delay(1_000)
+        }
+    }
     var featured by rememberSaveable { mutableStateOf(0) }
     val ready = images != null
     val retry = remember { FocusRequester() }
@@ -189,6 +199,8 @@ fun GalleryScreen(start: GalleryStart = GalleryStart()) {
                       onSearch = {},
                       profileLabel = if (rtl) "الملف الشخصي" else "Profile",
                       onProfile = {},
+                      clock = { time.value },
+                      weather = TabBarWeather(OwnTVIcon.SUN, "24°"),
                   )
                   LazyColumn(
                     modifier = Modifier.fillMaxWidth().weight(1f),
