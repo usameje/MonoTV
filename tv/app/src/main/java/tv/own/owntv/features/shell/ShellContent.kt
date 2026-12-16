@@ -262,6 +262,8 @@ internal fun ShellContent(
     avatarId: Int,
     avatarPath: String,
     onSwitchProfile: () -> Unit,
+    /** More as the top-tab shell has it; null under the dock. */
+    topTabsMore: tv.own.owntv.features.more.TopTabsMore? = null,
 ) = with(state) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val player = koinInject<OwnTVPlayer>()
@@ -317,6 +319,7 @@ internal fun ShellContent(
                 onEntryHook = { moreEntry = it },
                 restoreFocus = restoreFocus,
                 onRestored = { restoreFocus = false },
+                topTabs = topTabsMore,
                 modifier = Modifier
                     .fillMaxSize()
                     .onFocusChanged { if (it.hasFocus) onContentFocused() }

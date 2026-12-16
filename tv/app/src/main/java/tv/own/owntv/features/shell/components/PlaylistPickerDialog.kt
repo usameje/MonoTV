@@ -64,11 +64,13 @@ fun StagePlaylistMenu(
     BackHandler { onDismiss() }
 
     Box(Modifier.fillMaxSize().background(StageColors.Scrim)) {
-        // A pill lower than the menu's usual top (above More, in the top-tab shell) keeps its place, and
-        // the menu opens under it.
+        // The dock's pill is at the top, at the end side. The top-tab shell's switch is an item in More's
+        // sheet, at the start side: the menu opens beside it and the item is not redrawn.
         val menuTop = 104.mpx
-        val pillIsLow = pillBounds != null && with(androidx.compose.ui.platform.LocalDensity.current) { pillBounds.top > menuTop.toPx() }
-        if (pillBounds != null && !pillIsLow) {
+        val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+        val screen = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width
+        val beside = pillBounds != null && (pillBounds.center.x > screen / 2f) == rtl
+        if (pillBounds != null && !beside) {
             val density = androidx.compose.ui.platform.LocalDensity.current
             with(density) {
                 tv.own.owntv.ui.stage.StagePill(
@@ -86,10 +88,17 @@ fun StagePlaylistMenu(
         }
         tv.own.owntv.ui.stage.StageMenu(
             Modifier
-                .align(Alignment.TopEnd)
+                .align(if (beside) Alignment.TopStart else Alignment.TopEnd)
                 .padding(
-                    top = if (pillIsLow) with(androidx.compose.ui.platform.LocalDensity.current) { pillBounds!!.bottom.toDp() } + 12.mpx else menuTop,
-                    end = 100.mpx,
+                    start = if (beside) {
+                        with(androidx.compose.ui.platform.LocalDensity.current) {
+                            (if (rtl) screen - pillBounds!!.left else pillBounds!!.right).toDp()
+                        } + 24.mpx
+                    } else {
+                        0.mpx
+                    },
+                    top = menuTop,
+                    end = if (beside) 0.mpx else 100.mpx,
                     bottom = 24.mpx,
                 )
                 .width(620.mpx)

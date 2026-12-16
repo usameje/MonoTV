@@ -39,8 +39,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -54,6 +52,8 @@ import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.core.weather.WeatherInfo
+import tv.own.owntv.features.more.PlaylistSwitch
+import tv.own.owntv.features.more.TopTabsMore
 import tv.own.owntv.features.shell.LibraryPage
 import tv.own.owntv.features.shell.OfflineBanner
 import tv.own.owntv.features.shell.PlayerMode
@@ -499,9 +499,6 @@ internal fun MonoShell(
                                 }
                             }
                         }
-                        if (selectedSection == MainSection.MORE && playlists.size > 1) {
-                            PlaylistPill(host)
-                        }
                         // Two groups: the guard and the restorer each need a focus target of their own.
                         Box(
                             Modifier
@@ -550,6 +547,13 @@ internal fun MonoShell(
                                     avatarId = avatarId,
                                     avatarPath = avatarPath,
                                     onSwitchProfile = onSwitchProfile,
+                                    topTabsMore = TopTabsMore(
+                                        playlist = if (playlists.size > 1) {
+                                            PlaylistSwitch(host::openPlaylistPicker, host::updatePlaylistPillBounds)
+                                        } else {
+                                            null
+                                        },
+                                    ),
                                 )
                             }
                         }
@@ -562,23 +566,6 @@ internal fun MonoShell(
                 modifier = Modifier.fillMaxSize(),
             )
         }
-    }
-}
-
-/** The playlist switch above More. It tells the host where it is, so the menu opens under it. */
-@Composable
-private fun PlaylistPill(host: ShellHostScope) {
-    val spacing = MonoThemeTokens.spacing
-    DisposableEffect(host) { onDispose { host.updatePlaylistPillBounds(null) } }
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = spacing.tvSafeHorizontal),
-        horizontalArrangement = Arrangement.End,
-    ) {
-        PillButton(
-            text = host.playlistLabel,
-            onClick = host::openPlaylistPicker,
-            modifier = Modifier.onGloballyPositioned { host.updatePlaylistPillBounds(it.boundsInWindow()) },
-        )
     }
 }
 
