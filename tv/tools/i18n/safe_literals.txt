@@ -701,9 +701,9 @@
 5	empty	app/src/main/java/tv/own/owntv/features/setup/SetupWizard.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/setup/SetupWizard.kt	+
 2	technical	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	\0
+1	performance	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	shell-composed
 1	technical	app/src/main/java/tv/own/owntv/features/shell/ShellContent.kt	\0
 1	performance	app/src/main/java/tv/own/owntv/features/shell/ShellContent.kt	epg-preload
-1	performance	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	shell-composed
 1	file-path	app/src/main/java/tv/own/owntv/features/shell/ShellContent.kt	webdav_subtitles
 8	technical	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	\0
 1	log	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	OwnTVHome
@@ -867,6 +867,10 @@
 1	protocol	app/src/main/java/tv/own/owntv/features/shell/host/ShellPlayerOverlay.kt	webvtt
 1	technical	app/src/main/java/tv/own/owntv/features/shell/host/ShellPlayerOverlay.kt	·
 1	log	app/src/main/java/tv/own/owntv/features/shell/host/ShellStartup.kt	startup-settled
+3	technical	app/src/main/java/tv/own/owntv/features/shell/mono/MonoShell.kt	\0
+1	preference-key	app/src/main/java/tv/own/owntv/features/shell/mono/MonoShell.kt	library
+1	preference-key	app/src/main/java/tv/own/owntv/features/shell/mono/MonoShell.kt	mono_nav
+1	performance	app/src/main/java/tv/own/owntv/features/shell/mono/MonoShell.kt	shell-composed
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt	${scoreText(m.sport, m.home?.score)} – ${scoreText(m.sport, m.away?.score)}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt	${sportEmoji(s)} ${bySport[s].orEmpty().size}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt	${sportEmoji(sport)} ${name.uppercase(locale)}

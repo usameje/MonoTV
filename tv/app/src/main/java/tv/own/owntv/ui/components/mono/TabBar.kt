@@ -26,6 +26,11 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -42,9 +47,16 @@ private const val SELECT_DELAY_MS = 300L
 private val LOGO_WIDTH = 96.dp
 private val ICON_SIZE = 24.dp
 
-/** The weather shown beside the clock. */
+/** The weather shown beside the clock; [art], when given, draws the condition in place of [icon]. */
 @Immutable
-data class TabBarWeather(val icon: OwnTVIcon, val temperature: String)
+data class TabBarWeather(
+    val icon: OwnTVIcon,
+    val temperature: String,
+    val art: (@Composable (Modifier) -> Unit)? = null,
+)
+
+/** The bar's two icons. */
+enum class TabBarIcon { SEARCH, PROFILE }
 
 /**
  * The top bar: the logo and the [tabs], then search, profile, the weather and the clock at the far end.
@@ -71,12 +83,20 @@ fun TabBar(
     selectedTab: FocusRequester = remember { FocusRequester() },
     /** Where Down goes from any item, when the nearest thing below is not the right one. */
     downTarget: FocusRequester? = null,
+    /** With no tab chosen, the icon that focus coming into the bar lands on. */
+    landingIcon: TabBarIcon? = null,
+    /**
+     * Takes over Down: the tab focus is on is chosen first, then this is called with whether focus was on
+     * an icon.
+     */
+    onDown: ((fromIcon: Boolean) -> Unit)? = null,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     var barFocused by remember { mutableStateOf(false) }
     // The tab focus is resting on, until it has been chosen.
     var pending by remember { mutableStateOf<Int?>(null) }
+    var onAnIcon by remember { mutableStateOf(false) }
     val select by rememberUpdatedState(onSelect)
     val current by rememberUpdatedState(selected)
     fun commit() {
@@ -101,6 +121,13 @@ fun TabBar(
                 barFocused = it.hasFocus
             }
             .focusGroup()
+            .onPreviewKeyEvent { e ->
+                val down = onDown ?: return@onPreviewKeyEvent false
+                if (e.key != Key.DirectionDown || e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                commit()
+                down(onAnIcon)
+                true
+            }
             .padding(horizontal = spacing.tvSafeHorizontal),
         content = {
             MonoLogo(width = LOGO_WIDTH)
@@ -114,23 +141,36 @@ fun TabBar(
                         },
                         modifier = down
                             .then(if (chosen) Modifier.focusRequester(selectedTab) else Modifier)
-                            .onFocusChanged { if (it.isFocused) pending = index }
+                            .onFocusChanged {
+                                if (it.isFocused) {
+                                    pending = index
+                                    onAnIcon = false
+                                }
+                            }
                             .semantics { this.selected = chosen },
                         quiet = chosen && !barFocused,
                     ) { color -> MonoText(label, style = MonoThemeTokens.typography.label, color = color, maxLines = 1) }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                val onIcon = down.onFocusChanged { if (it.isFocused) pending = null }
-                IconItem(OwnTVIcon.SEARCH, searchLabel, onSearch, onIcon)
-                IconItem(OwnTVIcon.PERSON, profileLabel, onProfile, onIcon)
+                val onIcon = down.onFocusChanged {
+                    if (it.isFocused) {
+                        pending = null
+                        onAnIcon = true
+                    }
+                }
+                fun landing(icon: TabBarIcon) =
+                    if (landingIcon == icon && selected !in tabs.indices) onIcon.focusRequester(selectedTab) else onIcon
+                IconItem(OwnTVIcon.SEARCH, searchLabel, onSearch, landing(TabBarIcon.SEARCH))
+                IconItem(OwnTVIcon.PERSON, profileLabel, onProfile, landing(TabBarIcon.PROFILE))
             }
             if (weather != null) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(spacing.xs),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    OwnTVIcon(weather.icon, colors.onSurfaceMuted, Modifier.size(ICON_SIZE))
+                    weather.art?.invoke(Modifier.size(ICON_SIZE))
+                        ?: OwnTVIcon(weather.icon, colors.onSurfaceMuted, Modifier.size(ICON_SIZE))
                     BarText { weather.temperature }
                 }
             }
