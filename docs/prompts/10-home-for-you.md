@@ -7,7 +7,7 @@ Tasks `06` and `09` done. Approved mockup `docs/design/10-home.png`. Read `docs/
 The current TV Home (`features/home`: `HomeScreen`, `HomePager`, `HomeViewModel`, `HomeGuideSlice`) already has a hero pager and rows (Continue movies/series, favourite channels/movies/series, recent channels, Now trending, On now) with per-profile row settings. **Restyle and extend it in place**; keep the per-profile row settings working.
 
 ## Layout
-1. **Hero (`BackdropHero`):** rotates through up to 5 featured titles (recently added and highly rated movies/series that have a backdrop). Buttons: Play/Resume and More info. The backdrop follows the focused item in the rows below, debounced 200ms.
+1. **Hero (`HeroPage` + `HeroCarousel`, see the UI guide):** the carousel shows the existing "Now trending" data (5–7 slides). Buttons: Play/Resume and Details. With focus in a row the hero is the info panel for the focused card, filled from existing metadata only.
 2. **Rows (`ContentRow`), default order, hidden when empty (existing per-profile row settings can still hide or reorder them):**
    - Continue watching (movies and episodes with saved progress; landscape cards with a progress bar)
    - Favourite channels (`ChannelCard` with the current programme)
@@ -16,6 +16,20 @@ The current TV Home (`features/home`: `HomeScreen`, `HomePager`, `HomeViewModel`
    - Top rated (uses `effective_rating_x10` from Task 06)
    - One row per favourite genre the profile watches most (max 2)
 3. Every row ends with "See all", which opens the matching browse screen (Task 12) or the Live tab.
+
+## Layout rules (from 08c; see "TV home page" in the UI guide)
+One row per screen over a full-screen backdrop, the same row position in featured and browse mode, Continue watching first. When it is empty, pass `visible = false` so the next row takes its place. Do not set text sizes or spacing in the screen: they come from the shared tokens.
+
+## What the info panel can show today
+| Card | Backdrop | Description | Missing |
+|---|---|---|---|
+| Now trending | TMDB `backdropPath` | TMDB `overview` | Genres only once TMDB details are cached; nothing without a TMDB key |
+| Movie | `MovieEntity.backdropUrl`, often empty; TMDB cache when matched | `plot`, often empty | Genre is only in the TMDB cache |
+| Series | `SeriesEntity.backdropUrl`, often empty; TMDB cache when matched | `plot` | Genre as above; no duration |
+| Continue watching | None on the item itself (poster only); hero metadata can add it | Episode `plot`; movie `plot` | Backdrop and plot need a lookup per focused item; time left comes from position and duration |
+| Channel | None (logo only) | EPG programme title and description | No backdrop ever; nothing without a guide |
+
+With no backdrop the panel is the plain page; a poster is never stretched into it.
 
 ## Data
 All rows come from local data (Room / existing repositories) plus cached TMDB metadata. No new network calls while scrolling. Extend the existing `HomeViewModel` so each row is its own flow and one slow row never blocks the others. Rows that need TMDB (hero backdrops, Now trending) must degrade gracefully when the user has no TMDB key: use provider artwork, or hide the row.

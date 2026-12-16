@@ -1,0 +1,228 @@
+package tv.own.owntv.ui.components.mono
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.shared.brand.MonoLogo
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+
+private const val SELECT_DELAY_MS = 300L
+private val LOGO_WIDTH = 96.dp
+private val ICON_SIZE = 24.dp
+
+/** The weather shown beside the clock. */
+@Immutable
+data class TabBarWeather(val icon: OwnTVIcon, val temperature: String)
+
+/**
+ * The top bar: the logo and the [tabs], then search, profile, the weather and the clock at the far end.
+ *
+ * Selection follows focus: a tab is chosen once focus has rested on it for 300 ms, at once on OK, or when
+ * focus leaves the bar downwards. While the bar has focus only the focused item has a pill; otherwise the
+ * chosen tab keeps a quiet one. Focus coming into the bar from the page lands on the chosen tab.
+ *
+ * [clock] is read only by the clock itself, so a new time recomposes nothing else. When everything does
+ * not fit, the weather is left out first, then the logo.
+ */
+@Composable
+fun TabBar(
+    tabs: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    searchLabel: String,
+    onSearch: () -> Unit,
+    profileLabel: String,
+    onProfile: () -> Unit,
+    clock: () -> String,
+    modifier: Modifier = Modifier,
+    weather: TabBarWeather? = null,
+    selectedTab: FocusRequester = remember { FocusRequester() },
+    /** Where Down goes from any item, when the nearest thing below is not the right one. */
+    downTarget: FocusRequester? = null,
+) {
+    val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
+    var barFocused by remember { mutableStateOf(false) }
+    // The tab focus is resting on, until it has been chosen.
+    var pending by remember { mutableStateOf<Int?>(null) }
+    val select by rememberUpdatedState(onSelect)
+    val current by rememberUpdatedState(selected)
+    fun commit() {
+        val tab = pending ?: return
+        pending = null
+        if (tab != current) select(tab)
+    }
+    LaunchedEffect(pending) {
+        if (pending != null) {
+            delay(SELECT_DELAY_MS)
+            commit()
+        }
+    }
+    val down = if (downTarget == null) Modifier else Modifier.focusProperties { this.down = downTarget }
+
+    Layout(
+        modifier = modifier
+            .fillMaxWidth()
+            .focusProperties { onEnter = { runCatching { selectedTab.requestFocus() } } }
+            .onFocusChanged {
+                if (barFocused && !it.hasFocus) commit()
+                barFocused = it.hasFocus
+            }
+            .focusGroup()
+            .padding(horizontal = spacing.tvSafeHorizontal),
+        content = {
+            MonoLogo(width = LOGO_WIDTH)
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                tabs.forEachIndexed { index, label ->
+                    val chosen = index == selected
+                    BarItem(
+                        onClick = {
+                            pending = null
+                            onSelect(index)
+                        },
+                        modifier = down
+                            .then(if (chosen) Modifier.focusRequester(selectedTab) else Modifier)
+                            .onFocusChanged { if (it.isFocused) pending = index }
+                            .semantics { this.selected = chosen },
+                        quiet = chosen && !barFocused,
+                    ) { color -> MonoText(label, style = MonoThemeTokens.typography.label, color = color, maxLines = 1) }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                val onIcon = down.onFocusChanged { if (it.isFocused) pending = null }
+                IconItem(OwnTVIcon.SEARCH, searchLabel, onSearch, onIcon)
+                IconItem(OwnTVIcon.PERSON, profileLabel, onProfile, onIcon)
+            }
+            if (weather != null) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OwnTVIcon(weather.icon, colors.onSurfaceMuted, Modifier.size(ICON_SIZE))
+                    BarText { weather.temperature }
+                }
+            }
+            BarText(clock)
+        },
+    ) { measurables, constraints ->
+        val items = measurables.map { it.measure(Constraints()) }
+        val logo = items[0]
+        val pills = items[1]
+        val icons = items[2]
+        val sky = if (weather != null) items[3] else null
+        val time = items.last()
+        val gap = spacing.md.roundToPx()
+        val logoGap = spacing.lg.roundToPx()
+
+        val base = pills.width + gap + icons.width + gap + time.width
+        val withLogo = base + logo.width + logoGap
+        val showSky = sky != null && withLogo + sky.width + gap <= constraints.maxWidth
+        val showLogo = withLogo <= constraints.maxWidth
+        val height = items.maxOf { it.height }
+
+        layout(constraints.maxWidth, height) {
+            // Relative placing mirrors the bar in right-to-left layouts.
+            fun androidx.compose.ui.layout.Placeable.at(x: Int) = placeRelative(x, (height - this.height) / 2)
+            var start = 0
+            if (showLogo) {
+                logo.at(0)
+                start = logo.width + logoGap
+            }
+            pills.at(start)
+            var end = constraints.maxWidth - time.width
+            time.at(end)
+            if (showSky) {
+                end -= gap + sky!!.width
+                sky.at(end)
+            }
+            icons.at(end - gap - icons.width)
+        }
+    }
+}
+
+/** The clock and the temperature. Its own scope, so a new value redraws this text alone. */
+@Composable
+private fun BarText(text: () -> String) {
+    MonoText(
+        text(),
+        // Tabular figures, so the minute changing moves nothing beside it.
+        style = MonoThemeTokens.typography.label.copy(fontFeatureSettings = "tnum"),
+        color = MonoThemeTokens.colors.onSurfaceMuted,
+        maxLines = 1,
+    )
+}
+
+@Composable
+private fun IconItem(icon: OwnTVIcon, label: String, onClick: () -> Unit, modifier: Modifier) {
+    BarItem(onClick, modifier.semantics { contentDescription = label }, quiet = false) { color ->
+        OwnTVIcon(icon, color, Modifier.size(ICON_SIZE))
+    }
+}
+
+/** One item of the bar. Its size is the same in every state. */
+@Composable
+private fun BarItem(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    quiet: Boolean,
+    content: @Composable (color: Color) -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
+    Box(
+        modifier
+            .background(
+                when {
+                    focused -> colors.onBackground
+                    quiet -> colors.surfaceVariant
+                    else -> Color.Transparent
+                },
+                MonoThemeTokens.shapes.pill,
+            )
+            .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .padding(horizontal = spacing.md, vertical = spacing.sm),
+        contentAlignment = Alignment.Center,
+    ) {
+        content(
+            when {
+                focused -> colors.background
+                quiet -> colors.onBackground
+                else -> colors.onSurfaceMuted
+            },
+        )
+    }
+}

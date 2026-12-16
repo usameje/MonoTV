@@ -1,0 +1,89 @@
+package tv.own.owntv.ui.shared.text
+
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.LayoutDirection
+import tv.own.owntv.ui.shared.theme.MonoFormFactor
+import tv.own.owntv.ui.shared.theme.MonoTheme
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+
+/**
+ * Keeps the whole line height on the first and last lines and puts the spare room under the baseline,
+ * where Readex Pro's Arabic descenders need it: 0.47 em, against the font's own 0.25.
+ */
+private val DescenderRoom = LineHeightStyle(LineHeightStyle.Alignment.Top, LineHeightStyle.Trim.None)
+
+// Bidi isolate marks: what is between them keeps its own order inside the line.
+private const val ISOLATE = '\u2068'
+private const val END_ISOLATE = '\u2069'
+
+/**
+ * The text of MonoTV's new UI. It is [BasicText], not tv-material's `Text`, which draws through an
+ * offscreen layer that cuts off Arabic letters.
+ *
+ * It lines up with the layout: right in a right-to-left one, left otherwise, on every line and whatever
+ * language it is in. The string itself still reads in its own direction. Do not force [TextAlign.Left] or
+ * [TextAlign.Right]: Android cuts letters off a truncated line aligned against its paragraph's direction.
+ *
+ * Text ending in an ellipsis is not clipped: Arabic reaches below a tight line, and Compose would cut a
+ * truncated block at its last line.
+ */
+@Composable
+fun MonoText(
+    text: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MonoThemeTokens.typography.body,
+    color: Color = MonoThemeTokens.colors.onBackground,
+    maxLines: Int = Int.MAX_VALUE,
+    minLines: Int = 1,
+    overflow: TextOverflow = TextOverflow.Visible,
+    textAlign: TextAlign = TextAlign.Unspecified,
+) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    var laidOut by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val unclipped = overflow == TextOverflow.Ellipsis
+    BasicText(
+        text = "$ISOLATE$text$END_ISOLATE",
+        // Drawn from the laid out paragraph in place of the node's own drawing, which clips.
+        modifier = if (!unclipped) {
+            modifier
+        } else {
+            modifier.drawWithContent { laidOut?.multiParagraph?.paint(drawContext.canvas) }
+        },
+        style = style.merge(
+            TextStyle(
+                color = color,
+                textAlign = textAlign,
+                textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr,
+                lineHeightStyle = DescenderRoom,
+            ),
+        ),
+        onTextLayout = if (unclipped) ({ laidOut = it }) else null,
+        maxLines = maxLines,
+        minLines = minLines,
+        overflow = overflow,
+    )
+}
+
+@Preview
+@Composable
+private fun MonoTextPreview() {
+    MonoTheme(MonoFormFactor.TV) {
+        MonoText("مسلسل الحي القديم · The Old Quarter")
+    }
+}

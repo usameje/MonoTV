@@ -58,7 +58,6 @@
 1	empty	app/src/main/java/tv/own/owntv/mobile/ui/categorylock/CategoryLockPrompts.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/mobile/ui/components/AirDateLabel.kt	yMMMd
 1	compiler	app/src/main/java/tv/own/owntv/mobile/ui/components/Brand.kt	UNCHECKED_CAST
-1	technical	app/src/main/java/tv/own/owntv/mobile/ui/components/Brand.kt	letters
 1	technical	app/src/main/java/tv/own/owntv/mobile/ui/components/Brand.kt	play
 1	empty	app/src/main/java/tv/own/owntv/mobile/ui/components/CategoryPickerSheet.kt	\0
 1	protocol	app/src/main/java/tv/own/owntv/mobile/ui/components/ChannelLogoImage.kt	connect

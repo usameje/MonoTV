@@ -107,6 +107,8 @@ android {
 
     buildTypes {
         debug {
+            // Installs next to the released app and never touches its data.
+            applicationIdSuffix = ".debug"
             // Pseudolocales (en-XA / ar-XB) are generated for the debug BuildType, NOT androidResources.
             // They are the pseudolocale QA instrument; localeFilters below would otherwise strip them,
             // so the debug-only qualifiers are added back via the per-variant API in the androidComponents

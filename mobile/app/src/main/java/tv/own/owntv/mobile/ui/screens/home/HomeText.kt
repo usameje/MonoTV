@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import java.text.NumberFormat
 import tv.own.owntv.core.home.HeroItem
 import tv.own.owntv.mobile.R
+import tv.own.owntv.ui.shared.format.formatCount as sharedFormatCount
 
 /*
  * Home's words and numbers, as the TV's HomeRowText: durations, time left, when a channel was last watched,
@@ -70,7 +71,7 @@ fun groupedCountText(@PluralsRes id: Int, count: Int): String {
 private const val COUNT_PLACEHOLDER = "%1\$d"
 
 /** A count in the locale's digits ("3", "٣"). */
-fun formatCount(n: Int): String = NumberFormat.getIntegerInstance().format(n)
+fun formatCount(n: Int): String = sharedFormatCount(n)
 
 /** A year in the locale's digits, never grouped ("2026", not "2,026"). */
 fun formatYear(year: Int): String = NumberFormat.getIntegerInstance().apply { isGroupingUsed = false }.format(year)

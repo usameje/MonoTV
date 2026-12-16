@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import tv.own.owntv.debug.gallery.DebugGalleryRow
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -24,8 +25,8 @@ import tv.own.owntv.ui.components.OwnTVIcon
 
 /**
  * Maintainer-only tools, opened from More › Developer (as on the phone). Reached only when
- * BuildConfig.DEV_TOOLS is set, so R8 removes this screen from every published APK; English by the
- * same rule.
+ * BuildConfig.DEV_TOOLS is set or in a debug build, so R8 removes this screen from every published
+ * APK; English by the same rule.
  */
 @Composable
 fun DeveloperScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -49,5 +50,6 @@ fun DeveloperScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             onClick = { vm.rebuildTrendingNow() },
             modifier = Modifier.focusRequester(firstFocus),
         )
+        DebugGalleryRow()
     }
 }

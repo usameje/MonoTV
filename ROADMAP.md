@@ -53,8 +53,9 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 
 | # | الميزة / التحسين | ملف البرومبت | يعتمد على | الحالة |
 | :-: | :--- | :--- | :-: | :-: |
-| 05 | دمج تقييمات IMDb محلياً (Zero-RAM Streaming + SQLite) مع شارة مونوكروم | [05-imdb-local-ratings.md](./docs/prompts/05-imdb-local-ratings.md) | 08c | ⬜ غير منجز |
+| 05 | دمج تقييمات IMDb محلياً (Zero-RAM Streaming + SQLite) مع تسمية تقييم مونوكروم | [05-imdb-local-ratings.md](./docs/prompts/05-imdb-local-ratings.md) | 08c | ⬜ غير منجز |
 | 06 | فلترة وترتيب الأفلام والمسلسلات حسب التقييم عبر SQLite | [06-rating-filter-sort.md](./docs/prompts/06-rating-filter-sort.md) | 05 | ⬜ غير منجز |
+| — | Clean provider titles for display (language prefixes, year, quality tags) | — | — | ⬜ غير منجز |
 
 ## Phase 4 — UI Refactor on TV (Google TV–style experience)
 
@@ -64,7 +65,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | :-: | :--- | :--- | :-: | :-: |
 | 08 | وحدة التصميم المشتركة `ui-shared/` (الألوان والثيمات والخط والـ tokens) | [08-design-system-components.md](./docs/prompts/08-design-system-components.md) | 07 | ✅ منجز |
 | 08b | رفع الطبقات العامة خارج `OwnTVShell` (المشغّل الكامل و`AudioPlayerHud` والنوافذ العامة وحوار الخروج وتنسيق البث والـ EPG) فوق حدود الهيكل — إعادة هيكلة فقط دون تغيير مرئي أو سلوكي | [08b-hoist-global-overlays.md](./docs/prompts/08b-hoist-global-overlays.md) | 08 | ⬜ غير منجز |
-| 08c | مكوّنات التلفزيون ونظام الفوكس و`MonoLogo` وشارة التقييم والمنسّقات المشتركة ومعرض المكوّنات للتطوير | [08c-tv-components-gallery.md](./docs/prompts/08c-tv-components-gallery.md) | 08 | ⬜ غير منجز |
+| 08c | مكوّنات التلفزيون ونظام الفوكس و`MonoLogo` وتسمية التقييم والمنسّقات المشتركة ومعرض المكوّنات للتطوير | [08c-tv-components-gallery.md](./docs/prompts/08c-tv-components-gallery.md) | 08 | ✅ منجز |
 | 09 | 🎨 هيكل التنقل الجديد بتبويبات علوية (جنب الـ Dock الحالي، خلف مفتاح) | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 08b, 08c | ⬜ غير منجز |
 | 10 | 🎨 تطوير الشاشة الرئيسية الحالية لتصير "For you" | [10-home-for-you.md](./docs/prompts/10-home-for-you.md) | 09 | ⬜ غير منجز |
 | 11 | 🎨 صفحة تفاصيل الفيلم والمسلسل | [11-details-screen.md](./docs/prompts/11-details-screen.md) | 09 | ⬜ غير منجز |
@@ -108,6 +109,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | Trending: clearing the TMDB key does not hide the Now Trending row until Home refreshes. | ⬜ غير منجز |
 | Trending: a kids profile can drop below 4 Now Trending items after adult-category filtering. | ⬜ غير منجز |
 | TV subtitles: Arabic subtitles clip at the bottom when using the Readex Pro subtitle font (dots under final `ي` missing; tails of `و`/`ل`/`ي` and drop shadow cut horizontally) because `readex_pro_variable.ttf` declares `hhea`/`sTypo` descent `-250` while Arabic glyphs reach `-473` (and `-787` with tashkeel), and `SubtitleOverlay` clips both at `androidx.tv.material3.Text`'s `CompositingStrategy.Offscreen` layout bounds and at its outer `.clip(RoundedCornerShape(8.dp))`. | ✅ منجز |
+| Check focus restore in today's Home rows. | ⬜ غير منجز |
 
 ## Maintenance backlog
 

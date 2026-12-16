@@ -1,6 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <application>
+        <!-- The component gallery (More > Developer). Exported so adb can open it for screenshots. -->
+        <activity
+            android:name="tv.own.owntv.debug.gallery.GalleryActivity"
+            android:exported="true" />
+
+        <!-- The debug app installs next to the release: only the release may answer monotv:// links. -->
+        <activity
+            android:name="tv.own.owntv.MainActivity"
+            android:exported="true">
+            <intent-filter tools:node="remove">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="monotv" />
+                <data android:host="play" />
+                <data android:host="open" />
+            </intent-filter>
+        </activity>
         <activity
             android:name="tv.own.owntv.core.i18n.LocaleTestActivity"
             android:exported="false" />
