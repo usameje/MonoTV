@@ -85,6 +85,16 @@ import tv.own.owntv.player.PlayerHud
 import tv.own.owntv.features.shell.components.AvatarPickerDialog
 import tv.own.owntv.features.shell.components.ExitDialog
 import tv.own.owntv.features.shell.components.IncompleteRestoreDialog
+import tv.own.owntv.features.shell.host.BackAction
+import tv.own.owntv.features.shell.host.isGuideOnScreen
+import tv.own.owntv.features.shell.host.isLongPressBackArmed
+import tv.own.owntv.features.shell.host.isPlayerHudInert
+import tv.own.owntv.features.shell.host.resolveBackAction
+import tv.own.owntv.features.shell.host.resolveExpandMode
+import tv.own.owntv.features.shell.host.resolveOpenFullscreenMode
+import tv.own.owntv.features.shell.host.resolveWatchingSourceId
+import tv.own.owntv.features.shell.host.shouldShowBrowseContent
+import tv.own.owntv.features.shell.host.shouldShowSyncPill
 import tv.own.owntv.features.shell.components.SettingsScreen
 import tv.own.owntv.features.shell.components.SolidAmbientBackdrop
 import androidx.compose.ui.res.stringResource
@@ -439,16 +449,12 @@ fun OwnTVShell(
     // connection in OpenStreamRegistry — that register is the Multiview/recording budget. This screen
     // holds the row, so this is the only place the answer exists.
     val watchSession = koinInject<tv.own.owntv.core.live.WatchSession>()
-    val watchingSourceId = if (playerMode == PlayerMode.NONE) {
-        null
-    } else {
-        when (zapSource) {
-            MainSection.LIVE_TV -> previewChannel?.sourceId
-            MainSection.MOVIES -> playingMovie?.sourceId
-            MainSection.SERIES -> playingSeries?.sourceId
-            else -> null
-        }
-    }
+    val watchingSourceId = resolveWatchingSourceId(
+        playerMode, zapSource,
+        liveSourceId = previewChannel?.sourceId,
+        movieSourceId = playingMovie?.sourceId,
+        seriesSourceId = playingSeries?.sourceId,
+    )
     // DisposableEffect, not LaunchedEffect: zapping to another playlist has to close the old session
     // before opening the new one, and leaving the shell has to close the last one — a leaked session
     // would hold the drain off for good.
@@ -606,7 +612,7 @@ fun OwnTVShell(
         // A new stream is opening — make sure any Audio Mode video-off state is cleared, else mpv keeps
         // `vid=no` and the new item would play with no picture.
         player.exitAudioOnly(); runCatching { liveVm.previewEngine.exitAudioOnly() }
-        if (playerMode != PlayerMode.MINI) playerMode = PlayerMode.FULLSCREEN
+        playerMode = resolveOpenFullscreenMode(playerMode)
     }
     // Restore video output on both engines (no-op unless we were in Audio Mode). mpv `vid=auto` /
     // ExoPlayer surface is re-attached by the surface remount right after.
@@ -620,7 +626,7 @@ fun OwnTVShell(
         // row last highlighted behind the mini player.
         liveVm.onPlayerMode(mini = false, open = true)
         restoreFocus = false
-        if (zapSource == MainSection.FILES && player.currentMeta.value.kind == tv.own.owntv.player.MediaKind.AUDIO) {
+        if (resolveExpandMode(zapSource, player.currentMeta.value.kind) == PlayerMode.AUDIO_HUD) {
             playerMode = PlayerMode.AUDIO_HUD
         } else {
             resumeVideo()
@@ -1049,24 +1055,21 @@ fun OwnTVShell(
     }
 
     BackHandler {
-        when {
-            // Back shrinks the music player to the top bar, or stops the music, as the user chose.
-            playerMode == PlayerMode.AUDIO_HUD -> if (audioBackKeepsPlaying) toAudioMode() else exitPlayer()
-            playerMode == PlayerMode.FULLSCREEN -> exitPlayer()
-            showAvatarPicker -> showAvatarPicker = false
-            showPlaylistPicker -> showPlaylistPicker = false
-            showExit -> showExit = false
-            // Settings is reached through More now, so Back out of its root goes back there — one
-            // level out, not two. `SettingsScreen` passes its own `onBack` for the same purpose, but
-            // its root handler does not always win against this one, which left Back looking dead on
-            // the first press: the fallback below simply moved focus to the rail and nothing else
-            // happened. Handled here as well so the answer is the same whichever handler fires; a
-            // sub-screen of Settings still wins, because its handler is composed deeper than this.
-            selectedSection == MainSection.SETTINGS -> { restoreFocus = true; onSelectSection(MainSection.MORE) }
-            // Reached from a Search result: Back returns to Search once, its query, tab and row kept.
-            searchReturn == selectedSection && focusedLayer != ShellLayer.SIDEBAR -> returnToSearch()
-            focusedLayer == ShellLayer.SIDEBAR -> showExit = true
-            else -> focusRail()
+        when (
+            resolveBackAction(
+                playerMode, audioBackKeepsPlaying, showAvatarPicker, showPlaylistPicker, showExit,
+                selectedSection, searchReturn, chromeFocused = focusedLayer == ShellLayer.SIDEBAR,
+            )
+        ) {
+            BackAction.MINIMIZE_AUDIO -> toAudioMode()
+            BackAction.EXIT_PLAYER -> exitPlayer()
+            BackAction.CLOSE_AVATAR_PICKER -> showAvatarPicker = false
+            BackAction.CLOSE_PLAYLIST_PICKER -> showPlaylistPicker = false
+            BackAction.CLOSE_EXIT_DIALOG -> showExit = false
+            BackAction.SETTINGS_TO_MORE -> { restoreFocus = true; onSelectSection(MainSection.MORE) }
+            BackAction.RETURN_TO_SEARCH -> returnToSearch()
+            BackAction.OPEN_EXIT_DIALOG -> showExit = true
+            BackAction.FOCUS_CHROME -> focusRail()
         }
     }
 
@@ -1084,7 +1087,7 @@ fun OwnTVShell(
     var shortcutKeyCode by remember { mutableIntStateOf(android.view.KeyEvent.KEYCODE_UNKNOWN) }
     var shortcutLongFired by remember { mutableStateOf(false) }
     var shortcutHoldJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    val longPressBackArmed = playerMode == PlayerMode.MINI && !showExit && !showAvatarPicker && !showPlaylistPicker
+    val longPressBackArmed = isLongPressBackArmed(playerMode, showExit, showAvatarPicker, showPlaylistPicker)
     // Media keys (the third way in) act on the docked window wherever focus is — but only if nothing nearer
     // claimed them first, which is why this is a bubbling handler: a focused browse list still gets its
     // CH+/CH− paging, and the full-screen HUD still owns zapping.
@@ -1200,7 +1203,7 @@ fun OwnTVShell(
             },
     ) {
       // Browse UI — hidden while the player is fullscreen (stays visible behind the docked mini-player).
-      if (playerMode != PlayerMode.FULLSCREEN && playerMode != PlayerMode.AUDIO_HUD) {
+      if (shouldShowBrowseContent(playerMode)) {
         Column(
             modifier = Modifier.fillMaxSize()
                 // One group with a restorer: leaving for the mini player and coming back lands on the
@@ -1677,7 +1680,7 @@ fun OwnTVShell(
 
       // Unobtrusive background-sync pill (bottom middle): visible while any catalog sync runs —
       // backgrounded first import, remainder worker, auto refresh — but never over fullscreen video.
-      if (playerMode != PlayerMode.FULLSCREEN) {
+      if (shouldShowSyncPill(playerMode)) {
           tv.own.owntv.features.shell.components.SyncStatusPill(modifier = Modifier.align(Alignment.BottomCenter))
       }
 
@@ -1897,7 +1900,10 @@ fun OwnTVShell(
                     onAudioMode = toAudioMode,
                     // The channel-list overlay draws ABOVE the HUD; while it's open the HUD goes inert so
                     // its hide/error focus grabs can't yank D-pad focus off the overlay.
-                    inert = showChannelList || showHistoryList || showCategoryBrowser || showSubtitleSearch || showLocalSubPicker || showFolderSubs || showSubFolderPicker || showOtherChannels || archiveFor != null,
+                    inert = isPlayerHudInert(
+                        showChannelList, showHistoryList, showCategoryBrowser, showSubtitleSearch, showLocalSubPicker,
+                        showFolderSubs, showSubFolderPicker, showOtherChannels, showArchive = archiveFor != null,
+                    ),
                     onChannelUp = zap?.let { z -> { z(-1) } },
                     onChannelDown = zap?.let { z -> { z(1) } },
                     onOpenChannelList = if (isTunedLive && liveCanZap) { { showChannelList = true } } else null,
@@ -2269,9 +2275,10 @@ fun OwnTVShell(
     // there the line beside the button, or the review window, already says it.
     val epgMatchToast = tv.own.owntv.ui.components.rememberInAppToast()
     val shellLiveView by liveVm.liveView.collectAsStateWithLifecycle()
-    val guideOnScreen = playerMode != PlayerMode.FULLSCREEN && multiview == null &&
-        (selectedSection == MainSection.EPG ||
-            (selectedSection == MainSection.LIVE_TV && shellLiveView == tv.own.owntv.core.settings.SettingsRepository.LiveView.GUIDE))
+    val guideOnScreen = isGuideOnScreen(
+        playerMode, multiviewOpen = multiview != null, selectedSection,
+        liveViewIsGuide = shellLiveView == tv.own.owntv.core.settings.SettingsRepository.LiveView.GUIDE,
+    )
     val currentGuideOnScreen by rememberUpdatedState(guideOnScreen)
     var finishedMatch by remember { mutableStateOf<tv.own.owntv.features.epg.EpgMatchSummary?>(null) }
     LaunchedEffect(epgVm) {

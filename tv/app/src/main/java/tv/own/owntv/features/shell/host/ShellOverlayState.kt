@@ -1,0 +1,113 @@
+package tv.own.owntv.features.shell.host
+
+import tv.own.owntv.core.nav.MainSection
+import tv.own.owntv.features.shell.PlayerMode
+import tv.own.owntv.player.MediaKind
+
+// The shell's overlay, Back and playback decisions as plain functions, so they can be tested.
+
+/** What one Back press does, when no screen or overlay nearer to focus has claimed it. */
+internal enum class BackAction {
+    MINIMIZE_AUDIO,
+    EXIT_PLAYER,
+    CLOSE_AVATAR_PICKER,
+    CLOSE_PLAYLIST_PICKER,
+    CLOSE_EXIT_DIALOG,
+    SETTINGS_TO_MORE,
+    RETURN_TO_SEARCH,
+    OPEN_EXIT_DIALOG,
+    FOCUS_CHROME,
+}
+
+/** The order is the behaviour: the player wins over the pickers, the pickers over navigation. */
+internal fun resolveBackAction(
+    playerMode: PlayerMode,
+    audioBackKeepsPlaying: Boolean,
+    showAvatarPicker: Boolean,
+    showPlaylistPicker: Boolean,
+    showExit: Boolean,
+    selectedSection: MainSection,
+    searchReturn: MainSection?,
+    chromeFocused: Boolean,
+): BackAction = when {
+    // Back shrinks the music player to the top bar, or stops the music, as the user chose.
+    playerMode == PlayerMode.AUDIO_HUD -> if (audioBackKeepsPlaying) BackAction.MINIMIZE_AUDIO else BackAction.EXIT_PLAYER
+    playerMode == PlayerMode.FULLSCREEN -> BackAction.EXIT_PLAYER
+    showAvatarPicker -> BackAction.CLOSE_AVATAR_PICKER
+    showPlaylistPicker -> BackAction.CLOSE_PLAYLIST_PICKER
+    showExit -> BackAction.CLOSE_EXIT_DIALOG
+    // Settings is reached through More now, so Back out of its root goes back there — one
+    // level out, not two. `SettingsScreen` passes its own `onBack` for the same purpose, but
+    // its root handler does not always win against this one, which left Back looking dead on
+    // the first press: the fallback below simply moved focus to the rail and nothing else
+    // happened. Handled here as well so the answer is the same whichever handler fires; a
+    // sub-screen of Settings still wins, because its handler is composed deeper than this.
+    selectedSection == MainSection.SETTINGS -> BackAction.SETTINGS_TO_MORE
+    // Reached from a Search result: Back returns to Search once, its query, tab and row kept.
+    searchReturn == selectedSection && !chromeFocused -> BackAction.RETURN_TO_SEARCH
+    chromeFocused -> BackAction.OPEN_EXIT_DIALOG
+    else -> BackAction.FOCUS_CHROME
+}
+
+/** Long-press Back reaches the mini player only when no dialog of the shell's is up. */
+internal fun isLongPressBackArmed(
+    playerMode: PlayerMode,
+    showExit: Boolean,
+    showAvatarPicker: Boolean,
+    showPlaylistPicker: Boolean,
+): Boolean = playerMode == PlayerMode.MINI && !showExit && !showAvatarPicker && !showPlaylistPicker
+
+/** The playlist being watched, so core's background catalogue drain can step aside. */
+internal fun resolveWatchingSourceId(
+    playerMode: PlayerMode,
+    zapSource: MainSection?,
+    liveSourceId: Long?,
+    movieSourceId: Long?,
+    seriesSourceId: Long?,
+): Long? = if (playerMode == PlayerMode.NONE) {
+    null
+} else {
+    when (zapSource) {
+        MainSection.LIVE_TV -> liveSourceId
+        MainSection.MOVIES -> movieSourceId
+        MainSection.SERIES -> seriesSourceId
+        else -> null
+    }
+}
+
+/** The browse UI leaves composition while a player covers the screen. */
+internal fun shouldShowBrowseContent(playerMode: PlayerMode): Boolean =
+    playerMode != PlayerMode.FULLSCREEN && playerMode != PlayerMode.AUDIO_HUD
+
+internal fun shouldShowSyncPill(playerMode: PlayerMode): Boolean = playerMode != PlayerMode.FULLSCREEN
+
+/** Whether a guide is what the user sees: the TV Guide, or Live TV in Guide view. */
+internal fun isGuideOnScreen(
+    playerMode: PlayerMode,
+    multiviewOpen: Boolean,
+    selectedSection: MainSection,
+    liveViewIsGuide: Boolean,
+): Boolean = playerMode != PlayerMode.FULLSCREEN && !multiviewOpen &&
+    (selectedSection == MainSection.EPG || (selectedSection == MainSection.LIVE_TV && liveViewIsGuide))
+
+/** Where the mini player's (or audio bar's) expand goes. */
+internal fun resolveExpandMode(zapSource: MainSection?, mediaKind: MediaKind): PlayerMode =
+    if (zapSource == MainSection.FILES && mediaKind == MediaKind.AUDIO) PlayerMode.AUDIO_HUD else PlayerMode.FULLSCREEN
+
+/** Opening content while docked keeps it docked; the mini player just swaps streams. */
+internal fun resolveOpenFullscreenMode(current: PlayerMode): PlayerMode =
+    if (current == PlayerMode.MINI) PlayerMode.MINI else PlayerMode.FULLSCREEN
+
+/** While anything is drawn over the player HUD, it must not grab D-pad focus. */
+internal fun isPlayerHudInert(
+    showChannelList: Boolean,
+    showHistoryList: Boolean,
+    showCategoryBrowser: Boolean,
+    showSubtitleSearch: Boolean,
+    showLocalSubPicker: Boolean,
+    showFolderSubs: Boolean,
+    showSubFolderPicker: Boolean,
+    showOtherChannels: Boolean,
+    showArchive: Boolean,
+): Boolean = showChannelList || showHistoryList || showCategoryBrowser || showSubtitleSearch || showLocalSubPicker ||
+    showFolderSubs || showSubFolderPicker || showOtherChannels || showArchive
