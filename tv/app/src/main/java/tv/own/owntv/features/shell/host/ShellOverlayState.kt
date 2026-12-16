@@ -63,7 +63,7 @@ internal interface ShellHostScope {
     fun openPlaylistPicker()
 
     /** Where the shell's playlist pill is on screen, so the menu can redraw it above its scrim. */
-    fun updatePlaylistPillBounds(bounds: Rect)
+    fun updatePlaylistPillBounds(bounds: Rect?)
 
     /** [hooks] is asked on every use, so it must return the latest ones. Returns the call that unregisters. */
     fun registerNavigationHooks(hooks: () -> ShellNavigationHooks): () -> Unit
@@ -110,7 +110,7 @@ internal class ShellOverlayState(
         showPlaylistPicker = true
     }
 
-    override fun updatePlaylistPillBounds(bounds: Rect) {
+    override fun updatePlaylistPillBounds(bounds: Rect?) {
         playlistPillBounds = bounds
     }
 

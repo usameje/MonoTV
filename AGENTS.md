@@ -13,12 +13,22 @@ MonoTV is an IPTV player for Android TV / Fire TV (`tv/`) and phones (`mobile/`)
    - anything unclear or risky.
    Then stop and wait for the owner's "OK". Do not edit before that.
 4. **Edit only the planned files.** If you find you need another file, stop and ask.
-5. **Build and check:** after the edits, run the checks for what you touched:
+5. **Check only as much as the change needs:**
+   - Docs only: no build.
+   - Looks only (text, colours, spacing, sizes): one assembleDebug at the end of the task.
+   - Logic, focus, navigation: assembleDebug plus the related unit tests, once per finished part, not after every commit.
+   - core/, database, sync, player, backup: the full checks of every module that uses the change. Database migrations always need their test.
+   - Several small commits in a row: check once after the last one, unless a later commit depends on an uncertain one.
+   - Before a merge into main: once, on the last commit, assembleDebug, testDebugUnitTest and lintDebug for the touched modules. Add the release build and release lint when the change touches dependencies, build files, ProGuard/R8, the player or app startup.
+   - Never repeat a check that already passed on the same code.
+   - If a check fails twice for the same reason, stop and report.
+   A prompt may ask for more or less. Then the prompt wins.
+
+   The check commands per module:
    - `core/`: `./gradlew :core:testDebugUnitTest :player-core:testDebugUnitTest :core:verifyI18nLiterals` (inside `core/`)
    - `tv/`: `./gradlew assembleDebug testDebugUnitTest lintDebug` (inside `tv/`; `assembleDebug` already runs its `verifyI18nLiterals`)
    - `mobile/`: `./gradlew assembleDebug testDebugUnitTest lintDebug` (inside `mobile/`; same)
    - A change in `core/` (or `ui-shared/`, once it exists) must pass the checks of `core/` **and** both apps.
-   A step is not done until its build is green. If it fails twice in a row for the same reason, stop and report instead of trying more fixes.
 6. **Report and stop.** End with: what changed, `git diff --stat`, check results, what the owner should test on the device, and the commit message you suggest. Do not commit, push or tag unless the owner asks.
 
 ## Hard rules

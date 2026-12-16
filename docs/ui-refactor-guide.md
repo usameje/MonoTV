@@ -24,7 +24,7 @@ Borrow **patterns**, never **branding**: no Google logos, colours, fonts, icons 
 ## Design tokens (Task 08 creates them in `ui-shared/`)
 - **Colours:** come from the active theme only: `background`, `surface`, `surfaceVariant`, `accent`, `onBackground`, `onSurfaceMuted`. No hard-coded colours in screens. Both apps offer the same themes. (`brand/themes.json` is canonical for the 6 dark themes' `background` and `accent`; `MonoColors` in `ui-shared/` is the source for the derived dark surface/muted/error/scrim values and light-mode values.)
 - **Type:** Readex Pro for all UI text, one scale per form factor:
-  - TV, as `size/line height weight` in sp: `display 40/60 bold`, `title 24/30 bold` (hero and panel title, up to 2 lines), `heading 16/24 semibold` (row title), `body 14/21 light` (description), `label 14/21 medium` (tabs, clock), `meta 13/20 regular` (year, rating, duration, genre), `cardTitle 13/20 medium`, `button 14/21 semibold`. Set in `MonoTypography`, never in single components. Nothing on TV is below 13sp.
+  - TV, as `size/line height weight` in sp: `display 40/60 bold`, `title 24/30 bold` (hero and panel title, up to 2 lines), `heading 16/24 semibold` (row title), `body 14/21 light` (description), `label 14/21 medium` (tabs, clock), `meta 13/20 regular` (year, rating, duration, genre), `cardTitle 13/20 medium`, `button 14/21 semibold`, `clock 20/28 semibold` (the top bar's time). Set in `MonoTypography`, never in single components. Nothing on TV is below 13sp.
   - Mobile: `display 28`, `title 22`, `heading 18`, `body 16`, `label 14`.
 - **Radius:** `8 / 12 / 16 / 24 / pill` on both. Cards 16, buttons pill, dialogs and sheets 24.
 - **Spacing:** 4-point scale. Safe area: TV 48dp left/right and 27dp top/bottom (overscan); mobile 16dp side margins plus system insets (edge-to-edge).
@@ -50,11 +50,13 @@ Borrow **patterns**, never **branding**: no Google logos, colours, fonts, icons 
 - No focus traps; every screen is fully usable with the remote alone.
 
 ## TV top bar (`TabBar`)
-- Order: logo, **For you · Live · Movies · Series · Sports · Library** (Arabic: لك · مباشر · أفلام · مسلسلات · رياضة · المكتبة), then search, profile, weather and clock at the far end. Mirrored in RTL.
+- Order: logo, **For you · Live · Movies · Series · Sports · Library** (Arabic: لك · مباشر · أفلام · مسلسلات · رياضة · المكتبة), then search, profile and, at the far end, the clock with the weather under it. Mirrored in RTL.
 - No underline, no ring, no accent-coloured text. Tab widths and positions are the same in every state.
 - Selection follows focus: resting on a tab for about 300ms selects it, OK selects at once, passing quickly selects nothing. Leaving the bar downwards first selects the focused tab; coming back lands on the selected tab. Search and profile open only with OK and are never selected.
 - While the bar has focus only the focused item has a pill; otherwise the selected tab has a quiet `surfaceVariant` pill.
-- Weather and clock: `onSurfaceMuted`, label size, not focusable. When space is short the weather is hidden first. Weather off leaves no gap.
+- Clock and weather are one block of two lines, both ending at the bar's end edge (matched by their ink), centred with the tabs, not focusable, 20dp from the profile icon's pill. Line 1: the time, the `clock` style (20sp semibold, tabular figures), `onBackground`. Line 2: the weather icon (17dp), 5dp, the temperature and city ("7° Essen"; no city: the temperature), meta size, `onSurfaceMuted`; at most 120dp, the city ending in an ellipsis. 7dp of visible space between the lines.
+- The weather icon is an outline with a 1.6dp line, a little thinner than the search and profile icons, one for every condition (`WeatherOutlineIcon`).
+- The bar is the same height with and without weather. Weather off shows the time alone, centred. When space is short, the city is hidden first, then the second line, then the logo. The tabs never shrink.
 - The bar shows the time only; the date is shown in the EPG guide. Clock and weather have no colour setting of their own (the old one goes in Task 09).
 - **For you** is always there and cannot be hidden. Any other tab disappears only when all of its content is hidden. Library stays while Favourites is available. History is in Library.
 - There is no "Continue" or "Last channel" pill: Continue watching is a row in For you, and the remote shortcuts for it stay.

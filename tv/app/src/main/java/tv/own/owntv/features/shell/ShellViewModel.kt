@@ -276,6 +276,9 @@ class ShellViewModel(
     val visibleSections: StateFlow<Set<MainSection>> = navVisibility.visibleSections()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MainSection.allBrowse)
 
+    /** The top-tab shell's For you cannot be hidden, so a hidden Home stays open under it. */
+    var keepHomeOpen = false
+
     init {
         // v4.3.0 — if the section the user is viewing becomes hidden (in either mode), jump to the first
         // still-visible browse item; if every browse item is hidden, fall back to Settings (always pinned).
@@ -290,7 +293,8 @@ class ShellViewModel(
                     current == MainSection.SETTINGS ||
                     current == MainSection.SEARCH ||
                     current == MainSection.FILES ||
-                    current == MainSection.MORE
+                    current == MainSection.MORE ||
+                    (current == MainSection.HOME && keepHomeOpen)
                 ) {
                     return@onEach
                 }

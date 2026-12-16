@@ -64,7 +64,11 @@ fun StagePlaylistMenu(
     BackHandler { onDismiss() }
 
     Box(Modifier.fillMaxSize().background(StageColors.Scrim)) {
-        if (pillBounds != null) {
+        // A pill lower than the menu's usual top (above More, in the top-tab shell) keeps its place, and
+        // the menu opens under it.
+        val menuTop = 104.mpx
+        val pillIsLow = pillBounds != null && with(androidx.compose.ui.platform.LocalDensity.current) { pillBounds.top > menuTop.toPx() }
+        if (pillBounds != null && !pillIsLow) {
             val density = androidx.compose.ui.platform.LocalDensity.current
             with(density) {
                 tv.own.owntv.ui.stage.StagePill(
@@ -83,7 +87,11 @@ fun StagePlaylistMenu(
         tv.own.owntv.ui.stage.StageMenu(
             Modifier
                 .align(Alignment.TopEnd)
-                .padding(top = 104.mpx, end = 100.mpx, bottom = 24.mpx)
+                .padding(
+                    top = if (pillIsLow) with(androidx.compose.ui.platform.LocalDensity.current) { pillBounds!!.bottom.toDp() } + 12.mpx else menuTop,
+                    end = 100.mpx,
+                    bottom = 24.mpx,
+                )
                 .width(620.mpx)
                 .trapAllFocusExit()
                 .focusGroup(),
