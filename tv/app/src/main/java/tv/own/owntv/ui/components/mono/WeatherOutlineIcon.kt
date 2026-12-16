@@ -34,7 +34,7 @@ private fun weatherPath(symbol: String): String = when (symbol) {
     "fog" -> "M4 7h13M7 12h13M4 17h13"
     "drizzle" -> HIGH_CLOUD + "M8 18.5v.5M12 21v.5M16 18.5v.5"
     "rain" -> HIGH_CLOUD + "M8 18l-1.2 4M13 18l-1.2 4M18 18l-1.2 4"
-    "snow" -> HIGH_CLOUD + "M8 18.5h.1M12 18.5h.1M16 18.5h.1M10 22h.1M14 22h.1"
+    "snow" -> HIGH_CLOUD + "M12 16.2v6.6M9.1 17.85l5.8 3.3M9.1 21.15l5.8-3.3"
     "thunder" -> HIGH_CLOUD + "M13 16.5l-3 3h4l-3 3"
     else -> CLOUD
 }

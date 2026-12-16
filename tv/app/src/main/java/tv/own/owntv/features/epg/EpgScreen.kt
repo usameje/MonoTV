@@ -566,7 +566,7 @@ fun EpgScreen(
                 modifier = Modifier.padding(start = 16.mpx, end = 14.mpx),
             )
             StageTool(
-                text = null, icon = OwnTVIcon.CALENDAR, value = guideDayLabel(viewDay), trailingIcon = OwnTVIcon.CHEVRON_DOWN,
+                text = null, icon = OwnTVIcon.CALENDAR, value = guideHeaderDay(viewDay), trailingIcon = OwnTVIcon.CHEVRON_DOWN,
                 onClick = { returnTo = { runCatching { dayTool.requestFocus() } }; dayOpen = true },
                 modifier = Modifier.focusRequester(dayTool),
             )
@@ -1032,4 +1032,13 @@ private fun GuideKeyHints(cellMode: Boolean) {
         )
     }
     tv.own.owntv.ui.stage.StageKeyHints(hints)
+}
+
+/** The day chip's text. The top-tab shell's bar has no date, so there today carries it. */
+@Composable
+private fun guideHeaderDay(day: Long): String {
+    val label = guideDayLabel(day)
+    val formatDay = tv.own.owntv.ui.format.rememberBestDateFormatter("EEEdMMM")
+    if (tv.own.owntv.features.shell.LocalShellTop.current == null || day != localMidnight(System.currentTimeMillis())) return label
+    return label + stringResource(R.string.content_epg_bits_separator) + formatDay(day)
 }
