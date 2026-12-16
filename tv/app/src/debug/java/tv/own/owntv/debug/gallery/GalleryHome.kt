@@ -63,7 +63,13 @@ internal fun GalleryTabBar(
 
 /** The sample home page: the bar, the hero and the rows. */
 @Composable
-internal fun GalleryHome(art: GalleryImages, rtl: Boolean, controls: @Composable () -> Unit) {
+internal fun GalleryHome(
+    art: GalleryImages,
+    rtl: Boolean,
+    /** False to see the next row take an empty Continue watching's place. */
+    watching: Boolean,
+    controls: @Composable () -> Unit,
+) {
     var tab by rememberSaveable { mutableStateOf(0) }
     val state = remember { HeroPageState() }
     LaunchedEffect(state) {
@@ -90,7 +96,7 @@ internal fun GalleryHome(art: GalleryImages, rtl: Boolean, controls: @Composable
             )
         },
     ) {
-        row("continue") {
+        row("continue", visible = watching && stills.isNotEmpty()) {
             ContentRow(
                 title = if (rtl) "متابعة المشاهدة" else "Continue watching",
                 items = stills,
@@ -160,7 +166,7 @@ internal fun GalleryHome(art: GalleryImages, rtl: Boolean, controls: @Composable
                 )
             }
         }
-        row("controls", controls)
+        row("controls", content = controls)
     }
 }
 

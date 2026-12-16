@@ -16,7 +16,7 @@ class HeroScrimContrastTest {
             for (dark in listOf(true, false)) {
                 val colors = MonoPalettes.of(theme, dark)
                 val worst = if (dark) Color.White else Color.Black
-                for ((place, scrim) in listOf("top bar" to HeroScrim.TOP, "text" to HeroScrim.SIDE)) {
+                for ((place, scrim) in listOf("top bar" to HeroScrim.TOP, "text" to HeroScrim.SIDE, "row" to HeroScrim.BOTTOM)) {
                     val under = colors.background.copy(alpha = scrim).compositeOver(worst)
                     for ((name, text) in listOf("onBackground" to colors.onBackground, "muted" to colors.onSurfaceMuted)) {
                         val ratio = contrast(text, under)

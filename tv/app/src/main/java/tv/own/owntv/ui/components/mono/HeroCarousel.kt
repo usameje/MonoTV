@@ -19,13 +19,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -33,7 +29,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -100,16 +95,21 @@ fun HeroCarousel(
     }
     val spacing = MonoThemeTokens.spacing
     val layout = LocalHeroLayout.current
-    val tight = layout.browseTextBottom < layout.featuredTextBottom
     Box(modifier) {
         BackdropHero(
             rested ?: pages[slide],
-            footerHeight = heroFooterHeight(),
-            textBottom = (if (state.browsing) layout.browseTextBottom else layout.featuredTextBottom).dp,
+            textBottom = (if (state.browsing) layout.textBottomBrowse else layout.textBottomFeatured).dp,
+            rowTop = layout.rowTop.dp,
             titleLines = layout.titleLines,
             descriptionLines = layout.descriptionLines,
+            showProgress = state.browsing,
         ) { shown ->
-            BrowseFade(state) {
+            BrowseFade(
+                state,
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = spacing.tvSafeHorizontal, bottom = layout.buttonsBottom.dp),
+            ) {
                 Row(
                     Modifier
                         // Focus coming from the bar or a row lands on Play, not on the nearer button.
@@ -118,48 +118,37 @@ fun HeroCarousel(
                         .focusGroup(),
                     horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                 ) {
+                    // A hidden row lies behind the buttons, where a search downwards would not look.
+                    val down = if (layout.rowHiddenWhenFeatured) {
+                        Modifier.focusProperties { down = state.firstRow }
+                    } else {
+                        Modifier
+                    }
                     PillButton(
                         playLabel,
                         { onPlay(shown) },
-                        Modifier.focusRequester(state.play).turnsSlide(toEnd = false),
+                        down.focusRequester(state.play).turnsSlide(toEnd = false),
                         primary = true,
                     )
-                    PillButton(detailsLabel, { onDetails(shown) }, Modifier.turnsSlide(toEnd = true))
+                    PillButton(detailsLabel, { onDetails(shown) }, down.turnsSlide(toEnd = true))
                 }
-            }
-            val progress = shown.progress
-            if (state.browsing && progress != null) {
-                // With no room for the buttons' height under the text, the bar goes to the bottom.
-                HeroProgress(progress, if (tight) Modifier.align(Alignment.BottomStart) else Modifier)
             }
         }
         if (pages.size > 1) {
+            // Level with the middle of the buttons, at the far end.
+            val buttonHeight = with(LocalDensity.current) {
+                MonoThemeTokens.typography.button.lineHeight.toDp()
+            } + spacing.sm * 2
             BrowseFade(
                 state,
-                Modifier.align(Alignment.BottomEnd).padding(end = spacing.tvSafeHorizontal, bottom = spacing.lg),
-            ) { Dots(pages.size, slide) }
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = spacing.tvSafeHorizontal, bottom = layout.buttonsBottom.dp),
+            ) {
+                Box(Modifier.height(buttonHeight), contentAlignment = Alignment.Center) { Dots(pages.size, slide) }
+            }
         }
     }
-}
-
-/** A pill button's height at the current font size. */
-@Composable
-internal fun heroFooterHeight(): Dp = with(LocalDensity.current) {
-    MonoThemeTokens.typography.label.lineHeight.toDp()
-} + MonoThemeTokens.spacing.sm * 2
-
-@Composable
-private fun HeroProgress(progress: Float, modifier: Modifier) {
-    val colors = MonoThemeTokens.colors
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Box(
-        modifier.width(240.dp).height(HERO_PROGRESS_HEIGHT).drawBehind {
-            val radius = CornerRadius(size.height / 2f)
-            drawRoundRect(colors.surfaceVariant, cornerRadius = radius)
-            val done = size.width * progress.coerceIn(0f, 1f)
-            drawRoundRect(colors.accent, Offset(if (rtl) size.width - done else 0f, 0f), Size(done, size.height), radius)
-        },
-    )
 }
 
 /** Small dots, the current one a short accent pill. Not focusable. */

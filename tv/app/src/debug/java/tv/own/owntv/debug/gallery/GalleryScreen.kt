@@ -43,6 +43,7 @@ fun GalleryScreen(start: GalleryStart = GalleryStart()) {
     var dark by rememberSaveable { mutableStateOf(start.dark) }
     var rtl by rememberSaveable { mutableStateOf(start.rtl) }
     var page by rememberSaveable { mutableStateOf(start.state) }
+    var watching by rememberSaveable { mutableStateOf(true) }
     val context = LocalContext.current
     val images by produceState<GalleryImages?>(null) {
         value = withContext(Dispatchers.Default) { generateGalleryImages(context) }
@@ -61,6 +62,9 @@ fun GalleryScreen(start: GalleryStart = GalleryStart()) {
                         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                     ) {
                         item(key = "page") { PillButton("States page", { page = GalleryState.LOADING }) }
+                        item(key = "watching") {
+                            PillButton(if (watching) "Continue: on" else "Continue: off", { watching = !watching })
+                        }
                         item(key = "dark") { PillButton(if (dark) "Dark" else "Light", { dark = !dark }) }
                         item(key = "direction") { PillButton(if (rtl) "RTL" else "LTR", { rtl = !rtl }) }
                         items(MonoThemeId.entries, key = { it.slug }) { id ->
@@ -70,7 +74,7 @@ fun GalleryScreen(start: GalleryStart = GalleryStart()) {
                 }
                 val state = page
                 if (state == null) {
-                    GalleryHome(art, rtl, controls)
+                    GalleryHome(art, rtl, watching, controls)
                 } else {
                     BackHandler { page = null }
                     GalleryStates(art, rtl, state) { page = it }

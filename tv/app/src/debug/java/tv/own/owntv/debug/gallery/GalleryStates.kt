@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -34,17 +34,13 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.EmptyState
 import tv.own.owntv.ui.components.mono.ErrorState
 import tv.own.owntv.ui.components.mono.HeroSkeleton
-import tv.own.owntv.ui.components.mono.LandscapeSkeleton
 import tv.own.owntv.ui.components.mono.PosterCard
-import tv.own.owntv.ui.components.mono.RowSkeleton
-import tv.own.owntv.ui.components.mono.rememberHeroLayout
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** The full-screen states of gallery page 2, in the order left and right step through them. */
@@ -85,15 +81,11 @@ internal fun GalleryStates(art: GalleryImages, rtl: Boolean, state: GalleryState
     val still = Modifier.focusRequester(content).focusable()
 
     if (state == GalleryState.LOADING) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val layout = rememberHeroLayout(maxHeight)
-            Column(switching.fillMaxSize()) {
-                HeroSkeleton(Modifier.height(layout.featured.dp))
+        Box(Modifier.fillMaxSize()) {
+            Box(switching.fillMaxSize()) {
+                HeroSkeleton()
                 // Focus sits below the bar, so that Up can leave it.
-                Column(still.fillMaxWidth().weight(1f)) {
-                    RowSkeleton(5) { LandscapeSkeleton() }
-                    RowSkeleton(5) { LandscapeSkeleton() }
-                }
+                Box(still.align(Alignment.BottomStart).fillMaxWidth().fillMaxHeight(0.3f))
             }
             Box(Modifier.padding(top = spacing.tvSafeVertical)) {
                 GalleryTabBar(rtl, tab, { tab = it }, selectedTab)

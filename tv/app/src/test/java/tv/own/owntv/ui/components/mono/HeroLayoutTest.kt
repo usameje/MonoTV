@@ -24,12 +24,15 @@ class HeroLayoutTest {
             heading = line(MonoType.Tv.heading.lineHeight.value),
             title = line(MonoType.Tv.title.lineHeight.value),
             body = line(MonoType.Tv.body.lineHeight.value),
-            label = line(MonoType.Tv.label.lineHeight.value),
+            meta = line(MonoType.Tv.meta.lineHeight.value),
+            cardTitle = line(MonoType.Tv.cardTitle.lineHeight.value),
+            button = line(MonoType.Tv.button.lineHeight.value),
+            tab = line(MonoType.Tv.label.lineHeight.value),
         )
     }
 
     @Test
-    fun focusedRowAndPanelTextFitAtEverySetting() {
+    fun rowAndTextFitAtEverySetting() {
         for (zoom in zooms) {
             for (font in fonts) {
                 val at = "zoom $zoom, font $font"
@@ -37,21 +40,37 @@ class HeroLayoutTest {
                 val lines = lines(zoom, font)
                 val layout = heroLayout(screen, lines)
                 val text = heroTextHeight(lines, layout.titleLines, layout.descriptionLines)
+                val button = lines.button + spacing.sm.value * 2
+                val e = 0.01f
 
-                assertTrue("$at: focused card", layout.panel + focusedRowHeight(lines) <= screen + 0.01f)
-                assertTrue("$at: panel text top", layout.panel - layout.browseTextBottom - text >= spacing.sm.value - 0.01f)
-                // The progress bar sits under the text.
                 assertTrue(
-                    "$at: progress bar",
-                    layout.browseTextBottom >= spacing.md.value + HERO_PROGRESS_HEIGHT.value,
+                    "$at: focused card and space under it",
+                    layout.rowTop + focusedRowHeight(lines) + spacing.xl.value <= screen + e,
                 )
-                val bar = spacing.tvSafeVertical.value + lines.label + spacing.sm.value * 2
-                assertTrue("$at: featured text under the bar", layout.featured - layout.featuredTextBottom - text >= bar)
-                assertTrue("$at: featured height", layout.featured <= screen)
-                if (layout.nextRowPeeks) {
-                    val next = spacing.rowGap.value + lines.heading + spacing.md.value + NEXT_ROW_PEEK.value
-                    assertTrue("$at: next row", layout.panel + focusedRowHeight(lines) + next <= screen + 0.01f)
+                // Featured: bar, text, buttons, in that order, without touching.
+                assertTrue(
+                    "$at: text under the bar",
+                    screen - layout.textBottomFeatured - text >= heroBarHeight(lines) + spacing.sm.value - e,
+                )
+                assertEquals(
+                    at,
+                    spacing.ml.value,
+                    layout.textBottomFeatured - layout.buttonsBottom - button,
+                    e,
+                )
+                if (!layout.rowHiddenWhenFeatured) {
+                    assertTrue(
+                        "$at: buttons to row title",
+                        screen - layout.buttonsBottom <= layout.rowTop - spacing.xxl.value + e,
+                    )
+                    assertEquals(at, layout.textBottomFeatured, layout.textBottomBrowse, e)
                 }
+                // Browse: text and progress bar above the row.
+                assertTrue("$at: browse text top", screen - layout.textBottomBrowse - text >= spacing.sm.value - e)
+                assertTrue(
+                    "$at: progress above the row",
+                    screen - layout.textBottomBrowse + spacing.sm.value + HERO_PROGRESS_HEIGHT.value <= layout.rowTop + e,
+                )
             }
         }
     }
@@ -59,12 +78,9 @@ class HeroLayoutTest {
     @Test
     fun theDefaultKeepsEverything() {
         val layout = layout(UiZoom.DEFAULT, UiFontScale.DEFAULT)
-        // Half the screen, less what rounding lines to pixels takes from the next row's peek.
-        assertEquals(300f, layout.panel, 2f)
         assertEquals(2, layout.titleLines)
         assertEquals(2, layout.descriptionLines)
-        assertTrue(layout.nextRowPeeks)
-        assertEquals(layout.featuredTextBottom, layout.browseTextBottom, 0.01f)
+        assertTrue(!layout.rowHiddenWhenFeatured)
     }
 
     /** Smallest, default and largest of both. */
@@ -78,7 +94,7 @@ class HeroLayoutTest {
             listOf(
                 "50/60 4", "50/100 4", "50/140 4",
                 "90/60 4", "90/100 4", "90/140 3",
-                "150/60 1", "150/100 1", "150/140 0",
+                "150/60 0", "150/100 0", "150/140 0",
             ),
             got,
         )
@@ -92,13 +108,14 @@ class HeroLayoutTest {
 
     private fun layout(zoom: Int, font: Int) = heroLayout(screen(zoom), lines(zoom, font))
 
-    /** 4: everything. 3 and 2: a shorter description. 1: no next row. 0: a one-line title too. */
+    /** 4: everything. 3 and 2: a shorter description. 1: a one-line title. 0: no row when featured. */
     private fun step(layout: HeroLayout) = when {
-        layout.titleLines == 1 -> 0
-        !layout.nextRowPeeks -> 1
+        layout.rowHiddenWhenFeatured -> 0
+        layout.titleLines == 1 -> 1
         else -> 2 + layout.descriptionLines
     }
 
     private fun assertDescending(steps: List<Int>, at: String) =
         assertEquals(at, steps.sortedDescending(), steps)
+
 }

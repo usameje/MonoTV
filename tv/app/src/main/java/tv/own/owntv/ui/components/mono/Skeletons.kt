@@ -1,6 +1,10 @@
 package tv.own.owntv.ui.components.mono
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.Row
@@ -73,27 +77,44 @@ fun RowSkeleton(count: Int, modifier: Modifier = Modifier, card: @Composable () 
     }
 }
 
-/** The hero's text and buttons while they load, where they will be. Give it the panel's height. */
+/** The hero's text and buttons while they load, where they will be. It fills the screen. */
 @Composable
 fun HeroSkeleton(modifier: Modifier = Modifier) {
     val spacing = MonoThemeTokens.spacing
-    val footer = heroFooterHeight()
-    Box(modifier.fillMaxWidth()) {
+    val type = MonoThemeTokens.typography
+    val density = LocalDensity.current
+    fun height(style: TextStyle) = with(density) { style.lineHeight.toDp() }
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val layout = rememberHeroLayout(maxHeight)
+        val width = heroTextWidth(maxWidth)
+        val button = height(type.button) + spacing.sm * 2
+
+        @Composable
+        fun Line(style: TextStyle, fraction: Float) {
+            Box(Modifier.height(height(style)), Alignment.CenterStart) { Bone(width * fraction, spacing.md) }
+        }
         Column(
             Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = spacing.tvSafeHorizontal, bottom = spacing.md)
-                .width(HERO_TEXT_WIDTH),
-            verticalArrangement = Arrangement.spacedBy(spacing.md),
+                .padding(start = spacing.tvSafeHorizontal, bottom = layout.textBottomFeatured.dp),
         ) {
-            Bone(HERO_TEXT_WIDTH * 0.7f, spacing.xxl)
-            Bone(HERO_TEXT_WIDTH * 0.35f, spacing.lg)
-            Bone(HERO_TEXT_WIDTH, spacing.lg)
-            Bone(HERO_TEXT_WIDTH * 0.8f, spacing.lg)
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                Bone(spacing.xxl * 3, footer, MonoThemeTokens.shapes.pill)
-                Bone(spacing.xxl * 3, footer, MonoThemeTokens.shapes.pill)
-            }
+            repeat(layout.titleLines) { Line(type.title, if (it == 0) 0.8f else 0.5f) }
+            Spacer(Modifier.height(spacing.sm))
+            Line(type.meta, 0.4f)
+            if (layout.descriptionLines > 0) Spacer(Modifier.height(spacing.md))
+            repeat(layout.descriptionLines) { Line(type.body, if (it == 0) 1f else 0.7f) }
+        }
+        Row(
+            Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = spacing.tvSafeHorizontal, bottom = layout.buttonsBottom.dp),
+            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+        ) {
+            Bone(spacing.xxl * 3, button, MonoThemeTokens.shapes.pill)
+            Bone(spacing.xxl * 3, button, MonoThemeTokens.shapes.pill)
+        }
+        if (!layout.rowHiddenWhenFeatured) {
+            RowSkeleton(5, Modifier.padding(top = layout.rowTop.dp)) { LandscapeSkeleton() }
         }
     }
 }

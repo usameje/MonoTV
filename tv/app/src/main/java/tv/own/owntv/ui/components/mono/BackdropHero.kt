@@ -1,6 +1,17 @@
 package tv.own.owntv.ui.components.mono
 
 import androidx.compose.animation.core.Animatable
+import tv.own.owntv.ui.shared.format.westernDigits
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.coroutineScope
+import androidx.compose.ui.unit.min
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,7 +42,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -50,8 +60,12 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.animationsOn
 import tv.own.owntv.ui.theme.ownTvTween
 
-private const val FADE_MS = 300
-internal val HERO_TEXT_WIDTH = 440.dp
+private const val IMAGE_FADE_MS = 250
+
+/** Half of a text change: out, then in. */
+private const val TEXT_FADE_MS = 125
+private val TEXT_MAX_WIDTH = 440.dp
+private const val TEXT_SCREEN_FRACTION = 0.45f
 
 /**
  * How much of the page colour lies over the picture where text sits on it. `HeroScrimContrastTest` holds
@@ -63,7 +77,13 @@ internal object HeroScrim {
 
     /** Behind the title and the lines under it. */
     const val SIDE = 0.90f
+
+    /** Behind the row's title and the card titles. */
+    const val BOTTOM = 0.88f
 }
+
+/** The text column: at most 45% of the screen's width. */
+internal fun heroTextWidth(screen: Dp): Dp = min(TEXT_MAX_WIDTH, screen * TEXT_SCREEN_FRACTION)
 
 /** What the hero shows: one title's, or one channel's, artwork and facts. */
 @Immutable
@@ -81,110 +101,146 @@ data class HeroContent(
     val progress: Float? = null,
 )
 
+/** A backdrop, or the lack of one. */
+private data class Picture(val image: Any?)
+
 /**
- * One title over its backdrop, which fades into the page at the bottom and behind the text.
+ * The full screen behind a home page: a title's backdrop with, over it, the title's name, facts and
+ * description, ending [textBottom] above the lower edge.
  *
- * A new [content] crossfades in, picture and words together, once its picture has loaded. No more than two
- * pictures are held, each decoded at the size it is drawn. [footer] sits under the text, does not fade
- * with it, and is given what is on screen at that moment. The text ends [textBottom] above the lower edge.
+ * A new [content] shows once its picture has loaded. The pictures crossfade; the words fade out before
+ * the new ones fade in, so the two are never on screen together. No more than two pictures are held,
+ * each decoded at screen size. [rowTop] is where the row under the text begins, for the bottom gradient.
+ * [footer] is given what is on screen at that moment.
  */
 @Composable
 fun BackdropHero(
     content: HeroContent,
-    footerHeight: Dp,
     textBottom: Dp,
+    rowTop: Dp,
     titleLines: Int,
     descriptionLines: Int,
     modifier: Modifier = Modifier,
+    showProgress: Boolean = false,
     footer: @Composable BoxScope.(shown: HeroContent) -> Unit = {},
 ) {
+    val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    var shown by remember { mutableStateOf(content) }
-    var incoming by remember { mutableStateOf<HeroContent?>(null) }
-    var loaded by remember { mutableStateOf<HeroContent?>(null) }
-    val fade = remember { Animatable(0f) }
+    var picture by remember { mutableStateOf(Picture(content.backdrop)) }
+    var incoming by remember { mutableStateOf<Picture?>(null) }
+    var loaded by remember { mutableStateOf<Picture?>(null) }
+    var words by remember { mutableStateOf(content) }
+    val pictureAlpha = remember { Animatable(0f) }
+    val wordsAlpha = remember { Animatable(1f) }
     val animate = animationsOn
-    val spec = ownTvTween<Float>(FADE_MS)
+    val pictureFade = ownTvTween<Float>(IMAGE_FADE_MS)
+    val wordsFade = ownTvTween<Float>(TEXT_FADE_MS)
     LaunchedEffect(content) {
-        if (content == shown) {
+        val next = Picture(content.backdrop)
+        if (next == picture) {
             incoming = null
-            return@LaunchedEffect
+        } else {
+            pictureAlpha.snapTo(0f)
+            loaded = null
+            incoming = next
+            if (next.image != null) snapshotFlow { loaded }.first { it == next }
         }
-        fade.snapTo(0f)
-        loaded = null
-        incoming = content
-        if (content.backdrop != null) snapshotFlow { loaded }.first { it == content }
-        if (animate) fade.animateTo(1f, spec)
-        shown = content
-        incoming = null
+        coroutineScope {
+            if (incoming != null) {
+                launch {
+                    if (animate) pictureAlpha.animateTo(1f, pictureFade)
+                    picture = next
+                    incoming = null
+                }
+            }
+            if (words != content) {
+                if (animate) wordsAlpha.animateTo(0f, wordsFade)
+                words = content
+            }
+            if (animate) wordsAlpha.animateTo(1f, wordsFade) else wordsAlpha.snapTo(1f)
+        }
     }
-    Box(modifier.fillMaxWidth()) {
-        listOfNotNull(shown, incoming).distinct().forEach { layer ->
+    // Alpha on each drawing, not on a buffer of the node's size: Arabic reaches below the last line.
+    val fading = Modifier.graphicsLayer {
+        alpha = wordsAlpha.value
+        compositingStrategy = CompositingStrategy.ModulateAlpha
+    }
+    BoxWithConstraints(modifier.fillMaxSize().background(colors.background)) {
+        val textWidth = heroTextWidth(maxWidth)
+        listOfNotNull(picture, incoming).distinct().forEach { layer ->
             key(layer) {
-                HeroLayer(
-                    layer,
-                    textBottom = textBottom,
-                    titleLines = titleLines,
-                    descriptionLines = descriptionLines,
-                    barBottom = spacing.tvSafeVertical + footerHeight,
-                    onLoaded = { loaded = layer },
-                    // Each layer is opaque, so one fading in over the other is a crossfade.
-                    modifier = Modifier.graphicsLayer { alpha = if (layer == shown) 1f else fade.value },
-                )
+                // Opaque, so one fading in over the other is a crossfade.
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .graphicsLayer { alpha = if (layer == picture) 1f else pictureAlpha.value }
+                        .background(colors.background),
+                ) {
+                    if (layer.image != null) {
+                        Backdrop(layer.image, colors.background, textWidth, rowTop) { loaded = layer }
+                    }
+                }
             }
         }
-        Box(
+        HeroText(
+            words,
+            titleLines,
+            descriptionLines,
             Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = spacing.tvSafeHorizontal, bottom = spacing.md)
-                .height(footerHeight),
-            contentAlignment = Alignment.CenterStart,
-        ) { footer(shown) }
+                .padding(start = spacing.tvSafeHorizontal, bottom = textBottom)
+                .width(textWidth)
+                .then(fading),
+        )
+        val progress = words.progress
+        if (showProgress && progress != null) {
+            HeroProgress(
+                progress,
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = spacing.tvSafeHorizontal, bottom = textBottom - spacing.sm - HERO_PROGRESS_HEIGHT)
+                    .then(fading),
+            )
+        }
+        footer(words)
     }
 }
 
 @Composable
-private fun HeroLayer(
-    content: HeroContent,
-    textBottom: Dp,
-    titleLines: Int,
-    descriptionLines: Int,
-    barBottom: Dp,
-    onLoaded: () -> Unit,
-    modifier: Modifier,
-) {
+private fun HeroText(content: HeroContent, titleLines: Int, descriptionLines: Int, modifier: Modifier) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val typography = MonoThemeTokens.typography
-    Box(modifier.fillMaxSize().background(colors.background)) {
-        if (content.backdrop != null) Backdrop(content.backdrop, colors.background, barBottom, onLoaded)
-        Column(
-            Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = spacing.tvSafeHorizontal, bottom = textBottom)
-                .width(HERO_TEXT_WIDTH),
-        ) {
-            // Medium: above 500 this font's ellipsis on a cut Arabic line is measured too narrow and
-            // loses dots.
+    Column(modifier) {
+        MonoText(content.title, style = typography.title, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(spacing.sm))
+        MetadataLine(content)
+        if (descriptionLines > 0) {
+            Spacer(Modifier.height(spacing.md))
             MonoText(
-                content.title,
-                style = typography.title.copy(fontWeight = FontWeight.Medium),
-                maxLines = titleLines,
+                content.description.orEmpty(),
+                style = typography.body,
+                color = colors.onSurfaceMuted,
+                maxLines = descriptionLines,
+                minLines = descriptionLines,
                 overflow = TextOverflow.Ellipsis,
             )
-            MetadataLine(content)
-            if (descriptionLines > 0) {
-                Spacer(Modifier.height(spacing.xs))
-                MonoText(
-                    content.description.orEmpty(),
-                    style = typography.body,
-                    maxLines = descriptionLines,
-                    minLines = descriptionLines,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
         }
     }
+}
+
+@Composable
+private fun HeroProgress(progress: Float, modifier: Modifier) {
+    val colors = MonoThemeTokens.colors
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Box(
+        modifier.width(240.dp).height(HERO_PROGRESS_HEIGHT).drawBehind {
+            val radius = CornerRadius(size.height / 2f)
+            drawRoundRect(colors.surfaceVariant, cornerRadius = radius)
+            val done = size.width * progress.coerceIn(0f, 1f)
+            drawRoundRect(colors.accent, Offset(if (rtl) size.width - done else 0f, 0f), Size(done, size.height), radius)
+        },
+    )
 }
 
 /** "2025 · IMDb 8.9 · 1h 52m · Drama", with only the parts there are. */
@@ -192,7 +248,7 @@ private fun HeroLayer(
 private fun MetadataLine(content: HeroContent) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    val style = MonoThemeTokens.typography.label.copy(fontWeight = FontWeight.Normal)
+    val style = MonoThemeTokens.typography.meta
     val dot = stringResource(R.string.content_epg_bits_separator).trim()
     val rated = content.year != null || content.rating != null
     // Parts, not one string, so that each keeps its own direction.
@@ -201,15 +257,16 @@ private fun MetadataLine(content: HeroContent) {
         RatingLabel(content.year, content.rating, content.ratingSource)
         content.details.forEachIndexed { index, detail ->
             if (rated || index > 0) MonoText(dot, style = style, color = colors.onSurfaceMuted, maxLines = 1)
-            MonoText(detail, style = style, color = colors.onSurfaceMuted, maxLines = 1)
+            MonoText(detail.westernDigits(), style = style, color = colors.onSurfaceMuted, maxLines = 1)
         }
     }
 }
 
-/** The picture, with the page colour laid over it where words sit on it and where it ends. */
+/** The picture, with the page colour laid softly over its text side and its lower part. */
 @Composable
-private fun Backdrop(image: Any, page: Color, barBottom: Dp, onLoaded: () -> Unit) {
+private fun Backdrop(image: Any, page: Color, textWidth: Dp, rowTop: Dp, onLoaded: () -> Unit) {
     val context = LocalContext.current
+    val safe = MonoThemeTokens.spacing.tvSafeHorizontal
     val request = remember(image, context) {
         ImageRequest.Builder(context)
             .data(image)
@@ -227,40 +284,32 @@ private fun Backdrop(image: Any, page: Color, barBottom: Dp, onLoaded: () -> Uni
         onError = { onLoaded() },
         modifier = Modifier.fillMaxSize().drawWithCache {
             val rtl = layoutDirection == LayoutDirection.Rtl
-            val textEnd = ((HERO_TEXT_WIDTH + 48.dp).toPx() / size.width).coerceAtMost(1f)
+            val textEnd = ((safe + textWidth).toPx() / size.width).coerceAtMost(1f)
             // The fade takes what is left of the width when a high UI Zoom leaves little.
-            val step = ((1f - textEnd) / 4f).coerceAtMost(0.10f)
+            val step = ((1f - textEnd) / 4f).coerceAtMost(0.08f)
             // Eased out: a straight ramp shows a line where it ends.
             val side = Brush.horizontalGradient(
-                0f to page.copy(alpha = 0.96f),
+                0f to page.copy(alpha = 0.95f),
                 textEnd to page.copy(alpha = HeroScrim.SIDE),
-                textEnd + step * 1 to page.copy(alpha = 0.62f),
+                textEnd + step to page.copy(alpha = 0.62f),
                 textEnd + step * 2 to page.copy(alpha = 0.32f),
                 textEnd + step * 3 to page.copy(alpha = 0.10f),
                 textEnd + step * 4 to page.copy(alpha = 0f),
                 startX = if (rtl) size.width else 0f,
                 endX = if (rtl) 0f else size.width,
             )
-            // Full strength down to the bar's lower edge, however much of the picture that is.
-            val bar = (barBottom.toPx() / size.height).coerceAtMost(0.7f)
-            val top = Brush.verticalGradient(
-                0f to page.copy(alpha = 0.92f),
-                bar to page.copy(alpha = HeroScrim.TOP),
-                bar + 0.08f to page.copy(alpha = 0.55f),
-                bar + 0.16f to page.copy(alpha = 0.20f),
-                bar + 0.24f to page.copy(alpha = 0f),
-            )
+            // Full strength from the row's title down.
+            val row = (rowTop.toPx() / size.height).coerceIn(0.25f, 0.9f)
             val bottom = Brush.verticalGradient(
-                0.50f to page.copy(alpha = 0f),
-                0.65f to page.copy(alpha = 0.18f),
-                0.78f to page.copy(alpha = 0.50f),
-                0.90f to page.copy(alpha = 0.85f),
-                1f to page,
+                row - 0.22f to page.copy(alpha = 0f),
+                row - 0.14f to page.copy(alpha = 0.25f),
+                row - 0.07f to page.copy(alpha = 0.62f),
+                row to page.copy(alpha = HeroScrim.BOTTOM),
+                1f to page.copy(alpha = 0.95f),
             )
             onDrawWithContent {
                 drawContent()
                 drawRect(side)
-                drawRect(top)
                 drawRect(bottom)
             }
         },
