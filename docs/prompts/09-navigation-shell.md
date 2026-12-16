@@ -18,17 +18,18 @@ The task is done in two parts. The **Tasks**, **Navigation map** and **Verificat
 - The bar's far end is one block of two lines, the time over the weather, as in `docs/ui-refactor-guide.md`.
 
 ### 09b — the rest
-- Favourites and History in Library (Library then stays when Downloads and Files are hidden).
+- Favourites and History in Library (Library then stays when Downloads and Files are hidden). Library's pills are Favourites, History, Downloads, Files; the last one used is kept while the app runs.
 - The profile page: profile picker, playlist switch, Settings and the rest of More.
 - Hidden-section rules in full.
 - The date in the EPG guide.
-- Remove the clock colour setting.
-- Remember the last tab per profile.
-- The "New interface" setting for release builds.
+- No room kept under the bar for the old clock and pills.
+- The clock colour setting is removed with the old shell, in the cutover task (16).
+- The "New interface" setting for release builds comes after the new Home screen.
+- "Remember the last tab" is dropped: the startup setting already decides where the app opens.
 - The now-playing pill inside the top bar, as described below.
 
 ## Tasks
-1. **Switch:** add `useNewUi` to settings (DataStore, default `false`) and a "New interface" toggle in the current Settings screen. Switching restarts into the chosen UI cleanly.
+1. **Switch:** add `useNewUi` to settings (DataStore, default `false`) and a "New interface" toggle in the current Settings screen. Switching restarts into the chosen UI cleanly. (After the new Home screen; see the split.)
 2. **Shell:** when on, the app opens `MonoShell` (package `tv.own.owntv.features.shell.mono`) instead of `OwnTVShell`:
    - Top bar: `TabBar` as built in Task 08c and described in the UI guide: logo, **For you · Live · Movies · Series · Sports · Library**, search, profile, weather, clock. There is no settings icon.
    - Content below the tabs hosts the **existing** screens with their existing ViewModels. They are restyled later, one per task.
@@ -36,7 +37,7 @@ The task is done in two parts. The **Tasks**, **Navigation map** and **Verificat
    - Clock and weather come from the existing `LocalClockWeather` and the current settings.
    - Hidden sections: the current app can hide menu sections (chosen by the user, or by what the playlist has: `MainSection.staticVisible` / `dynamicVisible`). **For you is always visible**: if Home is hidden today, ignore that. Every other tab disappears only when all of its content is hidden: Live = `LIVE_TV` + `EPG`; Sports = `SPORTS`; Movies = `MOVIES`; Series = `SERIES`; Library = `DOWNLOADS` + `FILES` + Favourites + History. Favourites has no hide switch, so Library stays.
    - The bar shows the time only. Show the date in the EPG guide.
-   - Remove the clock colour setting.
+   - The clock colour setting goes with the old shell, in the cutover task (16).
    - No "Continue / Last channel" pill: Continue watching is a row in For you.
    - Reuse `ShellViewModel` and the shell's pending-request / playback handling; do not copy them.
 
@@ -120,7 +121,7 @@ Stalker and Jellyfin still exist during Task 09. They stay reachable through the
 | Clock | Top bar, far end |
 | Weather | Top bar, beside the clock |
 | Date | EPG guide |
-| Clock colour setting | Removed in this task |
+| Clock colour setting | Removed with the old shell (task 16) |
 
 ### Now-playing pill (`AudioNowPlayingBar`)
 Shown only while audio is playing.
@@ -132,7 +133,6 @@ Phone navigation, including where Sports goes, is decided in Task 18. Nothing ch
 
 3. **Navigation rules** from the guide: Up from the top row of a tab focuses the tab bar (on For you, the hero's Play button first); search and profile are reached by moving along the bar; Back closes overlays, then goes from a row to the selected tab, then to the previous tab, then to For you; Back on For you asks before exiting.
 4. **Profiles:** the profile icon opens a page with the profile picker (restyled with the new components), the playlist switch, Settings and the rest of More.
-5. Remember the last tab per profile.
 
 ## Verification
 - With the switch off, the current dock shell works exactly as before. With it on, every feature the dock offered is still reachable.
