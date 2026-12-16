@@ -14,6 +14,8 @@ The task is done in two parts. The **Tasks**, **Navigation map** and **Verificat
 - Profile icon opens the existing More screen, with the playlist switch above it.
 - Back from a tab's bar goes straight to For you; there is no "previous tab" step.
 - No mockup: the `TabBar` of Task 08c is the approved design.
+- Focus rule for the bar: its items accept focus only while the bar has it, while the user is on it by intent (Back, the chrome hook, app start, a tab chosen there) or while Up moves focus (`barMayTakeFocus`). When a page is swapped or still loading, focus waits unseen in the content, so Android cannot drop it on the bar.
+- The bar's far end is one block of two lines, the time over the weather, as in `docs/ui-refactor-guide.md`.
 
 ### 09b — the rest
 - Favourites and History in Library (Library then stays when Downloads and Files are hidden).
