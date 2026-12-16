@@ -41,6 +41,7 @@ import tv.own.owntv.features.profiles.ProfilesViewModel
 import tv.own.owntv.features.setup.Onboarding
 import tv.own.owntv.features.shell.OwnTVShell
 import tv.own.owntv.features.shell.ShellViewModel
+import tv.own.owntv.features.shell.mono.MonoShell
 import tv.own.owntv.ui.theme.BlurredBackdrop
 import tv.own.owntv.ui.theme.LocalBackground
 import tv.own.owntv.ui.theme.LocalBlurredBackdrop
@@ -271,6 +272,9 @@ open class MainActivity : ComponentActivity() {
             }
 
             val viewModel: ShellViewModel = koinViewModel()
+            // Debug builds' "New navigation (preview)"; always false in a release.
+            val newNavigation = tv.own.owntv.debug.mono.MonoNavSwitch.isOn(this@MainActivity)
+            viewModel.keepHomeOpen = newNavigation
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
             val accent by viewModel.accent.collectAsStateWithLifecycle()
             val customAccent by viewModel.customAccent.collectAsStateWithLifecycle()
@@ -501,28 +505,53 @@ open class MainActivity : ComponentActivity() {
                                 sourceSummary = sourceSummary,
                                 onSelectPlaylist = viewModel::setActivePlaylist,
                             ) {
-                            OwnTVShell(
-                                host = this,
-                                selectedSection = selectedSection,
-                                visibleSections = visibleSections,
-                                onSelectSection = viewModel::selectSection,
-                                themeMode = themeMode,
-                                uiZoomPercent = uiZoomPercent,
-                                onSetZoom = viewModel::setUiZoom,
-                                fontCustomization = fontCustomization,
-                                onSetFontCustomization = viewModel::setFontCustomization,
-                                avatarId = avatarId,
-                                avatarPath = avatarPath,
-                                profileName = profileName,
-                                playlists = playlists,
-                                activePlaylistId = activePlaylistId,
-                                weatherInfo = weather,
-                                weatherFahrenheit = weatherFahrenheit,
-                                activeProfileId = activeProfileId,
-                                isOffline = !isOnline,
-                                onSwitchProfile = switchProfile,
-                                modifier = Modifier.fillMaxSize(),
-                            )
+                            if (newNavigation) {
+                                MonoShell(
+                                    host = this,
+                                    selectedSection = selectedSection,
+                                    visibleSections = visibleSections,
+                                    onSelectSection = viewModel::selectSection,
+                                    themeMode = themeMode,
+                                    uiZoomPercent = uiZoomPercent,
+                                    onSetZoom = viewModel::setUiZoom,
+                                    fontCustomization = fontCustomization,
+                                    onSetFontCustomization = viewModel::setFontCustomization,
+                                    avatarId = avatarId,
+                                    avatarPath = avatarPath,
+                                    profileName = profileName,
+                                    playlists = playlists,
+                                    activePlaylistId = activePlaylistId,
+                                    weatherInfo = weather,
+                                    weatherFahrenheit = weatherFahrenheit,
+                                    activeProfileId = activeProfileId,
+                                    isOffline = !isOnline,
+                                    onSwitchProfile = switchProfile,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            } else {
+                                OwnTVShell(
+                                    host = this,
+                                    selectedSection = selectedSection,
+                                    visibleSections = visibleSections,
+                                    onSelectSection = viewModel::selectSection,
+                                    themeMode = themeMode,
+                                    uiZoomPercent = uiZoomPercent,
+                                    onSetZoom = viewModel::setUiZoom,
+                                    fontCustomization = fontCustomization,
+                                    onSetFontCustomization = viewModel::setFontCustomization,
+                                    avatarId = avatarId,
+                                    avatarPath = avatarPath,
+                                    profileName = profileName,
+                                    playlists = playlists,
+                                    activePlaylistId = activePlaylistId,
+                                    weatherInfo = weather,
+                                    weatherFahrenheit = weatherFahrenheit,
+                                    activeProfileId = activeProfileId,
+                                    isOffline = !isOnline,
+                                    onSwitchProfile = switchProfile,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
                             }
                             }
                             // No unexpected combination of asynchronous state may fall through to

@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import tv.own.owntv.debug.gallery.DebugGalleryRow
+import tv.own.owntv.debug.mono.DebugNavigationRow
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -51,5 +52,6 @@ fun DeveloperScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             modifier = Modifier.focusRequester(firstFocus),
         )
         DebugGalleryRow()
+        DebugNavigationRow()
     }
 }
