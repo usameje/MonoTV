@@ -47,3 +47,12 @@ A debug-only "Component gallery" screen in `tv/` (More → Developer) showing ev
 - Gallery tested on the Fire TV: focus visible on every component, smooth scrolling in rows.
 - Screenshots in `docs/design/after/08-gallery-*.png`.
 - When the last step of this task is done, tell the owner Task `08c` is ready to be marked `✅ منجز` in `ROADMAP.md`.
+
+## Design round after the first TV test
+Where this differs from the steps above, this wins. The full rules are under "TV home page" in `docs/ui-refactor-guide.md`.
+- One row per screen; the backdrop fills the screen.
+- Smaller type set in `MonoTypography`: title 24sp bold, description 14sp light, metadata 13sp, row title 16sp, card title 13sp, tabs and buttons 14sp.
+- More space in the hero; old and new panel text never on screen together.
+- Western digits, the device's clock format, alignment by layout direction.
+- Gallery backdrops are CC0 photos (`docs/design/gallery-photos.md`).
+- 08c stays not done until the owner confirms.

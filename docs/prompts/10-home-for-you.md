@@ -17,6 +17,9 @@ The current TV Home (`features/home`: `HomeScreen`, `HomePager`, `HomeViewModel`
    - One row per favourite genre the profile watches most (max 2)
 3. Every row ends with "See all", which opens the matching browse screen (Task 12) or the Live tab.
 
+## Layout rules (from 08c; see "TV home page" in the UI guide)
+One row per screen over a full-screen backdrop, the same row position in featured and browse mode, Continue watching first. When it is empty, pass `visible = false` so the next row takes its place. Do not set text sizes or spacing in the screen: they come from the shared tokens.
+
 ## What the info panel can show today
 | Card | Backdrop | Description | Missing |
 |---|---|---|---|

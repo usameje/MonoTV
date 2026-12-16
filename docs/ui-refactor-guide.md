@@ -24,7 +24,7 @@ Borrow **patterns**, never **branding**: no Google logos, colours, fonts, icons 
 ## Design tokens (Task 08 creates them in `ui-shared/`)
 - **Colours:** come from the active theme only: `background`, `surface`, `surfaceVariant`, `accent`, `onBackground`, `onSurfaceMuted`. No hard-coded colours in screens. Both apps offer the same themes. (`brand/themes.json` is canonical for the 6 dark themes' `background` and `accent`; `MonoColors` in `ui-shared/` is the source for the derived dark surface/muted/error/scrim values and light-mode values.)
 - **Type:** Readex Pro for all UI text, one scale per form factor:
-  - TV (10-foot, body never below 16sp): `display 40`, `title 28`, `heading 22`, `body 18`, `label 16`.
+  - TV, as `size/line height weight` in sp: `display 40/60 bold`, `title 24/30 bold` (hero and panel title, up to 2 lines), `heading 16/24 semibold` (row title), `body 14/21 light` (description), `label 14/21 medium` (tabs, clock), `meta 13/20 regular` (year, rating, duration, genre), `cardTitle 13/20 medium`, `button 14/21 semibold`. Set in `MonoTypography`, never in single components. Nothing on TV is below 13sp.
   - Mobile: `display 28`, `title 22`, `heading 18`, `body 16`, `label 14`.
 - **Radius:** `8 / 12 / 16 / 24 / pill` on both. Cards 16, buttons pill, dialogs and sheets 24.
 - **Spacing:** 4-point scale. Safe area: TV 48dp left/right and 27dp top/bottom (overscan); mobile 16dp side margins plus system insets (edge-to-edge).
@@ -61,17 +61,31 @@ Borrow **patterns**, never **branding**: no Google logos, colours, fonts, icons 
 - Multiview has no entry of its own in Live: it stays in the channel menu.
 
 ## TV home page (`HeroPage`, `HeroCarousel`)
-The backdrop starts at the top of the screen and fades into the page at the bottom and on the text side.
-- **Featured mode** (focus in the bar or on the hero buttons): 5–7 slides, crossfade, every 8 seconds, looping. No advance while a button has focus, in the background or with animations off. One press past the last button or before the first shows the next or previous slide, focus on Play. Dots are not focusable; one slide has none.
-- **Browse mode** (focus in a row): bar, dots and buttons fade out and the hero becomes the focused card's info panel: title (2 lines), year · rating · duration · genre (only what exists), 2 lines of description. Channels: name, programme, times, progress. Continue watching: also time left. No backdrop: plain page.
-- The panel is about half the screen and its height does not change while browsing. The focused row sits directly under it; rows never go behind the text. The featured hero also holds the bar and buttons, so it may reach a little lower, pushing the rows down until one takes focus.
-- The focused card and its title are always fully visible, and panel text is never clipped (`HeroLayout`). When UI Zoom or font size leaves little space: the description goes to one line, then none, then the next row stops showing, and last the title keeps to one line.
+These replace any earlier rule about a next row that is partly visible, or a hero of half the screen.
+
+**One row per screen.**
+- Featured mode (focus in the bar or on the hero buttons): the bar, the hero and the first row (Continue watching; if it is empty, the next row that has something). Nothing of another row shows.
+- Browse mode (focus in the row): the info panel and only the focused row. Down replaces it with the next row in a short, smooth move, Up brings the previous one back. The row is at the same place in both modes.
+- Up from the first row goes to Play; Back from a row goes to the selected tab.
+
+**Backdrop.** It fills the whole screen behind the bar, text and row, the same in both modes. One soft gradient on the text side and one at the bottom; the rest stays clear and sharp. The bar has its own short shade, which fades away with it. Mirrored in RTL. At most 2 decoded pictures, at screen size.
+
+**Featured mode.** 5–7 slides, every 8 seconds, looping. No advance while a button has focus, in the background or with animations off. One press past the last button or before the first shows the next or previous slide, focus on Play. Dots are not focusable; one slide has none.
+
+**Panel.** Title (up to 2 lines), year · rating · duration · genre (only what exists), 2 lines of description in `onSurfaceMuted`, at most 45% of the screen wide. Channels: name, programme, times, progress. Continue watching: also time left. No backdrop: plain page. It changes after focus rests for about 300ms: the old text fades out completely, then the new fades in (about 250ms together); the pictures may crossfade.
+
+**Spacing** (tokens): title–metadata `sm` 8, metadata–description `md` 12, description–buttons `ml` 20, buttons–row title at least `xxl` 32, row title–cards `md` 12, at least `xl` 24 free at the bottom. Spare height goes between the bar and the title.
+
+**Little room** (large UI Zoom or font; `HeroLayout`): the focused card and its title are always fully visible and no text is cut in half. The description goes to one line, then none, then the title to one line. If hero and row still do not fit together, featured mode hides the row until it takes focus.
+
+**Text.** Western digits in every language (`westernDigits`), clock and programme times through `formatClock` with the device's 12/24-hour setting. Alignment follows the layout direction, not the text's language (`MonoText`).
 
 ## Performance budget (from the 04a report)
 - 60fps while holding a D-pad arrow on the weakest supported device (the Xiaomi Fire TV).
 - No live blur, no `RenderEffect`, no animated shadows. Use a static backdrop image with a gradient scrim instead.
 - The TV info panel changes after focus has rested for about 300ms; moving quickly changes nothing. Other backdrop and metadata updates are debounced 150–250ms.
 - At most 2 decoded backdrops, each no larger than the screen. A panel change recomposes no row.
+- The gradients are drawn over the picture; no blur and no scaled-up patch.
 - Images are decoded at the exact card size; no crossfade while scrolling fast.
 - Lazy rows and grids always have stable `key`s and `contentType`.
 - No trailer autoplay, no video previews in rows.
@@ -88,7 +102,7 @@ The backdrop starts at the top of the screen and fades into the page at the bott
 - Home movie and series rows use `LandscapeCard` (16:9). `PosterCard` (2:3) is for the Movies, Series and Search grids.
 - Under a card in a home row there is only the title, on one line; it does not scroll, because the info panel shows it in full. Year and rating are in the panel. Grids have no panel, so they keep title, year, rating and the scrolling title.
 - A title with only a portrait poster: the whole poster, uncropped, at the start side on `surfaceVariant`, the title beside it (up to 3 lines) and no second title under the card. No picture at all: only the title on `surfaceVariant`. Card and row height stay the same.
-- 24dp from the end of one row to the next row's title, on every page (`MonoSpacing.rowGap`).
+- On pages that show several rows at once, 24dp from the end of one row to the next row's title (`MonoSpacing.rowGap`). The TV home page shows one row per screen.
 
 ## Design gate
 Tasks marked 🎨 need an approved mockup in `docs/design/<task-number>-<screen>.png` (TV) or `docs/design/<task-number>-<screen>-mobile.png` (mobile), or `.pdf`. Mobile tasks may also follow the approved TV mockup of the same screen plus the Mobile adaptation rules above when no mobile mockup exists. Match its layout, sizes and spacing. If something in the mockup is impossible or would break the performance budget, stop and report it instead of improvising.
