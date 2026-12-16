@@ -868,8 +868,6 @@
 1	technical	app/src/main/java/tv/own/owntv/features/shell/host/ShellPlayerOverlay.kt	·
 1	log	app/src/main/java/tv/own/owntv/features/shell/host/ShellStartup.kt	startup-settled
 3	technical	app/src/main/java/tv/own/owntv/features/shell/mono/MonoShell.kt	\0
-1	preference-key	app/src/main/java/tv/own/owntv/features/shell/mono/MonoShell.kt	library
-1	preference-key	app/src/main/java/tv/own/owntv/features/shell/mono/MonoShell.kt	mono_nav
 1	performance	app/src/main/java/tv/own/owntv/features/shell/mono/MonoShell.kt	shell-composed
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt	${scoreText(m.sport, m.home?.score)} – ${scoreText(m.sport, m.away?.score)}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt	${sportEmoji(s)} ${bySport[s].orEmpty().size}
@@ -1523,6 +1521,7 @@
 3	technical	app/src/main/java/tv/own/owntv/ui/components/mono/TabBar.kt	tnum
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/TabBar.kt	…
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/WeatherOutlineIcon.kt	M11 3.9A8.5 8.5 0 1 0 20.1 13A6.75 6.75 0 0 1 11 3.9z
+1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/WeatherOutlineIcon.kt	M12 16.2v6.6M9.1 17.85l5.8 3.3M9.1 21.15l5.8-3.3
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/WeatherOutlineIcon.kt	M12.8 8.6A4 4 0 1 1 19.6 12.4M16.5 1.5v1M22.5 8.5h-1M21 3.8l-.7.7
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/WeatherOutlineIcon.kt	M13 16.5l-3 3h4l-3 3
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/WeatherOutlineIcon.kt	M16 2.2A5 5 0 1 0 22 9A4.2 4.2 0 0 1 16 2.2z
@@ -1532,7 +1531,6 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/WeatherOutlineIcon.kt	M7 14.5A4 4 0 1 1 8.14 6.66A6.5 6.5 0 1 1 14.5 14.5z
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/WeatherOutlineIcon.kt	M7 18.5A4 4 0 1 1 8.14 10.66A6.5 6.5 0 1 1 14.5 18.5z
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/WeatherOutlineIcon.kt	M7.5 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0zM12 2v1.5M12 20.5V22M4.9 4.9L6 6M18 18l1.1 1.1
-1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/WeatherOutlineIcon.kt	M8 18.5h.1M12 18.5h.1M16 18.5h.1M10 22h.1M14 22h.1
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/WeatherOutlineIcon.kt	M8 18.5v.5M12 21v.5M16 18.5v.5
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/WeatherOutlineIcon.kt	M8 18l-1.2 4M13 18l-1.2 4M18 18l-1.2 4
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/WeatherOutlineIcon.kt	clearNight

@@ -42,9 +42,9 @@ class MonoNavRulesTest {
     }
 
     @Test
-    fun `all tabs show when nothing is hidden, and For you stays when everything is`() {
+    fun `all tabs show when nothing is hidden, For you and Library stay when everything is`() {
         assertEquals(MonoTab.entries.toList(), monoTabs(all))
-        assertEquals(listOf(MonoTab.FOR_YOU), monoTabs(emptySet()))
+        assertEquals(listOf(MonoTab.FOR_YOU, MonoTab.LIBRARY), monoTabs(emptySet()))
     }
 
     @Test

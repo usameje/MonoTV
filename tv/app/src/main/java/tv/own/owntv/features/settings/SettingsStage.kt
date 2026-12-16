@@ -293,10 +293,10 @@ fun StageSettingsPage(
                     onActivate = onSearchActivate,
                 )
             }
-            val rowsTop = if (toolbar != null) 300.mpx else 210.mpx
+            val rowsTop = belowShellTop(if (toolbar != null) 300.mpx else 210.mpx, 128.mpx)
             if (toolbar != null) {
                 Row(
-                    Modifier.padding(start = w * 50, top = 210.mpx).width(w * 1060).height(84.mpx).padding(horizontal = 6.mpx),
+                    Modifier.padding(start = w * 50, top = belowShellTop(210.mpx, 128.mpx)).width(w * 1060).height(84.mpx).padding(horizontal = 6.mpx),
                     horizontalArrangement = Arrangement.spacedBy(8.mpx),
                     verticalAlignment = Alignment.CenterVertically,
                     content = toolbar,
@@ -322,9 +322,9 @@ fun StageSettingsPage(
             if (help != null || panelTop != null || editor != null) {
                 Column(
                     Modifier
-                        .padding(start = w * 1160, top = 240.mpx)
+                        .padding(start = w * 1160, top = belowShellTop(240.mpx, 128.mpx))
                         .width(w * 696)
-                        .heightIn(max = maxHeight - 280.mpx)
+                        .heightIn(max = maxHeight - belowShellTop(280.mpx, 128.mpx))
                         .stageGlass(30.mpx)
                         .padding(26.mpx),
                 ) {

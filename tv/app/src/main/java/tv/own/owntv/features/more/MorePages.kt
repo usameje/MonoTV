@@ -576,6 +576,7 @@ internal fun HistoryPage(
                         RowAction(stringResource(R.string.settings_customize_remove), OwnTVIcon.CLOSE) {
                             // The removed row takes its focus with it: the next one takes over.
                             val i = rows.indexOf(e)
+                            followed = null
                             vm.removeHistory(e)
                             (rows.getOrNull(i + 1) ?: rows.getOrNull(i - 1))?.let { n -> runCatching { focusOf(n.id).requestFocus() } }
                         },

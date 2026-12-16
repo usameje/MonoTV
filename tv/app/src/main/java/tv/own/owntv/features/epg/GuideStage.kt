@@ -628,13 +628,19 @@ internal fun GuideDayMenu(days: List<Long>, currentDay: Long, onPick: (Long) -> 
     }
 }
 
-/** "Today", "Tomorrow", "Yesterday", else the weekday and date ("Thu 2 Oct"). [day] is local midnight. */
+/**
+ * "Today", "Tomorrow", "Yesterday", else the weekday and date ("Thu 2 Oct"). [day] is local midnight.
+ * [dateToday] adds the date to today, for the top-tab shell, whose bar has none.
+ */
 @Composable
-internal fun guideDayLabel(day: Long): String {
+internal fun guideDayLabel(day: Long, dateToday: Boolean = false): String {
     val today = localMidnight(System.currentTimeMillis())
     val formatDay = tv.own.owntv.ui.format.rememberBestDateFormatter("EEEdMMM")
     return when ((day - today) / DAY_MS_APPROX) {
-        0L -> stringResource(R.string.content_epg_today)
+        0L -> {
+            val name = stringResource(R.string.content_epg_today)
+            if (dateToday) name + stringResource(R.string.content_epg_bits_separator) + formatDay(day) else name
+        }
         1L -> stringResource(R.string.content_epg_tomorrow)
         -1L -> stringResource(R.string.content_epg_yesterday)
         else -> formatDay(day)
