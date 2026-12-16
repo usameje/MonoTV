@@ -116,5 +116,5 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | البند | الحالة |
 | :--- | :-: |
 | Every 4–6 months: run the builds with `--warning-mode all`, write a short report of deprecations (Gradle 10 features, `allNetworks`, library warnings) and fix the worthwhile ones in small steps. | ⬜ غير منجز |
-| CI: skip `ci.yml` runs when only `docs/**` or `*.md` files change (`paths-ignore`). | ⬜ غير منجز |
+| CI: skip `ci.yml` runs when only `docs/**` or `*.md` files change (`paths-ignore`). — Done, together with faster releases. Note: the first real release is the first test of the publish step. | ✅ منجز |
 | Backup file: rename `owntv-backup.own` to a MonoTV name, while still reading old `owntv-backup` files. | ⬜ غير منجز |
