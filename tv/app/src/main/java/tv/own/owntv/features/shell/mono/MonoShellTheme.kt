@@ -43,6 +43,7 @@ internal fun MonoShellTheme(content: @Composable () -> Unit) {
             meta = meta.copy(fontFamily = font),
             cardTitle = cardTitle.copy(fontFamily = font),
             button = button.copy(fontFamily = font),
+            clock = clock.copy(fontFamily = font),
         )
     }
     MonoTheme(MonoFormFactor.TV, darkTheme = !light) {

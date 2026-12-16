@@ -58,7 +58,6 @@ import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.features.shell.ShellContent
 import tv.own.owntv.features.shell.ShellContentEffects
 import tv.own.owntv.features.shell.components.SolidAmbientBackdrop
-import tv.own.owntv.features.shell.components.WeatherConditionIcon
 import tv.own.owntv.features.shell.host.BackAction
 import tv.own.owntv.features.shell.host.ShellHostScope
 import tv.own.owntv.features.shell.host.ShellNavigationHooks
@@ -69,6 +68,7 @@ import tv.own.owntv.ui.components.mono.PillButton
 import tv.own.owntv.ui.components.mono.TabBar
 import tv.own.owntv.ui.components.mono.TabBarIcon
 import tv.own.owntv.ui.components.mono.TabBarWeather
+import tv.own.owntv.ui.components.mono.WeatherOutlineIcon
 import tv.own.owntv.ui.shared.format.formatClock
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -348,7 +348,9 @@ internal fun MonoShell(
                     val weather = rememberUpdatedState(
                         weatherInfo?.let { info ->
                             val degrees = if (weatherFahrenheit) (info.temperatureC * 9 / 5 + 32).toInt() else info.temperatureC.toInt()
-                            val art: @Composable (Modifier) -> Unit = remember(info) { { WeatherConditionIcon(info, it) } }
+                            val art: @Composable (Modifier) -> Unit = remember(info) {
+                                { WeatherOutlineIcon(info.symbolKey(), MonoThemeTokens.colors.onSurfaceMuted, it) }
+                            }
                             TabBarWeather(
                                 icon = OwnTVIcon.SUN,
                                 temperature = stringResource(R.string.common_weather_degrees_city, degrees, "").trim().westernDigits(),

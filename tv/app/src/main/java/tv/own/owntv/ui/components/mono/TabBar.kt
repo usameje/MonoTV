@@ -1,5 +1,9 @@
 package tv.own.owntv.ui.components.mono
 
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.text.TextPaint
+import android.text.TextUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusGroup
@@ -11,7 +15,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,6 +30,11 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.platform.LocalFontFamilyResolver
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -48,9 +56,13 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 private const val SELECT_DELAY_MS = 300L
 private val LOGO_WIDTH = 96.dp
 private val ICON_SIZE = 24.dp
-private val WEATHER_ICON_SIZE = 16.dp
+private val WEATHER_ICON_SIZE = 15.dp
+private val SYMBOL_GAP = 5.dp
 private val WEATHER_MAX_WIDTH = 120.dp
-private val LINE_GAP = 2.dp
+
+/** The space seen between the time and the line under it. */
+private val INK_GAP = 3.dp
+private val FIGURE = Regex("\\d")
 
 /**
  * The weather shown under the clock: [temperatureAndCity] is null when there is no city. [art], when
@@ -124,6 +136,10 @@ fun TabBar(
         }
     }
     val mayFocus by rememberUpdatedState(focusable)
+    val clockStyle = MonoThemeTokens.typography.clock.copy(fontFeatureSettings = "tnum")
+    val lineStyle = MonoThemeTokens.typography.meta.copy(fontFeatureSettings = "tnum")
+    val timePaint = rememberInkPaint(clockStyle)
+    val linePaint = rememberInkPaint(lineStyle)
     val down = Modifier.focusProperties {
         canFocus = mayFocus()
         if (downTarget != null) this.down = downTarget
@@ -182,41 +198,65 @@ fun TabBar(
                 IconItem(OwnTVIcon.PERSON, profileLabel, onProfile, landing(TabBarIcon.PROFILE))
             }
             // The clock and the weather, one block of two lines. Each part reads its own value.
-            Box { BarText(clock) }
-            Box { WeatherLine(weather, withCity = true) }
-            Box { WeatherLine(weather, withCity = false) }
-            // Never placed: the second line's height, so the bar is as tall without weather as with it.
-            MonoText("0", style = MonoThemeTokens.typography.meta, maxLines = 1)
+            Box { ClockText(clock, clockStyle) }
+            Box { WeatherSymbol(weather) }
+            Box { WeatherText(weather, lineStyle, withCity = true) }
+            Box { WeatherText(weather, lineStyle, withCity = false) }
         },
     ) { measurables, constraints ->
-        val items = measurables.map { it.measure(Constraints()) }
-        val logo = items[0]
-        val pills = items[1]
-        val icons = items[2]
-        val time = items[3]
-        val full = items[4]
-        val short = items[5]
-        val line = items[6]
-        val gap = spacing.md.roundToPx()
-        val logoGap = spacing.lg.roundToPx()
-        val lineGap = LINE_GAP.roundToPx()
+        val logo = measurables[0].measure(Constraints())
+        val pills = measurables[1].measure(Constraints())
+        val icons = measurables[2].measure(Constraints())
+        val time = measurables[3].measure(Constraints())
+        val symbol = measurables[4].measure(Constraints())
+        val symbolGap = SYMBOL_GAP.roundToPx()
+        val textRoom = Constraints(maxWidth = (WEATHER_MAX_WIDTH - WEATHER_ICON_SIZE - SYMBOL_GAP).roundToPx())
+        val full = measurables[5].measure(textRoom)
+        val short = measurables[6].measure(textRoom)
+        fun lineWidth(text: androidx.compose.ui.layout.Placeable) =
+            if (text.width > 0) symbol.width + symbolGap + text.width else 0
 
+        val gap = spacing.md.roundToPx()
+        val blockGap = spacing.ml.roundToPx()
+        val logoGap = spacing.lg.roundToPx()
         val end = fitBarEnd(
             available = constraints.maxWidth,
-            fixed = pills.width + gap + icons.width + gap,
+            fixed = pills.width + gap + icons.width + blockGap,
             logo = logo.width + logoGap,
             time = time.width,
-            withCity = full.width,
-            withoutCity = short.width,
+            withCity = lineWidth(full),
+            withoutCity = lineWidth(short),
         )
         val second = when (end.weather) {
             BarWeather.WITH_CITY -> full
             BarWeather.WITHOUT_CITY -> short
             BarWeather.NONE -> null
         }?.takeIf { it.width > 0 }
-        val blockWidth = maxOf(time.width, second?.width ?: 0)
-        val secondHeight = maxOf(line.height, full.height, short.height)
-        val height = maxOf(logo.height, pills.height, icons.height, time.height + lineGap + secondHeight)
+        val blockWidth = maxOf(time.width, second?.let(::lineWidth) ?: 0)
+        // The block is no taller than a pill, so the bar is as tall without weather as with it.
+        val height = maxOf(logo.height, pills.height, icons.height)
+
+        // What is drawn, as opposed to the line boxes: the lines are spaced and aligned by their ink, so
+        // the fonts' own leading does not part them and nothing is cut.
+        val timeText = clock()
+        val timeInk = timePaint.ink(timeText, clockStyle.fontSize.toPx())
+        val value = weather()
+        val lineText = value?.let { if (end.weather == BarWeather.WITH_CITY) it.temperatureAndCity ?: it.temperature else it.temperature }
+        val lineSize = lineStyle.fontSize.toPx()
+        val cut = second != null && lineText != null && linePaint.width(lineText, lineSize) > textRoom.maxWidth
+        // A cut line can end short of its box; the difference moves it to the edge.
+        val shown = if (cut) {
+            TextUtils.ellipsize(lineText, TextPaint(linePaint), textRoom.maxWidth.toFloat(), TextUtils.TruncateAt.END).toString()
+        } else {
+            lineText.orEmpty()
+        }
+        val slack = if (cut && second != null) (second.width - linePaint.width(shown, lineSize)).toInt().coerceAtLeast(0) else 0
+        val lineInk = linePaint.ink(if (cut) "\u2026" else shown, lineSize)
+        val lineTall = linePaint.ink(lineText.orEmpty(), lineSize)
+        val rtl = layoutDirection == LayoutDirection.Rtl
+
+        // How far the line box has to move towards the end for its ink to meet the edge.
+        fun InkBox.endInset() = if (rtl) left else right
 
         layout(constraints.maxWidth, height) {
             // Relative placing mirrors the bar in right-to-left layouts.
@@ -227,14 +267,21 @@ fun TabBar(
                 start = logo.width + logoGap
             }
             pills.at(start)
-            if (second == null) {
-                time.at(constraints.maxWidth - time.width)
-            } else {
-                val top = (height - time.height - lineGap - second.height) / 2
-                time.placeRelative(constraints.maxWidth - time.width, top)
-                second.placeRelative(constraints.maxWidth - second.width, top + time.height + lineGap)
+            icons.at(constraints.maxWidth - blockWidth - blockGap - icons.width)
+
+            val timeTall = timeInk.bottom - timeInk.top
+            val between = INK_GAP.roundToPx()
+            val blockTall = if (second == null) timeTall else timeTall + between + (lineTall.bottom - lineTall.top)
+            val timeBaseline = (height - blockTall) / 2 - timeInk.top
+            time.placeRelative(constraints.maxWidth - time.width + timeInk.endInset(), timeBaseline - time[FirstBaseline])
+            if (second != null) {
+                val baseline = timeBaseline + timeInk.bottom + between - lineTall.top
+                val x = constraints.maxWidth - second.width + slack + lineInk.endInset()
+                second.placeRelative(x, baseline - second[FirstBaseline])
+                // Centred on the figures, not on the line box.
+                val figures = linePaint.ink("0", lineSize)
+                symbol.placeRelative(x - symbolGap - symbol.width, baseline + (figures.top + figures.bottom - symbol.height) / 2)
             }
-            icons.at(constraints.maxWidth - blockWidth - gap - icons.width)
         }
     }
 }
@@ -257,38 +304,65 @@ internal fun fitBarEnd(available: Int, fixed: Int, logo: Int, time: Int, withCit
     }
 }
 
-/** The clock. Its own scope, so a new time redraws this text alone. */
-@Composable
-private fun BarText(text: () -> String) {
-    MonoText(
-        text(),
-        // Tabular figures, so the minute changing moves nothing beside it.
-        style = MonoThemeTokens.typography.label.copy(fontFeatureSettings = "tnum"),
-        color = MonoThemeTokens.colors.onBackground,
-        maxLines = 1,
-    )
+/** The box of a line's drawn pixels, from its start and its baseline. */
+private class InkBox(val top: Int, val bottom: Int, val left: Int, val right: Int)
+
+/**
+ * Where [text] is inked at [size] pixels; [InkBox.right] is the space left after its last letter. Figures are
+ * measured as zeros, which they are all as wide and as tall as, so a new minute moves nothing.
+ */
+private fun Paint.ink(text: String, size: Float): InkBox {
+    textSize = size
+    val steady = text.replace(FIGURE, "0")
+    val bounds = android.graphics.Rect()
+    getTextBounds(steady, 0, steady.length, bounds)
+    val after = (measureText(steady) - bounds.right).toInt().coerceAtLeast(0)
+    return InkBox(bounds.top, bounds.bottom, bounds.left.coerceAtLeast(0), after)
 }
 
-/** The second line: the symbol and the temperature, with the city when [withCity]. Nothing without weather. */
+private fun Paint.width(text: String, size: Float): Float {
+    textSize = size
+    return measureText(text)
+}
+
+/** A paint that sets [style]'s letters as the text on screen does, to measure them. */
 @Composable
-private fun WeatherLine(weather: () -> TabBarWeather?, withCity: Boolean) {
+private fun rememberInkPaint(style: TextStyle): Paint {
+    val face by LocalFontFamilyResolver.current.resolve(style.fontFamily, style.fontWeight ?: FontWeight.Normal)
+    return remember(face) {
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = face as? Typeface
+            fontFeatureSettings = "tnum"
+        }
+    }
+}
+
+/** The time. Its own scope, so a new time redraws this text alone. */
+@Composable
+private fun ClockText(text: () -> String, style: TextStyle) {
+    MonoText(text(), style = style, color = MonoThemeTokens.colors.onBackground, maxLines = 1)
+}
+
+/** The symbol before the temperature. Nothing without weather. */
+@Composable
+private fun WeatherSymbol(weather: () -> TabBarWeather?) {
     val value = weather() ?: return
     val color = MonoThemeTokens.colors.onSurfaceMuted
-    Row(
-        Modifier.widthIn(max = WEATHER_MAX_WIDTH),
-        horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        value.art?.invoke(Modifier.size(WEATHER_ICON_SIZE))
-            ?: OwnTVIcon(value.icon, color, Modifier.size(WEATHER_ICON_SIZE))
-        MonoText(
-            if (withCity) value.temperatureAndCity ?: value.temperature else value.temperature,
-            style = MonoThemeTokens.typography.meta.copy(fontFeatureSettings = "tnum"),
-            color = color,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
+    value.art?.invoke(Modifier.size(WEATHER_ICON_SIZE))
+        ?: OwnTVIcon(value.icon, color, Modifier.size(WEATHER_ICON_SIZE))
+}
+
+/** The temperature, with the city when [withCity]. Nothing without weather. */
+@Composable
+private fun WeatherText(weather: () -> TabBarWeather?, style: TextStyle, withCity: Boolean) {
+    val value = weather() ?: return
+    MonoText(
+        if (withCity) value.temperatureAndCity ?: value.temperature else value.temperature,
+        style = style,
+        color = MonoThemeTokens.colors.onSurfaceMuted,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable

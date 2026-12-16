@@ -47,6 +47,8 @@ data class MonoTypography(
     val meta: TextStyle,
     val cardTitle: TextStyle,
     val button: TextStyle,
+    /** The time in the top bar. */
+    val clock: TextStyle,
 )
 
 private fun style(weight: FontWeight, size: Int, line: Int) = TextStyle(
@@ -74,6 +76,7 @@ object MonoType {
         meta = style(FontWeight.Normal, 13, 20),
         cardTitle = style(FontWeight.Medium, 13, 20),
         button = style(FontWeight.SemiBold, 14, 21),
+        clock = style(FontWeight.SemiBold, 20, 28),
     )
 
     val Mobile = MonoTypography(
@@ -85,5 +88,6 @@ object MonoType {
         meta = style(FontWeight.Normal, 14, 22),
         cardTitle = style(FontWeight.Medium, 14, 22),
         button = style(FontWeight.SemiBold, 14, 22),
+        clock = style(FontWeight.SemiBold, 20, 30),
     )
 }

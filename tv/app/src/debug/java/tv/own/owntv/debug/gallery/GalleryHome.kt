@@ -27,6 +27,8 @@ import tv.own.owntv.ui.components.mono.LandscapeCard
 import tv.own.owntv.ui.components.mono.SeeAll
 import tv.own.owntv.ui.components.mono.TabBar
 import tv.own.owntv.ui.components.mono.TabBarWeather
+import tv.own.owntv.ui.components.mono.WeatherOutlineIcon
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.format.formatClock
 import tv.own.owntv.ui.shared.format.formatCount
@@ -57,7 +59,11 @@ internal fun GalleryTabBar(
         profileLabel = if (rtl) "الملف الشخصي" else "Profile",
         onProfile = {},
         clock = { time.value },
-        weather = { TabBarWeather(OwnTVIcon.SUN, "7°", if (rtl) "7° إيسن" else "7° Essen") },
+        weather = {
+            TabBarWeather(OwnTVIcon.SUN, "7°", if (rtl) "7° إيسن" else "7° Essen") {
+                WeatherOutlineIcon("partlyDay", MonoThemeTokens.colors.onSurfaceMuted, it)
+            }
+        },
         selectedTab = selectedTab,
         downTarget = downTarget,
     )
