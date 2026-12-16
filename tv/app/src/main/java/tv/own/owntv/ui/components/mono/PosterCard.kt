@@ -29,7 +29,7 @@ fun PosterCard(
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    val style = MonoThemeTokens.typography.label
+    val style = MonoThemeTokens.typography.cardTitle
     val shape = MonoThemeTokens.shapes.card
     FocusableCard(
         onClick = onClick,

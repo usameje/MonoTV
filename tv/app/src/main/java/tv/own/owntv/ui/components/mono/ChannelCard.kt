@@ -61,11 +61,11 @@ fun ChannelCard(
                 }
             }
             Spacer(Modifier.height(spacing.xs))
-            TitleText(name, focused, typography.label, colors.onBackground, centered = true)
+            TitleText(name, focused, typography.cardTitle, colors.onBackground, centered = true)
             TitleText(
                 programme.orEmpty(),
                 focused,
-                typography.label,
+                typography.meta,
                 if (focused) colors.onBackground else colors.onSurfaceMuted,
                 centered = true,
             )

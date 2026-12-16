@@ -101,7 +101,7 @@ fun HeroSkeleton(modifier: Modifier = Modifier) {
 @Composable
 private fun MediaSkeleton(width: Dp, height: Dp, rated: Boolean, modifier: Modifier) {
     val spacing = MonoThemeTokens.spacing
-    val lineHeight = with(LocalDensity.current) { MonoThemeTokens.typography.label.lineHeight.toDp() }
+    val lineHeight = with(LocalDensity.current) { MonoThemeTokens.typography.cardTitle.lineHeight.toDp() }
     Column(modifier.width(width)) {
         Box(Modifier.size(width, height).background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.card))
         Spacer(Modifier.height(spacing.md))
@@ -120,7 +120,7 @@ private fun MediaSkeleton(width: Dp, height: Dp, rated: Boolean, modifier: Modif
 @Composable
 private fun TextBone(fraction: Float, alignment: Alignment = Alignment.CenterStart) {
     // Text rounds its line up to whole pixels, unlike the rating line's Dp height.
-    val height = with(LocalDensity.current) { ceil(MonoThemeTokens.typography.label.lineHeight.toPx()).toDp() }
+    val height = with(LocalDensity.current) { ceil(MonoThemeTokens.typography.cardTitle.lineHeight.toPx()).toDp() }
     Box(Modifier.fillMaxWidth().height(height), contentAlignment = alignment) {
         Box(
             Modifier

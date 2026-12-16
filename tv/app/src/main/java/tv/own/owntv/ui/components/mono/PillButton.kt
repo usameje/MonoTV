@@ -50,7 +50,7 @@ fun PillButton(
     ) {
         MonoText(
             text,
-            style = MonoThemeTokens.typography.label,
+            style = MonoThemeTokens.typography.button,
             color = when {
                 focused -> colors.background
                 primary -> colors.onAccent

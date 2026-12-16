@@ -105,7 +105,7 @@ fun <T> ContentRow(
                         Box(Modifier.fillMaxSize().padding(spacing.sm), contentAlignment = Alignment.Center) {
                             MonoText(
                                 seeAll.label,
-                                style = MonoThemeTokens.typography.label,
+                                style = MonoThemeTokens.typography.cardTitle,
                                 textAlign = TextAlign.Center,
                             )
                         }

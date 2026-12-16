@@ -82,13 +82,17 @@ class MonoThemeTokensTest {
 
     @Test
     fun typographyAndWeightsFollowGuide() {
-        assertEquals(listOf(400, 500, 600, 700), ReadexProSupportedWeights.map { it.weight })
+        assertEquals(listOf(300, 400, 500, 600, 700), ReadexProSupportedWeights.map { it.weight })
 
         assertEquals(40f, MonoType.Tv.display.fontSize.value)
-        assertEquals(28f, MonoType.Tv.title.fontSize.value)
-        assertEquals(22f, MonoType.Tv.heading.fontSize.value)
-        assertEquals(18f, MonoType.Tv.body.fontSize.value)
-        assertEquals(16f, MonoType.Tv.label.fontSize.value)
+        assertEquals(24f, MonoType.Tv.title.fontSize.value)
+        assertEquals(16f, MonoType.Tv.heading.fontSize.value)
+        assertEquals(14f, MonoType.Tv.body.fontSize.value)
+        assertEquals(14f, MonoType.Tv.label.fontSize.value)
+
+        assertEquals(13f, MonoType.Tv.meta.fontSize.value)
+        assertEquals(13f, MonoType.Tv.cardTitle.fontSize.value)
+        assertEquals(14f, MonoType.Tv.button.fontSize.value)
 
         assertEquals(28f, MonoType.Mobile.display.fontSize.value)
         assertEquals(22f, MonoType.Mobile.title.fontSize.value)
@@ -101,7 +105,9 @@ class MonoThemeTokensTest {
     fun everyTypographySlotClearsReadexProArabicBounds() {
         val slots = listOf(
             "Tv.display" to MonoType.Tv.display,
-            "Tv.title" to MonoType.Tv.title,
+            "Tv.meta" to MonoType.Tv.meta,
+            "Tv.cardTitle" to MonoType.Tv.cardTitle,
+            "Tv.button" to MonoType.Tv.button,
             "Tv.heading" to MonoType.Tv.heading,
             "Tv.body" to MonoType.Tv.body,
             "Tv.label" to MonoType.Tv.label,

@@ -12,9 +12,10 @@ import androidx.compose.ui.unit.sp
 import tv.own.owntv.ui.shared.R
 
 /**
- * Supported weights in `mono_readex_pro_variable.ttf` (400..700; the variable font stops at 700).
+ * Supported weights in `mono_readex_pro_variable.ttf` (its axis runs 160..700).
  */
 val ReadexProSupportedWeights: List<FontWeight> = listOf(
+    FontWeight.Light,
     FontWeight.Normal,
     FontWeight.Medium,
     FontWeight.SemiBold,
@@ -42,75 +43,47 @@ data class MonoTypography(
     val heading: TextStyle,
     val body: TextStyle,
     val label: TextStyle,
+    /** Year, rating, duration and genre; a channel card's programme. */
+    val meta: TextStyle,
+    val cardTitle: TextStyle,
+    val button: TextStyle,
+)
+
+private fun style(weight: FontWeight, size: Int, line: Int) = TextStyle(
+    fontFamily = ReadexProFontFamily,
+    fontWeight = weight,
+    fontSize = size.sp,
+    lineHeight = line.sp,
 )
 
 /**
  * Shared Readex Pro type scales from `docs/ui-refactor-guide.md` in raw `.sp` units.
  */
 object MonoType {
+    /**
+     * [MonoTypography.title]'s line is as tight as the font itself. Arabic reaches below it, which
+     * `MonoText` allows for by not clipping.
+     */
     val Tv = MonoTypography(
-        display = TextStyle(
-            fontFamily = ReadexProFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 40.sp,
-            lineHeight = 60.sp,
-        ),
-        title = TextStyle(
-            fontFamily = ReadexProFontFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 28.sp,
-            lineHeight = 42.sp,
-        ),
-        heading = TextStyle(
-            fontFamily = ReadexProFontFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 22.sp,
-            lineHeight = 34.sp,
-        ),
-        body = TextStyle(
-            fontFamily = ReadexProFontFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 18.sp,
-            lineHeight = 28.sp,
-        ),
-        label = TextStyle(
-            fontFamily = ReadexProFontFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = 16.sp,
-            lineHeight = 24.sp,
-        ),
+        display = style(FontWeight.Bold, 40, 60),
+        title = style(FontWeight.Bold, 24, 30),
+        heading = style(FontWeight.SemiBold, 16, 24),
+        body = style(FontWeight.Light, 14, 21),
+        // Tabs, the clock and other short labels.
+        label = style(FontWeight.Medium, 14, 21),
+        meta = style(FontWeight.Normal, 13, 20),
+        cardTitle = style(FontWeight.Medium, 13, 20),
+        button = style(FontWeight.SemiBold, 14, 21),
     )
 
     val Mobile = MonoTypography(
-        display = TextStyle(
-            fontFamily = ReadexProFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 28.sp,
-            lineHeight = 42.sp,
-        ),
-        title = TextStyle(
-            fontFamily = ReadexProFontFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 22.sp,
-            lineHeight = 34.sp,
-        ),
-        heading = TextStyle(
-            fontFamily = ReadexProFontFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 18.sp,
-            lineHeight = 28.sp,
-        ),
-        body = TextStyle(
-            fontFamily = ReadexProFontFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 16.sp,
-            lineHeight = 24.sp,
-        ),
-        label = TextStyle(
-            fontFamily = ReadexProFontFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = 14.sp,
-            lineHeight = 22.sp,
-        ),
+        display = style(FontWeight.Bold, 28, 42),
+        title = style(FontWeight.SemiBold, 22, 34),
+        heading = style(FontWeight.SemiBold, 18, 28),
+        body = style(FontWeight.Normal, 16, 24),
+        label = style(FontWeight.Medium, 14, 22),
+        meta = style(FontWeight.Normal, 14, 22),
+        cardTitle = style(FontWeight.Medium, 14, 22),
+        button = style(FontWeight.SemiBold, 14, 22),
     )
 }

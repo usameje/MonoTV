@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoFormFactor
 import tv.own.owntv.ui.shared.theme.MonoTheme
@@ -33,11 +34,12 @@ private const val SOURCE_SCALE = 0.875f
 fun RatingLabel(year: String?, rating: Double?, source: RatingSource, modifier: Modifier = Modifier) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    val style = MonoThemeTokens.typography.label
-    val regular = style.copy(fontWeight = FontWeight.Normal)
-    val sourceStyle = style.copy(fontWeight = FontWeight.Bold, fontSize = style.fontSize * SOURCE_SCALE)
+    val regular = MonoThemeTokens.typography.meta
+    // The number is a little stronger than what is around it.
+    val style = regular.copy(fontWeight = FontWeight.Medium)
+    val sourceStyle = style.copy(fontWeight = FontWeight.SemiBold, fontSize = style.fontSize * SOURCE_SCALE)
     val locale = LocalConfiguration.current.locales[0]
-    val score = remember(rating, locale) { rating?.let { String.format(locale, "%.1f", it) } }
+    val score = remember(rating, locale) { rating?.let { String.format(locale, "%.1f", it).westernDigits() } }
     val height = with(LocalDensity.current) { style.lineHeight.toDp() }
     // Parts, not one string: bidi would keep "IMDb 8.9" left to right inside an RTL line.
     // The smaller source name, moved down to the shared baseline, makes the parts a few pixels taller than
@@ -47,7 +49,7 @@ fun RatingLabel(year: String?, rating: Double?, source: RatingSource, modifier: 
         horizontalArrangement = Arrangement.spacedBy(spacing.xs),
     ) {
         if (year != null) {
-            MonoText(year, Modifier.alignByBaseline(), style = regular, color = colors.onSurfaceMuted, maxLines = 1)
+            MonoText(year.westernDigits(), Modifier.alignByBaseline(), style = regular, color = colors.onSurfaceMuted, maxLines = 1)
         }
         if (year != null && score != null) {
             MonoText("·", Modifier.alignByBaseline(), style = regular, color = colors.onSurfaceMuted, maxLines = 1)
