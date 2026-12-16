@@ -64,9 +64,11 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | # | الميزة / التحسين | ملف البرومبت | يعتمد على | الحالة |
 | :-: | :--- | :--- | :-: | :-: |
 | 08 | وحدة التصميم المشتركة `ui-shared/` (الألوان والثيمات والخط والـ tokens) | [08-design-system-components.md](./docs/prompts/08-design-system-components.md) | 07 | ✅ منجز |
-| 08b | رفع الطبقات العامة خارج `OwnTVShell` (المشغّل الكامل و`AudioPlayerHud` والنوافذ العامة وحوار الخروج وتنسيق البث والـ EPG) فوق حدود الهيكل — إعادة هيكلة فقط دون تغيير مرئي أو سلوكي | [08b-hoist-global-overlays.md](./docs/prompts/08b-hoist-global-overlays.md) | 08 | ⬜ غير منجز |
 | 08c | مكوّنات التلفزيون ونظام الفوكس و`MonoLogo` وتسمية التقييم والمنسّقات المشتركة ومعرض المكوّنات للتطوير | [08c-tv-components-gallery.md](./docs/prompts/08c-tv-components-gallery.md) | 08 | ✅ منجز |
+| 08b | رفع الطبقات العامة خارج `OwnTVShell` (المشغّل الكامل و`AudioPlayerHud` والنوافذ العامة وحوار الخروج وتنسيق البث والـ EPG) فوق حدود الهيكل — إعادة هيكلة فقط دون تغيير مرئي أو سلوكي | [08b-hoist-global-overlays.md](./docs/prompts/08b-hoist-global-overlays.md) | 08 | ✅ منجز |
 | 09 | 🎨 هيكل التنقل الجديد بتبويبات علوية (جنب الـ Dock الحالي، خلف مفتاح) | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 08b, 08c | ⬜ غير منجز |
+| — | مهمة تنظيف صغيرة | — | 09 | ⬜ غير منجز |
+| — | حذف Stalker وJellyfin | — | 09 | ⬜ غير منجز |
 | 10 | 🎨 تطوير الشاشة الرئيسية الحالية لتصير "For you" | [10-home-for-you.md](./docs/prompts/10-home-for-you.md) | 09 | ⬜ غير منجز |
 | 11 | 🎨 صفحة تفاصيل الفيلم والمسلسل | [11-details-screen.md](./docs/prompts/11-details-screen.md) | 09 | ⬜ غير منجز |
 | 12 | 🎨 تصفح الأفلام والمسلسلات مع الفلاتر | [12-movies-series-browse.md](./docs/prompts/12-movies-series-browse.md) | 06, 11 | ⬜ غير منجز |
@@ -110,6 +112,8 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | Trending: a kids profile can drop below 4 Now Trending items after adult-category filtering. | ⬜ غير منجز |
 | TV subtitles: Arabic subtitles clip at the bottom when using the Readex Pro subtitle font (dots under final `ي` missing; tails of `و`/`ل`/`ي` and drop shadow cut horizontally) because `readex_pro_variable.ttf` declares `hhea`/`sTypo` descent `-250` while Arabic glyphs reach `-473` (and `-787` with tashkeel), and `SubtitleOverlay` clips both at `androidx.tv.material3.Text`'s `CompositingStrategy.Offscreen` layout bounds and at its outer `.clip(RoundedCornerShape(8.dp))`. | ✅ منجز |
 | Check focus restore in today's Home rows. | ⬜ غير منجز |
+| Check before the next release: the release build has not been run on a device since Task 08b. | ⬜ غير منجز |
+| Check before the next release: the playback parts moved in Task 08b have no unit tests, except player Back. | ⬜ غير منجز |
 
 ## Maintenance backlog
 

@@ -359,7 +359,80 @@ Left in the shell by Stage 1, to move with their Stage 2 commit:
 12. Move startup actions, deep links and remote shortcuts.
 13. Mount `ShellPlayerOverlay` in the host, with PiP, `MiniPlayer` and `SyncStatusPill`. The final z-order must match section 6 of the report.
 
+**Stage 2 status: done** (commits `2c90cf7`..`819d6a7`); approved on a TV. Notes under "Stage 2 as built" below.
+
 Rules: move code as it is (no cleanup, renames or fixes); keep the `ReminderPrompt` quirk; move Stalker/Jellyfin parts unchanged; a closing dialog returns focus where it did before; no changes to `core/`, `mobile/`, `ui-shared/` or the 08c components.
+
+---
+
+### Stage 2 as built
+
+This replaces the "Exact Shell Interface" above, which describes Stage 1.
+
+```kotlin
+internal class ShellNavigationHooks(
+    val onFocusChrome: () -> Unit,               // focus the shell's navigation (the rail)
+    val onChromeKey: (KeyEvent) -> Unit,         // every key that passes the root
+    val onShortcutSection: (MainSection) -> Unit, // a remote shortcut is about to open a section
+)
+
+internal interface ShellHostScope {
+    val isHostOverlayActive: Boolean
+    val showExit: Boolean
+    val showAvatarPicker: Boolean
+    val showPlaylistPicker: Boolean
+    val playlistLabel: String
+    val mpvEngine: MpvPlaybackEngine
+    val audioBarContent: (@Composable () -> Unit)?
+    val shellContentFocus: FocusRequester        // the shell attaches it to its browse UI
+    val playback: ShellPlayback
+    var restoreFocus: Boolean
+    fun enterNowPlaying()
+    fun openExitDialog()
+    fun openAvatarPicker()
+    fun openPlaylistPicker()
+    fun updatePlaylistPillBounds(bounds: Rect)
+    fun registerNavigationHooks(hooks: () -> ShellNavigationHooks): () -> Unit
+}
+
+internal class ShellPlayback(
+    val openFullscreen: (MainSection) -> Unit,
+    val expandPlayer: () -> Unit,
+    val exitPlayer: () -> Unit,
+    val dockPlayer: () -> Unit,
+    val toAudioMode: () -> Unit,
+    val continueLastWatched: () -> Unit,
+)
+```
+
+`nowPlayingRail(host)` is a composable function, not a scope member. There is no `openAudioHud`, `onShortcutSectionSelected` or `isChromeFocused`.
+
+Files in `tv/app/src/main/java/tv/own/owntv/features/shell/host/`:
+
+| File | Holds |
+| :-- | :-- |
+| `ShellOverlayHost.kt` | The host: order of layers, Back handler, dialogs, toasts, update card |
+| `ShellOverlayState.kt` | State, `ShellHostScope`, `ShellNavigationHooks`, policy functions |
+| `ShellPlayback.kt` | `ShellPlayback` and the playback and session effects |
+| `ShellPlayerOverlay.kt` | Video surface, HUD and its overlays, mini player, PiP |
+| `ShellRemoteKeys.kt` | Root key handlers, long-press Back, remote shortcuts |
+| `ShellStartup.kt` | Startup actions and deep links; both wait for the hooks |
+| `ShellMultiview.kt` | Multiview grid and tile pickers |
+| `ShellAudio.kt` | Full audio player and the now-playing bar |
+| `ShellGuideMatchToast.kt` | Guide auto-match toast |
+| `ShellSyncPill.kt` | Sync status pill |
+| `NowPlaying.kt` | What a shell's navigation shows while docked or in Audio Mode |
+| `PlayingFavorite.kt` | Favorite toggle for what is playing |
+| `ListTitles.kt` | Headings of the built-in channel lists |
+
+The extra files keep each composable clear of the JVM's 64 KB method limit. `tv/tools/i18n/safe_literals.txt` follows the literals that moved. `OwnTVShell.kt` went from 2393 to 833 lines.
+
+Still in the shell, and why:
+
+- Screen wiring by section, the Stage rail, the top-right cluster, browse focus state, offline banner, ambient backdrop: they are this shell's own look.
+- Navigation Back (More, Search return, exit dialog, focus the rail): it depends on the shell's focus and sections.
+- Guide logo start, guide pre-warm, Setup's "add a TV guide" request, preview stop and Home refresh: not playback or overlays, and outside the Stage 2 commit list. A second shell must do these too (Task `09`).
+- Guide and Files callbacks still write `playerMode` and `zapSource` directly: moved code only, no rewrite.
 
 ---
 
