@@ -67,7 +67,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 08c | مكوّنات التلفزيون ونظام الفوكس و`MonoLogo` وتسمية التقييم والمنسّقات المشتركة ومعرض المكوّنات للتطوير | [08c-tv-components-gallery.md](./docs/prompts/08c-tv-components-gallery.md) | 08 | ✅ منجز |
 | 08b | رفع الطبقات العامة خارج `OwnTVShell` (المشغّل الكامل و`AudioPlayerHud` والنوافذ العامة وحوار الخروج وتنسيق البث والـ EPG) فوق حدود الهيكل — إعادة هيكلة فقط دون تغيير مرئي أو سلوكي | [08b-hoist-global-overlays.md](./docs/prompts/08b-hoist-global-overlays.md) | 08 | ✅ منجز |
 | 09a | 🎨 التبويبات العلوية فوق الشاشات الحالية، في نسخ الـ debug فقط خلف مفتاح | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 08b, 08c | ✅ منجز |
-| 09b | 🎨 إكمال هيكل التنقل: المفضلة والسجل في المكتبة، صفحة البروفايل، قواعد الإخفاء، وإعداد «الواجهة الجديدة» للإصدار | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 09a | ⬜ غير منجز |
+| 09b | 🎨 إكمال هيكل التنقل: المفضلة والسجل في المكتبة، صفحة البروفايل، قواعد الإخفاء (إعداد «الواجهة الجديدة» للإصدار يأتي بعد الشاشة الرئيسية الجديدة، ولون الساعة يُحذف مع الهيكل القديم في المهمة 16، و«تذكّر آخر تبويب» أُلغي لأن إعداد بدء التشغيل يحدد أين يفتح التطبيق) | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 09a | ✅ منجز |
 | — | مهمة تنظيف صغيرة | — | 09b | ⬜ غير منجز |
 | — | حذف Stalker وJellyfin | — | 09b | ⬜ غير منجز |
 | 10 | 🎨 تطوير الشاشة الرئيسية الحالية لتصير "For you" | [10-home-for-you.md](./docs/prompts/10-home-for-you.md) | 09b | ⬜ غير منجز |
@@ -114,8 +114,8 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | TV subtitles: Arabic subtitles clip at the bottom when using the Readex Pro subtitle font (dots under final `ي` missing; tails of `و`/`ل`/`ي` and drop shadow cut horizontally) because `readex_pro_variable.ttf` declares `hhea`/`sTypo` descent `-250` while Arabic glyphs reach `-473` (and `-787` with tashkeel), and `SubtitleOverlay` clips both at `androidx.tv.material3.Text`'s `CompositingStrategy.Offscreen` layout bounds and at its outer `.clip(RoundedCornerShape(8.dp))`. | ✅ منجز |
 | Check focus restore in today's Home rows. | ⬜ غير منجز |
 | Check before the next release: the release build has not been run on a device since Task 08b. | ⬜ غير منجز |
-| TV top bar: the drizzle and snow icons look alike at small size. Give snow a small snowflake with the next visual change. | ⬜ غير منجز |
 | Check before the next release: the playback parts moved in Task 08b have no unit tests, except player Back. | ⬜ غير منجز |
+| Top-tab shell, space still wasted under the bar (left by 09b): Home with a hero and its "Loading your library" note; the full details page and the guide's day page. The long-press menus in Movies, Series and Live, and the guide's pop-up menus, still sit at their old heights. | ⬜ غير منجز |
 
 ## Maintenance backlog
 

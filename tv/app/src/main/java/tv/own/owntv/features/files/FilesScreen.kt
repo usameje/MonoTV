@@ -1,5 +1,6 @@
 package tv.own.owntv.features.files
 
+import tv.own.owntv.features.shell.belowShellTop
 import android.graphics.Bitmap
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
@@ -179,7 +180,7 @@ internal fun FilesScreen(
             musicFocus = musicFocus,
             onPlayJellyfin = onPlayJellyfin,
             onPlayWebdav = onPlayWebdav,
-            modifier = Modifier.padding(start = contentStart + 20.mpx, end = 44.mpx, top = 52.mpx)
+            modifier = Modifier.padding(start = contentStart + 20.mpx, end = 44.mpx, top = belowShellTop(52.mpx, 52.mpx))
                 .onFocusChanged { if (it.hasFocus) onChildFocused() }.focusGroup(),
         )
         return
@@ -314,7 +315,7 @@ internal fun FilesScreen(
     }
 
     Column(
-        Modifier.fillMaxSize().padding(start = contentStart + 20.mpx, end = 44.mpx, top = 52.mpx)
+        Modifier.fillMaxSize().padding(start = contentStart + 20.mpx, end = 44.mpx, top = belowShellTop(52.mpx, 52.mpx))
             .onFocusChanged { if (it.hasFocus) onChildFocused() }.focusGroup(),
         verticalArrangement = Arrangement.spacedBy(14.mpx),
     ) {

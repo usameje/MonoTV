@@ -1,5 +1,6 @@
 package tv.own.owntv.features.live
 
+import tv.own.owntv.features.shell.belowShellTop
 import tv.own.owntv.ui.components.onDpadLeft
 import tv.own.owntv.core.epg.displayLogoUrl
 import androidx.activity.compose.BackHandler
@@ -649,7 +650,7 @@ fun LiveScreen(
                 searchQuery = categoryQuery,
                 onSearchQueryChange = vm::setCategoryQuery,
                 modifier = categoriesModifier
-                    .padding(start = margin, top = 128.mpx, bottom = 24.mpx)
+                    .padding(start = margin, top = belowShellTop(128.mpx, 52.mpx), bottom = 24.mpx)
                     .width(colW)
                     .fillMaxHeight(),
             )
@@ -672,12 +673,12 @@ fun LiveScreen(
                 category = headerLabel,
                 count = count.takeUnless { selectedItem?.sealed == true },
                 showChevron = !separate && lockedKey == null,
-                modifier = Modifier.padding(start = fx(84), top = 52.mpx).width(listX - fx(84) + listWidth),
+                modifier = Modifier.padding(start = fx(84), top = belowShellTop(52.mpx, 52.mpx)).width(listX - fx(84) + listWidth),
             )
             // Header tools + channel list: one focus group.
             Column(
                 modifier = Modifier
-                    .padding(start = listX, top = 118.mpx)
+                    .padding(start = listX, top = belowShellTop(118.mpx, 52.mpx))
                     .width(listWidth)
                     .fillMaxHeight()
                     .onFocusChanged { channelPaneFocused = it.hasFocus }
@@ -915,7 +916,7 @@ fun LiveScreen(
                 singleSessionBlocked = previewBlockedSingleSession,
                 showNumber = showChannelNumbers,
                 modifier = Modifier
-                    .padding(start = screenW - margin - stageW, top = 120.mpx)
+                    .padding(start = screenW - margin - stageW, top = belowShellTop(120.mpx, 52.mpx))
                     .width(stageW),
             )
         }

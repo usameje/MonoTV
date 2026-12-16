@@ -57,7 +57,7 @@ Borrow **patterns**, never **branding**: no Google logos, colours, fonts, icons 
 - Clock and weather are one block of two lines, both ending at the bar's end edge (matched by their ink), centred with the tabs, not focusable, 20dp from the profile icon's pill. Line 1: the time, the `clock` style (20sp semibold, tabular figures), `onBackground`. Line 2: the weather icon (17dp), 5dp, the temperature and city ("7° Essen"; no city: the temperature), meta size, `onSurfaceMuted`; at most 120dp, the city ending in an ellipsis. 7dp of visible space between the lines.
 - The weather icon is an outline with a 1.6dp line, a little thinner than the search and profile icons, one for every condition (`WeatherOutlineIcon`).
 - The bar is the same height with and without weather. Weather off shows the time alone, centred. When space is short, the city is hidden first, then the second line, then the logo. The tabs never shrink.
-- The bar shows the time only; the date is shown in the EPG guide. Clock and weather have no colour setting of their own (the old one goes in Task 09).
+- The bar shows the time only; the date is shown in the EPG guide. Clock and weather have no colour setting of their own (the old one is removed with the old shell, in the cutover task 16).
 - **For you** is always there and cannot be hidden. Any other tab disappears only when all of its content is hidden. Library stays while Favourites is available. History is in Library.
 - There is no "Continue" or "Last channel" pill: Continue watching is a row in For you, and the remote shortcuts for it stay.
 - Multiview has no entry of its own in Live: it stays in the channel menu.

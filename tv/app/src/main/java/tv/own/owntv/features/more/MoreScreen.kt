@@ -1,5 +1,6 @@
 package tv.own.owntv.features.more
 
+import tv.own.owntv.features.shell.belowShellTop
 import androidx.compose.foundation.layout.size
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -39,6 +40,9 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -73,6 +77,15 @@ import tv.own.owntv.ui.theme.stageText
 /** The sheet's items, top to bottom. [DEVELOPER] exists only in local builds (BuildConfig.DEV_TOOLS or DEBUG). */
 private enum class MoreItem { SETTINGS, FAVORITES, HISTORY, BACKUP, LOCAL_SYNC, ERROR_LOG, ABOUT, DEVELOPER }
 
+/** The pages the top-tab shell has in Library instead. */
+private val LIBRARY_PAGES = setOf(MoreItem.FAVORITES, MoreItem.HISTORY)
+
+/** The playlist switch as an item under the profile: OK opens the menu beside [onBounds]. */
+data class PlaylistSwitch(val onOpen: () -> Unit, val onBounds: (Rect?) -> Unit)
+
+/** More in the top-tab shell. [playlist] is null when there is only one. */
+data class TopTabsMore(val playlist: PlaylistSwitch?)
+
 /** The pages that ask for the Settings PIN when it is on. */
 private val PIN_PAGES = setOf(MoreItem.BACKUP, MoreItem.LOCAL_SYNC, MoreItem.DEVELOPER)
 
@@ -102,6 +115,7 @@ fun MoreScreen(
     /** Back from Settings: land on the Settings page's first card instead of the rail. */
     restoreFocus: Boolean = false,
     onRestored: () -> Unit = {},
+    topTabs: TopTabsMore? = null,
     vm: MoreCountsViewModel = koinViewModel(),
     settingsVm: SettingsViewModel = koinViewModel(),
     pinVm: SettingsPinViewModel = koinViewModel(),
@@ -114,7 +128,8 @@ fun MoreScreen(
     val pinShut: (MoreItem) -> Boolean = { it in PIN_PAGES && pinLock.guardsPage(pinPagesUnlocked) }
     var chosen by rememberSaveable { mutableStateOf(MoreItem.SETTINGS) }
     // A guarded page left chosen on an earlier visit stays shut until the PIN is entered again.
-    val selected by rememberUpdatedState(if (pinShut(chosen)) MoreItem.SETTINGS else chosen)
+    val moved = topTabs != null && chosen in LIBRARY_PAGES
+    val selected by rememberUpdatedState(if (pinShut(chosen) || moved) MoreItem.SETTINGS else chosen)
     val itemFocus = remember { MoreItem.entries.associateWith { FocusRequester() } }
     // What OK / ▶ focuses on the page: a fixed target, or the page's own choice (its first row).
     val pageTarget = remember { FocusRequester() }
@@ -160,7 +175,7 @@ fun MoreScreen(
         // --- The sheet (`.gsheet`, 440 wide at 24 / 24 / 24): the full height.
         Column(
             Modifier
-                .padding(start = 24.mpx, top = 24.mpx, bottom = 24.mpx)
+                .padding(start = 24.mpx, top = belowShellTop(24.mpx), bottom = 24.mpx)
                 .width(440.mpx)
                 .fillMaxHeight()
                 .stageGlass(32.mpx, overContent = true)
@@ -181,10 +196,19 @@ fun MoreScreen(
                     modifier = Modifier.focusRequester(itemFocus.getValue(it)),
                 )
             }
+            topTabs?.playlist?.let { switch ->
+                DisposableEffect(Unit) { onDispose { switch.onBounds(null) } }
+                StageGroupItem(
+                    text = playlistLabel, icon = OwnTVIcon.LAYERS, selected = false, onClick = switch.onOpen,
+                    modifier = Modifier.onGloballyPositioned { switch.onBounds(it.boundsInWindow()) },
+                )
+            }
             item(MoreItem.SETTINGS, OwnTVIcon.SETTINGS, stringResource(R.string.common_nav_settings), null, false)
-            GroupLabel(stringResource(R.string.more_group_your_things))
-            item(MoreItem.FAVORITES, OwnTVIcon.FAVORITE, stringResource(R.string.content_category_favorites), favorites.total.toString(), false)
-            item(MoreItem.HISTORY, OwnTVIcon.HISTORY, stringResource(R.string.content_category_history), history.total.toString(), false)
+            if (topTabs == null) {
+                GroupLabel(stringResource(R.string.more_group_your_things))
+                item(MoreItem.FAVORITES, OwnTVIcon.FAVORITE, stringResource(R.string.content_category_favorites), favorites.total.toString(), false)
+                item(MoreItem.HISTORY, OwnTVIcon.HISTORY, stringResource(R.string.content_category_history), history.total.toString(), false)
+            }
             GroupLabel(stringResource(R.string.more_group_keep_safe))
             item(
                 MoreItem.BACKUP, OwnTVIcon.DOWNLOADS, stringResource(R.string.settings_backup_restore),
@@ -211,7 +235,7 @@ fun MoreScreen(
         // --- The page: everything right of the sheet, below the top-right cluster.
         Box(
             Modifier
-                .padding(start = 520.mpx, top = 128.mpx, end = 64.mpx)
+                .padding(start = 520.mpx, top = belowShellTop(128.mpx, 128.mpx), end = 64.mpx)
                 .fillMaxSize()
                 .onFocusChanged { pageFocused = it.hasFocus },
         ) {
