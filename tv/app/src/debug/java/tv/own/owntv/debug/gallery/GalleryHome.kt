@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import java.util.Date
@@ -29,12 +30,15 @@ import tv.own.owntv.ui.components.mono.TabBarWeather
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.format.formatCount
 
-/** The sample home page: the bar, the hero and the rows. */
 @Composable
-internal fun GalleryHome(art: GalleryImages, rtl: Boolean, controls: @Composable () -> Unit) {
+internal fun GalleryTabBar(
+    rtl: Boolean,
+    tab: Int,
+    onSelect: (Int) -> Unit,
+    selectedTab: FocusRequester,
+    downTarget: FocusRequester? = null,
+) {
     val context = LocalContext.current
-    var tab by rememberSaveable { mutableStateOf(0) }
-    val state = remember { HeroPageState() }
     // Read only by the bar's clock.
     val time = produceState("") {
         while (true) {
@@ -42,6 +46,26 @@ internal fun GalleryHome(art: GalleryImages, rtl: Boolean, controls: @Composable
             delay(1_000)
         }
     }
+    TabBar(
+        tabs = if (rtl) arabicTabs else englishTabs,
+        selected = tab,
+        onSelect = onSelect,
+        searchLabel = if (rtl) "بحث" else "Search",
+        onSearch = {},
+        profileLabel = if (rtl) "الملف الشخصي" else "Profile",
+        onProfile = {},
+        clock = { time.value },
+        weather = TabBarWeather(OwnTVIcon.SUN, "24°"),
+        selectedTab = selectedTab,
+        downTarget = downTarget,
+    )
+}
+
+/** The sample home page: the bar, the hero and the rows. */
+@Composable
+internal fun GalleryHome(art: GalleryImages, rtl: Boolean, controls: @Composable () -> Unit) {
+    var tab by rememberSaveable { mutableStateOf(0) }
+    val state = remember { HeroPageState() }
     LaunchedEffect(state) {
         delay(200)
         runCatching { state.play.requestFocus() }
@@ -52,19 +76,7 @@ internal fun GalleryHome(art: GalleryImages, rtl: Boolean, controls: @Composable
     HeroPage(
         state = state,
         topBar = {
-            TabBar(
-                tabs = if (rtl) arabicTabs else englishTabs,
-                selected = tab,
-                onSelect = { tab = it },
-                searchLabel = if (rtl) "بحث" else "Search",
-                onSearch = {},
-                profileLabel = if (rtl) "الملف الشخصي" else "Profile",
-                onProfile = {},
-                clock = { time.value },
-                weather = TabBarWeather(OwnTVIcon.SUN, "24°"),
-                selectedTab = state.selectedTab,
-                downTarget = state.play,
-            )
+            GalleryTabBar(rtl, tab, { tab = it }, state.selectedTab, state.play)
         },
         hero = { modifier ->
             HeroCarousel(

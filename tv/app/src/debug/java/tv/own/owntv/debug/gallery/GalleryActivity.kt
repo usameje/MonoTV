@@ -24,7 +24,9 @@ class GalleryActivity : ComponentActivity() {
             theme = MonoThemeId.entries.firstOrNull { it.slug == intent.getStringExtra("theme") } ?: MonoThemeId.MIDNIGHT,
             dark = !intent.getBooleanExtra("light", false),
             rtl = intent.getBooleanExtra("rtl", false),
-            states = intent.getBooleanExtra("states", false),
+            state = GalleryState.entries.firstOrNull {
+                it.name.equals(intent.getStringExtra("state"), ignoreCase = true)
+            },
         )
         setContent {
             val settings: SettingsRepository = koinInject()

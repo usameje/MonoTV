@@ -1,6 +1,10 @@
 package tv.own.owntv.ui.components.mono
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -50,6 +54,50 @@ fun ChannelSkeleton(modifier: Modifier = Modifier) {
     }
 }
 
+/** A row as [ContentRow] lays it out: its title's place, then [count] cards. */
+@Composable
+fun RowSkeleton(count: Int, modifier: Modifier = Modifier, card: @Composable () -> Unit) {
+    val spacing = MonoThemeTokens.spacing
+    val titleHeight = with(LocalDensity.current) { MonoThemeTokens.typography.heading.lineHeight.toDp() }
+    Column(modifier.fillMaxWidth().padding(bottom = spacing.rowGap)) {
+        Box(Modifier.padding(horizontal = spacing.tvSafeHorizontal).height(titleHeight), Alignment.CenterStart) {
+            Bone(CardSizes.posterWidth, spacing.lg)
+        }
+        // More cards than fit run off the end, as the real row's do.
+        Row(
+            Modifier
+                .wrapContentWidth(Alignment.Start, unbounded = true)
+                .padding(start = spacing.tvSafeHorizontal, top = spacing.md),
+            horizontalArrangement = Arrangement.spacedBy(spacing.lg),
+        ) { repeat(count) { card() } }
+    }
+}
+
+/** The hero's text and buttons while they load, where they will be. Give it the panel's height. */
+@Composable
+fun HeroSkeleton(modifier: Modifier = Modifier) {
+    val spacing = MonoThemeTokens.spacing
+    val footer = heroFooterHeight()
+    Box(modifier.fillMaxWidth()) {
+        Column(
+            Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = spacing.tvSafeHorizontal, bottom = spacing.md)
+                .width(HERO_TEXT_WIDTH),
+            verticalArrangement = Arrangement.spacedBy(spacing.md),
+        ) {
+            Bone(HERO_TEXT_WIDTH * 0.7f, spacing.xxl)
+            Bone(HERO_TEXT_WIDTH * 0.35f, spacing.lg)
+            Bone(HERO_TEXT_WIDTH, spacing.lg)
+            Bone(HERO_TEXT_WIDTH * 0.8f, spacing.lg)
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                Bone(spacing.xxl * 3, footer, MonoThemeTokens.shapes.pill)
+                Bone(spacing.xxl * 3, footer, MonoThemeTokens.shapes.pill)
+            }
+        }
+    }
+}
+
 @Composable
 private fun MediaSkeleton(width: Dp, height: Dp, rated: Boolean, modifier: Modifier) {
     val spacing = MonoThemeTokens.spacing
@@ -84,6 +132,6 @@ private fun TextBone(fraction: Float, alignment: Alignment = Alignment.CenterSta
 }
 
 @Composable
-private fun Bone(width: Dp, height: Dp) {
-    Box(Modifier.size(width, height).background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.small))
+private fun Bone(width: Dp, height: Dp, shape: Shape = MonoThemeTokens.shapes.small) {
+    Box(Modifier.size(width, height).background(MonoThemeTokens.colors.surfaceVariant, shape))
 }
