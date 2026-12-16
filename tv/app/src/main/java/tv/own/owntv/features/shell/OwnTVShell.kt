@@ -81,7 +81,6 @@ import tv.own.owntv.player.MiniPlayer
 import tv.own.owntv.player.MpvVideoSurface
 import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.player.PlayerHud
-import tv.own.owntv.features.shell.components.IncompleteRestoreDialog
 import tv.own.owntv.features.shell.host.BackAction
 import tv.own.owntv.features.shell.host.ShellHostScope
 import tv.own.owntv.features.shell.host.ShellNavigationHooks
@@ -149,7 +148,6 @@ internal fun OwnTVShell(
     // Called once the profile's start-up choice has been applied; the splash waits for it.
     onStartupSettled: () -> Unit = {},
 ) {
-    tv.own.owntv.features.downloads.DownloadDestinationDialogs()
     val subtitleLoadFailed = stringResource(R.string.content_subtitle_load_failed)
 
     val scope = rememberCoroutineScope()
@@ -643,8 +641,6 @@ internal fun OwnTVShell(
         Unit
     }
     SealedPlaybackEffect(shellVm, liveVm, movieVm, seriesVm, player, { currentMultiview }, exitPlayer)
-    // A one-stream playlist that a download was using: core paused the download; this asks what next.
-    tv.own.owntv.features.downloads.DownloadWatchPrompt(onClosePlayer = { if (playerMode != PlayerMode.NONE) exitPlayer() })
     /**
      * Turn the channel on screen into tile 1 of the grid, with [extra] filling the tiles after it.
      *
@@ -1170,6 +1166,7 @@ internal fun OwnTVShell(
             onPreviewKey = onRootPreviewKey,
             onKey = onRootKey,
             onRemoteShortcut = dispatchRemoteShortcut,
+            onClosePlayer = { if (playerMode != PlayerMode.NONE) exitPlayer() },
         ),
     )
     DisposableEffect(host) {
@@ -2209,10 +2206,6 @@ internal fun OwnTVShell(
         }
       }
 
-    // The Settings PIN before a long-press change, when the Settings lock asks for it.
-    tv.own.owntv.features.settings.lock.MenuChangeGateHost()
-    // "Check TheIntroDB" from any film, series or episode long-press menu.
-    tv.own.owntv.features.settings.TheIntroDbCheckHost()
     // A Guide auto-match keeps running when the Guide is left, and its review waits there for the
     // Guide to come back — but finishing off the Guide said nothing at all. Say how it went, here
     // because this layer is on screen everywhere, the player included. Not on the Guide itself:
@@ -2262,23 +2255,6 @@ internal fun OwnTVShell(
         // top-right status card shows "Checking… / up to date" (auto-hides) or stays with
         // Update now / Later when a release is newer. Hidden while in Settings (its manual
         // "Check for updates" dialog drives the same state machine) and during playback.
-        // Interrupted restore: the marker outlives the process, so if it's still set at launch
-        // the last restore didn't complete. Acknowledging clears it.
-        val restoreSettings = koinInject<tv.own.owntv.core.settings.SettingsRepository>()
-    // The marker as this launch found it, not live: every local auto-sync import sets and clears it too.
-    val incompleteRestore by produceState<String?>(null) { value = restoreSettings.restoreMarkerAtLaunch() }
-    var restoreNoticeDismissed by remember { mutableStateOf(false) }
-    incompleteRestore?.takeIf { !restoreNoticeDismissed }?.let { description ->
-        val dismissRestoreNotice: () -> Unit = {
-            restoreNoticeDismissed = true
-            scope.launch { restoreSettings.dismissLaunchRestoreMarker() }
-        }
-        IncompleteRestoreDialog(
-                description = description,
-                onDismiss = dismissRestoreNotice,
-            )
-    }
-
         val updateManager = koinInject<UpdateManager>()
         var showStartupToast by remember { mutableStateOf(false) }
         var showChangelog by remember { mutableStateOf(false) }

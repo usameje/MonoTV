@@ -6,13 +6,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import tv.own.owntv.R
@@ -20,11 +25,16 @@ import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.settings.RemoteShortcutBindings
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.weather.WeatherInfo
+import tv.own.owntv.features.downloads.DownloadDestinationDialogs
+import tv.own.owntv.features.downloads.DownloadWatchPrompt
 import tv.own.owntv.features.profiles.ProfilePictureChooser
+import tv.own.owntv.features.settings.TheIntroDbCheckHost
+import tv.own.owntv.features.settings.lock.MenuChangeGateHost
 import tv.own.owntv.features.shell.LocalShowChannelNumbers
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.features.shell.components.AvatarPickerDialog
 import tv.own.owntv.features.shell.components.ExitDialog
+import tv.own.owntv.features.shell.components.IncompleteRestoreDialog
 import tv.own.owntv.features.shell.components.LocalClockWeather
 import tv.own.owntv.features.shell.components.StagePlaylistMenu
 import tv.own.owntv.ui.components.LocalRemoteShortcuts
@@ -59,6 +69,7 @@ internal fun ShellOverlayHost(
     onSelectPlaylist: (Long) -> Unit,
     content: @Composable ShellHostScope.() -> Unit,
 ) {
+    val scope = rememberCoroutineScope()
     val shellVm = koinViewModel<ShellViewModel>()
     // The playlist chip reflects the active filter: "All playlists" when none is chosen (id <= 0), the
     // chosen playlist's name otherwise. With a single playlist there's nothing to switch, so just its name.
@@ -93,6 +104,11 @@ internal fun ShellOverlayHost(
         )
     }
 
+    // Outside the locals below, as before they moved here.
+    DownloadDestinationDialogs()
+    // A one-stream playlist that a download was using: core paused the download; this asks what next.
+    DownloadWatchPrompt(onClosePlayer = { state.hooks?.onClosePlayer?.invoke() })
+
     CompositionLocalProvider(
         LocalRemoteShortcuts provides remoteShortcutEnvironment,
         LocalShowChannelNumbers provides directTuneEnabled,
@@ -105,6 +121,10 @@ internal fun ShellOverlayHost(
         ) {
             state.content()
 
+            // The Settings PIN before a long-press change, when the Settings lock asks for it.
+            MenuChangeGateHost()
+            // "Check TheIntroDB" from any film, series or episode long-press menu.
+            TheIntroDbCheckHost()
             if (state.showExit) {
                 ExitDialog(onConfirm = onExitApp, onDismiss = { state.showExit = false })
             }
@@ -138,6 +158,22 @@ internal fun ShellOverlayHost(
                         onDismiss = { state.showPlaylistPicker = false },
                     )
                 }
+            }
+
+            // Interrupted restore: the marker outlives the process, so if it's still set at launch
+            // the last restore didn't complete. Acknowledging clears it.
+            // The marker as this launch found it, not live: every local auto-sync import sets and clears it too.
+            val incompleteRestore by produceState<String?>(null) { value = settingsRepo.restoreMarkerAtLaunch() }
+            var restoreNoticeDismissed by remember { mutableStateOf(false) }
+            incompleteRestore?.takeIf { !restoreNoticeDismissed }?.let { description ->
+                val dismissRestoreNotice: () -> Unit = {
+                    restoreNoticeDismissed = true
+                    scope.launch { settingsRepo.dismissLaunchRestoreMarker() }
+                }
+                IncompleteRestoreDialog(
+                    description = description,
+                    onDismiss = dismissRestoreNotice,
+                )
             }
         }
     }

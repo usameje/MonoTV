@@ -14,12 +14,14 @@ import tv.own.owntv.player.MediaKind
 
 /**
  * What the shell under [ShellOverlayHost] lends the host: its root key handlers, which the host applies
- * so they also cover the overlays outside the shell, and the action behind a remote shortcut.
+ * so they also cover the overlays outside the shell, the action behind a remote shortcut, and, until
+ * playback moves into the host, closing the player.
  */
 internal class ShellNavigationHooks(
     val onPreviewKey: (KeyEvent) -> Boolean,
     val onKey: (KeyEvent) -> Boolean,
     val onRemoteShortcut: (RemoteShortcutAction) -> Unit,
+    val onClosePlayer: () -> Unit,
 )
 
 /** What the host offers the shell. */
