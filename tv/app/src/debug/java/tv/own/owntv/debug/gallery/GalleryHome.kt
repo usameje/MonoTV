@@ -23,7 +23,6 @@ import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.HeroPage
 import tv.own.owntv.ui.components.mono.HeroPageState
 import tv.own.owntv.ui.components.mono.LandscapeCard
-import tv.own.owntv.ui.components.mono.PosterCard
 import tv.own.owntv.ui.components.mono.SeeAll
 import tv.own.owntv.ui.components.mono.TabBar
 import tv.own.owntv.ui.components.mono.TabBarWeather
@@ -84,16 +83,14 @@ internal fun GalleryHome(art: GalleryImages, rtl: Boolean, controls: @Composable
                 title = if (rtl) "متابعة المشاهدة" else "Continue watching",
                 items = stills,
                 key = Title::id,
-                seeAll = SeeAll(if (rtl) "عرض الكل" else "See all", CardSizes.landscapeWidth, CardSizes.landscapeHeight) {},
+                seeAll = seeAll(rtl),
             ) { still ->
                 LandscapeCard(
                     title = still.name,
-                    image = art.stills[still.id % IMAGE_COUNT],
+                    image = samples.wide(still),
                     onClick = {},
                     modifier = Modifier.describes(samples.watching(still)),
-                    year = still.year,
-                    rating = still.rating,
-                    ratingSource = RatingSource.TMDB,
+                    poster = samples.poster(still),
                 )
             }
         }
@@ -102,15 +99,14 @@ internal fun GalleryHome(art: GalleryImages, rtl: Boolean, controls: @Composable
                 title = (if (rtl) "أفلام أضيفت حديثًا · " else "Recently added films · ") + formatCount(1284),
                 items = films,
                 key = Title::id,
-                seeAll = SeeAll(if (rtl) "عرض الكل" else "See all", CardSizes.posterWidth, CardSizes.posterHeight) {},
+                seeAll = seeAll(rtl),
             ) { film ->
-                PosterCard(
+                LandscapeCard(
                     title = film.name,
-                    image = art.posters[film.id % IMAGE_COUNT],
+                    image = samples.wide(film),
                     onClick = {},
-                    modifier = Modifier.describes(samples.film(film)),
-                    year = film.year,
-                    rating = film.rating,
+                    modifier = Modifier.describes(samples.card(film)),
+                    poster = samples.poster(film),
                 )
             }
         }
@@ -143,13 +139,12 @@ internal fun GalleryHome(art: GalleryImages, rtl: Boolean, controls: @Composable
                 items = series,
                 key = Title::id,
             ) { show ->
-                PosterCard(
+                LandscapeCard(
                     title = show.name,
-                    image = art.posters[(show.id + 6) % IMAGE_COUNT],
+                    image = samples.wide(show),
                     onClick = {},
-                    modifier = Modifier.describes(samples.film(show)),
-                    year = show.year,
-                    rating = show.rating,
+                    modifier = Modifier.describes(samples.card(show)),
+                    poster = samples.poster(show),
                 )
             }
         }
@@ -157,13 +152,24 @@ internal fun GalleryHome(art: GalleryImages, rtl: Boolean, controls: @Composable
     }
 }
 
-/** What the hero says about each sample. */
+private fun seeAll(rtl: Boolean) =
+    SeeAll(if (rtl) "عرض الكل" else "See all", CardSizes.landscapeWidth, CardSizes.landscapeHeight) {}
+
+/** What the cards show and the hero says about each sample. */
 private class HeroSamples(private val art: GalleryImages, private val rtl: Boolean) {
     private val story = if (rtl) arabicStory else englishStory
     private val genre = if (rtl) "دراما" else "Drama"
     private val duration = if (rtl) "١ س ٥٢ د" else "1h 52m"
 
     private fun backdrop(index: Int) = art.backdrops[index % art.backdrops.size].toURI().toString()
+
+    // Rows mix the three kinds of card: a wide picture, only a poster, and no picture at all.
+    fun wide(title: Title): Any? = if (title.id % 4 == 0 || title.id % 4 == 3) art.stills[title.id % IMAGE_COUNT] else null
+
+    fun poster(title: Title): Any? = if (title.id % 4 == 1) art.posters[title.id % IMAGE_COUNT] else null
+
+    /** A title as its card describes it: with no wide picture there is no backdrop either. */
+    fun card(title: Title) = film(title).copy(backdrop = wide(title))
 
     val slides = films.take(6).map { film(it) }
 
@@ -178,7 +184,7 @@ private class HeroSamples(private val art: GalleryImages, private val rtl: Boole
 
     fun watching(title: Title) = film(title).copy(
         ratingSource = RatingSource.TMDB,
-        backdrop = art.stills[title.id % IMAGE_COUNT].toURI().toString(),
+        backdrop = wide(title),
         details = listOf(duration, genre, if (rtl) "بقي ٣٨ د" else "38m left"),
         progress = 0.65f,
     )

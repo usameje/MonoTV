@@ -19,7 +19,7 @@ private fun PosterCardPreview() {
 @Composable
 private fun LandscapeCardPreview() {
     MonoTheme(MonoFormFactor.TV) {
-        LandscapeCard("The Long Road Home", image = null, onClick = {}, year = "2023", rating = 7.1)
+        LandscapeCard("The Long Road Home", image = null, onClick = {})
     }
 }
 

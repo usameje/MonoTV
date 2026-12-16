@@ -7,13 +7,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
 import tv.own.owntv.ui.shared.components.RatingLabel
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-/** A title's 2:3 poster with its name, year and rating underneath. */
+/**
+ * A title's 2:3 poster with its name, year and rating underneath, for grids. In focus a name too long for
+ * its line scrolls.
+ */
 @Composable
 fun PosterCard(
     title: String,
@@ -24,23 +26,6 @@ fun PosterCard(
     rating: Double? = null,
     ratingSource: RatingSource = RatingSource.IMDB,
     onLongClick: (() -> Unit)? = null,
-) = MediaCard(
-    title, image, onClick, CardSizes.posterWidth, CardSizes.posterHeight,
-    modifier, year, rating, ratingSource, onLongClick,
-)
-
-@Composable
-internal fun MediaCard(
-    title: String,
-    image: Any?,
-    onClick: () -> Unit,
-    width: Dp,
-    height: Dp,
-    modifier: Modifier,
-    year: String?,
-    rating: Double?,
-    ratingSource: RatingSource,
-    onLongClick: (() -> Unit)?,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
@@ -48,8 +33,8 @@ internal fun MediaCard(
     val shape = MonoThemeTokens.shapes.card
     FocusableCard(
         onClick = onClick,
-        width = width,
-        artworkHeight = height,
+        width = CardSizes.posterWidth,
+        artworkHeight = CardSizes.posterHeight,
         modifier = modifier,
         onLongClick = onLongClick,
         caption = { focused ->

@@ -16,6 +16,8 @@ data class MonoSpacing(
     val lg: Dp = 16.dp,
     val xl: Dp = 24.dp,
     val xxl: Dp = 32.dp,
+    /** From the end of one content row to the next row's title, on every page. */
+    val rowGap: Dp = 24.dp,
     val tvSafeHorizontal: Dp = 48.dp,
     val tvSafeVertical: Dp = 27.dp,
     val mobileMargin: Dp = 16.dp,

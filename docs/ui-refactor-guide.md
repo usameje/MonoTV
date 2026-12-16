@@ -65,6 +65,12 @@ Borrow **patterns**, never **branding**: no Google logos, colours, fonts, icons 
 - Text from providers can be Arabic or English: use `TextDirection.Content` and let titles truncate with an ellipsis.
 - **TV text (`MonoText`, never `androidx.tv.material3.Text`):** New TV components and restyled TV screens must not use `androidx.tv.material3.Text`, because it wraps text in `CompositingStrategy.Offscreen` and clips Readex Pro Arabic descenders. Task `08c` adds `MonoText` built on `BasicText`, and all new TV components use it.
 
+## Cards and rows
+- Home movie and series rows use `LandscapeCard` (16:9). `PosterCard` (2:3) is for the Movies, Series and Search grids.
+- Under a card in a home row there is only the title, on one line; it does not scroll, because the info panel shows it in full. Year and rating are in the panel. Grids have no panel, so they keep title, year, rating and the scrolling title.
+- A title with only a portrait poster: the whole poster, uncropped, at the start side on `surfaceVariant`, the title beside it (up to 3 lines) and no second title under the card. No picture at all: only the title on `surfaceVariant`. Card and row height stay the same.
+- 24dp from the end of one row to the next row's title, on every page (`MonoSpacing.rowGap`).
+
 ## Design gate
 Tasks marked 🎨 need an approved mockup in `docs/design/<task-number>-<screen>.png` (TV) or `docs/design/<task-number>-<screen>-mobile.png` (mobile), or `.pdf`. Mobile tasks may also follow the approved TV mockup of the same screen plus the Mobile adaptation rules above when no mobile mockup exists. Match its layout, sizes and spacing. If something in the mockup is impossible or would break the performance budget, stop and report it instead of improvising.
 

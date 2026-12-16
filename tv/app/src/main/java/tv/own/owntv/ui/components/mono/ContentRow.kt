@@ -82,7 +82,13 @@ fun <T> ContentRow(
                 }
                 .focusGroup(),
             // Room around the cards for the focused one to grow into: a row clips at its edges.
-            contentPadding = PaddingValues(horizontal = spacing.tvSafeHorizontal, vertical = spacing.md),
+            contentPadding = PaddingValues(
+                start = spacing.tvSafeHorizontal,
+                end = spacing.tvSafeHorizontal,
+                top = spacing.md,
+                // The space to the next row's title belongs to the row: pages add none.
+                bottom = spacing.rowGap,
+            ),
             horizontalArrangement = Arrangement.spacedBy(spacing.lg),
         ) {
             items(shown, key = key, contentType = { RowContent.CARD }) {

@@ -22,11 +22,11 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 @Composable
 fun PosterSkeleton(modifier: Modifier = Modifier) =
-    MediaSkeleton(CardSizes.posterWidth, CardSizes.posterHeight, modifier)
+    MediaSkeleton(CardSizes.posterWidth, CardSizes.posterHeight, rated = true, modifier)
 
 @Composable
 fun LandscapeSkeleton(modifier: Modifier = Modifier) =
-    MediaSkeleton(CardSizes.landscapeWidth, CardSizes.landscapeHeight, modifier)
+    MediaSkeleton(CardSizes.landscapeWidth, CardSizes.landscapeHeight, rated = false, modifier)
 
 @Composable
 fun ChannelSkeleton(modifier: Modifier = Modifier) {
@@ -51,17 +51,19 @@ fun ChannelSkeleton(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun MediaSkeleton(width: Dp, height: Dp, modifier: Modifier) {
+private fun MediaSkeleton(width: Dp, height: Dp, rated: Boolean, modifier: Modifier) {
     val spacing = MonoThemeTokens.spacing
     val lineHeight = with(LocalDensity.current) { MonoThemeTokens.typography.label.lineHeight.toDp() }
     Column(modifier.width(width)) {
         Box(Modifier.size(width, height).background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.card))
         Spacer(Modifier.height(spacing.md))
         TextBone(0.8f)
-        Spacer(Modifier.height(spacing.xs))
-        // The rating line is held to exactly the line height, as RatingLabel is.
-        Box(Modifier.height(lineHeight), contentAlignment = Alignment.CenterStart) {
-            Bone(width * 0.5f, spacing.md)
+        if (rated) {
+            Spacer(Modifier.height(spacing.xs))
+            // The rating line is held to exactly the line height, as RatingLabel is.
+            Box(Modifier.height(lineHeight), contentAlignment = Alignment.CenterStart) {
+                Bone(width * 0.5f, spacing.md)
+            }
         }
     }
 }
