@@ -16,7 +16,7 @@ Borrow **patterns**, never **branding**: no Google logos, colours, fonts, icons 
 1. **`core/` is the engine and stays as it is.** Change it only when a prompt says so (each prompt lists what is allowed), and only to expose data the new UI needs.
 2. **Restyle in place, screen by screen.** Keep each existing screen's ViewModel and data flow; replace its composables with versions built on the new tokens and components. Do not build a second copy of a screen next to the old one. Safety comes from small commits, git and the `0.x` releases.
 3. **Only the navigation shell is new.** The Google TV–style top-tab shell (Task 09 on TV, Task 18 on mobile) is built next to the current dock/shell behind a `useNewUi` setting (DataStore, default `false`, "New interface" in Settings), because changing navigation touches every screen at once. Restyled screens must work inside both shells until the cutover tasks (16 TV, 22 mobile) remove the old shell and the switch.
-4. **Shared UI module:** `ui-shared/` (a new Gradle project at the repo root, included in `tv/` and `mobile/` with `includeBuild("../ui-shared")`, created in Task 08) holds the design tokens, theme, `MonoLogo`, rating badges, formatters and image-loading settings. Move a ViewModel or model there only when a task touches the same screen in both apps and the two copies really do the same thing; sharing ViewModels is not a goal on its own (TV and mobile versions often differ a lot, e.g. Live).
+4. **Shared UI module:** `ui-shared/` (a new Gradle project at the repo root, included in `tv/` and `mobile/` with `includeBuild("../ui-shared")`, created in Task 08) holds the design tokens, theme, `MonoLogo`, rating labels, formatters and image-loading settings. Move a ViewModel or model there only when a task touches the same screen in both apps and the two copies really do the same thing; sharing ViewModels is not a goal on its own (TV and mobile versions often differ a lot, e.g. Live).
 5. **No duplicated logic in new code.** If a composable needs business logic that sits inside another composable or Activity (see the Task 07 report), extract it into the ViewModel, a use case or a repository first, in its own small commit.
 6. **Strings:** all new text goes into string resources; follow the repo's i18n rules (`tools/i18n`, `verifyI18nLiterals`) so the 26 languages keep building.
 7. Small commits, one screen per task. The build of **both** apps must stay green after every commit.
@@ -56,7 +56,7 @@ Borrow **patterns**, never **branding**: no Google logos, colours, fonts, icons 
 ## Screen rules
 - **Live TV stays EPG-first.** The guide grid is the core of the Live tab; the new UI restyles it, it does not replace it with rows.
 - Rows show at most ~20 items before a "See all" card.
-- Ratings use the monochrome IMDb/TMDB badges from Task 05; no star icons.
+- Ratings use the monochrome rating labels from Task 05; no star icons.
 - Empty, loading and error states are designed for every screen (skeleton cards while loading, a clear message plus Retry on error).
 - Text from providers can be Arabic or English: use `TextDirection.Content` and let titles truncate with an ellipsis.
 - **TV text (`MonoText`, never `androidx.tv.material3.Text`):** New TV components and restyled TV screens must not use `androidx.tv.material3.Text`, because it wraps text in `CompositingStrategy.Offscreen` and clips Readex Pro Arabic descenders. Task `08c` adds `MonoText` built on `BasicText`, and all new TV components use it.
