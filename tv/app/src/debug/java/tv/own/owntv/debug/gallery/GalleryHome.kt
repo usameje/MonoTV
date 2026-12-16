@@ -1,6 +1,6 @@
 package tv.own.owntv.debug.gallery
 
-import android.text.format.DateFormat
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
-import java.util.Date
+import java.util.Calendar
 import kotlinx.coroutines.delay
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.CardSizes
@@ -28,7 +28,9 @@ import tv.own.owntv.ui.components.mono.SeeAll
 import tv.own.owntv.ui.components.mono.TabBar
 import tv.own.owntv.ui.components.mono.TabBarWeather
 import tv.own.owntv.ui.shared.components.RatingSource
+import tv.own.owntv.ui.shared.format.formatClock
 import tv.own.owntv.ui.shared.format.formatCount
+import tv.own.owntv.ui.shared.format.westernDigits
 
 @Composable
 internal fun GalleryTabBar(
@@ -42,7 +44,7 @@ internal fun GalleryTabBar(
     // Read only by the bar's clock.
     val time = produceState("") {
         while (true) {
-            value = DateFormat.getTimeFormat(context).format(Date())
+            value = formatClock(context, System.currentTimeMillis())
             delay(1_000)
         }
     }
@@ -76,7 +78,8 @@ internal fun GalleryHome(
         delay(200)
         runCatching { state.play.requestFocus() }
     }
-    val samples = remember(art, rtl) { HeroSamples(art, rtl) }
+    val context = LocalContext.current
+    val samples = remember(art, rtl, context) { HeroSamples(art, rtl, context) }
     fun Modifier.describes(content: HeroContent) = onFocusChanged { if (it.hasFocus) state.onCardFocused(content) }
 
     HeroPage(
@@ -114,7 +117,7 @@ internal fun GalleryHome(
         }
         row("films") {
             ContentRow(
-                title = (if (rtl) "أفلام أضيفت حديثًا · " else "Recently added films · ") + formatCount(1284),
+                title = (if (rtl) "أفلام أضيفت حديثًا · " else "Recently added films · ") + formatCount(1284).westernDigits(),
                 items = films,
                 key = Title::id,
                 seeAll = seeAll(rtl),
@@ -174,15 +177,24 @@ private fun seeAll(rtl: Boolean) =
     SeeAll(if (rtl) "عرض الكل" else "See all", CardSizes.landscapeWidth, CardSizes.landscapeHeight) {}
 
 /** What the cards show and the hero says about each sample. */
-private class HeroSamples(private val art: GalleryImages, private val rtl: Boolean) {
+private class HeroSamples(private val art: GalleryImages, private val rtl: Boolean, context: Context) {
     private val story = if (rtl) arabicStory else englishStory
     private val genre = if (rtl) "دراما" else "Drama"
-    private val duration = if (rtl) "١ س ٥٢ د" else "1h 52m"
+    private val duration = if (rtl) "1 س 52 د" else "1h 52m"
 
-    private fun backdrop(index: Int) = art.backdrops[index % art.backdrops.size].toURI().toString()
+    private fun backdrop(index: Int) = GALLERY_PHOTOS[index % GALLERY_PHOTOS.size]
+
+    // Programme times as the clock writes them, in the device's 12 or 24 hour setting.
+    private val onAir = listOf(20, 21).joinToString(" – ") { hour ->
+        val time = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, hour)
+            set(Calendar.MINUTE, 0)
+        }
+        formatClock(context, time.timeInMillis)
+    }
 
     // Rows mix the three kinds of card: a wide picture, only a poster, and no picture at all.
-    fun wide(title: Title): Any? = if (title.id % 4 == 0 || title.id % 4 == 3) art.stills[title.id % IMAGE_COUNT] else null
+    fun wide(title: Title): Any? = if (title.id % 4 == 0 || title.id % 4 == 3) backdrop(title.id) else null
 
     fun poster(title: Title): Any? = if (title.id % 4 == 1) art.posters[title.id % IMAGE_COUNT] else null
 
@@ -203,7 +215,7 @@ private class HeroSamples(private val art: GalleryImages, private val rtl: Boole
     fun watching(title: Title) = film(title).copy(
         ratingSource = RatingSource.TMDB,
         backdrop = wide(title),
-        details = listOf(duration, genre, if (rtl) "بقي ٣٨ د" else "38m left"),
+        details = listOf(duration, genre, if (rtl) "بقي 38 د" else "38m left"),
         progress = 0.65f,
     )
 
@@ -212,7 +224,7 @@ private class HeroSamples(private val art: GalleryImages, private val rtl: Boole
         title = channel.name,
         backdrop = null,
         description = channel.programme,
-        details = if (channel.programme == null) emptyList() else listOf("20:00 – 21:00"),
+        details = if (channel.programme == null) emptyList() else listOf(onAir),
         progress = channel.progress,
     )
 }

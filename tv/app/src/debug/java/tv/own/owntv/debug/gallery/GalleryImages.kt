@@ -8,16 +8,20 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
 import java.io.File
+import tv.own.owntv.R
 
 internal const val IMAGE_COUNT = 12
 
-/** Placeholder pictures drawn on the device, so the gallery ships and downloads no artwork. */
+/**
+ * Wide photos, all CC0 (see docs/design/gallery-photos.md): one dark, one almost white, which is the
+ * hardest case for text laid over a picture, and one busy.
+ */
+internal val GALLERY_PHOTOS = listOf(R.drawable.gallery_photo_dark, R.drawable.gallery_photo_bright, R.drawable.gallery_photo_busy)
+
+/** Posters and logos drawn on the device. */
 internal class GalleryImages(
     val posters: List<File>,
-    val stills: List<File>,
     val logos: List<File>,
-    /** The first is almost white, the hardest case for text laid over a picture. */
-    val backdrops: List<File>,
     val whiteLogo: File,
     val darkLogo: File,
 )
@@ -41,18 +45,7 @@ internal fun generateGalleryImages(context: Context): GalleryImages {
     }
     return GalleryImages(
         posters = files("poster") { scene(400, 600, it) },
-        stills = files("still") { scene(640, 360, it + 5) },
         logos = files("logo", ::logo),
-        backdrops = List(3) { index ->
-            File(dir, "backdrop$index.png").also { file ->
-                if (!file.exists()) {
-                    // Wider than the screen, so the loader has to size it down.
-                    val bitmap = if (index == 0) brightScene(2560, 1440) else scene(2560, 1440, index + 1)
-                    file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-                    bitmap.recycle()
-                }
-            }
-        },
         whiteLogo = ink("white", Color.WHITE),
         darkLogo = ink("dark", Color.BLACK),
     )
@@ -72,19 +65,6 @@ private fun scene(width: Int, height: Int, index: Int): Bitmap {
     canvas.drawCircle(width * (0.25f + index % 3 * 0.25f), height * 0.35f, height * 0.18f, paint)
     paint.color = Color.argb(110, 0, 0, 0)
     canvas.drawRect(0f, height * 0.72f, width.toFloat(), height.toFloat(), paint)
-    return bitmap
-}
-
-/** A snow field at noon: near white everywhere, with just enough shape to see the fades. */
-private fun brightScene(width: Int, height: Int): Bitmap {
-    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-    val canvas = Canvas(bitmap)
-    canvas.drawColor(Color.rgb(250, 250, 250))
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    paint.color = Color.WHITE
-    canvas.drawCircle(width * 0.3f, height * 0.4f, height * 0.25f, paint)
-    paint.color = Color.rgb(225, 235, 245)
-    canvas.drawCircle(width * 0.75f, height * 0.55f, height * 0.3f, paint)
     return bitmap
 }
 
