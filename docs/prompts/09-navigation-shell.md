@@ -26,7 +26,7 @@ The task is done in two parts. The **Tasks**, **Navigation map** and **Verificat
 - The clock colour setting is removed with the old shell, in the cutover task (16).
 - The "New interface" setting for release builds comes after the new Home screen.
 - "Remember the last tab" is dropped: the startup setting already decides where the app opens.
-- The now-playing pill inside the top bar, as described below.
+- The now-playing pill inside the top bar, as described below: **not built in 09b, still open, no task assigned yet.**
 
 ## Tasks
 1. **Switch:** add `useNewUi` to settings (DataStore, default `false`) and a "New interface" toggle in the current Settings screen. Switching restarts into the chosen UI cleanly. (After the new Home screen; see the split.)
@@ -124,6 +124,8 @@ Stalker and Jellyfin still exist during Task 09. They stay reachable through the
 | Clock colour setting | Removed with the old shell (task 16) |
 
 ### Now-playing pill (`AudioNowPlayingBar`)
+**Not built in 09b. Still open, no task assigned yet.**
+
 Shown only while audio is playing.
 - **Featured mode:** in the top bar between the tabs and search. It takes focus (Right from Library), OK opens its controls, Down returns to the hero. It is never selected like a tab. If space is short the weather goes first.
 - **Browse mode:** the bar fades but the pill stays visible at the top, far end, over the panel. It is not in the D-pad path; `FOCUS_NOW_PLAYING`, or Back to the tabs, reaches it.
