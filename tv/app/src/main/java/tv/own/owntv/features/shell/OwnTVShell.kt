@@ -34,7 +34,6 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
-import tv.own.owntv.core.epg.displayLogoUrl
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,10 +59,9 @@ import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.features.shell.host.BackAction
 import tv.own.owntv.features.shell.host.ShellHostScope
 import tv.own.owntv.features.shell.host.ShellNavigationHooks
-import tv.own.owntv.features.shell.host.ShellPlayerOverlay
+import tv.own.owntv.features.shell.host.nowPlayingRail
 import tv.own.owntv.features.shell.host.resolveBackAction
 import tv.own.owntv.features.shell.host.shouldShowBrowseContent
-import tv.own.owntv.features.shell.host.shouldShowSyncPill
 import tv.own.owntv.features.shell.components.SettingsScreen
 import tv.own.owntv.features.shell.components.SolidAmbientBackdrop
 import androidx.compose.ui.res.stringResource
@@ -191,7 +189,6 @@ internal fun OwnTVShell(
     val sportsMatchRequests = koinInject<tv.own.owntv.features.sports.SportsPlayback>()
     // More › Settings opens Settings at a group, or with its search open.
     var settingsStart by remember { mutableStateOf<tv.own.owntv.features.shell.components.SettingsStart?>(null) }
-    val mpvEngine = host.mpvEngine
     val homeVm = org.koin.androidx.compose.koinViewModel<HomeViewModel>()
     val movieVm = org.koin.androidx.compose.koinViewModel<MovieViewModel>()
     val seriesVm = org.koin.androidx.compose.koinViewModel<SeriesViewModel>()
@@ -213,7 +210,6 @@ internal fun OwnTVShell(
     }
     // Which section armed the current fullscreen stream — picks whose channel list CH+/CH- step through.
     var zapSource by shellVm.zapSource
-    var multiview by host::multiview
     val previewChannel by liveVm.previewChannel.collectAsStateWithLifecycle()
     // The single most-recent resumable item, surfaced as a shared top-bar "Continue" chip.
     val continueTarget by homeVm.continueTarget.collectAsStateWithLifecycle()
@@ -231,30 +227,8 @@ internal fun OwnTVShell(
 
     // Every change of the player's mode is the host's; these names are what the shell's own code calls.
     fun openFullscreen(source: MainSection = selectedSection) = host.playback.openFullscreen(source)
-    val expandPlayer = host.playback.expandPlayer
 
-    // Whichever engine is on the speaker right now — what the rail item pictures and what the media
-    // keys act on while the window is docked.
-    val dockedEngine = if (liveOnExo) liveVm.previewEngine else mpvEngine
-    val dockedPlaying by dockedEngine.isPlaying.collectAsStateWithLifecycle()
-    // Leaving the app while video plays can keep it going in a picture-in-picture window, which shows
-    // the video alone. Coming back from the window always lands on full screen.
-    val (inPip, pipSource) = tv.own.owntv.features.pip.rememberShellPictureInPicture(
-        playerShown = playerMode == PlayerMode.FULLSCREEN || playerMode == PlayerMode.MINI,
-        multiview = multiview != null,
-        engine = dockedEngine,
-        videoAspect = if (liveOnExo) liveVm.previewEngine.videoAspect else player.videoAspect,
-        onReturnToApp = { if (playerMode == PlayerMode.MINI) expandPlayer() },
-    )
-    val nowPlayingRail = when (playerMode) {
-        PlayerMode.MINI, PlayerMode.AUDIO -> tv.own.owntv.features.shell.components.NowPlayingRail(
-            // Only a live channel has a logo to show; a movie or an episode falls back to the play mark.
-            logoUrl = if (zapSource == MainSection.LIVE_TV) previewChannel?.displayLogoUrl else null,
-            audioMode = playerMode == PlayerMode.AUDIO,
-            playing = dockedPlaying,
-        )
-        else -> null
-    }
+    val nowPlayingRail = nowPlayingRail(host)
     // Auto-hide: once focus has been in the content for the chosen delay, the capsule slides away.
     var railIdleHidden by remember { mutableStateOf(false) }
     // Focus on a top-right pill (reached from the rail) is not "in the rail": the rail closes, so its
@@ -824,25 +798,6 @@ internal fun OwnTVShell(
             modifier = Modifier.fillMaxSize(),
         )
       }
-
-      // Unobtrusive background-sync pill (bottom middle): visible while any catalog sync runs —
-      // backgrounded first import, remainder worker, auto refresh — but never over fullscreen video.
-      if (shouldShowSyncPill(playerMode)) {
-          tv.own.owntv.features.shell.components.SyncStatusPill(modifier = Modifier.align(Alignment.BottomCenter))
-      }
-
-      // The player surface and its overlays. NOT composed in AUDIO mode: there's no video surface — audio
-      // plays and the top-bar now-playing bar drives it. Nor while Multiview is up, which the host draws
-      // over everything.
-      ShellPlayerOverlay(
-          host = host,
-          playback = host.playback,
-          inPip = inPip,
-          pipSource = pipSource,
-          activeProfileId = activeProfileId,
-          onSelectSection = onSelectSection,
-      )
-
     }
     }
 }

@@ -57,13 +57,11 @@ import tv.own.owntv.ui.theme.mpx
  */
 @Composable
 internal fun BoxScope.ShellPlayerOverlay(
-    host: ShellHostScope,
-    playback: ShellPlayback,
-    inPip: Boolean,
-    pipSource: Modifier,
+    state: ShellOverlayState,
     activeProfileId: Long?,
     onSelectSection: (MainSection) -> Unit,
 ) {
+    val playback = state.playback
     val scope = rememberCoroutineScope()
     val subtitleLoadFailed = stringResource(R.string.content_subtitle_load_failed)
     val shellVm = koinViewModel<ShellViewModel>()
@@ -76,22 +74,33 @@ internal fun BoxScope.ShellPlayerOverlay(
     val player = koinInject<OwnTVPlayer>()
     val channelVersions = koinInject<tv.own.owntv.core.live.ChannelVersions>()
     val settingsRepo = koinInject<tv.own.owntv.core.settings.SettingsRepository>()
-    val mpvEngine = host.mpvEngine
+    val mpvEngine = state.mpvEngine
     val miniSizePct by settingsRepo.miniPlayerSizePct.collectAsStateWithLifecycle(initialValue = tv.own.owntv.core.player.MiniPlayerSize.DEFAULT)
     val miniPosName by settingsRepo.miniPlayerPosition.collectAsStateWithLifecycle(initialValue = tv.own.owntv.core.player.MiniPlayerPosition.DEFAULT.name)
     val miniPos = tv.own.owntv.core.player.MiniPlayerPosition.fromName(miniPosName)
     val subtitleController = koinInject<tv.own.owntv.core.subtitles.SubtitleController>()
     val subtitleContext by subtitleController.current.collectAsStateWithLifecycle()
     val subtitleFolder by settingsRepo.subtitleFolder.collectAsStateWithLifecycle(null)
-    var showSubtitleSearch by host::showSubtitleSearch
-    var showLocalSubPicker by host::showLocalSubPicker
-    var showFolderSubs by host::showFolderSubs
-    var showSubFolderPicker by host::showSubFolderPicker
-    var showChannelList by host::showChannelList
-    var showHistoryList by host::showHistoryList
+    var showSubtitleSearch by state::showSubtitleSearch
+    var showLocalSubPicker by state::showLocalSubPicker
+    var showFolderSubs by state::showFolderSubs
+    var showSubFolderPicker by state::showSubFolderPicker
+    var showChannelList by state::showChannelList
+    var showHistoryList by state::showHistoryList
     val liveCanZap by liveVm.canZap.collectAsStateWithLifecycle()
     // Full-screen is running on the ExoPlayer engine (a promoted Live preview) rather than mpv.
     val liveOnExo by liveVm.liveOnExo.collectAsStateWithLifecycle()
+    // Whichever engine is on the speaker right now.
+    val dockedEngine = if (liveOnExo) liveVm.previewEngine else mpvEngine
+    // Leaving the app while video plays can keep it going in a picture-in-picture window, which shows
+    // the video alone. Coming back from the window always lands on full screen.
+    val (inPip, pipSource) = tv.own.owntv.features.pip.rememberShellPictureInPicture(
+        playerShown = playerMode == PlayerMode.FULLSCREEN || playerMode == PlayerMode.MINI,
+        multiview = state.multiview != null,
+        engine = dockedEngine,
+        videoAspect = if (liveOnExo) liveVm.previewEngine.videoAspect else player.videoAspect,
+        onReturnToApp = { if (playerMode == PlayerMode.MINI) playback.expandPlayer() },
+    )
     val previousLiveChannel by liveVm.previousChannelTarget.collectAsStateWithLifecycle()
     // A catch-up archive programme is playing (Guide "Watch from start" or the Live TV catch-up picker)
     // rather than the live stream — the HUD swaps live-only controls for the VOD ones.
@@ -174,7 +183,7 @@ internal fun BoxScope.ShellPlayerOverlay(
     val historyWatchedAt = remember(historyEntries) { historyEntries.associate { it.channel.id to it.watchedAt } }
     val historyNowPlaying = overlayNowPlaying // one shared map; the history rail adds to it below
     LaunchedEffect(historyChannels) { liveVm.ensureNowPlaying(historyChannels) }
-      if (host.multiview == null && (playerMode == PlayerMode.FULLSCREEN || playerMode == PlayerMode.MINI)) {
+      if (state.multiview == null && (playerMode == PlayerMode.FULLSCREEN || playerMode == PlayerMode.MINI)) {
         val isFull = playerMode == PlayerMode.FULLSCREEN
         Box(
             modifier = (if (isFull || inPip) {
@@ -319,7 +328,7 @@ internal fun BoxScope.ShellPlayerOverlay(
                     // Live channels only, and only once Multiview is switched on: the channel on screen
                     // becomes tile 1 and the grid takes over. Everything it needs is already tuned.
                     onMultiview = if (multiviewEnabled && isTunedLive && previewChannel != null) {
-                        { host.openMultiview(previewChannel) }
+                        { state.openMultiview(previewChannel) }
                     } else {
                         null
                     },
@@ -493,7 +502,7 @@ internal fun BoxScope.ShellPlayerOverlay(
                             scope.launch {
                                 runCatching { subtitleController.applyLocal(file) }
                                     .onFailure { e ->
-                                        host.showToast(e.message ?: subtitleLoadFailed)
+                                        state.showToast(e.message ?: subtitleLoadFailed)
                                     }
                             }
                         },
@@ -503,7 +512,7 @@ internal fun BoxScope.ShellPlayerOverlay(
                 if (showFolderSubs) {
                     tv.own.owntv.features.subtitles.FolderSubtitleScreen(
                         onChangeFolder = { showFolderSubs = false; showSubFolderPicker = true },
-                        onFailed = { host.showToast(subtitleLoadFailed) },
+                        onFailed = { state.showToast(subtitleLoadFailed) },
                         onDismiss = { showFolderSubs = false },
                     )
                 }
@@ -538,7 +547,7 @@ internal fun BoxScope.ShellPlayerOverlay(
                     when (reminderMode) {
                         tv.own.owntv.core.settings.SettingsRepository.ReminderMode.SWITCH -> watchReminder(r)
                         tv.own.owntv.core.settings.SettingsRepository.ReminderMode.NOTIFY -> {
-                            reminderText?.let(host::showToast)
+                            reminderText?.let(state::showToast)
                             reminderManager.dismiss(r.id)
                         }
                         tv.own.owntv.core.settings.SettingsRepository.ReminderMode.ASK -> Unit
@@ -631,9 +640,9 @@ internal fun BoxScope.ShellPlayerOverlay(
                     onCycleSize = { scope.launch { settingsRepo.setMiniPlayerSizePct(tv.own.owntv.core.player.MiniPlayerSize.next(miniSizePct)) } },
                     onCyclePosition = { scope.launch { settingsRepo.setMiniPlayerPosition(miniPos.next().name) } },
                     onAudioMode = playback.toAudioMode,
-                    entryFocusRequester = host.miniEntryFocus,
-                    onBack = { runCatching { host.shellContentFocus.requestFocus() } },
-                    modifier = Modifier.fillMaxSize().onFocusChanged { host.miniHasFocus = it.hasFocus },
+                    entryFocusRequester = state.miniEntryFocus,
+                    onBack = { runCatching { state.shellContentFocus.requestFocus() } },
+                    modifier = Modifier.fillMaxSize().onFocusChanged { state.miniHasFocus = it.hasFocus },
                 )
             }
         }

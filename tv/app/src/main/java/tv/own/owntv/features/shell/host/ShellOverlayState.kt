@@ -40,37 +40,22 @@ internal interface ShellHostScope {
 
     /** The playlist filter's name, as the pill and the rail show it. */
     val playlistLabel: String
+
     /** The one mpv engine wrapper: the audio bar, the HUD and the system's media session must share it. */
     val mpvEngine: MpvPlaybackEngine
 
     /** Audio Mode's now-playing bar for the shell's top cluster, or null outside Audio Mode. */
     val audioBarContent: (@Composable () -> Unit)?
 
-    /** Where "Now Playing" sends focus in Audio Mode. */
-    val audioEntryFocus: FocusRequester
-    /** The Multiview grid while it is up, and which of its tiles is waiting for a channel. */
-    var multiview: MultiviewState?
-    var multiviewPickFor: Int?
-
-    /** Turns [first], the channel on screen, into tile 1 of a new grid. */
-    fun openMultiview(first: ChannelEntity?)
-    // The overlays of the full-screen player. Closing the player clears the two channel lists only.
-    var showChannelList: Boolean
-    var showHistoryList: Boolean
-    var showSubtitleSearch: Boolean
-    var showLocalSubPicker: Boolean
-    var showFolderSubs: Boolean
-    var showSubFolderPicker: Boolean
-
-    /** The mini player's way in, and the browse UI's way back out of it. The shell attaches the latter. */
-    val miniEntryFocus: FocusRequester
+    /** The browse UI's way back from the mini player. The shell attaches it. */
     val shellContentFocus: FocusRequester
-    var miniHasFocus: Boolean
+
     /** The player's mode changes. */
     val playback: ShellPlayback
 
     /** One-shot: set when leaving the player so the returning browse screen re-focuses the item you played. */
     var restoreFocus: Boolean
+
     /** OK on the rail's Now Playing item moves focus INTO the window; it navigates nowhere. */
     fun enterNowPlaying()
     fun openExitDialog()
@@ -79,9 +64,6 @@ internal interface ShellHostScope {
 
     /** Where the shell's playlist pill is on screen, so the menu can redraw it above its scrim. */
     fun updatePlaylistPillBounds(bounds: Rect)
-
-    /** The shell's short notice at the bottom of the screen, above every shell and the player. */
-    fun showToast(message: String)
 
     /** [hooks] is asked on every use, so it must return the latest ones. Returns the call that unregisters. */
     fun registerNavigationHooks(hooks: () -> ShellNavigationHooks): () -> Unit
@@ -96,7 +78,7 @@ internal class ShellOverlayState(
     override val mpvEngine: MpvPlaybackEngine,
 ) : ShellHostScope {
     val playerMode: PlayerMode get() = playerModeState.value
-    override val audioEntryFocus = FocusRequester()
+    val audioEntryFocus = FocusRequester()
     private val audioBar: @Composable () -> Unit = { ShellAudioBar(this) }
     override val audioBarContent: (@Composable () -> Unit)?
         get() = audioBar.takeIf { playerMode == PlayerMode.AUDIO }
@@ -135,19 +117,19 @@ internal class ShellOverlayState(
     val toast = InAppToastState()
     val guideMatchToast = InAppToastState()
 
-    override fun showToast(message: String) = toast.show(message)
+    fun showToast(message: String) = toast.show(message)
 
-    override var multiview by mutableStateOf<MultiviewState?>(null)
-    override var multiviewPickFor by mutableStateOf<Int?>(null)
-    override var showChannelList by mutableStateOf(false)
-    override var showHistoryList by mutableStateOf(false)
-    override var showSubtitleSearch by mutableStateOf(false)
-    override var showLocalSubPicker by mutableStateOf(false)
-    override var showFolderSubs by mutableStateOf(false)
-    override var showSubFolderPicker by mutableStateOf(false)
-    override val miniEntryFocus = FocusRequester()
+    var multiview by mutableStateOf<MultiviewState?>(null)
+    var multiviewPickFor by mutableStateOf<Int?>(null)
+    var showChannelList by mutableStateOf(false)
+    var showHistoryList by mutableStateOf(false)
+    var showSubtitleSearch by mutableStateOf(false)
+    var showLocalSubPicker by mutableStateOf(false)
+    var showFolderSubs by mutableStateOf(false)
+    var showSubFolderPicker by mutableStateOf(false)
+    val miniEntryFocus = FocusRequester()
     override val shellContentFocus = FocusRequester()
-    override var miniHasFocus by mutableStateOf(false)
+    var miniHasFocus by mutableStateOf(false)
     override var restoreFocus by mutableStateOf(false)
 
     /** Set by [ShellPlaybackEffects], composed before anything that reads it. */
@@ -156,7 +138,7 @@ internal class ShellOverlayState(
     /** Set by [ShellMultiview], which holds what building a grid needs. */
     var newGrid: ((ChannelEntity?, List<ChannelEntity>) -> MultiviewState)? = null
 
-    override fun openMultiview(first: ChannelEntity?) {
+    fun openMultiview(first: ChannelEntity?) {
         multiview = newGrid?.invoke(first, emptyList()) ?: return
     }
 

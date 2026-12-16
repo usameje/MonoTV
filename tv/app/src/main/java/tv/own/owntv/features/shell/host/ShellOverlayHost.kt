@@ -174,8 +174,12 @@ internal fun ShellOverlayHost(
             ShellStartupEffects(state, activeProfileId, pendingDeepLink, onDeepLinkConsumed, onSelectSection, onStartupSettled)
 
             // Over the shell, in this order: what follows later draws on top.
+            ShellSyncPill(state)
             ShellMultiview(state, directTuneEnabled)
             ShellAudioHud(state)
+            // The player surface and its overlays. No video surface in Audio Mode, and none while
+            // Multiview is up: the player's stream was stopped when the grid opened.
+            ShellPlayerOverlay(state, activeProfileId, onSelectSection)
 
             // The Settings PIN before a long-press change, when the Settings lock asks for it.
             MenuChangeGateHost()
