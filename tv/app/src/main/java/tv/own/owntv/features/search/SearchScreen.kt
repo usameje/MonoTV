@@ -1,5 +1,6 @@
 package tv.own.owntv.features.search
 
+import tv.own.owntv.features.shell.belowShellTop
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.theme.stageShadow
 import androidx.activity.compose.BackHandler
@@ -290,7 +291,7 @@ fun SearchScreen(
         val panelW = fx(912)
 
         // Title band: "Search" + "“sky” · 12 results".
-        val titleModifier = Modifier.padding(start = fx(84), top = 52.mpx).width(fx(826))
+        val titleModifier = Modifier.padding(start = fx(84), top = belowShellTop(52.mpx, 52.mpx)).width(fx(826))
         if (showingResults) {
             val total = shown.channels.size + shown.movies.size + shown.series.size + shown.programmes.size
             VodHeader(
@@ -309,7 +310,7 @@ fun SearchScreen(
             fieldFocus = fieldFocus,
             // ▼ lands on a filter button that is on, not whichever one is nearest below.
             focusDown = if (searching) filterEntry else if (!showingResults) jumpFocus else FocusRequester.Default,
-            modifier = Modifier.padding(start = listX, top = 118.mpx).width(listW),
+            modifier = Modifier.padding(start = listX, top = belowShellTop(118.mpx, 52.mpx)).width(listW),
         )
 
         if (!showingResults) {
@@ -319,20 +320,20 @@ fun SearchScreen(
                 onIntent = vm::setIntent,
                 onRecent = vm::setQuery,
                 onClearRecent = vm::clearRecentSearches,
-                modifier = Modifier.padding(start = listX, top = 192.mpx).width(listW),
+                modifier = Modifier.padding(start = listX, top = belowShellTop(192.mpx, 52.mpx)).width(listW),
             )
-            LauncherCard(Modifier.padding(start = panelX, top = 200.mpx).width(panelW))
+            LauncherCard(Modifier.padding(start = panelX, top = belowShellTop(200.mpx, 52.mpx)).width(panelW))
         } else if (shown.isEmpty) {
             NothingFound(
                 title = if (searching) stringResource(R.string.search_nothing_found, query.trim())
                 else stringResource(R.string.search_nothing_in_list, intent?.displayLabel().orEmpty()),
-                modifier = Modifier.padding(start = fx(84), top = if (searching) 300.mpx else 230.mpx).width(fx(820)),
+                modifier = Modifier.padding(start = fx(84), top = belowShellTop(if (searching) 300.mpx else 230.mpx, 52.mpx)).width(fx(820)),
             )
         }
 
         if (searching) {
             // Filter buttons: OK switches one on or off, several can be on, none on shows everything.
-            Row(Modifier.padding(start = fx(84) - 12.mpx, top = 192.mpx), horizontalArrangement = Arrangement.spacedBy(16.mpx)) {
+            Row(Modifier.padding(start = fx(84) - 12.mpx, top = belowShellTop(192.mpx, 52.mpx)), horizontalArrangement = Arrangement.spacedBy(16.mpx)) {
                 SearchKind.entries.forEach { k ->
                     StageTab(
                         label = k.label(),
@@ -352,7 +353,7 @@ fun SearchScreen(
             LazyColumn(
                 state = listState,
                 modifier = Modifier
-                    .padding(start = listX, top = if (searching) 252.mpx else 192.mpx, bottom = 80.mpx)
+                    .padding(start = listX, top = belowShellTop(if (searching) 252.mpx else 192.mpx, 52.mpx), bottom = 80.mpx)
                     .width(listW)
                     .fillMaxHeight()
                     .onFocusChanged { listHasFocus = it.hasFocus }
@@ -443,7 +444,7 @@ fun SearchScreen(
             }
 
             // The right side, in one slot (x 944, w 912): Live TV's preview pane or the poster panel.
-            val panelModifier = Modifier.padding(start = panelX, top = 120.mpx).width(panelW)
+            val panelModifier = Modifier.padding(start = panelX, top = belowShellTop(120.mpx, 52.mpx)).width(panelW)
             val activeCh = active?.channel()
             when {
                 activeCh != null -> LiveStagePane(

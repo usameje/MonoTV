@@ -1,5 +1,6 @@
 package tv.own.owntv.features.shell.components
 
+import tv.own.owntv.features.shell.belowShellTop
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.features.settings.SettingValue
 import tv.own.owntv.features.settings.menuLabelsSummary
@@ -409,7 +410,7 @@ fun SettingsScreen(
     }
 
     // Sub-screens sit below the status cluster (StageContentTop), 6 dp in from the edges.
-    val sub = modifier.padding(start = 6.dp, end = 6.dp, bottom = 6.dp, top = StageContentTop)
+    val sub = modifier.padding(start = 6.dp, end = 6.dp, bottom = 6.dp, top = belowShellTop(StageContentTop))
     // A full page's search hands over to Settings search, keyboard up.
     val openSearch: () -> Unit = { lastTab = null; searchQuery = ""; searchMode = true; searchFromMore = false; searchAutoEdit = true; tab = SettingsTab.ROOT }
     if (tab != SettingsTab.ROOT) {

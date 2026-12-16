@@ -1,5 +1,6 @@
 package tv.own.owntv.features.sports
 
+import tv.own.owntv.features.shell.belowShellTop
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -233,7 +234,7 @@ internal fun SportsTabFrame(
         onDispose { frame.onEntryHook?.invoke(null) }
     }
     Box(modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) frame.onChildFocused() }) {
-        Column(Modifier.fillMaxSize().focusGroup().padding(top = 39.mpx)) {
+        Column(Modifier.fillMaxSize().focusGroup().padding(top = belowShellTop(39.mpx, 39.mpx))) {
             SportsHeader(frame.tab, frame.onTab, frame.tabFocus, { tabFocused = it }, Modifier.padding(start = frame.contentStart, end = 360.mpx)) {
                 subtitle()
             }

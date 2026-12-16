@@ -2,6 +2,7 @@
 
 package tv.own.owntv.features.movies
 
+import tv.own.owntv.features.shell.belowShellTop
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.PaddingValues
@@ -569,14 +570,14 @@ fun MoviesScreen(
         fun fx(px: Int) = screenW * (px / 1920f)
         if (cinematic) {
             val heroH = if (panelShares != null) maxHeight * (cinematicDetailsPct / 100f) else 464.mpx
-            val toolTop = 122.mpx + heroH
+            val toolTop = belowShellTop(122.mpx, 52.mpx) + heroH
             Box(Modifier.fillMaxSize().then(if (categoriesOpen) Modifier.graphicsLayer { alpha = 0.36f } else Modifier)) {
                 VodCinematicBackdrop(titleInfo?.backdropUrl, series = false, Modifier.align(Alignment.TopEnd))
                 VodHeader(
                     section = stringResource(R.string.common_nav_movies), category = headerLabel, count = vodCount(false, count).takeUnless { sealed },
-                    showChevron = true, modifier = Modifier.padding(start = fx(84), top = 52.mpx).width(fx(900)),
+                    showChevron = true, modifier = Modifier.padding(start = fx(84), top = belowShellTop(52.mpx, 52.mpx)).width(fx(900)),
                 )
-                titleInfo?.let { VodHero(it, Modifier.padding(start = fx(84), top = 122.mpx).width(fx(1000)).height(heroH)) }
+                titleInfo?.let { VodHero(it, Modifier.padding(start = fx(84), top = belowShellTop(122.mpx, 52.mpx)).width(fx(1000)).height(heroH)) }
                 Column(Modifier.padding(top = toolTop).fillMaxSize().then(paneModifier)) {
                     Row(
                         Modifier.padding(start = fx(68), end = fx(64)).fillMaxWidth()
@@ -666,11 +667,11 @@ fun MoviesScreen(
             val cardW = if (!cardShown) 0.dp else p?.preview ?: fx(550)
             val listX = margin + colW + gapCol
             val listW = if (cardShown) (rightEdge - cardW - gapCard - listX) else rightEdge - listX
-            val top = if (locked) 0.mpx else 128.mpx
+            val top = if (locked) 0.mpx else belowShellTop(128.mpx, 52.mpx)
             if (!locked) {
                 VodHeader(
                     section = stringResource(R.string.common_nav_movies), category = headerLabel, count = vodCount(false, count).takeUnless { sealed },
-                    showChevron = false, modifier = Modifier.padding(start = fx(84), top = 52.mpx).width(fx(860)),
+                    showChevron = false, modifier = Modifier.padding(start = fx(84), top = belowShellTop(52.mpx, 52.mpx)).width(fx(860)),
                 )
                 LiveCategories(
                     searchQuery = vm.categoryQuery.collectAsStateWithLifecycle().value,
@@ -826,7 +827,7 @@ fun MoviesScreen(
                     hints = listOf(playHint, optionsHint),
                     series = false,
                     modifier = Modifier
-                        .padding(start = rightEdge - cardW, top = if (locked) 0.mpx else 118.mpx, bottom = if (locked) 0.mpx else 32.mpx)
+                        .padding(start = rightEdge - cardW, top = if (locked) 0.mpx else belowShellTop(118.mpx, 52.mpx), bottom = if (locked) 0.mpx else 32.mpx)
                         .width(cardW)
                         .fillMaxHeight(),
                 )

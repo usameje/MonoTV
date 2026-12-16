@@ -1,5 +1,6 @@
 package tv.own.owntv.features.sports
 
+import tv.own.owntv.features.shell.belowShellTop
 import tv.own.owntv.features.shell.LocalShowChannelNumbers
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
@@ -155,7 +156,7 @@ fun SportsMatchScreen(
 
     Box(modifier.fillMaxSize()) {
         // Up and Down stay on this page: a held ▲ must never run out of the page.
-        Row(Modifier.fillMaxSize().padding(start = contentStart, end = 60.mpx, top = 39.mpx).trapVerticalFocusExit(), horizontalArrangement = Arrangement.spacedBy(39.mpx)) {
+        Row(Modifier.fillMaxSize().padding(start = contentStart, end = 60.mpx, top = belowShellTop(39.mpx, 39.mpx)).trapVerticalFocusExit(), horizontalArrangement = Arrangement.spacedBy(39.mpx)) {
             // --- Left: the match ------------------------------------------------------------------
             // The crumb is fixed in a 75-high band, so the score box (21 below it) starts at 96, level
             // with the right column's video box, and stays level while the list scrolls; both lists end

@@ -1,5 +1,6 @@
 package tv.own.owntv.features.sports
 
+import tv.own.owntv.features.shell.belowShellTop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -127,7 +128,7 @@ internal fun SportsTeamScreen(
     val hiddenOf = { m: Match -> config.spoilerFree && m.state == MatchState.POST && m.key !in revealed }
 
     Box(modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().padding(start = contentStart, end = 56.mpx, top = 36.mpx)) {
+        Column(Modifier.fillMaxSize().padding(start = contentStart, end = 56.mpx, top = belowShellTop(36.mpx, 36.mpx))) {
             // --- The team --------------------------------------------------------------------------
             Row(Modifier.padding(end = 304.mpx), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.mpx)) {
                 Crest(team, 96)

@@ -1,5 +1,6 @@
 package tv.own.owntv.features.shell.mono
 
+import tv.own.owntv.features.shell.belowShellTop
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -47,7 +48,7 @@ internal fun LibraryExtraPage(
         state.libraryReturn = page
         state.openSeries(id)
     }
-    Box(modifier.fillMaxSize().padding(start = contentStart, end = 64.mpx).focusGroup()) {
+    Box(modifier.fillMaxSize().padding(start = contentStart, top = belowShellTop(0.mpx), end = 64.mpx).focusGroup()) {
         if (page == LibraryPage.FAVOURITES) {
             FavouritesPage(
                 vm = vm, setEntry = setEntry,

@@ -1,5 +1,6 @@
 package tv.own.owntv.features.profiles
 
+import tv.own.owntv.features.shell.belowShellTop
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -41,7 +42,7 @@ internal fun PinLockedScreen(
 ) {
     Column(
         modifier = modifier
-            .padding(start = 6.dp, end = 6.dp, bottom = 6.dp, top = tv.own.owntv.features.shell.components.StageContentTop)
+            .padding(start = 6.dp, end = 6.dp, bottom = 6.dp, top = belowShellTop(tv.own.owntv.features.shell.components.StageContentTop))
             .fillMaxSize()
             .padding(horizontal = 40.dp, vertical = 28.dp),
     ) {

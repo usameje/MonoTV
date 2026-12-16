@@ -1,5 +1,6 @@
 package tv.own.owntv.features.more
 
+import tv.own.owntv.features.shell.belowShellTop
 import androidx.compose.foundation.layout.size
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -174,7 +175,7 @@ fun MoreScreen(
         // --- The sheet (`.gsheet`, 440 wide at 24 / 24 / 24): the full height.
         Column(
             Modifier
-                .padding(start = 24.mpx, top = 24.mpx, bottom = 24.mpx)
+                .padding(start = 24.mpx, top = belowShellTop(24.mpx), bottom = 24.mpx)
                 .width(440.mpx)
                 .fillMaxHeight()
                 .stageGlass(32.mpx, overContent = true)
@@ -234,7 +235,7 @@ fun MoreScreen(
         // --- The page: everything right of the sheet, below the top-right cluster.
         Box(
             Modifier
-                .padding(start = 520.mpx, top = 128.mpx, end = 64.mpx)
+                .padding(start = 520.mpx, top = belowShellTop(128.mpx, 128.mpx), end = 64.mpx)
                 .fillMaxSize()
                 .onFocusChanged { pageFocused = it.hasFocus },
         ) {

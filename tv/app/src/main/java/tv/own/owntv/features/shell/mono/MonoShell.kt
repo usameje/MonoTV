@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,6 +56,7 @@ import tv.own.owntv.core.weather.WeatherInfo
 import tv.own.owntv.features.more.PlaylistSwitch
 import tv.own.owntv.features.more.TopTabsMore
 import tv.own.owntv.features.shell.LibraryPage
+import tv.own.owntv.features.shell.LocalShellTop
 import tv.own.owntv.features.shell.OfflineBanner
 import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.features.shell.ShellContent
@@ -528,33 +530,36 @@ internal fun MonoShell(
                                     .focusRestorer()
                                     .focusGroup(),
                             ) {
-                                val extra = extraPage
-                                if (extra != null) {
-                                    pageState.SaveableStateProvider(extra.name) {
-                                        LibraryExtraPage(content, extra, spacing.tvSafeHorizontal)
-                                    }
-                                } else ShellContent(
-                                    state = content,
-                                    selectedSection = selectedSection,
-                                    contentStart = spacing.tvSafeHorizontal,
-                                    onContentFocused = {},
-                                    themeMode = themeMode,
-                                    uiZoomPercent = uiZoomPercent,
-                                    onSetZoom = onSetZoom,
-                                    fontCustomization = fontCustomization,
-                                    onSetFontCustomization = onSetFontCustomization,
-                                    profileName = profileName,
-                                    avatarId = avatarId,
-                                    avatarPath = avatarPath,
-                                    onSwitchProfile = onSwitchProfile,
-                                    topTabsMore = TopTabsMore(
-                                        playlist = if (playlists.size > 1) {
-                                            PlaylistSwitch(host::openPlaylistPicker, host::updatePlaylistPillBounds)
-                                        } else {
-                                            null
-                                        },
-                                    ),
-                                )
+                                // The bar keeps this much under itself; with it, 16dp above the screen.
+                                CompositionLocalProvider(LocalShellTop provides spacing.sm) {
+                                    val extra = extraPage
+                                    if (extra != null) {
+                                        pageState.SaveableStateProvider(extra.name) {
+                                            LibraryExtraPage(content, extra, spacing.tvSafeHorizontal)
+                                        }
+                                    } else ShellContent(
+                                        state = content,
+                                        selectedSection = selectedSection,
+                                        contentStart = spacing.tvSafeHorizontal,
+                                        onContentFocused = {},
+                                        themeMode = themeMode,
+                                        uiZoomPercent = uiZoomPercent,
+                                        onSetZoom = onSetZoom,
+                                        fontCustomization = fontCustomization,
+                                        onSetFontCustomization = onSetFontCustomization,
+                                        profileName = profileName,
+                                        avatarId = avatarId,
+                                        avatarPath = avatarPath,
+                                        onSwitchProfile = onSwitchProfile,
+                                        topTabsMore = TopTabsMore(
+                                            playlist = if (playlists.size > 1) {
+                                                PlaylistSwitch(host::openPlaylistPicker, host::updatePlaylistPillBounds)
+                                            } else {
+                                                null
+                                            },
+                                        ),
+                                    )
+                                }
                             }
                         }
                     }

@@ -1,5 +1,6 @@
 package tv.own.owntv.features.downloads
 
+import tv.own.owntv.features.shell.belowShellTop
 import android.content.Context
 import android.os.storage.StorageManager
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -249,7 +250,7 @@ fun DownloadsScreen(
         fun fx(px: Int) = screenW * (px / 1920f)
 
         // "Downloads" 46/800, then "USB drive · **57.6 GB free of 57.7 GB**".
-        Column(Modifier.padding(start = contentStart + 20.mpx, top = 52.mpx).width(fx(1300) - contentStart)) {
+        Column(Modifier.padding(start = contentStart + 20.mpx, top = belowShellTop(52.mpx, 52.mpx)).width(fx(1300) - contentStart)) {
             Row(horizontalArrangement = Arrangement.spacedBy(22.mpx), verticalAlignment = Alignment.Bottom) {
                 Text(stringResource(R.string.content_downloads_title), style = stageText(46, 800, (-1).mpxSp), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 remoteLabel?.let { label ->
@@ -288,7 +289,7 @@ fun DownloadsScreen(
 
         // Tabs, 46 apart (each carries 12 of padding a side), and the Download folder tool at the list's right edge.
         Row(
-            Modifier.padding(start = contentStart + 8.mpx, top = 124.mpx + warnShift).width(fx(1856) - contentStart - 8.mpx).focusGroup(),
+            Modifier.padding(start = contentStart + 8.mpx, top = belowShellTop(124.mpx, 52.mpx) + warnShift).width(fx(1856) - contentStart - 8.mpx).focusGroup(),
             horizontalArrangement = Arrangement.spacedBy(22.mpx),
             verticalAlignment = Alignment.Bottom,
         ) {
@@ -333,7 +334,7 @@ fun DownloadsScreen(
                 root.trimEnd('/') + "/" + sub,
                 style = stageText(16, 500), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                modifier = Modifier.padding(start = fx(1100), top = 178.mpx + warnShift).width(fx(1856) - fx(1100) - 14.mpx),
+                modifier = Modifier.padding(start = fx(1100), top = belowShellTop(178.mpx, 52.mpx) + warnShift).width(fx(1856) - fx(1100) - 14.mpx),
             )
         }
 
@@ -344,7 +345,7 @@ fun DownloadsScreen(
             val placeable = measurable.measure(constraints.copy(minWidth = constraints.minWidth + extra * 2, maxWidth = constraints.maxWidth + extra * 2))
             layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(-extra, 0) }
         }
-        Box(Modifier.padding(start = contentStart, top = 210.mpx + warnShift).width(fx(1260) - contentStart).fillMaxSize()) {
+        Box(Modifier.padding(start = contentStart, top = belowShellTop(210.mpx, 52.mpx) + warnShift).width(fx(1260) - contentStart).fillMaxSize()) {
             if (listIds.isEmpty()) {
                 Text(
                     stringResource(if (tab == DownloadsTab.RECORDINGS) R.string.recording_empty else R.string.content_downloads_empty),
@@ -403,7 +404,7 @@ fun DownloadsScreen(
 
         RecordingsCard(
             recordings = recordings, recorded = recorded, onOpenGuide = onOpenGuide,
-            modifier = Modifier.padding(start = fx(1330), top = 236.mpx + warnShift).width(fx(526)),
+            modifier = Modifier.padding(start = fx(1330), top = belowShellTop(236.mpx, 52.mpx) + warnShift).width(fx(526)),
         )
     }
 

@@ -1,5 +1,6 @@
 package tv.own.owntv.features.sports
 
+import tv.own.owntv.features.shell.belowShellTop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -153,7 +154,7 @@ fun SportsHubScreen(
     Box(modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onChildFocused() }) {
         LazyColumn(
             Modifier.fillMaxSize().focusGroup(),
-            contentPadding = PaddingValues(top = 39.mpx, bottom = 110.mpx),
+            contentPadding = PaddingValues(top = belowShellTop(39.mpx, 39.mpx), bottom = 110.mpx),
         ) {
             // The header and the chips are one item, so the tabs are always composed when ▲ leaves the chips.
             item(key = "head") {
