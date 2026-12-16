@@ -3,6 +3,28 @@
 ## Prerequisites
 Task `08` done. Approved mockup `docs/design/09-navigation.png`. Read `docs/ui-refactor-guide.md`.
 
+## Split
+The task is done in two parts. The **Tasks**, **Navigation map** and **Verification** below describe the whole of it.
+
+### 09a — top tabs in debug builds (built on `feature/09a-mono-shell`)
+- `MonoShell` with `TabBar` over the existing screens, mounted under `ShellOverlayHost`. No screen is restyled.
+- The screens' wiring is shared by both shells (`features/shell/ShellContent.kt`); the navigation rules are pure functions with tests (`features/shell/mono/MonoNavRules.kt`).
+- Switch: More › Developer › "New navigation (preview)", debug builds only, off by default, stored in `tv/`. A release always shows the dock.
+- Library holds Downloads and Files. Favourites and History stay in More.
+- Profile icon opens the existing More screen, with the playlist switch above it.
+- Back from a tab's bar goes straight to For you; there is no "previous tab" step.
+- No mockup: the `TabBar` of Task 08c is the approved design.
+
+### 09b — the rest
+- Favourites and History in Library (Library then stays when Downloads and Files are hidden).
+- The profile page: profile picker, playlist switch, Settings and the rest of More.
+- Hidden-section rules in full.
+- The date in the EPG guide.
+- Remove the clock colour setting.
+- Remember the last tab per profile.
+- The "New interface" setting for release builds.
+- The now-playing pill inside the top bar, as described below.
+
 ## Tasks
 1. **Switch:** add `useNewUi` to settings (DataStore, default `false`) and a "New interface" toggle in the current Settings screen. Switching restarts into the chosen UI cleanly.
 2. **Shell:** when on, the app opens `MonoShell` (package `tv.own.owntv.features.shell.mono`) instead of `OwnTVShell`:

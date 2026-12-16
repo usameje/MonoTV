@@ -66,15 +66,16 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 08 | وحدة التصميم المشتركة `ui-shared/` (الألوان والثيمات والخط والـ tokens) | [08-design-system-components.md](./docs/prompts/08-design-system-components.md) | 07 | ✅ منجز |
 | 08c | مكوّنات التلفزيون ونظام الفوكس و`MonoLogo` وتسمية التقييم والمنسّقات المشتركة ومعرض المكوّنات للتطوير | [08c-tv-components-gallery.md](./docs/prompts/08c-tv-components-gallery.md) | 08 | ✅ منجز |
 | 08b | رفع الطبقات العامة خارج `OwnTVShell` (المشغّل الكامل و`AudioPlayerHud` والنوافذ العامة وحوار الخروج وتنسيق البث والـ EPG) فوق حدود الهيكل — إعادة هيكلة فقط دون تغيير مرئي أو سلوكي | [08b-hoist-global-overlays.md](./docs/prompts/08b-hoist-global-overlays.md) | 08 | ✅ منجز |
-| 09 | 🎨 هيكل التنقل الجديد بتبويبات علوية (جنب الـ Dock الحالي، خلف مفتاح) | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 08b, 08c | ⬜ غير منجز |
-| — | مهمة تنظيف صغيرة | — | 09 | ⬜ غير منجز |
-| — | حذف Stalker وJellyfin | — | 09 | ⬜ غير منجز |
-| 10 | 🎨 تطوير الشاشة الرئيسية الحالية لتصير "For you" | [10-home-for-you.md](./docs/prompts/10-home-for-you.md) | 09 | ⬜ غير منجز |
-| 11 | 🎨 صفحة تفاصيل الفيلم والمسلسل | [11-details-screen.md](./docs/prompts/11-details-screen.md) | 09 | ⬜ غير منجز |
+| 09a | 🎨 التبويبات العلوية فوق الشاشات الحالية، في نسخ الـ debug فقط خلف مفتاح | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 08b, 08c | ⬜ غير منجز |
+| 09b | 🎨 إكمال هيكل التنقل: المفضلة والسجل في المكتبة، صفحة البروفايل، قواعد الإخفاء، وإعداد «الواجهة الجديدة» للإصدار | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 09a | ⬜ غير منجز |
+| — | مهمة تنظيف صغيرة | — | 09b | ⬜ غير منجز |
+| — | حذف Stalker وJellyfin | — | 09b | ⬜ غير منجز |
+| 10 | 🎨 تطوير الشاشة الرئيسية الحالية لتصير "For you" | [10-home-for-you.md](./docs/prompts/10-home-for-you.md) | 09b | ⬜ غير منجز |
+| 11 | 🎨 صفحة تفاصيل الفيلم والمسلسل | [11-details-screen.md](./docs/prompts/11-details-screen.md) | 09b | ⬜ غير منجز |
 | 12 | 🎨 تصفح الأفلام والمسلسلات مع الفلاتر | [12-movies-series-browse.md](./docs/prompts/12-movies-series-browse.md) | 06, 11 | ⬜ غير منجز |
-| 13 | 🎨 البث المباشر: شبكة الـ EPG وقائمة القنوات فوق المشغّل بالشكل الجديد | [13-live-tv-epg.md](./docs/prompts/13-live-tv-epg.md) | 09 | ⬜ غير منجز |
-| 14 | 🎨 البحث الشامل | [14-search.md](./docs/prompts/14-search.md) | 09 | ⬜ غير منجز |
-| 15 | 🎨 الإعدادات والبروفايلات وشاشة About بالشكل الجديد | [15-settings-profiles.md](./docs/prompts/15-settings-profiles.md) | 09 | ⬜ غير منجز |
+| 13 | 🎨 البث المباشر: شبكة الـ EPG وقائمة القنوات فوق المشغّل بالشكل الجديد | [13-live-tv-epg.md](./docs/prompts/13-live-tv-epg.md) | 09b | ⬜ غير منجز |
+| 14 | 🎨 البحث الشامل | [14-search.md](./docs/prompts/14-search.md) | 09b | ⬜ غير منجز |
+| 15 | 🎨 الإعدادات والبروفايلات وشاشة About بالشكل الجديد | [15-settings-profiles.md](./docs/prompts/15-settings-profiles.md) | 09b | ⬜ غير منجز |
 | 04a | تقرير أداء للأجهزة الضعيفة (بدون تعديل) | [04a-performance-audit.md](./docs/prompts/04a-performance-audit.md) | 15 | ⬜ غير منجز |
 | 04b | تنفيذ أهم تحسينات الأداء من التقرير | [04b-performance-fixes.md](./docs/prompts/04b-performance-fixes.md) | 04a | ⬜ غير منجز |
 
@@ -84,7 +85,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 
 | # | الميزة / التحسين | ملف البرومبت | يعتمد على | الحالة |
 | :-: | :--- | :--- | :-: | :-: |
-| 18 | 🎨 مكوّنات الموبايل وهيكل التنقل السفلي الجديد والشاشة الرئيسية | [18-mobile-shell-home.md](./docs/prompts/18-mobile-shell-home.md) | 08, 09, 10 | ⬜ غير منجز |
+| 18 | 🎨 مكوّنات الموبايل وهيكل التنقل السفلي الجديد والشاشة الرئيسية | [18-mobile-shell-home.md](./docs/prompts/18-mobile-shell-home.md) | 08, 09b, 10 | ⬜ غير منجز |
 | 19 | 🎨 صفحة التفاصيل وتصفح الأفلام والمسلسلات على الموبايل | [19-mobile-details-browse.md](./docs/prompts/19-mobile-details-browse.md) | 11, 12, 18 | ⬜ غير منجز |
 | 20 | 🎨 البث المباشر والمشغّل على الموبايل (قائمة بالطول، EPG بالعرض) | [20-mobile-live-player.md](./docs/prompts/20-mobile-live-player.md) | 13, 18 | ⬜ غير منجز |
 | 21 | 🎨 البحث والإعدادات والبروفايلات على الموبايل | [21-mobile-search-settings.md](./docs/prompts/21-mobile-search-settings.md) | 14, 15, 18 | ⬜ غير منجز |
