@@ -64,6 +64,13 @@ class MonoThemeTokensTest {
                     }
                 }
 
+                // A focused text control: the background colour on a fill of the text colour.
+                val focusRatio = contrastRatio(p.background, p.onBackground)
+                assertTrue(
+                    "$label: background on onBackground contrast %.2f < 4.5".format(focusRatio),
+                    focusRatio >= 4.5,
+                )
+
                 val onAccentRatio = contrastRatio(p.onAccent, p.accent)
                 assertTrue(
                     "$label: onAccent on accent contrast %.2f < 4.5".format(onAccentRatio),

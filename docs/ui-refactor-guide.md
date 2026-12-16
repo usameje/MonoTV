@@ -39,7 +39,11 @@ Borrow **patterns**, never **branding**: no Google logos, colours, fonts, icons 
 - **Same behaviour:** favourites, Continue watching, filters, sort, search and settings work and save exactly like on TV (per profile).
 
 ## Focus & navigation (D-pad)
-- Every focusable element shows focus clearly: scale 1.05–1.08 through `graphicsLayer`, plus a 2dp `accent` border or glow drawn with `drawWithCache`. Never animate size, padding or layout on focus.
+- Every focusable element shows focus clearly. There are two kinds:
+  - **Image cards:** scale 1.05–1.08 through `graphicsLayer`, plus a 2dp `accent` ring drawn with `drawWithCache`.
+  - **Text controls** (tabs, `PillButton`, icon buttons): a solid fill, no ring and no scale. The fill is `onBackground`, the text or icon is the `background` colour.
+- `PillButton` not focused: primary is filled with `accent`, secondary with `surfaceVariant`.
+- Never animate size, padding or layout on focus.
 - Focus is restored when returning to a screen or row (same row, same item).
 - Left/right move inside a row, up/down move between rows; the first press of Up from the top row moves to the tabs.
 - Back: closes overlays first, then returns to the previous tab, then to Home; Back on Home asks before exiting.

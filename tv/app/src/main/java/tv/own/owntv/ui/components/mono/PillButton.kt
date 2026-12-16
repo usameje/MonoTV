@@ -17,8 +17,9 @@ import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /**
- * A pill-shaped button. [primary] fills it with the accent: the main action, or the chosen one of a
- * set. The focus ring stands off the fill, so it shows on both kinds.
+ * A pill-shaped button. At rest [primary] fills it with the accent and the others with the surface
+ * variant; in focus either one turns into a solid fill of the text colour. Text controls take no ring and
+ * do not grow.
  */
 @Composable
 fun PillButton(
@@ -34,24 +35,28 @@ fun PillButton(
     val shape = MonoThemeTokens.shapes.pill
     Box(
         modifier
-            .monoFocusScale(focused)
-            .monoFocusBorder(focused, shape, colors.accent)
+            .background(
+                when {
+                    focused -> colors.onBackground
+                    primary -> colors.accent
+                    else -> colors.surfaceVariant
+                },
+                shape,
+            )
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
             .semantics { selected = primary }
-            .padding(spacing.xs),
+            .padding(horizontal = spacing.xl, vertical = spacing.sm),
         contentAlignment = Alignment.Center,
     ) {
-        Box(
-            Modifier
-                .background(if (primary) colors.accent else colors.surfaceVariant, shape)
-                .padding(horizontal = spacing.xl, vertical = spacing.sm),
-        ) {
-            MonoText(
-                text,
-                style = MonoThemeTokens.typography.label,
-                color = if (primary) colors.onAccent else colors.onBackground,
-                maxLines = 1,
-            )
-        }
+        MonoText(
+            text,
+            style = MonoThemeTokens.typography.label,
+            color = when {
+                focused -> colors.background
+                primary -> colors.onAccent
+                else -> colors.onBackground
+            },
+            maxLines = 1,
+        )
     }
 }
