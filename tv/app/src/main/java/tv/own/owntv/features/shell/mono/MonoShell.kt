@@ -251,7 +251,11 @@ internal fun MonoShell(
         if (selectedSection != MainSection.SETTINGS && !content.openEpgAdd) focusBar()
     }
     LaunchedEffect(playerMode) {
-        if (!shouldShowBrowseContent(playerMode)) return@LaunchedEffect
+        if (!shouldShowBrowseContent(playerMode)) {
+            // Coming back from a full-screen player, the screen takes focus, wherever it was opened from.
+            focus.held = false
+            return@LaunchedEffect
+        }
         delay(LOST_FOCUS_MS)
         if (!focus.browse) focusBar()
     }
