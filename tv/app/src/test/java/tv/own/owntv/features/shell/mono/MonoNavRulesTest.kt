@@ -7,6 +7,7 @@ import tv.own.owntv.features.shell.LibraryPage
 import tv.own.owntv.features.shell.NavPlace
 import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.features.shell.libraryAfterHide
+import tv.own.owntv.features.shell.restoreIndex
 import tv.own.owntv.features.shell.host.BackAction
 
 class MonoNavRulesTest {
@@ -97,6 +98,13 @@ class MonoNavRulesTest {
         // Nothing to say: the page is visible, or Library is not open.
         assertEquals(null, libraryAfterHide(NavPlace(MainSection.FILES, null), all))
         assertEquals(null, libraryAfterHide(NavPlace(MainSection.MOVIES, null), emptySet()))
+    }
+
+    @Test
+    fun `focus goes back to the same item, else the first`() {
+        assertEquals(2, restoreIndex(listOf(5L, 6L, 7L), 7L))
+        assertEquals(0, restoreIndex(listOf(5L, 6L), 7L))
+        assertEquals(null, restoreIndex(emptyList<Long>(), 7L))
     }
 
     @Test

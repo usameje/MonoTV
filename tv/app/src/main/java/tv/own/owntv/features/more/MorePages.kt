@@ -71,6 +71,7 @@ import tv.own.owntv.features.home.ChannelPlate
 import tv.own.owntv.features.home.OnNowCard
 import tv.own.owntv.features.home.timeLeftText
 import tv.own.owntv.features.shell.LibraryItem
+import tv.own.owntv.features.shell.restoreIndex
 import tv.own.owntv.features.shell.components.ClearHistoryDialog
 import tv.own.owntv.features.shell.components.GITHUB_REPO
 import tv.own.owntv.features.shell.components.playbackDisplayName
@@ -335,14 +336,18 @@ internal fun FavouritesPage(
     LaunchedEffect(restore, lists, filter) {
         val target = restore ?: return@LaunchedEffect
         if (counts.total > 0 && lists.live.isEmpty() && vodShown.isEmpty()) return@LaunchedEffect
-        val live = if (showLive) lists.live.indexOfFirst { target.type == MediaType.LIVE && it.id == target.id } else -1
-        val vod = vodShown.indexOfFirst { (type, item) ->
-            type == target.type && target.id == ((item as? tv.own.owntv.core.database.entity.MovieEntity)?.id ?: (item as tv.own.owntv.core.database.entity.SeriesEntity).id)
+        // The cards as drawn: the live row, then the films and shows.
+        val liveCards = if (showLive) lists.live.map { MediaType.LIVE to it.id } else emptyList()
+        val cards = liveCards + vodShown.map { (type, item) ->
+            type to ((item as? tv.own.owntv.core.database.entity.MovieEntity)?.id ?: (item as tv.own.owntv.core.database.entity.SeriesEntity).id)
+        }
+        val index = restoreIndex(cards, target.type to target.id)
+        withFrameNanos { }
+        if (index != null) {
+            if (index < liveCards.size) liveRow.showItem(index) else vodRow.showItem(index - liveCards.size)
         }
         withFrameNanos { }
-        if (live >= 0) liveRow.showItem(live) else if (vod >= 0) vodRow.showItem(vod)
-        withFrameNanos { }
-        val item = if (live >= 0 || vod >= 0) focusOf(target.type, target.id) else firstTarget
+        val item = index?.let { focusOf(cards[it].first, cards[it].second) } ?: segFocus
         runCatching { item.requestFocus() }
         onRestored()
     }
@@ -507,10 +512,10 @@ internal fun HistoryPage(
             tab = target.type
             return@LaunchedEffect
         }
-        val index = rows.indexOfFirst { it.id == target.id }.coerceAtLeast(0)
-        val row = rows.getOrNull(index)
+        val index = restoreIndex(rows.map { it.id }, target.id)
+        val row = index?.let { rows[it] }
         withFrameNanos { }
-        if (row != null) listState.showItem(index)
+        if (index != null) listState.showItem(index)
         withFrameNanos { }
         runCatching { (row?.let { focusOf(it.id) } ?: segFocus).requestFocus() }
         followed = row?.id

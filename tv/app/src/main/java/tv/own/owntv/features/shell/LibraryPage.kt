@@ -42,3 +42,7 @@ internal data class LibraryItem(val type: MediaType, val id: Long) {
         val FIRST = LibraryItem(MediaType.LIVE, -1L)
     }
 }
+
+/** Where focus goes back to: [target] if it is still there, else the first. Null when there is nothing. */
+internal fun <T> restoreIndex(items: List<T>, target: T): Int? =
+    if (items.isEmpty()) null else items.indexOf(target).coerceAtLeast(0)

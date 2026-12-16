@@ -97,7 +97,7 @@ fun StagePlaylistMenu(
                     } else {
                         0.mpx
                     },
-                    top = menuTop,
+                    top = if (beside) with(androidx.compose.ui.platform.LocalDensity.current) { pillBounds!!.top.toDp() } else menuTop,
                     end = if (beside) 0.mpx else 100.mpx,
                     bottom = 24.mpx,
                 )
