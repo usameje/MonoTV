@@ -31,7 +31,7 @@ Borrow **patterns**, never **branding**: no Google logos, colours, fonts, icons 
 - **Logo:** the `mono▸tv` vector from `brand/`, with only the play triangle tinted by `accent`.
 
 ## Mobile adaptation (applies to every mobile task)
-- **Navigation:** a bottom navigation bar with the same tabs as TV (**For you · Live · Movies · Series · Library**); top app bar with `MonoLogo`, search, profile avatar and settings.
+- **Navigation:** the phone's tabs and bars are decided when mobile's turn comes (Task 18). Until then nothing changes on mobile.
 - **Touch:** targets at least 48dp; ripple plus a subtle scale on press instead of D-pad focus; pull-to-refresh where data can refresh.
 - **Layout:** portrait first, landscape supported. Grids: 3 poster columns in portrait, 5–6 in landscape and on tablets. Hero: 16:9 backdrop at the top of Home, swipeable, with no automatic rotation while the user is scrolling.
 - **Live TV:** portrait shows a channel list with now/next and progress; landscape and tablets show the full EPG grid. Same data and same actions as TV.
@@ -55,12 +55,17 @@ Borrow **patterns**, never **branding**: no Google logos, colours, fonts, icons 
 - Selection follows focus: resting on a tab for about 300ms selects it, OK selects at once, passing quickly selects nothing. Leaving the bar downwards first selects the focused tab; coming back lands on the selected tab. Search and profile open only with OK and are never selected.
 - While the bar has focus only the focused item has a pill; otherwise the selected tab has a quiet `surfaceVariant` pill.
 - Weather and clock: `onSurfaceMuted`, label size, not focusable. When space is short the weather is hidden first. Weather off leaves no gap.
+- The bar shows the time only; the date is shown in the EPG guide. Clock and weather have no colour setting of their own (the old one goes in Task 09).
+- **For you** is always there and cannot be hidden. Any other tab disappears only when all of its content is hidden. Library stays while Favourites is available. History is in Library.
+- There is no "Continue" or "Last channel" pill: Continue watching is a row in For you, and the remote shortcuts for it stay.
+- Multiview has no entry of its own in Live: it stays in the channel menu.
 
 ## TV home page (`HeroPage`, `HeroCarousel`)
 The backdrop starts at the top of the screen and fades into the page at the bottom and on the text side.
 - **Featured mode** (focus in the bar or on the hero buttons): 5–7 slides, crossfade, every 8 seconds, looping. No advance while a button has focus, in the background or with animations off. One press past the last button or before the first shows the next or previous slide, focus on Play. Dots are not focusable; one slide has none.
 - **Browse mode** (focus in a row): bar, dots and buttons fade out and the hero becomes the focused card's info panel: title (2 lines), year · rating · duration · genre (only what exists), 2 lines of description. Channels: name, programme, times, progress. Continue watching: also time left. No backdrop: plain page.
-- The panel is about half the screen (more if a large font needs it). The focused row sits directly under it; rows never go behind the text.
+- The panel is about half the screen and its height does not change while browsing. The focused row sits directly under it; rows never go behind the text. The featured hero also holds the bar and buttons, so it may reach a little lower, pushing the rows down until one takes focus.
+- The focused card and its title are always fully visible, and panel text is never clipped (`HeroLayout`). When UI Zoom or font size leaves little space: the description goes to one line, then none, then the next row stops showing, and last the title keeps to one line.
 
 ## Performance budget (from the 04a report)
 - 60fps while holding a D-pad arrow on the weakest supported device (the Xiaomi Fire TV).
