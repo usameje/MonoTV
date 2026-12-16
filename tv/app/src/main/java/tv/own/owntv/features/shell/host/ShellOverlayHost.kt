@@ -155,6 +155,7 @@ internal fun ShellOverlayHost(
             state.content()
 
             // Over the shell, in this order: what follows later draws on top.
+            ShellMultiview(state, directTuneEnabled)
             ShellAudioHud(state)
 
             // The Settings PIN before a long-press change, when the Settings lock asks for it.
@@ -196,6 +197,7 @@ internal fun ShellOverlayHost(
                 }
             }
 
+            ShellGuideMatchToast(state, selectedSection)
             InAppToast(state.guideMatchToast)
 
             // The shell's own notices — subtitle loads, a refused recording, the remote's Favorite and Record

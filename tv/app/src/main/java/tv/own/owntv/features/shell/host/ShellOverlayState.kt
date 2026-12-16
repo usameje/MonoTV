@@ -9,8 +9,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.KeyEvent
+import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.settings.RemoteShortcutAction
+import tv.own.owntv.features.multiview.MultiviewState
 import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.player.MediaKind
 import tv.own.owntv.player.MpvPlaybackEngine
@@ -26,6 +28,7 @@ internal class ShellNavigationHooks(
     val onKey: (KeyEvent) -> Boolean,
     val onRemoteShortcut: (RemoteShortcutAction) -> Unit,
     val onClosePlayer: () -> Unit,
+    val onExitPlayer: () -> Unit, // temporary; unlike onClosePlayer it does not ask whether a player is up
     val onExpandPlayer: () -> Unit, // temporary, as onClosePlayer
     val onMinimizeAudio: () -> Unit, // temporary, as onClosePlayer
 )
@@ -49,6 +52,12 @@ internal interface ShellHostScope {
 
     /** Where "Now Playing" sends focus in Audio Mode. */
     val audioEntryFocus: FocusRequester
+    /** The Multiview grid while it is up, and which of its tiles is waiting for a channel. */
+    var multiview: MultiviewState?
+    var multiviewPickFor: Int?
+
+    /** Turns [first], the channel on screen, into tile 1 of a new grid. */
+    fun openMultiview(first: ChannelEntity?)
     fun openExitDialog()
     fun openAvatarPicker()
     fun openPlaylistPicker()
@@ -58,9 +67,6 @@ internal interface ShellHostScope {
 
     /** The shell's short notice at the bottom of the screen, above every shell and the player. */
     fun showToast(message: String)
-
-    /** The guide auto-match summary. A toast of its own, so it can stay up longer than [showToast]'s. */
-    fun showGuideMatchToast(message: String, durationMs: Long)
 
     /** [hooks] is asked on every use, so it must return the latest ones. Returns the call that unregisters. */
     fun registerNavigationHooks(hooks: () -> ShellNavigationHooks): () -> Unit
@@ -115,7 +121,15 @@ internal class ShellOverlayState(
 
     override fun showToast(message: String) = toast.show(message)
 
-    override fun showGuideMatchToast(message: String, durationMs: Long) = guideMatchToast.show(message, durationMs)
+    override var multiview by mutableStateOf<MultiviewState?>(null)
+    override var multiviewPickFor by mutableStateOf<Int?>(null)
+
+    /** Set by [ShellMultiview], which holds what building a grid needs. */
+    var newGrid: ((ChannelEntity?, List<ChannelEntity>) -> MultiviewState)? = null
+
+    override fun openMultiview(first: ChannelEntity?) {
+        multiview = newGrid?.invoke(first, emptyList()) ?: return
+    }
 
     private var hooksProvider by mutableStateOf<(() -> ShellNavigationHooks)?>(null)
 
