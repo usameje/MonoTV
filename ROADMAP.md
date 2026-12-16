@@ -3,12 +3,12 @@
 > **Status Legend:** `⬜ غير منجز` | `🟡 قيد التنفيذ` | `✅ منجز`
 >
 > **Agent Workflow Rules:**
-> 1. Follow `AGENTS.md`: one small step per session, plan first and wait for the owner's OK, build and report. The owner updates a task's badge below to `✅ منجز` when the whole task is done.
-> 2. Never edit `core/` unless the prompt's **"Allowed in `core/`"** section says so, and then only for what it lists. MonoTV keeps the OwnTV engine (`core/`) and changes the apps on top of it.
+> 1. Follow `AGENTS.md`.
+> 2. MonoTV keeps the OwnTV engine (`core/`) and changes the apps on top of it (rules for `core/` in `AGENTS.md`).
 >    MonoTV (`tv/`) and MonoTV Mobile (`mobile/`) are **one product**: same screens, same look, same behaviour, adapted to each screen size. Shared UI code lives in `ui-shared/` (created in Task 08).
 > 3. For every task in Phases 4, 5 and 6, read [docs/ui-refactor-guide.md](./docs/ui-refactor-guide.md) first. Its rules win over anything you would otherwise do.
 > 4. **Design gate:** tasks marked 🎨 must not start until an approved mockup exists in `docs/design/` for that screen. If it is missing, stop and say so.
-> 5. TV tasks end with a test on the Fire TV using the remote only; mobile tasks end with a test on a phone in portrait and landscape.
+> 5. Device testing: see `AGENTS.md`.
 
 ## Versioning
 
@@ -113,6 +113,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | Trending: a kids profile can drop below 4 Now Trending items after adult-category filtering. | ⬜ غير منجز |
 | TV subtitles: Arabic subtitles clip at the bottom when using the Readex Pro subtitle font (dots under final `ي` missing; tails of `و`/`ل`/`ي` and drop shadow cut horizontally) because `readex_pro_variable.ttf` declares `hhea`/`sTypo` descent `-250` while Arabic glyphs reach `-473` (and `-787` with tashkeel), and `SubtitleOverlay` clips both at `androidx.tv.material3.Text`'s `CompositingStrategy.Offscreen` layout bounds and at its outer `.clip(RoundedCornerShape(8.dp))`. | ✅ منجز |
 | Check focus restore in today's Home rows. | ⬜ غير منجز |
+| `resolveForPlayback` is never called, so a remembered subtitle choice may not be restored. Needs a check. | ⬜ غير منجز |
 | Check before the next release: the release build has not been run on a device since Task 08b. | ⬜ غير منجز |
 | Check before the next release: the playback parts moved in Task 08b have no unit tests, except player Back. | ⬜ غير منجز |
 | Top-tab shell, space still wasted under the bar (left by 09b): Home with a hero and its "Loading your library" note; the full details page and the guide's day page. The long-press menus in Movies, Series and Live, and the guide's pop-up menus, still sit at their old heights. | ⬜ غير منجز |

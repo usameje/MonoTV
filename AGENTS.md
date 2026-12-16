@@ -5,14 +5,10 @@ MonoTV is an IPTV player for Android TV / Fire TV (`tv/`) and phones (`mobile/`)
 **These rules win over any workflow text in `ROADMAP.md` or a prompt file** (for example "one task per session" or "update the badge before finishing").
 
 ## How every session works
-1. **One small step per session.** The owner names the task and the step (for example "Task 00, step 2"). Do that step only, even if you see other things to fix. Write other problems you notice in your final report instead of fixing them.
-2. **Report before change:** before planning any fix or feature, first give a short read-only report of how the current code handles that area: the files, the data flow, where the logic lives, and what else depends on it (DB, search, sync, backups, both TV and mobile). Do not propose a plan in the same step unless the prompt asks for it. Wait for the owner's OK before planning, and again before editing.
-3. **Plan first, then wait.** Before editing anything, reply with:
-   - the files you will change, add or delete,
-   - what changes in each, in one line,
-   - anything unclear or risky.
-   Then stop and wait for the owner's "OK". Do not edit before that.
-4. **Edit only the planned files.** If you find you need another file, stop and ask.
+1. **Do what the prompt names, nothing else.** Note other problems you see in the final report instead of fixing them.
+2. **Read-only reports:** do one, and wait for the owner's OK, only when the prompt asks for it.
+3. **Plan, then implement.** For a clear task, give a plan of at most 10 lines and implement without waiting.
+4. **Wait for the owner's OK** before deletions, dependency changes, and anything risky to the owner's data.
 5. **Check only as much as the change needs:**
    - Docs only: no build.
    - Looks only (text, colours, spacing, sizes): one assembleDebug at the end of the task.
@@ -26,18 +22,32 @@ MonoTV is an IPTV player for Android TV / Fire TV (`tv/`) and phones (`mobile/`)
 
    The check commands per module:
    - `core/`: `./gradlew :core:testDebugUnitTest :player-core:testDebugUnitTest :core:verifyI18nLiterals` (inside `core/`)
+   - `ui-shared/`: `./gradlew :ui-shared:testDebugUnitTest :ui-shared:lintDebug` (inside `ui-shared/`)
    - `tv/`: `./gradlew assembleDebug testDebugUnitTest lintDebug` (inside `tv/`; `assembleDebug` already runs its `verifyI18nLiterals`)
    - `mobile/`: `./gradlew assembleDebug testDebugUnitTest lintDebug` (inside `mobile/`; same)
-   - A change in `core/` (or `ui-shared/`, once it exists) must pass the checks of `core/` **and** both apps.
-6. **Report and stop.** End with: what changed, `git diff --stat`, check results, what the owner should test on the device, and the commit message you suggest. Do not commit, push or tag unless the owner asks.
+   - A change in `core/` or `ui-shared/` must pass that module's checks **and** both apps'.
+6. **Commit on the local branch as you go.** Push and merge only when the owner asks.
+7. **Report and stop.** End with: what changed, `git diff --stat`, check results, what the owner should test on the TV, and the commits.
+
+## Devices and machine
+- No emulator. Never navigate, open apps or take screenshots on the owner's TV.
+- At the end of a task that changes the TV app, install MonoTV Debug on the TV once, without opening it (push install, 3 minute limit). The owner tests.
+- Laptop memory: one Gradle build at a time, `./gradlew --stop` at the end.
+
+## Product decisions
+- **One user, the owner.** No compatibility code for old settings or features, but the owner's data (playlists, favourites, resume positions) must survive.
+- **Subscriptions:** Xtream and M3U only (Stalker and Jellyfin are being removed).
+- **TV first:** finish and test every screen on TV, then move it to mobile with the same design. Until then mobile only has to build and pass its checks, with no new design or features of its own.
+- **Shared code:** logic for a new screen is written once in a shared place from the start; only the layout (remote or touch) is per app.
 
 ## Hard rules
-- Never change `core/` unless the current prompt has an "Allowed in `core/`" section that covers the change.
+- `core/` is our code. Change it when the prompt covers it, always with a plan and tests, because both apps use it. Never rewrite it from scratch.
 - Never rename Kotlin packages (`tv.own.owntv.*`), never change `applicationId`.
 - Never upgrade Gradle, AGP, Kotlin, Compose or any library unless the step says so.
 - Never reformat, reorder imports or "clean up" code you were not asked to touch. Keep diffs as small as possible.
 - Never delete files or features unless the step says so.
-- No secrets in the repo: API keys, worker keys, keystore passwords and keystores only go in `local.properties`, `worker/.dev.vars` or environment variables. Worker URLs also stay out of the repo once Task 00 step 2 is done (until then, `core/gradle.properties` still holds one: leave it alone unless you are doing that step).
+- **Size limits** (detekt's defaults; don't add detekt): new or rewritten files and classes stay under 600 lines, functions under 60 (Compose screens may split into smaller composables). Split an existing big file only when a task edits it, and only the part it touches.
+- No secrets in the repo: API keys, worker keys, keystore passwords and keystores only go in `local.properties`, `worker/.dev.vars` or environment variables. Worker URLs also stay out of the repo.
 - Never print, `cat` or echo the contents of `local.properties`, `worker/.dev.vars`, keystores or environment secrets in the chat or in logs.
 - All user-visible text goes into string resources and must pass the i18n checks.
 - Do not add analytics, crash reporting or ads, and no new network service unless the current prompt asks for it (for example Task 05's IMDb datasets).

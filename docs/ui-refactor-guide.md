@@ -4,7 +4,7 @@ Read this before any task in Phase 4, Phase 5 or Phase 6. These rules override y
 
 ## Goal
 A content-first, Google TV–style experience on top of the existing OwnTV engine: a home screen of rows with a large backdrop hero, rich details pages, and fast navigation.
-**One product, two form factors:** MonoTV (`tv/`) and MonoTV Mobile (`mobile/`) have the same screens, the same structure, the same look and the same behaviour. Only layout, input (D-pad vs. touch) and sizes adapt to the screen. MonoTV is used by other people with their own sources, so nothing may assume one provider, one language or one device.
+**One product, two form factors:** MonoTV (`tv/`) and MonoTV Mobile (`mobile/`) have the same screens, the same structure, the same look and the same behaviour. Only layout, input (D-pad vs. touch) and sizes adapt to the screen. The owner is the only user; nothing may assume one provider, one language or one device.
 Borrow **patterns**, never **branding**: no Google logos, colours, fonts, icons or wording.
 
 ## What already exists (from reading the code)
@@ -13,13 +13,12 @@ Borrow **patterns**, never **branding**: no Google logos, colours, fonts, icons 
 - So the refactor is mostly a **new look and a new navigation shell on top of screens that already have the right structure**, not new features.
 
 ## Architecture rules
-1. **`core/` is the engine and stays as it is.** Change it only when a prompt says so (each prompt lists what is allowed), and only to expose data the new UI needs.
+1. **`core/`:** see `AGENTS.md`.
 2. **Restyle in place, screen by screen.** Keep each existing screen's ViewModel and data flow; replace its composables with versions built on the new tokens and components. Do not build a second copy of a screen next to the old one. Safety comes from small commits, git and the `0.x` releases.
 3. **Only the navigation shell is new.** The Google TV–style top-tab shell (Task 09 on TV, Task 18 on mobile) is built next to the current dock/shell behind a `useNewUi` setting (DataStore, default `false`, "New interface" in Settings), because changing navigation touches every screen at once. Restyled screens must work inside both shells until the cutover tasks (16 TV, 22 mobile) remove the old shell and the switch.
-4. **Shared UI module:** `ui-shared/` (a new Gradle project at the repo root, included in `tv/` and `mobile/` with `includeBuild("../ui-shared")`, created in Task 08) holds the design tokens, theme, `MonoLogo`, rating labels, formatters and image-loading settings. Move a ViewModel or model there only when a task touches the same screen in both apps and the two copies really do the same thing; sharing ViewModels is not a goal on its own (TV and mobile versions often differ a lot, e.g. Live).
-5. **No duplicated logic in new code.** If a composable needs business logic that sits inside another composable or Activity (see the Task 07 report), extract it into the ViewModel, a use case or a repository first, in its own small commit.
-6. **Strings:** all new text goes into string resources; follow the repo's i18n rules (`tools/i18n`, `verifyI18nLiterals`) so the 26 languages keep building.
-7. Small commits, one screen per task. The build of **both** apps must stay green after every commit.
+4. **Shared code:** logic for a new screen is written once in a shared place from the start; only the layout (remote or touch) is separate per app. Old duplicates are merged when we work on that screen.
+5. **Strings:** all new text goes into string resources; follow the repo's i18n rules (`tools/i18n`, `verifyI18nLiterals`) so the 26 languages keep building.
+6. Small commits, one screen per task. Both apps stay green; run the checks as `AGENTS.md` says.
 
 ## Design tokens (Task 08 creates them in `ui-shared/`)
 - **Colours:** come from the active theme only: `background`, `surface`, `surfaceVariant`, `accent`, `onBackground`, `onSurfaceMuted`. No hard-coded colours in screens. Both apps offer the same themes. (`brand/themes.json` is canonical for the 6 dark themes' `background` and `accent`; `MonoColors` in `ui-shared/` is the source for the derived dark surface/muted/error/scrim values and light-mode values.)
@@ -31,6 +30,8 @@ Borrow **patterns**, never **branding**: no Google logos, colours, fonts, icons 
 - **Logo:** the `mono▸tv` vector from `brand/`, with only the play triangle tinted by `accent`.
 
 ## Mobile adaptation (applies to every mobile task)
+**TV first:** finish and test a screen on TV, then move it to mobile with the same design. Until then mobile only has to build and pass its checks, with no new design or features of its own.
+
 - **Navigation:** the phone's tabs and bars are decided when mobile's turn comes (Task 18). Until then nothing changes on mobile.
 - **Touch:** targets at least 48dp; ripple plus a subtle scale on press instead of D-pad focus; pull-to-refresh where data can refresh.
 - **Layout:** portrait first, landscape supported. Grids: 3 poster columns in portrait, 5–6 in landscape and on tablets. Hero: 16:9 backdrop at the top of Home, swipeable, with no automatic rotation while the user is scrolling.
@@ -111,9 +112,8 @@ Tasks marked 🎨 need an approved mockup in `docs/design/<task-number>-<screen>
 
 ## Done means (every task)
 - Builds cleanly; existing unit tests pass.
-- Tested on the Fire TV with the remote: navigation, focus restore, Back, and the empty/error states.
+- The owner tests on the TV: navigation, focus restore, Back, and the empty/error states.
 - The restyled screen works inside both the old and the new navigation shell (until the cutover task of that app).
 - If the task touched `ui-shared/`, **both** apps build and still work.
-- Mobile tasks: tested on a phone in portrait and landscape, with touch only.
-- Screenshots of the new screen added to `docs/design/after/`.
-- Task badge updated in `ROADMAP.md`.
+- Mobile tasks: the owner tests on a phone in portrait and landscape, with touch only.
+- Task badge updated in `ROADMAP.md` only when the owner says the task is done.

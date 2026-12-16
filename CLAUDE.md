@@ -9,8 +9,3 @@
 
 ## Environment
 - If JAVA_HOME or ANDROID_HOME is missing, run: eval "$(mise env)".
-
-## Testing on devices
-- My TV is for me, not for testing. Never navigate on it, take screenshots on it, or open apps on it.
-- Test on an Android TV emulator (1080p, headless). If none exists, tell me what must be downloaded and its size, and wait for my OK.
-- Finish all parts first, then do one test round with at most 6 screenshots. Fix clear problems, then at most 3 more. Anything still open goes in the report.
