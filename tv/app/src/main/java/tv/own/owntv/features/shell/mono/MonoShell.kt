@@ -319,8 +319,9 @@ internal fun MonoShell(
                         selectedTab = selectedTab,
                         landingIcon = if (selectedSection == MainSection.SEARCH) TabBarIcon.SEARCH else TabBarIcon.PROFILE,
                         onDown = { fromIcon ->
-                            // The audio bar sits directly under the icons.
-                            if (fromIcon && host.audioBarContent != null) {
+                            // Down from the icons reaches what is playing: the audio bar under them, or the
+                            // docked mini-player, which has no item of its own here.
+                            if (fromIcon && (playerMode == PlayerMode.AUDIO || playerMode == PlayerMode.MINI)) {
                                 focus.held = false
                                 host.enterNowPlaying()
                             } else {
@@ -391,6 +392,7 @@ internal fun MonoShell(
                         if (selectedSection == MainSection.MORE && playlists.size > 1) {
                             PlaylistPill(host)
                         }
+                        // Two groups: the guard and the restorer each need a focus target of their own.
                         Box(
                             Modifier
                                 .weight(1f)
@@ -398,26 +400,41 @@ internal fun MonoShell(
                                 .focusProperties {
                                     onEnter = { if (focus.held && (focus.bar || focus.pills)) cancelFocusChange() }
                                 }
-                                .onFocusChanged { if (it.hasFocus) focus.held = false }
-                                .focusRequester(screen)
-                                .focusRestorer()
                                 .focusGroup(),
                         ) {
-                            ShellContent(
-                                state = content,
-                                selectedSection = selectedSection,
-                                contentStart = spacing.tvSafeHorizontal,
-                                onContentFocused = {},
-                                themeMode = themeMode,
-                                uiZoomPercent = uiZoomPercent,
-                                onSetZoom = onSetZoom,
-                                fontCustomization = fontCustomization,
-                                onSetFontCustomization = onSetFontCustomization,
-                                profileName = profileName,
-                                avatarId = avatarId,
-                                avatarPath = avatarPath,
-                                onSwitchProfile = onSwitchProfile,
-                            )
+                            Box(
+                                Modifier
+                                    .fillMaxSize()
+                                    // Should a screen get focus past the guard, the bar takes it back. Every
+                                    // way in that the user asked for has let go of the bar first.
+                                    .onFocusChanged {
+                                        if (it.hasFocus && focus.held) {
+                                            scope.launch {
+                                                withFrameNanos { }
+                                                if (focus.held) runCatching { selectedTab.requestFocus() }
+                                            }
+                                        }
+                                    }
+                                    .focusRequester(screen)
+                                    .focusRestorer()
+                                    .focusGroup(),
+                            ) {
+                                ShellContent(
+                                    state = content,
+                                    selectedSection = selectedSection,
+                                    contentStart = spacing.tvSafeHorizontal,
+                                    onContentFocused = {},
+                                    themeMode = themeMode,
+                                    uiZoomPercent = uiZoomPercent,
+                                    onSetZoom = onSetZoom,
+                                    fontCustomization = fontCustomization,
+                                    onSetFontCustomization = onSetFontCustomization,
+                                    profileName = profileName,
+                                    avatarId = avatarId,
+                                    avatarPath = avatarPath,
+                                    onSwitchProfile = onSwitchProfile,
+                                )
+                            }
                         }
                     }
                 }
