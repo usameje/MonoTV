@@ -86,10 +86,13 @@ internal fun GalleryStates(art: GalleryImages, rtl: Boolean, state: GalleryState
     if (state == GalleryState.LOADING) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val screen = maxHeight
-            Column(switching.then(still).fillMaxSize()) {
+            Column(switching.fillMaxSize()) {
                 HeroSkeleton(Modifier.height(heroPanelHeight(screen)))
-                RowSkeleton(5) { LandscapeSkeleton() }
-                RowSkeleton(5) { LandscapeSkeleton() }
+                // Focus sits below the bar, so that Up can leave it.
+                Column(still.fillMaxWidth().weight(1f)) {
+                    RowSkeleton(5) { LandscapeSkeleton() }
+                    RowSkeleton(5) { LandscapeSkeleton() }
+                }
             }
             Box(Modifier.padding(top = spacing.tvSafeVertical)) {
                 GalleryTabBar(rtl, tab, { tab = it }, selectedTab)

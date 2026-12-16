@@ -107,7 +107,6 @@ Shown only while audio is playing.
 5. The bar shows the time only. Drop the date, or keep it somewhere?
 6. Clock colours are a setting today; the new bar draws clock and weather muted. Keep the setting?
 7. If Home or Live is hidden today, should For you and Live disappear too? And if every section of Library is hidden, does Library stay for Favourites?
-8. Where do reminders and the "Sports" on/off switch surface: unchanged in Settings?
 
 3. **Navigation rules** from the guide: Up from the top row of a tab focuses the tab bar (on For you, the hero's Play button first); search and profile are reached by moving along the bar; Back closes overlays, then goes from a row to the selected tab, then to the previous tab, then to For you; Back on For you asks before exiting.
 4. **Profiles:** the profile icon opens a page with the profile picker (restyled with the new components), the playlist switch, Settings and the rest of More.
