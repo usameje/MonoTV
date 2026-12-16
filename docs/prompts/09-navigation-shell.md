@@ -18,6 +18,8 @@ The task is done in two parts. The **Tasks**, **Navigation map** and **Verificat
 - The bar's far end is one block of two lines, the time over the weather, as in `docs/ui-refactor-guide.md`.
 
 ### 09b — the rest
+**Done** (`feature/09b-library-profile`), tested on the TV. What is listed below as later or not built stays open.
+
 - Favourites and History in Library (Library then stays when Downloads and Files are hidden). Library's pills are Favourites, History, Downloads, Files; the last one used is kept while the app runs.
 - The profile page: profile picker, playlist switch, Settings and the rest of More.
 - Hidden-section rules in full.
