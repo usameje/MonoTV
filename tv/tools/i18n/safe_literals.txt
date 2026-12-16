@@ -700,10 +700,11 @@
 14	empty	app/src/main/java/tv/own/owntv/features/setup/SetupViewModel.kt	\0
 5	empty	app/src/main/java/tv/own/owntv/features/setup/SetupWizard.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/setup/SetupWizard.kt	+
-3	technical	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	\0
-1	performance	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	epg-preload
+2	technical	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/features/shell/ShellContent.kt	\0
+1	performance	app/src/main/java/tv/own/owntv/features/shell/ShellContent.kt	epg-preload
 1	performance	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	shell-composed
-1	file-path	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	webdav_subtitles
+1	file-path	app/src/main/java/tv/own/owntv/features/shell/ShellContent.kt	webdav_subtitles
 8	technical	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	\0
 1	log	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	OwnTVHome
 1	log	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	activeProfileChanged profile=$pid androidTvHomeEnabled=${settings.androidTvHomeEnabled.first()}
