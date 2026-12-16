@@ -63,8 +63,8 @@ Task `08` done. Approved mockup `docs/design/09-navigation.png`. Read `docs/ui-r
 | Category rails, context menus, details screens, players | Unchanged, inside their section |
 | Exit dialog, update dialog, offline banner, sync status, PIN locks, profile picker, database recovery | Unchanged overlays |
 
-### To be removed (before Task 09, in their own task)
-No new place is planned for these.
+### To be removed (after Task 09, in their own task)
+Stalker and Jellyfin still exist during Task 09. They stay reachable through the old screens and get no new design. No new place is planned for these.
 | Item | State |
 |---|---|
 | Stalker: "Add source" option and fields, its entries in Manage sources | to be removed |
