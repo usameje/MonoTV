@@ -34,6 +34,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.CardSizes
@@ -43,7 +44,7 @@ import tv.own.owntv.ui.components.mono.HeroSkeleton
 import tv.own.owntv.ui.components.mono.LandscapeSkeleton
 import tv.own.owntv.ui.components.mono.PosterCard
 import tv.own.owntv.ui.components.mono.RowSkeleton
-import tv.own.owntv.ui.components.mono.heroPanelHeight
+import tv.own.owntv.ui.components.mono.rememberHeroLayout
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** The full-screen states of gallery page 2, in the order left and right step through them. */
@@ -85,9 +86,9 @@ internal fun GalleryStates(art: GalleryImages, rtl: Boolean, state: GalleryState
 
     if (state == GalleryState.LOADING) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val screen = maxHeight
+            val layout = rememberHeroLayout(maxHeight)
             Column(switching.fillMaxSize()) {
-                HeroSkeleton(Modifier.height(heroPanelHeight(screen)))
+                HeroSkeleton(Modifier.height(layout.featured.dp))
                 // Focus sits below the bar, so that Up can leave it.
                 Column(still.fillMaxWidth().weight(1f)) {
                     RowSkeleton(5) { LandscapeSkeleton() }

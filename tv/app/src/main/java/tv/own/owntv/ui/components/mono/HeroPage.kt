@@ -8,8 +8,8 @@ import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,12 +39,11 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.node.ModifierNodeElement
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.relocation.BringIntoViewModifierNode
 import androidx.compose.ui.relocation.bringIntoView
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.max
+import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.ownTvTween
 
@@ -74,18 +73,6 @@ class HeroPageState {
 internal fun BrowseFade(state: HeroPageState, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val alpha by animateFloatAsState(if (state.browsing) 0f else 1f, ownTvTween(CHROME_FADE_MS))
     Box(modifier.graphicsLayer { this.alpha = alpha }) { content() }
-}
-
-/** The height of the top of the page: about half the screen, or what its text needs at a large font. */
-@Composable
-fun heroPanelHeight(screen: Dp): Dp {
-    val spacing = MonoThemeTokens.spacing
-    val type = MonoThemeTokens.typography
-    val text = with(LocalDensity.current) {
-        type.title.lineHeight.toDp() * 2 + type.label.lineHeight.toDp() + type.body.lineHeight.toDp() * 2
-    }
-    val bar = spacing.tvSafeVertical + heroFooterHeight()
-    return max(screen * 0.5f, bar + text + heroFooterHeight() + spacing.md * 3 + spacing.xs)
 }
 
 class HeroRows internal constructor(
@@ -148,33 +135,43 @@ fun HeroPage(
     }
     BrowseBack(state)
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val panel = heroPanelHeight(maxHeight)
+        val heights = rememberHeroLayout(maxHeight)
+        val panel = heights.panel.dp
         val below = maxHeight - panel
-        Column {
-            hero(Modifier.height(panel))
-            CompositionLocalProvider(LocalBringIntoViewSpec provides PinToTop) {
-                LazyColumn(
-                    state = list,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(below)
-                        .onFocusChanged { state.browsing = it.hasFocus }
-                        .focusProperties {
-                            // The end of a row is the end: not a jump to the faded bar.
-                            onExit = {
-                                if (requestedFocusDirection == FocusDirection.Left ||
-                                    requestedFocusDirection == FocusDirection.Right
-                                ) {
-                                    cancelFocusChange()
-                                }
+        // Read while measuring, so that a change of mode recomposes no row.
+        val heroHeight = Modifier.layout { measurable, constraints ->
+            val height = (if (state.browsing) heights.panel else heights.featured).dp.roundToPx()
+            val placeable = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
+            layout(placeable.width, height) { placeable.place(0, 0) }
+        }
+        CompositionLocalProvider(LocalHeroLayout provides heights) { hero(heroHeight) }
+        CompositionLocalProvider(LocalBringIntoViewSpec provides PinToTop) {
+            LazyColumn(
+                state = list,
+                modifier = Modifier
+                    .padding(top = panel)
+                    .fillMaxWidth()
+                    .height(below)
+                    .onFocusChanged { state.browsing = it.hasFocus }
+                    .focusProperties {
+                        // The end of a row is the end: not a jump to the faded bar.
+                        onExit = {
+                            if (requestedFocusDirection == FocusDirection.Left ||
+                                requestedFocusDirection == FocusDirection.Right
+                            ) {
+                                cancelFocusChange()
                             }
                         }
-                        .focusGroup(),
-                    // So that the last row can come to the top too.
-                    contentPadding = PaddingValues(bottom = below),
-                ) {
-                    HeroRows(this, state, rowSpec).rows()
+                    }
+                    .focusGroup(),
+                // So that the last row can come to the top too.
+                contentPadding = PaddingValues(bottom = below),
+            ) {
+                // Where the featured hero reaches below the panel. A focused row scrolls it away.
+                if (heights.featured > heights.panel) {
+                    item { Spacer(Modifier.height((heights.featured - heights.panel).dp)) }
                 }
+                HeroRows(this, state, rowSpec).rows()
             }
         }
         BrowseFade(state, Modifier.padding(top = spacing.tvSafeVertical)) { topBar() }

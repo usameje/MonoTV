@@ -86,12 +86,15 @@ data class HeroContent(
  *
  * A new [content] crossfades in, picture and words together, once its picture has loaded. No more than two
  * pictures are held, each decoded at the size it is drawn. [footer] sits under the text, does not fade
- * with it, and is given what is on screen at that moment.
+ * with it, and is given what is on screen at that moment. The text ends [textBottom] above the lower edge.
  */
 @Composable
 fun BackdropHero(
     content: HeroContent,
     footerHeight: Dp,
+    textBottom: Dp,
+    titleLines: Int,
+    descriptionLines: Int,
     modifier: Modifier = Modifier,
     footer: @Composable BoxScope.(shown: HeroContent) -> Unit = {},
 ) {
@@ -120,7 +123,10 @@ fun BackdropHero(
             key(layer) {
                 HeroLayer(
                     layer,
-                    textBottom = spacing.md * 2 + footerHeight,
+                    textBottom = textBottom,
+                    titleLines = titleLines,
+                    descriptionLines = descriptionLines,
+                    barBottom = spacing.tvSafeVertical + footerHeight,
                     onLoaded = { loaded = layer },
                     // Each layer is opaque, so one fading in over the other is a crossfade.
                     modifier = Modifier.graphicsLayer { alpha = if (layer == shown) 1f else fade.value },
@@ -138,12 +144,20 @@ fun BackdropHero(
 }
 
 @Composable
-private fun HeroLayer(content: HeroContent, textBottom: Dp, onLoaded: () -> Unit, modifier: Modifier) {
+private fun HeroLayer(
+    content: HeroContent,
+    textBottom: Dp,
+    titleLines: Int,
+    descriptionLines: Int,
+    barBottom: Dp,
+    onLoaded: () -> Unit,
+    modifier: Modifier,
+) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val typography = MonoThemeTokens.typography
     Box(modifier.fillMaxSize().background(colors.background)) {
-        if (content.backdrop != null) Backdrop(content.backdrop, colors.background, onLoaded)
+        if (content.backdrop != null) Backdrop(content.backdrop, colors.background, barBottom, onLoaded)
         Column(
             Modifier
                 .align(Alignment.BottomStart)
@@ -155,18 +169,20 @@ private fun HeroLayer(content: HeroContent, textBottom: Dp, onLoaded: () -> Unit
             MonoText(
                 content.title,
                 style = typography.title.copy(fontWeight = FontWeight.Medium),
-                maxLines = 2,
+                maxLines = titleLines,
                 overflow = TextOverflow.Ellipsis,
             )
             MetadataLine(content)
-            Spacer(Modifier.height(spacing.xs))
-            MonoText(
-                content.description.orEmpty(),
-                style = typography.body,
-                maxLines = 2,
-                minLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (descriptionLines > 0) {
+                Spacer(Modifier.height(spacing.xs))
+                MonoText(
+                    content.description.orEmpty(),
+                    style = typography.body,
+                    maxLines = descriptionLines,
+                    minLines = descriptionLines,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -192,7 +208,7 @@ private fun MetadataLine(content: HeroContent) {
 
 /** The picture, with the page colour laid over it where words sit on it and where it ends. */
 @Composable
-private fun Backdrop(image: Any, page: Color, onLoaded: () -> Unit) {
+private fun Backdrop(image: Any, page: Color, barBottom: Dp, onLoaded: () -> Unit) {
     val context = LocalContext.current
     val request = remember(image, context) {
         ImageRequest.Builder(context)
@@ -225,12 +241,14 @@ private fun Backdrop(image: Any, page: Color, onLoaded: () -> Unit) {
                 startX = if (rtl) size.width else 0f,
                 endX = if (rtl) 0f else size.width,
             )
+            // Full strength down to the bar's lower edge, however much of the picture that is.
+            val bar = (barBottom.toPx() / size.height).coerceAtMost(0.7f)
             val top = Brush.verticalGradient(
                 0f to page.copy(alpha = 0.92f),
-                0.24f to page.copy(alpha = HeroScrim.TOP),
-                0.32f to page.copy(alpha = 0.55f),
-                0.40f to page.copy(alpha = 0.20f),
-                0.48f to page.copy(alpha = 0f),
+                bar to page.copy(alpha = HeroScrim.TOP),
+                bar + 0.08f to page.copy(alpha = 0.55f),
+                bar + 0.16f to page.copy(alpha = 0.20f),
+                bar + 0.24f to page.copy(alpha = 0f),
             )
             val bottom = Brush.verticalGradient(
                 0.50f to page.copy(alpha = 0f),

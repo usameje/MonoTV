@@ -99,8 +99,16 @@ fun HeroCarousel(
         true
     }
     val spacing = MonoThemeTokens.spacing
+    val layout = LocalHeroLayout.current
+    val tight = layout.browseTextBottom < layout.featuredTextBottom
     Box(modifier) {
-        BackdropHero(rested ?: pages[slide], footerHeight = heroFooterHeight()) { shown ->
+        BackdropHero(
+            rested ?: pages[slide],
+            footerHeight = heroFooterHeight(),
+            textBottom = (if (state.browsing) layout.browseTextBottom else layout.featuredTextBottom).dp,
+            titleLines = layout.titleLines,
+            descriptionLines = layout.descriptionLines,
+        ) { shown ->
             BrowseFade(state) {
                 Row(
                     Modifier
@@ -120,7 +128,10 @@ fun HeroCarousel(
                 }
             }
             val progress = shown.progress
-            if (state.browsing && progress != null) HeroProgress(progress)
+            if (state.browsing && progress != null) {
+                // With no room for the buttons' height under the text, the bar goes to the bottom.
+                HeroProgress(progress, if (tight) Modifier.align(Alignment.BottomStart) else Modifier)
+            }
         }
         if (pages.size > 1) {
             BrowseFade(
@@ -138,11 +149,11 @@ internal fun heroFooterHeight(): Dp = with(LocalDensity.current) {
 } + MonoThemeTokens.spacing.sm * 2
 
 @Composable
-private fun HeroProgress(progress: Float) {
+private fun HeroProgress(progress: Float, modifier: Modifier) {
     val colors = MonoThemeTokens.colors
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
-        Modifier.width(240.dp).height(4.dp).drawBehind {
+        modifier.width(240.dp).height(HERO_PROGRESS_HEIGHT).drawBehind {
             val radius = CornerRadius(size.height / 2f)
             drawRoundRect(colors.surfaceVariant, cornerRadius = radius)
             val done = size.width * progress.coerceIn(0f, 1f)
