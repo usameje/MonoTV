@@ -81,7 +81,6 @@ import tv.own.owntv.player.MiniPlayer
 import tv.own.owntv.player.MpvVideoSurface
 import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.player.PlayerHud
-import tv.own.owntv.features.shell.components.AvatarPickerDialog
 import tv.own.owntv.features.shell.components.IncompleteRestoreDialog
 import tv.own.owntv.features.shell.host.BackAction
 import tv.own.owntv.features.shell.host.ShellHostScope
@@ -134,12 +133,9 @@ internal fun OwnTVShell(
     fontCustomization: tv.own.owntv.core.theme.FontCustomization,
     onSetFontCustomization: (tv.own.owntv.core.theme.FontCustomization) -> Unit,
     avatarId: Int,
-    onSetAvatar: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    // The active profile's own picture, and the two things that can be done to it. Blank = none.
+    // The active profile's own picture. Blank = none.
     avatarPath: String = "",
-    onSetCustomAvatar: (java.io.File) -> Unit = {},
-    onClearCustomAvatar: () -> Unit = {},
     profileName: String,
     sourceSummary: String?,
     playlists: List<tv.own.owntv.core.database.entity.SourceEntity> = emptyList(),
@@ -173,8 +169,6 @@ internal fun OwnTVShell(
     val contentLtr = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Ltr
     val homeFirstRowFocus = remember { FocusRequester() }
     var focusedLayer by remember { mutableStateOf(ShellLayer.SIDEBAR) }
-    var showAvatarPicker by remember { mutableStateOf(false) }
-    var showAvatarChooser by remember { mutableStateOf(false) }
     var showPlaylistPicker by remember { mutableStateOf(false) }
     // Held by the Activity-scoped ShellViewModel, so a recreation (a script-family language switch)
     // does not close a film that is playing.
@@ -1045,13 +1039,13 @@ internal fun OwnTVShell(
     BackHandler(enabled = !host.isHostOverlayActive) {
         when (
             resolveBackAction(
-                playerMode, audioBackKeepsPlaying, showAvatarPicker, showPlaylistPicker, host.showExit,
+                playerMode, audioBackKeepsPlaying, host.showAvatarPicker, showPlaylistPicker, host.showExit,
                 selectedSection, searchReturn, chromeFocused = focusedLayer == ShellLayer.SIDEBAR,
             )
         ) {
             BackAction.MINIMIZE_AUDIO -> toAudioMode()
             BackAction.EXIT_PLAYER -> exitPlayer()
-            BackAction.CLOSE_AVATAR_PICKER -> showAvatarPicker = false
+            BackAction.CLOSE_AVATAR_PICKER -> Unit // the host's
             BackAction.CLOSE_PLAYLIST_PICKER -> showPlaylistPicker = false
             BackAction.CLOSE_EXIT_DIALOG -> Unit // the host's
             BackAction.SETTINGS_TO_MORE -> { restoreFocus = true; onSelectSection(MainSection.MORE) }
@@ -1075,7 +1069,7 @@ internal fun OwnTVShell(
     var shortcutKeyCode by remember { mutableIntStateOf(android.view.KeyEvent.KEYCODE_UNKNOWN) }
     var shortcutLongFired by remember { mutableStateOf(false) }
     var shortcutHoldJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    val longPressBackArmed = isLongPressBackArmed(playerMode, host.showExit, showAvatarPicker, showPlaylistPicker)
+    val longPressBackArmed = isLongPressBackArmed(playerMode, host.showExit, host.showAvatarPicker, showPlaylistPicker)
     // Media keys (the third way in) act on the docked window wherever focus is — but only if nothing nearer
     // claimed them first, which is why this is a bubbling handler: a focused browse list still gets its
     // CH+/CH− paging, and the full-screen HUD still owns zapping.
@@ -1319,7 +1313,7 @@ internal fun OwnTVShell(
                             avatarId = avatarId,
                             avatarPath = avatarPath,
                             onSwitchProfile = onSwitchProfile,
-                            onPickAvatar = { showAvatarPicker = true },
+                            onPickAvatar = { host.openAvatarPicker() },
                             onOpenSettings = { group, search ->
                                 settingsStart = tv.own.owntv.features.shell.components.SettingsStart(group, search)
                                 onSelectSection(MainSection.SETTINGS)
@@ -1643,7 +1637,7 @@ internal fun OwnTVShell(
                 profileName = profileName.ifBlank { stringResource(R.string.common_own_tv_user) },
                 profileLine = stringResource(R.string.shell_rail_profile_line, playlistLabel),
                 onSwitchProfile = onSwitchProfile,
-                onPickAvatar = { showAvatarPicker = true },
+                onPickAvatar = { host.openAvatarPicker() },
                 avatarId = avatarId,
                 avatarPath = avatarPath,
                 selectedItemFocusRequester = sidebarFocus,
@@ -2231,24 +2225,6 @@ internal fun OwnTVShell(
     tv.own.owntv.features.settings.lock.MenuChangeGateHost()
     // "Check TheIntroDB" from any film, series or episode long-press menu.
     tv.own.owntv.features.settings.TheIntroDbCheckHost()
-    if (showAvatarPicker) {
-        AvatarPickerDialog(
-                selectedId = avatarId,
-                onSelect = onSetAvatar,
-                customPath = avatarPath,
-                onPickCustom = { showAvatarPicker = false; showAvatarChooser = true },
-                onClearCustom = { onClearCustomAvatar(); showAvatarPicker = false },
-                onDismiss = { showAvatarPicker = false },
-        )
-    }
-    if (showAvatarChooser) {
-        tv.own.owntv.features.profiles.ProfilePictureChooser(
-                hasImage = avatarPath.isNotBlank(),
-                onPicked = { file -> onSetCustomAvatar(file); showAvatarChooser = false },
-                onClear = { onClearCustomAvatar(); showAvatarChooser = false },
-                onDismiss = { showAvatarChooser = false },
-            )
-    }
     if (showPlaylistPicker) {
         tv.own.owntv.ui.components.OwnTVPopup(onDismissRequest = { showPlaylistPicker = false }, stageLayout = true) {
             tv.own.owntv.features.shell.components.StagePlaylistMenu(

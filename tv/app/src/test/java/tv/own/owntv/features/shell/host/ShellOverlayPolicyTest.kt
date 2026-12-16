@@ -73,10 +73,11 @@ class ShellOverlayPolicyTest {
     @Test
     fun hostHandlerIsEnabledExactlyWhenTheWinnerIsTheHosts() {
         for (mode in PlayerMode.entries) for (avatar in bools) for (playlist in bools) for (exit in bools) {
-            val host = isHostOverlayActive(mode, avatar, playlist, exit)
+            val action = hostBackAction(mode, avatar, playlist, exit)
+            val host = action != null
             for (section in MainSection.entries) for (searchReturn in listOf(null, section)) for (chrome in bools) {
                 val winner = back(mode, avatar = avatar, playlist = playlist, exit = exit, section = section, searchReturn = searchReturn, chrome = chrome)
-                assertEquals("$mode $avatar $playlist $exit $section", winner in HostBackActions, host)
+                assertEquals("$mode $avatar $playlist $exit $section", winner.takeIf { it in HostBackActions }, action)
             }
             val covered = mode == PlayerMode.FULLSCREEN || mode == PlayerMode.AUDIO_HUD
             if (covered) assertFalse("$mode: the player is still the shell's", host)

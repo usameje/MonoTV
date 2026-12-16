@@ -27,7 +27,9 @@ internal interface ShellHostScope {
     /** True while Back is the host's to answer; the shell's own handler must be disabled then. */
     val isHostOverlayActive: Boolean
     val showExit: Boolean
+    val showAvatarPicker: Boolean
     fun openExitDialog()
+    fun openAvatarPicker()
 
     /** [hooks] is asked on every use, so it must return the latest ones. Returns the call that unregisters. */
     fun registerNavigationHooks(hooks: () -> ShellNavigationHooks): () -> Unit
@@ -38,11 +40,21 @@ internal interface ShellHostScope {
 internal class ShellOverlayState(private val playerMode: State<PlayerMode>) : ShellHostScope {
     override var showExit by mutableStateOf(false)
 
-    override val isHostOverlayActive: Boolean
-        get() = isHostOverlayActive(playerMode.value, showAvatarPicker = false, showPlaylistPicker = false, showExit)
+    override var showAvatarPicker by mutableStateOf(false)
+    var showAvatarChooser by mutableStateOf(false)
+
+    /** The host's Back winner; its handler is enabled exactly when there is one. */
+    val backAction: BackAction?
+        get() = hostBackAction(playerMode.value, showAvatarPicker, showPlaylistPicker = false, showExit)
+
+    override val isHostOverlayActive: Boolean get() = backAction != null
 
     override fun openExitDialog() {
         showExit = true
+    }
+
+    override fun openAvatarPicker() {
+        showAvatarPicker = true
     }
 
     private var hooksProvider by mutableStateOf<(() -> ShellNavigationHooks)?>(null)
@@ -151,21 +163,21 @@ internal fun resolveOpenFullscreenMode(current: PlayerMode): PlayerMode =
     if (current == PlayerMode.MINI) PlayerMode.MINI else PlayerMode.FULLSCREEN
 
 /** The Back actions the host's own handler takes. It grows as overlays move out of the shell. */
-internal val HostBackActions = setOf(BackAction.CLOSE_EXIT_DIALOG)
+internal val HostBackActions = setOf(BackAction.CLOSE_AVATAR_PICKER, BackAction.CLOSE_EXIT_DIALOG)
 
 /**
- * Whether the host's Back handler is the enabled one; the shell's is enabled exactly when this is false.
- * Where the user is in the browse UI never changes the answer.
+ * The Back action the host's handler takes now, or null when the winner is the shell's. Where the user
+ * is in the browse UI never changes the answer.
  */
-internal fun isHostOverlayActive(
+internal fun hostBackAction(
     playerMode: PlayerMode,
     showAvatarPicker: Boolean,
     showPlaylistPicker: Boolean,
     showExit: Boolean,
-): Boolean = resolveBackAction(
+): BackAction? = resolveBackAction(
     playerMode, audioBackKeepsPlaying = false, showAvatarPicker, showPlaylistPicker, showExit,
     selectedSection = MainSection.HOME, searchReturn = null, chromeFocused = false,
-) in HostBackActions
+).takeIf { it in HostBackActions }
 
 /** While anything is drawn over the player HUD, it must not grab D-pad focus. */
 internal fun isPlayerHudInert(

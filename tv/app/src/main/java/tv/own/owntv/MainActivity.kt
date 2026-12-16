@@ -475,6 +475,11 @@ open class MainActivity : ComponentActivity() {
                                 weatherInfo = weather,
                                 weatherFahrenheit = weatherFahrenheit,
                                 onExitApp = { finish() },
+                                avatarId = avatarId,
+                                avatarPath = avatarPath,
+                                onSetAvatar = viewModel::setAvatar,
+                                onSetCustomAvatar = { file -> viewModel.setCustomAvatar(file) },
+                                onClearCustomAvatar = viewModel::clearCustomAvatar,
                             ) {
                             OwnTVShell(
                                 host = this,
@@ -487,10 +492,7 @@ open class MainActivity : ComponentActivity() {
                                 fontCustomization = fontCustomization,
                                 onSetFontCustomization = viewModel::setFontCustomization,
                                 avatarId = avatarId,
-                                onSetAvatar = viewModel::setAvatar,
                                 avatarPath = avatarPath,
-                                onSetCustomAvatar = { file -> viewModel.setCustomAvatar(file) },
-                                onClearCustomAvatar = viewModel::clearCustomAvatar,
                                 profileName = profileName,
                                 sourceSummary = sourceSummary,
                                 playlists = playlists,

@@ -16,8 +16,10 @@ import org.koin.compose.koinInject
 import tv.own.owntv.core.settings.RemoteShortcutBindings
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.weather.WeatherInfo
+import tv.own.owntv.features.profiles.ProfilePictureChooser
 import tv.own.owntv.features.shell.LocalShowChannelNumbers
 import tv.own.owntv.features.shell.ShellViewModel
+import tv.own.owntv.features.shell.components.AvatarPickerDialog
 import tv.own.owntv.features.shell.components.ExitDialog
 import tv.own.owntv.features.shell.components.LocalClockWeather
 import tv.own.owntv.ui.components.LocalRemoteShortcuts
@@ -29,6 +31,8 @@ import tv.own.owntv.ui.components.RemoteShortcutEnvironment
  *
  * Everything passed in is owned by the caller; the host keeps no copy.
  * [onExitApp]: what confirming the exit dialog does.
+ * [avatarId], [avatarPath], [onSetAvatar], [onSetCustomAvatar], [onClearCustomAvatar]: the active
+ * profile's picture, for the avatar dialogs; a blank path means no picture of its own.
  * [weatherInfo], [weatherFahrenheit]: the weather shown by the shell's clock cluster and by Settings.
  */
 @Composable
@@ -36,12 +40,23 @@ internal fun ShellOverlayHost(
     weatherInfo: WeatherInfo?,
     weatherFahrenheit: Boolean,
     onExitApp: () -> Unit,
+    avatarId: Int,
+    avatarPath: String,
+    onSetAvatar: (Int) -> Unit,
+    onSetCustomAvatar: (java.io.File) -> Unit,
+    onClearCustomAvatar: () -> Unit,
     content: @Composable ShellHostScope.() -> Unit,
 ) {
     val shellVm = koinViewModel<ShellViewModel>()
     val state = remember { ShellOverlayState(shellVm.playerMode) }
     // Registered before [content], so every handler the shell and its screens add wins over it.
-    BackHandler(enabled = state.isHostOverlayActive) { state.showExit = false }
+    BackHandler(enabled = state.isHostOverlayActive) {
+        when (state.backAction) {
+            BackAction.CLOSE_AVATAR_PICKER -> state.showAvatarPicker = false
+            BackAction.CLOSE_EXIT_DIALOG -> state.showExit = false
+            else -> Unit
+        }
+    }
     val settingsRepo = koinInject<SettingsRepository>()
     val directTuneEnabled by settingsRepo.directTune.collectAsStateWithLifecycle(initialValue = true)
     val remoteShortcutsEnabled by settingsRepo.chNavEnabled.collectAsStateWithLifecycle(initialValue = true)
@@ -70,6 +85,24 @@ internal fun ShellOverlayHost(
 
             if (state.showExit) {
                 ExitDialog(onConfirm = onExitApp, onDismiss = { state.showExit = false })
+            }
+            if (state.showAvatarPicker) {
+                AvatarPickerDialog(
+                    selectedId = avatarId,
+                    onSelect = onSetAvatar,
+                    customPath = avatarPath,
+                    onPickCustom = { state.showAvatarPicker = false; state.showAvatarChooser = true },
+                    onClearCustom = { onClearCustomAvatar(); state.showAvatarPicker = false },
+                    onDismiss = { state.showAvatarPicker = false },
+                )
+            }
+            if (state.showAvatarChooser) {
+                ProfilePictureChooser(
+                    hasImage = avatarPath.isNotBlank(),
+                    onPicked = { file -> onSetCustomAvatar(file); state.showAvatarChooser = false },
+                    onClear = { onClearCustomAvatar(); state.showAvatarChooser = false },
+                    onDismiss = { state.showAvatarChooser = false },
+                )
             }
         }
     }
