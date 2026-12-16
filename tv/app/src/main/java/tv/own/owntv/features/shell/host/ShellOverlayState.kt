@@ -58,6 +58,18 @@ internal interface ShellHostScope {
 
     /** Turns [first], the channel on screen, into tile 1 of a new grid. */
     fun openMultiview(first: ChannelEntity?)
+    // The overlays of the full-screen player. Closing the player clears the two channel lists only.
+    var showChannelList: Boolean
+    var showHistoryList: Boolean
+    var showSubtitleSearch: Boolean
+    var showLocalSubPicker: Boolean
+    var showFolderSubs: Boolean
+    var showSubFolderPicker: Boolean
+
+    /** The mini player's way in, and the browse UI's way back out of it. The shell attaches the latter. */
+    val miniEntryFocus: FocusRequester
+    val shellContentFocus: FocusRequester
+    var miniHasFocus: Boolean
     fun openExitDialog()
     fun openAvatarPicker()
     fun openPlaylistPicker()
@@ -123,6 +135,15 @@ internal class ShellOverlayState(
 
     override var multiview by mutableStateOf<MultiviewState?>(null)
     override var multiviewPickFor by mutableStateOf<Int?>(null)
+    override var showChannelList by mutableStateOf(false)
+    override var showHistoryList by mutableStateOf(false)
+    override var showSubtitleSearch by mutableStateOf(false)
+    override var showLocalSubPicker by mutableStateOf(false)
+    override var showFolderSubs by mutableStateOf(false)
+    override var showSubFolderPicker by mutableStateOf(false)
+    override val miniEntryFocus = FocusRequester()
+    override val shellContentFocus = FocusRequester()
+    override var miniHasFocus by mutableStateOf(false)
 
     /** Set by [ShellMultiview], which holds what building a grid needs. */
     var newGrid: ((ChannelEntity?, List<ChannelEntity>) -> MultiviewState)? = null
