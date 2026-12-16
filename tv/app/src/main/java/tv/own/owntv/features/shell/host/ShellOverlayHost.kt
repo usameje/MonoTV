@@ -25,6 +25,7 @@ import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.launcher.LauncherDeepLink
 import tv.own.owntv.core.metadata.MetadataBudget
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.settings.RemoteShortcutBindings
@@ -59,8 +60,10 @@ import tv.own.owntv.ui.components.RemoteShortcutEnvironment
  * shell; it registers its [ShellNavigationHooks] on the [ShellHostScope] it is given.
  *
  * Everything passed in is owned by the caller; the host keeps no copy.
- * [selectedSection]: owned by the caller (its ShellViewModel). Only read here, to keep the update card
- * off Settings; the shell changes it through its own onSelectSection.
+ * [selectedSection], [onSelectSection]: owned by the caller (its ShellViewModel); the host changes it for
+ * start-up actions, deep links and remote shortcuts.
+ * [activeProfileId], [pendingDeepLink], [onDeepLinkConsumed], [onStartupSettled]: start-up and launcher
+ * links. [onSwitchProfile]: the remote's profile shortcut.
  * [onExitApp]: what confirming the exit dialog does.
  * [avatarId], [avatarPath], [onSetAvatar], [onSetCustomAvatar], [onClearCustomAvatar]: the active
  * profile's picture, for the avatar dialogs; a blank path means no picture of its own.
@@ -71,6 +74,12 @@ import tv.own.owntv.ui.components.RemoteShortcutEnvironment
 @Composable
 internal fun ShellOverlayHost(
     selectedSection: MainSection,
+    onSelectSection: (MainSection) -> Unit,
+    activeProfileId: Long?,
+    pendingDeepLink: LauncherDeepLink?,
+    onDeepLinkConsumed: () -> Unit,
+    onStartupSettled: () -> Unit,
+    onSwitchProfile: () -> Unit,
     weatherInfo: WeatherInfo?,
     weatherFahrenheit: Boolean,
     onExitApp: () -> Unit,
@@ -121,7 +130,7 @@ internal fun ShellOverlayHost(
         RemoteShortcutEnvironment(
             enabled = remoteShortcutsEnabled,
             bindings = remoteShortcutBindings,
-            dispatch = { action -> state.hooks?.onRemoteShortcut?.invoke(action) },
+            dispatch = { action -> state.keys.onRemoteShortcut(action) },
         )
     }
 
@@ -152,12 +161,17 @@ internal fun ShellOverlayHost(
     ) {
         Box(
             modifier = Modifier.fillMaxSize()
-                .onPreviewKeyEvent { e -> state.hooks?.onPreviewKey?.invoke(e) ?: false }
-                .onKeyEvent { e -> state.hooks?.onKey?.invoke(e) ?: false },
+                .onPreviewKeyEvent { e -> state.keys.onPreviewKey(e) }
+                .onKeyEvent { e -> state.keys.onKey(e) },
         ) {
             // Before the shell, which calls into it from its first composition.
             ShellPlaybackEffects(state, selectedSection)
+            ShellRemoteKeys(
+                state, selectedSection, onSelectSection, playlists, onSwitchProfile,
+                remoteShortcutsEnabled, remoteShortcutBindings,
+            )
             state.content()
+            ShellStartupEffects(state, activeProfileId, pendingDeepLink, onDeepLinkConsumed, onSelectSection, onStartupSettled)
 
             // Over the shell, in this order: what follows later draws on top.
             ShellMultiview(state, directTuneEnabled)

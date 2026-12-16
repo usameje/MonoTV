@@ -471,8 +471,23 @@ open class MainActivity : ComponentActivity() {
                                 onAddProfile = { gateSession.startAddingProfile() },
                                 modifier = Modifier.fillMaxSize(),
                             )
-                            shellReady -> tv.own.owntv.features.shell.host.ShellOverlayHost(
+                            shellReady -> {
+                            val switchProfile: () -> Unit = {
+                                // Stop playback and return to the "Who's watching?" gate — no app restart.
+                                tv.own.owntv.features.profiles.stopPlaybackForProfileGate(shellViewModel, engines)
+                                // Force the gate open even with a single unpinned profile (cold-start gate would
+                                // skip it). requestSwitchProfile() clears the active profile
+                                // authentication and raises the request.
+                                gateSession.requestSwitchProfile()
+                            }
+                            tv.own.owntv.features.shell.host.ShellOverlayHost(
                                 selectedSection = selectedSection,
+                                onSelectSection = viewModel::selectSection,
+                                activeProfileId = activeProfileId,
+                                pendingDeepLink = pendingDeepLink,
+                                onDeepLinkConsumed = { pendingDeepLink = null },
+                                onStartupSettled = { startupSettled = true },
+                                onSwitchProfile = switchProfile,
                                 weatherInfo = weather,
                                 weatherFahrenheit = weatherFahrenheit,
                                 onExitApp = { finish() },
@@ -504,20 +519,11 @@ open class MainActivity : ComponentActivity() {
                                 weatherInfo = weather,
                                 weatherFahrenheit = weatherFahrenheit,
                                 activeProfileId = activeProfileId,
-                                pendingDeepLink = pendingDeepLink,
-                                onDeepLinkConsumed = { pendingDeepLink = null },
                                 isOffline = !isOnline,
-                                onStartupSettled = { startupSettled = true },
-                                onSwitchProfile = {
-                                    // Stop playback and return to the "Who's watching?" gate — no app restart.
-                                    tv.own.owntv.features.profiles.stopPlaybackForProfileGate(shellViewModel, engines)
-                                    // Force the gate open even with a single unpinned profile (cold-start gate would
-                                    // skip it). requestSwitchProfile() clears the active profile
-                                    // authentication and raises the request.
-                                    gateSession.requestSwitchProfile()
-                                },
+                                onSwitchProfile = switchProfile,
                                 modifier = Modifier.fillMaxSize(),
                             )
+                            }
                             }
                             // No unexpected combination of asynchronous state may fall through to
                             // the shell. The known loading/onboarding/gate cases are above; a blank

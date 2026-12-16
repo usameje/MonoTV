@@ -11,7 +11,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.KeyEvent
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.nav.MainSection
-import tv.own.owntv.core.settings.RemoteShortcutAction
 import tv.own.owntv.features.multiview.MultiviewState
 import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.player.MediaKind
@@ -19,15 +18,15 @@ import tv.own.owntv.player.MpvPlaybackEngine
 import tv.own.owntv.ui.components.InAppToastState
 
 /**
- * What the shell under [ShellOverlayHost] lends the host: its root key handlers, which the host applies
- * so they also cover the overlays outside the shell, the action behind a remote shortcut, and focusing
- * the shell's navigation.
+ * What the shell under [ShellOverlayHost] lends the host: what the host's key handlers and playback
+ * do to the shell's own navigation.
  */
 internal class ShellNavigationHooks(
-    val onPreviewKey: (KeyEvent) -> Boolean,
-    val onKey: (KeyEvent) -> Boolean,
-    val onRemoteShortcut: (RemoteShortcutAction) -> Unit,
     val onFocusChrome: () -> Unit,
+    /** Every key that passes the root, so the shell knows when its navigation is being used. */
+    val onChromeKey: (KeyEvent) -> Unit,
+    /** A remote shortcut is about to open a section. */
+    val onShortcutSection: (MainSection) -> Unit,
 )
 
 /** What the host offers the shell. */
@@ -72,6 +71,8 @@ internal interface ShellHostScope {
 
     /** One-shot: set when leaving the player so the returning browse screen re-focuses the item you played. */
     var restoreFocus: Boolean
+    /** OK on the rail's Now Playing item moves focus INTO the window; it navigates nowhere. */
+    fun enterNowPlaying()
     fun openExitDialog()
     fun openAvatarPicker()
     fun openPlaylistPicker()
@@ -159,7 +160,20 @@ internal class ShellOverlayState(
         multiview = newGrid?.invoke(first, emptyList()) ?: return
     }
 
+    /** Set by [ShellRemoteKeys], composed before anything that reads it. */
+    lateinit var keys: ShellKeys
+
+    override fun enterNowPlaying() {
+        when (playerMode) {
+            PlayerMode.MINI -> runCatching { miniEntryFocus.requestFocus() }
+            PlayerMode.AUDIO -> runCatching { audioEntryFocus.requestFocus() }
+            else -> Unit
+        }
+    }
+
     private var hooksProvider by mutableStateOf<(() -> ShellNavigationHooks)?>(null)
+
+    val isShellRegistered: Boolean get() = hooksProvider != null
 
     /** Null until the shell has registered. */
     val hooks: ShellNavigationHooks? get() = hooksProvider?.invoke()

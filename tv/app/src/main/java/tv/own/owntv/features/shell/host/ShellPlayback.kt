@@ -5,12 +5,14 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.home.HomeViewModel
@@ -29,6 +31,8 @@ internal class ShellPlayback(
     val exitPlayer: () -> Unit,
     val dockPlayer: () -> Unit,
     val toAudioMode: () -> Unit,
+    /** Resume the most recent item, as the top bar's Continue pill does. */
+    val continueLastWatched: () -> Unit,
 )
 
 /**
@@ -225,6 +229,25 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
         }
     }
 
+    val scope = rememberCoroutineScope()
+    // The single most-recent resumable item, surfaced as a shared top-bar "Continue" chip.
+    val continueTarget by homeVm.continueTarget.collectAsStateWithLifecycle()
+    val continueLastWatched = {
+        continueTarget?.let { target ->
+            scope.launch {
+                when (target.kind) {
+                    tv.own.owntv.features.home.ContinueKind.LIVE ->
+                        if (liveVm.ensurePlayingByIdAsync(target.channelId)) openFullscreen(MainSection.LIVE_TV)
+                    tv.own.owntv.features.home.ContinueKind.MOVIE ->
+                        movieVm.playByIdAsync(target.movieId, target.positionMs) { openFullscreen(MainSection.MOVIES) }
+                    tv.own.owntv.features.home.ContinueKind.EPISODE ->
+                        seriesVm.playFromHomeAsync(target.seriesId, target.episodeId, target.positionMs) { openFullscreen(MainSection.SERIES) }
+                }
+            }
+        }
+        Unit
+    }
+
     val latest by rememberUpdatedState(
         ShellPlayback(
             openFullscreen = { openFullscreen(it) },
@@ -232,6 +255,7 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
             exitPlayer = exitPlayer,
             dockPlayer = dockPlayer,
             toAudioMode = toAudioMode,
+            continueLastWatched = continueLastWatched,
         ),
     )
     // One object for the shell's life, so whoever holds it always reaches the latest callbacks.
@@ -242,6 +266,7 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
             exitPlayer = { latest.exitPlayer() },
             dockPlayer = { latest.dockPlayer() },
             toAudioMode = { latest.toAudioMode() },
+            continueLastWatched = { latest.continueLastWatched() },
         )
     }
 }
