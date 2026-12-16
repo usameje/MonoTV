@@ -137,10 +137,8 @@ internal fun OwnTVShell(
     // The active profile's own picture. Blank = none.
     avatarPath: String = "",
     profileName: String,
-    sourceSummary: String?,
     playlists: List<tv.own.owntv.core.database.entity.SourceEntity> = emptyList(),
     activePlaylistId: Long = -1L,
-    onSelectPlaylist: (Long) -> Unit = {},
     weatherInfo: tv.own.owntv.core.weather.WeatherInfo? = null,
     weatherFahrenheit: Boolean = false,
     activeProfileId: Long?,
@@ -151,7 +149,6 @@ internal fun OwnTVShell(
     // Called once the profile's start-up choice has been applied; the splash waits for it.
     onStartupSettled: () -> Unit = {},
 ) {
-    val noSourceLabel = stringResource(R.string.shell_no_source)
     tv.own.owntv.features.downloads.DownloadDestinationDialogs()
     val subtitleLoadFailed = stringResource(R.string.content_subtitle_load_failed)
 
@@ -169,7 +166,6 @@ internal fun OwnTVShell(
     val contentLtr = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Ltr
     val homeFirstRowFocus = remember { FocusRequester() }
     var focusedLayer by remember { mutableStateOf(ShellLayer.SIDEBAR) }
-    var showPlaylistPicker by remember { mutableStateOf(false) }
     // Held by the Activity-scoped ShellViewModel, so a recreation (a script-family language switch)
     // does not close a film that is playing.
     val shellVm = org.koin.androidx.compose.koinViewModel<ShellViewModel>()
@@ -247,8 +243,6 @@ internal fun OwnTVShell(
     val sportsMatchRequests = koinInject<tv.own.owntv.features.sports.SportsPlayback>()
     // More › Settings opens Settings at a group, or with its search open.
     var settingsStart by remember { mutableStateOf<tv.own.owntv.features.shell.components.SettingsStart?>(null) }
-    // The playlist pill's place on screen, where the playlist menu redraws it above its scrim.
-    var playlistPillBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     var miniHasFocus by remember { mutableStateOf(false) }
     val subtitleController = koinInject<tv.own.owntv.core.subtitles.SubtitleController>()
     val subtitleContext by subtitleController.current.collectAsStateWithLifecycle()
@@ -802,13 +796,7 @@ internal fun OwnTVShell(
         railIdleHidden -> tv.own.owntv.features.shell.components.RailState.HIDDEN
         else -> tv.own.owntv.features.shell.components.RailState.CAPSULE
     }
-    // The playlist chip reflects the active filter: "All playlists" when none is chosen (id <= 0), the
-    // chosen playlist's name otherwise. With a single playlist there's nothing to switch, so just its name.
-    val playlistLabel = when {
-        playlists.size <= 1 -> sourceSummary ?: noSourceLabel
-        activePlaylistId <= 0L -> stringResource(R.string.content_all_playlists)
-        else -> playlists.firstOrNull { it.id == activePlaylistId }?.name ?: (sourceSummary ?: noSourceLabel)
-    }
+    val playlistLabel = host.playlistLabel
     // OK on the rail item moves focus INTO the window (it is not a section and navigates nowhere).
     val enterNowPlaying = {
         when (playerMode) {
@@ -934,7 +922,7 @@ internal fun OwnTVShell(
             }
             RemoteShortcutAction.OPEN_PLAYLIST_SWITCHER -> {
                 if (playerMode == PlayerMode.FULLSCREEN) dockPlayer()
-                if (playlists.size > 1) showPlaylistPicker = true
+                if (playlists.size > 1) host.openPlaylistPicker()
             }
             RemoteShortcutAction.CONTINUE_LAST_WATCHED -> continueLastWatched()
             RemoteShortcutAction.FOCUS_NOW_PLAYING -> enterNowPlaying()
@@ -1039,14 +1027,14 @@ internal fun OwnTVShell(
     BackHandler(enabled = !host.isHostOverlayActive) {
         when (
             resolveBackAction(
-                playerMode, audioBackKeepsPlaying, host.showAvatarPicker, showPlaylistPicker, host.showExit,
+                playerMode, audioBackKeepsPlaying, host.showAvatarPicker, host.showPlaylistPicker, host.showExit,
                 selectedSection, searchReturn, chromeFocused = focusedLayer == ShellLayer.SIDEBAR,
             )
         ) {
             BackAction.MINIMIZE_AUDIO -> toAudioMode()
             BackAction.EXIT_PLAYER -> exitPlayer()
             BackAction.CLOSE_AVATAR_PICKER -> Unit // the host's
-            BackAction.CLOSE_PLAYLIST_PICKER -> showPlaylistPicker = false
+            BackAction.CLOSE_PLAYLIST_PICKER -> Unit // the host's
             BackAction.CLOSE_EXIT_DIALOG -> Unit // the host's
             BackAction.SETTINGS_TO_MORE -> { restoreFocus = true; onSelectSection(MainSection.MORE) }
             BackAction.RETURN_TO_SEARCH -> returnToSearch()
@@ -1069,7 +1057,7 @@ internal fun OwnTVShell(
     var shortcutKeyCode by remember { mutableIntStateOf(android.view.KeyEvent.KEYCODE_UNKNOWN) }
     var shortcutLongFired by remember { mutableStateOf(false) }
     var shortcutHoldJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    val longPressBackArmed = isLongPressBackArmed(playerMode, host.showExit, host.showAvatarPicker, showPlaylistPicker)
+    val longPressBackArmed = isLongPressBackArmed(playerMode, host.showExit, host.showAvatarPicker, host.showPlaylistPicker)
     // Media keys (the third way in) act on the docked window wherever focus is — but only if nothing nearer
     // claimed them first, which is why this is a bubbling handler: a focused browse list still gets its
     // CH+/CH− paging, and the full-screen HUD still owns zapping.
@@ -1615,14 +1603,14 @@ internal fun OwnTVShell(
                 audioBar = audioBarContent,
                 playlistLabel = playlistLabel,
                 playlistInteractive = playlists.size > 1,
-                onPlaylistClick = { showPlaylistPicker = true },
+                onPlaylistClick = { host.openPlaylistPicker() },
                 // Out of reach from deep in a list: from the rail or on Home only.
                 pillsFocusable = focusedLayer == ShellLayer.SIDEBAR || clusterFocused || selectedSection == MainSection.HOME,
                 weatherInfo = weatherInfo,
                 weatherFahrenheit = weatherFahrenheit,
                 clockColors = clockColors,
                 playlistDownFocusRequester = homeFirstRowFocus.takeIf { selectedSection == MainSection.HOME },
-                onPlaylistPillBounds = { playlistPillBounds = it },
+                onPlaylistPillBounds = host::updatePlaylistPillBounds,
                 modifier = Modifier.align(Alignment.TopEnd).onFocusChanged { clusterFocused = it.hasFocus }.focusGroup(),
             )
             tv.own.owntv.features.shell.components.StageRail(
@@ -2225,20 +2213,6 @@ internal fun OwnTVShell(
     tv.own.owntv.features.settings.lock.MenuChangeGateHost()
     // "Check TheIntroDB" from any film, series or episode long-press menu.
     tv.own.owntv.features.settings.TheIntroDbCheckHost()
-    if (showPlaylistPicker) {
-        tv.own.owntv.ui.components.OwnTVPopup(onDismissRequest = { showPlaylistPicker = false }, stageLayout = true) {
-            tv.own.owntv.features.shell.components.StagePlaylistMenu(
-                playlists = playlists,
-                activeId = activePlaylistId,
-                pillLabel = playlistLabel,
-                pillBounds = playlistPillBounds,
-                onSelect = onSelectPlaylist,
-                onResync = { shellVm.resync(playlists.filter { it.id == activePlaylistId }.ifEmpty { playlists }) },
-                onDismiss = { showPlaylistPicker = false },
-            )
-        }
-    }
-
     // A Guide auto-match keeps running when the Guide is left, and its review waits there for the
     // Guide to come back — but finishing off the Guide said nothing at all. Say how it went, here
     // because this layer is on screen everywhere, the player included. Not on the Guide itself:

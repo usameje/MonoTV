@@ -7,12 +7,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import tv.own.owntv.R
+import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.settings.RemoteShortcutBindings
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.weather.WeatherInfo
@@ -22,7 +26,9 @@ import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.features.shell.components.AvatarPickerDialog
 import tv.own.owntv.features.shell.components.ExitDialog
 import tv.own.owntv.features.shell.components.LocalClockWeather
+import tv.own.owntv.features.shell.components.StagePlaylistMenu
 import tv.own.owntv.ui.components.LocalRemoteShortcuts
+import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.RemoteShortcutEnvironment
 
 /**
@@ -33,6 +39,8 @@ import tv.own.owntv.ui.components.RemoteShortcutEnvironment
  * [onExitApp]: what confirming the exit dialog does.
  * [avatarId], [avatarPath], [onSetAvatar], [onSetCustomAvatar], [onClearCustomAvatar]: the active
  * profile's picture, for the avatar dialogs; a blank path means no picture of its own.
+ * [playlists], [activePlaylistId] (0 or less = all), [sourceSummary] (the label with one playlist),
+ * [onSelectPlaylist]: the playlist menu.
  * [weatherInfo], [weatherFahrenheit]: the weather shown by the shell's clock cluster and by Settings.
  */
 @Composable
@@ -45,14 +53,28 @@ internal fun ShellOverlayHost(
     onSetAvatar: (Int) -> Unit,
     onSetCustomAvatar: (java.io.File) -> Unit,
     onClearCustomAvatar: () -> Unit,
+    playlists: List<SourceEntity>,
+    activePlaylistId: Long,
+    sourceSummary: String?,
+    onSelectPlaylist: (Long) -> Unit,
     content: @Composable ShellHostScope.() -> Unit,
 ) {
     val shellVm = koinViewModel<ShellViewModel>()
-    val state = remember { ShellOverlayState(shellVm.playerMode) }
+    // The playlist chip reflects the active filter: "All playlists" when none is chosen (id <= 0), the
+    // chosen playlist's name otherwise. With a single playlist there's nothing to switch, so just its name.
+    val noSourceLabel = stringResource(R.string.shell_no_source)
+    val playlistLabel = when {
+        playlists.size <= 1 -> sourceSummary ?: noSourceLabel
+        activePlaylistId <= 0L -> stringResource(R.string.content_all_playlists)
+        else -> playlists.firstOrNull { it.id == activePlaylistId }?.name ?: (sourceSummary ?: noSourceLabel)
+    }
+    val latestPlaylistLabel = rememberUpdatedState(playlistLabel)
+    val state = remember { ShellOverlayState(shellVm.playerMode, latestPlaylistLabel) }
     // Registered before [content], so every handler the shell and its screens add wins over it.
     BackHandler(enabled = state.isHostOverlayActive) {
         when (state.backAction) {
             BackAction.CLOSE_AVATAR_PICKER -> state.showAvatarPicker = false
+            BackAction.CLOSE_PLAYLIST_PICKER -> state.showPlaylistPicker = false
             BackAction.CLOSE_EXIT_DIALOG -> state.showExit = false
             else -> Unit
         }
@@ -103,6 +125,19 @@ internal fun ShellOverlayHost(
                     onClear = { onClearCustomAvatar(); state.showAvatarChooser = false },
                     onDismiss = { state.showAvatarChooser = false },
                 )
+            }
+            if (state.showPlaylistPicker) {
+                OwnTVPopup(onDismissRequest = { state.showPlaylistPicker = false }, stageLayout = true) {
+                    StagePlaylistMenu(
+                        playlists = playlists,
+                        activeId = activePlaylistId,
+                        pillLabel = playlistLabel,
+                        pillBounds = state.playlistPillBounds,
+                        onSelect = onSelectPlaylist,
+                        onResync = { shellVm.resync(playlists.filter { it.id == activePlaylistId }.ifEmpty { playlists }) },
+                        onDismiss = { state.showPlaylistPicker = false },
+                    )
+                }
             }
         }
     }

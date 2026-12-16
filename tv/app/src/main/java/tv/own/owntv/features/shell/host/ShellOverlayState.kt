@@ -5,6 +5,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.KeyEvent
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.settings.RemoteShortcutAction
@@ -28,8 +29,16 @@ internal interface ShellHostScope {
     val isHostOverlayActive: Boolean
     val showExit: Boolean
     val showAvatarPicker: Boolean
+    val showPlaylistPicker: Boolean
+
+    /** The playlist filter's name, as the pill and the rail show it. */
+    val playlistLabel: String
     fun openExitDialog()
     fun openAvatarPicker()
+    fun openPlaylistPicker()
+
+    /** Where the shell's playlist pill is on screen, so the menu can redraw it above its scrim. */
+    fun updatePlaylistPillBounds(bounds: Rect)
 
     /** [hooks] is asked on every use, so it must return the latest ones. Returns the call that unregisters. */
     fun registerNavigationHooks(hooks: () -> ShellNavigationHooks): () -> Unit
@@ -37,7 +46,14 @@ internal interface ShellHostScope {
 
 /** The host's own state. It lives as long as the shell is shown, as the state it replaces did. */
 @Stable
-internal class ShellOverlayState(private val playerMode: State<PlayerMode>) : ShellHostScope {
+internal class ShellOverlayState(
+    private val playerMode: State<PlayerMode>,
+    private val playlistLabelState: State<String>,
+) : ShellHostScope {
+    override val playlistLabel: String get() = playlistLabelState.value
+    override var showPlaylistPicker by mutableStateOf(false)
+    var playlistPillBounds by mutableStateOf<Rect?>(null)
+        private set
     override var showExit by mutableStateOf(false)
 
     override var showAvatarPicker by mutableStateOf(false)
@@ -45,7 +61,7 @@ internal class ShellOverlayState(private val playerMode: State<PlayerMode>) : Sh
 
     /** The host's Back winner; its handler is enabled exactly when there is one. */
     val backAction: BackAction?
-        get() = hostBackAction(playerMode.value, showAvatarPicker, showPlaylistPicker = false, showExit)
+        get() = hostBackAction(playerMode.value, showAvatarPicker, showPlaylistPicker, showExit)
 
     override val isHostOverlayActive: Boolean get() = backAction != null
 
@@ -55,6 +71,14 @@ internal class ShellOverlayState(private val playerMode: State<PlayerMode>) : Sh
 
     override fun openAvatarPicker() {
         showAvatarPicker = true
+    }
+
+    override fun openPlaylistPicker() {
+        showPlaylistPicker = true
+    }
+
+    override fun updatePlaylistPillBounds(bounds: Rect) {
+        playlistPillBounds = bounds
     }
 
     private var hooksProvider by mutableStateOf<(() -> ShellNavigationHooks)?>(null)
@@ -162,8 +186,8 @@ internal fun resolveExpandMode(zapSource: MainSection?, mediaKind: MediaKind): P
 internal fun resolveOpenFullscreenMode(current: PlayerMode): PlayerMode =
     if (current == PlayerMode.MINI) PlayerMode.MINI else PlayerMode.FULLSCREEN
 
-/** The Back actions the host's own handler takes. It grows as overlays move out of the shell. */
-internal val HostBackActions = setOf(BackAction.CLOSE_AVATAR_PICKER, BackAction.CLOSE_EXIT_DIALOG)
+/** The Back actions the host's own handler takes. The player's join them when it moves out of the shell. */
+internal val HostBackActions = setOf(BackAction.CLOSE_AVATAR_PICKER, BackAction.CLOSE_PLAYLIST_PICKER, BackAction.CLOSE_EXIT_DIALOG)
 
 /**
  * The Back action the host's handler takes now, or null when the winner is the shell's. Where the user

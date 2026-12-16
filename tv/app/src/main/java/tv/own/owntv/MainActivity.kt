@@ -480,6 +480,10 @@ open class MainActivity : ComponentActivity() {
                                 onSetAvatar = viewModel::setAvatar,
                                 onSetCustomAvatar = { file -> viewModel.setCustomAvatar(file) },
                                 onClearCustomAvatar = viewModel::clearCustomAvatar,
+                                playlists = playlists,
+                                activePlaylistId = activePlaylistId,
+                                sourceSummary = sourceSummary,
+                                onSelectPlaylist = viewModel::setActivePlaylist,
                             ) {
                             OwnTVShell(
                                 host = this,
@@ -494,10 +498,8 @@ open class MainActivity : ComponentActivity() {
                                 avatarId = avatarId,
                                 avatarPath = avatarPath,
                                 profileName = profileName,
-                                sourceSummary = sourceSummary,
                                 playlists = playlists,
                                 activePlaylistId = activePlaylistId,
-                                onSelectPlaylist = viewModel::setActivePlaylist,
                                 weatherInfo = weather,
                                 weatherFahrenheit = weatherFahrenheit,
                                 activeProfileId = activeProfileId,
