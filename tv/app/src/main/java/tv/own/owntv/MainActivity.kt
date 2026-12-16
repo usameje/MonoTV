@@ -474,6 +474,7 @@ open class MainActivity : ComponentActivity() {
                             shellReady -> tv.own.owntv.features.shell.host.ShellOverlayHost(
                                 weatherInfo = weather,
                                 weatherFahrenheit = weatherFahrenheit,
+                                onExitApp = { finish() },
                             ) {
                             OwnTVShell(
                                 host = this,
@@ -501,7 +502,6 @@ open class MainActivity : ComponentActivity() {
                                 pendingDeepLink = pendingDeepLink,
                                 onDeepLinkConsumed = { pendingDeepLink = null },
                                 isOffline = !isOnline,
-                                onExitApp = { finish() },
                                 onStartupSettled = { startupSettled = true },
                                 onSwitchProfile = {
                                     // Stop playback and return to the "Who's watching?" gate — no app restart.

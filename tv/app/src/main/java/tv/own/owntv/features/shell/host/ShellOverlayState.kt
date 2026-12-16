@@ -1,6 +1,7 @@
 package tv.own.owntv.features.shell.host
 
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -23,13 +24,27 @@ internal class ShellNavigationHooks(
 /** What the host offers the shell. */
 @Stable
 internal interface ShellHostScope {
+    /** True while Back is the host's to answer; the shell's own handler must be disabled then. */
+    val isHostOverlayActive: Boolean
+    val showExit: Boolean
+    fun openExitDialog()
+
     /** [hooks] is asked on every use, so it must return the latest ones. Returns the call that unregisters. */
     fun registerNavigationHooks(hooks: () -> ShellNavigationHooks): () -> Unit
 }
 
 /** The host's own state. It lives as long as the shell is shown, as the state it replaces did. */
 @Stable
-internal class ShellOverlayState : ShellHostScope {
+internal class ShellOverlayState(private val playerMode: State<PlayerMode>) : ShellHostScope {
+    override var showExit by mutableStateOf(false)
+
+    override val isHostOverlayActive: Boolean
+        get() = isHostOverlayActive(playerMode.value, showAvatarPicker = false, showPlaylistPicker = false, showExit)
+
+    override fun openExitDialog() {
+        showExit = true
+    }
+
     private var hooksProvider by mutableStateOf<(() -> ShellNavigationHooks)?>(null)
 
     /** Null until the shell has registered. */
@@ -134,6 +149,23 @@ internal fun resolveExpandMode(zapSource: MainSection?, mediaKind: MediaKind): P
 /** Opening content while docked keeps it docked; the mini player just swaps streams. */
 internal fun resolveOpenFullscreenMode(current: PlayerMode): PlayerMode =
     if (current == PlayerMode.MINI) PlayerMode.MINI else PlayerMode.FULLSCREEN
+
+/** The Back actions the host's own handler takes. It grows as overlays move out of the shell. */
+internal val HostBackActions = setOf(BackAction.CLOSE_EXIT_DIALOG)
+
+/**
+ * Whether the host's Back handler is the enabled one; the shell's is enabled exactly when this is false.
+ * Where the user is in the browse UI never changes the answer.
+ */
+internal fun isHostOverlayActive(
+    playerMode: PlayerMode,
+    showAvatarPicker: Boolean,
+    showPlaylistPicker: Boolean,
+    showExit: Boolean,
+): Boolean = resolveBackAction(
+    playerMode, audioBackKeepsPlaying = false, showAvatarPicker, showPlaylistPicker, showExit,
+    selectedSection = MainSection.HOME, searchReturn = null, chromeFocused = false,
+) in HostBackActions
 
 /** While anything is drawn over the player HUD, it must not grab D-pad focus. */
 internal fun isPlayerHudInert(

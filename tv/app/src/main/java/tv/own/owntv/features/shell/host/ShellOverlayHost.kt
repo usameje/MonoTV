@@ -1,5 +1,6 @@
 package tv.own.owntv.features.shell.host
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -10,11 +11,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import tv.own.owntv.core.settings.RemoteShortcutBindings
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.weather.WeatherInfo
 import tv.own.owntv.features.shell.LocalShowChannelNumbers
+import tv.own.owntv.features.shell.ShellViewModel
+import tv.own.owntv.features.shell.components.ExitDialog
 import tv.own.owntv.features.shell.components.LocalClockWeather
 import tv.own.owntv.ui.components.LocalRemoteShortcuts
 import tv.own.owntv.ui.components.RemoteShortcutEnvironment
@@ -24,15 +28,20 @@ import tv.own.owntv.ui.components.RemoteShortcutEnvironment
  * shell; it registers its [ShellNavigationHooks] on the [ShellHostScope] it is given.
  *
  * Everything passed in is owned by the caller; the host keeps no copy.
+ * [onExitApp]: what confirming the exit dialog does.
  * [weatherInfo], [weatherFahrenheit]: the weather shown by the shell's clock cluster and by Settings.
  */
 @Composable
 internal fun ShellOverlayHost(
     weatherInfo: WeatherInfo?,
     weatherFahrenheit: Boolean,
+    onExitApp: () -> Unit,
     content: @Composable ShellHostScope.() -> Unit,
 ) {
-    val state = remember { ShellOverlayState() }
+    val shellVm = koinViewModel<ShellViewModel>()
+    val state = remember { ShellOverlayState(shellVm.playerMode) }
+    // Registered before [content], so every handler the shell and its screens add wins over it.
+    BackHandler(enabled = state.isHostOverlayActive) { state.showExit = false }
     val settingsRepo = koinInject<SettingsRepository>()
     val directTuneEnabled by settingsRepo.directTune.collectAsStateWithLifecycle(initialValue = true)
     val remoteShortcutsEnabled by settingsRepo.chNavEnabled.collectAsStateWithLifecycle(initialValue = true)
@@ -58,6 +67,10 @@ internal fun ShellOverlayHost(
                 .onKeyEvent { e -> state.hooks?.onKey?.invoke(e) ?: false },
         ) {
             state.content()
+
+            if (state.showExit) {
+                ExitDialog(onConfirm = onExitApp, onDismiss = { state.showExit = false })
+            }
         }
     }
 }

@@ -82,7 +82,6 @@ import tv.own.owntv.player.MpvVideoSurface
 import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.player.PlayerHud
 import tv.own.owntv.features.shell.components.AvatarPickerDialog
-import tv.own.owntv.features.shell.components.ExitDialog
 import tv.own.owntv.features.shell.components.IncompleteRestoreDialog
 import tv.own.owntv.features.shell.host.BackAction
 import tv.own.owntv.features.shell.host.ShellHostScope
@@ -152,7 +151,6 @@ internal fun OwnTVShell(
     pendingDeepLink: LauncherDeepLink?,
     onDeepLinkConsumed: () -> Unit,
     isOffline: Boolean = false,
-    onExitApp: () -> Unit,
     onSwitchProfile: () -> Unit,
     // Called once the profile's start-up choice has been applied; the splash waits for it.
     onStartupSettled: () -> Unit = {},
@@ -175,7 +173,6 @@ internal fun OwnTVShell(
     val contentLtr = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Ltr
     val homeFirstRowFocus = remember { FocusRequester() }
     var focusedLayer by remember { mutableStateOf(ShellLayer.SIDEBAR) }
-    var showExit by remember { mutableStateOf(false) }
     var showAvatarPicker by remember { mutableStateOf(false) }
     var showAvatarChooser by remember { mutableStateOf(false) }
     var showPlaylistPicker by remember { mutableStateOf(false) }
@@ -1045,10 +1042,10 @@ internal fun OwnTVShell(
         if (openedSeries == null && searchReturn == MainSection.SERIES && selectedSection == MainSection.SERIES) returnToSearch()
     }
 
-    BackHandler {
+    BackHandler(enabled = !host.isHostOverlayActive) {
         when (
             resolveBackAction(
-                playerMode, audioBackKeepsPlaying, showAvatarPicker, showPlaylistPicker, showExit,
+                playerMode, audioBackKeepsPlaying, showAvatarPicker, showPlaylistPicker, host.showExit,
                 selectedSection, searchReturn, chromeFocused = focusedLayer == ShellLayer.SIDEBAR,
             )
         ) {
@@ -1056,10 +1053,10 @@ internal fun OwnTVShell(
             BackAction.EXIT_PLAYER -> exitPlayer()
             BackAction.CLOSE_AVATAR_PICKER -> showAvatarPicker = false
             BackAction.CLOSE_PLAYLIST_PICKER -> showPlaylistPicker = false
-            BackAction.CLOSE_EXIT_DIALOG -> showExit = false
+            BackAction.CLOSE_EXIT_DIALOG -> Unit // the host's
             BackAction.SETTINGS_TO_MORE -> { restoreFocus = true; onSelectSection(MainSection.MORE) }
             BackAction.RETURN_TO_SEARCH -> returnToSearch()
-            BackAction.OPEN_EXIT_DIALOG -> showExit = true
+            BackAction.OPEN_EXIT_DIALOG -> host.openExitDialog()
             BackAction.FOCUS_CHROME -> focusRail()
         }
     }
@@ -1078,7 +1075,7 @@ internal fun OwnTVShell(
     var shortcutKeyCode by remember { mutableIntStateOf(android.view.KeyEvent.KEYCODE_UNKNOWN) }
     var shortcutLongFired by remember { mutableStateOf(false) }
     var shortcutHoldJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    val longPressBackArmed = isLongPressBackArmed(playerMode, showExit, showAvatarPicker, showPlaylistPicker)
+    val longPressBackArmed = isLongPressBackArmed(playerMode, host.showExit, showAvatarPicker, showPlaylistPicker)
     // Media keys (the third way in) act on the docked window wherever focus is — but only if nothing nearer
     // claimed them first, which is why this is a bubbling handler: a focused browse list still gets its
     // CH+/CH− paging, and the full-screen HUD still owns zapping.
@@ -2234,9 +2231,6 @@ internal fun OwnTVShell(
     tv.own.owntv.features.settings.lock.MenuChangeGateHost()
     // "Check TheIntroDB" from any film, series or episode long-press menu.
     tv.own.owntv.features.settings.TheIntroDbCheckHost()
-    if (showExit) {
-        ExitDialog(onConfirm = onExitApp, onDismiss = { showExit = false })
-    }
     if (showAvatarPicker) {
         AvatarPickerDialog(
                 selectedId = avatarId,

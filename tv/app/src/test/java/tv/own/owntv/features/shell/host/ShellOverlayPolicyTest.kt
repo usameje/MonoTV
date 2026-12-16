@@ -69,6 +69,21 @@ class ShellOverlayPolicyTest {
         assertEquals(BackAction.OPEN_EXIT_DIALOG, back(PlayerMode.MINI, chrome = true))
     }
 
+    /** Exactly one of the two Back handlers is enabled, and it is the one that owns the winner. */
+    @Test
+    fun hostHandlerIsEnabledExactlyWhenTheWinnerIsTheHosts() {
+        for (mode in PlayerMode.entries) for (avatar in bools) for (playlist in bools) for (exit in bools) {
+            val host = isHostOverlayActive(mode, avatar, playlist, exit)
+            for (section in MainSection.entries) for (searchReturn in listOf(null, section)) for (chrome in bools) {
+                val winner = back(mode, avatar = avatar, playlist = playlist, exit = exit, section = section, searchReturn = searchReturn, chrome = chrome)
+                assertEquals("$mode $avatar $playlist $exit $section", winner in HostBackActions, host)
+            }
+            val covered = mode == PlayerMode.FULLSCREEN || mode == PlayerMode.AUDIO_HUD
+            if (covered) assertFalse("$mode: the player is still the shell's", host)
+            if (!avatar && !playlist && !exit) assertFalse("$mode: browsing Back stays the shell's", host)
+        }
+    }
+
     @Test
     fun longPressBackOnlyForTheMiniPlayerWithNoDialog() {
         for (mode in PlayerMode.entries) {
