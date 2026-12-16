@@ -56,12 +56,16 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 private const val SELECT_DELAY_MS = 300L
 private val LOGO_WIDTH = 96.dp
 private val ICON_SIZE = 24.dp
-private val WEATHER_ICON_SIZE = 15.dp
+private val WEATHER_ICON_SIZE = 17.dp
 private val SYMBOL_GAP = 5.dp
 private val WEATHER_MAX_WIDTH = 120.dp
 
 /** The space seen between the time and the line under it. */
-private val INK_GAP = 3.dp
+private val INK_GAP = 7.dp
+
+/** The tallest and deepest letters either line can have, to size the bar whatever it shows. */
+private const val TALLEST_TIME = "0 صم"
+private const val TALLEST_LINE = "0°Ågأي"
 private val FIGURE = Regex("\\d")
 
 /**
@@ -233,8 +237,11 @@ fun TabBar(
             BarWeather.NONE -> null
         }?.takeIf { it.width > 0 }
         val blockWidth = maxOf(time.width, second?.let(::lineWidth) ?: 0)
-        // The block is no taller than a pill, so the bar is as tall without weather as with it.
-        val height = maxOf(logo.height, pills.height, icons.height)
+        // Room for two lines whether or not there is weather, so the content below never moves.
+        val tallTime = timePaint.ink(TALLEST_TIME, clockStyle.fontSize.toPx())
+        val tallLine = linePaint.ink(TALLEST_LINE, lineStyle.fontSize.toPx())
+        val block = tallTime.bottom - tallTime.top + INK_GAP.roundToPx() + tallLine.bottom - tallLine.top
+        val height = maxOf(logo.height, pills.height, icons.height, block)
 
         // What is drawn, as opposed to the line boxes: the lines are spaced and aligned by their ink, so
         // the fonts' own leading does not part them and nothing is cut.
