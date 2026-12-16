@@ -72,17 +72,27 @@ class ShellOverlayPolicyTest {
     /** Exactly one of the two Back handlers is enabled, and it is the one that owns the winner. */
     @Test
     fun hostHandlerIsEnabledExactlyWhenTheWinnerIsTheHosts() {
-        for (mode in PlayerMode.entries) for (avatar in bools) for (playlist in bools) for (exit in bools) {
-            val action = hostBackAction(mode, avatar, playlist, exit)
+        for (mode in PlayerMode.entries) for (keeps in bools) for (avatar in bools) for (playlist in bools) for (exit in bools) {
+            val action = hostBackAction(mode, keeps, avatar, playlist, exit)
             val host = action != null
             for (section in MainSection.entries) for (searchReturn in listOf(null, section)) for (chrome in bools) {
-                val winner = back(mode, avatar = avatar, playlist = playlist, exit = exit, section = section, searchReturn = searchReturn, chrome = chrome)
+                val winner = back(mode, audioKeeps = keeps, avatar = avatar, playlist = playlist, exit = exit, section = section, searchReturn = searchReturn, chrome = chrome)
                 assertEquals("$mode $avatar $playlist $exit $section", winner.takeIf { it in HostBackActions }, action)
             }
             val covered = mode == PlayerMode.FULLSCREEN || mode == PlayerMode.AUDIO_HUD
-            if (covered) assertFalse("$mode: the player is still the shell's", host)
-            if (!avatar && !playlist && !exit) assertFalse("$mode: browsing Back stays the shell's", host)
+            if (covered) assertTrue("$mode: the player is the host's", host)
+            if (!covered && !avatar && !playlist && !exit) assertFalse("$mode: browsing Back stays the shell's", host)
         }
+    }
+
+    @Test
+    fun playerBackIsTheHosts() {
+        fun host(mode: PlayerMode, keeps: Boolean) = hostBackAction(mode, keeps, false, false, false)
+        assertEquals(BackAction.MINIMIZE_AUDIO, host(PlayerMode.AUDIO_HUD, keeps = true))
+        assertEquals(BackAction.EXIT_PLAYER, host(PlayerMode.AUDIO_HUD, keeps = false))
+        assertEquals(BackAction.EXIT_PLAYER, host(PlayerMode.FULLSCREEN, keeps = true))
+        assertNull(host(PlayerMode.MINI, keeps = true))
+        assertNull(host(PlayerMode.AUDIO, keeps = true))
     }
 
     @Test

@@ -134,7 +134,7 @@ internal fun ShellMultiview(state: ShellOverlayState, directTuneEnabled: Boolean
                 grid.releaseAll()
                 multiview = null
                 multiviewPickFor = null
-                state.hooks?.onExitPlayer?.invoke()
+                state.playback.exitPlayer()
             },
             modifier = Modifier.fillMaxSize(),
         )

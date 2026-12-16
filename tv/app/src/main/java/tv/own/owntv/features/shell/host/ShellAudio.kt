@@ -20,8 +20,8 @@ internal fun ShellAudioHud(state: ShellOverlayState) {
     val player = koinInject<OwnTVPlayer>()
     tv.own.owntv.player.AudioPlayerHud(
         player = player,
-        onMinimize = { state.hooks?.onMinimizeAudio?.invoke() },
-        onClose = { state.hooks?.onExitPlayer?.invoke() },
+        onMinimize = { state.playback.toAudioMode() },
+        onClose = { state.playback.exitPlayer() },
     )
 }
 
@@ -58,8 +58,8 @@ internal fun ShellAudioBar(state: ShellOverlayState) {
         canNext = if (isLiveStream) zapFn != null else vodNav.hasNext,
         onPrev = { if (isLiveStream) zapFn?.invoke(-1) else mpvEngine.previous() },
         onNext = { if (isLiveStream) zapFn?.invoke(1) else mpvEngine.next() },
-        onExpand = { state.hooks?.onExpandPlayer?.invoke() },
-        onClose = { state.hooks?.onExitPlayer?.invoke() },
+        onExpand = { state.playback.expandPlayer() },
+        onClose = { state.playback.exitPlayer() },
         // Always reachable while Audio Mode is active (from the Search/Continue
         // pills on the left or the playlist chip on the right) — not gated on the
         // nav panel like the other chips, because its own D-pad trap keeps focus

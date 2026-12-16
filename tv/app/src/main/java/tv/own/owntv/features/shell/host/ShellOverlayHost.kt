@@ -98,17 +98,20 @@ internal fun ShellOverlayHost(
     val latestPlaylistLabel = rememberUpdatedState(playlistLabel)
     val player = koinInject<OwnTVPlayer>()
     val mpvEngine = remember(player) { MpvPlaybackEngine(player) }
-    val state = remember { ShellOverlayState(shellVm.playerMode, latestPlaylistLabel, mpvEngine) }
+    val settingsRepo = koinInject<SettingsRepository>()
+    val audioBackKeepsPlaying = settingsRepo.audioBackKeepsPlaying.collectAsStateWithLifecycle(initialValue = true)
+    val state = remember { ShellOverlayState(shellVm.playerMode, latestPlaylistLabel, audioBackKeepsPlaying, mpvEngine) }
     // Registered before [content], so every handler the shell and its screens add wins over it.
     BackHandler(enabled = state.isHostOverlayActive) {
         when (state.backAction) {
+            BackAction.MINIMIZE_AUDIO -> state.playback.toAudioMode()
+            BackAction.EXIT_PLAYER -> state.playback.exitPlayer()
             BackAction.CLOSE_AVATAR_PICKER -> state.showAvatarPicker = false
             BackAction.CLOSE_PLAYLIST_PICKER -> state.showPlaylistPicker = false
             BackAction.CLOSE_EXIT_DIALOG -> state.showExit = false
             else -> Unit
         }
     }
-    val settingsRepo = koinInject<SettingsRepository>()
     val directTuneEnabled by settingsRepo.directTune.collectAsStateWithLifecycle(initialValue = true)
     val remoteShortcutsEnabled by settingsRepo.chNavEnabled.collectAsStateWithLifecycle(initialValue = true)
     val remoteShortcutBindings by settingsRepo.remoteShortcutBindings.collectAsStateWithLifecycle(
@@ -125,7 +128,7 @@ internal fun ShellOverlayHost(
     // Outside the locals below, as before they moved here.
     DownloadDestinationDialogs()
     // A one-stream playlist that a download was using: core paused the download; this asks what next.
-    DownloadWatchPrompt(onClosePlayer = { state.hooks?.onClosePlayer?.invoke() })
+    DownloadWatchPrompt(onClosePlayer = { if (shellVm.playerMode.value != PlayerMode.NONE) state.playback.exitPlayer() })
 
     // Metadata allowance: tell the user ONCE per app start that their daily share of the shared
     // metadata service is gone, rather than letting posters and plots quietly stop appearing. Lives in
@@ -152,6 +155,8 @@ internal fun ShellOverlayHost(
                 .onPreviewKeyEvent { e -> state.hooks?.onPreviewKey?.invoke(e) ?: false }
                 .onKeyEvent { e -> state.hooks?.onKey?.invoke(e) ?: false },
         ) {
+            // Before the shell, which calls into it from its first composition.
+            ShellPlaybackEffects(state, selectedSection)
             state.content()
 
             // Over the shell, in this order: what follows later draws on top.

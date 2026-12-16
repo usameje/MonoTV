@@ -20,17 +20,14 @@ import tv.own.owntv.ui.components.InAppToastState
 
 /**
  * What the shell under [ShellOverlayHost] lends the host: its root key handlers, which the host applies
- * so they also cover the overlays outside the shell, the action behind a remote shortcut, and, until
- * playback moves into the host, closing the player.
+ * so they also cover the overlays outside the shell, the action behind a remote shortcut, and focusing
+ * the shell's navigation.
  */
 internal class ShellNavigationHooks(
     val onPreviewKey: (KeyEvent) -> Boolean,
     val onKey: (KeyEvent) -> Boolean,
     val onRemoteShortcut: (RemoteShortcutAction) -> Unit,
-    val onClosePlayer: () -> Unit,
-    val onExitPlayer: () -> Unit, // temporary; unlike onClosePlayer it does not ask whether a player is up
-    val onExpandPlayer: () -> Unit, // temporary, as onClosePlayer
-    val onMinimizeAudio: () -> Unit, // temporary, as onClosePlayer
+    val onFocusChrome: () -> Unit,
 )
 
 /** What the host offers the shell. */
@@ -70,6 +67,11 @@ internal interface ShellHostScope {
     val miniEntryFocus: FocusRequester
     val shellContentFocus: FocusRequester
     var miniHasFocus: Boolean
+    /** The player's mode changes. */
+    val playback: ShellPlayback
+
+    /** One-shot: set when leaving the player so the returning browse screen re-focuses the item you played. */
+    var restoreFocus: Boolean
     fun openExitDialog()
     fun openAvatarPicker()
     fun openPlaylistPicker()
@@ -89,6 +91,7 @@ internal interface ShellHostScope {
 internal class ShellOverlayState(
     private val playerModeState: State<PlayerMode>,
     private val playlistLabelState: State<String>,
+    private val audioBackKeepsPlaying: State<Boolean>,
     override val mpvEngine: MpvPlaybackEngine,
 ) : ShellHostScope {
     val playerMode: PlayerMode get() = playerModeState.value
@@ -108,7 +111,7 @@ internal class ShellOverlayState(
 
     /** The host's Back winner; its handler is enabled exactly when there is one. */
     val backAction: BackAction?
-        get() = hostBackAction(playerMode, showAvatarPicker, showPlaylistPicker, showExit)
+        get() = hostBackAction(playerMode, audioBackKeepsPlaying.value, showAvatarPicker, showPlaylistPicker, showExit)
 
     override val isHostOverlayActive: Boolean get() = backAction != null
 
@@ -144,6 +147,10 @@ internal class ShellOverlayState(
     override val miniEntryFocus = FocusRequester()
     override val shellContentFocus = FocusRequester()
     override var miniHasFocus by mutableStateOf(false)
+    override var restoreFocus by mutableStateOf(false)
+
+    /** Set by [ShellPlaybackEffects], composed before anything that reads it. */
+    override lateinit var playback: ShellPlayback
 
     /** Set by [ShellMultiview], which holds what building a grid needs. */
     var newGrid: ((ChannelEntity?, List<ChannelEntity>) -> MultiviewState)? = null
@@ -257,8 +264,14 @@ internal fun resolveExpandMode(zapSource: MainSection?, mediaKind: MediaKind): P
 internal fun resolveOpenFullscreenMode(current: PlayerMode): PlayerMode =
     if (current == PlayerMode.MINI) PlayerMode.MINI else PlayerMode.FULLSCREEN
 
-/** The Back actions the host's own handler takes. The player's join them when it moves out of the shell. */
-internal val HostBackActions = setOf(BackAction.CLOSE_AVATAR_PICKER, BackAction.CLOSE_PLAYLIST_PICKER, BackAction.CLOSE_EXIT_DIALOG)
+/** The Back actions the host's own handler takes. */
+internal val HostBackActions = setOf(
+    BackAction.MINIMIZE_AUDIO,
+    BackAction.EXIT_PLAYER,
+    BackAction.CLOSE_AVATAR_PICKER,
+    BackAction.CLOSE_PLAYLIST_PICKER,
+    BackAction.CLOSE_EXIT_DIALOG,
+)
 
 /**
  * The Back action the host's handler takes now, or null when the winner is the shell's. Where the user
@@ -266,11 +279,12 @@ internal val HostBackActions = setOf(BackAction.CLOSE_AVATAR_PICKER, BackAction.
  */
 internal fun hostBackAction(
     playerMode: PlayerMode,
+    audioBackKeepsPlaying: Boolean,
     showAvatarPicker: Boolean,
     showPlaylistPicker: Boolean,
     showExit: Boolean,
 ): BackAction? = resolveBackAction(
-    playerMode, audioBackKeepsPlaying = false, showAvatarPicker, showPlaylistPicker, showExit,
+    playerMode, audioBackKeepsPlaying, showAvatarPicker, showPlaylistPicker, showExit,
     selectedSection = MainSection.HOME, searchReturn = null, chromeFocused = false,
 ).takeIf { it in HostBackActions }
 

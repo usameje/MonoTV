@@ -69,13 +69,9 @@ import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.features.shell.host.BackAction
 import tv.own.owntv.features.shell.host.ShellHostScope
 import tv.own.owntv.features.shell.host.ShellNavigationHooks
-import tv.own.owntv.features.shell.host.ShellPlayback
 import tv.own.owntv.features.shell.host.ShellPlayerOverlay
 import tv.own.owntv.features.shell.host.isLongPressBackArmed
 import tv.own.owntv.features.shell.host.resolveBackAction
-import tv.own.owntv.features.shell.host.resolveExpandMode
-import tv.own.owntv.features.shell.host.resolveOpenFullscreenMode
-import tv.own.owntv.features.shell.host.resolveWatchingSourceId
 import tv.own.owntv.features.shell.host.shouldShowBrowseContent
 import tv.own.owntv.features.shell.host.shouldShowSyncPill
 import tv.own.owntv.features.shell.components.SettingsScreen
@@ -164,7 +160,7 @@ internal fun OwnTVShell(
         }
     }
     // One-shot: set when leaving the player so the returning browse screen re-focuses the item you played.
-    var restoreFocus by remember { mutableStateOf(false) }
+    var restoreFocus by host::restoreFocus
     var searchReturn by remember { mutableStateOf<MainSection?>(null) }
     var restoreTrendingSearchFocus by remember { mutableStateOf(false) }
     var trendingSearchActive by remember { mutableStateOf(false) }
@@ -220,11 +216,7 @@ internal fun OwnTVShell(
     // More › Settings opens Settings at a group, or with its search open.
     var settingsStart by remember { mutableStateOf<tv.own.owntv.features.shell.components.SettingsStart?>(null) }
     var miniHasFocus by host::miniHasFocus
-    val subtitleController = koinInject<tv.own.owntv.core.subtitles.SubtitleController>()
     val mpvEngine = host.mpvEngine
-    // Audio focus + MediaSession. This is the only place that knows which engine currently owns
-    // the speaker, so it hands that engine over and takes it back when the player closes.
-    val playbackSession = koinInject<tv.own.owntv.player.PlaybackSession>()
     val launcherIntegrationRepository = koinInject<LauncherIntegrationRepository>()
     val homeVm = org.koin.androidx.compose.koinViewModel<HomeViewModel>()
     val movieVm = org.koin.androidx.compose.koinViewModel<MovieViewModel>()
@@ -234,11 +226,6 @@ internal fun OwnTVShell(
     // up/down (CH+/CH-). Guide tunes start through LiveViewModel too (they set zapSource = LIVE_TV), so
     // there is exactly ONE zap path: liveVm's. The Guide keeps its own EpgViewModel only for the grid.
     val liveVm = org.koin.androidx.compose.koinViewModel<LiveViewModel>()
-    // "Previous" from the system media controls on a live channel goes back a channel.
-    DisposableEffect(playbackSession, liveVm) {
-        playbackSession.livePrevious = { liveVm.previousChannel() }
-        onDispose { playbackSession.livePrevious = null }
-    }
     val epgVm = org.koin.androidx.compose.koinViewModel<tv.own.owntv.features.epg.EpgViewModel>()
     val liveCanZap by liveVm.canZap.collectAsStateWithLifecycle()
     // Full-screen is running on the ExoPlayer engine (a promoted Live preview) rather than mpv.
@@ -257,26 +244,7 @@ internal fun OwnTVShell(
     }.collectAsStateWithLifecycle(false)
     // Which section armed the current fullscreen stream — picks whose channel list CH+/CH- step through.
     var zapSource by shellVm.zapSource
-    // In-player channel-list overlay (Left while controls hidden, live only).
-    var showChannelList by host::showChannelList
-    // In-player watch-history list (Right while controls hidden, live only).
-    var showHistoryList by host::showHistoryList
     var multiview by host::multiview
-    var multiviewPickFor by host::multiviewPickFor
-    // Publish the active engine to the system (audio focus + MediaSession), and detach when the player
-    // is closed — an inactive session must not keep answering the TV's transport keys or the Assistant.
-    // During Multiview that is the tile with the sound; the preview engine it used to stay on is stopped.
-    val multiviewAudibleEngine = multiview?.let { it.pool.peek(it.audible) }
-    LaunchedEffect(liveOnExo, playerMode, multiviewAudibleEngine) {
-        playbackSession.attach(
-            when {
-                multiview != null -> multiviewAudibleEngine
-                playerMode == PlayerMode.NONE -> null
-                liveOnExo -> liveVm.previewEngine
-                else -> mpvEngine
-            },
-        )
-    }
     val previewChannel by liveVm.previewChannel.collectAsStateWithLifecycle()
     // Favorite state for the player HUD's in-stream favorite toggle (live channel / movie / series).
     val liveFavoriteIds by liveVm.favoriteIds.collectAsStateWithLifecycle()
@@ -284,25 +252,6 @@ internal fun OwnTVShell(
     val movieFavoriteIds by movieVm.favoriteIds.collectAsStateWithLifecycle()
     val playingSeries by seriesVm.playingSeries.collectAsStateWithLifecycle()
     val seriesFavoriteIds by seriesVm.favoriteIds.collectAsStateWithLifecycle()
-    // Tell core which playlist is on screen, so its background catalogue drain steps aside while the
-    // user is watching. Core cannot work this out alone: the player engines are handed
-    // a URL and have no notion of a sourceId, and fullscreen playback deliberately never claims a
-    // connection in OpenStreamRegistry — that register is the Multiview/recording budget. This screen
-    // holds the row, so this is the only place the answer exists.
-    val watchSession = koinInject<tv.own.owntv.core.live.WatchSession>()
-    val watchingSourceId = resolveWatchingSourceId(
-        playerMode, zapSource,
-        liveSourceId = previewChannel?.sourceId,
-        movieSourceId = playingMovie?.sourceId,
-        seriesSourceId = playingSeries?.sourceId,
-    )
-    // DisposableEffect, not LaunchedEffect: zapping to another playlist has to close the old session
-    // before opening the new one, and leaving the shell has to close the last one — a leaked session
-    // would hold the drain off for good.
-    DisposableEffect(watchingSourceId) {
-        watchingSourceId?.let { watchSession.open(it) }
-        onDispose { watchingSourceId?.let { watchSession.close(it) } }
-    }
     // The single most-recent resumable item, surfaced as a shared top-bar "Continue" chip.
     val continueTarget by homeVm.continueTarget.collectAsStateWithLifecycle()
 
@@ -414,119 +363,11 @@ internal fun OwnTVShell(
         if (selectedSection != MainSection.EPG) { tv.own.owntv.core.util.Perf.stamp("epg-preload"); epgVm.load() }
     }
 
-    // Opening content from a browse screen goes fullscreen — UNLESS the player is already docked as a
-    // mini-player, in which case it stays docked and just swaps to the newly-selected stream (the VM
-    // already started it), so picking a channel updates the PiP window in place (#6).
-    fun openFullscreen(source: MainSection = selectedSection) {
-        restoreFocus = false
-        zapSource = source
-        homeVm.stopPreview()
-        // Only Live TV promotes a channel to the ExoPlayer engine. Movies/Series/Search/EPG/Downloads all
-        // play on mpv — clear any stale live-on-ExoPlayer flag so the shell renders mpv, not the old channel.
-        if (source != MainSection.LIVE_TV) liveVm.clearLiveOnExo()
-        // Only Movies/Series/Downloads carry an external-subtitle item context (set by their play
-        // paths). Anything else (Live/EPG/Search-channel) clears it so ADD SUBTITLES never shows stale.
-        if (source != MainSection.MOVIES && source != MainSection.SERIES && source != MainSection.DOWNLOADS) {
-            subtitleController.clear()
-        }
-        // A new stream is opening — make sure any Audio Mode video-off state is cleared, else mpv keeps
-        // `vid=no` and the new item would play with no picture.
-        player.exitAudioOnly(); runCatching { liveVm.previewEngine.exitAudioOnly() }
-        playerMode = resolveOpenFullscreenMode(playerMode)
-    }
-    // Restore video output on both engines (no-op unless we were in Audio Mode). mpv `vid=auto` /
-    // ExoPlayer surface is re-attached by the surface remount right after.
-    val resumeVideo = {
-        player.exitAudioOnly()
-        runCatching { liveVm.previewEngine.exitAudioOnly() }
-    }
-    // The mini-player's own expand button always maximizes.
-    val expandPlayer = {
-        // Before the mode flips, so the HUD's first frame already shows the channel playing, not the
-        // row last highlighted behind the mini player.
-        liveVm.onPlayerMode(mini = false, open = true)
-        restoreFocus = false
-        if (resolveExpandMode(zapSource, player.currentMeta.value.kind) == PlayerMode.AUDIO_HUD) {
-            playerMode = PlayerMode.AUDIO_HUD
-        } else {
-            resumeVideo()
-            playerMode = PlayerMode.FULLSCREEN
-        }
-    }
-    // Every other mode change (the mini player opening, the player closing) reaches Live TV here.
-    LaunchedEffect(playerMode) { liveVm.onPlayerMode(mini = playerMode == PlayerMode.MINI, open = playerMode != PlayerMode.NONE) }
-    val exitPlayer = {
-        // Flush the resume position BEFORE the stream is torn down — stop() drops the loaded item's
-        // identity, after which neither view model can tell the position was theirs. Both calls are
-        // no-ops unless the player is on that section's item.
-        movieVm.saveProgressNow()
-        seriesVm.saveEpisodeProgressNow()
-        resumeVideo() // restore mpv `vid=auto` before stop so the next played item isn't left video-less
-        playerMode = PlayerMode.NONE
-        showChannelList = false
-        showHistoryList = false
-        liveVm.hideCategoryBrowser()
-        liveVm.onFullscreenExited() // no longer full-screen on ExoPlayer → let the preview re-take the engine
-        player.stop()
-        subtitleController.clear() // leaving the player drops the OpenSubtitles item context
-        if (selectedSection != MainSection.LIVE_TV) liveVm.clearLiveOnExo()
-        // Closing back into a guide: it focuses the channel that was playing (zapped-to included).
-        epgVm.focusPlayingOnLoad = selectedSection == MainSection.EPG ||
-            (selectedSection == MainSection.LIVE_TV && liveVm.liveView.value == tv.own.owntv.core.settings.SettingsRepository.LiveView.GUIDE)
-        restoreFocus = true
-        if (selectedSection != MainSection.FILES) focusRail()
-        Unit
-    }
-    SealedPlaybackEffect(shellVm, liveVm, movieVm, seriesVm, player, { multiview }, exitPlayer)
-    // The sleep timer's "stop" on a television. Closing the player alone is not a stop here: a
-    // live channel carries on in the preview pane, and a Multiview grid is not the player at all. So
-    // all three go, in the order Multiview's own Back uses, and the preview last.
-    val sleepTimer = koinInject<tv.own.owntv.player.SleepTimer>()
-    val stopForSleep by rememberUpdatedState {
-        multiview?.let { grid ->
-            grid.releaseAll()
-            multiview = null
-            multiviewPickFor = null
-        }
-        if (playerMode != PlayerMode.NONE) exitPlayer()
-        liveVm.stopPreview()
-    }
-    DisposableEffect(sleepTimer) {
-        sleepTimer.stopPlayback = { stopForSleep() }
-        onDispose { sleepTimer.stopPlayback = null }
-    }
-    DisposableEffect(shellVm) {
-        shellVm.leavePlayback = { stopForSleep() }
-        onDispose { shellVm.leavePlayback = null }
-    }
-    val dockPlayer = {
-        resumeVideo()
-        playerMode = PlayerMode.MINI
-        restoreFocus = true
-        focusRail()
-        Unit
-    }
-    // Switch the current stream to audio-only and surface the now-playing bar in the top bar. Stop the
-    // video decoder FIRST, then drop the video surface by leaving FULLSCREEN/MINI.
-    val toAudioMode = {
-        val fromLocalAudio = playerMode == PlayerMode.AUDIO_HUD && selectedSection == MainSection.FILES
-        (if (liveOnExo) liveVm.previewEngine else mpvEngine).enterAudioOnly()
-        playerMode = PlayerMode.AUDIO
-        restoreFocus = true
-        if (!fromLocalAudio) focusRail()
-        Unit
-    }
-
-    val localMedia by player.currentMeta.collectAsStateWithLifecycle()
-    LaunchedEffect(localMedia.localFile, zapSource) {
-        if (localMedia.localFile == null || zapSource != MainSection.FILES || playerMode == PlayerMode.NONE) return@LaunchedEffect
-        if (localMedia.kind == tv.own.owntv.player.MediaKind.AUDIO) {
-            player.enterAudioOnly()
-            if (playerMode != PlayerMode.AUDIO) playerMode = PlayerMode.AUDIO_HUD
-        } else if (playerMode == PlayerMode.AUDIO || playerMode == PlayerMode.AUDIO_HUD) {
-            expandPlayer()
-        }
-    }
+    // Every change of the player's mode is the host's; these names are what the shell's own code calls.
+    fun openFullscreen(source: MainSection = selectedSection) = host.playback.openFullscreen(source)
+    val expandPlayer = host.playback.expandPlayer
+    val dockPlayer = host.playback.dockPlayer
+    val toAudioMode = host.playback.toAudioMode
 
     // Whichever engine is on the speaker right now — what the rail item pictures and what the media
     // keys act on while the window is docked.
@@ -821,8 +662,8 @@ internal fun OwnTVShell(
                 selectedSection, searchReturn, chromeFocused = focusedLayer == ShellLayer.SIDEBAR,
             )
         ) {
-            BackAction.MINIMIZE_AUDIO -> toAudioMode()
-            BackAction.EXIT_PLAYER -> exitPlayer()
+            BackAction.MINIMIZE_AUDIO -> Unit // the host's
+            BackAction.EXIT_PLAYER -> Unit // the host's
             BackAction.CLOSE_AVATAR_PICKER -> Unit // the host's
             BackAction.CLOSE_PLAYLIST_PICKER -> Unit // the host's
             BackAction.CLOSE_EXIT_DIALOG -> Unit // the host's
@@ -960,10 +801,7 @@ internal fun OwnTVShell(
             onPreviewKey = onRootPreviewKey,
             onKey = onRootKey,
             onRemoteShortcut = dispatchRemoteShortcut,
-            onClosePlayer = { if (playerMode != PlayerMode.NONE) exitPlayer() },
-            onExitPlayer = exitPlayer,
-            onExpandPlayer = expandPlayer,
-            onMinimizeAudio = toAudioMode,
+            onFocusChrome = focusRail,
         ),
     )
     DisposableEffect(host) {
@@ -1429,29 +1267,12 @@ internal fun OwnTVShell(
       // over everything.
       ShellPlayerOverlay(
           host = host,
-          playback = ShellPlayback(
-              openFullscreen = { openFullscreen(it) },
-              expandPlayer = expandPlayer,
-              exitPlayer = exitPlayer,
-              dockPlayer = dockPlayer,
-              toAudioMode = toAudioMode,
-          ),
+          playback = host.playback,
           inPip = inPip,
           pipSource = pipSource,
           activeProfileId = activeProfileId,
           onSelectSection = onSelectSection,
       )
-
-    // A film whose playable link the portal would not give: said, not a silent no-op. The full-screen
-    // player was opened before the link was asked for and was never handed the film, so it still shows
-    // the previous film's title, length and error — and Retry would play that film. Close it.
-    val filmOpenFailed = stringResource(R.string.player_external_could_not_open)
-    LaunchedEffect(movieVm) {
-        movieVm.openFailed.collect {
-            if (playerMode == PlayerMode.FULLSCREEN) exitPlayer()
-            host.showToast(filmOpenFailed)
-        }
-    }
 
     }
     }
