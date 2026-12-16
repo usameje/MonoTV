@@ -47,6 +47,15 @@ internal fun sectionForTab(tab: MonoTab, lastLibrary: MainSection, visible: Set<
     MonoTab.LIBRARY -> libraryChoices(visible).let { if (lastLibrary in it) lastLibrary else it.firstOrNull() ?: lastLibrary }
 }
 
+/**
+ * Whether the bar may take focus now. When the focused item leaves the screen (a page is swapped or still
+ * loading), Android gives focus to the topmost item that accepts it, which would be the bar; so the bar
+ * accepts only while it has focus, while the user is on it by intent (Back, the chrome hook, app start,
+ * a tab chosen there), or while Up is what moves focus.
+ */
+internal fun barMayTakeFocus(barHasFocus: Boolean, userOnBar: Boolean, movingUp: Boolean): Boolean =
+    barHasFocus || userOnBar || movingUp
+
 /** What one Back press does in the top-tab shell, when no screen or overlay nearer to focus has claimed it. */
 internal sealed interface MonoBack {
     /** The same as under any shell. */

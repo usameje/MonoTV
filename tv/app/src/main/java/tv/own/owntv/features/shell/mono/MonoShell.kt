@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,12 +35,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -77,8 +81,11 @@ private const val KEY_LIBRARY = "library"
 /** Frames a screen gets to offer somewhere to focus before Down gives up on its entry hook. */
 private const val ENTRY_FRAMES = 8
 
-/** How long a screen gets to take focus back after the player changed, before the bar takes it. */
+/** How long a screen gets to take focus after the player changed, before focus is parked in the content. */
 private const val LOST_FOCUS_MS = 700L
+
+/** How long focus stays parked before the screen's first item takes it, when the screen asked for none. */
+private const val PARKED_MS = 1_500L
 
 /** Who has focus, as far as the bar's rules need to know. */
 private class MonoFocus {
@@ -87,9 +94,14 @@ private class MonoFocus {
      * then, however late they load. Down, the icons and whatever opens a screen by itself let go.
      */
     var held = false
-    var bar by mutableStateOf(false)
+    var bar = false
     var pills = false
     var browse = false
+
+    /** Up is down on the remote, so a focus move now is the user's way to the bar. */
+    var movingUp = false
+
+    fun barOpen(): Boolean = barMayTakeFocus(bar, held, movingUp)
 }
 
 /**
@@ -136,6 +148,9 @@ internal fun MonoShell(
     val selectedTab = remember { FocusRequester() }
     val screen = remember { FocusRequester() }
     val libraryPill = remember { FocusRequester() }
+    // Where focus waits, unseen, while the screen has nothing to take it.
+    val park = remember { FocusRequester() }
+    var parked by remember { mutableStateOf(false) }
     var entryJob by remember { mutableStateOf<Job?>(null) }
 
     val prefs = remember(context) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
@@ -201,6 +216,23 @@ internal fun MonoShell(
         }
     }
 
+    // The screen's own way in, or its first item. False when it has nothing to focus yet.
+    val tryEnter: () -> Boolean = {
+        content.entryFor(shellVm.selectedSection.value)?.invoke() == true ||
+            runCatching { screen.requestFocus() }.getOrDefault(false)
+    }
+    LaunchedEffect(parked) {
+        if (!parked) return@LaunchedEffect
+        // The user was on the bar (a dialog over it closed, say): back there.
+        if (focus.held) {
+            withFrameNanos { }
+            focusBar()
+        } else {
+            delay(PARKED_MS)
+            tryEnter()
+        }
+    }
+
     BackHandler(enabled = !host.isHostOverlayActive) {
         val back = resolveMonoBack(
             playerMode, audioBackKeepsPlaying, host.showAvatarPicker, host.showPlaylistPicker, host.showExit,
@@ -257,14 +289,42 @@ internal fun MonoShell(
             return@LaunchedEffect
         }
         delay(LOST_FOCUS_MS)
-        if (!focus.browse) focusBar()
+        if (!focus.browse && !parked) runCatching { park.requestFocus() }
     }
 
     val shellBase = if (LocalGlass.current.enabled) Color.Transparent else tv.own.owntv.ui.theme.LocalStagePalette.current.page
 
-    Box(modifier.fillMaxSize().background(shellBase)) {
+    Box(
+        modifier
+            .fillMaxSize()
+            .background(shellBase)
+            .onPreviewKeyEvent { e ->
+                focus.movingUp = e.key == Key.DirectionUp && e.type == KeyEventType.KeyDown
+                false
+            },
+    ) {
         // Hidden while the player is fullscreen; it stays behind the docked mini-player.
         if (shouldShowBrowseContent(playerMode)) {
+            // Above everything, so it is what Android finds first when the focused item disappears. It
+            // shows nothing and passes Up to the bar; the other keys only ask the screen to take focus.
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .focusProperties { canFocus = !focus.movingUp && !focus.bar }
+                    .focusRequester(park)
+                    .onFocusChanged { parked = it.isFocused }
+                    .onKeyEvent { e ->
+                        val move = e.key == Key.DirectionDown || e.key == Key.DirectionLeft || e.key == Key.DirectionRight
+                        val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
+                        if (e.key != Key.DirectionUp && !move && !ok) return@onKeyEvent false
+                        if (e.type == KeyEventType.KeyDown) {
+                            if (e.key == Key.DirectionUp) focusBar() else if (move) tryEnter()
+                        }
+                        true
+                    }
+                    .focusable(),
+            )
             MonoShellTheme {
                 val spacing = MonoThemeTokens.spacing
                 Column(
@@ -321,6 +381,7 @@ internal fun MonoShell(
                         clock = { time.value },
                         weather = weather,
                         selectedTab = selectedTab,
+                        focusable = focus::barOpen,
                         landingIcon = if (selectedSection == MainSection.SEARCH) TabBarIcon.SEARCH else TabBarIcon.PROFILE,
                         onDown = { fromIcon ->
                             // Down from the icons reaches what is playing: the audio bar under them, or the

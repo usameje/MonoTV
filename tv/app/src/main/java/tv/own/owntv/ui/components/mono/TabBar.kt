@@ -90,6 +90,8 @@ fun TabBar(
      * an icon.
      */
     onDown: ((fromIcon: Boolean) -> Unit)? = null,
+    /** Whether an item may take focus now; asked at every focus search. */
+    focusable: () -> Boolean = { true },
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
@@ -110,7 +112,11 @@ fun TabBar(
             commit()
         }
     }
-    val down = if (downTarget == null) Modifier else Modifier.focusProperties { this.down = downTarget }
+    val mayFocus by rememberUpdatedState(focusable)
+    val down = Modifier.focusProperties {
+        canFocus = mayFocus()
+        if (downTarget != null) this.down = downTarget
+    }
 
     Layout(
         modifier = modifier

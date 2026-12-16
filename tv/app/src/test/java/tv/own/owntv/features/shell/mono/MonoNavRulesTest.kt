@@ -85,6 +85,16 @@ class MonoNavRulesTest {
     }
 
     @Test
+    fun `the bar takes focus only when it is meant`() {
+        // A page swapping or loading under the user.
+        assertEquals(false, barMayTakeFocus(barHasFocus = false, userOnBar = false, movingUp = false))
+        // Already on it, sent there, and Up from the page.
+        assertEquals(true, barMayTakeFocus(barHasFocus = true, userOnBar = false, movingUp = false))
+        assertEquals(true, barMayTakeFocus(barHasFocus = false, userOnBar = true, movingUp = false))
+        assertEquals(true, barMayTakeFocus(barHasFocus = false, userOnBar = false, movingUp = true))
+    }
+
+    @Test
     fun `the player, the dialogs and the return to search come first`() {
         assertEquals(MonoBack.Shared(BackAction.EXIT_PLAYER), back(MainSection.SEARCH, playerMode = PlayerMode.FULLSCREEN))
         assertEquals(MonoBack.Shared(BackAction.CLOSE_EXIT_DIALOG), back(MainSection.MORE, showExit = true))
