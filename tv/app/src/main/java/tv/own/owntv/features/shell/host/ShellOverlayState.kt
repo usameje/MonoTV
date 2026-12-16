@@ -1,8 +1,45 @@
 package tv.own.owntv.features.shell.host
 
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.KeyEvent
 import tv.own.owntv.core.nav.MainSection
+import tv.own.owntv.core.settings.RemoteShortcutAction
 import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.player.MediaKind
+
+/**
+ * What the shell under [ShellOverlayHost] lends the host: its root key handlers, which the host applies
+ * so they also cover the overlays outside the shell, and the action behind a remote shortcut.
+ */
+internal class ShellNavigationHooks(
+    val onPreviewKey: (KeyEvent) -> Boolean,
+    val onKey: (KeyEvent) -> Boolean,
+    val onRemoteShortcut: (RemoteShortcutAction) -> Unit,
+)
+
+/** What the host offers the shell. */
+@Stable
+internal interface ShellHostScope {
+    /** [hooks] is asked on every use, so it must return the latest ones. Returns the call that unregisters. */
+    fun registerNavigationHooks(hooks: () -> ShellNavigationHooks): () -> Unit
+}
+
+/** The host's own state. It lives as long as the shell is shown, as the state it replaces did. */
+@Stable
+internal class ShellOverlayState : ShellHostScope {
+    private var hooksProvider by mutableStateOf<(() -> ShellNavigationHooks)?>(null)
+
+    /** Null until the shell has registered. */
+    val hooks: ShellNavigationHooks? get() = hooksProvider?.invoke()
+
+    override fun registerNavigationHooks(hooks: () -> ShellNavigationHooks): () -> Unit {
+        hooksProvider = hooks
+        return { if (hooksProvider === hooks) hooksProvider = null }
+    }
+}
 
 // The shell's overlay, Back and playback decisions as plain functions, so they can be tested.
 

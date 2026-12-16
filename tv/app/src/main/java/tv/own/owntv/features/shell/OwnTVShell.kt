@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
@@ -86,6 +85,8 @@ import tv.own.owntv.features.shell.components.AvatarPickerDialog
 import tv.own.owntv.features.shell.components.ExitDialog
 import tv.own.owntv.features.shell.components.IncompleteRestoreDialog
 import tv.own.owntv.features.shell.host.BackAction
+import tv.own.owntv.features.shell.host.ShellHostScope
+import tv.own.owntv.features.shell.host.ShellNavigationHooks
 import tv.own.owntv.features.shell.host.isGuideOnScreen
 import tv.own.owntv.features.shell.host.isLongPressBackArmed
 import tv.own.owntv.features.shell.host.isPlayerHudInert
@@ -102,8 +103,6 @@ import tv.own.owntv.player.alignment
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.stage.stageBackground
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.LocalRemoteShortcuts
-import tv.own.owntv.ui.components.RemoteShortcutEnvironment
 import tv.own.owntv.ui.theme.LocalGlass
 import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.core.live.LiveKey
@@ -125,7 +124,8 @@ internal enum class PlayerMode { NONE, FULLSCREEN, MINI, AUDIO, AUDIO_HUD }
  * single-pane sectioned screen; browse sections keep the Folder Rail → Content → Preview layout.
  */
 @Composable
-fun OwnTVShell(
+internal fun OwnTVShell(
+    host: ShellHostScope,
     selectedSection: MainSection,
     visibleSections: Set<MainSection>,
     onSelectSection: (MainSection) -> Unit,
@@ -966,15 +966,6 @@ fun OwnTVShell(
             -> Unit
         }
     }
-    val latestRemoteShortcutDispatch by rememberUpdatedState(dispatchRemoteShortcut)
-    val remoteShortcutEnvironment = remember(remoteShortcutsEnabled, remoteShortcutBindings) {
-        RemoteShortcutEnvironment(
-            enabled = remoteShortcutsEnabled,
-            bindings = remoteShortcutBindings,
-            dispatch = { action -> latestRemoteShortcutDispatch(action) },
-        )
-    }
-
     LaunchedEffect(sidebarFocus) {
         tv.own.owntv.core.util.Perf.stamp("shell-composed")
         withFrameNanos { }
@@ -1097,110 +1088,119 @@ fun OwnTVShell(
         else -> null
     }
 
-    CompositionLocalProvider(
-        LocalRemoteShortcuts provides remoteShortcutEnvironment,
-        LocalShowChannelNumbers provides directTuneEnabled,
-        tv.own.owntv.features.shell.components.LocalClockWeather provides (weatherInfo to weatherFahrenheit),
-    ) {
-    Box(
-        modifier = modifier.fillMaxSize().background(shellBase)
-            .onPreviewKeyEvent { e ->
-                if (e.type == KeyEventType.KeyDown) {
-                    if (e.key == Key.DirectionLeft || e.key == Key.DirectionRight) railKeyAt = android.os.SystemClock.uptimeMillis()
-                    // A key pressed on the rail is the user using it, however focus got there.
-                    if (railHasFocus) railFocused = true
+    // Applied by the host's root Box, so they cover its overlays as well as the shell.
+    val onRootPreviewKey: (androidx.compose.ui.input.key.KeyEvent) -> Boolean = preview@{ e ->
+        if (e.type == KeyEventType.KeyDown) {
+            if (e.key == Key.DirectionLeft || e.key == Key.DirectionRight) railKeyAt = android.os.SystemClock.uptimeMillis()
+            // A key pressed on the rail is the user using it, however focus got there.
+            if (railHasFocus) railFocused = true
+        }
+        if (e.key != Key.Back) return@preview false
+        when (e.type) {
+            KeyEventType.KeyDown -> {
+                if (longPressBackArmed && backHoldJob == null) {
+                    backLongFired = false
+                    backHoldJob = scope.launch {
+                        kotlinx.coroutines.delay(600)
+                        backLongFired = true
+                        toggleNowPlayingFocus()
+                    }
                 }
-                if (e.key != Key.Back) return@onPreviewKeyEvent false
-                when (e.type) {
-                    KeyEventType.KeyDown -> {
-                        if (longPressBackArmed && backHoldJob == null) {
-                            backLongFired = false
-                            backHoldJob = scope.launch {
-                                kotlinx.coroutines.delay(600)
-                                backLongFired = true
-                                toggleNowPlayingFocus()
+                false
+            }
+            KeyEventType.KeyUp -> {
+                backHoldJob?.cancel()
+                backHoldJob = null
+                val fired = backLongFired
+                backLongFired = false
+                fired // consume ONLY when the long-press already acted, so Back isn't run twice
+            }
+            else -> false
+        }
+    }
+    val onRootKey: (androidx.compose.ui.input.key.KeyEvent) -> Boolean = key@{ e ->
+        val shortcutKey = e.nativeKeyEvent.keyCode
+        val shellBindings = remoteShortcutBindings.filter {
+            it.keyCode == shortcutKey &&
+                it.action != RemoteShortcutAction.PAGE_TOWARD_FIRST &&
+                it.action != RemoteShortcutAction.PAGE_TOWARD_LAST &&
+                it.action != RemoteShortcutAction.JUMP_TO_FIRST &&
+                it.action != RemoteShortcutAction.JUMP_TO_LAST
+        }
+        if (remoteShortcutsEnabled && shellBindings.isNotEmpty()) {
+            when (e.type) {
+                KeyEventType.KeyDown -> {
+                    if (shortcutKeyCode != shortcutKey) {
+                        shortcutHoldJob?.cancel()
+                        shortcutKeyCode = shortcutKey
+                        shortcutLongFired = false
+                        shellBindings.firstOrNull { it.press == tv.own.owntv.core.settings.RemoteShortcutPress.LONG }
+                            ?.let { binding ->
+                                shortcutHoldJob = scope.launch {
+                                    kotlinx.coroutines.delay(600)
+                                    if (shortcutKeyCode == shortcutKey) {
+                                        shortcutLongFired = true
+                                        dispatchRemoteShortcut(binding.action)
+                                    }
+                                }
                             }
-                        }
-                        false
                     }
-                    KeyEventType.KeyUp -> {
-                        backHoldJob?.cancel()
-                        backHoldJob = null
-                        val fired = backLongFired
-                        backLongFired = false
-                        fired // consume ONLY when the long-press already acted, so Back isn't run twice
+                    return@key true
+                }
+                KeyEventType.KeyUp -> if (shortcutKeyCode == shortcutKey) {
+                    shortcutHoldJob?.cancel()
+                    shortcutHoldJob = null
+                    if (!shortcutLongFired) {
+                        shellBindings.firstOrNull { it.press == tv.own.owntv.core.settings.RemoteShortcutPress.SHORT }
+                            ?.let { dispatchRemoteShortcut(it.action) }
                     }
-                    else -> false
+                    shortcutKeyCode = android.view.KeyEvent.KEYCODE_UNKNOWN
+                    shortcutLongFired = false
+                    return@key true
                 }
             }
-            .onKeyEvent { e ->
-                val shortcutKey = e.nativeKeyEvent.keyCode
-                val shellBindings = remoteShortcutBindings.filter {
-                    it.keyCode == shortcutKey &&
-                        it.action != RemoteShortcutAction.PAGE_TOWARD_FIRST &&
-                        it.action != RemoteShortcutAction.PAGE_TOWARD_LAST &&
-                        it.action != RemoteShortcutAction.JUMP_TO_FIRST &&
-                        it.action != RemoteShortcutAction.JUMP_TO_LAST
-                }
-                if (remoteShortcutsEnabled && shellBindings.isNotEmpty()) {
-                    when (e.type) {
-                        KeyEventType.KeyDown -> {
-                            if (shortcutKeyCode != shortcutKey) {
-                                shortcutHoldJob?.cancel()
-                                shortcutKeyCode = shortcutKey
-                                shortcutLongFired = false
-                                shellBindings.firstOrNull { it.press == tv.own.owntv.core.settings.RemoteShortcutPress.LONG }
-                                    ?.let { binding ->
-                                        shortcutHoldJob = scope.launch {
-                                            kotlinx.coroutines.delay(600)
-                                            if (shortcutKeyCode == shortcutKey) {
-                                                shortcutLongFired = true
-                                                dispatchRemoteShortcut(binding.action)
-                                            }
-                                        }
-                                    }
-                            }
-                            return@onKeyEvent true
-                        }
-                        KeyEventType.KeyUp -> if (shortcutKeyCode == shortcutKey) {
-                            shortcutHoldJob?.cancel()
-                            shortcutHoldJob = null
-                            if (!shortcutLongFired) {
-                                shellBindings.firstOrNull { it.press == tv.own.owntv.core.settings.RemoteShortcutPress.SHORT }
-                                    ?.let { dispatchRemoteShortcut(it.action) }
-                            }
-                            shortcutKeyCode = android.view.KeyEvent.KEYCODE_UNKNOWN
-                            shortcutLongFired = false
-                            return@onKeyEvent true
-                        }
-                    }
-                }
-                // Back that bubbled all the way up here is a Back nothing nearer wanted as a key, so it
-                // is ours to turn into a back-press. Compose would otherwise map it to
-                // FocusDirection.Exit and spend it moving focus one level out of whatever focus target
-                // holds it — silently, because the highlight usually does not visibly move. That
-                // consumed the KeyDown before Activity.onKeyDown could startTracking(), so the KeyUp
-                // was discarded as untracked and NO BackHandler ran: Back out of Settings looked dead
-                // until a second press, by which time the exit had nowhere left to go. Running the
-                // dispatcher here keeps the answer the same on the first press, everywhere.
-                // Deeper key handlers (a text field's Back-to-close, the direct-tune cancel) still win,
-                // because this is a bubbling handler and they have already declined by the time it runs.
-                if (e.key == Key.Back) {
-                    if (e.type == KeyEventType.KeyUp && !e.nativeKeyEvent.isCanceled) backDispatcher?.onBackPressed()
-                    return@onKeyEvent backDispatcher != null
-                }
-                if (e.type != KeyEventType.KeyDown || playerMode != PlayerMode.MINI) return@onKeyEvent false
-                when (e.key) {
-                    Key.MediaPlayPause -> { dockedEngine.togglePlayPause(); true }
-                    // PLAY and PAUSE say which one: a toggle turned a PLAY sent while already playing (a
-                    // remote, or the system after the television comes back) into a pause.
-                    Key.MediaPlay -> { if (!dockedEngine.isPlaying.value) dockedEngine.togglePlayPause(); true }
-                    Key.MediaPause -> { if (dockedEngine.isPlaying.value) dockedEngine.togglePlayPause(); true }
-                    Key.ChannelUp -> dockedZap?.let { it(tv.own.owntv.player.zapDirection(up = true, playerRemoteOptions)); true } ?: false
-                    Key.ChannelDown -> dockedZap?.let { it(tv.own.owntv.player.zapDirection(up = false, playerRemoteOptions)); true } ?: false
-                    else -> false
-                }
-            },
+        }
+        // Back that bubbled all the way up here is a Back nothing nearer wanted as a key, so it
+        // is ours to turn into a back-press. Compose would otherwise map it to
+        // FocusDirection.Exit and spend it moving focus one level out of whatever focus target
+        // holds it — silently, because the highlight usually does not visibly move. That
+        // consumed the KeyDown before Activity.onKeyDown could startTracking(), so the KeyUp
+        // was discarded as untracked and NO BackHandler ran: Back out of Settings looked dead
+        // until a second press, by which time the exit had nowhere left to go. Running the
+        // dispatcher here keeps the answer the same on the first press, everywhere.
+        // Deeper key handlers (a text field's Back-to-close, the direct-tune cancel) still win,
+        // because this is a bubbling handler and they have already declined by the time it runs.
+        if (e.key == Key.Back) {
+            if (e.type == KeyEventType.KeyUp && !e.nativeKeyEvent.isCanceled) backDispatcher?.onBackPressed()
+            return@key backDispatcher != null
+        }
+        if (e.type != KeyEventType.KeyDown || playerMode != PlayerMode.MINI) return@key false
+        when (e.key) {
+            Key.MediaPlayPause -> { dockedEngine.togglePlayPause(); true }
+            // PLAY and PAUSE say which one: a toggle turned a PLAY sent while already playing (a
+            // remote, or the system after the television comes back) into a pause.
+            Key.MediaPlay -> { if (!dockedEngine.isPlaying.value) dockedEngine.togglePlayPause(); true }
+            Key.MediaPause -> { if (dockedEngine.isPlaying.value) dockedEngine.togglePlayPause(); true }
+            Key.ChannelUp -> dockedZap?.let { it(tv.own.owntv.player.zapDirection(up = true, playerRemoteOptions)); true } ?: false
+            Key.ChannelDown -> dockedZap?.let { it(tv.own.owntv.player.zapDirection(up = false, playerRemoteOptions)); true } ?: false
+            else -> false
+        }
+    }
+    val latestHooks by rememberUpdatedState(
+        ShellNavigationHooks(
+            onPreviewKey = onRootPreviewKey,
+            onKey = onRootKey,
+            onRemoteShortcut = dispatchRemoteShortcut,
+        ),
+    )
+    DisposableEffect(host) {
+        val unregister = host.registerNavigationHooks { latestHooks }
+        onDispose { unregister() }
+    }
+
+    ShellFrame {
+    Box(
+        modifier = modifier.fillMaxSize().background(shellBase),
     ) {
       // Browse UI — hidden while the player is fullscreen (stays visible behind the docked mini-player).
       if (shouldShowBrowseContent(playerMode)) {
@@ -2369,6 +2369,13 @@ fun OwnTVShell(
     }
     }
 }
+
+/**
+ * Gives the shell's root Box a method of its own. [OwnTVShell] is close to the JVM's 64 KB method limit,
+ * and Box is inline.
+ */
+@Composable
+private fun ShellFrame(content: @Composable () -> Unit) = content()
 
 /** A goal toast stays this long. */
 private const val GOAL_TOAST_MS = 8_000L

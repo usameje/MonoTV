@@ -471,7 +471,12 @@ open class MainActivity : ComponentActivity() {
                                 onAddProfile = { gateSession.startAddingProfile() },
                                 modifier = Modifier.fillMaxSize(),
                             )
-                            shellReady -> OwnTVShell(
+                            shellReady -> tv.own.owntv.features.shell.host.ShellOverlayHost(
+                                weatherInfo = weather,
+                                weatherFahrenheit = weatherFahrenheit,
+                            ) {
+                            OwnTVShell(
+                                host = this,
                                 selectedSection = selectedSection,
                                 visibleSections = visibleSections,
                                 onSelectSection = viewModel::selectSection,
@@ -508,6 +513,7 @@ open class MainActivity : ComponentActivity() {
                                 },
                                 modifier = Modifier.fillMaxSize(),
                             )
+                            }
                             // No unexpected combination of asynchronous state may fall through to
                             // the shell. The known loading/onboarding/gate cases are above; a blank
                             // frame is safer than rendering protected content if a new state is added.
