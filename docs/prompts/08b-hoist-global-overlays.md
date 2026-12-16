@@ -239,71 +239,85 @@ There is **no `NavHost`** on TV. `MainActivity` is the single `ViewModelStoreOwn
 Create package `tv.own.owntv.features.shell.host`:
 - **`ShellOverlayState.kt`:**
   - `internal class ShellOverlayState` (created via `rememberShellOverlayState(...)`, backed by `ShellViewModel` for `playerMode`/`zapSource`/`startupUpdateCheckDone` plus Compose state for local overlay visibility: `showExit`, `showAvatarPicker`, `showAvatarChooser`, `showPlaylistPicker`, `playlistPillBounds`, `showChannelList`, `showHistoryList`, `multiview`, `multiviewPickFor`, `restoreFocus`, `showSubtitleSearch`, `showLocalSubPicker`, `showFolderSubs`, `showSubFolderPicker`, `showStartupToast`, `showChangelog`, `restoreNoticeDismissed`, `goalToast`, `archiveFor`, `archiveFocusMs`, `showOtherChannels`, etc.).
-  - Pure policy functions for unit testing (`resolveHostBackAction`, `isLongPressBackArmed`, `resolveWatchingSourceId`, `shouldShowBrowseContent`, `shouldShowSyncPill`, `isGuideOnScreen`, `resolveExpandMode`, `resolveOpenFullscreenMode`, `isPlayerHudInert`).
+  - Pure policy functions for unit testing (`resolveBackAction`, `isLongPressBackArmed`, `resolveWatchingSourceId`, `shouldShowBrowseContent`, `shouldShowSyncPill`, `isGuideOnScreen`, `resolveExpandMode`, `resolveOpenFullscreenMode`, `isPlayerHudInert`).
   - `ShellHostScope` and `ShellNavigationHooks` interfaces/data classes.
 - **`ShellOverlayHost.kt`:**
   - `internal fun ShellOverlayHost(...)` mounted in `MainActivity.kt` when `shellReady` is true, wrapping `content: @Composable ShellHostScope.() -> Unit`.
   - Owns:
     - Root `CompositionLocalProvider` (`LocalRemoteShortcuts`, `LocalShowChannelNumbers`, `LocalClockWeather`)
     - Root `onPreviewKeyEvent` (600ms long-press Back for mini-player focus toggle + `railKeyAt` / `onChromeKeyActivity` hook) and root bubbling `onKeyEvent` (global `remoteShortcutBindings`, `Key.Back -> backDispatcher?.onBackPressed()`, `MINI` media/channel keys)
-    - Host `BackHandler` for global overlays (`AUDIO_HUD`, `FULLSCREEN`, `showAvatarPicker`, `showPlaylistPicker`, `showExit`) — **registered before `content(...)`** so shell navigation `BackHandler`s (registered inside `content(...)`) take precedence over `ExitDialog`/overlay fallback when no global overlay is active, while `PlayerHud`/`MultiviewScreen`/`UpdateStatusToast` (composed after `content(...)`) continue to win over shell navigation `BackHandler`s in LIFO order
+    - Host `BackHandler(enabled = isHostOverlayActive)`, registered before `content(...)` (see "Back handling" below)
     - Startup action `LaunchedEffect(Unit)`, `pendingDeepLink` `LaunchedEffect`, EPG 1.2s pre-warm, `PlaybackSession` attach/detach, `WatchSession` open/close, `SealedPlaybackEffect`, `SleepTimer.stopPlayback`, `shellVm.leavePlayback`, `EpgLogoStore.start`, `MetadataBudget` toast, `DownloadDestinationDialogs`, `DownloadWatchPrompt`, `SyncStatusPill`, `MultiviewScreen` + pickers, `AudioPlayerHud`, `ShellPlayerOverlay`, `MenuChangeGateHost`, `TheIntroDbCheckHost`, `ExitDialog`, `AvatarPickerDialog`, `ProfilePictureChooser`, `StagePlaylistMenu`, `InAppToast` (`epgMatchToast` + `localSubToast`), `IncompleteRestoreDialog`, `UpdateDialog`, `UpdateStatusToast`.
 - **`ShellPlayerOverlay.kt`:**
   - Extracted composable hosting the single-call-site `ExoPreviewSurface` / `MpvVideoSurface` box (preserving identical `Box` call site across `FULLSCREEN <-> MINI` and `inPip`), `AudioOnlyBadge`, `SubtitleOverlay`, `AutoFrameRatePrompt`, `PlayerHud` + sub-overlays (`GoalToast`, `ProgrammeDayPage`, `OtherChannelsPanel`, `SubtitleSearchScreen`, `StorageBrowser`, `FolderSubtitleScreen`, `ReminderPrompt`, `TimeshiftResumeDialog`, `ChannelBrowserOverlay`, `ChannelListOverlay`s), and `MiniPlayer`.
+
+#### Host parameters and who owns them
+`MainActivity` collects all of these from the Activity-scoped `ShellViewModel` (and friends) and owns them. The host never stores a copy.
+
+| Parameter | Owner / use in the host |
+| :--- | :--- |
+| `selectedSection` | Owned by `MainActivity`'s `ShellViewModel`. The host only reads it (update card, Guide check) and never writes it; changes go through `onSelectSection`. |
+| `onSelectSection` | Same owner; used by the shell, and by the host once startup actions and deep links move (Stage 2). |
+| `avatarId`, `avatarPath`, `onSetAvatar`, `onSetCustomAvatar`, `onClearCustomAvatar` | Active profile; avatar dialogs. The shell still gets `avatarId`/`avatarPath` for the rail. |
+| `playlists`, `activePlaylistId`, `sourceSummary`, `onSelectPlaylist` | Playlist menu and `playlistLabel`. |
+| `weatherInfo`, `weatherFahrenheit` | `LocalClockWeather`. |
+| `onExitApp` | `ExitDialog`. |
+
+The six content ViewModels are **not** in `ShellHostScope`: they are Activity-scoped, so the shell keeps getting them with `koinViewModel()`.
 
 #### Exact Shell Interface
 
 ```kotlin
 internal data class ShellNavigationHooks(
-    /** Moves focus to the shell's navigation chrome (rail in OwnTVShell, top tab bar in MonoShell). */
     val onFocusChrome: () -> Unit,
-    /** Called after a global remote shortcut switches MainSection (e.g. resets search focus or focuses rail). */
     val onShortcutSectionSelected: (MainSection) -> Unit = {},
-    /** True when the shell's left/top chrome currently holds focus (so Back opens ExitDialog instead of focusing chrome). */
     val isChromeFocused: () -> Boolean,
-    /** Optional hook invoked on root Preview DirectionLeft/Right so floating rail timing stays exact in OwnTVShell. */
-    val onDirectionKeyPreview: () -> Unit = {},
-    /** Optional hook to check if a rail key activity should mark railFocused in OwnTVShell. */
-    val onAnyKeyPreview: () -> Unit = {},
+    // Stage 1: the shell's root key handlers, applied by the host's root Box so they also cover
+    // the overlays that moved out of the shell (the update card above all).
+    val onPreviewKey: (KeyEvent) -> Boolean,
+    val onKey: (KeyEvent) -> Boolean,
+    val onRemoteShortcut: (RemoteShortcutAction) -> Unit,
+    // Stage 1 only, until playback moves (commit 11).
+    val exitPlayer: () -> Unit,
+    val isMultiviewOpen: () -> Boolean,
 )
 
 @Stable
 internal interface ShellHostScope {
     val playerMode: PlayerMode
     val zapSource: MainSection?
-    val nowPlayingRail: NowPlayingRail?
-    val audioBarContent: (@Composable () -> Unit)?
-    val shellContentFocus: FocusRequester
-    val restoreFocus: Boolean
+    val isHostOverlayActive: Boolean
     val playlistLabel: String
-    val liveVm: LiveViewModel
-    val epgVm: EpgViewModel
-    val homeVm: HomeViewModel
-    val movieVm: MovieViewModel
-    val seriesVm: SeriesViewModel
-    val searchVm: SearchViewModel
-
-    fun openFullscreen(source: MainSection)
-    fun openAudioHud(source: MainSection = MainSection.FILES)
-    fun exitPlayer()
-    fun dockPlayer()
-    fun enterNowPlaying()
-    fun continueLastWatched()
-    fun clearRestoreFocus()
-    fun requestRestoreFocus()
     fun openExitDialog()
     fun openAvatarPicker()
     fun openPlaylistPicker()
     fun updatePlaylistPillBounds(bounds: Rect)
     fun showToast(message: String)
-    fun registerNavigationHooks(hooks: ShellNavigationHooks)
+    fun registerNavigationHooks(hooks: () -> ShellNavigationHooks): () -> Unit  // returns unregister
+    // Added in Stage 2 with the code they belong to: openFullscreen, openAudioHud, exitPlayer,
+    // dockPlayer, enterNowPlaying, continueLastWatched, restoreFocus handling, nowPlayingRail,
+    // audioBarContent, shellContentFocus.
 }
 ```
 
-#### Exact `BackHandler` Layering Across Host and Shell
-1. **Host base `BackHandler`** (registered inside `ShellOverlayHost` *before* `content()`):
-   - Enabled only when a host-owned state applies (`playerMode == AUDIO_HUD`, `playerMode == FULLSCREEN`, `showAvatarPicker`, `showPlaylistPicker`, `showExit`) **OR** acts as the final fallback when the shell's own `BackHandler` declines/delegates (calling `hooks.isChromeFocused()` → `openExitDialog()` else `hooks.onFocusChrome()`).
-   - Even simpler and cleaner: Host registers `BackHandler(enabled = hasActiveHostOverlay)` for `AUDIO_HUD` / `FULLSCREEN` / `showAvatarPicker` / `showPlaylistPicker` / `showExit`, and the shell registers its own navigation `BackHandler` inside `content()` (handling `SETTINGS -> MORE`, `searchReturn`, `chromeFocused -> openExitDialog()`, `else -> focusChrome()`, or Task `09` tab history). Because `hasActiveHostOverlay` is `false` during normal browsing, the shell's `BackHandler` always wins during browsing, while `PlayerHud` / `MultiviewScreen` / `MiniPlayer` / `UpdateStatusToast` (composed *after* `content()`) always win above both!
+Hook rules: the hooks always call the latest lambdas; they are unregistered on dispose; the host treats "not registered yet" as a no-op (keys not consumed); startup actions and deep links must not run before registration (they stay in the shell until Stage 2).
+
+#### Back handling across host and shell
+- One pure function, `resolveBackAction`, gives the winner of today's `when`, in today's order.
+- `isHostOverlayActive` = the winner is an action the host owns. Once everything has moved that means `AUDIO_HUD`, `FULLSCREEN`, or a host picker / exit dialog open. **`MINI` and `AUDIO` do not count**, so browsing Back still works.
+- The host registers `BackHandler(enabled = isHostOverlayActive)` **before** `content()`; the shell's handler uses `enabled = !isHostOverlayActive`. Exactly one of the two is enabled at any time. Neither is ever composed conditionally.
+- In every intermediate commit the host handler covers only states that have already moved; the shell keeps the rest. In Stage 1 that is the avatar picker, playlist menu and exit dialog, and never while `FULLSCREEN`/`AUDIO_HUD` (the player still wins there).
+- There is **no** "final fallback" in the host.
+
+#### Wrappers around the overlays
+All of these wrap the shell today. The host is mounted at the same `shellReady ->` branch in `MainActivity`, so all still apply:
+1. `OwnTVTheme` (colours, accent, typography, focus highlight, animation level, popup font and size)
+2. `LocalDensity` (UI zoom and font scale), `LocalUiFontScaleFactor`
+3. `LocalGlass`, `LocalBlurredBackdrop`, `LocalBackground`
+4. `LocalizedContent`: `LocalResources`, `LocalContext`, `LocalConfiguration`, `LocalLayoutDirection`
+5. The page-colour `Box` and foreground `Box` in `MainActivity`
+
+`OwnTVShell`'s own `CompositionLocalProvider` (`LocalRemoteShortcuts`, `LocalShowChannelNumbers`, `LocalClockWeather`) moves to the host and wraps both `content()` and the overlays. `DownloadDestinationDialogs` and `DownloadWatchPrompt` are composed outside those three today and stay outside them.
 
 ---
 
@@ -320,28 +334,29 @@ internal interface ShellHostScope {
 
 ---
 
-### 3. Small Commits Plan (One Overlay per Commit; Fullscreen Player Last)
+### 3. Commits
 
-Run `./gradlew assembleDebug testDebugUnitTest lintDebug` inside `tv/` after **every** commit.
+Run `./gradlew assembleDebug testDebugUnitTest lintDebug` inside `tv/` after **every** commit, one Gradle build at a time; `./gradlew --stop` at the end.
 
-1. `refactor(tv): scaffold ShellOverlayHost and ShellOverlayState above OwnTVShell`
-   - Add `ShellOverlayState.kt` and initial `ShellOverlayHost.kt` passthrough wrapping `OwnTVShell` in `MainActivity.kt`, moving `LocalRemoteShortcuts`, `LocalShowChannelNumbers`, `LocalClockWeather`, and bubbling `Key.Back -> backDispatcher` cleanly.
-2. `refactor(tv): hoist ExitDialog into ShellOverlayHost`
-   - Move `showExit` and `ExitDialog` out of `OwnTVShell` into `ShellOverlayHost`.
-3. `refactor(tv): hoist AvatarPickerDialog and ProfilePictureChooser into ShellOverlayHost`
-   - Move `showAvatarPicker`, `showAvatarChooser`, `AvatarPickerDialog`, and `ProfilePictureChooser` into `ShellOverlayHost`.
-4. `refactor(tv): hoist StagePlaylistMenu into ShellOverlayHost`
-   - Move `showPlaylistPicker`, `playlistPillBounds`, and `StagePlaylistMenu` (`OwnTVPopup`) into `ShellOverlayHost`.
-5. `refactor(tv): hoist global modal hosts into ShellOverlayHost`
-   - Move `IncompleteRestoreDialog`, `MenuChangeGateHost`, `TheIntroDbCheckHost`, `DownloadDestinationDialogs`, and `DownloadWatchPrompt` into `ShellOverlayHost`.
-6. `refactor(tv): hoist UpdateDialog, UpdateStatusToast, SyncStatusPill, and global InAppToasts`
-   - Move `UpdateDialog`, `UpdateStatusToast`, `SyncStatusPill`, `epgMatchToast`, and `localSubToast` (plus `MetadataBudget`, `catchupUnavailable`, and `movieVm.openFailed` collectors) into `ShellOverlayHost`.
-7. `refactor(tv): hoist AudioPlayerHud and AudioNowPlayingBar slot into ShellOverlayHost`
-   - Move `AudioPlayerHud`, `toAudioMode`, `audioEntryFocus`, and `audioBarContent` slot creation into `ShellOverlayHost`.
-8. `refactor(tv): hoist MultiviewScreen and tile pickers into ShellOverlayHost`
-   - Move `multiview`, `multiviewPickFor`, `openMultiview`, `MultiviewScreen`, and tile `CategoryBrowserOverlay`/`ChannelListOverlay` into `ShellOverlayHost`.
-9. `refactor(tv): hoist fullscreen player, MiniPlayer, PiP, and playback coordination into ShellOverlayHost` *(LAST)*
-   - Extract `ShellPlayerOverlay.kt`, move the single-call-site video surface, `PlayerHud` + sub-overlays, `MiniPlayer`, `rememberShellPictureInPicture`, `PlaybackSession`, `WatchSession`, `SealedPlaybackEffect`, `SleepTimer`, startup actions, deep links, and remote shortcuts into `ShellOverlayHost`; add `ShellOverlayPolicyTest.kt`.
+**STAGE 1**
+1. Pure policy functions + `ShellOverlayPolicyTest`, used by the current `OwnTVShell` (includes the Back winner in every `PlayerMode`, with and without pickers).
+2. Scaffold the host and state holder.
+3. `ExitDialog`.
+4. Avatar dialogs.
+5. Playlist menu.
+6. Global modal hosts.
+7. Update dialog/toast and in-app toasts. `SyncStatusPill` stays in the shell for now: moved early, it would draw above the player layers.
+
+**STAGE 2** (only after the owner's OK)
+
+8. `AudioPlayerHud` and the `AudioNowPlayingBar` slot.
+9. Multiview and its pickers.
+10. Extract `ShellPlayerOverlay.kt` in place, still called from `OwnTVShell`.
+11. Move playback functions and session effects (`PlaybackSession`, `WatchSession`, `SealedPlaybackEffect`, `SleepTimer`) into the host.
+12. Move startup actions, deep links and remote shortcuts.
+13. Mount `ShellPlayerOverlay` in the host, with PiP, `MiniPlayer` and `SyncStatusPill`. The final z-order must match section 6 of the report.
+
+Rules: move code as it is (no cleanup, renames or fixes); keep the `ReminderPrompt` quirk; move Stalker/Jellyfin parts unchanged; a closing dialog returns focus where it did before; no changes to `core/`, `mobile/`, `ui-shared/` or the 08c components.
 
 ---
 
@@ -360,7 +375,7 @@ Run `./gradlew assembleDebug testDebugUnitTest lintDebug` inside `tv/` after **e
 
 #### 5.1 Unit Tests (`ShellOverlayPolicyTest.kt`)
 Pure policy logic extracted to `ShellOverlayState.kt` and tested without Compose/Android UI dependencies:
-- `resolveHostBackAction`: `AUDIO_HUD` with `audioBackKeepsPlaying` true vs false, `FULLSCREEN`, `showAvatarPicker`, `showPlaylistPicker`, `showExit`, none active.
+- `resolveBackAction`: `AUDIO_HUD` with `audioBackKeepsPlaying` true vs false, `FULLSCREEN`, `showAvatarPicker`, `showPlaylistPicker`, `showExit`, none active.
 - `isLongPressBackArmed`: `MINI` with no modals vs any modal open (`showExit`, `showAvatarPicker`, `showPlaylistPicker`) vs `FULLSCREEN`/`NONE`.
 - `resolveWatchingSourceId`: `NONE` → `null`, `LIVE_TV` → `previewChannel.sourceId`, `MOVIES` → `playingMovie.sourceId`, `SERIES` → `playingSeries.sourceId`.
 - `shouldShowBrowseContent`: false for `FULLSCREEN` and `AUDIO_HUD`, true for `NONE`, `MINI`, `AUDIO`.
@@ -383,7 +398,7 @@ Pure policy logic extracted to `ShellOverlayState.kt` and tested without Compose
 ### 6. Risks
 
 - **Accidental `SurfaceView` recreation across `FULLSCREEN <-> MINI`:** If `ExoPreviewSurface`/`MpvVideoSurface` is placed in separate `if (isFull) ... else ...` branches instead of one call site with a conditional `Modifier`, docking/expanding will tear down and recreate the surface.
-- **`BackHandler` LIFO ordering regression:** Registering the host's base `BackHandler` after `content()` or without `enabled = hasActiveHostOverlay` would shadow screen-level `BackHandler`s (e.g., `SettingsScreen`, `SeriesScreen`, `LiveScreen`).
+- **`BackHandler` LIFO ordering regression:** Registering the host's base `BackHandler` after `content()` or without `enabled = isHostOverlayActive` would shadow screen-level `BackHandler`s (e.g., `SettingsScreen`, `SeriesScreen`, `LiveScreen`).
 - **Bubbling `Key.Back` / `FocusDirection.Exit` regression:** Moving `onKeyEvent` out of `OwnTVShell` must preserve `backDispatcher?.onBackPressed()` on `Key.Back` `KeyUp` and keep `onPreviewKeyEvent` wrapping `content()` so focus exit never swallows the first Back press.
 - **Focus loss on `MiniPlayer` Back or fullscreen exit:** `shellContentFocus` (`.focusRestorer().focusGroup()`) must remain attached to the browse container inside the shell, and `restoreFocus` must flow cleanly back through `ShellHostScope`.
 - **Recomposition churn:** Reading ticking `StateFlow`s (`timeshiftOffsetState.value`, `watchingWallState.value`) in `ShellOverlayHost`'s top scope instead of passing lambdas into `PlayerHud` would recompose the entire host and shell every second.
