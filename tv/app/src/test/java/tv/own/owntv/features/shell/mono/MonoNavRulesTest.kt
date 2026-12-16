@@ -3,7 +3,10 @@ package tv.own.owntv.features.shell.mono
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import tv.own.owntv.core.nav.MainSection
+import tv.own.owntv.features.shell.LibraryPage
+import tv.own.owntv.features.shell.NavPlace
 import tv.own.owntv.features.shell.PlayerMode
+import tv.own.owntv.features.shell.libraryAfterHide
 import tv.own.owntv.features.shell.host.BackAction
 
 class MonoNavRulesTest {
@@ -45,28 +48,62 @@ class MonoNavRulesTest {
     }
 
     @Test
-    fun `a tab goes only when all of its content is hidden`() {
+    fun `a tab goes only when all of its content is hidden, and Library never does`() {
         assertEquals(true, MonoTab.LIVE in monoTabs(all - MainSection.LIVE_TV))
         assertEquals(false, MonoTab.LIVE in monoTabs(all - MainSection.LIVE_TV - MainSection.EPG))
-        assertEquals(true, MonoTab.LIBRARY in monoTabs(all - MainSection.DOWNLOADS))
-        assertEquals(false, MonoTab.LIBRARY in monoTabs(all - MainSection.DOWNLOADS - MainSection.FILES))
+        assertEquals(true, MonoTab.LIBRARY in monoTabs(all - MainSection.DOWNLOADS - MainSection.FILES))
         assertEquals(true, MonoTab.FOR_YOU in monoTabs(all - MainSection.HOME))
     }
 
     @Test
     fun `selecting a tab opens its section`() {
-        assertEquals(MainSection.LIVE_TV, sectionForTab(MonoTab.LIVE, MainSection.DOWNLOADS, all))
-        assertEquals(MainSection.EPG, sectionForTab(MonoTab.LIVE, MainSection.DOWNLOADS, all - MainSection.LIVE_TV))
-        assertEquals(MainSection.FILES, sectionForTab(MonoTab.LIBRARY, MainSection.FILES, all))
-        assertEquals(MainSection.DOWNLOADS, sectionForTab(MonoTab.LIBRARY, MainSection.FILES, all - MainSection.FILES))
-        assertEquals(MainSection.HOME, sectionForTab(MonoTab.FOR_YOU, MainSection.FILES, emptySet()))
+        assertEquals(MainSection.LIVE_TV, sectionForTab(MonoTab.LIVE, all))
+        assertEquals(MainSection.EPG, sectionForTab(MonoTab.LIVE, all - MainSection.LIVE_TV))
+        assertEquals(MainSection.HOME, sectionForTab(MonoTab.FOR_YOU, emptySet()))
     }
 
     @Test
-    fun `Library offers the visible screens`() {
-        assertEquals(listOf(MainSection.DOWNLOADS, MainSection.FILES), libraryChoices(all))
-        assertEquals(listOf(MainSection.FILES), libraryChoices(all - MainSection.DOWNLOADS))
-        assertEquals(emptyList<MainSection>(), libraryChoices(emptySet()))
+    fun `Library's pills are Favourites and History, then what is visible`() {
+        assertEquals(
+            listOf(LibraryPage.FAVOURITES, LibraryPage.HISTORY, LibraryPage.DOWNLOADS, LibraryPage.FILES),
+            libraryPages(all),
+        )
+        assertEquals(listOf(LibraryPage.FAVOURITES, LibraryPage.HISTORY, LibraryPage.FILES), libraryPages(all - MainSection.DOWNLOADS))
+        assertEquals(listOf(LibraryPage.FAVOURITES, LibraryPage.HISTORY), libraryPages(emptySet()))
+    }
+
+    @Test
+    fun `the Library tab opens the last page, or Favourites when that one is hidden`() {
+        assertEquals(LibraryPage.HISTORY, libraryPageFor(LibraryPage.HISTORY, emptySet()))
+        assertEquals(LibraryPage.FILES, libraryPageFor(LibraryPage.FILES, all))
+        assertEquals(LibraryPage.FAVOURITES, libraryPageFor(LibraryPage.FILES, all - MainSection.FILES))
+    }
+
+    @Test
+    fun `the open page is Favourites or History over its section, else the section's`() {
+        assertEquals(LibraryPage.HISTORY, currentLibraryPage(MainSection.DOWNLOADS, LibraryPage.HISTORY))
+        assertEquals(LibraryPage.DOWNLOADS, currentLibraryPage(MainSection.DOWNLOADS, null))
+        assertEquals(LibraryPage.FILES, currentLibraryPage(MainSection.FILES, null))
+        assertEquals(null, currentLibraryPage(MainSection.MOVIES, null))
+    }
+
+    @Test
+    fun `hiding the open page moves to Favourites, inside Library`() {
+        val favourites = NavPlace(MainSection.DOWNLOADS, LibraryPage.FAVOURITES)
+        assertEquals(favourites, libraryAfterHide(NavPlace(MainSection.FILES, null), all - MainSection.FILES))
+        assertEquals(favourites, libraryAfterHide(NavPlace(MainSection.DOWNLOADS, null), emptySet()))
+        // Favourites stays, though the section behind it is hidden.
+        assertEquals(favourites, libraryAfterHide(favourites, emptySet()))
+        // Nothing to say: the page is visible, or Library is not open.
+        assertEquals(null, libraryAfterHide(NavPlace(MainSection.FILES, null), all))
+        assertEquals(null, libraryAfterHide(NavPlace(MainSection.MOVIES, null), emptySet()))
+    }
+
+    @Test
+    fun `Back from a Library page goes to its tab, and from the tab to For you`() {
+        // Favourites and History are over DOWNLOADS.
+        assertEquals(MonoBack.Shared(BackAction.FOCUS_CHROME), back(MainSection.DOWNLOADS))
+        assertEquals(MonoBack.ForYou, back(MainSection.DOWNLOADS, barFocused = true))
     }
 
     @Test

@@ -260,7 +260,21 @@ class ShellViewModel(
     // The section Settings was opened from, for Back out of its PIN prompt.
     private var sectionBeforeSettings = MainSection.MORE
 
+    // Top-tab shell only: Favourites or History while one of them is open, and Library's last page.
+    private val _libraryPage = MutableStateFlow<LibraryPage?>(null)
+    internal val libraryPage: StateFlow<LibraryPage?> = _libraryPage.asStateFlow()
+    internal var lastLibraryPage = LibraryPage.FAVOURITES
+        private set
+
+    internal fun openLibrary(page: LibraryPage) {
+        selectSection(page.section ?: LIBRARY_STAND_IN)
+        _libraryPage.value = page.takeIf { it.section == null }
+        lastLibraryPage = page
+    }
+
     fun selectSection(section: MainSection) {
+        LibraryPage.of(section)?.let { lastLibraryPage = it }
+        _libraryPage.value = null
         if (section == MainSection.SETTINGS && _selectedSection.value != MainSection.SETTINGS) {
             sectionBeforeSettings = _selectedSection.value
         }
@@ -286,6 +300,13 @@ class ShellViewModel(
         visibleSections
             .onEach { visible ->
                 val current = _selectedSection.value
+                if (keepHomeOpen) {
+                    libraryAfterHide(NavPlace(current, _libraryPage.value), visible)?.let { place ->
+                        _selectedSection.value = place.section
+                        _libraryPage.value = place.libraryPage
+                        return@onEach
+                    }
+                }
                 // MORE is exempt for the same reason SETTINGS is: it is a pinned rail item, not a
                 // browse section, so it is never in `visible` and would otherwise be redirected away
                 // from the moment the user changed anything in Nav menu customization.

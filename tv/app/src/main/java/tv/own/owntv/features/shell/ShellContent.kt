@@ -87,12 +87,40 @@ internal class ShellContentState(
     var moreEntry by mutableStateOf<(() -> Boolean)?>(null)
     var sportsEntry by mutableStateOf<(() -> Boolean)?>(null)
 
+    // Top-tab shell: Favourites and History, their entry hook, the item played or opened there, and
+    // the page a series opened from there goes back to.
+    var libraryEntry by mutableStateOf<(() -> Boolean)?>(null)
+    var libraryItem by mutableStateOf<LibraryItem?>(null)
+    var libraryReturn by mutableStateOf<LibraryPage?>(null)
+
+    // More's and Library's play and open actions: the paths Home uses, so the engine ladder, resume and
+    // Continue all apply.
+    fun playChannel(id: Long) {
+        scope.launch { if (liveVm.ensurePlayingByIdAsync(id)) host.playback.openFullscreen(MainSection.LIVE_TV) }
+    }
+
+    fun playMovie(id: Long, positionMs: Long) {
+        scope.launch { movieVm.playByIdAsync(id, positionMs) { host.playback.openFullscreen(MainSection.MOVIES) } }
+    }
+
+    fun playEpisode(seriesId: Long, episodeId: Long, positionMs: Long) {
+        scope.launch {
+            seriesVm.playFromHomeAsync(seriesId, episodeId, positionMs) { host.playback.openFullscreen(MainSection.SERIES) }
+        }
+    }
+
+    fun openSeries(id: Long) {
+        seriesVm.openSeriesById(id)
+        host.restoreFocus = true
+        onSelectSection(MainSection.SERIES)
+    }
+
     /** The hook that moves focus into [section]'s screen, or null when it has none. */
     fun entryFor(section: MainSection): (() -> Boolean)? = when (section) {
         MainSection.HOME -> homeEntry
         MainSection.EPG, MainSection.LIVE_TV -> guideEntry
         MainSection.MOVIES, MainSection.SERIES -> vodEntry
-        MainSection.DOWNLOADS -> downloadsEntry
+        MainSection.DOWNLOADS -> if (shellVm.libraryPage.value != null) libraryEntry else downloadsEntry
         MainSection.FILES -> filesEntry
         MainSection.SEARCH -> searchEntry
         MainSection.MORE -> moreEntry
@@ -201,6 +229,18 @@ internal fun ShellContentEffects(
     LaunchedEffect(openedSeries == null) {
         if (openedSeries == null && searchReturn == MainSection.SERIES && selectedSection == MainSection.SERIES) returnToSearch()
     }
+    // The same for a series opened from Favourites or History.
+    LaunchedEffect(selectedSection) {
+        if (selectedSection != MainSection.SERIES) libraryReturn = null
+    }
+    LaunchedEffect(openedSeries == null) {
+        val page = libraryReturn
+        if (openedSeries == null && page != null && selectedSection == MainSection.SERIES) {
+            libraryReturn = null
+            host.restoreFocus = true
+            shellVm.openLibrary(page)
+        }
+    }
 }
 
 /**
@@ -269,11 +309,10 @@ internal fun ShellContent(
                     settingsStart = tv.own.owntv.features.shell.components.SettingsStart(group, search)
                     onSelectSection(MainSection.SETTINGS)
                 },
-                // The same paths Home uses, so the engine ladder, resume and Continue all apply.
-                onPlayChannel = { id -> scope.launch { if (liveVm.ensurePlayingByIdAsync(id)) openFullscreen(MainSection.LIVE_TV) } },
-                onPlayMovie = { id, pos -> scope.launch { movieVm.playByIdAsync(id, pos) { openFullscreen(MainSection.MOVIES) } } },
-                onPlayEpisode = { seriesId, epId, pos -> scope.launch { seriesVm.playFromHomeAsync(seriesId, epId, pos) { openFullscreen(MainSection.SERIES) } } },
-                onOpenSeries = { id -> seriesVm.openSeriesById(id); restoreFocus = true; onSelectSection(MainSection.SERIES) },
+                onPlayChannel = ::playChannel,
+                onPlayMovie = ::playMovie,
+                onPlayEpisode = ::playEpisode,
+                onOpenSeries = ::openSeries,
                 onChildFocused = { onContentFocused() },
                 onEntryHook = { moreEntry = it },
                 restoreFocus = restoreFocus,

@@ -1,6 +1,8 @@
 package tv.own.owntv.features.shell.mono
 
 import tv.own.owntv.core.nav.MainSection
+import tv.own.owntv.features.shell.LIBRARY_STAND_IN
+import tv.own.owntv.features.shell.LibraryPage
 import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.features.shell.host.BackAction
 import tv.own.owntv.features.shell.host.resolveBackAction
@@ -21,30 +23,37 @@ internal fun monoTabOf(section: MainSection): MonoTab? = when (section) {
     MainSection.SEARCH, MainSection.MORE, MainSection.SETTINGS -> null
 }
 
-/** Library's two screens, the visible ones only. Pills are shown when there are two. */
-internal fun libraryChoices(visible: Set<MainSection>): List<MainSection> =
-    listOf(MainSection.DOWNLOADS, MainSection.FILES).filter { it in visible }
+/** Library's pages, in pill order. Favourites and History have no [MainSection] and are always there. */
+internal fun libraryPages(visible: Set<MainSection>): List<LibraryPage> =
+    LibraryPage.entries.filter { it.section == null || it.section in visible }
 
-/** For you is always there; another tab goes when everything in it is hidden. */
+/** The page the Library tab opens: the last one used, or Favourites when that one is hidden now. */
+internal fun libraryPageFor(last: LibraryPage, visible: Set<MainSection>): LibraryPage =
+    if (last in libraryPages(visible)) last else LibraryPage.FAVOURITES
+
+/** The page Library is showing, if it is showing one. [extra] is Favourites or History, over [section]. */
+internal fun currentLibraryPage(section: MainSection, extra: LibraryPage?): LibraryPage? =
+    extra ?: LibraryPage.of(section)
+
+/** For you and Library are always there; another tab goes when everything in it is hidden. */
 internal fun monoTabs(visible: Set<MainSection>): List<MonoTab> = MonoTab.entries.filter { tab ->
     when (tab) {
-        MonoTab.FOR_YOU -> true
+        MonoTab.FOR_YOU, MonoTab.LIBRARY -> true
         MonoTab.LIVE -> MainSection.LIVE_TV in visible || MainSection.EPG in visible
         MonoTab.MOVIES -> MainSection.MOVIES in visible
         MonoTab.SERIES -> MainSection.SERIES in visible
         MonoTab.SPORTS -> MainSection.SPORTS in visible
-        MonoTab.LIBRARY -> libraryChoices(visible).isNotEmpty()
     }
 }
 
-/** The section that selecting [tab] opens. */
-internal fun sectionForTab(tab: MonoTab, lastLibrary: MainSection, visible: Set<MainSection>): MainSection = when (tab) {
+/** The section that selecting [tab] opens. Library opens a page instead: [libraryPageFor]. */
+internal fun sectionForTab(tab: MonoTab, visible: Set<MainSection>): MainSection = when (tab) {
     MonoTab.FOR_YOU -> MainSection.HOME
     MonoTab.LIVE -> if (MainSection.LIVE_TV in visible) MainSection.LIVE_TV else MainSection.EPG
     MonoTab.MOVIES -> MainSection.MOVIES
     MonoTab.SERIES -> MainSection.SERIES
     MonoTab.SPORTS -> MainSection.SPORTS
-    MonoTab.LIBRARY -> libraryChoices(visible).let { if (lastLibrary in it) lastLibrary else it.firstOrNull() ?: lastLibrary }
+    MonoTab.LIBRARY -> LIBRARY_STAND_IN
 }
 
 /**
