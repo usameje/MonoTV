@@ -47,6 +47,8 @@ import tv.own.owntv.features.shell.components.LocalClockWeather
 import tv.own.owntv.features.shell.components.StagePlaylistMenu
 import tv.own.owntv.features.update.UpdateDialog
 import tv.own.owntv.features.update.UpdateStatusToast
+import tv.own.owntv.player.MpvPlaybackEngine
+import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.LocalRemoteShortcuts
 import tv.own.owntv.ui.components.OwnTVPopup
@@ -94,7 +96,9 @@ internal fun ShellOverlayHost(
         else -> playlists.firstOrNull { it.id == activePlaylistId }?.name ?: (sourceSummary ?: noSourceLabel)
     }
     val latestPlaylistLabel = rememberUpdatedState(playlistLabel)
-    val state = remember { ShellOverlayState(shellVm.playerMode, latestPlaylistLabel) }
+    val player = koinInject<OwnTVPlayer>()
+    val mpvEngine = remember(player) { MpvPlaybackEngine(player) }
+    val state = remember { ShellOverlayState(shellVm.playerMode, latestPlaylistLabel, mpvEngine) }
     // Registered before [content], so every handler the shell and its screens add wins over it.
     BackHandler(enabled = state.isHostOverlayActive) {
         when (state.backAction) {
@@ -149,6 +153,9 @@ internal fun ShellOverlayHost(
                 .onKeyEvent { e -> state.hooks?.onKey?.invoke(e) ?: false },
         ) {
             state.content()
+
+            // Over the shell, in this order: what follows later draws on top.
+            ShellAudioHud(state)
 
             // The Settings PIN before a long-press change, when the Settings lock asks for it.
             MenuChangeGateHost()

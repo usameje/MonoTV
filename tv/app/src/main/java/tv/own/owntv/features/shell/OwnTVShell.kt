@@ -84,6 +84,7 @@ import tv.own.owntv.features.shell.host.ShellNavigationHooks
 import tv.own.owntv.features.shell.host.isGuideOnScreen
 import tv.own.owntv.features.shell.host.isLongPressBackArmed
 import tv.own.owntv.features.shell.host.isPlayerHudInert
+import tv.own.owntv.features.shell.host.playingFavorite
 import tv.own.owntv.features.shell.host.resolveBackAction
 import tv.own.owntv.features.shell.host.resolveExpandMode
 import tv.own.owntv.features.shell.host.resolveOpenFullscreenMode
@@ -204,7 +205,6 @@ internal fun OwnTVShell(
     // search has no spatial path into it from most screens. These are the three deliberate ways in:
     // the rail's Now Playing item, long-press Back, and the media keys.
     val miniEntryFocus = remember { FocusRequester() }
-    val audioEntryFocus = remember { FocusRequester() }
     // The browse UI is one focus group with a restorer, so handing focus back to it after the mini
     // player returns to the exact control the user left rather than to the top of the screen.
     val shellContentFocus = remember { FocusRequester() }
@@ -249,7 +249,7 @@ internal fun OwnTVShell(
     // "Change folder"). Two separate windows — a popup opened inside another loses the popup theme.
     var showFolderSubs by remember { mutableStateOf(false) }
     var showSubFolderPicker by remember { mutableStateOf(false) }
-    val mpvEngine = remember(player) { tv.own.owntv.player.MpvPlaybackEngine(player) }
+    val mpvEngine = host.mpvEngine
     // Audio focus + MediaSession. This is the only place that knows which engine currently owns
     // the speaker, so it hands that engine over and takes it back when the player closes.
     val playbackSession = koinInject<tv.own.owntv.player.PlaybackSession>()
@@ -393,21 +393,7 @@ internal fun OwnTVShell(
     val movieFavoriteIds by movieVm.favoriteIds.collectAsStateWithLifecycle()
     val playingSeries by seriesVm.playingSeries.collectAsStateWithLifecycle()
     val seriesFavoriteIds by seriesVm.favoriteIds.collectAsStateWithLifecycle()
-    // Favorite toggle for whatever is playing: the live channel, the movie, or the series (episodes
-    // favorite their parent series). Picked by the section that armed the stream. Hoisted here because
-    // the audio capsule in the top bar carries the same control as the fullscreen HUD.
-    val favToggle: (() -> Unit)? = when (zapSource) {
-        MainSection.LIVE_TV -> previewChannel?.let { ch -> { liveVm.toggleFavorite(ch) } }
-        MainSection.MOVIES -> playingMovie?.let { m -> { movieVm.toggleFavorite(m) } }
-        MainSection.SERIES -> playingSeries?.let { s -> { seriesVm.toggleFavorite(s) } }
-        else -> null
-    }
-    val favActive = when (zapSource) {
-        MainSection.LIVE_TV -> previewChannel?.let { liveFavoriteIds.contains(it.id) } ?: false
-        MainSection.MOVIES -> playingMovie?.let { movieFavoriteIds.contains(it.id) } ?: false
-        MainSection.SERIES -> playingSeries?.let { seriesFavoriteIds.contains(it.id) } ?: false
-        else -> false
-    }
+    val favorite = playingFavorite(zapSource, liveVm, movieVm, seriesVm)
     // Tell core which playlist is on screen, so its background catalogue drain steps aside while the
     // user is watching. Core cannot work this out alone: the player engines are handed
     // a URL and have no notion of a sourceId, and fullscreen playback deliberately never claims a
@@ -779,7 +765,7 @@ internal fun OwnTVShell(
     val enterNowPlaying = {
         when (playerMode) {
             PlayerMode.MINI -> runCatching { miniEntryFocus.requestFocus() }
-            PlayerMode.AUDIO -> runCatching { audioEntryFocus.requestFocus() }
+            PlayerMode.AUDIO -> runCatching { host.audioEntryFocus.requestFocus() }
             else -> Unit
         }
         Unit
@@ -1149,6 +1135,8 @@ internal fun OwnTVShell(
             onKey = onRootKey,
             onRemoteShortcut = dispatchRemoteShortcut,
             onClosePlayer = { if (playerMode != PlayerMode.NONE) exitPlayer() },
+            onExpandPlayer = expandPlayer,
+            onMinimizeAudio = toAudioMode,
         ),
     )
     DisposableEffect(host) {
@@ -1180,39 +1168,6 @@ internal fun OwnTVShell(
               if (section == MainSection.SEARCH) searchTakesFocus = false
               onSelectSection(section)
           }
-          // Audio Mode: the now-playing bar — in the top bar left of the weather chip, or in the Stage
-          // cluster in the Continue pill's place. Present only while PlayerMode.AUDIO.
-          val audioBarContent: (@Composable () -> Unit)? = if (playerMode == PlayerMode.AUDIO) {
-              {
-                  val isLiveStream = liveOnExo || player.isLiveContent
-                  val zapFn: ((Int) -> Unit)? = when {
-                      !isLiveStream -> null
-                      zapSource == MainSection.LIVE_TV && liveCanZap -> liveVm::zap
-                      else -> null
-                  }
-                  val audioEngine = if (liveOnExo) liveVm.previewEngine else mpvEngine
-                  val vodNav by audioEngine.nav.collectAsStateWithLifecycle()
-                  tv.own.owntv.player.AudioNowPlayingBar(
-                      player = audioEngine,
-                      tagSource = player.takeIf { audioEngine === mpvEngine },
-                      isLive = isLiveStream,
-                      canPrev = if (isLiveStream) zapFn != null else vodNav.hasPrev,
-                      canNext = if (isLiveStream) zapFn != null else vodNav.hasNext,
-                      onPrev = { if (isLiveStream) zapFn?.invoke(-1) else mpvEngine.previous() },
-                      onNext = { if (isLiveStream) zapFn?.invoke(1) else mpvEngine.next() },
-                      onExpand = expandPlayer,
-                      onClose = exitPlayer,
-                      // Always reachable while Audio Mode is active (from the Search/Continue
-                      // pills on the left or the playlist chip on the right) — not gated on the
-                      // nav panel like the other chips, because its own D-pad trap keeps focus
-                      // inside once entered and Back is the only way out.
-                      focusable = true,
-                      entryFocusRequester = audioEntryFocus,
-                      favorite = favActive,
-                      onToggleFavorite = favToggle,
-                  )
-              }
-          } else null
           Box(Modifier.weight(1f).fillMaxWidth()) {
           Row(modifier = Modifier.fillMaxSize()) {
             Column(
@@ -1579,7 +1534,7 @@ internal fun OwnTVShell(
                         onClick = continueLastWatched,
                     )
                 },
-                audioBar = audioBarContent,
+                audioBar = host.audioBarContent,
                 playlistLabel = playlistLabel,
                 playlistInteractive = playlists.size > 1,
                 onPlaylistClick = { host.openPlaylistPicker() },
@@ -1720,9 +1675,6 @@ internal fun OwnTVShell(
           }
       }
 
-      if (playerMode == PlayerMode.AUDIO_HUD) {
-          tv.own.owntv.player.AudioPlayerHud(player = player, onMinimize = toAudioMode, onClose = exitPlayer)
-      }
       if (multiview == null && (playerMode == PlayerMode.FULLSCREEN || playerMode == PlayerMode.MINI)) {
         val isFull = playerMode == PlayerMode.FULLSCREEN
         Box(
@@ -1944,8 +1896,8 @@ internal fun OwnTVShell(
                         { if (subtitleFolder == null) showSubFolderPicker = true else showFolderSubs = true }
                     } else null,
                     // In-stream favorite toggle for the current channel/movie/series.
-                    favorite = favActive,
-                    onToggleFavorite = favToggle,
+                    favorite = favorite.active,
+                    onToggleFavorite = favorite.toggle,
                     // The zap banner's now/next. Collected inside the slot, so only the banner redraws.
                     zapGuide = if (isLiveChannel) {
                         {

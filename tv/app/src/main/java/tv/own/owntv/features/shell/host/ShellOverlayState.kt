@@ -1,16 +1,19 @@
 package tv.own.owntv.features.shell.host
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.KeyEvent
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.settings.RemoteShortcutAction
 import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.player.MediaKind
+import tv.own.owntv.player.MpvPlaybackEngine
 import tv.own.owntv.ui.components.InAppToastState
 
 /**
@@ -23,6 +26,8 @@ internal class ShellNavigationHooks(
     val onKey: (KeyEvent) -> Boolean,
     val onRemoteShortcut: (RemoteShortcutAction) -> Unit,
     val onClosePlayer: () -> Unit,
+    val onExpandPlayer: () -> Unit, // temporary, as onClosePlayer
+    val onMinimizeAudio: () -> Unit, // temporary, as onClosePlayer
 )
 
 /** What the host offers the shell. */
@@ -36,6 +41,14 @@ internal interface ShellHostScope {
 
     /** The playlist filter's name, as the pill and the rail show it. */
     val playlistLabel: String
+    /** The one mpv engine wrapper: the audio bar, the HUD and the system's media session must share it. */
+    val mpvEngine: MpvPlaybackEngine
+
+    /** Audio Mode's now-playing bar for the shell's top cluster, or null outside Audio Mode. */
+    val audioBarContent: (@Composable () -> Unit)?
+
+    /** Where "Now Playing" sends focus in Audio Mode. */
+    val audioEntryFocus: FocusRequester
     fun openExitDialog()
     fun openAvatarPicker()
     fun openPlaylistPicker()
@@ -56,9 +69,16 @@ internal interface ShellHostScope {
 /** The host's own state. It lives as long as the shell is shown, as the state it replaces did. */
 @Stable
 internal class ShellOverlayState(
-    private val playerMode: State<PlayerMode>,
+    private val playerModeState: State<PlayerMode>,
     private val playlistLabelState: State<String>,
+    override val mpvEngine: MpvPlaybackEngine,
 ) : ShellHostScope {
+    val playerMode: PlayerMode get() = playerModeState.value
+    override val audioEntryFocus = FocusRequester()
+    private val audioBar: @Composable () -> Unit = { ShellAudioBar(this) }
+    override val audioBarContent: (@Composable () -> Unit)?
+        get() = audioBar.takeIf { playerMode == PlayerMode.AUDIO }
+
     override val playlistLabel: String get() = playlistLabelState.value
     override var showPlaylistPicker by mutableStateOf(false)
     var playlistPillBounds by mutableStateOf<Rect?>(null)
@@ -70,7 +90,7 @@ internal class ShellOverlayState(
 
     /** The host's Back winner; its handler is enabled exactly when there is one. */
     val backAction: BackAction?
-        get() = hostBackAction(playerMode.value, showAvatarPicker, showPlaylistPicker, showExit)
+        get() = hostBackAction(playerMode, showAvatarPicker, showPlaylistPicker, showExit)
 
     override val isHostOverlayActive: Boolean get() = backAction != null
 
