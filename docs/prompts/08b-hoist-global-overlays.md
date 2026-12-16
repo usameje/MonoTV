@@ -267,38 +267,33 @@ The six content ViewModels are **not** in `ShellHostScope`: they are Activity-sc
 
 #### Exact Shell Interface
 
+As built in Stage 1 (members are added when something uses them):
+
 ```kotlin
-internal data class ShellNavigationHooks(
-    val onFocusChrome: () -> Unit,
-    val onShortcutSectionSelected: (MainSection) -> Unit = {},
-    val isChromeFocused: () -> Boolean,
-    // Stage 1: the shell's root key handlers, applied by the host's root Box so they also cover
-    // the overlays that moved out of the shell (the update card above all).
-    val onPreviewKey: (KeyEvent) -> Boolean,
-    val onKey: (KeyEvent) -> Boolean,
+internal class ShellNavigationHooks(
+    val onPreviewKey: (KeyEvent) -> Boolean,   // the shell's root key handlers, applied by the host's
+    val onKey: (KeyEvent) -> Boolean,          // root Box so they also cover the hoisted overlays
     val onRemoteShortcut: (RemoteShortcutAction) -> Unit,
-    // Stage 1 only, until playback moves (commit 11).
-    val exitPlayer: () -> Unit,
-    val isMultiviewOpen: () -> Boolean,
+    val onClosePlayer: () -> Unit,             // temporary, until playback moves (commit 11)
 )
 
-@Stable
 internal interface ShellHostScope {
-    val playerMode: PlayerMode
-    val zapSource: MainSection?
     val isHostOverlayActive: Boolean
+    val showExit: Boolean
+    val showAvatarPicker: Boolean
+    val showPlaylistPicker: Boolean
     val playlistLabel: String
     fun openExitDialog()
     fun openAvatarPicker()
     fun openPlaylistPicker()
     fun updatePlaylistPillBounds(bounds: Rect)
     fun showToast(message: String)
+    fun showGuideMatchToast(message: String, durationMs: Long)
     fun registerNavigationHooks(hooks: () -> ShellNavigationHooks): () -> Unit  // returns unregister
-    // Added in Stage 2 with the code they belong to: openFullscreen, openAudioHud, exitPlayer,
-    // dockPlayer, enterNowPlaying, continueLastWatched, restoreFocus handling, nowPlayingRail,
-    // audioBarContent, shellContentFocus.
 }
 ```
+
+Stage 2 adds what belongs to the code it moves: `openFullscreen`, `openAudioHud`, `exitPlayer`, `dockPlayer`, `enterNowPlaying`, `continueLastWatched`, restore-focus handling, `nowPlayingRail`, `audioBarContent`, `shellContentFocus`, and the chrome hooks `onFocusChrome`, `onShortcutSectionSelected`, `isChromeFocused`.
 
 Hook rules: the hooks always call the latest lambdas; they are unregistered on dispose; the host treats "not registered yet" as a no-op (keys not consumed); startup actions and deep links must not run before registration (they stay in the shell until Stage 2).
 
@@ -346,6 +341,14 @@ Run `./gradlew assembleDebug testDebugUnitTest lintDebug` inside `tv/` after **e
 5. Playlist menu.
 6. Global modal hosts.
 7. Update dialog/toast and in-app toasts. `SyncStatusPill` stays in the shell for now: moved early, it would draw above the player layers.
+
+**Stage 1 status: done** on `refactor/08b-overlay-host`; not yet checked on a TV.
+
+Left in the shell by Stage 1, to move with their Stage 2 commit:
+- The guide-match collector (needs `multiview`, commit 9) and the `movieVm.openFailed` collector (needs `exitPlayer`, commit 11). Both already show their toast through the host.
+- `SyncStatusPill` (commit 13) and `onClosePlayer` in the hooks (remove at commit 11).
+
+`OwnTVShell` is at the JVM's 64 KB method limit: removing a composable content lambda around the root `Box` broke the build, so `ShellFrame` keeps that boundary. Expect the same when moving code in Stage 2.
 
 **STAGE 2** (only after the owner's OK)
 
