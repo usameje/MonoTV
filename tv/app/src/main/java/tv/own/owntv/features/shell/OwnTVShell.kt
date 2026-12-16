@@ -58,9 +58,6 @@ import tv.own.owntv.core.launcher.LauncherDeepLink
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
 import tv.own.owntv.core.launcher.LauncherLaunch
-import tv.own.owntv.core.update.UpdateManager
-import tv.own.owntv.features.update.UpdateDialog
-import tv.own.owntv.features.update.UpdateStatusToast
 import tv.own.owntv.features.categorylock.rememberDueReminder
 import tv.own.owntv.features.downloads.DownloadsScreen
 import tv.own.owntv.features.epg.EpgScreen
@@ -252,21 +249,6 @@ internal fun OwnTVShell(
     // "Change folder"). Two separate windows — a popup opened inside another loses the popup theme.
     var showFolderSubs by remember { mutableStateOf(false) }
     var showSubFolderPicker by remember { mutableStateOf(false) }
-    val localSubToast = tv.own.owntv.ui.components.rememberInAppToast()
-    // Metadata allowance: tell the user ONCE per app start that their daily share of the shared
-    // metadata service is gone, rather than letting posters and plots quietly stop appearing. Lives in
-    // the shell because it can happen on any screen, and the shell is the one toast that is always
-    // composed. `remember` (not rememberSaveable) is the once-per-launch scope we want.
-    val metadataBudget = koinInject<tv.own.owntv.core.metadata.MetadataBudget>()
-    val budgetRefusedAt by metadataBudget.refusedAt.collectAsStateWithLifecycle()
-    var budgetNoticeShown by remember { mutableStateOf(false) }
-    val budgetNotice = androidx.compose.ui.res.stringResource(tv.own.owntv.R.string.settings_metadata_limit_reached)
-    LaunchedEffect(budgetRefusedAt) {
-        if (budgetRefusedAt > 0L && !budgetNoticeShown) {
-            budgetNoticeShown = true
-            localSubToast.show(budgetNotice)
-        }
-    }
     val mpvEngine = remember(player) { tv.own.owntv.player.MpvPlaybackEngine(player) }
     // Audio focus + MediaSession. This is the only place that knows which engine currently owns
     // the speaker, so it hands that engine over and takes it back when the player closes.
@@ -557,7 +539,7 @@ internal fun OwnTVShell(
                     playerMode = PlayerMode.FULLSCREEN
                 } else {
                     onSelectSection(MainSection.HOME)
-                    localSubToast.show(startupChannelUnavailable)
+                    host.showToast(startupChannelUnavailable)
                 }
             }
             tv.own.owntv.core.settings.StartupMode.HOME -> Unit
@@ -859,7 +841,7 @@ internal fun OwnTVShell(
         target?.let { (name, wasFavorite, toggle) ->
             toggle()
             val said = if (wasFavorite) R.string.content_favourite_removed_named else R.string.content_favourite_added_named
-            localSubToast.show(shortcutRes.getString(said, tv.own.owntv.core.live.ProviderTags.parse(name).name))
+            host.showToast(shortcutRes.getString(said, tv.own.owntv.core.live.ProviderTags.parse(name).name))
         }
     }
     val recordOrDownloadByShortcut: () -> Unit = {
@@ -870,11 +852,11 @@ internal fun OwnTVShell(
                     val name = tv.own.owntv.core.live.ProviderTags.parse(ch.name).name
                     when (val r = liveVm.toggleRecordingNow(ch)) {
                         tv.own.owntv.features.live.LiveViewModel.RecordToggle.Started ->
-                            localSubToast.show(shortcutRes.getString(R.string.recording_pill_line, name))
+                            host.showToast(shortcutRes.getString(R.string.recording_pill_line, name))
                         tv.own.owntv.features.live.LiveViewModel.RecordToggle.Stopped ->
-                            localSubToast.show(shortcutRes.getString(R.string.recording_stopped_named, name))
+                            host.showToast(shortcutRes.getString(R.string.recording_stopped_named, name))
                         is tv.own.owntv.features.live.LiveViewModel.RecordToggle.Refused ->
-                            localSubToast.show(r.grant.displayText(shortcutRes))
+                            host.showToast(r.grant.displayText(shortcutRes))
                         tv.own.owntv.features.live.LiveViewModel.RecordToggle.Failed -> Unit
                     }
                 }
@@ -883,7 +865,7 @@ internal fun OwnTVShell(
                 scope.launch {
                     if (!resumeSettings.activeDownloadsAllowed.first()) return@launch
                     movieVm.download(m)
-                    localSubToast.show(shortcutRes.getString(R.string.sync_status_download, m.name))
+                    host.showToast(shortcutRes.getString(R.string.sync_status_download, m.name))
                 }
             }
             // In the player, the episode on screen; in the list, the show — which asks first, saying how
@@ -893,7 +875,7 @@ internal fun OwnTVShell(
                 if (full) {
                     seriesVm.playingEpisode()?.let { ep ->
                         seriesVm.downloadEpisode(ep)
-                        localSubToast.show(shortcutRes.getString(R.string.sync_status_download, ep.name.ifBlank { playingSeries?.name.orEmpty() }))
+                        host.showToast(shortcutRes.getString(R.string.sync_status_download, ep.name.ifBlank { playingSeries?.name.orEmpty() }))
                     }
                 } else {
                     seriesVm.selectedSeries.value?.let { seriesVm.askBulkDownload(it, null) }
@@ -2060,7 +2042,7 @@ internal fun OwnTVShell(
                             scope.launch {
                                 runCatching { subtitleController.applyLocal(file) }
                                     .onFailure { e ->
-                                        localSubToast.show(e.message ?: subtitleLoadFailed)
+                                        host.showToast(e.message ?: subtitleLoadFailed)
                                     }
                             }
                         },
@@ -2070,7 +2052,7 @@ internal fun OwnTVShell(
                 if (showFolderSubs) {
                     tv.own.owntv.features.subtitles.FolderSubtitleScreen(
                         onChangeFolder = { showFolderSubs = false; showSubFolderPicker = true },
-                        onFailed = { localSubToast.show(subtitleLoadFailed) },
+                        onFailed = { host.showToast(subtitleLoadFailed) },
                         onDismiss = { showFolderSubs = false },
                     )
                 }
@@ -2105,7 +2087,7 @@ internal fun OwnTVShell(
                     when (reminderMode) {
                         tv.own.owntv.core.settings.SettingsRepository.ReminderMode.SWITCH -> watchReminder(r)
                         tv.own.owntv.core.settings.SettingsRepository.ReminderMode.NOTIFY -> {
-                            reminderText?.let(localSubToast::show)
+                            reminderText?.let(host::showToast)
                             reminderManager.dismiss(r.id)
                         }
                         tv.own.owntv.core.settings.SettingsRepository.ReminderMode.ASK -> Unit
@@ -2210,7 +2192,6 @@ internal fun OwnTVShell(
     // Guide to come back — but finishing off the Guide said nothing at all. Say how it went, here
     // because this layer is on screen everywhere, the player included. Not on the Guide itself:
     // there the line beside the button, or the review window, already says it.
-    val epgMatchToast = tv.own.owntv.ui.components.rememberInAppToast()
     val shellLiveView by liveVm.liveView.collectAsStateWithLifecycle()
     val guideOnScreen = isGuideOnScreen(
         playerMode, multiviewOpen = multiview != null, selectedSection,
@@ -2224,21 +2205,11 @@ internal fun OwnTVShell(
     finishedMatch?.let { summary ->
         val text = tv.own.owntv.features.epg.epgMatchSummaryText(summary)
         LaunchedEffect(summary) {
-            epgMatchToast.show(text, durationMs = EPG_MATCH_TOAST_MS)
+            host.showGuideMatchToast(text, durationMs = EPG_MATCH_TOAST_MS)
             finishedMatch = null
         }
     }
-    tv.own.owntv.ui.components.InAppToast(epgMatchToast)
 
-    // The shell's own notices — subtitle loads, a refused recording, the remote's Favorite and Record
-    // keys, a film or catch-up that could not be opened — on this layer, which is on screen everywhere,
-    // the player included. Drawn inside the full-screen player, they were lost on every other screen.
-    // A catch-up pick that could not be resolved. Raised from Live TV wherever an archive URL comes
-    // back null — "Watch from start", "Go back to…" and the external hand-off.
-    val catchupUnavailable = stringResource(R.string.content_epg_catchup_unavailable)
-    LaunchedEffect(liveVm) {
-        liveVm.catchupUnavailable.collect { localSubToast.show(catchupUnavailable) }
-    }
     // A film whose playable link the portal would not give: said, not a silent no-op. The full-screen
     // player was opened before the link was asked for and was never handed the film, so it still shows
     // the previous film's title, length and error — and Retry would play that film. Close it.
@@ -2246,46 +2217,10 @@ internal fun OwnTVShell(
     LaunchedEffect(movieVm) {
         movieVm.openFailed.collect {
             if (playerMode == PlayerMode.FULLSCREEN) exitPlayer()
-            localSubToast.show(filmOpenFailed)
+            host.showToast(filmOpenFailed)
         }
     }
-    tv.own.owntv.ui.components.InAppToast(localSubToast)
 
-    // Automatic update check (GitHub Releases) shortly after launch, once per session: a small
-        // top-right status card shows "Checking… / up to date" (auto-hides) or stays with
-        // Update now / Later when a release is newer. Hidden while in Settings (its manual
-        // "Check for updates" dialog drives the same state machine) and during playback.
-        val updateManager = koinInject<UpdateManager>()
-        var showStartupToast by remember { mutableStateOf(false) }
-        var showChangelog by remember { mutableStateOf(false) }
-        val settingsRepo = koinInject<tv.own.owntv.core.settings.SettingsRepository>()
-        val updateCheckOnStart by settingsRepo.updateCheckOnStart.collectAsStateWithLifecycle(initialValue = false)
-        LaunchedEffect(updateCheckOnStart) {
-            // Once per launch: a rebuilt shell must not bring the "latest version" card back.
-            if (updateCheckOnStart && !showStartupToast && !shellVm.startupUpdateCheckDone) {
-                kotlinx.coroutines.delay(5_000)
-                shellVm.startupUpdateCheckDone = true
-                showStartupToast = true
-                updateManager.check()
-            }
-        }
-        if (showChangelog) {
-            // Full "What's New" changelog (same dialog the manual Settings check uses), shown when
-            // the startup card's "What's New" is pressed. No re-check — the release is already loaded.
-            val dismissChangelog: () -> Unit = {
-                showChangelog = false
-                showStartupToast = false
-                updateManager.reset()
-            }
-            UpdateDialog(onDismiss = dismissChangelog, checkOnOpen = false)
-        } else if (showStartupToast && selectedSection != MainSection.SETTINGS && playerMode == PlayerMode.NONE) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
-                UpdateStatusToast(
-                    onDone = { showStartupToast = false; updateManager.reset() },
-                    onViewChangelog = { showChangelog = true },
-                )
-            }
-        }
     }
     }
 }

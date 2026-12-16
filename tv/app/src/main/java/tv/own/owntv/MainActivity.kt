@@ -472,6 +472,7 @@ open class MainActivity : ComponentActivity() {
                                 modifier = Modifier.fillMaxSize(),
                             )
                             shellReady -> tv.own.owntv.features.shell.host.ShellOverlayHost(
+                                selectedSection = selectedSection,
                                 weatherInfo = weather,
                                 weatherFahrenheit = weatherFahrenheit,
                                 onExitApp = { finish() },

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -12,31 +13,41 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.metadata.MetadataBudget
+import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.settings.RemoteShortcutBindings
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.core.update.UpdateManager
 import tv.own.owntv.core.weather.WeatherInfo
 import tv.own.owntv.features.downloads.DownloadDestinationDialogs
 import tv.own.owntv.features.downloads.DownloadWatchPrompt
+import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.profiles.ProfilePictureChooser
 import tv.own.owntv.features.settings.TheIntroDbCheckHost
 import tv.own.owntv.features.settings.lock.MenuChangeGateHost
 import tv.own.owntv.features.shell.LocalShowChannelNumbers
+import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.features.shell.components.AvatarPickerDialog
 import tv.own.owntv.features.shell.components.ExitDialog
 import tv.own.owntv.features.shell.components.IncompleteRestoreDialog
 import tv.own.owntv.features.shell.components.LocalClockWeather
 import tv.own.owntv.features.shell.components.StagePlaylistMenu
+import tv.own.owntv.features.update.UpdateDialog
+import tv.own.owntv.features.update.UpdateStatusToast
+import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.LocalRemoteShortcuts
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.RemoteShortcutEnvironment
@@ -46,6 +57,8 @@ import tv.own.owntv.ui.components.RemoteShortcutEnvironment
  * shell; it registers its [ShellNavigationHooks] on the [ShellHostScope] it is given.
  *
  * Everything passed in is owned by the caller; the host keeps no copy.
+ * [selectedSection]: owned by the caller (its ShellViewModel). Only read here, to keep the update card
+ * off Settings; the shell changes it through its own onSelectSection.
  * [onExitApp]: what confirming the exit dialog does.
  * [avatarId], [avatarPath], [onSetAvatar], [onSetCustomAvatar], [onClearCustomAvatar]: the active
  * profile's picture, for the avatar dialogs; a blank path means no picture of its own.
@@ -55,6 +68,7 @@ import tv.own.owntv.ui.components.RemoteShortcutEnvironment
  */
 @Composable
 internal fun ShellOverlayHost(
+    selectedSection: MainSection,
     weatherInfo: WeatherInfo?,
     weatherFahrenheit: Boolean,
     onExitApp: () -> Unit,
@@ -109,6 +123,21 @@ internal fun ShellOverlayHost(
     // A one-stream playlist that a download was using: core paused the download; this asks what next.
     DownloadWatchPrompt(onClosePlayer = { state.hooks?.onClosePlayer?.invoke() })
 
+    // Metadata allowance: tell the user ONCE per app start that their daily share of the shared
+    // metadata service is gone, rather than letting posters and plots quietly stop appearing. Lives in
+    // the host because it can happen on any screen, and this is the one toast that is always
+    // composed. `remember` (not rememberSaveable) is the once-per-launch scope we want.
+    val metadataBudget = koinInject<MetadataBudget>()
+    val budgetRefusedAt by metadataBudget.refusedAt.collectAsStateWithLifecycle()
+    var budgetNoticeShown by remember { mutableStateOf(false) }
+    val budgetNotice = stringResource(R.string.settings_metadata_limit_reached)
+    LaunchedEffect(budgetRefusedAt) {
+        if (budgetRefusedAt > 0L && !budgetNoticeShown) {
+            budgetNoticeShown = true
+            state.showToast(budgetNotice)
+        }
+    }
+
     CompositionLocalProvider(
         LocalRemoteShortcuts provides remoteShortcutEnvironment,
         LocalShowChannelNumbers provides directTuneEnabled,
@@ -160,6 +189,20 @@ internal fun ShellOverlayHost(
                 }
             }
 
+            InAppToast(state.guideMatchToast)
+
+            // The shell's own notices — subtitle loads, a refused recording, the remote's Favorite and Record
+            // keys, a film or catch-up that could not be opened — on this layer, which is on screen everywhere,
+            // the player included. Drawn inside the full-screen player, they were lost on every other screen.
+            // A catch-up pick that could not be resolved. Raised from Live TV wherever an archive URL comes
+            // back null — "Watch from start", "Go back to…" and the external hand-off.
+            val liveVm = koinViewModel<LiveViewModel>()
+            val catchupUnavailable = stringResource(R.string.content_epg_catchup_unavailable)
+            LaunchedEffect(liveVm) {
+                liveVm.catchupUnavailable.collect { state.showToast(catchupUnavailable) }
+            }
+            InAppToast(state.toast)
+
             // Interrupted restore: the marker outlives the process, so if it's still set at launch
             // the last restore didn't complete. Acknowledging clears it.
             // The marker as this launch found it, not live: every local auto-sync import sets and clears it too.
@@ -174,6 +217,41 @@ internal fun ShellOverlayHost(
                     description = description,
                     onDismiss = dismissRestoreNotice,
                 )
+            }
+
+            // Automatic update check (GitHub Releases) shortly after launch, once per session: a small
+            // top-right status card shows "Checking… / up to date" (auto-hides) or stays with
+            // Update now / Later when a release is newer. Hidden while in Settings (its manual
+            // "Check for updates" dialog drives the same state machine) and during playback.
+            val updateManager = koinInject<UpdateManager>()
+            var showStartupToast by remember { mutableStateOf(false) }
+            var showChangelog by remember { mutableStateOf(false) }
+            val updateCheckOnStart by settingsRepo.updateCheckOnStart.collectAsStateWithLifecycle(initialValue = false)
+            LaunchedEffect(updateCheckOnStart) {
+                // Once per launch: a rebuilt shell must not bring the "latest version" card back.
+                if (updateCheckOnStart && !showStartupToast && !shellVm.startupUpdateCheckDone) {
+                    delay(5_000)
+                    shellVm.startupUpdateCheckDone = true
+                    showStartupToast = true
+                    updateManager.check()
+                }
+            }
+            if (showChangelog) {
+                // Full "What's New" changelog (same dialog the manual Settings check uses), shown when
+                // the startup card's "What's New" is pressed. No re-check — the release is already loaded.
+                val dismissChangelog: () -> Unit = {
+                    showChangelog = false
+                    showStartupToast = false
+                    updateManager.reset()
+                }
+                UpdateDialog(onDismiss = dismissChangelog, checkOnOpen = false)
+            } else if (showStartupToast && selectedSection != MainSection.SETTINGS && shellVm.playerMode.value == PlayerMode.NONE) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
+                    UpdateStatusToast(
+                        onDone = { showStartupToast = false; updateManager.reset() },
+                        onViewChangelog = { showChangelog = true },
+                    )
+                }
             }
         }
     }

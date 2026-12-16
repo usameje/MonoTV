@@ -11,6 +11,7 @@ import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.settings.RemoteShortcutAction
 import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.player.MediaKind
+import tv.own.owntv.ui.components.InAppToastState
 
 /**
  * What the shell under [ShellOverlayHost] lends the host: its root key handlers, which the host applies
@@ -41,6 +42,12 @@ internal interface ShellHostScope {
 
     /** Where the shell's playlist pill is on screen, so the menu can redraw it above its scrim. */
     fun updatePlaylistPillBounds(bounds: Rect)
+
+    /** The shell's short notice at the bottom of the screen, above every shell and the player. */
+    fun showToast(message: String)
+
+    /** The guide auto-match summary. A toast of its own, so it can stay up longer than [showToast]'s. */
+    fun showGuideMatchToast(message: String, durationMs: Long)
 
     /** [hooks] is asked on every use, so it must return the latest ones. Returns the call that unregisters. */
     fun registerNavigationHooks(hooks: () -> ShellNavigationHooks): () -> Unit
@@ -82,6 +89,13 @@ internal class ShellOverlayState(
     override fun updatePlaylistPillBounds(bounds: Rect) {
         playlistPillBounds = bounds
     }
+
+    val toast = InAppToastState()
+    val guideMatchToast = InAppToastState()
+
+    override fun showToast(message: String) = toast.show(message)
+
+    override fun showGuideMatchToast(message: String, durationMs: Long) = guideMatchToast.show(message, durationMs)
 
     private var hooksProvider by mutableStateOf<(() -> ShellNavigationHooks)?>(null)
 
