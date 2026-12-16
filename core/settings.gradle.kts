@@ -16,6 +16,10 @@ plugins {
 }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    // One catalog for all four builds, at the repo root.
+    versionCatalogs {
+        create("libs") { from(files("../gradle/libs.versions.toml")) }
+    }
     repositories {
         // A libmpv built on this PC (OwnTV_libmpv's buildscripts/wsl_build.sh), only while
         // the build command carries -Powntv.libmpvLocalRepo=<folder> (never a file) — :player-core then asks for
