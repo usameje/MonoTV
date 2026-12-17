@@ -95,7 +95,7 @@ class Migration58To59Test {
 
             val version = ProviderCatalogMetadataParser.NORM_VERSION.toLong()
             BundledSQLiteDriver().open(context.getDatabasePath(DB_NAME).absolutePath).use { sqlite ->
-                assertEquals(version, sqlite.count("SELECT normVersion FROM movies WHERE id = 20 AND canonicalTitle = 'Dune Part Two' AND parsedYear = 2024 AND qualityRank = 4"))
+                assertEquals(version, sqlite.count("SELECT normVersion FROM movies WHERE id = 20 AND canonicalTitle = 'Dune: Part Two' AND parsedYear = 2024 AND qualityRank = 4"))
                 assertEquals(version, sqlite.count("SELECT normVersion FROM series WHERE id = 30 AND titleSignature != ''"))
                 assertEquals("name and raw columns untouched", 77L, sqlite.count("SELECT contentHash FROM movies WHERE id = 20"))
                 assertEquals(1L, sqlite.count("SELECT COUNT(*) FROM movies WHERE id IN (SELECT rowid FROM movies_fts WHERE movies_fts MATCH 'dune*')"))
