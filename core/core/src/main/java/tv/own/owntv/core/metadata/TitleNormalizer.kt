@@ -4,6 +4,10 @@ package tv.own.owntv.core.metadata
  * Cleans messy IPTV VOD titles into a searchable query + an extracted year. Providers ship
  * titles like `EN| The Movie Name (2021) [HD] (MULTI-SUB)` — prefixes, quality tags, country flags and
  * embedded years all confuse a TMDB search. This strips the noise; the shared matcher then searches TMDB.
+ * [parse] also reports what the tags said (language, dubbed or subtitled), so nobody reads them twice.
+ *
+ * The tag lists live in [TitleTags]. Display text stays as the provider wrote it (Arabic and Latin
+ * alike); folding for comparison is [NameKey]'s job and never shows.
  *
  * Pure and stateless so it's trivially unit-testable.
  */
@@ -11,10 +15,23 @@ object TitleNormalizer {
 
     data class Normalized(val query: String, val year: Int?)
 
-    // Leading provider/language tag ending in a pipe or colon, e.g. "EN|", "4K|", "AR:", "VIP:",
-    // or hyphenated compound tags like "AR-ST:", "AR-EG:", "4K-AR:".
-    // Applied repeatedly to peel stacked tags ("EN| 4K| Movie" → "Movie").
-    private val PIPE_TAG = Regex("""^\s*[A-Z0-9+]{1,8}(?:-[A-Z0-9+]{1,8}){0,2}\s*[|:]\s*""")
+    /** Everything the tags of a raw title say. [audioKind] is `DUBBED`, `SUBTITLED` or null (unknown). */
+    data class Parsed(
+        val title: String,
+        val year: Int?,
+        val language: String?,
+        val audioKind: String?,
+        val subtitleLang: String?,
+    )
+
+    // Leading provider/language tag between pipes or ending in a colon: "EN|", "|EN|", "4K|", "AR-ST:",
+    // "4K-OSN+:". Hyphenated compounds hold up to three parts. Applied repeatedly to peel stacked tags.
+    private const val TAG = "[A-Z0-9+]{1,8}(?:-[A-Z0-9+]{1,8}){0,2}"
+    private val PIPE_TAG = Regex("""^\s*\|?\s*($TAG)\s*\|\s*""")
+    private val COLON_TAG = Regex("""^\s*($TAG)\s*:\s*""")
+
+    // A language code joined to the title by an underscore or dash: "EN_Movie", "DE-Matrix". Never IT/NO/UK….
+    private val JOINED_CODE = Regex("""^\s*(${TitleTags.UNAMBIGUOUS_PATTERN})\s*[_-](?=[\p{L}\p{N}])""")
 
     // Leading provider/quality prefix that ends at a " - " separator, e.g. "4K-OSN+ - Title",
     // "VIP - 4K - Title", "OSN - Title". The captured prefix is all uppercase/digits/+/-, so a normal
@@ -23,18 +40,20 @@ object TitleNormalizer {
     // provider-ish: it contains a digit or '+', OR it is a single token (see [stripDashPrefix]).
     private val DASH_PREFIX = Regex("""^\s*([0-9A-Z][0-9A-Z+\-]*(?:\s+[0-9A-Z+\-]+)*)\s+-\s+""")
 
-    // Bracketed / parenthesised tags: [HD], (MULTI-SUB), {1080p}. Years in parens are handled separately.
+    // A language code in brackets or between pipes anywhere: "[FR]", "(EN)", "|AR|". The ambiguous codes
+    // (IT, NO, UK…) count only in capitals.
+    private val EXPLICIT_LANGUAGE = Regex("""(?i)[|\[({]\s*(${TitleTags.LANGUAGE_CODES})\s*[|\])}]""")
+
+    // Bracketed / parenthesised tags: [HD], (MULTI-SUB), {1080p}.
     private val BRACKET_TAG = Regex("""[\[{(][^\[\]{}()]*[\]})]""")
 
-    // Standalone quality / release markers anywhere in the title.
-    private val QUALITY_MARKER = Regex(
-        "(?i)\\b(4k|uhd|fhd|hd|sd|hevc|h\\.?265|h\\.?264|x265|x264|hdr10?\\+?|dolby|atmos|" +
-            "multi[- ]?sub|multisub|dual[- ]?audio|remux|web[- ]?dl|webrip|bluray|bdrip|dvdrip|hdrip|" +
-            "imax|extended|uncut|remastered|vip|" +
-            "vostfr|vost|vf|subbed|dubbed|dublado|legendado|castellano|truefrench|hdlight|" +
-            // [257]\.1 needs the literal dot so "Area 51" / "Formula 51" are never touched.
-            "10bit|8bit|60fps|50fps|aac|e?ac3|dts|ddp?|[257]\\.1|hdtc|hdcam|camrip)\\b"
-    )
+    // A year only counts in this shape: "(2021)" or "[1999]" — the last such group wins — or a bare
+    // 19xx/20xx at the very end ("Dune Part Two 2024", "Dune.Part.Two.2024.1080p…").
+    private val PAREN_YEAR = Regex("""[\[(]\s*((?:19|20)\d{2})\s*[\])]""")
+    private val BARE_YEAR = Regex("""^(.*?\S)[\s\-–—:,]+((?:19|20)\d{2})$""")
+
+    // The newest year a bare trailing number may be. "Blade Runner 2049" is a title, not a release year.
+    private const val LATEST_BARE_YEAR = 2030
 
     // Trailing season/episode tail on a series name: "Breaking Bad S05", "Loki Season 2",
     // "Dark Staffel 1", "Casa Temporada 3 E04". The bare "s" form must sit directly against the
@@ -44,59 +63,169 @@ object TitleNormalizer {
             "(?:\\s*(?:e|ep|episode|x)\\s*\\d{1,4})?\\s*$"
     )
 
-    // Trailing UPPERCASE language tag providers append ("Movie Name FR", "Show LAT").
-    // Case-sensitive on purpose: a title-case word like "Fr"/"Sub" is never touched, and the risky
-    // real-word codes (IT, US) are deliberately excluded.
-    private val TRAILING_LANG_TAG = Regex("""\s+(?:FR|EN|DE|ES|PT|NL|PL|TR|AR|RU|LAT|SUB|DUB|MULTI)$""")
-
     // Trailing upper-case cinema-recording tag after a dash ("Tum Mere Ho - CAM", "Film - HDTS"): a bare
-    // "CAM" is not a QUALITY_MARKER because it is a real word ("Cam", "Cam Girl"), so only the
+    // "CAM" is not a noise word because it is a real word ("Cam", "Cam Girl"), so only the
     // dash-separated, upper-case form at the very end is treated as a tag.
     private val TRAILING_RELEASE_TAG = Regex("""\s+[-–—]\s+(?:CAM|TS|HDTS|TC|PRE-?DVD)$""")
-
-    // A 4-digit year, optionally in parens/brackets: (2021), [1999], 2015.
-    private val YEAR = Regex("""[\[(]?\b(19\d{2}|20\d{2})\b[\])]?""")
 
     // Trailing junk separators/flags left after stripping.
     private val EMOJI_FLAG = Regex("""[🇦-🇿]""")
     private val MULTI_SPACE = Regex("""\s{2,}""")
     private val EDGE_JUNK = Regex("""^[\s\-–—|:._]+|[\s\-–—|:._]+$""")
+    private val RELEASE_STYLE = Regex("""^[^\s.]{2,}(?:\.[^\s.]+){2,}$""")
 
-    fun normalize(raw: String): Normalized {
-        if (raw.isBlank()) return Normalized("", null)
-        var s = raw
+    private val DASHES = charArrayOf('-', '–', '—')
 
-        // 1. Extract a year (prefer the last 4-digit year — series often carry a leading channel number).
-        val year = YEAR.findAll(s).mapNotNull { it.groupValues[1].toIntOrNull() }
-            .lastOrNull()?.takeIf { it in 1900..2099 }
+    fun normalize(raw: String, providerYear: Int? = null): Normalized =
+        parse(raw, providerYear).let { Normalized(it.title, it.year) }
 
-        // 2. Strip leading provider/language tags repeatedly: pipe/colon tags first ("EN| 4K| Movie"),
+    private class Found {
+        var language: String? = null
+        var audioKind: String? = null
+        var subtitleLang: String? = null
+
+        fun language(code: String?) { if (language == null && code != null) language = code }
+
+        fun tag(word: String) {
+            val t = TitleTags.audioTagOf(word) ?: return
+            if (audioKind == null && t.kind != null) {
+                audioKind = t.kind
+                subtitleLang = t.subtitleLang
+            }
+            language(t.language)
+        }
+    }
+
+    fun parse(raw: String, providerYear: Int? = null): Parsed {
+        if (raw.isBlank()) return Parsed("", null, null, null, null)
+        val found = Found()
+        // "Dune.Part.Two.2024.1080p" is a release name: its dots are spaces. "Dr. No" is a title.
+        val releaseStyle = '.' in raw && RELEASE_STYLE.matches(raw.trim())
+        var s = if (releaseStyle) raw.replace('.', ' ') else raw
+
+        // 1. Strip leading provider/language tags repeatedly: pipe/colon tags first ("EN| 4K| Movie"),
         //    then provider prefixes that end at a " - " separator ("4K-OSN+ - Gangs of London").
         var prev: String
-        do { prev = s; s = s.replace(PIPE_TAG, ""); s = stripDashPrefix(s) } while (s != prev)
+        do { prev = s; s = stripLeadingTags(s, found) } while (s != prev)
 
-        // 3. Remove bracketed tags, quality markers, flags, and any remaining year token.
-        s = s.replace(BRACKET_TAG, " ")
-            .replace(QUALITY_MARKER, " ")
-            .replace(YEAR, " ")
-            .replace(EMOJI_FLAG, " ")
+        // 2. A language code in brackets or between pipes: "[FR] Film", "Film (EN)".
+        if (s.any { it == '|' || it == '[' || it == '(' || it == '{' }) {
+            s = s.replace(EXPLICIT_LANGUAGE) { m ->
+                val code = m.groupValues[1]
+                if (code.uppercase() in TitleTags.AMBIGUOUS_CODES && code != code.uppercase()) {
+                    m.value
+                } else {
+                    found.language(code.uppercase())
+                    " "
+                }
+            }
+        }
 
-        // 3b. Peel trailing season/episode tails and language tags (repeatedly — "Show S01 FR"),
-        //     but never down to an empty query (a title that IS just "S01E01" stays as-is).
+        // 3. The year: the last "(YYYY)" / "[YYYY]" group, and only that group.
+        var parenYear: Int? = null
+        var parenYearText: String? = null
+        if (s.any { it == '(' || it == '[' }) {
+            PAREN_YEAR.findAll(s).lastOrNull()?.let { m ->
+                val y = m.groupValues[1].toInt()
+                parenYear = y
+                parenYearText = m.groupValues[1]
+                s = s.substring(0, m.range.first) + " " + s.substring(m.range.last + 1)
+            }
+        }
+
+        // 4. Remove bracketed tags (reading what they say first), noise markers and flags.
+        if (s.any { it == '[' || it == '{' || it == '(' }) {
+            s = s.replace(BRACKET_TAG) { m -> found.tag(m.value.substring(1, m.value.length - 1)); " " }
+        }
+        if (mayHaveNoise(s)) s = s.replace(TitleTags.NOISE) { m -> found.tag(m.value); " " }
+        if (s.any(Char::isSurrogate)) s = s.replace(EMOJI_FLAG, " ")
+
+        // 5. Peel trailing season/episode tails and language tags (repeatedly — "Show S01 FR"),
+        //    but never down to an empty query (a title that IS just "S01E01" stays as-is).
         val beforeTails = s
-        do {
-            prev = s
-            s = stripReleaseTag(s.trimEnd().replace(SEASON_EPISODE_TAIL, "").replace(TRAILING_LANG_TAG, ""))
-        } while (s != prev)
+        do { prev = s; s = peelTail(s, found) } while (s != prev)
         if (s.isBlank()) s = beforeTails
 
-        // 4. Collapse separators/whitespace and trim edge junk.
-        s = s.replace('_', ' ').replace('.', ' ')
-            .replace(MULTI_SPACE, " ")
-            .replace(EDGE_JUNK, "")
-            .trim()
+        // 6. Collapse separators/whitespace and trim edge junk.
+        s = tidy(s)
 
-        return Normalized(s, year)
+        // 7. A bare number at the end is a year only when the title keeps another word, the provider did not
+        //    give a different year, and it is not a future number ("Blade Runner 2049").
+        var year = parenYear
+        if (year == null) {
+            val m = BARE_YEAR.find(s)
+            val y = m?.groupValues?.get(2)?.toInt()
+            if (m != null && y != null && y <= LATEST_BARE_YEAR &&
+                m.groupValues[1].any(Char::isLetterOrDigit) &&
+                (providerYear == null || providerYear == y || releaseStyle)
+            ) {
+                year = y
+                s = tidy(m.groupValues[1])
+            }
+        }
+
+        // A title that was only "(2019)" keeps the number as its title.
+        if (s.isBlank() && parenYearText != null) {
+            s = parenYearText
+            year = null
+        }
+        return Parsed(s, year, found.language, found.audioKind, found.subtitleLang)
+    }
+
+    private fun tidy(text: String): String = text.replace('_', ' ')
+        .replace(MULTI_SPACE, " ")
+        .replace(EDGE_JUNK, "")
+        .trim()
+
+    private fun mayHaveNoise(s: String): Boolean = TitleTags.NOISE_FRAGMENTS.any { s.contains(it, ignoreCase = true) }
+
+    private fun stripLeadingTags(input: String, found: Found): String {
+        var s = input
+        if ('|' in s) {
+            PIPE_TAG.find(s)?.let { m ->
+                val parts = m.groupValues[1].split('-')
+                found.language(parts.firstOrNull(TitleTags::isLanguage))
+                return s.substring(m.value.length)
+            }
+        }
+        if (':' in s) {
+            COLON_TAG.find(s)?.let { m ->
+                val parts = m.groupValues[1].split('-')
+                if (TitleTags.isColonTag(parts)) {
+                    found.language(parts.firstOrNull { it in TitleTags.UNAMBIGUOUS_CODES })
+                    return s.substring(m.value.length)
+                }
+            }
+        }
+        if (s.indexOfAny(DASHES) >= 0 || '_' in s) {
+            s = stripDashPrefix(s, found)
+            JOINED_CODE.find(s)?.let { m ->
+                found.language(m.groupValues[1])
+                return s.substring(m.value.length)
+            }
+        }
+        return s
+    }
+
+    private fun peelTail(input: String, found: Found): String {
+        var s = input.trimEnd()
+        if (s.isEmpty()) return s
+        if (s.last().isDigit()) s = s.replace(SEASON_EPISODE_TAIL, "")
+        if (s.isNotEmpty() && s.last().isUpperCase()) {
+            TitleTags.TAIL_UPPER.find(s)?.let { m ->
+                val word = m.value.trim()
+                found.language(TitleTags.languageOfWord(word))
+                found.tag(word)
+                s = s.substring(0, m.range.first)
+            }
+        }
+        if (s.isNotEmpty() && s.last().isLetter()) {
+            TitleTags.TAIL_WORDS.find(s)?.let { m ->
+                found.tag(m.value)
+                s = s.substring(0, m.range.first)
+            }
+        }
+        return stripReleaseTag(s)
     }
 
     /**
@@ -107,17 +236,20 @@ object TitleNormalizer {
     private fun stripReleaseTag(s: String): String =
         if (s.indexOfAny(DASHES) < 0) s else s.replace(TRAILING_RELEASE_TAG, "")
 
-    private val DASHES = charArrayOf('-', '–', '—')
-
     /**
      * Strip one leading "PROVIDER - " prefix when it looks provider-ish. Only strips if the matched prefix
      * contains a digit or '+' (e.g. "4K-OSN+", "1080P VIP") or is a single token (e.g. "OSN", "EN") — so a
-     * genuine upper-case multi-word title like "MAD MAX - Fury Road" is preserved.
+     * genuine upper-case multi-word title like "MAD MAX - Fury Road" is preserved. A single token that is also
+     * a word ("IT - Welcome to Derry", "US - Part One") stays.
      */
-    private fun stripDashPrefix(s: String): String {
+    private fun stripDashPrefix(s: String, found: Found): String {
         val m = DASH_PREFIX.find(s) ?: return s
         val prefix = m.groupValues[1].trim()
-        val provider = prefix.any { it.isDigit() || it == '+' } || !prefix.contains(' ')
-        return if (provider) s.substring(m.value.length) else s
+        val single = !prefix.contains(' ')
+        val provider = (prefix.any(Char::isLetter) && prefix.any { it.isDigit() || it == '+' }) || prefix.contains('+') ||
+            (single && prefix.any(Char::isLetter) && TitleTags.isDashPrefixToken(prefix))
+        if (!provider) return s
+        found.language(prefix.split('-').firstOrNull { it in TitleTags.UNAMBIGUOUS_CODES })
+        return s.substring(m.value.length)
     }
 }
