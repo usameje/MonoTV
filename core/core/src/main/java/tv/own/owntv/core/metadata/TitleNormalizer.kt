@@ -77,6 +77,10 @@ object TitleNormalizer {
 
     private val DASHES = charArrayOf('-', '–', '—')
 
+    /** The cleaned title everything shares: the stored `canonicalTitle` when there is one, else the rules above. */
+    fun cleanTitle(storedCanonical: String?, raw: String): String =
+        storedCanonical?.takeIf { it.isNotBlank() } ?: normalize(raw).query.ifBlank { raw }
+
     fun normalize(raw: String, providerYear: Int? = null): Normalized =
         parse(raw, providerYear).let { Normalized(it.title, it.year) }
 

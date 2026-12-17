@@ -618,8 +618,9 @@ class MovieViewModel(
 
     suspend fun movieTmdbNamePrefill(movie: MovieEntity): TmdbNamePrefill {
         metadata.movieOverride(movie)?.let { return TmdbNamePrefill(it.title, it.year, hasOverride = true) }
-        val norm = tv.own.owntv.core.metadata.TitleNormalizer.normalize(movie.name)
-        return TmdbNamePrefill(norm.query, movie.year ?: norm.year, hasOverride = false)
+        val title = tv.own.owntv.core.metadata.TitleNormalizer.cleanTitle(movie.canonicalTitle, movie.name)
+        val year = movie.year ?: movie.parsedYear ?: tv.own.owntv.core.metadata.TitleNormalizer.normalize(movie.name).year
+        return TmdbNamePrefill(title, year, hasOverride = false)
     }
 
     /** Save the hand-typed override and force a re-resolve under the new query. */
