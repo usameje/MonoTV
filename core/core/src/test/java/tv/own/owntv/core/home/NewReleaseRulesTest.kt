@@ -119,7 +119,7 @@ class NewReleaseRulesTest {
 
         val hidden = HomeHiddenState(
             live = SectionCustomizations(),
-            movie = SectionCustomizations(hiddenItems = setOf(CustomizeKeys.movie(hiddenMovie))),
+            movie = SectionCustomizations(hiddenItems = mapOf(CustomizeKeys.movie(hiddenMovie) to hiddenMovie.name)),
             series = SectionCustomizations(hiddenCategories = setOf("20")),
             liveCats = emptySet(),
             movieCats = AdultCategoryClassifier.hiddenCategoryIds(listOf(adultCat, normalCat), emptySet(), isKidsProfile = true),
