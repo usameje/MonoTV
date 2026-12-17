@@ -1,5 +1,7 @@
 package tv.own.owntv.ui.components.mono
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.core.Animatable
 import tv.own.owntv.ui.shared.format.westernDigits
 import kotlinx.coroutines.launch
@@ -99,6 +101,8 @@ data class HeroContent(
     val details: List<String> = emptyList(),
     /** 0 to 1, for what is partly watched or on air. */
     val progress: Float? = null,
+    /** Optional title logo art (shown in place of the text title when loaded). */
+    val logo: Any? = null,
 )
 
 /** A backdrop, or the lack of one. */
@@ -211,8 +215,23 @@ private fun HeroText(content: HeroContent, titleLines: Int, descriptionLines: In
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val typography = MonoThemeTokens.typography
+    var logoFailed by remember(content.logo) { mutableStateOf(false) }
+    val logoMaxHeight = with(LocalDensity.current) { typography.title.lineHeight.toDp() } * titleLines
     Column(modifier) {
-        MonoText(content.title, style = typography.title, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
+        if (content.logo != null && !logoFailed) {
+            AsyncImage(
+                model = content.logo,
+                contentDescription = content.title,
+                contentScale = ContentScale.Fit,
+                alignment = Alignment.CenterStart,
+                onError = { logoFailed = true },
+                modifier = Modifier
+                    .fillMaxWidth(0.75f)
+                    .heightIn(max = logoMaxHeight),
+            )
+        } else {
+            MonoText(content.title, style = typography.title, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
+        }
         Spacer(Modifier.height(spacing.sm))
         MetadataLine(content)
         if (descriptionLines > 0) {

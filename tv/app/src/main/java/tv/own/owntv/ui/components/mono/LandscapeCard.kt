@@ -1,5 +1,12 @@
 package tv.own.owntv.ui.components.mono
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,6 +47,8 @@ fun LandscapeCard(
     modifier: Modifier = Modifier,
     /** The portrait artwork, for a title with no wide one. */
     poster: Any? = null,
+    /** 0 to 1, for partly watched items in Continue watching. */
+    progress: Float? = null,
     onLongClick: (() -> Unit)? = null,
 ) {
     val colors = MonoThemeTokens.colors
@@ -72,40 +81,62 @@ fun LandscapeCard(
             }
         },
     ) {
-        if (wide) {
-            AsyncImage(
-                model = image,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                onError = { imageFailed = true },
-                modifier = Modifier.fillMaxSize().clip(shape),
-            )
-        } else {
-            Row(
-                Modifier.fillMaxSize().clip(shape).background(colors.surfaceVariant),
-                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val beside = poster != null && !posterFailed
-                if (beside) {
-                    AsyncImage(
-                        model = poster,
-                        contentDescription = null,
-                        // The whole poster: never cropped.
-                        contentScale = ContentScale.Fit,
-                        onError = { posterFailed = true },
-                        modifier = Modifier.width(CardSizes.landscapeHeight * 2 / 3).fillMaxHeight(),
+        Box(Modifier.fillMaxSize().clip(shape)) {
+            if (wide) {
+                AsyncImage(
+                    model = image,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    onError = { imageFailed = true },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
+                Row(
+                    Modifier.fillMaxSize().background(colors.surfaceVariant),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val beside = poster != null && !posterFailed
+                    if (beside) {
+                        AsyncImage(
+                            model = poster,
+                            contentDescription = null,
+                            // The whole poster: never cropped.
+                            contentScale = ContentScale.Fit,
+                            onError = { posterFailed = true },
+                            modifier = Modifier.width(CardSizes.landscapeHeight * 2 / 3).fillMaxHeight(),
+                        )
+                    }
+                    MonoText(
+                        title,
+                        Modifier.weight(1f).padding(end = spacing.sm, start = if (beside) spacing.xs else spacing.sm),
+                        style = style,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = if (beside) TextAlign.Unspecified else TextAlign.Center,
                     )
                 }
-                MonoText(
-                    title,
-                    Modifier.weight(1f).padding(end = spacing.sm, start = if (beside) spacing.xs else spacing.sm),
-                    style = style,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = if (beside) TextAlign.Unspecified else TextAlign.Center,
-                )
+            }
+            if (progress != null) {
+                CardProgressBar(progress, Modifier.align(Alignment.BottomCenter))
             }
         }
     }
+}
+
+@Composable
+private fun CardProgressBar(progress: Float, modifier: Modifier = Modifier) {
+    val colors = MonoThemeTokens.colors
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(4.dp)
+            .drawBehind {
+                drawRect(colors.surfaceVariant.copy(alpha = 0.85f))
+                val done = size.width * progress.coerceIn(0f, 1f)
+                val left = if (rtl) size.width - done else 0f
+                drawRect(colors.accent, Offset(left, 0f), Size(done, size.height))
+            },
+    )
 }
