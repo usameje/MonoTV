@@ -226,6 +226,23 @@ interface MovieDao {
     @Query("SELECT COUNT(*) FROM movies WHERE sourceId = :sourceId")
     suspend fun countForSourceOnce(sourceId: Long): Int
 
+    /** Debug sample export only: random raw names with their category's name (no URLs, no source). */
+    @Query(
+        "SELECT x.name AS name, c.name AS categoryName, x.year AS year FROM movies x " +
+            "LEFT JOIN categories c ON c.id = x.categoryId ORDER BY RANDOM() LIMIT :limit",
+    )
+    suspend fun randomSample(limit: Int): List<tv.own.owntv.core.catalog.SampleNameRow>
+
+    /** Debug sample export only. */
+    @Query(
+        "SELECT COUNT(*) AS total, " +
+            "COALESCE(SUM(CASE WHEN year IS NOT NULL AND year > 0 THEN 1 ELSE 0 END), 0) AS withYear, " +
+            "COALESCE(SUM(CASE WHEN parsedYear IS NOT NULL THEN 1 ELSE 0 END), 0) AS withParsedYear, " +
+            "COALESCE(SUM(CASE WHEN providerTmdbId IS NOT NULL THEN 1 ELSE 0 END), 0) AS withTmdbId, " +
+            "COALESCE(SUM(CASE WHEN year IS NULL OR year <= 0 THEN 1 ELSE 0 END), 0) AS emptyYear FROM movies",
+    )
+    suspend fun sampleCounts(): tv.own.owntv.core.catalog.SampleCounts
+
     @Query("SELECT * FROM movies WHERE sourceId = :sourceId AND titleSignature = '' LIMIT :limit")
     suspend fun trendingMetadataBackfill(sourceId: Long, limit: Int): List<MovieEntity>
 
