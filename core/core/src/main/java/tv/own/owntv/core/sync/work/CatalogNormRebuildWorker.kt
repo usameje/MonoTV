@@ -20,6 +20,7 @@ class CatalogNormRebuildWorker(
     context: Context,
     params: WorkerParameters,
     private val rebuilder: CatalogNormRebuilder,
+    private val epgRebuilder: tv.own.owntv.core.epg.EpgNormRebuilder,
     private val syncActivity: SyncActivityTracker,
     private val scheduler: CatalogSyncScheduler,
     private val sourceDao: SourceDao,
@@ -41,6 +42,14 @@ class CatalogNormRebuildWorker(
                 Log.i(TAG, "complete changed=${outcome.rowsChanged} stamped=${outcome.rowsStamped}")
                 if (outcome.rowsChanged + outcome.rowsStamped > 0) rematchTrending()
             }
+        }
+        if (outcome is NormRebuildOutcome.Complete) {
+            val epg = runCatching { epgRebuilder.run { syncActivity.active.value.isNotEmpty() } }
+                .getOrElse {
+                    Log.w(TAG, "guide name rebuild failed — retrying later", it)
+                    return Result.retry()
+                }
+            if (epg == null) scheduler.enqueueNormRebuild(RETRY_DELAY_MINUTES, next = true)
         }
         return Result.success()
     }

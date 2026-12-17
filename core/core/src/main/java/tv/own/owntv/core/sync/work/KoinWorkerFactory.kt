@@ -69,6 +69,7 @@ class KoinWorkerFactory : WorkerFactory() {
                 koin.get(),
                 koin.get(),
                 koin.get(),
+                koin.get(),
             )
             ConnectionMeasurementWorker::class.java.name -> ConnectionMeasurementWorker(
                 appContext,
