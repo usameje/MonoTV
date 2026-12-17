@@ -39,15 +39,16 @@ object ProviderCatalogMetadataParser {
      * 2049`), colon tags only for known codes (`NCIS:` stays), `IT`/`US` as titles, Arabic/Turkish/German
      * tags, `4K-NF - Title` prefixes, dots kept in `Dr. No`, signatures from [NameKey]. 3 = Task 24c: `matchKey`,
      * `audioKind` and `subtitleLang` are stored; a bare trailing year may be at most the current year + 2.
+     * 4 = Task 24e: `titleSignature` is the [NameKey] without spaces (Arabic, Turkish and accent variants share one).
      */
-    const val NORM_VERSION = 3
+    const val NORM_VERSION = 4
 
     fun parse(rawName: String, providerYear: Int?): ProviderCatalogMetadata {
         val t = Title(rawName)
         val parsed = TitleNormalizer.parse(rawName, providerYear)
         return ProviderCatalogMetadata(
             canonicalTitle = parsed.title,
-            titleSignature = parsed.title.filter(Char::isLetterOrDigit).lowercase()
+            titleSignature = NameKey.squashed(parsed.title)
                 .ifBlank { "__unmatchable_${rawName.hashCode().toUInt().toString(16)}" },
             parsedYear = providerYear ?: parsed.year,
             language = parsed.language,

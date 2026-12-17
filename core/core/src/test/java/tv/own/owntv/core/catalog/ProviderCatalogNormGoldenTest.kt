@@ -48,21 +48,21 @@ class ProviderCatalogNormGoldenTest {
         Golden("Dark Staffel 1", "Dark", "dark", null, null, 0, null),
         Golden("AR| الجوكر (2019) مترجم", "الجوكر", "الجوكر", 2019, "AR", 0, null, "SUBTITLED", "AR"),
         Golden("AR| الجوكر مدبلج", "الجوكر", "الجوكر", null, "AR", 0, null, "DUBBED"),
-        Golden("أفاتار", "أفاتار", "أفاتار", null, null, 0, null),
+        Golden("أفاتار", "أفاتار", "افاتار", null, null, 0, null),
         Golden("افاتار", "افاتار", "افاتار", null, null, 0, null),
-        Golden("المدرسة", "المدرسة", "المدرسة", null, null, 0, null),
+        Golden("المدرسة", "المدرسة", "المدرسه", null, null, 0, null),
         Golden("المدرسه", "المدرسه", "المدرسه", null, null, 0, null),
-        Golden("الـــجوكر", "الـــجوكر", "الـــجوكر", null, null, 0, null),
+        Golden("الـــجوكر", "الـــجوكر", "الجوكر", null, null, 0, null),
         Golden("الجُوكر", "الجُوكر", "الجوكر", null, null, 0, null),
         Golden("الجوكر", "الجوكر", "الجوكر", null, null, 0, null),
         Golden("DE| Der Pate (1972) [FHD]", "Der Pate", "derpate", 1972, "DE", 3, null),
-        Golden("Fack ju Göthe 3 (2017) GERMAN", "Fack ju Göthe 3", "fackjugöthe3", 2017, "DE", 0, null),
+        Golden("Fack ju Göthe 3 (2017) GERMAN", "Fack ju Göthe 3", "fackjugothe3", 2017, "DE", 0, null),
         Golden("DE| Matrix (1999) OmU", "Matrix", "matrix", 1999, "DE", 0, null, "SUBTITLED", "DE"),
-        Golden("TR| Kış Uykusu (2014) Altyazılı", "Kış Uykusu", "kışuykusu", 2014, "TR", 0, null, "SUBTITLED", "TR"),
+        Golden("TR| Kış Uykusu (2014) Altyazılı", "Kış Uykusu", "kisuykusu", 2014, "TR", 0, null, "SUBTITLED", "TR"),
         Golden("TR| Esaretin Bedeli (1994) Türkçe Dublaj", "Esaretin Bedeli", "esaretinbedeli", 1994, "TR", 0, null, "DUBBED"),
         Golden("ISPARTA", "ISPARTA", "isparta", null, null, 0, null),
         Golden("Isparta", "Isparta", "isparta", null, null, 0, null),
-        Golden("ısparta", "ısparta", "ısparta", null, null, 0, null),
+        Golden("ısparta", "ısparta", "isparta", null, null, 0, null),
         Golden("Dr. No (1962)", "Dr. No", "drno", 1962, null, 0, null),
     )
 
@@ -98,7 +98,7 @@ class ProviderCatalogNormGoldenTest {
     }
 
     @Test
-    fun theRuleVersionIsTwo_afterTask24b() {
-        assertEquals(3, ProviderCatalogMetadataParser.NORM_VERSION)
+    fun theRuleVersionIsFour_afterTask24e() {
+        assertEquals(4, ProviderCatalogMetadataParser.NORM_VERSION)
     }
 }
