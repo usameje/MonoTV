@@ -148,7 +148,7 @@ More in **[extras/screenshots/](extras/screenshots/)**.
 
 > **Build note:** there is no `kotlin-android` plugin. AGP 9 ships its own Kotlin, but the Compose
 > compiler plugin pulls the Kotlin Gradle plugin up to the `kotlin` version in
-> `gradle/libs.versions.toml` — that is what compiles the app, so keep the Compose compiler plugin on
+> the root `gradle/libs.versions.toml` — that is what compiles the app, so keep the Compose compiler plugin on
 > exactly that version. KSP versions independently and does not have to match it.
 
 ## ⚙️ How it works

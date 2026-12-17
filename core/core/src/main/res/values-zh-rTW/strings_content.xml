@@ -9,24 +9,6 @@
     <plurals name="content_paused_items">
         <item quantity="other">已暫停 <xliff:g id="count">%1$d</xliff:g> 個項目</item>
     </plurals>
-    <string name="content_genre_action">動作</string>
-    <string name="content_genre_adult">成人</string>
-    <string name="content_genre_anime">動漫</string>
-    <string name="content_genre_comedy">喜劇</string>
-    <string name="content_genre_documentary">紀錄片</string>
-    <string name="content_genre_drama">劇情</string>
-    <string name="content_genre_entertainment">娛樂</string>
-    <string name="content_genre_horror">恐怖</string>
-    <string name="content_genre_kids">兒童</string>
-    <string name="content_genre_movies">電影</string>
-    <string name="content_genre_music">音樂</string>
-    <string name="content_genre_news">新聞</string>
-    <string name="content_genre_other">其他</string>
-    <string name="content_genre_religious">宗教</string>
-    <string name="content_genre_romance">愛情</string>
-    <string name="content_genre_scifi">科幻</string>
-    <string name="content_genre_series">影集</string>
-    <string name="content_genre_sport">體育</string>
     <string name="content_exit_owntv">要結束 MonoTV 嗎？</string>
     <string name="content_exit_confirmation">確定要關閉應用程式嗎？</string>
     <string name="content_restore_incomplete_title">還原未完成</string>

@@ -18,24 +18,6 @@
         <item quantity="many">Приостановлено <xliff:g id="count">%1$d</xliff:g> элементов</item>
         <item quantity="other">Приостановлено <xliff:g id="count">%1$d</xliff:g> элементов</item>
     </plurals>
-    <string name="content_genre_action">Боевик</string>
-    <string name="content_genre_adult">Для взрослых</string>
-    <string name="content_genre_anime">Аниме</string>
-    <string name="content_genre_comedy">Комедия</string>
-    <string name="content_genre_documentary">Документальное кино</string>
-    <string name="content_genre_drama">Драма</string>
-    <string name="content_genre_entertainment">Развлечения</string>
-    <string name="content_genre_horror">Ужасы</string>
-    <string name="content_genre_kids">Детское</string>
-    <string name="content_genre_movies">Фильмы</string>
-    <string name="content_genre_music">Музыка</string>
-    <string name="content_genre_news">Новости</string>
-    <string name="content_genre_other">Другое</string>
-    <string name="content_genre_religious">Религия</string>
-    <string name="content_genre_romance">Мелодрама</string>
-    <string name="content_genre_scifi">Фантастика</string>
-    <string name="content_genre_series">Сериалы</string>
-    <string name="content_genre_sport">Спорт</string>
     <string name="content_exit_owntv">Выйти из MonoTV?</string>
     <string name="content_exit_confirmation">Закрыть приложение?</string>
     <string name="content_restore_incomplete_title">Восстановление не завершено</string>

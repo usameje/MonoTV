@@ -19,19 +19,13 @@ import tv.own.owntv.core.database.entity.nameKeyOf
 @Dao
 interface SeriesDao {
     // --- Series ---
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertSeriesNormalized(series: List<SeriesEntity>)
-
-    suspend fun upsertSeries(series: List<SeriesEntity>) =
-        upsertSeriesNormalized(series.map(SeriesEntity::withProviderCatalogMetadata))
-
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertSeriesNormalized(series: List<SeriesEntity>)
 
     suspend fun insertSeries(series: List<SeriesEntity>) =
         insertSeriesNormalized(series.map(SeriesEntity::withProviderCatalogMetadata))
 
-    /** Like [upsertSeries] but returns the row ids — the M3U series import needs them for episodes. */
+    /** Upserts and returns the row ids — the M3U series import needs them for episodes. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertSeriesReturnIdsNormalized(series: List<SeriesEntity>): List<Long>
 

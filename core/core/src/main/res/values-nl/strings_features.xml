@@ -419,7 +419,6 @@
     <string name="sports_no_table_series">Geen stand — series wisselen elke week</string>
     <string name="sports_follow_league">Competitie volgen</string>
     <string name="sports_unfollow_league">Competitie niet meer volgen</string>
-    <string name="sports_no_matches_on">Geen wedstrijden in je sporten op <xliff:g id="day">%1$s</xliff:g></string>
     <string name="sports_nothing_on_day">Niets op deze dag</string>
     <string name="sports_nothing_in_sport"><xliff:g id="sport">%1$s</xliff:g>: niets op deze dag</string>
     <string name="sports_change_leagues_hint">Competities voeg je toe of verwijder je in Instellingen → Sport</string>
@@ -431,7 +430,6 @@
     <string name="sports_league_position">Plaats in de stand</string>
     <string name="sports_in_my_teams">In Mijn teams</string>
     <string name="sports_open_match_page">Wedstrijdpagina openen</string>
-    <string name="sports_open_team_page">Teampagina openen</string>
     <string name="sports_my_teams_leagues">De competities waarin je teams spelen</string>
     <string name="sports_tab_drivers">Coureurs</string>
     <string name="sports_tab_constructors">Constructeurs</string>
@@ -439,7 +437,6 @@
     <string name="sports_tab_rankings">Ranglijst</string>
     <string name="sports_tab_matches">Wedstrijden</string>
     <string name="sports_next_race_weekend">Volgend raceweekend</string>
-    <string name="sports_last_weekend">Afgelopen weekend</string>
     <string name="sports_session_practice_1">Vrije training 1</string>
     <string name="sports_session_practice_2">Vrije training 2</string>
     <string name="sports_session_practice_3">Vrije training 3</string>

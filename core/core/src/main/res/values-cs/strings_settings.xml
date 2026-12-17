@@ -119,13 +119,10 @@
     <string name="settings_weather">Počasí</string>
     <string name="settings_show_weather">Zobrazovat počasí</string>
     <string name="settings_show_weather_description">Zobrazit aktuální počasí v horní liště.</string>
-    <string name="settings_custom_location">Vlastní poloha</string>
-    <string name="settings_custom_location_description">Nahradit město používané pro počasí. Chcete-li použít automatické zjištění, ponechte pole prázdné. Jinak zadejte město (např. Praha) nebo souřadnice „zeměpisná šířka,délka“ (např. 50.08,14.43). To se hodí při používání VPN, kdy automatické zjištění určí město serveru.</string>
     <string name="settings_temperature_unit">Jednotka teploty</string>
     <string name="settings_temperature_description">Zobrazovat teplotu ve stupních Celsia nebo Fahrenheita.</string>
     <string name="settings_auto">Automaticky</string>
     <string name="settings_city_latlon">Město nebo zeměpisná šířka,délka</string>
-    <string name="settings_location_hint">Chcete-li použít automatické zjištění podle veřejné IP adresy, ponechte pole prázdné. Jinak zadejte město (např. Praha) nebo souřadnice „zeměpisná šířka,délka“ (např. 50.08,14.43).</string>
     <string name="settings_metadata">Metadata (TMDB)</string>
     <string name="settings_metadata_source">Zdroj metadat</string>
     <string name="settings_metadata_source_description">Zvolte, odkud se mají získávat podrobnosti o filmech a seriálech.</string>
@@ -324,9 +321,6 @@
     <string name="settings_color_picker">Výběr barvy</string>
     <string name="settings_use_color">Použít tuto barvu</string>
     <string name="settings_about_version">Verze <xliff:g id="version">%1$s</xliff:g></string>
-    <string name="settings_join_telegram">Přidejte se k nám na Telegramu</string>
-    <string name="settings_telegram_qr">QR kód skupiny na Telegramu</string>
-    <string name="settings_contributions">Příspěvky, hlášení chyb a hvězdičky jsou na GitHubu vítány.</string>
     <string name="settings_playback_error_description_full">Poslední pád aplikace a nejnovější chyby přehrávání (od nejnovějších). Při hlášení problému přiložte tyto podrobnosti.</string>
     <string name="settings_loading">Načítání…</string>
     <string name="settings_no_playback_errors">Nebyly zaznamenány žádné chyby přehrávání.</string>
@@ -504,7 +498,6 @@
     <string name="settings_open_subtitles_reset_in">Za <xliff:g id="hours">%1$d</xliff:g> h <xliff:g id="minutes">%2$d</xliff:g> min</string>
     <string name="settings_open_subtitles_description">Přihlaste se, abyste mohli vyhledávat a stahovat titulky a spravovat stažené titulky. Nastavení platí pro každý profil zvlášť a vyžaduje bezplatný účet na opensubtitles.com.</string>
     <string name="settings_open_subtitles_advanced">Pokročilé možnosti</string>
-    <string name="settings_open_subtitles_advanced_description">Použijte vlastní aplikační klíč API nebo vlastní OpenSubtitles Worker.</string>
     <string name="settings_open_subtitles_setup_title">Nastavit OpenSubtitles</string>
     <string name="settings_open_subtitles_setup_description">Přihlaste se svým účtem OpenSubtitles.</string>
     <string name="settings_open_subtitles_setup_remote">Vzdáleně</string>
@@ -514,7 +507,6 @@
     <string name="settings_open_subtitles_api_key">Aplikační klíč API pro OpenSubtitles</string>
     <string name="settings_worker_server_url">Adresa Workeru / serveru</string>
     <string name="settings_shared">Společné</string>
-    <string name="settings_open_subtitles_access_priority">Pro společný Worker MonoTV nechte obojí prázdné. Vlastní adresa Workeru má přednost před přímým klíčem API. Přihlášení k účtu zůstává specifické pro profil.</string>
     <string name="settings_remove_custom_access">Odebrat vlastní přístup</string>
     <string name="settings_preferred_audio_language">Preferovaný jazyk zvuku</string>
     <string name="settings_audio_sync">Synchronizace zvuku</string>
@@ -1149,13 +1141,6 @@
     <string name="settings_panel_width_total">Celková velikost</string>
     <string name="settings_panel_width_invalid_total">Celková velikost je <xliff:g id="total">%1$d</xliff:g>%%. Musí být 100 %% – upravte ji prosím.</string>
     <string name="settings_language_help_translate">Pomozte přeložit MonoTV do vašeho jazyka</string>
-    <string name="settings_language_contribution_description">Naskenujte QR kód nebo otevřete odkaz, zvolte libovolný dostupný jazyk a přispějte ve všech šesti překladových komponentách MonoTV.</string>
-    <string name="settings_language_contribution_qr_description">QR kód pro přehled překladatelského projektu MonoTV</string>
-    <string name="settings_language_contribution_qr_failed">QR kód se nepodařilo vygenerovat. Místo toho použijte odkaz níže.</string>
-    <string name="settings_language_contribution_copy">Kopírovat odkaz</string>
-    <string name="settings_language_contribution_copied">Odkaz zkopírován</string>
-    <string name="settings_language_contribution_open_failed">Odkaz se nepodařilo otevřít. Místo toho ho zkopírujte.</string>
-    <string name="settings_language_contribution_copy_failed">Odkaz se nepodařilo zkopírovat. Přečtěte si nebo zadejte výše uvedenou adresu URL.</string>
     <string name="settings_auto_frame_rate_warning_suffix">Na tomto televizoru se nedoporučuje: na Androidu nižším než 12 nelze frekvenci měnit plynule.</string>
     <string name="settings_auto_frame_rate_warning_title">Na tomto televizoru se nedoporučuje</string>
     <string name="settings_auto_frame_rate_warning_title_mobile">Na tomto zařízení se nedoporučuje</string>
@@ -1163,8 +1148,6 @@
     <string name="settings_auto_frame_rate_warning_description_mobile">Toto zařízení běží na Androidu <xliff:g id="android_version">%1$s</xliff:g>. Na Androidu nižším než 12 zařízení nedokáže MonoTV sdělit, které obnovovací frekvence umí plynule přepínat, takže změna frekvence může na vteřinu nebo dvě zhasnout obrazovku – někdy i vícekrát během jednoho pořadu.\n\nDoporučujeme zde nechat automatickou snímkovou frekvenci vypnutou. Pokud vaše obrazovka přepíná bez problémů, zapněte ji a uvidíte: můžete to kdykoli změnit zpět.</string>
     <string name="settings_auto_frame_rate_keep_off">Ponechat vypnuté</string>
     <string name="settings_auto_frame_rate_turn_on_anyway">Přesto zapnout</string>
-    <string name="settings_language_request_workflow">Chcete přidat jazyk, který není v seznamu? Nejprve otevřete žádost o jazyk. Správce jej zaregistruje a připraví základní soubory překladů; jakmile se objeví na Hosted Weblate, můžete začít přispívat.</string>
-    <string name="settings_language_request_new">Požádat o nový jazyk</string>
     <string name="settings_panel_width_disable_preview_title">Vypnout video živého náhledu?</string>
     <string name="settings_panel_width_disable_preview_description">Video živého náhledu je momentálně zapnuté. Skrytím panelu náhledu se video vypne a nebude možné je znovu zapnout, dokud panelu náhledu nenastavíte šířku v části Úprava šířky panelu.</string>
     <string name="settings_live_preview_panel_hidden_title">Video živého náhledu není k dispozici</string>
@@ -1377,8 +1360,6 @@
     <string name="more_about_license">GPLv3 · zdarma a open source</string>
     <string name="more_about_description">Váš vlastní přehrávač IPTV pro Android TV. Neposkytuje žádné kanály ani obsah; přidáváte vlastní legálně dostupné zdroje.</string>
     <string name="more_about_description_mobile">Váš vlastní přehrávač IPTV pro Android. Neposkytuje žádné kanály ani obsah; přidáváte vlastní legálně dostupné zdroje.</string>
-    <string name="more_about_scan">Naskenujte telefonem.</string>
-    <string name="more_about_scan_mobile">Naskenujte, nebo klepnutím otevřete</string>
     <plurals name="more_playlist_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> playlist</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> playlisty</item>
@@ -1603,7 +1584,6 @@
     <string name="settings_help_popup_size">Zvětší nebo zmenší vyskakovací okna, nabídky a dialogy jako celek. Použijte, když jsou okna stísněná nebo zakrývají příliš mnoho obrazovky.</string>
     <string name="settings_help_zoom">Změní velikost všeho na obrazovce. Větší se lépe čte z dálky, menší pojme víc obsahu. Pod 85 %% může TV boxům s malou pamětí dojít paměť.</string>
     <string name="settings_help_animations">Když je zapnuto, panely, nabídky a výběr se pohybují plynule. Vypnuto znamená, že se vše změní okamžitě.</string>
-    <string name="settings_help_weather">Ukazuje teplotu a vaše město vedle hodin. Když je automatické místo špatně — například za VPN — zadejte ho ručně a zvolte Celsia nebo Fahrenheita.</string>
     <string name="settings_help_navigation">Plovoucí: nabídka leží jako malá kapsle nad obsahem a vysune se, když se posunete doleva. Ukotvená: vždy zabírá vlastní místo. Velikost určuje, co ukazuje — od samotných ikon po počty a podrobnosti.</string>
     <string name="settings_help_live_layout">Stage ukazuje kategorie jako panel, který se vysune tlačítkem ◀, takže seznam kanálů a náhled mají místo. Samostatné nechá kategorie na obrazovce vedle seznamu.</string>
     <string name="settings_help_vod_layout">Filmový zobrazí obrázek vybraného titulu za mřížkou plakátů. Samostatné ukáže kategorie, tituly a podrobnosti vedle sebe.</string>
@@ -1664,7 +1644,6 @@
     </plurals>
     <string name="settings_title_date_time_weather">Datum, čas a počasí</string>
     <string name="settings_line_show_weather">Aktuální počasí v horní liště</string>
-    <string name="settings_line_custom_location">Prázdné = zjistit automaticky</string>
     <string name="settings_line_temperature_unit">Celsius nebo Fahrenheit</string>
     <string name="settings_clock_colors">Barvy</string>
     <string name="settings_clock_time_color">Barva času</string>

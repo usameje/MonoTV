@@ -221,9 +221,6 @@ class TmdbProvider(
         /** Direct TMDB API base (Tier 2, user's own key). */
         const val TMDB_DIRECT_BASE = "https://api.themoviedb.org"
 
-        /** Personal MonoTV caching Worker base URL injected from gradle.properties / env. */
-        fun defaultWorkerBase(): String = BuildConfig.MONOTV_TMDB_WORKER_URL.trim().trimEnd('/')
-
         internal fun resolveEndpoint(
             cfg: MetadataConfig,
             workerKey: String = BuildConfig.MONOTV_WORKER_KEY,

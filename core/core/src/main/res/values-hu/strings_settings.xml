@@ -119,13 +119,10 @@
     <string name="settings_weather">Időjárás</string>
     <string name="settings_show_weather">Időjárás megjelenítése</string>
     <string name="settings_show_weather_description">A jelenlegi időjárás megjelenítése a felső sávban.</string>
-    <string name="settings_custom_location">Egyéni helyszín</string>
-    <string name="settings_custom_location_description">Felülírja az időjáráshoz használt várost. Hagyd üresen az automatikus felismeréshez, vagy adj meg egy várost (pl. Budapest) vagy „szél,hossz” értéket (pl. 47.5,19.05). Hasznos VPN esetén, ahol az automatikus felismerés a kiszolgáló városát adja.</string>
     <string name="settings_temperature_unit">Hőmérséklet mértékegysége</string>
     <string name="settings_temperature_description">A hőmérséklet megjelenítése Celsiusban vagy Fahrenheitben.</string>
     <string name="settings_auto">Automatikus</string>
     <string name="settings_city_latlon">Város vagy szél,hossz</string>
-    <string name="settings_location_hint">Hagyd üresen a nyilvános IP-d alapján történő automatikus felismeréshez. Adj meg egy várost (pl. Budapest) vagy „szél,hossz” értéket (pl. 47.5,19.05).</string>
     <string name="settings_metadata">Metaadatok (TMDB)</string>
     <string name="settings_metadata_source">Metaadatok forrása</string>
     <string name="settings_metadata_source_description">Válaszd ki, honnan érkezzenek a Filmek és Sorozatok részletei.</string>
@@ -151,7 +148,6 @@
     <string name="settings_metadata_remote_advanced">Speciális TMDB-beállítások</string>
     <string name="settings_metadata_remote_advanced_description">Használd a saját TMDB API-kulcsodat vagy saját üzemeltetésű Workeredet a közös alapértelmezett helyett.</string>
     <string name="settings_open_subtitles_advanced">Speciális beállítások</string>
-    <string name="settings_open_subtitles_advanced_description">Használd a saját alkalmazás-API-kulcsodat vagy saját üzemeltetésű OpenSubtitles Workeredet.</string>
     <string name="settings_open_subtitles_setup_title">Az OpenSubtitles beállítása</string>
     <string name="settings_open_subtitles_setup_description">Jelentkezz be az OpenSubtitles-fiókoddal.</string>
     <string name="settings_open_subtitles_setup_remote">Távoli</string>
@@ -161,7 +157,6 @@
     <string name="settings_open_subtitles_api_key">OpenSubtitles alkalmazás-API-kulcs</string>
     <string name="settings_worker_server_url">Worker / kiszolgáló URL-je</string>
     <string name="settings_shared">Közös</string>
-    <string name="settings_open_subtitles_access_priority">Hagyd mindkettőt üresen a MonoTV közös Workeréhez. Az egyéni Worker URL elsőbbséget élvez a közvetlen API-kulccsal szemben. A fiókmenetek profilonként külön maradnak.</string>
     <string name="settings_remove_custom_access">Egyéni hozzáférés eltávolítása</string>
     <string name="settings_metadata_key_label">Kulcs</string>
     <string name="settings_metadata_server_label">Kiszolgáló</string>
@@ -372,9 +367,6 @@
     <string name="settings_color_picker">Színválasztó</string>
     <string name="settings_use_color">Ezt a színt használom</string>
     <string name="settings_about_version"><xliff:g id="version">%1$s</xliff:g> verzió</string>
-    <string name="settings_join_telegram">Csatlakozz hozzánk a Telegramon</string>
-    <string name="settings_telegram_qr">A Telegram-csoport QR-kódja</string>
-    <string name="settings_contributions">A hozzájárulásokat, hibabejelentéseket és csillagokat szívesen fogadjuk a GitHubon.</string>
     <string name="settings_playback_error_description_full">A legutóbbi összeomlás és a legfrissebb lejátszási hibák (a legújabbal kezdve). Csatold ezeket a részleteket, amikor problémát jelentesz.</string>
     <string name="settings_loading">Betöltés…</string>
     <string name="settings_no_playback_errors">Nincs rögzített lejátszási hiba.</string>
@@ -1160,15 +1152,6 @@
     <string name="settings_live_preview_panel_hidden_title">Az élő előnézeti videó nem érhető el</string>
     <string name="settings_live_preview_panel_hidden_description">Az Élő TV előnézeti panelje rejtve van. Adj neki 0%% feletti szélességet a Panelszélesség beállításánál, mielőtt bekapcsolod az előnézeti videót.</string>
     <string name="settings_language_help_translate">Segíts lefordítani a MonoTV-t a nyelvedre</string>
-    <string name="settings_language_contribution_description">Olvasd be a QR-kódot vagy nyisd meg a hivatkozást, hogy bármelyik elérhető nyelvet válaszd, és mind a hat MonoTV-fordítási komponenshez hozzájárulj.</string>
-    <string name="settings_language_request_workflow">Olyan nyelvet szeretnél hozzáadni, ami nem szerepel a listán? Először nyiss egy nyelvkérelmet. Egy karbantartó regisztrálja, és előkészíti az alapfordítási fájlokat; amint megjelenik a Hosted Weblate-en, elkezdhetsz hozzájárulni.</string>
-    <string name="settings_language_request_new">Új nyelv kérése</string>
-    <string name="settings_language_contribution_qr_description">QR-kód a MonoTV-fordítási projekt áttekintéséhez</string>
-    <string name="settings_language_contribution_qr_failed">A QR-kódot nem sikerült létrehozni. Használd helyette az alább látható hivatkozást.</string>
-    <string name="settings_language_contribution_copy">Hivatkozás másolása</string>
-    <string name="settings_language_contribution_copied">Hivatkozás másolva</string>
-    <string name="settings_language_contribution_open_failed">A hivatkozást nem sikerült megnyitni. Másold ki helyette.</string>
-    <string name="settings_language_contribution_copy_failed">A hivatkozást nem sikerült kimásolni. Olvasd le vagy írd be a fent látható URL-t.</string>
     <string name="settings_ambient_glow">Környezeti fény</string>
     <string name="settings_ambient_glow_description">Beállítás-stílusú ragyogást ad a tömör felülethez</string>
     <string name="settings_ambient_glow_dialog_description">Lágy kiemelőszín-aurát ad a nem üveges felülethez. A lassú pulzálás finoman lélegzik, ha az animációk be vannak kapcsolva.</string>
@@ -1335,8 +1318,6 @@
     <string name="more_about_license">GPLv3 · ingyenes és nyílt forráskódú</string>
     <string name="more_about_description">Saját IPTV-lejátszód Android TV-re. Nem ad csatornákat vagy tartalmat; a saját, jogszerűen elérhető forrásaidat használod.</string>
     <string name="more_about_description_mobile">Saját IPTV-lejátszód Androidra. Nem ad csatornákat vagy tartalmat; a saját, jogszerűen elérhető forrásaidat használod.</string>
-    <string name="more_about_scan">Olvasd be a telefonoddal.</string>
-    <string name="more_about_scan_mobile">Olvasd be, vagy koppints a megnyitáshoz</string>
     <plurals name="more_playlist_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> lejátszási lista</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> lejátszási lista</item>
@@ -1547,7 +1528,6 @@
     <string name="settings_help_popup_size">Egészében nagyobbra vagy kisebbre veszi az ablakokat, menüket és párbeszédablakokat. Akkor hasznos, ha zsúfoltnak tűnnek, vagy túl sokat takarnak a képernyőből.</string>
     <string name="settings_help_zoom">Mindent átméretez a képernyőn. A nagyobb messziről jobban olvasható, a kisebben több fér el. 85%% alatt a kevés memóriájú tévéboxok kifuthatnak a memóriából.</string>
     <string name="settings_help_animations">Bekapcsolva a panelek, menük és a kijelölés finoman mozognak. Kikapcsolva minden változás azonnali.</string>
-    <string name="settings_help_weather">Az óra mellett mutatja a hőmérsékletet és a települést. Ha az automatikus hely hibás — például VPN mögött —, adja meg kézzel, és válasszon Celsiust vagy Fahrenheitet.</string>
     <string name="settings_help_navigation">Lebegő: a menü kis kapszulaként pihen a tartalom fölött, és balra lépve kinyílik. Rögzített: mindig saját helyet foglal. A méret szabja meg, mennyit mutat — csak ikonoktól a számokig és részletekig.</string>
     <string name="settings_help_live_layout">A Stage a kategóriákat a ◀ gombbal beúszó panelen mutatja, így a csatornalista és az előnézet kapja a helyet. A Külön a kategóriákat a lista mellett a képernyőn tartja.</string>
     <string name="settings_help_vod_layout">A Filmes nézet a kijelölt cím képét plakátrács mögött mutatja. A Külön egymás mellett mutatja a kategóriákat, címeket és részleteket.</string>
@@ -1602,7 +1582,6 @@
     </plurals>
     <string name="settings_title_date_time_weather">Dátum, idő és időjárás</string>
     <string name="settings_line_show_weather">Aktuális időjárás a felső sávban</string>
-    <string name="settings_line_custom_location">Üres = automatikus felismerés</string>
     <string name="settings_line_temperature_unit">Celsius vagy Fahrenheit</string>
     <string name="settings_clock_colors">Színek</string>
     <string name="settings_clock_time_color">Az idő színe</string>

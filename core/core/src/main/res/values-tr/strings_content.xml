@@ -12,24 +12,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> öğe duraklatıldı</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> öğe duraklatıldı</item>
     </plurals>
-    <string name="content_genre_action">Aksiyon</string>
-    <string name="content_genre_adult">Yetişkin</string>
-    <string name="content_genre_anime">Anime</string>
-    <string name="content_genre_comedy">Komedi</string>
-    <string name="content_genre_documentary">Belgesel</string>
-    <string name="content_genre_drama">Dram</string>
-    <string name="content_genre_entertainment">Eğlence</string>
-    <string name="content_genre_horror">Korku</string>
-    <string name="content_genre_kids">Çocuk</string>
-    <string name="content_genre_movies">Filmler</string>
-    <string name="content_genre_music">Müzik</string>
-    <string name="content_genre_news">Haber</string>
-    <string name="content_genre_other">Diğer</string>
-    <string name="content_genre_religious">Dinî</string>
-    <string name="content_genre_romance">Romantik</string>
-    <string name="content_genre_scifi">Bilim Kurgu</string>
-    <string name="content_genre_series">Diziler</string>
-    <string name="content_genre_sport">Spor</string>
     <string name="content_exit_owntv">MonoTV\'den çıkılsın mı?</string>
     <string name="content_exit_confirmation">Uygulamayı kapatmak istediğinizden emin misiniz?</string>
     <string name="content_restore_incomplete_title">Bir geri yükleme tamamlanmadı</string>

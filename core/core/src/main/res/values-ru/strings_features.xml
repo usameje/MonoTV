@@ -457,7 +457,6 @@
     <string name="sports_no_table_series">Таблицы нет — серии меняются каждую неделю</string>
     <string name="sports_follow_league">Следить за лигой</string>
     <string name="sports_unfollow_league">Не следить за лигой</string>
-    <string name="sports_no_matches_on"><xliff:g id="day">%1$s</xliff:g>: в ваших видах спорта матчей нет</string>
     <string name="sports_nothing_on_day">В этот день ничего</string>
     <string name="sports_nothing_in_sport"><xliff:g id="sport">%1$s</xliff:g>: в этот день ничего</string>
     <string name="sports_change_leagues_hint">Добавить или убрать лиги можно в Настройки → Спорт</string>
@@ -469,7 +468,6 @@
     <string name="sports_league_position">Место в таблице</string>
     <string name="sports_in_my_teams">В «Моих командах»</string>
     <string name="sports_open_match_page">Открыть страницу матча</string>
-    <string name="sports_open_team_page">Открыть страницу команды</string>
     <string name="sports_my_teams_leagues">Лиги, где играют ваши команды</string>
     <string name="sports_tab_drivers">Пилоты</string>
     <string name="sports_tab_constructors">Конструкторы</string>
@@ -477,7 +475,6 @@
     <string name="sports_tab_rankings">Рейтинг</string>
     <string name="sports_tab_matches">Матчи</string>
     <string name="sports_next_race_weekend">Следующий гоночный уик-энд</string>
-    <string name="sports_last_weekend">Прошлые выходные</string>
     <string name="sports_session_practice_1">Практика 1</string>
     <string name="sports_session_practice_2">Практика 2</string>
     <string name="sports_session_practice_3">Практика 3</string>

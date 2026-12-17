@@ -18,24 +18,6 @@
         <item quantity="many">Wstrzymano pobieranie <xliff:g id="count">%1$d</xliff:g> elementów</item>
         <item quantity="other">Wstrzymano pobieranie <xliff:g id="count">%1$d</xliff:g> elementów</item>
     </plurals>
-    <string name="content_genre_action">Akcja</string>
-    <string name="content_genre_adult">Dla dorosłych</string>
-    <string name="content_genre_anime">Anime</string>
-    <string name="content_genre_comedy">Komedia</string>
-    <string name="content_genre_documentary">Dokumentalne</string>
-    <string name="content_genre_drama">Dramat</string>
-    <string name="content_genre_entertainment">Rozrywka</string>
-    <string name="content_genre_horror">Horror</string>
-    <string name="content_genre_kids">Dla dzieci</string>
-    <string name="content_genre_movies">Filmy</string>
-    <string name="content_genre_music">Muzyka</string>
-    <string name="content_genre_news">Wiadomości</string>
-    <string name="content_genre_other">Inne</string>
-    <string name="content_genre_religious">Religijne</string>
-    <string name="content_genre_romance">Romans</string>
-    <string name="content_genre_scifi">Science fiction</string>
-    <string name="content_genre_series">Seriale</string>
-    <string name="content_genre_sport">Sport</string>
     <string name="content_exit_owntv">Wyjść z MonoTV?</string>
     <string name="content_exit_confirmation">Czy na pewno chcesz zamknąć aplikację?</string>
     <string name="content_restore_incomplete_title">Przywracanie nie zostało ukończone</string>

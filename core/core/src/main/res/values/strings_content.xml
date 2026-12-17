@@ -16,42 +16,6 @@
         <item quantity="other">Paused <xliff:g id="count">%1$d</xliff:g> items</item>
     </plurals>
 
-    <!-- Translators: Genre label for Action content. Used in genre filters and category lists. -->
-    <string name="content_genre_action">Action</string>
-    <!-- Translators: Genre label for Adult content. -->
-    <string name="content_genre_adult">Adult</string>
-    <!-- Translators: Genre label for Anime content. -->
-    <string name="content_genre_anime">Anime</string>
-    <!-- Translators: Genre label for Comedy content. -->
-    <string name="content_genre_comedy">Comedy</string>
-    <!-- Translators: Genre label for Documentary content. -->
-    <string name="content_genre_documentary">Documentary</string>
-    <!-- Translators: Genre label for Drama content. -->
-    <string name="content_genre_drama">Drama</string>
-    <!-- Translators: Genre label for Entertainment content. -->
-    <string name="content_genre_entertainment">Entertainment</string>
-    <!-- Translators: Genre label for Horror content. -->
-    <string name="content_genre_horror">Horror</string>
-    <!-- Translators: Genre label for Kids content. -->
-    <string name="content_genre_kids">Kids</string>
-    <!-- Translators: Genre label for Movies content. -->
-    <string name="content_genre_movies">Movies</string>
-    <!-- Translators: Genre label for Music content. -->
-    <string name="content_genre_music">Music</string>
-    <!-- Translators: Genre label for News content. -->
-    <string name="content_genre_news">News</string>
-    <!-- Translators: Genre label for uncategorized/other content. -->
-    <string name="content_genre_other">Other</string>
-    <!-- Translators: Genre label for Religious content. -->
-    <string name="content_genre_religious">Religious</string>
-    <!-- Translators: Genre label for Romance content. -->
-    <string name="content_genre_romance">Romance</string>
-    <!-- Translators: Genre label for Science Fiction content. -->
-    <string name="content_genre_scifi">Sci-Fi</string>
-    <!-- Translators: Genre label for Series content. -->
-    <string name="content_genre_series">Series</string>
-    <!-- Translators: Genre label for Sports content. -->
-    <string name="content_genre_sport">Sport</string>
     <!-- Translators: Dialog title for the exit-confirmation dialog. -->
     <string name="content_exit_owntv">Exit MonoTV?</string>
     <!-- Translators: Body text in the exit-confirmation dialog. -->

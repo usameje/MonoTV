@@ -12,24 +12,6 @@
         <item quantity="one">বিরতিতে আছে <xliff:g id="count">%1$d</xliff:g>টি আইটেম</item>
         <item quantity="other">বিরতিতে আছে <xliff:g id="count">%1$d</xliff:g>টি আইটেম</item>
     </plurals>
-    <string name="content_genre_action">অ্যাকশন</string>
-    <string name="content_genre_adult">প্রাপ্তবয়স্ক</string>
-    <string name="content_genre_anime">অ্যানিমে</string>
-    <string name="content_genre_comedy">কমেডি</string>
-    <string name="content_genre_documentary">তথ্যচিত্র</string>
-    <string name="content_genre_drama">নাটক</string>
-    <string name="content_genre_entertainment">বিনোদন</string>
-    <string name="content_genre_horror">ভৌতিক</string>
-    <string name="content_genre_kids">শিশুদের</string>
-    <string name="content_genre_movies">সিনেমা</string>
-    <string name="content_genre_music">সংগীত</string>
-    <string name="content_genre_news">সংবাদ</string>
-    <string name="content_genre_other">অন্যান্য</string>
-    <string name="content_genre_religious">ধর্মীয়</string>
-    <string name="content_genre_romance">রোমান্স</string>
-    <string name="content_genre_scifi">বৈজ্ঞানিক কল্পকাহিনি</string>
-    <string name="content_genre_series">সিরিজ</string>
-    <string name="content_genre_sport">খেলাধুলা</string>
     <string name="content_exit_owntv">MonoTV থেকে বের হবেন?</string>
     <string name="content_exit_confirmation">আপনি কি অ্যাপটি বন্ধ করার বিষয়ে নিশ্চিত?</string>
     <string name="content_restore_incomplete_title">একটি পুনরুদ্ধার শেষ হয়নি</string>

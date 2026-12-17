@@ -12,24 +12,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> pausat objekt</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> pausade objekt</item>
     </plurals>
-    <string name="content_genre_action">Action</string>
-    <string name="content_genre_adult">Vuxet</string>
-    <string name="content_genre_anime">Anime</string>
-    <string name="content_genre_comedy">Komedi</string>
-    <string name="content_genre_documentary">Dokumentär</string>
-    <string name="content_genre_drama">Drama</string>
-    <string name="content_genre_entertainment">Underhållning</string>
-    <string name="content_genre_horror">Skräck</string>
-    <string name="content_genre_kids">Barn</string>
-    <string name="content_genre_movies">Filmer</string>
-    <string name="content_genre_music">Musik</string>
-    <string name="content_genre_news">Nyheter</string>
-    <string name="content_genre_other">Övrigt</string>
-    <string name="content_genre_religious">Religion</string>
-    <string name="content_genre_romance">Romantik</string>
-    <string name="content_genre_scifi">Science fiction</string>
-    <string name="content_genre_series">Serier</string>
-    <string name="content_genre_sport">Sport</string>
     <string name="content_exit_owntv">Avsluta MonoTV?</string>
     <string name="content_exit_confirmation">Är du säker på att du vill stänga appen?</string>
     <string name="content_restore_incomplete_title">En återställning slutfördes inte</string>

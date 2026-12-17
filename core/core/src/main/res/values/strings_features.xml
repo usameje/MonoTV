@@ -767,8 +767,6 @@
     <string name="sports_follow_league">Follow league</string>
     <!-- Translators: Menu action on a league card: remove the league from the followed leagues. -->
     <string name="sports_unfollow_league">Unfollow league</string>
-    <!-- Translators: Calendar, a day with no matches: %1$s is the day, e.g. "Thu 15 Oct". -->
-    <string name="sports_no_matches_on">No matches in your sports on <xliff:g id="day">%1$s</xliff:g></string>
     <!-- Translators: Calendar, title of a day with no matches. -->
     <string name="sports_nothing_on_day">Nothing on this day</string>
     <!-- Translators: Calendar, a day with no matches in the chosen sport. %1$s is the sport's name, e.g. "Motorsport". -->
@@ -791,8 +789,6 @@
     <string name="sports_in_my_teams">In My teams</string>
     <!-- Translators: Menu action on a match: open its match page. -->
     <string name="sports_open_match_page">Open match page</string>
-    <!-- Translators: Menu action on a team: open its team page. -->
-    <string name="sports_open_team_page">Open team page</string>
     <!-- Translators: Leagues tab with My teams chosen: what is listed, the leagues the user's teams play in. -->
     <string name="sports_my_teams_leagues">The leagues your teams play in</string>
     <!-- Translators: Motorsport tab: the drivers' championship standings. -->
@@ -807,8 +803,6 @@
     <string name="sports_tab_matches">Matches</string>
     <!-- Translators: Motorsport: heading of the next race weekend with its sessions. -->
     <string name="sports_next_race_weekend">Next race weekend</string>
-    <!-- Translators: Results list heading: the matches of last weekend, followed by its date. -->
-    <string name="sports_last_weekend">Last weekend</string>
     <!-- Translators: Motorsport session: the first free practice. -->
     <string name="sports_session_practice_1">Practice 1</string>
     <!-- Translators: Motorsport session: the second free practice. -->

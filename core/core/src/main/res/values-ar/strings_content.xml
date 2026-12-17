@@ -24,24 +24,6 @@
         <item quantity="many">تم إيقاف <xliff:g id="count">%1$d</xliff:g> عنصرًا مؤقتًا</item>
         <item quantity="other">تم إيقاف <xliff:g id="count">%1$d</xliff:g> عنصر مؤقتًا</item>
     </plurals>
-    <string name="content_genre_action">أكشن</string>
-    <string name="content_genre_adult">للبالغين</string>
-    <string name="content_genre_anime">أنمي</string>
-    <string name="content_genre_comedy">كوميديا</string>
-    <string name="content_genre_documentary">وثائقي</string>
-    <string name="content_genre_drama">دراما</string>
-    <string name="content_genre_entertainment">ترفيه</string>
-    <string name="content_genre_horror">رعب</string>
-    <string name="content_genre_kids">أطفال</string>
-    <string name="content_genre_movies">أفلام</string>
-    <string name="content_genre_music">موسيقى</string>
-    <string name="content_genre_news">أخبار</string>
-    <string name="content_genre_other">أخرى</string>
-    <string name="content_genre_religious">ديني</string>
-    <string name="content_genre_romance">رومانسي</string>
-    <string name="content_genre_scifi">خيال علمي</string>
-    <string name="content_genre_series">مسلسلات</string>
-    <string name="content_genre_sport">رياضة</string>
     <string name="content_exit_owntv">هل تريد الخروج من MonoTV؟</string>
     <string name="content_exit_confirmation">هل أنت متأكد من رغبتك في إغلاق التطبيق؟</string>
     <string name="content_restore_incomplete_title">لم تكتمل عملية الاستعادة</string>

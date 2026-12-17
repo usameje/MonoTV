@@ -12,24 +12,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> आइटम रोका गया है</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> आइटम रोके गए हैं</item>
     </plurals>
-    <string name="content_genre_action">एक्शन</string>
-    <string name="content_genre_adult">वयस्क</string>
-    <string name="content_genre_anime">ऐनिमे</string>
-    <string name="content_genre_comedy">कॉमेडी</string>
-    <string name="content_genre_documentary">डॉक्यूमेंट्री</string>
-    <string name="content_genre_drama">ड्रामा</string>
-    <string name="content_genre_entertainment">मनोरंजन</string>
-    <string name="content_genre_horror">हॉरर</string>
-    <string name="content_genre_kids">बच्चों के लिए</string>
-    <string name="content_genre_movies">फ़िल्में</string>
-    <string name="content_genre_music">संगीत</string>
-    <string name="content_genre_news">समाचार</string>
-    <string name="content_genre_other">अन्य</string>
-    <string name="content_genre_religious">धार्मिक</string>
-    <string name="content_genre_romance">रोमांस</string>
-    <string name="content_genre_scifi">विज्ञान-कथा</string>
-    <string name="content_genre_series">सीरीज़</string>
-    <string name="content_genre_sport">खेल</string>
     <string name="content_exit_owntv">MonoTV से बाहर निकलें?</string>
     <string name="content_exit_confirmation">क्या आप वाकई ऐप बंद करना चाहते हैं?</string>
     <string name="content_restore_incomplete_title">रीस्टोर पूरा नहीं हुआ</string>

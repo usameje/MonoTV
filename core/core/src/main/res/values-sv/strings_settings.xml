@@ -119,13 +119,10 @@
     <string name="settings_weather">Väder</string>
     <string name="settings_show_weather">Visa väder</string>
     <string name="settings_show_weather_description">Visa aktuellt väder i det övre fältet.</string>
-    <string name="settings_custom_location">Anpassad plats</string>
-    <string name="settings_custom_location_description">Åsidosätt staden som används för vädret. Lämna tomt för automatisk identifiering eller ange en stad (t.ex. London) eller ”lat,lon” (t.ex. 51.5,-0.12). Användbart med VPN, där automatisk identifiering anger serverns stad.</string>
     <string name="settings_temperature_unit">Temperaturenhet</string>
     <string name="settings_temperature_description">Visa temperaturen i Celsius eller Fahrenheit.</string>
     <string name="settings_auto">Automatisk</string>
     <string name="settings_city_latlon">Stad eller lat,lon</string>
-    <string name="settings_location_hint">Lämna tomt för automatisk identifiering utifrån din offentliga IP-adress. Ange en stad (t.ex. London) eller ”lat,lon” (t.ex. 51.5,-0.12).</string>
     <string name="settings_metadata">Metadata (TMDB)</string>
     <string name="settings_metadata_source">Metadatakälla</string>
     <string name="settings_metadata_source_description">Välj varifrån information om filmer och serier ska hämtas.</string>
@@ -320,9 +317,6 @@
     <string name="settings_color_picker">Färgväljare</string>
     <string name="settings_use_color">Använd den här färgen</string>
     <string name="settings_about_version">Version <xliff:g id="version">%1$s</xliff:g></string>
-    <string name="settings_join_telegram">Gå med i vår grupp på Telegram</string>
-    <string name="settings_telegram_qr">QR-kod till Telegram-gruppen</string>
-    <string name="settings_contributions">Bidrag, felrapporter och stjärnor välkomnas på GitHub.</string>
     <string name="settings_playback_error_description_full">Den senaste kraschen och de senaste uppspelningsfelen (nyaste först). Inkludera den här informationen när du rapporterar ett problem.</string>
     <string name="settings_loading">Läser in…</string>
     <string name="settings_no_playback_errors">Inga uppspelningsfel har registrerats.</string>
@@ -500,7 +494,6 @@
     <string name="settings_open_subtitles_reset_in">Om <xliff:g id="hours">%1$d</xliff:g> tim <xliff:g id="minutes">%2$d</xliff:g> min</string>
     <string name="settings_open_subtitles_description">Logga in för att söka efter och ladda ned undertexter samt hantera nedladdade undertexter. Gäller per profil. Ett kostnadsfritt konto på opensubtitles.com krävs.</string>
     <string name="settings_open_subtitles_advanced">Avancerade alternativ</string>
-    <string name="settings_open_subtitles_advanced_description">Använd din egen applikations-API-nyckel eller en egen OpenSubtitles Worker.</string>
     <string name="settings_open_subtitles_setup_title">Konfigurera OpenSubtitles</string>
     <string name="settings_open_subtitles_setup_description">Logga in med ditt OpenSubtitles-konto.</string>
     <string name="settings_open_subtitles_setup_remote">Fjärrenhet</string>
@@ -510,7 +503,6 @@
     <string name="settings_open_subtitles_api_key">OpenSubtitles applikations-API-nyckel</string>
     <string name="settings_worker_server_url">Worker-/server-URL</string>
     <string name="settings_shared">Delad</string>
-    <string name="settings_open_subtitles_access_priority">Lämna båda tomma för att använda MonoTV:s delade Worker. En egen Worker-URL har företräde framför en direkt API-nyckel. Kontosessioner är fortfarande profilspecifika.</string>
     <string name="settings_remove_custom_access">Ta bort anpassad åtkomst</string>
     <string name="settings_preferred_audio_language">Föredraget ljudspråk</string>
     <string name="settings_audio_sync">Ljudsynkronisering</string>
@@ -1111,13 +1103,6 @@
     <string name="settings_panel_width_total">Totalstorlek</string>
     <string name="settings_panel_width_invalid_total">Totalstorleken är <xliff:g id="total">%1$d</xliff:g>%%. Den måste vara 100 %% – justera.</string>
     <string name="settings_language_help_translate">Hjälp till att översätta MonoTV till ditt språk</string>
-    <string name="settings_language_contribution_description">Skanna QR-koden eller öppna länken för att välja valfritt tillgängligt språk och bidra i alla sex MonoTV-översättningskomponenter.</string>
-    <string name="settings_language_contribution_qr_description">QR-kod för översikten av MonoTV:s översättningsprojekt</string>
-    <string name="settings_language_contribution_qr_failed">QR-koden kunde inte genereras. Använd länken nedan istället.</string>
-    <string name="settings_language_contribution_copy">Kopiera länk</string>
-    <string name="settings_language_contribution_copied">Länken kopierad</string>
-    <string name="settings_language_contribution_open_failed">Länken kunde inte öppnas. Kopiera den istället.</string>
-    <string name="settings_language_contribution_copy_failed">Länken kunde inte kopieras. Läs eller skriv webbadressen ovan.</string>
     <string name="settings_auto_frame_rate_warning_suffix">Rekommenderas inte på den här TV:n: på Android-versioner lägre än 12 kan bildfrekvensen inte ändras smidigt.</string>
     <string name="settings_auto_frame_rate_warning_title">Rekommenderas inte på den här TV:n</string>
     <string name="settings_auto_frame_rate_warning_title_mobile">Rekommenderas inte på den här enheten</string>
@@ -1125,8 +1110,6 @@
     <string name="settings_auto_frame_rate_warning_description_mobile">Den här enheten kör Android <xliff:g id="android_version">%1$s</xliff:g>. På Android-versioner lägre än 12 kan enheten inte tala om för MonoTV vilka uppdateringsfrekvenser den kan växla till smidigt, så kan en ändring av bildfrekvensen göra att skärmen blir svart i en eller två sekunder — ibland mer än en gång under ett program.\n\nVi rekommenderar att du låter automatisk bildfrekvens vara av här. Om din skärm växlar utan problem kan du slå på den och se: du kan när som helst ändra tillbaka.</string>
     <string name="settings_auto_frame_rate_keep_off">Behåll av</string>
     <string name="settings_auto_frame_rate_turn_on_anyway">Slå på ändå</string>
-    <string name="settings_language_request_workflow">Vill du lägga till ett språk som inte är listat? Öppna en språkförfrågan först. En underhållare registrerar det och förbereder basöversättningsfilerna; när det dyker upp på Hosted Weblate kan du börja bidra.</string>
-    <string name="settings_language_request_new">Begär ett nytt språk</string>
     <string name="settings_panel_width_disable_preview_title">Stäng av videon i förhandsvisningen av direktsänd TV?</string>
     <string name="settings_panel_width_disable_preview_description">Videon i förhandsvisningen av direktsänd TV är på för närvarande. Om du döljer förhandsvisningspanelen stängs videon av, och den kan inte slås på igen förrän du ger förhandsvisningspanelen en bredd under Justering av panelbredd.</string>
     <string name="settings_live_preview_panel_hidden_title">Videon i förhandsvisningen av direktsänd TV är inte tillgänglig</string>
@@ -1335,8 +1318,6 @@
     <string name="more_about_license">GPLv3 · gratis och öppen källkod</string>
     <string name="more_about_description">Din egen IPTV-spelare för Android TV. Den tillhandahåller inga kanaler eller något innehåll; du lägger till dina egna lagliga källor.</string>
     <string name="more_about_description_mobile">Din egen IPTV-spelare för Android. Den tillhandahåller inga kanaler eller något innehåll; du lägger till dina egna lagliga källor.</string>
-    <string name="more_about_scan">Skanna med telefonen.</string>
-    <string name="more_about_scan_mobile">Skanna, eller tryck för att öppna</string>
     <plurals name="more_playlist_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> spellista</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> spellistor</item>
@@ -1547,7 +1528,6 @@
     <string name="settings_help_popup_size">Gör popup-fönster, menyer och dialogrutor större eller mindre som helhet. Använd det när de känns trånga eller täcker för mycket av skärmen.</string>
     <string name="settings_help_zoom">Skalar allt på skärmen. Större är lättare att läsa på avstånd; mindre får plats med mer. Under 85 %% kan tv-boxar med lite minne få slut på minne.</string>
     <string name="settings_help_animations">När det är på rör sig paneler, menyer och fokus mjukt. Av gör varje ändring omedelbar.</string>
-    <string name="settings_help_weather">Visar temperaturen och din ort bredvid klockan. Ange plats manuellt när den automatiska är fel — bakom en VPN till exempel — och välj Celsius eller Fahrenheit.</string>
     <string name="settings_help_navigation">Flytande: menyn vilar som en liten kapsel över innehållet och glider fram när du går åt vänster. Fast: den tar alltid sin egen plats. Storlek avgör hur mycket den visar, från bara ikoner till antal och detaljer.</string>
     <string name="settings_help_live_layout">Stage visar kategorierna som en panel som glider in med ◀, så att kanallistan och förhandsvisningen får platsen. Separat behåller kategorierna på skärmen bredvid listan.</string>
     <string name="settings_help_vod_layout">Film visar bilden för titeln i fokus bakom ett rutnät av affischer. Separat visar kategorier, titlar och detaljer sida vid sida.</string>
@@ -1602,7 +1582,6 @@
     </plurals>
     <string name="settings_title_date_time_weather">Datum, tid och väder</string>
     <string name="settings_line_show_weather">Aktuellt väder i det övre fältet</string>
-    <string name="settings_line_custom_location">Tomt = identifiera automatiskt</string>
     <string name="settings_line_temperature_unit">Celsius eller Fahrenheit</string>
     <string name="settings_clock_colors">Färger</string>
     <string name="settings_clock_time_color">Tidens färg</string>

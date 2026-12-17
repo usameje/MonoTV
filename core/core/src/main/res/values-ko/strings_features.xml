@@ -400,7 +400,6 @@
     <string name="sports_no_table_series">순위표 없음 — 시리즈가 매주 바뀝니다</string>
     <string name="sports_follow_league">리그 팔로우</string>
     <string name="sports_unfollow_league">리그 팔로우 취소</string>
-    <string name="sports_no_matches_on"><xliff:g id="day">%1$s</xliff:g>에는 내 종목의 경기가 없습니다</string>
     <string name="sports_nothing_on_day">이날은 일정이 없습니다</string>
     <string name="sports_nothing_in_sport">이날은 <xliff:g id="sport">%1$s</xliff:g> 일정이 없습니다</string>
     <string name="sports_change_leagues_hint">설정 → 스포츠에서 리그를 추가하거나 삭제하세요</string>
@@ -412,7 +411,6 @@
     <string name="sports_league_position">리그 순위</string>
     <string name="sports_in_my_teams">내 팀에 있음</string>
     <string name="sports_open_match_page">경기 페이지 열기</string>
-    <string name="sports_open_team_page">팀 페이지 열기</string>
     <string name="sports_my_teams_leagues">내 팀이 뛰는 리그</string>
     <string name="sports_tab_drivers">드라이버</string>
     <string name="sports_tab_constructors">컨스트럭터</string>
@@ -420,7 +418,6 @@
     <string name="sports_tab_rankings">랭킹</string>
     <string name="sports_tab_matches">경기</string>
     <string name="sports_next_race_weekend">다음 레이스 주말</string>
-    <string name="sports_last_weekend">지난 주말</string>
     <string name="sports_session_practice_1">연습 주행 1</string>
     <string name="sports_session_practice_2">연습 주행 2</string>
     <string name="sports_session_practice_3">연습 주행 3</string>

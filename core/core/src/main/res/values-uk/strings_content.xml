@@ -24,24 +24,6 @@
         <item quantity="many">Призупинено <xliff:g id="count">%1$d</xliff:g> елементів</item>
         <item quantity="other">Призупинено <xliff:g id="count">%1$d</xliff:g> елементів</item>
     </plurals>
-    <string name="content_genre_action">Бойовик</string>
-    <string name="content_genre_adult">Для дорослих</string>
-    <string name="content_genre_anime">Аніме</string>
-    <string name="content_genre_comedy">Комедія</string>
-    <string name="content_genre_documentary">Документальне</string>
-    <string name="content_genre_drama">Драма</string>
-    <string name="content_genre_entertainment">Розваги</string>
-    <string name="content_genre_horror">Жахи</string>
-    <string name="content_genre_kids">Дитяче</string>
-    <string name="content_genre_movies">Фільми</string>
-    <string name="content_genre_music">Музика</string>
-    <string name="content_genre_news">Новини</string>
-    <string name="content_genre_other">Інше</string>
-    <string name="content_genre_religious">Релігійне</string>
-    <string name="content_genre_romance">Мелодрама</string>
-    <string name="content_genre_scifi">Фантастика</string>
-    <string name="content_genre_series">Серіали</string>
-    <string name="content_genre_sport">Спорт</string>
     <string name="content_exit_owntv">Вийти з MonoTV?</string>
     <string name="content_exit_confirmation">Справді закрити застосунок?</string>
     <string name="content_restore_incomplete_title">Відновлення не завершилося</string>

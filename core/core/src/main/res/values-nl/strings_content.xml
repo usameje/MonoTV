@@ -12,24 +12,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> item gepauzeerd</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> items gepauzeerd</item>
     </plurals>
-    <string name="content_genre_action">Actie</string>
-    <string name="content_genre_adult">Volwassenen</string>
-    <string name="content_genre_anime">Anime</string>
-    <string name="content_genre_comedy">Komedie</string>
-    <string name="content_genre_documentary">Documentaire</string>
-    <string name="content_genre_drama">Drama</string>
-    <string name="content_genre_entertainment">Amusement</string>
-    <string name="content_genre_horror">Horror</string>
-    <string name="content_genre_kids">Kinderen</string>
-    <string name="content_genre_movies">Films</string>
-    <string name="content_genre_music">Muziek</string>
-    <string name="content_genre_news">Nieuws</string>
-    <string name="content_genre_other">Overig</string>
-    <string name="content_genre_religious">Religie</string>
-    <string name="content_genre_romance">Romantiek</string>
-    <string name="content_genre_scifi">Sci-Fi</string>
-    <string name="content_genre_series">Series</string>
-    <string name="content_genre_sport">Sport</string>
     <string name="content_exit_owntv">MonoTV afsluiten?</string>
     <string name="content_exit_confirmation">Weet je zeker dat je de app wilt sluiten?</string>
     <string name="content_restore_incomplete_title">Een herstelbewerking is niet voltooid</string>

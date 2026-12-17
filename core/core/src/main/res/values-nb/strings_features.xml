@@ -419,7 +419,6 @@
     <string name="sports_no_table_series">Ingen tabell — seriene skifter hver uke</string>
     <string name="sports_follow_league">Følg liga</string>
     <string name="sports_unfollow_league">Slutt å følge liga</string>
-    <string name="sports_no_matches_on">Ingen kamper i sportene dine <xliff:g id="day">%1$s</xliff:g></string>
     <string name="sports_nothing_on_day">Ingenting denne dagen</string>
     <string name="sports_nothing_in_sport"><xliff:g id="sport">%1$s</xliff:g>: ingenting denne dagen</string>
     <string name="sports_change_leagues_hint">Legg til eller fjern ligaer i Innstillinger → Sport</string>
@@ -431,7 +430,6 @@
     <string name="sports_league_position">Tabellplassering</string>
     <string name="sports_in_my_teams">I Mine lag</string>
     <string name="sports_open_match_page">Åpne kampsiden</string>
-    <string name="sports_open_team_page">Åpne lagsiden</string>
     <string name="sports_my_teams_leagues">Ligaene lagene dine spiller i</string>
     <string name="sports_tab_drivers">Førere</string>
     <string name="sports_tab_constructors">Konstruktører</string>
@@ -439,7 +437,6 @@
     <string name="sports_tab_rankings">Rangering</string>
     <string name="sports_tab_matches">Kamper</string>
     <string name="sports_next_race_weekend">Neste løpshelg</string>
-    <string name="sports_last_weekend">Sist helg</string>
     <string name="sports_session_practice_1">Trening 1</string>
     <string name="sports_session_practice_2">Trening 2</string>
     <string name="sports_session_practice_3">Trening 3</string>

@@ -419,7 +419,6 @@
     <string name="sports_no_table_series">कोई तालिका नहीं — सीरीज़ हर हफ़्ते बदलती हैं</string>
     <string name="sports_follow_league">लीग फ़ॉलो करें</string>
     <string name="sports_unfollow_league">लीग अनफ़ॉलो करें</string>
-    <string name="sports_no_matches_on"><xliff:g id="day">%1$s</xliff:g> को आपके खेलों में कोई मैच नहीं</string>
     <string name="sports_nothing_on_day">इस दिन कुछ नहीं</string>
     <string name="sports_nothing_in_sport"><xliff:g id="sport">%1$s</xliff:g>: इस दिन कुछ नहीं</string>
     <string name="sports_change_leagues_hint">सेटिंग्स → खेल में लीग जोड़ें या हटाएँ</string>
@@ -431,7 +430,6 @@
     <string name="sports_league_position">लीग में स्थान</string>
     <string name="sports_in_my_teams">मेरी टीमों में</string>
     <string name="sports_open_match_page">मैच पेज खोलें</string>
-    <string name="sports_open_team_page">टीम पेज खोलें</string>
     <string name="sports_my_teams_leagues">वे लीग जिनमें आपकी टीमें खेलती हैं</string>
     <string name="sports_tab_drivers">ड्राइवर</string>
     <string name="sports_tab_constructors">कंस्ट्रक्टर</string>
@@ -439,7 +437,6 @@
     <string name="sports_tab_rankings">रैंकिंग</string>
     <string name="sports_tab_matches">मैच</string>
     <string name="sports_next_race_weekend">अगला रेस वीकेंड</string>
-    <string name="sports_last_weekend">पिछला वीकेंड</string>
     <string name="sports_session_practice_1">प्रैक्टिस 1</string>
     <string name="sports_session_practice_2">प्रैक्टिस 2</string>
     <string name="sports_session_practice_3">प्रैक्टिस 3</string>

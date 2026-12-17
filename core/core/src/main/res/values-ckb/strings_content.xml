@@ -12,24 +12,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ئایتم ڕاگیرا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ئایتم ڕاگیران</item>
     </plurals>
-    <string name="content_genre_action">ئەکشن</string>
-    <string name="content_genre_adult">گەورەسالان</string>
-    <string name="content_genre_anime">ئەنیمێ</string>
-    <string name="content_genre_comedy">کۆمیدی</string>
-    <string name="content_genre_documentary">بەڵگەفیلم</string>
-    <string name="content_genre_drama">دراما</string>
-    <string name="content_genre_entertainment">ڕابواردن</string>
-    <string name="content_genre_horror">ترسناک</string>
-    <string name="content_genre_kids">منداڵان</string>
-    <string name="content_genre_movies">فیلمەکان</string>
-    <string name="content_genre_music">مۆسیقا</string>
-    <string name="content_genre_news">هەواڵ</string>
-    <string name="content_genre_other">هی تر</string>
-    <string name="content_genre_religious">ئاینی</string>
-    <string name="content_genre_romance">ڕۆمانسی</string>
-    <string name="content_genre_scifi">خەیاڵی زانستی</string>
-    <string name="content_genre_series">زنجیرەکان</string>
-    <string name="content_genre_sport">وەرزش</string>
     <string name="content_exit_owntv">دەرچوون لە MonoTV؟</string>
     <string name="content_exit_confirmation">دڵنیایت دەتەوێت ئەپەکە دابخەیت؟</string>
     <string name="content_restore_incomplete_title">گەڕاندنەوەیەک تەواو نەبوو</string>

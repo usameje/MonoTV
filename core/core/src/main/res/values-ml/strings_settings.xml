@@ -119,13 +119,10 @@
     <string name="settings_weather">കാലാവസ്ഥ</string>
     <string name="settings_show_weather">കാലാവസ്ഥ കാണിക്കുക</string>
     <string name="settings_show_weather_description">നിലവിലെ കാലാവസ്ഥ മുകളിലെ ബാറിൽ കാണിക്കുക.</string>
-    <string name="settings_custom_location">ഇഷ്ടാനുസൃത സ്ഥലം</string>
-    <string name="settings_custom_location_description">കാലാവസ്ഥയ്ക്കായി ഉപയോഗിക്കുന്ന നഗരം മാറ്റിനൽകുക. സ്വയം കണ്ടെത്താൻ ശൂന്യമായി വിടുക, അല്ലെങ്കിൽ ഒരു നഗരമോ (ഉദാ. London) \"lat,lon\" രൂപത്തിലുള്ള കോർഡിനേറ്റുകളോ (ഉദാ. 51.5,-0.12) നൽകുക. സ്വയം കണ്ടെത്തുമ്പോൾ സെർവറിന്റെ നഗരം ലഭിക്കുന്ന VPN ഉപയോഗത്തിൽ ഇത് പ്രയോജനകരമാണ്.</string>
     <string name="settings_temperature_unit">താപനില യൂണിറ്റ്</string>
     <string name="settings_temperature_description">താപനില സെൽഷ്യസിലോ ഫാരൻഹീറ്റിലോ കാണിക്കുക.</string>
     <string name="settings_auto">സ്വയം</string>
     <string name="settings_city_latlon">നഗരം അല്ലെങ്കിൽ lat,lon</string>
-    <string name="settings_location_hint">പൊതു IP വിലാസത്തിൽ നിന്ന് സ്വയം കണ്ടെത്താൻ ശൂന്യമായി വിടുക. ഒരു നഗരമോ (ഉദാ. London) \"lat,lon\" രൂപത്തിലുള്ള കോർഡിനേറ്റുകളോ (ഉദാ. 51.5,-0.12) നൽകുക.</string>
     <string name="settings_metadata">മെറ്റാഡാറ്റ (TMDB)</string>
     <string name="settings_metadata_source">മെറ്റാഡാറ്റ ഉറവിടം</string>
     <string name="settings_metadata_source_description">സിനിമകളുടെയും സീരീസിന്റെയും വിശദാംശങ്ങൾ എവിടെനിന്ന് ലഭിക്കണമെന്ന് തിരഞ്ഞെടുക്കുക.</string>
@@ -320,9 +317,6 @@
     <string name="settings_color_picker">നിറം തിരഞ്ഞെടുക്കൽ</string>
     <string name="settings_use_color">ഈ നിറം ഉപയോഗിക്കുക</string>
     <string name="settings_about_version">പതിപ്പ് <xliff:g id="version">%1$s</xliff:g></string>
-    <string name="settings_join_telegram">Telegram-ൽ ഞങ്ങളോടൊപ്പം ചേരുക</string>
-    <string name="settings_telegram_qr">Telegram ഗ്രൂപ്പിന്റെ QR കോഡ്</string>
-    <string name="settings_contributions">സംഭാവനകളും ബഗ് റിപ്പോർട്ടുകളും സ്റ്റാറുകളും GitHub-ൽ സ്വാഗതം ചെയ്യുന്നു.</string>
     <string name="settings_playback_error_description_full">ഒടുവിലത്തെ ക്രാഷും ഏറ്റവും പുതിയ പ്ലേബാക്ക് പരാജയങ്ങളും (പുതിയത് ആദ്യം). പ്രശ്നം റിപ്പോർട്ട് ചെയ്യുമ്പോൾ ഈ വിശദാംശങ്ങൾ ഉൾപ്പെടുത്തുക.</string>
     <string name="settings_loading">ലോഡ് ചെയ്യുന്നു…</string>
     <string name="settings_no_playback_errors">പ്ലേബാക്ക് പിശകുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.</string>
@@ -500,7 +494,6 @@
     <string name="settings_open_subtitles_reset_in"><xliff:g id="hours">%1$d</xliff:g> മ <xliff:g id="minutes">%2$d</xliff:g> മി-ൽ</string>
     <string name="settings_open_subtitles_description">സബ്‌ടൈറ്റിലുകൾ തിരയാനും ഡൗൺലോഡ് ചെയ്യാനും ഡൗൺലോഡ് ചെയ്ത സബ്‌ടൈറ്റിലുകൾ നിയന്ത്രിക്കാനും സൈൻ ഇൻ ചെയ്യുക. ഓരോ പ്രൊഫൈലിനും പ്രത്യേകം; സൗജന്യ opensubtitles.com അക്കൗണ്ട് ആവശ്യമാണ്.</string>
     <string name="settings_open_subtitles_advanced">വിപുലമായ ഓപ്ഷനുകൾ</string>
-    <string name="settings_open_subtitles_advanced_description">നിങ്ങളുടെ സ്വന്തം ആപ്ലിക്കേഷൻ API കീ അല്ലെങ്കിൽ സ്വയം ഹോസ്റ്റ് ചെയ്ത OpenSubtitles Worker ഉപയോഗിക്കുക.</string>
     <string name="settings_open_subtitles_setup_title">OpenSubtitles സജ്ജീകരിക്കുക</string>
     <string name="settings_open_subtitles_setup_description">നിങ്ങളുടെ OpenSubtitles അക്കൗണ്ട് ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യുക.</string>
     <string name="settings_open_subtitles_setup_remote">വിദൂരമായി</string>
@@ -510,7 +503,6 @@
     <string name="settings_open_subtitles_api_key">OpenSubtitles ആപ്ലിക്കേഷൻ API കീ</string>
     <string name="settings_worker_server_url">Worker / സെർവർ URL</string>
     <string name="settings_shared">പങ്കിട്ടത്</string>
-    <string name="settings_open_subtitles_access_priority">MonoTV-യുടെ പങ്കിട്ട Worker ഉപയോഗിക്കാൻ രണ്ടും ശൂന്യമായി വിടുക. കസ്റ്റം Worker URL-ന് നേരിട്ടുള്ള API കീയേക്കാൾ മുൻഗണനയുണ്ട്. അക്കൗണ്ട് സെഷനുകൾ പ്രൊഫൈൽ പ്രത്യേകമായി തുടരും.</string>
     <string name="settings_remove_custom_access">കസ്റ്റം ആക്‌സസ് നീക്കുക</string>
     <string name="settings_preferred_audio_language">മുൻഗണനയുള്ള ഓഡിയോ ഭാഷ</string>
     <string name="settings_audio_sync">ഓഡിയോ സമന്വയിപ്പിക്കൽ</string>
@@ -1111,13 +1103,6 @@
     <string name="settings_panel_width_total">ആകെ വലിപ്പം</string>
     <string name="settings_panel_width_invalid_total">ആകെ വലിപ്പം <xliff:g id="total">%1$d</xliff:g>%% ആണ്. അത് 100%% ആകണം — ദയവായി ക്രമീകരിക്കുക.</string>
     <string name="settings_language_help_translate">MonoTV നിങ്ങളുടെ ഭാഷയിലേക്ക് വിവർത്തനം ചെയ്യാൻ സഹായിക്കുക</string>
-    <string name="settings_language_contribution_description">QR കോഡ് സ്കാൻ ചെയ്യുക അല്ലെങ്കിൽ ലിങ്ക് തുറന്ന് ലഭ്യമായ ഏത് ഭാഷയും തിരഞ്ഞെടുത്ത് MonoTV-യുടെ ആറ് വിവർത്തന ഘടകങ്ങളിലും സംഭാവന നൽകുക.</string>
-    <string name="settings_language_contribution_qr_description">MonoTV വിവർത്തന പ്രോജക്റ്റ് അവലോകനത്തിനുള്ള QR കോഡ്</string>
-    <string name="settings_language_contribution_qr_failed">QR കോഡ് സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല. പകരം താഴെ കാണിച്ചിരിക്കുന്ന ലിങ്ക് ഉപയോഗിക്കുക.</string>
-    <string name="settings_language_contribution_copy">ലിങ്ക് പകർത്തുക</string>
-    <string name="settings_language_contribution_copied">ലിങ്ക് പകർത്തി</string>
-    <string name="settings_language_contribution_open_failed">ലിങ്ക് തുറക്കാൻ കഴിഞ്ഞില്ല. പകരം അത് പകർത്തുക.</string>
-    <string name="settings_language_contribution_copy_failed">ലിങ്ക് പകർത്താൻ കഴിഞ്ഞില്ല. മുകളിൽ കാണിച്ചിരിക്കുന്ന URL വായിക്കുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക.</string>
     <string name="settings_auto_frame_rate_warning_suffix">ഈ ടിവിയിൽ ശുപാർശ ചെയ്യുന്നില്ല: Android 12-ന് താഴെ ഫ്രെയിം റേറ്റ് സുഗമമായി മാറ്റാനാകില്ല.</string>
     <string name="settings_auto_frame_rate_warning_title">ഈ ടിവിയിൽ ശുപാർശ ചെയ്യുന്നില്ല</string>
     <string name="settings_auto_frame_rate_warning_title_mobile">ഈ ഉപകരണത്തിൽ ശുപാർശ ചെയ്യുന്നില്ല</string>
@@ -1125,8 +1110,6 @@
     <string name="settings_auto_frame_rate_warning_description_mobile">ഈ ഉപകരണം Android <xliff:g id="android_version">%1$s</xliff:g> ആണ് പ്രവർത്തിപ്പിക്കുന്നത്. Android 12-ന് താഴെ, ഏത് റിഫ്രഷ് റേറ്റുകളിലേക്ക് സുഗമമായി മാറാനാകുമെന്ന് ഉപകരണത്തിന് MonoTV-യോട് പറയാൻ കഴിയില്ല. അതിനാൽ ഫ്രെയിം റേറ്റ് മാറ്റുമ്പോൾ സ്ക്രീൻ ഒരു സെക്കൻഡോ രണ്ടോ ഇരുണ്ടുപോയേക്കാം — ചിലപ്പോൾ ഒരു പ്രോഗ്രാമിനിടെ ഒന്നിലധികം തവണ.\n\nഓട്ടോ ഫ്രെയിം റേറ്റ് ഇവിടെ ഓഫ് ആക്കി വയ്ക്കാൻ ഞങ്ങൾ ശുപാർശ ചെയ്യുന്നു. നിങ്ങളുടെ സ്ക്രീൻ വൃത്തിയായി മാറുന്നുണ്ടെങ്കിൽ, അത് ഓൺ ചെയ്ത് നോക്കൂ: എപ്പോൾ വേണമെങ്കിലും നിങ്ങൾക്ക് തിരികെ മാറ്റാം.</string>
     <string name="settings_auto_frame_rate_keep_off">ഓഫ് ആക്കി വയ്ക്കുക</string>
     <string name="settings_auto_frame_rate_turn_on_anyway">എന്തായാലും ഓൺ ചെയ്യുക</string>
-    <string name="settings_language_request_workflow">ലിസ്റ്റ് ചെയ്തിട്ടില്ലാത്ത ഒരു ഭാഷ ചേർക്കണോ? ആദ്യം ഒരു ഭാഷാ അഭ്യർത്ഥന തുറക്കുക. ഒരു മെയിന്റെയ്നർ അത് രജിസ്റ്റർ ചെയ്ത് അടിസ്ഥാന വിവർത്തന ഫയലുകൾ തയ്യാറാക്കും; അത് Hosted Weblate-ൽ ദൃശ്യമായിക്കഴിഞ്ഞാൽ, നിങ്ങൾക്ക് സംഭാവന ചെയ്യാൻ തുടങ്ങാം.</string>
-    <string name="settings_language_request_new">പുതിയ ഭാഷ അഭ്യർത്ഥിക്കുക</string>
     <string name="settings_panel_width_disable_preview_title">തത്സമയ പ്രിവ്യൂ വീഡിയോ ഓഫാക്കണോ?</string>
     <string name="settings_panel_width_disable_preview_description">തത്സമയ പ്രിവ്യൂ വീഡിയോ നിലവിൽ ഓണാണ്. പ്രിവ്യൂ പാനൽ മറയ്ക്കുന്നത് വീഡിയോ ഓഫാക്കും; പാനൽ വീതി ക്രമീകരിക്കലിൽ പ്രിവ്യൂ പാനലിന് ഒരു വീതി നൽകുന്നതുവരെ അത് വീണ്ടും ഓണാക്കാനാകില്ല.</string>
     <string name="settings_live_preview_panel_hidden_title">തത്സമയ പ്രിവ്യൂ വീഡിയോ ലഭ്യമല്ല</string>
@@ -1335,8 +1318,6 @@
     <string name="more_about_license">GPLv3 · സൗജന്യവും ഓപ്പൺ സോഴ്സും</string>
     <string name="more_about_description">Android TV-യ്ക്കുള്ള നിങ്ങളുടെ സ്വന്തം IPTV പ്ലേയർ. ഇത് ചാനലുകളോ ഉള്ളടക്കമോ നൽകുന്നില്ല; നിയമപരമായി ലഭ്യമായ നിങ്ങളുടെ സ്വന്തം ഉറവിടങ്ങൾ നിങ്ങൾ ചേർക്കുന്നു.</string>
     <string name="more_about_description_mobile">Android-നുള്ള നിങ്ങളുടെ സ്വന്തം IPTV പ്ലേയർ. ഇത് ചാനലുകളോ ഉള്ളടക്കമോ നൽകുന്നില്ല; നിയമപരമായി ലഭ്യമായ നിങ്ങളുടെ സ്വന്തം ഉറവിടങ്ങൾ നിങ്ങൾ ചേർക്കുന്നു.</string>
-    <string name="more_about_scan">നിങ്ങളുടെ ഫോൺ ഉപയോഗിച്ച് സ്കാൻ ചെയ്യുക.</string>
-    <string name="more_about_scan_mobile">സ്കാൻ ചെയ്യുക, അല്ലെങ്കിൽ തുറക്കാൻ ടാപ്പ് ചെയ്യുക</string>
     <plurals name="more_playlist_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> പ്ലേലിസ്റ്റ്</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> പ്ലേലിസ്റ്റുകൾ</item>
@@ -1547,7 +1528,6 @@
     <string name="settings_help_popup_size">പോപ്പപ്പുകൾ, മെനുകൾ, ഡയലോഗുകൾ എന്നിവ മൊത്തത്തിൽ വലുതോ ചെറുതോ ആക്കുന്നു. പോപ്പപ്പുകൾ ഇടുങ്ങിയതായോ സ്ക്രീൻ അധികം മറയ്ക്കുന്നതായോ തോന്നുമ്പോൾ ഉപയോഗിക്കുക.</string>
     <string name="settings_help_zoom">സ്ക്രീനിലെ എല്ലാത്തിന്റെയും വലുപ്പം മാറ്റുന്നു. വലുത് ദൂരെനിന്ന് വായിക്കാൻ എളുപ്പമാണ്; ചെറുത് കൂടുതൽ കാണിക്കും. 85%%-ൽ താഴെ മെമ്മറി കുറഞ്ഞ ടിവി ബോക്സുകളിൽ മെമ്മറി തീരാം.</string>
     <string name="settings_help_animations">ഓണായിരിക്കുമ്പോൾ ഷീറ്റുകളും മെനുകളും ഫോക്കസും സുഗമമായി നീങ്ങും. ഓഫാക്കിയാൽ എല്ലാ മാറ്റവും ഉടനടി സംഭവിക്കും.</string>
-    <string name="settings_help_weather">ക്ലോക്കിനരികിൽ താപനിലയും നിങ്ങളുടെ സ്ഥലവും കാണിക്കുന്നു. സ്വയമേവയുള്ള സ്ഥലം തെറ്റാണെങ്കിൽ — ഉദാഹരണത്തിന് VPN ഉപയോഗിക്കുമ്പോൾ — സ്ഥലം സ്വയം നൽകുക, സെൽഷ്യസോ ഫാരൻഹീറ്റോ തിരഞ്ഞെടുക്കുക.</string>
     <string name="settings_help_navigation">ഫ്ലോട്ടിംഗ്: മെനു ഉള്ളടക്കത്തിന് മുകളിൽ ചെറിയ ക്യാപ്സ്യൂളായി കിടക്കും, ഇടത്തോട്ട് നീങ്ങുമ്പോൾ തുറക്കും. ഉറപ്പിച്ചത്: എപ്പോഴും സ്വന്തം സ്ഥലം എടുക്കും. വലുപ്പം അത് എത്ര കാണിക്കണമെന്ന് നിശ്ചയിക്കും — ഐക്കണുകൾ മാത്രം മുതൽ എണ്ണവും വിശദാംശങ്ങളും വരെ.</string>
     <string name="settings_help_live_layout">Stage വിഭാഗങ്ങളെ ◀ അമർത്തുമ്പോൾ നീങ്ങിവരുന്ന ഷീറ്റായി കാണിക്കും, അങ്ങനെ ചാനൽ പട്ടികയ്ക്കും പ്രിവ്യൂവിനും സ്ഥലം കിട്ടും. വേറിട്ടത് വിഭാഗങ്ങളെ പട്ടികയുടെ അരികിൽ എപ്പോഴും കാണിക്കും.</string>
     <string name="settings_help_vod_layout">സിനിമാറ്റിക് ഫോക്കസ് ചെയ്ത ശീർഷകത്തിന്റെ ചിത്രം പോസ്റ്ററുകളുടെ ഗ്രിഡിന് പിന്നിൽ കാണിക്കും. വേറിട്ടത് വിഭാഗങ്ങളും ശീർഷകങ്ങളും വിശദാംശങ്ങളും അടുത്തടുത്ത് കാണിക്കും.</string>
@@ -1602,7 +1582,6 @@
     </plurals>
     <string name="settings_title_date_time_weather">തീയതി, സമയം, കാലാവസ്ഥ</string>
     <string name="settings_line_show_weather">മുകളിലെ ബാറിൽ നിലവിലെ കാലാവസ്ഥ</string>
-    <string name="settings_line_custom_location">ശൂന്യം = സ്വയം കണ്ടെത്തുക</string>
     <string name="settings_line_temperature_unit">സെൽഷ്യസ് അല്ലെങ്കിൽ ഫാരൻഹീറ്റ്</string>
     <string name="settings_clock_colors">നിറങ്ങൾ</string>
     <string name="settings_clock_time_color">സമയത്തിന്റെ നിറം</string>
