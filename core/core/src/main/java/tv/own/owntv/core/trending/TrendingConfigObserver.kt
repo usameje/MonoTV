@@ -89,8 +89,6 @@ class TrendingConfigObserver(
             val material = ByteArrayOutputStream().apply {
                 write(config.tier.name.toByteArray(Charsets.UTF_8))
                 write(0)
-                write(config.customServerUrl.trim().toByteArray(Charsets.UTF_8))
-                write(0)
                 write(config.tmdbApiKey.trim().toByteArray(Charsets.UTF_8))
             }.toByteArray()
             return TriggerState(

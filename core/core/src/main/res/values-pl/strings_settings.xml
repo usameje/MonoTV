@@ -129,15 +129,10 @@
     <string name="settings_metadata_provider_description">Używaj tylko danych dostarczonych przez listę odtwarzania. Bez wyszukiwania w TMDB.</string>
     <string name="settings_metadata_provider_tmdb_description">Najpierw dane dostawcy; TMDB uzupełnia brakujące informacje.</string>
     <string name="settings_metadata_tmdb_only_description">Najpierw dane TMDB; dostawca uzupełnia brakujące informacje.</string>
-    <string name="settings_metadata_allowance">Twój dzienny przydział</string>
-    <string name="settings_metadata_reset_automatic">Resetuje się automatycznie</string>
     <string name="settings_metadata_library_details">Szczegóły biblioteki</string>
     <string name="settings_metadata_test_connection">Przetestuj bieżące połączenie</string>
     <string name="settings_allowance_refills">Odnowi się <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="settings_allowance_minute">Minuta</string>
-    <string name="settings_allowance_hour">Godzina</string>
     <string name="settings_allowance_day">Dzień</string>
-    <string name="settings_allowance_unlimited">Bez dziennego limitu</string>
     <plurals name="settings_allowance_value">
         <item quantity="one">pozostało <xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g></item>
         <item quantity="few">pozostało <xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g></item>
@@ -145,19 +140,13 @@
         <item quantity="other">pozostało <xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g></item>
     </plurals>
     <string name="settings_metadata_active_source">Aktywne źródło</string>
-    <string name="settings_metadata_shared_worker_description">MonoTV Worker · bez konfiguracji</string>
     <string name="settings_metadata_connection">Połączenie</string>
     <string name="settings_metadata_remote_advanced">Pobierz zaawansowane dane TMDB</string>
-    <string name="settings_metadata_remote_advanced_description">Użyj własnego klucza API TMDB lub samodzielnie hostowanego Workera zamiast wspólnej opcji domyślnej.</string>
     <string name="settings_metadata_key_label">Klucz</string>
     <string name="settings_metadata_server_label">Serwer</string>
     <string name="settings_metadata_clear_advanced_title">Przestać używać własnego klucza?</string>
-    <string name="settings_metadata_clear_advanced_message">Twój klucz API TMDB i adres własnego serwera zostaną usunięte z tego urządzenia, a MonoTV wróci do wbudowanej usługi współdzielonej z jej dziennym przydziałem.</string>
-    <string name="settings_metadata_fair_share">Wbudowana usługa metadanych jest współdzielona przez wszystkich użytkowników MonoTV, więc każde urządzenie otrzymuje każdego dnia własny przydział. Po jego wyczerpaniu plakaty i opisy zostają wstrzymane do czasu odnowienia — informacje z Twojej własnej playlisty działają normalnie. Dodanie własnego klucza API TMDB lub serwera usuwa ten limit: jest bezpłatny, a klucz osobisty praktycznie nie ma limitu.</string>
-    <string name="settings_metadata_limit_reached">Dzienny przydział metadanych wyczerpany — dodaj własny klucz TMDB w Ustawieniach → Metadane, aby usunąć ten limit.</string>
     <string name="settings_metadata_language">Język metadanych</string>
     <string name="settings_metadata_language_description">Język opisów, gatunków i tytułów z TMDB. Pola, których TMDB nie przetłumaczyło, pozostają po angielsku. Szczegóły są zapisywane w pamięci podręcznej dla każdego języka, więc powrót jest natychmiastowy.</string>
-    <string name="settings_metadata_server_description">Pozostaw oba pola puste, aby używać wbudowanego serwera współdzielonego (bez konfiguracji). Wprowadź własny klucz API TMDB, aby łączyć się bezpośrednio z TMDB, albo adres URL samodzielnie hostowanego serwera, aby używać własnego serwera proxy lub kopii lustrzanej. Adres URL ma pierwszeństwo przed kluczem.</string>
     <string name="settings_metadata_key_from_phone">Pobierz klucz z innego urządzenia</string>
     <string name="settings_metadata_key_from_phone_desc">Otwórz adres w przeglądarce dowolnego urządzenia — telefonu, komputera lub innego telewizora — zaloguj się tam do TMDB i prześlij klucz. Nic do wpisywania pilotem.</string>
     <string name="settings_metadata_key_received">Odebrano klucz TMDB</string>
@@ -175,9 +164,7 @@
     <string name="settings_metadata_provider_only">Tylko dostawca</string>
     <string name="settings_metadata_provider_plus_tmdb">Najpierw dostawca</string>
     <string name="settings_metadata_tmdb_only">Najpierw TMDB</string>
-    <string name="settings_tier_default">Domyślne (współdzielone)</string>
     <string name="settings_tier_key">Twój klucz TMDB</string>
-    <string name="settings_tier_self_host">Własny serwer</string>
     <string name="settings_title">Ustawienia</string>
     <string name="settings_quick_live_preview">Podgląd na żywo</string>
     <string name="settings_quick_preview_sound">Dźwięk podglądu</string>
@@ -505,7 +492,6 @@
     <string name="settings_open_subtitles_setup_local">Wpisz tutaj</string>
     <string name="settings_open_subtitles_setup_local_description">Wpisz dane na tym telewizorze za pomocą pilota.</string>
     <string name="settings_open_subtitles_api_key">Klucz API aplikacji OpenSubtitles</string>
-    <string name="settings_worker_server_url">Adres URL Workera / serwera</string>
     <string name="settings_shared">Wspólne</string>
     <string name="settings_remove_custom_access">Usuń własny dostęp</string>
     <string name="settings_preferred_audio_language">Preferowany język dźwięku</string>

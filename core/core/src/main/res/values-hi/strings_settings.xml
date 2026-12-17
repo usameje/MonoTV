@@ -129,33 +129,22 @@
     <string name="settings_metadata_provider_description">केवल अपनी प्लेलिस्ट से मिली जानकारी का उपयोग करें। TMDB पर कोई खोज नहीं होगी।</string>
     <string name="settings_metadata_provider_tmdb_description">प्रदाता की जानकारी पहले; TMDB छूटी हुई जानकारी भरता है।</string>
     <string name="settings_metadata_tmdb_only_description">TMDB की जानकारी पहले; प्रदाता छूटी हुई जानकारी भरता है।</string>
-    <string name="settings_metadata_allowance">आपका दैनिक हिस्सा</string>
-    <string name="settings_metadata_reset_automatic">स्वतः रीसेट होता है</string>
     <string name="settings_metadata_library_details">लाइब्रेरी का विवरण</string>
     <string name="settings_metadata_test_connection">मौजूदा कनेक्शन जाँचें</string>
     <string name="settings_allowance_refills"><xliff:g id="time">%1$s</xliff:g> रिफिल होगा</string>
-    <string name="settings_allowance_minute">मिनट</string>
-    <string name="settings_allowance_hour">घंटा</string>
     <string name="settings_allowance_day">दिन</string>
-    <string name="settings_allowance_unlimited">कोई दैनिक सीमा नहीं</string>
     <plurals name="settings_allowance_value">
         <item quantity="one"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> शेष</item>
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> शेष</item>
     </plurals>
     <string name="settings_metadata_active_source">सक्रिय स्रोत</string>
-    <string name="settings_metadata_shared_worker_description">MonoTV Worker · कोई सेटअप नहीं</string>
     <string name="settings_metadata_connection">कनेक्शन</string>
     <string name="settings_metadata_remote_advanced">उन्नत TMDB जानकारी लें</string>
-    <string name="settings_metadata_remote_advanced_description">साझा डिफ़ॉल्ट के बजाय अपनी TMDB API कुंजी या स्वयं होस्ट किया गया Worker इस्तेमाल करें।</string>
     <string name="settings_metadata_key_label">कुंजी</string>
     <string name="settings_metadata_server_label">सर्वर</string>
     <string name="settings_metadata_clear_advanced_title">अपनी कुंजी का उपयोग बंद करें?</string>
-    <string name="settings_metadata_clear_advanced_message">आपकी TMDB API कुंजी और आपके सर्वर का पता इस डिवाइस से हटा दिया जाएगा, और MonoTV अपने दैनिक हिस्से वाली अंतर्निहित साझा सेवा पर लौट आएगा।</string>
-    <string name="settings_metadata_fair_share">अंतर्निहित मेटाडेटा सेवा MonoTV का उपयोग करने वाले सभी लोगों के बीच साझा है, इसलिए हर डिवाइस को हर दिन अपना हिस्सा मिलता है। हिस्सा खत्म होने पर पोस्टर और विवरण तब तक रुक जाते हैं जब तक वह फिर से न भर जाए — आपकी अपनी प्लेलिस्ट की जानकारी सामान्य रूप से काम करती रहती है। अपनी TMDB API कुंजी या सर्वर जोड़ने पर यह सीमा हट जाती है: यह मुफ़्त है, और निजी कुंजी पर व्यावहारिक रूप से कोई सीमा नहीं है।</string>
-    <string name="settings_metadata_limit_reached">आज का मेटाडेटा हिस्सा खत्म हो गया — यह सीमा हटाने के लिए सेटिंग्स → मेटाडेटा में अपनी TMDB कुंजी जोड़ें।</string>
     <string name="settings_metadata_language">मेटाडेटा की भाषा</string>
     <string name="settings_metadata_language_description">TMDB से आने वाले कथानक, शैली और शीर्षक की भाषा। जिन फ़ील्ड का TMDB ने अनुवाद नहीं किया है वे अंग्रेज़ी में रहेंगे। विवरण हर भाषा के लिए अलग कैश होते हैं, इसलिए वापस बदलना तुरंत होता है।</string>
-    <string name="settings_metadata_server_description">पहले से मौजूद साझा सर्वर का उपयोग करने के लिए दोनों को खाली छोड़ें (किसी सेटअप की आवश्यकता नहीं)। TMDB को सीधे कॉल करने के लिए अपनी TMDB API कुंजी दर्ज करें या अपना प्रॉक्सी/मिरर उपयोग करने के लिए स्वयं होस्ट किए गए सर्वर का URL दर्ज करें। URL को कुंजी से अधिक प्राथमिकता मिलती है।</string>
     <string name="settings_metadata_key_from_phone">दूसरे डिवाइस से कुंजी लें</string>
     <string name="settings_metadata_key_from_phone_desc">किसी भी डिवाइस — फ़ोन, कंप्यूटर या दूसरा टीवी — के ब्राउज़र में पता खोलें, वहाँ TMDB में साइन इन करें और कुंजी भेजें। रिमोट से कुछ टाइप नहीं करना।</string>
     <string name="settings_metadata_key_received">TMDB कुंजी मिली</string>
@@ -173,9 +162,7 @@
     <string name="settings_metadata_provider_only">केवल प्रदाता</string>
     <string name="settings_metadata_provider_plus_tmdb">प्रदाता पहले</string>
     <string name="settings_metadata_tmdb_only">TMDB पहले</string>
-    <string name="settings_tier_default">डिफ़ॉल्ट (साझा)</string>
     <string name="settings_tier_key">आपकी TMDB कुंजी</string>
-    <string name="settings_tier_self_host">स्वयं होस्ट किया गया</string>
     <string name="settings_title">सेटिंग</string>
     <string name="settings_quick_live_preview">लाइव पूर्वावलोकन</string>
     <string name="settings_quick_preview_sound">पूर्वावलोकन की ध्वनि</string>
@@ -501,7 +488,6 @@
     <string name="settings_open_subtitles_setup_local">यहाँ दर्ज करें</string>
     <string name="settings_open_subtitles_setup_local_description">रिमोट की मदद से इसी टीवी पर अपनी जानकारी लिखें।</string>
     <string name="settings_open_subtitles_api_key">OpenSubtitles ऐप्लिकेशन API कुंजी</string>
-    <string name="settings_worker_server_url">Worker / सर्वर URL</string>
     <string name="settings_shared">साझा</string>
     <string name="settings_remove_custom_access">कस्टम एक्सेस हटाएँ</string>
     <string name="settings_preferred_audio_language">पसंदीदा ऑडियो भाषा</string>

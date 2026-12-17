@@ -10,8 +10,9 @@ into Cloudflare, add your own API key as a secret, and point OwnTV at it.
 
 | Folder | Worker | Secret you provide | Guide |
 |---|---|---|---|
-| [`tmdb/`](tmdb/) | TMDB metadata proxy (the default metadata server) | `TMDB_KEY` | [`tmdb/README.md`](tmdb/README.md) |
 | [`opensub/`](opensub/) | OpenSubtitles proxy (subtitle search/download) | `OPENSUB_API_KEY` | [`opensub/README.md`](opensub/README.md) |
+
+MonoTV no longer uses a Worker for TMDB (it calls TMDB directly), so only the OpenSubtitles Worker is kept here.
 
 Each folder is a self-contained Worker: `index.js` (the whole server), `wrangler.toml` (CLI deploy
 config), and a `README.md` with browser and `wrangler` deploy steps.

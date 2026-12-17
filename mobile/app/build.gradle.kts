@@ -70,12 +70,6 @@ android {
                     ) == "true"
                 ).toString(),
         )
-        val edgeKey = System.getenv("OWNTV_EDGE_KEY")
-            ?: providers.gradleProperty("owntv.edgeKey").orNull
-            ?: localSigningProps.getProperty("owntv.edgeKey")
-            ?: ""
-        buildConfigField("String", "TMDB_EDGE_KEY", "\"${edgeKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

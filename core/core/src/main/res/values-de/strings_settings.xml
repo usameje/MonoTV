@@ -129,33 +129,22 @@
     <string name="settings_metadata_provider_description">Nur die von Ihrer Wiedergabeliste bereitgestellten Daten verwenden. Keine TMDB-Abfragen.</string>
     <string name="settings_metadata_provider_tmdb_description">Anbieterinfos zuerst; TMDB füllt fehlende Angaben.</string>
     <string name="settings_metadata_tmdb_only_description">TMDB-Infos zuerst; Anbieter füllt fehlende Angaben.</string>
-    <string name="settings_metadata_allowance">Ihr Tagesanteil</string>
-    <string name="settings_metadata_reset_automatic">Wird automatisch zurückgesetzt</string>
     <string name="settings_metadata_library_details">Bibliotheksdetails</string>
     <string name="settings_metadata_test_connection">Aktuelle Verbindung testen</string>
     <string name="settings_allowance_refills">Füllt sich <xliff:g id="time">%1$s</xliff:g> wieder auf</string>
-    <string name="settings_allowance_minute">Minute</string>
-    <string name="settings_allowance_hour">Stunde</string>
     <string name="settings_allowance_day">Tag</string>
-    <string name="settings_allowance_unlimited">Kein Tageslimit</string>
     <plurals name="settings_allowance_value">
         <item quantity="one"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> übrig</item>
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> übrig</item>
     </plurals>
     <string name="settings_metadata_active_source">Aktive Quelle</string>
-    <string name="settings_metadata_shared_worker_description">MonoTV Worker · keine Einrichtung</string>
     <string name="settings_metadata_connection">Verbindung</string>
     <string name="settings_metadata_remote_advanced">Erweiterte TMDB-Daten abrufen</string>
-    <string name="settings_metadata_remote_advanced_description">Verwende deinen eigenen TMDB-API-Schlüssel oder einen selbst gehosteten Worker statt der gemeinsamen Standardeinstellung.</string>
     <string name="settings_metadata_key_label">Schlüssel</string>
     <string name="settings_metadata_server_label">Server</string>
     <string name="settings_metadata_clear_advanced_title">Eigenen Schlüssel nicht mehr verwenden?</string>
-    <string name="settings_metadata_clear_advanced_message">Ihr TMDB-API-Schlüssel und die Adresse Ihres eigenen Servers werden von diesem Gerät gelöscht, und MonoTV kehrt zum integrierten gemeinsamen Dienst mit seinem Tagesanteil zurück.</string>
-    <string name="settings_metadata_fair_share">Der integrierte Metadatendienst wird von allen MonoTV-Nutzern gemeinsam genutzt, daher erhält jedes Gerät täglich seinen eigenen Anteil. Wenn Ihr Anteil aufgebraucht ist, pausieren Poster und Beschreibungen, bis er wieder aufgefüllt wird — die Informationen aus Ihrer eigenen Playlist funktionieren weiterhin normal. Ein eigener TMDB-API-Schlüssel oder Server hebt diese Beschränkung auf: Er ist kostenlos, und ein persönlicher Schlüssel hat praktisch kein Limit.</string>
-    <string name="settings_metadata_limit_reached">Tagesanteil an Metadaten aufgebraucht — fügen Sie unter Einstellungen → Metadaten Ihren eigenen TMDB-Schlüssel hinzu, um diese Beschränkung aufzuheben.</string>
     <string name="settings_metadata_language">Metadatensprache</string>
     <string name="settings_metadata_language_description">Sprache für Handlungen, Genres und Titel von TMDB. Felder, die TMDB nicht übersetzt hat, bleiben auf Englisch. Details werden pro Sprache zwischengespeichert, das Zurückwechseln erfolgt daher sofort.</string>
-    <string name="settings_metadata_server_description">Lassen Sie beide Felder leer, um den integrierten gemeinsamen Server zu verwenden (keine Einrichtung erforderlich). Geben Sie Ihren eigenen TMDB-API-Schlüssel ein, um TMDB direkt aufzurufen, oder die URL eines selbst gehosteten Servers, um Ihren eigenen Proxy/Spiegelserver zu verwenden. Eine URL hat Vorrang vor einem Schlüssel.</string>
     <string name="settings_metadata_key_from_phone">Schlüssel von einem anderen Gerät holen</string>
     <string name="settings_metadata_key_from_phone_desc">Öffnen Sie die Adresse im Browser eines beliebigen Geräts – Smartphone, Computer oder ein anderer Fernseher –, melden Sie sich dort bei TMDB an und senden Sie den Schlüssel herüber. Nichts mit der Fernbedienung zu tippen.</string>
     <string name="settings_metadata_key_received">TMDB-Schlüssel empfangen</string>
@@ -173,9 +162,7 @@
     <string name="settings_metadata_provider_only">Nur Anbieter</string>
     <string name="settings_metadata_provider_plus_tmdb">Anbieter zuerst</string>
     <string name="settings_metadata_tmdb_only">TMDB zuerst</string>
-    <string name="settings_tier_default">Standard (gemeinsam)</string>
     <string name="settings_tier_key">Ihr TMDB-Schlüssel</string>
-    <string name="settings_tier_self_host">Selbst gehostet</string>
     <string name="settings_title">Einstellungen</string>
     <string name="settings_quick_live_preview">Live-Vorschau</string>
     <string name="settings_quick_preview_sound">Vorschauton</string>
@@ -501,7 +488,6 @@
     <string name="settings_open_subtitles_setup_local">Hier eingeben</string>
     <string name="settings_open_subtitles_setup_local_description">Gib deine Daten mit der Fernbedienung direkt an diesem TV ein.</string>
     <string name="settings_open_subtitles_api_key">OpenSubtitles-Anwendungs-API-Schlüssel</string>
-    <string name="settings_worker_server_url">Worker-/Server-URL</string>
     <string name="settings_shared">Gemeinsam</string>
     <string name="settings_remove_custom_access">Eigenen Zugang entfernen</string>
     <string name="settings_preferred_audio_language">Bevorzugte Audiosprache</string>

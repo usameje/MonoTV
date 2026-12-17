@@ -118,13 +118,6 @@
 1	core/src/main/java/tv/own/owntv/core/database/entity/UserDataEntities.kt	custom_category_members
 1	core/src/main/java/tv/own/owntv/core/database/entity/UserDataEntities.kt	itemId
 2	core/src/main/java/tv/own/owntv/core/database/entity/UserDataEntities.kt	mediaType
-1	core/src/main/java/tv/own/owntv/core/metadata/MetadataBudget.kt	day_count
-1	core/src/main/java/tv/own/owntv/core/metadata/MetadataBudget.kt	day_start
-1	core/src/main/java/tv/own/owntv/core/metadata/MetadataBudget.kt	hour_count
-1	core/src/main/java/tv/own/owntv/core/metadata/MetadataBudget.kt	hour_start
-1	core/src/main/java/tv/own/owntv/core/metadata/MetadataBudget.kt	minute_count
-1	core/src/main/java/tv/own/owntv/core/metadata/MetadataBudget.kt	minute_start
-1	core/src/main/java/tv/own/owntv/core/metadata/MetadataBudget.kt	owntv_metadata_budget
 1	core/src/main/java/tv/own/owntv/core/metadata/MetadataCast.kt	n
 1	core/src/main/java/tv/own/owntv/core/metadata/MetadataCast.kt	null
 1	core/src/main/java/tv/own/owntv/core/metadata/MetadataCast.kt	p
@@ -137,9 +130,7 @@
 1	core/src/main/java/tv/own/owntv/core/metadata/OwnTVClientId.kt	\0
 1	core/src/main/java/tv/own/owntv/core/metadata/OwnTVClientId.kt	%02x
 1	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	,
-1	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	TMDB $label failed: ${it.message}
 1	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	Trending type=$type page=$page
-1	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	metadata allowance spent, skipping $label
 1	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	movie details id=$tmdbId
 1	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	profile_path
 1	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	search type=$type

@@ -555,9 +555,8 @@ private fun contentSections(vm: SettingsViewModel): List<SettingSection> {
                     if (mode == MetadataMode.PROVIDER) stringResource(R.string.common_off) else stringResource(
                         when (tier) {
                             MetadataConfig.Tier.DISABLED -> R.string.common_off
-                            MetadataConfig.Tier.DEFAULT_WORKER -> R.string.settings_shared
+                            MetadataConfig.Tier.BUILT_IN -> R.string.settings_tier_built_in
                             MetadataConfig.Tier.OWN_KEY -> R.string.settings_tier_key
-                            MetadataConfig.Tier.SELF_HOST -> R.string.settings_tier_self_host
                         },
                     ),
                     SettingsLeaf.METADATA.route,

@@ -617,7 +617,6 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val METADATA_ENABLED = booleanPreferencesKey("metadata_enabled") // legacy; migrated to METADATA_MODE
         val METADATA_MODE = stringPreferencesKey("metadata_mode")
         val TMDB_API_KEY = stringPreferencesKey("tmdb_api_key")
-        val METADATA_SERVER_URL = stringPreferencesKey("metadata_server_url")
         val OPEN_SUBTITLES_API_KEY = stringPreferencesKey("open_subtitles_api_key")
         val OPEN_SUBTITLES_SERVER_URL = stringPreferencesKey("open_subtitles_server_url")
         // Skip intro & credits: one SkipMode name per part, how long the button shows, and the user's own
@@ -1119,18 +1118,11 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         }
     }
 
-    /** Tier 2 — the user's own TMDB v3 API key; blank = don't call TMDB directly. */
+    /** The user's own TMDB v3 API key (optional); blank = use the built-in key. */
     val tmdbApiKey: Flow<String> = prefsFlow { it[Keys.TMDB_API_KEY] ?: "" }
 
     suspend fun setTmdbApiKey(key: String) {
         context.dataStore.edit { it[Keys.TMDB_API_KEY] = key.trim() }
-    }
-
-    /** Tier 3 — a custom TMDB-shaped metadata server base URL; blank = don't self-host. */
-    val metadataServerUrl: Flow<String> = prefsFlow { it[Keys.METADATA_SERVER_URL] ?: "" }
-
-    suspend fun setMetadataServerUrl(url: String) {
-        context.dataStore.edit { it[Keys.METADATA_SERVER_URL] = url.trim() }
     }
 
     val openSubtitlesApiKey: Flow<String> = prefsFlow { it[Keys.OPEN_SUBTITLES_API_KEY] ?: "" }
@@ -1213,7 +1205,6 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         tv.own.owntv.core.metadata.MetadataConfig(
             mode = parseMetadataMode(p),
             tmdbApiKey = p[Keys.TMDB_API_KEY] ?: "",
-            customServerUrl = p[Keys.METADATA_SERVER_URL] ?: "",
             language = p[Keys.METADATA_LANGUAGE] ?: "",
         )
     }
@@ -3422,9 +3413,9 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             // Global proxy — non-secret fields only. The proxy password (Keys.PROXY_PASS) is NEVER part of
             // this whitelist; it is handled separately by BackupManager (encrypted or omitted).
             Keys.PROXY_HOST, Keys.PROXY_USER,
-            // TMDB metadata: source mode + self-host URL. The user's own TMDB API key (Keys.TMDB_API_KEY) is a
+            // TMDB metadata: source mode + language. The user's own TMDB API key (Keys.TMDB_API_KEY) is a
             // secret and is deliberately NOT backed up in plaintext (same policy as the proxy password).
-            Keys.METADATA_SERVER_URL, Keys.METADATA_MODE, Keys.METADATA_LANGUAGE,
+            Keys.METADATA_MODE, Keys.METADATA_LANGUAGE,
             Keys.OPEN_SUBTITLES_SERVER_URL,
             // Skip intro & credits choices. The TheIntroDB key is a secret: BackupManager seals it.
             Keys.SKIP_INTRO, Keys.SKIP_RECAP, Keys.SKIP_CREDITS, Keys.SKIP_PREVIEW, Keys.SKIP_BUTTON_SHOW,

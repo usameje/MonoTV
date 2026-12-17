@@ -32,8 +32,7 @@ import tv.own.owntv.core.database.entity.ProfileEntity
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.database.entity.TrendingSnapshotEntity
 import tv.own.owntv.core.database.entity.nameKeyOf
-import tv.own.owntv.core.metadata.MetadataBudget
-import tv.own.owntv.core.metadata.MetadataBudgetStatus
+import tv.own.owntv.core.metadata.TmdbBackoff
 import tv.own.owntv.core.metadata.MetadataConfig
 import tv.own.owntv.core.metadata.MetadataProvider
 import tv.own.owntv.core.metadata.profileAllowsAdultMetadata
@@ -86,7 +85,7 @@ class SettingsViewModel(
     private val forceMpvStore: tv.own.owntv.core.player.ForceMpvStore,
     private val playbackPrefs: PlaybackPrefsStore,
     private val metadataProvider: MetadataProvider,
-    private val metadataBudget: MetadataBudget,
+    private val tmdbBackoff: TmdbBackoff,
     private val xtreamClient: XtreamClient,
     private val stalkerClient: StalkerClient,
     private val stalkerAuth: StalkerAuthManager,
@@ -516,19 +515,8 @@ class SettingsViewModel(
         .map { it.tier }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MetadataConfig().tier)
 
-    /**
-     * What is left of this install's allowance. Only meaningful on the shared default Worker — an own
-     * key or a self-hosted server is the user's own resource and is never metered, so the page hides
-     * this on those two rather than showing a limit that does not exist.
-     */
-    private val _metadataBudgetStatus = MutableStateFlow<MetadataBudgetStatus?>(null)
-    val metadataBudgetStatus: StateFlow<MetadataBudgetStatus?> = _metadataBudgetStatus.asStateFlow()
-
-    fun refreshMetadataBudget() {
-        viewModelScope.launch {
-            _metadataBudgetStatus.value = runCatching { metadataBudget.status() }.getOrNull()
-        }
-    }
+    /** The own TMDB key text TMDB rejected this session, or empty; the page compares it with the saved key. */
+    val rejectedOwnKey: StateFlow<String> = tmdbBackoff.rejectedOwnKey
 
     sealed interface MetadataTestState {
         data object Idle : MetadataTestState

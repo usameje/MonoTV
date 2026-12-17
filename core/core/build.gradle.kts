@@ -37,17 +37,13 @@ android {
         }
         fun esc(s: String): String = s.replace("\\", "\\\\").replace("\"", "\\\"")
 
-        val tmdbWorkerUrl = System.getenv("MONOTV_TMDB_WORKER_URL")
-            ?: providers.gradleProperty("monotv.tmdbWorkerUrl").orNull
-            ?: localProps.getProperty("monotv.tmdbWorkerUrl")
-            ?: ""
-        val workerKey = System.getenv("MONOTV_WORKER_KEY")
-            ?: providers.gradleProperty("monotv.workerKey").orNull
-            ?: localProps.getProperty("MONOTV_WORKER_KEY")
+        // The built-in TMDB key: environment (CI secret), then local.properties; empty when absent, in which
+        // case the app runs on provider data only. Never printed or logged.
+        val tmdbKey = System.getenv("TMDB_API_KEY")?.takeIf { it.isNotBlank() }
+            ?: localProps.getProperty("tmdb.apiKey")
             ?: ""
 
-        buildConfigField("String", "MONOTV_TMDB_WORKER_URL", "\"${esc(tmdbWorkerUrl)}\"")
-        buildConfigField("String", "MONOTV_WORKER_KEY", "\"${esc(workerKey)}\"")
+        buildConfigField("String", "TMDB_API_KEY", "\"${esc(tmdbKey.trim())}\"")
     }
 
     buildFeatures {

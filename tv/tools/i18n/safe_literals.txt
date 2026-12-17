@@ -375,7 +375,7 @@
 5	empty	app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt	\0
 1	url	app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt	://
 1	technical	app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt	▶
-10	technical	app/src/main/java/tv/own/owntv/features/settings/MetadataSettingsScreen.kt	\0
+7	technical	app/src/main/java/tv/own/owntv/features/settings/MetadataSettingsScreen.kt	\0
 2	locale	app/src/main/java/tv/own/owntv/features/settings/MetadataSettingsScreen.kt	ar
 2	locale	app/src/main/java/tv/own/owntv/features/settings/MetadataSettingsScreen.kt	bg
 2	locale	app/src/main/java/tv/own/owntv/features/settings/MetadataSettingsScreen.kt	cs
@@ -392,7 +392,6 @@
 2	locale	app/src/main/java/tv/own/owntv/features/settings/MetadataSettingsScreen.kt	he
 2	locale	app/src/main/java/tv/own/owntv/features/settings/MetadataSettingsScreen.kt	hi
 2	locale	app/src/main/java/tv/own/owntv/features/settings/MetadataSettingsScreen.kt	hr
-1	url	app/src/main/java/tv/own/owntv/features/settings/MetadataSettingsScreen.kt	https://your-worker.example.workers.dev
 2	locale	app/src/main/java/tv/own/owntv/features/settings/MetadataSettingsScreen.kt	hu
 2	locale	app/src/main/java/tv/own/owntv/features/settings/MetadataSettingsScreen.kt	id
 2	locale	app/src/main/java/tv/own/owntv/features/settings/MetadataSettingsScreen.kt	it
@@ -594,7 +593,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	▲ ▼
 2	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	▶
 3	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	◀ ▶
-35	empty	app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt	\0
+34	empty	app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt	FIT
 1	log	app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt	Metadata cache wipe after language change failed: ${it.message}
 1	protocol	app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt	Network is unreachable

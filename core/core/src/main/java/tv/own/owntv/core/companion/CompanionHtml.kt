@@ -572,7 +572,7 @@ internal object CompanionHtml {
             when {
                 openSubtitles -> R.string.companion_open_subtitles_description
                 theIntroDb -> R.string.settings_theintrodb_key_steps
-                else -> R.string.settings_metadata_remote_advanced_description
+                else -> R.string.settings_metadata_own_key_description
             },
         )
         val keyLabel = context.getString(
@@ -582,10 +582,6 @@ internal object CompanionHtml {
                 else -> R.string.settings_tmdb_api_key
             },
         )
-        val urlLabel = context.getString(R.string.settings_worker_server_url)
-        // TheIntroDB has no server of its own to point at; OpenSubtitles uses direct API-key mode only.
-        val urlField = if (theIntroDb || openSubtitles) "" else
-            """<label>${urlLabel.h()} <input id="url" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://"></label>"""
         // OpenSubtitles is an account, not just a key: the credentials are the whole point of doing
         // this from a browser instead of a remote. TMDB has no account, so it keeps the two fields.
         val credentialFields = if (!openSubtitles) "" else """
@@ -605,7 +601,6 @@ internal object CompanionHtml {
               <form id="f" onsubmit="return false">
                 $credentialFields
                 <label>${keyLabel.h()} <input id="key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-                $urlField
                 <button class="go" id="send" type="submit">${send.h()}</button>
               </form><p id="status" class="hint"></p>
             </div>

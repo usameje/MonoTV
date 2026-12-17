@@ -131,6 +131,16 @@ fun AboutPage(onOpenLanguage: () -> Unit, modifier: Modifier = Modifier) {
             modifier = Modifier.padding(top = 8.dp))
         Text(stringResource(R.string.about_upstream_attribution), style = stageText(12f, 500), color = palette.muted,
             modifier = Modifier.padding(top = 8.dp))
+        // TMDB's required credit: their logo (smaller than ours) and their notice, plus where titles go.
+        androidx.compose.foundation.Image(
+            androidx.compose.ui.res.painterResource(tv.own.owntv.mobile.R.drawable.ic_tmdb_logo),
+            contentDescription = stringResource(R.string.settings_tmdb_attribution),
+            modifier = Modifier.padding(top = 12.dp),
+        )
+        Text(stringResource(R.string.settings_tmdb_attribution), style = stageText(12f, 500), color = palette.muted,
+            modifier = Modifier.padding(top = 6.dp))
+        Text(stringResource(R.string.about_tmdb_privacy), style = stageText(12f, 500), color = palette.muted,
+            modifier = Modifier.padding(top = 6.dp))
         @OptIn(ExperimentalLayoutApi::class)
         FlowRow(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             StageTool(onClick = { openLink(context, "https://$GITHUB_REPO") }, label = GITHUB_NAME, icon = MobileIcons.Translate)

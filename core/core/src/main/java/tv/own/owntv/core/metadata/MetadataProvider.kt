@@ -109,20 +109,18 @@ enum class MetadataMode {
 
 /**
  * Resolved access configuration for the metadata provider. Precedence (highest first):
- *  1. [customServerUrl] set  → Tier 3 self-host (TMDB-shaped proxy/mirror; no key sent).
- *  2. [tmdbApiKey] set       → Tier 2 advanced (calls api.themoviedb.org directly with the user's key).
- *  3. [defaultWorkerUrl] set → Tier 0 default caching Cloudflare Worker (key injected server-side).
- *  4. none of the above      → [Tier.DISABLED] (TMDB lookups off; no network calls).
+ *  1. [tmdbApiKey] set     → [Tier.OWN_KEY] (calls api.themoviedb.org directly with the user's key).
+ *  2. [builtInKey] set     → [Tier.BUILT_IN] (the key injected at build time; no setup).
+ *  3. neither              → [Tier.DISABLED] (TMDB lookups off; no network calls, provider data only).
  *
  * [mode] is the source mode; [enabled] is derived from [mode] and [tier] (enrichment runs unless mode
- * is Provider or no endpoint is configured).
+ * is Provider or no key is available).
  */
 data class MetadataConfig(
     val mode: MetadataMode = MetadataMode.PROVIDER_PLUS_TMDB,
     val tmdbApiKey: String = "",
-    val customServerUrl: String = "",
     val language: String = "",
-    val defaultWorkerUrl: String = tv.own.owntv.core.BuildConfig.MONOTV_TMDB_WORKER_URL,
+    val builtInKey: String = tv.own.owntv.core.BuildConfig.TMDB_API_KEY,
 ) {
     /** Whether TMDB lookups should run at all. */
     val enabled: Boolean get() = mode.enrich && tier != Tier.DISABLED
@@ -148,26 +146,24 @@ data class MetadataConfig(
     /** Which tier this config resolves to (for the Settings label). */
     val tier: Tier
         get() = when {
-            customServerUrl.isNotBlank() -> Tier.SELF_HOST
             tmdbApiKey.isNotBlank() -> Tier.OWN_KEY
-            defaultWorkerUrl.isNotBlank() -> Tier.DEFAULT_WORKER
+            builtInKey.isNotBlank() -> Tier.BUILT_IN
             else -> Tier.DISABLED
         }
 
     enum class Tier {
         DISABLED,
-        DEFAULT_WORKER,
+        BUILT_IN,
         OWN_KEY,
-        SELF_HOST,
     }
 
     companion object {
         /** Sentinel [language] value meaning "follow the device locale". */
         const val LANGUAGE_AUTO = "auto"
 
-        /** True only when a default worker URL was injected at build time. */
-        val hasBuiltInWorker: Boolean
-            get() = tv.own.owntv.core.BuildConfig.MONOTV_TMDB_WORKER_URL.isNotBlank()
+        /** True only when a TMDB key was injected at build time. */
+        val hasBuiltInKey: Boolean
+            get() = tv.own.owntv.core.BuildConfig.TMDB_API_KEY.isNotBlank()
     }
 }
 

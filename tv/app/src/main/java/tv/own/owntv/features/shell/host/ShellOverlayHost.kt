@@ -26,7 +26,6 @@ import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.launcher.LauncherDeepLink
-import tv.own.owntv.core.metadata.MetadataBudget
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.settings.RemoteShortcutBindings
 import tv.own.owntv.core.settings.SettingsRepository
@@ -138,21 +137,6 @@ internal fun ShellOverlayHost(
     DownloadDestinationDialogs()
     // A one-stream playlist that a download was using: core paused the download; this asks what next.
     DownloadWatchPrompt(onClosePlayer = { if (shellVm.playerMode.value != PlayerMode.NONE) state.playback.exitPlayer() })
-
-    // Metadata allowance: tell the user ONCE per app start that their daily share of the shared
-    // metadata service is gone, rather than letting posters and plots quietly stop appearing. Lives in
-    // the host because it can happen on any screen, and this is the one toast that is always
-    // composed. `remember` (not rememberSaveable) is the once-per-launch scope we want.
-    val metadataBudget = koinInject<MetadataBudget>()
-    val budgetRefusedAt by metadataBudget.refusedAt.collectAsStateWithLifecycle()
-    var budgetNoticeShown by remember { mutableStateOf(false) }
-    val budgetNotice = stringResource(R.string.settings_metadata_limit_reached)
-    LaunchedEffect(budgetRefusedAt) {
-        if (budgetRefusedAt > 0L && !budgetNoticeShown) {
-            budgetNoticeShown = true
-            state.showToast(budgetNotice)
-        }
-    }
 
     CompositionLocalProvider(
         LocalRemoteShortcuts provides remoteShortcutEnvironment,

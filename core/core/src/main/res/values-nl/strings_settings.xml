@@ -129,33 +129,22 @@
     <string name="settings_metadata_provider_description">Gebruik alleen wat je afspeellijst aanbiedt. Geen zoekopdrachten bij TMDB.</string>
     <string name="settings_metadata_provider_tmdb_description">Info van aanbieder eerst; TMDB vult ontbrekende info aan.</string>
     <string name="settings_metadata_tmdb_only_description">Info van TMDB eerst; aanbieder vult ontbrekende info aan.</string>
-    <string name="settings_metadata_allowance">Je dagelijkse deel</string>
-    <string name="settings_metadata_reset_automatic">Wordt automatisch opnieuw ingesteld</string>
     <string name="settings_metadata_library_details">Bibliotheekdetails</string>
     <string name="settings_metadata_test_connection">Huidige verbinding testen</string>
     <string name="settings_allowance_refills">Wordt <xliff:g id="time">%1$s</xliff:g> bijgevuld</string>
-    <string name="settings_allowance_minute">Minuut</string>
-    <string name="settings_allowance_hour">Uur</string>
     <string name="settings_allowance_day">Dag</string>
-    <string name="settings_allowance_unlimited">Geen daglimiet</string>
     <plurals name="settings_allowance_value">
         <item quantity="one"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> over</item>
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> over</item>
     </plurals>
     <string name="settings_metadata_active_source">Actieve bron</string>
-    <string name="settings_metadata_shared_worker_description">MonoTV Worker · geen installatie</string>
     <string name="settings_metadata_connection">Verbinding</string>
     <string name="settings_metadata_remote_advanced">Geavanceerde TMDB-gegevens ophalen</string>
-    <string name="settings_metadata_remote_advanced_description">Gebruik je eigen TMDB-API-sleutel of een zelfgehoste Worker in plaats van de gedeelde standaard.</string>
     <string name="settings_metadata_key_label">Sleutel</string>
     <string name="settings_metadata_server_label">Server</string>
     <string name="settings_metadata_clear_advanced_title">Je eigen sleutel niet meer gebruiken?</string>
-    <string name="settings_metadata_clear_advanced_message">Je TMDB-API-sleutel en het adres van je eigen server worden van dit apparaat verwijderd, en MonoTV keert terug naar de ingebouwde gedeelde dienst met het dagelijkse deel.</string>
-    <string name="settings_metadata_fair_share">De ingebouwde metadatadienst wordt gedeeld door iedereen die MonoTV gebruikt, dus elk apparaat krijgt elke dag zijn eigen deel. Als je jouw deel opmaakt, pauzeren posters en beschrijvingen tot het weer wordt aangevuld — de informatie uit je eigen afspeellijst blijft gewoon werken. Je eigen TMDB-API-sleutel of server toevoegen heft de limiet op: het is gratis en een persoonlijke sleutel heeft praktisch geen limiet.</string>
-    <string name="settings_metadata_limit_reached">Dagelijks metadatadeel op — voeg je eigen TMDB-sleutel toe via Instellingen → Metadata om deze limiet op te heffen.</string>
     <string name="settings_metadata_language">Taal van metagegevens</string>
     <string name="settings_metadata_language_description">Taal voor plots, genres en titels van TMDB. Velden die TMDB niet heeft vertaald blijven in het Engels. Details worden per taal gecachet, dus terugschakelen gaat direct.</string>
-    <string name="settings_metadata_server_description">Laat beide leeg om de ingebouwde gedeelde server te gebruiken (geen configuratie nodig). Voer je eigen TMDB-API-sleutel in om TMDB rechtstreeks aan te roepen, of een URL van een zelfgehoste server om je eigen proxy/mirror te gebruiken. Een URL heeft voorrang op een sleutel.</string>
     <string name="settings_metadata_key_from_phone">Sleutel ophalen via een ander apparaat</string>
     <string name="settings_metadata_key_from_phone_desc">Open het adres in een browser op een willekeurig apparaat — telefoon, computer of een andere tv — log daar in bij TMDB en stuur de sleutel door. Niets te typen met de afstandsbediening.</string>
     <string name="settings_metadata_key_received">TMDB-sleutel ontvangen</string>
@@ -173,9 +162,7 @@
     <string name="settings_metadata_provider_only">Alleen aanbieder</string>
     <string name="settings_metadata_provider_plus_tmdb">Aanbieder eerst</string>
     <string name="settings_metadata_tmdb_only">TMDB eerst</string>
-    <string name="settings_tier_default">Standaard (gedeeld)</string>
     <string name="settings_tier_key">Je TMDB-sleutel</string>
-    <string name="settings_tier_self_host">Zelfgehost</string>
     <string name="settings_title">Instellingen</string>
     <string name="settings_quick_live_preview">Livevoorvertoning</string>
     <string name="settings_quick_preview_sound">Geluid bij voorvertoning</string>
@@ -501,7 +488,6 @@
     <string name="settings_open_subtitles_setup_local">Hier invoeren</string>
     <string name="settings_open_subtitles_setup_local_description">Voer je gegevens op deze tv in met de afstandsbediening.</string>
     <string name="settings_open_subtitles_api_key">OpenSubtitles applicatie-API-sleutel</string>
-    <string name="settings_worker_server_url">Worker-/server-URL</string>
     <string name="settings_shared">Gedeeld</string>
     <string name="settings_remove_custom_access">Aangepaste toegang verwijderen</string>
     <string name="settings_preferred_audio_language">Voorkeurstaal voor audio</string>
