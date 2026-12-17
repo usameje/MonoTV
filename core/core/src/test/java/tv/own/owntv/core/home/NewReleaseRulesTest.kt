@@ -117,13 +117,14 @@ class NewReleaseRulesTest {
         val hiddenCatSeries = series(200, year = 2026, categoryId = 20L)
         val visibleSeries = series(201, year = 2026, categoryId = 21L)
 
+        val hiddenSeriesKey = CustomizeKeys.category(hiddenSeriesCat)
         val hidden = HomeHiddenState(
             live = SectionCustomizations(),
             movie = SectionCustomizations(hiddenItems = mapOf(CustomizeKeys.movie(hiddenMovie) to hiddenMovie.name)),
-            series = SectionCustomizations(hiddenCategories = setOf("20")),
+            series = SectionCustomizations(hiddenCategories = setOf(hiddenSeriesKey)),
             liveCats = emptySet(),
             movieCats = AdultCategoryClassifier.hiddenCategoryIds(listOf(adultCat, normalCat), emptySet(), isKidsProfile = true),
-            seriesCats = AdultCategoryClassifier.hiddenCategoryIds(listOf(hiddenSeriesCat), setOf("20"), isKidsProfile = true),
+            seriesCats = AdultCategoryClassifier.hiddenCategoryIds(listOf(hiddenSeriesCat), setOf(hiddenSeriesKey), isKidsProfile = true),
         )
 
         val filteredMovies = listOf(adultMovie, hiddenMovie, visibleMovie).filterNot { hidden.hides(it) }
