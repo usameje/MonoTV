@@ -1,44 +1,37 @@
 # Task 10 🎨: Home — "For you"
 
 ## Prerequisites
-Tasks `06` and `09` done. Approved mockup `docs/design/10-home.png`. Read `docs/ui-refactor-guide.md`.
+Tasks `09b`, `23` and `24a`–`24e` done. Read `docs/ui-refactor-guide.md` ("TV home page", "Cards and rows", "Focus & navigation", "Performance budget").
+No mockup file: the 08c components (`HeroPage`, `HeroCarousel`, `HeroLayout`, `ContentRow`, `LandscapeCard`, `ChannelCard`, `Skeletons`, `StateMessage`) plus the guide's "TV home page" section are the approved design (owner decision 2026-12-17, same as 09a's `TabBar`).
+Task 10 comes before `24d` and `24f`–`24i` (owner decision 2026-12-17). Part `10a` builds the page in debug builds behind the new navigation; part `10b` adds the release switch and the release checks.
 
-## Starting point
-The current TV Home (`features/home`: `HomeScreen`, `HomePager`, `HomeViewModel`, `HomeGuideSlice`) already has a hero pager and rows (Continue movies/series, favourite channels/movies/series, recent channels, Now trending, On now) with per-profile row settings. **Restyle and extend it in place**; keep the per-profile row settings working.
+## Where it lives
+Only the top-tab shell (`MonoShell`) gets the new page: `MainSection.HOME` shows a new `ForYouScreen` there, and the old `HomeScreen` stays unchanged for the dock shell until Task 16 deletes both (a deliberate exception to rule 2 of the UI guide). New code goes in new files. Reuse `HomeViewModel` (trending, Continue, favourite channels) and the existing play/details routes; the new rows live in a separate small class. Mobile: no UI change.
 
-## Layout
-1. **Hero (`HeroPage` + `HeroCarousel`, see the UI guide):** the carousel shows the existing "Now trending" data (5–7 slides). Buttons: Play/Resume and Details. With focus in a row the hero is the info panel for the focused card, filled from existing metadata only.
-2. **Rows (`ContentRow`), default order, hidden when empty (existing per-profile row settings can still hide or reorder them):**
-   - Continue watching (movies and episodes with saved progress; landscape cards with a progress bar)
-   - Favourite channels (`ChannelCard` with the current programme)
-   - Recently added movies
-   - Recently added series
-   - Top rated (uses `effective_rating_x10` from Task 06)
-   - One row per favourite genre the profile watches most (max 2)
-3. Every row ends with "See all", which opens the matching browse screen (Task 12) or the Live tab.
+## Layout (one row per screen, featured mode and browse mode)
+1. **Hero (`HeroPage` + `HeroCarousel`):** the existing "Now trending" data (5–7 slides), Play and Details. Play resumes at the saved position. If trending is empty: the newest movies that have a wide picture.
+2. **Rows, in this order, each hidden when empty, each its own flow:**
+   - Continue watching (movies and episodes with saved progress, progress bar, OK resumes)
+   - New movies
+   - New series
+   - New Arabic (movies and series together)
+   - Favourite channels (`ChannelCard` with the current programme, OK plays)
+   The per-profile Home row settings keep working for Continue (movies / series) and favourite channels; the new rows have no setting yet. No "Top rated" row and no genre rows yet (they need Task 06 and a genre cache).
+3. "New" = a new release: release year = `year`, else the year of `releaseDate`, else `parsedYear`; this year and last year; newest release year first, then newest `addedAt`; max 20 cards, then "See all". Candidates come through the `addedAt` index (the latest rows of each active source), with the same hidden-category, adult and kids rules as Home. "Arabic" = `providerLanguage` `AR` or a title written mainly in Arabic letters.
+4. "See all" opens the Movies or Series tab (Task 12 does not exist yet); for channels, the Live tab.
+5. Cards: `LandscapeCard`, picture = TMDB backdrop from the cache, else the provider backdrop, else the portrait poster with the title beside it, else the title on `surfaceVariant`.
+6. Info panel: title (or the cached TMDB logo), year · rating · duration · genre, 2 lines of description; Continue also shows time left; channels show name, programme, times, progress.
 
-## Layout rules (from 08c; see "TV home page" in the UI guide)
-One row per screen over a full-screen backdrop, the same row position in featured and browse mode, Continue watching first. When it is empty, pass `visible = false` so the next row takes its place. Do not set text sizes or spacing in the screen: they come from the shared tokens.
+Known, accepted gap: a title with several versions shows several cards until `24f`/`24g`.
 
-## What the info panel can show today
-| Card | Backdrop | Description | Missing |
-|---|---|---|---|
-| Now trending | TMDB `backdropPath` | TMDB `overview` | Genres only once TMDB details are cached; nothing without a TMDB key |
-| Movie | `MovieEntity.backdropUrl`, often empty; TMDB cache when matched | `plot`, often empty | Genre is only in the TMDB cache |
-| Series | `SeriesEntity.backdropUrl`, often empty; TMDB cache when matched | `plot` | Genre as above; no duration |
-| Continue watching | None on the item itself (poster only); hero metadata can add it | Episode `plot`; movie `plot` | Backdrop and plot need a lookup per focused item; time left comes from position and duration |
-| Channel | None (logo only) | EPG programme title and description | No backdrop ever; nothing without a guide |
-
-With no backdrop the panel is the plain page; a poster is never stretched into it.
-
-## Data
-All rows come from local data (Room / existing repositories) plus cached TMDB metadata. No new network calls while scrolling. Extend the existing `HomeViewModel` so each row is its own flow and one slow row never blocks the others. Rows that need TMDB (hero backdrops, Now trending) must degrade gracefully when the user has no TMDB key: use provider artwork, or hide the row.
+## Network
+Nothing while scrolling. The focused card's metadata resolves after focus rests ~300 ms through the existing metadata path (TMDB backoff respected). After the rows load, the first 8 cards of each New row resolve in the background, one at a time, only when TMDB is on.
 
 ## States
-Skeleton hero and rows while loading; a friendly empty state with a "Go to Live TV" button when the library is empty.
+Skeleton hero and rows while loading; an empty library shows a message and a "Go to Live TV" button.
 
 ## Verification
 - Holding Right in any row and Down through all rows stays smooth on the Fire TV.
 - Resume from Continue watching starts at the saved position.
-- Screenshots in `docs/design/after/10-*.png`.
-- When the last step of this task is done, tell the owner Task `10` is ready to be marked `✅ منجز` in `ROADMAP.md`.
+- Up from the first row goes to Play, Back from a row goes to the selected tab, focus comes back to the same row and card after details or the player.
+- When the last part of this task is done, tell the owner Task `10` is ready to be marked `✅ منجز` in `ROADMAP.md`.

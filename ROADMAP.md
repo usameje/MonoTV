@@ -79,7 +79,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 24g | Movie versions on the movie page: version list, Play rules, Versions button (TV first) | [normalization-plan.md](./docs/normalization-plan.md) | 24f | ⬜ غير منجز |
 | 24h | Series versions (whole-show choice, episodes of the chosen version) | [normalization-plan.md](./docs/normalization-plan.md) | 24g | ⬜ غير منجز |
 | 24i | Channels: one channel key shared by names, quality variants, EPG and Sports | [normalization-plan.md](./docs/normalization-plan.md) | 24h | ⬜ غير منجز |
-| 10 | 🎨 تطوير الشاشة الرئيسية الحالية لتصير "For you" | [10-home-for-you.md](./docs/prompts/10-home-for-you.md) | 09b, 24a–24i | ⬜ غير منجز |
+| 10 | 🎨 الشاشة الرئيسية الجديدة "For you" في هيكل التبويبات العلوية (10a: الصفحة في نسخ الـ debug؛ 10b: مفتاح الإصدار). التصميم = مكوّنات 08c وقسم "TV home page" في الدليل، بدون ملف mockup. تأتي قبل 24d و24f–24i | [10-home-for-you.md](./docs/prompts/10-home-for-you.md) | 09b, 23, 24a–24e | ⬜ غير منجز |
 | 11 | 🎨 صفحة تفاصيل الفيلم والمسلسل | [11-details-screen.md](./docs/prompts/11-details-screen.md) | 09b | ⬜ غير منجز |
 | 12 | 🎨 تصفح الأفلام والمسلسلات مع الفلاتر | [12-movies-series-browse.md](./docs/prompts/12-movies-series-browse.md) | 06, 11 | ⬜ غير منجز |
 | 13 | 🎨 البث المباشر: شبكة الـ EPG وقائمة القنوات فوق المشغّل بالشكل الجديد | [13-live-tv-epg.md](./docs/prompts/13-live-tv-epg.md) | 09b | ⬜ غير منجز |

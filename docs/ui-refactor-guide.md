@@ -15,6 +15,7 @@ Borrow **patterns**, never **branding**: no Google logos, colours, fonts, icons 
 ## Architecture rules
 1. **`core/`:** see `AGENTS.md`.
 2. **Restyle in place, screen by screen.** Keep each existing screen's ViewModel and data flow; replace its composables with versions built on the new tokens and components. Do not build a second copy of a screen next to the old one. Safety comes from small commits, git and the `0.x` releases.
+   - Exception (Task 10, owner decision 2026-12-17): the top-tab shell's For you is a new `ForYouScreen` next to the old `HomeScreen`, which stays for the dock shell and is deleted with it in Task 16.
 3. **Only the navigation shell is new.** The Google TV–style top-tab shell (Task 09 on TV, Task 18 on mobile) is built next to the current dock/shell behind a `useNewUi` setting (DataStore, default `false`, "New interface" in Settings), because changing navigation touches every screen at once. Restyled screens must work inside both shells until the cutover tasks (16 TV, 22 mobile) remove the old shell and the switch.
 4. **Shared code:** logic for a new screen is written once in a shared place from the start; only the layout (remote or touch) is separate per app. Old duplicates are merged when we work on that screen.
 5. **Strings:** all new text goes into string resources; follow the repo's i18n rules (`tools/i18n`, `verifyI18nLiterals`) so the 26 languages keep building.
