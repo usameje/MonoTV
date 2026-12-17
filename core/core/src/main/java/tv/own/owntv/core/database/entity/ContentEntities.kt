@@ -218,6 +218,21 @@ data class MovieEntity(
     val providerLanguage: String? = null,
     @ColumnInfo(defaultValue = "0") val qualityRank: Int = 0,
     val advertisedCapabilities: String? = null,
+    // --- Normalization fields (v59). Derived from the raw name by the parser, or read from the provider; never shown as-is.
+    /** The rule version that produced this row's derived fields; 0 = before versioning. See ProviderCatalogMetadataParser.NORM_VERSION. */
+    @ColumnInfo(defaultValue = "0") val normVersion: Int = 0,
+    /** Title folded for matching only. Filled by the rules of Task 24b; null until then. */
+    val matchKey: String? = null,
+    /** ORIGINAL, DUBBED, SUBTITLED or null (unknown). Filled by Task 24b. */
+    val audioKind: String? = null,
+    val subtitleLang: String? = null,
+    /** The provider's own TMDB id as received (positive) or null. Filled by Task 24c. */
+    val providerTmdbId: Int? = null,
+    val providerOriginalTitle: String? = null,
+    /** Provider release date as `yyyy-MM-dd`. Filled by Task 24c. */
+    val releaseDate: String? = null,
+    /** Title group this row belongs to. Filled by Task 24f. */
+    val groupId: Long? = null,
 ) {
     /** [name] folded for A–Z and search — see [nameKeyOf] (v56). Recomputed by every `copy(name = …)`. */
     @ColumnInfo(defaultValue = "''")
@@ -278,6 +293,21 @@ data class SeriesEntity(
     val providerLanguage: String? = null,
     @ColumnInfo(defaultValue = "0") val qualityRank: Int = 0,
     val advertisedCapabilities: String? = null,
+    // --- Normalization fields (v59). Derived from the raw name by the parser, or read from the provider; never shown as-is.
+    /** The rule version that produced this row's derived fields; 0 = before versioning. See ProviderCatalogMetadataParser.NORM_VERSION. */
+    @ColumnInfo(defaultValue = "0") val normVersion: Int = 0,
+    /** Title folded for matching only. Filled by the rules of Task 24b; null until then. */
+    val matchKey: String? = null,
+    /** ORIGINAL, DUBBED, SUBTITLED or null (unknown). Filled by Task 24b. */
+    val audioKind: String? = null,
+    val subtitleLang: String? = null,
+    /** The provider's own TMDB id as received (positive) or null. Filled by Task 24c. */
+    val providerTmdbId: Int? = null,
+    val providerOriginalTitle: String? = null,
+    /** Provider release date as `yyyy-MM-dd`. Filled by Task 24c. */
+    val releaseDate: String? = null,
+    /** Title group this row belongs to. Filled by Task 24f. */
+    val groupId: Long? = null,
 ) {
     /** [name] folded for A–Z and search — see [nameKeyOf] (v56). Recomputed by every `copy(name = …)`. */
     @ColumnInfo(defaultValue = "''")

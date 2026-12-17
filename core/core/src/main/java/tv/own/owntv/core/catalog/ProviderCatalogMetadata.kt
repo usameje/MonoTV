@@ -22,6 +22,14 @@ data class ProviderCatalogMetadata(
  * pattern gives.
  */
 object ProviderCatalogMetadataParser {
+    /**
+     * The version of the rules below. Stored in `normVersion` next to the fields they produce, so the
+     * background rebuild ([CatalogNormRebuilder]) can find rows made by older rules and recompute them
+     * from the raw name without a download. Any rule change bumps this together with
+     * `MATCH_HEURISTICS_VERSION`; shipping the constant first (Task 24a) is what makes the change safe.
+     */
+    const val NORM_VERSION = 1
+
     fun parse(rawName: String, providerYear: Int?): ProviderCatalogMetadata {
         val t = Title(rawName)
         val normalized = TitleNormalizer.normalize(cleanForTitle(t))
@@ -143,6 +151,7 @@ fun MovieEntity.withProviderCatalogMetadata(): MovieEntity {
         providerLanguage = parsed.language,
         qualityRank = parsed.qualityRank,
         advertisedCapabilities = parsed.capabilities,
+        normVersion = ProviderCatalogMetadataParser.NORM_VERSION,
     )
 }
 
@@ -155,5 +164,6 @@ fun SeriesEntity.withProviderCatalogMetadata(): SeriesEntity {
         providerLanguage = parsed.language,
         qualityRank = parsed.qualityRank,
         advertisedCapabilities = parsed.capabilities,
+        normVersion = ProviderCatalogMetadataParser.NORM_VERSION,
     )
 }
