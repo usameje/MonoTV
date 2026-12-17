@@ -8,9 +8,9 @@ Independent nested monorepo for **MonoTV** (`dev.usameje.monotv` for Android TV 
 
 ## Metadata & Subtitles
 
-- **TMDB metadata:** Posters, backdrops, cast and ratings from TMDB need your own free TMDB API key (**Settings → TMDB**).
+- **TMDB metadata:** Posters, backdrops, cast and ratings from TMDB work without any setup, using a key built into the app. Your own free TMDB API key is optional (**Settings → TMDB**) and is used instead of the built-in one. Titles you browse are sent to TMDB for matching; choose **Provider only** to send nothing.
 - **Subtitles:** Subtitle search needs your own OpenSubtitles API key.
-- **Without keys:** The app makes no TMDB or OpenSubtitles requests and uses the provider's own data.
+- **Builds without a TMDB key:** A build made without `TMDB_API_KEY` (a fork, a local build) uses the provider's own data until you add your own key. Without an OpenSubtitles key the app makes no subtitle requests.
 
 ## Upstream Attribution & License (GPL-3.0)
 
@@ -35,7 +35,6 @@ MonoTV/
 ├── core/                      # Shared engine, database, sync, metadata, and player-core (composite build)
 ├── tv/                        # MonoTV (Android TV / Fire TV app)
 ├── mobile/                    # MonoTV Mobile (Android phone / tablet app)
-├── worker/                    # Optional self-hosted TMDB worker (worker.js + wrangler.toml)
 ├── .github/workflows/
 │   ├── ci.yml                 # Push/PR unit tests & lint across core/, tv/, and mobile/
 │   └── release.yml            # Unified tag release workflow (vMAJOR.MINOR.PATCH)
@@ -51,7 +50,7 @@ Both `tv/` and `mobile/` stay independent Gradle projects and permanently wire `
 
 - **Typography:** Bundled **Readex Pro** (`ReadexPro[HEXP,wght].ttf`, SIL OFL 1.1) and set it as the default UI and subtitle font across `core/`, `tv/`, and `mobile/`.
 - **Metadata & Search:**
-  - Optional self-hosted TMDB worker support (`monotv.tmdbWorkerUrl` + `X-MonoTV-Key` header via `MONOTV_WORKER_KEY`) for users who choose to host their own proxy; public release builds include no built-in worker.
+  - Built-in TMDB key injected at build time (`TMDB_API_KEY`), used when you set no key of your own; a refused (401/403) or throttled (429) key is paused instead of retried.
   - Third-language fallback search: if a non-English TMDB search fails `TitleMatchScorer`, a single fallback search runs with `language=en-US` and full details are fetched in the user's preferred language.
   - `MATCH_HEURISTICS_VERSION` bumped to `3`.
 - **Branding & Launcher:**
@@ -60,22 +59,6 @@ Both `tv/` and `mobile/` stay independent Gradle projects and permanently wire `
   - Queries `/repos/usameje/MonoTV/releases` (skipping drafts/prereleases), matches `MonoTV-tv-*.apk` / `MonoTV-mobile-*.apk`, and enforces ABI compatibility against `Build.SUPPORTED_ABIS`.
 - **ARM-Only Release APKs:**
   - Drops `x86` and `x86_64` to produce single combined ARM (`armeabi-v7a` + `arm64-v8a`) APKs (`MonoTV-tv-arm-<version>.apk` and `MonoTV-mobile-arm-<version>.apk`).
-
----
-
-## Optional Self-Hosted TMDB Worker (`worker/`)
-
-The `worker/` folder is optional and intended only for people who want to self-host their own TMDB proxy on Cloudflare Workers instead of entering a TMDB API key directly in the app.
-
-1. Authenticate with Cloudflare Wrangler, set your two encrypted secrets (never put secrets in `wrangler.toml`), and deploy:
-   ```bash
-   cd worker
-   wrangler secret put TMDB_API_KEY
-   wrangler secret put MONOTV_WORKER_KEY
-   wrangler deploy
-   ```
-   For local worker testing, create a git-ignored `worker/.dev.vars` file with `TMDB_API_KEY=...` and `MONOTV_WORKER_KEY=...`.
-2. For your own local builds, set `monotv.tmdbWorkerUrl` (your deployed worker URL) and `MONOTV_WORKER_KEY` in your git-ignored root `local.properties` or via environment variables (`MONOTV_TMDB_WORKER_URL`, `MONOTV_WORKER_KEY`). Do not commit a worker URL or key to the repository.
 
 ---
 
@@ -89,9 +72,8 @@ KEYSTORE_FILE=/path/to/monotv-release.jks
 KEYSTORE_PASSWORD=...
 KEY_ALIAS=monotv
 KEY_PASSWORD=...
-# Optional (only if building with your own self-hosted TMDB worker):
-# monotv.tmdbWorkerUrl=https://your-worker-url
-# MONOTV_WORKER_KEY=...
+# Optional: the built-in TMDB key (or set the TMDB_API_KEY environment variable). Without it, metadata uses provider data only.
+# tmdb.apiKey=...
 ```
 
 Run checks and release builds:
