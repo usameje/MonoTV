@@ -1,0 +1,155 @@
+package tv.own.owntv.features.home
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import tv.own.owntv.core.database.entity.MovieEntity
+import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.database.entity.TrendingItemEntity
+import tv.own.owntv.core.home.TrendingHomeItem
+import tv.own.owntv.core.metadata.CachedArtwork
+import tv.own.owntv.core.model.HomeConfig
+import tv.own.owntv.core.model.HomeRow
+import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.features.home.foryou.ForYouRowId
+import tv.own.owntv.features.home.foryou.HeroSlide
+import tv.own.owntv.features.home.foryou.buildHeroSlides
+import tv.own.owntv.features.home.foryou.heroTrendingEnabled
+import tv.own.owntv.features.home.foryou.mergeContinueEntries
+import tv.own.owntv.features.home.foryou.movieMetaKey
+import tv.own.owntv.features.home.foryou.visibleForYouRows
+
+class ForYouRowsTest {
+
+    @Test
+    fun visibleRowsFollowFixedGuideOrderRegardlessOfSavedConfigOrder() {
+        val reversedConfig = HomeConfig(
+            order = listOf(
+                HomeRow.FAVORITE_CHANNELS,
+                HomeRow.CONTINUE_SERIES,
+                HomeRow.FAVORITE_MOVIES,
+                HomeRow.CONTINUE_MOVIES,
+            ),
+            hidden = emptySet(),
+        )
+        val rows = visibleForYouRows(
+            config = reversedConfig,
+            hasContinue = true,
+            hasNewMovies = true,
+            hasNewSeries = true,
+            hasNewArabic = true,
+            hasFavoriteChannels = true,
+        )
+        assertEquals(
+            listOf(
+                ForYouRowId.CONTINUE,
+                ForYouRowId.NEW_MOVIES,
+                ForYouRowId.NEW_SERIES,
+                ForYouRowId.NEW_ARABIC,
+                ForYouRowId.FAVORITE_CHANNELS,
+            ),
+            rows,
+        )
+    }
+
+    @Test
+    fun emptyRowsAreOmittedAndFavoriteChannelsHonoursConfig() {
+        val rowsWithHiddenChannels = visibleForYouRows(
+            config = HomeConfig(hidden = setOf(HomeRow.FAVORITE_CHANNELS, HomeRow.RECENT_CHANNELS)),
+            hasContinue = false,
+            hasNewMovies = true,
+            hasNewSeries = false,
+            hasNewArabic = true,
+            hasFavoriteChannels = true,
+        )
+        assertEquals(listOf(ForYouRowId.NEW_MOVIES, ForYouRowId.NEW_ARABIC), rowsWithHiddenChannels)
+    }
+
+    @Test
+    fun mergeContinueHonoursMovieAndSeriesVisibilityAndOrdersByEngagement() {
+        val movies = listOf("m1" to 100L, "m2" to 500L)
+        val series = listOf("s1" to 300L)
+
+        val both = mergeContinueEntries(HomeConfig(hidden = emptySet()), movies, series) { it.second }
+        assertEquals(listOf("m2", "s1", "m1"), both.map { it.first })
+
+        val noMovies = mergeContinueEntries(
+            HomeConfig(hidden = setOf(HomeRow.CONTINUE_MOVIES)),
+            movies,
+            series,
+        ) { it.second }
+        assertEquals(listOf("s1"), noMovies.map { it.first })
+
+        val noSeries = mergeContinueEntries(
+            HomeConfig(hidden = setOf(HomeRow.CONTINUE_SERIES)),
+            movies,
+            series,
+        ) { it.second }
+        assertEquals(listOf("m2", "m1"), noSeries.map { it.first })
+
+        val neither = mergeContinueEntries(
+            HomeConfig(hidden = setOf(HomeRow.CONTINUE_MOVIES, HomeRow.CONTINUE_SERIES)),
+            movies,
+            series,
+        ) { it.second }
+        assertTrue(neither.isEmpty())
+    }
+
+    @Test
+    fun heroSlidesUseTrendingWhenEnabledElseNewestMoviesWithBackdrop() {
+        val trendingMovie = movie(1, backdrop = "https://prov/m1.jpg")
+        val trending = listOf(TrendingHomeItem.Movie(trendingSnapshot(100, trendingMovie.id), trendingMovie))
+        val mWithProvBackdrop = movie(10, backdrop = "https://prov/10.jpg")
+        val mNoBackdrop = movie(11, backdrop = null)
+        val mWithTmdbBackdrop = movie(12, backdrop = null)
+        val newMovies = listOf(mWithProvBackdrop, mNoBackdrop, mWithTmdbBackdrop)
+        val cache = mapOf(movieMetaKey(12) to CachedArtwork(backdropUrl = "https://tmdb/12.jpg", heroBackdropUrl = "https://tmdb/w1280/12.jpg"))
+
+        assertTrue(heroTrendingEnabled(HomeConfig(hidden = emptySet())))
+        val trendingSlides = buildHeroSlides(trending, trendingEnabled = true, newMovies, cache)
+        assertEquals(1, trendingSlides.size)
+        assertTrue(trendingSlides.first() is HeroSlide.Trending)
+
+        assertFalse(heroTrendingEnabled(HomeConfig(hidden = setOf(HomeRow.TRENDING))))
+        val fallbackOnDisabled = buildHeroSlides(trending, trendingEnabled = false, newMovies, cache)
+        assertEquals(listOf("movie:10", "movie:12"), fallbackOnDisabled.map { it.stableKey })
+
+        val fallbackOnEmpty = buildHeroSlides(emptyList(), trendingEnabled = true, newMovies, cache)
+        assertEquals(listOf("movie:10", "movie:12"), fallbackOnEmpty.map { it.stableKey })
+    }
+
+    private fun movie(id: Long, backdrop: String?) = MovieEntity(
+        id = id,
+        sourceId = 1L,
+        name = "Movie $id",
+        backdropUrl = backdrop,
+        streamUrl = "http://example.com/$id",
+    )
+
+    private fun trendingSnapshot(tmdbId: Int, providerId: Long) = TrendingItemEntity(
+        sourceId = 1L,
+        position = 0,
+        tmdbId = tmdbId,
+        mediaType = MediaType.MOVIE,
+        trendingRank = 1,
+        providerItemId = providerId,
+        providerRemoteId = null,
+        providerStableKey = "k:$providerId",
+        providerRawName = "Movie $providerId",
+        canonicalTitle = "Movie $providerId",
+        providerLanguage = null,
+        advertisedQuality = null,
+        advertisedCapabilities = null,
+        localizedTitle = "Movie $providerId",
+        originalTitle = null,
+        year = 2026,
+        overview = null,
+        posterPath = null,
+        backdropPath = "/b.jpg",
+        rating = 7.5,
+        trailerKey = null,
+        generationId = "g",
+        refreshedAt = 0L,
+    )
+}
