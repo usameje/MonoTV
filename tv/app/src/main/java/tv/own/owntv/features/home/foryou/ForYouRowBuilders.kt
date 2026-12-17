@@ -257,7 +257,6 @@ internal fun FavoriteChannelsRow(
     onSeeAll: () -> Unit,
 ) {
     val context = LocalContext.current
-    val dashSep = stringResource(R.string.epg_time_range_separator)
     val dotSep = stringResource(R.string.content_epg_bits_separator)
     val seeAllLabel = stringResource(R.string.home_see_all)
     val seeAll = remember(seeAllLabel, onSeeAll) {
@@ -279,7 +278,7 @@ internal fun FavoriteChannelsRow(
             val duration = (p.stopMs - p.startMs).coerceAtLeast(1L)
             ((now - p.startMs).toFloat() / duration).coerceIn(0f, 1f)
         }
-        val heroContent = channelHeroContent(channel, programme, now, context, dashSep, dotSep)
+        val heroContent = channelHeroContent(channel, programme, now, context, dotSep)
         ChannelCard(
             name = channel.name,
             logo = channel.displayLogoUrl,

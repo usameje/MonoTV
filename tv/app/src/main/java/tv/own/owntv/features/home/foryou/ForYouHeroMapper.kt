@@ -167,7 +167,6 @@ internal fun channelHeroContent(
     programme: EpgProgrammeEntity?,
     now: Long,
     context: Context,
-    dashSeparator: String,
     dotSeparator: String,
 ): HeroContent {
     val progress = programme?.let { p ->
@@ -175,7 +174,7 @@ internal fun channelHeroContent(
         ((now - p.startMs).toFloat() / duration).coerceIn(0f, 1f)
     }
     val times = programme?.let { p ->
-        formatClock(context, p.startMs) + dashSeparator + formatClock(context, p.stopMs)
+        context.getString(R.string.content_epg_time_range, formatClock(context, p.startMs), formatClock(context, p.stopMs))
     }
     val description = programme?.let { p ->
         val title = p.title.takeIf { it.isNotBlank() }
