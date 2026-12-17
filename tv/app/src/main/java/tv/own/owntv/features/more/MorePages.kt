@@ -735,7 +735,14 @@ internal fun AboutPage(vm: MoreCountsViewModel, entry: FocusRequester, onOpenLan
         Text(stringResource(R.string.audio_service_credits), style = stageText(16, 500), color = StageColors.Dim,
             modifier = Modifier.padding(top = 8.mpx))
         Text(stringResource(R.string.about_upstream_attribution), style = stageText(16, 500), color = StageColors.Muted,
-            modifier = Modifier.padding(top = 10.mpx, bottom = 8.mpx).widthIn(max = 860.mpx))
+            modifier = Modifier.padding(top = 10.mpx).widthIn(max = 860.mpx))
+        // TMDB's required credit: their logo (smaller than ours) and their notice, plus where titles go.
+        Image(painterResource(tv.own.owntv.R.drawable.ic_tmdb_logo), contentDescription = stringResource(R.string.settings_tmdb_attribution),
+            modifier = Modifier.padding(top = 14.mpx))
+        Text(stringResource(R.string.settings_tmdb_attribution), style = stageText(16, 500), color = StageColors.Muted,
+            modifier = Modifier.padding(top = 6.mpx).widthIn(max = 860.mpx))
+        Text(stringResource(R.string.about_tmdb_privacy), style = stageText(16, 500), color = StageColors.Muted,
+            modifier = Modifier.padding(top = 6.mpx, bottom = 8.mpx).widthIn(max = 860.mpx))
         Row(Modifier.padding(top = 22.mpx), horizontalArrangement = Arrangement.spacedBy(10.mpx)) {
             // The link is for reading: a TV has no browser to open it in.
             Row(
