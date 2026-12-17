@@ -28,7 +28,7 @@ class TrendingConfigObserverTest {
         }
         advanceUntilIdle()
 
-        configs.emit(MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = "secret-key-123", defaultWorkerUrl = ""))
+        configs.emit(MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = "secret-key-123", builtInKey = ""))
         advanceTimeBy(5_000L)
         advanceUntilIdle()
 
@@ -45,9 +45,9 @@ class TrendingConfigObserverTest {
         }
         advanceUntilIdle()
 
-        configs.emit(MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = "", defaultWorkerUrl = ""))
+        configs.emit(MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = "", builtInKey = ""))
         advanceUntilIdle()
-        configs.emit(MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = "my-own-key", defaultWorkerUrl = ""))
+        configs.emit(MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = "my-own-key", builtInKey = ""))
         advanceTimeBy(2_100L)
         advanceUntilIdle()
 
@@ -65,7 +65,7 @@ class TrendingConfigObserverTest {
         }
         advanceUntilIdle()
 
-        val initial = MetadataConfig(mode = MetadataMode.PROVIDER_PLUS_TMDB, tmdbApiKey = "key-abc", defaultWorkerUrl = "")
+        val initial = MetadataConfig(mode = MetadataMode.PROVIDER_PLUS_TMDB, tmdbApiKey = "key-abc", builtInKey = "")
         configs.emit(initial)
         advanceUntilIdle()
 
@@ -83,7 +83,7 @@ class TrendingConfigObserverTest {
     }
 
     @Test
-    fun `key or server URL change while enabled triggers`() = runTest {
+    fun `key change while enabled triggers`() = runTest {
         val configs = MutableSharedFlow<MetadataConfig>(extraBufferCapacity = 8)
         val triggered = mutableListOf<MetadataConfig.Tier>()
         val job = launch {
@@ -91,18 +91,18 @@ class TrendingConfigObserverTest {
         }
         advanceUntilIdle()
 
-        configs.emit(MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = "key-1", defaultWorkerUrl = ""))
+        configs.emit(MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = "key-1", builtInKey = ""))
         advanceUntilIdle()
 
-        configs.emit(MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = "key-2", defaultWorkerUrl = ""))
+        configs.emit(MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = "key-2", builtInKey = ""))
         advanceTimeBy(2_100L)
         advanceUntilIdle()
 
-        configs.emit(MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = "key-2", customServerUrl = "https://tmdb.example", defaultWorkerUrl = ""))
+        configs.emit(MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = "key-3", builtInKey = ""))
         advanceTimeBy(2_100L)
         advanceUntilIdle()
 
-        assertEquals(listOf(MetadataConfig.Tier.OWN_KEY, MetadataConfig.Tier.SELF_HOST), triggered)
+        assertEquals(listOf(MetadataConfig.Tier.OWN_KEY, MetadataConfig.Tier.OWN_KEY), triggered)
         job.cancel()
     }
 
@@ -115,7 +115,7 @@ class TrendingConfigObserverTest {
         }
         advanceUntilIdle()
 
-        val enabledCfg = MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = "key-1", defaultWorkerUrl = "")
+        val enabledCfg = MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = "key-1", builtInKey = "")
         configs.emit(enabledCfg)
         advanceUntilIdle()
 
@@ -140,12 +140,12 @@ class TrendingConfigObserverTest {
         }
         advanceUntilIdle()
 
-        configs.emit(MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = "", defaultWorkerUrl = ""))
+        configs.emit(MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = "", builtInKey = ""))
         advanceUntilIdle()
 
-        configs.emit(MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = "key-1", defaultWorkerUrl = ""))
+        configs.emit(MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = "key-1", builtInKey = ""))
         advanceTimeBy(500L)
-        configs.emit(MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = "key-1", customServerUrl = "https://mirror.example", defaultWorkerUrl = ""))
+        configs.emit(MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = "key-2", builtInKey = ""))
         advanceTimeBy(2_100L)
         advanceUntilIdle()
 
@@ -154,18 +154,16 @@ class TrendingConfigObserverTest {
     }
 
     @Test
-    fun `fingerprint hashes key without leaking raw key or URL`() {
+    fun `fingerprint hashes key without leaking the raw key`() {
         val rawKey = "super_secret_tmdb_api_key_98765"
-        val rawUrl = "https://private-tmdb-mirror.example.org"
         val a = TrendingConfigObserver.triggerStateOf(
-            MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = rawKey, defaultWorkerUrl = ""),
+            MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = rawKey, builtInKey = ""),
         )
         val b = TrendingConfigObserver.triggerStateOf(
-            MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = rawKey, customServerUrl = rawUrl, defaultWorkerUrl = ""),
+            MetadataConfig(mode = MetadataMode.TMDB_ONLY, tmdbApiKey = rawKey + "_2", builtInKey = ""),
         )
         assertFalse(a.fingerprint.contains(rawKey))
         assertFalse(b.fingerprint.contains(rawKey))
-        assertFalse(b.fingerprint.contains("private-tmdb-mirror"))
         assertNotEquals(a.fingerprint, b.fingerprint)
         assertTrue(a.fingerprint.length == 64)
     }
