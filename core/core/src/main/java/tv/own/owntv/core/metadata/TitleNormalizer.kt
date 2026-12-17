@@ -52,8 +52,9 @@ object TitleNormalizer {
     private val PAREN_YEAR = Regex("""[\[(]\s*((?:19|20)\d{2})\s*[\])]""")
     private val BARE_YEAR = Regex("""^(.*?\S)[\s\-–—:,]+((?:19|20)\d{2})$""")
 
-    // The newest year a bare trailing number may be. "Blade Runner 2049" is a title, not a release year.
-    private const val LATEST_BARE_YEAR = 2030
+    // The newest year a bare trailing number may be: next to the current year, announced titles still
+    // count. "Blade Runner 2049" is a title, not a release year. Read at parse time, so no yearly edit.
+    private fun latestBareYear(): Int = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) + 2
 
     // Trailing season/episode tail on a series name: "Breaking Bad S05", "Loki Season 2",
     // "Dark Staffel 1", "Casa Temporada 3 E04". The bare "s" form must sit directly against the
@@ -155,7 +156,7 @@ object TitleNormalizer {
         if (year == null) {
             val m = BARE_YEAR.find(s)
             val y = m?.groupValues?.get(2)?.toInt()
-            if (m != null && y != null && y <= LATEST_BARE_YEAR &&
+            if (m != null && y != null && y <= latestBareYear() &&
                 m.groupValues[1].any(Char::isLetterOrDigit) &&
                 (providerYear == null || providerYear == y || releaseStyle)
             ) {

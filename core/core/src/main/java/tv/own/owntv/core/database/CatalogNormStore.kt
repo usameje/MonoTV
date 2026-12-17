@@ -26,7 +26,7 @@ class CatalogNormStore(private val db: OwnTVDatabase) : NormRebuildStore {
         db.useReaderConnection { connection ->
             connection.usePrepared(
                 "SELECT id, name, year, canonicalTitle, titleSignature, parsedYear, providerLanguage, " +
-                    "qualityRank, advertisedCapabilities FROM `${table.sqlName}` " +
+                    "qualityRank, advertisedCapabilities, matchKey, audioKind, subtitleLang FROM `${table.sqlName}` " +
                     "WHERE id > ? AND normVersion < ? ORDER BY id LIMIT ?",
             ) { s ->
                 s.bindLong(1, afterId)
@@ -45,6 +45,9 @@ class CatalogNormStore(private val db: OwnTVDatabase) : NormRebuildStore {
                                 providerLanguage = if (s.isNull(6)) null else s.getText(6),
                                 qualityRank = s.getLong(7).toInt(),
                                 advertisedCapabilities = if (s.isNull(8)) null else s.getText(8),
+                                matchKey = if (s.isNull(9)) null else s.getText(9),
+                                audioKind = if (s.isNull(10)) null else s.getText(10),
+                                subtitleLang = if (s.isNull(11)) null else s.getText(11),
                             ),
                         )
                     }
@@ -62,7 +65,8 @@ class CatalogNormStore(private val db: OwnTVDatabase) : NormRebuildStore {
                 if (changed.isNotEmpty()) {
                     usePrepared(
                         "UPDATE `$t` SET canonicalTitle = ?, titleSignature = ?, parsedYear = ?, " +
-                            "providerLanguage = ?, qualityRank = ?, advertisedCapabilities = ?, normVersion = ? " +
+                            "providerLanguage = ?, qualityRank = ?, advertisedCapabilities = ?, matchKey = ?, " +
+                            "audioKind = ?, subtitleLang = ?, normVersion = ? " +
                             "WHERE id = ?",
                     ) { s ->
                         for (u in changed) {
@@ -72,8 +76,11 @@ class CatalogNormStore(private val db: OwnTVDatabase) : NormRebuildStore {
                             s.bindTextOrNull(4, u.providerLanguage)
                             s.bindLong(5, u.qualityRank.toLong())
                             s.bindTextOrNull(6, u.advertisedCapabilities)
-                            s.bindLong(7, version.toLong())
-                            s.bindLong(8, u.id)
+                            s.bindTextOrNull(7, u.matchKey)
+                            s.bindTextOrNull(8, u.audioKind)
+                            s.bindTextOrNull(9, u.subtitleLang)
+                            s.bindLong(10, version.toLong())
+                            s.bindLong(11, u.id)
                             s.step()
                             s.reset()
                         }

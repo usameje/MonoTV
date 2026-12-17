@@ -13,6 +13,9 @@ data class NormRow(
     val providerLanguage: String?,
     val qualityRank: Int,
     val advertisedCapabilities: String?,
+    val matchKey: String? = null,
+    val audioKind: String? = null,
+    val subtitleLang: String? = null,
 )
 
 /** New derived fields for one row. */
@@ -24,6 +27,9 @@ data class NormUpdate(
     val providerLanguage: String?,
     val qualityRank: Int,
     val advertisedCapabilities: String?,
+    val matchKey: String? = null,
+    val audioKind: String? = null,
+    val subtitleLang: String? = null,
 )
 
 enum class NormTable { MOVIES, SERIES }
@@ -103,7 +109,10 @@ class CatalogNormRebuilder(
             parsedYear == row.parsedYear &&
             language == row.providerLanguage &&
             qualityRank == row.qualityRank &&
-            capabilities == row.advertisedCapabilities
+            capabilities == row.advertisedCapabilities &&
+            matchKey == row.matchKey &&
+            audioKind == row.audioKind &&
+            subtitleLang == row.subtitleLang
 
     private fun ProviderCatalogMetadata.toUpdate(id: Long) = NormUpdate(
         id = id,
@@ -113,6 +122,9 @@ class CatalogNormRebuilder(
         providerLanguage = language,
         qualityRank = qualityRank,
         advertisedCapabilities = capabilities,
+        matchKey = matchKey,
+        audioKind = audioKind,
+        subtitleLang = subtitleLang,
     )
 
     companion object {

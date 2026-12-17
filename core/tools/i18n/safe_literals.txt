@@ -652,9 +652,10 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	UPDATE `$t` SET normVersion = ? WHERE id = ?
 1	sql	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	WHERE id = ?
 1	sql	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	WHERE id > ? AND normVersion < ? ORDER BY id LIMIT ?
+1	sql	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	audioKind = ?, subtitleLang = ?, normVersion = ?
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	movies
-1	technical	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	providerLanguage = ?, qualityRank = ?, advertisedCapabilities = ?, normVersion = ?
-1	technical	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	qualityRank, advertisedCapabilities FROM `${table.sqlName}`
+1	sql	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	providerLanguage = ?, qualityRank = ?, advertisedCapabilities = ?, matchKey = ?,
+1	sql	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	qualityRank, advertisedCapabilities, matchKey, audioKind, subtitleLang FROM `${table.sqlName}`
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	room_fts_content_sync_${fts}_AFTER_UPDATE
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	room_fts_content_sync_${fts}_BEFORE_UPDATE
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	series

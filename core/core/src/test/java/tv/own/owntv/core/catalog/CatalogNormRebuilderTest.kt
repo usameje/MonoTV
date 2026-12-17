@@ -28,6 +28,7 @@ class CatalogNormRebuilderTest {
                     canonicalTitle = u.canonicalTitle, titleSignature = u.titleSignature, parsedYear = u.parsedYear,
                     providerLanguage = u.providerLanguage, qualityRank = u.qualityRank,
                     advertisedCapabilities = u.advertisedCapabilities,
+                    matchKey = u.matchKey, audioKind = u.audioKind, subtitleLang = u.subtitleLang,
                 ) to version
                 updatedIds += u.id
             }
@@ -45,7 +46,7 @@ class CatalogNormRebuilderTest {
     private fun stored(id: Long, name: String, fresh: Boolean): NormRow {
         val p = ProviderCatalogMetadataParser.parse(name, null)
         return if (fresh) {
-            NormRow(id, name, null, p.canonicalTitle, p.titleSignature, p.parsedYear, p.language, p.qualityRank, p.capabilities)
+            NormRow(id, name, null, p.canonicalTitle, p.titleSignature, p.parsedYear, p.language, p.qualityRank, p.capabilities, p.matchKey, p.audioKind, p.subtitleLang)
         } else {
             NormRow(id, name, null, "", "", null, null, 0, null)
         }

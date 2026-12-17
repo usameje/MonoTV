@@ -125,6 +125,17 @@ class TitleNormalizerTest {
     }
 
     @Test
+    fun aBareTrailingYear_capFollowsTheCurrentYear() {
+        val now = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
+        // Announced titles of the next two years still count as a release year...
+        assertEquals(now + 2, p("Some Film ${now + 2}", now + 2).year)
+        // ...later numbers are part of the title, with or without a provider year ("Blade Runner 2049").
+        assertEquals("Some Film ${now + 3}", p("Some Film ${now + 3}").title)
+        assertEquals(null, p("Some Film ${now + 3}").year)
+        assertEquals("Blade Runner 2049", p("Blade Runner 2049", 2017).title)
+    }
+
+    @Test
     fun aBareTrailingYear_needsAnotherWordAndAnAgreeingProviderYear() {
         assertEquals(2024, p("Dune Part Two 2024").year)
         assertEquals("Dune Part Two", p("Dune Part Two 2024").title)

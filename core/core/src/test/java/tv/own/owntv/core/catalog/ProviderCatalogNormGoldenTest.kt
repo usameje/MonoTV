@@ -99,6 +99,6 @@ class ProviderCatalogNormGoldenTest {
 
     @Test
     fun theRuleVersionIsTwo_afterTask24b() {
-        assertEquals(2, ProviderCatalogMetadataParser.NORM_VERSION)
+        assertEquals(3, ProviderCatalogMetadataParser.NORM_VERSION)
     }
 }

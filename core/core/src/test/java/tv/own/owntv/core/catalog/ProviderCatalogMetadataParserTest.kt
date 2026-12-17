@@ -108,4 +108,17 @@ class ProviderCatalogMetadataParserTest {
         assertEquals("kis uykusu", parse("TR| Kış Uykusu (2014) Altyazılı").matchKey)
         assertEquals("أفاتار", parse("أفاتار").canonicalTitle)
     }
+
+    @Test
+    fun `entities carry matchKey, audioKind and subtitleLang after the parse`() {
+        val movie = tv.own.owntv.core.database.entity.MovieEntity(sourceId = 1, name = "TR| Kış Uykusu (2014) Altyazılı", streamUrl = "u")
+            .withProviderCatalogMetadata()
+        assertEquals("kis uykusu", movie.matchKey)
+        assertEquals("SUBTITLED", movie.audioKind)
+        assertEquals(ProviderCatalogMetadataParser.NORM_VERSION, movie.normVersion)
+        val series = tv.own.owntv.core.database.entity.SeriesEntity(sourceId = 1, name = "TR| Kış Uykusu Türkçe Dublaj")
+            .withProviderCatalogMetadata()
+        assertEquals("DUBBED", series.audioKind)
+        assertEquals("kis uykusu", series.matchKey)
+    }
 }

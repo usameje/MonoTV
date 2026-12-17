@@ -13,9 +13,9 @@ data class ProviderCatalogMetadata(
     val language: String?,
     val qualityRank: Int,
     val capabilities: String?,
-    /** The title folded for matching (never shown); see [NameKey]. Not stored yet. */
+    /** The title folded for matching (never shown); see [NameKey]. */
     val matchKey: String = "",
-    /** `DUBBED`, `SUBTITLED` or null (unknown). Not stored yet. */
+    /** `DUBBED`, `SUBTITLED` or null (unknown). */
     val audioKind: String? = null,
     /** Language of the subtitles when [audioKind] is `SUBTITLED` and the tag says which. Not stored yet. */
     val subtitleLang: String? = null,
@@ -37,9 +37,10 @@ object ProviderCatalogMetadataParser {
      *
      * 1 = the rules as they were before Task 24a. 2 = Task 24b: years kept in titles (`1917`, `Blade Runner
      * 2049`), colon tags only for known codes (`NCIS:` stays), `IT`/`US` as titles, Arabic/Turkish/German
-     * tags, `4K-NF - Title` prefixes, dots kept in `Dr. No`, signatures from [NameKey].
+     * tags, `4K-NF - Title` prefixes, dots kept in `Dr. No`, signatures from [NameKey]. 3 = Task 24c: `matchKey`,
+     * `audioKind` and `subtitleLang` are stored; a bare trailing year may be at most the current year + 2.
      */
-    const val NORM_VERSION = 2
+    const val NORM_VERSION = 3
 
     fun parse(rawName: String, providerYear: Int?): ProviderCatalogMetadata {
         val t = Title(rawName)
@@ -136,6 +137,9 @@ fun MovieEntity.withProviderCatalogMetadata(): MovieEntity {
         providerLanguage = parsed.language,
         qualityRank = parsed.qualityRank,
         advertisedCapabilities = parsed.capabilities,
+        matchKey = parsed.matchKey,
+        audioKind = parsed.audioKind,
+        subtitleLang = parsed.subtitleLang,
         normVersion = ProviderCatalogMetadataParser.NORM_VERSION,
     )
 }
@@ -149,6 +153,9 @@ fun SeriesEntity.withProviderCatalogMetadata(): SeriesEntity {
         providerLanguage = parsed.language,
         qualityRank = parsed.qualityRank,
         advertisedCapabilities = parsed.capabilities,
+        matchKey = parsed.matchKey,
+        audioKind = parsed.audioKind,
+        subtitleLang = parsed.subtitleLang,
         normVersion = ProviderCatalogMetadataParser.NORM_VERSION,
     )
 }
