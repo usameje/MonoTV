@@ -1,7 +1,5 @@
 package tv.own.owntv.mobile.ui.screens.settings
 
-import android.text.format.DateFormat
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -14,8 +12,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
@@ -24,7 +20,6 @@ import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.mobile.R
 import tv.own.owntv.mobile.ui.screens.settings.customize.ConfirmDialog
 import tv.own.owntv.mobile.ui.theme.MobileDimens
-import java.util.Date
 import java.util.Locale
 import tv.own.owntv.mobile.ui.stage.StageSettingRow
 import tv.own.owntv.mobile.ui.stage.StageRowValue
@@ -48,15 +43,10 @@ fun SettingsMetadataPage(
     val mode = vm.settings.metadataMode.pref(MetadataMode.TMDB_ONLY)
     val language = vm.settings.metadataLanguage.pref("")
     val storedKey = vm.settings.tmdbApiKey.pref("")
-    val storedUrl = vm.settings.metadataServerUrl.pref("")
+    val rejectedKey by vm.rejectedOwnKey.collectAsStateWithLifecycle()
 
-    val context = LocalContext.current
     val tier by vm.metadataTier.collectAsStateWithLifecycle()
-    val budget by vm.metadataBudgetStatus.collectAsStateWithLifecycle()
     val testState by vm.metadataTest.collectAsStateWithLifecycle()
-    LaunchedEffect(tier) {
-        if (tier == MetadataConfig.Tier.DEFAULT_WORKER) vm.refreshMetadataBudget()
-    }
 
     var modeSheet by remember { mutableStateOf(false) }
     var languageSheet by remember { mutableStateOf(false) }
@@ -67,7 +57,6 @@ fun SettingsMetadataPage(
     // is the row's own in between. Seeded only once, the row stayed empty while a key was stored, and Save
     // then wrote that empty value over the key.
     var key by remember(storedKey) { mutableStateOf(storedKey) }
-    var url by remember(storedUrl) { mutableStateOf(storedUrl) }
 
     SettingsPage(modifier) {
         settingsGroup(key = "metadata-mode") {
@@ -85,20 +74,19 @@ fun SettingsMetadataPage(
                     onClick = { languageSheet = true },
                 ) { StageRowValue(metadataLanguageName(language), StageChevron.DOWN) }
             }
-            settingsNote(if (MetadataConfig.hasBuiltInWorker) R.string.settings_metadata_server_description else R.string.settings_metadata_key_hint)
+            settingsNote(if (MetadataConfig.hasBuiltInKey) R.string.settings_metadata_own_key_description else R.string.settings_metadata_key_hint)
             settingsGroup(key = "metadata-fields") {
                 StageTextRow(MobileIcons.Lock, stringResource(R.string.settings_metadata_key_label), key, { key = it }, password = true)
-                StageTextRow(MobileIcons.Translate, stringResource(R.string.settings_metadata_server_label), url, { url = it })
                 Column(Modifier.padding(horizontal = MobileDimens.ScreenPaddingH)) {
                     StageButton(
                         text = stringResource(R.string.common_save),
-                        onClick = { vm.edit { setTmdbApiKey(key); setMetadataServerUrl(url) } },
+                        onClick = { vm.edit { setTmdbApiKey(key) } },
                         modifier = Modifier.padding(vertical = MobileDimens.GapSmall),
                         style = StageButtonStyle.PRIMARY,
                     )
-                    // The only way back to the shared service once a key or a server has been
-                    // entered — emptying the fields by hand is easy to get half-right.
-                    if (storedKey.isNotBlank() || storedUrl.isNotBlank()) {
+                    // The only way back to the built-in key once an own key has been entered —
+                    // emptying the field by hand is easy to get half-right.
+                    if (storedKey.isNotBlank()) {
                         StageButton(
                             text = stringResource(R.string.settings_metadata_clear_advanced_title),
                             onClick = { clearingAdvanced = true },
@@ -111,33 +99,16 @@ fun SettingsMetadataPage(
                     title = stringResource(R.string.settings_metadata_active_source),
                     subtitle = when (tier) {
                         MetadataConfig.Tier.DISABLED -> null
-                        MetadataConfig.Tier.DEFAULT_WORKER ->
-                            stringResource(R.string.settings_metadata_shared_worker_description)
-                        MetadataConfig.Tier.OWN_KEY -> maskSecret(storedKey)
-                        MetadataConfig.Tier.SELF_HOST -> storedUrl
+                        MetadataConfig.Tier.BUILT_IN ->
+                            stringResource(R.string.settings_metadata_built_in_description)
+                        MetadataConfig.Tier.OWN_KEY ->
+                            if (rejectedKey.isNotEmpty() && rejectedKey == storedKey.trim()) {
+                                stringResource(R.string.settings_metadata_key_rejected)
+                            } else {
+                                maskSecret(storedKey)
+                            }
                     },
                 ) { StageRowValue(stringResource(tier.labelRes()), StageChevron.NONE) }
-            }
-
-            // The allowance only exists on the shared service. An own key or a self-hosted server is
-            // the user's own resource and is never metered, so showing a limit there would be a lie.
-            if (tier == MetadataConfig.Tier.DEFAULT_WORKER) {
-                budget?.let { b ->
-                    val resetTime = DateFormat.getTimeFormat(context).format(Date(b.resetAtMs))
-                    settingsSection(R.string.settings_metadata_allowance) {
-                        AllowanceRow(R.string.settings_allowance_minute, b.remainingMinute, b.limitMinute)
-
-                        AllowanceRow(R.string.settings_allowance_hour, b.remainingHour, b.limitHour)
-
-                        AllowanceRow(
-                            R.string.settings_allowance_day,
-                            b.remainingDay,
-                            b.limitDay,
-                            stringResource(R.string.settings_allowance_refills, resetTime),
-                        )
-                    }
-                    settingsNote(R.string.settings_metadata_fair_share)
-                }
             }
 
             settingsSection(R.string.settings_metadata_test_connection) {
@@ -169,14 +140,13 @@ fun SettingsMetadataPage(
         ConfirmDialog(
             title = stringResource(R.string.settings_metadata_clear_advanced_title),
             message = stringResource(
-                if (MetadataConfig.hasBuiltInWorker) R.string.settings_metadata_clear_advanced_message
-                else R.string.settings_metadata_clear_advanced_message_disabled,
+                if (MetadataConfig.hasBuiltInKey) R.string.settings_metadata_clear_key_message
+                else R.string.settings_metadata_clear_key_message_disabled,
             ),
             confirmLabel = stringResource(R.string.common_ok),
             onConfirm = {
                 key = ""
-                url = ""
-                vm.edit { setTmdbApiKey(""); setMetadataServerUrl("") }
+                vm.edit { setTmdbApiKey("") }
                 vm.resetMetadataTest()
                 clearingAdvanced = false
             },
@@ -229,20 +199,6 @@ private fun metadataLanguageName(code: String): String = when (code) {
         .getDisplayName(LocalConfiguration.current.locales[0])
 }
 
-/** One window of the shared allowance: how many lookups are left of how many. */
-@Composable
-private fun AllowanceRow(
-    @StringRes labelRes: Int,
-    remaining: Int,
-    limit: Int,
-    subtitle: String? = null,
-) {
-    StageSettingRow(
-        title = stringResource(labelRes),
-        subtitle = subtitle ?: stringResource(R.string.settings_metadata_reset_automatic),
-    ) { StageRowValue(pluralStringResource(R.plurals.settings_allowance_value, remaining, remaining, limit), StageChevron.NONE) }
-}
-
 /** What the last test lookup answered — a match, or the reason there wasn't one. */
 @Composable
 private fun MetadataTestLabel(state: SettingsViewModel.MetadataTestState) {
@@ -289,9 +245,8 @@ private fun maskSecret(secret: String): String {
 
 private fun MetadataConfig.Tier.labelRes() = when (this) {
     MetadataConfig.Tier.DISABLED -> R.string.common_off
-    MetadataConfig.Tier.DEFAULT_WORKER -> R.string.settings_tier_default
+    MetadataConfig.Tier.BUILT_IN -> R.string.settings_tier_built_in
     MetadataConfig.Tier.OWN_KEY -> R.string.settings_tier_key
-    MetadataConfig.Tier.SELF_HOST -> R.string.settings_tier_self_host
 }
 
 private fun MetadataMode.labelRes() = when (this) {

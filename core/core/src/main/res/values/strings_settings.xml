@@ -271,26 +271,17 @@
     <string name="settings_metadata_provider_tmdb_description">Provider info first; TMDB fills missing info.</string>
     <!-- Translators: Description of the 'TMDB first' metadata option. -->
     <string name="settings_metadata_tmdb_only_description">TMDB info first; provider fills missing info.</string>
-    <!-- Translators: Label for the shared metadata service's remaining daily allowance. -->
-    <string name="settings_metadata_allowance">Your shared allowance</string>
-    <string name="settings_metadata_reset_automatic">Resets automatically</string>
     <string name="settings_metadata_library_details">Library details</string>
     <string name="settings_metadata_test_connection">Test current connection</string>
     <string name="settings_allowance_refills">Refills <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="settings_allowance_minute">Minute</string>
-    <string name="settings_allowance_hour">Hour</string>
     <string name="settings_allowance_day">Day</string>
-    <!-- Translators: Settings › Metadata, own TMDB key or own server: the value beside "Day", saying the app sets no daily allowance. -->
-    <string name="settings_allowance_unlimited">No daily limit</string>
     <plurals name="settings_allowance_value">
         <item quantity="one"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> left</item>
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> left</item>
     </plurals>
     <string name="settings_metadata_active_source">Active source</string>
-    <string name="settings_metadata_shared_worker_description">MonoTV Worker · no setup</string>
     <string name="settings_metadata_connection">Connection</string>
     <string name="settings_metadata_remote_advanced">Get advanced TMDB info</string>
-    <string name="settings_metadata_remote_advanced_description">Use your own TMDB API key or self-hosted Worker instead of the shared default.</string>
     <string name="settings_open_subtitles_advanced">Advanced options</string>
     <!-- Translators: Description for the OpenSubtitles API key setting in direct mode. -->
     <string name="settings_open_subtitles_api_key_description">Enter your free OpenSubtitles application API key to search and download subtitles. Account sessions remain profile-specific.</string>
@@ -311,7 +302,6 @@
     <!-- Translators: Description of the Enter here option. "the remote" is the TV remote control. -->
     <string name="settings_open_subtitles_setup_local_description">Type your details on this TV with the remote.</string>
     <string name="settings_open_subtitles_api_key">OpenSubtitles application API key</string>
-    <string name="settings_worker_server_url">Worker / server URL</string>
     <string name="settings_shared">Shared</string>
     <string name="settings_remove_custom_access">Remove custom access</string>
     <!-- Translators: All three allowance windows on ONE line, e.g. "600/600 min - 6000/6000 hr - 50000/50000 day".
@@ -323,20 +313,10 @@
     <string name="settings_metadata_server_label">Server</string>
     <!-- Translators: Title of the dialog shown when switching off Advanced options while a key is saved. -->
     <string name="settings_metadata_clear_advanced_title">Stop using your own key?</string>
-    <!-- Translators: Body of that dialog. Explains the saved key and server address are deleted. -->
-    <string name="settings_metadata_clear_advanced_message">Your TMDB API key and self-hosted server address will be deleted from this device, and MonoTV will go back to the built-in shared service with its daily share.</string>
-    <!-- Translators: Body of the clear-key confirmation dialog when no built-in shared metadata server is configured. -->
-    <string name="settings_metadata_clear_advanced_message_disabled">Your TMDB API key and self-hosted server address will be deleted from this device, and TMDB lookups will be turned off.</string>
-    <!-- Translators: Explains why the shared metadata service has a per-device limit. -->
-    <string name="settings_metadata_fair_share">The built-in service is shared by everyone using MonoTV. If any minute, hourly or daily allowance is used up, TMDB details pause until that window resets; playlist information keeps working. Your own key or Worker removes this allowance.</string>
-    <!-- Translators: Shown once per app start when the device's daily metadata share is used up. -->
-    <string name="settings_metadata_limit_reached">Daily metadata share used up — add your own TMDB key in Settings → Metadata to remove this limit.</string>
     <!-- Translators: Setting label for the metadata language. -->
     <string name="settings_metadata_language">Metadata language</string>
     <!-- Translators: Description of the metadata language setting. 'TMDB' is a brand name. -->
     <string name="settings_metadata_language_description">Language for plots, genres &amp; titles from TMDB. Fields TMDB hasn\'t translated stay in English. Details are cached per language, so switching back is instant.</string>
-    <!-- Translators: Description of the TMDB server configuration options. -->
-    <string name="settings_metadata_server_description">Leave both blank to use the built-in shared server (no setup). Enter your own TMDB API key to call TMDB directly, or a self-hosted server URL to use your own proxy/mirror. A URL takes priority over a key.</string>
     <!-- Translators: Short hint shown in Settings → TMDB when no built-in worker is configured. 'TMDB' is a brand name. -->
     <string name="settings_metadata_key_hint">Add your free TMDB API key to get posters, backdrops, cast and ratings</string>
     <!-- Translators: Row that opens the remote hand-over, so the key need not be typed with the remote. -->
@@ -372,8 +352,6 @@
     <string name="settings_metadata_provider_plus_tmdb">Provider first</string>
     <!-- Translators: Metadata source option: TMDB metadata first, playlist fills missing info. -->
     <string name="settings_metadata_tmdb_only">TMDB first</string>
-    <!-- Translators: TMDB tier option: the built-in shared API key. -->
-    <string name="settings_tier_default">Default shared service</string>
     <!-- Translators: TMDB source option: the TMDB key that ships inside MonoTV, so nothing needs to be set up. -->
     <string name="settings_tier_built_in">Built-in key</string>
     <!-- Translators: Settings › Metadata, explains the built-in TMDB key. 'TMDB' is a brand name. -->
@@ -388,8 +366,6 @@
     <string name="settings_metadata_clear_key_message_disabled">Your TMDB API key will be deleted from this device, and TMDB lookups will be turned off.</string>
     <!-- Translators: TMDB tier option: user's own TMDB API key. -->
     <string name="settings_tier_key">Your TMDB key</string>
-    <!-- Translators: TMDB tier option: user's self-hosted TMDB proxy. -->
-    <string name="settings_tier_self_host">Self-hosted</string>
     <!-- Translators: Screen title for the Settings screen. -->
     <string name="settings_title">Settings</string>
     <!-- Translators: Quick toggle on the Settings screen for live preview. -->
@@ -2530,6 +2506,8 @@
     <string name="more_sync_unpair">Unpair</string>
     <!-- Translators: More › About: licence line after when updates were checked. -->
     <string name="more_about_license">GPLv3 · free and open source</string>
+    <!-- Translators: More › About: one plain sentence on privacy. 'TMDB' is a brand name (The Movie Database). 'Provider only' is the name of a metadata source option. -->
+    <string name="about_tmdb_privacy">Titles you browse are sent to TMDB to find posters and details. Choose Provider only in Settings → Metadata to send nothing.</string>
     <!-- Translators: More › About: what the app is. -->
     <string name="more_about_description">Your own IPTV player for Android TV. It provides no channels or content; you bring your own legally accessible sources.</string>
     <!-- Translators: Phone version of more_about_description: the paragraph on More › About. -->

@@ -129,24 +129,17 @@
     <string name="settings_metadata_provider_description">Csak azt használja, amit a lejátszási listád kínál. Nincs TMDB-lekérdezés.</string>
     <string name="settings_metadata_provider_tmdb_description">A szolgáltató adatai az elsők; a hiányzókat a TMDB tölti ki.</string>
     <string name="settings_metadata_tmdb_only_description">A TMDB adatai az elsők; a hiányzókat a szolgáltató tölti ki.</string>
-    <string name="settings_metadata_allowance">A közös kereted</string>
-    <string name="settings_metadata_reset_automatic">Automatikusan visszaáll</string>
     <string name="settings_metadata_library_details">Könyvtár részletei</string>
     <string name="settings_metadata_test_connection">Jelenlegi kapcsolat tesztelése</string>
     <string name="settings_allowance_refills">Feltöltődik: <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="settings_allowance_minute">Perc</string>
-    <string name="settings_allowance_hour">Óra</string>
     <string name="settings_allowance_day">Nap</string>
-    <string name="settings_allowance_unlimited">Nincs napi korlát</string>
     <plurals name="settings_allowance_value">
         <item quantity="one"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> maradt</item>
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> maradt</item>
     </plurals>
     <string name="settings_metadata_active_source">Aktív forrás</string>
-    <string name="settings_metadata_shared_worker_description">MonoTV Worker · nincs teendő</string>
     <string name="settings_metadata_connection">Kapcsolat</string>
     <string name="settings_metadata_remote_advanced">Speciális TMDB-beállítások</string>
-    <string name="settings_metadata_remote_advanced_description">Használd a saját TMDB API-kulcsodat vagy saját üzemeltetésű Workeredet a közös alapértelmezett helyett.</string>
     <string name="settings_open_subtitles_advanced">Speciális beállítások</string>
     <string name="settings_open_subtitles_setup_title">Az OpenSubtitles beállítása</string>
     <string name="settings_open_subtitles_setup_description">Jelentkezz be az OpenSubtitles-fiókoddal.</string>
@@ -155,18 +148,13 @@
     <string name="settings_open_subtitles_setup_local">Beírás itt</string>
     <string name="settings_open_subtitles_setup_local_description">Írd be az adataidat ezen a TV-n a távirányítóval.</string>
     <string name="settings_open_subtitles_api_key">OpenSubtitles alkalmazás-API-kulcs</string>
-    <string name="settings_worker_server_url">Worker / kiszolgáló URL-je</string>
     <string name="settings_shared">Közös</string>
     <string name="settings_remove_custom_access">Egyéni hozzáférés eltávolítása</string>
     <string name="settings_metadata_key_label">Kulcs</string>
     <string name="settings_metadata_server_label">Kiszolgáló</string>
     <string name="settings_metadata_clear_advanced_title">Ne használjuk tovább a saját kulcsodat?</string>
-    <string name="settings_metadata_clear_advanced_message">A TMDB API-kulcsod és a saját üzemeltetésű kiszolgálód címe törlődik erről az eszközről, és a MonoTV visszatér a beépített közös szolgáltatáshoz és annak napi keretéhez.</string>
-    <string name="settings_metadata_fair_share">A beépített szolgáltatáson mindenki osztozik, aki MonoTV-t használ. Ha bármelyik perces, órás vagy napi keret elfogy, a TMDB-részletek szünetelnek, amíg az adott időszak vissza nem áll; a lejátszási lista adatai továbbra is működnek. A saját kulcsod vagy Workered megszünteti ezt a korlátot.</string>
-    <string name="settings_metadata_limit_reached">A napi metaadat-kereted elfogyott — add meg a saját TMDB-kulcsodat a Beállítások → Metaadatok alatt a korlát megszüntetéséhez.</string>
     <string name="settings_metadata_language">Metaadatok nyelve</string>
     <string name="settings_metadata_language_description">A TMDB-ből érkező tartalomleírások, műfajok és címek nyelve. Amit a TMDB nem fordított le, angolul marad. A részletek nyelvenként gyorsítótárazódnak, így a visszaváltás azonnali.</string>
-    <string name="settings_metadata_server_description">Hagyd mindkettőt üresen a beépített közös kiszolgáló használatához (nincs teendő). Adj meg saját TMDB API-kulcsot a TMDB közvetlen eléréséhez, vagy egy saját üzemeltetésű kiszolgáló URL-jét a saját proxyd/tükröd használatához. Az URL elsőbbséget élvez a kulccsal szemben.</string>
     <string name="settings_metadata_key_from_phone">Kulcs lekérése másik eszközről</string>
     <string name="settings_metadata_key_from_phone_desc">Nyisd meg a címet bármelyik eszköz böngészőjében – telefonon, számítógépen vagy egy másik tévén –, jelentkezz be ott a TMDB-be, és küldd át a kulcsot. Semmit sem kell a távirányítóval begépelni.</string>
     <string name="settings_metadata_key_received">TMDB-kulcs megérkezett</string>
@@ -184,9 +172,7 @@
     <string name="settings_metadata_provider_only">Csak a szolgáltató</string>
     <string name="settings_metadata_provider_plus_tmdb">Szolgáltató először</string>
     <string name="settings_metadata_tmdb_only">TMDB először</string>
-    <string name="settings_tier_default">Alapértelmezett közös szolgáltatás</string>
     <string name="settings_tier_key">A saját TMDB-kulcsod</string>
-    <string name="settings_tier_self_host">Saját üzemeltetésű</string>
     <string name="settings_title">Beállítások</string>
     <string name="settings_quick_live_preview">Élő előnézet</string>
     <string name="settings_quick_preview_sound">Előnézet hangja</string>

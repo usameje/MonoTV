@@ -72,7 +72,6 @@ import androidx.navigation.compose.rememberNavController
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import kotlinx.coroutines.launch
-import tv.own.owntv.core.metadata.MetadataBudget
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.mobile.ui.nav.MobileDestination
 import tv.own.owntv.mobile.ui.nav.MobileDestination.Companion.standingFor
@@ -354,23 +353,6 @@ fun MobileShell(
     chrome.hideBottomOnScroll = hideOnScroll && !useRail
     // Each arrival starts with the header and the bar shown.
     LaunchedEffect(currentRoute) { chrome.reset() }
-
-    // Say once per launch that the day's share of the shared metadata service is gone, rather than
-    // letting posters and plots quietly stop appearing. It can happen on any screen, so it belongs
-    // here; `remember` (not rememberSaveable) is exactly the once-per-launch scope wanted.
-    val metadataBudget: MetadataBudget = koinInject()
-    val budgetRefusedAt by metadataBudget.refusedAt.collectAsStateWithLifecycle()
-    var budgetNoticeShown by remember { mutableStateOf(false) }
-    LaunchedEffect(budgetRefusedAt) {
-        if (budgetRefusedAt > 0L && !budgetNoticeShown) {
-            budgetNoticeShown = true
-            Toast.makeText(
-                context,
-                tv.own.owntv.mobile.R.string.settings_metadata_limit_reached,
-                Toast.LENGTH_LONG,
-            ).show()
-        }
-    }
 
     // The startup update check, the television's setting and the television's five-second delay —
     // long enough that the check never competes with the first screen for the network.

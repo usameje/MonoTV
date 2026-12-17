@@ -129,33 +129,22 @@
     <string name="settings_metadata_provider_description">Brug kun det, din afspilningsliste leverer. Ingen opslag hos TMDB.</string>
     <string name="settings_metadata_provider_tmdb_description">Udbyderinfo først; TMDB udfylder manglende oplysninger.</string>
     <string name="settings_metadata_tmdb_only_description">TMDB-info først; udbyderen udfylder manglende oplysninger.</string>
-    <string name="settings_metadata_allowance">Din daglige andel</string>
-    <string name="settings_metadata_reset_automatic">Nulstilles automatisk</string>
     <string name="settings_metadata_library_details">Bibliotekdetaljer</string>
     <string name="settings_metadata_test_connection">Test den aktuelle forbindelse</string>
     <string name="settings_allowance_refills">Genopfyldes <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="settings_allowance_minute">Minut</string>
-    <string name="settings_allowance_hour">Time</string>
     <string name="settings_allowance_day">Dag</string>
-    <string name="settings_allowance_unlimited">Ingen daglig grænse</string>
     <plurals name="settings_allowance_value">
         <item quantity="one"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> tilbage</item>
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> tilbage</item>
     </plurals>
     <string name="settings_metadata_active_source">Aktiv kilde</string>
-    <string name="settings_metadata_shared_worker_description">MonoTV Worker · ingen opsætning</string>
     <string name="settings_metadata_connection">Forbindelse</string>
     <string name="settings_metadata_remote_advanced">Hent avancerede TMDB-oplysninger</string>
-    <string name="settings_metadata_remote_advanced_description">Brug din egen TMDB-API-nøgle eller en selvhostet Worker i stedet for den delte standard.</string>
     <string name="settings_metadata_key_label">Nøgle</string>
     <string name="settings_metadata_server_label">Server</string>
     <string name="settings_metadata_clear_advanced_title">Vil du holde op med at bruge din egen nøgle?</string>
-    <string name="settings_metadata_clear_advanced_message">Din TMDB API-nøgle og adressen på din egen server slettes fra denne enhed, og MonoTV vender tilbage til den indbyggede fælles tjeneste med dens daglige andel.</string>
-    <string name="settings_metadata_fair_share">Den indbyggede metadatatjeneste deles af alle, der bruger MonoTV, så hver enhed får sin egen andel hver dag. Hvis du bruger din andel op, sættes plakater og beskrivelser på pause, indtil den fyldes op igen — oplysningerne fra din egen playliste fungerer som normalt. At tilføje din egen TMDB API-nøgle eller server fjerner grænsen: det er gratis, og en personlig nøgle har praktisk talt ingen grænse.</string>
-    <string name="settings_metadata_limit_reached">Din daglige metadataandel er brugt op — tilføj din egen TMDB-nøgle under Indstillinger → Metadata for at fjerne denne grænse.</string>
     <string name="settings_metadata_language">Metadatasprog</string>
     <string name="settings_metadata_language_description">Sprog for handling, genrer og titler fra TMDB. Felter, som TMDB ikke har oversat, forbliver på engelsk. Detaljer caches pr. sprog, så det er øjeblikkeligt at skifte tilbage.</string>
-    <string name="settings_metadata_server_description">Lad begge felter stå tomme for at bruge den indbyggede fællesserver (ingen opsætning). Angiv din egen TMDB API-nøgle for at kalde TMDB direkte eller URL\'en til en server med egen hosting for at bruge din egen proxy eller dit eget spejl. En URL har prioritet over en nøgle.</string>
     <string name="settings_metadata_key_from_phone">Hent nøglen fra en anden enhed</string>
     <string name="settings_metadata_key_from_phone_desc">Åbn adressen i en browser på en vilkårlig enhed – telefon, computer eller et andet tv – log ind på TMDB dér, og send nøglen over. Intet at skrive med fjernbetjeningen.</string>
     <string name="settings_metadata_key_received">TMDB-nøgle modtaget</string>
@@ -173,9 +162,7 @@
     <string name="settings_metadata_provider_only">Kun udbyder</string>
     <string name="settings_metadata_provider_plus_tmdb">Udbyder først</string>
     <string name="settings_metadata_tmdb_only">TMDB først</string>
-    <string name="settings_tier_default">Standard (fælles)</string>
     <string name="settings_tier_key">Din TMDB-nøgle</string>
-    <string name="settings_tier_self_host">Egen hosting</string>
     <string name="settings_title">Indstillinger</string>
     <string name="settings_quick_live_preview">Liveforhåndsvisning</string>
     <string name="settings_quick_preview_sound">Lyd ved forhåndsvisning</string>
@@ -501,7 +488,6 @@
     <string name="settings_open_subtitles_setup_local">Indtast her</string>
     <string name="settings_open_subtitles_setup_local_description">Indtast dine oplysninger på dette tv med fjernbetjeningen.</string>
     <string name="settings_open_subtitles_api_key">OpenSubtitles applikations-API-nøgle</string>
-    <string name="settings_worker_server_url">Worker-/server-URL</string>
     <string name="settings_shared">Delt</string>
     <string name="settings_remove_custom_access">Fjern tilpasset adgang</string>
     <string name="settings_preferred_audio_language">Foretrukket lydsprog</string>

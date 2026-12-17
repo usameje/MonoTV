@@ -572,7 +572,7 @@ internal object CompanionHtml {
             when {
                 openSubtitles -> R.string.companion_open_subtitles_description
                 theIntroDb -> R.string.settings_theintrodb_key_steps
-                else -> R.string.settings_metadata_remote_advanced_description
+                else -> R.string.settings_metadata_own_key_description
             },
         )
         val keyLabel = context.getString(

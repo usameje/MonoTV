@@ -129,15 +129,10 @@
     <string name="settings_metadata_provider_description">Používat pouze údaje z playlistu. Bez vyhledávání v TMDB.</string>
     <string name="settings_metadata_provider_tmdb_description">Informace od poskytovatele mají přednost; TMDB doplní chybějící údaje.</string>
     <string name="settings_metadata_tmdb_only_description">Informace z TMDB mají přednost; poskytovatel doplní chybějící údaje.</string>
-    <string name="settings_metadata_allowance">Váš denní podíl</string>
-    <string name="settings_metadata_reset_automatic">Obnovuje se automaticky</string>
     <string name="settings_metadata_library_details">Podrobnosti knihovny</string>
     <string name="settings_metadata_test_connection">Otestovat aktuální připojení</string>
     <string name="settings_allowance_refills">Obnoví se <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="settings_allowance_minute">Minuta</string>
-    <string name="settings_allowance_hour">Hodina</string>
     <string name="settings_allowance_day">Den</string>
-    <string name="settings_allowance_unlimited">Bez denního limitu</string>
     <plurals name="settings_allowance_value">
         <item quantity="one">zbývá <xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g></item>
         <item quantity="few">zbývá <xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g></item>
@@ -145,19 +140,13 @@
         <item quantity="other">zbývá <xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g></item>
     </plurals>
     <string name="settings_metadata_active_source">Aktivní zdroj</string>
-    <string name="settings_metadata_shared_worker_description">MonoTV Worker · bez nastavování</string>
     <string name="settings_metadata_connection">Připojení</string>
     <string name="settings_metadata_remote_advanced">Získat pokročilé údaje TMDB</string>
-    <string name="settings_metadata_remote_advanced_description">Použijte vlastní klíč TMDB API nebo vlastní Worker místo společného výchozího.</string>
     <string name="settings_metadata_key_label">Klíč</string>
     <string name="settings_metadata_server_label">Server</string>
     <string name="settings_metadata_clear_advanced_title">Přestat používat vlastní klíč?</string>
-    <string name="settings_metadata_clear_advanced_message">Váš klíč API TMDB a adresa vlastního serveru budou z tohoto zařízení smazány a MonoTV se vrátí k vestavěné sdílené službě s jejím denním podílem.</string>
-    <string name="settings_metadata_fair_share">Vestavěnou službu metadat sdílejí všichni uživatelé MonoTV, takže každé zařízení dostává každý den vlastní podíl. Pokud svůj podíl vyčerpáte, plakáty a popisy se pozastaví, dokud se podíl neobnoví — informace z vaší vlastní playlistu fungují dál normálně. Přidání vlastního klíče API TMDB nebo serveru toto omezení odstraní: je zdarma a osobní klíč prakticky žádný limit nemá.</string>
-    <string name="settings_metadata_limit_reached">Denní podíl metadat je vyčerpán — přidejte v Nastavení → Metadata vlastní klíč TMDB a toto omezení zmizí.</string>
     <string name="settings_metadata_language">Jazyk metadat</string>
     <string name="settings_metadata_language_description">Jazyk popisů, žánrů a názvů z TMDB. Pole, která TMDB nepřeložilo, zůstanou anglicky. Podrobnosti se ukládají do mezipaměti pro každý jazyk, takže přepnutí zpět je okamžité.</string>
-    <string name="settings_metadata_server_description">Chcete-li použít integrovaný sdílený server bez dalšího nastavení, ponechte obě pole prázdná. Chcete-li volat TMDB přímo, zadejte vlastní klíč API TMDB. Případně zadejte URL vlastního serveru a používejte vlastní proxy či zrcadlo. URL má přednost před klíčem.</string>
     <string name="settings_metadata_key_from_phone">Získat klíč z jiného zařízení</string>
     <string name="settings_metadata_key_from_phone_desc">Otevřete adresu v prohlížeči libovolného zařízení — telefonu, počítače nebo jiné televize —, přihlaste se tam k TMDB a pošlete klíč. Nic se nepíše ovladačem.</string>
     <string name="settings_metadata_key_received">Klíč TMDB přijat</string>
@@ -175,9 +164,7 @@
     <string name="settings_metadata_provider_only">Pouze poskytovatel</string>
     <string name="settings_metadata_provider_plus_tmdb">Poskytovatel první</string>
     <string name="settings_metadata_tmdb_only">TMDB první</string>
-    <string name="settings_tier_default">Výchozí (sdílené)</string>
     <string name="settings_tier_key">Váš klíč TMDB</string>
-    <string name="settings_tier_self_host">Vlastní server</string>
     <string name="settings_title">Nastavení</string>
     <string name="settings_quick_live_preview">Živý náhled</string>
     <string name="settings_quick_preview_sound">Zvuk náhledu</string>
@@ -505,7 +492,6 @@
     <string name="settings_open_subtitles_setup_local">Zadat zde</string>
     <string name="settings_open_subtitles_setup_local_description">Zadejte údaje přímo na této TV pomocí dálkového ovladače.</string>
     <string name="settings_open_subtitles_api_key">Aplikační klíč API pro OpenSubtitles</string>
-    <string name="settings_worker_server_url">Adresa Workeru / serveru</string>
     <string name="settings_shared">Společné</string>
     <string name="settings_remove_custom_access">Odebrat vlastní přístup</string>
     <string name="settings_preferred_audio_language">Preferovaný jazyk zvuku</string>
