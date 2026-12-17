@@ -424,13 +424,26 @@ fun MovieEntity.computeContentHash(): Int {
         sourceId, categoryId, name, posterUrl, backdropUrl,
         year, rating, durationSecs, plot, streamUrl, containerExt, remoteId, addedAt,
     )
-    if (httpHeaders == null && drmConfig == null && manifestType == null) return base
-    val withHeaders = Objects.hash(base, httpHeaders)
-    val withDrm = if (drmConfig == null) withHeaders else Objects.hash(withHeaders, drmConfig)
-    return if (manifestType == null) withDrm else Objects.hash(withDrm, manifestType)
+    val withV43 = if (httpHeaders == null && drmConfig == null && manifestType == null) {
+        base
+    } else {
+        val withHeaders = Objects.hash(base, httpHeaders)
+        val withDrm = if (drmConfig == null) withHeaders else Objects.hash(withHeaders, drmConfig)
+        if (manifestType == null) withDrm else Objects.hash(withDrm, manifestType)
+    }
+    return withV43.withProviderFields(providerTmdbId, providerOriginalTitle, releaseDate)
 }
 
 fun SeriesEntity.computeContentHash(): Int = Objects.hash(
     sourceId, categoryId, name, posterUrl, backdropUrl,
     year, rating, plot, remoteId, addedAt,
-)
+).withProviderFields(providerTmdbId, providerOriginalTitle, releaseDate)
+
+/**
+ * The v59 provider fields (Task 24c) are folded in ONLY when the row carries one, the same pattern as the
+ * v43/v49 fields: a row without them keeps the hash it has today, so a normal sync rewrites only the rows
+ * that really gained data (and `year`/`backdropUrl`/`containerExt`, already in the hash, say the same).
+ */
+private fun Int.withProviderFields(tmdbId: Int?, originalTitle: String?, releaseDate: String?): Int =
+    if (tmdbId == null && originalTitle == null && releaseDate == null) this
+    else Objects.hash(this, tmdbId, originalTitle, releaseDate)

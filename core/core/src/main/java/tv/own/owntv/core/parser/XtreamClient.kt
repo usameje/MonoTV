@@ -27,11 +27,13 @@ data class XtLiveStream(
 data class XtVod(
     val streamId: String, val name: String, val icon: String?, val rating: Double?, val plot: String?,
     val categoryId: String?, val containerExt: String?, val added: Long?,
+    val fields: XtProviderFields = XtProviderFields(),
 )
 data class XtSeries(
     val seriesId: String, val name: String, val cover: String?, val plot: String?,
     val rating: Double?, val categoryId: String?, val year: Int?,
     val added: Long? = null, val lastModified: Long? = null,
+    val fields: XtProviderFields = XtProviderFields(),
 )
 data class XtEpisode(
     val id: String, val seasonNumber: Int, val episodeNumber: Int, val title: String, val containerExt: String?,
@@ -187,8 +189,8 @@ class XtreamClient(private val http: HttpClient) {
         streamVod(
             s = s,
             categoryId = categoryId,
-            transform = { streamId, name, icon, rating, plot, itemCategoryId, containerExt, added ->
-                XtVod(streamId, name, icon, rating, plot, itemCategoryId, containerExt, added)
+            transform = { streamId, name, icon, rating, plot, itemCategoryId, containerExt, added, fields ->
+                XtVod(streamId, name, icon, rating, plot, itemCategoryId, containerExt, added, fields)
             },
             onItem = onItem,
             onProgress = onProgress,
@@ -206,6 +208,7 @@ class XtreamClient(private val http: HttpClient) {
             categoryId: String?,
             containerExt: String?,
             added: Long?,
+            fields: XtProviderFields,
         ) -> T?,
         onItem: suspend (T) -> Unit,
         onProgress: ((Long, Long?) -> Unit)? = null,
@@ -224,8 +227,8 @@ class XtreamClient(private val http: HttpClient) {
         streamSeries(
             s = s,
             categoryId = categoryId,
-            transform = { seriesId, name, cover, plot, rating, itemCategoryId, year, added, lastModified ->
-                XtSeries(seriesId, name, cover, plot, rating, itemCategoryId, year, added, lastModified)
+            transform = { seriesId, name, cover, plot, rating, itemCategoryId, year, added, lastModified, fields ->
+                XtSeries(seriesId, name, cover, plot, rating, itemCategoryId, year, added, lastModified, fields)
             },
             onItem = onItem,
             onProgress = onProgress,
@@ -244,6 +247,7 @@ class XtreamClient(private val http: HttpClient) {
             year: Int?,
             added: Long?,
             lastModified: Long?,
+            fields: XtProviderFields,
         ) -> T?,
         onItem: suspend (T) -> Unit,
         onProgress: ((Long, Long?) -> Unit)? = null,
@@ -266,6 +270,31 @@ class XtreamClient(private val http: HttpClient) {
             api(s, "get_series_info", "&series_id=$seriesId"), s.userAgent, maxAttempts = SERIES_INFO_MAX_ATTEMPTS,
         ) { input -> readSeriesInfoEpisodes(input) }
         return XtSeriesInfo(numberBlankEpisodes(episodes))
+    }
+
+    /** The rows of a `get_vod_streams` body, read by the same row reader the sync uses (tests). */
+    internal fun readVodRows(input: InputStream): List<XtVod> = readRows(input) { r ->
+        readVodAs(r) { id, name, icon, rating, plot, cat, ext, added, fields ->
+            XtVod(id, name, icon, rating, plot, cat, ext, added, fields)
+        }
+    }
+
+    /** The rows of a `get_series` body, read by the same row reader the sync uses (tests). */
+    internal fun readSeriesRows(input: InputStream): List<XtSeries> = readRows(input) { r ->
+        readSeriesAs(r) { id, name, cover, plot, rating, cat, year, added, modified, fields ->
+            XtSeries(id, name, cover, plot, rating, cat, year, added, modified, fields)
+        }
+    }
+
+    private fun <T : Any> readRows(input: InputStream, readItem: (JsonReader) -> T?): List<T> {
+        val rows = ArrayList<T>()
+        JsonReader(input.reader(Charsets.UTF_8)).use { reader ->
+            reader.isLenient = true
+            reader.beginArray()
+            while (reader.hasNext()) readItem(reader)?.let(rows::add)
+            reader.endArray()
+        }
+        return rows
     }
 
     /** The episodes of a `get_series_info` body, in panel order. */
@@ -1114,6 +1143,7 @@ class XtreamClient(private val http: HttpClient) {
             categoryId: String?,
             containerExt: String?,
             added: Long?,
+            fields: XtProviderFields,
         ) -> T?,
     ): T? {
         if (reader.peek() != JsonToken.BEGIN_OBJECT) {
@@ -1127,12 +1157,14 @@ class XtreamClient(private val http: HttpClient) {
         var plot: String? = null
         var description: String? = null
         var categoryId: String? = null
-        var containerExt: String? = null
         var added: Long? = null
+        val extra = XtreamFieldCollector()
 
         reader.beginObject()
         while (reader.hasNext()) {
-            when (reader.nextName()) {
+            val key = reader.nextName()
+            if (extra.accept(key, reader)) continue
+            when (key) {
                 "stream_id" -> streamId = reader.nextScalarStringOrNull()
                 "name" -> name = reader.nextScalarStringOrNull().orEmpty()
                 "stream_icon" -> icon = reader.nextScalarStringOrNull()
@@ -1140,14 +1172,13 @@ class XtreamClient(private val http: HttpClient) {
                 "plot" -> plot = reader.nextScalarStringOrNull()
                 "description" -> description = reader.nextScalarStringOrNull()
                 "category_id" -> categoryId = reader.nextScalarStringOrNull()
-                "container_extension" -> containerExt = reader.nextScalarStringOrNull()
                 "added" -> added = reader.nextLongOrNull()
                 else -> reader.skipValue()
             }
         }
         reader.endObject()
         val cleanPlot = plot?.takeIf { it.isNotBlank() } ?: description?.takeIf { it.isNotBlank() }
-        return streamId?.let { transform(it, name, icon, rating, cleanPlot, categoryId, containerExt, added) }
+        return streamId?.let { transform(it, name, icon, rating, cleanPlot, categoryId, extra.containerExt, added, extra.build()) }
     }
 
     private fun <T : Any> readSeriesAs(
@@ -1162,6 +1193,7 @@ class XtreamClient(private val http: HttpClient) {
             year: Int?,
             added: Long?,
             lastModified: Long?,
+            fields: XtProviderFields,
         ) -> T?,
     ): T? {
         if (reader.peek() != JsonToken.BEGIN_OBJECT) {
@@ -1174,26 +1206,28 @@ class XtreamClient(private val http: HttpClient) {
         var plot: String? = null
         var rating: Double? = null
         var categoryId: String? = null
-        var year: Int? = null
         var added: Long? = null
         var lastModified: Long? = null
+        val extra = XtreamFieldCollector()
 
         reader.beginObject()
         while (reader.hasNext()) {
-            when (reader.nextName()) {
+            val key = reader.nextName()
+            if (extra.accept(key, reader)) continue
+            when (key) {
                 "series_id" -> seriesId = reader.nextScalarStringOrNull()
                 "name" -> name = reader.nextScalarStringOrNull().orEmpty()
                 "cover" -> cover = reader.nextScalarStringOrNull()
                 "plot" -> plot = reader.nextScalarStringOrNull()
                 "rating" -> rating = reader.nextDoubleOrNull()
                 "category_id" -> categoryId = reader.nextScalarStringOrNull()
-                "year" -> year = reader.nextIntOrNull()
                 "added" -> added = reader.nextScalarStringOrNull()?.toLongOrNull()
                 "last_modified" -> lastModified = reader.nextScalarStringOrNull()?.toLongOrNull()
                 else -> reader.skipValue()
             }
         }
         reader.endObject()
+        val fields = extra.build()
         return seriesId?.let {
             transform(
                 it,
@@ -1202,9 +1236,10 @@ class XtreamClient(private val http: HttpClient) {
                 plot,
                 rating,
                 categoryId,
-                year,
+                fields.year,
                 added,
                 lastModified,
+                fields,
             )
         }
     }
