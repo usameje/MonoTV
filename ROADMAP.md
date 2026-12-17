@@ -55,7 +55,6 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | :-: | :--- | :--- | :-: | :-: |
 | 05 | دمج تقييمات IMDb محلياً (Zero-RAM Streaming + SQLite) مع تسمية تقييم مونوكروم | [05-imdb-local-ratings.md](./docs/prompts/05-imdb-local-ratings.md) | 08c | ⬜ غير منجز |
 | 06 | فلترة وترتيب الأفلام والمسلسلات حسب التقييم عبر SQLite | [06-rating-filter-sort.md](./docs/prompts/06-rating-filter-sort.md) | 05 | ⬜ غير منجز |
-| — | Clean provider titles for display (language prefixes, year, quality tags) | — | — | ⬜ غير منجز |
 
 ## Phase 4 — UI Refactor on TV (Google TV–style experience)
 
@@ -70,7 +69,16 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 09b | 🎨 إكمال هيكل التنقل: المفضلة والسجل في المكتبة، صفحة البروفايل، قواعد الإخفاء (إعداد «الواجهة الجديدة» للإصدار يأتي بعد الشاشة الرئيسية الجديدة، ولون الساعة يُحذف مع الهيكل القديم في المهمة 16، و«تذكّر آخر تبويب» أُلغي لأن إعداد بدء التشغيل يحدد أين يفتح التطبيق) | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 09a | ✅ منجز |
 | — | مهمة تنظيف صغيرة | — | 09b | ✅ منجز |
 | — | حذف Stalker وJellyfin | — | 09b | ⬜ غير منجز |
-| 10 | 🎨 تطوير الشاشة الرئيسية الحالية لتصير "For you" | [10-home-for-you.md](./docs/prompts/10-home-for-you.md) | 09b | ⬜ غير منجز |
+| 24a | Provider data normalization: fix the title rules (years like `1917` and `Blade Runner 2049`, `NCIS:`-style titles, `IT`, Arabic/Turkish/German tags), one shared rule list, scorer fix, real tests, debug sample export. Replaces "Clean provider titles for display". | [normalization-plan.md](./docs/normalization-plan.md) | — | ⬜ غير منجز |
+| 24b | Normalized fields stored next to the raw ones + rule version + background rebuild (migration 58→59, with test) | [normalization-plan.md](./docs/normalization-plan.md) | 24a | ⬜ غير منجز |
+| 24c | Read provider fields safely: year, release date, TMDB id, backdrop, original name, container | [normalization-plan.md](./docs/normalization-plan.md) | 24b | ⬜ غير منجز |
+| 24d | Identity: validated provider TMDB id, title+year+type match with a confidence limit, manual fix wins (needs Task 23 merged first) | [normalization-plan.md](./docs/normalization-plan.md) | 24c, 23 | ⬜ غير منجز |
+| 24e | One matcher for Trending, search, EPG and subtitles (Arabic letter folding; FTS decision) | [normalization-plan.md](./docs/normalization-plan.md) | 24b | ⬜ غير منجز |
+| 24f | Movie versions: grouping layer, version choice and "Separate" (user data in backup and local sync), title-level favourites/history/resume (migration 59→60, with test) | [normalization-plan.md](./docs/normalization-plan.md) | 24b, 24d | ⬜ غير منجز |
+| 24g | Movie versions on the movie page: version list, Play rules, Versions button (TV first) | [normalization-plan.md](./docs/normalization-plan.md) | 24f | ⬜ غير منجز |
+| 24h | Series versions (whole-show choice, episodes of the chosen version) | [normalization-plan.md](./docs/normalization-plan.md) | 24g | ⬜ غير منجز |
+| 24i | Channels: one channel key shared by names, quality variants, EPG and Sports | [normalization-plan.md](./docs/normalization-plan.md) | 24h | ⬜ غير منجز |
+| 10 | 🎨 تطوير الشاشة الرئيسية الحالية لتصير "For you" | [10-home-for-you.md](./docs/prompts/10-home-for-you.md) | 09b, 24a–24i | ⬜ غير منجز |
 | 11 | 🎨 صفحة تفاصيل الفيلم والمسلسل | [11-details-screen.md](./docs/prompts/11-details-screen.md) | 09b | ⬜ غير منجز |
 | 12 | 🎨 تصفح الأفلام والمسلسلات مع الفلاتر | [12-movies-series-browse.md](./docs/prompts/12-movies-series-browse.md) | 06, 11 | ⬜ غير منجز |
 | 13 | 🎨 البث المباشر: شبكة الـ EPG وقائمة القنوات فوق المشغّل بالشكل الجديد | [13-live-tv-epg.md](./docs/prompts/13-live-tv-epg.md) | 09b | ⬜ غير منجز |
