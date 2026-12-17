@@ -159,6 +159,8 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         runCatching { GlobalContext.get().get<tv.own.owntv.core.sync.work.LocalAutoSyncStarter>().start(periodic = false) }
         // Rebuild Now Trending automatically when TMDB becomes available or the user swaps keys/servers.
         runCatching { GlobalContext.get().get<tv.own.owntv.core.trending.TrendingConfigObserver>().start() }
+        // Derived title fields of stored rows follow the rule version, in the background, two minutes after start.
+        runCatching { GlobalContext.get().get<tv.own.owntv.core.sync.work.CatalogSyncScheduler>().enqueueNormRebuild(initialDelayMinutes = 2) }
         // NOTE: cold start does ZERO heavy DB work. Index + ANALYZE maintenance is piggy-backed onto the
         // operation that actually changes the data — ImportFinalizer.finalize() for normal re-syncs, the
         // deferred content-index worker after a fresh import, the EpgRepository refresh after every EPG

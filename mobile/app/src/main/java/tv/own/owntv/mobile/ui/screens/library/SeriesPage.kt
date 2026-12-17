@@ -213,7 +213,7 @@ internal fun SeriesPage(
     val resources = LocalResources.current
     // The provider's show name often carries its own prefix ("4K-NF - Minerva Academy (2026) (IT)") while the
     // episodes repeat only the plain name ("Minerva Academy - S01E01 - …"), so the plain one is stripped too.
-    val plainShow = remember(series.name) { TitleNormalizer.normalize(series.name).query }
+    val plainShow = remember(series.name, series.canonicalTitle) { TitleNormalizer.cleanTitle(series.canonicalTitle, series.name) }
     val titleOf: (EpisodeEntity, MetadataCacheEntity?) -> String = { ep, epMeta ->
         val tmdb = epMeta?.title?.takeIf { it.isNotBlank() }
         val own = EpisodeTitles.clean(ep.name, series.name)?.let { EpisodeTitles.clean(it, plainShow) }

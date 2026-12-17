@@ -55,7 +55,6 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | :-: | :--- | :--- | :-: | :-: |
 | 05 | دمج تقييمات IMDb محلياً (Zero-RAM Streaming + SQLite) مع تسمية تقييم مونوكروم | [05-imdb-local-ratings.md](./docs/prompts/05-imdb-local-ratings.md) | 08c | ⬜ غير منجز |
 | 06 | فلترة وترتيب الأفلام والمسلسلات حسب التقييم عبر SQLite | [06-rating-filter-sort.md](./docs/prompts/06-rating-filter-sort.md) | 05 | ⬜ غير منجز |
-| — | Clean provider titles for display (language prefixes, year, quality tags) | — | — | ⬜ غير منجز |
 | 23 | Built-in TMDB key: metadata works with no setup (own key optional, backoff on 401/429), remove the TMDB Worker route, TMDB credit and privacy line in About | [23-tmdb-builtin-key.md](./docs/prompts/23-tmdb-builtin-key.md) | — | ⬜ غير منجز |
 
 ## Phase 4 — UI Refactor on TV (Google TV–style experience)
@@ -70,8 +69,17 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 09a | 🎨 التبويبات العلوية فوق الشاشات الحالية، في نسخ الـ debug فقط خلف مفتاح | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 08b, 08c | ✅ منجز |
 | 09b | 🎨 إكمال هيكل التنقل: المفضلة والسجل في المكتبة، صفحة البروفايل، قواعد الإخفاء (إعداد «الواجهة الجديدة» للإصدار يأتي بعد الشاشة الرئيسية الجديدة، ولون الساعة يُحذف مع الهيكل القديم في المهمة 16، و«تذكّر آخر تبويب» أُلغي لأن إعداد بدء التشغيل يحدد أين يفتح التطبيق) | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 09a | ✅ منجز |
 | — | مهمة تنظيف صغيرة | — | 09b | ✅ منجز |
-| — | حذف Stalker وJellyfin | — | 09b | ⬜ غير منجز |
-| 10 | 🎨 تطوير الشاشة الرئيسية الحالية لتصير "For you" | [10-home-for-you.md](./docs/prompts/10-home-for-you.md) | 09b | ⬜ غير منجز |
+| — | حذف Jellyfin — مؤجّل بدون موعد (حذف Stalker أُلغي: Stalker يبقى مصدراً مدعوماً) | — | 09b | ⬜ مؤجّل |
+| 24a | Provider data normalization, first step: normalized fields stored next to the raw ones, rule version and background rebuild (migration 58→59, with test), rules unchanged, debug sample export. Replaces "Clean provider titles for display". | [normalization-plan.md](./docs/normalization-plan.md) | — | ✅ منجز |
+| 24b | Fix the title rules (years like `1917` and `Blade Runner 2049`, `NCIS:`-style titles, `IT`, Arabic/Turkish/German tags), one shared rule list, scorer fix, real tests | [normalization-plan.md](./docs/normalization-plan.md) | 24a | ✅ منجز |
+| 24c | Read provider fields safely: year, release date, TMDB id, backdrop, original name, container | [normalization-plan.md](./docs/normalization-plan.md) | 24a | ✅ منجز |
+| 24d | Identity: validated provider TMDB id, title+year+type match with a confidence limit, overrides win, old matches re-checked on focus (needs Task 23 merged first) | [normalization-plan.md](./docs/normalization-plan.md) | 24b, 24c, 23 | ⬜ غير منجز |
+| 24e | One matcher for Trending, search, EPG and subtitles (Arabic letter folding; FTS decision) | [normalization-plan.md](./docs/normalization-plan.md) | 24b | ✅ منجز |
+| 24f | Movie versions: grouping layer, version choice and "Separate" (user data in backup and local sync), title-level favourites/history/resume (migration 59→60, with test) | [normalization-plan.md](./docs/normalization-plan.md) | 24b, 24d | ⬜ غير منجز |
+| 24g | Movie versions on the movie page: version list, Play rules, Versions button (TV first) | [normalization-plan.md](./docs/normalization-plan.md) | 24f | ⬜ غير منجز |
+| 24h | Series versions (whole-show choice, episodes of the chosen version) | [normalization-plan.md](./docs/normalization-plan.md) | 24g | ⬜ غير منجز |
+| 24i | Channels: one channel key shared by names, quality variants, EPG and Sports | [normalization-plan.md](./docs/normalization-plan.md) | 24h | ⬜ غير منجز |
+| 10 | 🎨 تطوير الشاشة الرئيسية الحالية لتصير "For you" | [10-home-for-you.md](./docs/prompts/10-home-for-you.md) | 09b, 24a–24i | ⬜ غير منجز |
 | 11 | 🎨 صفحة تفاصيل الفيلم والمسلسل | [11-details-screen.md](./docs/prompts/11-details-screen.md) | 09b | ⬜ غير منجز |
 | 12 | 🎨 تصفح الأفلام والمسلسلات مع الفلاتر | [12-movies-series-browse.md](./docs/prompts/12-movies-series-browse.md) | 06, 11 | ⬜ غير منجز |
 | 13 | 🎨 البث المباشر: شبكة الـ EPG وقائمة القنوات فوق المشغّل بالشكل الجديد | [13-live-tv-epg.md](./docs/prompts/13-live-tv-epg.md) | 09b | ⬜ غير منجز |
@@ -126,3 +134,5 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | Every 4–6 months: run the builds with `--warning-mode all`, write a short report of deprecations (Gradle 10 features, `allNetworks`, library warnings) and fix the worthwhile ones in small steps. | ⬜ غير منجز |
 | CI: skip `ci.yml` runs when only `docs/**` or `*.md` files change (`paths-ignore`). — Done, together with faster releases. Note: the first real release is the first test of the publish step. | ✅ منجز |
 | Backup file: rename `owntv-backup.own` to a MonoTV name, while still reading old `owntv-backup` files. | ⬜ غير منجز |
+| EPG accuracy (from `docs/epg-logo-investigation`, details in the investigation report): (1) compare the owner's real feed with `/home/usameje/Work/tools/xtream_check.py epg --xmltv` first; (2) fix what the numbers show, smallest first: let an Xtream playlist use its own `xmltv.php` without the manual "Fill from playlist" step, turn guide auto-refresh on by default, make a feed without UTC offsets (and the short-EPG fallback) use the panel's `server_info.timezone` instead of assuming UTC, prefer the short EPG when the stored guide is older than a day, apply the guide shift to Sports and recording rules, and warn when two channels share one `epg_channel_id`. Needs a plan and tests in `core/`; the owner's playlists and matches must survive. | ⬜ غير منجز |
+| Channel logos (from `docs/epg-logo-investigation`): choose the logo automatically in one place (`displayLogoUrl`): the provider logo if it loads and is at least 150 px on its longer side, otherwise a better guide logo matched by the exact `epg_channel_id`, otherwise a clean tile with the channel name (not just the first letter). Cache the result per URL, so no list checks the size twice. Screens that still read `logoUrl` directly (Home live hero, Sports, GlassEffectPage, the player's tuned-channel info, recording and catch-up entries) switch to it. Decide on the numbers from `xtream_check.py logos` before building; no external logo library unless those numbers show many channels left without a usable logo. | ⬜ غير منجز |

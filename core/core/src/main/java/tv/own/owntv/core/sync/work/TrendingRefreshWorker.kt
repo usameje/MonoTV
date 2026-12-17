@@ -32,7 +32,8 @@ class TrendingRefreshWorker(
             .getOrElse { repository.recordUnexpectedFailure(sourceId) }
         Log.i(TAG, "Finished sourceId=$sourceId outcome=${outcome.diagnosticName()}")
         val replaced = outcome as? TrendingRefreshOutcome.Replaced
-        if (outcome == TrendingRefreshOutcome.SkippedProviderMode || outcome == TrendingRefreshOutcome.SkippedHidden) {
+        if (outcome == TrendingRefreshOutcome.SkippedProviderMode || outcome == TrendingRefreshOutcome.SkippedHidden ||
+            outcome == TrendingRefreshOutcome.PausedNormRebuild) {
             activityTracker.dismiss(sourceId)
         } else {
             activityTracker.finished(
@@ -131,6 +132,7 @@ private fun TrendingRefreshOutcome.diagnosticName(): String = when (this) {
     TrendingRefreshOutcome.SkippedHidden -> "home-row-hidden"
     TrendingRefreshOutcome.SourceMissing -> "source-missing"
     TrendingRefreshOutcome.NoVodScope -> "no-vod"
+    TrendingRefreshOutcome.PausedNormRebuild -> "paused-norm-rebuild"
     is TrendingRefreshOutcome.PreservedFailure -> "preserved-$stage"
     is TrendingRefreshOutcome.Replaced -> "replaced-$itemCount"
 }

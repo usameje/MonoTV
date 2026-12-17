@@ -21,6 +21,7 @@ import tv.own.owntv.core.database.entity.nameKeyOf
 import tv.own.owntv.core.epg.EpgDedupe
 import tv.own.owntv.core.epg.EpgShift
 import tv.own.owntv.core.live.epgKeyOf
+import tv.own.owntv.core.metadata.NameKey
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.repository.ActiveProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
@@ -103,6 +104,7 @@ class SearchReader(
     ): SearchResults {
         if (profileId < 0 || !sources.hasAny) return SearchResults()
         val fts = ftsQuery(query)
+        val folded = NameKey.of(query)
         val custLive = customize.observeVisible(profileId, MediaType.LIVE).first()
         val custMovie = customize.observeVisible(profileId, MediaType.MOVIE).first()
         val custSeries = customize.observeVisible(profileId, MediaType.SERIES).first()
@@ -126,7 +128,7 @@ class SearchReader(
                     },
             movies = if (sources.movieSourceIds.isEmpty()) emptyList() else
                 (
-                    if (fts != null) movieDao.searchListFts(fts, sources.movieSourceIds, limit)
+                    if (fts != null) mergeFolded(movieDao.searchListFts(fts, sources.movieSourceIds, limit), folded, limit, { it.id }, MOVIE_ORDER, { movieDao.searchListByMatchKey(folded, sources.movieSourceIds, limit) })
                     else movieDao.searchList(nameKeyOf(query), sources.movieSourceIds, limit)
                     )
                     .filter {
@@ -136,7 +138,7 @@ class SearchReader(
                     .map { m -> custMovie.itemNames[CustomizeKeys.movie(m)]?.let { m.copy(name = it) } ?: m },
             series = if (sources.seriesSourceIds.isEmpty()) emptyList() else
                 (
-                    if (fts != null) seriesDao.searchListFts(fts, sources.seriesSourceIds, limit)
+                    if (fts != null) mergeFolded(seriesDao.searchListFts(fts, sources.seriesSourceIds, limit), folded, limit, { it.id }, SERIES_ORDER, { seriesDao.searchListByMatchKey(folded, sources.seriesSourceIds, limit) })
                     else seriesDao.searchList(nameKeyOf(query), sources.seriesSourceIds, limit)
                     )
                     .filter {
@@ -294,6 +296,31 @@ class SearchReader(
             val tokens = query.split(Regex("[^\\p{L}\\p{Nd}]+")).filter { it.isNotEmpty() }
             if (tokens.isEmpty()) return null
             return tokens.joinToString(" ") { "$it*" }
+        }
+
+        internal val MOVIE_ORDER = compareBy<MovieEntity> { it.nameKey }.thenBy { it.name }
+        internal val SERIES_ORDER = compareBy<SeriesEntity> { it.nameKey }.thenBy { it.name }
+
+        /**
+         * FTS hits plus the rows whose folded title ([NameKey]) starts with the folded query, de-duplicated by
+         * id and ordered like the DAO queries (nameKey, name), cut to [limit]. An empty [folded] key adds nothing.
+         */
+        internal suspend fun <T : Any> mergeFolded(
+            ftsRows: List<T>,
+            folded: String,
+            limit: Int,
+            id: (T) -> Long,
+            order: Comparator<T>,
+            byMatchKey: suspend () -> List<T>,
+        ): List<T> {
+            if (folded.isEmpty()) return ftsRows
+            val extra = byMatchKey()
+            if (extra.isEmpty()) return ftsRows
+            val seen = HashSet<Long>(ftsRows.size + extra.size)
+            val merged = ArrayList<T>(ftsRows.size + extra.size)
+            for (row in ftsRows) if (seen.add(id(row))) merged += row
+            for (row in extra) if (seen.add(id(row))) merged += row
+            return merged.sortedWith(order).take(limit)
         }
     }
 }

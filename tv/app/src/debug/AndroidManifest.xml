@@ -20,6 +20,11 @@
                 <data android:host="open" />
             </intent-filter>
         </activity>
+        <!-- Debug-only export of sample names for the normalization rules; no UI. Started with adb. -->
+        <activity
+            android:name="tv.own.owntv.debug.SampleExportActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity
             android:name="tv.own.owntv.core.i18n.LocaleTestActivity"
             android:exported="false" />

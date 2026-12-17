@@ -41,6 +41,7 @@ class TrendingRepository(
     private val settings: SettingsRepository,
     private val seriesRepository: SeriesRepository,
     private val schedule: TrendingScheduleStore,
+    private val normStore: tv.own.owntv.core.catalog.NormRebuildStore,
 ) {
     suspend fun recordUnexpectedFailure(sourceId: Long): TrendingRefreshOutcome.PreservedFailure =
         preserveFailure(
@@ -66,6 +67,12 @@ class TrendingRepository(
         val totalStarted = SystemClock.elapsedRealtime()
         val config = settings.metadataConfig()
         if (!config.enabled) return TrendingRefreshOutcome.SkippedProviderMode
+        // Stored signatures made under different rule versions disagree with each other and with the
+        // titles parsed fresh from TMDB, so nothing is matched until the background rebuild has
+        // finished; it re-queues this refresh when it does.
+        if (normStore.hasStale(tv.own.owntv.core.catalog.ProviderCatalogMetadataParser.NORM_VERSION)) {
+            return TrendingRefreshOutcome.PausedNormRebuild
+        }
         val source = sourceDao.getById(sourceId) ?: return TrendingRefreshOutcome.SourceMissing
         val trendingVisible = sourceDao.profileIdsForSource(sourceId).any { profileId ->
             HomeRow.TRENDING !in settings.homeConfig(profileId).first().hidden
@@ -581,6 +588,8 @@ sealed interface TrendingRefreshOutcome {
     data object SkippedHidden : TrendingRefreshOutcome
     data object SourceMissing : TrendingRefreshOutcome
     data object NoVodScope : TrendingRefreshOutcome
+    /** Rows of mixed normalization versions exist; the rebuild re-queues the refresh when it ends. */
+    data object PausedNormRebuild : TrendingRefreshOutcome
     data class PreservedFailure(val stage: String) : TrendingRefreshOutcome
     data class Replaced(val itemCount: Int, val eligible: Boolean) : TrendingRefreshOutcome
 }

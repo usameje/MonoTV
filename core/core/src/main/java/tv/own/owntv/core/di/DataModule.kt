@@ -145,7 +145,20 @@ val dataModule = module {
     // Gates the TMDB Trending download to once every 5–8 days per playlist and holds the shared
     // candidate list; deliberately DataStore, not Room (derived state, no migration, no backup).
     single { tv.own.owntv.core.trending.TrendingScheduleStore(androidContext()) }
-    single { tv.own.owntv.core.trending.TrendingRepository(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { tv.own.owntv.core.trending.TrendingRepository(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { tv.own.owntv.core.database.CatalogNormStore(get()) }
+    single<tv.own.owntv.core.catalog.NormRebuildStore> { get<tv.own.owntv.core.database.CatalogNormStore>() }
+    single { tv.own.owntv.core.catalog.CatalogNormRebuilder(get()) }
+    single {
+        val settings = get<tv.own.owntv.core.settings.SettingsRepository>()
+        val epgDao = get<tv.own.owntv.core.database.OwnTVDatabase>().epgDao()
+        tv.own.owntv.core.epg.EpgNormRebuilder(
+            readVersion = { settings.epgNormVersion() },
+            writeVersion = { settings.setEpgNormVersion(it) },
+            nextBatch = { afterId, limit -> epgDao.normBatch(afterId, limit) },
+            update = { id, name, normId -> epgDao.updateNorm(id, name, normId) },
+        )
+    }
     single { tv.own.owntv.core.trending.TrendingConfigObserver(androidContext(), get(), get(), get()) }
     // Per-content TMDB name overrides: DataStore side-store, no Room schema change.
     single { tv.own.owntv.core.metadata.MetadataOverrideStore(androidContext()) }
