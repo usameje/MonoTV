@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -94,11 +93,10 @@ private fun tmdbLangName(code: String): String = stringResource(
 )
 
 /**
- * Settings → Metadata (TMDB): the master toggle and the two advanced
- * access tiers (own TMDB key / self-host URL), plus a manual "look up title" test that proves the
- * configured tier reaches TMDB end-to-end. Enrichment of actual detail screens arrives in later phases.
+ * Settings → Metadata (TMDB): the source mode and an optional own TMDB key, plus a manual
+ * "look up title" test that proves the configured key reaches TMDB end-to-end.
  *
- * Precedence: self-host URL > own key > the default caching Worker (zero setup).
+ * Precedence: own key > the built-in key (zero setup).
  */
 private fun metadataModeLabelRes(mode: tv.own.owntv.core.metadata.MetadataMode): Int = when (mode) {
     tv.own.owntv.core.metadata.MetadataMode.PROVIDER -> R.string.settings_metadata_provider_only
@@ -114,9 +112,8 @@ private fun metadataModeDescRes(mode: tv.own.owntv.core.metadata.MetadataMode): 
 
 private fun metadataTierLabelRes(tier: tv.own.owntv.core.metadata.MetadataConfig.Tier): Int = when (tier) {
     tv.own.owntv.core.metadata.MetadataConfig.Tier.DISABLED -> R.string.common_off
-    tv.own.owntv.core.metadata.MetadataConfig.Tier.DEFAULT_WORKER -> R.string.settings_tier_default
+    tv.own.owntv.core.metadata.MetadataConfig.Tier.BUILT_IN -> R.string.settings_tier_built_in
     tv.own.owntv.core.metadata.MetadataConfig.Tier.OWN_KEY -> R.string.settings_tier_key
-    tv.own.owntv.core.metadata.MetadataConfig.Tier.SELF_HOST -> R.string.settings_tier_self_host
 }
 
 @Composable
@@ -124,15 +121,10 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val vm: SettingsViewModel = koinViewModel()
     val mode by vm.metadataMode.collectAsStateWithLifecycle()
     val storedKey by vm.tmdbApiKey.collectAsStateWithLifecycle()
-    val storedUrl by vm.metadataServerUrl.collectAsStateWithLifecycle()
+    val rejectedKey by vm.rejectedOwnKey.collectAsStateWithLifecycle()
     val tier by vm.metadataTier.collectAsStateWithLifecycle()
     val testState by vm.metadataTest.collectAsStateWithLifecycle()
     val language by vm.metadataLanguage.collectAsStateWithLifecycle()
-    val budget by vm.metadataBudgetStatus.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    LaunchedEffect(tier) {
-        if (tier == MetadataConfig.Tier.DEFAULT_WORKER) vm.refreshMetadataBudget()
-    }
 
     var showLangPicker by remember { mutableStateOf(false) }
     var langPickerWasOpen by remember { mutableStateOf(false) }
@@ -141,20 +133,18 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     // Seed the editable fields once; local edit → Save persists (same pattern as NetworkSettingsScreen).
     var seeded by remember { mutableStateOf(false) }
     var key by remember { mutableStateOf("") }
-    var url by remember { mutableStateOf("") }
     val defaultTestTitle = stringResource(R.string.settings_metadata_test_title)
     var testTitle by remember(defaultTestTitle) { mutableStateOf(defaultTestTitle) }
-    // Advanced options are hidden by default. Auto-expand if the user already has a key/URL saved, so the
-    // fields aren't silently hidden when they're actually in use.
+    // The own-key field is optional and hidden by default.
     var showAdvanced by remember { mutableStateOf(false) }
     var advancedWasOpen by remember { mutableStateOf(false) }
     val advancedRowFocus = remember { FocusRequester() }
     var confirmClearAdvanced by remember { mutableStateOf(false) }
     var showModePicker by remember { mutableStateOf(false) }
     var showRemoteHandover by remember { mutableStateOf(false) }
-    LaunchedEffect(storedKey, storedUrl) {
+    LaunchedEffect(storedKey) {
         if (!seeded) {
-            key = storedKey; url = storedUrl
+            key = storedKey
             seeded = true
         }
     }
@@ -167,7 +157,6 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         if (!showRemoteHandover) return@LaunchedEffect
         vm.remoteTmdbConfigs.collect { received ->
             key = received.apiKey
-            url = received.serverUrl
             showAdvanced = true
             showRemoteHandover = false
             toast.show(keyReceivedMessage)
@@ -191,32 +180,22 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         rowsFocus = firstFocus,
         panelTop = if (mode.enrich) {
             {
-                val b = budget
                 SettingPanelHeading(stringResource(R.string.settings_metadata_active_source))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(metadataTierLabelRes(tier)), style = stageText(22, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val detail = when (tier) {
                         MetadataConfig.Tier.DISABLED -> null
-                        MetadataConfig.Tier.DEFAULT_WORKER -> null
+                        MetadataConfig.Tier.BUILT_IN -> null
                         MetadataConfig.Tier.OWN_KEY -> maskSecret(storedKey)
-                        MetadataConfig.Tier.SELF_HOST -> storedUrl
                     }
                     if (detail != null) Text(detail, style = stageText(17, 500), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (tier == MetadataConfig.Tier.DISABLED) {
                     Text(stringResource(R.string.settings_metadata_key_hint), style = stageText(16, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 8.mpx))
-                } else if (tier == MetadataConfig.Tier.DEFAULT_WORKER) {
-                    Text(stringResource(R.string.settings_metadata_shared_worker_description), style = stageText(16, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 8.mpx))
-                    if (b != null) {
-                        val refill = android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(b.resetAtMs))
-                        Text(
-                            stringResource(R.string.settings_allowance_day) + dotSeparator() +
-                                pluralStringResource(R.plurals.settings_allowance_value, b.remainingDay, b.remainingDay, b.limitDay) +
-                                dotSeparator() + refill,
-                            style = stageText(16, 600), color = StageColors.Text, modifier = Modifier.padding(top = 6.mpx),
-                        )
-                    }
-                    Text(stringResource(R.string.settings_metadata_fair_share), style = stageText(15, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 6.mpx))
+                } else if (tier == MetadataConfig.Tier.BUILT_IN) {
+                    Text(stringResource(R.string.settings_metadata_built_in_description), style = stageText(16, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 8.mpx))
+                } else if (rejectedKey.isNotEmpty() && rejectedKey == storedKey.trim()) {
+                    Text(stringResource(R.string.settings_metadata_key_rejected), style = stageText(16, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 8.mpx))
                 }
                 Box(Modifier.padding(top = 18.mpx, bottom = 18.mpx).fillMaxWidth().height(1.mpx).background(StageColors.Ink.copy(alpha = 0.1f)))
             }
@@ -253,7 +232,6 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             val advValue = SettingValue.Opens(
                 when (tier) {
                     MetadataConfig.Tier.DISABLED -> stringResource(R.string.common_off)
-                    MetadataConfig.Tier.DEFAULT_WORKER -> stringResource(R.string.settings_shared)
                     else -> stringResource(metadataTierLabelRes(tier))
                 },
             )
@@ -266,7 +244,7 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 modifier = Modifier.focusRequester(advancedRowFocus),
                 help = SettingHelp(
                     advTitle,
-                    stringResource(if (MetadataConfig.hasBuiltInWorker) R.string.settings_metadata_remote_advanced_description else R.string.settings_metadata_key_hint),
+                    stringResource(if (MetadataConfig.hasBuiltInKey) R.string.settings_metadata_own_key_description else R.string.settings_metadata_key_hint),
                     hints = listOf(stringResource(R.string.common_ok) to stringResource(R.string.settings_key_open), back to content),
                 ),
             )
@@ -305,15 +283,15 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     // declaring this above it drew the whole settings list on top of the dialog.
     if (showAdvanced) {
         AdvancedMetadataPopup(
-            key = key, url = url,
-            onKeyChange = { key = it }, onUrlChange = { url = it },
+            key = key,
+            onKeyChange = { key = it },
             onRemote = { showAdvanced = false; showRemoteHandover = true },
             onRemove = {
                 showAdvanced = false
-                if (storedKey.isNotBlank() || storedUrl.isNotBlank()) confirmClearAdvanced = true
+                if (storedKey.isNotBlank()) confirmClearAdvanced = true
             },
             onSave = {
-                vm.setTmdbApiKey(key); vm.setMetadataServerUrl(url); vm.resetMetadataTest()
+                vm.setTmdbApiKey(key); vm.resetMetadataTest()
                 showAdvanced = false
             },
             onDismiss = { showAdvanced = false },
@@ -332,14 +310,12 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         ConfirmDialog(
             title = stringResource(R.string.settings_metadata_clear_advanced_title),
             message = stringResource(
-                if (MetadataConfig.hasBuiltInWorker) R.string.settings_metadata_clear_advanced_message
-                else R.string.settings_metadata_clear_advanced_message_disabled,
+                if (MetadataConfig.hasBuiltInKey) R.string.settings_metadata_clear_key_message
+                else R.string.settings_metadata_clear_key_message_disabled,
             ),
             onConfirm = {
                 key = ""
-                url = ""
                 vm.setTmdbApiKey("")
-                vm.setMetadataServerUrl("")
                 vm.resetMetadataTest()
                 showAdvanced = false
                 confirmClearAdvanced = false
@@ -444,9 +420,7 @@ internal fun maskSecret(secret: String): String {
 @Composable
 private fun AdvancedMetadataPopup(
     key: String,
-    url: String,
     onKeyChange: (String) -> Unit,
-    onUrlChange: (String) -> Unit,
     onRemote: () -> Unit,
     onRemove: () -> Unit,
     onSave: () -> Unit,
@@ -458,7 +432,7 @@ private fun AdvancedMetadataPopup(
         onDismiss = onDismiss,
         title = stringResource(R.string.settings_metadata_remote_advanced),
         body = stringResource(
-            if (MetadataConfig.hasBuiltInWorker) R.string.settings_metadata_server_description
+            if (MetadataConfig.hasBuiltInKey) R.string.settings_metadata_own_key_description
             else R.string.settings_metadata_key_hint,
         ),
         buttons = {
@@ -482,14 +456,6 @@ private fun AdvancedMetadataPopup(
                 onValueChange = onKeyChange,
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = stringResource(R.string.settings_metadata_optional),
-            )
-            tv.own.owntv.features.settings.StageFieldRow(
-                icon = tv.own.owntv.ui.components.OwnTVIcon.PENCIL,
-                label = stringResource(R.string.settings_worker_server_url),
-                value = url,
-                onValueChange = onUrlChange,
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = "https://your-worker.example.workers.dev",
             )
         }
     }

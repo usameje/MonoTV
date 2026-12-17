@@ -374,6 +374,18 @@
     <string name="settings_metadata_tmdb_only">TMDB first</string>
     <!-- Translators: TMDB tier option: the built-in shared API key. -->
     <string name="settings_tier_default">Default shared service</string>
+    <!-- Translators: TMDB source option: the TMDB key that ships inside MonoTV, so nothing needs to be set up. -->
+    <string name="settings_tier_built_in">Built-in key</string>
+    <!-- Translators: Settings › Metadata, explains the built-in TMDB key. 'TMDB' is a brand name. -->
+    <string name="settings_metadata_built_in_description">MonoTV\'s built-in TMDB key · no setup needed</string>
+    <!-- Translators: Settings › Metadata, shown when TMDB refused the user's own key; the built-in key is used instead. -->
+    <string name="settings_metadata_key_rejected">TMDB rejected your key, so the built-in key is used. Check the key and save it again.</string>
+    <!-- Translators: Description of the optional own-key field. 'TMDB' is a brand name. -->
+    <string name="settings_metadata_own_key_description">Optional. Enter your own TMDB API key to use it instead of the built-in key.</string>
+    <!-- Translators: Body of the dialog for removing the user's own key. -->
+    <string name="settings_metadata_clear_key_message">Your TMDB API key will be deleted from this device, and MonoTV will go back to the built-in key.</string>
+    <!-- Translators: Same dialog when this build has no built-in key. -->
+    <string name="settings_metadata_clear_key_message_disabled">Your TMDB API key will be deleted from this device, and TMDB lookups will be turned off.</string>
     <!-- Translators: TMDB tier option: user's own TMDB API key. -->
     <string name="settings_tier_key">Your TMDB key</string>
     <!-- Translators: TMDB tier option: user's self-hosted TMDB proxy. -->

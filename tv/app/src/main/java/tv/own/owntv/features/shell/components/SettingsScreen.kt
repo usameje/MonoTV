@@ -2768,8 +2768,6 @@ private fun serviceRowExtras(vm: SettingsViewModel): Map<String, RowExtra> {
     val feeds by epgVm.sources.collectAsStateWithLifecycle()
     val mode by vm.metadataMode.collectAsStateWithLifecycle()
     val tier by vm.metadataTier.collectAsStateWithLifecycle()
-    val budget by vm.metadataBudgetStatus.collectAsStateWithLifecycle()
-    LaunchedEffect(tier) { if (tier == tv.own.owntv.core.metadata.MetadataConfig.Tier.DEFAULT_WORKER) vm.refreshMetadataBudget() }
     val osVm: tv.own.owntv.features.settings.OpenSubtitlesViewModel = org.koin.androidx.compose.koinViewModel()
     val os by osVm.state.collectAsStateWithLifecycle()
     val introKey by vm.theIntroDbApiKey.collectAsStateWithLifecycle()
@@ -2812,29 +2810,18 @@ private fun serviceRowExtras(vm: SettingsViewModel): Map<String, RowExtra> {
         "tab_METADATA" to RowExtra(
             SettingValue.Opens(if (!mode.enrich) off else when (tier) {
                 tv.own.owntv.core.metadata.MetadataConfig.Tier.DISABLED -> off
-                tv.own.owntv.core.metadata.MetadataConfig.Tier.DEFAULT_WORKER -> stringResource(R.string.settings_shared)
+                tv.own.owntv.core.metadata.MetadataConfig.Tier.BUILT_IN -> stringResource(R.string.settings_tier_built_in)
                 tv.own.owntv.core.metadata.MetadataConfig.Tier.OWN_KEY -> stringResource(R.string.settings_tier_key)
-                tv.own.owntv.core.metadata.MetadataConfig.Tier.SELF_HOST -> stringResource(R.string.settings_tier_self_host)
             }),
             extra = {
-                val b = budget
                 if (mode.enrich) Column(Modifier.padding(top = 8.mpx)) {
                     line(stringResource(R.string.settings_metadata_connection), stringResource(when (tier) {
                         tv.own.owntv.core.metadata.MetadataConfig.Tier.DISABLED -> R.string.common_off
-                        tv.own.owntv.core.metadata.MetadataConfig.Tier.DEFAULT_WORKER -> R.string.settings_tier_default
+                        tv.own.owntv.core.metadata.MetadataConfig.Tier.BUILT_IN -> R.string.settings_tier_built_in
                         tv.own.owntv.core.metadata.MetadataConfig.Tier.OWN_KEY -> R.string.settings_tier_key
-                        tv.own.owntv.core.metadata.MetadataConfig.Tier.SELF_HOST -> R.string.settings_tier_self_host
                     }))
-                    // The shared service has a daily allowance. An own key or self-host has none from OwnTV,
-                    // and TMDB publishes no usage figure for a personal key, so that is what it says.
-                    when (tier) {
-                        tv.own.owntv.core.metadata.MetadataConfig.Tier.DISABLED ->
-                            Text(stringResource(R.string.settings_metadata_key_hint), style = small, color = tv.own.owntv.ui.theme.StageColors.Muted, modifier = Modifier.padding(top = 10.mpx))
-                        tv.own.owntv.core.metadata.MetadataConfig.Tier.DEFAULT_WORKER ->
-                            if (b != null) line(stringResource(R.string.settings_allowance_day), pluralStringResource(R.plurals.settings_allowance_value, b.remainingDay, b.remainingDay, b.limitDay))
-                        tv.own.owntv.core.metadata.MetadataConfig.Tier.OWN_KEY,
-                        tv.own.owntv.core.metadata.MetadataConfig.Tier.SELF_HOST,
-                        -> line(stringResource(R.string.settings_allowance_day), stringResource(R.string.settings_allowance_unlimited))
+                    if (tier == tv.own.owntv.core.metadata.MetadataConfig.Tier.DISABLED) {
+                        Text(stringResource(R.string.settings_metadata_key_hint), style = small, color = tv.own.owntv.ui.theme.StageColors.Muted, modifier = Modifier.padding(top = 10.mpx))
                     }
                 }
             },
