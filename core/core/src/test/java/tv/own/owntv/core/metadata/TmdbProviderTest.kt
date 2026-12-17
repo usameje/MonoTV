@@ -187,55 +187,95 @@ class TmdbProviderTest {
         assertNull(TmdbProvider.parseTvDetails(noEnglishTv, "ar")!!.overview)
     }
 
+    private fun resolve(cfg: MetadataConfig, backoff: TmdbBackoff = TmdbBackoff()) =
+        TmdbProvider.resolveEndpoint(cfg, backoff)
+
     @Test
-    fun config_withoutWorkerKeyOrServerIsDisabledAndResolvesNoEndpoint() {
-        val cfg = MetadataConfig(defaultWorkerUrl = "")
+    fun noKeyAtAll_isDisabledAndResolvesNoEndpoint() {
+        val cfg = MetadataConfig(builtInKey = "")
         assertEquals(MetadataConfig.Tier.DISABLED, cfg.tier)
         assertFalse(cfg.enabled)
-        assertNull(TmdbProvider.resolveEndpoint(cfg))
+        assertNull(resolve(cfg))
     }
 
     @Test
-    fun config_withOwnKeyEnablesDirectTmdbWithoutBuiltInWorker() {
-        val cfg = MetadataConfig(tmdbApiKey = " my-key ", defaultWorkerUrl = "")
+    fun builtInKeyAlone_isUsedDirectlyWithTmdb() {
+        val cfg = MetadataConfig(builtInKey = " built-in ")
+        assertEquals(MetadataConfig.Tier.BUILT_IN, cfg.tier)
+        assertTrue(cfg.enabled)
+        val ep = resolve(cfg)!!
+        assertEquals(TmdbProvider.TMDB_DIRECT_BASE, ep.baseUrl)
+        assertEquals("built-in", ep.apiKey)
+        assertEquals(TmdbBackoff.Source.BUILT_IN, ep.source)
+    }
+
+    @Test
+    fun ownKeyWinsOverBuiltInKey() {
+        val cfg = MetadataConfig(tmdbApiKey = " my-key ", builtInKey = "built-in")
         assertEquals(MetadataConfig.Tier.OWN_KEY, cfg.tier)
-        assertTrue(cfg.enabled)
-        val ep = TmdbProvider.resolveEndpoint(cfg, workerKey = "secret")
-        assertNotNull(ep)
-        assertEquals(TmdbProvider.TMDB_DIRECT_BASE, ep!!.baseUrl)
+        val ep = resolve(cfg)!!
         assertEquals("my-key", ep.apiKey)
-        assertTrue(ep.headers.isEmpty())
-
-        val providerOnly = cfg.copy(mode = MetadataMode.PROVIDER)
-        assertFalse(providerOnly.enabled)
+        assertEquals(TmdbBackoff.Source.OWN_KEY, ep.source)
+        assertFalse(cfg.copy(mode = MetadataMode.PROVIDER).enabled)
     }
 
     @Test
-    fun config_withSelfHostOverridesOwnKeyAndWorker() {
-        val cfg = MetadataConfig(
-            tmdbApiKey = "k",
-            customServerUrl = "https://proxy.example/",
-            defaultWorkerUrl = "https://worker.example",
-        )
-        assertEquals(MetadataConfig.Tier.SELF_HOST, cfg.tier)
-        assertTrue(cfg.enabled)
-        val ep = TmdbProvider.resolveEndpoint(cfg, workerKey = "secret")
-        assertNotNull(ep)
-        assertEquals("https://proxy.example", ep!!.baseUrl)
-        assertNull(ep.apiKey)
-        assertTrue(ep.headers.isEmpty())
+    fun rejectedOwnKey_fallsBackToBuiltIn_untilItIsEdited() {
+        val backoff = TmdbBackoff()
+        val cfg = MetadataConfig(tmdbApiKey = "bad", builtInKey = "built-in")
+        backoff.onFailure(TmdbBackoff.Source.OWN_KEY, "bad", 401)
+        assertTrue(backoff.isRejected("bad"))
+        assertEquals("built-in", resolve(cfg, backoff)!!.apiKey)
+        assertEquals("fixed", resolve(cfg.copy(tmdbApiKey = "fixed"), backoff)!!.apiKey)
     }
 
     @Test
-    fun config_withBuiltInWorkerUsesWorkerTierAndAuthHeader() {
-        val cfg = MetadataConfig(defaultWorkerUrl = "https://worker.example/")
-        assertEquals(MetadataConfig.Tier.DEFAULT_WORKER, cfg.tier)
-        assertTrue(cfg.enabled)
-        val ep = TmdbProvider.resolveEndpoint(cfg, workerKey = "secret")
-        assertNotNull(ep)
-        assertEquals("https://worker.example", ep!!.baseUrl)
-        assertNull(ep.apiKey)
-        assertEquals(mapOf("X-MonoTV-Key" to "secret"), ep.headers)
+    fun rejectedOwnKeyWithoutBuiltIn_resolvesNothing() {
+        val backoff = TmdbBackoff()
+        backoff.onFailure(TmdbBackoff.Source.OWN_KEY, "bad", 403)
+        assertNull(resolve(MetadataConfig(tmdbApiKey = "bad", builtInKey = ""), backoff))
+    }
+
+    @Test
+    fun builtInKey401_pausesForSixHoursThenTriesAgain() {
+        var now = 1_000L
+        val backoff = TmdbBackoff { now }
+        val cfg = MetadataConfig(builtInKey = "built-in")
+        backoff.onFailure(TmdbBackoff.Source.BUILT_IN, "", 401)
+        assertNull(resolve(cfg, backoff))
+        now += TmdbBackoff.REJECTED_PAUSE_MS - 1
+        assertNull(resolve(cfg, backoff))
+        now += 2
+        assertNotNull(resolve(cfg, backoff))
+    }
+
+    @Test
+    fun rateLimit429_doublesThePauseUpToTheCapAndSuccessResetsIt() {
+        var now = 0L
+        val backoff = TmdbBackoff { now }
+        val src = TmdbBackoff.Source.BUILT_IN
+        backoff.onFailure(src, "", 429)
+        now += TmdbBackoff.RATE_PAUSE_MS - 1
+        assertTrue(backoff.isPaused(src))
+        now += 1
+        assertFalse(backoff.isPaused(src))
+        backoff.onFailure(src, "", 429) // second hit: 2 minutes
+        now += TmdbBackoff.RATE_PAUSE_MS * 2 - 1
+        assertTrue(backoff.isPaused(src))
+        repeat(12) { backoff.onFailure(src, "", 429) }
+        now += TmdbBackoff.MAX_RATE_PAUSE_MS
+        assertFalse(backoff.isPaused(src))
+        backoff.onSuccess(src)
+        backoff.onFailure(src, "", 429)
+        now += TmdbBackoff.RATE_PAUSE_MS
+        assertFalse(backoff.isPaused(src))
+    }
+
+    @Test
+    fun otherFailures_doNotPause() {
+        val backoff = TmdbBackoff()
+        listOf(404, 500, 503).forEach { backoff.onFailure(TmdbBackoff.Source.BUILT_IN, "", it) }
+        assertFalse(backoff.isPaused(TmdbBackoff.Source.BUILT_IN))
     }
 
     private fun detailsJson(

@@ -134,9 +134,8 @@ val dataModule = module {
     // Opaque per-install id sent to the default Worker only, so one abusive install can be capped
     // without blocking the IP address a whole household/carrier NAT shares.
     single { tv.own.owntv.core.metadata.OwnTVClientId(androidContext()) }
-    // Per-install allowance for the shared default Worker (40/min, 150/hr, 400/day). Own key and
-    // self-hosted server are never metered.
-    single { tv.own.owntv.core.metadata.MetadataBudget(androidContext()) }
+    // Pauses a TMDB key that TMDB refuses (401/403) or throttles (429).
+    single { tv.own.owntv.core.metadata.TmdbBackoff() }
     single<tv.own.owntv.core.metadata.MetadataProvider> {
         tv.own.owntv.core.metadata.TmdbProvider(get(), get(), get(), get())
     }

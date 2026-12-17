@@ -2,65 +2,53 @@ package tv.own.owntv.core.metadata
 
 import android.util.Log
 import org.json.JSONObject
-import tv.own.owntv.core.BuildConfig
-import tv.own.owntv.core.CoreBuildInfo
 import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.settings.SettingsRepository
 import java.net.URLEncoder
 
 /**
- * TMDB-backed [MetadataProvider]. All three access tiers run through this one class — [resolveEndpoint]
- * turns the current [MetadataConfig] into a base URL + optional api_key, so search/details calls are
- * tier-agnostic.
+ * TMDB-backed [MetadataProvider]. Calls api.themoviedb.org directly with the user's own key, or the
+ * built-in key when none is set ([resolveEndpoint]). [backoff] pauses a key TMDB refuses or throttles.
  *
- * Only small JSON calls go through here. Images load directly from image.tmdb.org (no key), never via the
- * provider, so a proxy/Worker never sees heavy image traffic.
+ * Only small JSON calls go through here. Images load directly from image.tmdb.org (no key).
  */
 class TmdbProvider(
     private val http: HttpClient,
     private val settings: SettingsRepository,
     private val clientId: OwnTVClientId,
-    private val budget: MetadataBudget,
+    private val backoff: TmdbBackoff,
 ) : MetadataProvider {
 
-    /**
-     * Resolved base URL + auth + content language for one call. [apiKey] is null for Worker / self-host
-     * tiers; [language] is blank when the user hasn't chosen one (TMDB then defaults to en-US).
-     * [headers] carries the default Worker's identity headers and is empty on every other tier.
-     */
+    /** Resolved base URL + key + content language for one call; [language] is blank when none is chosen. */
     internal data class Endpoint(
         val baseUrl: String,
         val apiKey: String?,
         val language: String,
-        val headers: Map<String, String> = emptyMap(),
-        /** True only for the shared default Worker — the one tier whose usage is rationed. */
-        val metered: Boolean = false,
+        val source: TmdbBackoff.Source,
     )
 
-    /** Precedence: self-host URL > user key > default Worker (null when disabled). */
-    private suspend fun resolveEndpoint(): Endpoint? = resolveEndpoint(settings.metadataConfig())
+    private suspend fun resolveEndpoint(): Endpoint? = resolveEndpoint(settings.metadataConfig(), backoff)
 
     /**
-     * Every TMDB call goes through here so the per-install allowance is impossible to bypass by adding
-     * a new endpoint later.
+     * Every TMDB call goes through here, so the backoff cannot be bypassed by adding an endpoint later.
      *
-     * Returns null both when the allowance is spent and when the request fails. That is deliberate:
-     * callers already treat null as a transport failure and skip negative-caching, so a refused call
-     * behaves exactly like being offline — provider data still shows, and nothing is poisoned for the
-     * next 7 days. Only the shared default Worker is metered; a user's own key or server is not.
+     * Returns null when the call fails and when the key is paused. Callers treat null as offline: provider
+     * data still shows and nothing is negative-cached. A 401/403/429 is recorded in [backoff]; there is no
+     * retry (`getText` makes one attempt), so a refused key is never hammered.
      */
     private suspend fun fetch(ep: Endpoint, url: String, label: String): String? {
-        if (ep.metered && !budget.tryConsume()) {
-            Log.w(TAG, "metadata allowance spent, skipping $label")
-            return null
+        val ownKey = ep.apiKey.takeIf { ep.source == TmdbBackoff.Source.OWN_KEY }.orEmpty()
+        return try {
+            http.getText(url).also { backoff.onSuccess(ep.source) }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            val code = (e as? HttpClient.HttpStatusException)?.code
+            if (code != null) backoff.onFailure(ep.source, ownKey, code)
+            val reason = code?.toString() ?: e.javaClass.simpleName
+            Log.w(TAG, "TMDB $label failed: $reason")
+            null
         }
-        // Dev-only accounting: the allowance counter in Settings shows a total, not what spent it. This
-        // is the single choke point every metered call passes through, so one line here answers "what
-        // actually consumed my allowance". Compiled out of shipping builds.
-        if (CoreBuildInfo.devTools && ep.metered) Log.i(SPEND_TAG, "spend: $label")
-        return runCatching { http.getText(url, headers = ep.headers) }
-            .onFailure { Log.w(TAG, "TMDB $label failed: ${it.message}") }
-            .getOrNull()
     }
 
     /** `&language=<code>`, or "" when no language is configured (TMDB falls back to en-US). */
@@ -205,8 +193,6 @@ class TmdbProvider(
     companion object {
         private const val TAG = "TmdbProvider"
 
-        /** Own tag so a spend trace can be filtered on its own: `adb logcat -s OwnTVSpend`. */
-        private const val SPEND_TAG = "OwnTVSpend"
         private const val CAST_LIMIT = 15
 
         /**
@@ -218,43 +204,25 @@ class TmdbProvider(
          */
         const val MAX_BUNDLED_SEASONS = 10
 
-        /** Direct TMDB API base (Tier 2, user's own key). */
+        /** Direct TMDB API base. */
         const val TMDB_DIRECT_BASE = "https://api.themoviedb.org"
 
-        internal fun resolveEndpoint(
-            cfg: MetadataConfig,
-            workerKey: String = BuildConfig.MONOTV_WORKER_KEY,
-        ): Endpoint? {
-            val lang = cfg.resolvedLanguage
-            return when (cfg.tier) {
-                MetadataConfig.Tier.SELF_HOST ->
-                    Endpoint(cfg.customServerUrl.trim().trimEnd('/'), apiKey = null, language = lang)
-                MetadataConfig.Tier.OWN_KEY ->
-                    Endpoint(TMDB_DIRECT_BASE, apiKey = cfg.tmdbApiKey.trim(), language = lang)
-                // Identity headers are sent on THIS TIER ONLY. A self-hoster's Worker has no such rule and a
-                // user calling TMDB with their own key must never carry the maintainer's shared secret.
-                MetadataConfig.Tier.DEFAULT_WORKER -> {
-                    val base = cfg.defaultWorkerUrl.trim().trimEnd('/')
-                    if (base.isBlank()) null
-                    else Endpoint(
-                        baseUrl = base,
-                        apiKey = null,
-                        language = lang,
-                        headers = defaultWorkerHeaders(workerKey),
-                        metered = false,
-                    )
-                }
-                MetadataConfig.Tier.DISABLED -> null
-            }
-        }
-
         /**
-         * Auth header for the personal MonoTV TMDB Worker (`X-MonoTV-Key`).
-         * Empty when `MONOTV_WORKER_KEY` is not configured.
+         * The endpoint for the next call: the user's own key unless TMDB rejected that exact text or it is
+         * paused, then the built-in key unless paused; null when nothing usable is left or TMDB is off.
          */
-        private fun defaultWorkerHeaders(workerKey: String): Map<String, String> {
-            if (workerKey.isBlank()) return emptyMap()
-            return mapOf("X-MonoTV-Key" to workerKey)
+        internal fun resolveEndpoint(cfg: MetadataConfig, backoff: TmdbBackoff): Endpoint? {
+            if (cfg.tier == MetadataConfig.Tier.DISABLED) return null
+            val lang = cfg.resolvedLanguage
+            val own = cfg.tmdbApiKey.trim()
+            if (own.isNotEmpty() && !backoff.isRejected(own) && !backoff.isPaused(TmdbBackoff.Source.OWN_KEY)) {
+                return Endpoint(TMDB_DIRECT_BASE, own, lang, TmdbBackoff.Source.OWN_KEY)
+            }
+            val builtIn = cfg.builtInKey.trim()
+            if (builtIn.isNotEmpty() && !backoff.isPaused(TmdbBackoff.Source.BUILT_IN)) {
+                return Endpoint(TMDB_DIRECT_BASE, builtIn, lang, TmdbBackoff.Source.BUILT_IN)
+            }
+            return null
         }
 
         /** TMDB image CDN — poster/backdrop paths render straight from here, no key. */
