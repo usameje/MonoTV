@@ -6,7 +6,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import tv.own.owntv.core.content.AdultCategoryClassifier
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.CustomizeKeys
 import tv.own.owntv.core.customize.SectionCustomizations
@@ -205,7 +204,7 @@ class HomeFeedReader(
             val seriesIds = seriesIdsAsync.await()
 
             // Hidden items / hidden categories (per profile) never surface on Home either.
-            val hidden = hiddenState(profileId, allIdsAsync.await().toList())
+            val hidden = readHomeHiddenState(customize, categoryDao, profileDao, profileId, allIdsAsync.await().toList())
             // Trending and the recent-live query are independent of each other too.
             val recentLiveAsync = async {
                 channelDao.recentlyWatchedWithTimestampFiltered(profileId, liveIds.toList(), RECENT_LIVE_ROW_LIMIT).first()
@@ -290,41 +289,6 @@ class HomeFeedReader(
         }
     }
 
-    /** This profile's hide customizations across all three sections, with category keys resolved to ids. */
-    private data class HiddenState(
-        val live: SectionCustomizations,
-        val movie: SectionCustomizations,
-        val series: SectionCustomizations,
-        val liveCats: Set<Long>,
-        val movieCats: Set<Long>,
-        val seriesCats: Set<Long>,
-    ) {
-        val isEmpty: Boolean
-            get() = live.hiddenItems.isEmpty() && movie.hiddenItems.isEmpty() && series.hiddenItems.isEmpty() &&
-                liveCats.isEmpty() && movieCats.isEmpty() && seriesCats.isEmpty()
-    }
-
-    private suspend fun hiddenState(profileId: Long, sourceIds: List<Long>): HiddenState {
-        val live = customize.observeVisible(profileId, MediaType.LIVE).first()
-        val movie = customize.observeVisible(profileId, MediaType.MOVIE).first()
-        val series = customize.observeVisible(profileId, MediaType.SERIES).first()
-        val isKidsProfile = profileDao.getById(profileId)?.isKids == true
-        suspend fun catIds(type: MediaType, hiddenKeys: Set<String>): Set<Long> {
-            if ((hiddenKeys.isEmpty() && !isKidsProfile) || sourceIds.isEmpty()) return emptySet()
-            return AdultCategoryClassifier.hiddenCategoryIds(
-                categoryDao.observe(sourceIds, type).first(),
-                hiddenKeys,
-                isKidsProfile,
-            )
-        }
-        return HiddenState(
-            live = live, movie = movie, series = series,
-            liveCats = catIds(MediaType.LIVE, live.hiddenCategories),
-            movieCats = catIds(MediaType.MOVIE, movie.hiddenCategories),
-            seriesCats = catIds(MediaType.SERIES, series.hiddenCategories),
-        )
-    }
-
     /** The names the user gave items in Customize, put onto what Home draws. */
     private inner class Names(
         val live: SectionCustomizations,
@@ -354,13 +318,12 @@ class HomeFeedReader(
         }
     }
 
-    private fun isChannelHidden(ch: ChannelEntity, h: HiddenState): Boolean =
-        CustomizeKeys.channel(ch) in h.live.hiddenItems || (ch.categoryId != null && ch.categoryId in h.liveCats)
+    private fun isChannelHidden(ch: ChannelEntity, h: HomeHiddenState): Boolean = h.hides(ch)
 
     private suspend fun buildTrendingItems(
         movieSourceIds: Set<Long>,
         seriesSourceIds: Set<Long>,
-        hidden: HiddenState,
+        hidden: HomeHiddenState,
         sourceOrder: List<Long>,
         metadataEnabled: Boolean,
         preferredLanguage: String,
@@ -434,7 +397,7 @@ class HomeFeedReader(
         else -> 0
     }
 
-    private suspend fun isContinuationHidden(item: LauncherContinuationItem, h: HiddenState): Boolean {
+    private suspend fun isContinuationHidden(item: LauncherContinuationItem, h: HomeHiddenState): Boolean {
         if (h.isEmpty) return false
         return when (item.kind) {
             LauncherContinuationKind.MOVIE -> movieDao.getById(item.sourceItemId)?.let {

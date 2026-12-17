@@ -652,4 +652,11 @@
     <string name="sports_broadcasts_find_first">استخدم «البحث عن القنوات» لعرض قنوات دليلك التي تبث هذه المباراة.</string>
     <string name="sports_broadcasts_none">لا شيء مُدرج</string>
     <string name="sports_move_instructions">▲/▼ للاختيار · OK للالتقاط أو الوضع · احفظ عند الانتهاء</string>
+    <string name="home_row_new_movies">أفلام جديدة</string>
+    <string name="home_row_new_series">مسلسلات جديدة</string>
+    <string name="home_row_new_arabic">جديد عربي</string>
+    <string name="home_see_all">عرض الكل</string>
+    <string name="home_empty_library_title">مكتبتك فارغة</string>
+    <string name="home_empty_library_message">أضف أفلامًا أو مسلسلات، أو شاهد البث المباشر.</string>
+    <string name="home_go_to_live_tv">الانتقال إلى البث المباشر</string>
 </resources>

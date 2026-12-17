@@ -167,6 +167,10 @@ interface SeriesDao {
     @Query("SELECT * FROM series WHERE categoryId = :categoryId AND nameKey LIKE '%' || :key || '%' ORDER BY addedAt DESC, sortOrder DESC, id DESC")
     fun searchInCategoryDateAdded(key: String, categoryId: Long): PagingSource<Int, SeriesEntity>
 
+    /** Latest rows of a single playlist via the `(sourceId, addedAt, sortOrder)` index. */
+    @Query("SELECT * FROM series WHERE sourceId = :sourceId ORDER BY addedAt DESC, sortOrder DESC LIMIT :limit")
+    suspend fun recentBySource(sourceId: Long, limit: Int): List<SeriesEntity>
+
     // --- Manual order (Move) — see ChannelDao for the join shape. ---
     /** Moved rows keep their saved position; the rest follow [alpha] (A–Z) or the playlist order
      *  around them — the same rule as `placePinned` for categories. */

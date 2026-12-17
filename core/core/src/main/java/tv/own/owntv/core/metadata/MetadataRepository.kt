@@ -417,10 +417,32 @@ class MetadataRepository(
         series: List<tv.own.owntv.core.database.entity.SeriesEntity>,
     ): Map<Long, String> = cachedPosters(series.map { it.id to seriesLocalKey(it) }, tv = true)
 
-    private suspend fun cachedPosters(
+    /** Cached TMDB backdrop + logo URLs for movies, keyed by LOCAL movie id (cache-only, no network). */
+    suspend fun cachedMovieArtwork(movies: List<MovieEntity>): Map<Long, CachedArtwork> =
+        cachedArtwork(movies.map { it.id to movieLocalKey(it) }, tv = false)
+
+    /** Series counterpart to [cachedMovieArtwork], against the `tv` cache keys. */
+    suspend fun cachedSeriesArtwork(
+        series: List<tv.own.owntv.core.database.entity.SeriesEntity>,
+    ): Map<Long, CachedArtwork> = cachedArtwork(series.map { it.id to seriesLocalKey(it) }, tv = true)
+
+    private suspend fun cachedPosters(items: List<Pair<Long, String>>, tv: Boolean): Map<Long, String> =
+        cachedRows(items, tv).mapNotNull { (id, row) ->
+            MetadataImages.poster(row.posterPath)?.let { id to it }
+        }.toMap()
+
+    private suspend fun cachedArtwork(items: List<Pair<Long, String>>, tv: Boolean): Map<Long, CachedArtwork> =
+        cachedRows(items, tv).mapNotNull { (id, row) ->
+            val backdrop = MetadataImages.backdrop(row.backdropPath)
+            val heroBackdrop = MetadataImages.backdrop(row.backdropPath, size = "w1280")
+            val logo = MetadataImages.logo(row.logoPath)
+            if (backdrop == null && logo == null) null else id to CachedArtwork(backdrop, heroBackdrop, logo)
+        }.toMap()
+
+    private suspend fun cachedRows(
         items: List<Pair<Long, String>>,
         tv: Boolean,
-    ): Map<Long, String> = withContext(Dispatchers.IO) {
+    ): Map<Long, MetadataCacheEntity> = withContext(Dispatchers.IO) {
         val cfg = settings.metadataConfig() // read once; each call is a DataStore round trip
         if (!cfg.enabled || items.isEmpty()) return@withContext emptyMap()
         val pid = settings.activeProfileIdNow()
@@ -434,10 +456,7 @@ class MetadataRepository(
             .mapValues { (_, localKeys) -> localKeys.flatMap { matchKeyToIds[it].orEmpty() } }
         if (cacheKeyToIds.isEmpty()) return@withContext emptyMap()
         dao.getCaches(cacheKeyToIds.keys.toList())
-            .flatMap { row ->
-                val url = MetadataImages.poster(row.posterPath) ?: return@flatMap emptyList()
-                cacheKeyToIds[row.key].orEmpty().map { it to url }
-            }
+            .flatMap { row -> cacheKeyToIds[row.key].orEmpty().map { it to row } }
             .toMap()
     }
 

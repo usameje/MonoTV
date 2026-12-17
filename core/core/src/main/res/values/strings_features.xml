@@ -1026,4 +1026,18 @@
     <string name="sports_broadcasts_none">None listed</string>
     <!-- Translators: Move window (Sports settings, and moving categories, channels, films, series and favourites on TV): the arrows choose a row, OK picks it up or puts it down, and only Save or Cancel closes the window. -->
     <string name="sports_move_instructions">▲/▼ to choose · OK to pick up or put down · Save when done</string>
+    <!-- Translators: Home "For you" row title for recently released movies. -->
+    <string name="home_row_new_movies">New movies</string>
+    <!-- Translators: Home "For you" row title for recently released series. -->
+    <string name="home_row_new_series">New series</string>
+    <!-- Translators: Home "For you" row title for recently released Arabic movies and series. -->
+    <string name="home_row_new_arabic">New Arabic</string>
+    <!-- Translators: Card at the end of a Home row that opens the full Movies, Series, or Live section. -->
+    <string name="home_see_all">See all</string>
+    <!-- Translators: Empty-state title on the "For you" screen when no movies, series, or channels are available. -->
+    <string name="home_empty_library_title">Your library is empty</string>
+    <!-- Translators: Empty-state message on the "For you" screen when no movies, series, or channels are available. -->
+    <string name="home_empty_library_message">Add movies or series, or watch Live TV.</string>
+    <!-- Translators: Button on the empty "For you" screen that opens the Live TV tab. -->
+    <string name="home_go_to_live_tv">Go to Live TV</string>
 </resources>
