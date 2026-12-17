@@ -184,6 +184,8 @@ class OwnTVMobileApp : Application(), androidx.work.Configuration.Provider {
         runCatching { GlobalContext.get().get<tv.own.owntv.core.sync.work.LocalAutoSyncStarter>().start(periodic = true) }
         // Rebuild Now Trending automatically when TMDB becomes available or the user swaps keys/servers.
         runCatching { GlobalContext.get().get<tv.own.owntv.core.trending.TrendingConfigObserver>().start() }
+        // Derived title fields of stored rows follow the rule version, in the background, two minutes after start.
+        runCatching { GlobalContext.get().get<tv.own.owntv.core.sync.work.CatalogSyncScheduler>().enqueueNormRebuild(initialDelayMinutes = 2) }
         // "Use this guide's logos": never started on the phone before, so the toggle did nothing here.
         // Reads no EPG data at all while no guide source has it on.
         tv.own.owntv.core.epg.EpgLogoStore.start(

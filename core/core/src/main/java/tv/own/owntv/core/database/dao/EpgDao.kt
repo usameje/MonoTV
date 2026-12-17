@@ -9,6 +9,7 @@ import tv.own.owntv.core.database.entity.EpgHashProjection
 import tv.own.owntv.core.database.entity.EpgChannelEntity
 import tv.own.owntv.core.database.entity.EpgChannelIcon
 import tv.own.owntv.core.database.entity.EpgChannelName
+import tv.own.owntv.core.database.entity.EpgNormRow
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeLite
 import tv.own.owntv.core.database.entity.EpgProgrammeText
@@ -253,6 +254,13 @@ interface EpgDao {
     /** Every named guide channel across every feed. Duplicates are expected: two feeds, one channel. */
     @Query("SELECT epgChannelId, displayName, normName, normId FROM epg_channels LIMIT :limit")
     suspend fun guideChannelNames(limit: Int): List<EpgChannelName>
+
+    /** Next [limit] guide channels after [afterId], for the background rebuild of the stored normalized names. */
+    @Query("SELECT id, epgChannelId, displayName, normName, normId FROM epg_channels WHERE id > :afterId ORDER BY id LIMIT :limit")
+    suspend fun normBatch(afterId: Long, limit: Int): List<EpgNormRow>
+
+    @Query("UPDATE epg_channels SET normName = :normName, normId = :normId WHERE id = :id")
+    suspend fun updateNorm(id: Long, normName: String?, normId: String?)
 
     /** Every guide id that actually has programmes stored — including ids no `<channel>` entry names. */
     @Query("SELECT DISTINCT epgChannelId FROM epg_programmes LIMIT :limit")

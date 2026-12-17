@@ -18,6 +18,7 @@ import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.parser.XtCategory
+import tv.own.owntv.core.parser.XtProviderFields
 import tv.own.owntv.core.parser.XtreamClient
 import kotlin.coroutines.CoroutineContext
 
@@ -131,11 +132,15 @@ internal class XtreamSyncer(
                             plot: String?,
                             categoryId: String?,
                             containerExt: String?,
-                            added: Long? ->
+                            added: Long?,
+                            fields: XtProviderFields ->
                             seenCategory(categoryId)
                             MovieEntity(
                                 sourceId = s.id, categoryId = catMap[categoryId], name = name,
                                 posterUrl = icon, rating = rating, plot = plot,
+                                backdropUrl = fields.backdropUrl, year = fields.year,
+                                providerTmdbId = fields.tmdbId, providerOriginalTitle = fields.originalName,
+                                releaseDate = fields.releaseDate,
                                 streamUrl = xtream.movieUrl(s, streamId, containerExt),
                                 containerExt = containerExt, remoteId = streamId,
                                 addedAt = added?.takeIf { it > 0L }?.let { if (it < 10_000_000_000L) it * 1000L else it },
@@ -173,12 +178,15 @@ internal class XtreamSyncer(
                             plot: String?,
                             rating: Double?,
                             categoryId: String?,
-                            year: Int?, added: Long?, lastModified: Long? ->
+                            year: Int?, added: Long?, lastModified: Long?,
+                            fields: XtProviderFields ->
                             seenCategory(categoryId)
                             SeriesEntity(
                                 sourceId = s.id, categoryId = catMap[categoryId], name = name,
                                 posterUrl = cover, plot = plot, rating = rating,
                                 year = year, remoteId = seriesId,
+                                backdropUrl = fields.backdropUrl, providerTmdbId = fields.tmdbId,
+                                providerOriginalTitle = fields.originalName, releaseDate = fields.releaseDate,
                                 addedAt = (lastModified ?: added)?.takeIf { it > 0L }?.let {
                                     if (it < 10_000_000_000L) it * 1000L else it
                                 },

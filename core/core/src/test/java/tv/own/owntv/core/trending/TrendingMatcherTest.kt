@@ -74,6 +74,31 @@ class TrendingMatcherTest {
         assertEquals(10, result.size)
     }
 
+    @Test
+    fun foldedNamesShareOneSignature() {
+        val groups = listOf(
+            listOf("أفاتار", "افاتار", "أَفَاتَار", "افـاتار"),
+            listOf("المدرسة", "المدرسه"),
+            listOf("ISPARTA", "Isparta", "ısparta", "İsparta"),
+            listOf("Über Brücke", "Uber Brucke"),
+            listOf("Amélie", "Amelie", "AMÉLIE"),
+        )
+        for (group in groups) {
+            val signatures = group.map { ProviderCatalogMetadataParser.parse(it, null).titleSignature }.distinct()
+            assertEquals("one signature for $group", 1, signatures.size)
+        }
+    }
+
+    @Test
+    fun arabicAndAccentCandidatesFindTheFoldedProviderRow() = runBlocking {
+        val cases = listOf("أفاتار" to "افاتار", "Amélie" to "Amelie", "Isparta" to "ISPARTA", "Über" to "Uber")
+        for ((tmdb, provider) in cases) {
+            val rows = listOf(row(1, "|AR| $provider (2026)", 2026))
+            val selected = match(listOf(candidate(1, MetadataType.MOVIE, tmdb, 2026)), rows, "en-US")
+            assertEquals("$tmdb vs $provider", 1, selected.size)
+        }
+    }
+
     private suspend fun match(
         candidates: List<TrendingCandidate>,
         rows: List<TrendingCatalogRow>,

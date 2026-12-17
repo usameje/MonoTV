@@ -111,6 +111,15 @@ data class EpgChannelName(
     val normId: String?,
 )
 
+/** A stored guide channel with the names the rebuild recomputes. */
+data class EpgNormRow(
+    val id: Long,
+    val epgChannelId: String,
+    val displayName: String?,
+    val normName: String?,
+    val normId: String?,
+)
+
 /**
  * A programme as the Sports hub's matcher reads it: what it is called and how the feed files it, never
  * its synopsis — see [tv.own.owntv.core.database.dao.EpgDao.sportsProgrammes].

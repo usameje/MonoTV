@@ -4,6 +4,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import tv.own.owntv.core.metadata.NameKey
 
 /**
  * Smart EPG matching: pairs a channel with a guide channel by *name* when the provider's
@@ -21,6 +22,13 @@ object EpgMatcher {
 
     /** Score at/above which a match is trustworthy enough to apply automatically. */
     const val AUTO_THRESHOLD = 0.92
+
+    /**
+     * Version of [normalizeForEpg], for the stored `epg_channels.normName/normId`. 1 = before Task 24e;
+     * 2 = letters and accents folded by [NameKey]. Raise it with any rule change: [EpgNormRebuilder] then
+     * recomputes the stored names in the background.
+     */
+    const val NORM_VERSION = 2
 
     /** Score at/above which a match is worth showing for human review (below = ignored). */
     const val REVIEW_THRESHOLD = 0.74
@@ -64,10 +72,6 @@ object EpgMatcher {
 
     private val BRACKETS = Regex("[\\[(\\{][^\\])}]*[\\])}]")
     private val SEPARATORS = Regex("[._\\-:|/+]")
-    // Letters and digits of ANY script, not just ASCII: an a-z0-9 class erases Cyrillic, Greek and
-    // CJK names entirely, and bestEpgMatch bails out on the resulting empty target — so channels in
-    // those scripts could never match a guide entry.
-    private val NON_ALNUM = Regex("[^\\p{L}\\p{N} ]")
     private val SPACES = Regex("\\s+")
 
     /**
@@ -100,12 +104,14 @@ object EpgMatcher {
     private fun normalizeUncached(raw: String): String {
         // NFKC first, so decorative compatibility spellings fold to plain letters: "ᴴᴰ" becomes "HD"
         // and is dropped as NOISE below, and halfwidth katakana returns to its normal form.
-        // Compose (NFKC), not decompose (NFKD): decomposing would leave combining marks that
-        // NON_ALNUM turns into spaces, splitting "Чайка" into two tokens and degrading "ﾊﾟ" to "ハ".
-        var s = java.text.Normalizer.normalize(raw, java.text.Normalizer.Form.NFKC).lowercase()
+        // Compose (NFKC), not decompose (NFKD); NameKey then drops marks only where the script allows it.
+        // Letters, digits and accents are then folded by NameKey (Arabic variants, tatweel/tashkeel, Turkish
+        // ı/İ, umlauts, accents, any other script kept), the same as search and Trending; the channel rules
+        // below (HD tags, country ends, numbers) stay here.
+        var s = java.text.Normalizer.normalize(raw, java.text.Normalizer.Form.NFKC)
         s = s.replace(BRACKETS, " ")
         s = s.replace(SEPARATORS, " ")
-        s = s.replace(NON_ALNUM, " ")
+        s = NameKey.of(s)
         val tokens = s.split(SPACES).filter { it.isNotBlank() && it !in NOISE }
             .map { NUMBER_WORDS[it] ?: it }.toMutableList()
         // Drop a country/region tag at either end — but only if a wordy token remains, so channels
@@ -119,7 +125,7 @@ object EpgMatcher {
 
     // ---- Combined similarity: Jaro-Winkler OR token overlap, guarded by channel numbers ----
 
-    // \p{N}, not \d: NON_ALNUM keeps digits of every script, so the guard below has to see them too.
+    // \p{N}, not \d: NameKey keeps digits of every script, so the guard below has to see them too.
     // Java's \d is ASCII-only, which would let "قناة ٢" and "قناة ٣" look like the same channel.
     private val DIGIT_RUN = Regex("\\p{N}+")
 

@@ -100,6 +100,8 @@ open class StalkerClient(okHttpClient: OkHttpClient) {
         // `is_series` on a `type=vod` row: a show filed in the film catalogue. Portals with no series
         // section of their own list every show this way.
         val isSeries: Boolean = false,
+        /** `o_name`, when the row also has a `name` and the two differ. */
+        val originalName: String? = null,
     )
 
     /** One page of `get_ordered_list`: the items plus the totals needed to page through the rest. */
@@ -673,6 +675,7 @@ open class StalkerClient(okHttpClient: OkHttpClient) {
             categoryId = (f["category_id"] ?: f["category"])?.takeIf { it.isNotBlank() && it != "*" },
             addedAt = parseAddedAt(f["added"]),
             isSeries = isFlagSet(f["is_series"]),
+            originalName = f["o_name"]?.trim()?.takeIf { it.isNotEmpty() && it != f["name"]?.trim() },
         )
     }
 

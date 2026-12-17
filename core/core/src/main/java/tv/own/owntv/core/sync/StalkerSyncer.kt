@@ -415,6 +415,7 @@ internal class StalkerSyncer(
                 MovieEntity(
                     sourceId = s.id, categoryId = catDbId, name = item.name,
                     posterUrl = item.poster, rating = item.rating, plot = item.plot,
+                    year = item.year, providerOriginalTitle = item.originalName,
                     // Portal command — resolved to a real URL at play time (create_link, type=vod) in D-2.
                     streamUrl = item.cmd ?: "", containerExt = null, remoteId = item.id,
                     // Portal `added` date when the panel exposes one; null falls through to playlist order.
@@ -448,7 +449,7 @@ internal class StalkerSyncer(
     private fun showRow(s: SourceEntity, item: StalkerClient.VodItem, catDbId: Long?, order: Int) = SeriesEntity(
         sourceId = s.id, categoryId = catDbId, name = item.name,
         posterUrl = item.poster, plot = item.plot, rating = item.rating,
-        year = item.year, remoteId = item.id, sortOrder = order,
+        year = item.year, providerOriginalTitle = item.originalName, remoteId = item.id, sortOrder = order,
         // Portal `added` date when the panel exposes one; null falls through to playlist order.
         addedAt = item.addedAt,
     )
@@ -891,6 +892,7 @@ internal class StalkerSyncer(
                 MovieEntity(
                     sourceId = s.id, categoryId = catDbId, name = item.name,
                     posterUrl = item.poster, rating = item.rating, plot = item.plot,
+                    year = item.year, providerOriginalTitle = item.originalName,
                     streamUrl = item.cmd ?: "", containerExt = null, remoteId = item.id,
                     addedAt = item.addedAt, sortOrder = order,
                 )

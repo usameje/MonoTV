@@ -30,7 +30,7 @@ class EpgMatcherTest {
         // Stripping non-Latin letters leaves an empty string, and bestEpgMatch bails out on an empty
         // target — so every channel in these scripts silently failed to match any guide entry.
         assertEquals("кинопремьера", EpgMatcher.normalizeForEpg("КИНОПРЕМЬЕРА HD"))
-        assertEquals("первый канал", EpgMatcher.normalizeForEpg("Первый канал"))
+        assertEquals("первыи канал", EpgMatcher.normalizeForEpg("Первый канал")) // й folds to и, as in NameKey (24e)
         assertEquals("ут 1", EpgMatcher.normalizeForEpg("УТ-1 HD"))
         assertEquals("ερτ 1", EpgMatcher.normalizeForEpg("ΕΡΤ 1"))
         assertEquals("中央电视台", EpgMatcher.normalizeForEpg("中央电视台 4K"))
@@ -40,9 +40,9 @@ class EpgMatcherTest {
     fun normalize_keepsWordsWhole_whenDiacriticsSitMidWord() {
         // A mid-word mark must not split the word in two: compatibility folding has to recompose,
         // or "Чайка" becomes two tokens and stops matching itself.
-        assertEquals("чайка", EpgMatcher.normalizeForEpg("Чайка"))
-        assertEquals("ёж тв", EpgMatcher.normalizeForEpg("Ёж ТВ"))
-        assertEquals("télé", EpgMatcher.normalizeForEpg("Télé"))
+        assertEquals("чаика", EpgMatcher.normalizeForEpg("Чайка")) // й folds to и, as in NameKey (24e)
+        assertEquals("еж тв", EpgMatcher.normalizeForEpg("Ёж ТВ")) // ё folds to е, as in NameKey (24e)
+        assertEquals("tele", EpgMatcher.normalizeForEpg("Télé")) // accents fold, as in NameKey (24e)
         // Halfwidth katakana must keep its voiced sound: パ (pa) must not degrade to ハ (ha).
         assertEquals("スカパー", EpgMatcher.normalizeForEpg("ｽｶﾊﾟｰ"))
     }

@@ -908,19 +908,25 @@ class LibraryViewModel(
     suspend fun tmdbNamePrefill(tab: LibraryTab, itemId: Long): TmdbNamePrefill? {
         val name: String
         val year: Int?
+        val stored: String
         if (tab == LibraryTab.MOVIES) {
             val movie = movieDao.getById(itemId) ?: return null
             metadata.movieOverride(movie)?.let { return TmdbNamePrefill(it.title, it.year, hasOverride = true) }
             name = movie.name
-            year = movie.year
+            year = movie.year ?: movie.parsedYear
+            stored = movie.canonicalTitle
         } else {
             val show = seriesDao.getSeriesById(itemId) ?: return null
             metadata.seriesOverride(show)?.let { return TmdbNamePrefill(it.title, it.year, hasOverride = true) }
             name = show.name
-            year = show.year
+            year = show.year ?: show.parsedYear
+            stored = show.canonicalTitle
         }
-        val norm = TitleNormalizer.normalize(name)
-        return TmdbNamePrefill(norm.query, year ?: norm.year, hasOverride = false)
+        return TmdbNamePrefill(
+            TitleNormalizer.cleanTitle(stored, name),
+            year ?: TitleNormalizer.normalize(name).year,
+            hasOverride = false,
+        )
     }
 
     /** Save the hand-typed title, or clear it with a blank one, and re-resolve under it. */

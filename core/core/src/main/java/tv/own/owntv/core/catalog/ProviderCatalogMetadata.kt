@@ -2,6 +2,7 @@ package tv.own.owntv.core.catalog
 
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.metadata.NameKey
 import tv.own.owntv.core.metadata.TitleNormalizer
 
 /** Search/display metadata derived once from the provider's untouched raw title. */
@@ -12,6 +13,12 @@ data class ProviderCatalogMetadata(
     val language: String?,
     val qualityRank: Int,
     val capabilities: String?,
+    /** The title folded for matching (never shown); see [NameKey]. */
+    val matchKey: String = "",
+    /** `DUBBED`, `SUBTITLED` or null (unknown). */
+    val audioKind: String? = null,
+    /** Language of the subtitles when [audioKind] is `SUBTITLED` and the tag says which. Not stored yet. */
+    val subtitleLang: String? = null,
 )
 
 /**
@@ -22,17 +29,34 @@ data class ProviderCatalogMetadata(
  * pattern gives.
  */
 object ProviderCatalogMetadataParser {
+    /**
+     * The version of the rules below. Stored in `normVersion` next to the fields they produce, so the
+     * background rebuild ([CatalogNormRebuilder]) can find rows made by older rules and recompute them
+     * from the raw name without a download. Any rule change bumps this together with
+     * `MATCH_HEURISTICS_VERSION`; shipping the constant first (Task 24a) is what makes the change safe.
+     *
+     * 1 = the rules as they were before Task 24a. 2 = Task 24b: years kept in titles (`1917`, `Blade Runner
+     * 2049`), colon tags only for known codes (`NCIS:` stays), `IT`/`US` as titles, Arabic/Turkish/German
+     * tags, `4K-NF - Title` prefixes, dots kept in `Dr. No`, signatures from [NameKey]. 3 = Task 24c: `matchKey`,
+     * `audioKind` and `subtitleLang` are stored; a bare trailing year may be at most the current year + 2.
+     * 4 = Task 24e: `titleSignature` is the [NameKey] without spaces (Arabic, Turkish and accent variants share one).
+     */
+    const val NORM_VERSION = 4
+
     fun parse(rawName: String, providerYear: Int?): ProviderCatalogMetadata {
         val t = Title(rawName)
-        val normalized = TitleNormalizer.normalize(cleanForTitle(t))
+        val parsed = TitleNormalizer.parse(rawName, providerYear)
         return ProviderCatalogMetadata(
-            canonicalTitle = normalized.query,
-            titleSignature = normalized.query.filter(Char::isLetterOrDigit).lowercase()
+            canonicalTitle = parsed.title,
+            titleSignature = NameKey.squashed(parsed.title)
                 .ifBlank { "__unmatchable_${rawName.hashCode().toUInt().toString(16)}" },
-            parsedYear = providerYear ?: normalized.year,
-            language = extractLanguage(t),
+            parsedYear = providerYear ?: parsed.year,
+            language = parsed.language,
             qualityRank = extractQualityRank(t),
             capabilities = extractCapabilities(t).takeIf { it.isNotEmpty() }?.joinToString(" • "),
+            matchKey = NameKey.of(parsed.title),
+            audioKind = parsed.audioKind,
+            subtitleLang = parsed.subtitleLang,
         )
     }
 
@@ -56,10 +80,6 @@ object ProviderCatalogMetadataParser {
 
         fun has(vararg texts: String): Boolean = texts.any { folded.contains(it) }
 
-        /** The case-sensitive language patterns need one of their separator characters. */
-        val mayHaveExplicitLanguage = raw.any { it == '|' || it == '[' || it == '(' || it == '{' }
-        val mayHaveLeadingLanguage = raw.any { it == '|' || it == ':' || it == '_' || it == '-' }
-
         val mayHaveResolution = has("8K", "4K", "UHD", "2160P", "3840P", "FHD", "1080P", "HD", "720P", "SD")
         val mayHaveCapability = has("DOLBY", "DOVI", "DV", "HDR")
         val mayHaveAtmos = has("ATMOS")
@@ -67,24 +87,6 @@ object ProviderCatalogMetadataParser {
         val mayHave51 = has("5.1", "5_1", "5 1")
         val mayHave20 = has("2.0", "2_0", "2 0")
         val mayHaveAudio = mayHaveAtmos || mayHave71 || mayHave51 || mayHave20 || has("5.0", "5_0", "5 0", "7.0", "7_0", "7 0")
-    }
-
-    private fun extractLanguage(t: Title): String? {
-        if (t.mayHaveExplicitLanguage) EXPLICIT_LANGUAGE.find(t.raw)?.groupValues?.get(1)?.let { return it.uppercase() }
-        if (t.mayHaveLeadingLanguage) LEADING_LANGUAGE.find(t.raw)?.groupValues?.get(1)?.let { return it.uppercase() }
-        return TRAILING_LANGUAGE.find(t.raw)?.groupValues?.get(1)?.uppercase()
-    }
-
-    private fun cleanForTitle(t: Title): String {
-        var s = t.raw
-        if (t.mayHaveExplicitLanguage) s = s.replace(EXPLICIT_LANGUAGE, " ")
-        if (t.mayHaveLeadingLanguage) s = s.replace(LEADING_LANGUAGE, "")
-        s = s.replace(TRAILING_LANGUAGE, "")
-        if (t.mayHaveResolution) s = s.replace(ALL_RESOLUTION_MARKERS, " ")
-        if (t.has("HDR10+")) s = s.replace(HDR10_PLUS, " ")
-        if (t.mayHaveCapability) s = s.replace(ALL_CAPABILITY_MARKERS, " ")
-        if (t.mayHaveAudio) s = s.replace(ALL_AUDIO_MARKERS, " ")
-        return s
     }
 
     private fun extractQualityRank(t: Title): Int = when {
@@ -112,26 +114,19 @@ object ProviderCatalogMetadataParser {
         }
     }
 
-    private const val LANGUAGE_CODES = "DE|EN|FR|ES|PT|AR|NL|PL|TR|RU|BG|ZH|HR|CS|DA|ET|FI|EL|HE|HI|HU|ID|JA|KO|LV|LT|MS|NO|FA|RO|SR|SK|SL|SV|TH|UK|VI"
-    private val EXPLICIT_LANGUAGE = Regex("""(?i)[|\[({]\s*($LANGUAGE_CODES)\s*[|\])}]""")
-    private val LEADING_LANGUAGE = Regex("""^\s*($LANGUAGE_CODES)(?=\s*[|:_-])""")
-    private val TRAILING_LANGUAGE = Regex("""\s($LANGUAGE_CODES)\s*$""")
     private val EIGHT_K = Regex("""(?i)\b8K\b""")
     private val UHD = Regex("""(?i)\b(?:4K|UHD|2160P|3840P)\b""")
     private val FHD = Regex("""(?i)\b(?:FHD|1080P)\b""")
     private val HD = Regex("""(?i)\b(?:HD|720P)\b""")
     private val SD = Regex("""(?i)\bSD\b""")
-    private val ALL_RESOLUTION_MARKERS = Regex("""(?i)\b(?:8K|4K|UHD|2160P|3840P|FHD|1080P|HD|720P|SD)\b""")
     private val DOLBY_VISION = Regex("""(?i)\b(?:DOLBY\s*VISION|DOVI|DV)\b""")
     private val HDR10_PLUS = Regex("""(?i)\bHDR10\+(?!\w)""")
     private val HDR10 = Regex("""(?i)\bHDR10\b""")
     private val HDR = Regex("""(?i)\bHDR\b""")
-    private val ALL_CAPABILITY_MARKERS = Regex("""(?i)\b(?:DOLBY\s*VISION|DOVI|DV|HDR10\+?|HDR)\b""")
     private val ATMOS = Regex("""(?i)\b(?:DOLBY\s*)?ATMOS\b""")
     private val SURROUND_7_1 = Regex("""(?i)(?:\b7[._ ]1\b|\bDDP?\s*7[._ ]1\b)""")
     private val SURROUND_5_1 = Regex("""(?i)(?:\b5[._ ]1\b|\bDDP?\s*5[._ ]1\b|\bAC-?3\s*5[._ ]1\b)""")
     private val STEREO_2_0 = Regex("""(?i)\b2[._ ]0\b""")
-    private val ALL_AUDIO_MARKERS = Regex("""(?i)\b(?:(?:DOLBY\s*)?ATMOS|DDP?\s*[57][._ ]1|AC-?3\s*5[._ ]1|[257][._ ]0|[57][._ ]1)\b""")
 }
 
 fun MovieEntity.withProviderCatalogMetadata(): MovieEntity {
@@ -143,6 +138,10 @@ fun MovieEntity.withProviderCatalogMetadata(): MovieEntity {
         providerLanguage = parsed.language,
         qualityRank = parsed.qualityRank,
         advertisedCapabilities = parsed.capabilities,
+        matchKey = parsed.matchKey,
+        audioKind = parsed.audioKind,
+        subtitleLang = parsed.subtitleLang,
+        normVersion = ProviderCatalogMetadataParser.NORM_VERSION,
     )
 }
 
@@ -155,5 +154,9 @@ fun SeriesEntity.withProviderCatalogMetadata(): SeriesEntity {
         providerLanguage = parsed.language,
         qualityRank = parsed.qualityRank,
         advertisedCapabilities = parsed.capabilities,
+        matchKey = parsed.matchKey,
+        audioKind = parsed.audioKind,
+        subtitleLang = parsed.subtitleLang,
+        normVersion = ProviderCatalogMetadataParser.NORM_VERSION,
     )
 }

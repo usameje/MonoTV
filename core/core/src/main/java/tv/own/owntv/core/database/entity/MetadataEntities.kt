@@ -68,4 +68,6 @@ data class MetadataMatchEntity(
     val tmdbId: Int?,         // null = negative cache (no confident match)
     val confidence: Double,   // 0..1 match confidence (0 for negative)
     val updatedAt: Long,
+    /** How the match was made (v59). Null for matches made before it was recorded. */
+    val source: String? = null,
 )

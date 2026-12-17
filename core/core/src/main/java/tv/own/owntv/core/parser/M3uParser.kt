@@ -39,6 +39,10 @@ data class M3uEntry(
     val manifestType: tv.own.owntv.core.player.ManifestType? = null,
     /** `catchup-correction` in minutes — the entry's own, else the `#EXTM3U` line's; 0 when neither. */
     val catchupCorrectionMin: Int = 0,
+    /** `tvg-language`, trimmed; null when absent or blank. Read only — no column holds it yet. */
+    val tvgLanguage: String? = null,
+    /** `tvg-country`, trimmed; null when absent or blank. Read only — no column holds it yet. */
+    val tvgCountry: String? = null,
 ) {
     /** Tagged as series content — per-episode entries like "Show S01E05" grouped into shows. */
     val isSeries: Boolean get() = type == "series" || tvgType == "series"
@@ -125,6 +129,8 @@ class M3uParser {
                         catchupSource = attrs.attr("catchup-source"),
                         catchupDays = attrs.attr("catchup-days")?.toIntOrNull() ?: timeshiftDays,
                         catchupCorrectionMin = correctionMinutes(attrs.attr("catchup-correction")) ?: headerCorrectionMin,
+                        tvgLanguage = attrs.attr("tvg-language")?.trim(),
+                        tvgCountry = attrs.attr("tvg-country")?.trim(),
                     )
                 }
 
@@ -179,6 +185,8 @@ class M3uParser {
                                         tv.own.owntv.core.player.ManifestType.fromKodiProps(it)
                                     },
                                     catchupCorrectionMin = p.catchupCorrectionMin,
+                                    tvgLanguage = p.tvgLanguage,
+                                    tvgCountry = p.tvgCountry,
                                 ),
                             )
                         } finally {
@@ -231,6 +239,8 @@ class M3uParser {
         val catchupSource: String?,
         val catchupDays: Int?,
         val catchupCorrectionMin: Int,
+        val tvgLanguage: String?,
+        val tvgCountry: String?,
     )
 
     /** `catchup-correction` is in hours and may be fractional or negative ("-1.5"); null when it is

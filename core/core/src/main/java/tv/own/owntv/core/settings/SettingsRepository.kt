@@ -639,6 +639,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         // installs drop them once instead of waiting out the 7-day negative TTL. See
         // MetadataRepository.MATCH_HEURISTICS_VERSION.
         val METADATA_MATCH_HEAL_VERSION = intPreferencesKey("metadata_match_heal_version")
+        val EPG_NORM_VERSION = intPreferencesKey("epg_norm_version")
         // Nav menu customization (v4.3.0): DYNAMIC auto-adapts the side icons to what the active playlist
         // offers; STATIC lets the user hide specific icons. NAV_HIDDEN holds MainSection.name values the
         // user has hidden (STATIC mode only — DYNAMIC ignores it).
@@ -1198,6 +1199,13 @@ class SettingsRepository(private val context: Context, private val localeStore: 
 
     suspend fun setMetadataMatchHealVersion(version: Int) {
         context.dataStore.edit { it[Keys.METADATA_MATCH_HEAL_VERSION] = version }
+    }
+
+    /** The [tv.own.owntv.core.epg.EpgMatcher.NORM_VERSION] the stored guide-channel names were last rebuilt for. */
+    suspend fun epgNormVersion(): Int = context.dataStore.data.first()[Keys.EPG_NORM_VERSION] ?: 0
+
+    suspend fun setEpgNormVersion(version: Int) {
+        context.dataStore.edit { it[Keys.EPG_NORM_VERSION] = version }
     }
 
     /** Live snapshot of the metadata settings as one object (consumed by TmdbProvider). */

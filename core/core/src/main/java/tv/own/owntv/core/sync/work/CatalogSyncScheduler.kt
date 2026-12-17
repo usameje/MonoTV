@@ -68,6 +68,26 @@ class CatalogSyncScheduler(private val context: Context) {
             .enqueueUniqueWork(ContentIndexWorker.workName(), ExistingWorkPolicy.KEEP, request)
     }
 
+    /**
+     * The one-time rebuild of derived title fields after a rule version change ([CatalogNormRebuildWorker]).
+     * KEEP from app start, so the pass already running or waiting is never doubled; [next] is the worker's
+     * own "come back later", queued behind the pass that is ending. No constraints: it reads and writes
+     * the local database only.
+     */
+    fun enqueueNormRebuild(initialDelayMinutes: Long = 0, next: Boolean = false) {
+        val request = OneTimeWorkRequestBuilder<CatalogNormRebuildWorker>()
+            .apply {
+                if (initialDelayMinutes > 0) setInitialDelay(initialDelayMinutes, java.util.concurrent.TimeUnit.MINUTES)
+            }
+            .addTag(CatalogNormRebuildWorker.WORK_NAME)
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            CatalogNormRebuildWorker.WORK_NAME,
+            if (next) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.KEEP,
+            request,
+        )
+    }
+
     fun enqueueTrendingRefresh(sourceId: Long, force: Boolean = false) {
         val request = OneTimeWorkRequestBuilder<TrendingRefreshWorker>()
             .setInputData(

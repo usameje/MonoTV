@@ -236,6 +236,23 @@ interface SeriesDao {
     @Query("SELECT COUNT(*) FROM series WHERE sourceId = :sourceId")
     suspend fun countForSourceOnce(sourceId: Long): Int
 
+    /** Debug sample export only: random raw names with their category's name (no URLs, no source). */
+    @Query(
+        "SELECT x.name AS name, c.name AS categoryName, x.year AS year FROM series x " +
+            "LEFT JOIN categories c ON c.id = x.categoryId ORDER BY RANDOM() LIMIT :limit",
+    )
+    suspend fun randomSample(limit: Int): List<tv.own.owntv.core.catalog.SampleNameRow>
+
+    /** Debug sample export only. */
+    @Query(
+        "SELECT COUNT(*) AS total, " +
+            "COALESCE(SUM(CASE WHEN year IS NOT NULL AND year > 0 THEN 1 ELSE 0 END), 0) AS withYear, " +
+            "COALESCE(SUM(CASE WHEN parsedYear IS NOT NULL THEN 1 ELSE 0 END), 0) AS withParsedYear, " +
+            "COALESCE(SUM(CASE WHEN providerTmdbId IS NOT NULL THEN 1 ELSE 0 END), 0) AS withTmdbId, " +
+            "COALESCE(SUM(CASE WHEN year IS NULL OR year <= 0 THEN 1 ELSE 0 END), 0) AS emptyYear FROM series",
+    )
+    suspend fun sampleCounts(): tv.own.owntv.core.catalog.SampleCounts
+
     @Query("SELECT * FROM series WHERE sourceId = :sourceId AND titleSignature = '' LIMIT :limit")
     suspend fun trendingMetadataBackfill(sourceId: Long, limit: Int): List<SeriesEntity>
 
@@ -282,6 +299,15 @@ interface SeriesDao {
             "AND id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :ftsQuery) ORDER BY nameKey ASC, name ASC LIMIT :limit",
     )
     suspend fun searchListFts(ftsQuery: String, sourceIds: List<Long>, limit: Int): List<SeriesEntity>
+
+    /** Folded-title companion of [searchListFts]: [key] is `NameKey.of(query)`, matched at the start of the
+     *  stored matchKey or of any of its words. Finds Arabic, Turkish and accent variants the raw-name FTS index
+     *  cannot. A scan of the source's rows, bounded by [limit]; rows without a matchKey are skipped. */
+    @Query(
+        "SELECT * FROM series WHERE sourceId IN (:sourceIds) AND matchKey IS NOT NULL " +
+            "AND (matchKey LIKE :key || '%' OR matchKey LIKE '% ' || :key || '%') ORDER BY nameKey ASC, name ASC LIMIT :limit",
+    )
+    suspend fun searchListByMatchKey(key: String, sourceIds: List<Long>, limit: Int): List<SeriesEntity>
 
     @Query(
         "SELECT s.* FROM series s INNER JOIN favorites f ON f.itemId = s.id AND f.mediaType = 'SERIES' " +

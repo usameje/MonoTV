@@ -47,6 +47,8 @@ class SubtitleController(
         val tmdbId: Long?,
         /** Local media file when playing an OwnTV download — enables the moviehash enhancer. */
         val localFilePath: String? = null,
+        /** The stored cleaned title of the item (see [TitleNormalizer.cleanTitle]); null when none is stored. */
+        val canonicalTitle: String? = null,
     ) {
         val mediaType: String get() = if (isEpisode) "SERIES" else "MOVIE"
 
@@ -111,6 +113,7 @@ class SubtitleController(
             episode = null,
             tmdbId = tmdbId,
             localFilePath = localFilePath,
+            canonicalTitle = movie.canonicalTitle,
         )
     }
 
@@ -126,6 +129,7 @@ class SubtitleController(
             episode = episode.episodeNumber,
             tmdbId = parentTmdbId,
             localFilePath = localFilePath,
+            canonicalTitle = show.canonicalTitle,
         )
     }
 
@@ -150,7 +154,7 @@ class SubtitleController(
 
     /** Cleaned-up title to prefill "Edit search" with — what the search itself uses, not the raw name. */
     val searchTitle: String
-        get() = _current.value?.let { TitleNormalizer.normalize(it.title).query.ifBlank { it.title } }.orEmpty()
+        get() = _current.value?.let { TitleNormalizer.cleanTitle(it.canonicalTitle, it.title) }.orEmpty()
 
     /**
      * Language codes to restrict an OpenSubtitles search to; empty = every language.
@@ -225,7 +229,7 @@ class SubtitleController(
         moviehash?.let { q["moviehash"] = it }
 
         val normalized = TitleNormalizer.normalize(ctx.title)
-        val titleQuery = useQuery ?: normalized.query.takeIf { it.isNotBlank() } ?: ctx.title
+        val titleQuery = useQuery ?: TitleNormalizer.cleanTitle(ctx.canonicalTitle, ctx.title)
 
         if (ctx.isEpisode) {
             q["type"] = "episode"
@@ -400,7 +404,7 @@ class SubtitleController(
 
     private fun folderTarget(ctx: Context): SubtitleFolderMatch.Target {
         val cleaned = TitleNormalizer.normalize(ctx.title)
-        return SubtitleFolderMatch.Target(cleaned.query.ifBlank { ctx.title }, ctx.year ?: cleaned.year, ctx.season, ctx.episode)
+        return SubtitleFolderMatch.Target(TitleNormalizer.cleanTitle(ctx.canonicalTitle, ctx.title), ctx.year ?: cleaned.year, ctx.season, ctx.episode)
     }
 
     // --- delete surfaces (settings screen + per-item long-press) ---

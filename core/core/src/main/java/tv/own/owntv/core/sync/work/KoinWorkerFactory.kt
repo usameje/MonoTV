@@ -62,6 +62,15 @@ class KoinWorkerFactory : WorkerFactory() {
                 koin.get(),
                 koin.get(),
             )
+            CatalogNormRebuildWorker::class.java.name -> CatalogNormRebuildWorker(
+                appContext,
+                workerParameters,
+                koin.get(),
+                koin.get(),
+                koin.get(),
+                koin.get(),
+                koin.get(),
+            )
             ConnectionMeasurementWorker::class.java.name -> ConnectionMeasurementWorker(
                 appContext,
                 workerParameters,

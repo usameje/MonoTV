@@ -762,8 +762,9 @@ class SeriesViewModel(
 
     suspend fun seriesTmdbNamePrefill(series: SeriesEntity): TmdbNamePrefill {
         metadata.seriesOverride(series)?.let { return TmdbNamePrefill(it.title, it.year, hasOverride = true) }
-        val norm = tv.own.owntv.core.metadata.TitleNormalizer.normalize(series.name)
-        return TmdbNamePrefill(norm.query, series.year ?: norm.year, hasOverride = false)
+        val title = tv.own.owntv.core.metadata.TitleNormalizer.cleanTitle(series.canonicalTitle, series.name)
+        val year = series.year ?: series.parsedYear ?: tv.own.owntv.core.metadata.TitleNormalizer.normalize(series.name).year
+        return TmdbNamePrefill(title, year, hasOverride = false)
     }
 
     /** Save the hand-typed override and force a re-resolve under the new query. */
