@@ -292,6 +292,15 @@ interface MovieDao {
     )
     suspend fun searchListFts(ftsQuery: String, sourceIds: List<Long>, limit: Int): List<MovieEntity>
 
+    /** Folded-title companion of [searchListFts]: [key] is `NameKey.of(query)`, matched at the start of the
+     *  stored matchKey or of any of its words. Finds Arabic, Turkish and accent variants the raw-name FTS index
+     *  cannot. A scan of the source's rows, bounded by [limit]; rows without a matchKey are skipped. */
+    @Query(
+        "SELECT * FROM movies WHERE sourceId IN (:sourceIds) AND matchKey IS NOT NULL " +
+            "AND (matchKey LIKE :key || '%' OR matchKey LIKE '% ' || :key || '%') ORDER BY nameKey ASC, name ASC LIMIT :limit",
+    )
+    suspend fun searchListByMatchKey(key: String, sourceIds: List<Long>, limit: Int): List<MovieEntity>
+
     @Query(
         "SELECT m.* FROM movies m INNER JOIN favorites f ON f.itemId = m.id AND f.mediaType = 'MOVIE' " +
             "WHERE f.profileId = :profileId AND m.sourceId IN (:sourceIds) AND m.nameKey LIKE '%' || :key || '%' ORDER BY f.addedAt DESC",

@@ -300,6 +300,15 @@ interface SeriesDao {
     )
     suspend fun searchListFts(ftsQuery: String, sourceIds: List<Long>, limit: Int): List<SeriesEntity>
 
+    /** Folded-title companion of [searchListFts]: [key] is `NameKey.of(query)`, matched at the start of the
+     *  stored matchKey or of any of its words. Finds Arabic, Turkish and accent variants the raw-name FTS index
+     *  cannot. A scan of the source's rows, bounded by [limit]; rows without a matchKey are skipped. */
+    @Query(
+        "SELECT * FROM series WHERE sourceId IN (:sourceIds) AND matchKey IS NOT NULL " +
+            "AND (matchKey LIKE :key || '%' OR matchKey LIKE '% ' || :key || '%') ORDER BY nameKey ASC, name ASC LIMIT :limit",
+    )
+    suspend fun searchListByMatchKey(key: String, sourceIds: List<Long>, limit: Int): List<SeriesEntity>
+
     @Query(
         "SELECT s.* FROM series s INNER JOIN favorites f ON f.itemId = s.id AND f.mediaType = 'SERIES' " +
             "WHERE f.profileId = :profileId AND s.sourceId IN (:sourceIds) AND s.nameKey LIKE '%' || :key || '%' ORDER BY f.addedAt DESC",
