@@ -8,9 +8,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.koin.core.context.GlobalContext
 import tv.own.owntv.core.catalog.CatalogSampleExport
-import tv.own.owntv.core.database.OwnTVDatabase
 
 /**
  * Debug builds only: this file lives in the debug source set, so a release build neither compiles it nor
@@ -25,9 +23,8 @@ class SampleExportActivity : ComponentActivity() {
         lifecycleScope.launch {
             val message = runCatching {
                 withContext(Dispatchers.IO) {
-                    val db = GlobalContext.get().get<OwnTVDatabase>()
                     val dir = getExternalFilesDir(null) ?: filesDir
-                    CatalogSampleExport.writeTo(dir, db.movieDao(), db.seriesDao()).absolutePath
+                    CatalogSampleExport.writeTo(dir).absolutePath
                 }
             }.getOrElse {
                 Log.w(TAG, "sample export failed", it)

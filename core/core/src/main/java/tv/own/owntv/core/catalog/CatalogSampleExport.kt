@@ -50,6 +50,12 @@ object CatalogSampleExport {
         return java.io.File(dir, FILE_NAME).also { it.writeText(text) }
     }
 
+    /** [writeTo] on the app's own database, for the debug activities (which have no Room on their classpath). */
+    suspend fun writeTo(dir: java.io.File): java.io.File {
+        val db = org.koin.core.context.GlobalContext.get().get<tv.own.owntv.core.database.OwnTVDatabase>()
+        return writeTo(dir, db.movieDao(), db.seriesDao())
+    }
+
     /** Tab-separated: `kind`, category, provider year, raw name (names contain `|`, so tab is the separator). */
     fun render(sample: CatalogSample): String = buildString {
         appendLine("# MonoTV normalization sample (debug export). No source address, login or stream URL.")
