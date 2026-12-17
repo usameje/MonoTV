@@ -68,7 +68,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 09a | 🎨 التبويبات العلوية فوق الشاشات الحالية، في نسخ الـ debug فقط خلف مفتاح | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 08b, 08c | ✅ منجز |
 | 09b | 🎨 إكمال هيكل التنقل: المفضلة والسجل في المكتبة، صفحة البروفايل، قواعد الإخفاء (إعداد «الواجهة الجديدة» للإصدار يأتي بعد الشاشة الرئيسية الجديدة، ولون الساعة يُحذف مع الهيكل القديم في المهمة 16، و«تذكّر آخر تبويب» أُلغي لأن إعداد بدء التشغيل يحدد أين يفتح التطبيق) | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 09a | ✅ منجز |
 | — | مهمة تنظيف صغيرة | — | 09b | ✅ منجز |
-| — | حذف Stalker وJellyfin | — | 09b | ⬜ غير منجز |
+| — | حذف Jellyfin — مؤجّل بدون موعد (حذف Stalker أُلغي: Stalker يبقى مصدراً مدعوماً) | — | 09b | ⬜ مؤجّل |
 | 24a | Provider data normalization, first step: normalized fields stored next to the raw ones, rule version and background rebuild (migration 58→59, with test), rules unchanged, debug sample export. Replaces "Clean provider titles for display". | [normalization-plan.md](./docs/normalization-plan.md) | — | ⬜ غير منجز |
 | 24b | Fix the title rules (years like `1917` and `Blade Runner 2049`, `NCIS:`-style titles, `IT`, Arabic/Turkish/German tags), one shared rule list, scorer fix, real tests | [normalization-plan.md](./docs/normalization-plan.md) | 24a | ⬜ غير منجز |
 | 24c | Read provider fields safely: year, release date, TMDB id, backdrop, original name, container | [normalization-plan.md](./docs/normalization-plan.md) | 24a | ⬜ غير منجز |

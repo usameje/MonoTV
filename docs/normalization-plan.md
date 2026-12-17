@@ -250,19 +250,19 @@ Checks follow `AGENTS.md`: every task touches `core/`, so the core checks plus b
 4. **Migrations on a 170k-row database** (twice: 59 and 60) and a full FTS rebuild if 24e goes that way. All additive; each has a test; the rebuild runs in the background with progress. The first launch after 24b/24f on a big playlist will do extra work.
 5. **ROADMAP merge conflict.** `docs/epg-logo-investigation` already edits `ROADMAP.md` (two unmerged rows in the same area). Whichever branch merges second needs a small manual merge.
 6. **Resume position across versions** is time-based; different cuts can be off by seconds.
-7. **Stalker/Jellyfin removal is not done.** 24c touches `SyncSupport.kt` adapters that `StalkerSyncer.kt` also uses; doing the removal first avoids editing code that is about to be deleted.
+7. **Stalker stays** (decision 1), so the generic layer must work for Stalker rows too: its adapter in `StalkerSyncer.kt` shares `SyncSupport.kt` with Xtream/M3U, and every task that changes the adapters must keep Stalker building and its tests passing.
 8. **Files over 600 lines** (`MetadataRepository.kt`, `OwnTVDatabase.kt`, `XtreamClient.kt`, `SyncSupport.kt`): each task that edits one must split the part it touches, which makes diffs bigger.
 9. **Mixed rule versions during the rebuild.** Between a rule change and the end of the backfill, stored rows have different versions; Trending is paused and grouping is not rebuilt until the backfill is done.
 10. **Some provider-style tags are ambiguous** (`IT:`, a trailing `HI`, `NO`, `UK` as Ukrainian vs United Kingdom). The rules choose "not a tag" when unsure, so a few titles keep a stray tag instead of losing a word.
 
-### 10. Decisions needed from you
+### 10. Decisions (answered by the owner)
 
-A. **Stalker.** The prompt says Xtream, M3U or Stalker; `AGENTS.md` and the roadmap say Stalker and Jellyfin are being removed (not done yet). I planned a source-agnostic model with **no Stalker-specific tasks**. Confirm, or tell me to add a Stalker reader. Also: do the removal task before 24c?
-B. **`IT:` and other ambiguous colon tags:** treat as titles (my default) or as Italian?
-C. **Provider TMDB id:** for metadata, accept only if TMDB's title agrees (my default), or trust any positive id? For grouping, ids cannot be validated without network, so groups use syntactically valid ids (my default), or group by title and year only and ignore provider ids?
-D. **Where the version choice lives:** per profile (my default, like history) or global?
-E. **Categories:** show one card per title in each category that holds any version, with the list showing all versions even from other categories (my default), or only versions from the same category?
-F. **Versions UI timing:** build it on today's movie page now (24g, my default) or wait and build it inside Task 11?
-G. **Search FTS rebuild** (24e): allow a one-time background rebuild, or keep FTS on raw names and add a fallback?
-H. **Debug export** in 24a: OK to add a debug-only sample export to both apps?
-I. **Merge order:** Task 23 (TMDB key) must merge before 24d. OK to treat 24a–24c as independent of it?
+1. **Stalker stays; its removal was cancelled.** Jellyfin removal is postponed with no date. No Stalker-specific reader, but the generic layer must also work for Stalker sources (Stalker already supplies `name`/`o_name`, `year`, poster, rating, `added`; it sends no TMDB id, so it takes the title-and-year path). `AGENTS.md` and `ROADMAP.md` were corrected to say so. The "remove Stalker before 24c" idea is dropped.
+2. **`IT:` and similar colon tags** are part of the title. Colon tags are stripped only for known language/country codes; pipe tags (`IT|`) stay tags.
+3. **Provider TMDB id:** for metadata, accepted only if TMDB's title agrees; for grouping, syntactically valid ids (no network).
+4. **Version choice:** per profile.
+5. **Categories:** one card per title; the version list shows all versions, including those from other categories.
+6. **Versions UI** is built on today's movie page (24g); Task 11 restyles it later.
+7. **Search index:** a one-time background rebuild is allowed (24e), with progress and resume.
+8. **Debug sample export** is allowed in both apps (24a), debug builds only.
+9. **Merge order:** 24a–24c are independent of Task 23; 24d waits for Task 23 to merge.
