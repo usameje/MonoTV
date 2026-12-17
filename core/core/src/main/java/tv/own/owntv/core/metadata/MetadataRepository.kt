@@ -714,9 +714,11 @@ class MetadataRepository(
          * Bump when a matcher change makes previously cached misses wrong — existing installs then drop
          * their negative rows once ([healNegativeMatchesOnce]). 1 = scoring against `original_title`;
          * 2 = a trailing " - CAM" (and kin) stripped from the search title; 3 = hyphenated provider
-         * tags + en-US fallback search + translations overview fallback.
+         * tags + en-US fallback search + translations overview fallback;
+         * 4 = Task 24b: title rules (years, colon tags, `IT`, Arabic/Turkish/German tags) and the scorer's
+         * whole-word match, so misses such as "Origins" (from "NCIS: Origins") are searched again.
          */
-        private const val MATCH_HEURISTICS_VERSION = 3
+        private const val MATCH_HEURISTICS_VERSION = 4
 
         private const val ENGLISH_FALLBACK_LANG = "en-US"
 
