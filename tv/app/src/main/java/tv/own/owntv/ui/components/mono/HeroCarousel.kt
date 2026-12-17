@@ -58,11 +58,13 @@ fun HeroCarousel(
     detailsLabel: String,
     onDetails: (HeroContent) -> Unit,
     modifier: Modifier = Modifier,
+    onSlideChanged: ((Int) -> Unit)? = null,
 ) {
     val pages = remember(slides) { slides.take(MAX_SLIDES) }
     if (pages.isEmpty()) return
     var index by rememberSaveable { mutableIntStateOf(0) }
     val slide = index.coerceIn(pages.indices)
+    LaunchedEffect(slide) { onSlideChanged?.invoke(slide) }
     var onButtons by remember { mutableStateOf(false) }
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val running = pages.size > 1 && !state.browsing && !onButtons && animationsOn &&
@@ -119,18 +121,17 @@ fun HeroCarousel(
                     horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                 ) {
                     // A hidden row lies behind the buttons, where a search downwards would not look.
-                    val down = if (layout.rowHiddenWhenFeatured) {
-                        Modifier.focusProperties { down = state.firstRow }
-                    } else {
-                        Modifier
+                    val buttonNav = Modifier.focusProperties {
+                        up = state.selectedTab
+                        if (layout.rowHiddenWhenFeatured) down = state.firstRow
                     }
                     PillButton(
                         playLabel,
                         { onPlay(shown) },
-                        down.focusRequester(state.play).turnsSlide(toEnd = false),
+                        buttonNav.focusRequester(state.play).turnsSlide(toEnd = false),
                         primary = true,
                     )
-                    PillButton(detailsLabel, { onDetails(shown) }, down.turnsSlide(toEnd = true))
+                    PillButton(detailsLabel, { onDetails(shown) }, buttonNav.turnsSlide(toEnd = true))
                 }
             }
         }

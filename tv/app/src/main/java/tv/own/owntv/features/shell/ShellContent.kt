@@ -21,12 +21,10 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
-import tv.own.owntv.core.home.TrendingHomeItem
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.features.downloads.DownloadsScreen
 import tv.own.owntv.features.epg.EpgScreen
-import tv.own.owntv.features.home.HomeScreen
 import tv.own.owntv.features.home.HomeViewModel
 import tv.own.owntv.features.live.LiveScreen
 import tv.own.owntv.features.live.LiveViewModel
@@ -68,6 +66,7 @@ internal class ShellContentState(
     // Files' "Add Jellyfin server": Settings opens on Sources with the add form up.
     var openSourceAdd by mutableStateOf(false)
     var searchReturn by mutableStateOf<MainSection?>(null)
+    var homeReturn by mutableStateOf<MainSection?>(null)
     var restoreTrendingSearchFocus by mutableStateOf(false)
     var trendingSearchActive by mutableStateOf(false)
     // More › Settings opens Settings at a group, or with its search open.
@@ -241,6 +240,17 @@ internal fun ShellContentEffects(
             shellVm.openLibrary(page)
         }
     }
+    // And for a movie or series opened from "For you" Home rows.
+    LaunchedEffect(selectedSection) {
+        if (selectedSection != MainSection.HOME && selectedSection != homeReturn) homeReturn = null
+    }
+    LaunchedEffect(openedSeries == null) {
+        if (openedSeries == null && homeReturn == MainSection.SERIES && selectedSection == MainSection.SERIES) {
+            homeReturn = null
+            host.restoreFocus = true
+            onSelectSection(MainSection.HOME)
+        }
+    }
 }
 
 /**
@@ -264,6 +274,8 @@ internal fun ShellContent(
     onSwitchProfile: () -> Unit,
     /** More as the top-tab shell has it; null under the dock. */
     topTabsMore: tv.own.owntv.features.more.TopTabsMore? = null,
+    /** Top-tab host when rendered inside [MonoShell]; null under the dock. */
+    monoHome: tv.own.owntv.features.shell.mono.MonoHomeHost? = null,
 ) = with(state) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val player = koinInject<OwnTVPlayer>()
@@ -352,65 +364,12 @@ internal fun ShellContent(
                     .focusGroup(),
             ) }
 
-            selectedSection == MainSection.HOME -> HomeScreen(
-                vm = homeVm,
-                movieVm = movieVm,
-                seriesVm = seriesVm,
-                // Skip the fullscreen player when the global external-player toggle is on
-                // (mounting it spins up mpv even though playback went to the external app).
-                onPlayMovie = { id, pos -> scope.launch { movieVm.playByIdAsync(id, pos) { openFullscreen(MainSection.MOVIES) } } },
-                onPlayEpisode = { seriesId, epId, pos -> scope.launch { seriesVm.playFromHomeAsync(seriesId, epId, pos) { openFullscreen(MainSection.SERIES) } } },
-                onPlayChannel = { id, zap -> scope.launch { if (liveVm.ensurePlayingByIdAsync(id, zap)) openFullscreen(MainSection.LIVE_TV) } },
-                onActivateTrending = { selected, onUnavailable ->
-                    scope.launch {
-                        when (val current = homeVm.revalidateTrendingItem(selected)) {
-                            is TrendingHomeItem.Movie -> {
-                                val played = movieVm.playByIdAsync(current.movie.id) { openFullscreen(MainSection.MOVIES) }
-                                if (!played) onUnavailable()
-                            }
-                            is TrendingHomeItem.Series -> {
-                                seriesVm.openSeries(current.series)
-                                restoreFocus = true
-                                onSelectSection(MainSection.SERIES)
-                            }
-                            null -> onUnavailable()
-                        }
-                    }
-                },
-                onOpenMovie = { movie ->
-                    restoreFocus = false
-                    movieVm.revealMovie(movie)
-                    onSelectSection(MainSection.MOVIES)
-                },
-                onOpenSeries = { series ->
-                    seriesVm.openSeries(series)
-                    restoreFocus = true
-                    onSelectSection(MainSection.SERIES)
-                },
-                onOpenTrendingSearch = { query ->
-                    searchVm.setQuery(query)
-                    trendingSearchActive = true
-                    restoreTrendingSearchFocus = false
-                    searchTakesFocus = true
-                    onSelectSection(MainSection.SEARCH)
-                },
-                onChildFocused = { onContentFocused() },
-                restoreFocus = restoreFocus,
-                restoreTrendingSearchFocus = restoreTrendingSearchFocus,
-                onRestored = {
-                    restoreFocus = false
-                    restoreTrendingSearchFocus = false
-                },
-                previewEnabled = playerMode == PlayerMode.NONE,
-                firstRowFocusRequester = homeFirstRowFocus,
-                // Beside the resting capsule; a docked rail already reserves its own width.
-                onEntryHook = { homeEntry = it },
-                onOpenMatch = { m ->
-                    sportsMatchRequests.pendingMatch.value = m to null
-                    onSelectSection(MainSection.SPORTS)
-                },
+            selectedSection == MainSection.HOME -> ShellHome(
+                state = state,
+                monoHome = monoHome,
                 contentStart = contentStart,
-                modifier = Modifier.fillMaxSize(),
+                onContentFocused = onContentFocused,
+                openFullscreen = ::openFullscreen,
             )
 
             selectedSection == MainSection.SEARCH -> SearchScreen(

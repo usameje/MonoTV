@@ -83,6 +83,7 @@ class HeroRows internal constructor(
     private val list: LazyListScope,
     private val state: HeroPageState,
     private val rowSpec: BringIntoViewSpec,
+    private val onUpWhenNoPlay: (() -> Unit)? = null,
 ) {
     private var first = true
 
@@ -104,7 +105,12 @@ class HeroRows internal constructor(
                     // Up from the first row goes to Play, not to whatever is nearest.
                     .onPreviewKeyEvent {
                         if (it.key != Key.DirectionUp) return@onPreviewKeyEvent false
-                        if (it.type == KeyEventType.KeyDown) runCatching { state.play.requestFocus() }
+                        if (it.type == KeyEventType.KeyDown) {
+                            val focusedPlay = runCatching { state.play.requestFocus() }.getOrDefault(false)
+                            if (!focusedPlay) {
+                                onUpWhenNoPlay?.invoke() ?: runCatching { state.selectedTab.requestFocus() }
+                            }
+                        }
                         true
                     }
                     .focusGroup()
@@ -176,7 +182,7 @@ fun HeroPage(
                     }
                     .focusGroup(),
             ) {
-                HeroRows(this, state, rowSpec).rows()
+                HeroRows(this, state, rowSpec, onBackFromRows).rows()
             }
         }
         // The bar brings its own shade, which leaves with it.
