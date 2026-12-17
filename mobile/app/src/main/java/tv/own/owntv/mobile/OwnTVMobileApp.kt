@@ -82,11 +82,10 @@ class OwnTVMobileApp : Application(), androidx.work.Configuration.Provider {
         // had no way to detect the one failure mode that ships green.
         Perf.begin()
         // Core has its own BuildConfig and it carries none of this: a library gets no version at all,
-        // and the edge key and the maintainer switch are the app's build inputs. Hand them over
+        // and the maintainer switch are the app's build inputs. Hand them over
         // before the first reader — CrashRecorder, two lines down.
         CoreBuildInfo.versionName = BuildConfig.VERSION_NAME
         CoreBuildInfo.versionCode = BuildConfig.VERSION_CODE
-        CoreBuildInfo.edgeKey = BuildConfig.TMDB_EDGE_KEY
         CoreBuildInfo.devTools = BuildConfig.DEV_TOOLS
         CoreBuildInfo.debug = BuildConfig.DEBUG
         CoreBuildInfo.diagnosticBuild = BuildConfig.DIAGNOSTIC_BUILD
