@@ -45,10 +45,12 @@ internal data class HeroLayout(
 internal fun focusedRowHeight(lines: HeroLines): Float {
     val md = MonoSpacing().md.value
     val landscape = CardSizes.landscapeHeight.value + md + lines.cardTitle
-    // A channel card carries its text inside, and grows past its edge in focus.
-    val channel = CardSizes.channelHeight.value * (1 + (CardSizes.FOCUS_SCALE - 1) / 2)
+    // Channel and home portrait poster cards carry no text below and grow past their edges in focus.
+    val scaleGrowth = 1 + (CardSizes.FOCUS_SCALE - 1) / 2
+    val channel = CardSizes.channelHeight.value * scaleGrowth
+    val homePoster = CardSizes.homePosterHeight.value * scaleGrowth
     // Two dp for what rounding to pixels adds.
-    return lines.heading + md + max(landscape, channel) + 2f
+    return lines.heading + md + max(max(landscape, channel), homePoster) + 2f
 }
 
 internal fun heroTextHeight(lines: HeroLines, titleLines: Int, descriptionLines: Int): Float {

@@ -67,7 +67,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 08c | مكوّنات التلفزيون ونظام الفوكس و`MonoLogo` وتسمية التقييم والمنسّقات المشتركة ومعرض المكوّنات للتطوير | [08c-tv-components-gallery.md](./docs/prompts/08c-tv-components-gallery.md) | 08 | ✅ منجز |
 | 08b | رفع الطبقات العامة خارج `OwnTVShell` (المشغّل الكامل و`AudioPlayerHud` والنوافذ العامة وحوار الخروج وتنسيق البث والـ EPG) فوق حدود الهيكل — إعادة هيكلة فقط دون تغيير مرئي أو سلوكي | [08b-hoist-global-overlays.md](./docs/prompts/08b-hoist-global-overlays.md) | 08 | ✅ منجز |
 | 09a | 🎨 التبويبات العلوية فوق الشاشات الحالية، في نسخ الـ debug فقط خلف مفتاح | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 08b, 08c | ✅ منجز |
-| 09b | 🎨 إكمال هيكل التنقل: المفضلة والسجل في المكتبة، صفحة البروفايل، قواعد الإخفاء (إعداد «الواجهة الجديدة» للإصدار يأتي بعد الشاشة الرئيسية الجديدة، ولون الساعة يُحذف مع الهيكل القديم في المهمة 16، و«تذكّر آخر تبويب» أُلغي لأن إعداد بدء التشغيل يحدد أين يفتح التطبيق) | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 09a | ✅ منجز |
+| 09b | 🎨 إكمال هيكل التنقل: المفضلة والسجل في المكتبة، صفحة البروفايل، قواعد الإخفاء (إعداد «الواجهة الجديدة» للإصدار أُضيف في 10b، ولون الساعة يُحذف مع الهيكل القديم في المهمة 16، و«تذكّر آخر تبويب» أُلغي لأن إعداد بدء التشغيل يحدد أين يفتح التطبيق) | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 09a | ✅ منجز |
 | — | مهمة تنظيف صغيرة | — | 09b | ✅ منجز |
 | — | حذف Jellyfin — مؤجّل بدون موعد (حذف Stalker أُلغي: Stalker يبقى مصدراً مدعوماً) | — | 09b | ⬜ مؤجّل |
 | 24a | Provider data normalization, first step: normalized fields stored next to the raw ones, rule version and background rebuild (migration 58→59, with test), rules unchanged, debug sample export. Replaces "Clean provider titles for display". | [normalization-plan.md](./docs/normalization-plan.md) | — | ✅ منجز |
@@ -79,7 +79,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 24g | Movie versions on the movie page: version list, Play rules, Versions button (TV first) | [normalization-plan.md](./docs/normalization-plan.md) | 24f | ⬜ غير منجز |
 | 24h | Series versions (whole-show choice, episodes of the chosen version) | [normalization-plan.md](./docs/normalization-plan.md) | 24g | ⬜ غير منجز |
 | 24i | Channels: one channel key shared by names, quality variants, EPG and Sports | [normalization-plan.md](./docs/normalization-plan.md) | 24h | ⬜ غير منجز |
-| 10 | 🎨 تطوير الشاشة الرئيسية الحالية لتصير "For you" | [10-home-for-you.md](./docs/prompts/10-home-for-you.md) | 09b, 24a–24i | ⬜ غير منجز |
+| 10 | 🎨 الشاشة الرئيسية الجديدة "For you" في هيكل التبويبات العلوية (10a: الصفحة في نسخ الـ debug؛ 10b: مفتاح الإصدار). التصميم = مكوّنات 08c وقسم "TV home page" في الدليل، بدون ملف mockup. تأتي قبل 24d و24f–24i | [10-home-for-you.md](./docs/prompts/10-home-for-you.md) | 09b, 23, 24a–24e | ✅ منجز |
 | 11 | 🎨 صفحة تفاصيل الفيلم والمسلسل | [11-details-screen.md](./docs/prompts/11-details-screen.md) | 09b | ⬜ غير منجز |
 | 12 | 🎨 تصفح الأفلام والمسلسلات مع الفلاتر | [12-movies-series-browse.md](./docs/prompts/12-movies-series-browse.md) | 06, 11 | ⬜ غير منجز |
 | 13 | 🎨 البث المباشر: شبكة الـ EPG وقائمة القنوات فوق المشغّل بالشكل الجديد | [13-live-tv-epg.md](./docs/prompts/13-live-tv-epg.md) | 09b | ⬜ غير منجز |

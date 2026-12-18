@@ -1,0 +1,50 @@
+package tv.own.owntv.features.home.foryou
+
+import androidx.compose.runtime.Immutable
+import tv.own.owntv.core.database.entity.MovieEntity
+import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.launcher.LauncherContinuationItem
+
+/** Resolved metadata shown in the browse info panel (and cached hero fallback). */
+@Immutable
+data class PanelMetadata(
+    val backdropUrl: String? = null,
+    val heroBackdropUrl: String? = null,
+    val logoUrl: String? = null,
+    val posterUrl: String? = null,
+    val overview: String? = null,
+    val year: Int? = null,
+    val rating: Double? = null,
+    val durationSecs: Int? = null,
+    val genres: List<String> = emptyList(),
+)
+
+/** Per-row async load state so each row populates independently. */
+@Immutable
+data class ForYouRowState<T>(
+    val items: List<T> = emptyList(),
+    val loading: Boolean = true,
+)
+
+/** Last focused position on "For you", restored when returning from details or the player. */
+sealed interface ForYouFocusTarget {
+    data object Hero : ForYouFocusTarget
+    data class Card(val rowId: ForYouRowId, val cardKey: Any) : ForYouFocusTarget
+}
+
+/** Item queued for metadata resolution after focus rests 300ms (or background top-8 prefetch). */
+sealed interface ForYouResolveTarget {
+    val metaKey: String
+
+    data class Movie(val movie: MovieEntity) : ForYouResolveTarget {
+        override val metaKey: String = movieMetaKey(movie.id)
+    }
+
+    data class Series(val series: SeriesEntity) : ForYouResolveTarget {
+        override val metaKey: String = seriesMetaKey(series.id)
+    }
+
+    data class Continue(val item: LauncherContinuationItem) : ForYouResolveTarget {
+        override val metaKey: String = continueMetaKey(item.stableKey)
+    }
+}

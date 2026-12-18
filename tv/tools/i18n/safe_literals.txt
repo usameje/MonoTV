@@ -170,6 +170,14 @@
 1	locale	app/src/main/java/tv/own/owntv/features/home/HomeViewModel.kt	EN
 1	performance	app/src/main/java/tv/own/owntv/features/home/HomeViewModel.kt	home-data
 3	technical	app/src/main/java/tv/own/owntv/features/home/HomeViewModel.kt	w1280
+3	technical	app/src/main/java/tv/own/owntv/features/home/foryou/ForYouHeroMapper.kt	w1280
+3	technical	app/src/main/java/tv/own/owntv/features/home/foryou/ForYouHeroMapper.kt	w500
+1	protocol	app/src/main/java/tv/own/owntv/features/home/foryou/ForYouRows.kt	cont:$stableKey
+1	protocol	app/src/main/java/tv/own/owntv/features/home/foryou/ForYouRows.kt	movie:$movieId
+1	protocol	app/src/main/java/tv/own/owntv/features/home/foryou/ForYouRows.kt	movie:${movie.id}
+1	protocol	app/src/main/java/tv/own/owntv/features/home/foryou/ForYouRows.kt	series:$seriesId
+1	protocol	app/src/main/java/tv/own/owntv/features/home/foryou/ForYouRows.kt	trending:${item.stableKey}
+2	technical	app/src/main/java/tv/own/owntv/features/home/foryou/ForYouViewModel.kt	w1280
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupJumpDialog.kt	EEEHm
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupJumpDialog.kt	Hm
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupJumpDialog.kt	exact
@@ -799,6 +807,7 @@
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	theme
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	ui_zoom
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	update_startup
+1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	use_new_ui
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	v${tv.own.owntv.BuildConfig.VERSION_NAME}
 1	preference-key	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	verify_mpv_certificates
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	vod_layout
@@ -866,8 +875,9 @@
 1	protocol	app/src/main/java/tv/own/owntv/features/shell/host/ShellPlayerOverlay.kt	webvtt
 1	technical	app/src/main/java/tv/own/owntv/features/shell/host/ShellPlayerOverlay.kt	·
 1	log	app/src/main/java/tv/own/owntv/features/shell/host/ShellStartup.kt	startup-settled
-3	technical	app/src/main/java/tv/own/owntv/features/shell/mono/MonoShell.kt	\0
+2	technical	app/src/main/java/tv/own/owntv/features/shell/mono/MonoShell.kt	\0
 1	performance	app/src/main/java/tv/own/owntv/features/shell/mono/MonoShell.kt	shell-composed
+1	empty	app/src/main/java/tv/own/owntv/features/shell/mono/MonoTopBar.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt	${scoreText(m.sport, m.home?.score)} – ${scoreText(m.sport, m.away?.score)}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt	${sportEmoji(s)} ${bySport[s].orEmpty().size}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt	${sportEmoji(sport)} ${name.uppercase(locale)}
@@ -1090,6 +1100,7 @@
 1	uri	app/src/main/java/tv/own/owntv/ui/components/TrailerPlayerScreen.kt	vnd.youtube:$videoKey
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TrailerPlayerScreen.kt	◀ ▶
 1	log	app/src/main/java/tv/own/owntv/ui/components/TvImeMetrics.kt	frame=$rect imeBottom=$imeBottom
+1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/ContentRow.kt	__see_all__
 1	assertion	app/src/main/java/tv/own/owntv/ui/components/mono/HeroLayout.kt	Only inside a HeroPage
 2	technical	app/src/main/java/tv/own/owntv/ui/components/mono/TabBar.kt	0
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/TabBar.kt	0 صم

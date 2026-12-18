@@ -1484,6 +1484,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE sourceId = :sourceId AND remoteId = :remoteId LIMIT 1
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE sourceId = :sourceId AND remoteId IN (:remoteIds)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE sourceId = :sourceId AND titleSignature = '' LIMIT :limit
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE sourceId = :sourceId ORDER BY addedAt DESC, sortOrder DESC LIMIT :limit
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE sourceId IN (:sourceIds)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE sourceId IN (:sourceIds) AND matchKey IS NOT NULL
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE sourceId IN (:sourceIds) AND nameKey LIKE '%' || :key || '%' ORDER BY addedAt DESC, sortOrder DESC, id DESC
@@ -1678,6 +1679,7 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE sourceId = :sourceId AND nameKey = :key AND name = :name LIMIT 1
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE sourceId = :sourceId AND remoteId = :remoteId LIMIT 1
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE sourceId = :sourceId AND titleSignature = '' LIMIT :limit
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE sourceId = :sourceId ORDER BY addedAt DESC, sortOrder DESC LIMIT :limit
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE sourceId IN (:sourceIds)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE sourceId IN (:sourceIds) AND matchKey IS NOT NULL
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE sourceId IN (:sourceIds) AND nameKey LIKE '%' || :key || '%' ORDER BY addedAt DESC, sortOrder DESC, id DESC
@@ -2551,6 +2553,17 @@
 1	technical	core/src/main/java/tv/own/owntv/core/home/HomeFeed.kt	episode:${episode.id}
 1	technical	core/src/main/java/tv/own/owntv/core/home/HomeFeed.kt	live:${channel.id}
 1	technical	core/src/main/java/tv/own/owntv/core/home/HomeFeed.kt	movie:${movie.id}
+1	empty	core/src/main/java/tv/own/owntv/core/home/NewReleaseRules.kt	\0
+1	locale	core/src/main/java/tv/own/owntv/core/home/NewReleaseRules.kt	AR
+1	regex	core/src/main/java/tv/own/owntv/core/home/NewReleaseRules.kt	^(\\d{4})\\b
+1	protocol	core/src/main/java/tv/own/owntv/core/home/NewReleaseRules.kt	movie:${movie.id}
+1	protocol	core/src/main/java/tv/own/owntv/core/home/NewReleaseRules.kt	series:${series.id}
+1	log	core/src/main/java/tv/own/owntv/core/home/NewReleasesReader.kt	$tag elapsed=${elapsed}ms scanned=$scanned selected=$selected
+1	log	core/src/main/java/tv/own/owntv/core/home/NewReleasesReader.kt	NewReleasesReader
+1	performance	core/src/main/java/tv/own/owntv/core/home/NewReleasesReader.kt	home-$tag
+1	performance	core/src/main/java/tv/own/owntv/core/home/NewReleasesReader.kt	new-arabic
+1	performance	core/src/main/java/tv/own/owntv/core/home/NewReleasesReader.kt	new-movies
+1	performance	core/src/main/java/tv/own/owntv/core/home/NewReleasesReader.kt	new-series
 1	empty	core/src/main/java/tv/own/owntv/core/i18n/AppLocale.kt	\0
 1	empty	core/src/main/java/tv/own/owntv/core/i18n/LocaleStore.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/i18n/LocaleStore.kt	Failed to persist application locale
@@ -2995,6 +3008,7 @@
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/MetadataRepository.kt	resolveSeries search failed: ${it.message}
 1	json	core/src/main/java/tv/own/owntv/core/metadata/MetadataRepository.kt	season_fetched
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/MetadataRepository.kt	tv
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/MetadataRepository.kt	w1280
 3	empty	core/src/main/java/tv/own/owntv/core/metadata/NameKey.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/OriginalLanguageLookup.kt	MOVIE
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/OriginalLanguageLookup.kt	SERIES
@@ -4336,6 +4350,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	ui_language
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	ui_zoom_percent
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	update_check_on_start
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	use_new_ui
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	verify_mpv_certificates
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	vod_buffer_secs
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	vod_engine

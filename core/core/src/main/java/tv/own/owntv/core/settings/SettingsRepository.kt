@@ -654,6 +654,8 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val NAV_WIDEN = stringPreferencesKey("nav_widen")
         // In-app logos: the play triangle in the user's accent instead of the icon's own colour.
         val BRAND_ACCENT_TRIANGLE = booleanPreferencesKey("brand_accent_triangle")
+        // Top-tab navigation shell and "For you" Home in place of the dock (default off, per device).
+        val USE_NEW_UI = booleanPreferencesKey("use_new_ui")
         // Phone bottom bar (not the TV rail keys — a different control): names under the icons, and
         // whether it slides away while a list scrolls down. Plus counts in the browse sheets.
         val PHONE_NAV_LABELS = booleanPreferencesKey("phone_nav_labels")
@@ -1465,6 +1467,13 @@ class SettingsRepository(private val context: Context, private val localeStore: 
 
     suspend fun setBrandAccentTriangle(on: Boolean) {
         context.dataStore.edit { it[Keys.BRAND_ACCENT_TRIANGLE] = on }
+    }
+
+    /** Top-tab navigation shell and new "For you" Home in place of the dock (default off, per device). */
+    val useNewUi: Flow<Boolean> = prefsFlow { it[Keys.USE_NEW_UI] ?: false }
+
+    suspend fun setUseNewUi(on: Boolean) {
+        context.dataStore.edit { it[Keys.USE_NEW_UI] = on }
     }
 
     val navLength: Flow<NavLength> = prefsFlow { prefs ->
@@ -3495,7 +3504,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             Keys.SUB_STYLE_ENABLED, Keys.SUB_SEARCH_FILTER,
                 Keys.PANEL_W_LIVE_ON, Keys.PANEL_W_MOVIES_ON, Keys.PANEL_W_SERIES_ON, Keys.GUIDE_WIDTH_ON,
             Keys.AMBIENT_GLOW_ENABLED, Keys.AMBIENT_GLOW_PULSE,
-            Keys.BG_ACCENT_LIGHT, Keys.BRAND_ACCENT_TRIANGLE,
+            Keys.BG_ACCENT_LIGHT, Keys.BRAND_ACCENT_TRIANGLE, Keys.USE_NEW_UI,
             // Touch-host settings. They travel even though a television has no row for them: a phone
             // restored from a phone must keep them, and a television simply ignores what it never reads.
             Keys.BACKGROUND_PLAYBACK, Keys.PIP_ENABLED, Keys.DATA_SAVER, Keys.DOWNLOADS_WIFI_ONLY, Keys.SWIPE_LEVELS,

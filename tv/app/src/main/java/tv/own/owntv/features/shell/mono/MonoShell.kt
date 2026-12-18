@@ -1,17 +1,16 @@
 package tv.own.owntv.features.shell.mono
 
-import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -19,7 +18,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -40,7 +38,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -67,14 +64,8 @@ import tv.own.owntv.features.shell.host.ShellHostScope
 import tv.own.owntv.features.shell.host.ShellNavigationHooks
 import tv.own.owntv.features.shell.host.shouldShowBrowseContent
 import tv.own.owntv.features.shell.rememberShellContentState
-import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.HeroPageState
 import tv.own.owntv.ui.components.mono.PillButton
-import tv.own.owntv.ui.components.mono.TabBar
-import tv.own.owntv.ui.components.mono.TabBarIcon
-import tv.own.owntv.ui.components.mono.TabBarWeather
-import tv.own.owntv.ui.components.mono.WeatherOutlineIcon
-import tv.own.owntv.ui.shared.format.formatClock
-import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.stage.stageBackground
 import tv.own.owntv.ui.theme.LocalGlass
@@ -136,7 +127,6 @@ internal fun MonoShell(
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
     val content = rememberShellContentState(host, onSelectSection)
     val shellVm = content.shellVm
     val playerMode by shellVm.playerMode
@@ -149,7 +139,8 @@ internal fun MonoShell(
     val animationLevel by settingsRepo.animationLevel.collectAsStateWithLifecycle(initialValue = tv.own.owntv.core.theme.AnimationLevel.FULL)
 
     val focus = remember { MonoFocus() }
-    val selectedTab = remember { FocusRequester() }
+    val heroState = remember { HeroPageState() }
+    val selectedTab = heroState.selectedTab
     val screen = remember { FocusRequester() }
     val libraryPill = remember { FocusRequester() }
     // Where focus waits, unseen, while the screen has nothing to take it.
@@ -254,6 +245,13 @@ internal fun MonoShell(
     }
 
     BackHandler(enabled = !host.isHostOverlayActive) {
+        if (content.homeReturn == selectedSection && !focus.bar) {
+            content.homeReturn = null
+            focus.held = false
+            host.restoreFocus = true
+            onSelectSection(MainSection.HOME)
+            return@BackHandler
+        }
         val back = resolveMonoBack(
             playerMode, audioBackKeepsPlaying, host.showAvatarPicker, host.showPlaylistPicker, host.showExit,
             selectedSection, content.searchReturn, barFocused = focus.bar,
@@ -358,87 +356,52 @@ internal fun MonoShell(
                         .focusGroup(),
                 ) {
                     if (isOffline) OfflineBanner()
-                    // A new time is read by the clock alone.
-                    val time = produceState(formatClock(context, System.currentTimeMillis()), context) {
-                        while (true) {
-                            delay(1_000)
-                            value = formatClock(context, System.currentTimeMillis())
-                        }
-                    }
-                    val weather = rememberUpdatedState(
-                        weatherInfo?.let { info ->
-                            val degrees = if (weatherFahrenheit) (info.temperatureC * 9 / 5 + 32).toInt() else info.temperatureC.toInt()
-                            val art: @Composable (Modifier) -> Unit = remember(info) {
-                                { WeatherOutlineIcon(info.symbolKey(), MonoThemeTokens.colors.onSurfaceMuted, it) }
-                            }
-                            TabBarWeather(
-                                icon = OwnTVIcon.SUN,
-                                temperature = stringResource(R.string.common_weather_degrees_city, degrees, "").trim().westernDigits(),
-                                temperatureAndCity = info.city.takeIf { it.isNotBlank() }?.let {
-                                    stringResource(R.string.common_weather_degrees_city, degrees, it).westernDigits()
-                                },
-                                art = art,
-                            )
-                        },
-                    )
-                    // The same list while the names are, so the bar is not recomposed for a new temperature.
-                    val names = tabs.map { stringResource(it.label) }
-                    val tabNames = remember(names) { names }
-                    TabBar(
-                        tabs = tabNames,
-                        selected = selectedIndex,
-                        onSelect = { index ->
-                            val chosen = tabs.getOrNull(index)
-                            if (chosen != null && chosen != monoTabOf(shellVm.selectedSection.value)) selectTab(chosen)
-                        },
-                        searchLabel = stringResource(R.string.common_nav_search),
-                        onSearch = {
-                            focus.held = false
-                            host.restoreFocus = false
-                            content.searchVm.setQuery("")
-                            content.trendingSearchActive = false
-                            content.restoreTrendingSearchFocus = false
-                            content.searchTakesFocus = true
-                            if (selectedSection == MainSection.SEARCH) enterScreen() else onSelectSection(MainSection.SEARCH)
-                        },
-                        profileLabel = stringResource(R.string.profiles_default_name),
-                        onProfile = {
-                            host.restoreFocus = false
-                            onSelectSection(MainSection.MORE)
-                            enterScreen()
-                        },
-                        clock = { time.value },
-                        weather = { weather.value },
-                        selectedTab = selectedTab,
-                        focusable = focus::barOpen,
-                        landingIcon = if (selectedSection == MainSection.SEARCH) TabBarIcon.SEARCH else TabBarIcon.PROFILE,
-                        onDown = { fromIcon ->
-                            // Down from the icons reaches what is playing: the audio bar under them, or the
-                            // docked mini-player, which has no item of its own here.
-                            if (fromIcon && (playerMode == PlayerMode.AUDIO || playerMode == PlayerMode.MINI)) {
+                    val extra = extraPage
+                    val barInsideScreen = selectedSection == MainSection.HOME && extra == null
+                    val topBarContent: @Composable () -> Unit = {
+                        MonoTopBar(
+                            tabs = tabs,
+                            selectedIndex = selectedIndex,
+                            selectedSection = selectedSection,
+                            weatherInfo = weatherInfo,
+                            weatherFahrenheit = weatherFahrenheit,
+                            selectedTab = selectedTab,
+                            focusable = focus::barOpen,
+                            onSelectTab = selectTab,
+                            onSearch = {
                                 focus.held = false
-                                host.enterNowPlaying()
-                            } else if (!fromIcon && monoTabOf(shellVm.selectedSection.value) == MonoTab.LIBRARY) {
-                                enterPills()
-                            } else {
+                                host.restoreFocus = false
+                                content.searchVm.setQuery("")
+                                content.trendingSearchActive = false
+                                content.restoreTrendingSearchFocus = false
+                                content.searchTakesFocus = true
+                                if (selectedSection == MainSection.SEARCH) enterScreen() else onSelectSection(MainSection.SEARCH)
+                            },
+                            onProfile = {
+                                host.restoreFocus = false
+                                onSelectSection(MainSection.MORE)
                                 enterScreen()
-                            }
-                        },
-                        modifier = Modifier
-                            .onFocusChanged { focus.bar = it.hasFocus }
-                            // A key moving along the bar is the user being on it. Focus alone is not: it
-                            // also falls here by itself when the focused screen is replaced.
-                            .onPreviewKeyEvent { e ->
-                                if (e.type == KeyEventType.KeyDown &&
-                                    (e.key == Key.DirectionLeft || e.key == Key.DirectionRight)
-                                ) {
-                                    entryJob?.cancel()
-                                    focus.held = true
+                            },
+                            onDown = { fromIcon ->
+                                if (fromIcon && (playerMode == PlayerMode.AUDIO || playerMode == PlayerMode.MINI)) {
+                                    focus.held = false
+                                    host.enterNowPlaying()
+                                } else if (!fromIcon && monoTabOf(shellVm.selectedSection.value) == MonoTab.LIBRARY) {
+                                    enterPills()
+                                } else {
+                                    enterScreen()
                                 }
-                                false
-                            }
-                            .padding(top = spacing.tvSafeVertical, bottom = spacing.sm),
-                    )
+                            },
+                            onBarFocusChanged = { focus.bar = it },
+                            onBarHorizontalKey = {
+                                entryJob?.cancel()
+                                focus.held = true
+                            },
+                        )
+                    }
+                    if (!barInsideScreen) {
+                        Box(Modifier.padding(top = spacing.tvSafeVertical, bottom = spacing.sm)) { topBarContent() }
+                    }
                     host.audioBarContent?.let { audioBar ->
                         Row(
                             Modifier.fillMaxWidth().padding(horizontal = spacing.tvSafeHorizontal),
@@ -507,7 +470,7 @@ internal fun MonoShell(
                                 .weight(1f)
                                 .fillMaxWidth()
                                 .focusProperties {
-                                    onEnter = { if (focus.held && (focus.bar || focus.pills)) cancelFocusChange() }
+                                    onEnter = { if (!barInsideScreen && focus.held && (focus.bar || focus.pills)) cancelFocusChange() }
                                 }
                                 .focusGroup(),
                         ) {
@@ -517,7 +480,7 @@ internal fun MonoShell(
                                     // Should a screen get focus past the guard, the bar takes it back. Every
                                     // way in that the user asked for has let go of the bar first.
                                     .onFocusChanged {
-                                        if (it.hasFocus && focus.held) {
+                                        if (!barInsideScreen && it.hasFocus && focus.held) {
                                             scope.launch {
                                                 withFrameNanos { }
                                                 if (focus.held) {
@@ -532,7 +495,6 @@ internal fun MonoShell(
                             ) {
                                 // The bar keeps this much under itself; with it, 16dp above the screen.
                                 CompositionLocalProvider(LocalShellTop provides spacing.sm) {
-                                    val extra = extraPage
                                     if (extra != null) {
                                         pageState.SaveableStateProvider(extra.name) {
                                             LibraryExtraPage(content, extra, spacing.tvSafeHorizontal)
@@ -558,6 +520,17 @@ internal fun MonoShell(
                                                 null
                                             },
                                         ),
+                                        monoHome = if (selectedSection == MainSection.HOME) {
+                                            MonoHomeHost(
+                                                heroState = heroState,
+                                                topBar = topBarContent,
+                                                onFocusBar = focusBar,
+                                                activeProfileId = activeProfileId,
+                                                activePlaylistId = activePlaylistId,
+                                            )
+                                        } else {
+                                            null
+                                        },
                                     )
                                 }
                             }
@@ -581,15 +554,4 @@ private val LibraryPage.label: Int
         LibraryPage.HISTORY -> R.string.content_category_history
         LibraryPage.DOWNLOADS -> MainSection.DOWNLOADS.labelRes
         LibraryPage.FILES -> MainSection.FILES.labelRes
-    }
-
-/** The tab's name. */
-private val MonoTab.label: Int
-    get() = when (this) {
-        MonoTab.FOR_YOU -> R.string.common_nav_for_you
-        MonoTab.LIVE -> R.string.common_nav_live
-        MonoTab.MOVIES -> R.string.common_nav_movies
-        MonoTab.SERIES -> R.string.common_nav_series
-        MonoTab.SPORTS -> R.string.sports_title
-        MonoTab.LIBRARY -> R.string.common_nav_library
     }

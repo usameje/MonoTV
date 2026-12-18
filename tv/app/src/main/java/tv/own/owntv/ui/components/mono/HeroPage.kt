@@ -1,5 +1,7 @@
 package tv.own.owntv.ui.components.mono
 
+import kotlinx.coroutines.flow.drop
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.focus.focusRequester
@@ -81,6 +83,7 @@ class HeroRows internal constructor(
     private val list: LazyListScope,
     private val state: HeroPageState,
     private val rowSpec: BringIntoViewSpec,
+    private val onUpWhenNoPlay: (() -> Unit)? = null,
 ) {
     private var first = true
 
@@ -102,7 +105,12 @@ class HeroRows internal constructor(
                     // Up from the first row goes to Play, not to whatever is nearest.
                     .onPreviewKeyEvent {
                         if (it.key != Key.DirectionUp) return@onPreviewKeyEvent false
-                        if (it.type == KeyEventType.KeyDown) runCatching { state.play.requestFocus() }
+                        if (it.type == KeyEventType.KeyDown) {
+                            val focusedPlay = runCatching { state.play.requestFocus() }.getOrDefault(false)
+                            if (!focusedPlay) {
+                                onUpWhenNoPlay?.invoke() ?: runCatching { state.selectedTab.requestFocus() }
+                            }
+                        }
                         true
                     }
                     .focusGroup()
@@ -136,23 +144,24 @@ fun HeroPage(
     topBar: @Composable () -> Unit,
     hero: @Composable (Modifier) -> Unit,
     modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
+    onBackFromRows: (() -> Unit)? = null,
     rows: HeroRows.() -> Unit,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    val list = rememberLazyListState()
     val rowSpec = LocalBringIntoViewSpec.current
-    LaunchedEffect(list) {
-        snapshotFlow { state.browsing }.collect { if (!it) list.animateScrollToItem(0) }
+    LaunchedEffect(listState) {
+        snapshotFlow { state.browsing }.drop(1).collect { if (!it) listState.animateScrollToItem(0) }
     }
-    BrowseBack(state)
+    BrowseBack(state, onBackFromRows)
     BoxWithConstraints(modifier.fillMaxSize()) {
         val heights = rememberHeroLayout(maxHeight)
         val rowTop = heights.rowTop.dp
         CompositionLocalProvider(LocalHeroLayout provides heights) { hero(Modifier.fillMaxSize()) }
         CompositionLocalProvider(LocalBringIntoViewSpec provides PinToTop) {
             LazyColumn(
-                state = list,
+                state = listState,
                 modifier = Modifier
                     .padding(top = rowTop)
                     .fillMaxWidth()
@@ -173,7 +182,7 @@ fun HeroPage(
                     }
                     .focusGroup(),
             ) {
-                HeroRows(this, state, rowSpec).rows()
+                HeroRows(this, state, rowSpec, onBackFromRows).rows()
             }
         }
         // The bar brings its own shade, which leaves with it.
@@ -198,8 +207,10 @@ fun HeroPage(
 }
 
 @Composable
-private fun BrowseBack(state: HeroPageState) {
-    BackHandler(state.browsing) { runCatching { state.selectedTab.requestFocus() } }
+private fun BrowseBack(state: HeroPageState, onBackFromRows: (() -> Unit)?) {
+    BackHandler(state.browsing) {
+        if (onBackFromRows != null) onBackFromRows() else runCatching { state.selectedTab.requestFocus() }
+    }
 }
 
 /**

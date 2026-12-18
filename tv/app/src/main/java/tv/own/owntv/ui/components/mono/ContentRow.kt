@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +32,7 @@ import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private const val MAX_ROW_ITEMS = 20
+internal const val SEE_ALL_FOCUS_KEY = "__see_all__"
 
 private enum class RowContent { CARD, SEE_ALL }
 
@@ -54,17 +57,25 @@ fun <T> ContentRow(
     key: (T) -> Any,
     modifier: Modifier = Modifier,
     seeAll: SeeAll? = null,
+    listState: LazyListState = rememberLazyListState(),
+    initialFocusedKey: Any? = null,
+    focusedCardRequester: FocusRequester = remember { FocusRequester() },
+    onItemFocused: ((Any) -> Unit)? = null,
     itemContent: @Composable (T) -> Unit,
 ) {
     val spacing = MonoThemeTokens.spacing
     val shown = if (seeAll != null) items.take(MAX_ROW_ITEMS) else items
     // The row keeps its own memory: focusRestorer() left focus on whichever card was nearest.
-    var lastFocused by rememberSaveable { mutableStateOf<Any?>(null) }
-    val lastFocusedCard = remember { FocusRequester() }
+    var lastFocused by rememberSaveable { mutableStateOf(initialFocusedKey) }
     fun Modifier.remembered(cardKey: Any) = this
         .zIndex(if (cardKey == lastFocused) 1f else 0f)
-        .then(if (cardKey == lastFocused) Modifier.focusRequester(lastFocusedCard) else Modifier)
-        .onFocusChanged { if (it.hasFocus) lastFocused = cardKey }
+        .then(if (cardKey == lastFocused) Modifier.focusRequester(focusedCardRequester) else Modifier)
+        .onFocusChanged {
+            if (it.hasFocus) {
+                lastFocused = cardKey
+                onItemFocused?.invoke(cardKey)
+            }
+        }
     Column(modifier.fillMaxWidth()) {
         MonoText(
             title,
@@ -74,11 +85,12 @@ fun <T> ContentRow(
             overflow = TextOverflow.Ellipsis,
         )
         LazyRow(
+            state = listState,
             modifier = Modifier
                 .fillMaxWidth()
                 .focusProperties {
                     // Does nothing until a card has had focus, or while that card is scrolled away.
-                    onEnter = { if (lastFocused != null) runCatching { lastFocusedCard.requestFocus() } }
+                    onEnter = { if (lastFocused != null) runCatching { focusedCardRequester.requestFocus() } }
                 }
                 .focusGroup(),
             // Room around the cards for the focused one to grow into: a row clips at its edges.
@@ -100,7 +112,7 @@ fun <T> ContentRow(
                         onClick = seeAll.onClick,
                         width = seeAll.width,
                         artworkHeight = seeAll.height,
-                        modifier = Modifier.remembered(RowContent.SEE_ALL),
+                        modifier = Modifier.remembered(SEE_ALL_FOCUS_KEY),
                     ) {
                         Box(Modifier.fillMaxSize().padding(spacing.sm), contentAlignment = Alignment.Center) {
                             MonoText(

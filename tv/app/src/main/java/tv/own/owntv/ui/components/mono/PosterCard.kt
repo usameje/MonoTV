@@ -1,20 +1,35 @@
 package tv.own.owntv.ui.components.mono
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
 import tv.own.owntv.ui.shared.components.RatingLabel
 import tv.own.owntv.ui.shared.components.RatingSource
+import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /**
- * A title's 2:3 poster with its name, year and rating underneath, for grids. In focus a name too long for
- * its line scrolls.
+ * A title's 2:3 poster. When [showCaption] is true (for grids), its name, year and rating appear below
+ * and long names scroll in focus. When [showCaption] is false (for Home rows), there is no text below;
+ * a missing or failed poster falls back to the title on `surfaceVariant` inside the card.
  */
 @Composable
 fun PosterCard(
@@ -25,35 +40,75 @@ fun PosterCard(
     year: String? = null,
     rating: Double? = null,
     ratingSource: RatingSource = RatingSource.IMDB,
+    showCaption: Boolean = true,
+    width: Dp = if (showCaption) CardSizes.posterWidth else CardSizes.homePosterWidth,
+    height: Dp = if (showCaption) CardSizes.posterHeight else CardSizes.homePosterHeight,
     onLongClick: (() -> Unit)? = null,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val style = MonoThemeTokens.typography.cardTitle
     val shape = MonoThemeTokens.shapes.card
+    var imageFailed by remember(image) { mutableStateOf(false) }
+    val hasPoster = image != null && !imageFailed
     FocusableCard(
         onClick = onClick,
-        width = CardSizes.posterWidth,
-        artworkHeight = CardSizes.posterHeight,
+        width = width,
+        artworkHeight = height,
         modifier = modifier,
         onLongClick = onLongClick,
         caption = { focused ->
-            Spacer(Modifier.height(spacing.md))
-            TitleText(
-                title,
-                focused = focused,
-                style = style,
-                color = if (focused) colors.onBackground else colors.onSurfaceMuted,
-            )
-            Spacer(Modifier.height(spacing.xs))
-            RatingLabel(year, rating, ratingSource)
+            if (showCaption) {
+                Spacer(Modifier.height(spacing.md))
+                TitleText(
+                    title,
+                    focused = focused,
+                    style = style,
+                    color = if (focused) colors.onBackground else colors.onSurfaceMuted,
+                )
+                Spacer(Modifier.height(spacing.xs))
+                RatingLabel(year, rating, ratingSource)
+            }
         },
     ) {
-        AsyncImage(
-            model = image,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize().clip(shape),
-        )
+        PosterArtwork(title, image, hasPoster, style, shape, onError = { imageFailed = true })
+    }
+}
+
+@Composable
+private fun PosterArtwork(
+    title: String,
+    image: Any?,
+    hasPoster: Boolean,
+    style: TextStyle,
+    shape: Shape,
+    onError: () -> Unit,
+) {
+    val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
+    Box(Modifier.fillMaxSize().clip(shape)) {
+        if (hasPoster) {
+            AsyncImage(
+                model = image,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                onError = { onError() },
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Box(
+                Modifier.fillMaxSize().background(colors.surfaceVariant).padding(spacing.sm),
+                contentAlignment = Alignment.Center,
+            ) {
+                MonoText(
+                    title,
+                    style = style,
+                    color = colors.onBackground,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
     }
 }

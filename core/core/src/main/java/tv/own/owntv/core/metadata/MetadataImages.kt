@@ -1,5 +1,15 @@
 package tv.own.owntv.core.metadata
 
+import androidx.compose.runtime.Immutable
+
+/** Cached TMDB artwork URLs for a single title, read without hitting the network. */
+@Immutable
+data class CachedArtwork(
+    val backdropUrl: String? = null,
+    val heroBackdropUrl: String? = null,
+    val logoUrl: String? = null,
+)
+
 /**
  * Builds image.tmdb.org URLs from TMDB relative paths. Images load directly from TMDB's free
  * CDN — no API key, never through the Worker/proxy — so quota only ever sees small JSON.

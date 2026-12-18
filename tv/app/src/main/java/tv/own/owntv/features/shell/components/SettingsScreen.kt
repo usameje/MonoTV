@@ -287,6 +287,9 @@ fun SettingsScreen(
     val onlineCovers by audioSettings.onlineCovers.collectAsStateWithLifecycle(true)
     val audioBackKeepsPlaying by audioSettings.audioBackKeepsPlaying.collectAsStateWithLifecycle(true)
     val brandAccent by settingsVm.brandAccentTriangle.collectAsStateWithLifecycle()
+    val shellVm: tv.own.owntv.features.shell.ShellViewModel = koinViewModel()
+    val useNewUi = shellVm.useNewUi.collectAsStateWithLifecycle().value == true
+    val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val languageVm: LanguageSettingsViewModel = koinViewModel()
     val currentLocaleTag by languageVm.currentTag.collectAsStateWithLifecycle()
     val languageChip = languageChipText(currentLocaleTag)
@@ -568,6 +571,14 @@ fun SettingsScreen(
             onClick = { saveScroll(); dialogReturn = catchupSourcesRowFocus; showCatchupSources = true },
         ) else null,
         RootGroup("group_appearance", stringResource(R.string.settings_appearance_group), OwnTVIcon.PALETTE, stringResource(R.string.settings_group_summary_appearance)),
+        RootRow(
+            "use_new_ui", TileTone.PRIMARY, OwnTVIcon.SPARKLE,
+            title = stringResource(R.string.settings_new_interface),
+            desc = stringResource(R.string.settings_new_interface_description),
+            chip = stringResource(if (useNewUi) R.string.common_on else R.string.common_off),
+            chipTone = if (useNewUi) TileTone.PRIMARY else TileTone.SECONDARY,
+            onClick = { shellVm.setUseNewUi(!useNewUi) },
+        ),
         RootRow(
             "theme", TileTone.PRIMARY, OwnTVIcon.THEME,
             title = stringResource(R.string.settings_theme), desc = stringResource(R.string.settings_theme_description),
@@ -1035,6 +1046,19 @@ fun SettingsScreen(
             // No entries for the download folder, Backup, Local sync or Clear history. They
             // are not in Settings any more, and a result for something that is not here is a lie
             // about where it lives. The no-results state deliberately says nothing else either.
+            SettingsSearchEntry(
+                stringResource(R.string.settings_group_appearance),
+                stringResource(R.string.settings_new_interface),
+                stringResource(R.string.settings_new_interface_description),
+                OwnTVIcon.SPARKLE,
+                TileTone.PRIMARY,
+                chip = stringResource(if (useNewUi) R.string.common_on else R.string.common_off),
+                chipTone = if (useNewUi) TileTone.PRIMARY else TileTone.SECONDARY,
+                showChevron = false,
+            ) {
+                keyboardController?.hide()
+                shellVm.setUseNewUi(!useNewUi)
+            },
             SettingsSearchEntry(stringResource(R.string.settings_group_appearance), stringResource(R.string.settings_theme), stringResource(R.string.settings_search_keywords_theme), OwnTVIcon.THEME, TileTone.PRIMARY,
                 chip = themeLabel(themeMode)) { saveScroll(); dialogReturn = searchFieldFocus; showTheme = true },
             SettingsSearchEntry(stringResource(R.string.settings_group_appearance), stringResource(R.string.settings_accent), stringResource(R.string.settings_search_keywords_accent), OwnTVIcon.PALETTE, TileTone.SECONDARY,
