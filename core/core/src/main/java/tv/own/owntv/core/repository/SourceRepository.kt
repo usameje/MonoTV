@@ -28,6 +28,7 @@ class SourceRepository(
     private val categoryDao: tv.own.owntv.core.database.dao.CategoryDao,
     private val playbackQuirkDao: tv.own.owntv.core.database.dao.PlaybackQuirkDao,
     private val playbackPrefsDao: tv.own.owntv.core.database.dao.PlaybackPrefsDao,
+    private val colonPrefixStore: tv.own.owntv.core.catalog.ColonPrefixStore,
 ) {
     fun observeSources(profileId: Long): Flow<List<SourceEntity>> = sourceDao.observeForProfile(profileId)
 
@@ -110,6 +111,7 @@ class SourceRepository(
         sourceDao.delete(source)
         runCatching { playbackQuirkDao.deleteBySource(source.id) }
         runCatching { playbackPrefsDao.deleteBySource(source.id) }
+        runCatching { colonPrefixStore.clear(source.id) }
     }
 
     /**
@@ -125,6 +127,7 @@ class SourceRepository(
         seriesDao.clearSource(sourceId) // seasons/episodes cascade
         listOf(tv.own.owntv.core.model.MediaType.LIVE, tv.own.owntv.core.model.MediaType.MOVIE, tv.own.owntv.core.model.MediaType.SERIES)
             .forEach { categoryDao.clear(sourceId, it) }
+        runCatching { colonPrefixStore.clear(sourceId) }
     }
 
     /**

@@ -7,6 +7,7 @@ import java.util.Objects
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import tv.own.owntv.core.catalog.ColonPrefixStore
 import tv.own.owntv.core.database.BulkInsertHelper
 import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.ChannelDao
@@ -50,6 +51,7 @@ internal class M3uSyncer(
     private val http: HttpClient,
     private val bulkInsertHelper: BulkInsertHelper,
     private val support: SyncSupport,
+    private val colonPrefixStore: ColonPrefixStore,
 ) {
     // Channels and movies use the shared adapters: sortOrder no longer needs folding into the
     // M3U hash, because upsertStable now compares the stored sortOrder separately, so a reordered
@@ -370,8 +372,9 @@ internal class M3uSyncer(
                     }
                 }
                 var episodesWritten = 0
+                val extraColonTags = colonPrefixStore.get(s.id)
                 if (inserts.isNotEmpty()) {
-                    val ids = seriesDao.upsertSeriesReturnIds(inserts.map { it.first })
+                    val ids = seriesDao.upsertSeriesReturnIds(inserts.map { it.first }, extraColonTags)
                     inserts.forEachIndexed { i, (entity, show) ->
                         val id = ids.getOrNull(i)?.takeIf { it > 0 } ?: return@forEachIndexed
                         episodesWritten += writeEpisodes(id, show)
@@ -383,7 +386,7 @@ internal class M3uSyncer(
                     }
                 }
                 if (changed.isNotEmpty()) {
-                    seriesDao.updateSeries(changed.map { it.first })
+                    seriesDao.updateSeries(changed.map { it.first }, extraColonTags)
                     changed.forEach { (entity, show) ->
                         // Rewrite the hierarchy so vanished episodes disappear; the series id is kept.
                         seriesDao.deleteSeasons(entity.id)
@@ -398,7 +401,7 @@ internal class M3uSyncer(
                 }
                 if (appended.isNotEmpty()) {
                     // Hierarchy already cleared by the earlier flush — only the row hash is refreshed.
-                    seriesDao.updateSeries(appended.map { it.first })
+                    seriesDao.updateSeries(appended.map { it.first }, extraColonTags)
                     appended.forEach { (entity, show) -> episodesWritten += writeEpisodes(entity.id, show) }
                 }
                 // Continuations must not be counted twice; flushedShows is the set of distinct shows

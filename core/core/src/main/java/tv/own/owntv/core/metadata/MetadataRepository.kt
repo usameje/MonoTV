@@ -6,6 +6,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
+import tv.own.owntv.core.catalog.ColonPrefixStore
+import tv.own.owntv.core.catalog.NormRebuildStore
+import tv.own.owntv.core.catalog.ProviderCatalogMetadataParser
 import tv.own.owntv.core.database.dao.MetadataDao
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
@@ -31,9 +34,14 @@ class MetadataRepository(
     private val profileDao: ProfileDao,
     private val sourceDao: tv.own.owntv.core.database.dao.SourceDao,
     private val jellyfin: tv.own.owntv.core.jellyfin.JellyfinClient,
+    private val colonPrefixStore: ColonPrefixStore,
+    private val normStore: NormRebuildStore,
 ) {
     /** Guards [healNegativeMatchesOnce] so the DataStore read happens once per process, not per resolve. */
     private val healNeeded = java.util.concurrent.atomic.AtomicBoolean(true)
+
+    /** Serialises lazy per-source colon-prefix detection on pre-rebuild rows. */
+    private val prefixDetectLock = kotlinx.coroutines.sync.Mutex()
 
     /**
      * Serialises [ensureSeasonBundle] so two callers cannot fetch the same season at once.
@@ -100,7 +108,15 @@ class MetadataRepository(
         }
 
         // 2. Build the search query: a user override wins over the auto-normalizer.
-        val q = resolveQuery(localKey, movie.name, movie.year)
+        val q = resolveQuery(
+            localKey = localKey,
+            sourceId = movie.sourceId,
+            rawName = movie.name,
+            providerYear = movie.year,
+            canonicalTitle = movie.canonicalTitle,
+            parsedYear = movie.parsedYear,
+            normVersion = movie.normVersion,
+        )
         if (q.query.isBlank()) return null
 
         // null = transport failure (offline / rate-limited / proxy down): bail WITHOUT negative-caching,
@@ -156,7 +172,15 @@ class MetadataRepository(
             }
         }
 
-        val q = resolveQuery(localKey, series.name, series.year)
+        val q = resolveQuery(
+            localKey = localKey,
+            sourceId = series.sourceId,
+            rawName = series.name,
+            providerYear = series.year,
+            canonicalTitle = series.canonicalTitle,
+            parsedYear = series.parsedYear,
+            normVersion = series.normVersion,
+        )
         if (q.query.isBlank()) return null
 
         // Same as resolveMovie: null = transport failure → no negative-cache, retry next open.
@@ -651,17 +675,31 @@ class MetadataRepository(
     }
 
     /**
-     * Build the TMDB search query + year for [localKey]: a user override wins over the
-     * auto-normalized provider title. [ResolvedQuery.isOverride] lets the caller bypass the fuzzy
-     * threshold and trust TMDB's top relevance hit when the user hand-typed the name.
+     * Build the TMDB search query + year for [localKey]: user override wins, else stored
+     * [canonicalTitle] when built at the current [ProviderCatalogMetadataParser.NORM_VERSION], else
+     * fallback normalization using per-playlist detected colon prefixes.
      */
-    private suspend fun resolveQuery(localKey: String, rawName: String, providerYear: Int?): ResolvedQuery {
-        overrideStore.get(localKey)?.let { return ResolvedQuery(it.title, it.year ?: providerYear, isOverride = true) }
-        val norm = TitleNormalizer.normalize(rawName)
-        return ResolvedQuery(norm.query, providerYear ?: norm.year, isOverride = false)
-    }
-
-    private data class ResolvedQuery(val query: String, val year: Int?, val isOverride: Boolean)
+    private suspend fun resolveQuery(
+        localKey: String,
+        sourceId: Long,
+        rawName: String,
+        providerYear: Int?,
+        canonicalTitle: String,
+        parsedYear: Int?,
+        normVersion: Int,
+    ): ResolvedQuery = resolveQuery(
+        localKey = localKey,
+        sourceId = sourceId,
+        rawName = rawName,
+        providerYear = providerYear,
+        canonicalTitle = canonicalTitle,
+        parsedYear = parsedYear,
+        normVersion = normVersion,
+        lookupOverride = overrideStore::get,
+        colonPrefixStore = colonPrefixStore,
+        normStore = normStore,
+        prefixDetectLock = prefixDetectLock,
+    )
 
     /** Fetch full details for [tmdbId] and cache them; falls back to the search hit if details fail. */
     private suspend fun fetchAndCache(
@@ -736,8 +774,50 @@ class MetadataRepository(
          * tags + en-US fallback search + translations overview fallback;
          * 4 = Task 24b: title rules (years, colon tags, `IT`, Arabic/Turkish/German tags) and the scorer's
          * whole-word match, so misses such as "Origins" (from "NCIS: Origins") are searched again.
+         * 5 = Task 24b-fix-1: per-playlist statistical colon prefix stripping, so prior `NF:`/`AMZ:` misses retry.
          */
-        private const val MATCH_HEURISTICS_VERSION = 4
+        private const val MATCH_HEURISTICS_VERSION = 5
+
+        internal data class ResolvedQuery(val query: String, val year: Int?, val isOverride: Boolean)
+
+        internal suspend fun resolveColonPrefixes(
+            sourceId: Long,
+            colonPrefixStore: ColonPrefixStore,
+            normStore: NormRebuildStore,
+            lock: kotlinx.coroutines.sync.Mutex,
+        ): Set<String> {
+            colonPrefixStore.getOrNull(sourceId)?.let { return it }
+            return lock.withLock {
+                colonPrefixStore.getOrNull(sourceId)?.let { return@withLock it }
+                val detected = normStore.detectColonPrefixes(sourceId)
+                colonPrefixStore.set(sourceId, detected)
+                detected
+            }
+        }
+
+        internal suspend fun resolveQuery(
+            localKey: String,
+            sourceId: Long,
+            rawName: String,
+            providerYear: Int?,
+            canonicalTitle: String,
+            parsedYear: Int?,
+            normVersion: Int,
+            lookupOverride: suspend (String) -> TmdbOverride?,
+            colonPrefixStore: ColonPrefixStore,
+            normStore: NormRebuildStore,
+            prefixDetectLock: kotlinx.coroutines.sync.Mutex = kotlinx.coroutines.sync.Mutex(),
+        ): ResolvedQuery {
+            lookupOverride(localKey)?.let {
+                return ResolvedQuery(it.title, it.year ?: providerYear, isOverride = true)
+            }
+            if (normVersion >= ProviderCatalogMetadataParser.NORM_VERSION && canonicalTitle.isNotBlank()) {
+                return ResolvedQuery(canonicalTitle, providerYear ?: parsedYear, isOverride = false)
+            }
+            val extraColonTags = resolveColonPrefixes(sourceId, colonPrefixStore, normStore, prefixDetectLock)
+            val norm = TitleNormalizer.normalize(rawName, providerYear, extraColonTags = extraColonTags)
+            return ResolvedQuery(norm.query, providerYear ?: norm.year, isOverride = false)
+        }
 
         private const val ENGLISH_FALLBACK_LANG = "en-US"
 
