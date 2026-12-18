@@ -14,4 +14,18 @@
     <string name="search_programmes_on_now">البرامج المعروضة الآن</string>
     <string name="search_section_heading_with_count">%1$s · %2$s</string>
     <string name="search_edit_field_cd">تعديل نص البحث</string>
+
+    <!-- Settings & Appearance -->
+    <string name="settings_mono_theme">مظهر Mono</string>
+    <string name="settings_mono_theme_description">لوحة الألوان ومعاينة الأيقونة لواجهة Mono</string>
+    <string name="settings_mono_theme_preview_icon">أيقونة التطبيق</string>
+    <string name="settings_mono_theme_preview_banner">شعار التلفاز</string>
+    <string name="settings_mono_theme_active">نشط</string>
+    <string name="settings_mono_theme_midnight">منتصف الليل</string>
+    <string name="settings_mono_theme_graphite">جرافيت</string>
+    <string name="settings_mono_theme_violet">بنفسجي</string>
+    <string name="settings_mono_theme_emerald">زمردي</string>
+    <string name="settings_mono_theme_amber">كهرماني</string>
+    <string name="settings_mono_theme_rose">وردي</string>
+    <string name="settings_search_keywords_mono_theme">مظهر لون لوحة أيقونة بانر منتصف الليل جرافيت بنفسجي زمردي كهرماني وردي</string>
 </resources>

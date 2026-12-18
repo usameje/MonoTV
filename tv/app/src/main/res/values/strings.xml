@@ -14,4 +14,18 @@
     <string name="search_programmes_on_now">Programmes on now</string>
     <string name="search_section_heading_with_count">%1$s · %2$s</string>
     <string name="search_edit_field_cd">Edit search text</string>
+
+    <!-- Settings & Appearance -->
+    <string name="settings_mono_theme">Mono theme</string>
+    <string name="settings_mono_theme_description">Color palette and live icon preview for the Mono interface</string>
+    <string name="settings_mono_theme_preview_icon">App icon</string>
+    <string name="settings_mono_theme_preview_banner">TV banner</string>
+    <string name="settings_mono_theme_active">Active</string>
+    <string name="settings_mono_theme_midnight">Midnight</string>
+    <string name="settings_mono_theme_graphite">Graphite</string>
+    <string name="settings_mono_theme_violet">Violet</string>
+    <string name="settings_mono_theme_emerald">Emerald</string>
+    <string name="settings_mono_theme_amber">Amber</string>
+    <string name="settings_mono_theme_rose">Rose</string>
+    <string name="settings_search_keywords_mono_theme">mono theme palette midnight graphite violet emerald amber rose banner icon</string>
 </resources>

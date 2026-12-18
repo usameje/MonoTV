@@ -67,7 +67,6 @@ import tv.own.owntv.features.shell.rememberShellContentState
 import tv.own.owntv.ui.components.mono.HeroPageState
 import tv.own.owntv.ui.components.mono.PillButton
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-import tv.own.owntv.ui.stage.stageBackground
 import tv.own.owntv.ui.theme.LocalGlass
 
 /** Frames a screen gets to offer somewhere to focus before Down gives up on its entry hook. */
@@ -354,7 +353,7 @@ internal fun MonoShell(
                 Column(
                     Modifier
                         .fillMaxSize()
-                        .stageBackground(tv.own.owntv.ui.theme.stageAccent.accent)
+                        .background(MonoThemeTokens.colors.background)
                         .onFocusChanged { focus.browse = it.hasFocus }
                         // One group with a restorer: coming back from the mini player lands on the control left.
                         .focusRequester(host.shellContentFocus)
