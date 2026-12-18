@@ -1,14 +1,26 @@
 package tv.own.owntv.features.shell.components
 
 import tv.own.owntv.features.shell.belowShellTop
-import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.features.settings.mono.MonoAppearanceLivePreview
+import tv.own.owntv.features.settings.mono.MonoSettingsRowMenu
+import tv.own.owntv.features.settings.mono.MonoSettingsSectionItem
+import tv.own.owntv.features.settings.mono.MonoThemePaletteDots
+import tv.own.owntv.features.settings.mono.MonoThemePickerHost
+import tv.own.owntv.features.settings.mono.MonoTwoPaneSettingsScaffold
+import tv.own.owntv.features.settings.mono.monoThemeLabelRes
+import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.features.settings.SettingValue
 import tv.own.owntv.features.settings.menuLabelsSummary
 import tv.own.owntv.features.settings.NavigationPopupHost
 import tv.own.owntv.features.settings.AccentSwatches
+import tv.own.owntv.ui.shared.format.westernDigits
+import tv.own.owntv.ui.shared.settings.MonoSettingsPaneFocus
+import tv.own.owntv.ui.shared.settings.MonoThemePreviews
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.theme.MonoThemeId
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.features.settings.StageSettingRow
-import tv.own.owntv.features.settings.StageSettingsPage
 import tv.own.owntv.features.settings.StageSettingsHeading
 import tv.own.owntv.features.settings.StageSettingsNote
 import tv.own.owntv.features.settings.StageSearchResultRow
@@ -70,7 +82,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.androidx.compose.koinViewModel
-import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.features.customize.CustomizeScreen
 import tv.own.owntv.core.i18n.SupportedLocales
@@ -144,6 +155,45 @@ fun SettingsScreen(
     onSetFontCustomization: (FontCustomization) -> Unit,
     onOpenPlaylist: () -> Unit,
     modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
+    openEpgAdd: Boolean = false,
+    onEpgAddConsumed: () -> Unit = {},
+    openSourceAdd: Boolean = false,
+    onSourceAddConsumed: () -> Unit = {},
+    start: SettingsStart? = null,
+    onStartConsumed: () -> Unit = {},
+    onOpenSportsTeam: (tv.own.owntv.core.sports.FollowedTeam) -> Unit = {},
+) {
+    MonoShellTheme {
+        SettingsScreenBody(
+            themeMode = themeMode,
+            uiZoomPercent = uiZoomPercent,
+            onSetZoom = onSetZoom,
+            fontCustomization = fontCustomization,
+            onSetFontCustomization = onSetFontCustomization,
+            onOpenPlaylist = onOpenPlaylist,
+            modifier = modifier,
+            onBack = onBack,
+            openEpgAdd = openEpgAdd,
+            onEpgAddConsumed = onEpgAddConsumed,
+            openSourceAdd = openSourceAdd,
+            onSourceAddConsumed = onSourceAddConsumed,
+            start = start,
+            onStartConsumed = onStartConsumed,
+            onOpenSportsTeam = onOpenSportsTeam,
+        )
+    }
+}
+
+@Composable
+private fun SettingsScreenBody(
+    themeMode: ThemeMode,
+    uiZoomPercent: Int,
+    onSetZoom: (Int) -> Unit,
+    fontCustomization: FontCustomization,
+    onSetFontCustomization: (FontCustomization) -> Unit,
+    onOpenPlaylist: () -> Unit,
+    modifier: Modifier = Modifier,
     /**
      * Where Back from the **root** of this screen goes. Settings sits behind More, so leaving
      * it should land on More rather than throw focus all the way out to the rail. Null keeps the old
@@ -171,6 +221,7 @@ fun SettingsScreen(
     var showZoom by remember { mutableStateOf(false) }
     var showPopupSize by remember { mutableStateOf(false) }
     var showTheme by remember { mutableStateOf(false) }
+    var showMonoTheme by remember { mutableStateOf(false) }
     var showAccent by remember { mutableStateOf(false) }
     var showFocusHighlight by remember { mutableStateOf(false) }
     var showUpdate by remember { mutableStateOf(false) }
@@ -219,6 +270,7 @@ fun SettingsScreen(
     // Dialog-close focus return: closing a dialog/picker refocuses the row that opened it (focus
     // would otherwise fall spatially back to the sidebar).
     val themeRowFocus = remember { FocusRequester() }
+    val monoThemeRowFocus = remember { FocusRequester() }
     val accentRowFocus = remember { FocusRequester() }
     val focusHighlightRowFocus = remember { FocusRequester() }
     val zoomRowFocus = remember { FocusRequester() }
@@ -264,13 +316,22 @@ fun SettingsScreen(
         }
         onStartConsumed()
     }
-    val anyDialogOpen = showZoom || showPopupSize || showTheme || showAccent || showUpdate || showCatchupTime || showCatchupSources || showCatchupSourceValue || showEpgOffset || showGuideDays || showAnimations || showStartup || showStartupChannelPicker || showAfrWarning || showLivePreviewPanelWarning || showBgImageChooser || showBgPicker || showAmbientGlow || showFocusHighlight || showBgRemote || showVodLayout || showNavigation || showLiveLayout || stageSettings.open != null || settingsLock.open
+    var paneFocus by remember {
+        mutableStateOf(
+            if (start?.search == true || start?.group != null || onBack != null) {
+                MonoSettingsPaneFocus.CONTENT
+            } else {
+                MonoSettingsPaneFocus.RAIL
+            },
+        )
+    }
+    val anyDialogOpen = showZoom || showPopupSize || showTheme || showMonoTheme || showAccent || showUpdate || showCatchupTime || showCatchupSources || showCatchupSourceValue || showEpgOffset || showGuideDays || showAnimations || showStartup || showStartupChannelPicker || showAfrWarning || showLivePreviewPanelWarning || showBgImageChooser || showBgPicker || showAmbientGlow || showFocusHighlight || showBgRemote || showVodLayout || showNavigation || showLiveLayout || stageSettings.open != null || settingsLock.open
     // When a dialog closes, restore focus to the row that opened it. NOTE: this restore crosses
     // INTO the root focus group from outside (the dialog), but onEnter does NOT fire for programmatic
     // requestsFocus (only for directional entry) — so dialogReturn must be cleared HERE, not in onEnter.
     // If it's left set, the next directional entry (e.g. sidebar→here) would re-route to a stale row.
     var dialogReturn by remember { mutableStateOf<FocusRequester?>(null) }
-    LaunchedEffect(showZoom, showPopupSize, showTheme, showAccent, showUpdate, showCatchupTime, showCatchupSources, showCatchupSourceValue, showEpgOffset, showGuideDays, showAnimations, showStartup, showStartupChannelPicker, showAfrWarning, showLivePreviewPanelWarning, showBgImageChooser, showBgPicker, showAmbientGlow, showFocusHighlight, showBgRemote, showVodLayout, showNavigation, showLiveLayout, stageSettings.open, settingsLock.open) {
+    LaunchedEffect(showZoom, showPopupSize, showTheme, showMonoTheme, showAccent, showUpdate, showCatchupTime, showCatchupSources, showCatchupSourceValue, showEpgOffset, showGuideDays, showAnimations, showStartup, showStartupChannelPicker, showAfrWarning, showLivePreviewPanelWarning, showBgImageChooser, showBgPicker, showAmbientGlow, showFocusHighlight, showBgRemote, showVodLayout, showNavigation, showLiveLayout, stageSettings.open, settingsLock.open) {
         // Only after a popup really closed: on first composition there is no opener, and holding a stale
         // offset for the settle frames bounced the page.
         if (!anyDialogOpen && dialogReturn != null) {
@@ -281,6 +342,8 @@ fun SettingsScreen(
         }
     }
     val settingsVm: SettingsViewModel = koinViewModel()
+    val monoThemeSlug by settingsVm.monoTheme.collectAsStateWithLifecycle()
+    val monoTheme = MonoThemeId.fromSlug(monoThemeSlug)
     val audioSettings = org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
     val audioSettingsScope = rememberCoroutineScope()
     val onlineLyrics by audioSettings.onlineLyrics.collectAsStateWithLifecycle(true)
@@ -578,6 +641,15 @@ fun SettingsScreen(
             chip = stringResource(if (useNewUi) R.string.common_on else R.string.common_off),
             chipTone = if (useNewUi) TileTone.PRIMARY else TileTone.SECONDARY,
             onClick = { shellVm.setUseNewUi(!useNewUi) },
+        ),
+        RootRow(
+            "mono_theme", TileTone.PRIMARY, OwnTVIcon.PALETTE,
+            title = stringResource(R.string.settings_mono_theme),
+            desc = stringResource(R.string.settings_mono_theme_description),
+            chip = stringResource(monoThemeLabelRes(monoTheme)),
+            chipTone = TileTone.PRIMARY,
+            focus = monoThemeRowFocus,
+            onClick = { saveScroll(); dialogReturn = monoThemeRowFocus; showMonoTheme = true },
         ),
         RootRow(
             "theme", TileTone.PRIMARY, OwnTVIcon.THEME,
@@ -907,7 +979,7 @@ fun SettingsScreen(
     // Quick's count says what it lists. Rows that are only hidden for now keep their pins.
     LaunchedEffect(quickPinned, rootItems.size) {
         val known = rootItems.map { it.key }.toSet() + tv.own.owntv.features.settings.VIDEO_QUICK_ROWS.map { it.key } +
-            setOf("ambient_glow", "catchup_sources", "vp_tunneled", "vp_preview_audio", "vp_timeshift_window", "vp_timeshift_resume", "vp_multiview_tiles")
+            setOf("ambient_glow", "catchup_sources", "mono_theme", "vp_tunneled", "vp_preview_audio", "vp_timeshift_window", "vp_timeshift_resume", "vp_multiview_tiles")
         val kept = quickPinned.filter { it in known }
         if (kept.size < quickPinned.size) settingsVm.setQuickPinnedKeys(kept)
     }
@@ -938,7 +1010,9 @@ fun SettingsScreen(
         if (displayedGroup != selectedGroup) {
             runCatching { pageScroll.scrollTo(0) }
             displayedGroup = selectedGroup
-            if (videoRowKey == null) for (attempt in 0 until 10) { withFrameNanos { }; if (runCatching { rowsFocus.requestFocus() }.getOrDefault(false)) break }
+            if (videoRowKey == null && paneFocus != MonoSettingsPaneFocus.RAIL) {
+                for (attempt in 0 until 10) { withFrameNanos { }; if (runCatching { rowsFocus.requestFocus() }.getOrDefault(false)) break }
+            }
         }
     }
 
@@ -1059,6 +1133,14 @@ fun SettingsScreen(
                 keyboardController?.hide()
                 shellVm.setUseNewUi(!useNewUi)
             },
+            SettingsSearchEntry(
+                stringResource(R.string.settings_group_appearance),
+                stringResource(R.string.settings_mono_theme),
+                stringResource(R.string.settings_search_keywords_mono_theme),
+                OwnTVIcon.PALETTE,
+                TileTone.PRIMARY,
+                chip = stringResource(monoThemeLabelRes(monoTheme)),
+            ) { saveScroll(); dialogReturn = searchFieldFocus; showMonoTheme = true },
             SettingsSearchEntry(stringResource(R.string.settings_group_appearance), stringResource(R.string.settings_theme), stringResource(R.string.settings_search_keywords_theme), OwnTVIcon.THEME, TileTone.PRIMARY,
                 chip = themeLabel(themeMode)) { saveScroll(); dialogReturn = searchFieldFocus; showTheme = true },
             SettingsSearchEntry(stringResource(R.string.settings_group_appearance), stringResource(R.string.settings_accent), stringResource(R.string.settings_search_keywords_accent), OwnTVIcon.PALETTE, TileTone.SECONDARY,
@@ -1224,22 +1306,32 @@ fun SettingsScreen(
     }
     val group = SettingsGroup.entries[selectedGroup.coerceIn(0, SettingsGroup.entries.size - 1)]
     val inQuick = group == SettingsGroup.QUICK
+    val profileCount = tv.own.owntv.features.settings.profileCount()
+    val diagnosticsCount = videoGroupCount(VideoGroup.DIAGNOSTICS, settingsVm)
+    val groupCounts = SettingsGroup.entries.mapIndexed { idx, g ->
+        when {
+            g.video != null -> videoGroupCount(g.video, settingsVm) +
+                if (g == SettingsGroup.WATCHING) 4 + tv.own.owntv.features.settings.PROFILE_WATCHING_ROW_COUNT else 0
+            g == SettingsGroup.PROFILE -> profileCount
+            else -> (categories.getOrNull(idx)?.second?.size ?: 0) + if (g == SettingsGroup.APP) diagnosticsCount else 0
+        }
+    }
+    val sectionItems = categories.mapIndexed { idx, (grp, _) ->
+        MonoSettingsSectionItem(idx, grp.key, grp.label, grp.icon, groupCounts.getOrElse(idx) { 0 })
+    }
     val pageCount = when {
         searching && searchQuery.isBlank() -> ""
         searching -> pluralStringResource(R.plurals.settings_match_count, searchResults.size, searchResults.size)
-        group.video != null -> videoGroupCount(group.video, settingsVm).let { n ->
-            val all = n + if (group == SettingsGroup.WATCHING) 4 + tv.own.owntv.features.settings.PROFILE_WATCHING_ROW_COUNT else 0
-            pluralStringResource(R.plurals.settings_setting_count, all, all)
+        group.video != null -> groupCounts[group.ordinal].let { n ->
+            pluralStringResource(R.plurals.settings_setting_count, n, n)
         }
-        group == SettingsGroup.PROFILE -> tv.own.owntv.features.settings.profileCount().let { n ->
-            pluralStringResource(R.plurals.settings_profile_count, n, n)
-        }
-        else -> (selectedRows.size + if (group == SettingsGroup.APP) videoGroupCount(VideoGroup.DIAGNOSTICS, settingsVm) else 0).let { n ->
+        group == SettingsGroup.PROFILE -> pluralStringResource(R.plurals.settings_profile_count, profileCount, profileCount)
+        else -> groupCounts[group.ordinal].let { n ->
             pluralStringResource(R.plurals.settings_setting_count, n, n)
         }
     }
     val extras = stageRowExtras(
-        settingsVm, themeMode, uiZoomPercent, onSetZoom,
+        settingsVm, monoTheme, themeMode, uiZoomPercent, onSetZoom,
         onOpenZoom = { saveScroll(); dialogReturn = zoomRowFocus; showZoom = true },
         fontCustomization, onSetFontCustomization, playlistSources,
     )
@@ -1250,19 +1342,26 @@ fun SettingsScreen(
         tv.own.owntv.features.settings.LocalOpenSubtitleStyle provides { saveScroll(); open(SettingsTab.SUBTITLE_STYLE) },
         tv.own.owntv.features.settings.LocalSubtitleStyleRowFocus provides rowFocus.getValue(SettingsTab.SUBTITLE_STYLE),
     ) {
-        StageSettingsPage(
-            panel = panel,
-            group = if (searching) stringResource(R.string.common_nav_settings) else stringResource(group.titleRes),
-            count = pageCount,
+        MonoTwoPaneSettingsScaffold(
+            sections = sectionItems,
+            selectedGroup = selectedGroup,
+            onSelectGroup = { selectedGroup = it },
+            headerTitle = if (searching) stringResource(R.string.common_nav_settings) else stringResource(group.titleRes),
+            headerCount = pageCount,
+            searching = searching,
             searchQuery = searchQuery,
             onSearchQuery = { searchQuery = it },
+            onActivateSearch = { searchMode = true; searchAutoEdit = true },
             scroll = pageScroll,
-            crumb = !searching,
+            panel = panel,
             searchFocus = searchFieldFocus,
             rowsFocus = rowsFocus,
-            modifier = modifier,
             searchAutoEdit = searchAutoEdit,
-            panelTop = if (group == SettingsGroup.APPEARANCE && !searching) ({ tv.own.owntv.features.settings.SettingsLivePreview() }) else null,
+            panelTop = if (group == SettingsGroup.APPEARANCE && !searching) ({ MonoAppearanceLivePreview(monoTheme) }) else null,
+            paneFocus = paneFocus,
+            onPaneFocusChange = { paneFocus = it },
+            allowBackToRail = !anyDialogOpen && !(deepReturnKey != null && selectedGroup != 0),
+            modifier = modifier,
         ) {
             when {
                 // A search page with nothing typed yet (or the text cleared) says what to do, not a blank page.
@@ -1313,7 +1412,7 @@ fun SettingsScreen(
         val at = quickPinned.indexOf(row.key)
         // Order is a property of the Quick list, so it is only offered where that list is on screen.
         // In a row's home group the only thing the menu can usefully say is whether it is pinned.
-        SettingsRowMenu(
+        MonoSettingsRowMenu(
             title = row.title,
             pinned = at >= 0,
             canMoveUp = inQuick && at > 0,
@@ -1367,6 +1466,13 @@ fun SettingsScreen(
     if (showEpgOffset) EpgOffsetRootDialog(settingsVm, epgOffset, onClose = { showEpgOffset = false })
     if (showGuideDays) GuideDaysDialog(settingsVm, guideDays, onClose = { showGuideDays = false })
     if (showTheme) ThemeDialogHost(settingsVm, themeMode, onClose = { showTheme = false })
+    if (showMonoTheme) {
+        MonoThemePickerHost(
+            selected = monoTheme,
+            onSelect = { settingsVm.setMonoTheme(it.slug) },
+            onClose = { showMonoTheme = false },
+        )
+    }
     if (showStartup) StartupDialogHost(settingsVm, startupMode, onClose = { showStartup = false }, onPickChannel = { showStartupChannelPicker = true })
     if (showStartupChannelPicker) StartupChannelPickerHost(settingsVm, startupChannel, onClose = { showStartupChannelPicker = false })
     if (showAnimations) AnimationsDialogHost(settingsVm, animationLevel, onClose = { showAnimations = false })
@@ -1833,7 +1939,7 @@ private fun vodLayoutLabelRes(layout: tv.own.owntv.core.settings.SettingsReposit
  */
 @Composable
 private fun VodLayoutPreviewBars(layout: tv.own.owntv.core.settings.SettingsRepository.VodLayout) {
-    val bar = tv.own.owntv.ui.theme.StageColors.Text.copy(alpha = 0.13f)
+    val bar = MonoThemeTokens.colors.onBackground.copy(alpha = 0.13f)
     val shape = RoundedCornerShape(4.dp)
     Row(
         modifier = Modifier.fillMaxWidth().height(30.dp),
@@ -1848,7 +1954,7 @@ private fun VodLayoutPreviewBars(layout: tv.own.owntv.core.settings.SettingsRepo
                     .clip(shape)
                     .background(
                         androidx.compose.ui.graphics.Brush.horizontalGradient(
-                            listOf(tv.own.owntv.ui.theme.stageAccent.accent.copy(alpha = 0.45f), tv.own.owntv.ui.theme.stageAccent.accent.copy(alpha = 0.28f)),
+                            listOf(MonoThemeTokens.colors.accent.copy(alpha = 0.45f), MonoThemeTokens.colors.accent.copy(alpha = 0.28f)),
                         ),
                     ),
             )
@@ -1936,20 +2042,22 @@ private fun FocusHighlightDialog(
         onDone = { hex -> if (hex != null) onPickColor(hex) },
         onDismiss = onDismiss,
     ) {
-        Column(Modifier.padding(top = 20.mpx)) {
+        Column(Modifier.padding(top = 12.dp)) {
             Box(
-                Modifier.fillMaxWidth().height(64.mpx)
-                    .background(StageColors.Ink.copy(alpha = 0.04f), RoundedCornerShape(18.mpx))
-                    .border(widthDp.dp, ring, RoundedCornerShape(18.mpx)),
+                Modifier.fillMaxWidth().height(40.dp)
+                    .background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.medium)
+                    .border(widthDp.dp, ring, MonoThemeTokens.shapes.medium),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(R.string.settings_focus_highlight_sample), style = tv.own.owntv.ui.theme.stageText(19, 700), color = tv.own.owntv.ui.theme.StageColors.Text)
+                MonoText(stringResource(R.string.settings_focus_highlight_sample), style = MonoThemeTokens.typography.label, color = MonoThemeTokens.colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Text(
-                stringResource(R.string.settings_focus_thickness).uppercase(),
-                style = tv.own.owntv.ui.theme.stageText(14, 800, androidx.compose.ui.unit.TextUnit(0.12f, androidx.compose.ui.unit.TextUnitType.Em)),
-                color = tv.own.owntv.ui.theme.StageColors.Dim,
-                modifier = Modifier.padding(top = 18.mpx, bottom = 4.mpx),
+            MonoText(
+                stringResource(R.string.settings_focus_thickness).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]),
+                style = MonoThemeTokens.typography.meta,
+                color = MonoThemeTokens.colors.onSurfaceMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
             )
             val widths = tv.own.owntv.ui.theme.FocusBorderWidthChoices
             tv.own.owntv.ui.stage.StageMenuChoice(
@@ -2120,7 +2228,7 @@ internal fun ClearHistoryDialog(
                     title = stringResource(if (all) R.string.settings_all_history else scope.labelRes),
                     onClick = { pending = scope }, danger = all,
                     modifier = if (i == 0) Modifier.focusRequester(firstFocus) else Modifier,
-                    leading = { tv.own.owntv.ui.stage.StagePopupIcon(icon, if (all) tv.own.owntv.ui.theme.StageColors.Danger else tv.own.owntv.ui.theme.StageColors.Text) },
+                    leading = { tv.own.owntv.ui.stage.StagePopupIcon(icon, if (all) MonoThemeTokens.colors.error else MonoThemeTokens.colors.onBackground) },
                 )
             }
         }
@@ -2379,21 +2487,23 @@ private fun CatchupTimeDialog(
                     contentAlignment = Alignment.Center,
                 ) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 22.mpx), verticalAlignment = Alignment.CenterVertically) {
-                        OwnTVIcon(OwnTVIcon.CHEVRON, tv.own.owntv.ui.theme.StageColors.Muted, Modifier.size(24.mpx).graphicsLayer { rotationZ = 180f })
-                        Text(
-                            utcOffsetLabel(offsetMinutes), style = tv.own.owntv.ui.theme.stageText(30, 800), color = tv.own.owntv.ui.theme.stageAccent.accent,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.weight(1f),
+                        OwnTVIcon(OwnTVIcon.CHEVRON, MonoThemeTokens.colors.onSurfaceMuted, Modifier.size(20.dp).graphicsLayer { rotationZ = 180f })
+                        MonoText(
+                            utcOffsetLabel(offsetMinutes).westernDigits(), style = MonoThemeTokens.typography.title, color = MonoThemeTokens.colors.accent,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.weight(1f),
                         )
-                        OwnTVIcon(OwnTVIcon.CHEVRON, tv.own.owntv.ui.theme.StageColors.Muted, Modifier.size(24.mpx))
+                        OwnTVIcon(OwnTVIcon.CHEVRON, MonoThemeTokens.colors.onSurfaceMuted, Modifier.size(20.dp))
                     }
                 }
             }
             // Which player takes an archive programme — "Ask" puts the choice on "Watch from start" itself.
-            Text(
-                stringResource(R.string.settings_catchup_player).uppercase(),
-                style = tv.own.owntv.ui.theme.stageText(14, 800, androidx.compose.ui.unit.TextUnit(0.12f, androidx.compose.ui.unit.TextUnitType.Em)),
-                color = tv.own.owntv.ui.theme.StageColors.Dim,
-                modifier = Modifier.padding(start = 8.mpx, top = 18.mpx, bottom = 4.mpx),
+            MonoText(
+                stringResource(R.string.settings_catchup_player).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]),
+                style = MonoThemeTokens.typography.meta,
+                color = MonoThemeTokens.colors.onSurfaceMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 4.dp),
             )
             val players = SettingsRepository.CatchupPlayer.entries
             tv.own.owntv.ui.stage.StageMenuChoice(
@@ -2590,42 +2700,16 @@ internal fun SettingsRowMenu(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
     onDismiss: () -> Unit,
-) {
-    BackHandler { onDismiss() }
-    val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { withFrameNanos { }; runCatching { first.requestFocus() } }
-    // The Stage menu (playbook 11), as every other hold-OK menu.
-    tv.own.owntv.ui.components.OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
-        Box(
-            Modifier.fillMaxSize().background(tv.own.owntv.ui.theme.StageColors.Scrim).longPressMenuGuard(),
-            contentAlignment = Alignment.Center,
-        ) {
-            tv.own.owntv.ui.stage.StageMenu(Modifier.width(520.mpx).trapAllFocusExit().focusGroup()) {
-                tv.own.owntv.ui.stage.StageMenuHeader(title = title, subtitle = null)
-                tv.own.owntv.ui.stage.StageMenuItem(
-                    stringResource(if (pinned) R.string.settings_row_menu_unpin else R.string.settings_row_menu_pin),
-                    onClick = { onPinToggle(); onDismiss() },
-                    icon = OwnTVIcon.SPARKLE,
-                    modifier = Modifier.focusRequester(first),
-                )
-                if (canMoveUp) {
-                    tv.own.owntv.ui.stage.StageMenuItem(
-                        stringResource(R.string.settings_row_menu_move_up),
-                        onClick = { onMoveUp(); onDismiss() },
-                        icon = OwnTVIcon.CHEVRON_UP,
-                    )
-                }
-                if (canMoveDown) {
-                    tv.own.owntv.ui.stage.StageMenuItem(
-                        stringResource(R.string.settings_row_menu_move_down),
-                        onClick = { onMoveDown(); onDismiss() },
-                        icon = OwnTVIcon.CHEVRON_DOWN,
-                    )
-                }
-            }
-        }
-    }
-}
+) = MonoSettingsRowMenu(
+    title = title,
+    pinned = pinned,
+    canMoveUp = canMoveUp,
+    canMoveDown = canMoveDown,
+    onPinToggle = onPinToggle,
+    onMoveUp = onMoveUp,
+    onMoveDown = onMoveDown,
+    onDismiss = onDismiss,
+)
 
 /** What a root row shows and does on its Stage page beyond its chip. */
 private class RowExtra(
@@ -2650,6 +2734,7 @@ private class RowExtra(
 @Composable
 private fun stageRowExtras(
     vm: SettingsViewModel,
+    monoTheme: MonoThemeId,
     themeMode: ThemeMode,
     uiZoomPercent: Int,
     onSetZoom: (Int) -> Unit,
@@ -2703,11 +2788,25 @@ private fun stageRowExtras(
         onSetFont(font.copy(popupSizePercent = tv.own.owntv.core.theme.PopupSizeScale.clamp(font.popupSizePercent + step * tv.own.owntv.core.theme.PopupSizeScale.STEP)))
     }
     val languages = tv.own.owntv.core.i18n.SupportedLocales.all.count { it.packaged }
-    val valueStyle = tv.own.owntv.ui.theme.stageText(18, 700)
+    val valueStyle = MonoThemeTokens.typography.label
     return mapOf(
         "tab_SOURCES" to RowExtra(
             SettingValue.Opens(playlistsKnown?.let { pluralStringResource(R.plurals.more_playlist_count, it.size, it.size) }),
             extra = { tv.own.owntv.features.settings.PlaylistSyncList(playlists) },
+        ),
+        "mono_theme" to RowExtra(
+            SettingValue.Custom {
+                MonoThemePaletteDots(MonoThemePreviews.of(monoTheme))
+                MonoText(
+                    stringResource(monoThemeLabelRes(monoTheme)),
+                    style = valueStyle,
+                    color = MonoThemeTokens.colors.accent,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 6.dp),
+                )
+            },
+            onStep = { step -> vm.setMonoTheme(MonoThemePreviews.step(monoTheme, step).slug) },
         ),
         "theme" to RowExtra(
             SettingValue.Segmented(themeNames, themes.indexOf(themeMode)),
@@ -2717,7 +2816,7 @@ private fun stageRowExtras(
         "accent" to RowExtra(
             SettingValue.Custom {
                 AccentSwatches(presetColors, current)
-                Text(hex, style = valueStyle, color = current, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 6.mpx))
+                MonoText(hex, style = valueStyle, color = current, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 6.dp))
             },
             onStep = accentStep,
             hints = listOf(
@@ -2728,9 +2827,9 @@ private fun stageRowExtras(
             ),
         ),
         "focus_highlight" to RowExtra(SettingValue.Custom {
-            Box(Modifier.size(22.mpx).background(focusColor, androidx.compose.foundation.shape.CircleShape))
-            Text(focusWidthLabel(focusWidth), style = valueStyle, color = current, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            OwnTVIcon(OwnTVIcon.CHEVRON, tv.own.owntv.ui.theme.StageColors.Muted, Modifier.size(20.mpx))
+            Box(Modifier.size(16.dp).background(focusColor, androidx.compose.foundation.shape.CircleShape))
+            MonoText(focusWidthLabel(focusWidth), style = valueStyle, color = current, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            OwnTVIcon(OwnTVIcon.CHEVRON, MonoThemeTokens.colors.onSurfaceMuted, Modifier.size(16.dp))
         }),
         "tab_GLASS_EFFECT" to RowExtra(SettingValue.Opens(glassBackgroundSummary(vm.backgroundConfig.collectAsStateWithLifecycle().value, glass))),
         "fonts" to RowExtra(SettingValue.Opens(fontFamilyLabel(font.mainFamily) + sep + stringResource(R.string.common_percent, font.sizePercent))),
@@ -2803,10 +2902,10 @@ private fun serviceRowExtras(vm: SettingsViewModel): Map<String, RowExtra> {
     val dns by vm.dnsConfig.collectAsStateWithLifecycle()
     val on = stringResource(R.string.common_on)
     val off = stringResource(R.string.common_off)
-    val small = tv.own.owntv.ui.theme.stageText(17, 600)
-    @Composable fun line(label: String, value: String) = Row(Modifier.padding(top = 10.mpx)) {
-        Text(label, style = small, color = tv.own.owntv.ui.theme.StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        Text(value, style = small, color = tv.own.owntv.ui.theme.StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    val small = MonoThemeTokens.typography.meta
+    @Composable fun line(label: String, value: String) = Row(Modifier.padding(top = 6.dp)) {
+        MonoText(label, style = small, color = MonoThemeTokens.colors.onSurfaceMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        MonoText(value.westernDigits(), style = small, color = MonoThemeTokens.colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
     val signedIn = os as? tv.own.owntv.features.settings.OpenSubtitlesViewModel.UiState.SignedIn
     val dnsHost = dns.dohUrl.ifBlank { dns.host }.removePrefix("https://").substringBefore('/')
@@ -2814,15 +2913,14 @@ private fun serviceRowExtras(vm: SettingsViewModel): Map<String, RowExtra> {
         "tab_EPG" to RowExtra(
             SettingValue.Opens(pluralStringResource(R.plurals.settings_epg_feed_count, feeds.size, feeds.size)),
             extra = {
-                // As Playlists draws its list: the name in bold, when it last synced in small muted type.
-                Column(Modifier.padding(top = 18.mpx), verticalArrangement = Arrangement.spacedBy(10.mpx)) {
+                Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     feeds.forEach { f ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(f.name, style = tv.own.owntv.ui.theme.stageText(18, 700), color = tv.own.owntv.ui.theme.StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            MonoText(f.name, style = MonoThemeTokens.typography.label, color = MonoThemeTokens.colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                             f.lastSyncAt?.let {
-                                Text(
-                                    stringResource(R.string.settings_synced_at, tv.own.owntv.features.downloads.recordingWhen(it)),
-                                    style = tv.own.owntv.ui.theme.stageText(15, 500), color = tv.own.owntv.ui.theme.StageColors.Muted,
+                                MonoText(
+                                    stringResource(R.string.settings_synced_at, tv.own.owntv.features.downloads.recordingWhen(it)).westernDigits(),
+                                    style = MonoThemeTokens.typography.meta, color = MonoThemeTokens.colors.onSurfaceMuted,
                                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
                             }
@@ -2838,14 +2936,14 @@ private fun serviceRowExtras(vm: SettingsViewModel): Map<String, RowExtra> {
                 tv.own.owntv.core.metadata.MetadataConfig.Tier.OWN_KEY -> stringResource(R.string.settings_tier_key)
             }),
             extra = {
-                if (mode.enrich) Column(Modifier.padding(top = 8.mpx)) {
+                if (mode.enrich) Column(Modifier.padding(top = 6.dp)) {
                     line(stringResource(R.string.settings_metadata_connection), stringResource(when (tier) {
                         tv.own.owntv.core.metadata.MetadataConfig.Tier.DISABLED -> R.string.common_off
                         tv.own.owntv.core.metadata.MetadataConfig.Tier.BUILT_IN -> R.string.settings_tier_built_in
                         tv.own.owntv.core.metadata.MetadataConfig.Tier.OWN_KEY -> R.string.settings_tier_key
                     }))
                     if (tier == tv.own.owntv.core.metadata.MetadataConfig.Tier.DISABLED) {
-                        Text(stringResource(R.string.settings_metadata_key_hint), style = small, color = tv.own.owntv.ui.theme.StageColors.Muted, modifier = Modifier.padding(top = 10.mpx))
+                        MonoText(stringResource(R.string.settings_metadata_key_hint), style = small, color = MonoThemeTokens.colors.onSurfaceMuted, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
                     }
                 }
             },

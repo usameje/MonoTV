@@ -610,11 +610,8 @@
 2	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsHelpTable.kt	vp_zoom
 1	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsLivePreview.kt	w780
 1	empty	app/src/main/java/tv/own/owntv/features/settings/SettingsPickerDialogs.kt	\0
-5	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	·
-1	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	▲ ▼
-2	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	▶
-3	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	◀ ▶
+4	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	\0
+2	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	◀ ▶
 34	empty	app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt	FIT
 1	log	app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt	Metadata cache wipe after language change failed: ${it.message}
@@ -704,6 +701,18 @@
 1	technical	app/src/main/java/tv/own/owntv/features/settings/lock/SettingsLockRows.kt	first
 1	technical	app/src/main/java/tv/own/owntv/features/settings/lock/SettingsLockRows.kt	settings_lock
 1	technical	app/src/main/java/tv/own/owntv/features/settings/lock/SettingsLockRows.kt	settings_lock_menus
+1	compiler	app/src/main/java/tv/own/owntv/features/settings/mono/MonoAppearanceThemePicker.kt	UNCHECKED_CAST
+1	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoAppearanceThemePicker.kt	m
+1	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoAppearanceThemePicker.kt	mono_theme_option
+1	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoAppearanceThemePicker.kt	play
+1	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoAppearanceThemePicker.kt	▲ ▼
+1	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoSettingsLayout.kt	settings_group
+1	empty	app/src/main/java/tv/own/owntv/features/settings/mono/MonoSettingsPanel.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoSettingsPanel.kt	panel_choice
+1	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoSettingsPanel.kt	▲ ▼
+1	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoSettingsPanel.kt	◀ ▶
+1	empty	app/src/main/java/tv/own/owntv/features/settings/mono/MonoSettingsPrimitives.kt	\0
+2	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoSettingsPrimitives.kt	▶
 1	empty	app/src/main/java/tv/own/owntv/features/setup/AddSourceChooserScreen.kt	\0
 16	empty	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	\0
 2	file-path	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	/
@@ -792,6 +801,7 @@
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	jpg
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	live_layout
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	live_opens_in
+3	preference-key	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	mono_theme
 1	protocol	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	mpv
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	navigation
 2	protocol	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	online_covers
