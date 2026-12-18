@@ -197,6 +197,7 @@ class MetadataRepository(
     /** Resolve a provider movie against the exact TMDB id already confirmed by Trending. */
     suspend fun resolveKnownMovie(movie: MovieEntity, tmdbId: Int): MetadataCacheEntity? {
         if (!settings.metadataConfig().enabled) return null
+        healNegativeMatchesOnce()
         val localKey = movieLocalKey(movie)
         val matchKey = maturityMatchKey(localKey, currentProfileAllowsAdult())
         val lang = currentLang()
@@ -214,6 +215,7 @@ class MetadataRepository(
         tmdbId: Int,
     ): MetadataCacheEntity? {
         if (!settings.metadataConfig().enabled) return null
+        healNegativeMatchesOnce()
         val localKey = seriesLocalKey(series)
         val matchKey = maturityMatchKey(localKey, currentProfileAllowsAdult())
         val lang = currentLang()
@@ -236,10 +238,12 @@ class MetadataRepository(
         // show already has them. IPTV catalogs list the same show in several categories routinely, and
         // without this each duplicate paid for an identical download. Still bypassed for a row that is
         // not usable, so the legacy-cast refresh keeps working.
-        if (!force) dao.getCache(tvCacheKey(tmdbId, lang))?.let {
-            if (now - it.updatedAt < POSITIVE_TTL_MS && it.isUsable()) return it
+        val existing = dao.getCache(tvCacheKey(tmdbId, lang))
+        if (!force && existing != null && now - existing.updatedAt < POSITIVE_TTL_MS && existing.isUsable()) {
+            return existing
         }
-        val details = provider.tvDetails(tmdbId)
+        val originalLangHint = fallback?.originalLanguage ?: existing?.originalLanguage
+        val details = provider.tvDetails(tmdbId, originalLangHint)
         val entity = when {
             details != null -> MetadataCacheEntity(
                 key = tvCacheKey(tmdbId, lang), tmdbId = tmdbId, imdbId = details.imdbId, type = TYPE_TV,
@@ -258,9 +262,10 @@ class MetadataRepository(
                 key = tvCacheKey(tmdbId, lang), tmdbId = tmdbId, imdbId = null, type = TYPE_TV,
                 title = fallback.title, year = fallback.year, overview = fallback.overview,
                 posterPath = fallback.posterPath, backdropPath = null, rating = null,
-                genresJson = null, castJson = null, trailerKey = null, logoPath = null, updatedAt = now,
+                genresJson = null, castJson = null, trailerKey = null, logoPath = null,
+                originalLanguage = fallback.originalLanguage, updatedAt = now,
             )
-            else -> return dao.getCache(tvCacheKey(tmdbId, lang))
+            else -> return existing
         }
         dao.upsertCache(entity)
         return entity
@@ -535,6 +540,10 @@ class MetadataRepository(
                 dao.clearNegativeMatches()
                 settings.setMetadataMatchHealVersion(MATCH_HEURISTICS_VERSION)
             }
+            if (settings.metadataLogoHealVersion() < LOGO_HEAL_VERSION) {
+                dao.clearNonEnglishMissingLogoCache()
+                settings.setMetadataLogoHealVersion(LOGO_HEAL_VERSION)
+            }
         }.onSuccess { healNeeded.set(false) }
             .onFailure { Log.w(TAG, "negative-match heal failed: ${it.message}") }
     }
@@ -704,10 +713,12 @@ class MetadataRepository(
     ): MetadataCacheEntity? {
         val now = System.currentTimeMillis()
         // Same as fetchAndCacheTv: two local entries for one film share its TMDB details.
-        if (!force) dao.getCache(cacheKey(tmdbId, lang))?.let {
-            if (now - it.updatedAt < POSITIVE_TTL_MS && it.isUsable()) return it
+        val existing = dao.getCache(cacheKey(tmdbId, lang))
+        if (!force && existing != null && now - existing.updatedAt < POSITIVE_TTL_MS && existing.isUsable()) {
+            return existing
         }
-        val details = provider.movieDetails(tmdbId)
+        val originalLangHint = fallback?.originalLanguage ?: existing?.originalLanguage
+        val details = provider.movieDetails(tmdbId, originalLangHint)
         val entity = when {
             details != null -> MetadataCacheEntity(
                 key = cacheKey(tmdbId, lang),
@@ -731,9 +742,10 @@ class MetadataRepository(
                 key = cacheKey(tmdbId, lang), tmdbId = tmdbId, imdbId = null, type = TYPE_MOVIE,
                 title = fallback.title, year = fallback.year, overview = fallback.overview,
                 posterPath = fallback.posterPath, backdropPath = null, rating = null,
-                genresJson = null, castJson = null, trailerKey = null, logoPath = null, updatedAt = now,
+                genresJson = null, castJson = null, trailerKey = null, logoPath = null,
+                originalLanguage = fallback.originalLanguage, updatedAt = now,
             )
-            else -> return dao.getCache(cacheKey(tmdbId, lang)) // nothing to write; return existing if any
+            else -> return existing // nothing to write; return existing if any
         }
         dao.upsertCache(entity)
         return entity
@@ -769,6 +781,7 @@ class MetadataRepository(
          * 6 = Task 24b-fix-3: mixed-script (bilingual) TMDB retry fallback, so prior bilingual misses retry.
          */
         private const val MATCH_HEURISTICS_VERSION = 6
+        private const val LOGO_HEAL_VERSION = 1
 
         internal suspend fun resolveColonPrefixes(
             sourceId: Long,

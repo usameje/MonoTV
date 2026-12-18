@@ -68,6 +68,18 @@ interface MetadataDao {
     @Query("DELETE FROM metadata_match WHERE tmdbId IS NULL")
     suspend fun clearNegativeMatches()
 
+    /**
+     * Drop cached movie/show rows that currently lack a logo and are not known to be English, so
+     * non-English titles resolved before `original_language` logo fallback re-fetch once lazily.
+     */
+    @Query(
+        "DELETE FROM metadata_cache " +
+            "WHERE type IN ('movie', 'tv') " +
+            "AND logoPath IS NULL " +
+            "AND (originalLanguage IS NULL OR LOWER(originalLanguage) != 'en')"
+    )
+    suspend fun clearNonEnglishMissingLogoCache()
+
     // --- bounded eviction: both tables grow unbounded as the user browses a ~220k-item
     //     catalog. TTL delete rides the existing Index("updatedAt"); rows re-fetch on next focus.
     //     Run off the cold-start path (after a sync completes — ImportFinalizer.finalize). ---
