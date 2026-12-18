@@ -278,6 +278,216 @@ class TmdbProviderTest {
         assertFalse(backoff.isPaused(TmdbBackoff.Source.BUILT_IN))
     }
 
+    @Test
+    fun detailsUrl_includesOriginalLanguageInImageLanguageOnlyAndDeduplicates() {
+        assertEquals(
+            "https://worker.example/3/movie/101" +
+                "?append_to_response=credits,external_ids,videos,images,translations" +
+                "&include_image_language=ar,en,tr,null" +
+                "&include_video_language=ar,en,null" +
+                "&language=ar",
+            TmdbProvider.buildDetailsUrl(
+                baseUrl = "https://worker.example/",
+                apiKey = null,
+                language = "ar",
+                type = MetadataType.MOVIE,
+                tmdbId = 101,
+                originalLanguage = "tr",
+            ),
+        )
+
+        assertEquals(
+            "https://worker.example/3/movie/101" +
+                "?append_to_response=credits,external_ids,videos,images" +
+                "&include_image_language=en,tr,null" +
+                "&include_video_language=en,null" +
+                "&language=en-US",
+            TmdbProvider.buildDetailsUrl(
+                baseUrl = "https://worker.example",
+                apiKey = null,
+                language = "en-US",
+                type = MetadataType.MOVIE,
+                tmdbId = 101,
+                originalLanguage = "tr",
+            ),
+        )
+
+        assertEquals(
+            "https://worker.example/3/tv/202" +
+                "?append_to_response=credits,external_ids,videos,images" +
+                "&include_image_language=en,ko,null" +
+                "&include_video_language=en,null",
+            TmdbProvider.buildDetailsUrl(
+                baseUrl = "https://worker.example",
+                apiKey = null,
+                language = "",
+                type = MetadataType.TV,
+                tmdbId = 202,
+                originalLanguage = "ko",
+            ),
+        )
+
+        assertEquals(
+            "https://worker.example/3/movie/101" +
+                "?append_to_response=credits,external_ids,videos,images,translations" +
+                "&include_image_language=tr,en,null" +
+                "&include_video_language=tr,en,null" +
+                "&language=tr-TR",
+            TmdbProvider.buildDetailsUrl(
+                baseUrl = "https://worker.example",
+                apiKey = null,
+                language = "tr-TR",
+                type = MetadataType.MOVIE,
+                tmdbId = 101,
+                originalLanguage = "tr",
+            ),
+        )
+    }
+
+    @Test
+    fun buildImagesUrl_formatsMovieAndTvWithOptionalKey() {
+        assertEquals(
+            "https://worker.example/3/movie/101/images?include_image_language=tr",
+            TmdbProvider.buildImagesUrl("https://worker.example/", null, MetadataType.MOVIE, 101, "tr"),
+        )
+        assertEquals(
+            "https://api.themoviedb.org/3/tv/202/images?include_image_language=ko&api_key=a%2Bb",
+            TmdbProvider.buildImagesUrl(TmdbProvider.TMDB_DIRECT_BASE, "a+b", MetadataType.TV, 202, "ko"),
+        )
+    }
+
+    @Test
+    fun parseResults_capturesOriginalLanguage() {
+        val body = JSONObject().put(
+            "results",
+            JSONArray()
+                .put(
+                    JSONObject()
+                        .put("id", 11)
+                        .put("title", "Mortal World 2")
+                        .put("original_title", "Ölümlü Dünya 2")
+                        .put("original_language", "tr")
+                        .put("release_date", "2023-12-01"),
+                )
+                .put(
+                    JSONObject()
+                        .put("id", 12)
+                        .put("name", "Untitled")
+                        .put("original_language", JSONObject.NULL),
+                ),
+        ).toString()
+
+        val movies = TmdbProvider.parseResults(MetadataType.MOVIE, body, includeAdult = false)
+        assertEquals(2, movies.size)
+        assertEquals("tr", movies[0].originalLanguage)
+        assertNull(movies[1].originalLanguage)
+    }
+
+    @Test
+    fun parseDetails_picksOriginalLanguageLogoAndKeepsTextlessBackdrop() {
+        val movieBody = JSONObject()
+            .put("id", 101)
+            .put("title", "Ölümlü Dünya 2")
+            .put("original_language", "tr")
+            .put("backdrop_path", "/tr_titled_backdrop.jpg")
+            .put(
+                "images",
+                JSONObject()
+                    .put(
+                        "logos",
+                        JSONArray()
+                            .put(imageObj("/ru_logo.png", "ru", vote = 9.5, width = 1200))
+                            .put(imageObj("/tr_logo.png", "tr", vote = 5.0, width = 800)),
+                    )
+                    .put(
+                        "backdrops",
+                        JSONArray()
+                            .put(imageObj("/tr_titled_backdrop.jpg", "tr", vote = 9.5, width = 1920))
+                            .put(imageObj("/textless_backdrop.jpg", JSONObject.NULL, vote = 4.0, width = 1280)),
+                    ),
+            )
+            .toString()
+
+        val movieDetails = TmdbProvider.parseMovieDetails(movieBody, "en")!!
+        assertEquals("/tr_logo.png", movieDetails.logoPath)
+        assertEquals("/textless_backdrop.jpg", movieDetails.backdropPath)
+        assertEquals("tr", movieDetails.originalLanguage)
+
+        val tvBody = JSONObject()
+            .put("id", 202)
+            .put("name", "Korean Show")
+            .put("original_language", "ko")
+            .put(
+                "images",
+                JSONObject().put(
+                    "logos",
+                    JSONArray()
+                        .put(imageObj("/ru_logo.png", "ru", vote = 9.0, width = 1200))
+                        .put(imageObj("/ko_logo.png", "ko", vote = 5.0, width = 800))
+                        .put(imageObj("/en_logo.png", "en", vote = 4.0, width = 700)),
+                ),
+            )
+            .toString()
+
+        assertEquals("/en_logo.png", TmdbProvider.parseTvDetails(tvBody, "ar")!!.logoPath)
+
+        val tvRuOnlyBody = JSONObject()
+            .put("id", 203)
+            .put("name", "Unknown Logo")
+            .put("original_language", "ko")
+            .put(
+                "images",
+                JSONObject().put(
+                    "logos",
+                    JSONArray().put(imageObj("/ru_logo.png", "ru", vote = 9.0, width = 1200)),
+                ),
+            )
+            .toString()
+
+        assertNull(TmdbProvider.parseTvDetails(tvRuOnlyBody, "ar")!!.logoPath)
+    }
+
+    @Test
+    fun needsOriginalLanguageLogoFetch_checksAllGuardsAndParsesImagesPayload() {
+        fun sampleDetails(logoPath: String?, originalLanguage: String?) = MovieDetails(
+            tmdbId = 101,
+            imdbId = null,
+            title = "Sample",
+            year = 2024,
+            overview = null,
+            posterPath = null,
+            backdropPath = null,
+            rating = null,
+            genres = emptyList(),
+            cast = emptyList(),
+            trailerKey = null,
+            logoPath = logoPath,
+            originalLanguage = originalLanguage,
+        )
+
+        assertTrue(TmdbProvider.needsOriginalLanguageLogoFetch(null, "en-US", sampleDetails(null, "tr")))
+        assertFalse(TmdbProvider.needsOriginalLanguageLogoFetch(null, "en-US", sampleDetails("/en.png", "tr")))
+        assertFalse(TmdbProvider.needsOriginalLanguageLogoFetch(null, "en-US", sampleDetails(null, "en")))
+        assertFalse(TmdbProvider.needsOriginalLanguageLogoFetch(null, "tr-TR", sampleDetails(null, "tr")))
+        assertFalse(TmdbProvider.needsOriginalLanguageLogoFetch("tr", "en-US", sampleDetails(null, "tr")))
+        assertFalse(TmdbProvider.needsOriginalLanguageLogoFetch(null, "en-US", sampleDetails(null, "xx")))
+
+        val imagesJson = JSONObject().put(
+            "logos",
+            JSONArray()
+                .put(imageObj("/ru.png", "ru", vote = 9.0, width = 1000))
+                .put(imageObj("/tr.png", "tr", vote = 5.0, width = 800)),
+        ).toString()
+        assertEquals("/tr.png", TmdbProvider.parseLogoPathFromImagesPayload(imagesJson, "en", "tr"))
+    }
+
+    private fun imageObj(path: String, lang: Any?, vote: Double, width: Int): JSONObject =
+        JSONObject()
+            .put("file_path", path)
+            .put("iso_639_1", lang ?: JSONObject.NULL)
+            .put("vote_average", vote)
+            .put("width", width)
+
     private fun detailsJson(
         id: Int,
         isTv: Boolean,

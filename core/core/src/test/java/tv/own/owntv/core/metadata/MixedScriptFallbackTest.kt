@@ -39,8 +39,8 @@ class MixedScriptFallbackTest {
             return onSearch(MetadataType.TV, title, languageOverride)
         }
 
-        override suspend fun movieDetails(tmdbId: Int): MovieDetails? = null
-        override suspend fun tvDetails(tmdbId: Int): MovieDetails? = null
+        override suspend fun movieDetails(tmdbId: Int, originalLanguage: String?): MovieDetails? = null
+        override suspend fun tvDetails(tmdbId: Int, originalLanguage: String?): MovieDetails? = null
         override suspend fun tvSeasonBundle(tvId: Int, seasons: List<Int>): List<SeasonEpisode>? = null
     }
 

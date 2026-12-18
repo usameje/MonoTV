@@ -32,6 +32,8 @@ data class MetadataSearchResult(
     val posterPath: String?,
     /** TMDB popularity — used as a tiebreak when several titles match. */
     val popularity: Double,
+    /** TMDB `original_language` (ISO 639-1, e.g. "tr"), used to request native title logos. */
+    val originalLanguage: String? = null,
 )
 
 /**
@@ -236,10 +238,10 @@ interface MetadataProvider {
     ): List<MetadataSearchResult>?
 
     /** Full details for a resolved movie id; null on network/parse failure. */
-    suspend fun movieDetails(tmdbId: Int): MovieDetails?
+    suspend fun movieDetails(tmdbId: Int, originalLanguage: String? = null): MovieDetails?
 
     /** Full details for a resolved TV show id (reuses [MovieDetails]: title=name, year=first air); null on failure. */
-    suspend fun tvDetails(tmdbId: Int): MovieDetails?
+    suspend fun tvDetails(tmdbId: Int, originalLanguage: String? = null): MovieDetails?
 
     /** Per-episode details for a resolved show; null on failure or if that episode isn't on TMDB. */
     /**
