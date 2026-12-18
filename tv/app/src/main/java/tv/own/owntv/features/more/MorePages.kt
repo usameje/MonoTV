@@ -2,19 +2,16 @@ package tv.own.owntv.features.more
 
 import tv.own.owntv.ui.theme.stageTone
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,21 +19,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -47,25 +39,14 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.em
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.koin.compose.koinInject
-import tv.own.owntv.BuildConfig
 import tv.own.owntv.R
-import tv.own.owntv.core.i18n.SupportedLocales
 import tv.own.owntv.core.model.MediaType
-import tv.own.owntv.core.update.UpdateManager
 import tv.own.owntv.features.downloads.recordingWhen
 import tv.own.owntv.features.home.ChannelPlate
 import tv.own.owntv.features.home.OnNowCard
@@ -73,17 +54,9 @@ import tv.own.owntv.features.home.timeLeftText
 import tv.own.owntv.features.shell.LibraryItem
 import tv.own.owntv.features.shell.restoreIndex
 import tv.own.owntv.features.shell.components.ClearHistoryDialog
-import tv.own.owntv.features.shell.components.GITHUB_REPO
-import tv.own.owntv.features.shell.components.playbackDisplayName
-import tv.own.owntv.features.update.UpdateDialog
-import tv.own.owntv.player.PlaybackErrorLog
-import tv.own.owntv.player.displayText
-import tv.own.owntv.ui.components.BrandMark
 import tv.own.owntv.ui.components.MoveOrderOverlay
-import tv.own.owntv.ui.components.Wordmark
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
-import tv.own.owntv.ui.components.displayText
 import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.stage.StageFocus
@@ -94,7 +67,6 @@ import tv.own.owntv.ui.stage.StagePoster
 import tv.own.owntv.ui.stage.StageProgress
 import tv.own.owntv.ui.stage.StageSegmented
 import tv.own.owntv.ui.stage.StageSurface
-import tv.own.owntv.ui.stage.StageTile
 import tv.own.owntv.ui.stage.StageTool
 import tv.own.owntv.ui.stage.stageFocusLook
 import tv.own.owntv.ui.theme.StageColors
@@ -102,10 +74,8 @@ import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
-import tv.own.owntv.ui.format.formatBestDateTime
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import tv.own.owntv.features.home.durationText
 
 // ---------------------------------------------------------------------------------------------
 // Shared parts
@@ -208,82 +178,6 @@ private fun EmptyNote(title: String, body: String? = null) {
 /** "Live TV 2" — a segment's name and its count. */
 @Composable
 private fun counted(nameRes: Int, n: Int) = stringResource(nameRes) + " " + n
-
-// ---------------------------------------------------------------------------------------------
-// Settings: Search and the twelve group cards
-// ---------------------------------------------------------------------------------------------
-
-/**
- * The twelve Settings groups, in the order of `SettingsGroup`: a card's index is the group it opens.
- */
-private data class SettingsGroupCard(val icon: OwnTVIcon, val nameRes: Int, val summaryRes: Int, val count: Int?)
-
-private val SettingsCards = listOf(
-    SettingsGroupCard(OwnTVIcon.SPARKLE, R.string.settings_group_quick, R.string.settings_group_summary_quick, null),
-    SettingsGroupCard(OwnTVIcon.PERSON, R.string.settings_group_profile, R.string.settings_card_profile, 3),
-    SettingsGroupCard(OwnTVIcon.LIST, R.string.settings_group_sources, R.string.settings_card_sources, 8),
-    SettingsGroupCard(OwnTVIcon.PALETTE, R.string.settings_group_appearance, R.string.settings_card_appearance, 10),
-    SettingsGroupCard(OwnTVIcon.GRID, R.string.settings_group_layout, R.string.settings_card_layout, 10),
-    SettingsGroupCard(OwnTVIcon.MOVIES, R.string.settings_group_content_metadata, R.string.settings_card_content, 4),
-    SettingsGroupCard(OwnTVIcon.PLAY_CIRCLE, R.string.settings_vp_cat_player, R.string.settings_card_player, 10),
-    SettingsGroupCard(OwnTVIcon.EXPAND, R.string.settings_vp_cat_picture, R.string.settings_card_picture, 9),
-    SettingsGroupCard(OwnTVIcon.HEADPHONES, R.string.settings_group_sound_subtitles, R.string.settings_card_sound, 12),
-    SettingsGroupCard(OwnTVIcon.LIVE_TV, R.string.settings_live_tv, R.string.settings_card_live, 12),
-    SettingsGroupCard(OwnTVIcon.REC, R.string.settings_group_watching_recording, R.string.settings_card_watching, 13),
-    SettingsGroupCard(OwnTVIcon.INFO, R.string.settings_group_app, R.string.settings_card_app, 10),
-)
-
-/** The card last opened, so Back from its group lands on it again rather than on the search field. */
-private var lastOpenedCard: Int? = null
-
-@Composable
-internal fun SettingsPage(entry: FocusRequester, pinned: Int, onOpenGroup: (Int) -> Unit, onSearch: () -> Unit) {
-    val back = lastOpenedCard
-    val profiles = tv.own.owntv.features.settings.profileCount()
-    Column(Modifier.fillMaxSize().focusGroup()) {
-        PageHead(stringResource(R.string.common_nav_settings)) {
-            Spacer(Modifier.weight(1f))
-            Text(stringResource(R.string.more_settings_pin_hint), style = stageText(17, 500), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        StageSurface(
-            onClick = { lastOpenedCard = null; onSearch() }, radius = 18.mpx,
-            modifier = Modifier.padding(top = 26.mpx).fillMaxWidth().height(60.mpx).then(if (back == null) Modifier.focusRequester(entry) else Modifier),
-            focusStyle = StageFocus.FX,
-            idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(18.mpx)),
-        ) { focused ->
-            Row(Modifier.padding(horizontal = 20.mpx), horizontalArrangement = Arrangement.spacedBy(14.mpx), verticalAlignment = Alignment.CenterVertically) {
-                OwnTVIcon(OwnTVIcon.SEARCH, if (focused) StageColors.Text else StageColors.Dim, Modifier.size(19.mpx))
-                Text(stringResource(R.string.more_settings_search), style = stageText(19, 500), color = if (focused) StageColors.Text else StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        Column(Modifier.padding(top = 22.mpx), verticalArrangement = Arrangement.spacedBy(20.mpx)) {
-            SettingsCards.chunked(3).forEach { row ->
-                // 150 at the default font; a larger app font grows the row rather than cutting the
-                // summary, and the row's cards keep one height.
-                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(20.mpx)) {
-                    row.forEach { card ->
-                        val index = SettingsCards.indexOf(card)
-                        StageTile(
-                            modifier = Modifier.weight(1f).heightIn(min = 150.mpx).fillMaxHeight().then(if (index == back) Modifier.focusRequester(entry) else Modifier),
-                            onClick = { lastOpenedCard = index; onOpenGroup(index) },
-                            padding = 0.mpx,
-                        ) { focused ->
-                            Column(Modifier.padding(horizontal = 26.mpx, vertical = 24.mpx)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    OwnTVIcon(card.icon, if (focused) StageColors.Text else StageColors.Muted, Modifier.size(28.mpx))
-                                    Spacer(Modifier.weight(1f))
-                                    Text((if (index == 1) profiles else card.count ?: pinned).toString(), style = stageText(17, 700), color = StageColors.Dim)
-                                }
-                                Text(stringResource(card.nameRes), style = stageText(24, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 14.mpx))
-                                Text(stringResource(card.summaryRes), style = stageText(16, 500), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.mpx))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
 
 // ---------------------------------------------------------------------------------------------
 // Favourites
@@ -592,172 +486,5 @@ internal fun HistoryPage(
     }
     if (showClear) {
         ClearHistoryDialog(onClear = { t -> onClearHistory(t); showClear = false }, onDismiss = { showClear = false })
-    }
-}
-
-// ---------------------------------------------------------------------------------------------
-// Error log
-// ---------------------------------------------------------------------------------------------
-
-@Composable
-internal fun ErrorLogPage(setEntry: (() -> Boolean) -> Unit, onCountChanged: () -> Unit) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var refresh by remember { mutableIntStateOf(0) }
-    var exportPath by remember { mutableStateOf<String?>(null) }
-    var exportFailed by remember { mutableStateOf(false) }
-    val entries by produceState<List<PlaybackErrorLog.Entry>?>(initialValue = null, refresh) {
-        value = withContext(Dispatchers.IO) { PlaybackErrorLog.read(context) }
-    }
-    val exportFocus = remember { FocusRequester() }
-    val firstRow = remember { FocusRequester() }
-    val sep = stringResource(R.string.content_epg_bits_separator)
-
-    Column(Modifier.fillMaxSize().focusGroup()) {
-        PageHead(stringResource(R.string.settings_playback_error_log)) {
-            Text((entries?.size ?: 0).toString(), style = stageText(22, 700), color = StageColors.Muted)
-            Spacer(Modifier.weight(1f))
-            // Export also carries the live diagnostics ring, so it stays even when the list is empty.
-            StageTool(stringResource(R.string.settings_export), boxed = true, icon = OwnTVIcon.DOWNLOADS, modifier = Modifier.focusRequester(exportFocus), onClick = {
-                scope.launch {
-                    val path = withContext(Dispatchers.IO) { PlaybackErrorLog.export(context) }
-                    exportPath = path
-                    exportFailed = path == null
-                }
-            })
-            if (!entries.isNullOrEmpty()) StageTool(stringResource(R.string.settings_clear_log), icon = OwnTVIcon.TRASH, danger = true, onClick = {
-                PlaybackErrorLog.clear(context)
-                exportPath = null
-                exportFailed = false
-                refresh++
-                onCountChanged()
-                runCatching { exportFocus.requestFocus() }
-            })
-        }
-        androidx.compose.runtime.SideEffect { setEntry { runCatching { (if (entries.isNullOrEmpty()) exportFocus else firstRow).requestFocus() }.getOrDefault(false) } }
-        Text(stringResource(R.string.settings_playback_error_description_full), style = stageText(17, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 10.mpx))
-        exportPath?.let { Text(stringResource(R.string.settings_backup_saved_to, it), style = stageText(16, 500), color = stageAccent.accent, modifier = Modifier.padding(top = 8.mpx)) }
-        if (exportFailed) Text(stringResource(R.string.settings_backup_export_error), style = stageText(16, 500), color = StageColors.Danger, modifier = Modifier.padding(top = 8.mpx))
-        val list = entries
-        when {
-            list == null -> Unit
-            list.isEmpty() -> EmptyNote(stringResource(R.string.settings_no_playback_errors))
-            else -> LazyColumn(Modifier.padding(top = 22.mpx).fillMaxSize(), contentPadding = PaddingValues(bottom = 40.mpx)) {
-                itemsIndexed(list) { i, e ->
-                    val kind = when (e.kind) {
-                        PlaybackErrorLog.Kind.ERROR -> stringResource(R.string.settings_playback_kind_error) to StageColors.Danger
-                        PlaybackErrorLog.Kind.EVENT -> stringResource(R.string.settings_playback_kind_event) to StageColors.TagText
-                        PlaybackErrorLog.Kind.REPORT -> stringResource(R.string.settings_playback_kind_report) to StageColors.Warn
-                    }
-                    StageActionRow(
-                        height = 96.mpx,
-                        focus = if (i == 0) firstRow else null,
-                        onClick = {},
-                        titleSize = 21,
-                        leading = {
-                            Text(
-                                kind.first.uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]),
-                                style = stageText(13, 800, 0.05.em), color = kind.second, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.widthIn(min = 72.mpx)
-                                    .background(if (kind.second == StageColors.TagText) StageColors.Ink.copy(alpha = 0.08f) else kind.second.copy(alpha = 0.16f), RoundedCornerShape(6.mpx))
-                                    .padding(horizontal = 7.mpx, vertical = 3.mpx),
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            )
-                        },
-                        title = e.reason?.displayText() ?: e.legacyReason ?: e.engine.playbackDisplayName(),
-                        line = listOfNotNull(
-                            e.engine.playbackDisplayName(),
-                            stringResource(if (e.live) R.string.settings_live else R.string.settings_vod),
-                            e.mediaSpec()?.displayText() ?: e.spec,
-                        ).joinToString(sep),
-                        trailing = { Text(formatBestDateTime(context, "dMMM", e.atMs), style = stageText(17, 500), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        extra = { focused ->
-                            if (focused) {
-                                e.raw?.let { Text(it, style = stageText(15, 500), color = StageColors.Dim, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.mpx)) }
-                                Text(stringResource(R.string.settings_device_details, e.model, e.android), style = stageText(15, 500), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.mpx))
-                            }
-                        },
-                    )
-                }
-            }
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------------------------
-// About
-// ---------------------------------------------------------------------------------------------
-
-@Composable
-internal fun AboutPage(vm: MoreCountsViewModel, entry: FocusRequester, onOpenLanguage: () -> Unit) {
-    val context = LocalContext.current
-    val manager: UpdateManager = koinInject()
-    val updateState by manager.state.collectAsStateWithLifecycle()
-    val checkedAt by vm.lastUpdateCheckAt.collectAsStateWithLifecycle()
-    var showUpdate by remember { mutableStateOf(false) }
-    val updateFocus = remember { FocusRequester() }
-    var updateWasOpen by remember { mutableStateOf(false) }
-    LaunchedEffect(showUpdate) { if (showUpdate) updateWasOpen = true else if (updateWasOpen) { updateWasOpen = false; withFrameNanos { }; runCatching { updateFocus.requestFocus() } } }
-    val sep = stringResource(R.string.content_epg_bits_separator)
-    val accent = stageAccent.accent
-
-    Column(Modifier.fillMaxSize().focusGroup()) {
-        Row(horizontalArrangement = Arrangement.spacedBy(40.mpx), verticalAlignment = Alignment.CenterVertically) {
-            // The app's own icon (150) and the wordmark (300).
-            BrandMark(150.mpx)
-            Column {
-                Wordmark(300.mpx)
-                Row(Modifier.padding(top = 16.mpx), horizontalArrangement = Arrangement.spacedBy(14.mpx), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.settings_about_version, BuildConfig.VERSION_NAME), style = stageText(22, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    // Only what a real check said: no tag before one has run.
-                    val tag = when (updateState) {
-                        UpdateManager.State.UpToDate -> stringResource(R.string.more_about_up_to_date)
-                        is UpdateManager.State.Available -> stringResource(R.string.update_available)
-                        else -> null
-                    }
-                    tag?.let {
-                        Text(it.uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]), style = stageText(13, 800, 0.05.em), color = accent, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.background(accent.copy(alpha = 0.2f), RoundedCornerShape(6.mpx)).padding(horizontal = 7.mpx, vertical = 3.mpx))
-                    }
-                }
-                Text(
-                    listOfNotNull(
-                        checkedAt?.let { stringResource(R.string.more_about_checked, recordingWhen(it)) },
-                        stringResource(R.string.more_about_license),
-                    ).joinToString(sep),
-                    style = stageText(17, 500), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 6.mpx),
-                )
-            }
-        }
-        Text(stringResource(R.string.more_about_description), style = stageText(18, 500).copy(lineHeight = 29.mpxSp), color = stageTone(Color(0xFFD3DCD8), StageColors.Body),
-            modifier = Modifier.padding(top = 26.mpx).widthIn(max = 860.mpx))
-        Text(stringResource(R.string.audio_service_credits), style = stageText(16, 500), color = StageColors.Dim,
-            modifier = Modifier.padding(top = 8.mpx))
-        Text(stringResource(R.string.about_upstream_attribution), style = stageText(16, 500), color = StageColors.Muted,
-            modifier = Modifier.padding(top = 10.mpx).widthIn(max = 860.mpx))
-        // TMDB's required credit: their logo (smaller than ours) and their notice, plus where titles go.
-        Image(painterResource(tv.own.owntv.R.drawable.ic_tmdb_logo), contentDescription = stringResource(R.string.settings_tmdb_attribution),
-            modifier = Modifier.padding(top = 14.mpx))
-        Text(stringResource(R.string.settings_tmdb_attribution), style = stageText(16, 500), color = StageColors.Muted,
-            modifier = Modifier.padding(top = 6.mpx).widthIn(max = 860.mpx))
-        Text(stringResource(R.string.about_tmdb_privacy), style = stageText(16, 500), color = StageColors.Muted,
-            modifier = Modifier.padding(top = 6.mpx, bottom = 8.mpx).widthIn(max = 860.mpx))
-        Row(Modifier.padding(top = 22.mpx), horizontalArrangement = Arrangement.spacedBy(10.mpx)) {
-            // The link is for reading: a TV has no browser to open it in.
-            Row(
-                Modifier.height(44.mpx).background(StageColors.ControlFill, RoundedCornerShape(15.mpx)).padding(horizontal = 16.mpx),
-                horizontalArrangement = Arrangement.spacedBy(9.mpx), verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OwnTVIcon(OwnTVIcon.NETWORK, StageColors.Text, Modifier.size(18.mpx))
-                Text(GITHUB_REPO, style = stageText(16, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            val languages = SupportedLocales.all.count { it.packaged }
-            StageTool(pluralStringResource(R.plurals.more_about_languages, languages, languages), onClick = onOpenLanguage, icon = OwnTVIcon.LIST, boxed = true, modifier = Modifier.focusRequester(entry))
-            StageTool(stringResource(R.string.settings_check_updates), onClick = { showUpdate = true }, icon = OwnTVIcon.REFRESH, boxed = true, modifier = Modifier.focusRequester(updateFocus))
-        }
-    }
-    if (showUpdate) {
-        UpdateDialog(onDismiss = { showUpdate = false }, checkOnOpen = true)
     }
 }

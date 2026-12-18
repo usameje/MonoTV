@@ -9,7 +9,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -34,22 +32,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import org.koin.androidx.compose.koinViewModel
@@ -60,25 +53,30 @@ import tv.own.owntv.core.sync.local.PairedDevice
 import tv.own.owntv.core.sync.local.SyncDirection
 import tv.own.owntv.core.sync.local.SyncFailure
 import tv.own.owntv.core.sync.local.shortCodes
+import tv.own.owntv.features.settings.mono.MonoActionRow
+import tv.own.owntv.features.settings.mono.MonoRowAction
+import tv.own.owntv.features.settings.mono.MonoSyncActionTile
+import tv.own.owntv.features.settings.mono.MonoSyncHostingCard
+import tv.own.owntv.features.settings.mono.MonoToggle
+import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.PillButton
 import tv.own.owntv.ui.components.rememberDialogFocusRestore
 import tv.own.owntv.ui.components.restoreAfterDialogClose
 import tv.own.owntv.ui.components.trapVerticalFocusExit
+import tv.own.owntv.ui.shared.format.westernDigits
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.animationsOn
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.em
 import tv.own.owntv.ui.stage.StageConfirm
 import tv.own.owntv.ui.stage.StagePopupDivider
 import tv.own.owntv.ui.stage.StagePopupIcon
 import tv.own.owntv.ui.stage.StagePopupOption
-import tv.own.owntv.ui.stage.StageSwitch
-import tv.own.owntv.ui.stage.StageTile
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 
@@ -140,146 +138,124 @@ fun LocalSyncScreen(
     BackHandler(enabled = vm.step != null || onBack != null) { if (vm.step != null) vm.cancel() else onBack?.invoke() }
 
     val listening = hosting as? CompanionServerState.Listening
-    // Title and description, Sync mode and Connect side by side, the paired devices. The PIN and
-    // QR card appears beside the devices while Sync mode is on, so nothing below it moves.
-    Column(
-        modifier = modifier
-            .verticalScroll(scrollState)
-            .focusGroup()
-            .trapVerticalFocusExit(),
-    ) {
-        Text(stringResource(R.string.local_sync_title), style = stageText(42, 800, (-1).mpxSp), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(stringResource(R.string.more_sync_description), style = stageText(18, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 10.mpx))
-        Row(
-            Modifier.padding(top = 26.mpx).fillMaxWidth().height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(20.mpx),
+    MonoShellTheme {
+        val spacing = MonoThemeTokens.spacing
+        val colors = MonoThemeTokens.colors
+        val locale = LocalConfiguration.current.locales[0]
+        Column(
+            modifier = modifier
+                .verticalScroll(scrollState)
+                .focusGroup()
+                .trapVerticalFocusExit(),
         ) {
-            SyncTile(
-                icon = OwnTVIcon.PHONE,
-                title = stringResource(R.string.local_sync_mode),
-                body = stringResource(R.string.more_sync_mode_description),
-                onClick = { if (listening != null) vm.stopHosting() else vm.startHosting() },
-                modifier = Modifier.weight(1f).fillMaxHeight().focusRequester(firstFocus),
-            ) { StageSwitch(on = listening != null) }
-            SyncTile(
-                icon = OwnTVIcon.SEARCH,
-                title = stringResource(R.string.local_sync_connect),
-                body = stringResource(R.string.local_sync_connect_description),
-                onClick = { stepFocus.value = connectFocus; vm.beginPairing() },
-                modifier = Modifier.weight(1f).fillMaxHeight().focusRequester(connectFocus),
-            ) { OwnTVIcon(OwnTVIcon.CHEVRON, StageColors.Muted, Modifier.size(20.mpx)) }
-        }
-        // Whether a paired device can auto-sync with this one while OwnTV is open here, or only while
-        // Sync mode is on. Device-local, never backed up: it is about this device's network exposure.
-        SyncTile(
-            icon = OwnTVIcon.CLOCK,
-            title = stringResource(R.string.local_auto_sync_listen),
-            body = listOfNotNull(
-                stringResource(R.string.local_auto_sync_listen_description),
-                when {
-                    autoListening -> stringResource(R.string.local_auto_sync_listening)
-                    else -> null
-                },
-            ).joinToString("\n"),
-            onClick = { autoSyncVm.setListenAlways(!listenAlways) },
-            modifier = Modifier.padding(top = 20.mpx).fillMaxWidth(),
-        ) { StageSwitch(on = listenAlways) }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.mpx)) {
-            Column(Modifier.weight(1f)) {
-                if (paired.isNotEmpty()) {
-                    Text(
-                        stringResource(R.string.local_sync_paired_devices).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]),
-                        style = stageText(13, 800, 0.13.em), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 30.mpx, bottom = 12.mpx),
-                    )
-                    // Only the devices whose names collide get a code, so a normal household never sees one.
-                    val codes = shortCodes(paired)
-                    val sep = stringResource(R.string.content_epg_bits_separator)
-                    paired.forEach { device ->
-                        val rowFocus = remember(device.id) { FocusRequester() }
-                        tv.own.owntv.features.more.StageActionRow(
-                            height = 104.mpx,
-                            focus = rowFocus,
-                            onClick = { stepFocus.value = rowFocus; vm.chooseDevice(device) },
-                            leading = { focused ->
-                                Box(Modifier.width(60.mpx), contentAlignment = Alignment.Center) {
-                                    OwnTVIcon(OwnTVIcon.PHONE, if (focused) StageColors.Text else StageColors.Muted, Modifier.size(34.mpx))
-                                }
-                            },
-                            title = codes[device.id]?.let { stringResource(R.string.local_sync_device_with_code, device.name, it) } ?: device.name,
-                            // Auto-sync is part of what the row says about the device: its last pass,
-                            // that it could not be reached, or that the other side turned it off.
-                            line = listOfNotNull(
-                                device.address.takeIf { it.isNotBlank() },
-                                lastSyncedText(device.lastSyncAt).takeUnless { device.lastSyncAt <= 0 && (agreements[device.id]?.lastSuccessAt ?: 0) > 0 },
-                                autoSyncLine(device, agreements[device.id], turnedOff[device.id], autoEvents[device.id]),
-                            ).joinToString(sep),
-                            actions = listOf(
-                                tv.own.owntv.features.more.RowAction(stringResource(R.string.settings_sync_now), OwnTVIcon.REFRESH) { stepFocus.value = rowFocus; vm.chooseDevice(device) },
-                                tv.own.owntv.features.more.RowAction(stringResource(R.string.local_auto_sync_title), OwnTVIcon.CLOCK) { stepFocus.value = rowFocus; autoSyncFor = device },
-                                tv.own.owntv.features.more.RowAction(stringResource(R.string.more_sync_unpair), OwnTVIcon.CLOSE) { vm.unpair(device) },
-                            ),
+            MonoText(stringResource(R.string.local_sync_title), style = MonoThemeTokens.typography.title, color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            MonoText(stringResource(R.string.more_sync_description), style = MonoThemeTokens.typography.body, color = colors.onSurfaceMuted, modifier = Modifier.padding(top = spacing.xs))
+            Row(Modifier.padding(top = spacing.lg).fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
+                MonoSyncActionTile(
+                    icon = OwnTVIcon.PHONE,
+                    title = stringResource(R.string.local_sync_mode),
+                    body = stringResource(R.string.more_sync_mode_description),
+                    onClick = { if (listening != null) vm.stopHosting() else vm.startHosting() },
+                    modifier = Modifier.weight(1f).fillMaxHeight().focusRequester(firstFocus),
+                ) { focused -> MonoToggle(listening != null, focused) }
+                MonoSyncActionTile(
+                    icon = OwnTVIcon.SEARCH,
+                    title = stringResource(R.string.local_sync_connect),
+                    body = stringResource(R.string.local_sync_connect_description),
+                    onClick = { stepFocus.value = connectFocus; vm.beginPairing() },
+                    modifier = Modifier.weight(1f).fillMaxHeight().focusRequester(connectFocus),
+                ) { focused -> OwnTVIcon(OwnTVIcon.CHEVRON, if (focused) colors.onBackground else colors.onSurfaceMuted, Modifier.size(18.dp)) }
+            }
+            MonoSyncActionTile(
+                icon = OwnTVIcon.CLOCK,
+                title = stringResource(R.string.local_auto_sync_listen),
+                body = listOfNotNull(
+                    stringResource(R.string.local_auto_sync_listen_description),
+                    if (autoListening) stringResource(R.string.local_auto_sync_listening) else null,
+                ).joinToString("\n"),
+                onClick = { autoSyncVm.setListenAlways(!listenAlways) },
+                modifier = Modifier.padding(top = spacing.md).fillMaxWidth(),
+            ) { focused -> MonoToggle(listenAlways, focused) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
+                Column(Modifier.weight(1f)) {
+                    if (paired.isNotEmpty()) {
+                        MonoText(
+                            stringResource(R.string.local_sync_paired_devices).uppercase(locale),
+                            style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(top = spacing.lg, bottom = spacing.sm),
+                        )
+                        val codes = shortCodes(paired)
+                        val sep = stringResource(R.string.content_epg_bits_separator)
+                        paired.forEach { device ->
+                            val rowFocus = remember(device.id) { FocusRequester() }
+                            MonoActionRow(
+                                height = 68.dp,
+                                focus = rowFocus,
+                                onClick = { stepFocus.value = rowFocus; vm.chooseDevice(device) },
+                                leading = { focused ->
+                                    Box(Modifier.width(40.dp), contentAlignment = Alignment.Center) {
+                                        OwnTVIcon(OwnTVIcon.PHONE, if (focused) colors.onBackground else colors.onSurfaceMuted, Modifier.size(24.dp))
+                                    }
+                                },
+                                title = codes[device.id]?.let { stringResource(R.string.local_sync_device_with_code, device.name, it) } ?: device.name,
+                                line = listOfNotNull(
+                                    device.address.takeIf { it.isNotBlank() },
+                                    lastSyncedText(device.lastSyncAt).takeUnless { device.lastSyncAt <= 0 && (agreements[device.id]?.lastSuccessAt ?: 0) > 0 },
+                                    autoSyncLine(device, agreements[device.id], turnedOff[device.id], autoEvents[device.id]),
+                                ).joinToString(sep).westernDigits(),
+                                actions = listOf(
+                                    MonoRowAction(stringResource(R.string.settings_sync_now), OwnTVIcon.REFRESH) { stepFocus.value = rowFocus; vm.chooseDevice(device) },
+                                    MonoRowAction(stringResource(R.string.local_auto_sync_title), OwnTVIcon.CLOCK) { stepFocus.value = rowFocus; autoSyncFor = device },
+                                    MonoRowAction(stringResource(R.string.more_sync_unpair), OwnTVIcon.CLOSE) { vm.unpair(device) },
+                                ),
+                            )
+                        }
+                    }
+                    if (vm.busy) BusyRow()
+                    vm.error?.let { failure ->
+                        MonoText(stringResource(failure.messageRes()), style = MonoThemeTokens.typography.meta, color = colors.error, modifier = Modifier.padding(top = spacing.md))
+                        PillButton(stringResource(R.string.settings_close), onClick = vm::dismissError, modifier = Modifier.padding(top = spacing.sm))
+                    }
+                }
+                listening?.let {
+                    Box(Modifier.padding(top = spacing.lg)) {
+                        MonoSyncHostingCard(
+                            deviceName = vm.deviceName,
+                            hint = stringResource(R.string.local_sync_host_hint),
+                            pin = it.pin,
+                            qr = it.qr,
+                            urls = it.urls,
+                            qrDescription = stringResource(R.string.local_sync_qr_description),
+                            width = HOSTING_CARD_WIDTH,
+                            qrSize = QR_SIZE,
                         )
                     }
                 }
-                if (vm.busy) BusyRow()
-                vm.error?.let { failure ->
-                    Text(stringResource(failure.messageRes()), style = stageText(17, 500), color = StageColors.Danger, modifier = Modifier.padding(top = 16.mpx))
-                    tv.own.owntv.ui.stage.StageButton(stringResource(R.string.settings_close), onClick = vm::dismissError, modifier = Modifier.padding(top = 8.mpx))
-                }
             }
-            listening?.let { Box(Modifier.padding(top = 30.mpx)) { HostingCard(it, vm.deviceName) } }
-        }
 
-        // Each step is a popup over the page, not a block spliced into it: a popup owns its focus.
-        when (val step = vm.step) {
-            null -> Unit
-            is LocalSyncViewModel.Step.FindDevice -> StepPopup(vm::cancel) { FindDeviceBlock(vm) }
-            is LocalSyncViewModel.Step.EnterPin -> StepPopup(vm::cancel) { PinBlock(vm) }
-            is LocalSyncViewModel.Step.ChooseDirection -> StepPopup(vm::cancel) { DirectionBlock(vm, step) }
-            is LocalSyncViewModel.Step.ChooseSections -> StepPopup(vm::cancel) { SectionsBlock(vm, step) }
-            is LocalSyncViewModel.Step.Confirm -> StepPopup(vm::cancel) { ConfirmBlock(vm, step) }
-            is LocalSyncViewModel.Step.Result -> StepPopup(vm::cancel) { ResultBlock(vm, step) }
-        }
-        // The auto-sync settings, in the same kind of popup: it is a set of choices to be made
-        // before anything happens, and a page under the page would hide the page behind it.
-        autoSyncFor?.let { device -> LocalAutoSyncSheet(device, onDismiss = { autoSyncFor = null }) }
-        // Someone at the other end is holding a screen that says "waiting for acceptance". The
-        // question is answered here, on the device that would be synced with — and no by default,
-        // so a stray OK on the remote cannot grant it.
-        autoSyncRequests.firstOrNull()?.let { request ->
-            StageConfirm(
-                title = stringResource(R.string.local_auto_sync_accept_title),
-                body = stringResource(R.string.local_auto_sync_accept_body, request.deviceName),
-                confirm = stringResource(R.string.local_auto_sync_accept),
-                onConfirm = { vm.answerAutoSync(request.id, accepted = true) },
-                onCancel = { vm.answerAutoSync(request.id, accepted = false) },
-                cancel = stringResource(R.string.local_auto_sync_decline),
-                focusCancel = true,
-            )
-        }
-        Spacer(Modifier.height(40.mpx))
-    }
-}
-
-/** A focusable `.tile2` with an icon, a 21/800 title, a 16 muted line and a control on the right (switch, ›). */
-@Composable
-private fun SyncTile(
-    icon: OwnTVIcon,
-    title: String,
-    body: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    trailing: @Composable () -> Unit,
-) {
-    StageTile(modifier = modifier, onClick = onClick) { focused ->
-        Row(horizontalArrangement = Arrangement.spacedBy(18.mpx), verticalAlignment = Alignment.CenterVertically) {
-            OwnTVIcon(icon, if (focused) StageColors.Text else StageColors.Muted, Modifier.size(30.mpx))
-            Column(Modifier.weight(1f)) {
-                Text(title, style = stageText(21, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(body, style = stageText(16, 500), color = if (focused) StageColors.Text.copy(alpha = 0.8f) else StageColors.Muted, modifier = Modifier.padding(top = 2.mpx))
+            // Each step is a popup over the page, not a block spliced into it: a popup owns its focus.
+            when (val step = vm.step) {
+                null -> Unit
+                is LocalSyncViewModel.Step.FindDevice -> StepPopup(vm::cancel) { FindDeviceBlock(vm) }
+                is LocalSyncViewModel.Step.EnterPin -> StepPopup(vm::cancel) { PinBlock(vm) }
+                is LocalSyncViewModel.Step.ChooseDirection -> StepPopup(vm::cancel) { DirectionBlock(vm, step) }
+                is LocalSyncViewModel.Step.ChooseSections -> StepPopup(vm::cancel) { SectionsBlock(vm, step) }
+                is LocalSyncViewModel.Step.Confirm -> StepPopup(vm::cancel) { ConfirmBlock(vm, step) }
+                is LocalSyncViewModel.Step.Result -> StepPopup(vm::cancel) { ResultBlock(vm, step) }
             }
-            trailing()
+            autoSyncFor?.let { device -> LocalAutoSyncSheet(device, onDismiss = { autoSyncFor = null }) }
+            autoSyncRequests.firstOrNull()?.let { request ->
+                StageConfirm(
+                    title = stringResource(R.string.local_auto_sync_accept_title),
+                    body = stringResource(R.string.local_auto_sync_accept_body, request.deviceName),
+                    confirm = stringResource(R.string.local_auto_sync_accept),
+                    onConfirm = { vm.answerAutoSync(request.id, accepted = true) },
+                    onCancel = { vm.answerAutoSync(request.id, accepted = false) },
+                    cancel = stringResource(R.string.local_auto_sync_decline),
+                    focusCancel = true,
+                )
+            }
+            Spacer(Modifier.height(spacing.xxl))
         }
     }
 }
@@ -439,21 +415,24 @@ private fun StepPopup(onDismiss: () -> Unit, content: @Composable ColumnScope.()
 /** "Working…", with a spinner, in the shape of a row — not a bare grey line under the list. */
 @Composable
 private fun BusyRow() {
+    val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 6.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.08f))
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(top = spacing.sm)
+            .background(colors.surface, MonoThemeTokens.shapes.card)
+            .padding(horizontal = spacing.lg, vertical = spacing.md),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
-        BusySpinner(Modifier.size(18.dp), tv.own.owntv.ui.theme.stageAccent.accent)
-        Text(
+        BusySpinner(Modifier.size(18.dp), colors.accent)
+        MonoText(
             stringResource(R.string.local_sync_working),
-            style = tv.own.owntv.ui.theme.stageText(25, 400),
-            color = tv.own.owntv.ui.theme.StageColors.Muted,
+            style = MonoThemeTokens.typography.meta,
+            color = colors.onSurfaceMuted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -522,60 +501,6 @@ private fun lastSyncedText(at: Long): String = if (at <= 0) {
             .getRelativeTimeSpanString(at, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS)
             .toString(),
     )
-}
-
-/**
- * The PIN, the QR and the address — what the phone needs to reach this television.
- *
- * A card in its own column, not a block spliced into the list. It used to sit between "Connect" and
- * the paired devices, so switching Sync mode on pushed the device rows a third of a screen downwards
- * with the user's focus already on them.
- */
-@Composable
-private fun HostingCard(state: CompanionServerState.Listening, deviceName: String) {
-    Column(
-        modifier = Modifier
-            .width(HOSTING_CARD_WIDTH)
-            .clip(RoundedCornerShape(26.mpx))
-            .background(StageColors.Ink.copy(alpha = 0.05f))
-            .padding(horizontal = 18.dp, vertical = 18.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(deviceName, style = tv.own.owntv.ui.theme.stageText(32, 600), color = tv.own.owntv.ui.theme.StageColors.Text)
-        Spacer(Modifier.height(6.dp))
-        Text(
-            stringResource(R.string.local_sync_host_hint),
-            style = tv.own.owntv.ui.theme.stageText(25, 400),
-            color = tv.own.owntv.ui.theme.StageColors.Muted,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(10.dp))
-        Text(
-            state.pin,
-            style = tv.own.owntv.ui.theme.stageText(54, 700),
-            fontWeight = FontWeight.Bold,
-            color = tv.own.owntv.ui.theme.stageAccent.accent,
-            letterSpacing = 8.sp,
-        )
-        Spacer(Modifier.height(12.dp))
-        state.qr?.let { qr ->
-            Image(
-                bitmap = qr.asImageBitmap(),
-                contentDescription = stringResource(R.string.local_sync_qr_description),
-                modifier = Modifier.size(QR_SIZE).clip(RoundedCornerShape(14.dp)).background(Color.White).padding(9.dp),
-                contentScale = ContentScale.Fit,
-            )
-            Spacer(Modifier.height(10.dp))
-        }
-        state.urls.forEach { url ->
-            Text(
-                url,
-                style = tv.own.owntv.ui.theme.stageText(25, 400),
-                color = tv.own.owntv.ui.theme.StageColors.Muted,
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
 }
 
 /** Discovery, plus an address typed with the remote for the networks where discovery fails. */

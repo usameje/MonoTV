@@ -1,20 +1,24 @@
 package tv.own.owntv.features.settings
 
+import android.text.format.DateUtils
+import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -25,36 +29,35 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.koin.androidx.compose.koinViewModel
 import androidx.tv.material3.Text
+import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.backup.BackupManager
+import tv.own.owntv.features.settings.mono.MonoActionPill
+import tv.own.owntv.features.settings.mono.MonoBackupActionCard
+import tv.own.owntv.features.settings.mono.MonoBackupIncludedChips
+import tv.own.owntv.features.settings.mono.MonoBackupStatusCard
+import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.BrowseMode
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.components.StorageBrowser
-import java.io.File
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.em
-import tv.own.owntv.ui.stage.StageSurface
-import tv.own.owntv.ui.stage.StageTile
+import tv.own.owntv.ui.format.formatBestDateTime
+import tv.own.owntv.ui.shared.format.westernDigits
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.theme.mpxSp
-import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
+import java.io.File
 
 /**
  * Backup & Restore (More → Backup & Restore), with selective sections: the user picks what to
@@ -144,175 +147,19 @@ fun BackupScreen(
     val favorites by counts.favorites.collectAsStateWithLifecycle()
     val history by counts.history.collectAsStateWithLifecycle()
     val playlists by counts.playlistCount.collectAsStateWithLifecycle()
-    val context = androidx.compose.ui.platform.LocalContext.current
     val sep = stringResource(R.string.content_epg_bits_separator)
     val working = state == BackupViewModel.State.Working
-    val phoneFocus = remember { FocusRequester() }
-    val startExport: (Boolean, FocusRequester) -> Unit = { remote, from ->
-        if (!working) { dialogReturn = from; exportToRemote = remote; vm.loadProfiles(); showProfilePicker = true }
-    }
-
-    // Title, the last-backup card (amber "Never backed up" until there is one), Back up now and
-    // Restore, and what a backup holds.
-    Column(
-        modifier = modifier
-            // onEnter fires for any entry from outside the group — including our own dialog-close
-            // restores (the dialogs live outside it) — so it must prefer the pending return button.
-            .focusProperties {
-                onEnter = {
-                    val target = dialogReturn ?: firstFocus
-                    dialogReturn = null
-                    runCatching { target.requestFocus() }
-                }
-            }
-            .focusGroup(),
-    ) {
-        Text(stringResource(R.string.settings_backup_title), style = stageText(42, 800, (-1).mpxSp), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        val last = lastBackup
-        val cardShape = RoundedCornerShape(26.mpx)
-        Row(
-            Modifier
-                .padding(top = 26.mpx)
-                .fillMaxWidth()
-                .then(
-                    if (last == null) {
-                        Modifier
-                            .background(StageColors.Warn.copy(alpha = 0.1f), cardShape)
-                            .border(1.5.mpx, StageColors.Warn.copy(alpha = 0.35f), cardShape)
-                    } else Modifier.background(StageColors.Ink.copy(alpha = 0.05f), cardShape),
-                )
-                .padding(24.mpx),
-            horizontalArrangement = Arrangement.spacedBy(20.mpx),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (last == null) {
-                OwnTVIcon(OwnTVIcon.WARNING, StageColors.Warn, Modifier.size(40.mpx))
-                Column {
-                    Text(stringResource(R.string.more_backup_never_title), style = stageText(24, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        stringResource(
-                            R.string.more_backup_never_body,
-                            pluralStringResource(R.plurals.more_playlist_count, playlists, playlists),
-                            pluralStringResource(R.plurals.more_count_favorites, favorites.total, favorites.total),
-                            pluralStringResource(R.plurals.more_count_history, history.total, history.total),
-                        ),
-                        style = stageText(17, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 4.mpx),
-                    )
-                }
-            } else {
-                OwnTVIcon(OwnTVIcon.CHECK, stageAccent.accent, Modifier.size(40.mpx))
-                Column {
-                    Text(
-                        stringResource(R.string.more_pane_last_backup) + sep + android.text.format.DateUtils.getRelativeTimeSpanString(
-                            last.at, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS,
-                        ),
-                        style = stageText(24, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        listOfNotNull(
-                            tv.own.owntv.ui.format.formatBestDateTime(context, "dMMMyyyy", last.at),
-                            android.text.format.Formatter.formatShortFileSize(context, last.bytes),
-                            if (last.encrypted) stringResource(R.string.more_pane_encrypted) else null,
-                            last.path.takeIf { it.isNotBlank() },
-                        ).joinToString(sep),
-                        style = stageText(17, 500), color = StageColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 4.mpx),
-                    )
-                }
-            }
-        }
-
-        Row(
-            Modifier.padding(top = 22.mpx).fillMaxWidth().height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(20.mpx),
-        ) {
-            // Back up now: the card lights up while either of its two buttons holds focus.
-            var backupFocused by remember { mutableStateOf(false) }
-            StageTile(
-                modifier = Modifier.weight(1f).fillMaxHeight().onFocusChanged { backupFocused = it.hasFocus }.focusGroup(),
-                focusedLook = backupFocused,
-            ) { focused ->
-                OwnTVIcon(OwnTVIcon.DOWNLOADS, if (focused) StageColors.Text else StageColors.Muted, Modifier.size(30.mpx))
-                Text(stringResource(R.string.more_backup_now), style = stageText(24, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.mpx))
-                Text(stringResource(R.string.more_backup_now_body), style = stageText(16, 500), color = if (focused) StageColors.Text.copy(alpha = 0.8f) else StageColors.Muted, modifier = Modifier.padding(top = 6.mpx))
-                Row(Modifier.padding(top = 16.mpx), horizontalArrangement = Arrangement.spacedBy(8.mpx)) {
-                    BackupTool(stringResource(R.string.more_backup_file_tv), OwnTVIcon.FOLDER, Modifier.focusRequester(firstFocus)) { startExport(false, firstFocus) }
-                    BackupTool(stringResource(R.string.settings_backup_remote), OwnTVIcon.NETWORK, Modifier.focusRequester(phoneFocus)) { startExport(true, phoneFocus) }
-                }
-            }
-            // Restore: the same two ways as Back up now, as buttons on the card — no chooser popup.
-            var restoreFocused by remember { mutableStateOf(false) }
-            val restoreRemoteFocus = remember { FocusRequester() }
-            StageTile(
-                modifier = Modifier.weight(1f).fillMaxHeight().onFocusChanged { restoreFocused = it.hasFocus }.focusGroup(),
-                focusedLook = restoreFocused,
-            ) { focused ->
-                OwnTVIcon(OwnTVIcon.REFRESH, if (focused) StageColors.Text else StageColors.Muted, Modifier.size(30.mpx))
-                Text(stringResource(R.string.settings_backup_restore_action), style = stageText(24, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.mpx))
-                Text(stringResource(R.string.more_restore_body), style = stageText(16, 500), color = if (focused) StageColors.Text.copy(alpha = 0.8f) else StageColors.Muted, modifier = Modifier.padding(top = 6.mpx))
-                Row(Modifier.padding(top = 16.mpx), horizontalArrangement = Arrangement.spacedBy(8.mpx)) {
-                    BackupTool(stringResource(R.string.more_backup_file_tv), OwnTVIcon.FOLDER, Modifier.focusRequester(restoreBtnFocus)) {
-                        if (!working) { dialogReturn = restoreBtnFocus; browser = BrowseMode.FILE; showBrowser = true }
-                    }
-                    BackupTool(stringResource(R.string.settings_backup_remote), OwnTVIcon.NETWORK, Modifier.focusRequester(restoreRemoteFocus)) {
-                        if (!working) { dialogReturn = restoreRemoteFocus; showRemoteRestore = true }
-                    }
-                }
-            }
-        }
-
-        Text(
-            stringResource(R.string.more_backup_included).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]),
-            style = stageText(13, 800, 0.13.em), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 28.mpx, bottom = 12.mpx),
+    val restoreRemoteFocus = remember { FocusRequester() }
+    MonoShellTheme {
+        MonoBackupMainBody(
+            modifier = modifier, firstFocus = firstFocus, phoneFocus = phoneFocus, restoreBtnFocus = restoreBtnFocus, restoreRemoteFocus = restoreRemoteFocus,
+            lastBackup = lastBackup, playlists = playlists, favoritesTotal = favorites.total, historyTotal = history.total, sep = sep, state = state,
+            onEnterFocus = { val t = dialogReturn ?: firstFocus; dialogReturn = null; runCatching { t.requestFocus() } },
+            onExportLocal = { startExport(false, firstFocus) },
+            onExportRemote = { startExport(true, phoneFocus) },
+            onRestoreLocal = { if (!working) { dialogReturn = restoreBtnFocus; browser = BrowseMode.FILE; showBrowser = true } },
+            onRestoreRemote = { if (!working) { dialogReturn = restoreRemoteFocus; showRemoteRestore = true } },
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalArrangement = Arrangement.spacedBy(10.mpx)) {
-            BackupManager.Section.entries.forEach { section ->
-                Row(
-                    Modifier.height(44.mpx).background(StageColors.ControlFill, RoundedCornerShape(15.mpx)).padding(horizontal = 16.mpx),
-                    horizontalArrangement = Arrangement.spacedBy(9.mpx),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    OwnTVIcon(OwnTVIcon.CHECK, stageAccent.accent, Modifier.size(18.mpx))
-                    Text(stringResource(sectionLabelRes(section)), style = stageText(16, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-        }
-
-        // What the last action did — the same sentences as before, in Stage type.
-        val status = @Composable { text: String, color: Color -> Text(text, style = stageText(17, 500), color = color, modifier = Modifier.padding(top = 20.mpx)) }
-        when (val s = state) {
-            BackupViewModel.State.Working -> Row(Modifier.padding(top = 20.mpx), verticalAlignment = Alignment.CenterVertically) {
-                OwnTVSpinner(sizeDp = 22)
-                Spacer(Modifier.width(12.mpx))
-                Text(stringResource(R.string.settings_backup_working), style = stageText(17, 500), color = StageColors.Muted)
-            }
-            is BackupViewModel.State.Done -> when (s.kind) {
-                DoneKind.EXPORTED -> status(
-                    if (s.passwordsOmitted) stringResource(R.string.settings_backup_saved_to_without_passwords, s.path.orEmpty())
-                    else stringResource(R.string.settings_backup_saved_to, s.path.orEmpty()),
-                    stageAccent.accent,
-                )
-                DoneKind.RESTORED -> Column {
-                    status(pluralStringResource(R.plurals.settings_backup_restored, s.items, s.items), stageAccent.accent)
-                    Text(stringResource(R.string.settings_backup_restore_resync), style = stageText(16, 500), color = StageColors.Muted)
-                    if (s.passwordsOmitted) Text(stringResource(R.string.settings_backup_restore_password_note), style = stageText(16, 500), color = StageColors.Muted)
-                    if (s.skippedSources > 0) Text(pluralStringResource(R.plurals.settings_backup_skipped_sources, s.skippedSources, s.skippedSources), style = stageText(16, 500), color = StageColors.Muted)
-                    if (s.invalidLocale) Text(stringResource(R.string.settings_backup_invalid_locale), style = stageText(16, 500), color = StageColors.Muted)
-                }
-            }
-            is BackupViewModel.State.Error -> status(
-                stringResource(
-                    when (s.kind) {
-                        BackupError.EXPORT -> R.string.settings_backup_export_error
-                        BackupError.READ -> R.string.settings_backup_read_error
-                        BackupError.IMPORT -> R.string.settings_backup_import_error
-                    },
-                ),
-                StageColors.Danger,
-            )
-            else -> Unit
-        }
     }
 
     // Export step 0: pick the profiles to include (all unticked — the user chooses; locked
@@ -437,13 +284,15 @@ fun BackupScreen(
 
     // Remote export: full-screen panel with PIN + QR while the file is served for download.
     if (showRemoteExport) {
-        Box(Modifier.fillMaxSize().background(tv.own.owntv.ui.theme.LocalStagePalette.current.page)) {
-            RemoteBackupExportScreen(
-                state = remoteState,
-                preparing = state == BackupViewModel.State.Working,
-                onStop = { vm.stopRemoteExport() },
-                onBack = { vm.stopRemoteExport(); showRemoteExport = false },
-            )
+        MonoShellTheme {
+            Box(Modifier.fillMaxSize().background(MonoThemeTokens.colors.background)) {
+                RemoteBackupExportScreen(
+                    state = remoteState,
+                    preparing = state == BackupViewModel.State.Working,
+                    onStop = { vm.stopRemoteExport() },
+                    onBack = { vm.stopRemoteExport(); showRemoteExport = false },
+                )
+            }
         }
     }
 
@@ -452,16 +301,127 @@ fun BackupScreen(
     // Remote restore: full-screen companion panel (PIN + QR). An uploaded file feeds the normal
     // inspect → section-picker flow; the panel closes itself when a file arrives.
     if (showRemoteRestore) {
-        Box(Modifier.fillMaxSize().background(tv.own.owntv.ui.theme.LocalStagePalette.current.page)) {
-            RemoteBackupRestoreScreen(
-                state = remoteState,
-                backups = vm.remoteBackups,
-                onStart = { port -> vm.startRemoteRestore(port) },
-                onStop = { vm.stopRemoteRestore() },
-                onBackupReceived = { file -> showRemoteRestore = false; vm.inspect(file) },
-                onBack = { vm.stopRemoteRestore(); showRemoteRestore = false },
-            )
+        MonoShellTheme {
+            Box(Modifier.fillMaxSize().background(MonoThemeTokens.colors.background)) {
+                RemoteBackupRestoreScreen(
+                    state = remoteState,
+                    backups = vm.remoteBackups,
+                    onStart = { port -> vm.startRemoteRestore(port) },
+                    onStop = { vm.stopRemoteRestore() },
+                    onBackupReceived = { file -> showRemoteRestore = false; vm.inspect(file) },
+                    onBack = { vm.stopRemoteRestore(); showRemoteRestore = false },
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun backupStatusPair(
+    lastBackup: tv.own.owntv.core.backup.BackupMarker?,
+    playlists: Int,
+    favoritesTotal: Int,
+    historyTotal: Int,
+    sep: String,
+): Pair<String, String> {
+    val context = LocalContext.current
+    if (lastBackup == null) {
+        return stringResource(R.string.more_backup_never_title) to stringResource(
+            R.string.more_backup_never_body,
+            pluralStringResource(R.plurals.more_playlist_count, playlists, playlists),
+            pluralStringResource(R.plurals.more_count_favorites, favoritesTotal, favoritesTotal),
+            pluralStringResource(R.plurals.more_count_history, historyTotal, historyTotal),
+        ).westernDigits()
+    }
+    val title = (stringResource(R.string.more_pane_last_backup) + sep + DateUtils.getRelativeTimeSpanString(lastBackup.at, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)).westernDigits()
+    val body = listOfNotNull(
+        formatBestDateTime(context, "dMMMyyyy", lastBackup.at),
+        Formatter.formatShortFileSize(context, lastBackup.bytes),
+        if (lastBackup.encrypted) stringResource(R.string.more_pane_encrypted) else null,
+        lastBackup.path.takeIf { it.isNotBlank() },
+    ).joinToString(sep).westernDigits()
+    return title to body
+}
+
+@Composable
+private fun MonoBackupMainBody(
+    modifier: Modifier,
+    firstFocus: FocusRequester,
+    phoneFocus: FocusRequester,
+    restoreBtnFocus: FocusRequester,
+    restoreRemoteFocus: FocusRequester,
+    lastBackup: tv.own.owntv.core.backup.BackupMarker?,
+    playlists: Int,
+    favoritesTotal: Int,
+    historyTotal: Int,
+    sep: String,
+    state: BackupViewModel.State,
+    onEnterFocus: () -> Unit,
+    onExportLocal: () -> Unit,
+    onExportRemote: () -> Unit,
+    onRestoreLocal: () -> Unit,
+    onRestoreRemote: () -> Unit,
+) {
+    val spacing = MonoThemeTokens.spacing
+    val colors = MonoThemeTokens.colors
+    val locale = LocalConfiguration.current.locales[0]
+    val (statusTitle, statusBody) = backupStatusPair(lastBackup, playlists, favoritesTotal, historyTotal, sep)
+    Column(modifier = modifier.verticalScroll(rememberScrollState()).focusProperties { onEnter = { onEnterFocus() } }.focusGroup()) {
+        MonoText(stringResource(R.string.settings_backup_title), style = MonoThemeTokens.typography.title, color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        MonoBackupStatusCard(statusTitle, statusBody, warning = lastBackup == null, modifier = Modifier.padding(top = spacing.lg))
+        Row(Modifier.padding(top = spacing.md).fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
+            MonoBackupActionCard(OwnTVIcon.DOWNLOADS, stringResource(R.string.more_backup_now), stringResource(R.string.more_backup_now_body), Modifier.weight(1f).fillMaxHeight()) {
+                MonoActionPill(stringResource(R.string.more_backup_file_tv), OwnTVIcon.FOLDER, onExportLocal, Modifier.focusRequester(firstFocus))
+                MonoActionPill(stringResource(R.string.settings_backup_remote), OwnTVIcon.NETWORK, onExportRemote, Modifier.focusRequester(phoneFocus))
+            }
+            MonoBackupActionCard(OwnTVIcon.REFRESH, stringResource(R.string.settings_backup_restore_action), stringResource(R.string.more_restore_body), Modifier.weight(1f).fillMaxHeight()) {
+                MonoActionPill(stringResource(R.string.more_backup_file_tv), OwnTVIcon.FOLDER, onRestoreLocal, Modifier.focusRequester(restoreBtnFocus))
+                MonoActionPill(stringResource(R.string.settings_backup_remote), OwnTVIcon.NETWORK, onRestoreRemote, Modifier.focusRequester(restoreRemoteFocus))
+            }
+        }
+        MonoText(
+            stringResource(R.string.more_backup_included).uppercase(locale),
+            style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = spacing.lg, bottom = spacing.sm),
+        )
+        MonoBackupIncludedChips(BackupManager.Section.entries.map { stringResource(sectionLabelRes(it)) })
+        MonoBackupOutcomeMessage(state)
+    }
+}
+
+@Composable
+private fun MonoBackupOutcomeMessage(state: BackupViewModel.State) {
+    val spacing = MonoThemeTokens.spacing
+    val colors = MonoThemeTokens.colors
+    when (state) {
+        BackupViewModel.State.Working -> Row(Modifier.padding(top = spacing.md), verticalAlignment = Alignment.CenterVertically) {
+            OwnTVSpinner(sizeDp = 20)
+            Spacer(Modifier.width(spacing.sm))
+            MonoText(stringResource(R.string.settings_backup_working), style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted)
+        }
+        is BackupViewModel.State.Done -> when (state.kind) {
+            DoneKind.EXPORTED -> MonoText(
+                if (state.passwordsOmitted) stringResource(R.string.settings_backup_saved_to_without_passwords, state.path.orEmpty())
+                else stringResource(R.string.settings_backup_saved_to, state.path.orEmpty()),
+                style = MonoThemeTokens.typography.meta, color = colors.accent, modifier = Modifier.padding(top = spacing.md),
+            )
+            DoneKind.RESTORED -> Column(Modifier.padding(top = spacing.md)) {
+                MonoText(pluralStringResource(R.plurals.settings_backup_restored, state.items, state.items).westernDigits(), style = MonoThemeTokens.typography.meta, color = colors.accent)
+                MonoText(stringResource(R.string.settings_backup_restore_resync), style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted)
+                if (state.passwordsOmitted) MonoText(stringResource(R.string.settings_backup_restore_password_note), style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted)
+                if (state.skippedSources > 0) MonoText(pluralStringResource(R.plurals.settings_backup_skipped_sources, state.skippedSources, state.skippedSources).westernDigits(), style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted)
+                if (state.invalidLocale) MonoText(stringResource(R.string.settings_backup_invalid_locale), style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted)
+            }
+        }
+        is BackupViewModel.State.Error -> {
+            val res = when (state.kind) {
+                BackupError.EXPORT -> R.string.settings_backup_export_error
+                BackupError.READ -> R.string.settings_backup_read_error
+                BackupError.IMPORT -> R.string.settings_backup_import_error
+            }
+            MonoText(stringResource(res), style = MonoThemeTokens.typography.meta, color = colors.error, modifier = Modifier.padding(top = spacing.md))
+        }
+        else -> Unit
     }
 }
 
@@ -672,19 +632,4 @@ private fun CheckRow(
         title = label, subtitle = desc, onClick = onToggle, modifier = modifier,
         leading = { focused -> tv.own.owntv.ui.stage.StagePopupCheck(checked, focused) },
     )
-}
-
-/** A button inside a More card ("File on this TV"): 42 high, 16/700, white 6%; focused = FILLED. */
-@Composable
-private fun BackupTool(text: String, icon: OwnTVIcon, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    StageSurface(
-        onClick = onClick, radius = 15.mpx, modifier = modifier.height(42.mpx),
-        idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(15.mpx)),
-    ) { focused ->
-        val c = if (focused) stageAccent.onAccent else StageColors.Text
-        Row(Modifier.padding(horizontal = 16.mpx), horizontalArrangement = Arrangement.spacedBy(9.mpx), verticalAlignment = Alignment.CenterVertically) {
-            OwnTVIcon(icon, c, Modifier.size(18.mpx))
-            Text(text, style = stageText(16, 700), color = c, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
 }
