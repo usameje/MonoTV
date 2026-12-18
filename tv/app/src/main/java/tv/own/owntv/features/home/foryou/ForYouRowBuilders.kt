@@ -20,7 +20,6 @@ import tv.own.owntv.core.home.chooseCardPicture
 import tv.own.owntv.core.launcher.LauncherContinuationItem
 import tv.own.owntv.core.launcher.LauncherContinuationKind
 import tv.own.owntv.core.metadata.CachedArtwork
-import tv.own.owntv.core.metadata.HeadlineTitle
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.ChannelCard
 import tv.own.owntv.ui.components.mono.ContentRow
@@ -57,14 +56,14 @@ internal fun ContinueWatchingRow(
             providerBackdropUrl = null,
             posterUrl = item.posterUrl,
         )
-        val title = when (item.kind) {
+        val rawTitle = when (item.kind) {
             LauncherContinuationKind.EPISODE -> item.containerTitle?.takeIf { it.isNotBlank() } ?: item.title
             else -> item.title
         }
         val progress = if (item.durationMs > 0L) (item.positionMs.toFloat() / item.durationMs).coerceIn(0f, 1f) else null
         val heroContent = continueHeroContent(item, cachedArtwork, panelMeta)
         LandscapeCard(
-            title = HeadlineTitle.of(title),
+            title = forYouDisplayTitle(panelMeta[metaKey]?.title, null, rawTitle),
             image = (pic as? CardPicture.Wide)?.url,
             poster = (pic as? CardPicture.Poster)?.url,
             progress = progress,
@@ -117,7 +116,7 @@ internal fun NewMoviesRow(
         )
         val heroContent = movieHeroContent(movie, cachedArtwork, panelMeta)
         PosterCard(
-            title = HeadlineTitle.of(movie.name),
+            title = forYouDisplayTitle(panelMeta[metaKey]?.title, movie.canonicalTitle, movie.name),
             image = poster,
             onClick = { onOpenMovie(movie) },
             showCaption = false,
@@ -163,7 +162,7 @@ internal fun NewSeriesRow(
         )
         val heroContent = seriesHeroContent(series, cachedArtwork, panelMeta)
         PosterCard(
-            title = HeadlineTitle.of(series.name),
+            title = forYouDisplayTitle(panelMeta[metaKey]?.title, series.canonicalTitle, series.name),
             image = poster,
             onClick = { onOpenSeries(series) },
             showCaption = false,
@@ -229,7 +228,7 @@ private fun NewArabicPosterCard(
             )
             val heroContent = movieHeroContent(movie, cachedArtwork, panelMeta)
             PosterCard(
-                title = HeadlineTitle.of(movie.name),
+                title = forYouDisplayTitle(panelMeta[metaKey]?.title, movie.canonicalTitle, movie.name),
                 image = poster,
                 onClick = { onOpenMovie(movie) },
                 showCaption = false,
@@ -247,7 +246,7 @@ private fun NewArabicPosterCard(
             )
             val heroContent = seriesHeroContent(series, cachedArtwork, panelMeta)
             PosterCard(
-                title = HeadlineTitle.of(series.name),
+                title = forYouDisplayTitle(panelMeta[metaKey]?.title, series.canonicalTitle, series.name),
                 image = poster,
                 onClick = { onOpenSeries(series) },
                 showCaption = false,

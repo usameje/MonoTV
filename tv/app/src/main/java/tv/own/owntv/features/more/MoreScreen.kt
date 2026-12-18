@@ -76,6 +76,7 @@ import tv.own.owntv.features.settings.lock.SettingsPinViewModel
 import tv.own.owntv.features.settings.mono.MonoKeyHints
 import tv.own.owntv.features.shell.belowShellTop
 import tv.own.owntv.features.shell.components.SettingsGroup
+import tv.own.owntv.features.shell.components.rememberSettingsGroupCounts
 import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.player.PlaybackErrorLog
 import tv.own.owntv.ui.components.OwnTVAvatar
@@ -156,7 +157,7 @@ fun MoreScreen(
     BackHandler(enabled = pageFocused) { backToSheet() }
 
     MonoMoreScaffold(
-        profileName, playlistLabel, avatarId, avatarPath, selected, itemFocus, pageTarget, topTabs, vm, settingsVm,
+        profileName, playlistLabel, avatarId, avatarPath, selected, itemFocus, pageTarget, topTabs, vm, settingsVm, pinVm,
         onSwitchProfile, onPickAvatar, choose, enterPage, backToSheet, onOpenSettings,
         onPlayChannel, onPlayMovie, onPlayEpisode, onOpenSeries, onChildFocused, { pageEntry = it }, { pageFocused = it }, modifier,
     )
@@ -179,6 +180,7 @@ private fun MonoMoreScaffold(
     topTabs: TopTabsMore?,
     vm: MoreCountsViewModel,
     settingsVm: SettingsViewModel,
+    pinVm: SettingsPinViewModel,
     onSwitchProfile: () -> Unit,
     onPickAvatar: () -> Unit,
     onChoose: (MoreItem) -> Unit,
@@ -208,7 +210,7 @@ private fun MonoMoreScaffold(
             )
             MonoMorePageHost(
                 selected, activeTheme, pageTarget, setEntry, { logVersion++ }, onPageFocus, backToSheet,
-                onOpenSettings, onPlayChannel, onPlayMovie, onPlayEpisode, onOpenSeries, vm, settingsVm,
+                onOpenSettings, onPlayChannel, onPlayMovie, onPlayEpisode, onOpenSeries, vm, settingsVm, pinVm,
                 Modifier.padding(start = spacing.xl + SHEET_WIDTH + spacing.xl, top = belowShellTop(72.dp, 72.dp), end = spacing.tvSafeHorizontal, bottom = spacing.lg).fillMaxSize(),
             )
         }
@@ -375,13 +377,14 @@ private fun MonoMorePageHost(
     onOpenSeries: (Long) -> Unit,
     vm: MoreCountsViewModel,
     settingsVm: SettingsViewModel,
+    pinVm: SettingsPinViewModel,
     modifier: Modifier = Modifier,
 ) {
-    val pinned by settingsVm.quickPinnedKeys.collectAsStateWithLifecycle()
     Box(modifier.onFocusChanged { onPageFocus(it.hasFocus) }) {
         when (selected) {
             MoreItem.SETTINGS -> MonoSettingsLauncherPane(
-                entry = pageTarget, pinned = pinned.size,
+                entry = pageTarget,
+                groupCounts = rememberSettingsGroupCounts(settingsVm, pinVm),
                 onOpenGroup = { onOpenSettings(it, false) },
                 onSearch = { onOpenSettings(null, true) },
             )

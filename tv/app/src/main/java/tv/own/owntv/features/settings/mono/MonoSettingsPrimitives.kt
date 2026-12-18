@@ -288,9 +288,11 @@ private fun MonoSettingValueView(value: SettingValue, focused: Boolean) {
                 OwnTVIcon(OwnTVIcon.CHEVRON, mutedOrBg, Modifier.size(16.dp))
             }
             is SettingValue.Stepper -> {
-                OwnTVIcon(OwnTVIcon.CHEVRON_LEFT, mutedOrBg, Modifier.size(16.dp))
+                val arrowColor = if (focused) colors.onFocus else colors.onSurfaceMuted
+                OwnTVIcon(OwnTVIcon.CHEVRON_LEFT, arrowColor, Modifier.size(16.dp))
+                value.leading?.invoke(focused)
                 MonoText(value.text.westernDigits(), style = type.label, color = accentOrBg, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                OwnTVIcon(OwnTVIcon.CHEVRON, mutedOrBg, Modifier.size(16.dp))
+                OwnTVIcon(OwnTVIcon.CHEVRON, arrowColor, Modifier.size(16.dp))
             }
             is SettingValue.Segmented -> MonoSegmentedDisplay(value.options, value.selected, focused)
             is SettingValue.Saved -> {

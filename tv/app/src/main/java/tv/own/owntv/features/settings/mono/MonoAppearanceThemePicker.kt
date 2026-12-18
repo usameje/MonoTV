@@ -185,10 +185,12 @@ internal fun MonoAppearanceLivePreview(activeTheme: MonoThemeId) {
 }
 
 @Composable
-internal fun MonoThemePaletteDots(spec: MonoThemePreviewSpec) {
+internal fun MonoThemePaletteDots(spec: MonoThemePreviewSpec, onFocusSurface: Boolean = false) {
+    val colors = MonoThemeTokens.colors
+    val ring = if (onFocusSurface) colors.onFocus.copy(alpha = 0.45f) else colors.onSurfaceMuted.copy(alpha = 0.4f)
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         listOf(spec.darkBackground, spec.darkSurface, spec.darkSurfaceVariant, spec.darkAccent).forEach { swatch ->
-            Box(Modifier.size(10.dp).background(swatch, CircleShape).border(0.5.dp, MonoThemeTokens.colors.onSurfaceMuted.copy(alpha = 0.4f), CircleShape))
+            Box(Modifier.size(10.dp).background(swatch, CircleShape).border(0.5.dp, ring, CircleShape))
         }
     }
 }

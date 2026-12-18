@@ -1311,7 +1311,9 @@ private fun SettingsScreenBody(
     val groupCounts = SettingsGroup.entries.mapIndexed { idx, g ->
         when {
             g.video != null -> videoGroupCount(g.video, settingsVm) +
-                if (g == SettingsGroup.WATCHING) 4 + tv.own.owntv.features.settings.PROFILE_WATCHING_ROW_COUNT else 0
+                if (g == SettingsGroup.WATCHING) {
+                    tv.own.owntv.features.settings.RECORDING_SEARCH_ROWS.size + tv.own.owntv.features.settings.PROFILE_WATCHING_ROW_COUNT
+                } else 0
             g == SettingsGroup.PROFILE -> profileCount
             else -> (categories.getOrNull(idx)?.second?.size ?: 0) + if (g == SettingsGroup.APP) diagnosticsCount else 0
         }
@@ -2795,17 +2797,10 @@ private fun stageRowExtras(
             extra = { tv.own.owntv.features.settings.PlaylistSyncList(playlists) },
         ),
         "mono_theme" to RowExtra(
-            SettingValue.Custom {
-                MonoThemePaletteDots(MonoThemePreviews.of(monoTheme))
-                MonoText(
-                    stringResource(monoThemeLabelRes(monoTheme)),
-                    style = valueStyle,
-                    color = MonoThemeTokens.colors.accent,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = 6.dp),
-                )
-            },
+            SettingValue.Stepper(
+                text = stringResource(monoThemeLabelRes(monoTheme)),
+                leading = { focused -> MonoThemePaletteDots(MonoThemePreviews.of(monoTheme), onFocusSurface = focused) },
+            ),
             onStep = { step -> vm.setMonoTheme(MonoThemePreviews.step(monoTheme, step).slug) },
         ),
         "theme" to RowExtra(

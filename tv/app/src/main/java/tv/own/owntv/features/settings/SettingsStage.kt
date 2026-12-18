@@ -48,7 +48,7 @@ sealed interface SettingValue {
     /** Opens a screen of its own. */
     class Opens(val text: String?) : SettingValue
     /** Stepper value changed in place with Left/Right. */
-    class Stepper(val text: String) : SettingValue
+    class Stepper(val text: String, val leading: (@Composable (focused: Boolean) -> Unit)? = null) : SettingValue
     /** Options side by side; Left/Right or OK cycle the selection. */
     class Segmented(val options: List<String>, val selected: Int) : SettingValue
     /** Counted overrides with optional Reset label. */

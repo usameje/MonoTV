@@ -4,10 +4,12 @@ import androidx.compose.runtime.Immutable
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.launcher.LauncherContinuationItem
+import tv.own.owntv.ui.shared.components.RatingSource
 
 /** Resolved metadata shown in the browse info panel (and cached hero fallback). */
 @Immutable
 data class PanelMetadata(
+    val title: String? = null,
     val backdropUrl: String? = null,
     val heroBackdropUrl: String? = null,
     val logoUrl: String? = null,
@@ -15,6 +17,7 @@ data class PanelMetadata(
     val overview: String? = null,
     val year: Int? = null,
     val rating: Double? = null,
+    val ratingSource: RatingSource = RatingSource.TMDB,
     val durationSecs: Int? = null,
     val genres: List<String> = emptyList(),
 )

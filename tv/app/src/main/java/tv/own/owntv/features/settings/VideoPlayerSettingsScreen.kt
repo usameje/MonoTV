@@ -98,26 +98,20 @@ internal fun videoSectionCounts(vm: SettingsViewModel): List<Int> {
     val livePreview by vm.livePreviewEnabled.collectAsStateWithLifecycle()
     val timeshift by vm.timeshiftEnabled.collectAsStateWithLifecycle()
     val multiview by vm.multiviewEnabled.collectAsStateWithLifecycle()
-    val perPlaylist = sources.isNotEmpty()
-    return listOf(
-        5 + (if (perPlaylist) 2 else 0),
-        5 + (if (vm.tunnelingSupported) 1 else 0),
-        3,
-        3,
-        4 + (if (livePreview) 2 else 0) + (if (timeshift) 1 else 0),
-        3 + (if (perPlaylist) 3 else 0),
-        2,
-        2 + (if (multiview) 1 else 0) + (if (tv.own.owntv.features.pip.PictureInPicture.supported()) 1 else 0),
-        9, 3, 2, 2,
+    return tv.own.owntv.features.shell.components.computeVideoSectionCounts(
+        hasPlaylists = sources.isNotEmpty(),
+        tunnelingSupported = vm.tunnelingSupported,
+        livePreview = livePreview,
+        timeshift = timeshift,
+        multiview = multiview,
+        pipSupported = tv.own.owntv.features.pip.PictureInPicture.supported(),
     )
 }
 
 /** Rows a [VideoGroup] shows right now. */
 @Composable
-internal fun videoGroupCount(group: VideoGroup, vm: SettingsViewModel): Int {
-    val counts = videoSectionCounts(vm)
-    return group.parts.sumOf { (_, sections) -> sections.sumOf { counts[it] } }
-}
+internal fun videoGroupCount(group: VideoGroup, vm: SettingsViewModel): Int =
+    tv.own.owntv.features.shell.components.computeVideoGroupCount(group, videoSectionCounts(vm))
 
 /**
  * One row of this screen as Quick can show it: which section it lives in, and what to draw for it.

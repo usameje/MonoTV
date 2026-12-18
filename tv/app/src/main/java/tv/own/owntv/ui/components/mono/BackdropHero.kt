@@ -1,6 +1,9 @@
 package tv.own.owntv.ui.components.mono
 
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.core.Animatable
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -57,6 +60,7 @@ import kotlinx.coroutines.flow.first
 import tv.own.owntv.R
 import tv.own.owntv.ui.shared.components.RatingLabel
 import tv.own.owntv.ui.shared.components.RatingSource
+import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.animationsOn
@@ -190,7 +194,8 @@ fun BackdropHero(
             words,
             titleLines,
             descriptionLines,
-            Modifier
+            logoMaxWidth = textWidth * 0.75f,
+            modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(start = spacing.tvSafeHorizontal, bottom = textBottom)
                 .width(textWidth)
@@ -210,27 +215,67 @@ fun BackdropHero(
     }
 }
 
+/** Subtle feathered GPU radial glow behind TMDB PNG title logos so dark-ink marks stay legible. */
+internal fun Modifier.monoLogoContrastHalo(glowColor: Color): Modifier = drawBehind {
+    val center = Offset(size.width / 2f, size.height / 2f)
+    val radius = maxOf(size.width, size.height) * 0.58f
+    if (radius > 0f) {
+        scale(scaleX = 1.45f, scaleY = 1.7f, pivot = center) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    0.0f to glowColor.copy(alpha = 0.26f),
+                    0.42f to glowColor.copy(alpha = 0.14f),
+                    0.74f to glowColor.copy(alpha = 0.04f),
+                    1.0f to Color.Transparent,
+                    center = center,
+                    radius = radius,
+                ),
+                radius = radius,
+                center = center,
+            )
+        }
+    }
+}
+
 @Composable
-private fun HeroText(content: HeroContent, titleLines: Int, descriptionLines: Int, modifier: Modifier) {
+private fun HeroText(
+    content: HeroContent,
+    titleLines: Int,
+    descriptionLines: Int,
+    logoMaxWidth: Dp,
+    modifier: Modifier,
+) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val typography = MonoThemeTokens.typography
     var logoFailed by remember(content.logo) { mutableStateOf(false) }
     val logoMaxHeight = with(LocalDensity.current) { typography.title.lineHeight.toDp() } * titleLines
+    val hasLogo = content.logo != null && (content.logo as? String)?.isBlank() != true && !logoFailed
     Column(modifier) {
-        if (content.logo != null && !logoFailed) {
-            AsyncImage(
-                model = content.logo,
-                contentDescription = content.title,
-                contentScale = ContentScale.Fit,
-                alignment = Alignment.CenterStart,
-                onError = { logoFailed = true },
-                modifier = Modifier
-                    .fillMaxWidth(0.75f)
-                    .heightIn(max = logoMaxHeight),
-            )
+        if (hasLogo) {
+            Box(
+                modifier = Modifier.monoLogoContrastHalo(colors.onBackground),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                AsyncImage(
+                    model = content.logo,
+                    contentDescription = content.title,
+                    contentScale = ContentScale.Fit,
+                    alignment = Alignment.CenterStart,
+                    onError = { logoFailed = true },
+                    modifier = Modifier
+                        .widthIn(max = logoMaxWidth)
+                        .heightIn(max = logoMaxHeight),
+                )
+            }
         } else {
-            MonoText(content.title, style = typography.title, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
+            MonoText(
+                content.title,
+                style = typography.title,
+                maxLines = titleLines,
+                overflow = TextOverflow.Ellipsis,
+                textDirection = TextDirection.Content,
+            )
         }
         Spacer(Modifier.height(spacing.sm))
         MetadataLine(content)
@@ -269,11 +314,12 @@ private fun MetadataLine(content: HeroContent) {
     val spacing = MonoThemeTokens.spacing
     val style = MonoThemeTokens.typography.meta
     val dot = stringResource(R.string.content_epg_bits_separator).trim()
-    val rated = content.year != null || content.rating != null
+    val validRating = positiveRatingOrNull(content.rating)
+    val rated = content.year != null || validRating != null
     // Parts, not one string, so that each keeps its own direction.
     Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
         // Holds the line's height when there is nothing to say.
-        RatingLabel(content.year, content.rating, content.ratingSource)
+        RatingLabel(content.year, validRating, content.ratingSource)
         content.details.forEachIndexed { index, detail ->
             if (rated || index > 0) MonoText(dot, style = style, color = colors.onSurfaceMuted, maxLines = 1)
             MonoText(detail.westernDigits(), style = style, color = colors.onSurfaceMuted, maxLines = 1)

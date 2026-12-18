@@ -18,10 +18,13 @@ import tv.own.owntv.features.home.foryou.HeroSlide
 import tv.own.owntv.features.home.foryou.buildHeroSlides
 import tv.own.owntv.features.home.foryou.cardType
 import tv.own.owntv.features.home.foryou.choosePortraitPosterUrl
+import tv.own.owntv.features.home.foryou.forYouDisplayTitle
 import tv.own.owntv.features.home.foryou.heroTrendingEnabled
 import tv.own.owntv.features.home.foryou.mergeContinueEntries
 import tv.own.owntv.features.home.foryou.movieMetaKey
+import tv.own.owntv.features.home.foryou.resolveForYouRating
 import tv.own.owntv.features.home.foryou.visibleForYouRows
+import tv.own.owntv.ui.shared.components.RatingSource
 
 class ForYouRowsTest {
 
@@ -151,6 +154,27 @@ class ForYouRowsTest {
         assertEquals(ForYouRowCardType.PORTRAIT_POSTER, ForYouRowId.NEW_SERIES.cardType())
         assertEquals(ForYouRowCardType.PORTRAIT_POSTER, ForYouRowId.NEW_ARABIC.cardType())
         assertEquals(ForYouRowCardType.CHANNEL, ForYouRowId.FAVORITE_CHANNELS.cardType())
+    }
+
+    @Test
+    fun forYouDisplayTitleStripsProviderPrefixesAndPrefersTmdbTitle() {
+        assertEquals("Casablanca", forYouDisplayTitle(null, null, "AR-MA: Casablanca"))
+        assertEquals("Al Hayba", forYouDisplayTitle(null, "", "AR-SHAM: Al Hayba"))
+        assertEquals("Turkish Drama", forYouDisplayTitle(null, null, "AR-TR-S: Turkish Drama"))
+        assertEquals("Top Pick", forYouDisplayTitle(null, "TOP: Top Pick", "TOP: Top Pick"))
+        assertEquals("Layered", forYouDisplayTitle(null, null, "TOP: AR-MA: Layered"))
+        assertEquals("Dune: Part Two", forYouDisplayTitle("Dune: Part Two", "TOP: Dune 2", "AR-MA: Dune 2"))
+        assertEquals("NCIS: Los Angeles", forYouDisplayTitle(null, "NCIS: Los Angeles", "EN| NCIS: Los Angeles"))
+        assertEquals("CSI: Miami", forYouDisplayTitle(null, null, "CSI: Miami"))
+    }
+
+    @Test
+    fun resolveForYouRatingHidesZeroAndNonPositiveAndFallsBackToImdb() {
+        assertEquals(null to RatingSource.IMDB, resolveForYouRating(null, 0.0))
+        assertEquals(null to RatingSource.IMDB, resolveForYouRating(0.0, 0.0))
+        assertEquals(null to RatingSource.IMDB, resolveForYouRating(-1.0, Double.NaN))
+        assertEquals(7.8 to RatingSource.IMDB, resolveForYouRating(0.0, 7.8))
+        assertEquals(8.4 to RatingSource.TMDB, resolveForYouRating(8.4, 7.8))
     }
 
     private fun movie(id: Long, backdrop: String?) = MovieEntity(

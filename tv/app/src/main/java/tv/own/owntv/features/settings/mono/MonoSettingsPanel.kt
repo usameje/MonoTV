@@ -318,7 +318,7 @@ private fun MonoStepperBox(value: String, focus: FocusRequester, onDone: () -> U
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val fg = if (focused) colors.onFocus else colors.accent
-    val iconColor = if (focused) colors.onFocusMuted else colors.onSurfaceMuted
+    val iconColor = if (focused) colors.onFocus else colors.onSurfaceMuted
     Row(
         Modifier
             .fillMaxWidth()

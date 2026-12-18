@@ -34,6 +34,8 @@ import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.ui.shared.components.RatingSource
+import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 
 private const val PREFETCH_PER_ROW = 8
 private const val GUIDE_WINDOW_MS = 360 * 60_000L
@@ -262,7 +264,8 @@ class ForYouViewModel(
                             heroBackdropUrl = movie.backdropUrl,
                             overview = movie.plot,
                             year = movie.year ?: movie.parsedYear,
-                            rating = movie.rating,
+                            rating = positiveRatingOrNull(movie.rating),
+                            ratingSource = RatingSource.IMDB,
                             durationSecs = movie.durationSecs,
                         ))
                     }
@@ -276,7 +279,10 @@ class ForYouViewModel(
                     runCatching { metadata.resolveEpisode(series, ep) }.getOrNull()
                 } else null
                 val backdropPath = showCache?.backdropPath ?: epCache?.backdropPath ?: epCache?.posterPath
+                val tmdbRating = positiveRatingOrNull(showCache?.rating)
+                val provRating = positiveRatingOrNull(series.rating)
                 val panel = PanelMetadata(
+                    title = showCache?.title?.takeIf { t -> t.isNotBlank() },
                     backdropUrl = MetadataImages.backdrop(backdropPath) ?: series.backdropUrl,
                     heroBackdropUrl = MetadataImages.backdrop(backdropPath, size = "w1280") ?: series.backdropUrl,
                     logoUrl = MetadataImages.logo(showCache?.logoPath),
@@ -285,7 +291,8 @@ class ForYouViewModel(
                         ?: ep.plot?.takeIf { o -> o.isNotBlank() }
                         ?: series.plot?.takeIf { o -> o.isNotBlank() },
                     year = showCache?.year ?: series.year ?: series.parsedYear,
-                    rating = showCache?.rating ?: series.rating,
+                    rating = tmdbRating ?: provRating,
+                    ratingSource = if (tmdbRating != null) RatingSource.TMDB else RatingSource.IMDB,
                     durationSecs = ep.durationSecs,
                     genres = parseGenres(showCache?.genresJson),
                 )
@@ -306,13 +313,15 @@ class ForYouViewModel(
         val logo = MetadataImages.logo(cache.logoPath)
         val poster = MetadataImages.poster(cache.posterPath)
         val panel = PanelMetadata(
+            title = cache.title?.takeIf { it.isNotBlank() },
             backdropUrl = backdrop,
             heroBackdropUrl = heroBackdrop,
             logoUrl = logo,
             posterUrl = poster,
             overview = cache.overview?.takeIf { it.isNotBlank() },
             year = cache.year,
-            rating = cache.rating,
+            rating = positiveRatingOrNull(cache.rating),
+            ratingSource = RatingSource.TMDB,
             durationSecs = durationSecs,
             genres = parseGenres(cache.genresJson),
         )

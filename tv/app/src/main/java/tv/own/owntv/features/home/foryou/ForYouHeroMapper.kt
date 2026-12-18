@@ -13,15 +13,40 @@ import tv.own.owntv.core.home.effectiveReleaseYear
 import tv.own.owntv.core.launcher.LauncherContinuationItem
 import tv.own.owntv.core.launcher.LauncherContinuationKind
 import tv.own.owntv.core.metadata.CachedArtwork
-import tv.own.owntv.core.metadata.HeadlineTitle
 import tv.own.owntv.core.metadata.MetadataImages
+import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.features.home.TrendingExtras
 import tv.own.owntv.features.home.timeLeftText
 import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.shared.components.RatingSource
+import tv.own.owntv.ui.shared.details.positiveRatingOrNull
+import tv.own.owntv.ui.shared.details.resolveDetailsTitle
 import tv.own.owntv.ui.shared.format.formatClock
 import tv.own.owntv.ui.shared.format.westernDigits
+
+internal fun forYouDisplayTitle(
+    tmdbTitle: String?,
+    canonicalTitle: String?,
+    rawName: String,
+): String = resolveDetailsTitle(
+    tmdbTitle = tmdbTitle,
+    cleanedProviderTitle = TitleNormalizer.cleanTitle(canonicalTitle, rawName),
+    rawName = rawName,
+    tmdbWins = true,
+)
+
+internal fun resolveForYouRating(
+    tmdbRating: Double?,
+    providerRating: Double?,
+): Pair<Double?, RatingSource> {
+    val tmdb = positiveRatingOrNull(tmdbRating)
+    return if (tmdb != null) {
+        tmdb to RatingSource.TMDB
+    } else {
+        positiveRatingOrNull(providerRating) to RatingSource.IMDB
+    }
+}
 
 @Composable
 internal fun slideHeroContent(
@@ -47,18 +72,16 @@ internal fun trendingHeroContent(
     val duration = if (item is TrendingHomeItem.Movie) {
         item.movie.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) }
     } else null
-    val title = snap.localizedTitle.ifBlank {
-        when (item) {
-            is TrendingHomeItem.Movie -> HeadlineTitle.of(item.movie.name)
-            is TrendingHomeItem.Series -> HeadlineTitle.of(item.series.name)
-        }
+    val (canonical, rawName) = when (item) {
+        is TrendingHomeItem.Movie -> item.movie.canonicalTitle to item.movie.name
+        is TrendingHomeItem.Series -> item.series.canonicalTitle to item.series.name
     }
     return HeroContent(
-        title = title,
+        title = forYouDisplayTitle(snap.localizedTitle, canonical, rawName),
         backdrop = MetadataImages.backdrop(snap.backdropPath, size = "w1280") ?: providerBackdrop,
         description = snap.overview?.takeIf { it.isNotBlank() },
         year = snap.year?.toString()?.westernDigits(),
-        rating = snap.rating,
+        rating = positiveRatingOrNull(snap.rating),
         ratingSource = RatingSource.TMDB,
         details = buildList {
             duration?.let(::add)
@@ -85,13 +108,14 @@ internal fun movieHeroContent(
     }
     val year = panel?.year ?: effectiveReleaseYear(movie.year, movie.releaseDate, movie.parsedYear)
     val duration = (panel?.durationSecs ?: movie.durationSecs)?.takeIf { it > 0 }?.let { vodRuntime(it) }
+    val (rating, ratingSource) = resolveForYouRating(panel?.rating, movie.rating)
     return HeroContent(
-        title = HeadlineTitle.of(movie.name),
+        title = forYouDisplayTitle(panel?.title, movie.canonicalTitle, movie.name),
         backdrop = backdrop,
         description = panel?.overview ?: movie.plot?.takeIf { it.isNotBlank() },
         year = year?.toString()?.westernDigits(),
-        rating = panel?.rating ?: movie.rating,
-        ratingSource = if (panel?.rating != null) RatingSource.TMDB else RatingSource.IMDB,
+        rating = rating,
+        ratingSource = ratingSource,
         details = buildList {
             duration?.let(::add)
             panel?.genres?.take(2)?.let(::addAll)
@@ -110,13 +134,14 @@ internal fun seriesHeroContent(
     val cached = cachedArtwork[key]
     val panel = panelMeta[key]
     val year = panel?.year ?: effectiveReleaseYear(series.year, series.releaseDate, series.parsedYear)
+    val (rating, ratingSource) = resolveForYouRating(panel?.rating, series.rating)
     return HeroContent(
-        title = HeadlineTitle.of(series.name),
+        title = forYouDisplayTitle(panel?.title, series.canonicalTitle, series.name),
         backdrop = panel?.backdropUrl ?: cached?.backdropUrl ?: series.backdropUrl,
         description = panel?.overview ?: series.plot?.takeIf { it.isNotBlank() },
         year = year?.toString()?.westernDigits(),
-        rating = panel?.rating ?: series.rating,
-        ratingSource = if (panel?.rating != null) RatingSource.TMDB else RatingSource.IMDB,
+        rating = rating,
+        ratingSource = ratingSource,
         details = panel?.genres?.take(2).orEmpty(),
         logo = panel?.logoUrl ?: cached?.logoUrl,
     )
@@ -138,17 +163,17 @@ internal fun continueHeroContent(
         ((item.durationMs - item.positionMs) + 59_999L) / 60_000L
     } else 0L
     val timeLeft = if (remainingMin > 0L) timeLeftText(remainingMin) else null
-    val title = when (item.kind) {
+    val rawTitle = when (item.kind) {
         LauncherContinuationKind.EPISODE -> item.containerTitle?.takeIf { it.isNotBlank() } ?: item.title
         else -> item.title
     }
     return HeroContent(
-        title = HeadlineTitle.of(title),
+        title = forYouDisplayTitle(panel?.title, null, rawTitle),
         backdrop = panel?.backdropUrl ?: cached?.backdropUrl,
         description = panel?.overview ?: item.subtitle?.takeIf { it.isNotBlank() },
         year = (panel?.year ?: item.year)?.toString()?.westernDigits(),
-        rating = panel?.rating,
-        ratingSource = RatingSource.TMDB,
+        rating = positiveRatingOrNull(panel?.rating),
+        ratingSource = panel?.ratingSource ?: RatingSource.TMDB,
         details = buildList {
             durationText?.let(::add)
             panel?.genres?.take(2)?.let(::addAll)
