@@ -709,13 +709,13 @@
 1	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoAppearanceThemePicker.kt	mono_theme_option
 1	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoAppearanceThemePicker.kt	play
 1	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoAppearanceThemePicker.kt	▲ ▼
+1	empty	app/src/main/java/tv/own/owntv/features/settings/mono/MonoSettingsInputs.kt	\0
+2	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoSettingsInputs.kt	▶
 1	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoSettingsLayout.kt	settings_group
 1	empty	app/src/main/java/tv/own/owntv/features/settings/mono/MonoSettingsPanel.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoSettingsPanel.kt	panel_choice
 1	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoSettingsPanel.kt	▲ ▼
 1	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoSettingsPanel.kt	◀ ▶
-1	empty	app/src/main/java/tv/own/owntv/features/settings/mono/MonoSettingsPrimitives.kt	\0
-2	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoSettingsPrimitives.kt	▶
 1	empty	app/src/main/java/tv/own/owntv/features/setup/AddSourceChooserScreen.kt	\0
 16	empty	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	\0
 2	file-path	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	/
