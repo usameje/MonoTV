@@ -3033,6 +3033,14 @@
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/OriginalLanguageLookup.kt	SERIES
 1	preference-key	core/src/main/java/tv/own/owntv/core/metadata/OwnTVClientId.kt	client_id
 1	preference-key	core/src/main/java/tv/own/owntv/core/metadata/OwnTVClientId.kt	owntv_client_id
+1	log	core/src/main/java/tv/own/owntv/core/metadata/ProviderTmdbIdResolver.kt	Direct $kind details lookup failed: ${e.message}
+1	log	core/src/main/java/tv/own/owntv/core/metadata/ProviderTmdbIdResolver.kt	ProviderTmdbIdResolver
+1	log	core/src/main/java/tv/own/owntv/core/metadata/ProviderTmdbIdResolver.kt	Rejected providerTmdbId=$tmdbId type=$typeStr for '${query.query}' (${query.year}) vs '${details.title}'/${details.originalTitle} (${details.year})
+3	protocol	core/src/main/java/tv/own/owntv/core/metadata/ProviderTmdbIdResolver.kt	movie
+1	protocol	core/src/main/java/tv/own/owntv/core/metadata/ProviderTmdbIdResolver.kt	override
+1	protocol	core/src/main/java/tv/own/owntv/core/metadata/ProviderTmdbIdResolver.kt	provider-id
+1	protocol	core/src/main/java/tv/own/owntv/core/metadata/ProviderTmdbIdResolver.kt	search
+3	protocol	core/src/main/java/tv/own/owntv/core/metadata/ProviderTmdbIdResolver.kt	tv
 2	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleMatchScorer.kt	$left
 2	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleMatchScorer.kt	$right
 10	empty	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	\0
@@ -3255,6 +3263,7 @@
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	?page=
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	?query=
 1	log	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	TMDB $label failed: $reason
+1	log	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	TMDB $label failed: 404
 1	log	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	TMDB Trending parse failed type=$type page=$page
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	Teaser
 1	log	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	TmdbProvider
@@ -3262,7 +3271,7 @@
 1	locale	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	US
 10	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	UTF-8
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	YouTube
-1	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	adult
+3	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	adult
 1	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	air_date
 1	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	backdrop_path
 1	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	backdrops
@@ -3288,11 +3297,11 @@
 2	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	logos
 4	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	movie
 6	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	name
-11	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	null
+13	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	null
 1	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	official
 3	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	original_language
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	original_name
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	original_title
+2	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	original_name
+2	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	original_title
 4	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	overview
 1	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	popularity
 2	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	poster_path

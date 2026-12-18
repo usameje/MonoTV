@@ -36,20 +36,8 @@ class TmdbProvider(
      * data still shows and nothing is negative-cached. A 401/403/429 is recorded in [backoff]; there is no
      * retry (`getText` makes one attempt), so a refused key is never hammered.
      */
-    private suspend fun fetch(ep: Endpoint, url: String, label: String): String? {
-        val ownKey = ep.apiKey.takeIf { ep.source == TmdbBackoff.Source.OWN_KEY }.orEmpty()
-        return try {
-            http.getText(url).also { backoff.onSuccess(ep.source) }
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            val code = (e as? HttpClient.HttpStatusException)?.code
-            if (code != null) backoff.onFailure(ep.source, ownKey, code)
-            val reason = code?.toString() ?: e.javaClass.simpleName
-            Log.w(TAG, "TMDB $label failed: $reason")
-            null
-        }
-    }
+    private suspend fun fetch(ep: Endpoint, url: String, label: String): String? =
+        (executeFetch(ep, url, label, backoff, http::getText) as? FetchResult.Ok)?.body
 
     /** `&language=<code>`, or "" when no language is configured (TMDB falls back to en-US). */
     private fun Endpoint.langParam(): String =
@@ -102,36 +90,20 @@ class TmdbProvider(
     }
 
     override suspend fun movieDetails(tmdbId: Int, originalLanguage: String?): MovieDetails? =
-        fetchDetailsWithOriginalLogoFallback(MetadataType.MOVIE, tmdbId, originalLanguage)
+        (fetchMovieDetails(tmdbId, originalLanguage) as? DetailsOutcome.Found)?.details
 
     override suspend fun tvDetails(tmdbId: Int, originalLanguage: String?): MovieDetails? =
-        fetchDetailsWithOriginalLogoFallback(MetadataType.TV, tmdbId, originalLanguage)
+        (fetchTvDetails(tmdbId, originalLanguage) as? DetailsOutcome.Found)?.details
 
-    private suspend fun fetchDetailsWithOriginalLogoFallback(
-        type: MetadataType,
-        tmdbId: Int,
-        originalLanguage: String?,
-    ): MovieDetails? {
-        if (tmdbId <= 0) return null
-        val ep = resolveEndpoint() ?: return null
-        val preferredLang = ep.language.substringBefore('-')
-        val labelPrefix = if (type == MetadataType.TV) "tv" else "movie"
-        val url = buildDetailsUrl(ep.baseUrl, ep.apiKey, ep.language, type, tmdbId, originalLanguage)
-        val json = fetch(ep, url, "$labelPrefix-details-$tmdbId") ?: return null
-        val details = runCatching {
-            if (type == MetadataType.TV) parseTvDetails(json, preferredLang, originalLanguage)
-            else parseMovieDetails(json, preferredLang, originalLanguage)
-        }.getOrNull() ?: return null
+    override suspend fun fetchMovieDetails(tmdbId: Int, originalLanguage: String?): DetailsOutcome =
+        fetchDetailsOutcome(resolveEndpoint(), MetadataType.MOVIE, tmdbId, originalLanguage) { ep, url, label ->
+            executeFetch(ep, url, label, backoff, http::getText)
+        }
 
-        if (!needsOriginalLanguageLogoFetch(originalLanguage, ep.language, details)) return details
-        val origLang = TmdbImageSelector.normalizeLanguageTag(details.originalLanguage) ?: return details
-        val imagesUrl = buildImagesUrl(ep.baseUrl, ep.apiKey, type, tmdbId, origLang)
-        val imagesJson = fetch(ep, imagesUrl, "images-$tmdbId") ?: return details
-        val origLogo = runCatching {
-            parseLogoPathFromImagesPayload(imagesJson, preferredLang, origLang)
-        }.getOrNull()
-        return if (origLogo != null) details.copy(logoPath = origLogo) else details
-    }
+    override suspend fun fetchTvDetails(tmdbId: Int, originalLanguage: String?): DetailsOutcome =
+        fetchDetailsOutcome(resolveEndpoint(), MetadataType.TV, tmdbId, originalLanguage) { ep, url, label ->
+            executeFetch(ep, url, label, backoff, http::getText)
+        }
 
     override suspend fun tvSeasonBundle(tvId: Int, seasons: List<Int>): List<SeasonEpisode>? {
         if (tvId <= 0 || seasons.isEmpty()) return null
@@ -177,8 +149,91 @@ class TmdbProvider(
 
     private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8")
 
+    internal sealed interface FetchResult {
+        data class Ok(val body: String) : FetchResult
+        data object NotFound : FetchResult
+        data object TransportFailure : FetchResult
+    }
+
     companion object {
         private const val TAG = "TmdbProvider"
+
+        internal suspend fun executeFetch(
+            ep: Endpoint,
+            url: String,
+            label: String,
+            backoff: TmdbBackoff,
+            getText: suspend (String) -> String,
+        ): FetchResult {
+            val ownKey = ep.apiKey.takeIf { ep.source == TmdbBackoff.Source.OWN_KEY }.orEmpty()
+            return try {
+                FetchResult.Ok(getText(url).also { backoff.onSuccess(ep.source) })
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val code = (e as? HttpClient.HttpStatusException)?.code
+                if (code == 404) {
+                    Log.w(TAG, "TMDB $label failed: 404")
+                    FetchResult.NotFound
+                } else {
+                    if (code != null) backoff.onFailure(ep.source, ownKey, code)
+                    val reason = code?.toString() ?: e.javaClass.simpleName
+                    Log.w(TAG, "TMDB $label failed: $reason")
+                    FetchResult.TransportFailure
+                }
+            }
+        }
+
+        internal suspend fun fetchDetailsOutcome(
+            ep: Endpoint?,
+            type: MetadataType,
+            tmdbId: Int,
+            originalLanguage: String?,
+            fetchCall: suspend (Endpoint, String, String) -> FetchResult,
+        ): DetailsOutcome {
+            if (tmdbId <= 0) return DetailsOutcome.NotFound
+            if (ep == null) return DetailsOutcome.TransportFailure
+            val preferredLang = ep.language.substringBefore('-')
+            val labelPrefix = if (type == MetadataType.TV) "tv" else "movie"
+            val url = buildDetailsUrl(ep.baseUrl, ep.apiKey, ep.language, type, tmdbId, originalLanguage)
+            val json = when (val res = fetchCall(ep, url, "$labelPrefix-details-$tmdbId")) {
+                is FetchResult.Ok -> res.body
+                FetchResult.NotFound -> return DetailsOutcome.NotFound
+                FetchResult.TransportFailure -> return DetailsOutcome.TransportFailure
+            }
+            val details = runCatching {
+                if (type == MetadataType.TV) parseTvDetails(json, preferredLang, originalLanguage)
+                else parseMovieDetails(json, preferredLang, originalLanguage)
+            }.getOrNull() ?: return DetailsOutcome.NotFound
+            val resolved = attachOriginalLanguageLogo(ep, type, tmdbId, originalLanguage, preferredLang, details, fetchCall)
+            return DetailsOutcome.Found(resolved)
+        }
+
+        private suspend fun attachOriginalLanguageLogo(
+            ep: Endpoint,
+            type: MetadataType,
+            tmdbId: Int,
+            originalLanguage: String?,
+            preferredLang: String,
+            details: MovieDetails,
+            fetchCall: suspend (Endpoint, String, String) -> FetchResult,
+        ): MovieDetails {
+            if (!needsOriginalLanguageLogoFetch(originalLanguage, ep.language, details)) return details
+            val origLang = TmdbImageSelector.normalizeLanguageTag(details.originalLanguage) ?: return details
+            val imagesUrl = buildImagesUrl(ep.baseUrl, ep.apiKey, type, tmdbId, origLang)
+            val imagesResult = try {
+                fetchCall(ep, imagesUrl, "images-$tmdbId")
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                return details
+            }
+            val imagesJson = (imagesResult as? FetchResult.Ok)?.body ?: return details
+            val origLogo = runCatching {
+                parseLogoPathFromImagesPayload(imagesJson, preferredLang, origLang)
+            }.getOrNull()
+            return if (origLogo != null) details.copy(logoPath = origLogo) else details
+        }
 
         private const val CAST_LIMIT = 15
 
@@ -392,6 +447,8 @@ class TmdbProvider(
                 trailerKey = parseTrailerKey(o, preferredLang),
                 logoPath = artwork.logoPath,
                 originalLanguage = parsedOrigLang,
+                originalTitle = o.optString("original_name").takeIf { it.isNotBlank() && it != "null" },
+                adult = o.optBoolean("adult", false),
             )
         }
 
@@ -424,6 +481,8 @@ class TmdbProvider(
                 trailerKey = parseTrailerKey(o, preferredLang),
                 logoPath = artwork.logoPath,
                 originalLanguage = parsedOrigLang,
+                originalTitle = o.optString("original_title").takeIf { it.isNotBlank() && it != "null" },
+                adult = o.optBoolean("adult", false),
             )
         }
 
