@@ -73,7 +73,6 @@ object TitleNormalizer {
     private val EMOJI_FLAG = Regex("""[🇦-🇿]""")
     private val MULTI_SPACE = Regex("""\s{2,}""")
     private val EDGE_JUNK = Regex("""^[\s\-–—|:._]+|[\s\-–—|:._]+$""")
-    private val SCRIPT_BOUNDARY_JUNK = Regex("""^[\s\-–—:/|•,()\[\]{}]+|[\s\-–—:/|•,()\[\]{}]+$""")
     private val RELEASE_STYLE = Regex("""^[^\s.]{2,}(?:\.[^\s.]+){2,}$""")
 
     private val DASHES = charArrayOf('-', '–', '—')
@@ -186,8 +185,29 @@ object TitleNormalizer {
         .maxByOrNull { it.letters }
         ?.text
 
-    private fun cleanScriptSegment(raw: String): String =
-        raw.replace(MULTI_SPACE, " ").replace(SCRIPT_BOUNDARY_JUNK, "").trim()
+    private fun isScriptBoundarySeparator(ch: Char): Boolean = ch.isWhitespace() || when (ch) {
+        '-', '–', '—', ':', '/', '|', '•', ',', '(', ')', '[', ']', '{', '}' -> true
+        else -> false
+    }
+
+    private fun cleanScriptSegment(raw: String): String {
+        val trimmed = raw.trim(::isScriptBoundarySeparator)
+        if (trimmed.isEmpty()) return trimmed
+        val out = StringBuilder(trimmed.length)
+        var lastSpace = false
+        for (ch in trimmed) {
+            if (ch.isWhitespace()) {
+                if (!lastSpace) {
+                    out.append(' ')
+                    lastSpace = true
+                }
+            } else {
+                out.append(ch)
+                lastSpace = false
+            }
+        }
+        return out.toString()
+    }
 
     private fun letterScriptBucket(codePoint: Int): ScriptBucket? {
         if (!Character.isLetter(codePoint)) return null
