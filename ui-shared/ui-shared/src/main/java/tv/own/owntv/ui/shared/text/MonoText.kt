@@ -58,22 +58,32 @@ fun MonoText(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     var laidOut by remember { mutableStateOf<TextLayoutResult?>(null) }
     val unclipped = overflow == TextOverflow.Ellipsis
+    val merged = style.merge(
+        TextStyle(
+            color = color,
+            textAlign = textAlign,
+            textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr,
+            lineHeightStyle = DescenderRoom,
+        ),
+    )
     BasicText(
         text = "$ISOLATE$text$END_ISOLATE",
-        // Drawn from the laid out paragraph in place of the node's own drawing, which clips.
+        // BasicText treats color as draw-only and skips onTextLayout when only color changes (e.g.
+        // on D-pad focus), so pass merged.color/brush explicitly when painting the unclipped paragraph.
         modifier = if (!unclipped) {
             modifier
         } else {
-            modifier.drawWithContent { laidOut?.multiParagraph?.paint(drawContext.canvas) }
+            modifier.drawWithContent {
+                val mp = laidOut?.multiParagraph ?: return@drawWithContent
+                val brush = merged.brush
+                if (brush != null) {
+                    mp.paint(drawContext.canvas, brush, merged.alpha, merged.shadow, merged.textDecoration, merged.drawStyle)
+                } else {
+                    mp.paint(drawContext.canvas, merged.color, merged.shadow, merged.textDecoration, merged.drawStyle)
+                }
+            }
         },
-        style = style.merge(
-            TextStyle(
-                color = color,
-                textAlign = textAlign,
-                textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr,
-                lineHeightStyle = DescenderRoom,
-            ),
-        ),
+        style = merged,
         onTextLayout = if (unclipped || onTextLayout != null) {
             { result ->
                 if (unclipped) laidOut = result

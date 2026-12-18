@@ -18,6 +18,11 @@ data class MonoColors(
     val onSurfaceMuted: Color,
     val scrim: Color,
     val error: Color,
+    val focusFill: Color = onBackground,
+    val onFocus: Color = background,
+    val onFocusMuted: Color = background.copy(alpha = 0.78f),
+    val popupSurface: Color = surface.copy(alpha = 0.97f),
+    val popupBorder: Color = onBackground.copy(alpha = 0.16f),
 )
 
 /**
