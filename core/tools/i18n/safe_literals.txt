@@ -269,6 +269,8 @@
 1	file-path	core/src/main/java/tv/own/owntv/core/catalog/CatalogSampleExport.kt	norm-sample.txt
 1	assertion	core/src/main/java/tv/own/owntv/core/catalog/CatalogSampleExport.kt	sample holds an address
 2	technical	core/src/main/java/tv/own/owntv/core/catalog/CatalogSampleExport.kt	series
+1	technical	core/src/main/java/tv/own/owntv/core/catalog/PlaylistColonPrefixStore.kt	owntv_playlist_colon_prefixes
+1	preference-key	core/src/main/java/tv/own/owntv/core/catalog/PlaylistColonPrefixStore.kt	prefixes
 1	empty	core/src/main/java/tv/own/owntv/core/catalog/ProviderCatalogMetadata.kt	\0
 1	regex	core/src/main/java/tv/own/owntv/core/catalog/ProviderCatalogMetadata.kt	(?i)(?:\\b5[._ ]1\\b|\\bDDP?\\s*5[._ ]1\\b|\\bAC-?3\\s*5[._ ]1\\b)
 1	regex	core/src/main/java/tv/own/owntv/core/catalog/ProviderCatalogMetadata.kt	(?i)(?:\\b7[._ ]1\\b|\\bDDP?\\s*7[._ ]1\\b)
@@ -643,11 +645,14 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/BulkInsertHelper.kt	room_fts_content_sync_${it}_AFTER_INSERT
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/BulkInsertHelper.kt	series_fts
 1	sql	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	${table}_fts
-1	sql	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	DROP TRIGGER IF EXISTS `${it.first}`
+2	sql	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	DROP TRIGGER IF EXISTS `${it.first}`
 1	sql	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	SELECT 1 FROM `${table.sqlName}` WHERE normVersion < ? LIMIT 1
-1	sql	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	SELECT id, name, year, canonicalTitle, titleSignature, parsedYear, providerLanguage,
+1	sql	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	SELECT changes()
+1	sql	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	SELECT id, sourceId, name, year, canonicalTitle, titleSignature, parsedYear, providerLanguage,
+1	sql	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	SELECT name FROM `${table.sqlName}` WHERE sourceId = ?
 1	sql	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	SELECT sql FROM sqlite_master WHERE type = 'trigger' AND name = ?
 1	sql	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	UPDATE `$t` SET canonicalTitle = ?, titleSignature = ?, parsedYear = ?,
+1	sql	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	UPDATE `$t` SET normVersion = 0 WHERE sourceId = ? AND normVersion != 0 AND instr(name, ':') > 0
 1	sql	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	UPDATE `$t` SET normVersion = ? WHERE id = ?
 1	sql	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	WHERE id = ?
 1	sql	core/src/main/java/tv/own/owntv/core/database/CatalogNormStore.kt	WHERE id > ? AND normVersion < ? ORDER BY id LIMIT ?
@@ -2975,6 +2980,15 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	schedule_record
 2	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	set_tmdb_name
 3	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	tmdb_details
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/ColonPrefixDetector.kt	AEW
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/ColonPrefixDetector.kt	F1
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/ColonPrefixDetector.kt	LEGO
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/ColonPrefixDetector.kt	MLB
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/ColonPrefixDetector.kt	NBA
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/ColonPrefixDetector.kt	NFL
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/ColonPrefixDetector.kt	NHL
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/ColonPrefixDetector.kt	UFC
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/ColonPrefixDetector.kt	WWE
 1	empty	core/src/main/java/tv/own/owntv/core/metadata/HeadlineTitle.kt	\0
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/HeadlineTitle.kt	^\\s*\\|?\\s*[A-Z0-9+]{1,8}\\s*\\|\\s*
 3	url	core/src/main/java/tv/own/owntv/core/metadata/MetadataImages.kt	${TmdbProvider.IMAGE_BASE}/$size${it.ensureLeadingSlash()}
@@ -6032,6 +6046,8 @@
 1	log	core/src/main/java/tv/own/owntv/core/sync/CatalogPriority.kt	CatalogPriority
 1	log	core/src/main/java/tv/own/owntv/core/sync/CatalogPriority.kt	pagesLeft=${row.lastPage - row.nextPage + 1}
 1	log	core/src/main/java/tv/own/owntv/core/sync/CatalogPriority.kt	priority category sourceId=${row.sourceId} type=${row.mediaType} cat=${row.categoryRemoteId}
+1	log	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	Colon prefix refresh failed sourceId=${source.id}
+1	log	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	Colon prefixes updated sourceId=$sourceId prefixes=$detected staleRows=$marked
 1	log	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	ImportFinalizer
 1	log	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	Metadata eviction: cache=$cache matches=$matches
 1	log	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	Unable to register the portal guide for sourceId=${source.id}
@@ -6446,6 +6462,7 @@
 1	log	core/src/main/java/tv/own/owntv/core/sync/work/CatalogBackfillWorker.kt	failedCategories=${outcome.failedCategories} paused=${outcome.paused}
 1	log	core/src/main/java/tv/own/owntv/core/sync/work/CatalogBackfillWorker.kt	mid-backfill trending enqueue failed sourceId=$sourceId
 1	log	core/src/main/java/tv/own/owntv/core/sync/work/CatalogBackfillWorker.kt	pending=${outcome.pendingCategories}
+1	log	core/src/main/java/tv/own/owntv/core/sync/work/CatalogBackfillWorker.kt	post-backfill colon prefix refresh failed sourceId=$sourceId
 1	log	core/src/main/java/tv/own/owntv/core/sync/work/CatalogBackfillWorker.kt	post-backfill index refresh failed sourceId=$sourceId
 1	log	core/src/main/java/tv/own/owntv/core/sync/work/CatalogBackfillWorker.kt	post-backfill trending enqueue failed sourceId=$sourceId
 1	protocol	core/src/main/java/tv/own/owntv/core/sync/work/CatalogBackfillWorker.kt	sourceId
