@@ -14,7 +14,7 @@ import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeLite
 import tv.own.owntv.core.database.entity.EpgProgrammeText
 import tv.own.owntv.core.database.entity.EpgProgrammeTitle
-import tv.own.owntv.core.database.entity.nameKeyOf
+import tv.own.owntv.core.metadata.NameKey
 
 /** EPG storage + now/next lookups. Programmes are kept to a rolling window and pruned. */
 @Dao
@@ -152,9 +152,10 @@ interface EpgDao {
      */
     suspend fun searchTitles(query: String, from: Long, to: Long, limit: Int): List<EpgProgrammeEntity> {
         if (query.all { it.code < 128 }) return searchTitlesAscii(query, from, to, limit)
-        val key = nameKeyOf(query)
+        val key = NameKey.of(query)
+        if (key.isEmpty()) return emptyList()
         val ids = titlesInWindow(from, to).asSequence()
-            .filter { nameKeyOf(it.title).contains(key) }
+            .filter { matchesFoldedEpgTitle(it.title, key) }
             .map { it.id }
             .take(limit)
             .toList()
@@ -287,3 +288,12 @@ interface EpgDao {
     @Query("DELETE FROM epg_channels WHERE sourceId = :sourceId")
     suspend fun clearChannelsForSource(sourceId: Long)
 }
+
+/** Matches a guide programme [title] against a non-ASCII [query] using [NameKey] folding (Arabic diacritics, alef/ta-marbuta/yaa, accents, case). */
+internal fun matchesEpgProgrammeTitle(title: String, query: String): Boolean {
+    val foldedQuery = NameKey.of(query)
+    return foldedQuery.isNotEmpty() && matchesFoldedEpgTitle(title, foldedQuery)
+}
+
+private fun matchesFoldedEpgTitle(title: String, foldedQuery: String): Boolean =
+    NameKey.of(title).contains(foldedQuery)
