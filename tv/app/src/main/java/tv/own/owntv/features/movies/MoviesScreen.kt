@@ -138,6 +138,8 @@ fun MoviesScreen(
     lockedKey: LiveKey? = null,
     /** Hands the shell this screen's way in from the rail (Separate: the open category; Cinematic: the title). */
     onEntryHook: (((() -> Boolean)?) -> Unit)? = null,
+    onCloseDetails: (() -> Unit)? = null,
+    suppressBrowseGrid: Boolean = false,
 ) {
     val vm: MovieViewModel = koinViewModel()
     // Locking and unlocking are one pair: the pin belongs to this screen's lifetime, not to the view
@@ -167,9 +169,10 @@ fun MoviesScreen(
             onChildFocused = onChildFocused,
             restoreFocus = restoreFocus,
             onRestored = onRestored,
+            onClose = { if (onCloseDetails != null) onCloseDetails() else vm.closeMovie() },
             modifier = modifier,
         )
-    } else {
+    } else if (!suppressBrowseGrid) {
         // Not in a movie → clear the player-return flag so it doesn't linger.
         if (restoreFocus) onRestored()
         MoviesGrid(

@@ -600,14 +600,17 @@ class MovieViewModel(
         }
     }
 
-    fun closeMovie() {
+    fun hasStackedMovie(): Boolean = movieStack.isNotEmpty()
+
+    fun closeMovie(): Boolean {
         if (movieStack.isNotEmpty()) {
             val previous = movieStack.removeLast()
             _openedMovie.value = previous
             _selectedMovie.value = previous
-        } else {
-            _openedMovie.value = null
+            return true
         }
+        _openedMovie.value = null
+        return false
     }
 
     fun closeAllMovies() {

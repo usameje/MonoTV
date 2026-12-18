@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -18,6 +19,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -50,6 +52,7 @@ import tv.own.owntv.ui.components.mono.MonoMenuPanel
 import tv.own.owntv.ui.components.mono.MonoVodOptionsMenu
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.format.localizedInteger
+import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 @Composable
@@ -149,6 +152,7 @@ private fun rememberSeriesMenuActions(
 @Composable
 internal fun EpisodeOptionsPopup(
     series: SeriesEntity,
+    seriesTitle: String,
     ep: EpisodeEntity,
     epTitle: String,
     stillUrl: String?,
@@ -178,7 +182,7 @@ internal fun EpisodeOptionsPopup(
     )
     MonoVodOptionsMenu(
         title = stringResource(R.string.content_episode_numbered, localizedInteger(ep.episodeNumber, grouping = false), epTitle),
-        subtitle = series.name + sep + seasonLabel,
+        subtitle = seriesTitle + sep + seasonLabel,
         posterUrl = stillUrl,
         menu = ContentMenu.EPISODE,
         actions = actions,
@@ -287,6 +291,59 @@ internal fun SeriesOrderPopup(
                         value = stringResource(if (hideWatched) R.string.common_on else R.string.common_off),
                         onClick = onToggleHideWatched,
                     )
+                }
+            }
+        }
+    }
+}
+
+/** Near-opaque Mono dropdown dialog for choosing a series season. */
+@Composable
+internal fun SeriesSeasonPickerPopup(
+    seasons: List<Int>,
+    activeSeason: Int,
+    episodes: List<EpisodeEntity>,
+    onSelectSeason: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        runCatching { focus.requestFocus() }
+    }
+    BackHandler { onDismiss() }
+    OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true, stageScaled = false) {
+        MonoShellTheme {
+            val colors = MonoThemeTokens.colors
+            Box(
+                Modifier.fillMaxSize().background(colors.scrim).longPressMenuGuard(),
+                contentAlignment = Alignment.Center,
+            ) {
+                MonoMenuPanel(
+                    Modifier
+                        .width(340.dp)
+                        .heightIn(max = 520.dp)
+                        .verticalScroll(rememberScrollState())
+                        .trapAllFocusExit()
+                        .focusGroup(),
+                ) {
+                    MonoMenuHeader(stringResource(R.string.details_select_season))
+                    val targetSeason = activeSeason.takeIf { it in seasons } ?: seasons.firstOrNull()
+                    seasons.forEach { season ->
+                        val count = localizedInteger(episodes.count { it.seasonNumber == season }, grouping = false).westernDigits()
+                        val label = if (season == 0) {
+                            stringResource(R.string.content_season_specials)
+                        } else {
+                            stringResource(R.string.content_season, season).westernDigits()
+                        }
+                        MonoMenuItem(
+                            text = label,
+                            value = count,
+                            checked = season == activeSeason,
+                            onClick = { onSelectSeason(season) },
+                            modifier = if (season == targetSeason) Modifier.focusRequester(focus) else Modifier,
+                        )
+                    }
                 }
             }
         }

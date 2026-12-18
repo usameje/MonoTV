@@ -59,6 +59,8 @@ import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.features.shell.ShellContent
 import tv.own.owntv.features.shell.ShellContentEffects
 import tv.own.owntv.features.shell.components.SolidAmbientBackdrop
+import tv.own.owntv.features.shell.hasMovieReturnTarget
+import tv.own.owntv.features.shell.hasSeriesReturnTarget
 import tv.own.owntv.features.shell.host.BackAction
 import tv.own.owntv.features.shell.host.ShellHostScope
 import tv.own.owntv.features.shell.host.ShellNavigationHooks
@@ -152,15 +154,16 @@ internal fun MonoShell(
     val tabs = monoTabs(visibleSections)
     val tab = monoTabOf(selectedSection)
     val selectedIndex = tabs.indexOf(tab)
-    LaunchedEffect(selectedSection) {
-        if (tab != null) lastSection = selectedSection
-    }
     val extraPage by shellVm.libraryPage.collectAsStateWithLifecycle()
     val libraryPage = currentLibraryPage(selectedSection, extraPage)
     val libraryPills = if (tab == MonoTab.LIBRARY) libraryPages(visibleSections) else emptyList()
     val openedMovie by content.movieVm.openedMovie.collectAsStateWithLifecycle()
     val openedSeries by content.seriesVm.openedSeries.collectAsStateWithLifecycle()
     val detailsFullBleed = isDetailsFullBleed(selectedSection, extraPage, openedMovie != null, openedSeries != null)
+    val hasReturnTarget = content.hasMovieReturnTarget() || content.hasSeriesReturnTarget()
+    LaunchedEffect(selectedSection, detailsFullBleed, hasReturnTarget) {
+        if (shouldUpdateLastSection(tab, detailsFullBleed, hasReturnTarget)) lastSection = selectedSection
+    }
     LaunchedEffect(detailsFullBleed) {
         if (detailsFullBleed) focus.held = false
     }

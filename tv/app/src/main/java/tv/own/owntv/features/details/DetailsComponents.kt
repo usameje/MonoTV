@@ -45,6 +45,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -57,6 +58,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -68,21 +70,26 @@ import coil3.request.crossfade
 import coil3.size.Precision
 import kotlinx.coroutines.launch
 import tv.own.owntv.R
-import tv.own.owntv.core.metadata.CastMember
-import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.features.shell.LocalShellTop
 import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
-import tv.own.owntv.ui.components.mono.ContentRow
-import tv.own.owntv.ui.components.mono.FocusableCard
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.components.RatingLabel
 import tv.own.owntv.ui.shared.components.RatingSource
-import tv.own.owntv.ui.shared.details.actorInitials
+import tv.own.owntv.ui.shared.details.positiveRatingOrNull
+import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+
+/** Unified scrim alphas shared by Movie Details, Series Details, and MediaDetailsScreen. */
+internal object DetailsScrim {
+    const val TOP = 0.52f
+    const val SIDE = 0.90f
+    const val BOTTOM = 0.88f
+    const val BOTTOM_DEEP = 0.97f
+}
 
 internal object DetailsMenuKeys {
     const val PLAY_TRAILER = "play_trailer"
@@ -137,29 +144,34 @@ internal fun DetailsBackdrop(backdropUrl: Any?, modifier: Modifier = Modifier) {
 
 private fun Modifier.detailsBackdropScrim(page: Color): Modifier = drawWithCache {
     val rtl = layoutDirection == LayoutDirection.Rtl
+    val top = Brush.verticalGradient(
+        0.0f to page.copy(alpha = DetailsScrim.TOP),
+        0.24f to page.copy(alpha = 0f),
+    )
     val side = Brush.horizontalGradient(
-        0.0f to page.copy(alpha = 0.96f),
-        0.34f to page.copy(alpha = 0.88f),
-        0.54f to page.copy(alpha = 0.58f),
-        0.74f to page.copy(alpha = 0.26f),
-        1.0f to page.copy(alpha = 0f),
+        0.0f to page.copy(alpha = DetailsScrim.SIDE),
+        0.28f to page.copy(alpha = 0.60f),
+        0.54f to page.copy(alpha = 0.20f),
+        0.76f to page.copy(alpha = 0f),
         startX = if (rtl) size.width else 0f,
         endX = if (rtl) 0f else size.width,
     )
     val bottom = Brush.verticalGradient(
-        0.38f to page.copy(alpha = 0f),
-        0.58f to page.copy(alpha = 0.45f),
-        0.78f to page.copy(alpha = 0.84f),
-        1.0f to page.copy(alpha = 0.97f),
+        0.26f to page.copy(alpha = 0f),
+        0.42f to page.copy(alpha = 0.50f),
+        0.56f to page.copy(alpha = DetailsScrim.BOTTOM),
+        0.78f to page.copy(alpha = 0.95f),
+        1.0f to page.copy(alpha = DetailsScrim.BOTTOM_DEEP),
     )
     onDrawWithContent {
         drawContent()
+        drawRect(top)
         drawRect(side)
         drawRect(bottom)
     }
 }
 
-/** Displays TMDB title artwork when available, falling back cleanly to [MonoText]. */
+/** Displays TMDB title artwork with a soft feathered contrast glow, or cleaned [MonoText]. */
 @Composable
 internal fun DetailsHeaderTitle(
     title: String,
@@ -167,32 +179,59 @@ internal fun DetailsHeaderTitle(
     compact: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
+    val colors = MonoThemeTokens.colors
     val typography = MonoThemeTokens.typography
     var logoFailed by remember(logoUrl) { mutableStateOf(false) }
     val showLogo = !logoUrl.isNullOrBlank() && !logoFailed
     if (showLogo) {
-        AsyncImage(
-            model = logoUrl,
-            contentDescription = title,
-            contentScale = ContentScale.Fit,
-            alignment = Alignment.CenterStart,
-            onError = { logoFailed = true },
-            modifier = modifier
-                .fillMaxWidth(0.55f)
-                .heightIn(max = if (compact) 64.dp else 88.dp),
-        )
+        Box(
+            modifier = modifier.drawBehind {
+                val center = Offset(size.width / 2f, size.height / 2f)
+                val radius = maxOf(size.width, size.height) * 0.58f
+                if (radius > 0f) {
+                    scale(scaleX = 1.45f, scaleY = 1.7f, pivot = center) {
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                0.0f to colors.onBackground.copy(alpha = 0.26f),
+                                0.42f to colors.onBackground.copy(alpha = 0.14f),
+                                0.74f to colors.onBackground.copy(alpha = 0.04f),
+                                1.0f to Color.Transparent,
+                                center = center,
+                                radius = radius,
+                            ),
+                            radius = radius,
+                            center = center,
+                        )
+                    }
+                }
+            },
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            AsyncImage(
+                model = logoUrl,
+                contentDescription = title,
+                contentScale = ContentScale.Fit,
+                alignment = Alignment.CenterStart,
+                onError = { logoFailed = true },
+                modifier = Modifier
+                    .widthIn(max = 420.dp)
+                    .heightIn(max = if (compact) 72.dp else 88.dp),
+            )
+        }
     } else {
         MonoText(
             text = title,
             style = if (compact) typography.title else typography.display,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Start,
+            textDirection = TextDirection.Content,
             modifier = modifier,
         )
     }
 }
 
-/** Metadata row with monochrome rating label, runtime/genres, and subtle capability/season chips. */
+/** Single metadata line (`genres · rating · runtime/seasons · year`), strictly hiding ratings `<= 0`. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DetailsMetadataRow(
@@ -208,36 +247,45 @@ internal fun DetailsMetadataRow(
     val spacing = MonoThemeTokens.spacing
     val metaStyle = MonoThemeTokens.typography.meta
     val dot = stringResource(R.string.content_epg_bits_separator).trim()
-    val hasRatingOrYear = year != null || rating != null
-    val textBits = buildList {
-        runtime?.takeIf { it.isNotBlank() }?.let(::add)
-        genres.take(3).forEach(::add)
-    }
+    val validRating = positiveRatingOrNull(rating)
+    val cleanGenres = genres.map { it.trim() }.filter { it.isNotEmpty() }.take(3)
+    val trailingBits = listOfNotNull(runtime?.takeIf { it.isNotBlank() }, year?.takeIf { it.isNotBlank() })
+    var emitted = false
     FlowRow(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
         verticalArrangement = Arrangement.spacedBy(spacing.xs),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        if (hasRatingOrYear) {
-            RatingLabel(year = year, rating = rating, source = ratingSource)
+        cleanGenres.forEach { genre ->
+            if (emitted) MetaDot(dot)
+            MonoText(
+                text = genre, style = metaStyle, color = colors.onSurfaceMuted,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, textDirection = TextDirection.Content,
+            )
+            emitted = true
         }
-        textBits.forEachIndexed { index, part ->
-            if (hasRatingOrYear || index > 0) {
-                MonoText(dot, style = metaStyle, color = colors.onSurfaceMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+        if (validRating != null) {
+            if (emitted) MetaDot(dot)
+            RatingLabel(year = null, rating = validRating, source = ratingSource)
+            emitted = true
+        }
+        trailingBits.forEach { part ->
+            if (emitted) MetaDot(dot)
             MonoText(part.westernDigits(), style = metaStyle, color = colors.onSurfaceMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            emitted = true
         }
         badges.forEach { badge ->
-            Box(
-                Modifier
-                    .background(colors.surfaceVariant, MonoThemeTokens.shapes.small)
-                    .padding(horizontal = spacing.sm, vertical = 2.dp),
-            ) {
+            Box(Modifier.background(colors.surfaceVariant, MonoThemeTokens.shapes.small).padding(horizontal = spacing.sm, vertical = 2.dp)) {
                 MonoText(badge.westernDigits(), style = metaStyle, color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
+}
+
+@Composable
+private fun MetaDot(dot: String) {
+    MonoText(dot, style = MonoThemeTokens.typography.meta, color = MonoThemeTokens.colors.onSurfaceMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** RTL-aware 4dp horizontal progress track. */
@@ -262,7 +310,7 @@ internal fun DetailsProgressBar(progress: Float, modifier: Modifier = Modifier) 
     )
 }
 
-/** Focusable pill action matching PillButton colors without layout scaling or focus borders. */
+/** Focusable pill action enforcing Step 1 `focusFill`/`onFocus` tokens with zero layout scaling. */
 @Composable
 internal fun DetailsActionButton(
     text: String?,
@@ -270,6 +318,8 @@ internal fun DetailsActionButton(
     modifier: Modifier = Modifier,
     icon: OwnTVIcon? = null,
     iconFilled: Boolean = false,
+    trailingIcon: OwnTVIcon? = null,
+    compactIcon: Boolean = false,
     primary: Boolean = false,
     enabled: Boolean = true,
 ) {
@@ -290,11 +340,11 @@ internal fun DetailsActionButton(
         else -> colors.surfaceVariant
     }
     val sizeModifier = if (text == null) {
-        Modifier.size(pillHeight)
+        Modifier.size(if (compactIcon) 40.dp else pillHeight)
     } else {
         Modifier
             .heightIn(min = pillHeight)
-            .padding(horizontal = if (icon != null) spacing.lg else spacing.xl, vertical = spacing.sm)
+            .padding(horizontal = if (icon != null || trailingIcon != null) spacing.lg else spacing.xl, vertical = spacing.sm)
     }
     Box(
         modifier
@@ -312,6 +362,7 @@ internal fun DetailsActionButton(
             if (text != null) {
                 MonoText(text.westernDigits(), style = typography.button, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            if (trailingIcon != null) OwnTVIcon(icon = trailingIcon, tint = fg, modifier = Modifier.size(16.dp))
         }
     }
 }
@@ -334,6 +385,8 @@ internal fun DetailsSynopsis(
             color = colors.onSurfaceMuted,
             maxLines = maxLines,
             overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Start,
+            textDirection = TextDirection.Content,
             onTextLayout = { hasOverflow = it.hasVisualOverflow },
         )
         if (hasOverflow) {
@@ -394,63 +447,6 @@ internal fun DetailsOverviewDialog(title: String, plot: String, onDismiss: () ->
                             modifier = Modifier.focusRequester(closeFocus),
                         )
                     }
-                }
-            }
-        }
-    }
-}
-
-/** Focusable horizontal cast row using shared [ContentRow] and [FocusableCard]. */
-@Composable
-internal fun DetailsCastRow(cast: List<CastMember>, modifier: Modifier = Modifier) {
-    val distinctCast = remember(cast) { cast.distinctBy { it.name to it.profilePath } }
-    if (distinctCast.isEmpty()) return
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-    val shapes = MonoThemeTokens.shapes
-    val typography = MonoThemeTokens.typography
-    ContentRow(
-        title = stringResource(R.string.content_media_cast),
-        items = distinctCast,
-        key = { member -> "${member.name}_${member.profilePath.orEmpty()}" },
-        modifier = modifier,
-    ) { member ->
-        val photoUrl = MetadataImages.profile(member.profilePath)
-        var photoFailed by remember(photoUrl) { mutableStateOf(false) }
-        FocusableCard(
-            onClick = {},
-            width = 112.dp,
-            artworkHeight = 112.dp,
-            caption = { focused ->
-                Spacer(Modifier.height(spacing.sm))
-                MonoText(
-                    text = member.name,
-                    style = typography.cardTitle,
-                    color = if (focused) colors.onBackground else colors.onSurfaceMuted,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-        ) {
-            Box(Modifier.fillMaxSize().clip(shapes.card).background(colors.surfaceVariant), contentAlignment = Alignment.Center) {
-                if (photoUrl != null && !photoFailed) {
-                    AsyncImage(
-                        model = photoUrl,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        onError = { photoFailed = true },
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                } else {
-                    MonoText(
-                        text = actorInitials(member.name),
-                        style = typography.heading,
-                        color = colors.onSurfaceMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
                 }
             }
         }

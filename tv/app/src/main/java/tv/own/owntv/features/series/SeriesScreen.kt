@@ -157,6 +157,8 @@ fun SeriesScreen(
     lockedKey: LiveKey? = null,
     /** Hands the shell this screen's way in from the rail (Separate: the open category; Cinematic: the title). */
     onEntryHook: (((() -> Boolean)?) -> Unit)? = null,
+    onCloseDetails: (() -> Unit)? = null,
+    suppressBrowseGrid: Boolean = false,
 ) {
     val vm: SeriesViewModel = koinViewModel()
     // Locking and unlocking are one pair: the pin belongs to this screen's lifetime, not to the view
@@ -190,9 +192,10 @@ fun SeriesScreen(
             onChildFocused = onChildFocused,
             restoreFocus = restoreFocus,
             onRestored = onRestored,
+            onClose = { if (onCloseDetails != null) onCloseDetails() else vm.closeSeries() },
             modifier = modifier,
         )
-    } else {
+    } else if (!suppressBrowseGrid) {
         // Not in a show → nothing episode-specific to restore; clear the flag so it doesn't linger.
         if (restoreFocus) onRestored()
         SeriesGrid(

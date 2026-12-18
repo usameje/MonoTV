@@ -3,6 +3,9 @@
     <string name="details_more_like_this">More like this</string>
     <string name="details_read_more">More</string>
     <string name="details_close">Close</string>
+    <string name="details_more_details">More details</string>
+    <string name="details_trailers">Trailers</string>
+    <string name="details_select_season">Select season</string>
 
     <!-- Search -->
     <string name="search_keyboard_space">Space</string>

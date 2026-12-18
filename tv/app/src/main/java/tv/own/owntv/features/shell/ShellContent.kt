@@ -142,7 +142,7 @@ internal class ShellContentState(
     /** A remote shortcut is about to open [section]. */
     fun onShortcutSection(section: MainSection) {
         movieVm.closeAllMovies()
-        seriesVm.closeSeries()
+        seriesVm.closeAllSeries()
         if (section == MainSection.SEARCH) {
             searchVm.setQuery("")
             trendingSearchActive = false
@@ -471,6 +471,8 @@ internal fun ShellContent(
                 restoreFocus = restoreFocus,
                 onRestored = { restoreFocus = false },
                 onEntryHook = { vodEntry = it },
+                onCloseDetails = ::closeOpenedMovie,
+                suppressBrowseGrid = hasMovieReturnTarget(),
                 modifier = Modifier.fillMaxSize(),
             )
 
@@ -480,6 +482,8 @@ internal fun ShellContent(
                 restoreFocus = restoreFocus,
                 onRestored = { restoreFocus = false },
                 onEntryHook = { vodEntry = it },
+                onCloseDetails = ::closeOpenedSeries,
+                suppressBrowseGrid = hasSeriesReturnTarget(),
                 modifier = Modifier.fillMaxSize(),
             )
 

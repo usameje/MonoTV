@@ -28,6 +28,7 @@ import tv.own.owntv.ui.components.ResumeDialog
 import tv.own.owntv.ui.components.SetTmdbNameDialog
 import tv.own.owntv.ui.components.TrailerPlayerScreen
 import tv.own.owntv.ui.format.localizedInteger
+import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 import tv.own.owntv.ui.shared.format.westernDigits
 
 @Stable
@@ -35,6 +36,8 @@ internal class SeriesFocusHandles {
     val primary = FocusRequester()
     val trailer = FocusRequester()
     val more = FocusRequester()
+    val heroSeasonPicker = FocusRequester()
+    val seasonPicker = FocusRequester()
     val sort = FocusRequester()
     val selectedEpisode = FocusRequester()
     val firstEpisode = FocusRequester()
@@ -44,6 +47,8 @@ internal class SeriesFocusHandles {
 
 internal data class SeriesOverlayState(
     val seriesMenuOpen: Boolean = false,
+    val seasonPickerOpen: Boolean = false,
+    val seasonPickerFromHero: Boolean = false,
     val showOverview: Boolean = false,
     val showSeriesDetails: Boolean = false,
     val setTmdbName: Boolean = false,
@@ -64,6 +69,9 @@ internal fun SeriesDetailsOverlays(
     series: SeriesEntity,
     resolved: ResolvedSeriesHeader,
     categoryName: String?,
+    seasons: List<Int>,
+    activeSeason: Int,
+    episodes: List<EpisodeEntity>,
     seriesMeta: MetadataCacheEntity?,
     selectedEpisodeMeta: SeriesViewModel.EpisodeMeta?,
     seasonMeta: Map<Long, MetadataCacheEntity>,
@@ -77,23 +85,35 @@ internal fun SeriesDetailsOverlays(
     toast: InAppToastState,
     state: SeriesOverlayState,
     onStateChange: (SeriesOverlayState) -> Unit,
+    onSeasonSelected: (season: Int, focusStrip: Boolean) -> Unit,
     onPlayFullscreen: (EpisodeEntity) -> Unit,
     focusHandles: SeriesFocusHandles,
     contextEpisodeId: Long?,
 ) {
     var contextEpisodeSubs by remember { mutableStateOf<List<LinkedSubtitle>>(emptyList()) }
+    var seasonChosen by remember { mutableStateOf(false) }
     LaunchedEffect(state.contextEpisode?.id) {
         contextEpisodeSubs = state.contextEpisode?.let {
             runCatching { vm.downloadedSubtitles(it) }.getOrDefault(emptyList())
         } ?: emptyList()
     }
-    SeriesOverlayFocusEffects(state, contextEpisodeId, focusHandles)
-
+    SeriesOverlayFocusEffects(state, contextEpisodeId, focusHandles, seasonChosen) { seasonChosen = false }
+    if (state.seasonPickerOpen) {
+        SeriesSeasonPickerPopup(
+            seasons = seasons, activeSeason = activeSeason, episodes = episodes,
+            onSelectSeason = { season ->
+                val fromHero = state.seasonPickerFromHero
+                seasonChosen = !fromHero
+                onStateChange(state.copy(seasonPickerOpen = false))
+                onSeasonSelected(season, !fromHero)
+            },
+            onDismiss = { seasonChosen = false; onStateChange(state.copy(seasonPickerOpen = false)) },
+        )
+    }
     if (state.seriesMenuOpen) {
         SeriesOptionsPopup(
-            series = series, displayTitle = resolved.displayTitle, posterUrl = resolved.posterUrl,
-            year = resolved.year, categoryName = categoryName, seriesMeta = seriesMeta,
-            metadataMode = metadataMode, isFavorite = isFavorite, vm = vm, toast = toast,
+            series, resolved.displayTitle, resolved.posterUrl, resolved.year, categoryName, seriesMeta,
+            metadataMode, isFavorite, vm, toast,
             onDismiss = { onStateChange(state.copy(seriesMenuOpen = false)) },
             onTrailer = { key -> onStateChange(state.copy(seriesMenuOpen = false, trailerVideoKey = key, trailerFromMenu = true)) },
             onDetails = { onStateChange(state.copy(seriesMenuOpen = false, showSeriesDetails = true)) },
@@ -102,23 +122,20 @@ internal fun SeriesDetailsOverlays(
     }
     state.contextEpisode?.takeIf { !state.showEpisodeDeleteSubs }?.let { ep ->
         SeriesContextEpisodePopup(
-            series = series, ep = ep, seasonMeta = seasonMeta, selectedEpisodeMeta = selectedEpisodeMeta,
-            completedIds = completedIds, downloads = downloads, contextEpisodeSubs = contextEpisodeSubs,
-            metadataMode = metadataMode, vm = vm, toast = toast, state = state,
-            onStateChange = onStateChange, onPlayFullscreen = onPlayFullscreen,
+            series, resolved.displayTitle, ep, seasonMeta, selectedEpisodeMeta, completedIds, downloads,
+            contextEpisodeSubs, metadataMode, vm, toast, state, onStateChange, onPlayFullscreen,
         )
     }
     SeriesExtraDialogs(
-        series = series, resolved = resolved, seriesMeta = seriesMeta, selectedEpisodeMeta = selectedEpisodeMeta,
-        seasonMeta = seasonMeta, metadataMode = metadataMode, seriesOrder = seriesOrder, hideWatched = hideWatched,
-        contextEpisodeSubs = contextEpisodeSubs, vm = vm, toast = toast, state = state, onStateChange = onStateChange,
-        onSubsChanged = { contextEpisodeSubs = it }, onPlayFullscreen = onPlayFullscreen,
+        series, resolved, seriesMeta, selectedEpisodeMeta, seasonMeta, metadataMode, seriesOrder, hideWatched,
+        contextEpisodeSubs, vm, toast, state, onStateChange, { contextEpisodeSubs = it }, onPlayFullscreen,
     )
 }
 
 @Composable
 private fun SeriesContextEpisodePopup(
     series: SeriesEntity,
+    seriesTitle: String,
     ep: EpisodeEntity,
     seasonMeta: Map<Long, MetadataCacheEntity>,
     selectedEpisodeMeta: SeriesViewModel.EpisodeMeta?,
@@ -134,7 +151,7 @@ private fun SeriesContextEpisodePopup(
 ) {
     val fallback = stringResource(R.string.player_episode_number, ep.episodeNumber)
     EpisodeOptionsPopup(
-        series = series, ep = ep,
+        series = series, seriesTitle = seriesTitle, ep = ep,
         epTitle = cleanEpisodeTitle(ep, series, seasonMeta[ep.id], metadataMode.tmdbWins, fallback),
         stillUrl = episodeStillUrl(ep, seasonMeta[ep.id], series, EPISODE_STILL_LIST_SIZE),
         cacheForEp = selectedEpisodeMeta?.takeIf { it.episodeId == ep.id }?.cache,
@@ -237,39 +254,43 @@ private fun SeriesOverlayFocusEffects(
     state: SeriesOverlayState,
     contextEpisodeId: Long?,
     focusHandles: SeriesFocusHandles,
+    skipSeasonPickerRestore: Boolean,
+    onSkipSeasonPickerConsumed: () -> Unit,
 ) {
     var seriesFlowWasOpen by remember { mutableStateOf(false) }
+    var seasonPickerWasOpen by remember { mutableStateOf(false) }
     var overviewWasOpen by remember { mutableStateOf(false) }
     var directTrailerWasOpen by remember { mutableStateOf(false) }
     var sortWasOpen by remember { mutableStateOf(false) }
-
     LaunchedEffect(state.anySeriesFlowOpen) {
         if (state.anySeriesFlowOpen) seriesFlowWasOpen = true
-        else if (seriesFlowWasOpen) {
-            seriesFlowWasOpen = false; withFrameNanos { }; runCatching { focusHandles.more.requestFocus() }
+        else if (seriesFlowWasOpen) { seriesFlowWasOpen = false; withFrameNanos { }; runCatching { focusHandles.more.requestFocus() } }
+    }
+    LaunchedEffect(state.seasonPickerOpen) {
+        if (state.seasonPickerOpen) seasonPickerWasOpen = true
+        else if (seasonPickerWasOpen) {
+            seasonPickerWasOpen = false
+            if (skipSeasonPickerRestore) onSkipSeasonPickerConsumed() else {
+                withFrameNanos { }
+                runCatching { (if (state.seasonPickerFromHero) focusHandles.heroSeasonPicker else focusHandles.seasonPicker).requestFocus() }
+            }
         }
     }
     LaunchedEffect(state.showOverview) {
         if (state.showOverview) overviewWasOpen = true
-        else if (overviewWasOpen) {
-            overviewWasOpen = false; withFrameNanos { }; runCatching { focusHandles.primary.requestFocus() }
-        }
+        else if (overviewWasOpen) { overviewWasOpen = false; withFrameNanos { }; runCatching { focusHandles.primary.requestFocus() } }
     }
     val directTrailer = state.trailerVideoKey != null && !state.trailerFromMenu
     LaunchedEffect(directTrailer) {
         if (directTrailer) directTrailerWasOpen = true
         else if (directTrailerWasOpen) {
             directTrailerWasOpen = false; withFrameNanos { }
-            if (!runCatching { focusHandles.trailer.requestFocus() }.getOrDefault(false)) {
-                runCatching { focusHandles.primary.requestFocus() }
-            }
+            if (!runCatching { focusHandles.trailer.requestFocus() }.getOrDefault(false)) runCatching { focusHandles.primary.requestFocus() }
         }
     }
     LaunchedEffect(state.showSorting) {
         if (state.showSorting) sortWasOpen = true
-        else if (sortWasOpen) {
-            sortWasOpen = false; withFrameNanos { }; runCatching { focusHandles.sort.requestFocus() }
-        }
+        else if (sortWasOpen) { sortWasOpen = false; withFrameNanos { }; runCatching { focusHandles.sort.requestFocus() } }
     }
     LaunchedEffect(state.contextEpisode, state.detailsEpisode) {
         if (state.contextEpisode == null && state.detailsEpisode == null && contextEpisodeId != null) {
@@ -325,7 +346,7 @@ private fun EpisodeDeleteSubtitlesOverlay(
 @Composable
 private fun buildSeriesReadingDetails(resolved: ResolvedSeriesHeader, series: SeriesEntity, meta: MetadataCacheEntity?): MediaDetailsUi {
     val sep = stringResource(R.string.content_metadata_separator)
-    val rating = meta?.rating?.takeIf { it > 0 } ?: series.rating?.takeIf { it > 0 }
+    val rating = positiveRatingOrNull(meta?.rating) ?: positiveRatingOrNull(series.rating)
     val metaLine = listOfNotNull(resolved.year, rating?.let { stringResource(R.string.content_rating, it).westernDigits() }).joinToString(sep)
     return MediaDetailsUi(
         title = resolved.displayTitle, backdropUrl = resolved.backdropUrl,
@@ -343,7 +364,7 @@ private fun buildEpisodeReadingDetails(ep: EpisodeEntity, series: SeriesEntity, 
     val plot = if (tmdbWins) meta?.overview ?: ep.plot else ep.plot?.takeIf { it.isNotBlank() } ?: meta?.overview
     val metaLine = listOfNotNull(
         rememberEpisodeAirDate(ep, meta) ?: meta?.year?.let { localizedInteger(it, grouping = false) },
-        meta?.rating?.takeIf { it > 0 }?.let { stringResource(R.string.content_rating, it).westernDigits() },
+        positiveRatingOrNull(meta?.rating)?.let { stringResource(R.string.content_rating, it).westernDigits() },
     ).joinToString(stringResource(R.string.content_metadata_separator))
     return MediaDetailsUi(
         title = title, subtitle = stringResource(R.string.content_season_episode, ep.seasonNumber, ep.episodeNumber),

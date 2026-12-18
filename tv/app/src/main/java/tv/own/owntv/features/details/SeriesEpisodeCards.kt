@@ -1,21 +1,12 @@
 package tv.own.owntv.features.details
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,9 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import coil3.compose.AsyncImage
 import tv.own.owntv.R
 import tv.own.owntv.core.content.AirDate
@@ -40,15 +29,15 @@ import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.FocusableCard
-import tv.own.owntv.ui.components.mono.monoFocusBorder
-import tv.own.owntv.ui.format.localizedInteger
 import tv.own.owntv.ui.format.rememberAirDateFormatter
+import tv.own.owntv.ui.shared.details.formatSeasonEpisodeBadge
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-internal const val EPISODE_STILL_GRID_SIZE = "w780"
+internal const val EPISODE_STILL_STRIP_SIZE = "w780"
 internal const val EPISODE_STILL_LIST_SIZE = "w300"
 
 internal fun episodeStillUrl(
@@ -96,133 +85,36 @@ internal fun episodeMetaLine(
     ).joinToString(sep).westernDigits()
 }
 
-/** 16:9 episode tile with still image, episode badge, watched checkmark, and progress bar. */
+/**
+ * Clean Prime Video 16:9 episode thumbnail card showing only artwork, RTL-safe `S# E#` badge,
+ * watched check mark, and playback progress bar.
+ */
 @Composable
-internal fun EpisodeLandscapeCard(
+internal fun EpisodeStripCard(
+    seasonNumber: Int,
     episodeNumber: Int,
-    title: String,
-    metaLine: String,
     stillUrl: String?,
     watched: Boolean,
     progress: Float?,
-    width: Dp,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-    val typography = MonoThemeTokens.typography
-    val artworkHeight = width * (9f / 16f)
     FocusableCard(
         onClick = onClick,
-        width = width,
-        artworkHeight = artworkHeight,
+        width = CardSizes.landscapeWidth,
+        artworkHeight = CardSizes.landscapeHeight,
         modifier = modifier,
         onLongClick = onLongClick,
-        caption = { focused ->
-            Spacer(Modifier.height(spacing.sm))
-            MonoText(
-                text = title,
-                style = typography.cardTitle,
-                color = if (focused) colors.onBackground else colors.onSurfaceMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (metaLine.isNotBlank()) {
-                MonoText(
-                    text = metaLine,
-                    style = typography.meta,
-                    color = colors.onSurfaceMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        },
+        caption = {},
     ) {
-        EpisodeStillArtwork(episodeNumber, stillUrl, watched, progress)
-    }
-}
-
-/** Full-width Mono episode list row with 16:9 still, numbered title, metadata, and plot. */
-@Composable
-internal fun EpisodeListCard(
-    episodeNumber: Int,
-    title: String,
-    metaLine: String,
-    plot: String?,
-    stillUrl: String?,
-    watched: Boolean,
-    progress: Float?,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-    val shapes = MonoThemeTokens.shapes
-    val typography = MonoThemeTokens.typography
-    val numbered = stringResource(
-        R.string.content_episode_numbered,
-        localizedInteger(episodeNumber, grouping = false),
-        title,
-    )
-    Row(
-        modifier
-            .fillMaxWidth()
-            .zIndex(if (focused) 1f else 0f)
-            .background(if (focused) colors.surfaceVariant else colors.surface, shapes.card)
-            .monoFocusBorder(focused, shapes.card, colors.accent)
-            .combinedClickable(
-                interactionSource = interaction,
-                indication = null,
-                onClick = onClick,
-                onLongClick = onLongClick,
-            )
-            .padding(spacing.md),
-        horizontalArrangement = Arrangement.spacedBy(spacing.lg),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(192.dp, 108.dp).clip(shapes.medium)) {
-            EpisodeStillArtwork(episodeNumber, stillUrl, watched, progress)
-        }
-        EpisodeListTextBlock(numbered, metaLine, plot, Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun EpisodeListTextBlock(
-    numbered: String,
-    metaLine: String,
-    plot: String?,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MonoThemeTokens.colors
-    val typography = MonoThemeTokens.typography
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs)) {
-        MonoText(
-            text = numbered, style = typography.heading, color = colors.onBackground,
-            maxLines = 1, overflow = TextOverflow.Ellipsis,
-        )
-        if (metaLine.isNotBlank()) {
-            MonoText(
-                text = metaLine, style = typography.meta, color = colors.onSurfaceMuted,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (!plot.isNullOrBlank()) {
-            MonoText(
-                text = plot, style = typography.body, color = colors.onSurfaceMuted,
-                maxLines = 2, overflow = TextOverflow.Ellipsis,
-            )
-        }
+        EpisodeStillArtwork(seasonNumber, episodeNumber, stillUrl, watched, progress)
     }
 }
 
 @Composable
 private fun EpisodeStillArtwork(
+    seasonNumber: Int,
     episodeNumber: Int,
     stillUrl: String?,
     watched: Boolean,
@@ -234,18 +126,22 @@ private fun EpisodeStillArtwork(
     Box(Modifier.fillMaxSize().clip(shapes.card).background(colors.surfaceVariant)) {
         if (!stillUrl.isNullOrBlank() && !imageFailed) {
             AsyncImage(
-                model = stillUrl, contentDescription = null, contentScale = ContentScale.Crop,
-                onError = { imageFailed = true }, modifier = Modifier.fillMaxSize(),
+                model = stillUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                onError = { imageFailed = true },
+                modifier = Modifier.fillMaxSize(),
             )
         } else {
             OwnTVIcon(OwnTVIcon.SERIES, colors.onSurfaceMuted, Modifier.size(32.dp).align(Alignment.Center))
         }
-        EpisodeStillOverlays(episodeNumber, watched, progress)
+        EpisodeStillOverlays(seasonNumber, episodeNumber, watched, progress)
     }
 }
 
 @Composable
 private fun BoxScope.EpisodeStillOverlays(
+    seasonNumber: Int,
     episodeNumber: Int,
     watched: Boolean,
     progress: Float?,
@@ -255,12 +151,15 @@ private fun BoxScope.EpisodeStillOverlays(
     val shapes = MonoThemeTokens.shapes
     Box(
         Modifier.align(Alignment.TopStart).padding(spacing.xs)
-            .background(colors.scrim, shapes.small).padding(horizontal = spacing.sm, vertical = 2.dp),
+            .background(colors.scrim, shapes.small)
+            .padding(horizontal = spacing.sm, vertical = 2.dp),
     ) {
         MonoText(
-            text = localizedInteger(episodeNumber, grouping = false).westernDigits(),
-            style = MonoThemeTokens.typography.meta, color = colors.onBackground,
-            maxLines = 1, overflow = TextOverflow.Ellipsis,
+            text = formatSeasonEpisodeBadge(seasonNumber, episodeNumber),
+            style = MonoThemeTokens.typography.meta,
+            color = colors.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
     if (watched) {

@@ -4,18 +4,20 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,7 +30,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
 import tv.own.owntv.R
@@ -49,6 +50,7 @@ import tv.own.owntv.features.shell.components.cinematicQualityBadges
 import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.InAppToast
+import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.ContentRow
 import tv.own.owntv.ui.components.mono.PosterCard
@@ -56,13 +58,22 @@ import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.details.canResume
 import tv.own.owntv.ui.shared.details.parseJsonStringList
+import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 import tv.own.owntv.ui.shared.details.progressFraction
 import tv.own.owntv.ui.shared.details.remainingSeconds
 import tv.own.owntv.ui.shared.details.resolveDetailsTitle
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-private enum class MovieDetailsSection { HEADER, CAST, SIMILAR }
+private enum class MovieDetailsSection { HEADER, SIMILAR, CAST }
+
+@Stable
+internal class MovieFocusHandles {
+    val play = FocusRequester()
+    val trailer = FocusRequester()
+    val more = FocusRequester()
+    val moreDetails = FocusRequester()
+}
 
 private data class ResolvedMovieDetails(
     val displayTitle: String,
@@ -79,62 +90,6 @@ private data class ResolvedMovieDetails(
     val trailerKey: String?,
 )
 
-@Composable
-internal fun MovieDetailsScreen(
-    movie: MovieEntity,
-    vm: MovieViewModel,
-    onFullscreen: () -> Unit,
-    onChildFocused: () -> Unit,
-    restoreFocus: Boolean,
-    onRestored: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val state = rememberMovieDetailsState(movie, vm)
-    val listState = rememberLazyListState()
-    val playFocus = remember { FocusRequester() }
-    val trailerFocus = remember { FocusRequester() }
-    val moreFocus = remember { FocusRequester() }
-    val toast = rememberInAppToast()
-    var overlayState by remember(movie.id) { mutableStateOf(MovieOverlayState()) }
-
-    BackHandler { vm.closeMovie() }
-    LaunchedEffect(movie.id) { vm.onMovieFocused(movie) }
-    LaunchedEffect(movie.id, restoreFocus) {
-        listState.scrollToItem(0)
-        withFrameNanos { }
-        runCatching { playFocus.requestFocus() }
-        if (restoreFocus) onRestored()
-    }
-    val goFullscreen: () -> Unit = {
-        if (!state.externalPlayerOn || isJellyfinCatalogItem(movie.streamUrl)) onFullscreen()
-    }
-
-    MovieDetailsBody(
-        movie = movie, resolved = state.resolved, similar = state.similar,
-        resumable = state.resumable, remainingSecs = state.remainingSecs, progressFraction = state.progressFraction,
-        isFavorite = state.isFavorite, listState = listState, playFocus = playFocus,
-        trailerFocus = trailerFocus, moreFocus = moreFocus, toast = toast,
-        onChildFocused = onChildFocused,
-        onPlay = { vm.play(movie, if (state.resumable) state.posMs else 0L); goFullscreen() },
-        onStartOver = { vm.play(movie, 0L); goFullscreen() },
-        onToggleFavorite = { vm.toggleFavorite(movie) },
-        onTrailer = { key -> overlayState = overlayState.copy(trailerVideoKey = key, trailerFromMenu = false) },
-        onMoreText = { overlayState = overlayState.copy(showOverview = true) },
-        onOpenMenu = { overlayState = overlayState.copy(menuOpen = true) },
-        onSelectSimilar = { vm.openMovie(it.movie, push = true) },
-        modifier = modifier,
-    )
-    MovieDetailsOverlays(
-        movie = movie, displayTitle = state.resolved.displayTitle, posterUrl = state.resolved.posterUrl,
-        backdropUrl = state.resolved.backdropUrl, year = state.resolved.year, plot = state.resolved.plot,
-        genres = state.resolved.genres, categoryName = state.categoryName, meta = state.meta,
-        metadataMode = state.metadataMode, isFavorite = state.isFavorite, watched = state.completed,
-        alreadyDownloaded = state.alreadyDownloaded, trailerKey = state.resolved.trailerKey, vm = vm,
-        toast = toast, state = overlayState, onStateChange = { overlayState = it },
-        playFocus = playFocus, trailerFocus = trailerFocus, moreFocus = moreFocus,
-    )
-}
-
 private data class MovieDetailsState(
     val resolved: ResolvedMovieDetails,
     val meta: MetadataCacheEntity?,
@@ -150,6 +105,59 @@ private data class MovieDetailsState(
     val externalPlayerOn: Boolean,
     val similar: List<SimilarMovieItem>,
 )
+
+@Composable
+internal fun MovieDetailsScreen(
+    movie: MovieEntity,
+    vm: MovieViewModel,
+    onFullscreen: () -> Unit,
+    onChildFocused: () -> Unit,
+    restoreFocus: Boolean,
+    onRestored: () -> Unit,
+    onClose: () -> Unit = { vm.closeMovie() },
+    modifier: Modifier = Modifier,
+) {
+    val state = rememberMovieDetailsState(movie, vm)
+    val listState = rememberLazyListState()
+    val handles = remember(movie.id) { MovieFocusHandles() }
+    val toast = rememberInAppToast()
+    val alreadyDownloadedMsg = stringResource(R.string.content_already_downloaded)
+    var overlayState by remember(movie.id) { mutableStateOf(MovieOverlayState()) }
+
+    BackHandler { onClose() }
+    LaunchedEffect(movie.id) { vm.onMovieFocused(movie) }
+    LaunchedEffect(movie.id, restoreFocus) {
+        listState.scrollToItem(0)
+        withFrameNanos { }
+        runCatching { handles.play.requestFocus() }
+        if (restoreFocus) onRestored()
+    }
+    val goFullscreen: () -> Unit = {
+        if (!state.externalPlayerOn || isJellyfinCatalogItem(movie.streamUrl)) onFullscreen()
+    }
+    MovieDetailsBody(
+        movie = movie, state = state, listState = listState, handles = handles, toast = toast,
+        onChildFocused = onChildFocused,
+        onPlay = { vm.play(movie, if (state.resumable) state.posMs else 0L); goFullscreen() },
+        onStartOver = { vm.play(movie, 0L); goFullscreen() },
+        onToggleFavorite = { vm.toggleFavorite(movie) },
+        onTrailer = { key -> overlayState = overlayState.copy(trailerVideoKey = key, trailerFromMenu = false) },
+        onDownload = { if (state.alreadyDownloaded) toast.show(alreadyDownloadedMsg) else vm.download(movie) },
+        onMoreText = { overlayState = overlayState.copy(showOverview = true) },
+        onMoreDetails = { overlayState = overlayState.copy(showFullDetails = true, detailsFromHero = true) },
+        onOpenMenu = { overlayState = overlayState.copy(menuOpen = true) },
+        onSelectSimilar = { vm.openMovie(it.movie, push = true) },
+        modifier = modifier,
+    )
+    MovieDetailsOverlays(
+        movie = movie, displayTitle = state.resolved.displayTitle, posterUrl = state.resolved.posterUrl,
+        backdropUrl = state.resolved.backdropUrl, year = state.resolved.year, plot = state.resolved.plot,
+        genres = state.resolved.genres, categoryName = state.categoryName, meta = state.meta,
+        metadataMode = state.metadataMode, isFavorite = state.isFavorite, watched = state.completed,
+        alreadyDownloaded = state.alreadyDownloaded, trailerKey = state.resolved.trailerKey, vm = vm,
+        toast = toast, state = overlayState, onStateChange = { overlayState = it }, handles = handles,
+    )
+}
 
 @Composable
 private fun rememberMovieDetailsState(movie: MovieEntity, vm: MovieViewModel): MovieDetailsState {
@@ -187,69 +195,57 @@ private fun rememberMovieDetailsState(movie: MovieEntity, vm: MovieViewModel): M
 @Composable
 private fun MovieDetailsBody(
     movie: MovieEntity,
-    resolved: ResolvedMovieDetails,
-    similar: List<SimilarMovieItem>,
-    resumable: Boolean,
-    remainingSecs: Int?,
-    progressFraction: Float?,
-    isFavorite: Boolean,
-    listState: androidx.compose.foundation.lazy.LazyListState,
-    playFocus: FocusRequester,
-    trailerFocus: FocusRequester,
-    moreFocus: FocusRequester,
-    toast: tv.own.owntv.ui.components.InAppToastState,
+    state: MovieDetailsState,
+    listState: LazyListState,
+    handles: MovieFocusHandles,
+    toast: InAppToastState,
     onChildFocused: () -> Unit,
     onPlay: () -> Unit,
     onStartOver: () -> Unit,
     onToggleFavorite: () -> Unit,
     onTrailer: (String) -> Unit,
+    onDownload: () -> Unit,
     onMoreText: () -> Unit,
+    onMoreDetails: () -> Unit,
     onOpenMenu: () -> Unit,
     onSelectSimilar: (SimilarMovieItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val resolved = state.resolved
+    val runtime = movie.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) }
+    val castNames = remember(resolved.cast) { resolved.cast.map { it.name } }
     MonoShellTheme {
         val spacing = MonoThemeTokens.spacing
         val (horizontalPad, topPad) = detailsContentPadding()
-        Box(modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onChildFocused() }) {
+        BoxWithConstraints(modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onChildFocused() }) {
+            val heroMinHeight = detailsHeroMinHeight(maxHeight, fraction = 0.70f)
             DetailsBackdrop(resolved.backdropUrl)
             LazyColumn(
                 state = listState,
-                contentPadding = PaddingValues(top = topPad, bottom = spacing.xxl),
+                contentPadding = PaddingValues(bottom = spacing.xxl),
                 modifier = Modifier.fillMaxSize(),
             ) {
                 item(key = MovieDetailsSection.HEADER, contentType = MovieDetailsSection.HEADER) {
-                    MovieDetailsHeader(
-                        movie = movie,
-                        resolved = resolved,
-                        horizontalPad = horizontalPad,
-                        resumable = resumable,
-                        remainingSecs = remainingSecs,
-                        progressFraction = progressFraction,
-                        isFavorite = isFavorite,
-                        playFocus = playFocus,
-                        trailerFocus = trailerFocus,
-                        moreFocus = moreFocus,
-                        onPlay = onPlay,
-                        onStartOver = onStartOver,
-                        onToggleFavorite = onToggleFavorite,
-                        onTrailer = onTrailer,
-                        onMoreText = onMoreText,
-                        onOpenMenu = onOpenMenu,
-                    )
+                    DetailsHeroSection(
+                        resolved.displayTitle, resolved.logoUrl, false, resolved.plot, 4, resolved.genres,
+                        resolved.rating, resolved.ratingSource, runtime, resolved.year, castNames, resolved.badges,
+                        horizontalPad, topPad, heroMinHeight, listState, onMoreText,
+                    ) {
+                        MovieHeroStartActions(
+                            state.resumable, state.remainingSecs, state.progressFraction, state.isFavorite,
+                            resolved.trailerKey, handles, onPlay, onStartOver, onToggleFavorite,
+                            onTrailer, onDownload, onMoreDetails, onOpenMenu,
+                        )
+                    }
+                }
+                if (state.similar.isNotEmpty()) {
+                    item(key = MovieDetailsSection.SIMILAR, contentType = MovieDetailsSection.SIMILAR) {
+                        SimilarMoviesRow(state.similar, topPadding = spacing.sm, onSelectMovie = onSelectSimilar)
+                    }
                 }
                 if (resolved.cast.isNotEmpty()) {
                     item(key = MovieDetailsSection.CAST, contentType = MovieDetailsSection.CAST) {
-                        DetailsCastRow(resolved.cast, Modifier.padding(top = spacing.xl))
-                    }
-                }
-                if (similar.isNotEmpty()) {
-                    item(key = MovieDetailsSection.SIMILAR, contentType = MovieDetailsSection.SIMILAR) {
-                        SimilarMoviesRow(
-                            items = similar,
-                            topPadding = if (resolved.cast.isEmpty()) spacing.xl else spacing.sm,
-                            onSelectMovie = onSelectSimilar,
-                        )
+                        DetailsCastRow(resolved.cast, Modifier.padding(top = spacing.sm))
                     }
                 }
             }
@@ -258,55 +254,21 @@ private fun MovieDetailsBody(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MovieDetailsHeader(
-    movie: MovieEntity,
-    resolved: ResolvedMovieDetails,
-    horizontalPad: Dp,
+private fun MovieHeroStartActions(
     resumable: Boolean,
     remainingSecs: Int?,
     progressFraction: Float?,
     isFavorite: Boolean,
-    playFocus: FocusRequester,
-    trailerFocus: FocusRequester,
-    moreFocus: FocusRequester,
-    onPlay: () -> Unit,
-    onStartOver: () -> Unit,
-    onToggleFavorite: () -> Unit,
-    onTrailer: (String) -> Unit,
-    onMoreText: () -> Unit,
-    onOpenMenu: () -> Unit,
-) {
-    val spacing = MonoThemeTokens.spacing
-    val runtime = movie.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) }
-    Column(Modifier.padding(horizontal = horizontalPad), verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-        DetailsHeaderTitle(title = resolved.displayTitle, logoUrl = resolved.logoUrl, compact = false)
-        DetailsMetadataRow(resolved.year, runtime, resolved.genres, resolved.rating, resolved.ratingSource, resolved.badges)
-        if (progressFraction != null) DetailsProgressBar(progressFraction, Modifier.width(240.dp))
-        if (!resolved.plot.isNullOrBlank()) DetailsSynopsis(plot = resolved.plot, maxLines = 4, onMore = onMoreText)
-        Spacer(Modifier.height(spacing.xs))
-        MovieDetailsActionsRow(
-            resumable = resumable, remainingSecs = remainingSecs, isFavorite = isFavorite,
-            trailerKey = resolved.trailerKey, playFocus = playFocus, trailerFocus = trailerFocus,
-            moreFocus = moreFocus, onPlay = onPlay, onStartOver = onStartOver,
-            onToggleFavorite = onToggleFavorite, onTrailer = onTrailer, onOpenMenu = onOpenMenu,
-        )
-    }
-}
-
-@Composable
-private fun MovieDetailsActionsRow(
-    resumable: Boolean,
-    remainingSecs: Int?,
-    isFavorite: Boolean,
     trailerKey: String?,
-    playFocus: FocusRequester,
-    trailerFocus: FocusRequester,
-    moreFocus: FocusRequester,
+    handles: MovieFocusHandles,
     onPlay: () -> Unit,
     onStartOver: () -> Unit,
     onToggleFavorite: () -> Unit,
     onTrailer: (String) -> Unit,
+    onDownload: () -> Unit,
+    onMoreDetails: () -> Unit,
     onOpenMenu: () -> Unit,
 ) {
     val spacing = MonoThemeTokens.spacing
@@ -316,22 +278,34 @@ private fun MovieDetailsActionsRow(
         if (left != null) stringResource(R.string.common_resume) + sep + left else stringResource(R.string.common_resume)
     } else stringResource(R.string.content_play)
     Row(Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-        DetailsActionButton(
-            text = playLabel, icon = OwnTVIcon.PLAY, iconFilled = true, primary = true,
-            onClick = onPlay, modifier = Modifier.focusRequester(playFocus),
-        )
-        if (resumable) DetailsActionButton(text = stringResource(R.string.common_start_over), onClick = onStartOver, icon = OwnTVIcon.REFRESH)
-        DetailsActionButton(
-            text = stringResource(if (isFavorite) R.string.content_favorited else R.string.content_favorite),
-            icon = OwnTVIcon.FAVORITE, iconFilled = isFavorite, onClick = onToggleFavorite,
-        )
+        DetailsActionButton(null, onToggleFavorite, icon = OwnTVIcon.FAVORITE, iconFilled = isFavorite, compactIcon = true)
         trailerKey?.let { key ->
-            DetailsActionButton(
-                text = stringResource(R.string.home_trending_trailer), icon = OwnTVIcon.PLAY_CIRCLE,
-                onClick = { onTrailer(key) }, modifier = Modifier.focusRequester(trailerFocus),
-            )
+            DetailsActionButton(null, { onTrailer(key) }, icon = OwnTVIcon.PLAY_CIRCLE, compactIcon = true, modifier = Modifier.focusRequester(handles.trailer))
         }
-        DetailsActionButton(text = null, onClick = onOpenMenu, modifier = Modifier.focusRequester(moreFocus), icon = OwnTVIcon.MORE)
+        DetailsActionButton(null, onDownload, icon = OwnTVIcon.DOWNLOADS, compactIcon = true)
+        DetailsActionButton(null, onOpenMenu, icon = OwnTVIcon.MORE, compactIcon = true, modifier = Modifier.focusRequester(handles.more))
+    }
+    DetailsActionButton(
+        text = playLabel, icon = OwnTVIcon.PLAY, iconFilled = true, primary = true,
+        onClick = onPlay, modifier = Modifier.fillMaxWidth().focusRequester(handles.play),
+    )
+    if (progressFraction != null) {
+        DetailsProgressBar(progressFraction, Modifier.fillMaxWidth())
+    }
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(spacing.xs),
+        modifier = Modifier.focusGroup(),
+    ) {
+        if (resumable) {
+            DetailsActionButton(stringResource(R.string.common_start_over), onStartOver, icon = OwnTVIcon.REFRESH)
+        }
+        DetailsActionButton(
+            text = stringResource(R.string.details_more_details),
+            icon = OwnTVIcon.INFO,
+            onClick = onMoreDetails,
+            modifier = Modifier.focusRequester(handles.moreDetails),
+        )
     }
 }
 
@@ -375,8 +349,8 @@ private fun resolveMovieFields(
     val year = (if (tmdbWins) meta?.year else null)
         ?: effectiveReleaseYear(movie.year, movie.releaseDate, movie.parsedYear)
         ?: meta?.year
-    val tmdbRating = meta?.rating?.takeIf { it > 0.0 }
-    val provRating = movie.rating?.takeIf { it > 0.0 }
+    val tmdbRating = positiveRatingOrNull(meta?.rating)
+    val provRating = positiveRatingOrNull(movie.rating)
     val (rating, source) = if (tmdbWins) {
         if (tmdbRating != null) tmdbRating to RatingSource.TMDB else provRating to RatingSource.IMDB
     } else {

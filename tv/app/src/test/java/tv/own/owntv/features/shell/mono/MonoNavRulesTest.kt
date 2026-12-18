@@ -156,4 +156,12 @@ class MonoNavRulesTest {
         assertEquals(false, isDetailsFullBleed(MainSection.HOME, null, hasOpenedMovie = true, hasOpenedSeries = true))
         assertEquals(false, isDetailsFullBleed(MainSection.MOVIES, LibraryPage.FAVOURITES, hasOpenedMovie = true, hasOpenedSeries = false))
     }
+
+    @Test
+    fun `last section only updates for browse tabs outside transient details flows`() {
+        assertEquals(true, shouldUpdateLastSection(MonoTab.MOVIES, detailsFullBleed = false, hasReturnTarget = false))
+        assertEquals(false, shouldUpdateLastSection(null, detailsFullBleed = false, hasReturnTarget = false))
+        assertEquals(false, shouldUpdateLastSection(MonoTab.MOVIES, detailsFullBleed = true, hasReturnTarget = false))
+        assertEquals(false, shouldUpdateLastSection(MonoTab.SERIES, detailsFullBleed = false, hasReturnTarget = true))
+    }
 }

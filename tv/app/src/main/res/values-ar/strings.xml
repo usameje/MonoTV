@@ -3,6 +3,9 @@
     <string name="details_more_like_this">أعمال مشابهة</string>
     <string name="details_read_more">المزيد</string>
     <string name="details_close">إغلاق</string>
+    <string name="details_more_details">مزيد من التفاصيل</string>
+    <string name="details_trailers">العروض التشويقية</string>
+    <string name="details_select_season">اختر الموسم</string>
 
     <!-- Search -->
     <string name="search_keyboard_space">مسافة</string>

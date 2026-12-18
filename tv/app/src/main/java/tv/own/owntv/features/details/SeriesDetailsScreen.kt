@@ -3,16 +3,14 @@ package tv.own.owntv.features.details
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,10 +26,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.content.EpisodeOrder
 import tv.own.owntv.core.database.entity.DownloadEntity
@@ -43,6 +41,8 @@ import tv.own.owntv.core.home.effectiveReleaseYear
 import tv.own.owntv.core.jellyfin.isJellyfinCatalogItem
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.ProviderTags
+import tv.own.owntv.core.metadata.CastMember
+import tv.own.owntv.core.metadata.MetadataCast
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.core.metadata.TitleNormalizer
@@ -54,18 +54,23 @@ import tv.own.owntv.features.shell.components.cinematicQualityBadges
 import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.InAppToast
+import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.ContentRow
+import tv.own.owntv.ui.components.mono.PosterCard
 import tv.own.owntv.ui.components.rememberInAppToast
-import tv.own.owntv.ui.format.localizedInteger
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.details.canResume
+import tv.own.owntv.ui.shared.details.formatSeasonEpisodeBadge
 import tv.own.owntv.ui.shared.details.parseJsonStringList
+import tv.own.owntv.ui.shared.details.positiveRatingOrNull
+import tv.own.owntv.ui.shared.details.progressFraction
 import tv.own.owntv.ui.shared.details.remainingSeconds
 import tv.own.owntv.ui.shared.details.resolveDetailsTitle
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-private enum class SeriesSeasonType { PILL }
+private enum class SeriesDetailsSection { HEADER, EPISODES, SIMILAR, CAST, TRAILERS }
 
 internal data class ResolvedSeriesHeader(
     val displayTitle: String,
@@ -73,11 +78,13 @@ internal data class ResolvedSeriesHeader(
     val backdropUrl: String?,
     val posterUrl: String?,
     val year: String?,
+    val seasonLabel: String?,
     val genres: List<String>,
     val rating: Double?,
     val ratingSource: RatingSource,
     val badges: List<String>,
     val plot: String?,
+    val cast: List<CastMember>,
     val trailerKey: String?,
 )
 
@@ -89,27 +96,27 @@ internal fun SeriesDetailsScreen(
     onChildFocused: () -> Unit,
     restoreFocus: Boolean,
     onRestored: () -> Unit,
+    onClose: () -> Unit = { vm.closeSeries() },
     modifier: Modifier = Modifier,
 ) {
     val data = rememberSeriesDetailsData(series, vm, restoreFocus)
-    BackHandler { vm.closeSeries() }
+    BackHandler { onClose() }
     LaunchedEffect(series.id) { vm.onSeriesFocused(series) }
 
-    val isGrid = data.episodeViewMode == SettingsRepository.VodViewMode.GRID
-    val epListState = rememberLazyListState()
-    val epGridState = rememberLazyGridState()
-    val seasonRowState = rememberLazyListState()
+    val pageListState = rememberLazyListState()
+    val epRowState = rememberLazyListState()
     val focusHandles = remember(series.id) { SeriesFocusHandles() }
     var contextEpisodeId by remember(series.id) { mutableStateOf<Long?>(null) }
+    var pendingSeasonStripFocus by remember(series.id) { mutableStateOf(false) }
     var overlayState by remember(series.id) { mutableStateOf(SeriesOverlayState()) }
     val toast = rememberInAppToast()
     val scope = rememberCoroutineScope()
 
     SeriesDetailsFocusEffects(
-        seriesId = series.id, loading = data.loading, restoreFocus = restoreFocus, seasons = data.seasons,
-        activeSeason = data.activeSeason, seriesOrder = data.seriesOrder, visibleEpisodes = data.visibleEpisodes,
-        targetEpisodeId = data.targetEpisodeId, isGrid = isGrid, epGridState = epGridState,
-        epListState = epListState, seasonRowState = seasonRowState, focusHandles = focusHandles, onRestored = onRestored,
+        seriesId = series.id, loading = data.loading, restoreFocus = restoreFocus, activeSeason = data.activeSeason,
+        seriesOrder = data.seriesOrder, visibleEpisodes = data.visibleEpisodes, targetEpisodeId = data.targetEpisodeId,
+        pendingSeasonStripFocus = pendingSeasonStripFocus, onSeasonStripFocused = { pendingSeasonStripFocus = false },
+        pageListState = pageListState, epRowState = epRowState, focusHandles = focusHandles, onRestored = onRestored,
     )
     val goFullscreen: (EpisodeEntity) -> Unit = { ep ->
         if (!data.externalPlayerOn || isJellyfinCatalogItem(ep.streamUrl)) onFullscreen()
@@ -125,18 +132,22 @@ internal fun SeriesDetailsScreen(
         }
     }
     SeriesDetailsBody(
-        series, data, vm, toast, focusHandles, epListState, epGridState, seasonRowState, contextEpisodeId, onChildFocused,
+        series, data, vm, toast, focusHandles, pageListState, epRowState, contextEpisodeId, onChildFocused,
         startEpisode, { overlayState = overlayState.copy(seriesMenuOpen = true) },
+        { fromHero -> overlayState = overlayState.copy(seasonPickerOpen = true, seasonPickerFromHero = fromHero) },
         { overlayState = overlayState.copy(trailerVideoKey = it, trailerFromMenu = false) },
         { overlayState = overlayState.copy(showOverview = true) },
         { overlayState = overlayState.copy(showSorting = true) },
         { contextEpisodeId = it.id; overlayState = overlayState.copy(contextEpisode = it) },
-        { contextEpisodeId = it }, modifier,
+        { contextEpisodeId = it },
+        { vm.openSeries(it.series, push = true) }, modifier,
     )
     SeriesDetailsOverlays(
-        series, data.resolved, data.categoryName, data.seriesMeta, data.selectedEpisodeMeta, data.seasonMeta,
-        data.metadataMode, data.isFavorite, data.downloads, data.completedIds, data.seriesOrder, data.hideWatched,
-        vm, toast, overlayState, { overlayState = it }, goFullscreen, focusHandles, contextEpisodeId,
+        series, data.resolved, data.categoryName, data.seasons, data.activeSeason, data.episodes, data.seriesMeta,
+        data.selectedEpisodeMeta, data.seasonMeta, data.metadataMode, data.isFavorite, data.downloads, data.completedIds,
+        data.seriesOrder, data.hideWatched, vm, toast, overlayState, { overlayState = it },
+        { season, focusStrip -> if (focusStrip) pendingSeasonStripFocus = true; vm.selectSeason(season) },
+        goFullscreen, focusHandles, contextEpisodeId,
     )
 }
 
@@ -152,6 +163,7 @@ private data class SeriesDetailsState(
     val visibleEpisodes: List<EpisodeEntity>,
     val seriesMeta: MetadataCacheEntity?,
     val resolved: ResolvedSeriesHeader,
+    val similar: List<SimilarSeriesItem>,
     val categoryName: String?,
     val selectedEpisode: EpisodeEntity?,
     val selectedEpisodeMeta: SeriesViewModel.EpisodeMeta?,
@@ -163,7 +175,6 @@ private data class SeriesDetailsState(
     val seriesOrder: SeriesViewModel.SeriesOrder,
     val targetEpisode: EpisodeEntity?,
     val targetEpisodeId: Long?,
-    val episodeViewMode: SettingsRepository.VodViewMode,
     val resumeMode: SettingsRepository.ResumeMode,
     val externalPlayerOn: Boolean,
     val downloadsAllowed: Boolean,
@@ -190,7 +201,6 @@ private data class SeriesFlowSnapshot(
     val hideWatched: Boolean,
     val seriesOrder: SeriesViewModel.SeriesOrder,
     val nextUpId: Long?,
-    val episodeViewMode: SettingsRepository.VodViewMode,
     val resumeMode: SettingsRepository.ResumeMode,
     val externalPlayerOn: Boolean,
     val downloadsAllowed: Boolean,
@@ -221,7 +231,6 @@ private fun rememberSeriesFlowSnapshot(vm: SeriesViewModel): SeriesFlowSnapshot 
         hideWatched = vm.hideWatched.collectAsStateWithLifecycle().value,
         seriesOrder = vm.seriesOrder.collectAsStateWithLifecycle().value,
         nextUpId = vm.nextUpEpisodeId.collectAsStateWithLifecycle().value,
-        episodeViewMode = vm.episodeViewMode.collectAsStateWithLifecycle().value,
         resumeMode = vm.resumeMode.collectAsStateWithLifecycle().value,
         externalPlayerOn = vm.externalPlayerOn.collectAsStateWithLifecycle().value,
         downloadsAllowed = vm.downloadsAllowed.collectAsStateWithLifecycle().value,
@@ -256,10 +265,13 @@ private fun rememberSeriesDetailsData(
     }
     val seriesMeta = s.selectedSeriesMeta?.takeIf { it.seriesId == series.id }?.cache
     val seasonCount = seasons.count { it > 0 }
-    val seasonBadge = if (seasonCount > 0) pluralStringResource(R.plurals.home_trending_seasons, seasonCount, seasonCount) else null
-    val resolved = remember(series, seriesMeta, s.metadataMode, seasonBadge) {
-        resolveSeriesFields(series, seriesMeta, s.metadataMode, seasonBadge)
+    val seasonLabel = if (seasonCount > 0) pluralStringResource(R.plurals.home_trending_seasons, seasonCount, seasonCount) else null
+    val resolved = remember(series, seriesMeta, s.metadataMode, seasonLabel) {
+        resolveSeriesFields(series, seriesMeta, s.metadataMode, seasonLabel)
     }
+    val similarReader = koinInject<SimilarSeriesReader>()
+    var similar by remember(series.id) { mutableStateOf<List<SimilarSeriesItem>>(emptyList()) }
+    LaunchedEffect(series.id, resolved.genres) { similar = similarReader.load(series, resolved.genres) }
     val categoryName = series.categoryId?.let { id -> s.railItems.firstOrNull { it.key == LiveKey.Folder(id) } }
         ?.let { ProviderTags.parse(it.displayLabel(R.string.content_category_all_series)).name }
     val targetEpisode = s.nextUpId?.let { id -> s.episodes.firstOrNull { it.id == id } } ?: s.episodes.minWithOrNull(EpisodeOrder.episodes)
@@ -270,12 +282,12 @@ private fun rememberSeriesDetailsData(
         episodes = s.episodes, loading = s.loading, episodesFailure = s.episodesFailure,
         isFavorite = s.favoriteIds.contains(series.id), downloads = s.downloads, seasons = seasons,
         activeSeason = activeSeason, seasonEpisodes = seasonEpisodes, visibleEpisodes = visibleEpisodes,
-        seriesMeta = seriesMeta, resolved = resolved, categoryName = categoryName,
+        seriesMeta = seriesMeta, resolved = resolved, similar = similar, categoryName = categoryName,
         selectedEpisode = s.selectedEpisode, selectedEpisodeMeta = s.selectedEpisodeMeta,
         seasonMeta = s.seasonMeta, metadataMode = s.metadataMode, episodeProgress = s.episodeProgress,
         completedIds = s.completedIds, hideWatched = s.hideWatched, seriesOrder = s.seriesOrder,
-        targetEpisode = targetEpisode, targetEpisodeId = targetEpisodeId, episodeViewMode = s.episodeViewMode,
-        resumeMode = s.resumeMode, externalPlayerOn = s.externalPlayerOn, downloadsAllowed = s.downloadsAllowed,
+        targetEpisode = targetEpisode, targetEpisodeId = targetEpisodeId, resumeMode = s.resumeMode,
+        externalPlayerOn = s.externalPlayerOn, downloadsAllowed = s.downloadsAllowed,
         chNavEnabled = s.chNavEnabled, chNavUpSkip = s.chNavUpSkip, chNavDownSkip = s.chNavDownSkip,
     )
 }
@@ -285,24 +297,156 @@ private fun SeriesDetailsBody(
     series: SeriesEntity,
     data: SeriesDetailsState,
     vm: SeriesViewModel,
-    toast: tv.own.owntv.ui.components.InAppToastState,
+    toast: InAppToastState,
     focusHandles: SeriesFocusHandles,
-    epListState: LazyListState,
-    epGridState: androidx.compose.foundation.lazy.grid.LazyGridState,
-    seasonRowState: LazyListState,
+    pageListState: LazyListState,
+    epRowState: LazyListState,
     contextEpisodeId: Long?,
     onChildFocused: () -> Unit,
     onStartEpisode: (EpisodeEntity) -> Unit,
     onOpenMenu: () -> Unit,
+    onOpenSeasonPicker: (fromHero: Boolean) -> Unit,
     onTrailer: (String) -> Unit,
     onMoreText: () -> Unit,
     onOpenSorting: () -> Unit,
     onOpenEpisodeMenu: (EpisodeEntity) -> Unit,
     onSelectContextEpisode: (Long) -> Unit,
+    onSelectSimilar: (SimilarSeriesItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val activeSeasonLabel = if (data.activeSeason == 0) {
+        stringResource(R.string.content_season_specials)
+    } else {
+        stringResource(R.string.content_season, data.activeSeason).westernDigits()
+    }
+    val castNames = remember(data.resolved.cast) { data.resolved.cast.map { it.name } }
+    MonoShellTheme {
+        val (horizontalPad, topPad) = detailsContentPadding()
+        BoxWithConstraints(modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onChildFocused() }) {
+            val heroMinHeight = detailsHeroMinHeight(maxHeight, fraction = 0.66f)
+            DetailsBackdrop(data.resolved.backdropUrl)
+            SeriesDetailsColumn(
+                series, data, vm, activeSeasonLabel, castNames, horizontalPad, topPad, heroMinHeight,
+                pageListState, epRowState, focusHandles, contextEpisodeId, onStartEpisode, onOpenMenu,
+                onOpenSeasonPicker, onTrailer, onMoreText, onOpenSorting, onOpenEpisodeMenu,
+                onSelectContextEpisode, onSelectSimilar,
+            )
+            InAppToast(toast)
+        }
+    }
+}
+
+@Composable
+private fun SeriesDetailsColumn(
+    series: SeriesEntity,
+    data: SeriesDetailsState,
+    vm: SeriesViewModel,
+    activeSeasonLabel: String,
+    castNames: List<String>,
+    horizontalPad: androidx.compose.ui.unit.Dp,
+    topPad: androidx.compose.ui.unit.Dp,
+    heroMinHeight: androidx.compose.ui.unit.Dp,
+    pageListState: LazyListState,
+    epRowState: LazyListState,
+    focusHandles: SeriesFocusHandles,
+    contextEpisodeId: Long?,
+    onStartEpisode: (EpisodeEntity) -> Unit,
+    onOpenMenu: () -> Unit,
+    onOpenSeasonPicker: (fromHero: Boolean) -> Unit,
+    onTrailer: (String) -> Unit,
+    onMoreText: () -> Unit,
+    onOpenSorting: () -> Unit,
+    onOpenEpisodeMenu: (EpisodeEntity) -> Unit,
+    onSelectContextEpisode: (Long) -> Unit,
+    onSelectSimilar: (SimilarSeriesItem) -> Unit,
+) {
+    val spacing = MonoThemeTokens.spacing
+    LazyColumn(state = pageListState, contentPadding = PaddingValues(bottom = spacing.xxl), modifier = Modifier.fillMaxSize()) {
+        item(key = SeriesDetailsSection.HEADER, contentType = SeriesDetailsSection.HEADER) {
+            SeriesDetailsHeroItem(
+                series, data, activeSeasonLabel, castNames, horizontalPad, topPad, heroMinHeight,
+                pageListState, focusHandles, vm, onStartEpisode, onOpenSeasonPicker, onTrailer, onMoreText, onOpenMenu,
+            )
+        }
+        item(key = SeriesDetailsSection.EPISODES, contentType = SeriesDetailsSection.EPISODES) {
+            SeriesDetailsEpisodesItem(
+                series, data, activeSeasonLabel, horizontalPad, epRowState, focusHandles, vm, contextEpisodeId,
+                onOpenSeasonPicker, onOpenSorting, onStartEpisode, onOpenEpisodeMenu, onSelectContextEpisode,
+            )
+        }
+        if (data.similar.isNotEmpty()) {
+            item(key = SeriesDetailsSection.SIMILAR, contentType = SeriesDetailsSection.SIMILAR) {
+                SimilarSeriesRow(data.similar, Modifier.padding(top = spacing.sm), onSelectSimilar)
+            }
+        }
+        if (data.resolved.cast.isNotEmpty()) {
+            item(key = SeriesDetailsSection.CAST, contentType = SeriesDetailsSection.CAST) {
+                DetailsCastRow(data.resolved.cast, Modifier.padding(top = spacing.sm))
+            }
+        }
+        data.resolved.trailerKey?.let { key ->
+            item(key = SeriesDetailsSection.TRAILERS, contentType = SeriesDetailsSection.TRAILERS) {
+                DetailsTrailerRow(data.resolved.displayTitle, data.resolved.backdropUrl, { onTrailer(key) }, Modifier.padding(top = spacing.sm))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SeriesDetailsHeroItem(
+    series: SeriesEntity,
+    data: SeriesDetailsState,
+    activeSeasonLabel: String,
+    castNames: List<String>,
+    horizontalPad: androidx.compose.ui.unit.Dp,
+    topPad: androidx.compose.ui.unit.Dp,
+    heroMinHeight: androidx.compose.ui.unit.Dp,
+    pageListState: LazyListState,
+    focusHandles: SeriesFocusHandles,
+    vm: SeriesViewModel,
+    onStartEpisode: (EpisodeEntity) -> Unit,
+    onOpenSeasonPicker: (fromHero: Boolean) -> Unit,
+    onTrailer: (String) -> Unit,
+    onMoreText: () -> Unit,
+    onOpenMenu: () -> Unit,
+) {
+    val targetLeft = data.targetEpisode?.let { ep ->
+        val p = data.episodeProgress[ep.id]
+        remainingSeconds(p?.positionMs ?: 0L, p?.durationMs ?: 0L, ep.id in data.completedIds)
+    }
+    DetailsHeroSection(
+        data.resolved.displayTitle, data.resolved.logoUrl, true, data.resolved.plot, 3, data.resolved.genres,
+        data.resolved.rating, data.resolved.ratingSource, data.resolved.seasonLabel, data.resolved.year,
+        castNames, data.resolved.badges, horizontalPad, topPad, heroMinHeight, pageListState, onMoreText,
+    ) {
+        SeriesHeroStartActions(
+            data.targetEpisode, data.targetEpisode?.let { data.episodeProgress[it.id] },
+            data.targetEpisode?.id in data.completedIds, targetLeft, data.isFavorite,
+            data.downloadsAllowed && data.seasonEpisodes.isNotEmpty(), data.resolved.trailerKey,
+            activeSeasonLabel, data.seasons.size > 1, focusHandles,
+            { data.targetEpisode?.let(onStartEpisode) }, { vm.toggleFavorite(series) }, onTrailer,
+            { vm.askBulkDownload(series, data.activeSeason) }, { onOpenSeasonPicker(true) }, onOpenMenu,
+        )
+    }
+}
+
+@Composable
+private fun SeriesDetailsEpisodesItem(
+    series: SeriesEntity,
+    data: SeriesDetailsState,
+    activeSeasonLabel: String,
+    horizontalPad: androidx.compose.ui.unit.Dp,
+    epRowState: LazyListState,
+    focusHandles: SeriesFocusHandles,
+    vm: SeriesViewModel,
+    contextEpisodeId: Long?,
+    onOpenSeasonPicker: (fromHero: Boolean) -> Unit,
+    onOpenSorting: () -> Unit,
+    onStartEpisode: (EpisodeEntity) -> Unit,
+    onOpenEpisodeMenu: (EpisodeEntity) -> Unit,
+    onSelectContextEpisode: (Long) -> Unit,
+) {
     val scope = rememberCoroutineScope()
-    val isGrid = data.episodeViewMode == SettingsRepository.VodViewMode.GRID
     val learnedSecs = remember(series.id) { HashMap<Long, Int>() }
     val durationSecs: (EpisodeEntity) -> Int? = { ep ->
         ep.durationSecs?.takeIf { it > 0 }
@@ -313,91 +457,27 @@ private fun SeriesDetailsBody(
         val p = data.episodeProgress[ep.id]
         remainingSeconds(p?.positionMs ?: 0L, p?.durationMs ?: 0L, ep.id in data.completedIds)
     }
-    MonoShellTheme {
-        val spacing = MonoThemeTokens.spacing
-        val (horizontalPad, topPad) = detailsContentPadding()
-        Box(modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onChildFocused() }) {
-            DetailsBackdrop(data.resolved.backdropUrl)
-            Column(Modifier.fillMaxSize().padding(top = topPad), verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-                SeriesDetailsHeader(
-                    resolved = data.resolved, targetEpisode = data.targetEpisode,
-                    targetProgress = data.targetEpisode?.let { data.episodeProgress[it.id] },
-                    targetCompleted = data.targetEpisode?.id in data.completedIds,
-                    targetRemainingSecs = data.targetEpisode?.let(secondsLeft),
-                    isFavorite = data.isFavorite, canDownloadSeason = data.downloadsAllowed && data.seasonEpisodes.isNotEmpty(),
-                    horizontalPad = horizontalPad, focusHandles = focusHandles,
-                    onPlayTarget = { data.targetEpisode?.let(onStartEpisode) },
-                    onToggleFavorite = { vm.toggleFavorite(series) }, onTrailer = onTrailer,
-                    onDownloadSeason = { vm.askBulkDownload(series, data.activeSeason) },
-                    onMoreText = onMoreText, onOpenMenu = onOpenMenu,
-                )
-                SeriesSeasonControls(
-                    seasons = data.seasons, activeSeason = data.activeSeason, episodes = data.episodes, isGrid = isGrid,
-                    episodesDescending = data.seriesOrder.episodesDescending, horizontalPad = horizontalPad,
-                    seasonRowState = seasonRowState, focusHandles = focusHandles, onSelectSeason = vm::selectSeason,
-                    onToggleViewMode = { vm.setEpisodeViewMode(if (isGrid) SettingsRepository.VodViewMode.LIST else SettingsRepository.VodViewMode.GRID) },
-                    onOpenSorting = onOpenSorting,
-                )
-                SeriesEpisodesViewport(
-                    series = series, visibleEpisodes = data.visibleEpisodes, seasonMeta = data.seasonMeta,
-                    episodeProgress = data.episodeProgress, completedIds = data.completedIds, targetFocusId = data.targetEpisodeId,
-                    loading = data.loading, episodesFailure = data.episodesFailure, isGrid = isGrid, tmdbWins = data.metadataMode.tmdbWins,
-                    selectedEpisode = data.selectedEpisode, contextEpisodeId = contextEpisodeId,
-                    chNavEnabled = data.chNavEnabled, chNavUpSkip = data.chNavUpSkip, chNavDownSkip = data.chNavDownSkip,
-                    horizontalPad = horizontalPad, epGridState = epGridState, epListState = epListState,
-                    focusHandles = focusHandles, durationSecs = durationSecs, secondsLeft = secondsLeft,
-                    onRetry = { vm.openSeries(series) }, onStartEpisode = onStartEpisode,
-                    onEpisodeFocused = vm::onEpisodeFocused, onOpenEpisodeMenu = onOpenEpisodeMenu,
-                    onJumpEpisode = { idx ->
-                        val jump = data.visibleEpisodes.getOrNull(idx) ?: return@SeriesEpisodesViewport
-                        onSelectContextEpisode(jump.id); vm.onEpisodeFocused(jump)
-                        scope.launch {
-                            runCatching { if (isGrid) epGridState.scrollToItem(idx) else epListState.scrollToItem(idx) }
-                            withFrameNanos { }; runCatching { focusHandles.contextEpisode.requestFocus() }
-                        }
-                    },
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                )
+    SeriesEpisodesSection(
+        series, activeSeasonLabel, data.seriesOrder.episodesDescending, data.visibleEpisodes, data.seasonMeta,
+        data.episodeProgress, data.completedIds, data.targetEpisodeId, data.loading, data.episodesFailure,
+        data.metadataMode.tmdbWins, data.selectedEpisode, contextEpisodeId, data.chNavEnabled, data.chNavUpSkip,
+        data.chNavDownSkip, horizontalPad, epRowState, focusHandles, durationSecs, secondsLeft,
+        { onOpenSeasonPicker(false) }, onOpenSorting, { vm.openSeries(series) }, onStartEpisode, vm::onEpisodeFocused,
+        onOpenEpisodeMenu,
+        { idx ->
+            val jump = data.visibleEpisodes.getOrNull(idx) ?: return@SeriesEpisodesSection
+            onSelectContextEpisode(jump.id); vm.onEpisodeFocused(jump)
+            scope.launch {
+                runCatching { epRowState.scrollToItem(idx) }
+                withFrameNanos { }; runCatching { focusHandles.contextEpisode.requestFocus() }
             }
-            InAppToast(toast)
-        }
-    }
+        },
+        Modifier.padding(top = MonoThemeTokens.spacing.xs),
+    )
 }
 
 @Composable
-private fun SeriesDetailsHeader(
-    resolved: ResolvedSeriesHeader,
-    targetEpisode: EpisodeEntity?,
-    targetProgress: PlaybackProgressEntity?,
-    targetCompleted: Boolean,
-    targetRemainingSecs: Int?,
-    isFavorite: Boolean,
-    canDownloadSeason: Boolean,
-    horizontalPad: Dp,
-    focusHandles: SeriesFocusHandles,
-    onPlayTarget: () -> Unit,
-    onToggleFavorite: () -> Unit,
-    onTrailer: (String) -> Unit,
-    onDownloadSeason: () -> Unit,
-    onMoreText: () -> Unit,
-    onOpenMenu: () -> Unit,
-) {
-    val spacing = MonoThemeTokens.spacing
-    Column(Modifier.padding(horizontal = horizontalPad), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-        DetailsHeaderTitle(resolved.displayTitle, resolved.logoUrl, compact = true)
-        DetailsMetadataRow(resolved.year, null, resolved.genres, resolved.rating, resolved.ratingSource, resolved.badges)
-        if (!resolved.plot.isNullOrBlank()) DetailsSynopsis(resolved.plot, maxLines = 2, onMore = onMoreText)
-        SeriesPrimaryActions(
-            targetEpisode = targetEpisode, targetProgress = targetProgress, targetCompleted = targetCompleted,
-            targetRemainingSecs = targetRemainingSecs, isFavorite = isFavorite, canDownloadSeason = canDownloadSeason,
-            trailerKey = resolved.trailerKey, focusHandles = focusHandles, onPlayTarget = onPlayTarget,
-            onToggleFavorite = onToggleFavorite, onTrailer = onTrailer, onDownloadSeason = onDownloadSeason, onOpenMenu = onOpenMenu,
-        )
-    }
-}
-
-@Composable
-private fun SeriesPrimaryActions(
+private fun SeriesHeroStartActions(
     targetEpisode: EpisodeEntity?,
     targetProgress: PlaybackProgressEntity?,
     targetCompleted: Boolean,
@@ -405,86 +485,72 @@ private fun SeriesPrimaryActions(
     isFavorite: Boolean,
     canDownloadSeason: Boolean,
     trailerKey: String?,
+    seasonLabel: String,
+    showSeasonPicker: Boolean,
     focusHandles: SeriesFocusHandles,
     onPlayTarget: () -> Unit,
     onToggleFavorite: () -> Unit,
     onTrailer: (String) -> Unit,
     onDownloadSeason: () -> Unit,
+    onOpenSeasonPicker: () -> Unit,
     onOpenMenu: () -> Unit,
 ) {
     val spacing = MonoThemeTokens.spacing
     val sep = stringResource(R.string.content_epg_bits_separator)
-    Row(
-        Modifier.padding(top = spacing.xs).focusGroup(),
-        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (targetEpisode != null) {
-            val code = stringResource(R.string.content_season_episode, targetEpisode.seasonNumber, targetEpisode.episodeNumber)
-            val resumable = canResume(targetProgress?.positionMs ?: 0L, targetProgress?.durationMs ?: 0L, targetCompleted)
-            val baseLabel = stringResource(if (resumable) R.string.content_resume_episode else R.string.content_play_episode, code)
-            val left = targetRemainingSecs?.let { stringResource(R.string.home_time_left, vodRuntime(it)) }
-            DetailsActionButton(
-                text = if (resumable && left != null) baseLabel + sep + left else baseLabel,
-                icon = OwnTVIcon.PLAY, iconFilled = true, primary = true,
-                onClick = onPlayTarget, modifier = Modifier.focusRequester(focusHandles.primary),
-            )
-        }
-        DetailsActionButton(
-            text = stringResource(if (isFavorite) R.string.content_favorited else R.string.content_favorite),
-            icon = OwnTVIcon.FAVORITE, iconFilled = isFavorite, onClick = onToggleFavorite,
-        )
+    Row(Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+        DetailsActionButton(null, onToggleFavorite, icon = OwnTVIcon.FAVORITE, iconFilled = isFavorite, compactIcon = true)
         trailerKey?.let { key ->
-            DetailsActionButton(
-                text = stringResource(R.string.home_trending_trailer), icon = OwnTVIcon.PLAY_CIRCLE,
-                onClick = { onTrailer(key) }, modifier = Modifier.focusRequester(focusHandles.trailer),
-            )
+            DetailsActionButton(null, { onTrailer(key) }, icon = OwnTVIcon.PLAY_CIRCLE, compactIcon = true, modifier = Modifier.focusRequester(focusHandles.trailer))
         }
         if (canDownloadSeason) {
-            DetailsActionButton(stringResource(R.string.content_download_season), icon = OwnTVIcon.DOWNLOADS, onClick = onDownloadSeason)
+            DetailsActionButton(null, onDownloadSeason, icon = OwnTVIcon.DOWNLOADS, compactIcon = true)
         }
-        DetailsActionButton(null, icon = OwnTVIcon.MORE, onClick = onOpenMenu, modifier = Modifier.focusRequester(focusHandles.more))
+        DetailsActionButton(null, onOpenMenu, icon = OwnTVIcon.MORE, compactIcon = true, modifier = Modifier.focusRequester(focusHandles.more))
+    }
+    if (targetEpisode != null) {
+        val code = formatSeasonEpisodeBadge(targetEpisode.seasonNumber, targetEpisode.episodeNumber)
+        val pos = targetProgress?.positionMs ?: 0L
+        val dur = targetProgress?.durationMs ?: 0L
+        val resumable = canResume(pos, dur, targetCompleted)
+        val progFrac = progressFraction(pos, dur, targetCompleted)?.takeIf { resumable }
+        val baseLabel = stringResource(if (resumable) R.string.content_resume_episode else R.string.content_play_episode, code)
+        val left = targetRemainingSecs?.let { stringResource(R.string.home_time_left, vodRuntime(it)) }
+        DetailsActionButton(
+            text = if (resumable && left != null) baseLabel + sep + left else baseLabel,
+            icon = OwnTVIcon.PLAY, iconFilled = true, primary = true,
+            onClick = onPlayTarget, modifier = Modifier.fillMaxWidth().focusRequester(focusHandles.primary),
+        )
+        if (progFrac != null) DetailsProgressBar(progFrac, Modifier.fillMaxWidth())
+    }
+    if (showSeasonPicker) {
+        DetailsActionButton(
+            text = seasonLabel, trailingIcon = OwnTVIcon.CHEVRON_DOWN,
+            onClick = onOpenSeasonPicker, modifier = Modifier.focusRequester(focusHandles.heroSeasonPicker),
+        )
     }
 }
 
 @Composable
-private fun SeriesSeasonControls(
-    seasons: List<Int>,
-    activeSeason: Int,
-    episodes: List<EpisodeEntity>,
-    isGrid: Boolean,
-    episodesDescending: Boolean,
-    horizontalPad: Dp,
-    seasonRowState: LazyListState,
-    focusHandles: SeriesFocusHandles,
-    onSelectSeason: (Int) -> Unit,
-    onToggleViewMode: () -> Unit,
-    onOpenSorting: () -> Unit,
+private fun SimilarSeriesRow(
+    items: List<SimilarSeriesItem>,
+    modifier: Modifier,
+    onSelectSeries: (SimilarSeriesItem) -> Unit,
 ) {
-    val spacing = MonoThemeTokens.spacing
-    val sep = stringResource(R.string.content_epg_bits_separator)
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = horizontalPad).focusGroup(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(spacing.md),
-    ) {
-        LazyRow(state = seasonRowState, horizontalArrangement = Arrangement.spacedBy(spacing.sm), modifier = Modifier.weight(1f)) {
-            items(seasons, key = { it }, contentType = { SeriesSeasonType.PILL }) { season ->
-                val count = localizedInteger(episodes.count { it.seasonNumber == season }, grouping = false)
-                val label = if (season == 0) stringResource(R.string.content_season_specials) else stringResource(R.string.content_season, season)
-                DetailsActionButton((label + sep + count).westernDigits(), primary = season == activeSeason, onClick = { onSelectSeason(season) })
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-            DetailsActionButton(
-                text = stringResource(if (isGrid) R.string.settings_view_grid else R.string.settings_view_list),
-                icon = if (isGrid) OwnTVIcon.GRID else OwnTVIcon.LIST, onClick = onToggleViewMode,
-            )
-            DetailsActionButton(
-                text = stringResource(if (episodesDescending) R.string.content_newest_first else R.string.content_oldest_first),
-                icon = OwnTVIcon.SORT, onClick = onOpenSorting, modifier = Modifier.focusRequester(focusHandles.sort),
-            )
-        }
+    ContentRow(
+        title = stringResource(R.string.details_more_like_this),
+        items = items,
+        key = { it.series.id },
+        modifier = modifier,
+    ) { item ->
+        PosterCard(
+            title = item.displayTitle,
+            image = item.posterUrl,
+            year = item.year,
+            rating = item.rating,
+            ratingSource = item.ratingSource,
+            showCaption = true,
+            onClick = { onSelectSeries(item) },
+        )
     }
 }
 
@@ -492,7 +558,7 @@ private fun resolveSeriesFields(
     series: SeriesEntity,
     meta: MetadataCacheEntity?,
     mode: MetadataMode,
-    seasonBadge: String?,
+    seasonLabel: String?,
 ): ResolvedSeriesHeader {
     val tmdbWins = mode.tmdbWins
     val cleanedProvider = TitleNormalizer.cleanTitle(series.canonicalTitle, series.name)
@@ -500,8 +566,8 @@ private fun resolveSeriesFields(
     val tmdbPoster = MetadataImages.poster(meta?.posterPath)
     val provPoster = series.posterUrl?.takeIf { it.isNotBlank() }
     val year = (if (tmdbWins) meta?.year else null) ?: effectiveReleaseYear(series.year, series.releaseDate, series.parsedYear) ?: meta?.year
-    val tmdbRating = meta?.rating?.takeIf { it > 0.0 }
-    val provRating = series.rating?.takeIf { it > 0.0 }
+    val tmdbRating = positiveRatingOrNull(meta?.rating)
+    val provRating = positiveRatingOrNull(series.rating)
     val (rating, source) = if (tmdbWins) {
         if (tmdbRating != null) tmdbRating to RatingSource.TMDB else provRating to RatingSource.IMDB
     } else {
@@ -515,11 +581,13 @@ private fun resolveSeriesFields(
         backdropUrl = MetadataImages.backdrop(meta?.backdropPath, size = "w1280") ?: series.backdropUrl?.takeIf { it.isNotBlank() },
         posterUrl = if (tmdbWins) tmdbPoster ?: provPoster else provPoster ?: tmdbPoster,
         year = year?.toString()?.westernDigits(),
+        seasonLabel = seasonLabel,
         genres = parseJsonStringList(meta?.genresJson),
         rating = rating,
         ratingSource = source,
-        badges = listOfNotNull(seasonBadge) + cinematicQualityBadges(series.qualityRank, series.advertisedCapabilities),
+        badges = cinematicQualityBadges(series.qualityRank, series.advertisedCapabilities),
         plot = if (tmdbWins) tmdbPlot ?: provPlot else provPlot ?: tmdbPlot,
+        cast = MetadataCast.parse(meta?.castJson),
         trailerKey = if (mode.enrich) meta?.trailerKey?.takeIf { it.isNotBlank() } else null,
     )
 }

@@ -49,6 +49,16 @@ internal fun isDetailsFullBleed(
         (selectedSection == MainSection.SERIES && hasOpenedSeries)
     )
 
+/**
+ * Prevents transient details navigation (opened from Search, For You, or Library) from overwriting
+ * the previously visited browse tab used by Back navigation.
+ */
+internal fun shouldUpdateLastSection(
+    tab: MonoTab?,
+    detailsFullBleed: Boolean,
+    hasReturnTarget: Boolean,
+): Boolean = tab != null && !detailsFullBleed && !hasReturnTarget
+
 /** For you and Library are always there; another tab goes when everything in it is hidden. */
 internal fun monoTabs(visible: Set<MainSection>): List<MonoTab> = MonoTab.entries.filter { tab ->
     when (tab) {

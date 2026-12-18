@@ -2,19 +2,20 @@
 
 package tv.own.owntv.features.details
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -26,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
@@ -34,6 +36,9 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -49,15 +54,164 @@ import tv.own.owntv.ui.components.mono.EmptyState
 import tv.own.owntv.ui.components.mono.ErrorState
 import tv.own.owntv.ui.components.mono.LandscapeSkeleton
 import tv.own.owntv.ui.components.mono.RowSkeleton
+import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.shared.details.formatSeasonEpisodeBadge
 import tv.own.owntv.ui.shared.details.progressFraction
+import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-private enum class SeriesEpisodeItemType { CARD, ROW }
+private enum class SeriesEpisodeItemType { CARD }
 
-private const val GRID_TILE_TARGET_DP = 210f
+private val EPISODE_INFO_HEIGHT = 116.dp
+
+/**
+ * Prime Video horizontal 16:9 Episodes section: season dropdown + sort button, fixed-height
+ * focused-episode info panel, and horizontal thumbnail strip with backdrop visible behind.
+ */
+@Composable
+internal fun SeriesEpisodesSection(
+    series: SeriesEntity,
+    activeSeasonLabel: String,
+    episodesDescending: Boolean,
+    visibleEpisodes: List<EpisodeEntity>,
+    seasonMeta: Map<Long, MetadataCacheEntity>,
+    episodeProgress: Map<Long, PlaybackProgressEntity>,
+    completedIds: Set<Long>,
+    targetFocusId: Long?,
+    loading: Boolean,
+    episodesFailure: String?,
+    tmdbWins: Boolean,
+    selectedEpisode: EpisodeEntity?,
+    contextEpisodeId: Long?,
+    chNavEnabled: Boolean,
+    chNavUpSkip: Int,
+    chNavDownSkip: Int,
+    horizontalPad: Dp,
+    epRowState: LazyListState,
+    focusHandles: SeriesFocusHandles,
+    durationSecs: (EpisodeEntity) -> Int?,
+    secondsLeft: (EpisodeEntity) -> Int?,
+    onOpenSeasonPicker: () -> Unit,
+    onOpenSorting: () -> Unit,
+    onRetry: () -> Unit,
+    onStartEpisode: (EpisodeEntity) -> Unit,
+    onEpisodeFocused: (EpisodeEntity) -> Unit,
+    onOpenEpisodeMenu: (EpisodeEntity) -> Unit,
+    onJumpEpisode: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = MonoThemeTokens.spacing
+    val focusedEpisode = remember(visibleEpisodes, selectedEpisode?.id, targetFocusId) {
+        visibleEpisodes.firstOrNull { it.id == selectedEpisode?.id }
+            ?: visibleEpisodes.firstOrNull { it.id == targetFocusId }
+            ?: visibleEpisodes.firstOrNull()
+    }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+        SeriesEpisodesToolbar(activeSeasonLabel, episodesDescending, horizontalPad, focusHandles, onOpenSeasonPicker, onOpenSorting)
+        if (focusedEpisode != null) {
+            FocusedEpisodeInfoPanel(
+                series, focusedEpisode, seasonMeta[focusedEpisode.id], tmdbWins,
+                focusedEpisode.id in completedIds, durationSecs(focusedEpisode), secondsLeft(focusedEpisode), horizontalPad,
+            )
+        } else if (visibleEpisodes.isNotEmpty() || loading) {
+            Box(Modifier.fillMaxWidth().height(EPISODE_INFO_HEIGHT))
+        }
+        SeriesEpisodesStripViewport(
+            series, visibleEpisodes, seasonMeta, episodeProgress, completedIds, targetFocusId, loading, episodesFailure,
+            selectedEpisode, contextEpisodeId, chNavEnabled, chNavUpSkip, chNavDownSkip, horizontalPad, epRowState,
+            focusHandles, onRetry, onStartEpisode, onEpisodeFocused, onOpenEpisodeMenu, onJumpEpisode,
+        )
+    }
+}
 
 @Composable
-internal fun SeriesEpisodesViewport(
+private fun SeriesEpisodesToolbar(
+    seasonLabel: String,
+    episodesDescending: Boolean,
+    horizontalPad: Dp,
+    focusHandles: SeriesFocusHandles,
+    onOpenSeasonPicker: () -> Unit,
+    onOpenSorting: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = horizontalPad).focusGroup(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        DetailsActionButton(
+            text = seasonLabel,
+            trailingIcon = OwnTVIcon.CHEVRON_DOWN,
+            onClick = onOpenSeasonPicker,
+            modifier = Modifier.focusRequester(focusHandles.seasonPicker),
+        )
+        DetailsActionButton(
+            text = stringResource(if (episodesDescending) R.string.content_newest_first else R.string.content_oldest_first),
+            icon = OwnTVIcon.SORT,
+            onClick = onOpenSorting,
+            modifier = Modifier.focusRequester(focusHandles.sort),
+        )
+    }
+}
+
+@Composable
+private fun FocusedEpisodeInfoPanel(
+    series: SeriesEntity,
+    ep: EpisodeEntity,
+    meta: MetadataCacheEntity?,
+    tmdbWins: Boolean,
+    watched: Boolean,
+    durationSecs: Int?,
+    secondsLeft: Int?,
+    horizontalPad: Dp,
+) {
+    val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
+    val typography = MonoThemeTokens.typography
+    val fallbackTitle = stringResource(R.string.player_episode_number, ep.episodeNumber)
+    val title = cleanEpisodeTitle(ep, series, meta, tmdbWins, fallbackTitle)
+    val plot = if (tmdbWins) meta?.overview ?: ep.plot else ep.plot?.takeIf { it.isNotBlank() } ?: meta?.overview
+    val metaLine = episodeMetaLine(rememberEpisodeAirDate(ep, meta), durationSecs, secondsLeft, watched)
+    Column(
+        Modifier.fillMaxWidth().height(EPISODE_INFO_HEIGHT).padding(horizontal = horizontalPad),
+        verticalArrangement = Arrangement.spacedBy(spacing.xs),
+    ) {
+        FocusedEpisodeTitleRow(ep.seasonNumber, ep.episodeNumber, title)
+        if (metaLine.isNotBlank()) {
+            MonoText(
+                metaLine, style = typography.meta, color = colors.onSurfaceMuted, maxLines = 1,
+                overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Start, textDirection = TextDirection.Content,
+            )
+        }
+        if (!plot.isNullOrBlank()) {
+            MonoText(
+                plot, Modifier.widthIn(max = 760.dp), style = typography.body, color = colors.onSurfaceMuted,
+                maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Start, textDirection = TextDirection.Content,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FocusedEpisodeTitleRow(seasonNumber: Int, episodeNumber: Int, title: String) {
+    val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
+    val typography = MonoThemeTokens.typography
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.background(colors.surfaceVariant, MonoThemeTokens.shapes.small).padding(horizontal = spacing.sm, vertical = 2.dp)) {
+            MonoText(
+                formatSeasonEpisodeBadge(seasonNumber, episodeNumber), style = typography.meta,
+                color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+        }
+        MonoText(
+            title, Modifier.weight(1f, fill = false), style = typography.heading, color = colors.onBackground,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Start, textDirection = TextDirection.Content,
+        )
+    }
+}
+
+@Composable
+private fun SeriesEpisodesStripViewport(
     series: SeriesEntity,
     visibleEpisodes: List<EpisodeEntity>,
     seasonMeta: Map<Long, MetadataCacheEntity>,
@@ -66,59 +220,45 @@ internal fun SeriesEpisodesViewport(
     targetFocusId: Long?,
     loading: Boolean,
     episodesFailure: String?,
-    isGrid: Boolean,
-    tmdbWins: Boolean,
     selectedEpisode: EpisodeEntity?,
     contextEpisodeId: Long?,
     chNavEnabled: Boolean,
     chNavUpSkip: Int,
     chNavDownSkip: Int,
     horizontalPad: Dp,
-    epGridState: LazyGridState,
-    epListState: LazyListState,
+    epRowState: LazyListState,
     focusHandles: SeriesFocusHandles,
-    durationSecs: (EpisodeEntity) -> Int?,
-    secondsLeft: (EpisodeEntity) -> Int?,
     onRetry: () -> Unit,
     onStartEpisode: (EpisodeEntity) -> Unit,
     onEpisodeFocused: (EpisodeEntity) -> Unit,
     onOpenEpisodeMenu: (EpisodeEntity) -> Unit,
     onJumpEpisode: (Int) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    var epPaneFocused by remember { mutableStateOf(false) }
-    val areaModifier = modifier
-        .onFocusChanged { epPaneFocused = it.hasFocus }
+    var stripFocused by remember { mutableStateOf(false) }
+    val areaModifier = Modifier
+        .fillMaxWidth()
+        .onFocusChanged { stripFocused = it.hasFocus }
         .chNavPaging(
             enabled = chNavEnabled, upSkip = chNavUpSkip, downSkip = chNavDownSkip,
-            isFocused = { epPaneFocused }, lastIndex = { visibleEpisodes.lastIndex },
+            isFocused = { stripFocused }, lastIndex = { visibleEpisodes.lastIndex },
             currentTargetIndex = {
                 val sel = selectedEpisode
                 if (sel != null) visibleEpisodes.indexOfFirst { it.id == sel.id }
-                else if (isGrid) epGridState.firstVisibleItemIndex else epListState.firstVisibleItemIndex
+                else epRowState.firstVisibleItemIndex
             },
             onJumpToIndex = onJumpEpisode,
         )
     when {
-        loading && visibleEpisodes.isEmpty() -> Box(areaModifier.padding(top = MonoThemeTokens.spacing.md)) {
+        loading && visibleEpisodes.isEmpty() -> Box(areaModifier.padding(horizontal = horizontalPad, vertical = MonoThemeTokens.spacing.sm)) {
             RowSkeleton(4) { LandscapeSkeleton() }
         }
-        visibleEpisodes.isEmpty() -> SeriesEpisodesEmptyOrError(episodesFailure, focusHandles, onRetry, areaModifier)
-        isGrid -> SeriesEpisodesGrid(
+        visibleEpisodes.isEmpty() -> SeriesEpisodesEmptyOrError(episodesFailure, focusHandles, onRetry, areaModifier.padding(horizontal = horizontalPad))
+        else -> SeriesEpisodesRow(
             series = series, episodes = visibleEpisodes, seasonMeta = seasonMeta,
             episodeProgress = episodeProgress, completedIds = completedIds, targetFocusId = targetFocusId,
-            tmdbWins = tmdbWins, contextEpisodeId = contextEpisodeId, horizontalPad = horizontalPad,
-            epGridState = epGridState, focusHandles = focusHandles, durationSecs = durationSecs,
-            secondsLeft = secondsLeft, onStartEpisode = onStartEpisode,
+            contextEpisodeId = contextEpisodeId, horizontalPad = horizontalPad, epRowState = epRowState,
+            focusHandles = focusHandles, onStartEpisode = onStartEpisode,
             onEpisodeFocused = onEpisodeFocused, onOpenEpisodeMenu = onOpenEpisodeMenu, modifier = areaModifier,
-        )
-        else -> SeriesEpisodesList(
-            series = series, episodes = visibleEpisodes, seasonMeta = seasonMeta,
-            episodeProgress = episodeProgress, completedIds = completedIds, targetFocusId = targetFocusId,
-            tmdbWins = tmdbWins, contextEpisodeId = contextEpisodeId, horizontalPad = horizontalPad,
-            epListState = epListState, focusHandles = focusHandles, durationSecs = durationSecs,
-            onStartEpisode = onStartEpisode, onEpisodeFocused = onEpisodeFocused,
-            onOpenEpisodeMenu = onOpenEpisodeMenu, modifier = areaModifier,
         )
     }
 }
@@ -130,7 +270,7 @@ private fun SeriesEpisodesEmptyOrError(
     onRetry: () -> Unit,
     modifier: Modifier,
 ) {
-    Box(modifier, contentAlignment = Alignment.Center) {
+    Box(modifier.padding(vertical = MonoThemeTokens.spacing.lg), contentAlignment = Alignment.Center) {
         if (episodesFailure != null) {
             ErrorState(
                 title = stringResource(R.string.content_no_episodes),
@@ -146,76 +286,17 @@ private fun SeriesEpisodesEmptyOrError(
 }
 
 @Composable
-private fun SeriesEpisodesGrid(
+private fun SeriesEpisodesRow(
     series: SeriesEntity,
     episodes: List<EpisodeEntity>,
     seasonMeta: Map<Long, MetadataCacheEntity>,
     episodeProgress: Map<Long, PlaybackProgressEntity>,
     completedIds: Set<Long>,
     targetFocusId: Long?,
-    tmdbWins: Boolean,
     contextEpisodeId: Long?,
     horizontalPad: Dp,
-    epGridState: LazyGridState,
+    epRowState: LazyListState,
     focusHandles: SeriesFocusHandles,
-    durationSecs: (EpisodeEntity) -> Int?,
-    secondsLeft: (EpisodeEntity) -> Int?,
-    onStartEpisode: (EpisodeEntity) -> Unit,
-    onEpisodeFocused: (EpisodeEntity) -> Unit,
-    onOpenEpisodeMenu: (EpisodeEntity) -> Unit,
-    modifier: Modifier,
-) {
-    val spacing = MonoThemeTokens.spacing
-    BoxWithConstraints(modifier) {
-        val rowW = (maxWidth - horizontalPad * 2).coerceAtLeast(240.dp)
-        val columns = ((rowW + spacing.lg) / (GRID_TILE_TARGET_DP.dp + spacing.lg)).toInt().coerceAtLeast(2)
-        val tileW = (rowW - spacing.lg * (columns - 1)) / columns
-        CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
-            LazyVerticalGrid(
-                state = epGridState,
-                columns = GridCells.Fixed(columns),
-                horizontalArrangement = Arrangement.spacedBy(spacing.lg),
-                verticalArrangement = Arrangement.spacedBy(spacing.lg),
-                contentPadding = PaddingValues(start = horizontalPad, end = horizontalPad, top = spacing.md, bottom = spacing.xxl),
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                gridItemsIndexed(episodes, key = { _, ep -> ep.id }, contentType = { _, _ -> SeriesEpisodeItemType.CARD }) { index, ep ->
-                    val meta = seasonMeta[ep.id]
-                    val completed = ep.id in completedIds
-                    val prog = episodeProgress[ep.id]
-                    val title = cleanEpisodeTitle(ep, series, meta, tmdbWins, stringResource(R.string.player_episode_number, ep.episodeNumber))
-                    EpisodeLandscapeCard(
-                        episodeNumber = ep.episodeNumber,
-                        title = title,
-                        metaLine = episodeMetaLine(rememberEpisodeAirDate(ep, meta), durationSecs(ep), secondsLeft(ep), watched = false),
-                        stillUrl = episodeStillUrl(ep, meta, series, EPISODE_STILL_GRID_SIZE),
-                        watched = completed,
-                        progress = progressFraction(prog?.positionMs ?: 0L, prog?.durationMs ?: 0L, completed),
-                        width = tileW,
-                        onClick = { onStartEpisode(ep) },
-                        onLongClick = { onOpenEpisodeMenu(ep) },
-                        modifier = episodeItemModifier(index, ep, targetFocusId, contextEpisodeId, focusHandles, onEpisodeFocused, onOpenEpisodeMenu),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SeriesEpisodesList(
-    series: SeriesEntity,
-    episodes: List<EpisodeEntity>,
-    seasonMeta: Map<Long, MetadataCacheEntity>,
-    episodeProgress: Map<Long, PlaybackProgressEntity>,
-    completedIds: Set<Long>,
-    targetFocusId: Long?,
-    tmdbWins: Boolean,
-    contextEpisodeId: Long?,
-    horizontalPad: Dp,
-    epListState: LazyListState,
-    focusHandles: SeriesFocusHandles,
-    durationSecs: (EpisodeEntity) -> Int?,
     onStartEpisode: (EpisodeEntity) -> Unit,
     onEpisodeFocused: (EpisodeEntity) -> Unit,
     onOpenEpisodeMenu: (EpisodeEntity) -> Unit,
@@ -223,24 +304,31 @@ private fun SeriesEpisodesList(
 ) {
     val spacing = MonoThemeTokens.spacing
     CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
-        LazyColumn(
-            state = epListState,
-            verticalArrangement = Arrangement.spacedBy(spacing.md),
-            contentPadding = PaddingValues(start = horizontalPad, end = horizontalPad, top = spacing.md, bottom = spacing.xxl),
-            modifier = modifier,
+        LazyRow(
+            state = epRowState,
+            horizontalArrangement = Arrangement.spacedBy(spacing.lg),
+            contentPadding = PaddingValues(start = horizontalPad, end = horizontalPad, top = spacing.sm, bottom = spacing.md),
+            modifier = modifier
+                .focusProperties {
+                    onEnter = {
+                        val req = when {
+                            contextEpisodeId != null && episodes.any { it.id == contextEpisodeId } -> focusHandles.contextEpisode
+                            targetFocusId != null && episodes.any { it.id == targetFocusId } -> focusHandles.selectedEpisode
+                            else -> focusHandles.firstEpisode
+                        }
+                        runCatching { req.requestFocus() }
+                    }
+                }
+                .focusGroup(),
         ) {
-            itemsIndexed(episodes, key = { _, ep -> ep.id }, contentType = { _, _ -> SeriesEpisodeItemType.ROW }) { index, ep ->
+            itemsIndexed(episodes, key = { _, ep -> ep.id }, contentType = { _, _ -> SeriesEpisodeItemType.CARD }) { index, ep ->
                 val meta = seasonMeta[ep.id]
                 val completed = ep.id in completedIds
                 val prog = episodeProgress[ep.id]
-                val title = cleanEpisodeTitle(ep, series, meta, tmdbWins, stringResource(R.string.player_episode_number, ep.episodeNumber))
-                val plot = if (tmdbWins) meta?.overview ?: ep.plot else ep.plot?.takeIf { it.isNotBlank() } ?: meta?.overview
-                EpisodeListCard(
+                EpisodeStripCard(
+                    seasonNumber = ep.seasonNumber,
                     episodeNumber = ep.episodeNumber,
-                    title = title,
-                    metaLine = episodeMetaLine(rememberEpisodeAirDate(ep, meta), durationSecs(ep), null, watched = completed),
-                    plot = plot,
-                    stillUrl = episodeStillUrl(ep, meta, series, EPISODE_STILL_LIST_SIZE),
+                    stillUrl = episodeStillUrl(ep, meta, series, EPISODE_STILL_STRIP_SIZE),
                     watched = completed,
                     progress = progressFraction(prog?.positionMs ?: 0L, prog?.durationMs ?: 0L, completed),
                     onClick = { onStartEpisode(ep) },
@@ -279,56 +367,56 @@ internal fun SeriesDetailsFocusEffects(
     seriesId: Long,
     loading: Boolean,
     restoreFocus: Boolean,
-    seasons: List<Int>,
     activeSeason: Int,
     seriesOrder: SeriesViewModel.SeriesOrder,
     visibleEpisodes: List<EpisodeEntity>,
     targetEpisodeId: Long?,
-    isGrid: Boolean,
-    epGridState: LazyGridState,
-    epListState: LazyListState,
-    seasonRowState: LazyListState,
+    pendingSeasonStripFocus: Boolean,
+    onSeasonStripFocused: () -> Unit,
+    pageListState: LazyListState,
+    epRowState: LazyListState,
     focusHandles: SeriesFocusHandles,
     onRestored: () -> Unit,
 ) {
     var initialFocused by remember(seriesId) { mutableStateOf(false) }
-    LaunchedEffect(seriesId, loading, visibleEpisodes.isNotEmpty(), restoreFocus) {
-        if (loading || initialFocused) return@LaunchedEffect
+    LaunchedEffect(seriesId, restoreFocus) {
+        if (restoreFocus || initialFocused) return@LaunchedEffect
         initialFocused = true
-        if (restoreFocus) return@LaunchedEffect
-        focusSeriesTarget(visibleEpisodes, targetEpisodeId, isGrid, epGridState, epListState, focusHandles)
+        pageListState.scrollToItem(0)
+        withFrameNanos { }
+        runCatching { focusHandles.primary.requestFocus() }
+    }
+    LaunchedEffect(seriesId, loading, activeSeason, seriesOrder, targetEpisodeId, visibleEpisodes.size) {
+        if (loading || visibleEpisodes.isEmpty()) return@LaunchedEffect
+        val idx = targetEpisodeId?.let { id -> visibleEpisodes.indexOfFirst { it.id == id } } ?: 0
+        runCatching { epRowState.scrollToItem(idx.coerceAtLeast(0)) }
+        if (pendingSeasonStripFocus) {
+            delay(40)
+            withFrameNanos { }
+            if (!runCatching { focusHandles.selectedEpisode.requestFocus() }.getOrDefault(false)) {
+                runCatching { focusHandles.firstEpisode.requestFocus() }
+            }
+            onSeasonStripFocused()
+        }
     }
     LaunchedEffect(restoreFocus, loading, visibleEpisodes.size) {
         if (!restoreFocus || loading) return@LaunchedEffect
-        focusSeriesTarget(visibleEpisodes, targetEpisodeId, isGrid, epGridState, epListState, focusHandles)
+        focusSeriesStripTarget(visibleEpisodes, targetEpisodeId, epRowState, focusHandles)
         onRestored()
-    }
-    var orderSeen by remember(seriesId) { mutableStateOf(false) }
-    LaunchedEffect(seriesOrder, activeSeason) {
-        if (orderSeen) runCatching { if (isGrid) epGridState.scrollToItem(0) else epListState.scrollToItem(0) }
-        else orderSeen = true
-    }
-    LaunchedEffect(activeSeason, seasons.size) {
-        if (seasons.size > 1) {
-            val idx = seasons.indexOf(activeSeason)
-            if (idx >= 0) runCatching { seasonRowState.scrollToItem(idx) }
-        }
     }
 }
 
-private suspend fun focusSeriesTarget(
+private suspend fun focusSeriesStripTarget(
     visibleEpisodes: List<EpisodeEntity>,
     targetEpisodeId: Long?,
-    isGrid: Boolean,
-    epGridState: LazyGridState,
-    epListState: LazyListState,
+    epRowState: LazyListState,
     focusHandles: SeriesFocusHandles,
 ) {
     if (visibleEpisodes.isNotEmpty()) {
         val idx = targetEpisodeId?.let { id -> visibleEpisodes.indexOfFirst { it.id == id } } ?: -1
         delay(60)
         if (idx >= 0) {
-            runCatching { if (isGrid) epGridState.scrollToItem(idx) else epListState.scrollToItem(idx) }
+            runCatching { epRowState.scrollToItem(idx) }
             withFrameNanos { }
             runCatching { focusHandles.selectedEpisode.requestFocus() }
         } else {

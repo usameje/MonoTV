@@ -8,7 +8,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 import tv.own.owntv.core.database.dao.LinkedSubtitle
@@ -36,19 +35,22 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.SetTmdbNameDialog
 import tv.own.owntv.ui.components.TrailerPlayerScreen
 import tv.own.owntv.ui.components.mono.MonoVodOptionsMenu
+import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 import tv.own.owntv.ui.shared.format.westernDigits
 
 internal data class MovieOverlayState(
     val menuOpen: Boolean = false,
     val showOverview: Boolean = false,
     val showFullDetails: Boolean = false,
+    val detailsFromHero: Boolean = false,
     val showSetTmdbName: Boolean = false,
     val showDeleteSubs: Boolean = false,
     val trailerVideoKey: String? = null,
     val trailerFromMenu: Boolean = false,
 ) {
     val anyMoreFlowOpen: Boolean
-        get() = menuOpen || showFullDetails || showSetTmdbName || showDeleteSubs || (trailerVideoKey != null && trailerFromMenu)
+        get() = menuOpen || (showFullDetails && !detailsFromHero) || showSetTmdbName || showDeleteSubs ||
+            (trailerVideoKey != null && trailerFromMenu)
 }
 
 @Composable
@@ -71,9 +73,7 @@ internal fun MovieDetailsOverlays(
     toast: InAppToastState,
     state: MovieOverlayState,
     onStateChange: (MovieOverlayState) -> Unit,
-    playFocus: FocusRequester,
-    trailerFocus: FocusRequester,
-    moreFocus: FocusRequester,
+    handles: MovieFocusHandles,
 ) {
     var subs by remember { mutableStateOf<List<LinkedSubtitle>>(emptyList()) }
     LaunchedEffect(movie.id, state.menuOpen) {
@@ -81,7 +81,7 @@ internal fun MovieDetailsOverlays(
             subs = runCatching { vm.downloadedSubtitles(movie) }.getOrDefault(emptyList())
         }
     }
-    MovieOverlayFocusRestore(state, playFocus, trailerFocus, moreFocus)
+    MovieOverlayFocusRestore(state, handles)
 
     if (state.menuOpen && !state.showDeleteSubs) {
         MovieOptionsPopup(
@@ -91,7 +91,7 @@ internal fun MovieDetailsOverlays(
             trailerKey = trailerKey, subs = subs, vm = vm, toast = toast,
             onDismiss = { onStateChange(state.copy(menuOpen = false)) },
             onTrailer = { key -> onStateChange(state.copy(menuOpen = false, trailerVideoKey = key, trailerFromMenu = true)) },
-            onFullDetails = { onStateChange(state.copy(menuOpen = false, showFullDetails = true)) },
+            onFullDetails = { onStateChange(state.copy(menuOpen = false, showFullDetails = true, detailsFromHero = false)) },
             onSetTmdbName = { onStateChange(state.copy(menuOpen = false, showSetTmdbName = true)) },
             onDeleteSubs = { onStateChange(state.copy(showDeleteSubs = true)) },
         )
@@ -126,7 +126,7 @@ private fun MovieExtraDialogs(
     if (state.showFullDetails) {
         MediaDetailsScreen(
             details = buildMovieReadingDetails(displayTitle, movie, meta, posterUrl, backdropUrl, year, genres, plot),
-            onExit = { onStateChange(state.copy(showFullDetails = false)) },
+            onExit = { onStateChange(state.copy(showFullDetails = false, detailsFromHero = false)) },
         )
     }
     if (state.showSetTmdbName) {
@@ -148,12 +148,11 @@ private fun MovieExtraDialogs(
 @Composable
 private fun MovieOverlayFocusRestore(
     state: MovieOverlayState,
-    playFocus: FocusRequester,
-    trailerFocus: FocusRequester,
-    moreFocus: FocusRequester,
+    handles: MovieFocusHandles,
 ) {
     var moreWasOpen by remember { mutableStateOf(false) }
     var overviewWasOpen by remember { mutableStateOf(false) }
+    var heroDetailsWasOpen by remember { mutableStateOf(false) }
     var directTrailerWasOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.anyMoreFlowOpen) {
@@ -162,7 +161,7 @@ private fun MovieOverlayFocusRestore(
         } else if (moreWasOpen) {
             moreWasOpen = false
             withFrameNanos { }
-            runCatching { moreFocus.requestFocus() }
+            runCatching { handles.more.requestFocus() }
         }
     }
     LaunchedEffect(state.showOverview) {
@@ -171,7 +170,19 @@ private fun MovieOverlayFocusRestore(
         } else if (overviewWasOpen) {
             overviewWasOpen = false
             withFrameNanos { }
-            runCatching { playFocus.requestFocus() }
+            runCatching { handles.play.requestFocus() }
+        }
+    }
+    val heroDetailsOpen = state.showFullDetails && state.detailsFromHero
+    LaunchedEffect(heroDetailsOpen) {
+        if (heroDetailsOpen) {
+            heroDetailsWasOpen = true
+        } else if (heroDetailsWasOpen) {
+            heroDetailsWasOpen = false
+            withFrameNanos { }
+            if (!runCatching { handles.moreDetails.requestFocus() }.getOrDefault(false)) {
+                runCatching { handles.play.requestFocus() }
+            }
         }
     }
     val directTrailer = state.trailerVideoKey != null && !state.trailerFromMenu
@@ -181,8 +192,8 @@ private fun MovieOverlayFocusRestore(
         } else if (directTrailerWasOpen) {
             directTrailerWasOpen = false
             withFrameNanos { }
-            if (!runCatching { trailerFocus.requestFocus() }.getOrDefault(false)) {
-                runCatching { playFocus.requestFocus() }
+            if (!runCatching { handles.trailer.requestFocus() }.getOrDefault(false)) {
+                runCatching { handles.play.requestFocus() }
             }
         }
     }
@@ -413,7 +424,7 @@ private fun buildMovieReadingDetails(
     plot: String?,
 ): MediaDetailsUi {
     val sep = stringResource(R.string.content_metadata_separator)
-    val rating = meta?.rating?.takeIf { it > 0 } ?: movie.rating?.takeIf { it > 0 }
+    val rating = positiveRatingOrNull(meta?.rating) ?: positiveRatingOrNull(movie.rating)
     val runtime = movie.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) }
     val metaLine = listOfNotNull(
         year,
