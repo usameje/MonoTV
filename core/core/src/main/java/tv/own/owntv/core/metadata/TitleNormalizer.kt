@@ -133,11 +133,18 @@ object TitleNormalizer {
     }
 
     /**
-     * Restores standard Arabic hamzas on common unambiguous title words for a TMDB miss retry;
-     * returns null when the query has no Arabic or no token changes.
+     * Stage-1 Arabic TMDB fallback query containing only unambiguous anchor tokens, or `null`
+     * when no ambiguous token was dropped or no anchor token has at least 3 Arabic letters.
      */
-    fun arabicHamzaFallbackQuery(query: String): String? =
-        ArabicTitleFallback.hamzaFallbackQuery(query)
+    fun arabicAnchorFallbackQuery(query: String): String? =
+        ArabicTitleFallback.anchorFallbackQuery(query)
+
+    /**
+     * Stage-2 Arabic TMDB fallback queries built via algorithmic bare-alef / trailing-heh
+     * substitution (with no hardcoded word lists); empty when unchanged or non-Arabic.
+     */
+    fun arabicOrthographicFallbackQueries(query: String): List<String> =
+        ArabicTitleFallback.orthographicFallbackQueries(query)
 
     private fun partitionByScript(text: String): List<ScriptSegment> {
         val segments = mutableListOf<ScriptSegment>()
