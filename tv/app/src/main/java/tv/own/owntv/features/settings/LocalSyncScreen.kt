@@ -60,7 +60,6 @@ import tv.own.owntv.features.settings.mono.MonoRowAction
 import tv.own.owntv.features.settings.mono.MonoSyncActionTile
 import tv.own.owntv.features.settings.mono.MonoSyncHostingCard
 import tv.own.owntv.features.settings.mono.MonoToggle
-import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 import tv.own.owntv.ui.components.mono.PillButton
@@ -106,16 +105,14 @@ fun LocalSyncScreen(
     BackHandler(enabled = vm.step != null || onBack != null) { if (vm.step != null) vm.cancel() else onBack?.invoke() }
 
     val listening = hosting as? CompanionServerState.Listening
-    MonoShellTheme {
-        LocalSyncMainContent(
-            modifier = modifier, scrollState = scrollState, firstFocus = firstFocus, connectFocus = connectFocus,
-            vm = vm, paired = paired, listening = listening, agreements = agreements, turnedOff = turnedOff,
-            autoEvents = autoEvents, listenAlways = listenAlways, autoListening = autoListening,
-            onToggleListenAlways = { autoSyncVm.setListenAlways(!listenAlways) },
-            onSelectStepFocus = { stepFocus.value = it },
-            onAutoSyncFor = { autoSyncFor = it },
-        )
-    }
+    LocalSyncMainContent(
+        modifier = modifier, scrollState = scrollState, firstFocus = firstFocus, connectFocus = connectFocus,
+        vm = vm, paired = paired, listening = listening, agreements = agreements, turnedOff = turnedOff,
+        autoEvents = autoEvents, listenAlways = listenAlways, autoListening = autoListening,
+        onToggleListenAlways = { autoSyncVm.setListenAlways(!listenAlways) },
+        onSelectStepFocus = { stepFocus.value = it },
+        onAutoSyncFor = { autoSyncFor = it },
+    )
     LocalSyncOverlays(vm, autoSyncFor, { autoSyncFor = null }, autoSyncRequests.firstOrNull())
 }
 

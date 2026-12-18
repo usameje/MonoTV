@@ -66,7 +66,6 @@ import tv.own.owntv.features.live.edgeScrollSpec
 import tv.own.owntv.features.settings.LocalSettingsPanel
 import tv.own.owntv.features.settings.SettingsPanelState
 import tv.own.owntv.features.shell.belowShellTop
-import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.settings.MonoSettingsPaneFocus
@@ -114,27 +113,25 @@ internal fun MonoSettingsPageScaffold(
     val from = ((if (settingsRoot) listOf(stringResource(R.string.common_nav_settings)) else emptyList()) + parents).lastOrNull()
     val eyebrow = (if (from != null) stringResource(R.string.settings_breadcrumb_eyebrow, from, group) else group).uppercase(locale)
 
-    MonoShellTheme {
-        val spacing = MonoThemeTokens.spacing
-        CompositionLocalProvider(LocalSettingsPanel provides panel, LocalPopupEyebrow provides eyebrow) {
-            Column(
-                modifier
-                    .fillMaxSize()
-                    .background(MonoThemeTokens.colors.background)
-                    .padding(
-                        start = spacing.tvSafeHorizontal,
-                        end = spacing.tvSafeHorizontal,
-                        top = belowShellTop(72.dp, 72.dp),
-                        bottom = spacing.tvSafeVertical,
-                    ),
-                verticalArrangement = Arrangement.spacedBy(spacing.md),
-            ) {
-                MonoPageHeaderBand(group, count, crumb, parents, settingsRoot, tools, showSearch, searchQuery, onSearchQuery, searchFocus, searchAutoEdit, onSearchActivate)
-                if (toolbar != null) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalAlignment = Alignment.CenterVertically, content = toolbar)
-                }
-                MonoOptionsAndPanelArea(scroll, rowsFocus, panel, panelTop, list, rows, Modifier.weight(1f).fillMaxWidth())
+    val spacing = MonoThemeTokens.spacing
+    CompositionLocalProvider(LocalSettingsPanel provides panel, LocalPopupEyebrow provides eyebrow) {
+        Column(
+            modifier
+                .fillMaxSize()
+                .background(MonoThemeTokens.colors.background)
+                .padding(
+                    start = spacing.tvSafeHorizontal,
+                    end = spacing.tvSafeHorizontal,
+                    top = belowShellTop(72.dp, 72.dp),
+                    bottom = spacing.tvSafeVertical,
+                ),
+            verticalArrangement = Arrangement.spacedBy(spacing.md),
+        ) {
+            MonoPageHeaderBand(group, count, crumb, parents, settingsRoot, tools, showSearch, searchQuery, onSearchQuery, searchFocus, searchAutoEdit, onSearchActivate)
+            if (toolbar != null) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalAlignment = Alignment.CenterVertically, content = toolbar)
             }
+            MonoOptionsAndPanelArea(scroll, rowsFocus, panel, panelTop, list, rows, Modifier.weight(1f).fillMaxWidth())
         }
     }
 }
@@ -221,22 +218,20 @@ internal fun MonoTwoPaneSettingsScaffold(
     BackHandler(enabled = allowBackToRail && paneFocus == MonoSettingsPaneFocus.CONTENT && !searching && panel.editor == null) {
         runCatching { railItemFocus.getOrNull(selectedGroup)?.requestFocus() }
     }
-    MonoShellTheme {
-        val spacing = MonoThemeTokens.spacing
-        CompositionLocalProvider(LocalSettingsPanel provides panel, LocalPopupEyebrow provides eyebrow) {
-            Row(
-                modifier.fillMaxSize().background(MonoThemeTokens.colors.background)
-                    .padding(start = spacing.tvSafeHorizontal, end = spacing.tvSafeHorizontal, top = belowShellTop(72.dp, 72.dp), bottom = spacing.tvSafeVertical),
-                horizontalArrangement = Arrangement.spacedBy(spacing.xl),
-            ) {
-                MonoSettingsSectionRail(sections, selectedGroup, railItemFocus, onSelectGroup, enterContent, {
-                    onActivateSearch(); scope.launch { withFrameNanos { }; runCatching { searchFocus.requestFocus() } }
-                }) { if (it) onPaneFocusChange(MonoSettingsPaneFocus.RAIL) }
-                MonoSettingsRightPane(
-                    headerTitle, headerCount, searchQuery, onSearchQuery, searchFocus, searchAutoEdit, scroll, rowsFocus, panel, panelTop, rows,
-                    Modifier.weight(1f).fillMaxHeight().onFocusChanged { if (it.hasFocus) onPaneFocusChange(MonoSettingsPaneFocus.CONTENT) },
-                )
-            }
+    val spacing = MonoThemeTokens.spacing
+    CompositionLocalProvider(LocalSettingsPanel provides panel, LocalPopupEyebrow provides eyebrow) {
+        Row(
+            modifier.fillMaxSize().background(MonoThemeTokens.colors.background)
+                .padding(start = spacing.tvSafeHorizontal, end = spacing.tvSafeHorizontal, top = belowShellTop(72.dp, 72.dp), bottom = spacing.tvSafeVertical),
+            horizontalArrangement = Arrangement.spacedBy(spacing.xl),
+        ) {
+            MonoSettingsSectionRail(sections, selectedGroup, railItemFocus, onSelectGroup, enterContent, {
+                onActivateSearch(); scope.launch { withFrameNanos { }; runCatching { searchFocus.requestFocus() } }
+            }) { if (it) onPaneFocusChange(MonoSettingsPaneFocus.RAIL) }
+            MonoSettingsRightPane(
+                headerTitle, headerCount, searchQuery, onSearchQuery, searchFocus, searchAutoEdit, scroll, rowsFocus, panel, panelTop, rows,
+                Modifier.weight(1f).fillMaxHeight().onFocusChanged { if (it.hasFocus) onPaneFocusChange(MonoSettingsPaneFocus.CONTENT) },
+            )
         }
     }
 }

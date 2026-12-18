@@ -35,7 +35,6 @@ import tv.own.owntv.core.sync.local.SyncFailure
 import tv.own.owntv.features.setup.WizardAction
 import tv.own.owntv.features.setup.WizardFrame
 import tv.own.owntv.features.setup.WizardStep
-import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoCheckOptionRow
 import tv.own.owntv.ui.components.mono.MonoMenuDivider
@@ -76,7 +75,7 @@ fun SetupLocalSyncScreen(onRestored: () -> Unit, onBack: () -> Unit, modifier: M
         back = WizardAction(stringResource(R.string.common_cancel), leave),
         next = if (finding) WizardAction(stringResource(R.string.settings_backup_continue), { if (manual.isNotBlank()) vm.chooseAddress(manual.trim(), portOf(manual)) }, enabled = manual.isNotBlank()) else null,
     ) {
-        MonoShellTheme { SetupLocalSyncBody(vm, step, manual, { manual = it }, firstFocus, onRestored) }
+        SetupLocalSyncBody(vm, step, manual, { manual = it }, firstFocus, onRestored)
     }
 }
 

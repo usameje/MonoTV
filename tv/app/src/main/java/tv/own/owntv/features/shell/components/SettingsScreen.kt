@@ -8,7 +8,7 @@ import tv.own.owntv.features.settings.mono.MonoThemePaletteDots
 import tv.own.owntv.features.settings.mono.MonoThemePickerHost
 import tv.own.owntv.features.settings.mono.MonoTwoPaneSettingsScaffold
 import tv.own.owntv.features.settings.mono.monoThemeLabelRes
-import tv.own.owntv.features.shell.mono.MonoShellTheme
+import tv.own.owntv.features.shell.mono.LocalMonoThemeId
 import tv.own.owntv.features.settings.SettingValue
 import tv.own.owntv.features.settings.menuLabelsSummary
 import tv.own.owntv.features.settings.NavigationPopupHost
@@ -164,25 +164,23 @@ fun SettingsScreen(
     onStartConsumed: () -> Unit = {},
     onOpenSportsTeam: (tv.own.owntv.core.sports.FollowedTeam) -> Unit = {},
 ) {
-    MonoShellTheme {
-        SettingsScreenBody(
-            themeMode = themeMode,
-            uiZoomPercent = uiZoomPercent,
-            onSetZoom = onSetZoom,
-            fontCustomization = fontCustomization,
-            onSetFontCustomization = onSetFontCustomization,
-            onOpenPlaylist = onOpenPlaylist,
-            modifier = modifier,
-            onBack = onBack,
-            openEpgAdd = openEpgAdd,
-            onEpgAddConsumed = onEpgAddConsumed,
-            openSourceAdd = openSourceAdd,
-            onSourceAddConsumed = onSourceAddConsumed,
-            start = start,
-            onStartConsumed = onStartConsumed,
-            onOpenSportsTeam = onOpenSportsTeam,
-        )
-    }
+    SettingsScreenBody(
+        themeMode = themeMode,
+        uiZoomPercent = uiZoomPercent,
+        onSetZoom = onSetZoom,
+        fontCustomization = fontCustomization,
+        onSetFontCustomization = onSetFontCustomization,
+        onOpenPlaylist = onOpenPlaylist,
+        modifier = modifier,
+        onBack = onBack,
+        openEpgAdd = openEpgAdd,
+        onEpgAddConsumed = onEpgAddConsumed,
+        openSourceAdd = openSourceAdd,
+        onSourceAddConsumed = onSourceAddConsumed,
+        start = start,
+        onStartConsumed = onStartConsumed,
+        onOpenSportsTeam = onOpenSportsTeam,
+    )
 }
 
 @Composable
@@ -342,8 +340,7 @@ private fun SettingsScreenBody(
         }
     }
     val settingsVm: SettingsViewModel = koinViewModel()
-    val monoThemeSlug by settingsVm.monoTheme.collectAsStateWithLifecycle()
-    val monoTheme = MonoThemeId.fromSlug(monoThemeSlug)
+    val monoTheme = LocalMonoThemeId.current
     val audioSettings = org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
     val audioSettingsScope = rememberCoroutineScope()
     val onlineLyrics by audioSettings.onlineLyrics.collectAsStateWithLifecycle(true)

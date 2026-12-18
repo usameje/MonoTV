@@ -38,7 +38,6 @@ import tv.own.owntv.features.settings.TheIntroDbCheckRequests
 import tv.own.owntv.features.shell.components.VodGroupDetails
 import tv.own.owntv.features.shell.components.VodGroupLibrary
 import tv.own.owntv.features.shell.components.VodGroupWatch
-import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.MenuAction
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -264,34 +263,32 @@ internal fun SeriesOrderPopup(
     val choices = listOf(stringResource(R.string.content_oldest_first), stringResource(R.string.content_newest_first))
     BackHandler { onDismiss() }
     OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true, stageScaled = false) {
-        MonoShellTheme {
-            val colors = MonoThemeTokens.colors
-            val spacing = MonoThemeTokens.spacing
-            Box(
-                Modifier.fillMaxSize().background(colors.scrim).longPressMenuGuard(),
-                contentAlignment = Alignment.CenterEnd,
+        val colors = MonoThemeTokens.colors
+        val spacing = MonoThemeTokens.spacing
+        Box(
+            Modifier.fillMaxSize().background(colors.scrim).longPressMenuGuard(),
+            contentAlignment = Alignment.CenterEnd,
+        ) {
+            MonoMenuPanel(
+                Modifier
+                    .padding(end = spacing.tvSafeHorizontal, top = spacing.tvSafeVertical, bottom = spacing.tvSafeVertical)
+                    .width(340.dp)
+                    .verticalScroll(rememberScrollState())
+                    .trapAllFocusExit()
+                    .focusGroup(),
             ) {
-                MonoMenuPanel(
-                    Modifier
-                        .padding(end = spacing.tvSafeHorizontal, top = spacing.tvSafeVertical, bottom = spacing.tvSafeVertical)
-                        .width(340.dp)
-                        .verticalScroll(rememberScrollState())
-                        .trapAllFocusExit()
-                        .focusGroup(),
-                ) {
-                    MonoMenuHeader(stringResource(R.string.content_episode_order), stringResource(R.string.content_episode_order_hint))
-                    MonoMenuGroupLabel(stringResource(R.string.content_seasons).uppercase(locale))
-                    MonoMenuChoiceRow(choices, if (seriesOrder.seasonsDescending) 1 else 0, { onSetOrder(it == 1, seriesOrder.episodesDescending) })
-                    MonoMenuGroupLabel(stringResource(R.string.content_episodes).uppercase(locale))
-                    MonoMenuChoiceRow(choices, if (seriesOrder.episodesDescending) 1 else 0, { onSetOrder(seriesOrder.seasonsDescending, it == 1) }, focusRequester = focus)
-                    MonoMenuGroupLabel(stringResource(R.string.content_menu_group_show).uppercase(locale))
-                    MonoMenuItem(
-                        text = stringResource(R.string.content_hide_watched_episodes),
-                        icon = OwnTVIcon.EYE_OFF,
-                        value = stringResource(if (hideWatched) R.string.common_on else R.string.common_off),
-                        onClick = onToggleHideWatched,
-                    )
-                }
+                MonoMenuHeader(stringResource(R.string.content_episode_order), stringResource(R.string.content_episode_order_hint))
+                MonoMenuGroupLabel(stringResource(R.string.content_seasons).uppercase(locale))
+                MonoMenuChoiceRow(choices, if (seriesOrder.seasonsDescending) 1 else 0, { onSetOrder(it == 1, seriesOrder.episodesDescending) })
+                MonoMenuGroupLabel(stringResource(R.string.content_episodes).uppercase(locale))
+                MonoMenuChoiceRow(choices, if (seriesOrder.episodesDescending) 1 else 0, { onSetOrder(seriesOrder.seasonsDescending, it == 1) }, focusRequester = focus)
+                MonoMenuGroupLabel(stringResource(R.string.content_menu_group_show).uppercase(locale))
+                MonoMenuItem(
+                    text = stringResource(R.string.content_hide_watched_episodes),
+                    icon = OwnTVIcon.EYE_OFF,
+                    value = stringResource(if (hideWatched) R.string.common_on else R.string.common_off),
+                    onClick = onToggleHideWatched,
+                )
             }
         }
     }
@@ -313,37 +310,35 @@ internal fun SeriesSeasonPickerPopup(
     }
     BackHandler { onDismiss() }
     OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true, stageScaled = false) {
-        MonoShellTheme {
-            val colors = MonoThemeTokens.colors
-            Box(
-                Modifier.fillMaxSize().background(colors.scrim).longPressMenuGuard(),
-                contentAlignment = Alignment.Center,
+        val colors = MonoThemeTokens.colors
+        Box(
+            Modifier.fillMaxSize().background(colors.scrim).longPressMenuGuard(),
+            contentAlignment = Alignment.Center,
+        ) {
+            MonoMenuPanel(
+                Modifier
+                    .width(340.dp)
+                    .heightIn(max = 520.dp)
+                    .verticalScroll(rememberScrollState())
+                    .trapAllFocusExit()
+                    .focusGroup(),
             ) {
-                MonoMenuPanel(
-                    Modifier
-                        .width(340.dp)
-                        .heightIn(max = 520.dp)
-                        .verticalScroll(rememberScrollState())
-                        .trapAllFocusExit()
-                        .focusGroup(),
-                ) {
-                    MonoMenuHeader(stringResource(R.string.details_select_season))
-                    val targetSeason = activeSeason.takeIf { it in seasons } ?: seasons.firstOrNull()
-                    seasons.forEach { season ->
-                        val count = localizedInteger(episodes.count { it.seasonNumber == season }, grouping = false).westernDigits()
-                        val label = if (season == 0) {
-                            stringResource(R.string.content_season_specials)
-                        } else {
-                            stringResource(R.string.content_season, season).westernDigits()
-                        }
-                        MonoMenuItem(
-                            text = label,
-                            value = count,
-                            checked = season == activeSeason,
-                            onClick = { onSelectSeason(season) },
-                            modifier = if (season == targetSeason) Modifier.focusRequester(focus) else Modifier,
-                        )
+                MonoMenuHeader(stringResource(R.string.details_select_season))
+                val targetSeason = activeSeason.takeIf { it in seasons } ?: seasons.firstOrNull()
+                seasons.forEach { season ->
+                    val count = localizedInteger(episodes.count { it.seasonNumber == season }, grouping = false).westernDigits()
+                    val label = if (season == 0) {
+                        stringResource(R.string.content_season_specials)
+                    } else {
+                        stringResource(R.string.content_season, season).westernDigits()
                     }
+                    MonoMenuItem(
+                        text = label,
+                        value = count,
+                        checked = season == activeSeason,
+                        onClick = { onSelectSeason(season) },
+                        modifier = if (season == targetSeason) Modifier.focusRequester(focus) else Modifier,
+                    )
                 }
             }
         }

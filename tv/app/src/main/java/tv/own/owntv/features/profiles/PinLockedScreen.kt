@@ -25,7 +25,6 @@ import tv.own.owntv.core.categorylock.PinDoor
 import tv.own.owntv.core.util.Pin
 import tv.own.owntv.features.categorylock.pinEntryTitle
 import tv.own.owntv.features.shell.belowShellTop
-import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -43,30 +42,28 @@ internal fun PinLockedScreen(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    MonoShellTheme {
-        val colors = MonoThemeTokens.colors
-        val spacing = MonoThemeTokens.spacing
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .background(colors.background)
-                .padding(
-                    start = spacing.tvSafeHorizontal,
-                    end = spacing.tvSafeHorizontal,
-                    top = belowShellTop(72.dp, 72.dp),
-                    bottom = spacing.tvSafeVertical,
-                ),
-        ) {
-            MonoText(title, style = MonoThemeTokens.typography.display, color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            MonoText(
-                text = stringResource(R.string.settings_customize_pin_locked),
-                style = MonoThemeTokens.typography.body,
-                color = colors.onSurfaceMuted,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = spacing.sm),
-            )
-        }
+    val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.background)
+            .padding(
+                start = spacing.tvSafeHorizontal,
+                end = spacing.tvSafeHorizontal,
+                top = belowShellTop(72.dp, 72.dp),
+                bottom = spacing.tvSafeVertical,
+            ),
+    ) {
+        MonoText(title, style = MonoThemeTokens.typography.display, color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        MonoText(
+            text = stringResource(R.string.settings_customize_pin_locked),
+            style = MonoThemeTokens.typography.body,
+            color = colors.onSurfaceMuted,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = spacing.sm),
+        )
     }
     PinPrompt(pin = pin, door = door, onUnlock = onUnlock, onDismiss = onDismiss)
 }

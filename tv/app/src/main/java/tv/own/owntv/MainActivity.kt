@@ -41,10 +41,15 @@ import tv.own.owntv.features.setup.Onboarding
 import tv.own.owntv.features.shell.OwnTVShell
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.features.shell.mono.MonoShell
+import tv.own.owntv.features.shell.mono.MonoShellTheme
+import tv.own.owntv.features.shell.mono.resolveMonoShellBackground
+import tv.own.owntv.ui.shared.theme.MonoThemeId
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.BlurredBackdrop
 import tv.own.owntv.ui.theme.LocalBackground
 import tv.own.owntv.ui.theme.LocalBlurredBackdrop
 import tv.own.owntv.ui.theme.LocalGlass
+import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.LocalUiFontScaleFactor
 import tv.own.owntv.ui.theme.OwnTVTheme
 import tv.own.owntv.core.theme.UiFontScale
@@ -271,6 +276,7 @@ open class MainActivity : ComponentActivity() {
 
             val viewModel: ShellViewModel = koinViewModel()
             val useNewUi by viewModel.useNewUi.collectAsStateWithLifecycle()
+            val monoTheme by viewModel.monoTheme.collectAsStateWithLifecycle()
             val newNavigation = useNewUi == true
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
             val accent by viewModel.accent.collectAsStateWithLifecycle()
@@ -355,7 +361,7 @@ open class MainActivity : ComponentActivity() {
             LaunchedEffect(profilesLoaded) {
                 if (profilesLoaded) Perf.stamp("profiles-loaded")
             }
-            val destinationReady = loadedProfileId != null && profilesLoaded && useNewUi != null
+            val destinationReady = loadedProfileId != null && profilesLoaded && useNewUi != null && monoTheme != null
             // A profile or PIN gate is the destination itself; the shell's start-up choice comes after it.
             LaunchedEffect(destinationReady, shellReady) {
                 if (destinationReady && !shellReady) startupSettled = true
@@ -427,10 +433,11 @@ open class MainActivity : ComponentActivity() {
                     // trigger the single documented Activity.recreate() across a script-family switch.
                     // Same-script switches apply instantly here. See docs/internationalization.md 0b.
                     tv.own.owntv.core.i18n.LocalizedContent(localeStore) {
+                    MonoShellTheme(themeId = monoTheme ?: MonoThemeId.MIDNIGHT) {
                     Box(
                         modifier = Modifier.fillMaxSize()
                             // Solid base color first (fallback if no image / image fails to load).
-                            .background(tv.own.owntv.ui.theme.LocalStagePalette.current.page)
+                            .background(resolveMonoShellBackground(newNavigation, MonoThemeTokens.colors.background, LocalStagePalette.current.page))
                             .onGloballyPositioned {
                                 rootSizePx = Size(it.size.width.toFloat(), it.size.height.toFloat())
                             },
@@ -442,7 +449,7 @@ open class MainActivity : ComponentActivity() {
                         Box(modifier = Modifier.fillMaxSize()) {
                         val profile = activeProfileId
                         when {
-                            profile == null || !profilesLoaded || useNewUi == null -> Unit // active id / Room list / UI choice loading
+                            profile == null || !profilesLoaded || useNewUi == null || monoTheme == null -> Unit // active id / Room list / UI / theme loading
                             // Adding a profile from the gate → onboard the new profile.
                             addingProfile -> Onboarding(
                                 firstRun = false,
@@ -561,6 +568,7 @@ open class MainActivity : ComponentActivity() {
                         }
                         } // end foreground Box (above the background layer)
                     }
+                    } // end MonoShellTheme
                     } // end LocalizedContent
                 }
             }

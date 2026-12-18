@@ -52,7 +52,6 @@ import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.features.shell.components.cinematicQualityBadges
 import tv.own.owntv.features.shell.components.vodRuntime
-import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -320,19 +319,17 @@ private fun SeriesDetailsBody(
         stringResource(R.string.content_season, data.activeSeason).westernDigits()
     }
     val castNames = remember(data.resolved.cast) { data.resolved.cast.map { it.name } }
-    MonoShellTheme {
-        val (horizontalPad, topPad) = detailsContentPadding()
-        BoxWithConstraints(modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onChildFocused() }) {
-            val heroMinHeight = detailsHeroMinHeight(maxHeight, fraction = 0.66f)
-            DetailsBackdrop(data.resolved.backdropUrl)
-            SeriesDetailsColumn(
-                series, data, vm, activeSeasonLabel, castNames, horizontalPad, topPad, heroMinHeight,
-                pageListState, epRowState, focusHandles, contextEpisodeId, onStartEpisode, onOpenMenu,
-                onOpenSeasonPicker, onTrailer, onMoreText, onOpenSorting, onOpenEpisodeMenu,
-                onSelectContextEpisode, onSelectSimilar,
-            )
-            InAppToast(toast)
-        }
+    val (horizontalPad, topPad) = detailsContentPadding()
+    BoxWithConstraints(modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onChildFocused() }) {
+        val heroMinHeight = detailsHeroMinHeight(maxHeight, fraction = 0.66f)
+        DetailsBackdrop(data.resolved.backdropUrl)
+        SeriesDetailsColumn(
+            series, data, vm, activeSeasonLabel, castNames, horizontalPad, topPad, heroMinHeight,
+            pageListState, epRowState, focusHandles, contextEpisodeId, onStartEpisode, onOpenMenu,
+            onOpenSeasonPicker, onTrailer, onMoreText, onOpenSorting, onOpenEpisodeMenu,
+            onSelectContextEpisode, onSelectSimilar,
+        )
+        InAppToast(toast)
     }
 }
 

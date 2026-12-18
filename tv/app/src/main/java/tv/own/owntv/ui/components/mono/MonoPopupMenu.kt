@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import tv.own.owntv.R
 import tv.own.owntv.core.model.ContentMenu
-import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.LocalTvImeMetrics
 import tv.own.owntv.ui.components.MenuAction
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -78,42 +77,40 @@ fun MonoPopupDialog(
         stageLayout = true,
         stageScaled = false,
     ) {
-        MonoShellTheme {
-            val ime = LocalTvImeMetrics.current
-            val density = LocalDensity.current
-            val colors = MonoThemeTokens.colors
-            val spacing = MonoThemeTokens.spacing
-            val shapes = MonoThemeTokens.shapes
-            BoxWithConstraints(
-                Modifier.fillMaxSize().background(colors.scrim).trapAllFocusExit().focusGroup(),
-                contentAlignment = if (ime.visible) Alignment.TopCenter else Alignment.Center,
+        val ime = LocalTvImeMetrics.current
+        val density = LocalDensity.current
+        val colors = MonoThemeTokens.colors
+        val spacing = MonoThemeTokens.spacing
+        val shapes = MonoThemeTokens.shapes
+        BoxWithConstraints(
+            Modifier.fillMaxSize().background(colors.scrim).trapAllFocusExit().focusGroup(),
+            contentAlignment = if (ime.visible) Alignment.TopCenter else Alignment.Center,
+        ) {
+            val edge = spacing.xl
+            val room = if (ime.visible) {
+                with(density) { ime.keyboardTopPx.toDp() } - edge - spacing.md
+            } else {
+                maxHeight - edge * 2
+            }
+            Column(
+                modifier
+                    .padding(top = if (ime.visible) edge else 0.dp)
+                    .width(width.coerceAtMost(maxWidth - edge * 2))
+                    .heightIn(max = room.coerceAtLeast(120.dp))
+                    .background(colors.popupSurface, shapes.sheet)
+                    .border(1.dp, colors.popupBorder, shapes.sheet)
+                    .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                    .padding(spacing.xl),
             ) {
-                val edge = spacing.xl
-                val room = if (ime.visible) {
-                    with(density) { ime.keyboardTopPx.toDp() } - edge - spacing.md
-                } else {
-                    maxHeight - edge * 2
-                }
-                Column(
-                    modifier
-                        .padding(top = if (ime.visible) edge else 0.dp)
-                        .width(width.coerceAtMost(maxWidth - edge * 2))
-                        .heightIn(max = room.coerceAtLeast(120.dp))
-                        .background(colors.popupSurface, shapes.sheet)
-                        .border(1.dp, colors.popupBorder, shapes.sheet)
-                        .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                        .padding(spacing.xl),
-                ) {
-                    MonoPopupHeading(title, body)
-                    content()
-                    if (buttons != null) {
-                        Row(
-                            Modifier.fillMaxWidth().padding(top = spacing.lg),
-                            horizontalArrangement = Arrangement.spacedBy(spacing.sm, Alignment.End),
-                            verticalAlignment = Alignment.CenterVertically,
-                            content = buttons,
-                        )
-                    }
+                MonoPopupHeading(title, body)
+                content()
+                if (buttons != null) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = spacing.lg),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.sm, Alignment.End),
+                        verticalAlignment = Alignment.CenterVertically,
+                        content = buttons,
+                    )
                 }
             }
         }
@@ -468,24 +465,22 @@ fun MonoVodOptionsMenu(
     }
     BackHandler { onDismiss() }
     OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true, stageScaled = false) {
-        MonoShellTheme {
-            val colors = MonoThemeTokens.colors
-            val spacing = MonoThemeTokens.spacing
-            Box(
-                Modifier.fillMaxSize().background(colors.scrim).longPressMenuGuard(),
-                contentAlignment = Alignment.CenterEnd,
+        val colors = MonoThemeTokens.colors
+        val spacing = MonoThemeTokens.spacing
+        Box(
+            Modifier.fillMaxSize().background(colors.scrim).longPressMenuGuard(),
+            contentAlignment = Alignment.CenterEnd,
+        ) {
+            MonoMenuPanel(
+                Modifier
+                    .padding(end = spacing.tvSafeHorizontal, top = spacing.tvSafeVertical, bottom = spacing.tvSafeVertical)
+                    .width(360.dp)
+                    .verticalScroll(rememberScrollState())
+                    .trapAllFocusExit()
+                    .focusGroup(),
             ) {
-                MonoMenuPanel(
-                    Modifier
-                        .padding(end = spacing.tvSafeHorizontal, top = spacing.tvSafeVertical, bottom = spacing.tvSafeVertical)
-                        .width(360.dp)
-                        .verticalScroll(rememberScrollState())
-                        .trapAllFocusExit()
-                        .focusGroup(),
-                ) {
-                    MonoVodMenuHeader(title, subtitle, posterUrl, artWidth, artHeight)
-                    MonoVodMenuItems(ordered, arrangedMenu.headings, labels, values, disabled, focusKey, focus)
-                }
+                MonoVodMenuHeader(title, subtitle, posterUrl, artWidth, artHeight)
+                MonoVodMenuItems(ordered, arrangedMenu.headings, labels, values, disabled, focusKey, focus)
             }
         }
     }

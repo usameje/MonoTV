@@ -51,7 +51,6 @@ import tv.own.owntv.core.database.entity.ProfileEntity
 import tv.own.owntv.features.settings.StageFieldRow
 import tv.own.owntv.features.settings.mono.MonoPanelDivider
 import tv.own.owntv.features.settings.mono.MonoToggle
-import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.LocalTvImeMetrics
 import tv.own.owntv.ui.components.OwnTVAvatar
 import tv.own.owntv.ui.components.OwnTVAvatars
@@ -77,40 +76,38 @@ internal fun ProfileScrim(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
-        MonoShellTheme {
-            val ime = LocalTvImeMetrics.current
-            val density = LocalDensity.current
-            val colors = MonoThemeTokens.colors
-            val spacing = MonoThemeTokens.spacing
-            BoxWithConstraints(
-                Modifier.fillMaxSize().background(colors.scrim).trapAllFocusExit().focusGroup(),
-                contentAlignment = if (ime.visible) Alignment.TopCenter else Alignment.Center,
+        val ime = LocalTvImeMetrics.current
+        val density = LocalDensity.current
+        val colors = MonoThemeTokens.colors
+        val spacing = MonoThemeTokens.spacing
+        BoxWithConstraints(
+            Modifier.fillMaxSize().background(colors.scrim).trapAllFocusExit().focusGroup(),
+            contentAlignment = if (ime.visible) Alignment.TopCenter else Alignment.Center,
+        ) {
+            val edge = spacing.xl
+            val room = if (ime.visible) with(density) { ime.keyboardTopPx.toDp() } - edge - spacing.md else maxHeight - edge * 2
+            Column(
+                Modifier
+                    .padding(top = if (ime.visible) edge else 0.dp)
+                    .width(width.coerceAtMost(maxWidth - edge * 2))
+                    .heightIn(max = room.coerceAtLeast(120.dp))
+                    .background(colors.popupSurface, MonoThemeTokens.shapes.sheet)
+                    .border(1.dp, colors.popupBorder, MonoThemeTokens.shapes.sheet)
+                    .verticalScroll(rememberScrollState())
+                    .padding(spacing.xl),
             ) {
-                val edge = spacing.xl
-                val room = if (ime.visible) with(density) { ime.keyboardTopPx.toDp() } - edge - spacing.md else maxHeight - edge * 2
-                Column(
-                    Modifier
-                        .padding(top = if (ime.visible) edge else 0.dp)
-                        .width(width.coerceAtMost(maxWidth - edge * 2))
-                        .heightIn(max = room.coerceAtLeast(120.dp))
-                        .background(colors.popupSurface, MonoThemeTokens.shapes.sheet)
-                        .border(1.dp, colors.popupBorder, MonoThemeTokens.shapes.sheet)
-                        .verticalScroll(rememberScrollState())
-                        .padding(spacing.xl),
-                ) {
-                    MonoText(title, style = MonoThemeTokens.typography.title, color = colors.onBackground, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (!body.isNullOrBlank()) {
-                        MonoText(body, style = MonoThemeTokens.typography.body, color = colors.onSurfaceMuted, modifier = Modifier.padding(top = spacing.xs))
-                    }
-                    Spacer(Modifier.height(spacing.md))
-                    content()
-                    Row(
-                        Modifier.fillMaxWidth().padding(top = spacing.lg),
-                        horizontalArrangement = Arrangement.spacedBy(spacing.sm, Alignment.End),
-                        verticalAlignment = Alignment.CenterVertically,
-                        content = buttons,
-                    )
+                MonoText(title, style = MonoThemeTokens.typography.title, color = colors.onBackground, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (!body.isNullOrBlank()) {
+                    MonoText(body, style = MonoThemeTokens.typography.body, color = colors.onSurfaceMuted, modifier = Modifier.padding(top = spacing.xs))
                 }
+                Spacer(Modifier.height(spacing.md))
+                content()
+                Row(
+                    Modifier.fillMaxWidth().padding(top = spacing.lg),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.sm, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = buttons,
+                )
             }
         }
     }

@@ -39,7 +39,6 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ProfileEntity
 import tv.own.owntv.features.settings.mono.MonoTag
-import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.OwnTVAvatar
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.monoFocusBorder
@@ -73,34 +72,32 @@ fun ProfileGate(onEnter: (Long) -> Unit, onAddProfile: () -> Unit, modifier: Mod
         }
     }
 
-    MonoShellTheme {
-        val colors = MonoThemeTokens.colors
-        val spacing = MonoThemeTokens.spacing
-        Box(modifier.fillMaxSize().background(colors.background), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                MonoText(
-                    text = stringResource(R.string.profiles_gate_title),
-                    style = MonoThemeTokens.typography.display,
-                    color = colors.onBackground,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(spacing.xxl))
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(spacing.xl),
-                    contentPadding = PaddingValues(horizontal = spacing.tvSafeHorizontal),
-                    modifier = Modifier.focusGroup(),
-                ) {
-                    items(profiles, key = { it.id }, contentType = { "profile_tile" }) { p ->
-                        ProfileTile(
-                            profile = p,
-                            modifier = if (p.id == profiles.first().id) Modifier.focusRequester(firstFocus) else Modifier,
-                            onClick = { choose(p) },
-                        )
-                    }
-                    item(key = "add_profile", contentType = "add_profile") {
-                        AddTile(onClick = onAddProfile)
-                    }
+    val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
+    Box(modifier.fillMaxSize().background(colors.background), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            MonoText(
+                text = stringResource(R.string.profiles_gate_title),
+                style = MonoThemeTokens.typography.display,
+                color = colors.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(spacing.xxl))
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(spacing.xl),
+                contentPadding = PaddingValues(horizontal = spacing.tvSafeHorizontal),
+                modifier = Modifier.focusGroup(),
+            ) {
+                items(profiles, key = { it.id }, contentType = { "profile_tile" }) { p ->
+                    ProfileTile(
+                        profile = p,
+                        modifier = if (p.id == profiles.first().id) Modifier.focusRequester(firstFocus) else Modifier,
+                        onClick = { choose(p) },
+                    )
+                }
+                item(key = "add_profile", contentType = "add_profile") {
+                    AddTile(onClick = onAddProfile)
                 }
             }
         }

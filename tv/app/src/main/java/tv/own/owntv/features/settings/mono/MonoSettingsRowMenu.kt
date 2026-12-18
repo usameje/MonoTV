@@ -29,7 +29,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
-import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.longPressMenuGuard
@@ -53,51 +52,49 @@ internal fun MonoSettingsRowMenu(
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { withFrameNanos { }; runCatching { first.requestFocus() } }
     OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
-        MonoShellTheme {
-            val colors = MonoThemeTokens.colors
-            val spacing = MonoThemeTokens.spacing
-            Box(
-                Modifier.fillMaxSize().background(colors.scrim).longPressMenuGuard(),
-                contentAlignment = Alignment.Center,
+        val colors = MonoThemeTokens.colors
+        val spacing = MonoThemeTokens.spacing
+        Box(
+            Modifier.fillMaxSize().background(colors.scrim).longPressMenuGuard(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(
+                Modifier
+                    .width(320.dp)
+                    .background(colors.popupSurface, MonoThemeTokens.shapes.sheet)
+                    .border(1.dp, colors.popupBorder, MonoThemeTokens.shapes.sheet)
+                    .trapAllFocusExit()
+                    .focusGroup()
+                    .padding(spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(spacing.xs),
             ) {
-                Column(
-                    Modifier
-                        .width(320.dp)
-                        .background(colors.popupSurface, MonoThemeTokens.shapes.sheet)
-                        .border(1.dp, colors.popupBorder, MonoThemeTokens.shapes.sheet)
-                        .trapAllFocusExit()
-                        .focusGroup()
-                        .padding(spacing.lg),
-                    verticalArrangement = Arrangement.spacedBy(spacing.xs),
-                ) {
-                    MonoText(
-                        text = title,
-                        style = MonoThemeTokens.typography.title,
-                        color = colors.onBackground,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(bottom = spacing.sm),
-                    )
+                MonoText(
+                    text = title,
+                    style = MonoThemeTokens.typography.title,
+                    color = colors.onBackground,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(bottom = spacing.sm),
+                )
+                MonoRowMenuItem(
+                    text = stringResource(if (pinned) R.string.settings_row_menu_unpin else R.string.settings_row_menu_pin),
+                    icon = OwnTVIcon.SPARKLE,
+                    modifier = Modifier.focusRequester(first),
+                    onClick = { onPinToggle(); onDismiss() },
+                )
+                if (canMoveUp) {
                     MonoRowMenuItem(
-                        text = stringResource(if (pinned) R.string.settings_row_menu_unpin else R.string.settings_row_menu_pin),
-                        icon = OwnTVIcon.SPARKLE,
-                        modifier = Modifier.focusRequester(first),
-                        onClick = { onPinToggle(); onDismiss() },
+                        text = stringResource(R.string.settings_row_menu_move_up),
+                        icon = OwnTVIcon.CHEVRON_UP,
+                        onClick = { onMoveUp(); onDismiss() },
                     )
-                    if (canMoveUp) {
-                        MonoRowMenuItem(
-                            text = stringResource(R.string.settings_row_menu_move_up),
-                            icon = OwnTVIcon.CHEVRON_UP,
-                            onClick = { onMoveUp(); onDismiss() },
-                        )
-                    }
-                    if (canMoveDown) {
-                        MonoRowMenuItem(
-                            text = stringResource(R.string.settings_row_menu_move_down),
-                            icon = OwnTVIcon.CHEVRON_DOWN,
-                            onClick = { onMoveDown(); onDismiss() },
-                        )
-                    }
+                }
+                if (canMoveDown) {
+                    MonoRowMenuItem(
+                        text = stringResource(R.string.settings_row_menu_move_down),
+                        icon = OwnTVIcon.CHEVRON_DOWN,
+                        onClick = { onMoveDown(); onDismiss() },
+                    )
                 }
             }
         }

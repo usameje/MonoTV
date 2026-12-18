@@ -44,7 +44,6 @@ import tv.own.owntv.features.settings.mono.MonoActionPill
 import tv.own.owntv.features.settings.mono.MonoBackupActionCard
 import tv.own.owntv.features.settings.mono.MonoBackupIncludedChips
 import tv.own.owntv.features.settings.mono.MonoBackupStatusCard
-import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.BrowseMode
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
@@ -85,18 +84,16 @@ fun BackupScreen(
     val startExport: (Boolean, FocusRequester) -> Unit = { remote, from ->
         if (!working) { dialogs.dialogReturn = from; dialogs.exportToRemote = remote; vm.loadProfiles(); dialogs.showProfilePicker = true }
     }
-    MonoShellTheme {
-        MonoBackupMainBody(
-            modifier = modifier, firstFocus = firstFocus, phoneFocus = phoneFocus, restoreBtnFocus = restoreBtnFocus, restoreRemoteFocus = restoreRemoteFocus,
-            lastBackup = lastBackup, playlists = playlists, favoritesTotal = favorites.total, historyTotal = history.total,
-            sep = stringResource(R.string.content_epg_bits_separator), state = state,
-            onEnterFocus = { val t = dialogs.dialogReturn ?: firstFocus; dialogs.dialogReturn = null; runCatching { t.requestFocus() } },
-            onExportLocal = { startExport(false, firstFocus) },
-            onExportRemote = { startExport(true, phoneFocus) },
-            onRestoreLocal = { if (!working) { dialogs.dialogReturn = restoreBtnFocus; dialogs.browser = BrowseMode.FILE; dialogs.showBrowser = true } },
-            onRestoreRemote = { if (!working) { dialogs.dialogReturn = restoreRemoteFocus; dialogs.showRemoteRestore = true } },
-        )
-    }
+    MonoBackupMainBody(
+        modifier = modifier, firstFocus = firstFocus, phoneFocus = phoneFocus, restoreBtnFocus = restoreBtnFocus, restoreRemoteFocus = restoreRemoteFocus,
+        lastBackup = lastBackup, playlists = playlists, favoritesTotal = favorites.total, historyTotal = history.total,
+        sep = stringResource(R.string.content_epg_bits_separator), state = state,
+        onEnterFocus = { val t = dialogs.dialogReturn ?: firstFocus; dialogs.dialogReturn = null; runCatching { t.requestFocus() } },
+        onExportLocal = { startExport(false, firstFocus) },
+        onExportRemote = { startExport(true, phoneFocus) },
+        onRestoreLocal = { if (!working) { dialogs.dialogReturn = restoreBtnFocus; dialogs.browser = BrowseMode.FILE; dialogs.showBrowser = true } },
+        onRestoreRemote = { if (!working) { dialogs.dialogReturn = restoreRemoteFocus; dialogs.showRemoteRestore = true } },
+    )
     BackupDialogsHost(vm, state, profileChoices, dialogs)
     BackupRemotePanels(vm, state, remoteState, dialogs)
 }
@@ -142,29 +139,25 @@ private fun BackupRemotePanels(
     dialogs: BackupDialogState,
 ) {
     if (dialogs.showRemoteExport) {
-        MonoShellTheme {
-            Box(Modifier.fillMaxSize().background(MonoThemeTokens.colors.background)) {
-                RemoteBackupExportScreen(
-                    state = remoteState,
-                    preparing = state == BackupViewModel.State.Working,
-                    onStop = { vm.stopRemoteExport() },
-                    onBack = { vm.stopRemoteExport(); dialogs.showRemoteExport = false },
-                )
-            }
+        Box(Modifier.fillMaxSize().background(MonoThemeTokens.colors.background)) {
+            RemoteBackupExportScreen(
+                state = remoteState,
+                preparing = state == BackupViewModel.State.Working,
+                onStop = { vm.stopRemoteExport() },
+                onBack = { vm.stopRemoteExport(); dialogs.showRemoteExport = false },
+            )
         }
     }
     if (dialogs.showRemoteRestore) {
-        MonoShellTheme {
-            Box(Modifier.fillMaxSize().background(MonoThemeTokens.colors.background)) {
-                RemoteBackupRestoreScreen(
-                    state = remoteState,
-                    backups = vm.remoteBackups,
-                    onStart = { port -> vm.startRemoteRestore(port) },
-                    onStop = { vm.stopRemoteRestore() },
-                    onBackupReceived = { file -> dialogs.showRemoteRestore = false; vm.inspect(file) },
-                    onBack = { vm.stopRemoteRestore(); dialogs.showRemoteRestore = false },
-                )
-            }
+        Box(Modifier.fillMaxSize().background(MonoThemeTokens.colors.background)) {
+            RemoteBackupRestoreScreen(
+                state = remoteState,
+                backups = vm.remoteBackups,
+                onStart = { port -> vm.startRemoteRestore(port) },
+                onStop = { vm.stopRemoteRestore() },
+                onBackupReceived = { file -> dialogs.showRemoteRestore = false; vm.inspect(file) },
+                onBack = { vm.stopRemoteRestore(); dialogs.showRemoteRestore = false },
+            )
         }
     }
 }

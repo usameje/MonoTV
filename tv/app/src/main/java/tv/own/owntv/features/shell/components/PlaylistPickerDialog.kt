@@ -46,7 +46,6 @@ import tv.own.owntv.core.database.dao.MovieDao
 import tv.own.owntv.core.database.dao.SeriesDao
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.SourceType
-import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoMenuDivider
 import tv.own.owntv.ui.components.mono.MonoMenuGroupLabel
@@ -96,22 +95,20 @@ fun StagePlaylistMenu(
     }
     BackHandler { onDismiss() }
 
-    MonoShellTheme {
-        PlaylistPickerOverlay(
-            playlists = playlists,
-            lists = lists,
-            servers = servers,
-            counts = counts,
-            libraryCounts = libraryCounts,
-            activeId = activeId,
-            pillLabel = pillLabel,
-            pillBounds = pillBounds,
-            selectedFocus = selectedFocus,
-            onSelect = onSelect,
-            onResync = onResync,
-            onDismiss = onDismiss,
-        )
-    }
+    PlaylistPickerOverlay(
+        playlists = playlists,
+        lists = lists,
+        servers = servers,
+        counts = counts,
+        libraryCounts = libraryCounts,
+        activeId = activeId,
+        pillLabel = pillLabel,
+        pillBounds = pillBounds,
+        selectedFocus = selectedFocus,
+        onSelect = onSelect,
+        onResync = onResync,
+        onDismiss = onDismiss,
+    )
 }
 
 @Composable

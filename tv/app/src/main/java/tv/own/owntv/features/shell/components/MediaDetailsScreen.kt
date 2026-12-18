@@ -53,7 +53,6 @@ import tv.own.owntv.core.metadata.CastMember
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.features.details.DetailsBackdrop
 import tv.own.owntv.features.details.DetailsHeaderTitle
-import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.details.actorInitials
@@ -101,13 +100,11 @@ fun MediaDetailsScreen(details: MediaDetailsUi, onExit: () -> Unit, modifier: Mo
         }
     }
     OwnTVPopup(onDismissRequest = onExit, stageLayout = true, stageScaled = false) {
-        MonoShellTheme {
-            LaunchedEffect(Unit) {
-                delay(60)
-                runCatching { focus.requestFocus() }
-            }
-            MediaDetailsContent(details, scroll, focus, onKey, modifier)
+        LaunchedEffect(Unit) {
+            delay(60)
+            runCatching { focus.requestFocus() }
         }
+        MediaDetailsContent(details, scroll, focus, onKey, modifier)
     }
 }
 

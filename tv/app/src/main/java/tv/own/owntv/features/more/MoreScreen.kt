@@ -77,7 +77,7 @@ import tv.own.owntv.features.settings.mono.MonoKeyHints
 import tv.own.owntv.features.shell.belowShellTop
 import tv.own.owntv.features.shell.components.SettingsGroup
 import tv.own.owntv.features.shell.components.rememberSettingsGroupCounts
-import tv.own.owntv.features.shell.mono.MonoShellTheme
+import tv.own.owntv.features.shell.mono.LocalMonoThemeId
 import tv.own.owntv.player.PlaybackErrorLog
 import tv.own.owntv.ui.components.OwnTVAvatar
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -196,24 +196,21 @@ private fun MonoMoreScaffold(
     onPageFocus: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val monoThemeSlug by settingsVm.monoTheme.collectAsStateWithLifecycle()
-    val activeTheme = MonoThemeId.fromSlug(monoThemeSlug)
+    val activeTheme = LocalMonoThemeId.current
     val context = LocalContext.current
     var logVersion by remember { mutableIntStateOf(0) }
     val logCount by produceState(0, logVersion) { value = withContext(Dispatchers.IO) { PlaybackErrorLog.read(context).size } }
-    MonoShellTheme {
-        val spacing = MonoThemeTokens.spacing
-        Box(modifier.fillMaxSize().background(MonoThemeTokens.colors.background).onFocusChanged { if (it.hasFocus) onChildFocused() }) {
-            MonoMoreSheet(
-                profileName, playlistLabel, avatarId, avatarPath, selected, logCount, itemFocus, topTabs, vm,
-                onSwitchProfile, onPickAvatar, onChoose, onEnterPage,
-            )
-            MonoMorePageHost(
-                selected, activeTheme, pageTarget, setEntry, { logVersion++ }, onPageFocus, backToSheet,
-                onOpenSettings, onPlayChannel, onPlayMovie, onPlayEpisode, onOpenSeries, vm, settingsVm, pinVm,
-                Modifier.padding(start = spacing.xl + SHEET_WIDTH + spacing.xl, top = belowShellTop(72.dp, 72.dp), end = spacing.tvSafeHorizontal, bottom = spacing.lg).fillMaxSize(),
-            )
-        }
+    val spacing = MonoThemeTokens.spacing
+    Box(modifier.fillMaxSize().background(MonoThemeTokens.colors.background).onFocusChanged { if (it.hasFocus) onChildFocused() }) {
+        MonoMoreSheet(
+            profileName, playlistLabel, avatarId, avatarPath, selected, logCount, itemFocus, topTabs, vm,
+            onSwitchProfile, onPickAvatar, onChoose, onEnterPage,
+        )
+        MonoMorePageHost(
+            selected, activeTheme, pageTarget, setEntry, { logVersion++ }, onPageFocus, backToSheet,
+            onOpenSettings, onPlayChannel, onPlayMovie, onPlayEpisode, onOpenSeries, vm, settingsVm, pinVm,
+            Modifier.padding(start = spacing.xl + SHEET_WIDTH + spacing.xl, top = belowShellTop(72.dp, 72.dp), end = spacing.tvSafeHorizontal, bottom = spacing.lg).fillMaxSize(),
+        )
     }
 }
 

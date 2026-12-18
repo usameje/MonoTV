@@ -54,7 +54,6 @@ import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.shell.belowShellTop
-import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.search.SearchKey
 import tv.own.owntv.ui.shared.search.SearchKeyAction
@@ -106,12 +105,10 @@ fun SearchScreen(
     focusOnOpen: Boolean = true,
     onEntryHook: (((() -> Boolean)?) -> Unit)? = null,
 ) {
-    MonoShellTheme {
-        SearchScreenContent(
-            vm, liveVm, onGoToChannel, onGoToMovie, onOpenSeries, onChildFocused,
-            returnToHomeOnBack, onReturnToHome, focusOnOpen, onEntryHook, modifier,
-        )
-    }
+    SearchScreenContent(
+        vm, liveVm, onGoToChannel, onGoToMovie, onOpenSeries, onChildFocused,
+        returnToHomeOnBack, onReturnToHome, focusOnOpen, onEntryHook, modifier,
+    )
 }
 
 @Composable

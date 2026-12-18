@@ -20,7 +20,6 @@ import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.debug.gallery.DebugGalleryRow
-import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -38,29 +37,27 @@ fun DeveloperScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val firstFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(60); runCatching { firstFocus.requestFocus() } }
     BackHandler { onBack() }
-    MonoShellTheme {
-        val spacing = MonoThemeTokens.spacing
-        Column(
-            modifier.fillMaxSize().focusGroup(),
-            verticalArrangement = Arrangement.spacedBy(spacing.xs),
-        ) {
-            MonoText(
-                "Developer",
-                style = MonoThemeTokens.typography.title,
-                color = MonoThemeTokens.colors.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(bottom = spacing.md),
-            )
-            StageSettingRow(
-                icon = OwnTVIcon.SHARE,
-                title = "Rebuild Now Trending",
-                desc = "Forces a fresh TMDB trending download for every playlist, ignoring the multi-day fetch timer.",
-                value = if (devRebuild == HomeSettingsViewModel.DevRebuildState.STARTED) SettingValue.Action(stringResource(R.string.settings_rebuilding)) else null,
-                onClick = { vm.rebuildTrendingNow() },
-                modifier = Modifier.focusRequester(firstFocus),
-            )
-            DebugGalleryRow()
-        }
+    val spacing = MonoThemeTokens.spacing
+    Column(
+        modifier.fillMaxSize().focusGroup(),
+        verticalArrangement = Arrangement.spacedBy(spacing.xs),
+    ) {
+        MonoText(
+            "Developer",
+            style = MonoThemeTokens.typography.title,
+            color = MonoThemeTokens.colors.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(bottom = spacing.md),
+        )
+        StageSettingRow(
+            icon = OwnTVIcon.SHARE,
+            title = "Rebuild Now Trending",
+            desc = "Forces a fresh TMDB trending download for every playlist, ignoring the multi-day fetch timer.",
+            value = if (devRebuild == HomeSettingsViewModel.DevRebuildState.STARTED) SettingValue.Action(stringResource(R.string.settings_rebuilding)) else null,
+            onClick = { vm.rebuildTrendingNow() },
+            modifier = Modifier.focusRequester(firstFocus),
+        )
+        DebugGalleryRow()
     }
 }

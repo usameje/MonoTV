@@ -71,7 +71,6 @@ import coil3.size.Precision
 import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.features.shell.LocalShellTop
-import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.trapAllFocusExit
@@ -402,51 +401,49 @@ internal fun DetailsOverviewDialog(title: String, plot: String, onDismiss: () ->
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true, stageScaled = false) {
-        MonoShellTheme {
-            val colors = MonoThemeTokens.colors
-            val spacing = MonoThemeTokens.spacing
-            val typography = MonoThemeTokens.typography
-            LaunchedEffect(Unit) {
-                withFrameNanos { }
-                runCatching { closeFocus.requestFocus() }
-            }
-            BackHandler { onDismiss() }
-            Box(
+        val colors = MonoThemeTokens.colors
+        val spacing = MonoThemeTokens.spacing
+        val typography = MonoThemeTokens.typography
+        LaunchedEffect(Unit) {
+            withFrameNanos { }
+            runCatching { closeFocus.requestFocus() }
+        }
+        BackHandler { onDismiss() }
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(colors.scrim)
+                .trapAllFocusExit()
+                .onPreviewKeyEvent { e ->
+                    if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                    when (e.key) {
+                        Key.DirectionDown -> { scope.launch { scroll.animateScrollBy(180f) }; true }
+                        Key.DirectionUp -> { scope.launch { scroll.animateScrollBy(-180f) }; true }
+                        else -> false
+                    }
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(
                 Modifier
-                    .fillMaxSize()
-                    .background(colors.scrim)
-                    .trapAllFocusExit()
-                    .onPreviewKeyEvent { e ->
-                        if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                        when (e.key) {
-                            Key.DirectionDown -> { scope.launch { scroll.animateScrollBy(180f) }; true }
-                            Key.DirectionUp -> { scope.launch { scroll.animateScrollBy(-180f) }; true }
-                            else -> false
-                        }
-                    },
-                contentAlignment = Alignment.Center,
+                    .widthIn(max = 640.dp)
+                    .heightIn(max = 520.dp)
+                    .background(colors.popupSurface, MonoThemeTokens.shapes.sheet)
+                    .border(1.dp, colors.popupBorder, MonoThemeTokens.shapes.sheet)
+                    .padding(spacing.xl),
+                verticalArrangement = Arrangement.spacedBy(spacing.md),
             ) {
-                Column(
-                    Modifier
-                        .widthIn(max = 640.dp)
-                        .heightIn(max = 520.dp)
-                        .background(colors.popupSurface, MonoThemeTokens.shapes.sheet)
-                        .border(1.dp, colors.popupBorder, MonoThemeTokens.shapes.sheet)
-                        .padding(spacing.xl),
-                    verticalArrangement = Arrangement.spacedBy(spacing.md),
-                ) {
-                    MonoText(title, style = typography.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Column(Modifier.weight(1f, fill = false).verticalScroll(scroll).focusable(false)) {
-                        MonoText(plot, style = typography.body, color = colors.onSurfaceMuted)
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        DetailsActionButton(
-                            text = stringResource(R.string.details_close),
-                            onClick = onDismiss,
-                            primary = true,
-                            modifier = Modifier.focusRequester(closeFocus),
-                        )
-                    }
+                MonoText(title, style = typography.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Column(Modifier.weight(1f, fill = false).verticalScroll(scroll).focusable(false)) {
+                    MonoText(plot, style = typography.body, color = colors.onSurfaceMuted)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    DetailsActionButton(
+                        text = stringResource(R.string.details_close),
+                        onClick = onDismiss,
+                        primary = true,
+                        modifier = Modifier.focusRequester(closeFocus),
+                    )
                 }
             }
         }

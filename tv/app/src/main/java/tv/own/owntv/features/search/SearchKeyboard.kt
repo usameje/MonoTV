@@ -41,7 +41,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
-import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.mono.MonoMenuHeader
@@ -387,27 +386,25 @@ internal fun SearchKeyboardLayoutPickerPopup(
         stageLayout = true,
         stageScaled = false,
     ) {
-        MonoShellTheme {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(MonoThemeTokens.colors.scrim)
-                    .trapAllFocusExit()
-                    .focusGroup(),
-                contentAlignment = Alignment.Center,
-            ) {
-                MonoMenuPanel(Modifier.width(PICKER_WIDTH).heightIn(max = PICKER_MAX_HEIGHT)) {
-                    MonoMenuHeader(title = stringResource(R.string.search_keyboard_layout_title))
-                    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-                        SearchKeyboardLayout.entries.forEach { item ->
-                            MonoMenuItem(
-                                text = item.endonym,
-                                value = layoutBadgeLabel(item),
-                                checked = item == current,
-                                onClick = { onSelect(item) },
-                                modifier = if (item == current) Modifier.focusRequester(activeFocus) else Modifier,
-                            )
-                        }
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(MonoThemeTokens.colors.scrim)
+                .trapAllFocusExit()
+                .focusGroup(),
+            contentAlignment = Alignment.Center,
+        ) {
+            MonoMenuPanel(Modifier.width(PICKER_WIDTH).heightIn(max = PICKER_MAX_HEIGHT)) {
+                MonoMenuHeader(title = stringResource(R.string.search_keyboard_layout_title))
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                    SearchKeyboardLayout.entries.forEach { item ->
+                        MonoMenuItem(
+                            text = item.endonym,
+                            value = layoutBadgeLabel(item),
+                            checked = item == current,
+                            onClick = { onSelect(item) },
+                            modifier = if (item == current) Modifier.focusRequester(activeFocus) else Modifier,
+                        )
                     }
                 }
             }

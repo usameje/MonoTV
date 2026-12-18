@@ -48,7 +48,6 @@ import tv.own.owntv.features.live.displayLabel
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.shell.components.cinematicQualityBadges
 import tv.own.owntv.features.shell.components.vodRuntime
-import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -214,43 +213,41 @@ private fun MovieDetailsBody(
     val resolved = state.resolved
     val runtime = movie.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) }
     val castNames = remember(resolved.cast) { resolved.cast.map { it.name } }
-    MonoShellTheme {
-        val spacing = MonoThemeTokens.spacing
-        val (horizontalPad, topPad) = detailsContentPadding()
-        BoxWithConstraints(modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onChildFocused() }) {
-            val heroMinHeight = detailsHeroMinHeight(maxHeight, fraction = 0.70f)
-            DetailsBackdrop(resolved.backdropUrl)
-            LazyColumn(
-                state = listState,
-                contentPadding = PaddingValues(bottom = spacing.xxl),
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                item(key = MovieDetailsSection.HEADER, contentType = MovieDetailsSection.HEADER) {
-                    DetailsHeroSection(
-                        resolved.displayTitle, resolved.logoUrl, false, resolved.plot, 4, resolved.genres,
-                        resolved.rating, resolved.ratingSource, runtime, resolved.year, castNames, resolved.badges,
-                        horizontalPad, topPad, heroMinHeight, listState, onMoreText,
-                    ) {
-                        MovieHeroStartActions(
-                            state.resumable, state.remainingSecs, state.progressFraction, state.isFavorite,
-                            resolved.trailerKey, handles, onPlay, onStartOver, onToggleFavorite,
-                            onTrailer, onDownload, onMoreDetails, onOpenMenu,
-                        )
-                    }
-                }
-                if (state.similar.isNotEmpty()) {
-                    item(key = MovieDetailsSection.SIMILAR, contentType = MovieDetailsSection.SIMILAR) {
-                        SimilarMoviesRow(state.similar, topPadding = spacing.sm, onSelectMovie = onSelectSimilar)
-                    }
-                }
-                if (resolved.cast.isNotEmpty()) {
-                    item(key = MovieDetailsSection.CAST, contentType = MovieDetailsSection.CAST) {
-                        DetailsCastRow(resolved.cast, Modifier.padding(top = spacing.sm))
-                    }
+    val spacing = MonoThemeTokens.spacing
+    val (horizontalPad, topPad) = detailsContentPadding()
+    BoxWithConstraints(modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onChildFocused() }) {
+        val heroMinHeight = detailsHeroMinHeight(maxHeight, fraction = 0.70f)
+        DetailsBackdrop(resolved.backdropUrl)
+        LazyColumn(
+            state = listState,
+            contentPadding = PaddingValues(bottom = spacing.xxl),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            item(key = MovieDetailsSection.HEADER, contentType = MovieDetailsSection.HEADER) {
+                DetailsHeroSection(
+                    resolved.displayTitle, resolved.logoUrl, false, resolved.plot, 4, resolved.genres,
+                    resolved.rating, resolved.ratingSource, runtime, resolved.year, castNames, resolved.badges,
+                    horizontalPad, topPad, heroMinHeight, listState, onMoreText,
+                ) {
+                    MovieHeroStartActions(
+                        state.resumable, state.remainingSecs, state.progressFraction, state.isFavorite,
+                        resolved.trailerKey, handles, onPlay, onStartOver, onToggleFavorite,
+                        onTrailer, onDownload, onMoreDetails, onOpenMenu,
+                    )
                 }
             }
-            InAppToast(toast)
+            if (state.similar.isNotEmpty()) {
+                item(key = MovieDetailsSection.SIMILAR, contentType = MovieDetailsSection.SIMILAR) {
+                    SimilarMoviesRow(state.similar, topPadding = spacing.sm, onSelectMovie = onSelectSimilar)
+                }
+            }
+            if (resolved.cast.isNotEmpty()) {
+                item(key = MovieDetailsSection.CAST, contentType = MovieDetailsSection.CAST) {
+                    DetailsCastRow(resolved.cast, Modifier.padding(top = spacing.sm))
+                }
+            }
         }
+        InAppToast(toast)
     }
 }
 

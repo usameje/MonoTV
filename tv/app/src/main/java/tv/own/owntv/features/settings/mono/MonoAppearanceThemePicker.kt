@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.features.settings.panelEditor
+import tv.own.owntv.features.shell.mono.LocalMonoThemeId
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.brand.MonoLogo
 import tv.own.owntv.ui.shared.settings.MonoThemePreviewSpec
@@ -147,7 +148,7 @@ internal fun MonoThemeBannerPreview(
 
 /** Compact live preview card shown in the Appearance right-hand context panel. */
 @Composable
-internal fun MonoAppearanceLivePreview(activeTheme: MonoThemeId) {
+internal fun MonoAppearanceLivePreview(activeTheme: MonoThemeId = LocalMonoThemeId.current) {
     val spec = MonoThemePreviews.of(activeTheme)
     val spacing = MonoThemeTokens.spacing
     val colors = MonoThemeTokens.colors
@@ -198,7 +199,7 @@ internal fun MonoThemePaletteDots(spec: MonoThemePreviewSpec, onFocusSurface: Bo
 /** Hosts the Mono theme picker inside the right-hand Settings panel editor. */
 @Composable
 internal fun MonoThemePickerHost(
-    selected: MonoThemeId,
+    selected: MonoThemeId = LocalMonoThemeId.current,
     onSelect: (MonoThemeId) -> Unit,
     onClose: () -> Unit,
 ): Boolean = panelEditor(onClose) {
@@ -211,7 +212,7 @@ internal fun MonoThemePickerHost(
 
 @Composable
 internal fun ColumnScope.MonoThemePickerPanel(
-    selected: MonoThemeId,
+    selected: MonoThemeId = LocalMonoThemeId.current,
     onSelect: (MonoThemeId) -> Unit,
     onDismiss: () -> Unit,
 ) {
