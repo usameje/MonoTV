@@ -132,7 +132,15 @@ internal fun OwnTVShell(
     // The single most-recent resumable item, surfaced as a shared top-bar "Continue" chip.
     val continueTarget by homeVm.continueTarget.collectAsStateWithLifecycle()
 
-    ShellContentEffects(content, selectedSection, activeProfileId, activePlaylistId)
+    val openedMovie by content.movieVm.openedMovie.collectAsStateWithLifecycle()
+    val openedSeries by content.seriesVm.openedSeries.collectAsStateWithLifecycle()
+    ShellContentEffects(
+        content,
+        selectedSection,
+        activeProfileId,
+        activePlaylistId,
+        detailsOpen = openedMovie != null || openedSeries != null,
+    )
 
     val nowPlayingRail = nowPlayingRail(host)
     // Auto-hide: once focus has been in the content for the chosen delay, the capsule slides away.
@@ -242,6 +250,7 @@ internal fun OwnTVShell(
                   content.restoreTrendingSearchFocus = false
               }
               if (section == MainSection.SEARCH) content.searchTakesFocus = false
+              content.closeAllDetails()
               onSelectSection(section)
           }
           Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -285,21 +294,34 @@ internal fun OwnTVShell(
                         ),
                 ) {
                     // Beside the resting capsule; a docked rail already reserves its own width.
-                    ShellContent(
-                        state = content,
-                        selectedSection = selectedSection,
-                        contentStart = if (navStyle == tv.own.owntv.core.settings.SettingsRepository.NavStyle.DOCKED) 64.mpx else 150.mpx,
-                        onContentFocused = { focusedLayer = ShellLayer.CONTENT },
-                        themeMode = themeMode,
-                        uiZoomPercent = uiZoomPercent,
-                        onSetZoom = onSetZoom,
-                        fontCustomization = fontCustomization,
-                        onSetFontCustomization = onSetFontCustomization,
-                        profileName = profileName,
-                        avatarId = avatarId,
-                        avatarPath = avatarPath,
-                        onSwitchProfile = onSwitchProfile,
-                    )
+                    if (isDetachedDetails(selectedSection, null, openedMovie != null, openedSeries != null)) {
+                        ShellDetailsHost(
+                            state = content,
+                            selectedSection = selectedSection,
+                            openedMovie = openedMovie,
+                            openedSeries = openedSeries,
+                            onChildFocused = { focusedLayer = ShellLayer.CONTENT },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else {
+                        ShellContent(
+                            state = content,
+                            selectedSection = selectedSection,
+                            contentStart = if (navStyle == tv.own.owntv.core.settings.SettingsRepository.NavStyle.DOCKED) 64.mpx else 150.mpx,
+                            onContentFocused = { focusedLayer = ShellLayer.CONTENT },
+                            themeMode = themeMode,
+                            uiZoomPercent = uiZoomPercent,
+                            onSetZoom = onSetZoom,
+                            fontCustomization = fontCustomization,
+                            onSetFontCustomization = onSetFontCustomization,
+                            profileName = profileName,
+                            avatarId = avatarId,
+                            avatarPath = avatarPath,
+                            onSwitchProfile = onSwitchProfile,
+                            openedMovie = openedMovie,
+                            openedSeries = openedSeries,
+                        )
+                    }
                 }
             }
           }

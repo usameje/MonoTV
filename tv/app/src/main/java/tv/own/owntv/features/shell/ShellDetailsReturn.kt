@@ -1,48 +1,151 @@
 package tv.own.owntv.features.shell
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.koinInject
+import tv.own.owntv.R
+import tv.own.owntv.core.database.entity.MovieEntity
+import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.download.DownloadDestination
 import tv.own.owntv.core.nav.MainSection
+import tv.own.owntv.features.details.MovieDetailsScreen
+import tv.own.owntv.features.details.SeriesDetailsScreen
+import tv.own.owntv.features.series.SeriesViewModel
+import tv.own.owntv.features.settings.ConfirmDialog
 
-/** Whether an opened movie detail should return to Search, For You, or Library instead of Movies. */
-internal fun ShellContentState.hasMovieReturnTarget(): Boolean =
-    searchReturn == MainSection.MOVIES || homeReturn == MainSection.MOVIES || libraryReturn != null
+/**
+ * True when an opened movie or series detail is hosted above a different section (Search, For You,
+ * Library, More, or a cross-section jump) instead of inside the matching Movies/Series browse tab.
+ */
+internal fun isDetachedDetails(
+    selectedSection: MainSection,
+    extraLibraryPage: LibraryPage?,
+    hasOpenedMovie: Boolean,
+    hasOpenedSeries: Boolean,
+): Boolean = when {
+    hasOpenedMovie -> selectedSection != MainSection.MOVIES || extraLibraryPage != null
+    hasOpenedSeries -> selectedSection != MainSection.SERIES || extraLibraryPage != null
+    else -> false
+}
 
-/** Whether an opened series detail should return to Search, For You, or Library instead of Series. */
-internal fun ShellContentState.hasSeriesReturnTarget(): Boolean =
-    searchReturn == MainSection.SERIES || homeReturn == MainSection.SERIES || libraryReturn != null
+/** Whether closing detached details over [selectedSection] restores Search focus via `lastFocusKey`. */
+internal fun shouldFocusSearchOnDetailsClose(selectedSection: MainSection): Boolean =
+    selectedSection == MainSection.SEARCH
 
-/** Pops stacked movie details first, or switches back to the origin section synchronously before closing. */
-internal fun ShellContentState.closeOpenedMovie() {
+/** Opens [movie] above the active section without switching `selectedSection` or `_libraryPage`. */
+internal fun ShellContentState.openDetachedMovie(movie: MovieEntity) {
+    host.restoreFocus = false
+    seriesVm.closeAllSeries()
+    movieVm.openMovie(movie)
+}
+
+/** Opens [series] above the active section without switching `selectedSection` or `_libraryPage`. */
+internal fun ShellContentState.openDetachedSeries(series: SeriesEntity) {
+    host.restoreFocus = false
+    movieVm.closeAllMovies()
+    seriesVm.openSeries(series)
+}
+
+/** Resolves and opens movie [id] above the active section without switching tabs. */
+internal fun ShellContentState.openDetachedMovieById(id: Long) {
+    host.restoreFocus = false
+    seriesVm.closeAllSeries()
+    movieVm.openMovieById(id)
+}
+
+/** Resolves and opens series [id] above the active section without switching tabs. */
+internal fun ShellContentState.openDetachedSeriesById(id: Long) {
+    host.restoreFocus = false
+    movieVm.closeAllMovies()
+    seriesVm.openSeriesById(id)
+}
+
+/** Pops stacked movie details first, or prepares focus restore on the origin screen and closes. */
+internal fun ShellContentState.closeDetachedMovie(selectedSection: MainSection) {
     if (movieVm.hasStackedMovie()) {
         movieVm.closeMovie()
         return
     }
-    restoreOriginSection(MainSection.MOVIES)
+    prepareOriginFocusRestore(selectedSection)
     movieVm.closeMovie()
 }
 
-/** Pops stacked series details first, or switches back to the origin section synchronously before closing. */
-internal fun ShellContentState.closeOpenedSeries() {
+/** Pops stacked series details first, or prepares focus restore on the origin screen and closes. */
+internal fun ShellContentState.closeDetachedSeries(selectedSection: MainSection) {
     if (seriesVm.hasStackedSeries()) {
         seriesVm.closeSeries()
         return
     }
-    restoreOriginSection(MainSection.SERIES)
+    prepareOriginFocusRestore(selectedSection)
     seriesVm.closeSeries()
 }
 
-private fun ShellContentState.restoreOriginSection(section: MainSection) {
+private fun ShellContentState.prepareOriginFocusRestore(selectedSection: MainSection) {
+    if (shouldFocusSearchOnDetailsClose(selectedSection)) {
+        searchTakesFocus = true
+        host.restoreFocus = false
+    } else {
+        host.restoreFocus = true
+    }
+}
+
+/**
+ * Full-bleed host for Movie or Series details opened from Search, For You, Library, or More.
+ * Replaces the underlying section in composition so no D-pad focus can leak behind Details.
+ */
+@Composable
+internal fun ShellDetailsHost(
+    state: ShellContentState,
+    selectedSection: MainSection,
+    openedMovie: MovieEntity?,
+    openedSeries: SeriesEntity?,
+    onChildFocused: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     when {
-        searchReturn == section -> returnToSearch()
-        homeReturn == section -> {
-            homeReturn = null
-            host.restoreFocus = true
-            onSelectSection(MainSection.HOME)
+        openedMovie != null -> MovieDetailsScreen(
+            movie = openedMovie,
+            vm = state.movieVm,
+            onFullscreen = { state.host.playback.openFullscreen(MainSection.MOVIES) },
+            onChildFocused = onChildFocused,
+            restoreFocus = state.host.restoreFocus,
+            onRestored = { state.host.restoreFocus = false },
+            onClose = { state.closeDetachedMovie(selectedSection) },
+            modifier = modifier,
+        )
+        openedSeries != null -> {
+            SeriesDetailsScreen(
+                series = openedSeries,
+                vm = state.seriesVm,
+                onFullscreen = { state.host.playback.openFullscreen(MainSection.SERIES) },
+                onChildFocused = onChildFocused,
+                restoreFocus = state.host.restoreFocus,
+                onRestored = { state.host.restoreFocus = false },
+                onClose = { state.closeDetachedSeries(selectedSection) },
+                modifier = modifier,
+            )
+            SeriesBulkDownloadConfirmHost(state.seriesVm)
         }
-        libraryReturn != null -> {
-            val page = libraryReturn!!
-            libraryReturn = null
-            host.restoreFocus = true
-            shellVm.openLibrary(page)
-        }
+    }
+}
+
+/** Hosts the season/series bulk-download confirmation dialog for both [SeriesScreen] and [ShellDetailsHost]. */
+@Composable
+internal fun SeriesBulkDownloadConfirmHost(vm: SeriesViewModel) {
+    vm.bulkDownloadAsk.collectAsStateWithLifecycle().value?.let { ask ->
+        ConfirmDialog(
+            title = pluralStringResource(R.plurals.content_download_episodes_confirm, ask.episodes, ask.episodes),
+            message = koinInject<DownloadDestination>()
+                .locationLabel.collectAsStateWithLifecycle(initialValue = null).value?.let { label ->
+                    stringResource(R.string.download_to_title) + stringResource(R.string.content_epg_bits_separator) +
+                        label.ifBlank { stringResource(R.string.files_folder_unavailable) }
+                } ?: stringResource(R.string.content_download_episodes_confirm_message),
+            onConfirm = { vm.answerBulkDownload(true) },
+            onDismiss = { vm.answerBulkDownload(false) },
+            confirmLabel = R.string.content_download,
+        )
     }
 }

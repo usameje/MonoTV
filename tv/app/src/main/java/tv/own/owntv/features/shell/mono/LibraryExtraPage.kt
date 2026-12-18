@@ -44,14 +44,10 @@ internal fun LibraryExtraPage(
     }
     val openMovie: (Long) -> Unit = { id ->
         state.libraryItem = LibraryItem(MediaType.MOVIE, id)
-        // Before the movie is chosen, which leaves the page.
-        state.libraryReturn = page
         state.openMovie(id)
     }
     val openSeries: (Long) -> Unit = { id ->
         state.libraryItem = LibraryItem(MediaType.SERIES, id)
-        // Before the series is chosen, which leaves the page.
-        state.libraryReturn = page
         state.openSeries(id)
     }
     Box(modifier.fillMaxSize().padding(start = contentStart, top = belowShellTop(0.mpx), end = 64.mpx).focusGroup()) {

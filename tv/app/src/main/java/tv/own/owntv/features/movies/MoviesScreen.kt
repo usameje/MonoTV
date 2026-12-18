@@ -138,8 +138,7 @@ fun MoviesScreen(
     lockedKey: LiveKey? = null,
     /** Hands the shell this screen's way in from the rail (Separate: the open category; Cinematic: the title). */
     onEntryHook: (((() -> Boolean)?) -> Unit)? = null,
-    onCloseDetails: (() -> Unit)? = null,
-    suppressBrowseGrid: Boolean = false,
+    openedMovie: MovieEntity? = null,
 ) {
     val vm: MovieViewModel = koinViewModel()
     // Locking and unlocking are one pair: the pin belongs to this screen's lifetime, not to the view
@@ -153,7 +152,6 @@ fun MoviesScreen(
             onDispose { vm.unlock() }
         }
     }
-    val openedMovie by vm.openedMovie.collectAsStateWithLifecycle()
 
     // Track leaving a movie so the grid can put focus back on the poster you opened (the details
     // screen that held focus is unmounted on Back — focus would otherwise die and land on the bar).
@@ -163,16 +161,16 @@ fun MoviesScreen(
 
     if (openedMovie != null) {
         tv.own.owntv.features.details.MovieDetailsScreen(
-            movie = openedMovie!!,
+            movie = openedMovie,
             vm = vm,
             onFullscreen = onFullscreen,
             onChildFocused = onChildFocused,
             restoreFocus = restoreFocus,
             onRestored = onRestored,
-            onClose = { if (onCloseDetails != null) onCloseDetails() else vm.closeMovie() },
+            onClose = { vm.closeMovie() },
             modifier = modifier,
         )
-    } else if (!suppressBrowseGrid) {
+    } else {
         // Not in a movie → clear the player-return flag so it doesn't linger.
         if (restoreFocus) onRestored()
         MoviesGrid(

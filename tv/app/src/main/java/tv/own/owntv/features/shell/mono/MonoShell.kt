@@ -58,9 +58,9 @@ import tv.own.owntv.features.shell.OfflineBanner
 import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.features.shell.ShellContent
 import tv.own.owntv.features.shell.ShellContentEffects
+import tv.own.owntv.features.shell.ShellDetailsHost
 import tv.own.owntv.features.shell.components.SolidAmbientBackdrop
-import tv.own.owntv.features.shell.hasMovieReturnTarget
-import tv.own.owntv.features.shell.hasSeriesReturnTarget
+import tv.own.owntv.features.shell.isDetachedDetails
 import tv.own.owntv.features.shell.host.BackAction
 import tv.own.owntv.features.shell.host.ShellHostScope
 import tv.own.owntv.features.shell.host.ShellNavigationHooks
@@ -131,7 +131,10 @@ internal fun MonoShell(
     val content = rememberShellContentState(host, onSelectSection)
     val shellVm = content.shellVm
     val playerMode by shellVm.playerMode
-    ShellContentEffects(content, selectedSection, activeProfileId, activePlaylistId)
+    val openedMovie by content.movieVm.openedMovie.collectAsStateWithLifecycle()
+    val openedSeries by content.seriesVm.openedSeries.collectAsStateWithLifecycle()
+    val detailsFullBleed = isDetailsFullBleed(openedMovie != null, openedSeries != null)
+    ShellContentEffects(content, selectedSection, activeProfileId, activePlaylistId, detailsOpen = detailsFullBleed)
 
     val settingsRepo = koinInject<tv.own.owntv.core.settings.SettingsRepository>()
     val audioBackKeepsPlaying by settingsRepo.audioBackKeepsPlaying.collectAsStateWithLifecycle(initialValue = true)
@@ -157,12 +160,9 @@ internal fun MonoShell(
     val extraPage by shellVm.libraryPage.collectAsStateWithLifecycle()
     val libraryPage = currentLibraryPage(selectedSection, extraPage)
     val libraryPills = if (tab == MonoTab.LIBRARY) libraryPages(visibleSections) else emptyList()
-    val openedMovie by content.movieVm.openedMovie.collectAsStateWithLifecycle()
-    val openedSeries by content.seriesVm.openedSeries.collectAsStateWithLifecycle()
-    val detailsFullBleed = isDetailsFullBleed(selectedSection, extraPage, openedMovie != null, openedSeries != null)
-    val hasReturnTarget = content.hasMovieReturnTarget() || content.hasSeriesReturnTarget()
-    LaunchedEffect(selectedSection, detailsFullBleed, hasReturnTarget) {
-        if (shouldUpdateLastSection(tab, detailsFullBleed, hasReturnTarget)) lastSection = selectedSection
+    val detachedDetails = isDetachedDetails(selectedSection, extraPage, openedMovie != null, openedSeries != null)
+    LaunchedEffect(selectedSection, detailsFullBleed) {
+        if (shouldUpdateLastSection(tab, detailsFullBleed)) lastSection = selectedSection
     }
     LaunchedEffect(detailsFullBleed) {
         if (detailsFullBleed) focus.held = false
@@ -186,6 +186,7 @@ internal fun MonoShell(
         entryJob?.cancel()
         focus.held = true
         host.restoreFocus = false
+        content.closeAllDetails()
         choose()
     }
     val selectFromBar: (MainSection) -> Unit = { section -> chooseFromBar { onSelectSection(section) } }
@@ -253,13 +254,6 @@ internal fun MonoShell(
     }
 
     BackHandler(enabled = !host.isHostOverlayActive) {
-        if (content.homeReturn == selectedSection && !focus.bar) {
-            content.homeReturn = null
-            focus.held = false
-            host.restoreFocus = true
-            onSelectSection(MainSection.HOME)
-            return@BackHandler
-        }
         val back = resolveMonoBack(
             playerMode, audioBackKeepsPlaying, host.showAvatarPicker, host.showPlaylistPicker, host.showExit,
             selectedSection, content.searchReturn, barFocused = focus.bar,
@@ -505,43 +499,54 @@ internal fun MonoShell(
                             ) {
                                 // The bar keeps this much under itself; full-bleed details removes the top inset cleanly.
                                 CompositionLocalProvider(LocalShellTop provides if (detailsFullBleed) 0.dp else spacing.sm) {
-                                    if (extra != null) {
-                                        pageState.SaveableStateProvider(extra.name) {
+                                    when {
+                                        detachedDetails -> ShellDetailsHost(
+                                            state = content,
+                                            selectedSection = selectedSection,
+                                            openedMovie = openedMovie,
+                                            openedSeries = openedSeries,
+                                            onChildFocused = {},
+                                            modifier = Modifier.fillMaxSize(),
+                                        )
+                                        extra != null -> pageState.SaveableStateProvider(extra.name) {
                                             LibraryExtraPage(content, extra, spacing.tvSafeHorizontal)
                                         }
-                                    } else ShellContent(
-                                        state = content,
-                                        selectedSection = selectedSection,
-                                        contentStart = spacing.tvSafeHorizontal,
-                                        onContentFocused = {},
-                                        themeMode = themeMode,
-                                        uiZoomPercent = uiZoomPercent,
-                                        onSetZoom = onSetZoom,
-                                        fontCustomization = fontCustomization,
-                                        onSetFontCustomization = onSetFontCustomization,
-                                        profileName = profileName,
-                                        avatarId = avatarId,
-                                        avatarPath = avatarPath,
-                                        onSwitchProfile = onSwitchProfile,
-                                        topTabsMore = TopTabsMore(
-                                            playlist = if (playlists.size > 1) {
-                                                PlaylistSwitch(host::openPlaylistPicker, host::updatePlaylistPillBounds)
+                                        else -> ShellContent(
+                                            state = content,
+                                            selectedSection = selectedSection,
+                                            contentStart = spacing.tvSafeHorizontal,
+                                            onContentFocused = {},
+                                            themeMode = themeMode,
+                                            uiZoomPercent = uiZoomPercent,
+                                            onSetZoom = onSetZoom,
+                                            fontCustomization = fontCustomization,
+                                            onSetFontCustomization = onSetFontCustomization,
+                                            profileName = profileName,
+                                            avatarId = avatarId,
+                                            avatarPath = avatarPath,
+                                            onSwitchProfile = onSwitchProfile,
+                                            topTabsMore = TopTabsMore(
+                                                playlist = if (playlists.size > 1) {
+                                                    PlaylistSwitch(host::openPlaylistPicker, host::updatePlaylistPillBounds)
+                                                } else {
+                                                    null
+                                                },
+                                            ),
+                                            monoHome = if (selectedSection == MainSection.HOME) {
+                                                MonoHomeHost(
+                                                    heroState = heroState,
+                                                    topBar = topBarContent,
+                                                    onFocusBar = focusBar,
+                                                    activeProfileId = activeProfileId,
+                                                    activePlaylistId = activePlaylistId,
+                                                )
                                             } else {
                                                 null
                                             },
-                                        ),
-                                        monoHome = if (selectedSection == MainSection.HOME) {
-                                            MonoHomeHost(
-                                                heroState = heroState,
-                                                topBar = topBarContent,
-                                                onFocusBar = focusBar,
-                                                activeProfileId = activeProfileId,
-                                                activePlaylistId = activePlaylistId,
-                                            )
-                                        } else {
-                                            null
-                                        },
-                                    )
+                                            openedMovie = openedMovie,
+                                            openedSeries = openedSeries,
+                                        )
+                                    }
                                 }
                             }
                         }

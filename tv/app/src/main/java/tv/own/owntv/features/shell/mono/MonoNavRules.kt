@@ -37,27 +37,20 @@ internal fun currentLibraryPage(section: MainSection, extra: LibraryPage?): Libr
 
 /**
  * Whether [MonoShell] hides the top tab bar and removes the top inset so Movie or Series details
- * fills the viewport edge-to-edge without wasted header space.
+ * fills the viewport edge-to-edge regardless of which section opened it.
  */
 internal fun isDetailsFullBleed(
-    selectedSection: MainSection,
-    extraLibraryPage: LibraryPage?,
     hasOpenedMovie: Boolean,
     hasOpenedSeries: Boolean,
-): Boolean = extraLibraryPage == null && (
-    (selectedSection == MainSection.MOVIES && hasOpenedMovie) ||
-        (selectedSection == MainSection.SERIES && hasOpenedSeries)
-    )
+): Boolean = hasOpenedMovie || hasOpenedSeries
 
 /**
- * Prevents transient details navigation (opened from Search, For You, or Library) from overwriting
- * the previously visited browse tab used by Back navigation.
+ * Prevents full-bleed details from overwriting the previously visited browse tab used by Back navigation.
  */
 internal fun shouldUpdateLastSection(
     tab: MonoTab?,
     detailsFullBleed: Boolean,
-    hasReturnTarget: Boolean,
-): Boolean = tab != null && !detailsFullBleed && !hasReturnTarget
+): Boolean = tab != null && !detailsFullBleed
 
 /** For you and Library are always there; another tab goes when everything in it is hidden. */
 internal fun monoTabs(visible: Set<MainSection>): List<MonoTab> = MonoTab.entries.filter { tab ->

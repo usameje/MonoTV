@@ -1504,7 +1504,12 @@ private fun SettingsScreenBody(
         )
     }
     if (showZoom) {
-        ZoomDialog(current = uiZoomPercent, onSet = onSetZoom, onDismiss = { showZoom = false })
+        ZoomDialog(
+            current = uiZoomPercent,
+            onSet = onSetZoom,
+            onDismiss = { showZoom = false },
+            resetZoom = if (useNewUi) tv.own.owntv.features.shell.mono.MONO_TV_DEFAULT_ZOOM else UiZoom.DEFAULT,
+        )
     }
     if (showPopupSize) {
         PopupSizeDialog(
@@ -2271,7 +2276,7 @@ private fun PopupSizeDialog(current: Int, onSet: (Int) -> Unit, onDismiss: () ->
 
 /** A stepper for the global UI scale. Changes apply live (the whole UI re-scales as you adjust). */
 @Composable
-private fun ZoomDialog(current: Int, onSet: (Int) -> Unit, onDismiss: () -> Unit) {
+private fun ZoomDialog(current: Int, onSet: (Int) -> Unit, onDismiss: () -> Unit, resetZoom: Int = UiZoom.DEFAULT) {
     // Zoom below LOW_RAM_WARN doubles the on-screen item count, which can OOM-crash 2 GB devices
     // the first step under it asks first (a Stage question, focus on Cancel). Accepting once
     // arms the rest of this session; if it was opened already below the line, don't nag.
@@ -2284,7 +2289,7 @@ private fun ZoomDialog(current: Int, onSet: (Int) -> Unit, onDismiss: () -> Unit
                 val next = UiZoom.clamp(current + d * UiZoom.STEP)
                 if (d < 0 && next < UiZoom.LOW_RAM_WARN && !lowZoomAccepted) pendingLowZoom = next else onSet(next)
             },
-            onReset = { onSet(UiZoom.DEFAULT) },
+            onReset = { onSet(resetZoom) },
             onDone = onDismiss,
         )
     }

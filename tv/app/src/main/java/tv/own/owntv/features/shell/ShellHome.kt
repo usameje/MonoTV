@@ -33,18 +33,8 @@ internal fun ShellHome(
             onPlayMovie = { id, pos -> scope.launch { movieVm.playByIdAsync(id, pos) { openFullscreen(MainSection.MOVIES) } } },
             onPlayEpisode = { seriesId, epId, pos -> scope.launch { seriesVm.playFromHomeAsync(seriesId, epId, pos) { openFullscreen(MainSection.SERIES) } } },
             onPlayChannel = { id, zap -> scope.launch { if (liveVm.ensurePlayingByIdAsync(id, zap)) openFullscreen(MainSection.LIVE_TV) } },
-            onOpenMovie = { movie ->
-                restoreFocus = false
-                movieVm.openMovie(movie)
-                homeReturn = MainSection.MOVIES
-                onSelectSection(MainSection.MOVIES)
-            },
-            onOpenSeries = { series ->
-                restoreFocus = false
-                seriesVm.openSeries(series)
-                homeReturn = MainSection.SERIES
-                onSelectSection(MainSection.SERIES)
-            },
+            onOpenMovie = ::openDetachedMovie,
+            onOpenSeries = ::openDetachedSeries,
             onSeeAllMovies = {
                 restoreFocus = false
                 onSelectSection(MainSection.MOVIES)
@@ -81,28 +71,13 @@ internal fun ShellHome(
                         val played = movieVm.playByIdAsync(current.movie.id) { openFullscreen(MainSection.MOVIES) }
                         if (!played) onUnavailable()
                     }
-                    is TrendingHomeItem.Series -> {
-                        seriesVm.openSeries(current.series)
-                        restoreFocus = false
-                        homeReturn = MainSection.SERIES
-                        onSelectSection(MainSection.SERIES)
-                    }
+                    is TrendingHomeItem.Series -> openDetachedSeries(current.series)
                     null -> onUnavailable()
                 }
             }
         },
-        onOpenMovie = { movie ->
-            restoreFocus = false
-            movieVm.openMovie(movie)
-            homeReturn = MainSection.MOVIES
-            onSelectSection(MainSection.MOVIES)
-        },
-        onOpenSeries = { series ->
-            restoreFocus = false
-            seriesVm.openSeries(series)
-            homeReturn = MainSection.SERIES
-            onSelectSection(MainSection.SERIES)
-        },
+        onOpenMovie = ::openDetachedMovie,
+        onOpenSeries = ::openDetachedSeries,
         onOpenTrendingSearch = { query ->
             searchVm.setQuery(query)
             trendingSearchActive = true

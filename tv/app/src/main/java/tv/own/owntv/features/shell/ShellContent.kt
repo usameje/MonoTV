@@ -21,6 +21,8 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.database.entity.MovieEntity
+import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.features.downloads.DownloadsScreen
@@ -66,7 +68,6 @@ internal class ShellContentState(
     // Files' "Add Jellyfin server": Settings opens on Sources with the add form up.
     var openSourceAdd by mutableStateOf(false)
     var searchReturn by mutableStateOf<MainSection?>(null)
-    var homeReturn by mutableStateOf<MainSection?>(null)
     var restoreTrendingSearchFocus by mutableStateOf(false)
     var trendingSearchActive by mutableStateOf(false)
     // More › Settings opens Settings at a group, or with its search open.
@@ -86,11 +87,9 @@ internal class ShellContentState(
     var moreEntry by mutableStateOf<(() -> Boolean)?>(null)
     var sportsEntry by mutableStateOf<(() -> Boolean)?>(null)
 
-    // Top-tab shell: Favourites and History, their entry hook, the item played or opened there, and
-    // the page a series opened from there goes back to.
+    // Top-tab shell: Favourites and History, their entry hook, and the item played or opened there.
     var libraryEntry by mutableStateOf<(() -> Boolean)?>(null)
     var libraryItem by mutableStateOf<LibraryItem?>(null)
-    var libraryReturn by mutableStateOf<LibraryPage?>(null)
 
     // More's and Library's play and open actions: the paths Home uses, so the engine ladder, resume and
     // Continue all apply.
@@ -108,17 +107,9 @@ internal class ShellContentState(
         }
     }
 
-    fun openMovie(id: Long) {
-        movieVm.openMovieById(id)
-        host.restoreFocus = false
-        onSelectSection(MainSection.MOVIES)
-    }
+    fun openMovie(id: Long) = openDetachedMovieById(id)
 
-    fun openSeries(id: Long) {
-        seriesVm.openSeriesById(id)
-        host.restoreFocus = true
-        onSelectSection(MainSection.SERIES)
-    }
+    fun openSeries(id: Long) = openDetachedSeriesById(id)
 
     /** The hook that moves focus into [section]'s screen, or null when it has none. */
     fun entryFor(section: MainSection): (() -> Boolean)? = when (section) {
@@ -139,10 +130,15 @@ internal class ShellContentState(
         onSelectSection(MainSection.SEARCH)
     }
 
-    /** A remote shortcut is about to open [section]. */
-    fun onShortcutSection(section: MainSection) {
+    /** Closes any open Movie or Series details stack. */
+    fun closeAllDetails() {
         movieVm.closeAllMovies()
         seriesVm.closeAllSeries()
+    }
+
+    /** A remote shortcut is about to open [section]. */
+    fun onShortcutSection(section: MainSection) {
+        closeAllDetails()
         if (section == MainSection.SEARCH) {
             searchVm.setQuery("")
             trendingSearchActive = false
@@ -181,6 +177,7 @@ internal fun ShellContentEffects(
     selectedSection: MainSection,
     activeProfileId: Long?,
     activePlaylistId: Long,
+    detailsOpen: Boolean = false,
 ) = with(state) {
     val playerMode by shellVm.playerMode
     // Setup's "Add a TV guide" lands on the same page once the shell is up.
@@ -215,9 +212,9 @@ internal fun ShellContentEffects(
     // too (but never while fullscreen/mini plays).
     // The preview runs on the ExoPlayer live engine, not mpv: stopping only mpv here (as when the preview
     // was mpv) left it decoding and holding a provider connection after a shortcut or deep link out.
-    LaunchedEffect(selectedSection, playerMode) {
+    LaunchedEffect(selectedSection, playerMode, detailsOpen) {
         if (selectedSection != MainSection.LIVE_TV && selectedSection != MainSection.EPG && playerMode == PlayerMode.NONE) liveVm.stopPreview()
-        if (selectedSection != MainSection.HOME || playerMode != PlayerMode.NONE) homeVm.stopPreview()
+        if (selectedSection != MainSection.HOME || playerMode != PlayerMode.NONE || detailsOpen) homeVm.stopPreview()
     }
 
     LaunchedEffect(selectedSection, playerMode, activeProfileId, activePlaylistId) {
@@ -226,57 +223,10 @@ internal fun ShellContentEffects(
         }
     }
 
-    // The section a Search result opened ("Go to"), so the first Back there returns to Search. Leaving
-    // that section any other way forgets it. The series page closes itself on Back (its own handler),
-    // so for a series the return follows the show closing.
+    // The section a Search channel jump opened ("Go to"), so the first Back there returns to Search.
+    // Movie and Series details stay detached over their origin section and never set searchReturn.
     LaunchedEffect(selectedSection) {
         if (selectedSection != MainSection.SEARCH && selectedSection != searchReturn) searchReturn = null
-    }
-    val openedMovie by movieVm.openedMovie.collectAsStateWithLifecycle()
-    val openedSeries by seriesVm.openedSeries.collectAsStateWithLifecycle()
-    LaunchedEffect(openedSeries == null) {
-        if (openedSeries == null && searchReturn == MainSection.SERIES && selectedSection == MainSection.SERIES) returnToSearch()
-    }
-    LaunchedEffect(openedMovie == null) {
-        if (openedMovie == null && searchReturn == MainSection.MOVIES && selectedSection == MainSection.MOVIES) returnToSearch()
-    }
-    // The same for a movie or series opened from Favourites or History.
-    LaunchedEffect(selectedSection) {
-        if (selectedSection != MainSection.SERIES && selectedSection != MainSection.MOVIES) libraryReturn = null
-    }
-    LaunchedEffect(openedSeries == null) {
-        val page = libraryReturn
-        if (openedSeries == null && page != null && selectedSection == MainSection.SERIES) {
-            libraryReturn = null
-            host.restoreFocus = true
-            shellVm.openLibrary(page)
-        }
-    }
-    LaunchedEffect(openedMovie == null) {
-        val page = libraryReturn
-        if (openedMovie == null && page != null && selectedSection == MainSection.MOVIES) {
-            libraryReturn = null
-            host.restoreFocus = true
-            shellVm.openLibrary(page)
-        }
-    }
-    // And for a movie or series opened from "For you" Home rows.
-    LaunchedEffect(selectedSection) {
-        if (selectedSection != MainSection.HOME && selectedSection != homeReturn) homeReturn = null
-    }
-    LaunchedEffect(openedSeries == null) {
-        if (openedSeries == null && homeReturn == MainSection.SERIES && selectedSection == MainSection.SERIES) {
-            homeReturn = null
-            host.restoreFocus = true
-            onSelectSection(MainSection.HOME)
-        }
-    }
-    LaunchedEffect(openedMovie == null) {
-        if (openedMovie == null && homeReturn == MainSection.MOVIES && selectedSection == MainSection.MOVIES) {
-            homeReturn = null
-            host.restoreFocus = true
-            onSelectSection(MainSection.HOME)
-        }
     }
 }
 
@@ -303,6 +253,8 @@ internal fun ShellContent(
     topTabsMore: tv.own.owntv.features.more.TopTabsMore? = null,
     /** Top-tab host when rendered inside [MonoShell]; null under the dock. */
     monoHome: tv.own.owntv.features.shell.mono.MonoHomeHost? = null,
+    openedMovie: MovieEntity? = null,
+    openedSeries: SeriesEntity? = null,
 ) = with(state) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val player = koinInject<OwnTVPlayer>()
@@ -403,14 +355,8 @@ internal fun ShellContent(
                 vm = searchVm,
                 liveVm = liveVm,
                 previewEnabled = playerMode == PlayerMode.NONE,
-                // OK on a result goes to it and Back comes back here once
-                // (searchReturn). The series page is the same SeriesViewModel the Series
-                // section shows; a channel or movie is revealed in its own category.
-                onOpenSeries = { series ->
-                    seriesVm.openSeries(series)
-                    searchReturn = MainSection.SERIES
-                    onSelectSection(MainSection.SERIES)
-                },
+                // Movies and Series open detached above Search without switching tabs; channels reveal in Live TV.
+                onOpenSeries = { series -> openDetachedSeries(series) },
                 onGoToChannel = { ch ->
                     restoreFocus = false
                     if (liveView == tv.own.owntv.core.settings.SettingsRepository.LiveView.GUIDE) {
@@ -420,12 +366,7 @@ internal fun ShellContent(
                     searchReturn = MainSection.LIVE_TV
                     onSelectSection(MainSection.LIVE_TV)
                 },
-                onGoToMovie = { movie ->
-                    restoreFocus = false
-                    movieVm.openMovie(movie)
-                    searchReturn = MainSection.MOVIES
-                    onSelectSection(MainSection.MOVIES)
-                },
+                onGoToMovie = { movie -> openDetachedMovie(movie) },
                 onChildFocused = { onContentFocused() },
                 returnToHomeOnBack = trendingSearchActive,
                 onReturnToHome = {
@@ -471,8 +412,7 @@ internal fun ShellContent(
                 restoreFocus = restoreFocus,
                 onRestored = { restoreFocus = false },
                 onEntryHook = { vodEntry = it },
-                onCloseDetails = ::closeOpenedMovie,
-                suppressBrowseGrid = hasMovieReturnTarget(),
+                openedMovie = openedMovie,
                 modifier = Modifier.fillMaxSize(),
             )
 
@@ -482,8 +422,7 @@ internal fun ShellContent(
                 restoreFocus = restoreFocus,
                 onRestored = { restoreFocus = false },
                 onEntryHook = { vodEntry = it },
-                onCloseDetails = ::closeOpenedSeries,
-                suppressBrowseGrid = hasSeriesReturnTarget(),
+                openedSeries = openedSeries,
                 modifier = Modifier.fillMaxSize(),
             )
 

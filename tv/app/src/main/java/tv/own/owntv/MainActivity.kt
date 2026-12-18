@@ -26,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.android.ext.android.get
 import org.koin.android.ext.android.inject
@@ -49,7 +48,6 @@ import tv.own.owntv.ui.theme.LocalGlass
 import tv.own.owntv.ui.theme.LocalUiFontScaleFactor
 import tv.own.owntv.ui.theme.OwnTVTheme
 import tv.own.owntv.core.theme.UiFontScale
-import tv.own.owntv.core.theme.UiZoom
 
 open class MainActivity : ComponentActivity() {
     companion object {
@@ -413,9 +411,11 @@ open class MainActivity : ComponentActivity() {
                     value = produceBlurredBackdrop(path, rootSizePx, supportsFrostPyramid)
                 }
                 CompositionLocalProvider(
-                    LocalDensity provides Density(
-                        base.density * UiZoom.factor(uiZoomPercent),
-                        base.fontScale * UiFontScale.factor(fontCustomization.sizePercent),
+                    LocalDensity provides tv.own.owntv.features.shell.mono.monoTvDensity(
+                        base = base,
+                        uiZoomPercent = uiZoomPercent,
+                        fontSizePercent = fontCustomization.sizePercent,
+                        monoUi = newNavigation,
                     ),
                     LocalUiFontScaleFactor provides UiFontScale.factor(fontCustomization.sizePercent),
                     LocalGlass provides glassConfig,

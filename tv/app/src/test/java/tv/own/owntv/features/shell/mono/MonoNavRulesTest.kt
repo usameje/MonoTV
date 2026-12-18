@@ -148,20 +148,18 @@ class MonoNavRulesTest {
     }
 
     @Test
-    fun `details full-bleed hides top bar only when opened inside Movies or Series`() {
-        assertEquals(true, isDetailsFullBleed(MainSection.MOVIES, null, hasOpenedMovie = true, hasOpenedSeries = false))
-        assertEquals(true, isDetailsFullBleed(MainSection.SERIES, null, hasOpenedMovie = false, hasOpenedSeries = true))
-        assertEquals(false, isDetailsFullBleed(MainSection.MOVIES, null, hasOpenedMovie = false, hasOpenedSeries = true))
-        assertEquals(false, isDetailsFullBleed(MainSection.SERIES, null, hasOpenedMovie = true, hasOpenedSeries = false))
-        assertEquals(false, isDetailsFullBleed(MainSection.HOME, null, hasOpenedMovie = true, hasOpenedSeries = true))
-        assertEquals(false, isDetailsFullBleed(MainSection.MOVIES, LibraryPage.FAVOURITES, hasOpenedMovie = true, hasOpenedSeries = false))
+    fun `details full-bleed hides top bar whenever a movie or series detail is open`() {
+        assertEquals(true, isDetailsFullBleed(hasOpenedMovie = true, hasOpenedSeries = false))
+        assertEquals(true, isDetailsFullBleed(hasOpenedMovie = false, hasOpenedSeries = true))
+        assertEquals(true, isDetailsFullBleed(hasOpenedMovie = true, hasOpenedSeries = true))
+        assertEquals(false, isDetailsFullBleed(hasOpenedMovie = false, hasOpenedSeries = false))
     }
 
     @Test
-    fun `last section only updates for browse tabs outside transient details flows`() {
-        assertEquals(true, shouldUpdateLastSection(MonoTab.MOVIES, detailsFullBleed = false, hasReturnTarget = false))
-        assertEquals(false, shouldUpdateLastSection(null, detailsFullBleed = false, hasReturnTarget = false))
-        assertEquals(false, shouldUpdateLastSection(MonoTab.MOVIES, detailsFullBleed = true, hasReturnTarget = false))
-        assertEquals(false, shouldUpdateLastSection(MonoTab.SERIES, detailsFullBleed = false, hasReturnTarget = true))
+    fun `last section only updates for browse tabs outside full-bleed details`() {
+        assertEquals(true, shouldUpdateLastSection(MonoTab.MOVIES, detailsFullBleed = false))
+        assertEquals(false, shouldUpdateLastSection(null, detailsFullBleed = false))
+        assertEquals(false, shouldUpdateLastSection(MonoTab.MOVIES, detailsFullBleed = true))
+        assertEquals(false, shouldUpdateLastSection(MonoTab.SERIES, detailsFullBleed = true))
     }
 }
