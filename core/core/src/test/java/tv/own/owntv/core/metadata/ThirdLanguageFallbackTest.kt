@@ -17,7 +17,7 @@ class ThirdLanguageFallbackTest {
             year = 2023,
             isOverride = false,
             lang = "ar",
-        ) { langOverride ->
+        ) { _, langOverride ->
             calls += langOverride
             when (langOverride) {
                 null -> listOf(
@@ -62,7 +62,7 @@ class ThirdLanguageFallbackTest {
                 year = 2024,
                 isOverride = false,
                 lang = lang,
-            ) { langOverride ->
+            ) { _, langOverride ->
                 calls += langOverride
                 emptyList()
             }
@@ -79,7 +79,7 @@ class ThirdLanguageFallbackTest {
             year = 2023,
             isOverride = false,
             lang = "ar",
-        ) { langOverride ->
+        ) { _, langOverride ->
             when (langOverride) {
                 null -> emptyList()
                 else -> null
