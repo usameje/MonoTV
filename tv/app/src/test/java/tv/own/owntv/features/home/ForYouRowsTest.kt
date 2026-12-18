@@ -12,9 +12,12 @@ import tv.own.owntv.core.metadata.CachedArtwork
 import tv.own.owntv.core.model.HomeConfig
 import tv.own.owntv.core.model.HomeRow
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.features.home.foryou.ForYouRowCardType
 import tv.own.owntv.features.home.foryou.ForYouRowId
 import tv.own.owntv.features.home.foryou.HeroSlide
 import tv.own.owntv.features.home.foryou.buildHeroSlides
+import tv.own.owntv.features.home.foryou.cardType
+import tv.own.owntv.features.home.foryou.choosePortraitPosterUrl
 import tv.own.owntv.features.home.foryou.heroTrendingEnabled
 import tv.own.owntv.features.home.foryou.mergeContinueEntries
 import tv.own.owntv.features.home.foryou.movieMetaKey
@@ -117,6 +120,37 @@ class ForYouRowsTest {
 
         val fallbackOnEmpty = buildHeroSlides(emptyList(), trendingEnabled = true, newMovies, cache)
         assertEquals(listOf("movie:10", "movie:12"), fallbackOnEmpty.map { it.stableKey })
+    }
+
+    @Test
+    fun portraitPosterPriorityPrefersTmdbThenProviderElseNull() {
+        assertEquals(
+            "https://tmdb/p.jpg",
+            choosePortraitPosterUrl("https://tmdb/p.jpg", "https://prov/p.jpg"),
+        )
+        assertEquals(
+            "https://tmdb/p.jpg",
+            choosePortraitPosterUrl("  https://tmdb/p.jpg  ", "https://prov/p.jpg"),
+        )
+        assertEquals(
+            "https://prov/p.jpg",
+            choosePortraitPosterUrl("   ", "  https://prov/p.jpg  "),
+        )
+        assertEquals(
+            "https://prov/p.jpg",
+            choosePortraitPosterUrl(null, "https://prov/p.jpg"),
+        )
+        assertEquals(null, choosePortraitPosterUrl(null, null))
+        assertEquals(null, choosePortraitPosterUrl("", "   "))
+    }
+
+    @Test
+    fun forYouRowsUseExpectedCardTypes() {
+        assertEquals(ForYouRowCardType.LANDSCAPE, ForYouRowId.CONTINUE.cardType())
+        assertEquals(ForYouRowCardType.PORTRAIT_POSTER, ForYouRowId.NEW_MOVIES.cardType())
+        assertEquals(ForYouRowCardType.PORTRAIT_POSTER, ForYouRowId.NEW_SERIES.cardType())
+        assertEquals(ForYouRowCardType.PORTRAIT_POSTER, ForYouRowId.NEW_ARABIC.cardType())
+        assertEquals(ForYouRowCardType.CHANNEL, ForYouRowId.FAVORITE_CHANNELS.cardType())
     }
 
     private fun movie(id: Long, backdrop: String?) = MovieEntity(

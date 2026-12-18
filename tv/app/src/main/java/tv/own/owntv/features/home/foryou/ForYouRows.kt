@@ -12,6 +12,13 @@ import tv.own.owntv.core.metadata.CachedArtwork
 import tv.own.owntv.core.model.HomeConfig
 import tv.own.owntv.core.model.HomeRow
 
+/** Card presentation used by each row on "For you". */
+enum class ForYouRowCardType {
+    LANDSCAPE,
+    PORTRAIT_POSTER,
+    CHANNEL,
+}
+
 /** Rows shown on the "For you" page, in fixed guide order. */
 enum class ForYouRowId {
     CONTINUE,
@@ -20,6 +27,28 @@ enum class ForYouRowId {
     NEW_ARABIC,
     FAVORITE_CHANNELS,
 }
+
+fun ForYouRowId.cardType(): ForYouRowCardType = when (this) {
+    ForYouRowId.CONTINUE -> ForYouRowCardType.LANDSCAPE
+    ForYouRowId.NEW_MOVIES,
+    ForYouRowId.NEW_SERIES,
+    ForYouRowId.NEW_ARABIC,
+    -> ForYouRowCardType.PORTRAIT_POSTER
+    ForYouRowId.FAVORITE_CHANNELS -> ForYouRowCardType.CHANNEL
+}
+
+/**
+ * Chooses the portrait poster URL for a Home "New" card in priority order:
+ * 1. Cached or resolved TMDB poster
+ * 2. Provider poster URL
+ * 3. Null (card renders title fallback inside)
+ */
+fun choosePortraitPosterUrl(
+    tmdbPosterUrl: String?,
+    providerPosterUrl: String?,
+): String? =
+    tmdbPosterUrl?.trim()?.takeIf { it.isNotEmpty() }
+        ?: providerPosterUrl?.trim()?.takeIf { it.isNotEmpty() }
 
 /** A slide in the "For you" hero carousel. */
 @Immutable

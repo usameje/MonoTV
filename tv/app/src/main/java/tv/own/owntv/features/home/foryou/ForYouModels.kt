@@ -11,6 +11,7 @@ data class PanelMetadata(
     val backdropUrl: String? = null,
     val heroBackdropUrl: String? = null,
     val logoUrl: String? = null,
+    val posterUrl: String? = null,
     val overview: String? = null,
     val year: Int? = null,
     val rating: Double? = null,

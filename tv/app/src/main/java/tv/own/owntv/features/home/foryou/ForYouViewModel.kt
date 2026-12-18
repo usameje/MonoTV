@@ -67,6 +67,9 @@ class ForYouViewModel(
     private val _cachedArtwork = MutableStateFlow<Map<String, CachedArtwork>>(emptyMap())
     val cachedArtwork: StateFlow<Map<String, CachedArtwork>> = _cachedArtwork.asStateFlow()
 
+    private val _cachedPosters = MutableStateFlow<Map<String, String>>(emptyMap())
+    val cachedPosters: StateFlow<Map<String, String>> = _cachedPosters.asStateFlow()
+
     private val _panelMeta = MutableStateFlow<Map<String, PanelMetadata>>(emptyMap())
     val panelMeta: StateFlow<Map<String, PanelMetadata>> = _panelMeta.asStateFlow()
 
@@ -100,6 +103,10 @@ class ForYouViewModel(
         if (cached.isNotEmpty()) {
             _cachedArtwork.update { it + cached.mapKeys { (id, _) -> movieMetaKey(id) } }
         }
+        val posters = runCatching { metadata.cachedMoviePosters(movies) }.getOrDefault(emptyMap())
+        if (posters.isNotEmpty()) {
+            _cachedPosters.update { it + posters.mapKeys { (id, _) -> movieMetaKey(id) } }
+        }
         return movies.take(PREFETCH_PER_ROW).map { ForYouResolveTarget.Movie(it) }
     }
 
@@ -109,6 +116,10 @@ class ForYouViewModel(
         val cached = runCatching { metadata.cachedSeriesArtwork(series) }.getOrDefault(emptyMap())
         if (cached.isNotEmpty()) {
             _cachedArtwork.update { it + cached.mapKeys { (id, _) -> seriesMetaKey(id) } }
+        }
+        val posters = runCatching { metadata.cachedSeriesPosters(series) }.getOrDefault(emptyMap())
+        if (posters.isNotEmpty()) {
+            _cachedPosters.update { it + posters.mapKeys { (id, _) -> seriesMetaKey(id) } }
         }
         return series.take(PREFETCH_PER_ROW).map { ForYouResolveTarget.Series(it) }
     }
@@ -123,6 +134,13 @@ class ForYouViewModel(
         if (mArt.isNotEmpty() || sArt.isNotEmpty()) {
             _cachedArtwork.update { current ->
                 current + mArt.mapKeys { (id, _) -> movieMetaKey(id) } + sArt.mapKeys { (id, _) -> seriesMetaKey(id) }
+            }
+        }
+        val mPosters = if (movies.isEmpty()) emptyMap() else runCatching { metadata.cachedMoviePosters(movies) }.getOrDefault(emptyMap())
+        val sPosters = if (series.isEmpty()) emptyMap() else runCatching { metadata.cachedSeriesPosters(series) }.getOrDefault(emptyMap())
+        if (mPosters.isNotEmpty() || sPosters.isNotEmpty()) {
+            _cachedPosters.update { current ->
+                current + mPosters.mapKeys { (id, _) -> movieMetaKey(id) } + sPosters.mapKeys { (id, _) -> seriesMetaKey(id) }
             }
         }
         return arabic.take(PREFETCH_PER_ROW).map {
@@ -293,10 +311,12 @@ class ForYouViewModel(
         val backdrop = MetadataImages.backdrop(cache.backdropPath)
         val heroBackdrop = MetadataImages.backdrop(cache.backdropPath, size = "w1280")
         val logo = MetadataImages.logo(cache.logoPath)
+        val poster = MetadataImages.poster(cache.posterPath)
         val panel = PanelMetadata(
             backdropUrl = backdrop,
             heroBackdropUrl = heroBackdrop,
             logoUrl = logo,
+            posterUrl = poster,
             overview = cache.overview?.takeIf { it.isNotBlank() },
             year = cache.year,
             rating = cache.rating,
@@ -306,6 +326,9 @@ class ForYouViewModel(
         _panelMeta.update { it + (key to panel) }
         if (backdrop != null || logo != null) {
             _cachedArtwork.update { it + (key to CachedArtwork(backdrop, heroBackdrop, logo)) }
+        }
+        if (poster != null) {
+            _cachedPosters.update { it + (key to poster) }
         }
     }
 

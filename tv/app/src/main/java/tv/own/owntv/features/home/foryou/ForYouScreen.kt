@@ -97,6 +97,7 @@ internal fun ForYouScreen(
     val newSeriesState by forYouVm.newSeries.collectAsStateWithLifecycle()
     val newArabicState by forYouVm.newArabic.collectAsStateWithLifecycle()
     val cachedArtwork by forYouVm.cachedArtwork.collectAsStateWithLifecycle()
+    val cachedPosters by forYouVm.cachedPosters.collectAsStateWithLifecycle()
     val panelMeta by forYouVm.panelMeta.collectAsStateWithLifecycle()
     val fallbackGuide by forYouVm.fallbackGuide.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -191,6 +192,7 @@ internal fun ForYouScreen(
                 newArabic = newArabicState.items,
                 guide = guide,
                 cachedArtwork = cachedArtwork,
+                cachedPosters = cachedPosters,
                 panelMeta = panelMeta,
                 heroListState = heroListState,
                 rowListStates = rowListStates,
@@ -371,6 +373,7 @@ private fun ForYouPopulatedView(
     newArabic: List<NewArabicItem>,
     guide: GuideSliceState,
     cachedArtwork: Map<String, CachedArtwork>,
+    cachedPosters: Map<String, String>,
     panelMeta: Map<String, PanelMetadata>,
     heroListState: LazyListState,
     rowListStates: Map<ForYouRowId, LazyListState>,
@@ -433,8 +436,8 @@ private fun ForYouPopulatedView(
                 }
                 ForYouRowContent(
                     rowId, continueItems, newMovies, newSeries, newArabic, homeState.favoriteLive, guide,
-                    cachedArtwork, panelMeta, rListState, initialKey, requester, onSeeAllFocus, onRowFocus,
-                    onPlayMovie, onPlayEpisode, onPlayChannel, onOpenMovie, onOpenSeries,
+                    cachedArtwork, cachedPosters, panelMeta, rListState, initialKey, requester, onSeeAllFocus,
+                    onRowFocus, onPlayMovie, onPlayEpisode, onPlayChannel, onOpenMovie, onOpenSeries,
                     onSeeAllMovies, onSeeAllSeries, onSeeAllLive,
                 )
             }
@@ -526,6 +529,7 @@ private fun ForYouRowContent(
     favoriteChannels: List<ChannelEntity>,
     guide: GuideSliceState,
     cachedArtwork: Map<String, CachedArtwork>,
+    cachedPosters: Map<String, String>,
     panelMeta: Map<String, PanelMetadata>,
     listState: LazyListState,
     initialKey: Any?,
@@ -547,15 +551,15 @@ private fun ForYouRowContent(
             onSeeAllFocus, { k, h, t -> onRowFocus(k, h, t) }, onPlayMovie, onPlayEpisode,
         )
         ForYouRowId.NEW_MOVIES -> NewMoviesRow(
-            newMovies, cachedArtwork, panelMeta, listState, initialKey, requester,
+            newMovies, cachedArtwork, cachedPosters, panelMeta, listState, initialKey, requester,
             onSeeAllFocus, { k, h, t -> onRowFocus(k, h, t) }, onOpenMovie, onSeeAllMovies,
         )
         ForYouRowId.NEW_SERIES -> NewSeriesRow(
-            newSeries, cachedArtwork, panelMeta, listState, initialKey, requester,
+            newSeries, cachedArtwork, cachedPosters, panelMeta, listState, initialKey, requester,
             onSeeAllFocus, { k, h, t -> onRowFocus(k, h, t) }, onOpenSeries, onSeeAllSeries,
         )
         ForYouRowId.NEW_ARABIC -> NewArabicRow(
-            newArabic, cachedArtwork, panelMeta, listState, initialKey, requester,
+            newArabic, cachedArtwork, cachedPosters, panelMeta, listState, initialKey, requester,
             onSeeAllFocus, { k, h, t -> onRowFocus(k, h, t) }, onOpenMovie, onOpenSeries, onSeeAllMovies,
         )
         ForYouRowId.FAVORITE_CHANNELS -> FavoriteChannelsRow(
