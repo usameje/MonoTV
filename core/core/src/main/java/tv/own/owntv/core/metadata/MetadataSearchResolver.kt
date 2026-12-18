@@ -4,8 +4,9 @@ import android.util.Log
 import kotlinx.coroutines.CancellationException
 
 /**
- * Executes TMDB search matching with `en-US` fallback for non-English locales and a single
- * colon-prefix retry fallback when a rare leading provider tag survived statistical stripping.
+ * Executes TMDB search matching with `en-US` fallback for non-English locales, a single
+ * colon-prefix retry fallback when a rare leading provider tag survived statistical stripping,
+ * and a mixed-script (bilingual) retry fallback on misses.
  */
 internal object MetadataSearchResolver {
     private const val TAG = "MetadataSearchResolver"
@@ -68,9 +69,27 @@ internal object MetadataSearchResolver {
         if (primary !is MetadataRepository.SearchOutcome.Resolved || primary.best != null || isOverride) {
             return primary
         }
-        val retryQuery = TitleNormalizer.stripLeadingColonPrefixForRetry(query) ?: return primary
-        val retryHits = search(retryQuery, null) ?: return MetadataRepository.SearchOutcome.TransportFailure
-        return MetadataRepository.SearchOutcome.Resolved(pickBest(retryQuery, year, retryHits))
+        val colonRetry = TitleNormalizer.stripLeadingColonPrefixForRetry(query)
+        val effectiveQuery = if (colonRetry != null) {
+            val retryHits = search(colonRetry, null) ?: return MetadataRepository.SearchOutcome.TransportFailure
+            pickBest(colonRetry, year, retryHits)?.let { return MetadataRepository.SearchOutcome.Resolved(it) }
+            colonRetry
+        } else {
+            query
+        }
+        return resolveMixedScriptFallback(effectiveQuery, year, search)
+    }
+
+    private suspend fun resolveMixedScriptFallback(
+        query: String,
+        year: Int?,
+        search: suspend (query: String, languageOverride: String?) -> List<MetadataSearchResult>?,
+    ): MetadataRepository.SearchOutcome {
+        for (candidate in TitleNormalizer.splitMixedScriptFallbackQueries(query)) {
+            val hits = search(candidate, null) ?: return MetadataRepository.SearchOutcome.TransportFailure
+            pickBest(candidate, year, hits)?.let { return MetadataRepository.SearchOutcome.Resolved(it) }
+        }
+        return MetadataRepository.SearchOutcome.Resolved(null)
     }
 
     private suspend fun searchForQuery(

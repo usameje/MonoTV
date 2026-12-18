@@ -766,8 +766,9 @@ class MetadataRepository(
          * 4 = Task 24b: title rules (years, colon tags, `IT`, Arabic/Turkish/German tags) and the scorer's
          * whole-word match, so misses such as "Origins" (from "NCIS: Origins") are searched again.
          * 5 = Task 24b-fix-1: per-playlist statistical colon prefix stripping, so prior `NF:`/`AMZ:` misses retry.
+         * 6 = Task 24b-fix-3: mixed-script (bilingual) TMDB retry fallback, so prior bilingual misses retry.
          */
-        private const val MATCH_HEURISTICS_VERSION = 5
+        private const val MATCH_HEURISTICS_VERSION = 6
 
         internal suspend fun resolveColonPrefixes(
             sourceId: Long,
@@ -815,8 +816,9 @@ class MetadataRepository(
             MetadataSearchResolver.pickBest(query, year, hits)
 
         /**
-         * Runs the primary search, `en-US` fallback for non-English locales, and a single colon-prefix
-         * retry fallback when a rare leading provider tag survived statistical stripping.
+         * Runs the primary search, `en-US` fallback for non-English locales, colon-prefix retry
+         * fallback when a rare leading provider tag survived statistical stripping, and
+         * mixed-script (bilingual) fallback on misses.
          */
         internal suspend fun resolveSearchMatch(
             query: String,
