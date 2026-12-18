@@ -87,6 +87,29 @@ object TitleNormalizer {
         extraColonTags: Set<String> = emptySet(),
     ): Normalized = parse(raw, providerYear, extraColonTags).let { Normalized(it.title, it.year) }
 
+    /**
+     * Strips one or more leading uppercase colon tags (`VIP:`, `4K-OSN+:`, etc.) matching [COLON_TAG]
+     * for a TMDB fallback search when a rare prefix survived statistical stripping. Returns null if no
+     * leading tag matches or if the trimmed remainder has fewer than 2 alphanumeric characters.
+     */
+    fun stripLeadingColonPrefixForRetry(query: String): String? {
+        if (':' !in query) return null
+        var s = query
+        var stripped = false
+        while (true) {
+            val match = COLON_TAG.find(s) ?: break
+            s = s.substring(match.value.length)
+            stripped = true
+        }
+        if (!stripped) return null
+        val remainder = s.trim()
+        var alnum = 0
+        for (c in remainder) {
+            if (c.isLetterOrDigit() && ++alnum >= 2) return remainder
+        }
+        return null
+    }
+
     private class Found {
         var language: String? = null
         var audioKind: String? = null
