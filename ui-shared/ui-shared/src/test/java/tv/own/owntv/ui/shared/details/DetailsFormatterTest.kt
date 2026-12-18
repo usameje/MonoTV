@@ -11,11 +11,20 @@ class DetailsFormatterTest {
     @Test
     fun `cleanDisplayProviderTitle strips provider prefixes but keeps franchise colons`() {
         assertEquals("Al Hayba", cleanDisplayProviderTitle(null, "AR-SHAM: Al Hayba"))
+        assertEquals("Morocco Film", cleanDisplayProviderTitle(null, "AR-MA: Morocco Film"))
+        assertEquals("Turkish Show", cleanDisplayProviderTitle(null, "AR-TR-S: Turkish Show"))
+        assertEquals("Four Part", cleanDisplayProviderTitle(null, "AR-TR-S-HD: Four Part"))
+        assertEquals("Best Movie", cleanDisplayProviderTitle(null, "TOP: Best Movie"))
+        assertEquals("Stacked Film", cleanDisplayProviderTitle(null, "TOP: AR-MA: Stacked Film"))
+        assertEquals("Premium Show", cleanDisplayProviderTitle(null, "VIP: Premium Show"))
         assertEquals("Dune", cleanDisplayProviderTitle("4K-OSN+: Dune", "4K-OSN+: Dune"))
         assertEquals("الهيبة", cleanDisplayProviderTitle(null, "AR-ST: الهيبة"))
         assertEquals("Inception", cleanDisplayProviderTitle(null, "|EN| |4K| Inception"))
         assertEquals("NCIS: Los Angeles", cleanDisplayProviderTitle("NCIS: Los Angeles", "EN| NCIS: Los Angeles"))
         assertEquals("CSI: Miami", cleanDisplayProviderTitle(null, "CSI: Miami"))
+        assertEquals("FBI: Most Wanted", cleanDisplayProviderTitle(null, "FBI: Most Wanted"))
+        assertEquals("IT: Chapter Two", cleanDisplayProviderTitle(null, "IT: Chapter Two"))
+        assertEquals("Top: Gunner", cleanDisplayProviderTitle(null, "Top: Gunner"))
     }
 
     @Test

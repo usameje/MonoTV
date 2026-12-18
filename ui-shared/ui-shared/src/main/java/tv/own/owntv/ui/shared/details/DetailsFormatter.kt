@@ -3,8 +3,16 @@ package tv.own.owntv.ui.shared.details
 import org.json.JSONArray
 import tv.own.owntv.ui.shared.format.westernDigits
 
-private val LEADING_PIPE_TAG = Regex("""^\s*\|?\s*[A-Z0-9+]{1,8}(?:-[A-Z0-9+]{1,8}){0,2}\s*\|\s*""")
-private val LEADING_COLON_TAG = Regex("""^\s*([A-Z0-9+]{1,8}(?:-[A-Z0-9+]{1,8}){0,2})\s*:\s*""")
+private val LEADING_PIPE_TAG = Regex("""^\s*\|?\s*[A-Z0-9+]{1,8}(?:-[A-Z0-9+]{1,8}){0,3}\s*\|\s*""")
+private val LEADING_COLON_TAG = Regex("""^\s*([A-Z0-9+]{1,8}(?:-[A-Z0-9+]{1,8}){0,3})\s*:\s*""")
+
+private val SINGLE_TOKEN_COLON_TAGS: Set<String> = setOf(
+    "AR", "EN", "FR", "DE", "ES", "PT", "TR", "NL", "PL", "RU", "FA", "UR", "KU",
+    "EL", "RO", "SR", "HR", "BG", "SQ", "SV", "DA", "FI", "CS", "HU", "JA", "KO", "ZH",
+    "TOP", "NEW", "HOT", "VIP", "VOD", "HD", "FHD", "UHD", "QHD", "SD", "HDR", "CAM",
+    "RAW", "SUB", "DUB", "MULTI", "LAT", "EXT", "OSN", "MBC", "NF", "SHA", "SHAHID",
+    "NETFLIX", "DISNEY", "PRIME", "APPLE", "HBO", "SHOWTIME", "STARZ",
+)
 
 /** Minimum letters/digits required to accept a stripped display title. */
 private const val MIN_REMAINDER_ALNUM = 2
@@ -27,7 +35,7 @@ fun cleanDisplayProviderTitle(cleanedProviderTitle: String?, rawName: String): S
         }
         val colonMatch = LEADING_COLON_TAG.find(current)
         val tag = colonMatch?.groupValues?.getOrNull(1).orEmpty()
-        if (colonMatch != null && tag.any { it == '-' || it == '+' || it.isDigit() }) {
+        if (colonMatch != null && isProviderColonTag(tag)) {
             val next = current.substring(colonMatch.value.length).trim()
             if (hasEnoughAlnum(next)) {
                 current = next
@@ -38,6 +46,9 @@ fun cleanDisplayProviderTitle(cleanedProviderTitle: String?, rawName: String): S
     }
     return current.ifBlank { rawName.trim() }
 }
+
+private fun isProviderColonTag(tag: String): Boolean =
+    tag.any { it == '-' || it == '+' || it.isDigit() } || tag in SINGLE_TOKEN_COLON_TAGS
 
 private fun hasEnoughAlnum(text: String): Boolean {
     var count = 0
