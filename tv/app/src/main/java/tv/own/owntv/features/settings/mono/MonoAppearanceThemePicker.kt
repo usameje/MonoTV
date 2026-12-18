@@ -262,11 +262,11 @@ private fun MonoThemeOptionRow(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val bg = when {
-        focused -> colors.onBackground
+        focused -> colors.focusFill
         selected -> colors.surfaceVariant
         else -> Color.Transparent
     }
-    val fg = if (focused) colors.background else colors.onBackground
+    val fg = if (focused) colors.onFocus else colors.onBackground
     Row(
         modifier
             .fillMaxWidth()
@@ -276,7 +276,7 @@ private fun MonoThemeOptionRow(
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MonoRadio(selected, focused)
+        MonoRadio(selected, onFocusSurface = focused)
         MonoThemeIconPreview(spec, size = 36.dp)
         MonoThemeBannerPreview(spec, logoWidth = 44.dp, modifier = Modifier.width(72.dp))
         MonoText(

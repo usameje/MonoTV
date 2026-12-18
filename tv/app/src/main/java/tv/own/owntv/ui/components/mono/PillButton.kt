@@ -41,7 +41,7 @@ fun PillButton(
             .alpha(if (enabled) 1f else 0.45f)
             .background(
                 when {
-                    focused -> colors.onBackground
+                    focused -> colors.focusFill
                     primary -> colors.accent
                     else -> colors.surfaceVariant
                 },
@@ -56,7 +56,7 @@ fun PillButton(
             text,
             style = MonoThemeTokens.typography.button,
             color = when {
-                focused -> colors.background
+                focused -> colors.onFocus
                 primary -> colors.onAccent
                 else -> colors.onBackground
             },

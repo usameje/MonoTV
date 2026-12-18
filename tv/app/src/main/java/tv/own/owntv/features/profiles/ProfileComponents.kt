@@ -93,7 +93,8 @@ internal fun ProfileScrim(
                         .padding(top = if (ime.visible) edge else 0.dp)
                         .width(width.coerceAtMost(maxWidth - edge * 2))
                         .heightIn(max = room.coerceAtLeast(120.dp))
-                        .background(colors.surface, MonoThemeTokens.shapes.sheet)
+                        .background(colors.popupSurface, MonoThemeTokens.shapes.sheet)
+                        .border(1.dp, colors.popupBorder, MonoThemeTokens.shapes.sheet)
                         .verticalScroll(rememberScrollState())
                         .padding(spacing.xl),
                 ) {
@@ -318,7 +319,7 @@ private fun ProfileOwnPictureRow(avatarId: Int, picturePath: String, onClick: ()
     Row(
         Modifier
             .fillMaxWidth()
-            .background(if (focused) colors.onBackground else colors.surfaceVariant, MonoThemeTokens.shapes.medium)
+            .background(if (focused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.medium)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = spacing.md, vertical = spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
@@ -327,12 +328,12 @@ private fun ProfileOwnPictureRow(avatarId: Int, picturePath: String, onClick: ()
         if (picturePath.isNotBlank()) {
             OwnTVAvatar(avatarId = avatarId, imagePath = picturePath, modifier = Modifier.size(28.dp))
         } else {
-            OwnTVIcon(OwnTVIcon.IMAGE, if (focused) colors.background else colors.onSurfaceMuted, Modifier.size(20.dp))
+            OwnTVIcon(OwnTVIcon.IMAGE, if (focused) colors.onFocus else colors.onSurfaceMuted, Modifier.size(20.dp))
         }
         MonoText(
             stringResource(R.string.profiles_avatar_own_picture),
             style = MonoThemeTokens.typography.label,
-            color = if (focused) colors.background else colors.onBackground,
+            color = if (focused) colors.onFocus else colors.onBackground,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -345,12 +346,12 @@ private fun ToggleRow(label: String, desc: String, checked: Boolean, onToggle: (
     val spacing = MonoThemeTokens.spacing
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val fg = if (focused) colors.background else colors.onBackground
-    val muted = if (focused) colors.background.copy(alpha = 0.78f) else colors.onSurfaceMuted
+    val fg = if (focused) colors.onFocus else colors.onBackground
+    val muted = if (focused) colors.onFocusMuted else colors.onSurfaceMuted
     Row(
         Modifier
             .fillMaxWidth()
-            .background(if (focused) colors.onBackground else colors.surfaceVariant, MonoThemeTokens.shapes.medium)
+            .background(if (focused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.medium)
             .combinedClickable(interactionSource = interaction, indication = null) { onToggle(!checked) }
             .padding(horizontal = spacing.md, vertical = spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
@@ -360,6 +361,6 @@ private fun ToggleRow(label: String, desc: String, checked: Boolean, onToggle: (
             MonoText(label, style = MonoThemeTokens.typography.label, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
             MonoText(desc, style = MonoThemeTokens.typography.meta, color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        MonoToggle(checked, focused)
+        MonoToggle(checked, onFocusSurface = focused)
     }
 }

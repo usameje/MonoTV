@@ -116,8 +116,8 @@ private fun MonoSettingsLauncherSearchBar(
     val spacing = MonoThemeTokens.spacing
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val bg = if (focused) colors.onBackground else colors.surface
-    val fg = if (focused) colors.background else colors.onSurfaceMuted
+    val bg = if (focused) colors.focusFill else colors.surface
+    val fg = if (focused) colors.onFocus else colors.onSurfaceMuted
     Row(
         modifier
             .height(42.dp)

@@ -1,12 +1,26 @@
 package tv.own.owntv.features.details
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.core.database.dao.LinkedSubtitle
 import tv.own.owntv.core.database.entity.EpisodeEntity
@@ -17,22 +31,26 @@ import tv.own.owntv.core.menu.CHECK_THEINTRODB_ACTION
 import tv.own.owntv.core.menu.DOWNLOAD_ACTION
 import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.core.model.ContentMenu
-import tv.own.owntv.features.epg.GuideMenuHost
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.settings.TheIntroDbCheckRequests
 import tv.own.owntv.features.shell.components.VodGroupDetails
 import tv.own.owntv.features.shell.components.VodGroupLibrary
 import tv.own.owntv.features.shell.components.VodGroupWatch
-import tv.own.owntv.features.shell.components.VodOptionsMenu
+import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.MenuAction
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.OwnTVPopup
+import tv.own.owntv.ui.components.longPressMenuGuard
+import tv.own.owntv.ui.components.mono.MonoMenuChoiceRow
+import tv.own.owntv.ui.components.mono.MonoMenuGroupLabel
+import tv.own.owntv.ui.components.mono.MonoMenuHeader
+import tv.own.owntv.ui.components.mono.MonoMenuItem
+import tv.own.owntv.ui.components.mono.MonoMenuPanel
+import tv.own.owntv.ui.components.mono.MonoVodOptionsMenu
+import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.format.localizedInteger
-import tv.own.owntv.ui.stage.StageGroupLabel
-import tv.own.owntv.ui.stage.StageMenuChoice
-import tv.own.owntv.ui.stage.StageMenuHeader
-import tv.own.owntv.ui.stage.StageMenuItem
-import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 @Composable
 internal fun SeriesOptionsPopup(
@@ -67,11 +85,10 @@ internal fun SeriesOptionsPopup(
         onDetails = onDetails,
         onSetTmdb = onSetTmdb,
     )
-    VodOptionsMenu(
+    MonoVodOptionsMenu(
         title = displayTitle,
         subtitle = listOfNotNull(year, categoryName).joinToString(sep).ifBlank { null },
         posterUrl = posterUrl,
-        x = 1300f,
         menu = ContentMenu.SERIES,
         actions = actions,
         disabled = setOfNotNull(
@@ -80,6 +97,7 @@ internal fun SeriesOptionsPopup(
             DetailsMenuKeys.TMDB_DETAILS.takeIf { !(metadataMode.enrich && seriesMeta != null) },
         ),
         onDismiss = onDismiss,
+        firstFocusKey = DetailsMenuKeys.FAVOURITE,
     )
 }
 
@@ -158,11 +176,10 @@ internal fun EpisodeOptionsPopup(
         vm = vm, toast = toast, onDismiss = onDismiss, onPlayFullscreen = onPlayFullscreen,
         onDetails = onDetails, onDeleteSubs = onDeleteSubs,
     )
-    VodOptionsMenu(
+    MonoVodOptionsMenu(
         title = stringResource(R.string.content_episode_numbered, localizedInteger(ep.episodeNumber, grouping = false), epTitle),
         subtitle = series.name + sep + seasonLabel,
         posterUrl = stillUrl,
-        x = 1290f,
         menu = ContentMenu.EPISODE,
         actions = actions,
         disabled = setOfNotNull(
@@ -170,9 +187,8 @@ internal fun EpisodeOptionsPopup(
             DetailsMenuKeys.DELETE_SUBTITLES.takeIf { subs.isEmpty() },
         ),
         onDismiss = onDismiss,
-        top = 250.mpx,
-        artWidth = 112.mpx,
-        artHeight = 63.mpx,
+        artWidth = 72.dp,
+        artHeight = 40.dp,
         firstFocusKey = DOWNLOAD_ACTION,
     )
 }
@@ -236,21 +252,43 @@ internal fun SeriesOrderPopup(
     onDismiss: () -> Unit,
 ) {
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-    val locale = androidx.compose.ui.text.intl.Locale.current.platformLocale
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        runCatching { focus.requestFocus() }
+    }
+    val locale = LocalConfiguration.current.locales[0]
     val choices = listOf(stringResource(R.string.content_oldest_first), stringResource(R.string.content_newest_first))
-    GuideMenuHost(x = 1380f, top = 330.mpx, width = 480.mpx, onDismiss = onDismiss) {
-        StageMenuHeader(stringResource(R.string.content_episode_order), stringResource(R.string.content_episode_order_hint))
-        StageGroupLabel(stringResource(R.string.content_seasons).uppercase(locale))
-        StageMenuChoice(choices, if (seriesOrder.seasonsDescending) 1 else 0, { onSetOrder(it == 1, seriesOrder.episodesDescending) })
-        StageGroupLabel(stringResource(R.string.content_episodes).uppercase(locale))
-        StageMenuChoice(choices, if (seriesOrder.episodesDescending) 1 else 0, { onSetOrder(seriesOrder.seasonsDescending, it == 1) }, focusRequester = focus)
-        StageGroupLabel(stringResource(R.string.content_menu_group_show).uppercase(locale))
-        StageMenuItem(
-            text = stringResource(R.string.content_hide_watched_episodes),
-            icon = OwnTVIcon.EYE_OFF,
-            value = stringResource(if (hideWatched) R.string.common_on else R.string.common_off),
-            onClick = onToggleHideWatched,
-        )
+    BackHandler { onDismiss() }
+    OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true, stageScaled = false) {
+        MonoShellTheme {
+            val colors = MonoThemeTokens.colors
+            val spacing = MonoThemeTokens.spacing
+            Box(
+                Modifier.fillMaxSize().background(colors.scrim).longPressMenuGuard(),
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                MonoMenuPanel(
+                    Modifier
+                        .padding(end = spacing.tvSafeHorizontal, top = spacing.tvSafeVertical, bottom = spacing.tvSafeVertical)
+                        .width(340.dp)
+                        .verticalScroll(rememberScrollState())
+                        .trapAllFocusExit()
+                        .focusGroup(),
+                ) {
+                    MonoMenuHeader(stringResource(R.string.content_episode_order), stringResource(R.string.content_episode_order_hint))
+                    MonoMenuGroupLabel(stringResource(R.string.content_seasons).uppercase(locale))
+                    MonoMenuChoiceRow(choices, if (seriesOrder.seasonsDescending) 1 else 0, { onSetOrder(it == 1, seriesOrder.episodesDescending) })
+                    MonoMenuGroupLabel(stringResource(R.string.content_episodes).uppercase(locale))
+                    MonoMenuChoiceRow(choices, if (seriesOrder.episodesDescending) 1 else 0, { onSetOrder(seriesOrder.seasonsDescending, it == 1) }, focusRequester = focus)
+                    MonoMenuGroupLabel(stringResource(R.string.content_menu_group_show).uppercase(locale))
+                    MonoMenuItem(
+                        text = stringResource(R.string.content_hide_watched_episodes),
+                        icon = OwnTVIcon.EYE_OFF,
+                        value = stringResource(if (hideWatched) R.string.common_on else R.string.common_off),
+                        onClick = onToggleHideWatched,
+                    )
+                }
+            }
+        }
     }
 }

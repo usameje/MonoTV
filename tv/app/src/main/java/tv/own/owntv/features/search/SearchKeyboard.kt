@@ -162,14 +162,14 @@ private fun MonoKeyCap(
     Box(
         modifier
             .heightIn(min = KEY_MIN_HEIGHT)
-            .background(if (focused) colors.onBackground else colors.surface, MonoThemeTokens.shapes.small)
+            .background(if (focused) colors.focusFill else colors.surface, MonoThemeTokens.shapes.small)
             .clickable(interaction, null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         MonoText(
             text = label,
             style = MonoThemeTokens.typography.button,
-            color = if (focused) colors.background else colors.onBackground,
+            color = if (focused) colors.onFocus else colors.onBackground,
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -188,13 +188,13 @@ private fun MonoActionKey(
     val spacing = MonoThemeTokens.spacing
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val contentColor = if (focused) colors.background else colors.onBackground
+    val contentColor = if (focused) colors.onFocus else colors.onBackground
     val (icon, label) = actionContent(action, layout)
 
     Box(
         modifier
             .heightIn(min = KEY_MIN_HEIGHT)
-            .background(if (focused) colors.onBackground else colors.surfaceVariant, MonoThemeTokens.shapes.small)
+            .background(if (focused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.small)
             .clickable(interaction, null, onClick = onClick)
             .padding(horizontal = spacing.sm),
         contentAlignment = Alignment.Center,

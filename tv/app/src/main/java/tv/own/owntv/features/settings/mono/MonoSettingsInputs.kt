@@ -87,12 +87,12 @@ internal fun MonoFieldRow(
     val stop = rememberFieldEditEffect(editing, fieldFocus, rowFocus, bring, onDone) { editing = false }
     PublishFieldHelp(panel, help, focused || editing, password, shown, submitHint, backLabel)
     val rowBg = when {
-        focused && !editing -> colors.onBackground
+        focused && !editing -> colors.focusFill
         editing -> colors.surfaceVariant
         else -> colors.surface
     }
-    val fg = if (focused && !editing) colors.background else colors.onBackground
-    val muted = if (focused && !editing) colors.background.copy(alpha = 0.78f) else colors.onSurfaceMuted
+    val fg = if (focused && !editing) colors.onFocus else colors.onBackground
+    val muted = if (focused && !editing) colors.onFocusMuted else colors.onSurfaceMuted
     val border = if (editing) Modifier.border(2.dp, colors.accent, shapes.card) else Modifier
 
     Row(
@@ -250,7 +250,7 @@ private fun MonoFieldTrailing(
         MonoText(
             stringResource(R.string.common_edit),
             style = MonoThemeTokens.typography.label,
-            color = MonoThemeTokens.colors.background,
+            color = MonoThemeTokens.colors.onFocus,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -279,12 +279,12 @@ internal fun MonoSettingsSearchField(
     val bring = remember { BringIntoViewRequester() }
     SearchFieldEditEffects(editing, fieldFocus, bring, onEditingChange)
     val bg = when {
-        pillFocused && !editing -> colors.onBackground
+        pillFocused && !editing -> colors.focusFill
         editing -> colors.surfaceVariant
         else -> colors.surface
     }
-    val fg = if (pillFocused && !editing) colors.background else colors.onBackground
-    val muted = if (pillFocused && !editing) colors.background.copy(alpha = 0.78f) else colors.onSurfaceMuted
+    val fg = if (pillFocused && !editing) colors.onFocus else colors.onBackground
+    val muted = if (pillFocused && !editing) colors.onFocusMuted else colors.onSurfaceMuted
     val border = if (editing) Modifier.border(2.dp, colors.accent, shapes.pill) else Modifier
     Row(
         modifier

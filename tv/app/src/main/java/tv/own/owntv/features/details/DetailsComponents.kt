@@ -2,6 +2,7 @@ package tv.own.owntv.features.details
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -279,12 +280,12 @@ internal fun DetailsActionButton(
     val typography = MonoThemeTokens.typography
     val pillHeight = with(LocalDensity.current) { typography.button.lineHeight.toDp() } + spacing.sm * 2
     val fg = when {
-        focused -> colors.background
+        focused -> colors.onFocus
         primary -> colors.onAccent
         else -> colors.onBackground
     }
     val bg = when {
-        focused -> colors.onBackground
+        focused -> colors.focusFill
         primary -> colors.accent
         else -> colors.surfaceVariant
     }
@@ -376,7 +377,8 @@ internal fun DetailsOverviewDialog(title: String, plot: String, onDismiss: () ->
                     Modifier
                         .widthIn(max = 640.dp)
                         .heightIn(max = 520.dp)
-                        .background(colors.surface, MonoThemeTokens.shapes.sheet)
+                        .background(colors.popupSurface, MonoThemeTokens.shapes.sheet)
+                        .border(1.dp, colors.popupBorder, MonoThemeTokens.shapes.sheet)
                         .padding(spacing.xl),
                     verticalArrangement = Arrangement.spacedBy(spacing.md),
                 ) {

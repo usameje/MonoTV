@@ -354,11 +354,11 @@ private fun MonoRailSearchButton(onClick: () -> Unit) {
     val shapes = MonoThemeTokens.shapes
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val fg = if (focused) colors.background else colors.onSurfaceMuted
+    val fg = if (focused) colors.onFocus else colors.onSurfaceMuted
     Row(
         Modifier
             .fillMaxWidth()
-            .background(if (focused) colors.onBackground else colors.surfaceVariant, shapes.pill)
+            .background(if (focused) colors.focusFill else colors.surfaceVariant, shapes.pill)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = spacing.md, vertical = spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
@@ -382,17 +382,17 @@ private fun MonoRailGroupRow(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val bg = when {
-        focused -> colors.onBackground
+        focused -> colors.focusFill
         selected -> colors.surfaceVariant
         else -> Color.Transparent
     }
-    val fg = if (focused) colors.background else colors.onBackground
+    val fg = if (focused) colors.onFocus else colors.onBackground
     val iconColor = when {
-        focused -> colors.background
+        focused -> colors.onFocus
         selected -> colors.accent
         else -> colors.onSurfaceMuted
     }
-    val countColor = if (focused) colors.background.copy(alpha = 0.78f) else colors.onSurfaceMuted
+    val countColor = if (focused) colors.onFocusMuted else colors.onSurfaceMuted
     Row(
         modifier
             .fillMaxWidth()

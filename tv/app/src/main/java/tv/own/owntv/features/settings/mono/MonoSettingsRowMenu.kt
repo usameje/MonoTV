@@ -2,6 +2,7 @@ package tv.own.owntv.features.settings.mono
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -62,7 +63,8 @@ internal fun MonoSettingsRowMenu(
                 Column(
                     Modifier
                         .width(320.dp)
-                        .background(colors.surface, MonoThemeTokens.shapes.sheet)
+                        .background(colors.popupSurface, MonoThemeTokens.shapes.sheet)
+                        .border(1.dp, colors.popupBorder, MonoThemeTokens.shapes.sheet)
                         .trapAllFocusExit()
                         .focusGroup()
                         .padding(spacing.lg),
@@ -113,12 +115,12 @@ private fun MonoRowMenuItem(
     val spacing = MonoThemeTokens.spacing
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val fg = if (focused) colors.background else colors.onBackground
-    val iconColor = if (focused) colors.background else colors.accent
+    val fg = if (focused) colors.onFocus else colors.onBackground
+    val iconColor = if (focused) colors.onFocus else colors.accent
     Row(
         modifier
             .fillMaxWidth()
-            .background(if (focused) colors.onBackground else colors.surfaceVariant, MonoThemeTokens.shapes.medium)
+            .background(if (focused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.medium)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = spacing.md, vertical = spacing.md),
         horizontalArrangement = Arrangement.spacedBy(spacing.md),

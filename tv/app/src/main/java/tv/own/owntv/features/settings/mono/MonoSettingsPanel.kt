@@ -246,12 +246,12 @@ private fun MonoPanelChoiceRow(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val bg = when {
-        focused -> colors.onBackground
+        focused -> colors.focusFill
         selected -> colors.surfaceVariant
         else -> Color.Transparent
     }
-    val fg = if (focused) colors.background else colors.onBackground
-    val muted = if (focused) colors.background.copy(alpha = 0.78f) else colors.onSurfaceMuted
+    val fg = if (focused) colors.onFocus else colors.onBackground
+    val muted = if (focused) colors.onFocusMuted else colors.onSurfaceMuted
     Row(
         modifier
             .fillMaxWidth()
@@ -262,13 +262,20 @@ private fun MonoPanelChoiceRow(
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MonoRadio(selected, focused)
+        MonoRadio(selected, onFocusSurface = focused)
         Column(Modifier.weight(1f, fill = false)) {
             MonoText(label.westernDigits(), style = MonoThemeTokens.typography.label, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (!description.isNullOrBlank()) {
                 MonoText(description, style = MonoThemeTokens.typography.meta, color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            if (preview != null) Box(Modifier.padding(top = spacing.xs)) { preview() }
+            if (preview != null) {
+                Box(
+                    Modifier
+                        .padding(top = spacing.xs)
+                        .background(if (focused) colors.surface else Color.Transparent, shapes.small)
+                        .padding(spacing.xs),
+                ) { preview() }
+            }
         }
         if (recommended) MonoTag(stringResource(R.string.settings_panel_recommended), accentTint = true, focused = focused)
     }
@@ -310,14 +317,14 @@ private fun MonoStepperBox(value: String, focus: FocusRequester, onDone: () -> U
     val shapes = MonoThemeTokens.shapes
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val fg = if (focused) colors.background else colors.accent
-    val iconColor = if (focused) colors.background.copy(alpha = 0.78f) else colors.onSurfaceMuted
+    val fg = if (focused) colors.onFocus else colors.accent
+    val iconColor = if (focused) colors.onFocusMuted else colors.onSurfaceMuted
     Row(
         Modifier
             .fillMaxWidth()
             .height(56.dp)
             .focusRequester(focus)
-            .background(if (focused) colors.onBackground else colors.surfaceVariant, shapes.card)
+            .background(if (focused) colors.focusFill else colors.surfaceVariant, shapes.card)
             .onPreviewKeyEvent { e ->
                 val d = when (e.key) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> 0 }
                 if (d != 0 && e.type == KeyEventType.KeyDown) onStep(d)
@@ -357,7 +364,7 @@ internal fun MonoPanelSwitches(items: List<Triple<String, Boolean, () -> Unit>>,
                     .fillMaxWidth()
                     .heightIn(min = 44.dp)
                     .then(if (i == 0) Modifier.focusRequester(first) else Modifier)
-                    .background(if (focused) colors.onBackground else colors.surfaceVariant, shapes.medium)
+                    .background(if (focused) colors.focusFill else colors.surfaceVariant, shapes.medium)
                     .combinedClickable(interactionSource = interaction, indication = null, onClick = toggle)
                     .padding(horizontal = spacing.md, vertical = spacing.sm),
                 horizontalArrangement = Arrangement.spacedBy(spacing.md),
@@ -366,12 +373,12 @@ internal fun MonoPanelSwitches(items: List<Triple<String, Boolean, () -> Unit>>,
                 MonoText(
                     label,
                     style = MonoThemeTokens.typography.label,
-                    color = if (focused) colors.background else colors.onBackground,
+                    color = if (focused) colors.onFocus else colors.onBackground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                MonoToggle(on, focused)
+                MonoToggle(on, onFocusSurface = focused)
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = spacing.sm), horizontalArrangement = Arrangement.End) {

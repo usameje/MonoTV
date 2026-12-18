@@ -168,10 +168,10 @@ private fun RecentSearchChip(term: String, onClick: () -> Unit) {
     val spacing = MonoThemeTokens.spacing
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val fg = if (focused) colors.background else colors.onBackground
+    val fg = if (focused) colors.onFocus else colors.onBackground
     Row(
         modifier = Modifier
-            .background(if (focused) colors.onBackground else colors.surfaceVariant, MonoThemeTokens.shapes.pill)
+            .background(if (focused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.pill)
             .clickable(interaction, null, onClick = onClick)
             .padding(horizontal = spacing.lg, vertical = spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(spacing.xs),

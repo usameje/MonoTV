@@ -28,7 +28,6 @@ import tv.own.owntv.features.shell.components.MediaDetailsUi
 import tv.own.owntv.features.shell.components.VodGroupDetails
 import tv.own.owntv.features.shell.components.VodGroupLibrary
 import tv.own.owntv.features.shell.components.VodGroupWatch
-import tv.own.owntv.features.shell.components.VodOptionsMenu
 import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.features.subtitles.SubtitleDeletePopup
 import tv.own.owntv.ui.components.InAppToastState
@@ -36,6 +35,7 @@ import tv.own.owntv.ui.components.MenuAction
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.SetTmdbNameDialog
 import tv.own.owntv.ui.components.TrailerPlayerScreen
+import tv.own.owntv.ui.components.mono.MonoVodOptionsMenu
 import tv.own.owntv.ui.shared.format.westernDigits
 
 internal data class MovieOverlayState(
@@ -229,11 +229,10 @@ private fun MovieOptionsPopup(
         onSetTmdbName = onSetTmdbName,
         onDeleteSubs = onDeleteSubs,
     )
-    VodOptionsMenu(
+    MonoVodOptionsMenu(
         title = displayTitle,
         subtitle = listOfNotNull(year, categoryName).joinToString(sep).ifBlank { null },
         posterUrl = posterUrl,
-        x = 1300f,
         menu = ContentMenu.MOVIE,
         actions = actions,
         disabled = setOfNotNull(
@@ -243,6 +242,7 @@ private fun MovieOptionsPopup(
             DetailsMenuKeys.DELETE_SUBTITLES.takeIf { subs.isEmpty() },
         ),
         onDismiss = onDismiss,
+        firstFocusKey = DetailsMenuKeys.FAVOURITE,
     )
 }
 

@@ -3,6 +3,7 @@ package tv.own.owntv.features.settings.mono
 import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -58,23 +59,31 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 private const val LONG_CLICK_GUARD_MS = 800L
 
 @Composable
-internal fun MonoToggle(on: Boolean, focused: Boolean = false) {
+internal fun MonoToggle(on: Boolean, onFocusSurface: Boolean = false) {
     val colors = MonoThemeTokens.colors
     val shapes = MonoThemeTokens.shapes
     val track = when {
+        onFocusSurface && on -> colors.onFocus
+        onFocusSurface -> colors.onFocus.copy(alpha = 0.24f)
         on -> colors.accent
-        focused -> colors.background.copy(alpha = 0.28f)
         else -> colors.surfaceVariant
     }
     val thumb = when {
+        onFocusSurface && on -> colors.focusFill
+        onFocusSurface -> colors.onFocus
         on -> colors.onAccent
-        focused -> colors.background
         else -> colors.onSurfaceMuted
+    }
+    val rim = if (onFocusSurface && !on) {
+        Modifier.border(1.dp, colors.onFocus.copy(alpha = 0.5f), shapes.pill)
+    } else {
+        Modifier
     }
     Box(
         Modifier
             .size(width = 42.dp, height = 24.dp)
             .clip(shapes.pill)
+            .then(rim)
             .background(track, shapes.pill)
             .padding(3.dp),
         contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart,
@@ -84,18 +93,20 @@ internal fun MonoToggle(on: Boolean, focused: Boolean = false) {
 }
 
 @Composable
-internal fun MonoRadio(on: Boolean, focused: Boolean = false) {
+internal fun MonoRadio(on: Boolean, onFocusSurface: Boolean = false) {
     val colors = MonoThemeTokens.colors
     val ringColor = when {
+        onFocusSurface && on -> colors.onFocus
+        onFocusSurface -> colors.onFocusMuted
         on -> colors.accent
-        focused -> colors.background.copy(alpha = 0.7f)
         else -> colors.onSurfaceMuted
     }
+    val dotColor = if (onFocusSurface) colors.onFocus else colors.accent
     Canvas(Modifier.size(18.dp)) {
         val radius = size.minDimension / 2f
         val stroke = 2.dp.toPx()
         drawCircle(color = ringColor, radius = radius - stroke / 2f, style = Stroke(stroke))
-        if (on) drawCircle(color = colors.accent, radius = radius * 0.45f)
+        if (on) drawCircle(color = dotColor, radius = radius * 0.45f)
     }
 }
 
@@ -110,12 +121,12 @@ internal fun MonoTag(
     val shapes = MonoThemeTokens.shapes
     val spacing = MonoThemeTokens.spacing
     val bg = when {
-        focused -> colors.background.copy(alpha = 0.16f)
+        focused -> colors.onFocus.copy(alpha = 0.14f)
         accentTint -> colors.accent.copy(alpha = 0.18f)
         else -> colors.surfaceVariant
     }
     val fg = when {
-        focused -> colors.background
+        focused -> colors.onFocus
         accentTint -> colors.accent
         else -> colors.onSurfaceMuted
     }
@@ -161,7 +172,7 @@ internal fun MonoSettingRow(
     val focused by interaction.collectIsFocusedAsState()
     val editingHere = panel?.editor != null && panel.opener === self
     val bg = when {
-        focused -> colors.onBackground
+        focused -> colors.focusFill
         marked || keepPanel || editingHere -> colors.surfaceVariant
         else -> colors.surface
     }
@@ -207,9 +218,9 @@ private fun MonoSettingRowBody(
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    val iconTint = if (focused) colors.background else colors.onSurfaceMuted
-    val titleColor = if (focused) colors.background else colors.onBackground
-    val descColor = if (focused) colors.background.copy(alpha = 0.78f) else colors.onSurfaceMuted
+    val iconTint = if (focused) colors.onFocus else colors.onSurfaceMuted
+    val titleColor = if (focused) colors.onFocus else colors.onBackground
+    val descColor = if (focused) colors.onFocusMuted else colors.onSurfaceMuted
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(spacing.md), verticalAlignment = Alignment.CenterVertically) {
         OwnTVIcon(icon, iconTint, Modifier.size(20.dp))
         Column(Modifier.weight(1f)) {
@@ -222,7 +233,7 @@ private fun MonoSettingRowBody(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                if (pinned) Box(Modifier.size(6.dp).background(if (focused) colors.background else colors.accent, CircleShape))
+                if (pinned) Box(Modifier.size(6.dp).background(if (focused) colors.onFocus else colors.accent, CircleShape))
             }
             if (!desc.isNullOrBlank()) {
                 MonoText(
@@ -259,9 +270,9 @@ private fun MonoSettingValueView(value: SettingValue, focused: Boolean) {
     val spacing = MonoThemeTokens.spacing
     val shapes = MonoThemeTokens.shapes
     val type = MonoThemeTokens.typography
-    val accentOrBg = if (focused) colors.background else colors.accent
-    val mutedOrBg = if (focused) colors.background.copy(alpha = 0.78f) else colors.onSurfaceMuted
-    val textOrBg = if (focused) colors.background else colors.onBackground
+    val accentOrBg = if (focused) colors.onFocus else colors.accent
+    val mutedOrBg = if (focused) colors.onFocusMuted else colors.onSurfaceMuted
+    val textOrBg = if (focused) colors.onFocus else colors.onBackground
 
     Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalAlignment = Alignment.CenterVertically) {
         when (value) {
@@ -290,11 +301,13 @@ private fun MonoSettingValueView(value: SettingValue, focused: Boolean) {
             }
             is SettingValue.Action -> MonoText(value.text.westernDigits(), style = type.label, color = textOrBg, maxLines = 1, overflow = TextOverflow.Ellipsis)
             is SettingValue.Custom -> {
-                // Fixed padding keeps layout identical on focus while isolating legacy Stage colors.
-                Box(
+                // Fixed padding keeps layout identical on focus while isolating legacy/custom colors.
+                Row(
                     Modifier
                         .background(if (focused) colors.background else Color.Transparent, shapes.small)
                         .padding(horizontal = spacing.sm, vertical = spacing.xs),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) { value.content() }
             }
         }
@@ -306,7 +319,7 @@ private fun MonoSegmentedDisplay(options: List<String>, selected: Int, focused: 
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val shapes = MonoThemeTokens.shapes
-    val container = if (focused) colors.background.copy(alpha = 0.14f) else colors.surfaceVariant
+    val container = if (focused) colors.onFocus.copy(alpha = 0.14f) else colors.surfaceVariant
     Row(
         Modifier.background(container, shapes.small).padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -314,14 +327,14 @@ private fun MonoSegmentedDisplay(options: List<String>, selected: Int, focused: 
         options.forEachIndexed { index, label ->
             val active = index == selected
             val pillBg = when {
-                active && focused -> colors.background
+                active && focused -> colors.onFocus
                 active -> colors.surface
                 else -> Color.Transparent
             }
             val fg = when {
-                active && focused -> colors.onBackground
+                active && focused -> colors.focusFill
                 active -> colors.onBackground
-                focused -> colors.background.copy(alpha = 0.78f)
+                focused -> colors.onFocusMuted
                 else -> colors.onSurfaceMuted
             }
             Box(
@@ -382,14 +395,14 @@ internal fun MonoSearchResultRow(icon: OwnTVIcon, path: String, title: String, v
         Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .background(if (focused) colors.onBackground else colors.surface, shapes.card)
+            .background(if (focused) colors.focusFill else colors.surface, shapes.card)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = spacing.lg, vertical = spacing.md),
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val fg = if (focused) colors.background else colors.onBackground
-        val muted = if (focused) colors.background.copy(alpha = 0.78f) else colors.onSurfaceMuted
+        val fg = if (focused) colors.onFocus else colors.onBackground
+        val muted = if (focused) colors.onFocusMuted else colors.onSurfaceMuted
         OwnTVIcon(icon, muted, Modifier.size(20.dp))
         Column(Modifier.weight(1f)) {
             MonoText(path, style = MonoThemeTokens.typography.meta, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -415,12 +428,12 @@ internal fun MonoActionColumn(actions: List<StageAction>, back: FocusRequester?,
             val interaction = remember { MutableInteractionSource() }
             val focused by interaction.collectIsFocusedAsState()
             val fg = when {
-                focused -> colors.background
+                focused -> colors.onFocus
                 act.danger -> colors.error
                 else -> colors.onBackground
             }
             val iconTint = when {
-                focused -> colors.background
+                focused -> colors.onFocus
                 act.danger -> colors.error
                 else -> colors.accent
             }
@@ -436,7 +449,7 @@ internal fun MonoActionColumn(actions: List<StageAction>, back: FocusRequester?,
                             true
                         } else false
                     }
-                    .background(if (focused) colors.onBackground else colors.surfaceVariant, shapes.pill)
+                    .background(if (focused) colors.focusFill else colors.surfaceVariant, shapes.pill)
                     .combinedClickable(
                         interactionSource = interaction,
                         indication = null,

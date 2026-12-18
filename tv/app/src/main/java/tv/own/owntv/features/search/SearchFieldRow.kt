@@ -125,11 +125,11 @@ private fun MonoSearchField(
 
     val fill = when {
         editing -> colors.surface
-        pillFocused -> colors.onBackground
+        pillFocused -> colors.focusFill
         else -> colors.surfaceVariant
     }
-    val contentColor = if (pillFocused && !editing) colors.background else colors.onBackground
-    val secondaryColor = if (pillFocused && !editing) colors.background else colors.onSurfaceMuted
+    val contentColor = if (pillFocused && !editing) colors.onFocus else colors.onBackground
+    val secondaryColor = if (pillFocused && !editing) colors.onFocusMuted else colors.onSurfaceMuted
     val finishEdit = { editing = false; keyboard?.hide(); runCatching { pillFocus.requestFocus() }; Unit }
     Row(
         modifier
@@ -270,7 +270,7 @@ private fun VoiceSearchButton(onQuery: (String) -> Unit, modifier: Modifier = Mo
     Box(
         modifier
             .size(FIELD_MIN_HEIGHT)
-            .background(if (focused) colors.onBackground else colors.surfaceVariant, MonoThemeTokens.shapes.pill)
+            .background(if (focused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.pill)
             .semantics { contentDescription = label }
             .clickable(interaction, null) {
                 try {
@@ -283,7 +283,7 @@ private fun VoiceSearchButton(onQuery: (String) -> Unit, modifier: Modifier = Mo
     ) {
         OwnTVIcon(
             OwnTVIcon.MIC,
-            if (focused) colors.background else colors.onBackground,
+            if (focused) colors.onFocus else colors.onBackground,
             Modifier.size(ICON_SIZE),
         )
     }

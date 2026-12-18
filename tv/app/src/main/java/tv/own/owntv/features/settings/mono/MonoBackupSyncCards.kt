@@ -124,11 +124,11 @@ private fun MonoRowActionPill(text: String, icon: OwnTVIcon, onClick: () -> Unit
     val spacing = MonoThemeTokens.spacing
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val fg = if (focused) colors.background else colors.onBackground
+    val fg = if (focused) colors.onFocus else colors.onBackground
     Row(
         Modifier
             .height(38.dp)
-            .background(if (focused) colors.onBackground else colors.surface, shapes.pill)
+            .background(if (focused) colors.focusFill else colors.surface, shapes.pill)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = spacing.md),
         horizontalArrangement = Arrangement.spacedBy(spacing.xs),
@@ -152,9 +152,9 @@ internal fun MonoActionPill(
     val spacing = MonoThemeTokens.spacing
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val bg = if (focused) colors.onBackground else colors.surfaceVariant
+    val bg = if (focused) colors.focusFill else colors.surfaceVariant
     val fg = when {
-        focused -> colors.background
+        focused -> colors.onFocus
         danger -> colors.error
         else -> colors.onBackground
     }

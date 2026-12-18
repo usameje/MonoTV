@@ -330,13 +330,14 @@ private fun MonoMoreNavItem(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val bg = when {
-        focused -> colors.onBackground
+        focused -> colors.focusFill
         selected -> colors.surfaceVariant
         else -> Color.Transparent
     }
-    val fg = if (focused) colors.background else colors.onBackground
+    val fg = if (focused) colors.onFocus else colors.onBackground
     val valueColor = when {
-        focused -> colors.background
+        focused && warn -> colors.onFocus
+        focused -> colors.onFocusMuted
         warn -> colors.error
         else -> colors.onSurfaceMuted
     }
@@ -350,7 +351,7 @@ private fun MonoMoreNavItem(
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OwnTVIcon(icon, if (focused) colors.background else colors.onSurfaceMuted, Modifier.size(16.dp))
+        OwnTVIcon(icon, if (focused) colors.onFocus else colors.onSurfaceMuted, Modifier.size(16.dp))
         MonoText(label, style = MonoThemeTokens.typography.label, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (!value.isNullOrBlank()) {
             MonoText(value, style = MonoThemeTokens.typography.meta, color = valueColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -426,12 +427,12 @@ private fun MonoMoreProfileHeader(
         Box(
             Modifier
                 .height(34.dp)
-                .background(if (switchFocused) colors.onBackground else colors.surfaceVariant, MonoThemeTokens.shapes.pill)
+                .background(if (switchFocused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.pill)
                 .combinedClickable(interactionSource = switchInteraction, indication = null, onClick = onSwitch)
                 .padding(horizontal = spacing.md),
             contentAlignment = Alignment.Center,
         ) {
-            MonoText(stringResource(R.string.more_profile_switch), style = MonoThemeTokens.typography.button, color = if (switchFocused) colors.background else colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            MonoText(stringResource(R.string.more_profile_switch), style = MonoThemeTokens.typography.button, color = if (switchFocused) colors.onFocus else colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

@@ -173,7 +173,7 @@ internal fun EpisodeListCard(
         modifier
             .fillMaxWidth()
             .zIndex(if (focused) 1f else 0f)
-            .background(colors.surface, shapes.card)
+            .background(if (focused) colors.surfaceVariant else colors.surface, shapes.card)
             .monoFocusBorder(focused, shapes.card, colors.accent)
             .combinedClickable(
                 interactionSource = interaction,
