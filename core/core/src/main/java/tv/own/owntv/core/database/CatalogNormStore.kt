@@ -10,6 +10,7 @@ import tv.own.owntv.core.catalog.NormRebuildStore
 import tv.own.owntv.core.catalog.NormRow
 import tv.own.owntv.core.catalog.NormTable
 import tv.own.owntv.core.catalog.NormUpdate
+import tv.own.owntv.core.metadata.ColonPrefixDetector
 
 /**
  * The database side of [tv.own.owntv.core.catalog.CatalogNormRebuilder].
@@ -25,7 +26,7 @@ class CatalogNormStore(private val db: OwnTVDatabase) : NormRebuildStore {
     override suspend fun nextBatch(table: NormTable, afterId: Long, version: Int, limit: Int): List<NormRow> =
         db.useReaderConnection { connection ->
             connection.usePrepared(
-                "SELECT id, name, year, canonicalTitle, titleSignature, parsedYear, providerLanguage, " +
+                "SELECT id, sourceId, name, year, canonicalTitle, titleSignature, parsedYear, providerLanguage, " +
                     "qualityRank, advertisedCapabilities, matchKey, audioKind, subtitleLang FROM `${table.sqlName}` " +
                     "WHERE id > ? AND normVersion < ? ORDER BY id LIMIT ?",
             ) { s ->
@@ -37,17 +38,18 @@ class CatalogNormStore(private val db: OwnTVDatabase) : NormRebuildStore {
                         add(
                             NormRow(
                                 id = s.getLong(0),
-                                name = s.getText(1),
-                                year = s.intOrNull(2),
-                                canonicalTitle = s.getText(3),
-                                titleSignature = s.getText(4),
-                                parsedYear = s.intOrNull(5),
-                                providerLanguage = if (s.isNull(6)) null else s.getText(6),
-                                qualityRank = s.getLong(7).toInt(),
-                                advertisedCapabilities = if (s.isNull(8)) null else s.getText(8),
-                                matchKey = if (s.isNull(9)) null else s.getText(9),
-                                audioKind = if (s.isNull(10)) null else s.getText(10),
-                                subtitleLang = if (s.isNull(11)) null else s.getText(11),
+                                sourceId = s.getLong(1),
+                                name = s.getText(2),
+                                year = s.intOrNull(3),
+                                canonicalTitle = s.getText(4),
+                                titleSignature = s.getText(5),
+                                parsedYear = s.intOrNull(6),
+                                providerLanguage = if (s.isNull(7)) null else s.getText(7),
+                                qualityRank = s.getLong(8).toInt(),
+                                advertisedCapabilities = if (s.isNull(9)) null else s.getText(9),
+                                matchKey = if (s.isNull(10)) null else s.getText(10),
+                                audioKind = if (s.isNull(11)) null else s.getText(11),
+                                subtitleLang = if (s.isNull(12)) null else s.getText(12),
                             ),
                         )
                     }
@@ -107,6 +109,39 @@ class CatalogNormStore(private val db: OwnTVDatabase) : NormRebuildStore {
                 s.bindLong(1, version.toLong())
                 s.step()
             }
+        }
+    }
+
+    override suspend fun detectColonPrefixes(sourceId: Long): Set<String> = db.useReaderConnection { connection ->
+        val acc = ColonPrefixDetector.Accumulator()
+        for (table in NormTable.entries) {
+            connection.usePrepared("SELECT name FROM `${table.sqlName}` WHERE sourceId = ?") { s ->
+                s.bindLong(1, sourceId)
+                while (s.step()) acc.add(s.getText(0))
+            }
+        }
+        acc.detect()
+    }
+
+    override suspend fun markColonRowsStale(sourceId: Long): Int = db.useWriterConnection { connection ->
+        connection.immediateTransaction {
+            var total = 0
+            for (table in NormTable.entries) {
+                val t = table.sqlName
+                val triggers = updateTriggers(this, t)
+                triggers.forEach { execSQL("DROP TRIGGER IF EXISTS `${it.first}`") }
+                usePrepared(
+                    "UPDATE `$t` SET normVersion = 0 WHERE sourceId = ? AND normVersion != 0 AND instr(name, ':') > 0",
+                ) { s ->
+                    s.bindLong(1, sourceId)
+                    s.step()
+                }
+                usePrepared("SELECT changes()") { s ->
+                    if (s.step()) total += s.getLong(0).toInt()
+                }
+                triggers.forEach { execSQL(it.second) }
+            }
+            total
         }
     }
 

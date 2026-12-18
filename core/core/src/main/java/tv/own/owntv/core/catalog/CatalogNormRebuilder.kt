@@ -16,6 +16,7 @@ data class NormRow(
     val matchKey: String? = null,
     val audioKind: String? = null,
     val subtitleLang: String? = null,
+    val sourceId: Long = 0L,
 )
 
 /** New derived fields for one row. */
@@ -47,6 +48,12 @@ interface NormRebuildStore {
 
     /** True while any movie or series row has `normVersion < version`. */
     suspend fun hasStale(version: Int): Boolean
+
+    /** Streams a playlist's raw VOD/series titles to detect recurring colon prefixes. */
+    suspend fun detectColonPrefixes(sourceId: Long): Set<String> = emptySet()
+
+    /** Marks rows of [sourceId] containing `:` as stale (`normVersion = 0`), returning updated row count. */
+    suspend fun markColonRowsStale(sourceId: Long): Int = 0
 }
 
 sealed interface NormRebuildOutcome {
@@ -76,11 +83,13 @@ class CatalogNormRebuilder(
     private val version: Int = ProviderCatalogMetadataParser.NORM_VERSION,
     private val batchSize: Int = BATCH_SIZE,
     private val pauseMs: Long = PAUSE_MS,
-    private val parse: (String, Int?) -> ProviderCatalogMetadata = ProviderCatalogMetadataParser::parse,
+    private val parse: (String, Int?, Set<String>) -> ProviderCatalogMetadata = ProviderCatalogMetadataParser::parse,
+    private val prefixStore: ColonPrefixStore? = null,
 ) {
     suspend fun run(shouldPause: () -> Boolean): NormRebuildOutcome {
         var changed = 0
         var stamped = 0
+        val sourcePrefixes = HashMap<Long, Set<String>>()
         for (table in NormTable.entries) {
             var afterId = 0L
             while (true) {
@@ -90,7 +99,8 @@ class CatalogNormRebuilder(
                 val updates = ArrayList<NormUpdate>()
                 val unchanged = ArrayList<Long>()
                 for (row in rows) {
-                    val derived = parse(row.name, row.year)
+                    val prefixes = prefixesFor(row.sourceId, sourcePrefixes)
+                    val derived = parse(row.name, row.year, prefixes)
                     if (derived.sameAs(row)) unchanged.add(row.id) else updates.add(derived.toUpdate(row.id))
                 }
                 store.write(table, updates, unchanged, version)
@@ -101,6 +111,14 @@ class CatalogNormRebuilder(
             }
         }
         return NormRebuildOutcome.Complete(changed, stamped)
+    }
+
+    private suspend fun prefixesFor(sourceId: Long, cache: MutableMap<Long, Set<String>>): Set<String> {
+        cache[sourceId]?.let { return it }
+        val detected = store.detectColonPrefixes(sourceId)
+        prefixStore?.set(sourceId, detected)
+        cache[sourceId] = detected
+        return detected
     }
 
     private fun ProviderCatalogMetadata.sameAs(row: NormRow) =
