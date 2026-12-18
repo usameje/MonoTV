@@ -3,4 +3,15 @@
     <string name="details_more_like_this">أعمال مشابهة</string>
     <string name="details_read_more">المزيد</string>
     <string name="details_close">إغلاق</string>
+
+    <!-- Search -->
+    <string name="search_keyboard_space">مسافة</string>
+    <string name="search_keyboard_delete">حذف</string>
+    <string name="search_keyboard_arabic">عربي</string>
+    <string name="search_keyboard_english">EN</string>
+    <string name="search_filter_all">الكل</string>
+    <string name="search_filter_with_count">%1$s · %2$s</string>
+    <string name="search_programmes_on_now">البرامج المعروضة الآن</string>
+    <string name="search_section_heading_with_count">%1$s · %2$s</string>
+    <string name="search_edit_field_cd">تعديل نص البحث</string>
 </resources>

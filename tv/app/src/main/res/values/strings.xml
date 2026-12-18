@@ -3,4 +3,15 @@
     <string name="details_more_like_this">More like this</string>
     <string name="details_read_more">More</string>
     <string name="details_close">Close</string>
+
+    <!-- Search -->
+    <string name="search_keyboard_space">Space</string>
+    <string name="search_keyboard_delete">Delete</string>
+    <string name="search_keyboard_arabic">عربي</string>
+    <string name="search_keyboard_english">EN</string>
+    <string name="search_filter_all">All</string>
+    <string name="search_filter_with_count">%1$s · %2$s</string>
+    <string name="search_programmes_on_now">Programmes on now</string>
+    <string name="search_section_heading_with_count">%1$s · %2$s</string>
+    <string name="search_edit_field_cd">Edit search text</string>
 </resources>
