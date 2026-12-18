@@ -46,6 +46,7 @@ import tv.own.owntv.features.setup.SetupViewModel
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.features.subtitles.FolderSubtitleViewModel
 import tv.own.owntv.features.subtitles.SubtitleSearchViewModel
+import tv.own.owntv.features.details.SimilarMoviesReader
 
 /**
  * Root Koin module. Each feature will contribute its own bindings as the app grows;
@@ -69,7 +70,7 @@ val appModule = module {
     singleOf(::SearchReader)
     singleOf(::HomeFeedReader)
     singleOf(::NewReleasesReader)
-    singleOf(::tv.own.owntv.features.details.SimilarMoviesReader)
+    singleOf(::SimilarMoviesReader)
     // Sports Hub: which match the playing channel came from. Lazy; nothing runs until it is asked.
     singleOf(::SportsPlayback)
     // Picture-in-picture when leaving the app: one instance shared by the activity and the shell.

@@ -117,8 +117,7 @@ class SimilarMoviesReader(
         cust: SectionCustomizations,
         hiddenCatIds: Set<Long>,
     ): Boolean = CustomizeKeys.movie(movie) in cust.hiddenItems ||
-        cust.sealsItemIn(movie.categoryId) ||
-        (movie.categoryId != null && movie.categoryId in hiddenCatIds)
+        (movie.categoryId != null && (movie.categoryId in cust.sealedCategoryIds || movie.categoryId in hiddenCatIds))
 
     private suspend fun readCachedMetadata(
         movies: List<MovieEntity>,

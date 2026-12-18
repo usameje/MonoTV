@@ -143,7 +143,7 @@ internal fun SeriesDetailsScreen(
 private data class SeriesDetailsState(
     val episodes: List<EpisodeEntity>,
     val loading: Boolean,
-    val episodesFailure: tv.own.owntv.core.sync.SyncFailure?,
+    val episodesFailure: String?,
     val isFavorite: Boolean,
     val downloads: Map<Long, DownloadEntity>,
     val seasons: List<Int>,
@@ -175,7 +175,7 @@ private data class SeriesDetailsState(
 private data class SeriesFlowSnapshot(
     val episodes: List<EpisodeEntity>,
     val loading: Boolean,
-    val episodesFailure: tv.own.owntv.core.sync.SyncFailure?,
+    val episodesFailure: String?,
     val favoriteIds: Set<Long>,
     val downloads: Map<Long, DownloadEntity>,
     val selectedSeason: Int,
@@ -255,8 +255,10 @@ private fun rememberSeriesDetailsData(
         if (s.hideWatched) seasonEpisodes.filterNot { it.id in s.completedIds } else seasonEpisodes
     }
     val seriesMeta = s.selectedSeriesMeta?.takeIf { it.seriesId == series.id }?.cache
-    val resolved = remember(series, seriesMeta, s.metadataMode, seasons) {
-        resolveSeriesFields(series, seriesMeta, s.metadataMode, seasons)
+    val seasonCount = seasons.count { it > 0 }
+    val seasonBadge = if (seasonCount > 0) pluralStringResource(R.plurals.home_trending_seasons, seasonCount, seasonCount) else null
+    val resolved = remember(series, seriesMeta, s.metadataMode, seasonBadge) {
+        resolveSeriesFields(series, seriesMeta, s.metadataMode, seasonBadge)
     }
     val categoryName = series.categoryId?.let { id -> s.railItems.firstOrNull { it.key == LiveKey.Folder(id) } }
         ?.let { ProviderTags.parse(it.displayLabel(R.string.content_category_all_series)).name }
@@ -486,12 +488,11 @@ private fun SeriesSeasonControls(
     }
 }
 
-@Composable
 private fun resolveSeriesFields(
     series: SeriesEntity,
     meta: MetadataCacheEntity?,
     mode: MetadataMode,
-    seasons: List<Int>,
+    seasonBadge: String?,
 ): ResolvedSeriesHeader {
     val tmdbWins = mode.tmdbWins
     val cleanedProvider = TitleNormalizer.cleanTitle(series.canonicalTitle, series.name)
@@ -506,8 +507,6 @@ private fun resolveSeriesFields(
     } else {
         if (provRating != null) provRating to RatingSource.IMDB else tmdbRating to RatingSource.TMDB
     }
-    val seasonCount = seasons.count { it > 0 }
-    val seasonBadge = if (seasonCount > 0) pluralStringResource(R.plurals.home_trending_seasons, seasonCount, seasonCount) else null
     val tmdbPlot = meta?.overview?.takeIf { it.isNotBlank() }
     val provPlot = series.plot?.takeIf { it.isNotBlank() }
     return ResolvedSeriesHeader(

@@ -131,7 +131,7 @@ private fun MediaDetailsContent(
             DetailsReadingHeader(details)
             if (!details.plot.isNullOrBlank()) {
                 SectionHeading(stringResource(R.string.content_media_overview))
-                MonoText(details.plot, typography.body, colors.onSurfaceMuted, modifier = Modifier.widthIn(max = 680.dp))
+                MonoText(text = details.plot, style = typography.body, color = colors.onSurfaceMuted, modifier = Modifier.widthIn(max = 680.dp))
             }
             if (details.cast.isNotEmpty()) {
                 SectionHeading(stringResource(R.string.content_media_cast))

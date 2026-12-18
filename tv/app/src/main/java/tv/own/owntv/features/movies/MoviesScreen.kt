@@ -1194,7 +1194,7 @@ internal fun movieTitleInfo(
     val tmdbPoster = tv.own.owntv.core.metadata.MetadataImages.poster(meta?.posterPath)
     return VodTitleInfo(
         title = tv.own.owntv.ui.shared.details.resolveDetailsTitle(
-            tmdbTitle = meta?.tmdbTitle,
+            tmdbTitle = meta?.title,
             cleanedProviderTitle = tv.own.owntv.core.metadata.TitleNormalizer.cleanTitle(movie.canonicalTitle, movie.name),
             rawName = movie.name,
             tmdbWins = tmdbWins,

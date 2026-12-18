@@ -316,19 +316,22 @@ private fun MovieDetailsActionsRow(
         if (left != null) stringResource(R.string.common_resume) + sep + left else stringResource(R.string.common_resume)
     } else stringResource(R.string.content_play)
     Row(Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-        DetailsActionButton(playLabel, OwnTVIcon.PLAY, iconFilled = true, primary = true, onClick = onPlay, modifier = Modifier.focusRequester(playFocus))
-        if (resumable) DetailsActionButton(stringResource(R.string.common_start_over), OwnTVIcon.REFRESH, onClick = onStartOver)
+        DetailsActionButton(
+            text = playLabel, icon = OwnTVIcon.PLAY, iconFilled = true, primary = true,
+            onClick = onPlay, modifier = Modifier.focusRequester(playFocus),
+        )
+        if (resumable) DetailsActionButton(text = stringResource(R.string.common_start_over), onClick = onStartOver, icon = OwnTVIcon.REFRESH)
         DetailsActionButton(
             text = stringResource(if (isFavorite) R.string.content_favorited else R.string.content_favorite),
             icon = OwnTVIcon.FAVORITE, iconFilled = isFavorite, onClick = onToggleFavorite,
         )
         trailerKey?.let { key ->
             DetailsActionButton(
-                stringResource(R.string.home_trending_trailer), OwnTVIcon.PLAY_CIRCLE,
+                text = stringResource(R.string.home_trending_trailer), icon = OwnTVIcon.PLAY_CIRCLE,
                 onClick = { onTrailer(key) }, modifier = Modifier.focusRequester(trailerFocus),
             )
         }
-        DetailsActionButton(null, OwnTVIcon.MORE, onClick = onOpenMenu, modifier = Modifier.focusRequester(moreFocus))
+        DetailsActionButton(text = null, onClick = onOpenMenu, modifier = Modifier.focusRequester(moreFocus), icon = OwnTVIcon.MORE)
     }
 }
 

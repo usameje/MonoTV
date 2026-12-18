@@ -124,9 +124,10 @@ private fun MovieExtraDialogs(
         DetailsOverviewDialog(displayTitle, plot) { onStateChange(state.copy(showOverview = false)) }
     }
     if (state.showFullDetails) {
-        MediaDetailsScreen(buildMovieReadingDetails(displayTitle, movie, meta, posterUrl, backdropUrl, year, genres, plot)) {
-            onStateChange(state.copy(showFullDetails = false))
-        }
+        MediaDetailsScreen(
+            details = buildMovieReadingDetails(displayTitle, movie, meta, posterUrl, backdropUrl, year, genres, plot),
+            onExit = { onStateChange(state.copy(showFullDetails = false)) },
+        )
     }
     if (state.showSetTmdbName) {
         MovieTmdbOverrideDialog(movie, vm, toast) { onStateChange(state.copy(showSetTmdbName = false)) }

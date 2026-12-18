@@ -174,9 +174,10 @@ private fun SeriesExtraDialogs(
         DetailsOverviewDialog(resolved.displayTitle, resolved.plot) { onStateChange(state.copy(showOverview = false)) }
     }
     if (state.showSeriesDetails) {
-        MediaDetailsScreen(buildSeriesReadingDetails(resolved, series, seriesMeta)) {
-            onStateChange(state.copy(showSeriesDetails = false))
-        }
+        MediaDetailsScreen(
+            details = buildSeriesReadingDetails(resolved, series, seriesMeta),
+            onExit = { onStateChange(state.copy(showSeriesDetails = false)) },
+        )
     }
     if (state.setTmdbName) {
         SeriesTmdbOverrideDialog(series, vm, toast) { onStateChange(state.copy(setTmdbName = false)) }
@@ -216,9 +217,10 @@ private fun SeriesEpisodeExtraDialogs(
     }
     state.detailsEpisode?.let { ep ->
         val cache = selectedEpisodeMeta?.takeIf { it.episodeId == ep.id }?.cache
-        MediaDetailsScreen(buildEpisodeReadingDetails(ep, series, cache, metadataMode.tmdbWins)) {
-            onStateChange(state.copy(detailsEpisode = null))
-        }
+        MediaDetailsScreen(
+            details = buildEpisodeReadingDetails(ep, series, cache, metadataMode.tmdbWins),
+            onExit = { onStateChange(state.copy(detailsEpisode = null)) },
+        )
     }
     state.resumePrompt?.let { (ep, pos) ->
         ResumeDialog(
