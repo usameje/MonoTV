@@ -81,8 +81,11 @@ object TitleNormalizer {
     fun cleanTitle(storedCanonical: String?, raw: String): String =
         storedCanonical?.takeIf { it.isNotBlank() } ?: normalize(raw).query.ifBlank { raw }
 
-    fun normalize(raw: String, providerYear: Int? = null): Normalized =
-        parse(raw, providerYear).let { Normalized(it.title, it.year) }
+    fun normalize(
+        raw: String,
+        providerYear: Int? = null,
+        extraColonTags: Set<String> = emptySet(),
+    ): Normalized = parse(raw, providerYear, extraColonTags).let { Normalized(it.title, it.year) }
 
     private class Found {
         var language: String? = null
@@ -101,7 +104,11 @@ object TitleNormalizer {
         }
     }
 
-    fun parse(raw: String, providerYear: Int? = null): Parsed {
+    fun parse(
+        raw: String,
+        providerYear: Int? = null,
+        extraColonTags: Set<String> = emptySet(),
+    ): Parsed {
         if (raw.isBlank()) return Parsed("", null, null, null, null)
         val found = Found()
         // "Dune.Part.Two.2024.1080p" is a release name: its dots are spaces. "Dr. No" is a title.
@@ -111,7 +118,7 @@ object TitleNormalizer {
         // 1. Strip leading provider/language tags repeatedly: pipe/colon tags first ("EN| 4K| Movie"),
         //    then provider prefixes that end at a " - " separator ("4K-OSN+ - Gangs of London").
         var prev: String
-        do { prev = s; s = stripLeadingTags(s, found) } while (s != prev)
+        do { prev = s; s = stripLeadingTags(s, found, extraColonTags) } while (s != prev)
 
         // 2. A language code in brackets or between pipes: "[FR] Film", "Film (EN)".
         if (s.any { it == '|' || it == '[' || it == '(' || it == '{' }) {
@@ -184,7 +191,7 @@ object TitleNormalizer {
 
     private fun mayHaveNoise(s: String): Boolean = TitleTags.NOISE_FRAGMENTS.any { s.contains(it, ignoreCase = true) }
 
-    private fun stripLeadingTags(input: String, found: Found): String {
+    private fun stripLeadingTags(input: String, found: Found, extraColonTags: Set<String>): String {
         var s = input
         if ('|' in s) {
             PIPE_TAG.find(s)?.let { m ->
@@ -195,9 +202,15 @@ object TitleNormalizer {
         }
         if (':' in s) {
             COLON_TAG.find(s)?.let { m ->
-                val parts = m.groupValues[1].split('-')
-                if (TitleTags.isColonTag(parts)) {
-                    found.language(parts.firstOrNull { it in TitleTags.UNAMBIGUOUS_CODES })
+                val fullTag = m.groupValues[1]
+                val parts = fullTag.split('-')
+                val matchesKnown = TitleTags.isColonTag(parts)
+                val matchesExtra = extraColonTags.isNotEmpty() && (fullTag in extraColonTags || parts.any { it in extraColonTags })
+                if (matchesKnown || matchesExtra) {
+                    found.language(
+                        parts.firstOrNull { it in TitleTags.UNAMBIGUOUS_CODES }
+                            ?: if (matchesExtra) parts.firstOrNull { it in extraColonTags && TitleTags.isLanguage(it) } else null,
+                    )
                     return s.substring(m.value.length)
                 }
             }

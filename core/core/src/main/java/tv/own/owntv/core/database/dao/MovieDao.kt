@@ -21,20 +21,20 @@ interface MovieDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAllNormalized(movies: List<MovieEntity>)
 
-    suspend fun upsertAll(movies: List<MovieEntity>) =
-        upsertAllNormalized(movies.map(MovieEntity::withProviderCatalogMetadata))
+    suspend fun upsertAll(movies: List<MovieEntity>, extraColonTags: Set<String> = emptySet()) =
+        upsertAllNormalized(movies.map { it.withProviderCatalogMetadata(extraColonTags) })
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAllNormalized(movies: List<MovieEntity>)
 
-    suspend fun insertAll(movies: List<MovieEntity>) =
-        insertAllNormalized(movies.map(MovieEntity::withProviderCatalogMetadata))
+    suspend fun insertAll(movies: List<MovieEntity>, extraColonTags: Set<String> = emptySet()) =
+        insertAllNormalized(movies.map { it.withProviderCatalogMetadata(extraColonTags) })
 
     @Update
     suspend fun updateAllNormalized(movies: List<MovieEntity>)
 
-    suspend fun updateAll(movies: List<MovieEntity>) =
-        updateAllNormalized(movies.map(MovieEntity::withProviderCatalogMetadata))
+    suspend fun updateAll(movies: List<MovieEntity>, extraColonTags: Set<String> = emptySet()) =
+        updateAllNormalized(movies.map { it.withProviderCatalogMetadata(extraColonTags) })
 
     @Query("DELETE FROM movies WHERE sourceId = :sourceId")
     suspend fun clearSource(sourceId: Long)
