@@ -6,7 +6,7 @@ import kotlinx.coroutines.CancellationException
 /**
  * Executes TMDB search matching with `en-US` fallback for non-English locales, a single
  * colon-prefix retry fallback when a rare leading provider tag survived statistical stripping,
- * and a mixed-script (bilingual) retry fallback on misses.
+ * a mixed-script (bilingual) retry fallback, and an Arabic hamza retry fallback on misses.
  */
 internal object MetadataSearchResolver {
     private const val TAG = "MetadataSearchResolver"
@@ -77,19 +77,36 @@ internal object MetadataSearchResolver {
         } else {
             query
         }
-        return resolveMixedScriptFallback(effectiveQuery, year, search)
+        return resolveScriptAndArabicFallbacks(effectiveQuery, year, search)
     }
 
-    private suspend fun resolveMixedScriptFallback(
+    private suspend fun resolveScriptAndArabicFallbacks(
         query: String,
         year: Int?,
         search: suspend (query: String, languageOverride: String?) -> List<MetadataSearchResult>?,
     ): MetadataRepository.SearchOutcome {
-        for (candidate in TitleNormalizer.splitMixedScriptFallbackQueries(query)) {
-            val hits = search(candidate, null) ?: return MetadataRepository.SearchOutcome.TransportFailure
-            pickBest(candidate, year, hits)?.let { return MetadataRepository.SearchOutcome.Resolved(it) }
+        val mixedCandidates = TitleNormalizer.splitMixedScriptFallbackQueries(query)
+        if (mixedCandidates.isNotEmpty()) {
+            for (candidate in mixedCandidates) {
+                val hits = search(candidate, null) ?: return MetadataRepository.SearchOutcome.TransportFailure
+                pickBest(candidate, year, hits)?.let { return MetadataRepository.SearchOutcome.Resolved(it) }
+                val hamza = resolveArabicHamzaFallback(candidate, year, search)
+                if (hamza !is MetadataRepository.SearchOutcome.Resolved || hamza.best != null) return hamza
+            }
+            return MetadataRepository.SearchOutcome.Resolved(null)
         }
-        return MetadataRepository.SearchOutcome.Resolved(null)
+        return resolveArabicHamzaFallback(query, year, search)
+    }
+
+    private suspend fun resolveArabicHamzaFallback(
+        query: String,
+        year: Int?,
+        search: suspend (query: String, languageOverride: String?) -> List<MetadataSearchResult>?,
+    ): MetadataRepository.SearchOutcome {
+        val hamzaQuery = TitleNormalizer.arabicHamzaFallbackQuery(query)
+            ?: return MetadataRepository.SearchOutcome.Resolved(null)
+        val hits = search(hamzaQuery, null) ?: return MetadataRepository.SearchOutcome.TransportFailure
+        return MetadataRepository.SearchOutcome.Resolved(pickBest(hamzaQuery, year, hits))
     }
 
     private suspend fun searchForQuery(

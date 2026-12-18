@@ -779,8 +779,9 @@ class MetadataRepository(
          * whole-word match, so misses such as "Origins" (from "NCIS: Origins") are searched again.
          * 5 = Task 24b-fix-1: per-playlist statistical colon prefix stripping, so prior `NF:`/`AMZ:` misses retry.
          * 6 = Task 24b-fix-3: mixed-script (bilingual) TMDB retry fallback, so prior bilingual misses retry.
+         * 7 = Task 24b-fix-5: Arabic hamza TMDB retry fallback, so prior hamza-less Arabic misses retry.
          */
-        private const val MATCH_HEURISTICS_VERSION = 6
+        private const val MATCH_HEURISTICS_VERSION = 7
         private const val LOGO_HEAL_VERSION = 1
 
         internal suspend fun resolveColonPrefixes(
