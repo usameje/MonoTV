@@ -749,6 +749,8 @@ class MetadataRepository(
 
     internal data class Scored(val result: MetadataSearchResult, val score: Double)
 
+    internal data class ResolvedQuery(val query: String, val year: Int?, val isOverride: Boolean)
+
     internal sealed interface SearchOutcome {
         data object TransportFailure : SearchOutcome
         data class Resolved(val best: Scored?) : SearchOutcome
@@ -777,8 +779,6 @@ class MetadataRepository(
          * 5 = Task 24b-fix-1: per-playlist statistical colon prefix stripping, so prior `NF:`/`AMZ:` misses retry.
          */
         private const val MATCH_HEURISTICS_VERSION = 5
-
-        internal data class ResolvedQuery(val query: String, val year: Int?, val isOverride: Boolean)
 
         internal suspend fun resolveColonPrefixes(
             sourceId: Long,
