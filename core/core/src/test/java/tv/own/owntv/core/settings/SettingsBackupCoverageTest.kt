@@ -110,4 +110,11 @@ class SettingsBackupCoverageTest {
             assertEquals(name, key.name)
         }
     }
+
+    @Test
+    fun `use_new_ui is backed up`() {
+        assertTrue(Keys.USE_NEW_UI.name in BackupKeys.bools.map { it.name })
+        assertEquals("use_new_ui", Keys.USE_NEW_UI.name)
+        assertTrue(BackupKeys.exports(Keys.USE_NEW_UI, mutablePreferencesOf(Keys.USE_NEW_UI to true)))
+    }
 }

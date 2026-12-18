@@ -4350,6 +4350,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	ui_language
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	ui_zoom_percent
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	update_check_on_start
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	use_new_ui
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	verify_mpv_certificates
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	vod_buffer_secs
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	vod_engine

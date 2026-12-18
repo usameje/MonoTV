@@ -3397,4 +3397,8 @@
     <string name="settings_theintrodb_contribute">TheIntroDB doesn’t have every film and series: its times are added by viewers. If one is missing, you can add it yourself — sign in at theintrodb.org and submit the times, and everyone watching it gets the skip button.</string>
     <!-- Translators: Switch in Settings › Network. When on, the mpv player refuses HTTPS streams whose security certificate the device does not trust. mpv is a player name: keep it. -->
     <string name="settings_verify_mpv_certificates">Check certificates on mpv</string>
+    <!-- Translators: Switch in Settings › Appearance to turn on the new top-tab navigation bar and "For you" Home screen. -->
+    <string name="settings_new_interface">New interface</string>
+    <!-- Translators: One-line description under the New interface switch in Settings › Appearance. "For you" is the Home tab name. -->
+    <string name="settings_new_interface_description">Top tabs and the new For you home screen</string>
 </resources>
