@@ -106,6 +106,23 @@ class HeroLayoutTest {
         for (font in fonts) assertDescending(zooms.map { step(layout(it, font)) }, "font $font")
     }
 
+    @Test
+    fun focusedHomePosterFitsWithBottomMarginAtEverySetting() {
+        assertEquals(CardSizes.homePosterHeight * 2, CardSizes.homePosterWidth * 3)
+        val posterWithFocus = CardSizes.homePosterHeight.value * (1 + (CardSizes.FOCUS_SCALE - 1) / 2)
+        for (zoom in zooms) {
+            for (font in fonts) {
+                val screen = screen(zoom)
+                val lines = lines(zoom, font)
+                val layout = heroLayout(screen, lines)
+                assertTrue(
+                    "zoom $zoom, font $font: home poster row fits with bottom margin",
+                    layout.rowTop + lines.heading + spacing.md.value + posterWithFocus + spacing.xl.value <= screen + 0.01f,
+                )
+            }
+        }
+    }
+
     private fun layout(zoom: Int, font: Int) = heroLayout(screen(zoom), lines(zoom, font))
 
     /** 4: everything. 3 and 2: a shorter description. 1: a one-line title. 0: no row when featured. */
