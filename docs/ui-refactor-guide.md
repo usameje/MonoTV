@@ -3,9 +3,10 @@
 Read this before any task in Phase 4, Phase 5 or Phase 6. These rules override your own defaults.
 
 ## Goal
-A content-first, Google TV–style experience on top of the existing OwnTV engine: a home screen of rows with a large backdrop hero, rich details pages, and fast navigation.
+A content-first, Amazon Prime Video–inspired experience on top of the existing OwnTV engine: a home screen of rows with a full-bleed backdrop hero and soft gradient, calm top info panel, crisp focus ring with subtle scale, minimal text clutter, rich details pages, and fast navigation.
+**Visual/UX reference:** Amazon Prime Video is the reference for MonoTV's Home look and feel.
 **One product, two form factors:** MonoTV (`tv/`) and MonoTV Mobile (`mobile/`) have the same screens, the same structure, the same look and the same behaviour. Only layout, input (D-pad vs. touch) and sizes adapt to the screen. The owner is the only user; nothing may assume one provider, one language or one device.
-Borrow **patterns**, never **branding**: no Google logos, colours, fonts, icons or wording.
+Borrow **patterns**, never **branding**: no third-party logos, colours, fonts, icons or wording.
 
 ## What already exists (from reading the code)
 - The TV app is large (~82k lines of Kotlin, ~90 ViewModels); mobile ~60k lines, ~70 ViewModels. ViewModels live in each app, not in `core/`.
@@ -103,9 +104,10 @@ These replace any earlier rule about a next row that is partly visible, or a her
 - **TV text (`MonoText`, never `androidx.tv.material3.Text`):** New TV components and restyled TV screens must not use `androidx.tv.material3.Text`, because it wraps text in `CompositingStrategy.Offscreen` and clips Readex Pro Arabic descenders. Task `08c` adds `MonoText` built on `BasicText`, and all new TV components use it.
 
 ## Cards and rows
-- Home movie and series rows use `LandscapeCard` (16:9). `PosterCard` (2:3) is for the Movies, Series and Search grids.
-- Under a card in a home row there is only the title, on one line; it does not scroll, because the info panel shows it in full. Year and rating are in the panel. Grids have no panel, so they keep title, year, rating and the scrolling title.
-- A title with only a portrait poster: the whole poster, uncropped, at the start side on `surfaceVariant`, the title beside it (up to 3 lines) and no second title under the card. No picture at all: only the title on `surfaceVariant`. Card and row height stay the same.
+- Movie and series rows on Home ("For you": `New movies`, `New series`, `New Arabic`) use 2:3 portrait `PosterCard` with **no text label below** (the poster already carries the title, and the top info panel shows the title/TMDB logo on focus; show the title inside the card on `surfaceVariant` only as a fallback when no poster image is available or fails to load).
+- `Continue watching` uses 16:9 `LandscapeCard` with a progress bar and one-line non-scrolling title below (year and details are in the info panel; if only a portrait poster is available, show the whole poster uncropped at the start side on `surfaceVariant` with the title beside it up to 3 lines and no second title below; if no picture at all, show only the title on `surfaceVariant`). Card and row height stay the same.
+- `Favourite channels` uses `ChannelCard` as today (logo, name, current programme, progress inside the card).
+- Grids (`Movies`, `Series`, `Search`) use `PosterCard` (2:3) with title, year, rating and the scrolling title below, because grids have no info panel.
 - On pages that show several rows at once, 24dp from the end of one row to the next row's title (`MonoSpacing.rowGap`). The TV home page shows one row per screen.
 
 ## Design gate
