@@ -226,7 +226,10 @@ class MixedScriptFallbackTest {
         ) as MetadataRepository.SearchOutcome.Resolved
 
         assertNull(outcome.best)
-        assertEquals(listOf("Son Yemek العشاء الاخير", "Son Yemek", "العشاء الاخير"), provider.calls.map { it.query })
+        assertEquals(
+            listOf("Son Yemek العشاء الاخير", "Son Yemek", "العشاء الاخير", "العشاء الأخير"),
+            provider.calls.map { it.query },
+        )
     }
 
     @Test
@@ -281,7 +284,7 @@ class MixedScriptFallbackTest {
 
     @Test
     fun singleScriptMissesMakeZeroExtraCalls() = runTest {
-        for (single in listOf("Dune: Part Two", "العشاء الاخير", "X العشاء")) {
+        for (single in listOf("Dune: Part Two", "العشاء الأخير", "X العشاء")) {
             val provider = RecordingProvider { _, _, _ -> emptyList() }
             val outcome = MetadataSearchResolver.resolveMovieSearch(
                 provider, single, 2024, includeAdult = false, isOverride = false, lang = "",
