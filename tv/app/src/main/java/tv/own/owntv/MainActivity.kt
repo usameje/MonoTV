@@ -272,9 +272,8 @@ open class MainActivity : ComponentActivity() {
             }
 
             val viewModel: ShellViewModel = koinViewModel()
-            // Debug builds' "New navigation (preview)"; always false in a release.
-            val newNavigation = tv.own.owntv.debug.mono.MonoNavSwitch.isOn(this@MainActivity)
-            viewModel.keepHomeOpen = newNavigation
+            val useNewUi by viewModel.useNewUi.collectAsStateWithLifecycle()
+            val newNavigation = useNewUi == true
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
             val accent by viewModel.accent.collectAsStateWithLifecycle()
             val customAccent by viewModel.customAccent.collectAsStateWithLifecycle()
@@ -358,7 +357,7 @@ open class MainActivity : ComponentActivity() {
             LaunchedEffect(profilesLoaded) {
                 if (profilesLoaded) Perf.stamp("profiles-loaded")
             }
-            val destinationReady = loadedProfileId != null && profilesLoaded
+            val destinationReady = loadedProfileId != null && profilesLoaded && useNewUi != null
             // A profile or PIN gate is the destination itself; the shell's start-up choice comes after it.
             LaunchedEffect(destinationReady, shellReady) {
                 if (destinationReady && !shellReady) startupSettled = true
@@ -443,7 +442,7 @@ open class MainActivity : ComponentActivity() {
                         Box(modifier = Modifier.fillMaxSize()) {
                         val profile = activeProfileId
                         when {
-                            profile == null || !profilesLoaded -> Unit // active id / Room list loading
+                            profile == null || !profilesLoaded || useNewUi == null -> Unit // active id / Room list / UI choice loading
                             // Adding a profile from the gate → onboard the new profile.
                             addingProfile -> Onboarding(
                                 firstRun = false,
@@ -505,6 +504,7 @@ open class MainActivity : ComponentActivity() {
                                 sourceSummary = sourceSummary,
                                 onSelectPlaylist = viewModel::setActivePlaylist,
                             ) {
+                            LaunchedEffect(newNavigation) { restoreFocus = false }
                             if (newNavigation) {
                                 MonoShell(
                                     host = this,
