@@ -119,22 +119,16 @@ class MetadataRepository(
         )
         if (q.query.isBlank()) return null
 
-        // null = transport failure (offline / rate-limited / proxy down): bail WITHOUT negative-caching,
-        // so the title retries next time instead of showing no metadata for 7 days.
-        val best = when (
-            val outcome = MetadataSearchResolver.resolveMovieSearch(provider, q.query, q.year, includeAdult, q.isOverride, lang)
-        ) {
-            is SearchOutcome.TransportFailure -> return null
-            is SearchOutcome.Resolved -> outcome.best
-        }
-        if (best == null) {
-            // Negative cache: remember "searched, no confident match" so we don't re-hammer on scroll.
-            dao.upsertMatch(MetadataMatchEntity(matchKey, TYPE_MOVIE, tmdbId = null, confidence = 0.0, updatedAt = now))
-            return null
-        }
-
-        dao.upsertMatch(MetadataMatchEntity(matchKey, TYPE_MOVIE, tmdbId = best.result.tmdbId, confidence = best.score, updatedAt = now))
-        return fetchAndCache(best.result.tmdbId, lang, matchKey, best.score, fallback = best.result)
+        return resolveWithProviderIdOrSearch(
+            type = MetadataType.MOVIE,
+            matchKey = matchKey,
+            lang = lang,
+            now = now,
+            includeAdult = includeAdult,
+            query = q,
+            providerTmdbId = movie.providerTmdbId,
+            providerOriginalTitle = movie.providerOriginalTitle,
+        )
     }
 
     /**
@@ -179,19 +173,47 @@ class MetadataRepository(
         )
         if (q.query.isBlank()) return null
 
-        // Same as resolveMovie: null = transport failure → no negative-cache, retry next open.
-        val best = when (
-            val outcome = MetadataSearchResolver.resolveSeriesSearch(provider, q.query, q.year, includeAdult, q.isOverride, lang)
-        ) {
-            is SearchOutcome.TransportFailure -> return null
-            is SearchOutcome.Resolved -> outcome.best
+        return resolveWithProviderIdOrSearch(
+            type = MetadataType.TV,
+            matchKey = matchKey,
+            lang = lang,
+            now = now,
+            includeAdult = includeAdult,
+            query = q,
+            providerTmdbId = series.providerTmdbId,
+            providerOriginalTitle = series.providerOriginalTitle,
+        )
+    }
+
+    private suspend fun resolveWithProviderIdOrSearch(
+        type: MetadataType,
+        matchKey: String,
+        lang: String,
+        now: Long,
+        includeAdult: Boolean,
+        query: ResolvedQuery,
+        providerTmdbId: Int?,
+        providerOriginalTitle: String?,
+    ): MetadataCacheEntity? = ProviderTmdbIdResolver.resolveWithFallback(
+        provider = provider,
+        dao = dao,
+        type = type,
+        providerTmdbId = providerTmdbId,
+        matchKey = matchKey,
+        lang = lang,
+        now = now,
+        query = query,
+        providerOriginalTitle = providerOriginalTitle,
+        includeAdult = includeAdult,
+        positiveTtlMs = POSITIVE_TTL_MS,
+        isUsable = { it.isUsable() },
+    ) { result ->
+        if (type == MetadataType.TV) {
+            fetchAndCacheTv(result.tmdbId, lang, result)
+        } else {
+            val confidence = dao.getMatch(matchKey)?.confidence ?: 1.0
+            fetchAndCache(result.tmdbId, lang, matchKey, confidence, fallback = result)
         }
-        if (best == null) {
-            dao.upsertMatch(MetadataMatchEntity(matchKey, TYPE_TV, tmdbId = null, confidence = 0.0, updatedAt = now))
-            return null
-        }
-        dao.upsertMatch(MetadataMatchEntity(matchKey, TYPE_TV, tmdbId = best.result.tmdbId, confidence = best.score, updatedAt = now))
-        return fetchAndCacheTv(best.result.tmdbId, lang, best.result)
     }
 
     /** Resolve a provider movie against the exact TMDB id already confirmed by Trending. */
@@ -781,8 +803,10 @@ class MetadataRepository(
          * 6 = Task 24b-fix-3: mixed-script (bilingual) TMDB retry fallback, so prior bilingual misses retry.
          * 7 = Task 24b-fix-5: Arabic hamza TMDB retry fallback, so prior hamza-less Arabic misses retry.
          * 8 = Task 24b-fix-5b: pure algorithmic 2-stage Arabic TMDB fallback (anchor-token + orthographic substitution), so v7 misses retry.
+         * 9 = Task 24d: validated providerTmdbId direct lookup, so prior misses carrying a valid providerTmdbId retry.
+         * 10 = Task 24d-fix: TMDB translations titles + guarded head-title cross-validation fallback, so prior subtitle-mismatch misses retry.
          */
-        private const val MATCH_HEURISTICS_VERSION = 8
+        internal const val MATCH_HEURISTICS_VERSION = 10
         private const val LOGO_HEAL_VERSION = 1
 
         internal suspend fun resolveColonPrefixes(

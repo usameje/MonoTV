@@ -29,7 +29,7 @@ object TitleMatchScorer {
      * Titles are compared as [NameKey] words: "1917" is a word like any other, "Amélie" equals "Amelie", and
      * one title inside the other counts only as whole words ("it" is in "It Follows", not in "Titanic").
      */
-    private fun titleSimilarity(query: String, candidate: String): Double {
+    internal fun titleSimilarity(query: String, candidate: String): Double {
         val left = NameKey.of(query)
         val right = NameKey.of(candidate)
         if (left.isEmpty() || right.isEmpty()) return 0.0

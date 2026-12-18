@@ -190,7 +190,20 @@ data class MovieDetails(
     val logoPath: String?,
     /** TMDB `original_language` (ISO 639-1, e.g. "ko"): what "Original language" audio plays. */
     val originalLanguage: String? = null,
+    /** TMDB `original_title` / `original_name`, used to cross-validate provider TMDB ids. */
+    val originalTitle: String? = null,
+    /** TMDB `adult` flag, enforced when the active profile disallows adult metadata. */
+    val adult: Boolean = false,
+    /** Non-blank localized titles from TMDB `translations` (zero extra calls). */
+    val translatedTitles: List<String> = emptyList(),
 )
+
+/** Outcome of a direct TMDB details request, distinguishing 404 from transient transport/backoff errors. */
+sealed interface DetailsOutcome {
+    data class Found(val details: MovieDetails) : DetailsOutcome
+    data object NotFound : DetailsOutcome
+    data object TransportFailure : DetailsOutcome
+}
 
 /** Per-episode TMDB details (`/tv/{id}/season/{n}/episode/{m}`). Its own still, plot, air date, rating. */
 data class EpisodeDetails(
@@ -242,6 +255,14 @@ interface MetadataProvider {
 
     /** Full details for a resolved TV show id (reuses [MovieDetails]: title=name, year=first air); null on failure. */
     suspend fun tvDetails(tmdbId: Int, originalLanguage: String? = null): MovieDetails?
+
+    /** Direct movie details lookup preserving 404 vs transport/backoff failure distinction. */
+    suspend fun fetchMovieDetails(tmdbId: Int, originalLanguage: String? = null): DetailsOutcome =
+        movieDetails(tmdbId, originalLanguage)?.let { DetailsOutcome.Found(it) } ?: DetailsOutcome.NotFound
+
+    /** Direct TV details lookup preserving 404 vs transport/backoff failure distinction. */
+    suspend fun fetchTvDetails(tmdbId: Int, originalLanguage: String? = null): DetailsOutcome =
+        tvDetails(tmdbId, originalLanguage)?.let { DetailsOutcome.Found(it) } ?: DetailsOutcome.NotFound
 
     /** Per-episode details for a resolved show; null on failure or if that episode isn't on TMDB. */
     /**
