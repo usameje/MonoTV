@@ -6,39 +6,193 @@ import org.junit.Test
 
 class SearchKeyboardModelTest {
 
+    private val expectedDigits = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0")
+
     @Test
-    fun englishRowsKeepStandardQwertyAndDigitsOrder() {
+    fun everyLayoutHasFourRowsWesternDigitsUniqueKeysAndMetadata() {
+        assertEquals(14, SearchKeyboardLayout.entries.size)
+        for (layout in SearchKeyboardLayout.entries) {
+            assertTrue("blank badge for $layout", layout.badge.isNotBlank())
+            assertTrue("blank endonym for $layout", layout.endonym.isNotBlank())
+            val rows = SearchKeyboardLayouts.rowsFor(layout)
+            assertEquals("row count for $layout", 4, rows.size)
+            assertEquals("digits for $layout", expectedDigits, rows[0])
+            val letterRows = rows.drop(1)
+            for ((index, row) in letterRows.withIndex()) {
+                assertTrue("empty row ${index + 1} for $layout", row.isNotEmpty())
+                assertTrue("row ${index + 1} too wide for $layout: ${row.size}", row.size <= 12)
+            }
+            val letters = letterRows.flatten()
+            assertEquals("duplicate keys in $layout", letters.distinct().size, letters.size)
+        }
+    }
+
+    @Test
+    fun englishRowsKeepStandardQwertyOrder() {
         val rows = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.ENGLISH)
-        assertEquals(4, rows.size)
-        assertEquals(listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"), rows[0])
         assertEquals(listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p"), rows[1])
         assertEquals(listOf("a", "s", "d", "f", "g", "h", "j", "k", "l"), rows[2])
         assertEquals(listOf("z", "x", "c", "v", "b", "n", "m"), rows[3])
     }
 
     @Test
-    fun arabicRowsCoverAlphabetWithoutDuplicatesAndUseWesternDigits() {
-        val rows = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.ARABIC)
-        assertEquals(4, rows.size)
-        assertEquals(listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"), rows[0])
-        val letters = rows.drop(1).flatten()
-        assertEquals(letters.distinct().size, letters.size)
-        val required = listOf(
+    fun arabicAndKurdishRowsCoverFullAlphabets() {
+        val arLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.ARABIC).drop(1).flatten()
+        val arRequired = listOf(
             "ا", "ب", "ت", "ث", "ج", "ح", "خ", "د", "ذ", "ر", "ز", "س", "ش", "ص",
             "ض", "ط", "ظ", "ع", "غ", "ف", "ق", "ك", "ل", "م", "ن", "ه", "و", "ي",
             "أ", "ى", "ة", "ئ", "ؤ", "ء",
         )
-        assertTrue(letters.containsAll(required))
+        assertEquals(34, arLetters.size)
+        assertTrue(arLetters.containsAll(arRequired))
+
+        val ckbLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.KURDISH).drop(1).flatten()
+        val ckbRequired = listOf(
+            "ق", "و", "ە", "ر", "ت", "ی", "ئ", "ح", "ۆ", "پ", "چ",
+            "ا", "س", "د", "ف", "گ", "ه", "ج", "ک", "ل", "ڵ", "ڕ",
+            "ز", "خ", "ع", "ڤ", "ب", "ن", "م", "ش", "غ", "ژ", "ێ",
+        )
+        assertEquals(33, ckbLetters.size)
+        assertTrue(ckbLetters.containsAll(ckbRequired))
     }
 
     @Test
-    fun defaultAndToggleRespectLanguageCode() {
-        assertEquals(SearchKeyboardLayout.ARABIC, SearchKeyboardLayouts.defaultForLanguage("ar"))
-        assertEquals(SearchKeyboardLayout.ARABIC, SearchKeyboardLayouts.defaultForLanguage("ar-SA"))
-        assertEquals(SearchKeyboardLayout.ENGLISH, SearchKeyboardLayouts.defaultForLanguage("en"))
-        assertEquals(SearchKeyboardLayout.ENGLISH, SearchKeyboardLayouts.defaultForLanguage("de"))
+    fun europeanAndCyrillicLayoutsContainExpectedSpecialKeys() {
+        val deRows = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.GERMAN)
+        assertEquals("z", deRows[1][5])
+        assertEquals("y", deRows[3][0])
+        assertTrue(deRows.drop(1).flatten().containsAll(listOf("ä", "ö", "ü", "ß")))
+
+        val frRows = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.FRENCH)
+        assertEquals(listOf("a", "z", "e", "r", "t", "y", "u", "i", "o", "p"), frRows[1])
+        assertTrue(frRows.drop(1).flatten().containsAll(listOf("é", "è", "ç", "à")))
+
+        assertTrue(SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.SPANISH).drop(1).flatten().contains("ñ"))
+        assertTrue(SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.PORTUGUESE).drop(1).flatten().contains("ç"))
+
+        val trLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.TURKISH).drop(1).flatten()
+        assertTrue(trLetters.containsAll(listOf("ı", "i", "ğ", "ü", "ş", "ö", "ç")))
+
+        val noLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.NORDIC).drop(1).flatten()
+        assertTrue(noLetters.containsAll(listOf("å", "ø", "æ")))
+
+        val svLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.SWEDISH).drop(1).flatten()
+        assertTrue(svLetters.containsAll(listOf("å", "ö", "ä")))
+
+        val plLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.POLISH).drop(1).flatten()
+        assertTrue(plLetters.containsAll(listOf("ł", "ó", "ż")))
+
+        val qwertzRows = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.QWERTZ)
+        assertEquals("z", qwertzRows[1][5])
+        assertEquals("y", qwertzRows[3][0])
+
+        val ruLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.RUSSIAN).drop(1).flatten()
+        assertEquals(33, ruLetters.size)
+        assertTrue(ruLetters.containsAll(listOf("й", "ъ", "ы", "э", "ё")))
+
+        val ukLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.UKRAINIAN).drop(1).flatten()
+        assertEquals(33, ukLetters.size)
+        assertTrue(ukLetters.containsAll(listOf("ї", "і", "є", "ґ")))
+    }
+
+    @Test
+    fun defaultLayoutMatchesEveryShippedLocale() {
+        val expected = mapOf(
+            "en-US" to SearchKeyboardLayout.ENGLISH,
+            "en-GB" to SearchKeyboardLayout.ENGLISH,
+            "ar" to SearchKeyboardLayout.ARABIC,
+            "ar-SA" to SearchKeyboardLayout.ARABIC,
+            "ckb" to SearchKeyboardLayout.KURDISH,
+            "de" to SearchKeyboardLayout.GERMAN,
+            "fr" to SearchKeyboardLayout.FRENCH,
+            "es-ES" to SearchKeyboardLayout.SPANISH,
+            "es-US" to SearchKeyboardLayout.SPANISH,
+            "pt-BR" to SearchKeyboardLayout.PORTUGUESE,
+            "pt-PT" to SearchKeyboardLayout.PORTUGUESE,
+            "tr" to SearchKeyboardLayout.TURKISH,
+            "da" to SearchKeyboardLayout.NORDIC,
+            "nb" to SearchKeyboardLayout.NORDIC,
+            "sv" to SearchKeyboardLayout.SWEDISH,
+            "pl" to SearchKeyboardLayout.POLISH,
+            "cs" to SearchKeyboardLayout.QWERTZ,
+            "hu" to SearchKeyboardLayout.QWERTZ,
+            "ru" to SearchKeyboardLayout.RUSSIAN,
+            "uk" to SearchKeyboardLayout.UKRAINIAN,
+            "nl" to SearchKeyboardLayout.ENGLISH,
+            "it" to SearchKeyboardLayout.ENGLISH,
+            "eu" to SearchKeyboardLayout.ENGLISH,
+            "zh-CN" to SearchKeyboardLayout.ENGLISH,
+            "zh-TW" to SearchKeyboardLayout.ENGLISH,
+            "ja" to SearchKeyboardLayout.ENGLISH,
+            "ko" to SearchKeyboardLayout.ENGLISH,
+            "hi" to SearchKeyboardLayout.ENGLISH,
+            "bn" to SearchKeyboardLayout.ENGLISH,
+            "ml" to SearchKeyboardLayout.ENGLISH,
+            "" to SearchKeyboardLayout.ENGLISH,
+            "zz" to SearchKeyboardLayout.ENGLISH,
+        )
+        for ((tag, layout) in expected) {
+            assertEquals("locale $tag", layout, SearchKeyboardLayouts.defaultForLanguage(tag))
+        }
+    }
+
+    @Test
+    fun nextCyclesAllLayoutsAndFastCycleTogglesBetweenPrimaryAndEnglish() {
+        val visited = mutableListOf<SearchKeyboardLayout>()
+        var current = SearchKeyboardLayout.ENGLISH
+        repeat(SearchKeyboardLayout.entries.size) {
+            visited += current
+            current = SearchKeyboardLayouts.next(current)
+        }
+        assertEquals(SearchKeyboardLayout.entries, visited)
+        assertEquals(SearchKeyboardLayout.ENGLISH, current)
+
+        assertEquals(
+            listOf(SearchKeyboardLayout.ENGLISH, SearchKeyboardLayout.ARABIC),
+            SearchKeyboardLayouts.cycleForLanguage("en"),
+        )
+        assertEquals(
+            listOf(SearchKeyboardLayout.ARABIC, SearchKeyboardLayout.ENGLISH),
+            SearchKeyboardLayouts.cycleForLanguage("ar"),
+        )
+        assertEquals(
+            listOf(SearchKeyboardLayout.GERMAN, SearchKeyboardLayout.ENGLISH),
+            SearchKeyboardLayouts.cycleForLanguage("de"),
+        )
+        assertEquals(
+            listOf(SearchKeyboardLayout.RUSSIAN, SearchKeyboardLayout.ENGLISH),
+            SearchKeyboardLayouts.cycleForLanguage("ru"),
+        )
+        assertEquals(
+            listOf(SearchKeyboardLayout.KURDISH, SearchKeyboardLayout.ENGLISH),
+            SearchKeyboardLayouts.cycleForLanguage("ckb"),
+        )
+        assertEquals(
+            SearchKeyboardLayout.ENGLISH,
+            SearchKeyboardLayouts.nextForLanguage(SearchKeyboardLayout.GERMAN, "de"),
+        )
+        assertEquals(
+            SearchKeyboardLayout.GERMAN,
+            SearchKeyboardLayouts.nextForLanguage(SearchKeyboardLayout.ENGLISH, "de"),
+        )
+        assertEquals(
+            SearchKeyboardLayout.GERMAN,
+            SearchKeyboardLayouts.nextForLanguage(SearchKeyboardLayout.ARABIC, "de"),
+        )
         assertEquals(SearchKeyboardLayout.ARABIC, SearchKeyboardLayouts.toggle(SearchKeyboardLayout.ENGLISH))
         assertEquals(SearchKeyboardLayout.ENGLISH, SearchKeyboardLayouts.toggle(SearchKeyboardLayout.ARABIC))
+        assertEquals(SearchKeyboardLayout.ENGLISH, SearchKeyboardLayouts.toggle(SearchKeyboardLayout.FRENCH))
+    }
+
+    @Test
+    fun adjacentColumnMapsEdgesAndProportionalPositions() {
+        assertEquals(0, SearchKeyboardLayouts.adjacentColumn(0, 10, 4))
+        assertEquals(3, SearchKeyboardLayouts.adjacentColumn(9, 10, 4))
+        assertEquals(0, SearchKeyboardLayouts.adjacentColumn(5, 10, 1))
+        assertEquals(0, SearchKeyboardLayouts.adjacentColumn(0, 1, 7))
+        assertEquals(5, SearchKeyboardLayouts.adjacentColumn(5, 10, 10))
+        assertEquals(3, SearchKeyboardLayouts.adjacentColumn(5, 10, 7))
+        assertEquals(9, SearchKeyboardLayouts.adjacentColumn(15, 10, 10))
     }
 
     @Test

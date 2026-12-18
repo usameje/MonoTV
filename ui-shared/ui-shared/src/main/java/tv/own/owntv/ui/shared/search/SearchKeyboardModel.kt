@@ -1,9 +1,23 @@
 package tv.own.owntv.ui.shared.search
 
-/** On-screen keyboard layouts supported by MonoTV Search. */
-enum class SearchKeyboardLayout {
-    ENGLISH,
-    ARABIC,
+import kotlin.math.roundToInt
+
+/** On-screen keyboard layouts covering every language shipped by MonoTV. */
+enum class SearchKeyboardLayout(val badge: String, val endonym: String) {
+    ENGLISH("EN", "English"),
+    ARABIC("عربي", "العربية"),
+    KURDISH("کوردی", "کوردیی ناوەندی"),
+    GERMAN("DE", "Deutsch"),
+    FRENCH("FR", "Français"),
+    SPANISH("ES", "Español"),
+    PORTUGUESE("PT", "Português"),
+    TURKISH("TR", "Türkçe"),
+    NORDIC("NO", "Dansk / Norsk"),
+    SWEDISH("SV", "Svenska"),
+    POLISH("PL", "Polski"),
+    QWERTZ("CZ", "Čeština / Magyar"),
+    RUSSIAN("РУ", "Русский"),
+    UKRAINIAN("УК", "Українська"),
 }
 
 /** Non-character action buttons shown alongside the search keyboard character grid. */
@@ -21,10 +35,10 @@ sealed interface SearchKey {
 }
 
 /**
- * Deterministic physical key order for the EN/AR search keyboard.
+ * Deterministic physical key order for all MonoTV search keyboard layouts.
  *
- * Rows are always laid out left-to-right regardless of active app [LayoutDirection] so neither
- * QWERTY nor standard Arabic keyboard positions mirror in RTL mode.
+ * Rows are always laid out left-to-right regardless of active app [LayoutDirection] so physical key
+ * positions never mirror in RTL mode.
  */
 object SearchKeyboardLayouts {
     private val digits = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0")
@@ -43,6 +57,90 @@ object SearchKeyboardLayouts {
         listOf("ذ", "ئ", "ء", "ؤ", "ر", "أ", "ى", "ة", "و", "ز", "ظ"),
     )
 
+    private val kurdishRows = listOf(
+        digits,
+        listOf("ق", "و", "ە", "ر", "ت", "ی", "ئ", "ح", "ۆ", "پ", "چ"),
+        listOf("ا", "س", "د", "ف", "گ", "ه", "ج", "ک", "ل", "ڵ", "ڕ"),
+        listOf("ز", "خ", "ع", "ڤ", "ب", "ن", "م", "ش", "غ", "ژ", "ێ"),
+    )
+
+    private val germanRows = listOf(
+        digits,
+        listOf("q", "w", "e", "r", "t", "z", "u", "i", "o", "p", "ü"),
+        listOf("a", "s", "d", "f", "g", "h", "j", "k", "l", "ö", "ä"),
+        listOf("y", "x", "c", "v", "b", "n", "m", "ß"),
+    )
+
+    private val frenchRows = listOf(
+        digits,
+        listOf("a", "z", "e", "r", "t", "y", "u", "i", "o", "p"),
+        listOf("q", "s", "d", "f", "g", "h", "j", "k", "l", "m"),
+        listOf("w", "x", "c", "v", "b", "n", "é", "è", "ç", "à"),
+    )
+
+    private val spanishRows = listOf(
+        digits,
+        listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p"),
+        listOf("a", "s", "d", "f", "g", "h", "j", "k", "l", "ñ"),
+        listOf("z", "x", "c", "v", "b", "n", "m"),
+    )
+
+    private val portugueseRows = listOf(
+        digits,
+        listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p"),
+        listOf("a", "s", "d", "f", "g", "h", "j", "k", "l", "ç"),
+        listOf("z", "x", "c", "v", "b", "n", "m"),
+    )
+
+    private val turkishRows = listOf(
+        digits,
+        listOf("q", "w", "e", "r", "t", "y", "u", "ı", "o", "p", "ğ", "ü"),
+        listOf("a", "s", "d", "f", "g", "h", "j", "k", "l", "ş", "i"),
+        listOf("z", "x", "c", "v", "b", "n", "m", "ö", "ç"),
+    )
+
+    private val nordicRows = listOf(
+        digits,
+        listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "å"),
+        listOf("a", "s", "d", "f", "g", "h", "j", "k", "l", "ø", "æ"),
+        listOf("z", "x", "c", "v", "b", "n", "m"),
+    )
+
+    private val swedishRows = listOf(
+        digits,
+        listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "å"),
+        listOf("a", "s", "d", "f", "g", "h", "j", "k", "l", "ö", "ä"),
+        listOf("z", "x", "c", "v", "b", "n", "m"),
+    )
+
+    private val polishRows = listOf(
+        digits,
+        listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p"),
+        listOf("a", "s", "d", "f", "g", "h", "j", "k", "l", "ł"),
+        listOf("z", "x", "c", "v", "b", "n", "m", "ó", "ż"),
+    )
+
+    private val qwertzRows = listOf(
+        digits,
+        listOf("q", "w", "e", "r", "t", "z", "u", "i", "o", "p"),
+        listOf("a", "s", "d", "f", "g", "h", "j", "k", "l"),
+        listOf("y", "x", "c", "v", "b", "n", "m"),
+    )
+
+    private val russianRows = listOf(
+        digits,
+        listOf("й", "ц", "у", "к", "е", "н", "г", "ш", "щ", "з", "х", "ъ"),
+        listOf("ф", "ы", "в", "а", "п", "р", "о", "л", "д", "ж", "э"),
+        listOf("я", "ч", "с", "м", "и", "т", "ь", "б", "ю", "ё"),
+    )
+
+    private val ukrainianRows = listOf(
+        digits,
+        listOf("й", "ц", "у", "к", "е", "н", "г", "ш", "щ", "з", "х", "ї"),
+        listOf("ф", "і", "в", "а", "п", "р", "о", "л", "д", "ж", "є"),
+        listOf("я", "ч", "с", "м", "и", "т", "ь", "б", "ю", "ґ"),
+    )
+
     private val actionsOrder = listOf(
         SearchKeyAction.SWITCH_LANGUAGE,
         SearchKeyAction.SPACE,
@@ -54,21 +152,75 @@ object SearchKeyboardLayouts {
     fun rowsFor(layout: SearchKeyboardLayout): List<List<String>> = when (layout) {
         SearchKeyboardLayout.ENGLISH -> englishRows
         SearchKeyboardLayout.ARABIC -> arabicRows
+        SearchKeyboardLayout.KURDISH -> kurdishRows
+        SearchKeyboardLayout.GERMAN -> germanRows
+        SearchKeyboardLayout.FRENCH -> frenchRows
+        SearchKeyboardLayout.SPANISH -> spanishRows
+        SearchKeyboardLayout.PORTUGUESE -> portugueseRows
+        SearchKeyboardLayout.TURKISH -> turkishRows
+        SearchKeyboardLayout.NORDIC -> nordicRows
+        SearchKeyboardLayout.SWEDISH -> swedishRows
+        SearchKeyboardLayout.POLISH -> polishRows
+        SearchKeyboardLayout.QWERTZ -> qwertzRows
+        SearchKeyboardLayout.RUSSIAN -> russianRows
+        SearchKeyboardLayout.UKRAINIAN -> ukrainianRows
     }
 
-    /** Action buttons shown in the side column of the keyboard. */
+    /** Action buttons shown in the bottom row of the keyboard. */
     fun actions(): List<SearchKeyAction> = actionsOrder
 
     /** Chooses the initial keyboard layout from a BCP-47/ISO language tag. */
     fun defaultForLanguage(languageCode: String): SearchKeyboardLayout {
         val primary = languageCode.trim().substringBefore('-').substringBefore('_').lowercase()
-        return if (primary == "ar") SearchKeyboardLayout.ARABIC else SearchKeyboardLayout.ENGLISH
+        return when (primary) {
+            "ar" -> SearchKeyboardLayout.ARABIC
+            "ckb" -> SearchKeyboardLayout.KURDISH
+            "de" -> SearchKeyboardLayout.GERMAN
+            "fr" -> SearchKeyboardLayout.FRENCH
+            "es" -> SearchKeyboardLayout.SPANISH
+            "pt" -> SearchKeyboardLayout.PORTUGUESE
+            "tr" -> SearchKeyboardLayout.TURKISH
+            "da", "nb", "no" -> SearchKeyboardLayout.NORDIC
+            "sv" -> SearchKeyboardLayout.SWEDISH
+            "pl" -> SearchKeyboardLayout.POLISH
+            "cs", "hu" -> SearchKeyboardLayout.QWERTZ
+            "ru" -> SearchKeyboardLayout.RUSSIAN
+            "uk" -> SearchKeyboardLayout.UKRAINIAN
+            else -> SearchKeyboardLayout.ENGLISH
+        }
+    }
+
+    /** Fast two-layout toggle pair for normal taps based on the active app locale. */
+    fun cycleForLanguage(languageCode: String): List<SearchKeyboardLayout> {
+        val primary = defaultForLanguage(languageCode)
+        return if (primary == SearchKeyboardLayout.ENGLISH) {
+            listOf(SearchKeyboardLayout.ENGLISH, SearchKeyboardLayout.ARABIC)
+        } else {
+            listOf(primary, SearchKeyboardLayout.ENGLISH)
+        }
+    }
+
+    /** Advances within the fast two-layout cycle for [languageCode], or resets to its first entry. */
+    fun nextForLanguage(layout: SearchKeyboardLayout, languageCode: String): SearchKeyboardLayout {
+        val cycle = cycleForLanguage(languageCode)
+        val idx = cycle.indexOf(layout)
+        return if (idx >= 0) cycle[(idx + 1) % cycle.size] else cycle.first()
+    }
+
+    /** Cycles through every available keyboard layout and wraps back to [SearchKeyboardLayout.ENGLISH]. */
+    fun next(layout: SearchKeyboardLayout): SearchKeyboardLayout {
+        val entries = SearchKeyboardLayout.entries
+        return entries[(entries.indexOf(layout) + 1) % entries.size]
     }
 
     /** Switches between English and Arabic keyboard layouts. */
-    fun toggle(layout: SearchKeyboardLayout): SearchKeyboardLayout = when (layout) {
-        SearchKeyboardLayout.ENGLISH -> SearchKeyboardLayout.ARABIC
-        SearchKeyboardLayout.ARABIC -> SearchKeyboardLayout.ENGLISH
+    fun toggle(layout: SearchKeyboardLayout): SearchKeyboardLayout = nextForLanguage(layout, "")
+
+    /** Maps [col] proportionally from a row of [fromCount] keys to a row of [toCount] keys. */
+    fun adjacentColumn(col: Int, fromCount: Int, toCount: Int): Int {
+        if (toCount <= 1 || fromCount <= 1) return 0
+        val ratio = col.coerceIn(0, fromCount - 1).toFloat() / (fromCount - 1)
+        return (ratio * (toCount - 1)).roundToInt().coerceIn(0, toCount - 1)
     }
 }
 

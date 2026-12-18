@@ -15,8 +15,17 @@ class SearchStateHelpersTest {
         assertEquals(9, counts.total)
         assertFalse(counts.isEmpty)
         assertEquals(
-            listOf(SearchSectionKind.CHANNELS, SearchSectionKind.SERIES, SearchSectionKind.PROGRAMMES),
+            listOf(SearchSectionKind.SERIES, SearchSectionKind.CHANNELS, SearchSectionKind.PROGRAMMES),
             visibleSearchSections(counts, emptySet()),
+        )
+        assertEquals(
+            listOf(
+                SearchSectionKind.SERIES,
+                SearchSectionKind.MOVIES,
+                SearchSectionKind.CHANNELS,
+                SearchSectionKind.PROGRAMMES,
+            ),
+            visibleSearchSections(SearchSectionCounts(channels = 1, movies = 1, series = 1, programmes = 1), emptySet()),
         )
         assertEquals(
             listOf(SearchSectionKind.SERIES),

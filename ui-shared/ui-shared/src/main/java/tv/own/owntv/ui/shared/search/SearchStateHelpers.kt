@@ -6,9 +6,9 @@ import tv.own.owntv.ui.shared.format.westernDigits
 
 /** Result sections in fixed Mono Search display order. */
 enum class SearchSectionKind {
-    CHANNELS,
-    MOVIES,
     SERIES,
+    MOVIES,
+    CHANNELS,
     PROGRAMMES,
 }
 
