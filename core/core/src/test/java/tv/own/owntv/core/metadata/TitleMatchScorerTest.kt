@@ -54,4 +54,17 @@ class TitleMatchScorerTest {
     fun tokenOverlap_isStillTheFallback() {
         assertEquals(0.5, score("The Dark Knight", "Dark Knight Rises"), 1e-9)
     }
+
+    @Test
+    fun arabicOrthographicVariantsAndDiacritics_scoreAsExactMatches() {
+        assertEquals(1.0, score("الخروج الى البئر", "الخروج إلى البئر"), 0.0)
+        assertEquals(1.0, score("العشاء الاخير", "العشاء الأخير"), 0.0)
+        assertEquals(1.0, score("الارض", "الأرض"), 0.0)
+        assertEquals(1.0, score("ادم", "آدم"), 0.0)
+        assertEquals(1.0, score("اخر", "ٱخر"), 0.0)
+        assertEquals(1.0, score("مكتبه", "مكتبة"), 0.0)
+        assertEquals(1.0, score("سلوى", "سلوي"), 0.0)
+        assertEquals(1.0, score("الخروج الى البئر", "الخُرُوجُ إِلَى البِئْرِ"), 0.0)
+        assertEquals(1.0, score("الـعـشـاء الاخير", "العشاء الأخير"), 0.0)
+    }
 }

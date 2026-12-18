@@ -132,6 +132,13 @@ object TitleNormalizer {
         return listOf(latinCandidate, nonLatinCandidate).distinct()
     }
 
+    /**
+     * Restores standard Arabic hamzas on common unambiguous title words for a TMDB miss retry;
+     * returns null when the query has no Arabic or no token changes.
+     */
+    fun arabicHamzaFallbackQuery(query: String): String? =
+        ArabicTitleFallback.hamzaFallbackQuery(query)
+
     private fun partitionByScript(text: String): List<ScriptSegment> {
         val segments = mutableListOf<ScriptSegment>()
         val leadingNeutrals = StringBuilder()
