@@ -149,7 +149,11 @@ fun BackupScreen(
     val playlists by counts.playlistCount.collectAsStateWithLifecycle()
     val sep = stringResource(R.string.content_epg_bits_separator)
     val working = state == BackupViewModel.State.Working
+    val phoneFocus = remember { FocusRequester() }
     val restoreRemoteFocus = remember { FocusRequester() }
+    val startExport: (Boolean, FocusRequester) -> Unit = { remote, from ->
+        if (!working) { dialogReturn = from; exportToRemote = remote; vm.loadProfiles(); showProfilePicker = true }
+    }
     MonoShellTheme {
         MonoBackupMainBody(
             modifier = modifier, firstFocus = firstFocus, phoneFocus = phoneFocus, restoreBtnFocus = restoreBtnFocus, restoreRemoteFocus = restoreRemoteFocus,
@@ -318,7 +322,7 @@ fun BackupScreen(
 
 @Composable
 private fun backupStatusPair(
-    lastBackup: tv.own.owntv.core.backup.BackupMarker?,
+    lastBackup: tv.own.owntv.core.settings.SettingsRepository.LastBackup?,
     playlists: Int,
     favoritesTotal: Int,
     historyTotal: Int,
@@ -350,7 +354,7 @@ private fun MonoBackupMainBody(
     phoneFocus: FocusRequester,
     restoreBtnFocus: FocusRequester,
     restoreRemoteFocus: FocusRequester,
-    lastBackup: tv.own.owntv.core.backup.BackupMarker?,
+    lastBackup: tv.own.owntv.core.settings.SettingsRepository.LastBackup?,
     playlists: Int,
     favoritesTotal: Int,
     historyTotal: Int,
