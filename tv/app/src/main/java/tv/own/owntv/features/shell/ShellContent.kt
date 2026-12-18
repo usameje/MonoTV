@@ -108,6 +108,12 @@ internal class ShellContentState(
         }
     }
 
+    fun openMovie(id: Long) {
+        movieVm.openMovieById(id)
+        host.restoreFocus = false
+        onSelectSection(MainSection.MOVIES)
+    }
+
     fun openSeries(id: Long) {
         seriesVm.openSeriesById(id)
         host.restoreFocus = true
@@ -135,6 +141,8 @@ internal class ShellContentState(
 
     /** A remote shortcut is about to open [section]. */
     fun onShortcutSection(section: MainSection) {
+        movieVm.closeAllMovies()
+        seriesVm.closeSeries()
         if (section == MainSection.SEARCH) {
             searchVm.setQuery("")
             trendingSearchActive = false
@@ -224,17 +232,29 @@ internal fun ShellContentEffects(
     LaunchedEffect(selectedSection) {
         if (selectedSection != MainSection.SEARCH && selectedSection != searchReturn) searchReturn = null
     }
+    val openedMovie by movieVm.openedMovie.collectAsStateWithLifecycle()
     val openedSeries by seriesVm.openedSeries.collectAsStateWithLifecycle()
     LaunchedEffect(openedSeries == null) {
         if (openedSeries == null && searchReturn == MainSection.SERIES && selectedSection == MainSection.SERIES) returnToSearch()
     }
-    // The same for a series opened from Favourites or History.
+    LaunchedEffect(openedMovie == null) {
+        if (openedMovie == null && searchReturn == MainSection.MOVIES && selectedSection == MainSection.MOVIES) returnToSearch()
+    }
+    // The same for a movie or series opened from Favourites or History.
     LaunchedEffect(selectedSection) {
-        if (selectedSection != MainSection.SERIES) libraryReturn = null
+        if (selectedSection != MainSection.SERIES && selectedSection != MainSection.MOVIES) libraryReturn = null
     }
     LaunchedEffect(openedSeries == null) {
         val page = libraryReturn
         if (openedSeries == null && page != null && selectedSection == MainSection.SERIES) {
+            libraryReturn = null
+            host.restoreFocus = true
+            shellVm.openLibrary(page)
+        }
+    }
+    LaunchedEffect(openedMovie == null) {
+        val page = libraryReturn
+        if (openedMovie == null && page != null && selectedSection == MainSection.MOVIES) {
             libraryReturn = null
             host.restoreFocus = true
             shellVm.openLibrary(page)
@@ -246,6 +266,13 @@ internal fun ShellContentEffects(
     }
     LaunchedEffect(openedSeries == null) {
         if (openedSeries == null && homeReturn == MainSection.SERIES && selectedSection == MainSection.SERIES) {
+            homeReturn = null
+            host.restoreFocus = true
+            onSelectSection(MainSection.HOME)
+        }
+    }
+    LaunchedEffect(openedMovie == null) {
+        if (openedMovie == null && homeReturn == MainSection.MOVIES && selectedSection == MainSection.MOVIES) {
             homeReturn = null
             host.restoreFocus = true
             onSelectSection(MainSection.HOME)
@@ -395,7 +422,7 @@ internal fun ShellContent(
                 },
                 onGoToMovie = { movie ->
                     restoreFocus = false
-                    movieVm.revealMovie(movie)
+                    movieVm.openMovie(movie)
                     searchReturn = MainSection.MOVIES
                     onSelectSection(MainSection.MOVIES)
                 },

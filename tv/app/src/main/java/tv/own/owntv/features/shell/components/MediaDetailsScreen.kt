@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -101,51 +102,46 @@ fun MediaDetailsScreen(details: MediaDetailsUi, onExit: () -> Unit, modifier: Mo
     }
     OwnTVPopup(onDismissRequest = onExit, stageLayout = true, stageScaled = false) {
         MonoShellTheme {
-            val colors = MonoThemeTokens.colors
-            val spacing = MonoThemeTokens.spacing
-            val typography = MonoThemeTokens.typography
             LaunchedEffect(Unit) {
                 delay(60)
                 runCatching { focus.requestFocus() }
             }
-            Box(modifier.fillMaxSize().background(colors.background).trapAllFocusExit()) {
-                DetailsBackdrop(details.backdropUrl)
-                Column(
-                    Modifier
-                        .fillMaxSize()
-                        .focusRequester(focus)
-                        .onKeyEvent(onKey)
-                        .focusable()
-                        .verticalScroll(scroll)
-                        .padding(
-                            horizontal = spacing.tvSafeHorizontal,
-                            vertical = spacing.tvSafeVertical,
-                        ),
-                ) {
-                    DetailsReadingHeader(details)
-                    if (!details.plot.isNullOrBlank()) {
-                        SectionHeading(stringResource(R.string.content_media_overview))
-                        MonoText(
-                            text = details.plot,
-                            style = typography.body,
-                            color = colors.onSurfaceMuted,
-                            modifier = Modifier.widthIn(max = 680.dp),
-                        )
-                    }
-                    if (details.cast.isNotEmpty()) {
-                        SectionHeading(stringResource(R.string.content_media_cast))
-                        ReadOnlyCastGrid(details.cast)
-                    }
-                    Spacer(Modifier.height(spacing.xl))
-                    MonoText(
-                        text = stringResource(R.string.content_media_press_back),
-                        style = typography.meta,
-                        color = colors.onSurfaceMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+            MediaDetailsContent(details, scroll, focus, onKey, modifier)
+        }
+    }
+}
+
+@Composable
+private fun MediaDetailsContent(
+    details: MediaDetailsUi,
+    scroll: ScrollState,
+    focus: FocusRequester,
+    onKey: (KeyEvent) -> Boolean,
+    modifier: Modifier,
+) {
+    val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
+    val typography = MonoThemeTokens.typography
+    Box(modifier.fillMaxSize().background(colors.background).trapAllFocusExit()) {
+        DetailsBackdrop(details.backdropUrl)
+        Column(
+            Modifier.fillMaxSize().focusRequester(focus).onKeyEvent(onKey).focusable()
+                .verticalScroll(scroll).padding(horizontal = spacing.tvSafeHorizontal, vertical = spacing.tvSafeVertical),
+        ) {
+            DetailsReadingHeader(details)
+            if (!details.plot.isNullOrBlank()) {
+                SectionHeading(stringResource(R.string.content_media_overview))
+                MonoText(details.plot, typography.body, colors.onSurfaceMuted, modifier = Modifier.widthIn(max = 680.dp))
             }
+            if (details.cast.isNotEmpty()) {
+                SectionHeading(stringResource(R.string.content_media_cast))
+                ReadOnlyCastGrid(details.cast)
+            }
+            Spacer(Modifier.height(spacing.xl))
+            MonoText(
+                text = stringResource(R.string.content_media_press_back), style = typography.meta,
+                color = colors.onSurfaceMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

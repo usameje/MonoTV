@@ -35,6 +35,20 @@ internal fun libraryPageFor(last: LibraryPage, visible: Set<MainSection>): Libra
 internal fun currentLibraryPage(section: MainSection, extra: LibraryPage?): LibraryPage? =
     extra ?: LibraryPage.of(section)
 
+/**
+ * Whether [MonoShell] hides the top tab bar and removes the top inset so Movie or Series details
+ * fills the viewport edge-to-edge without wasted header space.
+ */
+internal fun isDetailsFullBleed(
+    selectedSection: MainSection,
+    extraLibraryPage: LibraryPage?,
+    hasOpenedMovie: Boolean,
+    hasOpenedSeries: Boolean,
+): Boolean = extraLibraryPage == null && (
+    (selectedSection == MainSection.MOVIES && hasOpenedMovie) ||
+        (selectedSection == MainSection.SERIES && hasOpenedSeries)
+    )
+
 /** For you and Library are always there; another tab goes when everything in it is hidden. */
 internal fun monoTabs(visible: Set<MainSection>): List<MonoTab> = MonoTab.entries.filter { tab ->
     when (tab) {

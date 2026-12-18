@@ -101,27 +101,49 @@ internal fun SeriesDetailsOverlays(
         )
     }
     state.contextEpisode?.takeIf { !state.showEpisodeDeleteSubs }?.let { ep ->
-        val fallback = stringResource(R.string.player_episode_number, ep.episodeNumber)
-        EpisodeOptionsPopup(
-            series = series, ep = ep,
-            epTitle = cleanEpisodeTitle(ep, series, seasonMeta[ep.id], metadataMode.tmdbWins, fallback),
-            stillUrl = episodeStillUrl(ep, seasonMeta[ep.id], series, EPISODE_STILL_LIST_SIZE),
-            cacheForEp = selectedEpisodeMeta?.takeIf { it.episodeId == ep.id }?.cache,
-            watched = ep.id in completedIds, alreadyDownloaded = downloads[ep.id] != null,
-            subs = contextEpisodeSubs, metadataMode = metadataMode, vm = vm, toast = toast,
-            onDismiss = { onStateChange(state.copy(contextEpisode = null)) },
-            onPlayFullscreen = onPlayFullscreen,
-            onDetails = { onStateChange(state.copy(contextEpisode = null, detailsEpisode = ep)) },
-            onDeleteSubs = { onStateChange(state.copy(showEpisodeDeleteSubs = true)) },
+        SeriesContextEpisodePopup(
+            series = series, ep = ep, seasonMeta = seasonMeta, selectedEpisodeMeta = selectedEpisodeMeta,
+            completedIds = completedIds, downloads = downloads, contextEpisodeSubs = contextEpisodeSubs,
+            metadataMode = metadataMode, vm = vm, toast = toast, state = state,
+            onStateChange = onStateChange, onPlayFullscreen = onPlayFullscreen,
         )
     }
     SeriesExtraDialogs(
-        series = series, resolved = resolved, seriesMeta = seriesMeta,
-        selectedEpisodeMeta = selectedEpisodeMeta, seasonMeta = seasonMeta,
-        metadataMode = metadataMode, seriesOrder = seriesOrder, hideWatched = hideWatched,
-        contextEpisodeSubs = contextEpisodeSubs, vm = vm, toast = toast,
-        state = state, onStateChange = onStateChange,
+        series = series, resolved = resolved, seriesMeta = seriesMeta, selectedEpisodeMeta = selectedEpisodeMeta,
+        seasonMeta = seasonMeta, metadataMode = metadataMode, seriesOrder = seriesOrder, hideWatched = hideWatched,
+        contextEpisodeSubs = contextEpisodeSubs, vm = vm, toast = toast, state = state, onStateChange = onStateChange,
         onSubsChanged = { contextEpisodeSubs = it }, onPlayFullscreen = onPlayFullscreen,
+    )
+}
+
+@Composable
+private fun SeriesContextEpisodePopup(
+    series: SeriesEntity,
+    ep: EpisodeEntity,
+    seasonMeta: Map<Long, MetadataCacheEntity>,
+    selectedEpisodeMeta: SeriesViewModel.EpisodeMeta?,
+    completedIds: Set<Long>,
+    downloads: Map<Long, DownloadEntity>,
+    contextEpisodeSubs: List<LinkedSubtitle>,
+    metadataMode: MetadataMode,
+    vm: SeriesViewModel,
+    toast: InAppToastState,
+    state: SeriesOverlayState,
+    onStateChange: (SeriesOverlayState) -> Unit,
+    onPlayFullscreen: (EpisodeEntity) -> Unit,
+) {
+    val fallback = stringResource(R.string.player_episode_number, ep.episodeNumber)
+    EpisodeOptionsPopup(
+        series = series, ep = ep,
+        epTitle = cleanEpisodeTitle(ep, series, seasonMeta[ep.id], metadataMode.tmdbWins, fallback),
+        stillUrl = episodeStillUrl(ep, seasonMeta[ep.id], series, EPISODE_STILL_LIST_SIZE),
+        cacheForEp = selectedEpisodeMeta?.takeIf { it.episodeId == ep.id }?.cache,
+        watched = ep.id in completedIds, alreadyDownloaded = downloads[ep.id] != null,
+        subs = contextEpisodeSubs, metadataMode = metadataMode, vm = vm, toast = toast,
+        onDismiss = { onStateChange(state.copy(contextEpisode = null)) },
+        onPlayFullscreen = onPlayFullscreen,
+        onDetails = { onStateChange(state.copy(contextEpisode = null, detailsEpisode = ep)) },
+        onDeleteSubs = { onStateChange(state.copy(showEpisodeDeleteSubs = true)) },
     )
 }
 
@@ -162,6 +184,26 @@ private fun SeriesExtraDialogs(
     state.trailerVideoKey?.let { key ->
         TrailerPlayerScreen(videoKey = key, title = resolved.displayTitle) { onStateChange(state.copy(trailerVideoKey = null)) }
     }
+    SeriesEpisodeExtraDialogs(
+        series = series, selectedEpisodeMeta = selectedEpisodeMeta, seasonMeta = seasonMeta,
+        metadataMode = metadataMode, contextEpisodeSubs = contextEpisodeSubs, vm = vm,
+        state = state, onStateChange = onStateChange, onSubsChanged = onSubsChanged, onPlayFullscreen = onPlayFullscreen,
+    )
+}
+
+@Composable
+private fun SeriesEpisodeExtraDialogs(
+    series: SeriesEntity,
+    selectedEpisodeMeta: SeriesViewModel.EpisodeMeta?,
+    seasonMeta: Map<Long, MetadataCacheEntity>,
+    metadataMode: MetadataMode,
+    contextEpisodeSubs: List<LinkedSubtitle>,
+    vm: SeriesViewModel,
+    state: SeriesOverlayState,
+    onStateChange: (SeriesOverlayState) -> Unit,
+    onSubsChanged: (List<LinkedSubtitle>) -> Unit,
+    onPlayFullscreen: (EpisodeEntity) -> Unit,
+) {
     if (state.showEpisodeDeleteSubs) {
         EpisodeDeleteSubtitlesOverlay(
             series = series, ep = state.contextEpisode, subs = contextEpisodeSubs,

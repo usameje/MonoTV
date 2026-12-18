@@ -89,36 +89,7 @@ internal fun MovieDetailsScreen(
     onRestored: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val selectedMovie by vm.selectedMovie.collectAsStateWithLifecycle()
-    val selectedMovieMeta by vm.selectedMovieMeta.collectAsStateWithLifecycle()
-    val movieProgress by vm.movieProgress.collectAsStateWithLifecycle()
-    val selectedProgress by vm.selectedProgress.collectAsStateWithLifecycle()
-    val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
-    val downloadStates by vm.downloadStates.collectAsStateWithLifecycle()
-    val metadataMode by vm.metadataMode.collectAsStateWithLifecycle()
-    val externalPlayerOn by vm.externalPlayerOn.collectAsStateWithLifecycle()
-    val railItems by vm.railItems.collectAsStateWithLifecycle()
-
-    val meta = selectedMovieMeta?.takeIf { it.movieId == movie.id }?.cache
-    val resolved = remember(movie, meta, metadataMode) { resolveMovieFields(movie, meta, metadataMode) }
-    val categoryName = movie.categoryId
-        ?.let { id -> railItems.firstOrNull { it.key == LiveKey.Folder(id) } }
-        ?.let { ProviderTags.parse(it.displayLabel(R.string.content_category_all_movies)).name }
-
-    val progress = movieProgress[movie.id] ?: selectedProgress?.takeIf { selectedMovie?.id == movie.id }
-    val completed = progress?.let { vm.isMovieCompleted(it) } == true
-    val posMs = progress?.positionMs ?: 0L
-    val durMs = progress?.durationMs ?: 0L
-    val resumable = canResume(posMs, durMs, completed)
-    val remSecs = remainingSeconds(posMs, durMs, completed)
-    val progressFrac = progressFraction(posMs, durMs, completed)?.takeIf { resumable }
-
-    val similarReader = koinInject<SimilarMoviesReader>()
-    var similar by remember(movie.id) { mutableStateOf<List<SimilarMovieItem>>(emptyList()) }
-    LaunchedEffect(movie.id, resolved.genres) {
-        similar = similarReader.load(movie, resolved.genres)
-    }
-
+    val state = rememberMovieDetailsState(movie, vm)
     val listState = rememberLazyListState()
     val playFocus = remember { FocusRequester() }
     val trailerFocus = remember { FocusRequester() }
@@ -135,24 +106,16 @@ internal fun MovieDetailsScreen(
         if (restoreFocus) onRestored()
     }
     val goFullscreen: () -> Unit = {
-        if (!externalPlayerOn || isJellyfinCatalogItem(movie.streamUrl)) onFullscreen()
+        if (!state.externalPlayerOn || isJellyfinCatalogItem(movie.streamUrl)) onFullscreen()
     }
 
     MovieDetailsBody(
-        movie = movie,
-        resolved = resolved,
-        similar = similar,
-        resumable = resumable,
-        remainingSecs = remSecs,
-        progressFraction = progressFrac,
-        isFavorite = favoriteIds.contains(movie.id),
-        listState = listState,
-        playFocus = playFocus,
-        trailerFocus = trailerFocus,
-        moreFocus = moreFocus,
-        toast = toast,
+        movie = movie, resolved = state.resolved, similar = state.similar,
+        resumable = state.resumable, remainingSecs = state.remainingSecs, progressFraction = state.progressFraction,
+        isFavorite = state.isFavorite, listState = listState, playFocus = playFocus,
+        trailerFocus = trailerFocus, moreFocus = moreFocus, toast = toast,
         onChildFocused = onChildFocused,
-        onPlay = { vm.play(movie, if (resumable) posMs else 0L); goFullscreen() },
+        onPlay = { vm.play(movie, if (state.resumable) state.posMs else 0L); goFullscreen() },
         onStartOver = { vm.play(movie, 0L); goFullscreen() },
         onToggleFavorite = { vm.toggleFavorite(movie) },
         onTrailer = { key -> overlayState = overlayState.copy(trailerVideoKey = key, trailerFromMenu = false) },
@@ -161,29 +124,63 @@ internal fun MovieDetailsScreen(
         onSelectSimilar = { vm.openMovie(it.movie, push = true) },
         modifier = modifier,
     )
-
     MovieDetailsOverlays(
-        movie = movie,
-        displayTitle = resolved.displayTitle,
-        posterUrl = resolved.posterUrl,
-        backdropUrl = resolved.backdropUrl,
-        year = resolved.year,
-        plot = resolved.plot,
-        genres = resolved.genres,
-        categoryName = categoryName,
-        meta = meta,
-        metadataMode = metadataMode,
-        isFavorite = favoriteIds.contains(movie.id),
-        watched = completed,
-        alreadyDownloaded = downloadStates[movie.id] != null,
-        trailerKey = resolved.trailerKey,
-        vm = vm,
-        toast = toast,
-        state = overlayState,
-        onStateChange = { overlayState = it },
-        playFocus = playFocus,
-        trailerFocus = trailerFocus,
-        moreFocus = moreFocus,
+        movie = movie, displayTitle = state.resolved.displayTitle, posterUrl = state.resolved.posterUrl,
+        backdropUrl = state.resolved.backdropUrl, year = state.resolved.year, plot = state.resolved.plot,
+        genres = state.resolved.genres, categoryName = state.categoryName, meta = state.meta,
+        metadataMode = state.metadataMode, isFavorite = state.isFavorite, watched = state.completed,
+        alreadyDownloaded = state.alreadyDownloaded, trailerKey = state.resolved.trailerKey, vm = vm,
+        toast = toast, state = overlayState, onStateChange = { overlayState = it },
+        playFocus = playFocus, trailerFocus = trailerFocus, moreFocus = moreFocus,
+    )
+}
+
+private data class MovieDetailsState(
+    val resolved: ResolvedMovieDetails,
+    val meta: MetadataCacheEntity?,
+    val metadataMode: MetadataMode,
+    val categoryName: String?,
+    val posMs: Long,
+    val completed: Boolean,
+    val resumable: Boolean,
+    val remainingSecs: Int?,
+    val progressFraction: Float?,
+    val isFavorite: Boolean,
+    val alreadyDownloaded: Boolean,
+    val externalPlayerOn: Boolean,
+    val similar: List<SimilarMovieItem>,
+)
+
+@Composable
+private fun rememberMovieDetailsState(movie: MovieEntity, vm: MovieViewModel): MovieDetailsState {
+    val selectedMovie by vm.selectedMovie.collectAsStateWithLifecycle()
+    val selectedMovieMeta by vm.selectedMovieMeta.collectAsStateWithLifecycle()
+    val movieProgress by vm.movieProgress.collectAsStateWithLifecycle()
+    val selectedProgress by vm.selectedProgress.collectAsStateWithLifecycle()
+    val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
+    val downloadStates by vm.downloadStates.collectAsStateWithLifecycle()
+    val metadataMode by vm.metadataMode.collectAsStateWithLifecycle()
+    val externalPlayerOn by vm.externalPlayerOn.collectAsStateWithLifecycle()
+    val railItems by vm.railItems.collectAsStateWithLifecycle()
+    val meta = selectedMovieMeta?.takeIf { it.movieId == movie.id }?.cache
+    val resolved = remember(movie, meta, metadataMode) { resolveMovieFields(movie, meta, metadataMode) }
+    val categoryName = movie.categoryId?.let { id -> railItems.firstOrNull { it.key == LiveKey.Folder(id) } }
+        ?.let { ProviderTags.parse(it.displayLabel(R.string.content_category_all_movies)).name }
+    val progress = movieProgress[movie.id] ?: selectedProgress?.takeIf { selectedMovie?.id == movie.id }
+    val completed = progress?.let { vm.isMovieCompleted(it) } == true
+    val posMs = progress?.positionMs ?: 0L
+    val durMs = progress?.durationMs ?: 0L
+    val resumable = canResume(posMs, durMs, completed)
+    val similarReader = koinInject<SimilarMoviesReader>()
+    var similar by remember(movie.id) { mutableStateOf<List<SimilarMovieItem>>(emptyList()) }
+    LaunchedEffect(movie.id, resolved.genres) { similar = similarReader.load(movie, resolved.genres) }
+    return MovieDetailsState(
+        resolved = resolved, meta = meta, metadataMode = metadataMode, categoryName = categoryName,
+        posMs = posMs, completed = completed, resumable = resumable,
+        remainingSecs = remainingSeconds(posMs, durMs, completed),
+        progressFraction = progressFraction(posMs, durMs, completed)?.takeIf { resumable },
+        isFavorite = favoriteIds.contains(movie.id), alreadyDownloaded = downloadStates[movie.id] != null,
+        externalPlayerOn = externalPlayerOn, similar = similar,
     )
 }
 
@@ -282,74 +279,56 @@ private fun MovieDetailsHeader(
 ) {
     val spacing = MonoThemeTokens.spacing
     val runtime = movie.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) }
+    Column(Modifier.padding(horizontal = horizontalPad), verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+        DetailsHeaderTitle(title = resolved.displayTitle, logoUrl = resolved.logoUrl, compact = false)
+        DetailsMetadataRow(resolved.year, runtime, resolved.genres, resolved.rating, resolved.ratingSource, resolved.badges)
+        if (progressFraction != null) DetailsProgressBar(progressFraction, Modifier.width(240.dp))
+        if (!resolved.plot.isNullOrBlank()) DetailsSynopsis(plot = resolved.plot, maxLines = 4, onMore = onMoreText)
+        Spacer(Modifier.height(spacing.xs))
+        MovieDetailsActionsRow(
+            resumable = resumable, remainingSecs = remainingSecs, isFavorite = isFavorite,
+            trailerKey = resolved.trailerKey, playFocus = playFocus, trailerFocus = trailerFocus,
+            moreFocus = moreFocus, onPlay = onPlay, onStartOver = onStartOver,
+            onToggleFavorite = onToggleFavorite, onTrailer = onTrailer, onOpenMenu = onOpenMenu,
+        )
+    }
+}
+
+@Composable
+private fun MovieDetailsActionsRow(
+    resumable: Boolean,
+    remainingSecs: Int?,
+    isFavorite: Boolean,
+    trailerKey: String?,
+    playFocus: FocusRequester,
+    trailerFocus: FocusRequester,
+    moreFocus: FocusRequester,
+    onPlay: () -> Unit,
+    onStartOver: () -> Unit,
+    onToggleFavorite: () -> Unit,
+    onTrailer: (String) -> Unit,
+    onOpenMenu: () -> Unit,
+) {
+    val spacing = MonoThemeTokens.spacing
     val sep = stringResource(R.string.content_epg_bits_separator)
     val playLabel = if (resumable) {
         val left = remainingSecs?.let { stringResource(R.string.home_time_left, vodRuntime(it)) }
         if (left != null) stringResource(R.string.common_resume) + sep + left else stringResource(R.string.common_resume)
-    } else {
-        stringResource(R.string.content_play)
-    }
-    Column(
-        Modifier.padding(horizontal = horizontalPad),
-        verticalArrangement = Arrangement.spacedBy(spacing.md),
-    ) {
-        DetailsHeaderTitle(title = resolved.displayTitle, logoUrl = resolved.logoUrl, compact = false)
-        DetailsMetadataRow(
-            year = resolved.year,
-            runtime = runtime,
-            genres = resolved.genres,
-            rating = resolved.rating,
-            ratingSource = resolved.ratingSource,
-            badges = resolved.badges,
+    } else stringResource(R.string.content_play)
+    Row(Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+        DetailsActionButton(playLabel, OwnTVIcon.PLAY, iconFilled = true, primary = true, onClick = onPlay, modifier = Modifier.focusRequester(playFocus))
+        if (resumable) DetailsActionButton(stringResource(R.string.common_start_over), OwnTVIcon.REFRESH, onClick = onStartOver)
+        DetailsActionButton(
+            text = stringResource(if (isFavorite) R.string.content_favorited else R.string.content_favorite),
+            icon = OwnTVIcon.FAVORITE, iconFilled = isFavorite, onClick = onToggleFavorite,
         )
-        if (progressFraction != null) {
-            DetailsProgressBar(progressFraction, Modifier.width(240.dp))
-        }
-        if (!resolved.plot.isNullOrBlank()) {
-            DetailsSynopsis(plot = resolved.plot, maxLines = 4, onMore = onMoreText)
-        }
-        Spacer(Modifier.height(spacing.xs))
-        Row(
-            Modifier.focusGroup(),
-            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        trailerKey?.let { key ->
             DetailsActionButton(
-                text = playLabel,
-                icon = OwnTVIcon.PLAY,
-                iconFilled = true,
-                primary = true,
-                onClick = onPlay,
-                modifier = Modifier.focusRequester(playFocus),
-            )
-            if (resumable) {
-                DetailsActionButton(
-                    text = stringResource(R.string.common_start_over),
-                    icon = OwnTVIcon.REFRESH,
-                    onClick = onStartOver,
-                )
-            }
-            DetailsActionButton(
-                text = stringResource(if (isFavorite) R.string.content_favorited else R.string.content_favorite),
-                icon = OwnTVIcon.FAVORITE,
-                iconFilled = isFavorite,
-                onClick = onToggleFavorite,
-            )
-            resolved.trailerKey?.let { key ->
-                DetailsActionButton(
-                    text = stringResource(R.string.home_trending_trailer),
-                    icon = OwnTVIcon.PLAY_CIRCLE,
-                    onClick = { onTrailer(key) },
-                    modifier = Modifier.focusRequester(trailerFocus),
-                )
-            }
-            DetailsActionButton(
-                text = null,
-                icon = OwnTVIcon.MORE,
-                onClick = onOpenMenu,
-                modifier = Modifier.focusRequester(moreFocus),
+                stringResource(R.string.home_trending_trailer), OwnTVIcon.PLAY_CIRCLE,
+                onClick = { onTrailer(key) }, modifier = Modifier.focusRequester(trailerFocus),
             )
         }
+        DetailsActionButton(null, OwnTVIcon.MORE, onClick = onOpenMenu, modifier = Modifier.focusRequester(moreFocus))
     }
 }
 

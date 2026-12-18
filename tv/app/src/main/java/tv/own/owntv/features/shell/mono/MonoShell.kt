@@ -159,6 +159,12 @@ internal fun MonoShell(
     val extraPage by shellVm.libraryPage.collectAsStateWithLifecycle()
     val libraryPage = currentLibraryPage(selectedSection, extraPage)
     val libraryPills = if (tab == MonoTab.LIBRARY) libraryPages(visibleSections) else emptyList()
+    val openedMovie by content.movieVm.openedMovie.collectAsStateWithLifecycle()
+    val openedSeries by content.seriesVm.openedSeries.collectAsStateWithLifecycle()
+    val detailsFullBleed = isDetailsFullBleed(selectedSection, extraPage, openedMovie != null, openedSeries != null)
+    LaunchedEffect(detailsFullBleed) {
+        if (detailsFullBleed) focus.held = false
+    }
     // Favourites' filter, History's tab and their scroll places, across the player.
     val pageState = rememberSaveableStateHolder()
 
@@ -298,7 +304,7 @@ internal fun MonoShell(
         tv.own.owntv.core.util.Perf.stamp("shell-composed")
         withFrameNanos { }
         // Settings may be opening with a request of its own (setup's "Add a TV guide").
-        if (selectedSection != MainSection.SETTINGS && !content.openEpgAdd) focusBar()
+        if (selectedSection != MainSection.SETTINGS && !content.openEpgAdd && !detailsFullBleed) focusBar()
     }
     LaunchedEffect(playerMode) {
         if (!shouldShowBrowseContent(playerMode)) {
@@ -358,6 +364,7 @@ internal fun MonoShell(
                     if (isOffline) OfflineBanner()
                     val extra = extraPage
                     val barInsideScreen = selectedSection == MainSection.HOME && extra == null
+                    val hideTopBar = barInsideScreen || detailsFullBleed
                     val topBarContent: @Composable () -> Unit = {
                         MonoTopBar(
                             tabs = tabs,
@@ -399,7 +406,7 @@ internal fun MonoShell(
                             },
                         )
                     }
-                    if (!barInsideScreen) {
+                    if (!hideTopBar) {
                         Box(Modifier.padding(top = spacing.tvSafeVertical, bottom = spacing.sm)) { topBarContent() }
                     }
                     host.audioBarContent?.let { audioBar ->
@@ -416,7 +423,8 @@ internal fun MonoShell(
                             .focusProperties {
                                 onExit = {
                                     if (requestedFocusDirection == FocusDirection.Left ||
-                                        requestedFocusDirection == FocusDirection.Right
+                                        requestedFocusDirection == FocusDirection.Right ||
+                                        (detailsFullBleed && requestedFocusDirection == FocusDirection.Up && host.audioBarContent == null)
                                     ) {
                                         cancelFocusChange()
                                     }
@@ -424,7 +432,7 @@ internal fun MonoShell(
                             }
                             .focusGroup(),
                     ) {
-                        if (libraryPills.isNotEmpty()) {
+                        if (!detailsFullBleed && libraryPills.isNotEmpty()) {
                             Row(
                                 Modifier
                                     .padding(horizontal = spacing.tvSafeHorizontal, vertical = spacing.sm)
@@ -470,7 +478,7 @@ internal fun MonoShell(
                                 .weight(1f)
                                 .fillMaxWidth()
                                 .focusProperties {
-                                    onEnter = { if (!barInsideScreen && focus.held && (focus.bar || focus.pills)) cancelFocusChange() }
+                                    onEnter = { if (!hideTopBar && focus.held && (focus.bar || focus.pills)) cancelFocusChange() }
                                 }
                                 .focusGroup(),
                         ) {
@@ -480,7 +488,7 @@ internal fun MonoShell(
                                     // Should a screen get focus past the guard, the bar takes it back. Every
                                     // way in that the user asked for has let go of the bar first.
                                     .onFocusChanged {
-                                        if (!barInsideScreen && it.hasFocus && focus.held) {
+                                        if (!hideTopBar && it.hasFocus && focus.held) {
                                             scope.launch {
                                                 withFrameNanos { }
                                                 if (focus.held) {
@@ -493,8 +501,8 @@ internal fun MonoShell(
                                     .focusRestorer()
                                     .focusGroup(),
                             ) {
-                                // The bar keeps this much under itself; with it, 16dp above the screen.
-                                CompositionLocalProvider(LocalShellTop provides spacing.sm) {
+                                // The bar keeps this much under itself; full-bleed details removes the top inset cleanly.
+                                CompositionLocalProvider(LocalShellTop provides if (detailsFullBleed) 0.dp else spacing.sm) {
                                     if (extra != null) {
                                         pageState.SaveableStateProvider(extra.name) {
                                             LibraryExtraPage(content, extra, spacing.tvSafeHorizontal)

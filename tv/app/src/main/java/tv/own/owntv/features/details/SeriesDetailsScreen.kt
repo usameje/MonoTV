@@ -34,6 +34,7 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.content.EpisodeOrder
+import tv.own.owntv.core.database.entity.DownloadEntity
 import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
@@ -90,58 +91,11 @@ internal fun SeriesDetailsScreen(
     onRestored: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val episodes by vm.episodes.collectAsStateWithLifecycle()
-    val loading by vm.episodesLoading.collectAsStateWithLifecycle()
-    val episodesFailure by vm.episodesFailure.collectAsStateWithLifecycle()
-    val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
-    val downloads by vm.episodeDownloads.collectAsStateWithLifecycle()
-    val selectedSeason by vm.selectedSeason.collectAsStateWithLifecycle()
-    val lastPlayedId by vm.lastPlayedEpisodeId.collectAsStateWithLifecycle()
-    val selectedEpisode by vm.selectedEpisode.collectAsStateWithLifecycle()
-    val selectedEpisodeMeta by vm.selectedEpisodeMeta.collectAsStateWithLifecycle()
-    val selectedSeriesMeta by vm.selectedSeriesMeta.collectAsStateWithLifecycle()
-    val railItems by vm.railItems.collectAsStateWithLifecycle()
-    val metadataMode by vm.metadataMode.collectAsStateWithLifecycle()
-    val episodeProgress by vm.episodeProgress.collectAsStateWithLifecycle()
-    val completedIds by vm.completedEpisodeIds.collectAsStateWithLifecycle()
-    val hideWatched by vm.hideWatched.collectAsStateWithLifecycle()
-    val seriesOrder by vm.seriesOrder.collectAsStateWithLifecycle()
-    val nextUpId by vm.nextUpEpisodeId.collectAsStateWithLifecycle()
-    val episodeViewMode by vm.episodeViewMode.collectAsStateWithLifecycle()
-    val resumeMode by vm.resumeMode.collectAsStateWithLifecycle()
-    val externalPlayerOn by vm.externalPlayerOn.collectAsStateWithLifecycle()
-    val downloadsAllowed by vm.downloadsAllowed.collectAsStateWithLifecycle()
-    val seasonMeta by vm.seasonEpisodeMeta.collectAsStateWithLifecycle()
-    val settingsVm: SettingsViewModel = koinViewModel()
-    val chNavEnabled by settingsVm.chNavEnabled.collectAsStateWithLifecycle()
-    val chNavUpSkip by settingsVm.chNavUpSkip.collectAsStateWithLifecycle()
-    val chNavDownSkip by settingsVm.chNavDownSkip.collectAsStateWithLifecycle()
-
+    val data = rememberSeriesDetailsData(series, vm, restoreFocus)
     BackHandler { vm.closeSeries() }
     LaunchedEffect(series.id) { vm.onSeriesFocused(series) }
 
-    val seasons = remember(episodes, seriesOrder.seasonsDescending) {
-        episodes.map { it.seasonNumber }.distinct()
-            .let { if (seriesOrder.seasonsDescending) it.sortedDescending() else it.sorted() }
-            .sortedBy { it == 0 }
-    }
-    val activeSeason = if (seasons.contains(selectedSeason)) selectedSeason else seasons.firstOrNull() ?: 1
-    val seasonEpisodes = remember(episodes, activeSeason, seriesOrder.episodesDescending) {
-        episodes.filter { it.seasonNumber == activeSeason }
-            .let { if (seriesOrder.episodesDescending) it.sortedByDescending { ep -> ep.episodeNumber } else it.sortedBy { ep -> ep.episodeNumber } }
-    }
-    val visibleEpisodes = remember(seasonEpisodes, hideWatched, completedIds) {
-        if (hideWatched) seasonEpisodes.filterNot { it.id in completedIds } else seasonEpisodes
-    }
-    val seriesMeta = selectedSeriesMeta?.takeIf { it.seriesId == series.id }?.cache
-    val resolved = remember(series, seriesMeta, metadataMode, seasons) {
-        resolveSeriesFields(series, seriesMeta, metadataMode, seasons)
-    }
-    val categoryName = series.categoryId
-        ?.let { id -> railItems.firstOrNull { it.key == LiveKey.Folder(id) } }
-        ?.let { ProviderTags.parse(it.displayLabel(R.string.content_category_all_series)).name }
-
-    val isGrid = episodeViewMode == SettingsRepository.VodViewMode.GRID
+    val isGrid = data.episodeViewMode == SettingsRepository.VodViewMode.GRID
     val epListState = rememberLazyListState()
     val epGridState = rememberLazyGridState()
     val seasonRowState = rememberLazyListState()
@@ -150,80 +104,251 @@ internal fun SeriesDetailsScreen(
     var overlayState by remember(series.id) { mutableStateOf(SeriesOverlayState()) }
     val toast = rememberInAppToast()
     val scope = rememberCoroutineScope()
-    val targetEpisodeId = remember(visibleEpisodes, nextUpId, lastPlayedId, completedIds, restoreFocus) {
-        pickSeriesFocusEpisodeId(visibleEpisodes, nextUpId, lastPlayedId, completedIds, restoreFocus)
-    }
 
     SeriesDetailsFocusEffects(
-        seriesId = series.id, loading = loading, restoreFocus = restoreFocus, seasons = seasons,
-        activeSeason = activeSeason, seriesOrder = seriesOrder, visibleEpisodes = visibleEpisodes,
-        targetEpisodeId = targetEpisodeId, isGrid = isGrid, epGridState = epGridState,
+        seriesId = series.id, loading = data.loading, restoreFocus = restoreFocus, seasons = data.seasons,
+        activeSeason = data.activeSeason, seriesOrder = data.seriesOrder, visibleEpisodes = data.visibleEpisodes,
+        targetEpisodeId = data.targetEpisodeId, isGrid = isGrid, epGridState = epGridState,
         epListState = epListState, seasonRowState = seasonRowState, focusHandles = focusHandles, onRestored = onRestored,
     )
-
     val goFullscreen: (EpisodeEntity) -> Unit = { ep ->
-        if (!externalPlayerOn || isJellyfinCatalogItem(ep.streamUrl)) onFullscreen()
+        if (!data.externalPlayerOn || isJellyfinCatalogItem(ep.streamUrl)) onFullscreen()
     }
     val startEpisode: (EpisodeEntity) -> Unit = { ep ->
         scope.launch {
             val pos = vm.savedPositionMs(ep)
             when {
-                resumeMode == SettingsRepository.ResumeMode.ASK && pos >= 10_000L -> overlayState = overlayState.copy(resumePrompt = ep to pos)
-                resumeMode == SettingsRepository.ResumeMode.AUTO && pos > 0L -> { vm.playEpisode(ep, pos); goFullscreen(ep) }
+                data.resumeMode == SettingsRepository.ResumeMode.ASK && pos >= 10_000L -> overlayState = overlayState.copy(resumePrompt = ep to pos)
+                data.resumeMode == SettingsRepository.ResumeMode.AUTO && pos > 0L -> { vm.playEpisode(ep, pos); goFullscreen(ep) }
                 else -> { vm.playEpisode(ep, 0L); goFullscreen(ep) }
             }
         }
     }
-    val target = nextUpId?.let { id -> episodes.firstOrNull { it.id == id } } ?: episodes.minWithOrNull(EpisodeOrder.episodes)
+    SeriesDetailsBody(
+        series, data, vm, toast, focusHandles, epListState, epGridState, seasonRowState, contextEpisodeId, onChildFocused,
+        startEpisode, { overlayState = overlayState.copy(seriesMenuOpen = true) },
+        { overlayState = overlayState.copy(trailerVideoKey = it, trailerFromMenu = false) },
+        { overlayState = overlayState.copy(showOverview = true) },
+        { overlayState = overlayState.copy(showSorting = true) },
+        { contextEpisodeId = it.id; overlayState = overlayState.copy(contextEpisode = it) },
+        { contextEpisodeId = it }, modifier,
+    )
+    SeriesDetailsOverlays(
+        series, data.resolved, data.categoryName, data.seriesMeta, data.selectedEpisodeMeta, data.seasonMeta,
+        data.metadataMode, data.isFavorite, data.downloads, data.completedIds, data.seriesOrder, data.hideWatched,
+        vm, toast, overlayState, { overlayState = it }, goFullscreen, focusHandles, contextEpisodeId,
+    )
+}
+
+private data class SeriesDetailsState(
+    val episodes: List<EpisodeEntity>,
+    val loading: Boolean,
+    val episodesFailure: tv.own.owntv.core.sync.SyncFailure?,
+    val isFavorite: Boolean,
+    val downloads: Map<Long, DownloadEntity>,
+    val seasons: List<Int>,
+    val activeSeason: Int,
+    val seasonEpisodes: List<EpisodeEntity>,
+    val visibleEpisodes: List<EpisodeEntity>,
+    val seriesMeta: MetadataCacheEntity?,
+    val resolved: ResolvedSeriesHeader,
+    val categoryName: String?,
+    val selectedEpisode: EpisodeEntity?,
+    val selectedEpisodeMeta: SeriesViewModel.EpisodeMeta?,
+    val seasonMeta: Map<Long, MetadataCacheEntity>,
+    val metadataMode: MetadataMode,
+    val episodeProgress: Map<Long, PlaybackProgressEntity>,
+    val completedIds: Set<Long>,
+    val hideWatched: Boolean,
+    val seriesOrder: SeriesViewModel.SeriesOrder,
+    val targetEpisode: EpisodeEntity?,
+    val targetEpisodeId: Long?,
+    val episodeViewMode: SettingsRepository.VodViewMode,
+    val resumeMode: SettingsRepository.ResumeMode,
+    val externalPlayerOn: Boolean,
+    val downloadsAllowed: Boolean,
+    val chNavEnabled: Boolean,
+    val chNavUpSkip: Int,
+    val chNavDownSkip: Int,
+)
+
+private data class SeriesFlowSnapshot(
+    val episodes: List<EpisodeEntity>,
+    val loading: Boolean,
+    val episodesFailure: tv.own.owntv.core.sync.SyncFailure?,
+    val favoriteIds: Set<Long>,
+    val downloads: Map<Long, DownloadEntity>,
+    val selectedSeason: Int,
+    val lastPlayedId: Long?,
+    val selectedEpisode: EpisodeEntity?,
+    val selectedEpisodeMeta: SeriesViewModel.EpisodeMeta?,
+    val selectedSeriesMeta: SeriesViewModel.SeriesMeta?,
+    val railItems: List<tv.own.owntv.features.live.LiveRailItem>,
+    val metadataMode: MetadataMode,
+    val episodeProgress: Map<Long, PlaybackProgressEntity>,
+    val completedIds: Set<Long>,
+    val hideWatched: Boolean,
+    val seriesOrder: SeriesViewModel.SeriesOrder,
+    val nextUpId: Long?,
+    val episodeViewMode: SettingsRepository.VodViewMode,
+    val resumeMode: SettingsRepository.ResumeMode,
+    val externalPlayerOn: Boolean,
+    val downloadsAllowed: Boolean,
+    val seasonMeta: Map<Long, MetadataCacheEntity>,
+    val chNavEnabled: Boolean,
+    val chNavUpSkip: Int,
+    val chNavDownSkip: Int,
+)
+
+@Composable
+private fun rememberSeriesFlowSnapshot(vm: SeriesViewModel): SeriesFlowSnapshot {
+    val settingsVm: SettingsViewModel = koinViewModel()
+    return SeriesFlowSnapshot(
+        episodes = vm.episodes.collectAsStateWithLifecycle().value,
+        loading = vm.episodesLoading.collectAsStateWithLifecycle().value,
+        episodesFailure = vm.episodesFailure.collectAsStateWithLifecycle().value,
+        favoriteIds = vm.favoriteIds.collectAsStateWithLifecycle().value,
+        downloads = vm.episodeDownloads.collectAsStateWithLifecycle().value,
+        selectedSeason = vm.selectedSeason.collectAsStateWithLifecycle().value,
+        lastPlayedId = vm.lastPlayedEpisodeId.collectAsStateWithLifecycle().value,
+        selectedEpisode = vm.selectedEpisode.collectAsStateWithLifecycle().value,
+        selectedEpisodeMeta = vm.selectedEpisodeMeta.collectAsStateWithLifecycle().value,
+        selectedSeriesMeta = vm.selectedSeriesMeta.collectAsStateWithLifecycle().value,
+        railItems = vm.railItems.collectAsStateWithLifecycle().value,
+        metadataMode = vm.metadataMode.collectAsStateWithLifecycle().value,
+        episodeProgress = vm.episodeProgress.collectAsStateWithLifecycle().value,
+        completedIds = vm.completedEpisodeIds.collectAsStateWithLifecycle().value,
+        hideWatched = vm.hideWatched.collectAsStateWithLifecycle().value,
+        seriesOrder = vm.seriesOrder.collectAsStateWithLifecycle().value,
+        nextUpId = vm.nextUpEpisodeId.collectAsStateWithLifecycle().value,
+        episodeViewMode = vm.episodeViewMode.collectAsStateWithLifecycle().value,
+        resumeMode = vm.resumeMode.collectAsStateWithLifecycle().value,
+        externalPlayerOn = vm.externalPlayerOn.collectAsStateWithLifecycle().value,
+        downloadsAllowed = vm.downloadsAllowed.collectAsStateWithLifecycle().value,
+        seasonMeta = vm.seasonEpisodeMeta.collectAsStateWithLifecycle().value,
+        chNavEnabled = settingsVm.chNavEnabled.collectAsStateWithLifecycle().value,
+        chNavUpSkip = settingsVm.chNavUpSkip.collectAsStateWithLifecycle().value,
+        chNavDownSkip = settingsVm.chNavDownSkip.collectAsStateWithLifecycle().value,
+    )
+}
+
+@Composable
+private fun rememberSeriesDetailsData(
+    series: SeriesEntity,
+    vm: SeriesViewModel,
+    restoreFocus: Boolean,
+): SeriesDetailsState {
+    val s = rememberSeriesFlowSnapshot(vm)
+    val seasons = remember(s.episodes, s.seriesOrder.seasonsDescending) {
+        s.episodes.map { it.seasonNumber }.distinct()
+            .let { if (s.seriesOrder.seasonsDescending) it.sortedDescending() else it.sorted() }
+            .sortedBy { it == 0 }
+    }
+    val activeSeason = if (seasons.contains(s.selectedSeason)) s.selectedSeason else seasons.firstOrNull() ?: 1
+    val seasonEpisodes = remember(s.episodes, activeSeason, s.seriesOrder.episodesDescending) {
+        s.episodes.filter { it.seasonNumber == activeSeason }.let {
+            if (s.seriesOrder.episodesDescending) it.sortedByDescending { ep -> ep.episodeNumber }
+            else it.sortedBy { ep -> ep.episodeNumber }
+        }
+    }
+    val visibleEpisodes = remember(seasonEpisodes, s.hideWatched, s.completedIds) {
+        if (s.hideWatched) seasonEpisodes.filterNot { it.id in s.completedIds } else seasonEpisodes
+    }
+    val seriesMeta = s.selectedSeriesMeta?.takeIf { it.seriesId == series.id }?.cache
+    val resolved = remember(series, seriesMeta, s.metadataMode, seasons) {
+        resolveSeriesFields(series, seriesMeta, s.metadataMode, seasons)
+    }
+    val categoryName = series.categoryId?.let { id -> s.railItems.firstOrNull { it.key == LiveKey.Folder(id) } }
+        ?.let { ProviderTags.parse(it.displayLabel(R.string.content_category_all_series)).name }
+    val targetEpisode = s.nextUpId?.let { id -> s.episodes.firstOrNull { it.id == id } } ?: s.episodes.minWithOrNull(EpisodeOrder.episodes)
+    val targetEpisodeId = remember(visibleEpisodes, s.nextUpId, s.lastPlayedId, s.completedIds, restoreFocus) {
+        pickSeriesFocusEpisodeId(visibleEpisodes, s.nextUpId, s.lastPlayedId, s.completedIds, restoreFocus)
+    }
+    return SeriesDetailsState(
+        episodes = s.episodes, loading = s.loading, episodesFailure = s.episodesFailure,
+        isFavorite = s.favoriteIds.contains(series.id), downloads = s.downloads, seasons = seasons,
+        activeSeason = activeSeason, seasonEpisodes = seasonEpisodes, visibleEpisodes = visibleEpisodes,
+        seriesMeta = seriesMeta, resolved = resolved, categoryName = categoryName,
+        selectedEpisode = s.selectedEpisode, selectedEpisodeMeta = s.selectedEpisodeMeta,
+        seasonMeta = s.seasonMeta, metadataMode = s.metadataMode, episodeProgress = s.episodeProgress,
+        completedIds = s.completedIds, hideWatched = s.hideWatched, seriesOrder = s.seriesOrder,
+        targetEpisode = targetEpisode, targetEpisodeId = targetEpisodeId, episodeViewMode = s.episodeViewMode,
+        resumeMode = s.resumeMode, externalPlayerOn = s.externalPlayerOn, downloadsAllowed = s.downloadsAllowed,
+        chNavEnabled = s.chNavEnabled, chNavUpSkip = s.chNavUpSkip, chNavDownSkip = s.chNavDownSkip,
+    )
+}
+
+@Composable
+private fun SeriesDetailsBody(
+    series: SeriesEntity,
+    data: SeriesDetailsState,
+    vm: SeriesViewModel,
+    toast: tv.own.owntv.ui.components.InAppToastState,
+    focusHandles: SeriesFocusHandles,
+    epListState: LazyListState,
+    epGridState: androidx.compose.foundation.lazy.grid.LazyGridState,
+    seasonRowState: LazyListState,
+    contextEpisodeId: Long?,
+    onChildFocused: () -> Unit,
+    onStartEpisode: (EpisodeEntity) -> Unit,
+    onOpenMenu: () -> Unit,
+    onTrailer: (String) -> Unit,
+    onMoreText: () -> Unit,
+    onOpenSorting: () -> Unit,
+    onOpenEpisodeMenu: (EpisodeEntity) -> Unit,
+    onSelectContextEpisode: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scope = rememberCoroutineScope()
+    val isGrid = data.episodeViewMode == SettingsRepository.VodViewMode.GRID
     val learnedSecs = remember(series.id) { HashMap<Long, Int>() }
     val durationSecs: (EpisodeEntity) -> Int? = { ep ->
         ep.durationSecs?.takeIf { it > 0 }
-            ?: episodeProgress[ep.id]?.durationMs?.takeIf { it >= 60_000L }?.let { (it / 1000L).toInt() }?.also { learnedSecs[ep.id] = it }
+            ?: data.episodeProgress[ep.id]?.durationMs?.takeIf { it >= 60_000L }?.let { (it / 1000L).toInt() }?.also { learnedSecs[ep.id] = it }
             ?: learnedSecs[ep.id]
     }
     val secondsLeft: (EpisodeEntity) -> Int? = { ep ->
-        val p = episodeProgress[ep.id]
-        remainingSeconds(p?.positionMs ?: 0L, p?.durationMs ?: 0L, ep.id in completedIds)
+        val p = data.episodeProgress[ep.id]
+        remainingSeconds(p?.positionMs ?: 0L, p?.durationMs ?: 0L, ep.id in data.completedIds)
     }
-
     MonoShellTheme {
         val spacing = MonoThemeTokens.spacing
         val (horizontalPad, topPad) = detailsContentPadding()
         Box(modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onChildFocused() }) {
-            DetailsBackdrop(resolved.backdropUrl)
+            DetailsBackdrop(data.resolved.backdropUrl)
             Column(Modifier.fillMaxSize().padding(top = topPad), verticalArrangement = Arrangement.spacedBy(spacing.md)) {
                 SeriesDetailsHeader(
-                    resolved = resolved, targetEpisode = target, targetProgress = target?.let { episodeProgress[it.id] },
-                    targetCompleted = target?.id in completedIds, targetRemainingSecs = target?.let(secondsLeft),
-                    isFavorite = favoriteIds.contains(series.id), canDownloadSeason = downloadsAllowed && seasonEpisodes.isNotEmpty(),
+                    resolved = data.resolved, targetEpisode = data.targetEpisode,
+                    targetProgress = data.targetEpisode?.let { data.episodeProgress[it.id] },
+                    targetCompleted = data.targetEpisode?.id in data.completedIds,
+                    targetRemainingSecs = data.targetEpisode?.let(secondsLeft),
+                    isFavorite = data.isFavorite, canDownloadSeason = data.downloadsAllowed && data.seasonEpisodes.isNotEmpty(),
                     horizontalPad = horizontalPad, focusHandles = focusHandles,
-                    onPlayTarget = { target?.let(startEpisode) }, onToggleFavorite = { vm.toggleFavorite(series) },
-                    onTrailer = { key -> overlayState = overlayState.copy(trailerVideoKey = key, trailerFromMenu = false) },
-                    onDownloadSeason = { vm.askBulkDownload(series, activeSeason) },
-                    onMoreText = { overlayState = overlayState.copy(showOverview = true) },
-                    onOpenMenu = { overlayState = overlayState.copy(seriesMenuOpen = true) },
+                    onPlayTarget = { data.targetEpisode?.let(onStartEpisode) },
+                    onToggleFavorite = { vm.toggleFavorite(series) }, onTrailer = onTrailer,
+                    onDownloadSeason = { vm.askBulkDownload(series, data.activeSeason) },
+                    onMoreText = onMoreText, onOpenMenu = onOpenMenu,
                 )
                 SeriesSeasonControls(
-                    seasons = seasons, activeSeason = activeSeason, episodes = episodes, isGrid = isGrid,
-                    episodesDescending = seriesOrder.episodesDescending, horizontalPad = horizontalPad,
+                    seasons = data.seasons, activeSeason = data.activeSeason, episodes = data.episodes, isGrid = isGrid,
+                    episodesDescending = data.seriesOrder.episodesDescending, horizontalPad = horizontalPad,
                     seasonRowState = seasonRowState, focusHandles = focusHandles, onSelectSeason = vm::selectSeason,
                     onToggleViewMode = { vm.setEpisodeViewMode(if (isGrid) SettingsRepository.VodViewMode.LIST else SettingsRepository.VodViewMode.GRID) },
-                    onOpenSorting = { overlayState = overlayState.copy(showSorting = true) },
+                    onOpenSorting = onOpenSorting,
                 )
                 SeriesEpisodesViewport(
-                    series = series, visibleEpisodes = visibleEpisodes, seasonMeta = seasonMeta,
-                    episodeProgress = episodeProgress, completedIds = completedIds, targetFocusId = targetEpisodeId,
-                    loading = loading, episodesFailure = episodesFailure, isGrid = isGrid, tmdbWins = metadataMode.tmdbWins,
-                    selectedEpisode = selectedEpisode, contextEpisodeId = contextEpisodeId,
-                    chNavEnabled = chNavEnabled, chNavUpSkip = chNavUpSkip, chNavDownSkip = chNavDownSkip,
+                    series = series, visibleEpisodes = data.visibleEpisodes, seasonMeta = data.seasonMeta,
+                    episodeProgress = data.episodeProgress, completedIds = data.completedIds, targetFocusId = data.targetEpisodeId,
+                    loading = data.loading, episodesFailure = data.episodesFailure, isGrid = isGrid, tmdbWins = data.metadataMode.tmdbWins,
+                    selectedEpisode = data.selectedEpisode, contextEpisodeId = contextEpisodeId,
+                    chNavEnabled = data.chNavEnabled, chNavUpSkip = data.chNavUpSkip, chNavDownSkip = data.chNavDownSkip,
                     horizontalPad = horizontalPad, epGridState = epGridState, epListState = epListState,
                     focusHandles = focusHandles, durationSecs = durationSecs, secondsLeft = secondsLeft,
-                    onRetry = { vm.openSeries(series) }, onStartEpisode = startEpisode, onEpisodeFocused = vm::onEpisodeFocused,
-                    onOpenEpisodeMenu = { ep -> contextEpisodeId = ep.id; overlayState = overlayState.copy(contextEpisode = ep) },
+                    onRetry = { vm.openSeries(series) }, onStartEpisode = onStartEpisode,
+                    onEpisodeFocused = vm::onEpisodeFocused, onOpenEpisodeMenu = onOpenEpisodeMenu,
                     onJumpEpisode = { idx ->
-                        val jump = visibleEpisodes.getOrNull(idx) ?: return@SeriesEpisodesViewport
-                        contextEpisodeId = jump.id
-                        vm.onEpisodeFocused(jump)
+                        val jump = data.visibleEpisodes.getOrNull(idx) ?: return@SeriesEpisodesViewport
+                        onSelectContextEpisode(jump.id); vm.onEpisodeFocused(jump)
                         scope.launch {
                             runCatching { if (isGrid) epGridState.scrollToItem(idx) else epListState.scrollToItem(idx) }
                             withFrameNanos { }; runCatching { focusHandles.contextEpisode.requestFocus() }
@@ -235,15 +360,6 @@ internal fun SeriesDetailsScreen(
             InAppToast(toast)
         }
     }
-
-    SeriesDetailsOverlays(
-        series = series, resolved = resolved, categoryName = categoryName, seriesMeta = seriesMeta,
-        selectedEpisodeMeta = selectedEpisodeMeta, seasonMeta = seasonMeta, metadataMode = metadataMode,
-        isFavorite = favoriteIds.contains(series.id), downloads = downloads, completedIds = completedIds,
-        seriesOrder = seriesOrder, hideWatched = hideWatched, vm = vm, toast = toast,
-        state = overlayState, onStateChange = { overlayState = it }, onPlayFullscreen = goFullscreen,
-        focusHandles = focusHandles, contextEpisodeId = contextEpisodeId,
-    )
 }
 
 @Composable

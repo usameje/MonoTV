@@ -28,7 +28,6 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
-import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.home.GuideSliceState
@@ -39,7 +38,6 @@ import tv.own.owntv.core.launcher.LauncherContinuationItem
 import tv.own.owntv.core.metadata.CachedArtwork
 import tv.own.owntv.features.home.HomeUiState
 import tv.own.owntv.features.home.HomeViewModel
-import tv.own.owntv.features.shell.components.MediaDetailsScreen
 import tv.own.owntv.features.shell.mono.MonoHomeHost
 import tv.own.owntv.ui.components.mono.BackdropHero
 import tv.own.owntv.ui.components.mono.EmptyState
@@ -52,20 +50,6 @@ import tv.own.owntv.ui.components.mono.SEE_ALL_FOCUS_KEY
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private const val PANEL_REST_MS = 300L
-
-private sealed interface DetailsModalTarget {
-    data class Trending(
-        val item: TrendingHomeItem,
-        val meta: MetadataCacheEntity?,
-        val tmdbWins: Boolean,
-    ) : DetailsModalTarget
-
-    data class Movie(
-        val movie: MovieEntity,
-        val meta: MetadataCacheEntity?,
-        val tmdbWins: Boolean,
-    ) : DetailsModalTarget
-}
 
 private data class FocusedCardTarget(
     val rowId: ForYouRowId,
@@ -145,7 +129,6 @@ internal fun ForYouScreen(
     val rowListStates = remember { ForYouRowId.entries.associateWith { LazyListState() } }
     val rowCardRequesters = remember { ForYouRowId.entries.associateWith { FocusRequester() } }
     val emptyActionFocus = remember { FocusRequester() }
-    var detailsModal by remember { mutableStateOf<DetailsModalTarget?>(null) }
 
     val initialLoading = homeState.isLoading && newMoviesState.loading && newSeriesState.loading && newArabicState.loading
     val isEmpty = !initialLoading && !newMoviesState.loading && !newSeriesState.loading &&
@@ -208,27 +191,9 @@ internal fun ForYouScreen(
                 onSeeAllLive = onSeeAllLive,
                 onChildFocused = onChildFocused,
                 onFocusedCardChanged = { focusedCard = it },
-                onShowDetails = { detailsModal = it },
                 modifier = modifier,
             )
         }
-    }
-
-    detailsModal?.let { modal ->
-        val detailsUi = when (modal) {
-            is DetailsModalTarget.Trending -> trendingDetailsUi(modal.item, modal.meta, modal.tmdbWins)
-            is DetailsModalTarget.Movie -> movieDetailsUi(modal.movie, modal.meta, modal.tmdbWins)
-        }
-        MediaDetailsScreen(
-            details = detailsUi,
-            onExit = {
-                detailsModal = null
-                scope.launch {
-                    delay(60)
-                    runCatching { monoHome.heroState.play.requestFocus() }
-                }
-            },
-        )
     }
 }
 
@@ -389,7 +354,6 @@ private fun ForYouPopulatedView(
     onSeeAllLive: () -> Unit,
     onChildFocused: () -> Unit,
     onFocusedCardChanged: (FocusedCardTarget) -> Unit,
-    onShowDetails: (DetailsModalTarget) -> Unit,
     modifier: Modifier,
 ) {
     val slideContents = slides.map { slideHeroContent(it, homeState.trendingExtras, cachedArtwork, panelMeta) }
@@ -411,8 +375,8 @@ private fun ForYouPopulatedView(
                 onSlideChanged = onSlideChanged,
                 scope = scope,
                 onPlayMovie = onPlayMovie,
+                onOpenMovie = onOpenMovie,
                 onOpenSeries = onOpenSeries,
-                onShowDetails = onShowDetails,
                 modifier = heroMod,
             )
         },
@@ -456,8 +420,8 @@ private fun ForYouHero(
     onSlideChanged: (Int) -> Unit,
     scope: CoroutineScope,
     onPlayMovie: (Long, Long) -> Unit,
+    onOpenMovie: (MovieEntity) -> Unit,
     onOpenSeries: (SeriesEntity) -> Unit,
-    onShowDetails: (DetailsModalTarget) -> Unit,
     modifier: Modifier,
 ) {
     if (slideContents.isNotEmpty()) {
@@ -487,15 +451,12 @@ private fun ForYouHero(
                 forYouVm.lastFocus = ForYouFocusTarget.Hero
                 scope.launch {
                     when (slide) {
-                        is HeroSlide.Trending -> {
-                            val current = homeVm.revalidateTrendingItem(slide.item) ?: return@launch
-                            val resolved = homeVm.resolveTrendingDetails(current)
-                            onShowDetails(DetailsModalTarget.Trending(current, resolved.cache, resolved.tmdbWins))
+                        is HeroSlide.Trending -> when (val current = homeVm.revalidateTrendingItem(slide.item)) {
+                            is TrendingHomeItem.Movie -> onOpenMovie(current.movie)
+                            is TrendingHomeItem.Series -> onOpenSeries(current.series)
+                            null -> Unit
                         }
-                        is HeroSlide.FallbackMovie -> {
-                            val (cache, tmdbWins) = forYouVm.resolveFallbackMovieDetails(slide.movie)
-                            onShowDetails(DetailsModalTarget.Movie(slide.movie, cache, tmdbWins))
-                        }
+                        is HeroSlide.FallbackMovie -> onOpenMovie(slide.movie)
                     }
                 }
             },

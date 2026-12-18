@@ -6,6 +6,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -187,32 +188,35 @@ internal fun EpisodeListCard(
         Box(Modifier.size(192.dp, 108.dp).clip(shapes.medium)) {
             EpisodeStillArtwork(episodeNumber, stillUrl, watched, progress)
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+        EpisodeListTextBlock(numbered, metaLine, plot, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun EpisodeListTextBlock(
+    numbered: String,
+    metaLine: String,
+    plot: String?,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MonoThemeTokens.colors
+    val typography = MonoThemeTokens.typography
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs)) {
+        MonoText(
+            text = numbered, style = typography.heading, color = colors.onBackground,
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+        if (metaLine.isNotBlank()) {
             MonoText(
-                text = numbered,
-                style = typography.heading,
-                color = colors.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                text = metaLine, style = typography.meta, color = colors.onSurfaceMuted,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            if (metaLine.isNotBlank()) {
-                MonoText(
-                    text = metaLine,
-                    style = typography.meta,
-                    color = colors.onSurfaceMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            if (!plot.isNullOrBlank()) {
-                MonoText(
-                    text = plot,
-                    style = typography.body,
-                    color = colors.onSurfaceMuted,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+        }
+        if (!plot.isNullOrBlank()) {
+            MonoText(
+                text = plot, style = typography.body, color = colors.onSurfaceMuted,
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -225,59 +229,53 @@ private fun EpisodeStillArtwork(
     progress: Float?,
 ) {
     val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
     val shapes = MonoThemeTokens.shapes
     var imageFailed by remember(stillUrl) { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().clip(shapes.card).background(colors.surfaceVariant)) {
         if (!stillUrl.isNullOrBlank() && !imageFailed) {
             AsyncImage(
-                model = stillUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                onError = { imageFailed = true },
-                modifier = Modifier.fillMaxSize(),
+                model = stillUrl, contentDescription = null, contentScale = ContentScale.Crop,
+                onError = { imageFailed = true }, modifier = Modifier.fillMaxSize(),
             )
         } else {
-            OwnTVIcon(
-                icon = OwnTVIcon.SERIES,
-                tint = colors.onSurfaceMuted,
-                modifier = Modifier.size(32.dp).align(Alignment.Center),
-            )
+            OwnTVIcon(OwnTVIcon.SERIES, colors.onSurfaceMuted, Modifier.size(32.dp).align(Alignment.Center))
         }
+        EpisodeStillOverlays(episodeNumber, watched, progress)
+    }
+}
+
+@Composable
+private fun BoxScope.EpisodeStillOverlays(
+    episodeNumber: Int,
+    watched: Boolean,
+    progress: Float?,
+) {
+    val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
+    val shapes = MonoThemeTokens.shapes
+    Box(
+        Modifier.align(Alignment.TopStart).padding(spacing.xs)
+            .background(colors.scrim, shapes.small).padding(horizontal = spacing.sm, vertical = 2.dp),
+    ) {
+        MonoText(
+            text = localizedInteger(episodeNumber, grouping = false).westernDigits(),
+            style = MonoThemeTokens.typography.meta, color = colors.onBackground,
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+    }
+    if (watched) {
         Box(
-            Modifier
-                .align(Alignment.TopStart)
-                .padding(spacing.xs)
-                .background(colors.scrim, shapes.small)
-                .padding(horizontal = spacing.sm, vertical = 2.dp),
+            Modifier.align(Alignment.TopEnd).padding(spacing.xs).size(22.dp)
+                .background(colors.accent, shapes.pill),
+            contentAlignment = Alignment.Center,
         ) {
-            MonoText(
-                text = localizedInteger(episodeNumber, grouping = false).westernDigits(),
-                style = MonoThemeTokens.typography.meta,
-                color = colors.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            OwnTVIcon(OwnTVIcon.CHECK, colors.onAccent, Modifier.size(14.dp))
         }
-        if (watched) {
-            Box(
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(spacing.xs)
-                    .size(22.dp)
-                    .background(colors.accent, shapes.pill),
-                contentAlignment = Alignment.Center,
-            ) {
-                OwnTVIcon(OwnTVIcon.CHECK, colors.onAccent, Modifier.size(14.dp))
-            }
-        } else if (progress != null && progress > 0f) {
-            DetailsProgressBar(
-                progress = progress,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .padding(horizontal = spacing.sm, vertical = spacing.xs),
-            )
-        }
+    } else if (progress != null && progress > 0f) {
+        DetailsProgressBar(
+            progress = progress,
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .padding(horizontal = spacing.sm, vertical = spacing.xs),
+        )
     }
 }

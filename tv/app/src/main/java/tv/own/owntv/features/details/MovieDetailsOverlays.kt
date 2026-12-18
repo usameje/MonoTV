@@ -85,20 +85,10 @@ internal fun MovieDetailsOverlays(
 
     if (state.menuOpen && !state.showDeleteSubs) {
         MovieOptionsPopup(
-            movie = movie,
-            displayTitle = displayTitle,
-            posterUrl = posterUrl,
-            year = year,
-            categoryName = categoryName,
-            meta = meta,
-            metadataMode = metadataMode,
-            isFavorite = isFavorite,
-            watched = watched,
-            alreadyDownloaded = alreadyDownloaded,
-            trailerKey = trailerKey,
-            subs = subs,
-            vm = vm,
-            toast = toast,
+            movie = movie, displayTitle = displayTitle, posterUrl = posterUrl, year = year,
+            categoryName = categoryName, meta = meta, metadataMode = metadataMode,
+            isFavorite = isFavorite, watched = watched, alreadyDownloaded = alreadyDownloaded,
+            trailerKey = trailerKey, subs = subs, vm = vm, toast = toast,
             onDismiss = { onStateChange(state.copy(menuOpen = false)) },
             onTrailer = { key -> onStateChange(state.copy(menuOpen = false, trailerVideoKey = key, trailerFromMenu = true)) },
             onFullDetails = { onStateChange(state.copy(menuOpen = false, showFullDetails = true)) },
@@ -106,50 +96,51 @@ internal fun MovieDetailsOverlays(
             onDeleteSubs = { onStateChange(state.copy(showDeleteSubs = true)) },
         )
     }
+    MovieExtraDialogs(
+        movie = movie, displayTitle = displayTitle, posterUrl = posterUrl, backdropUrl = backdropUrl,
+        year = year, plot = plot, genres = genres, meta = meta, subs = subs, vm = vm, toast = toast,
+        state = state, onStateChange = onStateChange, onSubsChanged = { subs = it },
+    )
+}
 
+@Composable
+private fun MovieExtraDialogs(
+    movie: MovieEntity,
+    displayTitle: String,
+    posterUrl: String?,
+    backdropUrl: String?,
+    year: String?,
+    plot: String?,
+    genres: List<String>,
+    meta: MetadataCacheEntity?,
+    subs: List<LinkedSubtitle>,
+    vm: MovieViewModel,
+    toast: InAppToastState,
+    state: MovieOverlayState,
+    onStateChange: (MovieOverlayState) -> Unit,
+    onSubsChanged: (List<LinkedSubtitle>) -> Unit,
+) {
     if (state.showOverview && !plot.isNullOrBlank()) {
-        DetailsOverviewDialog(
-            title = displayTitle,
-            plot = plot,
-            onDismiss = { onStateChange(state.copy(showOverview = false)) },
-        )
+        DetailsOverviewDialog(displayTitle, plot) { onStateChange(state.copy(showOverview = false)) }
     }
-
     if (state.showFullDetails) {
-        MediaDetailsScreen(
-            details = buildMovieReadingDetails(displayTitle, movie, meta, posterUrl, backdropUrl, year, genres, plot),
-            onExit = { onStateChange(state.copy(showFullDetails = false)) },
-        )
+        MediaDetailsScreen(buildMovieReadingDetails(displayTitle, movie, meta, posterUrl, backdropUrl, year, genres, plot)) {
+            onStateChange(state.copy(showFullDetails = false))
+        }
     }
-
     if (state.showSetTmdbName) {
-        MovieTmdbOverrideDialog(
-            movie = movie,
-            vm = vm,
-            toast = toast,
-            onDismiss = { onStateChange(state.copy(showSetTmdbName = false)) },
-        )
+        MovieTmdbOverrideDialog(movie, vm, toast) { onStateChange(state.copy(showSetTmdbName = false)) }
     }
-
     if (state.showDeleteSubs) {
         MovieDeleteSubtitlesOverlay(
-            movie = movie,
-            displayTitle = displayTitle,
-            subs = subs,
-            vm = vm,
-            onSubsChanged = { subs = it },
+            movie = movie, displayTitle = displayTitle, subs = subs, vm = vm, onSubsChanged = onSubsChanged,
             onClosePopup = { closeMenu ->
                 onStateChange(state.copy(showDeleteSubs = false, menuOpen = if (closeMenu) false else state.menuOpen))
             },
         )
     }
-
     state.trailerVideoKey?.let { key ->
-        TrailerPlayerScreen(
-            videoKey = key,
-            title = displayTitle,
-            onExit = { onStateChange(state.copy(trailerVideoKey = null)) },
-        )
+        TrailerPlayerScreen(videoKey = key, title = displayTitle) { onStateChange(state.copy(trailerVideoKey = null)) }
     }
 }
 
@@ -271,9 +262,27 @@ private fun rememberMovieMenuActions(
     onFullDetails: () -> Unit,
     onSetTmdbName: () -> Unit,
     onDeleteSubs: () -> Unit,
+): List<MenuAction> = movieWatchAndLibraryActions(
+    movie = movie, isFavorite = isFavorite, watched = watched, alreadyDownloaded = alreadyDownloaded,
+    trailerKey = trailerKey, vm = vm, toast = toast, onDismiss = onDismiss, onTrailer = onTrailer,
+) + movieDetailsActions(
+    movie = movie, meta = meta, metadataMode = metadataMode, subs = subs, vm = vm, toast = toast,
+    onDismiss = onDismiss, onFullDetails = onFullDetails, onSetTmdbName = onSetTmdbName, onDeleteSubs = onDeleteSubs,
+)
+
+@Composable
+private fun movieWatchAndLibraryActions(
+    movie: MovieEntity,
+    isFavorite: Boolean,
+    watched: Boolean,
+    alreadyDownloaded: Boolean,
+    trailerKey: String?,
+    vm: MovieViewModel,
+    toast: InAppToastState,
+    onDismiss: () -> Unit,
+    onTrailer: (String) -> Unit,
 ): List<MenuAction> {
     val alreadyDownloadedMsg = stringResource(R.string.content_already_downloaded)
-    val refetchingMsg = stringResource(R.string.content_refetching_tmdb)
     return buildList {
         add(MenuAction(DetailsMenuKeys.PLAY_TRAILER, stringResource(R.string.content_play_trailer), OwnTVIcon.PLAY_CIRCLE, group = VodGroupWatch) {
             trailerKey?.let(onTrailer)
@@ -297,6 +306,24 @@ private fun rememberMovieMenuActions(
         add(MenuAction(DetailsMenuKeys.REMOVE_HISTORY, stringResource(R.string.content_remove_history), OwnTVIcon.HISTORY, group = VodGroupLibrary) {
             vm.removeFromHistory(movie.id); onDismiss()
         })
+    }
+}
+
+@Composable
+private fun movieDetailsActions(
+    movie: MovieEntity,
+    meta: MetadataCacheEntity?,
+    metadataMode: MetadataMode,
+    subs: List<LinkedSubtitle>,
+    vm: MovieViewModel,
+    toast: InAppToastState,
+    onDismiss: () -> Unit,
+    onFullDetails: () -> Unit,
+    onSetTmdbName: () -> Unit,
+    onDeleteSubs: () -> Unit,
+): List<MenuAction> {
+    val refetchingMsg = stringResource(R.string.content_refetching_tmdb)
+    return buildList {
         add(MenuAction(DetailsMenuKeys.TMDB_DETAILS, stringResource(R.string.content_movie_details), OwnTVIcon.INFO, group = VodGroupDetails) {
             if (meta != null) onFullDetails()
         })

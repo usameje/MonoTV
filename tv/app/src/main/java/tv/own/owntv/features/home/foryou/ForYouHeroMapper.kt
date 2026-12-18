@@ -6,7 +6,6 @@ import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
-import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.home.TrendingHomeItem
@@ -15,11 +14,9 @@ import tv.own.owntv.core.launcher.LauncherContinuationItem
 import tv.own.owntv.core.launcher.LauncherContinuationKind
 import tv.own.owntv.core.metadata.CachedArtwork
 import tv.own.owntv.core.metadata.HeadlineTitle
-import tv.own.owntv.core.metadata.MetadataCast
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.features.home.TrendingExtras
 import tv.own.owntv.features.home.timeLeftText
-import tv.own.owntv.features.shell.components.MediaDetailsUi
 import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.shared.components.RatingSource
@@ -188,85 +185,4 @@ internal fun channelHeroContent(
         details = listOfNotNull(times),
         progress = progress,
     )
-}
-
-@Composable
-internal fun trendingDetailsUi(
-    item: TrendingHomeItem,
-    meta: MetadataCacheEntity?,
-    tmdbWins: Boolean,
-): MediaDetailsUi {
-    val snap = item.snapshot
-    val provPoster = when (item) {
-        is TrendingHomeItem.Movie -> item.movie.posterUrl
-        is TrendingHomeItem.Series -> item.series.posterUrl
-    }
-    val provBackdrop = when (item) {
-        is TrendingHomeItem.Movie -> item.movie.backdropUrl
-        is TrendingHomeItem.Series -> item.series.backdropUrl
-    }
-    val provTitle = when (item) {
-        is TrendingHomeItem.Movie -> item.movie.name
-        is TrendingHomeItem.Series -> item.series.name
-    }
-    val provPlot = when (item) {
-        is TrendingHomeItem.Movie -> item.movie.plot?.takeIf { it.isNotBlank() }
-        is TrendingHomeItem.Series -> item.series.plot?.takeIf { it.isNotBlank() }
-    }
-    val tmdbPlot = meta?.overview?.takeIf { it.isNotBlank() } ?: snap.overview
-    val sep = stringResource(R.string.content_epg_bits_separator)
-    return MediaDetailsUi(
-        title = provTitle,
-        subtitle = stringResource(if (item is TrendingHomeItem.Movie) R.string.home_trending_movie else R.string.home_trending_series),
-        backdropUrl = MetadataImages.backdrop(meta?.backdropPath ?: snap.backdropPath, size = "w1280") ?: provBackdrop,
-        posterUrl = if (tmdbWins) {
-            MetadataImages.poster(meta?.posterPath ?: snap.posterPath, size = "w500") ?: provPoster
-        } else {
-            provPoster ?: MetadataImages.poster(meta?.posterPath ?: snap.posterPath, size = "w500")
-        },
-        metaLine = listOfNotNull(
-            snap.year?.toString()?.westernDigits(),
-            snap.rating?.let { stringResource(R.string.content_rating, it).westernDigits() },
-        ).joinToString(sep),
-        genres = parseGenresJson(meta?.genresJson),
-        plot = if (tmdbWins) tmdbPlot ?: provPlot else provPlot ?: tmdbPlot,
-        cast = MetadataCast.parse(meta?.castJson),
-    )
-}
-
-@Composable
-internal fun movieDetailsUi(
-    movie: MovieEntity,
-    meta: MetadataCacheEntity?,
-    tmdbWins: Boolean,
-): MediaDetailsUi {
-    val tmdbPoster = MetadataImages.poster(meta?.posterPath, size = "w500")
-    val tmdbBackdrop = MetadataImages.backdrop(meta?.backdropPath, size = "w1280")
-    val year = meta?.year ?: effectiveReleaseYear(movie.year, movie.releaseDate, movie.parsedYear)
-    val rating = if (tmdbWins) meta?.rating ?: movie.rating else movie.rating ?: meta?.rating
-    val tmdbPlot = meta?.overview?.takeIf { it.isNotBlank() }
-    val provPlot = movie.plot?.takeIf { it.isNotBlank() }
-    val sep = stringResource(R.string.content_epg_bits_separator)
-    return MediaDetailsUi(
-        title = HeadlineTitle.of(movie.name),
-        subtitle = stringResource(R.string.home_trending_movie),
-        backdropUrl = tmdbBackdrop ?: movie.backdropUrl,
-        posterUrl = if (tmdbWins) tmdbPoster ?: movie.posterUrl else movie.posterUrl ?: tmdbPoster,
-        metaLine = listOfNotNull(
-            year?.toString()?.westernDigits(),
-            rating?.let { stringResource(R.string.content_rating, it).westernDigits() },
-            movie.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) },
-        ).joinToString(sep),
-        genres = parseGenresJson(meta?.genresJson),
-        plot = if (tmdbWins) tmdbPlot ?: provPlot else provPlot ?: tmdbPlot,
-        cast = MetadataCast.parse(meta?.castJson),
-    )
-}
-
-private fun parseGenresJson(json: String?): List<String> {
-    if (json.isNullOrBlank()) return emptyList()
-    return runCatching {
-        val array = org.json.JSONArray(json)
-        (0 until array.length()).mapNotNull { array.optString(it).takeIf(String::isNotBlank) }
-    }.getOrDefault(emptyList())
 }

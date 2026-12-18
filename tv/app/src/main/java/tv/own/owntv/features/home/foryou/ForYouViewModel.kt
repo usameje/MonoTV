@@ -230,13 +230,6 @@ class ForYouViewModel(
         progressDao.get(pid, MediaType.MOVIE, movieId)?.positionMs ?: 0L
     }
 
-    suspend fun resolveFallbackMovieDetails(movie: MovieEntity): Pair<MetadataCacheEntity?, Boolean> =
-        withContext(Dispatchers.IO) {
-            val cfg = settings.metadataConfig()
-            val cache = runCatching { metadata.resolveMovie(movie) }.getOrNull()
-            cache to cfg.mode.tmdbWins
-        }
-
     private suspend fun resolveTarget(target: ForYouResolveTarget) {
         when (target) {
             is ForYouResolveTarget.Movie -> resolveMovieTarget(target.metaKey, target.movie)

@@ -111,20 +111,17 @@ import tv.own.owntv.features.settings.data.computePanelWidths
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.settings.rememberPanelShares
 import tv.own.owntv.features.shell.components.RailCategoryMenu
-import tv.own.owntv.features.shell.components.MediaDetailsScreen
 import tv.own.owntv.ui.components.MoveOrderOverlay
 import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.core.model.ContentMenu
 import tv.own.owntv.ui.components.MenuAction
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.ResumeDialog
 import tv.own.owntv.ui.components.SetTmdbNameDialog
 import tv.own.owntv.ui.components.TrailerPlayerScreen
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.gridFocusTarget
 import androidx.compose.foundation.layout.width
-import tv.own.owntv.ui.format.localizedInteger
 import tv.own.owntv.core.live.LiveKey
 
 @Composable
@@ -143,7 +140,6 @@ fun MoviesScreen(
     onEntryHook: (((() -> Boolean)?) -> Unit)? = null,
 ) {
     val vm: MovieViewModel = koinViewModel()
-    val lockVm: tv.own.owntv.features.categorylock.CategoryLockViewModel = koinViewModel()
     // Locking and unlocking are one pair: the pin belongs to this screen's lifetime, not to the view
     // model's. On the television that view model is a single instance shared with the browse section,
     // so a pin left behind froze its category rail. `DisposableEffect` (not `LaunchedEffect`) also
@@ -155,6 +151,54 @@ fun MoviesScreen(
             onDispose { vm.unlock() }
         }
     }
+    val openedMovie by vm.openedMovie.collectAsStateWithLifecycle()
+
+    // Track leaving a movie so the grid can put focus back on the poster you opened (the details
+    // screen that held focus is unmounted on Back — focus would otherwise die and land on the bar).
+    var returnToMovieId by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(openedMovie) { openedMovie?.let { returnToMovieId = it.id } }
+    var returnToIndex by remember { mutableIntStateOf(-1) }
+
+    if (openedMovie != null) {
+        tv.own.owntv.features.details.MovieDetailsScreen(
+            movie = openedMovie!!,
+            vm = vm,
+            onFullscreen = onFullscreen,
+            onChildFocused = onChildFocused,
+            restoreFocus = restoreFocus,
+            onRestored = onRestored,
+            modifier = modifier,
+        )
+    } else {
+        // Not in a movie → clear the player-return flag so it doesn't linger.
+        if (restoreFocus) onRestored()
+        MoviesGrid(
+            vm = vm,
+            onChildFocused = onChildFocused,
+            restoreMovieId = returnToMovieId,
+            restoreMovieIndex = returnToIndex,
+            onOpenAt = { returnToIndex = it },
+            onRestoredSelected = { returnToMovieId = null; returnToIndex = -1 },
+            lockedKey = lockedKey,
+            onEntryHook = onEntryHook,
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+private fun MoviesGrid(
+    vm: MovieViewModel,
+    onChildFocused: () -> Unit,
+    restoreMovieId: Long? = null,
+    restoreMovieIndex: Int = -1,
+    onOpenAt: (Int) -> Unit = {},
+    onRestoredSelected: () -> Unit = {},
+    lockedKey: LiveKey? = null,
+    onEntryHook: (((() -> Boolean)?) -> Unit)? = null,
+    modifier: Modifier,
+) {
+    val lockVm: tv.own.owntv.features.categorylock.CategoryLockViewModel = koinViewModel()
     val alreadyDownloadedMessage = stringResource(R.string.content_already_downloaded)
     val refetchingTmdbMessage = stringResource(R.string.content_refetching_tmdb)
     val researchingTmdbMessage = stringResource(R.string.content_researching_tmdb)
@@ -183,8 +227,6 @@ fun MoviesScreen(
     var moveOriginKey by remember { mutableStateOf<String?>(null) }
     var moveOriginName by remember { mutableStateOf<String?>(null) }
     var creatingCategory by remember { mutableStateOf(false) }
-    // Fullscreen TMDB details window; null = closed.
-    var detailsMovie by remember { mutableStateOf<MovieEntity?>(null) }
     // "Set TMDB name" dialog target; null = closed.
     var setTmdbNameMovie by remember { mutableStateOf<MovieEntity?>(null) }
     // In-app trailer playback; non-null = fullscreen player open with this YouTube key.
@@ -207,31 +249,12 @@ fun MoviesScreen(
     val movieProgress by vm.movieProgress.collectAsStateWithLifecycle()
     val downloadStates by vm.downloadStates.collectAsStateWithLifecycle()
     val movies = vm.movies.collectAsLazyPagingItems()
-    val resumeMode by vm.resumeMode.collectAsStateWithLifecycle()
-    // Global external-player toggle: never mount the fullscreen in-app player (it spins up mpv)
-    // when playback is handed to an external app.
-    val externalPlayerOn by vm.externalPlayerOn.collectAsStateWithLifecycle()
-    val goFullscreen: (MovieEntity) -> Unit = {
-        if (!externalPlayerOn || tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(it.streamUrl)) onFullscreen()
-    }
 
     val selectedIndex = railItems.indexOfFirst { it.key == selectedKey }.coerceAtLeast(0)
     val selectedItem = railItems.getOrNull(selectedIndex)
     val selectedLabel = selectedItem?.displayLabel(R.string.content_category_all_movies) ?: stringResource(R.string.content_category_all_movies)
 
-    // Resume flow: AUTO continues silently, ASK prompts (≥10s saved), NEVER starts from zero.
     val scope = rememberCoroutineScope()
-    var resumePrompt by remember { mutableStateOf<Pair<MovieEntity, Long>?>(null) }
-    val startMovie: (MovieEntity) -> Unit = { m ->
-        scope.launch {
-            val pos = vm.savedPositionMs(m)
-            when {
-                resumeMode == SettingsRepository.ResumeMode.ASK && pos >= 10_000 -> resumePrompt = m to pos
-                resumeMode == SettingsRepository.ResumeMode.AUTO && pos > 0 -> { vm.play(m, pos); goFullscreen(m) }
-                else -> { vm.play(m, 0); goFullscreen(m) }
-            }
-        }
-    }
 
     val gridState = rememberLazyGridState()
     val listState = rememberLazyListState()
@@ -300,20 +323,40 @@ fun MoviesScreen(
                 .filter { it.posterUrl.isNullOrBlank() }
         }.distinctUntilChanged().collect { vm.onPosterlessVisible(it) }
     }
-    // Returning from the player: scroll to and focus the movie you just played (waits for the grid to load).
-    LaunchedEffect(restoreFocus, movies.itemCount) {
-        if (!restoreFocus || movies.itemCount == 0) return@LaunchedEffect
-        val sel = selectedMovie
-        val idx = if (sel != null) movies.itemSnapshotList.items.indexOfFirst { it.id == sel.id } else -1
-        if (idx >= 0) {
-            // Scroll whichever layout is on screen: scrolling only the grid state left LIST view
-            // unscrolled, so a movie further down was never composed and focus fell to the category rail
-            // instead of the film just played. Same defect as the Series back-from-show restore.
-            scrollToIndex(idx)
-            delay(60)
-            runCatching { selFocus.requestFocus() }
+    // Back from a movie's details screen: scroll the grid to the poster you opened, then focus it.
+    LaunchedEffect(restoreMovieId, movies.itemCount) {
+        val movieId = restoreMovieId ?: return@LaunchedEffect
+        if (movies.itemCount == 0) return@LaunchedEffect
+        var idx = movies.itemSnapshotList.indexOfFirst { it?.id == movieId }
+        if (idx < 0 && restoreMovieIndex in 0 until movies.itemCount) {
+            scrollToIndex(restoreMovieIndex)
+            repeat(60) {
+                if (idx < 0) {
+                    withFrameNanos { }
+                    idx = movies.itemSnapshotList.indexOfFirst { it?.id == movieId }
+                }
+            }
         }
-        onRestored()
+        val movie = movies.itemSnapshotList.getOrNull(idx)
+        if (movie != null) {
+            scrollToIndex(idx)
+            var landed = false
+            repeat(40) {
+                if (!landed) {
+                    if (selectedMovie?.id != movie.id) vm.onMovieFocused(movie)
+                    if (rememberMovies) perCategoryMovieIds[selectedKey] = movie.id
+                    if (it > 0) scrollToIndex(idx)
+                }
+                withFrameNanos { }
+                if (!landed || !gridPaneFocused) {
+                    landed = runCatching { selFocus.requestFocus() }.getOrDefault(false) && selectedMovie?.id == movie.id
+                    if (!landed && !gridPaneFocused) runCatching { firstItemFocus.requestFocus() }
+                }
+            }
+        } else {
+            runCatching { firstItemFocus.requestFocus() }
+        }
+        onRestoredSelected()
     }
     // Search's "Go to movie": the same as Live TV's — scroll to where the movie sits, find its title by
     // id and focus it, re-asserting while the old category's titles may still be showing.
@@ -348,9 +391,6 @@ fun MoviesScreen(
     //     category is now empty do we let focus leave (there's nothing here to land on).
     LaunchedEffect(contextMovie, moveItem, creatingCategory, moveState) {
         if (contextMovie != null) return@LaunchedEffect
-        // Opening the TMDB Details window or the Set TMDB name dialog closes the menu; don't yank focus
-        // back to the grid — they need it (and trap it). The grid is refocused when they close (see below).
-        if (detailsMovie != null) return@LaunchedEffect
         if (setTmdbNameMovie != null) return@LaunchedEffect
         if (trailerVideoKey != null) return@LaunchedEffect
         // The context menu closes before MoveToCategoryDialog (and its nested name prompt) opens, and
@@ -487,7 +527,7 @@ fun MoviesScreen(
         if (rememberMovies) perCategoryMovieIds[selectedKey] = movie.id
     }
     val posterOf: (MovieEntity) -> String? = { it.posterUrl?.takeIf { u -> u.isNotBlank() } ?: cachedPosters[it.id] }
-    val playHint = stringResource(R.string.common_ok) to stringResource(R.string.content_play)
+    val playHint = stringResource(R.string.common_ok) to stringResource(R.string.content_menu_group_details)
     val optionsHint = stringResource(R.string.content_key_hold_ok) to stringResource(R.string.content_key_options)
 
     // The toolbar and the titles: one focus group, entered on a title, never the search field.
@@ -628,7 +668,7 @@ fun MoviesScreen(
                                         width = 196.mpx, height = 294.mpx,
                                         progress = prog?.takeIf { it.durationMs > 0 }?.let { it.positionMs.toFloat() / it.durationMs },
                                         watched = done,
-                                        onClick = { startMovie(movie) },
+                                        onClick = { onOpenAt(index); vm.openMovie(movie) },
                                         onLongClick = { openMenu(movie, index) },
                                         modifier = Modifier
                                             .gridFocusTarget(
@@ -750,7 +790,7 @@ fun MoviesScreen(
                                     placeholder = OwnTVIcon.MOVIES,
                                     progress = if (done || prog == null || prog.durationMs <= 0) null else prog.positionMs.toFloat() / prog.durationMs,
                                     mark = playlistMarks[movie.sourceId],
-                                    onClick = { startMovie(movie) },
+                                    onClick = { onOpenAt(index); vm.openMovie(movie) },
                                     onLongClick = { openMenu(movie, index) },
                                     modifier = Modifier
                                         .gridFocusTarget(
@@ -802,7 +842,7 @@ fun MoviesScreen(
                                     compact = true,
                                     progress = prog?.takeIf { it.durationMs > 0 }?.let { it.positionMs.toFloat() / it.durationMs },
                                     watched = done,
-                                    onClick = { startMovie(movie) },
+                                    onClick = { onOpenAt(index); vm.openMovie(movie) },
                                     onLongClick = { openMenu(movie, index) },
                                     modifier = Modifier
                                         .gridFocusTarget(
@@ -871,15 +911,6 @@ fun MoviesScreen(
         )
     }
 
-    resumePrompt?.let { (m, pos) ->
-        ResumeDialog(
-            positionMs = pos,
-            onResume = { resumePrompt = null; vm.play(m, pos); goFullscreen(m) },
-            onStartOver = { resumePrompt = null; vm.play(m, 0); goFullscreen(m) },
-            onDismiss = { resumePrompt = null },
-        )
-    }
-
     // Load the opened movie's downloaded subtitles so the menu can show "Delete subtitles".
     LaunchedEffect(contextMovie?.id) {
         contextMovieSubs = contextMovie?.let { runCatching { vm.downloadedSubtitles(it) }.getOrDefault(emptyList()) } ?: emptyList()
@@ -936,7 +967,7 @@ fun MoviesScreen(
             }
             add(MenuAction("hide", stringResource(R.string.common_hide), OwnTVIcon.EYE_OFF, group = VodGroupOrganise) { vm.hideMovie(m); contextMovie = null })
             add(MenuAction("tmdb_details", stringResource(R.string.content_movie_details), OwnTVIcon.INFO, group = VodGroupDetails) {
-                if (cacheForM != null) { contextMovie = null; detailsMovie = m }
+                onOpenAt(contextMovieIndex); contextMovie = null; vm.openMovie(m)
             })
             // Update details and Set TMDB name: only while enrichment is on.
             if (metadataMode.enrich) {
@@ -969,7 +1000,6 @@ fun MoviesScreen(
             disabled = setOfNotNull(
                 "play_trailer".takeIf { trailerKey == null },
                 "remove_history".takeIf { !inHistory },
-                "tmdb_details".takeIf { !(metadataMode.enrich && cacheForM != null) },
                 "delete_subtitles".takeIf { contextMovieSubs.isEmpty() },
             ),
             onDismiss = { contextMovie = null },
@@ -1024,24 +1054,6 @@ fun MoviesScreen(
                 onDismiss = { showDeleteSubs = false },
             )
         }
-    }
-
-    // When the TMDB Details window closes, return focus to the movie it was opened from (the window
-    // trapped focus, so without this it would fall to the sidebar).
-    LaunchedEffect(detailsMovie) {
-        if (detailsMovie == null && contextMovieId != null) {
-            withFrameNanos { }
-            runCatching { contextFocus.requestFocus() }
-        }
-    }
-
-    // Windowed TMDB details popup — read-only, Back exits.
-    detailsMovie?.let { m ->
-        val cache = selectedMovieMeta?.takeIf { it.movieId == m.id }?.cache
-        MediaDetailsScreen(
-            details = buildMovieDetails(m, cache, metadataMode.tmdbWins),
-            onExit = { detailsMovie = null },
-        )
     }
 
     // "Set TMDB name" override dialog. Prefill once per target (saved override, else cleaned title).
@@ -1159,49 +1171,6 @@ fun MoviesScreen(
     InAppToast(toast)
 }
 
-@Composable
-private fun metaLine(movie: MovieEntity, meta: tv.own.owntv.core.database.entity.MetadataCacheEntity? = null, tmdbWins: Boolean = false): String {
-    val parts = mutableListOf<String>()
-    // Precedence flips with the source mode.
-    val year = if (tmdbWins) meta?.year ?: movie.year else movie.year ?: meta?.year
-    val rating = if (tmdbWins) meta?.rating?.takeIf { it > 0 } ?: movie.rating?.takeIf { it > 0 }
-        else movie.rating?.takeIf { it > 0 } ?: meta?.rating?.takeIf { it > 0 }
-    year?.let { parts.add(localizedInteger(it, grouping = false)) }
-    rating?.let { parts.add(stringResource(R.string.content_rating, it)) }
-    movie.durationSecs?.takeIf { it > 0 }?.let { secs ->
-        val h = secs / 3600
-        val m = (secs % 3600) / 60
-        parts.add(if (h > 0) stringResource(R.string.content_duration_hours, h, m) else stringResource(R.string.content_duration_minutes, m))
-    }
-    return parts.joinToString(stringResource(R.string.content_metadata_separator))
-}
-
-/** Build the fullscreen TMDB-details payload for a movie, applying the source mode's merge precedence. */
-@Composable
-private fun buildMovieDetails(
-    movie: MovieEntity,
-    meta: tv.own.owntv.core.database.entity.MetadataCacheEntity?,
-    tmdbWins: Boolean,
-): tv.own.owntv.features.shell.components.MediaDetailsUi {
-    val providerPoster = movie.posterUrl?.takeIf { it.isNotBlank() }
-    val tmdbPoster = tv.own.owntv.core.metadata.MetadataImages.poster(meta?.posterPath)
-    val poster = if (tmdbWins) tmdbPoster ?: providerPoster else providerPoster ?: tmdbPoster
-    // Backdrop is TMDB-only (providers don't carry one); fall back to the provider's if it exists.
-    val backdrop = tv.own.owntv.core.metadata.MetadataImages.backdrop(meta?.backdropPath)
-        ?: movie.backdropUrl?.takeIf { it.isNotBlank() }
-    val plot = if (tmdbWins) meta?.overview ?: movie.plot else movie.plot?.takeIf { it.isNotBlank() } ?: meta?.overview
-    return tv.own.owntv.features.shell.components.MediaDetailsUi(
-        title = movie.name,
-        backdropUrl = backdrop,
-        logoUrl = tv.own.owntv.core.metadata.MetadataImages.logo(meta?.logoPath),
-        posterUrl = poster,
-        metaLine = metaLine(movie, meta, tmdbWins),
-        genres = jsonList(meta?.genresJson),
-        plot = plot,
-        cast = tv.own.owntv.core.metadata.MetadataCast.parse(meta?.castJson),
-    )
-}
-
 /** Parse a stored JSON array of strings (genres/cast) back to a list; empty on null/blank/bad JSON. */
 private fun jsonList(json: String?): List<String> {
     if (json.isNullOrBlank()) return emptyList()
@@ -1224,7 +1193,12 @@ internal fun movieTitleInfo(
     val providerPoster = movie.posterUrl?.takeIf { it.isNotBlank() }
     val tmdbPoster = tv.own.owntv.core.metadata.MetadataImages.poster(meta?.posterPath)
     return VodTitleInfo(
-        title = movie.name,
+        title = tv.own.owntv.ui.shared.details.resolveDetailsTitle(
+            tmdbTitle = meta?.tmdbTitle,
+            cleanedProviderTitle = tv.own.owntv.core.metadata.TitleNormalizer.cleanTitle(movie.canonicalTitle, movie.name),
+            rawName = movie.name,
+            tmdbWins = tmdbWins,
+        ),
         logoUrl = tv.own.owntv.core.metadata.MetadataImages.logo(meta?.logoPath),
         backdropUrl = tv.own.owntv.core.metadata.MetadataImages.backdrop(meta?.backdropPath, size = "w1280")
             ?: movie.backdropUrl?.takeIf { it.isNotBlank() },

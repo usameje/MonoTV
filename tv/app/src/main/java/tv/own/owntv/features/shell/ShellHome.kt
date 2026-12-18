@@ -35,13 +35,13 @@ internal fun ShellHome(
             onPlayChannel = { id, zap -> scope.launch { if (liveVm.ensurePlayingByIdAsync(id, zap)) openFullscreen(MainSection.LIVE_TV) } },
             onOpenMovie = { movie ->
                 restoreFocus = false
-                movieVm.revealMovie(movie)
+                movieVm.openMovie(movie)
                 homeReturn = MainSection.MOVIES
                 onSelectSection(MainSection.MOVIES)
             },
             onOpenSeries = { series ->
+                restoreFocus = false
                 seriesVm.openSeries(series)
-                restoreFocus = true
                 homeReturn = MainSection.SERIES
                 onSelectSection(MainSection.SERIES)
             },
@@ -83,7 +83,8 @@ internal fun ShellHome(
                     }
                     is TrendingHomeItem.Series -> {
                         seriesVm.openSeries(current.series)
-                        restoreFocus = true
+                        restoreFocus = false
+                        homeReturn = MainSection.SERIES
                         onSelectSection(MainSection.SERIES)
                     }
                     null -> onUnavailable()
@@ -92,12 +93,14 @@ internal fun ShellHome(
         },
         onOpenMovie = { movie ->
             restoreFocus = false
-            movieVm.revealMovie(movie)
+            movieVm.openMovie(movie)
+            homeReturn = MainSection.MOVIES
             onSelectSection(MainSection.MOVIES)
         },
         onOpenSeries = { series ->
+            restoreFocus = false
             seriesVm.openSeries(series)
-            restoreFocus = true
+            homeReturn = MainSection.SERIES
             onSelectSection(MainSection.SERIES)
         },
         onOpenTrendingSearch = { query ->

@@ -146,4 +146,14 @@ class MonoNavRulesTest {
         assertEquals(MonoBack.Shared(BackAction.RETURN_TO_SEARCH), back(MainSection.MOVIES, searchReturn = MainSection.MOVIES))
         assertEquals(MonoBack.ForYou, back(MainSection.MOVIES, searchReturn = MainSection.MOVIES, barFocused = true))
     }
+
+    @Test
+    fun `details full-bleed hides top bar only when opened inside Movies or Series`() {
+        assertEquals(true, isDetailsFullBleed(MainSection.MOVIES, null, hasOpenedMovie = true, hasOpenedSeries = false))
+        assertEquals(true, isDetailsFullBleed(MainSection.SERIES, null, hasOpenedMovie = false, hasOpenedSeries = true))
+        assertEquals(false, isDetailsFullBleed(MainSection.MOVIES, null, hasOpenedMovie = false, hasOpenedSeries = true))
+        assertEquals(false, isDetailsFullBleed(MainSection.SERIES, null, hasOpenedMovie = true, hasOpenedSeries = false))
+        assertEquals(false, isDetailsFullBleed(MainSection.HOME, null, hasOpenedMovie = true, hasOpenedSeries = true))
+        assertEquals(false, isDetailsFullBleed(MainSection.MOVIES, LibraryPage.FAVOURITES, hasOpenedMovie = true, hasOpenedSeries = false))
+    }
 }
