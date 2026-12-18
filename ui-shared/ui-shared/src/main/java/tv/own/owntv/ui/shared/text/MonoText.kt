@@ -54,20 +54,22 @@ fun MonoText(
     overflow: TextOverflow = TextOverflow.Visible,
     textAlign: TextAlign = TextAlign.Unspecified,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
+    textDirection: TextDirection? = null,
 ) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     var laidOut by remember { mutableStateOf<TextLayoutResult?>(null) }
     val unclipped = overflow == TextOverflow.Ellipsis
+    val resolvedDirection = textDirection ?: if (rtl) TextDirection.Rtl else TextDirection.Ltr
     val merged = style.merge(
         TextStyle(
             color = color,
             textAlign = textAlign,
-            textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr,
+            textDirection = resolvedDirection,
             lineHeightStyle = DescenderRoom,
         ),
     )
     BasicText(
-        text = "$ISOLATE$text$END_ISOLATE",
+        text = if (resolvedDirection == TextDirection.Content) text else "$ISOLATE$text$END_ISOLATE",
         // BasicText treats color as draw-only and skips onTextLayout when only color changes (e.g.
         // on D-pad focus), so pass merged.color/brush explicitly when painting the unclipped paragraph.
         modifier = if (!unclipped) {

@@ -1,6 +1,7 @@
 package tv.own.owntv.ui.shared.details
 
 import org.json.JSONArray
+import tv.own.owntv.ui.shared.format.westernDigits
 
 private val LEADING_PIPE_TAG = Regex("""^\s*\|?\s*[A-Z0-9+]{1,8}(?:-[A-Z0-9+]{1,8}){0,2}\s*\|\s*""")
 private val LEADING_COLON_TAG = Regex("""^\s*([A-Z0-9+]{1,8}(?:-[A-Z0-9+]{1,8}){0,2})\s*:\s*""")
@@ -91,6 +92,23 @@ fun parseJsonStringList(json: String?): List<String> {
 /** Returns up to two uppercase initials for a cast member lacking a profile photo. */
 fun actorInitials(name: String): String =
     name.trim().split(' ').mapNotNull { it.firstOrNull() }.take(2).joinToString("").uppercase()
+
+/** Returns [rating] only when finite and strictly positive, preventing `0.0` labels from rendering. */
+fun positiveRatingOrNull(rating: Double?): Double? =
+    rating?.takeIf { it.isFinite() && it > 0.0 }
+
+/** Formats a compact `S# E#` badge isolated as LTR with western digits so RTL layouts never flip it. */
+fun formatSeasonEpisodeBadge(season: Int, episode: Int): String =
+    "\u2066S${season} E${episode}\u2069".westernDigits()
+
+/** Joins up to [maxNames] distinct, non-blank cast names for the details summary column. */
+fun formatCastSummary(names: List<String>, maxNames: Int = 4): String =
+    names.asSequence()
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .distinct()
+        .take(maxNames.coerceAtLeast(0))
+        .joinToString(", ")
 
 /** Lightweight metadata candidate used by [rankSimilarCandidates] to rank local "More like this" items. */
 data class SimilarCandidate(

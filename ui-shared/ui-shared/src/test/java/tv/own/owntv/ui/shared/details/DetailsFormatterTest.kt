@@ -86,4 +86,28 @@ class DetailsFormatterTest {
         )
         assertEquals(listOf(4L, 5L, 2L), ranked)
     }
+
+    @Test
+    fun `positiveRatingOrNull hides null, zero, negative, and non-finite scores`() {
+        assertNull(positiveRatingOrNull(null))
+        assertNull(positiveRatingOrNull(0.0))
+        assertNull(positiveRatingOrNull(-3.2))
+        assertNull(positiveRatingOrNull(Double.NaN))
+        assertNull(positiveRatingOrNull(Double.POSITIVE_INFINITY))
+        assertEquals(7.4, positiveRatingOrNull(7.4)!!, 0.0)
+    }
+
+    @Test
+    fun `formatSeasonEpisodeBadge isolates LTR order and forces western digits`() {
+        assertEquals("\u2066S2 E14\u2069", formatSeasonEpisodeBadge(2, 14))
+        assertEquals("\u2066S0 E1\u2069", formatSeasonEpisodeBadge(0, 1))
+    }
+
+    @Test
+    fun `formatCastSummary trims blanks, deduplicates preserving order, and respects limit`() {
+        val names = listOf("  Ana  ", "", "   ", "Ben", "Ana", "Cara", "Dan", "Eve")
+        assertEquals("Ana, Ben, Cara, Dan", formatCastSummary(names))
+        assertEquals("Ana, Ben", formatCastSummary(names, maxNames = 2))
+        assertEquals("", formatCastSummary(names, maxNames = 0))
+    }
 }

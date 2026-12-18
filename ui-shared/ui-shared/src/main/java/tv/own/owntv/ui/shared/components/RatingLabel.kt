@@ -35,7 +35,8 @@ fun RatingLabel(year: String?, rating: Double?, source: RatingSource, modifier: 
     val style = regular.copy(fontWeight = FontWeight.Medium)
     val sourceStyle = style.copy(fontWeight = FontWeight.SemiBold)
     val locale = LocalConfiguration.current.locales[0]
-    val score = remember(rating, locale) { rating?.let { String.format(locale, "%.1f", it).westernDigits() } }
+    val validRating = rating?.takeIf { it > 0.0 && it.isFinite() }
+    val score = remember(validRating, locale) { validRating?.let { String.format(locale, "%.1f", it).westernDigits() } }
     val height = with(LocalDensity.current) { style.lineHeight.toDp() }
     // Parts, not one string: bidi would keep "IMDb 8.9" left to right inside an RTL line.
     Row(
