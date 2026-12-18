@@ -5,6 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tv.own.owntv.core.metadata.ColonPrefixDetector
 
 class CatalogNormRebuilderTest {
 
@@ -41,6 +42,19 @@ class CatalogNormRebuilderTest {
         }
 
         override suspend fun hasStale(version: Int) = rows.values.any { l -> l.any { it.second < version } }
+
+        override suspend fun detectColonPrefixes(sourceId: Long): Set<String> {
+            val acc = ColonPrefixDetector.Accumulator()
+            rows.values.flatten().filter { it.first.sourceId == sourceId }.forEach { acc.add(it.first.name) }
+            return acc.detect()
+        }
+    }
+
+    private class FakePrefixStore : ColonPrefixStore {
+        val saved = mutableMapOf<Long, Set<String>>()
+        override suspend fun getOrNull(sourceId: Long): Set<String>? = saved[sourceId]
+        override suspend fun set(sourceId: Long, prefixes: Set<String>) { saved[sourceId] = prefixes }
+        override suspend fun clear(sourceId: Long) { saved.remove(sourceId) }
     }
 
     private fun stored(id: Long, name: String, fresh: Boolean): NormRow {
@@ -124,5 +138,41 @@ class CatalogNormRebuilderTest {
         val outcome = CatalogNormRebuilder(store, version = 2, pauseMs = 0).run { false }
         // Same rules, so the fields are identical and only the version moves.
         assertEquals(NormRebuildOutcome.Complete(rowsChanged = 0, rowsStamped = 10), outcome)
+    }
+
+    @Test
+    fun rebuildDetectsRecurringColonPrefixesPerSource_andPersistsToPrefixStore() = runTest {
+        val source1Movies = (1..16).map { i ->
+            val raw = "NF: Movie $i (2020)"
+            stored(i.toLong(), raw, fresh = true).copy(sourceId = 1L) to 4
+        }
+        val source2Movies = listOf(
+            stored(101L, "IT: Chapter One (2017)", fresh = true).copy(sourceId = 2L) to 4,
+            stored(102L, "IT: Chapter Two (2019)", fresh = true).copy(sourceId = 2L) to 4,
+        )
+        val store = FakeStore(
+            mapOf(
+                NormTable.MOVIES to (source1Movies + source2Movies),
+                NormTable.SERIES to emptyList(),
+            ),
+        )
+        val prefixStore = FakePrefixStore()
+
+        val outcome = CatalogNormRebuilder(
+            store = store,
+            version = 5,
+            pauseMs = 0,
+            prefixStore = prefixStore,
+        ).run { false }
+
+        assertEquals(NormRebuildOutcome.Complete(rowsChanged = 16, rowsStamped = 2), outcome)
+        assertEquals(setOf("NF"), prefixStore.getOrNull(1L))
+        assertEquals(emptySet<String>(), prefixStore.getOrNull(2L))
+
+        val rebuiltMovies = store.rows.getValue(NormTable.MOVIES).map { it.first }
+        assertEquals("Movie 1", rebuiltMovies.first { it.id == 1L }.canonicalTitle)
+        assertEquals("movie 1", rebuiltMovies.first { it.id == 1L }.matchKey)
+        assertEquals("movie1", rebuiltMovies.first { it.id == 1L }.titleSignature)
+        assertEquals("IT: Chapter Two", rebuiltMovies.first { it.id == 102L }.canonicalTitle)
     }
 }
