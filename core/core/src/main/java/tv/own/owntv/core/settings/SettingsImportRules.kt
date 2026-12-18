@@ -39,6 +39,7 @@ internal object SettingsImportRules {
         "skip_intro", "skip_recap", "skip_credits", "skip_preview" ->
             v.takeIf { value -> tv.own.owntv.core.skip.SkipMode.entries.any { it.name == value } }
         "skip_button_show" -> v.takeIf { value -> tv.own.owntv.core.skip.SkipButtonShow.entries.any { it.name == value } }
+        "mono_theme" -> tv.own.owntv.core.theme.MonoThemeSlug.validOrNull(v)
         else -> v
     }
 
