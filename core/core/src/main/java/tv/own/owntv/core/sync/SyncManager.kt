@@ -73,10 +73,11 @@ class SyncManager(
     jellyfinEpisodes: tv.own.owntv.core.jellyfin.JellyfinEpisodes,
     private val jellyfinProgress: tv.own.owntv.core.jellyfin.JellyfinProgress,
     metadataDao: tv.own.owntv.core.database.dao.MetadataDao,
+    colonPrefixStore: tv.own.owntv.core.catalog.ColonPrefixStore,
 ) {
-    private val support = SyncSupport(categoryDao, channelDao, movieDao, seriesDao, sourceDao, customize, settings)
+    private val support = SyncSupport(categoryDao, channelDao, movieDao, seriesDao, sourceDao, customize, settings, colonPrefixStore)
     private val xtreamSyncer = XtreamSyncer(xtream, bulkInsertHelper, support)
-    private val m3uSyncer = M3uSyncer(context, sourceDao, categoryDao, channelDao, movieDao, seriesDao, m3u, http, bulkInsertHelper, support)
+    private val m3uSyncer = M3uSyncer(context, sourceDao, categoryDao, channelDao, movieDao, seriesDao, m3u, http, bulkInsertHelper, support, colonPrefixStore)
     private val stalkerSyncer = StalkerSyncer(stalkerClient, stalkerAuth, bulkInsertHelper, support, sourceDao, catalogBackfillDao, catalogPriority, PortalCeilingStore(context))
     private val jellyfinSyncer = JellyfinSyncer(jellyfin, jellyfinEpisodes, support, seriesDao, metadataDao)
 

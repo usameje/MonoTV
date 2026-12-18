@@ -6,6 +6,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
+import tv.own.owntv.core.catalog.ColonPrefixStore
+import tv.own.owntv.core.catalog.NormRebuildStore
+import tv.own.owntv.core.catalog.ProviderCatalogMetadataParser
 import tv.own.owntv.core.database.dao.MetadataDao
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
@@ -31,9 +34,14 @@ class MetadataRepository(
     private val profileDao: ProfileDao,
     private val sourceDao: tv.own.owntv.core.database.dao.SourceDao,
     private val jellyfin: tv.own.owntv.core.jellyfin.JellyfinClient,
+    private val colonPrefixStore: ColonPrefixStore,
+    private val normStore: NormRebuildStore,
 ) {
     /** Guards [healNegativeMatchesOnce] so the DataStore read happens once per process, not per resolve. */
     private val healNeeded = java.util.concurrent.atomic.AtomicBoolean(true)
+
+    /** Serialises lazy per-source colon-prefix detection on pre-rebuild rows. */
+    private val prefixDetectLock = kotlinx.coroutines.sync.Mutex()
 
     /**
      * Serialises [ensureSeasonBundle] so two callers cannot fetch the same season at once.
@@ -100,17 +108,21 @@ class MetadataRepository(
         }
 
         // 2. Build the search query: a user override wins over the auto-normalizer.
-        val q = resolveQuery(localKey, movie.name, movie.year)
+        val q = resolveQuery(
+            localKey = localKey,
+            sourceId = movie.sourceId,
+            rawName = movie.name,
+            providerYear = movie.year,
+            canonicalTitle = movie.canonicalTitle,
+            parsedYear = movie.parsedYear,
+            normVersion = movie.normVersion,
+        )
         if (q.query.isBlank()) return null
 
         // null = transport failure (offline / rate-limited / proxy down): bail WITHOUT negative-caching,
         // so the title retries next time instead of showing no metadata for 7 days.
         val best = when (
-            val outcome = resolveSearchMatch(q.query, q.year, q.isOverride, lang) { langOverride ->
-                runCatching { provider.searchMovie(q.query, q.year, includeAdult, languageOverride = langOverride) }
-                    .onFailure { Log.w(TAG, "resolveMovie search failed: ${it.message}") }
-                    .getOrNull()
-            }
+            val outcome = MetadataSearchResolver.resolveMovieSearch(provider, q.query, q.year, includeAdult, q.isOverride, lang)
         ) {
             is SearchOutcome.TransportFailure -> return null
             is SearchOutcome.Resolved -> outcome.best
@@ -156,16 +168,20 @@ class MetadataRepository(
             }
         }
 
-        val q = resolveQuery(localKey, series.name, series.year)
+        val q = resolveQuery(
+            localKey = localKey,
+            sourceId = series.sourceId,
+            rawName = series.name,
+            providerYear = series.year,
+            canonicalTitle = series.canonicalTitle,
+            parsedYear = series.parsedYear,
+            normVersion = series.normVersion,
+        )
         if (q.query.isBlank()) return null
 
         // Same as resolveMovie: null = transport failure → no negative-cache, retry next open.
         val best = when (
-            val outcome = resolveSearchMatch(q.query, q.year, q.isOverride, lang) { langOverride ->
-                runCatching { provider.searchTv(q.query, q.year, includeAdult, languageOverride = langOverride) }
-                    .onFailure { Log.w(TAG, "resolveSeries search failed: ${it.message}") }
-                    .getOrNull()
-            }
+            val outcome = MetadataSearchResolver.resolveSeriesSearch(provider, q.query, q.year, includeAdult, q.isOverride, lang)
         ) {
             is SearchOutcome.TransportFailure -> return null
             is SearchOutcome.Resolved -> outcome.best
@@ -181,6 +197,7 @@ class MetadataRepository(
     /** Resolve a provider movie against the exact TMDB id already confirmed by Trending. */
     suspend fun resolveKnownMovie(movie: MovieEntity, tmdbId: Int): MetadataCacheEntity? {
         if (!settings.metadataConfig().enabled) return null
+        healNegativeMatchesOnce()
         val localKey = movieLocalKey(movie)
         val matchKey = maturityMatchKey(localKey, currentProfileAllowsAdult())
         val lang = currentLang()
@@ -198,6 +215,7 @@ class MetadataRepository(
         tmdbId: Int,
     ): MetadataCacheEntity? {
         if (!settings.metadataConfig().enabled) return null
+        healNegativeMatchesOnce()
         val localKey = seriesLocalKey(series)
         val matchKey = maturityMatchKey(localKey, currentProfileAllowsAdult())
         val lang = currentLang()
@@ -220,10 +238,12 @@ class MetadataRepository(
         // show already has them. IPTV catalogs list the same show in several categories routinely, and
         // without this each duplicate paid for an identical download. Still bypassed for a row that is
         // not usable, so the legacy-cast refresh keeps working.
-        if (!force) dao.getCache(tvCacheKey(tmdbId, lang))?.let {
-            if (now - it.updatedAt < POSITIVE_TTL_MS && it.isUsable()) return it
+        val existing = dao.getCache(tvCacheKey(tmdbId, lang))
+        if (!force && existing != null && now - existing.updatedAt < POSITIVE_TTL_MS && existing.isUsable()) {
+            return existing
         }
-        val details = provider.tvDetails(tmdbId)
+        val originalLangHint = fallback?.originalLanguage ?: existing?.originalLanguage
+        val details = provider.tvDetails(tmdbId, originalLangHint)
         val entity = when {
             details != null -> MetadataCacheEntity(
                 key = tvCacheKey(tmdbId, lang), tmdbId = tmdbId, imdbId = details.imdbId, type = TYPE_TV,
@@ -242,9 +262,10 @@ class MetadataRepository(
                 key = tvCacheKey(tmdbId, lang), tmdbId = tmdbId, imdbId = null, type = TYPE_TV,
                 title = fallback.title, year = fallback.year, overview = fallback.overview,
                 posterPath = fallback.posterPath, backdropPath = null, rating = null,
-                genresJson = null, castJson = null, trailerKey = null, logoPath = null, updatedAt = now,
+                genresJson = null, castJson = null, trailerKey = null, logoPath = null,
+                originalLanguage = fallback.originalLanguage, updatedAt = now,
             )
-            else -> return dao.getCache(tvCacheKey(tmdbId, lang))
+            else -> return existing
         }
         dao.upsertCache(entity)
         return entity
@@ -519,6 +540,10 @@ class MetadataRepository(
                 dao.clearNegativeMatches()
                 settings.setMetadataMatchHealVersion(MATCH_HEURISTICS_VERSION)
             }
+            if (settings.metadataLogoHealVersion() < LOGO_HEAL_VERSION) {
+                dao.clearNonEnglishMissingLogoCache()
+                settings.setMetadataLogoHealVersion(LOGO_HEAL_VERSION)
+            }
         }.onSuccess { healNeeded.set(false) }
             .onFailure { Log.w(TAG, "negative-match heal failed: ${it.message}") }
     }
@@ -651,17 +676,31 @@ class MetadataRepository(
     }
 
     /**
-     * Build the TMDB search query + year for [localKey]: a user override wins over the
-     * auto-normalized provider title. [ResolvedQuery.isOverride] lets the caller bypass the fuzzy
-     * threshold and trust TMDB's top relevance hit when the user hand-typed the name.
+     * Build the TMDB search query + year for [localKey]: user override wins, else stored
+     * [canonicalTitle] when built at the current [ProviderCatalogMetadataParser.NORM_VERSION], else
+     * fallback normalization using per-playlist detected colon prefixes.
      */
-    private suspend fun resolveQuery(localKey: String, rawName: String, providerYear: Int?): ResolvedQuery {
-        overrideStore.get(localKey)?.let { return ResolvedQuery(it.title, it.year ?: providerYear, isOverride = true) }
-        val norm = TitleNormalizer.normalize(rawName)
-        return ResolvedQuery(norm.query, providerYear ?: norm.year, isOverride = false)
-    }
-
-    private data class ResolvedQuery(val query: String, val year: Int?, val isOverride: Boolean)
+    private suspend fun resolveQuery(
+        localKey: String,
+        sourceId: Long,
+        rawName: String,
+        providerYear: Int?,
+        canonicalTitle: String,
+        parsedYear: Int?,
+        normVersion: Int,
+    ): ResolvedQuery = resolveQuery(
+        localKey = localKey,
+        sourceId = sourceId,
+        rawName = rawName,
+        providerYear = providerYear,
+        canonicalTitle = canonicalTitle,
+        parsedYear = parsedYear,
+        normVersion = normVersion,
+        lookupOverride = overrideStore::get,
+        colonPrefixStore = colonPrefixStore,
+        normStore = normStore,
+        prefixDetectLock = prefixDetectLock,
+    )
 
     /** Fetch full details for [tmdbId] and cache them; falls back to the search hit if details fail. */
     private suspend fun fetchAndCache(
@@ -674,10 +713,12 @@ class MetadataRepository(
     ): MetadataCacheEntity? {
         val now = System.currentTimeMillis()
         // Same as fetchAndCacheTv: two local entries for one film share its TMDB details.
-        if (!force) dao.getCache(cacheKey(tmdbId, lang))?.let {
-            if (now - it.updatedAt < POSITIVE_TTL_MS && it.isUsable()) return it
+        val existing = dao.getCache(cacheKey(tmdbId, lang))
+        if (!force && existing != null && now - existing.updatedAt < POSITIVE_TTL_MS && existing.isUsable()) {
+            return existing
         }
-        val details = provider.movieDetails(tmdbId)
+        val originalLangHint = fallback?.originalLanguage ?: existing?.originalLanguage
+        val details = provider.movieDetails(tmdbId, originalLangHint)
         val entity = when {
             details != null -> MetadataCacheEntity(
                 key = cacheKey(tmdbId, lang),
@@ -701,15 +742,18 @@ class MetadataRepository(
                 key = cacheKey(tmdbId, lang), tmdbId = tmdbId, imdbId = null, type = TYPE_MOVIE,
                 title = fallback.title, year = fallback.year, overview = fallback.overview,
                 posterPath = fallback.posterPath, backdropPath = null, rating = null,
-                genresJson = null, castJson = null, trailerKey = null, logoPath = null, updatedAt = now,
+                genresJson = null, castJson = null, trailerKey = null, logoPath = null,
+                originalLanguage = fallback.originalLanguage, updatedAt = now,
             )
-            else -> return dao.getCache(cacheKey(tmdbId, lang)) // nothing to write; return existing if any
+            else -> return existing // nothing to write; return existing if any
         }
         dao.upsertCache(entity)
         return entity
     }
 
     internal data class Scored(val result: MetadataSearchResult, val score: Double)
+
+    internal data class ResolvedQuery(val query: String, val year: Int?, val isOverride: Boolean)
 
     internal sealed interface SearchOutcome {
         data object TransportFailure : SearchOutcome
@@ -726,9 +770,6 @@ class MetadataRepository(
          *  (or an episode it is missing) cannot re-trigger the bundle on every focus. */
         private const val TYPE_SEASON_MARKER = "season_fetched"
 
-        /** Accept a match at/above this confidence; below it, prefer no metadata over a wrong one. */
-        private const val ACCEPT_THRESHOLD = 0.6
-
         /**
          * Bump when a matcher change makes previously cached misses wrong — existing installs then drop
          * their negative rows once ([healNegativeMatchesOnce]). 1 = scoring against `original_title`;
@@ -736,47 +777,71 @@ class MetadataRepository(
          * tags + en-US fallback search + translations overview fallback;
          * 4 = Task 24b: title rules (years, colon tags, `IT`, Arabic/Turkish/German tags) and the scorer's
          * whole-word match, so misses such as "Origins" (from "NCIS: Origins") are searched again.
+         * 5 = Task 24b-fix-1: per-playlist statistical colon prefix stripping, so prior `NF:`/`AMZ:` misses retry.
+         * 6 = Task 24b-fix-3: mixed-script (bilingual) TMDB retry fallback, so prior bilingual misses retry.
+         * 7 = Task 24b-fix-5: Arabic hamza TMDB retry fallback, so prior hamza-less Arabic misses retry.
+         * 8 = Task 24b-fix-5b: pure algorithmic 2-stage Arabic TMDB fallback (anchor-token + orthographic substitution), so v7 misses retry.
          */
-        private const val MATCH_HEURISTICS_VERSION = 4
+        private const val MATCH_HEURISTICS_VERSION = 8
+        private const val LOGO_HEAL_VERSION = 1
 
-        private const val ENGLISH_FALLBACK_LANG = "en-US"
-
-        internal fun needsEnglishFallbackSearch(lang: String): Boolean =
-            lang.isNotBlank() && !lang.startsWith("en", ignoreCase = true)
-
-        internal fun pickBest(query: String, year: Int?, hits: List<MetadataSearchResult>): Scored? {
-            if (hits.isEmpty()) return null
-            return hits.asSequence()
-                .map { Scored(it, score(query, year, it)) }
-                .filter { it.score >= ACCEPT_THRESHOLD }
-                .maxByOrNull { it.score }
+        internal suspend fun resolveColonPrefixes(
+            sourceId: Long,
+            colonPrefixStore: ColonPrefixStore,
+            normStore: NormRebuildStore,
+            lock: kotlinx.coroutines.sync.Mutex,
+        ): Set<String> {
+            colonPrefixStore.getOrNull(sourceId)?.let { return it }
+            return lock.withLock {
+                colonPrefixStore.getOrNull(sourceId)?.let { return@withLock it }
+                val detected = normStore.detectColonPrefixes(sourceId)
+                colonPrefixStore.set(sourceId, detected)
+                detected
+            }
         }
 
-        private fun score(query: String, year: Int?, r: MetadataSearchResult): Double =
-            TitleMatchScorer.score(query, year, r.title, r.originalTitle, r.year)
+        internal suspend fun resolveQuery(
+            localKey: String,
+            sourceId: Long,
+            rawName: String,
+            providerYear: Int?,
+            canonicalTitle: String,
+            parsedYear: Int?,
+            normVersion: Int,
+            lookupOverride: suspend (String) -> TmdbOverride?,
+            colonPrefixStore: ColonPrefixStore,
+            normStore: NormRebuildStore,
+            prefixDetectLock: kotlinx.coroutines.sync.Mutex = kotlinx.coroutines.sync.Mutex(),
+        ): ResolvedQuery {
+            lookupOverride(localKey)?.let {
+                return ResolvedQuery(it.title, it.year ?: providerYear, isOverride = true)
+            }
+            if (normVersion >= ProviderCatalogMetadataParser.NORM_VERSION && canonicalTitle.isNotBlank()) {
+                return ResolvedQuery(canonicalTitle, providerYear ?: parsedYear, isOverride = false)
+            }
+            val extraColonTags = resolveColonPrefixes(sourceId, colonPrefixStore, normStore, prefixDetectLock)
+            val norm = TitleNormalizer.normalize(rawName, providerYear, extraColonTags = extraColonTags)
+            return ResolvedQuery(norm.query, providerYear ?: norm.year, isOverride = false)
+        }
+
+        internal fun needsEnglishFallbackSearch(lang: String): Boolean =
+            MetadataSearchResolver.needsEnglishFallbackSearch(lang)
+
+        internal fun pickBest(query: String, year: Int?, hits: List<MetadataSearchResult>): Scored? =
+            MetadataSearchResolver.pickBest(query, year, hits)
 
         /**
-         * Runs the primary search and, when a non-English lookup returns no confident [TitleMatchScorer]
-         * match, performs a single `en-US` fallback search so international English titles still match.
+         * Runs the primary search, `en-US` fallback for non-English locales, colon-prefix retry
+         * fallback when a rare leading provider tag survived statistical stripping, and
+         * mixed-script (bilingual) fallback on misses.
          */
         internal suspend fun resolveSearchMatch(
             query: String,
             year: Int?,
             isOverride: Boolean,
             lang: String,
-            search: suspend (languageOverride: String?) -> List<MetadataSearchResult>?,
-        ): SearchOutcome {
-            val hits = search(null) ?: return SearchOutcome.TransportFailure
-            if (isOverride) {
-                return SearchOutcome.Resolved(hits.firstOrNull()?.let { Scored(it, 1.0) })
-            }
-            pickBest(query, year, hits)?.let { return SearchOutcome.Resolved(it) }
-            if (needsEnglishFallbackSearch(lang)) {
-                val enHits = search(ENGLISH_FALLBACK_LANG) ?: return SearchOutcome.TransportFailure
-                return SearchOutcome.Resolved(pickBest(query, year, enHits))
-            }
-            return SearchOutcome.Resolved(null)
-        }
+            search: suspend (query: String, languageOverride: String?) -> List<MetadataSearchResult>?,
+        ): SearchOutcome = MetadataSearchResolver.resolve(query, year, isOverride, lang, search)
 
         /**
          * Focus debounce for on-demand metadata resolves, shared by the movie / series / episode panes.

@@ -10,6 +10,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import tv.own.owntv.core.catalog.ColonPrefixStore
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.CustomizeKeys
 import tv.own.owntv.core.database.BulkInsertHelper
@@ -44,6 +45,7 @@ internal class SyncSupport(
     val sourceDao: SourceDao,
     private val customize: CustomizationStore,
     private val settings: SettingsRepository,
+    private val colonPrefixStore: ColonPrefixStore,
 ) {
     val channelAdapter = ContentAdapter<ChannelEntity>(
         remoteIdOf = { it.remoteId },
@@ -67,8 +69,14 @@ internal class SyncSupport(
         sortOrderOf = { it.sortOrder },
         copyWith = { row, id, hash -> if (id != null) row.copy(id = id, contentHash = hash) else row.copy(contentHash = hash) },
         sourceIdOf = { it.sourceId },
-        updateAll = { movieDao.updateAll(it) },
-        insertAll = { movieDao.insertAll(it) },
+        updateAll = { rows ->
+            val extra = rows.firstOrNull()?.let { colonPrefixStore.get(it.sourceId) }.orEmpty()
+            movieDao.updateAll(rows, extra)
+        },
+        insertAll = { rows ->
+            val extra = rows.firstOrNull()?.let { colonPrefixStore.get(it.sourceId) }.orEmpty()
+            movieDao.insertAll(rows, extra)
+        },
         moveAll = { m -> movieDao.applyPositionMoves(m.map { it.id }, m.map { it.sortOrder }) },
         moveRanges = { src, r -> movieDao.applyPositionRanges(src, r.map { it.fromSortOrder }, r.map { it.toSortOrder }, r.map { it.delta }) },
         remoteIdsForSource = { movieDao.remoteIdsForSource(it) },
@@ -85,8 +93,14 @@ internal class SyncSupport(
         sortOrderOf = { it.sortOrder },
         copyWith = { row, id, hash -> if (id != null) row.copy(id = id, contentHash = hash) else row.copy(contentHash = hash) },
         sourceIdOf = { it.sourceId },
-        updateAll = { seriesDao.updateSeries(it) },
-        insertAll = { seriesDao.insertSeries(it) },
+        updateAll = { rows ->
+            val extra = rows.firstOrNull()?.let { colonPrefixStore.get(it.sourceId) }.orEmpty()
+            seriesDao.updateSeries(rows, extra)
+        },
+        insertAll = { rows ->
+            val extra = rows.firstOrNull()?.let { colonPrefixStore.get(it.sourceId) }.orEmpty()
+            seriesDao.insertSeries(rows, extra)
+        },
         moveAll = { m -> seriesDao.applyPositionMoves(m.map { it.id }, m.map { it.sortOrder }) },
         moveRanges = { src, r -> seriesDao.applyPositionRanges(src, r.map { it.fromSortOrder }, r.map { it.toSortOrder }, r.map { it.delta }) },
         remoteIdsForSource = { seriesDao.remoteIdsForSource(it) },

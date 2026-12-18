@@ -22,15 +22,17 @@ interface SeriesDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertSeriesNormalized(series: List<SeriesEntity>)
 
-    suspend fun insertSeries(series: List<SeriesEntity>) =
-        insertSeriesNormalized(series.map(SeriesEntity::withProviderCatalogMetadata))
+    suspend fun insertSeries(series: List<SeriesEntity>, extraColonTags: Set<String> = emptySet()) =
+        insertSeriesNormalized(series.map { it.withProviderCatalogMetadata(extraColonTags) })
 
     /** Upserts and returns the row ids — the M3U series import needs them for episodes. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertSeriesReturnIdsNormalized(series: List<SeriesEntity>): List<Long>
 
-    suspend fun upsertSeriesReturnIds(series: List<SeriesEntity>): List<Long> =
-        upsertSeriesReturnIdsNormalized(series.map(SeriesEntity::withProviderCatalogMetadata))
+    suspend fun upsertSeriesReturnIds(
+        series: List<SeriesEntity>,
+        extraColonTags: Set<String> = emptySet(),
+    ): List<Long> = upsertSeriesReturnIdsNormalized(series.map { it.withProviderCatalogMetadata(extraColonTags) })
 
     /** Like [upsertSeasons] but returns the row ids — the M3U series import needs them for episodes. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -39,8 +41,8 @@ interface SeriesDao {
     @Update
     suspend fun updateSeriesNormalized(series: List<SeriesEntity>)
 
-    suspend fun updateSeries(series: List<SeriesEntity>) =
-        updateSeriesNormalized(series.map(SeriesEntity::withProviderCatalogMetadata))
+    suspend fun updateSeries(series: List<SeriesEntity>, extraColonTags: Set<String> = emptySet()) =
+        updateSeriesNormalized(series.map { it.withProviderCatalogMetadata(extraColonTags) })
 
     @Query("DELETE FROM series WHERE sourceId = :sourceId")
     suspend fun clearSource(sourceId: Long)

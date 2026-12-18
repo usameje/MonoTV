@@ -106,6 +106,9 @@ class CatalogBackfillWorker(
         runCatching { importFinalizer.ensureContentIndexes() }
             .onFailure { Log.w(TAG, "post-backfill index refresh failed sourceId=$sourceId", it) }
 
+        runCatching { importFinalizer.refreshColonPrefixes(sourceId) }
+            .onFailure { Log.w(TAG, "post-backfill colon prefix refresh failed sourceId=$sourceId", it) }
+
         // The last of the per-pass re-matches: the row now matches against the whole catalogue.
         runCatching { scheduler.enqueueTrendingRefresh(sourceId) }
             .onFailure { Log.w(TAG, "post-backfill trending enqueue failed sourceId=$sourceId", it) }

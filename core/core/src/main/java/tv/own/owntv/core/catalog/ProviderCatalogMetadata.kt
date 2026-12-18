@@ -40,12 +40,17 @@ object ProviderCatalogMetadataParser {
      * tags, `4K-NF - Title` prefixes, dots kept in `Dr. No`, signatures from [NameKey]. 3 = Task 24c: `matchKey`,
      * `audioKind` and `subtitleLang` are stored; a bare trailing year may be at most the current year + 2.
      * 4 = Task 24e: `titleSignature` is the [NameKey] without spaces (Arabic, Turkish and accent variants share one).
+     * 5 = Task 24b-fix-1: per-playlist statistical colon prefixes (`NF:`, `AMZ:`, etc.).
      */
-    const val NORM_VERSION = 4
+    const val NORM_VERSION = 5
 
-    fun parse(rawName: String, providerYear: Int?): ProviderCatalogMetadata {
+    fun parse(
+        rawName: String,
+        providerYear: Int?,
+        extraColonTags: Set<String> = emptySet(),
+    ): ProviderCatalogMetadata {
         val t = Title(rawName)
-        val parsed = TitleNormalizer.parse(rawName, providerYear)
+        val parsed = TitleNormalizer.parse(rawName, providerYear, extraColonTags)
         return ProviderCatalogMetadata(
             canonicalTitle = parsed.title,
             titleSignature = NameKey.squashed(parsed.title)
@@ -129,8 +134,8 @@ object ProviderCatalogMetadataParser {
     private val STEREO_2_0 = Regex("""(?i)\b2[._ ]0\b""")
 }
 
-fun MovieEntity.withProviderCatalogMetadata(): MovieEntity {
-    val parsed = ProviderCatalogMetadataParser.parse(name, year)
+fun MovieEntity.withProviderCatalogMetadata(extraColonTags: Set<String> = emptySet()): MovieEntity {
+    val parsed = ProviderCatalogMetadataParser.parse(name, year, extraColonTags)
     return copy(
         canonicalTitle = parsed.canonicalTitle,
         titleSignature = parsed.titleSignature,
@@ -145,8 +150,8 @@ fun MovieEntity.withProviderCatalogMetadata(): MovieEntity {
     )
 }
 
-fun SeriesEntity.withProviderCatalogMetadata(): SeriesEntity {
-    val parsed = ProviderCatalogMetadataParser.parse(name, year)
+fun SeriesEntity.withProviderCatalogMetadata(extraColonTags: Set<String> = emptySet()): SeriesEntity {
+    val parsed = ProviderCatalogMetadataParser.parse(name, year, extraColonTags)
     return copy(
         canonicalTitle = parsed.canonicalTitle,
         titleSignature = parsed.titleSignature,

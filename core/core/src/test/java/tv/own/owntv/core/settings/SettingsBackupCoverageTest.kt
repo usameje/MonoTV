@@ -22,7 +22,7 @@ class SettingsBackupCoverageTest {
         "active_profile_id", "default_source_id", "refresh_migration_done", "epg_refill_checked",
         "m3u_vod_resort_checked",
         "restore_in_progress", "font_jakarta_migrated", "list_orders_reset", "live_latency_reset_416", "auto_frame_rate_reset_416",
-        "auto_frame_rate_reset_pre12", "metadata_match_heal_version", "epg_norm_version", "stage_defaults_applied",
+        "auto_frame_rate_reset_pre12", "metadata_match_heal_version", "metadata_logo_heal_version", "epg_norm_version", "stage_defaults_applied",
         // A fact about this device's decoders (tunneled playback failed here), not a choice.
         "tunneling_failed",
         // The latency of this device's own outputs; another device's HDMI or Bluetooth path differs.

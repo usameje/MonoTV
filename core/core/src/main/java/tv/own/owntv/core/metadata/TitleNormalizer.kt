@@ -77,12 +77,163 @@ object TitleNormalizer {
 
     private val DASHES = charArrayOf('-', '–', '—')
 
+    private enum class ScriptBucket { LATIN, NON_LATIN }
+
+    private data class ScriptSegment(val bucket: ScriptBucket, val text: String, val letters: Int)
+
+    private data class ScriptCandidate(val text: String, val letters: Int)
+
     /** The cleaned title everything shares: the stored `canonicalTitle` when there is one, else the rules above. */
     fun cleanTitle(storedCanonical: String?, raw: String): String =
         storedCanonical?.takeIf { it.isNotBlank() } ?: normalize(raw).query.ifBlank { raw }
 
-    fun normalize(raw: String, providerYear: Int? = null): Normalized =
-        parse(raw, providerYear).let { Normalized(it.title, it.year) }
+    fun normalize(
+        raw: String,
+        providerYear: Int? = null,
+        extraColonTags: Set<String> = emptySet(),
+    ): Normalized = parse(raw, providerYear, extraColonTags).let { Normalized(it.title, it.year) }
+
+    /**
+     * Strips one or more leading uppercase colon tags (`VIP:`, `4K-OSN+:`, etc.) matching [COLON_TAG]
+     * for a TMDB fallback search when a rare prefix survived statistical stripping. Returns null if no
+     * leading tag matches or if the trimmed remainder has fewer than 2 alphanumeric characters.
+     */
+    fun stripLeadingColonPrefixForRetry(query: String): String? {
+        if (':' !in query) return null
+        var s = query
+        var stripped = false
+        while (true) {
+            val match = COLON_TAG.find(s) ?: break
+            s = s.substring(match.value.length)
+            stripped = true
+        }
+        if (!stripped) return null
+        val remainder = s.trim()
+        var alnum = 0
+        for (c in remainder) {
+            if (c.isLetterOrDigit() && ++alnum >= 2) return remainder
+        }
+        return null
+    }
+
+    /**
+     * Splits a bilingual / mixed-script query (containing both Latin and non-Latin letters) into at
+     * most two cleaned script-consistent fallback candidates ordered Latin-first, then non-Latin.
+     * Single-script queries or queries where either script has fewer than 2 letters return emptyList().
+     */
+    fun splitMixedScriptFallbackQueries(query: String): List<String> {
+        val original = query.trim()
+        if (original.isEmpty()) return emptyList()
+
+        val segments = partitionByScript(original)
+        val latinCandidate = bestScriptCandidate(segments, ScriptBucket.LATIN, original)
+        val nonLatinCandidate = bestScriptCandidate(segments, ScriptBucket.NON_LATIN, original)
+        if (latinCandidate == null || nonLatinCandidate == null) return emptyList()
+        return listOf(latinCandidate, nonLatinCandidate).distinct()
+    }
+
+    /**
+     * Stage-1 Arabic TMDB fallback query containing only unambiguous anchor tokens, or `null`
+     * when no ambiguous token was dropped or no anchor token has at least 3 Arabic letters.
+     */
+    fun arabicAnchorFallbackQuery(query: String): String? =
+        ArabicTitleFallback.anchorFallbackQuery(query)
+
+    /**
+     * Stage-2 Arabic TMDB fallback queries built via algorithmic bare-alef / trailing-heh
+     * substitution (with no hardcoded word lists); empty when unchanged or non-Arabic.
+     */
+    fun arabicOrthographicFallbackQueries(query: String): List<String> =
+        ArabicTitleFallback.orthographicFallbackQueries(query)
+
+    private fun partitionByScript(text: String): List<ScriptSegment> {
+        val segments = mutableListOf<ScriptSegment>()
+        val leadingNeutrals = StringBuilder()
+        val currentText = StringBuilder()
+        var currentBucket: ScriptBucket? = null
+        var currentLetters = 0
+
+        var i = 0
+        while (i < text.length) {
+            val cp = text.codePointAt(i)
+            i += Character.charCount(cp)
+            val bucket = letterScriptBucket(cp)
+            when {
+                bucket == null -> (if (currentBucket == null) leadingNeutrals else currentText).appendCodePoint(cp)
+                currentBucket == null -> {
+                    currentBucket = bucket
+                    currentText.append(leadingNeutrals)
+                    leadingNeutrals.setLength(0)
+                    currentText.appendCodePoint(cp)
+                    currentLetters = 1
+                }
+                bucket == currentBucket -> {
+                    currentText.appendCodePoint(cp)
+                    currentLetters++
+                }
+                else -> {
+                    segments += ScriptSegment(currentBucket, currentText.toString(), currentLetters)
+                    currentBucket = bucket
+                    currentText.setLength(0)
+                    currentText.appendCodePoint(cp)
+                    currentLetters = 1
+                }
+            }
+        }
+        if (currentBucket != null) {
+            segments += ScriptSegment(currentBucket, currentText.toString(), currentLetters)
+        }
+        return segments
+    }
+
+    private fun bestScriptCandidate(
+        segments: List<ScriptSegment>,
+        bucket: ScriptBucket,
+        original: String,
+    ): String? = segments.asSequence()
+        .filter { it.bucket == bucket && it.letters >= 2 }
+        .mapNotNull { seg ->
+            val cleaned = cleanScriptSegment(seg.text)
+            if (cleaned.isNotEmpty() && cleaned != original) ScriptCandidate(cleaned, seg.letters) else null
+        }
+        .maxByOrNull { it.letters }
+        ?.text
+
+    private fun isScriptBoundarySeparator(ch: Char): Boolean = ch.isWhitespace() || when (ch) {
+        '-', '–', '—', ':', '/', '|', '•', ',', '(', ')', '[', ']', '{', '}' -> true
+        else -> false
+    }
+
+    private fun cleanScriptSegment(raw: String): String {
+        val trimmed = raw.trim(::isScriptBoundarySeparator)
+        if (trimmed.isEmpty()) return trimmed
+        val out = StringBuilder(trimmed.length)
+        var lastSpace = false
+        for (ch in trimmed) {
+            if (ch.isWhitespace()) {
+                if (!lastSpace) {
+                    out.append(' ')
+                    lastSpace = true
+                }
+            } else {
+                out.append(ch)
+                lastSpace = false
+            }
+        }
+        return out.toString()
+    }
+
+    private fun letterScriptBucket(codePoint: Int): ScriptBucket? {
+        if (!Character.isLetter(codePoint)) return null
+        return when (Character.UnicodeScript.of(codePoint)) {
+            Character.UnicodeScript.LATIN -> ScriptBucket.LATIN
+            Character.UnicodeScript.COMMON,
+            Character.UnicodeScript.INHERITED,
+            Character.UnicodeScript.UNKNOWN,
+            -> null
+            else -> ScriptBucket.NON_LATIN
+        }
+    }
 
     private class Found {
         var language: String? = null
@@ -101,7 +252,11 @@ object TitleNormalizer {
         }
     }
 
-    fun parse(raw: String, providerYear: Int? = null): Parsed {
+    fun parse(
+        raw: String,
+        providerYear: Int? = null,
+        extraColonTags: Set<String> = emptySet(),
+    ): Parsed {
         if (raw.isBlank()) return Parsed("", null, null, null, null)
         val found = Found()
         // "Dune.Part.Two.2024.1080p" is a release name: its dots are spaces. "Dr. No" is a title.
@@ -111,7 +266,7 @@ object TitleNormalizer {
         // 1. Strip leading provider/language tags repeatedly: pipe/colon tags first ("EN| 4K| Movie"),
         //    then provider prefixes that end at a " - " separator ("4K-OSN+ - Gangs of London").
         var prev: String
-        do { prev = s; s = stripLeadingTags(s, found) } while (s != prev)
+        do { prev = s; s = stripLeadingTags(s, found, extraColonTags) } while (s != prev)
 
         // 2. A language code in brackets or between pipes: "[FR] Film", "Film (EN)".
         if (s.any { it == '|' || it == '[' || it == '(' || it == '{' }) {
@@ -184,7 +339,7 @@ object TitleNormalizer {
 
     private fun mayHaveNoise(s: String): Boolean = TitleTags.NOISE_FRAGMENTS.any { s.contains(it, ignoreCase = true) }
 
-    private fun stripLeadingTags(input: String, found: Found): String {
+    private fun stripLeadingTags(input: String, found: Found, extraColonTags: Set<String>): String {
         var s = input
         if ('|' in s) {
             PIPE_TAG.find(s)?.let { m ->
@@ -195,9 +350,15 @@ object TitleNormalizer {
         }
         if (':' in s) {
             COLON_TAG.find(s)?.let { m ->
-                val parts = m.groupValues[1].split('-')
-                if (TitleTags.isColonTag(parts)) {
-                    found.language(parts.firstOrNull { it in TitleTags.UNAMBIGUOUS_CODES })
+                val fullTag = m.groupValues[1]
+                val parts = fullTag.split('-')
+                val matchesKnown = TitleTags.isColonTag(parts)
+                val matchesExtra = extraColonTags.isNotEmpty() && (fullTag in extraColonTags || parts.any { it in extraColonTags })
+                if (matchesKnown || matchesExtra) {
+                    found.language(
+                        parts.firstOrNull { it in TitleTags.UNAMBIGUOUS_CODES }
+                            ?: if (matchesExtra) parts.firstOrNull { it in extraColonTags && TitleTags.isLanguage(it) } else null,
+                    )
                     return s.substring(m.value.length)
                 }
             }

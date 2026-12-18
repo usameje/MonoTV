@@ -4,6 +4,8 @@ import android.os.SystemClock
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import tv.own.owntv.core.catalog.ColonPrefixStore
+import tv.own.owntv.core.catalog.NormRebuildStore
 import tv.own.owntv.core.database.BulkInsertHelper
 import androidx.room.execSQL
 import androidx.room.useWriterConnection
@@ -12,6 +14,7 @@ import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.MovieDao
 import tv.own.owntv.core.database.dao.SeriesDao
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.sync.work.CatalogSyncScheduler
 
 /** Per-type counts after a playlist import, for the success breakdown. */
 data class SyncCounts(val channels: Int, val movies: Int, val series: Int, val epg: Int = 0)
@@ -30,10 +33,15 @@ class ImportFinalizer(
     private val bulkInsertHelper: BulkInsertHelper,
     private val metadataDao: tv.own.owntv.core.database.dao.MetadataDao,
     private val epgSourceStore: tv.own.owntv.core.epg.EpgSourceStore,
+    private val normStore: NormRebuildStore,
+    private val colonPrefixStore: ColonPrefixStore,
+    private val catalogSyncScheduler: CatalogSyncScheduler,
 ) {
     suspend fun finalize(source: SourceEntity, deferIndexes: Boolean = false): SyncCounts {
         val counts = contentCounts(source.id)
         registerPortalGuide(source)
+        runCatching { refreshColonPrefixes(source.id) }
+            .onFailure { Log.w(TAG, "Colon prefix refresh failed sourceId=${source.id}", it) }
         // Bounded TTL eviction of the TMDB caches — they grow without limit as the user
         // browses. Piggy-backed here (the operation that changes data), never on cold start.
         // Indexed DELETE on updatedAt; evicted rows simply re-fetch on next focus.
@@ -54,6 +62,22 @@ class ImportFinalizer(
             ensureContentIndexes()
         }
         return counts
+    }
+
+    /**
+     * Re-scans [sourceId] for recurring colon prefixes and, if the set changed, marks rows containing
+     * `:` stale, clears negative TMDB cache misses, and queues [CatalogNormRebuildWorker].
+     */
+    suspend fun refreshColonPrefixes(sourceId: Long) {
+        val previous = colonPrefixStore.getOrNull(sourceId)
+        val detected = normStore.detectColonPrefixes(sourceId)
+        if (previous == detected) return
+        colonPrefixStore.set(sourceId, detected)
+        if (previous == null && detected.isEmpty()) return
+        val marked = normStore.markColonRowsStale(sourceId)
+        runCatching { metadataDao.clearNegativeMatches() }
+        if (marked > 0) catalogSyncScheduler.enqueueNormRebuild()
+        Log.i(TAG, "Colon prefixes updated sourceId=$sourceId prefixes=$detected staleRows=$marked")
     }
 
     /**

@@ -140,15 +140,16 @@ val dataModule = module {
         tv.own.owntv.core.metadata.TmdbProvider(get(), get(), get(), get())
     }
     // provider, metadataDao, settings, overrideStore — the on-demand resolve + cache orchestrator.
-    single { tv.own.owntv.core.metadata.MetadataRepository(get(), get(), get(), get(), get(), get(), get()) }
+    single { tv.own.owntv.core.metadata.MetadataRepository(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { tv.own.owntv.core.metadata.OriginalLanguageLookup(get(), get(), get()) }
     // Gates the TMDB Trending download to once every 5–8 days per playlist and holds the shared
     // candidate list; deliberately DataStore, not Room (derived state, no migration, no backup).
     single { tv.own.owntv.core.trending.TrendingScheduleStore(androidContext()) }
     single { tv.own.owntv.core.trending.TrendingRepository(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single<tv.own.owntv.core.catalog.ColonPrefixStore> { tv.own.owntv.core.catalog.PlaylistColonPrefixStore(androidContext()) }
     single { tv.own.owntv.core.database.CatalogNormStore(get()) }
     single<tv.own.owntv.core.catalog.NormRebuildStore> { get<tv.own.owntv.core.database.CatalogNormStore>() }
-    single { tv.own.owntv.core.catalog.CatalogNormRebuilder(get()) }
+    single { tv.own.owntv.core.catalog.CatalogNormRebuilder(store = get(), prefixStore = get()) }
     single {
         val settings = get<tv.own.owntv.core.settings.SettingsRepository>()
         val epgDao = get<tv.own.owntv.core.database.OwnTVDatabase>().epgDao()
@@ -296,6 +297,9 @@ val dataModule = module {
             bulkInsertHelper = get(),
             metadataDao = get(),
             epgSourceStore = get(),
+            normStore = get(),
+            colonPrefixStore = get(),
+            catalogSyncScheduler = get(),
         )
     }
     // context, channelDao, movieDao, seriesDao, profileDao, favoriteDao, historyDao, progressDao,
@@ -305,7 +309,7 @@ val dataModule = module {
     // the delete in the same transaction. db, favoriteDao, historyDao, progressDao, customCategoryDao, userData
     single { tv.own.owntv.core.backup.UserDataWriter(get(), get(), get(), get(), get(), get()) }
     // sourceDao, syncManager, userDataResolver, channelDao, movieDao, seriesDao, categoryDao
-    single { SourceRepository(get(), get(), get(), get(), get(), get(), get(), playbackQuirkDao = get(), playbackPrefsDao = get()) }
+    single { SourceRepository(get(), get(), get(), get(), get(), get(), get(), playbackQuirkDao = get(), playbackPrefsDao = get(), colonPrefixStore = get()) }
     // sourceDao, stalkerAuthManager, catalogSyncScheduler, importFinalizer
     single { tv.own.owntv.core.repository.SourceEditor(get(), get(), get(), get(), get()) }
     // settings, sourceRepository, channelDao, movieDao, seriesDao
@@ -335,6 +339,7 @@ val dataModule = module {
             jellyfinEpisodes = get(),
             jellyfinProgress = get(),
             metadataDao = get(),
+            colonPrefixStore = get(),
         )
     }
     // App-wide "sync running" signal for the shell status pill (every sync funnels through SyncManager).
