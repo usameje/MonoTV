@@ -47,7 +47,12 @@ internal object ArabicTitleFallback {
         if (!droppedAmbiguous || anchors.isEmpty()) return null
         if (anchors.none { letterIndices(it).size >= 3 }) return null
 
-        val joined = anchors.joinToString(" ")
+        val joined = buildString {
+            for (i in anchors.indices) {
+                if (i > 0) append(' ')
+                append(anchors[i])
+            }
+        }
         return if (joined == query.trim()) null else joined
     }
 
