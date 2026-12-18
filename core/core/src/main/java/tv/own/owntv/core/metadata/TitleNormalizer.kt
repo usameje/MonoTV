@@ -73,9 +73,16 @@ object TitleNormalizer {
     private val EMOJI_FLAG = Regex("""[🇦-🇿]""")
     private val MULTI_SPACE = Regex("""\s{2,}""")
     private val EDGE_JUNK = Regex("""^[\s\-–—|:._]+|[\s\-–—|:._]+$""")
+    private val SCRIPT_BOUNDARY_JUNK = Regex("""^[\s\-–—:/|•,()\[\]{}]+|[\s\-–—:/|•,()\[\]{}]+$""")
     private val RELEASE_STYLE = Regex("""^[^\s.]{2,}(?:\.[^\s.]+){2,}$""")
 
     private val DASHES = charArrayOf('-', '–', '—')
+
+    private enum class ScriptBucket { LATIN, NON_LATIN }
+
+    private data class ScriptSegment(val bucket: ScriptBucket, val text: String, val letters: Int)
+
+    private data class ScriptCandidate(val text: String, val letters: Int)
 
     /** The cleaned title everything shares: the stored `canonicalTitle` when there is one, else the rules above. */
     fun cleanTitle(storedCanonical: String?, raw: String): String =
@@ -108,6 +115,90 @@ object TitleNormalizer {
             if (c.isLetterOrDigit() && ++alnum >= 2) return remainder
         }
         return null
+    }
+
+    /**
+     * Splits a bilingual / mixed-script query (containing both Latin and non-Latin letters) into at
+     * most two cleaned script-consistent fallback candidates ordered Latin-first, then non-Latin.
+     * Single-script queries or queries where either script has fewer than 2 letters return emptyList().
+     */
+    fun splitMixedScriptFallbackQueries(query: String): List<String> {
+        val original = query.trim()
+        if (original.isEmpty()) return emptyList()
+
+        val segments = partitionByScript(original)
+        val latinCandidate = bestScriptCandidate(segments, ScriptBucket.LATIN, original)
+        val nonLatinCandidate = bestScriptCandidate(segments, ScriptBucket.NON_LATIN, original)
+        if (latinCandidate == null || nonLatinCandidate == null) return emptyList()
+        return listOf(latinCandidate, nonLatinCandidate).distinct()
+    }
+
+    private fun partitionByScript(text: String): List<ScriptSegment> {
+        val segments = mutableListOf<ScriptSegment>()
+        val leadingNeutrals = StringBuilder()
+        val currentText = StringBuilder()
+        var currentBucket: ScriptBucket? = null
+        var currentLetters = 0
+
+        var i = 0
+        while (i < text.length) {
+            val cp = text.codePointAt(i)
+            i += Character.charCount(cp)
+            val bucket = letterScriptBucket(cp)
+            when {
+                bucket == null -> (if (currentBucket == null) leadingNeutrals else currentText).appendCodePoint(cp)
+                currentBucket == null -> {
+                    currentBucket = bucket
+                    currentText.append(leadingNeutrals)
+                    leadingNeutrals.setLength(0)
+                    currentText.appendCodePoint(cp)
+                    currentLetters = 1
+                }
+                bucket == currentBucket -> {
+                    currentText.appendCodePoint(cp)
+                    currentLetters++
+                }
+                else -> {
+                    segments += ScriptSegment(currentBucket, currentText.toString(), currentLetters)
+                    currentBucket = bucket
+                    currentText.setLength(0)
+                    currentText.appendCodePoint(cp)
+                    currentLetters = 1
+                }
+            }
+        }
+        if (currentBucket != null) {
+            segments += ScriptSegment(currentBucket, currentText.toString(), currentLetters)
+        }
+        return segments
+    }
+
+    private fun bestScriptCandidate(
+        segments: List<ScriptSegment>,
+        bucket: ScriptBucket,
+        original: String,
+    ): String? = segments.asSequence()
+        .filter { it.bucket == bucket && it.letters >= 2 }
+        .mapNotNull { seg ->
+            val cleaned = cleanScriptSegment(seg.text)
+            if (cleaned.isNotEmpty() && cleaned != original) ScriptCandidate(cleaned, seg.letters) else null
+        }
+        .maxByOrNull { it.letters }
+        ?.text
+
+    private fun cleanScriptSegment(raw: String): String =
+        raw.replace(MULTI_SPACE, " ").replace(SCRIPT_BOUNDARY_JUNK, "").trim()
+
+    private fun letterScriptBucket(codePoint: Int): ScriptBucket? {
+        if (!Character.isLetter(codePoint)) return null
+        return when (Character.UnicodeScript.of(codePoint)) {
+            Character.UnicodeScript.LATIN -> ScriptBucket.LATIN
+            Character.UnicodeScript.COMMON,
+            Character.UnicodeScript.INHERITED,
+            Character.UnicodeScript.UNKNOWN,
+            -> null
+            else -> ScriptBucket.NON_LATIN
+        }
     }
 
     private class Found {
