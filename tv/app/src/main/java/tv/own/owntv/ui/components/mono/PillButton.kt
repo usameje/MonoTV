@@ -11,8 +11,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -27,6 +29,7 @@ fun PillButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     primary: Boolean = false,
+    enabled: Boolean = true,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -35,6 +38,7 @@ fun PillButton(
     val shape = MonoThemeTokens.shapes.pill
     Box(
         modifier
+            .alpha(if (enabled) 1f else 0.45f)
             .background(
                 when {
                     focused -> colors.onBackground
@@ -43,7 +47,7 @@ fun PillButton(
                 },
                 shape,
             )
-            .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .combinedClickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick)
             .semantics { selected = primary }
             .padding(horizontal = spacing.xl, vertical = spacing.sm),
         contentAlignment = Alignment.Center,
@@ -57,6 +61,7 @@ fun PillButton(
                 else -> colors.onBackground
             },
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
