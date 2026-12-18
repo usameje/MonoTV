@@ -321,7 +321,9 @@ class SeriesViewModel(
         .transformLatest { (s, _) ->
             if (s == null) { emit(null); return@transformLatest }
             resolvedMeta[s.id]?.let { emit(SeriesMeta(s.id, it)); return@transformLatest }
-            delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
+            if (s.id != _openedSeries.value?.id) {
+                delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
+            }
             val cache = runCatching { metadata.resolveSeries(s) }.getOrNull()
             if (cache != null) {
                 if (resolvedMeta.size > 500) resolvedMeta.clear()
@@ -914,22 +916,35 @@ class SeriesViewModel(
 
     fun openSeries(s: SeriesEntity) {
         _openedSeries.value = s
+        _selectedSeries.value = s
         _selectedSeason.value = 1 // reset season when opening a different show
         _lastPlayedEpisodeId.value = null
+        if (!resolvedMeta.containsKey(s.id)) _seriesMetaTick.value++
         Log.d(TAG, "openSeries seriesId=${s.id} profile=${ctx.value.profileId}")
         viewModelScope.launch {
             _episodesLoading.value = true
             _episodesFailure.value = null
             _episodesFailure.value = (seriesRepository.loadEpisodes(s) as? EpisodeLoad.Failed)?.reason
-            // Jump to where you left off: seed the last-watched episode (and its season) from saved progress
-            // BEFORE clearing loading, so the screen's focus effect lands on it instead of episode 1.
+            // Jump to the next unwatched episode's season BEFORE clearing loading so focus starts there.
             val eps = seriesDao.episodesBySeries(s.id).first()
-            val lastEp = progressDao.lastWatchedEpisodeId(ctx.value.profileId, s.id)
-                ?.let { id -> eps.firstOrNull { it.id == id } }
-            if (lastEp != null) {
-                _selectedSeason.value = lastEp.seasonNumber
-                _lastPlayedEpisodeId.value = lastEp.id
+            val progressRows = if (ctx.value.profileId >= 0) {
+                progressDao.observeSeriesEpisodeProgress(ctx.value.profileId, s.id).first()
+            } else {
+                emptyList()
             }
+            val lastProg = progressRows.maxByOrNull { it.updatedAt }
+            val ordered = eps.sortedWith(tv.own.owntv.core.content.EpisodeOrder.episodes)
+            val nextUpEp = when {
+                ordered.isEmpty() -> null
+                lastProg == null -> ordered.first()
+                isEpisodeCompleted(lastProg) -> {
+                    val idx = ordered.indexOfFirst { it.id == lastProg.itemId }
+                    if (idx in 0 until ordered.size - 1) ordered[idx + 1] else ordered.getOrNull(idx) ?: ordered.first()
+                }
+                else -> ordered.firstOrNull { it.id == lastProg.itemId } ?: ordered.first()
+            }
+            if (nextUpEp != null) _selectedSeason.value = nextUpEp.seasonNumber
+            _lastPlayedEpisodeId.value = lastProg?.itemId
             _episodesLoading.value = false
         }
     }
