@@ -141,4 +141,29 @@ class TmdbDetailsOutcomeTest {
         }
         assertTrue(cancelled)
     }
+
+    @Test
+    fun parseMovieAndTvDetails_extractsDeduplicatedTranslatedTitles() {
+        val translations = JSONObject().put(
+            "translations",
+            JSONArray()
+                .put(JSONObject().put("iso_639_1", "en").put("data", JSONObject().put("title", "On Tab").put("name", "Show EN")))
+                .put(JSONObject().put("iso_639_1", "ar").put("data", JSONObject().put("title", "رجب").put("name", "عرض")))
+                .put(JSONObject().put("iso_639_1", "en").put("data", JSONObject().put("title", "On Tab").put("name", "Show EN")))
+                .put(JSONObject().put("iso_639_1", "fr").put("data", JSONObject().put("title", "").put("name", JSONObject.NULL))),
+        )
+        val movieJson = JSONObject()
+            .put("id", 1584720)
+            .put("title", "Recep İvedik 8 - Bölüm 1: Veresiye")
+            .put("translations", translations)
+            .toString()
+        assertEquals(listOf("On Tab", "رجب"), TmdbProvider.parseMovieDetails(movieJson, "tr")!!.translatedTitles)
+
+        val tvJson = JSONObject()
+            .put("id", 1396)
+            .put("name", "Breaking Bad")
+            .put("translations", translations)
+            .toString()
+        assertEquals(listOf("Show EN", "عرض"), TmdbProvider.parseTvDetails(tvJson, "tr")!!.translatedTitles)
+    }
 }

@@ -20,7 +20,13 @@ internal object ProviderTmdbIdResolver {
     const val SOURCE_SEARCH = "search"
 
     const val MIN_SIMILARITY = 0.5
+    const val MIN_HEAD_SIMILARITY = 0.85
+    const val MIN_SINGLE_TOKEN_HEAD_LEN = 8
     const val MAX_YEAR_DIFF = 1
+
+    private val SUBTITLE_DELIMITERS = listOf(" - ", " \u2013 ", " \u2014 ", ": ")
+
+    private data class SplitTitle(val head: String, val subtitle: String?)
 
     internal sealed interface DirectLookupOutcome {
         data class Matched(val entity: MetadataCacheEntity) : DirectLookupOutcome
@@ -71,13 +77,11 @@ internal object ProviderTmdbIdResolver {
         }
         val candidates = candidateTitles(query, itemYear, providerOriginalTitle)
         if (candidates.isEmpty()) return null
-        val targets = listOfNotNull(
-            details.title.takeIf { it.isNotBlank() },
-            details.originalTitle?.takeIf { it.isNotBlank() },
-        )
+        val targets = targetTitles(details)
         if (targets.isEmpty()) return null
 
         var bestCandidate = candidates.first()
+        var bestTarget = targets.first()
         var bestSimilarity = 0.0
         for (candidate in candidates) {
             for (target in targets) {
@@ -85,13 +89,91 @@ internal object ProviderTmdbIdResolver {
                 if (sim > bestSimilarity) {
                     bestSimilarity = sim
                     bestCandidate = candidate
+                    bestTarget = target
                 }
             }
         }
-        if (bestSimilarity < MIN_SIMILARITY) return null
+        if (bestSimilarity >= MIN_SIMILARITY) {
+            return TitleMatchScorer
+                .score(bestCandidate, itemYear, bestTarget, null, details.year)
+                .coerceAtLeast(bestSimilarity)
+        }
+        return validateHeadFallback(candidates, targets, itemYear, details.year)
+    }
+
+    private fun targetTitles(details: MovieDetails): List<String> = buildList {
+        details.title.takeIf { it.isNotBlank() }?.let(::add)
+        details.originalTitle?.takeIf { it.isNotBlank() }?.let(::add)
+        details.translatedTitles.forEach { t -> if (t.isNotBlank()) add(t) }
+    }.distinct()
+
+    private fun validateHeadFallback(
+        candidates: List<String>,
+        targets: List<String>,
+        itemYear: Int?,
+        detailsYear: Int?,
+    ): Double? {
+        if (itemYear == null || detailsYear == null || abs(itemYear - detailsYear) > MAX_YEAR_DIFF) {
+            return null
+        }
+        val splitCandidates = candidates.map(::splitOnFirstSubtitleDelimiter)
+        val splitTargets = targets.map(::splitOnFirstSubtitleDelimiter)
+        var bestHeadSim = 0.0
+        var bestItemHead = ""
+        var bestTmdbHead = ""
+        for (cand in splitCandidates) {
+            if (!isSpecificHead(cand.head)) continue
+            for (target in splitTargets) {
+                if (cand.subtitle == null && target.subtitle == null) continue
+                if (!isSpecificHead(target.head)) continue
+                val itemNums = numericTokens(cand.subtitle)
+                val tmdbNums = numericTokens(target.subtitle)
+                if (itemNums.isNotEmpty() && tmdbNums.isNotEmpty() && itemNums.intersect(tmdbNums).isEmpty()) continue
+                val sim = TitleMatchScorer.titleSimilarity(cand.head, target.head)
+                if (sim >= MIN_HEAD_SIMILARITY && sim > bestHeadSim) {
+                    bestHeadSim = sim
+                    bestItemHead = cand.head
+                    bestTmdbHead = target.head
+                }
+            }
+        }
+        if (bestHeadSim < MIN_HEAD_SIMILARITY) return null
         return TitleMatchScorer
-            .score(bestCandidate, itemYear, details.title, details.originalTitle, details.year)
-            .coerceAtLeast(bestSimilarity)
+            .score(bestItemHead, itemYear, bestTmdbHead, null, detailsYear)
+            .coerceAtLeast(bestHeadSim)
+    }
+
+    private fun splitOnFirstSubtitleDelimiter(text: String): SplitTitle {
+        var bestIdx = -1
+        var bestDelimLen = 0
+        for (delim in SUBTITLE_DELIMITERS) {
+            val idx = text.indexOf(delim)
+            if (idx >= 0 && (bestIdx < 0 || idx < bestIdx)) {
+                bestIdx = idx
+                bestDelimLen = delim.length
+            }
+        }
+        if (bestIdx < 0) return SplitTitle(text.trim(), null)
+        val head = text.substring(0, bestIdx).trim()
+        val subtitle = text.substring(bestIdx + bestDelimLen).trim().takeIf { it.isNotEmpty() }
+        return SplitTitle(head, subtitle)
+    }
+
+    private fun isSpecificHead(head: String): Boolean {
+        val folded = NameKey.of(head)
+        if (folded.isEmpty()) return false
+        val tokens = folded.split(' ').filter { it.isNotEmpty() }
+        return tokens.size >= 2 || (tokens.size == 1 && tokens[0].length >= MIN_SINGLE_TOKEN_HEAD_LEN)
+    }
+
+    private fun numericTokens(text: String?): Set<String> {
+        if (text.isNullOrBlank()) return emptySet()
+        return NameKey.of(text)
+            .split(' ')
+            .asSequence()
+            .filter { it.isNotEmpty() && it.all(Char::isDigit) }
+            .map { it.trimStart('0').ifEmpty { "0" } }
+            .toSet()
     }
 
     internal fun cacheEntityFromDetails(

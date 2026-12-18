@@ -449,6 +449,7 @@ class TmdbProvider(
                 originalLanguage = parsedOrigLang,
                 originalTitle = o.optString("original_name").takeIf { it.isNotBlank() && it != "null" },
                 adult = o.optBoolean("adult", false),
+                translatedTitles = parseTranslatedTitles(o, "name"),
             )
         }
 
@@ -483,6 +484,7 @@ class TmdbProvider(
                 originalLanguage = parsedOrigLang,
                 originalTitle = o.optString("original_title").takeIf { it.isNotBlank() && it != "null" },
                 adult = o.optBoolean("adult", false),
+                translatedTitles = parseTranslatedTitles(o, "title"),
             )
         }
 
@@ -539,6 +541,15 @@ class TmdbProvider(
                 if (fallback == null) fallback = overview
             }
             return fallback
+        }
+
+        private fun parseTranslatedTitles(details: JSONObject, field: String): List<String> {
+            val translations = details.optJSONObject("translations")?.optJSONArray("translations") ?: return emptyList()
+            val out = LinkedHashSet<String>()
+            for (i in 0 until translations.length()) {
+                translations.optJSONObject(i)?.optJSONObject("data")?.nonBlankString(field)?.let { out += it }
+            }
+            return out.toList()
         }
 
         /**

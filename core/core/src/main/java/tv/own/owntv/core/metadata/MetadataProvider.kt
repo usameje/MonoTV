@@ -194,6 +194,8 @@ data class MovieDetails(
     val originalTitle: String? = null,
     /** TMDB `adult` flag, enforced when the active profile disallows adult metadata. */
     val adult: Boolean = false,
+    /** Non-blank localized titles from TMDB `translations` (zero extra calls). */
+    val translatedTitles: List<String> = emptyList(),
 )
 
 /** Outcome of a direct TMDB details request, distinguishing 404 from transient transport/backoff errors. */

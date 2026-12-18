@@ -121,6 +121,7 @@ class ProviderTmdbIdResolverTest {
         originalLanguage: String? = "en",
         logoPath: String? = "/logo.png",
         adult: Boolean = false,
+        translatedTitles: List<String> = emptyList(),
     ) = MovieDetails(
         tmdbId = id,
         imdbId = "tt$id",
@@ -137,6 +138,7 @@ class ProviderTmdbIdResolverTest {
         originalLanguage = originalLanguage,
         originalTitle = originalTitle,
         adult = adult,
+        translatedTitles = translatedTitles,
     )
 
     private fun sampleSearchHit(
@@ -459,7 +461,118 @@ class ProviderTmdbIdResolverTest {
     }
 
     @Test
-    fun matchHeuristicsVersion_bumpedToNine() {
-        assertEquals(9, MetadataRepository.MATCH_HEURISTICS_VERSION)
+    fun translatedSubtitleMismatch_acceptedViaGuardedHeadFallback() = runTest {
+        val norm = TitleNormalizer.normalize("AR-TR-S: Recep Ivedik 8 - Part 1: On Tab (2026) رجب افديك")
+        val dao = FakeMetadataDao()
+        val provider = FakeMetadataProvider(
+            onMovieDetails = { id, _ ->
+                DetailsOutcome.Found(
+                    sampleDetails(
+                        id,
+                        title = "Recep İvedik 8 - Bölüm 1: Veresiye",
+                        year = 2026,
+                        originalTitle = "Recep İvedik 8 - Bölüm 1: Veresiye",
+                        originalLanguage = "tr",
+                    ),
+                )
+            },
+        )
+        val q = MetadataRepository.ResolvedQuery(norm.query, norm.year, isOverride = false)
+        val resolved = runResolve(provider, dao, MetadataType.MOVIE, 1584720, q)
+        assertNotNull(resolved)
+        assertEquals(1584720, resolved!!.tmdbId)
+        assertTrue(provider.searchMovieCalls.isEmpty())
+        assertEquals(ProviderTmdbIdResolver.SOURCE_PROVIDER_ID, dao.getMatch("movie:1:item")?.source)
+    }
+
+    @Test
+    fun headFallback_rejectsConflictingSubtitlePartNumbersInSameYear() = runTest {
+        val dao = FakeMetadataDao()
+        val provider = FakeMetadataProvider(
+            onMovieDetails = { id, _ ->
+                DetailsOutcome.Found(
+                    sampleDetails(id, title = "Recep İvedik 8 - Bölüm 2: Başka Bir Şey", year = 2026),
+                )
+            },
+            onSearchMovie = { _, _, _, _ -> emptyList() },
+        )
+        val q = MetadataRepository.ResolvedQuery("Recep Ivedik 8 - Part 1: On Tab رجب افديك", 2026, isOverride = false)
+        val resolved = runResolve(provider, dao, MetadataType.MOVIE, 1584720, q, lang = "en")
+        assertNull(resolved)
+        assertTrue(provider.searchMovieCalls.isNotEmpty())
+        assertEquals("Recep Ivedik 8 - Part 1: On Tab رجب افديك", provider.searchMovieCalls.first())
+
+        // Arabic-Indic digits in subtitle ("٢" -> "2") also conflict with "1".
+        val daoArabicDigit = FakeMetadataDao()
+        val providerArabicDigit = FakeMetadataProvider(
+            onMovieDetails = { id, _ ->
+                DetailsOutcome.Found(sampleDetails(id, title = "Recep İvedik 8 - الجزء ٢", year = 2026))
+            },
+            onSearchMovie = { _, _, _, _ -> emptyList() },
+        )
+        val resArabic = runResolve(providerArabicDigit, daoArabicDigit, MetadataType.MOVIE, 1584720, q, lang = "en")
+        assertNull(resArabic)
+        assertTrue(providerArabicDigit.searchMovieCalls.isNotEmpty())
+    }
+
+    @Test
+    fun headFallback_rejectsMissingOrMismatchedYearAndShortHeads() = runTest {
+        val daoNoYear = FakeMetadataDao()
+        val providerMismatch = FakeMetadataProvider(
+            onMovieDetails = { id, _ -> DetailsOutcome.Found(sampleDetails(id, title = "Recep İvedik 8 - Bölüm 1: Veresiye", year = 2026)) },
+            onSearchMovie = { _, _, _, _ -> emptyList() },
+        )
+        assertNull(runResolve(providerMismatch, daoNoYear, MetadataType.MOVIE, 1584720, MetadataRepository.ResolvedQuery("Recep Ivedik 8 - Part 1: On Tab", null, false), lang = "en"))
+        assertTrue(providerMismatch.searchMovieCalls.isNotEmpty())
+
+        val daoBadYear = FakeMetadataDao()
+        val providerBadYear = FakeMetadataProvider(
+            onMovieDetails = { id, _ -> DetailsOutcome.Found(sampleDetails(id, title = "Recep İvedik 8 - Bölüm 1: Veresiye", year = 2024)) },
+            onSearchMovie = { _, _, _, _ -> emptyList() },
+        )
+        assertNull(runResolve(providerBadYear, daoBadYear, MetadataType.MOVIE, 1584720, MetadataRepository.ResolvedQuery("Recep Ivedik 8 - Part 1: On Tab", 2026, false), lang = "en"))
+        assertTrue(providerBadYear.searchMovieCalls.isNotEmpty())
+
+        for ((itemTitle, tmdbTitle) in listOf(
+            "IT: Chapter One" to "IT: Something Completely Different",
+            "Dune: Part One" to "Dune: Prophecy of Arrakis",
+        )) {
+            val daoShort = FakeMetadataDao()
+            val providerShort = FakeMetadataProvider(
+                onMovieDetails = { id, _ -> DetailsOutcome.Found(sampleDetails(id, title = tmdbTitle, year = 2024)) },
+                onSearchMovie = { _, _, _, _ -> emptyList() },
+            )
+            assertNull(runResolve(providerShort, daoShort, MetadataType.MOVIE, 555, MetadataRepository.ResolvedQuery(itemTitle, 2024, false), lang = "en"))
+            assertTrue("Expected search fallback for '$itemTitle'", providerShort.searchMovieCalls.isNotEmpty())
+        }
+    }
+
+    @Test
+    fun crossLanguageMatch_acceptedViaTranslatedTitles() = runTest {
+        val dao = FakeMetadataDao()
+        val provider = FakeMetadataProvider(
+            onMovieDetails = { id, _ ->
+                DetailsOutcome.Found(
+                    sampleDetails(
+                        id,
+                        title = "Recep İvedik 8 - Bölüm 1: Veresiye",
+                        year = 2026,
+                        originalTitle = "Recep İvedik 8 - Bölüm 1: Veresiye",
+                        translatedTitles = listOf("رجب إيفيديك 8", "Recep Ivedik 8: On Tab"),
+                    ),
+                )
+            },
+        )
+        val q = MetadataRepository.ResolvedQuery("رجب افديك 8", 2026, isOverride = false)
+        val resolved = runResolve(provider, dao, MetadataType.MOVIE, 1584720, q)
+        assertNotNull(resolved)
+        assertEquals(1584720, resolved!!.tmdbId)
+        assertTrue(provider.searchMovieCalls.isEmpty())
+        assertEquals(ProviderTmdbIdResolver.SOURCE_PROVIDER_ID, dao.getMatch("movie:1:item")?.source)
+    }
+
+    @Test
+    fun matchHeuristicsVersion_bumpedToTen() {
+        assertEquals(10, MetadataRepository.MATCH_HEURISTICS_VERSION)
     }
 }
