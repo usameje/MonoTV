@@ -3013,16 +3013,18 @@
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/MetadataRepository.kt	$TYPE_TV:${series.sourceId}:${series.remoteId ?: series.name}
 1	preference-key	core/src/main/java/tv/own/owntv/core/metadata/MetadataRepository.kt	$localKey:kids
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/MetadataRepository.kt	MetadataRepository
-1	locale	core/src/main/java/tv/own/owntv/core/metadata/MetadataRepository.kt	en
-1	locale	core/src/main/java/tv/own/owntv/core/metadata/MetadataRepository.kt	en-US
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/MetadataRepository.kt	episode
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/MetadataRepository.kt	movie
 1	log	core/src/main/java/tv/own/owntv/core/metadata/MetadataRepository.kt	negative-match heal failed: ${it.message}
-1	protocol	core/src/main/java/tv/own/owntv/core/metadata/MetadataRepository.kt	resolveMovie search failed: ${it.message}
-1	protocol	core/src/main/java/tv/own/owntv/core/metadata/MetadataRepository.kt	resolveSeries search failed: ${it.message}
 1	json	core/src/main/java/tv/own/owntv/core/metadata/MetadataRepository.kt	season_fetched
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/MetadataRepository.kt	tv
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/MetadataRepository.kt	w1280
+1	log	core/src/main/java/tv/own/owntv/core/metadata/MetadataSearchResolver.kt	$label search failed: ${e.message}
+1	log	core/src/main/java/tv/own/owntv/core/metadata/MetadataSearchResolver.kt	MetadataSearchResolver
+1	locale	core/src/main/java/tv/own/owntv/core/metadata/MetadataSearchResolver.kt	en
+1	locale	core/src/main/java/tv/own/owntv/core/metadata/MetadataSearchResolver.kt	en-US
+1	protocol	core/src/main/java/tv/own/owntv/core/metadata/MetadataSearchResolver.kt	resolveMovie
+1	protocol	core/src/main/java/tv/own/owntv/core/metadata/MetadataSearchResolver.kt	resolveSeries
 3	empty	core/src/main/java/tv/own/owntv/core/metadata/NameKey.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/OriginalLanguageLookup.kt	MOVIE
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/OriginalLanguageLookup.kt	SERIES

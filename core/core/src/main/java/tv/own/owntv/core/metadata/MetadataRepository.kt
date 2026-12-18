@@ -122,11 +122,7 @@ class MetadataRepository(
         // null = transport failure (offline / rate-limited / proxy down): bail WITHOUT negative-caching,
         // so the title retries next time instead of showing no metadata for 7 days.
         val best = when (
-            val outcome = resolveSearchMatch(q.query, q.year, q.isOverride, lang) { langOverride ->
-                runCatching { provider.searchMovie(q.query, q.year, includeAdult, languageOverride = langOverride) }
-                    .onFailure { Log.w(TAG, "resolveMovie search failed: ${it.message}") }
-                    .getOrNull()
-            }
+            val outcome = MetadataSearchResolver.resolveMovieSearch(provider, q.query, q.year, includeAdult, q.isOverride, lang)
         ) {
             is SearchOutcome.TransportFailure -> return null
             is SearchOutcome.Resolved -> outcome.best
@@ -185,11 +181,7 @@ class MetadataRepository(
 
         // Same as resolveMovie: null = transport failure → no negative-cache, retry next open.
         val best = when (
-            val outcome = resolveSearchMatch(q.query, q.year, q.isOverride, lang) { langOverride ->
-                runCatching { provider.searchTv(q.query, q.year, includeAdult, languageOverride = langOverride) }
-                    .onFailure { Log.w(TAG, "resolveSeries search failed: ${it.message}") }
-                    .getOrNull()
-            }
+            val outcome = MetadataSearchResolver.resolveSeriesSearch(provider, q.query, q.year, includeAdult, q.isOverride, lang)
         ) {
             is SearchOutcome.TransportFailure -> return null
             is SearchOutcome.Resolved -> outcome.best
@@ -766,9 +758,6 @@ class MetadataRepository(
          *  (or an episode it is missing) cannot re-trigger the bundle on every focus. */
         private const val TYPE_SEASON_MARKER = "season_fetched"
 
-        /** Accept a match at/above this confidence; below it, prefer no metadata over a wrong one. */
-        private const val ACCEPT_THRESHOLD = 0.6
-
         /**
          * Bump when a matcher change makes previously cached misses wrong — existing installs then drop
          * their negative rows once ([healNegativeMatchesOnce]). 1 = scoring against `original_title`;
@@ -819,44 +808,23 @@ class MetadataRepository(
             return ResolvedQuery(norm.query, providerYear ?: norm.year, isOverride = false)
         }
 
-        private const val ENGLISH_FALLBACK_LANG = "en-US"
-
         internal fun needsEnglishFallbackSearch(lang: String): Boolean =
-            lang.isNotBlank() && !lang.startsWith("en", ignoreCase = true)
+            MetadataSearchResolver.needsEnglishFallbackSearch(lang)
 
-        internal fun pickBest(query: String, year: Int?, hits: List<MetadataSearchResult>): Scored? {
-            if (hits.isEmpty()) return null
-            return hits.asSequence()
-                .map { Scored(it, score(query, year, it)) }
-                .filter { it.score >= ACCEPT_THRESHOLD }
-                .maxByOrNull { it.score }
-        }
-
-        private fun score(query: String, year: Int?, r: MetadataSearchResult): Double =
-            TitleMatchScorer.score(query, year, r.title, r.originalTitle, r.year)
+        internal fun pickBest(query: String, year: Int?, hits: List<MetadataSearchResult>): Scored? =
+            MetadataSearchResolver.pickBest(query, year, hits)
 
         /**
-         * Runs the primary search and, when a non-English lookup returns no confident [TitleMatchScorer]
-         * match, performs a single `en-US` fallback search so international English titles still match.
+         * Runs the primary search, `en-US` fallback for non-English locales, and a single colon-prefix
+         * retry fallback when a rare leading provider tag survived statistical stripping.
          */
         internal suspend fun resolveSearchMatch(
             query: String,
             year: Int?,
             isOverride: Boolean,
             lang: String,
-            search: suspend (languageOverride: String?) -> List<MetadataSearchResult>?,
-        ): SearchOutcome {
-            val hits = search(null) ?: return SearchOutcome.TransportFailure
-            if (isOverride) {
-                return SearchOutcome.Resolved(hits.firstOrNull()?.let { Scored(it, 1.0) })
-            }
-            pickBest(query, year, hits)?.let { return SearchOutcome.Resolved(it) }
-            if (needsEnglishFallbackSearch(lang)) {
-                val enHits = search(ENGLISH_FALLBACK_LANG) ?: return SearchOutcome.TransportFailure
-                return SearchOutcome.Resolved(pickBest(query, year, enHits))
-            }
-            return SearchOutcome.Resolved(null)
-        }
+            search: suspend (query: String, languageOverride: String?) -> List<MetadataSearchResult>?,
+        ): SearchOutcome = MetadataSearchResolver.resolve(query, year, isOverride, lang, search)
 
         /**
          * Focus debounce for on-demand metadata resolves, shared by the movie / series / episode panes.
