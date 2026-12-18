@@ -227,7 +227,7 @@ class MixedScriptFallbackTest {
 
         assertNull(outcome.best)
         assertEquals(
-            listOf("Son Yemek العشاء الاخير", "Son Yemek", "العشاء الاخير", "العشاء الأخير"),
+            listOf("Son Yemek العشاء الاخير", "Son Yemek", "العشاء الاخير", "العشاء", "العشاء الأخير"),
             provider.calls.map { it.query },
         )
     }
