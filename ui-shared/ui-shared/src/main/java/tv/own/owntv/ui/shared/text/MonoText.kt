@@ -53,6 +53,7 @@ fun MonoText(
     minLines: Int = 1,
     overflow: TextOverflow = TextOverflow.Visible,
     textAlign: TextAlign = TextAlign.Unspecified,
+    onTextLayout: ((TextLayoutResult) -> Unit)? = null,
 ) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     var laidOut by remember { mutableStateOf<TextLayoutResult?>(null) }
@@ -73,7 +74,14 @@ fun MonoText(
                 lineHeightStyle = DescenderRoom,
             ),
         ),
-        onTextLayout = if (unclipped) ({ laidOut = it }) else null,
+        onTextLayout = if (unclipped || onTextLayout != null) {
+            { result ->
+                if (unclipped) laidOut = result
+                onTextLayout?.invoke(result)
+            }
+        } else {
+            null
+        },
         maxLines = maxLines,
         minLines = minLines,
         overflow = overflow,
