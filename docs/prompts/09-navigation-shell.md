@@ -26,12 +26,12 @@ The task is done in two parts. The **Tasks**, **Navigation map** and **Verificat
 - The date in the EPG guide.
 - No room kept under the bar for the old clock and pills.
 - The clock colour setting is removed with the old shell, in the cutover task (16).
-- The "New interface" setting for release builds comes after the new Home screen.
+- The "New interface" setting for release builds is done (10b): `useNewUi` in `SettingsRepository` and Settings › Appearance.
 - "Remember the last tab" is dropped: the startup setting already decides where the app opens.
 - The now-playing pill inside the top bar, as described below: **not built in 09b, still open, no task assigned yet.**
 
 ## Tasks
-1. **Switch:** add `useNewUi` to settings (DataStore, default `false`) and a "New interface" toggle in the current Settings screen. Switching restarts into the chosen UI cleanly. (After the new Home screen; see the split.)
+1. **Switch (done in 10b):** add `useNewUi` to settings (DataStore, default `false`) and a "New interface" toggle in the current Settings screen. Switching restarts into the chosen UI cleanly. (After the new Home screen; see the split.)
 2. **Shell:** when on, the app opens `MonoShell` (package `tv.own.owntv.features.shell.mono`) instead of `OwnTVShell`:
    - Top bar: `TabBar` as built in Task 08c and described in the UI guide: logo, **For you · Live · Movies · Series · Sports · Library**, search, profile, weather, clock. There is no settings icon.
    - Content below the tabs hosts the **existing** screens with their existing ViewModels. They are restyled later, one per task.
