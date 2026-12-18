@@ -78,12 +78,15 @@ internal fun SearchFieldRow(
     onQueryChange: (String) -> Unit,
     fieldFocus: FocusRequester,
     focusDown: FocusRequester,
+    focusToResults: FocusRequester,
+    uiIsRtl: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val spacing = MonoThemeTokens.spacing
+    val voiceAvailable = VoiceSearch.isAvailable(LocalContext.current)
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(spacing.md),
+        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MonoSearchField(
@@ -92,12 +95,19 @@ internal fun SearchFieldRow(
             placeholder = stringResource(R.string.search_field_hint),
             pillFocus = fieldFocus,
             focusDown = focusDown,
+            focusToResults = if (voiceAvailable) null else focusToResults,
+            uiIsRtl = uiIsRtl,
             modifier = Modifier.weight(1f),
         )
-        VoiceSearchButton(
-            onQuery = onQueryChange,
-            modifier = Modifier.focusProperties { down = focusDown },
-        )
+        if (voiceAvailable) {
+            VoiceSearchButton(
+                onQuery = onQueryChange,
+                modifier = Modifier.focusProperties {
+                    down = focusDown
+                    if (uiIsRtl) left = focusToResults else right = focusToResults
+                },
+            )
+        }
     }
 }
 
@@ -108,6 +118,8 @@ private fun MonoSearchField(
     placeholder: String,
     pillFocus: FocusRequester,
     focusDown: FocusRequester,
+    focusToResults: FocusRequester?,
+    uiIsRtl: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val colors = MonoThemeTokens.colors
@@ -137,7 +149,12 @@ private fun MonoSearchField(
             .background(fill, shape)
             .editingAccentBorder(editing, shape, colors.accent)
             .focusRequester(pillFocus)
-            .focusProperties { down = focusDown }
+            .focusProperties {
+                down = focusDown
+                if (focusToResults != null) {
+                    if (uiIsRtl) left = focusToResults else right = focusToResults
+                }
+            }
             .semantics { contentDescription = editCd }
             .clickable(interaction, null) { editing = true }
             .padding(horizontal = spacing.lg, vertical = spacing.sm),

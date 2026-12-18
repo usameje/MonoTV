@@ -14,7 +14,6 @@ import androidx.compose.ui.focus.FocusRequester
 import kotlinx.coroutines.delay
 import tv.own.owntv.core.content.SearchKind
 import tv.own.owntv.core.content.SearchResults
-import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.shared.search.SearchSectionCounts
 import tv.own.owntv.ui.shared.search.SearchSectionKind
 import tv.own.owntv.ui.shared.search.gridColumnsForWidth
@@ -31,14 +30,22 @@ private const val MAX_GROUPED_ROW_ITEMS = 20
 @Stable
 internal class SearchFocusTargets(
     val fieldFocus: FocusRequester,
+    val topRowKeyFocus: FocusRequester,
     val firstKeyFocus: FocusRequester,
+    val switchLangFocus: FocusRequester,
+    val keyboardGroupFocus: FocusRequester,
+    val filterRowFocus: FocusRequester,
     val allFilterFocus: FocusRequester,
     val filterFocus: Map<SearchKind, FocusRequester>,
+    val resultsColumnFocus: FocusRequester,
+    val launcherEntryFocus: FocusRequester,
     val jumpFocus: FocusRequester,
+    val emptyClearFocus: FocusRequester,
     val listState: LazyListState,
     val rowStates: Map<SearchSectionKind, LazyListState>,
 ) {
     private val rowRequesters = HashMap<String, FocusRequester>()
+    var lastKeyboardFocus: FocusRequester = firstKeyFocus
 
     fun requesterFor(key: String): FocusRequester = rowRequesters.getOrPut(key) { FocusRequester() }
 }
@@ -46,21 +53,43 @@ internal class SearchFocusTargets(
 @Composable
 internal fun rememberSearchFocusTargets(): SearchFocusTargets {
     val fieldFocus = remember { FocusRequester() }
+    val topRowKeyFocus = remember { FocusRequester() }
     val firstKeyFocus = remember { FocusRequester() }
+    val switchLangFocus = remember { FocusRequester() }
+    val keyboardGroupFocus = remember { FocusRequester() }
+    val filterRowFocus = remember { FocusRequester() }
     val allFilterFocus = remember { FocusRequester() }
     val filterFocus = remember { SearchKind.entries.associateWith { FocusRequester() } }
+    val resultsColumnFocus = remember { FocusRequester() }
+    val launcherEntryFocus = remember { FocusRequester() }
     val jumpFocus = remember { FocusRequester() }
+    val emptyClearFocus = remember { FocusRequester() }
     val listState = rememberLazyListState()
     val rowStates = remember { SearchSectionKind.entries.associateWith { LazyListState() } }
     return remember {
-        SearchFocusTargets(fieldFocus, firstKeyFocus, allFilterFocus, filterFocus, jumpFocus, listState, rowStates)
+        SearchFocusTargets(
+            fieldFocus = fieldFocus,
+            topRowKeyFocus = topRowKeyFocus,
+            firstKeyFocus = firstKeyFocus,
+            switchLangFocus = switchLangFocus,
+            keyboardGroupFocus = keyboardGroupFocus,
+            filterRowFocus = filterRowFocus,
+            allFilterFocus = allFilterFocus,
+            filterFocus = filterFocus,
+            resultsColumnFocus = resultsColumnFocus,
+            launcherEntryFocus = launcherEntryFocus,
+            jumpFocus = jumpFocus,
+            emptyClearFocus = emptyClearFocus,
+            listState = listState,
+            rowStates = rowStates,
+        )
     }
 }
 
 internal fun firstResultKey(results: SearchResults): String? =
-    results.channels.firstOrNull()?.let { searchResultKey(SearchSectionKind.CHANNELS, it.channel.id) }
+    results.series.firstOrNull()?.let { searchResultKey(SearchSectionKind.SERIES, it.id) }
         ?: results.movies.firstOrNull()?.let { searchResultKey(SearchSectionKind.MOVIES, it.id) }
-        ?: results.series.firstOrNull()?.let { searchResultKey(SearchSectionKind.SERIES, it.id) }
+        ?: results.channels.firstOrNull()?.let { searchResultKey(SearchSectionKind.CHANNELS, it.channel.id) }
         ?: results.programmes.firstOrNull()?.let {
             searchResultKey(SearchSectionKind.PROGRAMMES, it.programme.id, it.channel.id)
         }
@@ -92,7 +121,7 @@ internal fun SearchFocusEffects(
         availableWidthDp = availableWidthDp,
         targets = targets,
     )
-    GridExpandFocusEffect(pendingGridKind, singleKind, shown, searching, isLoading, targets, onConsumeGridKind)
+    GridExpandFocusEffect(pendingGridKind, singleKind, shown, isLoading, targets, onConsumeGridKind)
     IntentFocusEffect(pendingIntentFocus, searching, shown, isLoading, targets, onConsumeIntentFocus)
 }
 
@@ -122,7 +151,6 @@ private fun InitialFocusEffect(
         val restored = tryRestoreResultFocus(
             targetKey = lastFocusKey,
             shown = shown,
-            searching = searching,
             singleKind = singleKind,
             kinds = kinds,
             availableWidthDp = availableWidthDp,
@@ -144,7 +172,6 @@ private fun GridExpandFocusEffect(
     pendingGridKind: SearchKind?,
     singleKind: Boolean,
     shown: SearchResults,
-    searching: Boolean,
     isLoading: Boolean,
     targets: SearchFocusTargets,
     onConsumeGridKind: () -> Unit,
@@ -154,8 +181,7 @@ private fun GridExpandFocusEffect(
         if (!singleKind || isLoading) return@LaunchedEffect
         val firstKey = firstKeyInSection(shown, kind.toSectionKind())
         if (firstKey != null) {
-            val lazyIndex = 1 + (if (searching) 1 else 0) + 1
-            runCatching { targets.listState.scrollToItem(lazyIndex) }
+            runCatching { targets.listState.scrollToItem(0) }
             withFrameNanos { }
             runCatching { targets.requesterFor(firstKey).requestFocus() }
         }
@@ -186,19 +212,17 @@ private fun IntentFocusEffect(
 private suspend fun tryRestoreResultFocus(
     targetKey: String,
     shown: SearchResults,
-    searching: Boolean,
     singleKind: Boolean,
     kinds: Set<SearchKind>,
     availableWidthDp: Float,
     gapDp: Float,
     targets: SearchFocusTargets,
 ): Boolean {
-    val headerCount = 1 + if (searching) 1 else 0
     repeat(FOCUS_RESTORE_ATTEMPTS) {
         val ok = if (singleKind && kinds.size == 1) {
-            restoreGridFocus(targetKey, shown, kinds.single().toSectionKind(), headerCount, availableWidthDp, gapDp, targets)
+            restoreGridFocus(targetKey, shown, kinds.single().toSectionKind(), availableWidthDp, gapDp, targets)
         } else {
-            restoreGroupedFocus(targetKey, shown, kinds, headerCount, targets)
+            restoreGroupedFocus(targetKey, shown, kinds, targets)
         }
         if (ok) return true
         delay(FOCUS_RESTORE_DELAY_MS)
@@ -210,15 +234,14 @@ private suspend fun restoreGridFocus(
     targetKey: String,
     shown: SearchResults,
     section: SearchSectionKind,
-    headerCount: Int,
     availableWidthDp: Float,
     gapDp: Float,
     targets: SearchFocusTargets,
 ): Boolean {
     val idx = indexInSection(shown, section, targetKey)
     if (idx < 0) return false
-    val cols = gridColumnsForWidth(availableWidthDp, cardWidthDp(section), gapDp)
-    runCatching { targets.listState.scrollToItem(headerCount + 1 + (idx / cols)) }
+    val cols = gridColumnsForWidth(availableWidthDp, searchCardWidthDp(section), gapDp)
+    runCatching { targets.listState.scrollToItem(1 + (idx / cols)) }
     withFrameNanos { }
     return runCatching { targets.requesterFor(targetKey).requestFocus() }.getOrDefault(false)
 }
@@ -227,7 +250,6 @@ private suspend fun restoreGroupedFocus(
     targetKey: String,
     shown: SearchResults,
     kinds: Set<SearchKind>,
-    headerCount: Int,
     targets: SearchFocusTargets,
 ): Boolean {
     val section = sectionOfResultKey(targetKey) ?: return false
@@ -247,7 +269,7 @@ private suspend fun restoreGroupedFocus(
         counts.countOf(section)
     }
     if (itemIdx !in 0 until rowLimit) return false
-    runCatching { targets.listState.scrollToItem(headerCount + sectionPos) }
+    runCatching { targets.listState.scrollToItem(sectionPos) }
     runCatching { targets.rowStates.getValue(section).scrollToItem(itemIdx) }
     withFrameNanos { }
     return runCatching { targets.requesterFor(targetKey).requestFocus() }.getOrDefault(false)
@@ -257,12 +279,6 @@ private fun requestKeyboardOrField(targets: SearchFocusTargets) {
     if (!runCatching { targets.firstKeyFocus.requestFocus() }.getOrDefault(false)) {
         runCatching { targets.fieldFocus.requestFocus() }
     }
-}
-
-private fun cardWidthDp(section: SearchSectionKind): Float = when (section) {
-    SearchSectionKind.CHANNELS -> CardSizes.channelWidth.value
-    SearchSectionKind.MOVIES, SearchSectionKind.SERIES -> CardSizes.posterWidth.value
-    SearchSectionKind.PROGRAMMES -> CardSizes.landscapeWidth.value
 }
 
 private fun firstKeyInSection(results: SearchResults, section: SearchSectionKind): String? = when (section) {

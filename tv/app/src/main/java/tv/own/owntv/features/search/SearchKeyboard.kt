@@ -2,6 +2,7 @@ package tv.own.owntv.features.search
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -9,28 +10,44 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
+import tv.own.owntv.features.shell.mono.MonoShellTheme
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.OwnTVPopup
+import tv.own.owntv.ui.components.mono.MonoMenuHeader
+import tv.own.owntv.ui.components.mono.MonoMenuItem
+import tv.own.owntv.ui.components.mono.MonoMenuPanel
+import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.search.SearchKey
 import tv.own.owntv.ui.shared.search.SearchKeyAction
 import tv.own.owntv.ui.shared.search.SearchKeyboardLayout
@@ -38,49 +55,84 @@ import tv.own.owntv.ui.shared.search.SearchKeyboardLayouts
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
+private const val MAX_GRID_ROWS = 4
+private const val MAX_GRID_COLS = 12
+private const val ACTION_COUNT = 4
 private val KEY_MIN_HEIGHT = 36.dp
-private val ACTION_COLUMN_WIDTH = 124.dp
-private val ACTION_ICON_SIZE = 16.dp
+private val KEY_HORIZONTAL_GAP = 3.dp
+private val ACTION_ICON_SIZE = 15.dp
+private val PICKER_WIDTH = 340.dp
+private val PICKER_MAX_HEIGHT = 420.dp
+
+private class KeyboardFocusMatrix(
+    val chars: List<List<FocusRequester>>,
+    val actions: List<FocusRequester>,
+)
+
+@Composable
+private fun rememberKeyboardFocusMatrix(targets: SearchFocusTargets): KeyboardFocusMatrix = remember(targets) {
+    val chars = List(MAX_GRID_ROWS) { r ->
+        List(MAX_GRID_COLS) { c ->
+            when {
+                r == 0 && c == 0 -> targets.topRowKeyFocus
+                r == 1 && c == 0 -> targets.firstKeyFocus
+                else -> FocusRequester()
+            }
+        }
+    }
+    val actions = List(ACTION_COUNT) { i ->
+        if (i == 0) targets.switchLangFocus else FocusRequester()
+    }
+    KeyboardFocusMatrix(chars, actions)
+}
 
 /**
- * Compact D-pad-tuned on-screen keyboard with English QWERTY and Arabic layouts.
+ * Compact fixed-column D-pad keyboard supporting all shipped MonoTV locales.
  *
- * The grid is locked to [LayoutDirection.Ltr] so physical key positions never mirror when the app
- * UI is in Arabic RTL.
+ * The grid itself stays locked to [LayoutDirection.Ltr] so physical key positions never mirror in
+ * RTL UI, while the results-facing edge respects [uiIsRtl].
  */
 @Composable
 internal fun SearchOnScreenKeyboard(
     layout: SearchKeyboardLayout,
+    nextLayout: SearchKeyboardLayout,
     onKey: (SearchKey) -> Unit,
-    firstKeyFocus: FocusRequester,
-    focusUp: FocusRequester,
-    focusDown: FocusRequester,
+    onOpenLayoutPicker: () -> Unit,
+    targets: SearchFocusTargets,
+    focusToResultsTop: FocusRequester,
+    focusToResultsBody: FocusRequester,
+    uiIsRtl: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val spacing = MonoThemeTokens.spacing
     val rows = SearchKeyboardLayouts.rowsFor(layout)
     val actions = SearchKeyboardLayouts.actions()
+    val matrix = rememberKeyboardFocusMatrix(targets)
+    val containerMod = modifier
+        .fillMaxWidth()
+        .focusRequester(targets.keyboardGroupFocus)
+        .focusProperties {
+            onEnter = {
+                val last = targets.lastKeyboardFocus
+                if (!runCatching { last.requestFocus() }.getOrDefault(false)) {
+                    runCatching { targets.firstKeyFocus.requestFocus() }
+                }
+            }
+        }
+        .focusGroup()
+
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(
-            modifier = modifier.fillMaxWidth().focusGroup(),
-            horizontalArrangement = Arrangement.spacedBy(spacing.md),
-            verticalAlignment = Alignment.Top,
-        ) {
-            KeyboardCharacterGrid(
-                rows = rows,
-                onKey = onKey,
-                firstKeyFocus = firstKeyFocus,
-                focusUp = focusUp,
-                focusDown = focusDown,
-                modifier = Modifier.weight(1f),
-            )
-            KeyboardActionColumn(
-                layout = layout,
-                actions = actions,
-                onKey = onKey,
-                focusUp = focusUp,
-                focusDown = focusDown,
-                modifier = Modifier.width(ACTION_COLUMN_WIDTH),
+        Column(containerMod, verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs)) {
+            KeyboardCharacterGrid(rows, matrix, actions.size, targets, focusToResultsTop, focusToResultsBody, uiIsRtl, onKey)
+            Spacer(Modifier.height(2.dp))
+            KeyboardActionRow(nextLayout, actions, rows.last().size, matrix, targets, focusToResultsBody, uiIsRtl, onKey, onOpenLayoutPicker)
+            MonoText(
+                text = stringResource(R.string.search_keyboard_more_layouts_hint),
+                modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                style = MonoThemeTokens.typography.meta,
+                color = MonoThemeTokens.colors.onSurfaceMuted,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -89,32 +141,40 @@ internal fun SearchOnScreenKeyboard(
 @Composable
 private fun KeyboardCharacterGrid(
     rows: List<List<String>>,
+    matrix: KeyboardFocusMatrix,
+    actionCount: Int,
+    targets: SearchFocusTargets,
+    focusToResultsTop: FocusRequester,
+    focusToResultsBody: FocusRequester,
+    uiIsRtl: Boolean,
     onKey: (SearchKey) -> Unit,
-    firstKeyFocus: FocusRequester,
-    focusUp: FocusRequester,
-    focusDown: FocusRequester,
-    modifier: Modifier = Modifier,
 ) {
     val spacing = MonoThemeTokens.spacing
-    val lastRow = rows.lastIndex
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
         rows.forEachIndexed { rowIndex, chars ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                horizontalArrangement = Arrangement.spacedBy(KEY_HORIZONTAL_GAP),
             ) {
                 chars.forEachIndexed { colIndex, char ->
-                    val keyModifier = Modifier
-                        .weight(1f)
-                        .then(if (rowIndex == 1 && colIndex == 0) Modifier.focusRequester(firstKeyFocus) else Modifier)
-                        .focusProperties {
-                            if (rowIndex == 0) up = focusUp
-                            if (rowIndex == lastRow) down = focusDown
-                        }
+                    val req = matrix.chars[rowIndex][colIndex]
+                    val keyModifier = charKeyModifier(
+                        rowIndex = rowIndex,
+                        colIndex = colIndex,
+                        rowCount = rows.size,
+                        colCount = chars.size,
+                        rows = rows,
+                        matrix = matrix,
+                        actionCount = actionCount,
+                        targets = targets,
+                        edgeTarget = if (rowIndex == 0) focusToResultsTop else focusToResultsBody,
+                        uiIsRtl = uiIsRtl,
+                        req = req,
+                    )
                     MonoKeyCap(
                         label = char,
                         onClick = { onKey(SearchKey.CharKey(char)) },
-                        modifier = keyModifier,
+                        modifier = keyModifier.weight(1f),
                     )
                 }
             }
@@ -122,32 +182,93 @@ private fun KeyboardCharacterGrid(
     }
 }
 
+private fun charKeyModifier(
+    rowIndex: Int,
+    colIndex: Int,
+    rowCount: Int,
+    colCount: Int,
+    rows: List<List<String>>,
+    matrix: KeyboardFocusMatrix,
+    actionCount: Int,
+    targets: SearchFocusTargets,
+    edgeTarget: FocusRequester,
+    uiIsRtl: Boolean,
+    req: FocusRequester,
+): Modifier = Modifier
+    .focusRequester(req)
+    .onFocusChanged { if (it.isFocused) targets.lastKeyboardFocus = req }
+    .focusProperties {
+        up = if (rowIndex == 0) {
+            targets.fieldFocus
+        } else {
+            val prevCount = rows[rowIndex - 1].size
+            matrix.chars[rowIndex - 1][SearchKeyboardLayouts.adjacentColumn(colIndex, colCount, prevCount)]
+        }
+        down = if (rowIndex < rowCount - 1) {
+            val nextCount = rows[rowIndex + 1].size
+            matrix.chars[rowIndex + 1][SearchKeyboardLayouts.adjacentColumn(colIndex, colCount, nextCount)]
+        } else {
+            matrix.actions[SearchKeyboardLayouts.adjacentColumn(colIndex, colCount, actionCount)]
+        }
+        if (colIndex > 0) {
+            left = matrix.chars[rowIndex][colIndex - 1]
+        } else if (uiIsRtl) {
+            left = edgeTarget
+        }
+        if (colIndex < colCount - 1) {
+            right = matrix.chars[rowIndex][colIndex + 1]
+        } else if (!uiIsRtl) {
+            right = edgeTarget
+        }
+    }
+
 @Composable
-private fun KeyboardActionColumn(
-    layout: SearchKeyboardLayout,
+private fun KeyboardActionRow(
+    nextLayout: SearchKeyboardLayout,
     actions: List<SearchKeyAction>,
+    lastRowCount: Int,
+    matrix: KeyboardFocusMatrix,
+    targets: SearchFocusTargets,
+    focusToResultsBody: FocusRequester,
+    uiIsRtl: Boolean,
     onKey: (SearchKey) -> Unit,
-    focusUp: FocusRequester,
-    focusDown: FocusRequester,
-    modifier: Modifier = Modifier,
+    onOpenLayoutPicker: () -> Unit,
 ) {
-    val spacing = MonoThemeTokens.spacing
     val lastAction = actions.lastIndex
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(KEY_HORIZONTAL_GAP),
+    ) {
         actions.forEachIndexed { index, action ->
+            val req = matrix.actions[index]
+            val keyMod = Modifier
+                .weight(actionWeight(action))
+                .focusRequester(req)
+                .onFocusChanged { if (it.isFocused) targets.lastKeyboardFocus = req }
+                .focusProperties {
+                    up = matrix.chars[MAX_GRID_ROWS - 1][
+                        SearchKeyboardLayouts.adjacentColumn(index, actions.size, lastRowCount)
+                    ]
+                    down = FocusRequester.Cancel
+                    if (index > 0) left = matrix.actions[index - 1] else if (uiIsRtl) left = focusToResultsBody
+                    if (index < lastAction) right = matrix.actions[index + 1] else if (!uiIsRtl) right = focusToResultsBody
+                }
             MonoActionKey(
                 action = action,
-                layout = layout,
+                nextLayout = nextLayout,
                 onClick = { onKey(SearchKey.ActionKey(action)) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusProperties {
-                        if (index == 0) up = focusUp
-                        if (index == lastAction) down = focusDown
-                    },
+                onLongClick = if (action == SearchKeyAction.SWITCH_LANGUAGE) onOpenLayoutPicker else null,
+                modifier = keyMod,
             )
         }
     }
+}
+
+private fun actionWeight(action: SearchKeyAction): Float = when (action) {
+    SearchKeyAction.SWITCH_LANGUAGE -> 1.05f
+    SearchKeyAction.SPACE -> 1.35f
+    SearchKeyAction.BACKSPACE -> 1.0f
+    SearchKeyAction.CLEAR -> 0.95f
 }
 
 @Composable
@@ -180,8 +301,9 @@ private fun MonoKeyCap(
 @Composable
 private fun MonoActionKey(
     action: SearchKeyAction,
-    layout: SearchKeyboardLayout,
+    nextLayout: SearchKeyboardLayout,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val colors = MonoThemeTokens.colors
@@ -189,14 +311,25 @@ private fun MonoActionKey(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val contentColor = if (focused) colors.onFocus else colors.onBackground
-    val (icon, label) = actionContent(action, layout)
+    val (icon, label) = actionContent(action, nextLayout)
+    val switchCd = if (action == SearchKeyAction.SWITCH_LANGUAGE) {
+        stringResource(R.string.search_keyboard_switch_cd, nextLayout.endonym)
+    } else {
+        null
+    }
 
     Box(
         modifier
             .heightIn(min = KEY_MIN_HEIGHT)
             .background(if (focused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.small)
-            .clickable(interaction, null, onClick = onClick)
-            .padding(horizontal = spacing.sm),
+            .then(if (switchCd != null) Modifier.semantics { contentDescription = switchCd } else Modifier)
+            .combinedClickable(
+                interactionSource = interaction,
+                indication = null,
+                onClick = onClick,
+                onLongClick = onLongClick,
+            )
+            .padding(horizontal = spacing.xs),
         contentAlignment = Alignment.Center,
     ) {
         Row(
@@ -208,7 +341,7 @@ private fun MonoActionKey(
             }
             MonoText(
                 text = label,
-                style = MonoThemeTokens.typography.button,
+                style = MonoThemeTokens.typography.meta,
                 color = contentColor,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
@@ -219,12 +352,65 @@ private fun MonoActionKey(
 }
 
 @Composable
-private fun actionContent(action: SearchKeyAction, layout: SearchKeyboardLayout): Pair<OwnTVIcon?, String> =
-    when (action) {
-        SearchKeyAction.SWITCH_LANGUAGE -> OwnTVIcon.LANGUAGE to stringResource(
-            if (layout == SearchKeyboardLayout.ENGLISH) R.string.search_keyboard_arabic else R.string.search_keyboard_english,
-        )
-        SearchKeyAction.SPACE -> null to stringResource(R.string.search_keyboard_space)
-        SearchKeyAction.BACKSPACE -> OwnTVIcon.BACK to stringResource(R.string.search_keyboard_delete)
-        SearchKeyAction.CLEAR -> OwnTVIcon.CLOSE to stringResource(R.string.search_clear)
+private fun actionContent(
+    action: SearchKeyAction,
+    nextLayout: SearchKeyboardLayout,
+): Pair<OwnTVIcon?, String> = when (action) {
+    SearchKeyAction.SWITCH_LANGUAGE -> OwnTVIcon.LANGUAGE to layoutBadgeLabel(nextLayout)
+    SearchKeyAction.SPACE -> null to stringResource(R.string.search_keyboard_space)
+    SearchKeyAction.BACKSPACE -> OwnTVIcon.BACK to stringResource(R.string.search_keyboard_delete)
+    SearchKeyAction.CLEAR -> OwnTVIcon.CLOSE to stringResource(R.string.search_clear)
+}
+
+@Composable
+private fun layoutBadgeLabel(layout: SearchKeyboardLayout): String = when (layout) {
+    SearchKeyboardLayout.ARABIC -> stringResource(R.string.search_keyboard_arabic)
+    SearchKeyboardLayout.ENGLISH -> stringResource(R.string.search_keyboard_english)
+    else -> layout.badge
+}
+
+/** Near-opaque popup allowing direct selection of any shipped keyboard layout. */
+@Composable
+internal fun SearchKeyboardLayoutPickerPopup(
+    current: SearchKeyboardLayout,
+    onSelect: (SearchKeyboardLayout) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val activeFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        runCatching { activeFocus.requestFocus() }
     }
+    OwnTVPopup(
+        onDismissRequest = onDismiss,
+        dismissOnBackPress = true,
+        stageLayout = true,
+        stageScaled = false,
+    ) {
+        MonoShellTheme {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(MonoThemeTokens.colors.scrim)
+                    .trapAllFocusExit()
+                    .focusGroup(),
+                contentAlignment = Alignment.Center,
+            ) {
+                MonoMenuPanel(Modifier.width(PICKER_WIDTH).heightIn(max = PICKER_MAX_HEIGHT)) {
+                    MonoMenuHeader(title = stringResource(R.string.search_keyboard_layout_title))
+                    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                        SearchKeyboardLayout.entries.forEach { item ->
+                            MonoMenuItem(
+                                text = item.endonym,
+                                value = layoutBadgeLabel(item),
+                                checked = item == current,
+                                onClick = { onSelect(item) },
+                                modifier = if (item == current) Modifier.focusRequester(activeFocus) else Modifier,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -61,6 +61,8 @@ fun <T> ContentRow(
     initialFocusedKey: Any? = null,
     focusedCardRequester: FocusRequester = remember { FocusRequester() },
     onItemFocused: ((Any) -> Unit)? = null,
+    startPadding: Dp = MonoThemeTokens.spacing.tvSafeHorizontal,
+    endPadding: Dp = MonoThemeTokens.spacing.tvSafeHorizontal,
     itemContent: @Composable (T) -> Unit,
 ) {
     val spacing = MonoThemeTokens.spacing
@@ -79,7 +81,7 @@ fun <T> ContentRow(
     Column(modifier.fillMaxWidth()) {
         MonoText(
             title,
-            Modifier.padding(horizontal = spacing.tvSafeHorizontal),
+            Modifier.padding(start = startPadding, end = endPadding),
             style = MonoThemeTokens.typography.heading,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -95,8 +97,8 @@ fun <T> ContentRow(
                 .focusGroup(),
             // Room around the cards for the focused one to grow into: a row clips at its edges.
             contentPadding = PaddingValues(
-                start = spacing.tvSafeHorizontal,
-                end = spacing.tvSafeHorizontal,
+                start = startPadding,
+                end = endPadding,
                 top = spacing.md,
                 // The space to the next row's title belongs to the row: pages add none.
                 bottom = spacing.rowGap,

@@ -69,12 +69,19 @@ internal fun SearchSectionKind.toSearchKind(): SearchKind = when (this) {
     SearchSectionKind.PROGRAMMES -> SearchKind.TV_SHOWS
 }
 
+internal fun searchCardWidthDp(section: SearchSectionKind): Float = when (section) {
+    SearchSectionKind.CHANNELS -> CardSizes.channelWidth.value
+    SearchSectionKind.MOVIES, SearchSectionKind.SERIES -> CardSizes.homePosterWidth.value
+    SearchSectionKind.PROGRAMMES -> CardSizes.landscapeWidth.value
+}
+
 @Composable
 internal fun SearchChannelCard(
     row: ChannelSearchResult,
     nowProgramme: XtEpgEntry?,
     nowPlayingTitle: String?,
     nowMs: Long,
+    onFocused: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -88,7 +95,7 @@ internal fun SearchChannelCard(
         programme = programmeTitle,
         progress = progress,
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.onFocusChanged { if (it.hasFocus) onFocused() },
     )
 }
 
@@ -116,6 +123,8 @@ internal fun SearchMovieCard(
         rating = rating,
         ratingSource = source,
         showCaption = true,
+        width = CardSizes.homePosterWidth,
+        height = CardSizes.homePosterHeight,
         modifier = modifier.onFocusChanged { if (it.hasFocus) onFocused() },
     )
 }
@@ -144,6 +153,8 @@ internal fun SearchSeriesCard(
         rating = rating,
         ratingSource = source,
         showCaption = true,
+        width = CardSizes.homePosterWidth,
+        height = CardSizes.homePosterHeight,
         modifier = modifier.onFocusChanged { if (it.hasFocus) onFocused() },
     )
 }
@@ -152,6 +163,7 @@ internal fun SearchSeriesCard(
 internal fun SearchProgrammeCard(
     found: ProgrammeSearchResult,
     nowMs: Long,
+    onFocused: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -173,7 +185,7 @@ internal fun SearchProgrammeCard(
         onClick = onClick,
         width = CardSizes.landscapeWidth,
         artworkHeight = CardSizes.landscapeHeight,
-        modifier = modifier,
+        modifier = modifier.onFocusChanged { if (it.hasFocus) onFocused() },
     ) { focused ->
         Column(Modifier.fillMaxSize().padding(spacing.md)) {
             ProgrammeChannelHeader(channel.displayLogoUrl, channelName, focused)
@@ -251,7 +263,7 @@ private fun ProgrammeProgressTrack(progress: Float?, track: Color, fill: Color) 
     )
 }
 
-private fun resolveVodRating(
+internal fun resolveVodRating(
     tmdbScore: Double?,
     providerScore: Double?,
     tmdbWins: Boolean,

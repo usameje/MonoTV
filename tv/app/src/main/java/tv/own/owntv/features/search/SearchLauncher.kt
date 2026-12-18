@@ -6,6 +6,7 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -16,16 +17,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,54 +39,93 @@ import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.core.content.SearchIntent
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.ChannelSkeleton
 import tv.own.owntv.ui.components.mono.PillButton
-import tv.own.owntv.ui.components.mono.PosterSkeleton
-import tv.own.owntv.ui.components.mono.RowSkeleton
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-private val EMPTY_ICON_SIZE = 48.dp
+private val EMPTY_ICON_SIZE = 44.dp
 private val CHIP_ICON_SIZE = 16.dp
 
 internal fun LazyListScope.emitSearchLauncher(
     recent: List<String>,
+    launcherEntryFocus: FocusRequester,
     jumpFocus: FocusRequester,
-    horizontalPadding: Dp,
+    keyboardReturnFocus: FocusRequester,
+    uiIsRtl: Boolean,
+    startPadding: Dp,
+    endPadding: Dp,
     onIntent: (SearchIntent) -> Unit,
     onRecent: (String) -> Unit,
     onClearRecent: () -> Unit,
 ) {
-    item(key = "launcher-jump", contentType = SearchListContentType.LAUNCHER_JUMP) {
-        JumpToSection(jumpFocus, horizontalPadding, onIntent)
-    }
     if (recent.isNotEmpty()) {
         item(key = "launcher-recent", contentType = SearchListContentType.LAUNCHER_RECENT) {
-            RecentSearchesSection(recent, horizontalPadding, onRecent, onClearRecent)
+            RecentSearchesSection(
+                recent = recent,
+                entryFocus = launcherEntryFocus,
+                keyboardReturnFocus = keyboardReturnFocus,
+                uiIsRtl = uiIsRtl,
+                startPadding = startPadding,
+                endPadding = endPadding,
+                onRecent = onRecent,
+                onClearRecent = onClearRecent,
+            )
+        }
+        item(key = "launcher-jump", contentType = SearchListContentType.LAUNCHER_JUMP) {
+            JumpToSection(
+                jumpFocus = jumpFocus,
+                entryFocus = null,
+                keyboardReturnFocus = keyboardReturnFocus,
+                uiIsRtl = uiIsRtl,
+                startPadding = startPadding,
+                endPadding = endPadding,
+                onIntent = onIntent,
+            )
         }
     } else {
+        item(key = "launcher-jump", contentType = SearchListContentType.LAUNCHER_JUMP) {
+            JumpToSection(
+                jumpFocus = jumpFocus,
+                entryFocus = launcherEntryFocus,
+                keyboardReturnFocus = keyboardReturnFocus,
+                uiIsRtl = uiIsRtl,
+                startPadding = startPadding,
+                endPadding = endPadding,
+                onIntent = onIntent,
+            )
+        }
         item(key = "launcher-hint", contentType = SearchListContentType.LAUNCHER_HINT) {
-            SearchLauncherHint(horizontalPadding)
+            SearchLauncherHint(startPadding, endPadding)
         }
     }
 }
 
-internal fun LazyListScope.emitSearchSkeletons() {
-    item(key = "skeleton-channels", contentType = SearchListContentType.SKELETON) {
-        RowSkeleton(count = 5) { ChannelSkeleton() }
+internal fun LazyListScope.emitSearchSkeletons(startPadding: Dp, endPadding: Dp) {
+    item(key = "skeleton-series", contentType = SearchListContentType.SKELETON) {
+        SearchRowSkeleton(count = 4, startPadding = startPadding, endPadding = endPadding) {
+            SearchPosterSkeleton()
+        }
     }
-    item(key = "skeleton-movies", contentType = SearchListContentType.SKELETON) {
-        RowSkeleton(count = 6) { PosterSkeleton() }
+    item(key = "skeleton-channels", contentType = SearchListContentType.SKELETON) {
+        SearchRowSkeleton(count = 3, startPadding = startPadding, endPadding = endPadding) {
+            ChannelSkeleton()
+        }
     }
 }
 
 internal fun LazyListScope.emitSearchEmpty(
     title: String,
-    horizontalPadding: Dp,
+    emptyClearFocus: FocusRequester,
+    keyboardReturnFocus: FocusRequester,
+    uiIsRtl: Boolean,
+    startPadding: Dp,
+    endPadding: Dp,
     onClear: () -> Unit,
 ) {
     item(key = "search-empty", contentType = SearchListContentType.EMPTY) {
-        SearchEmptyResults(title, horizontalPadding, onClear)
+        SearchEmptyResults(title, emptyClearFocus, keyboardReturnFocus, uiIsRtl, startPadding, endPadding, onClear)
     }
 }
 
@@ -98,12 +142,16 @@ internal fun searchIntentLabel(intent: SearchIntent): String = stringResource(
 @Composable
 private fun JumpToSection(
     jumpFocus: FocusRequester,
-    horizontalPadding: Dp,
+    entryFocus: FocusRequester?,
+    keyboardReturnFocus: FocusRequester,
+    uiIsRtl: Boolean,
+    startPadding: Dp,
+    endPadding: Dp,
     onIntent: (SearchIntent) -> Unit,
 ) {
     val spacing = MonoThemeTokens.spacing
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalPadding),
+        modifier = Modifier.fillMaxWidth().padding(start = startPadding, end = endPadding),
         verticalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
         MonoText(
@@ -118,10 +166,20 @@ private fun JumpToSection(
             verticalArrangement = Arrangement.spacedBy(spacing.xs),
         ) {
             SearchIntent.entries.forEachIndexed { index, intent ->
+                val pillModifier = if (index == 0) {
+                    Modifier
+                        .focusRequester(jumpFocus)
+                        .then(if (entryFocus != null) Modifier.focusRequester(entryFocus) else Modifier)
+                        .focusProperties {
+                            if (uiIsRtl) right = keyboardReturnFocus else left = keyboardReturnFocus
+                        }
+                } else {
+                    Modifier
+                }
                 PillButton(
                     text = searchIntentLabel(intent),
                     onClick = { onIntent(intent) },
-                    modifier = if (index == 0) Modifier.focusRequester(jumpFocus) else Modifier,
+                    modifier = pillModifier,
                 )
             }
         }
@@ -131,7 +189,11 @@ private fun JumpToSection(
 @Composable
 private fun RecentSearchesSection(
     recent: List<String>,
-    horizontalPadding: Dp,
+    entryFocus: FocusRequester,
+    keyboardReturnFocus: FocusRequester,
+    uiIsRtl: Boolean,
+    startPadding: Dp,
+    endPadding: Dp,
     onRecent: (String) -> Unit,
     onClearRecent: () -> Unit,
 ) {
@@ -142,18 +204,31 @@ private fun RecentSearchesSection(
     ) {
         MonoText(
             text = stringResource(R.string.search_recent),
-            modifier = Modifier.padding(horizontal = horizontalPadding),
+            modifier = Modifier.padding(start = startPadding, end = endPadding),
             style = MonoThemeTokens.typography.heading,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         LazyRow(
             modifier = Modifier.fillMaxWidth().focusGroup(),
-            contentPadding = PaddingValues(horizontal = horizontalPadding),
+            contentPadding = PaddingValues(start = startPadding, end = endPadding),
             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
         ) {
-            items(recent, key = { it }, contentType = { SearchListContentType.LAUNCHER_RECENT }) { term ->
-                RecentSearchChip(term = term, onClick = { onRecent(term) })
+            itemsIndexed(
+                items = recent,
+                key = { _, term -> term },
+                contentType = { _, _ -> SearchListContentType.LAUNCHER_RECENT },
+            ) { index, term ->
+                val chipMod = if (index == 0) {
+                    Modifier
+                        .focusRequester(entryFocus)
+                        .focusProperties {
+                            if (uiIsRtl) right = keyboardReturnFocus else left = keyboardReturnFocus
+                        }
+                } else {
+                    Modifier
+                }
+                RecentSearchChip(term = term, onClick = { onRecent(term) }, modifier = chipMod)
             }
             item(key = "clear-recent", contentType = SearchListContentType.LAUNCHER_RECENT) {
                 PillButton(text = stringResource(R.string.search_clear_recent), onClick = onClearRecent)
@@ -163,14 +238,18 @@ private fun RecentSearchesSection(
 }
 
 @Composable
-private fun RecentSearchChip(term: String, onClick: () -> Unit) {
+private fun RecentSearchChip(
+    term: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val fg = if (focused) colors.onFocus else colors.onBackground
     Row(
-        modifier = Modifier
+        modifier = modifier
             .background(if (focused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.pill)
             .clickable(interaction, null, onClick = onClick)
             .padding(horizontal = spacing.lg, vertical = spacing.sm),
@@ -189,13 +268,13 @@ private fun RecentSearchChip(term: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SearchLauncherHint(horizontalPadding: Dp) {
+private fun SearchLauncherHint(startPadding: Dp, endPadding: Dp) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = horizontalPadding)
+            .padding(start = startPadding, end = endPadding)
             .background(colors.surface, MonoThemeTokens.shapes.card)
             .padding(spacing.lg),
         verticalArrangement = Arrangement.spacedBy(spacing.xs),
@@ -219,7 +298,11 @@ private fun SearchLauncherHint(horizontalPadding: Dp) {
 @Composable
 private fun SearchEmptyResults(
     title: String,
-    horizontalPadding: Dp,
+    emptyClearFocus: FocusRequester,
+    keyboardReturnFocus: FocusRequester,
+    uiIsRtl: Boolean,
+    startPadding: Dp,
+    endPadding: Dp,
     onClear: () -> Unit,
 ) {
     val colors = MonoThemeTokens.colors
@@ -227,7 +310,7 @@ private fun SearchEmptyResults(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = horizontalPadding, vertical = spacing.xl),
+            .padding(start = startPadding, end = endPadding, top = spacing.lg, bottom = spacing.lg),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         OwnTVIcon(OwnTVIcon.SEARCH, colors.onSurfaceMuted, Modifier.size(EMPTY_ICON_SIZE))
@@ -249,6 +332,61 @@ private fun SearchEmptyResults(
             overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(spacing.lg))
-        PillButton(text = stringResource(R.string.search_clear), onClick = onClear, primary = true)
+        PillButton(
+            text = stringResource(R.string.search_clear),
+            onClick = onClear,
+            primary = true,
+            modifier = Modifier
+                .focusRequester(emptyClearFocus)
+                .focusProperties {
+                    if (uiIsRtl) right = keyboardReturnFocus else left = keyboardReturnFocus
+                },
+        )
+    }
+}
+
+@Composable
+private fun SearchRowSkeleton(
+    count: Int,
+    startPadding: Dp,
+    endPadding: Dp,
+    card: @Composable () -> Unit,
+) {
+    val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
+    val titleHeight = with(LocalDensity.current) { MonoThemeTokens.typography.heading.lineHeight.toDp() }
+    Column(Modifier.fillMaxWidth().padding(bottom = spacing.rowGap)) {
+        Box(
+            Modifier.padding(start = startPadding, end = endPadding).height(titleHeight),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Box(Modifier.size(CardSizes.homePosterWidth, spacing.lg).background(colors.surfaceVariant, MonoThemeTokens.shapes.small))
+        }
+        Row(
+            Modifier
+                .wrapContentWidth(Alignment.Start, unbounded = true)
+                .padding(start = startPadding, end = endPadding, top = spacing.md),
+            horizontalArrangement = Arrangement.spacedBy(spacing.lg),
+        ) {
+            repeat(count) { card() }
+        }
+    }
+}
+
+@Composable
+private fun SearchPosterSkeleton() {
+    val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
+    val shapes = MonoThemeTokens.shapes
+    Column(Modifier.width(CardSizes.homePosterWidth)) {
+        Box(
+            Modifier
+                .size(CardSizes.homePosterWidth, CardSizes.homePosterHeight)
+                .background(colors.surfaceVariant, shapes.card),
+        )
+        Spacer(Modifier.height(spacing.md))
+        Box(Modifier.fillMaxWidth(0.8f).height(spacing.md).background(colors.surfaceVariant, shapes.pill))
+        Spacer(Modifier.height(spacing.xs))
+        Box(Modifier.fillMaxWidth(0.5f).height(spacing.md).background(colors.surfaceVariant, shapes.pill))
     }
 }

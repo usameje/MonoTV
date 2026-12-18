@@ -14,6 +14,10 @@
     <string name="search_programmes_on_now">Programmes on now</string>
     <string name="search_section_heading_with_count">%1$s · %2$s</string>
     <string name="search_edit_field_cd">Edit search text</string>
+    <string name="search_filter_on_now">On now</string>
+    <string name="search_keyboard_layout_title">Keyboard layout</string>
+    <string name="search_keyboard_switch_cd">Switch keyboard layout (%1$s)</string>
+    <string name="search_keyboard_more_layouts_hint">Hold OK for all languages</string>
 
     <!-- Settings & Appearance -->
     <string name="settings_mono_theme">Mono theme</string>
