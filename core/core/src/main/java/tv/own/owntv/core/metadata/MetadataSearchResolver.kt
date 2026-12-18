@@ -6,7 +6,8 @@ import kotlinx.coroutines.CancellationException
 /**
  * Executes TMDB search matching with `en-US` fallback for non-English locales, a single
  * colon-prefix retry fallback when a rare leading provider tag survived statistical stripping,
- * a mixed-script (bilingual) retry fallback, and an Arabic hamza retry fallback on misses.
+ * a mixed-script (bilingual) retry fallback, and a 2-stage algorithmic Arabic retry fallback
+ * (anchor-token search + orthographic substitution) on misses.
  */
 internal object MetadataSearchResolver {
     private const val TAG = "MetadataSearchResolver"
@@ -90,23 +91,29 @@ internal object MetadataSearchResolver {
             for (candidate in mixedCandidates) {
                 val hits = search(candidate, null) ?: return MetadataRepository.SearchOutcome.TransportFailure
                 pickBest(candidate, year, hits)?.let { return MetadataRepository.SearchOutcome.Resolved(it) }
-                val hamza = resolveArabicHamzaFallback(candidate, year, search)
-                if (hamza !is MetadataRepository.SearchOutcome.Resolved || hamza.best != null) return hamza
+                val arabic = resolveArabicFallback(candidate, year, search)
+                if (arabic !is MetadataRepository.SearchOutcome.Resolved || arabic.best != null) return arabic
             }
             return MetadataRepository.SearchOutcome.Resolved(null)
         }
-        return resolveArabicHamzaFallback(query, year, search)
+        return resolveArabicFallback(query, year, search)
     }
 
-    private suspend fun resolveArabicHamzaFallback(
-        query: String,
+    private suspend fun resolveArabicFallback(
+        originalQuery: String,
         year: Int?,
         search: suspend (query: String, languageOverride: String?) -> List<MetadataSearchResult>?,
     ): MetadataRepository.SearchOutcome {
-        val hamzaQuery = TitleNormalizer.arabicHamzaFallbackQuery(query)
-            ?: return MetadataRepository.SearchOutcome.Resolved(null)
-        val hits = search(hamzaQuery, null) ?: return MetadataRepository.SearchOutcome.TransportFailure
-        return MetadataRepository.SearchOutcome.Resolved(pickBest(hamzaQuery, year, hits))
+        val anchorQuery = TitleNormalizer.arabicAnchorFallbackQuery(originalQuery)
+        if (anchorQuery != null) {
+            val anchorHits = search(anchorQuery, null) ?: return MetadataRepository.SearchOutcome.TransportFailure
+            pickBest(originalQuery, year, anchorHits)?.let { return MetadataRepository.SearchOutcome.Resolved(it) }
+        }
+        for (rewritten in TitleNormalizer.arabicOrthographicFallbackQueries(originalQuery)) {
+            val hits = search(rewritten, null) ?: return MetadataRepository.SearchOutcome.TransportFailure
+            pickBest(originalQuery, year, hits)?.let { return MetadataRepository.SearchOutcome.Resolved(it) }
+        }
+        return MetadataRepository.SearchOutcome.Resolved(null)
     }
 
     private suspend fun searchForQuery(
