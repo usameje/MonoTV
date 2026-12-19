@@ -295,6 +295,7 @@ class ForYouViewModel(
                     ratingSource = if (tmdbRating != null) RatingSource.TMDB else RatingSource.IMDB,
                     durationSecs = ep.durationSecs,
                     genres = parseGenres(showCache?.genresJson),
+                    trailerKey = showCache?.trailerKey,
                 )
                 _panelMeta.update { it + (key to panel) }
                 if (panel.backdropUrl != null || panel.logoUrl != null) {
@@ -324,6 +325,7 @@ class ForYouViewModel(
             ratingSource = RatingSource.TMDB,
             durationSecs = durationSecs,
             genres = parseGenres(cache.genresJson),
+            trailerKey = cache.trailerKey,
         )
         _panelMeta.update { it + (key to panel) }
         if (backdrop != null || logo != null) {

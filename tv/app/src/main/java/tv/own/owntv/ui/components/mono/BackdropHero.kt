@@ -130,6 +130,8 @@ fun BackdropHero(
     descriptionLines: Int,
     modifier: Modifier = Modifier,
     showProgress: Boolean = false,
+    /** The focused hero's trailer, behind the text and above the row. */
+    trailer: @Composable BoxScope.() -> Unit = {},
     footer: @Composable BoxScope.(shown: HeroContent) -> Unit = {},
 ) {
     val colors = MonoThemeTokens.colors
@@ -190,6 +192,7 @@ fun BackdropHero(
                 }
             }
         }
+        trailer()
         HeroText(
             words,
             titleLines,

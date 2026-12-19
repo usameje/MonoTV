@@ -253,6 +253,8 @@ internal fun ShellContent(
     topTabsMore: tv.own.owntv.features.more.TopTabsMore? = null,
     /** Top-tab host when rendered inside [MonoShell]; null under the dock. */
     monoHome: tv.own.owntv.features.shell.mono.MonoHomeHost? = null,
+    /** A full-bleed details page sits over this screen: the hero's trailer must not run under it. */
+    detailsFullBleed: Boolean = false,
     openedMovie: MovieEntity? = null,
     openedSeries: SeriesEntity? = null,
 ) = with(state) {
@@ -349,6 +351,7 @@ internal fun ShellContent(
                 contentStart = contentStart,
                 onContentFocused = onContentFocused,
                 openFullscreen = ::openFullscreen,
+                detailsFullBleed = detailsFullBleed,
             )
 
             selectedSection == MainSection.SEARCH -> SearchScreen(

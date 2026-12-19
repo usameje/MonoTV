@@ -46,7 +46,12 @@ import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.HeroPage
 import tv.own.owntv.ui.components.mono.HeroSkeleton
 import tv.own.owntv.ui.components.mono.LocalHeroLayout
+import tv.own.owntv.ui.components.mono.LocalHeroMode
 import tv.own.owntv.ui.components.mono.SEE_ALL_FOCUS_KEY
+import tv.own.owntv.ui.components.mono.buttonsBottom
+import tv.own.owntv.ui.components.mono.rowTop
+import tv.own.owntv.ui.components.mono.textBottom
+import tv.own.owntv.ui.components.mono.textLines
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private const val PANEL_REST_MS = 300L
@@ -61,6 +66,7 @@ private data class FocusedCardTarget(
 internal fun ForYouScreen(
     homeVm: HomeViewModel,
     monoHome: MonoHomeHost,
+    trailerAllowed: Boolean = true,
     onPlayMovie: (movieId: Long, positionMs: Long) -> Unit,
     onPlayEpisode: (seriesId: Long, episodeId: Long, positionMs: Long) -> Unit,
     onPlayChannel: (channelId: Long, zapChannels: List<ChannelEntity>) -> Unit,
@@ -85,6 +91,15 @@ internal fun ForYouScreen(
     val panelMeta by forYouVm.panelMeta.collectAsStateWithLifecycle()
     val fallbackGuide by forYouVm.fallbackGuide.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    var heroEntered by remember { mutableStateOf(false) }
+    // The entry hook's way in: focus the hero's Play (expanding it). The top-bar Down key goes
+    // straight here, so the first Down from the bar lands on Play and expands the hero. The initial
+    // launch does NOT call it: the shell leaves focus on the top bar and the hero starts compact.
+    val heroEntry: () -> Boolean = {
+        heroEntered = true
+        forYouVm.lastFocus = ForYouFocusTarget.Hero
+        runCatching { monoHome.heroState.play.requestFocus() }.getOrDefault(false)
+    }
 
     LaunchedEffect(monoHome.activeProfileId, monoHome.activePlaylistId) {
         forYouVm.refresh(monoHome.activeProfileId)
@@ -151,6 +166,8 @@ internal fun ForYouScreen(
         newSeries = newSeriesState.items,
         newArabic = newArabicState.items,
         favoriteChannels = homeState.favoriteLive,
+        heroEntry = heroEntry,
+        heroEntered = heroEntered,
         onRestored = onRestored,
         onEntryHook = onEntryHook,
     )
@@ -165,6 +182,7 @@ internal fun ForYouScreen(
                 homeVm = homeVm,
                 forYouVm = forYouVm,
                 homeState = homeState,
+                trailerAllowed = trailerAllowed,
                 slides = slides,
                 activeSlideIndex = activeSlideIndex,
                 onSlideChanged = { activeSlideIndex = it },
@@ -241,24 +259,25 @@ private fun ForYouFocusEffects(
     newSeries: List<SeriesEntity>,
     newArabic: List<NewArabicItem>,
     favoriteChannels: List<ChannelEntity>,
+    heroEntry: () -> Boolean,
+    heroEntered: Boolean,
     onRestored: () -> Unit,
     onEntryHook: ((() -> Boolean)?) -> Unit,
 ) {
     DisposableEffect(Unit) { onDispose { onEntryHook(null) } }
+    // The hook the shell's top-tab Down key calls. On the initial launch focus rests on the top
+    // bar and the hero stays compact; a Down from the bar lands on Play and expands it.
     LaunchedEffect(slides.isNotEmpty(), visibleRows.isNotEmpty(), isEmpty) {
         onEntryHook {
             when {
-                slides.isNotEmpty() -> {
-                    forYouVm.lastFocus = ForYouFocusTarget.Hero
-                    runCatching { monoHome.heroState.play.requestFocus() }.getOrDefault(false)
-                }
+                slides.isNotEmpty() -> heroEntry()
                 visibleRows.isNotEmpty() -> runCatching { monoHome.heroState.firstRow.requestFocus() }.getOrDefault(false)
                 isEmpty -> runCatching { emptyActionFocus.requestFocus() }.getOrDefault(false)
                 else -> false
             }
         }
     }
-    LaunchedEffect(restoreFocus, visibleRows, slides) {
+    LaunchedEffect(restoreFocus, visibleRows, slides, heroEntered) {
         if (!restoreFocus || initialLoading) return@LaunchedEffect
         val target = forYouVm.lastFocus
         when {
@@ -281,7 +300,8 @@ private fun ForYouFocusEffects(
                     }
                 }
             }
-            slides.isNotEmpty() -> {
+            slides.isNotEmpty() && heroEntered -> {
+                // Returning to the hero after Details or the player: it was expanded, keep it.
                 withFrameNanos { }
                 runCatching { monoHome.heroState.play.requestFocus() }
             }
@@ -328,6 +348,7 @@ private fun ForYouPopulatedView(
     homeVm: HomeViewModel,
     forYouVm: ForYouViewModel,
     homeState: HomeUiState,
+    trailerAllowed: Boolean,
     slides: List<HeroSlide>,
     activeSlideIndex: Int,
     onSlideChanged: (Int) -> Unit,
@@ -362,15 +383,24 @@ private fun ForYouPopulatedView(
         state = monoHome.heroState,
         topBar = monoHome.topBar,
         listState = heroListState,
+        rowAreaKey = visibleRows.firstOrNull()?.name,
         onBackFromRows = monoHome.onFocusBar,
         modifier = modifier,
         hero = { heroMod ->
+            val trailerKeys = slides.map { slide ->
+                when (slide) {
+                    is HeroSlide.Trending -> slide.item.snapshot.trailerKey
+                    is HeroSlide.FallbackMovie -> panelMeta[movieMetaKey(slide.movie.id)]?.trailerKey
+                }
+            }
             ForYouHero(
                 monoHome = monoHome,
                 homeVm = homeVm,
                 forYouVm = forYouVm,
+                trailerAllowed = trailerAllowed,
                 slides = slides,
                 slideContents = slideContents,
+                trailerKeys = trailerKeys,
                 activeSlideIndex = activeSlideIndex,
                 onSlideChanged = onSlideChanged,
                 scope = scope,
@@ -414,8 +444,10 @@ private fun ForYouHero(
     monoHome: MonoHomeHost,
     homeVm: HomeViewModel,
     forYouVm: ForYouViewModel,
+    trailerAllowed: Boolean,
     slides: List<HeroSlide>,
     slideContents: List<HeroContent>,
+    trailerKeys: List<String?>,
     activeSlideIndex: Int,
     onSlideChanged: (Int) -> Unit,
     scope: CoroutineScope,
@@ -461,19 +493,22 @@ private fun ForYouHero(
                 }
             },
             onSlideChanged = onSlideChanged,
+            trailerKeys = trailerKeys,
+            trailerAllowed = trailerAllowed,
             modifier = modifier,
         )
     } else {
         val layout = LocalHeroLayout.current
+        val mode = LocalHeroMode.current
         BackdropHero(
             content = monoHome.heroState.card ?: HeroContent(
                 title = stringResource(R.string.common_nav_for_you),
                 backdrop = null,
             ),
-            textBottom = layout.textBottomBrowse.dp,
-            rowTop = layout.rowTop.dp,
-            titleLines = layout.titleLines,
-            descriptionLines = layout.descriptionLines,
+            textBottom = layout.textBottom(mode).dp,
+            rowTop = layout.rowTop(mode).dp,
+            titleLines = layout.textLines(mode).first,
+            descriptionLines = layout.textLines(mode).second,
             showProgress = monoHome.heroState.browsing,
             modifier = modifier,
         )

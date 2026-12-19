@@ -68,14 +68,15 @@ Borrow **patterns**, never **branding**: no third-party logos, colours, fonts, i
 ## TV home page (`HeroPage`, `HeroCarousel`)
 These replace any earlier rule about a next row that is partly visible, or a hero of half the screen.
 
-**One row per screen.**
-- Featured mode (focus in the bar or on the hero buttons): the bar, the hero and the first row (Continue watching; if it is empty, the next row that has something). Nothing of another row shows.
-- Browse mode (focus in the row): the info panel and only the focused row. Down replaces it with the next row in a short, smooth move, Up brings the previous one back. The row is at the same place in both modes.
-- Up from the first row goes to Play; Back from a row goes to the selected tab.
+**Two featured states** (discrete — never a height animation, per the no-animated-layout rule).
+- **Compact / idle** (focus in the top bar): the shorter hero — title/logo, compact metadata (year · rating · duration, no synopsis) and the single primary `Play` button. The first row (Continue watching; if empty, the next non-empty row) is fully visible **and part of the second row peeks** beneath it. The carousel still auto-advances every 8 s.
+- **Expanded / focused** (Down from the top bar into the hero): the taller hero — 2-line synopsis and two equal-width, vertically stacked buttons (`Play` above `Details`). The row peeks at the bottom. Left/Right from either button turns the slide (RTL-mirrored), focus stays on `Play`; `Play` → `Details` on Down, `Details` → first row; Up from `Play` returns to the top bar (collapsing back to Compact).
+- **Browse mode** (focus in a row): the info panel and only the focused row. Down replaces it with the next row in a short, smooth move, Up brings the previous one back. The row is at the same place in both featured states and browse.
+- Up from the first row goes to the hero's buttons (keeping it expanded); Back from a row goes to the selected tab. On the initial launch the hero starts **Compact**: focus rests on the top bar, not auto-focused onto `Play`.
 
 **Backdrop.** It fills the whole screen behind the bar, text and row, the same in both modes. One soft gradient on the text side and one at the bottom; the rest stays clear and sharp. The bar has its own short shade, which fades away with it. Mirrored in RTL. At most 2 decoded pictures, at screen size.
 
-**Featured mode.** 5–7 slides, every 8 seconds, looping. No advance while a button has focus, in the background or with animations off. One press past the last button or before the first shows the next or previous slide, focus on Play. Dots are not focusable; one slide has none.
+**Featured mode.** 5–7 slides, every 8 seconds, looping. No advance while a button has focus, in browse mode, in the background or with animations off. One press past the last button or before the first shows the next or previous slide, focus on Play. Dots are not focusable; one slide has none. **The expanded (focused) hero auto-plays the active slide's trailer with sound after ~3 s** — lazily created, never focusable, un-muted, no loop; it stops at once when the hero loses focus, the slide turns, Details or any overlay opens, a tab is left, or the app pauses/stops, falling back to the still backdrop. No trailer autoplay in Compact or Browse, no video in rows.
 
 **Panel.** Title (up to 2 lines), year · rating · duration · genre (only what exists), 2 lines of description in `onSurfaceMuted`, at most 45% of the screen wide. Channels: name, programme, times, progress. Continue watching: also time left. No backdrop: plain page. It changes after focus rests for about 300ms: the old text fades out completely, then the new fades in (about 250ms together); the pictures may crossfade.
 
@@ -93,7 +94,7 @@ These replace any earlier rule about a next row that is partly visible, or a her
 - The gradients are drawn over the picture; no blur and no scaled-up patch.
 - Images are decoded at the exact card size; no crossfade while scrolling fast.
 - Lazy rows and grids always have stable `key`s and `contentType`.
-- No trailer autoplay, no video previews in rows.
+- No video previews in rows; the hero trailer autoplay is the single exception (expanded/focused hero only, see the TV home page section).
 
 ## Screen rules
 - **Live TV stays EPG-first.** The guide grid is the core of the Live tab; the new UI restyles it, it does not replace it with rows.

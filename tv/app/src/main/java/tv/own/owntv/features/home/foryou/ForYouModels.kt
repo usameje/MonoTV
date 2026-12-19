@@ -20,6 +20,8 @@ data class PanelMetadata(
     val ratingSource: RatingSource = RatingSource.TMDB,
     val durationSecs: Int? = null,
     val genres: List<String> = emptyList(),
+    /** The slide's YouTube trailer key ("trailer" button data), best key first when several. */
+    val trailerKey: String? = null,
 )
 
 /** Per-row async load state so each row populates independently. */

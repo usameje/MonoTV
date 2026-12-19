@@ -535,7 +535,7 @@ internal fun MonoShell(
                                             MonoHomeHost(
                                                 heroState = heroState,
                                                 topBar = topBarContent,
-                                                onFocusBar = focusBar,
+                                                onFocusBar = { selectAndFocusBar(MainSection.HOME) },
                                                 activeProfileId = activeProfileId,
                                                 activePlaylistId = activePlaylistId,
                                             )

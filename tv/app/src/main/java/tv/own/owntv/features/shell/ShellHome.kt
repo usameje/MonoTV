@@ -22,6 +22,7 @@ internal fun ShellHome(
     contentStart: Dp,
     onContentFocused: () -> Unit,
     openFullscreen: (MainSection) -> Unit,
+    detailsFullBleed: Boolean = false,
 ) = with(state) {
     val sportsMatchRequests = org.koin.compose.koinInject<tv.own.owntv.features.sports.SportsPlayback>()
     var restoreFocus by host::restoreFocus
@@ -30,6 +31,7 @@ internal fun ShellHome(
         ForYouScreen(
             homeVm = homeVm,
             monoHome = monoHome,
+            trailerAllowed = playerMode == PlayerMode.NONE && !detailsFullBleed,
             onPlayMovie = { id, pos -> scope.launch { movieVm.playByIdAsync(id, pos) { openFullscreen(MainSection.MOVIES) } } },
             onPlayEpisode = { seriesId, epId, pos -> scope.launch { seriesVm.playFromHomeAsync(seriesId, epId, pos) { openFullscreen(MainSection.SERIES) } } },
             onPlayChannel = { id, zap -> scope.launch { if (liveVm.ensurePlayingByIdAsync(id, zap)) openFullscreen(MainSection.LIVE_TV) } },
