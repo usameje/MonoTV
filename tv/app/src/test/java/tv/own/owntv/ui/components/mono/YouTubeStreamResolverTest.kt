@@ -1,7 +1,9 @@
 package tv.own.owntv.ui.components.mono
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class YouTubeStreamResolverTest {
@@ -21,7 +23,35 @@ class YouTubeStreamResolverTest {
             AudioCandidate("https://a/m4a-high", codec = "mp4a.40.2", formatSuffix = "m4a", averageBitrate = 128),
         )
         val resolved = selectBestTrailerStreams("abc123", videoOnly, audio, muxed = emptyList())
-        assertEquals(ResolvedTrailer("abc123", "https://v/1080-avc", "https://a/m4a-high"), resolved)
+        assertEquals(ResolvedTrailer("abc123", "https://v/1080-avc", "https://a/m4a-high", isMuxed = false), resolved)
+        assertFalse(resolved!!.isMuxed)
+    }
+
+    @Test
+    fun prefersWebmOpusAudioOverOtherFormatsWhenNoM4aExists() {
+        val videoOnly = listOf(
+            VideoCandidate("https://v/1080-avc", height = 1080, codec = "avc1.640028", formatSuffix = "mp4", bitrate = 2_800, fps = 30),
+        )
+        val audio = listOf(
+            AudioCandidate("https://a/ec3", codec = "ec-3", formatSuffix = "mp4", averageBitrate = 384),
+            AudioCandidate("https://a/opus-low", codec = "opus", formatSuffix = "webm", averageBitrate = 96),
+            AudioCandidate("https://a/opus-high", codec = "opus", formatSuffix = "webm", averageBitrate = 160),
+        )
+        val resolved = selectBestTrailerStreams("opusid", videoOnly, audio, muxed = emptyList())
+        assertEquals(ResolvedTrailer("opusid", "https://v/1080-avc", "https://a/opus-high", isMuxed = false), resolved)
+    }
+
+    @Test
+    fun fallsBackToAnyPlayableAudioWhenNeitherM4aNorWebmOpusExists() {
+        val videoOnly = listOf(
+            VideoCandidate("https://v/720-avc", height = 720, codec = "avc1.4d401f", formatSuffix = "mp4", bitrate = 1_500, fps = 30),
+        )
+        val audio = listOf(
+            AudioCandidate("   ", codec = "mp4a.40.2", formatSuffix = "m4a", averageBitrate = 256),
+            AudioCandidate("https://a/vorbis", codec = "vorbis", formatSuffix = "ogg", averageBitrate = 128),
+        )
+        val resolved = selectBestTrailerStreams("anyAudio", videoOnly, audio, muxed = emptyList())
+        assertEquals(ResolvedTrailer("anyAudio", "https://v/720-avc", "https://a/vorbis", isMuxed = false), resolved)
     }
 
     @Test
@@ -34,7 +64,18 @@ class YouTubeStreamResolverTest {
             AudioCandidate("https://a/opus", codec = "opus", formatSuffix = "webm", averageBitrate = 128),
         )
         val resolved = selectBestTrailerStreams("vp9id", videoOnly, audio, muxed = emptyList())
-        assertEquals(ResolvedTrailer("vp9id", "https://v/720-vp9", "https://a/opus"), resolved)
+        assertEquals(ResolvedTrailer("vp9id", "https://v/720-vp9", "https://a/opus", isMuxed = false), resolved)
+    }
+
+    @Test
+    fun neverReturnsVideoOnlyWithoutAudioWhenNoMuxedFallbackExists() {
+        val videoOnly = listOf(
+            VideoCandidate("https://v/1080-avc", height = 1080, codec = "avc1.640028", formatSuffix = "mp4", bitrate = 3_000, fps = 30),
+            VideoCandidate("https://v/720-vp9", height = 720, codec = "vp9", formatSuffix = "webm", bitrate = 1_800, fps = 30),
+        )
+        assertNull(selectBestTrailerStreams("noAudio", videoOnly, audio = emptyList(), muxed = emptyList()))
+        val blankAudio = listOf(AudioCandidate("  ", codec = "mp4a.40.2", formatSuffix = "m4a", averageBitrate = 128))
+        assertNull(selectBestTrailerStreams("blankAudio", videoOnly, audio = blankAudio, muxed = emptyList()))
     }
 
     @Test
@@ -48,7 +89,8 @@ class YouTubeStreamResolverTest {
             VideoCandidate("https://m/720-avc", height = 720, codec = "avc1.64001F", formatSuffix = "mp4", bitrate = 1_500, fps = 30),
         )
         val resolved = selectBestTrailerStreams("muxid", videoOnly, audio = emptyList(), muxed = muxed)
-        assertEquals(ResolvedTrailer("muxid", "https://m/720-avc", audioUrl = null), resolved)
+        assertEquals(ResolvedTrailer("muxid", "https://m/720-avc", audioUrl = null, isMuxed = true), resolved)
+        assertTrue(resolved!!.isMuxed)
     }
 
     @Test

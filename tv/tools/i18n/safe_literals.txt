@@ -1163,6 +1163,7 @@
 1	url	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	$YOUTUBE_WATCH_PREFIX$cleanId
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36
 3	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	User-Agent
+1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	aac
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	av01
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	av1
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	avc
@@ -1171,10 +1172,12 @@
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	m4a
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	mp4
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	mp4a
+1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	opus
 1	log	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	reCaptcha Challenge requested
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	vp09
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	vp9
-1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	webm
+1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	weba
+2	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	webm
 1	technical	app/src/main/java/tv/own/owntv/ui/format/TimeFormat.kt	Hm
 1	technical	app/src/main/java/tv/own/owntv/ui/format/TimeFormat.kt	hHkKjJCmsabB
 1	technical	app/src/main/java/tv/own/owntv/ui/format/TimeFormat.kt	hm

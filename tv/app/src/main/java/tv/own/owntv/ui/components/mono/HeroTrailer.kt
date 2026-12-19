@@ -17,9 +17,12 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Tracks
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
@@ -30,17 +33,19 @@ import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.core.metadata.TrailerKeys
 
-/** How long the focused hero holds its still backdrop before the inline trailer starts. */
-private const val HERO_TRAILER_DELAY_MS = 3_000L
+/** Debounce before hitting YouTube so rapid Left/Right browsing skips resolution. */
+private const val HERO_TRAILER_DEBOUNCE_MS = 350L
+
+/** Total dwell time on the slide before audio + video cross-reveal over the still backdrop. */
+private const val HERO_TRAILER_DWELL_MS = 3_000L
 
 /**
  * Native Media3 ExoPlayer inline Hero trailer backed by [YouTubeStreamResolver].
  *
- * Lazily waits [HERO_TRAILER_DELAY_MS] while [armed] and the lifecycle is resumed, resolves the
- * first playable stream from [videoKey], and renders inside a non-focusable `TextureView`
- * [PlayerView]. Keeps the still backdrop covering the view via [onVideoVisibleChanged] until
- * ExoPlayer fires `onRenderedFirstFrame`, then falls back silently on end, error, focus exit,
- * slide change, or lifecycle pause/stop.
+ * Pipelines stream resolution (after [HERO_TRAILER_DEBOUNCE_MS]) and silent ExoPlayer pre-buffering
+ * (`playWhenReady = false`, `volume = 0f`) in parallel with the [HERO_TRAILER_DWELL_MS] slide hold.
+ * Audio + video start crisply as soon as both the 3s dwell elapses and the player is ready with a
+ * verified audio track, cross-revealing via [onVideoVisibleChanged] on `onRenderedFirstFrame`.
  */
 @Composable
 fun HeroTrailer(
@@ -55,19 +60,30 @@ fun HeroTrailer(
     var attemptIndex by remember(videoKey, resetToken, armed) { mutableIntStateOf(0) }
     var resolved by remember(videoKey, resetToken, armed) { mutableStateOf<ResolvedTrailer?>(null) }
     var finished by remember(videoKey, resetToken, armed) { mutableStateOf(false) }
+    var dwellElapsed by remember(videoKey, resetToken, armed) { mutableStateOf(false) }
     val lifecycleResumed = rememberIsLifecycleResumed {
         resolved = null
+        dwellElapsed = false
         latestOnVisible(false)
     }
 
     val active = armed && lifecycleResumed && !finished && keys.isNotEmpty()
+    LaunchedEffect(active, videoKey, resetToken) {
+        dwellElapsed = false
+        if (!active) {
+            latestOnVisible(false)
+            return@LaunchedEffect
+        }
+        delay(HERO_TRAILER_DWELL_MS)
+        dwellElapsed = true
+    }
     LaunchedEffect(active, videoKey, resetToken, attemptIndex) {
         if (!active) {
             resolved = null
             latestOnVisible(false)
             return@LaunchedEffect
         }
-        if (attemptIndex == 0) delay(HERO_TRAILER_DELAY_MS)
+        if (attemptIndex == 0) delay(HERO_TRAILER_DEBOUNCE_MS)
         if (attemptIndex > keys.lastIndex) {
             resolved = null
             finished = true
@@ -81,12 +97,9 @@ fun HeroTrailer(
     val activeTrailer = resolved.takeIf { active } ?: return
     HeroTrailerPlayer(
         trailer = activeTrailer,
+        playbackAllowed = dwellElapsed && active,
         onFirstFrame = { latestOnVisible(true) },
-        onEnded = {
-            latestOnVisible(false)
-            resolved = null
-            finished = true
-        },
+        onEnded = { latestOnVisible(false); resolved = null; finished = true },
         onError = {
             YouTubeStreamResolver.evict(activeTrailer.videoId)
             latestOnVisible(false)
@@ -128,6 +141,7 @@ private fun rememberIsLifecycleResumed(onPausedOrStopped: () -> Unit): Boolean {
 @Composable
 private fun HeroTrailerPlayer(
     trailer: ResolvedTrailer,
+    playbackAllowed: Boolean,
     onFirstFrame: () -> Unit,
     onEnded: () -> Unit,
     onError: () -> Unit,
@@ -141,34 +155,78 @@ private fun HeroTrailerPlayer(
     val latestTeardown by rememberUpdatedState(onTeardown)
     val playerView = remember(trailer) { inflateTrailerPlayerView(context) } ?: return
     val exoPlayer = remember(trailer) { buildTrailerPlayer(context, trailer) } ?: return
+    var playerReady by remember(trailer) { mutableStateOf(false) }
+    var playbackStarted by remember(trailer) { mutableStateOf(false) }
+    var firstFrameRendered by remember(trailer) { mutableStateOf(false) }
 
-    DisposableEffect(trailer) {
-        val listener = object : Player.Listener {
-            override fun onRenderedFirstFrame() {
-                latestFirstFrame()
-            }
-
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == Player.STATE_ENDED) latestEnded()
-            }
-
-            override fun onPlayerError(error: PlaybackException) {
-                latestError()
-            }
+    LaunchedEffect(exoPlayer, playbackAllowed, playerReady) {
+        if (!playbackAllowed) {
+            exoPlayer.volume = 0f
+            exoPlayer.playWhenReady = false
+        } else if (playerReady && !playbackStarted) {
+            playbackStarted = true
+            exoPlayer.volume = 1f
+            exoPlayer.playWhenReady = true
+            if (firstFrameRendered) latestFirstFrame()
         }
+    }
+    DisposableEffect(trailer) {
+        val listener = createTrailerListener(
+            exoPlayer = exoPlayer,
+            onFirstFrame = {
+                firstFrameRendered = true
+                if (playbackStarted) latestFirstFrame()
+            },
+            onReady = { playerReady = true },
+            onEnded = { latestEnded() },
+            onError = { latestError() },
+        )
         exoPlayer.addListener(listener)
         playerView.player = exoPlayer
         exoPlayer.prepare()
         onDispose {
             latestTeardown()
-            exoPlayer.removeListener(listener)
-            playerView.player = null
-            runCatching { exoPlayer.stop() }
-            runCatching { exoPlayer.release() }
+            releaseTrailerPlayer(exoPlayer, playerView, listener)
         }
     }
     AndroidView(factory = { playerView }, modifier = modifier)
 }
+
+private fun createTrailerListener(
+    exoPlayer: ExoPlayer,
+    onFirstFrame: () -> Unit,
+    onReady: () -> Unit,
+    onEnded: () -> Unit,
+    onError: () -> Unit,
+): Player.Listener = object : Player.Listener {
+    override fun onRenderedFirstFrame() = onFirstFrame()
+
+    override fun onPlaybackStateChanged(playbackState: Int) {
+        when (playbackState) {
+            Player.STATE_READY -> if (hasSelectedAudioTrack(exoPlayer.currentTracks)) onReady() else onError()
+            Player.STATE_ENDED -> onEnded()
+            else -> Unit
+        }
+    }
+
+    override fun onPlayerError(error: PlaybackException) = onError()
+}
+
+private fun releaseTrailerPlayer(
+    exoPlayer: ExoPlayer,
+    playerView: PlayerView,
+    listener: Player.Listener,
+) {
+    exoPlayer.removeListener(listener)
+    playerView.player = null
+    runCatching { exoPlayer.volume = 0f }
+    runCatching { exoPlayer.playWhenReady = false }
+    runCatching { exoPlayer.stop() }
+    runCatching { exoPlayer.release() }
+}
+
+private fun hasSelectedAudioTrack(tracks: Tracks): Boolean =
+    tracks.groups.any { it.type == C.TRACK_TYPE_AUDIO && it.isSelected }
 
 private fun inflateTrailerPlayerView(context: Context): PlayerView? = runCatching {
     val view = LayoutInflater.from(context)
@@ -183,22 +241,35 @@ private fun inflateTrailerPlayerView(context: Context): PlayerView? = runCatchin
 
 private fun buildTrailerPlayer(context: Context, trailer: ResolvedTrailer): ExoPlayer? = runCatching {
     val dataSourceFactory = OkHttpDataSource.Factory(YouTubeStreamResolver.trailerHttpClient)
-    val mediaSource = buildTrailerMediaSource(dataSourceFactory, trailer)
-    ExoPlayer.Builder(context).build().apply {
-        volume = 1f
-        repeatMode = Player.REPEAT_MODE_OFF
-        playWhenReady = true
-        setMediaSource(mediaSource)
-    }
+    val mediaSource = buildTrailerMediaSource(dataSourceFactory, trailer) ?: return null
+    val audioAttributes = AudioAttributes.Builder()
+        .setUsage(C.USAGE_MEDIA)
+        .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
+        .build()
+    ExoPlayer.Builder(context)
+        .setAudioAttributes(audioAttributes, /* handleAudioFocus = */ true)
+        .build()
+        .apply {
+            trackSelectionParameters = trackSelectionParameters.buildUpon()
+                .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
+                .build()
+            volume = 0f
+            repeatMode = Player.REPEAT_MODE_OFF
+            playWhenReady = false
+            setMediaSource(mediaSource)
+        }
 }.getOrNull()
 
 private fun buildTrailerMediaSource(
     dataSourceFactory: OkHttpDataSource.Factory,
     trailer: ResolvedTrailer,
-): MediaSource {
+): MediaSource? {
     val progressiveFactory = ProgressiveMediaSource.Factory(dataSourceFactory)
     val videoSource = progressiveFactory.createMediaSource(MediaItem.fromUri(trailer.videoUrl))
-    val audioUrl = trailer.audioUrl ?: return videoSource
+    val audioUrl = trailer.audioUrl?.takeIf { it.isNotBlank() }
+    if (audioUrl == null) {
+        return if (trailer.isMuxed) videoSource else null
+    }
     val audioSource = progressiveFactory.createMediaSource(MediaItem.fromUri(audioUrl))
-    return MergingMediaSource(true, videoSource, audioSource)
+    return MergingMediaSource(true, true, videoSource, audioSource)
 }

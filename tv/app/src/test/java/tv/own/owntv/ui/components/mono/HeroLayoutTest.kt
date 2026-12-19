@@ -1,5 +1,6 @@
 package tv.own.owntv.ui.components.mono
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import kotlin.math.ceil
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -63,14 +64,19 @@ class HeroLayoutTest {
             assertTrue("$at: compact button above row", screen - layout.buttonsBottomCompact <= layout.rowTopCompact - spacing.xl.value + e)
         }
         val expandedText = heroTextHeight(lines, layout.expandedTitleLines, layout.expandedDescriptionLines)
-        val stackedButtons = lines.button * 2 + spacing.sm.value * 3
+        val stackedButtons = (lines.button + spacing.sm.value * 2) * 2 + spacing.sm.value
         assertTrue(
             "$at: expanded text under bar",
             screen - layout.textBottomExpanded - expandedText >= heroBarHeight(lines) + spacing.sm.value - e,
         )
-        assertEquals("$at: expanded text to buttons", spacing.ml.value, layout.textBottomExpanded - layout.buttonsBottomExpanded - stackedButtons, e)
+        assertEquals(
+            "$at: expanded text to buttons",
+            HERO_EXPANDED_TEXT_TO_BUTTONS_GAP.value,
+            layout.textBottomExpanded - layout.buttonsBottomExpanded - stackedButtons,
+            e,
+        )
         if (!layout.rowHiddenWhenExpanded) {
-            assertTrue("$at: expanded buttons to row title", screen - layout.buttonsBottomExpanded <= layout.rowTopExpanded - spacing.xxl.value + e)
+            assertTrue("$at: expanded buttons to row title", screen - layout.buttonsBottomExpanded <= layout.rowTopExpanded - spacing.xl.value + e)
         }
         assertTrue("$at: compact row top <= expanded", layout.rowTopCompact <= layout.rowTopExpanded + e)
     }
@@ -82,7 +88,7 @@ class HeroLayoutTest {
         val browseText = heroTextHeight(lines, layout.titleLines, layout.descriptionLines)
         assertTrue("$at: browse text top margin >= sm", layout.textTopBrowse >= spacing.sm.value - e)
         assertTrue("$at: browse text top margin <= safe vertical", layout.textTopBrowse <= spacing.tvSafeVertical.value + e)
-        val browseBottom = layout.textTopBrowse + browseText + spacing.sm.value + HERO_PROGRESS_HEIGHT.value + spacing.sm.value
+        val browseBottom = layout.textTopBrowse + browseText + HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_HEIGHT.value + spacing.sm.value
         assertTrue("$at: browse preview + progress above row", browseBottom <= layout.rowTopBrowse + e)
     }
 
@@ -104,13 +110,13 @@ class HeroLayoutTest {
             // Compact row sits cleanly in ~52–56% of viewport height (room under bar + peek of row 2).
             val compactFrac = layout.rowTopCompact / screen
             assertTrue("zoom $zoom compactFrac=$compactFrac", compactFrac in 0.52f..0.56f)
-            // Browse row sits cleanly in ~42–46% of viewport height so rows occupy ~54–58%.
+            // Browse row sits cleanly in ~45–49% of viewport height for preview breathing room and clean next-row peek.
             val browseFrac = layout.rowTopBrowse / screen
-            assertTrue("zoom $zoom browseFrac=$browseFrac", browseFrac in 0.42f..0.46f)
+            assertTrue("zoom $zoom browseFrac=$browseFrac", browseFrac in 0.45f..0.49f)
             assertEquals(spacing.tvSafeVertical.value, layout.textTopBrowse, 0.01f)
             val browsePreviewBottom = layout.textTopBrowse +
                 heroTextHeight(lines, layout.titleLines, layout.descriptionLines) +
-                spacing.sm.value + HERO_PROGRESS_HEIGHT.value
+                HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_HEIGHT.value
             assertTrue("zoom $zoom clear gap in browse", layout.rowTopBrowse - browsePreviewBottom >= spacing.lg.value)
         }
     }
@@ -164,6 +170,19 @@ class HeroLayoutTest {
                 )
             }
         }
+    }
+
+    @OptIn(ExperimentalFoundationApi::class)
+    @Test
+    fun startAlignedBringIntoViewAlignsToStartPaddingInLtrAndRtl() {
+        val ltr = StartAlignedBringIntoViewSpec(startPaddingPx = 96f, rtl = false)
+        assertEquals(0f, ltr.calculateScrollDistance(offset = 96f, size = 400f, containerSize = 1920f), 0.01f)
+        assertEquals(440f, ltr.calculateScrollDistance(offset = 536f, size = 400f, containerSize = 1920f), 0.01f)
+        assertEquals(-96f, ltr.calculateScrollDistance(offset = 0f, size = 400f, containerSize = 1920f), 0.01f)
+
+        val rtl = StartAlignedBringIntoViewSpec(startPaddingPx = 96f, rtl = true)
+        assertEquals(0f, rtl.calculateScrollDistance(offset = 1424f, size = 400f, containerSize = 1920f), 0.01f)
+        assertEquals(-440f, rtl.calculateScrollDistance(offset = 984f, size = 400f, containerSize = 1920f), 0.01f)
     }
 
     private fun layout(zoom: Int, font: Int) = heroLayout(screen(zoom), lines(zoom, font))

@@ -74,6 +74,8 @@ private const val TEXT_FADE_MS = 125
 private val TEXT_MAX_WIDTH = 440.dp
 private const val TEXT_SCREEN_FRACTION = 0.45f
 private val DARK_CINEMATIC_SCRIM = Color(0xFF06070A)
+private val HERO_PROGRESS_WIDTH = 200.dp
+private val BROWSE_LOGO_MAX_HEIGHT = 56.dp
 
 /**
  * How much of the page colour lies over the picture where text sits on it. `HeroScrimContrastTest` holds
@@ -109,10 +111,26 @@ data class HeroContent(
     val progress: Float? = null,
     /** Optional title logo art (shown in place of the text title when loaded). */
     val logo: Any? = null,
+    /** Portrait poster fallback when [backdrop] is unavailable (drawn TopCenter under the scrim). */
+    val posterFallback: Any? = null,
 )
 
-/** A backdrop, or the lack of one. */
-private data class Picture(val image: Any?)
+/** A backdrop (or poster fallback), or the lack of one. */
+private data class Picture(
+    val image: Any?,
+    val fallback: Any? = null,
+    val topCrop: Boolean = false,
+)
+
+private fun HeroContent.toPicture(): Picture {
+    val wide = backdrop?.takeUnless { (it as? String)?.isBlank() == true }
+    val poster = posterFallback?.takeUnless { (it as? String)?.isBlank() == true }
+    return if (wide != null) {
+        Picture(image = wide, fallback = poster, topCrop = false)
+    } else {
+        Picture(image = poster, fallback = null, topCrop = poster != null)
+    }
+}
 
 /**
  * The full screen behind a home page: a title's backdrop with, over it, the title's name, facts and
@@ -126,7 +144,7 @@ private data class Picture(val image: Any?)
 private class BackdropTransitionState(
     initial: HeroContent,
 ) {
-    var picture by mutableStateOf(Picture(initial.backdrop))
+    var picture by mutableStateOf(initial.toPicture())
     var incoming by mutableStateOf<Picture?>(null)
     var loaded by mutableStateOf<Picture?>(null)
     var words by mutableStateOf(initial)
@@ -141,7 +159,7 @@ private fun rememberBackdropTransition(content: HeroContent): BackdropTransition
     val pictureFade = ownTvTween<Float>(IMAGE_FADE_MS)
     val wordsFade = ownTvTween<Float>(TEXT_FADE_MS)
     LaunchedEffect(content) {
-        val next = Picture(content.backdrop)
+        val next = content.toPicture()
         if (next == state.picture) {
             state.incoming = null
         } else {
@@ -216,6 +234,7 @@ fun BackdropHero(
             titleLines = titleLines,
             descriptionLines = descriptionLines,
             logoMaxWidth = textWidth * 0.75f,
+            browseMode = textTop != null,
             progress = transition.words.progress.takeIf { showProgress },
             modifier = textAnchor.width(textWidth).then(fading),
         )
@@ -242,7 +261,12 @@ private fun StillBackdropLayers(
                         .background(background),
                 ) {
                     if (layer.image != null) {
-                        BackdropImage(layer.image) { onLoaded(layer) }
+                        BackdropImage(
+                            image = layer.image,
+                            topCrop = layer.topCrop,
+                            fallback = layer.fallback,
+                            onLoaded = { onLoaded(layer) },
+                        )
                     }
                 }
             }
@@ -278,6 +302,7 @@ private fun HeroText(
     titleLines: Int,
     descriptionLines: Int,
     logoMaxWidth: Dp,
+    browseMode: Boolean,
     progress: Float?,
     modifier: Modifier,
 ) {
@@ -285,38 +310,19 @@ private fun HeroText(
     val spacing = MonoThemeTokens.spacing
     val typography = MonoThemeTokens.typography
     var logoFailed by remember(content.logo) { mutableStateOf(false) }
-    val logoMaxHeight = with(LocalDensity.current) { typography.title.lineHeight.toDp() } * titleLines
-    val hasLogo = content.logo != null && (content.logo as? String)?.isBlank() != true && !logoFailed
+    val baseLogoHeight = with(LocalDensity.current) { typography.title.lineHeight.toDp() } * titleLines
+    val logoMaxHeight = if (browseMode) min(baseLogoHeight, BROWSE_LOGO_MAX_HEIGHT) else baseLogoHeight
     // Collapse whitespace/newlines so MonoText's FSI/PDI isolate covers the whole 2-line synopsis.
     val synopsis = remember(content.description) { collapseWhitespace(content.description) }
     Column(modifier, horizontalAlignment = Alignment.Start) {
-        if (hasLogo) {
-            Box(
-                modifier = Modifier.monoLogoContrastHalo(colors.onBackground),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                AsyncImage(
-                    model = content.logo,
-                    contentDescription = content.title,
-                    contentScale = ContentScale.Fit,
-                    alignment = Alignment.CenterStart,
-                    onError = { logoFailed = true },
-                    modifier = Modifier
-                        .widthIn(max = logoMaxWidth)
-                        .heightIn(max = logoMaxHeight),
-                )
-            }
-        } else {
-            // Default MonoText uses layout paragraph direction + FSI/PDI isolate, aligning Arabic
-            // and English titles to the UI start edge without triggering Android ellipsis clipping.
-            MonoText(
-                content.title,
-                modifier = Modifier.fillMaxWidth(),
-                style = typography.title,
-                maxLines = titleLines,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        HeroHeading(
+            title = content.title,
+            logo = content.logo.takeUnless { logoFailed },
+            titleLines = titleLines,
+            logoMaxWidth = logoMaxWidth,
+            logoMaxHeight = logoMaxHeight,
+            onLogoError = { logoFailed = true },
+        )
         Spacer(Modifier.height(spacing.sm))
         MetadataLine(content)
         if (descriptionLines > 0) {
@@ -332,9 +338,48 @@ private fun HeroText(
             )
         }
         if (progress != null) {
-            Spacer(Modifier.height(spacing.sm))
+            Spacer(Modifier.height(HERO_PROGRESS_TOP_GAP))
             HeroProgress(progress, Modifier)
         }
+    }
+}
+
+@Composable
+private fun HeroHeading(
+    title: String,
+    logo: Any?,
+    titleLines: Int,
+    logoMaxWidth: Dp,
+    logoMaxHeight: Dp,
+    onLogoError: () -> Unit,
+) {
+    val colors = MonoThemeTokens.colors
+    val typography = MonoThemeTokens.typography
+    val hasLogo = logo != null && (logo as? String)?.isBlank() != true
+    if (hasLogo) {
+        Box(
+            modifier = Modifier.monoLogoContrastHalo(colors.onBackground),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            AsyncImage(
+                model = logo,
+                contentDescription = title,
+                contentScale = ContentScale.Fit,
+                alignment = Alignment.CenterStart,
+                onError = { onLogoError() },
+                modifier = Modifier
+                    .widthIn(max = logoMaxWidth)
+                    .heightIn(max = logoMaxHeight),
+            )
+        }
+    } else {
+        MonoText(
+            title,
+            modifier = Modifier.fillMaxWidth(),
+            style = typography.title,
+            maxLines = titleLines,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -361,7 +406,7 @@ private fun HeroProgress(progress: Float, modifier: Modifier) {
     val colors = MonoThemeTokens.colors
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
-        modifier.width(240.dp).height(HERO_PROGRESS_HEIGHT).drawBehind {
+        modifier.width(HERO_PROGRESS_WIDTH).height(HERO_PROGRESS_HEIGHT).drawBehind {
             val radius = CornerRadius(size.height / 2f)
             drawRoundRect(colors.surfaceVariant, cornerRadius = radius)
             val done = size.width * progress.coerceIn(0f, 1f)
@@ -390,13 +435,21 @@ private fun MetadataLine(content: HeroContent) {
     }
 }
 
-/** The static backdrop image, decoded at screen size with no scrim baked in. */
+/** The static backdrop image (or TopCenter-cropped poster fallback), decoded at screen size. */
 @Composable
-private fun BackdropImage(image: Any, onLoaded: () -> Unit) {
+private fun BackdropImage(
+    image: Any,
+    topCrop: Boolean,
+    fallback: Any?,
+    onLoaded: () -> Unit,
+) {
     val context = LocalContext.current
-    val request = remember(image, context) {
+    var useFallback by remember(image, fallback) { mutableStateOf(false) }
+    val activeImage = if (useFallback && fallback != null) fallback else image
+    val activeTopCrop = topCrop || (useFallback && fallback != null)
+    val request = remember(activeImage, context) {
         ImageRequest.Builder(context)
-            .data(image)
+            .data(activeImage)
             .crossfade(false)
             .precision(Precision.EXACT)
             // Screen-sized pictures: only the ones on screen are kept.
@@ -407,8 +460,11 @@ private fun BackdropImage(image: Any, onLoaded: () -> Unit) {
         model = request,
         contentDescription = null,
         contentScale = ContentScale.Crop,
+        alignment = if (activeTopCrop) Alignment.TopCenter else Alignment.Center,
         onSuccess = { onLoaded() },
-        onError = { onLoaded() },
+        onError = {
+            if (!useFallback && fallback != null) useFallback = true else onLoaded()
+        },
         modifier = Modifier.fillMaxSize(),
     )
 }

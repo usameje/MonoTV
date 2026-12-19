@@ -69,6 +69,10 @@ internal fun trendingHeroContent(
         is TrendingHomeItem.Movie -> item.movie.backdropUrl
         is TrendingHomeItem.Series -> item.series.backdropUrl
     }
+    val providerPoster = when (item) {
+        is TrendingHomeItem.Movie -> item.movie.posterUrl
+        is TrendingHomeItem.Series -> item.series.posterUrl
+    }
     val duration = if (item is TrendingHomeItem.Movie) {
         item.movie.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) }
     } else null
@@ -88,6 +92,7 @@ internal fun trendingHeroContent(
             extras?.genres?.take(2)?.let(::addAll)
         },
         logo = extras?.logoUrl,
+        posterFallback = providerPoster?.takeIf { it.isNotBlank() },
     )
 }
 
@@ -121,6 +126,8 @@ internal fun movieHeroContent(
             panel?.genres?.take(2)?.let(::addAll)
         },
         logo = panel?.logoUrl ?: cached?.logoUrl,
+        posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
+            ?: movie.posterUrl?.takeIf { it.isNotBlank() },
     )
 }
 
@@ -144,6 +151,8 @@ internal fun seriesHeroContent(
         ratingSource = ratingSource,
         details = panel?.genres?.take(2).orEmpty(),
         logo = panel?.logoUrl ?: cached?.logoUrl,
+        posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
+            ?: series.posterUrl?.takeIf { it.isNotBlank() },
     )
 }
 
@@ -181,6 +190,8 @@ internal fun continueHeroContent(
         },
         progress = progress,
         logo = panel?.logoUrl ?: cached?.logoUrl,
+        posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
+            ?: item.posterUrl?.takeIf { it.isNotBlank() },
     )
 }
 

@@ -13,6 +13,8 @@ import tv.own.owntv.ui.shared.theme.MonoSpacing
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 internal val HERO_PROGRESS_HEIGHT = 4.dp
+internal val HERO_PROGRESS_TOP_GAP = 12.dp
+internal val HERO_EXPANDED_TEXT_TO_BUTTONS_GAP = 20.dp
 
 /**
  * Which of the hero's states owns the focus: the idle carousel (the top bar has focus), the hero's
@@ -99,8 +101,8 @@ private val LINES = listOf(2 to 2, 2 to 1, 2 to 0, 1 to 0)
 /** Compact hero row top target (~54% from top): first row + heading peek of second row. */
 private const val COMPACT_ROW_TOP_FRACTION = 0.54f
 
-/** Browse mode row top target (~43% from top): rows occupy ~57% so focused + next row show. */
-private const val BROWSE_ROW_TOP_FRACTION = 0.43f
+/** Browse mode row top target (~47% from top): breathing room above the row + clean next-row peek. */
+private const val BROWSE_ROW_TOP_FRACTION = 0.47f
 
 /** One state's lines: the tallest that keeps the bar, the text and the buttons above [rowTop]. */
 private fun linesThatFit(lines: HeroLines, rowTop: Float, gap: Float, buttonBlock: Float): Pair<Int, Int> =
@@ -123,7 +125,10 @@ internal fun heroLayout(screen: Float, lines: HeroLines): HeroLayout {
     val spacing = MonoSpacing()
     val sm = spacing.sm.value
     val button = lines.button + sm * 2
-    val stackedButtons = lines.button * 2 + sm * 3
+    // Two stacked PillButtons (each `lines.button + sm * 2`) separated by `sm`.
+    val stackedButtons = button * 2 + sm
+    val expandedTextGap = HERO_EXPANDED_TEXT_TO_BUTTONS_GAP.value
+    val expandedButtonsToRow = spacing.xl.value
     val rowBlock = focusedRowHeight(lines) + spacing.xl.value
     val rowTopExpanded = screen - rowBlock
     val compactBelowText = spacing.ml.value + button + spacing.xl.value
@@ -133,23 +138,23 @@ internal fun heroLayout(screen: Float, lines: HeroLines): HeroLayout {
     val rowTopCompact = rowTopExpanded - peek
     val compactTitle = if (idleText <= rowTopCompact) 2 else 1
     val rowHiddenWhenCompact = heroBarHeight(lines) + sm + heroTextHeight(lines, 1, 0) + compactBelowText > rowTopCompact
-    val expandedBelowText = spacing.ml.value + stackedButtons + spacing.xxl.value
+    val expandedBelowText = expandedTextGap + stackedButtons + expandedButtonsToRow
     val rowHiddenWhenExpanded = heroBarHeight(lines) + sm + heroTextHeight(lines, 1, 0) + expandedBelowText > rowTopExpanded
     val (expandedTitle, expandedDescription) = if (rowHiddenWhenExpanded) {
         LINES.last()
     } else {
-        linesThatFit(lines, rowTopExpanded, spacing.ml.value + spacing.xxl.value, stackedButtons)
+        linesThatFit(lines, rowTopExpanded, expandedTextGap + expandedButtonsToRow, stackedButtons)
     }
     val rowTopBrowse = min(screen * BROWSE_ROW_TOP_FRACTION, rowTopExpanded)
-    val browseUnderMin = sm + HERO_PROGRESS_HEIGHT.value + sm
-    val browseUnderPreferred = sm + HERO_PROGRESS_HEIGHT.value + spacing.lg.value
+    val browseUnderMin = HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_HEIGHT.value + sm
+    val browseUnderPreferred = HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_HEIGHT.value + spacing.lg.value
     val (browseTitle, browseDescription) = browseLinesThatFit(lines, rowTopBrowse, spacing.tvSafeVertical.value, browseUnderPreferred)
     val browseTextHeight = heroTextHeight(lines, browseTitle, browseDescription)
     val textTopBrowse = (rowTopBrowse - browseTextHeight - browseUnderMin)
         .coerceAtMost(spacing.tvSafeVertical.value)
         .coerceAtLeast(sm)
     val buttonsBottomCompact = if (rowHiddenWhenCompact) spacing.xl.value else rowBlock + peek + spacing.xl.value
-    val buttonsBottomExpanded = if (rowHiddenWhenExpanded) spacing.xl.value else rowBlock + spacing.xxl.value
+    val buttonsBottomExpanded = if (rowHiddenWhenExpanded) spacing.xl.value else rowBlock + expandedButtonsToRow
     return HeroLayout(
         rowTopCompact = rowTopCompact,
         rowTopExpanded = rowTopExpanded,
@@ -164,7 +169,7 @@ internal fun heroLayout(screen: Float, lines: HeroLines): HeroLayout {
         buttonsBottomCompact = buttonsBottomCompact,
         textBottomCompact = buttonsBottomCompact + button + spacing.ml.value,
         buttonsBottomExpanded = buttonsBottomExpanded,
-        textBottomExpanded = buttonsBottomExpanded + stackedButtons + spacing.ml.value,
+        textBottomExpanded = buttonsBottomExpanded + stackedButtons + expandedTextGap,
         textTopBrowse = textTopBrowse,
         rowHiddenWhenCompact = rowHiddenWhenCompact,
         rowHiddenWhenExpanded = rowHiddenWhenExpanded,

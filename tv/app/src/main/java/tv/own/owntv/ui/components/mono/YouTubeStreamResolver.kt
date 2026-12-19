@@ -48,6 +48,7 @@ internal data class ResolvedTrailer(
     val videoId: String,
     val videoUrl: String,
     val audioUrl: String?,
+    val isMuxed: Boolean = audioUrl == null,
 )
 
 /** Thread-safe LRU cache with TTL expiry and explicit eviction on playback/HTTP errors. */
@@ -90,10 +91,11 @@ internal class TrailerStreamCache(
 }
 
 /**
- * Picks TV-safe trailer streams <= 1080p:
- * 1. H.264/AVC (`avc1`/`mp4`) video-only + `m4a` (`mp4a`) audio (fallback to best audio).
- * 2. VP9 (`vp9`/`vp09`) video-only + `m4a`/best audio (strictly excluding AV1).
+ * Picks TV-safe trailer streams <= 1080p with guaranteed audio:
+ * 1. H.264/AVC (`avc1`/`mp4`) video-only + best audio (`m4a` -> `webm`/`opus` -> any non-blank audio).
+ * 2. VP9 (`vp9`/`vp09`) video-only + best audio (strictly excluding AV1).
  * 3. Muxed stream <= 1080p (preferring H.264/`mp4`, strictly excluding AV1).
+ * Video-only streams are NEVER returned without a valid audio stream.
  */
 internal fun selectBestTrailerStreams(
     videoId: String,
@@ -105,14 +107,14 @@ internal fun selectBestTrailerStreams(
     val bestAudio = selectBestAudio(audio)
     if (bestAudio != null) {
         val avc = safeVideoOnly.filter(::isH264).maxWithOrNull(VIDEO_QUALITY_ORDER)
-        if (avc != null) return ResolvedTrailer(videoId, avc.url, bestAudio.url)
+        if (avc != null) return ResolvedTrailer(videoId, avc.url, bestAudio.url, isMuxed = false)
         val vp9 = safeVideoOnly.filter(::isVp9).maxWithOrNull(VIDEO_QUALITY_ORDER)
-        if (vp9 != null) return ResolvedTrailer(videoId, vp9.url, bestAudio.url)
+        if (vp9 != null) return ResolvedTrailer(videoId, vp9.url, bestAudio.url, isMuxed = false)
     }
     val safeMuxed = muxed.filter(::isPlayableTvVideo)
     val muxedBest = safeMuxed.filter(::isH264).maxWithOrNull(VIDEO_QUALITY_ORDER)
         ?: safeMuxed.maxWithOrNull(VIDEO_QUALITY_ORDER)
-    return muxedBest?.let { ResolvedTrailer(videoId, it.url, audioUrl = null) }
+    return muxedBest?.let { ResolvedTrailer(videoId, it.url, audioUrl = null, isMuxed = true) }
 }
 
 private fun isPlayableTvVideo(candidate: VideoCandidate): Boolean {
@@ -139,12 +141,20 @@ private fun isVp9(candidate: VideoCandidate): Boolean {
 
 private fun isM4aAudio(candidate: AudioCandidate): Boolean {
     val codec = candidate.codec?.lowercase().orEmpty()
-    return codec.contains("mp4a") || candidate.formatSuffix.equals("m4a", ignoreCase = true)
+    return codec.contains("mp4a") || codec.contains("aac") ||
+        candidate.formatSuffix.equals("m4a", ignoreCase = true)
+}
+
+private fun isWebmOpusAudio(candidate: AudioCandidate): Boolean {
+    val codec = candidate.codec?.lowercase().orEmpty()
+    val suffix = candidate.formatSuffix?.lowercase().orEmpty()
+    return codec.contains("opus") || suffix == "webm" || suffix == "weba"
 }
 
 private fun selectBestAudio(audio: List<AudioCandidate>): AudioCandidate? {
     val usable = audio.filter { it.url.isNotBlank() }
     return usable.filter(::isM4aAudio).maxByOrNull { it.averageBitrate }
+        ?: usable.filter(::isWebmOpusAudio).maxByOrNull { it.averageBitrate }
         ?: usable.maxByOrNull { it.averageBitrate }
 }
 
@@ -197,9 +207,9 @@ internal object YouTubeStreamResolver {
                     val info = StreamInfo.getInfo(ServiceList.YouTube, "$YOUTUBE_WATCH_PREFIX$cleanId")
                     val resolved = selectBestTrailerStreams(
                         videoId = cleanId,
-                        videoOnly = info.videoOnlyStreams.mapNotNull(::toVideoCandidate),
+                        videoOnly = info.videoOnlyStreams.mapNotNull { toVideoCandidate(it, requireMuxed = false) },
                         audio = info.audioStreams.mapNotNull(::toAudioCandidate),
-                        muxed = info.videoStreams.mapNotNull(::toVideoCandidate),
+                        muxed = info.videoStreams.mapNotNull { toVideoCandidate(it, requireMuxed = true) },
                     )
                     resolved?.also(cache::put)
                 } catch (e: CancellationException) {
@@ -221,8 +231,9 @@ internal object YouTubeStreamResolver {
         }
     }
 
-    private fun toVideoCandidate(stream: VideoStream): VideoCandidate? {
+    private fun toVideoCandidate(stream: VideoStream, requireMuxed: Boolean): VideoCandidate? {
         if (!stream.isUrl) return null
+        if (requireMuxed && stream.isVideoOnly) return null
         val url = stream.content.orEmpty()
         if (url.isBlank()) return null
         return VideoCandidate(

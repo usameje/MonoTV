@@ -62,10 +62,13 @@ internal fun ContinueWatchingRow(
         }
         val progress = if (item.durationMs > 0L) (item.positionMs.toFloat() / item.durationMs).coerceIn(0f, 1f) else null
         val heroContent = continueHeroContent(item, cachedArtwork, panelMeta)
+        val fallbackPoster = (pic as? CardPicture.Poster)?.url
+            ?: panelMeta[metaKey]?.posterUrl?.takeIf { it.isNotBlank() }
+            ?: item.posterUrl?.takeIf { it.isNotBlank() }
         LandscapeCard(
             title = forYouDisplayTitle(panelMeta[metaKey]?.title, null, rawTitle),
             image = (pic as? CardPicture.Wide)?.url,
-            poster = (pic as? CardPicture.Poster)?.url,
+            poster = fallbackPoster,
             progress = progress,
             onClick = {
                 when (item.kind) {
