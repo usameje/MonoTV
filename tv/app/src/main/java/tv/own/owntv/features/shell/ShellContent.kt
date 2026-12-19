@@ -253,6 +253,8 @@ internal fun ShellContent(
     topTabsMore: tv.own.owntv.features.more.TopTabsMore? = null,
     /** Top-tab host when rendered inside [MonoShell]; null under the dock. */
     monoHome: tv.own.owntv.features.shell.mono.MonoHomeHost? = null,
+    /** Unified Live TV + EPG host when rendered inside [MonoShell]; null under legacy [OwnTVShell]. */
+    monoLive: tv.own.owntv.features.live.mono.MonoLiveHost? = null,
     /** A full-bleed details page sits over this screen: the hero's trailer must not run under it. */
     detailsFullBleed: Boolean = false,
     openedMovie: MovieEntity? = null,
@@ -381,6 +383,21 @@ internal fun ShellContent(
                 focusOnOpen = searchTakesFocus,
                 onEntryHook = { searchEntry = it },
                 modifier = Modifier.fillMaxSize(),
+            )
+
+            (selectedSection == MainSection.LIVE_TV || selectedSection == MainSection.EPG) && monoLive != null -> tv.own.owntv.features.live.mono.MonoLiveScreen(
+                monoLive = monoLive,
+                previewEnabled = playerMode == PlayerMode.NONE,
+                restoreFocus = restoreFocus,
+                onRestored = { restoreFocus = false },
+                onPlayChannel = guidePlayChannel,
+                onPlayCatchup = guidePlayCatchup,
+                onOpenFullscreen = { openFullscreen(MainSection.LIVE_TV) },
+                onEntryHook = { guideEntry = it },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .onFocusChanged { if (it.hasFocus) onContentFocused() }
+                    .focusGroup(),
             )
 
             selectedSection == MainSection.LIVE_TV && liveView == tv.own.owntv.core.settings.SettingsRepository.LiveView.GUIDE -> EpgScreen(

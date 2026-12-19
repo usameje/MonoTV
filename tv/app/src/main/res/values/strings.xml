@@ -36,4 +36,13 @@
     <string name="settings_mono_theme_amber">Amber</string>
     <string name="settings_mono_theme_rose">Rose</string>
     <string name="settings_search_keywords_mono_theme">mono theme palette midnight graphite violet emerald amber rose banner icon</string>
+
+    <!-- Live TV & EPG (Mono) -->
+    <string name="live_hold_ok_hint">Hold OK for options</string>
+    <string name="live_minutes_left">%1$d min left</string>
+    <string name="live_filter_channels">Filter channels…</string>
+    <string name="live_clear_filter">Clear filter</string>
+    <string name="live_day_picker_title">Jump to day</string>
+    <string name="live_sort_channels_title">Sort channels</string>
+    <string name="live_future_programme_title">Upcoming program</string>
 </resources>

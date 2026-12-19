@@ -358,7 +358,8 @@ internal fun MonoShell(
             ) {
                 if (isOffline) OfflineBanner()
                 val extra = extraPage
-                val barInsideScreen = selectedSection == MainSection.HOME && extra == null
+                val isMonoLive = (selectedSection == MainSection.LIVE_TV || selectedSection == MainSection.EPG) && extra == null
+                val barInsideScreen = (selectedSection == MainSection.HOME && extra == null) || isMonoLive
                 val hideTopBar = barInsideScreen || detailsFullBleed
                 val topBarContent: @Composable () -> Unit = {
                     MonoTopBar(
@@ -538,6 +539,16 @@ internal fun MonoShell(
                                                 onFocusBar = { selectAndFocusBar(MainSection.HOME) },
                                                 activeProfileId = activeProfileId,
                                                 activePlaylistId = activePlaylistId,
+                                            )
+                                        } else {
+                                            null
+                                        },
+                                        monoLive = if (isMonoLive) {
+                                            tv.own.owntv.features.live.mono.MonoLiveHost(
+                                                topBar = topBarContent,
+                                                onFocusBar = focusBar,
+                                                hasMultiplePlaylists = playlists.size > 1,
+                                                onOpenPlaylistPicker = host::openPlaylistPicker,
                                             )
                                         } else {
                                             null
