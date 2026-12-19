@@ -75,6 +75,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -112,6 +113,7 @@ import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.core.theme.UiZoom
 import kotlin.math.roundToInt
 import java.io.File
+import java.util.Date
 import java.util.Locale
 import tv.own.owntv.ui.theme.labelRes
 import tv.own.owntv.ui.theme.primary
@@ -139,6 +141,48 @@ private fun epgShiftLabel(minutes: Int): String {
             number.format(remainder),
         )
     }
+}
+
+@Composable
+private fun imdbRatingsRefreshDescription(state: tv.own.owntv.features.settings.ImdbRatingsRefreshUiState): String {
+    val info = state.workInfo
+    return when {
+        state.requested -> stringResource(R.string.settings_imdb_ratings_updating)
+        info?.state == androidx.work.WorkInfo.State.ENQUEUED ||
+            info?.state == androidx.work.WorkInfo.State.BLOCKED ->
+            stringResource(R.string.settings_imdb_ratings_waiting)
+        info?.state == androidx.work.WorkInfo.State.RUNNING -> {
+            when (info.progress.getString(tv.own.owntv.core.metadata.ImdbRatingsWorker.KEY_STAGE)) {
+                tv.own.owntv.core.metadata.ImdbRatingsWorker.STAGE_IMPORTING ->
+                    stringResource(
+                        R.string.settings_imdb_ratings_importing,
+                        info.progress.getLong(tv.own.owntv.core.metadata.ImdbRatingsWorker.KEY_IMPORTED_COUNT, 0L)
+                            .toString().westernDigits(),
+                    )
+                else -> stringResource(R.string.settings_imdb_ratings_downloading)
+            }
+        }
+        info?.state == androidx.work.WorkInfo.State.SUCCEEDED -> {
+            val count = info.outputData.getLong(tv.own.owntv.core.metadata.ImdbRatingsWorker.KEY_RATING_COUNT, -1L)
+            val completedAt = info.outputData.getLong(tv.own.owntv.core.metadata.ImdbRatingsWorker.KEY_COMPLETED_AT, 0L)
+            if (count < 0L || completedAt <= 0L) {
+                stringResource(R.string.settings_imdb_ratings_refresh_description)
+            } else {
+                val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0] ?: Locale.US
+                val time = java.text.DateFormat.getDateTimeInstance(
+                    java.text.DateFormat.SHORT,
+                    java.text.DateFormat.SHORT,
+                    locale,
+                ).format(Date(completedAt)).westernDigits()
+                stringResource(R.string.settings_imdb_ratings_updated, count.toString().westernDigits(), time)
+            }
+        }
+        info?.state == androidx.work.WorkInfo.State.FAILED ->
+            stringResource(R.string.settings_imdb_ratings_failed)
+        info?.state == androidx.work.WorkInfo.State.CANCELLED ->
+            stringResource(R.string.settings_imdb_ratings_cancelled)
+        else -> stringResource(R.string.settings_imdb_ratings_refresh_description)
+    }.westernDigits()
 }
 
 /**
@@ -340,6 +384,14 @@ private fun SettingsScreenBody(
         }
     }
     val settingsVm: SettingsViewModel = koinViewModel()
+    val imdbRefreshState by settingsVm.imdbRatingsRefresh.collectAsStateWithLifecycle()
+    val imdbRefreshDescription = imdbRatingsRefreshDescription(imdbRefreshState)
+    val imdbRefreshActive = imdbRefreshState.requested ||
+        imdbRefreshState.workInfo?.state in setOf(
+            androidx.work.WorkInfo.State.ENQUEUED,
+            androidx.work.WorkInfo.State.RUNNING,
+            androidx.work.WorkInfo.State.BLOCKED,
+        )
     val monoTheme = LocalMonoThemeId.current
     val audioSettings = org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
     val audioSettingsScope = rememberCoroutineScope()
@@ -794,7 +846,9 @@ private fun SettingsScreenBody(
         RootRow(
             "imdb_ratings_refresh", TileTone.PRIMARY, OwnTVIcon.REFRESH,
             title = stringResource(R.string.settings_imdb_ratings_refresh),
-            desc = stringResource(R.string.settings_imdb_ratings_refresh_description),
+            desc = imdbRefreshDescription,
+            descTextDirection = TextDirection.Content,
+            enabled = !imdbRefreshActive,
             onClick = { settingsVm.refreshImdbRatings() },
         ),
         RootRow(
@@ -1102,7 +1156,7 @@ private fun SettingsScreenBody(
             SettingsSearchEntry(
                 stringResource(R.string.settings_group_content_metadata),
                 stringResource(R.string.settings_imdb_ratings_refresh),
-                stringResource(R.string.settings_imdb_ratings_refresh_description),
+                imdbRefreshDescription,
                 OwnTVIcon.REFRESH,
                 TileTone.PRIMARY,
             ) { settingsVm.refreshImdbRatings() },
@@ -2614,6 +2668,8 @@ internal data class RootRow(
     /** ◀ ▶ on a stepper or segmented value. */
     val onStep: ((Int) -> Unit)? = null,
     val onClick: () -> Unit,
+    val descTextDirection: TextDirection? = null,
+    val enabled: Boolean = true,
 ) : RootItem {
     /**
      * Honest chevrons: the arrow promises another screen, so only the rows that open one carry it.
@@ -2690,6 +2746,8 @@ private fun RootRowStage(
         icon = item.icon,
         title = words.title,
         desc = words.line,
+        descTextDirection = item.descTextDirection,
+        enabled = item.enabled,
         value = value,
         onClick = extra?.onClick ?: item.onClick,
         onLongClick = onLongClick,

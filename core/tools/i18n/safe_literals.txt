@@ -1459,6 +1459,7 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	AND logoPath IS NULL
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	AND streamId IN (:streamIds)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	AND updatedAt < :olderThan ORDER BY updatedAt, sourceId, contentType, streamId LIMIT :limit
+4	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	CASE WHEN :contentType = 'MOVIE' THEN 'movie' ELSE 'tv' END
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	DELETE FROM imdb_ratings
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	DELETE FROM imdb_ratings_staging
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	DELETE FROM media_external_ids WHERE sourceId = :sourceId AND contentType = :contentType
@@ -1468,8 +1469,13 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	DELETE FROM metadata_match WHERE localKey = :localKey
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	DELETE FROM metadata_match WHERE tmdbId IS NULL
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	DELETE FROM metadata_match WHERE updatedAt < :cutoff
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	FROM media_external_ids x INNER JOIN imdb_ratings r ON r.imdbId = x.imdbId
+2	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	FROM media_external_ids x
+2	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	FROM metadata_match m
+2	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	INNER JOIN imdb_ratings r ON r.imdbId = CAST(SUBSTR(c.imdbId, 3) AS INTEGER)
+2	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	INNER JOIN imdb_ratings r ON r.imdbId = COALESCE(x.imdbId, CAST(SUBSTR(c.imdbId, 3) AS INTEGER))
+2	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	INNER JOIN metadata_cache c ON c.tmdbId = m.tmdbId AND c.type =
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	INSERT INTO imdb_ratings (imdbId, ratingX10, votes)
+2	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	LEFT JOIN metadata_cache c ON c.tmdbId = x.tmdbId AND c.type =
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	SELECT * FROM imdb_ratings WHERE imdbId IN (:ids)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	SELECT * FROM media_external_ids
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	SELECT * FROM media_external_ids WHERE tmdbId IS NOT NULL AND imdbId IS NULL
@@ -1478,13 +1484,16 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	SELECT * FROM metadata_match WHERE localKey = :localKey LIMIT 1
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	SELECT * FROM metadata_match WHERE localKey IN (:keys)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	SELECT imdbId, ratingX10, votes FROM imdb_ratings_staging
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	SELECT x.streamId AS streamId, r.ratingX10 AS ratingX10
+2	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	SELECT m.localKey AS streamId, r.ratingX10 AS ratingX10
+2	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	SELECT x.streamId AS streamId, r.ratingX10 AS ratingX10
+2	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	UNION
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	UPDATE media_external_ids SET imdbId = :imdbId, updatedAt = :updatedAt
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	UPDATE media_external_ids SET updatedAt = :updatedAt
+2	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	WHERE m.localKey IN (:streamIds) AND m.tmdbId IS NOT NULL
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	WHERE sourceId = :sourceId AND contentType = :contentType AND streamId = :streamId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	WHERE sourceId = :sourceId AND contentType = :contentType AND streamId IN (:streamIds)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	WHERE type IN ('movie', 'tv')
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	WHERE x.sourceId = :sourceId AND x.contentType = :contentType AND x.streamId IN (:streamIds)
+2	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	WHERE x.sourceId = :sourceId AND x.contentType = :contentType AND x.streamId IN (:streamIds)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	(SELECT rowid FROM movies_fts WHERE movies_fts MATCH :ftsQuery)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	AND (categoryId IS NULL OR categoryId NOT IN (:excludedCategoryIds))
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	AND (matchKey LIKE :key || '%' OR matchKey LIKE '% ' || :key || '%') ORDER BY nameKey ASC, name ASC LIMIT :limit
@@ -3051,10 +3060,17 @@
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/ImdbRatingsParser.kt	tconst averageRating numVotes
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/ImdbRatingsParser.kt	tt
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/ImdbRatingsScheduler.kt	${ImdbRatingsWorker.WORK_NAME}-manual
-1	log	core/src/main/java/tv/own/owntv/core/metadata/ImdbRatingsWorker.kt	IMDb ratings refresh failed; retrying
+1	log	core/src/main/java/tv/own/owntv/core/metadata/ImdbRatingsWorker.kt	IMDb ratings refresh failed
 1	log	core/src/main/java/tv/own/owntv/core/metadata/ImdbRatingsWorker.kt	IMDb ratings refreshed rows=$count
 1	log	core/src/main/java/tv/own/owntv/core/metadata/ImdbRatingsWorker.kt	ImdbRatingsWorker
+1	json	core/src/main/java/tv/own/owntv/core/metadata/ImdbRatingsWorker.kt	completedAt
+1	json	core/src/main/java/tv/own/owntv/core/metadata/ImdbRatingsWorker.kt	downloading
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/ImdbRatingsWorker.kt	imdb-ratings-refresh
+1	json	core/src/main/java/tv/own/owntv/core/metadata/ImdbRatingsWorker.kt	importedCount
+1	json	core/src/main/java/tv/own/owntv/core/metadata/ImdbRatingsWorker.kt	importing
+1	json	core/src/main/java/tv/own/owntv/core/metadata/ImdbRatingsWorker.kt	manualRefresh
+1	json	core/src/main/java/tv/own/owntv/core/metadata/ImdbRatingsWorker.kt	ratingCount
+1	json	core/src/main/java/tv/own/owntv/core/metadata/ImdbRatingsWorker.kt	stage
 3	url	core/src/main/java/tv/own/owntv/core/metadata/MetadataImages.kt	${TmdbProvider.IMAGE_BASE}/$size${it.ensureLeadingSlash()}
 1	url	core/src/main/java/tv/own/owntv/core/metadata/MetadataImages.kt	/
 1	url	core/src/main/java/tv/own/owntv/core/metadata/MetadataImages.kt	/$this

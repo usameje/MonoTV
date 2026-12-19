@@ -31,6 +31,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.collect
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
@@ -183,7 +184,9 @@ private fun rememberMovieDetailsState(movie: MovieEntity, vm: MovieViewModel): M
     val resumable = canResume(posMs, durMs, completed)
     val similarReader = koinInject<SimilarMoviesReader>()
     var similar by remember(movie.id) { mutableStateOf<List<SimilarMovieItem>>(emptyList()) }
-    LaunchedEffect(movie.id, resolved.genres) { similar = similarReader.load(movie, resolved.genres) }
+    LaunchedEffect(movie.id, resolved.genres) {
+        similarReader.observe(movie, resolved.genres).collect { similar = it }
+    }
     return MovieDetailsState(
         resolved = resolved, meta = meta, metadataMode = metadataMode, categoryName = categoryName,
         posMs = posMs, completed = completed, resumable = resumable,

@@ -4,9 +4,12 @@ import android.content.Context
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import androidx.work.workDataOf
+import kotlinx.coroutines.flow.Flow
 import java.util.concurrent.TimeUnit
 
 class ImdbRatingsScheduler(context: Context) {
@@ -35,7 +38,8 @@ class ImdbRatingsScheduler(context: Context) {
 
     fun enqueueManualRefresh() {
         val request = OneTimeWorkRequestBuilder<ImdbRatingsWorker>()
-            .setConstraints(unmeteredConstraints())
+            .setInputData(workDataOf(ImdbRatingsWorker.KEY_MANUAL_REFRESH to true))
+            .setConstraints(connectedConstraints())
             .addTag(ImdbRatingsWorker.WORK_NAME)
             .build()
         WorkManager.getInstance(appContext).enqueueUniqueWork(
@@ -45,12 +49,19 @@ class ImdbRatingsScheduler(context: Context) {
         )
     }
 
+    fun observeManualRefresh(): Flow<List<androidx.work.WorkInfo>> =
+        WorkManager.getInstance(appContext).getWorkInfosForUniqueWorkFlow(MANUAL_WORK_NAME)
+
     private fun unmeteredConstraints() = Constraints.Builder()
-        .setRequiredNetworkType(androidx.work.NetworkType.UNMETERED)
+        .setRequiredNetworkType(NetworkType.UNMETERED)
+        .build()
+
+    private fun connectedConstraints() = Constraints.Builder()
+        .setRequiredNetworkType(NetworkType.CONNECTED)
         .build()
 
     companion object {
         const val REFRESH_INTERVAL_DAYS = 14L
-        private const val MANUAL_WORK_NAME = "${ImdbRatingsWorker.WORK_NAME}-manual"
+        const val MANUAL_WORK_NAME = "${ImdbRatingsWorker.WORK_NAME}-manual"
     }
 }

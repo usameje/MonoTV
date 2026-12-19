@@ -38,6 +38,12 @@ class ProviderTmdbIdResolverTest {
             contentType: String,
             streamIds: List<String>,
         ): List<MediaImdbRatingProjection> = emptyList()
+        override fun observeImdbRatingsForStreams(
+            sourceId: Long,
+            contentType: String,
+            streamIds: List<String>,
+        ): kotlinx.coroutines.flow.Flow<List<MediaImdbRatingProjection>> =
+            kotlinx.coroutines.flow.flowOf(emptyList())
         override suspend fun insertImdbRatingBatch(rows: List<ImdbRatingStagingEntity>) = Unit
         override suspend fun clearImdbRatingStaging() = Unit
         override suspend fun clearImdbRatings() = Unit

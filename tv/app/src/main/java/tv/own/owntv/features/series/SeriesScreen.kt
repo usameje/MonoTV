@@ -242,6 +242,12 @@ private fun SeriesGrid(
     val context = androidx.compose.ui.platform.LocalContext.current
     val toast = rememberInAppToast()
     val series = vm.series.collectAsLazyPagingItems()
+    val loadedSeries = series.itemSnapshotList.items
+    val loadedSeriesKeys = loadedSeries.map {
+        it.id to (it.remoteId?.takeIf(String::isNotBlank) ?: tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(it))
+    }
+    val localImdbRatings by remember(loadedSeriesKeys) { vm.observeLocalImdbRatings(loadedSeries) }
+        .collectAsStateWithLifecycle(emptyMap())
     val moveState by vm.moveState.collectAsStateWithLifecycle()
     val categoryMoveState by vm.categoryMoveState.collectAsStateWithLifecycle()
     var contextCategory by remember { mutableStateOf<LiveRailItem?>(null) }
@@ -480,8 +486,11 @@ private fun SeriesGrid(
     // the posters and the details card (Poster panel 0% = no card); Cinematic = the sheet and the hero height.
     val panelShares = rememberPanelShares(PanelSection.SERIES, settingsVm)
     val cinematicSheetPct by settingsVm.cinematicSheetWidth(PanelSection.SERIES).collectAsStateWithLifecycle()
-    val selectedMeta = selectedSeriesMeta?.takeIf { it.seriesId == selectedSeries?.id }?.cache
-    val titleInfo = selectedSeries?.takeUnless { selectedItem?.sealed == true || series.itemCount == 0 }?.let { seriesTitleInfo(it, selectedMeta, metadataMode.tmdbWins) }
+    val selectedSeriesMetaForTitle = selectedSeriesMeta?.takeIf { it.seriesId == selectedSeries?.id }
+    val selectedMeta = selectedSeriesMetaForTitle?.cache
+    val titleInfo = selectedSeries?.takeUnless { selectedItem?.sealed == true || series.itemCount == 0 }?.let {
+        seriesTitleInfo(it, selectedMeta, metadataMode.tmdbWins, selectedSeriesMetaForTitle?.localImdbRating)
+    }
     val (categoryEntries, groupsHeading) = vodCategoryEntries(railItems, railCounts, playlistMarks, series = true)
     val headerLabel = if (selectedItem?.key is LiveKey.Folder || selectedItem?.key is LiveKey.Custom) ProviderTags.parse(selectedLabel).name else selectedLabel
 
@@ -670,7 +679,7 @@ private fun SeriesGrid(
                                     val show = series[index] ?: return@items
                                     StagePoster(
                                         title = show.name,
-                                        rating = show.rating?.takeIf { it > 0 }?.let(::vodRating),
+                                        rating = (localImdbRatings[show.id] ?: show.rating)?.takeIf { it > 0 }?.let(::vodRating),
                                         width = 196.mpx, height = 294.mpx,
                                         progress = seriesProgress[show.id],
                                         onClick = { onOpenAt(index); vm.openSeries(show) },
@@ -788,7 +797,7 @@ private fun SeriesGrid(
                                 val show = series[index] ?: return@items
                                 VodListRow(
                                     title = show.name,
-                                    line = vodLine(show.year, show.rating, null),
+                                    line = vodLine(show.year, localImdbRatings[show.id] ?: show.rating, null),
                                     posterUrl = posterOf(show),
                                     placeholder = OwnTVIcon.SERIES,
                                     progress = seriesProgress[show.id],
@@ -838,7 +847,7 @@ private fun SeriesGrid(
                                 val show = series[index] ?: return@items
                                 StagePoster(
                                     title = show.name,
-                                    rating = show.rating?.takeIf { it > 0 }?.let(::vodRating),
+                                    rating = (localImdbRatings[show.id] ?: show.rating)?.takeIf { it > 0 }?.let(::vodRating),
                                     width = posterW, height = posterW * 1.5f,
                                     compact = true,
                                     progress = seriesProgress[show.id],
@@ -1196,6 +1205,7 @@ internal fun seriesTitleInfo(
     series: tv.own.owntv.core.database.entity.SeriesEntity,
     meta: tv.own.owntv.core.database.entity.MetadataCacheEntity?,
     tmdbWins: Boolean,
+    localImdbRating: Double? = null,
 ): VodTitleInfo {
     val providerPlot = series.plot?.takeIf { it.isNotBlank() }
     val providerPoster = series.posterUrl?.takeIf { it.isNotBlank() }
@@ -1209,7 +1219,8 @@ internal fun seriesTitleInfo(
         year = if (tmdbWins) meta?.year ?: series.year else series.year ?: meta?.year,
         genres = jsonStringList(meta?.genresJson),
         runtimeSecs = null,
-        rating = if (tmdbWins) meta?.rating?.takeIf { it > 0 } ?: series.rating?.takeIf { it > 0 }
+        rating = localImdbRating?.takeIf { it > 0.0 && it.isFinite() }
+            ?: if (tmdbWins) meta?.rating?.takeIf { it > 0 } ?: series.rating?.takeIf { it > 0 }
             else series.rating?.takeIf { it > 0 } ?: meta?.rating?.takeIf { it > 0 },
         tags = cinematicQualityBadges(series.qualityRank, series.advertisedCapabilities),
         plot = if (tmdbWins) meta?.overview ?: providerPlot else providerPlot ?: meta?.overview,

@@ -152,6 +152,13 @@ fun LibraryScreen(
     }
 
     val items = (if (movies) vm.movies else vm.series).collectAsLazyPagingItems()
+    val loadedItems = items.itemSnapshotList.items
+    val localImdbRatings by remember(loadedItems, tab) {
+        vm.observeLocalImdbRatings(
+            loadedItems,
+            if (movies) tv.own.owntv.core.model.MediaType.MOVIE else tv.own.owntv.core.model.MediaType.SERIES,
+        )
+    }.collectAsStateWithLifecycle(emptyMap())
 
     val gridState = rememberLazyGridState()
     val listState = rememberLazyListState()
@@ -282,15 +289,16 @@ fun LibraryScreen(
             ) {
                 items(count = items.itemCount, key = items.itemKey { it.id }) { index ->
                     items[index]?.let { item ->
+                        val displayItem = item.copy(rating = localImdbRatings[item.id] ?: item.rating)
                         VodListRow(
-                            item = item,
+                            item = displayItem,
                             seasons = seasonCounts[item.id]?.takeIf { !movies && it > 0 },
                             progress = progressOf(item.id),
                             watched = item.id in watched,
                             mark = marks[item.sourceId],
                             selected = item.id == lastOpened,
-                            onClick = { open(item) },
-                            onLongClick = { menuFor = item },
+                            onClick = { open(displayItem) },
+                            onLongClick = { menuFor = displayItem },
                         )
                     }
                 }
@@ -308,16 +316,17 @@ fun LibraryScreen(
             ) {
                 items(count = items.itemCount, key = items.itemKey { it.id }) { index ->
                     items[index]?.let { item ->
+                        val displayItem = item.copy(rating = localImdbRatings[item.id] ?: item.rating)
                         StagePoster(
-                            imageUrl = item.posterUrl,
-                            title = item.name,
-                            rating = item.rating?.takeIf { it > 0 }?.let(::formatRating),
-                            mark = marks[item.sourceId],
-                            watched = item.id in watched,
-                            progress = progressOf(item.id),
-                            selected = item.id == (if (twoPane) openItem else lastOpened),
-                            onClick = { open(item) },
-                            onLongClick = { menuFor = item },
+                            imageUrl = displayItem.posterUrl,
+                            title = displayItem.name,
+                            rating = displayItem.rating?.takeIf { it > 0 }?.let(::formatRating),
+                            mark = marks[displayItem.sourceId],
+                            watched = displayItem.id in watched,
+                            progress = progressOf(displayItem.id),
+                            selected = displayItem.id == (if (twoPane) openItem else lastOpened),
+                            onClick = { open(displayItem) },
+                            onLongClick = { menuFor = displayItem },
                         )
                     }
                 }

@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import tv.own.owntv.core.content.SearchIntent
 import tv.own.owntv.core.content.SearchKind
@@ -28,6 +29,7 @@ import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.live.LiveEpgReader
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.repository.ActiveProfileSources
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
@@ -44,6 +46,7 @@ import tv.own.owntv.core.ui.stage.PlaylistMark
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class SearchViewModel(
     private val searchReader: SearchReader,
+    private val metadata: MetadataRepository,
     private val settings: SettingsRepository,
     sourceDao: SourceDao,
     private val categoryDao: CategoryDao,
@@ -82,6 +85,12 @@ class SearchViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SearchResults())
 
+    val localImdbRatings: StateFlow<Map<String, Double>> = combine(results, curated) { typed, curated ->
+        typed to curated
+    }.flatMapLatest { (typed, curated) ->
+        observeLocalImdbRatings(typed.movies + curated.movies, typed.series + curated.series)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
     val recentSearches: StateFlow<List<String>> = settings.recentSearches
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -98,6 +107,44 @@ class SearchViewModel(
         .distinctUntilChanged()
         .mapLatest { ids -> ids.mapNotNull { id -> categoryDao.getById(id)?.let { id to it.name } }.toMap() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    private fun observeLocalImdbRatings(
+        movies: List<tv.own.owntv.core.database.entity.MovieEntity>,
+        series: List<tv.own.owntv.core.database.entity.SeriesEntity>,
+    ): Flow<Map<String, Double>> {
+        val keysByStream = mutableListOf<Map<String, String>>()
+        val queries = mutableListOf<Flow<Map<String, Double>>>()
+        movies.groupBy { it.sourceId }.forEach { (sourceId, items) ->
+            val streams = items.associate {
+                (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(it)) to "m${it.id}"
+            }
+            val aliases = items.associate {
+                MetadataRepository.movieLocalKey(it) to
+                    (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(it))
+            }
+            keysByStream += streams
+            queries += metadata.localImdbRatingsFlow(sourceId, MediaType.MOVIE.name, streams.keys.toList(), aliases)
+        }
+        series.groupBy { it.sourceId }.forEach { (sourceId, items) ->
+            val streams = items.associate {
+                (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(it)) to "s${it.id}"
+            }
+            val aliases = items.associate {
+                MetadataRepository.seriesLocalKey(it) to
+                    (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(it))
+            }
+            keysByStream += streams
+            queries += metadata.localImdbRatingsFlow(sourceId, MediaType.SERIES.name, streams.keys.toList(), aliases)
+        }
+        if (queries.isEmpty()) return flowOf(emptyMap())
+        return combine(queries) { resultBatches ->
+            buildMap {
+                resultBatches.forEachIndexed { index, ratings ->
+                    keysByStream[index].forEach { (streamId, key) -> ratings[streamId]?.let { put(key, it) } }
+                }
+            }
+        }
+    }
 
     /** What is on each found channel now, for its line ("Sky Cinema · 255 · Oppenheimer"). */
     val nowPlaying: StateFlow<Map<Long, String>> = combine(results, curated, ctx) { a, b, c -> Triple(a.channels + b.channels, c, Unit) }

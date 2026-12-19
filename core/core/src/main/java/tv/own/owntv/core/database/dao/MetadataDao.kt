@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
+import kotlinx.coroutines.flow.Flow
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.MetadataMatchEntity
 import tv.own.owntv.core.database.entity.MediaExternalIdEntity
@@ -78,14 +79,45 @@ interface MetadataDao {
 
     @Query(
         "SELECT x.streamId AS streamId, r.ratingX10 AS ratingX10 " +
-            "FROM media_external_ids x INNER JOIN imdb_ratings r ON r.imdbId = x.imdbId " +
-            "WHERE x.sourceId = :sourceId AND x.contentType = :contentType AND x.streamId IN (:streamIds)",
+            "FROM media_external_ids x " +
+            "LEFT JOIN metadata_cache c ON c.tmdbId = x.tmdbId AND c.type = " +
+            "CASE WHEN :contentType = 'MOVIE' THEN 'movie' ELSE 'tv' END " +
+            "INNER JOIN imdb_ratings r ON r.imdbId = COALESCE(x.imdbId, CAST(SUBSTR(c.imdbId, 3) AS INTEGER)) " +
+            "WHERE x.sourceId = :sourceId AND x.contentType = :contentType AND x.streamId IN (:streamIds) " +
+            "UNION " +
+            "SELECT m.localKey AS streamId, r.ratingX10 AS ratingX10 " +
+            "FROM metadata_match m " +
+            "INNER JOIN metadata_cache c ON c.tmdbId = m.tmdbId AND c.type = " +
+            "CASE WHEN :contentType = 'MOVIE' THEN 'movie' ELSE 'tv' END " +
+            "INNER JOIN imdb_ratings r ON r.imdbId = CAST(SUBSTR(c.imdbId, 3) AS INTEGER) " +
+            "WHERE m.localKey IN (:streamIds) AND m.tmdbId IS NOT NULL",
     )
     suspend fun imdbRatingsForStreams(
         sourceId: Long,
         contentType: String,
         streamIds: List<String>,
     ): List<MediaImdbRatingProjection>
+
+    @Query(
+        "SELECT x.streamId AS streamId, r.ratingX10 AS ratingX10 " +
+            "FROM media_external_ids x " +
+            "LEFT JOIN metadata_cache c ON c.tmdbId = x.tmdbId AND c.type = " +
+            "CASE WHEN :contentType = 'MOVIE' THEN 'movie' ELSE 'tv' END " +
+            "INNER JOIN imdb_ratings r ON r.imdbId = COALESCE(x.imdbId, CAST(SUBSTR(c.imdbId, 3) AS INTEGER)) " +
+            "WHERE x.sourceId = :sourceId AND x.contentType = :contentType AND x.streamId IN (:streamIds) " +
+            "UNION " +
+            "SELECT m.localKey AS streamId, r.ratingX10 AS ratingX10 " +
+            "FROM metadata_match m " +
+            "INNER JOIN metadata_cache c ON c.tmdbId = m.tmdbId AND c.type = " +
+            "CASE WHEN :contentType = 'MOVIE' THEN 'movie' ELSE 'tv' END " +
+            "INNER JOIN imdb_ratings r ON r.imdbId = CAST(SUBSTR(c.imdbId, 3) AS INTEGER) " +
+            "WHERE m.localKey IN (:streamIds) AND m.tmdbId IS NOT NULL",
+    )
+    fun observeImdbRatingsForStreams(
+        sourceId: Long,
+        contentType: String,
+        streamIds: List<String>,
+    ): Flow<List<MediaImdbRatingProjection>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertImdbRatingBatch(rows: List<ImdbRatingStagingEntity>)

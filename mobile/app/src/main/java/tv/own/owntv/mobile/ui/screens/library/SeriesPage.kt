@@ -136,6 +136,7 @@ internal fun SeriesPage(
 ) {
     val show by vm.show.collectAsStateWithLifecycle()
     val page by vm.titlePage.collectAsStateWithLifecycle()
+    val localImdbRating by vm.localImdbRating.collectAsStateWithLifecycle()
     val episodes by vm.episodes.collectAsStateWithLifecycle()
     val seasons by vm.seasons.collectAsStateWithLifecycle()
     val season by vm.season.collectAsStateWithLifecycle()
@@ -252,7 +253,7 @@ internal fun SeriesPage(
     ) {
         item(key = "header", contentType = "header") {
             Column(Modifier.padding(start = 18.dp, end = 18.dp, top = topGap)) {
-                SeriesHeader(series, page, seasons)
+                SeriesHeader(series, page, seasons, localImdbRating)
                 Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (target != null) {
                         val code = stringResource(R.string.content_season_episode, target.seasonNumber, target.episodeNumber)
@@ -379,6 +380,8 @@ internal fun SeriesPage(
                 year = series.year,
                 rating = series.rating,
                 sourceId = series.sourceId,
+                streamId = series.remoteId?.takeIf(String::isNotBlank) ?: tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(series),
+                localKey = tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(series),
                 categoryId = series.categoryId,
             ),
             tab = LibraryTab.SERIES,
@@ -418,7 +421,12 @@ internal fun SeriesPage(
 
 /** Crumb, title, meta line and plot — the part of the header above the buttons. */
 @Composable
-private fun SeriesHeader(series: SeriesEntity, page: DetailViewModel.TitlePage, seasons: List<Int>) {
+private fun SeriesHeader(
+    series: SeriesEntity,
+    page: DetailViewModel.TitlePage,
+    seasons: List<Int>,
+    localImdbRating: Double?,
+) {
     val palette = LocalStagePalette.current
     val meta = page.meta
     val tmdbWins = page.tmdbWins
@@ -465,8 +473,9 @@ private fun SeriesHeader(series: SeriesEntity, page: DetailViewModel.TitlePage, 
                 jsonList(meta?.genresJson).take(3).takeIf { it.isNotEmpty() }?.joinToString(stringResource(R.string.content_epg_bits_separator)),
                 numbered.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.home_trending_seasons, it, it) },
             ),
-            rating = listOf(meta?.rating, series.rating).let { if (tmdbWins) it else it.reversed() }
-                .firstOrNull { it != null && it > 0 }?.let(::formatRating),
+            rating = (localImdbRating
+                ?: listOf(meta?.rating, series.rating).let { if (tmdbWins) it else it.reversed() }
+                    .firstOrNull { it != null && it > 0 })?.let(::formatRating),
             tags = ProviderVariantParser.displaySignals(series.name).let { listOfNotNull(it.quality.label) + it.capabilities },
             size = 12.5f,
         )

@@ -15,9 +15,10 @@ class ImdbRatingsImporter(
     private val client: OkHttpClient,
     private val metadataDao: MetadataDao,
 ) {
-    suspend fun refresh(): Long {
+    suspend fun refresh(onProgress: suspend (Long) -> Unit = {}): Long {
         metadataDao.clearImdbRatingStaging()
         var swapped = false
+        var imported = 0L
         try {
             val call = client.newCall(Request.Builder().url(DATASET_URL).get().build())
             val cancellation = currentCoroutineContext().job.invokeOnCompletion { cause ->
@@ -28,7 +29,11 @@ class ImdbRatingsImporter(
                     call.execute().use { response ->
                         if (!response.isSuccessful) throw IOException("IMDb dataset request failed: HTTP ${response.code}")
                         val body = response.body ?: throw IOException("IMDb dataset response was empty")
-                        ImdbRatingsParser.parse(body.byteStream()) { rows -> metadataDao.insertImdbRatingBatch(rows) }
+                        ImdbRatingsParser.parse(body.byteStream()) { rows ->
+                            metadataDao.insertImdbRatingBatch(rows)
+                            imported += rows.size
+                            onProgress(imported)
+                        }
                     }
                 }
             } finally {

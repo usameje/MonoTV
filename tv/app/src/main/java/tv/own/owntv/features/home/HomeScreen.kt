@@ -177,6 +177,12 @@ fun HomeScreen(
     sportsVm: tv.own.owntv.features.sports.SportsViewModel = org.koin.androidx.compose.koinViewModel(),
 ) {
     val state by vm.uiState.collectAsStateWithLifecycle()
+    val localTrendingRatings by remember(state.trendingItems) {
+        vm.observeTrendingLocalImdbRatings(state.trendingItems)
+    }.collectAsStateWithLifecycle(emptyMap())
+    val trendingItems = remember(state.trendingItems, localTrendingRatings) {
+        state.trendingItems.map { item -> item.withLocalRating(localTrendingRatings[item.stableKey]) }
+    }
     // Asked for only while the row is switched on (Layout → Home rows); off costs nothing.
     val sportsCards = if (HomeRow.LIVE_SPORTS in state.config.visibleOrder) {
         sportsVm.homeRow.collectAsStateWithLifecycle().value
@@ -380,10 +386,10 @@ fun HomeScreen(
             }
         }
     }
-    val trendingItem = state.trendingItems.getOrNull(state.activeTrendingIndex)
-        ?.takeIf { fullBleed && state.trendingItems.size >= TrendingDao.MIN_ELIGIBLE_ITEMS }
-    val posterItem = state.trendingItems.getOrNull(posterIndex)
-        ?.takeIf { posterHero && state.trendingItems.size >= TrendingDao.MIN_ELIGIBLE_ITEMS }
+    val trendingItem = trendingItems.getOrNull(state.activeTrendingIndex)
+        ?.takeIf { fullBleed && trendingItems.size >= TrendingDao.MIN_ELIGIBLE_ITEMS }
+    val posterItem = trendingItems.getOrNull(posterIndex)
+        ?.takeIf { posterHero && trendingItems.size >= TrendingDao.MIN_ELIGIBLE_ITEMS }
     // ▲ from the row right under a folded hero unfolds it and lands on Play — there is nothing focusable
     // in the one-line form for focus search to find.
     val firstRowUnderHero = renderRows.getOrNull(1).takeIf { fullBleed }
@@ -456,7 +462,7 @@ fun HomeScreen(
                                     bottomGap = if (posterItem != null) 10.mpx else 0.dp,
                                     onItemFocused = { posterIndex = it },
                                     title = row.displayTitle(),
-                                    items = state.trendingItems,
+                                    items = trendingItems,
                                     start = contentStart,
                                     onItemClick = { item ->
                                         onActivateTrending(item) {
@@ -476,7 +482,7 @@ fun HomeScreen(
                                 }
                                 TrendingHero(
                                     item = trendingItem,
-                                    items = state.trendingItems,
+                                    items = trendingItems,
                                     activeIndex = state.activeTrendingIndex,
                                     extras = state.trendingExtras[trendingItem.stableKey] ?: TrendingExtras(),
                                     seasonCount = (trendingItem as? TrendingHomeItem.Series)?.let { state.trendingSeasonCounts[it.series.id] },
@@ -1503,6 +1509,14 @@ private fun TrendingHomeItem.toDetailsUi(meta: MetadataCacheEntity?, tmdbWins: B
         plot = if (tmdbWins) tmdbPlot ?: providerPlot else providerPlot ?: tmdbPlot,
         cast = tv.own.owntv.core.metadata.MetadataCast.parse(meta?.castJson),
     )
+}
+
+private fun TrendingHomeItem.withLocalRating(rating: Double?): TrendingHomeItem {
+    val snapshot = snapshot.copy(rating = rating ?: snapshot.rating)
+    return when (this) {
+        is TrendingHomeItem.Movie -> copy(snapshot = snapshot)
+        is TrendingHomeItem.Series -> copy(snapshot = snapshot)
+    }
 }
 
 private fun trendingJsonList(json: String?): List<String> {

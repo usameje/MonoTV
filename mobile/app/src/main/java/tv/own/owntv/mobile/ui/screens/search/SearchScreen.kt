@@ -102,6 +102,7 @@ fun SearchScreen(
     val query by vm.query.collectAsStateWithLifecycle()
     val intent by vm.intent.collectAsStateWithLifecycle()
     val typed by vm.results.collectAsStateWithLifecycle()
+    val localImdbRatings by vm.localImdbRatings.collectAsStateWithLifecycle()
     val kinds by vm.kinds.collectAsStateWithLifecycle()
     val curated by vm.curated.collectAsStateWithLifecycle()
     val recents by vm.recentSearches.collectAsStateWithLifecycle()
@@ -179,6 +180,7 @@ fun SearchScreen(
                     headings = !singleKind,
                     marks = marks,
                     categories = categories,
+                    localImdbRatings = localImdbRatings,
                     nowPlaying = nowPlaying,
                     onChannel = goChannel,
                     onMovie = { vm.rememberQuery(); onOpenMovie(it) },
@@ -197,6 +199,7 @@ private fun LazyListScope.results(
     headings: Boolean,
     marks: Map<Long, PlaylistMark>,
     categories: Map<Long, String>,
+    localImdbRatings: Map<String, Double>,
     nowPlaying: Map<Long, String>,
     onChannel: (Long) -> Unit,
     onMovie: (Long) -> Unit,
@@ -229,13 +232,13 @@ private fun LazyListScope.results(
     if (shown.movies.isNotEmpty()) {
         if (headings) item(key = "h-movies") { GroupHeading(R.string.common_nav_movies, shown.movies.size, first = shown.channels.isEmpty() && shown.programmes.isEmpty()) }
         items(shown.movies, key = { "m" + it.id }) { m ->
-            VodResult(m.posterUrl, m.name, m.year ?: m.parsedYear, m.rating, m.categoryId?.let { categories[it] }, marks[m.sourceId]) { onMovie(m.id) }
+            VodResult(m.posterUrl, m.name, m.year ?: m.parsedYear, localImdbRatings["m${m.id}"] ?: m.rating, m.categoryId?.let { categories[it] }, marks[m.sourceId]) { onMovie(m.id) }
         }
     }
     if (shown.series.isNotEmpty()) {
         if (headings) item(key = "h-series") { GroupHeading(R.string.common_nav_series, shown.series.size, first = shown.channels.isEmpty() && shown.programmes.isEmpty() && shown.movies.isEmpty()) }
         items(shown.series, key = { "s" + it.id }) { s ->
-            VodResult(s.posterUrl, s.name, s.year ?: s.parsedYear, s.rating, s.categoryId?.let { categories[it] }, marks[s.sourceId]) { onSeries(s.id) }
+            VodResult(s.posterUrl, s.name, s.year ?: s.parsedYear, localImdbRatings["s${s.id}"] ?: s.rating, s.categoryId?.let { categories[it] }, marks[s.sourceId]) { onSeries(s.id) }
         }
     }
 }

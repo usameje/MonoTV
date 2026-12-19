@@ -55,6 +55,7 @@ internal fun LibraryTitleCard(
     val movie by vm.movie.collectAsStateWithLifecycle()
     val show by vm.show.collectAsStateWithLifecycle()
     val page by vm.titlePage.collectAsStateWithLifecycle()
+    val localImdbRating by vm.localImdbRating.collectAsStateWithLifecycle()
     val progress by vm.progress.collectAsStateWithLifecycle()
     val palette = LocalStagePalette.current
     val resumeGate = rememberResumeGate()
@@ -66,7 +67,8 @@ internal fun LibraryTitleCard(
     val ownPlot = film?.plot ?: series?.plot
     val ownRating = film?.rating ?: series?.rating
     val plot = listOf(meta?.overview, ownPlot).let { if (page.tmdbWins) it else it.reversed() }.firstOrNull { !it.isNullOrBlank() }
-    val rating = listOf(meta?.rating, ownRating).let { if (page.tmdbWins) it else it.reversed() }.firstOrNull { it != null && it > 0 }
+    val rating = localImdbRating
+        ?: listOf(meta?.rating, ownRating).let { if (page.tmdbWins) it else it.reversed() }.firstOrNull { it != null && it > 0 }
     Column(
         modifier
             .fillMaxSize()

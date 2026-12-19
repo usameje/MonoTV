@@ -34,6 +34,7 @@ import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.live.LiveEpgReader
+import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.model.DownloadStatus
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.parser.XtEpgEntry
@@ -104,6 +105,7 @@ class MoreCountsViewModel(
     private val epgReader: LiveEpgReader,
     private val customize: CustomizationStore,
     private val vodTuner: VodTuner,
+    private val metadata: MetadataRepository,
 ) : ViewModel() {
 
     private val ctx: StateFlow<ActiveProfileSources> = activeProfileSources(settings, sourceDao)
@@ -140,6 +142,43 @@ class MoreCountsViewModel(
     val favouriteLists: StateFlow<FavouriteLists> = combine(ctx, favorites, visible) { c, _, v -> c to v }
         .flatMapLatest { (c, v) -> flow { emit(loadFavourites(c, Sealed(v))) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FavouriteLists())
+
+    fun observeFavoriteLocalRatings(lists: FavouriteLists): Flow<Map<Pair<MediaType, Long>, Double>> {
+        val mappings = mutableListOf<Map<String, Pair<MediaType, Long>>>()
+        val queries = mutableListOf<Flow<Map<String, Double>>>()
+        fun addMovies(items: List<MovieEntity>) = items.groupBy { it.sourceId }.forEach { (sourceId, grouped) ->
+            val streams = grouped.associate {
+                (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(it)) to (MediaType.MOVIE to it.id)
+            }
+            val aliases = grouped.associate {
+                MetadataRepository.movieLocalKey(it) to
+                    (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(it))
+            }
+            mappings += streams
+            queries += metadata.localImdbRatingsFlow(sourceId, MediaType.MOVIE.name, streams.keys.toList(), aliases)
+        }
+        fun addSeries(items: List<SeriesEntity>) = items.groupBy { it.sourceId }.forEach { (sourceId, grouped) ->
+            val streams = grouped.associate {
+                (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(it)) to (MediaType.SERIES to it.id)
+            }
+            val aliases = grouped.associate {
+                MetadataRepository.seriesLocalKey(it) to
+                    (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(it))
+            }
+            mappings += streams
+            queries += metadata.localImdbRatingsFlow(sourceId, MediaType.SERIES.name, streams.keys.toList(), aliases)
+        }
+        addMovies(lists.movies)
+        addSeries(lists.series)
+        if (queries.isEmpty()) return flowOf(emptyMap())
+        return combine(queries) { batches ->
+            buildMap {
+                batches.forEachIndexed { index, ratings ->
+                    mappings[index].forEach { (streamId, key) -> ratings[streamId]?.let { put(key, it) } }
+                }
+            }
+        }
+    }
 
     val historyLists: StateFlow<HistoryLists> = combine(ctx, history, visible) { c, _, v -> c to v }
         .flatMapLatest { (c, v) -> flow { emit(loadHistory(c, Sealed(v))) } }

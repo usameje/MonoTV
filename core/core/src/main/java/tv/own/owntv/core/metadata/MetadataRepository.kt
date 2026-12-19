@@ -4,6 +4,9 @@ import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import tv.own.owntv.core.catalog.ColonPrefixStore
@@ -14,10 +17,18 @@ import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.MetadataMatchEntity
 import tv.own.owntv.core.database.entity.MediaExternalIdEntity
+import tv.own.owntv.core.database.entity.MediaImdbRatingProjection
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.settings.SettingsRepository
 
 fun profileAllowsAdultMetadata(isKids: Boolean?): Boolean = isKids != true
+
+internal fun mapLocalImdbRatingRows(
+    rows: List<MediaImdbRatingProjection>,
+    localKeyAliases: Map<String, String>,
+): Map<String, Double> = rows.associate {
+    (localKeyAliases[it.streamId] ?: it.streamId) to (it.ratingX10 / 10.0)
+}
 
 /**
  * On-demand TMDB enrichment orchestrator. Resolves a local content item → TMDB metadata,
@@ -48,11 +59,29 @@ class MetadataRepository(
         sourceId: Long,
         contentType: String,
         streamIds: List<String>,
+        localKeyAliases: Map<String, String> = emptyMap(),
     ): Map<String, Double> {
         if (streamIds.isEmpty()) return emptyMap()
-        return streamIds.distinct().chunked(900).flatMap { batch ->
+        val keys = (streamIds + localKeyAliases.keys).distinct()
+        val rows = keys.chunked(IMDB_RATING_QUERY_BATCH_SIZE).flatMap { batch ->
             dao.imdbRatingsForStreams(sourceId, contentType, batch)
-        }.associate { it.streamId to (it.ratingX10 / 10.0) }
+        }
+        return mapLocalImdbRatingRows(rows, localKeyAliases)
+    }
+
+    fun localImdbRatingsFlow(
+        sourceId: Long,
+        contentType: String,
+        streamIds: List<String>,
+        localKeyAliases: Map<String, String> = emptyMap(),
+    ): Flow<Map<String, Double>> {
+        val batches = (streamIds + localKeyAliases.keys).distinct().chunked(IMDB_RATING_QUERY_BATCH_SIZE)
+        if (batches.isEmpty()) return flowOf(emptyMap())
+        return combine(batches.map { batch ->
+            dao.observeImdbRatingsForStreams(sourceId, contentType, batch)
+        }) { resultBatches ->
+            mapLocalImdbRatingRows(resultBatches.flatMap { it }, localKeyAliases)
+        }
     }
 
     /**
@@ -961,6 +990,7 @@ class MetadataRepository(
          * traffic. At 700 ms a scroll costs nothing and only settling on a title resolves it.
          */
         const val FOCUS_DEBOUNCE_MS = 700L
+        private const val IMDB_RATING_QUERY_BATCH_SIZE = 400
 
         // 180 days, not 60: TMDB details for a released title barely change, and a shorter TTL just buys
         // a re-download of identical JSON. Negative stays at 7 days — a miss is worth retrying sooner.

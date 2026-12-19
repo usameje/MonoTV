@@ -9,8 +9,10 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -57,6 +59,13 @@ class ForYouViewModel(
     private val customize: CustomizationStore,
 ) : ViewModel() {
 
+    private data class LocalRatingIdentity(
+        val sourceId: Long,
+        val contentType: String,
+        val streamId: String,
+        val localKey: String,
+    )
+
     private val _newMovies = MutableStateFlow(ForYouRowState<MovieEntity>())
     val newMovies: StateFlow<ForYouRowState<MovieEntity>> = _newMovies.asStateFlow()
 
@@ -79,6 +88,9 @@ class ForYouViewModel(
 
     private var loadJob: Job? = null
     private var prefetchJob: Job? = null
+    private var movieRatingsJob: Job? = null
+    private var seriesRatingsJob: Job? = null
+    private var focusedRatingJob: Job? = null
     private val resolvingKeys = mutableSetOf<String>()
     private val prefetchedKeys = mutableSetOf<String>()
 
@@ -97,6 +109,7 @@ class ForYouViewModel(
     private suspend fun loadMoviesRow(profileId: Long): List<ForYouResolveTarget> {
         val movies = runCatching { reader.loadNewMovies(profileId) }.getOrDefault(emptyList())
         _newMovies.value = ForYouRowState(movies, loading = false)
+        watchMovieLocalRatings(movies)
         val cached = runCatching { metadata.cachedMovieArtwork(movies) }.getOrDefault(emptyMap())
         if (cached.isNotEmpty()) {
             _cachedArtwork.update { it + cached.mapKeys { (id, _) -> movieMetaKey(id) } }
@@ -111,6 +124,7 @@ class ForYouViewModel(
     private suspend fun loadSeriesRow(profileId: Long): List<ForYouResolveTarget> {
         val series = runCatching { reader.loadNewSeries(profileId) }.getOrDefault(emptyList())
         _newSeries.value = ForYouRowState(series, loading = false)
+        watchSeriesLocalRatings(series)
         val cached = runCatching { metadata.cachedSeriesArtwork(series) }.getOrDefault(emptyMap())
         if (cached.isNotEmpty()) {
             _cachedArtwork.update { it + cached.mapKeys { (id, _) -> seriesMetaKey(id) } }
@@ -163,6 +177,7 @@ class ForYouViewModel(
 
     /** Called after focus rests ~300 ms on a card. */
     fun onCardRested(target: ForYouResolveTarget) {
+        watchFocusedLocalRating(target)
         val key = target.metaKey
         if (_panelMeta.value.containsKey(key) || !resolvingKeys.add(key)) return
         viewModelScope.launch {
@@ -172,6 +187,49 @@ class ForYouViewModel(
                 resolvingKeys.remove(key)
             }
         }
+    }
+
+    private fun watchFocusedLocalRating(target: ForYouResolveTarget) {
+        focusedRatingJob?.cancel()
+        focusedRatingJob = viewModelScope.launch(Dispatchers.IO) {
+            val identity = localRatingIdentity(target) ?: return@launch
+            metadata.localImdbRatingsFlow(
+                identity.sourceId,
+                identity.contentType,
+                listOf(identity.streamId),
+                mapOf(identity.localKey to identity.streamId),
+            ).collect { ratings ->
+                _panelMeta.update { current ->
+                    current + (target.metaKey to (current[target.metaKey] ?: PanelMetadata()).copy(localImdbRating = ratings[identity.streamId]))
+                }
+            }
+        }
+    }
+
+    private suspend fun localRatingIdentity(target: ForYouResolveTarget): LocalRatingIdentity? = when (target) {
+        is ForYouResolveTarget.Movie -> target.movie.localRatingIdentity(MediaType.MOVIE.name)
+        is ForYouResolveTarget.Series -> target.series.localRatingIdentity(MediaType.SERIES.name)
+        is ForYouResolveTarget.Trending -> when (val item = target.item) {
+            is TrendingHomeItem.Movie -> item.movie.localRatingIdentity(MediaType.MOVIE.name)
+            is TrendingHomeItem.Series -> item.series.localRatingIdentity(MediaType.SERIES.name)
+        }
+        is ForYouResolveTarget.Continue -> when (target.item.kind) {
+            LauncherContinuationKind.MOVIE -> movieDao.getById(target.item.sourceItemId)?.localRatingIdentity(MediaType.MOVIE.name)
+            LauncherContinuationKind.EPISODE -> seriesDao.getEpisodeById(target.item.targetItemId)
+                ?.let { seriesDao.getSeriesById(it.seriesId) }
+                ?.localRatingIdentity(MediaType.SERIES.name)
+            LauncherContinuationKind.LIVE -> null
+        }
+    }
+
+    private fun MovieEntity.localRatingIdentity(contentType: String): LocalRatingIdentity {
+        val localKey = MetadataRepository.movieLocalKey(this)
+        return LocalRatingIdentity(sourceId, contentType, remoteId?.takeIf(String::isNotBlank) ?: localKey, localKey)
+    }
+
+    private fun SeriesEntity.localRatingIdentity(contentType: String): LocalRatingIdentity {
+        val localKey = MetadataRepository.seriesLocalKey(this)
+        return LocalRatingIdentity(sourceId, contentType, remoteId?.takeIf(String::isNotBlank) ?: localKey, localKey)
     }
 
     /** Loads a current-programme slice for favourite channels if HomeFeed did not load one. */
@@ -211,9 +269,9 @@ class ForYouViewModel(
     }
 
     private suspend fun resolveTrendingTarget(key: String, item: TrendingHomeItem) {
-        val localRating = when (item) {
-            is TrendingHomeItem.Movie -> localImdbRating(item.movie.sourceId, tv.own.owntv.core.model.MediaType.MOVIE.name, item.movie.remoteId ?: tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(item.movie))
-            is TrendingHomeItem.Series -> localImdbRating(item.series.sourceId, tv.own.owntv.core.model.MediaType.SERIES.name, item.series.remoteId ?: tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(item.series))
+        val initialLocalRating = when (item) {
+            is TrendingHomeItem.Movie -> localImdbRating(item.movie)
+            is TrendingHomeItem.Series -> localImdbRating(item.series)
         }
         val (cache, durationSecs) = when (item) {
             is TrendingHomeItem.Movie -> runCatching {
@@ -223,6 +281,10 @@ class ForYouViewModel(
                 metadata.resolveKnownSeries(item.series, item.snapshot.tmdbId)
             }.getOrNull() to null
         }
+        val localRating = when (item) {
+            is TrendingHomeItem.Movie -> localImdbRating(item.movie)
+            is TrendingHomeItem.Series -> localImdbRating(item.series)
+        } ?: initialLocalRating
         val providerRating = when (item) {
             is TrendingHomeItem.Movie -> item.movie.rating
             is TrendingHomeItem.Series -> item.series.rating
@@ -243,8 +305,9 @@ class ForYouViewModel(
     }
 
     private suspend fun resolveMovieTarget(key: String, movie: MovieEntity) {
-        val localRating = localImdbRating(movie.sourceId, tv.own.owntv.core.model.MediaType.MOVIE.name, movie.remoteId ?: tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(movie))
+        val initialLocalRating = localImdbRating(movie)
         val cache = runCatching { metadata.resolveMovie(movie) }.getOrNull()
+        val localRating = localImdbRating(movie) ?: initialLocalRating
         val tmdbWins = settings.metadataConfig().mode.tmdbWins
         if (cache != null) publishCache(key, cache, movie.durationSecs, movie.rating, localRating)
         else _panelMeta.update {
@@ -258,8 +321,9 @@ class ForYouViewModel(
     }
 
     private suspend fun resolveSeriesTarget(key: String, series: SeriesEntity) {
-        val localRating = localImdbRating(series.sourceId, tv.own.owntv.core.model.MediaType.SERIES.name, series.remoteId ?: tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(series))
+        val initialLocalRating = localImdbRating(series)
         val cache = runCatching { metadata.resolveSeries(series) }.getOrNull()
+        val localRating = localImdbRating(series) ?: initialLocalRating
         val tmdbWins = settings.metadataConfig().mode.tmdbWins
         if (cache != null) publishCache(key, cache, durationSecs = null, providerRating = series.rating, localRating = localRating)
         else _panelMeta.update {
@@ -276,8 +340,9 @@ class ForYouViewModel(
         when (item.kind) {
             LauncherContinuationKind.MOVIE -> {
                 val movie = movieDao.getById(item.sourceItemId) ?: return
-                val localRating = localImdbRating(movie.sourceId, tv.own.owntv.core.model.MediaType.MOVIE.name, movie.remoteId ?: tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(movie))
+                val initialLocalRating = localImdbRating(movie)
                 val cache = runCatching { metadata.resolveMovie(movie) }.getOrNull()
+                val localRating = localImdbRating(movie) ?: initialLocalRating
                 val tmdbWins = settings.metadataConfig().mode.tmdbWins
                 if (cache != null) {
                     publishCache(key, cache, movie.durationSecs, movie.rating, localRating)
@@ -300,8 +365,9 @@ class ForYouViewModel(
             LauncherContinuationKind.EPISODE -> {
                 val ep = seriesDao.getEpisodeById(item.targetItemId) ?: return
                 val series = seriesDao.getSeriesById(ep.seriesId) ?: return
-                val localRating = localImdbRating(series.sourceId, tv.own.owntv.core.model.MediaType.SERIES.name, series.remoteId ?: tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(series))
+                val initialLocalRating = localImdbRating(series)
                 val showCache = runCatching { metadata.resolveSeries(series) }.getOrNull()
+                val localRating = localImdbRating(series) ?: initialLocalRating
                 val epCache = if (showCache?.overview.isNullOrBlank()) {
                     runCatching { metadata.resolveEpisode(series, ep) }.getOrNull()
                 } else null
@@ -338,9 +404,82 @@ class ForYouViewModel(
         }
     }
 
-    private suspend fun localImdbRating(sourceId: Long, contentType: String, streamId: String?): Double? {
-        val id = streamId?.takeIf(String::isNotBlank) ?: return null
-        return metadata.localImdbRatings(sourceId, contentType, listOf(id))[id]
+    private suspend fun localImdbRating(movie: MovieEntity): Double? {
+        val localKey = MetadataRepository.movieLocalKey(movie)
+        val streamId = movie.remoteId?.takeIf(String::isNotBlank) ?: localKey
+        return localImdbRating(movie.sourceId, MediaType.MOVIE.name, streamId, localKey)
+    }
+
+    private suspend fun localImdbRating(series: SeriesEntity): Double? {
+        val localKey = MetadataRepository.seriesLocalKey(series)
+        val streamId = series.remoteId?.takeIf(String::isNotBlank) ?: localKey
+        return localImdbRating(series.sourceId, MediaType.SERIES.name, streamId, localKey)
+    }
+
+    private suspend fun localImdbRating(sourceId: Long, contentType: String, streamId: String, localKey: String): Double? {
+        return metadata.localImdbRatings(sourceId, contentType, listOf(streamId), mapOf(localKey to streamId))[streamId]
+    }
+
+    private fun watchMovieLocalRatings(movies: List<MovieEntity>) {
+        movieRatingsJob?.cancel()
+        val grouped = movies.groupBy { it.sourceId }.map { (sourceId, items) ->
+            val ids = items.associate {
+                (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(it)) to it.id
+            }
+            val aliases = items.associate {
+                MetadataRepository.movieLocalKey(it) to
+                    (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(it))
+            }
+            ids to metadata.localImdbRatingsFlow(sourceId, MediaType.MOVIE.name, ids.keys.toList(), aliases)
+        }
+        if (grouped.isEmpty()) return
+        movieRatingsJob = viewModelScope.launch(Dispatchers.IO) {
+            combine(grouped.map { it.second }) { results ->
+                grouped.mapIndexed { index, (ids, _) -> ids to results[index] }
+            }.collect { sourceRatings ->
+                _panelMeta.update { current ->
+                    current.toMutableMap().apply {
+                        sourceRatings.forEach { (ids, ratings) ->
+                            ids.forEach { (streamId, movieId) ->
+                                val key = movieMetaKey(movieId)
+                                put(key, (get(key) ?: PanelMetadata()).copy(localImdbRating = ratings[streamId]))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun watchSeriesLocalRatings(series: List<SeriesEntity>) {
+        seriesRatingsJob?.cancel()
+        val grouped = series.groupBy { it.sourceId }.map { (sourceId, items) ->
+            val ids = items.associate {
+                (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(it)) to it.id
+            }
+            val aliases = items.associate {
+                MetadataRepository.seriesLocalKey(it) to
+                    (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(it))
+            }
+            ids to metadata.localImdbRatingsFlow(sourceId, MediaType.SERIES.name, ids.keys.toList(), aliases)
+        }
+        if (grouped.isEmpty()) return
+        seriesRatingsJob = viewModelScope.launch(Dispatchers.IO) {
+            combine(grouped.map { it.second }) { results ->
+                grouped.mapIndexed { index, (ids, _) -> ids to results[index] }
+            }.collect { sourceRatings ->
+                _panelMeta.update { current ->
+                    current.toMutableMap().apply {
+                        sourceRatings.forEach { (ids, ratings) ->
+                            ids.forEach { (streamId, seriesId) ->
+                                val key = seriesMetaKey(seriesId)
+                                put(key, (get(key) ?: PanelMetadata()).copy(localImdbRating = ratings[streamId]))
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private suspend fun publishCache(

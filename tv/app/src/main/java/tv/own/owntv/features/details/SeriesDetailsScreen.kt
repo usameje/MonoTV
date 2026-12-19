@@ -27,6 +27,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
@@ -271,7 +272,9 @@ private fun rememberSeriesDetailsData(
     }
     val similarReader = koinInject<SimilarSeriesReader>()
     var similar by remember(series.id) { mutableStateOf<List<SimilarSeriesItem>>(emptyList()) }
-    LaunchedEffect(series.id, resolved.genres) { similar = similarReader.load(series, resolved.genres) }
+    LaunchedEffect(series.id, resolved.genres) {
+        similarReader.observe(series, resolved.genres).collect { similar = it }
+    }
     val categoryName = series.categoryId?.let { id -> s.railItems.firstOrNull { it.key == LiveKey.Folder(id) } }
         ?.let { ProviderTags.parse(it.displayLabel(R.string.content_category_all_series)).name }
     val targetEpisode = s.nextUpId?.let { id -> s.episodes.firstOrNull { it.id == id } } ?: s.episodes.minWithOrNull(EpisodeOrder.episodes)
