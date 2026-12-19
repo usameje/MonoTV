@@ -93,7 +93,7 @@ internal fun MonoVodFilterBar(
 }
 
 @Composable
-private fun MonoVodSortChip(
+internal fun MonoVodSortChip(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -125,7 +125,7 @@ private fun MonoVodSortChip(
 }
 
 @Composable
-private fun MonoVodFixedSortChip(label: String) {
+internal fun MonoVodFixedSortChip(label: String) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     Row(

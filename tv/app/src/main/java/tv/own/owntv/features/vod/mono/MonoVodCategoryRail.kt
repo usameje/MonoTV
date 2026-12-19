@@ -51,9 +51,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
 import tv.own.owntv.core.live.LiveKey
-import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.live.LiveRailItem
-import tv.own.owntv.features.live.displayLabel
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.jumpLazyListTo
@@ -303,10 +301,4 @@ private fun MonoVodRailCategoryItem(
             OwnTVIcon(OwnTVIcon.LOCK, if (focused) colors.onFocusMuted else colors.onSurfaceMuted, Modifier.size(12.dp))
         }
     }
-}
-
-@Composable
-internal fun monoVodCategoryLabel(item: LiveRailItem, allLabelRes: Int): String {
-    val raw = item.displayLabel(allLabelRes)
-    return remember(raw) { ProviderTags.parse(raw).name.ifBlank { raw } }
 }

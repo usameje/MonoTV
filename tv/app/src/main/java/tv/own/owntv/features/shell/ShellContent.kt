@@ -435,7 +435,6 @@ internal fun ShellContent(
                 restoreFocus = restoreFocus,
                 onRestored = { restoreFocus = false },
                 onEntryHook = { vodEntry = it },
-                openedMovie = openedMovie,
                 modifier = Modifier.fillMaxSize(),
             )
 
@@ -456,7 +455,6 @@ internal fun ShellContent(
                 restoreFocus = restoreFocus,
                 onRestored = { restoreFocus = false },
                 onEntryHook = { vodEntry = it },
-                openedSeries = openedSeries,
                 modifier = Modifier.fillMaxSize(),
             )
 

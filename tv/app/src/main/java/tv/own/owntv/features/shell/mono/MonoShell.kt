@@ -501,7 +501,7 @@ internal fun MonoShell(
                             // Full-bleed screens (For You hero and detached details) start at y = 0.
                             CompositionLocalProvider(LocalShellTop provides if (hideTopBar) 0.dp else spacing.sm) {
                                 when {
-                                    detachedDetails -> ShellDetailsHost(
+                                    detachedDetails || detailsFullBleed -> ShellDetailsHost(
                                         state = content,
                                         selectedSection = selectedSection,
                                         openedMovie = openedMovie,
@@ -556,8 +556,13 @@ internal fun MonoShell(
                                         },
                                         monoBrowse = if (isMonoBrowse) {
                                             tv.own.owntv.features.vod.mono.MonoBrowseHost(
+                                                heroState = heroState,
                                                 topBar = topBarContent,
                                                 onFocusBar = focusBar,
+                                                detailsFullBleed = detailsFullBleed,
+                                                trailerAllowed = playerMode == PlayerMode.NONE && !detailsFullBleed,
+                                                activeProfileId = activeProfileId,
+                                                activePlaylistId = activePlaylistId,
                                             )
                                         } else {
                                             null

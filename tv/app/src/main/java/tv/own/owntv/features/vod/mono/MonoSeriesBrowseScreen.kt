@@ -13,11 +13,12 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
@@ -25,12 +26,13 @@ import tv.own.owntv.core.customize.CustomizeKeys
 import tv.own.owntv.core.database.entity.ContentOrderEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.hasFixedOrder
 import tv.own.owntv.core.menu.CHECK_THEINTRODB_ACTION
 import tv.own.owntv.core.metadata.MetadataImages
-import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.core.model.ContentMenu
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.categorylock.CategoryLockPrompts
 import tv.own.owntv.features.categorylock.CategoryLockViewModel
 import tv.own.owntv.features.customize.MoveToCategoryDialog
@@ -55,14 +57,17 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.SetTmdbNameDialog
 import tv.own.owntv.ui.components.TextInputDialog
 import tv.own.owntv.ui.components.TrailerPlayerScreen
+import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.MonoVodOptionsMenu
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.components.RatingSource
+import tv.own.owntv.ui.shared.details.resolveDetailsTitle
 
 /**
- * Redesigned Series Browse screen for `MonoShell`:
- * inspired by `MonoLiveScreen` and `ForYouScreen` with zero OwnTV Stage menus/components.
+ * Series tab of `MonoShell`: the approved 2-Level Prime Video Browse, the Series twin of
+ * [MonoMoviesBrowseScreen]. Level 1 hub (hero + 2:3 rows) over a full-width Level 2 category grid;
+ * details always open detached through `ShellDetailsHost`.
  */
 @Composable
 internal fun MonoSeriesBrowseScreen(
@@ -76,91 +81,43 @@ internal fun MonoSeriesBrowseScreen(
     modifier: Modifier = Modifier,
 ) {
     val vm: SeriesViewModel = koinViewModel()
-    var returnToShowId by remember { mutableStateOf<Long?>(null) }
-    var returnToIndex by remember { mutableIntStateOf(-1) }
-    LaunchedEffect(openedSeries) { openedSeries?.let { returnToShowId = it.id } }
-
-    if (openedSeries != null) {
-        SeriesDetailsScreen(
-            series = openedSeries,
-            vm = vm,
-            onFullscreen = onFullscreen,
-            onChildFocused = onChildFocused,
-            restoreFocus = restoreFocus,
-            onRestored = onRestored,
-            onClose = { vm.closeSeries() },
-            modifier = modifier,
-        )
-    } else {
-        if (restoreFocus) onRestored()
-        MonoSeriesBrowseContent(
-            vm = vm,
-            monoBrowse = monoBrowse,
-            restoreShowId = returnToShowId,
-            restoreShowIndex = returnToIndex,
-            onOpenAt = { returnToIndex = it },
-            onRestoredShow = { returnToShowId = null; returnToIndex = -1 },
-            onEntryHook = onEntryHook,
-            modifier = modifier,
-        )
-    }
-    SeriesBulkDownloadConfirmHost(vm)
-}
-
-@Composable
-private fun MonoSeriesBrowseContent(
-    vm: SeriesViewModel,
-    monoBrowse: MonoBrowseHost,
-    restoreShowId: Long?,
-    restoreShowIndex: Int,
-    onOpenAt: (Int) -> Unit,
-    onRestoredShow: () -> Unit,
-    onEntryHook: (((() -> Boolean)?) -> Unit)?,
-    modifier: Modifier = Modifier,
-) {
+    val hubVm: MonoVodHubViewModel = koinViewModel()
     val lockVm: CategoryLockViewModel = koinViewModel()
-    val settingsVm: SettingsViewModel = koinViewModel()
+    val level by hubVm.seriesLevel.collectAsStateWithLifecycle()
+    val currentLevel = level
+
     val railItems by vm.railItems.collectAsStateWithLifecycle()
     val selectedKey by vm.selectedKey.collectAsStateWithLifecycle()
     val count by vm.count.collectAsStateWithLifecycle()
-    val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
     val searchQuery by vm.searchQuery.collectAsStateWithLifecycle()
     val sortMode by vm.sortMode.collectAsStateWithLifecycle()
     val ratingFilter by vm.ratingFilter.collectAsStateWithLifecycle()
-    val selectedSeries by vm.selectedSeries.collectAsStateWithLifecycle()
-    val selectedSeriesMeta by vm.selectedSeriesMeta.collectAsStateWithLifecycle()
     val metadataMode by vm.metadataMode.collectAsStateWithLifecycle()
     val cachedPosters by vm.cachedPosters.collectAsStateWithLifecycle()
+    val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
     val moveState by vm.moveState.collectAsStateWithLifecycle()
     val categoryMoveState by vm.categoryMoveState.collectAsStateWithLifecycle()
+    val settingsVm: SettingsViewModel = koinViewModel()
     val chNavEnabled by settingsVm.chNavEnabled.collectAsStateWithLifecycle()
     val chNavUpSkip by settingsVm.chNavUpSkip.collectAsStateWithLifecycle()
     val chNavDownSkip by settingsVm.chNavDownSkip.collectAsStateWithLifecycle()
     val rememberSeries by settingsVm.rememberLastSeries.collectAsStateWithLifecycle()
-    val series = vm.series.collectAsLazyPagingItems()
+
+    val slides by hubVm.seriesSlides.collectAsStateWithLifecycle()
+    val topRated by hubVm.seriesTopRated.collectAsStateWithLifecycle()
+    val recent by hubVm.seriesRecent.collectAsStateWithLifecycle()
+    val continueItems by hubVm.seriesContinue.collectAsStateWithLifecycle()
+    val continueProgress by hubVm.seriesContinueProgress.collectAsStateWithLifecycle()
+    val allCount by hubVm.seriesAllCount.collectAsStateWithLifecycle()
+    val categoryCounts by hubVm.seriesCategoryCounts.collectAsStateWithLifecycle()
+    val categoryPreviews by hubVm.seriesCatPreviews.collectAsStateWithLifecycle()
+    val artwork by hubVm.seriesArtwork.collectAsStateWithLifecycle()
+    val trailerKeys by hubVm.seriesTrailerKeys.collectAsStateWithLifecycle()
 
     val gridState = rememberLazyGridState()
     val perCategoryGrid = remember { mutableStateMapOf<LiveKey, LazyGridState>() }
     val effectiveGridState = if (rememberSeries) perCategoryGrid.getOrPut(selectedKey) { LazyGridState() } else gridState
     val railListState = rememberLazyListState()
-    LaunchedEffect(selectedKey, rememberSeries) {
-        if (!rememberSeries) runCatching { gridState.scrollToItem(0) }
-    }
-
-    LaunchedEffect(effectiveGridState, series) {
-        snapshotFlow {
-            effectiveGridState.layoutInfo.visibleItemsInfo
-                .mapNotNull { info -> series.peek(info.index) }
-                .filter { it.posterUrl.isNullOrBlank() }
-        }.distinctUntilChanged().collect { vm.onPosterlessVisible(it) }
-    }
-
-    val railFocus = remember { FocusRequester() }
-    val filterBarFocus = remember { FocusRequester() }
-    val sortFocus = remember { FocusRequester() }
-    val firstItemFocus = remember { FocusRequester() }
-    val restoreFocusRequester = remember { FocusRequester() }
-    val toast = rememberInAppToast()
 
     var sortOpen by remember { mutableStateOf(false) }
     var searchDialogOpen by remember { mutableStateOf(false) }
@@ -173,6 +130,22 @@ private fun MonoSeriesBrowseContent(
     var creatingCategory by remember { mutableStateOf(false) }
     var setTmdbNameSeries by remember { mutableStateOf<SeriesEntity?>(null) }
     var trailerTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var pickerOpen by remember { mutableStateOf(false) }
+    val toast = rememberInAppToast()
+
+    // Coming back from Details or the player the screen recomposes with the target still set:
+    // the hub's and grid's own effects re-focus the exact row/card. Hero restores land on Play.
+    val restore by hubVm.seriesRestore.collectAsStateWithLifecycle()
+    LaunchedEffect(restoreFocus) {
+        if (!restoreFocus) return@LaunchedEffect
+        if (restore is MonoVodRestore.Hero) {
+            repeat(4) {
+                withFrameNanos { }
+                if (runCatching { monoBrowse.heroState.play.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
+            }
+        }
+        onRestored()
+    }
 
     val selectedItem = railItems.firstOrNull { it.key == selectedKey }
     val sealed = selectedItem?.sealed == true
@@ -180,7 +153,15 @@ private fun MonoSeriesBrowseContent(
         ?: stringResource(R.string.content_category_all_series)
     val countText = if (sealed) "" else vodCount(true, count)
     val posterOf: (SeriesEntity) -> String? = { it.posterUrl?.takeIf { u -> u.isNotBlank() } ?: cachedPosters[it.id] }
-    val activeHeroSeries = selectedSeries ?: series.itemSnapshotList.items.firstOrNull()
+
+    val hasAnyModal = sortOpen || searchDialogOpen || contextSeries != null || contextCategory != null ||
+        moveItem != null || creatingCategory || setTmdbNameSeries != null || trailerTarget != null ||
+        pickerOpen
+
+    val selectedSeries by vm.selectedSeries.collectAsStateWithLifecycle()
+    val selectedSeriesMeta by vm.selectedSeriesMeta.collectAsStateWithLifecycle()
+    val showsPager = vm.series.collectAsLazyPagingItems()
+    val activeHeroSeries = selectedSeries ?: showsPager.itemSnapshotList.items.firstOrNull()
     val heroInfo = activeHeroSeries?.let { show ->
         buildSeriesHeroInfo(
             series = show,
@@ -190,73 +171,183 @@ private fun MonoSeriesBrowseContent(
         )
     }
 
-    val hasAnyModal = sortOpen || searchDialogOpen || contextSeries != null || contextCategory != null ||
-        moveItem != null || creatingCategory || setTmdbNameSeries != null || trailerTarget != null ||
-        moveState != null || categoryMoveState != null
+    LaunchedEffect(effectiveGridState, showsPager) {
+        snapshotFlow {
+            effectiveGridState.layoutInfo.visibleItemsInfo
+                .mapNotNull { info -> showsPager.peek(info.index) }
+                .filter { it.posterUrl.isNullOrBlank() }
+        }.distinctUntilChanged().collect { vm.onPosterlessVisible(it) }
+    }
 
-    MonoVodBrowseScaffold(
-        monoBrowse = monoBrowse,
-        series = true,
-        allLabelRes = R.string.content_category_all_series,
-        railItems = railItems,
-        selectedKey = selectedKey,
-        categoryLabel = categoryLabel,
-        countText = countText,
-        sealed = sealed,
-        searchQuery = searchQuery,
-        ratingFilter = ratingFilter,
-        sortMode = sortMode,
-        hero = heroInfo,
-        items = series,
-        gridState = effectiveGridState,
-        railListState = railListState,
-        railFocus = railFocus,
-        filterBarFocus = filterBarFocus,
-        sortFocus = sortFocus,
-        firstItemFocus = firstItemFocus,
-        restoreItemId = restoreShowId,
-        restoreItemIndex = restoreShowIndex,
-        restoreFocusRequester = restoreFocusRequester,
-        hasAnyModal = hasAnyModal,
-        chNavEnabled = chNavEnabled,
-        chNavUpSkip = chNavUpSkip,
-        chNavDownSkip = chNavDownSkip,
-        onEntryHook = onEntryHook,
-        itemId = { it.id },
-        itemTitle = { TitleNormalizer.cleanTitle(it.canonicalTitle, it.name).ifBlank { it.name } },
-        itemPoster = posterOf,
-        itemYear = { it.year?.toString() },
-        itemRating = { s ->
-            val r = s.effectiveRatingX10?.takeIf { it in 1..100 }?.div(10.0)
-                ?: s.rating?.takeIf { it > 0.0 && it <= 10.0 }
-            r to if (ratingFilter != RatingFilterOption.ALL) RatingSource.IMDB else RatingSource.PROVIDER
-        },
-        onFocused = { show, _ -> vm.onSeriesFocused(show) },
-        onClick = { show, index -> onOpenAt(index); vm.openSeries(show) },
-        onLongClick = { show, index -> contextSeries = show; contextSeriesIndex = index },
-        onOpenSearch = { searchDialogOpen = true },
-        onSelectCategory = { item ->
-            vm.select(item.key)
-            if (item.sealed) lockVm.open(MediaType.SERIES, item.key)
-        },
-        onLongPressCategory = { item ->
-            if (item.key is LiveKey.Folder || item.key is LiveKey.Custom) contextCategory = item
-        },
-        onSelectRating = vm::setRatingFilter,
-        onOpenSortMenu = { sortOpen = true },
-        onUnlockSealed = { lockVm.open(MediaType.SERIES, selectedKey) },
-        onResetRatingFilter = { vm.setRatingFilter(RatingFilterOption.ALL) },
-        onClearSearch = { vm.setSearchQuery("") },
-        onRestoreConsumed = onRestoredShow,
-        modifier = modifier,
-    )
+    LaunchedEffect(currentLevel) {
+        (currentLevel as? MonoBrowseLevel.Grid)?.let { grid -> vm.select(grid.key) }
+    }
+
+    val openGrid: (LiveKey, SettingsRepository.SortMode?, String, Any) -> Unit = { key, sort, rowKey, cardKey ->
+        sort?.let(vm::setSort)
+        hubVm.setSeriesRestore(MonoVodRestore.Hub(rowKey, cardKey))
+        hubVm.openSeriesGrid(key, rowKey, cardKey)
+    }
+    val openPicker: (String, Any) -> Unit = { rowKey, cardKey ->
+        hubVm.setSeriesRestore(MonoVodRestore.Hub(rowKey, cardKey))
+        pickerOpen = true
+    }
+    val openDetails: (SeriesEntity, String, Any) -> Unit = { show, rowKey, cardKey ->
+        hubVm.setSeriesRestore(
+            when {
+                rowKey == "hero" -> MonoVodRestore.Hero
+                currentLevel is MonoBrowseLevel.Grid -> MonoVodRestore.Grid(show.id)
+                else -> MonoVodRestore.Hub(rowKey, cardKey)
+            },
+        )
+        vm.openSeries(show)
+    }
+    val playHero: (SeriesEntity) -> Unit = { show ->
+        hubVm.setSeriesRestore(if (currentLevel is MonoBrowseLevel.Grid) MonoVodRestore.Grid(show.id) else MonoVodRestore.Hero)
+        vm.openSeries(show)
+    }
+
+    val seriesItemRating: (SeriesEntity) -> Pair<Double?, RatingSource> = { s ->
+        val r = monoValidRating(s.effectiveRatingX10, s.rating)
+        r to if (ratingFilter != RatingFilterOption.ALL) RatingSource.IMDB else RatingSource.PROVIDER
+    }
+    val heroMap = seriesHubHeroMap(slides + continueItems + topRated + recent + categoryPreviews.values.flatten(), artwork)
+    val heroSlides = remember(slides, heroMap) {
+        slides.map { sh -> sh to (heroMap[sh.id] ?: seriesHubHeroContent(sh, artwork[sh.id])) }
+    }
+    val heroTrailerKeys = remember(slides, trailerKeys) {
+        slides.map { trailerKeys[it.id] }
+    }
+    LaunchedEffect(currentLevel, selectedSeries) {
+        val s = selectedSeries ?: return@LaunchedEffect
+        delay(MonoBrowseMetrics.HeroDebounceMs)
+        if (selectedSeries?.id != s.id) return@LaunchedEffect
+        if (currentLevel is MonoBrowseLevel.Grid) hubVm.noteSeriesTrailer(s.id, hubVm.seriesDetailCache(s)?.trailerKey)
+    }
+    LaunchedEffect(heroSlides.size) {
+        val first = heroSlides.firstOrNull()?.first ?: return@LaunchedEffect
+        delay(MonoBrowseMetrics.HeroDebounceMs)
+        if (heroSlides.firstOrNull()?.first?.id == first.id) {
+            hubVm.noteSeriesTrailer(first.id, hubVm.seriesDetailCache(first)?.trailerKey)
+        }
+    }
+
+    when (currentLevel) {
+        is MonoBrowseLevel.Grid -> {
+            val grid = currentLevel
+            MonoVodCategoryGridScreen(
+                monoBrowse = monoBrowse,
+                series = true,
+                allLabelRes = R.string.content_category_all_series,
+                categoryLabel = categoryLabel,
+                countText = countText,
+                sealed = sealed,
+                searchQuery = searchQuery,
+                ratingFilter = ratingFilter,
+                sortMode = sortMode,
+                fixedOrder = grid.key.hasFixedOrder,
+                hero = heroInfo,
+                gridState = effectiveGridState,
+                restoreCardId = (restore as? MonoVodRestore.Grid)?.cardId,
+                hasAnyModal = hasAnyModal,
+                chNavEnabled = chNavEnabled,
+                chNavUpSkip = chNavUpSkip,
+                chNavDownSkip = chNavDownSkip,
+                onEntryHook = onEntryHook,
+                items = showsPager,
+                itemId = { it.id },
+                itemTitle = { TitleNormalizer.cleanTitle(it.canonicalTitle, it.name).ifBlank { it.name } },
+                itemPoster = posterOf,
+                itemYear = { it.year?.toString() },
+                itemRating = seriesItemRating,
+                onFocused = { show, _ -> vm.onSeriesFocused(show) },
+                onClick = { show, _ -> openDetails(show, "__grid__", show.id) },
+                onLongClick = { show, index -> contextSeries = show; contextSeriesIndex = index },
+                onConsumedRestore = { hubVm.clearSeriesRestore() },
+                onOpenCategoryPicker = { pickerOpen = true },
+                onLongPressCategory = { contextCategory = selectedItem },
+                onOpenSearch = { searchDialogOpen = true },
+                onSelectRating = vm::setRatingFilter,
+                onOpenSortMenu = { sortOpen = true },
+                onUnlockSealed = { lockVm.open(MediaType.SERIES, grid.key) },
+                onResetRatingFilter = { vm.setRatingFilter(RatingFilterOption.ALL) },
+                onClearSearch = { vm.setSearchQuery("") },
+                onBackToHub = {
+                    val g = level as MonoBrowseLevel.Grid
+                    hubVm.setSeriesRestore(
+                        MonoVodRestore.Hub(g.returnRowKey ?: HUB_ROW_CATEGORIES, g.returnCardKey),
+                    )
+                    hubVm.closeSeriesGrid()
+                },
+                modifier = modifier,
+            )
+        }
+        MonoBrowseLevel.Hub -> {
+            val hub = restore as? MonoVodRestore.Hub
+            MonoVodHubScreen(
+                monoBrowse = monoBrowse,
+                allLabelRes = R.string.content_category_all_series,
+                allCount = allCount,
+                heroSlides = heroSlides,
+                heroTrailerKeys = heroTrailerKeys,
+                trailerAllowed = monoBrowse.trailerAllowed && !hasAnyModal,
+                continueItems = continueItems,
+                topRatedItems = topRated,
+                recentItems = recent,
+                railItems = railItems,
+                categoryCounts = categoryCounts,
+                categoryPreviews = categoryPreviews,
+                continueProgress = continueProgress,
+                restoreRowKey = hub?.rowKey,
+                restoreCardKey = hub?.cardKey,
+                onConsumedReturnTarget = { _, _ -> hubVm.clearSeriesRestore() },
+                onEntryHook = onEntryHook,
+                itemId = { it.id },
+                itemTitle = { TitleNormalizer.cleanTitle(it.canonicalTitle, it.name).ifBlank { it.name } },
+                itemPoster = posterOf,
+                itemYear = { it.year?.toString() },
+                itemRating = seriesItemRating,
+                toHeroContent = { sh -> heroMap[sh.id] ?: HeroContent(title = sh.name, backdrop = null) },
+                onItemFocused = vm::onSeriesFocused,
+                onPlayHero = playHero,
+                onOpenDetails = openDetails,
+                onLongPressItem = { show -> contextSeries = show; contextSeriesIndex = -1 },
+                onRequestCategoryPreview = hubVm::requestSeriesCategoryPreview,
+                onOpenCategoryPicker = openPicker,
+                onOpenGrid = openGrid,
+                modifier = modifier,
+            )
+        }
+    }
+
+    if (pickerOpen) {
+        val targetKey = (currentLevel as? MonoBrowseLevel.Grid)?.key ?: selectedKey
+        MonoVodCategoryPicker(
+            railItems = railItems,
+            selectedKey = targetKey,
+            allLabelRes = R.string.content_category_all_series,
+            categoryCounts = categoryCounts,
+            onSelect = { item ->
+                pickerOpen = false
+                if (item.sealed) lockVm.open(MediaType.SERIES, item.key)
+                if (currentLevel is MonoBrowseLevel.Grid) {
+                    vm.select(item.key)
+                    hubVm.clearSeriesRestore()
+                } else {
+                    openGrid(item.key, null, HUB_ROW_CATEGORIES, item.key.toString())
+                }
+            },
+            onLongPress = { item -> if (item.key is LiveKey.Folder || item.key is LiveKey.Custom) contextCategory = item },
+            onDismiss = { pickerOpen = false },
+        )
+    }
 
     if (sortOpen) {
         MonoVodSortMenu(
             series = true,
             current = sortMode,
             onPick = vm::setSort,
-            onDismiss = { sortOpen = false; runCatching { sortFocus.requestFocus() } },
+            onDismiss = { sortOpen = false },
         )
     }
 
@@ -283,7 +374,7 @@ private fun MonoSeriesBrowseContent(
             metadataMode = metadataMode,
             posterUrl = posterOf(show),
             toast = toast,
-            onOpenDetails = { idx -> onOpenAt(idx); vm.openSeries(show) },
+            onOpenDetails = { _ -> openDetails(show, "__menu__", show.id) },
             onPlayTrailer = { title, key -> trailerTarget = title to key },
             onMoveToCategory = { originKey, originName ->
                 moveOriginKey = originKey; moveOriginName = originName; moveItem = show
@@ -312,18 +403,19 @@ private fun MonoSeriesBrowseContent(
         onClearTrailer = { trailerTarget = null },
         onCloseContextCategory = { contextCategory = null },
     )
+    SeriesBulkDownloadConfirmHost(vm)
     InAppToast(toast)
 }
 
 @Composable
-private fun buildSeriesHeroInfo(
+internal fun buildSeriesHeroInfo(
     series: SeriesEntity,
     meta: SeriesViewModel.SeriesMeta?,
     posterUrl: String?,
-    metadataMode: MetadataMode,
+    metadataMode: tv.own.owntv.core.metadata.MetadataMode,
 ): MonoVodHeroInfo {
     val cache = meta?.cache
-    val tmdbWins = metadataMode == MetadataMode.TMDB_ONLY
+    val tmdbWins = metadataMode == tv.own.owntv.core.metadata.MetadataMode.TMDB_ONLY
     val title = tv.own.owntv.ui.shared.details.resolveDetailsTitle(
         tmdbTitle = cache?.title,
         cleanedProviderTitle = TitleNormalizer.cleanTitle(series.canonicalTitle, series.name),
@@ -354,193 +446,32 @@ private fun buildSeriesHeroInfo(
     )
 }
 
-@Composable
-private fun MonoSeriesOptionsHost(
-    vm: SeriesViewModel,
+/** Level 1 `HeroContent` for a series: cache-only TMDB artwork over the provider's own data. */
+internal fun seriesHubHeroContent(
     series: SeriesEntity,
-    index: Int,
-    selectedKey: LiveKey,
-    railItems: List<LiveRailItem>,
-    favoriteIds: Set<Long>,
-    selectedSeriesMeta: SeriesViewModel.SeriesMeta?,
-    metadataMode: MetadataMode,
-    posterUrl: String?,
-    toast: tv.own.owntv.ui.components.InAppToastState,
-    onOpenDetails: (Int) -> Unit,
-    onPlayTrailer: (String, String) -> Unit,
-    onMoveToCategory: (String?, String?) -> Unit,
-    onSetTmdbName: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val refetchingMsg = stringResource(R.string.content_refetching_tmdb)
-    val cache = selectedSeriesMeta?.takeIf { it.seriesId == series.id }?.cache
-    val trailerKey = if (metadataMode.enrich) cache?.trailerKey else null
-    val inHistory by produceState(selectedKey == LiveKey.History, series.id) { value = vm.isInHistory(series) }
-    val canMove = selectedKey is LiveKey.Folder || selectedKey is LiveKey.Custom || selectedKey == LiveKey.Favorites
-
-    val actions = buildList {
-        add(MenuAction("play_trailer", stringResource(R.string.content_play_trailer), OwnTVIcon.PLAY_CIRCLE, group = VodGroupWatch) {
-            trailerKey?.let { onDismiss(); onPlayTrailer(series.name, it) }
-        })
-        add(MenuAction("favourite", stringResource(if (series.id in favoriteIds) R.string.content_remove_favourite else R.string.content_add_favourite), OwnTVIcon.FAVORITE, group = VodGroupLibrary) {
-            vm.toggleFavorite(series); onDismiss()
-        })
-        add(MenuAction("download", stringResource(R.string.content_download_all_episodes), OwnTVIcon.DOWNLOADS, group = VodGroupLibrary) {
-            vm.askBulkDownload(series, null); onDismiss()
-        })
-        add(MenuAction("remove_history", stringResource(R.string.content_remove_history), OwnTVIcon.HISTORY, group = VodGroupLibrary) {
-            vm.removeFromHistory(series.id); onDismiss()
-        })
-        if (canMove) {
-            add(MenuAction("move", stringResource(R.string.content_move), OwnTVIcon.MOVE, group = VodGroupOrganise) {
-                onDismiss(); vm.enterMoveMode(series, selectedKey)
-            })
-            add(MenuAction("move_to_category", stringResource(R.string.content_move_to_category), OwnTVIcon.FOLDER, group = VodGroupOrganise) {
-                val originKey = when (val k = selectedKey) {
-                    is LiveKey.Folder -> vm.folderKey(k.id)
-                    is LiveKey.Custom -> k.id
-                    LiveKey.Favorites -> ContentOrderEntity.FAV_CONTEXT
-                    else -> null
-                }
-                val originName = railItems.firstOrNull { it.key == selectedKey }?.title
-                onDismiss(); onMoveToCategory(originKey, originName)
-            })
-        }
-        add(MenuAction("hide", stringResource(R.string.common_hide), OwnTVIcon.EYE_OFF, group = VodGroupOrganise) {
-            vm.hideSeries(series); onDismiss()
-        })
-        add(MenuAction("tmdb_details", stringResource(R.string.content_series_details), OwnTVIcon.INFO, group = VodGroupDetails) {
-            onDismiss(); onOpenDetails(index)
-        })
-        if (metadataMode.enrich) {
-            add(MenuAction("refetch_tmdb", stringResource(R.string.content_refetch_tmdb), OwnTVIcon.REFRESH, group = VodGroupDetails) {
-                onDismiss(); toast.show(refetchingMsg); vm.refetchSeriesMeta(series)
-            })
-            add(MenuAction("set_tmdb_name", stringResource(R.string.content_set_tmdb_name), OwnTVIcon.PENCIL, group = VodGroupDetails) {
-                onDismiss(); onSetTmdbName()
-            })
-        }
-        add(MenuAction(CHECK_THEINTRODB_ACTION, stringResource(R.string.content_check_theintrodb), OwnTVIcon.SKIP_NEXT, group = VodGroupDetails) {
-            onDismiss(); TheIntroDbCheckRequests.series(series)
-        })
-    }
-
-    MonoVodOptionsMenu(
-        title = series.name,
-        subtitle = series.year?.toString(),
-        posterUrl = posterUrl,
-        menu = ContentMenu.SERIES,
-        actions = actions,
-        disabled = setOfNotNull(
-            "play_trailer".takeIf { trailerKey == null },
-            "remove_history".takeIf { !inHistory },
-        ),
-        onDismiss = onDismiss,
+    art: tv.own.owntv.core.metadata.CachedArtwork?,
+): HeroContent {
+    val rating = monoValidRating(series.effectiveRatingX10, series.rating)
+    return HeroContent(
+        title = TitleNormalizer.cleanTitle(series.canonicalTitle, series.name).ifBlank { series.name },
+        backdrop = art?.heroBackdropUrl ?: art?.backdropUrl ?: series.backdropUrl?.takeIf { it.isNotBlank() },
+        description = series.plot?.takeIf { it.isNotBlank() },
+        year = series.year?.toString(),
+        rating = rating,
+        ratingSource = RatingSource.PROVIDER,
+        details = emptyList(),
+        logo = art?.logoUrl,
+        posterFallback = series.posterUrl?.takeIf { it.isNotBlank() },
     )
 }
 
+/** `HeroContent` per hub item, keyed by id. */
 @Composable
-private fun MonoSeriesAuxiliaryOverlays(
-    vm: SeriesViewModel,
-    lockVm: CategoryLockViewModel,
-    toast: tv.own.owntv.ui.components.InAppToastState,
-    moveItem: SeriesEntity?,
-    moveOriginKey: String?,
-    moveOriginName: String?,
-    creatingCategory: Boolean,
-    setTmdbNameSeries: SeriesEntity?,
-    trailerTarget: Pair<String, String>?,
-    moveState: SeriesViewModel.SeriesMoveState?,
-    categoryMoveState: tv.own.owntv.core.customize.CategoryMove?,
-    contextCategory: LiveRailItem?,
-    onCreatingCategory: (Boolean) -> Unit,
-    onClearMoveItem: () -> Unit,
-    onClearTmdbName: () -> Unit,
-    onClearTrailer: () -> Unit,
-    onCloseContextCategory: () -> Unit,
-) {
-    val moveTargets by vm.moveTargets.collectAsStateWithLifecycle()
-    val researchingMsg = stringResource(R.string.content_researching_tmdb)
-
-    if (creatingCategory) {
-        TextInputDialog(
-            title = stringResource(R.string.settings_customize_new_category_title),
-            hint = stringResource(R.string.settings_customize_new_category_description),
-            confirmLabel = stringResource(R.string.common_create),
-            allowBlank = false,
-            onConfirm = { vm.createCustomCategory(it); onCreatingCategory(false) },
-            onDismiss = { onCreatingCategory(false) },
-        )
-    } else if (moveItem != null && moveOriginKey != null) {
-        MoveToCategoryDialog(
-            moveTargets = moveTargets.filterNot { it.id == moveOriginKey },
-            originName = moveOriginName ?: stringResource(R.string.settings_customize_this_category),
-            onNewCategory = { onCreatingCategory(true) },
-            onMove = { targetId, keepInOrigin ->
-                vm.moveToCategory(CustomizeKeys.series(moveItem), moveItem.id, moveOriginKey, targetId, keepInOrigin)
-                onClearMoveItem()
-            },
-            onDismiss = onClearMoveItem,
-        )
-    }
-
-    setTmdbNameSeries?.let { s ->
-        var prefill by remember(s.id) { mutableStateOf<SeriesViewModel.TmdbNamePrefill?>(null) }
-        LaunchedEffect(s.id) { prefill = vm.seriesTmdbNamePrefill(s) }
-        prefill?.let { p ->
-            SetTmdbNameDialog(
-                initialTitle = p.title,
-                initialYear = p.year,
-                hasOverride = p.hasOverride,
-                onSave = { title, year -> onClearTmdbName(); vm.setSeriesTmdbName(s, title, year); toast.show(researchingMsg) },
-                onClear = { onClearTmdbName(); vm.clearSeriesTmdbName(s); toast.show(researchingMsg) },
-                onDismiss = onClearTmdbName,
-            )
-        }
-    }
-
-    trailerTarget?.let { (title, key) ->
-        TrailerPlayerScreen(videoKey = key, title = title, onExit = onClearTrailer)
-    }
-
-    moveState?.let { ms ->
-        MoveOrderOverlay(
-            title = stringResource(R.string.content_reorder_series),
-            itemNames = ms.items.map { it.name },
-            activeIndex = ms.activeIndex,
-            onMove = vm::move,
-            onCommit = vm::commitMove,
-            onCancel = vm::cancelMove,
-        )
-    }
-
-    categoryMoveState?.let { ms ->
-        MoveOrderOverlay(
-            title = stringResource(R.string.content_move),
-            itemNames = ms.items,
-            activeIndex = ms.activeIndex,
-            onMove = vm::moveCategory,
-            onCommit = vm::commitCategoryMove,
-            onCancel = vm::cancelCategoryMove,
-        )
-    }
-
-    contextCategory?.takeIf { categoryMoveState == null }?.let { item ->
-        RailCategoryMenu(
-            item = item,
-            name = item.displayLabel(R.string.content_category_all_series),
-            restorePlan = vm::categoryRestorePlan,
-            onHide = vm::hideCategory,
-            onMove = vm::enterCategoryMoveMode,
-            onRestore = vm::restoreCategory,
-            onToggleLock = { lockVm.toggleLock(MediaType.SERIES, it) },
-            onSealedAction = { key, action -> lockVm.open(MediaType.SERIES, key, action) },
-            onClose = onCloseContextCategory,
-        )
-    }
-
-    CategoryLockPrompts(
-        MediaType.SERIES,
-        onAction = { key, action -> action.run(key, vm::hideCategory, vm::enterCategoryMoveMode, vm::restoreCategory) },
-    ) { _, _ -> }
+internal fun seriesHubHeroMap(
+    items: List<SeriesEntity>,
+    artwork: Map<Long, tv.own.owntv.core.metadata.CachedArtwork>,
+): Map<Long, HeroContent> {
+    val out = HashMap<Long, HeroContent>(items.size)
+    for (sh in items) out[sh.id] = seriesHubHeroContent(sh, artwork[sh.id])
+    return out
 }

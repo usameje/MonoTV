@@ -24,6 +24,7 @@ import tv.own.owntv.core.live.GuideReader
 import tv.own.owntv.core.live.LiveEpgReader
 import tv.own.owntv.features.home.HomeViewModel
 import tv.own.owntv.features.home.foryou.ForYouViewModel
+import tv.own.owntv.features.vod.mono.MonoVodHubViewModel
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.profiles.ProfileGateSessionViewModel
@@ -83,6 +84,7 @@ val appModule = module {
     }
     viewModelOf(::HomeViewModel)
     viewModelOf(::ForYouViewModel)
+    viewModelOf(::MonoVodHubViewModel)
     viewModelOf(::SetupViewModel)
     viewModelOf(::DisplaySizeViewModel)
     // Takes a Context first; Koin resolves it from androidContext().

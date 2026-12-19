@@ -13,25 +13,28 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.customize.CustomizeKeys
-import tv.own.owntv.core.database.dao.LinkedSubtitle
 import tv.own.owntv.core.database.entity.ContentOrderEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.jellyfin.isJellyfinCatalogItem
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.hasFixedOrder
 import tv.own.owntv.core.menu.CHECK_THEINTRODB_ACTION
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.core.model.ContentMenu
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.categorylock.CategoryLockPrompts
 import tv.own.owntv.features.categorylock.CategoryLockViewModel
 import tv.own.owntv.features.customize.MoveToCategoryDialog
@@ -48,7 +51,7 @@ import tv.own.owntv.features.shell.components.VodGroupLibrary
 import tv.own.owntv.features.shell.components.VodGroupOrganise
 import tv.own.owntv.features.shell.components.VodGroupWatch
 import tv.own.owntv.features.shell.components.vodCount
-import tv.own.owntv.features.subtitles.SubtitleDeletePopup
+import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.MenuAction
 import tv.own.owntv.ui.components.MoveOrderOverlay
@@ -56,14 +59,26 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.SetTmdbNameDialog
 import tv.own.owntv.ui.components.TextInputDialog
 import tv.own.owntv.ui.components.TrailerPlayerScreen
+import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.MonoVodOptionsMenu
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.components.RatingSource
+import tv.own.owntv.ui.shared.details.resolveDetailsTitle
 
 /**
- * Redesigned Movies Browse screen for `MonoShell`:
- * inspired by `MonoLiveScreen` and `ForYouScreen` with zero OwnTV Stage menus/components.
+ * Movies tab of `MonoShell`: the approved 2-Level Prime Video Browse.
+ *
+ * Level 1 ([MonoVodHubScreen]) — `For You`'s `HeroPage` + `BackdropHero` + `HeroCarousel` +
+ * `HeroTrailer` over 2:3 portrait rows (`Continue watching`, `Top rated`, `Recently added`,
+ * `Categories` strip, viewport-lazy provider category previews).
+ *
+ * Level 2 ([MonoVodCategoryGridScreen]) — full-width focused category grid with a live preview
+ * header, compact toolbar (category pill, IMDb rating filter, sort, search) and a 6-column 2:3
+ * paged grid. Zero permanent side rail.
+ *
+ * Details always open detached through `ShellDetailsHost` (no tab flash); Back unwinds
+ * popup/picker -> grid -> hub, restoring the exact row/card focus.
  */
 @Composable
 internal fun MonoMoviesBrowseScreen(
@@ -77,92 +92,46 @@ internal fun MonoMoviesBrowseScreen(
     modifier: Modifier = Modifier,
 ) {
     val vm: MovieViewModel = koinViewModel()
-    var returnToMovieId by remember { mutableStateOf<Long?>(null) }
-    var returnToIndex by remember { mutableIntStateOf(-1) }
-    LaunchedEffect(openedMovie) { openedMovie?.let { returnToMovieId = it.id } }
-
-    if (openedMovie != null) {
-        MovieDetailsScreen(
-            movie = openedMovie,
-            vm = vm,
-            onFullscreen = onFullscreen,
-            onChildFocused = onChildFocused,
-            restoreFocus = restoreFocus,
-            onRestored = onRestored,
-            onClose = { vm.closeMovie() },
-            modifier = modifier,
-        )
-    } else {
-        if (restoreFocus) onRestored()
-        MonoMoviesBrowseContent(
-            vm = vm,
-            monoBrowse = monoBrowse,
-            restoreMovieId = returnToMovieId,
-            restoreMovieIndex = returnToIndex,
-            onOpenAt = { returnToIndex = it },
-            onRestoredMovie = { returnToMovieId = null; returnToIndex = -1 },
-            onEntryHook = onEntryHook,
-            modifier = modifier,
-        )
-    }
-}
-
-@Composable
-private fun MonoMoviesBrowseContent(
-    vm: MovieViewModel,
-    monoBrowse: MonoBrowseHost,
-    restoreMovieId: Long?,
-    restoreMovieIndex: Int,
-    onOpenAt: (Int) -> Unit,
-    onRestoredMovie: () -> Unit,
-    onEntryHook: (((() -> Boolean)?) -> Unit)?,
-    modifier: Modifier = Modifier,
-) {
+    val hubVm: MonoVodHubViewModel = koinViewModel()
     val lockVm: CategoryLockViewModel = koinViewModel()
-    val settingsVm: SettingsViewModel = koinViewModel()
+    val level by hubVm.movieLevel.collectAsStateWithLifecycle()
+    val currentLevel = level
+
+    // Level 1 hub data.
     val railItems by vm.railItems.collectAsStateWithLifecycle()
     val selectedKey by vm.selectedKey.collectAsStateWithLifecycle()
     val count by vm.count.collectAsStateWithLifecycle()
-    val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
     val searchQuery by vm.searchQuery.collectAsStateWithLifecycle()
     val sortMode by vm.sortMode.collectAsStateWithLifecycle()
     val ratingFilter by vm.ratingFilter.collectAsStateWithLifecycle()
-    val selectedMovie by vm.selectedMovie.collectAsStateWithLifecycle()
-    val selectedMovieMeta by vm.selectedMovieMeta.collectAsStateWithLifecycle()
-    val selectedProgress by vm.selectedProgress.collectAsStateWithLifecycle()
     val metadataMode by vm.metadataMode.collectAsStateWithLifecycle()
     val cachedPosters by vm.cachedPosters.collectAsStateWithLifecycle()
+    val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
     val downloadStates by vm.downloadStates.collectAsStateWithLifecycle()
     val moveState by vm.moveState.collectAsStateWithLifecycle()
     val categoryMoveState by vm.categoryMoveState.collectAsStateWithLifecycle()
+    val selectedProgress by vm.selectedProgress.collectAsStateWithLifecycle()
+    val settingsVm: SettingsViewModel = koinViewModel()
     val chNavEnabled by settingsVm.chNavEnabled.collectAsStateWithLifecycle()
     val chNavUpSkip by settingsVm.chNavUpSkip.collectAsStateWithLifecycle()
     val chNavDownSkip by settingsVm.chNavDownSkip.collectAsStateWithLifecycle()
     val rememberMovies by settingsVm.rememberLastMovies.collectAsStateWithLifecycle()
-    val movies = vm.movies.collectAsLazyPagingItems()
+
+    val slides by hubVm.movieSlides.collectAsStateWithLifecycle()
+    val topRated by hubVm.movieTopRated.collectAsStateWithLifecycle()
+    val recent by hubVm.movieRecent.collectAsStateWithLifecycle()
+    val continueItems by hubVm.movieContinue.collectAsStateWithLifecycle()
+    val continueProgress by hubVm.movieContinueProgress.collectAsStateWithLifecycle()
+    val allCount by hubVm.movieAllCount.collectAsStateWithLifecycle()
+    val categoryCounts by hubVm.movieCategoryCounts.collectAsStateWithLifecycle()
+    val categoryPreviews by hubVm.movieCatPreviews.collectAsStateWithLifecycle()
+    val artwork by hubVm.movieArtwork.collectAsStateWithLifecycle()
+    val trailerKeys by hubVm.movieTrailerKeys.collectAsStateWithLifecycle()
 
     val gridState = rememberLazyGridState()
     val perCategoryGrid = remember { mutableStateMapOf<LiveKey, LazyGridState>() }
     val effectiveGridState = if (rememberMovies) perCategoryGrid.getOrPut(selectedKey) { LazyGridState() } else gridState
     val railListState = rememberLazyListState()
-    LaunchedEffect(selectedKey, rememberMovies) {
-        if (!rememberMovies) runCatching { gridState.scrollToItem(0) }
-    }
-
-    LaunchedEffect(effectiveGridState, movies) {
-        snapshotFlow {
-            effectiveGridState.layoutInfo.visibleItemsInfo
-                .mapNotNull { info -> movies.peek(info.index) }
-                .filter { it.posterUrl.isNullOrBlank() }
-        }.distinctUntilChanged().collect { vm.onPosterlessVisible(it) }
-    }
-
-    val railFocus = remember { FocusRequester() }
-    val filterBarFocus = remember { FocusRequester() }
-    val sortFocus = remember { FocusRequester() }
-    val firstItemFocus = remember { FocusRequester() }
-    val restoreFocusRequester = remember { FocusRequester() }
-    val toast = rememberInAppToast()
 
     var sortOpen by remember { mutableStateOf(false) }
     var searchDialogOpen by remember { mutableStateOf(false) }
@@ -175,8 +144,23 @@ private fun MonoMoviesBrowseContent(
     var creatingCategory by remember { mutableStateOf(false) }
     var setTmdbNameMovie by remember { mutableStateOf<MovieEntity?>(null) }
     var trailerTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
-    var contextSubs by remember { mutableStateOf<List<LinkedSubtitle>>(emptyList()) }
-    var showDeleteSubs by remember { mutableStateOf(false) }
+    var pickerOpen by remember { mutableStateOf(false) }
+    val toast = rememberInAppToast()
+
+    // Coming back from the player or Details: where the user was.
+    // Coming back from Details or the player the screen recomposes with the target still set:
+    // the hub's and grid's own effects re-focus the exact row/card. Hero restores land on Play.
+    val restore by hubVm.movieRestore.collectAsStateWithLifecycle()
+    LaunchedEffect(restoreFocus) {
+        if (!restoreFocus) return@LaunchedEffect
+        if (restore is MonoVodRestore.Hero) {
+            repeat(4) {
+                withFrameNanos { }
+                if (runCatching { monoBrowse.heroState.play.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
+            }
+        }
+        onRestored()
+    }
 
     val selectedItem = railItems.firstOrNull { it.key == selectedKey }
     val sealed = selectedItem?.sealed == true
@@ -184,7 +168,16 @@ private fun MonoMoviesBrowseContent(
         ?: stringResource(R.string.content_category_all_movies)
     val countText = if (sealed) "" else vodCount(false, count)
     val posterOf: (MovieEntity) -> String? = { it.posterUrl?.takeIf { u -> u.isNotBlank() } ?: cachedPosters[it.id] }
-    val activeHeroMovie = selectedMovie ?: movies.itemSnapshotList.items.firstOrNull()
+
+    val hasAnyModal = sortOpen || searchDialogOpen || contextMovie != null || contextCategory != null ||
+        moveItem != null || creatingCategory || setTmdbNameMovie != null || trailerTarget != null ||
+        pickerOpen
+
+    // Focused-item hero info (Level 2 header + Level 1 browse panel).
+    val selectedMovie by vm.selectedMovie.collectAsStateWithLifecycle()
+    val selectedMovieMeta by vm.selectedMovieMeta.collectAsStateWithLifecycle()
+    val moviesPager = vm.movies.collectAsLazyPagingItems()
+    val activeHeroMovie = selectedMovie ?: moviesPager.itemSnapshotList.items.firstOrNull()
     val heroInfo = activeHeroMovie?.let { movie ->
         buildMovieHeroInfo(
             movie = movie,
@@ -194,73 +187,185 @@ private fun MonoMoviesBrowseContent(
         )
     }
 
-    val hasAnyModal = sortOpen || searchDialogOpen || contextMovie != null || contextCategory != null ||
-        moveItem != null || creatingCategory || setTmdbNameMovie != null || trailerTarget != null ||
-        showDeleteSubs || moveState != null || categoryMoveState != null
+    LaunchedEffect(effectiveGridState, moviesPager) {
+        snapshotFlow {
+            effectiveGridState.layoutInfo.visibleItemsInfo
+                .mapNotNull { info -> moviesPager.peek(info.index) }
+                .filter { it.posterUrl.isNullOrBlank() }
+        }.distinctUntilChanged().collect { vm.onPosterlessVisible(it) }
+    }
 
-    MonoVodBrowseScaffold(
-        monoBrowse = monoBrowse,
-        series = false,
-        allLabelRes = R.string.content_category_all_movies,
-        railItems = railItems,
-        selectedKey = selectedKey,
-        categoryLabel = categoryLabel,
-        countText = countText,
-        sealed = sealed,
-        searchQuery = searchQuery,
-        ratingFilter = ratingFilter,
-        sortMode = sortMode,
-        hero = heroInfo,
-        items = movies,
-        gridState = effectiveGridState,
-        railListState = railListState,
-        railFocus = railFocus,
-        filterBarFocus = filterBarFocus,
-        sortFocus = sortFocus,
-        firstItemFocus = firstItemFocus,
-        restoreItemId = restoreMovieId,
-        restoreItemIndex = restoreMovieIndex,
-        restoreFocusRequester = restoreFocusRequester,
-        hasAnyModal = hasAnyModal,
-        chNavEnabled = chNavEnabled,
-        chNavUpSkip = chNavUpSkip,
-        chNavDownSkip = chNavDownSkip,
-        onEntryHook = onEntryHook,
-        itemId = { it.id },
-        itemTitle = { TitleNormalizer.cleanTitle(it.canonicalTitle, it.name).ifBlank { it.name } },
-        itemPoster = posterOf,
-        itemYear = { it.year?.toString() },
-        itemRating = { m ->
-            val r = m.effectiveRatingX10?.takeIf { it in 1..100 }?.div(10.0)
-                ?: m.rating?.takeIf { it > 0.0 && it <= 10.0 }
-            r to if (ratingFilter != RatingFilterOption.ALL) RatingSource.IMDB else RatingSource.PROVIDER
-        },
-        onFocused = { movie, _ -> vm.onMovieFocused(movie) },
-        onClick = { movie, index -> onOpenAt(index); vm.openMovie(movie) },
-        onLongClick = { movie, index -> contextMovie = movie; contextMovieIndex = index },
-        onOpenSearch = { searchDialogOpen = true },
-        onSelectCategory = { item ->
-            vm.select(item.key)
-            if (item.sealed) lockVm.open(MediaType.MOVIE, item.key)
-        },
-        onLongPressCategory = { item ->
-            if (item.key is LiveKey.Folder || item.key is LiveKey.Custom) contextCategory = item
-        },
-        onSelectRating = vm::setRatingFilter,
-        onOpenSortMenu = { sortOpen = true },
-        onUnlockSealed = { lockVm.open(MediaType.MOVIE, selectedKey) },
-        onResetRatingFilter = { vm.setRatingFilter(RatingFilterOption.ALL) },
-        onClearSearch = { vm.setSearchQuery("") },
-        onRestoreConsumed = onRestoredMovie,
-        modifier = modifier,
-    )
+    // Level 2: pick the category in the browse VM.
+    LaunchedEffect(currentLevel) {
+        (currentLevel as? MonoBrowseLevel.Grid)?.let { grid -> vm.select(grid.key) }
+    }
+
+    val openGrid: (LiveKey, SettingsRepository.SortMode?, String, Any) -> Unit = { key, sort, rowKey, cardKey ->
+        sort?.let(vm::setSort)
+        hubVm.setMovieRestore(MonoVodRestore.Hub(rowKey, cardKey))
+        hubVm.openMovieGrid(key, rowKey, cardKey)
+    }
+    val openPicker: (String, Any) -> Unit = { rowKey, cardKey ->
+        hubVm.setMovieRestore(MonoVodRestore.Hub(rowKey, cardKey))
+        pickerOpen = true
+    }
+    val openDetails: (MovieEntity, String, Any) -> Unit = { movie, rowKey, cardKey ->
+        hubVm.setMovieRestore(
+            when {
+                rowKey == "hero" -> MonoVodRestore.Hero
+                currentLevel is MonoBrowseLevel.Grid -> MonoVodRestore.Grid(movie.id)
+                else -> MonoVodRestore.Hub(rowKey, cardKey)
+            },
+        )
+        vm.openMovie(movie)
+    }
+    val playHero: (MovieEntity) -> Unit = { movie ->
+        hubVm.setMovieRestore(if (currentLevel is MonoBrowseLevel.Grid) MonoVodRestore.Grid(movie.id) else MonoVodRestore.Hero)
+        vm.openMovie(movie)
+    }
+
+    val movieItemRating: (MovieEntity) -> Pair<Double?, RatingSource> = { m ->
+        val r = monoValidRating(m.effectiveRatingX10, m.rating)
+        r to if (ratingFilter != RatingFilterOption.ALL) RatingSource.IMDB else RatingSource.PROVIDER
+    }
+    val heroMap = movieHubHeroMap(slides + continueItems + topRated + recent + categoryPreviews.values.flatten(), artwork)
+    val heroSlides = remember(slides, heroMap) {
+        slides.map { m -> m to (heroMap[m.id] ?: movieHubHeroContent(m, artwork[m.id], null)) }
+    }
+    val heroTrailerKeys = remember(slides, trailerKeys) {
+        slides.map { trailerKeys[it.id] }
+    }
+    // Focused item: cache-only TMDB lookup (trailer key) after the standard 300 ms rest.
+    LaunchedEffect(currentLevel, selectedMovie) {
+        val m = selectedMovie ?: return@LaunchedEffect
+        delay(MonoBrowseMetrics.HeroDebounceMs)
+        if (selectedMovie?.id != m.id) return@LaunchedEffect
+        if (currentLevel is MonoBrowseLevel.Grid) hubVm.noteMovieTrailer(m.id, hubVm.movieDetailCache(m)?.trailerKey)
+    }
+    LaunchedEffect(heroSlides.size) {
+        val first = heroSlides.firstOrNull()?.first ?: return@LaunchedEffect
+        delay(MonoBrowseMetrics.HeroDebounceMs)
+        if (heroSlides.firstOrNull()?.first?.id == first.id) {
+            hubVm.noteMovieTrailer(first.id, hubVm.movieDetailCache(first)?.trailerKey)
+        }
+    }
+
+    when (currentLevel) {
+        is MonoBrowseLevel.Grid -> {
+            val grid = currentLevel
+            MonoVodCategoryGridScreen(
+                monoBrowse = monoBrowse,
+                series = false,
+                allLabelRes = R.string.content_category_all_movies,
+                categoryLabel = categoryLabel,
+                countText = countText,
+                sealed = sealed,
+                searchQuery = searchQuery,
+                ratingFilter = ratingFilter,
+                sortMode = sortMode,
+                fixedOrder = grid.key.hasFixedOrder,
+                hero = heroInfo,
+                gridState = effectiveGridState,
+                restoreCardId = (restore as? MonoVodRestore.Grid)?.cardId,
+                hasAnyModal = hasAnyModal,
+                chNavEnabled = chNavEnabled,
+                chNavUpSkip = chNavUpSkip,
+                chNavDownSkip = chNavDownSkip,
+                onEntryHook = onEntryHook,
+                items = moviesPager,
+                itemId = { it.id },
+                itemTitle = { TitleNormalizer.cleanTitle(it.canonicalTitle, it.name).ifBlank { it.name } },
+                itemPoster = posterOf,
+                itemYear = { it.year?.toString() },
+                itemRating = movieItemRating,
+                onFocused = { movie, _ -> vm.onMovieFocused(movie) },
+                onClick = { movie, _ -> openDetails(movie, "__grid__", movie.id) },
+                onLongClick = { movie, index -> contextMovie = movie; contextMovieIndex = index },
+                onConsumedRestore = { hubVm.clearMovieRestore() },
+                onOpenCategoryPicker = { pickerOpen = true },
+                onLongPressCategory = { contextCategory = selectedItem },
+                onOpenSearch = { searchDialogOpen = true },
+                onSelectRating = vm::setRatingFilter,
+                onOpenSortMenu = { sortOpen = true },
+                onUnlockSealed = { lockVm.open(MediaType.MOVIE, grid.key) },
+                onResetRatingFilter = { vm.setRatingFilter(RatingFilterOption.ALL) },
+                onClearSearch = { vm.setSearchQuery("") },
+                onBackToHub = {
+                    val g = level as MonoBrowseLevel.Grid
+                    hubVm.setMovieRestore(
+                        MonoVodRestore.Hub(g.returnRowKey ?: HUB_ROW_CATEGORIES, g.returnCardKey),
+                    )
+                    hubVm.closeMovieGrid()
+                },
+                modifier = modifier,
+            )
+        }
+        MonoBrowseLevel.Hub -> {
+            val hub = restore as? MonoVodRestore.Hub
+            MonoVodHubScreen(
+                monoBrowse = monoBrowse,
+                allLabelRes = R.string.content_category_all_movies,
+                allCount = allCount,
+                heroSlides = heroSlides,
+                heroTrailerKeys = heroTrailerKeys,
+                trailerAllowed = monoBrowse.trailerAllowed && !hasAnyModal,
+                continueItems = continueItems,
+                topRatedItems = topRated,
+                recentItems = recent,
+                railItems = railItems,
+                categoryCounts = categoryCounts,
+                categoryPreviews = categoryPreviews,
+                continueProgress = continueProgress,
+                restoreRowKey = hub?.rowKey,
+                restoreCardKey = hub?.cardKey,
+                onConsumedReturnTarget = { _, _ -> hubVm.clearMovieRestore() },
+                onEntryHook = onEntryHook,
+                itemId = { it.id },
+                itemTitle = { TitleNormalizer.cleanTitle(it.canonicalTitle, it.name).ifBlank { it.name } },
+                itemPoster = posterOf,
+                itemYear = { it.year?.toString() },
+                itemRating = movieItemRating,
+                toHeroContent = { m -> heroMap[m.id] ?: HeroContent(title = m.name, backdrop = null) },
+                onItemFocused = vm::onMovieFocused,
+                onPlayHero = playHero,
+                onOpenDetails = openDetails,
+                onLongPressItem = { movie -> contextMovie = movie; contextMovieIndex = -1 },
+                onRequestCategoryPreview = hubVm::requestMovieCategoryPreview,
+                onOpenCategoryPicker = openPicker,
+                onOpenGrid = openGrid,
+                modifier = modifier,
+            )
+        }
+    }
+
+    if (pickerOpen) {
+        val targetKey = (currentLevel as? MonoBrowseLevel.Grid)?.key ?: selectedKey
+        MonoVodCategoryPicker(
+            railItems = railItems,
+            selectedKey = targetKey,
+            allLabelRes = R.string.content_category_all_movies,
+            categoryCounts = categoryCounts,
+            onSelect = { item ->
+                pickerOpen = false
+                if (item.sealed) lockVm.open(MediaType.MOVIE, item.key)
+                if (currentLevel is MonoBrowseLevel.Grid) {
+                    vm.select(item.key)
+                    hubVm.clearMovieRestore()
+                } else {
+                    openGrid(item.key, null, HUB_ROW_CATEGORIES, item.key.toString())
+                }
+            },
+            onLongPress = { item -> if (item.key is LiveKey.Folder || item.key is LiveKey.Custom) contextCategory = item },
+            onDismiss = { pickerOpen = false },
+        )
+    }
 
     if (sortOpen) {
         MonoVodSortMenu(
             series = false,
             current = sortMode,
             onPick = vm::setSort,
-            onDismiss = { sortOpen = false; runCatching { sortFocus.requestFocus() } },
+            onDismiss = { sortOpen = false },
         )
     }
 
@@ -275,8 +380,12 @@ private fun MonoMoviesBrowseContent(
         )
     }
 
+    var contextSubs by remember(contextMovie?.id) {
+        mutableStateOf(emptyList<tv.own.owntv.core.database.dao.LinkedSubtitle>())
+    }
     LaunchedEffect(contextMovie?.id) {
-        contextSubs = contextMovie?.let { runCatching { vm.downloadedSubtitles(it) }.getOrDefault(emptyList()) } ?: emptyList()
+        contextMovie?.let { contextSubs = runCatching { vm.downloadedSubtitles(it) }.getOrDefault(emptyList()) }
+            ?: run { contextSubs = emptyList() }
     }
 
     contextMovie?.let { movie ->
@@ -295,13 +404,13 @@ private fun MonoMoviesBrowseContent(
             posterUrl = posterOf(movie),
             subs = contextSubs,
             toast = toast,
-            onOpenDetails = { idx -> onOpenAt(idx); vm.openMovie(movie) },
+            onOpenDetails = { openDetails(movie, "__menu__", movie.id) },
             onPlayTrailer = { title, key -> trailerTarget = title to key },
             onMoveToCategory = { originKey, originName ->
                 moveOriginKey = originKey; moveOriginName = originName; moveItem = movie
             },
             onSetTmdbName = { setTmdbNameMovie = movie },
-            onDeleteSubs = { showDeleteSubs = true },
+            onDeleteSubs = {},
             onDismiss = { contextMovie = null },
         )
     }
@@ -316,9 +425,6 @@ private fun MonoMoviesBrowseContent(
         creatingCategory = creatingCategory,
         setTmdbNameMovie = setTmdbNameMovie,
         trailerTarget = trailerTarget,
-        showDeleteSubs = showDeleteSubs,
-        contextMovie = contextMovie,
-        contextSubs = contextSubs,
         moveState = moveState,
         categoryMoveState = categoryMoveState,
         contextCategory = contextCategory,
@@ -326,15 +432,14 @@ private fun MonoMoviesBrowseContent(
         onClearMoveItem = { moveItem = null },
         onClearTmdbName = { setTmdbNameMovie = null },
         onClearTrailer = { trailerTarget = null },
-        onUpdateSubs = { contextSubs = it },
-        onCloseDeleteSubs = { closeMenu -> showDeleteSubs = false; if (closeMenu) contextMovie = null },
         onCloseContextCategory = { contextCategory = null },
     )
     InAppToast(toast)
 }
 
+/** Reads the option host's subtitle list for the currently open title (cache-only, no network). */
 @Composable
-private fun buildMovieHeroInfo(
+internal fun buildMovieHeroInfo(
     movie: MovieEntity,
     meta: MovieViewModel.MovieMeta?,
     posterUrl: String?,
@@ -355,13 +460,7 @@ private fun buildMovieHeroInfo(
         mode = metadataMode,
     )
     val year = (if (tmdbWins) cache?.year ?: movie.year else movie.year ?: cache?.year)?.toString()
-    val duration = movie.durationSecs?.takeIf { it > 0 }?.let { secs ->
-        val mins = (secs / 60).coerceAtLeast(1)
-        val h = mins / 60
-        val m = mins % 60
-        if (h > 0) stringResource(R.string.home_duration_hours_minutes, h, m)
-        else stringResource(R.string.player_duration_minutes, m)
-    }
+    val duration = movie.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) }
     val genres = remember(cache?.genresJson) { parseJsonArray(cache?.genresJson).take(3).joinToString(" · ") }
     val providerPlot = movie.plot?.takeIf { it.isNotBlank() }
     return MonoVodHeroInfo(
@@ -379,234 +478,44 @@ private fun buildMovieHeroInfo(
     )
 }
 
-@Composable
-private fun MonoMovieOptionsHost(
-    vm: MovieViewModel,
+/**
+ * Level 1 `HeroContent` for a movie: cache-only TMDB artwork over the provider's own data.
+ * [durationLabel] is precomputed by the composable caller (string resources are not callable here).
+ */
+internal fun movieHubHeroContent(
     movie: MovieEntity,
-    index: Int,
-    selectedKey: LiveKey,
-    railItems: List<LiveRailItem>,
-    favoriteIds: Set<Long>,
-    downloadStates: Map<Long, tv.own.owntv.core.database.entity.DownloadEntity>,
-    selectedMovie: MovieEntity?,
-    selectedMovieMeta: MovieViewModel.MovieMeta?,
-    selectedProgress: tv.own.owntv.core.database.entity.PlaybackProgressEntity?,
-    metadataMode: tv.own.owntv.core.metadata.MetadataMode,
-    posterUrl: String?,
-    subs: List<LinkedSubtitle>,
-    toast: tv.own.owntv.ui.components.InAppToastState,
-    onOpenDetails: (Int) -> Unit,
-    onPlayTrailer: (String, String) -> Unit,
-    onMoveToCategory: (String?, String?) -> Unit,
-    onSetTmdbName: () -> Unit,
-    onDeleteSubs: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val alreadyDownloadedMsg = stringResource(R.string.content_already_downloaded)
-    val refetchingMsg = stringResource(R.string.content_refetching_tmdb)
-    val cache = selectedMovieMeta?.takeIf { it.movieId == movie.id }?.cache
-    val watched = selectedProgress?.takeIf { selectedMovie?.id == movie.id }?.let { vm.isMovieCompleted(it) } == true
-    val trailerKey = if (metadataMode.enrich) cache?.trailerKey else null
-    val inHistory by produceState(selectedKey == LiveKey.History, movie.id) { value = vm.isInHistory(movie) }
-    val canMove = selectedKey is LiveKey.Folder || selectedKey is LiveKey.Custom || selectedKey == LiveKey.Favorites
-
-    val actions = buildList {
-        add(MenuAction("play_trailer", stringResource(R.string.content_play_trailer), OwnTVIcon.PLAY_CIRCLE, group = VodGroupWatch) {
-            trailerKey?.let { onDismiss(); onPlayTrailer(movie.name, it) }
-        })
-        if (!isJellyfinCatalogItem(movie.streamUrl)) {
-            add(MenuAction("play_external", stringResource(R.string.content_play_external_short), OwnTVIcon.EXTERNAL, group = VodGroupWatch) {
-                onDismiss(); vm.playExternal(movie)
-            })
-        }
-        add(MenuAction("favourite", stringResource(if (movie.id in favoriteIds) R.string.content_remove_favourite else R.string.content_add_favourite), OwnTVIcon.FAVORITE, group = VodGroupLibrary) {
-            vm.toggleFavorite(movie); onDismiss()
-        })
-        add(MenuAction("mark_watched", stringResource(if (watched) R.string.content_mark_unwatched else R.string.content_mark_watched), OwnTVIcon.CHECK, group = VodGroupLibrary) {
-            if (watched) vm.markMovieUnwatched(movie) else vm.markMovieWatched(movie); onDismiss()
-        })
-        add(MenuAction("download", stringResource(R.string.content_download), OwnTVIcon.DOWNLOADS, group = VodGroupLibrary) {
-            onDismiss()
-            if (downloadStates[movie.id] != null) toast.show(alreadyDownloadedMsg) else vm.download(movie)
-        })
-        add(MenuAction("remove_history", stringResource(R.string.content_remove_history), OwnTVIcon.HISTORY, group = VodGroupLibrary) {
-            vm.removeFromHistory(movie.id); onDismiss()
-        })
-        if (canMove) {
-            add(MenuAction("move", stringResource(R.string.content_move), OwnTVIcon.MOVE, group = VodGroupOrganise) {
-                onDismiss(); vm.enterMoveMode(movie, selectedKey)
-            })
-            add(MenuAction("move_to_category", stringResource(R.string.content_move_to_category), OwnTVIcon.FOLDER, group = VodGroupOrganise) {
-                val originKey = when (val k = selectedKey) {
-                    is LiveKey.Folder -> vm.folderKey(k.id)
-                    is LiveKey.Custom -> k.id
-                    LiveKey.Favorites -> ContentOrderEntity.FAV_CONTEXT
-                    else -> null
-                }
-                val originName = railItems.firstOrNull { it.key == selectedKey }?.title
-                onDismiss(); onMoveToCategory(originKey, originName)
-            })
-        }
-        add(MenuAction("hide", stringResource(R.string.common_hide), OwnTVIcon.EYE_OFF, group = VodGroupOrganise) {
-            vm.hideMovie(movie); onDismiss()
-        })
-        add(MenuAction("tmdb_details", stringResource(R.string.content_movie_details), OwnTVIcon.INFO, group = VodGroupDetails) {
-            onDismiss(); onOpenDetails(index)
-        })
-        if (metadataMode.enrich) {
-            add(MenuAction("refetch_tmdb", stringResource(R.string.content_refetch_tmdb), OwnTVIcon.REFRESH, group = VodGroupDetails) {
-                onDismiss(); toast.show(refetchingMsg); vm.refetchMovieMeta(movie)
-            })
-            add(MenuAction("set_tmdb_name", stringResource(R.string.content_set_tmdb_name), OwnTVIcon.PENCIL, group = VodGroupDetails) {
-                onDismiss(); onSetTmdbName()
-            })
-        }
-        add(MenuAction(CHECK_THEINTRODB_ACTION, stringResource(R.string.content_check_theintrodb), OwnTVIcon.SKIP_NEXT, group = VodGroupDetails) {
-            onDismiss(); TheIntroDbCheckRequests.movie(movie)
-        })
-        add(MenuAction("delete_subtitles", stringResource(R.string.content_delete_subtitles), OwnTVIcon.SUBTITLE, group = VodGroupDetails) {
-            if (subs.isNotEmpty()) onDeleteSubs()
-        })
-    }
-
-    MonoVodOptionsMenu(
-        title = movie.name,
-        subtitle = movie.year?.toString(),
-        posterUrl = posterUrl,
-        menu = ContentMenu.MOVIE,
-        actions = actions,
-        disabled = setOfNotNull(
-            "play_trailer".takeIf { trailerKey == null },
-            "remove_history".takeIf { !inHistory },
-            "delete_subtitles".takeIf { subs.isEmpty() },
-        ),
-        onDismiss = onDismiss,
+    art: tv.own.owntv.core.metadata.CachedArtwork?,
+    durationLabel: String?,
+): HeroContent {
+    val rating = monoValidRating(movie.effectiveRatingX10, movie.rating)
+    return HeroContent(
+        title = TitleNormalizer.cleanTitle(movie.canonicalTitle, movie.name).ifBlank { movie.name },
+        backdrop = art?.heroBackdropUrl ?: art?.backdropUrl ?: movie.backdropUrl?.takeIf { it.isNotBlank() },
+        description = movie.plot?.takeIf { it.isNotBlank() },
+        year = movie.year?.toString(),
+        rating = rating,
+        ratingSource = RatingSource.PROVIDER,
+        details = listOfNotNull(durationLabel),
+        logo = art?.logoUrl,
+        posterFallback = movie.posterUrl?.takeIf { it.isNotBlank() },
     )
 }
 
+/** `HeroContent` per hub item, keyed by id: everything the panel, carousel and rows show. */
 @Composable
-private fun MonoMovieAuxiliaryOverlays(
-    vm: MovieViewModel,
-    lockVm: CategoryLockViewModel,
-    toast: tv.own.owntv.ui.components.InAppToastState,
-    moveItem: MovieEntity?,
-    moveOriginKey: String?,
-    moveOriginName: String?,
-    creatingCategory: Boolean,
-    setTmdbNameMovie: MovieEntity?,
-    trailerTarget: Pair<String, String>?,
-    showDeleteSubs: Boolean,
-    contextMovie: MovieEntity?,
-    contextSubs: List<LinkedSubtitle>,
-    moveState: MovieViewModel.MovieMoveState?,
-    categoryMoveState: tv.own.owntv.core.customize.CategoryMove?,
-    contextCategory: LiveRailItem?,
-    onCreatingCategory: (Boolean) -> Unit,
-    onClearMoveItem: () -> Unit,
-    onClearTmdbName: () -> Unit,
-    onClearTrailer: () -> Unit,
-    onUpdateSubs: (List<LinkedSubtitle>) -> Unit,
-    onCloseDeleteSubs: (Boolean) -> Unit,
-    onCloseContextCategory: () -> Unit,
-) {
-    val moveTargets by vm.moveTargets.collectAsStateWithLifecycle()
-    val researchingMsg = stringResource(R.string.content_researching_tmdb)
-
-    if (creatingCategory) {
-        TextInputDialog(
-            title = stringResource(R.string.settings_customize_new_category_title),
-            hint = stringResource(R.string.settings_customize_new_category_description),
-            confirmLabel = stringResource(R.string.common_create),
-            allowBlank = false,
-            onConfirm = { vm.createCustomCategory(it); onCreatingCategory(false) },
-            onDismiss = { onCreatingCategory(false) },
-        )
-    } else if (moveItem != null && moveOriginKey != null) {
-        MoveToCategoryDialog(
-            moveTargets = moveTargets.filterNot { it.id == moveOriginKey },
-            originName = moveOriginName ?: stringResource(R.string.settings_customize_this_category),
-            onNewCategory = { onCreatingCategory(true) },
-            onMove = { targetId, keepInOrigin ->
-                vm.moveToCategory(CustomizeKeys.movie(moveItem), moveItem.id, moveOriginKey, targetId, keepInOrigin)
-                onClearMoveItem()
-            },
-            onDismiss = onClearMoveItem,
+internal fun movieHubHeroMap(
+    items: List<MovieEntity>,
+    artwork: Map<Long, tv.own.owntv.core.metadata.CachedArtwork>,
+): Map<Long, HeroContent> {
+    val out = HashMap<Long, HeroContent>(items.size)
+    for (m in items) {
+        out[m.id] = movieHubHeroContent(
+            m,
+            artwork[m.id],
+            m.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) },
         )
     }
-
-    if (showDeleteSubs && contextMovie != null && contextSubs.isNotEmpty()) {
-        SubtitleDeletePopup(
-            contentTitle = contextMovie.name,
-            items = contextSubs,
-            onDelete = { sub ->
-                vm.deleteSubtitle(sub.cacheId)
-                val left = contextSubs.filterNot { it.cacheId == sub.cacheId }
-                onUpdateSubs(left)
-                if (left.isEmpty()) onCloseDeleteSubs(true)
-            },
-            onDismiss = { onCloseDeleteSubs(false) },
-        )
-    }
-
-    setTmdbNameMovie?.let { m ->
-        var prefill by remember(m.id) { mutableStateOf<MovieViewModel.TmdbNamePrefill?>(null) }
-        LaunchedEffect(m.id) { prefill = vm.movieTmdbNamePrefill(m) }
-        prefill?.let { p ->
-            SetTmdbNameDialog(
-                initialTitle = p.title,
-                initialYear = p.year,
-                hasOverride = p.hasOverride,
-                onSave = { title, year -> onClearTmdbName(); vm.setMovieTmdbName(m, title, year); toast.show(researchingMsg) },
-                onClear = { onClearTmdbName(); vm.clearMovieTmdbName(m); toast.show(researchingMsg) },
-                onDismiss = onClearTmdbName,
-            )
-        }
-    }
-
-    trailerTarget?.let { (title, key) ->
-        TrailerPlayerScreen(videoKey = key, title = title, onExit = onClearTrailer)
-    }
-
-    moveState?.let { ms ->
-        MoveOrderOverlay(
-            title = stringResource(R.string.content_reorder_movie),
-            itemNames = ms.items.map { it.name },
-            activeIndex = ms.activeIndex,
-            onMove = vm::move,
-            onCommit = vm::commitMove,
-            onCancel = vm::cancelMove,
-        )
-    }
-
-    categoryMoveState?.let { ms ->
-        MoveOrderOverlay(
-            title = stringResource(R.string.content_move),
-            itemNames = ms.items,
-            activeIndex = ms.activeIndex,
-            onMove = vm::moveCategory,
-            onCommit = vm::commitCategoryMove,
-            onCancel = vm::cancelCategoryMove,
-        )
-    }
-
-    contextCategory?.takeIf { categoryMoveState == null }?.let { item ->
-        RailCategoryMenu(
-            item = item,
-            name = item.displayLabel(R.string.content_category_all_movies),
-            restorePlan = vm::categoryRestorePlan,
-            onHide = vm::hideCategory,
-            onMove = vm::enterCategoryMoveMode,
-            onRestore = vm::restoreCategory,
-            onToggleLock = { lockVm.toggleLock(MediaType.MOVIE, it) },
-            onSealedAction = { key, action -> lockVm.open(MediaType.MOVIE, key, action) },
-            onClose = onCloseContextCategory,
-        )
-    }
-
-    CategoryLockPrompts(
-        MediaType.MOVIE,
-        onAction = { key, action -> action.run(key, vm::hideCategory, vm::enterCategoryMoveMode, vm::restoreCategory) },
-    ) { _, _ -> }
+    return out
 }
 
 internal fun parseJsonArray(json: String?): List<String> {

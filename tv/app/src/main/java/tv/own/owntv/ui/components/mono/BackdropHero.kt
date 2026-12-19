@@ -275,7 +275,7 @@ private fun StillBackdropLayers(
 }
 
 /** Subtle feathered GPU radial glow behind TMDB PNG title logos so dark-ink marks stay legible. */
-internal fun Modifier.monoLogoContrastHalo(glowColor: Color): Modifier = drawBehind {
+fun Modifier.monoLogoContrastHalo(glowColor: Color): Modifier = drawBehind {
     val center = Offset(size.width / 2f, size.height / 2f)
     val radius = maxOf(size.width, size.height) * 0.58f
     if (radius > 0f) {
