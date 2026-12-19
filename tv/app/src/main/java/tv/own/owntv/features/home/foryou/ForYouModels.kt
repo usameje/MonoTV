@@ -26,7 +26,24 @@ data class PanelMetadata(
     val genres: List<String> = emptyList(),
     /** The slide's YouTube trailer key ("trailer" button data), best key first when several. */
     val trailerKey: String? = null,
+    val metadataResolved: Boolean = false,
 )
+
+internal fun needsFullPanelMetadata(
+    panelMeta: Map<String, PanelMetadata>,
+    key: String,
+): Boolean = panelMeta[key]?.metadataResolved != true
+
+internal fun mergeResolvedPanelMetadata(
+    current: PanelMetadata?,
+    resolved: PanelMetadata,
+): PanelMetadata = resolved.copy(
+    localImdbRating = current?.localImdbRating ?: resolved.localImdbRating,
+    metadataResolved = true,
+)
+
+internal fun PanelMetadata?.withLocalImdbRating(rating: Double?): PanelMetadata =
+    (this ?: PanelMetadata()).copy(localImdbRating = rating)
 
 /** Per-row async load state so each row populates independently. */
 @Immutable

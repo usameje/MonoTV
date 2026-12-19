@@ -141,8 +141,8 @@ class ForYouViewModel(
         prefetchJob = viewModelScope.launch(Dispatchers.IO) {
             if (!settings.metadataConfig().enabled) return@launch
             for (target in targets.distinctBy { it.metaKey }) {
+                if (!needsFullPanelMetadata(_panelMeta.value, target.metaKey)) continue
                 if (!prefetchedKeys.add(target.metaKey)) continue
-                if (_panelMeta.value.containsKey(target.metaKey)) continue
                 resolveTarget(target)
             }
         }
@@ -179,7 +179,7 @@ class ForYouViewModel(
     fun onCardRested(target: ForYouResolveTarget) {
         watchFocusedLocalRating(target)
         val key = target.metaKey
-        if (_panelMeta.value.containsKey(key) || !resolvingKeys.add(key)) return
+        if (!needsFullPanelMetadata(_panelMeta.value, key) || !resolvingKeys.add(key)) return
         viewModelScope.launch {
             try {
                 withContext(Dispatchers.IO) { resolveTarget(target) }
@@ -200,7 +200,7 @@ class ForYouViewModel(
                 mapOf(identity.localKey to identity.streamId),
             ).collect { ratings ->
                 _panelMeta.update { current ->
-                    current + (target.metaKey to (current[target.metaKey] ?: PanelMetadata()).copy(localImdbRating = ratings[identity.streamId]))
+                    current + (target.metaKey to current[target.metaKey].withLocalImdbRating(ratings[identity.streamId]))
                 }
             }
         }
@@ -293,14 +293,15 @@ class ForYouViewModel(
             publishCache(key, cache, durationSecs, providerRating, localRating)
         } else {
             val tmdbWins = settings.metadataConfig().mode.tmdbWins
-            _panelMeta.update {
-                it + (key to PanelMetadata(
+            publishResolvedPanel(
+                key,
+                PanelMetadata(
                     rating = positiveRatingOrNull(item.snapshot.rating),
                     providerRating = positiveRatingOrNull(providerRating),
                     localImdbRating = localRating,
                     tmdbWins = tmdbWins,
-                ))
-            }
+                ),
+            )
         }
     }
 
@@ -310,14 +311,15 @@ class ForYouViewModel(
         val localRating = localImdbRating(movie) ?: initialLocalRating
         val tmdbWins = settings.metadataConfig().mode.tmdbWins
         if (cache != null) publishCache(key, cache, movie.durationSecs, movie.rating, localRating)
-        else _panelMeta.update {
-            it + (key to PanelMetadata(
+        else publishResolvedPanel(
+            key,
+            PanelMetadata(
                 providerRating = positiveRatingOrNull(movie.rating),
                 localImdbRating = localRating,
                 tmdbWins = tmdbWins,
                 ratingSource = RatingSource.PROVIDER,
-            ))
-        }
+            ),
+        )
     }
 
     private suspend fun resolveSeriesTarget(key: String, series: SeriesEntity) {
@@ -326,81 +328,87 @@ class ForYouViewModel(
         val localRating = localImdbRating(series) ?: initialLocalRating
         val tmdbWins = settings.metadataConfig().mode.tmdbWins
         if (cache != null) publishCache(key, cache, durationSecs = null, providerRating = series.rating, localRating = localRating)
-        else _panelMeta.update {
-            it + (key to PanelMetadata(
+        else publishResolvedPanel(
+            key,
+            PanelMetadata(
                 providerRating = positiveRatingOrNull(series.rating),
                 localImdbRating = localRating,
                 tmdbWins = tmdbWins,
                 ratingSource = RatingSource.PROVIDER,
-            ))
-        }
+            ),
+        )
     }
 
     private suspend fun resolveContinueTarget(key: String, item: LauncherContinuationItem) {
         when (item.kind) {
-            LauncherContinuationKind.MOVIE -> {
-                val movie = movieDao.getById(item.sourceItemId) ?: return
-                val initialLocalRating = localImdbRating(movie)
-                val cache = runCatching { metadata.resolveMovie(movie) }.getOrNull()
-                val localRating = localImdbRating(movie) ?: initialLocalRating
-                val tmdbWins = settings.metadataConfig().mode.tmdbWins
-                if (cache != null) {
-                    publishCache(key, cache, movie.durationSecs, movie.rating, localRating)
-                } else {
-                    _panelMeta.update {
-                        it + (key to PanelMetadata(
-                            backdropUrl = movie.backdropUrl,
-                            heroBackdropUrl = movie.backdropUrl,
-                            overview = movie.plot,
-                            year = movie.year ?: movie.parsedYear,
-                            providerRating = positiveRatingOrNull(movie.rating),
-                            localImdbRating = localRating,
-                            ratingSource = RatingSource.PROVIDER,
-                            tmdbWins = tmdbWins,
-                            durationSecs = movie.durationSecs,
-                        ))
-                    }
-                }
-            }
-            LauncherContinuationKind.EPISODE -> {
-                val ep = seriesDao.getEpisodeById(item.targetItemId) ?: return
-                val series = seriesDao.getSeriesById(ep.seriesId) ?: return
-                val initialLocalRating = localImdbRating(series)
-                val showCache = runCatching { metadata.resolveSeries(series) }.getOrNull()
-                val localRating = localImdbRating(series) ?: initialLocalRating
-                val epCache = if (showCache?.overview.isNullOrBlank()) {
-                    runCatching { metadata.resolveEpisode(series, ep) }.getOrNull()
-                } else null
-                val backdropPath = showCache?.backdropPath ?: epCache?.backdropPath ?: epCache?.posterPath
-                val tmdbRating = positiveRatingOrNull(showCache?.rating)
-                val provRating = positiveRatingOrNull(series.rating)
-                val panel = PanelMetadata(
-                    title = showCache?.title?.takeIf { t -> t.isNotBlank() },
-                    backdropUrl = MetadataImages.backdrop(backdropPath) ?: series.backdropUrl,
-                    heroBackdropUrl = MetadataImages.backdrop(backdropPath, size = "w1280") ?: series.backdropUrl,
-                    logoUrl = MetadataImages.logo(showCache?.logoPath),
-                    overview = showCache?.overview?.takeIf { o -> o.isNotBlank() }
-                        ?: epCache?.overview?.takeIf { o -> o.isNotBlank() }
-                        ?: ep.plot?.takeIf { o -> o.isNotBlank() }
-                        ?: series.plot?.takeIf { o -> o.isNotBlank() },
-                    year = showCache?.year ?: series.year ?: series.parsedYear,
-                    rating = tmdbRating,
-                    providerRating = provRating,
-                    localImdbRating = localRating,
-                    ratingSource = if (tmdbRating != null) RatingSource.TMDB else RatingSource.PROVIDER,
-                    tmdbWins = settings.metadataConfig().mode.tmdbWins,
-                    durationSecs = ep.durationSecs,
-                    genres = parseGenres(showCache?.genresJson),
-                    trailerKey = showCache?.trailerKey,
-                )
-                _panelMeta.update { it + (key to panel) }
-                if (panel.backdropUrl != null || panel.logoUrl != null) {
-                    _cachedArtwork.update {
-                        it + (key to CachedArtwork(panel.backdropUrl, panel.heroBackdropUrl, panel.logoUrl))
-                    }
-                }
-            }
+            LauncherContinuationKind.MOVIE -> resolveContinueMovie(key, item.sourceItemId)
+            LauncherContinuationKind.EPISODE -> resolveContinueEpisode(key, item.targetItemId)
             LauncherContinuationKind.LIVE -> Unit
+        }
+    }
+
+    private suspend fun resolveContinueMovie(key: String, movieId: Long) {
+        val movie = movieDao.getById(movieId) ?: return
+        val initialLocalRating = localImdbRating(movie)
+        val cache = runCatching { metadata.resolveMovie(movie) }.getOrNull()
+        val localRating = localImdbRating(movie) ?: initialLocalRating
+        val tmdbWins = settings.metadataConfig().mode.tmdbWins
+        if (cache != null) {
+            publishCache(key, cache, movie.durationSecs, movie.rating, localRating)
+        } else {
+            publishResolvedPanel(
+                key,
+                PanelMetadata(
+                    backdropUrl = movie.backdropUrl,
+                    heroBackdropUrl = movie.backdropUrl,
+                    overview = movie.plot,
+                    year = movie.year ?: movie.parsedYear,
+                    providerRating = positiveRatingOrNull(movie.rating),
+                    localImdbRating = localRating,
+                    ratingSource = RatingSource.PROVIDER,
+                    tmdbWins = tmdbWins,
+                    durationSecs = movie.durationSecs,
+                ),
+            )
+        }
+    }
+
+    private suspend fun resolveContinueEpisode(key: String, episodeId: Long) {
+        val episode = seriesDao.getEpisodeById(episodeId) ?: return
+        val series = seriesDao.getSeriesById(episode.seriesId) ?: return
+        val initialLocalRating = localImdbRating(series)
+        val showCache = runCatching { metadata.resolveSeries(series) }.getOrNull()
+        val localRating = localImdbRating(series) ?: initialLocalRating
+        val episodeCache = if (showCache?.overview.isNullOrBlank()) {
+            runCatching { metadata.resolveEpisode(series, episode) }.getOrNull()
+        } else null
+        val backdropPath = showCache?.backdropPath ?: episodeCache?.backdropPath ?: episodeCache?.posterPath
+        val tmdbRating = positiveRatingOrNull(showCache?.rating)
+        val providerRating = positiveRatingOrNull(series.rating)
+        val panel = PanelMetadata(
+            title = showCache?.title?.takeIf { it.isNotBlank() },
+            backdropUrl = MetadataImages.backdrop(backdropPath) ?: series.backdropUrl,
+            heroBackdropUrl = MetadataImages.backdrop(backdropPath, size = "w1280") ?: series.backdropUrl,
+            logoUrl = MetadataImages.logo(showCache?.logoPath),
+            overview = showCache?.overview?.takeIf { it.isNotBlank() }
+                ?: episodeCache?.overview?.takeIf { it.isNotBlank() }
+                ?: episode.plot?.takeIf { it.isNotBlank() }
+                ?: series.plot?.takeIf { it.isNotBlank() },
+            year = showCache?.year ?: series.year ?: series.parsedYear,
+            rating = tmdbRating,
+            providerRating = providerRating,
+            localImdbRating = localRating,
+            ratingSource = if (tmdbRating != null) RatingSource.TMDB else RatingSource.PROVIDER,
+            tmdbWins = settings.metadataConfig().mode.tmdbWins,
+            durationSecs = episode.durationSecs,
+            genres = parseGenres(showCache?.genresJson),
+            trailerKey = showCache?.trailerKey,
+        )
+        publishResolvedPanel(key, panel)
+        if (panel.backdropUrl != null || panel.logoUrl != null) {
+            _cachedArtwork.update {
+                it + (key to CachedArtwork(panel.backdropUrl, panel.heroBackdropUrl, panel.logoUrl))
+            }
         }
     }
 
@@ -442,7 +450,7 @@ class ForYouViewModel(
                         sourceRatings.forEach { (ids, ratings) ->
                             ids.forEach { (streamId, movieId) ->
                                 val key = movieMetaKey(movieId)
-                                put(key, (get(key) ?: PanelMetadata()).copy(localImdbRating = ratings[streamId]))
+                                put(key, get(key).withLocalImdbRating(ratings[streamId]))
                             }
                         }
                     }
@@ -473,12 +481,18 @@ class ForYouViewModel(
                         sourceRatings.forEach { (ids, ratings) ->
                             ids.forEach { (streamId, seriesId) ->
                                 val key = seriesMetaKey(seriesId)
-                                put(key, (get(key) ?: PanelMetadata()).copy(localImdbRating = ratings[streamId]))
+                                put(key, get(key).withLocalImdbRating(ratings[streamId]))
                             }
                         }
                     }
                 }
             }
+        }
+    }
+
+    private fun publishResolvedPanel(key: String, panel: PanelMetadata) {
+        _panelMeta.update { current ->
+            current + (key to mergeResolvedPanelMetadata(current[key], panel))
         }
     }
 
@@ -510,7 +524,7 @@ class ForYouViewModel(
             genres = parseGenres(cache.genresJson),
             trailerKey = cache.trailerKey,
         )
-        _panelMeta.update { it + (key to panel) }
+        publishResolvedPanel(key, panel)
         if (backdrop != null || logo != null) {
             _cachedArtwork.update { it + (key to CachedArtwork(backdrop, heroBackdrop, logo)) }
         }
