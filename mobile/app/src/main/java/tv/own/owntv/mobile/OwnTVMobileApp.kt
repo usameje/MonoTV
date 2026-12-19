@@ -166,6 +166,9 @@ class OwnTVMobileApp : Application(), androidx.work.Configuration.Provider {
                 downloadsModule, settingsModule, sportsModule,
             )
         }
+        appScope.launch {
+            GlobalContext.get().get<tv.own.owntv.core.metadata.ImdbRatingsScheduler>().schedulePeriodic()
+        }
         // Sports: core decides from Auto rebuild whether the stored board is due ("on every app start", or
         // older than the chosen hours) — well after launch, so it never competes with the first screen.
         appScope.launch {

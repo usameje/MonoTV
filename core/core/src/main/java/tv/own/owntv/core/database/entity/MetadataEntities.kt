@@ -1,6 +1,8 @@
 package tv.own.owntv.core.database.entity
 
 import androidx.room.Entity
+import androidx.room.ColumnInfo
+import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
@@ -70,4 +72,50 @@ data class MetadataMatchEntity(
     val updatedAt: Long,
     /** How the match was made (v59). Null for matches made before it was recorded. */
     val source: String? = null,
+)
+
+/** Source-local VOD identity to provider/TMDB identifiers; independent of content-table row IDs. */
+@Entity(
+    tableName = "media_external_ids",
+    primaryKeys = ["sourceId", "contentType", "streamId"],
+    foreignKeys = [
+        ForeignKey(
+            entity = tv.own.owntv.core.database.entity.SourceEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["sourceId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("sourceId"), Index("tmdbId"), Index("imdbId")],
+)
+data class MediaExternalIdEntity(
+    val sourceId: Long,
+    /** `MOVIE` or `SERIES`. */
+    val contentType: String,
+    val streamId: String,
+    val tmdbId: Int?,
+    /** Numeric IMDb suffix; `tt0111161` is stored as 111161. */
+    val imdbId: Long?,
+    val updatedAt: Long,
+)
+
+/** Compact official IMDb dataset row. */
+@Entity(tableName = "imdb_ratings")
+data class ImdbRatingEntity(
+    @PrimaryKey val imdbId: Long,
+    val ratingX10: Int,
+    val votes: Long,
+)
+
+/** Import-only table, emptied after every successful atomic table swap. */
+@Entity(tableName = "imdb_ratings_staging")
+data class ImdbRatingStagingEntity(
+    @PrimaryKey val imdbId: Long,
+    val ratingX10: Int,
+    val votes: Long,
+)
+
+data class MediaImdbRatingProjection(
+    @ColumnInfo(name = "streamId") val streamId: String,
+    @ColumnInfo(name = "ratingX10") val ratingX10: Int,
 )

@@ -13,6 +13,7 @@ import tv.own.owntv.core.database.dao.MetadataDao
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.MetadataMatchEntity
+import tv.own.owntv.core.database.entity.MediaExternalIdEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.settings.SettingsRepository
 
@@ -42,6 +43,17 @@ class MetadataRepository(
 
     /** Serialises lazy per-source colon-prefix detection on pre-rebuild rows. */
     private val prefixDetectLock = kotlinx.coroutines.sync.Mutex()
+
+    suspend fun localImdbRatings(
+        sourceId: Long,
+        contentType: String,
+        streamIds: List<String>,
+    ): Map<String, Double> {
+        if (streamIds.isEmpty()) return emptyMap()
+        return streamIds.distinct().chunked(900).flatMap { batch ->
+            dao.imdbRatingsForStreams(sourceId, contentType, batch)
+        }.associate { it.streamId to (it.ratingX10 / 10.0) }
+    }
 
     /**
      * Serialises [ensureSeasonBundle] so two callers cannot fetch the same season at once.
@@ -79,6 +91,18 @@ class MetadataRepository(
      * enrichment is off, no confident match exists, or the network failed. Cheap on repeat calls.
      */
     suspend fun resolveMovie(movie: MovieEntity): MetadataCacheEntity? {
+        val result = resolveMovieMetadata(movie)
+        persistResolvedImdbId(
+            sourceId = movie.sourceId,
+            contentType = tv.own.owntv.core.model.MediaType.MOVIE.name,
+            streamId = movie.remoteId?.takeIf(String::isNotBlank) ?: movieLocalKey(movie),
+            tmdbId = result?.tmdbId ?: movie.providerTmdbId,
+            imdbId = result?.imdbId,
+        )
+        return result
+    }
+
+    private suspend fun resolveMovieMetadata(movie: MovieEntity): MetadataCacheEntity? {
         if (!settings.metadataConfig().enabled) return null
         healNegativeMatchesOnce()
 
@@ -136,6 +160,18 @@ class MetadataRepository(
      * [resolveMovie], but against TMDB's TV endpoints. Cache/match keyed with the "tv" type.
      */
     suspend fun resolveSeries(series: tv.own.owntv.core.database.entity.SeriesEntity): MetadataCacheEntity? {
+        val result = resolveSeriesMetadata(series)
+        persistResolvedImdbId(
+            sourceId = series.sourceId,
+            contentType = tv.own.owntv.core.model.MediaType.SERIES.name,
+            streamId = series.remoteId?.takeIf(String::isNotBlank) ?: seriesLocalKey(series),
+            tmdbId = result?.tmdbId ?: series.providerTmdbId,
+            imdbId = result?.imdbId,
+        )
+        return result
+    }
+
+    private suspend fun resolveSeriesMetadata(series: tv.own.owntv.core.database.entity.SeriesEntity): MetadataCacheEntity? {
         if (!settings.metadataConfig().enabled) return null
         healNegativeMatchesOnce()
 
@@ -185,6 +221,29 @@ class MetadataRepository(
         )
     }
 
+    private suspend fun persistResolvedImdbId(
+        sourceId: Long,
+        contentType: String,
+        streamId: String,
+        tmdbId: Int?,
+        imdbId: String?,
+    ) {
+        val numericImdbId = imdbId?.let(ImdbRatingsParser::parseImdbId)
+        if (tmdbId == null && numericImdbId == null) return
+        dao.mergeExternalIds(
+            listOf(
+                MediaExternalIdEntity(
+                    sourceId = sourceId,
+                    contentType = contentType,
+                    streamId = streamId,
+                    tmdbId = tmdbId,
+                    imdbId = numericImdbId,
+                    updatedAt = System.currentTimeMillis(),
+                ),
+            ),
+        )
+    }
+
     private suspend fun resolveWithProviderIdOrSearch(
         type: MetadataType,
         matchKey: String,
@@ -218,6 +277,18 @@ class MetadataRepository(
 
     /** Resolve a provider movie against the exact TMDB id already confirmed by Trending. */
     suspend fun resolveKnownMovie(movie: MovieEntity, tmdbId: Int): MetadataCacheEntity? {
+        val result = resolveKnownMovieMetadata(movie, tmdbId)
+        persistResolvedImdbId(
+            movie.sourceId,
+            tv.own.owntv.core.model.MediaType.MOVIE.name,
+            movie.remoteId?.takeIf(String::isNotBlank) ?: movieLocalKey(movie),
+            tmdbId,
+            result?.imdbId,
+        )
+        return result
+    }
+
+    private suspend fun resolveKnownMovieMetadata(movie: MovieEntity, tmdbId: Int): MetadataCacheEntity? {
         if (!settings.metadataConfig().enabled) return null
         healNegativeMatchesOnce()
         val localKey = movieLocalKey(movie)
@@ -233,6 +304,21 @@ class MetadataRepository(
 
     /** Series counterpart to [resolveKnownMovie], using the exact Trending TV id. */
     suspend fun resolveKnownSeries(
+        series: tv.own.owntv.core.database.entity.SeriesEntity,
+        tmdbId: Int,
+    ): MetadataCacheEntity? {
+        val result = resolveKnownSeriesMetadata(series, tmdbId)
+        persistResolvedImdbId(
+            series.sourceId,
+            tv.own.owntv.core.model.MediaType.SERIES.name,
+            series.remoteId?.takeIf(String::isNotBlank) ?: seriesLocalKey(series),
+            tmdbId,
+            result?.imdbId,
+        )
+        return result
+    }
+
+    private suspend fun resolveKnownSeriesMetadata(
         series: tv.own.owntv.core.database.entity.SeriesEntity,
         tmdbId: Int,
     ): MetadataCacheEntity? {

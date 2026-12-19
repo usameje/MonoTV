@@ -206,6 +206,8 @@
     <string name="settings_home_root">الشاشة الرئيسية</string>
     <string name="settings_home_root_description">اختيار صفوف الشاشة الرئيسية وإعادة ترتيبها وتصفيتها</string>
     <string name="settings_metadata_root_description">الملصقات والملخصات وطاقم التمثيل والتقييمات للأفلام والمسلسلات</string>
+    <string name="settings_imdb_ratings_refresh">تحديث تقييمات IMDb</string>
+    <string name="settings_imdb_ratings_refresh_description">تنزيل أحدث بيانات التقييمات المحلية عند توفر شبكة غير محدودة.</string>
     <string name="settings_download_folder">مجلد التنزيل</string>
     <string name="settings_backup_restore">النسخ الاحتياطي والاستعادة</string>
     <string name="settings_clear_history">مسح سجل المشاهدة</string>

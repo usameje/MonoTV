@@ -320,7 +320,10 @@ class SeriesViewModel(
         // (FOCUS_DEBOUNCE_MS: scrolling past cards must cost nothing), then reads the DB cache or TMDB.
         .transformLatest { (s, _) ->
             if (s == null) { emit(null); return@transformLatest }
-            resolvedMeta[s.id]?.let { emit(SeriesMeta(s.id, it)); return@transformLatest }
+            val streamId = s.remoteId?.takeIf(String::isNotBlank)
+                ?: tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(s)
+            val localImdbRating = metadata.localImdbRatings(s.sourceId, MediaType.SERIES.name, listOf(streamId))[streamId]
+            resolvedMeta[s.id]?.let { emit(SeriesMeta(s.id, it, localImdbRating)); return@transformLatest }
             if (s.id != _openedSeries.value?.id) {
                 delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
             }
@@ -329,11 +332,15 @@ class SeriesViewModel(
                 if (resolvedMeta.size > 500) resolvedMeta.clear()
                 resolvedMeta[s.id] = cache
             }
-            emit(SeriesMeta(s.id, cache))
+            emit(SeriesMeta(s.id, cache, localImdbRating))
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    data class SeriesMeta(val seriesId: Long, val cache: tv.own.owntv.core.database.entity.MetadataCacheEntity?)
+    data class SeriesMeta(
+        val seriesId: Long,
+        val cache: tv.own.owntv.core.database.entity.MetadataCacheEntity?,
+        val localImdbRating: Double? = null,
+    )
 
     /**
      * Poster fallback for tiles the provider gave no artwork for — see MovieViewModel.cachedPosters

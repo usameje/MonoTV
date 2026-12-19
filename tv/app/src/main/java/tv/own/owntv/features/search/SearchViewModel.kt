@@ -165,6 +165,51 @@ class SearchViewModel(
         .mapLatest { series -> if (series.isEmpty()) emptyMap() else metadata.cachedSeriesPosters(series) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(FLOW_KEEP_ALIVE_MS), emptyMap())
 
+    private val catalogLocalImdbRatings: StateFlow<Map<String, Double>> = combine(results, curatedResults) { a, b ->
+        ((a.movies + b.movies).distinctBy { it.id } to (a.series + b.series).distinctBy { it.id })
+    }
+        .distinctUntilChanged { old, new ->
+            old.first.map { it.id } == new.first.map { it.id } && old.second.map { it.id } == new.second.map { it.id }
+        }
+        .mapLatest { (movies, series) ->
+            buildMap {
+                movies.groupBy { it.sourceId }.forEach { (sourceId, items) ->
+                    val streams = items.map {
+                        it.remoteId?.takeIf(String::isNotBlank)
+                            ?: tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(it)
+                    }
+                    metadata.localImdbRatings(sourceId, tv.own.owntv.core.model.MediaType.MOVIE.name, streams)
+                        .forEach { (streamId, rating) ->
+                            items.firstOrNull {
+                                (it.remoteId?.takeIf(String::isNotBlank)
+                                    ?: tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(it)) == streamId
+                            }?.let { put("m${it.id}", rating) }
+                        }
+                }
+                series.groupBy { it.sourceId }.forEach { (sourceId, items) ->
+                    val streams = items.map {
+                        it.remoteId?.takeIf(String::isNotBlank)
+                            ?: tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(it)
+                    }
+                    metadata.localImdbRatings(sourceId, tv.own.owntv.core.model.MediaType.SERIES.name, streams)
+                        .forEach { (streamId, rating) ->
+                            items.firstOrNull {
+                                (it.remoteId?.takeIf(String::isNotBlank)
+                                    ?: tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(it)) == streamId
+                            }?.let { put("s${it.id}", rating) }
+                        }
+                }
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(FLOW_KEEP_ALIVE_MS), emptyMap())
+
+    private val focusedLocalImdbRatings = MutableStateFlow<Map<String, Double>>(emptyMap())
+    val localImdbRatings: StateFlow<Map<String, Double>> = combine(
+        catalogLocalImdbRatings,
+        focusedLocalImdbRatings,
+    ) { catalog, focused -> catalog + focused }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(FLOW_KEEP_ALIVE_MS), emptyMap())
+
     private val _focusedVod = MutableStateFlow<Any?>(null)
     private val _resolvedVodMeta = MutableStateFlow<Map<String, MetadataCacheEntity>>(emptyMap())
     val resolvedVodMeta: StateFlow<Map<String, MetadataCacheEntity>> = _resolvedVodMeta.asStateFlow()
@@ -173,18 +218,41 @@ class SearchViewModel(
         viewModelScope.launch {
             _focusedVod.collectLatest { item ->
                 val key = vodFocusKey(item) ?: return@collectLatest
-                if (key in _resolvedVodMeta.value) return@collectLatest
-                delay(MetadataRepository.FOCUS_DEBOUNCE_MS)
-                val cache = resolveVodMetadata(item) ?: return@collectLatest
-                _resolvedVodMeta.update { current ->
-                    val next = if (current.size >= META_CACHE_LIMIT) {
-                        current.entries.drop(1).associate { it.key to it.value }
-                    } else {
-                        current
-                    }
-                    next + (key to cache)
+                if (key in _resolvedVodMeta.value) {
+                    updateFocusedLocalRating(key, item)
+                    return@collectLatest
                 }
+                delay(MetadataRepository.FOCUS_DEBOUNCE_MS)
+                val cache = resolveVodMetadata(item)
+                if (cache != null) {
+                    _resolvedVodMeta.update { current ->
+                        val next = if (current.size >= META_CACHE_LIMIT) {
+                            current.entries.drop(1).associate { it.key to it.value }
+                        } else {
+                            current
+                        }
+                        next + (key to cache)
+                    }
+                }
+                updateFocusedLocalRating(key, item)
             }
+        }
+    }
+
+    private suspend fun updateFocusedLocalRating(key: String, item: Any?) {
+        val rating = when (item) {
+            is MovieEntity -> {
+                val id = item.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(item)
+                metadata.localImdbRatings(item.sourceId, tv.own.owntv.core.model.MediaType.MOVIE.name, listOf(id))[id]
+            }
+            is SeriesEntity -> {
+                val id = item.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(item)
+                metadata.localImdbRatings(item.sourceId, tv.own.owntv.core.model.MediaType.SERIES.name, listOf(id))[id]
+            }
+            else -> null
+        }
+        focusedLocalImdbRatings.update { current ->
+            if (rating == null) current - key else current + (key to rating)
         }
     }
 

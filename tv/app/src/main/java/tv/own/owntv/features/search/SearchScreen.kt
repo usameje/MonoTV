@@ -123,6 +123,7 @@ private fun rememberSearchScreenState(vm: SearchViewModel, liveVm: LiveViewModel
     val cachedMoviePosters by vm.cachedMoviePosters.collectAsStateWithLifecycle()
     val cachedSeriesPosters by vm.cachedSeriesPosters.collectAsStateWithLifecycle()
     val resolvedVodMeta by vm.resolvedVodMeta.collectAsStateWithLifecycle()
+    val localImdbRatings by vm.localImdbRatings.collectAsStateWithLifecycle()
     val nowPlaying by liveVm.nowPlaying.collectAsStateWithLifecycle()
     val nowProgrammes by liveVm.nowProgrammes.collectAsStateWithLifecycle()
     val searching = query.trim().length >= MIN_SEARCH_CHARS
@@ -132,7 +133,7 @@ private fun rememberSearchScreenState(vm: SearchViewModel, liveVm: LiveViewModel
         query = query, intent = intent, recent = recent, kinds = kinds, results = results,
         uiData = SearchResultUiData(
             shown, nowProgrammes, nowPlaying, cachedMoviePosters, cachedSeriesPosters,
-            resolvedVodMeta, metadataMode.tmdbWins, System.currentTimeMillis(),
+            resolvedVodMeta, localImdbRatings, metadataMode.tmdbWins, System.currentTimeMillis(),
         ),
         searching = searching, showingResults = showingResults,
         singleKind = showingResults && kinds.size == 1,

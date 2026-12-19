@@ -77,13 +77,23 @@ class SimilarMoviesReader(
         } else {
             emptyMap()
         }
+        val imdbRatings = readLocalImdbRatings(rawCandidates)
         val rankedIds = rankIds(movie, targetGenres, rawCandidates, cacheByMovieId, limit)
         val byId = rawCandidates.associateBy { it.id }
         rankedIds.mapNotNull { id ->
             val candidate = byId[id] ?: return@mapNotNull null
-            toSimilarItem(candidate, cust, cacheByMovieId[id], cfg.mode.tmdbWins)
+            toSimilarItem(candidate, cust, cacheByMovieId[id], cfg.mode.tmdbWins, imdbRatings[id])
         }
     }
+
+    private suspend fun readLocalImdbRatings(candidates: List<MovieEntity>): Map<Long, Double> =
+        candidates.groupBy { it.sourceId }.flatMap { (sourceId, items) ->
+            val streams = items.associateBy {
+                it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(it)
+            }
+            metadataDao.imdbRatingsForStreams(sourceId, MediaType.MOVIE.name, streams.keys.toList())
+                .mapNotNull { result -> streams[result.streamId]?.let { it.id to (result.ratingX10 / 10.0) } }
+        }.toMap()
 
     private suspend fun computeHiddenCategoryIds(
         sourceIds: List<Long>,
@@ -178,6 +188,7 @@ class SimilarMoviesReader(
         cust: SectionCustomizations,
         cache: MetadataCacheEntity?,
         tmdbWins: Boolean,
+        localImdbRating: Double?,
     ): SimilarMovieItem {
         val customName = cust.displayName(movie)
         val cleaned = TitleNormalizer.cleanTitle(movie.canonicalTitle, customName)
@@ -190,10 +201,14 @@ class SimilarMoviesReader(
             ?: cache?.year
         val tmdbRating = cache?.rating?.takeIf { it > 0.0 }
         val provRating = movie.rating?.takeIf { it > 0.0 }
-        val (rating, source) = if (tmdbWins) {
-            if (tmdbRating != null) tmdbRating to RatingSource.TMDB else provRating to RatingSource.IMDB
-        } else {
-            if (provRating != null) provRating to RatingSource.IMDB else tmdbRating to RatingSource.TMDB
+        val imdbRating = localImdbRating?.takeIf { it > 0.0 && it.isFinite() }
+        val (rating, source) = when {
+            imdbRating != null -> imdbRating to RatingSource.IMDB
+            tmdbWins && tmdbRating != null -> tmdbRating to RatingSource.TMDB
+            !tmdbWins && provRating != null -> provRating to RatingSource.PROVIDER
+            provRating != null -> provRating to RatingSource.PROVIDER
+            tmdbRating != null -> tmdbRating to RatingSource.TMDB
+            else -> null to RatingSource.PROVIDER
         }
         return SimilarMovieItem(
             movie = movie.copy(name = customName),

@@ -170,7 +170,10 @@ private fun rememberMovieDetailsState(movie: MovieEntity, vm: MovieViewModel): M
     val externalPlayerOn by vm.externalPlayerOn.collectAsStateWithLifecycle()
     val railItems by vm.railItems.collectAsStateWithLifecycle()
     val meta = selectedMovieMeta?.takeIf { it.movieId == movie.id }?.cache
-    val resolved = remember(movie, meta, metadataMode) { resolveMovieFields(movie, meta, metadataMode) }
+    val localImdbRating = selectedMovieMeta?.takeIf { it.movieId == movie.id }?.localImdbRating
+    val resolved = remember(movie, meta, metadataMode, localImdbRating) {
+        resolveMovieFields(movie, meta, metadataMode, localImdbRating)
+    }
     val categoryName = movie.categoryId?.let { id -> railItems.firstOrNull { it.key == LiveKey.Folder(id) } }
         ?.let { ProviderTags.parse(it.displayLabel(R.string.content_category_all_movies)).name }
     val progress = movieProgress[movie.id] ?: selectedProgress?.takeIf { selectedMovie?.id == movie.id }
@@ -334,6 +337,7 @@ private fun resolveMovieFields(
     movie: MovieEntity,
     meta: MetadataCacheEntity?,
     mode: MetadataMode,
+    localImdbRating: Double?,
 ): ResolvedMovieDetails {
     val tmdbWins = mode.tmdbWins
     val cleanedProvider = TitleNormalizer.cleanTitle(movie.canonicalTitle, movie.name)
@@ -348,10 +352,14 @@ private fun resolveMovieFields(
         ?: meta?.year
     val tmdbRating = positiveRatingOrNull(meta?.rating)
     val provRating = positiveRatingOrNull(movie.rating)
-    val (rating, source) = if (tmdbWins) {
-        if (tmdbRating != null) tmdbRating to RatingSource.TMDB else provRating to RatingSource.IMDB
-    } else {
-        if (provRating != null) provRating to RatingSource.IMDB else tmdbRating to RatingSource.TMDB
+    val imdbRating = positiveRatingOrNull(localImdbRating)
+    val (rating, source) = when {
+        imdbRating != null -> imdbRating to RatingSource.IMDB
+        tmdbWins && tmdbRating != null -> tmdbRating to RatingSource.TMDB
+        !tmdbWins && provRating != null -> provRating to RatingSource.PROVIDER
+        provRating != null -> provRating to RatingSource.PROVIDER
+        tmdbRating != null -> tmdbRating to RatingSource.TMDB
+        else -> null to RatingSource.PROVIDER
     }
     val tmdbPlot = meta?.overview?.takeIf { it.isNotBlank() }
     val provPlot = movie.plot?.takeIf { it.isNotBlank() }

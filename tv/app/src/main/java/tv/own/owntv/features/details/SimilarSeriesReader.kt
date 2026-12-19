@@ -78,13 +78,23 @@ class SimilarSeriesReader(
         } else {
             emptyMap()
         }
+        val imdbRatings = readLocalImdbRatings(rawCandidates)
         val rankedIds = rankIds(series, targetGenres, rawCandidates, cacheBySeriesId, limit)
         val byId = rawCandidates.associateBy { it.id }
         rankedIds.mapNotNull { id ->
             val candidate = byId[id] ?: return@mapNotNull null
-            toSimilarItem(candidate, cust, cacheBySeriesId[id], cfg.mode.tmdbWins)
+            toSimilarItem(candidate, cust, cacheBySeriesId[id], cfg.mode.tmdbWins, imdbRatings[id])
         }
     }
+
+    private suspend fun readLocalImdbRatings(candidates: List<SeriesEntity>): Map<Long, Double> =
+        candidates.groupBy { it.sourceId }.flatMap { (sourceId, items) ->
+            val streams = items.associateBy {
+                it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(it)
+            }
+            metadataDao.imdbRatingsForStreams(sourceId, MediaType.SERIES.name, streams.keys.toList())
+                .mapNotNull { result -> streams[result.streamId]?.let { it.id to (result.ratingX10 / 10.0) } }
+        }.toMap()
 
     private suspend fun computeHiddenCategoryIds(
         sourceIds: List<Long>,
@@ -179,6 +189,7 @@ class SimilarSeriesReader(
         cust: SectionCustomizations,
         cache: MetadataCacheEntity?,
         tmdbWins: Boolean,
+        localImdbRating: Double?,
     ): SimilarSeriesItem {
         val customName = cust.displayName(series)
         val cleaned = TitleNormalizer.cleanTitle(series.canonicalTitle, customName)
@@ -191,10 +202,14 @@ class SimilarSeriesReader(
             ?: cache?.year
         val tmdbRating = positiveRatingOrNull(cache?.rating)
         val provRating = positiveRatingOrNull(series.rating)
-        val (rating, source) = if (tmdbWins) {
-            if (tmdbRating != null) tmdbRating to RatingSource.TMDB else provRating to RatingSource.IMDB
-        } else {
-            if (provRating != null) provRating to RatingSource.IMDB else tmdbRating to RatingSource.TMDB
+        val imdbRating = localImdbRating?.takeIf { it > 0.0 && it.isFinite() }
+        val (rating, source) = when {
+            imdbRating != null -> imdbRating to RatingSource.IMDB
+            tmdbWins && tmdbRating != null -> tmdbRating to RatingSource.TMDB
+            !tmdbWins && provRating != null -> provRating to RatingSource.PROVIDER
+            provRating != null -> provRating to RatingSource.PROVIDER
+            tmdbRating != null -> tmdbRating to RatingSource.TMDB
+            else -> null to RatingSource.PROVIDER
         }
         return SimilarSeriesItem(
             series = series.copy(name = customName),

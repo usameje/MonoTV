@@ -263,10 +263,11 @@ private fun rememberSeriesDetailsData(
         if (s.hideWatched) seasonEpisodes.filterNot { it.id in s.completedIds } else seasonEpisodes
     }
     val seriesMeta = s.selectedSeriesMeta?.takeIf { it.seriesId == series.id }?.cache
+    val localImdbRating = s.selectedSeriesMeta?.takeIf { it.seriesId == series.id }?.localImdbRating
     val seasonCount = seasons.count { it > 0 }
     val seasonLabel = if (seasonCount > 0) pluralStringResource(R.plurals.home_trending_seasons, seasonCount, seasonCount) else null
-    val resolved = remember(series, seriesMeta, s.metadataMode, seasonLabel) {
-        resolveSeriesFields(series, seriesMeta, s.metadataMode, seasonLabel)
+    val resolved = remember(series, seriesMeta, s.metadataMode, seasonLabel, localImdbRating) {
+        resolveSeriesFields(series, seriesMeta, s.metadataMode, seasonLabel, localImdbRating)
     }
     val similarReader = koinInject<SimilarSeriesReader>()
     var similar by remember(series.id) { mutableStateOf<List<SimilarSeriesItem>>(emptyList()) }
@@ -556,6 +557,7 @@ private fun resolveSeriesFields(
     meta: MetadataCacheEntity?,
     mode: MetadataMode,
     seasonLabel: String?,
+    localImdbRating: Double?,
 ): ResolvedSeriesHeader {
     val tmdbWins = mode.tmdbWins
     val cleanedProvider = TitleNormalizer.cleanTitle(series.canonicalTitle, series.name)
@@ -565,10 +567,14 @@ private fun resolveSeriesFields(
     val year = (if (tmdbWins) meta?.year else null) ?: effectiveReleaseYear(series.year, series.releaseDate, series.parsedYear) ?: meta?.year
     val tmdbRating = positiveRatingOrNull(meta?.rating)
     val provRating = positiveRatingOrNull(series.rating)
-    val (rating, source) = if (tmdbWins) {
-        if (tmdbRating != null) tmdbRating to RatingSource.TMDB else provRating to RatingSource.IMDB
-    } else {
-        if (provRating != null) provRating to RatingSource.IMDB else tmdbRating to RatingSource.TMDB
+    val imdbRating = positiveRatingOrNull(localImdbRating)
+    val (rating, source) = when {
+        imdbRating != null -> imdbRating to RatingSource.IMDB
+        tmdbWins && tmdbRating != null -> tmdbRating to RatingSource.TMDB
+        !tmdbWins && provRating != null -> provRating to RatingSource.PROVIDER
+        provRating != null -> provRating to RatingSource.PROVIDER
+        tmdbRating != null -> tmdbRating to RatingSource.TMDB
+        else -> null to RatingSource.PROVIDER
     }
     val tmdbPlot = meta?.overview?.takeIf { it.isNotBlank() }
     val provPlot = series.plot?.takeIf { it.isNotBlank() }

@@ -211,6 +211,10 @@ class ForYouViewModel(
     }
 
     private suspend fun resolveTrendingTarget(key: String, item: TrendingHomeItem) {
+        val localRating = when (item) {
+            is TrendingHomeItem.Movie -> localImdbRating(item.movie.sourceId, tv.own.owntv.core.model.MediaType.MOVIE.name, item.movie.remoteId ?: tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(item.movie))
+            is TrendingHomeItem.Series -> localImdbRating(item.series.sourceId, tv.own.owntv.core.model.MediaType.SERIES.name, item.series.remoteId ?: tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(item.series))
+        }
         val (cache, durationSecs) = when (item) {
             is TrendingHomeItem.Movie -> runCatching {
                 metadata.resolveKnownMovie(item.movie, item.snapshot.tmdbId)
@@ -219,26 +223,64 @@ class ForYouViewModel(
                 metadata.resolveKnownSeries(item.series, item.snapshot.tmdbId)
             }.getOrNull() to null
         }
-        if (cache != null) publishCache(key, cache, durationSecs)
+        val providerRating = when (item) {
+            is TrendingHomeItem.Movie -> item.movie.rating
+            is TrendingHomeItem.Series -> item.series.rating
+        }
+        if (cache != null) {
+            publishCache(key, cache, durationSecs, providerRating, localRating)
+        } else {
+            val tmdbWins = settings.metadataConfig().mode.tmdbWins
+            _panelMeta.update {
+                it + (key to PanelMetadata(
+                    rating = positiveRatingOrNull(item.snapshot.rating),
+                    providerRating = positiveRatingOrNull(providerRating),
+                    localImdbRating = localRating,
+                    tmdbWins = tmdbWins,
+                ))
+            }
+        }
     }
 
     private suspend fun resolveMovieTarget(key: String, movie: MovieEntity) {
-        val cache = runCatching { metadata.resolveMovie(movie) }.getOrNull() ?: return
-        publishCache(key, cache, movie.durationSecs)
+        val localRating = localImdbRating(movie.sourceId, tv.own.owntv.core.model.MediaType.MOVIE.name, movie.remoteId ?: tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(movie))
+        val cache = runCatching { metadata.resolveMovie(movie) }.getOrNull()
+        val tmdbWins = settings.metadataConfig().mode.tmdbWins
+        if (cache != null) publishCache(key, cache, movie.durationSecs, movie.rating, localRating)
+        else _panelMeta.update {
+            it + (key to PanelMetadata(
+                providerRating = positiveRatingOrNull(movie.rating),
+                localImdbRating = localRating,
+                tmdbWins = tmdbWins,
+                ratingSource = RatingSource.PROVIDER,
+            ))
+        }
     }
 
     private suspend fun resolveSeriesTarget(key: String, series: SeriesEntity) {
-        val cache = runCatching { metadata.resolveSeries(series) }.getOrNull() ?: return
-        publishCache(key, cache, durationSecs = null)
+        val localRating = localImdbRating(series.sourceId, tv.own.owntv.core.model.MediaType.SERIES.name, series.remoteId ?: tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(series))
+        val cache = runCatching { metadata.resolveSeries(series) }.getOrNull()
+        val tmdbWins = settings.metadataConfig().mode.tmdbWins
+        if (cache != null) publishCache(key, cache, durationSecs = null, providerRating = series.rating, localRating = localRating)
+        else _panelMeta.update {
+            it + (key to PanelMetadata(
+                providerRating = positiveRatingOrNull(series.rating),
+                localImdbRating = localRating,
+                tmdbWins = tmdbWins,
+                ratingSource = RatingSource.PROVIDER,
+            ))
+        }
     }
 
     private suspend fun resolveContinueTarget(key: String, item: LauncherContinuationItem) {
         when (item.kind) {
             LauncherContinuationKind.MOVIE -> {
                 val movie = movieDao.getById(item.sourceItemId) ?: return
+                val localRating = localImdbRating(movie.sourceId, tv.own.owntv.core.model.MediaType.MOVIE.name, movie.remoteId ?: tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(movie))
                 val cache = runCatching { metadata.resolveMovie(movie) }.getOrNull()
+                val tmdbWins = settings.metadataConfig().mode.tmdbWins
                 if (cache != null) {
-                    publishCache(key, cache, movie.durationSecs)
+                    publishCache(key, cache, movie.durationSecs, movie.rating, localRating)
                 } else {
                     _panelMeta.update {
                         it + (key to PanelMetadata(
@@ -246,8 +288,10 @@ class ForYouViewModel(
                             heroBackdropUrl = movie.backdropUrl,
                             overview = movie.plot,
                             year = movie.year ?: movie.parsedYear,
-                            rating = positiveRatingOrNull(movie.rating),
-                            ratingSource = RatingSource.IMDB,
+                            providerRating = positiveRatingOrNull(movie.rating),
+                            localImdbRating = localRating,
+                            ratingSource = RatingSource.PROVIDER,
+                            tmdbWins = tmdbWins,
                             durationSecs = movie.durationSecs,
                         ))
                     }
@@ -256,6 +300,7 @@ class ForYouViewModel(
             LauncherContinuationKind.EPISODE -> {
                 val ep = seriesDao.getEpisodeById(item.targetItemId) ?: return
                 val series = seriesDao.getSeriesById(ep.seriesId) ?: return
+                val localRating = localImdbRating(series.sourceId, tv.own.owntv.core.model.MediaType.SERIES.name, series.remoteId ?: tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(series))
                 val showCache = runCatching { metadata.resolveSeries(series) }.getOrNull()
                 val epCache = if (showCache?.overview.isNullOrBlank()) {
                     runCatching { metadata.resolveEpisode(series, ep) }.getOrNull()
@@ -273,8 +318,11 @@ class ForYouViewModel(
                         ?: ep.plot?.takeIf { o -> o.isNotBlank() }
                         ?: series.plot?.takeIf { o -> o.isNotBlank() },
                     year = showCache?.year ?: series.year ?: series.parsedYear,
-                    rating = tmdbRating ?: provRating,
-                    ratingSource = if (tmdbRating != null) RatingSource.TMDB else RatingSource.IMDB,
+                    rating = tmdbRating,
+                    providerRating = provRating,
+                    localImdbRating = localRating,
+                    ratingSource = if (tmdbRating != null) RatingSource.TMDB else RatingSource.PROVIDER,
+                    tmdbWins = settings.metadataConfig().mode.tmdbWins,
                     durationSecs = ep.durationSecs,
                     genres = parseGenres(showCache?.genresJson),
                     trailerKey = showCache?.trailerKey,
@@ -290,7 +338,18 @@ class ForYouViewModel(
         }
     }
 
-    private fun publishCache(key: String, cache: MetadataCacheEntity, durationSecs: Int?) {
+    private suspend fun localImdbRating(sourceId: Long, contentType: String, streamId: String?): Double? {
+        val id = streamId?.takeIf(String::isNotBlank) ?: return null
+        return metadata.localImdbRatings(sourceId, contentType, listOf(id))[id]
+    }
+
+    private suspend fun publishCache(
+        key: String,
+        cache: MetadataCacheEntity,
+        durationSecs: Int?,
+        providerRating: Double?,
+        localRating: Double? = null,
+    ) {
         val backdrop = MetadataImages.backdrop(cache.backdropPath)
         val heroBackdrop = MetadataImages.backdrop(cache.backdropPath, size = "w1280")
         val logo = MetadataImages.logo(cache.logoPath)
@@ -304,7 +363,10 @@ class ForYouViewModel(
             overview = cache.overview?.takeIf { it.isNotBlank() },
             year = cache.year,
             rating = positiveRatingOrNull(cache.rating),
+            providerRating = positiveRatingOrNull(providerRating),
+            localImdbRating = localRating,
             ratingSource = RatingSource.TMDB,
+            tmdbWins = settings.metadataConfig().mode.tmdbWins,
             durationSecs = durationSecs,
             genres = parseGenres(cache.genresJson),
             trailerKey = cache.trailerKey,

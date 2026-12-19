@@ -39,7 +39,7 @@ fun PosterCard(
     modifier: Modifier = Modifier,
     year: String? = null,
     rating: Double? = null,
-    ratingSource: RatingSource = RatingSource.IMDB,
+    ratingSource: RatingSource = RatingSource.PROVIDER,
     showCaption: Boolean = true,
     width: Dp = if (showCaption) CardSizes.posterWidth else CardSizes.homePosterWidth,
     height: Dp = if (showCaption) CardSizes.posterHeight else CardSizes.homePosterHeight,
@@ -67,7 +67,7 @@ fun PosterCard(
                     color = if (focused) colors.onBackground else colors.onSurfaceMuted,
                 )
                 Spacer(Modifier.height(spacing.xs))
-                RatingLabel(year, rating, ratingSource)
+                RatingLabel(year, rating, ratingSource, contentColor = if (focused) colors.onBackground else colors.onSurfaceMuted)
             }
         },
     ) {

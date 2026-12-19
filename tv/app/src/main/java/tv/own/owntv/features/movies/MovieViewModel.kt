@@ -322,7 +322,10 @@ class MovieViewModel(
         // (FOCUS_DEBOUNCE_MS: scrolling past cards must cost nothing), then reads the DB cache or TMDB.
         .transformLatest { (m, _) ->
             if (m == null) { emit(null); return@transformLatest }
-            resolvedMeta[m.id]?.let { emit(MovieMeta(m.id, it)); return@transformLatest }
+            val streamId = m.remoteId?.takeIf(String::isNotBlank)
+                ?: tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(m)
+            val localImdbRating = metadata.localImdbRatings(m.sourceId, MediaType.MOVIE.name, listOf(streamId))[streamId]
+            resolvedMeta[m.id]?.let { emit(MovieMeta(m.id, it, localImdbRating)); return@transformLatest }
             if (m.id != _openedMovie.value?.id) {
                 delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
             }
@@ -332,13 +335,17 @@ class MovieViewModel(
                 if (resolvedMeta.size > 500) resolvedMeta.clear()
                 resolvedMeta[m.id] = cache
             }
-            emit(MovieMeta(m.id, cache))
+            emit(MovieMeta(m.id, cache, localImdbRating))
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** TMDB metadata tagged with the movie id it was resolved for, so the UI never shows stale meta on a
      *  different card during the debounce window. [cache] is null while resolving or on no match. */
-    data class MovieMeta(val movieId: Long, val cache: tv.own.owntv.core.database.entity.MetadataCacheEntity?)
+    data class MovieMeta(
+        val movieId: Long,
+        val cache: tv.own.owntv.core.database.entity.MetadataCacheEntity?,
+        val localImdbRating: Double? = null,
+    )
 
     /**
      * Poster fallback for grid/list tiles the provider gave no artwork for. Those show a placeholder

@@ -75,7 +75,7 @@ class SyncManager(
     metadataDao: tv.own.owntv.core.database.dao.MetadataDao,
     colonPrefixStore: tv.own.owntv.core.catalog.ColonPrefixStore,
 ) {
-    private val support = SyncSupport(categoryDao, channelDao, movieDao, seriesDao, sourceDao, customize, settings, colonPrefixStore)
+    private val support = SyncSupport(categoryDao, channelDao, movieDao, seriesDao, sourceDao, metadataDao, customize, settings, colonPrefixStore)
     private val xtreamSyncer = XtreamSyncer(xtream, bulkInsertHelper, support)
     private val m3uSyncer = M3uSyncer(context, sourceDao, categoryDao, channelDao, movieDao, seriesDao, m3u, http, bulkInsertHelper, support, colonPrefixStore)
     private val stalkerSyncer = StalkerSyncer(stalkerClient, stalkerAuth, bulkInsertHelper, support, sourceDao, catalogBackfillDao, catalogPriority, PortalCeilingStore(context))

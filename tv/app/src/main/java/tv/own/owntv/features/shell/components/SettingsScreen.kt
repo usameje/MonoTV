@@ -792,6 +792,12 @@ private fun SettingsScreenBody(
         ),
         RootGroup("group_content_metadata", stringResource(R.string.settings_group_content_metadata), OwnTVIcon.IMAGE, stringResource(R.string.settings_group_summary_content_metadata)),
         RootRow(
+            "imdb_ratings_refresh", TileTone.PRIMARY, OwnTVIcon.REFRESH,
+            title = stringResource(R.string.settings_imdb_ratings_refresh),
+            desc = stringResource(R.string.settings_imdb_ratings_refresh_description),
+            onClick = { settingsVm.refreshImdbRatings() },
+        ),
+        RootRow(
             tabRowKey(SettingsTab.CUSTOMIZE), TileTone.PRIMARY, OwnTVIcon.SORT,
             title = stringResource(R.string.settings_customize), desc = stringResource(R.string.settings_customize_nav_description),
             focus = rowFocus.getValue(SettingsTab.CUSTOMIZE),
@@ -1093,6 +1099,13 @@ private fun SettingsScreenBody(
                 chip = pluralStringResource(R.plurals.settings_epg_guide_days_value, guideDays, guideDays), chipTone = TileTone.PRIMARY) { saveScroll(); dialogReturn = searchFieldFocus; showGuideDays = true },
             SettingsSearchEntry(stringResource(R.string.settings_group_sources), stringResource(R.string.settings_search_guide_logos), stringResource(R.string.settings_search_keywords_logos), OwnTVIcon.EPG, TileTone.SECONDARY) { open(SettingsTab.EPG) },
             SettingsSearchEntry(stringResource(R.string.settings_group_content_metadata), stringResource(R.string.settings_customize), stringResource(R.string.settings_search_keywords_customize), OwnTVIcon.SORT, TileTone.PRIMARY) { open(SettingsTab.CUSTOMIZE) },
+            SettingsSearchEntry(
+                stringResource(R.string.settings_group_content_metadata),
+                stringResource(R.string.settings_imdb_ratings_refresh),
+                stringResource(R.string.settings_imdb_ratings_refresh_description),
+                OwnTVIcon.REFRESH,
+                TileTone.PRIMARY,
+            ) { settingsVm.refreshImdbRatings() },
             navigationSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; showNavigation = true },
             menuLabelsSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; showNavigation = true },
             liveLayoutSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; showLiveLayout = true },

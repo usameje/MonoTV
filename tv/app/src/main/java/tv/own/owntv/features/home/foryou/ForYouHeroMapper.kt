@@ -37,15 +37,20 @@ internal fun forYouDisplayTitle(
 )
 
 internal fun resolveForYouRating(
+    localImdbRating: Double?,
     tmdbRating: Double?,
     providerRating: Double?,
+    tmdbWins: Boolean,
 ): Pair<Double?, RatingSource> {
+    positiveRatingOrNull(localImdbRating)?.let { return it to RatingSource.IMDB }
     val tmdb = positiveRatingOrNull(tmdbRating)
-    return if (tmdb != null) {
-        tmdb to RatingSource.TMDB
+    val provider = positiveRatingOrNull(providerRating)
+    val selected = if (tmdbWins) {
+        tmdb?.let { it to RatingSource.TMDB } ?: provider?.let { it to RatingSource.PROVIDER }
     } else {
-        positiveRatingOrNull(providerRating) to RatingSource.IMDB
+        provider?.let { it to RatingSource.PROVIDER } ?: tmdb?.let { it to RatingSource.TMDB }
     }
+    return selected ?: (null to RatingSource.PROVIDER)
 }
 
 @Composable
@@ -88,7 +93,16 @@ internal fun trendingHeroContent(
         is TrendingHomeItem.Series -> item.series.canonicalTitle to item.series.name
     }
     val genres = panel?.genres?.takeIf { it.isNotEmpty() } ?: extras?.genres.orEmpty()
-    val rating = positiveRatingOrNull(panel?.rating) ?: positiveRatingOrNull(snap.rating)
+    val providerRating = when (item) {
+        is TrendingHomeItem.Movie -> item.movie.rating
+        is TrendingHomeItem.Series -> item.series.rating
+    }
+    val (rating, ratingSource) = resolveForYouRating(
+        panel?.localImdbRating,
+        panel?.rating ?: snap.rating,
+        providerRating,
+        panel?.tmdbWins ?: true,
+    )
     return HeroContent(
         title = forYouDisplayTitle(panel?.title ?: snap.localizedTitle, canonical, rawName),
         backdrop = panel?.heroBackdropUrl
@@ -100,7 +114,7 @@ internal fun trendingHeroContent(
         description = panel?.overview ?: snap.overview?.takeIf { it.isNotBlank() },
         year = (panel?.year ?: snap.year)?.toString()?.westernDigits(),
         rating = rating,
-        ratingSource = RatingSource.TMDB,
+        ratingSource = ratingSource,
         details = buildList {
             duration?.let(::add)
             genres.take(2).let(::addAll)
@@ -129,7 +143,7 @@ internal fun movieHeroContent(
     }
     val year = panel?.year ?: effectiveReleaseYear(movie.year, movie.releaseDate, movie.parsedYear)
     val duration = (panel?.durationSecs ?: movie.durationSecs)?.takeIf { it > 0 }?.let { vodRuntime(it) }
-    val (rating, ratingSource) = resolveForYouRating(panel?.rating, movie.rating)
+    val (rating, ratingSource) = resolveForYouRating(panel?.localImdbRating, panel?.rating, movie.rating, panel?.tmdbWins ?: true)
     return HeroContent(
         title = forYouDisplayTitle(panel?.title, movie.canonicalTitle, movie.name),
         backdrop = backdrop,
@@ -157,7 +171,7 @@ internal fun seriesHeroContent(
     val cached = cachedArtwork[key]
     val panel = panelMeta[key]
     val year = panel?.year ?: effectiveReleaseYear(series.year, series.releaseDate, series.parsedYear)
-    val (rating, ratingSource) = resolveForYouRating(panel?.rating, series.rating)
+    val (rating, ratingSource) = resolveForYouRating(panel?.localImdbRating, panel?.rating, series.rating, panel?.tmdbWins ?: true)
     return HeroContent(
         title = forYouDisplayTitle(panel?.title, series.canonicalTitle, series.name),
         backdrop = panel?.backdropUrl ?: cached?.backdropUrl ?: series.backdropUrl,
@@ -188,6 +202,12 @@ internal fun continueHeroContent(
         ((item.durationMs - item.positionMs) + 59_999L) / 60_000L
     } else 0L
     val timeLeft = if (remainingMin > 0L) timeLeftText(remainingMin) else null
+    val (rating, ratingSource) = resolveForYouRating(
+        panel?.localImdbRating,
+        panel?.rating,
+        panel?.providerRating,
+        panel?.tmdbWins ?: true,
+    )
     val rawTitle = when (item.kind) {
         LauncherContinuationKind.EPISODE -> item.containerTitle?.takeIf { it.isNotBlank() } ?: item.title
         else -> item.title
@@ -197,8 +217,8 @@ internal fun continueHeroContent(
         backdrop = panel?.backdropUrl ?: cached?.backdropUrl,
         description = panel?.overview ?: item.subtitle?.takeIf { it.isNotBlank() },
         year = (panel?.year ?: item.year)?.toString()?.westernDigits(),
-        rating = positiveRatingOrNull(panel?.rating),
-        ratingSource = panel?.ratingSource ?: RatingSource.TMDB,
+        rating = rating,
+        ratingSource = ratingSource,
         details = buildList {
             durationText?.let(::add)
             panel?.genres?.take(2)?.let(::addAll)
