@@ -143,7 +143,7 @@ internal fun MonoLiveScreen(
     }
 
     MonoLiveLifecycleEffects(
-        liveVm, channels, timeline, selectedKey, activePreview, previewEnabled, effectivePreview,
+        liveVm, channels, timeline, selectedKey, activePreview, effectivePreview,
         restoreFocus, previewChannel, focusedChannel, focusedRow, overlay.hasAnyModal,
         gridListState, railFocus, ::rowFocus, onEntryHook, { focusedRow = it }, onRestored,
     )
@@ -324,7 +324,7 @@ private fun MonoLiveBody(
                 color = colors.onSurfaceMuted.copy(alpha = 0.72f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.align(Alignment.End).padding(top = 4.dp),
+                modifier = Modifier.align(Alignment.Start).padding(top = 4.dp),
             )
         }
         Box(Modifier.fillMaxWidth().padding(top = spacing.tvSafeVertical).graphicsLayer { alpha = topBarAlpha }) {
@@ -340,7 +340,6 @@ private fun MonoLiveLifecycleEffects(
     timeline: MonoLiveTimelineState,
     selectedKey: LiveKey,
     activePreview: ChannelEntity?,
-    previewEnabled: Boolean,
     effectivePreview: Boolean,
     restoreFocus: Boolean,
     previewChannel: ChannelEntity?,
@@ -365,8 +364,6 @@ private fun MonoLiveLifecycleEffects(
         delay(MonoLiveMetrics.PreviewDebounceMs)
         liveVm.playPreview(ch)
     }
-    LaunchedEffect(previewEnabled) { if (!previewEnabled) liveVm.stopPreview() }
-    DisposableEffect(Unit) { onDispose { liveVm.stopPreview() } }
     DisposableEffect(onEntryHook, channels.itemCount) {
         onEntryHook?.invoke {
             if (channels.itemCount > 0) {
