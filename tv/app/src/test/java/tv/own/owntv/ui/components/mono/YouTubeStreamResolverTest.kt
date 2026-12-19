@@ -18,6 +18,7 @@ class YouTubeStreamResolverTest {
             VideoCandidate("https://v/1080-avc", height = 1080, codec = "avc1.640028", formatSuffix = "mp4", bitrate = 2_800, fps = 30),
         )
         val audio = listOf(
+            AudioCandidate("https://a/ec3-m4a", codec = "ec-3", formatSuffix = "m4a", averageBitrate = 384),
             AudioCandidate("https://a/opus", codec = "opus", formatSuffix = "webm", averageBitrate = 160),
             AudioCandidate("https://a/m4a-low", codec = "mp4a.40.2", formatSuffix = "m4a", averageBitrate = 96),
             AudioCandidate("https://a/m4a-high", codec = "mp4a.40.2", formatSuffix = "m4a", averageBitrate = 128),

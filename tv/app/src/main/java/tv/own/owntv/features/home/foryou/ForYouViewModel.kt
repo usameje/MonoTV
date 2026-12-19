@@ -24,7 +24,6 @@ import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.home.GuideSliceState
-import tv.own.owntv.core.home.NewArabicItem
 import tv.own.owntv.core.home.NewReleasesReader
 import tv.own.owntv.core.launcher.LauncherContinuationItem
 import tv.own.owntv.core.launcher.LauncherContinuationKind
@@ -42,8 +41,8 @@ private const val GUIDE_WINDOW_MS = 360 * 60_000L
 private const val HALF_HOUR_MS = 30 * 60_000L
 
 /**
- * Data and metadata state for the top-tab shell's "For you" Home rows (`New movies`, `New series`,
- * `New Arabic`), kept separate from [tv.own.owntv.features.home.HomeViewModel].
+ * Data and metadata state for the top-tab shell's "For you" Home rows (`New movies`, `New series`),
+ * kept separate from [tv.own.owntv.features.home.HomeViewModel].
  */
 class ForYouViewModel(
     private val reader: NewReleasesReader,
@@ -62,9 +61,6 @@ class ForYouViewModel(
 
     private val _newSeries = MutableStateFlow(ForYouRowState<SeriesEntity>())
     val newSeries: StateFlow<ForYouRowState<SeriesEntity>> = _newSeries.asStateFlow()
-
-    private val _newArabic = MutableStateFlow(ForYouRowState<NewArabicItem>())
-    val newArabic: StateFlow<ForYouRowState<NewArabicItem>> = _newArabic.asStateFlow()
 
     private val _cachedArtwork = MutableStateFlow<Map<String, CachedArtwork>>(emptyMap())
     val cachedArtwork: StateFlow<Map<String, CachedArtwork>> = _cachedArtwork.asStateFlow()
@@ -92,8 +88,7 @@ class ForYouViewModel(
         loadJob = viewModelScope.launch {
             val moviesTask = async { loadMoviesRow(pid) }
             val seriesTask = async { loadSeriesRow(pid) }
-            val arabicTask = async { loadArabicRow(pid) }
-            val allPrefetch = awaitAll(moviesTask, seriesTask, arabicTask).flatten()
+            val allPrefetch = awaitAll(moviesTask, seriesTask).flatten()
             scheduleBackgroundPrefetch(allPrefetch)
         }
     }
@@ -124,33 +119,6 @@ class ForYouViewModel(
             _cachedPosters.update { it + posters.mapKeys { (id, _) -> seriesMetaKey(id) } }
         }
         return series.take(PREFETCH_PER_ROW).map { ForYouResolveTarget.Series(it) }
-    }
-
-    private suspend fun loadArabicRow(profileId: Long): List<ForYouResolveTarget> {
-        val arabic = runCatching { reader.loadNewArabic(profileId) }.getOrDefault(emptyList())
-        _newArabic.value = ForYouRowState(arabic, loading = false)
-        val movies = arabic.filterIsInstance<NewArabicItem.Movie>().map { it.movie }
-        val series = arabic.filterIsInstance<NewArabicItem.Series>().map { it.series }
-        val mArt = if (movies.isEmpty()) emptyMap() else runCatching { metadata.cachedMovieArtwork(movies) }.getOrDefault(emptyMap())
-        val sArt = if (series.isEmpty()) emptyMap() else runCatching { metadata.cachedSeriesArtwork(series) }.getOrDefault(emptyMap())
-        if (mArt.isNotEmpty() || sArt.isNotEmpty()) {
-            _cachedArtwork.update { current ->
-                current + mArt.mapKeys { (id, _) -> movieMetaKey(id) } + sArt.mapKeys { (id, _) -> seriesMetaKey(id) }
-            }
-        }
-        val mPosters = if (movies.isEmpty()) emptyMap() else runCatching { metadata.cachedMoviePosters(movies) }.getOrDefault(emptyMap())
-        val sPosters = if (series.isEmpty()) emptyMap() else runCatching { metadata.cachedSeriesPosters(series) }.getOrDefault(emptyMap())
-        if (mPosters.isNotEmpty() || sPosters.isNotEmpty()) {
-            _cachedPosters.update { current ->
-                current + mPosters.mapKeys { (id, _) -> movieMetaKey(id) } + sPosters.mapKeys { (id, _) -> seriesMetaKey(id) }
-            }
-        }
-        return arabic.take(PREFETCH_PER_ROW).map {
-            when (it) {
-                is NewArabicItem.Movie -> ForYouResolveTarget.Movie(it.movie)
-                is NewArabicItem.Series -> ForYouResolveTarget.Series(it.series)
-            }
-        }
     }
 
     private fun scheduleBackgroundPrefetch(targets: List<ForYouResolveTarget>) {

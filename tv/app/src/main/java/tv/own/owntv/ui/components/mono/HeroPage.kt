@@ -16,10 +16,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.activity.compose.BackHandler
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -166,7 +163,6 @@ fun HeroPage(
     rowAreaKey: Any? = null,
     rows: HeroRows.() -> Unit,
 ) {
-    val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val mode by rememberUpdatedState(state.mode)
     LaunchedEffect(listState, state.browsing, rowAreaKey) {
@@ -220,22 +216,8 @@ fun HeroPage(
                 rows.rows()
             }
         }
-        // The bar brings its own shade, which leaves with it.
+        // The transparent top bar sits over the full-bleed hero backdrop + subtle top scrim.
         BrowseFade(state) {
-            val barBottom = spacing.tvSafeVertical + spacing.sm * 2 +
-                with(LocalDensity.current) { MonoThemeTokens.typography.label.lineHeight.toDp() }
-            val end = barBottom + spacing.xxl * 2
-            Box(
-                Modifier.fillMaxWidth().height(end).drawWithCache {
-                    val shade = Brush.verticalGradient(
-                        0f to colors.background.copy(alpha = 0.92f),
-                        barBottom / end to colors.background.copy(alpha = HeroScrim.TOP),
-                        (barBottom + spacing.xl) / end to colors.background.copy(alpha = 0.45f),
-                        1f to colors.background.copy(alpha = 0f),
-                    )
-                    onDrawBehind { drawRect(shade) }
-                },
-            )
             Box(Modifier.padding(top = spacing.tvSafeVertical)) { topBar() }
         }
     }

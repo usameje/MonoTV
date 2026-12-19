@@ -483,7 +483,7 @@ private fun Modifier.heroBackdropScrim(page: Color, textWidth: Dp, rowTop: Dp): 
         val textEnd = ((safe + textWidth).toPx() / size.width).coerceIn(textMid + 0.08f, 0.85f)
         val fadeEnd = (textEnd + ((1f - textEnd) * 0.40f).coerceAtMost(0.16f)).coerceAtMost(1f)
         val top = Brush.verticalGradient(
-            0f to scrimEdge.copy(alpha = 0.46f),
+            0f to scrimEdge.copy(alpha = 0.55f),
             0.18f to scrimEdge.copy(alpha = 0f),
         )
         val side = Brush.horizontalGradient(

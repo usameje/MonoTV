@@ -44,7 +44,7 @@ class ForYouRowsTest {
             hasContinue = true,
             hasNewMovies = true,
             hasNewSeries = true,
-            hasNewArabic = true,
+            hasTrending = true,
             hasFavoriteChannels = true,
         )
         assertEquals(
@@ -52,7 +52,7 @@ class ForYouRowsTest {
                 ForYouRowId.CONTINUE,
                 ForYouRowId.NEW_MOVIES,
                 ForYouRowId.NEW_SERIES,
-                ForYouRowId.NEW_ARABIC,
+                ForYouRowId.TRENDING,
                 ForYouRowId.FAVORITE_CHANNELS,
             ),
             rows,
@@ -60,16 +60,26 @@ class ForYouRowsTest {
     }
 
     @Test
-    fun emptyRowsAreOmittedAndFavoriteChannelsHonoursConfig() {
+    fun emptyRowsAreOmittedAndTrendingAndFavoriteChannelsHonourConfig() {
         val rowsWithHiddenChannels = visibleForYouRows(
             config = HomeConfig(hidden = setOf(HomeRow.FAVORITE_CHANNELS, HomeRow.RECENT_CHANNELS)),
             hasContinue = false,
             hasNewMovies = true,
             hasNewSeries = false,
-            hasNewArabic = true,
+            hasTrending = true,
             hasFavoriteChannels = true,
         )
-        assertEquals(listOf(ForYouRowId.NEW_MOVIES, ForYouRowId.NEW_ARABIC), rowsWithHiddenChannels)
+        assertEquals(listOf(ForYouRowId.NEW_MOVIES, ForYouRowId.TRENDING), rowsWithHiddenChannels)
+
+        val rowsWithHiddenTrending = visibleForYouRows(
+            config = HomeConfig(hidden = setOf(HomeRow.TRENDING)),
+            hasContinue = false,
+            hasNewMovies = true,
+            hasNewSeries = false,
+            hasTrending = true,
+            hasFavoriteChannels = false,
+        )
+        assertEquals(listOf(ForYouRowId.NEW_MOVIES), rowsWithHiddenTrending)
     }
 
     @Test
@@ -152,7 +162,7 @@ class ForYouRowsTest {
         assertEquals(ForYouRowCardType.LANDSCAPE, ForYouRowId.CONTINUE.cardType())
         assertEquals(ForYouRowCardType.PORTRAIT_POSTER, ForYouRowId.NEW_MOVIES.cardType())
         assertEquals(ForYouRowCardType.PORTRAIT_POSTER, ForYouRowId.NEW_SERIES.cardType())
-        assertEquals(ForYouRowCardType.PORTRAIT_POSTER, ForYouRowId.NEW_ARABIC.cardType())
+        assertEquals(ForYouRowCardType.PORTRAIT_POSTER, ForYouRowId.TRENDING.cardType())
         assertEquals(ForYouRowCardType.CHANNEL, ForYouRowId.FAVORITE_CHANNELS.cardType())
     }
 

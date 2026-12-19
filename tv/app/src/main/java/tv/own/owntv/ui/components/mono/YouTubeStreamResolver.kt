@@ -141,8 +141,8 @@ private fun isVp9(candidate: VideoCandidate): Boolean {
 
 private fun isM4aAudio(candidate: AudioCandidate): Boolean {
     val codec = candidate.codec?.lowercase().orEmpty()
-    return codec.contains("mp4a") || codec.contains("aac") ||
-        candidate.formatSuffix.equals("m4a", ignoreCase = true)
+    if (codec.isNotBlank()) return codec.contains("mp4a") || codec.contains("aac")
+    return candidate.formatSuffix.equals("m4a", ignoreCase = true)
 }
 
 private fun isWebmOpusAudio(candidate: AudioCandidate): Boolean {

@@ -92,7 +92,7 @@ internal fun trendingHeroContent(
             extras?.genres?.take(2)?.let(::addAll)
         },
         logo = extras?.logoUrl,
-        posterFallback = providerPoster?.takeIf { it.isNotBlank() },
+        posterFallback = MetadataImages.poster(snap.posterPath) ?: providerPoster?.takeIf { it.isNotBlank() },
     )
 }
 

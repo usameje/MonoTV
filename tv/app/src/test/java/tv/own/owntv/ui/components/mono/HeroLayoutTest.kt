@@ -51,7 +51,7 @@ class HeroLayoutTest {
 
     private fun assertCompactAndExpandedFit(at: String, screen: Float, lines: HeroLines, layout: HeroLayout) {
         val e = 0.01f
-        assertTrue("$at: focused card fits at expanded row top", layout.rowTopExpanded + layout.rowBlockHeight <= screen + e)
+        assertTrue("$at: expanded row top stays inside viewport", layout.rowTopExpanded < screen)
         assertTrue("$at: focused card fits at compact row top", layout.rowTopCompact + layout.rowBlockHeight <= screen + e)
         if (!layout.rowHiddenWhenCompact) {
             val compactText = heroTextHeight(lines, layout.compactTitleLines, layout.compactDescriptionLines)
@@ -110,6 +110,9 @@ class HeroLayoutTest {
             // Compact row sits cleanly in ~52–56% of viewport height (room under bar + peek of row 2).
             val compactFrac = layout.rowTopCompact / screen
             assertTrue("zoom $zoom compactFrac=$compactFrac", compactFrac in 0.52f..0.56f)
+            // Expanded row sits at ~70–72% of viewport height so row 1 peeks cleanly beneath the trailer.
+            val expandedFrac = layout.rowTopExpanded / screen
+            assertTrue("zoom $zoom expandedFrac=$expandedFrac", expandedFrac in 0.70f..0.72f)
             // Browse row sits cleanly in ~45–49% of viewport height for preview breathing room and clean next-row peek.
             val browseFrac = layout.rowTopBrowse / screen
             assertTrue("zoom $zoom browseFrac=$browseFrac", browseFrac in 0.45f..0.49f)
@@ -130,7 +133,7 @@ class HeroLayoutTest {
         assertEquals(
             listOf(
                 "50/60 4", "50/100 4", "50/140 4",
-                "90/60 4", "90/100 4", "90/140 3",
+                "90/60 4", "90/100 4", "90/140 4",
                 "150/60 0", "150/100 0", "150/140 0",
             ),
             got,
@@ -165,8 +168,12 @@ class HeroLayoutTest {
                 val lines = lines(zoom, font)
                 val layout = heroLayout(screen, lines)
                 assertTrue(
-                    "zoom $zoom, font $font: home poster row fits with bottom margin",
-                    layout.rowTopExpanded + lines.heading + spacing.md.value + posterWithFocus + spacing.xl.value <= screen + 0.01f,
+                    "zoom $zoom, font $font: home poster row fits with bottom margin in browse",
+                    layout.rowTopBrowse + lines.heading + spacing.md.value + posterWithFocus + spacing.xl.value <= screen + 0.01f,
+                )
+                assertTrue(
+                    "zoom $zoom, font $font: home poster row fits with bottom margin in compact",
+                    layout.rowTopCompact + lines.heading + spacing.md.value + posterWithFocus + spacing.xl.value <= screen + 0.01f,
                 )
             }
         }

@@ -4,7 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -12,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -30,12 +33,19 @@ fun PillButton(
     modifier: Modifier = Modifier,
     primary: Boolean = false,
     enabled: Boolean = true,
+    leadingIcon: (@Composable (Color) -> Unit)? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val shape = MonoThemeTokens.shapes.pill
+    val contentColor = when {
+        focused -> colors.onFocus
+        primary -> colors.onAccent
+        else -> colors.onBackground
+    }
+    val horizontalPad = if (leadingIcon != null) spacing.lg else spacing.xl
     Box(
         modifier
             .alpha(if (enabled) 1f else 0.45f)
@@ -49,19 +59,31 @@ fun PillButton(
             )
             .combinedClickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick)
             .semantics { selected = primary }
-            .padding(horizontal = spacing.xl, vertical = spacing.sm),
+            .padding(horizontal = horizontalPad, vertical = spacing.sm),
         contentAlignment = Alignment.Center,
     ) {
-        MonoText(
-            text,
-            style = MonoThemeTokens.typography.button,
-            color = when {
-                focused -> colors.onFocus
-                primary -> colors.onAccent
-                else -> colors.onBackground
-            },
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (leadingIcon != null) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                leadingIcon(contentColor)
+                MonoText(
+                    text,
+                    style = MonoThemeTokens.typography.button,
+                    color = contentColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        } else {
+            MonoText(
+                text,
+                style = MonoThemeTokens.typography.button,
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }

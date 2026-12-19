@@ -496,8 +496,8 @@ internal fun MonoShell(
                                 .focusRestorer()
                                 .focusGroup(),
                         ) {
-                            // The bar keeps this much under itself; full-bleed details removes the top inset cleanly.
-                            CompositionLocalProvider(LocalShellTop provides if (detailsFullBleed) 0.dp else spacing.sm) {
+                            // Full-bleed screens (For You hero and detached details) start at y = 0.
+                            CompositionLocalProvider(LocalShellTop provides if (hideTopBar) 0.dp else spacing.sm) {
                                 when {
                                     detachedDetails -> ShellDetailsHost(
                                         state = content,

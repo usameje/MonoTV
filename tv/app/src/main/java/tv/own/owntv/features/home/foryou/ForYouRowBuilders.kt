@@ -15,11 +15,13 @@ import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.home.CardPicture
 import tv.own.owntv.core.home.GuideSliceState
-import tv.own.owntv.core.home.NewArabicItem
+import tv.own.owntv.core.home.TrendingHomeItem
 import tv.own.owntv.core.home.chooseCardPicture
 import tv.own.owntv.core.launcher.LauncherContinuationItem
 import tv.own.owntv.core.launcher.LauncherContinuationKind
 import tv.own.owntv.core.metadata.CachedArtwork
+import tv.own.owntv.core.metadata.MetadataImages
+import tv.own.owntv.features.home.TrendingExtras
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.ChannelCard
 import tv.own.owntv.ui.components.mono.ContentRow
@@ -177,88 +179,59 @@ internal fun NewSeriesRow(
 }
 
 @Composable
-internal fun NewArabicRow(
-    items: List<NewArabicItem>,
-    cachedArtwork: Map<String, CachedArtwork>,
-    cachedPosters: Map<String, String>,
-    panelMeta: Map<String, PanelMetadata>,
+internal fun TrendingRow(
+    items: List<TrendingHomeItem>,
+    trendingExtras: Map<String, TrendingExtras>,
     listState: LazyListState,
     initialFocusedKey: Any?,
     focusedCardRequester: FocusRequester,
     onItemFocused: (Any) -> Unit,
-    onCardFocused: (Any, HeroContent, ForYouResolveTarget) -> Unit,
+    onCardFocused: (Any, HeroContent) -> Unit,
     onOpenMovie: (MovieEntity) -> Unit,
     onOpenSeries: (SeriesEntity) -> Unit,
-    onSeeAll: () -> Unit,
 ) {
-    val seeAllLabel = stringResource(R.string.home_see_all)
-    val seeAll = remember(seeAllLabel, onSeeAll) {
-        SeeAll(seeAllLabel, CardSizes.homePosterWidth, CardSizes.homePosterHeight, onSeeAll)
-    }
     ContentRow(
-        title = stringResource(R.string.home_row_new_arabic),
+        title = stringResource(R.string.home_row_trending),
         items = items,
-        key = NewArabicItem::stableKey,
-        seeAll = seeAll,
+        key = TrendingHomeItem::stableKey,
         listState = listState,
         initialFocusedKey = initialFocusedKey,
         focusedCardRequester = focusedCardRequester,
         onItemFocused = onItemFocused,
     ) { item ->
-        NewArabicPosterCard(
-            item, cachedArtwork, cachedPosters, panelMeta, onCardFocused, onOpenMovie, onOpenSeries,
-        )
+        TrendingPosterCard(item, trendingExtras[item.stableKey], onCardFocused, onOpenMovie, onOpenSeries)
     }
 }
 
 @Composable
-private fun NewArabicPosterCard(
-    item: NewArabicItem,
-    cachedArtwork: Map<String, CachedArtwork>,
-    cachedPosters: Map<String, String>,
-    panelMeta: Map<String, PanelMetadata>,
-    onCardFocused: (Any, HeroContent, ForYouResolveTarget) -> Unit,
+private fun TrendingPosterCard(
+    item: TrendingHomeItem,
+    extras: TrendingExtras?,
+    onCardFocused: (Any, HeroContent) -> Unit,
     onOpenMovie: (MovieEntity) -> Unit,
     onOpenSeries: (SeriesEntity) -> Unit,
 ) {
-    when (item) {
-        is NewArabicItem.Movie -> {
-            val movie = item.movie
-            val metaKey = movieMetaKey(movie.id)
-            val poster = choosePortraitPosterUrl(
-                tmdbPosterUrl = panelMeta[metaKey]?.posterUrl ?: cachedPosters[metaKey],
-                providerPosterUrl = movie.posterUrl,
-            )
-            val heroContent = movieHeroContent(movie, cachedArtwork, panelMeta)
-            PosterCard(
-                title = forYouDisplayTitle(panelMeta[metaKey]?.title, movie.canonicalTitle, movie.name),
-                image = poster,
-                onClick = { onOpenMovie(movie) },
-                showCaption = false,
-                modifier = Modifier.onFocusChanged {
-                    if (it.hasFocus) onCardFocused(item.stableKey, heroContent, ForYouResolveTarget.Movie(movie))
-                },
-            )
-        }
-        is NewArabicItem.Series -> {
-            val series = item.series
-            val metaKey = seriesMetaKey(series.id)
-            val poster = choosePortraitPosterUrl(
-                tmdbPosterUrl = panelMeta[metaKey]?.posterUrl ?: cachedPosters[metaKey],
-                providerPosterUrl = series.posterUrl,
-            )
-            val heroContent = seriesHeroContent(series, cachedArtwork, panelMeta)
-            PosterCard(
-                title = forYouDisplayTitle(panelMeta[metaKey]?.title, series.canonicalTitle, series.name),
-                image = poster,
-                onClick = { onOpenSeries(series) },
-                showCaption = false,
-                modifier = Modifier.onFocusChanged {
-                    if (it.hasFocus) onCardFocused(item.stableKey, heroContent, ForYouResolveTarget.Series(series))
-                },
-            )
-        }
+    val snap = item.snapshot
+    val (canonical, rawName, providerPoster) = when (item) {
+        is TrendingHomeItem.Movie -> Triple(item.movie.canonicalTitle, item.movie.name, item.movie.posterUrl)
+        is TrendingHomeItem.Series -> Triple(item.series.canonicalTitle, item.series.name, item.series.posterUrl)
     }
+    val poster = choosePortraitPosterUrl(MetadataImages.poster(snap.posterPath), providerPoster)
+    val heroContent = trendingHeroContent(item, extras)
+    PosterCard(
+        title = forYouDisplayTitle(snap.localizedTitle, canonical, rawName),
+        image = poster,
+        onClick = {
+            when (item) {
+                is TrendingHomeItem.Movie -> onOpenMovie(item.movie)
+                is TrendingHomeItem.Series -> onOpenSeries(item.series)
+            }
+        },
+        showCaption = false,
+        modifier = Modifier.onFocusChanged {
+            if (it.hasFocus) onCardFocused(item.stableKey, heroContent)
+        },
+    )
 }
 
 @Composable

@@ -101,6 +101,9 @@ private val LINES = listOf(2 to 2, 2 to 1, 2 to 0, 1 to 0)
 /** Compact hero row top target (~54% from top): first row + heading peek of second row. */
 private const val COMPACT_ROW_TOP_FRACTION = 0.54f
 
+/** Expanded hero row top target (~72% from top): generous trailer canvas + bottom peek of row 1. */
+private const val EXPANDED_ROW_TOP_FRACTION = 0.72f
+
 /** Browse mode row top target (~47% from top): breathing room above the row + clean next-row peek. */
 private const val BROWSE_ROW_TOP_FRACTION = 0.47f
 
@@ -130,12 +133,13 @@ internal fun heroLayout(screen: Float, lines: HeroLines): HeroLayout {
     val expandedTextGap = HERO_EXPANDED_TEXT_TO_BUTTONS_GAP.value
     val expandedButtonsToRow = spacing.xl.value
     val rowBlock = focusedRowHeight(lines) + spacing.xl.value
-    val rowTopExpanded = screen - rowBlock
+    val fullRowTop = screen - rowBlock
+    val rowTopExpanded = screen * EXPANDED_ROW_TOP_FRACTION
     val compactBelowText = spacing.ml.value + button + spacing.xl.value
     val idleText = heroBarHeight(lines) + sm + heroTextHeight(lines, 2, 0) + compactBelowText
-    val desiredCompactTop = min(screen * COMPACT_ROW_TOP_FRACTION, rowTopExpanded)
-    val peek = min((rowTopExpanded - idleText).coerceAtLeast(0f), (rowTopExpanded - desiredCompactTop).coerceAtLeast(0f))
-    val rowTopCompact = rowTopExpanded - peek
+    val desiredCompactTop = min(screen * COMPACT_ROW_TOP_FRACTION, fullRowTop)
+    val peek = min((fullRowTop - idleText).coerceAtLeast(0f), (fullRowTop - desiredCompactTop).coerceAtLeast(0f))
+    val rowTopCompact = fullRowTop - peek
     val compactTitle = if (idleText <= rowTopCompact) 2 else 1
     val rowHiddenWhenCompact = heroBarHeight(lines) + sm + heroTextHeight(lines, 1, 0) + compactBelowText > rowTopCompact
     val expandedBelowText = expandedTextGap + stackedButtons + expandedButtonsToRow
@@ -145,7 +149,7 @@ internal fun heroLayout(screen: Float, lines: HeroLines): HeroLayout {
     } else {
         linesThatFit(lines, rowTopExpanded, expandedTextGap + expandedButtonsToRow, stackedButtons)
     }
-    val rowTopBrowse = min(screen * BROWSE_ROW_TOP_FRACTION, rowTopExpanded)
+    val rowTopBrowse = min(screen * BROWSE_ROW_TOP_FRACTION, fullRowTop)
     val browseUnderMin = HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_HEIGHT.value + sm
     val browseUnderPreferred = HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_HEIGHT.value + spacing.lg.value
     val (browseTitle, browseDescription) = browseLinesThatFit(lines, rowTopBrowse, spacing.tvSafeVertical.value, browseUnderPreferred)
@@ -154,7 +158,7 @@ internal fun heroLayout(screen: Float, lines: HeroLines): HeroLayout {
         .coerceAtMost(spacing.tvSafeVertical.value)
         .coerceAtLeast(sm)
     val buttonsBottomCompact = if (rowHiddenWhenCompact) spacing.xl.value else rowBlock + peek + spacing.xl.value
-    val buttonsBottomExpanded = if (rowHiddenWhenExpanded) spacing.xl.value else rowBlock + expandedButtonsToRow
+    val buttonsBottomExpanded = if (rowHiddenWhenExpanded) spacing.xl.value else (screen - rowTopExpanded) + expandedButtonsToRow
     return HeroLayout(
         rowTopCompact = rowTopCompact,
         rowTopExpanded = rowTopExpanded,

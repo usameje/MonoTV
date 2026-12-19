@@ -3,9 +3,12 @@ package tv.own.owntv.ui.components.mono
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,14 +17,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import tv.own.owntv.ui.shared.text.MonoText
@@ -100,16 +99,22 @@ private fun LandscapeArtwork(model: Any?, alignment: Alignment, onError: () -> U
 @Composable
 private fun CardProgressBar(progress: Float, modifier: Modifier = Modifier) {
     val colors = MonoThemeTokens.colors
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val clamped = progress.coerceIn(0f, 1f)
     Box(
-        modifier
+        modifier = modifier
             .fillMaxWidth()
+            .padding(horizontal = 10.dp, vertical = 8.dp)
             .height(4.dp)
-            .drawBehind {
-                drawRect(colors.surfaceVariant.copy(alpha = 0.85f))
-                val done = size.width * progress.coerceIn(0f, 1f)
-                val left = if (rtl) size.width - done else 0f
-                drawRect(colors.accent, Offset(left, 0f), Size(done, size.height))
-            },
-    )
+            .clip(CircleShape)
+            .background(Color.Black.copy(alpha = 0.50f)),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth(clamped)
+                .fillMaxHeight()
+                .clip(CircleShape)
+                .background(colors.accent),
+        )
+    }
 }

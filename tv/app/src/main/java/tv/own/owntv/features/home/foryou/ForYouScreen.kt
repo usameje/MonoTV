@@ -32,7 +32,6 @@ import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.home.GuideSliceState
 import tv.own.owntv.core.home.MAX_NEW_ROW_ITEMS
-import tv.own.owntv.core.home.NewArabicItem
 import tv.own.owntv.core.home.TrendingHomeItem
 import tv.own.owntv.core.launcher.LauncherContinuationItem
 import tv.own.owntv.core.metadata.CachedArtwork
@@ -85,7 +84,6 @@ internal fun ForYouScreen(
     val homeState by homeVm.uiState.collectAsStateWithLifecycle()
     val newMoviesState by forYouVm.newMovies.collectAsStateWithLifecycle()
     val newSeriesState by forYouVm.newSeries.collectAsStateWithLifecycle()
-    val newArabicState by forYouVm.newArabic.collectAsStateWithLifecycle()
     val cachedArtwork by forYouVm.cachedArtwork.collectAsStateWithLifecycle()
     val cachedPosters by forYouVm.cachedPosters.collectAsStateWithLifecycle()
     val panelMeta by forYouVm.panelMeta.collectAsStateWithLifecycle()
@@ -120,11 +118,11 @@ internal fun ForYouScreen(
     }
     val visibleRows = remember(
         homeState.config, continueItems, newMoviesState.items,
-        newSeriesState.items, newArabicState.items, homeState.favoriteLive,
+        newSeriesState.items, homeState.trendingItems, homeState.favoriteLive,
     ) {
         visibleForYouRows(
             homeState.config, continueItems, newMoviesState.items,
-            newSeriesState.items, newArabicState.items, homeState.favoriteLive,
+            newSeriesState.items, homeState.trendingItems, homeState.favoriteLive,
         )
     }
 
@@ -145,9 +143,9 @@ internal fun ForYouScreen(
     val rowCardRequesters = remember { ForYouRowId.entries.associateWith { FocusRequester() } }
     val emptyActionFocus = remember { FocusRequester() }
 
-    val initialLoading = homeState.isLoading && newMoviesState.loading && newSeriesState.loading && newArabicState.loading
+    val initialLoading = homeState.isLoading && newMoviesState.loading && newSeriesState.loading
     val isEmpty = !initialLoading && !newMoviesState.loading && !newSeriesState.loading &&
-        !newArabicState.loading && slides.isEmpty() && visibleRows.isEmpty()
+        slides.isEmpty() && visibleRows.isEmpty()
 
     ForYouFocusEffects(
         monoHome = monoHome,
@@ -164,7 +162,7 @@ internal fun ForYouScreen(
         continueItems = continueItems,
         newMovies = newMoviesState.items,
         newSeries = newSeriesState.items,
-        newArabic = newArabicState.items,
+        trendingItems = homeState.trendingItems,
         favoriteChannels = homeState.favoriteLive,
         heroEntry = heroEntry,
         heroEntered = heroEntered,
@@ -190,7 +188,6 @@ internal fun ForYouScreen(
                 continueItems = continueItems,
                 newMovies = newMoviesState.items,
                 newSeries = newSeriesState.items,
-                newArabic = newArabicState.items,
                 guide = guide,
                 cachedArtwork = cachedArtwork,
                 cachedPosters = cachedPosters,
@@ -257,7 +254,7 @@ private fun ForYouFocusEffects(
     continueItems: List<LauncherContinuationItem>,
     newMovies: List<MovieEntity>,
     newSeries: List<SeriesEntity>,
-    newArabic: List<NewArabicItem>,
+    trendingItems: List<TrendingHomeItem>,
     favoriteChannels: List<ChannelEntity>,
     heroEntry: () -> Boolean,
     heroEntered: Boolean,
@@ -287,7 +284,7 @@ private fun ForYouFocusEffects(
                     heroListState.scrollToItem(rowIdx)
                     val cardIdx = rowCardIndex(
                         target.rowId, target.cardKey,
-                        continueItems, newMovies, newSeries, newArabic, favoriteChannels,
+                        continueItems, newMovies, newSeries, trendingItems, favoriteChannels,
                     )
                     if (cardIdx >= 0) rowListStates[target.rowId]?.scrollToItem(cardIdx)
                     withFrameNanos { }
@@ -356,7 +353,6 @@ private fun ForYouPopulatedView(
     continueItems: List<LauncherContinuationItem>,
     newMovies: List<MovieEntity>,
     newSeries: List<SeriesEntity>,
-    newArabic: List<NewArabicItem>,
     guide: GuideSliceState,
     cachedArtwork: Map<String, CachedArtwork>,
     cachedPosters: Map<String, String>,
@@ -429,7 +425,8 @@ private fun ForYouPopulatedView(
                     }
                 }
                 ForYouRowContent(
-                    rowId, continueItems, newMovies, newSeries, newArabic, homeState.favoriteLive, guide,
+                    rowId, continueItems, newMovies, newSeries, homeState.trendingItems,
+                    homeState.trendingExtras, homeState.favoriteLive, guide,
                     cachedArtwork, cachedPosters, panelMeta, rListState, initialKey, requester, onSeeAllFocus,
                     onRowFocus, onPlayMovie, onPlayEpisode, onPlayChannel, onOpenMovie, onOpenSeries,
                     onSeeAllMovies, onSeeAllSeries, onSeeAllLive,
@@ -460,7 +457,7 @@ private fun ForYouHero(
         HeroCarousel(
             slides = slideContents,
             state = monoHome.heroState,
-            playLabel = stringResource(R.string.home_trending_play),
+            playLabel = stringResource(R.string.hero_watch_now),
             onPlay = { shown ->
                 val slide = slides.getOrNull(slideContents.indexOf(shown))
                     ?: slides.getOrNull(activeSlideIndex) ?: return@HeroCarousel
@@ -476,7 +473,7 @@ private fun ForYouHero(
                     }
                 }
             },
-            detailsLabel = stringResource(R.string.content_menu_group_details),
+            detailsLabel = stringResource(R.string.details_more_details),
             onDetails = { shown ->
                 val slide = slides.getOrNull(slideContents.indexOf(shown))
                     ?: slides.getOrNull(activeSlideIndex) ?: return@HeroCarousel
@@ -522,7 +519,8 @@ private fun ForYouRowContent(
     continueItems: List<LauncherContinuationItem>,
     newMovies: List<MovieEntity>,
     newSeries: List<SeriesEntity>,
-    newArabic: List<NewArabicItem>,
+    trendingItems: List<TrendingHomeItem>,
+    trendingExtras: Map<String, tv.own.owntv.features.home.TrendingExtras>,
     favoriteChannels: List<ChannelEntity>,
     guide: GuideSliceState,
     cachedArtwork: Map<String, CachedArtwork>,
@@ -555,9 +553,9 @@ private fun ForYouRowContent(
             newSeries, cachedArtwork, cachedPosters, panelMeta, listState, initialKey, requester,
             onSeeAllFocus, { k, h, t -> onRowFocus(k, h, t) }, onOpenSeries, onSeeAllSeries,
         )
-        ForYouRowId.NEW_ARABIC -> NewArabicRow(
-            newArabic, cachedArtwork, cachedPosters, panelMeta, listState, initialKey, requester,
-            onSeeAllFocus, { k, h, t -> onRowFocus(k, h, t) }, onOpenMovie, onOpenSeries, onSeeAllMovies,
+        ForYouRowId.TRENDING -> TrendingRow(
+            trendingItems, trendingExtras, listState, initialKey, requester,
+            onSeeAllFocus, { k, h -> onRowFocus(k, h, null) }, onOpenMovie, onOpenSeries,
         )
         ForYouRowId.FAVORITE_CHANNELS -> FavoriteChannelsRow(
             favoriteChannels, guide, listState, initialKey, requester,
@@ -572,12 +570,12 @@ private fun rowCardIndex(
     continueItems: List<LauncherContinuationItem>,
     newMovies: List<MovieEntity>,
     newSeries: List<SeriesEntity>,
-    newArabic: List<NewArabicItem>,
+    trendingItems: List<TrendingHomeItem>,
     channels: List<ChannelEntity>,
 ): Int = when (rowId) {
     ForYouRowId.CONTINUE -> continueItems.indexOfFirst { it.stableKey == cardKey }
     ForYouRowId.NEW_MOVIES -> if (cardKey == SEE_ALL_FOCUS_KEY) minOf(newMovies.size, MAX_NEW_ROW_ITEMS) else newMovies.indexOfFirst { it.id == cardKey }
     ForYouRowId.NEW_SERIES -> if (cardKey == SEE_ALL_FOCUS_KEY) minOf(newSeries.size, MAX_NEW_ROW_ITEMS) else newSeries.indexOfFirst { it.id == cardKey }
-    ForYouRowId.NEW_ARABIC -> if (cardKey == SEE_ALL_FOCUS_KEY) minOf(newArabic.size, MAX_NEW_ROW_ITEMS) else newArabic.indexOfFirst { it.stableKey == cardKey }
+    ForYouRowId.TRENDING -> trendingItems.indexOfFirst { it.stableKey == cardKey }
     ForYouRowId.FAVORITE_CHANNELS -> if (cardKey == SEE_ALL_FOCUS_KEY) minOf(channels.size, MAX_NEW_ROW_ITEMS) else channels.indexOfFirst { it.id == cardKey }
 }

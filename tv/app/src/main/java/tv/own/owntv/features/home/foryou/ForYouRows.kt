@@ -5,7 +5,6 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.home.MAX_NEW_ROW_ITEMS
-import tv.own.owntv.core.home.NewArabicItem
 import tv.own.owntv.core.home.TrendingHomeItem
 import tv.own.owntv.core.launcher.LauncherContinuationItem
 import tv.own.owntv.core.metadata.CachedArtwork
@@ -24,7 +23,7 @@ enum class ForYouRowId {
     CONTINUE,
     NEW_MOVIES,
     NEW_SERIES,
-    NEW_ARABIC,
+    TRENDING,
     FAVORITE_CHANNELS,
 }
 
@@ -32,7 +31,7 @@ fun ForYouRowId.cardType(): ForYouRowCardType = when (this) {
     ForYouRowId.CONTINUE -> ForYouRowCardType.LANDSCAPE
     ForYouRowId.NEW_MOVIES,
     ForYouRowId.NEW_SERIES,
-    ForYouRowId.NEW_ARABIC,
+    ForYouRowId.TRENDING,
     -> ForYouRowCardType.PORTRAIT_POSTER
     ForYouRowId.FAVORITE_CHANNELS -> ForYouRowCardType.CHANNEL
 }
@@ -94,20 +93,21 @@ fun mergeContinueItems(
 
 /**
  * Visible rows on "For you" in fixed guide order. Empty rows are omitted;
- * [ForYouRowId.FAVORITE_CHANNELS] also honours [HomeRow.FAVORITE_CHANNELS].
+ * [ForYouRowId.TRENDING] honours [HomeRow.TRENDING] and [ForYouRowId.FAVORITE_CHANNELS]
+ * honours [HomeRow.FAVORITE_CHANNELS].
  */
 fun visibleForYouRows(
     config: HomeConfig,
     hasContinue: Boolean,
     hasNewMovies: Boolean,
     hasNewSeries: Boolean,
-    hasNewArabic: Boolean,
+    hasTrending: Boolean,
     hasFavoriteChannels: Boolean,
 ): List<ForYouRowId> = buildList {
     if (hasContinue) add(ForYouRowId.CONTINUE)
     if (hasNewMovies) add(ForYouRowId.NEW_MOVIES)
     if (hasNewSeries) add(ForYouRowId.NEW_SERIES)
-    if (hasNewArabic) add(ForYouRowId.NEW_ARABIC)
+    if (HomeRow.TRENDING !in config.hidden && hasTrending) add(ForYouRowId.TRENDING)
     if (HomeRow.FAVORITE_CHANNELS !in config.hidden && hasFavoriteChannels) {
         add(ForYouRowId.FAVORITE_CHANNELS)
     }
@@ -118,14 +118,14 @@ fun visibleForYouRows(
     continueItems: List<LauncherContinuationItem>,
     newMovies: List<MovieEntity>,
     newSeries: List<SeriesEntity>,
-    newArabic: List<NewArabicItem>,
+    trendingItems: List<TrendingHomeItem>,
     favoriteChannels: List<ChannelEntity>,
 ): List<ForYouRowId> = visibleForYouRows(
     config = config,
     hasContinue = continueItems.isNotEmpty(),
     hasNewMovies = newMovies.isNotEmpty(),
     hasNewSeries = newSeries.isNotEmpty(),
-    hasNewArabic = newArabic.isNotEmpty(),
+    hasTrending = trendingItems.isNotEmpty(),
     hasFavoriteChannels = favoriteChannels.isNotEmpty(),
 )
 

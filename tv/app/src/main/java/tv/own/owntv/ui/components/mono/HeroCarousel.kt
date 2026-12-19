@@ -1,5 +1,6 @@
 package tv.own.owntv.ui.components.mono
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -46,7 +54,9 @@ import tv.own.owntv.ui.theme.animationsOn
 private const val SLIDE_MS = 8_000L
 private const val REST_MS = 300L
 private const val MAX_SLIDES = 7
-private val HERO_BUTTON_WIDTH = 180.dp
+private val HERO_BUTTON_WIDTH = 216.dp
+private val HERO_BUTTON_ICON_SIZE = 17.dp
+private val HERO_ICON_STROKE = 1.6.dp
 
 /**
  * The top of a [HeroPage]. Idle (the top bar has focus) it is compact: title and metadata, the Play
@@ -251,6 +261,7 @@ private fun ButtonBlock(
                 .then(Modifier.focusRequester(state.play))
                 .then(turnsSlides),
             primary = true,
+            leadingIcon = { HeroPlayOutlineIcon(it) },
         )
         if (mode == HeroMode.Expanded) {
             PillButton(
@@ -262,7 +273,46 @@ private fun ButtonBlock(
                     .then(toPlay)
                     .then(toRow)
                     .then(turnsSlides),
+                leadingIcon = { HeroInfoOutlineIcon(it) },
             )
+        }
+    }
+}
+
+/** Play triangle outline matching [WeatherOutlineIcon]'s 1.6dp rounded monochrome stroke. */
+@Composable
+private fun HeroPlayOutlineIcon(color: Color) {
+    val triangle = remember {
+        Path().apply {
+            moveTo(7.5f, 5.2f)
+            lineTo(19.2f, 12f)
+            lineTo(7.5f, 18.8f)
+            close()
+        }
+    }
+    Canvas(Modifier.size(HERO_BUTTON_ICON_SIZE)) {
+        val unit = size.minDimension / 24f
+        scale(unit, unit, pivot = Offset.Zero) {
+            drawPath(
+                path = triangle,
+                color = color,
+                style = Stroke(HERO_ICON_STROKE.toPx() / unit, cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
+        }
+    }
+}
+
+/** Info-circle `(i)` outline matching [WeatherOutlineIcon]'s 1.6dp rounded monochrome stroke. */
+@Composable
+private fun HeroInfoOutlineIcon(color: Color) {
+    Canvas(Modifier.size(HERO_BUTTON_ICON_SIZE)) {
+        val unit = size.minDimension / 24f
+        val strokeWidth = HERO_ICON_STROKE.toPx() / unit
+        val stroke = Stroke(strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        scale(unit, unit, pivot = Offset.Zero) {
+            drawCircle(color = color, radius = 9f, center = Offset(12f, 12f), style = stroke)
+            drawLine(color, Offset(12f, 11.2f), Offset(12f, 16.2f), strokeWidth = strokeWidth, cap = StrokeCap.Round)
+            drawLine(color, Offset(12f, 7.6f), Offset(12f, 8.0f), strokeWidth = strokeWidth, cap = StrokeCap.Round)
         }
     }
 }

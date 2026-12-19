@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="details_more_details">Подробнее</string>
+    <string name="hero_watch_now">Смотреть</string>
+    <string name="home_row_trending">В тренде</string>
+</resources>
