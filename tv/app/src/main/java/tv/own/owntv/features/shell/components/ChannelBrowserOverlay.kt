@@ -138,7 +138,15 @@ fun ChannelBrowserOverlay(
                             else -> false
                         }
                     }
-                    .chNavPaging(chNavEnabled, chNavUpSkip, chNavDownSkip, { categoriesFocused }, { entries.lastIndex }, { focusedCategory }) { focusRow = it },
+                    .chNavPaging(
+                        enabled = chNavEnabled,
+                        upSkip = chNavUpSkip,
+                        downSkip = chNavDownSkip,
+                        isFocused = { categoriesFocused },
+                        lastIndex = { entries.lastIndex },
+                        currentTargetIndex = { focusedCategory },
+                        onJumpToIndex = { focusRow = it },
+                    ),
             )
             Spacer(Modifier.width(spacing.md))
             ChannelListPanel(

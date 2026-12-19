@@ -293,7 +293,7 @@ private fun EpgScreenLifecycleEffects(
 
 @Composable
 private fun EpgRestoreFocusEffect(
-    vm: EpgViewModel, liveVm: LiveViewModel, restoreFocus: Boolean, state: EpgViewModel.EpgState,
+    vm: EpgViewModel, liveVm: LiveViewModel, restoreFocus: Boolean, state: EpgUiState,
     previewChannel: ChannelEntity?, previewEnabled: Boolean, liveMode: Boolean, categoryKey: LiveKey?,
     onFocusedRow: (Int) -> Unit, onFocusGrid: (Int) -> Unit, onRestored: () -> Unit,
 ) {

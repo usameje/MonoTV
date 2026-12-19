@@ -247,9 +247,15 @@ fun LiveScreen(
                 sheetHadFocus = false; categoriesOpen = false
             }
         }
-        .chNavPaging(chNavEnabled, chNavUpSkip, chNavDownSkip, { railPaneFocused }, { railItems.size - 1 }, { catFocusIndex ?: selectedIndex }) { idx ->
-            catFocusIndex = idx; overlay.railFocusRow = idx
-        }
+        .chNavPaging(
+            enabled = chNavEnabled,
+            upSkip = chNavUpSkip,
+            downSkip = chNavDownSkip,
+            isFocused = { railPaneFocused },
+            lastIndex = { railItems.size - 1 },
+            currentTargetIndex = { catFocusIndex ?: selectedIndex },
+            onJumpToIndex = { idx -> catFocusIndex = idx; overlay.railFocusRow = idx },
+        )
     val onCategorySelect: (Int) -> Unit = { idx ->
         val item = railItems.getOrNull(idx)
         item?.let { vm.select(it.key) }
@@ -402,8 +408,8 @@ private fun computeLiveMonoWidths(
     previewShown: Boolean,
     gapCat: Dp,
     gapStage: Dp,
-    panelShares: tv.own.owntv.features.settings.data.PanelShares?,
-    stageWidths: tv.own.owntv.features.settings.data.LiveStageWidths?,
+    panelShares: tv.own.owntv.core.settings.PanelShares?,
+    stageWidths: tv.own.owntv.core.settings.LiveStageWidths?,
 ): LiveMonoWidths = when {
     separate && panelShares != null -> {
         val p = computePanelWidths(panelShares, rowW, gapCat + if (previewShown) gapStage else 0.dp)

@@ -108,7 +108,15 @@ fun CategoryBrowserOverlay(
                         onDismiss(); true
                     } else false
                 }
-                .chNavPaging(chNavEnabled, chNavUpSkip, chNavDownSkip, { hasFocus }, { entries.lastIndex }, { focusedIndex }) { focusRow = it },
+                .chNavPaging(
+                    enabled = chNavEnabled,
+                    upSkip = chNavUpSkip,
+                    downSkip = chNavDownSkip,
+                    isFocused = { hasFocus },
+                    lastIndex = { entries.lastIndex },
+                    currentTargetIndex = { focusedIndex },
+                    onJumpToIndex = { focusRow = it },
+                ),
         )
     }
 }

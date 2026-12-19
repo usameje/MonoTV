@@ -117,7 +117,7 @@ internal suspend fun focusGuideRow(rowListState: LazyListState, i: Int, rowFocus
 internal fun EpgGridBody(
     vm: EpgViewModel,
     liveVm: LiveViewModel,
-    state: EpgViewModel.EpgState,
+    state: EpgUiState,
     rowListState: LazyListState,
     labelW: Dp,
     timelineW: Dp,
@@ -185,7 +185,7 @@ internal fun EpgGridBody(
 private fun EpgGridRows(
     vm: EpgViewModel,
     liveVm: LiveViewModel,
-    state: EpgViewModel.EpgState,
+    state: EpgUiState,
     rowListState: LazyListState,
     labelW: Dp,
     timelineW: Dp,
@@ -332,7 +332,7 @@ internal fun EpgCategorySheet(
 @Composable
 internal fun EpgScreenOverlays(
     vm: EpgViewModel,
-    state: EpgViewModel.EpgState,
+    state: EpgUiState,
     overlay: EpgOverlayState,
     liveNow: Long,
     showChannelNumbers: Boolean,
@@ -378,7 +378,7 @@ internal fun EpgScreenOverlays(
 @Composable
 private fun EpgSecondaryOverlays(
     vm: EpgViewModel,
-    state: EpgViewModel.EpgState,
+    state: EpgUiState,
     overlay: EpgOverlayState,
     showChannelNumbers: Boolean,
     sortGuide: SettingsRepository.GuideSort,

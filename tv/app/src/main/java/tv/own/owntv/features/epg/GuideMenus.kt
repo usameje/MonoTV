@@ -8,6 +8,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,6 +42,7 @@ import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
@@ -75,6 +77,24 @@ private val GuideSortOrder = listOf(
     SettingsRepository.GuideSort.CATCHUP to OwnTVIcon.REWIND,
     SettingsRepository.GuideSort.FAVORITES to OwnTVIcon.FAVORITE,
 )
+
+/** Compatibility bridge for legacy callers (e.g., VodStage) delegating to near-opaque [MonoMenuPopupHost]. */
+@Suppress("UNUSED_PARAMETER")
+@Composable
+internal fun GuideMenuHost(
+    x: Float,
+    top: Dp,
+    width: Dp,
+    onDismiss: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    MonoMenuPopupHost(
+        width = width.coerceAtLeast(320.dp),
+        onDismiss = onDismiss,
+        alignment = Alignment.Center,
+        content = content,
+    )
+}
 
 /** Programme options menu (Hold OK / Menu) using near-opaque MonoMenuPanel. */
 @Composable

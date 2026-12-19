@@ -206,9 +206,17 @@ internal fun ChannelListPanel(
                 .fillMaxWidth()
                 .weight(1f)
                 .onFocusChanged { listFocused = it.hasFocus }
-                .chNavPaging(chNavEnabled, chNavUpSkip, chNavDownSkip, { listFocused }, { channels.lastIndex }, { focusedIndex }) { idx ->
-                    targetIndex = idx; scope.jumpLazyListTo(listState, idx) { focusTarget.requestFocus() }
-                },
+                .chNavPaging(
+                    enabled = chNavEnabled,
+                    upSkip = chNavUpSkip,
+                    downSkip = chNavDownSkip,
+                    isFocused = { listFocused },
+                    lastIndex = { channels.lastIndex },
+                    currentTargetIndex = { focusedIndex },
+                    onJumpToIndex = { idx ->
+                        targetIndex = idx; scope.jumpLazyListTo(listState, idx) { focusTarget.requestFocus() }
+                    },
+                ),
             contentPadding = PaddingValues(vertical = spacing.xs),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {

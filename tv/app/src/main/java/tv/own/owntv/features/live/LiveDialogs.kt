@@ -260,9 +260,17 @@ internal fun CatchupDialog(
                         .fillMaxWidth()
                         .weight(1f, fill = false)
                         .onFocusChanged { listFocused = it.hasFocus }
-                        .chNavPaging(chNavEnabled, chNavUpSkip, chNavDownSkip, { listFocused }, { progs.lastIndex }, { focusedIndex }) { idx ->
-                            targetIndex = idx; scope.jumpLazyListTo(listState, idx) { firstFocus.requestFocus() }
-                        },
+                        .chNavPaging(
+                            enabled = chNavEnabled,
+                            upSkip = chNavUpSkip,
+                            downSkip = chNavDownSkip,
+                            isFocused = { listFocused },
+                            lastIndex = { progs.lastIndex },
+                            currentTargetIndex = { focusedIndex },
+                            onJumpToIndex = { idx ->
+                                targetIndex = idx; scope.jumpLazyListTo(listState, idx) { firstFocus.requestFocus() }
+                            },
+                        ),
                     state = listState,
                     verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs),
                 ) {
