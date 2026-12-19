@@ -22,7 +22,6 @@
     <string name="search_filter_on_now">On now</string>
     <string name="search_keyboard_layout_title">Keyboard layout</string>
     <string name="search_keyboard_switch_cd">Switch keyboard layout (%1$s)</string>
-    <string name="search_keyboard_more_layouts_hint">Hold OK for all languages</string>
 
     <!-- Settings & Appearance -->
     <string name="settings_mono_theme">Mono theme</string>

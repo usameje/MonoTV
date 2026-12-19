@@ -1,8 +1,8 @@
 package tv.own.owntv.features.search
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -32,6 +32,13 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -54,12 +61,15 @@ import tv.own.owntv.ui.shared.search.SearchKeyboardLayouts
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-private const val MAX_GRID_ROWS = 4
+private const val MAX_GRID_ROWS = 5
 private const val MAX_GRID_COLS = 12
 private const val ACTION_COUNT = 4
-private val KEY_MIN_HEIGHT = 36.dp
+private val KEY_HEIGHT = 34.dp
 private val KEY_HORIZONTAL_GAP = 3.dp
 private val ACTION_ICON_SIZE = 15.dp
+private val GLOBE_ICON_SIZE = 17.dp
+private val GLOBE_ICON_STROKE = 2.0.dp
+private val LANGUAGE_ITEM_GAP = 5.dp
 private val PICKER_WIDTH = 340.dp
 private val PICKER_MAX_HEIGHT = 420.dp
 
@@ -94,7 +104,6 @@ private fun rememberKeyboardFocusMatrix(targets: SearchFocusTargets): KeyboardFo
 @Composable
 internal fun SearchOnScreenKeyboard(
     layout: SearchKeyboardLayout,
-    nextLayout: SearchKeyboardLayout,
     onKey: (SearchKey) -> Unit,
     onOpenLayoutPicker: () -> Unit,
     targets: SearchFocusTargets,
@@ -122,16 +131,17 @@ internal fun SearchOnScreenKeyboard(
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Column(containerMod, verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs)) {
             KeyboardCharacterGrid(rows, matrix, actions.size, targets, focusToResultsTop, focusToResultsBody, uiIsRtl, onKey)
-            Spacer(Modifier.height(2.dp))
-            KeyboardActionRow(nextLayout, actions, rows.last().size, matrix, targets, focusToResultsBody, uiIsRtl, onKey, onOpenLayoutPicker)
-            MonoText(
-                text = stringResource(R.string.search_keyboard_more_layouts_hint),
-                modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-                style = MonoThemeTokens.typography.meta,
-                color = MonoThemeTokens.colors.onSurfaceMuted,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            KeyboardActionRow(
+                layout = layout,
+                actions = actions,
+                lastRowIndex = rows.lastIndex,
+                lastRowCount = rows.last().size,
+                matrix = matrix,
+                targets = targets,
+                focusToResultsBody = focusToResultsBody,
+                uiIsRtl = uiIsRtl,
+                onKey = onKey,
+                onOpenLayoutPicker = onOpenLayoutPicker,
             )
         }
     }
@@ -223,8 +233,9 @@ private fun charKeyModifier(
 
 @Composable
 private fun KeyboardActionRow(
-    nextLayout: SearchKeyboardLayout,
+    layout: SearchKeyboardLayout,
     actions: List<SearchKeyAction>,
+    lastRowIndex: Int,
     lastRowCount: Int,
     matrix: KeyboardFocusMatrix,
     targets: SearchFocusTargets,
@@ -235,8 +246,9 @@ private fun KeyboardActionRow(
 ) {
     val lastAction = actions.lastIndex
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(KEY_HORIZONTAL_GAP),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         actions.forEachIndexed { index, action ->
             val req = matrix.actions[index]
@@ -245,7 +257,7 @@ private fun KeyboardActionRow(
                 .focusRequester(req)
                 .onFocusChanged { if (it.isFocused) targets.lastKeyboardFocus = req }
                 .focusProperties {
-                    up = matrix.chars[MAX_GRID_ROWS - 1][
+                    up = matrix.chars[lastRowIndex][
                         SearchKeyboardLayouts.adjacentColumn(index, actions.size, lastRowCount)
                     ]
                     down = FocusRequester.Cancel
@@ -254,9 +266,11 @@ private fun KeyboardActionRow(
                 }
             MonoActionKey(
                 action = action,
-                nextLayout = nextLayout,
-                onClick = { onKey(SearchKey.ActionKey(action)) },
-                onLongClick = if (action == SearchKeyAction.SWITCH_LANGUAGE) onOpenLayoutPicker else null,
+                layout = layout,
+                onClick = {
+                    if (action == SearchKeyAction.SWITCH_LANGUAGE) onOpenLayoutPicker()
+                    else onKey(SearchKey.ActionKey(action))
+                },
                 modifier = keyMod,
             )
         }
@@ -264,9 +278,9 @@ private fun KeyboardActionRow(
 }
 
 private fun actionWeight(action: SearchKeyAction): Float = when (action) {
-    SearchKeyAction.SWITCH_LANGUAGE -> 1.05f
-    SearchKeyAction.SPACE -> 1.35f
-    SearchKeyAction.BACKSPACE -> 1.0f
+    SearchKeyAction.SWITCH_LANGUAGE -> 1.0f
+    SearchKeyAction.SPACE -> 1.3f
+    SearchKeyAction.BACKSPACE -> 1.05f
     SearchKeyAction.CLEAR -> 0.95f
 }
 
@@ -281,7 +295,7 @@ private fun MonoKeyCap(
     val focused by interaction.collectIsFocusedAsState()
     Box(
         modifier
-            .heightIn(min = KEY_MIN_HEIGHT)
+            .height(KEY_HEIGHT)
             .background(if (focused) colors.focusFill else colors.surface, MonoThemeTokens.shapes.small)
             .clickable(interaction, null, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -300,9 +314,8 @@ private fun MonoKeyCap(
 @Composable
 private fun MonoActionKey(
     action: SearchKeyAction,
-    nextLayout: SearchKeyboardLayout,
+    layout: SearchKeyboardLayout,
     onClick: () -> Unit,
-    onLongClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val colors = MonoThemeTokens.colors
@@ -310,55 +323,84 @@ private fun MonoActionKey(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val contentColor = if (focused) colors.onFocus else colors.onBackground
-    val (icon, label) = actionContent(action, nextLayout)
     val switchCd = if (action == SearchKeyAction.SWITCH_LANGUAGE) {
-        stringResource(R.string.search_keyboard_switch_cd, nextLayout.endonym)
+        stringResource(R.string.search_keyboard_switch_cd, layout.endonym)
     } else {
         null
     }
 
     Box(
         modifier
-            .heightIn(min = KEY_MIN_HEIGHT)
+            .height(KEY_HEIGHT)
             .background(if (focused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.small)
             .then(if (switchCd != null) Modifier.semantics { contentDescription = switchCd } else Modifier)
-            .combinedClickable(
-                interactionSource = interaction,
-                indication = null,
-                onClick = onClick,
-                onLongClick = onLongClick,
-            )
+            .clickable(interaction, null, onClick = onClick)
             .padding(horizontal = spacing.xs),
         contentAlignment = Alignment.Center,
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (icon != null) {
-                OwnTVIcon(icon, contentColor, Modifier.size(ACTION_ICON_SIZE))
+        if (action == SearchKeyAction.SWITCH_LANGUAGE) {
+            LanguageKeyContent(layout.isoCode, contentColor)
+        } else {
+            val content = actionContent(action) ?: return@Box
+            val (icon, label) = content
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(spacing.xs, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (icon != null) {
+                    OwnTVIcon(icon, contentColor, Modifier.size(ACTION_ICON_SIZE))
+                }
+                MonoText(
+                    text = label,
+                    style = MonoThemeTokens.typography.meta,
+                    color = contentColor,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
-            MonoText(
-                text = label,
-                style = MonoThemeTokens.typography.meta,
-                color = contentColor,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
     }
 }
 
 @Composable
-private fun actionContent(
-    action: SearchKeyAction,
-    nextLayout: SearchKeyboardLayout,
-): Pair<OwnTVIcon?, String> = when (action) {
-    SearchKeyAction.SWITCH_LANGUAGE -> OwnTVIcon.LANGUAGE to layoutBadgeLabel(nextLayout)
+private fun LanguageKeyContent(isoCode: String, contentColor: Color) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(LANGUAGE_ITEM_GAP, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        KeyboardGlobeIcon(contentColor)
+        BasicText(
+            text = isoCode,
+            style = MonoThemeTokens.typography.meta.copy(color = contentColor, textAlign = TextAlign.Center),
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** Minimal outline globe matching the top-bar and hero 2.0dp rounded monochrome icon stroke. */
+@Composable
+private fun KeyboardGlobeIcon(color: Color) {
+    Canvas(Modifier.size(GLOBE_ICON_SIZE)) {
+        val unit = size.minDimension / 24f
+        val strokeWidth = GLOBE_ICON_STROKE.toPx() / unit
+        val stroke = Stroke(strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        scale(unit, unit, pivot = Offset.Zero) {
+            drawCircle(color = color, radius = 9.2f, center = Offset(12f, 12f), style = stroke)
+            drawLine(color, Offset(2.8f, 12f), Offset(21.2f, 12f), strokeWidth = strokeWidth, cap = StrokeCap.Round)
+            drawOval(color = color, topLeft = Offset(7.6f, 2.8f), size = Size(8.8f, 18.4f), style = stroke)
+        }
+    }
+}
+
+@Composable
+private fun actionContent(action: SearchKeyAction): Pair<OwnTVIcon?, String>? = when (action) {
     SearchKeyAction.SPACE -> null to stringResource(R.string.search_keyboard_space)
     SearchKeyAction.BACKSPACE -> OwnTVIcon.BACK to stringResource(R.string.search_keyboard_delete)
     SearchKeyAction.CLEAR -> OwnTVIcon.CLOSE to stringResource(R.string.search_clear)
+    SearchKeyAction.SWITCH_LANGUAGE -> null
 }
 
 @Composable

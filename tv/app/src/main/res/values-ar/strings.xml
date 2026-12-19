@@ -22,7 +22,6 @@
     <string name="search_filter_on_now">الآن</string>
     <string name="search_keyboard_layout_title">تخطيط لوحة المفاتيح</string>
     <string name="search_keyboard_switch_cd">تبديل تخطيط لوحة المفاتيح (%1$s)</string>
-    <string name="search_keyboard_more_layouts_hint">اضغط مطولاً للغات الأخرى</string>
 
     <!-- Settings & Appearance -->
     <string name="settings_mono_theme">مظهر Mono</string>

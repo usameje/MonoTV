@@ -3,21 +3,21 @@ package tv.own.owntv.ui.shared.search
 import kotlin.math.roundToInt
 
 /** On-screen keyboard layouts covering every language shipped by MonoTV. */
-enum class SearchKeyboardLayout(val badge: String, val endonym: String) {
-    ENGLISH("EN", "English"),
-    ARABIC("عربي", "العربية"),
-    KURDISH("کوردی", "کوردیی ناوەندی"),
-    GERMAN("DE", "Deutsch"),
-    FRENCH("FR", "Français"),
-    SPANISH("ES", "Español"),
-    PORTUGUESE("PT", "Português"),
-    TURKISH("TR", "Türkçe"),
-    NORDIC("NO", "Dansk / Norsk"),
-    SWEDISH("SV", "Svenska"),
-    POLISH("PL", "Polski"),
-    QWERTZ("CZ", "Čeština / Magyar"),
-    RUSSIAN("РУ", "Русский"),
-    UKRAINIAN("УК", "Українська"),
+enum class SearchKeyboardLayout(val badge: String, val isoCode: String, val endonym: String) {
+    ENGLISH("EN", "EN", "English"),
+    ARABIC("عربي", "AR", "العربية"),
+    KURDISH("کوردی", "KU", "کوردیی ناوەندی"),
+    GERMAN("DE", "DE", "Deutsch"),
+    FRENCH("FR", "FR", "Français"),
+    SPANISH("ES", "ES", "Español"),
+    PORTUGUESE("PT", "PT", "Português"),
+    TURKISH("TR", "TR", "Türkçe"),
+    NORDIC("NO", "NO", "Dansk / Norsk"),
+    SWEDISH("SV", "SV", "Svenska"),
+    POLISH("PL", "PL", "Polski"),
+    QWERTZ("CZ", "CS", "Čeština / Magyar"),
+    RUSSIAN("РУ", "RU", "Русский"),
+    UKRAINIAN("УК", "UK", "Українська"),
 }
 
 /** Non-character action buttons shown alongside the search keyboard character grid. */
@@ -42,12 +42,14 @@ sealed interface SearchKey {
  */
 object SearchKeyboardLayouts {
     private val digits = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0")
+    private val punctuation = listOf(".", ",", ":", "-", "'", "&", "?", "/", "(", ")")
 
     private val englishRows = listOf(
         digits,
         listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p"),
         listOf("a", "s", "d", "f", "g", "h", "j", "k", "l"),
         listOf("z", "x", "c", "v", "b", "n", "m"),
+        punctuation,
     )
 
     private val arabicRows = listOf(
@@ -55,6 +57,7 @@ object SearchKeyboardLayouts {
         listOf("ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج", "د"),
         listOf("ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط"),
         listOf("ذ", "ئ", "ء", "ؤ", "ر", "أ", "ى", "ة", "و", "ز", "ظ"),
+        punctuation,
     )
 
     private val kurdishRows = listOf(
@@ -62,6 +65,7 @@ object SearchKeyboardLayouts {
         listOf("ق", "و", "ە", "ر", "ت", "ی", "ئ", "ح", "ۆ", "پ", "چ"),
         listOf("ا", "س", "د", "ف", "گ", "ه", "ج", "ک", "ل", "ڵ", "ڕ"),
         listOf("ز", "خ", "ع", "ڤ", "ب", "ن", "م", "ش", "غ", "ژ", "ێ"),
+        punctuation,
     )
 
     private val germanRows = listOf(
@@ -69,6 +73,7 @@ object SearchKeyboardLayouts {
         listOf("q", "w", "e", "r", "t", "z", "u", "i", "o", "p", "ü"),
         listOf("a", "s", "d", "f", "g", "h", "j", "k", "l", "ö", "ä"),
         listOf("y", "x", "c", "v", "b", "n", "m", "ß"),
+        punctuation,
     )
 
     private val frenchRows = listOf(
@@ -76,6 +81,7 @@ object SearchKeyboardLayouts {
         listOf("a", "z", "e", "r", "t", "y", "u", "i", "o", "p"),
         listOf("q", "s", "d", "f", "g", "h", "j", "k", "l", "m"),
         listOf("w", "x", "c", "v", "b", "n", "é", "è", "ç", "à"),
+        punctuation,
     )
 
     private val spanishRows = listOf(
@@ -83,6 +89,7 @@ object SearchKeyboardLayouts {
         listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p"),
         listOf("a", "s", "d", "f", "g", "h", "j", "k", "l", "ñ"),
         listOf("z", "x", "c", "v", "b", "n", "m"),
+        punctuation,
     )
 
     private val portugueseRows = listOf(
@@ -90,6 +97,7 @@ object SearchKeyboardLayouts {
         listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p"),
         listOf("a", "s", "d", "f", "g", "h", "j", "k", "l", "ç"),
         listOf("z", "x", "c", "v", "b", "n", "m"),
+        punctuation,
     )
 
     private val turkishRows = listOf(
@@ -97,6 +105,7 @@ object SearchKeyboardLayouts {
         listOf("q", "w", "e", "r", "t", "y", "u", "ı", "o", "p", "ğ", "ü"),
         listOf("a", "s", "d", "f", "g", "h", "j", "k", "l", "ş", "i"),
         listOf("z", "x", "c", "v", "b", "n", "m", "ö", "ç"),
+        punctuation,
     )
 
     private val nordicRows = listOf(
@@ -104,6 +113,7 @@ object SearchKeyboardLayouts {
         listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "å"),
         listOf("a", "s", "d", "f", "g", "h", "j", "k", "l", "ø", "æ"),
         listOf("z", "x", "c", "v", "b", "n", "m"),
+        punctuation,
     )
 
     private val swedishRows = listOf(
@@ -111,6 +121,7 @@ object SearchKeyboardLayouts {
         listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "å"),
         listOf("a", "s", "d", "f", "g", "h", "j", "k", "l", "ö", "ä"),
         listOf("z", "x", "c", "v", "b", "n", "m"),
+        punctuation,
     )
 
     private val polishRows = listOf(
@@ -118,6 +129,7 @@ object SearchKeyboardLayouts {
         listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p"),
         listOf("a", "s", "d", "f", "g", "h", "j", "k", "l", "ł"),
         listOf("z", "x", "c", "v", "b", "n", "m", "ó", "ż"),
+        punctuation,
     )
 
     private val qwertzRows = listOf(
@@ -125,6 +137,7 @@ object SearchKeyboardLayouts {
         listOf("q", "w", "e", "r", "t", "z", "u", "i", "o", "p"),
         listOf("a", "s", "d", "f", "g", "h", "j", "k", "l"),
         listOf("y", "x", "c", "v", "b", "n", "m"),
+        punctuation,
     )
 
     private val russianRows = listOf(
@@ -132,6 +145,7 @@ object SearchKeyboardLayouts {
         listOf("й", "ц", "у", "к", "е", "н", "г", "ш", "щ", "з", "х", "ъ"),
         listOf("ф", "ы", "в", "а", "п", "р", "о", "л", "д", "ж", "э"),
         listOf("я", "ч", "с", "м", "и", "т", "ь", "б", "ю", "ё"),
+        punctuation,
     )
 
     private val ukrainianRows = listOf(
@@ -139,6 +153,7 @@ object SearchKeyboardLayouts {
         listOf("й", "ц", "у", "к", "е", "н", "г", "ш", "щ", "з", "х", "ї"),
         listOf("ф", "і", "в", "а", "п", "р", "о", "л", "д", "ж", "є"),
         listOf("я", "ч", "с", "м", "и", "т", "ь", "б", "ю", "ґ"),
+        punctuation,
     )
 
     private val actionsOrder = listOf(

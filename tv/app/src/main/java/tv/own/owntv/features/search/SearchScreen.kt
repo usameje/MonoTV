@@ -55,8 +55,6 @@ import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.shell.belowShellTop
 import tv.own.owntv.ui.shared.format.westernDigits
-import tv.own.owntv.ui.shared.search.SearchKey
-import tv.own.owntv.ui.shared.search.SearchKeyAction
 import tv.own.owntv.ui.shared.search.SearchKeyboardLayout
 import tv.own.owntv.ui.shared.search.SearchKeyboardLayouts
 import tv.own.owntv.ui.shared.search.SearchQueryEditor
@@ -182,15 +180,14 @@ private fun SearchScreenContent(
         vm, targets, uiIsRtl, onGoToChannel, onGoToMovie, onOpenSeries,
         onFocusKey = { rawFocusedKey = it }, onPendingGridKind = { pendingGridKind = it },
     )
-    val nextLayout = SearchKeyboardLayouts.nextForLanguage(keyboardLayout, localeLanguage)
     val dismissPicker: () -> Unit = {
         showLayoutPicker = false
         scope.launch { withFrameNanos { }; runCatching { targets.switchLangFocus.requestFocus() } }
     }
     SearchSplitLayout(
-        vm, state, targets, keyboardLayout, nextLayout, previewKey, uiIsRtl, focusOnOpen,
+        vm, state, targets, keyboardLayout, previewKey, uiIsRtl, focusOnOpen,
         pendingGridKind, { pendingGridKind = null }, pendingIntentFocus, { pendingIntentFocus = false },
-        { keyboardLayout = nextLayout }, { showLayoutPicker = true },
+        { showLayoutPicker = true },
         { pendingIntentFocus = true; vm.setIntent(it) }, actions, onChildFocused, modifier,
     )
     if (showLayoutPicker) {
@@ -315,7 +312,6 @@ private fun SearchSplitLayout(
     state: SearchScreenState,
     targets: SearchFocusTargets,
     keyboardLayout: SearchKeyboardLayout,
-    nextLayout: SearchKeyboardLayout,
     previewKey: String?,
     uiIsRtl: Boolean,
     focusOnOpen: Boolean,
@@ -323,7 +319,6 @@ private fun SearchSplitLayout(
     onConsumeGridKind: () -> Unit,
     pendingIntentFocus: Boolean,
     onConsumeIntentFocus: () -> Unit,
-    onToggleLayout: () -> Unit,
     onOpenLayoutPicker: () -> Unit,
     onSelectIntent: (SearchIntent) -> Unit,
     actions: SearchResultActions,
@@ -348,8 +343,8 @@ private fun SearchSplitLayout(
         )
         Row(Modifier.fillMaxSize().padding(top = topPadding)) {
             SearchLeftColumn(
-                state, targets, keyboardLayout, nextLayout, columnTargets, uiIsRtl,
-                leftWidth, vm::setQuery, onToggleLayout, onOpenLayoutPicker,
+                state, targets, keyboardLayout, columnTargets, uiIsRtl,
+                leftWidth, vm::setQuery, onOpenLayoutPicker,
             )
             Spacer(Modifier.width(spacing.md))
             SearchRightColumn(
@@ -377,12 +372,10 @@ private fun SearchLeftColumn(
     state: SearchScreenState,
     targets: SearchFocusTargets,
     keyboardLayout: SearchKeyboardLayout,
-    nextLayout: SearchKeyboardLayout,
     columnTargets: SearchColumnTargets,
     uiIsRtl: Boolean,
     width: Dp,
     onQueryChange: (String) -> Unit,
-    onToggleLayout: () -> Unit,
     onOpenLayoutPicker: () -> Unit,
 ) {
     val spacing = MonoThemeTokens.spacing
@@ -396,11 +389,7 @@ private fun SearchLeftColumn(
         Spacer(Modifier.height(spacing.md))
         SearchOnScreenKeyboard(
             layout = keyboardLayout,
-            nextLayout = nextLayout,
-            onKey = { key ->
-                if (key is SearchKey.ActionKey && key.action == SearchKeyAction.SWITCH_LANGUAGE) onToggleLayout()
-                else onQueryChange(SearchQueryEditor.apply(state.query, key))
-            },
+            onKey = { key -> onQueryChange(SearchQueryEditor.apply(state.query, key)) },
             onOpenLayoutPicker = onOpenLayoutPicker,
             targets = targets,
             focusToResultsTop = columnTargets.rightTop,

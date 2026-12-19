@@ -7,23 +7,53 @@ import org.junit.Test
 class SearchKeyboardModelTest {
 
     private val expectedDigits = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0")
+    private val expectedPunctuation = listOf(".", ",", ":", "-", "'", "&", "?", "/", "(", ")")
 
     @Test
-    fun everyLayoutHasFourRowsWesternDigitsUniqueKeysAndMetadata() {
+    fun everyLayoutHasFiveRowsWesternDigitsPunctuationUniqueKeysAndIsoCodes() {
         assertEquals(14, SearchKeyboardLayout.entries.size)
+        val isoRegex = Regex("^[A-Z]{2}$")
+        val isoCodes = mutableSetOf<String>()
         for (layout in SearchKeyboardLayout.entries) {
             assertTrue("blank badge for $layout", layout.badge.isNotBlank())
+            assertTrue("invalid isoCode '${layout.isoCode}' for $layout", isoRegex.matches(layout.isoCode))
+            assertTrue("duplicate isoCode '${layout.isoCode}' for $layout", isoCodes.add(layout.isoCode))
             assertTrue("blank endonym for $layout", layout.endonym.isNotBlank())
             val rows = SearchKeyboardLayouts.rowsFor(layout)
-            assertEquals("row count for $layout", 4, rows.size)
+            assertEquals("row count for $layout", 5, rows.size)
             assertEquals("digits for $layout", expectedDigits, rows[0])
-            val letterRows = rows.drop(1)
+            assertEquals("punctuation for $layout", expectedPunctuation, rows[4])
+            val letterRows = rows.subList(1, 4)
             for ((index, row) in letterRows.withIndex()) {
                 assertTrue("empty row ${index + 1} for $layout", row.isNotEmpty())
                 assertTrue("row ${index + 1} too wide for $layout: ${row.size}", row.size <= 12)
             }
             val letters = letterRows.flatten()
             assertEquals("duplicate keys in $layout", letters.distinct().size, letters.size)
+        }
+    }
+
+    @Test
+    fun everyLayoutExposesExpectedTwoLetterIsoCode() {
+        val expected = mapOf(
+            SearchKeyboardLayout.ENGLISH to "EN",
+            SearchKeyboardLayout.ARABIC to "AR",
+            SearchKeyboardLayout.KURDISH to "KU",
+            SearchKeyboardLayout.GERMAN to "DE",
+            SearchKeyboardLayout.FRENCH to "FR",
+            SearchKeyboardLayout.SPANISH to "ES",
+            SearchKeyboardLayout.PORTUGUESE to "PT",
+            SearchKeyboardLayout.TURKISH to "TR",
+            SearchKeyboardLayout.NORDIC to "NO",
+            SearchKeyboardLayout.SWEDISH to "SV",
+            SearchKeyboardLayout.POLISH to "PL",
+            SearchKeyboardLayout.QWERTZ to "CS",
+            SearchKeyboardLayout.RUSSIAN to "RU",
+            SearchKeyboardLayout.UKRAINIAN to "UK",
+        )
+        assertEquals(SearchKeyboardLayout.entries.size, expected.size)
+        for ((layout, code) in expected) {
+            assertEquals("isoCode for $layout", code, layout.isoCode)
         }
     }
 
@@ -37,7 +67,7 @@ class SearchKeyboardModelTest {
 
     @Test
     fun arabicAndKurdishRowsCoverFullAlphabets() {
-        val arLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.ARABIC).drop(1).flatten()
+        val arLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.ARABIC).subList(1, 4).flatten()
         val arRequired = listOf(
             "ا", "ب", "ت", "ث", "ج", "ح", "خ", "د", "ذ", "ر", "ز", "س", "ش", "ص",
             "ض", "ط", "ظ", "ع", "غ", "ف", "ق", "ك", "ل", "م", "ن", "ه", "و", "ي",
@@ -46,7 +76,7 @@ class SearchKeyboardModelTest {
         assertEquals(34, arLetters.size)
         assertTrue(arLetters.containsAll(arRequired))
 
-        val ckbLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.KURDISH).drop(1).flatten()
+        val ckbLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.KURDISH).subList(1, 4).flatten()
         val ckbRequired = listOf(
             "ق", "و", "ە", "ر", "ت", "ی", "ئ", "ح", "ۆ", "پ", "چ",
             "ا", "س", "د", "ف", "گ", "ه", "ج", "ک", "ل", "ڵ", "ڕ",
@@ -61,36 +91,36 @@ class SearchKeyboardModelTest {
         val deRows = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.GERMAN)
         assertEquals("z", deRows[1][5])
         assertEquals("y", deRows[3][0])
-        assertTrue(deRows.drop(1).flatten().containsAll(listOf("ä", "ö", "ü", "ß")))
+        assertTrue(deRows.subList(1, 4).flatten().containsAll(listOf("ä", "ö", "ü", "ß")))
 
         val frRows = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.FRENCH)
         assertEquals(listOf("a", "z", "e", "r", "t", "y", "u", "i", "o", "p"), frRows[1])
-        assertTrue(frRows.drop(1).flatten().containsAll(listOf("é", "è", "ç", "à")))
+        assertTrue(frRows.subList(1, 4).flatten().containsAll(listOf("é", "è", "ç", "à")))
 
-        assertTrue(SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.SPANISH).drop(1).flatten().contains("ñ"))
-        assertTrue(SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.PORTUGUESE).drop(1).flatten().contains("ç"))
+        assertTrue(SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.SPANISH).subList(1, 4).flatten().contains("ñ"))
+        assertTrue(SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.PORTUGUESE).subList(1, 4).flatten().contains("ç"))
 
-        val trLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.TURKISH).drop(1).flatten()
+        val trLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.TURKISH).subList(1, 4).flatten()
         assertTrue(trLetters.containsAll(listOf("ı", "i", "ğ", "ü", "ş", "ö", "ç")))
 
-        val noLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.NORDIC).drop(1).flatten()
+        val noLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.NORDIC).subList(1, 4).flatten()
         assertTrue(noLetters.containsAll(listOf("å", "ø", "æ")))
 
-        val svLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.SWEDISH).drop(1).flatten()
+        val svLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.SWEDISH).subList(1, 4).flatten()
         assertTrue(svLetters.containsAll(listOf("å", "ö", "ä")))
 
-        val plLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.POLISH).drop(1).flatten()
+        val plLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.POLISH).subList(1, 4).flatten()
         assertTrue(plLetters.containsAll(listOf("ł", "ó", "ż")))
 
         val qwertzRows = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.QWERTZ)
         assertEquals("z", qwertzRows[1][5])
         assertEquals("y", qwertzRows[3][0])
 
-        val ruLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.RUSSIAN).drop(1).flatten()
+        val ruLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.RUSSIAN).subList(1, 4).flatten()
         assertEquals(33, ruLetters.size)
         assertTrue(ruLetters.containsAll(listOf("й", "ъ", "ы", "э", "ё")))
 
-        val ukLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.UKRAINIAN).drop(1).flatten()
+        val ukLetters = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.UKRAINIAN).subList(1, 4).flatten()
         assertEquals(33, ukLetters.size)
         assertTrue(ukLetters.containsAll(listOf("ї", "і", "є", "ґ")))
     }
