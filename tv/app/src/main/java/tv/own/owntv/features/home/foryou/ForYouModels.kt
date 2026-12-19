@@ -18,7 +18,10 @@ data class PanelMetadata(
     val overview: String? = null,
     val year: Int? = null,
     val rating: Double? = null,
+    val providerRating: Double? = null,
+    val localImdbRating: Double? = null,
     val ratingSource: RatingSource = RatingSource.TMDB,
+    val tmdbWins: Boolean = true,
     val durationSecs: Int? = null,
     val genres: List<String> = emptyList(),
     /** The slide's YouTube trailer key ("trailer" button data), best key first when several. */

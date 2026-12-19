@@ -105,6 +105,22 @@ class TmdbProvider(
             executeFetch(ep, url, label, backoff, http::getText)
         }
 
+    suspend fun externalImdbId(tmdbId: Int, type: MetadataType): String? {
+        if (tmdbId <= 0 || type !in setOf(MetadataType.MOVIE, MetadataType.TV)) return null
+        val cfg = settings.metadataConfig()
+        if (cfg.tmdbApiKey.isBlank()) return null
+        val endpoint = resolveEndpoint(cfg, backoff)?.takeIf { it.source == TmdbBackoff.Source.OWN_KEY } ?: return null
+        val path = if (type == MetadataType.TV) "tv" else "movie"
+        val url = buildString {
+            append(endpoint.baseUrl.trimEnd('/')).append("/3/").append(path).append('/').append(tmdbId).append("/external_ids")
+            endpoint.apiKey?.takeIf { it.isNotBlank() }?.let { append("?api_key=").append(enc(it)) }
+        }
+        val json = fetch(endpoint, url, "external-ids-$tmdbId") ?: return null
+        return runCatching {
+            JSONObject(json).optString("imdb_id").takeIf { it.isNotBlank() && it != "null" }
+        }.getOrNull()
+    }
+
     override suspend fun tvSeasonBundle(tvId: Int, seasons: List<Int>): List<SeasonEpisode>? {
         if (tvId <= 0 || seasons.isEmpty()) return null
         val ep = resolveEndpoint() ?: return null

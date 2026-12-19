@@ -85,6 +85,16 @@ class KoinWorkerFactory : WorkerFactory() {
                 workerParameters,
                 koin.get(),
             )
+            tv.own.owntv.core.metadata.ImdbRatingsWorker::class.java.name ->
+                tv.own.owntv.core.metadata.ImdbRatingsWorker(appContext, workerParameters, koin.get())
+            tv.own.owntv.core.metadata.ImdbExternalIdResolverWorker::class.java.name ->
+                tv.own.owntv.core.metadata.ImdbExternalIdResolverWorker(
+                    appContext,
+                    workerParameters,
+                    koin.get(),
+                    koin.get(),
+                    koin.get(),
+                )
             tv.own.owntv.core.sync.work.LocalAutoSyncWorker::class.java.name -> tv.own.owntv.core.sync.work.LocalAutoSyncWorker(
                 appContext,
                 workerParameters,

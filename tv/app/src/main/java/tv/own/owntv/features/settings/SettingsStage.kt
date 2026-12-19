@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextDirection
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.features.settings.mono.MonoAccentSwatches
@@ -264,6 +265,7 @@ fun StageSettingRow(
     enabled: Boolean = true,
     marked: Boolean = false,
     keepPanel: Boolean = false,
+    descTextDirection: TextDirection? = null,
 ) = MonoSettingRow(
     icon = icon,
     title = title,
@@ -278,6 +280,7 @@ fun StageSettingRow(
     enabled = enabled,
     marked = marked,
     keepPanel = keepPanel,
+    descTextDirection = descTextDirection,
 )
 
 @Composable

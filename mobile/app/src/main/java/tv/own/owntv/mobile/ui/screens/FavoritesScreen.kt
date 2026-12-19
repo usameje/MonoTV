@@ -70,16 +70,18 @@ fun FavoritesScreen(
 ) {
     val counts by vm.favorites.collectAsStateWithLifecycle()
     val lists by vm.favouriteLists.collectAsStateWithLifecycle()
+    val localRatings by remember(lists) { vm.observeFavoriteLocalRatings(lists) }
+        .collectAsStateWithLifecycle(emptyMap())
     var filter by rememberSaveable { mutableStateOf(FavFilter.ALL) }
     var menu by remember { mutableStateOf<Triple<MediaType, Long, String>?>(null) }
     val nowMs by rememberClockTick()
 
     val showLive = (filter == FavFilter.ALL || filter == FavFilter.LIVE) && lists.live.isNotEmpty()
     val vod = when (filter) {
-        FavFilter.ALL -> lists.movies.map { VodFav(MediaType.MOVIE, it.id, it.name, it.posterUrl, it.rating) } +
-            lists.series.map { VodFav(MediaType.SERIES, it.id, it.name, it.posterUrl, it.rating) }
-        FavFilter.MOVIES -> lists.movies.map { VodFav(MediaType.MOVIE, it.id, it.name, it.posterUrl, it.rating) }
-        FavFilter.SERIES -> lists.series.map { VodFav(MediaType.SERIES, it.id, it.name, it.posterUrl, it.rating) }
+        FavFilter.ALL -> lists.movies.map { VodFav(MediaType.MOVIE, it.id, it.name, it.posterUrl, localRatings[MediaType.MOVIE to it.id] ?: it.rating) } +
+            lists.series.map { VodFav(MediaType.SERIES, it.id, it.name, it.posterUrl, localRatings[MediaType.SERIES to it.id] ?: it.rating) }
+        FavFilter.MOVIES -> lists.movies.map { VodFav(MediaType.MOVIE, it.id, it.name, it.posterUrl, localRatings[MediaType.MOVIE to it.id] ?: it.rating) }
+        FavFilter.SERIES -> lists.series.map { VodFav(MediaType.SERIES, it.id, it.name, it.posterUrl, localRatings[MediaType.SERIES to it.id] ?: it.rating) }
         FavFilter.LIVE -> emptyList()
     }
 

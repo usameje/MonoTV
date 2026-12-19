@@ -454,6 +454,15 @@
     <string name="settings_home_root_description">Choose, reorder &amp; filter the rows on Home</string>
     <!-- Translators: Description of the Metadata (TMDB) settings group. -->
     <string name="settings_metadata_root_description">Posters, plots, cast, genres, ratings and backdrops for Movies and Series.</string>
+    <string name="settings_imdb_ratings_refresh">Refresh IMDb ratings</string>
+    <string name="settings_imdb_ratings_refresh_description">Download the latest local ratings dataset now using any connected network.</string>
+    <string name="settings_imdb_ratings_updating">Updating IMDb ratings…</string>
+    <string name="settings_imdb_ratings_waiting">Waiting for an internet connection…</string>
+    <string name="settings_imdb_ratings_downloading">Downloading IMDb ratings…</string>
+    <string name="settings_imdb_ratings_importing">Importing IMDb ratings… (%1$s)</string>
+    <string name="settings_imdb_ratings_updated">Updated · %1$s ratings · %2$s</string>
+    <string name="settings_imdb_ratings_failed">IMDb ratings refresh failed. Check your connection and try again.</string>
+    <string name="settings_imdb_ratings_cancelled">IMDb ratings refresh cancelled.</string>
     <!-- Translators: Settings navigation label for the download folder setting. -->
     <string name="settings_download_folder">Download folder</string>
     <!-- Translators: Settings navigation label for Backup & Restore. -->

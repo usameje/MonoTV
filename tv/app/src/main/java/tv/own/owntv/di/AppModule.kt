@@ -162,6 +162,7 @@ val appModule = module {
             epgSourceStore = get(),
             launcherIntegrationRepository = get(),
             catalogSyncScheduler = get(),
+            imdbRatingsScheduler = get(),
             okHttpClient = get(),
             metadataProvider = get(),
             metadataRepository = get(),

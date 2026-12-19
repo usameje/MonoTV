@@ -389,9 +389,15 @@ private fun VodDetails(
     val entity by produceState<Any?>(null, itemId) {
         value = if (movie) vm.movieById(itemId) else vm.seriesById(itemId)
     }
+    val localImdbRating by produceState<Double?>(null, entity, vm) {
+        when (val current = entity) {
+            is MovieEntity -> vm.observeLocalImdbRating(current).collect { value = it }
+            is SeriesEntity -> vm.observeLocalImdbRating(current).collect { value = it }
+        }
+    }
     val details = when (val e = entity) {
-        is MovieEntity -> movieDetails(e, meta, tmdbWins)
-        is SeriesEntity -> seriesDetails(e, meta, tmdbWins)
+        is MovieEntity -> movieDetails(e, meta, tmdbWins, localImdbRating)
+        is SeriesEntity -> seriesDetails(e, meta, tmdbWins, localImdbRating)
         else -> null
     }
     details?.let { TmdbDetailsSheet(it, onDismiss) }

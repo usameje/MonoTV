@@ -313,6 +313,27 @@ class SeriesViewModel(
     /** TMDB details already resolved this session, by title id: shown without the focus debounce. */
     private val resolvedMeta = java.util.concurrent.ConcurrentHashMap<Long, tv.own.owntv.core.database.entity.MetadataCacheEntity>()
 
+    fun observeLocalImdbRatings(series: List<SeriesEntity>): Flow<Map<Long, Double>> {
+        val grouped = series.groupBy { it.sourceId }.map { (sourceId, items) ->
+            val streams = items.associate {
+                (it.remoteId?.takeIf(String::isNotBlank) ?: tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(it)) to it.id
+            }
+            val aliases = items.associate {
+                tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(it) to
+                    (it.remoteId?.takeIf(String::isNotBlank) ?: tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(it))
+            }
+            streams to metadata.localImdbRatingsFlow(sourceId, MediaType.SERIES.name, streams.keys.toList(), aliases)
+        }
+        if (grouped.isEmpty()) return flowOf(emptyMap())
+        return combine(grouped.map { it.second }) { batches ->
+            buildMap {
+                batches.forEachIndexed { index, ratings ->
+                    grouped[index].first.forEach { (streamId, seriesId) -> ratings[streamId]?.let { put(seriesId, it) } }
+                }
+            }
+        }
+    }
+
     val selectedSeriesMeta: StateFlow<SeriesMeta?> = combine(_selectedSeries, _seriesMetaTick) { s, tick -> s to tick }
         .distinctUntilChanged { a, b -> a.first?.id == b.first?.id && a.second == b.second }
         // See MetadataRepository.FOCUS_DEBOUNCE_MS — 700 ms so scrolling past cards costs nothing.
@@ -320,20 +341,29 @@ class SeriesViewModel(
         // (FOCUS_DEBOUNCE_MS: scrolling past cards must cost nothing), then reads the DB cache or TMDB.
         .transformLatest { (s, _) ->
             if (s == null) { emit(null); return@transformLatest }
-            resolvedMeta[s.id]?.let { emit(SeriesMeta(s.id, it)); return@transformLatest }
-            if (s.id != _openedSeries.value?.id) {
-                delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
+            val streamId = s.remoteId?.takeIf(String::isNotBlank)
+                ?: tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(s)
+            val cache = resolvedMeta[s.id] ?: run {
+                if (s.id != _openedSeries.value?.id) {
+                    delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
+                }
+                runCatching { metadata.resolveSeries(s) }.getOrNull()?.also {
+                    if (resolvedMeta.size > 500) resolvedMeta.clear()
+                    resolvedMeta[s.id] = it
+                }
             }
-            val cache = runCatching { metadata.resolveSeries(s) }.getOrNull()
-            if (cache != null) {
-                if (resolvedMeta.size > 500) resolvedMeta.clear()
-                resolvedMeta[s.id] = cache
+            val localKey = tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(s)
+            metadata.localImdbRatingsFlow(s.sourceId, MediaType.SERIES.name, listOf(streamId), mapOf(localKey to streamId)).collect { ratings ->
+                emit(SeriesMeta(s.id, cache, ratings[streamId]))
             }
-            emit(SeriesMeta(s.id, cache))
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    data class SeriesMeta(val seriesId: Long, val cache: tv.own.owntv.core.database.entity.MetadataCacheEntity?)
+    data class SeriesMeta(
+        val seriesId: Long,
+        val cache: tv.own.owntv.core.database.entity.MetadataCacheEntity?,
+        val localImdbRating: Double? = null,
+    )
 
     /**
      * Poster fallback for tiles the provider gave no artwork for — see MovieViewModel.cachedPosters

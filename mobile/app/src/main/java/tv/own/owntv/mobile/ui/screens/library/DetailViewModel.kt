@@ -118,6 +118,52 @@ class DetailViewModel(
     private suspend fun allows(profileId: Long, categoryId: Long?): Boolean =
         AdultCategoryClassifier.allows(profileId, categoryId, profileDao, categoryDao) && !customize.sealsCategory(profileId, categoryId)
     val show: StateFlow<SeriesEntity?> = _show
+    val localImdbRating: StateFlow<Double?> = combine(movie, show) { film, series -> film to series }
+        .flatMapLatest { (film, series) ->
+            when {
+                film != null -> {
+                    val streamId = film.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(film)
+                    metadata.localImdbRatingsFlow(
+                        film.sourceId,
+                        MediaType.MOVIE.name,
+                        listOf(streamId),
+                        mapOf(MetadataRepository.movieLocalKey(film) to streamId),
+                    ).map { it[streamId] }
+                }
+                series != null -> {
+                    val streamId = series.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(series)
+                    metadata.localImdbRatingsFlow(
+                        series.sourceId,
+                        MediaType.SERIES.name,
+                        listOf(streamId),
+                        mapOf(MetadataRepository.seriesLocalKey(series) to streamId),
+                    ).map { it[streamId] }
+                }
+                else -> flowOf(null)
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun observeLocalImdbRatings(movies: List<MovieEntity>): Flow<Map<Long, Double>> {
+        val grouped = movies.groupBy { it.sourceId }.map { (sourceId, items) ->
+            val streams = items.associate {
+                (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(it)) to it.id
+            }
+            val aliases = items.associate {
+                MetadataRepository.movieLocalKey(it) to
+                    (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(it))
+            }
+            streams to metadata.localImdbRatingsFlow(sourceId, MediaType.MOVIE.name, streams.keys.toList(), aliases)
+        }
+        if (grouped.isEmpty()) return flowOf(emptyMap())
+        return combine(grouped.map { it.second }) { batches ->
+            buildMap {
+                batches.forEachIndexed { index, ratings ->
+                    grouped[index].first.forEach { (streamId, id) -> ratings[streamId]?.let { put(id, it) } }
+                }
+            }
+        }
+    }
 
     /**
      * What a title page shows beyond the catalogue row: TMDB's record (title art, genres, cast, trailer, its

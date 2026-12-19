@@ -11,8 +11,22 @@ import tv.own.owntv.core.catalog.NormRow
 import tv.own.owntv.core.catalog.NormTable
 import tv.own.owntv.core.catalog.NormUpdate
 import tv.own.owntv.core.catalog.ProviderCatalogMetadataParser
+import tv.own.owntv.core.database.entity.MediaImdbRatingProjection
 
 class MetadataRepositoryQueryTest {
+
+    @Test
+    fun localImdbRatingsResolveMetadataLocalKeysToTheSameStreamForCardAndBatchConsumers() {
+        val ratings = mapLocalImdbRatingRows(
+            listOf(
+                MediaImdbRatingProjection("movie:1:remote-9", 46),
+                MediaImdbRatingProjection("remote-10", 72),
+            ),
+            mapOf("movie:1:remote-9" to "remote-9"),
+        )
+
+        assertEquals(mapOf("remote-9" to 4.6, "remote-10" to 7.2), ratings)
+    }
 
     private class FakePrefixStore(initial: Map<Long, Set<String>> = emptyMap()) : ColonPrefixStore {
         val data = initial.toMutableMap()

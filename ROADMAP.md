@@ -53,7 +53,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 
 | # | الميزة / التحسين | ملف البرومبت | يعتمد على | الحالة |
 | :-: | :--- | :--- | :-: | :-: |
-| 05 | دمج تقييمات IMDb محلياً (Zero-RAM Streaming + SQLite) مع تسمية تقييم مونوكروم | [05-imdb-local-ratings.md](./docs/prompts/05-imdb-local-ratings.md) | 08c | ⬜ غير منجز |
+| 05 | دمج تقييمات IMDb محلياً (Zero-RAM Streaming + SQLite) مع تسمية تقييم مونوكروم — ترحيل Room 59→60 ومحلّل خلفي لمعرّفات IMDb يعمل بمفتاح المالك فقط | [05-imdb-local-ratings.md](./docs/prompts/05-imdb-local-ratings.md) | 08c | ✅ منجز |
 | 06 | فلترة وترتيب الأفلام والمسلسلات حسب التقييم عبر SQLite | [06-rating-filter-sort.md](./docs/prompts/06-rating-filter-sort.md) | 05 | ⬜ غير منجز |
 | 23 | Built-in TMDB key: metadata works with no setup (own key optional, backoff on 401/429), remove the TMDB Worker route, TMDB credit and privacy line in About | [23-tmdb-builtin-key.md](./docs/prompts/23-tmdb-builtin-key.md) | — | ✅ منجز |
 
@@ -75,7 +75,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 24c | Read provider fields safely: year, release date, TMDB id, backdrop, original name, container | [normalization-plan.md](./docs/normalization-plan.md) | 24a | ✅ منجز |
 | 24d | Identity: validated provider TMDB id, title+year+type match with a confidence limit, overrides win, old matches re-checked on focus (needs Task 23 merged first) | [normalization-plan.md](./docs/normalization-plan.md) | 24b, 24c, 23 | 🟡 قيد التنفيذ (validated `providerTmdbId` direct lookup merged; `0.8` no-year score cap and lazy re-validation of old matches deferred to post-UI polish) |
 | 24e | One matcher for Trending, search, EPG and subtitles (Arabic letter folding; FTS decision) | [normalization-plan.md](./docs/normalization-plan.md) | 24b | ✅ منجز |
-| 24f | Movie versions: grouping layer, version choice and "Separate" (user data in backup and local sync), title-level favourites/history/resume (migration 59→60, with test) | [normalization-plan.md](./docs/normalization-plan.md) | 24b, 24d | ⬜ غير منجز |
+| 24f | Movie versions: grouping layer, version choice and "Separate" (user data in backup and local sync), title-level favourites/history/resume (migration 60→61, with test) | [normalization-plan.md](./docs/normalization-plan.md) | 24b, 24d | ⬜ غير منجز |
 | 24g | Movie versions on the movie page: version list, Play rules, Versions button (TV first) | [normalization-plan.md](./docs/normalization-plan.md) | 24f | ⬜ غير منجز |
 | 24h | Series versions (whole-show choice, episodes of the chosen version) | [normalization-plan.md](./docs/normalization-plan.md) | 24g | ⬜ غير منجز |
 | 24i | Channels: one channel key shared by names, quality variants, EPG and Sports | [normalization-plan.md](./docs/normalization-plan.md) | 24h | ⬜ غير منجز |

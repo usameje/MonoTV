@@ -19,6 +19,8 @@ data class XtProviderFields(
     val releaseDate: String? = null,
     /** Positive TMDB id, as the provider sent it. Stored only; nothing matches on it yet. */
     val tmdbId: Int? = null,
+    /** Numeric IMDb suffix from the provider's `imdb` or `imdb_id` field. */
+    val imdbId: Long? = null,
     /** An absolute http(s) URL. */
     val backdropUrl: String? = null,
     val originalName: String? = null,
@@ -33,6 +35,7 @@ internal class XtreamFieldCollector {
     private var year: Int? = null
     private var releaseDate: String? = null
     private var tmdbId: Int? = null
+    private var imdbId: Long? = null
     private var backdrop: String? = null
     private var originalName: String? = null
     var containerExt: String? = null
@@ -44,6 +47,7 @@ internal class XtreamFieldCollector {
             "releasedate", "releaseDate", "release_date" ->
                 XtreamCatalogReader.releaseDate(reader.scalarText())?.let { releaseDate = it }
             "tmdb", "tmdb_id" -> XtreamCatalogReader.tmdbId(reader.scalarText())?.let { tmdbId = it }
+            "imdb", "imdb_id" -> XtreamCatalogReader.imdbId(reader.scalarText())?.let { imdbId = it }
             "backdrop_path" -> backdrop = XtreamCatalogReader.backdrop(reader)
             "o_name" -> originalName = reader.scalarText()?.trim()?.takeIf { it.isNotEmpty() }
             "container_extension" -> containerExt = XtreamCatalogReader.container(reader.scalarText())
@@ -57,6 +61,7 @@ internal class XtreamFieldCollector {
         year = year ?: releaseDate?.take(4)?.toIntOrNull(),
         releaseDate = releaseDate,
         tmdbId = tmdbId,
+        imdbId = imdbId,
         backdropUrl = backdrop,
         originalName = originalName,
     )
@@ -99,6 +104,13 @@ internal object XtreamCatalogReader {
         val value = t.toIntOrNull()
             ?: t.toDoubleOrNull()?.takeIf { it == Math.floor(it) && it <= Int.MAX_VALUE }?.toInt()
         return value?.takeIf { it > 0 }
+    }
+
+    /** `tt0111161` or `0111161` → `111161`; nonnumeric or overflowing ids are ignored. */
+    fun imdbId(text: String?): Long? {
+        val digits = text?.trim()?.removePrefix("tt")?.takeIf { it.isNotEmpty() && it.all(Char::isDigit) }
+            ?: return null
+        return digits.toLongOrNull()?.takeIf { it > 0 }
     }
 
     /** `mp4`, `.mkv` → `mp4`, `mkv`; blank or anything that is not a file extension → null (the URL then uses its default). */

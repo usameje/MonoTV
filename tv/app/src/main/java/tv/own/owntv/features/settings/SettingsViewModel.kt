@@ -5,6 +5,7 @@ package tv.own.owntv.features.settings
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.work.WorkInfo
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -41,6 +43,7 @@ import tv.own.owntv.core.util.FriendlySyncFailure
 import tv.own.owntv.core.util.classifySyncFailure
 import tv.own.owntv.core.sync.work.CatalogSyncState
 import tv.own.owntv.core.sync.work.CatalogSyncScheduler
+import tv.own.owntv.core.metadata.ImdbRatingsScheduler
 import tv.own.owntv.core.database.dao.resolveExistingProfileId
 import tv.own.owntv.core.database.entity.nameKeyOf
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
@@ -55,6 +58,16 @@ import tv.own.owntv.core.settings.SubtitleStyle
 import tv.own.owntv.core.theme.AccentColor
 import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.core.theme.UiZoom
+
+data class ImdbRatingsRefreshUiState(
+    val workInfo: WorkInfo? = null,
+    val requested: Boolean = false,
+)
+
+private fun WorkInfo?.isImdbRefreshActive(): Boolean =
+    this?.state == WorkInfo.State.ENQUEUED ||
+        this?.state == WorkInfo.State.RUNNING ||
+        this?.state == WorkInfo.State.BLOCKED
 
 /** Manage IPTV sources (list / add / re-sync / delete) for the active profile. */
 class SettingsViewModel(
@@ -72,6 +85,7 @@ class SettingsViewModel(
     private val epgSourceStore: tv.own.owntv.core.epg.EpgSourceStore,
     private val launcherIntegrationRepository: LauncherIntegrationRepository,
     private val catalogSyncScheduler: CatalogSyncScheduler,
+    private val imdbRatingsScheduler: ImdbRatingsScheduler,
     private val okHttpClient: okhttp3.OkHttpClient,
     private val metadataProvider: tv.own.owntv.core.metadata.MetadataProvider,
     private val metadataRepository: tv.own.owntv.core.metadata.MetadataRepository,
@@ -97,6 +111,25 @@ class SettingsViewModel(
 ) : ViewModel() {
     companion object {
         private const val TAG = "OwnTVHome"
+    }
+
+    private val _imdbRatingsRefresh = MutableStateFlow(ImdbRatingsRefreshUiState())
+    val imdbRatingsRefresh: StateFlow<ImdbRatingsRefreshUiState> = _imdbRatingsRefresh.asStateFlow()
+    private var imdbWorkIdBeforeRequest: java.util.UUID? = null
+
+    init {
+        viewModelScope.launch {
+            imdbRatingsScheduler.observeManualRefresh().collect { workInfos ->
+                val info = workInfos.lastOrNull()
+                val active = info.isImdbRefreshActive()
+                val changedWork = info != null && info.id != imdbWorkIdBeforeRequest
+                _imdbRatingsRefresh.value = ImdbRatingsRefreshUiState(
+                    workInfo = info,
+                    requested = _imdbRatingsRefresh.value.requested && !active && !changedWork,
+                )
+                if (active || changedWork) imdbWorkIdBeforeRequest = null
+            }
+        }
     }
 
     // ---- Remote (companion) add-source: a LAN web form fills the Add Source screen from another device. ----
@@ -464,6 +497,14 @@ class SettingsViewModel(
             kotlinx.coroutines.delay(1_800)
             if (_tvHomeRefresh.value == TvHomeRefresh.DONE) _tvHomeRefresh.value = TvHomeRefresh.IDLE
         }
+    }
+
+    fun refreshImdbRatings() {
+        val state = _imdbRatingsRefresh.value
+        if (state.requested || state.workInfo.isImdbRefreshActive()) return
+        imdbWorkIdBeforeRequest = state.workInfo?.id
+        _imdbRatingsRefresh.value = state.copy(requested = true)
+        imdbRatingsScheduler.enqueueManualRefresh()
     }
 
     // --- Video Player Settings ---

@@ -179,12 +179,14 @@ class ForYouRowsTest {
     }
 
     @Test
-    fun resolveForYouRatingHidesZeroAndNonPositiveAndFallsBackToImdb() {
-        assertEquals(null to RatingSource.IMDB, resolveForYouRating(null, 0.0))
-        assertEquals(null to RatingSource.IMDB, resolveForYouRating(0.0, 0.0))
-        assertEquals(null to RatingSource.IMDB, resolveForYouRating(-1.0, Double.NaN))
-        assertEquals(7.8 to RatingSource.IMDB, resolveForYouRating(0.0, 7.8))
-        assertEquals(8.4 to RatingSource.TMDB, resolveForYouRating(8.4, 7.8))
+    fun resolveForYouRatingPrefersLocalImdbAndDoesNotMislabelProviderRatings() {
+        assertEquals(null to RatingSource.PROVIDER, resolveForYouRating(null, null, 0.0, true))
+        assertEquals(null to RatingSource.PROVIDER, resolveForYouRating(0.0, 0.0, 0.0, false))
+        assertEquals(null to RatingSource.PROVIDER, resolveForYouRating(-1.0, Double.NaN, Double.NaN, true))
+        assertEquals(7.8 to RatingSource.PROVIDER, resolveForYouRating(null, null, 7.8, true))
+        assertEquals(8.4 to RatingSource.TMDB, resolveForYouRating(null, 8.4, 7.8, true))
+        assertEquals(7.8 to RatingSource.PROVIDER, resolveForYouRating(null, 8.4, 7.8, false))
+        assertEquals(9.1 to RatingSource.IMDB, resolveForYouRating(9.1, 8.4, 7.8, false))
     }
 
     private fun movie(id: Long, backdrop: String?) = MovieEntity(

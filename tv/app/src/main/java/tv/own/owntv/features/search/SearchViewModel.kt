@@ -14,7 +14,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
@@ -165,6 +167,22 @@ class SearchViewModel(
         .mapLatest { series -> if (series.isEmpty()) emptyMap() else metadata.cachedSeriesPosters(series) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(FLOW_KEEP_ALIVE_MS), emptyMap())
 
+    private val catalogLocalImdbRatings: StateFlow<Map<String, Double>> = combine(results, curatedResults) { a, b ->
+        ((a.movies + b.movies).distinctBy { it.id } to (a.series + b.series).distinctBy { it.id })
+    }
+        .distinctUntilChanged { old, new ->
+            old.first.map { it.id } == new.first.map { it.id } && old.second.map { it.id } == new.second.map { it.id }
+        }
+        .flatMapLatest { (movies, series) -> observeCatalogLocalImdbRatings(movies, series) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(FLOW_KEEP_ALIVE_MS), emptyMap())
+
+    private val focusedLocalImdbRatings = MutableStateFlow<Map<String, Double>>(emptyMap())
+    val localImdbRatings: StateFlow<Map<String, Double>> = combine(
+        catalogLocalImdbRatings,
+        focusedLocalImdbRatings,
+    ) { catalog, focused -> catalog + focused }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(FLOW_KEEP_ALIVE_MS), emptyMap())
+
     private val _focusedVod = MutableStateFlow<Any?>(null)
     private val _resolvedVodMeta = MutableStateFlow<Map<String, MetadataCacheEntity>>(emptyMap())
     val resolvedVodMeta: StateFlow<Map<String, MetadataCacheEntity>> = _resolvedVodMeta.asStateFlow()
@@ -173,17 +191,90 @@ class SearchViewModel(
         viewModelScope.launch {
             _focusedVod.collectLatest { item ->
                 val key = vodFocusKey(item) ?: return@collectLatest
-                if (key in _resolvedVodMeta.value) return@collectLatest
-                delay(MetadataRepository.FOCUS_DEBOUNCE_MS)
-                val cache = resolveVodMetadata(item) ?: return@collectLatest
-                _resolvedVodMeta.update { current ->
-                    val next = if (current.size >= META_CACHE_LIMIT) {
-                        current.entries.drop(1).associate { it.key to it.value }
-                    } else {
-                        current
-                    }
-                    next + (key to cache)
+                if (key in _resolvedVodMeta.value) {
+                    observeFocusedLocalRating(key, item)
+                    return@collectLatest
                 }
+                delay(MetadataRepository.FOCUS_DEBOUNCE_MS)
+                val cache = resolveVodMetadata(item)
+                if (cache != null) {
+                    _resolvedVodMeta.update { current ->
+                        val next = if (current.size >= META_CACHE_LIMIT) {
+                            current.entries.drop(1).associate { it.key to it.value }
+                        } else {
+                            current
+                        }
+                        next + (key to cache)
+                    }
+                }
+                observeFocusedLocalRating(key, item)
+            }
+        }
+    }
+
+    private fun observeCatalogLocalImdbRatings(
+        movies: List<MovieEntity>,
+        series: List<SeriesEntity>,
+    ): kotlinx.coroutines.flow.Flow<Map<String, Double>> {
+        val keysByStream = mutableListOf<Map<String, String>>()
+        val queries = mutableListOf<kotlinx.coroutines.flow.Flow<Map<String, Double>>>()
+        movies.groupBy { it.sourceId }.forEach { (sourceId, items) ->
+            val ids = items.associate {
+                (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(it)) to "m${it.id}"
+            }
+            val aliases = items.associate {
+                MetadataRepository.movieLocalKey(it) to
+                    (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(it))
+            }
+            keysByStream += ids
+            queries += metadata.localImdbRatingsFlow(sourceId, tv.own.owntv.core.model.MediaType.MOVIE.name, ids.keys.toList(), aliases)
+        }
+        series.groupBy { it.sourceId }.forEach { (sourceId, items) ->
+            val ids = items.associate {
+                (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(it)) to "s${it.id}"
+            }
+            val aliases = items.associate {
+                MetadataRepository.seriesLocalKey(it) to
+                    (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(it))
+            }
+            keysByStream += ids
+            queries += metadata.localImdbRatingsFlow(sourceId, tv.own.owntv.core.model.MediaType.SERIES.name, ids.keys.toList(), aliases)
+        }
+        if (queries.isEmpty()) return flowOf(emptyMap())
+        return combine(queries) { ratingsByQuery ->
+            buildMap {
+                ratingsByQuery.forEachIndexed { index, ratings ->
+                    keysByStream[index].forEach { (streamId, key) ->
+                        ratings[streamId]?.let { put(key, it) }
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun observeFocusedLocalRating(key: String, item: Any?) {
+        val query = when (item) {
+            is MovieEntity -> Triple(
+                item.sourceId,
+                tv.own.owntv.core.model.MediaType.MOVIE.name,
+                (item.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(item)) to MetadataRepository.movieLocalKey(item),
+            )
+            is SeriesEntity -> Triple(
+                item.sourceId,
+                tv.own.owntv.core.model.MediaType.SERIES.name,
+                (item.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(item)) to MetadataRepository.seriesLocalKey(item),
+            )
+            else -> null
+        } ?: return
+        metadata.localImdbRatingsFlow(
+            query.first,
+            query.second,
+            listOf(query.third.first),
+            mapOf(query.third.second to query.third.first),
+        ).collect { ratings ->
+            focusedLocalImdbRatings.update { current ->
+                val rating = ratings[query.third.first]
+                if (rating == null) current - key else current + (key to rating)
             }
         }
     }

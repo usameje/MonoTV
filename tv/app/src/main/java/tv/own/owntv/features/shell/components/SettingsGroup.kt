@@ -60,7 +60,7 @@ internal object SettingsRootRowCounts {
     const val SOURCES_BASE = 7
     const val APPEARANCE_BASE = 11
     const val LAYOUT = 10
-    const val CONTENT = 7
+    const val CONTENT = 8
     const val APP_BASE = 11
 }
 

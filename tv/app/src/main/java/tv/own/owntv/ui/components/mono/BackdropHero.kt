@@ -104,7 +104,7 @@ data class HeroContent(
     val description: String? = null,
     val year: String? = null,
     val rating: Double? = null,
-    val ratingSource: RatingSource = RatingSource.IMDB,
+    val ratingSource: RatingSource = RatingSource.PROVIDER,
     /** What follows the rating: duration, genre, times, time left. Only what is known. */
     val details: List<String> = emptyList(),
     /** 0 to 1, for what is partly watched or on air. */
@@ -427,7 +427,7 @@ private fun MetadataLine(content: HeroContent) {
     // Parts, not one string, so that each keeps its own direction.
     Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
         // Holds the line's height when there is nothing to say.
-        RatingLabel(content.year, validRating, content.ratingSource)
+        RatingLabel(content.year, validRating, content.ratingSource, contentColor = colors.onSurfaceMuted)
         content.details.forEachIndexed { index, detail ->
             if (rated || index > 0) MonoText(dot, style = style, color = colors.onSurfaceMuted, maxLines = 1)
             MonoText(detail.westernDigits(), style = style, color = colors.onSurfaceMuted, maxLines = 1)

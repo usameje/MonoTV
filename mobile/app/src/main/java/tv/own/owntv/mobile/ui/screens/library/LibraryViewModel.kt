@@ -103,6 +103,8 @@ data class VodItem(
     val year: Int?,
     val rating: Double?,
     val sourceId: Long,
+    val streamId: String,
+    val localKey: String,
     /** The provider folder it was synced into — the menu's "2026 · Disney+ Kids Movies". */
     val categoryId: Long?,
     /** A film's length; null on a show. */
@@ -453,6 +455,8 @@ class LibraryViewModel(
         year = year,
         rating = rating,
         sourceId = sourceId,
+        streamId = remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(this),
+        localKey = MetadataRepository.movieLocalKey(this),
         categoryId = categoryId,
         durationSecs = durationSecs,
     )
@@ -464,8 +468,46 @@ class LibraryViewModel(
         year = year,
         rating = rating,
         sourceId = sourceId,
+        streamId = remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(this),
+        localKey = MetadataRepository.seriesLocalKey(this),
         categoryId = categoryId,
     )
+
+    fun observeLocalImdbRatings(items: List<VodItem>, type: MediaType): Flow<Map<Long, Double>> {
+        val grouped = items.groupBy { it.sourceId }.map { (sourceId, rows) ->
+            val streams = rows.associate { it.streamId to it.id }
+            val aliases = rows.associate { it.localKey to it.streamId }
+            streams to metadata.localImdbRatingsFlow(sourceId, type.name, streams.keys.toList(), aliases)
+        }
+        if (grouped.isEmpty()) return flowOf(emptyMap())
+        return combine(grouped.map { it.second }) { batches ->
+            buildMap {
+                batches.forEachIndexed { index, ratings ->
+                    grouped[index].first.forEach { (streamId, id) -> ratings[streamId]?.let { put(id, it) } }
+                }
+            }
+        }
+    }
+
+    fun observeLocalImdbRating(movie: MovieEntity): Flow<Double?> =
+        observeLocalImdbRating(
+            movie.sourceId,
+            MediaType.MOVIE,
+            movie.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(movie),
+            MetadataRepository.movieLocalKey(movie),
+        )
+
+    fun observeLocalImdbRating(series: SeriesEntity): Flow<Double?> =
+        observeLocalImdbRating(
+            series.sourceId,
+            MediaType.SERIES,
+            series.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(series),
+            MetadataRepository.seriesLocalKey(series),
+        )
+
+    private fun observeLocalImdbRating(sourceId: Long, type: MediaType, streamId: String, localKey: String): Flow<Double?> =
+        metadata.localImdbRatingsFlow(sourceId, type.name, listOf(streamId), mapOf(localKey to streamId))
+            .map { it[streamId] }
 
     val favoriteIds: StateFlow<Set<Long>> = combine(ctx, mediaType) { c, type -> c to type }
         .flatMapLatest { (c, type) -> favoriteDao.observeFavoriteIds(c.profileId, type) }

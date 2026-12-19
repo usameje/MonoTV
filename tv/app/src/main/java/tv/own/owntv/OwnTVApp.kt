@@ -130,6 +130,9 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
             androidContext(this@OwnTVApp)
             modules(coreModule, appModule, databaseModule, dataModule, playerModule)
         }
+        appScope.launch {
+            GlobalContext.get().get<tv.own.owntv.core.metadata.ImdbRatingsScheduler>().schedulePeriodic()
+        }
         Perf.stamp("koin-started")
         // Auto start on wake-up: a force stop ends the wake listener, so the next app start brings it back.
         tv.own.owntv.features.autostart.AutoStart.onAppStarted(this)

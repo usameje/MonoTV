@@ -104,6 +104,7 @@ internal fun SearchMovieCard(
     movie: MovieEntity,
     cachedPoster: String?,
     meta: MetadataCacheEntity?,
+    localImdbRating: Double?,
     tmdbWins: Boolean,
     onFocused: () -> Unit,
     onClick: () -> Unit,
@@ -113,7 +114,7 @@ internal fun SearchMovieCard(
     val title = cleanSearchVodTitle(meta?.title, cleanedProvider, movie.name, tmdbWins)
     val poster = meta?.posterPath?.let { MetadataImages.poster(it) } ?: cachedPoster ?: movie.posterUrl
     val year = (meta?.year ?: movie.parsedYear ?: movie.year)?.takeIf { it > 0 }?.toString()?.westernDigits()
-    val (rating, source) = resolveVodRating(meta?.rating, movie.rating, tmdbWins)
+    val (rating, source) = resolveVodRating(localImdbRating = localImdbRating, tmdbScore = meta?.rating, providerScore = movie.rating, tmdbWins = tmdbWins)
 
     PosterCard(
         title = title,
@@ -134,6 +135,7 @@ internal fun SearchSeriesCard(
     series: SeriesEntity,
     cachedPoster: String?,
     meta: MetadataCacheEntity?,
+    localImdbRating: Double?,
     tmdbWins: Boolean,
     onFocused: () -> Unit,
     onClick: () -> Unit,
@@ -143,7 +145,7 @@ internal fun SearchSeriesCard(
     val title = cleanSearchVodTitle(meta?.title, cleanedProvider, series.name, tmdbWins)
     val poster = meta?.posterPath?.let { MetadataImages.poster(it) } ?: cachedPoster ?: series.posterUrl
     val year = (meta?.year ?: series.parsedYear ?: series.year)?.takeIf { it > 0 }?.toString()?.westernDigits()
-    val (rating, source) = resolveVodRating(meta?.rating, series.rating, tmdbWins)
+    val (rating, source) = resolveVodRating(localImdbRating = localImdbRating, tmdbScore = meta?.rating, providerScore = series.rating, tmdbWins = tmdbWins)
 
     PosterCard(
         title = title,
@@ -264,15 +266,19 @@ private fun ProgrammeProgressTrack(progress: Float?, track: Color, fill: Color) 
 }
 
 internal fun resolveVodRating(
+    localImdbRating: Double?,
     tmdbScore: Double?,
     providerScore: Double?,
     tmdbWins: Boolean,
 ): Pair<Double?, RatingSource> {
+    val imdb = localImdbRating?.takeIf { it > 0.0 && it.isFinite() }
     val tmdb = tmdbScore?.takeIf { it > 0.0 }
     val provider = providerScore?.takeIf { it > 0.0 }
-    return if (tmdbWins) {
-        if (tmdb != null) tmdb to RatingSource.TMDB else provider to RatingSource.IMDB
+    if (imdb != null) return imdb to RatingSource.IMDB
+    val selected = if (tmdbWins) {
+        tmdb?.let { it to RatingSource.TMDB } ?: provider?.let { it to RatingSource.PROVIDER }
     } else {
-        if (provider != null) provider to RatingSource.IMDB else tmdb to RatingSource.TMDB
+        provider?.let { it to RatingSource.PROVIDER } ?: tmdb?.let { it to RatingSource.TMDB }
     }
+    return selected ?: (null to RatingSource.PROVIDER)
 }

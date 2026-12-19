@@ -127,7 +127,7 @@ private fun seriesPreviewModel(
         ?: data.cachedSeriesPosters[series.id]
         ?: series.posterUrl?.takeIf { it.isNotBlank() }
     val year = (meta?.year ?: series.parsedYear ?: series.year)?.takeIf { it > 0 }?.toString()?.westernDigits()
-    val (rating, source) = resolveVodRating(meta?.rating, series.rating, data.tmdbWins)
+    val (rating, source) = resolveVodRating(data.localImdbRatings["s${series.id}"], meta?.rating, series.rating, data.tmdbWins)
     val genre = remember(meta?.genresJson) { parseJsonStringList(meta?.genresJson).firstOrNull() }
     val details = listOfNotNull(stringResource(R.string.search_series), genre)
     val synopsis = meta?.overview?.takeIf { it.isNotBlank() } ?: series.plot?.takeIf { it.isNotBlank() }
@@ -169,7 +169,7 @@ private fun moviePreviewModel(
         ?: data.cachedMoviePosters[movie.id]
         ?: movie.posterUrl?.takeIf { it.isNotBlank() }
     val year = (meta?.year ?: movie.parsedYear ?: movie.year)?.takeIf { it > 0 }?.toString()?.westernDigits()
-    val (rating, source) = resolveVodRating(meta?.rating, movie.rating, data.tmdbWins)
+    val (rating, source) = resolveVodRating(data.localImdbRatings["m${movie.id}"], meta?.rating, movie.rating, data.tmdbWins)
     val runtime = movie.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) }
     val genre = remember(meta?.genresJson) { parseJsonStringList(meta?.genresJson).firstOrNull() }
     val details = listOfNotNull(runtime, genre).ifEmpty { listOf(stringResource(R.string.search_movie)) }

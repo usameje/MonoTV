@@ -159,6 +159,45 @@ class HomeViewModel(
         reloads.tryEmit(Unit)
     }
 
+    fun observeHomeLocalImdbRatings(feed: HomeFeed): kotlinx.coroutines.flow.Flow<Map<String, Double>> {
+        val movies = (feed.favoriteMovies + feed.trendingItems.filterIsInstance<TrendingHomeItem.Movie>().map { it.movie })
+            .distinctBy { it.id }
+        val series = (feed.favoriteSeries + feed.trendingItems.filterIsInstance<TrendingHomeItem.Series>().map { it.series })
+            .distinctBy { it.id }
+        val mappings = mutableListOf<Map<String, String>>()
+        val queries = mutableListOf<kotlinx.coroutines.flow.Flow<Map<String, Double>>>()
+        movies.groupBy { it.sourceId }.forEach { (sourceId, items) ->
+            val streams = items.associate {
+                (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(it)) to "m${it.id}"
+            }
+            val aliases = items.associate {
+                MetadataRepository.movieLocalKey(it) to
+                    (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(it))
+            }
+            mappings += streams
+            queries += metadata.localImdbRatingsFlow(sourceId, MediaType.MOVIE.name, streams.keys.toList(), aliases)
+        }
+        series.groupBy { it.sourceId }.forEach { (sourceId, items) ->
+            val streams = items.associate {
+                (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(it)) to "s${it.id}"
+            }
+            val aliases = items.associate {
+                MetadataRepository.seriesLocalKey(it) to
+                    (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(it))
+            }
+            mappings += streams
+            queries += metadata.localImdbRatingsFlow(sourceId, MediaType.SERIES.name, streams.keys.toList(), aliases)
+        }
+        if (queries.isEmpty()) return kotlinx.coroutines.flow.flowOf(emptyMap())
+        return combine(queries) { batches ->
+            buildMap {
+                batches.forEachIndexed { index, ratings ->
+                    mappings[index].forEach { (streamId, key) -> ratings[streamId]?.let { put(key, it) } }
+                }
+            }
+        }
+    }
+
     // --- Keep watching stills -------------------------------------------------------------------
 
     /**

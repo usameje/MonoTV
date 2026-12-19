@@ -17,6 +17,7 @@ import tv.own.owntv.core.database.BulkInsertHelper
 import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.MovieDao
+import tv.own.owntv.core.database.dao.MetadataDao
 import tv.own.owntv.core.database.dao.SeriesDao
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.CategoryEntity
@@ -43,6 +44,7 @@ internal class SyncSupport(
     movieDao: MovieDao,
     seriesDao: SeriesDao,
     val sourceDao: SourceDao,
+    val metadataDao: MetadataDao,
     private val customize: CustomizationStore,
     private val settings: SettingsRepository,
     private val colonPrefixStore: ColonPrefixStore,
@@ -80,7 +82,10 @@ internal class SyncSupport(
         moveAll = { m -> movieDao.applyPositionMoves(m.map { it.id }, m.map { it.sortOrder }) },
         moveRanges = { src, r -> movieDao.applyPositionRanges(src, r.map { it.fromSortOrder }, r.map { it.toSortOrder }, r.map { it.delta }) },
         remoteIdsForSource = { movieDao.remoteIdsForSource(it) },
-        deleteByRemoteIds = { src, ids -> movieDao.deleteByRemoteIds(src, ids) },
+        deleteByRemoteIds = { src, ids ->
+            movieDao.deleteByRemoteIds(src, ids)
+            metadataDao.deleteExternalIds(src, MediaType.MOVIE.name, ids)
+        },
         loadHashes = { movieDao.contentHashesForSource(it) },
         countsByCategory = { src -> movieDao.countsByCategoryOnce(src).associate { it.categoryId to it.itemCount } },
         remoteIdsForCategory = { src, cat -> movieDao.remoteIdsForCategory(src, cat) },
@@ -104,7 +109,10 @@ internal class SyncSupport(
         moveAll = { m -> seriesDao.applyPositionMoves(m.map { it.id }, m.map { it.sortOrder }) },
         moveRanges = { src, r -> seriesDao.applyPositionRanges(src, r.map { it.fromSortOrder }, r.map { it.toSortOrder }, r.map { it.delta }) },
         remoteIdsForSource = { seriesDao.remoteIdsForSource(it) },
-        deleteByRemoteIds = { src, ids -> seriesDao.deleteByRemoteIds(src, ids) },
+        deleteByRemoteIds = { src, ids ->
+            seriesDao.deleteByRemoteIds(src, ids)
+            metadataDao.deleteExternalIds(src, MediaType.SERIES.name, ids)
+        },
         loadHashes = { seriesDao.contentHashesForSource(it) },
         countsByCategory = { src -> seriesDao.countsByCategoryOnce(src).associate { it.categoryId to it.itemCount } },
         remoteIdsForCategory = { src, cat -> seriesDao.remoteIdsForCategory(src, cat) },

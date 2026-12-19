@@ -250,6 +250,12 @@ private fun MoviesGrid(
     val movieProgress by vm.movieProgress.collectAsStateWithLifecycle()
     val downloadStates by vm.downloadStates.collectAsStateWithLifecycle()
     val movies = vm.movies.collectAsLazyPagingItems()
+    val loadedMovies = movies.itemSnapshotList.items
+    val loadedMovieKeys = loadedMovies.map {
+        it.id to (it.remoteId?.takeIf(String::isNotBlank) ?: tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(it))
+    }
+    val localImdbRatings by remember(loadedMovieKeys) { vm.observeLocalImdbRatings(loadedMovies) }
+        .collectAsStateWithLifecycle(emptyMap())
 
     val selectedIndex = railItems.indexOfFirst { it.key == selectedKey }.coerceAtLeast(0)
     val selectedItem = railItems.getOrNull(selectedIndex)
@@ -473,8 +479,11 @@ private fun MoviesGrid(
     // the posters and the details card (Poster panel 0% = no card); Cinematic = the sheet and the hero height.
     val panelShares = rememberPanelShares(PanelSection.MOVIES, settingsVm)
     val cinematicSheetPct by settingsVm.cinematicSheetWidth(PanelSection.MOVIES).collectAsStateWithLifecycle()
-    val selectedMeta = selectedMovieMeta?.takeIf { it.movieId == selectedMovie?.id }?.cache
-    val titleInfo = selectedMovie?.takeUnless { selectedItem?.sealed == true || movies.itemCount == 0 }?.let { movieTitleInfo(it, selectedMeta, metadataMode.tmdbWins) }
+    val selectedMovieMetaForTitle = selectedMovieMeta?.takeIf { it.movieId == selectedMovie?.id }
+    val selectedMeta = selectedMovieMetaForTitle?.cache
+    val titleInfo = selectedMovie?.takeUnless { selectedItem?.sealed == true || movies.itemCount == 0 }?.let {
+        movieTitleInfo(it, selectedMeta, metadataMode.tmdbWins, selectedMovieMetaForTitle?.localImdbRating)
+    }
     val (categoryEntries, groupsHeading) = vodCategoryEntries(railItems, railCounts, playlistMarks, series = false)
     val headerLabel = if (selectedItem?.key is LiveKey.Folder || selectedItem?.key is LiveKey.Custom) ProviderTags.parse(selectedLabel).name else selectedLabel
 
@@ -665,7 +674,7 @@ private fun MoviesGrid(
                                     val done = prog?.let { vm.isMovieCompleted(it) } == true
                                     StagePoster(
                                         title = movie.name,
-                                        rating = movie.rating?.takeIf { it > 0 }?.let(::vodRating),
+                                        rating = (localImdbRatings[movie.id] ?: movie.rating)?.takeIf { it > 0 }?.let(::vodRating),
                                         width = 196.mpx, height = 294.mpx,
                                         progress = prog?.takeIf { it.durationMs > 0 }?.let { it.positionMs.toFloat() / it.durationMs },
                                         watched = done,
@@ -786,7 +795,7 @@ private fun MoviesGrid(
                                 val done = prog?.let { vm.isMovieCompleted(it) } == true
                                 VodListRow(
                                     title = movie.name,
-                                    line = vodLine(movie.year, movie.rating, movie.durationSecs),
+                                    line = vodLine(movie.year, localImdbRatings[movie.id] ?: movie.rating, movie.durationSecs),
                                     posterUrl = posterOf(movie),
                                     placeholder = OwnTVIcon.MOVIES,
                                     progress = if (done || prog == null || prog.durationMs <= 0) null else prog.positionMs.toFloat() / prog.durationMs,
@@ -838,7 +847,7 @@ private fun MoviesGrid(
                                 val done = prog?.let { vm.isMovieCompleted(it) } == true
                                 StagePoster(
                                     title = movie.name,
-                                    rating = movie.rating?.takeIf { it > 0 }?.let(::vodRating),
+                                    rating = (localImdbRatings[movie.id] ?: movie.rating)?.takeIf { it > 0 }?.let(::vodRating),
                                     width = posterW, height = posterW * 1.5f,
                                     compact = true,
                                     progress = prog?.takeIf { it.durationMs > 0 }?.let { it.positionMs.toFloat() / it.durationMs },
@@ -1189,6 +1198,7 @@ internal fun movieTitleInfo(
     movie: MovieEntity,
     meta: tv.own.owntv.core.database.entity.MetadataCacheEntity?,
     tmdbWins: Boolean,
+    localImdbRating: Double? = null,
 ): VodTitleInfo {
     val providerPlot = movie.plot?.takeIf { it.isNotBlank() }
     val providerPoster = movie.posterUrl?.takeIf { it.isNotBlank() }
@@ -1207,7 +1217,8 @@ internal fun movieTitleInfo(
         year = if (tmdbWins) meta?.year ?: movie.year else movie.year ?: meta?.year,
         genres = jsonList(meta?.genresJson),
         runtimeSecs = movie.durationSecs?.takeIf { it > 0 },
-        rating = if (tmdbWins) meta?.rating?.takeIf { it > 0 } ?: movie.rating?.takeIf { it > 0 }
+        rating = localImdbRating?.takeIf { it > 0.0 && it.isFinite() }
+            ?: if (tmdbWins) meta?.rating?.takeIf { it > 0 } ?: movie.rating?.takeIf { it > 0 }
             else movie.rating?.takeIf { it > 0 } ?: meta?.rating?.takeIf { it > 0 },
         tags = cinematicQualityBadges(movie.qualityRank, movie.advertisedCapabilities),
         plot = if (tmdbWins) meta?.overview ?: providerPlot else providerPlot ?: meta?.overview,

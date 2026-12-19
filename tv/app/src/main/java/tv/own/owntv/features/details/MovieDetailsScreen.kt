@@ -31,6 +31,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.collect
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
@@ -150,7 +151,8 @@ internal fun MovieDetailsScreen(
     )
     MovieDetailsOverlays(
         movie = movie, displayTitle = state.resolved.displayTitle, posterUrl = state.resolved.posterUrl,
-        backdropUrl = state.resolved.backdropUrl, year = state.resolved.year, plot = state.resolved.plot,
+        backdropUrl = state.resolved.backdropUrl, year = state.resolved.year, rating = state.resolved.rating,
+        plot = state.resolved.plot,
         genres = state.resolved.genres, categoryName = state.categoryName, meta = state.meta,
         metadataMode = state.metadataMode, isFavorite = state.isFavorite, watched = state.completed,
         alreadyDownloaded = state.alreadyDownloaded, trailerKey = state.resolved.trailerKey, vm = vm,
@@ -170,7 +172,10 @@ private fun rememberMovieDetailsState(movie: MovieEntity, vm: MovieViewModel): M
     val externalPlayerOn by vm.externalPlayerOn.collectAsStateWithLifecycle()
     val railItems by vm.railItems.collectAsStateWithLifecycle()
     val meta = selectedMovieMeta?.takeIf { it.movieId == movie.id }?.cache
-    val resolved = remember(movie, meta, metadataMode) { resolveMovieFields(movie, meta, metadataMode) }
+    val localImdbRating = selectedMovieMeta?.takeIf { it.movieId == movie.id }?.localImdbRating
+    val resolved = remember(movie, meta, metadataMode, localImdbRating) {
+        resolveMovieFields(movie, meta, metadataMode, localImdbRating)
+    }
     val categoryName = movie.categoryId?.let { id -> railItems.firstOrNull { it.key == LiveKey.Folder(id) } }
         ?.let { ProviderTags.parse(it.displayLabel(R.string.content_category_all_movies)).name }
     val progress = movieProgress[movie.id] ?: selectedProgress?.takeIf { selectedMovie?.id == movie.id }
@@ -180,7 +185,9 @@ private fun rememberMovieDetailsState(movie: MovieEntity, vm: MovieViewModel): M
     val resumable = canResume(posMs, durMs, completed)
     val similarReader = koinInject<SimilarMoviesReader>()
     var similar by remember(movie.id) { mutableStateOf<List<SimilarMovieItem>>(emptyList()) }
-    LaunchedEffect(movie.id, resolved.genres) { similar = similarReader.load(movie, resolved.genres) }
+    LaunchedEffect(movie.id, resolved.genres) {
+        similarReader.observe(movie, resolved.genres).collect { similar = it }
+    }
     return MovieDetailsState(
         resolved = resolved, meta = meta, metadataMode = metadataMode, categoryName = categoryName,
         posMs = posMs, completed = completed, resumable = resumable,
@@ -334,6 +341,7 @@ private fun resolveMovieFields(
     movie: MovieEntity,
     meta: MetadataCacheEntity?,
     mode: MetadataMode,
+    localImdbRating: Double?,
 ): ResolvedMovieDetails {
     val tmdbWins = mode.tmdbWins
     val cleanedProvider = TitleNormalizer.cleanTitle(movie.canonicalTitle, movie.name)
@@ -348,10 +356,14 @@ private fun resolveMovieFields(
         ?: meta?.year
     val tmdbRating = positiveRatingOrNull(meta?.rating)
     val provRating = positiveRatingOrNull(movie.rating)
-    val (rating, source) = if (tmdbWins) {
-        if (tmdbRating != null) tmdbRating to RatingSource.TMDB else provRating to RatingSource.IMDB
-    } else {
-        if (provRating != null) provRating to RatingSource.IMDB else tmdbRating to RatingSource.TMDB
+    val imdbRating = positiveRatingOrNull(localImdbRating)
+    val (rating, source) = when {
+        imdbRating != null -> imdbRating to RatingSource.IMDB
+        tmdbWins && tmdbRating != null -> tmdbRating to RatingSource.TMDB
+        !tmdbWins && provRating != null -> provRating to RatingSource.PROVIDER
+        provRating != null -> provRating to RatingSource.PROVIDER
+        tmdbRating != null -> tmdbRating to RatingSource.TMDB
+        else -> null to RatingSource.PROVIDER
     }
     val tmdbPlot = meta?.overview?.takeIf { it.isNotBlank() }
     val provPlot = movie.plot?.takeIf { it.isNotBlank() }

@@ -206,6 +206,15 @@
     <string name="settings_home_root">الشاشة الرئيسية</string>
     <string name="settings_home_root_description">اختيار صفوف الشاشة الرئيسية وإعادة ترتيبها وتصفيتها</string>
     <string name="settings_metadata_root_description">الملصقات والملخصات وطاقم التمثيل والتقييمات للأفلام والمسلسلات</string>
+    <string name="settings_imdb_ratings_refresh">تحديث تقييمات IMDb</string>
+    <string name="settings_imdb_ratings_refresh_description">تنزيل أحدث بيانات التقييمات المحلية الآن باستخدام أي اتصال بالشبكة.</string>
+    <string name="settings_imdb_ratings_updating">جارٍ تحديث تقييمات IMDb…</string>
+    <string name="settings_imdb_ratings_waiting">بانتظار الاتصال بالإنترنت…</string>
+    <string name="settings_imdb_ratings_downloading">جارٍ تنزيل تقييمات IMDb…</string>
+    <string name="settings_imdb_ratings_importing">جارٍ استيراد تقييمات IMDb… (%1$s)</string>
+    <string name="settings_imdb_ratings_updated">تم التحديث · %1$s تقييمًا · %2$s</string>
+    <string name="settings_imdb_ratings_failed">فشل تحديث تقييمات IMDb. تحقق من الاتصال وحاول مجددًا.</string>
+    <string name="settings_imdb_ratings_cancelled">أُلغي تحديث تقييمات IMDb.</string>
     <string name="settings_download_folder">مجلد التنزيل</string>
     <string name="settings_backup_restore">النسخ الاحتياطي والاستعادة</string>
     <string name="settings_clear_history">مسح سجل المشاهدة</string>

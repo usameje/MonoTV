@@ -60,6 +60,7 @@ internal fun MovieDetailsOverlays(
     posterUrl: String?,
     backdropUrl: String?,
     year: String?,
+    rating: Double?,
     plot: String?,
     genres: List<String>,
     categoryName: String?,
@@ -98,7 +99,7 @@ internal fun MovieDetailsOverlays(
     }
     MovieExtraDialogs(
         movie = movie, displayTitle = displayTitle, posterUrl = posterUrl, backdropUrl = backdropUrl,
-        year = year, plot = plot, genres = genres, meta = meta, subs = subs, vm = vm, toast = toast,
+        year = year, rating = rating, plot = plot, genres = genres, meta = meta, subs = subs, vm = vm, toast = toast,
         state = state, onStateChange = onStateChange, onSubsChanged = { subs = it },
     )
 }
@@ -110,6 +111,7 @@ private fun MovieExtraDialogs(
     posterUrl: String?,
     backdropUrl: String?,
     year: String?,
+    rating: Double?,
     plot: String?,
     genres: List<String>,
     meta: MetadataCacheEntity?,
@@ -125,7 +127,7 @@ private fun MovieExtraDialogs(
     }
     if (state.showFullDetails) {
         MediaDetailsScreen(
-            details = buildMovieReadingDetails(displayTitle, movie, meta, posterUrl, backdropUrl, year, genres, plot),
+            details = buildMovieReadingDetails(displayTitle, movie, meta, posterUrl, backdropUrl, year, rating, genres, plot),
             onExit = { onStateChange(state.copy(showFullDetails = false, detailsFromHero = false)) },
         )
     }
@@ -420,15 +422,16 @@ private fun buildMovieReadingDetails(
     posterUrl: String?,
     backdropUrl: String?,
     year: String?,
+    rating: Double?,
     genres: List<String>,
     plot: String?,
 ): MediaDetailsUi {
     val sep = stringResource(R.string.content_metadata_separator)
-    val rating = positiveRatingOrNull(meta?.rating) ?: positiveRatingOrNull(movie.rating)
+    val displayRating = positiveRatingOrNull(rating) ?: positiveRatingOrNull(meta?.rating) ?: positiveRatingOrNull(movie.rating)
     val runtime = movie.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) }
     val metaLine = listOfNotNull(
         year,
-        rating?.let { stringResource(R.string.content_rating, it).westernDigits() },
+        displayRating?.let { stringResource(R.string.content_rating, it).westernDigits() },
         runtime,
     ).joinToString(sep)
     return MediaDetailsUi(

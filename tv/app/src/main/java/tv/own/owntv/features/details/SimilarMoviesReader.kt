@@ -1,7 +1,11 @@
 package tv.own.owntv.features.details
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
 import tv.own.owntv.core.content.AdultCategoryClassifier
 import tv.own.owntv.core.customize.CustomizationStore
@@ -43,6 +47,14 @@ data class SimilarMovieItem(
     val ratingSource: RatingSource,
 )
 
+private data class SimilarMovieSnapshot(
+    val candidates: List<MovieEntity>,
+    val customizations: SectionCustomizations,
+    val cacheById: Map<Long, MetadataCacheEntity>,
+    val tmdbWins: Boolean,
+    val rankedIds: List<Long>,
+)
+
 /**
  * Resolves local "More like this" recommendations from the active profile's library without
  * network requests or database schema changes.
@@ -51,6 +63,7 @@ class SimilarMoviesReader(
     private val movieDao: MovieDao,
     private val categoryDao: CategoryDao,
     private val metadataDao: MetadataDao,
+    private val metadata: MetadataRepository,
     private val profileDao: ProfileDao,
     private val sourceDao: SourceDao,
     private val settings: SettingsRepository,
@@ -60,28 +73,54 @@ class SimilarMoviesReader(
         movie: MovieEntity,
         targetGenres: List<String>,
         limit: Int = DEFAULT_SIMILAR_LIMIT,
-    ): List<SimilarMovieItem> = withContext(Dispatchers.IO) {
-        val pid = settings.activeProfileIdNow().takeIf { it >= 0L } ?: return@withContext emptyList()
-        val isKids = profileDao.getById(pid)?.isKids == true
-        val cust = customize.observeVisible(pid, MediaType.MOVIE).first()
-        val sourceIds = activeSourceIds(settings, sourceDao, pid, MediaType.MOVIE)
-            .ifEmpty { listOf(movie.sourceId) }
-        val hiddenCatIds = computeHiddenCategoryIds(sourceIds, cust, isKids)
-        val rawCandidates = collectCandidates(movie, pid, sourceIds)
-            .filterNot { cand -> isHiddenMovie(cand, cust, hiddenCatIds) }
-        if (rawCandidates.isEmpty()) return@withContext emptyList()
+    ): List<SimilarMovieItem> = observe(movie, targetGenres, limit).first()
 
-        val cfg = settings.metadataConfig()
-        val cacheByMovieId = if (cfg.enabled) {
-            readCachedMetadata(rawCandidates, allowsAdult = !isKids, lang = cfg.resolvedLanguage)
-        } else {
-            emptyMap()
+    fun observe(
+        movie: MovieEntity,
+        targetGenres: List<String>,
+        limit: Int = DEFAULT_SIMILAR_LIMIT,
+    ): Flow<List<SimilarMovieItem>> = flow {
+        val snapshot = withContext(Dispatchers.IO) {
+            val pid = settings.activeProfileIdNow().takeIf { it >= 0L } ?: return@withContext null
+            val isKids = profileDao.getById(pid)?.isKids == true
+            val cust = customize.observeVisible(pid, MediaType.MOVIE).first()
+            val sourceIds = activeSourceIds(settings, sourceDao, pid, MediaType.MOVIE).ifEmpty { listOf(movie.sourceId) }
+            val hiddenCatIds = computeHiddenCategoryIds(sourceIds, cust, isKids)
+            val candidates = collectCandidates(movie, pid, sourceIds).filterNot { isHiddenMovie(it, cust, hiddenCatIds) }
+            if (candidates.isEmpty()) return@withContext null
+            val cfg = settings.metadataConfig()
+            val cache = if (cfg.enabled) readCachedMetadata(candidates, !isKids, cfg.resolvedLanguage) else emptyMap()
+            SimilarMovieSnapshot(candidates, cust, cache, cfg.mode.tmdbWins, rankIds(movie, targetGenres, candidates, cache, limit))
+        } ?: run {
+            emit(emptyList())
+            return@flow
         }
-        val rankedIds = rankIds(movie, targetGenres, rawCandidates, cacheByMovieId, limit)
-        val byId = rawCandidates.associateBy { it.id }
-        rankedIds.mapNotNull { id ->
-            val candidate = byId[id] ?: return@mapNotNull null
-            toSimilarItem(candidate, cust, cacheByMovieId[id], cfg.mode.tmdbWins)
+        observeLocalImdbRatings(snapshot.candidates).collect { ratings ->
+            val byId = snapshot.candidates.associateBy { it.id }
+            emit(snapshot.rankedIds.mapNotNull { id ->
+                val candidate = byId[id] ?: return@mapNotNull null
+                toSimilarItem(candidate, snapshot.customizations, snapshot.cacheById[id], snapshot.tmdbWins, ratings[id])
+            })
+        }
+    }
+
+    private fun observeLocalImdbRatings(candidates: List<MovieEntity>): Flow<Map<Long, Double>> {
+        val grouped = candidates.groupBy { it.sourceId }.map { (sourceId, items) ->
+            val streamToId = items.associate {
+                (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(it)) to it.id
+            }
+            val aliases = items.associate {
+                MetadataRepository.movieLocalKey(it) to
+                    (it.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(it))
+            }
+            streamToId to metadata.localImdbRatingsFlow(sourceId, MediaType.MOVIE.name, streamToId.keys.toList(), aliases)
+        }
+        return combine(grouped.map { it.second }) { resultBatches ->
+            buildMap {
+                resultBatches.forEachIndexed { index, ratings ->
+                    grouped[index].first.forEach { (streamId, movieId) -> ratings[streamId]?.let { put(movieId, it) } }
+                }
+            }
         }
     }
 
@@ -178,6 +217,7 @@ class SimilarMoviesReader(
         cust: SectionCustomizations,
         cache: MetadataCacheEntity?,
         tmdbWins: Boolean,
+        localImdbRating: Double?,
     ): SimilarMovieItem {
         val customName = cust.displayName(movie)
         val cleaned = TitleNormalizer.cleanTitle(movie.canonicalTitle, customName)
@@ -190,10 +230,14 @@ class SimilarMoviesReader(
             ?: cache?.year
         val tmdbRating = cache?.rating?.takeIf { it > 0.0 }
         val provRating = movie.rating?.takeIf { it > 0.0 }
-        val (rating, source) = if (tmdbWins) {
-            if (tmdbRating != null) tmdbRating to RatingSource.TMDB else provRating to RatingSource.IMDB
-        } else {
-            if (provRating != null) provRating to RatingSource.IMDB else tmdbRating to RatingSource.TMDB
+        val imdbRating = localImdbRating?.takeIf { it > 0.0 && it.isFinite() }
+        val (rating, source) = when {
+            imdbRating != null -> imdbRating to RatingSource.IMDB
+            tmdbWins && tmdbRating != null -> tmdbRating to RatingSource.TMDB
+            !tmdbWins && provRating != null -> provRating to RatingSource.PROVIDER
+            provRating != null -> provRating to RatingSource.PROVIDER
+            tmdbRating != null -> tmdbRating to RatingSource.TMDB
+            else -> null to RatingSource.PROVIDER
         }
         return SimilarMovieItem(
             movie = movie.copy(name = customName),

@@ -13,6 +13,7 @@ import kotlinx.coroutines.sync.withPermit
 import tv.own.owntv.core.database.BulkInsertHelper
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.MovieEntity
+import tv.own.owntv.core.database.entity.MediaExternalIdEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.MediaType
@@ -124,6 +125,8 @@ internal class XtreamSyncer(
                     fetchCategories = { report -> xtream.vodCategories(s, report) },
                     makeStreams = { catMap, seenCategory ->
                         var order = 0
+                        val externalIds = ExternalIdBatcher(s.id, MediaType.MOVIE.name, support)
+                        val externalIdQueue = ArrayDeque<Pair<String, XtProviderFields>>()
                         val toMovie = {
                             streamId: String,
                             name: String,
@@ -135,6 +138,7 @@ internal class XtreamSyncer(
                             added: Long?,
                             fields: XtProviderFields ->
                             seenCategory(categoryId)
+                            externalIdQueue.addLast(streamId to fields)
                             MovieEntity(
                                 sourceId = s.id, categoryId = catMap[categoryId], name = name,
                                 posterUrl = icon, rating = rating, plot = plot,
@@ -148,9 +152,29 @@ internal class XtreamSyncer(
                             )
                         }
                         XtreamStreams(
-                            bulk = { add -> xtream.streamVod(s, transform = toMovie, onItem = add, onProgress = SyncSupport.IgnoreByteProgress) },
+                            bulk = { add ->
+                                try {
+                                    xtream.streamVod(s, transform = toMovie, onItem = {
+                                        externalIdQueue.removeFirst().let { (streamId, fields) ->
+                                            externalIds.add(streamId, fields)
+                                        }
+                                        add(it)
+                                    }, onProgress = SyncSupport.IgnoreByteProgress)
+                                } finally {
+                                    externalIds.flush()
+                                }
+                            },
                             byCategory = { cat, add ->
-                                xtream.streamVod(s, cat.id, transform = toMovie, onItem = { add(if (it.categoryId == null) it.copy(categoryId = catMap[cat.id]) else it) }, onProgress = SyncSupport.IgnoreByteProgress)
+                                try {
+                                    xtream.streamVod(s, cat.id, transform = toMovie, onItem = {
+                                        externalIdQueue.removeFirst().let { (streamId, fields) ->
+                                            externalIds.add(streamId, fields)
+                                        }
+                                        add(if (it.categoryId == null) it.copy(categoryId = catMap[cat.id]) else it)
+                                    }, onProgress = SyncSupport.IgnoreByteProgress)
+                                } finally {
+                                    externalIds.flush()
+                                }
                             },
                         )
                     },
@@ -171,6 +195,8 @@ internal class XtreamSyncer(
                     fetchCategories = { report -> xtream.seriesCategories(s, report) },
                     makeStreams = { catMap, seenCategory ->
                         var order = 0
+                        val externalIds = ExternalIdBatcher(s.id, MediaType.SERIES.name, support)
+                        val externalIdQueue = ArrayDeque<Pair<String, XtProviderFields>>()
                         val toSeries = {
                             seriesId: String,
                             name: String,
@@ -181,6 +207,7 @@ internal class XtreamSyncer(
                             year: Int?, added: Long?, lastModified: Long?,
                             fields: XtProviderFields ->
                             seenCategory(categoryId)
+                            externalIdQueue.addLast(seriesId to fields)
                             SeriesEntity(
                                 sourceId = s.id, categoryId = catMap[categoryId], name = name,
                                 posterUrl = cover, plot = plot, rating = rating,
@@ -194,9 +221,29 @@ internal class XtreamSyncer(
                             )
                         }
                         XtreamStreams(
-                            bulk = { add -> xtream.streamSeries(s, transform = toSeries, onItem = add, onProgress = SyncSupport.IgnoreByteProgress) },
+                            bulk = { add ->
+                                try {
+                                    xtream.streamSeries(s, transform = toSeries, onItem = {
+                                        externalIdQueue.removeFirst().let { (seriesId, fields) ->
+                                            externalIds.add(seriesId, fields)
+                                        }
+                                        add(it)
+                                    }, onProgress = SyncSupport.IgnoreByteProgress)
+                                } finally {
+                                    externalIds.flush()
+                                }
+                            },
                             byCategory = { cat, add ->
-                                xtream.streamSeries(s, cat.id, transform = toSeries, onItem = { add(if (it.categoryId == null) it.copy(categoryId = catMap[cat.id]) else it) }, onProgress = SyncSupport.IgnoreByteProgress)
+                                try {
+                                    xtream.streamSeries(s, cat.id, transform = toSeries, onItem = {
+                                        externalIdQueue.removeFirst().let { (seriesId, fields) ->
+                                            externalIds.add(seriesId, fields)
+                                        }
+                                        add(if (it.categoryId == null) it.copy(categoryId = catMap[cat.id]) else it)
+                                    }, onProgress = SyncSupport.IgnoreByteProgress)
+                                } finally {
+                                    externalIds.flush()
+                                }
                             },
                         )
                     },
@@ -227,6 +274,35 @@ internal class XtreamSyncer(
         val bulk: suspend (add: suspend (T) -> Unit) -> Boolean,
         val byCategory: suspend (cat: XtCategory, add: suspend (T) -> Unit) -> Boolean,
     )
+
+    private class ExternalIdBatcher(
+        private val sourceId: Long,
+        private val contentType: String,
+        private val support: SyncSupport,
+    ) {
+        private val rows = ArrayList<MediaExternalIdEntity>(EXTERNAL_ID_BATCH_SIZE)
+
+        suspend fun add(streamId: String, fields: XtProviderFields) {
+            if (fields.tmdbId == null && fields.imdbId == null) return
+            rows.add(
+                MediaExternalIdEntity(
+                    sourceId = sourceId,
+                    contentType = contentType,
+                    streamId = streamId,
+                    tmdbId = fields.tmdbId,
+                    imdbId = fields.imdbId,
+                    updatedAt = System.currentTimeMillis(),
+                ),
+            )
+            if (rows.size >= EXTERNAL_ID_BATCH_SIZE) flush()
+        }
+
+        suspend fun flush() {
+            if (rows.isEmpty()) return
+            support.metadataDao.mergeExternalIds(rows.toList())
+            rows.clear()
+        }
+    }
 
     /**
      * One Xtream content phase (extracted from three near-identical copies):
@@ -508,6 +584,7 @@ internal class XtreamSyncer(
 
     companion object {
         private const val TAG = SyncSupport.TAG
+        private const val EXTERNAL_ID_BATCH_SIZE = 500
 
         /**
          * How many of live/movies/series may be in flight at once. Three lets all of them overlap

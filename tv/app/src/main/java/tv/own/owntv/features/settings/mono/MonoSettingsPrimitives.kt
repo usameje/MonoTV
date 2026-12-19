@@ -44,6 +44,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.features.settings.LocalSettingsPanel
@@ -161,6 +162,7 @@ internal fun MonoSettingRow(
     enabled: Boolean = true,
     marked: Boolean = false,
     keepPanel: Boolean = false,
+    descTextDirection: TextDirection? = null,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
@@ -202,7 +204,7 @@ internal fun MonoSettingRow(
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MonoSettingRowBody(icon, title, desc, pinned, focused, Modifier.weight(1f))
+        MonoSettingRowBody(icon, title, desc, pinned, focused, descTextDirection, Modifier.weight(1f))
         if (value != null) MonoSettingValueView(value, focused)
     }
 }
@@ -214,6 +216,7 @@ private fun MonoSettingRowBody(
     desc: String?,
     pinned: Boolean,
     focused: Boolean,
+    descTextDirection: TextDirection?,
     modifier: Modifier = Modifier,
 ) {
     val colors = MonoThemeTokens.colors
@@ -243,6 +246,7 @@ private fun MonoSettingRowBody(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 2.dp),
+                    textDirection = descTextDirection,
                 )
             }
         }

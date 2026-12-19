@@ -313,6 +313,27 @@ class MovieViewModel(
     /** TMDB details already resolved this session, by title id: shown without the focus debounce. */
     private val resolvedMeta = java.util.concurrent.ConcurrentHashMap<Long, tv.own.owntv.core.database.entity.MetadataCacheEntity>()
 
+    fun observeLocalImdbRatings(movies: List<MovieEntity>): Flow<Map<Long, Double>> {
+        val grouped = movies.groupBy { it.sourceId }.map { (sourceId, items) ->
+            val streams = items.associate {
+                (it.remoteId?.takeIf(String::isNotBlank) ?: tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(it)) to it.id
+            }
+            val aliases = items.associate {
+                tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(it) to
+                    (it.remoteId?.takeIf(String::isNotBlank) ?: tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(it))
+            }
+            streams to metadata.localImdbRatingsFlow(sourceId, MediaType.MOVIE.name, streams.keys.toList(), aliases)
+        }
+        if (grouped.isEmpty()) return flowOf(emptyMap())
+        return combine(grouped.map { it.second }) { batches ->
+            buildMap {
+                batches.forEachIndexed { index, ratings ->
+                    grouped[index].first.forEach { (streamId, movieId) -> ratings[streamId]?.let { put(movieId, it) } }
+                }
+            }
+        }
+    }
+
     val selectedMovieMeta: StateFlow<MovieMeta?> = combine(_selectedMovie, _metaRefreshTick) { m, tick -> m to tick }
         .distinctUntilChanged { a, b -> a.first?.id == b.first?.id && a.second == b.second }
         // 700 ms, not 350: sustained D-pad scrolling was firing a lookup per card it passed over, which
@@ -322,23 +343,32 @@ class MovieViewModel(
         // (FOCUS_DEBOUNCE_MS: scrolling past cards must cost nothing), then reads the DB cache or TMDB.
         .transformLatest { (m, _) ->
             if (m == null) { emit(null); return@transformLatest }
-            resolvedMeta[m.id]?.let { emit(MovieMeta(m.id, it)); return@transformLatest }
-            if (m.id != _openedMovie.value?.id) {
-                delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
+            val streamId = m.remoteId?.takeIf(String::isNotBlank)
+                ?: tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(m)
+            val cache = resolvedMeta[m.id] ?: run {
+                if (m.id != _openedMovie.value?.id) {
+                    delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
+                }
+                jellyfinProgress.refreshTitle(MediaType.MOVIE, m.id)
+                runCatching { metadata.resolveMovie(m) }.getOrNull()?.also {
+                    if (resolvedMeta.size > 500) resolvedMeta.clear()
+                    resolvedMeta[m.id] = it
+                }
             }
-            jellyfinProgress.refreshTitle(MediaType.MOVIE, m.id)
-            val cache = runCatching { metadata.resolveMovie(m) }.getOrNull()
-            if (cache != null) {
-                if (resolvedMeta.size > 500) resolvedMeta.clear()
-                resolvedMeta[m.id] = cache
+            val localKey = tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(m)
+            metadata.localImdbRatingsFlow(m.sourceId, MediaType.MOVIE.name, listOf(streamId), mapOf(localKey to streamId)).collect { ratings ->
+                emit(MovieMeta(m.id, cache, ratings[streamId]))
             }
-            emit(MovieMeta(m.id, cache))
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** TMDB metadata tagged with the movie id it was resolved for, so the UI never shows stale meta on a
      *  different card during the debounce window. [cache] is null while resolving or on no match. */
-    data class MovieMeta(val movieId: Long, val cache: tv.own.owntv.core.database.entity.MetadataCacheEntity?)
+    data class MovieMeta(
+        val movieId: Long,
+        val cache: tv.own.owntv.core.database.entity.MetadataCacheEntity?,
+        val localImdbRating: Double? = null,
+    )
 
     /**
      * Poster fallback for grid/list tiles the provider gave no artwork for. Those show a placeholder

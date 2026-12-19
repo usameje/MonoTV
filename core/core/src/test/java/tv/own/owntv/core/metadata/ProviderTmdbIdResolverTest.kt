@@ -9,6 +9,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import tv.own.owntv.core.database.dao.MetadataDao
+import tv.own.owntv.core.database.entity.ImdbRatingEntity
+import tv.own.owntv.core.database.entity.ImdbRatingStagingEntity
+import tv.own.owntv.core.database.entity.MediaExternalIdEntity
+import tv.own.owntv.core.database.entity.MediaImdbRatingProjection
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.MetadataMatchEntity
 
@@ -17,6 +21,33 @@ class ProviderTmdbIdResolverTest {
     private class FakeMetadataDao : MetadataDao {
         val matches = LinkedHashMap<String, MetadataMatchEntity>()
         val caches = LinkedHashMap<String, MetadataCacheEntity>()
+
+        override suspend fun upsertExternalIds(rows: List<MediaExternalIdEntity>) = Unit
+        override suspend fun externalIds(
+            sourceId: Long,
+            contentType: String,
+            streamIds: List<String>,
+        ): List<MediaExternalIdEntity> = emptyList()
+        override suspend fun deleteExternalIds(sourceId: Long, contentType: String, streamIds: List<String>) = Unit
+        override suspend fun unresolvedExternalIds(olderThan: Long, limit: Int): List<MediaExternalIdEntity> = emptyList()
+        override suspend fun saveResolvedImdbId(sourceId: Long, contentType: String, streamId: String, imdbId: Long, updatedAt: Long) = Unit
+        override suspend fun markExternalIdAttempted(sourceId: Long, contentType: String, streamId: String, updatedAt: Long) = Unit
+        override suspend fun imdbRatings(ids: List<Long>): List<ImdbRatingEntity> = emptyList()
+        override suspend fun imdbRatingsForStreams(
+            sourceId: Long,
+            contentType: String,
+            streamIds: List<String>,
+        ): List<MediaImdbRatingProjection> = emptyList()
+        override fun observeImdbRatingsForStreams(
+            sourceId: Long,
+            contentType: String,
+            streamIds: List<String>,
+        ): kotlinx.coroutines.flow.Flow<List<MediaImdbRatingProjection>> =
+            kotlinx.coroutines.flow.flowOf(emptyList())
+        override suspend fun insertImdbRatingBatch(rows: List<ImdbRatingStagingEntity>) = Unit
+        override suspend fun clearImdbRatingStaging() = Unit
+        override suspend fun clearImdbRatings() = Unit
+        override suspend fun copyStagingRatingsToActive() = Unit
 
         override suspend fun getMatch(localKey: String): MetadataMatchEntity? = matches[localKey]
         override suspend fun getMatches(keys: List<String>): List<MetadataMatchEntity> =

@@ -95,6 +95,9 @@ internal fun MoviePage(
 ) {
     val movie by vm.movie.collectAsStateWithLifecycle()
     val page by vm.titlePage.collectAsStateWithLifecycle()
+    val localImdbRating by vm.localImdbRating.collectAsStateWithLifecycle()
+    val moreLocalImdbRatings by remember(page.more) { vm.observeLocalImdbRatings(page.more) }
+        .collectAsStateWithLifecycle(emptyMap())
     val favorite by vm.isFavorite.collectAsStateWithLifecycle()
     val progress by vm.progress.collectAsStateWithLifecycle()
     val itemDownloads by vm.itemDownloads.collectAsStateWithLifecycle()
@@ -142,7 +145,8 @@ internal fun MoviePage(
     val title = HeadlineTitle.of(film.name)
     val tmdbWins = page.tmdbWins
     val plot = listOf(meta?.overview, film.plot).let { if (tmdbWins) it else it.reversed() }.firstOrNull { !it.isNullOrBlank() }
-    val rating = listOf(meta?.rating, film.rating).let { if (tmdbWins) it else it.reversed() }.firstOrNull { it != null && it > 0 }
+    val rating = localImdbRating
+        ?: listOf(meta?.rating, film.rating).let { if (tmdbWins) it else it.reversed() }.firstOrNull { it != null && it > 0 }
     val trailer = TrailerKeys.split(meta?.trailerKey).firstOrNull()
     val cast = remember(meta?.castJson) { MetadataCast.parse(meta?.castJson) }
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -247,7 +251,7 @@ internal fun MoviePage(
                     StagePoster(
                         imageUrl = other.posterUrl,
                         title = other.name,
-                        rating = other.rating?.takeIf { it > 0 }?.let(::formatRating),
+                        rating = (moreLocalImdbRatings[other.id] ?: other.rating)?.takeIf { it > 0 }?.let(::formatRating),
                         onClick = { onOpenItem(LibraryTab.MOVIES, other.id) },
                         modifier = Modifier.weight(1f),
                     )
@@ -267,6 +271,8 @@ internal fun MoviePage(
                 year = film.year,
                 rating = film.rating,
                 sourceId = film.sourceId,
+                streamId = film.remoteId?.takeIf(String::isNotBlank) ?: tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(film),
+                localKey = tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(film),
                 categoryId = film.categoryId,
                 durationSecs = film.durationSecs,
             ),

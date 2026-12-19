@@ -320,6 +320,41 @@ class HomeViewModel(
         }
     }
 
+    fun observeTrendingLocalImdbRatings(items: List<TrendingHomeItem>): kotlinx.coroutines.flow.Flow<Map<String, Double>> {
+        val queries = buildList {
+            items.filterIsInstance<TrendingHomeItem.Movie>().groupBy { it.movie.sourceId }.forEach { (sourceId, grouped) ->
+                val streams = grouped.associate {
+                    (it.movie.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(it.movie)) to it.stableKey
+                }
+                val aliases = grouped.associate {
+                    MetadataRepository.movieLocalKey(it.movie) to
+                        (it.movie.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(it.movie))
+                }
+                add(streams to metadata.localImdbRatingsFlow(sourceId, MediaType.MOVIE.name, streams.keys.toList(), aliases))
+            }
+            items.filterIsInstance<TrendingHomeItem.Series>().groupBy { it.series.sourceId }.forEach { (sourceId, grouped) ->
+                val streams = grouped.associate {
+                    (it.series.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(it.series)) to it.stableKey
+                }
+                val aliases = grouped.associate {
+                    MetadataRepository.seriesLocalKey(it.series) to
+                        (it.series.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(it.series))
+                }
+                add(streams to metadata.localImdbRatingsFlow(sourceId, MediaType.SERIES.name, streams.keys.toList(), aliases))
+            }
+        }
+        if (queries.isEmpty()) return flowOf(emptyMap())
+        return combine(queries.map { it.second }) { resultBatches ->
+            buildMap {
+                resultBatches.forEachIndexed { index, ratings ->
+                    queries[index].first.forEach { (streamId, stableKey) ->
+                        ratings[streamId]?.let { put(stableKey, it) }
+                    }
+                }
+            }
+        }
+    }
+
     private val resolvingTrendingKeys = mutableSetOf<String>()
 
     /** Genres and title art from the cached TMDB details, and the count of same-title entries in the active playlists. */
