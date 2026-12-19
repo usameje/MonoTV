@@ -24,6 +24,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.MergingMediaSource
@@ -38,6 +39,12 @@ private const val HERO_TRAILER_DEBOUNCE_MS = 350L
 
 /** Total dwell time on the slide before audio + video cross-reveal over the still backdrop. */
 private const val HERO_TRAILER_DWELL_MS = 3_000L
+
+/** LoadControl buffer targets tuned for 3s dwell pre-buffering without exhausting Fire TV RAM. */
+private const val HERO_MIN_BUFFER_MS = 15_000
+private const val HERO_MAX_BUFFER_MS = 30_000
+private const val HERO_BUFFER_FOR_PLAYBACK_MS = 2_500
+private const val HERO_BUFFER_AFTER_REBUFFER_MS = 4_000
 
 /**
  * Native Media3 ExoPlayer inline Hero trailer backed by [YouTubeStreamResolver].
@@ -239,6 +246,17 @@ private fun inflateTrailerPlayerView(context: Context): PlayerView? = runCatchin
     }
 }.getOrNull()
 
+private fun buildTrailerLoadControl(): DefaultLoadControl =
+    DefaultLoadControl.Builder()
+        .setBufferDurationsMs(
+            /* minBufferMs = */ HERO_MIN_BUFFER_MS,
+            /* maxBufferMs = */ HERO_MAX_BUFFER_MS,
+            /* bufferForPlaybackMs = */ HERO_BUFFER_FOR_PLAYBACK_MS,
+            /* bufferForPlaybackAfterRebufferMs = */ HERO_BUFFER_AFTER_REBUFFER_MS,
+        )
+        .setPrioritizeTimeOverSizeThresholds(true)
+        .build()
+
 private fun buildTrailerPlayer(context: Context, trailer: ResolvedTrailer): ExoPlayer? = runCatching {
     val dataSourceFactory = OkHttpDataSource.Factory(YouTubeStreamResolver.trailerHttpClient)
     val mediaSource = buildTrailerMediaSource(dataSourceFactory, trailer) ?: return null
@@ -247,6 +265,7 @@ private fun buildTrailerPlayer(context: Context, trailer: ResolvedTrailer): ExoP
         .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
         .build()
     ExoPlayer.Builder(context)
+        .setLoadControl(buildTrailerLoadControl())
         .setAudioAttributes(audioAttributes, /* handleAudioFocus = */ true)
         .build()
         .apply {

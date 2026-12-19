@@ -22,10 +22,12 @@ private const val YOUTUBE_WATCH_PREFIX = "https://www.youtube.com/watch?v="
 private const val TRAILER_USER_AGENT =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 private const val MAX_TRAILER_HEIGHT = 1080
+private const val PREFERRED_HERO_HEIGHT = 720
 private const val MAX_CACHE_ENTRIES = 24
 private const val CACHE_TTL_MS = 30L * 60L * 1000L
 private const val RESOLVE_TIMEOUT_MS = 10_000L
-private const val HTTP_TIMEOUT_SECS = 8L
+private const val HTTP_CONNECT_TIMEOUT_SECS = 8L
+private const val HTTP_READ_TIMEOUT_SECS = 12L
 private const val HTTP_TOO_MANY_REQUESTS = 429
 
 internal data class VideoCandidate(
@@ -91,10 +93,11 @@ internal class TrailerStreamCache(
 }
 
 /**
- * Picks TV-safe trailer streams <= 1080p with guaranteed audio:
- * 1. H.264/AVC (`avc1`/`mp4`) video-only + best audio (`m4a` -> `webm`/`opus` -> any non-blank audio).
- * 2. VP9 (`vp9`/`vp09`) video-only + best audio (strictly excluding AV1).
- * 3. Muxed stream <= 1080p (preferring H.264/`mp4`, strictly excluding AV1).
+ * Picks Fire-TV-friendly hero trailer streams <= 1080p with guaranteed audio:
+ * 1. Muxed H.264/MP4 >= 720p (preferring 720p over 1080p) to avoid dual-stream sync stalls and DASH throttling.
+ * 2. H.264/AVC (`avc1`/`mp4`) video-only (preferring <= 720p over 1080p) + best audio (`m4a` -> `webma`/`opus` -> any).
+ * 3. VP9 (`vp9`/`vp09`) video-only (preferring <= 720p over 1080p) + best audio (strictly excluding AV1).
+ * 4. Remaining playable muxed fallback <= 1080p (preferring H.264/`mp4`, strictly excluding AV1).
  * Video-only streams are NEVER returned without a valid audio stream.
  */
 internal fun selectBestTrailerStreams(
@@ -103,19 +106,31 @@ internal fun selectBestTrailerStreams(
     audio: List<AudioCandidate>,
     muxed: List<VideoCandidate>,
 ): ResolvedTrailer? {
+    val safeMuxed = muxed.filter(::isPlayableTvVideo)
+    val preferredMuxed = selectPreferredVideo(
+        safeMuxed.filter { isH264(it) && it.height >= PREFERRED_HERO_HEIGHT },
+    )
+    if (preferredMuxed != null) {
+        return ResolvedTrailer(videoId, preferredMuxed.url, audioUrl = null, isMuxed = true)
+    }
+
     val safeVideoOnly = videoOnly.filter(::isPlayableTvVideo)
     val bestAudio = selectBestAudio(audio)
     if (bestAudio != null) {
-        val avc = safeVideoOnly.filter(::isH264).maxWithOrNull(VIDEO_QUALITY_ORDER)
+        val avc = selectPreferredVideo(safeVideoOnly.filter(::isH264))
         if (avc != null) return ResolvedTrailer(videoId, avc.url, bestAudio.url, isMuxed = false)
-        val vp9 = safeVideoOnly.filter(::isVp9).maxWithOrNull(VIDEO_QUALITY_ORDER)
+        val vp9 = selectPreferredVideo(safeVideoOnly.filter(::isVp9))
         if (vp9 != null) return ResolvedTrailer(videoId, vp9.url, bestAudio.url, isMuxed = false)
     }
-    val safeMuxed = muxed.filter(::isPlayableTvVideo)
-    val muxedBest = safeMuxed.filter(::isH264).maxWithOrNull(VIDEO_QUALITY_ORDER)
-        ?: safeMuxed.maxWithOrNull(VIDEO_QUALITY_ORDER)
-    return muxedBest?.let { ResolvedTrailer(videoId, it.url, audioUrl = null, isMuxed = true) }
+
+    val fallbackMuxed = selectPreferredVideo(safeMuxed.filter(::isH264))
+        ?: selectPreferredVideo(safeMuxed)
+    return fallbackMuxed?.let { ResolvedTrailer(videoId, it.url, audioUrl = null, isMuxed = true) }
 }
+
+private fun selectPreferredVideo(candidates: List<VideoCandidate>): VideoCandidate? =
+    candidates.filter { it.height <= PREFERRED_HERO_HEIGHT }.maxWithOrNull(VIDEO_QUALITY_ORDER)
+        ?: candidates.maxWithOrNull(VIDEO_QUALITY_ORDER)
 
 private fun isPlayableTvVideo(candidate: VideoCandidate): Boolean {
     if (candidate.url.isBlank() || candidate.height !in 1..MAX_TRAILER_HEIGHT) return false
@@ -148,7 +163,7 @@ private fun isM4aAudio(candidate: AudioCandidate): Boolean {
 private fun isWebmOpusAudio(candidate: AudioCandidate): Boolean {
     val codec = candidate.codec?.lowercase().orEmpty()
     val suffix = candidate.formatSuffix?.lowercase().orEmpty()
-    return codec.contains("opus") || suffix == "webm" || suffix == "weba"
+    return codec.contains("opus") || suffix.startsWith("webm") || suffix == "weba"
 }
 
 private fun selectBestAudio(audio: List<AudioCandidate>): AudioCandidate? {
@@ -175,9 +190,11 @@ internal object YouTubeStreamResolver {
 
     val trailerHttpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
-            .connectTimeout(HTTP_TIMEOUT_SECS, TimeUnit.SECONDS)
-            .readTimeout(HTTP_TIMEOUT_SECS, TimeUnit.SECONDS)
+            .connectTimeout(HTTP_CONNECT_TIMEOUT_SECS, TimeUnit.SECONDS)
+            .readTimeout(HTTP_READ_TIMEOUT_SECS, TimeUnit.SECONDS)
+            .writeTimeout(HTTP_CONNECT_TIMEOUT_SECS, TimeUnit.SECONDS)
             .followRedirects(true)
+            .followSslRedirects(true)
             .addInterceptor { chain ->
                 val req = chain.request()
                 val withUa = if (req.header("User-Agent") == null) {

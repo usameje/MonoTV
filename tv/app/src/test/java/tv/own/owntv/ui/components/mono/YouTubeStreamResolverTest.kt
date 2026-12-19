@@ -9,7 +9,27 @@ import org.junit.Test
 class YouTubeStreamResolverTest {
 
     @Test
-    fun prefersH264UpTo1080pWithM4aAudioAndSkipsAv1And4k() {
+    fun prefers720pMuxedMp4Over1080pMuxedAndDualStreamDash() {
+        val videoOnly = listOf(
+            VideoCandidate("https://v/1080-avc", height = 1080, codec = "avc1.640028", formatSuffix = "mp4", bitrate = 2_800, fps = 30),
+            VideoCandidate("https://v/720-avc", height = 720, codec = "avc1.4d401f", formatSuffix = "mp4", bitrate = 1_500, fps = 30),
+        )
+        val audio = listOf(
+            AudioCandidate("https://a/m4a-high", codec = "mp4a.40.2", formatSuffix = "m4a", averageBitrate = 128),
+        )
+        val muxed = listOf(
+            VideoCandidate("https://m/360-avc", height = 360, codec = "avc1.42001E", formatSuffix = "mp4", bitrate = 700, fps = 30),
+            VideoCandidate("https://m/720-av1", height = 720, codec = "av01.0.05M.08", formatSuffix = "mp4", bitrate = 2_000, fps = 30),
+            VideoCandidate("https://m/720-avc", height = 720, codec = "avc1.64001F", formatSuffix = "mp4", bitrate = 1_500, fps = 30),
+            VideoCandidate("https://m/1080-avc", height = 1080, codec = "avc1.640028", formatSuffix = "mp4", bitrate = 3_000, fps = 30),
+        )
+        val resolved = selectBestTrailerStreams("mux720", videoOnly, audio, muxed)
+        assertEquals(ResolvedTrailer("mux720", "https://m/720-avc", audioUrl = null, isMuxed = true), resolved)
+        assertTrue(resolved!!.isMuxed)
+    }
+
+    @Test
+    fun prefers720pH264WithM4aOver1080pVp9Av1AndSub720Muxed() {
         val videoOnly = listOf(
             VideoCandidate("https://v/4k-avc", height = 2160, codec = "avc1.640033", formatSuffix = "mp4", bitrate = 9_000, fps = 30),
             VideoCandidate("https://v/1080-av1", height = 1080, codec = "av01.0.08M.08", formatSuffix = "mp4", bitrate = 4_000, fps = 60),
@@ -23,9 +43,24 @@ class YouTubeStreamResolverTest {
             AudioCandidate("https://a/m4a-low", codec = "mp4a.40.2", formatSuffix = "m4a", averageBitrate = 96),
             AudioCandidate("https://a/m4a-high", codec = "mp4a.40.2", formatSuffix = "m4a", averageBitrate = 128),
         )
-        val resolved = selectBestTrailerStreams("abc123", videoOnly, audio, muxed = emptyList())
-        assertEquals(ResolvedTrailer("abc123", "https://v/1080-avc", "https://a/m4a-high", isMuxed = false), resolved)
+        val lowMuxed = listOf(
+            VideoCandidate("https://m/360-avc", height = 360, codec = "avc1.42001E", formatSuffix = "mp4", bitrate = 700, fps = 30),
+        )
+        val resolved = selectBestTrailerStreams("abc123", videoOnly, audio, muxed = lowMuxed)
+        assertEquals(ResolvedTrailer("abc123", "https://v/720-avc", "https://a/m4a-high", isMuxed = false), resolved)
         assertFalse(resolved!!.isMuxed)
+    }
+
+    @Test
+    fun fallsBackTo1080pH264WhenNo720pExists() {
+        val videoOnly = listOf(
+            VideoCandidate("https://v/1080-avc", height = 1080, codec = "avc1.640028", formatSuffix = "mp4", bitrate = 2_800, fps = 30),
+        )
+        val audio = listOf(
+            AudioCandidate("https://a/m4a-high", codec = "mp4a.40.2", formatSuffix = "m4a", averageBitrate = 128),
+        )
+        val resolved = selectBestTrailerStreams("only1080", videoOnly, audio, muxed = emptyList())
+        assertEquals(ResolvedTrailer("only1080", "https://v/1080-avc", "https://a/m4a-high", isMuxed = false), resolved)
     }
 
     @Test
