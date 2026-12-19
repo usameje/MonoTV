@@ -25,6 +25,7 @@ import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.home.GuideSliceState
 import tv.own.owntv.core.home.NewReleasesReader
+import tv.own.owntv.core.home.TrendingHomeItem
 import tv.own.owntv.core.launcher.LauncherContinuationItem
 import tv.own.owntv.core.launcher.LauncherContinuationKind
 import tv.own.owntv.core.live.GuideReader
@@ -205,7 +206,20 @@ class ForYouViewModel(
             is ForYouResolveTarget.Movie -> resolveMovieTarget(target.metaKey, target.movie)
             is ForYouResolveTarget.Series -> resolveSeriesTarget(target.metaKey, target.series)
             is ForYouResolveTarget.Continue -> resolveContinueTarget(target.metaKey, target.item)
+            is ForYouResolveTarget.Trending -> resolveTrendingTarget(target.metaKey, target.item)
         }
+    }
+
+    private suspend fun resolveTrendingTarget(key: String, item: TrendingHomeItem) {
+        val (cache, durationSecs) = when (item) {
+            is TrendingHomeItem.Movie -> runCatching {
+                metadata.resolveKnownMovie(item.movie, item.snapshot.tmdbId)
+            }.getOrNull() to item.movie.durationSecs
+            is TrendingHomeItem.Series -> runCatching {
+                metadata.resolveKnownSeries(item.series, item.snapshot.tmdbId)
+            }.getOrNull() to null
+        }
+        if (cache != null) publishCache(key, cache, durationSecs)
     }
 
     private suspend fun resolveMovieTarget(key: String, movie: MovieEntity) {

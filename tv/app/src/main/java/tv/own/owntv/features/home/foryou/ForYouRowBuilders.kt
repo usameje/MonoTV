@@ -182,11 +182,13 @@ internal fun NewSeriesRow(
 internal fun TrendingRow(
     items: List<TrendingHomeItem>,
     trendingExtras: Map<String, TrendingExtras>,
+    cachedArtwork: Map<String, CachedArtwork>,
+    panelMeta: Map<String, PanelMetadata>,
     listState: LazyListState,
     initialFocusedKey: Any?,
     focusedCardRequester: FocusRequester,
     onItemFocused: (Any) -> Unit,
-    onCardFocused: (Any, HeroContent) -> Unit,
+    onCardFocused: (Any, HeroContent, ForYouResolveTarget) -> Unit,
     onOpenMovie: (MovieEntity) -> Unit,
     onOpenSeries: (SeriesEntity) -> Unit,
 ) {
@@ -199,7 +201,10 @@ internal fun TrendingRow(
         focusedCardRequester = focusedCardRequester,
         onItemFocused = onItemFocused,
     ) { item ->
-        TrendingPosterCard(item, trendingExtras[item.stableKey], onCardFocused, onOpenMovie, onOpenSeries)
+        TrendingPosterCard(
+            item, trendingExtras[item.stableKey], cachedArtwork, panelMeta,
+            onCardFocused, onOpenMovie, onOpenSeries,
+        )
     }
 }
 
@@ -207,19 +212,25 @@ internal fun TrendingRow(
 private fun TrendingPosterCard(
     item: TrendingHomeItem,
     extras: TrendingExtras?,
-    onCardFocused: (Any, HeroContent) -> Unit,
+    cachedArtwork: Map<String, CachedArtwork>,
+    panelMeta: Map<String, PanelMetadata>,
+    onCardFocused: (Any, HeroContent, ForYouResolveTarget) -> Unit,
     onOpenMovie: (MovieEntity) -> Unit,
     onOpenSeries: (SeriesEntity) -> Unit,
 ) {
     val snap = item.snapshot
+    val metaKey = trendingMetaKey(item)
     val (canonical, rawName, providerPoster) = when (item) {
         is TrendingHomeItem.Movie -> Triple(item.movie.canonicalTitle, item.movie.name, item.movie.posterUrl)
         is TrendingHomeItem.Series -> Triple(item.series.canonicalTitle, item.series.name, item.series.posterUrl)
     }
-    val poster = choosePortraitPosterUrl(MetadataImages.poster(snap.posterPath), providerPoster)
-    val heroContent = trendingHeroContent(item, extras)
+    val poster = choosePortraitPosterUrl(
+        panelMeta[metaKey]?.posterUrl ?: MetadataImages.poster(snap.posterPath),
+        providerPoster,
+    )
+    val heroContent = trendingHeroContent(item, extras, cachedArtwork, panelMeta)
     PosterCard(
-        title = forYouDisplayTitle(snap.localizedTitle, canonical, rawName),
+        title = forYouDisplayTitle(panelMeta[metaKey]?.title ?: snap.localizedTitle, canonical, rawName),
         image = poster,
         onClick = {
             when (item) {
@@ -229,7 +240,7 @@ private fun TrendingPosterCard(
         },
         showCaption = false,
         modifier = Modifier.onFocusChanged {
-            if (it.hasFocus) onCardFocused(item.stableKey, heroContent)
+            if (it.hasFocus) onCardFocused(item.stableKey, heroContent, ForYouResolveTarget.Trending(item))
         },
     )
 }

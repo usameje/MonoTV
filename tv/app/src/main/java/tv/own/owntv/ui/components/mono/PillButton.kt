@@ -34,6 +34,7 @@ fun PillButton(
     primary: Boolean = false,
     enabled: Boolean = true,
     leadingIcon: (@Composable (Color) -> Unit)? = null,
+    alignStart: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -45,7 +46,12 @@ fun PillButton(
         primary -> colors.onAccent
         else -> colors.onBackground
     }
-    val horizontalPad = if (leadingIcon != null) spacing.lg else spacing.xl
+    val startPad = when {
+        alignStart -> spacing.ml
+        leadingIcon != null -> spacing.lg
+        else -> spacing.xl
+    }
+    val endPad = if (leadingIcon != null || alignStart) spacing.lg else spacing.xl
     Box(
         modifier
             .alpha(if (enabled) 1f else 0.45f)
@@ -59,12 +65,15 @@ fun PillButton(
             )
             .combinedClickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick)
             .semantics { selected = primary }
-            .padding(horizontal = horizontalPad, vertical = spacing.sm),
-        contentAlignment = Alignment.Center,
+            .padding(start = startPad, end = endPad, top = spacing.sm, bottom = spacing.sm),
+        contentAlignment = if (alignStart) Alignment.CenterStart else Alignment.Center,
     ) {
         if (leadingIcon != null) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(spacing.sm, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.spacedBy(
+                    spacing.sm,
+                    if (alignStart) Alignment.Start else Alignment.CenterHorizontally,
+                ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 leadingIcon(contentColor)

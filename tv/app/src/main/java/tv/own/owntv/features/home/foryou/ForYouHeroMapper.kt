@@ -55,7 +55,9 @@ internal fun slideHeroContent(
     cachedArtwork: Map<String, CachedArtwork>,
     panelMeta: Map<String, PanelMetadata>,
 ): HeroContent = when (slide) {
-    is HeroSlide.Trending -> trendingHeroContent(slide.item, trendingExtras[slide.item.stableKey])
+    is HeroSlide.Trending -> trendingHeroContent(
+        slide.item, trendingExtras[slide.item.stableKey], cachedArtwork, panelMeta,
+    )
     is HeroSlide.FallbackMovie -> movieHeroContent(slide.movie, cachedArtwork, panelMeta, heroSize = true)
 }
 
@@ -63,8 +65,13 @@ internal fun slideHeroContent(
 internal fun trendingHeroContent(
     item: TrendingHomeItem,
     extras: TrendingExtras?,
+    cachedArtwork: Map<String, CachedArtwork> = emptyMap(),
+    panelMeta: Map<String, PanelMetadata> = emptyMap(),
 ): HeroContent {
     val snap = item.snapshot
+    val key = trendingMetaKey(item)
+    val cached = cachedArtwork[key]
+    val panel = panelMeta[key]
     val providerBackdrop = when (item) {
         is TrendingHomeItem.Movie -> item.movie.backdropUrl
         is TrendingHomeItem.Series -> item.series.backdropUrl
@@ -74,25 +81,34 @@ internal fun trendingHeroContent(
         is TrendingHomeItem.Series -> item.series.posterUrl
     }
     val duration = if (item is TrendingHomeItem.Movie) {
-        item.movie.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) }
+        (panel?.durationSecs ?: item.movie.durationSecs)?.takeIf { it > 0 }?.let { vodRuntime(it) }
     } else null
     val (canonical, rawName) = when (item) {
         is TrendingHomeItem.Movie -> item.movie.canonicalTitle to item.movie.name
         is TrendingHomeItem.Series -> item.series.canonicalTitle to item.series.name
     }
+    val genres = panel?.genres?.takeIf { it.isNotEmpty() } ?: extras?.genres.orEmpty()
+    val rating = positiveRatingOrNull(panel?.rating) ?: positiveRatingOrNull(snap.rating)
     return HeroContent(
-        title = forYouDisplayTitle(snap.localizedTitle, canonical, rawName),
-        backdrop = MetadataImages.backdrop(snap.backdropPath, size = "w1280") ?: providerBackdrop,
-        description = snap.overview?.takeIf { it.isNotBlank() },
-        year = snap.year?.toString()?.westernDigits(),
-        rating = positiveRatingOrNull(snap.rating),
+        title = forYouDisplayTitle(panel?.title ?: snap.localizedTitle, canonical, rawName),
+        backdrop = panel?.heroBackdropUrl
+            ?: panel?.backdropUrl
+            ?: MetadataImages.backdrop(snap.backdropPath, size = "w1280")
+            ?: cached?.heroBackdropUrl
+            ?: cached?.backdropUrl
+            ?: providerBackdrop,
+        description = panel?.overview ?: snap.overview?.takeIf { it.isNotBlank() },
+        year = (panel?.year ?: snap.year)?.toString()?.westernDigits(),
+        rating = rating,
         ratingSource = RatingSource.TMDB,
         details = buildList {
             duration?.let(::add)
-            extras?.genres?.take(2)?.let(::addAll)
+            genres.take(2).let(::addAll)
         },
-        logo = extras?.logoUrl,
-        posterFallback = MetadataImages.poster(snap.posterPath) ?: providerPoster?.takeIf { it.isNotBlank() },
+        logo = panel?.logoUrl ?: extras?.logoUrl ?: cached?.logoUrl,
+        posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
+            ?: MetadataImages.poster(snap.posterPath)
+            ?: providerPoster?.takeIf { it.isNotBlank() },
     )
 }
 

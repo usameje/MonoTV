@@ -50,9 +50,9 @@ class ForYouRowsTest {
         assertEquals(
             listOf(
                 ForYouRowId.CONTINUE,
+                ForYouRowId.TRENDING,
                 ForYouRowId.NEW_MOVIES,
                 ForYouRowId.NEW_SERIES,
-                ForYouRowId.TRENDING,
                 ForYouRowId.FAVORITE_CHANNELS,
             ),
             rows,
@@ -69,7 +69,7 @@ class ForYouRowsTest {
             hasTrending = true,
             hasFavoriteChannels = true,
         )
-        assertEquals(listOf(ForYouRowId.NEW_MOVIES, ForYouRowId.TRENDING), rowsWithHiddenChannels)
+        assertEquals(listOf(ForYouRowId.TRENDING, ForYouRowId.NEW_MOVIES), rowsWithHiddenChannels)
 
         val rowsWithHiddenTrending = visibleForYouRows(
             config = HomeConfig(hidden = setOf(HomeRow.TRENDING)),

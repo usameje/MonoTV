@@ -47,7 +47,6 @@ import tv.own.owntv.ui.components.mono.HeroSkeleton
 import tv.own.owntv.ui.components.mono.LocalHeroLayout
 import tv.own.owntv.ui.components.mono.LocalHeroMode
 import tv.own.owntv.ui.components.mono.SEE_ALL_FOCUS_KEY
-import tv.own.owntv.ui.components.mono.buttonsBottom
 import tv.own.owntv.ui.components.mono.rowTop
 import tv.own.owntv.ui.components.mono.textBottom
 import tv.own.owntv.ui.components.mono.textLines
@@ -127,7 +126,7 @@ internal fun ForYouScreen(
     }
 
     var focusedCard by remember { mutableStateOf<FocusedCardTarget?>(null) }
-    PanelRestEffect(focusedCard, forYouVm, monoHome, cachedArtwork, panelMeta)
+    PanelRestEffect(focusedCard, forYouVm, monoHome, homeState.trendingExtras, cachedArtwork, panelMeta)
 
     var activeSlideIndex by remember { mutableIntStateOf(0) }
     val activeTrending = (slides.getOrNull(activeSlideIndex) as? HeroSlide.Trending)?.item
@@ -217,6 +216,7 @@ private fun PanelRestEffect(
     focusedCard: FocusedCardTarget?,
     forYouVm: ForYouViewModel,
     monoHome: MonoHomeHost,
+    trendingExtras: Map<String, tv.own.owntv.features.home.TrendingExtras>,
     cachedArtwork: Map<String, CachedArtwork>,
     panelMeta: Map<String, PanelMetadata>,
 ) {
@@ -230,6 +230,9 @@ private fun PanelRestEffect(
             is ForYouResolveTarget.Movie -> movieHeroContent(rt.movie, cachedArtwork, panelMeta)
             is ForYouResolveTarget.Series -> seriesHeroContent(rt.series, cachedArtwork, panelMeta)
             is ForYouResolveTarget.Continue -> continueHeroContent(rt.item, cachedArtwork, panelMeta)
+            is ForYouResolveTarget.Trending -> trendingHeroContent(
+                rt.item, trendingExtras[rt.item.stableKey], cachedArtwork, panelMeta,
+            )
             null -> null
         }
     }
@@ -554,8 +557,8 @@ private fun ForYouRowContent(
             onSeeAllFocus, { k, h, t -> onRowFocus(k, h, t) }, onOpenSeries, onSeeAllSeries,
         )
         ForYouRowId.TRENDING -> TrendingRow(
-            trendingItems, trendingExtras, listState, initialKey, requester,
-            onSeeAllFocus, { k, h -> onRowFocus(k, h, null) }, onOpenMovie, onOpenSeries,
+            trendingItems, trendingExtras, cachedArtwork, panelMeta, listState, initialKey, requester,
+            onSeeAllFocus, { k, h, t -> onRowFocus(k, h, t) }, onOpenMovie, onOpenSeries,
         )
         ForYouRowId.FAVORITE_CHANNELS -> FavoriteChannelsRow(
             favoriteChannels, guide, listState, initialKey, requester,

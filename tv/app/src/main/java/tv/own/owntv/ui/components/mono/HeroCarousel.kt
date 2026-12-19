@@ -55,8 +55,8 @@ private const val SLIDE_MS = 8_000L
 private const val REST_MS = 300L
 private const val MAX_SLIDES = 7
 private val HERO_BUTTON_WIDTH = 216.dp
-private val HERO_BUTTON_ICON_SIZE = 17.dp
-private val HERO_ICON_STROKE = 1.6.dp
+private val HERO_BUTTON_ICON_SIZE = 18.dp
+private val HERO_ICON_STROKE = 2.0.dp
 
 /**
  * The top of a [HeroPage]. Idle (the top bar has focus) it is compact: title and metadata, the Play
@@ -262,6 +262,7 @@ private fun ButtonBlock(
                 .then(turnsSlides),
             primary = true,
             leadingIcon = { HeroPlayOutlineIcon(it) },
+            alignStart = true,
         )
         if (mode == HeroMode.Expanded) {
             PillButton(
@@ -274,19 +275,23 @@ private fun ButtonBlock(
                     .then(toRow)
                     .then(turnsSlides),
                 leadingIcon = { HeroInfoOutlineIcon(it) },
+                alignStart = true,
             )
         }
     }
 }
 
-/** Play triangle outline matching [WeatherOutlineIcon]'s 1.6dp rounded monochrome stroke. */
+/** Soft-cornered play outline matching the top bar's 2.0dp rounded monochrome icon stroke. */
 @Composable
 private fun HeroPlayOutlineIcon(color: Color) {
     val triangle = remember {
         Path().apply {
-            moveTo(7.5f, 5.2f)
-            lineTo(19.2f, 12f)
-            lineTo(7.5f, 18.8f)
+            moveTo(6.6f, 5.9f)
+            quadraticTo(6.6f, 3.8f, 8.38f, 4.91f)
+            lineTo(18.02f, 10.89f)
+            quadraticTo(19.8f, 12.0f, 18.02f, 13.11f)
+            lineTo(8.38f, 19.09f)
+            quadraticTo(6.6f, 20.2f, 6.6f, 18.1f)
             close()
         }
     }
@@ -302,7 +307,7 @@ private fun HeroPlayOutlineIcon(color: Color) {
     }
 }
 
-/** Info-circle `(i)` outline matching [WeatherOutlineIcon]'s 1.6dp rounded monochrome stroke. */
+/** Info-circle `(i)` outline matching the top bar's 2.0dp rounded monochrome icon stroke. */
 @Composable
 private fun HeroInfoOutlineIcon(color: Color) {
     Canvas(Modifier.size(HERO_BUTTON_ICON_SIZE)) {
@@ -310,9 +315,9 @@ private fun HeroInfoOutlineIcon(color: Color) {
         val strokeWidth = HERO_ICON_STROKE.toPx() / unit
         val stroke = Stroke(strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
         scale(unit, unit, pivot = Offset.Zero) {
-            drawCircle(color = color, radius = 9f, center = Offset(12f, 12f), style = stroke)
-            drawLine(color, Offset(12f, 11.2f), Offset(12f, 16.2f), strokeWidth = strokeWidth, cap = StrokeCap.Round)
-            drawLine(color, Offset(12f, 7.6f), Offset(12f, 8.0f), strokeWidth = strokeWidth, cap = StrokeCap.Round)
+            drawCircle(color = color, radius = 9.2f, center = Offset(12f, 12f), style = stroke)
+            drawLine(color, Offset(12f, 11.4f), Offset(12f, 16.4f), strokeWidth = strokeWidth, cap = StrokeCap.Round)
+            drawLine(color, Offset(12f, 7.6f), Offset(12f, 7.65f), strokeWidth = strokeWidth, cap = StrokeCap.Round)
         }
     }
 }

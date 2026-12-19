@@ -21,9 +21,9 @@ enum class ForYouRowCardType {
 /** Rows shown on the "For you" page, in fixed guide order. */
 enum class ForYouRowId {
     CONTINUE,
+    TRENDING,
     NEW_MOVIES,
     NEW_SERIES,
-    TRENDING,
     FAVORITE_CHANNELS,
 }
 
@@ -66,6 +66,10 @@ sealed interface HeroSlide {
 fun movieMetaKey(movieId: Long): String = "movie:$movieId"
 fun seriesMetaKey(seriesId: Long): String = "series:$seriesId"
 fun continueMetaKey(stableKey: String): String = "cont:$stableKey"
+fun trendingMetaKey(item: TrendingHomeItem): String = when (item) {
+    is TrendingHomeItem.Movie -> movieMetaKey(item.movie.id)
+    is TrendingHomeItem.Series -> seriesMetaKey(item.series.id)
+}
 
 /** Whether [HomeConfig] keeps Now Trending enabled for the hero carousel. */
 fun heroTrendingEnabled(config: HomeConfig): Boolean = HomeRow.TRENDING !in config.hidden
@@ -105,9 +109,9 @@ fun visibleForYouRows(
     hasFavoriteChannels: Boolean,
 ): List<ForYouRowId> = buildList {
     if (hasContinue) add(ForYouRowId.CONTINUE)
+    if (HomeRow.TRENDING !in config.hidden && hasTrending) add(ForYouRowId.TRENDING)
     if (hasNewMovies) add(ForYouRowId.NEW_MOVIES)
     if (hasNewSeries) add(ForYouRowId.NEW_SERIES)
-    if (HomeRow.TRENDING !in config.hidden && hasTrending) add(ForYouRowId.TRENDING)
     if (HomeRow.FAVORITE_CHANNELS !in config.hidden && hasFavoriteChannels) {
         add(ForYouRowId.FAVORITE_CHANNELS)
     }

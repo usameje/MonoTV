@@ -3,6 +3,7 @@ package tv.own.owntv.features.home.foryou
 import androidx.compose.runtime.Immutable
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.home.TrendingHomeItem
 import tv.own.owntv.core.launcher.LauncherContinuationItem
 import tv.own.owntv.ui.shared.components.RatingSource
 
@@ -51,5 +52,9 @@ sealed interface ForYouResolveTarget {
 
     data class Continue(val item: LauncherContinuationItem) : ForYouResolveTarget {
         override val metaKey: String = continueMetaKey(item.stableKey)
+    }
+
+    data class Trending(val item: TrendingHomeItem) : ForYouResolveTarget {
+        override val metaKey: String = trendingMetaKey(item)
     }
 }
