@@ -17,10 +17,10 @@ import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.features.home.TrendingExtras
 import tv.own.owntv.features.home.timeLeftText
+import tv.own.owntv.features.details.resolveRatingForDisplay
 import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.shared.components.RatingSource
-import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 import tv.own.owntv.ui.shared.details.resolveDetailsTitle
 import tv.own.owntv.ui.shared.format.formatClock
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -42,15 +42,7 @@ internal fun resolveForYouRating(
     providerRating: Double?,
     tmdbWins: Boolean,
 ): Pair<Double?, RatingSource> {
-    positiveRatingOrNull(localImdbRating)?.let { return it to RatingSource.IMDB }
-    val tmdb = positiveRatingOrNull(tmdbRating)
-    val provider = positiveRatingOrNull(providerRating)
-    val selected = if (tmdbWins) {
-        tmdb?.let { it to RatingSource.TMDB } ?: provider?.let { it to RatingSource.PROVIDER }
-    } else {
-        provider?.let { it to RatingSource.PROVIDER } ?: tmdb?.let { it to RatingSource.TMDB }
-    }
-    return selected ?: (null to RatingSource.PROVIDER)
+    return resolveRatingForDisplay(localImdbRating, providerRating, tmdbRating, tmdbWins)
 }
 
 @Composable

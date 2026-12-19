@@ -34,6 +34,7 @@ class ImdbRatingsScheduler(context: Context) {
             ExistingPeriodicWorkPolicy.KEEP,
             resolver,
         )
+        EffectiveRatingScheduler(appContext).enqueueBackfill()
     }
 
     fun enqueueManualRefresh() {

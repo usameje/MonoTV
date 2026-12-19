@@ -147,12 +147,12 @@ interface SeriesDao {
     @Query("SELECT * FROM series WHERE sourceId IN (:sourceIds) ORDER BY sourceId ASC, sortOrder ASC, name ASC")
     fun pagingAllOriginal(sourceIds: List<Long>): PagingSource<Int, SeriesEntity>
 
-    // Highest provider rating first; unrated (NULL) sink to the bottom (SQLite sorts NULL last in DESC).
-    // Index-served by (sourceId, rating, name) / (categoryId, rating, name) — see MIGRATION_10_11.
-    @Query("SELECT * FROM series WHERE sourceId IN (:sourceIds) ORDER BY rating DESC, name ASC")
+    // Highest effective rating first; unrated values sink to the bottom (SQLite sorts NULL last in DESC).
+    // Index-served by the v61 (sourceId/categoryId, effective_rating_x10, nameKey) indexes.
+    @Query("SELECT * FROM series WHERE sourceId IN (:sourceIds) ORDER BY effective_rating_x10 DESC, nameKey ASC")
     fun pagingAllRating(sourceIds: List<Long>): PagingSource<Int, SeriesEntity>
 
-    @Query("SELECT * FROM series WHERE categoryId = :categoryId ORDER BY rating DESC, name ASC")
+    @Query("SELECT * FROM series WHERE categoryId = :categoryId ORDER BY effective_rating_x10 DESC, nameKey ASC")
     fun pagingByCategoryRating(categoryId: Long): PagingSource<Int, SeriesEntity>
 
     // Date added / last modification (newest first). NULLs sort lowest in SQLite, so unknown

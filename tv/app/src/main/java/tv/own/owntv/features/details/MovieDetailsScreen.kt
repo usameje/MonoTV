@@ -354,17 +354,7 @@ private fun resolveMovieFields(
     val year = (if (tmdbWins) meta?.year else null)
         ?: effectiveReleaseYear(movie.year, movie.releaseDate, movie.parsedYear)
         ?: meta?.year
-    val tmdbRating = positiveRatingOrNull(meta?.rating)
-    val provRating = positiveRatingOrNull(movie.rating)
-    val imdbRating = positiveRatingOrNull(localImdbRating)
-    val (rating, source) = when {
-        imdbRating != null -> imdbRating to RatingSource.IMDB
-        tmdbWins && tmdbRating != null -> tmdbRating to RatingSource.TMDB
-        !tmdbWins && provRating != null -> provRating to RatingSource.PROVIDER
-        provRating != null -> provRating to RatingSource.PROVIDER
-        tmdbRating != null -> tmdbRating to RatingSource.TMDB
-        else -> null to RatingSource.PROVIDER
-    }
+    val (rating, source) = resolveRatingForDisplay(localImdbRating, movie.rating, meta?.rating, mode)
     val tmdbPlot = meta?.overview?.takeIf { it.isNotBlank() }
     val provPlot = movie.plot?.takeIf { it.isNotBlank() }
     val plot = if (tmdbWins) tmdbPlot ?: provPlot else provPlot ?: tmdbPlot

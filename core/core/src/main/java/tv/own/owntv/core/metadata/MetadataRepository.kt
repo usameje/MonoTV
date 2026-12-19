@@ -48,6 +48,7 @@ class MetadataRepository(
     private val jellyfin: tv.own.owntv.core.jellyfin.JellyfinClient,
     private val colonPrefixStore: ColonPrefixStore,
     private val normStore: NormRebuildStore,
+    private val effectiveRatingScheduler: EffectiveRatingScheduler,
 ) {
     /** Guards [healNegativeMatchesOnce] so the DataStore read happens once per process, not per resolve. */
     private val healNeeded = java.util.concurrent.atomic.AtomicBoolean(true)
@@ -128,6 +129,7 @@ class MetadataRepository(
             tmdbId = result?.tmdbId ?: movie.providerTmdbId,
             imdbId = result?.imdbId,
         )
+        effectiveRatingScheduler.enqueueItem(tv.own.owntv.core.model.MediaType.MOVIE, movie.id)
         return result
     }
 
@@ -197,6 +199,7 @@ class MetadataRepository(
             tmdbId = result?.tmdbId ?: series.providerTmdbId,
             imdbId = result?.imdbId,
         )
+        effectiveRatingScheduler.enqueueItem(tv.own.owntv.core.model.MediaType.SERIES, series.id)
         return result
     }
 
@@ -314,6 +317,7 @@ class MetadataRepository(
             tmdbId,
             result?.imdbId,
         )
+        effectiveRatingScheduler.enqueueItem(tv.own.owntv.core.model.MediaType.MOVIE, movie.id)
         return result
     }
 
@@ -344,6 +348,7 @@ class MetadataRepository(
             tmdbId,
             result?.imdbId,
         )
+        effectiveRatingScheduler.enqueueItem(tv.own.owntv.core.model.MediaType.SERIES, series.id)
         return result
     }
 
@@ -405,6 +410,7 @@ class MetadataRepository(
             else -> return existing
         }
         dao.upsertCache(entity)
+        effectiveRatingScheduler.enqueueTmdbId(tv.own.owntv.core.model.MediaType.SERIES, tmdbId)
         return entity
     }
 
@@ -885,6 +891,7 @@ class MetadataRepository(
             else -> return existing // nothing to write; return existing if any
         }
         dao.upsertCache(entity)
+        effectiveRatingScheduler.enqueueTmdbId(tv.own.owntv.core.model.MediaType.MOVIE, tmdbId)
         return entity
     }
 

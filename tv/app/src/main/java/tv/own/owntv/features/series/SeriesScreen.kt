@@ -112,6 +112,7 @@ import coil3.compose.AsyncImage
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import tv.own.owntv.features.live.LiveRailItem
+import tv.own.owntv.features.details.resolveRatingForDisplay
 import tv.own.owntv.features.live.displayLabel
 import org.koin.androidx.compose.koinViewModel
 import androidx.tv.material3.Text
@@ -140,6 +141,9 @@ import tv.own.owntv.ui.components.chNavPaging
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import tv.own.owntv.ui.components.gridFocusTarget
+import tv.own.owntv.ui.shared.components.RatingFilterEmptyState
+import tv.own.owntv.ui.shared.components.RatingFilterOption
+import tv.own.owntv.ui.shared.components.RatingFilterRow
 import tv.own.owntv.ui.format.localizedInteger
 import tv.own.owntv.core.live.LiveKey
 
@@ -235,6 +239,7 @@ private fun SeriesGrid(
     val seriesProgress by vm.seriesProgress.collectAsStateWithLifecycle()
     val searchQuery by vm.searchQuery.collectAsStateWithLifecycle()
     val sortMode by vm.sortMode.collectAsStateWithLifecycle()
+    val ratingFilter by vm.ratingFilter.collectAsStateWithLifecycle()
     val storedViewMode by vm.viewMode.collectAsStateWithLifecycle()
     val selectedSeries by vm.selectedSeries.collectAsStateWithLifecycle()
     val selectedSeriesMeta by vm.selectedSeriesMeta.collectAsStateWithLifecycle()
@@ -242,12 +247,6 @@ private fun SeriesGrid(
     val context = androidx.compose.ui.platform.LocalContext.current
     val toast = rememberInAppToast()
     val series = vm.series.collectAsLazyPagingItems()
-    val loadedSeries = series.itemSnapshotList.items
-    val loadedSeriesKeys = loadedSeries.map {
-        it.id to (it.remoteId?.takeIf(String::isNotBlank) ?: tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(it))
-    }
-    val localImdbRatings by remember(loadedSeriesKeys) { vm.observeLocalImdbRatings(loadedSeries) }
-        .collectAsStateWithLifecycle(emptyMap())
     val moveState by vm.moveState.collectAsStateWithLifecycle()
     val categoryMoveState by vm.categoryMoveState.collectAsStateWithLifecycle()
     var contextCategory by remember { mutableStateOf<LiveRailItem?>(null) }
@@ -651,11 +650,19 @@ private fun SeriesGrid(
                             onEditingChange = { searchEditing = it },
                         )
                         VodSortTool(sortMode, selectedKey.hasFixedOrder, Modifier.focusRequester(sortFocus)) { sortOpen = true }
+                        RatingFilterRow(ratingFilter, vm::setRatingFilter)
                         StageTool(text = stringResource(R.string.content_category_browser_title), icon = OwnTVIcon.LIST, onClick = { categoriesOpen = true })
                         Spacer(Modifier.weight(1f))
                         StageKeyHints(listOf(playHint, optionsHint, "◀" to stringResource(R.string.content_category_browser_title)))
                     }
-                    if (series.itemCount == 0) {
+                    if (series.itemCount == 0 && ratingFilter != RatingFilterOption.ALL && searchQuery.isBlank() && !sealed) {
+                        RatingFilterEmptyState(
+                            series = true,
+                            focusRequester = firstItemFocus,
+                            onReset = { vm.setRatingFilter(RatingFilterOption.ALL) },
+                            modifier = Modifier.padding(start = fx(84), top = 60.mpx),
+                        )
+                    } else if (series.itemCount == 0) {
                         tv.own.owntv.features.categorylock.CategoryEmptyState(emptyText, sealed, onEnterPin, firstItemFocus, Modifier.padding(start = fx(84), top = 60.mpx), onNavigateLeft = { openCategories() })
                     } else {
                         // The 196 × 294 posters, 26 apart, as many across as fit; the grid grows downwards
@@ -679,7 +686,7 @@ private fun SeriesGrid(
                                     val show = series[index] ?: return@items
                                     StagePoster(
                                         title = show.name,
-                                        rating = (localImdbRatings[show.id] ?: show.rating)?.takeIf { it > 0 }?.let(::vodRating),
+                                        rating = show.effectiveRatingX10?.takeIf { it > 0 }?.div(10.0)?.let(::vodRating),
                                         width = 196.mpx, height = 294.mpx,
                                         progress = seriesProgress[show.id],
                                         onClick = { onOpenAt(index); vm.openSeries(show) },
@@ -765,6 +772,7 @@ private fun SeriesGrid(
                     } else {
                         StageTool(text = null, icon = OwnTVIcon.SORT, value = vodSortLabel(sortMode), trailingIcon = OwnTVIcon.CHEVRON_DOWN, onClick = { sortOpen = true }, modifier = Modifier.focusRequester(sortFocus))
                     }
+                    RatingFilterRow(ratingFilter, vm::setRatingFilter)
                     StageSegmented(
                         options = listOf(stringResource(R.string.settings_view_grid), stringResource(R.string.settings_view_list)),
                         selected = if (viewMode == SettingsRepository.VodViewMode.LIST) 1 else 0,
@@ -780,7 +788,15 @@ private fun SeriesGrid(
                     val placeable = measurable.measure(constraints.copy(minWidth = constraints.minWidth + extra * 2, maxWidth = constraints.maxWidth + extra * 2))
                     layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(-extra, 0) }
                 }
-                if (series.itemCount == 0) {
+                if (series.itemCount == 0 && ratingFilter != RatingFilterOption.ALL && searchQuery.isBlank() && !sealed) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        RatingFilterEmptyState(
+                            series = true,
+                            focusRequester = firstItemFocus,
+                            onReset = { vm.setRatingFilter(RatingFilterOption.ALL) },
+                        )
+                    }
+                } else if (series.itemCount == 0) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         tv.own.owntv.features.categorylock.CategoryEmptyState(emptyText, sealed, onEnterPin, firstItemFocus, horizontalAlignment = Alignment.CenterHorizontally, onNavigateLeft = { openCategories() }.takeIf { lockedKey == null })
                     }
@@ -797,7 +813,7 @@ private fun SeriesGrid(
                                 val show = series[index] ?: return@items
                                 VodListRow(
                                     title = show.name,
-                                    line = vodLine(show.year, localImdbRatings[show.id] ?: show.rating, null),
+                                    line = vodLine(show.year, show.effectiveRatingX10?.takeIf { it > 0 }?.div(10.0), null),
                                     posterUrl = posterOf(show),
                                     placeholder = OwnTVIcon.SERIES,
                                     progress = seriesProgress[show.id],
@@ -847,7 +863,7 @@ private fun SeriesGrid(
                                 val show = series[index] ?: return@items
                                 StagePoster(
                                     title = show.name,
-                                    rating = (localImdbRatings[show.id] ?: show.rating)?.takeIf { it > 0 }?.let(::vodRating),
+                                    rating = show.effectiveRatingX10?.takeIf { it > 0 }?.div(10.0)?.let(::vodRating),
                                     width = posterW, height = posterW * 1.5f,
                                     compact = true,
                                     progress = seriesProgress[show.id],
@@ -1219,9 +1235,7 @@ internal fun seriesTitleInfo(
         year = if (tmdbWins) meta?.year ?: series.year else series.year ?: meta?.year,
         genres = jsonStringList(meta?.genresJson),
         runtimeSecs = null,
-        rating = localImdbRating?.takeIf { it > 0.0 && it.isFinite() }
-            ?: if (tmdbWins) meta?.rating?.takeIf { it > 0 } ?: series.rating?.takeIf { it > 0 }
-            else series.rating?.takeIf { it > 0 } ?: meta?.rating?.takeIf { it > 0 },
+        rating = resolveRatingForDisplay(localImdbRating, series.rating, meta?.rating, tmdbWins).first,
         tags = cinematicQualityBadges(series.qualityRank, series.advertisedCapabilities),
         plot = if (tmdbWins) meta?.overview ?: providerPlot else providerPlot ?: meta?.overview,
         cast = tv.own.owntv.core.metadata.MetadataCast.parse(meta?.castJson),

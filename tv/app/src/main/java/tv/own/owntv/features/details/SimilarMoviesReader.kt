@@ -228,17 +228,7 @@ class SimilarMoviesReader(
         val year = (if (tmdbWins) cache?.year else null)
             ?: effectiveReleaseYear(movie.year, movie.releaseDate, movie.parsedYear)
             ?: cache?.year
-        val tmdbRating = cache?.rating?.takeIf { it > 0.0 }
-        val provRating = movie.rating?.takeIf { it > 0.0 }
-        val imdbRating = localImdbRating?.takeIf { it > 0.0 && it.isFinite() }
-        val (rating, source) = when {
-            imdbRating != null -> imdbRating to RatingSource.IMDB
-            tmdbWins && tmdbRating != null -> tmdbRating to RatingSource.TMDB
-            !tmdbWins && provRating != null -> provRating to RatingSource.PROVIDER
-            provRating != null -> provRating to RatingSource.PROVIDER
-            tmdbRating != null -> tmdbRating to RatingSource.TMDB
-            else -> null to RatingSource.PROVIDER
-        }
+        val (rating, source) = resolveRatingForDisplay(localImdbRating, movie.rating, cache?.rating, tmdbWins)
         return SimilarMovieItem(
             movie = movie.copy(name = customName),
             displayTitle = title,

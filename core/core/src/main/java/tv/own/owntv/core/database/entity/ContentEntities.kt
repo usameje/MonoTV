@@ -179,6 +179,8 @@ fun resolveStreamUrl(url: String, source: SourceEntity?): String {
         // Rating sort (v11): "ORDER BY rating DESC, name" is index-served, not a full temp-B-tree sort.
         Index(value = ["sourceId", "rating", "name"]),
         Index(value = ["categoryId", "rating", "name"]),
+        Index(value = ["sourceId", "effective_rating_x10", "nameKey"]),
+        Index(value = ["categoryId", "effective_rating_x10", "nameKey"]),
         // Date added sort (v21): same shape as the rating pair, for "ORDER BY addedAt DESC, sortOrder DESC".
         Index(value = ["sourceId", "addedAt", "sortOrder"]),
         Index(value = ["categoryId", "addedAt", "sortOrder"]),
@@ -195,6 +197,8 @@ data class MovieEntity(
     val backdropUrl: String? = null,
     val year: Int? = null,
     val rating: Double? = null,
+    @ColumnInfo(name = "effective_rating_x10") val effectiveRatingX10: Int? = null,
+    @ColumnInfo(name = "rating_source", defaultValue = "'NONE'") val ratingSource: String = "NONE",
     val durationSecs: Int? = null,
     val plot: String? = null,
     val streamUrl: String,
@@ -258,6 +262,8 @@ data class MovieEntity(
         // Rating sort (v11): "ORDER BY rating DESC, name" is index-served, not a full temp-B-tree sort.
         Index(value = ["sourceId", "rating", "name"]),
         Index(value = ["categoryId", "rating", "name"]),
+        Index(value = ["sourceId", "effective_rating_x10", "nameKey"]),
+        Index(value = ["categoryId", "effective_rating_x10", "nameKey"]),
         // Date added sort (v21): same shape as the rating pair, for "ORDER BY addedAt DESC, sortOrder DESC".
         Index(value = ["sourceId", "addedAt", "sortOrder"]),
         Index(value = ["categoryId", "addedAt", "sortOrder"]),
@@ -274,6 +280,8 @@ data class SeriesEntity(
     val backdropUrl: String? = null,
     val year: Int? = null,
     val rating: Double? = null,
+    @ColumnInfo(name = "effective_rating_x10") val effectiveRatingX10: Int? = null,
+    @ColumnInfo(name = "rating_source", defaultValue = "'NONE'") val ratingSource: String = "NONE",
     val plot: String? = null,
     val remoteId: String? = null,
     val sortOrder: Int = 0,

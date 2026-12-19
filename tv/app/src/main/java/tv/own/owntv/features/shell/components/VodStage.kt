@@ -462,7 +462,7 @@ internal fun VodPosterArt(url: String?, placeholder: OwnTVIcon) {
 private val VodSorts = listOf(
     Triple(SortMode.PLAYLIST, R.string.content_sort_provider_order, R.string.content_sort_provider_order_hint),
     Triple(SortMode.ALPHA, R.string.settings_sort_alpha, null),
-    Triple(SortMode.RATING, R.string.settings_sort_rating, R.string.content_sort_rating_hint),
+    Triple(SortMode.RATING, R.string.content_sort_highest_rated, R.string.content_sort_highest_rated_hint),
     Triple(SortMode.DATE_ADDED, R.string.settings_sort_date_added, R.string.content_sort_date_added_hint),
 )
 

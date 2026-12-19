@@ -17,6 +17,7 @@ import androidx.compose.ui.layout.layout
 import tv.own.owntv.ui.components.onDpadLeft
 import tv.own.owntv.features.categorylock.focusListAfterSheet
 import tv.own.owntv.features.live.LiveCategories
+import tv.own.owntv.features.details.resolveRatingForDisplay
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.live.hasFixedOrder
 import tv.own.owntv.features.live.edgeScrollSpec
@@ -121,6 +122,9 @@ import tv.own.owntv.ui.components.SetTmdbNameDialog
 import tv.own.owntv.ui.components.TrailerPlayerScreen
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.gridFocusTarget
+import tv.own.owntv.ui.shared.components.RatingFilterEmptyState
+import tv.own.owntv.ui.shared.components.RatingFilterOption
+import tv.own.owntv.ui.shared.components.RatingFilterRow
 import androidx.compose.foundation.layout.width
 import tv.own.owntv.core.live.LiveKey
 
@@ -209,6 +213,7 @@ private fun MoviesGrid(
     val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
     val searchQuery by vm.searchQuery.collectAsStateWithLifecycle()
     val sortMode by vm.sortMode.collectAsStateWithLifecycle()
+    val ratingFilter by vm.ratingFilter.collectAsStateWithLifecycle()
     val storedViewMode by vm.viewMode.collectAsStateWithLifecycle()
     val selectedMovie by vm.selectedMovie.collectAsStateWithLifecycle()
     val selectedMovieMeta by vm.selectedMovieMeta.collectAsStateWithLifecycle()
@@ -250,13 +255,6 @@ private fun MoviesGrid(
     val movieProgress by vm.movieProgress.collectAsStateWithLifecycle()
     val downloadStates by vm.downloadStates.collectAsStateWithLifecycle()
     val movies = vm.movies.collectAsLazyPagingItems()
-    val loadedMovies = movies.itemSnapshotList.items
-    val loadedMovieKeys = loadedMovies.map {
-        it.id to (it.remoteId?.takeIf(String::isNotBlank) ?: tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(it))
-    }
-    val localImdbRatings by remember(loadedMovieKeys) { vm.observeLocalImdbRatings(loadedMovies) }
-        .collectAsStateWithLifecycle(emptyMap())
-
     val selectedIndex = railItems.indexOfFirst { it.key == selectedKey }.coerceAtLeast(0)
     val selectedItem = railItems.getOrNull(selectedIndex)
     val selectedLabel = selectedItem?.displayLabel(R.string.content_category_all_movies) ?: stringResource(R.string.content_category_all_movies)
@@ -644,11 +642,19 @@ private fun MoviesGrid(
                             onEditingChange = { searchEditing = it },
                         )
                         VodSortTool(sortMode, selectedKey.hasFixedOrder, Modifier.focusRequester(sortFocus)) { sortOpen = true }
+                        RatingFilterRow(ratingFilter, vm::setRatingFilter)
                         StageTool(text = stringResource(R.string.content_category_browser_title), icon = OwnTVIcon.LIST, onClick = { categoriesOpen = true })
                         Spacer(Modifier.weight(1f))
                         StageKeyHints(listOf(playHint, optionsHint, "◀" to stringResource(R.string.content_category_browser_title)))
                     }
-                    if (movies.itemCount == 0) {
+                    if (movies.itemCount == 0 && ratingFilter != RatingFilterOption.ALL && searchQuery.isBlank() && !sealed) {
+                        RatingFilterEmptyState(
+                            series = false,
+                            focusRequester = firstItemFocus,
+                            onReset = { vm.setRatingFilter(RatingFilterOption.ALL) },
+                            modifier = Modifier.padding(start = fx(84), top = 60.mpx),
+                        )
+                    } else if (movies.itemCount == 0) {
                         tv.own.owntv.features.categorylock.CategoryEmptyState(emptyText, sealed, onEnterPin, firstItemFocus, Modifier.padding(start = fx(84), top = 60.mpx), onNavigateLeft = { openCategories() })
                     } else {
                         // The 196 × 294 posters, 26 apart, as many across as fit; the grid grows downwards
@@ -674,7 +680,7 @@ private fun MoviesGrid(
                                     val done = prog?.let { vm.isMovieCompleted(it) } == true
                                     StagePoster(
                                         title = movie.name,
-                                        rating = (localImdbRatings[movie.id] ?: movie.rating)?.takeIf { it > 0 }?.let(::vodRating),
+                                        rating = movie.effectiveRatingX10?.takeIf { it > 0 }?.div(10.0)?.let(::vodRating),
                                         width = 196.mpx, height = 294.mpx,
                                         progress = prog?.takeIf { it.durationMs > 0 }?.let { it.positionMs.toFloat() / it.durationMs },
                                         watched = done,
@@ -761,6 +767,7 @@ private fun MoviesGrid(
                     } else {
                         StageTool(text = null, icon = OwnTVIcon.SORT, value = vodSortLabel(sortMode), trailingIcon = OwnTVIcon.CHEVRON_DOWN, onClick = { sortOpen = true }, modifier = Modifier.focusRequester(sortFocus))
                     }
+                    RatingFilterRow(ratingFilter, vm::setRatingFilter)
                     StageSegmented(
                         options = listOf(stringResource(R.string.settings_view_grid), stringResource(R.string.settings_view_list)),
                         selected = if (viewMode == SettingsRepository.VodViewMode.LIST) 1 else 0,
@@ -776,7 +783,15 @@ private fun MoviesGrid(
                     val placeable = measurable.measure(constraints.copy(minWidth = constraints.minWidth + extra * 2, maxWidth = constraints.maxWidth + extra * 2))
                     layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(-extra, 0) }
                 }
-                if (movies.itemCount == 0) {
+                if (movies.itemCount == 0 && ratingFilter != RatingFilterOption.ALL && searchQuery.isBlank() && !sealed) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        RatingFilterEmptyState(
+                            series = false,
+                            focusRequester = firstItemFocus,
+                            onReset = { vm.setRatingFilter(RatingFilterOption.ALL) },
+                        )
+                    }
+                } else if (movies.itemCount == 0) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         tv.own.owntv.features.categorylock.CategoryEmptyState(emptyText, sealed, onEnterPin, firstItemFocus, horizontalAlignment = Alignment.CenterHorizontally, onNavigateLeft = { openCategories() }.takeIf { lockedKey == null })
                     }
@@ -795,7 +810,7 @@ private fun MoviesGrid(
                                 val done = prog?.let { vm.isMovieCompleted(it) } == true
                                 VodListRow(
                                     title = movie.name,
-                                    line = vodLine(movie.year, localImdbRatings[movie.id] ?: movie.rating, movie.durationSecs),
+                                    line = vodLine(movie.year, movie.effectiveRatingX10?.takeIf { it > 0 }?.div(10.0), movie.durationSecs),
                                     posterUrl = posterOf(movie),
                                     placeholder = OwnTVIcon.MOVIES,
                                     progress = if (done || prog == null || prog.durationMs <= 0) null else prog.positionMs.toFloat() / prog.durationMs,
@@ -847,7 +862,7 @@ private fun MoviesGrid(
                                 val done = prog?.let { vm.isMovieCompleted(it) } == true
                                 StagePoster(
                                     title = movie.name,
-                                    rating = (localImdbRatings[movie.id] ?: movie.rating)?.takeIf { it > 0 }?.let(::vodRating),
+                                    rating = movie.effectiveRatingX10?.takeIf { it > 0 }?.div(10.0)?.let(::vodRating),
                                     width = posterW, height = posterW * 1.5f,
                                     compact = true,
                                     progress = prog?.takeIf { it.durationMs > 0 }?.let { it.positionMs.toFloat() / it.durationMs },
@@ -1217,9 +1232,7 @@ internal fun movieTitleInfo(
         year = if (tmdbWins) meta?.year ?: movie.year else movie.year ?: meta?.year,
         genres = jsonList(meta?.genresJson),
         runtimeSecs = movie.durationSecs?.takeIf { it > 0 },
-        rating = localImdbRating?.takeIf { it > 0.0 && it.isFinite() }
-            ?: if (tmdbWins) meta?.rating?.takeIf { it > 0 } ?: movie.rating?.takeIf { it > 0 }
-            else movie.rating?.takeIf { it > 0 } ?: meta?.rating?.takeIf { it > 0 },
+        rating = resolveRatingForDisplay(localImdbRating, movie.rating, meta?.rating, tmdbWins).first,
         tags = cinematicQualityBadges(movie.qualityRank, movie.advertisedCapabilities),
         plot = if (tmdbWins) meta?.overview ?: providerPlot else providerPlot ?: meta?.overview,
         cast = tv.own.owntv.core.metadata.MetadataCast.parse(meta?.castJson),
