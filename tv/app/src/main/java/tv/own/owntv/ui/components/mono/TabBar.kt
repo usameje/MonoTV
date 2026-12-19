@@ -395,7 +395,7 @@ private fun BarItem(
         modifier
             .background(
                 when {
-                    focused -> colors.onBackground
+                    focused -> colors.focusFill
                     quiet -> colors.surfaceVariant
                     else -> Color.Transparent
                 },
@@ -407,7 +407,7 @@ private fun BarItem(
     ) {
         content(
             when {
-                focused -> colors.background
+                focused -> colors.onFocus
                 quiet -> colors.onBackground
                 else -> colors.onSurfaceMuted
             },

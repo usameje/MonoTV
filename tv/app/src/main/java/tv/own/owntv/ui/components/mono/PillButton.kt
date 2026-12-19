@@ -4,15 +4,20 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -27,36 +32,67 @@ fun PillButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     primary: Boolean = false,
+    enabled: Boolean = true,
+    leadingIcon: (@Composable (Color) -> Unit)? = null,
+    alignStart: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val shape = MonoThemeTokens.shapes.pill
+    val contentColor = when {
+        focused -> colors.onFocus
+        primary -> colors.onAccent
+        else -> colors.onBackground
+    }
+    val startPad = when {
+        alignStart -> spacing.ml
+        leadingIcon != null -> spacing.lg
+        else -> spacing.xl
+    }
+    val endPad = if (leadingIcon != null || alignStart) spacing.lg else spacing.xl
     Box(
         modifier
+            .alpha(if (enabled) 1f else 0.45f)
             .background(
                 when {
-                    focused -> colors.onBackground
+                    focused -> colors.focusFill
                     primary -> colors.accent
                     else -> colors.surfaceVariant
                 },
                 shape,
             )
-            .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .combinedClickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick)
             .semantics { selected = primary }
-            .padding(horizontal = spacing.xl, vertical = spacing.sm),
-        contentAlignment = Alignment.Center,
+            .padding(start = startPad, end = endPad, top = spacing.sm, bottom = spacing.sm),
+        contentAlignment = if (alignStart) Alignment.CenterStart else Alignment.Center,
     ) {
-        MonoText(
-            text,
-            style = MonoThemeTokens.typography.button,
-            color = when {
-                focused -> colors.background
-                primary -> colors.onAccent
-                else -> colors.onBackground
-            },
-            maxLines = 1,
-        )
+        if (leadingIcon != null) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(
+                    spacing.sm,
+                    if (alignStart) Alignment.Start else Alignment.CenterHorizontally,
+                ),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                leadingIcon(contentColor)
+                MonoText(
+                    text,
+                    style = MonoThemeTokens.typography.button,
+                    color = contentColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        } else {
+            MonoText(
+                text,
+                style = MonoThemeTokens.typography.button,
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }

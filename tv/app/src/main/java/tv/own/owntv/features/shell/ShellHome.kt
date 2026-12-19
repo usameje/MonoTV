@@ -22,6 +22,7 @@ internal fun ShellHome(
     contentStart: Dp,
     onContentFocused: () -> Unit,
     openFullscreen: (MainSection) -> Unit,
+    detailsFullBleed: Boolean = false,
 ) = with(state) {
     val sportsMatchRequests = org.koin.compose.koinInject<tv.own.owntv.features.sports.SportsPlayback>()
     var restoreFocus by host::restoreFocus
@@ -30,21 +31,12 @@ internal fun ShellHome(
         ForYouScreen(
             homeVm = homeVm,
             monoHome = monoHome,
+            trailerAllowed = playerMode == PlayerMode.NONE && !detailsFullBleed,
             onPlayMovie = { id, pos -> scope.launch { movieVm.playByIdAsync(id, pos) { openFullscreen(MainSection.MOVIES) } } },
             onPlayEpisode = { seriesId, epId, pos -> scope.launch { seriesVm.playFromHomeAsync(seriesId, epId, pos) { openFullscreen(MainSection.SERIES) } } },
             onPlayChannel = { id, zap -> scope.launch { if (liveVm.ensurePlayingByIdAsync(id, zap)) openFullscreen(MainSection.LIVE_TV) } },
-            onOpenMovie = { movie ->
-                restoreFocus = false
-                movieVm.revealMovie(movie)
-                homeReturn = MainSection.MOVIES
-                onSelectSection(MainSection.MOVIES)
-            },
-            onOpenSeries = { series ->
-                seriesVm.openSeries(series)
-                restoreFocus = true
-                homeReturn = MainSection.SERIES
-                onSelectSection(MainSection.SERIES)
-            },
+            onOpenMovie = ::openDetachedMovie,
+            onOpenSeries = ::openDetachedSeries,
             onSeeAllMovies = {
                 restoreFocus = false
                 onSelectSection(MainSection.MOVIES)
@@ -81,25 +73,13 @@ internal fun ShellHome(
                         val played = movieVm.playByIdAsync(current.movie.id) { openFullscreen(MainSection.MOVIES) }
                         if (!played) onUnavailable()
                     }
-                    is TrendingHomeItem.Series -> {
-                        seriesVm.openSeries(current.series)
-                        restoreFocus = true
-                        onSelectSection(MainSection.SERIES)
-                    }
+                    is TrendingHomeItem.Series -> openDetachedSeries(current.series)
                     null -> onUnavailable()
                 }
             }
         },
-        onOpenMovie = { movie ->
-            restoreFocus = false
-            movieVm.revealMovie(movie)
-            onSelectSection(MainSection.MOVIES)
-        },
-        onOpenSeries = { series ->
-            seriesVm.openSeries(series)
-            restoreFocus = true
-            onSelectSection(MainSection.SERIES)
-        },
+        onOpenMovie = ::openDetachedMovie,
+        onOpenSeries = ::openDetachedSeries,
         onOpenTrendingSearch = { query ->
             searchVm.setQuery(query)
             trendingSearchActive = true

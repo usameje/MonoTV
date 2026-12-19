@@ -28,18 +28,15 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
-import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.home.GuideSliceState
 import tv.own.owntv.core.home.MAX_NEW_ROW_ITEMS
-import tv.own.owntv.core.home.NewArabicItem
 import tv.own.owntv.core.home.TrendingHomeItem
 import tv.own.owntv.core.launcher.LauncherContinuationItem
 import tv.own.owntv.core.metadata.CachedArtwork
 import tv.own.owntv.features.home.HomeUiState
 import tv.own.owntv.features.home.HomeViewModel
-import tv.own.owntv.features.shell.components.MediaDetailsScreen
 import tv.own.owntv.features.shell.mono.MonoHomeHost
 import tv.own.owntv.ui.components.mono.BackdropHero
 import tv.own.owntv.ui.components.mono.EmptyState
@@ -48,24 +45,14 @@ import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.HeroPage
 import tv.own.owntv.ui.components.mono.HeroSkeleton
 import tv.own.owntv.ui.components.mono.LocalHeroLayout
+import tv.own.owntv.ui.components.mono.LocalHeroMode
 import tv.own.owntv.ui.components.mono.SEE_ALL_FOCUS_KEY
+import tv.own.owntv.ui.components.mono.rowTop
+import tv.own.owntv.ui.components.mono.textBottom
+import tv.own.owntv.ui.components.mono.textLines
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private const val PANEL_REST_MS = 300L
-
-private sealed interface DetailsModalTarget {
-    data class Trending(
-        val item: TrendingHomeItem,
-        val meta: MetadataCacheEntity?,
-        val tmdbWins: Boolean,
-    ) : DetailsModalTarget
-
-    data class Movie(
-        val movie: MovieEntity,
-        val meta: MetadataCacheEntity?,
-        val tmdbWins: Boolean,
-    ) : DetailsModalTarget
-}
 
 private data class FocusedCardTarget(
     val rowId: ForYouRowId,
@@ -77,6 +64,7 @@ private data class FocusedCardTarget(
 internal fun ForYouScreen(
     homeVm: HomeViewModel,
     monoHome: MonoHomeHost,
+    trailerAllowed: Boolean = true,
     onPlayMovie: (movieId: Long, positionMs: Long) -> Unit,
     onPlayEpisode: (seriesId: Long, episodeId: Long, positionMs: Long) -> Unit,
     onPlayChannel: (channelId: Long, zapChannels: List<ChannelEntity>) -> Unit,
@@ -95,12 +83,20 @@ internal fun ForYouScreen(
     val homeState by homeVm.uiState.collectAsStateWithLifecycle()
     val newMoviesState by forYouVm.newMovies.collectAsStateWithLifecycle()
     val newSeriesState by forYouVm.newSeries.collectAsStateWithLifecycle()
-    val newArabicState by forYouVm.newArabic.collectAsStateWithLifecycle()
     val cachedArtwork by forYouVm.cachedArtwork.collectAsStateWithLifecycle()
     val cachedPosters by forYouVm.cachedPosters.collectAsStateWithLifecycle()
     val panelMeta by forYouVm.panelMeta.collectAsStateWithLifecycle()
     val fallbackGuide by forYouVm.fallbackGuide.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    var heroEntered by remember { mutableStateOf(false) }
+    // The entry hook's way in: focus the hero's Play (expanding it). The top-bar Down key goes
+    // straight here, so the first Down from the bar lands on Play and expands the hero. The initial
+    // launch does NOT call it: the shell leaves focus on the top bar and the hero starts compact.
+    val heroEntry: () -> Boolean = {
+        heroEntered = true
+        forYouVm.lastFocus = ForYouFocusTarget.Hero
+        runCatching { monoHome.heroState.play.requestFocus() }.getOrDefault(false)
+    }
 
     LaunchedEffect(monoHome.activeProfileId, monoHome.activePlaylistId) {
         forYouVm.refresh(monoHome.activeProfileId)
@@ -121,16 +117,16 @@ internal fun ForYouScreen(
     }
     val visibleRows = remember(
         homeState.config, continueItems, newMoviesState.items,
-        newSeriesState.items, newArabicState.items, homeState.favoriteLive,
+        newSeriesState.items, homeState.trendingItems, homeState.favoriteLive,
     ) {
         visibleForYouRows(
             homeState.config, continueItems, newMoviesState.items,
-            newSeriesState.items, newArabicState.items, homeState.favoriteLive,
+            newSeriesState.items, homeState.trendingItems, homeState.favoriteLive,
         )
     }
 
     var focusedCard by remember { mutableStateOf<FocusedCardTarget?>(null) }
-    PanelRestEffect(focusedCard, forYouVm, monoHome, cachedArtwork, panelMeta)
+    PanelRestEffect(focusedCard, forYouVm, monoHome, homeState.trendingExtras, cachedArtwork, panelMeta)
 
     var activeSlideIndex by remember { mutableIntStateOf(0) }
     val activeTrending = (slides.getOrNull(activeSlideIndex) as? HeroSlide.Trending)?.item
@@ -145,11 +141,10 @@ internal fun ForYouScreen(
     val rowListStates = remember { ForYouRowId.entries.associateWith { LazyListState() } }
     val rowCardRequesters = remember { ForYouRowId.entries.associateWith { FocusRequester() } }
     val emptyActionFocus = remember { FocusRequester() }
-    var detailsModal by remember { mutableStateOf<DetailsModalTarget?>(null) }
 
-    val initialLoading = homeState.isLoading && newMoviesState.loading && newSeriesState.loading && newArabicState.loading
+    val initialLoading = homeState.isLoading && newMoviesState.loading && newSeriesState.loading
     val isEmpty = !initialLoading && !newMoviesState.loading && !newSeriesState.loading &&
-        !newArabicState.loading && slides.isEmpty() && visibleRows.isEmpty()
+        slides.isEmpty() && visibleRows.isEmpty()
 
     ForYouFocusEffects(
         monoHome = monoHome,
@@ -166,8 +161,10 @@ internal fun ForYouScreen(
         continueItems = continueItems,
         newMovies = newMoviesState.items,
         newSeries = newSeriesState.items,
-        newArabic = newArabicState.items,
+        trendingItems = homeState.trendingItems,
         favoriteChannels = homeState.favoriteLive,
+        heroEntry = heroEntry,
+        heroEntered = heroEntered,
         onRestored = onRestored,
         onEntryHook = onEntryHook,
     )
@@ -182,6 +179,7 @@ internal fun ForYouScreen(
                 homeVm = homeVm,
                 forYouVm = forYouVm,
                 homeState = homeState,
+                trailerAllowed = trailerAllowed,
                 slides = slides,
                 activeSlideIndex = activeSlideIndex,
                 onSlideChanged = { activeSlideIndex = it },
@@ -189,7 +187,6 @@ internal fun ForYouScreen(
                 continueItems = continueItems,
                 newMovies = newMoviesState.items,
                 newSeries = newSeriesState.items,
-                newArabic = newArabicState.items,
                 guide = guide,
                 cachedArtwork = cachedArtwork,
                 cachedPosters = cachedPosters,
@@ -208,27 +205,9 @@ internal fun ForYouScreen(
                 onSeeAllLive = onSeeAllLive,
                 onChildFocused = onChildFocused,
                 onFocusedCardChanged = { focusedCard = it },
-                onShowDetails = { detailsModal = it },
                 modifier = modifier,
             )
         }
-    }
-
-    detailsModal?.let { modal ->
-        val detailsUi = when (modal) {
-            is DetailsModalTarget.Trending -> trendingDetailsUi(modal.item, modal.meta, modal.tmdbWins)
-            is DetailsModalTarget.Movie -> movieDetailsUi(modal.movie, modal.meta, modal.tmdbWins)
-        }
-        MediaDetailsScreen(
-            details = detailsUi,
-            onExit = {
-                detailsModal = null
-                scope.launch {
-                    delay(60)
-                    runCatching { monoHome.heroState.play.requestFocus() }
-                }
-            },
-        )
     }
 }
 
@@ -237,6 +216,7 @@ private fun PanelRestEffect(
     focusedCard: FocusedCardTarget?,
     forYouVm: ForYouViewModel,
     monoHome: MonoHomeHost,
+    trendingExtras: Map<String, tv.own.owntv.features.home.TrendingExtras>,
     cachedArtwork: Map<String, CachedArtwork>,
     panelMeta: Map<String, PanelMetadata>,
 ) {
@@ -250,6 +230,9 @@ private fun PanelRestEffect(
             is ForYouResolveTarget.Movie -> movieHeroContent(rt.movie, cachedArtwork, panelMeta)
             is ForYouResolveTarget.Series -> seriesHeroContent(rt.series, cachedArtwork, panelMeta)
             is ForYouResolveTarget.Continue -> continueHeroContent(rt.item, cachedArtwork, panelMeta)
+            is ForYouResolveTarget.Trending -> trendingHeroContent(
+                rt.item, trendingExtras[rt.item.stableKey], cachedArtwork, panelMeta,
+            )
             null -> null
         }
     }
@@ -274,26 +257,27 @@ private fun ForYouFocusEffects(
     continueItems: List<LauncherContinuationItem>,
     newMovies: List<MovieEntity>,
     newSeries: List<SeriesEntity>,
-    newArabic: List<NewArabicItem>,
+    trendingItems: List<TrendingHomeItem>,
     favoriteChannels: List<ChannelEntity>,
+    heroEntry: () -> Boolean,
+    heroEntered: Boolean,
     onRestored: () -> Unit,
     onEntryHook: ((() -> Boolean)?) -> Unit,
 ) {
     DisposableEffect(Unit) { onDispose { onEntryHook(null) } }
+    // The hook the shell's top-tab Down key calls. On the initial launch focus rests on the top
+    // bar and the hero stays compact; a Down from the bar lands on Play and expands it.
     LaunchedEffect(slides.isNotEmpty(), visibleRows.isNotEmpty(), isEmpty) {
         onEntryHook {
             when {
-                slides.isNotEmpty() -> {
-                    forYouVm.lastFocus = ForYouFocusTarget.Hero
-                    runCatching { monoHome.heroState.play.requestFocus() }.getOrDefault(false)
-                }
+                slides.isNotEmpty() -> heroEntry()
                 visibleRows.isNotEmpty() -> runCatching { monoHome.heroState.firstRow.requestFocus() }.getOrDefault(false)
                 isEmpty -> runCatching { emptyActionFocus.requestFocus() }.getOrDefault(false)
                 else -> false
             }
         }
     }
-    LaunchedEffect(restoreFocus, visibleRows, slides) {
+    LaunchedEffect(restoreFocus, visibleRows, slides, heroEntered) {
         if (!restoreFocus || initialLoading) return@LaunchedEffect
         val target = forYouVm.lastFocus
         when {
@@ -303,7 +287,7 @@ private fun ForYouFocusEffects(
                     heroListState.scrollToItem(rowIdx)
                     val cardIdx = rowCardIndex(
                         target.rowId, target.cardKey,
-                        continueItems, newMovies, newSeries, newArabic, favoriteChannels,
+                        continueItems, newMovies, newSeries, trendingItems, favoriteChannels,
                     )
                     if (cardIdx >= 0) rowListStates[target.rowId]?.scrollToItem(cardIdx)
                     withFrameNanos { }
@@ -316,7 +300,8 @@ private fun ForYouFocusEffects(
                     }
                 }
             }
-            slides.isNotEmpty() -> {
+            slides.isNotEmpty() && heroEntered -> {
+                // Returning to the hero after Details or the player: it was expanded, keep it.
                 withFrameNanos { }
                 runCatching { monoHome.heroState.play.requestFocus() }
             }
@@ -363,6 +348,7 @@ private fun ForYouPopulatedView(
     homeVm: HomeViewModel,
     forYouVm: ForYouViewModel,
     homeState: HomeUiState,
+    trailerAllowed: Boolean,
     slides: List<HeroSlide>,
     activeSlideIndex: Int,
     onSlideChanged: (Int) -> Unit,
@@ -370,7 +356,6 @@ private fun ForYouPopulatedView(
     continueItems: List<LauncherContinuationItem>,
     newMovies: List<MovieEntity>,
     newSeries: List<SeriesEntity>,
-    newArabic: List<NewArabicItem>,
     guide: GuideSliceState,
     cachedArtwork: Map<String, CachedArtwork>,
     cachedPosters: Map<String, String>,
@@ -389,7 +374,6 @@ private fun ForYouPopulatedView(
     onSeeAllLive: () -> Unit,
     onChildFocused: () -> Unit,
     onFocusedCardChanged: (FocusedCardTarget) -> Unit,
-    onShowDetails: (DetailsModalTarget) -> Unit,
     modifier: Modifier,
 ) {
     val slideContents = slides.map { slideHeroContent(it, homeState.trendingExtras, cachedArtwork, panelMeta) }
@@ -398,21 +382,30 @@ private fun ForYouPopulatedView(
         state = monoHome.heroState,
         topBar = monoHome.topBar,
         listState = heroListState,
+        rowAreaKey = visibleRows.firstOrNull()?.name,
         onBackFromRows = monoHome.onFocusBar,
         modifier = modifier,
         hero = { heroMod ->
+            val trailerKeys = slides.map { slide ->
+                when (slide) {
+                    is HeroSlide.Trending -> slide.item.snapshot.trailerKey
+                    is HeroSlide.FallbackMovie -> panelMeta[movieMetaKey(slide.movie.id)]?.trailerKey
+                }
+            }
             ForYouHero(
                 monoHome = monoHome,
                 homeVm = homeVm,
                 forYouVm = forYouVm,
+                trailerAllowed = trailerAllowed,
                 slides = slides,
                 slideContents = slideContents,
+                trailerKeys = trailerKeys,
                 activeSlideIndex = activeSlideIndex,
                 onSlideChanged = onSlideChanged,
                 scope = scope,
                 onPlayMovie = onPlayMovie,
+                onOpenMovie = onOpenMovie,
                 onOpenSeries = onOpenSeries,
-                onShowDetails = onShowDetails,
                 modifier = heroMod,
             )
         },
@@ -435,7 +428,8 @@ private fun ForYouPopulatedView(
                     }
                 }
                 ForYouRowContent(
-                    rowId, continueItems, newMovies, newSeries, newArabic, homeState.favoriteLive, guide,
+                    rowId, continueItems, newMovies, newSeries, homeState.trendingItems,
+                    homeState.trendingExtras, homeState.favoriteLive, guide,
                     cachedArtwork, cachedPosters, panelMeta, rListState, initialKey, requester, onSeeAllFocus,
                     onRowFocus, onPlayMovie, onPlayEpisode, onPlayChannel, onOpenMovie, onOpenSeries,
                     onSeeAllMovies, onSeeAllSeries, onSeeAllLive,
@@ -450,21 +444,23 @@ private fun ForYouHero(
     monoHome: MonoHomeHost,
     homeVm: HomeViewModel,
     forYouVm: ForYouViewModel,
+    trailerAllowed: Boolean,
     slides: List<HeroSlide>,
     slideContents: List<HeroContent>,
+    trailerKeys: List<String?>,
     activeSlideIndex: Int,
     onSlideChanged: (Int) -> Unit,
     scope: CoroutineScope,
     onPlayMovie: (Long, Long) -> Unit,
+    onOpenMovie: (MovieEntity) -> Unit,
     onOpenSeries: (SeriesEntity) -> Unit,
-    onShowDetails: (DetailsModalTarget) -> Unit,
     modifier: Modifier,
 ) {
     if (slideContents.isNotEmpty()) {
         HeroCarousel(
             slides = slideContents,
             state = monoHome.heroState,
-            playLabel = stringResource(R.string.home_trending_play),
+            playLabel = stringResource(R.string.hero_watch_now),
             onPlay = { shown ->
                 val slide = slides.getOrNull(slideContents.indexOf(shown))
                     ?: slides.getOrNull(activeSlideIndex) ?: return@HeroCarousel
@@ -480,39 +476,40 @@ private fun ForYouHero(
                     }
                 }
             },
-            detailsLabel = stringResource(R.string.content_menu_group_details),
+            detailsLabel = stringResource(R.string.details_more_details),
             onDetails = { shown ->
                 val slide = slides.getOrNull(slideContents.indexOf(shown))
                     ?: slides.getOrNull(activeSlideIndex) ?: return@HeroCarousel
                 forYouVm.lastFocus = ForYouFocusTarget.Hero
                 scope.launch {
                     when (slide) {
-                        is HeroSlide.Trending -> {
-                            val current = homeVm.revalidateTrendingItem(slide.item) ?: return@launch
-                            val resolved = homeVm.resolveTrendingDetails(current)
-                            onShowDetails(DetailsModalTarget.Trending(current, resolved.cache, resolved.tmdbWins))
+                        is HeroSlide.Trending -> when (val current = homeVm.revalidateTrendingItem(slide.item)) {
+                            is TrendingHomeItem.Movie -> onOpenMovie(current.movie)
+                            is TrendingHomeItem.Series -> onOpenSeries(current.series)
+                            null -> Unit
                         }
-                        is HeroSlide.FallbackMovie -> {
-                            val (cache, tmdbWins) = forYouVm.resolveFallbackMovieDetails(slide.movie)
-                            onShowDetails(DetailsModalTarget.Movie(slide.movie, cache, tmdbWins))
-                        }
+                        is HeroSlide.FallbackMovie -> onOpenMovie(slide.movie)
                     }
                 }
             },
             onSlideChanged = onSlideChanged,
+            trailerKeys = trailerKeys,
+            trailerAllowed = trailerAllowed,
             modifier = modifier,
         )
     } else {
         val layout = LocalHeroLayout.current
+        val mode = LocalHeroMode.current
         BackdropHero(
             content = monoHome.heroState.card ?: HeroContent(
                 title = stringResource(R.string.common_nav_for_you),
                 backdrop = null,
             ),
-            textBottom = layout.textBottomBrowse.dp,
-            rowTop = layout.rowTop.dp,
-            titleLines = layout.titleLines,
-            descriptionLines = layout.descriptionLines,
+            textBottom = layout.textBottom(mode).dp,
+            textTop = if (mode == tv.own.owntv.ui.components.mono.HeroMode.Browse) layout.textTopBrowse.dp else null,
+            rowTop = layout.rowTop(mode).dp,
+            titleLines = layout.textLines(mode).first,
+            descriptionLines = layout.textLines(mode).second,
             showProgress = monoHome.heroState.browsing,
             modifier = modifier,
         )
@@ -525,7 +522,8 @@ private fun ForYouRowContent(
     continueItems: List<LauncherContinuationItem>,
     newMovies: List<MovieEntity>,
     newSeries: List<SeriesEntity>,
-    newArabic: List<NewArabicItem>,
+    trendingItems: List<TrendingHomeItem>,
+    trendingExtras: Map<String, tv.own.owntv.features.home.TrendingExtras>,
     favoriteChannels: List<ChannelEntity>,
     guide: GuideSliceState,
     cachedArtwork: Map<String, CachedArtwork>,
@@ -558,9 +556,9 @@ private fun ForYouRowContent(
             newSeries, cachedArtwork, cachedPosters, panelMeta, listState, initialKey, requester,
             onSeeAllFocus, { k, h, t -> onRowFocus(k, h, t) }, onOpenSeries, onSeeAllSeries,
         )
-        ForYouRowId.NEW_ARABIC -> NewArabicRow(
-            newArabic, cachedArtwork, cachedPosters, panelMeta, listState, initialKey, requester,
-            onSeeAllFocus, { k, h, t -> onRowFocus(k, h, t) }, onOpenMovie, onOpenSeries, onSeeAllMovies,
+        ForYouRowId.TRENDING -> TrendingRow(
+            trendingItems, trendingExtras, cachedArtwork, panelMeta, listState, initialKey, requester,
+            onSeeAllFocus, { k, h, t -> onRowFocus(k, h, t) }, onOpenMovie, onOpenSeries,
         )
         ForYouRowId.FAVORITE_CHANNELS -> FavoriteChannelsRow(
             favoriteChannels, guide, listState, initialKey, requester,
@@ -575,12 +573,12 @@ private fun rowCardIndex(
     continueItems: List<LauncherContinuationItem>,
     newMovies: List<MovieEntity>,
     newSeries: List<SeriesEntity>,
-    newArabic: List<NewArabicItem>,
+    trendingItems: List<TrendingHomeItem>,
     channels: List<ChannelEntity>,
 ): Int = when (rowId) {
     ForYouRowId.CONTINUE -> continueItems.indexOfFirst { it.stableKey == cardKey }
     ForYouRowId.NEW_MOVIES -> if (cardKey == SEE_ALL_FOCUS_KEY) minOf(newMovies.size, MAX_NEW_ROW_ITEMS) else newMovies.indexOfFirst { it.id == cardKey }
     ForYouRowId.NEW_SERIES -> if (cardKey == SEE_ALL_FOCUS_KEY) minOf(newSeries.size, MAX_NEW_ROW_ITEMS) else newSeries.indexOfFirst { it.id == cardKey }
-    ForYouRowId.NEW_ARABIC -> if (cardKey == SEE_ALL_FOCUS_KEY) minOf(newArabic.size, MAX_NEW_ROW_ITEMS) else newArabic.indexOfFirst { it.stableKey == cardKey }
+    ForYouRowId.TRENDING -> trendingItems.indexOfFirst { it.stableKey == cardKey }
     ForYouRowId.FAVORITE_CHANNELS -> if (cardKey == SEE_ALL_FOCUS_KEY) minOf(channels.size, MAX_NEW_ROW_ITEMS) else channels.indexOfFirst { it.id == cardKey }
 }

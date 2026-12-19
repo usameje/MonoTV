@@ -53,27 +53,47 @@ fun MonoText(
     minLines: Int = 1,
     overflow: TextOverflow = TextOverflow.Visible,
     textAlign: TextAlign = TextAlign.Unspecified,
+    onTextLayout: ((TextLayoutResult) -> Unit)? = null,
+    textDirection: TextDirection? = null,
 ) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     var laidOut by remember { mutableStateOf<TextLayoutResult?>(null) }
     val unclipped = overflow == TextOverflow.Ellipsis
+    val resolvedDirection = textDirection ?: if (rtl) TextDirection.Rtl else TextDirection.Ltr
+    val merged = style.merge(
+        TextStyle(
+            color = color,
+            textAlign = textAlign,
+            textDirection = resolvedDirection,
+            lineHeightStyle = DescenderRoom,
+        ),
+    )
     BasicText(
-        text = "$ISOLATE$text$END_ISOLATE",
-        // Drawn from the laid out paragraph in place of the node's own drawing, which clips.
+        text = if (resolvedDirection == TextDirection.Content) text else "$ISOLATE$text$END_ISOLATE",
+        // BasicText treats color as draw-only and skips onTextLayout when only color changes (e.g.
+        // on D-pad focus), so pass merged.color/brush explicitly when painting the unclipped paragraph.
         modifier = if (!unclipped) {
             modifier
         } else {
-            modifier.drawWithContent { laidOut?.multiParagraph?.paint(drawContext.canvas) }
+            modifier.drawWithContent {
+                val mp = laidOut?.multiParagraph ?: return@drawWithContent
+                val brush = merged.brush
+                if (brush != null) {
+                    mp.paint(drawContext.canvas, brush, merged.alpha, merged.shadow, merged.textDecoration, merged.drawStyle)
+                } else {
+                    mp.paint(drawContext.canvas, merged.color, merged.shadow, merged.textDecoration, merged.drawStyle)
+                }
+            }
         },
-        style = style.merge(
-            TextStyle(
-                color = color,
-                textAlign = textAlign,
-                textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr,
-                lineHeightStyle = DescenderRoom,
-            ),
-        ),
-        onTextLayout = if (unclipped) ({ laidOut = it }) else null,
+        style = merged,
+        onTextLayout = if (unclipped || onTextLayout != null) {
+            { result ->
+                if (unclipped) laidOut = result
+                onTextLayout?.invoke(result)
+            }
+        } else {
+            null
+        },
         maxLines = maxLines,
         minLines = minLines,
         overflow = overflow,

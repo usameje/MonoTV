@@ -323,7 +323,9 @@ class MovieViewModel(
         .transformLatest { (m, _) ->
             if (m == null) { emit(null); return@transformLatest }
             resolvedMeta[m.id]?.let { emit(MovieMeta(m.id, it)); return@transformLatest }
-            delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
+            if (m.id != _openedMovie.value?.id) {
+                delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
+            }
             jellyfinProgress.refreshTitle(MediaType.MOVIE, m.id)
             val cache = runCatching { metadata.resolveMovie(m) }.getOrNull()
             if (cache != null) {
@@ -356,6 +358,10 @@ class MovieViewModel(
     val metadataMode: StateFlow<tv.own.owntv.core.metadata.MetadataMode> = settings.metadataMode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.metadata.MetadataMode.TMDB_ONLY)
 
+    private val _openedMovie = MutableStateFlow<MovieEntity?>(null)
+    val openedMovie: StateFlow<MovieEntity?> = _openedMovie.asStateFlow()
+    private val movieStack = ArrayDeque<MovieEntity>()
+
     // Observable so the player HUD's favorite toggle can reflect/act on the movie being played.
     private val _playingMovie = MutableStateFlow<MovieEntity?>(null)
     val playingMovie: StateFlow<MovieEntity?> = _playingMovie.asStateFlow()
@@ -374,7 +380,9 @@ class MovieViewModel(
     private var playingRef: PlayingRef? = null
 
     init {
-        viewModelScope.clearWhenSealed(_selectedMovie, sealedCategoryIds) { it.categoryId }
+        listOf(_selectedMovie, _openedMovie).forEach {
+            viewModelScope.clearWhenSealed(it, sealedCategoryIds) { m -> m.categoryId }
+        }
         // Periodically persist resume position for the movie currently playing. This is the crash
         // backstop; the real saves happen on pause (below) and on leaving the player.
         viewModelScope.launch {
@@ -570,6 +578,45 @@ class MovieViewModel(
     }
     fun setSearchQuery(query: String) { _search.value = query }
     fun onMovieFocused(movie: MovieEntity) { _selectedMovie.value = movie }
+
+    fun openMovie(movie: MovieEntity, push: Boolean = false) {
+        if (push) {
+            _openedMovie.value?.let { current ->
+                if (movieStack.size >= 12) movieStack.removeFirst()
+                movieStack.addLast(current)
+            }
+        } else {
+            movieStack.clear()
+        }
+        _openedMovie.value = movie
+        _selectedMovie.value = movie
+        if (!resolvedMeta.containsKey(movie.id)) _metaRefreshTick.value++
+    }
+
+    fun openMovieById(movieId: Long) {
+        viewModelScope.launch {
+            val movie = movieDao.getById(movieId) ?: return@launch
+            openMovie(movie, push = false)
+        }
+    }
+
+    fun hasStackedMovie(): Boolean = movieStack.isNotEmpty()
+
+    fun closeMovie(): Boolean {
+        if (movieStack.isNotEmpty()) {
+            val previous = movieStack.removeLast()
+            _openedMovie.value = previous
+            _selectedMovie.value = previous
+            return true
+        }
+        _openedMovie.value = null
+        return false
+    }
+
+    fun closeAllMovies() {
+        movieStack.clear()
+        _openedMovie.value = null
+    }
 
     /** Search's "Go to movie": the titles scroll to [reveal] and focus it, then call [revealDone]. */
     private val _reveal = MutableStateFlow<tv.own.owntv.features.search.Reveal?>(null)

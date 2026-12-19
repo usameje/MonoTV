@@ -146,4 +146,20 @@ class MonoNavRulesTest {
         assertEquals(MonoBack.Shared(BackAction.RETURN_TO_SEARCH), back(MainSection.MOVIES, searchReturn = MainSection.MOVIES))
         assertEquals(MonoBack.ForYou, back(MainSection.MOVIES, searchReturn = MainSection.MOVIES, barFocused = true))
     }
+
+    @Test
+    fun `details full-bleed hides top bar whenever a movie or series detail is open`() {
+        assertEquals(true, isDetailsFullBleed(hasOpenedMovie = true, hasOpenedSeries = false))
+        assertEquals(true, isDetailsFullBleed(hasOpenedMovie = false, hasOpenedSeries = true))
+        assertEquals(true, isDetailsFullBleed(hasOpenedMovie = true, hasOpenedSeries = true))
+        assertEquals(false, isDetailsFullBleed(hasOpenedMovie = false, hasOpenedSeries = false))
+    }
+
+    @Test
+    fun `last section only updates for browse tabs outside full-bleed details`() {
+        assertEquals(true, shouldUpdateLastSection(MonoTab.MOVIES, detailsFullBleed = false))
+        assertEquals(false, shouldUpdateLastSection(null, detailsFullBleed = false))
+        assertEquals(false, shouldUpdateLastSection(MonoTab.MOVIES, detailsFullBleed = true))
+        assertEquals(false, shouldUpdateLastSection(MonoTab.SERIES, detailsFullBleed = true))
+    }
 }

@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -39,6 +40,14 @@ import tv.own.owntv.core.theme.UiFontScale
 import tv.own.owntv.core.theme.UiZoom
 import tv.own.owntv.core.categorylock.CategoryRelock
 import tv.own.owntv.core.categorylock.SealedPlaybackGuard
+import tv.own.owntv.ui.shared.theme.MonoThemeId
+
+internal fun observeMonoTheme(
+    slugs: Flow<String>,
+    scope: CoroutineScope,
+): StateFlow<MonoThemeId?> = slugs
+    .map { MonoThemeId.fromSlug(it) }
+    .stateIn(scope, SharingStarted.Eagerly, null)
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class ShellViewModel(
@@ -144,6 +153,9 @@ class ShellViewModel(
 
     val themeMode: StateFlow<ThemeMode> = settings.themeMode
         .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.DARK)
+
+    /** null = still loading; otherwise the resolved persisted Mono theme. */
+    val monoTheme: StateFlow<MonoThemeId?> = observeMonoTheme(settings.monoTheme, viewModelScope)
 
     val uiZoomPercent: StateFlow<Int> = settings.uiZoomPercent
         .stateIn(viewModelScope, SharingStarted.Eagerly, UiZoom.DEFAULT)

@@ -38,6 +38,7 @@ import tv.own.owntv.core.model.ContentMenu
 import tv.own.owntv.core.theme.AccentColor
 import tv.own.owntv.core.theme.AppFontFamily
 import tv.own.owntv.core.theme.FontCustomization
+import tv.own.owntv.core.theme.MonoThemeSlug
 import tv.own.owntv.core.theme.PopupFontScale
 import tv.own.owntv.core.theme.PopupSizeScale
 import tv.own.owntv.core.theme.ThemeMode
@@ -657,6 +658,8 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val BRAND_ACCENT_TRIANGLE = booleanPreferencesKey("brand_accent_triangle")
         // Top-tab navigation shell and "For you" Home in place of the dock (default off, per device).
         val USE_NEW_UI = booleanPreferencesKey("use_new_ui")
+        // Mono design theme slug ("midnight", "graphite", "violet", "emerald", "amber", "rose").
+        val MONO_THEME = stringPreferencesKey("mono_theme")
         // Phone bottom bar (not the TV rail keys — a different control): names under the icons, and
         // whether it slides away while a list scrolls down. Plus counts in the browse sheets.
         val PHONE_NAV_LABELS = booleanPreferencesKey("phone_nav_labels")
@@ -1483,6 +1486,13 @@ class SettingsRepository(private val context: Context, private val localeStore: 
 
     suspend fun setUseNewUi(on: Boolean) {
         context.dataStore.edit { it[Keys.USE_NEW_UI] = on }
+    }
+
+    /** Selected Mono UI theme slug (default "midnight", safe fallback when unknown). */
+    val monoTheme: Flow<String> = prefsFlow { readMonoTheme(it) }
+
+    suspend fun setMonoTheme(slug: String) {
+        context.dataStore.edit { writeMonoTheme(it, slug) }
     }
 
     val navLength: Flow<NavLength> = prefsFlow { prefs ->
@@ -3473,6 +3483,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             // Settings personalization: Quick pins (including their order) and the independently arranged
             // action order for each of the four long-press content menus.
             Keys.QUICK_PINNED,
+            Keys.MONO_THEME,
         )
         val stringSets = listOf(
             // The STATIC-mode hidden set rides with backup so a reinstall keeps the user's hidden icons.
@@ -4220,3 +4231,10 @@ private val PROFILE_DISPLAY_FIELDS: Map<String, String> by lazy {
 /** The active profile's own choice, else the shared setting, else no preference. */
 internal fun profileLang(prefs: Preferences, prefix: String, shared: Preferences.Key<String>): String =
     prefs[activeProfileLangKey(prefs, prefix)] ?: prefs[shared] ?: ""
+
+internal fun readMonoTheme(prefs: Preferences): String =
+    MonoThemeSlug.resolve(prefs[SettingsRepository.Keys.MONO_THEME])
+
+internal fun writeMonoTheme(prefs: MutablePreferences, slug: String) {
+    prefs[SettingsRepository.Keys.MONO_THEME] = MonoThemeSlug.resolve(slug)
+}

@@ -3,6 +3,7 @@ package tv.own.owntv.features.settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -12,16 +13,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import tv.own.owntv.debug.gallery.DebugGalleryRow
-import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.theme.stageText
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Text
+import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
+import tv.own.owntv.debug.gallery.DebugGalleryRow
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /**
  * Maintainer-only tools, opened from More › Developer (as on the phone). Reached only when
@@ -34,14 +35,21 @@ fun DeveloperScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val devRebuild by vm.devRebuild.collectAsStateWithLifecycle()
 
     val firstFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { firstFocus.requestFocus() } }
+    LaunchedEffect(Unit) { delay(60); runCatching { firstFocus.requestFocus() } }
     BackHandler { onBack() }
-    // Drawn as the other More pages: the 42 px title, then Stage rows.
-    androidx.compose.foundation.layout.Column(
+    val spacing = MonoThemeTokens.spacing
+    Column(
         modifier.fillMaxSize().focusGroup(),
-        verticalArrangement = Arrangement.spacedBy(6.mpx),
+        verticalArrangement = Arrangement.spacedBy(spacing.xs),
     ) {
-        Text("Developer", style = stageText(42, 800), color = StageColors.Text, modifier = Modifier.padding(bottom = 20.mpx))
+        MonoText(
+            "Developer",
+            style = MonoThemeTokens.typography.title,
+            color = MonoThemeTokens.colors.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(bottom = spacing.md),
+        )
         StageSettingRow(
             icon = OwnTVIcon.SHARE,
             title = "Rebuild Now Trending",

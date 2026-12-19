@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="details_more_details">상세 정보</string>
+    <string name="hero_watch_now">지금 시청</string>
+    <string name="home_row_trending">인기 급상승</string>
+</resources>

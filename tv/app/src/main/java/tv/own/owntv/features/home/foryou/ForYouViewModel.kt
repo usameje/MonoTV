@@ -24,8 +24,8 @@ import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.home.GuideSliceState
-import tv.own.owntv.core.home.NewArabicItem
 import tv.own.owntv.core.home.NewReleasesReader
+import tv.own.owntv.core.home.TrendingHomeItem
 import tv.own.owntv.core.launcher.LauncherContinuationItem
 import tv.own.owntv.core.launcher.LauncherContinuationKind
 import tv.own.owntv.core.live.GuideReader
@@ -34,14 +34,16 @@ import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.ui.shared.components.RatingSource
+import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 
 private const val PREFETCH_PER_ROW = 8
 private const val GUIDE_WINDOW_MS = 360 * 60_000L
 private const val HALF_HOUR_MS = 30 * 60_000L
 
 /**
- * Data and metadata state for the top-tab shell's "For you" Home rows (`New movies`, `New series`,
- * `New Arabic`), kept separate from [tv.own.owntv.features.home.HomeViewModel].
+ * Data and metadata state for the top-tab shell's "For you" Home rows (`New movies`, `New series`),
+ * kept separate from [tv.own.owntv.features.home.HomeViewModel].
  */
 class ForYouViewModel(
     private val reader: NewReleasesReader,
@@ -60,9 +62,6 @@ class ForYouViewModel(
 
     private val _newSeries = MutableStateFlow(ForYouRowState<SeriesEntity>())
     val newSeries: StateFlow<ForYouRowState<SeriesEntity>> = _newSeries.asStateFlow()
-
-    private val _newArabic = MutableStateFlow(ForYouRowState<NewArabicItem>())
-    val newArabic: StateFlow<ForYouRowState<NewArabicItem>> = _newArabic.asStateFlow()
 
     private val _cachedArtwork = MutableStateFlow<Map<String, CachedArtwork>>(emptyMap())
     val cachedArtwork: StateFlow<Map<String, CachedArtwork>> = _cachedArtwork.asStateFlow()
@@ -90,8 +89,7 @@ class ForYouViewModel(
         loadJob = viewModelScope.launch {
             val moviesTask = async { loadMoviesRow(pid) }
             val seriesTask = async { loadSeriesRow(pid) }
-            val arabicTask = async { loadArabicRow(pid) }
-            val allPrefetch = awaitAll(moviesTask, seriesTask, arabicTask).flatten()
+            val allPrefetch = awaitAll(moviesTask, seriesTask).flatten()
             scheduleBackgroundPrefetch(allPrefetch)
         }
     }
@@ -122,33 +120,6 @@ class ForYouViewModel(
             _cachedPosters.update { it + posters.mapKeys { (id, _) -> seriesMetaKey(id) } }
         }
         return series.take(PREFETCH_PER_ROW).map { ForYouResolveTarget.Series(it) }
-    }
-
-    private suspend fun loadArabicRow(profileId: Long): List<ForYouResolveTarget> {
-        val arabic = runCatching { reader.loadNewArabic(profileId) }.getOrDefault(emptyList())
-        _newArabic.value = ForYouRowState(arabic, loading = false)
-        val movies = arabic.filterIsInstance<NewArabicItem.Movie>().map { it.movie }
-        val series = arabic.filterIsInstance<NewArabicItem.Series>().map { it.series }
-        val mArt = if (movies.isEmpty()) emptyMap() else runCatching { metadata.cachedMovieArtwork(movies) }.getOrDefault(emptyMap())
-        val sArt = if (series.isEmpty()) emptyMap() else runCatching { metadata.cachedSeriesArtwork(series) }.getOrDefault(emptyMap())
-        if (mArt.isNotEmpty() || sArt.isNotEmpty()) {
-            _cachedArtwork.update { current ->
-                current + mArt.mapKeys { (id, _) -> movieMetaKey(id) } + sArt.mapKeys { (id, _) -> seriesMetaKey(id) }
-            }
-        }
-        val mPosters = if (movies.isEmpty()) emptyMap() else runCatching { metadata.cachedMoviePosters(movies) }.getOrDefault(emptyMap())
-        val sPosters = if (series.isEmpty()) emptyMap() else runCatching { metadata.cachedSeriesPosters(series) }.getOrDefault(emptyMap())
-        if (mPosters.isNotEmpty() || sPosters.isNotEmpty()) {
-            _cachedPosters.update { current ->
-                current + mPosters.mapKeys { (id, _) -> movieMetaKey(id) } + sPosters.mapKeys { (id, _) -> seriesMetaKey(id) }
-            }
-        }
-        return arabic.take(PREFETCH_PER_ROW).map {
-            when (it) {
-                is NewArabicItem.Movie -> ForYouResolveTarget.Movie(it.movie)
-                is NewArabicItem.Series -> ForYouResolveTarget.Series(it.series)
-            }
-        }
     }
 
     private fun scheduleBackgroundPrefetch(targets: List<ForYouResolveTarget>) {
@@ -230,19 +201,25 @@ class ForYouViewModel(
         progressDao.get(pid, MediaType.MOVIE, movieId)?.positionMs ?: 0L
     }
 
-    suspend fun resolveFallbackMovieDetails(movie: MovieEntity): Pair<MetadataCacheEntity?, Boolean> =
-        withContext(Dispatchers.IO) {
-            val cfg = settings.metadataConfig()
-            val cache = runCatching { metadata.resolveMovie(movie) }.getOrNull()
-            cache to cfg.mode.tmdbWins
-        }
-
     private suspend fun resolveTarget(target: ForYouResolveTarget) {
         when (target) {
             is ForYouResolveTarget.Movie -> resolveMovieTarget(target.metaKey, target.movie)
             is ForYouResolveTarget.Series -> resolveSeriesTarget(target.metaKey, target.series)
             is ForYouResolveTarget.Continue -> resolveContinueTarget(target.metaKey, target.item)
+            is ForYouResolveTarget.Trending -> resolveTrendingTarget(target.metaKey, target.item)
         }
+    }
+
+    private suspend fun resolveTrendingTarget(key: String, item: TrendingHomeItem) {
+        val (cache, durationSecs) = when (item) {
+            is TrendingHomeItem.Movie -> runCatching {
+                metadata.resolveKnownMovie(item.movie, item.snapshot.tmdbId)
+            }.getOrNull() to item.movie.durationSecs
+            is TrendingHomeItem.Series -> runCatching {
+                metadata.resolveKnownSeries(item.series, item.snapshot.tmdbId)
+            }.getOrNull() to null
+        }
+        if (cache != null) publishCache(key, cache, durationSecs)
     }
 
     private suspend fun resolveMovieTarget(key: String, movie: MovieEntity) {
@@ -269,7 +246,8 @@ class ForYouViewModel(
                             heroBackdropUrl = movie.backdropUrl,
                             overview = movie.plot,
                             year = movie.year ?: movie.parsedYear,
-                            rating = movie.rating,
+                            rating = positiveRatingOrNull(movie.rating),
+                            ratingSource = RatingSource.IMDB,
                             durationSecs = movie.durationSecs,
                         ))
                     }
@@ -283,7 +261,10 @@ class ForYouViewModel(
                     runCatching { metadata.resolveEpisode(series, ep) }.getOrNull()
                 } else null
                 val backdropPath = showCache?.backdropPath ?: epCache?.backdropPath ?: epCache?.posterPath
+                val tmdbRating = positiveRatingOrNull(showCache?.rating)
+                val provRating = positiveRatingOrNull(series.rating)
                 val panel = PanelMetadata(
+                    title = showCache?.title?.takeIf { t -> t.isNotBlank() },
                     backdropUrl = MetadataImages.backdrop(backdropPath) ?: series.backdropUrl,
                     heroBackdropUrl = MetadataImages.backdrop(backdropPath, size = "w1280") ?: series.backdropUrl,
                     logoUrl = MetadataImages.logo(showCache?.logoPath),
@@ -292,9 +273,11 @@ class ForYouViewModel(
                         ?: ep.plot?.takeIf { o -> o.isNotBlank() }
                         ?: series.plot?.takeIf { o -> o.isNotBlank() },
                     year = showCache?.year ?: series.year ?: series.parsedYear,
-                    rating = showCache?.rating ?: series.rating,
+                    rating = tmdbRating ?: provRating,
+                    ratingSource = if (tmdbRating != null) RatingSource.TMDB else RatingSource.IMDB,
                     durationSecs = ep.durationSecs,
                     genres = parseGenres(showCache?.genresJson),
+                    trailerKey = showCache?.trailerKey,
                 )
                 _panelMeta.update { it + (key to panel) }
                 if (panel.backdropUrl != null || panel.logoUrl != null) {
@@ -313,15 +296,18 @@ class ForYouViewModel(
         val logo = MetadataImages.logo(cache.logoPath)
         val poster = MetadataImages.poster(cache.posterPath)
         val panel = PanelMetadata(
+            title = cache.title?.takeIf { it.isNotBlank() },
             backdropUrl = backdrop,
             heroBackdropUrl = heroBackdrop,
             logoUrl = logo,
             posterUrl = poster,
             overview = cache.overview?.takeIf { it.isNotBlank() },
             year = cache.year,
-            rating = cache.rating,
+            rating = positiveRatingOrNull(cache.rating),
+            ratingSource = RatingSource.TMDB,
             durationSecs = durationSecs,
             genres = parseGenres(cache.genresJson),
+            trailerKey = cache.trailerKey,
         )
         _panelMeta.update { it + (key to panel) }
         if (backdrop != null || logo != null) {

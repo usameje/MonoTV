@@ -58,7 +58,9 @@ import tv.own.owntv.features.shell.OfflineBanner
 import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.features.shell.ShellContent
 import tv.own.owntv.features.shell.ShellContentEffects
+import tv.own.owntv.features.shell.ShellDetailsHost
 import tv.own.owntv.features.shell.components.SolidAmbientBackdrop
+import tv.own.owntv.features.shell.isDetachedDetails
 import tv.own.owntv.features.shell.host.BackAction
 import tv.own.owntv.features.shell.host.ShellHostScope
 import tv.own.owntv.features.shell.host.ShellNavigationHooks
@@ -67,7 +69,6 @@ import tv.own.owntv.features.shell.rememberShellContentState
 import tv.own.owntv.ui.components.mono.HeroPageState
 import tv.own.owntv.ui.components.mono.PillButton
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-import tv.own.owntv.ui.stage.stageBackground
 import tv.own.owntv.ui.theme.LocalGlass
 
 /** Frames a screen gets to offer somewhere to focus before Down gives up on its entry hook. */
@@ -130,7 +131,10 @@ internal fun MonoShell(
     val content = rememberShellContentState(host, onSelectSection)
     val shellVm = content.shellVm
     val playerMode by shellVm.playerMode
-    ShellContentEffects(content, selectedSection, activeProfileId, activePlaylistId)
+    val openedMovie by content.movieVm.openedMovie.collectAsStateWithLifecycle()
+    val openedSeries by content.seriesVm.openedSeries.collectAsStateWithLifecycle()
+    val detailsFullBleed = isDetailsFullBleed(openedMovie != null, openedSeries != null)
+    ShellContentEffects(content, selectedSection, activeProfileId, activePlaylistId, detailsOpen = detailsFullBleed)
 
     val settingsRepo = koinInject<tv.own.owntv.core.settings.SettingsRepository>()
     val audioBackKeepsPlaying by settingsRepo.audioBackKeepsPlaying.collectAsStateWithLifecycle(initialValue = true)
@@ -153,12 +157,16 @@ internal fun MonoShell(
     val tabs = monoTabs(visibleSections)
     val tab = monoTabOf(selectedSection)
     val selectedIndex = tabs.indexOf(tab)
-    LaunchedEffect(selectedSection) {
-        if (tab != null) lastSection = selectedSection
-    }
     val extraPage by shellVm.libraryPage.collectAsStateWithLifecycle()
     val libraryPage = currentLibraryPage(selectedSection, extraPage)
     val libraryPills = if (tab == MonoTab.LIBRARY) libraryPages(visibleSections) else emptyList()
+    val detachedDetails = isDetachedDetails(selectedSection, extraPage, openedMovie != null, openedSeries != null)
+    LaunchedEffect(selectedSection, detailsFullBleed) {
+        if (shouldUpdateLastSection(tab, detailsFullBleed)) lastSection = selectedSection
+    }
+    LaunchedEffect(detailsFullBleed) {
+        if (detailsFullBleed) focus.held = false
+    }
     // Favourites' filter, History's tab and their scroll places, across the player.
     val pageState = rememberSaveableStateHolder()
 
@@ -178,6 +186,7 @@ internal fun MonoShell(
         entryJob?.cancel()
         focus.held = true
         host.restoreFocus = false
+        content.closeAllDetails()
         choose()
     }
     val selectFromBar: (MainSection) -> Unit = { section -> chooseFromBar { onSelectSection(section) } }
@@ -245,13 +254,6 @@ internal fun MonoShell(
     }
 
     BackHandler(enabled = !host.isHostOverlayActive) {
-        if (content.homeReturn == selectedSection && !focus.bar) {
-            content.homeReturn = null
-            focus.held = false
-            host.restoreFocus = true
-            onSelectSection(MainSection.HOME)
-            return@BackHandler
-        }
         val back = resolveMonoBack(
             playerMode, audioBackKeepsPlaying, host.showAvatarPicker, host.showPlaylistPicker, host.showExit,
             selectedSection, content.searchReturn, barFocused = focus.bar,
@@ -298,7 +300,7 @@ internal fun MonoShell(
         tv.own.owntv.core.util.Perf.stamp("shell-composed")
         withFrameNanos { }
         // Settings may be opening with a request of its own (setup's "Add a TV guide").
-        if (selectedSection != MainSection.SETTINGS && !content.openEpgAdd) focusBar()
+        if (selectedSection != MainSection.SETTINGS && !content.openEpgAdd && !detailsFullBleed) focusBar()
     }
     LaunchedEffect(playerMode) {
         if (!shouldShowBrowseContent(playerMode)) {
@@ -310,7 +312,7 @@ internal fun MonoShell(
         if (!focus.browse && !parked) runCatching { park.requestFocus() }
     }
 
-    val shellBase = if (LocalGlass.current.enabled) Color.Transparent else tv.own.owntv.ui.theme.LocalStagePalette.current.page
+    val shellBase = if (LocalGlass.current.enabled) Color.Transparent else MonoThemeTokens.colors.background
 
     Box(
         modifier
@@ -343,163 +345,172 @@ internal fun MonoShell(
                     }
                     .focusable(),
             )
-            MonoShellTheme {
-                val spacing = MonoThemeTokens.spacing
+            val spacing = MonoThemeTokens.spacing
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .background(MonoThemeTokens.colors.background)
+                    .onFocusChanged { focus.browse = it.hasFocus }
+                    // One group with a restorer: coming back from the mini player lands on the control left.
+                    .focusRequester(host.shellContentFocus)
+                    .focusRestorer()
+                    .focusGroup(),
+            ) {
+                if (isOffline) OfflineBanner()
+                val extra = extraPage
+                val barInsideScreen = selectedSection == MainSection.HOME && extra == null
+                val hideTopBar = barInsideScreen || detailsFullBleed
+                val topBarContent: @Composable () -> Unit = {
+                    MonoTopBar(
+                        tabs = tabs,
+                        selectedIndex = selectedIndex,
+                        selectedSection = selectedSection,
+                        weatherInfo = weatherInfo,
+                        weatherFahrenheit = weatherFahrenheit,
+                        selectedTab = selectedTab,
+                        focusable = focus::barOpen,
+                        onSelectTab = selectTab,
+                        onSearch = {
+                            focus.held = false
+                            host.restoreFocus = false
+                            content.searchVm.setQuery("")
+                            content.trendingSearchActive = false
+                            content.restoreTrendingSearchFocus = false
+                            content.searchTakesFocus = true
+                            if (selectedSection == MainSection.SEARCH) enterScreen() else onSelectSection(MainSection.SEARCH)
+                        },
+                        onProfile = {
+                            host.restoreFocus = false
+                            onSelectSection(MainSection.MORE)
+                            enterScreen()
+                        },
+                        onDown = { fromIcon ->
+                            if (fromIcon && (playerMode == PlayerMode.AUDIO || playerMode == PlayerMode.MINI)) {
+                                focus.held = false
+                                host.enterNowPlaying()
+                            } else if (!fromIcon && monoTabOf(shellVm.selectedSection.value) == MonoTab.LIBRARY) {
+                                enterPills()
+                            } else {
+                                enterScreen()
+                            }
+                        },
+                        onBarFocusChanged = { focus.bar = it },
+                        onBarHorizontalKey = {
+                            entryJob?.cancel()
+                            focus.held = true
+                        },
+                    )
+                }
+                if (!hideTopBar) {
+                    Box(Modifier.padding(top = spacing.tvSafeVertical, bottom = spacing.sm)) { topBarContent() }
+                }
+                host.audioBarContent?.let { audioBar ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = spacing.tvSafeHorizontal),
+                        horizontalArrangement = Arrangement.End,
+                    ) { audioBar() }
+                }
                 Column(
                     Modifier
-                        .fillMaxSize()
-                        .stageBackground(tv.own.owntv.ui.theme.stageAccent.accent)
-                        .onFocusChanged { focus.browse = it.hasFocus }
-                        // One group with a restorer: coming back from the mini player lands on the control left.
-                        .focusRequester(host.shellContentFocus)
-                        .focusRestorer()
-                        .focusGroup(),
-                ) {
-                    if (isOffline) OfflineBanner()
-                    val extra = extraPage
-                    val barInsideScreen = selectedSection == MainSection.HOME && extra == null
-                    val topBarContent: @Composable () -> Unit = {
-                        MonoTopBar(
-                            tabs = tabs,
-                            selectedIndex = selectedIndex,
-                            selectedSection = selectedSection,
-                            weatherInfo = weatherInfo,
-                            weatherFahrenheit = weatherFahrenheit,
-                            selectedTab = selectedTab,
-                            focusable = focus::barOpen,
-                            onSelectTab = selectTab,
-                            onSearch = {
-                                focus.held = false
-                                host.restoreFocus = false
-                                content.searchVm.setQuery("")
-                                content.trendingSearchActive = false
-                                content.restoreTrendingSearchFocus = false
-                                content.searchTakesFocus = true
-                                if (selectedSection == MainSection.SEARCH) enterScreen() else onSelectSection(MainSection.SEARCH)
-                            },
-                            onProfile = {
-                                host.restoreFocus = false
-                                onSelectSection(MainSection.MORE)
-                                enterScreen()
-                            },
-                            onDown = { fromIcon ->
-                                if (fromIcon && (playerMode == PlayerMode.AUDIO || playerMode == PlayerMode.MINI)) {
-                                    focus.held = false
-                                    host.enterNowPlaying()
-                                } else if (!fromIcon && monoTabOf(shellVm.selectedSection.value) == MonoTab.LIBRARY) {
-                                    enterPills()
-                                } else {
-                                    enterScreen()
-                                }
-                            },
-                            onBarFocusChanged = { focus.bar = it },
-                            onBarHorizontalKey = {
-                                entryJob?.cancel()
-                                focus.held = true
-                            },
-                        )
-                    }
-                    if (!barInsideScreen) {
-                        Box(Modifier.padding(top = spacing.tvSafeVertical, bottom = spacing.sm)) { topBarContent() }
-                    }
-                    host.audioBarContent?.let { audioBar ->
-                        Row(
-                            Modifier.fillMaxWidth().padding(horizontal = spacing.tvSafeHorizontal),
-                            horizontalArrangement = Arrangement.End,
-                        ) { audioBar() }
-                    }
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            // Left and Right stop at the screen's edge; a wider search would jump to the bar.
-                            .focusProperties {
-                                onExit = {
-                                    if (requestedFocusDirection == FocusDirection.Left ||
-                                        requestedFocusDirection == FocusDirection.Right
-                                    ) {
-                                        cancelFocusChange()
-                                    }
-                                }
-                            }
-                            .focusGroup(),
-                    ) {
-                        if (libraryPills.isNotEmpty()) {
-                            Row(
-                                Modifier
-                                    .padding(horizontal = spacing.tvSafeHorizontal, vertical = spacing.sm)
-                                    .onFocusChanged {
-                                        focus.pills = it.hasFocus
-                                        if (it.hasFocus) {
-                                            focus.held = true
-                                            focus.onPills = true
-                                        }
-                                    }
-                                    // Down goes into the page, Up to the tab.
-                                    .onPreviewKeyEvent { e ->
-                                        if (e.key != Key.DirectionDown && e.key != Key.DirectionUp) return@onPreviewKeyEvent false
-                                        if (e.type == KeyEventType.KeyDown) {
-                                            if (e.key == Key.DirectionDown) enterScreen() else focusBar()
-                                        }
-                                        true
-                                    }
-                                    // Up from the page lands on the open page's pill.
-                                    .focusProperties { onEnter = { runCatching { libraryPill.requestFocus() } } }
-                                    .focusGroup(),
-                                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                            ) {
-                                libraryPills.forEach { page ->
-                                    val chosen = page == libraryPage
-                                    PillButton(
-                                        text = stringResource(page.label),
-                                        onClick = {
-                                            if (!chosen) {
-                                                chooseFromBar { shellVm.openLibrary(page) }
-                                                focus.onPills = true
-                                            }
-                                        },
-                                        primary = chosen,
-                                        modifier = if (chosen) Modifier.focusRequester(libraryPill) else Modifier,
-                                    )
+                        .weight(1f)
+                        .fillMaxWidth()
+                        // Left and Right stop at the screen's edge; a wider search would jump to the bar.
+                        .focusProperties {
+                            onExit = {
+                                if (requestedFocusDirection == FocusDirection.Left ||
+                                    requestedFocusDirection == FocusDirection.Right ||
+                                    (detailsFullBleed && requestedFocusDirection == FocusDirection.Up && host.audioBarContent == null)
+                                ) {
+                                    cancelFocusChange()
                                 }
                             }
                         }
-                        // Two groups: the guard and the restorer each need a focus target of their own.
+                        .focusGroup(),
+                ) {
+                    if (!detailsFullBleed && libraryPills.isNotEmpty()) {
+                        Row(
+                            Modifier
+                                .padding(horizontal = spacing.tvSafeHorizontal, vertical = spacing.sm)
+                                .onFocusChanged {
+                                    focus.pills = it.hasFocus
+                                    if (it.hasFocus) {
+                                        focus.held = true
+                                        focus.onPills = true
+                                    }
+                                }
+                                // Down goes into the page, Up to the tab.
+                                .onPreviewKeyEvent { e ->
+                                    if (e.key != Key.DirectionDown && e.key != Key.DirectionUp) return@onPreviewKeyEvent false
+                                    if (e.type == KeyEventType.KeyDown) {
+                                        if (e.key == Key.DirectionDown) enterScreen() else focusBar()
+                                    }
+                                    true
+                                }
+                                // Up from the page lands on the open page's pill.
+                                .focusProperties { onEnter = { runCatching { libraryPill.requestFocus() } } }
+                                .focusGroup(),
+                            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                        ) {
+                            libraryPills.forEach { page ->
+                                val chosen = page == libraryPage
+                                PillButton(
+                                    text = stringResource(page.label),
+                                    onClick = {
+                                        if (!chosen) {
+                                            chooseFromBar { shellVm.openLibrary(page) }
+                                            focus.onPills = true
+                                        }
+                                    },
+                                    primary = chosen,
+                                    modifier = if (chosen) Modifier.focusRequester(libraryPill) else Modifier,
+                                )
+                            }
+                        }
+                    }
+                    // Two groups: the guard and the restorer each need a focus target of their own.
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .focusProperties {
+                                onEnter = { if (!hideTopBar && focus.held && (focus.bar || focus.pills)) cancelFocusChange() }
+                            }
+                            .focusGroup(),
+                    ) {
                         Box(
                             Modifier
-                                .weight(1f)
-                                .fillMaxWidth()
-                                .focusProperties {
-                                    onEnter = { if (!barInsideScreen && focus.held && (focus.bar || focus.pills)) cancelFocusChange() }
-                                }
-                                .focusGroup(),
-                        ) {
-                            Box(
-                                Modifier
-                                    .fillMaxSize()
-                                    // Should a screen get focus past the guard, the bar takes it back. Every
-                                    // way in that the user asked for has let go of the bar first.
-                                    .onFocusChanged {
-                                        if (!barInsideScreen && it.hasFocus && focus.held) {
-                                            scope.launch {
-                                                withFrameNanos { }
-                                                if (focus.held) {
-                                                    runCatching { (if (focus.onPills) libraryPill else selectedTab).requestFocus() }
-                                                }
+                                .fillMaxSize()
+                                // Should a screen get focus past the guard, the bar takes it back. Every
+                                // way in that the user asked for has let go of the bar first.
+                                .onFocusChanged {
+                                    if (!hideTopBar && it.hasFocus && focus.held) {
+                                        scope.launch {
+                                            withFrameNanos { }
+                                            if (focus.held) {
+                                                runCatching { (if (focus.onPills) libraryPill else selectedTab).requestFocus() }
                                             }
                                         }
                                     }
-                                    .focusRequester(screen)
-                                    .focusRestorer()
-                                    .focusGroup(),
-                            ) {
-                                // The bar keeps this much under itself; with it, 16dp above the screen.
-                                CompositionLocalProvider(LocalShellTop provides spacing.sm) {
-                                    if (extra != null) {
-                                        pageState.SaveableStateProvider(extra.name) {
-                                            LibraryExtraPage(content, extra, spacing.tvSafeHorizontal)
-                                        }
-                                    } else ShellContent(
+                                }
+                                .focusRequester(screen)
+                                .focusRestorer()
+                                .focusGroup(),
+                        ) {
+                            // Full-bleed screens (For You hero and detached details) start at y = 0.
+                            CompositionLocalProvider(LocalShellTop provides if (hideTopBar) 0.dp else spacing.sm) {
+                                when {
+                                    detachedDetails -> ShellDetailsHost(
+                                        state = content,
+                                        selectedSection = selectedSection,
+                                        openedMovie = openedMovie,
+                                        openedSeries = openedSeries,
+                                        onChildFocused = {},
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                    extra != null -> pageState.SaveableStateProvider(extra.name) {
+                                        LibraryExtraPage(content, extra, spacing.tvSafeHorizontal)
+                                    }
+                                    else -> ShellContent(
                                         state = content,
                                         selectedSection = selectedSection,
                                         contentStart = spacing.tvSafeHorizontal,
@@ -524,13 +535,15 @@ internal fun MonoShell(
                                             MonoHomeHost(
                                                 heroState = heroState,
                                                 topBar = topBarContent,
-                                                onFocusBar = focusBar,
+                                                onFocusBar = { selectAndFocusBar(MainSection.HOME) },
                                                 activeProfileId = activeProfileId,
                                                 activePlaylistId = activePlaylistId,
                                             )
                                         } else {
                                             null
                                         },
+                                        openedMovie = openedMovie,
+                                        openedSeries = openedSeries,
                                     )
                                 }
                             }

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="details_more_like_this">أعمال مشابهة</string>
+    <string name="details_read_more">المزيد</string>
+    <string name="details_close">إغلاق</string>
+    <string name="details_more_details">مزيد من التفاصيل</string>
+    <string name="hero_watch_now">شاهد الآن</string>
+    <string name="home_row_trending">الأكثر رواجاً</string>
+    <string name="details_trailers">العروض التشويقية</string>
+    <string name="details_select_season">اختر الموسم</string>
+
+    <!-- Search -->
+    <string name="search_keyboard_space">مسافة</string>
+    <string name="search_keyboard_delete">حذف</string>
+    <string name="search_keyboard_arabic">عربي</string>
+    <string name="search_keyboard_english">EN</string>
+    <string name="search_filter_all">الكل</string>
+    <string name="search_filter_with_count">%1$s · %2$s</string>
+    <string name="search_programmes_on_now">البرامج المعروضة الآن</string>
+    <string name="search_section_heading_with_count">%1$s · %2$s</string>
+    <string name="search_edit_field_cd">تعديل نص البحث</string>
+    <string name="search_filter_on_now">الآن</string>
+    <string name="search_keyboard_layout_title">تخطيط لوحة المفاتيح</string>
+    <string name="search_keyboard_switch_cd">تبديل تخطيط لوحة المفاتيح (%1$s)</string>
+
+    <!-- Settings & Appearance -->
+    <string name="settings_mono_theme">مظهر Mono</string>
+    <string name="settings_mono_theme_description">لوحة الألوان ومعاينة الأيقونة لواجهة Mono</string>
+    <string name="settings_mono_theme_preview_icon">أيقونة التطبيق</string>
+    <string name="settings_mono_theme_preview_banner">شعار التلفاز</string>
+    <string name="settings_mono_theme_active">نشط</string>
+    <string name="settings_mono_theme_midnight">منتصف الليل</string>
+    <string name="settings_mono_theme_graphite">جرافيت</string>
+    <string name="settings_mono_theme_violet">بنفسجي</string>
+    <string name="settings_mono_theme_emerald">زمردي</string>
+    <string name="settings_mono_theme_amber">كهرماني</string>
+    <string name="settings_mono_theme_rose">وردي</string>
+    <string name="settings_search_keywords_mono_theme">مظهر لون لوحة أيقونة بانر منتصف الليل جرافيت بنفسجي زمردي كهرماني وردي</string>
+</resources>

@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
@@ -23,12 +24,10 @@ import tv.own.owntv.core.database.entity.ProfileEntity
 import tv.own.owntv.features.profiles.ProfileEditorDialog
 import tv.own.owntv.features.profiles.ProfileGateSessionViewModel
 import tv.own.owntv.features.profiles.ProfilesViewModel
+import tv.own.owntv.features.settings.mono.MonoTag
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.longPressMenuGuard
-import tv.own.owntv.ui.stage.StageTag
-import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.theme.stageAccent
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private const val ADD_ROW = -1L
 
@@ -94,20 +93,20 @@ internal fun ProfileSettingsRows() {
             if (p.isKids) stringResource(R.string.settings_profile_kids) else null,
             stringResource(if (p.pinHash != null) R.string.settings_profile_pin_lock else R.string.settings_profile_no_lock),
         ).joinToString(sep)
-        val inUseTag = stringResource(R.string.settings_profile_in_use).uppercase()
-        val kidsTag = stringResource(R.string.profiles_kids_tag).uppercase()
-        val pinTag = stringResource(R.string.profiles_pin).uppercase()
-        val accent = stageAccent.accent
+        val inUseTag = stringResource(R.string.settings_profile_in_use)
+        val kidsTag = stringResource(R.string.profiles_kids_tag)
+        val pinTag = stringResource(R.string.profiles_pin)
+        val mutedColor = MonoThemeTokens.colors.onSurfaceMuted
         StageSettingRow(
             icon = OwnTVIcon.PERSON,
             title = p.name,
             desc = line,
             value = SettingValue.Custom {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.mpx), verticalAlignment = Alignment.CenterVertically) {
-                    if (inUse) StageTag(inUseTag, tint = accent)
-                    if (p.isKids) StageTag(kidsTag)
-                    if (p.pinHash != null) StageTag(pinTag)
-                    if (!inUse) OwnTVIcon(OwnTVIcon.CHEVRON, StageColors.Muted, Modifier.size(20.mpx))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (inUse) MonoTag(inUseTag, accentTint = true)
+                    if (p.isKids) MonoTag(kidsTag)
+                    if (p.pinHash != null) MonoTag(pinTag)
+                    if (!inUse) OwnTVIcon(OwnTVIcon.CHEVRON, mutedColor, Modifier.size(16.dp))
                 }
             },
             onClick = { returnTo = p.id; guarded(p) { editing = p } },

@@ -117,4 +117,11 @@ class SettingsBackupCoverageTest {
         assertEquals("use_new_ui", Keys.USE_NEW_UI.name)
         assertTrue(BackupKeys.exports(Keys.USE_NEW_UI, mutablePreferencesOf(Keys.USE_NEW_UI to true)))
     }
+
+    @Test
+    fun `mono_theme is backed up`() {
+        assertTrue(Keys.MONO_THEME.name in BackupKeys.strings.map { it.name })
+        assertEquals("mono_theme", Keys.MONO_THEME.name)
+        assertTrue(BackupKeys.exports(Keys.MONO_THEME, mutablePreferencesOf(Keys.MONO_THEME to "violet")))
+    }
 }

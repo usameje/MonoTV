@@ -293,9 +293,25 @@ class SearchReader(
          * which is the accepted trade-off for an index-served search over ~220k rows per keystroke.
          */
         fun ftsQuery(query: String): String? {
-            val tokens = query.split(Regex("[^\\p{L}\\p{Nd}]+")).filter { it.isNotEmpty() }
+            val tokens = stripArabicMarks(query).split(Regex("[^\\p{L}\\p{Nd}]+")).filter { it.isNotEmpty() }
             if (tokens.isEmpty()) return null
             return tokens.joinToString(" ") { "$it*" }
+        }
+
+        private fun stripArabicMarks(text: String): String {
+            var hasMark = false
+            for (c in text) {
+                if (c == '\u0640' || c in '\u064B'..'\u065F' || c == '\u0670') {
+                    hasMark = true
+                    break
+                }
+            }
+            if (!hasMark) return text
+            return buildString(text.length) {
+                for (c in text) {
+                    if (c != '\u0640' && c !in '\u064B'..'\u065F' && c != '\u0670') append(c)
+                }
+            }
         }
 
         internal val MOVIE_ORDER = compareBy<MovieEntity> { it.nameKey }.thenBy { it.name }

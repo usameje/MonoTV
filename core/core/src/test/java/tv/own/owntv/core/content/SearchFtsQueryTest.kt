@@ -29,4 +29,12 @@ class SearchFtsQueryTest {
     fun ftsQuery_isNullWithNothingToMatch() {
         assertNull(SearchReader.ftsQuery("-- !"))
     }
+
+    @Test
+    fun ftsQuery_stripsArabicDiacriticsAndTatweelWithoutSplittingWords() {
+        assertEquals("محمد*", SearchReader.ftsQuery("مُحَمَّد"))
+        assertEquals("الأخبار* اليوم*", SearchReader.ftsQuery("الْأَخْبَارُ الْيَوْمَ"))
+        assertEquals("محمد*", SearchReader.ftsQuery("مـحـمـد"))
+        assertNull(SearchReader.ftsQuery("\u064E\u064F\u0651"))
+    }
 }

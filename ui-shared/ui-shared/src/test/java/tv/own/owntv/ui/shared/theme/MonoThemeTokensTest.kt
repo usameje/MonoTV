@@ -76,6 +76,28 @@ class MonoThemeTokensTest {
                     "$label: onAccent on accent contrast %.2f < 4.5".format(onAccentRatio),
                     onAccentRatio >= 4.5,
                 )
+
+                val onFocusRatio = contrastRatio(p.onFocus, p.focusFill)
+                assertTrue(
+                    "$label: onFocus on focusFill contrast %.2f < 7.0".format(onFocusRatio),
+                    onFocusRatio >= 7.0,
+                )
+
+                val mutedOverFocus = compositeOver(p.onFocusMuted, p.focusFill)
+                val onFocusMutedRatio = contrastRatio(mutedOverFocus, p.focusFill)
+                assertTrue(
+                    "$label: onFocusMuted on focusFill contrast %.2f < 7.0".format(onFocusMutedRatio),
+                    onFocusMutedRatio >= 7.0,
+                )
+
+                assertTrue(
+                    "$label: popupSurface alpha %.2f < 0.96".format(p.popupSurface.alpha),
+                    p.popupSurface.alpha >= 0.96f,
+                )
+                assertTrue(
+                    "$label: popupBorder alpha must be > 0",
+                    p.popupBorder.alpha > 0f,
+                )
             }
         }
     }
@@ -139,6 +161,17 @@ class MonoThemeTokensTest {
         return 0.2126 * linearize(c.red) +
             0.7152 * linearize(c.green) +
             0.0722 * linearize(c.blue)
+    }
+
+    private fun compositeOver(fg: Color, bg: Color): Color {
+        val a = fg.alpha
+        val inv = 1f - a
+        return Color(
+            red = fg.red * a + bg.red * inv,
+            green = fg.green * a + bg.green * inv,
+            blue = fg.blue * a + bg.blue * inv,
+            alpha = 1f,
+        )
     }
 
     private fun contrastRatio(a: Color, b: Color): Double {

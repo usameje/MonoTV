@@ -3,11 +3,14 @@ package tv.own.owntv.features.home.foryou
 import androidx.compose.runtime.Immutable
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.home.TrendingHomeItem
 import tv.own.owntv.core.launcher.LauncherContinuationItem
+import tv.own.owntv.ui.shared.components.RatingSource
 
 /** Resolved metadata shown in the browse info panel (and cached hero fallback). */
 @Immutable
 data class PanelMetadata(
+    val title: String? = null,
     val backdropUrl: String? = null,
     val heroBackdropUrl: String? = null,
     val logoUrl: String? = null,
@@ -15,8 +18,11 @@ data class PanelMetadata(
     val overview: String? = null,
     val year: Int? = null,
     val rating: Double? = null,
+    val ratingSource: RatingSource = RatingSource.TMDB,
     val durationSecs: Int? = null,
     val genres: List<String> = emptyList(),
+    /** The slide's YouTube trailer key ("trailer" button data), best key first when several. */
+    val trailerKey: String? = null,
 )
 
 /** Per-row async load state so each row populates independently. */
@@ -46,5 +52,9 @@ sealed interface ForYouResolveTarget {
 
     data class Continue(val item: LauncherContinuationItem) : ForYouResolveTarget {
         override val metaKey: String = continueMetaKey(item.stableKey)
+    }
+
+    data class Trending(val item: TrendingHomeItem) : ForYouResolveTarget {
+        override val metaKey: String = trendingMetaKey(item)
     }
 }

@@ -1,6 +1,9 @@
 package tv.own.owntv.ui.components.mono
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,9 +28,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.zIndex
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -45,11 +52,36 @@ class SeeAll(
 )
 
 /**
+ * Aligns the focused card to the row's leading padding (`tvSafeHorizontal`), isolating horizontal
+ * rows from any ancestor vertical `LocalBringIntoViewSpec` so cards never clip at `x = 0`.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+internal class StartAlignedBringIntoViewSpec(
+    private val startPaddingPx: Float,
+    private val rtl: Boolean,
+) : BringIntoViewSpec {
+    override fun calculateScrollDistance(
+        offset: Float,
+        size: Float,
+        containerSize: Float,
+    ): Float {
+        val inset = startPaddingPx.coerceIn(0f, (containerSize - size).coerceAtLeast(0f))
+        return if (rtl) (offset + size) - (containerSize - inset) else offset - inset
+    }
+
+    override fun equals(other: Any?): Boolean =
+        other is StartAlignedBringIntoViewSpec && other.startPaddingPx == startPaddingPx && other.rtl == rtl
+
+    override fun hashCode(): Int = 31 * startPaddingPx.hashCode() + rtl.hashCode()
+}
+
+/**
  * A titled row of cards that comes back to the card last focused. With a [seeAll] card, only the first
  * [MAX_ROW_ITEMS] items are shown.
  *
  * [key] must be stable and unique in the row, and of a type a Bundle can hold.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun <T> ContentRow(
     title: String,
@@ -61,9 +93,16 @@ fun <T> ContentRow(
     initialFocusedKey: Any? = null,
     focusedCardRequester: FocusRequester = remember { FocusRequester() },
     onItemFocused: ((Any) -> Unit)? = null,
+    startPadding: Dp = MonoThemeTokens.spacing.tvSafeHorizontal,
+    endPadding: Dp = MonoThemeTokens.spacing.tvSafeHorizontal,
     itemContent: @Composable (T) -> Unit,
 ) {
     val spacing = MonoThemeTokens.spacing
+    val startPaddingPx = with(LocalDensity.current) { startPadding.toPx() }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val bringIntoViewSpec = remember(startPaddingPx, rtl) {
+        StartAlignedBringIntoViewSpec(startPaddingPx, rtl)
+    }
     val shown = if (seeAll != null) items.take(MAX_ROW_ITEMS) else items
     // The row keeps its own memory: focusRestorer() left focus on whichever card was nearest.
     var lastFocused by rememberSaveable { mutableStateOf(initialFocusedKey) }
@@ -79,51 +118,59 @@ fun <T> ContentRow(
     Column(modifier.fillMaxWidth()) {
         MonoText(
             title,
-            Modifier.padding(horizontal = spacing.tvSafeHorizontal),
+            Modifier.padding(start = startPadding, end = endPadding),
             style = MonoThemeTokens.typography.heading,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        LazyRow(
-            state = listState,
-            modifier = Modifier
-                .fillMaxWidth()
-                .focusProperties {
-                    // Does nothing until a card has had focus, or while that card is scrolled away.
-                    onEnter = { if (lastFocused != null) runCatching { focusedCardRequester.requestFocus() } }
+        CompositionLocalProvider(LocalBringIntoViewSpec provides bringIntoViewSpec) {
+            LazyRow(
+                state = listState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusProperties {
+                        // Does nothing until a card has had focus, or while that card is scrolled away.
+                        onEnter = { if (lastFocused != null) runCatching { focusedCardRequester.requestFocus() } }
+                    }
+                    .focusGroup(),
+                // Room around the cards for the focused one to grow into: a row clips at its edges.
+                contentPadding = PaddingValues(
+                    start = startPadding,
+                    end = endPadding,
+                    top = spacing.md,
+                    // The space to the next row's title belongs to the row: pages add none.
+                    bottom = spacing.rowGap,
+                ),
+                horizontalArrangement = Arrangement.spacedBy(spacing.lg),
+            ) {
+                items(shown, key = key, contentType = { RowContent.CARD }) {
+                    Box(Modifier.remembered(key(it))) { itemContent(it) }
                 }
-                .focusGroup(),
-            // Room around the cards for the focused one to grow into: a row clips at its edges.
-            contentPadding = PaddingValues(
-                start = spacing.tvSafeHorizontal,
-                end = spacing.tvSafeHorizontal,
-                top = spacing.md,
-                // The space to the next row's title belongs to the row: pages add none.
-                bottom = spacing.rowGap,
-            ),
-            horizontalArrangement = Arrangement.spacedBy(spacing.lg),
-        ) {
-            items(shown, key = key, contentType = { RowContent.CARD }) {
-                Box(Modifier.remembered(key(it))) { itemContent(it) }
-            }
-            if (seeAll != null) {
-                item(contentType = RowContent.SEE_ALL) {
-                    FocusableCard(
-                        onClick = seeAll.onClick,
-                        width = seeAll.width,
-                        artworkHeight = seeAll.height,
-                        modifier = Modifier.remembered(SEE_ALL_FOCUS_KEY),
-                    ) {
-                        Box(Modifier.fillMaxSize().padding(spacing.sm), contentAlignment = Alignment.Center) {
-                            MonoText(
-                                seeAll.label,
-                                style = MonoThemeTokens.typography.cardTitle,
-                                textAlign = TextAlign.Center,
-                            )
-                        }
+                if (seeAll != null) {
+                    item(contentType = RowContent.SEE_ALL) {
+                        SeeAllCard(seeAll, Modifier.remembered(SEE_ALL_FOCUS_KEY))
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun SeeAllCard(seeAll: SeeAll, modifier: Modifier) {
+    val spacing = MonoThemeTokens.spacing
+    FocusableCard(
+        onClick = seeAll.onClick,
+        width = seeAll.width,
+        artworkHeight = seeAll.height,
+        modifier = modifier,
+    ) {
+        Box(Modifier.fillMaxSize().padding(spacing.sm), contentAlignment = Alignment.Center) {
+            MonoText(
+                seeAll.label,
+                style = MonoThemeTokens.typography.cardTitle,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

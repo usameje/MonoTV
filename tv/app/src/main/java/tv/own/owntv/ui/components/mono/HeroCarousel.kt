@@ -1,10 +1,14 @@
 package tv.own.owntv.ui.components.mono
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,6 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -31,20 +42,27 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import kotlinx.coroutines.delay
+import tv.own.owntv.ui.shared.theme.MonoSpacing
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.animationsOn
 
 private const val SLIDE_MS = 8_000L
 private const val REST_MS = 300L
 private const val MAX_SLIDES = 7
+private val HERO_BUTTON_WIDTH = 216.dp
+private val HERO_BUTTON_ICON_SIZE = 18.dp
+private val HERO_ICON_STROKE = 2.0.dp
 
 /**
- * The top of a [HeroPage]. In featured mode it shows the [slides] with Play and Details; while a row has
- * focus it is an info panel for the card focus has rested on.
+ * The top of a [HeroPage]. Idle (the top bar has focus) it is compact: title and metadata, the Play
+ * button alone, over the row and its peek. Focused on the hero's buttons it is expanded: the synopsis
+ * and two equal-width buttons, Play above Details. While a row has focus it is an info panel for the
+ * card focus has rested on.
  *
  * Slides advance every 8 seconds, but not while a button has focus, in browse mode, in the background or
  * with animations off. Pressing past either button moves a slide and leaves focus on Play.
@@ -59,6 +77,10 @@ fun HeroCarousel(
     onDetails: (HeroContent) -> Unit,
     modifier: Modifier = Modifier,
     onSlideChanged: ((Int) -> Unit)? = null,
+    /** One trailer key per slide (best first), or null when the slide has none. */
+    trailerKeys: List<String?> = emptyList(),
+    /** False while playback covers the shell or a full-bleed overlay sits over it. */
+    trailerAllowed: Boolean = true,
 ) {
     val pages = remember(slides) { slides.take(MAX_SLIDES) }
     if (pages.isEmpty()) return
@@ -86,53 +108,92 @@ fun HeroCarousel(
         }
     }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    fun Modifier.turnsSlide(toEnd: Boolean) = onPreviewKeyEvent {
-        val towards = if (toEnd != rtl) Key.DirectionRight else Key.DirectionLeft
-        if (it.key != towards || pages.size < 2) return@onPreviewKeyEvent false
+    // The buttons are stacked, so Left and Right from either one turn the slide: towards the
+    // carousel's end advances, mirrored in RTL. Focus stays on Play.
+    fun Modifier.turnsSlides() = onPreviewKeyEvent {
+        if (pages.size < 2 || (it.key != Key.DirectionLeft && it.key != Key.DirectionRight)) {
+            return@onPreviewKeyEvent false
+        }
         if (it.type == KeyEventType.KeyDown) {
-            index = (slide + if (toEnd) 1 else pages.size - 1) % pages.size
+            val towardsNext = if (rtl) Key.DirectionLeft else Key.DirectionRight
+            val delta = if (it.key == towardsNext) 1 else -1
+            index = (slide + delta + pages.size) % pages.size
             runCatching { state.play.requestFocus() }
         }
         true
     }
-    val spacing = MonoThemeTokens.spacing
+    val mode = state.mode
     val layout = LocalHeroLayout.current
-    Box(modifier) {
+    val (titleLines, descriptionLines) = layout.textLines(mode)
+    val spacing = MonoThemeTokens.spacing
+    // Bumped on Play/Details: the trailer's timer resets even when the action opens nothing.
+    var actionStamp by remember { mutableIntStateOf(0) }
+    // The trailer is armed only in the expanded state: focused hero, no player, no overlay, and the
+    // slide has a key. Every other state leaves the still backdrop.
+    val trailerKey = trailerKeys.getOrNull(slide)
+    val trailerArmed = mode == HeroMode.Expanded && trailerAllowed &&
+        lifecycle.isAtLeast(Lifecycle.State.RESUMED) &&
+        !trailerKey.isNullOrBlank()
+    BoxWithConstraints(modifier) {
+        // Captured before the `trailer`/`footer` lambdas: the constraints scope is not their receiver.
+        val pageWidth = maxWidth
+        val trailerKeyAt = trailerKey
+        val trailerArmedAt = trailerArmed
+        val actionStampAt = actionStamp
         BackdropHero(
             rested ?: pages[slide],
-            textBottom = (if (state.browsing) layout.textBottomBrowse else layout.textBottomFeatured).dp,
-            rowTop = layout.rowTop.dp,
-            titleLines = layout.titleLines,
-            descriptionLines = layout.descriptionLines,
-            showProgress = state.browsing,
+            textBottom = layout.textBottom(mode).dp,
+            textTop = if (mode == HeroMode.Browse) layout.textTopBrowse.dp else null,
+            rowTop = layout.rowTop(mode).dp,
+            titleLines = titleLines,
+            descriptionLines = descriptionLines,
+            showProgress = mode == HeroMode.Browse,
+            trailer = { onVideoVisible ->
+                HeroTrailer(
+                    videoKey = trailerKeyAt.orEmpty(),
+                    armed = trailerArmedAt,
+                    resetToken = actionStampAt,
+                    onVideoVisibleChanged = onVideoVisible,
+                    modifier = Modifier.width(pageWidth).fillMaxHeight(),
+                )
+            },
         ) { shown ->
             BrowseFade(
                 state,
                 Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = spacing.tvSafeHorizontal, bottom = layout.buttonsBottom.dp),
+                    .padding(start = spacing.tvSafeHorizontal, bottom = layout.buttonsBottom(mode).dp),
             ) {
-                Row(
-                    Modifier
-                        // Focus coming from the bar or a row lands on Play, not on the nearer button.
-                        .focusProperties { onEnter = { runCatching { state.play.requestFocus() } } }
-                        .onFocusChanged { onButtons = it.hasFocus }
-                        .focusGroup(),
-                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                ) {
-                    // A hidden row lies behind the buttons, where a search downwards would not look.
-                    val buttonNav = Modifier.focusProperties {
-                        up = state.selectedTab
-                        if (layout.rowHiddenWhenFeatured) down = state.firstRow
-                    }
-                    PillButton(
-                        playLabel,
-                        { onPlay(shown) },
-                        buttonNav.focusRequester(state.play).turnsSlide(toEnd = false),
-                        primary = true,
-                    )
-                    PillButton(detailsLabel, { onDetails(shown) }, buttonNav.turnsSlide(toEnd = true))
-                }
+                ButtonBlock(
+                    mode = mode,
+                    state = state,
+                    spacing = spacing,
+                    buttonWidth = min(HERO_BUTTON_WIDTH, heroTextWidth(pageWidth)),
+                    turnsSlides = Modifier.let {
+                        if (pages.size >= 2) {
+                            it.onPreviewKeyEvent { e ->
+                                val towardsNext = if (rtl) Key.DirectionLeft else Key.DirectionRight
+                                if (e.type == KeyEventType.KeyDown &&
+                                    (e.key == Key.DirectionLeft || e.key == Key.DirectionRight)
+                                ) {
+                                    val delta = if (e.key == towardsNext) 1 else -1
+                                    index = (slide + delta + pages.size) % pages.size
+                                    runCatching { state.play.requestFocus() }
+                                    true
+                                } else {
+                                    false
+                                }
+                            }
+                        } else {
+                            it
+                        }
+                    },
+                    playLabel = playLabel,
+                    detailsLabel = detailsLabel,
+                    onPlay = { actionStamp += 1; onPlay(shown) },
+                    onDetails = { actionStamp += 1; onDetails(shown) },
+                    onButtonsChanged = { onButtons = it },
+                )
             }
         }
         if (pages.size > 1) {
@@ -144,10 +205,119 @@ fun HeroCarousel(
                 state,
                 Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = spacing.tvSafeHorizontal, bottom = layout.buttonsBottom.dp),
+                    .padding(end = spacing.tvSafeHorizontal, bottom = layout.buttonsBottom(mode).dp),
             ) {
                 Box(Modifier.height(buttonHeight), contentAlignment = Alignment.Center) { Dots(pages.size, slide) }
             }
+        }
+    }
+}
+
+/**
+ * The hero's buttons. Play is always the first child, so its focus identity survives the
+ * Compact-Expanded switch; Details is added below only when the hero is expanded. The whole block
+ * stays composed in browse mode (faded by the caller) so Up from the first row can still land on
+ * Play. The two buttons are equal-width when stacked.
+ */
+@Composable
+private fun ButtonBlock(
+    mode: HeroMode,
+    state: HeroPageState,
+    spacing: MonoSpacing,
+    buttonWidth: androidx.compose.ui.unit.Dp,
+    turnsSlides: Modifier,
+    playLabel: String,
+    detailsLabel: String,
+    onPlay: () -> Unit,
+    onDetails: () -> Unit,
+    onButtonsChanged: (Boolean) -> Unit,
+) {
+    // Focus coming from the bar or a row lands on Play, not on the nearer button.
+    val group = Modifier
+        .focusProperties { onEnter = { runCatching { state.play.requestFocus() } } }
+        .onFocusChanged {
+            onButtonsChanged(it.hasFocus)
+            state.buttonsFocused = it.hasFocus
+        }
+        .focusGroup()
+    // Down from the hero's buttons goes to the first row (or to Details, when it exists); Up from
+    // Play goes to the top bar. Left/Right from either button turn the slide (see the caller).
+    val toRow = Modifier.focusProperties { down = state.firstRow }
+    val toDetails = Modifier.focusProperties { down = state.details }
+    val toPlay = Modifier.focusProperties { up = state.play }
+    val toBar = Modifier.focusProperties { up = state.selectedTab }
+    Column(
+        group,
+        horizontalAlignment = Alignment.Start,
+        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+    ) {
+        PillButton(
+            playLabel,
+            onPlay,
+            Modifier
+                .width(buttonWidth)
+                .then(toBar)
+                .then(if (mode == HeroMode.Expanded) toDetails else toRow)
+                .then(Modifier.focusRequester(state.play))
+                .then(turnsSlides),
+            primary = true,
+            leadingIcon = { HeroPlayOutlineIcon(it) },
+            alignStart = true,
+        )
+        if (mode == HeroMode.Expanded) {
+            PillButton(
+                detailsLabel,
+                onDetails,
+                Modifier
+                    .width(buttonWidth)
+                    .then(Modifier.focusRequester(state.details))
+                    .then(toPlay)
+                    .then(toRow)
+                    .then(turnsSlides),
+                leadingIcon = { HeroInfoOutlineIcon(it) },
+                alignStart = true,
+            )
+        }
+    }
+}
+
+/** Soft-cornered play outline matching the top bar's 2.0dp rounded monochrome icon stroke. */
+@Composable
+private fun HeroPlayOutlineIcon(color: Color) {
+    val triangle = remember {
+        Path().apply {
+            moveTo(6.6f, 5.9f)
+            quadraticTo(6.6f, 3.8f, 8.38f, 4.91f)
+            lineTo(18.02f, 10.89f)
+            quadraticTo(19.8f, 12.0f, 18.02f, 13.11f)
+            lineTo(8.38f, 19.09f)
+            quadraticTo(6.6f, 20.2f, 6.6f, 18.1f)
+            close()
+        }
+    }
+    Canvas(Modifier.size(HERO_BUTTON_ICON_SIZE)) {
+        val unit = size.minDimension / 24f
+        scale(unit, unit, pivot = Offset.Zero) {
+            drawPath(
+                path = triangle,
+                color = color,
+                style = Stroke(HERO_ICON_STROKE.toPx() / unit, cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
+        }
+    }
+}
+
+/** Info-circle `(i)` outline matching the top bar's 2.0dp rounded monochrome icon stroke. */
+@Composable
+private fun HeroInfoOutlineIcon(color: Color) {
+    Canvas(Modifier.size(HERO_BUTTON_ICON_SIZE)) {
+        val unit = size.minDimension / 24f
+        val strokeWidth = HERO_ICON_STROKE.toPx() / unit
+        val stroke = Stroke(strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        scale(unit, unit, pivot = Offset.Zero) {
+            drawCircle(color = color, radius = 9.2f, center = Offset(12f, 12f), style = stroke)
+            drawLine(color, Offset(12f, 11.4f), Offset(12f, 16.4f), strokeWidth = strokeWidth, cap = StrokeCap.Round)
+            drawLine(color, Offset(12f, 7.6f), Offset(12f, 7.65f), strokeWidth = strokeWidth, cap = StrokeCap.Round)
         }
     }
 }

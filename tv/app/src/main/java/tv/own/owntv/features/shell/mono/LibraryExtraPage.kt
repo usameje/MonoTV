@@ -42,17 +42,19 @@ internal fun LibraryExtraPage(
         state.libraryItem = LibraryItem(MediaType.MOVIE, id)
         state.playMovie(id, position)
     }
+    val openMovie: (Long) -> Unit = { id ->
+        state.libraryItem = LibraryItem(MediaType.MOVIE, id)
+        state.openMovie(id)
+    }
     val openSeries: (Long) -> Unit = { id ->
         state.libraryItem = LibraryItem(MediaType.SERIES, id)
-        // Before the series is chosen, which leaves the page.
-        state.libraryReturn = page
         state.openSeries(id)
     }
     Box(modifier.fillMaxSize().padding(start = contentStart, top = belowShellTop(0.mpx), end = 64.mpx).focusGroup()) {
         if (page == LibraryPage.FAVOURITES) {
             FavouritesPage(
                 vm = vm, setEntry = setEntry,
-                onPlayChannel = playChannel, onPlayMovie = { playMovie(it, 0L) }, onOpenSeries = openSeries,
+                onPlayChannel = playChannel, onPlayMovie = openMovie, onOpenSeries = openSeries,
                 restore = restore, onRestored = restored,
             )
         } else {

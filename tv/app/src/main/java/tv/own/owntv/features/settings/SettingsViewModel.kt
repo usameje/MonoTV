@@ -827,6 +827,13 @@ class SettingsViewModel(
     val themeMode: StateFlow<ThemeMode> = settings.themeMode.stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.DARK)
     fun setThemeMode(mode: ThemeMode) { viewModelScope.launch { settings.setThemeMode(mode) } }
 
+    val monoTheme: StateFlow<String> = settings.monoTheme.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        tv.own.owntv.core.theme.MonoThemeSlug.DEFAULT,
+    )
+    fun setMonoTheme(slug: String) { viewModelScope.launch { settings.setMonoTheme(slug) } }
+
     val accent: StateFlow<AccentColor> = settings.accent.stateIn(viewModelScope, SharingStarted.Eagerly, AccentColor.TEAL)
     fun setAccent(accent: AccentColor) { viewModelScope.launch { settings.setAccent(accent) } }
 

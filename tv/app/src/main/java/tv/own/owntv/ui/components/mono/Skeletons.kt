@@ -96,26 +96,21 @@ fun HeroSkeleton(modifier: Modifier = Modifier) {
         Column(
             Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = spacing.tvSafeHorizontal, bottom = layout.textBottomFeatured.dp),
+                .padding(start = spacing.tvSafeHorizontal, bottom = layout.textBottomCompact.dp),
         ) {
-            repeat(layout.titleLines) { Line(type.title, if (it == 0) 0.8f else 0.5f) }
+            repeat(layout.compactTitleLines) { Line(type.title, if (it == 0) 0.8f else 0.5f) }
             Spacer(Modifier.height(spacing.sm))
             Line(type.meta, 0.4f)
-            if (layout.descriptionLines > 0) Spacer(Modifier.height(spacing.md))
-            repeat(layout.descriptionLines) { Line(type.body, if (it == 0) 1f else 0.7f) }
         }
         Row(
             Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = spacing.tvSafeHorizontal, bottom = layout.buttonsBottom.dp),
+                .padding(start = spacing.tvSafeHorizontal, bottom = layout.buttonsBottomCompact.dp),
             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
         ) {
             Bone(spacing.xxl * 3, button, MonoThemeTokens.shapes.pill)
-            Bone(spacing.xxl * 3, button, MonoThemeTokens.shapes.pill)
         }
-        if (!layout.rowHiddenWhenFeatured) {
-            RowSkeleton(5, Modifier.padding(top = layout.rowTop.dp)) { LandscapeSkeleton() }
-        }
+        RowSkeleton(5, Modifier.padding(top = layout.rowTopCompact.dp)) { LandscapeSkeleton() }
     }
 }
 

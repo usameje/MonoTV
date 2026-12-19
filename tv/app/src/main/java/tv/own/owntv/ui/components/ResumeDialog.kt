@@ -1,13 +1,10 @@
 package tv.own.owntv.ui.components
 
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
-import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 
 /**
  * Small "Resume playback?" prompt shown (in the "Ask to resume" mode) when a movie/episode has a
@@ -21,16 +18,15 @@ fun ResumeDialog(
     onDismiss: () -> Unit,
 ) {
     // Resume is focused: carrying on is the common answer.
-    tv.own.owntv.ui.stage.StageConfirm(
+    MonoConfirmDialog(
         title = stringResource(R.string.common_resume_prompt),
         body = stringResource(R.string.common_resume_position, formatTimestamp(positionMs)),
-        cancel = stringResource(R.string.common_start_over),
-        confirm = stringResource(R.string.common_resume),
+        cancelLabel = stringResource(R.string.common_start_over),
+        confirmLabel = stringResource(R.string.common_resume),
         onConfirm = onResume,
         onCancel = onStartOver,
         onBack = onDismiss,
-        eyebrow = null,
-        width = 640.mpx,
+        focusCancel = false,
     )
 }
 

@@ -44,7 +44,12 @@ class DisplaySizeViewModel(private val settings: SettingsRepository) : ViewModel
     }
 
     fun reset() = viewModelScope.launch {
-        settings.setUiZoomPercent(UiZoom.DEFAULT)
+        val defaultZoom = if (settings.useNewUi.first()) {
+            tv.own.owntv.features.shell.mono.MONO_TV_DEFAULT_ZOOM
+        } else {
+            UiZoom.DEFAULT
+        }
+        settings.setUiZoomPercent(defaultZoom)
         val current = settings.fontCustomization.first()
         settings.setFontCustomization(current.copy(sizePercent = UiFontScale.DEFAULT))
     }

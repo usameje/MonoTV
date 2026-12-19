@@ -1,57 +1,64 @@
 package tv.own.owntv.features.shell.components
 
-import tv.own.owntv.ui.theme.stageTone
-import tv.own.owntv.ui.theme.LocalStagePalette
-import androidx.compose.runtime.Immutable
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
-import androidx.tv.material3.Text
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import tv.own.owntv.R
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.em
-import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.stageAccent
-import tv.own.owntv.ui.theme.stageText
-import tv.own.owntv.ui.theme.mpxSp
-import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.core.metadata.CastMember
+import tv.own.owntv.core.metadata.MetadataImages
+import tv.own.owntv.features.details.DetailsBackdrop
+import tv.own.owntv.features.details.DetailsHeaderTitle
+import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.trapAllFocusExit
-import tv.own.owntv.ui.theme.gradientWash
+import tv.own.owntv.ui.shared.details.actorInitials
+import tv.own.owntv.ui.shared.format.westernDigits
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /**
  * Read-only, already-merged data for the [MediaDetailsScreen] window. The caller applies the
@@ -61,140 +68,205 @@ import tv.own.owntv.ui.theme.gradientWash
 @Immutable
 data class MediaDetailsUi(
     val title: String,
-    val subtitle: String? = null,       // e.g. "S2 · E5 · aired 2019-04-14"
-    val backdropUrl: String? = null,    // 16:9 hero
-    val logoUrl: String? = null,        // title-logo artwork; null means "draw the title as text"
-    val posterUrl: String? = null,      // 2:3 poster (or 16:9 still for episodes)
-    val metaLine: String = "",          // "2026 · ★ 7.6 · 2h 10m"
+    val subtitle: String? = null,
+    val backdropUrl: String? = null,
+    val logoUrl: String? = null,
+    val posterUrl: String? = null,
+    val metaLine: String = "",
     val genres: List<String> = emptyList(),
     val plot: String? = null,
-    val cast: List<tv.own.owntv.core.metadata.CastMember> = emptyList(),
+    val cast: List<CastMember> = emptyList(),
 )
 
 /**
- * TMDB details as a Stage page in its own full-screen window: the backdrop edge to edge,
- * fading into the page, then the eyebrow (episode line), the title 64/800, the meta line, genres as
- * tags, the overview and the cast. Purely for reading: **Up/Down scroll, Back exits, nothing is
- * selectable** — the page owns focus and turns Up/Down into a scroll, so the D-pad cannot leak behind.
+ * Full-screen read-only TMDB/provider details window styled in Mono tokens: Up/Down scroll,
+ * Back exits, and no inner focus targets so D-pad events never leak behind the popup.
  */
 @Composable
 fun MediaDetailsScreen(details: MediaDetailsUi, onExit: () -> Unit, modifier: Modifier = Modifier) {
     val scroll = rememberScrollState()
     val focus = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
-    val step = 260f
-    val onKey: (androidx.compose.ui.input.key.KeyEvent) -> Boolean = onKey@{ e ->
-        // Back is taken here: on the page's own focus node it would otherwise be spent as a focus exit,
-        // which the trap cancels, and the window would never close. Closed on release.
-        if (e.key == Key.Back) {
-            if (e.type == KeyEventType.KeyUp) onExit()
+    val onKey: (KeyEvent) -> Boolean = onKey@{ event ->
+        if (event.key == Key.Back) {
+            if (event.type == KeyEventType.KeyUp) onExit()
             return@onKey true
         }
-        if (e.type != KeyEventType.KeyDown) return@onKey false
-        when (e.key) {
-            Key.DirectionDown -> { scope.launch { scroll.animateScrollBy(step) }; true }
-            Key.DirectionUp -> { scope.launch { scroll.animateScrollBy(-step) }; true }
+        if (event.type != KeyEventType.KeyDown) return@onKey false
+        when (event.key) {
+            Key.DirectionDown -> { scope.launch { scroll.animateScrollBy(220f) }; true }
+            Key.DirectionUp -> { scope.launch { scroll.animateScrollBy(-220f) }; true }
             else -> false
         }
     }
-    val page = stageTone(Color(0xFF070B0E), LocalStagePalette.current.page)
-    tv.own.owntv.ui.components.OwnTVPopup(onDismissRequest = onExit, stageLayout = true, stageScaled = false) {
-        LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { focus.requestFocus() } }
-        Box(modifier.fillMaxSize().background(page).trapAllFocusExit()) {
-            if (!details.backdropUrl.isNullOrBlank()) {
-                AsyncImage(
-                    model = details.backdropUrl, contentDescription = null, contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f),
+    OwnTVPopup(onDismissRequest = onExit, stageLayout = true, stageScaled = false) {
+        LaunchedEffect(Unit) {
+            delay(60)
+            runCatching { focus.requestFocus() }
+        }
+        MediaDetailsContent(details, scroll, focus, onKey, modifier)
+    }
+}
+
+@Composable
+private fun MediaDetailsContent(
+    details: MediaDetailsUi,
+    scroll: ScrollState,
+    focus: FocusRequester,
+    onKey: (KeyEvent) -> Boolean,
+    modifier: Modifier,
+) {
+    val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
+    val typography = MonoThemeTokens.typography
+    Box(modifier.fillMaxSize().background(colors.background).trapAllFocusExit()) {
+        DetailsBackdrop(details.backdropUrl)
+        Column(
+            Modifier.fillMaxSize().focusRequester(focus).onKeyEvent(onKey).focusable()
+                .verticalScroll(scroll).padding(horizontal = spacing.tvSafeHorizontal, vertical = spacing.tvSafeVertical),
+        ) {
+            DetailsReadingHeader(details)
+            if (!details.plot.isNullOrBlank()) {
+                SectionHeading(stringResource(R.string.content_media_overview))
+                MonoText(text = details.plot, style = typography.body, color = colors.onSurfaceMuted, modifier = Modifier.widthIn(max = 680.dp))
+            }
+            if (details.cast.isNotEmpty()) {
+                SectionHeading(stringResource(R.string.content_media_cast))
+                ReadOnlyCastGrid(details.cast)
+            }
+            Spacer(Modifier.height(spacing.xl))
+            MonoText(
+                text = stringResource(R.string.content_media_press_back), style = typography.meta,
+                color = colors.onSurfaceMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DetailsReadingHeader(details: MediaDetailsUi) {
+    val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
+    val typography = MonoThemeTokens.typography
+    var posterFailed by remember(details.posterUrl) { mutableStateOf(false) }
+    Row(horizontalArrangement = Arrangement.spacedBy(spacing.xl), verticalAlignment = Alignment.Bottom) {
+        if (!details.posterUrl.isNullOrBlank() && !posterFailed) {
+            AsyncImage(
+                model = details.posterUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                onError = { posterFailed = true },
+                modifier = Modifier
+                    .width(140.dp)
+                    .aspectRatio(2f / 3f)
+                    .clip(MonoThemeTokens.shapes.card),
+            )
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+            if (!details.subtitle.isNullOrBlank()) {
+                MonoText(
+                    text = details.subtitle.westernDigits(),
+                    style = typography.label,
+                    color = colors.accent,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-                        // A light picture still has to carry white text: a general dim, then the fade into the page.
-            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(page.copy(alpha = 0.35f)))
-            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).gradientWash(vertical = true, 0.2f to Color.Transparent, 0.8f to page))
-            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).gradientWash(vertical = false, 0f to page.copy(alpha = 0.85f), 0.6f to Color.Transparent))
-            Column(
-                Modifier.fillMaxSize().focusRequester(focus).onKeyEvent(onKey).focusable().verticalScroll(scroll)
-                    .padding(start = 120.mpx, end = 120.mpx, top = 300.mpx, bottom = 80.mpx),
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(36.mpx), verticalAlignment = Alignment.Bottom) {
-                    if (!details.posterUrl.isNullOrBlank()) {
-                        AsyncImage(
-                            model = details.posterUrl, contentDescription = null, contentScale = ContentScale.Crop,
-                            modifier = Modifier.width(220.mpx).aspectRatio(2f / 3f).clip(RoundedCornerShape(20.mpx)),
-                        )
-                    }
-                    Column(Modifier.weight(1f)) {
-                        if (!details.subtitle.isNullOrBlank()) {
-                            Text(details.subtitle, style = stageText(18, 800, 0.08.em), color = stageAccent.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        Text(details.title, style = stageText(64, 800, (-1.5).mpxSp), color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.mpx))
-                        if (details.metaLine.isNotBlank()) {
-                            Text(details.metaLine, style = stageText(22, 600), color = StageColors.ItemText, modifier = Modifier.padding(top = 12.mpx))
-                        }
-                        if (details.genres.isNotEmpty()) {
-                            FlowRow(Modifier.padding(top = 16.mpx), horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalArrangement = Arrangement.spacedBy(10.mpx)) {
-                                details.genres.forEach { tv.own.owntv.ui.stage.StageTag(it) }
-                            }
+            DetailsHeaderTitle(title = details.title, logoUrl = details.logoUrl)
+            if (details.metaLine.isNotBlank()) {
+                MonoText(
+                    text = details.metaLine.westernDigits(),
+                    style = typography.meta,
+                    color = colors.onSurfaceMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (details.genres.isNotEmpty()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(spacing.xs),
+                ) {
+                    details.genres.forEach { genre ->
+                        Box(
+                            Modifier
+                                .background(colors.surfaceVariant, MonoThemeTokens.shapes.small)
+                                .padding(horizontal = spacing.sm, vertical = 2.dp),
+                        ) {
+                            MonoText(genre, style = typography.meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
-                if (!details.plot.isNullOrBlank()) {
-                    DetailsLabel(stringResource(R.string.content_media_overview))
-                    Text(details.plot, style = stageText(21, 400).copy(lineHeight = (21 * 1.55f).mpxSp), color = StageColors.ItemText, modifier = Modifier.widthIn(max = 1300.mpx))
-                }
-                if (details.cast.isNotEmpty()) {
-                    DetailsLabel(stringResource(R.string.content_media_cast))
-                    CastGrid(details.cast)
-                }
-                Text(stringResource(R.string.content_media_press_back), style = stageText(16, 600), color = StageColors.Dim, modifier = Modifier.padding(top = 40.mpx))
             }
         }
     }
 }
 
-/** A section label on the details page ("OVERVIEW", "CAST"): 15/800 caps, dim. */
 @Composable
-private fun DetailsLabel(text: String) {
-    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
-    Text(text.uppercase(locale), style = stageText(15, 800, 0.13.em), color = StageColors.Dim, modifier = Modifier.padding(top = 44.mpx, bottom = 14.mpx))
+private fun SectionHeading(text: String) {
+    val locale = LocalConfiguration.current.locales[0]
+    val spacing = MonoThemeTokens.spacing
+    MonoText(
+        text = text.uppercase(locale),
+        style = MonoThemeTokens.typography.heading,
+        color = MonoThemeTokens.colors.onSurfaceMuted,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(top = spacing.xl, bottom = spacing.sm),
+    )
 }
 
-/**
- * Cast as photo + name cards that wrap onto as many lines as needed.
- *
- * Non-focusable by design: the page is scroll-only with no inner focus targets (it owns focus and turns
- * Up/Down into a scroll), so a focusable row would break its D-pad model. Wrapping instead of scrolling
- * sideways keeps every credited actor reachable with the same Up/Down that scrolls the rest.
- *
- * The photos come straight from TMDB's image CDN, which needs no API key and does not touch the metadata
- * service, so showing them costs nothing against anyone's allowance.
- */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CastGrid(cast: List<tv.own.owntv.core.metadata.CastMember>) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(28.mpx), verticalArrangement = Arrangement.spacedBy(24.mpx)) {
+private fun ReadOnlyCastGrid(cast: List<CastMember>) {
+    val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
+    val typography = MonoThemeTokens.typography
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(spacing.md),
+    ) {
         cast.forEach { member ->
-            Column(Modifier.width(132.mpx), horizontalAlignment = Alignment.CenterHorizontally) {
-                val photo = tv.own.owntv.core.metadata.MetadataImages.profile(member.profilePath)
+            Column(Modifier.width(96.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                val photo = MetadataImages.profile(member.profilePath)
+                var photoFailed by remember(photo) { mutableStateOf(false) }
                 Box(
-                    Modifier.size(112.mpx).clip(RoundedCornerShape(56.mpx)).background(StageColors.Ink.copy(alpha = 0.06f)),
+                    Modifier
+                        .width(84.dp)
+                        .aspectRatio(1f)
+                        .clip(MonoThemeTokens.shapes.pill)
+                        .background(colors.surfaceVariant),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (photo != null) {
-                        AsyncImage(model = photo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    if (photo != null && !photoFailed) {
+                        AsyncImage(
+                            model = photo,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            onError = { photoFailed = true },
+                            modifier = Modifier.fillMaxSize(),
+                        )
                     } else {
-                        // Plenty of credited actors have no TMDB photo; initials read better than a gap.
-                        Text(
-                            member.name.split(' ').mapNotNull { it.firstOrNull() }.take(2).joinToString("").uppercase(),
-                            style = stageText(26, 800), color = StageColors.Muted,
+                        MonoText(
+                            text = actorInitials(member.name),
+                            style = typography.heading,
+                            color = colors.onSurfaceMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
-                Text(
-                    member.name, style = stageText(16, 600), color = StageColors.ItemText,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 10.mpx),
+                Spacer(Modifier.height(spacing.xs))
+                MonoText(
+                    text = member.name,
+                    style = typography.cardTitle,
+                    color = colors.onSurfaceMuted,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
     }
 }
-

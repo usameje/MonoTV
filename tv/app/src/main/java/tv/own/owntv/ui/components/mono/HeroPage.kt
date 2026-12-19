@@ -1,35 +1,31 @@
 package tv.own.owntv.ui.components.mono
 
-import kotlinx.coroutines.flow.drop
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.activity.compose.BackHandler
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.activity.compose.BackHandler
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
@@ -59,10 +55,13 @@ private const val CHROME_FADE_MS = 200
 class HeroPageState {
     /** A row has focus. */
     internal var browsing by mutableStateOf(false)
+    /** A hero button has focus: the expanded state. */
+    internal var buttonsFocused by mutableStateOf(false)
     internal var card by mutableStateOf<HeroContent?>(null)
 
-    /** The hero's Play button and the bar's chosen tab. */
+    /** The hero's Play and Details buttons and the bar's chosen tab. */
     val play = FocusRequester()
+    val details = FocusRequester()
     val selectedTab = FocusRequester()
     internal val firstRow = FocusRequester()
 
@@ -70,6 +69,14 @@ class HeroPageState {
     fun onCardFocused(content: HeroContent) {
         card = content
     }
+
+    /** Which featured state the hero draws: expanded over its buttons, idle otherwise. */
+    val mode: HeroMode
+        get() = when {
+            browsing -> HeroMode.Browse
+            buttonsFocused -> HeroMode.Expanded
+            else -> HeroMode.Compact
+        }
 }
 
 /** Fades [content] out while a row has focus. It stays in place and can still be focused from code. */
@@ -82,14 +89,14 @@ internal fun BrowseFade(state: HeroPageState, modifier: Modifier = Modifier, con
 class HeroRows internal constructor(
     private val list: LazyListScope,
     private val state: HeroPageState,
-    private val rowSpec: BringIntoViewSpec,
     private val onUpWhenNoPlay: (() -> Unit)? = null,
 ) {
     private var first = true
 
     /**
-     * A titled row of the page, alone on screen when it has focus. Pass [visible] false for a row with
-     * nothing in it: it takes no place, so the next one comes first.
+     * A titled row of the page. In browse mode it takes the whole area, alone on screen; in the
+     * featured modes it takes its own height, so the rows stack and the next one peeks. Pass
+     * [visible] false for a row with nothing in it: it takes no place, so the next one comes first.
      */
     @OptIn(ExperimentalFoundationApi::class)
     fun row(key: Any, visible: Boolean = true, content: @Composable () -> Unit) {
@@ -102,7 +109,7 @@ class HeroRows internal constructor(
             } else {
                 Modifier
                     .focusRequester(state.firstRow)
-                    // Up from the first row goes to Play, not to whatever is nearest.
+                    // Up from the first row goes to the hero's buttons, not to whatever is nearest.
                     .onPreviewKeyEvent {
                         if (it.key != Key.DirectionUp) return@onPreviewKeyEvent false
                         if (it.type == KeyEventType.KeyDown) {
@@ -115,9 +122,9 @@ class HeroRows internal constructor(
                     }
                     .focusGroup()
             }
-            // A page each, so that no part of another row shows.
-            Box(Modifier.fillParentMaxSize().then(here).then(WholeInViewElement)) {
-                CompositionLocalProvider(LocalBringIntoViewSpec provides rowSpec, content = content)
+            // Natural height in every state so the focused row and the next row show together.
+            Box(Modifier.then(here).then(WholeInViewElement)) {
+                content()
             }
         }
     }
@@ -130,12 +137,14 @@ private val PinToTop = object : BringIntoViewSpec {
 }
 
 /**
- * A home page with two modes, over one full-screen [hero]. With focus in the top bar or on the hero's
- * buttons it is featured, with the bar over it. With focus in a row the bar and buttons fade and the hero
- * describes the focused card. One row shows at a time, at the same place in both modes; Down and Up bring
- * the next and the previous one. Back from a row goes to the chosen tab.
+ * A home page with two featured states over one full-screen [hero]. Idle, with the top bar focused,
+ * it is compact: title, metadata and the Play button, with the row beneath it and part of the next
+ * peeking under it. Expanded, with the hero's buttons focused, it is taller: the synopsis and both
+ * buttons, the row peeking at the bottom. With focus in a row the bar and buttons fade and the hero
+ * describes the focused card; one row shows at a time, at the same place in both featured states.
+ * The states switch discretely. Back from a row goes to the chosen tab.
  *
- * [topBar] must use [HeroPageState.selectedTab] and send Down to [HeroPageState.play].
+ * [topBar] must use [HeroPageState.selectedTab] and send Down to the hero.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -146,27 +155,48 @@ fun HeroPage(
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
     onBackFromRows: (() -> Unit)? = null,
+    /**
+     * The first row's key. In the featured states the row area must always sit at its first row —
+     * a row arriving above the others (Continue watching loading in) must not be left above the
+     * viewport, so the area resets to item 0 whenever this key changes or focus leaves a row.
+     */
+    rowAreaKey: Any? = null,
     rows: HeroRows.() -> Unit,
 ) {
-    val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    val rowSpec = LocalBringIntoViewSpec.current
-    LaunchedEffect(listState) {
-        snapshotFlow { state.browsing }.drop(1).collect { if (!it) listState.animateScrollToItem(0) }
+    val mode by rememberUpdatedState(state.mode)
+    LaunchedEffect(listState, state.browsing, rowAreaKey) {
+        if (state.browsing) return@LaunchedEffect
+        // Featured states: the row area sits at its first row, so a row arriving first (Continue
+        // watching, loaded after the New rows) can never sit above the viewport.
+        listState.scrollToItem(0)
     }
     BrowseBack(state, onBackFromRows)
     BoxWithConstraints(modifier.fillMaxSize()) {
         val heights = rememberHeroLayout(maxHeight)
-        val rowTop = heights.rowTop.dp
-        CompositionLocalProvider(LocalHeroLayout provides heights) { hero(Modifier.fillMaxSize()) }
+        val rowTop = heights.rowTop(mode).dp
+        val rowVisible = when (mode) {
+            HeroMode.Browse -> true
+            HeroMode.Compact -> !heights.rowHiddenWhenCompact
+            HeroMode.Expanded -> !heights.rowHiddenWhenExpanded
+        }
+        CompositionLocalProvider(LocalHeroLayout provides heights, LocalHeroMode provides mode) {
+            hero(Modifier.fillMaxSize())
+        }
+        val browseBottomPad = if (mode == HeroMode.Browse) {
+            (maxHeight - rowTop - heights.rowBlockHeight.dp).coerceAtLeast(spacing.xl)
+        } else {
+            0.dp
+        }
         CompositionLocalProvider(LocalBringIntoViewSpec provides PinToTop) {
             LazyColumn(
                 state = listState,
+                contentPadding = PaddingValues(bottom = browseBottomPad),
                 modifier = Modifier
                     .padding(top = rowTop)
                     .fillMaxWidth()
                     .height(maxHeight - rowTop)
-                    .graphicsLayer { alpha = if (heights.rowHiddenWhenFeatured && !state.browsing) 0f else 1f }
+                    .graphicsLayer { alpha = if (rowVisible) 1f else 0f }
                     .onFocusChanged { state.browsing = it.hasFocus }
                     .focusProperties {
                         // Focus leaves the rows only when sent: not to the faded bar or buttons.
@@ -182,25 +212,12 @@ fun HeroPage(
                     }
                     .focusGroup(),
             ) {
-                HeroRows(this, state, rowSpec, onBackFromRows).rows()
+                val rows = HeroRows(this, state, onBackFromRows)
+                rows.rows()
             }
         }
-        // The bar brings its own shade, which leaves with it.
+        // The transparent top bar sits over the full-bleed hero backdrop + subtle top scrim.
         BrowseFade(state) {
-            val barBottom = spacing.tvSafeVertical + spacing.sm * 2 +
-                with(LocalDensity.current) { MonoThemeTokens.typography.label.lineHeight.toDp() }
-            val end = barBottom + spacing.xxl * 2
-            Box(
-                Modifier.fillMaxWidth().height(end).drawWithCache {
-                    val shade = Brush.verticalGradient(
-                        0f to colors.background.copy(alpha = 0.92f),
-                        barBottom / end to colors.background.copy(alpha = HeroScrim.TOP),
-                        (barBottom + spacing.xl) / end to colors.background.copy(alpha = 0.45f),
-                        1f to colors.background.copy(alpha = 0f),
-                    )
-                    onDrawBehind { drawRect(shade) }
-                },
-            )
             Box(Modifier.padding(top = spacing.tvSafeVertical)) { topBar() }
         }
     }
@@ -214,8 +231,8 @@ private fun BrowseBack(state: HeroPageState, onBackFromRows: (() -> Unit)?) {
 }
 
 /**
- * A scrolling page brings the focused item into view, which leaves its row's title wherever it was. This
- * asks for the whole row instead.
+ * A scrolling list brings the focused item into view, which leaves its row's title wherever it was.
+ * This asks for the whole row instead.
  */
 private class WholeInViewNode : Modifier.Node(), BringIntoViewModifierNode {
     override suspend fun bringIntoView(childCoordinates: LayoutCoordinates, boundsProvider: () -> Rect?) {
