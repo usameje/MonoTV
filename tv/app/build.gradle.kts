@@ -175,6 +175,7 @@ android {
     }
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -346,8 +347,16 @@ dependencies {
     // Media playback — libmpv (FFmpeg) is NOT declared here. `:player-core` exposes it as `api`, so it
     // arrives with core, on core's version. Two hosts each naming their own copy is exactly the
     // duplicate-class / duplicate-.so conflict the swap to OwnTV's own libmpv build ran into.
-    // Media3: only the subtitle view. The ExoPlayer engine and its sources come with :player-core.
+    // Media3: subtitle view plus native ExoPlayer + OkHttp data source for inline Hero trailers.
     implementation(libs.androidx.media3.ui)
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.datasource.okhttp)
+
+    // Java 11+/NIO library desugaring required by NewPipeExtractor on minSdk 26..32.
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
+
+    // Native YouTube stream extraction for the For You inline Hero trailer (tv-only).
+    implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.27.1")
 
     // In-app YouTube trailer playback — WebView-backed IFrame player; the only ToS-clean
     // way to play YouTube trailers inside the app. Falls back to an "Open in YouTube" intent.

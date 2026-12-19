@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
@@ -45,6 +46,7 @@ import tv.own.owntv.ui.theme.animationsOn
 private const val SLIDE_MS = 8_000L
 private const val REST_MS = 300L
 private const val MAX_SLIDES = 7
+private val HERO_BUTTON_WIDTH = 180.dp
 
 /**
  * The top of a [HeroPage]. Idle (the top bar has focus) it is compact: title and metadata, the Play
@@ -120,7 +122,8 @@ fun HeroCarousel(
     // slide has a key. Every other state leaves the still backdrop.
     val trailerKey = trailerKeys.getOrNull(slide)
     val trailerArmed = mode == HeroMode.Expanded && trailerAllowed &&
-        trailerKey != null && trailerKey.isNotBlank()
+        lifecycle.isAtLeast(Lifecycle.State.RESUMED) &&
+        !trailerKey.isNullOrBlank()
     BoxWithConstraints(modifier) {
         // Captured before the `trailer`/`footer` lambdas: the constraints scope is not their receiver.
         val pageWidth = maxWidth
@@ -130,15 +133,17 @@ fun HeroCarousel(
         BackdropHero(
             rested ?: pages[slide],
             textBottom = layout.textBottom(mode).dp,
+            textTop = if (mode == HeroMode.Browse) layout.textTopBrowse.dp else null,
             rowTop = layout.rowTop(mode).dp,
             titleLines = titleLines,
             descriptionLines = descriptionLines,
             showProgress = mode == HeroMode.Browse,
-            trailer = {
+            trailer = { onVideoVisible ->
                 HeroTrailer(
                     videoKey = trailerKeyAt.orEmpty(),
                     armed = trailerArmedAt,
                     resetToken = actionStampAt,
+                    onVideoVisibleChanged = onVideoVisible,
                     modifier = Modifier.width(pageWidth).fillMaxHeight(),
                 )
             },
@@ -153,7 +158,7 @@ fun HeroCarousel(
                     mode = mode,
                     state = state,
                     spacing = spacing,
-                    buttonWidth = heroTextWidth(pageWidth),
+                    buttonWidth = min(HERO_BUTTON_WIDTH, heroTextWidth(pageWidth)),
                     turnsSlides = Modifier.let {
                         if (pages.size >= 2) {
                             it.onPreviewKeyEvent { e ->
@@ -229,9 +234,11 @@ private fun ButtonBlock(
     // Play goes to the top bar. Left/Right from either button turn the slide (see the caller).
     val toRow = Modifier.focusProperties { down = state.firstRow }
     val toDetails = Modifier.focusProperties { down = state.details }
+    val toPlay = Modifier.focusProperties { up = state.play }
     val toBar = Modifier.focusProperties { up = state.selectedTab }
     Column(
         group,
+        horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
         PillButton(
@@ -252,6 +259,7 @@ private fun ButtonBlock(
                 Modifier
                     .width(buttonWidth)
                     .then(Modifier.focusRequester(state.details))
+                    .then(toPlay)
                     .then(toRow)
                     .then(turnsSlides),
             )

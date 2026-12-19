@@ -42,81 +42,77 @@ class HeroLayoutTest {
                 val screen = screen(zoom)
                 val lines = lines(zoom, font)
                 val layout = heroLayout(screen, lines)
-                val e = 0.01f
-
-                // The row's focused card and the free space under it always fit, at both row tops.
-                assertTrue(
-                    "$at: focused card fits at the expanded row top",
-                    layout.rowTopExpanded + layout.rowBlockHeight <= screen + e,
-                )
-                assertTrue(
-                    "$at: focused card fits at the compact row top",
-                    layout.rowTopCompact + layout.rowBlockHeight <= screen + e,
-                )
-
-                if (!layout.rowHiddenWhenCompact) {
-                    // Compact: bar, title and metadata, the single button, no overlap.
-                    val compactText = heroTextHeight(lines, layout.compactTitleLines, layout.compactDescriptionLines)
-                    val compactButton = lines.button + spacing.sm.value * 2
-                    assertTrue(
-                        "$at: compact text under the bar",
-                        screen - layout.textBottomCompact - compactText >= heroBarHeight(lines) + spacing.sm.value - e,
-                    )
-                    assertEquals(
-                        "$at: compact text to button",
-                        spacing.ml.value,
-                        layout.textBottomCompact - layout.buttonsBottomCompact - compactButton,
-                        e,
-                    )
-                    assertTrue(
-                        "$at: compact button above the row with room",
-                        screen - layout.buttonsBottomCompact <= layout.rowTopCompact - spacing.xl.value + e,
-                    )
-                }
-                // Expanded: bar, synopsis, the two stacked buttons, in that order, above the row.
-                val expandedText = heroTextHeight(lines, layout.expandedTitleLines, layout.expandedDescriptionLines)
-                val stackedButtons = lines.button * 2 + spacing.sm.value * 3
-                assertTrue(
-                    "$at: expanded text under the bar",
-                    screen - layout.textBottomExpanded - expandedText >= heroBarHeight(lines) + spacing.sm.value - e,
-                )
-                assertEquals(
-                    "$at: expanded text to buttons",
-                    spacing.ml.value,
-                    layout.textBottomExpanded - layout.buttonsBottomExpanded - stackedButtons,
-                    e,
-                )
-                if (!layout.rowHiddenWhenExpanded) {
-                    assertTrue(
-                        "$at: expanded buttons to row title",
-                        screen - layout.buttonsBottomExpanded <= layout.rowTopExpanded - spacing.xxl.value + e,
-                    )
-                }
-                // The idle hero is never taller than the expanded one: the row only moves up.
-                assertTrue("$at: compact row top above the expanded", layout.rowTopCompact <= layout.rowTopExpanded + e)
-
-                // Browse: text and progress bar above the row.
-                val browseText = heroTextHeight(lines, layout.titleLines, layout.descriptionLines)
-                assertTrue("$at: browse text top", screen - layout.textBottomBrowse - browseText >= spacing.sm.value - e)
-                assertTrue(
-                    "$at: progress above the row",
-                    screen - layout.textBottomBrowse + spacing.sm.value + HERO_PROGRESS_HEIGHT.value <= layout.rowTopExpanded + e,
-                )
+                assertCompactAndExpandedFit(at, screen, lines, layout)
+                assertBrowseFits(at, screen, lines, layout)
             }
         }
     }
 
+    private fun assertCompactAndExpandedFit(at: String, screen: Float, lines: HeroLines, layout: HeroLayout) {
+        val e = 0.01f
+        assertTrue("$at: focused card fits at expanded row top", layout.rowTopExpanded + layout.rowBlockHeight <= screen + e)
+        assertTrue("$at: focused card fits at compact row top", layout.rowTopCompact + layout.rowBlockHeight <= screen + e)
+        if (!layout.rowHiddenWhenCompact) {
+            val compactText = heroTextHeight(lines, layout.compactTitleLines, layout.compactDescriptionLines)
+            val compactButton = lines.button + spacing.sm.value * 2
+            assertTrue(
+                "$at: compact text under bar",
+                screen - layout.textBottomCompact - compactText >= heroBarHeight(lines) + spacing.sm.value - e,
+            )
+            assertEquals("$at: compact text to button", spacing.ml.value, layout.textBottomCompact - layout.buttonsBottomCompact - compactButton, e)
+            assertTrue("$at: compact button above row", screen - layout.buttonsBottomCompact <= layout.rowTopCompact - spacing.xl.value + e)
+        }
+        val expandedText = heroTextHeight(lines, layout.expandedTitleLines, layout.expandedDescriptionLines)
+        val stackedButtons = lines.button * 2 + spacing.sm.value * 3
+        assertTrue(
+            "$at: expanded text under bar",
+            screen - layout.textBottomExpanded - expandedText >= heroBarHeight(lines) + spacing.sm.value - e,
+        )
+        assertEquals("$at: expanded text to buttons", spacing.ml.value, layout.textBottomExpanded - layout.buttonsBottomExpanded - stackedButtons, e)
+        if (!layout.rowHiddenWhenExpanded) {
+            assertTrue("$at: expanded buttons to row title", screen - layout.buttonsBottomExpanded <= layout.rowTopExpanded - spacing.xxl.value + e)
+        }
+        assertTrue("$at: compact row top <= expanded", layout.rowTopCompact <= layout.rowTopExpanded + e)
+    }
+
+    private fun assertBrowseFits(at: String, screen: Float, lines: HeroLines, layout: HeroLayout) {
+        val e = 0.01f
+        assertTrue("$at: focused card fits at browse row top", layout.rowTopBrowse + layout.rowBlockHeight <= screen + e)
+        assertTrue("$at: browse row top <= expanded", layout.rowTopBrowse <= layout.rowTopExpanded + e)
+        val browseText = heroTextHeight(lines, layout.titleLines, layout.descriptionLines)
+        assertTrue("$at: browse text top margin >= sm", layout.textTopBrowse >= spacing.sm.value - e)
+        assertTrue("$at: browse text top margin <= safe vertical", layout.textTopBrowse <= spacing.tvSafeVertical.value + e)
+        val browseBottom = layout.textTopBrowse + browseText + spacing.sm.value + HERO_PROGRESS_HEIGHT.value + spacing.sm.value
+        assertTrue("$at: browse preview + progress above row", browseBottom <= layout.rowTopBrowse + e)
+    }
+
     @Test
-    fun theDefaultKeepsEverything() {
-        val layout = layout(UiZoom.DEFAULT, UiFontScale.DEFAULT)
-        assertEquals(2, layout.compactTitleLines)
-        assertEquals(0, layout.compactDescriptionLines)
-        assertEquals(2, layout.expandedTitleLines)
-        assertEquals(2, layout.expandedDescriptionLines)
-        assertEquals(2, layout.titleLines)
-        assertEquals(2, layout.descriptionLines)
-        assertTrue(!layout.rowHiddenWhenCompact)
-        assertTrue(layout.rowTopCompact < layout.rowTopExpanded)
+    fun theDefaultKeepsEverythingAndProportionalRegions() {
+        val defaultLayout = layout(UiZoom.DEFAULT, UiFontScale.DEFAULT)
+        assertEquals(2, defaultLayout.expandedTitleLines)
+        assertEquals(2, defaultLayout.expandedDescriptionLines)
+        for (zoom in listOf(UiZoom.DEFAULT, 100)) {
+            val screen = screen(zoom)
+            val lines = lines(zoom, UiFontScale.DEFAULT)
+            val layout = heroLayout(screen, lines)
+            assertEquals(2, layout.compactTitleLines)
+            assertEquals(0, layout.compactDescriptionLines)
+            assertEquals(2, layout.titleLines)
+            assertEquals(2, layout.descriptionLines)
+            assertTrue(!layout.rowHiddenWhenCompact)
+            assertTrue(layout.rowTopCompact < layout.rowTopExpanded)
+            // Compact row sits cleanly in ~52–56% of viewport height (room under bar + peek of row 2).
+            val compactFrac = layout.rowTopCompact / screen
+            assertTrue("zoom $zoom compactFrac=$compactFrac", compactFrac in 0.52f..0.56f)
+            // Browse row sits cleanly in ~42–46% of viewport height so rows occupy ~54–58%.
+            val browseFrac = layout.rowTopBrowse / screen
+            assertTrue("zoom $zoom browseFrac=$browseFrac", browseFrac in 0.42f..0.46f)
+            assertEquals(spacing.tvSafeVertical.value, layout.textTopBrowse, 0.01f)
+            val browsePreviewBottom = layout.textTopBrowse +
+                heroTextHeight(lines, layout.titleLines, layout.descriptionLines) +
+                spacing.sm.value + HERO_PROGRESS_HEIGHT.value
+            assertTrue("zoom $zoom clear gap in browse", layout.rowTopBrowse - browsePreviewBottom >= spacing.lg.value)
+        }
     }
 
     /** Smallest, default and largest of both. */
@@ -126,8 +122,6 @@ class HeroLayoutTest {
         val fonts = listOf(UiFontScale.MIN, UiFontScale.DEFAULT, UiFontScale.MAX)
         val got = zooms.flatMap { zoom -> fonts.map { "$zoom/$it ${step(layout(zoom, it))}" } }
         assertEquals(
-            // 4 is everything: compact title, expanded synopsis, browse synopsis, a peek. At 150%
-            // zoom the screen is only 360 dp tall and even the idle title must give up its second line.
             listOf(
                 "50/60 4", "50/100 4", "50/140 4",
                 "90/60 4", "90/100 4", "90/140 3",
@@ -139,8 +133,20 @@ class HeroLayoutTest {
 
     @Test
     fun lessSpaceNeverGivesMore() {
-        for (zoom in zooms) assertDescending(fonts.map { step(layout(zoom, it)) }, "zoom $zoom")
-        for (font in fonts) assertDescending(zooms.map { step(layout(it, font)) }, "font $font")
+        for (zoom in zooms) {
+            val row = fonts.map { layout(zoom, it) }
+            assertDescending(row.map(::step), "zoom $zoom step")
+            assertDescending(row.map { it.compactTitleLines }, "zoom $zoom compactTitle")
+            assertDescending(row.map { it.expandedTitleLines + it.expandedDescriptionLines }, "zoom $zoom expanded")
+            assertDescending(row.map { it.titleLines + it.descriptionLines }, "zoom $zoom browse")
+        }
+        for (font in fonts) {
+            val col = zooms.map { layout(it, font) }
+            assertDescending(col.map(::step), "font $font step")
+            assertDescending(col.map { it.compactTitleLines }, "font $font compactTitle")
+            assertDescending(col.map { it.expandedTitleLines + it.expandedDescriptionLines }, "font $font expanded")
+            assertDescending(col.map { it.titleLines + it.descriptionLines }, "font $font browse")
+        }
     }
 
     @Test
@@ -162,7 +168,6 @@ class HeroLayoutTest {
 
     private fun layout(zoom: Int, font: Int) = heroLayout(screen(zoom), lines(zoom, font))
 
-    /** 4: everything. 3: shorter browse synopsis. 2: one-line compact title or shorter browse. 0: no idle row. */
     private fun step(layout: HeroLayout) = when {
         layout.rowHiddenWhenCompact -> 0
         layout.compactTitleLines == 1 -> 1
@@ -173,5 +178,4 @@ class HeroLayoutTest {
 
     private fun assertDescending(steps: List<Int>, at: String) =
         assertEquals(at, steps.sortedDescending(), steps)
-
 }

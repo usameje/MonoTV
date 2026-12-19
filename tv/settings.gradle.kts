@@ -33,6 +33,11 @@ dependencyResolutionManagement {
         }
         google()
         mavenCentral()
+        maven {
+            name = "JitPack"
+            url = uri("https://jitpack.io")
+            content { includeGroupByRegex("com\\.github\\.TeamNewPipe.*") }
+        }
         // Local vendored Maven mirror of tv.own.owntv:libmpv (pinned version, no upstream dependency).
         maven {
             name = "MonoTVLocalMaven"

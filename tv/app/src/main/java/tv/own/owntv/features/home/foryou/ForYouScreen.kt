@@ -506,6 +506,7 @@ private fun ForYouHero(
                 backdrop = null,
             ),
             textBottom = layout.textBottom(mode).dp,
+            textTop = if (mode == tv.own.owntv.ui.components.mono.HeroMode.Browse) layout.textTopBrowse.dp else null,
             rowTop = layout.rowTop(mode).dp,
             titleLines = layout.textLines(mode).first,
             descriptionLines = layout.textLines(mode).second,

@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -124,17 +125,9 @@ class HeroRows internal constructor(
                     }
                     .focusGroup()
             }
-            if (state.mode == HeroMode.Browse) {
-                // A page each, so that no part of another row shows.
-                Box(Modifier.fillParentMaxSize().then(here).then(WholeInViewElement)) {
-                    CompositionLocalProvider(
-                        LocalBringIntoViewSpec provides LocalBringIntoViewSpec.current,
-                        content = content,
-                    )
-                }
-            } else {
-                // Natural height: the row area shows the first row and a peek of the next.
-                Box(Modifier.then(here)) { content() }
+            // Natural height in every state so the focused row and the next row show together.
+            Box(Modifier.then(here).then(WholeInViewElement)) {
+                content()
             }
         }
     }
@@ -194,9 +187,15 @@ fun HeroPage(
         CompositionLocalProvider(LocalHeroLayout provides heights, LocalHeroMode provides mode) {
             hero(Modifier.fillMaxSize())
         }
+        val browseBottomPad = if (mode == HeroMode.Browse) {
+            (maxHeight - rowTop - heights.rowBlockHeight.dp).coerceAtLeast(spacing.xl)
+        } else {
+            0.dp
+        }
         CompositionLocalProvider(LocalBringIntoViewSpec provides PinToTop) {
             LazyColumn(
                 state = listState,
+                contentPadding = PaddingValues(bottom = browseBottomPad),
                 modifier = Modifier
                     .padding(top = rowTop)
                     .fillMaxWidth()

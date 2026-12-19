@@ -1,11 +1,12 @@
 package tv.own.owntv.ui.components.mono
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.animation.core.Animatable
 import tv.own.owntv.ui.shared.format.westernDigits
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.coroutineScope
@@ -72,6 +73,7 @@ private const val IMAGE_FADE_MS = 250
 private const val TEXT_FADE_MS = 125
 private val TEXT_MAX_WIDTH = 440.dp
 private const val TEXT_SCREEN_FRACTION = 0.45f
+private val DARK_CINEMATIC_SCRIM = Color(0xFF06070A)
 
 /**
  * How much of the page colour lies over the picture where text sits on it. `HeroScrimContrastTest` holds
@@ -121,6 +123,51 @@ private data class Picture(val image: Any?)
  * each decoded at screen size. [rowTop] is where the row under the text begins, for the bottom gradient.
  * [footer] is given what is on screen at that moment.
  */
+private class BackdropTransitionState(
+    initial: HeroContent,
+) {
+    var picture by mutableStateOf(Picture(initial.backdrop))
+    var incoming by mutableStateOf<Picture?>(null)
+    var loaded by mutableStateOf<Picture?>(null)
+    var words by mutableStateOf(initial)
+    val pictureAlpha = Animatable(0f)
+    val wordsAlpha = Animatable(1f)
+}
+
+@Composable
+private fun rememberBackdropTransition(content: HeroContent): BackdropTransitionState {
+    val state = remember { BackdropTransitionState(content) }
+    val animate = animationsOn
+    val pictureFade = ownTvTween<Float>(IMAGE_FADE_MS)
+    val wordsFade = ownTvTween<Float>(TEXT_FADE_MS)
+    LaunchedEffect(content) {
+        val next = Picture(content.backdrop)
+        if (next == state.picture) {
+            state.incoming = null
+        } else {
+            state.pictureAlpha.snapTo(0f)
+            state.loaded = null
+            state.incoming = next
+            if (next.image != null) snapshotFlow { state.loaded }.first { it == next }
+        }
+        coroutineScope {
+            if (state.incoming != null) {
+                launch {
+                    if (animate) state.pictureAlpha.animateTo(1f, pictureFade)
+                    state.picture = next
+                    state.incoming = null
+                }
+            }
+            if (state.words != content) {
+                if (animate) state.wordsAlpha.animateTo(0f, wordsFade)
+                state.words = content
+            }
+            if (animate) state.wordsAlpha.animateTo(1f, wordsFade) else state.wordsAlpha.snapTo(1f)
+        }
+    }
+    return state
+}
+
 @Composable
 fun BackdropHero(
     content: HeroContent,
@@ -129,92 +176,77 @@ fun BackdropHero(
     titleLines: Int,
     descriptionLines: Int,
     modifier: Modifier = Modifier,
+    textTop: Dp? = null,
     showProgress: Boolean = false,
-    /** The focused hero's trailer, behind the text and above the row. */
-    trailer: @Composable BoxScope.() -> Unit = {},
+    /** The focused hero's trailer, behind the still backdrop until its first frame renders. */
+    trailer: @Composable BoxScope.(onVideoVisible: (Boolean) -> Unit) -> Unit = {},
     footer: @Composable BoxScope.(shown: HeroContent) -> Unit = {},
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    var picture by remember { mutableStateOf(Picture(content.backdrop)) }
-    var incoming by remember { mutableStateOf<Picture?>(null) }
-    var loaded by remember { mutableStateOf<Picture?>(null) }
-    var words by remember { mutableStateOf(content) }
-    val pictureAlpha = remember { Animatable(0f) }
-    val wordsAlpha = remember { Animatable(1f) }
-    val animate = animationsOn
-    val pictureFade = ownTvTween<Float>(IMAGE_FADE_MS)
-    val wordsFade = ownTvTween<Float>(TEXT_FADE_MS)
-    LaunchedEffect(content) {
-        val next = Picture(content.backdrop)
-        if (next == picture) {
-            incoming = null
-        } else {
-            pictureAlpha.snapTo(0f)
-            loaded = null
-            incoming = next
-            if (next.image != null) snapshotFlow { loaded }.first { it == next }
-        }
-        coroutineScope {
-            if (incoming != null) {
-                launch {
-                    if (animate) pictureAlpha.animateTo(1f, pictureFade)
-                    picture = next
-                    incoming = null
-                }
-            }
-            if (words != content) {
-                if (animate) wordsAlpha.animateTo(0f, wordsFade)
-                words = content
-            }
-            if (animate) wordsAlpha.animateTo(1f, wordsFade) else wordsAlpha.snapTo(1f)
-        }
-    }
-    // Alpha on each drawing, not on a buffer of the node's size: Arabic reaches below the last line.
+    val transition = rememberBackdropTransition(content)
+    var trailerVisible by remember { mutableStateOf(false) }
+    val stillAlpha by animateFloatAsState(
+        targetValue = if (trailerVisible) 0f else 1f,
+        animationSpec = ownTvTween(IMAGE_FADE_MS),
+    )
     val fading = Modifier.graphicsLayer {
-        alpha = wordsAlpha.value
+        alpha = transition.wordsAlpha.value
         compositingStrategy = CompositingStrategy.ModulateAlpha
     }
     BoxWithConstraints(modifier.fillMaxSize().background(colors.background)) {
         val textWidth = heroTextWidth(maxWidth)
+        trailer { trailerVisible = it }
+        StillBackdropLayers(
+            picture = transition.picture,
+            incoming = transition.incoming,
+            pictureAlpha = { transition.pictureAlpha.value },
+            stillAlpha = { stillAlpha },
+            background = colors.background,
+            onLoaded = { transition.loaded = it },
+        )
+        Box(Modifier.fillMaxSize().heroBackdropScrim(colors.background, textWidth, rowTop))
+        val textAnchor = if (textTop != null) {
+            Modifier.align(Alignment.TopStart).padding(start = spacing.tvSafeHorizontal, top = textTop)
+        } else {
+            Modifier.align(Alignment.BottomStart).padding(start = spacing.tvSafeHorizontal, bottom = textBottom)
+        }
+        HeroText(
+            content = transition.words,
+            titleLines = titleLines,
+            descriptionLines = descriptionLines,
+            logoMaxWidth = textWidth * 0.75f,
+            progress = transition.words.progress.takeIf { showProgress },
+            modifier = textAnchor.width(textWidth).then(fading),
+        )
+        footer(transition.words)
+    }
+}
+
+@Composable
+private fun StillBackdropLayers(
+    picture: Picture,
+    incoming: Picture?,
+    pictureAlpha: () -> Float,
+    stillAlpha: () -> Float,
+    background: Color,
+    onLoaded: (Picture) -> Unit,
+) {
+    Box(Modifier.fillMaxSize().graphicsLayer { alpha = stillAlpha() }) {
         listOfNotNull(picture, incoming).distinct().forEach { layer ->
             key(layer) {
-                // Opaque, so one fading in over the other is a crossfade.
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .graphicsLayer { alpha = if (layer == picture) 1f else pictureAlpha.value }
-                        .background(colors.background),
+                        .graphicsLayer { alpha = if (layer == picture) 1f else pictureAlpha() }
+                        .background(background),
                 ) {
                     if (layer.image != null) {
-                        Backdrop(layer.image, colors.background, textWidth, rowTop) { loaded = layer }
+                        BackdropImage(layer.image) { onLoaded(layer) }
                     }
                 }
             }
         }
-        trailer()
-        HeroText(
-            words,
-            titleLines,
-            descriptionLines,
-            logoMaxWidth = textWidth * 0.75f,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = spacing.tvSafeHorizontal, bottom = textBottom)
-                .width(textWidth)
-                .then(fading),
-        )
-        val progress = words.progress
-        if (showProgress && progress != null) {
-            HeroProgress(
-                progress,
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = spacing.tvSafeHorizontal, bottom = textBottom - spacing.sm - HERO_PROGRESS_HEIGHT)
-                    .then(fading),
-            )
-        }
-        footer(words)
     }
 }
 
@@ -246,6 +278,7 @@ private fun HeroText(
     titleLines: Int,
     descriptionLines: Int,
     logoMaxWidth: Dp,
+    progress: Float?,
     modifier: Modifier,
 ) {
     val colors = MonoThemeTokens.colors
@@ -254,7 +287,9 @@ private fun HeroText(
     var logoFailed by remember(content.logo) { mutableStateOf(false) }
     val logoMaxHeight = with(LocalDensity.current) { typography.title.lineHeight.toDp() } * titleLines
     val hasLogo = content.logo != null && (content.logo as? String)?.isBlank() != true && !logoFailed
-    Column(modifier) {
+    // Collapse whitespace/newlines so MonoText's FSI/PDI isolate covers the whole 2-line synopsis.
+    val synopsis = remember(content.description) { collapseWhitespace(content.description) }
+    Column(modifier, horizontalAlignment = Alignment.Start) {
         if (hasLogo) {
             Box(
                 modifier = Modifier.monoLogoContrastHalo(colors.onBackground),
@@ -272,12 +307,14 @@ private fun HeroText(
                 )
             }
         } else {
+            // Default MonoText uses layout paragraph direction + FSI/PDI isolate, aligning Arabic
+            // and English titles to the UI start edge without triggering Android ellipsis clipping.
             MonoText(
                 content.title,
+                modifier = Modifier.fillMaxWidth(),
                 style = typography.title,
                 maxLines = titleLines,
                 overflow = TextOverflow.Ellipsis,
-                textDirection = TextDirection.Content,
             )
         }
         Spacer(Modifier.height(spacing.sm))
@@ -285,7 +322,8 @@ private fun HeroText(
         if (descriptionLines > 0) {
             Spacer(Modifier.height(spacing.md))
             MonoText(
-                content.description.orEmpty(),
+                synopsis,
+                modifier = Modifier.fillMaxWidth(),
                 style = typography.body,
                 color = colors.onSurfaceMuted,
                 maxLines = descriptionLines,
@@ -293,7 +331,29 @@ private fun HeroText(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        if (progress != null) {
+            Spacer(Modifier.height(spacing.sm))
+            HeroProgress(progress, Modifier)
+        }
     }
+}
+
+private fun collapseWhitespace(raw: String?): String {
+    if (raw.isNullOrBlank()) return String()
+    val out = StringBuilder(raw.length)
+    var inSpace = true
+    for (ch in raw) {
+        if (ch.isWhitespace()) {
+            if (!inSpace) {
+                out.append(' ')
+                inSpace = true
+            }
+        } else {
+            out.append(ch)
+            inSpace = false
+        }
+    }
+    return out.toString().trimEnd()
 }
 
 @Composable
@@ -330,11 +390,10 @@ private fun MetadataLine(content: HeroContent) {
     }
 }
 
-/** The picture, with the page colour laid softly over its text side and its lower part. */
+/** The static backdrop image, decoded at screen size with no scrim baked in. */
 @Composable
-private fun Backdrop(image: Any, page: Color, textWidth: Dp, rowTop: Dp, onLoaded: () -> Unit) {
+private fun BackdropImage(image: Any, onLoaded: () -> Unit) {
     val context = LocalContext.current
-    val safe = MonoThemeTokens.spacing.tvSafeHorizontal
     val request = remember(image, context) {
         ImageRequest.Builder(context)
             .data(image)
@@ -350,36 +409,47 @@ private fun Backdrop(image: Any, page: Color, textWidth: Dp, rowTop: Dp, onLoade
         contentScale = ContentScale.Crop,
         onSuccess = { onLoaded() },
         onError = { onLoaded() },
-        modifier = Modifier.fillMaxSize().drawWithCache {
-            val rtl = layoutDirection == LayoutDirection.Rtl
-            val textEnd = ((safe + textWidth).toPx() / size.width).coerceAtMost(1f)
-            // The fade takes what is left of the width when a high UI Zoom leaves little.
-            val step = ((1f - textEnd) / 4f).coerceAtMost(0.08f)
-            // Eased out: a straight ramp shows a line where it ends.
-            val side = Brush.horizontalGradient(
-                0f to page.copy(alpha = 0.95f),
-                textEnd to page.copy(alpha = HeroScrim.SIDE),
-                textEnd + step to page.copy(alpha = 0.62f),
-                textEnd + step * 2 to page.copy(alpha = 0.32f),
-                textEnd + step * 3 to page.copy(alpha = 0.10f),
-                textEnd + step * 4 to page.copy(alpha = 0f),
-                startX = if (rtl) size.width else 0f,
-                endX = if (rtl) 0f else size.width,
-            )
-            // Full strength from the row's title down.
-            val row = (rowTop.toPx() / size.height).coerceIn(0.25f, 0.9f)
-            val bottom = Brush.verticalGradient(
-                row - 0.22f to page.copy(alpha = 0f),
-                row - 0.14f to page.copy(alpha = 0.25f),
-                row - 0.07f to page.copy(alpha = 0.62f),
-                row to page.copy(alpha = HeroScrim.BOTTOM),
-                1f to page.copy(alpha = 0.95f),
-            )
-            onDrawWithContent {
-                drawContent()
-                drawRect(side)
-                drawRect(bottom)
-            }
-        },
+        modifier = Modifier.fillMaxSize(),
     )
+}
+
+/**
+ * Crisp directional scrim drawn above both the static backdrop and the inline trailer. Keeps the
+ * open artwork side vibrant (0% wash) while holding >= 4.5:1 contrast behind text and rows.
+ */
+@Composable
+private fun Modifier.heroBackdropScrim(page: Color, textWidth: Dp, rowTop: Dp): Modifier {
+    val safe = MonoThemeTokens.spacing.tvSafeHorizontal
+    val scrimEdge = if (page.luminance() < 0.2f) DARK_CINEMATIC_SCRIM else page
+    return drawWithCache {
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        val textMid = ((safe + textWidth * 0.45f).toPx() / size.width).coerceIn(0.18f, 0.55f)
+        val textEnd = ((safe + textWidth).toPx() / size.width).coerceIn(textMid + 0.08f, 0.85f)
+        val fadeEnd = (textEnd + ((1f - textEnd) * 0.40f).coerceAtMost(0.16f)).coerceAtMost(1f)
+        val top = Brush.verticalGradient(
+            0f to scrimEdge.copy(alpha = 0.46f),
+            0.18f to scrimEdge.copy(alpha = 0f),
+        )
+        val side = Brush.horizontalGradient(
+            0f to page.copy(alpha = 0.94f),
+            textMid to scrimEdge.copy(alpha = HeroScrim.SIDE),
+            textEnd to scrimEdge.copy(alpha = 0.46f),
+            fadeEnd to scrimEdge.copy(alpha = 0f),
+            startX = if (rtl) size.width else 0f,
+            endX = if (rtl) 0f else size.width,
+        )
+        val row = (rowTop.toPx() / size.height).coerceIn(0.25f, 0.9f)
+        val bottom = Brush.verticalGradient(
+            (row - 0.14f).coerceAtLeast(0f) to scrimEdge.copy(alpha = 0f),
+            (row - 0.06f).coerceAtLeast(0f) to scrimEdge.copy(alpha = 0.48f),
+            row to page.copy(alpha = HeroScrim.BOTTOM),
+            (row + 0.12f).coerceAtMost(1f) to page.copy(alpha = 0.96f),
+            1f to page.copy(alpha = 0.98f),
+        )
+        onDrawBehind {
+            drawRect(top)
+            drawRect(side)
+            drawRect(bottom)
+        }
+    }
 }
