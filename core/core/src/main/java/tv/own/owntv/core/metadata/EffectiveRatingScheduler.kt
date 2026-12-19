@@ -7,7 +7,7 @@ import androidx.work.WorkManager
 import androidx.work.workDataOf
 import tv.own.owntv.core.model.MediaType
 
-class EffectiveRatingScheduler(context: Context) {
+open class EffectiveRatingScheduler(context: Context) {
     private val appContext = context.applicationContext
 
     fun enqueueAll() = enqueue(ALL_WORK_NAME, workDataOf())
@@ -17,7 +17,7 @@ class EffectiveRatingScheduler(context: Context) {
     fun enqueueSource(sourceId: Long) =
         enqueue("effective-rating-source-$sourceId", workDataOf(EffectiveRatingWorker.KEY_SOURCE_ID to sourceId))
 
-    fun enqueueItem(mediaType: MediaType, itemId: Long) = enqueue(
+    open fun enqueueItem(mediaType: MediaType, itemId: Long) = enqueue(
         "effective-rating-${mediaType.name.lowercase()}-$itemId",
         workDataOf(
             EffectiveRatingWorker.KEY_MEDIA_TYPE to mediaType.name,
@@ -25,7 +25,7 @@ class EffectiveRatingScheduler(context: Context) {
         ),
     )
 
-    fun enqueueTmdbId(mediaType: MediaType, tmdbId: Int) = enqueue(
+    open fun enqueueTmdbId(mediaType: MediaType, tmdbId: Int) = enqueue(
         "effective-rating-${mediaType.name.lowercase()}-tmdb-$tmdbId",
         workDataOf(
             EffectiveRatingWorker.KEY_MEDIA_TYPE to mediaType.name,

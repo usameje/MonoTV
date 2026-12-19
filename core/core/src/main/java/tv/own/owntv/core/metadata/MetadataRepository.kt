@@ -122,16 +122,13 @@ class MetadataRepository(
      */
     suspend fun resolveMovie(movie: MovieEntity): MetadataCacheEntity? {
         val result = resolveMovieMetadata(movie)
-        val externalIdsChanged = persistResolvedImdbId(
+        persistResolvedImdbId(
             sourceId = movie.sourceId,
             contentType = tv.own.owntv.core.model.MediaType.MOVIE.name,
             streamId = movie.remoteId?.takeIf(String::isNotBlank) ?: movieLocalKey(movie),
             tmdbId = result?.tmdbId ?: movie.providerTmdbId,
             imdbId = result?.imdbId,
         )
-        if (externalIdsChanged) {
-            effectiveRatingScheduler.enqueueItem(tv.own.owntv.core.model.MediaType.MOVIE, movie.id)
-        }
         return result
     }
 
@@ -194,16 +191,13 @@ class MetadataRepository(
      */
     suspend fun resolveSeries(series: tv.own.owntv.core.database.entity.SeriesEntity): MetadataCacheEntity? {
         val result = resolveSeriesMetadata(series)
-        val externalIdsChanged = persistResolvedImdbId(
+        persistResolvedImdbId(
             sourceId = series.sourceId,
             contentType = tv.own.owntv.core.model.MediaType.SERIES.name,
             streamId = series.remoteId?.takeIf(String::isNotBlank) ?: seriesLocalKey(series),
             tmdbId = result?.tmdbId ?: series.providerTmdbId,
             imdbId = result?.imdbId,
         )
-        if (externalIdsChanged) {
-            effectiveRatingScheduler.enqueueItem(tv.own.owntv.core.model.MediaType.SERIES, series.id)
-        }
         return result
     }
 
@@ -435,7 +429,6 @@ class MetadataRepository(
             else -> return existing
         }
         dao.upsertCache(entity)
-        effectiveRatingScheduler.enqueueTmdbId(tv.own.owntv.core.model.MediaType.SERIES, tmdbId)
         return entity
     }
 
@@ -916,7 +909,6 @@ class MetadataRepository(
             else -> return existing // nothing to write; return existing if any
         }
         dao.upsertCache(entity)
-        effectiveRatingScheduler.enqueueTmdbId(tv.own.owntv.core.model.MediaType.MOVIE, tmdbId)
         return entity
     }
 
