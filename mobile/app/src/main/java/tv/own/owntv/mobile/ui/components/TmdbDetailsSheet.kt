@@ -108,11 +108,11 @@ fun TmdbDetailsSheet(details: MediaDetails, onDismiss: () -> Unit) {
 
 /** A film, merged. [tmdbWins] is the user's source-precedence setting. */
 @Composable
-fun movieDetails(movie: MovieEntity, meta: MetadataCacheEntity?, tmdbWins: Boolean): MediaDetails {
+fun movieDetails(movie: MovieEntity, meta: MetadataCacheEntity?, tmdbWins: Boolean, localImdbRating: Double? = null): MediaDetails {
     val providerPoster = movie.posterUrl?.takeIf { it.isNotBlank() }
     val tmdbPoster = MetadataImages.poster(meta?.posterPath)
     val year = if (tmdbWins) meta?.year ?: movie.year else movie.year ?: meta?.year
-    val rating = if (tmdbWins) meta?.rating?.positive() ?: movie.rating?.positive()
+    val rating = localImdbRating?.positive() ?: if (tmdbWins) meta?.rating?.positive() ?: movie.rating?.positive()
     else movie.rating?.positive() ?: meta?.rating?.positive()
     val duration = movie.durationSecs?.takeIf { it > 0 }?.let { secs ->
         val hours = secs / 3600
@@ -134,11 +134,11 @@ fun movieDetails(movie: MovieEntity, meta: MetadataCacheEntity?, tmdbWins: Boole
 
 /** A show, merged. */
 @Composable
-fun seriesDetails(show: SeriesEntity, meta: MetadataCacheEntity?, tmdbWins: Boolean): MediaDetails {
+fun seriesDetails(show: SeriesEntity, meta: MetadataCacheEntity?, tmdbWins: Boolean, localImdbRating: Double? = null): MediaDetails {
     val providerPoster = show.posterUrl?.takeIf { it.isNotBlank() }
     val tmdbPoster = MetadataImages.poster(meta?.posterPath)
     val year = if (tmdbWins) meta?.year ?: show.year else show.year ?: meta?.year
-    val rating = if (tmdbWins) meta?.rating?.positive() ?: show.rating?.positive()
+    val rating = localImdbRating?.positive() ?: if (tmdbWins) meta?.rating?.positive() ?: show.rating?.positive()
     else show.rating?.positive() ?: meta?.rating?.positive()
     return MediaDetails(
         title = show.name,

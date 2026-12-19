@@ -151,7 +151,8 @@ internal fun MovieDetailsScreen(
     )
     MovieDetailsOverlays(
         movie = movie, displayTitle = state.resolved.displayTitle, posterUrl = state.resolved.posterUrl,
-        backdropUrl = state.resolved.backdropUrl, year = state.resolved.year, plot = state.resolved.plot,
+        backdropUrl = state.resolved.backdropUrl, year = state.resolved.year, rating = state.resolved.rating,
+        plot = state.resolved.plot,
         genres = state.resolved.genres, categoryName = state.categoryName, meta = state.meta,
         metadataMode = state.metadataMode, isFavorite = state.isFavorite, watched = state.completed,
         alreadyDownloaded = state.alreadyDownloaded, trailerKey = state.resolved.trailerKey, vm = vm,

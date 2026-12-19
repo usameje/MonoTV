@@ -489,6 +489,26 @@ class LibraryViewModel(
         }
     }
 
+    fun observeLocalImdbRating(movie: MovieEntity): Flow<Double?> =
+        observeLocalImdbRating(
+            movie.sourceId,
+            MediaType.MOVIE,
+            movie.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(movie),
+            MetadataRepository.movieLocalKey(movie),
+        )
+
+    fun observeLocalImdbRating(series: SeriesEntity): Flow<Double?> =
+        observeLocalImdbRating(
+            series.sourceId,
+            MediaType.SERIES,
+            series.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(series),
+            MetadataRepository.seriesLocalKey(series),
+        )
+
+    private fun observeLocalImdbRating(sourceId: Long, type: MediaType, streamId: String, localKey: String): Flow<Double?> =
+        metadata.localImdbRatingsFlow(sourceId, type.name, listOf(streamId), mapOf(localKey to streamId))
+            .map { it[streamId] }
+
     val favoriteIds: StateFlow<Set<Long>> = combine(ctx, mediaType) { c, type -> c to type }
         .flatMapLatest { (c, type) -> favoriteDao.observeFavoriteIds(c.profileId, type) }
         .map { it.toSet() }
