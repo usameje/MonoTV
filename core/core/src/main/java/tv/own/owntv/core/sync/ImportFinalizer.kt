@@ -36,6 +36,7 @@ class ImportFinalizer(
     private val normStore: NormRebuildStore,
     private val colonPrefixStore: ColonPrefixStore,
     private val catalogSyncScheduler: CatalogSyncScheduler,
+    private val effectiveRatingScheduler: tv.own.owntv.core.metadata.EffectiveRatingScheduler,
 ) {
     suspend fun finalize(source: SourceEntity, deferIndexes: Boolean = false): SyncCounts {
         val counts = contentCounts(source.id)
@@ -61,6 +62,7 @@ class ImportFinalizer(
             // <1s even on 100k rows.
             ensureContentIndexes()
         }
+        effectiveRatingScheduler.enqueueSource(source.id)
         return counts
     }
 

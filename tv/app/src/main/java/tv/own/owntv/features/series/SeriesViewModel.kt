@@ -53,6 +53,7 @@ import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.ContentOrderDao
 import tv.own.owntv.core.database.dao.CustomCategoryDao
 import tv.own.owntv.core.database.dao.FavoriteDao
+import tv.own.owntv.core.database.dao.EffectiveRatingDao
 import tv.own.owntv.core.database.dao.HistoryDao
 import tv.own.owntv.core.database.dao.ProgressDao
 import tv.own.owntv.core.database.dao.ProfileDao
@@ -90,9 +91,11 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.parseLiveKey
 import tv.own.owntv.core.live.serialize
+import tv.own.owntv.ui.shared.components.RatingFilterOption
 
 class SeriesViewModel(
     private val seriesDao: SeriesDao,
+    private val effectiveRatingDao: EffectiveRatingDao,
     /** Lets the browse screen tell core's drain which category to fill first. */
     private val catalogPriority: tv.own.owntv.core.sync.CatalogPriority,
     private val categoryDao: CategoryDao,
@@ -260,6 +263,17 @@ class SeriesViewModel(
 
     fun setSort(mode: SettingsRepository.SortMode) {
         viewModelScope.launch { settings.setSortSeries(mode) }
+    }
+
+    private val _ratingFilter = MutableStateFlow(RatingFilterOption.ALL)
+    val ratingFilter: StateFlow<RatingFilterOption> = _ratingFilter.asStateFlow()
+
+    fun setRatingFilter(option: RatingFilterOption) {
+        _ratingFilter.value = option
+        val selected = _selected.value
+        if (option != RatingFilterOption.ALL && selected != LiveKey.Favorites && selected != LiveKey.History) {
+            setSort(SettingsRepository.SortMode.RATING)
+        }
     }
 
     val viewMode: StateFlow<SettingsRepository.VodViewMode> = settings.vodViewMode
@@ -581,6 +595,7 @@ class SeriesViewModel(
     val series: Flow<PagingData<SeriesEntity>> = combine(
         _selected, ctx, _search.map { it.trim() }.debounce(300).distinctUntilChanged(), sortMode, _listRefresh,
     ) { key, c, query, sort, _ -> Args(key, c, query, sort) }
+        .combine(_ratingFilter) { args, filter -> args.copy(ratingFilter = filter) }
         .combine(custResolved.filterNotNull()) { args, cs -> args to cs }
         // Rebuild the pager when a folder gains/loses manual order: the fast-path plain
         // PagingSource doesn't observe content_order, so the switch must recreate it.
@@ -589,7 +604,7 @@ class SeriesViewModel(
             // Hidden items/categories are filtered on each fresh PagingData inside the pager chain —
             // a customization change re-creates the pager (same pattern as Live TV).
             Pager(PagingConfig(pageSize = 60, prefetchDistance = 30, initialLoadSize = 90, maxSize = 300)) {
-                pagingSource(args.key, args.ctx, args.query, args.sort)
+                pagingSource(args.key, args.ctx, args.query, args.sort, args.ratingFilter)
             }.flow.map { paging ->
                 val cust = cs.cust
                 val movedFrom = cust.movedFromOrigin
@@ -609,7 +624,13 @@ class SeriesViewModel(
         }
         .cachedIn(viewModelScope)
 
-    private data class Args(val key: LiveKey, val ctx: Ctx, val query: String, val sort: SettingsRepository.SortMode)
+    private data class Args(
+        val key: LiveKey,
+        val ctx: Ctx,
+        val query: String,
+        val sort: SettingsRepository.SortMode,
+        val ratingFilter: RatingFilterOption = RatingFilterOption.ALL,
+    )
 
     val count: StateFlow<Int> = combine(_selected, ctx, hiddenCategoryIds, sealedCategoryIds) { key, c, hidden, sealed -> countFlow(key, c, hidden, sealed) }
         .flatMapLatest { it.throttleLatest() } // Cap live COUNT re-runs during bulk sync
@@ -1436,16 +1457,44 @@ class SeriesViewModel(
         }
     }
 
-    private fun pagingSource(key: LiveKey, c: Ctx, query: String, sort: SettingsRepository.SortMode): PagingSource<Int, SeriesEntity> {
+    private fun pagingSource(
+        key: LiveKey,
+        c: Ctx,
+        query: String,
+        sort: SettingsRepository.SortMode,
+        ratingFilter: RatingFilterOption,
+    ): PagingSource<Int, SeriesEntity> {
         val ids = c.sourceIds.ifEmpty { listOf(-1L) }
         val playlist = sort == SettingsRepository.SortMode.PLAYLIST
         val rating = sort == SettingsRepository.SortMode.RATING
         val dateAdded = sort == SettingsRepository.SortMode.DATE_ADDED
+        val searchKey = nameKeyOf(query)
+        ratingFilter.minimumRatingX10?.let { minimum ->
+            return when (key) {
+                LiveKey.All, LiveKey.Catchup -> effectiveRatingDao.pagingSeriesAtOrAbove(ids, minimum, searchKey)
+                LiveKey.Favorites -> effectiveRatingDao.pagingFavoriteSeriesAtOrAbove(
+                    c.profileId, ContentOrderEntity.FAV_CONTEXT, ids, minimum, searchKey,
+                )
+                LiveKey.History -> effectiveRatingDao.pagingSeriesHistoryAtOrAbove(c.profileId, ids, minimum, searchKey)
+                is LiveKey.Custom -> effectiveRatingDao.pagingCustomSeriesAtOrAbove(
+                    c.profileId, key.id, ids, minimum, searchKey,
+                )
+                is LiveKey.Folder -> effectiveRatingDao.pagingSeriesInCategoryAtOrAbove(key.id, minimum, searchKey)
+            }
+        }
+        if (rating && key !is LiveKey.Favorites && key !is LiveKey.History) {
+            return when (key) {
+                LiveKey.All, LiveKey.Catchup -> effectiveRatingDao.pagingSeriesByRating(ids, searchKey)
+                is LiveKey.Custom -> effectiveRatingDao.pagingCustomSeriesByRating(c.profileId, key.id, ids, searchKey)
+                is LiveKey.Folder -> effectiveRatingDao.pagingSeriesInCategoryByRating(key.id, searchKey)
+                LiveKey.Favorites -> seriesDao.pagingFavoritesManual(c.profileId, ContentOrderEntity.FAV_CONTEXT, ids)
+                LiveKey.History -> seriesDao.pagingHistory(c.profileId, ids)
+            }
+        }
         return if (query.isBlank()) when (key) {
             // Catch-up is a Live TV-only rail (channels have archives, series don't), but the rail model
             // is shared across all three sections — so it degrades to All here rather than existing.
             LiveKey.All, LiveKey.Catchup -> when {
-                rating -> seriesDao.pagingAllRating(ids)
                 playlist -> seriesDao.pagingAllOriginal(ids)
                 dateAdded -> seriesDao.pagingAllDateAdded(ids)
                 else -> seriesDao.pagingAll(ids)
@@ -1456,7 +1505,6 @@ class SeriesViewModel(
             is LiveKey.Folder -> {
                 val ctxKey = folderContextKeys.value[key.id] ?: ""
                 when {
-                    rating -> seriesDao.pagingByCategoryRating(key.id)
                     dateAdded -> seriesDao.pagingByCategoryDateAdded(key.id)
                     // Fast path: no manual order in this folder → the plain indexed query has
                     // the identical order without the join-sort.

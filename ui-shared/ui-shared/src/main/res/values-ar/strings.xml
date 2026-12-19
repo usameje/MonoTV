@@ -1,3 +1,9 @@
 <resources>
+    <string name="rating_filter_imdb">IMDb</string>
+    <string name="rating_filter_all">الكل</string>
+    <string name="rating_filter_minimum">%1$s+</string>
+    <string name="rating_filter_no_movies">لا توجد أفلام تطابق عامل تصفية التقييم هذا.</string>
+    <string name="rating_filter_no_series">لا توجد مسلسلات تطابق عامل تصفية التقييم هذا.</string>
+    <string name="rating_filter_reset">مسح عامل تصفية التقييم</string>
     <string name="rating_source_provider">المصدر</string>
 </resources>

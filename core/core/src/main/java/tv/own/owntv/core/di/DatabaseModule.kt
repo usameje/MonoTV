@@ -105,6 +105,7 @@ val databaseModule = module {
     single { get<OwnTVDatabase>().channelDao() }
     single { get<OwnTVDatabase>().movieDao() }
     single { get<OwnTVDatabase>().seriesDao() }
+    single { get<OwnTVDatabase>().effectiveRatingDao() }
     single { get<OwnTVDatabase>().favoriteDao() }
     single { get<OwnTVDatabase>().historyDao() }
     single { get<OwnTVDatabase>().progressDao() }

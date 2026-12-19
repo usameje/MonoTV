@@ -121,8 +121,11 @@ internal data class VodTitleInfo(
     val cast: List<CastMember>,
 )
 
-/** A rating as the design writes it: one decimal, in the user's number format ("8.4", "8,4"). */
-internal fun vodRating(rating: Double): String = String.format(Locale.getDefault(), "%.1f", rating)
+/** A rating as the design writes it: one decimal and Western digits, regardless of device locale. */
+internal fun vodRating(rating: Double): String = String.format(Locale.US, "%.1f", rating)
+
+internal fun validVodRating(rating: Double?): Double? =
+    rating?.takeIf { it.isFinite() && it > 0.0 && it <= 10.0 }
 
 /** "1 h 42 min", or "48 min" under an hour. */
 @Composable
@@ -277,7 +280,8 @@ internal fun VodHeroTitle(title: String, modifier: Modifier = Modifier) {
 @Composable
 internal fun VodMeta(parts: List<String>, rating: Double?, tags: List<String>, size: Int, modifier: Modifier = Modifier) {
     val text = stageTone(Color(0xFFD3DCD8), StageColors.Body)
-    val items = parts + listOfNotNull(rating?.let { "★" })
+    val displayRating = validVodRating(rating)
+    val items = parts + listOfNotNull(displayRating?.let { "★" })
     FlowRow(
         modifier,
         horizontalArrangement = Arrangement.spacedBy(14.mpx),
@@ -286,11 +290,11 @@ internal fun VodMeta(parts: List<String>, rating: Double?, tags: List<String>, s
     ) {
         items.forEachIndexed { i, part ->
             if (i > 0) Text("•", style = stageText(size, 600), color = text.copy(alpha = 0.4f))
-            if (part == "★" && i == items.lastIndex && rating != null) {
+            if (part == "★" && i == items.lastIndex && displayRating != null) {
                 Text(
                     buildAnnotatedString {
                         withStyle(SpanStyle(color = StageColors.RatingStar)) { append("★") }
-                        append(" " + vodRating(rating))
+                        append(" " + vodRating(displayRating))
                     },
                     style = stageText(size, 600), color = text, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
@@ -405,7 +409,7 @@ internal fun vodLine(year: Int?, rating: Double?, runtimeSecs: Int?): AnnotatedS
     return buildAnnotatedString {
         val parts = mutableListOf<() -> Unit>()
         year?.let { y -> parts += { append(y.toString()) } }
-        rating?.takeIf { it > 0 }?.let { r -> parts += { withStyle(SpanStyle(color = StageColors.RatingStar)) { append("★") }; append(" " + vodRating(r)) } }
+        validVodRating(rating)?.let { r -> parts += { withStyle(SpanStyle(color = StageColors.RatingStar)) { append("★") }; append(" " + vodRating(r)) } }
         runtime?.let { t -> parts += { append(t) } }
         parts.forEachIndexed { i, part -> if (i > 0) append(" · "); part() }
     }
@@ -462,7 +466,7 @@ internal fun VodPosterArt(url: String?, placeholder: OwnTVIcon) {
 private val VodSorts = listOf(
     Triple(SortMode.PLAYLIST, R.string.content_sort_provider_order, R.string.content_sort_provider_order_hint),
     Triple(SortMode.ALPHA, R.string.settings_sort_alpha, null),
-    Triple(SortMode.RATING, R.string.settings_sort_rating, R.string.content_sort_rating_hint),
+    Triple(SortMode.RATING, R.string.content_sort_highest_rated, R.string.content_sort_highest_rated_hint),
     Triple(SortMode.DATE_ADDED, R.string.settings_sort_date_added, R.string.content_sort_date_added_hint),
 )
 

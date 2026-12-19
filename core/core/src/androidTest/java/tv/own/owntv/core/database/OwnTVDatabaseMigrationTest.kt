@@ -417,6 +417,10 @@ class OwnTVDatabaseMigrationTest {
                 // Room validates the whole schema while opening; a broken hop throws here.
                 val sqlite = openForAssertions(db)
                 assertEquals("v$version did not reach the current version", CURRENT_VERSION, userVersionOf(sqlite))
+                listOf("movies", "series").forEach { table ->
+                    assertColumnExists(sqlite, table, "effective_rating_x10")
+                    assertColumnExists(sqlite, table, "rating_source")
+                }
                 OwnTVDatabase.EXPECTED_NON_UNIQUE_INDEXES.values.flatten().forEach {
                     assertIndexExists(sqlite, indexNameOf(it))
                 }

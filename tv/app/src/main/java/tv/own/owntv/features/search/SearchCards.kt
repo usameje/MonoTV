@@ -37,6 +37,7 @@ import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.core.parser.XtEpgEntry
+import tv.own.owntv.features.details.resolveRatingForDisplay
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.ChannelCard
@@ -271,14 +272,5 @@ internal fun resolveVodRating(
     providerScore: Double?,
     tmdbWins: Boolean,
 ): Pair<Double?, RatingSource> {
-    val imdb = localImdbRating?.takeIf { it > 0.0 && it.isFinite() }
-    val tmdb = tmdbScore?.takeIf { it > 0.0 }
-    val provider = providerScore?.takeIf { it > 0.0 }
-    if (imdb != null) return imdb to RatingSource.IMDB
-    val selected = if (tmdbWins) {
-        tmdb?.let { it to RatingSource.TMDB } ?: provider?.let { it to RatingSource.PROVIDER }
-    } else {
-        provider?.let { it to RatingSource.PROVIDER } ?: tmdb?.let { it to RatingSource.TMDB }
-    }
-    return selected ?: (null to RatingSource.PROVIDER)
+    return resolveRatingForDisplay(localImdbRating, providerScore, tmdbScore, tmdbWins)
 }

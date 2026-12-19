@@ -48,6 +48,7 @@ class MetadataRepository(
     private val jellyfin: tv.own.owntv.core.jellyfin.JellyfinClient,
     private val colonPrefixStore: ColonPrefixStore,
     private val normStore: NormRebuildStore,
+    private val effectiveRatingScheduler: EffectiveRatingScheduler,
 ) {
     /** Guards [healNegativeMatchesOnce] so the DataStore read happens once per process, not per resolve. */
     private val healNeeded = java.util.concurrent.atomic.AtomicBoolean(true)
@@ -256,9 +257,14 @@ class MetadataRepository(
         streamId: String,
         tmdbId: Int?,
         imdbId: String?,
-    ) {
+    ): Boolean {
         val numericImdbId = imdbId?.let(ImdbRatingsParser::parseImdbId)
-        if (tmdbId == null && numericImdbId == null) return
+        if (tmdbId == null && numericImdbId == null) return false
+        val existing = dao.externalIds(sourceId, contentType, listOf(streamId)).firstOrNull()
+        val idsChanged =
+            (tmdbId != null && tmdbId != existing?.tmdbId) ||
+                (numericImdbId != null && numericImdbId != existing?.imdbId)
+        if (!idsChanged) return false
         dao.mergeExternalIds(
             listOf(
                 MediaExternalIdEntity(
@@ -271,6 +277,7 @@ class MetadataRepository(
                 ),
             ),
         )
+        return true
     }
 
     private suspend fun resolveWithProviderIdOrSearch(
@@ -304,31 +311,42 @@ class MetadataRepository(
         }
     }
 
+    private data class KnownMetadataResolution(
+        val cache: MetadataCacheEntity?,
+        val matchChanged: Boolean,
+    )
+
     /** Resolve a provider movie against the exact TMDB id already confirmed by Trending. */
     suspend fun resolveKnownMovie(movie: MovieEntity, tmdbId: Int): MetadataCacheEntity? {
-        val result = resolveKnownMovieMetadata(movie, tmdbId)
-        persistResolvedImdbId(
+        val resolved = resolveKnownMovieMetadata(movie, tmdbId)
+        val externalIdsChanged = persistResolvedImdbId(
             movie.sourceId,
             tv.own.owntv.core.model.MediaType.MOVIE.name,
             movie.remoteId?.takeIf(String::isNotBlank) ?: movieLocalKey(movie),
             tmdbId,
-            result?.imdbId,
+            resolved.cache?.imdbId,
         )
-        return result
+        if (externalIdsChanged || resolved.matchChanged) {
+            effectiveRatingScheduler.enqueueItem(tv.own.owntv.core.model.MediaType.MOVIE, movie.id)
+        }
+        return resolved.cache
     }
 
-    private suspend fun resolveKnownMovieMetadata(movie: MovieEntity, tmdbId: Int): MetadataCacheEntity? {
-        if (!settings.metadataConfig().enabled) return null
+    private suspend fun resolveKnownMovieMetadata(movie: MovieEntity, tmdbId: Int): KnownMetadataResolution {
+        if (!settings.metadataConfig().enabled) return KnownMetadataResolution(null, false)
         healNegativeMatchesOnce()
         val localKey = movieLocalKey(movie)
         val matchKey = maturityMatchKey(localKey, currentProfileAllowsAdult())
         val lang = currentLang()
         val now = System.currentTimeMillis()
+        val matchChanged = dao.getMatch(matchKey)?.tmdbId != tmdbId
         dao.upsertMatch(MetadataMatchEntity(matchKey, TYPE_MOVIE, tmdbId, confidence = 1.0, updatedAt = now))
         dao.getCache(cacheKey(tmdbId, lang))?.let { cached ->
-            if (now - cached.updatedAt < POSITIVE_TTL_MS && cached.isUsable()) return cached
+            if (now - cached.updatedAt < POSITIVE_TTL_MS && cached.isUsable()) {
+                return KnownMetadataResolution(cached, matchChanged)
+            }
         }
-        return fetchAndCache(tmdbId, lang, matchKey, confidence = 1.0)
+        return KnownMetadataResolution(fetchAndCache(tmdbId, lang, matchKey, confidence = 1.0), matchChanged)
     }
 
     /** Series counterpart to [resolveKnownMovie], using the exact Trending TV id. */
@@ -336,32 +354,38 @@ class MetadataRepository(
         series: tv.own.owntv.core.database.entity.SeriesEntity,
         tmdbId: Int,
     ): MetadataCacheEntity? {
-        val result = resolveKnownSeriesMetadata(series, tmdbId)
-        persistResolvedImdbId(
+        val resolved = resolveKnownSeriesMetadata(series, tmdbId)
+        val externalIdsChanged = persistResolvedImdbId(
             series.sourceId,
             tv.own.owntv.core.model.MediaType.SERIES.name,
             series.remoteId?.takeIf(String::isNotBlank) ?: seriesLocalKey(series),
             tmdbId,
-            result?.imdbId,
+            resolved.cache?.imdbId,
         )
-        return result
+        if (externalIdsChanged || resolved.matchChanged) {
+            effectiveRatingScheduler.enqueueItem(tv.own.owntv.core.model.MediaType.SERIES, series.id)
+        }
+        return resolved.cache
     }
 
     private suspend fun resolveKnownSeriesMetadata(
         series: tv.own.owntv.core.database.entity.SeriesEntity,
         tmdbId: Int,
-    ): MetadataCacheEntity? {
-        if (!settings.metadataConfig().enabled) return null
+    ): KnownMetadataResolution {
+        if (!settings.metadataConfig().enabled) return KnownMetadataResolution(null, false)
         healNegativeMatchesOnce()
         val localKey = seriesLocalKey(series)
         val matchKey = maturityMatchKey(localKey, currentProfileAllowsAdult())
         val lang = currentLang()
         val now = System.currentTimeMillis()
+        val matchChanged = dao.getMatch(matchKey)?.tmdbId != tmdbId
         dao.upsertMatch(MetadataMatchEntity(matchKey, TYPE_TV, tmdbId, confidence = 1.0, updatedAt = now))
         dao.getCache(tvCacheKey(tmdbId, lang))?.let { cached ->
-            if (now - cached.updatedAt < POSITIVE_TTL_MS && cached.isUsable()) return cached
+            if (now - cached.updatedAt < POSITIVE_TTL_MS && cached.isUsable()) {
+                return KnownMetadataResolution(cached, matchChanged)
+            }
         }
-        return fetchAndCacheTv(tmdbId, lang, fallback = null)
+        return KnownMetadataResolution(fetchAndCacheTv(tmdbId, lang, fallback = null), matchChanged)
     }
 
     private suspend fun fetchAndCacheTv(

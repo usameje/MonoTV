@@ -14,6 +14,7 @@ import java.io.IOException
 class ImdbRatingsImporter(
     private val client: OkHttpClient,
     private val metadataDao: MetadataDao,
+    private val effectiveRatingScheduler: EffectiveRatingScheduler,
 ) {
     suspend fun refresh(onProgress: suspend (Long) -> Unit = {}): Long {
         metadataDao.clearImdbRatingStaging()
@@ -42,6 +43,7 @@ class ImdbRatingsImporter(
             if (count == 0L) throw IOException("IMDb dataset contained no ratings with at least 100 votes")
             currentCoroutineContext().ensureActive()
             metadataDao.activateStagingRatings()
+            effectiveRatingScheduler.enqueueAll()
             swapped = true
             return count
         } finally {

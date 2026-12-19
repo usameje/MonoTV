@@ -31,6 +31,8 @@ class SettingsBackupCoverageTest {
         // and its automatic loading means nothing without it.
         "subtitle_folder", "subtitle_folder_auto_load",
         "last_backup_at", "last_backup_bytes", "last_backup_encrypted", "last_backup_path",
+        // A derived database-index build marker, not a user preference.
+        "effective_rating_index_version",
         // When this device last asked for an update: restoring it elsewhere would claim a check that never ran.
         "last_update_check_at",
         // A Room channel id — meaningless after the next sync.

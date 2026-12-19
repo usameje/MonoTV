@@ -617,6 +617,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         // advanced tiers (own key / self-host URL). Blank tier fields = use the default caching Worker.
         val METADATA_ENABLED = booleanPreferencesKey("metadata_enabled") // legacy; migrated to METADATA_MODE
         val METADATA_MODE = stringPreferencesKey("metadata_mode")
+        val EFFECTIVE_RATING_INDEX_VERSION = androidx.datastore.preferences.core.intPreferencesKey("effective_rating_index_version")
         val TMDB_API_KEY = stringPreferencesKey("tmdb_api_key")
         val OPEN_SUBTITLES_API_KEY = stringPreferencesKey("open_subtitles_api_key")
         val OPEN_SUBTITLES_SERVER_URL = stringPreferencesKey("open_subtitles_server_url")
@@ -1118,10 +1119,19 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         resolveMetadataMode(p[Keys.METADATA_MODE], p[Keys.METADATA_ENABLED])
 
     suspend fun setMetadataMode(mode: tv.own.owntv.core.metadata.MetadataMode) {
+        val changed = metadataMode.first() != mode
         context.dataStore.edit {
             it[Keys.METADATA_MODE] = mode.name
             it[Keys.METADATA_ENABLED] = mode.enrich // keep legacy key coherent for older readers
         }
+        if (changed) tv.own.owntv.core.metadata.EffectiveRatingScheduler(context).enqueueAll()
+    }
+
+    suspend fun effectiveRatingIndexVersion(): Int =
+        context.dataStore.data.first()[Keys.EFFECTIVE_RATING_INDEX_VERSION] ?: 0
+
+    suspend fun markEffectiveRatingIndexBuilt(version: Int) {
+        context.dataStore.edit { it[Keys.EFFECTIVE_RATING_INDEX_VERSION] = version }
     }
 
     /** The user's own TMDB v3 API key (optional); blank = use the built-in key. */

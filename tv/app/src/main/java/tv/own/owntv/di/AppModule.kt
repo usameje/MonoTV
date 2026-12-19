@@ -120,7 +120,33 @@ val appModule = module {
             get(),
         )
     }
-    viewModelOf(::MovieViewModel)
+    viewModel {
+        MovieViewModel(
+            movieDao = get(),
+            effectiveRatingDao = get(),
+            catalogPriority = get(),
+            categoryDao = get(),
+            favoriteDao = get(),
+            historyDao = get(),
+            userDataWriter = get(),
+            progressDao = get(),
+            profileDao = get(),
+            sourceDao = get(),
+            settings = get(),
+            customize = get(),
+            player = get(),
+            downloadManager = get(),
+            launcherIntegrationRepository = get(),
+            contentOrderDao = get(),
+            customCategoryDao = get(),
+            metadata = get(),
+            externalPlayerLauncher = get(),
+            streamUrlResolver = get(),
+            subtitleController = get(),
+            skip = get(),
+            jellyfinProgress = get(),
+        )
+    }
     viewModelOf(::SportsViewModel)
     viewModelOf(::SportsSettingsViewModel)
     viewModelOf(::PlayerButtonsSettingsViewModel)
@@ -128,7 +154,7 @@ val appModule = module {
     // arguments for the same reason as the binding below.
     viewModel {
         SeriesViewModel(
-            seriesDao = get(), catalogPriority = get(), categoryDao = get(), favoriteDao = get(),
+            seriesDao = get(), effectiveRatingDao = get(), catalogPriority = get(), categoryDao = get(), favoriteDao = get(),
             historyDao = get(), userDataWriter = get(), progressDao = get(), profileDao = get(),
             sourceDao = get(), seriesRepository = get(), settings = get(), customize = get(),
             player = get(), downloadManager = get(), launcherIntegrationRepository = get(),

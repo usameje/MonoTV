@@ -842,7 +842,7 @@ private fun trendingBackdrop(item: TrendingHomeItem): String? =
         }
 
 /** A rating as the design writes it: one decimal, in the user's number format ("8.4", "8,4"). */
-private fun ratingText(rating: Double): String = String.format(Locale.getDefault(), "%.1f", rating)
+private fun ratingText(rating: Double): String = String.format(Locale.US, "%.1f", rating)
 
 /**
  * `.fadeimg` behind the hero: right-aligned, 1500 of the 1920 width at 16:9, dissolving into the page on

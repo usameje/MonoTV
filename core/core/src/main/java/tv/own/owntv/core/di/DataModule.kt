@@ -140,8 +140,10 @@ val dataModule = module {
         tv.own.owntv.core.metadata.TmdbProvider(get(), get(), get(), get())
     }
     // provider, metadataDao, settings, overrideStore — the on-demand resolve + cache orchestrator.
-    single { tv.own.owntv.core.metadata.MetadataRepository(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    single { tv.own.owntv.core.metadata.ImdbRatingsImporter(get(), get()) }
+    single { tv.own.owntv.core.metadata.EffectiveRatingRebuilder(get<tv.own.owntv.core.database.OwnTVDatabase>().effectiveRatingDao(), get()) }
+    single { tv.own.owntv.core.metadata.EffectiveRatingScheduler(androidContext()) }
+    single { tv.own.owntv.core.metadata.MetadataRepository(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { tv.own.owntv.core.metadata.ImdbRatingsImporter(get(), get(), get()) }
     single { tv.own.owntv.core.metadata.ImdbRatingsScheduler(androidContext()) }
     single { tv.own.owntv.core.metadata.OriginalLanguageLookup(get(), get(), get()) }
     // Gates the TMDB Trending download to once every 5–8 days per playlist and holds the shared
@@ -302,6 +304,7 @@ val dataModule = module {
             normStore = get(),
             colonPrefixStore = get(),
             catalogSyncScheduler = get(),
+            effectiveRatingScheduler = get(),
         )
     }
     // context, channelDao, movieDao, seriesDao, profileDao, favoriteDao, historyDao, progressDao,

@@ -64,12 +64,16 @@ class Migration59To60Test {
         try {
             runBlocking { db.useWriterConnection { } }
             BundledSQLiteDriver().open(context.getDatabasePath(DB_NAME).absolutePath).use { sqlite ->
-                assertEquals(60L, sqlite.scalar("PRAGMA user_version"))
+                assertEquals(61L, sqlite.scalar("PRAGMA user_version"))
                 for (table in listOf("media_external_ids", "imdb_ratings", "imdb_ratings_staging")) {
                     assertEquals(1L, sqlite.scalar("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = '$table'"))
                 }
                 for (index in listOf("index_media_external_ids_sourceId", "index_media_external_ids_tmdbId", "index_media_external_ids_imdbId")) {
                     assertEquals(1L, sqlite.scalar("SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name = '$index'"))
+                }
+                for (table in listOf("movies", "series")) {
+                    assertEquals(1L, sqlite.scalar("SELECT COUNT(*) FROM pragma_table_info('$table') WHERE name = 'effective_rating_x10'"))
+                    assertEquals(1L, sqlite.scalar("SELECT COUNT(*) FROM pragma_table_info('$table') WHERE name = 'rating_source'"))
                 }
                 assertEquals(1L, sqlite.scalar("SELECT COUNT(*) FROM profiles WHERE id = 1"))
                 assertEquals(
@@ -119,6 +123,6 @@ class Migration59To60Test {
     }
 
     private companion object {
-        const val DB_NAME = "owntv-migration-59-to-60-test.db"
+        const val DB_NAME = "owntv-migration-59-to-61-test.db"
     }
 }
