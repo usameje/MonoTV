@@ -49,4 +49,24 @@ class EffectiveRatingTest {
             resolveEffectiveRating(null, 0.0, Double.NaN, MetadataMode.TMDB_ONLY),
         )
     }
+
+    @Test
+    fun `ratings above ten are rejected before precedence fallback`() {
+        assertEquals(
+            EffectiveRating(74, EffectiveRatingSource.TMDB),
+            resolveEffectiveRating(null, 602.0, 7.4, MetadataMode.PROVIDER_PLUS_TMDB),
+        )
+        assertEquals(
+            EffectiveRating(83, EffectiveRatingSource.PROVIDER),
+            resolveEffectiveRating(63.3, 8.3, 7.4, MetadataMode.PROVIDER_PLUS_TMDB),
+        )
+        assertEquals(
+            EffectiveRating(null, EffectiveRatingSource.NONE),
+            resolveEffectiveRating(null, 63.3, 10.1, MetadataMode.PROVIDER_PLUS_TMDB),
+        )
+        assertEquals(
+            EffectiveRating(100, EffectiveRatingSource.PROVIDER),
+            resolveEffectiveRating(null, 10.0, null, MetadataMode.PROVIDER),
+        )
+    }
 }

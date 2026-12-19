@@ -42,6 +42,7 @@ import tv.own.owntv.features.shell.components.vodCategoryEntries
 import tv.own.owntv.features.shell.components.vodCount
 import tv.own.owntv.features.shell.components.vodLine
 import tv.own.owntv.features.shell.components.vodRating
+import tv.own.owntv.features.shell.components.validVodRating
 import tv.own.owntv.features.shell.components.vodSortLabel
 import tv.own.owntv.ui.stage.StageKeyHints
 import tv.own.owntv.ui.stage.StagePoster
@@ -680,7 +681,7 @@ private fun MoviesGrid(
                                     val done = prog?.let { vm.isMovieCompleted(it) } == true
                                     StagePoster(
                                         title = movie.name,
-                                        rating = movie.effectiveRatingX10?.takeIf { it > 0 }?.div(10.0)?.let(::vodRating),
+                                        rating = movie.effectiveRatingX10?.takeIf { it in 1..100 }?.div(10.0)?.let(::vodRating),
                                         width = 196.mpx, height = 294.mpx,
                                         progress = prog?.takeIf { it.durationMs > 0 }?.let { it.positionMs.toFloat() / it.durationMs },
                                         watched = done,
@@ -810,7 +811,7 @@ private fun MoviesGrid(
                                 val done = prog?.let { vm.isMovieCompleted(it) } == true
                                 VodListRow(
                                     title = movie.name,
-                                    line = vodLine(movie.year, movie.effectiveRatingX10?.takeIf { it > 0 }?.div(10.0), movie.durationSecs),
+                                    line = vodLine(movie.year, movie.effectiveRatingX10?.takeIf { it in 1..100 }?.div(10.0), movie.durationSecs),
                                     posterUrl = posterOf(movie),
                                     placeholder = OwnTVIcon.MOVIES,
                                     progress = if (done || prog == null || prog.durationMs <= 0) null else prog.positionMs.toFloat() / prog.durationMs,
@@ -862,7 +863,7 @@ private fun MoviesGrid(
                                 val done = prog?.let { vm.isMovieCompleted(it) } == true
                                 StagePoster(
                                     title = movie.name,
-                                    rating = movie.effectiveRatingX10?.takeIf { it > 0 }?.div(10.0)?.let(::vodRating),
+                                    rating = movie.effectiveRatingX10?.takeIf { it in 1..100 }?.div(10.0)?.let(::vodRating),
                                     width = posterW, height = posterW * 1.5f,
                                     compact = true,
                                     progress = prog?.takeIf { it.durationMs > 0 }?.let { it.positionMs.toFloat() / it.durationMs },
@@ -1232,7 +1233,7 @@ internal fun movieTitleInfo(
         year = if (tmdbWins) meta?.year ?: movie.year else movie.year ?: meta?.year,
         genres = jsonList(meta?.genresJson),
         runtimeSecs = movie.durationSecs?.takeIf { it > 0 },
-        rating = resolveRatingForDisplay(localImdbRating, movie.rating, meta?.rating, tmdbWins).first,
+        rating = validVodRating(resolveRatingForDisplay(localImdbRating, movie.rating, meta?.rating, tmdbWins).first),
         tags = cinematicQualityBadges(movie.qualityRank, movie.advertisedCapabilities),
         plot = if (tmdbWins) meta?.overview ?: providerPlot else providerPlot ?: meta?.overview,
         cast = tv.own.owntv.core.metadata.MetadataCast.parse(meta?.castJson),

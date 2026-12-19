@@ -103,14 +103,10 @@ interface EffectiveRatingDao {
         limit: Int,
     ): List<EffectiveRatingCandidate>
 
-    @Query(
-        "UPDATE movies SET effective_rating_x10 = :ratingX10, rating_source = :source WHERE id = :itemId",
-    )
+    @Query(MOVIE_EFFECTIVE_RATING_UPDATE)
     suspend fun setMovieRating(itemId: Long, ratingX10: Int?, source: String)
 
-    @Query(
-        "UPDATE series SET effective_rating_x10 = :ratingX10, rating_source = :source WHERE id = :itemId",
-    )
+    @Query(SERIES_EFFECTIVE_RATING_UPDATE)
     suspend fun setSeriesRating(itemId: Long, ratingX10: Int?, source: String)
 
     @Transaction
@@ -132,14 +128,14 @@ interface EffectiveRatingDao {
     @Query(
         "SELECT * FROM movies WHERE sourceId IN (:sourceIds) AND effective_rating_x10 >= :minimum " +
             "AND (:searchKey = '' OR nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY effective_rating_x10 DESC, nameKey ASC",
+            "ORDER BY " + EFFECTIVE_RATING_ORDER_BY,
     )
     fun pagingMoviesAtOrAbove(sourceIds: List<Long>, minimum: Int, searchKey: String): PagingSource<Int, MovieEntity>
 
     @Query(
         "SELECT * FROM movies WHERE categoryId = :categoryId AND effective_rating_x10 >= :minimum " +
             "AND (:searchKey = '' OR nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY effective_rating_x10 DESC, nameKey ASC",
+            "ORDER BY " + EFFECTIVE_RATING_ORDER_BY,
     )
     fun pagingMoviesInCategoryAtOrAbove(categoryId: Long, minimum: Int, searchKey: String): PagingSource<Int, MovieEntity>
 
@@ -148,7 +144,7 @@ interface EffectiveRatingDao {
             "AND c.profileId = :profileId AND c.mediaType = 'MOVIE' AND c.contextKey = :contextKey " +
             "WHERE m.sourceId IN (:sourceIds) AND m.effective_rating_x10 >= :minimum " +
             "AND (:searchKey = '' OR m.nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY m.effective_rating_x10 DESC, m.nameKey ASC",
+            "ORDER BY " + MOVIE_EFFECTIVE_RATING_ORDER_BY,
     )
     fun pagingCustomMoviesAtOrAbove(
         profileId: Long,
@@ -161,14 +157,14 @@ interface EffectiveRatingDao {
     @Query(
         "SELECT * FROM series WHERE sourceId IN (:sourceIds) AND effective_rating_x10 >= :minimum " +
             "AND (:searchKey = '' OR nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY effective_rating_x10 DESC, nameKey ASC",
+            "ORDER BY " + EFFECTIVE_RATING_ORDER_BY,
     )
     fun pagingSeriesAtOrAbove(sourceIds: List<Long>, minimum: Int, searchKey: String): PagingSource<Int, SeriesEntity>
 
     @Query(
         "SELECT * FROM series WHERE categoryId = :categoryId AND effective_rating_x10 >= :minimum " +
             "AND (:searchKey = '' OR nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY effective_rating_x10 DESC, nameKey ASC",
+            "ORDER BY " + EFFECTIVE_RATING_ORDER_BY,
     )
     fun pagingSeriesInCategoryAtOrAbove(categoryId: Long, minimum: Int, searchKey: String): PagingSource<Int, SeriesEntity>
 
@@ -177,7 +173,7 @@ interface EffectiveRatingDao {
             "AND c.profileId = :profileId AND c.mediaType = 'SERIES' AND c.contextKey = :contextKey " +
             "WHERE s.sourceId IN (:sourceIds) AND s.effective_rating_x10 >= :minimum " +
             "AND (:searchKey = '' OR s.nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY s.effective_rating_x10 DESC, s.nameKey ASC",
+            "ORDER BY " + SERIES_EFFECTIVE_RATING_ORDER_BY,
     )
     fun pagingCustomSeriesAtOrAbove(
         profileId: Long,
@@ -246,14 +242,14 @@ interface EffectiveRatingDao {
     @Query(
         "SELECT * FROM movies WHERE sourceId IN (:sourceIds) " +
             "AND (:searchKey = '' OR nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY effective_rating_x10 DESC, nameKey ASC",
+            "ORDER BY " + EFFECTIVE_RATING_ORDER_BY,
     )
     fun pagingMoviesByRating(sourceIds: List<Long>, searchKey: String): PagingSource<Int, MovieEntity>
 
     @Query(
         "SELECT * FROM movies WHERE categoryId = :categoryId " +
             "AND (:searchKey = '' OR nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY effective_rating_x10 DESC, nameKey ASC",
+            "ORDER BY " + EFFECTIVE_RATING_ORDER_BY,
     )
     fun pagingMoviesInCategoryByRating(categoryId: Long, searchKey: String): PagingSource<Int, MovieEntity>
 
@@ -261,7 +257,7 @@ interface EffectiveRatingDao {
         "SELECT m.* FROM movies m INNER JOIN custom_category_members c ON c.itemId = m.id " +
             "AND c.profileId = :profileId AND c.mediaType = 'MOVIE' AND c.contextKey = :contextKey " +
             "WHERE m.sourceId IN (:sourceIds) AND (:searchKey = '' OR m.nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY m.effective_rating_x10 DESC, m.nameKey ASC",
+            "ORDER BY " + MOVIE_EFFECTIVE_RATING_ORDER_BY,
     )
     fun pagingCustomMoviesByRating(
         profileId: Long,
@@ -273,14 +269,14 @@ interface EffectiveRatingDao {
     @Query(
         "SELECT * FROM series WHERE sourceId IN (:sourceIds) " +
             "AND (:searchKey = '' OR nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY effective_rating_x10 DESC, nameKey ASC",
+            "ORDER BY " + EFFECTIVE_RATING_ORDER_BY,
     )
     fun pagingSeriesByRating(sourceIds: List<Long>, searchKey: String): PagingSource<Int, SeriesEntity>
 
     @Query(
         "SELECT * FROM series WHERE categoryId = :categoryId " +
             "AND (:searchKey = '' OR nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY effective_rating_x10 DESC, nameKey ASC",
+            "ORDER BY " + EFFECTIVE_RATING_ORDER_BY,
     )
     fun pagingSeriesInCategoryByRating(categoryId: Long, searchKey: String): PagingSource<Int, SeriesEntity>
 
@@ -288,7 +284,7 @@ interface EffectiveRatingDao {
         "SELECT s.* FROM series s INNER JOIN custom_category_members c ON c.itemId = s.id " +
             "AND c.profileId = :profileId AND c.mediaType = 'SERIES' AND c.contextKey = :contextKey " +
             "WHERE s.sourceId IN (:sourceIds) AND (:searchKey = '' OR s.nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY s.effective_rating_x10 DESC, s.nameKey ASC",
+            "ORDER BY " + SERIES_EFFECTIVE_RATING_ORDER_BY,
     )
     fun pagingCustomSeriesByRating(
         profileId: Long,

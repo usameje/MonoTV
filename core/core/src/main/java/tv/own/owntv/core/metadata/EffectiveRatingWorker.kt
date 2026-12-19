@@ -45,7 +45,7 @@ class EffectiveRatingWorker(
         const val KEY_ITEM_ID = "itemId"
         const val KEY_MEDIA_TYPE = "mediaType"
         const val KEY_TMDB_ID = "tmdbId"
-        const val EFFECTIVE_RATING_INDEX_VERSION = 1
+        const val EFFECTIVE_RATING_INDEX_VERSION = 2
         private const val TAG = "EffectiveRatingWorker"
     }
 }

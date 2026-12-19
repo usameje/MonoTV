@@ -35,4 +35,4 @@ fun resolveEffectiveRating(
 }
 
 private fun Double?.toRatingX10(): Int? =
-    this?.takeIf { it.isFinite() && it > 0.0 }?.times(10.0)?.roundToInt()
+    this?.takeIf { it.isFinite() && it > 0.0 && it <= 10.0 }?.times(10.0)?.roundToInt()
