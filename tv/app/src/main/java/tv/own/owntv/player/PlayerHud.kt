@@ -328,6 +328,18 @@ fun PlayerHud(
     var engineMsg by remember { mutableStateOf<String?>(null) }
     var engineFlash by remember { mutableIntStateOf(0) }
     LaunchedEffect(engineFlash) { if (engineFlash > 0) { delay(1800); engineMsg = null } }
+    var pendingCompatMode by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(compatMode, pendingCompatMode) {
+        val target = pendingCompatMode ?: return@LaunchedEffect
+        if (compatMode == target) {
+            engineMsg = if (target) switchedToMpv else switchedToExo
+            engineFlash++
+            pendingCompatMode = null
+        } else {
+            delay(2_500)
+            if (pendingCompatMode == target) pendingCompatMode = null
+        }
+    }
 
     // The skip button: for its first seconds (and whenever the controls are up), or the whole part.
     val skipWindowOpen by remember(activeSkip, skipButtonShow) {
@@ -358,9 +370,10 @@ fun PlayerHud(
             if (engineMsg == smoothnessHintText) engineMsg = null
         }
     }
-    // Wrap the engine toggles so a click also surfaces the toast naming the engine we're switching TO.
+    // Confirm the live-engine switch only after compatMode reports the new active engine.
     val toggleCompat: (() -> Unit)? = onToggleCompatMode?.let { cb -> {
-        engineMsg = if (compatMode == true) switchedToExo else switchedToMpv; engineFlash++; cb()
+        pendingCompatMode = compatMode?.not()
+        cb()
     } }
     val toggleVod: (() -> Unit)? = onToggleVodEngine?.let { cb -> {
         engineMsg = if (vodOnExo == true) switchedToMpv else switchedToExo; engineFlash++; cb()

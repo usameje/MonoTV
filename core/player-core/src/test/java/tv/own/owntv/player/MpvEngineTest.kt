@@ -322,7 +322,7 @@ class MpvEngineTest {
 
     @Test
     fun aCatchUpAfterAHardResetStillDecodesInHardware() {
-        h.player.play(C1, isArchive = true)
+        h.player.play(C1, isArchive = true, vodEngineOverride = tv.own.owntv.core.player.EnginePreference.MPV_FIRST)
         h.settle()
         assertEquals("an archive opens on the direct hardware path", "mediacodec", h.core.props["hwdec"])
         assertEquals("mediacodec_embed", h.core.props["vo"])
@@ -330,7 +330,7 @@ class MpvEngineTest {
         h.core.endFile(MpvEndFileReason.ERROR, -13)
         h.settle()
         // The next programme picked inside the reset, as from the catch-up list.
-        h.player.play(C2, isArchive = true)
+        h.player.play(C2, isArchive = true, vodEngineOverride = tv.own.owntv.core.player.EnginePreference.MPV_FIRST)
         h.advance(OwnTVPlayer.CORE_RESET_SETTLE_MS + 100)
         h.recreateSurface()
         assertEquals(listOf(C2), h.core.loads)
@@ -339,7 +339,7 @@ class MpvEngineTest {
 
     @Test
     fun aCatchUpAskedForAsHlsThatWillNotOpenGoesBackToTs() {
-        h.player.play(H1, isArchive = true)
+        h.player.play(H1, isArchive = true, vodEngineOverride = tv.own.owntv.core.player.EnginePreference.MPV_FIRST)
         h.settle()
         assertEquals(listOf(H1), h.core.loads)
         // The timeshift server has no HLS for this programme: END_FILE before FILE_LOADED.
@@ -352,7 +352,7 @@ class MpvEngineTest {
 
     @Test
     fun aCatchUpAsHlsIsGivenTimeToOpenThenAskedForAsTs() {
-        h.player.play(H1, isArchive = true)
+        h.player.play(H1, isArchive = true, vodEngineOverride = tv.own.owntv.core.player.EnginePreference.MPV_FIRST)
         h.settle()
         // The timeshift server is still building a long programme's playlist: no FILE_LOADED, no END_FILE.
         h.advance(22_000)
@@ -367,7 +367,7 @@ class MpvEngineTest {
 
     @Test
     fun theReportSaysWhichDecoderACatchUpUsed() {
-        h.player.play(C1, isArchive = true)
+        h.player.play(C1, isArchive = true, vodEngineOverride = tv.own.owntv.core.player.EnginePreference.MPV_FIRST)
         h.settle()
         h.core.props["video-codec"] = "h264"
         h.core.props["vo"] = "gpu"
@@ -384,7 +384,7 @@ class MpvEngineTest {
     fun aCatchUpIsAsLongAsItsProgrammeNotAsMpvGuesses() {
         // A raw TS archive has no length of its own: FFmpeg guesses one from the bitrate, and a 285 min
         // programme showed 1045 min with 17 hours left on the scrub bar.
-        h.player.play(C1, isArchive = true, programmeLengthMs = 30 * 60_000L)
+        h.player.play(C1, isArchive = true, programmeLengthMs = 30 * 60_000L, vodEngineOverride = tv.own.owntv.core.player.EnginePreference.MPV_FIRST)
         h.settle()
         assertEquals(30 * 60_000L, h.player.duration.value)
         h.opened(positionSecs = 0)
@@ -399,7 +399,7 @@ class MpvEngineTest {
 
     @Test
     fun aCatchUpLosingFramesOnTheDirectPathStaysThere() {
-        h.player.play(C1, isArchive = true)
+        h.player.play(C1, isArchive = true, vodEngineOverride = tv.own.owntv.core.player.EnginePreference.MPV_FIRST)
         h.settle()
         h.opened(positionSecs = 0)
         h.core.props["hwdec-current"] = "mediacodec"
@@ -413,7 +413,7 @@ class MpvEngineTest {
 
     @Test
     fun aCatchUpLosingAFewFramesStaysWhereItIs() {
-        h.player.play(C1, isArchive = true)
+        h.player.play(C1, isArchive = true, vodEngineOverride = tv.own.owntv.core.player.EnginePreference.MPV_FIRST)
         h.settle()
         h.opened(positionSecs = 0)
         h.core.props["hwdec-current"] = "mediacodec"
@@ -425,7 +425,7 @@ class MpvEngineTest {
 
     @Test
     fun aCatchUpLosingFramesInSoftwareGoesToExoPlayer() {
-        h.player.play(C1, isArchive = true)
+        h.player.play(C1, isArchive = true, vodEngineOverride = tv.own.owntv.core.player.EnginePreference.MPV_FIRST)
         h.settle()
         h.opened(positionSecs = 0)
         // The direct decoder never engaged, so the programme reopens in software...

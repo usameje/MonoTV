@@ -2036,7 +2036,9 @@ class LiveViewModel(
                 _catchupUnavailable.tryEmit(Unit)
                 return@launch
             }
-            val sourceUa = withContext(Dispatchers.IO) { sourceDao.getById(ch.sourceId)?.userAgent }
+            val source = withContext(Dispatchers.IO) { sourceDao.getById(ch.sourceId) }
+            val sourceUa = source?.userAgent
+            val liveOverride = source?.liveEnginePreference?.let { runCatching { tv.own.owntv.core.player.EnginePreference.valueOf(it) }.getOrNull() }
             // The archive URL shape decides whether ExoPlayer can take it at all (progressive .ts vs
             // .m3u8 vs an extension-less panel endpoint), so log it redacted — it's the first thing
             // needed when the HUD's engine toggle can't get a catch-up programme playing.
@@ -2045,7 +2047,7 @@ class LiveViewModel(
             clearTimeshift()                 // a fixed programme replaces any live rewind in progress
             _catchupActive.value = true      // HUD: VOD engine toggle, not the live compatibility toggle
             playingCatchupProgramme = programme // …and the anchor auto-play continues from
-            releaseForArchive() // catch-up is a VOD-style archive on mpv, not the live ExoPlayer channel
+            releaseForArchive() // catch-up starts on ExoPlayer by default (Live TV engine preference) with mpv fallback
             // isLive=false → seekable archive; isArchive → mid-GOP tolerant (hardware first, software rescue).
             // Keyed on the channel's archive, not the time-specific URL; a Stalker archive gets a
             // fresh create_link on Retry.
@@ -2053,6 +2055,7 @@ class LiveViewModel(
                 url, title = ch.name, subtitle = programme.title, logoUrl = ch.displayLogoUrl, isLive = false, isArchive = true,
                 userAgent = sourceUa, httpHeaders = headersFor(ch), contentKey = tv.own.owntv.core.player.catchupPinKey(ch),
                 reconnectProvider = archiveUrls.reconnectFor(ch, programme),
+                vodEngineOverride = liveOverride,
                 programmeLengthMs = (programme.stopMs - programme.startMs).takeIf { it > 0 },
             )
             // The picture is this programme's own airtime, not the present — drive the "watching" clock
@@ -2228,10 +2231,10 @@ class LiveViewModel(
      * archive URL can be built, or when the user reached the live edge while it was being resolved.
      */
     private suspend fun loadArchiveStream(ch: ChannelEntity, startMs: Long, offsetSec: Int): Long? {
-        val (archive, sourceUa) = withContext(Dispatchers.IO) {
-            val source = sourceDao.getById(ch.sourceId) ?: return@withContext null
-            val tz = settings.resolveCatchupTimeZone(source)
-            archiveUrls.forTimeshift(ch, source, startMs, offsetSec, tz)?.let { it to source.userAgent }
+        val (archive, source) = withContext(Dispatchers.IO) {
+            val src = sourceDao.getById(ch.sourceId) ?: return@withContext null
+            val tz = settings.resolveCatchupTimeZone(src)
+            archiveUrls.forTimeshift(ch, src, startMs, offsetSec, tz)?.let { it to src }
         } ?: run {
             // The rewind hands back to the live edge from here (see LiveTimeshift.scheduleLoad), which
             // on its own looks exactly like the button doing nothing. Say why.
@@ -2239,10 +2242,12 @@ class LiveViewModel(
             return null
         }
         if (timeshift.offsetSec.value == null) return null // user jumped back to live meanwhile
+        val sourceUa = source.userAgent
+        val liveOverride = source.liveEnginePreference?.let { runCatching { tv.own.owntv.core.player.EnginePreference.valueOf(it) }.getOrNull() }
         // Keep the rewind instant semantic. The player HUD formats it with the current
         // localized context, so an in-session locale switch updates an already-visible subtitle.
         tuned(ch)
-        clearLiveOnExo() // archive plays as a VOD-style mpv stream, not the live ExoPlayer channel
+        clearLiveOnExo() // archive starts on ExoPlayer by default (Live TV engine preference) with mpv fallback
         player.play(
             url = archive.url,
             title = ch.name,
@@ -2253,6 +2258,7 @@ class LiveViewModel(
             rewindStartMs = archive.startMs,
             contentKey = tv.own.owntv.core.player.catchupPinKey(ch),
             reconnectProvider = archive.reconnect,
+            vodEngineOverride = liveOverride,
         )
         return archive.startMs
     }

@@ -1,10 +1,14 @@
 package tv.own.owntv.ui.components
 
-import tv.own.owntv.ui.theme.StageColors
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,23 +24,17 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.style.TextAlign
-import androidx.tv.material3.Text
-import tv.own.owntv.ui.theme.mpx
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import tv.own.owntv.ui.shared.format.westernDigits
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-/** A clock number as two digits, "07". */
-internal fun twoDigits(n: Int): String = n.toString().padStart(2, '0')
+/** A clock number as two Western digits, "07". */
+internal fun twoDigits(n: Int): String = n.toString().padStart(2, '0').westernDigits()
 
 /**
- * One value column, with an explicit edit mode.
- *
- * OK steps *into* the wheel, Up/Down then change the value, and OK or Back steps back *out*. The
- * obvious design — Up/Down always editing the focused wheel — is a trap on a TV: the wheels sit above
- * the Play button, so a wheel that swallows Down leaves no way to reach it, and the dialog becomes a
- * one-way street. Only while editing are Up/Down consumed; the rest of the time they fall through to
- * ordinary spatial navigation.
- *
- * Back is consumed while editing too, otherwise it would close the whole dialog instead of finishing
- * the edit the user is in the middle of.
+ * One value wheel with explicit OK-to-edit D-pad mode so Up/Down never trap spatial navigation.
  */
 @Composable
 internal fun TimeWheel(
@@ -45,19 +43,30 @@ internal fun TimeWheel(
     onDown: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colors = MonoThemeTokens.colors
+    val shapes = MonoThemeTokens.shapes
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
     var editing by remember { mutableStateOf(false) }
-    val a = tv.own.owntv.ui.theme.stageAccent
-    // OK arms the wheel (accent, arrows shown), ▲ ▼ turn it, OK or Back puts it down. Losing focus
-    // (◀ ▶ to a neighbour) must not leave it armed behind the user's back.
-    tv.own.owntv.ui.stage.StageSurface(
-        onClick = { editing = !editing },
-        radius = 16.mpx,
-        focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
-        idle = if (editing) Modifier.background(a.accent.copy(alpha = 0.18f), RoundedCornerShape(16.mpx)) else Modifier.background(StageColors.Ink.copy(alpha = 0.06f), RoundedCornerShape(16.mpx)),
-        modifier = modifier
-            .height(120.mpx)
+
+    val bg = when {
+        editing -> colors.surface
+        focused -> colors.focusFill
+        else -> colors.surfaceVariant
+    }
+    val fg = when {
+        editing -> colors.accent
+        focused -> colors.onFocus
+        else -> colors.onBackground
+    }
+    val arrowColor = if (editing) colors.accent else Color.Transparent
+
+    Box(
+        modifier
+            .height(84.dp)
+            .background(bg, shapes.card)
+            .then(if (editing) Modifier.border(2.dp, colors.accent, shapes.card) else Modifier)
             .onFocusChanged { if (!it.isFocused) editing = false }
-            // Preview, so Back is taken before the dialog's own Back can dismiss everything.
             .onPreviewKeyEvent { e ->
                 if (!editing || e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (e.key) {
@@ -66,14 +75,24 @@ internal fun TimeWheel(
                     Key.Back -> { editing = false; true }
                     else -> false
                 }
-            },
+            }
+            .combinedClickable(interactionSource = interaction, indication = null) { editing = !editing },
         contentAlignment = Alignment.Center,
-    ) { _ ->
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            // Transparent rather than absent, so showing the arrows never reflows the row.
-            Text("▲", style = tv.own.owntv.ui.theme.stageText(14, 700), color = if (editing) a.accent else Color.Transparent)
-            Text(value, style = tv.own.owntv.ui.theme.stageText(28, 800), color = if (editing) a.accent else tv.own.owntv.ui.theme.StageColors.Text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-            Text("▼", style = tv.own.owntv.ui.theme.stageText(14, 700), color = if (editing) a.accent else Color.Transparent)
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            MonoText("▲", style = MonoThemeTokens.typography.meta, color = arrowColor)
+            MonoText(
+                text = value.westernDigits(),
+                style = MonoThemeTokens.typography.title.copy(fontFeatureSettings = "tnum"),
+                color = fg,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+            )
+            MonoText("▼", style = MonoThemeTokens.typography.meta, color = arrowColor)
         }
     }
 }

@@ -1083,6 +1083,8 @@ class OwnTVPlayer(
     // The global "Movies & Series player" setting: which engine an item starts on and whether the other
     // may rescue it. Default mpv-first — see SettingsRepository.vodEnginePreference.
     @Volatile private var vodEngine = tv.own.owntv.core.player.EnginePreference.MPV_FIRST
+    // The global "Live TV player" setting (default ExoPlayer-first) — governs Live TV catch-up/archive too.
+    @Volatile private var liveEngine = tv.own.owntv.core.player.EnginePreference.EXO_FIRST
     /** The current load's playlist-level [vodEngine] override (v44); set by every [play]/[playEpisodes]. */
     @Volatile private var vodEngineOverride: tv.own.owntv.core.player.EnginePreference? = null
     // The preference in force for the item currently loaded, after a per-item pin and the HUD toggle
@@ -1340,8 +1342,9 @@ class OwnTVPlayer(
             if (exoActive) rebuildExoInPlace()
         }.launchIn(scope)
         playbackSettings.field { it.autoPlayNext }.onEach { autoPlayNext = it }.launchIn(scope)
-        // Applies from the next VOD load.
+        // Applies from the next VOD / archive load.
         playbackSettings.field { it.vodEnginePreference }.onEach { vodEngine = it }.launchIn(scope)
+        playbackSettings.field { it.liveEnginePreference }.onEach { liveEngine = it }.launchIn(scope)
         playbackSettings.field { it.measuredStreamStats }.onEach { on ->
             measuredStreamStats = on
             if (!on) exoEngine?.setBitrateTrackingEnabled(false) // turning it off stops any in-flight measuring now
@@ -2625,7 +2628,7 @@ class OwnTVPlayer(
         item.triedCopyRescue = false
         deactivateExo()
         _buffering.value = true
-        loadUrl(url, currentMetaSnapshot(), isLive = false, pos, resetRetries = false)
+        loadUrl(url, currentMetaSnapshot(), isLive = false, pos, resetRetries = false, isArchive = item.archiveThisItem)
     }
 
     /** HUD engine toggle for VOD: switch the CURRENT movie/episode between mpv and ExoPlayer at the same
@@ -2666,7 +2669,7 @@ class OwnTVPlayer(
                 delay(DECODER_RELEASE_MS) // let ExoPlayer's MediaCodec finish releasing before mpv claims the decoder
                 if (currentUrl != url) return@launch // superseded (user zapped/backed out meanwhile)
                 forceSurfaceResetNextLoad = true
-                loadUrl(url, currentMetaSnapshot(), isLive = false, pos, resetRetries = false)
+                loadUrl(url, currentMetaSnapshot(), isLive = false, pos, resetRetries = false, isArchive = item.archiveThisItem)
             }
         } else {
             // → ExoPlayer. Marked primary so an Exo failure falls back to mpv instead of erroring as
@@ -3790,20 +3793,17 @@ class OwnTVPlayer(
         // outranks both the setting and a per-item pin, because the alternative is not a slower route
         // but no route at all.
         val drmProtected = currentDrm != null
-        // v44 — the playlist's own Movies & Series engine wins over the global one.
-        val vodEngine = vodEngineOverride ?: vodEngine
-        val startOnExo = if (drmProtected) true else pinnedToExo ?: !vodEngine.startsOnMpv
-        // A pin that contradicts an "only" setting re-opens the handover for this one item: the user
-        // named an engine for it *against* the global rule, so locking that item to the engine they
-        // overrode would leave it with no way to reach the one that plays it. Everything else keeps the
-        // setting's own rules, including its refusal to hand over at all.
-        itemEngine = when {
-            drmProtected -> tv.own.owntv.core.player.EnginePreference.EXO_ONLY
-            vodEngine.allowsHandover || startOnExo == vodEngine.startsOnMpv ->
-                tv.own.owntv.core.player.EnginePreference.firstOn(onMpv = !startOnExo)
-            else -> vodEngine
-        }
-        if (!isLive && startOnExo && resetRetries && !isArchive) {
+        val route = VodArchiveRouting.decide(
+            isArchive = isArchive,
+            liveSetting = liveEngine,
+            vodSetting = vodEngine,
+            playlistOverride = vodEngineOverride,
+            pinnedToExo = pinnedToExo,
+            drmProtected = drmProtected,
+        )
+        val startOnExo = route.startOnExo
+        itemEngine = route.itemEngine
+        if (!isLive && startOnExo && resetRetries) {
             item.exoPrimaryThisItem = true
             item.exoVodFallback = true // Exo owns VOD playback as an ENGINE — same HUD interception as fallback
             android.util.Log.i(TAG, "VOD starting on ExoPlayer (preferred engine setting)")

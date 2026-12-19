@@ -315,7 +315,7 @@ class EpgViewModel(
         rail: suspend () -> List<LiveRailItem>,
     ): Boolean {
         if (!settings.guideFollowsLiveCategory.first()) return restoreOwnCategory(rail) != null
-        val key = liveOpening() ?: return false
+        val key = withTimeoutOrNull(GUIDE_RAIL_WAIT_MS) { liveOpening() } ?: return false
         placeCategoryFilter(key)
         return true
     }
@@ -409,6 +409,31 @@ class EpgViewModel(
     /** Synchronous cache peek — lets a re-composed row render instantly without a loading flash. */
     fun cachedProgrammes(channel: ChannelEntity): List<EpgProgrammeEntity>? =
         cachedRow(cacheKey(channel, shiftFor(channel)))
+
+    /**
+     * Reads one channel's programmes for an explicit `[from, to)` window without requiring [load]
+     * to have populated [state] first. Used by the unified Mono Live TV + EPG grid so channels
+     * render immediately and each visible row resolves its own timeline lazily.
+     */
+    suspend fun programmesInWindow(
+        channel: ChannelEntity,
+        from: Long,
+        to: Long,
+    ): List<EpgProgrammeEntity> {
+        val shift = shiftFor(channel)
+        val key = "${channel.id}|$shift|$from|$to"
+        cachedRow(key)?.let { return it }
+        val list = guideReader.row(channel, custom.value, epgOffset.value, from, to)
+        if (list.isNotEmpty()) putRow(key, list)
+        return list
+    }
+
+    /** Synchronous cache peek for an explicit `[from, to)` window. */
+    fun cachedProgrammesInWindow(
+        channel: ChannelEntity,
+        from: Long,
+        to: Long,
+    ): List<EpgProgrammeEntity>? = cachedRow("${channel.id}|${shiftFor(channel)}|$from|$to")
 
     /**
      * One row's programmes, read as the row scrolls into view.
@@ -956,7 +981,13 @@ class EpgViewModel(
         val previous = loadJob
         loadJob = viewModelScope.launch {
             previous?.cancelAndJoin()
-            loadMutex.withLock { runLoad() }
+            loadMutex.withLock {
+                try {
+                    runLoad()
+                } finally {
+                    if (_state.value.loading) _state.value = _state.value.copy(loading = false)
+                }
+            }
         }
     }
 
