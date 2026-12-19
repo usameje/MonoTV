@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.core.live.EpgNowNext
@@ -117,7 +118,7 @@ private fun LiveEpgNowSlot(
         SlotLabel(stringResource(if (archive) R.string.content_archive_playing else R.string.content_live_now), colors.accent)
         MonoText(
             text = entry.title,
-            style = typography.label.copy(fontWeight = FontWeight.SemiBold),
+            style = typography.cardTitle.copy(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold),
             color = HudInk,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -126,7 +127,7 @@ private fun LiveEpgNowSlot(
         )
         MonoText(
             text = remainingTimeText(entry, nowMs, formatTime),
-            style = typography.meta.copy(fontFeatureSettings = "tnum"),
+            style = typography.meta.copy(fontSize = 11.5.sp, lineHeight = 15.sp, fontFeatureSettings = "tnum"),
             color = HudInk.copy(alpha = 0.70f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -136,7 +137,7 @@ private fun LiveEpgNowSlot(
         entry.description?.takeIf { it.isNotBlank() }?.let { synopsis ->
             MonoText(
                 text = synopsis,
-                style = typography.meta,
+                style = typography.meta.copy(fontSize = 11.5.sp, lineHeight = 15.sp),
                 color = HudInk.copy(alpha = 0.72f),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -170,7 +171,7 @@ private fun LiveEpgNextSlot(
         SlotLabel(stringResource(if (archive) R.string.content_archive_then else R.string.content_live_next), HudInk.copy(alpha = 0.62f))
         MonoText(
             text = entry.title,
-            style = typography.label,
+            style = typography.cardTitle.copy(fontSize = 13.sp, lineHeight = 18.sp),
             color = HudInk.copy(alpha = 0.85f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -179,7 +180,7 @@ private fun LiveEpgNextSlot(
         )
         MonoText(
             text = formatTimeRangeLtr(formatTime(entry.startMs), formatTime(entry.stopMs)),
-            style = typography.meta.copy(fontFeatureSettings = "tnum"),
+            style = typography.meta.copy(fontSize = 11.5.sp, lineHeight = 15.sp, fontFeatureSettings = "tnum"),
             color = HudInk.copy(alpha = 0.60f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -236,7 +237,7 @@ private fun remainingTimeText(entry: XtEpgEntry, nowMs: Long, formatTime: (Long)
 private fun SlotLabel(text: String, color: Color) {
     MonoText(
         text = text.uppercase(Locale.current.platformLocale),
-        style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.SemiBold),
+        style = MonoThemeTokens.typography.meta.copy(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold),
         color = color,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,

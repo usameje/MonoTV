@@ -3,6 +3,9 @@ package tv.own.owntv.features.shell.components
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +14,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -48,22 +53,26 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.home.relativeLastWatchedLabel
-import tv.own.owntv.features.live.LiveStageRow
 import tv.own.owntv.features.live.rememberMinuteClock
 import tv.own.owntv.features.settings.SettingsViewModel
+import tv.own.owntv.ui.components.ChannelLogoTile
+import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.jumpLazyListTo
-import tv.own.owntv.ui.components.mono.MonoKeyHints
+import tv.own.owntv.ui.components.mono.MonoProgressBar
 import tv.own.owntv.ui.shared.epg.formatChannelNumber
+import tv.own.owntv.ui.shared.epg.programmeProgress
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -72,8 +81,8 @@ import tv.own.owntv.ui.stage.PlaylistMark
 private val VideoScrimColor = Color(0xFF050709)
 
 /**
- * In-player channel list overlay in Mono design: directional dark scrim over video (zero blur) +
- * near-opaque Mono panel on the start or end edge, preserving CH±, zapping, history, and categories.
+ * Compact Prime TV in-player channel list overlay: directional dark scrim over video (zero blur) +
+ * near-opaque Mono panel with 50dp rows, 13sp titles, and zero giant quality/badge pills.
  */
 @Composable
 fun ChannelListOverlay(
@@ -103,9 +112,9 @@ fun ChannelListOverlay(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val scrimOnRight = alignEnd xor rtl
     val scrimStops = if (scrimOnRight) {
-        arrayOf(0.35f to Color.Transparent, 0.62f to VideoScrimColor.copy(alpha = 0.50f), 1f to VideoScrimColor.copy(alpha = 0.80f))
+        arrayOf(0.40f to Color.Transparent, 0.66f to VideoScrimColor.copy(alpha = 0.50f), 1f to VideoScrimColor.copy(alpha = 0.82f))
     } else {
-        arrayOf(0f to VideoScrimColor.copy(alpha = 0.80f), 0.38f to VideoScrimColor.copy(alpha = 0.50f), 0.65f to Color.Transparent)
+        arrayOf(0f to VideoScrimColor.copy(alpha = 0.82f), 0.34f to VideoScrimColor.copy(alpha = 0.50f), 0.60f to Color.Transparent)
     }
     val spacing = MonoThemeTokens.spacing
     Box(modifier.fillMaxSize().background(Brush.horizontalGradient(*scrimStops))) {
@@ -117,28 +126,22 @@ fun ChannelListOverlay(
             nowProgrammes = nowProgrammes,
             nowPlaying = nowPlaying,
             favoriteIds = favoriteIds,
-            playlistMarks = playlistMarks,
             title = title,
             showNumbers = showNumbers,
             watchedAt = watchedAt,
             onMinute = onMinute,
             outward = if (alignEnd) HorizontalDirection.END else HorizontalDirection.START,
             onOutward = if (!alignEnd && onOpenCategories != null) onOpenCategories else onDismiss,
-            outwardHint = when {
-                onOpenCategories != null -> (if (alignEnd) "▶" else "◀") to stringResource(R.string.content_category_browser_title)
-                alignEnd -> "▶" to stringResource(R.string.content_close)
-                else -> null
-            },
             modifier = Modifier
                 .align(if (alignEnd) Alignment.CenterEnd else Alignment.CenterStart)
                 .padding(horizontal = spacing.lg, vertical = spacing.lg)
                 .fillMaxHeight()
-                .width(if (history) 430.dp else 400.dp),
+                .width(if (history) 360.dp else 336.dp),
         )
     }
 }
 
-/** Shared Mono channel list panel used by [ChannelListOverlay] and [ChannelBrowserOverlay]. */
+/** Shared compact Mono channel list panel used by [ChannelListOverlay] and [ChannelBrowserOverlay]. */
 @Composable
 internal fun ChannelListPanel(
     channels: List<ChannelEntity>,
@@ -147,12 +150,10 @@ internal fun ChannelListPanel(
     onSelect: (ChannelEntity) -> Unit,
     outward: HorizontalDirection,
     onOutward: () -> Unit,
-    outwardHint: Pair<String, String>?,
     modifier: Modifier = Modifier,
     nowProgrammes: Map<Long, XtEpgEntry> = emptyMap(),
     nowPlaying: Map<Long, String> = emptyMap(),
     favoriteIds: Set<Long> = emptySet(),
-    playlistMarks: Map<Long, PlaylistMark> = emptyMap(),
     title: String? = null,
     showNumbers: Boolean = true,
     watchedAt: Map<Long, Long>? = null,
@@ -197,7 +198,7 @@ internal fun ChannelListPanel(
                     onOutward(); true
                 } else false
             }
-            .padding(horizontal = spacing.md, vertical = spacing.lg),
+            .padding(horizontal = spacing.sm, vertical = spacing.md),
     ) {
         ChannelListHeader(title, channels.size, channels.getOrNull(playingIndex), history, showNumbers)
         LazyColumn(
@@ -214,58 +215,131 @@ internal fun ChannelListPanel(
                     lastIndex = { channels.lastIndex },
                     currentTargetIndex = { focusedIndex },
                     onJumpToIndex = { idx ->
-                        targetIndex = idx; scope.jumpLazyListTo(listState, idx) { focusTarget.requestFocus() }
+                        targetIndex = idx
+                        scope.jumpLazyListTo(listState, idx) { focusTarget.requestFocus() }
                     },
                 ),
-            contentPadding = PaddingValues(vertical = spacing.xs),
+            contentPadding = PaddingValues(vertical = 2.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            itemsIndexed(channels, key = { _, ch -> ch.id }, contentType = { _, _ -> "channel_overlay_row" }) { index, ch ->
+            itemsIndexed(channels, key = { _, ch -> ch.id }, contentType = { _, _ -> "mono_overlay_ch" }) { index, ch ->
                 val isPlaying = index == playingIndex
-                LiveStageRow(
-                    nowMs = nowMs,
+                val trailingLabel = watchedAt?.let { times ->
+                    if (isPlaying) stringResource(R.string.shell_now_playing)
+                    else times[ch.id]?.let { relativeLastWatchedLabel(it, nowMs).westernDigits() }
+                }
+                MonoOverlayChannelRow(
                     channel = ch,
-                    name = ProviderTags.parse(ch.name),
-                    now = nowProgrammes[ch.id],
+                    nowEntry = nowProgrammes[ch.id],
                     nowTitle = nowPlaying[ch.id],
+                    nowMs = nowMs,
+                    isPlaying = isPlaying,
                     isFavorite = ch.id in favoriteIds,
-                    showNumber = showNumbers,
-                    mark = playlistMarks[ch.sourceId],
-                    onFocus = { focusedIndex = index; onFocusChannel(ch) },
+                    trailingLabel = trailingLabel,
+                    onFocused = { focusedIndex = index; onFocusChannel(ch) },
                     onClick = { onSelect(ch) },
-                    onLongClick = {},
-                    trailing = watchedAt?.let { times ->
-                        { focused ->
-                            val label = if (isPlaying) stringResource(R.string.shell_now_playing)
-                            else times[ch.id]?.let { relativeLastWatchedLabel(it, nowMs).westernDigits() }.orEmpty()
-                            MonoText(
-                                text = label,
-                                style = MonoThemeTokens.typography.meta.copy(fontWeight = if (isPlaying) FontWeight.SemiBold else FontWeight.Normal),
-                                color = when {
-                                    focused -> colors.onFocus
-                                    isPlaying -> colors.accent
-                                    else -> colors.onSurfaceMuted
-                                },
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    },
                     modifier = Modifier
                         .then(if (isPlaying) Modifier.drawPlayingStartBar(colors.accent) else Modifier)
                         .then(if (index == targetIndex) Modifier.focusRequester(focusTarget) else Modifier),
                 )
             }
         }
-        MonoKeyHints(
-            listOfNotNull(
-                stringResource(R.string.common_ok) to stringResource(R.string.content_key_watch),
-                outwardHint,
-                "CH±" to stringResource(R.string.content_key_page),
-                stringResource(R.string.common_back) to stringResource(R.string.content_close),
-            ),
-            modifier = Modifier.padding(start = spacing.sm, top = spacing.sm),
-        )
+    }
+}
+
+@Composable
+private fun MonoOverlayChannelRow(
+    channel: ChannelEntity,
+    nowEntry: XtEpgEntry?,
+    nowTitle: String?,
+    nowMs: Long,
+    isPlaying: Boolean,
+    isFavorite: Boolean,
+    trailingLabel: String?,
+    onFocused: () -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MonoThemeTokens.colors
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val cleanName = remember(channel.name) { ProviderTags.parse(channel.name).name.ifBlank { channel.name } }
+    val subTitle = nowEntry?.title ?: nowTitle
+    val bg = when {
+        focused -> colors.focusFill
+        isPlaying -> colors.surfaceVariant.copy(alpha = 0.72f)
+        else -> Color.Transparent
+    }
+    val titleColor = if (focused) colors.onFocus else colors.onBackground
+    val mutedColor = if (focused) colors.onFocusMuted else colors.onSurfaceMuted
+    val accentColor = if (focused) colors.onFocus else colors.accent
+
+    Row(
+        modifier
+            .fillMaxWidth()
+            .height(50.dp)
+            .background(bg, MonoThemeTokens.shapes.small)
+            .onFocusChanged { if (it.isFocused) onFocused() }
+            .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ChannelLogoTile(
+            logoUrl = channel.displayLogoUrl,
+            modifier = Modifier.size(38.dp, 26.dp),
+            fill = Color.Transparent,
+            surface = if (focused) colors.focusFill else colors.surface,
+        ) {
+            OwnTVIcon(OwnTVIcon.LIVE_TV, tint = mutedColor, modifier = Modifier.size(16.dp))
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            MonoText(
+                text = cleanName,
+                style = MonoThemeTokens.typography.cardTitle.copy(
+                    fontSize = 13.sp,
+                    lineHeight = 17.sp,
+                    fontWeight = if (focused || isPlaying) FontWeight.SemiBold else FontWeight.Medium,
+                ),
+                color = titleColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textDirection = TextDirection.Content,
+                textAlign = TextAlign.Start,
+            )
+            if (!subTitle.isNullOrBlank()) {
+                MonoText(
+                    text = subTitle,
+                    style = MonoThemeTokens.typography.meta.copy(fontSize = 11.sp, lineHeight = 14.sp),
+                    color = mutedColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textDirection = TextDirection.Content,
+                    textAlign = TextAlign.Start,
+                )
+            }
+            if (nowEntry != null && nowEntry.stopMs > nowEntry.startMs) {
+                MonoProgressBar(
+                    fraction = programmeProgress(nowEntry.startMs, nowEntry.stopMs, nowMs),
+                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                    height = 2.dp,
+                    trackColor = mutedColor.copy(alpha = 0.25f),
+                    fillColor = accentColor,
+                )
+            }
+        }
+        if (isFavorite) {
+            OwnTVIcon(OwnTVIcon.FAVORITE, accentColor, Modifier.size(11.dp), filled = true)
+        }
+        if (!trailingLabel.isNullOrBlank()) {
+            MonoText(
+                text = trailingLabel,
+                style = MonoThemeTokens.typography.meta.copy(fontSize = 11.sp, lineHeight = 14.sp),
+                color = if (isPlaying && !focused) colors.accent else mutedColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -278,33 +352,29 @@ private fun ChannelListHeader(
     showNumbers: Boolean,
 ) {
     val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
     val typography = MonoThemeTokens.typography
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = spacing.sm),
-        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(spacing.xs), verticalAlignment = Alignment.CenterVertically) {
-            MonoText(
-                text = title ?: stringResource(R.string.content_channel_overlay_title),
-                style = typography.heading,
-                color = colors.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textDirection = TextDirection.Content,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            MonoText(
-                text = "· " + pluralStringResource(R.plurals.content_live_channel_count, count, count).westernDigits(),
-                style = typography.meta,
-                color = colors.onSurfaceMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        MonoText(stringResource(R.string.common_nav_live_tv), style = typography.meta, color = colors.onSurfaceMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        MonoText(
+            text = title ?: stringResource(R.string.content_channel_overlay_title),
+            style = typography.label.copy(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold),
+            color = colors.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textDirection = TextDirection.Content,
+            textAlign = TextAlign.Start,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        MonoText(
+            text = "· " + pluralStringResource(R.plurals.content_live_channel_count, count, count).westernDigits(),
+            style = typography.meta.copy(fontSize = 11.sp, lineHeight = 15.sp),
+            color = colors.onSurfaceMuted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
     val subLine = when {
         history -> stringResource(R.string.content_history_overlay_hint)
@@ -318,20 +388,20 @@ private fun ChannelListHeader(
     if (subLine != null) {
         MonoText(
             text = subLine,
-            style = typography.meta,
+            style = typography.meta.copy(fontSize = 11.sp, lineHeight = 15.sp),
             color = colors.onSurfaceMuted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textDirection = TextDirection.Content,
             textAlign = TextAlign.Start,
-            modifier = Modifier.padding(start = spacing.sm, end = spacing.sm, top = 2.dp, bottom = spacing.sm),
+            modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 6.dp),
         )
     }
 }
 
 private fun Modifier.drawPlayingStartBar(accent: Color): Modifier = drawBehind {
-    val w = 3.dp.toPx()
-    val inset = 12.dp.toPx()
+    val w = 2.5.dp.toPx()
+    val inset = 10.dp.toPx()
     val h = (size.height - inset * 2).coerceAtLeast(8.dp.toPx())
     val x = if (layoutDirection == LayoutDirection.Rtl) size.width - w - 2.dp.toPx() else 2.dp.toPx()
     drawRoundRect(accent, topLeft = Offset(x, (size.height - h) / 2f), size = Size(w, h), cornerRadius = CornerRadius(w / 2f))
