@@ -64,3 +64,41 @@ object LiveRouting {
         return Route(onMpv, preference, why)
     }
 }
+
+/**
+ * Engine routing for Movies & Series (VOD) vs Live TV catch-up/timeshift archives.
+ *
+ * Defaults split by media family:
+ * - Live TV catch-up/timeshift (`isArchive = true`) uses [liveSetting] (default
+ *   [EnginePreference.EXO_FIRST] → ExoPlayer, with automatic mpv fallback).
+ * - Movies & Series (`isArchive = false`) uses [vodSetting] (default
+ *   [EnginePreference.MPV_FIRST] → mpv, with automatic ExoPlayer fallback).
+ *
+ * Explicit per-playlist overrides, per-item pins, and DRM (always ExoPlayer) are preserved.
+ */
+object VodArchiveRouting {
+
+    data class Route(
+        val startOnExo: Boolean,
+        val itemEngine: EnginePreference,
+    )
+
+    fun decide(
+        isArchive: Boolean,
+        liveSetting: EnginePreference,
+        vodSetting: EnginePreference,
+        playlistOverride: EnginePreference?,
+        pinnedToExo: Boolean?,
+        drmProtected: Boolean,
+    ): Route {
+        val effective = playlistOverride ?: if (isArchive) liveSetting else vodSetting
+        val startOnExo = if (drmProtected) true else pinnedToExo ?: !effective.startsOnMpv
+        val itemEngine = when {
+            drmProtected -> EnginePreference.EXO_ONLY
+            effective.allowsHandover || startOnExo == effective.startsOnMpv ->
+                EnginePreference.firstOn(onMpv = !startOnExo)
+            else -> effective
+        }
+        return Route(startOnExo = startOnExo, itemEngine = itemEngine)
+    }
+}
