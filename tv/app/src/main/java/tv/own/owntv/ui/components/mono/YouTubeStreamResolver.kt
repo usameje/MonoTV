@@ -22,7 +22,11 @@ private const val YOUTUBE_WATCH_PREFIX = "https://www.youtube.com/watch?v="
 private const val TRAILER_USER_AGENT =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 private const val MAX_TRAILER_HEIGHT = 1080
-private const val PREFERRED_HERO_HEIGHT = 720
+internal const val BITRATE_FAST_THRESHOLD_BPS = 5_000_000L
+internal const val BITRATE_MEDIUM_THRESHOLD_BPS = 2_000_000L
+internal const val MAX_TRAILER_HEIGHT_FAST = 1080
+internal const val MAX_TRAILER_HEIGHT_MEDIUM = 720
+internal const val MAX_TRAILER_HEIGHT_SLOW = 480
 private const val MAX_CACHE_ENTRIES = 24
 private const val CACHE_TTL_MS = 30L * 60L * 1000L
 private const val RESOLVE_TIMEOUT_MS = 10_000L
@@ -67,23 +71,23 @@ internal class TrailerStreamCache(
     }
 
     @Synchronized
-    fun get(videoId: String): ResolvedTrailer? {
-        val entry = map[videoId] ?: return null
+    fun get(cacheKey: String): ResolvedTrailer? {
+        val entry = map[cacheKey] ?: return null
         if (clockMs() - entry.storedAtMs >= ttlMs) {
-            map.remove(videoId)
+            map.remove(cacheKey)
             return null
         }
         return entry.value
     }
 
     @Synchronized
-    fun put(resolved: ResolvedTrailer) {
-        map[resolved.videoId] = Entry(resolved, clockMs())
+    fun put(resolved: ResolvedTrailer, cacheKey: String = resolved.videoId) {
+        map[cacheKey] = Entry(resolved, clockMs())
     }
 
     @Synchronized
     fun evict(videoId: String) {
-        map.remove(videoId)
+        map.entries.removeAll { it.key == videoId || it.value.value.videoId == videoId }
     }
 
     @Synchronized
@@ -92,12 +96,18 @@ internal class TrailerStreamCache(
     }
 }
 
+/** Maps a measured bandwidth estimate (bps) to the target max video height (1080 / 720 / 480). */
+internal fun targetMaxHeightForBitrate(estimatedBitrateBps: Long): Int = when {
+    estimatedBitrateBps <= 0L || estimatedBitrateBps >= BITRATE_FAST_THRESHOLD_BPS -> MAX_TRAILER_HEIGHT_FAST
+    estimatedBitrateBps >= BITRATE_MEDIUM_THRESHOLD_BPS -> MAX_TRAILER_HEIGHT_MEDIUM
+    else -> MAX_TRAILER_HEIGHT_SLOW
+}
+
 /**
- * Picks Fire-TV-friendly hero trailer streams <= 1080p with guaranteed audio:
- * 1. Muxed H.264/MP4 >= 720p (preferring 720p over 1080p) to avoid dual-stream sync stalls and DASH throttling.
- * 2. H.264/AVC (`avc1`/`mp4`) video-only (preferring <= 720p over 1080p) + best audio (`m4a` -> `webma`/`opus` -> any).
- * 3. VP9 (`vp9`/`vp09`) video-only (preferring <= 720p over 1080p) + best audio (strictly excluding AV1).
- * 4. Remaining playable muxed fallback <= 1080p (preferring H.264/`mp4`, strictly excluding AV1).
+ * Picks Fire-TV-friendly hero trailer streams automatically sized to [estimatedBitrateBps] with guaranteed audio:
+ * 1. H.264/AVC (`avc1`/`mp4`) video-only matching target tier (`<= 1080p` / `<= 720p` / `<= 480p`) + best audio (`m4a` -> `webma`/`opus` -> any).
+ * 2. VP9 (`vp9`/`vp09`) video-only matching target tier + best audio (strictly excluding AV1).
+ * 3. Playable muxed fallback matching target tier (preferring H.264/`mp4`, strictly excluding AV1).
  * Video-only streams are NEVER returned without a valid audio stream.
  */
 internal fun selectBestTrailerStreams(
@@ -105,32 +115,30 @@ internal fun selectBestTrailerStreams(
     videoOnly: List<VideoCandidate>,
     audio: List<AudioCandidate>,
     muxed: List<VideoCandidate>,
+    estimatedBitrateBps: Long = BITRATE_FAST_THRESHOLD_BPS,
 ): ResolvedTrailer? {
-    val safeMuxed = muxed.filter(::isPlayableTvVideo)
-    val preferredMuxed = selectPreferredVideo(
-        safeMuxed.filter { isH264(it) && it.height >= PREFERRED_HERO_HEIGHT },
-    )
-    if (preferredMuxed != null) {
-        return ResolvedTrailer(videoId, preferredMuxed.url, audioUrl = null, isMuxed = true)
-    }
-
+    val targetMaxHeight = targetMaxHeightForBitrate(estimatedBitrateBps)
     val safeVideoOnly = videoOnly.filter(::isPlayableTvVideo)
     val bestAudio = selectBestAudio(audio)
     if (bestAudio != null) {
-        val avc = selectPreferredVideo(safeVideoOnly.filter(::isH264))
+        val avc = selectVideoForTargetHeight(safeVideoOnly.filter(::isH264), targetMaxHeight)
         if (avc != null) return ResolvedTrailer(videoId, avc.url, bestAudio.url, isMuxed = false)
-        val vp9 = selectPreferredVideo(safeVideoOnly.filter(::isVp9))
+        val vp9 = selectVideoForTargetHeight(safeVideoOnly.filter(::isVp9), targetMaxHeight)
         if (vp9 != null) return ResolvedTrailer(videoId, vp9.url, bestAudio.url, isMuxed = false)
     }
 
-    val fallbackMuxed = selectPreferredVideo(safeMuxed.filter(::isH264))
-        ?: selectPreferredVideo(safeMuxed)
+    val safeMuxed = muxed.filter(::isPlayableTvVideo)
+    val fallbackMuxed = selectVideoForTargetHeight(safeMuxed.filter(::isH264), targetMaxHeight)
+        ?: selectVideoForTargetHeight(safeMuxed, targetMaxHeight)
     return fallbackMuxed?.let { ResolvedTrailer(videoId, it.url, audioUrl = null, isMuxed = true) }
 }
 
-private fun selectPreferredVideo(candidates: List<VideoCandidate>): VideoCandidate? =
-    candidates.filter { it.height <= PREFERRED_HERO_HEIGHT }.maxWithOrNull(VIDEO_QUALITY_ORDER)
-        ?: candidates.maxWithOrNull(VIDEO_QUALITY_ORDER)
+private fun selectVideoForTargetHeight(
+    candidates: List<VideoCandidate>,
+    targetMaxHeight: Int,
+): VideoCandidate? =
+    candidates.filter { it.height <= targetMaxHeight }.maxWithOrNull(VIDEO_QUALITY_ORDER)
+        ?: candidates.minWithOrNull(compareBy<VideoCandidate> { it.height }.thenByDescending { it.bitrate })
 
 private fun isPlayableTvVideo(candidate: VideoCandidate): Boolean {
     if (candidate.url.isBlank() || candidate.height !in 1..MAX_TRAILER_HEIGHT) return false
@@ -213,10 +221,16 @@ internal object YouTubeStreamResolver {
         if (videoId.isNotBlank()) cache.evict(videoId)
     }
 
-    suspend fun resolve(videoId: String, timeoutMs: Long = RESOLVE_TIMEOUT_MS): ResolvedTrailer? {
+    suspend fun resolve(
+        videoId: String,
+        estimatedBitrateBps: Long = BITRATE_FAST_THRESHOLD_BPS,
+        timeoutMs: Long = RESOLVE_TIMEOUT_MS,
+    ): ResolvedTrailer? {
         val cleanId = videoId.trim()
         if (cleanId.isEmpty()) return null
-        cache.get(cleanId)?.let { return it }
+        val targetMaxHeight = targetMaxHeightForBitrate(estimatedBitrateBps)
+        val cacheKey = "$cleanId@$targetMaxHeight"
+        cache.get(cacheKey)?.let { return it }
         return withContext(Dispatchers.IO) {
             withTimeoutOrNull(timeoutMs) {
                 try {
@@ -227,8 +241,9 @@ internal object YouTubeStreamResolver {
                         videoOnly = info.videoOnlyStreams.mapNotNull { toVideoCandidate(it, requireMuxed = false) },
                         audio = info.audioStreams.mapNotNull(::toAudioCandidate),
                         muxed = info.videoStreams.mapNotNull { toVideoCandidate(it, requireMuxed = true) },
+                        estimatedBitrateBps = estimatedBitrateBps,
                     )
-                    resolved?.also(cache::put)
+                    resolved?.also { cache.put(it, cacheKey) }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Throwable) {
