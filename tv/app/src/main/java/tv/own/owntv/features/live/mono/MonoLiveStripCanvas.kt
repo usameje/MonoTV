@@ -65,9 +65,9 @@ private data class MonoStripConfig(
 )
 
 /**
- * 60fps Canvas strip drawing rounded programme cells for one channel row. Supports compact 54dp
- * rows, discrete 104dp Prime Video focused inline details, RTL timeline mirroring, and immediate
- * empty-EPG fallback with zero layout animation or blur.
+ * 60fps Canvas strip drawing rounded programme cells for one channel row. Uses dynamic 90-min
+ * [ppm] scaling, RTL-start-aligned text next to the channel column, discrete 104dp focused details,
+ * and immediate empty-EPG fallback with zero layout animation or blur.
  */
 @Composable
 internal fun MonoProgrammeStripCanvas(
@@ -76,6 +76,7 @@ internal fun MonoProgrammeStripCanvas(
     windowStart: Long,
     windowEnd: Long,
     nowMs: Long,
+    ppm: Float,
     focusTime: Long?,
     focusedDetail: MonoFocusedDetail?,
     catchupIds: Set<Long>,
@@ -93,15 +94,15 @@ internal fun MonoProgrammeStripCanvas(
     val timeLabels = remember(programmes, formatTime) {
         programmes.map { formatTimeRangeLtr(formatTime(it.startMs), formatTime(it.stopMs)) }
     }
-    val cfg = remember(density, colors, typography, rtl, emptyText) {
+    val cfg = remember(density, colors, typography, rtl, ppm, emptyText) {
         with(density) {
             MonoStripConfig(
                 measurer = measurer,
                 colors = colors,
                 rtl = rtl,
-                pxPerMin = MonoLiveMetrics.PxPerMin.toPx(),
+                pxPerMin = ppm,
                 cellGapPx = 2.dp.toPx(),
-                padHPx = 9.dp.toPx(),
+                padHPx = 10.dp.toPx(),
                 padTopPx = 6.dp.toPx(),
                 lineGapPx = 2.dp.toPx(),
                 iconPx = 11.dp.toPx(),
@@ -149,6 +150,11 @@ private fun DrawScope.cellBounds(
     return left to width
 }
 
+/** Anchors text at the layout Start edge inside `[cellLeft, cellRight]` (right in RTL, left in LTR). */
+private fun startAlignedX(cellLeft: Float, cellRight: Float, textWidth: Int, cfg: MonoStripConfig): Float =
+    if (cfg.rtl) (cellRight - cfg.padHPx - textWidth).coerceAtLeast(cellLeft + cfg.padHPx)
+    else cellLeft + cfg.padHPx
+
 private fun DrawScope.drawMonoFocusedGap(
     programmes: List<EpgProgrammeEntity>,
     channelName: String,
@@ -184,7 +190,7 @@ private fun DrawScope.drawMonoFocusedGap(
             maxLines = 1,
             constraints = Constraints(maxWidth = maxW),
         )
-        drawText(header, topLeft = Offset(x0 + cfg.padHPx, cfg.padTopPx + 2f))
+        drawText(header, topLeft = Offset(startAlignedX(x0, x1, header.size.width, cfg), cfg.padTopPx + 2f))
         val sub = cfg.measurer.measure(
             cfg.emptyText,
             cfg.bodyStyle.copy(color = cfg.colors.onSurfaceMuted),
@@ -192,7 +198,7 @@ private fun DrawScope.drawMonoFocusedGap(
             maxLines = 1,
             constraints = Constraints(maxWidth = maxW),
         )
-        drawText(sub, topLeft = Offset(x0 + cfg.padHPx, cfg.padTopPx + 4f + header.size.height))
+        drawText(sub, topLeft = Offset(startAlignedX(x0, x1, sub.size.width, cfg), cfg.padTopPx + 4f + header.size.height))
     }
     return true
 }
@@ -266,7 +272,7 @@ private fun DrawScope.drawCompactCellContent(
         constraints = Constraints(maxWidth = textW),
     )
     val top = cfg.padTopPx + 1f
-    drawText(title, topLeft = Offset(tx + cfg.padHPx, top))
+    drawText(title, topLeft = Offset(startAlignedX(tx, visibleRight, title.size.width, cfg), top))
     drawMetaGlyphsAndTime(p, timeLabel, tx, visibleRight, top + title.size.height + cfg.lineGapPx, fade, catchupIds, recordingStarts, reminderStarts, cfg)
 }
 
@@ -296,7 +302,7 @@ private fun DrawScope.drawFocusedCellContent(
         softWrap = false,
         constraints = Constraints(maxWidth = textW),
     )
-    drawText(topLayout, topLeft = Offset(tx + cfg.padHPx, y))
+    drawText(topLayout, topLeft = Offset(startAlignedX(tx, visibleRight, topLayout.size.width, cfg), y))
     y += topLayout.size.height + cfg.lineGapPx
 
     val titleLayout = cfg.measurer.measure(
@@ -307,7 +313,7 @@ private fun DrawScope.drawFocusedCellContent(
         softWrap = false,
         constraints = Constraints(maxWidth = textW),
     )
-    drawText(titleLayout, topLeft = Offset(tx + cfg.padHPx, y))
+    drawText(titleLayout, topLeft = Offset(startAlignedX(tx, visibleRight, titleLayout.size.width, cfg), y))
     y += titleLayout.size.height + cfg.lineGapPx
 
     val desc = detail.synopsis?.takeIf { it.isNotBlank() }
@@ -317,7 +323,7 @@ private fun DrawScope.drawFocusedCellContent(
             cfg.bodyStyle.copy(color = cfg.colors.onSurfaceMuted),
             overflow = TextOverflow.Ellipsis,
             maxLines = 2,
-            constraints = Constraints(maxWidth = textW, maxHeight = (size.height - y - 4f).toInt().coerceAtLeast(1)),
+            constraints = Constraints(minWidth = textW, maxWidth = textW, maxHeight = (size.height - y - 4f).toInt().coerceAtLeast(1)),
         )
         drawText(descLayout, topLeft = Offset(tx + cfg.padHPx, y))
     } else if (y + 14f < size.height) {
@@ -337,27 +343,51 @@ private fun DrawScope.drawMetaGlyphsAndTime(
     reminderStarts: Set<Long>,
     cfg: MonoStripConfig,
 ) {
-    var cx = tx + cfg.padHPx
-    val maxRight = rightEdge - cfg.padHPx
-    fun glyph(icon: OwnTVIcon, color: Color, filled: Boolean = false) {
-        if (cx + cfg.iconPx > maxRight) return
-        drawStageGlyph(icon, color, Offset(cx, lineTop + 2f), cfg.iconPx, filled)
-        cx += cfg.iconPx + cfg.iconGapPx
+    val icons = buildList {
+        if (p.startMs in recordingStarts) add(Triple(OwnTVIcon.REC, cfg.colors.error.copy(alpha = fade), true))
+        if (p.startMs in reminderStarts) add(Triple(OwnTVIcon.BELL, cfg.colors.accent.copy(alpha = fade), false))
+        if (p.id in catchupIds) add(Triple(OwnTVIcon.REWIND, cfg.colors.accent.copy(alpha = fade), false))
     }
-    if (p.startMs in recordingStarts) glyph(OwnTVIcon.REC, cfg.colors.error.copy(alpha = fade), filled = true)
-    if (p.startMs in reminderStarts) glyph(OwnTVIcon.BELL, cfg.colors.accent.copy(alpha = fade))
-    if (p.id in catchupIds) glyph(OwnTVIcon.REWIND, cfg.colors.accent.copy(alpha = fade))
-    val timeW = (maxRight - cx).toInt()
-    if (timeW > 6) {
-        val time = cfg.measurer.measure(
-            timeLabel,
-            cfg.timeStyle.copy(color = cfg.colors.onSurfaceMuted.copy(alpha = fade)),
-            overflow = TextOverflow.Ellipsis,
-            maxLines = 1,
-            softWrap = false,
-            constraints = Constraints(maxWidth = timeW),
-        )
-        drawText(time, topLeft = Offset(cx, lineTop))
+    if (cfg.rtl) {
+        var rx = rightEdge - cfg.padHPx
+        val minLeft = tx + cfg.padHPx
+        icons.forEach { (icon, color, filled) ->
+            if (rx - cfg.iconPx < minLeft) return@forEach
+            drawStageGlyph(icon, color, Offset(rx - cfg.iconPx, lineTop + 2f), cfg.iconPx, filled)
+            rx -= cfg.iconPx + cfg.iconGapPx
+        }
+        val timeW = (rx - minLeft).toInt()
+        if (timeW > 6) {
+            val time = cfg.measurer.measure(
+                timeLabel,
+                cfg.timeStyle.copy(color = cfg.colors.onSurfaceMuted.copy(alpha = fade)),
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 1,
+                softWrap = false,
+                constraints = Constraints(maxWidth = timeW),
+            )
+            drawText(time, topLeft = Offset((rx - time.size.width).coerceAtLeast(minLeft), lineTop))
+        }
+    } else {
+        var cx = tx + cfg.padHPx
+        val maxRight = rightEdge - cfg.padHPx
+        icons.forEach { (icon, color, filled) ->
+            if (cx + cfg.iconPx > maxRight) return@forEach
+            drawStageGlyph(icon, color, Offset(cx, lineTop + 2f), cfg.iconPx, filled)
+            cx += cfg.iconPx + cfg.iconGapPx
+        }
+        val timeW = (maxRight - cx).toInt()
+        if (timeW > 6) {
+            val time = cfg.measurer.measure(
+                timeLabel,
+                cfg.timeStyle.copy(color = cfg.colors.onSurfaceMuted.copy(alpha = fade)),
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 1,
+                softWrap = false,
+                constraints = Constraints(maxWidth = timeW),
+            )
+            drawText(time, topLeft = Offset(cx, lineTop))
+        }
     }
 }
 
@@ -368,11 +398,13 @@ private fun DrawScope.drawMonoEmptyRow(
     cfg: MonoStripConfig,
 ) {
     val fill = if (focused) cfg.colors.surfaceVariant else cfg.colors.surface.copy(alpha = 0.65f)
+    val left = cfg.cellGapPx
     val w = (size.width - cfg.cellGapPx * 2).coerceAtLeast(0f)
-    drawRoundRect(fill, Offset(cfg.cellGapPx, 0f), Size(w, size.height), cfg.cornerRadius)
+    val right = left + w
+    drawRoundRect(fill, Offset(left, 0f), Size(w, size.height), cfg.cornerRadius)
     if (focused) {
         val inset = cfg.borderPx / 2f
-        drawRoundRect(cfg.colors.onBackground, Offset(cfg.cellGapPx + inset, inset), Size((w - cfg.borderPx).coerceAtLeast(0f), size.height - cfg.borderPx), cfg.cornerRadius, style = Stroke(cfg.borderPx))
+        drawRoundRect(cfg.colors.onBackground, Offset(left + inset, inset), Size((w - cfg.borderPx).coerceAtLeast(0f), size.height - cfg.borderPx), cfg.cornerRadius, style = Stroke(cfg.borderPx))
     }
     val maxW = (w - cfg.padHPx * 2).toInt()
     if (maxW <= 8) return
@@ -385,7 +417,7 @@ private fun DrawScope.drawMonoEmptyRow(
         softWrap = false,
         constraints = Constraints(maxWidth = maxW),
     )
-    drawText(title, topLeft = Offset(cfg.cellGapPx + cfg.padHPx, cfg.padTopPx + 2f))
+    drawText(title, topLeft = Offset(startAlignedX(left, right, title.size.width, cfg), cfg.padTopPx + 2f))
     val empty = cfg.measurer.measure(
         cfg.emptyText,
         cfg.timeStyle.copy(color = cfg.colors.onSurfaceMuted),
@@ -394,5 +426,5 @@ private fun DrawScope.drawMonoEmptyRow(
         softWrap = false,
         constraints = Constraints(maxWidth = maxW),
     )
-    drawText(empty, topLeft = Offset(cfg.cellGapPx + cfg.padHPx, cfg.padTopPx + 5f + title.size.height))
+    drawText(empty, topLeft = Offset(startAlignedX(left, right, empty.size.width, cfg), cfg.padTopPx + 5f + title.size.height))
 }

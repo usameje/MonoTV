@@ -166,7 +166,7 @@ internal fun MonoLiveCategoryRail(
                     onFocused = { focusedIndex = index },
                     onClick = { onSelectCategory(item) },
                     onLongClick = { onLongPressCategory(item) },
-                    onUpAtFirst = if (index == 0) ({ runCatching { searchFocus.requestFocus() }; Unit }) else null,
+                    onUpAtFirst = if (index == 0) ({ runCatching { searchFocus.requestFocus() }.let {} }) else null,
                     modifier = Modifier
                         .then(if (index == selectedIndex) Modifier.focusRequester(railFocus) else Modifier)
                         .focusRequester(itemRequester(index)),

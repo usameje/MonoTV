@@ -19,20 +19,26 @@ private const val GAP_STEP_MS = 30L * 60_000L
 
 /** Strict compact Prime TV metrics for the unified Live TV + EPG experience (960×540dp at 0.90x). */
 internal object MonoLiveMetrics {
-    val CategoryRailWidth: Dp = 148.dp
+    val CategoryRailWidth: Dp = 216.dp
     val CategoryItemHeight: Dp = 33.dp
     val CategoryItemGap: Dp = 2.dp
     val HeaderHeight: Dp = 26.dp
-    val LogoColumnWidth: Dp = 92.dp
+    val LogoColumnWidth: Dp = 220.dp
     val UnfocusedRowHeight: Dp = 54.dp
     val FocusedRowHeight: Dp = 104.dp
     val RowGap: Dp = 4.dp
-    val PxPerMin: Dp = 3.4.dp
+    const val VisibleMinutes: Int = 90
     const val SlotMinutes: Int = 30
     const val PreviewDebounceMs: Long = 300L
     const val PastWindowHours: Int = 2
     const val FutureWindowDays: Int = 3
 }
+
+/** Computes pixels-per-minute so the visible EPG timeline always spans [visibleMinutes] (default 90m). */
+internal fun monoPxPerMin(
+    timelinePx: Float,
+    visibleMinutes: Int = MonoLiveMetrics.VisibleMinutes,
+): Float = if (timelinePx > 0f && visibleMinutes > 0) timelinePx / visibleMinutes.toFloat() else 4f
 
 /** Discrete row height (never animated on focus, per the 60fps Fire TV performance budget). */
 internal fun monoRowHeight(focused: Boolean): Dp =

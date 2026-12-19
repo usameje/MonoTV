@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -29,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -69,22 +67,22 @@ private const val TOP_BAR_FADE_MS = 180
 private class MonoLiveTimelineState(
     val windowStart: Long,
     val windowEnd: Long,
-    val ppm: Float,
 ) {
     var timelinePx by mutableIntStateOf(0)
     var scrollPx by mutableIntStateOf(0)
     var cursorMs by mutableLongStateOf(System.currentTimeMillis())
 
+    val ppm: Float get() = monoPxPerMin(timelinePx.toFloat())
     fun pxAt(t: Long): Float = ((t - windowStart) / 60_000f) * ppm
     fun maxScroll(): Int = (pxAt(windowEnd) - timelinePx).toInt().coerceAtLeast(0)
     fun scrollToTime(t: Long) {
         if (timelinePx <= 0) return
-        scrollPx = (pxAt(t) - timelinePx * 0.14f).toInt().coerceIn(0, maxScroll())
+        scrollPx = (pxAt(t) - timelinePx * 0.12f).toInt().coerceIn(0, maxScroll())
     }
     fun ensureCursorVisible() {
         if (timelinePx <= 0) return
         val x = pxAt(cursorMs)
-        val margin = MonoLiveMetrics.SlotMinutes * ppm
+        val margin = (MonoLiveMetrics.SlotMinutes * 0.6f) * ppm
         when {
             x < scrollPx + margin -> scrollPx = (x - margin).toInt().coerceIn(0, maxScroll())
             x > scrollPx + timelinePx - margin -> scrollPx = (x - timelinePx + margin).toInt().coerceIn(0, maxScroll())
@@ -123,8 +121,7 @@ internal fun MonoLiveScreen(
 
     val nowMs = rememberMinuteClock()
     val (windowStart, windowEnd) = remember(nowMs / (30L * 60_000L)) { monoGuideWindow(nowMs) }
-    val ppm = with(LocalDensity.current) { MonoLiveMetrics.PxPerMin.toPx() }
-    val timeline = remember(windowStart, windowEnd, ppm) { MonoLiveTimelineState(windowStart, windowEnd, ppm) }
+    val timeline = remember(windowStart, windowEnd) { MonoLiveTimelineState(windowStart, windowEnd) }
 
     val scope = rememberCoroutineScope()
     val gridListState = rememberLazyListState()
@@ -243,18 +240,23 @@ private fun MonoLiveBody(
     val spacing = MonoThemeTokens.spacing
 
     BoxWithConstraints(modifier.fillMaxSize().background(colors.background)) {
-        val heroHeight = (maxHeight * 0.37f).coerceIn(168.dp, 224.dp)
+        val heroOffset = (maxHeight * 0.35f).coerceIn(156.dp, 204.dp)
         MonoLivePreviewHero(
             channel = activePreview,
             previewEngine = liveVm.previewEngine,
             showVideo = effectivePreview,
             topBarVisible = !contentFocused,
-            modifier = Modifier.fillMaxWidth().height(heroHeight),
+            modifier = Modifier.fillMaxSize(),
         )
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = heroHeight - 16.dp, start = spacing.tvSafeHorizontal, end = spacing.tvSafeHorizontal, bottom = 10.dp)
+                .padding(
+                    top = heroOffset,
+                    start = spacing.tvSafeHorizontal,
+                    end = spacing.tvSafeHorizontal,
+                    bottom = spacing.tvSafeVertical,
+                )
                 .onFocusChanged { onContentFocusChanged(it.hasFocus) },
         ) {
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -319,10 +321,10 @@ private fun MonoLiveBody(
             MonoText(
                 text = stringResource(R.string.live_hold_ok_hint),
                 style = MonoThemeTokens.typography.meta.copy(fontSize = 11.sp, lineHeight = 14.sp),
-                color = colors.onSurfaceMuted.copy(alpha = 0.68f),
+                color = colors.onSurfaceMuted.copy(alpha = 0.72f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.align(Alignment.End).padding(top = 2.dp),
+                modifier = Modifier.align(Alignment.End).padding(top = 4.dp),
             )
         }
         Box(Modifier.fillMaxWidth().padding(top = spacing.tvSafeVertical).graphicsLayer { alpha = topBarAlpha }) {

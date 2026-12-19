@@ -25,6 +25,15 @@ class MonoLiveGridMathTest {
     }
 
     @Test
+    fun `timeline pixels per minute scales cleanly to a 90-minute visible window`() {
+        assertEquals(90, MonoLiveMetrics.VisibleMinutes)
+        assertEquals(216f, MonoLiveMetrics.CategoryRailWidth.value)
+        assertEquals(220f, MonoLiveMetrics.LogoColumnWidth.value)
+        assertEquals(5f, monoPxPerMin(450f, 90), 0.001f)
+        assertEquals(4f, monoPxPerMin(0f, 90), 0.001f)
+    }
+
+    @Test
     fun `guide window aligns to half hour and spans past and future`() {
         val nowMs = 1_700_000_000_000L
         val (start, end) = monoGuideWindow(nowMs, pastHours = 2, futureDays = 3)

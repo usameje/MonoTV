@@ -84,3 +84,24 @@ fun Modifier.videoZoom(
         }
     }
 }
+
+/**
+ * True full-bleed center-crop (`RESIZE_MODE_ZOOM` equivalent) that guarantees zero black
+ * pillarboxes or letterbox edges for any stream aspect ratio inside a clipped container.
+ */
+@Composable
+fun Modifier.videoCenterCrop(
+    aspect: Float?,
+    maxWidth: Dp,
+    maxHeight: Dp,
+): Modifier {
+    if (aspect == null || aspect <= 0f || maxWidth.value <= 0f || maxHeight.value <= 0f) {
+        return fillMaxSize()
+    }
+    val containerAspect = maxWidth.value / maxHeight.value
+    return if (aspect >= containerAspect) {
+        requiredWidth((maxHeight.value * aspect).dp).requiredHeight(maxHeight)
+    } else {
+        requiredWidth(maxWidth).requiredHeight((maxWidth.value / aspect).dp)
+    }
+}

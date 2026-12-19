@@ -89,11 +89,11 @@ internal fun MonoLiveOptionsMenu(
             onClick = { onDismiss(); onWatchChannel() },
             modifier = Modifier.focusRequester(firstFocus),
         )
-        if (canCatchupProg && programme != null) {
+        if (canCatchupProg) {
             MonoMenuItem(
                 text = stringResource(R.string.content_epg_watch_start),
                 icon = OwnTVIcon.REWIND,
-                onClick = { onDismiss(); onWatchFromStart(programme) },
+                onClick = { onDismiss(); onWatchFromStart(programme!!) },
             )
         }
         MonoMenuItem(

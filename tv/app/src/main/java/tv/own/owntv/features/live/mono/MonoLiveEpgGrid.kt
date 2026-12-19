@@ -111,7 +111,6 @@ internal fun MonoLiveEpgGrid(
     val density = LocalDensity.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val scope = rememberCoroutineScope()
-    val ppm = with(density) { MonoLiveMetrics.PxPerMin.toPx() }
     val readScrollPx = remember(scrollPx) { { scrollPx } }
     var stepTarget by remember { mutableStateOf<Int?>(null) }
     var stepJob by remember { mutableStateOf<Job?>(null) }
@@ -131,6 +130,7 @@ internal fun MonoLiveEpgGrid(
     BoxWithConstraints(modifier.fillMaxHeight()) {
         val timelineW = (maxWidth - MonoLiveMetrics.LogoColumnWidth - 4.dp).coerceAtLeast(200.dp)
         val timelinePx = with(density) { timelineW.roundToPx() }
+        val ppm = monoPxPerMin(timelinePx.toFloat())
         LaunchedEffect(timelinePx) { onTimelineWidthPx(timelinePx) }
 
         Column(Modifier.fillMaxSize()) {
@@ -139,6 +139,7 @@ internal fun MonoLiveEpgGrid(
                 windowStart = windowStart,
                 windowEnd = windowEnd,
                 nowMs = nowMs,
+                ppm = ppm,
                 scrollPx = readScrollPx,
                 rtl = rtl,
             )
@@ -197,6 +198,7 @@ internal fun MonoLiveEpgGrid(
                                     windowStart = windowStart,
                                     windowEnd = windowEnd,
                                     nowMs = nowMs,
+                                    ppm = ppm,
                                     scrollPx = readScrollPx,
                                     focusRequester = rowFocus(index),
                                     isFocusedRow = gridHasFocus && index == focusedRow,
@@ -244,6 +246,7 @@ private fun MonoEpgHeaderStrip(
     windowStart: Long,
     windowEnd: Long,
     nowMs: Long,
+    ppm: Float,
     scrollPx: () -> Int,
     rtl: Boolean,
 ) {
@@ -271,6 +274,7 @@ private fun MonoEpgHeaderStrip(
             windowStart = windowStart,
             windowEnd = windowEnd,
             nowMs = nowMs,
+            ppm = ppm,
             scrollPx = scrollPx,
             rtl = rtl,
             modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -283,6 +287,7 @@ private fun MonoTimeRuler(
     windowStart: Long,
     windowEnd: Long,
     nowMs: Long,
+    ppm: Float,
     scrollPx: () -> Int,
     rtl: Boolean,
     modifier: Modifier = Modifier,
@@ -329,7 +334,6 @@ private fun MonoTimeRuler(
         },
     ) { measurables, constraints ->
         val scroll = scrollPx()
-        val ppm = MonoLiveMetrics.PxPerMin.toPx()
         val placeables = measurables.map { it.measure(Constraints()) }
         layout(constraints.maxWidth, constraints.maxHeight) {
             placeables.forEachIndexed { i, pl ->

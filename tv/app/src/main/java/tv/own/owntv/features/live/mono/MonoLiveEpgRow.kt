@@ -72,6 +72,7 @@ internal fun MonoLiveEpgRow(
     windowStart: Long,
     windowEnd: Long,
     nowMs: Long,
+    ppm: Float,
     scrollPx: () -> Int,
     focusRequester: FocusRequester,
     isFocusedRow: Boolean,
@@ -162,6 +163,7 @@ internal fun MonoLiveEpgRow(
                 windowStart = windowStart,
                 windowEnd = windowEnd,
                 nowMs = nowMs,
+                ppm = ppm,
                 focusTime = if (expanded) cursorMs else null,
                 focusedDetail = focusedDetail,
                 catchupIds = catchupIds,
@@ -214,53 +216,50 @@ private fun MonoChannelLogoCell(
     val bg = if (focused) colors.focusFill else colors.surface
     val fg = if (focused) colors.onFocus else colors.onBackground
     val heartTint = if (focused) colors.onFocus else colors.accent
-    Box(
+    val logoSize = if (focused) 44.dp else 36.dp
+    val logoHeight = if (focused) 38.dp else 30.dp
+    Row(
         Modifier
             .width(MonoLiveMetrics.LogoColumnWidth)
             .fillMaxHeight()
             .clip(shape)
             .background(bg)
-            .padding(horizontal = 6.dp, vertical = 5.dp),
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(
-            modifier = Modifier.align(Alignment.Center),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ChannelLogoTile(
+            logoUrl = channel.displayLogoUrl,
+            modifier = Modifier.size(logoSize, logoHeight),
+            fill = Color.Transparent,
+            surface = bg,
         ) {
-            ChannelLogoTile(
-                logoUrl = channel.displayLogoUrl,
-                modifier = Modifier.size(if (focused) 66.dp else 62.dp, if (focused) 38.dp else 32.dp),
-                fill = Color.Transparent,
-                surface = bg,
-            ) {
-                MonoText(
-                    text = cleanName,
-                    style = MonoThemeTokens.typography.meta.copy(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold),
-                    color = fg,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Content,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            if (focused) {
-                MonoText(
-                    text = cleanName,
-                    style = MonoThemeTokens.typography.meta.copy(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold),
-                    color = fg,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Content,
-                    textAlign = TextAlign.Center,
-                )
-            }
+            OwnTVIcon(
+                icon = OwnTVIcon.LIVE_TV,
+                tint = if (focused) colors.onFocusMuted else colors.onSurfaceMuted,
+                modifier = Modifier.size(18.dp),
+            )
         }
+        MonoText(
+            text = cleanName,
+            style = MonoThemeTokens.typography.cardTitle.copy(
+                fontSize = 13.sp,
+                lineHeight = 17.sp,
+                fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Medium,
+            ),
+            color = fg,
+            maxLines = if (focused) 2 else 1,
+            overflow = TextOverflow.Ellipsis,
+            textDirection = TextDirection.Content,
+            textAlign = TextAlign.Start,
+            modifier = Modifier.weight(1f),
+        )
         if (isFavorite) {
             OwnTVIcon(
                 icon = OwnTVIcon.FAVORITE,
                 tint = heartTint,
                 filled = true,
-                modifier = Modifier.align(Alignment.TopEnd).size(10.dp),
+                modifier = Modifier.size(if (focused) 12.dp else 11.dp),
             )
         }
     }

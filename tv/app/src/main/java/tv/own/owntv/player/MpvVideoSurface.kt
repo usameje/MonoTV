@@ -175,6 +175,7 @@ fun ExoPreviewSurface(
      * quarter-screen tile and a bad one for full screen — hence a parameter rather than a change.
      */
     useTextureView: Boolean = false,
+    centerCrop: Boolean = false,
 ) {
     // Only the full-screen live player passes autoFrameRate = true — the in-pane preview must never
     // reconfigure the display while the user is just scrolling the channel list.
@@ -191,7 +192,11 @@ fun ExoPreviewSurface(
         // which drops this SurfaceView and builds a new one. Some hardware decoders only ever accept one
         // 4K codec per Surface — see LivePreviewEngine.recreateSurface.
         val surfaceGeneration by engine.surfaceGeneration.collectAsStateWithLifecycle()
-        val viewModifier = Modifier.videoZoom(zoom, aspect, videoSize, maxWidth, maxHeight)
+        val viewModifier = if (centerCrop) {
+            Modifier.videoCenterCrop(aspect, maxWidth, maxHeight)
+        } else {
+            Modifier.videoZoom(zoom, aspect, videoSize, maxWidth, maxHeight)
+        }
         key(surfaceGeneration) {
             if (useTextureView) {
                 AndroidView(
