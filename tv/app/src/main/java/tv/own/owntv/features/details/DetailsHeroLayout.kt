@@ -86,7 +86,6 @@ internal fun DetailsHeroSection(
             .scrollToTopOnHeroFocus(listState, scope),
     ) {
         DetailsHeaderTitle(title = title, logoUrl = logoUrl, compact = compactLogo)
-        Spacer(Modifier.height(spacing.sm))
         // Same order as every hero: rating badge and facts under the title, then the overview, then buttons.
         HeroFacts(
             rating = positiveRatingOrNull(rating),
@@ -94,7 +93,7 @@ internal fun DetailsHeroSection(
             facts = genres.take(2) + listOfNotNull(runtimeOrSeasons, year),
         )
         if (!plot.isNullOrBlank()) {
-            Spacer(Modifier.height(spacing.sm))
+            Spacer(Modifier.height(spacing.heroFactsToOverview))
             DetailsSynopsis(plot = plot, maxLines = plotMaxLines, onMore = onMoreText, modifier = Modifier.fillMaxWidth(0.55f))
         }
         Spacer(Modifier.weight(1f))

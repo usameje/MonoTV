@@ -60,7 +60,7 @@ import tv.own.owntv.ui.shared.search.searchResultKey
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-private val PREVIEW_HEIGHT = 160.dp
+private val PREVIEW_HEIGHT = 176.dp
 private val PREVIEW_POSTER_WIDTH = 70.dp
 private val PREVIEW_POSTER_HEIGHT = 104.dp
 private val PREVIEW_LOGO_WIDTH = 104.dp
@@ -398,13 +398,12 @@ private fun PreviewTextColumn(model: SearchPreviewModel, modifier: Modifier = Mo
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Spacer(Modifier.height(2.dp))
         PreviewMetaRow(model)
         if (model.progress != null) {
             Spacer(Modifier.height(4.dp))
             PreviewProgressTrack(model.progress, colors.surfaceVariant, colors.accent)
         }
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(MonoThemeTokens.spacing.heroFactsToOverview))
         MonoText(
             text = model.synopsis.orEmpty(),
             style = typography.body,

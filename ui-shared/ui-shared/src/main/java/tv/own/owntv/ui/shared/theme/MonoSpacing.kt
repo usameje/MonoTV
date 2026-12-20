@@ -20,6 +20,13 @@ data class MonoSpacing(
     val xxl: Dp = 32.dp,
     /** From the end of one content row to the next row's title, on every page. */
     val rowGap: Dp = 24.dp,
+    /** The hero's vertical rhythm: title to rating row, rating to facts, facts to overview, overview to buttons. */
+    val heroTitleToRating: Dp = 12.dp,
+    val heroRatingToFacts: Dp = 8.dp,
+    val heroFactsToOverview: Dp = 12.dp,
+    val heroOverviewToButtons: Dp = 20.dp,
+    /** The least room between the top bar's lower edge and a hero's first line. */
+    val heroBarGap: Dp = 24.dp,
     val tvSafeHorizontal: Dp = 48.dp,
     val tvSafeVertical: Dp = 27.dp,
     val mobileMargin: Dp = 16.dp,

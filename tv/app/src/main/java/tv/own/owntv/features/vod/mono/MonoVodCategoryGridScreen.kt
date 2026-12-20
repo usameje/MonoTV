@@ -406,11 +406,10 @@ private fun MonoVodGridFacts(info: MonoVodHeroInfo) {
     val colors = MonoThemeTokens.colors
     Spacer(Modifier.height(MonoThemeTokens.spacing.xs))
     MonoVodGridTitle(info)
-    Spacer(Modifier.height(4.dp))
     HeroFacts(info.rating, info.ratingSource, info.details, ageRating = info.ageRating)
     val plot = info.overview?.trim()?.takeIf { it.isNotEmpty() }
     if (plot != null) {
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(MonoThemeTokens.spacing.heroFactsToOverview))
         MonoText(
             text = plot,
             style = MonoThemeTokens.typography.body,

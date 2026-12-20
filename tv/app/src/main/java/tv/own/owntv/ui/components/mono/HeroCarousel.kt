@@ -197,17 +197,14 @@ fun HeroCarousel(
             }
         }
         if (pages.size > 1) {
-            // Level with the middle of the buttons, at the far end.
-            val buttonHeight = with(LocalDensity.current) {
-                MonoThemeTokens.typography.button.lineHeight.toDp()
-            } + spacing.sm * 2
+            // Under the buttons, at the text's start edge.
             BrowseFade(
                 state,
                 Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = spacing.tvSafeHorizontal, bottom = layout.buttonsBottom(mode).dp),
+                    .align(Alignment.BottomStart)
+                    .padding(start = spacing.tvSafeHorizontal, bottom = (layout.buttonsBottom(mode).dp - HERO_DOTS_BLOCK)),
             ) {
-                Box(Modifier.height(buttonHeight), contentAlignment = Alignment.Center) { Dots(pages.size, slide) }
+                Box(Modifier.height(6.dp), contentAlignment = Alignment.CenterStart) { Dots(pages.size, slide) }
             }
         }
     }
@@ -257,14 +254,14 @@ private fun ButtonBlock(
             Modifier
                 .width(buttonWidth)
                 .then(toBar)
-                .then(if (mode == HeroMode.Expanded) toDetails else toRow)
+                .then(toDetails)
                 .then(Modifier.focusRequester(state.play))
                 .then(turnsSlides),
             primary = true,
             leadingIcon = { HeroPlayOutlineIcon(it) },
             alignStart = true,
         )
-        if (mode == HeroMode.Expanded) {
+        run {
             PillButton(
                 detailsLabel,
                 onDetails,

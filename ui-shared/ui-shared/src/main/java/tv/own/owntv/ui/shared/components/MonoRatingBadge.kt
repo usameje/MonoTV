@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -28,14 +27,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import java.util.Locale
 import tv.own.owntv.ui.shared.R
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoFormFactor
 import tv.own.owntv.ui.shared.theme.MonoTheme
-import tv.own.owntv.ui.shared.theme.MonoThemeId
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import androidx.compose.ui.platform.LocalLayoutDirection
 
@@ -84,18 +81,18 @@ fun MonoRatingBadge(
         RatingSource.TMDB -> "TMDB"
         RatingSource.PROVIDER -> providerLabel
     }
-    // About the height of a capital letter, so the gauge sits on the baseline like the score.
-    val gauge = with(LocalDensity.current) { (meta.fontSize.toDp() * 0.78f).coerceAtLeast(11.dp) }
+    // 1.2 times the height of a capital letter; the three parts share one centre line.
+    val gauge = with(LocalDensity.current) { (meta.fontSize.toDp() * 0.72f * 1.2f).coerceAtLeast(12.dp) }
     Row(
         modifier
             .background(colors.onBackground.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
-            .padding(horizontal = 7.dp, vertical = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        RatingGauge(valid.toFloat() / 10f, tone, colors.onBackground.copy(alpha = 0.20f), gauge, Modifier.alignBy { it.measuredHeight })
+        RatingGauge(valid.toFloat() / 10f, tone, colors.onBackground.copy(alpha = 0.20f), gauge)
         MonoText(
             text = score,
-            modifier = Modifier.alignByBaseline(),
             style = bold,
             color = ink,
             maxLines = 1,
@@ -103,7 +100,6 @@ fun MonoRatingBadge(
         )
         MonoText(
             text = label,
-            modifier = Modifier.alignByBaseline(),
             style = meta.copy(fontSize = meta.fontSize * 0.85f),
             color = colors.onSurfaceMuted,
             maxLines = 1,
@@ -114,10 +110,10 @@ fun MonoRatingBadge(
 
 /** A score gauge: a full track, and the arc from 12 o'clock filled to the score (mirrored in RTL). */
 @Composable
-private fun RatingGauge(fraction: Float, tone: Color, track: Color, diameter: Dp, modifier: Modifier) {
+private fun RatingGauge(fraction: Float, tone: Color, track: Color, diameter: Dp) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Canvas(modifier.size(diameter)) {
-        val stroke = Stroke(width = minOf(3.dp.toPx(), size.minDimension * 0.32f), cap = StrokeCap.Butt)
+    Canvas(Modifier.size(diameter)) {
+        val stroke = Stroke(width = minOf(2.dp.toPx(), size.minDimension * 0.32f), cap = StrokeCap.Butt)
         val inset = stroke.width / 2f
         val arc = Size(size.width - stroke.width, size.height - stroke.width)
         drawArc(track, 0f, 360f, false, Offset(inset, inset), arc, style = stroke)
@@ -126,8 +122,9 @@ private fun RatingGauge(fraction: Float, tone: Color, track: Color, diameter: Dp
     }
 }
 
+
 @Composable
-private fun PreviewPanel(backdrop: Color, rtl: Boolean = false) {
+private fun BandsPanel(backdrop: Color, rtl: Boolean) {
     val direction = if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     CompositionLocalProvider(LocalLayoutDirection provides direction) {
         Column(Modifier.background(backdrop).padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -139,29 +136,28 @@ private fun PreviewPanel(backdrop: Color, rtl: Boolean = false) {
                         MonoRatingBadge(score, source, size = RatingBadgeSize.CARD)
                     }
                 }
-            HeroFacts(8.9, RatingSource.IMDB, if (rtl) listOf("دراما", "ساعة ونصف", "٢٠٢٥") else listOf("Drama", "1h 52m", "2025"), ageRating = "16")
         }
     }
 }
 
-@Preview(widthDp = 360, heightDp = 420)
+@Preview(widthDp = 420, heightDp = 400)
 @Composable
 private fun MonoRatingBadgeDarkPreview() {
-    MonoTheme(MonoFormFactor.TV, MonoThemeId.MIDNIGHT, darkTheme = true) {
-        Column {
-            PreviewPanel(Color(0xFF14181B))
-            PreviewPanel(Color(0xFF14181B), rtl = true)
+    MonoTheme(MonoFormFactor.TV, darkTheme = true) {
+        Row {
+            BandsPanel(Color(0xFF14181B), rtl = false)
+            BandsPanel(Color(0xFF14181B), rtl = true)
         }
     }
 }
 
-@Preview(widthDp = 360, heightDp = 420)
+@Preview(widthDp = 420, heightDp = 400)
 @Composable
 private fun MonoRatingBadgeLightPreview() {
-    MonoTheme(MonoFormFactor.TV, MonoThemeId.MIDNIGHT, darkTheme = false) {
-        Column {
-            PreviewPanel(Color(0xFFF1EFE8))
-            PreviewPanel(Color(0xFFF1EFE8), rtl = true)
+    MonoTheme(MonoFormFactor.TV, darkTheme = false) {
+        Row {
+            BandsPanel(Color(0xFFF1EFE8), rtl = false)
+            BandsPanel(Color(0xFFF1EFE8), rtl = true)
         }
     }
 }

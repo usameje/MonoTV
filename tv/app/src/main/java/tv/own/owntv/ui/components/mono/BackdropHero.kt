@@ -335,7 +335,6 @@ private fun HeroText(
             logoMaxHeight = logoMaxHeight,
             onLogoError = { logoFailed = true },
         )
-        Spacer(Modifier.height(spacing.sm))
         HeroFacts(
             rating = positiveRatingOrNull(content.rating),
             ratingSource = content.ratingSource,
@@ -343,7 +342,7 @@ private fun HeroText(
             ageRating = content.ageRating?.takeIf { it.isNotBlank() },
         )
         if (synopsisLines > 0) {
-            Spacer(Modifier.height(spacing.md))
+            Spacer(Modifier.height(spacing.heroFactsToOverview))
             MonoText(
                 synopsis,
                 modifier = Modifier.fillMaxWidth(),
