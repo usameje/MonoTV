@@ -65,11 +65,13 @@ private fun <T : Any> BrowsePickers(context: MonoBrowseContext<T>) {
     if (dialogs.pickerOpen) {
         val level by model.nav.level.collectAsStateWithLifecycle()
         val counts by model.categoryCounts.collectAsStateWithLifecycle()
+        val allCount by model.allCount.collectAsStateWithLifecycle()
         MonoVodCategoryPicker(
             railItems = context.railItems,
             selectedKey = (level as? MonoBrowseLevel.Grid)?.key ?: context.selectedKey,
             allLabelRes = model.allLabelRes,
             categoryCounts = counts,
+            allCount = allCount,
             onSelect = context::pickCategory,
             onLongPress = { item -> if (item.canBeManaged) dialogs.contextCategory = item },
             onDismiss = { dialogs.pickerOpen = false },

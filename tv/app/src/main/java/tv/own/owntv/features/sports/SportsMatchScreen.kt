@@ -596,7 +596,7 @@ private fun FilterChips(filter: WatchFilter, onOpen: () -> Unit) {
         SportsChip(if (filter.countries.isEmpty()) stringResource(R.string.sports_any_country) else filter.countries.joinToString(", "), on = filter.countries.isNotEmpty(), icon = OwnTVIcon.NETWORK, onClick = onOpen)
         if (filter.minQuality != tv.own.owntv.core.sports.MinQuality.ANY) SportsChip(qualityLabel(filter.minQuality), on = true, icon = OwnTVIcon.VIDEO, onClick = onOpen)
         // The panel itself (its filter icon is the SORT glyph).
-        SportsChip(stringResource(R.string.sports_filter_title), on = false, icon = OwnTVIcon.SORT, onClick = onOpen)
+        SportsChip(stringResource(R.string.sports_filter_title), on = false, icon = OwnTVIcon.FILTER, onClick = onOpen)
     }
 }
 
