@@ -65,7 +65,7 @@ fun MonoText(
             color = color,
             textAlign = textAlign,
             textDirection = resolvedDirection,
-            lineHeightStyle = DescenderRoom,
+            lineHeightStyle = style.lineHeightStyle ?: DescenderRoom,
         ),
     )
     BasicText(

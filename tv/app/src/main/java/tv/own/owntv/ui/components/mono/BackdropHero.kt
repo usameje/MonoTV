@@ -71,7 +71,9 @@ import coil3.request.crossfade
 import coil3.size.Precision
 import kotlinx.coroutines.flow.first
 import tv.own.owntv.R
+import tv.own.owntv.ui.shared.components.AgeRatingBox
 import tv.own.owntv.ui.shared.components.HeroFacts
+import tv.own.owntv.ui.shared.components.ratingLineHeight
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 import tv.own.owntv.ui.shared.text.MonoText
@@ -228,6 +230,8 @@ internal fun BackdropHero(
     }
     BoxWithConstraints(modifier.fillMaxSize().background(colors.background)) {
         val textWidth = heroTextWidth(maxWidth)
+        val pageWidth = maxWidth
+        val pageHeight = maxHeight
         val rowTop = layout.rowTop(mode).dp
         trailer { trailerVisible = it }
         StillBackdropLayers(
@@ -255,7 +259,9 @@ internal fun BackdropHero(
                 content = transition.words,
                 mode = mode,
                 overviewLines = layout.overviewLines(mode),
-                logoMaxWidth = textWidth * 0.75f,
+                logoMaxWidth = pageWidth * HERO_LOGO_WIDTH_FRACTION,
+                logoMaxHeight = pageHeight * (HERO_HEIGHT_FRACTION * HERO_LOGO_HEIGHT_FRACTION),
+                ageRatingInFacts = browsing,
                 progress = transition.words.progress.takeIf { showProgress },
                 modifier = Modifier.fillMaxWidth().then(fading),
             )
@@ -269,6 +275,19 @@ internal fun BackdropHero(
                 Spacer(Modifier.height(spacing.heroOverviewToButtons))
                 actions()
             }
+        }
+        // Prime style: in states 1 and 2 the age rating sits at the hero's lower end corner, on the dots' centre line.
+        val ageAlpha by animateFloatAsState(if (browsing) 0f else 1f, ownTvTween(STATE_MS))
+        val age = transition.words.ageRating?.trim()?.takeIf { it.isNotEmpty() }
+        if (age != null) {
+            val boxHeight = ratingLineHeight()
+            AgeRatingBox(
+                age,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = spacing.tvSafeHorizontal, bottom = layout.dotsBottom.dp + HERO_DOTS_SIZE / 2 - boxHeight / 2)
+                    .graphicsLayer { alpha = ageAlpha * transition.wordsAlpha.value },
+            )
         }
         footer(transition.words)
     }
@@ -334,6 +353,8 @@ private fun HeroText(
     mode: HeroMode,
     overviewLines: Int,
     logoMaxWidth: Dp,
+    logoMaxHeight: Dp,
+    ageRatingInFacts: Boolean,
     progress: Float?,
     modifier: Modifier,
 ) {
@@ -341,8 +362,6 @@ private fun HeroText(
     val spacing = MonoThemeTokens.spacing
     val typography = MonoThemeTokens.typography
     var logoFailed by remember(content.logo) { mutableStateOf(false) }
-    // The title or logo is one line high in every state.
-    val logoMaxHeight = with(LocalDensity.current) { typography.title.lineHeight.toDp() }
     // Collapse whitespace/newlines so MonoText's FSI/PDI isolate covers the whole synopsis.
     val synopsis = remember(content.description) { collapseWhitespace(content.description) }
     val showOverview = mode != HeroMode.Compact && overviewLines > 0 && synopsis.isNotBlank()
@@ -353,7 +372,7 @@ private fun HeroText(
         HeroHeading(
             title = content.title,
             logo = content.logo.takeUnless { logoFailed },
-            titleLines = 1,
+            titleLines = HERO_TITLE_MAX_LINES,
             logoMaxWidth = logoMaxWidth,
             logoMaxHeight = logoMaxHeight,
             onLogoError = { logoFailed = true },
@@ -362,7 +381,7 @@ private fun HeroText(
             rating = positiveRatingOrNull(content.rating),
             ratingSource = content.ratingSource,
             facts = content.details + listOfNotNull(content.year),
-            ageRating = content.ageRating?.takeIf { it.isNotBlank() },
+            ageRating = content.ageRating?.takeIf { it.isNotBlank() && ageRatingInFacts },
         )
         AnimatedVisibility(
             visible = showOverview,
@@ -422,7 +441,10 @@ private fun HeroHeading(
         MonoText(
             title,
             modifier = Modifier.fillMaxWidth(),
-            style = typography.title,
+            style = typography.title.copy(
+                fontSize = typography.title.fontSize * HERO_TITLE_SCALE,
+                lineHeight = typography.title.lineHeight * HERO_TITLE_SCALE,
+            ),
             maxLines = titleLines,
             overflow = TextOverflow.Ellipsis,
         )

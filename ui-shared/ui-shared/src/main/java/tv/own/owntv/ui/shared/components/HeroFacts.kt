@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,7 +59,7 @@ fun HeroFacts(
             Spacer(Modifier.height(spacing.heroRatingToFacts))
         }
         Row(
-            modifier = Modifier.heightIn(min = ratingLineHeight()),
+            modifier = Modifier.heightIn(min = ratingLineHeight()).testTag("facts_line"),
             horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -66,7 +67,8 @@ fun HeroFacts(
                 if (index > 0) MonoText("·", style = style, color = ink, maxLines = 1)
                 MonoText(
                     text = fact.westernDigits(),
-                    modifier = if (index == shown.lastIndex && age == null) Modifier.weight(1f, fill = false) else Modifier,
+                    modifier = (if (index == shown.lastIndex && age == null) Modifier.weight(1f, fill = false) else Modifier)
+                        .testTag("fact_$index"),
                     style = style,
                     color = ink,
                     maxLines = 1,
@@ -87,9 +89,10 @@ fun HeroFacts(
  * the same padding at both ends, the text centred in it both ways.
  */
 @Composable
-private fun AgeRatingBox(text: String, ink: Color) {
+fun AgeRatingBox(text: String, ink: Color = MonoThemeTokens.colors.onSurfaceMuted, modifier: Modifier = Modifier) {
     Box(
-        modifier = Modifier
+        modifier = modifier
+            .testTag("age_box")
             .height(ratingLineHeight())
             .background(MonoThemeTokens.colors.onBackground.copy(alpha = 0.16f), RoundedCornerShape(4.dp))
             .padding(horizontal = 6.dp),
@@ -97,6 +100,7 @@ private fun AgeRatingBox(text: String, ink: Color) {
     ) {
         MonoText(
             text = text.westernDigits(),
+            modifier = Modifier.testTag("age_text"),
             style = MonoThemeTokens.typography.meta.centeredInLine().copy(fontWeight = FontWeight.Bold),
             color = ink,
             maxLines = 1,

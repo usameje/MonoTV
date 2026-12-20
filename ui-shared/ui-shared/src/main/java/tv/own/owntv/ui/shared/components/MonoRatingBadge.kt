@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.PlatformTextStyle
@@ -84,8 +85,8 @@ fun MonoRatingBadge(
     val ink = scoreColor ?: colors.onBackground
     if (size == RatingBadgeSize.CARD) {
         Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Canvas(Modifier.size(6.dp)) { drawCircle(tone) }
-            MonoText(score, style = bold, color = ink, maxLines = 1, textDirection = TextDirection.Ltr)
+            Canvas(Modifier.size(6.dp).testTag("rating_dot")) { drawCircle(tone) }
+            MonoText(score, modifier = Modifier.testTag("rating_score"), style = bold, color = ink, maxLines = 1, textDirection = TextDirection.Ltr)
         }
         return
     }
@@ -109,6 +110,7 @@ fun MonoRatingBadge(
         RatingGauge(valid.toFloat() / 10f, tone, colors.onBackground.copy(alpha = 0.20f), gauge)
         MonoText(
             text = score,
+            modifier = Modifier.testTag("rating_score"),
             style = bold,
             color = ink,
             maxLines = 1,
@@ -116,6 +118,7 @@ fun MonoRatingBadge(
         )
         MonoText(
             text = label,
+            modifier = Modifier.testTag("rating_source"),
             style = meta.copy(fontSize = meta.fontSize * 0.85f),
             color = colors.onSurfaceMuted,
             maxLines = 1,
@@ -128,7 +131,7 @@ fun MonoRatingBadge(
 @Composable
 private fun RatingGauge(fraction: Float, tone: Color, track: Color, diameter: Dp) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Canvas(Modifier.size(diameter)) {
+    Canvas(Modifier.size(diameter).testTag("rating_ring")) {
         val stroke = Stroke(width = minOf(2.dp.toPx(), size.minDimension * 0.32f), cap = StrokeCap.Butt)
         val inset = stroke.width / 2f
         val arc = Size(size.width - stroke.width, size.height - stroke.width)

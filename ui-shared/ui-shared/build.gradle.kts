@@ -23,6 +23,8 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // The badge screenshot tests render with the app's real fonts.
+        unitTests.isIncludeAndroidResources = true
     }
 
     compileOptions {
@@ -48,5 +50,9 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
     testImplementation(libs.org.json)
 }
