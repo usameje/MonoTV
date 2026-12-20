@@ -1364,12 +1364,12 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND (:itemId IS NULL OR s.id = :itemId)
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND (:searchKey = '' OR m.nameKey LIKE '%' || :searchKey || '%')
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND (:searchKey = '' OR m.nameKey LIKE '%' || :searchKey || '%') ORDER BY h.watchedAt DESC
-8	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND (:searchKey = '' OR nameKey LIKE '%' || :searchKey || '%')
+4	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND (:searchKey = '' OR nameKey LIKE '%' || :searchKey || '%')
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND (:searchKey = '' OR s.nameKey LIKE '%' || :searchKey || '%')
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND (:searchKey = '' OR s.nameKey LIKE '%' || :searchKey || '%') ORDER BY h.watchedAt DESC
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND (:tmdbId IS NULL OR COALESCE(
-2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND c.profileId = :profileId AND c.mediaType = 'MOVIE' AND c.contextKey = :contextKey
-2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND c.profileId = :profileId AND c.mediaType = 'SERIES' AND c.contextKey = :contextKey
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND c.profileId = :profileId AND c.mediaType = 'MOVIE' AND c.contextKey = :contextKey
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND c.profileId = :profileId AND c.mediaType = 'SERIES' AND c.contextKey = :contextKey
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND mm.tmdbId IS NOT NULL ORDER BY mm.updatedAt DESC LIMIT 1),
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND mm.tmdbId IS NOT NULL ORDER BY mm.updatedAt DESC LIMIT 1), m.providerTmdbId) = :tmdbId)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND mm.tmdbId IS NOT NULL ORDER BY mm.updatedAt DESC LIMIT 1), s.providerTmdbId) = :tmdbId)
@@ -1386,31 +1386,25 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	LEFT JOIN content_order o ON o.itemId = m.id AND o.profileId = :profileId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	LEFT JOIN content_order o ON o.itemId = s.id AND o.profileId = :profileId
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	LIMIT :limit
-14	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	ORDER BY
+8	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	ORDER BY
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	ORDER BY CASE WHEN o.position IS NULL THEN 1 ELSE 0 END, o.position, f.addedAt DESC
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	ORDER BY c.updatedAt DESC LIMIT 1) AS tmdbRating,
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	ORDER BY m.id LIMIT :limit
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	ORDER BY s.id LIMIT :limit
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT * FROM movies WHERE categoryId = :categoryId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT * FROM movies WHERE categoryId = :categoryId AND effective_rating_x10 >= :minimum
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT * FROM movies WHERE sourceId IN (:sourceIds)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT * FROM movies WHERE sourceId IN (:sourceIds) AND effective_rating_x10 >= :minimum
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT * FROM movies m INNER JOIN custom_category_members c ON c.itemId = m.id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT * FROM movies m WHERE m.sourceId IN (:sourceIds) AND
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT * FROM series WHERE categoryId = :categoryId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT * FROM series WHERE categoryId = :categoryId AND effective_rating_x10 >= :minimum
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT * FROM series WHERE sourceId IN (:sourceIds)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT * FROM series WHERE sourceId IN (:sourceIds) AND effective_rating_x10 >= :minimum
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT * FROM series s INNER JOIN custom_category_members c ON c.itemId = s.id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT * FROM series s WHERE s.sourceId IN (:sourceIds) AND
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT COUNT(*) FROM movies WHERE sourceId = :sourceId AND effective_rating_x10 >= :minimum
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT COUNT(*) FROM series WHERE sourceId = :sourceId AND effective_rating_x10 >= :minimum
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT m.* FROM movies m INNER JOIN custom_category_members c ON c.itemId = m.id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT m.* FROM movies m INNER JOIN favorites f ON f.itemId = m.id AND f.mediaType = 'MOVIE'
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT m.* FROM movies m INNER JOIN watch_history h ON h.itemId = m.id AND h.mediaType = 'MOVIE'
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT m.id, m.rating AS providerRating,
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT mapped.id AS itemId, mapped.providerRating AS providerRating,
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT s.* FROM series s INNER JOIN custom_category_members c ON c.itemId = s.id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT s.* FROM series s INNER JOIN favorites f ON f.itemId = s.id AND f.mediaType = 'SERIES'
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT s.* FROM series s INNER JOIN watch_history h ON h.itemId = s.id AND h.mediaType = 'SERIES'
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT s.id, s.rating AS providerRating,
@@ -1420,9 +1414,7 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	WHERE f.profileId = :profileId AND s.sourceId IN (:sourceIds) AND s.effective_rating_x10 >= :minimum
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	WHERE h.profileId = :profileId AND m.sourceId IN (:sourceIds) AND m.effective_rating_x10 >= :minimum
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	WHERE h.profileId = :profileId AND s.sourceId IN (:sourceIds) AND s.effective_rating_x10 >= :minimum
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	WHERE m.sourceId IN (:sourceIds) AND (:searchKey = '' OR m.nameKey LIKE '%' || :searchKey || '%')
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	WHERE m.sourceId IN (:sourceIds) AND m.effective_rating_x10 >= :minimum
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	WHERE s.sourceId IN (:sourceIds) AND (:searchKey = '' OR s.nameKey LIKE '%' || :searchKey || '%')
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	WHERE s.sourceId IN (:sourceIds) AND s.effective_rating_x10 >= :minimum
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	WITH mapped AS (
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	imdbRatingX10
@@ -1444,9 +1436,6 @@
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	(SELECT x.tmdbId FROM media_external_ids x WHERE x.sourceId = s.sourceId AND x.contentType = 'SERIES'
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	(m.rating_source = 'IMDB' AND (SELECT r.votes FROM imdb_ratings r WHERE r.imdbId = COALESCE(
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	(s.rating_source = 'IMDB' AND (SELECT r.votes FROM imdb_ratings r WHERE r.imdbId = COALESCE(
-2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	,
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	:minImdbVotes
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	:minTmdbVotes
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	AND c.voteCount IS NOT NULL ORDER BY c.updatedAt DESC LIMIT 1) >= :minTmdbVotes))
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	AND mm.tmdbId IS NOT NULL ORDER BY mm.updatedAt DESC LIMIT 1), m.providerTmdbId)
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	AND mm.tmdbId IS NOT NULL ORDER BY mm.updatedAt DESC LIMIT 1), s.providerTmdbId)
@@ -1455,23 +1444,14 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	OR (m.rating_source = 'TMDB' AND (SELECT c.voteCount FROM metadata_cache c WHERE c.type = 'movie' AND c.tmdbId = COALESCE(
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	OR (s.rating_source = 'TMDB' AND (SELECT c.voteCount FROM metadata_cache c WHERE c.type = 'tv' AND c.tmdbId = COALESCE(
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	ORDER BY c.updatedAt DESC LIMIT 1))) >= :minImdbVotes)
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	SELECT $alias.* FROM $table $alias WHERE $scope AND $floor ORDER BY $orderBy
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	UPDATE movies SET effective_rating_x10 = :ratingX10, rating_source = :source
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	UPDATE series SET effective_rating_x10 = :ratingX10, rating_source = :source
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	WHERE id = :itemId AND (effective_rating_x10 IS NOT :ratingX10 OR rating_source IS NOT :source)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	effective_rating_x10 DESC, nameKey ASC, id ASC
-2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	m
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	m.categoryId = $categoryId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	m.effective_rating_x10 DESC, m.nameKey ASC, m.id ASC
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	m.effective_rating_x10 IS NOT NULL AND (
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	m.sourceId IN (${sourceIds.joinToString(",")})
-2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	movies
-2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	s
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	s.categoryId = $categoryId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	s.effective_rating_x10 DESC, s.nameKey ASC, s.id ASC
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	s.effective_rating_x10 IS NOT NULL AND (
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	s.sourceId IN (${sourceIds.joinToString(",")})
-2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	series
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	AND startMs > :from - 86400000 AND stopMs > :from AND startMs < :to ORDER BY epgChannelId ASC, startMs ASC
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	AND startMs > :from - 86400000 AND stopMs > :from AND startMs < :to ORDER BY startMs ASC
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	AND stopMs > :from ORDER BY startMs ASC
@@ -1799,6 +1779,25 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	e.seasonNumber AS seasonNumber, e.episodeNumber AS episodeNumber,
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	episodeSeries.remoteId AS seriesRemoteId, episodeSeries.name AS seriesName,
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	p.updatedAt AS at, p.positionMs AS positionMs, p.durationMs AS durationMs
+13	empty	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	\0
+4	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	)
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	,
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	.nameKey LIKE '%' || ? || '%'
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	:minImdbVotes
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	:minTmdbVotes
+2	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	AND
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	INNER JOIN custom_category_members c ON c.itemId = m.id AND c.profileId = ? AND c.mediaType = 'MOVIE' AND c.contextKey = ?
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	INNER JOIN custom_category_members c ON c.itemId = s.id AND c.profileId = ? AND c.mediaType = 'SERIES' AND c.contextKey = ?
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	ORDER BY
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	SELECT m.* FROM movies m
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	SELECT s.* FROM series s
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	WHERE
+3	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	m
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	m.categoryId =
+2	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	m.sourceId IN (
+3	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	s
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	s.categoryId =
+2	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	s.sourceId IN (
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	AND programmeStartMs = :programmeStartMs
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	AND startMs < :stopMs AND stopMs > :startMs ORDER BY startMs ASC
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	AND startMs <= :now AND stopMs > :now ORDER BY startMs ASC

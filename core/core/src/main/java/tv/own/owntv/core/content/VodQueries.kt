@@ -5,11 +5,8 @@ import kotlinx.coroutines.flow.Flow
 import tv.own.owntv.core.database.dao.CustomCategoryDao
 import tv.own.owntv.core.database.dao.MovieDao
 import tv.own.owntv.core.database.dao.SeriesDao
-import tv.own.owntv.core.database.dao.rankedMoviesInCategorySql
-import tv.own.owntv.core.database.dao.rankedMoviesSql
-import tv.own.owntv.core.database.dao.rankedQuery
-import tv.own.owntv.core.database.dao.rankedSeriesInCategorySql
-import tv.own.owntv.core.database.dao.rankedSeriesSql
+import tv.own.owntv.core.database.dao.rankedPaging
+import tv.own.owntv.core.database.dao.rankedPagingInCategory
 import tv.own.owntv.core.database.entity.ContentOrderEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
@@ -49,7 +46,7 @@ fun moviePagingSource(
     return if (query.isBlank()) {
         when (key) {
             LiveKey.All, LiveKey.Catchup -> when {
-                rating -> movieDao.pagingRanked(rankedQuery(rankedMoviesSql(ids)))
+                rating -> movieDao.rankedPaging(ids)
                 dateAdded -> movieDao.pagingAllDateAdded(ids)
                 playlist -> movieDao.pagingAllOriginal(ids)
                 else -> movieDao.pagingAll(ids)
@@ -61,7 +58,7 @@ fun moviePagingSource(
             is LiveKey.Folder -> {
                 val ctxKey = contextKey(key.id).orEmpty()
                 when {
-                    rating -> movieDao.pagingRanked(rankedQuery(rankedMoviesInCategorySql(key.id)))
+                    rating -> movieDao.rankedPagingInCategory(key.id)
                     dateAdded -> movieDao.pagingByCategoryDateAdded(key.id)
                     !hasManualOrder(ctxKey) -> if (playlist) movieDao.pagingByCategory(key.id) else movieDao.pagingByCategoryAlpha(key.id)
                     else -> movieDao.pagingByCategoryManual(key.id, profileId, ctxKey, alpha = !playlist)
@@ -101,7 +98,7 @@ fun seriesPagingSource(
     return if (query.isBlank()) {
         when (key) {
             LiveKey.All, LiveKey.Catchup -> when {
-                rating -> seriesDao.pagingRanked(rankedQuery(rankedSeriesSql(ids)))
+                rating -> seriesDao.rankedPaging(ids)
                 dateAdded -> seriesDao.pagingAllDateAdded(ids)
                 playlist -> seriesDao.pagingAllOriginal(ids)
                 else -> seriesDao.pagingAll(ids)
@@ -113,7 +110,7 @@ fun seriesPagingSource(
             is LiveKey.Folder -> {
                 val ctxKey = contextKey(key.id).orEmpty()
                 when {
-                    rating -> seriesDao.pagingRanked(rankedQuery(rankedSeriesInCategorySql(key.id)))
+                    rating -> seriesDao.rankedPagingInCategory(key.id)
                     dateAdded -> seriesDao.pagingByCategoryDateAdded(key.id)
                     !hasManualOrder(ctxKey) -> if (playlist) seriesDao.pagingByCategory(key.id) else seriesDao.pagingByCategoryAlpha(key.id)
                     else -> seriesDao.pagingByCategoryManual(key.id, profileId, ctxKey, alpha = !playlist)

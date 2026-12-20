@@ -57,6 +57,9 @@ import tv.own.owntv.core.database.dao.FavoriteDao
 import tv.own.owntv.core.database.dao.EffectiveRatingDao
 import tv.own.owntv.core.database.dao.HistoryDao
 import tv.own.owntv.core.database.dao.MovieDao
+import tv.own.owntv.core.database.dao.rankedPaging
+import tv.own.owntv.core.database.dao.rankedPagingCustom
+import tv.own.owntv.core.database.dao.rankedPagingInCategory
 import tv.own.owntv.core.database.dao.ProgressDao
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.SourceDao
@@ -1162,9 +1165,9 @@ class MovieViewModel(
         }
         if (rating && key !is LiveKey.Favorites && key !is LiveKey.History) {
             return when (key) {
-                LiveKey.All, LiveKey.Catchup -> effectiveRatingDao.pagingMoviesByRating(ids, searchKey)
-                is LiveKey.Custom -> effectiveRatingDao.pagingCustomMoviesByRating(c.profileId, key.id, ids, searchKey)
-                is LiveKey.Folder -> effectiveRatingDao.pagingMoviesInCategoryByRating(key.id, searchKey)
+                LiveKey.All, LiveKey.Catchup -> movieDao.rankedPaging(ids, searchKey)
+                is LiveKey.Custom -> movieDao.rankedPagingCustom(c.profileId, key.id, ids, searchKey)
+                is LiveKey.Folder -> movieDao.rankedPagingInCategory(key.id, searchKey)
                 LiveKey.Favorites -> movieDao.pagingFavoritesManual(c.profileId, ContentOrderEntity.FAV_CONTEXT, ids)
                 LiveKey.History -> movieDao.pagingHistory(c.profileId, ids)
             }

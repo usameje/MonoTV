@@ -59,6 +59,9 @@ import tv.own.owntv.core.database.dao.HistoryDao
 import tv.own.owntv.core.database.dao.ProgressDao
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.SeriesDao
+import tv.own.owntv.core.database.dao.rankedPaging
+import tv.own.owntv.core.database.dao.rankedPagingCustom
+import tv.own.owntv.core.database.dao.rankedPagingInCategory
 import tv.own.owntv.core.database.dao.SeriesSortOrderDao
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.dao.resolveExistingProfileId
@@ -1495,9 +1498,9 @@ class SeriesViewModel(
         }
         if (rating && key !is LiveKey.Favorites && key !is LiveKey.History) {
             return when (key) {
-                LiveKey.All, LiveKey.Catchup -> effectiveRatingDao.pagingSeriesByRating(ids, searchKey)
-                is LiveKey.Custom -> effectiveRatingDao.pagingCustomSeriesByRating(c.profileId, key.id, ids, searchKey)
-                is LiveKey.Folder -> effectiveRatingDao.pagingSeriesInCategoryByRating(key.id, searchKey)
+                LiveKey.All, LiveKey.Catchup -> seriesDao.rankedPaging(ids, searchKey)
+                is LiveKey.Custom -> seriesDao.rankedPagingCustom(c.profileId, key.id, ids, searchKey)
+                is LiveKey.Folder -> seriesDao.rankedPagingInCategory(key.id, searchKey)
                 LiveKey.Favorites -> seriesDao.pagingFavoritesManual(c.profileId, ContentOrderEntity.FAV_CONTEXT, ids)
                 LiveKey.History -> seriesDao.pagingHistory(c.profileId, ids)
             }

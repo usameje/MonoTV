@@ -8,11 +8,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import tv.own.owntv.core.database.dao.rankedMoviesInCategorySql
-import tv.own.owntv.core.database.dao.rankedMoviesSql
-import tv.own.owntv.core.database.dao.rankedQuery
-import tv.own.owntv.core.database.dao.rankedSeriesInCategorySql
-import tv.own.owntv.core.database.dao.rankedSeriesSql
+import tv.own.owntv.core.database.dao.rankedPaging
+import tv.own.owntv.core.database.dao.rankedPagingInCategory
 import tv.own.owntv.core.database.entity.CategoryEntity
 import tv.own.owntv.core.database.entity.ImdbRatingStagingEntity
 import tv.own.owntv.core.database.entity.MediaExternalIdEntity
@@ -111,9 +108,9 @@ class RankedPagingDaoTest {
         votes("movie", 2, MIN_TMDB_VOTES_FOR_RANKING - 1)
 
         val dao = db.movieDao()
-        assertEquals(listOf("tmdbEnough", "imdbEnough"), load(dao.pagingRanked(rankedQuery(rankedMoviesSql(listOf(source))))))
-        assertEquals(listOf("imdbEnough"), load(dao.pagingRanked(rankedQuery(rankedMoviesInCategorySql(action)))))
-        assertEquals(listOf("tmdbEnough"), load(dao.pagingRanked(rankedQuery(rankedMoviesInCategorySql(drama)))))
+        assertEquals(listOf("tmdbEnough", "imdbEnough"), load(dao.rankedPaging(listOf(source))))
+        assertEquals(listOf("imdbEnough"), load(dao.rankedPagingInCategory(action)))
+        assertEquals(listOf("tmdbEnough"), load(dao.rankedPagingInCategory(drama)))
     }
 
     @Test
@@ -129,9 +126,9 @@ class RankedPagingDaoTest {
         votes("tv", 2, MIN_TMDB_VOTES_FOR_RANKING - 1)
 
         val dao = db.seriesDao()
-        assertEquals(listOf("tmdbEnough"), load(dao.pagingRanked(rankedQuery(rankedSeriesSql(listOf(source))))))
-        assertEquals(listOf("tmdbEnough"), load(dao.pagingRanked(rankedQuery(rankedSeriesInCategorySql(action)))))
-        assertEquals(emptyList<String>(), load(dao.pagingRanked(rankedQuery(rankedSeriesInCategorySql(drama)))))
+        assertEquals(listOf("tmdbEnough"), load(dao.rankedPaging(listOf(source))))
+        assertEquals(listOf("tmdbEnough"), load(dao.rankedPagingInCategory(action)))
+        assertEquals(emptyList<String>(), load(dao.rankedPagingInCategory(drama)))
     }
 
     @Test
@@ -141,6 +138,16 @@ class RankedPagingDaoTest {
         )
         votes("movie", 1, MIN_TMDB_VOTES_FOR_RANKING)
         votes("movie", 2, MIN_TMDB_VOTES_FOR_RANKING)
-        assertEquals(listOf("a", "b"), load(db.movieDao().pagingRanked(rankedQuery(rankedMoviesSql(listOf(source))))))
+        assertEquals(listOf("a", "b"), load(db.movieDao().rankedPaging(listOf(source))))
+    }
+
+    @Test
+    fun searchNarrowsTheRankedList() = runBlocking {
+        db.movieDao().insertAll(
+            listOf(movie("Alpha", 90, "TMDB", action, tmdbId = 1), movie("Beta", 80, "TMDB", action, tmdbId = 2)),
+        )
+        votes("movie", 1, MIN_TMDB_VOTES_FOR_RANKING)
+        votes("movie", 2, MIN_TMDB_VOTES_FOR_RANKING)
+        assertEquals(listOf("Beta"), load(db.movieDao().rankedPaging(listOf(source), "beta")))
     }
 }

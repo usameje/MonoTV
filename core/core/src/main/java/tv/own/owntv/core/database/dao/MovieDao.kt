@@ -12,6 +12,7 @@ import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import tv.own.owntv.core.catalog.withProviderCatalogMetadata
 import tv.own.owntv.core.database.entity.ContentHashProjection
+import tv.own.owntv.core.database.entity.CustomCategoryMemberEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.nameKeyOf
 
@@ -138,9 +139,13 @@ interface MovieDao {
     fun pagingAllOriginal(sourceIds: List<Long>): PagingSource<Int, MovieEntity>
 
     // "Highest rated": best effective rating first, only titles with enough votes to rank (the vote floor of
-    // `RankingVotes`, same as "Top rated"). Observed on `movies` only, see `rankedPagingSql`.
+    // `RankingVotes`, same as "Top rated"). Observed on `movies` only, see `RankedPaging.kt`.
     @RawQuery(observedEntities = [MovieEntity::class])
     fun pagingRanked(query: RoomRawQuery): PagingSource<Int, MovieEntity>
+
+    /** [pagingRanked] inside a custom category: the member table is watched too. */
+    @RawQuery(observedEntities = [MovieEntity::class, CustomCategoryMemberEntity::class])
+    fun pagingRankedCustom(query: RoomRawQuery): PagingSource<Int, MovieEntity>
 
 
     // Date added / last modification (newest first). NULLs sort lowest in SQLite, so unknown

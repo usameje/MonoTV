@@ -33,24 +33,43 @@ class EffectiveRatingDaoQueryTest {
     fun `every ranked list carries the vote floor and the unique tie-breaker`() {
         listOf(
             rankedMoviesSql(listOf(1L, 2L)),
-            rankedMoviesInCategorySql(7L),
+            rankedMoviesInCategorySql(7L, "x"),
+            rankedCustomMoviesSql(1L, "ctx", listOf(1L), "x"),
             rankedSeriesSql(listOf(1L)),
             rankedSeriesInCategorySql(7L),
-        ).forEach { sql ->
+            rankedCustomSeriesSql(1L, "ctx", listOf(1L)),
+        ).map { it.sql }.forEach { sql ->
             assertTrue(sql, sql.contains("rating_source = 'IMDB'") && sql.contains("rating_source = 'TMDB'"))
-            assertTrue(sql, sql.contains(">= $MIN_IMDB_VOTES_FOR_RANKING) OR") || sql.contains(">= $MIN_IMDB_VOTES_FOR_RANKING)"))
-            assertTrue(sql, sql.contains(">= $MIN_TMDB_VOTES_FOR_RANKING"))
+            assertTrue(sql, sql.contains(">= $MIN_IMDB_VOTES_FOR_RANKING)"))
+            assertTrue(sql, sql.contains(">= $MIN_TMDB_VOTES_FOR_RANKING)"))
             assertFalse("unbound limit left in: $sql", sql.contains(":min"))
             assertTrue(sql, sql.trim().endsWith("id ASC"))
         }
     }
 
     @Test
-    fun `ranked lists are scoped to their sources or category`() {
-        assertTrue(rankedMoviesSql(listOf(1L, 2L)).contains("m.sourceId IN (1,2)"))
-        assertTrue(rankedMoviesInCategorySql(7L).contains("m.categoryId = 7"))
-        assertTrue(rankedSeriesSql(listOf(3L)).contains("s.sourceId IN (3)"))
-        assertTrue(rankedSeriesInCategorySql(7L).contains("s.categoryId = 7"))
+    fun `ranked lists are scoped to their sources, category or custom category`() {
+        assertTrue(rankedMoviesSql(listOf(1L, 2L)).sql.contains("m.sourceId IN (1,2)"))
+        assertTrue(rankedMoviesInCategorySql(7L).sql.contains("m.categoryId = 7"))
+        assertTrue(rankedSeriesSql(listOf(3L)).sql.contains("s.sourceId IN (3)"))
+        assertTrue(rankedSeriesInCategorySql(7L).sql.contains("s.categoryId = 7"))
+        val custom = rankedCustomSeriesSql(5L, "ctx", listOf(3L))
+        assertTrue(custom.sql.contains("custom_category_members"))
+        assertEquals(listOf<Any>(5L, "ctx"), custom.args)
+    }
+
+    @Test
+    fun `search text is bound, never inlined, and a blank one adds nothing`() {
+        val searched = rankedMoviesInCategorySql(7L, "bad'; DROP")
+        assertFalse(searched.sql.contains("DROP"))
+        assertEquals(listOf<Any>("bad'; DROP"), searched.args)
+        assertEquals(1, searched.sql.count { it == '?' })
+        val blank = rankedMoviesSql(listOf(1L), "  ")
+        assertEquals(emptyList<Any>(), blank.args)
+        assertFalse(blank.sql.contains("nameKey LIKE"))
+        val custom = rankedCustomMoviesSql(1L, "ctx", listOf(1L), "ab")
+        assertEquals(listOf<Any>(1L, "ctx", "ab"), custom.args)
+        assertEquals(3, custom.sql.count { it == '?' })
     }
 
     @Test

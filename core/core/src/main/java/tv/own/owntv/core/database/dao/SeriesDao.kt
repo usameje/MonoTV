@@ -14,6 +14,7 @@ import tv.own.owntv.core.catalog.withProviderCatalogMetadata
 import tv.own.owntv.core.database.entity.ContentHashProjection
 import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.SeasonEntity
+import tv.own.owntv.core.database.entity.CustomCategoryMemberEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.database.entity.nameKeyOf
 
@@ -150,9 +151,13 @@ interface SeriesDao {
     fun pagingAllOriginal(sourceIds: List<Long>): PagingSource<Int, SeriesEntity>
 
     // "Highest rated": best effective rating first, only titles with enough votes to rank (the vote floor of
-    // `RankingVotes`, same as "Top rated"). Observed on `series` only, see `rankedPagingSql`.
+    // `RankingVotes`, same as "Top rated"). Observed on `series` only, see `RankedPaging.kt`.
     @RawQuery(observedEntities = [SeriesEntity::class])
     fun pagingRanked(query: RoomRawQuery): PagingSource<Int, SeriesEntity>
+
+    /** [pagingRanked] inside a custom category: the member table is watched too. */
+    @RawQuery(observedEntities = [SeriesEntity::class, CustomCategoryMemberEntity::class])
+    fun pagingRankedCustom(query: RoomRawQuery): PagingSource<Int, SeriesEntity>
 
 
     // Date added / last modification (newest first). NULLs sort lowest in SQLite, so unknown
