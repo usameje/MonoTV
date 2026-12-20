@@ -182,6 +182,6 @@ No shared-element zoom from card to details: page changes are a plain short fade
 | 25 | Later: collections row on movie details (`core/` metadata and database change) | 24d | Large |
 | 26 | VOD player: skip button, next-episode card and controls in the Mono style (looks only) | 08c | Medium |
 
-10d changes Task 10's row list: favourite movies and series are in the Library tab today, so it needs the owner's decision.
+10d extends Task 10's row list (owner approved): My List on For you, while Library keeps the full lists. Order of work: 10e, 10c, 10d, 14b, 26, then 25.
 
 Mobile gets these through Tasks 18–21. Shared row logic for 10c and 10d belongs in a shared module from the start.
