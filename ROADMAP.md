@@ -126,6 +126,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | Check before the next release: the release build has not been run on a device since Task 08b. | ⬜ غير منجز |
 | Check before the next release: the playback parts moved in Task 08b have no unit tests, except player Back. | ⬜ غير منجز |
 | Top-tab shell, space still wasted under the bar (left by 09b): Home with a hero and its "Loading your library" note; the full details page and the guide's day page. The long-press menus in Movies, Series and Live, and the guide's pop-up menus, still sit at their old heights. | ⬜ غير منجز |
+| TV: the 2-level Movies/Series browse exists only in the top-tab shell, and its logic lives in `tv/` (`MonoVodHubViewModel`), not in a shared place. Move it for mobile (Task 19); the dock shell's screens go in Task 16. | ⬜ غير منجز |
 
 ## Maintenance backlog
 
