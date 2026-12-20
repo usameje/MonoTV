@@ -1591,6 +1591,7 @@ class BackupManager(
         put("sportsConfigs", filterByProfile(settings.exportSportsConfigs(), pidKeys))
         put("filePlaces", filterByProfile(settings.exportFilePlaces(), pidKeys))
         put("lastCategories", filterByProfile(settings.exportLastCategories(), pidKeys))
+        put("browseChoices", filterByProfile(settings.exportBrowseChoices(), pidKeys))
     }
 
     /** [putProfileSettings]'s blocks back, onto the profiles they map to. */
@@ -1603,6 +1604,7 @@ class BackupManager(
         root.optJSONObject("sportsConfigs")?.let { settings.importSportsConfigs(remapProfileKeys(it, profileIdMap), pids) }
         root.optJSONObject("filePlaces")?.let { settings.importFilePlaces(remapProfileKeys(it, profileIdMap), pids) }
         root.optJSONObject("lastCategories")?.let { settings.importLastCategories(remapProfileKeys(it, profileIdMap), pids) }
+        root.optJSONObject("browseChoices")?.let { settings.importBrowseChoices(remapProfileKeys(it, profileIdMap), pids) }
     }
 
     /** A Replace: [profileId]'s favorites, history, resume positions and manual order here, for the restored [sections]. */

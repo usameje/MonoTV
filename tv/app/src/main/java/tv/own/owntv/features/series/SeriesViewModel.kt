@@ -265,11 +265,13 @@ class SeriesViewModel(
         viewModelScope.launch { settings.setSortSeries(mode) }
     }
 
-    private val _ratingFilter = MutableStateFlow(RatingFilterOption.ALL)
-    val ratingFilter: StateFlow<RatingFilterOption> = _ratingFilter.asStateFlow()
+    /** Remembered per profile; see `BrowseChoices`. */
+    val ratingFilter: StateFlow<RatingFilterOption> = settings.ratingFilterSeries
+        .map { RatingFilterOption.fromMinimum(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, RatingFilterOption.ALL)
 
     fun setRatingFilter(option: RatingFilterOption) {
-        _ratingFilter.value = option
+        viewModelScope.launch { settings.setRatingFilterSeries(option.minimumRatingX10) }
         val selected = _selected.value
         if (option != RatingFilterOption.ALL && selected != LiveKey.Favorites && selected != LiveKey.History) {
             setSort(SettingsRepository.SortMode.RATING)
@@ -595,7 +597,7 @@ class SeriesViewModel(
     val series: Flow<PagingData<SeriesEntity>> = combine(
         _selected, ctx, _search.map { it.trim() }.debounce(300).distinctUntilChanged(), sortMode, _listRefresh,
     ) { key, c, query, sort, _ -> Args(key, c, query, sort) }
-        .combine(_ratingFilter) { args, filter -> args.copy(ratingFilter = filter) }
+        .combine(ratingFilter) { args, filter -> args.copy(ratingFilter = filter) }
         .combine(custResolved.filterNotNull()) { args, cs -> args to cs }
         // Rebuild the pager when a folder gains/loses manual order: the fast-path plain
         // PagingSource doesn't observe content_order, so the switch must recreate it.

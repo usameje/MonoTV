@@ -261,11 +261,13 @@ class MovieViewModel(
         viewModelScope.launch { settings.setSortMovies(mode) }
     }
 
-    private val _ratingFilter = MutableStateFlow(RatingFilterOption.ALL)
-    val ratingFilter: StateFlow<RatingFilterOption> = _ratingFilter.asStateFlow()
+    /** Remembered per profile; see `BrowseChoices`. */
+    val ratingFilter: StateFlow<RatingFilterOption> = settings.ratingFilterMovies
+        .map { RatingFilterOption.fromMinimum(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, RatingFilterOption.ALL)
 
     fun setRatingFilter(option: RatingFilterOption) {
-        _ratingFilter.value = option
+        viewModelScope.launch { settings.setRatingFilterMovies(option.minimumRatingX10) }
         val selected = _selected.value
         if (option != RatingFilterOption.ALL && selected != LiveKey.Favorites && selected != LiveKey.History) {
             setSort(SettingsRepository.SortMode.RATING)
@@ -499,7 +501,7 @@ class MovieViewModel(
     val movies: Flow<PagingData<MovieEntity>> = combine(
         _selected, ctx, _search.map { it.trim() }.debounce(300).distinctUntilChanged(), sortMode, _listRefresh,
     ) { key, c, query, sort, _ -> Args(key, c, query, sort) }
-        .combine(_ratingFilter) { args, filter -> args.copy(ratingFilter = filter) }
+        .combine(ratingFilter) { args, filter -> args.copy(ratingFilter = filter) }
         .combine(custResolved.filterNotNull()) { args, cs -> args to cs }
         // Rebuild the pager when a folder gains/loses manual order: the fast-path plain
         // PagingSource doesn't observe content_order, so the switch must recreate it.
@@ -685,7 +687,7 @@ class MovieViewModel(
             val inRail = folder != null &&
                 kotlinx.coroutines.withTimeoutOrNull(2_000) { railItems.first { list -> list.any { it.key == folder } } } != null
             for (key in listOfNotNull(folder.takeIf { inRail }, LiveKey.All)) {
-                val position = pagingSource(key, c, "", sort, _ratingFilter.value)
+                val position = pagingSource(key, c, "", sort, RatingFilterOption.fromMinimum(settings.ratingFilterMovies.first()))
                     .positionOf(movie.id, { it.id }) ?: continue
                 if (lockedKey == null) select(key, remember = false) // the title was chosen, not the category
                 _reveal.value = tv.own.owntv.features.search.Reveal(key, movie.id, position)

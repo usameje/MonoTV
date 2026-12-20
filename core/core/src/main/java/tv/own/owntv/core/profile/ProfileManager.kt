@@ -134,6 +134,7 @@ class ProfileManager(
         settings.forgetProfilePositions(profile.id)
         settings.forgetProfilePins(profile.id)
         settings.forgetProfileDisplay(profile.id)
+        settings.forgetBrowseChoices(profile.id)
         profileDao.delete(profile)
         if (activeProfileId == profile.id) settings.setActiveProfile(remainingProfileId ?: -1L)
     }
