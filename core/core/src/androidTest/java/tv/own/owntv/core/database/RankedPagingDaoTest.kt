@@ -1,0 +1,146 @@
+package tv.own.owntv.core.database
+
+import androidx.paging.PagingSource
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import tv.own.owntv.core.database.dao.rankedMoviesInCategorySql
+import tv.own.owntv.core.database.dao.rankedMoviesSql
+import tv.own.owntv.core.database.dao.rankedQuery
+import tv.own.owntv.core.database.dao.rankedSeriesInCategorySql
+import tv.own.owntv.core.database.dao.rankedSeriesSql
+import tv.own.owntv.core.database.entity.CategoryEntity
+import tv.own.owntv.core.database.entity.ImdbRatingStagingEntity
+import tv.own.owntv.core.database.entity.MediaExternalIdEntity
+import tv.own.owntv.core.database.entity.MetadataCacheEntity
+import tv.own.owntv.core.database.entity.MovieEntity
+import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.metadata.MIN_IMDB_VOTES_FOR_RANKING
+import tv.own.owntv.core.metadata.MIN_TMDB_VOTES_FOR_RANKING
+import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.model.SourceType
+
+/**
+ * The "Highest rated" paging lists against the real SQL: obscure titles at 10.0 with too few votes drop
+ * out of every scope (all sources, one category) for movies and series, and the rest come best first.
+ */
+@RunWith(AndroidJUnit4::class)
+class RankedPagingDaoTest {
+
+    private lateinit var db: OwnTVDatabase
+    private var source = 0L
+    private var action = 0L
+    private var drama = 0L
+
+    @Before
+    fun setUp() = runBlocking {
+        db = ownTVTestDatabase()
+        source = db.sourceDao().insert(SourceEntity(name = "Test", type = SourceType.M3U, url = "http://test"))
+        val ids = db.categoryDao().insertAll(
+            listOf(
+                CategoryEntity(sourceId = source, mediaType = MediaType.MOVIE, name = "Action"),
+                CategoryEntity(sourceId = source, mediaType = MediaType.MOVIE, name = "Drama"),
+            ),
+        )
+        action = ids[0]
+        drama = ids[1]
+    }
+
+    @After
+    fun tearDown() = db.close()
+
+    private fun movie(name: String, ratingX10: Int, ratingSource: String, category: Long, tmdbId: Int? = null) = MovieEntity(
+        sourceId = source, categoryId = category, name = name, streamUrl = "http://test/$name", remoteId = name,
+        effectiveRatingX10 = ratingX10, ratingSource = ratingSource, providerTmdbId = tmdbId,
+    )
+
+    private fun series(name: String, ratingX10: Int, ratingSource: String, category: Long, tmdbId: Int? = null) = SeriesEntity(
+        sourceId = source, categoryId = category, name = name, remoteId = name,
+        effectiveRatingX10 = ratingX10, ratingSource = ratingSource, providerTmdbId = tmdbId,
+    )
+
+    private suspend fun votes(type: String, tmdbId: Int, count: Int?) = db.metadataDao().upsertCache(
+        MetadataCacheEntity(
+            key = "$type:$tmdbId", tmdbId = tmdbId, imdbId = null, type = type, title = "t", year = null,
+            overview = null, posterPath = null, backdropPath = null, rating = 10.0, genresJson = null,
+            castJson = null, trailerKey = null, logoPath = null, updatedAt = 1, voteCount = count,
+        ),
+    )
+
+    private suspend fun load(source: PagingSource<Int, *>): List<String> {
+        val page = source.load(PagingSource.LoadParams.Refresh(null, 50, false)) as PagingSource.LoadResult.Page
+        return page.data.map {
+            when (it) {
+                is MovieEntity -> it.name
+                is SeriesEntity -> it.name
+                else -> error("unexpected $it")
+            }
+        }
+    }
+
+    @Test
+    fun moviesDropTitlesWithTooFewVotesInEveryScope() = runBlocking {
+        db.movieDao().insertAll(
+            listOf(
+                movie("imdbEnough", 80, "IMDB", action),
+                movie("imdbFew", 100, "IMDB", action),
+                movie("tmdbEnough", 90, "TMDB", drama, tmdbId = 1),
+                movie("tmdbFew", 100, "TMDB", drama, tmdbId = 2),
+                movie("providerOnly", 100, "PROVIDER", drama),
+            ),
+        )
+        db.metadataDao().upsertExternalIds(
+            listOf(
+                MediaExternalIdEntity(source, "MOVIE", "imdbEnough", null, 1, 1),
+                MediaExternalIdEntity(source, "MOVIE", "imdbFew", null, 2, 1),
+            ),
+        )
+        db.metadataDao().insertImdbRatingBatch(
+            listOf(
+                ImdbRatingStagingEntity(1, 80, MIN_IMDB_VOTES_FOR_RANKING.toLong()),
+                ImdbRatingStagingEntity(2, 100, MIN_IMDB_VOTES_FOR_RANKING - 1L),
+            ),
+        )
+        db.metadataDao().activateStagingRatings()
+        votes("movie", 1, MIN_TMDB_VOTES_FOR_RANKING)
+        votes("movie", 2, MIN_TMDB_VOTES_FOR_RANKING - 1)
+
+        val dao = db.movieDao()
+        assertEquals(listOf("tmdbEnough", "imdbEnough"), load(dao.pagingRanked(rankedQuery(rankedMoviesSql(listOf(source))))))
+        assertEquals(listOf("imdbEnough"), load(dao.pagingRanked(rankedQuery(rankedMoviesInCategorySql(action)))))
+        assertEquals(listOf("tmdbEnough"), load(dao.pagingRanked(rankedQuery(rankedMoviesInCategorySql(drama)))))
+    }
+
+    @Test
+    fun seriesDropTitlesWithTooFewVotesInEveryScope() = runBlocking {
+        db.seriesDao().insertSeriesNormalized(
+            listOf(
+                series("tmdbEnough", 90, "TMDB", action, tmdbId = 1),
+                series("tmdbFew", 100, "TMDB", action, tmdbId = 2),
+                series("providerOnly", 100, "PROVIDER", drama),
+            ),
+        )
+        votes("tv", 1, MIN_TMDB_VOTES_FOR_RANKING)
+        votes("tv", 2, MIN_TMDB_VOTES_FOR_RANKING - 1)
+
+        val dao = db.seriesDao()
+        assertEquals(listOf("tmdbEnough"), load(dao.pagingRanked(rankedQuery(rankedSeriesSql(listOf(source))))))
+        assertEquals(listOf("tmdbEnough"), load(dao.pagingRanked(rankedQuery(rankedSeriesInCategorySql(action)))))
+        assertEquals(emptyList<String>(), load(dao.pagingRanked(rankedQuery(rankedSeriesInCategorySql(drama)))))
+    }
+
+    @Test
+    fun equalRatingsKeepAStableOrder() = runBlocking {
+        db.movieDao().insertAll(
+            listOf(movie("b", 80, "TMDB", action, tmdbId = 1), movie("a", 80, "TMDB", action, tmdbId = 2)),
+        )
+        votes("movie", 1, MIN_TMDB_VOTES_FOR_RANKING)
+        votes("movie", 2, MIN_TMDB_VOTES_FOR_RANKING)
+        assertEquals(listOf("a", "b"), load(db.movieDao().pagingRanked(rankedQuery(rankedMoviesSql(listOf(source))))))
+    }
+}

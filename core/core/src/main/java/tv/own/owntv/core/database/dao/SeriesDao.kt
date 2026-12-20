@@ -5,6 +5,8 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.RawQuery
+import androidx.room.RoomRawQuery
 import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
@@ -147,13 +149,11 @@ interface SeriesDao {
     @Query("SELECT * FROM series WHERE sourceId IN (:sourceIds) ORDER BY sourceId ASC, sortOrder ASC, name ASC")
     fun pagingAllOriginal(sourceIds: List<Long>): PagingSource<Int, SeriesEntity>
 
-    // Highest effective rating first; unrated values sink to the bottom (SQLite sorts NULL last in DESC).
-    // Index-served by the v61 (sourceId/categoryId, effective_rating_x10, nameKey) indexes.
-    @Query("SELECT * FROM series WHERE sourceId IN (:sourceIds) ORDER BY " + EFFECTIVE_RATING_ORDER_BY)
-    fun pagingAllRating(sourceIds: List<Long>): PagingSource<Int, SeriesEntity>
+    // "Highest rated": best effective rating first, only titles with enough votes to rank (the vote floor of
+    // `RankingVotes`, same as "Top rated"). Observed on `series` only, see `rankedPagingSql`.
+    @RawQuery(observedEntities = [SeriesEntity::class])
+    fun pagingRanked(query: RoomRawQuery): PagingSource<Int, SeriesEntity>
 
-    @Query("SELECT * FROM series WHERE categoryId = :categoryId ORDER BY " + EFFECTIVE_RATING_ORDER_BY)
-    fun pagingByCategoryRating(categoryId: Long): PagingSource<Int, SeriesEntity>
 
     // Date added / last modification (newest first). NULLs sort lowest in SQLite, so unknown
     // dates land last and fall through to sortOrder DESC (reverse playlist order).
