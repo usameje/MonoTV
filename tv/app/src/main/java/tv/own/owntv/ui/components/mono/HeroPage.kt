@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -174,12 +175,7 @@ fun HeroPage(
     BrowseBack(state, onBackFromRows)
     BoxWithConstraints(modifier.fillMaxSize()) {
         val heights = rememberHeroLayout(maxHeight)
-        val rowTop = heights.rowTop(mode).dp
-        val rowVisible = when (mode) {
-            HeroMode.Browse -> true
-            HeroMode.Compact -> !heights.rowHiddenWhenCompact
-            HeroMode.Expanded -> !heights.rowHiddenWhenExpanded
-        }
+        val rowTop by animateDpAsState(heights.rowTop(mode).dp, ownTvTween(CHROME_FADE_MS))
         CompositionLocalProvider(LocalHeroLayout provides heights, LocalHeroMode provides mode) {
             hero(Modifier.fillMaxSize())
         }
@@ -196,7 +192,6 @@ fun HeroPage(
                     .padding(top = rowTop)
                     .fillMaxWidth()
                     .height(maxHeight - rowTop)
-                    .graphicsLayer { alpha = if (rowVisible) 1f else 0f }
                     .onFocusChanged { state.browsing = it.hasFocus }
                     .focusProperties {
                         // Focus leaves the rows only when sent: not to the faded bar or buttons.

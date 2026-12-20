@@ -25,8 +25,10 @@ data class MonoSpacing(
     val heroRatingToFacts: Dp = 8.dp,
     val heroFactsToOverview: Dp = 12.dp,
     val heroOverviewToButtons: Dp = 20.dp,
+    /** Between the hero's two stacked buttons. */
+    val heroButtonsGap: Dp = 12.dp,
     /** The least room between the top bar's lower edge and a hero's first line. */
-    val heroBarGap: Dp = 24.dp,
+    val heroBarGap: Dp = 40.dp,
     val tvSafeHorizontal: Dp = 48.dp,
     val tvSafeVertical: Dp = 27.dp,
     val mobileMargin: Dp = 16.dp,

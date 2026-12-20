@@ -207,6 +207,5 @@ internal fun seriesHubHeroContent(
         ageRating = facts?.certification,
         logo = art?.logoUrl,
         posterFallback = series.posterUrl?.takeIf { it.isNotBlank() } ?: art?.posterUrl,
-        factsFirst = true,
     )
 }

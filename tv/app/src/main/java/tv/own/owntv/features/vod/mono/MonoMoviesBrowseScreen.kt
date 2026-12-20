@@ -207,7 +207,6 @@ internal fun movieHubHeroContent(
         ageRating = facts?.certification,
         logo = art?.logoUrl,
         posterFallback = movie.posterUrl?.takeIf { it.isNotBlank() } ?: art?.posterUrl,
-        factsFirst = true,
     )
 }
 

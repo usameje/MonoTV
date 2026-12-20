@@ -7,7 +7,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import tv.own.owntv.ui.theme.ownTvTween
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -54,7 +66,6 @@ import tv.own.owntv.ui.theme.animationsOn
 private const val SLIDE_MS = 8_000L
 private const val REST_MS = 300L
 private const val MAX_SLIDES = 7
-private val HERO_BUTTON_WIDTH = 216.dp
 private val HERO_BUTTON_ICON_SIZE = 18.dp
 private val HERO_ICON_STROKE = 2.0.dp
 
@@ -124,7 +135,6 @@ fun HeroCarousel(
     }
     val mode = state.mode
     val layout = LocalHeroLayout.current
-    val (titleLines, descriptionLines) = layout.textLines(mode)
     val spacing = MonoThemeTokens.spacing
     // Bumped on Play/Details: the trailer's timer resets even when the action opens nothing.
     var actionStamp by remember { mutableIntStateOf(0) }
@@ -142,11 +152,8 @@ fun HeroCarousel(
         val actionStampAt = actionStamp
         BackdropHero(
             rested ?: pages[slide],
-            textBottom = layout.textBottom(mode).dp,
-            textTop = if (mode == HeroMode.Browse) layout.textTopBrowse.dp else null,
-            rowTop = layout.rowTop(mode).dp,
-            titleLines = titleLines,
-            descriptionLines = descriptionLines,
+            layout = layout,
+            mode = mode,
             showProgress = mode == HeroMode.Browse,
             trailer = { onVideoVisible ->
                 HeroTrailer(
@@ -157,54 +164,49 @@ fun HeroCarousel(
                     modifier = Modifier.width(pageWidth).fillMaxHeight(),
                 )
             },
-        ) { shown ->
-            BrowseFade(
-                state,
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = spacing.tvSafeHorizontal, bottom = layout.buttonsBottom(mode).dp),
-            ) {
-                ButtonBlock(
-                    mode = mode,
-                    state = state,
-                    spacing = spacing,
-                    buttonWidth = min(HERO_BUTTON_WIDTH, heroTextWidth(pageWidth)),
-                    turnsSlides = Modifier.let {
-                        if (pages.size >= 2) {
-                            it.onPreviewKeyEvent { e ->
-                                val towardsNext = if (rtl) Key.DirectionLeft else Key.DirectionRight
-                                if (e.type == KeyEventType.KeyDown &&
-                                    (e.key == Key.DirectionLeft || e.key == Key.DirectionRight)
-                                ) {
-                                    val delta = if (e.key == towardsNext) 1 else -1
-                                    index = (slide + delta + pages.size) % pages.size
-                                    runCatching { state.play.requestFocus() }
-                                    true
-                                } else {
-                                    false
+            actions = {
+                BrowseFade(state) {
+                    ButtonBlock(
+                        mode = mode,
+                        state = state,
+                        spacing = spacing,
+                        turnsSlides = Modifier.let {
+                            if (pages.size >= 2) {
+                                it.onPreviewKeyEvent { e ->
+                                    val towardsNext = if (rtl) Key.DirectionLeft else Key.DirectionRight
+                                    if (e.type == KeyEventType.KeyDown &&
+                                        (e.key == Key.DirectionLeft || e.key == Key.DirectionRight)
+                                    ) {
+                                        val delta = if (e.key == towardsNext) 1 else -1
+                                        index = (slide + delta + pages.size) % pages.size
+                                        runCatching { state.play.requestFocus() }
+                                        true
+                                    } else {
+                                        false
+                                    }
                                 }
+                            } else {
+                                it
                             }
-                        } else {
-                            it
-                        }
-                    },
-                    playLabel = playLabel,
-                    detailsLabel = detailsLabel,
-                    onPlay = { actionStamp += 1; onPlay(shown) },
-                    onDetails = { actionStamp += 1; onDetails(shown) },
-                    onButtonsChanged = { onButtons = it },
-                )
-            }
-        }
+                        },
+                        playLabel = playLabel,
+                        detailsLabel = detailsLabel,
+                        onPlay = { actionStamp += 1; onPlay(rested ?: pages[slide]) },
+                        onDetails = { actionStamp += 1; onDetails(rested ?: pages[slide]) },
+                        onButtonsChanged = { onButtons = it },
+                    )
+                }
+            },
+        )
         if (pages.size > 1) {
-            // Under the buttons, at the text's start edge.
+            // Centred on the hero image's lower edge, in states 1 and 2 only.
             BrowseFade(
                 state,
                 Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = spacing.tvSafeHorizontal, bottom = (layout.buttonsBottom(mode).dp - HERO_DOTS_BLOCK)),
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = layout.dotsBottom.dp),
             ) {
-                Box(Modifier.height(6.dp), contentAlignment = Alignment.CenterStart) { Dots(pages.size, slide) }
+                Box(Modifier.height(HERO_DOTS_SIZE), contentAlignment = Alignment.Center) { Dots(pages.size, slide) }
             }
         }
     }
@@ -212,16 +214,15 @@ fun HeroCarousel(
 
 /**
  * The hero's buttons. Play is always the first child, so its focus identity survives the
- * Compact-Expanded switch; Details is added below only when the hero is expanded. The whole block
- * stays composed in browse mode (faded by the caller) so Up from the first row can still land on
- * Play. The two buttons are equal-width when stacked.
+ * state 1 to 2 switch; Details slides in below only in state 2. The block stays composed in state 3
+ * (faded by the caller) so Up from the first row can still land on Play. Compact: 48dp high, content
+ * plus 24dp either side, at least 160dp, and both stacked buttons as wide as the wider one.
  */
 @Composable
 private fun ButtonBlock(
     mode: HeroMode,
     state: HeroPageState,
     spacing: MonoSpacing,
-    buttonWidth: androidx.compose.ui.unit.Dp,
     turnsSlides: Modifier,
     playLabel: String,
     detailsLabel: String,
@@ -240,19 +241,18 @@ private fun ButtonBlock(
     // Down from the hero's buttons goes to the first row (or to Details, when it exists); Up from
     // Play goes to the top bar. Left/Right from either button turn the slide (see the caller).
     val toRow = Modifier.focusProperties { down = state.firstRow }
-    val toDetails = Modifier.focusProperties { down = state.details }
+    val toDetails = Modifier.focusProperties { down = if (mode == HeroMode.Expanded) state.details else state.firstRow }
     val toPlay = Modifier.focusProperties { up = state.play }
     val toBar = Modifier.focusProperties { up = state.selectedTab }
+    val fill = Modifier.fillMaxWidth().height(HERO_BUTTON_HEIGHT)
     Column(
-        group,
+        group.widthIn(min = HERO_BUTTON_MIN_WIDTH).width(IntrinsicSize.Max),
         horizontalAlignment = Alignment.Start,
-        verticalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
         PillButton(
             playLabel,
             onPlay,
-            Modifier
-                .width(buttonWidth)
+            fill
                 .then(toBar)
                 .then(toDetails)
                 .then(Modifier.focusRequester(state.play))
@@ -260,20 +260,30 @@ private fun ButtonBlock(
             primary = true,
             leadingIcon = { HeroPlayOutlineIcon(it) },
             alignStart = true,
+            horizontalPadding = HERO_BUTTON_H_PADDING,
         )
-        run {
-            PillButton(
-                detailsLabel,
-                onDetails,
-                Modifier
-                    .width(buttonWidth)
-                    .then(Modifier.focusRequester(state.details))
-                    .then(toPlay)
-                    .then(toRow)
-                    .then(turnsSlides),
-                leadingIcon = { HeroInfoOutlineIcon(it) },
-                alignStart = true,
-            )
+        val animate = ownTvTween<Float>(200)
+        AnimatedVisibility(
+            visible = mode == HeroMode.Expanded,
+            enter = fadeIn(animate) + slideInVertically(ownTvTween(200)) { it / 2 } + expandVertically(ownTvTween(200)),
+            exit = fadeOut(animate) + slideOutVertically(ownTvTween(200)) { it / 2 } + shrinkVertically(ownTvTween(200)),
+        ) {
+            Column {
+                Spacer(Modifier.height(spacing.heroButtonsGap))
+                PillButton(
+                    detailsLabel,
+                    onDetails,
+                    fill
+                        .then(Modifier.focusRequester(state.details))
+                        .then(toPlay)
+                        .then(toRow)
+                        .then(turnsSlides),
+                    leadingIcon = { HeroInfoOutlineIcon(it) },
+                    alignStart = true,
+                    horizontalPadding = HERO_BUTTON_H_PADDING,
+                    outlined = true,
+                )
+            }
         }
     }
 }

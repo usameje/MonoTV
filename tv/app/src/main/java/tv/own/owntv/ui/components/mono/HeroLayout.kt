@@ -14,14 +14,41 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 internal val HERO_PROGRESS_HEIGHT = 4.dp
 internal val HERO_PROGRESS_TOP_GAP = 12.dp
-internal val HERO_EXPANDED_TEXT_TO_BUTTONS_GAP = 20.dp
 
-/** Page dots under the buttons: a 12dp gap and 6dp dots. */
-internal val HERO_DOTS_BLOCK = 18.dp
+/** The hero image is this much of the screen's height in states 1 and 2; the first row title starts just below it. */
+internal const val HERO_HEIGHT_FRACTION = 0.62f
 
 /**
- * Which of the hero's states owns the focus: the idle carousel (the top bar has focus), the hero's
- * buttons (the expanded hero) or a row (the card info panel).
+ * State 2 (40dp under the bar, title, rating, facts, overview and two 48dp buttons) does not fit in 62% at the
+ * default zoom, so the image may grow to this much before the overview gives up lines.
+ */
+internal const val HERO_MAX_HEIGHT_FRACTION = 0.70f
+
+/** Compact buttons: 48dp high, content + 24dp each side, never narrower than 160dp. */
+internal val HERO_BUTTON_HEIGHT = 48.dp
+internal val HERO_BUTTON_MIN_WIDTH = 160.dp
+internal val HERO_BUTTON_H_PADDING = 24.dp
+
+/** Page dots sit centred on the hero image's lower edge: 6dp dots, 12dp above the first row. */
+internal val HERO_DOTS_SIZE = 6.dp
+internal val HERO_DOTS_BOTTOM_GAP = 12.dp
+
+/** From the hero content's lower edge to the hero image's: the dots and a gap either side of them. */
+internal val HERO_CONTENT_BOTTOM_INSET = HERO_DOTS_BOTTOM_GAP + HERO_DOTS_SIZE + 12.dp
+
+/** The overview's longest, in state 2. */
+internal const val HERO_OVERVIEW_MAX_LINES = 3
+
+/** Card focus: the overview's lines. */
+internal const val HERO_BROWSE_OVERVIEW_LINES = 2
+
+/** Card focus: the text's lower edge to the first row. */
+internal val HERO_BROWSE_ROW_GAP = 16.dp
+
+/**
+ * Which of the hero's states owns the focus. [Compact] is state 1 (the top tabs have focus: title, rating,
+ * facts, one button), [Expanded] state 2 (a hero button has focus: the overview and both buttons come
+ * in above) and [Browse] state 3 (a card has focus: title, rating, facts and a two-line overview).
  */
 enum class HeroMode { Compact, Expanded, Browse }
 
@@ -38,40 +65,25 @@ internal data class HeroLines(
 
 /**
  * Where the parts of a [HeroPage] go at one screen height and font size, in dp. "Bottom" values are
- * distances from the bottom of the screen. The states are discrete (never animated between):
- * Compact and Expanded are one layout (the full text, both buttons and the dots, row at [rowTopExpanded]), and
- * Browse lifts the rows to [rowTopBrowse] (~43% from top) with its preview anchored at [textTopBrowse].
+ * distances from the bottom of the screen. States 1 and 2 share the row position (the hero image ends at
+ * [rowTopExpanded]); the content is anchored to the image's lower edge, so state 2 grows upward.
+ * State 3 lifts the rows to [rowTopBrowse].
  */
 internal data class HeroLayout(
-    /** The top of the row area in the idle (compact) hero: first row + next-row heading peek. */
     val rowTopCompact: Float,
-    /** The top of the row area in the expanded hero, bottom-anchored. */
     val rowTopExpanded: Float,
-    /** The top of the row area in browse mode: focused row plus the next row below. */
     val rowTopBrowse: Float,
-    /** The idle hero's title and metadata lines; the synopsis stays hidden in it. */
-    val compactTitleLines: Int,
-    val compactDescriptionLines: Int,
-    /** The expanded hero's title and description lines (the two-line synopsis). */
-    val expandedTitleLines: Int,
-    val expandedDescriptionLines: Int,
-    /** The browse panel's title and description lines above the row. */
-    val titleLines: Int,
-    val descriptionLines: Int,
+    /** State 2's overview lines (3 at best); state 1 shows none. */
+    val overviewLines: Int,
+    /** State 3's overview lines (2 at best). */
+    val browseOverviewLines: Int,
     /** The row's title and one focused card with what is under it. */
     val rowBlockHeight: Float,
-    /** The featured hero's one-button block, idle: above the peek. */
-    val buttonsBottomCompact: Float,
-    val textBottomCompact: Float,
-    /** The featured hero's two stacked buttons, expanded: above the row. */
-    val buttonsBottomExpanded: Float,
-    val textBottomExpanded: Float,
-    /** Browse mode: preview top margin from the top of the screen (top-start anchored). */
-    val textTopBrowse: Float,
-    /** No room for even a one-line title above the row when idle: the compact hero shows no row. */
-    val rowHiddenWhenCompact: Boolean,
-    /** No room for even a one-line title and stacked buttons above the row: expanded hides the row. */
-    val rowHiddenWhenExpanded: Boolean,
+    /** The hero content's lower edge in states 1 and 2, and in state 3. */
+    val contentBottomFeatured: Float,
+    val contentBottomBrowse: Float,
+    /** The page dots' lower edge, in states 1 and 2. */
+    val dotsBottom: Float,
 )
 
 /** A row's title and one focused card with what is under it. */
@@ -86,11 +98,11 @@ internal fun focusedRowHeight(lines: HeroLines): Float {
     return lines.heading + md + max(max(landscape, channel), homePoster) + 2f
 }
 
+/** Title (one line or logo), rating chip (the facts line plus 2dp either side), facts and overview. */
 internal fun heroTextHeight(lines: HeroLines, titleLines: Int, descriptionLines: Int): Float {
     val spacing = MonoSpacing()
     val description = if (descriptionLines > 0) spacing.heroFactsToOverview.value + descriptionLines * lines.body else 0f
-    // Title, rating chip (the facts line plus 2dp padding either side), facts, overview; the chip's room is
-    // always held, so a rating arriving late never pushes the title into the bar.
+    // The chip's room is always held, so a rating arriving late never pushes the title into the bar.
     return titleLines * lines.title + spacing.heroTitleToRating.value + (lines.meta + 4f) +
         spacing.heroRatingToFacts.value + lines.meta + description
 }
@@ -101,83 +113,56 @@ internal fun heroBarHeight(lines: HeroLines): Float {
     return spacing.tvSafeVertical.value + lines.tab + spacing.sm.value * 2
 }
 
-/** Title and description lines, in the order they are given up: the title shrinks first, the overview keeps its two lines longest. */
-private val LINES = listOf(2 to 2, 1 to 2, 1 to 1, 1 to 0)
+/** The two stacked buttons and the overview's gap to them (state 2). */
+internal fun heroButtonsHeight(stacked: Boolean): Float {
+    val spacing = MonoSpacing()
+    val one = HERO_BUTTON_HEIGHT.value
+    return spacing.heroOverviewToButtons.value + if (stacked) one * 2 + spacing.heroButtonsGap.value else one
+}
 
-/** Expanded hero row top target (~72% from top): generous trailer canvas + bottom peek of row 1. */
-private const val EXPANDED_ROW_TOP_FRACTION = 0.72f
+/** Card focus: the least row top that keeps a one-line title (no overview) under the top margin. */
+private fun browseMinRowTop(lines: HeroLines): Float =
+    MonoSpacing().tvSafeVertical.value + heroTextHeight(lines, 1, 0) + browseUnder()
+
+/** The progress zone and the gap to the row, under the card-focus text. */
+private fun browseUnder(): Float = HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_HEIGHT.value + HERO_BROWSE_ROW_GAP.value
 
 /** Browse mode row top target (~47% from top): breathing room above the row + clean next-row peek. */
 private const val BROWSE_ROW_TOP_FRACTION = 0.47f
 
-/** One state's lines: the tallest that keeps the bar, the text and the buttons above [rowTop]. */
-private fun linesThatFit(lines: HeroLines, rowTop: Float, gap: Float, buttonBlock: Float): Pair<Int, Int> =
-    LINES.firstOrNull { (title, description) ->
-        heroBarHeight(lines) + MonoSpacing().heroBarGap.value + heroTextHeight(lines, title, description) +
-            gap + buttonBlock <= rowTop
-    } ?: LINES.last()
-
-/** Browse mode lines: top bar is hidden, so text anchors near [topMargin] above [rowTop]. */
-private fun browseLinesThatFit(lines: HeroLines, rowTop: Float, topMargin: Float, underText: Float): Pair<Int, Int> =
-    LINES.firstOrNull { (title, description) ->
-        topMargin + heroTextHeight(lines, title, description) + underText <= rowTop
-    } ?: LINES.last()
-
 /**
- * Computes non-overlapping geometry for Compact, Expanded, and Browse states at one screen height
- * and font size. Each state gives up description lines, then title lines, independently.
+ * Non-overlapping geometry for the three states at one screen height and font size. State 2's overview
+ * gives up lines (3, 2, 1, none) before the hero image grows past [HERO_HEIGHT_FRACTION]; the content
+ * always keeps [MonoSpacing.heroBarGap] under the top bar.
  */
 internal fun heroLayout(screen: Float, lines: HeroLines): HeroLayout {
     val spacing = MonoSpacing()
-    val sm = spacing.sm.value
-    val barGap = spacing.heroBarGap.value
-    val button = lines.button + sm * 2
-    // Two stacked PillButtons (each `lines.button + sm * 2`) separated by `sm`.
-    val stackedButtons = button * 2 + sm
-    val expandedTextGap = HERO_EXPANDED_TEXT_TO_BUTTONS_GAP.value
-    val expandedButtonsToRow = spacing.xl.value
+    val inset = HERO_CONTENT_BOTTOM_INSET.value
     val rowBlock = focusedRowHeight(lines) + spacing.xl.value
     val fullRowTop = screen - rowBlock
-    val rowTopExpanded = screen * EXPANDED_ROW_TOP_FRACTION
-    val expandedBelowText = expandedTextGap + stackedButtons + HERO_DOTS_BLOCK.value + expandedButtonsToRow
-    val rowHiddenWhenExpanded = heroBarHeight(lines) + barGap + heroTextHeight(lines, 1, 0) + expandedBelowText > rowTopExpanded
-    val (expandedTitle, expandedDescription) = if (rowHiddenWhenExpanded) {
-        LINES.last()
-    } else {
-        linesThatFit(lines, rowTopExpanded, expandedTextGap + expandedButtonsToRow, stackedButtons + HERO_DOTS_BLOCK.value)
-    }
-    val browseUnderMin = HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_HEIGHT.value + sm
-    // Low enough that even a one-line title with no overview clears the top margin.
-    val browseMinTop = sm + heroTextHeight(lines, 1, 0) + browseUnderMin
-    val rowTopBrowse = min(max(screen * BROWSE_ROW_TOP_FRACTION, browseMinTop), fullRowTop)
-    val browseUnderPreferred = HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_HEIGHT.value + spacing.lg.value
-    val (browseTitle, browseDescription) = browseLinesThatFit(lines, rowTopBrowse, spacing.tvSafeVertical.value, browseUnderPreferred)
-    val browseTextHeight = heroTextHeight(lines, browseTitle, browseDescription)
-    val textTopBrowse = (rowTopBrowse - browseTextHeight - browseUnderMin)
-        .coerceAtMost(spacing.tvSafeVertical.value)
-        .coerceAtLeast(sm)
-    val buttonsBottomExpanded = HERO_DOTS_BLOCK.value +
-        if (rowHiddenWhenExpanded) spacing.xl.value else (screen - rowTopExpanded) + expandedButtonsToRow
-    // Both featured states (focus on the bar, focus on the buttons) are one layout: the full text,
-    // both buttons and the dots. Only the card-focus (browse) state differs.
+
+    val top = heroBarHeight(lines) + spacing.heroBarGap.value
+    fun needed(overview: Int) = top + heroTextHeight(lines, 1, overview) + heroButtonsHeight(stacked = true) + inset
+    val preferred = screen * HERO_HEIGHT_FRACTION
+    val overview = (HERO_OVERVIEW_MAX_LINES downTo 0).firstOrNull { needed(it) <= screen * HERO_MAX_HEIGHT_FRACTION } ?: 0
+    // Past the cap (the largest zoom and font sizes) the image grows only as far as the lines left need.
+    val rowTopFeatured = max(preferred, needed(overview))
+
+    val rowTopBrowse = min(max(screen * BROWSE_ROW_TOP_FRACTION, browseMinRowTop(lines)), fullRowTop)
+    val browseOverview = (HERO_BROWSE_OVERVIEW_LINES downTo 0).firstOrNull {
+        spacing.tvSafeVertical.value + heroTextHeight(lines, 1, it) + browseUnder() <= rowTopBrowse
+    } ?: 0
+
     return HeroLayout(
-        rowTopCompact = rowTopExpanded,
-        rowTopExpanded = rowTopExpanded,
+        rowTopCompact = rowTopFeatured,
+        rowTopExpanded = rowTopFeatured,
         rowTopBrowse = rowTopBrowse,
-        compactTitleLines = expandedTitle,
-        compactDescriptionLines = expandedDescription,
-        expandedTitleLines = expandedTitle,
-        expandedDescriptionLines = expandedDescription,
-        titleLines = browseTitle,
-        descriptionLines = browseDescription,
+        overviewLines = overview,
+        browseOverviewLines = browseOverview,
         rowBlockHeight = rowBlock,
-        buttonsBottomCompact = buttonsBottomExpanded,
-        textBottomCompact = buttonsBottomExpanded + stackedButtons + expandedTextGap,
-        buttonsBottomExpanded = buttonsBottomExpanded,
-        textBottomExpanded = buttonsBottomExpanded + stackedButtons + expandedTextGap,
-        textTopBrowse = textTopBrowse,
-        rowHiddenWhenCompact = rowHiddenWhenExpanded,
-        rowHiddenWhenExpanded = rowHiddenWhenExpanded,
+        contentBottomFeatured = screen - rowTopFeatured + inset,
+        contentBottomBrowse = screen - rowTopBrowse + HERO_BROWSE_ROW_GAP.value,
+        dotsBottom = screen - rowTopFeatured + HERO_DOTS_BOTTOM_GAP.value,
     )
 }
 
@@ -207,20 +192,16 @@ internal val LocalHeroLayout = compositionLocalOf<HeroLayout> { error("Only insi
 /** The state the page is in; the hero's lines and buttons follow it. */
 internal val LocalHeroMode = compositionLocalOf { HeroMode.Compact }
 
-/** The title and description lines of the state [mode] is showing. */
-internal fun HeroLayout.textLines(mode: HeroMode): Pair<Int, Int> = when (mode) {
-    HeroMode.Compact -> compactTitleLines to compactDescriptionLines
-    HeroMode.Expanded -> expandedTitleLines to expandedDescriptionLines
-    HeroMode.Browse -> titleLines to descriptionLines
+/** The overview's lines in [mode]: none in state 1. */
+internal fun HeroLayout.overviewLines(mode: HeroMode): Int = when (mode) {
+    HeroMode.Compact -> 0
+    HeroMode.Expanded -> overviewLines
+    HeroMode.Browse -> browseOverviewLines
 }
 
-/** The button block's lower edge, from the bottom of the screen, in [mode] (featured states only). */
-internal fun HeroLayout.buttonsBottom(mode: HeroMode): Float =
-    if (mode == HeroMode.Compact) buttonsBottomCompact else buttonsBottomExpanded
-
-/** The hero text's lower edge, from the bottom of the screen, in featured states. */
-internal fun HeroLayout.textBottom(mode: HeroMode): Float =
-    if (mode == HeroMode.Compact) textBottomCompact else textBottomExpanded
+/** The hero content's lower edge, from the bottom of the screen, in [mode]. */
+internal fun HeroLayout.contentBottom(mode: HeroMode): Float =
+    if (mode == HeroMode.Browse) contentBottomBrowse else contentBottomFeatured
 
 /** The row area's top, from the top of the screen, in [mode]. */
 internal fun HeroLayout.rowTop(mode: HeroMode): Float = when (mode) {

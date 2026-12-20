@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,6 +14,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -21,7 +23,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -41,6 +46,15 @@ enum class RatingBadgeSize { CHIP, CARD }
 
 /** "8.9", with a western digit in every language. */
 internal fun formatScore(rating: Double, locale: Locale): String = String.format(locale, "%.1f", rating).westernDigits()
+
+/**
+ * [this] with no font padding and the line box trimmed to the glyphs on both sides, so text sits on the
+ * centre line of whatever holds it instead of being pushed down by the font's ascent padding.
+ */
+fun TextStyle.centeredInLine(): TextStyle = copy(
+    platformStyle = PlatformTextStyle(includeFontPadding = false),
+    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+)
 
 /** The height of one facts line, so rows holding a badge keep it with or without a rating. */
 @Composable
@@ -65,7 +79,7 @@ fun MonoRatingBadge(
     val tone = colors.ratingScale.colorOf(ratingBand(valid))
     val locale = LocalConfiguration.current.locales[0]
     val score = remember(valid, locale) { formatScore(valid, locale) }
-    val meta = MonoThemeTokens.typography.meta
+    val meta = MonoThemeTokens.typography.meta.centeredInLine()
     val bold = meta.copy(fontWeight = FontWeight.Bold)
     val ink = scoreColor ?: colors.onBackground
     if (size == RatingBadgeSize.CARD) {
@@ -83,10 +97,12 @@ fun MonoRatingBadge(
     }
     // 1.2 times the height of a capital letter; the three parts share one centre line.
     val gauge = with(LocalDensity.current) { (meta.fontSize.toDp() * 0.72f * 1.2f).coerceAtLeast(12.dp) }
+    // The chip is one facts line plus 2dp either side; ring, score and source sit on its centre line.
     Row(
         modifier
+            .height(ratingLineHeight() + 4.dp)
             .background(colors.onBackground.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
-            .padding(horizontal = 8.dp, vertical = 2.dp),
+            .padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -138,6 +154,42 @@ private fun BandsPanel(backdrop: Color, rtl: Boolean) {
                 }
         }
     }
+}
+
+/** Preview aid: a 1dp magenta line through the middle of the element, horizontal and vertical. */
+internal fun Modifier.centerGuides(): Modifier = drawWithContent {
+    drawContent()
+    val guide = Color(0xFFFF00FF)
+    drawLine(guide, Offset(0f, size.height / 2f), Offset(size.width, size.height / 2f), 1.dp.toPx())
+    drawLine(guide, Offset(size.width / 2f, 0f), Offset(size.width / 2f, size.height), 1.dp.toPx())
+}
+
+@Composable
+private fun CenterGuidePanel(backdrop: Color, rtl: Boolean) {
+    val direction = if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+    CompositionLocalProvider(LocalLayoutDirection provides direction) {
+        Column(Modifier.background(backdrop).padding(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            listOf(4.2 to RatingSource.PROVIDER, 7.0 to RatingSource.TMDB, 8.9 to RatingSource.IMDB).forEach { (score, source) ->
+                MonoRatingBadge(score, source, Modifier.centerGuides())
+            }
+            // The facts line: age box, dot and text share the line's centre.
+            HeroFacts(8.2, RatingSource.IMDB, listOf("Drama", "2025"), ageRating = "16", modifier = Modifier.centerGuides())
+            HeroFacts(null, RatingSource.IMDB, emptyList(), ageRating = "PG-13", modifier = Modifier.centerGuides())
+        }
+    }
+}
+
+/** The 1dp guides run through the centre of each chip and age box; ring, score and source must straddle the horizontal one. */
+@Preview(widthDp = 440, heightDp = 300)
+@Composable
+private fun CenterGuideLtrPreview() {
+    MonoTheme(MonoFormFactor.TV, darkTheme = true) { CenterGuidePanel(Color(0xFF14181B), rtl = false) }
+}
+
+@Preview(widthDp = 440, heightDp = 300)
+@Composable
+private fun CenterGuideRtlPreview() {
+    MonoTheme(MonoFormFactor.TV, darkTheme = true) { CenterGuidePanel(Color(0xFF14181B), rtl = true) }
 }
 
 @Preview(widthDp = 420, heightDp = 400)

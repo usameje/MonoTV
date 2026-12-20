@@ -87,7 +87,6 @@ fun HeroSkeleton(modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.fillMaxSize()) {
         val layout = rememberHeroLayout(maxHeight)
         val width = heroTextWidth(maxWidth)
-        val button = height(type.button) + spacing.sm * 2
 
         @Composable
         fun Line(style: TextStyle, fraction: Float) {
@@ -96,19 +95,15 @@ fun HeroSkeleton(modifier: Modifier = Modifier) {
         Column(
             Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = spacing.tvSafeHorizontal, bottom = layout.textBottomCompact.dp),
+                .padding(start = spacing.tvSafeHorizontal, bottom = layout.contentBottomFeatured.dp),
         ) {
-            repeat(layout.compactTitleLines) { Line(type.title, if (it == 0) 0.8f else 0.5f) }
-            Spacer(Modifier.height(spacing.sm))
+            Line(type.title, 0.8f)
+            Spacer(Modifier.height(spacing.heroTitleToRating))
+            Line(type.meta, 0.3f)
+            Spacer(Modifier.height(spacing.heroRatingToFacts))
             Line(type.meta, 0.4f)
-        }
-        Row(
-            Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = spacing.tvSafeHorizontal, bottom = layout.buttonsBottomCompact.dp),
-            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-        ) {
-            Bone(spacing.xxl * 3, button, MonoThemeTokens.shapes.pill)
+            Spacer(Modifier.height(spacing.heroOverviewToButtons))
+            Bone(HERO_BUTTON_MIN_WIDTH, HERO_BUTTON_HEIGHT, MonoThemeTokens.shapes.pill)
         }
         RowSkeleton(5, Modifier.padding(top = layout.rowTopCompact.dp)) { LandscapeSkeleton() }
     }

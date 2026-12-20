@@ -46,7 +46,7 @@ fun HeroFacts(
     contentColor: Color? = null,
 ) {
     val colors = MonoThemeTokens.colors
-    val style = MonoThemeTokens.typography.meta
+    val style = MonoThemeTokens.typography.meta.centeredInLine()
     val ink = contentColor ?: colors.onSurfaceMuted
     val shown = facts.filter { it.isNotBlank() }
     val age = ageRating?.trim()?.takeIf { it.isNotEmpty() }
@@ -82,19 +82,27 @@ fun HeroFacts(
     }
 }
 
-/** The age rating (like "16" or "PG-13") as a small filled rounded box. */
+/**
+ * The age rating (like "16" or "PG-13") as a small filled rounded box: exactly one facts line tall,
+ * the same padding at both ends, the text centred in it both ways.
+ */
 @Composable
 private fun AgeRatingBox(text: String, ink: Color) {
-    MonoText(
-        text = text.westernDigits(),
+    Box(
         modifier = Modifier
+            .height(ratingLineHeight())
             .background(MonoThemeTokens.colors.onBackground.copy(alpha = 0.16f), RoundedCornerShape(4.dp))
-            .padding(horizontal = 6.dp, vertical = 1.dp),
-        style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.Bold),
-        color = ink,
-        maxLines = 1,
-        textDirection = TextDirection.Ltr,
-    )
+            .padding(horizontal = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        MonoText(
+            text = text.westernDigits(),
+            style = MonoThemeTokens.typography.meta.centeredInLine().copy(fontWeight = FontWeight.Bold),
+            color = ink,
+            maxLines = 1,
+            textDirection = TextDirection.Ltr,
+        )
+    }
 }
 
 /** A hero's text as it stands in mode A (with overview, buttons, dots) or mode B (card focus: no buttons or dots). */

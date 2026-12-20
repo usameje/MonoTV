@@ -1,6 +1,8 @@
 package tv.own.owntv.ui.components.mono
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -35,6 +37,10 @@ fun PillButton(
     enabled: Boolean = true,
     leadingIcon: (@Composable (Color) -> Unit)? = null,
     alignStart: Boolean = false,
+    /** Overrides the start and end padding (the compact hero buttons use 24dp). */
+    horizontalPadding: androidx.compose.ui.unit.Dp? = null,
+    /** The secondary look: no fill and a thin outline (while not focused). */
+    outlined: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -59,13 +65,21 @@ fun PillButton(
                 when {
                     focused -> colors.focusFill
                     primary -> colors.accent
+                    outlined -> androidx.compose.ui.graphics.Color.Transparent
                     else -> colors.surfaceVariant
                 },
                 shape,
             )
+            .then(
+                if (outlined && !focused) {
+                    Modifier.border(2.dp, colors.onBackground.copy(alpha = 0.7f), shape)
+                } else {
+                    Modifier
+                },
+            )
             .combinedClickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick)
             .semantics { selected = primary }
-            .padding(start = startPad, end = endPad, top = spacing.sm, bottom = spacing.sm),
+            .padding(start = horizontalPadding ?: startPad, end = horizontalPadding ?: endPad, top = spacing.sm, bottom = spacing.sm),
         contentAlignment = if (alignStart) Alignment.CenterStart else Alignment.Center,
     ) {
         if (leadingIcon != null) {
