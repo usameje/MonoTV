@@ -21,7 +21,7 @@ import tv.own.owntv.features.shell.components.VodGroupOrganise
 import tv.own.owntv.features.shell.components.VodGroupWatch
 import tv.own.owntv.ui.components.MenuAction
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.mono.MonoVodOptionsMenu
+import tv.own.owntv.ui.components.mono.MonoVodSidePanel
 
 @Composable
 internal fun MonoSeriesOptionsHost(vm: SeriesViewModel, series: SeriesEntity, callbacks: MonoMenuCallbacks) {
@@ -30,7 +30,6 @@ internal fun MonoSeriesOptionsHost(vm: SeriesViewModel, series: SeriesEntity, ca
     val selectedKey by vm.selectedKey.collectAsStateWithLifecycle()
     val railItems by vm.railItems.collectAsStateWithLifecycle()
     val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
-    val cachedPosters by vm.cachedPosters.collectAsStateWithLifecycle()
     val cache = meta?.takeIf { it.seriesId == series.id }?.cache
     val trailerKey = if (metadataMode.enrich) cache?.trailerKey else null
     val inHistory by produceState(selectedKey == LiveKey.History, series.id) { value = vm.isInHistory(series) }
@@ -41,10 +40,8 @@ internal fun MonoSeriesOptionsHost(vm: SeriesViewModel, series: SeriesEntity, ca
         seriesOrganiseActions(vm, series, callbacks, selectedKey, railItems) +
         seriesDetailActions(vm, series, callbacks, metadataMode)
 
-    MonoVodOptionsMenu(
+    MonoVodSidePanel(
         title = series.name,
-        subtitle = series.year?.toString(),
-        posterUrl = series.posterUrl?.takeIf { it.isNotBlank() } ?: cachedPosters[series.id],
         menu = ContentMenu.SERIES,
         actions = actions,
         disabled = setOfNotNull(
@@ -122,7 +119,7 @@ private fun seriesDetailActions(
     metadataMode: tv.own.owntv.core.metadata.MetadataMode,
 ): List<MenuAction> = buildList {
     val refetchingMsg = stringResource(R.string.content_refetching_tmdb)
-    add(MenuAction("tmdb_details", stringResource(R.string.content_series_details), OwnTVIcon.INFO, group = VodGroupDetails) {
+    add(MenuAction("tmdb_details", stringResource(R.string.details_more_details), OwnTVIcon.INFO, group = VodGroupDetails) {
         callbacks.dismiss(); callbacks.openDetails()
     })
     if (metadataMode.enrich) {

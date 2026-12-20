@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.map
@@ -12,6 +13,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.customize.CustomizeKeys
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.metadata.CachedArtwork
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.MetadataMode
@@ -91,6 +93,11 @@ private class SeriesBrowseModel(
     override fun setRatingFilter(option: RatingFilterOption) = vm.setRatingFilter(option)
     override fun setSearchQuery(query: String) = vm.setSearchQuery(query)
     override fun posterlessVisible(items: List<SeriesEntity>) = vm.onPosterlessVisible(items)
+    override val facts = hub.seriesFacts.facts
+    override fun requestFacts(item: SeriesEntity) = hub.seriesFacts.request(item)
+    override fun focusFacts(item: SeriesEntity) = hub.seriesFacts.requestFocused(item)
+    override fun claimHoldHint() = hub.claimHoldHint()
+    override fun providerBackdrop(item: SeriesEntity) = item.backdropUrl
     override fun requestCategoryPreview(categoryId: Long) = hub.requestSeriesCategoryPreview(categoryId)
     override suspend fun noteTrailer(item: SeriesEntity) = hub.noteSeriesTrailer(item.id, hub.seriesDetailCache(item)?.trailerKey)
 
@@ -116,12 +123,13 @@ private class SeriesBrowseModel(
     @Composable
     override fun heroInfo(item: SeriesEntity, posterUrl: String?, mode: MetadataMode): MonoVodHeroInfo {
         val meta by vm.selectedSeriesMeta.collectAsStateWithLifecycle()
-        return buildSeriesHeroInfo(item, meta?.takeIf { it.seriesId == item.id }, posterUrl, mode)
+        val facts by hub.seriesFacts.facts.collectAsStateWithLifecycle()
+        return buildSeriesHeroInfo(item, meta?.takeIf { it.seriesId == item.id }, facts[item.id], posterUrl, mode)
     }
 
     @Composable
-    override fun hubContent(item: SeriesEntity, art: CachedArtwork?) =
-        seriesHubHeroContent(item, art)
+    override fun hubContent(item: SeriesEntity, art: CachedArtwork?, facts: MetadataCacheEntity?, mode: MetadataMode) =
+        seriesHubHeroContent(item, art, facts, mode, seasonsLabel(facts))
 
     @Composable
     override fun OptionsMenu(item: SeriesEntity, callbacks: MonoMenuCallbacks) =
@@ -135,10 +143,11 @@ private class SeriesBrowseModel(
 internal fun buildSeriesHeroInfo(
     series: SeriesEntity,
     meta: SeriesViewModel.SeriesMeta?,
+    facts: MetadataCacheEntity?,
     posterUrl: String?,
     metadataMode: tv.own.owntv.core.metadata.MetadataMode,
 ): MonoVodHeroInfo {
-    val cache = meta?.cache
+    val cache = facts ?: meta?.cache
     val tmdbWins = metadataMode == tv.own.owntv.core.metadata.MetadataMode.TMDB_ONLY
     val title = tv.own.owntv.ui.shared.details.resolveDetailsTitle(
         tmdbTitle = cache?.title,
@@ -153,7 +162,7 @@ internal fun buildSeriesHeroInfo(
         mode = metadataMode,
     )
     val year = (if (tmdbWins) cache?.year ?: series.year else series.year ?: cache?.year)?.toString()
-    val genres = remember(cache?.genresJson) { parseJsonArray(cache?.genresJson).take(3).joinToString(" · ") }
+    val genres = remember(cache?.genresJson) { parseJsonArray(cache?.genresJson) }
     val providerPlot = series.plot?.takeIf { it.isNotBlank() }
     return MonoVodHeroInfo(
         id = series.id,
@@ -162,29 +171,40 @@ internal fun buildSeriesHeroInfo(
             ?: series.backdropUrl?.takeIf { it.isNotBlank() },
         posterFallbackUrl = posterUrl ?: MetadataImages.poster(cache?.posterPath),
         logoUrl = MetadataImages.logo(cache?.logoPath),
-        year = year,
+        year = null,
         rating = rating?.takeIf { it > 0.0 && it <= 10.0 },
         ratingSource = ratingSource,
-        details = listOfNotNull(genres.takeIf { it.isNotBlank() }),
+        details = monoHeroFacts(genres, seasonsLabel(cache), year, cache?.certification),
         overview = if (tmdbWins) cache?.overview ?: providerPlot else providerPlot ?: cache?.overview,
     )
 }
 
-/** Level 1 `HeroContent` for a series: cache-only TMDB artwork over the provider's own data. */
+@Composable
+private fun seasonsLabel(facts: MetadataCacheEntity?): String? = facts?.seasonCount?.let {
+    pluralStringResource(tv.own.owntv.core.R.plurals.home_trending_seasons, it, it)
+}
+
+/** Level 1 `HeroContent` for a series: TMDB artwork and facts over the provider's own data. */
 internal fun seriesHubHeroContent(
     series: SeriesEntity,
-    art: tv.own.owntv.core.metadata.CachedArtwork?,
+    art: CachedArtwork?,
+    facts: MetadataCacheEntity?,
+    mode: MetadataMode,
+    seasonsLabel: String?,
 ): HeroContent {
     val (rating, ratingSource) = monoCardRating(series.effectiveRatingX10, series.ratingSource, series.rating)
+    val tmdbWins = mode == MetadataMode.TMDB_ONLY
+    val plot = series.plot?.takeIf { it.isNotBlank() }
+    val year = if (tmdbWins) facts?.year ?: series.year else series.year ?: facts?.year
     return HeroContent(
         title = TitleNormalizer.cleanTitle(series.canonicalTitle, series.name).ifBlank { series.name },
         backdrop = art?.heroBackdropUrl ?: art?.backdropUrl ?: series.backdropUrl?.takeIf { it.isNotBlank() },
-        description = series.plot?.takeIf { it.isNotBlank() },
-        year = series.year?.toString(),
+        description = if (tmdbWins) facts?.overview ?: plot else plot ?: facts?.overview,
         rating = rating,
         ratingSource = ratingSource,
-        details = emptyList(),
+        details = monoHeroFacts(parseJsonArray(facts?.genresJson), seasonsLabel, year?.toString(), facts?.certification),
         logo = art?.logoUrl,
-        posterFallback = series.posterUrl?.takeIf { it.isNotBlank() },
+        posterFallback = series.posterUrl?.takeIf { it.isNotBlank() } ?: art?.posterUrl,
+        factsFirst = true,
     )
 }

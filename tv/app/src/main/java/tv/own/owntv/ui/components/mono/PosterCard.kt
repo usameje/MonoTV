@@ -44,13 +44,22 @@ fun PosterCard(
     width: Dp = if (showCaption) CardSizes.posterWidth else CardSizes.homePosterWidth,
     height: Dp = if (showCaption) CardSizes.posterHeight else CardSizes.homePosterHeight,
     onLongClick: (() -> Unit)? = null,
+    /** Shown when [image] does not load. */
+    fallbackImage: Any? = null,
+    onImageError: (() -> Unit)? = null,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val style = MonoThemeTokens.typography.cardTitle
     val shape = MonoThemeTokens.shapes.card
     var imageFailed by remember(image) { mutableStateOf(false) }
-    val hasPoster = image != null && !imageFailed
+    var fallbackFailed by remember(fallbackImage) { mutableStateOf(false) }
+    val shown = when {
+        image != null && !imageFailed -> image
+        !fallbackFailed -> fallbackImage
+        else -> null
+    }
+    val hasPoster = shown != null
     FocusableCard(
         onClick = onClick,
         width = width,
@@ -71,7 +80,14 @@ fun PosterCard(
             }
         },
     ) {
-        PosterArtwork(title, image, hasPoster, style, shape, onError = { imageFailed = true })
+        PosterArtwork(title, shown, hasPoster, style, shape, onError = {
+            if (shown == image) {
+                imageFailed = true
+                onImageError?.invoke()
+            } else {
+                fallbackFailed = true
+            }
+        })
     }
 }
 

@@ -1,28 +1,14 @@
 package tv.own.owntv.features.vod.mono
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -37,15 +23,12 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
+import tv.own.owntv.core.home.CardPicture
+import tv.own.owntv.core.home.chooseCardPicture
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
-import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.ContentRow
 import tv.own.owntv.ui.components.mono.HeroCarousel
@@ -53,12 +36,10 @@ import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.HeroPageState
 import tv.own.owntv.ui.components.mono.HeroRows
 import tv.own.owntv.ui.components.mono.HeroPage
+import tv.own.owntv.ui.components.mono.LandscapeCard
 import tv.own.owntv.ui.components.mono.PosterCard
-import tv.own.owntv.ui.components.mono.PosterSkeleton
 import tv.own.owntv.ui.components.mono.SeeAll
 import tv.own.owntv.ui.shared.format.westernDigits
-import tv.own.owntv.ui.shared.text.MonoText
-import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 internal const val HUB_ROW_CONTINUE = "hub_continue"
 internal const val HUB_ROW_TOP_RATED = "hub_top_rated"
@@ -94,6 +75,7 @@ internal class MonoHubActions<T>(
     val onRequestCategoryPreview: (Long) -> Unit,
     val onOpenCategoryPicker: (String, Any) -> Unit,
     val onOpenGrid: (LiveKey, String, Any) -> Unit,
+    val onOpenFilterSort: () -> Unit,
     val onConsumedReturnTarget: () -> Unit,
 )
 
@@ -153,17 +135,18 @@ internal fun <T : Any> MonoVodHubScreen(
         hero = { heroMod -> HubHero(context, heroMod) },
         modifier = modifier,
     ) {
-        highlightRows(context)
+        continueRow(context)
         row(HUB_ROW_CATEGORIES, visible = true) { CategoriesRow(context) }
+        highlightRows(context)
         categoryRows(context, providerFolders)
     }
 }
 
 private fun <T : Any> hubRowKeys(ui: MonoHubUi<T>, providerFolders: List<LiveRailItem>): List<String> = buildList {
     if (ui.continueItems.isNotEmpty()) add(HUB_ROW_CONTINUE)
+    add(HUB_ROW_CATEGORIES)
     if (ui.topRatedItems.isNotEmpty()) add(HUB_ROW_TOP_RATED)
     if (ui.recentItems.isNotEmpty()) add(HUB_ROW_RECENT)
-    add(HUB_ROW_CATEGORIES)
     providerFolders.forEach { add(hubCategoryRowKey((it.key as LiveKey.Folder).id)) }
 }
 
@@ -230,18 +213,64 @@ private fun <T : Any> HubHero(context: HubRowContext<T>, modifier: Modifier) {
     )
 }
 
+private fun <T : Any> HeroRows.continueRow(context: HubRowContext<T>) {
+    row(HUB_ROW_CONTINUE, visible = context.ui.continueItems.isNotEmpty()) { ContinueRow(context) }
+}
+
+@Composable
+private fun <T : Any> ContinueRow(context: HubRowContext<T>) {
+    val ui = context.ui
+    ContentRow(
+        title = stringResource(R.string.search_continue),
+        items = ui.continueItems,
+        key = { context.cards.id(it) },
+        initialFocusedKey = ui.restoreCardKey.takeIf { ui.restoreRowKey == HUB_ROW_CONTINUE },
+        focusedCardRequester = context.focus.requester(HUB_ROW_CONTINUE),
+        listState = context.focus.listState(HUB_ROW_CONTINUE),
+    ) { item -> ContinueCard(context, item) }
+}
+
+/** 16:9: TMDB's backdrop, else the provider's, else the poster beside the title. */
+@Composable
+private fun <T : Any> ContinueCard(context: HubRowContext<T>, item: T) {
+    val cards = context.cards
+    val tmdbBackdrop = cards.art(item)?.backdropUrl
+    val picture = chooseCardPicture(tmdbBackdrop, cards.providerBackdrop(item), cards.poster(item))
+    var focused by remember { mutableStateOf(false) }
+    MonoArtworkRequest(cards, item, needed = tmdbBackdrop == null)
+    Box {
+        LandscapeCard(
+            title = cards.title(item),
+            image = (picture as? CardPicture.Wide)?.url,
+            poster = cards.poster(item),
+            progress = context.ui.continueProgress[cards.id(item)],
+            onClick = { context.actions.onOpenDetails(item, HUB_ROW_CONTINUE, cards.id(item)) },
+            onLongClick = { context.actions.onLongPressItem(item) },
+            modifier = Modifier.hubCardFocus(context, item) { focused = it },
+        )
+        MonoHoldHint(focused, cards.claimHint, Modifier.align(Alignment.TopCenter))
+    }
+}
+
+/** What focus and the Menu key do on any hub card. */
+private fun <T : Any> Modifier.hubCardFocus(
+    context: HubRowContext<T>,
+    item: T,
+    onFocus: (Boolean) -> Unit,
+): Modifier = onFocusChanged {
+    onFocus(it.isFocused)
+    if (it.isFocused) {
+        context.heroState.onCardFocused(context.actions.toHeroContent(item))
+        context.actions.onItemFocused(item)
+    }
+}.onPreviewKeyEvent { e ->
+    val menu = e.type == KeyEventType.KeyDown && e.key == Key.Menu
+    if (menu) context.actions.onLongPressItem(item)
+    menu
+}
+
 private fun <T : Any> HeroRows.highlightRows(context: HubRowContext<T>) {
     val ui = context.ui
-    row(HUB_ROW_CONTINUE, visible = ui.continueItems.isNotEmpty()) {
-        MonoVodPosterRow(
-            context = context,
-            title = stringResource(R.string.search_continue),
-            rowKey = HUB_ROW_CONTINUE,
-            items = ui.continueItems,
-            seeAll = null,
-            progress = { ui.continueProgress[context.cards.id(it)] },
-        )
-    }
     row(HUB_ROW_TOP_RATED, visible = ui.topRatedItems.isNotEmpty()) {
         MonoVodPosterRow(
             context = context,
@@ -273,13 +302,16 @@ private fun <T : Any> seeAll(context: HubRowContext<T>, label: String, key: Live
 private fun <T : Any> CategoriesRow(context: HubRowContext<T>) {
     val ui = context.ui
     MonoVodCategoriesStrip(
-        railItems = ui.railItems,
-        allLabelRes = ui.allLabelRes,
-        allCount = ui.allCount,
-        categoryCounts = ui.categoryCounts,
+        ui = MonoCategoriesUi(
+            railItems = ui.railItems,
+            allLabelRes = ui.allLabelRes,
+            allCount = ui.allCount,
+            categoryCounts = ui.categoryCounts,
+            returnCardKey = ui.restoreCardKey.takeIf { ui.restoreRowKey == HUB_ROW_CATEGORIES },
+        ),
         rowRequester = context.focus.requester(HUB_ROW_CATEGORIES),
-        returnCardKey = if (ui.restoreRowKey == HUB_ROW_CATEGORIES) ui.restoreCardKey else null,
-        onOpenAllCategories = { context.actions.onOpenCategoryPicker(HUB_ROW_CATEGORIES, "all_categories") },
+        onOpenAllCategories = { context.actions.onOpenCategoryPicker(HUB_ROW_CATEGORIES, CARD_ALL_CATEGORIES) },
+        onOpenFilterSort = context.actions.onOpenFilterSort,
         onOpenCategory = { key, cardKey -> context.actions.onOpenGrid(key, HUB_ROW_CATEGORIES, cardKey) },
     )
 }
@@ -323,199 +355,41 @@ private fun <T : Any> MonoVodPosterRow(
     rowKey: String,
     items: List<T>,
     seeAll: SeeAll?,
-    progress: (T) -> Float? = { null },
 ) {
     val cards = context.cards
-    val ui = context.ui
     ContentRow(
         title = title,
         items = items,
         key = { cards.id(it) },
         seeAll = seeAll,
-        // Only these rows remember which card to return to.
-        initialFocusedKey = ui.restoreCardKey.takeIf { rowKey == HUB_ROW_CONTINUE && ui.restoreRowKey == rowKey },
         focusedCardRequester = context.focus.requester(rowKey),
         listState = context.focus.listState(rowKey),
-    ) { item ->
-        HubCard(context, rowKey, item, progress(item)?.coerceIn(0f, 1f))
-    }
+    ) { item -> HubCard(context, rowKey, item) }
 }
 
 @Composable
-private fun <T : Any> HubCard(context: HubRowContext<T>, rowKey: String, item: T, progress: Float?) {
+private fun <T : Any> HubCard(context: HubRowContext<T>, rowKey: String, item: T) {
     val cards = context.cards
-    val actions = context.actions
     val (rating, ratingSource) = cards.rating(item)
+    val poster = cards.poster(item)
+    var focused by remember { mutableStateOf(false) }
+    MonoArtworkRequest(cards, item, needed = poster == null)
     Box {
         PosterCard(
             title = cards.title(item),
-            image = cards.poster(item),
+            image = poster,
+            fallbackImage = cards.posterFallback(item),
+            onImageError = { cards.requestArtwork(item) },
             year = cards.year(item),
             rating = rating,
             ratingSource = ratingSource,
             showCaption = false,
             width = CardSizes.homePosterWidth,
             height = CardSizes.homePosterHeight,
-            onClick = { actions.onOpenDetails(item, rowKey, cards.id(item)) },
-            onLongClick = { actions.onLongPressItem(item) },
-            modifier = Modifier
-                .onFocusChanged {
-                    if (it.isFocused) {
-                        context.heroState.onCardFocused(actions.toHeroContent(item))
-                        actions.onItemFocused(item)
-                    }
-                }
-                .onPreviewKeyEvent { e ->
-                    val menu = e.type == KeyEventType.KeyDown && e.key == Key.Menu
-                    if (menu) actions.onLongPressItem(item)
-                    menu
-                },
+            onClick = { context.actions.onOpenDetails(item, rowKey, cards.id(item)) },
+            onLongClick = { context.actions.onLongPressItem(item) },
+            modifier = Modifier.hubCardFocus(context, item) { focused = it },
         )
-        if (progress != null && progress > 0.02f && progress < 0.96f) {
-            ResumeBar(progress, Modifier.align(Alignment.BottomCenter))
-        }
-    }
-}
-
-@Composable
-private fun ResumeBar(progress: Float, modifier: Modifier) {
-    Box(
-        modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 6.dp)
-            .height(3.dp)
-            .background(MonoThemeTokens.colors.background.copy(alpha = 0.65f), MonoThemeTokens.shapes.pill),
-    ) {
-        Box(
-            Modifier
-                .fillMaxWidth(progress)
-                .height(3.dp)
-                .background(MonoThemeTokens.colors.accent, MonoThemeTokens.shapes.pill),
-        )
-    }
-}
-
-@Composable
-private fun MonoVodCategoriesStrip(
-    railItems: List<LiveRailItem>,
-    allLabelRes: Int,
-    allCount: Int,
-    categoryCounts: Map<Long, Int>,
-    rowRequester: FocusRequester,
-    returnCardKey: Any?,
-    onOpenAllCategories: () -> Unit,
-    onOpenCategory: (LiveKey, Any) -> Unit,
-) {
-    val spacing = MonoThemeTokens.spacing
-    val quickItems = remember(railItems) {
-        val special = railItems.filter { it.key == LiveKey.All || it.key == LiveKey.Favorites || it.key == LiveKey.History }
-        val topFolders = railItems.filter { it.key is LiveKey.Folder && !it.sealed }.take(12)
-        special + topFolders
-    }
-    Column(Modifier.fillMaxWidth()) {
-        MonoText(
-            text = stringResource(R.string.content_category_browser_title),
-            style = MonoThemeTokens.typography.heading,
-            color = MonoThemeTokens.colors.onBackground,
-            maxLines = 1,
-            modifier = Modifier.padding(horizontal = spacing.tvSafeHorizontal),
-        )
-        Spacer(Modifier.height(spacing.md))
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = spacing.tvSafeHorizontal),
-            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-        ) {
-            item(key = "all_categories", contentType = "mono_cat_tile") {
-                CategoryQuickTile(
-                    label = stringResource(R.string.browse_all_categories),
-                    icon = OwnTVIcon.LIST,
-                    count = null,
-                    onClick = onOpenAllCategories,
-                    modifier = if (returnCardKey == null || returnCardKey == "all_categories") Modifier.focusRequester(rowRequester) else Modifier,
-                )
-            }
-            items(quickItems, key = { it.key.toString() }, contentType = { "mono_cat_tile" }) { item ->
-                val cardKey = item.key.toString()
-                val count = when (val k = item.key) {
-                    LiveKey.All -> allCount.takeIf { it > 0 }
-                    is LiveKey.Folder -> categoryCounts[k.id]?.takeIf { it > 0 }
-                    else -> null
-                }
-                CategoryQuickTile(
-                    label = monoVodCategoryLabel(item, allLabelRes),
-                    icon = item.icon,
-                    count = count,
-                    onClick = { onOpenCategory(item.key, cardKey) },
-                    modifier = if (returnCardKey == cardKey) Modifier.focusRequester(rowRequester) else Modifier,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun CategoryQuickTile(
-    label: String,
-    icon: OwnTVIcon?,
-    count: Int?,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    val bg = if (focused) colors.focusFill else colors.surfaceVariant
-    val fg = if (focused) colors.onFocus else colors.onBackground
-    val muted = if (focused) colors.onFocusMuted else colors.onSurfaceMuted
-    Row(
-        modifier
-            .height(44.dp)
-            .background(bg, MonoThemeTokens.shapes.pill)
-            .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .padding(horizontal = spacing.lg),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (icon != null) OwnTVIcon(icon, fg, Modifier.size(16.dp))
-        MonoText(
-            text = label,
-            style = MonoThemeTokens.typography.button.copy(
-                fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Medium,
-            ),
-            color = fg,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
-        )
-        if (count != null) {
-            MonoText(
-                text = count.toString().westernDigits(),
-                style = MonoThemeTokens.typography.meta,
-                color = muted,
-                maxLines = 1,
-            )
-        }
-    }
-}
-
-@Composable
-private fun MonoVodSkeletonRow(title: String) {
-    val spacing = MonoThemeTokens.spacing
-    Column(Modifier.fillMaxWidth()) {
-        MonoText(
-            text = title,
-            style = MonoThemeTokens.typography.heading,
-            color = MonoThemeTokens.colors.onBackground,
-            maxLines = 1,
-            modifier = Modifier.padding(horizontal = spacing.tvSafeHorizontal),
-        )
-        Spacer(Modifier.height(spacing.md))
-        Row(
-            Modifier.padding(horizontal = spacing.tvSafeHorizontal),
-            horizontalArrangement = Arrangement.spacedBy(spacing.md),
-        ) {
-            repeat(6) { PosterSkeleton() }
-        }
+        MonoHoldHint(focused, cards.claimHint, Modifier.align(Alignment.TopCenter))
     }
 }

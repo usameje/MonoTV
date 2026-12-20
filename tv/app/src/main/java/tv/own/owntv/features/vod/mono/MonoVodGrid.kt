@@ -188,29 +188,62 @@ private fun <T : Any> LoadedGrid(
             if (item == null) {
                 PosterSkeleton()
             } else {
-                val (rating, ratingSource) = cards.rating(item)
-                val layoutDirection = LocalLayoutDirection.current
-                val isRestore = ui.restoreCardId != null && cards.id(item) == ui.restoreCardId
-                PosterCard(
-                    title = cards.title(item),
-                    image = cards.poster(item),
-                    year = cards.year(item),
-                    rating = rating,
-                    ratingSource = ratingSource,
-                    showCaption = true,
-                    width = cardW,
-                    height = cardH,
-                    onClick = { actions.onClick(item) },
-                    onLongClick = { actions.onLongClick(item) },
-                    modifier = Modifier
-                        .then(if (index == 0) Modifier.focusRequester(focus.firstItem) else Modifier)
-                        .then(if (isRestore) Modifier.focusRequester(focus.restore) else Modifier)
-                        .focusRequester(cursor.requesterAt(index))
-                        .onFocusChanged { if (it.isFocused) { cursor.index = index; actions.onFocused(item) } }
-                        .cardKeys(index, layoutDirection, focus) { actions.onLongClick(item) },
-                )
+                GridCard(GridSlot(ui, cards, actions, focus, cursor), item, index, cardW, cardH)
             }
         }
+    }
+}
+
+/** What every card of the grid needs. */
+private class GridSlot<T : Any>(
+    val ui: MonoGridUi<T>,
+    val cards: MonoCardTraits<T>,
+    val actions: MonoGridActions<T>,
+    val focus: MonoGridFocus,
+    val cursor: GridCursor,
+)
+
+@Composable
+private fun <T : Any> GridCard(slot: GridSlot<T>, item: T, index: Int, cardW: Dp, cardH: Dp) {
+    val ui = slot.ui
+    val cards = slot.cards
+    val actions = slot.actions
+    val focus = slot.focus
+    val cursor = slot.cursor
+    val (rating, ratingSource) = cards.rating(item)
+    val layoutDirection = LocalLayoutDirection.current
+    val isRestore = ui.restoreCardId != null && cards.id(item) == ui.restoreCardId
+    val poster = cards.poster(item)
+    var focused by remember { mutableStateOf(false) }
+    MonoArtworkRequest(cards, item, needed = poster == null)
+    Box {
+        PosterCard(
+            title = cards.title(item),
+            image = poster,
+            fallbackImage = cards.posterFallback(item),
+            onImageError = { cards.requestArtwork(item) },
+            year = cards.year(item),
+            rating = rating,
+            ratingSource = ratingSource,
+            showCaption = true,
+            width = cardW,
+            height = cardH,
+            onClick = { actions.onClick(item) },
+            onLongClick = { actions.onLongClick(item) },
+            modifier = Modifier
+                .then(if (index == 0) Modifier.focusRequester(focus.firstItem) else Modifier)
+                .then(if (isRestore) Modifier.focusRequester(focus.restore) else Modifier)
+                .focusRequester(cursor.requesterAt(index))
+                .onFocusChanged {
+                    focused = it.isFocused
+                    if (it.isFocused) {
+                        cursor.index = index
+                        actions.onFocused(item)
+                    }
+                }
+                .cardKeys(index, layoutDirection, focus) { actions.onLongClick(item) },
+        )
+        MonoHoldHint(focused, cards.claimHint, Modifier.align(Alignment.TopCenter))
     }
 }
 

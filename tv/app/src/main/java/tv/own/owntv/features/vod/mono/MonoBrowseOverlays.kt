@@ -23,6 +23,8 @@ import tv.own.owntv.ui.components.TrailerPlayerScreen
 /** Which popup of the browse screen is open. */
 internal class MonoBrowseDialogs<T : Any> {
     var sortOpen by mutableStateOf(false)
+    /** The sort menu was opened from Level 1: focus goes to the sort chip when it closes. */
+    var focusSortPending by mutableStateOf(false)
     var searchOpen by mutableStateOf(false)
     var pickerOpen by mutableStateOf(false)
     var menuItem by mutableStateOf<T?>(null)

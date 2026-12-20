@@ -12,6 +12,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.customize.CustomizeKeys
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.metadata.CachedArtwork
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.MetadataMode
@@ -91,6 +92,11 @@ private class MovieBrowseModel(
     override fun setRatingFilter(option: RatingFilterOption) = vm.setRatingFilter(option)
     override fun setSearchQuery(query: String) = vm.setSearchQuery(query)
     override fun posterlessVisible(items: List<MovieEntity>) = vm.onPosterlessVisible(items)
+    override val facts = hub.movieFacts.facts
+    override fun requestFacts(item: MovieEntity) = hub.movieFacts.request(item)
+    override fun focusFacts(item: MovieEntity) = hub.movieFacts.requestFocused(item)
+    override fun claimHoldHint() = hub.claimHoldHint()
+    override fun providerBackdrop(item: MovieEntity) = item.backdropUrl
     override fun requestCategoryPreview(categoryId: Long) = hub.requestMovieCategoryPreview(categoryId)
     override suspend fun noteTrailer(item: MovieEntity) = hub.noteMovieTrailer(item.id, hub.movieDetailCache(item)?.trailerKey)
 
@@ -116,12 +122,13 @@ private class MovieBrowseModel(
     @Composable
     override fun heroInfo(item: MovieEntity, posterUrl: String?, mode: MetadataMode): MonoVodHeroInfo {
         val meta by vm.selectedMovieMeta.collectAsStateWithLifecycle()
-        return buildMovieHeroInfo(item, meta?.takeIf { it.movieId == item.id }, posterUrl, mode)
+        val facts by hub.movieFacts.facts.collectAsStateWithLifecycle()
+        return buildMovieHeroInfo(item, meta?.takeIf { it.movieId == item.id }, facts[item.id], posterUrl, mode)
     }
 
     @Composable
-    override fun hubContent(item: MovieEntity, art: CachedArtwork?) =
-        movieHubHeroContent(item, art, item.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) })
+    override fun hubContent(item: MovieEntity, art: CachedArtwork?, facts: MetadataCacheEntity?, mode: MetadataMode) =
+        movieHubHeroContent(item, art, facts, mode, movieLength(item, facts))
 
     @Composable
     override fun OptionsMenu(item: MovieEntity, callbacks: MonoMenuCallbacks) =
@@ -132,10 +139,11 @@ private class MovieBrowseModel(
 internal fun buildMovieHeroInfo(
     movie: MovieEntity,
     meta: MovieViewModel.MovieMeta?,
+    facts: MetadataCacheEntity?,
     posterUrl: String?,
     metadataMode: tv.own.owntv.core.metadata.MetadataMode,
 ): MonoVodHeroInfo {
-    val cache = meta?.cache
+    val cache = facts ?: meta?.cache
     val tmdbWins = metadataMode == tv.own.owntv.core.metadata.MetadataMode.TMDB_ONLY
     val title = tv.own.owntv.ui.shared.details.resolveDetailsTitle(
         tmdbTitle = cache?.title,
@@ -150,8 +158,8 @@ internal fun buildMovieHeroInfo(
         mode = metadataMode,
     )
     val year = (if (tmdbWins) cache?.year ?: movie.year else movie.year ?: cache?.year)?.toString()
-    val duration = movie.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) }
-    val genres = remember(cache?.genresJson) { parseJsonArray(cache?.genresJson).take(3).joinToString(" · ") }
+    val duration = movieLength(movie, cache)
+    val genres = remember(cache?.genresJson) { parseJsonArray(cache?.genresJson) }
     val providerPlot = movie.plot?.takeIf { it.isNotBlank() }
     return MonoVodHeroInfo(
         id = movie.id,
@@ -160,34 +168,44 @@ internal fun buildMovieHeroInfo(
             ?: movie.backdropUrl?.takeIf { it.isNotBlank() },
         posterFallbackUrl = posterUrl ?: MetadataImages.poster(cache?.posterPath),
         logoUrl = MetadataImages.logo(cache?.logoPath),
-        year = year,
+        year = null,
         rating = rating?.takeIf { it > 0.0 && it <= 10.0 },
         ratingSource = ratingSource,
-        details = listOfNotNull(duration, genres.takeIf { it.isNotBlank() }),
+        details = monoHeroFacts(genres, duration, year, cache?.certification),
         overview = if (tmdbWins) cache?.overview ?: providerPlot else providerPlot ?: cache?.overview,
     )
 }
 
+/** The provider's length, else TMDB's. */
+@Composable
+private fun movieLength(movie: MovieEntity, facts: MetadataCacheEntity?): String? =
+    (movie.durationSecs?.takeIf { it > 0 } ?: facts?.runtimeMin?.let { it * 60 })?.let { vodRuntime(it) }
+
 /**
- * Level 1 `HeroContent` for a movie: cache-only TMDB artwork over the provider's own data.
- * [durationLabel] is precomputed by the composable caller (string resources are not callable here).
+ * Level 1 `HeroContent` for a movie: TMDB artwork and facts over the provider's own data.
+ * [lengthLabel] is precomputed by the composable caller (string resources are not callable here).
  */
 internal fun movieHubHeroContent(
     movie: MovieEntity,
-    art: tv.own.owntv.core.metadata.CachedArtwork?,
-    durationLabel: String?,
+    art: CachedArtwork?,
+    facts: MetadataCacheEntity?,
+    mode: MetadataMode,
+    lengthLabel: String?,
 ): HeroContent {
     val (rating, ratingSource) = monoCardRating(movie.effectiveRatingX10, movie.ratingSource, movie.rating)
+    val tmdbWins = mode == MetadataMode.TMDB_ONLY
+    val plot = movie.plot?.takeIf { it.isNotBlank() }
+    val year = if (tmdbWins) facts?.year ?: movie.year else movie.year ?: facts?.year
     return HeroContent(
         title = TitleNormalizer.cleanTitle(movie.canonicalTitle, movie.name).ifBlank { movie.name },
         backdrop = art?.heroBackdropUrl ?: art?.backdropUrl ?: movie.backdropUrl?.takeIf { it.isNotBlank() },
-        description = movie.plot?.takeIf { it.isNotBlank() },
-        year = movie.year?.toString(),
+        description = if (tmdbWins) facts?.overview ?: plot else plot ?: facts?.overview,
         rating = rating,
         ratingSource = ratingSource,
-        details = listOfNotNull(durationLabel),
+        details = monoHeroFacts(parseJsonArray(facts?.genresJson), lengthLabel, year?.toString(), facts?.certification),
         logo = art?.logoUrl,
-        posterFallback = movie.posterUrl?.takeIf { it.isNotBlank() },
+        posterFallback = movie.posterUrl?.takeIf { it.isNotBlank() } ?: art?.posterUrl,
+        factsFirst = true,
     )
 }
 

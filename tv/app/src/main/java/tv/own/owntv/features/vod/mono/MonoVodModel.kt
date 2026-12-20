@@ -5,6 +5,7 @@ import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import tv.own.owntv.core.customize.CategoryMove
+import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.metadata.CachedArtwork
 import tv.own.owntv.core.metadata.MetadataMode
@@ -30,6 +31,12 @@ internal class MonoCardTraits<T>(
     val poster: (T) -> String?,
     val year: (T) -> String?,
     val rating: (T) -> Pair<Double?, RatingSource>,
+    /** TMDB's poster, for when the provider's does not load. */
+    val posterFallback: (T) -> String?,
+    val providerBackdrop: (T) -> String?,
+    val art: (T) -> CachedArtwork?,
+    val requestArtwork: (T) -> Unit,
+    val claimHint: () -> Boolean,
 )
 
 /** The options menu's way back into the screen. */
@@ -94,6 +101,12 @@ internal interface MonoVodModel<T : Any> {
     fun setRatingFilter(option: RatingFilterOption)
     fun setSearchQuery(query: String)
     fun posterlessVisible(items: List<T>)
+    /** TMDB details asked for on demand, by local id. */
+    val facts: StateFlow<Map<Long, MetadataCacheEntity>>
+    fun requestFacts(item: T)
+    fun focusFacts(item: T)
+    fun claimHoldHint(): Boolean
+    fun providerBackdrop(item: T): String?
     fun requestCategoryPreview(categoryId: Long)
 
     /** Cache-only trailer lookup for a focused title. */
@@ -121,7 +134,7 @@ internal interface MonoVodModel<T : Any> {
 
     /** Level 1's panel content, from the cache and the provider's own data. */
     @Composable
-    fun hubContent(item: T, art: CachedArtwork?): HeroContent
+    fun hubContent(item: T, art: CachedArtwork?, facts: MetadataCacheEntity?, mode: MetadataMode): HeroContent
 
     @Composable
     fun OptionsMenu(item: T, callbacks: MonoMenuCallbacks)

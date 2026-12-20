@@ -107,12 +107,22 @@ internal fun <T : Any> MonoBrowseScreen(
 @Composable
 private fun <T : Any> monoCardTraits(model: MonoVodModel<T>): MonoCardTraits<T> {
     val cachedPosters by model.cachedPosters.collectAsStateWithLifecycle()
+    val artwork by model.artwork.collectAsStateWithLifecycle()
+    fun images(item: T) = monoCardImages(
+        model.providerPoster(item),
+        artwork[model.id(item)]?.posterUrl ?: cachedPosters[model.id(item)],
+    )
     return MonoCardTraits(
         id = model::id,
         title = model::title,
-        poster = { model.providerPoster(it)?.takeIf { url -> url.isNotBlank() } ?: cachedPosters[model.id(it)] },
+        poster = { images(it).first },
         year = { model.year(it)?.toString() },
         rating = model::rating,
+        posterFallback = { images(it).second },
+        providerBackdrop = model::providerBackdrop,
+        art = { artwork[model.id(it)] },
+        requestArtwork = model::requestFacts,
+        claimHint = model::claimHoldHint,
     )
 }
 
@@ -224,6 +234,7 @@ private fun <T : Any> gridUi(
         chNavUpSkip = upSkip,
         chNavDownSkip = downSkip,
         items = context.pager,
+        focusSort = context.dialogs.focusSortPending,
     )
 }
 
@@ -236,7 +247,11 @@ private fun <T : Any> gridActions(context: MonoBrowseContext<T>, grid: MonoBrows
     val model = context.model
     val dialogs = context.dialogs
     return MonoGridActions(
-        onFocused = model::focused,
+        onFocused = {
+            model.focused(it)
+            model.focusFacts(it)
+        },
+        onConsumedFocusSort = { dialogs.focusSortPending = false },
         onClick = { context.openDetails(it, "__grid__", model.id(it)) },
         onLongClick = dialogs::showMenu,
         onConsumedRestore = { model.nav.setRestore(null) },
@@ -264,12 +279,15 @@ private fun <T : Any> MonoBrowseHub(context: MonoBrowseContext<T>, modifier: Mod
     val continueItems by model.continueItems.collectAsStateWithLifecycle()
     val previews by model.categoryPreviews.collectAsStateWithLifecycle()
     val artwork by model.artwork.collectAsStateWithLifecycle()
+    val facts by model.facts.collectAsStateWithLifecycle()
+    val metadataMode by model.metadataMode.collectAsStateWithLifecycle()
     val trailerKeys by model.trailerKeys.collectAsStateWithLifecycle()
     val content = HashMap<Long, HeroContent>()
     for (item in slides + continueItems + topRated + recent + previews.values.flatten()) {
-        content[model.id(item)] = model.hubContent(item, artwork[model.id(item)])
+        content[model.id(item)] = model.hubContent(item, artwork[model.id(item)], facts[model.id(item)], metadataMode)
     }
     val heroSlides = slides.mapNotNull { item -> content[model.id(item)]?.let { item to it } }
+    LaunchedEffect(slides) { slides.forEach(model::requestFacts) }
     LaunchedEffect(heroSlides.size) {
         val first = heroSlides.firstOrNull()?.first ?: return@LaunchedEffect
         delay(MonoBrowseMetrics.HeroDebounceMs)
@@ -323,7 +341,10 @@ private fun <T : Any> hubActions(context: MonoBrowseContext<T>, contentOf: (T) -
     val model = context.model
     return MonoHubActions(
         toHeroContent = { contentOf(it) ?: HeroContent(title = model.name(it), backdrop = null) },
-        onItemFocused = model::focused,
+        onItemFocused = {
+            model.focused(it)
+            model.focusFacts(it)
+        },
         onPlayHero = {
             model.nav.setRestore(MonoVodRestore.Hero)
             model.open(it)
@@ -336,6 +357,11 @@ private fun <T : Any> hubActions(context: MonoBrowseContext<T>, contentOf: (T) -
             context.dialogs.pickerOpen = true
         },
         onOpenGrid = model.nav::open,
+        onOpenFilterSort = {
+            context.dialogs.focusSortPending = true
+            context.dialogs.sortOpen = true
+            model.nav.open(LiveKey.All, HUB_ROW_CATEGORIES, CARD_FILTER_SORT)
+        },
         onConsumedReturnTarget = { model.nav.setRestore(null) },
     )
 }

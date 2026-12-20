@@ -24,6 +24,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import tv.own.owntv.core.content.AdultCategoryClassifier
 import tv.own.owntv.core.customize.CustomizationStore
+import tv.own.owntv.core.database.OwnTVDatabase
 import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.MovieDao
 import tv.own.owntv.core.database.dao.ProfileDao
@@ -35,6 +36,7 @@ import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.metadata.CachedArtwork
 import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.metadata.MetadataType
+import tv.own.owntv.core.metadata.toCachedArtwork
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
@@ -47,9 +49,14 @@ import tv.own.owntv.core.settings.SettingsRepository
  *   (`Semaphore(3)`) and zero retained `PagingSource` instances.
  * - Bounded LRU cache (max 40 categories) cleared immediately on profile/source/hidden/sealed changes.
  * - Strictly excludes hidden and PIN-locked/sealed categories from all Level 1 rows.
- * - Cache-only TMDB artwork and detail lookup for Hero slides and rows (zero bulk network calls);
- *   focused items may resolve over the network after the standard focus rest.
+ * - Rows warm TMDB artwork from the cache (zero bulk network calls); a focused title, or a visible
+ *   card without a picture, is resolved on demand (see [MonoVodFacts]).
  */
+private const val SLIDE_CANDIDATES = 40
+
+/** A playlist lists a popular title once per language and quality: read enough to fill a row without them. */
+private const val RANKED_COPIES = 10
+
 internal class MonoVodHubViewModel(
     private val movieDao: MovieDao,
     private val seriesDao: SeriesDao,
@@ -60,7 +67,10 @@ internal class MonoVodHubViewModel(
     private val settings: SettingsRepository,
     private val customize: CustomizationStore,
     private val metadata: MetadataRepository,
+    database: OwnTVDatabase,
 ) : ViewModel() {
+
+    private val ratingDao = database.effectiveRatingDao()
 
     private data class ScopeKey(
         val profileId: Long,
@@ -69,6 +79,24 @@ internal class MonoVodHubViewModel(
     )
 
     private val previewGate = Semaphore(MonoBrowseMetrics.PreviewConcurrency)
+
+    val movieFacts = MonoVodFacts<MovieEntity>(viewModelScope, { it.id }, metadata::browseDetails) { id, row ->
+        row.toCachedArtwork()?.let { art -> _movieArtwork.update { it + (id to art) } }
+    }
+    val seriesFacts = MonoVodFacts<SeriesEntity>(viewModelScope, { it.id }, metadata::browseDetails) { id, row ->
+        row.toCachedArtwork()?.let { art -> _seriesArtwork.update { it + (id to art) } }
+    }
+
+    private val holdHintSeen = settings.browseHoldHintSeen.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+    private var holdHintClaimed = false
+
+    /** True once ever: the caller shows the "Hold OK" hint. */
+    fun claimHoldHint(): Boolean {
+        if (holdHintSeen.value || holdHintClaimed) return false
+        holdHintClaimed = true
+        viewModelScope.launch { settings.markBrowseHoldHintSeen() }
+        return true
+    }
 
     val movies = MonoBrowseNav()
     val series = MonoBrowseNav()
@@ -182,6 +210,7 @@ internal class MonoVodHubViewModel(
                 _movieArtwork.value = emptyMap()
                 _movieSlides.value = emptyList()
                 _movieTrailerKeys.value = emptyMap()
+                movieFacts.clear()
                 loadMovieHighlights(scope)
                 loadMovieSlides(scope)
             }
@@ -193,6 +222,7 @@ internal class MonoVodHubViewModel(
                 _seriesArtwork.value = emptyMap()
                 _seriesSlides.value = emptyList()
                 _seriesTrailerKeys.value = emptyMap()
+                seriesFacts.clear()
                 loadSeriesHighlights(scope)
                 loadSeriesSlides(scope)
             }
@@ -235,6 +265,13 @@ internal class MonoVodHubViewModel(
         }
     }
 
+    private suspend fun rankedMovie(scope: ScopeKey, limit: Int): List<MovieEntity> = withContext(Dispatchers.IO) {
+        ratingDao.topRankedMovies(scope.sourceIds, limit * RANKED_COPIES)
+            .filterNot { it.categoryId != null && it.categoryId in scope.blockedCategoryIds }
+            .oncePerTitle { monoTitleKey(it.providerTmdbId, it.canonicalTitle, it.parsedYear, it.name) }
+            .take(limit)
+    }
+
     private suspend fun loadMovieHighlights(scope: ScopeKey) {
         if (scope.profileId < 0 || scope.sourceIds.isEmpty()) {
             _movieContinue.value = emptyList()
@@ -248,9 +285,7 @@ internal class MonoVodHubViewModel(
             movieDao.recentlyWatchedSnapshot(scope.profileId, scope.sourceIds, limit)
                 .filterNot { it.categoryId != null && it.categoryId in blocked }
         }
-        val top = loadOneShotPage(limit * 2) { movieDao.pagingAllRating(scope.sourceIds) }
-            .filter { m -> (m.categoryId == null || m.categoryId !in blocked) && monoValidRating(m.effectiveRatingX10, m.rating) != null }
-            .take(limit)
+        val top = rankedMovie(scope, limit)
         val recent = loadOneShotPage(limit * 2) { movieDao.pagingAllDateAdded(scope.sourceIds) }
             .filterNot { it.categoryId != null && it.categoryId in blocked }
             .take(limit)
@@ -259,6 +294,13 @@ internal class MonoVodHubViewModel(
         _movieTopRated.value = top
         _movieRecent.value = recent
         warmMovieArtwork((top.take(10) + recent.take(10) + cont.take(10)).distinctBy { it.id })
+    }
+
+    private suspend fun rankedSeries(scope: ScopeKey, limit: Int): List<SeriesEntity> = withContext(Dispatchers.IO) {
+        ratingDao.topRankedSeries(scope.sourceIds, limit * RANKED_COPIES)
+            .filterNot { it.categoryId != null && it.categoryId in scope.blockedCategoryIds }
+            .oncePerTitle { monoTitleKey(it.providerTmdbId, it.canonicalTitle, it.parsedYear, it.name) }
+            .take(limit)
     }
 
     private suspend fun loadSeriesHighlights(scope: ScopeKey) {
@@ -274,9 +316,7 @@ internal class MonoVodHubViewModel(
             seriesDao.recentlyWatchedSnapshot(scope.profileId, scope.sourceIds, limit)
                 .filterNot { it.categoryId != null && it.categoryId in blocked }
         }
-        val top = loadOneShotPage(limit * 2) { seriesDao.pagingAllRating(scope.sourceIds) }
-            .filter { s -> (s.categoryId == null || s.categoryId !in blocked) && monoValidRating(s.effectiveRatingX10, s.rating) != null }
-            .take(limit)
+        val top = rankedSeries(scope, limit)
         val recent = loadOneShotPage(limit * 2) { seriesDao.pagingAllDateAdded(scope.sourceIds) }
             .filterNot { it.categoryId != null && it.categoryId in blocked }
             .take(limit)
@@ -325,21 +365,17 @@ internal class MonoVodHubViewModel(
         }
     }.distinctUntilChanged()
 
-    /**
-     * Level 1 hero slides: the most-rated + recently-added standouts, clean titles, every one with a
-     * valid `0 < rating <= 10.0`. Cache-only: no TMDB network here, ever.
-     */
+    /** Level 1 hero slides: 5-8 standouts from the titles with enough votes to be ranked. */
     private suspend fun loadMovieSlides(scope: ScopeKey) {
         if (scope.profileId < 0 || scope.sourceIds.isEmpty()) return
-        val blocked = scope.blockedCategoryIds
-        val candidates = withContext(Dispatchers.IO) {
-            (loadOneShotPage(MonoBrowseMetrics.RowPreviewLimit) { movieDao.pagingAllRating(scope.sourceIds) } +
-                loadOneShotPage(MonoBrowseMetrics.RowPreviewLimit) { movieDao.pagingAllDateAdded(scope.sourceIds) })
-                .filterNot { it.categoryId != null && it.categoryId in blocked }
-                .distinctBy { it.id }
-        }
-        val picked = candidates
-            .filter { monoValidRating(it.effectiveRatingX10, it.rating) != null }
+        val ranked = rankedMovie(scope, SLIDE_CANDIDATES)
+        // The newest of the well-voted titles, then the highest rated; without any, just the newest.
+        val picked = (ranked.sortedByDescending { it.addedAt ?: 0L }.take(MonoBrowseMetrics.HeroSlideCount / 2) + ranked)
+            .ifEmpty {
+                loadOneShotPage(MonoBrowseMetrics.RowPreviewLimit) { movieDao.pagingAllDateAdded(scope.sourceIds) }
+                    .filterNot { it.categoryId != null && it.categoryId in scope.blockedCategoryIds }
+            }
+            .distinctBy { it.id }
             .take(MonoBrowseMetrics.HeroSlideCount)
         if (movieScope.value != scope) return
         _movieSlides.value = picked
@@ -348,15 +384,14 @@ internal class MonoVodHubViewModel(
 
     private suspend fun loadSeriesSlides(scope: ScopeKey) {
         if (scope.profileId < 0 || scope.sourceIds.isEmpty()) return
-        val blocked = scope.blockedCategoryIds
-        val candidates = withContext(Dispatchers.IO) {
-            (loadOneShotPage(MonoBrowseMetrics.RowPreviewLimit) { seriesDao.pagingAllRating(scope.sourceIds) } +
-                loadOneShotPage(MonoBrowseMetrics.RowPreviewLimit) { seriesDao.pagingAllDateAdded(scope.sourceIds) })
-                .filterNot { it.categoryId != null && it.categoryId in blocked }
-                .distinctBy { it.id }
-        }
-        val picked = candidates
-            .filter { monoValidRating(it.effectiveRatingX10, it.rating) != null }
+        val ranked = rankedSeries(scope, SLIDE_CANDIDATES)
+        // The newest of the well-voted titles, then the highest rated; without any, just the newest.
+        val picked = (ranked.sortedByDescending { it.addedAt ?: 0L }.take(MonoBrowseMetrics.HeroSlideCount / 2) + ranked)
+            .ifEmpty {
+                loadOneShotPage(MonoBrowseMetrics.RowPreviewLimit) { seriesDao.pagingAllDateAdded(scope.sourceIds) }
+                    .filterNot { it.categoryId != null && it.categoryId in scope.blockedCategoryIds }
+            }
+            .distinctBy { it.id }
             .take(MonoBrowseMetrics.HeroSlideCount)
         if (seriesScope.value != scope) return
         _seriesSlides.value = picked

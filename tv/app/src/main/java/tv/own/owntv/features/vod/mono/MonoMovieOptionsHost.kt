@@ -26,7 +26,7 @@ import tv.own.owntv.features.shell.components.VodGroupWatch
 import tv.own.owntv.features.subtitles.SubtitleDeletePopup
 import tv.own.owntv.ui.components.MenuAction
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.mono.MonoVodOptionsMenu
+import tv.own.owntv.ui.components.mono.MonoVodSidePanel
 
 @Composable
 internal fun MonoMovieOptionsHost(vm: MovieViewModel, movie: MovieEntity, callbacks: MonoMenuCallbacks) {
@@ -35,7 +35,6 @@ internal fun MonoMovieOptionsHost(vm: MovieViewModel, movie: MovieEntity, callba
     val selectedKey by vm.selectedKey.collectAsStateWithLifecycle()
     val railItems by vm.railItems.collectAsStateWithLifecycle()
     val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
-    val cachedPosters by vm.cachedPosters.collectAsStateWithLifecycle()
     var subs by remember(movie.id) { mutableStateOf(emptyList<tv.own.owntv.core.database.dao.LinkedSubtitle>()) }
     var deletingSubs by remember(movie.id) { mutableStateOf(false) }
     LaunchedEffect(movie.id) { subs = runCatching { vm.downloadedSubtitles(movie) }.getOrDefault(emptyList()) }
@@ -53,10 +52,8 @@ internal fun MonoMovieOptionsHost(vm: MovieViewModel, movie: MovieEntity, callba
         movieOrganiseActions(vm, movie, callbacks, selectedKey, railItems) +
         movieDetailActions(vm, movie, callbacks, metadataMode, subs.isNotEmpty()) { deletingSubs = true }
 
-    MonoVodOptionsMenu(
+    MonoVodSidePanel(
         title = movie.name,
-        subtitle = movie.year?.toString(),
-        posterUrl = movie.posterUrl?.takeIf { it.isNotBlank() } ?: cachedPosters[movie.id],
         menu = ContentMenu.MOVIE,
         actions = actions,
         disabled = setOfNotNull(
@@ -163,7 +160,7 @@ private fun movieDetailActions(
     onDeleteSubs: () -> Unit,
 ): List<MenuAction> = buildList {
     val refetchingMsg = stringResource(R.string.content_refetching_tmdb)
-    add(MenuAction("tmdb_details", stringResource(R.string.content_movie_details), OwnTVIcon.INFO, group = VodGroupDetails) {
+    add(MenuAction("tmdb_details", stringResource(R.string.details_more_details), OwnTVIcon.INFO, group = VodGroupDetails) {
         callbacks.dismiss(); callbacks.openDetails()
     })
     if (metadataMode.enrich) {

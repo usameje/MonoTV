@@ -79,6 +79,7 @@ internal class MonoGridUi<T : Any>(
     val chNavUpSkip: Int,
     val chNavDownSkip: Int,
     val items: LazyPagingItems<T>,
+    val focusSort: Boolean,
 )
 
 /** What Level 2 can ask for. */
@@ -96,6 +97,7 @@ internal class MonoGridActions<T>(
     val onResetRatingFilter: () -> Unit,
     val onClearSearch: () -> Unit,
     val onBackToHub: () -> Unit,
+    val onConsumedFocusSort: () -> Unit,
 )
 
 /** Where focus can go inside Level 2. */
@@ -200,6 +202,17 @@ private fun <T : Any> GridFocusEffects(
     onEntryHook: (((() -> Boolean)?) -> Unit)?,
 ) {
     val items = ui.items
+    LaunchedEffect(ui.focusSort, ui.hasAnyModal) {
+        if (!ui.focusSort || ui.hasAnyModal) return@LaunchedEffect
+        repeat(10) {
+            withFrameNanos { }
+            if (runCatching { focus.sort.requestFocus() }.getOrDefault(false)) {
+                actions.onConsumedFocusSort()
+                return@LaunchedEffect
+            }
+        }
+        actions.onConsumedFocusSort()
+    }
     DisposableEffect(onEntryHook, items.itemCount, ui.sealed) {
         onEntryHook?.invoke { focus.toGridOrToolbar() }
         onDispose { onEntryHook?.invoke(null) }
@@ -253,6 +266,12 @@ private fun <T : Any> MonoVodGridToolbar(
             onLongClick = actions.onLongPressCategory,
             modifier = Modifier.focusRequester(focus.category),
         )
+        MonoText(
+            text = stringResource(R.string.browse_filter_label),
+            style = MonoThemeTokens.typography.meta,
+            color = MonoThemeTokens.colors.onSurfaceMuted,
+            maxLines = 1,
+        )
         RatingFilterRow(
             selected = ui.ratingFilter,
             onSelected = actions.onSelectRating,
@@ -288,7 +307,7 @@ private fun MonoVodToolbarTail(
             MonoVodFixedSortChip(label = stringResource(R.string.content_newest_first))
         } else {
             MonoVodSortChip(
-                label = monoVodSortLabel(sortMode),
+                label = stringResource(R.string.browse_sort_label, monoVodSortLabel(sortMode)),
                 onClick = onOpenSortMenu,
                 modifier = Modifier.focusRequester(sortFocus),
             )
@@ -361,8 +380,6 @@ private fun MonoVodGridHeader(
             shown = hero
         }
     }
-    val colors = MonoThemeTokens.colors
-    val typography = MonoThemeTokens.typography
     val spacing = MonoThemeTokens.spacing
     val active = shown
 
@@ -378,27 +395,36 @@ private fun MonoVodGridHeader(
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.Bottom,
         ) {
             MonoVodEyebrowRow(categoryLabel, countText)
-            if (active != null) {
-                Spacer(Modifier.height(spacing.xs))
-                MonoVodGridTitle(active)
-                Spacer(Modifier.height(4.dp))
-                MonoVodGridMetaRow(active)
-                val plot = active.overview?.trim()?.takeIf { it.isNotEmpty() }
-                if (plot != null) {
-                    Spacer(Modifier.height(4.dp))
-                    MonoText(
-                        text = plot,
-                        style = typography.body,
-                        color = colors.onSurfaceMuted,
-                        maxLines = 2,
-                        minLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textDirection = TextDirection.Content,
-                        textAlign = TextAlign.Start,
-                    )
-                }
-            }
+            if (active != null) MonoVodGridFacts(active)
         }
+    }
+}
+
+/** Title or logo, the facts, a two-line synopsis, then the rating. */
+@Composable
+private fun MonoVodGridFacts(info: MonoVodHeroInfo) {
+    val colors = MonoThemeTokens.colors
+    Spacer(Modifier.height(MonoThemeTokens.spacing.xs))
+    MonoVodGridTitle(info)
+    Spacer(Modifier.height(4.dp))
+    MonoVodGridMetaRow(info)
+    val plot = info.overview?.trim()?.takeIf { it.isNotEmpty() }
+    if (plot != null) {
+        Spacer(Modifier.height(4.dp))
+        MonoText(
+            text = plot,
+            style = MonoThemeTokens.typography.body,
+            color = colors.onSurfaceMuted,
+            maxLines = 2,
+            minLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textDirection = TextDirection.Content,
+            textAlign = TextAlign.Start,
+        )
+    }
+    if (info.rating != null) {
+        Spacer(Modifier.height(4.dp))
+        RatingLabel(year = null, rating = info.rating, source = info.ratingSource, contentColor = colors.onBackground)
     }
 }
 
@@ -437,34 +463,15 @@ private fun MonoVodGridTitle(info: MonoVodHeroInfo) {
 
 @Composable
 private fun MonoVodGridMetaRow(info: MonoVodHeroInfo) {
-    val colors = MonoThemeTokens.colors
-    val typography = MonoThemeTokens.typography
-    val trailing = remember(info.details) {
-        info.details.filter { it.isNotBlank() }.joinToString("  ·  ").westernDigits()
-    }
-    Row(
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (!info.year.isNullOrBlank() || (info.rating != null && info.rating > 0.0)) {
-            RatingLabel(
-                year = info.year,
-                rating = info.rating,
-                source = info.ratingSource,
-                contentColor = colors.onBackground,
-            )
-        }
-        if (trailing.isNotBlank()) {
-            MonoText(
-                text = trailing,
-                style = typography.meta,
-                color = colors.onSurfaceMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textDirection = TextDirection.Content,
-            )
-        }
-    }
+    val line = remember(info.details) { info.details.joinToString("  ·  ").westernDigits() }
+    MonoText(
+        text = line,
+        style = MonoThemeTokens.typography.meta,
+        color = MonoThemeTokens.colors.onSurfaceMuted,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        textDirection = TextDirection.Content,
+    )
 }
 
 /** `Category · N` eyebrow over the header. */

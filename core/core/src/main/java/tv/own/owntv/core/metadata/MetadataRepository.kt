@@ -132,6 +132,23 @@ class MetadataRepository(
         return result
     }
 
+    /**
+     * [resolveMovie] for the browse screens, which also show runtime, age rating and vote count: a row
+     * cached before those were stored is fetched again.
+     */
+    suspend fun browseDetails(movie: MovieEntity): MetadataCacheEntity? {
+        val row = resolveMovie(movie) ?: return null
+        if (row.voteCount != null) return row
+        return fetchAndCache(row.tmdbId, currentLang(), force = true) ?: row
+    }
+
+    /** Series counterpart to [browseDetails]. */
+    suspend fun browseDetails(series: tv.own.owntv.core.database.entity.SeriesEntity): MetadataCacheEntity? {
+        val row = resolveSeries(series) ?: return null
+        if (row.voteCount != null) return row
+        return fetchAndCacheTv(row.tmdbId, currentLang(), fallback = null, force = true) ?: row
+    }
+
     private suspend fun resolveMovieMetadata(movie: MovieEntity): MetadataCacheEntity? {
         if (!settings.metadataConfig().enabled) return null
         healNegativeMatchesOnce()
@@ -418,6 +435,10 @@ class MetadataRepository(
                 logoPath = details.logoPath,
                 originalLanguage = details.originalLanguage,
                 updatedAt = now,
+                runtimeMin = details.runtimeMin,
+                seasonCount = details.seasonCount,
+                certification = details.certification,
+                voteCount = details.voteCount,
             )
             fallback != null -> MetadataCacheEntity(
                 key = tvCacheKey(tmdbId, lang), tmdbId = tmdbId, imdbId = null, type = TYPE_TV,
@@ -614,12 +635,7 @@ class MetadataRepository(
         }.toMap()
 
     private suspend fun cachedArtwork(items: List<Pair<Long, String>>, tv: Boolean): Map<Long, CachedArtwork> =
-        cachedRows(items, tv).mapNotNull { (id, row) ->
-            val backdrop = MetadataImages.backdrop(row.backdropPath)
-            val heroBackdrop = MetadataImages.backdrop(row.backdropPath, size = "w1280")
-            val logo = MetadataImages.logo(row.logoPath)
-            if (backdrop == null && logo == null) null else id to CachedArtwork(backdrop, heroBackdrop, logo)
-        }.toMap()
+        cachedRows(items, tv).mapNotNull { (id, row) -> row.toCachedArtwork()?.let { id to it } }.toMap()
 
     private suspend fun cachedRows(
         items: List<Pair<Long, String>>,
@@ -898,6 +914,10 @@ class MetadataRepository(
                 logoPath = details.logoPath,
                 originalLanguage = details.originalLanguage,
                 updatedAt = now,
+                runtimeMin = details.runtimeMin,
+                seasonCount = details.seasonCount,
+                certification = details.certification,
+                voteCount = details.voteCount,
             )
             fallback != null -> MetadataCacheEntity(
                 key = cacheKey(tmdbId, lang), tmdbId = tmdbId, imdbId = null, type = TYPE_MOVIE,

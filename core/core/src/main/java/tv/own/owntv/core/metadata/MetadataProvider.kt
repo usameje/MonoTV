@@ -196,6 +196,13 @@ data class MovieDetails(
     val adult: Boolean = false,
     /** Non-blank localized titles from TMDB `translations` (zero extra calls). */
     val translatedTitles: List<String> = emptyList(),
+    /** Movie length in minutes. */
+    val runtimeMin: Int? = null,
+    /** Show seasons. */
+    val seasonCount: Int? = null,
+    /** Age rating, e.g. "PG-13" or "TV-MA". */
+    val certification: String? = null,
+    val voteCount: Int = 0,
 )
 
 /** Outcome of a direct TMDB details request, distinguishing 404 from transient transport/backoff errors. */
