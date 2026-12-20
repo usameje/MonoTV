@@ -160,8 +160,7 @@ private fun <T : Any> BrowseEffects(context: MonoBrowseContext<T>, level: MonoBr
     val pager = context.pager
     LaunchedEffect(gridState, pager) {
         snapshotFlow {
-            gridState.layoutInfo.visibleItemsInfo
-                .mapNotNull { info -> pager.peek(info.index) }
+            visibleLoadedItems(gridState.layoutInfo.visibleItemsInfo.map { it.index }, pager.itemCount, pager::peek)
                 .filter { model.providerPoster(it).isNullOrBlank() }
         }.distinctUntilChanged().collect { model.posterlessVisible(it) }
     }

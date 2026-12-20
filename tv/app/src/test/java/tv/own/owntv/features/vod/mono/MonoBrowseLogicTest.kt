@@ -70,4 +70,21 @@ class MonoBrowseLogicTest {
         assertEquals(RatingFilterOption.ALL, RatingFilterOption.fromMinimum(null))
         assertEquals(RatingFilterOption.ALL, RatingFilterOption.fromMinimum(42))
     }
+
+    @Test
+    fun `visible indices past a shrunken list are skipped instead of peeked`() {
+        // Favorites/History: the grid still reports the old layout (indices 0..6) but only 2 items are loaded.
+        val items = listOf("a", "b")
+        val peeked = mutableListOf<Int>()
+        val result = visibleLoadedItems((0..6).toList(), items.size) { peeked += it; items[it] }
+        assertEquals(listOf("a", "b"), result)
+        assertEquals(listOf(0, 1), peeked)
+    }
+
+    @Test
+    fun `visible items skip placeholders and an empty list`() {
+        assertEquals(listOf("a", "c"), visibleLoadedItems(listOf(0, 1, 2), 3) { listOf("a", null, "c")[it] })
+        assertEquals(emptyList<String>(), visibleLoadedItems(listOf(0, 1), 0) { error("must not peek") })
+        assertEquals(emptyList<String>(), visibleLoadedItems(listOf(-1), 3) { error("must not peek") })
+    }
 }

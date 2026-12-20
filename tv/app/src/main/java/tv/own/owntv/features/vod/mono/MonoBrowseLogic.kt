@@ -9,6 +9,14 @@ import tv.own.owntv.core.metadata.EffectiveRatingSource
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
 import tv.own.owntv.ui.shared.components.RatingSource
 
+/**
+ * The loaded items behind the grid's visible indices. The grid's last layout can outlive the list it was
+ * measured for (a switch to Favorites or History shrinks it), so indices at or past [itemCount] are dropped
+ * instead of peeked, which would throw `IndexOutOfBoundsException`.
+ */
+internal fun <T : Any> visibleLoadedItems(indices: List<Int>, itemCount: Int, peek: (Int) -> T?): List<T> =
+    indices.filter { it in 0 until itemCount }.mapNotNull(peek)
+
 /** The sort the grid runs with: a "See all" visit borrows one without saving it. */
 internal fun effectiveSort(saved: SortMode, temporary: SortMode?): SortMode = temporary ?: saved
 
