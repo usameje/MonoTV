@@ -40,7 +40,7 @@ internal val HERO_CONTENT_BOTTOM_INSET = HERO_DOTS_BOTTOM_GAP + HERO_DOTS_SIZE +
 internal const val HERO_LOGO_WIDTH_FRACTION = 0.32f
 
 /** The title slot: logos and text titles live in it, bottom-start aligned, in every state. */
-internal val HERO_TITLE_SLOT = 80.dp
+internal val HERO_TITLE_SLOT = 64.dp
 
 /**
  * The text title (no logo) is shown 1.6 times the title style in one line. A longer title shrinks its font

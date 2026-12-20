@@ -112,7 +112,7 @@ internal fun trendingHeroContent(
             duration?.let(::add)
         },
         logo = panel?.logoUrl ?: extras?.logoUrl ?: cached?.logoUrl,
-        ageRating = panel?.certification,
+        ageRating = panel?.certification ?: extras?.certification,
         posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
             ?: MetadataImages.poster(snap.posterPath)
             ?: providerPoster?.takeIf { it.isNotBlank() },

@@ -31,3 +31,16 @@ private fun certificationOf(block: JSONObject?, region: String?, read: (JSONObje
         .associateBy { it.optString("iso_3166_1") }
     return certificationCountries(region).firstNotNullOfOrNull { code -> byCountry[code]?.let(read) }
 }
+
+/** A cached row that was never asked for its age rating retries after this long (legacy rows at once). */
+private const val CERTIFICATION_RETRY_MS = 6L * 3600 * 1000
+
+/**
+ * Rows cached before age ratings existed hold null; a fetch that found none stores "" (checked, none).
+ * A movie or show row with null is fetched again, at most every [CERTIFICATION_RETRY_MS] when details keep failing.
+ */
+internal fun certificationNeedsBackfill(carriesOne: Boolean, certification: String?, updatedAt: Long, now: Long): Boolean =
+    certification == null && carriesOne && now - updatedAt > CERTIFICATION_RETRY_MS
+
+/** Stored when TMDB has no age rating for the title: checked, none. */
+internal val NO_CERTIFICATION: String = String()

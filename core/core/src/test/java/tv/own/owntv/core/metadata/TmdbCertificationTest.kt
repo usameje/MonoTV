@@ -37,4 +37,15 @@ class TmdbCertificationTest {
         assertEquals("R", parseMovieCertification(json, "FR"))
         assertEquals("R", parseMovieCertification(json, ""))
     }
+
+    @Test
+    fun oldRowsWithoutAnAgeRatingAreFetchedAgain() {
+        val now = 100L * 3600 * 1000
+        assertEquals(true, certificationNeedsBackfill(true, null, 0L, now))
+        assertEquals(true, certificationNeedsBackfill(true, null, 0L, now))
+        // Checked and none, a row just written, and rows that never carry one are left alone.
+        assertEquals(false, certificationNeedsBackfill(true, NO_CERTIFICATION, 0L, now))
+        assertEquals(false, certificationNeedsBackfill(true, null, now - 1000L, now))
+        assertEquals(false, certificationNeedsBackfill(false, null, 0L, now))
+    }
 }
