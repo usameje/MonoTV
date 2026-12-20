@@ -37,7 +37,6 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.PosterSkeleton
-import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -164,7 +163,6 @@ private fun CategoryQuickTile(
     val focused by interaction.collectIsFocusedAsState()
     val bg = if (focused) colors.focusFill else colors.surfaceVariant
     val fg = if (focused) colors.onFocus else colors.onBackground
-    val muted = if (focused) colors.onFocusMuted else colors.onSurfaceMuted
     Row(
         modifier
             .height(44.dp)
@@ -186,12 +184,7 @@ private fun CategoryQuickTile(
             textDirection = TextDirection.Content,
         )
         if (count != null) {
-            MonoText(
-                text = count.toString().westernDigits(),
-                style = MonoThemeTokens.typography.meta,
-                color = muted,
-                maxLines = 1,
-            )
+            MonoCountBadge(count, focused)
         }
     }
 }

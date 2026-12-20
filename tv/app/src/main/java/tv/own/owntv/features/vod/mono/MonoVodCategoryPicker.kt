@@ -50,7 +50,6 @@ import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.TextInputDialog
-import tv.own.owntv.ui.components.mono.MonoMenuDivider
 import tv.own.owntv.ui.components.mono.MonoMenuPanel
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -197,7 +196,11 @@ private fun PickerPanel(
         ) {
             PickerHeader(shownCount)
             PickerSearchRow(query = query, onClick = onOpenFilter, modifier = searchModifier)
-            MonoMenuDivider()
+            // Same 4dp to the first row as between rows (the list adds the other 4dp).
+            Box(
+                Modifier.padding(top = MonoThemeTokens.spacing.sm).fillMaxWidth().height(1.dp)
+                    .background(MonoThemeTokens.colors.surfaceVariant),
+            )
             list()
         }
     }
