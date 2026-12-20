@@ -1,6 +1,5 @@
 package tv.own.owntv.features.search
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
@@ -32,13 +31,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -369,7 +362,7 @@ private fun LanguageKeyContent(isoCode: String, contentColor: Color) {
         horizontalArrangement = Arrangement.spacedBy(LANGUAGE_ITEM_GAP, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        KeyboardGlobeIcon(contentColor)
+        OwnTVIcon(OwnTVIcon.LANGUAGE, contentColor, Modifier.size(GLOBE_ICON_SIZE), strokeWidth = GLOBE_ICON_STROKE)
         BasicText(
             text = isoCode,
             style = MonoThemeTokens.typography.meta.copy(color = contentColor, textAlign = TextAlign.Center),
@@ -377,21 +370,6 @@ private fun LanguageKeyContent(isoCode: String, contentColor: Color) {
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
         )
-    }
-}
-
-/** Minimal outline globe matching the top-bar and hero 2.0dp rounded monochrome icon stroke. */
-@Composable
-private fun KeyboardGlobeIcon(color: Color) {
-    Canvas(Modifier.size(GLOBE_ICON_SIZE)) {
-        val unit = size.minDimension / 24f
-        val strokeWidth = GLOBE_ICON_STROKE.toPx() / unit
-        val stroke = Stroke(strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        scale(unit, unit, pivot = Offset.Zero) {
-            drawCircle(color = color, radius = 9.2f, center = Offset(12f, 12f), style = stroke)
-            drawLine(color, Offset(2.8f, 12f), Offset(21.2f, 12f), strokeWidth = strokeWidth, cap = StrokeCap.Round)
-            drawOval(color = color, topLeft = Offset(7.6f, 2.8f), size = Size(8.8f, 18.4f), style = stroke)
-        }
     }
 }
 

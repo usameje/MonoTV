@@ -21,6 +21,8 @@ data class MonoColors(
     val focusFill: Color = onBackground,
     val onFocus: Color = background,
     val onFocusMuted: Color = background.copy(alpha = 0.78f),
+    /** The resting fill of the hero's buttons: the text colour at 20%, so white-ish on dark and dark on light. */
+    val buttonFill: Color = onBackground.copy(alpha = 0.20f),
     val popupSurface: Color = surface.copy(alpha = 0.97f),
     val popupBorder: Color = onBackground.copy(alpha = 0.16f),
     /** Muted score colours, red to green, tuned for this palette's dark or light surfaces. */

@@ -16,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -27,7 +26,7 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 /**
  * A pill-shaped button. At rest [primary] fills it with the accent and the others with the surface
  * variant; in focus either one turns into a solid fill of the text colour. Text controls take no ring and
- * do not grow.
+ * do not grow. [translucent] is the hero's look instead (see there).
  */
 @Composable
 fun PillButton(
@@ -44,8 +43,11 @@ fun PillButton(
     outlined: Boolean = false,
     /** Overrides the label's style (the compact hero buttons use a step smaller). */
     labelStyle: androidx.compose.ui.text.TextStyle? = null,
-    /** The button grows to this scale while focused. */
-    focusScale: Float = 1f,
+    /**
+     * The hero look: a translucent neutral fill and the text colour at rest, a solid [MonoColors.focusFill]
+     * with [MonoColors.onFocus] in focus. No accent, no border; [primary] and [outlined] are ignored.
+     */
+    translucent: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -54,6 +56,7 @@ fun PillButton(
     val shape = MonoThemeTokens.shapes.pill
     val contentColor = when {
         focused -> colors.onFocus
+        translucent -> colors.onBackground
         primary -> colors.onAccent
         else -> colors.onBackground
     }
@@ -63,14 +66,13 @@ fun PillButton(
         else -> spacing.xl
     }
     val endPad = if (leadingIcon != null || alignStart) spacing.lg else spacing.xl
-    val scale by androidx.compose.animation.core.animateFloatAsState(if (focused) focusScale else 1f)
     Box(
         modifier
-            .graphicsLayer { scaleX = scale; scaleY = scale }
             .alpha(if (enabled) 1f else 0.45f)
             .background(
                 when {
                     focused -> colors.focusFill
+                    translucent -> colors.buttonFill
                     primary -> colors.accent
                     outlined -> androidx.compose.ui.graphics.Color.Transparent
                     else -> colors.surfaceVariant
@@ -78,7 +80,7 @@ fun PillButton(
                 shape,
             )
             .then(
-                if (outlined && !focused) {
+                if (outlined && !translucent && !focused) {
                     Modifier.border(2.dp, colors.onBackground.copy(alpha = 0.7f), shape)
                 } else {
                     Modifier

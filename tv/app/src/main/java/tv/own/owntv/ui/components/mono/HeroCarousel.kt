@@ -1,6 +1,5 @@
 package tv.own.owntv.ui.components.mono
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -38,13 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -58,6 +51,7 @@ import androidx.compose.ui.unit.min
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
+import tv.own.owntv.ui.components.OwnTVIcon
 import kotlinx.coroutines.delay
 import tv.own.owntv.ui.shared.theme.MonoSpacing
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -68,7 +62,6 @@ private const val REST_MS = 300L
 private const val MAX_SLIDES = 7
 private val HERO_BUTTON_ICON_SIZE = 18.dp
 private val HERO_ICON_STROKE = 2.0.dp
-private const val HERO_BUTTON_FOCUS_SCALE = 1.06f
 
 /**
  * The top of a [HeroPage]. Idle (the top bar has focus) it is compact: title and metadata, the Play
@@ -261,11 +254,11 @@ private fun ButtonBlock(
                 .then(Modifier.focusRequester(state.play))
                 .then(turnsSlides),
             primary = true,
-            leadingIcon = { HeroPlayOutlineIcon(it) },
+            translucent = true,
+            leadingIcon = { OwnTVIcon(OwnTVIcon.PLAY, it, Modifier.size(HERO_BUTTON_ICON_SIZE), strokeWidth = HERO_ICON_STROKE) },
             alignStart = true,
             horizontalPadding = HERO_BUTTON_H_PADDING,
             labelStyle = labelStyle,
-            focusScale = HERO_BUTTON_FOCUS_SCALE,
         )
         val animate = ownTvTween<Float>(200)
         AnimatedVisibility(
@@ -283,55 +276,13 @@ private fun ButtonBlock(
                         .then(toPlay)
                         .then(toRow)
                         .then(turnsSlides),
-                    leadingIcon = { HeroInfoOutlineIcon(it) },
+                    leadingIcon = { OwnTVIcon(OwnTVIcon.INFO, it, Modifier.size(HERO_BUTTON_ICON_SIZE), strokeWidth = HERO_ICON_STROKE) },
                     alignStart = true,
                     horizontalPadding = HERO_BUTTON_H_PADDING,
             labelStyle = labelStyle,
-            focusScale = HERO_BUTTON_FOCUS_SCALE,
-                    outlined = true,
+                    translucent = true,
                 )
             }
-        }
-    }
-}
-
-/** Soft-cornered play outline matching the top bar's 2.0dp rounded monochrome icon stroke. */
-@Composable
-private fun HeroPlayOutlineIcon(color: Color) {
-    val triangle = remember {
-        Path().apply {
-            moveTo(6.6f, 5.9f)
-            quadraticTo(6.6f, 3.8f, 8.38f, 4.91f)
-            lineTo(18.02f, 10.89f)
-            quadraticTo(19.8f, 12.0f, 18.02f, 13.11f)
-            lineTo(8.38f, 19.09f)
-            quadraticTo(6.6f, 20.2f, 6.6f, 18.1f)
-            close()
-        }
-    }
-    Canvas(Modifier.size(HERO_BUTTON_ICON_SIZE)) {
-        val unit = size.minDimension / 24f
-        scale(unit, unit, pivot = Offset.Zero) {
-            drawPath(
-                path = triangle,
-                color = color,
-                style = Stroke(HERO_ICON_STROKE.toPx() / unit, cap = StrokeCap.Round, join = StrokeJoin.Round),
-            )
-        }
-    }
-}
-
-/** Info-circle `(i)` outline matching the top bar's 2.0dp rounded monochrome icon stroke. */
-@Composable
-private fun HeroInfoOutlineIcon(color: Color) {
-    Canvas(Modifier.size(HERO_BUTTON_ICON_SIZE)) {
-        val unit = size.minDimension / 24f
-        val strokeWidth = HERO_ICON_STROKE.toPx() / unit
-        val stroke = Stroke(strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        scale(unit, unit, pivot = Offset.Zero) {
-            drawCircle(color = color, radius = 9.2f, center = Offset(12f, 12f), style = stroke)
-            drawLine(color, Offset(12f, 11.4f), Offset(12f, 16.4f), strokeWidth = strokeWidth, cap = StrokeCap.Round)
-            drawLine(color, Offset(12f, 7.6f), Offset(12f, 7.65f), strokeWidth = strokeWidth, cap = StrokeCap.Round)
         }
     }
 }

@@ -56,9 +56,25 @@ enum class OwnTVIcon {
     MIC,
 }
 
-/** Parsed once: [StageGlyphPaths] in 24-unit coordinates. */
+/**
+ * TV redraws of three Stage glyphs, in the style of the top bar's search, profile and weather marks: a
+ * 24-unit grid, 2-unit stroke, round caps and joins, outline only, about 18 units of ink (3 to 21), and
+ * corners softened to the same ~2-unit radius as the bar's rounded boxes. They replace the shared
+ * [StageGlyphPaths] entries of the same name everywhere the TV draws them (hero buttons, Details, menus,
+ * the Search keyboard's language key).
+ */
+internal val TvGlyphPaths: Map<OwnTVIcon, String> = mapOf(
+    // A triangle with rounded corners (quadratic curves 2.2 units out from each vertex, 2.6 at the tip).
+    OwnTVIcon.PLAY to "M7 6.7Q7 4.5 8.89 5.63L17.27 10.66Q19.5 12 17.27 13.34L8.89 18.37Q7 19.5 7 17.3Z",
+    // Circle r9 like CLOCK and PLAY_CIRCLE, a stem and a dot on the centre line.
+    OwnTVIcon.INFO to "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM12 11.2v5.3M12 7.7h.01",
+    // Circle r9, the equator, and a meridian ellipse 6.4 units wide, all inside the same r9.
+    OwnTVIcon.LANGUAGE to "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM3 12h18M12 3c2.2 2.5 3.4 5.5 3.4 9s-1.2 6.5-3.4 9c-2.2-2.5-3.4-5.5-3.4-9S9.8 5.5 12 3z",
+)
+
+/** Parsed once: [StageGlyphPaths] in 24-unit coordinates, with the TV's own redraws laid over it. */
 private val StagePaths: Map<OwnTVIcon, Path> by lazy {
-    StageGlyphPaths.mapValues { PathParser().parsePathString(it.value).toPath() }
+    (StageGlyphPaths + TvGlyphPaths).mapValues { PathParser().parsePathString(it.value).toPath() }
 }
 
 /** Only these are drawn solid; every other glyph ignores [filled]. */
@@ -87,6 +103,8 @@ fun OwnTVIcon(
     tint: Color,
     modifier: Modifier = Modifier,
     filled: Boolean = false,
+    /** Fixes the stroke in dp for the Stage glyphs (a small icon that keeps the bar's 2dp line). */
+    strokeWidth: androidx.compose.ui.unit.Dp? = null,
 ) {
     Canvas(modifier = modifier) {
         val s = size.minDimension / 24f // scale: 24-unit grid -> px
@@ -99,7 +117,11 @@ fun OwnTVIcon(
                 drawPath(
                     stagePath,
                     tint,
-                    style = if (filled && icon in StageFillable) Fill else Stroke(2f, cap = StrokeCap.Round, join = StrokeJoin.Round),
+                    style = if (filled && icon in StageFillable) {
+                        Fill
+                    } else {
+                        Stroke(strokeWidth?.let { it.toPx() / s } ?: 2f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                    },
                 )
             }
             return@Canvas
