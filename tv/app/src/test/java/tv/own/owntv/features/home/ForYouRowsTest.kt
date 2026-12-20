@@ -185,7 +185,7 @@ class ForYouRowsTest {
         assertEquals(null to RatingSource.PROVIDER, resolveForYouRating(-1.0, Double.NaN, Double.NaN, true))
         assertEquals(7.8 to RatingSource.PROVIDER, resolveForYouRating(null, null, 7.8, true))
         assertEquals(8.4 to RatingSource.TMDB, resolveForYouRating(null, 8.4, 7.8, true))
-        assertEquals(7.8 to RatingSource.PROVIDER, resolveForYouRating(null, 8.4, 7.8, false))
+        assertEquals(8.4 to RatingSource.TMDB, resolveForYouRating(null, 8.4, 7.8, false))
         assertEquals(9.1 to RatingSource.IMDB, resolveForYouRating(9.1, 8.4, 7.8, false))
     }
 

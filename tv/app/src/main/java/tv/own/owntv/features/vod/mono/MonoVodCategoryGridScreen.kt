@@ -53,7 +53,8 @@ import tv.own.owntv.R
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.monoLogoContrastHalo
-import tv.own.owntv.ui.shared.components.RatingLabel
+import tv.own.owntv.ui.shared.components.HeroFacts
+import tv.own.owntv.ui.shared.components.RatingBadgeSize
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.components.RatingFilterRow
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -407,7 +408,7 @@ private fun MonoVodGridFacts(info: MonoVodHeroInfo) {
     Spacer(Modifier.height(MonoThemeTokens.spacing.xs))
     MonoVodGridTitle(info)
     Spacer(Modifier.height(4.dp))
-    MonoVodGridMetaRow(info)
+    HeroFacts(info.rating, info.ratingSource, info.details, badgeSize = RatingBadgeSize.DETAILS)
     val plot = info.overview?.trim()?.takeIf { it.isNotEmpty() }
     if (plot != null) {
         Spacer(Modifier.height(4.dp))
@@ -421,10 +422,6 @@ private fun MonoVodGridFacts(info: MonoVodHeroInfo) {
             textDirection = TextDirection.Content,
             textAlign = TextAlign.Start,
         )
-    }
-    if (info.rating != null) {
-        Spacer(Modifier.height(4.dp))
-        RatingLabel(year = null, rating = info.rating, source = info.ratingSource, contentColor = colors.onBackground)
     }
 }
 
@@ -459,19 +456,6 @@ private fun MonoVodGridTitle(info: MonoVodHeroInfo) {
             textAlign = TextAlign.Start,
         )
     }
-}
-
-@Composable
-private fun MonoVodGridMetaRow(info: MonoVodHeroInfo) {
-    val line = remember(info.details) { info.details.joinToString("  ·  ").westernDigits() }
-    MonoText(
-        text = line,
-        style = MonoThemeTokens.typography.meta,
-        color = MonoThemeTokens.colors.onSurfaceMuted,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        textDirection = TextDirection.Content,
-    )
 }
 
 /** `Category · N` eyebrow over the header. */

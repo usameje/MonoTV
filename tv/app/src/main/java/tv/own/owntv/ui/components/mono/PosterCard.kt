@@ -1,10 +1,13 @@
 package tv.own.owntv.ui.components.mono
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,15 +17,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import tv.own.owntv.ui.shared.components.RatingLabel
+import tv.own.owntv.ui.shared.components.MonoRatingBadge
+import tv.own.owntv.ui.shared.components.RatingBadgeSize
 import tv.own.owntv.ui.shared.components.RatingSource
+import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -76,7 +83,7 @@ fun PosterCard(
                     color = if (focused) colors.onBackground else colors.onSurfaceMuted,
                 )
                 Spacer(Modifier.height(spacing.xs))
-                RatingLabel(year, rating, ratingSource, contentColor = if (focused) colors.onBackground else colors.onSurfaceMuted)
+                PosterMeta(year, rating, ratingSource, if (focused) colors.onBackground else colors.onSurfaceMuted)
             }
         },
     ) {
@@ -126,5 +133,19 @@ private fun PosterArtwork(
                 )
             }
         }
+    }
+}
+
+/** Year and the small rating badge under a card; the row keeps its height without either. */
+@Composable
+private fun PosterMeta(year: String?, rating: Double?, source: RatingSource, ink: Color) {
+    val style = MonoThemeTokens.typography.meta
+    Row(
+        Modifier.heightIn(min = RatingBadgeSize.CARD.ring + RatingBadgeSize.CARD.padV * 2 + 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (year != null) MonoText(year.westernDigits(), style = style, color = ink, maxLines = 1)
+        MonoRatingBadge(rating, source, size = RatingBadgeSize.CARD)
     }
 }

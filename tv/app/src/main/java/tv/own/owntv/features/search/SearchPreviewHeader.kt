@@ -48,7 +48,8 @@ import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.ui.components.ChannelLogoTile
-import tv.own.owntv.ui.shared.components.RatingLabel
+import tv.own.owntv.ui.shared.components.HeroFacts
+import tv.own.owntv.ui.shared.components.RatingBadgeSize
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.details.parseJsonStringList
 import tv.own.owntv.ui.shared.format.formatClock
@@ -67,7 +68,7 @@ private val PREVIEW_LOGO_WIDTH = 104.dp
 private val PREVIEW_LOGO_HEIGHT = 64.dp
 private val PREVIEW_PROGRESS_HEIGHT = 3.dp
 private val PREVIEW_VERTICAL_PADDING = 10.dp
-private val PREVIEW_META_HEIGHT = 20.dp
+private val PREVIEW_META_HEIGHT = 28.dp
 
 @Immutable
 internal data class SearchPreviewModel(
@@ -419,33 +420,13 @@ private fun PreviewTextColumn(model: SearchPreviewModel, modifier: Modifier = Mo
 
 @Composable
 private fun PreviewMetaRow(model: SearchPreviewModel) {
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-    val style = MonoThemeTokens.typography.meta
-    val dot = stringResource(R.string.content_epg_bits_separator).trim()
-    val hasRatingOrYear = model.year != null || model.rating != null
-    Row(
+    HeroFacts(
+        rating = model.rating,
+        ratingSource = model.ratingSource,
+        facts = listOfNotNull(model.year) + model.metaDetails,
         modifier = Modifier.fillMaxWidth().height(PREVIEW_META_HEIGHT),
-        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (hasRatingOrYear) {
-            RatingLabel(model.year, model.rating, model.ratingSource)
-        }
-        model.metaDetails.forEachIndexed { index, detail ->
-            if (hasRatingOrYear || index > 0) {
-                MonoText(dot, style = style, color = colors.onSurfaceMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            MonoText(
-                text = detail.westernDigits(),
-                modifier = if (index == model.metaDetails.lastIndex) Modifier.weight(1f, fill = false) else Modifier,
-                style = style,
-                color = colors.onSurfaceMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
+        badgeSize = RatingBadgeSize.DETAILS,
+    )
 }
 
 @Composable

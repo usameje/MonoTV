@@ -19,7 +19,7 @@ class MonoVodFactsTest {
     @Test
     fun heroFacts_keepOrderAndSkipWhatIsUnknown() {
         assertEquals(
-            listOf("Drama, Crime", "1h 52m", "2025", "R"),
+            listOf("2025", "1h 52m", "Drama, Crime", "R"),
             monoHeroFacts(listOf("Drama", "Crime", "Thriller"), "1h 52m", "2025", "R"),
         )
         assertEquals(listOf("2025"), monoHeroFacts(emptyList(), null, "2025", null))

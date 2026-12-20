@@ -59,7 +59,7 @@ import coil3.request.crossfade
 import coil3.size.Precision
 import kotlinx.coroutines.flow.first
 import tv.own.owntv.R
-import tv.own.owntv.ui.shared.components.RatingLabel
+import tv.own.owntv.ui.shared.components.HeroFacts
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 import tv.own.owntv.ui.shared.text.MonoText
@@ -114,7 +114,7 @@ data class HeroContent(
     val logo: Any? = null,
     /** Portrait poster fallback when [backdrop] is unavailable (drawn TopCenter under the scrim). */
     val posterFallback: Any? = null,
-    /** Movies and Series: [details], then a two-line description, then the rating. */
+    /** Movies and Series: the facts line, then a two-line description. */
     val factsFirst: Boolean = false,
 )
 
@@ -334,7 +334,11 @@ private fun HeroText(
             onLogoError = { logoFailed = true },
         )
         Spacer(Modifier.height(spacing.sm))
-        if (content.factsFirst) FactsLine(content.details) else MetadataLine(content)
+        HeroFacts(
+            rating = positiveRatingOrNull(content.rating),
+            ratingSource = content.ratingSource,
+            facts = listOfNotNull(content.year) + content.details,
+        )
         if (synopsisLines > 0) {
             Spacer(Modifier.height(spacing.md))
             MonoText(
@@ -346,11 +350,6 @@ private fun HeroText(
                 minLines = synopsisLines,
                 overflow = TextOverflow.Ellipsis,
             )
-        }
-        if (content.factsFirst) {
-            Spacer(Modifier.height(spacing.sm))
-            // Holds its height without a rating too.
-            RatingLabel(null, positiveRatingOrNull(content.rating), content.ratingSource, contentColor = colors.onSurfaceMuted)
         }
         if (progress != null) {
             Spacer(Modifier.height(HERO_PROGRESS_TOP_GAP))
@@ -428,39 +427,6 @@ private fun HeroProgress(progress: Float, modifier: Modifier) {
             drawRoundRect(colors.accent, Offset(if (rtl) size.width - done else 0f, 0f), Size(done, size.height), radius)
         },
     )
-}
-
-/** "Drama, Crime · 1h 52m · 2025 · R" */
-@Composable
-private fun FactsLine(facts: List<String>) {
-    val dot = stringResource(R.string.content_epg_bits_separator).trim()
-    MonoText(
-        facts.joinToString("  $dot  ").westernDigits(),
-        style = MonoThemeTokens.typography.meta,
-        color = MonoThemeTokens.colors.onSurfaceMuted,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
-}
-
-/** "2025 · IMDb 8.9 · 1h 52m · Drama", with only the parts there are. */
-@Composable
-private fun MetadataLine(content: HeroContent) {
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-    val style = MonoThemeTokens.typography.meta
-    val dot = stringResource(R.string.content_epg_bits_separator).trim()
-    val validRating = positiveRatingOrNull(content.rating)
-    val rated = content.year != null || validRating != null
-    // Parts, not one string, so that each keeps its own direction.
-    Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
-        // Holds the line's height when there is nothing to say.
-        RatingLabel(content.year, validRating, content.ratingSource, contentColor = colors.onSurfaceMuted)
-        content.details.forEachIndexed { index, detail ->
-            if (rated || index > 0) MonoText(dot, style = style, color = colors.onSurfaceMuted, maxLines = 1)
-            MonoText(detail.westernDigits(), style = style, color = colors.onSurfaceMuted, maxLines = 1)
-        }
-    }
 }
 
 /** The static backdrop image (or TopCenter-cropped poster fallback), decoded at screen size. */
