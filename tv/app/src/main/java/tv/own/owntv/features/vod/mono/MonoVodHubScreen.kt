@@ -238,6 +238,7 @@ private fun <T : Any> ContinueCard(context: HubRowContext<T>, item: T) {
     val picture = chooseCardPicture(tmdbBackdrop, cards.providerBackdrop(item), cards.poster(item))
     var focused by remember { mutableStateOf(false) }
     MonoArtworkRequest(cards, item, needed = tmdbBackdrop == null)
+    if (focused) KeepHeroCurrent(context, item)
     Box {
         LandscapeCard(
             title = cards.title(item),
@@ -250,6 +251,13 @@ private fun <T : Any> ContinueCard(context: HubRowContext<T>, item: T) {
         )
         MonoHoldHint(focused, cards.claimHint, Modifier.align(Alignment.TopCenter))
     }
+}
+
+/** The focused card's facts and artwork can arrive after it took focus: the hero follows. */
+@Composable
+private fun <T : Any> KeepHeroCurrent(context: HubRowContext<T>, item: T) {
+    val content = context.actions.toHeroContent(item)
+    LaunchedEffect(content) { context.heroState.onCardFocused(content) }
 }
 
 /** What focus and the Menu key do on any hub card. */
@@ -374,6 +382,7 @@ private fun <T : Any> HubCard(context: HubRowContext<T>, rowKey: String, item: T
     val poster = cards.poster(item)
     var focused by remember { mutableStateOf(false) }
     MonoArtworkRequest(cards, item, needed = poster == null)
+    if (focused) KeepHeroCurrent(context, item)
     Box {
         PosterCard(
             title = cards.title(item),

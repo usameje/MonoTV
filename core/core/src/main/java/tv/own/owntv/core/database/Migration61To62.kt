@@ -11,5 +11,6 @@ val MIGRATION_61_62 = object : Migration(61, 62) {
         connection.execSQL("ALTER TABLE `metadata_cache` ADD COLUMN `seasonCount` INTEGER")
         connection.execSQL("ALTER TABLE `metadata_cache` ADD COLUMN `certification` TEXT")
         connection.execSQL("ALTER TABLE `metadata_cache` ADD COLUMN `voteCount` INTEGER")
+        OwnTVDatabase.healSchema(connection)
     }
 }

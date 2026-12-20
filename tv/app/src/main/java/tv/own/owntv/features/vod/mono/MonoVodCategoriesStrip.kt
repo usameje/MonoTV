@@ -52,7 +52,8 @@ private fun quickCategories(railItems: List<LiveRailItem>): List<LiveRailItem> =
     railItems.filter { it.key == LiveKey.All || it.key == LiveKey.Favorites || it.key == LiveKey.History } +
         railItems.filter { it.key is LiveKey.Folder && !it.sealed }.take(12)
 
-/** The quick-access chips: `All categories`, `Filter & sort`, then All, Favorites, History and folders. */
+/** The quick-access chips: `All categories`, `Filter & sort`, then All, Favorites, History and folders.
+ * The space to the next row's title belongs to this row, as in ContentRow. */
 @Composable
 internal fun MonoVodCategoriesStrip(
     ui: MonoCategoriesUi,
@@ -65,7 +66,6 @@ internal fun MonoVodCategoriesStrip(
     val quickItems = remember(ui.railItems) { quickCategories(ui.railItems) }
     fun returning(cardKey: Any) =
         if ((ui.returnCardKey ?: CARD_ALL_CATEGORIES) == cardKey) Modifier.focusRequester(rowRequester) else Modifier
-    // The space to the next row's title belongs to the row, as in ContentRow.
     Column(Modifier.fillMaxWidth().padding(bottom = spacing.rowGap)) {
         MonoText(
             text = stringResource(R.string.content_category_browser_title),

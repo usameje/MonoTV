@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
+import tv.own.owntv.core.metadata.MetadataRepository
 
 /** TMDB lookups the browse screens may run at once. */
 private const val FACTS_CONCURRENCY = 2
@@ -28,40 +29,46 @@ internal class MonoVodFacts<T : Any>(
     private val onFound: (Long, MetadataCacheEntity) -> Unit,
 ) {
     private val gate = Semaphore(FACTS_CONCURRENCY)
+    /** The focused title never waits behind the cards' posters. */
+    private val focusGate = Semaphore(1)
     private val asked = HashSet<Long>()
     private var focusJob: Job? = null
     private val _facts = MutableStateFlow<Map<Long, MetadataCacheEntity>>(emptyMap())
     val facts: StateFlow<Map<Long, MetadataCacheEntity>> = _facts.asStateFlow()
 
     fun request(item: T) {
-        val id = idOf(item)
-        if (!asked.add(id)) return
-        scope.launch {
-            val row = try {
-                gate.withPermit { fetch(item) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                asked.remove(id) // offline: ask again the next time the title is shown
-                null
-            } ?: return@launch
-            if (_facts.value.size > MAX_FACTS) {
-                _facts.value = emptyMap()
-                asked.clear() // dropped titles must be able to come back
-                asked.add(id)
-            }
-            _facts.update { it + (id to row) }
-            onFound(id, row)
-        }
+        if (asked.add(idOf(item))) scope.launch { load(item, gate) }
     }
 
     /** [request] for the focused title, once focus has rested on it. */
     fun requestFocused(item: T) {
         focusJob?.cancel()
         focusJob = scope.launch {
-            delay(MonoBrowseMetrics.HeroDebounceMs)
-            request(item)
+            delay(MetadataRepository.FOCUS_DEBOUNCE_MS)
+            val id = idOf(item)
+            asked.add(id)
+            // Its own job: moving on must not cancel a lookup that has started.
+            if (id !in _facts.value) scope.launch { load(item, focusGate) }
         }
+    }
+
+    private suspend fun load(item: T, permits: Semaphore) {
+        val id = idOf(item)
+        val row = try {
+            permits.withPermit { fetch(item) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            asked.remove(id) // offline: ask again the next time the title is shown
+            null
+        } ?: return
+        if (_facts.value.size > MAX_FACTS) {
+            _facts.value = emptyMap()
+            asked.clear() // dropped titles must be able to come back
+            asked.add(id)
+        }
+        _facts.update { it + (id to row) }
+        onFound(id, row)
     }
 
     fun clear() {
