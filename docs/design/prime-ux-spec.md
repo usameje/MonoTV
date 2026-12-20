@@ -1,7 +1,8 @@
-# MonoTV — Prime Video TV UX Specification
+# MonoTV UX spec
 
-Locked UX reference for MonoTV on Android TV / Fire TV (Tasks 11, 14, 15, and follow-up passes).
+TV UX reference for MonoTV on Android TV / Fire TV, taking the best patterns of Netflix and Prime Video into an IPTV player.
 Borrow **interaction patterns**, never third-party branding, logos, fonts, icons, colours, or wording.
+Sections 1–4 are the locked rules. Section 5 maps each pattern to what ships and what is missing; where they differ, 1–4 win.
 
 ## 1. Shell & Navigation
 - **Top-tab `MonoShell` only (`TabBar`).** Explicitly **no left vertical icon dock**.
@@ -65,3 +66,120 @@ Borrow **interaction patterns**, never third-party branding, logos, fonts, icons
 - **Settings & More:**
   - **Two-pane Settings:** scrollable left section rail + right options column paired with a contextual help/editor pane (including live Mono theme picker with icon and banner previews).
   - **More hub:** profile header + Switch pill, optional near-opaque **Show playlist** switcher anchored beside its trigger, settings group launcher cards, Backup & Restore, Local Sync, Playback Error Log, About, and Developer tools.
+
+## 5. Netflix + Prime Video pattern map
+
+**From** names where the pattern is best known. **Data:** `TMDB`, `Provider` (playlist/EPG), `Local` (history, favourites, settings on the device). Paths are under `tv/app/src/main/java/tv/own/owntv/` unless another module is named. **Fit:** `Done` = ships, keep as is; a number = ROADMAP task or proposed row (section 6).
+
+**Never copy:** rent/buy badges, prices, "included with" labels, channel-subscription upsells, ads, sponsored heroes. Every title shown must be playable from the user's own sources.
+
+### 5.1 Hero (For you, Movies, Series)
+| Pattern | From | Data | Status | Fit |
+| :-- | :-- | :-- | :-- | :-: |
+| Full-bleed rotating billboard with title logo, short facts, Play + Details | Both | TMDB, Provider fallback | `ui/components/mono/HeroCarousel.kt` | Done |
+| Trailer starts after focus rests on the hero; never on row cards | Netflix | TMDB trailer key | `ui/components/mono/HeroTrailer.kt`; timing and sound as in the refactor guide, "TV home page" | Done |
+| Hero follows the focused card in rows (info panel, ~300ms) | Both | TMDB, Provider | §4 Home | Done |
+| Play button says Resume with time left | Both | Local | §4 Home; details pages | Done |
+
+### 5.2 Row types (For you)
+Order: Continue watching, Top 10, My List, Because you watched, New movies, New series, Favourite channels. An empty row is not drawn.
+
+| Pattern | From | Data | Status | Fit |
+| :-- | :-- | :-- | :-- | :-: |
+| Continue watching: 16:9, progress bar, newest first; series show the next episode | Both | Local | `features/home/foryou/ForYouRows.kt` | Done |
+| Top 10: large rank number beside each poster | Netflix | TMDB trending matched to Provider (`trending_items.trendingRank`) | Trending row exists, unnumbered | 10c |
+| Because you watched *X*: titles close to the latest watched movie or series | Netflix | Local history + cached TMDB facts | Ranker exists (`features/details/Similar*Reader.kt`), no Home row | 10c |
+| My List: favourite movies and series in one row, newest first | Both ("My List" / "Watchlist") | Local (`FavoriteEntity`) | For you has favourite channels only; dock Home has separate rows | 10d |
+| New movies / New series | Both | Provider | Ships | Done |
+
+- **Top 10** means "trending on TMDB, among titles you have". Never claim "most watched" or "in your country". Hide it below 5 matches (kids filtering can leave very few). Numbers are drawn text in western digits, mirrored in RTL.
+- **Because you watched:** one row, local only, no new network bulk calls. Skip already-watched titles, hidden categories and PIN-locked categories; hide below 5 results.
+- **My List** is a view over existing favourites. No new table; existing favourites must survive.
+
+### 5.3 Card shapes and focus
+| Pattern | From | Screen | Data | Status | Fit |
+| :-- | :-- | :-- | :-- | :-- | :-: |
+| 2:3 posters for catalogue rows and grids | Netflix | For you, Movies, Series | TMDB, Provider | `PosterCard.kt` | Done |
+| 16:9 for anything in progress and for episodes | Both | Continue watching, Episodes | TMDB backdrop/still, Provider | `LandscapeCard.kt` | Done |
+| Ranked poster (number + 2:3) | Netflix | Top 10 row | rank | New variant of `PosterCard` | 10c |
+| Focus = accent ring + scale, no size change of the row | Both | All | — | §3, `FocusableCard.kt` | Done |
+
+Netflix's card that expands into an inline video preview is **not** adopted: it breaks the no-animated-size rule and the Fire TV budget. The hero panel carries that information.
+
+### 5.4 Long-press side panel
+| Pattern | From | Screen | Data | Status | Fit |
+| :-- | :-- | :-- | :-- | :-- | :-: |
+| Hold OK: panel from the end edge with More details, favourite (My List), Hide, more | MonoTV / Google TV convention | Movies, Series | Local | `ui/components/mono/MonoVodSidePanel.kt` | Done |
+| Mark watched, remove from history (also clears resume) | Both | Movies, Series | Local | In `features/vod/mono/Mono*OptionsHost.kt` | Done |
+| Same panel on For you cards, incl. "Remove from Continue watching" | Both | For you | Local | Missing: cards accept long-press, For you passes none | 10e |
+| Same panel on Search results | MonoTV | Search | Local | Missing | 10e |
+
+One panel, same action order everywhere; only actions that apply are listed. Back closes it and restores the card.
+
+### 5.5 Details page (movie and series)
+| Pattern | From | Data | Status | Fit |
+| :-- | :-- | :-- | :-- | :-: |
+| Backdrop, logo, facts, age rating, short plot, full plot on demand | Both | TMDB, Provider | `features/details/` | Done |
+| Action row: Play/Resume, Start over, Favourite, Trailer, Download, more | Prime | Local, TMDB | §4 Details | Done |
+| Cast row | Prime (X-Ray, without the in-player layer) | TMDB | `DetailsSecondaryRows.kt` | Done |
+| More like this, from your own library only | Both | Local + cached TMDB | `Similar*Reader.kt` | Done |
+| Choose a version (quality, language) before playing | MonoTV | Provider | Not built | 24g, 24h |
+| "Part of a collection" row | MonoTV / Google TV convention | TMDB `belongs_to_collection` (not stored) | Needs `core/` metadata change | 27 (later) |
+
+### 5.6 Series: seasons and episodes
+| Pattern | From | Data | Status | Fit |
+| :-- | :-- | :-- | :-- | :-: |
+| Season switcher above a 16:9 episode strip | Prime | Provider seasons, TMDB stills | `SeriesEpisodesPane.kt` | Done |
+| Focused episode: number, title, runtime, air date, synopsis | Netflix | TMDB, Provider | §4 Details | Done |
+| Progress bar and watched check per episode | Both | Local | `SeriesEpisodeCards.kt` | Done |
+| Opens on the season and episode to play next; Play names it | Netflix | Local | Resume/Play label with episode code and time left | Done |
+
+### 5.7 Player: skip intro and next episode (VOD)
+| Pattern | From | Data | Status | Fit |
+| :-- | :-- | :-- | :-- | :-: |
+| Skip intro / recap / credits / preview button | Netflix | TheIntroDB (by TMDB id), not the provider | `player-core` `SkipPlanner`, TV `player/PlayerHud.kt` | Done, restyle 13b |
+| Next-episode card with countdown, Play now, Cancel, at credits or last 30s | Netflix | TheIntroDB, Local queue, `autoPlayNext` setting | `PlayerHudChrome.kt` `NextEpisodeCard` | Done, restyle 13b |
+
+- Restyle only: Mono tokens, `MonoText`, §3 focus rules. Behaviour and settings do not change.
+- The card sits over full-screen video in the bottom end corner. No shrinking the video into a corner, no blur.
+- The skip button keeps its current focus rules. No data means no button.
+
+### 5.8 Search
+| Pattern | From | Data | Status | Fit |
+| :-- | :-- | :-- | :-- | :-: |
+| Fixed keyboard beside live results | Netflix | Provider (local FTS) | §4 Search | Done |
+| Voice search | Prime | Device speech service | `features/search/VoiceSearch.kt` | Done |
+| Recent searches | Both | Local | `SearchLauncher.kt` | Done |
+| Results grouped by type, filter pills | Prime | Provider, TMDB art | §4 Search | Done |
+| Empty query offers trending titles you have | Netflix | TMDB matched to Provider | Not built | 14b |
+
+### 5.9 Profiles
+| Pattern | From | Data | Status | Fit |
+| :-- | :-- | :-- | :-- | :-: |
+| "Who's watching" picker with large avatars | Netflix | Local | `features/profiles/ProfileGate.kt` | Done |
+| Kids profile hides adult content | Both | Local rules on Provider categories | `ProfileEntity.isKids` | Done |
+| PIN lock per profile | Both | Local | Ships | Done |
+| History, favourites, resume and recommendations per profile | Both | Local | Ships; new rows (10c, 10d) must follow it | Done |
+
+### 5.10 Transitions and loading
+| Pattern | From | Data | Status | Fit |
+| :-- | :-- | :-- | :-- | :-: |
+| Skeletons shaped like the final cards; no full-screen spinner | Both | — | `HeroSkeleton`, `RowSkeleton`, `ChannelSkeleton` | Done |
+| Cached content first, network fills gaps without moving focus | Both | Local cache | Ships | Done |
+| Hero text fades out then in; backdrop crossfades | Netflix | — | Refactor guide, "TV home page" | Done |
+| Returning from details or player restores row and card | Both | — | §1 | Done |
+
+No shared-element zoom from card to details: page changes are a plain short fade, off when system animations are off.
+
+## 6. Proposed ROADMAP rows (not yet in `ROADMAP.md`)
+
+| # | Task | Depends on | Size |
+| :-: | :-- | :-: | :-- |
+| 10c | For you: numbered Top 10 (from Trending) and "Because you watched" row | 10 | Medium |
+| 10d | For you: "My List" row for favourite movies and series | 10 (24f later makes it title-level) | Small |
+| 10e | Hold-OK side panel on For you and Search, with "Remove from Continue watching" | 12, 14 | Medium |
+| 13b | VOD player: skip button, next-episode card and controls in the Mono style (looks only) | 13 | Medium |
+| 14b | Search: trending row when the query is empty | 14 | Small |
+| 27 | Later: collections row on movie details (`core/` metadata and database change) | 24d | Large |
+
+Mobile gets these through Tasks 18–21. Shared row logic for 10c and 10d belongs in a shared module from the start.
