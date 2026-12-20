@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import tv.own.owntv.ui.shared.components.MonoRatingBadge
 import tv.own.owntv.ui.shared.components.RatingBadgeSize
+import tv.own.owntv.ui.shared.components.ratingLineHeight
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
@@ -141,8 +142,8 @@ private fun PosterArtwork(
 private fun PosterMeta(year: String?, rating: Double?, source: RatingSource, ink: Color) {
     val style = MonoThemeTokens.typography.meta
     Row(
-        Modifier.heightIn(min = RatingBadgeSize.CARD.ring + RatingBadgeSize.CARD.padV * 2 + 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs),
+        Modifier.heightIn(min = ratingLineHeight()),
+        horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (year != null) MonoText(year.westernDigits(), style = style, color = ink, maxLines = 1)

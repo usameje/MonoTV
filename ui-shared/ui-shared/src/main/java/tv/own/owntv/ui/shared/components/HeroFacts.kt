@@ -3,6 +3,7 @@ package tv.own.owntv.ui.shared.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -10,7 +11,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoFormFactor
@@ -35,15 +35,15 @@ fun HeroFacts(
     val style = MonoThemeTokens.typography.meta
     val ink = contentColor ?: colors.onSurfaceMuted
     val shown = facts.filter { it.isNotBlank() }
-    val hasBadge = validRatingOrNull(rating) != null
     Row(
-        modifier = modifier.heightIn(min = badgeSize.ring + badgeSize.padV * 2 + 2.dp),
+        modifier = modifier.heightIn(min = ratingLineHeight()),
         horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MonoRatingBadge(rating, ratingSource, size = badgeSize)
+        // No dot after the badge: plain spacing before the first fact, dots between the others.
+        MonoRatingBadge(rating, ratingSource, Modifier.padding(end = MonoThemeTokens.spacing.xs), size = badgeSize)
         shown.forEachIndexed { index, fact ->
-            if (hasBadge || index > 0) MonoText("·", style = style, color = ink, maxLines = 1)
+            if (index > 0) MonoText("·", style = style, color = ink, maxLines = 1)
             MonoText(
                 text = fact.westernDigits(),
                 modifier = if (index == shown.lastIndex) Modifier.weight(1f, fill = false) else Modifier,

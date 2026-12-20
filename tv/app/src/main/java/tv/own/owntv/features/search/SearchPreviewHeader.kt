@@ -68,7 +68,7 @@ private val PREVIEW_LOGO_WIDTH = 104.dp
 private val PREVIEW_LOGO_HEIGHT = 64.dp
 private val PREVIEW_PROGRESS_HEIGHT = 3.dp
 private val PREVIEW_VERTICAL_PADDING = 10.dp
-private val PREVIEW_META_HEIGHT = 28.dp
+private val PREVIEW_META_HEIGHT = 24.dp
 
 @Immutable
 internal data class SearchPreviewModel(
