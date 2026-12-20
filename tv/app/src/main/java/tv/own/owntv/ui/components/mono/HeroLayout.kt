@@ -22,7 +22,7 @@ internal const val HERO_HEIGHT_FRACTION = 0.62f
  * State 2 (40dp under the bar, title, rating, facts, overview and two 48dp buttons) does not fit in 62% at the
  * default zoom, so the image may grow to this much before the overview gives up lines.
  */
-internal const val HERO_MAX_HEIGHT_FRACTION = 0.80f
+internal const val HERO_MAX_HEIGHT_FRACTION = 0.72f
 
 /** Compact buttons: 48dp high, content + 24dp each side, never narrower than 160dp. */
 internal val HERO_BUTTON_HEIGHT = 48.dp
@@ -40,9 +40,12 @@ internal val HERO_CONTENT_BOTTOM_INSET = HERO_DOTS_BOTTOM_GAP + HERO_DOTS_SIZE +
 internal const val HERO_LOGO_WIDTH_FRACTION = 0.32f
 internal const val HERO_LOGO_HEIGHT_FRACTION = 0.22f
 
-/** The text title (no logo) is shown 1.6 times the title style, in up to two lines. */
+/**
+ * The text title (no logo) is shown 1.6 times the title style in one line. A longer title shrinks its font
+ * down to this fraction of that size to fit, and is truncated only after that.
+ */
 internal const val HERO_TITLE_SCALE = 1.6f
-internal const val HERO_TITLE_MAX_LINES = 2
+internal const val HERO_TITLE_MIN_SHRINK = 0.75f
 
 /** The overview's longest, in state 2. */
 internal const val HERO_OVERVIEW_MAX_LINES = 3
@@ -107,11 +110,11 @@ internal fun focusedRowHeight(lines: HeroLines): Float {
 }
 
 /**
- * The most room the title or its logo takes: the logo's height cap (22% of the nominal hero height) or
- * two lines of the enlarged text title, whichever is taller. Held in every state so nothing shifts.
+ * The room held for the title: one line of the enlarged text title, in every state. A logo keeps its own
+ * limits (22% of the hero's height), so a tall logo grows upward into the gap under the top bar.
  */
-internal fun heroTitleBlock(screen: Float, lines: HeroLines): Float =
-    max(screen * HERO_HEIGHT_FRACTION * HERO_LOGO_HEIGHT_FRACTION, lines.title * HERO_TITLE_SCALE * HERO_TITLE_MAX_LINES)
+internal fun heroTitleBlock(@Suppress("UNUSED_PARAMETER") screen: Float, lines: HeroLines): Float =
+    lines.title * HERO_TITLE_SCALE
 
 /** Title block, rating chip (the facts line plus 2dp either side), facts and overview. */
 internal fun heroTextHeight(lines: HeroLines, titleBlock: Float, descriptionLines: Int): Float {

@@ -11,6 +11,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.layout.layout
 import kotlin.math.roundToInt
@@ -372,7 +373,7 @@ private fun HeroText(
         HeroHeading(
             title = content.title,
             logo = content.logo.takeUnless { logoFailed },
-            titleLines = HERO_TITLE_MAX_LINES,
+            titleLines = 1,
             logoMaxWidth = logoMaxWidth,
             logoMaxHeight = logoMaxHeight,
             onLogoError = { logoFailed = true },
@@ -438,13 +439,20 @@ private fun HeroHeading(
             )
         }
     } else {
+        // One line high in every state: a longer title shrinks (down to 0.75x) before it is cut off.
+        var shrink by remember(title) { mutableFloatStateOf(1f) }
         MonoText(
             title,
             modifier = Modifier.fillMaxWidth(),
             style = typography.title.copy(
-                fontSize = typography.title.fontSize * HERO_TITLE_SCALE,
+                fontSize = typography.title.fontSize * HERO_TITLE_SCALE * shrink,
                 lineHeight = typography.title.lineHeight * HERO_TITLE_SCALE,
             ),
+            onTextLayout = {
+                if (it.didOverflowWidth && shrink > HERO_TITLE_MIN_SHRINK) {
+                    shrink = (shrink - 0.05f).coerceAtLeast(HERO_TITLE_MIN_SHRINK)
+                }
+            },
             maxLines = titleLines,
             overflow = TextOverflow.Ellipsis,
         )

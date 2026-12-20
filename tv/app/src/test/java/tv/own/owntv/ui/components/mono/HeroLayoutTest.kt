@@ -68,11 +68,11 @@ class HeroLayoutTest {
     }
 
     @Test
-    fun theDefaultKeepsTwoOverviewLinesAtEightyPercent() {
+    fun theDefaultKeepsTwoOverviewLinesAtSeventyTwoPercent() {
         for (zoom in listOf(UiZoom.DEFAULT)) {
             val screen = screen(zoom)
             val layout = heroLayout(screen, lines(zoom, UiFontScale.DEFAULT))
-            assertTrue("zoom $zoom: hero within 62-80%", layout.rowTopExpanded / screen in 0.62f..0.80f + 0.001f)
+            assertTrue("zoom $zoom: hero within 62-72%", layout.rowTopExpanded / screen in 0.62f..0.72f + 0.001f)
             assertTrue("zoom $zoom: state 2 overview", layout.overviewLines >= 2)
             assertEquals("zoom $zoom: state 3 overview", 2, layout.browseOverviewLines)
             val browseFrac = layout.rowTopBrowse / screen
