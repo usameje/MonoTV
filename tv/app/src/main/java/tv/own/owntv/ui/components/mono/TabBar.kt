@@ -51,6 +51,7 @@ import kotlinx.coroutines.delay
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.brand.MonoLogo
 import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private const val SELECT_DELAY_MS = 300L
@@ -186,7 +187,7 @@ fun TabBar(
                             }
                             .semantics { this.selected = chosen },
                         quiet = chosen && !barFocused,
-                    ) { color -> MonoText(label, style = MonoThemeTokens.typography.label, color = color, maxLines = 1) }
+                    ) { color -> MonoText(label, style = MonoThemeTokens.typography.label.control(), color = color, maxLines = 1) }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {

@@ -73,6 +73,7 @@ import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** Compact toolbar pill button obeying strict `focusFill`/`onFocus` contrast without scaling or rings. */
@@ -111,7 +112,7 @@ fun MonoToolPill(
     ) {
         if (icon != null) OwnTVIcon(icon, iconFg, Modifier.size(16.dp))
         if (!text.isNullOrBlank()) {
-            MonoText(text, style = MonoThemeTokens.typography.button, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            MonoText(text, style = MonoThemeTokens.typography.button.control(), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (!value.isNullOrBlank()) {
             MonoText(

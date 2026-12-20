@@ -114,7 +114,8 @@ class MetadataRepository(
      * existed hold names only and can never render a photo, so they are treated as stale and re-fetched
      * the next time that title is opened — once each, spread across normal browsing.
      */
-    private fun MetadataCacheEntity.isUsable(): Boolean = !MetadataCast.isLegacyFormat(castJson)
+    private fun MetadataCacheEntity.isUsable(): Boolean = !MetadataCast.isLegacyFormat(castJson) &&
+        !certificationNeedsBackfill(type == TYPE_MOVIE || type == TYPE_TV, certification, updatedAt, System.currentTimeMillis())
 
     /**
      * Resolve TMDB metadata for a movie. Returns the cached row (fresh or freshly fetched), or null when
@@ -437,7 +438,7 @@ class MetadataRepository(
                 updatedAt = now,
                 runtimeMin = details.runtimeMin,
                 seasonCount = details.seasonCount,
-                certification = details.certification,
+                certification = details.certification ?: NO_CERTIFICATION,
                 voteCount = details.voteCount,
             )
             fallback != null -> MetadataCacheEntity(
@@ -916,7 +917,7 @@ class MetadataRepository(
                 updatedAt = now,
                 runtimeMin = details.runtimeMin,
                 seasonCount = details.seasonCount,
-                certification = details.certification,
+                certification = details.certification ?: NO_CERTIFICATION,
                 voteCount = details.voteCount,
             )
             fallback != null -> MetadataCacheEntity(

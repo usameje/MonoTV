@@ -74,7 +74,6 @@ import tv.own.owntv.features.shell.LocalShellTop
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.trapAllFocusExit
-import tv.own.owntv.ui.shared.components.RatingLabel
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 import tv.own.owntv.ui.shared.details.positiveRatingOrNull
@@ -228,63 +227,6 @@ internal fun DetailsHeaderTitle(
             modifier = modifier,
         )
     }
-}
-
-/** Single metadata line (`genres · rating · runtime/seasons · year`), strictly hiding ratings `<= 0`. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun DetailsMetadataRow(
-    year: String?,
-    runtime: String?,
-    genres: List<String>,
-    rating: Double?,
-    ratingSource: RatingSource,
-    badges: List<String> = emptyList(),
-    modifier: Modifier = Modifier,
-) {
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-    val metaStyle = MonoThemeTokens.typography.meta
-    val dot = stringResource(R.string.content_epg_bits_separator).trim()
-    val validRating = positiveRatingOrNull(rating)
-    val cleanGenres = genres.map { it.trim() }.filter { it.isNotEmpty() }.take(3)
-    val trailingBits = listOfNotNull(runtime?.takeIf { it.isNotBlank() }, year?.takeIf { it.isNotBlank() })
-    var emitted = false
-    FlowRow(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-        verticalArrangement = Arrangement.spacedBy(spacing.xs),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        cleanGenres.forEach { genre ->
-            if (emitted) MetaDot(dot)
-            MonoText(
-                text = genre, style = metaStyle, color = colors.onSurfaceMuted,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, textDirection = TextDirection.Content,
-            )
-            emitted = true
-        }
-        if (validRating != null) {
-            if (emitted) MetaDot(dot)
-            RatingLabel(year = null, rating = validRating, source = ratingSource)
-            emitted = true
-        }
-        trailingBits.forEach { part ->
-            if (emitted) MetaDot(dot)
-            MonoText(part.westernDigits(), style = metaStyle, color = colors.onSurfaceMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            emitted = true
-        }
-        badges.forEach { badge ->
-            Box(Modifier.background(colors.surfaceVariant, MonoThemeTokens.shapes.small).padding(horizontal = spacing.sm, vertical = 2.dp)) {
-                MonoText(badge.westernDigits(), style = metaStyle, color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-    }
-}
-
-@Composable
-private fun MetaDot(dot: String) {
-    MonoText(dot, style = MonoThemeTokens.typography.meta, color = MonoThemeTokens.colors.onSurfaceMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** RTL-aware 4dp horizontal progress track. */

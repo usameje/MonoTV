@@ -21,9 +21,28 @@ data class MonoColors(
     val focusFill: Color = onBackground,
     val onFocus: Color = background,
     val onFocusMuted: Color = background.copy(alpha = 0.78f),
+    /** The resting fill of the hero's buttons: the text colour at 20%, so white-ish on dark and dark on light. */
+    val buttonFill: Color = onBackground.copy(alpha = 0.20f),
     val popupSurface: Color = surface.copy(alpha = 0.97f),
     val popupBorder: Color = onBackground.copy(alpha = 0.16f),
+    /** Muted score colours, red to green, tuned for this palette's dark or light surfaces. */
+    val ratingScale: RatingScale = if (isDark) RatingScale.Dark else RatingScale.Light,
 )
+
+/** The five score colours, from a poor score to an excellent one. */
+@Immutable
+data class RatingScale(
+    val poor: Color,
+    val fair: Color,
+    val average: Color,
+    val good: Color,
+    val excellent: Color,
+) {
+    companion object {
+        val Dark = RatingScale(Color(0xFFE5776E), Color(0xFFE8995A), Color(0xFFDCC558), Color(0xFFA3CF74), Color(0xFF55BE80))
+        val Light = RatingScale(Color(0xFFB3382E), Color(0xFFB4640F), Color(0xFF8A7300), Color(0xFF55851C), Color(0xFF1C7440))
+    }
+}
 
 /**
  * Canonical dark and light palettes for every [MonoThemeId].

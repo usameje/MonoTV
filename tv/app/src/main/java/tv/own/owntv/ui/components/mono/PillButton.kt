@@ -1,6 +1,8 @@
 package tv.own.owntv.ui.components.mono
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -19,12 +21,13 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /**
  * A pill-shaped button. At rest [primary] fills it with the accent and the others with the surface
  * variant; in focus either one turns into a solid fill of the text colour. Text controls take no ring and
- * do not grow.
+ * do not grow. [translucent] is the hero's look instead (see there).
  */
 @Composable
 fun PillButton(
@@ -35,6 +38,17 @@ fun PillButton(
     enabled: Boolean = true,
     leadingIcon: (@Composable (Color) -> Unit)? = null,
     alignStart: Boolean = false,
+    /** Overrides the start and end padding (the compact hero buttons use 24dp). */
+    horizontalPadding: androidx.compose.ui.unit.Dp? = null,
+    /** The secondary look: no fill and a thin outline (while not focused). */
+    outlined: Boolean = false,
+    /** Overrides the label's style (the compact hero buttons use a step smaller). */
+    labelStyle: androidx.compose.ui.text.TextStyle? = null,
+    /**
+     * The hero look: a translucent neutral fill and the text colour at rest, a solid [MonoColors.focusFill]
+     * with [MonoColors.onFocus] in focus. No accent, no border; [primary] and [outlined] are ignored.
+     */
+    translucent: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -43,6 +57,7 @@ fun PillButton(
     val shape = MonoThemeTokens.shapes.pill
     val contentColor = when {
         focused -> colors.onFocus
+        translucent -> colors.onBackground
         primary -> colors.onAccent
         else -> colors.onBackground
     }
@@ -58,14 +73,23 @@ fun PillButton(
             .background(
                 when {
                     focused -> colors.focusFill
+                    translucent -> colors.buttonFill
                     primary -> colors.accent
+                    outlined -> androidx.compose.ui.graphics.Color.Transparent
                     else -> colors.surfaceVariant
                 },
                 shape,
             )
+            .then(
+                if (outlined && !translucent && !focused) {
+                    Modifier.border(2.dp, colors.onBackground.copy(alpha = 0.7f), shape)
+                } else {
+                    Modifier
+                },
+            )
             .combinedClickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick)
             .semantics { selected = primary }
-            .padding(start = startPad, end = endPad, top = spacing.sm, bottom = spacing.sm),
+            .padding(start = horizontalPadding ?: startPad, end = horizontalPadding ?: endPad, top = spacing.sm, bottom = spacing.sm),
         contentAlignment = if (alignStart) Alignment.CenterStart else Alignment.Center,
     ) {
         if (leadingIcon != null) {
@@ -79,7 +103,7 @@ fun PillButton(
                 leadingIcon(contentColor)
                 MonoText(
                     text,
-                    style = MonoThemeTokens.typography.button,
+                    style = (labelStyle ?: MonoThemeTokens.typography.button).control(),
                     color = contentColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -88,7 +112,7 @@ fun PillButton(
         } else {
             MonoText(
                 text,
-                style = MonoThemeTokens.typography.button,
+                style = (labelStyle ?: MonoThemeTokens.typography.button).control(),
                 color = contentColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

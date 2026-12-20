@@ -61,6 +61,7 @@ import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.jumpLazyListTo
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /**
@@ -297,7 +298,7 @@ private fun MonoRailCategoryItem(
         }
         MonoText(
             text = label,
-            style = MonoThemeTokens.typography.meta.copy(
+            style = MonoThemeTokens.typography.meta.control().copy(
                 fontSize = 13.sp,
                 lineHeight = 18.sp,
                 fontWeight = if (focused || active) FontWeight.SemiBold else FontWeight.Normal,

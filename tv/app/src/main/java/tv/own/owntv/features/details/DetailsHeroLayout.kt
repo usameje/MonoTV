@@ -28,7 +28,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import tv.own.owntv.R
+import tv.own.owntv.ui.shared.components.HeroFacts
 import tv.own.owntv.ui.shared.components.RatingSource
+import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 import tv.own.owntv.ui.shared.details.formatCastSummary
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
@@ -84,46 +86,25 @@ internal fun DetailsHeroSection(
             .scrollToTopOnHeroFocus(listState, scope),
     ) {
         DetailsHeaderTitle(title = title, logoUrl = logoUrl, compact = compactLogo)
-        Spacer(Modifier.height(spacing.lg))
+        // Same order as every hero: rating badge and facts under the title, then the overview, then buttons.
+        HeroFacts(
+            rating = positiveRatingOrNull(rating),
+            ratingSource = ratingSource,
+            facts = genres.take(2) + listOfNotNull(runtimeOrSeasons, year),
+        )
+        if (!plot.isNullOrBlank()) {
+            Spacer(Modifier.height(spacing.heroFactsToOverview))
+            DetailsSynopsis(plot = plot, maxLines = plotMaxLines, onMore = onMoreText, modifier = Modifier.fillMaxWidth(0.55f))
+        }
         Spacer(Modifier.weight(1f))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(spacing.xl),
             verticalAlignment = Alignment.Bottom,
         ) {
-            Column(Modifier.weight(0.32f), verticalArrangement = Arrangement.spacedBy(spacing.sm), content = startActions)
-            DetailsHeroCenterColumn(
-                plot, plotMaxLines, genres, rating, ratingSource, runtimeOrSeasons, year, onMoreText,
-                Modifier.weight(0.42f),
-            )
-            DetailsHeroEndColumn(castNames, badges, Modifier.weight(0.26f))
+            Column(Modifier.weight(0.5f), verticalArrangement = Arrangement.spacedBy(spacing.sm), content = startActions)
+            DetailsHeroEndColumn(castNames, badges, Modifier.weight(0.5f))
         }
-    }
-}
-
-@Composable
-private fun DetailsHeroCenterColumn(
-    plot: String?,
-    plotMaxLines: Int,
-    genres: List<String>,
-    rating: Double?,
-    ratingSource: RatingSource,
-    runtimeOrSeasons: String?,
-    year: String?,
-    onMoreText: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm)) {
-        if (!plot.isNullOrBlank()) {
-            DetailsSynopsis(plot = plot, maxLines = plotMaxLines, onMore = onMoreText)
-        }
-        DetailsMetadataRow(
-            year = year,
-            runtime = runtimeOrSeasons,
-            genres = genres,
-            rating = rating,
-            ratingSource = ratingSource,
-        )
     }
 }
 

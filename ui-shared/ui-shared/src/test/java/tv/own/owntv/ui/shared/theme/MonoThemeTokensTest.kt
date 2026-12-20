@@ -90,6 +90,15 @@ class MonoThemeTokensTest {
                     onFocusMutedRatio >= 7.0,
                 )
 
+                // A resting hero button: the text colour on its translucent fill over the page colour
+                // (the hero's scrim is the page colour where the buttons sit).
+                val restingFill = compositeOver(p.buttonFill, p.background)
+                val restingRatio = contrastRatio(p.onBackground, restingFill)
+                assertTrue(
+                    "$label: onBackground on buttonFill contrast %.2f < 7.0".format(restingRatio),
+                    restingRatio >= 7.0,
+                )
+
                 assertTrue(
                     "$label: popupSurface alpha %.2f < 0.96".format(p.popupSurface.alpha),
                     p.popupSurface.alpha >= 0.96f,

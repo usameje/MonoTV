@@ -1138,7 +1138,6 @@
 1	uri	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodCategoriesStrip.kt	filter_sort
 3	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodCategoriesStrip.kt	mono_cat_tile
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodCategoryGridScreen.kt	mono_vod_grid_top_bar
-1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodCategoryGridScreen.kt	·
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodCategoryGridScreen.kt	· ${countText.westernDigits()}
 1	empty	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodCategoryPicker.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodCategoryPicker.kt	mono_vod_picker_cat
@@ -1196,6 +1195,11 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/components/BrandLockup.kt	play
 1	empty	app/src/main/java/tv/own/owntv/ui/components/NumberInputDialog.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVAvatar.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM12 11.2v5.3M12 7.7h.01
+1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM3 12h18M12 3c2.2 2.5 3.4 5.5 3.4 9s-1.2 6.5-3.4 9c-2.2-2.5-3.4-5.5-3.4-9S9.8 5.5 12 3z
+1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M5 5l14 14M19 5L5 19
+1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M7 6.7Q7 4.5 8.89 5.63L17.27 10.66Q19.5 12 17.27 13.34L8.89 18.37Q7 19.5 7 17.3Z
+1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M9 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9L3.6 12.7Q3 12 3.6 11.3ZM12.5 10l4 4M16.5 10l-4 4
 1	empty	app/src/main/java/tv/own/owntv/ui/components/SetTmdbNameDialog.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/ui/components/SetTmdbNameDialog.kt	TMDB
 1	empty	app/src/main/java/tv/own/owntv/ui/components/StorageBrowser.kt	\0
@@ -1211,7 +1215,6 @@
 1	uri	app/src/main/java/tv/own/owntv/ui/components/TrailerPlayerScreen.kt	vnd.youtube:$videoKey
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TrailerPlayerScreen.kt	◀ ▶
 1	log	app/src/main/java/tv/own/owntv/ui/components/TvImeMetrics.kt	frame=$rect imeBottom=$imeBottom
-1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/BackdropHero.kt	$dot
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/ContentRow.kt	__see_all__
 1	assertion	app/src/main/java/tv/own/owntv/ui/components/mono/HeroLayout.kt	Only inside a HeroPage
 1	url	app/src/main/java/tv/own/owntv/ui/components/mono/HeroTrailer.kt	.googlevideo.com

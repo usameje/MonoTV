@@ -174,7 +174,8 @@ internal fun buildSeriesHeroInfo(
         year = null,
         rating = rating?.takeIf { it > 0.0 && it <= 10.0 },
         ratingSource = ratingSource,
-        details = monoHeroFacts(genres, seasonsLabel(cache), year, cache?.certification),
+        details = monoHeroFacts(genres, seasonsLabel(cache), year),
+        ageRating = cache?.certification,
         overview = if (tmdbWins) cache?.overview ?: providerPlot else providerPlot ?: cache?.overview,
     )
 }
@@ -202,9 +203,9 @@ internal fun seriesHubHeroContent(
         description = if (tmdbWins) facts?.overview ?: plot else plot ?: facts?.overview,
         rating = rating,
         ratingSource = ratingSource,
-        details = monoHeroFacts(parseJsonArray(facts?.genresJson), seasonsLabel, year?.toString(), facts?.certification),
+        details = monoHeroFacts(parseJsonArray(facts?.genresJson), seasonsLabel, year?.toString()),
+        ageRating = facts?.certification,
         logo = art?.logoUrl,
         posterFallback = series.posterUrl?.takeIf { it.isNotBlank() } ?: art?.posterUrl,
-        factsFirst = true,
     )
 }

@@ -53,11 +53,12 @@ import tv.own.owntv.R
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.monoLogoContrastHalo
-import tv.own.owntv.ui.shared.components.RatingLabel
+import tv.own.owntv.ui.shared.components.HeroFacts
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.components.RatingFilterRow
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.ownTvTween
 
@@ -347,7 +348,7 @@ private fun MonoVodToolbarPill(
         OwnTVIcon(icon, fg, Modifier.size(15.dp))
         MonoText(
             text = label,
-            style = MonoThemeTokens.typography.button,
+            style = MonoThemeTokens.typography.button.control(),
             color = fg,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -406,11 +407,10 @@ private fun MonoVodGridFacts(info: MonoVodHeroInfo) {
     val colors = MonoThemeTokens.colors
     Spacer(Modifier.height(MonoThemeTokens.spacing.xs))
     MonoVodGridTitle(info)
-    Spacer(Modifier.height(4.dp))
-    MonoVodGridMetaRow(info)
+    HeroFacts(info.rating, info.ratingSource, info.details, ageRating = info.ageRating)
     val plot = info.overview?.trim()?.takeIf { it.isNotEmpty() }
     if (plot != null) {
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(MonoThemeTokens.spacing.heroFactsToOverview))
         MonoText(
             text = plot,
             style = MonoThemeTokens.typography.body,
@@ -421,10 +421,6 @@ private fun MonoVodGridFacts(info: MonoVodHeroInfo) {
             textDirection = TextDirection.Content,
             textAlign = TextAlign.Start,
         )
-    }
-    if (info.rating != null) {
-        Spacer(Modifier.height(4.dp))
-        RatingLabel(year = null, rating = info.rating, source = info.ratingSource, contentColor = colors.onBackground)
     }
 }
 
@@ -459,19 +455,6 @@ private fun MonoVodGridTitle(info: MonoVodHeroInfo) {
             textAlign = TextAlign.Start,
         )
     }
-}
-
-@Composable
-private fun MonoVodGridMetaRow(info: MonoVodHeroInfo) {
-    val line = remember(info.details) { info.details.joinToString("  ·  ").westernDigits() }
-    MonoText(
-        text = line,
-        style = MonoThemeTokens.typography.meta,
-        color = MonoThemeTokens.colors.onSurfaceMuted,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        textDirection = TextDirection.Content,
-    )
 }
 
 /** `Category · N` eyebrow over the header. */

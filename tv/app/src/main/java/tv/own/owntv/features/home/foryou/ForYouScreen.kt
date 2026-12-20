@@ -48,8 +48,6 @@ import tv.own.owntv.ui.components.mono.LocalHeroLayout
 import tv.own.owntv.ui.components.mono.LocalHeroMode
 import tv.own.owntv.ui.components.mono.SEE_ALL_FOCUS_KEY
 import tv.own.owntv.ui.components.mono.rowTop
-import tv.own.owntv.ui.components.mono.textBottom
-import tv.own.owntv.ui.components.mono.textLines
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private const val PANEL_REST_MS = 300L
@@ -505,11 +503,8 @@ private fun ForYouHero(
                 title = stringResource(R.string.common_nav_for_you),
                 backdrop = null,
             ),
-            textBottom = layout.textBottom(mode).dp,
-            textTop = if (mode == tv.own.owntv.ui.components.mono.HeroMode.Browse) layout.textTopBrowse.dp else null,
-            rowTop = layout.rowTop(mode).dp,
-            titleLines = layout.textLines(mode).first,
-            descriptionLines = layout.textLines(mode).second,
+            layout = layout,
+            mode = mode,
             showProgress = monoHome.heroState.browsing,
             modifier = modifier,
         )

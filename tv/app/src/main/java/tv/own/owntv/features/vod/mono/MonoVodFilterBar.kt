@@ -28,6 +28,7 @@ import tv.own.owntv.ui.components.mono.MonoMenuHeader
 import tv.own.owntv.ui.components.mono.MonoMenuItem
 import tv.own.owntv.ui.components.mono.MonoMenuPopupHost
 import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 @Composable
@@ -53,7 +54,7 @@ internal fun MonoVodSortChip(
         OwnTVIcon(OwnTVIcon.SORT, fg, Modifier.size(15.dp))
         MonoText(
             text = label,
-            style = MonoThemeTokens.typography.button,
+            style = MonoThemeTokens.typography.button.control(),
             color = fg,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -76,7 +77,7 @@ internal fun MonoVodFixedSortChip(label: String) {
         OwnTVIcon(OwnTVIcon.SORT, colors.onSurfaceMuted, Modifier.size(14.dp))
         MonoText(
             text = label,
-            style = MonoThemeTokens.typography.meta,
+            style = MonoThemeTokens.typography.meta.control(),
             color = colors.onSurfaceMuted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

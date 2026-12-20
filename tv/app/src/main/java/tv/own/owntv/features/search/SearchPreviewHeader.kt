@@ -48,7 +48,7 @@ import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.ui.components.ChannelLogoTile
-import tv.own.owntv.ui.shared.components.RatingLabel
+import tv.own.owntv.ui.shared.components.HeroFacts
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.details.parseJsonStringList
 import tv.own.owntv.ui.shared.format.formatClock
@@ -60,14 +60,13 @@ import tv.own.owntv.ui.shared.search.searchResultKey
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-private val PREVIEW_HEIGHT = 124.dp
+private val PREVIEW_HEIGHT = 176.dp
 private val PREVIEW_POSTER_WIDTH = 70.dp
 private val PREVIEW_POSTER_HEIGHT = 104.dp
 private val PREVIEW_LOGO_WIDTH = 104.dp
 private val PREVIEW_LOGO_HEIGHT = 64.dp
 private val PREVIEW_PROGRESS_HEIGHT = 3.dp
 private val PREVIEW_VERTICAL_PADDING = 10.dp
-private val PREVIEW_META_HEIGHT = 20.dp
 
 @Immutable
 internal data class SearchPreviewModel(
@@ -172,7 +171,7 @@ private fun moviePreviewModel(
     val (rating, source) = resolveVodRating(data.localImdbRatings["m${movie.id}"], meta?.rating, movie.rating, data.tmdbWins)
     val runtime = movie.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) }
     val genre = remember(meta?.genresJson) { parseJsonStringList(meta?.genresJson).firstOrNull() }
-    val details = listOfNotNull(runtime, genre).ifEmpty { listOf(stringResource(R.string.search_movie)) }
+    val details = listOfNotNull(genre, runtime).ifEmpty { listOf(stringResource(R.string.search_movie)) }
     val synopsis = meta?.overview?.takeIf { it.isNotBlank() } ?: movie.plot?.takeIf { it.isNotBlank() }
     return SearchPreviewModel(
         key = key,
@@ -399,13 +398,12 @@ private fun PreviewTextColumn(model: SearchPreviewModel, modifier: Modifier = Mo
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Spacer(Modifier.height(2.dp))
         PreviewMetaRow(model)
         if (model.progress != null) {
             Spacer(Modifier.height(4.dp))
             PreviewProgressTrack(model.progress, colors.surfaceVariant, colors.accent)
         }
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(MonoThemeTokens.spacing.heroFactsToOverview))
         MonoText(
             text = model.synopsis.orEmpty(),
             style = typography.body,
@@ -419,33 +417,12 @@ private fun PreviewTextColumn(model: SearchPreviewModel, modifier: Modifier = Mo
 
 @Composable
 private fun PreviewMetaRow(model: SearchPreviewModel) {
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-    val style = MonoThemeTokens.typography.meta
-    val dot = stringResource(R.string.content_epg_bits_separator).trim()
-    val hasRatingOrYear = model.year != null || model.rating != null
-    Row(
-        modifier = Modifier.fillMaxWidth().height(PREVIEW_META_HEIGHT),
-        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (hasRatingOrYear) {
-            RatingLabel(model.year, model.rating, model.ratingSource)
-        }
-        model.metaDetails.forEachIndexed { index, detail ->
-            if (hasRatingOrYear || index > 0) {
-                MonoText(dot, style = style, color = colors.onSurfaceMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            MonoText(
-                text = detail.westernDigits(),
-                modifier = if (index == model.metaDetails.lastIndex) Modifier.weight(1f, fill = false) else Modifier,
-                style = style,
-                color = colors.onSurfaceMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
+    HeroFacts(
+        rating = model.rating,
+        ratingSource = model.ratingSource,
+        facts = model.metaDetails + listOfNotNull(model.year),
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable

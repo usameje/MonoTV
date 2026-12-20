@@ -25,4 +25,27 @@ class TmdbCertificationTest {
         assertNull(parseTvCertification(other))
         assertNull(parseTvCertification(JSONObject("{}")))
     }
+
+    @Test
+    fun theUsersRegionComesFirstThenTheUs() {
+        val json = JSONObject(
+            """{"release_dates":{"results":[
+                {"iso_3166_1":"US","release_dates":[{"certification":"R"}]},
+                {"iso_3166_1":"DE","release_dates":[{"certification":"16"}]}]}}""",
+        )
+        assertEquals("16", parseMovieCertification(json, "de"))
+        assertEquals("R", parseMovieCertification(json, "FR"))
+        assertEquals("R", parseMovieCertification(json, ""))
+    }
+
+    @Test
+    fun oldRowsWithoutAnAgeRatingAreFetchedAgain() {
+        val now = 100L * 3600 * 1000
+        assertEquals(true, certificationNeedsBackfill(true, null, 0L, now))
+        assertEquals(true, certificationNeedsBackfill(true, null, 0L, now))
+        // Checked and none, a row just written, and rows that never carry one are left alone.
+        assertEquals(false, certificationNeedsBackfill(true, NO_CERTIFICATION, 0L, now))
+        assertEquals(false, certificationNeedsBackfill(true, null, now - 1000L, now))
+        assertEquals(false, certificationNeedsBackfill(false, null, 0L, now))
+    }
 }

@@ -11,7 +11,9 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -27,6 +29,28 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
  * where Readex Pro's Arabic descenders need it: 0.47 em, against the font's own 0.25.
  */
 private val DescenderRoom = LineHeightStyle(LineHeightStyle.Alignment.Top, LineHeightStyle.Trim.None)
+
+private val ControlLineHeight = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
+
+/**
+ * Readex Pro's capitals sit about 0.035 em under the middle of its trimmed line box. At TV sizes (13-14sp,
+ * 2x) that is a pixel, and a pixel is what a label next to an icon shows. Compose rounds a smaller shift
+ * away, so the lift is 0.08 em, measured in ControlCenteringTest.
+ */
+private val ControlBaselineShift = BaselineShift(0.08f)
+
+/**
+ * The style of a single-line control label (button, key, chip, tab): no font padding, and the line box
+ * trimmed to the font's own ascent and descent with the line centred in it, so a label sits on the same
+ * centre line as an icon beside it. [DescenderRoom] stays the default for running text.
+ */
+fun TextStyle.control(): TextStyle = merge(
+    TextStyle(
+        platformStyle = PlatformTextStyle(includeFontPadding = false),
+        lineHeightStyle = ControlLineHeight,
+        baselineShift = ControlBaselineShift,
+    ),
+)
 
 // Bidi isolate marks: what is between them keeps its own order inside the line.
 private const val ISOLATE = '\u2068'
@@ -65,7 +89,7 @@ fun MonoText(
             color = color,
             textAlign = textAlign,
             textDirection = resolvedDirection,
-            lineHeightStyle = DescenderRoom,
+            lineHeightStyle = style.lineHeightStyle ?: DescenderRoom,
         ),
     )
     BasicText(

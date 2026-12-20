@@ -72,6 +72,8 @@ data class TrendingExtras(
     val versions: Int = 1,
     /** TMDB title art, shown instead of the text title when there is one (as the films/series hero). */
     val logoUrl: String? = null,
+    /** The age rating from the cached TMDB details, for the hero's corner box. */
+    val certification: String? = null,
 )
 
 @Immutable
@@ -373,6 +375,7 @@ class HomeViewModel(
                         genres = genres,
                         versions = runCatching { versionCount(item) }.getOrDefault(1),
                         logoUrl = MetadataImages.logo(cache?.logoPath),
+                        certification = cache?.certification?.takeIf { it.isNotBlank() },
                     )
                 }
                 _uiState.value = _uiState.value.copy(trendingExtras = _uiState.value.trendingExtras + (key to extras))

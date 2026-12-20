@@ -522,6 +522,7 @@ class ForYouViewModel(
             tmdbWins = settings.metadataConfig().mode.tmdbWins,
             durationSecs = durationSecs,
             genres = parseGenres(cache.genresJson),
+            certification = cache.certification?.takeIf { it.isNotBlank() },
             trailerKey = cache.trailerKey,
         )
         publishResolvedPanel(key, panel)

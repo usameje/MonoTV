@@ -109,6 +109,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 
 | # | الميزة / التحسين | ملف البرومبت | يعتمد على | الحالة |
 | :-: | :--- | :--- | :-: | :-: |
+| 15b | 🎨 Design system consolidation: one source for tokens (spacing, type, colours, shapes), shared control text style, icon set, and reusable components (buttons, chips, keys, badges, hero facts, cards). Remove per-screen copies of the same rules; add a component preview catalogue and screenshot/centering tests; move tv test deps if needed. | — | — | ⬜ غير منجز |
 | 16 | اعتماد هيكل التنقل الجديد على التلفزيون وحذف الـ Dock القديم | [16-cutover-remove-old-ui.md](./docs/prompts/16-cutover-remove-old-ui.md) | 10–15 | ⬜ غير منجز |
 | 22 | اعتماد هيكل التنقل الجديد على الموبايل وحذف القديم | [22-mobile-cutover.md](./docs/prompts/22-mobile-cutover.md) | 18–21 | ⬜ غير منجز |
 | 17 | فحص أداء نهائي وإصدار v1.0.0 للتطبيقين | [17-final-performance-release.md](./docs/prompts/17-final-performance-release.md) | 16, 22 | ⬜ غير منجز |

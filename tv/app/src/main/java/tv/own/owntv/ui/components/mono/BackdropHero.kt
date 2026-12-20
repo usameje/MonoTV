@@ -1,7 +1,20 @@
 package tv.own.owntv.ui.components.mono
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.layout.layout
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.graphics.drawscope.scale
@@ -59,7 +72,9 @@ import coil3.request.crossfade
 import coil3.size.Precision
 import kotlinx.coroutines.flow.first
 import tv.own.owntv.R
-import tv.own.owntv.ui.shared.components.RatingLabel
+import tv.own.owntv.ui.shared.components.AgeRatingBox
+import tv.own.owntv.ui.shared.components.HeroFacts
+import tv.own.owntv.ui.shared.components.ratingLineHeight
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 import tv.own.owntv.ui.shared.text.MonoText
@@ -76,7 +91,7 @@ private const val TEXT_SCREEN_FRACTION = 0.45f
 private val DARK_CINEMATIC_SCRIM = Color(0xFF06070A)
 private val HERO_PROGRESS_WIDTH = 200.dp
 private val BROWSE_LOGO_MAX_HEIGHT = 56.dp
-private const val FACTS_DESCRIPTION_LINES = 2
+private const val STATE_MS = 200
 
 /**
  * How much of the page colour lies over the picture where text sits on it. `HeroScrimContrastTest` holds
@@ -108,14 +123,14 @@ data class HeroContent(
     val ratingSource: RatingSource = RatingSource.PROVIDER,
     /** What follows the rating: duration, genre, times, time left. Only what is known. */
     val details: List<String> = emptyList(),
+    /** The age rating, shown as a small box at the end of the facts line. */
+    val ageRating: String? = null,
     /** 0 to 1, for what is partly watched or on air. */
     val progress: Float? = null,
     /** Optional title logo art (shown in place of the text title when loaded). */
     val logo: Any? = null,
     /** Portrait poster fallback when [backdrop] is unavailable (drawn TopCenter under the scrim). */
     val posterFallback: Any? = null,
-    /** Movies and Series: [details], then a two-line description, then the rating. */
-    val factsFirst: Boolean = false,
 )
 
 /** A backdrop (or poster fallback), or the lack of one. */
@@ -190,15 +205,14 @@ private fun rememberBackdropTransition(content: HeroContent): BackdropTransition
 }
 
 @Composable
-fun BackdropHero(
+internal fun BackdropHero(
     content: HeroContent,
-    textBottom: Dp,
-    rowTop: Dp,
-    titleLines: Int,
-    descriptionLines: Int,
+    layout: HeroLayout,
+    mode: HeroMode,
     modifier: Modifier = Modifier,
-    textTop: Dp? = null,
     showProgress: Boolean = false,
+    /** The buttons, under the text and 20dp from it. They keep their place (and focus) in every state. */
+    actions: @Composable ColumnScope.() -> Unit = {},
     /** The focused hero's trailer, behind the still backdrop until its first frame renders. */
     trailer: @Composable BoxScope.(onVideoVisible: (Boolean) -> Unit) -> Unit = {},
     footer: @Composable BoxScope.(shown: HeroContent) -> Unit = {},
@@ -217,6 +231,9 @@ fun BackdropHero(
     }
     BoxWithConstraints(modifier.fillMaxSize().background(colors.background)) {
         val textWidth = heroTextWidth(maxWidth)
+        val pageWidth = maxWidth
+        val pageHeight = maxHeight
+        val rowTop = layout.rowTop(mode).dp
         trailer { trailerVisible = it }
         StillBackdropLayers(
             picture = transition.picture,
@@ -227,20 +244,51 @@ fun BackdropHero(
             onLoaded = { transition.loaded = it },
         )
         Box(Modifier.fillMaxSize().heroBackdropScrim(colors.background, textWidth, rowTop))
-        val textAnchor = if (textTop != null) {
-            Modifier.align(Alignment.TopStart).padding(start = spacing.tvSafeHorizontal, top = textTop)
-        } else {
-            Modifier.align(Alignment.BottomStart).padding(start = spacing.tvSafeHorizontal, bottom = textBottom)
+        val browsing = mode == HeroMode.Browse
+        // One block anchored to the hero image's lower edge: growing it (the overview, the second button)
+        // pushes everything above it up and leaves what is below where it is. State 3 hugs the lifted row.
+        val bottom by animateDpAsState(layout.contentBottom(mode).dp, ownTvTween(STATE_MS))
+        val collapse by animateFloatAsState(if (browsing) 1f else 0f, ownTvTween(STATE_MS))
+        Column(
+            Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = spacing.tvSafeHorizontal, bottom = bottom)
+                .width(textWidth),
+            horizontalAlignment = Alignment.Start,
+        ) {
+            HeroText(
+                content = transition.words,
+                mode = mode,
+                overviewLines = layout.overviewLines(mode),
+                logoMaxWidth = pageWidth * HERO_LOGO_WIDTH_FRACTION,
+                ageRatingInFacts = browsing,
+                progress = transition.words.progress.takeIf { showProgress },
+                modifier = Modifier.fillMaxWidth().then(fading),
+            )
+            // Takes no room in state 3 but stays composed, so Up from the first row still lands on Play.
+            Column(
+                Modifier.layout { measurable, constraints ->
+                    val placeable = measurable.measure(constraints)
+                    layout(placeable.width, (placeable.height * (1f - collapse)).roundToInt()) { placeable.place(0, 0) }
+                },
+            ) {
+                Spacer(Modifier.height(spacing.heroOverviewToButtons))
+                actions()
+            }
         }
-        HeroText(
-            content = transition.words,
-            titleLines = titleLines,
-            descriptionLines = descriptionLines,
-            logoMaxWidth = textWidth * 0.75f,
-            browseMode = textTop != null,
-            progress = transition.words.progress.takeIf { showProgress },
-            modifier = textAnchor.width(textWidth).then(fading),
-        )
+        // Prime style: in states 1 and 2 the age rating sits at the hero's lower end corner, on the dots' centre line.
+        val ageAlpha by animateFloatAsState(if (browsing) 0f else 1f, ownTvTween(STATE_MS))
+        val age = transition.words.ageRating?.trim()?.takeIf { it.isNotEmpty() }
+        if (age != null) {
+            val boxHeight = ratingLineHeight()
+            AgeRatingBox(
+                age,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = spacing.tvSafeHorizontal, bottom = layout.dotsBottom.dp + HERO_DOTS_SIZE / 2 - boxHeight / 2)
+                    .graphicsLayer { alpha = ageAlpha * transition.wordsAlpha.value },
+            )
+        }
         footer(transition.words)
     }
 }
@@ -302,10 +350,10 @@ fun Modifier.monoLogoContrastHalo(glowColor: Color): Modifier = drawBehind {
 @Composable
 private fun HeroText(
     content: HeroContent,
-    titleLines: Int,
-    descriptionLines: Int,
+    mode: HeroMode,
+    overviewLines: Int,
     logoMaxWidth: Dp,
-    browseMode: Boolean,
+    ageRatingInFacts: Boolean,
     progress: Float?,
     modifier: Modifier,
 ) {
@@ -313,48 +361,48 @@ private fun HeroText(
     val spacing = MonoThemeTokens.spacing
     val typography = MonoThemeTokens.typography
     var logoFailed by remember(content.logo) { mutableStateOf(false) }
-    val baseLogoHeight = with(LocalDensity.current) { typography.title.lineHeight.toDp() } * titleLines
-    val logoMaxHeight = when {
-        content.factsFirst -> BROWSE_LOGO_MAX_HEIGHT
-        browseMode -> min(baseLogoHeight, BROWSE_LOGO_MAX_HEIGHT)
-        else -> baseLogoHeight
-    }
-    // The facts hero keeps its synopsis in every state, and gives up a title line for it.
-    val headingLines = if (content.factsFirst) 1 else titleLines
-    val synopsisLines = if (content.factsFirst) FACTS_DESCRIPTION_LINES else descriptionLines
-    // Collapse whitespace/newlines so MonoText's FSI/PDI isolate covers the whole 2-line synopsis.
+    // Collapse whitespace/newlines so MonoText's FSI/PDI isolate covers the whole synopsis.
     val synopsis = remember(content.description) { collapseWhitespace(content.description) }
+    val showOverview = mode != HeroMode.Compact && overviewLines > 0 && synopsis.isNotBlank()
+    // The text of the last state with an overview stays while the overview slides out.
+    var lastLines by remember { mutableIntStateOf(overviewLines.coerceAtLeast(1)) }
+    if (overviewLines > 0) lastLines = overviewLines
     Column(modifier, horizontalAlignment = Alignment.Start) {
         HeroHeading(
             title = content.title,
             logo = content.logo.takeUnless { logoFailed },
-            titleLines = headingLines,
+            titleLines = 1,
             logoMaxWidth = logoMaxWidth,
-            logoMaxHeight = logoMaxHeight,
             onLogoError = { logoFailed = true },
         )
-        Spacer(Modifier.height(spacing.sm))
-        if (content.factsFirst) FactsLine(content.details) else MetadataLine(content)
-        if (synopsisLines > 0) {
-            Spacer(Modifier.height(spacing.md))
-            MonoText(
-                synopsis,
-                modifier = Modifier.fillMaxWidth(),
-                style = typography.body,
-                color = colors.onSurfaceMuted,
-                maxLines = synopsisLines,
-                minLines = synopsisLines,
-                overflow = TextOverflow.Ellipsis,
-            )
+        HeroFacts(
+            rating = positiveRatingOrNull(content.rating),
+            ratingSource = content.ratingSource,
+            facts = content.details + listOfNotNull(content.year),
+            ageRating = content.ageRating?.takeIf { it.isNotBlank() && ageRatingInFacts },
+        )
+        AnimatedVisibility(
+            visible = showOverview,
+            enter = fadeIn(ownTvTween(STATE_MS)) + slideInVertically(ownTvTween(STATE_MS)) { it / 3 } +
+                expandVertically(ownTvTween(STATE_MS), expandFrom = Alignment.Bottom),
+            exit = fadeOut(ownTvTween(STATE_MS)) + slideOutVertically(ownTvTween(STATE_MS)) { it / 3 } +
+                shrinkVertically(ownTvTween(STATE_MS), shrinkTowards = Alignment.Bottom),
+        ) {
+            Column {
+                Spacer(Modifier.height(spacing.heroFactsToOverview))
+                MonoText(
+                    synopsis,
+                    modifier = Modifier.fillMaxWidth(),
+                    style = typography.body,
+                    color = colors.onSurfaceMuted,
+                    maxLines = lastLines,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
-        if (content.factsFirst) {
-            Spacer(Modifier.height(spacing.sm))
-            // Holds its height without a rating too.
-            RatingLabel(null, positiveRatingOrNull(content.rating), content.ratingSource, contentColor = colors.onSurfaceMuted)
-        }
-        if (progress != null) {
+        if (mode == HeroMode.Browse) {
             Spacer(Modifier.height(HERO_PROGRESS_TOP_GAP))
-            HeroProgress(progress, Modifier)
+            Box(Modifier.height(HERO_PROGRESS_HEIGHT)) { if (progress != null) HeroProgress(progress, Modifier) }
         }
     }
 }
@@ -365,36 +413,48 @@ private fun HeroHeading(
     logo: Any?,
     titleLines: Int,
     logoMaxWidth: Dp,
-    logoMaxHeight: Dp,
     onLogoError: () -> Unit,
 ) {
     val colors = MonoThemeTokens.colors
     val typography = MonoThemeTokens.typography
     val hasLogo = logo != null && (logo as? String)?.isBlank() != true
+    // A fixed slot, so the 40dp under the tab bar never shrinks: logos and titles sit at its bottom start.
+    Box(Modifier.fillMaxWidth().height(HERO_TITLE_SLOT), contentAlignment = Alignment.BottomStart) {
     if (hasLogo) {
         Box(
             modifier = Modifier.monoLogoContrastHalo(colors.onBackground),
-            contentAlignment = Alignment.CenterStart,
+            contentAlignment = Alignment.BottomStart,
         ) {
             AsyncImage(
                 model = logo,
                 contentDescription = title,
                 contentScale = ContentScale.Fit,
-                alignment = Alignment.CenterStart,
+                alignment = Alignment.BottomStart,
                 onError = { onLogoError() },
                 modifier = Modifier
                     .widthIn(max = logoMaxWidth)
-                    .heightIn(max = logoMaxHeight),
+                    .heightIn(max = HERO_TITLE_SLOT),
             )
         }
     } else {
+        // One line high in every state: a longer title shrinks (down to 0.75x) before it is cut off.
+        var shrink by remember(title) { mutableFloatStateOf(1f) }
         MonoText(
             title,
             modifier = Modifier.fillMaxWidth(),
-            style = typography.title,
+            style = typography.title.copy(
+                fontSize = typography.title.fontSize * HERO_TITLE_SCALE * shrink,
+                lineHeight = typography.title.lineHeight * HERO_TITLE_SCALE,
+            ),
+            onTextLayout = {
+                if (it.didOverflowWidth && shrink > HERO_TITLE_MIN_SHRINK) {
+                    shrink = (shrink - 0.05f).coerceAtLeast(HERO_TITLE_MIN_SHRINK)
+                }
+            },
             maxLines = titleLines,
             overflow = TextOverflow.Ellipsis,
         )
+    }
     }
 }
 
@@ -428,39 +488,6 @@ private fun HeroProgress(progress: Float, modifier: Modifier) {
             drawRoundRect(colors.accent, Offset(if (rtl) size.width - done else 0f, 0f), Size(done, size.height), radius)
         },
     )
-}
-
-/** "Drama, Crime · 1h 52m · 2025 · R" */
-@Composable
-private fun FactsLine(facts: List<String>) {
-    val dot = stringResource(R.string.content_epg_bits_separator).trim()
-    MonoText(
-        facts.joinToString("  $dot  ").westernDigits(),
-        style = MonoThemeTokens.typography.meta,
-        color = MonoThemeTokens.colors.onSurfaceMuted,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
-}
-
-/** "2025 · IMDb 8.9 · 1h 52m · Drama", with only the parts there are. */
-@Composable
-private fun MetadataLine(content: HeroContent) {
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-    val style = MonoThemeTokens.typography.meta
-    val dot = stringResource(R.string.content_epg_bits_separator).trim()
-    val validRating = positiveRatingOrNull(content.rating)
-    val rated = content.year != null || validRating != null
-    // Parts, not one string, so that each keeps its own direction.
-    Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
-        // Holds the line's height when there is nothing to say.
-        RatingLabel(content.year, validRating, content.ratingSource, contentColor = colors.onSurfaceMuted)
-        content.details.forEachIndexed { index, detail ->
-            if (rated || index > 0) MonoText(dot, style = style, color = colors.onSurfaceMuted, maxLines = 1)
-            MonoText(detail.westernDigits(), style = style, color = colors.onSurfaceMuted, maxLines = 1)
-        }
-    }
 }
 
 /** The static backdrop image (or TopCenter-cropped poster fallback), decoded at screen size. */
