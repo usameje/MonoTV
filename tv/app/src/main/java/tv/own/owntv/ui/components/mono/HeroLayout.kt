@@ -24,10 +24,10 @@ internal const val HERO_HEIGHT_FRACTION = 0.62f
  */
 internal const val HERO_MAX_HEIGHT_FRACTION = 0.75f
 
-/** Compact buttons: 48dp high, content + 24dp each side, never narrower than 160dp. */
-internal val HERO_BUTTON_HEIGHT = 48.dp
-internal val HERO_BUTTON_MIN_WIDTH = 160.dp
-internal val HERO_BUTTON_H_PADDING = 24.dp
+/** Compact buttons: 40dp high, content + 20dp each side, never narrower than 140dp. */
+internal val HERO_BUTTON_HEIGHT = 40.dp
+internal val HERO_BUTTON_MIN_WIDTH = 140.dp
+internal val HERO_BUTTON_H_PADDING = 20.dp
 
 /** Page dots sit centred on the hero image's lower edge: 6dp dots, 12dp above the first row. */
 internal val HERO_DOTS_SIZE = 6.dp
@@ -40,7 +40,7 @@ internal val HERO_CONTENT_BOTTOM_INSET = HERO_DOTS_BOTTOM_GAP + HERO_DOTS_SIZE +
 internal const val HERO_LOGO_WIDTH_FRACTION = 0.32f
 
 /** The title slot: logos and text titles live in it, bottom-start aligned, in every state. */
-internal val HERO_TITLE_SLOT = 64.dp
+internal val HERO_TITLE_SLOT = 80.dp
 
 /**
  * The text title (no logo) is shown 1.6 times the title style in one line. A longer title shrinks its font

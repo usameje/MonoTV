@@ -68,6 +68,7 @@ private const val REST_MS = 300L
 private const val MAX_SLIDES = 7
 private val HERO_BUTTON_ICON_SIZE = 18.dp
 private val HERO_ICON_STROKE = 2.0.dp
+private const val HERO_BUTTON_FOCUS_SCALE = 1.06f
 
 /**
  * The top of a [HeroPage]. Idle (the top bar has focus) it is compact: title and metadata, the Play
@@ -245,6 +246,8 @@ private fun ButtonBlock(
     val toPlay = Modifier.focusProperties { up = state.play }
     val toBar = Modifier.focusProperties { up = state.selectedTab }
     val fill = Modifier.fillMaxWidth().height(HERO_BUTTON_HEIGHT)
+    // One step under the regular button label (13sp instead of 14sp).
+    val labelStyle = MonoThemeTokens.typography.meta.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
     Column(
         group.widthIn(min = HERO_BUTTON_MIN_WIDTH).width(IntrinsicSize.Max),
         horizontalAlignment = Alignment.Start,
@@ -261,6 +264,8 @@ private fun ButtonBlock(
             leadingIcon = { HeroPlayOutlineIcon(it) },
             alignStart = true,
             horizontalPadding = HERO_BUTTON_H_PADDING,
+            labelStyle = labelStyle,
+            focusScale = HERO_BUTTON_FOCUS_SCALE,
         )
         val animate = ownTvTween<Float>(200)
         AnimatedVisibility(
@@ -281,6 +286,8 @@ private fun ButtonBlock(
                     leadingIcon = { HeroInfoOutlineIcon(it) },
                     alignStart = true,
                     horizontalPadding = HERO_BUTTON_H_PADDING,
+            labelStyle = labelStyle,
+            focusScale = HERO_BUTTON_FOCUS_SCALE,
                     outlined = true,
                 )
             }

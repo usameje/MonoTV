@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -41,6 +42,10 @@ fun PillButton(
     horizontalPadding: androidx.compose.ui.unit.Dp? = null,
     /** The secondary look: no fill and a thin outline (while not focused). */
     outlined: Boolean = false,
+    /** Overrides the label's style (the compact hero buttons use a step smaller). */
+    labelStyle: androidx.compose.ui.text.TextStyle? = null,
+    /** The button grows to this scale while focused. */
+    focusScale: Float = 1f,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -58,8 +63,10 @@ fun PillButton(
         else -> spacing.xl
     }
     val endPad = if (leadingIcon != null || alignStart) spacing.lg else spacing.xl
+    val scale by androidx.compose.animation.core.animateFloatAsState(if (focused) focusScale else 1f)
     Box(
         modifier
+            .graphicsLayer { scaleX = scale; scaleY = scale }
             .alpha(if (enabled) 1f else 0.45f)
             .background(
                 when {
@@ -93,7 +100,7 @@ fun PillButton(
                 leadingIcon(contentColor)
                 MonoText(
                     text,
-                    style = MonoThemeTokens.typography.button,
+                    style = labelStyle ?: MonoThemeTokens.typography.button,
                     color = contentColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -102,7 +109,7 @@ fun PillButton(
         } else {
             MonoText(
                 text,
-                style = MonoThemeTokens.typography.button,
+                style = labelStyle ?: MonoThemeTokens.typography.button,
                 color = contentColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
