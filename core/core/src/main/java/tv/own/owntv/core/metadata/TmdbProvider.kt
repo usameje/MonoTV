@@ -468,7 +468,7 @@ class TmdbProvider(
                 adult = o.optBoolean("adult", false),
                 translatedTitles = parseTranslatedTitles(o, "name"),
                 seasonCount = o.optInt("number_of_seasons", 0).takeIf { it > 0 },
-                certification = parseTvCertification(o),
+                certification = parseTvCertification(o, java.util.Locale.getDefault().country),
                 voteCount = o.optInt("vote_count", 0),
             )
         }
@@ -506,7 +506,7 @@ class TmdbProvider(
                 adult = o.optBoolean("adult", false),
                 translatedTitles = parseTranslatedTitles(o, "title"),
                 runtimeMin = o.optInt("runtime", 0).takeIf { it > 0 },
-                certification = parseMovieCertification(o),
+                certification = parseMovieCertification(o, java.util.Locale.getDefault().country),
                 voteCount = o.optInt("vote_count", 0),
             )
         }

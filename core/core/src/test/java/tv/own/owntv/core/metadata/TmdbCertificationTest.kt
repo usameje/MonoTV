@@ -25,4 +25,16 @@ class TmdbCertificationTest {
         assertNull(parseTvCertification(other))
         assertNull(parseTvCertification(JSONObject("{}")))
     }
+
+    @Test
+    fun theUsersRegionComesFirstThenTheUs() {
+        val json = JSONObject(
+            """{"release_dates":{"results":[
+                {"iso_3166_1":"US","release_dates":[{"certification":"R"}]},
+                {"iso_3166_1":"DE","release_dates":[{"certification":"16"}]}]}}""",
+        )
+        assertEquals("16", parseMovieCertification(json, "de"))
+        assertEquals("R", parseMovieCertification(json, "FR"))
+        assertEquals("R", parseMovieCertification(json, ""))
+    }
 }

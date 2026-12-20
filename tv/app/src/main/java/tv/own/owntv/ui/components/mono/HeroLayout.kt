@@ -22,7 +22,7 @@ internal const val HERO_HEIGHT_FRACTION = 0.62f
  * State 2 (40dp under the bar, title, rating, facts, overview and two 48dp buttons) does not fit in 62% at the
  * default zoom, so the image may grow to this much before the overview gives up lines.
  */
-internal const val HERO_MAX_HEIGHT_FRACTION = 0.72f
+internal const val HERO_MAX_HEIGHT_FRACTION = 0.75f
 
 /** Compact buttons: 48dp high, content + 24dp each side, never narrower than 160dp. */
 internal val HERO_BUTTON_HEIGHT = 48.dp
@@ -36,9 +36,11 @@ internal val HERO_DOTS_BOTTOM_GAP = 12.dp
 /** From the hero content's lower edge to the hero image's: the dots and a gap either side of them. */
 internal val HERO_CONTENT_BOTTOM_INSET = HERO_DOTS_BOTTOM_GAP + HERO_DOTS_SIZE + 12.dp
 
-/** The title logo: at most 32% of the screen's width and 22% of the hero's height, in every state. */
+/** The title logo: at most 32% of the screen's width, inside the fixed title slot, in every state. */
 internal const val HERO_LOGO_WIDTH_FRACTION = 0.32f
-internal const val HERO_LOGO_HEIGHT_FRACTION = 0.22f
+
+/** The title slot: logos and text titles live in it, bottom-start aligned, in every state. */
+internal val HERO_TITLE_SLOT = 80.dp
 
 /**
  * The text title (no logo) is shown 1.6 times the title style in one line. A longer title shrinks its font
@@ -109,12 +111,8 @@ internal fun focusedRowHeight(lines: HeroLines): Float {
     return lines.heading + md + max(max(landscape, channel), homePoster) + 2f
 }
 
-/**
- * The room held for the title: one line of the enlarged text title, in every state. A logo keeps its own
- * limits (22% of the hero's height), so a tall logo grows upward into the gap under the top bar.
- */
-internal fun heroTitleBlock(lines: HeroLines): Float =
-    lines.title * HERO_TITLE_SCALE
+/** The room held for the title or its logo: the fixed slot, in every state. */
+internal fun heroTitleBlock(): Float = HERO_TITLE_SLOT.value
 
 /** Title block, rating chip (the facts line plus 2dp either side), facts and overview. */
 internal fun heroTextHeight(lines: HeroLines, titleBlock: Float, descriptionLines: Int): Float {
@@ -140,7 +138,7 @@ internal fun heroButtonsHeight(stacked: Boolean): Float {
 
 /** Card focus: the least row top that keeps a one-line title (no overview) under the top margin. */
 private fun browseMinRowTop(screen: Float, lines: HeroLines): Float =
-    MonoSpacing().tvSafeVertical.value + heroTextHeight(lines, heroTitleBlock(lines), 0) + browseUnder()
+    MonoSpacing().tvSafeVertical.value + heroTextHeight(lines, heroTitleBlock(), 0) + browseUnder()
 
 /** The progress zone and the gap to the row, under the card-focus text. */
 private fun browseUnder(): Float = HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_HEIGHT.value + HERO_BROWSE_ROW_GAP.value
@@ -159,7 +157,7 @@ internal fun heroLayout(screen: Float, lines: HeroLines): HeroLayout {
     val rowBlock = focusedRowHeight(lines) + spacing.xl.value
     val fullRowTop = screen - rowBlock
 
-    val title = heroTitleBlock(lines)
+    val title = heroTitleBlock()
     val top = heroBarHeight(lines) + spacing.heroBarGap.value
     fun needed(overview: Int) = top + heroTextHeight(lines, title, overview) + heroButtonsHeight(stacked = true) + inset
     val preferred = screen * HERO_HEIGHT_FRACTION

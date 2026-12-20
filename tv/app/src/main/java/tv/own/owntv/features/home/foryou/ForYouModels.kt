@@ -24,6 +24,8 @@ data class PanelMetadata(
     val tmdbWins: Boolean = true,
     val durationSecs: Int? = null,
     val genres: List<String> = emptyList(),
+    /** The age rating (TMDB release dates / content ratings), from the metadata cache. */
+    val certification: String? = null,
     /** The slide's YouTube trailer key ("trailer" button data), best key first when several. */
     val trailerKey: String? = null,
     val metadataResolved: Boolean = false,

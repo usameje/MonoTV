@@ -261,7 +261,6 @@ internal fun BackdropHero(
                 mode = mode,
                 overviewLines = layout.overviewLines(mode),
                 logoMaxWidth = pageWidth * HERO_LOGO_WIDTH_FRACTION,
-                logoMaxHeight = pageHeight * (HERO_HEIGHT_FRACTION * HERO_LOGO_HEIGHT_FRACTION),
                 ageRatingInFacts = browsing,
                 progress = transition.words.progress.takeIf { showProgress },
                 modifier = Modifier.fillMaxWidth().then(fading),
@@ -354,7 +353,6 @@ private fun HeroText(
     mode: HeroMode,
     overviewLines: Int,
     logoMaxWidth: Dp,
-    logoMaxHeight: Dp,
     ageRatingInFacts: Boolean,
     progress: Float?,
     modifier: Modifier,
@@ -375,7 +373,6 @@ private fun HeroText(
             logo = content.logo.takeUnless { logoFailed },
             titleLines = 1,
             logoMaxWidth = logoMaxWidth,
-            logoMaxHeight = logoMaxHeight,
             onLogoError = { logoFailed = true },
         )
         HeroFacts(
@@ -416,26 +413,27 @@ private fun HeroHeading(
     logo: Any?,
     titleLines: Int,
     logoMaxWidth: Dp,
-    logoMaxHeight: Dp,
     onLogoError: () -> Unit,
 ) {
     val colors = MonoThemeTokens.colors
     val typography = MonoThemeTokens.typography
     val hasLogo = logo != null && (logo as? String)?.isBlank() != true
+    // A fixed slot, so the 40dp under the tab bar never shrinks: logos and titles sit at its bottom start.
+    Box(Modifier.fillMaxWidth().height(HERO_TITLE_SLOT), contentAlignment = Alignment.BottomStart) {
     if (hasLogo) {
         Box(
             modifier = Modifier.monoLogoContrastHalo(colors.onBackground),
-            contentAlignment = Alignment.CenterStart,
+            contentAlignment = Alignment.BottomStart,
         ) {
             AsyncImage(
                 model = logo,
                 contentDescription = title,
                 contentScale = ContentScale.Fit,
-                alignment = Alignment.CenterStart,
+                alignment = Alignment.BottomStart,
                 onError = { onLogoError() },
                 modifier = Modifier
                     .widthIn(max = logoMaxWidth)
-                    .heightIn(max = logoMaxHeight),
+                    .heightIn(max = HERO_TITLE_SLOT),
             )
         }
     } else {
@@ -456,6 +454,7 @@ private fun HeroHeading(
             maxLines = titleLines,
             overflow = TextOverflow.Ellipsis,
         )
+    }
     }
 }
 

@@ -112,6 +112,7 @@ internal fun trendingHeroContent(
             duration?.let(::add)
         },
         logo = panel?.logoUrl ?: extras?.logoUrl ?: cached?.logoUrl,
+        ageRating = panel?.certification,
         posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
             ?: MetadataImages.poster(snap.posterPath)
             ?: providerPoster?.takeIf { it.isNotBlank() },
@@ -148,6 +149,7 @@ internal fun movieHeroContent(
             panel?.genres?.take(2)?.let(::addAll)
         },
         logo = panel?.logoUrl ?: cached?.logoUrl,
+        ageRating = panel?.certification,
         posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
             ?: movie.posterUrl?.takeIf { it.isNotBlank() },
     )
@@ -173,6 +175,7 @@ internal fun seriesHeroContent(
         ratingSource = ratingSource,
         details = panel?.genres?.take(2).orEmpty(),
         logo = panel?.logoUrl ?: cached?.logoUrl,
+        ageRating = panel?.certification,
         posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
             ?: series.posterUrl?.takeIf { it.isNotBlank() },
     )
@@ -218,6 +221,7 @@ internal fun continueHeroContent(
         },
         progress = progress,
         logo = panel?.logoUrl ?: cached?.logoUrl,
+        ageRating = panel?.certification,
         posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
             ?: item.posterUrl?.takeIf { it.isNotBlank() },
     )
