@@ -430,8 +430,6 @@ internal fun ShellContent(
 
             selectedSection == MainSection.MOVIES && monoBrowse != null -> tv.own.owntv.features.vod.mono.MonoMoviesBrowseScreen(
                 monoBrowse = monoBrowse,
-                onFullscreen = { openFullscreen() },
-                onChildFocused = { onContentFocused() },
                 restoreFocus = restoreFocus,
                 onRestored = { restoreFocus = false },
                 onEntryHook = { vodEntry = it },
@@ -450,8 +448,6 @@ internal fun ShellContent(
 
             selectedSection == MainSection.SERIES && monoBrowse != null -> tv.own.owntv.features.vod.mono.MonoSeriesBrowseScreen(
                 monoBrowse = monoBrowse,
-                onFullscreen = { openFullscreen() },
-                onChildFocused = { onContentFocused() },
                 restoreFocus = restoreFocus,
                 onRestored = { restoreFocus = false },
                 onEntryHook = { vodEntry = it },

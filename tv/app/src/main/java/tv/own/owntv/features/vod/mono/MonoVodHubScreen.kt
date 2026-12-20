@@ -44,18 +44,18 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.core.live.LiveKey
-import tv.own.owntv.core.settings.SettingsRepository.SortMode
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.ContentRow
 import tv.own.owntv.ui.components.mono.HeroCarousel
 import tv.own.owntv.ui.components.mono.HeroContent
+import tv.own.owntv.ui.components.mono.HeroPageState
+import tv.own.owntv.ui.components.mono.HeroRows
 import tv.own.owntv.ui.components.mono.HeroPage
 import tv.own.owntv.ui.components.mono.PosterCard
 import tv.own.owntv.ui.components.mono.PosterSkeleton
 import tv.own.owntv.ui.components.mono.SeeAll
-import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -66,6 +66,56 @@ internal const val HUB_ROW_RECENT = "hub_recent"
 internal const val HUB_ROW_CATEGORIES = "hub_categories"
 internal fun hubCategoryRowKey(categoryId: Long): String = "hub_cat_$categoryId"
 
+/** What Level 1 shows. */
+internal class MonoHubUi<T : Any>(
+    val allLabelRes: Int,
+    val allCount: Int,
+    val heroSlides: List<Pair<T, HeroContent>>,
+    val heroTrailerKeys: List<String?>,
+    val trailerAllowed: Boolean,
+    val continueItems: List<T>,
+    val topRatedItems: List<T>,
+    val recentItems: List<T>,
+    val railItems: List<LiveRailItem>,
+    val categoryCounts: Map<Long, Int>,
+    val categoryPreviews: Map<Long, List<T>>,
+    val continueProgress: Map<Long, Float>,
+    val restoreRowKey: String?,
+    val restoreCardKey: Any?,
+)
+
+/** What Level 1 can ask for. */
+internal class MonoHubActions<T>(
+    val toHeroContent: (T) -> HeroContent,
+    val onItemFocused: (T) -> Unit,
+    val onPlayHero: (T) -> Unit,
+    val onOpenDetails: (T, String, Any) -> Unit,
+    val onLongPressItem: (T) -> Unit,
+    val onRequestCategoryPreview: (Long) -> Unit,
+    val onOpenCategoryPicker: (String, Any) -> Unit,
+    val onOpenGrid: (LiveKey, String, Any) -> Unit,
+    val onConsumedReturnTarget: () -> Unit,
+)
+
+/** Focus targets and scroll positions of the rows. */
+private class HubFocus {
+    /** The hero slide on show; kept here so it outlives the hero leaving the page in browse mode. */
+    var activeSlide by mutableIntStateOf(0)
+    private val requesters = HashMap<String, FocusRequester>()
+    private val listStates = HashMap<String, LazyListState>()
+    fun requester(key: String): FocusRequester = requesters.getOrPut(key) { FocusRequester() }
+    fun listState(key: String): LazyListState = listStates.getOrPut(key) { LazyListState() }
+}
+
+/** What every poster row needs. */
+private class HubRowContext<T : Any>(
+    val ui: MonoHubUi<T>,
+    val cards: MonoCardTraits<T>,
+    val actions: MonoHubActions<T>,
+    val heroState: HeroPageState,
+    val focus: HubFocus,
+)
+
 /**
  * Level 1 — Prime Browse Hub for Movies & Series inside `MonoShell`.
  * Reuses `For You`'s exact 2-state `HeroPage` + `HeroCarousel` + `HeroTrailer` + `2:3` portrait rows,
@@ -74,69 +124,67 @@ internal fun hubCategoryRowKey(categoryId: Long): String = "hub_cat_$categoryId"
 @Composable
 internal fun <T : Any> MonoVodHubScreen(
     monoBrowse: MonoBrowseHost,
-    allLabelRes: Int,
-    allCount: Int,
-    heroSlides: List<Pair<T, HeroContent>>,
-    heroTrailerKeys: List<String?>,
-    trailerAllowed: Boolean,
-    continueItems: List<T>,
-    topRatedItems: List<T>,
-    recentItems: List<T>,
-    railItems: List<LiveRailItem>,
-    categoryCounts: Map<Long, Int>,
-    categoryPreviews: Map<Long, List<T>>,
-    continueProgress: Map<Long, Float>,
-    restoreRowKey: String?,
-    restoreCardKey: Any?,
-    onConsumedReturnTarget: (String, Any) -> Unit,
+    ui: MonoHubUi<T>,
+    cards: MonoCardTraits<T>,
+    actions: MonoHubActions<T>,
     onEntryHook: (((() -> Boolean)?) -> Unit)?,
-    itemId: (T) -> Long,
-    itemTitle: (T) -> String,
-    itemPoster: (T) -> String?,
-    itemYear: (T) -> String?,
-    itemRating: (T) -> Pair<Double?, RatingSource>,
-    toHeroContent: (T) -> HeroContent,
-    onItemFocused: (T) -> Unit,
-    onPlayHero: (T) -> Unit,
-    onOpenDetails: (T, String, Any) -> Unit,
-    onLongPressItem: (T) -> Unit,
-    onRequestCategoryPreview: (Long) -> Unit,
-    onOpenCategoryPicker: (String, Any) -> Unit,
-    onOpenGrid: (LiveKey, SortMode?, String, Any) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
     val heroState = monoBrowse.heroState
-    val rowRequesters = remember { HashMap<String, FocusRequester>() }
-    fun rowRequester(key: String): FocusRequester = rowRequesters.getOrPut(key) { FocusRequester() }
-    val rowListStates = remember { HashMap<String, LazyListState>() }
-    fun rowListState(key: String): LazyListState = rowListStates.getOrPut(key) { LazyListState() }
-    var activeSlideIdx by remember { mutableIntStateOf(0) }
-
-    val providerFolders = remember(railItems) {
-        railItems.filter { it.key is LiveKey.Folder && !it.sealed }
+    val focus = remember { HubFocus() }
+    val context = HubRowContext(ui, cards, actions, heroState, focus)
+    val providerFolders = remember(ui.railItems) {
+        ui.railItems.filter { it.key is LiveKey.Folder && !it.sealed }
     }
-    val visibleRowKeys = remember(continueItems.isNotEmpty(), topRatedItems.isNotEmpty(), recentItems.isNotEmpty(), providerFolders) {
-        buildList {
-            if (continueItems.isNotEmpty()) add(HUB_ROW_CONTINUE)
-            if (topRatedItems.isNotEmpty()) add(HUB_ROW_TOP_RATED)
-            if (recentItems.isNotEmpty()) add(HUB_ROW_RECENT)
-            add(HUB_ROW_CATEGORIES)
-            providerFolders.forEach { add(hubCategoryRowKey((it.key as LiveKey.Folder).id)) }
-        }
+    val visibleRowKeys = remember(
+        ui.continueItems.isNotEmpty(), ui.topRatedItems.isNotEmpty(), ui.recentItems.isNotEmpty(), providerFolders,
+    ) {
+        hubRowKeys(ui, providerFolders)
     }
+    HubFocusEffects(context, visibleRowKeys, listState, onEntryHook)
 
-    DisposableEffect(onEntryHook, heroSlides.isNotEmpty()) {
+    HeroPage(
+        state = heroState,
+        topBar = monoBrowse.topBar,
+        listState = listState,
+        rowAreaKey = visibleRowKeys.firstOrNull(),
+        onBackFromRows = monoBrowse.onFocusBar,
+        hero = { heroMod -> HubHero(context, heroMod) },
+        modifier = modifier,
+    ) {
+        highlightRows(context)
+        row(HUB_ROW_CATEGORIES, visible = true) { CategoriesRow(context) }
+        categoryRows(context, providerFolders)
+    }
+}
+
+private fun <T : Any> hubRowKeys(ui: MonoHubUi<T>, providerFolders: List<LiveRailItem>): List<String> = buildList {
+    if (ui.continueItems.isNotEmpty()) add(HUB_ROW_CONTINUE)
+    if (ui.topRatedItems.isNotEmpty()) add(HUB_ROW_TOP_RATED)
+    if (ui.recentItems.isNotEmpty()) add(HUB_ROW_RECENT)
+    add(HUB_ROW_CATEGORIES)
+    providerFolders.forEach { add(hubCategoryRowKey((it.key as LiveKey.Folder).id)) }
+}
+
+/** The tab-bar entry hook, and focus back on the row that was left. */
+@Composable
+private fun <T : Any> HubFocusEffects(
+    context: HubRowContext<T>,
+    visibleRowKeys: List<String>,
+    listState: LazyListState,
+    onEntryHook: (((() -> Boolean)?) -> Unit)?,
+) {
+    val hasHero = context.ui.heroSlides.isNotEmpty()
+    DisposableEffect(onEntryHook, hasHero) {
         onEntryHook?.invoke {
-            if (heroSlides.isNotEmpty()) {
-                runCatching { heroState.play.requestFocus() }.getOrDefault(false)
-            } else {
-                runCatching { heroState.firstRow.requestFocus() }.getOrDefault(false)
-            }
+            val heroState = context.heroState
+            runCatching { if (hasHero) heroState.play.requestFocus() else heroState.firstRow.requestFocus() }
+                .getOrDefault(false)
         }
         onDispose { onEntryHook?.invoke(null) }
     }
-
+    val restoreRowKey = context.ui.restoreRowKey
     LaunchedEffect(restoreRowKey, visibleRowKeys) {
         val targetRow = restoreRowKey ?: return@LaunchedEffect
         val idx = visibleRowKeys.indexOf(targetRow)
@@ -146,252 +194,204 @@ internal fun <T : Any> MonoVodHubScreen(
         runCatching { listState.scrollToItem(idx) }
         repeat(16) {
             withFrameNanos { }
-            if (runCatching { rowRequester(targetRow).requestFocus() }.getOrDefault(false)) {
-                onConsumedReturnTarget(targetRow, restoreCardKey ?: "__row_head__")
+            if (runCatching { context.focus.requester(targetRow).requestFocus() }.getOrDefault(false)) {
+                context.actions.onConsumedReturnTarget()
                 return@LaunchedEffect
             }
             delay(40)
         }
-        onConsumedReturnTarget(targetRow, restoreCardKey ?: "__row_head__")
+        context.actions.onConsumedReturnTarget()
     }
+}
 
-    val slideContents = remember(heroSlides) { heroSlides.map { it.second } }
-    val firstRowKey = visibleRowKeys.firstOrNull()
-
-    HeroPage(
-        state = heroState,
-        topBar = monoBrowse.topBar,
-        listState = listState,
-        rowAreaKey = firstRowKey,
-        onBackFromRows = monoBrowse.onFocusBar,
-        hero = { heroMod ->
-            HeroCarousel(
-                slides = slideContents,
-                state = heroState,
-                playLabel = stringResource(R.string.hero_watch_now),
-                onPlay = { heroSlides.getOrNull(activeSlideIdx)?.first?.let(onPlayHero) },
-                detailsLabel = stringResource(R.string.details_more_details),
-                onDetails = {
-                    heroSlides.getOrNull(activeSlideIdx)?.first?.let { item ->
-                        onOpenDetails(item, "hero", itemId(item))
-                    }
-                },
-                onSlideChanged = { idx ->
-                    activeSlideIdx = idx
-                    heroSlides.getOrNull(idx)?.first?.let(onItemFocused)
-                },
-                trailerKeys = heroTrailerKeys,
-                trailerAllowed = trailerAllowed,
-                modifier = heroMod,
-            )
-        },
-        modifier = modifier,
-    ) {
-        row(HUB_ROW_CONTINUE, visible = continueItems.isNotEmpty()) {
-            MonoVodPosterRow(
-                title = stringResource(R.string.search_continue),
-                rowKey = HUB_ROW_CONTINUE,
-                items = continueItems,
-                seeAll = null,
-                initialFocusedKey = if (restoreRowKey == HUB_ROW_CONTINUE) restoreCardKey else null,
-                focusedCardRequester = rowRequester(HUB_ROW_CONTINUE),
-                itemId = itemId,
-                itemTitle = itemTitle,
-                itemPoster = itemPoster,
-                itemYear = itemYear,
-                itemRating = itemRating,
-                itemProgress = { continueProgress[itemId(it)] },
-                onFocused = { item ->
-                    heroState.onCardFocused(toHeroContent(item))
-                    onItemFocused(item)
-                },
-                onClick = { item -> onOpenDetails(item, HUB_ROW_CONTINUE, itemId(item)) },
-                onLongClick = onLongPressItem,
-                listState = rowListState(HUB_ROW_CONTINUE),
-            )
-        }
-        row(HUB_ROW_TOP_RATED, visible = topRatedItems.isNotEmpty()) {
-            MonoVodPosterRow(
-                title = stringResource(R.string.browse_row_top_rated),
-                rowKey = HUB_ROW_TOP_RATED,
-                items = topRatedItems,
-                seeAll = SeeAll(
-                    label = stringResource(R.string.home_see_all),
-                    width = CardSizes.homePosterWidth,
-                    height = CardSizes.homePosterHeight,
-                    onClick = { onOpenGrid(LiveKey.All, SortMode.RATING, HUB_ROW_TOP_RATED, "__see_all__") },
-                ),
-                initialFocusedKey = null,
-                focusedCardRequester = rowRequester(HUB_ROW_TOP_RATED),
-                itemId = itemId,
-                itemTitle = itemTitle,
-                itemPoster = itemPoster,
-                itemYear = itemYear,
-                itemRating = itemRating,
-                itemProgress = { null },
-                onFocused = { item ->
-                    heroState.onCardFocused(toHeroContent(item))
-                    onItemFocused(item)
-                },
-                onClick = { item -> onOpenDetails(item, HUB_ROW_TOP_RATED, itemId(item)) },
-                onLongClick = onLongPressItem,
-                listState = rowListState(HUB_ROW_TOP_RATED),
-            )
-        }
-        row(HUB_ROW_RECENT, visible = recentItems.isNotEmpty()) {
-            MonoVodPosterRow(
-                title = stringResource(R.string.settings_sort_date_added),
-                rowKey = HUB_ROW_RECENT,
-                items = recentItems,
-                seeAll = SeeAll(
-                    label = stringResource(R.string.home_see_all),
-                    width = CardSizes.homePosterWidth,
-                    height = CardSizes.homePosterHeight,
-                    onClick = { onOpenGrid(LiveKey.All, SortMode.DATE_ADDED, HUB_ROW_RECENT, "__see_all__") },
-                ),
-                initialFocusedKey = null,
-                focusedCardRequester = rowRequester(HUB_ROW_RECENT),
-                itemId = itemId,
-                itemTitle = itemTitle,
-                itemPoster = itemPoster,
-                itemYear = itemYear,
-                itemRating = itemRating,
-                itemProgress = { null },
-                onFocused = { item ->
-                    heroState.onCardFocused(toHeroContent(item))
-                    onItemFocused(item)
-                },
-                onClick = { item -> onOpenDetails(item, HUB_ROW_RECENT, itemId(item)) },
-                onLongClick = onLongPressItem,
-                listState = rowListState(HUB_ROW_RECENT),
-            )
-        }
-        row(HUB_ROW_CATEGORIES, visible = true) {
-            MonoVodCategoriesStrip(
-                railItems = railItems,
-                allLabelRes = allLabelRes,
-                allCount = allCount,
-                categoryCounts = categoryCounts,
-                rowRequester = rowRequester(HUB_ROW_CATEGORIES),
-                returnCardKey = if (restoreRowKey == HUB_ROW_CATEGORIES) restoreCardKey else null,
-                onOpenAllCategories = { onOpenCategoryPicker(HUB_ROW_CATEGORIES, "all_categories") },
-                onOpenCategory = { key, cardKey -> onOpenGrid(key, null, HUB_ROW_CATEGORIES, cardKey) },
-            )
-        }
-        providerFolders.forEach { folderItem ->
-            val folderId = (folderItem.key as LiveKey.Folder).id
-            val rKey = hubCategoryRowKey(folderId)
-            row(rKey, visible = true) {
-                LaunchedEffect(folderId) { onRequestCategoryPreview(folderId) }
-                val label = monoVodCategoryLabel(folderItem, allLabelRes)
-                val catCount = categoryCounts[folderId]
-                val preview = categoryPreviews[folderId]
-                if (preview == null) {
-                    MonoVodSkeletonRow(title = label)
-                } else if (preview.isNotEmpty()) {
-                    val seeAllLabel = if (catCount != null && catCount > 0) {
-                        stringResource(R.string.browse_see_all_count, catCount.toString().westernDigits())
-                    } else {
-                        stringResource(R.string.home_see_all)
-                    }
-                    MonoVodPosterRow(
-                        title = label,
-                        rowKey = rKey,
-                        items = preview,
-                        seeAll = SeeAll(
-                            label = seeAllLabel,
-                            width = CardSizes.homePosterWidth,
-                            height = CardSizes.homePosterHeight,
-                            onClick = { onOpenGrid(folderItem.key, null, rKey, "__see_all__") },
-                        ),
-                        initialFocusedKey = null,
-                        focusedCardRequester = rowRequester(rKey),
-                        itemId = itemId,
-                        itemTitle = itemTitle,
-                        itemPoster = itemPoster,
-                        itemYear = itemYear,
-                        itemRating = itemRating,
-                        itemProgress = { null },
-                        onFocused = { item ->
-                            heroState.onCardFocused(toHeroContent(item))
-                            onItemFocused(item)
-                        },
-                        onClick = { item -> onOpenDetails(item, rKey, itemId(item)) },
-                        onLongClick = onLongPressItem,
-                        listState = rowListState(rKey),
-                    )
-                }
+@Composable
+private fun <T : Any> HubHero(context: HubRowContext<T>, modifier: Modifier) {
+    val ui = context.ui
+    val actions = context.actions
+    val slideContents = remember(ui.heroSlides) { ui.heroSlides.map { it.second } }
+    HeroCarousel(
+        slides = slideContents,
+        state = context.heroState,
+        playLabel = stringResource(R.string.hero_watch_now),
+        onPlay = { ui.heroSlides.getOrNull(context.focus.activeSlide)?.first?.let(actions.onPlayHero) },
+        detailsLabel = stringResource(R.string.details_more_details),
+        onDetails = {
+            ui.heroSlides.getOrNull(context.focus.activeSlide)?.first?.let { item ->
+                actions.onOpenDetails(item, "hero", context.cards.id(item))
             }
+        },
+        onSlideChanged = { index ->
+            context.focus.activeSlide = index
+            ui.heroSlides.getOrNull(index)?.first?.let(actions.onItemFocused)
+        },
+        trailerKeys = ui.heroTrailerKeys,
+        trailerAllowed = ui.trailerAllowed,
+        modifier = modifier,
+    )
+}
+
+private fun <T : Any> HeroRows.highlightRows(context: HubRowContext<T>) {
+    val ui = context.ui
+    row(HUB_ROW_CONTINUE, visible = ui.continueItems.isNotEmpty()) {
+        MonoVodPosterRow(
+            context = context,
+            title = stringResource(R.string.search_continue),
+            rowKey = HUB_ROW_CONTINUE,
+            items = ui.continueItems,
+            seeAll = null,
+            progress = { ui.continueProgress[context.cards.id(it)] },
+        )
+    }
+    row(HUB_ROW_TOP_RATED, visible = ui.topRatedItems.isNotEmpty()) {
+        MonoVodPosterRow(
+            context = context,
+            title = stringResource(R.string.browse_row_top_rated),
+            rowKey = HUB_ROW_TOP_RATED,
+            items = ui.topRatedItems,
+            seeAll = seeAll(context, stringResource(R.string.home_see_all), LiveKey.All, HUB_ROW_TOP_RATED),
+        )
+    }
+    row(HUB_ROW_RECENT, visible = ui.recentItems.isNotEmpty()) {
+        MonoVodPosterRow(
+            context = context,
+            title = stringResource(R.string.settings_sort_date_added),
+            rowKey = HUB_ROW_RECENT,
+            items = ui.recentItems,
+            seeAll = seeAll(context, stringResource(R.string.home_see_all), LiveKey.All, HUB_ROW_RECENT),
+        )
+    }
+}
+
+private fun <T : Any> seeAll(context: HubRowContext<T>, label: String, key: LiveKey, rowKey: String) = SeeAll(
+    label = label,
+    width = CardSizes.homePosterWidth,
+    height = CardSizes.homePosterHeight,
+    onClick = { context.actions.onOpenGrid(key, rowKey, "__see_all__") },
+)
+
+@Composable
+private fun <T : Any> CategoriesRow(context: HubRowContext<T>) {
+    val ui = context.ui
+    MonoVodCategoriesStrip(
+        railItems = ui.railItems,
+        allLabelRes = ui.allLabelRes,
+        allCount = ui.allCount,
+        categoryCounts = ui.categoryCounts,
+        rowRequester = context.focus.requester(HUB_ROW_CATEGORIES),
+        returnCardKey = if (ui.restoreRowKey == HUB_ROW_CATEGORIES) ui.restoreCardKey else null,
+        onOpenAllCategories = { context.actions.onOpenCategoryPicker(HUB_ROW_CATEGORIES, "all_categories") },
+        onOpenCategory = { key, cardKey -> context.actions.onOpenGrid(key, HUB_ROW_CATEGORIES, cardKey) },
+    )
+}
+
+private fun <T : Any> HeroRows.categoryRows(context: HubRowContext<T>, folders: List<LiveRailItem>) {
+    folders.forEach { folder ->
+        val folderId = (folder.key as LiveKey.Folder).id
+        row(hubCategoryRowKey(folderId), visible = true) { CategoryPreviewRow(context, folder, folderId) }
+    }
+}
+
+@Composable
+private fun <T : Any> CategoryPreviewRow(context: HubRowContext<T>, folder: LiveRailItem, folderId: Long) {
+    val rowKey = hubCategoryRowKey(folderId)
+    LaunchedEffect(folderId) { context.actions.onRequestCategoryPreview(folderId) }
+    val label = monoVodCategoryLabel(folder, context.ui.allLabelRes)
+    val count = context.ui.categoryCounts[folderId]
+    val preview = context.ui.categoryPreviews[folderId]
+    if (preview == null) {
+        MonoVodSkeletonRow(title = label)
+    } else if (preview.isNotEmpty()) {
+        val seeAllLabel = if (count != null && count > 0) {
+            stringResource(R.string.browse_see_all_count, count.toString().westernDigits())
+        } else {
+            stringResource(R.string.home_see_all)
         }
+        MonoVodPosterRow(
+            context = context,
+            title = label,
+            rowKey = rowKey,
+            items = preview,
+            seeAll = seeAll(context, seeAllLabel, folder.key, rowKey),
+        )
     }
 }
 
 @Composable
 private fun <T : Any> MonoVodPosterRow(
+    context: HubRowContext<T>,
     title: String,
     rowKey: String,
     items: List<T>,
     seeAll: SeeAll?,
-    initialFocusedKey: Any?,
-    focusedCardRequester: FocusRequester,
-    itemId: (T) -> Long,
-    itemTitle: (T) -> String,
-    itemPoster: (T) -> String?,
-    itemYear: (T) -> String?,
-    itemRating: (T) -> Pair<Double?, RatingSource>,
-    itemProgress: (T) -> Float?,
-    onFocused: (T) -> Unit,
-    onClick: (T) -> Unit,
-    onLongClick: (T) -> Unit,
-    listState: LazyListState,
+    progress: (T) -> Float? = { null },
 ) {
+    val cards = context.cards
+    val ui = context.ui
     ContentRow(
         title = title,
         items = items,
-        key = { itemId(it) },
+        key = { cards.id(it) },
         seeAll = seeAll,
-        initialFocusedKey = initialFocusedKey,
-        focusedCardRequester = focusedCardRequester,
-        listState = listState,
+        // Only these rows remember which card to return to.
+        initialFocusedKey = ui.restoreCardKey.takeIf { rowKey == HUB_ROW_CONTINUE && ui.restoreRowKey == rowKey },
+        focusedCardRequester = context.focus.requester(rowKey),
+        listState = context.focus.listState(rowKey),
     ) { item ->
-        val (rating, ratingSource) = itemRating(item)
-        val progress = itemProgress(item)?.coerceIn(0f, 1f)
-        Box {
-            PosterCard(
-                title = itemTitle(item),
-                image = itemPoster(item),
-                year = itemYear(item),
-                rating = rating,
-                ratingSource = ratingSource,
-                showCaption = false,
-                width = CardSizes.homePosterWidth,
-                height = CardSizes.homePosterHeight,
-                onClick = { onClick(item) },
-                onLongClick = { onLongClick(item) },
-                modifier = Modifier
-                    .onFocusChanged { if (it.isFocused) onFocused(item) }
-                    .onPreviewKeyEvent { e ->
-                        if (e.type == KeyEventType.KeyDown && e.key == Key.Menu) { onLongClick(item); true } else false
-                    },
-            )
-            if (progress != null && progress > 0.02f && progress < 0.96f) {
-                Box(
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp, vertical = 6.dp)
-                        .height(3.dp)
-                        .background(MonoThemeTokens.colors.background.copy(alpha = 0.65f), MonoThemeTokens.shapes.pill),
-                ) {
-                    Box(
-                        Modifier
-                            .fillMaxWidth(progress)
-                            .height(3.dp)
-                            .background(MonoThemeTokens.colors.accent, MonoThemeTokens.shapes.pill),
-                    )
+        HubCard(context, rowKey, item, progress(item)?.coerceIn(0f, 1f))
+    }
+}
+
+@Composable
+private fun <T : Any> HubCard(context: HubRowContext<T>, rowKey: String, item: T, progress: Float?) {
+    val cards = context.cards
+    val actions = context.actions
+    val (rating, ratingSource) = cards.rating(item)
+    Box {
+        PosterCard(
+            title = cards.title(item),
+            image = cards.poster(item),
+            year = cards.year(item),
+            rating = rating,
+            ratingSource = ratingSource,
+            showCaption = false,
+            width = CardSizes.homePosterWidth,
+            height = CardSizes.homePosterHeight,
+            onClick = { actions.onOpenDetails(item, rowKey, cards.id(item)) },
+            onLongClick = { actions.onLongPressItem(item) },
+            modifier = Modifier
+                .onFocusChanged {
+                    if (it.isFocused) {
+                        context.heroState.onCardFocused(actions.toHeroContent(item))
+                        actions.onItemFocused(item)
+                    }
                 }
-            }
+                .onPreviewKeyEvent { e ->
+                    val menu = e.type == KeyEventType.KeyDown && e.key == Key.Menu
+                    if (menu) actions.onLongPressItem(item)
+                    menu
+                },
+        )
+        if (progress != null && progress > 0.02f && progress < 0.96f) {
+            ResumeBar(progress, Modifier.align(Alignment.BottomCenter))
         }
+    }
+}
+
+@Composable
+private fun ResumeBar(progress: Float, modifier: Modifier) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 6.dp)
+            .height(3.dp)
+            .background(MonoThemeTokens.colors.background.copy(alpha = 0.65f), MonoThemeTokens.shapes.pill),
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth(progress)
+                .height(3.dp)
+                .background(MonoThemeTokens.colors.accent, MonoThemeTokens.shapes.pill),
+        )
     }
 }
 

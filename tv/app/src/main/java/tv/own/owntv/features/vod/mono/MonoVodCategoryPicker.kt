@@ -8,6 +8,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -76,73 +78,25 @@ internal fun MonoVodCategoryPicker(
     val firstFocus = remember { FocusRequester() }
     val listState = rememberLazyListState()
 
-    val labeled = railItems.map { item -> item to monoVodCategoryLabel(item, allLabelRes) }
-    val filtered = remember(labeled, query) {
-        val needle = query.trim()
-        if (needle.isEmpty()) labeled
-        else labeled.filter { (_, label) -> label.contains(needle, ignoreCase = true) }
-    }
+    val filtered = filteredCategories(railItems, allLabelRes, query)
     val selectedIndex = remember(filtered, selectedKey) {
         if (selectedKey == null) 0 else filtered.indexOfFirst { it.first.key == selectedKey }.coerceAtLeast(0)
     }
 
-    LaunchedEffect(Unit) {
-        if (selectedIndex > 0) runCatching { listState.scrollToItem(selectedIndex) }
-        withFrameNanos { }
-        runCatching { firstFocus.requestFocus() }
-    }
+    OpenAtSelection(listState, selectedIndex, firstFocus)
 
     BackHandler { onDismiss() }
     OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true, stageScaled = false) {
-        val colors = MonoThemeTokens.colors
-        val spacing = MonoThemeTokens.spacing
-        Box(
-            Modifier.fillMaxSize().background(colors.scrim),
-            contentAlignment = Alignment.CenterStart,
+        PickerPanel(
+            shownCount = filtered.size,
+            query = query,
+            onOpenFilter = { searchOpen = true },
+            searchModifier = if (filtered.isEmpty()) Modifier.focusRequester(firstFocus) else Modifier,
         ) {
-            MonoMenuPanel(
-                Modifier
-                    .padding(start = spacing.tvSafeHorizontal, top = spacing.tvSafeVertical, bottom = spacing.tvSafeVertical)
-                    .width(420.dp)
-                    .heightIn(max = 520.dp)
-                    .trapAllFocusExit()
-                    .focusGroup(),
-            ) {
-                MonoMenuHeader(
-                    title = stringResource(R.string.browse_all_categories),
-                    subtitle = filtered.size.toString().westernDigits(),
-                )
-                PickerSearchRow(
-                    query = query,
-                    onClick = { searchOpen = true },
-                    modifier = if (filtered.isEmpty()) Modifier.focusRequester(firstFocus) else Modifier,
-                )
-                MonoMenuDivider()
-                LazyColumn(
-                    state = listState,
-                    contentPadding = PaddingValues(vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                    modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
-                ) {
-                    itemsIndexed(
-                        items = filtered,
-                        key = { _, (item, _) -> item.key.toString() },
-                        contentType = { _, _ -> "mono_vod_picker_cat" },
-                    ) { idx, (item, label) ->
-                        val count = (item.key as? LiveKey.Folder)?.let { categoryCounts[it.id] }
-                        PickerCategoryRow(
-                            label = label,
-                            icon = item.icon,
-                            count = count,
-                            locked = item.locked,
-                            selected = item.key == selectedKey,
-                            onClick = { onSelect(item) },
-                            onLongClick = { onLongPress(item) },
-                            modifier = if (idx == selectedIndex) Modifier.focusRequester(firstFocus) else Modifier,
-                        )
-                    }
-                }
-            }
+            PickerList(
+                filtered, selectedKey, categoryCounts, listState, selectedIndex, firstFocus, onSelect, onLongPress,
+                Modifier.fillMaxWidth().weight(1f, fill = false),
+            )
         }
     }
 
@@ -155,6 +109,95 @@ internal fun MonoVodCategoryPicker(
             onConfirm = { query = it; searchOpen = false },
             onDismiss = { searchOpen = false },
         )
+    }
+}
+
+/** Each category with its shown name, narrowed to [query]. */
+@Composable
+private fun filteredCategories(railItems: List<LiveRailItem>, allLabelRes: Int, query: String): List<Pair<LiveRailItem, String>> {
+    val labeled = railItems.map { item -> item to monoVodCategoryLabel(item, allLabelRes) }
+    return remember(labeled, query) {
+        val needle = query.trim()
+        if (needle.isEmpty()) labeled
+        else labeled.filter { (_, label) -> label.contains(needle, ignoreCase = true) }
+    }
+}
+
+@Composable
+private fun PickerList(
+    filtered: List<Pair<LiveRailItem, String>>,
+    selectedKey: LiveKey?,
+    categoryCounts: Map<Long, Int>,
+    listState: LazyListState,
+    selectedIndex: Int,
+    selectedFocus: FocusRequester,
+    onSelect: (LiveRailItem) -> Unit,
+    onLongPress: (LiveRailItem) -> Unit,
+    modifier: Modifier,
+) {
+    LazyColumn(
+        state = listState,
+        contentPadding = PaddingValues(vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = modifier,
+    ) {
+        itemsIndexed(
+            items = filtered,
+            key = { _, (item, _) -> item.key.toString() },
+            contentType = { _, _ -> "mono_vod_picker_cat" },
+        ) { idx, (item, label) ->
+            PickerCategoryRow(
+                label = label,
+                icon = item.icon,
+                count = (item.key as? LiveKey.Folder)?.let { categoryCounts[it.id] },
+                locked = item.locked,
+                selected = item.key == selectedKey,
+                onClick = { onSelect(item) },
+                onLongClick = { onLongPress(item) },
+                modifier = if (idx == selectedIndex) Modifier.focusRequester(selectedFocus) else Modifier,
+            )
+        }
+    }
+}
+
+@Composable
+private fun OpenAtSelection(listState: LazyListState, selectedIndex: Int, focus: FocusRequester) {
+    LaunchedEffect(Unit) {
+        if (selectedIndex > 0) runCatching { listState.scrollToItem(selectedIndex) }
+        withFrameNanos { }
+        runCatching { focus.requestFocus() }
+    }
+}
+
+@Composable
+private fun PickerPanel(
+    shownCount: Int,
+    query: String,
+    onOpenFilter: () -> Unit,
+    searchModifier: Modifier,
+    list: @Composable ColumnScope.() -> Unit,
+) {
+    val spacing = MonoThemeTokens.spacing
+    Box(
+        Modifier.fillMaxSize().background(MonoThemeTokens.colors.scrim),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        MonoMenuPanel(
+            Modifier
+                .padding(start = spacing.tvSafeHorizontal, top = spacing.tvSafeVertical, bottom = spacing.tvSafeVertical)
+                .width(420.dp)
+                .heightIn(max = 520.dp)
+                .trapAllFocusExit()
+                .focusGroup(),
+        ) {
+            MonoMenuHeader(
+                title = stringResource(R.string.browse_all_categories),
+                subtitle = shownCount.toString().westernDigits(),
+            )
+            PickerSearchRow(query = query, onClick = onOpenFilter, modifier = searchModifier)
+            MonoMenuDivider()
+            list()
+        }
     }
 }
 
@@ -258,14 +301,19 @@ private fun PickerCategoryRow(
             textAlign = TextAlign.Start,
             modifier = Modifier.weight(1f),
         )
-        if (locked) OwnTVIcon(OwnTVIcon.LOCK, muted, Modifier.size(14.dp))
-        if (count != null && count > 0) {
-            MonoText(
-                text = count.toString().westernDigits(),
-                style = MonoThemeTokens.typography.meta,
-                color = muted,
-                maxLines = 1,
-            )
-        }
+        PickerRowTrailing(locked, count, muted)
+    }
+}
+
+@Composable
+private fun PickerRowTrailing(locked: Boolean, count: Int?, color: Color) {
+    if (locked) OwnTVIcon(OwnTVIcon.LOCK, color, Modifier.size(14.dp))
+    if (count != null && count > 0) {
+        MonoText(
+            text = count.toString().westernDigits(),
+            style = MonoThemeTokens.typography.meta,
+            color = color,
+            maxLines = 1,
+        )
     }
 }

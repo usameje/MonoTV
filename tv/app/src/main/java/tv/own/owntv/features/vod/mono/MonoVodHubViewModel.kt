@@ -32,7 +32,6 @@ import tv.own.owntv.core.database.dao.SeriesDao
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
-import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.metadata.CachedArtwork
 import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.metadata.MetadataType
@@ -71,36 +70,8 @@ internal class MonoVodHubViewModel(
 
     private val previewGate = Semaphore(MonoBrowseMetrics.PreviewConcurrency)
 
-    private val _movieLevel = MutableStateFlow<MonoBrowseLevel>(MonoBrowseLevel.Hub)
-    val movieLevel: StateFlow<MonoBrowseLevel> = _movieLevel.asStateFlow()
-
-    private val _seriesLevel = MutableStateFlow<MonoBrowseLevel>(MonoBrowseLevel.Hub)
-    val seriesLevel: StateFlow<MonoBrowseLevel> = _seriesLevel.asStateFlow()
-
-    var movieHubReturnRow: String? = null
-    var movieHubReturnCard: Any? = null
-    var seriesHubReturnRow: String? = null
-    var seriesHubReturnCard: Any? = null
-
-    fun openMovieGrid(key: LiveKey, rowKey: String?, cardKey: Any?) {
-        movieHubReturnRow = rowKey
-        movieHubReturnCard = cardKey
-        _movieLevel.value = MonoBrowseLevel.Grid(key, rowKey, cardKey)
-    }
-
-    fun closeMovieGrid() {
-        _movieLevel.value = MonoBrowseLevel.Hub
-    }
-
-    fun openSeriesGrid(key: LiveKey, rowKey: String?, cardKey: Any?) {
-        seriesHubReturnRow = rowKey
-        seriesHubReturnCard = cardKey
-        _seriesLevel.value = MonoBrowseLevel.Grid(key, rowKey, cardKey)
-    }
-
-    fun closeSeriesGrid() {
-        _seriesLevel.value = MonoBrowseLevel.Hub
-    }
+    val movies = MonoBrowseNav()
+    val series = MonoBrowseNav()
 
     private val movieScope: StateFlow<ScopeKey> = scopeFlow(MediaType.MOVIE)
         .stateIn(viewModelScope, SharingStarted.Eagerly, ScopeKey(-1L, emptyList(), emptySet()))
@@ -202,30 +173,6 @@ internal class MonoVodHubViewModel(
 
     private val _seriesTrailerKeys = MutableStateFlow<Map<Long, String>>(emptyMap())
     val seriesTrailerKeys: StateFlow<Map<Long, String>> = _seriesTrailerKeys.asStateFlow()
-
-    /** Where focus returns after Details or the player closes; it lives here, not in the screen, so it
-     *  survives the shell swapping the detached details window over the browse screen. */
-    private val _movieRestore = MutableStateFlow<MonoVodRestore?>(null)
-    val movieRestore: StateFlow<MonoVodRestore?> = _movieRestore.asStateFlow()
-
-    private val _seriesRestore = MutableStateFlow<MonoVodRestore?>(null)
-    val seriesRestore: StateFlow<MonoVodRestore?> = _seriesRestore.asStateFlow()
-
-    fun setMovieRestore(target: MonoVodRestore?) {
-        _movieRestore.value = target
-    }
-
-    fun clearMovieRestore() {
-        _movieRestore.value = null
-    }
-
-    fun setSeriesRestore(target: MonoVodRestore?) {
-        _seriesRestore.value = target
-    }
-
-    fun clearSeriesRestore() {
-        _seriesRestore.value = null
-    }
 
     init {
         viewModelScope.launch {

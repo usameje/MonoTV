@@ -1,0 +1,228 @@
+package tv.own.owntv.features.vod.mono
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import tv.own.owntv.R
+import tv.own.owntv.features.categorylock.CategoryLockPrompts
+import tv.own.owntv.features.customize.MoveToCategoryDialog
+import tv.own.owntv.features.live.LiveRailItem
+import tv.own.owntv.features.live.displayLabel
+import tv.own.owntv.features.shell.components.RailCategoryMenu
+import tv.own.owntv.ui.components.InAppToastState
+import tv.own.owntv.ui.components.MoveOrderOverlay
+import tv.own.owntv.ui.components.SetTmdbNameDialog
+import tv.own.owntv.ui.components.TextInputDialog
+import tv.own.owntv.ui.components.TrailerPlayerScreen
+
+/** Which popup of the browse screen is open. */
+internal class MonoBrowseDialogs<T : Any> {
+    var sortOpen by mutableStateOf(false)
+    var searchOpen by mutableStateOf(false)
+    var pickerOpen by mutableStateOf(false)
+    var menuItem by mutableStateOf<T?>(null)
+    var contextCategory by mutableStateOf<LiveRailItem?>(null)
+    var moveItem by mutableStateOf<T?>(null)
+    var moveOriginKey by mutableStateOf<String?>(null)
+    var moveOriginName by mutableStateOf<String?>(null)
+    var creatingCategory by mutableStateOf(false)
+    var tmdbNameItem by mutableStateOf<T?>(null)
+    var trailer by mutableStateOf<Pair<String, String>?>(null)
+
+    val anyOpen: Boolean
+        get() = sortOpen || searchOpen || pickerOpen || menuItem != null || contextCategory != null ||
+            moveItem != null || creatingCategory || tmdbNameItem != null || trailer != null
+
+    fun showMenu(item: T) {
+        menuItem = item
+    }
+}
+
+@Composable
+internal fun <T : Any> MonoBrowseOverlays(context: MonoBrowseContext<T>, toast: InAppToastState) {
+    BrowsePickers(context)
+    BrowseItemMenu(context, toast)
+    MoveToCategoryOverlays(context)
+    TmdbNameOverlay(context, toast)
+    context.dialogs.trailer?.let { (title, key) ->
+        TrailerPlayerScreen(videoKey = key, title = title, onExit = { context.dialogs.trailer = null })
+    }
+    ReorderOverlays(context)
+    CategoryMenuOverlays(context)
+}
+
+@Composable
+private fun <T : Any> BrowsePickers(context: MonoBrowseContext<T>) {
+    val model = context.model
+    val dialogs = context.dialogs
+    if (dialogs.pickerOpen) {
+        val level by model.nav.level.collectAsStateWithLifecycle()
+        val counts by model.categoryCounts.collectAsStateWithLifecycle()
+        MonoVodCategoryPicker(
+            railItems = context.railItems,
+            selectedKey = (level as? MonoBrowseLevel.Grid)?.key ?: context.selectedKey,
+            allLabelRes = model.allLabelRes,
+            categoryCounts = counts,
+            onSelect = context::pickCategory,
+            onLongPress = { item -> if (item.canBeManaged) dialogs.contextCategory = item },
+            onDismiss = { dialogs.pickerOpen = false },
+        )
+    }
+    if (dialogs.sortOpen) {
+        val sortMode by model.sortMode.collectAsStateWithLifecycle()
+        MonoVodSortMenu(
+            series = model.series,
+            current = sortMode,
+            onPick = {
+                model.nav.dropTemporarySort()
+                model.setSort(it)
+            },
+            onDismiss = { dialogs.sortOpen = false },
+        )
+    }
+    if (dialogs.searchOpen) {
+        val query by model.searchQuery.collectAsStateWithLifecycle()
+        val label = context.selectedItem?.let { monoVodCategoryLabel(it, model.allLabelRes) }
+            ?: stringResource(model.allLabelRes)
+        TextInputDialog(
+            title = stringResource(R.string.content_search_in, label),
+            initial = query,
+            confirmLabel = stringResource(R.string.common_search),
+            allowBlank = true,
+            onConfirm = { model.setSearchQuery(it); dialogs.searchOpen = false },
+            onDismiss = { dialogs.searchOpen = false },
+        )
+    }
+}
+
+private val LiveRailItem.canBeManaged: Boolean
+    get() = key is tv.own.owntv.core.live.LiveKey.Folder || key is tv.own.owntv.core.live.LiveKey.Custom
+
+@Composable
+private fun <T : Any> BrowseItemMenu(context: MonoBrowseContext<T>, toast: InAppToastState) {
+    val dialogs = context.dialogs
+    val item = dialogs.menuItem ?: return
+    context.model.OptionsMenu(
+        item = item,
+        callbacks = MonoMenuCallbacks(
+            toast = toast,
+            openDetails = { context.openDetails(item, "__menu__", context.model.id(item)) },
+            playTrailer = { title, key -> dialogs.trailer = title to key },
+            moveToCategory = { originKey, originName ->
+                dialogs.moveOriginKey = originKey
+                dialogs.moveOriginName = originName
+                dialogs.moveItem = item
+            },
+            setTmdbName = { dialogs.tmdbNameItem = item },
+            dismiss = { dialogs.menuItem = null },
+        ),
+    )
+}
+
+@Composable
+private fun <T : Any> MoveToCategoryOverlays(context: MonoBrowseContext<T>) {
+    val model = context.model
+    val dialogs = context.dialogs
+    val moveTargets by model.moveTargets.collectAsStateWithLifecycle()
+    val item = dialogs.moveItem
+    val originKey = dialogs.moveOriginKey
+    if (dialogs.creatingCategory) {
+        TextInputDialog(
+            title = stringResource(R.string.settings_customize_new_category_title),
+            hint = stringResource(R.string.settings_customize_new_category_description),
+            confirmLabel = stringResource(R.string.common_create),
+            allowBlank = false,
+            onConfirm = { model.createCustomCategory(it); dialogs.creatingCategory = false },
+            onDismiss = { dialogs.creatingCategory = false },
+        )
+    } else if (item != null && originKey != null) {
+        MoveToCategoryDialog(
+            moveTargets = moveTargets.filterNot { it.id == originKey },
+            originName = dialogs.moveOriginName ?: stringResource(R.string.settings_customize_this_category),
+            onNewCategory = { dialogs.creatingCategory = true },
+            onMove = { targetId, keepInOrigin ->
+                model.moveToCategory(item, originKey, targetId, keepInOrigin)
+                dialogs.moveItem = null
+            },
+            onDismiss = { dialogs.moveItem = null },
+        )
+    }
+}
+
+@Composable
+private fun <T : Any> TmdbNameOverlay(context: MonoBrowseContext<T>, toast: InAppToastState) {
+    val model = context.model
+    val dialogs = context.dialogs
+    val item = dialogs.tmdbNameItem ?: return
+    val researching = stringResource(R.string.content_researching_tmdb)
+    var prefill by remember(model.id(item)) { mutableStateOf<MonoTmdbName?>(null) }
+    LaunchedEffect(model.id(item)) { prefill = model.tmdbName(item) }
+    val current = prefill ?: return
+    val close = { dialogs.tmdbNameItem = null }
+    SetTmdbNameDialog(
+        initialTitle = current.title,
+        initialYear = current.year,
+        hasOverride = current.hasOverride,
+        onSave = { title, year -> close(); model.setTmdbName(item, title, year); toast.show(researching) },
+        onClear = { close(); model.clearTmdbName(item); toast.show(researching) },
+        onDismiss = close,
+    )
+}
+
+@Composable
+private fun <T : Any> ReorderOverlays(context: MonoBrowseContext<T>) {
+    val model = context.model
+    val moveState by model.moveState.collectAsStateWithLifecycle(null)
+    val categoryMove by model.categoryMoveState.collectAsStateWithLifecycle()
+    moveState?.let { move ->
+        MoveOrderOverlay(
+            title = stringResource(model.moveTitleRes),
+            itemNames = move.names,
+            activeIndex = move.activeIndex,
+            onMove = model::moveItem,
+            onCommit = model::commitMove,
+            onCancel = model::cancelMove,
+        )
+    }
+    categoryMove?.let { move ->
+        MoveOrderOverlay(
+            title = stringResource(R.string.content_move),
+            itemNames = move.items,
+            activeIndex = move.activeIndex,
+            onMove = model::moveCategory,
+            onCommit = model::commitCategoryMove,
+            onCancel = model::cancelCategoryMove,
+        )
+    }
+}
+
+@Composable
+private fun <T : Any> CategoryMenuOverlays(context: MonoBrowseContext<T>) {
+    val model = context.model
+    val lockVm = context.lockVm
+    val categoryMove by model.categoryMoveState.collectAsStateWithLifecycle()
+    context.dialogs.contextCategory?.takeIf { categoryMove == null }?.let { item ->
+        RailCategoryMenu(
+            item = item,
+            name = item.displayLabel(model.allLabelRes),
+            restorePlan = model::categoryRestorePlan,
+            onHide = model::hideCategory,
+            onMove = model::enterCategoryMoveMode,
+            onRestore = model::restoreCategory,
+            onToggleLock = { lockVm.toggleLock(model.mediaType, it) },
+            onSealedAction = { key, action -> lockVm.open(model.mediaType, key, action) },
+            onClose = { context.dialogs.contextCategory = null },
+        )
+    }
+    CategoryLockPrompts(
+        model.mediaType,
+        onAction = { key, action ->
+            action.run(key, model::hideCategory, model::enterCategoryMoveMode, model::restoreCategory)
+        },
+    ) { _, _ -> }
+}

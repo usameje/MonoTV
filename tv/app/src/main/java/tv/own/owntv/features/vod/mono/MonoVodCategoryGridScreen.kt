@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.paging.compose.LazyPagingItems
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -39,7 +40,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -50,18 +50,73 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
-import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.monoLogoContrastHalo
 import tv.own.owntv.ui.shared.components.RatingLabel
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.components.RatingFilterRow
-import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.ownTvTween
+
+/** What Level 2 shows. */
+internal class MonoGridUi<T : Any>(
+    val series: Boolean,
+    val categoryLabel: String,
+    val countText: String,
+    val sealed: Boolean,
+    val searchQuery: String,
+    val ratingFilter: RatingFilterOption,
+    val sortMode: SortMode,
+    val fixedOrder: Boolean,
+    val hero: MonoVodHeroInfo?,
+    val gridState: LazyGridState,
+    val restoreCardId: Long?,
+    val hasAnyModal: Boolean,
+    val chNavEnabled: Boolean,
+    val chNavUpSkip: Int,
+    val chNavDownSkip: Int,
+    val items: LazyPagingItems<T>,
+)
+
+/** What Level 2 can ask for. */
+internal class MonoGridActions<T>(
+    val onFocused: (T) -> Unit,
+    val onClick: (T) -> Unit,
+    val onLongClick: (T) -> Unit,
+    val onConsumedRestore: () -> Unit,
+    val onOpenCategoryPicker: () -> Unit,
+    val onLongPressCategory: () -> Unit,
+    val onOpenSearch: () -> Unit,
+    val onSelectRating: (RatingFilterOption) -> Unit,
+    val onOpenSortMenu: () -> Unit,
+    val onUnlockSealed: () -> Unit,
+    val onResetRatingFilter: () -> Unit,
+    val onClearSearch: () -> Unit,
+    val onBackToHub: () -> Unit,
+)
+
+/** Where focus can go inside Level 2. */
+internal class MonoGridFocus {
+    val category = FocusRequester()
+    val filterBar = FocusRequester()
+    val sort = FocusRequester()
+    val search = FocusRequester()
+    val firstItem = FocusRequester()
+    val restore = FocusRequester()
+
+    fun toToolbar(): Boolean {
+        if (runCatching { category.requestFocus() }.getOrDefault(false)) return true
+        return runCatching { filterBar.requestFocus() }.getOrDefault(false)
+    }
+
+    fun toGridOrToolbar(): Boolean {
+        if (runCatching { firstItem.requestFocus() }.getOrDefault(false)) return true
+        return toToolbar()
+    }
+}
 
 /**
  * Level 2 — focused category / filter grid for Movies & Series in `MonoShell`.
@@ -77,199 +132,104 @@ import tv.own.owntv.ui.theme.ownTvTween
 @Composable
 internal fun <T : Any> MonoVodCategoryGridScreen(
     monoBrowse: MonoBrowseHost,
-    series: Boolean,
-    allLabelRes: Int,
-    categoryLabel: String,
-    countText: String,
-    sealed: Boolean,
-    searchQuery: String,
-    ratingFilter: RatingFilterOption,
-    sortMode: SortMode,
-    fixedOrder: Boolean,
-    hero: MonoVodHeroInfo?,
-    gridState: LazyGridState,
-    restoreCardId: Long?,
-    hasAnyModal: Boolean,
-    chNavEnabled: Boolean,
-    chNavUpSkip: Int,
-    chNavDownSkip: Int,
+    ui: MonoGridUi<T>,
+    cards: MonoCardTraits<T>,
+    actions: MonoGridActions<T>,
     onEntryHook: (((() -> Boolean)?) -> Unit)?,
-    items: androidx.paging.compose.LazyPagingItems<T>,
-    itemId: (T) -> Long,
-    itemTitle: (T) -> String,
-    itemPoster: (T) -> String?,
-    itemYear: (T) -> String?,
-    itemRating: (T) -> Pair<Double?, tv.own.owntv.ui.shared.components.RatingSource>,
-    onFocused: (T, Int) -> Unit,
-    onClick: (T, Int) -> Unit,
-    onLongClick: (T, Int) -> Unit,
-    onConsumedRestore: (Long) -> Unit,
-    onOpenCategoryPicker: () -> Unit,
-    onLongPressCategory: () -> Unit,
-    onOpenSearch: () -> Unit,
-    onSelectRating: (RatingFilterOption) -> Unit,
-    onOpenSortMenu: () -> Unit,
-    onUnlockSealed: () -> Unit,
-    onResetRatingFilter: () -> Unit,
-    onClearSearch: () -> Unit,
-    onBackToHub: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
     var contentFocused by remember { mutableStateOf(false) }
-    val topBarAlpha by animateFloatAsState(
-        targetValue = if (contentFocused) 0f else 1f,
-        animationSpec = ownTvTween(MonoBrowseMetrics.TopBarFadeMs),
-        label = "mono_vod_grid_top_bar",
-    )
-
-    val categoryFocus = remember { FocusRequester() }
-    val filterBarFocus = remember { FocusRequester() }
-    val sortFocus = remember { FocusRequester() }
-    val searchFocus = remember { FocusRequester() }
-    val firstItemFocus = remember { FocusRequester() }
-    val restoreFocusRequester = remember { FocusRequester() }
-
-    fun focusToolbar(): Boolean {
-        if (runCatching { categoryFocus.requestFocus() }.getOrDefault(false)) return true
-        return runCatching { filterBarFocus.requestFocus() }.getOrDefault(false)
-    }
-
-    fun focusGridOrToolbar(): Boolean {
-        if (runCatching { firstItemFocus.requestFocus() }.getOrDefault(false)) return true
-        return focusToolbar()
-    }
-
-    DisposableEffect(onEntryHook, items.itemCount, sealed) {
-        onEntryHook?.invoke {
-            focusGridOrToolbar()
-        }
-        onDispose { onEntryHook?.invoke(null) }
-    }
-
-    LaunchedEffect(restoreCardId, items.itemCount) {
-        val targetId = restoreCardId ?: return@LaunchedEffect
-        if (items.itemCount == 0) return@LaunchedEffect
-        val idx = items.itemSnapshotList.items.indexOfFirst { itemId(it) == targetId }
-        if (idx >= 0) runCatching { gridState.scrollToItem(idx) }
-        repeat(10) {
-            withFrameNanos { }
-            if (runCatching { restoreFocusRequester.requestFocus() }.getOrDefault(false)) {
-                onConsumedRestore(targetId)
-                return@LaunchedEffect
-            }
-            delay(40)
-        }
-        runCatching { firstItemFocus.requestFocus() }
-        onConsumedRestore(targetId)
-    }
+    val focus = remember { MonoGridFocus() }
+    GridFocusEffects(ui, cards, actions, focus, onEntryHook)
 
     // Back unwinds: modal -> grid -> hub (the modals close themselves first through their own handlers).
-    BackHandler(enabled = contentFocused && !hasAnyModal) { onBackToHub() }
+    BackHandler(enabled = contentFocused && !ui.hasAnyModal) { actions.onBackToHub() }
 
-    BoxWithConstraints(modifier.fillMaxSize().background(colors.background)) {
+    BoxWithConstraints(modifier.fillMaxSize().background(MonoThemeTokens.colors.background)) {
         val headerHeight = (maxHeight * 0.32f).coerceIn(150.dp, 196.dp)
-
-        MonoVodHeroBackdrop(
-            hero = hero,
-            topBarVisible = !contentFocused,
-            modifier = Modifier.fillMaxSize(),
-        )
+        MonoVodHeroBackdrop(hero = ui.hero, topBarVisible = !contentFocused, modifier = Modifier.fillMaxSize())
         Column(Modifier.fillMaxSize()) {
+            val safeTop = MonoThemeTokens.spacing.tvSafeVertical
             MonoVodGridHeader(
-                hero = hero,
-                categoryLabel = categoryLabel,
-                countText = countText,
+                hero = ui.hero,
+                categoryLabel = ui.categoryLabel,
+                countText = ui.countText,
                 height = headerHeight,
-                topPadding = if (contentFocused) spacing.tvSafeVertical else spacing.tvSafeVertical + 40.dp,
+                topPadding = if (contentFocused) safeTop else safeTop + 40.dp,
             )
             Column(
                 Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .padding(start = spacing.tvSafeHorizontal, end = spacing.tvSafeHorizontal)
+                    .padding(horizontal = MonoThemeTokens.spacing.tvSafeHorizontal)
                     .onFocusChanged { contentFocused = it.hasFocus },
             ) {
-                MonoVodGridToolbar(
-                    categoryLabel = categoryLabel,
-                    ratingFilter = ratingFilter,
-                    sortMode = sortMode,
-                    fixedOrder = fixedOrder,
-                    categoryFocus = categoryFocus,
-                    filterBarFocus = filterBarFocus,
-                    sortFocus = sortFocus,
-                    searchFocus = searchFocus,
-                    onOpenCategoryPicker = onOpenCategoryPicker,
-                    onLongPressCategory = onLongPressCategory,
-                    onOpenSearch = onOpenSearch,
-                    onSelectRating = onSelectRating,
-                    onOpenSortMenu = onOpenSortMenu,
-                    onUpToTopBar = monoBrowse.onFocusBar,
-                    onDownToGrid = ::focusGridOrToolbar,
-                )
-                Spacer(Modifier.height(spacing.sm))
-                MonoVodPosterGrid(
-                    items = items,
-                    series = series,
-                    sealed = sealed,
-                    searchQuery = searchQuery,
-                    ratingFilter = ratingFilter,
-                    gridState = gridState,
-                    firstItemFocus = firstItemFocus,
-                    restoreItemId = restoreCardId,
-                    restoreFocusRequester = restoreFocusRequester,
-                    chNavEnabled = chNavEnabled,
-                    chNavUpSkip = chNavUpSkip,
-                    chNavDownSkip = chNavDownSkip,
-                    itemId = itemId,
-                    itemTitle = itemTitle,
-                    itemPoster = itemPoster,
-                    itemYear = itemYear,
-                    itemRating = itemRating,
-                    onFocused = onFocused,
-                    onClick = onClick,
-                    onLongClick = onLongClick,
-                    onUnlockSealed = onUnlockSealed,
-                    onResetRatingFilter = onResetRatingFilter,
-                    onClearSearch = onClearSearch,
-                    onUpToFilterBar = ::focusToolbar,
-                    onBackToRail = ::focusToolbar,
-                    modifier = Modifier.weight(1f),
-                )
+                MonoVodGridToolbar(ui, actions, focus, onUpToTopBar = monoBrowse.onFocusBar)
+                Spacer(Modifier.height(MonoThemeTokens.spacing.sm))
+                MonoVodPosterGrid(ui, cards, actions, focus, Modifier.weight(1f))
             }
         }
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .padding(top = spacing.tvSafeVertical)
-                .graphicsLayer { alpha = topBarAlpha },
-        ) {
-            monoBrowse.topBar()
+        GridTopBar(monoBrowse, visible = !contentFocused)
+    }
+}
+
+@Composable
+private fun GridTopBar(monoBrowse: MonoBrowseHost, visible: Boolean) {
+    val alpha by animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = ownTvTween(MonoBrowseMetrics.TopBarFadeMs),
+        label = "mono_vod_grid_top_bar",
+    )
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = MonoThemeTokens.spacing.tvSafeVertical)
+            .graphicsLayer { this.alpha = alpha },
+    ) {
+        monoBrowse.topBar()
+    }
+}
+
+/** The tab-bar entry hook, and focus back on the card Details or the player was opened from. */
+@Composable
+private fun <T : Any> GridFocusEffects(
+    ui: MonoGridUi<T>,
+    cards: MonoCardTraits<T>,
+    actions: MonoGridActions<T>,
+    focus: MonoGridFocus,
+    onEntryHook: (((() -> Boolean)?) -> Unit)?,
+) {
+    val items = ui.items
+    DisposableEffect(onEntryHook, items.itemCount, ui.sealed) {
+        onEntryHook?.invoke { focus.toGridOrToolbar() }
+        onDispose { onEntryHook?.invoke(null) }
+    }
+    LaunchedEffect(ui.restoreCardId, items.itemCount) {
+        val targetId = ui.restoreCardId ?: return@LaunchedEffect
+        if (items.itemCount == 0) return@LaunchedEffect
+        val idx = items.itemSnapshotList.items.indexOfFirst { cards.id(it) == targetId }
+        if (idx >= 0) runCatching { ui.gridState.scrollToItem(idx) }
+        repeat(10) {
+            withFrameNanos { }
+            if (runCatching { focus.restore.requestFocus() }.getOrDefault(false)) {
+                actions.onConsumedRestore()
+                return@LaunchedEffect
+            }
+            delay(40)
         }
+        runCatching { focus.firstItem.requestFocus() }
+        actions.onConsumedRestore()
     }
 }
 
 /** Compact horizontal Level 2 toolbar: `☰ [Category] ⌄`, IMDb rating filter, sort pill, `🔍`. */
 @Composable
-private fun MonoVodGridToolbar(
-    categoryLabel: String,
-    ratingFilter: RatingFilterOption,
-    sortMode: SortMode,
-    fixedOrder: Boolean,
-    categoryFocus: FocusRequester,
-    filterBarFocus: FocusRequester,
-    sortFocus: FocusRequester,
-    searchFocus: FocusRequester,
-    onOpenCategoryPicker: () -> Unit,
-    onLongPressCategory: () -> Unit,
-    onOpenSearch: () -> Unit,
-    onSelectRating: (RatingFilterOption) -> Unit,
-    onOpenSortMenu: () -> Unit,
+private fun <T : Any> MonoVodGridToolbar(
+    ui: MonoGridUi<T>,
+    actions: MonoGridActions<T>,
+    focus: MonoGridFocus,
     onUpToTopBar: () -> Unit,
-    onDownToGrid: () -> Unit,
 ) {
-    val spacing = MonoThemeTokens.spacing
     Row(
         Modifier
             .fillMaxWidth()
@@ -277,35 +237,35 @@ private fun MonoVodGridToolbar(
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (e.key) {
                     Key.DirectionUp -> { onUpToTopBar(); true }
-                    Key.DirectionDown -> { onDownToGrid(); true }
+                    Key.DirectionDown -> { focus.toGridOrToolbar(); true }
                     else -> false
                 }
             }
             .focusGroup(),
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spacing.sm),
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MonoVodToolbarPill(
-            label = categoryLabel,
+            label = ui.categoryLabel,
             icon = OwnTVIcon.LIST,
             trailingIcon = OwnTVIcon.CHEVRON_DOWN,
-            onClick = onOpenCategoryPicker,
-            onLongClick = onLongPressCategory,
-            modifier = Modifier.focusRequester(categoryFocus),
+            onClick = actions.onOpenCategoryPicker,
+            onLongClick = actions.onLongPressCategory,
+            modifier = Modifier.focusRequester(focus.category),
         )
         RatingFilterRow(
-            selected = ratingFilter,
-            onSelected = onSelectRating,
-            modifier = Modifier.focusRequester(filterBarFocus),
+            selected = ui.ratingFilter,
+            onSelected = actions.onSelectRating,
+            modifier = Modifier.focusRequester(focus.filterBar),
         )
         Spacer(Modifier.weight(1f))
         MonoVodToolbarTail(
-            sortMode = sortMode,
-            fixedOrder = fixedOrder,
-            sortFocus = sortFocus,
-            searchFocus = searchFocus,
-            onOpenSortMenu = onOpenSortMenu,
-            onOpenSearch = onOpenSearch,
+            sortMode = ui.sortMode,
+            fixedOrder = ui.fixedOrder,
+            sortFocus = focus.sort,
+            searchFocus = focus.search,
+            onOpenSortMenu = actions.onOpenSortMenu,
+            onOpenSearch = actions.onOpenSearch,
         )
     }
 }

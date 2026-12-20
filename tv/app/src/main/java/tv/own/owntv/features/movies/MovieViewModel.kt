@@ -2,6 +2,7 @@
 
 package tv.own.owntv.features.movies
 
+import tv.own.owntv.features.vod.mono.effectiveSort
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -254,10 +255,18 @@ class MovieViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** List ordering for this section (Provider order vs A–Z), persisted in DataStore. */
-    val sortMode: StateFlow<SettingsRepository.SortMode> = settings.sortMovies
-        .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsRepository.SortMode.ALPHA)
+    private val temporarySort = MutableStateFlow<SettingsRepository.SortMode?>(null)
+    val sortMode: StateFlow<SettingsRepository.SortMode> =
+        combine(settings.sortMovies, temporarySort, ::effectiveSort)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsRepository.SortMode.ALPHA)
+
+    /** Sorts the list without saving, for a "See all" visit; null goes back to the saved sort. */
+    fun showSort(temporary: SettingsRepository.SortMode?) {
+        temporarySort.value = temporary
+    }
 
     fun setSort(mode: SettingsRepository.SortMode) {
+        temporarySort.value = null
         viewModelScope.launch { settings.setSortMovies(mode) }
     }
 
@@ -682,7 +691,7 @@ class MovieViewModel(
         _selectedMovie.value = movie
         viewModelScope.launch {
             val c = ctx.first { it.profileId >= 0 }
-            val sort = settings.sortMovies.first()
+            val sort = effectiveSort(settings.sortMovies.first(), temporarySort.value)
             val folder = movie.categoryId?.let { LiveKey.Folder(it) }
             val inRail = folder != null &&
                 kotlinx.coroutines.withTimeoutOrNull(2_000) { railItems.first { list -> list.any { it.key == folder } } } != null

@@ -2,6 +2,7 @@
 
 package tv.own.owntv.features.series
 
+import tv.own.owntv.features.vod.mono.effectiveSort
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -258,10 +259,18 @@ class SeriesViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** List ordering for this section (Provider order vs A–Z), persisted in DataStore. */
-    val sortMode: StateFlow<SettingsRepository.SortMode> = settings.sortSeries
-        .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsRepository.SortMode.ALPHA)
+    private val temporarySort = MutableStateFlow<SettingsRepository.SortMode?>(null)
+    val sortMode: StateFlow<SettingsRepository.SortMode> =
+        combine(settings.sortSeries, temporarySort, ::effectiveSort)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsRepository.SortMode.ALPHA)
+
+    /** Sorts the list without saving, for a "See all" visit; null goes back to the saved sort. */
+    fun showSort(temporary: SettingsRepository.SortMode?) {
+        temporarySort.value = temporary
+    }
 
     fun setSort(mode: SettingsRepository.SortMode) {
+        temporarySort.value = null
         viewModelScope.launch { settings.setSortSeries(mode) }
     }
 

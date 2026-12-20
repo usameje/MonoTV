@@ -2,13 +2,10 @@ package tv.own.owntv.features.vod.mono
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -19,11 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
@@ -35,62 +27,8 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoMenuHeader
 import tv.own.owntv.ui.components.mono.MonoMenuItem
 import tv.own.owntv.ui.components.mono.MonoMenuPopupHost
-import tv.own.owntv.ui.shared.components.RatingFilterOption
-import tv.own.owntv.ui.shared.components.RatingFilterRow
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-
-/**
- * Compact Mono filter & sort bar sitting directly above the poster grid:
- * IMDb rating filter pills (`All · 6.0+ · 7.0+ · 7.5+ · 8.0+`) + Sort trigger pill.
- * Zero Stage controls; Up moves to the top `TabBar`, Down moves into the poster grid.
- */
-@Composable
-internal fun MonoVodFilterBar(
-    ratingFilter: RatingFilterOption,
-    sortMode: SortMode,
-    fixedOrder: Boolean,
-    onSelectRating: (RatingFilterOption) -> Unit,
-    onOpenSortMenu: () -> Unit,
-    onUpToTopBar: () -> Unit,
-    onDownToGrid: () -> Unit,
-    filterBarFocus: FocusRequester,
-    sortFocus: FocusRequester,
-    modifier: Modifier = Modifier,
-) {
-    val spacing = MonoThemeTokens.spacing
-    Row(
-        modifier
-            .fillMaxWidth()
-            .onPreviewKeyEvent { e ->
-                if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                when (e.key) {
-                    Key.DirectionUp -> { onUpToTopBar(); true }
-                    Key.DirectionDown -> { onDownToGrid(); true }
-                    else -> false
-                }
-            }
-            .focusGroup(),
-        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RatingFilterRow(
-            selected = ratingFilter,
-            onSelected = onSelectRating,
-            modifier = Modifier.focusRequester(filterBarFocus),
-        )
-        Spacer(Modifier.weight(1f))
-        if (fixedOrder) {
-            MonoVodFixedSortChip(label = stringResource(R.string.content_newest_first))
-        } else {
-            MonoVodSortChip(
-                label = monoVodSortLabel(sortMode),
-                onClick = onOpenSortMenu,
-                modifier = Modifier.focusRequester(sortFocus),
-            )
-        }
-    }
-}
 
 @Composable
 internal fun MonoVodSortChip(

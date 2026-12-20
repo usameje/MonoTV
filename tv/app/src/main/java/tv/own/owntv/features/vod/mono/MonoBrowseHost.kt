@@ -23,10 +23,6 @@ internal object MonoBrowseMetrics {
     val GridVerticalGap: Dp = 18.dp
     const val HeroDebounceMs: Long = 260L
     const val TopBarFadeMs: Int = 180
-    // The legacy side rail's own metrics (kept for the old scaffold until it goes).
-    val CategoryRailWidth: Dp = 216.dp
-    val CategoryItemHeight: Dp = 33.dp
-    val CategoryItemGap: Dp = 2.dp
 }
 
 /** Host bridge passed from `MonoShell` so Movies & Series browse share the shell's `HeroPageState` and `TabBar`. */
@@ -54,6 +50,7 @@ internal sealed interface MonoBrowseLevel {
         val key: LiveKey,
         val returnRowKey: String? = null,
         val returnCardKey: Any? = null,
+        val temporarySort: tv.own.owntv.core.settings.SettingsRepository.SortMode? = null,
     ) : MonoBrowseLevel
 }
 
