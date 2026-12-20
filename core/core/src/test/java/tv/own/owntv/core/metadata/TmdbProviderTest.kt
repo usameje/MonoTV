@@ -15,7 +15,7 @@ class TmdbProviderTest {
     fun detailsUrl_appendsTranslationsOnlyForNonEnglishLanguage() {
         assertEquals(
             "https://worker.example/3/movie/101" +
-                "?append_to_response=credits,external_ids,videos,images,translations" +
+                "?append_to_response=credits,external_ids,videos,images,release_dates,translations" +
                 "&include_image_language=ar,en,null" +
                 "&include_video_language=ar,en,null" +
                 "&language=ar",
@@ -30,7 +30,7 @@ class TmdbProviderTest {
 
         assertEquals(
             "https://api.themoviedb.org/3/tv/202" +
-                "?append_to_response=credits,external_ids,videos,images,translations" +
+                "?append_to_response=credits,external_ids,videos,images,content_ratings,translations" +
                 "&include_image_language=ar,en,null" +
                 "&include_video_language=ar,en,null" +
                 "&language=ar-SA" +
@@ -46,7 +46,7 @@ class TmdbProviderTest {
 
         assertEquals(
             "https://worker.example/3/movie/101" +
-                "?append_to_response=credits,external_ids,videos,images" +
+                "?append_to_response=credits,external_ids,videos,images,release_dates" +
                 "&include_image_language=en,null" +
                 "&include_video_language=en,null" +
                 "&language=en",
@@ -61,7 +61,7 @@ class TmdbProviderTest {
 
         assertEquals(
             "https://worker.example/3/movie/101" +
-                "?append_to_response=credits,external_ids,videos,images" +
+                "?append_to_response=credits,external_ids,videos,images,release_dates" +
                 "&include_image_language=en,null" +
                 "&include_video_language=en,null" +
                 "&language=en-US",
@@ -76,7 +76,7 @@ class TmdbProviderTest {
 
         assertEquals(
             "https://worker.example/3/tv/202" +
-                "?append_to_response=credits,external_ids,videos,images" +
+                "?append_to_response=credits,external_ids,videos,images,content_ratings" +
                 "&include_image_language=en,null" +
                 "&include_video_language=en,null",
             TmdbProvider.buildDetailsUrl(
@@ -282,7 +282,7 @@ class TmdbProviderTest {
     fun detailsUrl_includesOriginalLanguageInImageLanguageOnlyAndDeduplicates() {
         assertEquals(
             "https://worker.example/3/movie/101" +
-                "?append_to_response=credits,external_ids,videos,images,translations" +
+                "?append_to_response=credits,external_ids,videos,images,release_dates,translations" +
                 "&include_image_language=ar,en,tr,null" +
                 "&include_video_language=ar,en,null" +
                 "&language=ar",
@@ -298,7 +298,7 @@ class TmdbProviderTest {
 
         assertEquals(
             "https://worker.example/3/movie/101" +
-                "?append_to_response=credits,external_ids,videos,images" +
+                "?append_to_response=credits,external_ids,videos,images,release_dates" +
                 "&include_image_language=en,tr,null" +
                 "&include_video_language=en,null" +
                 "&language=en-US",
@@ -314,7 +314,7 @@ class TmdbProviderTest {
 
         assertEquals(
             "https://worker.example/3/tv/202" +
-                "?append_to_response=credits,external_ids,videos,images" +
+                "?append_to_response=credits,external_ids,videos,images,content_ratings" +
                 "&include_image_language=en,ko,null" +
                 "&include_video_language=en,null",
             TmdbProvider.buildDetailsUrl(
@@ -329,7 +329,7 @@ class TmdbProviderTest {
 
         assertEquals(
             "https://worker.example/3/movie/101" +
-                "?append_to_response=credits,external_ids,videos,images,translations" +
+                "?append_to_response=credits,external_ids,videos,images,release_dates,translations" +
                 "&include_image_language=tr,en,null" +
                 "&include_video_language=tr,en,null" +
                 "&language=tr-TR",

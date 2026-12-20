@@ -76,6 +76,7 @@ private const val TEXT_SCREEN_FRACTION = 0.45f
 private val DARK_CINEMATIC_SCRIM = Color(0xFF06070A)
 private val HERO_PROGRESS_WIDTH = 200.dp
 private val BROWSE_LOGO_MAX_HEIGHT = 56.dp
+private const val FACTS_DESCRIPTION_LINES = 2
 
 /**
  * How much of the page colour lies over the picture where text sits on it. `HeroScrimContrastTest` holds
@@ -113,6 +114,8 @@ data class HeroContent(
     val logo: Any? = null,
     /** Portrait poster fallback when [backdrop] is unavailable (drawn TopCenter under the scrim). */
     val posterFallback: Any? = null,
+    /** Movies and Series: [details], then a two-line description, then the rating. */
+    val factsFirst: Boolean = false,
 )
 
 /** A backdrop (or poster fallback), or the lack of one. */
@@ -275,7 +278,7 @@ private fun StillBackdropLayers(
 }
 
 /** Subtle feathered GPU radial glow behind TMDB PNG title logos so dark-ink marks stay legible. */
-internal fun Modifier.monoLogoContrastHalo(glowColor: Color): Modifier = drawBehind {
+fun Modifier.monoLogoContrastHalo(glowColor: Color): Modifier = drawBehind {
     val center = Offset(size.width / 2f, size.height / 2f)
     val radius = maxOf(size.width, size.height) * 0.58f
     if (radius > 0f) {
@@ -311,31 +314,43 @@ private fun HeroText(
     val typography = MonoThemeTokens.typography
     var logoFailed by remember(content.logo) { mutableStateOf(false) }
     val baseLogoHeight = with(LocalDensity.current) { typography.title.lineHeight.toDp() } * titleLines
-    val logoMaxHeight = if (browseMode) min(baseLogoHeight, BROWSE_LOGO_MAX_HEIGHT) else baseLogoHeight
+    val logoMaxHeight = when {
+        content.factsFirst -> BROWSE_LOGO_MAX_HEIGHT
+        browseMode -> min(baseLogoHeight, BROWSE_LOGO_MAX_HEIGHT)
+        else -> baseLogoHeight
+    }
+    // The facts hero keeps its synopsis in every state, and gives up a title line for it.
+    val headingLines = if (content.factsFirst) 1 else titleLines
+    val synopsisLines = if (content.factsFirst) FACTS_DESCRIPTION_LINES else descriptionLines
     // Collapse whitespace/newlines so MonoText's FSI/PDI isolate covers the whole 2-line synopsis.
     val synopsis = remember(content.description) { collapseWhitespace(content.description) }
     Column(modifier, horizontalAlignment = Alignment.Start) {
         HeroHeading(
             title = content.title,
             logo = content.logo.takeUnless { logoFailed },
-            titleLines = titleLines,
+            titleLines = headingLines,
             logoMaxWidth = logoMaxWidth,
             logoMaxHeight = logoMaxHeight,
             onLogoError = { logoFailed = true },
         )
         Spacer(Modifier.height(spacing.sm))
-        MetadataLine(content)
-        if (descriptionLines > 0) {
+        if (content.factsFirst) FactsLine(content.details) else MetadataLine(content)
+        if (synopsisLines > 0) {
             Spacer(Modifier.height(spacing.md))
             MonoText(
                 synopsis,
                 modifier = Modifier.fillMaxWidth(),
                 style = typography.body,
                 color = colors.onSurfaceMuted,
-                maxLines = descriptionLines,
-                minLines = descriptionLines,
+                maxLines = synopsisLines,
+                minLines = synopsisLines,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+        if (content.factsFirst) {
+            Spacer(Modifier.height(spacing.sm))
+            // Holds its height without a rating too.
+            RatingLabel(null, positiveRatingOrNull(content.rating), content.ratingSource, contentColor = colors.onSurfaceMuted)
         }
         if (progress != null) {
             Spacer(Modifier.height(HERO_PROGRESS_TOP_GAP))
@@ -412,6 +427,19 @@ private fun HeroProgress(progress: Float, modifier: Modifier) {
             val done = size.width * progress.coerceIn(0f, 1f)
             drawRoundRect(colors.accent, Offset(if (rtl) size.width - done else 0f, 0f), Size(done, size.height), radius)
         },
+    )
+}
+
+/** "Drama, Crime · 1h 52m · 2025 · R" */
+@Composable
+private fun FactsLine(facts: List<String>) {
+    val dot = stringResource(R.string.content_epg_bits_separator).trim()
+    MonoText(
+        facts.joinToString("  $dot  ").westernDigits(),
+        style = MonoThemeTokens.typography.meta,
+        color = MonoThemeTokens.colors.onSurfaceMuted,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
     )
 }
 

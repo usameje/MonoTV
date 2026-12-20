@@ -1,0 +1,101 @@
+package tv.own.owntv.features.vod.mono
+
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import tv.own.owntv.core.database.entity.MetadataCacheEntity
+import tv.own.owntv.core.metadata.MetadataRepository
+
+/** TMDB lookups the browse screens may run at once. */
+private const val FACTS_CONCURRENCY = 2
+
+/**
+ * TMDB details the browse screens ask for on demand: a card without a picture, or the title under
+ * focus. Each title is asked for once, [FACTS_CONCURRENCY] at a time, never the whole catalogue.
+ * Call from the main thread.
+ */
+internal class MonoVodFacts<T : Any>(
+    private val scope: CoroutineScope,
+    private val idOf: (T) -> Long,
+    private val fetch: suspend (T) -> MetadataCacheEntity?,
+    private val onFound: (Long, MetadataCacheEntity) -> Unit,
+) {
+    private val gate = Semaphore(FACTS_CONCURRENCY)
+    /** The focused title never waits behind the cards' posters. */
+    private val focusGate = Semaphore(1)
+    private val asked = HashSet<Long>()
+    private var focusJob: Job? = null
+    private val _facts = MutableStateFlow<Map<Long, MetadataCacheEntity>>(emptyMap())
+    val facts: StateFlow<Map<Long, MetadataCacheEntity>> = _facts.asStateFlow()
+
+    fun request(item: T) {
+        if (asked.add(idOf(item))) scope.launch { load(item, gate) }
+    }
+
+    /** [request] for the focused title, once focus has rested on it. */
+    fun requestFocused(item: T) {
+        focusJob?.cancel()
+        focusJob = scope.launch {
+            delay(MetadataRepository.FOCUS_DEBOUNCE_MS)
+            val id = idOf(item)
+            asked.add(id)
+            // Its own job: moving on must not cancel a lookup that has started.
+            if (id !in _facts.value) scope.launch { load(item, focusGate) }
+        }
+    }
+
+    private suspend fun load(item: T, permits: Semaphore) {
+        val id = idOf(item)
+        val row = try {
+            permits.withPermit { fetch(item) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            asked.remove(id) // offline: ask again the next time the title is shown
+            null
+        } ?: return
+        if (_facts.value.size > MAX_FACTS) {
+            _facts.value = emptyMap()
+            asked.clear() // dropped titles must be able to come back
+            asked.add(id)
+        }
+        _facts.update { it + (id to row) }
+        onFound(id, row)
+    }
+
+    fun clear() {
+        focusJob?.cancel()
+        asked.clear()
+        _facts.value = emptyMap()
+    }
+
+    private companion object {
+        const val MAX_FACTS = 400
+    }
+}
+
+/** The line under a hero title: genre, length, year, age rating, with only what is known. */
+internal fun monoHeroFacts(genres: List<String>, length: String?, year: String?, certification: String?): List<String> =
+    listOfNotNull(genres.take(2).joinToString(", "), length, year, certification).filter { it.isNotBlank() }
+
+/** A card's picture and the one to use if that fails: the provider's, then TMDB's. */
+internal fun monoCardImages(provider: String?, tmdb: String?): Pair<String?, String?> {
+    val own = provider?.takeIf { it.isNotBlank() }
+    val other = tmdb?.takeIf { it.isNotBlank() }
+    return if (own != null) own to other else other to null
+}
+
+/** What makes two catalogue entries the same title: the TMDB id, else the cleaned name and year. */
+internal fun monoTitleKey(tmdbId: Int?, cleanTitle: String, year: Int?, name: String): String =
+    tmdbId?.takeIf { it > 0 }?.toString() ?: "${cleanTitle.ifBlank { name }.lowercase()}|$year"
+
+/** The first of each title, in order. */
+internal fun <T> List<T>.oncePerTitle(key: (T) -> String): List<T> = distinctBy(key)

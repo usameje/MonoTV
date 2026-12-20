@@ -45,4 +45,15 @@
     <string name="live_day_picker_title">الانتقال إلى يوم</string>
     <string name="live_sort_channels_title">ترتيب القنوات</string>
     <string name="live_future_programme_title">برنامج قادم</string>
+
+    <!-- Movies & Series Browse (Mono) -->
+    <string name="browse_row_top_rated">الأعلى تقييماً</string>
+    <string name="browse_all_categories">جميع التصنيفات</string>
+    <string name="browse_filter_sort">التصفية والترتيب</string>
+    <string name="browse_filter_label">التصفية:</string>
+    <string name="browse_sort_label">الترتيب: %1$s</string>
+    <string name="browse_more_options">خيارات أخرى</string>
+    <string name="browse_hold_ok_hint">اضغط OK مطولاً لمزيد من الخيارات</string>
+    <string name="browse_see_all_count">عرض الكل (%1$s)</string>
+    <string name="browse_filter_categories_hint">تصفية التصنيفات…</string>
 </resources>

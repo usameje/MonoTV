@@ -52,6 +52,17 @@ data class MetadataCacheEntity(
      * player's lookup re-fetches those details once, when that title is played.
      */
     val originalLanguage: String? = null,
+    /** TMDB `runtime` in minutes of a movie (v62); null when unknown, and on every non-movie row. */
+    val runtimeMin: Int? = null,
+    /** TMDB `number_of_seasons` of a show (v62). */
+    val seasonCount: Int? = null,
+    /** Age rating as TMDB states it, e.g. "PG-13" or "TV-MA" (v62). */
+    val certification: String? = null,
+    /**
+     * TMDB `vote_count` (v62). Set on every row written from a full details reply, so null also means
+     * "cached before v62, or from a search hit only": the facts above have never been asked for.
+     */
+    val voteCount: Int? = null,
 )
 
 /**

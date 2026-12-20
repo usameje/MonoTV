@@ -54,7 +54,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | # | الميزة / التحسين | ملف البرومبت | يعتمد على | الحالة |
 | :-: | :--- | :--- | :-: | :-: |
 | 05 | دمج تقييمات IMDb محلياً (Zero-RAM Streaming + SQLite) مع تسمية تقييم مونوكروم — ترحيل Room 59→60 ومحلّل خلفي لمعرّفات IMDb يعمل بمفتاح المالك فقط | [05-imdb-local-ratings.md](./docs/prompts/05-imdb-local-ratings.md) | 08c | ✅ منجز |
-| 06 | فلترة وترتيب الأفلام والمسلسلات حسب التقييم عبر SQLite | [06-rating-filter-sort.md](./docs/prompts/06-rating-filter-sort.md) | 05 | ⬜ غير منجز |
+| 06 | فلترة وترتيب الأفلام والمسلسلات حسب التقييم عبر SQLite | [06-rating-filter-sort.md](./docs/prompts/06-rating-filter-sort.md) | 05 | ✅ منجز |
 | 23 | Built-in TMDB key: metadata works with no setup (own key optional, backoff on 401/429), remove the TMDB Worker route, TMDB credit and privacy line in About | [23-tmdb-builtin-key.md](./docs/prompts/23-tmdb-builtin-key.md) | — | ✅ منجز |
 
 ## Phase 4 — UI Refactor on TV (Google TV–style experience)
@@ -81,8 +81,8 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 24i | Channels: one channel key shared by names, quality variants, EPG and Sports | [normalization-plan.md](./docs/normalization-plan.md) | 24h | ⬜ غير منجز |
 | 10 | 🎨 الشاشة الرئيسية الجديدة "For you" في هيكل التبويبات العلوية (10a: الصفحة في نسخ الـ debug؛ 10b: مفتاح الإصدار). التصميم = مكوّنات 08c وقسم "TV home page" في الدليل، بدون ملف mockup. تأتي قبل 24d و24f–24i | [10-home-for-you.md](./docs/prompts/10-home-for-you.md) | 09b, 23, 24a–24e | ✅ منجز |
 | 11 | 🎨 صفحة تفاصيل الفيلم والمسلسل | [11-details-screen.md](./docs/prompts/11-details-screen.md) | 09b | ✅ منجز |
-| 12 | 🎨 تصفح الأفلام والمسلسلات مع الفلاتر | [12-movies-series-browse.md](./docs/prompts/12-movies-series-browse.md) | 06, 11 | ⬜ غير منجز |
-| 13 | 🎨 البث المباشر: شبكة الـ EPG وقائمة القنوات فوق المشغّل بالشكل الجديد | [13-live-tv-epg.md](./docs/prompts/13-live-tv-epg.md) | 09b | ⬜ غير منجز |
+| 12 | 🎨 تصفح الأفلام والمسلسلات مع الفلاتر | [12-movies-series-browse.md](./docs/prompts/12-movies-series-browse.md) | 06, 11 | ✅ منجز |
+| 13 | 🎨 البث المباشر: شبكة الـ EPG وقائمة القنوات فوق المشغّل بالشكل الجديد | [13-live-tv-epg.md](./docs/prompts/13-live-tv-epg.md) | 09b | ✅ منجز |
 | 14 | 🎨 البحث الشامل | [14-search.md](./docs/prompts/14-search.md) | 09b | ✅ منجز |
 | 15 | 🎨 الإعدادات والبروفايلات وشاشة About بالشكل الجديد | [15-settings-profiles.md](./docs/prompts/15-settings-profiles.md) | 09b | ✅ منجز |
 | 04a | تقرير أداء للأجهزة الضعيفة (بدون تعديل) | [04a-performance-audit.md](./docs/prompts/04a-performance-audit.md) | 15 | ⬜ غير منجز |
@@ -114,7 +114,6 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | Metadata: in "TMDB + provider" mode the provider wins over TMDB (e.g. English Xtream plot instead of the Arabic TMDB overview). TMDB should win in the selected TMDB language; the provider only fills empty fields. "Provider only" and "TMDB only" stay unchanged. — Resolved: modes relabelled (Provider only / Provider first / TMDB first); TMDB first is the default for fresh installs. Merge logic unchanged. | ✅ منجز |
 | Trending: after saving an own TMDB key, "Now trending" stays hidden until a manual full re-sync. It should run only the trending-build step in the background (one unique job). Check that the upstream 400-request limit never limits OWN_KEY / SELF_HOST. — Resolved: TrendingConfigObserver watches metadataConfigFlow and enqueues TrendingRefreshWorker sequentially (with 3 min wait timeout); Mobile Home observes trending_items live; verified OWN_KEY/SELF_HOST are never metered. | ✅ منجز |
 | Local sync TV <-> mobile: pairing works and changes are received, but applying them fails with "sync error". | ⬜ غير منجز |
-| Cards always show the provider rating (often fake, e.g. 8.0), even in TMDB first (Tasks 05/06). | ⬜ غير منجز |
 | Mobile MoviePage/SeriesPage: year is hardcoded provider-first. | ⬜ غير منجز |
 | Mobile: changing the TMDB language does not call `clearCacheForLanguageChange()` (TV does). | ⬜ غير منجز |
 | TV: in-memory `resolvedMeta`/`cachedPosters` are not cleared when the mode or language changes (needs an app restart). | ⬜ غير منجز |
@@ -126,6 +125,9 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | Check before the next release: the release build has not been run on a device since Task 08b. | ⬜ غير منجز |
 | Check before the next release: the playback parts moved in Task 08b have no unit tests, except player Back. | ⬜ غير منجز |
 | Top-tab shell, space still wasted under the bar (left by 09b): Home with a hero and its "Loading your library" note; the full details page and the guide's day page. The long-press menus in Movies, Series and Live, and the guide's pop-up menus, still sit at their old heights. | ⬜ غير منجز |
+| TV: the 2-level Movies/Series browse exists only in the top-tab shell, and its logic lives in `tv/` (`MonoVodHubViewModel`), not in a shared place. Move it for mobile (Task 19); the dock shell's screens go in Task 16. | ⬜ غير منجز |
+| `core/tools/i18n/check_number_locale.py` is not run by CI and fails: `XtreamCatalogReader.kt:98` formats the release date without `Locale.ROOT`, so an Arabic locale could store it in Arabic digits. | ⬜ غير منجز |
+| Old database upgrade tests from schema v2/v3/v7 fail (`no such column: nameKey`): `MIGRATION_7_8` creates `nameKey` indexes before the column exists. | ⬜ غير منجز |
 
 ## Maintenance backlog
 

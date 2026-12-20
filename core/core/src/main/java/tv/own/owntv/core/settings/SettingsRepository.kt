@@ -393,6 +393,14 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     private val NAV_WIDEN_OFF = "OFF"
 
     // Internal (not private) only so SettingsBackupCoverageTest can check every key has a backup decision.
+    /** Whether the Movies/Series "Hold OK for more options" hint has been shown (once, ever). */
+    val browseHoldHintSeen: Flow<Boolean> =
+        context.dataStore.data.map { it[booleanPreferencesKey("browse_hold_hint_seen")] == true }.distinctUntilChanged()
+
+    suspend fun markBrowseHoldHintSeen() {
+        context.dataStore.edit { it[booleanPreferencesKey("browse_hold_hint_seen")] = true }
+    }
+
     internal object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val UI_ZOOM_PCT = intPreferencesKey("ui_zoom_percent")
@@ -1531,19 +1539,41 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     /** All three browse sections (Live/Movies/Series) default to the playlist/provider's own order — the
      *  natural grouping a user expects right after a sync. A–Z is one tap away (toggleSort). */
     val sortLive: Flow<SortMode> = prefsFlow { parseSort(it[Keys.SORT_LIVE], SortMode.PLAYLIST) }
-    val sortMovies: Flow<SortMode> = prefsFlow { parseSort(it[Keys.SORT_MOVIES], SortMode.PLAYLIST) }
-    val sortSeries: Flow<SortMode> = prefsFlow { parseSort(it[Keys.SORT_SERIES], SortMode.PLAYLIST) }
+    // Movies and Series keep their sort and rating filter per profile; see [BrowseChoices].
+    val sortMovies: Flow<SortMode> = prefsFlow { BrowseChoices.sort(it, BrowseChoices.SORT_MOVIES) }
+    val sortSeries: Flow<SortMode> = prefsFlow { BrowseChoices.sort(it, BrowseChoices.SORT_SERIES) }
+    val ratingFilterMovies: Flow<Int?> = prefsFlow { BrowseChoices.rating(it, BrowseChoices.RATING_MOVIES) }
+    val ratingFilterSeries: Flow<Int?> = prefsFlow { BrowseChoices.rating(it, BrowseChoices.RATING_SERIES) }
 
     suspend fun setSortLive(mode: SortMode) {
         context.dataStore.edit { it[Keys.SORT_LIVE] = mode.name }
     }
 
     suspend fun setSortMovies(mode: SortMode) {
-        context.dataStore.edit { it[Keys.SORT_MOVIES] = mode.name }
+        context.dataStore.edit { BrowseChoices.writeSort(it, BrowseChoices.SORT_MOVIES, mode) }
     }
 
     suspend fun setSortSeries(mode: SortMode) {
-        context.dataStore.edit { it[Keys.SORT_SERIES] = mode.name }
+        context.dataStore.edit { BrowseChoices.writeSort(it, BrowseChoices.SORT_SERIES, mode) }
+    }
+
+    suspend fun setRatingFilterMovies(minimumX10: Int?) {
+        context.dataStore.edit { BrowseChoices.writeRating(it, BrowseChoices.RATING_MOVIES, minimumX10) }
+    }
+
+    suspend fun setRatingFilterSeries(minimumX10: Int?) {
+        context.dataStore.edit { BrowseChoices.writeRating(it, BrowseChoices.RATING_SERIES, minimumX10) }
+    }
+
+    suspend fun exportBrowseChoices(): org.json.JSONObject = BrowseChoices.export(context.dataStore.data.first())
+
+    suspend fun importBrowseChoices(o: org.json.JSONObject, existingProfileIds: Set<Long>) {
+        context.dataStore.edit { BrowseChoices.import(it, o, existingProfileIds) }
+    }
+
+    /** A deleted profile's Movies and Series sort and rating filter. */
+    suspend fun forgetBrowseChoices(profileId: Long) {
+        context.dataStore.edit { BrowseChoices.forget(it, profileId) }
     }
 
     private fun parseSort(raw: String?, default: SortMode): SortMode =

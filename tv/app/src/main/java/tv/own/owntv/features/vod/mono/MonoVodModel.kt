@@ -1,0 +1,145 @@
+package tv.own.owntv.features.vod.mono
+
+import androidx.compose.runtime.Composable
+import androidx.paging.PagingData
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+import tv.own.owntv.core.customize.CategoryMove
+import tv.own.owntv.core.database.entity.MetadataCacheEntity
+import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.metadata.CachedArtwork
+import tv.own.owntv.core.metadata.MetadataMode
+import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.settings.SettingsRepository.SortMode
+import tv.own.owntv.core.customize.CategoryRestorePlan
+import tv.own.owntv.features.live.LiveRailItem
+import tv.own.owntv.features.customize.MoveTarget
+import tv.own.owntv.ui.components.InAppToastState
+import tv.own.owntv.ui.components.mono.HeroContent
+import tv.own.owntv.ui.shared.components.RatingFilterOption
+import tv.own.owntv.ui.shared.components.RatingSource
+
+/** A title being reordered by hand. */
+internal class MonoItemMove(val names: List<String>, val activeIndex: Int)
+
+internal class MonoTmdbName(val title: String, val year: Int?, val hasOverride: Boolean)
+
+/** How one title shows on a card, whichever the type. */
+internal class MonoCardTraits<T>(
+    val id: (T) -> Long,
+    val title: (T) -> String,
+    val poster: (T) -> String?,
+    val year: (T) -> String?,
+    val rating: (T) -> Pair<Double?, RatingSource>,
+    /** TMDB's poster, for when the provider's does not load. */
+    val posterFallback: (T) -> String?,
+    val providerBackdrop: (T) -> String?,
+    val art: (T) -> CachedArtwork?,
+    val requestArtwork: (T) -> Unit,
+    val claimHint: () -> Boolean,
+)
+
+/** The options menu's way back into the screen. */
+internal class MonoMenuCallbacks(
+    val toast: InAppToastState,
+    val openDetails: () -> Unit,
+    val playTrailer: (String, String) -> Unit,
+    val moveToCategory: (String?, String?) -> Unit,
+    val setTmdbName: () -> Unit,
+    val dismiss: () -> Unit,
+)
+
+/**
+ * Everything the shared 2-level browse needs that differs between Movies and Series: the tab's view
+ * model, its hub rows, and the parts only one of them has.
+ */
+internal interface MonoVodModel<T : Any> {
+    val series: Boolean
+    val mediaType: MediaType
+    val allLabelRes: Int
+    val moveTitleRes: Int
+    val nav: MonoBrowseNav
+
+    val pager: Flow<PagingData<T>>
+    val railItems: StateFlow<List<LiveRailItem>>
+    val selectedKey: StateFlow<LiveKey>
+    val count: StateFlow<Int>
+    val searchQuery: StateFlow<String>
+    val sortMode: StateFlow<SortMode>
+    val ratingFilter: StateFlow<RatingFilterOption>
+    val metadataMode: StateFlow<MetadataMode>
+    val cachedPosters: StateFlow<Map<Long, String>>
+    val selected: StateFlow<T?>
+
+    val slides: StateFlow<List<T>>
+    val topRated: StateFlow<List<T>>
+    val recent: StateFlow<List<T>>
+    val continueItems: StateFlow<List<T>>
+    val continueProgress: StateFlow<Map<Long, Float>>
+    val allCount: StateFlow<Int>
+    val categoryCounts: StateFlow<Map<Long, Int>>
+    val categoryPreviews: StateFlow<Map<Long, List<T>>>
+    val artwork: StateFlow<Map<Long, CachedArtwork>>
+    val trailerKeys: StateFlow<Map<Long, String>>
+
+    val moveState: Flow<MonoItemMove?>
+    val categoryMoveState: StateFlow<CategoryMove?>
+    val moveTargets: StateFlow<List<MoveTarget>>
+
+    fun id(item: T): Long
+    fun name(item: T): String
+    fun title(item: T): String
+    fun providerPoster(item: T): String?
+    fun year(item: T): Int?
+    fun rating(item: T): Pair<Double?, RatingSource>
+
+    fun select(key: LiveKey)
+    fun focused(item: T)
+    fun open(item: T)
+    fun setSort(mode: SortMode)
+    fun showSort(temporary: SortMode?)
+    fun setRatingFilter(option: RatingFilterOption)
+    fun setSearchQuery(query: String)
+    fun posterlessVisible(items: List<T>)
+    /** TMDB details asked for on demand, by local id. */
+    val facts: StateFlow<Map<Long, MetadataCacheEntity>>
+    fun requestFacts(item: T)
+    fun focusFacts(item: T)
+    fun claimHoldHint(): Boolean
+    fun providerBackdrop(item: T): String?
+    fun requestCategoryPreview(categoryId: Long)
+
+    /** Cache-only trailer lookup for a focused title. */
+    suspend fun noteTrailer(item: T)
+
+    fun createCustomCategory(name: String)
+    fun moveToCategory(item: T, originKey: String, targetId: String, keepInOrigin: Boolean)
+    suspend fun tmdbName(item: T): MonoTmdbName
+    fun setTmdbName(item: T, title: String, year: Int?)
+    fun clearTmdbName(item: T)
+    fun moveItem(from: Int, to: Int)
+    fun commitMove()
+    fun cancelMove()
+
+    suspend fun categoryRestorePlan(key: LiveKey): CategoryRestorePlan
+    fun hideCategory(key: LiveKey)
+    fun enterCategoryMoveMode(key: LiveKey)
+    fun restoreCategory(key: LiveKey)
+    fun moveCategory(from: Int, to: Int)
+    fun commitCategoryMove()
+    fun cancelCategoryMove()
+
+    @Composable
+    fun heroInfo(item: T, posterUrl: String?, mode: MetadataMode): MonoVodHeroInfo
+
+    /** Level 1's panel content, from the cache and the provider's own data. */
+    @Composable
+    fun hubContent(item: T, art: CachedArtwork?, facts: MetadataCacheEntity?, mode: MetadataMode): HeroContent
+
+    @Composable
+    fun OptionsMenu(item: T, callbacks: MonoMenuCallbacks)
+
+    /** Dialogs only this type has. */
+    @Composable
+    fun Extras() = Unit
+}

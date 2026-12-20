@@ -359,7 +359,8 @@ internal fun MonoShell(
                 if (isOffline) OfflineBanner()
                 val extra = extraPage
                 val isMonoLive = (selectedSection == MainSection.LIVE_TV || selectedSection == MainSection.EPG) && extra == null
-                val barInsideScreen = (selectedSection == MainSection.HOME && extra == null) || isMonoLive
+                val isMonoBrowse = (selectedSection == MainSection.MOVIES || selectedSection == MainSection.SERIES) && extra == null
+                val barInsideScreen = (selectedSection == MainSection.HOME && extra == null) || isMonoLive || isMonoBrowse
                 val hideTopBar = barInsideScreen || detailsFullBleed
                 val topBarContent: @Composable () -> Unit = {
                     MonoTopBar(
@@ -500,7 +501,7 @@ internal fun MonoShell(
                             // Full-bleed screens (For You hero and detached details) start at y = 0.
                             CompositionLocalProvider(LocalShellTop provides if (hideTopBar) 0.dp else spacing.sm) {
                                 when {
-                                    detachedDetails -> ShellDetailsHost(
+                                    detachedDetails || detailsFullBleed -> ShellDetailsHost(
                                         state = content,
                                         selectedSection = selectedSection,
                                         openedMovie = openedMovie,
@@ -549,6 +550,19 @@ internal fun MonoShell(
                                                 onFocusBar = focusBar,
                                                 hasMultiplePlaylists = playlists.size > 1,
                                                 onOpenPlaylistPicker = host::openPlaylistPicker,
+                                            )
+                                        } else {
+                                            null
+                                        },
+                                        monoBrowse = if (isMonoBrowse) {
+                                            tv.own.owntv.features.vod.mono.MonoBrowseHost(
+                                                heroState = heroState,
+                                                topBar = topBarContent,
+                                                onFocusBar = focusBar,
+                                                detailsFullBleed = detailsFullBleed,
+                                                trailerAllowed = playerMode == PlayerMode.NONE && !detailsFullBleed,
+                                                activeProfileId = activeProfileId,
+                                                activePlaylistId = activePlaylistId,
                                             )
                                         } else {
                                             null

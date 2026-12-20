@@ -379,6 +379,7 @@ class TmdbProvider(
             return buildString {
                 append(baseUrl.trimEnd('/')).append("/3/").append(mediaPath).append("/").append(tmdbId)
                 append("?append_to_response=credits,external_ids,videos,images")
+                append(if (type == MetadataType.TV) ",content_ratings" else ",release_dates")
                 if (base != null) append(",translations")
                 // Always keeps `en,null` (null = textless art, which is what most posters/backdrops are),
                 // prepends the chosen language, and adds validated original_language for native logos.
@@ -466,6 +467,9 @@ class TmdbProvider(
                 originalTitle = o.optString("original_name").takeIf { it.isNotBlank() && it != "null" },
                 adult = o.optBoolean("adult", false),
                 translatedTitles = parseTranslatedTitles(o, "name"),
+                seasonCount = o.optInt("number_of_seasons", 0).takeIf { it > 0 },
+                certification = parseTvCertification(o),
+                voteCount = o.optInt("vote_count", 0),
             )
         }
 
@@ -501,6 +505,9 @@ class TmdbProvider(
                 originalTitle = o.optString("original_title").takeIf { it.isNotBlank() && it != "null" },
                 adult = o.optBoolean("adult", false),
                 translatedTitles = parseTranslatedTitles(o, "title"),
+                runtimeMin = o.optInt("runtime", 0).takeIf { it > 0 },
+                certification = parseMovieCertification(o),
+                voteCount = o.optInt("vote_count", 0),
             )
         }
 

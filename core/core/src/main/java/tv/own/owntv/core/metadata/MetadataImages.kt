@@ -1,6 +1,7 @@
 package tv.own.owntv.core.metadata
 
 import androidx.compose.runtime.Immutable
+import tv.own.owntv.core.database.entity.MetadataCacheEntity
 
 /** Cached TMDB artwork URLs for a single title, read without hitting the network. */
 @Immutable
@@ -8,7 +9,19 @@ data class CachedArtwork(
     val backdropUrl: String? = null,
     val heroBackdropUrl: String? = null,
     val logoUrl: String? = null,
+    val posterUrl: String? = null,
 )
+
+/** A cache row's pictures as URLs; null when it has none. */
+fun MetadataCacheEntity.toCachedArtwork(): CachedArtwork? {
+    val art = CachedArtwork(
+        backdropUrl = MetadataImages.backdrop(backdropPath),
+        heroBackdropUrl = MetadataImages.backdrop(backdropPath, size = "w1280"),
+        logoUrl = MetadataImages.logo(logoPath),
+        posterUrl = MetadataImages.poster(posterPath),
+    )
+    return art.takeIf { it != CachedArtwork() }
+}
 
 /**
  * Builds image.tmdb.org URLs from TMDB relative paths. Images load directly from TMDB's free

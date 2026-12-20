@@ -2,6 +2,7 @@
 
 package tv.own.owntv.features.movies
 
+import tv.own.owntv.features.vod.mono.effectiveSort
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -254,18 +255,28 @@ class MovieViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** List ordering for this section (Provider order vs A–Z), persisted in DataStore. */
-    val sortMode: StateFlow<SettingsRepository.SortMode> = settings.sortMovies
-        .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsRepository.SortMode.ALPHA)
+    private val temporarySort = MutableStateFlow<SettingsRepository.SortMode?>(null)
+    val sortMode: StateFlow<SettingsRepository.SortMode> =
+        combine(settings.sortMovies, temporarySort, ::effectiveSort)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsRepository.SortMode.ALPHA)
+
+    /** Sorts the list without saving, for a "See all" visit; null goes back to the saved sort. */
+    fun showSort(temporary: SettingsRepository.SortMode?) {
+        temporarySort.value = temporary
+    }
 
     fun setSort(mode: SettingsRepository.SortMode) {
+        temporarySort.value = null
         viewModelScope.launch { settings.setSortMovies(mode) }
     }
 
-    private val _ratingFilter = MutableStateFlow(RatingFilterOption.ALL)
-    val ratingFilter: StateFlow<RatingFilterOption> = _ratingFilter.asStateFlow()
+    /** Remembered per profile; see `BrowseChoices`. */
+    val ratingFilter: StateFlow<RatingFilterOption> = settings.ratingFilterMovies
+        .map { RatingFilterOption.fromMinimum(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, RatingFilterOption.ALL)
 
     fun setRatingFilter(option: RatingFilterOption) {
-        _ratingFilter.value = option
+        viewModelScope.launch { settings.setRatingFilterMovies(option.minimumRatingX10) }
         val selected = _selected.value
         if (option != RatingFilterOption.ALL && selected != LiveKey.Favorites && selected != LiveKey.History) {
             setSort(SettingsRepository.SortMode.RATING)
@@ -499,7 +510,7 @@ class MovieViewModel(
     val movies: Flow<PagingData<MovieEntity>> = combine(
         _selected, ctx, _search.map { it.trim() }.debounce(300).distinctUntilChanged(), sortMode, _listRefresh,
     ) { key, c, query, sort, _ -> Args(key, c, query, sort) }
-        .combine(_ratingFilter) { args, filter -> args.copy(ratingFilter = filter) }
+        .combine(ratingFilter) { args, filter -> args.copy(ratingFilter = filter) }
         .combine(custResolved.filterNotNull()) { args, cs -> args to cs }
         // Rebuild the pager when a folder gains/loses manual order: the fast-path plain
         // PagingSource doesn't observe content_order, so the switch must recreate it.
@@ -680,12 +691,12 @@ class MovieViewModel(
         _selectedMovie.value = movie
         viewModelScope.launch {
             val c = ctx.first { it.profileId >= 0 }
-            val sort = settings.sortMovies.first()
+            val sort = effectiveSort(settings.sortMovies.first(), temporarySort.value)
             val folder = movie.categoryId?.let { LiveKey.Folder(it) }
             val inRail = folder != null &&
                 kotlinx.coroutines.withTimeoutOrNull(2_000) { railItems.first { list -> list.any { it.key == folder } } } != null
             for (key in listOfNotNull(folder.takeIf { inRail }, LiveKey.All)) {
-                val position = pagingSource(key, c, "", sort, _ratingFilter.value)
+                val position = pagingSource(key, c, "", sort, RatingFilterOption.fromMinimum(settings.ratingFilterMovies.first()))
                     .positionOf(movie.id, { it.id }) ?: continue
                 if (lockedKey == null) select(key, remember = false) // the title was chosen, not the category
                 _reveal.value = tv.own.owntv.features.search.Reveal(key, movie.id, position)

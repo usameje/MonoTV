@@ -7,6 +7,8 @@ import androidx.room.Transaction
 import androidx.paging.PagingSource
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.metadata.MIN_IMDB_VOTES_FOR_RANKING
+import tv.own.owntv.core.metadata.MIN_TMDB_VOTES_FOR_RANKING
 
 data class EffectiveRatingCandidate(
     @ColumnInfo(name = "itemId") val itemId: Long,
@@ -102,6 +104,68 @@ interface EffectiveRatingDao {
         tmdbId: Int?,
         limit: Int,
     ): List<EffectiveRatingCandidate>
+
+    /** Highest rated among the titles with enough votes to be ranked (see `RankingVotes`). */
+    @Query(
+        "SELECT * FROM movies m WHERE m.sourceId IN (:sourceIds) AND m.effective_rating_x10 IS NOT NULL AND (" +
+            "(m.rating_source = 'IMDB' AND (SELECT r.votes FROM imdb_ratings r WHERE r.imdbId = COALESCE(" +
+            "(SELECT x.imdbId FROM media_external_ids x WHERE x.sourceId = m.sourceId AND x.contentType = 'MOVIE' " +
+            "AND x.streamId = COALESCE(NULLIF(m.remoteId, ''), 'movie:' || m.sourceId || ':' || COALESCE(m.remoteId, m.name)) LIMIT 1), " +
+            "(SELECT CAST(SUBSTR(c.imdbId, 3) AS INTEGER) FROM metadata_cache c WHERE c.type = 'movie' AND c.tmdbId = COALESCE(" +
+            "(SELECT x.tmdbId FROM media_external_ids x WHERE x.sourceId = m.sourceId AND x.contentType = 'MOVIE' " +
+            "AND x.streamId = COALESCE(NULLIF(m.remoteId, ''), 'movie:' || m.sourceId || ':' || COALESCE(m.remoteId, m.name)) LIMIT 1), " +
+            "(SELECT mm.tmdbId FROM metadata_match mm WHERE mm.localKey IN " +
+            "('movie:' || m.sourceId || ':' || COALESCE(m.remoteId, m.name), " +
+            "'movie:' || m.sourceId || ':' || COALESCE(m.remoteId, m.name) || ':kids') " +
+            "AND mm.tmdbId IS NOT NULL ORDER BY mm.updatedAt DESC LIMIT 1), m.providerTmdbId) " +
+            "ORDER BY c.updatedAt DESC LIMIT 1))) >= :minImdbVotes) " +
+            "OR (m.rating_source = 'TMDB' AND (SELECT c.voteCount FROM metadata_cache c WHERE c.type = 'movie' AND c.tmdbId = COALESCE(" +
+            "(SELECT x.tmdbId FROM media_external_ids x WHERE x.sourceId = m.sourceId AND x.contentType = 'MOVIE' " +
+            "AND x.streamId = COALESCE(NULLIF(m.remoteId, ''), 'movie:' || m.sourceId || ':' || COALESCE(m.remoteId, m.name)) LIMIT 1), " +
+            "(SELECT mm.tmdbId FROM metadata_match mm WHERE mm.localKey IN " +
+            "('movie:' || m.sourceId || ':' || COALESCE(m.remoteId, m.name), " +
+            "'movie:' || m.sourceId || ':' || COALESCE(m.remoteId, m.name) || ':kids') " +
+            "AND mm.tmdbId IS NOT NULL ORDER BY mm.updatedAt DESC LIMIT 1), m.providerTmdbId) " +
+            "AND c.voteCount IS NOT NULL ORDER BY c.updatedAt DESC LIMIT 1) >= :minTmdbVotes)) " +
+            "ORDER BY " + EFFECTIVE_RATING_ORDER_BY + " LIMIT :limit",
+    )
+    suspend fun topRankedMovies(
+        sourceIds: List<Long>,
+        limit: Int,
+        minImdbVotes: Int = MIN_IMDB_VOTES_FOR_RANKING,
+        minTmdbVotes: Int = MIN_TMDB_VOTES_FOR_RANKING,
+    ): List<MovieEntity>
+
+    /** Highest rated among the titles with enough votes to be ranked (see `RankingVotes`). */
+    @Query(
+        "SELECT * FROM series s WHERE s.sourceId IN (:sourceIds) AND s.effective_rating_x10 IS NOT NULL AND (" +
+            "(s.rating_source = 'IMDB' AND (SELECT r.votes FROM imdb_ratings r WHERE r.imdbId = COALESCE(" +
+            "(SELECT x.imdbId FROM media_external_ids x WHERE x.sourceId = s.sourceId AND x.contentType = 'SERIES' " +
+            "AND x.streamId = COALESCE(NULLIF(s.remoteId, ''), 'tv:' || s.sourceId || ':' || COALESCE(s.remoteId, s.name)) LIMIT 1), " +
+            "(SELECT CAST(SUBSTR(c.imdbId, 3) AS INTEGER) FROM metadata_cache c WHERE c.type = 'tv' AND c.tmdbId = COALESCE(" +
+            "(SELECT x.tmdbId FROM media_external_ids x WHERE x.sourceId = s.sourceId AND x.contentType = 'SERIES' " +
+            "AND x.streamId = COALESCE(NULLIF(s.remoteId, ''), 'tv:' || s.sourceId || ':' || COALESCE(s.remoteId, s.name)) LIMIT 1), " +
+            "(SELECT mm.tmdbId FROM metadata_match mm WHERE mm.localKey IN " +
+            "('tv:' || s.sourceId || ':' || COALESCE(s.remoteId, s.name), " +
+            "'tv:' || s.sourceId || ':' || COALESCE(s.remoteId, s.name) || ':kids') " +
+            "AND mm.tmdbId IS NOT NULL ORDER BY mm.updatedAt DESC LIMIT 1), s.providerTmdbId) " +
+            "ORDER BY c.updatedAt DESC LIMIT 1))) >= :minImdbVotes) " +
+            "OR (s.rating_source = 'TMDB' AND (SELECT c.voteCount FROM metadata_cache c WHERE c.type = 'tv' AND c.tmdbId = COALESCE(" +
+            "(SELECT x.tmdbId FROM media_external_ids x WHERE x.sourceId = s.sourceId AND x.contentType = 'SERIES' " +
+            "AND x.streamId = COALESCE(NULLIF(s.remoteId, ''), 'tv:' || s.sourceId || ':' || COALESCE(s.remoteId, s.name)) LIMIT 1), " +
+            "(SELECT mm.tmdbId FROM metadata_match mm WHERE mm.localKey IN " +
+            "('tv:' || s.sourceId || ':' || COALESCE(s.remoteId, s.name), " +
+            "'tv:' || s.sourceId || ':' || COALESCE(s.remoteId, s.name) || ':kids') " +
+            "AND mm.tmdbId IS NOT NULL ORDER BY mm.updatedAt DESC LIMIT 1), s.providerTmdbId) " +
+            "AND c.voteCount IS NOT NULL ORDER BY c.updatedAt DESC LIMIT 1) >= :minTmdbVotes)) " +
+            "ORDER BY " + EFFECTIVE_RATING_ORDER_BY + " LIMIT :limit",
+    )
+    suspend fun topRankedSeries(
+        sourceIds: List<Long>,
+        limit: Int,
+        minImdbVotes: Int = MIN_IMDB_VOTES_FOR_RANKING,
+        minTmdbVotes: Int = MIN_TMDB_VOTES_FOR_RANKING,
+    ): List<SeriesEntity>
 
     @Query(MOVIE_EFFECTIVE_RATING_UPDATE)
     suspend fun setMovieRating(itemId: Long, ratingX10: Int?, source: String)

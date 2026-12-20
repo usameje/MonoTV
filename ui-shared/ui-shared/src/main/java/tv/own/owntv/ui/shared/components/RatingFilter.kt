@@ -32,6 +32,13 @@ enum class RatingFilterOption(val minimumRatingX10: Int?) {
     SEVEN(70),
     SEVEN_AND_HALF(75),
     EIGHT(80),
+    ;
+
+    companion object {
+        /** The option stored as [minimumRatingX10]; anything unknown is [ALL]. */
+        fun fromMinimum(minimumRatingX10: Int?): RatingFilterOption =
+            entries.firstOrNull { it.minimumRatingX10 == minimumRatingX10 } ?: ALL
+    }
 }
 
 @Composable

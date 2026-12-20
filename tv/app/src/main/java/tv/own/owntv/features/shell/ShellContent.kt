@@ -255,6 +255,8 @@ internal fun ShellContent(
     monoHome: tv.own.owntv.features.shell.mono.MonoHomeHost? = null,
     /** Unified Live TV + EPG host when rendered inside [MonoShell]; null under legacy [OwnTVShell]. */
     monoLive: tv.own.owntv.features.live.mono.MonoLiveHost? = null,
+    /** Redesigned Movies & Series browse host when rendered inside [MonoShell]; null under legacy [OwnTVShell]. */
+    monoBrowse: tv.own.owntv.features.vod.mono.MonoBrowseHost? = null,
     /** A full-bleed details page sits over this screen: the hero's trailer must not run under it. */
     detailsFullBleed: Boolean = false,
     openedMovie: MovieEntity? = null,
@@ -426,6 +428,14 @@ internal fun ShellContent(
                 modifier = Modifier.fillMaxSize(),
             )
 
+            selectedSection == MainSection.MOVIES && monoBrowse != null -> tv.own.owntv.features.vod.mono.MonoMoviesBrowseScreen(
+                monoBrowse = monoBrowse,
+                restoreFocus = restoreFocus,
+                onRestored = { restoreFocus = false },
+                onEntryHook = { vodEntry = it },
+                modifier = Modifier.fillMaxSize(),
+            )
+
             selectedSection == MainSection.MOVIES -> MoviesScreen(
                 onFullscreen = { openFullscreen() },
                 onChildFocused = { onContentFocused() },
@@ -433,6 +443,14 @@ internal fun ShellContent(
                 onRestored = { restoreFocus = false },
                 onEntryHook = { vodEntry = it },
                 openedMovie = openedMovie,
+                modifier = Modifier.fillMaxSize(),
+            )
+
+            selectedSection == MainSection.SERIES && monoBrowse != null -> tv.own.owntv.features.vod.mono.MonoSeriesBrowseScreen(
+                monoBrowse = monoBrowse,
+                restoreFocus = restoreFocus,
+                onRestored = { restoreFocus = false },
+                onEntryHook = { vodEntry = it },
                 modifier = Modifier.fillMaxSize(),
             )
 
