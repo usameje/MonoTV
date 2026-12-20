@@ -58,6 +58,7 @@ import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.components.RatingFilterRow
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.ownTvTween
 
@@ -347,7 +348,7 @@ private fun MonoVodToolbarPill(
         OwnTVIcon(icon, fg, Modifier.size(15.dp))
         MonoText(
             text = label,
-            style = MonoThemeTokens.typography.button,
+            style = MonoThemeTokens.typography.button.control(),
             color = fg,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

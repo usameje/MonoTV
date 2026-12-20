@@ -52,6 +52,7 @@ import tv.own.owntv.ui.shared.search.SearchKeyAction
 import tv.own.owntv.ui.shared.search.SearchKeyboardLayout
 import tv.own.owntv.ui.shared.search.SearchKeyboardLayouts
 import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private const val MAX_GRID_ROWS = 5
@@ -295,7 +296,7 @@ private fun MonoKeyCap(
     ) {
         MonoText(
             text = label,
-            style = MonoThemeTokens.typography.button,
+            style = MonoThemeTokens.typography.button.control(),
             color = if (focused) colors.onFocus else colors.onBackground,
             textAlign = TextAlign.Center,
             maxLines = 1,
@@ -345,7 +346,7 @@ private fun MonoActionKey(
                 }
                 MonoText(
                     text = label,
-                    style = MonoThemeTokens.typography.meta,
+                    style = MonoThemeTokens.typography.meta.control(),
                     color = contentColor,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
@@ -365,7 +366,7 @@ private fun LanguageKeyContent(isoCode: String, contentColor: Color) {
         OwnTVIcon(OwnTVIcon.LANGUAGE, contentColor, Modifier.size(GLOBE_ICON_SIZE), strokeWidth = GLOBE_ICON_STROKE)
         BasicText(
             text = isoCode,
-            style = MonoThemeTokens.typography.meta.copy(color = contentColor, textAlign = TextAlign.Center),
+            style = MonoThemeTokens.typography.meta.control().copy(color = contentColor, textAlign = TextAlign.Center),
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
@@ -376,8 +377,8 @@ private fun LanguageKeyContent(isoCode: String, contentColor: Color) {
 @Composable
 private fun actionContent(action: SearchKeyAction): Pair<OwnTVIcon?, String>? = when (action) {
     SearchKeyAction.SPACE -> null to stringResource(R.string.search_keyboard_space)
-    SearchKeyAction.BACKSPACE -> OwnTVIcon.BACK to stringResource(R.string.search_keyboard_delete)
-    SearchKeyAction.CLEAR -> OwnTVIcon.CLOSE to stringResource(R.string.search_clear)
+    SearchKeyAction.BACKSPACE -> OwnTVIcon.BACKSPACE to stringResource(R.string.search_keyboard_delete)
+    SearchKeyAction.CLEAR -> OwnTVIcon.CLEAR to stringResource(R.string.search_clear)
     SearchKeyAction.SWITCH_LANGUAGE -> null
 }
 

@@ -43,6 +43,7 @@ import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.ChannelSkeleton
 import tv.own.owntv.ui.components.mono.PillButton
 import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private val EMPTY_ICON_SIZE = 44.dp
@@ -259,7 +260,7 @@ private fun RecentSearchChip(
         OwnTVIcon(OwnTVIcon.HISTORY, fg, Modifier.size(CHIP_ICON_SIZE))
         MonoText(
             text = term,
-            style = MonoThemeTokens.typography.button,
+            style = MonoThemeTokens.typography.button.control(),
             color = fg,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

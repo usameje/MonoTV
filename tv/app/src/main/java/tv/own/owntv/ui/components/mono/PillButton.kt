@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /**
@@ -102,7 +103,7 @@ fun PillButton(
                 leadingIcon(contentColor)
                 MonoText(
                     text,
-                    style = labelStyle ?: MonoThemeTokens.typography.button,
+                    style = (labelStyle ?: MonoThemeTokens.typography.button).control(),
                     color = contentColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -111,7 +112,7 @@ fun PillButton(
         } else {
             MonoText(
                 text,
-                style = labelStyle ?: MonoThemeTokens.typography.button,
+                style = (labelStyle ?: MonoThemeTokens.typography.button).control(),
                 color = contentColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

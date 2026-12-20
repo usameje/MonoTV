@@ -54,6 +54,8 @@ enum class OwnTVIcon {
     SPORTS,
     // Voice search, beside the search field.
     MIC,
+    // The Search keyboard's Delete and Clear keys (the arrow BACK and the Stage CLOSE stay as they were).
+    BACKSPACE, CLEAR,
 }
 
 /**
@@ -69,6 +71,10 @@ internal val TvGlyphPaths: Map<OwnTVIcon, String> = mapOf(
     // Circle r9 like CLOCK and PLAY_CIRCLE, a stem and a dot on the centre line.
     OwnTVIcon.INFO to "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM12 11.2v5.3M12 7.7h.01",
     // Circle r9, the equator, and a meridian ellipse 6.4 units wide, all inside the same r9.
+    // A tag pointing left (rounded tip, 2-unit corners on the right) with a small cross inside.
+    OwnTVIcon.BACKSPACE to "M9 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9L3.6 12.7Q3 12 3.6 11.3ZM12.5 10l4 4M16.5 10l-4 4",
+    // A cross 14 units across (3 to 21 for round marks, 5 to 19 for a diagonal one to look as big).
+    OwnTVIcon.CLEAR to "M5 5l14 14M19 5L5 19",
     OwnTVIcon.LANGUAGE to "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM3 12h18M12 3c2.2 2.5 3.4 5.5 3.4 9s-1.2 6.5-3.4 9c-2.2-2.5-3.4-5.5-3.4-9S9.8 5.5 12 3z",
 )
 
