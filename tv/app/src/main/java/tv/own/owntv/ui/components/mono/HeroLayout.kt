@@ -113,7 +113,7 @@ internal fun focusedRowHeight(lines: HeroLines): Float {
  * The room held for the title: one line of the enlarged text title, in every state. A logo keeps its own
  * limits (22% of the hero's height), so a tall logo grows upward into the gap under the top bar.
  */
-internal fun heroTitleBlock(@Suppress("UNUSED_PARAMETER") screen: Float, lines: HeroLines): Float =
+internal fun heroTitleBlock(lines: HeroLines): Float =
     lines.title * HERO_TITLE_SCALE
 
 /** Title block, rating chip (the facts line plus 2dp either side), facts and overview. */
@@ -140,7 +140,7 @@ internal fun heroButtonsHeight(stacked: Boolean): Float {
 
 /** Card focus: the least row top that keeps a one-line title (no overview) under the top margin. */
 private fun browseMinRowTop(screen: Float, lines: HeroLines): Float =
-    MonoSpacing().tvSafeVertical.value + heroTextHeight(lines, heroTitleBlock(screen, lines), 0) + browseUnder()
+    MonoSpacing().tvSafeVertical.value + heroTextHeight(lines, heroTitleBlock(lines), 0) + browseUnder()
 
 /** The progress zone and the gap to the row, under the card-focus text. */
 private fun browseUnder(): Float = HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_HEIGHT.value + HERO_BROWSE_ROW_GAP.value
@@ -159,7 +159,7 @@ internal fun heroLayout(screen: Float, lines: HeroLines): HeroLayout {
     val rowBlock = focusedRowHeight(lines) + spacing.xl.value
     val fullRowTop = screen - rowBlock
 
-    val title = heroTitleBlock(screen, lines)
+    val title = heroTitleBlock(lines)
     val top = heroBarHeight(lines) + spacing.heroBarGap.value
     fun needed(overview: Int) = top + heroTextHeight(lines, title, overview) + heroButtonsHeight(stacked = true) + inset
     val preferred = screen * HERO_HEIGHT_FRACTION

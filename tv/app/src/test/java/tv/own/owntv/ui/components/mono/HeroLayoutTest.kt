@@ -48,7 +48,7 @@ class HeroLayoutTest {
                 assertEquals("$at: states 1 and 2 share the row top", layout.rowTopExpanded, layout.rowTopCompact, e)
                 assertTrue("$at: hero is at least 62%", layout.rowTopExpanded >= screen * HERO_HEIGHT_FRACTION - e)
                 // State 2 (the tallest featured state): top bar, 40dp, content, inset, all above the row.
-                val content = heroTextHeight(lines, heroTitleBlock(screen, lines), layout.overviewLines) + heroButtonsHeight(stacked = true)
+                val content = heroTextHeight(lines, heroTitleBlock(lines), layout.overviewLines) + heroButtonsHeight(stacked = true)
                 val top = screen - layout.contentBottomFeatured - content
                 assertTrue("$at: >= 40dp under the bar", top >= heroBarHeight(lines) + 40f - e)
                 assertEquals("$at: content ends above the dots", layout.rowTopExpanded - HERO_CONTENT_BOTTOM_INSET.value, screen - layout.contentBottomFeatured, e)
@@ -56,7 +56,7 @@ class HeroLayoutTest {
                 // State 3.
                 assertTrue("$at: focused card fits at browse row top", layout.rowTopBrowse + layout.rowBlockHeight <= screen + e)
                 assertTrue("$at: browse row top <= featured", layout.rowTopBrowse <= layout.rowTopExpanded + e)
-                val browseText = heroTextHeight(lines, heroTitleBlock(screen, lines), layout.browseOverviewLines) + HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_HEIGHT.value
+                val browseText = heroTextHeight(lines, heroTitleBlock(lines), layout.browseOverviewLines) + HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_HEIGHT.value
                 val browseTop = screen - layout.contentBottomBrowse - browseText
                 // At the largest zoom and font the focused card wins over the text's top margin.
                 if (layout.rowTopBrowse < screen - layout.rowBlockHeight - e) {
