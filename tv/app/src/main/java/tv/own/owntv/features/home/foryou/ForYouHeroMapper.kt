@@ -108,8 +108,8 @@ internal fun trendingHeroContent(
         rating = rating,
         ratingSource = ratingSource,
         details = buildList {
-            duration?.let(::add)
             genres.take(2).let(::addAll)
+            duration?.let(::add)
         },
         logo = panel?.logoUrl ?: extras?.logoUrl ?: cached?.logoUrl,
         posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
@@ -212,8 +212,8 @@ internal fun continueHeroContent(
         rating = rating,
         ratingSource = ratingSource,
         details = buildList {
-            durationText?.let(::add)
             panel?.genres?.take(2)?.let(::addAll)
+            durationText?.let(::add)
             timeLeft?.let(::add)
         },
         progress = progress,

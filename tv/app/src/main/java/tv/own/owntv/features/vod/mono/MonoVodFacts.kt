@@ -82,9 +82,9 @@ internal class MonoVodFacts<T : Any>(
     }
 }
 
-/** The facts after a hero's rating badge: year, length, genre, age rating, with only what is known. */
-internal fun monoHeroFacts(genres: List<String>, length: String?, year: String?, certification: String?): List<String> =
-    listOfNotNull(year, length, genres.take(2).joinToString(", "), certification).filter { it.isNotBlank() }
+/** The facts line of a hero: genre, length, year, with only what is known. The age rating is shown apart. */
+internal fun monoHeroFacts(genres: List<String>, length: String?, year: String?): List<String> =
+    listOfNotNull(genres.take(2).joinToString(", "), length, year).filter { it.isNotBlank() }
 
 /** A card's picture and the one to use if that fails: the provider's, then TMDB's. */
 internal fun monoCardImages(provider: String?, tmdb: String?): Pair<String?, String?> {

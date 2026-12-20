@@ -147,6 +147,6 @@ private fun PosterMeta(year: String?, rating: Double?, source: RatingSource, ink
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (year != null) MonoText(year.westernDigits(), style = style, color = ink, maxLines = 1)
-        MonoRatingBadge(rating, source, size = RatingBadgeSize.CARD)
+        MonoRatingBadge(rating, source, size = RatingBadgeSize.CARD, scoreColor = ink)
     }
 }

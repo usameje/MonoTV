@@ -171,7 +171,8 @@ internal fun buildMovieHeroInfo(
         year = null,
         rating = rating?.takeIf { it > 0.0 && it <= 10.0 },
         ratingSource = ratingSource,
-        details = monoHeroFacts(genres, duration, year, cache?.certification),
+        details = monoHeroFacts(genres, duration, year),
+        ageRating = cache?.certification,
         overview = if (tmdbWins) cache?.overview ?: providerPlot else providerPlot ?: cache?.overview,
     )
 }
@@ -202,7 +203,8 @@ internal fun movieHubHeroContent(
         description = if (tmdbWins) facts?.overview ?: plot else plot ?: facts?.overview,
         rating = rating,
         ratingSource = ratingSource,
-        details = monoHeroFacts(parseJsonArray(facts?.genresJson), lengthLabel, year?.toString(), facts?.certification),
+        details = monoHeroFacts(parseJsonArray(facts?.genresJson), lengthLabel, year?.toString()),
+        ageRating = facts?.certification,
         logo = art?.logoUrl,
         posterFallback = movie.posterUrl?.takeIf { it.isNotBlank() } ?: art?.posterUrl,
         factsFirst = true,

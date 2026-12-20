@@ -29,7 +29,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.ui.shared.components.HeroFacts
-import tv.own.owntv.ui.shared.components.RatingBadgeSize
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 import tv.own.owntv.ui.shared.details.formatCastSummary
@@ -92,8 +91,7 @@ internal fun DetailsHeroSection(
         HeroFacts(
             rating = positiveRatingOrNull(rating),
             ratingSource = ratingSource,
-            facts = listOfNotNull(year, runtimeOrSeasons) + genres.take(2),
-            badgeSize = RatingBadgeSize.DETAILS,
+            facts = genres.take(2) + listOfNotNull(runtimeOrSeasons, year),
         )
         if (!plot.isNullOrBlank()) {
             Spacer(Modifier.height(spacing.sm))

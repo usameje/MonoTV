@@ -108,13 +108,15 @@ data class HeroContent(
     val ratingSource: RatingSource = RatingSource.PROVIDER,
     /** What follows the rating: duration, genre, times, time left. Only what is known. */
     val details: List<String> = emptyList(),
+    /** The age rating, shown as a small box at the end of the facts line. */
+    val ageRating: String? = null,
     /** 0 to 1, for what is partly watched or on air. */
     val progress: Float? = null,
     /** Optional title logo art (shown in place of the text title when loaded). */
     val logo: Any? = null,
     /** Portrait poster fallback when [backdrop] is unavailable (drawn TopCenter under the scrim). */
     val posterFallback: Any? = null,
-    /** Movies and Series: the facts line, then a two-line description. */
+    /** Movies and Series: the same order, with the description held to two lines. */
     val factsFirst: Boolean = false,
 )
 
@@ -337,7 +339,8 @@ private fun HeroText(
         HeroFacts(
             rating = positiveRatingOrNull(content.rating),
             ratingSource = content.ratingSource,
-            facts = listOfNotNull(content.year) + content.details,
+            facts = content.details + listOfNotNull(content.year),
+            ageRating = content.ageRating?.takeIf { it.isNotBlank() },
         )
         if (synopsisLines > 0) {
             Spacer(Modifier.height(spacing.md))

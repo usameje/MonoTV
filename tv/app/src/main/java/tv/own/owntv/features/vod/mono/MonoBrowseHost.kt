@@ -66,6 +66,7 @@ internal data class MonoVodHeroInfo(
     val rating: Double? = null,
     val ratingSource: RatingSource = RatingSource.PROVIDER,
     val details: List<String> = emptyList(),
+    val ageRating: String? = null,
     val overview: String? = null,
 )
 

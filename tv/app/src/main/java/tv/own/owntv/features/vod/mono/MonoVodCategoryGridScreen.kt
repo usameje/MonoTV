@@ -54,7 +54,6 @@ import tv.own.owntv.core.settings.SettingsRepository.SortMode
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.monoLogoContrastHalo
 import tv.own.owntv.ui.shared.components.HeroFacts
-import tv.own.owntv.ui.shared.components.RatingBadgeSize
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.components.RatingFilterRow
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -408,7 +407,7 @@ private fun MonoVodGridFacts(info: MonoVodHeroInfo) {
     Spacer(Modifier.height(MonoThemeTokens.spacing.xs))
     MonoVodGridTitle(info)
     Spacer(Modifier.height(4.dp))
-    HeroFacts(info.rating, info.ratingSource, info.details, badgeSize = RatingBadgeSize.DETAILS)
+    HeroFacts(info.rating, info.ratingSource, info.details, ageRating = info.ageRating)
     val plot = info.overview?.trim()?.takeIf { it.isNotEmpty() }
     if (plot != null) {
         Spacer(Modifier.height(4.dp))
