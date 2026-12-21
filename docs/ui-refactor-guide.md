@@ -27,7 +27,7 @@ Borrow **patterns**, never **branding**: no third-party logos, colours, fonts, i
 - **Type:** Readex Pro for all UI text, one scale per form factor:
   - TV, as `size/line height weight` in sp: `display 40/60 bold`, `title 24/30 bold` (hero and panel title, up to 2 lines), `heading 16/24 semibold` (row title), `body 14/21 light` (description), `label 14/21 medium` (tabs, clock), `meta 13/20 regular` (year, rating, duration, genre), `cardTitle 13/20 medium`, `button 14/21 semibold`, `clock 20/28 semibold` (the top bar's time). Set in `MonoTypography`, never in single components. Nothing on TV is below 13sp.
   - Mobile: `display 28`, `title 22`, `heading 18`, `body 16`, `label 14`.
-- **Radius:** `8 / 12 / 16 / 24 / pill` on both. Cards 16, buttons pill, dialogs and sheets 24.
+- **Radius:** one scale on both, in `MonoRadii` / `MonoShapes` (`ui-shared/`): `small` 6dp for badges; `medium` 10dp for cards, buttons, pills, chips, tabs, keys, panel rows and text fields; `large` 16dp for side panels, dialogs and sheets; `circle` only for icon-only buttons, avatars/cast photos and indicators. Focus rings use their element's shape. Never a hardcoded radius in a screen.
 - **Spacing:** 4-point scale. Safe area: TV 48dp left/right and 27dp top/bottom (overscan); mobile 16dp side margins plus system insets (edge-to-edge).
 - **Logo:** the `mono▸tv` vector from `brand/`, with only the play triangle tinted by `accent`.
 
