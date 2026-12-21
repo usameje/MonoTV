@@ -18,6 +18,7 @@ MonoTV is an IPTV player for Android TV / Fire TV (`tv/`) and phones (`mobile/`)
    - Before a merge into main: once, on the last commit, assembleDebug, testDebugUnitTest and lintDebug for the touched modules. Add the release build and release lint when the change touches dependencies, build files, ProGuard/R8, the player or app startup.
    - Never repeat a check that already passed on the same code.
    - If a check fails twice for the same reason, stop and report.
+   - If `verifyI18nLiterals` fails ONLY because of technical literals (symbols, SQL, keys, never user-visible text) or stale records, fix it with `classify-safe` / `prune-safe`, check the record diff, continue, and mention it in the report. Any other failure: stop and report.
    A prompt may ask for more or less. Then the prompt wins.
 
    The check commands per module:

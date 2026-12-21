@@ -1364,14 +1364,11 @@
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND (:itemId IS NULL OR m.id = :itemId)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND (:itemId IS NULL OR s.id = :itemId)
-2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND (:searchKey = '' OR m.nameKey LIKE '%' || :searchKey || '%')
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND (:searchKey = '' OR m.nameKey LIKE '%' || :searchKey || '%')
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND (:searchKey = '' OR m.nameKey LIKE '%' || :searchKey || '%') ORDER BY h.watchedAt DESC
-4	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND (:searchKey = '' OR nameKey LIKE '%' || :searchKey || '%')
-2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND (:searchKey = '' OR s.nameKey LIKE '%' || :searchKey || '%')
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND (:searchKey = '' OR s.nameKey LIKE '%' || :searchKey || '%')
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND (:searchKey = '' OR s.nameKey LIKE '%' || :searchKey || '%') ORDER BY h.watchedAt DESC
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND (:tmdbId IS NULL OR COALESCE(
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND c.profileId = :profileId AND c.mediaType = 'MOVIE' AND c.contextKey = :contextKey
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND c.profileId = :profileId AND c.mediaType = 'SERIES' AND c.contextKey = :contextKey
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND mm.tmdbId IS NOT NULL ORDER BY mm.updatedAt DESC LIMIT 1),
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND mm.tmdbId IS NOT NULL ORDER BY mm.updatedAt DESC LIMIT 1), m.providerTmdbId) = :tmdbId)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	AND mm.tmdbId IS NOT NULL ORDER BY mm.updatedAt DESC LIMIT 1), s.providerTmdbId) = :tmdbId)
@@ -1388,18 +1385,12 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	LEFT JOIN content_order o ON o.itemId = m.id AND o.profileId = :profileId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	LEFT JOIN content_order o ON o.itemId = s.id AND o.profileId = :profileId
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	LIMIT :limit
-8	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	ORDER BY
+2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	ORDER BY
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	ORDER BY CASE WHEN o.position IS NULL THEN 1 ELSE 0 END, o.position, f.addedAt DESC
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	ORDER BY c.updatedAt DESC LIMIT 1) AS tmdbRating,
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	ORDER BY m.id LIMIT :limit
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	ORDER BY s.id LIMIT :limit
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT * FROM movies WHERE categoryId = :categoryId AND effective_rating_x10 >= :minimum
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT * FROM movies WHERE sourceId IN (:sourceIds) AND effective_rating_x10 >= :minimum
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT * FROM movies m INNER JOIN custom_category_members c ON c.itemId = m.id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT * FROM movies m WHERE m.sourceId IN (:sourceIds) AND
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT * FROM series WHERE categoryId = :categoryId AND effective_rating_x10 >= :minimum
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT * FROM series WHERE sourceId IN (:sourceIds) AND effective_rating_x10 >= :minimum
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT * FROM series s INNER JOIN custom_category_members c ON c.itemId = s.id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT * FROM series s WHERE s.sourceId IN (:sourceIds) AND
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT COUNT(*) FROM movies WHERE sourceId = :sourceId AND effective_rating_x10 >= :minimum
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	SELECT COUNT(*) FROM series WHERE sourceId = :sourceId AND effective_rating_x10 >= :minimum
@@ -1416,8 +1407,6 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	WHERE f.profileId = :profileId AND s.sourceId IN (:sourceIds) AND s.effective_rating_x10 >= :minimum
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	WHERE h.profileId = :profileId AND m.sourceId IN (:sourceIds) AND m.effective_rating_x10 >= :minimum
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	WHERE h.profileId = :profileId AND s.sourceId IN (:sourceIds) AND s.effective_rating_x10 >= :minimum
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	WHERE m.sourceId IN (:sourceIds) AND m.effective_rating_x10 >= :minimum
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	WHERE s.sourceId IN (:sourceIds) AND s.effective_rating_x10 >= :minimum
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	WITH mapped AS (
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	imdbRatingX10
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingDao.kt	itemId
