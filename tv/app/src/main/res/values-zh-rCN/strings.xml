@@ -9,4 +9,5 @@
     <string name="rating_filter_and_up">%1$s 及以上</string>
     <string name="browse_sort_alpha_hint">按字母顺序，A 到 Z</string>
     <string name="browse_filter_sort">筛选和排序</string>
+    <string name="browse_more_options">更多选项</string>
 </resources>

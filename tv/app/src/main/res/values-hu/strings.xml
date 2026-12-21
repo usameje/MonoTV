@@ -9,4 +9,5 @@
     <string name="rating_filter_and_up">%1$s vagy több</string>
     <string name="browse_sort_alpha_hint">Betűrendben, A-tól Z-ig</string>
     <string name="browse_filter_sort">Szűrés és rendezés</string>
+    <string name="browse_more_options">További lehetőségek</string>
 </resources>

@@ -27,6 +27,8 @@ data class MonoColors(
     val popupBorder: Color = onBackground.copy(alpha = 0.16f),
     /** Muted score colours, red to green, tuned for this palette's dark or light surfaces. */
     val ratingScale: RatingScale = if (isDark) RatingScale.Dark else RatingScale.Light,
+    /** The same five bands tuned for [focusFill]: deeper shades on a dark theme's light fill, paler ones on a light theme's dark fill. */
+    val ratingScaleOnFocus: RatingScale = if (isDark) RatingScale.OnLightFill else RatingScale.Dark,
 )
 
 /** The five score colours, from a poor score to an excellent one. */
@@ -40,6 +42,8 @@ data class RatingScale(
 ) {
     companion object {
         val Dark = RatingScale(Color(0xFFE5776E), Color(0xFFE8995A), Color(0xFFDCC558), Color(0xFFA3CF74), Color(0xFF55BE80))
+        /** Deep shades that keep at least 4.5:1 on the light focus fill (#F2F2EE). */
+        val OnLightFill = RatingScale(Color(0xFFA82E24), Color(0xFF9A5300), Color(0xFF6F5C00), Color(0xFF47731A), Color(0xFF16643A))
         val Light = RatingScale(Color(0xFFB3382E), Color(0xFFB4640F), Color(0xFF8A7300), Color(0xFF55851C), Color(0xFF1C7440))
     }
 }

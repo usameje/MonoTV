@@ -9,4 +9,5 @@
     <string name="rating_filter_and_up">%1$s 이상</string>
     <string name="browse_sort_alpha_hint">알파벳순, A부터 Z까지</string>
     <string name="browse_filter_sort">필터 및 정렬</string>
+    <string name="browse_more_options">옵션 더보기</string>
 </resources>

@@ -9,4 +9,5 @@
     <string name="rating_filter_and_up">%1$s ও তার বেশি</string>
     <string name="browse_sort_alpha_hint">বর্ণানুক্রমিক, A থেকে Z</string>
     <string name="browse_filter_sort">ফিল্টার ও সাজানো</string>
+    <string name="browse_more_options">আরও বিকল্প</string>
 </resources>

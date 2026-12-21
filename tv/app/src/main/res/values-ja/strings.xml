@@ -9,4 +9,5 @@
     <string name="rating_filter_and_up">%1$s 以上</string>
     <string name="browse_sort_alpha_hint">アルファベット順（A〜Z）</string>
     <string name="browse_filter_sort">絞り込みと並べ替え</string>
+    <string name="browse_more_options">その他のオプション</string>
 </resources>

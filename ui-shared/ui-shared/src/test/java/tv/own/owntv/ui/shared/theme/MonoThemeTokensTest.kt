@@ -99,6 +99,13 @@ class MonoThemeTokensTest {
                     restingRatio >= 7.0,
                 )
 
+                // Score rings keep their band colour on the focus fill: every shade clears 4.5:1 on it.
+                val onFocusBands = p.ratingScaleOnFocus.let { listOf(it.poor, it.fair, it.average, it.good, it.excellent) }
+                onFocusBands.forEachIndexed { i, band ->
+                    val ratio = contrastRatio(band, p.focusFill)
+                    assertTrue("$label: rating band $i on focusFill contrast %.2f < 4.5".format(ratio), ratio >= 4.5)
+                }
+
                 assertTrue(
                     "$label: popupSurface alpha %.2f < 0.96".format(p.popupSurface.alpha),
                     p.popupSurface.alpha >= 0.96f,

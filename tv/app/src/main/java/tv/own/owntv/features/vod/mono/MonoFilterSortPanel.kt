@@ -1,12 +1,14 @@
 package tv.own.owntv.features.vod.mono
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -54,6 +56,7 @@ internal fun MonoFilterSortPanel(
         title = stringResource(R.string.browse_filter_sort),
         onBack = onDismiss,
         initialFocus = focus,
+        scrollToTopOnOpen = !fixedOrder,
     ) {
         SortSection(series, sortMode, fixedOrder, focus.takeUnless { fixedOrder }, onPickSort)
         RatingSection(ratingFilter, focus.takeIf { fixedOrder }, onPickRating)
@@ -68,7 +71,10 @@ private fun SortSection(
     focus: FocusRequester?,
     onPick: (SortMode) -> Unit,
 ) {
-    MonoSidePanelSection(stringResource(if (series) R.string.content_sort_series_title else R.string.content_sort_movies_title))
+    MonoSidePanelSection(
+        text = stringResource(if (series) R.string.content_sort_series_title else R.string.content_sort_movies_title),
+        icon = { tint -> OwnTVIcon(OwnTVIcon.SORT, tint, Modifier.size(18.dp)) },
+    )
     if (fixedOrder) {
         MonoSidePanelItem(
             text = stringResource(R.string.content_newest_first),
@@ -96,6 +102,7 @@ private fun RatingSection(current: RatingFilterOption, focus: FocusRequester?, o
     MonoSidePanelSection(
         text = stringResource(R.string.rating_filter_minimum_title),
         hint = stringResource(R.string.rating_filter_minimum_hint),
+        icon = { tint -> MonoRatingRing(null, tint) },
     )
     RatingFilterOption.entries.forEach { option ->
         // The score ring of the rating badge in the icon column: the threshold's own colour, empty for "All ratings".

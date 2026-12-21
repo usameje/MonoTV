@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -82,7 +83,7 @@ fun sidePanelOffsetPx(slide: Float, panelWidthPx: Float, edgeGapPx: Float, rtl: 
  * rows from [MonoSidePanelSection] and [MonoSidePanelRow]. The window, Back and focus are the host's.
  *
  * [scrollable] scrolls the content in the card; pass false when the content scrolls itself (a lazy list
- * that takes `Modifier.weight(1f, fill = false)`).
+ * that takes `Modifier.weight(1f, fill = false)`). [scrollState] lets the host scroll the content.
  */
 @Composable
 fun MonoSidePanel(
@@ -92,6 +93,7 @@ fun MonoSidePanel(
     count: Int? = null,
     titleMaxLines: Int = 1,
     scrollable: Boolean = true,
+    scrollState: ScrollState = rememberScrollState(),
     enterSpec: AnimationSpec<Float> = tween(MonoSidePanelDefaults.SlideMs),
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -118,7 +120,7 @@ fun MonoSidePanel(
         ) {
             MonoSidePanelHeader(title, count, titleMaxLines)
             if (scrollable) {
-                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), content = content)
+                Column(Modifier.weight(1f, fill = false).verticalScroll(scrollState), content = content)
             } else {
                 content()
             }
@@ -148,32 +150,37 @@ private fun MonoSidePanelHeader(title: String, count: Int?, maxLines: Int) {
 }
 
 /**
- * A section heading inside a panel, with an optional one-line [hint] under it. Both start on the panel's
- * start edge (right in RTL, left in LTR) whatever script the words are in, so every section reads from
- * the same edge; the direction is the layout's, never the text's.
+ * A section heading inside a panel, with an optional one-line [hint] under it. The label is primary text
+ * (SemiBold) with an optional [icon] in the same column as the rows' icons, so label and rows line up.
+ * Everything starts on the panel's start edge (right in RTL, left in LTR) whatever script the words are
+ * in; the direction is the layout's, never the text's. The hint stays muted and sits under the label text.
  */
 @Composable
-fun MonoSidePanelSection(text: String, hint: String? = null) {
+fun MonoSidePanelSection(text: String, hint: String? = null, icon: (@Composable (tint: Color) -> Unit)? = null) {
     val spacing = MonoThemeTokens.spacing
-    Column(Modifier.fillMaxWidth().padding(start = spacing.md, end = spacing.md, top = spacing.md, bottom = spacing.xs)) {
-        MonoText(
-            text = text,
-            style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.SemiBold),
-            color = MonoThemeTokens.colors.onSurfaceMuted,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Start,
-            modifier = Modifier.fillMaxWidth(),
-        )
+    val colors = MonoThemeTokens.colors
+    Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = spacing.md, bottom = spacing.xs)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            icon?.let { Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) { it(colors.onBackground) } }
+            MonoText(
+                text = text,
+                style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.SemiBold),
+                color = colors.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.weight(1f),
+            )
+        }
         if (!hint.isNullOrBlank()) {
             MonoText(
                 text = hint,
                 style = MonoThemeTokens.typography.meta,
-                color = MonoThemeTokens.colors.onSurfaceMuted,
+                color = colors.onSurfaceMuted,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(start = if (icon != null) 28.dp else 0.dp),
             )
         }
     }

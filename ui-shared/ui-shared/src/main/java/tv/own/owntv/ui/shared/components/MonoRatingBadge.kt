@@ -131,12 +131,13 @@ fun MonoRatingBadge(
 /**
  * The badge's score ring on its own, for a list row: the arc filled to [rating] / 10 in the colour of its
  * band, on a track in [tint]. No rating draws the empty ring, in [tint] only. [colored] false (a focused
- * light row, where §3 allows only the focus inks) draws the arc in [tint] too.
+ * light row) keeps the band but in the shade made for the focus fill, so it stays readable there.
  */
 @Composable
 fun MonoRatingRing(rating: Double?, tint: Color, modifier: Modifier = Modifier, diameter: Dp = 18.dp, colored: Boolean = true) {
     val valid = validRatingOrNull(rating)
-    val tone = if (valid != null && colored) MonoThemeTokens.colors.ratingScale.colorOf(ratingBand(valid)) else tint
+    val scale = if (colored) MonoThemeTokens.colors.ratingScale else MonoThemeTokens.colors.ratingScaleOnFocus
+    val tone = if (valid != null) scale.colorOf(ratingBand(valid)) else tint
     Box(modifier.size(diameter)) {
         RatingGauge((valid ?: 0.0).toFloat() / 10f, tone, tint.copy(alpha = 0.32f), diameter)
     }

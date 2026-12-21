@@ -3,6 +3,7 @@ package tv.own.owntv.ui.components.mono
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
@@ -36,12 +37,21 @@ fun MonoSidePanelHost(
     scrollable: Boolean = true,
     initialFocus: FocusRequester? = null,
     focusKey: Any? = Unit,
+    /** Scroll the content back to its top once the first focus has settled, so the first section label shows in full. */
+    scrollToTopOnOpen: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val scrollState = rememberScrollState()
     LaunchedEffect(focusKey) {
         if (initialFocus == null) return@LaunchedEffect
         withFrameNanos { }
         runCatching { initialFocus.requestFocus() }
+        if (scrollToTopOnOpen) {
+            // Focusing a row scrolls it into view; settle that, then show the top (label included).
+            withFrameNanos { }
+            withFrameNanos { }
+            scrollState.scrollTo(0)
+        }
     }
     BackHandler { onBack() }
     OwnTVPopup(onDismissRequest = onBack, stageLayout = true, stageScaled = false) {
@@ -50,6 +60,7 @@ fun MonoSidePanelHost(
             count = count,
             titleMaxLines = titleMaxLines,
             scrollable = scrollable,
+            scrollState = scrollState,
             scrimModifier = Modifier.longPressMenuGuard(),
             modifier = Modifier.trapAllFocusExit(),
             enterSpec = ownTvTween(MonoSidePanelDefaults.SlideMs),

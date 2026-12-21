@@ -9,4 +9,5 @@
     <string name="rating_filter_and_up">%1$s ou mais</string>
     <string name="browse_sort_alpha_hint">Alfabética, de A a Z</string>
     <string name="browse_filter_sort">Filtrar e ordenar</string>
+    <string name="browse_more_options">Mais opções</string>
 </resources>

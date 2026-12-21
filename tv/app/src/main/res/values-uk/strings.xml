@@ -9,4 +9,5 @@
     <string name="rating_filter_and_up">%1$s і вище</string>
     <string name="browse_sort_alpha_hint">За алфавітом, від А до Я</string>
     <string name="browse_filter_sort">Фільтр і сортування</string>
+    <string name="browse_more_options">Інші параметри</string>
 </resources>
