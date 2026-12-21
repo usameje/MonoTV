@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -204,6 +205,8 @@ private fun MovieDetailsLayers(
         onOptions = { page.open(MovieOverlay.OPTIONS, focus.options) },
         onMore = { page.open(MovieOverlay.MORE, focus.more) },
     )
+    // The hub's loader completes a focused related title's row (runtime, age rating) for its header.
+    val relatedFresh by vm.relatedFacts.facts.collectAsStateWithLifecycle()
     MovieDetailsHero(
         ui, focus, heroActions,
         onDownToRows = if (hasRows) page::toRows else null,
@@ -213,12 +216,15 @@ private fun MovieDetailsLayers(
     if (hasRows) {
         MovieDetailsRows(
             ui = ui,
-            info = page.related?.focusContent(ui.metadataMode) ?: ui.focusContent(),
+            info = page.related?.let { it.focusContent(ui.metadataMode, relatedFresh[it.movie.id]) } ?: ui.focusContent(),
             listState = page.rows,
             focus = focus,
             actions = MovieRowActions(
                 onOpenRelated = onOpenRelated,
-                onRelatedFocused = { page.related = it },
+                onRelatedFocused = { item ->
+                    page.related = item
+                    item?.let { vm.relatedFacts.requestFocused(it.movie) }
+                },
                 onTrailer = { page.open(MovieOverlay.TRAILER, focus.rowTrailer) },
                 onUpFromFirstRow = page::toHero,
             ),

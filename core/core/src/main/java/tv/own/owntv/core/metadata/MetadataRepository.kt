@@ -134,20 +134,18 @@ class MetadataRepository(
     }
 
     /**
-     * [resolveMovie] for the browse screens, which also show runtime, age rating and vote count: a row
-     * cached before those were stored is fetched again.
+     * [resolveMovie] for the screens that show runtime, age rating and vote count (the hub, the grid and
+     * Details): a row stored without them is fetched again, once ([completeDetails]).
      */
     suspend fun browseDetails(movie: MovieEntity): MetadataCacheEntity? {
         val row = resolveMovie(movie) ?: return null
-        if (row.voteCount != null) return row
-        return fetchAndCache(row.tmdbId, currentLang(), force = true) ?: row
+        return completeDetails(row, withTrailers = false) ?: row
     }
 
     /** Series counterpart to [browseDetails]. */
     suspend fun browseDetails(series: tv.own.owntv.core.database.entity.SeriesEntity): MetadataCacheEntity? {
         val row = resolveSeries(series) ?: return null
-        if (row.voteCount != null) return row
-        return fetchAndCacheTv(row.tmdbId, currentLang(), fallback = null, force = true) ?: row
+        return completeDetails(row, withTrailers = false) ?: row
     }
 
     private suspend fun resolveMovieMetadata(movie: MovieEntity): MetadataCacheEntity? {
@@ -507,24 +505,27 @@ class MetadataRepository(
     }
 
     /**
-     * [row]'s trailer keys were cached before their languages were stored: fetch its details once more so
-     * they come back tagged. When TMDB now lists no trailer the old keys stay, marked as having no known
-     * language, so the title is never asked again; when the fetch fails nothing is written and null is
-     * returned. Callers make sure this runs once per title (see `MonoDetailsEnricher`).
+     * Fetches [row]'s details again when they are incomplete ([needsDetailsFetch]): stored without runtime,
+     * age rating and vote count, or, [withTrailers], with trailer keys cached before their languages were.
+     * One request brings all of it. Returns the new row, or null when nothing was needed or the fetch failed
+     * (nothing is written then). TMDB's "none" is an answer: no age rating is stored as checked-none and the
+     * vote count as 0, so a title without them is never asked again. When TMDB now lists no trailer the old
+     * keys stay, marked as having no known language. Callers that ask on every open keep it to once per
+     * title (see `MonoDetailsEnricher`).
      */
-    suspend fun refreshLegacyTrailers(row: MetadataCacheEntity): MetadataCacheEntity? {
-        if (!tv.own.owntv.core.home.mono.TrailerLanguages.isLegacy(row.trailerKey)) return null
+    suspend fun completeDetails(row: MetadataCacheEntity, withTrailers: Boolean): MetadataCacheEntity? {
+        if (!needsDetailsFetch(row, withTrailers)) return null
         val lang = currentLang()
         val fresh = when (row.type) {
             TYPE_MOVIE -> fetchAndCache(row.tmdbId, lang, force = true)
             TYPE_TV -> fetchAndCacheTv(row.tmdbId, lang, fallback = null, force = true)
             else -> null
         } ?: return null
-        if (fresh.trailerKey != null) {
-            // Still untagged: the fetch failed and the cached row came back unchanged.
-            return fresh.takeUnless { tv.own.owntv.core.home.mono.TrailerLanguages.isLegacy(it.trailerKey) }
-        }
-        val kept = fresh.copy(trailerKey = tv.own.owntv.core.home.mono.TrailerLanguages.markUntaggedAsNoLanguage(row.trailerKey))
+        // A failed fetch hands back the stored row unchanged.
+        if (needsDetailsFetch(fresh, withTrailers)) return null
+        val oldKeys = row.trailerKey
+        if (fresh.trailerKey != null || oldKeys == null) return fresh
+        val kept = fresh.copy(trailerKey = tv.own.owntv.core.home.mono.TrailerLanguages.markUntaggedAsNoLanguage(oldKeys))
         dao.upsertCache(kept)
         return kept
     }
@@ -970,6 +971,14 @@ class MetadataRepository(
         private const val TYPE_MOVIE = "movie"
         private const val TYPE_TV = "tv"
         private const val TYPE_EPISODE = "episode"
+
+        /**
+         * A film or show row stored without its vote count lacks runtime and age rating as well (they are
+         * written together); [withTrailers], one whose trailer keys carry no language counts too.
+         */
+        fun needsDetailsFetch(row: MetadataCacheEntity, withTrailers: Boolean): Boolean =
+            (row.type == TYPE_MOVIE || row.type == TYPE_TV) &&
+                (row.voteCount == null || (withTrailers && tv.own.owntv.core.home.mono.TrailerLanguages.isLegacy(row.trailerKey)))
 
         /** Not real metadata — a "this season has been fetched" flag, so a season TMDB does not have
          *  (or an episode it is missing) cannot re-trigger the bundle on every focus. */

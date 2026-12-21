@@ -153,7 +153,7 @@ val appModule = module {
     viewModelOf(::SportsViewModel)
     viewModelOf(::SportsSettingsViewModel)
     viewModelOf(::PlayerButtonsSettingsViewModel)
-    // 23 constructor parameters — one past the highest arity Koin's `*Of` DSL generates; named
+    // 24 constructor parameters — past the highest arity Koin's `*Of` DSL generates; named
     // arguments for the same reason as the binding below.
     viewModel {
         SeriesViewModel(
@@ -163,7 +163,7 @@ val appModule = module {
             player = get(), downloadManager = get(), launcherIntegrationRepository = get(),
             contentOrderDao = get(), customCategoryDao = get(), seriesSortOrderDao = get(),
             metadata = get(), externalPlayerLauncher = get(), streamUrlResolver = get(),
-            subtitleController = get(), skip = get(),
+            subtitleController = get(), skip = get(), detailsEnricher = get(),
         )
     }
     viewModelOf(::SearchViewModel)

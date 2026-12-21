@@ -129,7 +129,7 @@ class VideoResolutionTest {
         val dao = FakeDao()
         var calls = 0
         fun enricher() = MonoDetailsEnricher(
-            refreshTrailers = { null },
+            complete = { null },
             resolutions = VideoResolutionStore(dao, backgroundScope),
             sources = { xtream() },
             vodInfoSize = { _, _ -> calls++; null },
@@ -149,7 +149,7 @@ class VideoResolutionTest {
         val dao = FakeDao()
         var calls = 0
         val enricher = MonoDetailsEnricher(
-            refreshTrailers = { null },
+            complete = { null },
             resolutions = VideoResolutionStore(dao, backgroundScope),
             sources = { xtream() },
             vodInfoSize = { _, _ -> calls++; error("offline") },
@@ -164,7 +164,7 @@ class VideoResolutionTest {
     fun otherPlaylistTypesAndFilmsWithoutAStreamIdMakeNoRequest() = runTest {
         var calls = 0
         val enricher = MonoDetailsEnricher(
-            refreshTrailers = { null },
+            complete = { null },
             resolutions = VideoResolutionStore(FakeDao(), backgroundScope),
             sources = { xtream().copy(type = SourceType.M3U) },
             vodInfoSize = { _, _ -> calls++; 1920 to 1080 },
@@ -174,25 +174,41 @@ class VideoResolutionTest {
         assertEquals(0, calls)
     }
 
-    // --- Old trailer keys: one refetch per title, whatever TMDB answers ---
+    // --- Incomplete rows and old trailer keys: one refetch per title, whatever TMDB answers ---
+
+    private fun row(trailerKey: String?, voteCount: Int?, updatedAt: Long = 1L) = MetadataCacheEntity(
+        key = "movie:7:ar", tmdbId = 7, imdbId = null, type = "movie", title = "T", year = null, overview = null,
+        posterPath = null, backdropPath = null, rating = null, genresJson = null, castJson = null,
+        trailerKey = trailerKey, logoPath = null, updatedAt = updatedAt, voteCount = voteCount,
+    )
 
     @Test
-    fun legacyTrailerRefreshRunsOncePerTitle() = runTest {
+    fun detailsCompletionRunsOncePerTitle_andNeverForACompleteRow() = runTest {
         var calls = 0
         val enricher = MonoDetailsEnricher(
-            refreshTrailers = { calls++; null },
+            complete = { calls++; null },
             resolutions = VideoResolutionStore(FakeDao(), backgroundScope),
             sources = { null },
             vodInfoSize = { _, _ -> null },
         )
-        val old = MetadataCacheEntity(
-            key = "movie:7:ar", tmdbId = 7, imdbId = null, type = "movie", title = "T", year = null, overview = null,
-            posterPath = null, backdropPath = null, rating = null, genresJson = null, castJson = null,
-            trailerKey = "a,b", logoPath = null, updatedAt = 1L,
-        )
-        enricher.refreshLegacyTrailers(old)
-        enricher.refreshLegacyTrailers(old)
-        enricher.refreshLegacyTrailers(old.copy(trailerKey = "a|ar"))
+        enricher.completeDetails(row(trailerKey = "a|en", voteCount = 12))
+        enricher.completeDetails(row(trailerKey = null, voteCount = 0))
+        assertEquals(0, calls)
+        enricher.completeDetails(row(trailerKey = "a,b", voteCount = 12))
+        enricher.completeDetails(row(trailerKey = "a,b", voteCount = null))
+        enricher.completeDetails(row(trailerKey = "a|ar", voteCount = null))
         assertEquals(1, calls)
+    }
+
+    @Test
+    fun newerRow_storedWinsUnlessTheMemoryCopyIsNewer() {
+        val memory = row(trailerKey = null, voteCount = null, updatedAt = 10L)
+        val stored = row(trailerKey = null, voteCount = 5, updatedAt = 20L)
+        assertEquals(stored, newerMetadataRow(memory, stored))
+        val tie = stored.copy(updatedAt = 10L)
+        assertEquals(tie, newerMetadataRow(memory, tie))
+        assertEquals(memory, newerMetadataRow(memory, stored.copy(updatedAt = 5L)))
+        assertEquals(memory, newerMetadataRow(memory, null))
+        assertEquals(stored, newerMetadataRow(null, stored))
     }
 }

@@ -155,7 +155,7 @@ val dataModule = module {
         val xtream = get<tv.own.owntv.core.parser.XtreamClient>()
         val metadata = get<tv.own.owntv.core.metadata.MetadataRepository>()
         tv.own.owntv.core.home.mono.MonoDetailsEnricher(
-            refreshTrailers = { row -> metadata.refreshLegacyTrailers(row) },
+            complete = { row -> metadata.completeDetails(row, withTrailers = true) },
             resolutions = get(),
             sources = { id -> sourceDao.getById(id) },
             vodInfoSize = { source, vodId -> xtream.vodVideoSize(source, vodId) },

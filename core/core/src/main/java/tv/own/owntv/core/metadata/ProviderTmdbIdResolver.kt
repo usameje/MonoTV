@@ -198,6 +198,12 @@ internal object ProviderTmdbIdResolver {
         logoPath = details.logoPath,
         originalLanguage = details.originalLanguage,
         updatedAt = now,
+        // As MetadataRepository's own details rows: a row without these showed no runtime or age rating
+        // on Details (the hub fetched it again to get them).
+        runtimeMin = details.runtimeMin,
+        seasonCount = details.seasonCount,
+        certification = details.certification ?: NO_CERTIFICATION,
+        voteCount = details.voteCount,
     )
 
     internal suspend fun resolveDirect(

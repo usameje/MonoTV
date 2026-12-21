@@ -5,6 +5,7 @@ import kotlinx.coroutines.CancellationException
 import tv.own.owntv.core.CoreBuildInfo
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.model.SourceType
 import java.util.concurrent.ConcurrentHashMap
 
@@ -13,27 +14,31 @@ import java.util.concurrent.ConcurrentHashMap
  * more than once per title in a run of the app, whatever the server answers.
  */
 class MonoDetailsEnricher(
-    /** One title fetched again from TMDB ([tv.own.owntv.core.metadata.MetadataRepository.refreshLegacyTrailers]). */
-    private val refreshTrailers: suspend (MetadataCacheEntity) -> MetadataCacheEntity?,
+    /** One title fetched again from TMDB ([MetadataRepository.completeDetails], trailers included). */
+    private val complete: suspend (MetadataCacheEntity) -> MetadataCacheEntity?,
     private val resolutions: VideoResolutionStore,
     /** The playlist row of a source id (the app's own read; it holds the credentials the call needs). */
     private val sources: suspend (Long) -> SourceEntity?,
     /** One `get_vod_info` call: the picture size in the reply, or null when it has none. Throws on failure. */
     private val vodInfoSize: suspend (SourceEntity, String) -> Pair<Int, Int>?,
 ) {
-    private val trailerTried: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    private val detailsTried: MutableSet<String> = ConcurrentHashMap.newKeySet()
     private val vodInfoTried: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     /**
-     * [row] holds trailer keys cached before languages were stored: fetch that one title again. Returns the
-     * new row, or null when nothing changed (not old, already tried, or TMDB failed or was unreachable).
+     * [row] lacks runtime, age rating and vote count, or holds trailer keys cached before languages were
+     * stored: fetch that one title again, all of it in one request. Returns the new row, or null when nothing
+     * changed (complete, already tried, or TMDB failed or was unreachable). A fetch cut short because the
+     * page closed may run again on the next open.
      */
-    suspend fun refreshLegacyTrailers(row: MetadataCacheEntity?): MetadataCacheEntity? {
-        if (row == null || !TrailerLanguages.isLegacy(row.trailerKey)) return null
-        if (!trailerTried.add("${row.type}:${row.tmdbId}")) return null
+    suspend fun completeDetails(row: MetadataCacheEntity?): MetadataCacheEntity? {
+        if (row == null || !MetadataRepository.needsDetailsFetch(row, withTrailers = true)) return null
+        val key = "${row.type}:${row.tmdbId}"
+        if (!detailsTried.add(key)) return null
         return try {
-            refreshTrailers(row)
+            complete(row)
         } catch (e: CancellationException) {
+            detailsTried.remove(key)
             throw e
         } catch (_: Exception) {
             null
@@ -65,4 +70,15 @@ class MonoDetailsEnricher(
     private companion object {
         const val TAG = "MonoVodInfo"
     }
+}
+
+/**
+ * Which of two copies of one title's TMDB row to show: the one written last, the stored one on a tie. An
+ * in-memory copy never wins over a newer stored row (another screen may have completed it since).
+ */
+fun newerMetadataRow(memory: MetadataCacheEntity?, stored: MetadataCacheEntity?): MetadataCacheEntity? = when {
+    memory == null -> stored
+    stored == null -> memory
+    stored.updatedAt >= memory.updatedAt -> stored
+    else -> memory
 }

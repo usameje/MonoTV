@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -127,6 +128,7 @@ class SeriesViewModel(
     private val subtitleController: tv.own.owntv.core.subtitles.SubtitleController,
     /** Leaving during the end credits saves the episode as finished. */
     private val skip: tv.own.owntv.player.SkipSegmentController,
+    private val detailsEnricher: tv.own.owntv.core.home.mono.MonoDetailsEnricher,
 ) : ViewModel() {
 
     /** The categories' search text, held here so it survives the player (see LiveViewModel). */
@@ -388,21 +390,31 @@ class SeriesViewModel(
             if (s == null) { emit(null); return@transformLatest }
             val streamId = s.remoteId?.takeIf(String::isNotBlank)
                 ?: tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(s)
-            val cache = resolvedMeta[s.id] ?: run {
-                if (s.id != _openedSeries.value?.id) {
-                    delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
-                }
-                runCatching { metadata.resolveSeries(s) }.getOrNull()?.also {
-                    if (resolvedMeta.size > 500) resolvedMeta.clear()
-                    resolvedMeta[s.id] = it
-                }
-            }
             val localKey = tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(s)
-            metadata.localImdbRatingsFlow(s.sourceId, MediaType.SERIES.name, listOf(streamId), mapOf(localKey to streamId)).collect { ratings ->
-                emit(SeriesMeta(s.id, cache, ratings[streamId]))
-            }
+            val ratings = metadata.localImdbRatingsFlow(s.sourceId, MediaType.SERIES.name, listOf(streamId), mapOf(localKey to streamId))
+            emitAll(combine(metaRows(s), ratings) { cache, r -> SeriesMeta(s.id, cache, r[streamId]) })
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /**
+     * [s]'s TMDB row, as MovieViewModel's metaRows: the session's copy at once, then the stored row when it
+     * is newer; on the open series page an incomplete row (no age rating or vote count, or trailer keys
+     * without languages) is fetched once more, in one request, and the page updates in place.
+     */
+    private fun metaRows(s: SeriesEntity): Flow<tv.own.owntv.core.database.entity.MetadataCacheEntity?> = flow {
+        val opened = s.id == _openedSeries.value?.id
+        val memory = resolvedMeta[s.id]
+        if (memory != null) emit(memory)
+        if (!opened) delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
+        val stored = runCatching { metadata.resolveSeries(s) }.getOrNull()
+        var row = tv.own.owntv.core.home.mono.newerMetadataRow(memory, stored)
+        if (memory == null || row !== memory) emit(row)
+        if (opened) detailsEnricher.completeDetails(row)?.let { row = it; emit(it) }
+        row?.let {
+            if (resolvedMeta.size > 500) resolvedMeta.clear()
+            resolvedMeta[s.id] = it
+        }
+    }
 
     data class SeriesMeta(
         val seriesId: Long,

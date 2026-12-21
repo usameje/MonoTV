@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.R
 import tv.own.owntv.core.metadata.CastMember
 import tv.own.owntv.core.metadata.MetadataImages
@@ -77,8 +78,15 @@ private const val COMPACT_OVERVIEW_LINES = 2
 internal fun MovieDetailsUi.focusContent(): HeroContent =
     focusContent(title, logoUrl, rating, ratingSource, genres, year, facts)
 
+/** A focused related title's header; [fresh] is its row as the hub's loader completed it, when newer. */
 @Composable
-internal fun SimilarMovieItem.focusContent(mode: MetadataMode): HeroContent {
+internal fun SimilarMovieItem.focusContent(mode: MetadataMode, fresh: MetadataCacheEntity?): HeroContent {
+    val item = remember(this, fresh) { copy(meta = tv.own.owntv.core.home.mono.newerMetadataRow(meta, fresh)) }
+    return item.focusContentOf(mode)
+}
+
+@Composable
+private fun SimilarMovieItem.focusContentOf(mode: MetadataMode): HeroContent {
     val qualityRank = tv.own.owntv.features.vod.mono.rememberMovieQualityRank(movie)
     val facts = remember(this, mode, qualityRank) { relatedFacts(this, mode, qualityRank) }
     val genres = remember(meta?.genresJson, mode) { if (mode.enrich) parseJsonStringList(meta?.genresJson) else emptyList() }
