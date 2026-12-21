@@ -13,6 +13,11 @@ class MonoHeroBadgesTest {
     }
 
     @Test
+    fun aCodeWithoutAnAgeDropsNoOtherBadge() {
+        assertEquals(listOf("4K"), monoHeroBadges("Film 2024", "NR", 4, null, null).map { it.text })
+    }
+
+    @Test
     fun aCinemaRecordingShowsItsWarningAndNoQuality() {
         val badges = monoHeroBadges("Film 2024 CAM", null, qualityRank = 3, advertisedCapabilities = null, subtitleLang = null)
         assertEquals(1, badges.size)

@@ -28,7 +28,7 @@ val LocalOnFocusFill = compositionLocalOf { false }
 enum class TechBadgeTone { Normal, Warning }
 
 /**
- * The one badge of the app: the age rating ("16", "PG-13"), quality ("4K", "FHD", "HD"), HDR, audio ("5.1",
+ * The one badge of the app: the age rating ("+12", [AgeRatingBox]), quality ("4K", "FHD", "HD"), HDR, audio ("5.1",
  * "Atmos"), subtitles and the CAM / TS warning. One facts line tall, `shapes.small`, the same padding at
  * both ends, the text bold and centred both ways, western digits, left to right in every language
  * (they are technical tokens). A [TechBadgeTone.Warning] badge takes the palette's `error` colour for its
@@ -83,5 +83,15 @@ internal fun techBadgeColors(colors: MonoColors, tone: TechBadgeTone, onFocusFil
 /** The focused box's `onFocus` tint: a visible step on `focusFill` in dark and light palettes. */
 private const val FOCUSED_FILL_ALPHA = 0.14f
 
-/** A badge with its tone, as the details resolver hands them out. */
-data class TechBadge(val text: String, val tone: TechBadgeTone = TechBadgeTone.Normal)
+/** One badge of a resolved line: an age badge as [AgeRatingBox], any other by its text and tone. */
+@Composable
+fun MonoTechBadge(badge: TechBadge, modifier: Modifier = Modifier) {
+    val tier = badge.ageTier
+    if (tier != null) AgeRatingBox(tier, Color.Unspecified, modifier) else MonoTechBadge(badge.text, modifier, badge.tone)
+}
+
+/** A badge with its tone, as the details resolver hands them out; [ageTier] marks the age badge. */
+data class TechBadge(val text: String, val tone: TechBadgeTone = TechBadgeTone.Normal, val ageTier: Int? = null)
+
+/** The age badge of [tier] ([ageTierOf]). */
+fun ageBadge(tier: Int): TechBadge = TechBadge(ageTierLabel(tier), ageTier = tier)

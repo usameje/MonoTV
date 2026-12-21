@@ -2,6 +2,9 @@ package tv.own.owntv.ui.shared.details
 
 import tv.own.owntv.ui.shared.components.TechBadge
 import tv.own.owntv.ui.shared.components.TechBadgeTone
+import tv.own.owntv.ui.shared.components.ageBadge
+import tv.own.owntv.ui.shared.components.ageTierLabel
+import tv.own.owntv.ui.shared.components.ageTierOf
 
 /**
  * What a movie or series page knows about one title, from the provider and from TMDB, before the merge.
@@ -16,7 +19,7 @@ data class DetailsFactsInput(
     val tmdbPlot: String? = null,
     val providerRuntimeSecs: Int? = null,
     val tmdbRuntimeMin: Int? = null,
-    /** TMDB's age rating ("PG-13", "16"). */
+    /** TMDB's own age rating code ("PG-13", "16"); shown as an age only ([ageTierOf]). */
     val certification: String? = null,
     /** The resolution ladder core parsed from the title: 5 = 8K, 4 = 4K, 3 = 1080p, 2 = 720p, 1 = SD. */
     val qualityRank: Int = 0,
@@ -63,6 +66,7 @@ sealed interface DetailsSection {
 data class DetailsFacts(
     val overview: String?,
     val runtimeSecs: Int?,
+    /** The age as the badge reads it ("+12"), or null when the code gives none. */
     val ageRating: String?,
     val rip: ReleaseRip?,
     /** In order: age rating, CAM / TS warning, quality, HDR, audio, subtitles. */
@@ -89,14 +93,14 @@ object DetailsFactsResolver {
         val tmdbPlot = input.tmdbPlot.clean()
         val providerPlot = input.providerPlot.clean()
         val rip = ReleaseRipDetector.detect(input.rawName)
-        val age = input.certification.clean()
+        val age = ageTierOf(input.certification)
         val cast = input.cast.mapNotNull { it.clean() }.distinct()
         val subtitles = subtitleLanguages(input)
         return DetailsFacts(
             overview = if (input.tmdbWins) tmdbPlot ?: providerPlot else providerPlot ?: tmdbPlot,
             runtimeSecs = input.providerRuntimeSecs?.takeIf { it > 0 }
                 ?: input.tmdbRuntimeMin?.takeIf { it > 0 }?.let { it * 60 },
-            ageRating = age,
+            ageRating = age?.let(::ageTierLabel),
             rip = rip,
             badges = badges(input, age, rip, subtitles.isNotEmpty()),
             castLine = cast.take(DETAILS_STARRING_COUNT),
@@ -124,8 +128,8 @@ object DetailsFactsResolver {
             }
         }.distinct()
 
-    private fun badges(input: DetailsFactsInput, age: String?, rip: ReleaseRip?, hasSubtitles: Boolean): List<TechBadge> = buildList {
-        age?.let { add(TechBadge(it)) }
+    private fun badges(input: DetailsFactsInput, age: Int?, rip: ReleaseRip?, hasSubtitles: Boolean): List<TechBadge> = buildList {
+        age?.let { add(ageBadge(it)) }
         rip?.let { add(TechBadge(it.label, TechBadgeTone.Warning)) }
         qualityBadge(input.qualityRank, rip)?.let { add(TechBadge(it)) }
         capabilityBadges(input.advertisedCapabilities).forEach { add(TechBadge(it)) }

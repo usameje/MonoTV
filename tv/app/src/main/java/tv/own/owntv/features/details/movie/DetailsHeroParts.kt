@@ -209,7 +209,7 @@ internal fun DetailsTechBadges(badges: List<TechBadge>, modifier: Modifier = Mod
         horizontalArrangement = Arrangement.spacedBy(spacing.xs),
         verticalArrangement = Arrangement.spacedBy(spacing.xs),
     ) {
-        badges.forEach { MonoTechBadge(it.text, tone = it.tone) }
+        badges.forEach { MonoTechBadge(it) }
     }
 }
 

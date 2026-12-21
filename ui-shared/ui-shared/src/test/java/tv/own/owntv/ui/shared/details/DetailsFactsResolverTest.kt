@@ -47,7 +47,7 @@ class DetailsFactsResolverTest {
         )
         assertEquals(
             listOf(
-                TechBadge("PG-13"),
+                TechBadge("+12", ageTier = 12),
                 TechBadge("CAM", TechBadgeTone.Warning),
                 TechBadge("Dolby Vision"),
                 TechBadge("Atmos"),
@@ -56,6 +56,13 @@ class DetailsFactsResolverTest {
             facts.badges,
         )
         assertEquals(ReleaseRip.CAM, facts.rip)
+        assertEquals("+12", facts.ageRating)
+    }
+
+    @Test fun aCodeWithoutAnAgeGivesNoAgeBadge() {
+        val facts = resolve(base().copy(certification = "NR", qualityRank = 4))
+        assertNull(facts.ageRating)
+        assertEquals(listOf(TechBadge("4K")), facts.badges)
     }
 
     @Test fun capabilityNames() {

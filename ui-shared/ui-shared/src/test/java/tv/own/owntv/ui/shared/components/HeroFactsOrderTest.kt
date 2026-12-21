@@ -62,8 +62,10 @@ class HeroFactsOrderTest {
         assertTrue(HeroFactsItem.Rating !in line)
         assertEquals(listOf(false, false, true), line.filterIsInstance<HeroFactsItem.Fact>().map { it.flexible })
         val withAge = heroFactsLine(true, facts, "16", HeroRatingPlacement.OwnLine)
-        assertEquals(HeroFactsItem.Age("16"), withAge.last())
+        assertEquals(HeroFactsItem.Age(16), withAge.last())
         assertTrue(withAge.filterIsInstance<HeroFactsItem.Fact>().none { it.flexible })
+        // A code without an age leaves the line as if there were none.
+        assertEquals(line, heroFactsLine(true, facts, "NR", HeroRatingPlacement.OwnLine))
     }
 
     @Test fun rendered_ltr_ratingBeforeGenres() = assertRatingLeads(LayoutDirection.Ltr)

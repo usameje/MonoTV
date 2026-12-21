@@ -1,9 +1,11 @@
-<resources>
-    <string name="rating_filter_imdb">IMDb</string>
-    <string name="rating_filter_all">All</string>
-    <string name="rating_filter_minimum">%1$s+</string>
-    <string name="rating_filter_no_movies">No movies match this rating filter.</string>
-    <string name="rating_filter_no_series">No series match this rating filter.</string>
-    <string name="rating_filter_reset">Clear rating filter</string>
-    <string name="rating_source_provider">Provider</string>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string tools:ignore="MissingTranslation" name="rating_filter_imdb">IMDb</string>
+    <string tools:ignore="MissingTranslation" name="rating_filter_all">All</string>
+    <string tools:ignore="MissingTranslation" name="rating_filter_minimum">%1$s+</string>
+    <string tools:ignore="MissingTranslation" name="rating_filter_no_movies">No movies match this rating filter.</string>
+    <string tools:ignore="MissingTranslation" name="rating_filter_no_series">No series match this rating filter.</string>
+    <string tools:ignore="MissingTranslation" name="rating_filter_reset">Clear rating filter</string>
+    <string tools:ignore="MissingTranslation" name="rating_source_provider">Provider</string>
+    <!-- Read out for the age badge; %1$s is 0, 6, 12, 16 or 18. -->
+    <string name="age_rating_suitable_from">Suitable from age %1$s</string>
 </resources>

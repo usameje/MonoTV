@@ -45,7 +45,7 @@ internal fun HeroTitleAndFacts(content: HeroContent, titleSlot: Dp, logoMaxWidth
     if (content.badges.isNotEmpty()) {
         Spacer(Modifier.height(MonoThemeTokens.spacing.sm))
         Row(horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs), verticalAlignment = Alignment.CenterVertically) {
-            content.badges.forEach { MonoTechBadge(it.text, tone = it.tone) }
+            content.badges.forEach { MonoTechBadge(it) }
         }
     }
 }

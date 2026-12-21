@@ -38,14 +38,16 @@ sealed interface HeroFactsItem {
     data object Rating : HeroFactsItem
     /** A fact; [flexible] is the one item that is shortened (ellipsized) when the line is too long. */
     data class Fact(val text: String, val index: Int, val flexible: Boolean) : HeroFactsItem
-    data class Age(val text: String) : HeroFactsItem
+    /** The age badge, as its tier ([ageTierOf]). */
+    data class Age(val tier: Int) : HeroFactsItem
 }
 
 /**
  * The facts line's items in order. With [HeroRatingPlacement.FirstInFacts] the rating leads the line
  * (`rating · genres · runtime · year`) and only the fact at [shrinkIndex] (the genres) may be shortened, so
  * runtime and year always show in full; with no such fact nothing shrinks. With [HeroRatingPlacement.OwnLine]
- * the rating is not part of the line and the last fact shrinks, as before.
+ * the rating is not part of the line and the last fact shrinks, as before. An [ageRating] code without an age
+ * ([ageTierOf]) leaves no item, so no dot either.
  */
 fun heroFactsLine(
     hasRating: Boolean,
@@ -55,7 +57,7 @@ fun heroFactsLine(
     shrinkIndex: Int? = null,
 ): List<HeroFactsItem> {
     val shown = facts.filter { it.isNotBlank() }
-    val age = ageRating?.trim()?.takeIf { it.isNotEmpty() }
+    val age = ageTierOf(ageRating)
     val flexible = when (placement) {
         HeroRatingPlacement.OwnLine -> if (age == null) shown.lastIndex else -1
         HeroRatingPlacement.FirstInFacts -> shrinkIndex?.takeIf { it in shown.indices } ?: -1
@@ -118,17 +120,11 @@ fun HeroFacts(
                         overflow = TextOverflow.Ellipsis,
                         textDirection = TextDirection.Content,
                     )
-                    is HeroFactsItem.Age -> AgeRatingBox(item.text, ink)
+                    is HeroFactsItem.Age -> AgeRatingBox(item.tier, ink)
                 }
             }
         }
     }
-}
-
-/** The age rating (like "16" or "PG-13"): the app's one badge, [MonoTechBadge]. */
-@Composable
-fun AgeRatingBox(text: String, ink: Color = MonoThemeTokens.colors.onSurfaceMuted, modifier: Modifier = Modifier) {
-    MonoTechBadge(text, modifier.testTag("age_box"), ink = ink, textModifier = Modifier.testTag("age_text"))
 }
 
 /** A hero's text as it stands in mode A (with overview, buttons, dots) or mode B (card focus: no buttons or dots). */

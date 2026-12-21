@@ -73,6 +73,7 @@ import coil3.size.Precision
 import kotlinx.coroutines.flow.first
 import tv.own.owntv.R
 import tv.own.owntv.ui.shared.components.AgeRatingBox
+import tv.own.owntv.ui.shared.components.ageTierOf
 import tv.own.owntv.ui.shared.components.ratingLineHeight
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.components.TechBadge
@@ -122,7 +123,7 @@ data class HeroContent(
     val ratingSource: RatingSource = RatingSource.PROVIDER,
     /** What follows the rating: duration, genre, times, time left. Only what is known. */
     val details: List<String> = emptyList(),
-    /** The age rating, shown as a small box at the end of the facts line. */
+    /** The age rating code as stored; shown as an age ("+12") in a small box at the end of the facts line. */
     val ageRating: String? = null,
     /** 0 to 1, for what is partly watched or on air. */
     val progress: Float? = null,
@@ -280,7 +281,7 @@ internal fun BackdropHero(
         }
         // Prime style: in states 1 and 2 the age rating sits at the hero's lower end corner, on the dots' centre line.
         val ageAlpha by animateFloatAsState(if (browsing) 0f else 1f, ownTvTween(STATE_MS))
-        val age = transition.words.ageRating?.trim()?.takeIf { it.isNotEmpty() }
+        val age = ageTierOf(transition.words.ageRating)
         if (age != null) {
             val boxHeight = ratingLineHeight()
             AgeRatingBox(

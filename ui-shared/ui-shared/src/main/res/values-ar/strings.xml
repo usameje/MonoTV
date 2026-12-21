@@ -6,4 +6,5 @@
     <string name="rating_filter_no_series">لا توجد مسلسلات تطابق عامل تصفية التقييم هذا.</string>
     <string name="rating_filter_reset">مسح عامل تصفية التقييم</string>
     <string name="rating_source_provider">المصدر</string>
+    <string name="age_rating_suitable_from">مناسب من عمر %1$s سنة</string>
 </resources>
