@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -18,8 +17,11 @@ import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.jellyfin.isJellyfinCatalogItem
+import tv.own.owntv.features.details.MovieDeleteSubtitlesOverlay
+import tv.own.owntv.features.details.MovieTmdbOverrideDialog
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.ui.components.InAppToast
+import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.TrailerPlayerScreen
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.theme.ownTvTween
@@ -46,8 +48,8 @@ internal fun MonoMovieDetailsScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var subsTick by remember(movie.id) { mutableIntStateOf(0) }
-    val ui = rememberMovieDetailsUi(movie, vm, subsTick)
+    var removedSubs by remember(movie.id) { mutableStateOf(emptySet<Long>()) }
+    val ui = rememberMovieDetailsUi(movie, vm, removedSubs)
     val focus = remember(movie.id) { MovieDetailsFocus() }
     val toast = rememberInAppToast()
     var overlay by remember(movie.id) { mutableStateOf(MovieOverlay.NONE) }
@@ -88,7 +90,12 @@ internal fun MonoMovieDetailsScreen(
         MovieDetailsHero(ui, focus, actions, hasRows = false, modifier = Modifier.fadeLayer { heroAlpha })
         InAppToast(toast)
     }
-    MovieDetailsOverlayHost(movie, vm, ui, overlay, onClose = { overlay = MovieOverlay.NONE })
+    MovieDetailsOverlayHost(
+        movie, vm, ui, overlay, toast,
+        onSwitch = { overlay = it },
+        onStartOver = { overlay = MovieOverlay.NONE; vm.play(movie, 0L); goFullscreen() },
+        onSubtitlesChanged = { remaining -> removedSubs = removedSubs + (ui.subtitles - remaining.toSet()).map { it.cacheId } },
+    )
 }
 
 @Composable
@@ -97,11 +104,30 @@ private fun MovieDetailsOverlayHost(
     vm: MovieViewModel,
     ui: MovieDetailsUi,
     overlay: MovieOverlay,
-    onClose: () -> Unit,
+    toast: InAppToastState,
+    onSwitch: (MovieOverlay) -> Unit,
+    onStartOver: () -> Unit,
+    onSubtitlesChanged: (List<tv.own.owntv.core.database.dao.LinkedSubtitle>) -> Unit,
 ) {
+    val close = { onSwitch(MovieOverlay.NONE) }
     when (overlay) {
-        MovieOverlay.TRAILER -> ui.trailerKey?.let { TrailerPlayerScreen(videoKey = it, title = ui.title, onExit = onClose) }
-            ?: LaunchedEffect(Unit) { onClose() }
-        else -> Unit
+        MovieOverlay.OPTIONS -> MovieOptionsPanel(
+            movie, ui, vm, toast,
+            MovieOptionsCallbacks(
+                onStartOver = onStartOver,
+                onSetTmdbName = { onSwitch(MovieOverlay.TMDB_NAME) },
+                onDeleteSubtitles = { onSwitch(MovieOverlay.DELETE_SUBS) },
+                onDismiss = close,
+            ),
+        )
+        MovieOverlay.TMDB_NAME -> MovieTmdbOverrideDialog(movie, vm, toast, onDismiss = close)
+        MovieOverlay.DELETE_SUBS -> MovieDeleteSubtitlesOverlay(
+            movie = movie, displayTitle = ui.title, subs = ui.subtitles, vm = vm,
+            onSubsChanged = onSubtitlesChanged,
+            onClosePopup = { closeMenu -> onSwitch(if (closeMenu) MovieOverlay.NONE else MovieOverlay.OPTIONS) },
+        )
+        MovieOverlay.TRAILER -> ui.trailerKey?.let { TrailerPlayerScreen(videoKey = it, title = ui.title, onExit = close) }
+            ?: LaunchedEffect(Unit) { close() }
+        MovieOverlay.MORE, MovieOverlay.NONE -> Unit
     }
 }

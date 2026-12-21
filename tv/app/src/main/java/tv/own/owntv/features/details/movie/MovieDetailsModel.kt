@@ -81,7 +81,7 @@ private data class MovieSources(
 )
 
 @Composable
-internal fun rememberMovieDetailsUi(movie: MovieEntity, vm: MovieViewModel, subsTick: Int): MovieDetailsUi {
+internal fun rememberMovieDetailsUi(movie: MovieEntity, vm: MovieViewModel, removedSubs: Set<Long>): MovieDetailsUi {
     val selectedMovieMeta by vm.selectedMovieMeta.collectAsStateWithLifecycle()
     val selectedMovie by vm.selectedMovie.collectAsStateWithLifecycle()
     val movieProgress by vm.movieProgress.collectAsStateWithLifecycle()
@@ -99,10 +99,10 @@ internal fun rememberMovieDetailsUi(movie: MovieEntity, vm: MovieViewModel, subs
     }
     val categoryName = movie.categoryId?.let { id -> railItems.firstOrNull { it.key == LiveKey.Folder(id) } }
         ?.let { ProviderTags.parse(it.displayLabel(R.string.content_category_all_movies)).name }
-    var subtitles by remember(movie.id) { mutableStateOf<List<LinkedSubtitle>>(emptyList()) }
-    LaunchedEffect(movie.id, subsTick) {
-        subtitles = runCatching { vm.downloadedSubtitles(movie) }.getOrDefault(emptyList())
-    }
+    var loadedSubs by remember(movie.id) { mutableStateOf<List<LinkedSubtitle>>(emptyList()) }
+    LaunchedEffect(movie.id) { loadedSubs = runCatching { vm.downloadedSubtitles(movie) }.getOrDefault(emptyList()) }
+    // A deletion is written in the background: the page drops it at once instead of reading again.
+    val subtitles = remember(loadedSubs, removedSubs) { loadedSubs.filterNot { it.cacheId in removedSubs } }
     val facts = remember(movie, meta, metadataMode, sources.title, subtitles, sourceNames, categoryName) {
         DetailsFactsResolver.resolve(
             factsInput(movie, meta, metadataMode, sources, subtitles, sourceNames[movie.sourceId], categoryName),
