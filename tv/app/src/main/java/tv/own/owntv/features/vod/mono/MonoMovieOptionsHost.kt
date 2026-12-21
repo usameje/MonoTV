@@ -1,6 +1,7 @@
 package tv.own.owntv.features.vod.mono
 
 import androidx.compose.runtime.Composable
+import tv.own.owntv.core.metadata.TitleNormalizer
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,7 +45,7 @@ internal fun MonoMovieOptionsHost(vm: MovieViewModel, movie: MovieEntity, callba
     val watched = selectedProgress?.takeIf { selected?.id == movie.id }?.let { vm.isMovieCompleted(it) } == true
     val cache = meta?.takeIf { it.movieId == movie.id }?.cache
     val trailerKey = if (metadataMode.enrich) cache?.trailerKey else null
-    val inHistory by produceState(selectedKey == LiveKey.History, movie.id) { value = vm.isInHistory(movie) }
+    val inHistory by produceState(false, movie.id) { value = vm.isInHistory(movie) }
     val favourite = movie.id in favoriteIds
 
     val actions = movieWatchActions(vm, movie, callbacks, trailerKey) +
@@ -53,7 +54,7 @@ internal fun MonoMovieOptionsHost(vm: MovieViewModel, movie: MovieEntity, callba
         movieDetailActions(vm, movie, callbacks, metadataMode, subs.isNotEmpty()) { deletingSubs = true }
 
     MonoVodSidePanel(
-        title = movie.name,
+        title = TitleNormalizer.cleanTitle(movie.canonicalTitle, movie.name).ifBlank { movie.name },
         menu = ContentMenu.MOVIE,
         actions = actions,
         disabled = setOfNotNull(

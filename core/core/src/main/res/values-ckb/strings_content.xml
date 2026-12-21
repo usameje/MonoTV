@@ -389,4 +389,6 @@
         <item quantity="one">زیادکردنی <xliff:g id="count">%1$d</xliff:g> بوخچە</item>
         <item quantity="other">زیادکردنی <xliff:g id="count">%1$d</xliff:g> بوخچە</item>
     </plurals>
+    <string name="content_sort_highest_rated">بەرزترین هەڵسەنگاندن</string>
+    <string name="content_sort_highest_rated_hint">بەرزترین هەڵسەنگاندن یەکەم؛ ناونیشانی دەنگی کەم لادەبرێن</string>
 </resources>

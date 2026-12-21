@@ -9,6 +9,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
+import tv.own.owntv.ui.components.mono.MonoTextInputPanel
+import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.categorylock.CategoryLockPrompts
 import tv.own.owntv.features.customize.MoveToCategoryDialog
 import tv.own.owntv.features.live.LiveRailItem
@@ -19,12 +21,12 @@ import tv.own.owntv.ui.components.MoveOrderOverlay
 import tv.own.owntv.ui.components.SetTmdbNameDialog
 import tv.own.owntv.ui.components.TextInputDialog
 import tv.own.owntv.ui.components.TrailerPlayerScreen
+import tv.own.owntv.ui.shared.components.RatingFilterOption
 
 /** Which popup of the browse screen is open. */
 internal class MonoBrowseDialogs<T : Any> {
-    var sortOpen by mutableStateOf(false)
-    /** The sort menu was opened from Level 1: focus goes to the sort chip when it closes. */
-    var focusSortPending by mutableStateOf(false)
+    /** The Filter & sort panel, opened from the grid header's pill. */
+    var filterSortOpen by mutableStateOf(false)
     var searchOpen by mutableStateOf(false)
     var pickerOpen by mutableStateOf(false)
     var menuItem by mutableStateOf<T?>(null)
@@ -37,7 +39,7 @@ internal class MonoBrowseDialogs<T : Any> {
     var trailer by mutableStateOf<Pair<String, String>?>(null)
 
     val anyOpen: Boolean
-        get() = sortOpen || searchOpen || pickerOpen || menuItem != null || contextCategory != null ||
+        get() = filterSortOpen || searchOpen || pickerOpen || menuItem != null || contextCategory != null ||
             moveItem != null || creatingCategory || tmdbNameItem != null || trailer != null
 
     fun showMenu(item: T) {
@@ -65,37 +67,49 @@ private fun <T : Any> BrowsePickers(context: MonoBrowseContext<T>) {
     if (dialogs.pickerOpen) {
         val level by model.nav.level.collectAsStateWithLifecycle()
         val counts by model.categoryCounts.collectAsStateWithLifecycle()
+        val allCount by model.allCount.collectAsStateWithLifecycle()
         MonoVodCategoryPicker(
-            railItems = context.railItems,
+            railItems = monoPickerItems(context.railItems),
             selectedKey = (level as? MonoBrowseLevel.Grid)?.key ?: context.selectedKey,
             allLabelRes = model.allLabelRes,
             categoryCounts = counts,
+            allCount = allCount,
             onSelect = context::pickCategory,
             onLongPress = { item -> if (item.canBeManaged) dialogs.contextCategory = item },
             onDismiss = { dialogs.pickerOpen = false },
         )
     }
-    if (dialogs.sortOpen) {
+    if (dialogs.filterSortOpen) {
+        val level by model.nav.level.collectAsStateWithLifecycle()
         val sortMode by model.sortMode.collectAsStateWithLifecycle()
-        MonoVodSortMenu(
+        val ratingFilter by model.ratingFilter.collectAsStateWithLifecycle()
+        val grid = level as? MonoBrowseLevel.Grid
+        // Opened from the grid's header pill only. A sort is saved per profile (and replaces a borrowed one);
+        // a minimum rating lasts this visit to the grid and never touches the sort.
+        MonoFilterSortPanel(
             series = model.series,
-            current = sortMode,
-            onPick = {
-                model.nav.dropTemporarySort()
+            sortMode = sortMode,
+            ratingFilter = ratingFilter,
+            fixedOrder = grid?.key == LiveKey.Favorites,
+            onPickSort = {
                 model.setSort(it)
+                dialogs.filterSortOpen = false
             },
-            onDismiss = { dialogs.sortOpen = false },
+            onPickRating = {
+                model.setSessionRatingFilter(it)
+                dialogs.filterSortOpen = false
+            },
+            onDismiss = { dialogs.filterSortOpen = false },
         )
     }
     if (dialogs.searchOpen) {
         val query by model.searchQuery.collectAsStateWithLifecycle()
         val label = context.selectedItem?.let { monoVodCategoryLabel(it, model.allLabelRes) }
             ?: stringResource(model.allLabelRes)
-        TextInputDialog(
+        MonoTextInputPanel(
             title = stringResource(R.string.content_search_in, label),
             initial = query,
             confirmLabel = stringResource(R.string.common_search),
-            allowBlank = true,
             onConfirm = { model.setSearchQuery(it); dialogs.searchOpen = false },
             onDismiss = { dialogs.searchOpen = false },
         )

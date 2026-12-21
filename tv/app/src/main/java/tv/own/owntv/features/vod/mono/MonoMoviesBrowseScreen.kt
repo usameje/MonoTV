@@ -66,6 +66,7 @@ private class MovieBrowseModel(
     override val topRated = hub.movieTopRated
     override val recent = hub.movieRecent
     override val continueItems = hub.movieContinue
+    override val favorites = hub.movieFavorites
     override val continueProgress = hub.movieContinueProgress
     override val allCount = hub.movieAllCount
     override val categoryCounts = hub.movieCategoryCounts
@@ -89,7 +90,9 @@ private class MovieBrowseModel(
     override fun open(item: MovieEntity) = vm.openMovie(item)
     override fun setSort(mode: SortMode) = vm.setSort(mode)
     override fun showSort(temporary: SortMode?) = vm.showSort(temporary)
-    override fun setRatingFilter(option: RatingFilterOption) = vm.setRatingFilter(option)
+    override fun setSessionRatingFilter(option: RatingFilterOption?) = vm.setSessionRatingFilter(option)
+    override fun beginRatingVisit() = vm.beginRatingVisit()
+    override fun refreshFavorites() = hub.refreshFavorites()
     override fun setSearchQuery(query: String) = vm.setSearchQuery(query)
     override fun posterlessVisible(items: List<MovieEntity>) = vm.onPosterlessVisible(items)
     override val facts = hub.movieFacts.facts

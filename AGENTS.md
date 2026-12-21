@@ -26,6 +26,7 @@ MonoTV is an IPTV player for Android TV / Fire TV (`tv/`) and phones (`mobile/`)
    - `tv/`: `./gradlew assembleDebug testDebugUnitTest lintDebug` (inside `tv/`; `assembleDebug` already runs its `verifyI18nLiterals`)
    - `mobile/`: `./gradlew assembleDebug testDebugUnitTest lintDebug` (inside `mobile/`; same)
    - A change in `core/` or `ui-shared/` must pass that module's checks **and** both apps'.
+   - Mobile checks: run `mobile assembleDebug` only when the change touches core/ or ui-shared/ (or Gradle/build files shared by both apps). Changes only under tv/ skip mobile checks. CI still builds mobile, so it catches anything missed.
 6. **Commit on the local branch as you go.** Push and merge only when the owner asks.
 7. **Report and stop.** End with: what changed, `git diff --stat`, check results, what the owner should test on the TV, and the commits.
 

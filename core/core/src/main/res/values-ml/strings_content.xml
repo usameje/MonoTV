@@ -389,4 +389,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ഫോൾഡർ ചേർക്കുക</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ഫോൾഡറുകൾ ചേർക്കുക</item>
     </plurals>
+    <string name="content_sort_highest_rated">ഉയർന്ന റേറ്റിംഗ്</string>
+    <string name="content_sort_highest_rated_hint">ഉയർന്ന റേറ്റിംഗ് ആദ്യം; കുറച്ച് വോട്ടുകളുള്ള ശീർഷകങ്ങൾ ഒഴിവാക്കുന്നു</string>
 </resources>

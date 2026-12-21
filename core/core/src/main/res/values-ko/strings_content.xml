@@ -372,4 +372,6 @@
     <plurals name="files_add_selected">
         <item quantity="other">폴더 <xliff:g id="count">%1$d</xliff:g>개 추가</item>
     </plurals>
+    <string name="content_sort_highest_rated">평점 높은 순</string>
+    <string name="content_sort_highest_rated_hint">평점 높은 순. 투표 수가 적은 작품은 제외됩니다</string>
 </resources>

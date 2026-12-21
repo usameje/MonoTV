@@ -3,4 +3,13 @@
     <string name="details_more_details">Докладніше</string>
     <string name="hero_watch_now">Дивитись</string>
     <string name="home_row_trending">У тренді</string>
+    <string name="rating_filter_minimum_title">Мінімальний рейтинг IMDb</string>
+    <string name="rating_filter_minimum_hint">Приховує назви з нижчим рейтингом</string>
+    <string name="rating_filter_all_ratings">Усі рейтинги</string>
+    <string name="rating_filter_and_up">%1$s і вище</string>
+    <string name="browse_sort_alpha_hint">За алфавітом, від А до Я</string>
+    <string name="browse_filter_sort">Фільтр і сортування</string>
+    <string name="browse_filter_sort_active">Фільтр і сортування · %1$s+</string>
+    <string name="browse_row_my_list">Мій список</string>
+    <string name="browse_more_options">Інші параметри</string>
 </resources>

@@ -406,4 +406,6 @@
         <item quantity="many">Adicionar <xliff:g id="count">%1$d</xliff:g> pastas</item>
         <item quantity="other">Adicionar <xliff:g id="count">%1$d</xliff:g> pastas</item>
     </plurals>
+    <string name="content_sort_highest_rated">Melhor classificados</string>
+    <string name="content_sort_highest_rated_hint">Melhor classificados primeiro; os títulos com poucos votos ficam de fora</string>
 </resources>

@@ -111,8 +111,9 @@ internal fun SearchFieldRow(
     }
 }
 
+/** The Search screen's input pill; also the field of `MonoTextInputPanel`. [onSubmit] runs on the keyboard's Search key. */
 @Composable
-private fun MonoSearchField(
+internal fun MonoSearchField(
     query: String,
     onQueryChange: (String) -> Unit,
     placeholder: String,
@@ -121,6 +122,7 @@ private fun MonoSearchField(
     focusToResults: FocusRequester?,
     uiIsRtl: Boolean,
     modifier: Modifier = Modifier,
+    onSubmit: (() -> Unit)? = null,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
@@ -164,7 +166,7 @@ private fun MonoSearchField(
         OwnTVIcon(OwnTVIcon.SEARCH, secondaryColor, Modifier.size(ICON_SIZE))
         SearchBasicInput(
             query, onQueryChange, placeholder, contentColor, secondaryColor, editing,
-            finishEdit, { editing = false }, textFieldFocus, bringIntoView, Modifier.weight(1f),
+            finishEdit, { editing = false }, textFieldFocus, bringIntoView, Modifier.weight(1f), onSubmit,
         )
     }
 }
@@ -227,6 +229,7 @@ private fun SearchBasicInput(
     textFieldFocus: FocusRequester,
     bringIntoView: BringIntoViewRequester,
     modifier: Modifier = Modifier,
+    onSubmit: (() -> Unit)? = null,
 ) {
     val colors = MonoThemeTokens.colors
     val textStyle = MonoThemeTokens.typography.body.copy(
@@ -264,7 +267,7 @@ private fun SearchBasicInput(
             singleLine = true,
             cursorBrush = SolidColor(colors.accent),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { onFinishEdit() }),
+            keyboardActions = KeyboardActions(onSearch = { onFinishEdit(); onSubmit?.invoke() }),
         )
     }
 }

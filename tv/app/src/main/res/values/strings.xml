@@ -50,10 +50,17 @@
     <string name="browse_row_top_rated">Top rated</string>
     <string name="browse_all_categories">All categories</string>
     <string name="browse_filter_sort">Filter &amp; sort</string>
+    <string name="browse_filter_sort_active">Filter &amp; sort · %1$s+</string>
+    <string name="browse_row_my_list">My List</string>
     <string name="browse_filter_label">Filter:</string>
     <string name="browse_sort_label">Sort: %1$s</string>
     <string name="browse_more_options">More options</string>
+    <string name="browse_sort_alpha_hint">Alphabetical, A to Z</string>
     <string name="browse_hold_ok_hint">Hold OK for more options</string>
     <string name="browse_see_all_count">See all (%1$s)</string>
     <string name="browse_filter_categories_hint">Filter categories…</string>
+    <string name="rating_filter_minimum_title">Minimum IMDb rating</string>
+    <string name="rating_filter_minimum_hint">Hides titles rated below this</string>
+    <string name="rating_filter_all_ratings">All ratings</string>
+    <string name="rating_filter_and_up">%1$s and up</string>
 </resources>

@@ -3,4 +3,13 @@
     <string name="details_more_details">Flere detaljer</string>
     <string name="hero_watch_now">Se nå</string>
     <string name="home_row_trending">Populært</string>
+    <string name="rating_filter_minimum_title">Laveste IMDb-vurdering</string>
+    <string name="rating_filter_minimum_hint">Skjuler titler med lavere vurdering</string>
+    <string name="rating_filter_all_ratings">Alle vurderinger</string>
+    <string name="rating_filter_and_up">%1$s og høyere</string>
+    <string name="browse_sort_alpha_hint">Alfabetisk, A til Å</string>
+    <string name="browse_filter_sort">Filtrer og sorter</string>
+    <string name="browse_filter_sort_active">Filtrer og sorter · %1$s+</string>
+    <string name="browse_row_my_list">Min liste</string>
+    <string name="browse_more_options">Flere alternativer</string>
 </resources>

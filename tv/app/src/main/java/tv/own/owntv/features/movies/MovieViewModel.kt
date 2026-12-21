@@ -57,6 +57,9 @@ import tv.own.owntv.core.database.dao.FavoriteDao
 import tv.own.owntv.core.database.dao.EffectiveRatingDao
 import tv.own.owntv.core.database.dao.HistoryDao
 import tv.own.owntv.core.database.dao.MovieDao
+import tv.own.owntv.core.database.dao.rankedPaging
+import tv.own.owntv.core.database.dao.rankedPagingCustom
+import tv.own.owntv.core.database.dao.rankedPagingInCategory
 import tv.own.owntv.core.database.dao.ProgressDao
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.SourceDao
@@ -271,9 +274,23 @@ class MovieViewModel(
     }
 
     /** Remembered per profile; see `BrowseChoices`. */
-    val ratingFilter: StateFlow<RatingFilterOption> = settings.ratingFilterMovies
-        .map { RatingFilterOption.fromMinimum(it) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, RatingFilterOption.ALL)
+    private val sessionRating = MutableStateFlow<RatingFilterOption?>(null)
+    val ratingFilter: StateFlow<RatingFilterOption> =
+        combine(settings.ratingFilterMovies.map { RatingFilterOption.fromMinimum(it) }, sessionRating) { saved, visit -> visit ?: saved }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, RatingFilterOption.ALL)
+
+    /**
+     * A minimum rating that lasts one visit to the Mono grid: it never touches the saved value or the sort.
+     * Null ends the visit and the saved filter (the old screens') applies again.
+     */
+    fun setSessionRatingFilter(option: RatingFilterOption?) {
+        sessionRating.value = option
+    }
+
+    /** Starts a visit with no minimum, unless one is already running (returning from Details keeps it). */
+    fun beginRatingVisit() {
+        if (sessionRating.value == null) sessionRating.value = RatingFilterOption.ALL
+    }
 
     fun setRatingFilter(option: RatingFilterOption) {
         viewModelScope.launch { settings.setRatingFilterMovies(option.minimumRatingX10) }
@@ -1147,6 +1164,17 @@ class MovieViewModel(
         val rating = sort == SettingsRepository.SortMode.RATING
         val dateAdded = sort == SettingsRepository.SortMode.DATE_ADDED
         val searchKey = nameKeyOf(query)
+        // Highest rated: qualifying titles first, the rest after them, with or without a minimum rating.
+        val minimumX10 = ratingFilter.minimumRatingX10
+        if (rating && key !is LiveKey.Favorites && key !is LiveKey.History) {
+            return when (key) {
+                LiveKey.All, LiveKey.Catchup -> movieDao.rankedPaging(ids, searchKey, minimumX10)
+                is LiveKey.Custom -> movieDao.rankedPagingCustom(c.profileId, key.id, ids, searchKey, minimumX10)
+                is LiveKey.Folder -> movieDao.rankedPagingInCategory(key.id, searchKey, minimumX10)
+                LiveKey.Favorites -> movieDao.pagingFavoritesManual(c.profileId, ContentOrderEntity.FAV_CONTEXT, ids)
+                LiveKey.History -> movieDao.pagingHistory(c.profileId, ids)
+            }
+        }
         ratingFilter.minimumRatingX10?.let { minimum ->
             return when (key) {
                 LiveKey.All, LiveKey.Catchup -> effectiveRatingDao.pagingMoviesAtOrAbove(ids, minimum, searchKey)
@@ -1158,15 +1186,6 @@ class MovieViewModel(
                     c.profileId, key.id, ids, minimum, searchKey,
                 )
                 is LiveKey.Folder -> effectiveRatingDao.pagingMoviesInCategoryAtOrAbove(key.id, minimum, searchKey)
-            }
-        }
-        if (rating && key !is LiveKey.Favorites && key !is LiveKey.History) {
-            return when (key) {
-                LiveKey.All, LiveKey.Catchup -> effectiveRatingDao.pagingMoviesByRating(ids, searchKey)
-                is LiveKey.Custom -> effectiveRatingDao.pagingCustomMoviesByRating(c.profileId, key.id, ids, searchKey)
-                is LiveKey.Folder -> effectiveRatingDao.pagingMoviesInCategoryByRating(key.id, searchKey)
-                LiveKey.Favorites -> movieDao.pagingFavoritesManual(c.profileId, ContentOrderEntity.FAV_CONTEXT, ids)
-                LiveKey.History -> movieDao.pagingHistory(c.profileId, ids)
             }
         }
         return if (query.isBlank()) when (key) {

@@ -1,24 +1,26 @@
 package tv.own.owntv.features.vod.mono
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -26,52 +28,56 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.paging.compose.LazyPagingItems
+import androidx.compose.ui.composed
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.lazy.grid.LazyGridState
-import coil3.compose.AsyncImage
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
-import tv.own.owntv.core.settings.SettingsRepository.SortMode
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.mono.monoLogoContrastHalo
-import tv.own.owntv.ui.shared.components.HeroFacts
+import tv.own.owntv.ui.components.mono.BackdropHero
+import tv.own.owntv.ui.components.mono.CardSizes
+import tv.own.owntv.ui.components.mono.HERO_FOCUS_REST_MS
+import tv.own.owntv.ui.components.mono.HeroContent
+import tv.own.owntv.ui.components.mono.HeroMode
+import tv.own.owntv.ui.components.mono.RestoreGiveUp
+import tv.own.owntv.ui.components.mono.heroBarHeight
+import tv.own.owntv.ui.components.mono.heroLayoutUnderBar
+import tv.own.owntv.ui.components.mono.rememberHeroLines
+import tv.own.owntv.ui.components.mono.rowTop
+import tv.own.owntv.ui.shared.components.MonoCountBadge
 import tv.own.owntv.ui.shared.components.RatingFilterOption
-import tv.own.owntv.ui.shared.components.RatingFilterRow
+import tv.own.owntv.ui.shared.components.formatRatingThreshold
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-import tv.own.owntv.ui.theme.ownTvTween
 
 /** What Level 2 shows. */
 internal class MonoGridUi<T : Any>(
     val series: Boolean,
     val categoryLabel: String,
-    val countText: String,
+    /** The list's size, shown in a badge by the section title; null hides it (a locked category). */
+    val count: Int?,
     val sealed: Boolean,
     val searchQuery: String,
     val ratingFilter: RatingFilterOption,
-    val sortMode: SortMode,
-    val fixedOrder: Boolean,
     val hero: MonoVodHeroInfo?,
     val gridState: LazyGridState,
     val restoreCardId: Long?,
@@ -80,7 +86,6 @@ internal class MonoGridUi<T : Any>(
     val chNavUpSkip: Int,
     val chNavDownSkip: Int,
     val items: LazyPagingItems<T>,
-    val focusSort: Boolean,
 )
 
 /** What Level 2 can ask for. */
@@ -92,27 +97,52 @@ internal class MonoGridActions<T>(
     val onOpenCategoryPicker: () -> Unit,
     val onLongPressCategory: () -> Unit,
     val onOpenSearch: () -> Unit,
-    val onSelectRating: (RatingFilterOption) -> Unit,
-    val onOpenSortMenu: () -> Unit,
+    val onOpenFilterSort: () -> Unit,
     val onUnlockSealed: () -> Unit,
     val onResetRatingFilter: () -> Unit,
     val onClearSearch: () -> Unit,
     val onBackToHub: () -> Unit,
-    val onConsumedFocusSort: () -> Unit,
 )
 
 /** Where focus can go inside Level 2. */
 internal class MonoGridFocus {
     val category = FocusRequester()
-    val filterBar = FocusRequester()
-    val sort = FocusRequester()
+    val filterSort = FocusRequester()
     val search = FocusRequester()
     val firstItem = FocusRequester()
     val restore = FocusRequester()
 
+    /** The focused pill's centre, in window pixels. */
+    var pillCenterX: Float? = null
+
+    /** Set by the loaded grid: focus the card under a window x in the first row on screen. */
+    var cardUnder: ((Float) -> Boolean)? = null
+
+    /** Down from a pill: the card right below it, else the first card. */
+    fun toCardBelow(): Boolean {
+        val x = pillCenterX
+        val under = cardUnder
+        if (x != null && under != null && under(x)) return true
+        return toGridOrToolbar()
+    }
+
+    /**
+     * Up from the first card row: the pill nearest above [column] of [columns]. The start half sits under
+     * the category pill, the last column under Search, the rest of the end half under Filter & sort.
+     */
+    fun toPillAbove(column: Int, columns: Int): Boolean {
+        val target = when {
+            columns > 1 && column == columns - 1 -> search
+            column >= columns / 2 && columns > 1 -> filterSort
+            else -> category
+        }
+        if (runCatching { target.requestFocus() }.getOrDefault(false)) return true
+        return toToolbar()
+    }
+
     fun toToolbar(): Boolean {
         if (runCatching { category.requestFocus() }.getOrDefault(false)) return true
-        return runCatching { filterBar.requestFocus() }.getOrDefault(false)
+        return runCatching { filterSort.requestFocus() }.getOrDefault(false)
     }
 
     fun toGridOrToolbar(): Boolean {
@@ -124,10 +154,10 @@ internal class MonoGridFocus {
 /**
  * Level 2 — focused category / filter grid for Movies & Series in `MonoShell`.
  *
- * Full-width, zero side rail: a ~32% live preview header (focused title or TMDB logo with the
- * feathered contrast halo, one metadata line, 2-line `TextDirection.Content` synopsis) over a
- * strong directional scrim, a compact horizontal toolbar (`☰ [Category] ⌄`, IMDb rating filter,
- * sort pill, `🔍`) and a full-width 6-column 2:3 paged poster grid.
+ * The hub's own page: its full-bleed `BackdropHero` in the card-focus state (same picture, scrims, text,
+ * rest before it follows focus), with no hero buttons. Under it the always-visible `TabBar` on top, then,
+ * where the hub's first row starts, the section title with a count badge, one start-aligned pill row
+ * (category picker, `Filter & sort`, `Search`) and a paged grid of the hub's poster cards.
  *
  * D-pad: Up from the grid's first row lands on the toolbar; Up from the toolbar goes to the top
  * `TabBar`; Down from the toolbar enters the grid. Back (no modal open) unwinds to the Level 1 hub.
@@ -148,49 +178,63 @@ internal fun <T : Any> MonoVodCategoryGridScreen(
     // Back unwinds: modal -> grid -> hub (the modals close themselves first through their own handlers).
     BackHandler(enabled = contentFocused && !ui.hasAnyModal) { actions.onBackToHub() }
 
-    BoxWithConstraints(modifier.fillMaxSize().background(MonoThemeTokens.colors.background)) {
-        val headerHeight = (maxHeight * 0.32f).coerceIn(150.dp, 196.dp)
-        MonoVodHeroBackdrop(hero = ui.hero, topBarVisible = !contentFocused, modifier = Modifier.fillMaxSize())
-        Column(Modifier.fillMaxSize()) {
-            val safeTop = MonoThemeTokens.spacing.tvSafeVertical
-            MonoVodGridHeader(
-                hero = ui.hero,
-                categoryLabel = ui.categoryLabel,
-                countText = ui.countText,
-                height = headerHeight,
-                topPadding = if (contentFocused) safeTop else safeTop + 40.dp,
+    val spacing = MonoThemeTokens.spacing
+    val items = ui.items
+    val hasTitles = items.itemCount > 0 && !ui.sealed
+    // Empty, locked or failed: no hero, so the empty state gets the room under the bar.
+    val noHero = ui.sealed || (items.itemCount == 0 && items.loadState.refresh !is LoadState.Loading)
+    // The focused title's picture and text follow the card after the hub's rest.
+    val shown = rememberRestedHero(if (hasTitles) ui.hero else null)
+    val content = remember(shown) { shown?.toHeroContent() ?: NO_HERO }
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val lines = rememberHeroLines()
+        // Cards fill the width between the hub rows' start and end padding, at about the hub card's size.
+        val fit = remember(maxWidth) {
+            gridFit(
+                available = (maxWidth - spacing.tvSafeHorizontal * 2).value,
+                hubCard = CardSizes.homePosterWidth.value,
+                gap = spacing.lg.value,
             )
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(horizontal = MonoThemeTokens.spacing.tvSafeHorizontal)
-                    .onFocusChanged { contentFocused = it.hasFocus },
-            ) {
-                MonoVodGridToolbar(ui, actions, focus, onUpToTopBar = monoBrowse.onFocusBar)
-                Spacer(Modifier.height(MonoThemeTokens.spacing.sm))
-                MonoVodPosterGrid(ui, cards, actions, focus, Modifier.weight(1f))
-            }
         }
-        GridTopBar(monoBrowse, visible = !contentFocused)
+        val layout = remember(maxHeight, lines, fit) {
+            heroLayoutUnderBar(maxHeight.value, lines, gridBelowHeroDp(lines, fit.cardHeight))
+        }
+        val contentTop = if (noHero) heroBarHeight(lines) + spacing.sm.value else layout.rowTop(HeroMode.Browse)
+        BackdropHero(content = content, layout = layout, mode = HeroMode.Browse, modifier = Modifier.fillMaxSize())
+        // Always visible on this page (the hub keeps its auto-hiding bar).
+        Box(Modifier.fillMaxWidth().padding(top = spacing.tvSafeVertical)) { monoBrowse.topBar() }
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(top = contentTop.dp)
+                .onFocusChanged { contentFocused = it.hasFocus },
+        ) {
+            // One row: the category pill is the page title, Filter & sort and Search at the end.
+            MonoVodGridToolbar(ui, actions, focus, onUpToTopBar = monoBrowse.onFocusBar)
+            // The grid's own top padding (xl) is the gap from the pills to the cards.
+            MonoVodPosterGrid(ui, cards, actions, focus, fit, Modifier.weight(1f))
+        }
     }
 }
 
+/** No title to describe: the page colour only, never the last category's picture. */
+private val NO_HERO = HeroContent(title = String(), backdrop = null)
+
+/** [hero] after it has rested on one title for the hub's rest (the first one, a cleared one and new facts at once). */
 @Composable
-private fun GridTopBar(monoBrowse: MonoBrowseHost, visible: Boolean) {
-    val alpha by animateFloatAsState(
-        targetValue = if (visible) 1f else 0f,
-        animationSpec = ownTvTween(MonoBrowseMetrics.TopBarFadeMs),
-        label = "mono_vod_grid_top_bar",
-    )
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .padding(top = MonoThemeTokens.spacing.tvSafeVertical)
-            .graphicsLayer { this.alpha = alpha },
-    ) {
-        monoBrowse.topBar()
+private fun rememberRestedHero(hero: MonoVodHeroInfo?): MonoVodHeroInfo? {
+    var shown by remember { mutableStateOf(hero) }
+    LaunchedEffect(hero) {
+        if (hero == null) {
+            shown = null
+        } else if (shown == null || shown?.id == hero.id) {
+            shown = hero
+        } else {
+            delay(HERO_FOCUS_REST_MS)
+            shown = hero
+        }
     }
+    return shown
 }
 
 /** The tab-bar entry hook, and focus back on the card Details or the player was opened from. */
@@ -203,40 +247,31 @@ private fun <T : Any> GridFocusEffects(
     onEntryHook: (((() -> Boolean)?) -> Unit)?,
 ) {
     val items = ui.items
-    LaunchedEffect(ui.focusSort, ui.hasAnyModal) {
-        if (!ui.focusSort || ui.hasAnyModal) return@LaunchedEffect
-        repeat(10) {
-            withFrameNanos { }
-            if (runCatching { focus.sort.requestFocus() }.getOrDefault(false)) {
-                actions.onConsumedFocusSort()
-                return@LaunchedEffect
-            }
-        }
-        actions.onConsumedFocusSort()
-    }
     DisposableEffect(onEntryHook, items.itemCount, ui.sealed) {
         onEntryHook?.invoke { focus.toGridOrToolbar() }
         onDispose { onEntryHook?.invoke(null) }
     }
+    // Back from Details or the player: scroll the card into the grid once; it takes focus itself when it is
+    // placed (restoreFocusWhenPlaced in the grid). If it is gone (unfavourited, filtered out) one timer
+    // hands focus to the first card.
     LaunchedEffect(ui.restoreCardId, items.itemCount) {
         val targetId = ui.restoreCardId ?: return@LaunchedEffect
         if (items.itemCount == 0) return@LaunchedEffect
         val idx = items.itemSnapshotList.items.indexOfFirst { cards.id(it) == targetId }
         if (idx >= 0) runCatching { ui.gridState.scrollToItem(idx) }
-        repeat(10) {
-            withFrameNanos { }
-            if (runCatching { focus.restore.requestFocus() }.getOrDefault(false)) {
-                actions.onConsumedRestore()
-                return@LaunchedEffect
-            }
-            delay(40)
-        }
+    }
+    RestoreGiveUp(pending = ui.restoreCardId != null) {
         runCatching { focus.firstItem.requestFocus() }
         actions.onConsumedRestore()
     }
 }
 
-/** Compact horizontal Level 2 toolbar: `☰ [Category] ⌄`, IMDb rating filter, sort pill, `🔍`. */
+/**
+ * The grid's one header row. At the start, the category pill is the page title: `☰ [Category] [count] ⌄`
+ * (the name ellipsizes, the badge never does). At the end, `Filter & sort` and `Search`. All three share the
+ * tallest pill's height. Left/Right cross the empty space between the two groups; Up goes to the `TabBar`;
+ * Down enters the grid.
+ */
 @Composable
 private fun <T : Any> MonoVodGridToolbar(
     ui: MonoGridUi<T>,
@@ -244,82 +279,83 @@ private fun <T : Any> MonoVodGridToolbar(
     focus: MonoGridFocus,
     onUpToTopBar: () -> Unit,
 ) {
+    val spacing = MonoThemeTokens.spacing
     Row(
         Modifier
             .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .padding(horizontal = spacing.tvSafeHorizontal)
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (e.key) {
                     Key.DirectionUp -> { onUpToTopBar(); true }
-                    Key.DirectionDown -> { focus.toGridOrToolbar(); true }
+                    Key.DirectionDown -> { focus.toCardBelow(); true }
                     else -> false
                 }
             }
             .focusGroup(),
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MonoVodToolbarPill(
             label = ui.categoryLabel,
             icon = OwnTVIcon.LIST,
             trailingIcon = OwnTVIcon.CHEVRON_DOWN,
+            count = ui.count,
             onClick = actions.onOpenCategoryPicker,
             onLongClick = actions.onLongPressCategory,
-            modifier = Modifier.focusRequester(focus.category),
+            // Measured after the end pills, so a long name gives way to them, never the other way round.
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .fillMaxHeight()
+                .focusRequester(focus.category)
+                .pillAnchor(focus)
+                .focusProperties { end = focus.filterSort },
         )
-        MonoText(
-            text = stringResource(R.string.browse_filter_label),
-            style = MonoThemeTokens.typography.meta,
-            color = MonoThemeTokens.colors.onSurfaceMuted,
-            maxLines = 1,
-        )
-        RatingFilterRow(
-            selected = ui.ratingFilter,
-            onSelected = actions.onSelectRating,
-            modifier = Modifier.focusRequester(focus.filterBar),
-        )
-        Spacer(Modifier.weight(1f))
-        MonoVodToolbarTail(
-            sortMode = ui.sortMode,
-            fixedOrder = ui.fixedOrder,
-            sortFocus = focus.sort,
-            searchFocus = focus.search,
-            onOpenSortMenu = actions.onOpenSortMenu,
-            onOpenSearch = actions.onOpenSearch,
-        )
+        Spacer(Modifier.width(spacing.lg))
+        Row(Modifier.fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+            MonoVodToolbarPill(
+                label = filterSortLabel(ui.ratingFilter),
+                icon = OwnTVIcon.FILTER,
+                onClick = actions.onOpenFilterSort,
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .focusRequester(focus.filterSort)
+                    .pillAnchor(focus)
+                    .focusProperties { start = focus.category },
+            )
+            MonoVodToolbarPill(
+                label = stringResource(R.string.common_search),
+                icon = OwnTVIcon.SEARCH,
+                onClick = actions.onOpenSearch,
+                modifier = Modifier.fillMaxHeight().focusRequester(focus.search).pillAnchor(focus),
+            )
+        }
     }
 }
 
-/** The toolbar's trailing half: sort pill (or the fixed-order chip) and the search trigger. */
-@Composable
-private fun MonoVodToolbarTail(
-    sortMode: SortMode,
-    fixedOrder: Boolean,
-    sortFocus: FocusRequester,
-    searchFocus: FocusRequester,
-    onOpenSortMenu: () -> Unit,
-    onOpenSearch: () -> Unit,
-) {
-    Row(
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (fixedOrder) {
-            MonoVodFixedSortChip(label = stringResource(R.string.content_newest_first))
-        } else {
-            MonoVodSortChip(
-                label = stringResource(R.string.browse_sort_label, monoVodSortLabel(sortMode)),
-                onClick = onOpenSortMenu,
-                modifier = Modifier.focusRequester(sortFocus),
-            )
-        }
-        MonoVodToolbarPill(
-            label = stringResource(R.string.common_search),
-            icon = OwnTVIcon.SEARCH,
-            onClick = onOpenSearch,
-            modifier = Modifier.focusRequester(searchFocus),
-        )
+/** Keeps [MonoGridFocus.pillCenterX] on this pill's centre while it has focus. */
+private fun Modifier.pillAnchor(focus: MonoGridFocus): Modifier = composed {
+    val anchor = remember { PillAnchor() }
+    onGloballyPositioned {
+        anchor.centerX = it.boundsInWindow().center.x
+        if (anchor.focused) focus.pillCenterX = anchor.centerX
+    }.onFocusChanged {
+        anchor.focused = it.hasFocus
+        if (it.hasFocus) focus.pillCenterX = anchor.centerX
     }
+}
+
+private class PillAnchor {
+    var centerX = 0f
+    var focused = false
+}
+
+/** `Filter & sort`, or `Filter & sort · 7.0+` while a minimum rating is on, so a hidden filter never surprises. */
+@Composable
+private fun filterSortLabel(rating: RatingFilterOption): String {
+    val minimum = rating.minimumRatingX10 ?: return stringResource(R.string.browse_filter_sort)
+    return stringResource(R.string.browse_filter_sort_active, formatRatingThreshold(minimum).westernDigits())
 }
 
 @Composable
@@ -329,6 +365,8 @@ private fun MonoVodToolbarPill(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     trailingIcon: OwnTVIcon? = null,
+    /** The list's size in a `MonoCountBadge` after the label; it is never cut, the label ellipsizes first. */
+    count: Int? = null,
     onLongClick: (() -> Unit)? = null,
 ) {
     val colors = MonoThemeTokens.colors
@@ -342,7 +380,7 @@ private fun MonoVodToolbarPill(
             .background(bg, MonoThemeTokens.shapes.pill)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = spacing.lg, vertical = spacing.sm),
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         OwnTVIcon(icon, fg, Modifier.size(15.dp))
@@ -350,137 +388,12 @@ private fun MonoVodToolbarPill(
             text = label,
             style = MonoThemeTokens.typography.button.control(),
             color = fg,
+            modifier = Modifier.weight(1f, fill = false),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textDirection = TextDirection.Content,
         )
+        if (count != null) MonoCountBadge(count, focused)
         if (trailingIcon != null) OwnTVIcon(trailingIcon, fg, Modifier.size(13.dp))
-    }
-}
-
-/**
- * The Level 2 live preview header: focused title (cleaned) or TMDB logo over the feathered contrast
- * halo, one metadata line and a 2-line `TextDirection.Content` synopsis. Debounced like the strip.
- */
-@Composable
-private fun MonoVodGridHeader(
-    hero: MonoVodHeroInfo?,
-    categoryLabel: String,
-    countText: String,
-    height: Dp,
-    topPadding: Dp,
-) {
-    var shown by remember { mutableStateOf(hero) }
-    LaunchedEffect(hero) {
-        if (hero == null) {
-            shown = null
-        } else if (shown == null || shown?.id == hero.id) {
-            shown = hero
-        } else {
-            delay(MonoBrowseMetrics.HeroDebounceMs)
-            shown = hero
-        }
-    }
-    val spacing = MonoThemeTokens.spacing
-    val active = shown
-
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(height)
-            .padding(start = spacing.tvSafeHorizontal, end = spacing.tvSafeHorizontal, top = topPadding, bottom = spacing.sm),
-        contentAlignment = Alignment.BottomStart,
-    ) {
-        Column(
-            modifier = Modifier.widthIn(max = 560.dp),
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.Bottom,
-        ) {
-            MonoVodEyebrowRow(categoryLabel, countText)
-            if (active != null) MonoVodGridFacts(active)
-        }
-    }
-}
-
-/** Title or logo, the facts, a two-line synopsis, then the rating. */
-@Composable
-private fun MonoVodGridFacts(info: MonoVodHeroInfo) {
-    val colors = MonoThemeTokens.colors
-    Spacer(Modifier.height(MonoThemeTokens.spacing.xs))
-    MonoVodGridTitle(info)
-    HeroFacts(info.rating, info.ratingSource, info.details, ageRating = info.ageRating)
-    val plot = info.overview?.trim()?.takeIf { it.isNotEmpty() }
-    if (plot != null) {
-        Spacer(Modifier.height(MonoThemeTokens.spacing.heroFactsToOverview))
-        MonoText(
-            text = plot,
-            style = MonoThemeTokens.typography.body,
-            color = colors.onSurfaceMuted,
-            maxLines = 2,
-            minLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
-            textAlign = TextAlign.Start,
-        )
-    }
-}
-
-@Composable
-private fun MonoVodGridTitle(info: MonoVodHeroInfo) {
-    val colors = MonoThemeTokens.colors
-    val typography = MonoThemeTokens.typography
-    var logoFailed by remember(info.logoUrl) { mutableStateOf(false) }
-    val showLogo = !info.logoUrl.isNullOrBlank() && !logoFailed
-    if (showLogo) {
-        Box(
-            modifier = Modifier.monoLogoContrastHalo(colors.onBackground),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            AsyncImage(
-                model = info.logoUrl,
-                contentDescription = info.title,
-                contentScale = ContentScale.Fit,
-                alignment = Alignment.CenterStart,
-                onError = { logoFailed = true },
-                modifier = Modifier.heightIn(max = 40.dp).widthIn(max = 300.dp),
-            )
-        }
-    } else {
-        MonoText(
-            text = info.title,
-            style = typography.title,
-            color = colors.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
-            textAlign = TextAlign.Start,
-        )
-    }
-}
-
-/** `Category · N` eyebrow over the header. */
-@Composable
-private fun MonoVodEyebrowRow(categoryLabel: String, countText: String) {
-    val colors = MonoThemeTokens.colors
-    val typography = MonoThemeTokens.typography
-    Row(
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        MonoText(
-            text = categoryLabel,
-            style = typography.meta,
-            color = colors.accent,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
-        )
-        if (countText.isNotBlank()) {
-            MonoText(
-                text = "·  ${countText.westernDigits()}",
-                style = typography.meta,
-                color = colors.onSurfaceMuted,
-                maxLines = 1,
-            )
-        }
     }
 }

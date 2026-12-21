@@ -38,6 +38,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -58,7 +59,6 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.animationsOn
 
 private const val SLIDE_MS = 8_000L
-private const val REST_MS = 300L
 private const val MAX_SLIDES = 7
 private val HERO_BUTTON_ICON_SIZE = 18.dp
 private val HERO_ICON_STROKE = 2.0.dp
@@ -108,7 +108,7 @@ fun HeroCarousel(
         if (!state.browsing) {
             rested = null
         } else {
-            delay(REST_MS)
+            delay(HERO_FOCUS_REST_MS)
             rested = state.card
         }
     }
@@ -224,6 +224,7 @@ private fun ButtonBlock(
     onDetails: () -> Unit,
     onButtonsChanged: (Boolean) -> Unit,
 ) {
+    androidx.compose.runtime.DisposableEffect(state) { onDispose { state.playPlaced = false } }
     // Focus coming from the bar or a row lands on Play, not on the nearer button.
     val group = Modifier
         .focusProperties { onEnter = { runCatching { state.play.requestFocus() } } }
@@ -252,6 +253,7 @@ private fun ButtonBlock(
                 .then(toBar)
                 .then(toDetails)
                 .then(Modifier.focusRequester(state.play))
+                .then(Modifier.onPlaced { state.playPlaced = true })
                 .then(turnsSlides),
             primary = true,
             translucent = true,

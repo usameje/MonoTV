@@ -389,4 +389,6 @@
         <item quantity="one">Tilføj <xliff:g id="count">%1$d</xliff:g> mappe</item>
         <item quantity="other">Tilføj <xliff:g id="count">%1$d</xliff:g> mapper</item>
     </plurals>
+    <string name="content_sort_highest_rated">Bedst vurderet</string>
+    <string name="content_sort_highest_rated_hint">Bedst vurderede først; titler med få stemmer udelades</string>
 </resources>

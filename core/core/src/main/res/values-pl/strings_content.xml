@@ -423,4 +423,6 @@
         <item quantity="many">Dodaj <xliff:g id="count">%1$d</xliff:g> folderów</item>
         <item quantity="other">Dodaj <xliff:g id="count">%1$d</xliff:g> folderów</item>
     </plurals>
+    <string name="content_sort_highest_rated">Najwyżej oceniane</string>
+    <string name="content_sort_highest_rated_hint">Najwyżej oceniane na początku; tytuły z małą liczbą głosów są pomijane</string>
 </resources>

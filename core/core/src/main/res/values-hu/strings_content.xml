@@ -389,4 +389,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> mappa hozzáadása</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> mappa hozzáadása</item>
     </plurals>
+    <string name="content_sort_highest_rated">Legjobbra értékelt</string>
+    <string name="content_sort_highest_rated_hint">Legjobbra értékeltek elöl; a kevés szavazatú címek kimaradnak</string>
 </resources>

@@ -1,6 +1,7 @@
 package tv.own.owntv.features.vod.mono
 
 import androidx.compose.runtime.Composable
+import tv.own.owntv.core.metadata.TitleNormalizer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
@@ -32,7 +33,7 @@ internal fun MonoSeriesOptionsHost(vm: SeriesViewModel, series: SeriesEntity, ca
     val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
     val cache = meta?.takeIf { it.seriesId == series.id }?.cache
     val trailerKey = if (metadataMode.enrich) cache?.trailerKey else null
-    val inHistory by produceState(selectedKey == LiveKey.History, series.id) { value = vm.isInHistory(series) }
+    val inHistory by produceState(false, series.id) { value = vm.isInHistory(series) }
     val favourite = series.id in favoriteIds
 
     val actions = seriesWatchActions(vm, series, callbacks, trailerKey) +
@@ -41,7 +42,7 @@ internal fun MonoSeriesOptionsHost(vm: SeriesViewModel, series: SeriesEntity, ca
         seriesDetailActions(vm, series, callbacks, metadataMode)
 
     MonoVodSidePanel(
-        title = series.name,
+        title = TitleNormalizer.cleanTitle(series.canonicalTitle, series.name).ifBlank { series.name },
         menu = ContentMenu.SERIES,
         actions = actions,
         disabled = setOfNotNull(

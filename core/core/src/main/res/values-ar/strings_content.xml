@@ -391,7 +391,7 @@
     <string name="content_sort_provider_order">ترتيب المزوّد</string>
     <string name="content_sort_provider_order_hint">الترتيب الذي تستخدمه قائمة التشغيل</string>
     <string name="content_sort_highest_rated">الأعلى تقييمًا</string>
-    <string name="content_sort_highest_rated_hint">الأعلى تقييمًا أولًا، والعناصر بلا تقييم أخيرًا</string>
+    <string name="content_sort_highest_rated_hint">الأعلى تقييمًا أولًا، وتُستبعد العناصر قليلة التصويت</string>
     <string name="content_sort_rating_hint">الأعلى أولًا</string>
     <string name="content_sort_date_added_hint">الأحدث أولًا</string>
     <string name="content_menu_group_library">المكتبة</string>

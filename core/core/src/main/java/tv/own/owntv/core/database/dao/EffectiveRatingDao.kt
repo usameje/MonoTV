@@ -107,26 +107,7 @@ interface EffectiveRatingDao {
 
     /** Highest rated among the titles with enough votes to be ranked (see `RankingVotes`). */
     @Query(
-        "SELECT * FROM movies m WHERE m.sourceId IN (:sourceIds) AND m.effective_rating_x10 IS NOT NULL AND (" +
-            "(m.rating_source = 'IMDB' AND (SELECT r.votes FROM imdb_ratings r WHERE r.imdbId = COALESCE(" +
-            "(SELECT x.imdbId FROM media_external_ids x WHERE x.sourceId = m.sourceId AND x.contentType = 'MOVIE' " +
-            "AND x.streamId = COALESCE(NULLIF(m.remoteId, ''), 'movie:' || m.sourceId || ':' || COALESCE(m.remoteId, m.name)) LIMIT 1), " +
-            "(SELECT CAST(SUBSTR(c.imdbId, 3) AS INTEGER) FROM metadata_cache c WHERE c.type = 'movie' AND c.tmdbId = COALESCE(" +
-            "(SELECT x.tmdbId FROM media_external_ids x WHERE x.sourceId = m.sourceId AND x.contentType = 'MOVIE' " +
-            "AND x.streamId = COALESCE(NULLIF(m.remoteId, ''), 'movie:' || m.sourceId || ':' || COALESCE(m.remoteId, m.name)) LIMIT 1), " +
-            "(SELECT mm.tmdbId FROM metadata_match mm WHERE mm.localKey IN " +
-            "('movie:' || m.sourceId || ':' || COALESCE(m.remoteId, m.name), " +
-            "'movie:' || m.sourceId || ':' || COALESCE(m.remoteId, m.name) || ':kids') " +
-            "AND mm.tmdbId IS NOT NULL ORDER BY mm.updatedAt DESC LIMIT 1), m.providerTmdbId) " +
-            "ORDER BY c.updatedAt DESC LIMIT 1))) >= :minImdbVotes) " +
-            "OR (m.rating_source = 'TMDB' AND (SELECT c.voteCount FROM metadata_cache c WHERE c.type = 'movie' AND c.tmdbId = COALESCE(" +
-            "(SELECT x.tmdbId FROM media_external_ids x WHERE x.sourceId = m.sourceId AND x.contentType = 'MOVIE' " +
-            "AND x.streamId = COALESCE(NULLIF(m.remoteId, ''), 'movie:' || m.sourceId || ':' || COALESCE(m.remoteId, m.name)) LIMIT 1), " +
-            "(SELECT mm.tmdbId FROM metadata_match mm WHERE mm.localKey IN " +
-            "('movie:' || m.sourceId || ':' || COALESCE(m.remoteId, m.name), " +
-            "'movie:' || m.sourceId || ':' || COALESCE(m.remoteId, m.name) || ':kids') " +
-            "AND mm.tmdbId IS NOT NULL ORDER BY mm.updatedAt DESC LIMIT 1), m.providerTmdbId) " +
-            "AND c.voteCount IS NOT NULL ORDER BY c.updatedAt DESC LIMIT 1) >= :minTmdbVotes)) " +
+        "SELECT * FROM movies m WHERE m.sourceId IN (:sourceIds) AND " + MOVIE_RANKED_PREDICATE + " " +
             "ORDER BY " + EFFECTIVE_RATING_ORDER_BY + " LIMIT :limit",
     )
     suspend fun topRankedMovies(
@@ -138,26 +119,7 @@ interface EffectiveRatingDao {
 
     /** Highest rated among the titles with enough votes to be ranked (see `RankingVotes`). */
     @Query(
-        "SELECT * FROM series s WHERE s.sourceId IN (:sourceIds) AND s.effective_rating_x10 IS NOT NULL AND (" +
-            "(s.rating_source = 'IMDB' AND (SELECT r.votes FROM imdb_ratings r WHERE r.imdbId = COALESCE(" +
-            "(SELECT x.imdbId FROM media_external_ids x WHERE x.sourceId = s.sourceId AND x.contentType = 'SERIES' " +
-            "AND x.streamId = COALESCE(NULLIF(s.remoteId, ''), 'tv:' || s.sourceId || ':' || COALESCE(s.remoteId, s.name)) LIMIT 1), " +
-            "(SELECT CAST(SUBSTR(c.imdbId, 3) AS INTEGER) FROM metadata_cache c WHERE c.type = 'tv' AND c.tmdbId = COALESCE(" +
-            "(SELECT x.tmdbId FROM media_external_ids x WHERE x.sourceId = s.sourceId AND x.contentType = 'SERIES' " +
-            "AND x.streamId = COALESCE(NULLIF(s.remoteId, ''), 'tv:' || s.sourceId || ':' || COALESCE(s.remoteId, s.name)) LIMIT 1), " +
-            "(SELECT mm.tmdbId FROM metadata_match mm WHERE mm.localKey IN " +
-            "('tv:' || s.sourceId || ':' || COALESCE(s.remoteId, s.name), " +
-            "'tv:' || s.sourceId || ':' || COALESCE(s.remoteId, s.name) || ':kids') " +
-            "AND mm.tmdbId IS NOT NULL ORDER BY mm.updatedAt DESC LIMIT 1), s.providerTmdbId) " +
-            "ORDER BY c.updatedAt DESC LIMIT 1))) >= :minImdbVotes) " +
-            "OR (s.rating_source = 'TMDB' AND (SELECT c.voteCount FROM metadata_cache c WHERE c.type = 'tv' AND c.tmdbId = COALESCE(" +
-            "(SELECT x.tmdbId FROM media_external_ids x WHERE x.sourceId = s.sourceId AND x.contentType = 'SERIES' " +
-            "AND x.streamId = COALESCE(NULLIF(s.remoteId, ''), 'tv:' || s.sourceId || ':' || COALESCE(s.remoteId, s.name)) LIMIT 1), " +
-            "(SELECT mm.tmdbId FROM metadata_match mm WHERE mm.localKey IN " +
-            "('tv:' || s.sourceId || ':' || COALESCE(s.remoteId, s.name), " +
-            "'tv:' || s.sourceId || ':' || COALESCE(s.remoteId, s.name) || ':kids') " +
-            "AND mm.tmdbId IS NOT NULL ORDER BY mm.updatedAt DESC LIMIT 1), s.providerTmdbId) " +
-            "AND c.voteCount IS NOT NULL ORDER BY c.updatedAt DESC LIMIT 1) >= :minTmdbVotes)) " +
+        "SELECT * FROM series s WHERE s.sourceId IN (:sourceIds) AND " + SERIES_RANKED_PREDICATE + " " +
             "ORDER BY " + EFFECTIVE_RATING_ORDER_BY + " LIMIT :limit",
     )
     suspend fun topRankedSeries(
@@ -300,60 +262,6 @@ interface EffectiveRatingDao {
         profileId: Long,
         sourceIds: List<Long>,
         minimum: Int,
-        searchKey: String,
-    ): PagingSource<Int, SeriesEntity>
-
-    @Query(
-        "SELECT * FROM movies WHERE sourceId IN (:sourceIds) " +
-            "AND (:searchKey = '' OR nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY " + EFFECTIVE_RATING_ORDER_BY,
-    )
-    fun pagingMoviesByRating(sourceIds: List<Long>, searchKey: String): PagingSource<Int, MovieEntity>
-
-    @Query(
-        "SELECT * FROM movies WHERE categoryId = :categoryId " +
-            "AND (:searchKey = '' OR nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY " + EFFECTIVE_RATING_ORDER_BY,
-    )
-    fun pagingMoviesInCategoryByRating(categoryId: Long, searchKey: String): PagingSource<Int, MovieEntity>
-
-    @Query(
-        "SELECT m.* FROM movies m INNER JOIN custom_category_members c ON c.itemId = m.id " +
-            "AND c.profileId = :profileId AND c.mediaType = 'MOVIE' AND c.contextKey = :contextKey " +
-            "WHERE m.sourceId IN (:sourceIds) AND (:searchKey = '' OR m.nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY " + MOVIE_EFFECTIVE_RATING_ORDER_BY,
-    )
-    fun pagingCustomMoviesByRating(
-        profileId: Long,
-        contextKey: String,
-        sourceIds: List<Long>,
-        searchKey: String,
-    ): PagingSource<Int, MovieEntity>
-
-    @Query(
-        "SELECT * FROM series WHERE sourceId IN (:sourceIds) " +
-            "AND (:searchKey = '' OR nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY " + EFFECTIVE_RATING_ORDER_BY,
-    )
-    fun pagingSeriesByRating(sourceIds: List<Long>, searchKey: String): PagingSource<Int, SeriesEntity>
-
-    @Query(
-        "SELECT * FROM series WHERE categoryId = :categoryId " +
-            "AND (:searchKey = '' OR nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY " + EFFECTIVE_RATING_ORDER_BY,
-    )
-    fun pagingSeriesInCategoryByRating(categoryId: Long, searchKey: String): PagingSource<Int, SeriesEntity>
-
-    @Query(
-        "SELECT s.* FROM series s INNER JOIN custom_category_members c ON c.itemId = s.id " +
-            "AND c.profileId = :profileId AND c.mediaType = 'SERIES' AND c.contextKey = :contextKey " +
-            "WHERE s.sourceId IN (:sourceIds) AND (:searchKey = '' OR s.nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY " + SERIES_EFFECTIVE_RATING_ORDER_BY,
-    )
-    fun pagingCustomSeriesByRating(
-        profileId: Long,
-        contextKey: String,
-        sourceIds: List<Long>,
         searchKey: String,
     ): PagingSource<Int, SeriesEntity>
 }

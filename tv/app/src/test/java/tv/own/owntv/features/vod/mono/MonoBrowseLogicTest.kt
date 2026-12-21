@@ -2,9 +2,12 @@ package tv.own.owntv.features.vod.mono
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
+import tv.own.owntv.features.live.LiveRailItem
+import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.components.RatingSource
 
@@ -13,28 +16,70 @@ class MonoBrowseLogicTest {
 
     @Test
     fun `See all borrows the row's sort and leaves the saved one alone`() {
-        val nav = MonoBrowseNav()
-        nav.open(LiveKey.All, HUB_ROW_TOP_RATED, "__see_all__")
-        assertEquals(SortMode.RATING, effectiveSort(SortMode.ALPHA, nav.grid().temporarySort))
-        nav.close()
-        nav.open(LiveKey.All, HUB_ROW_RECENT, "__see_all__")
-        assertEquals(SortMode.DATE_ADDED, effectiveSort(SortMode.ALPHA, nav.grid().temporarySort))
-        nav.close()
-        nav.open(LiveKey.All, HUB_ROW_CATEGORIES, "All")
-        assertEquals(SortMode.ALPHA, effectiveSort(SortMode.ALPHA, nav.grid().temporarySort))
+        // The view model holds the one borrowed sort; the grid level only names the row it came from.
+        assertEquals(SortMode.RATING, effectiveSort(SortMode.ALPHA, seeAllSort(HUB_ROW_TOP_RATED)))
+        assertEquals(SortMode.DATE_ADDED, effectiveSort(SortMode.ALPHA, seeAllSort(HUB_ROW_RECENT)))
+        assertEquals(SortMode.ALPHA, effectiveSort(SortMode.ALPHA, seeAllSort(HUB_ROW_CATEGORIES)))
+        // My List's See all and a category chip keep the saved sort.
+        assertNull(seeAllSort(HUB_ROW_MY_LIST))
+        assertNull(seeAllSort(null))
     }
 
     @Test
-    fun `picking a sort or another category ends the borrowed sort`() {
+    fun `another category in the grid keeps the grid and moves its key`() {
         val nav = MonoBrowseNav()
         nav.open(LiveKey.All, HUB_ROW_TOP_RATED, "__see_all__")
-        nav.dropTemporarySort()
-        assertNull(nav.grid().temporarySort)
-
-        nav.open(LiveKey.All, HUB_ROW_RECENT, "__see_all__")
         nav.moveTo(LiveKey.Folder(7))
         assertEquals(LiveKey.Folder(7), nav.grid().key)
-        assertNull(nav.grid().temporarySort)
+        // Back still lands on the card the grid was opened from.
+        nav.close()
+        assertEquals(MonoVodRestore.Hub(HUB_ROW_TOP_RATED, "__see_all__"), nav.restore.value)
+    }
+
+    @Test
+    fun `My List See all opens the Favorites grid and Back returns to that card`() {
+        val nav = MonoBrowseNav()
+        nav.open(LiveKey.Favorites, HUB_ROW_MY_LIST, "__see_all__")
+        assertEquals(LiveKey.Favorites, nav.grid().key)
+        nav.close()
+        assertEquals(MonoBrowseLevel.Hub, nav.level.value)
+        assertEquals(MonoVodRestore.Hub(HUB_ROW_MY_LIST, "__see_all__"), nav.restore.value)
+    }
+
+    private fun rail(vararg keys: LiveKey) = keys.map { LiveRailItem(it) }
+
+    @Test
+    fun `the strip lists All and the first folders, never Favorites or History`() {
+        val rail = rail(LiveKey.All, LiveKey.Favorites, LiveKey.History, LiveKey.Folder(1), LiveKey.Folder(2))
+        assertEquals(listOf(LiveKey.All, LiveKey.Folder(1), LiveKey.Folder(2)), quickCategories(rail).map { it.key })
+        val many = rail(LiveKey.All) + (1L..20L).map { LiveRailItem(LiveKey.Folder(it)) }
+        assertEquals(1 + 12, quickCategories(many).size)
+        assertTrue(quickCategories(listOf(LiveRailItem(LiveKey.Folder(3), sealed = true))).isEmpty())
+    }
+
+    @Test
+    fun `the picker drops Favorites and History but keeps custom categories`() {
+        val rail = rail(LiveKey.All, LiveKey.Favorites, LiveKey.History, LiveKey.Custom("c"), LiveKey.Folder(1))
+        assertEquals(listOf(LiveKey.All, LiveKey.Custom("c"), LiveKey.Folder(1)), monoPickerItems(rail).map { it.key })
+    }
+
+    @Test
+    fun `My List sits right after Continue watching and only when it has titles`() {
+        fun ui(cont: List<Int>, fav: List<Int>) = MonoHubUi<Int>(
+            allLabelRes = 0, allCount = 0, heroSlides = emptyList(), heroTrailerKeys = emptyList(), trailerAllowed = false,
+            continueItems = cont, favoriteItems = fav, topRatedItems = listOf(1), recentItems = listOf(1),
+            railItems = emptyList(), categoryCounts = emptyMap(), categoryPreviews = emptyMap(),
+            continueProgress = emptyMap(), restoreRowKey = null, restoreCardKey = null,
+        )
+        assertEquals(
+            listOf(HUB_ROW_CONTINUE, HUB_ROW_MY_LIST, HUB_ROW_CATEGORIES, HUB_ROW_TOP_RATED, HUB_ROW_RECENT),
+            hubRowKeys(ui(listOf(1), listOf(1)), emptyList()),
+        )
+        assertEquals(
+            listOf(HUB_ROW_CATEGORIES, HUB_ROW_TOP_RATED, HUB_ROW_RECENT),
+            hubRowKeys(ui(emptyList(), emptyList()), emptyList()),
+        )
+        assertEquals(HUB_ROW_MY_LIST, hubRowKeys(ui(emptyList(), listOf(1)), emptyList()).first())
     }
 
     @Test
@@ -69,5 +114,71 @@ class MonoBrowseLogicTest {
         }
         assertEquals(RatingFilterOption.ALL, RatingFilterOption.fromMinimum(null))
         assertEquals(RatingFilterOption.ALL, RatingFilterOption.fromMinimum(42))
+    }
+
+    @Test
+    fun `visible indices past a shrunken list are skipped instead of peeked`() {
+        // Favorites/History: the grid still reports the old layout (indices 0..6) but only 2 items are loaded.
+        val items = listOf("a", "b")
+        val peeked = mutableListOf<Int>()
+        val result = visibleLoadedItems((0..6).toList(), items.size) { peeked += it; items[it] }
+        assertEquals(listOf("a", "b"), result)
+        assertEquals(listOf(0, 1), peeked)
+    }
+
+    @Test
+    fun `visible items skip placeholders and an empty list`() {
+        assertEquals(listOf("a", "c"), visibleLoadedItems(listOf(0, 1, 2), 3) { listOf("a", null, "c")[it] })
+        assertEquals(emptyList<String>(), visibleLoadedItems(listOf(0, 1), 0) { error("must not peek") })
+        assertEquals(emptyList<String>(), visibleLoadedItems(listOf(-1), 3) { error("must not peek") })
+    }
+
+    @Test
+    fun `every sort row has its own icon and a hint line`() {
+        assertEquals(setOf(SortMode.DATE_ADDED, SortMode.RATING, SortMode.ALPHA, SortMode.PLAYLIST), SortChoices.map { it.mode }.toSet())
+        assertEquals(SortChoices.size, SortChoices.map { it.icon }.toSet().size)
+        assertEquals(SortChoices.size, SortChoices.map { it.hint }.toSet().size)
+        // Not the category picker's list mark, nor the entry point's funnel.
+        assertTrue(SortChoices.none { it.icon == OwnTVIcon.LIST || it.icon == OwnTVIcon.FILTER })
+    }
+
+    @Test
+    fun `the grid fills the width with the column count closest to the hub card`() {
+        // 1067dp TV minus 48dp either side: 971dp; hub cards are 112dp, 16dp apart.
+        val tv = gridFit(971f, 112f, 16f)
+        assertEquals(8, tv.columns)
+        // Edge to edge: no strip left on the end side.
+        assertEquals(971f, tv.columns * tv.cardWidth + (tv.columns - 1) * 16f, 0.01f)
+        assertTrue(kotlin.math.abs(tv.cardWidth - 112f) < 112f * 0.05f)
+        assertEquals(tv.cardWidth * 1.5f, tv.cardHeight, 0.01f)
+        assertEquals(1, gridFit(50f, 112f, 16f).columns)
+        assertEquals(2, gridFit(240f, 112f, 16f).columns)
+    }
+
+    @Test
+    fun `Down from a pill picks the column under its centre`() {
+        // 5 columns of 100px cards, 20px apart, 50px from the grid's start edge: centres 100, 220, 340, 460, 580.
+        fun col(x: Float, rtl: Boolean = false) = gridColumnUnder(x, 0f, 680f, 50f, 100f, 20f, 5, rtl)
+        assertEquals(0, col(10f))
+        assertEquals(0, col(150f))
+        assertEquals(1, col(170f))
+        assertEquals(3, col(470f))
+        assertEquals(4, col(2000f))
+        // RTL: the first column is on the right (centre 580 from the right edge is x = 100).
+        assertEquals(4, col(100f, rtl = true))
+        assertEquals(0, col(580f, rtl = true))
+        // A grid offset in the window.
+        assertEquals(1, gridColumnUnder(320f, 100f, 680f, 50f, 100f, 20f, 5, false))
+        assertEquals(0, gridColumnUnder(320f, 100f, 680f, 50f, 100f, 20f, 1, false))
+    }
+
+    @Test
+    fun `Down from a pill lands in the first row on screen`() {
+        assertEquals(3, cardBelowIndex(firstVisibleIndex = 0, column = 3, columns = 5, itemCount = 100))
+        // Scrolled: the first visible index can sit mid-row; the row starts at its column 0.
+        assertEquals(23, cardBelowIndex(firstVisibleIndex = 22, column = 3, columns = 5, itemCount = 100))
+        // A short last row: the last card.
+        assertEquals(2, cardBelowIndex(firstVisibleIndex = 0, column = 4, columns = 5, itemCount = 3))
+        assertNull(cardBelowIndex(firstVisibleIndex = 0, column = 1, columns = 5, itemCount = 0))
     }
 }

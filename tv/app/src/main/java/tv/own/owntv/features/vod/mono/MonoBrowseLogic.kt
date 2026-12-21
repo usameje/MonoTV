@@ -1,5 +1,7 @@
 package tv.own.owntv.features.vod.mono
 
+import kotlin.math.max
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -7,9 +9,68 @@ import kotlinx.coroutines.flow.update
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.metadata.EffectiveRatingSource
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
+import tv.own.owntv.ui.components.mono.CardSizes
+import tv.own.owntv.ui.components.mono.HeroLines
 import tv.own.owntv.ui.shared.components.RatingSource
+import tv.own.owntv.ui.shared.theme.MonoSpacing
 
-/** The sort the grid runs with: a "See all" visit borrows one without saving it. */
+/**
+ * The loaded items behind the grid's visible indices. The grid's last layout can outlive the list it was
+ * measured for (leaving Favorites by unfavouriting a title shrinks it), so indices at or past [itemCount] are dropped
+ * instead of peeked, which would throw `IndexOutOfBoundsException`.
+ */
+internal fun <T : Any> visibleLoadedItems(indices: List<Int>, itemCount: Int, peek: (Int) -> T?): List<T> =
+    indices.filter { it in 0 until itemCount }.mapNotNull(peek)
+
+/** The grid's columns and its card size, in dp. */
+internal data class GridFit(val columns: Int, val cardWidth: Float) {
+    /** The hub card's 2:3 shape. */
+    val cardHeight: Float get() = cardWidth * CardSizes.homePosterHeight.value / CardSizes.homePosterWidth.value
+}
+
+/**
+ * Cards that fill [available] (the width inside the start and end padding) edge to edge, [gap] apart:
+ * the column count whose card comes closest to the hub's [hubCard] width, then the card width
+ * (available − gaps) / columns, so no strip is left on the end side.
+ */
+internal fun gridFit(available: Float, hubCard: Float, gap: Float): GridFit {
+    val columns = ((available + gap) / (hubCard + gap)).roundToInt().coerceAtLeast(1)
+    return GridFit(columns, (available - gap * (columns - 1)) / columns)
+}
+
+/**
+ * The grid column whose card centre is nearest [x] (a pill's centre), all in window pixels. The grid spans
+ * [gridLeft] to [gridLeft] + [gridWidth], its [cardWidth] cards start [startPad] from its start edge, [gap] apart;
+ * in RTL the first column is on the right.
+ */
+internal fun gridColumnUnder(x: Float, gridLeft: Float, gridWidth: Float, startPad: Float, cardWidth: Float, gap: Float, columns: Int, rtl: Boolean): Int {
+    if (columns <= 1) return 0
+    val fromStart = if (rtl) gridLeft + gridWidth - x else x - gridLeft
+    val column = ((fromStart - startPad - cardWidth / 2f) / (cardWidth + gap)).roundToInt()
+    return column.coerceIn(0, columns - 1)
+}
+
+/** The card in [column] of the first grid row on screen (the last card when that row is short), or null with no cards. */
+internal fun cardBelowIndex(firstVisibleIndex: Int, column: Int, columns: Int, itemCount: Int): Int? {
+    if (itemCount <= 0 || columns <= 0) return null
+    val rowStart = firstVisibleIndex.coerceAtLeast(0) / columns * columns
+    return (rowStart + column).coerceAtMost(itemCount - 1)
+}
+
+/**
+ * What Level 2 puts under the hero text, in dp: the one pill row (as tall as its tallest pill, the
+ * category pill with its count badge: a meta line with [MonoSpacing.xs] above and below, in [MonoSpacing.sm]
+ * padding), [MonoSpacing.xl] to the cards, one row of [cardHeight] cards with the focused one's growth under
+ * it, and [MonoSpacing.sm] to the screen's edge.
+ */
+internal fun gridBelowHeroDp(lines: HeroLines, cardHeight: Float): Float {
+    val spacing = MonoSpacing()
+    val pills = max(lines.button, lines.meta + 2 * spacing.xs.value) + 2 * spacing.sm.value
+    val card = cardHeight * (1 + (CardSizes.FOCUS_SCALE - 1) / 2)
+    return pills + spacing.xl.value + card + spacing.sm.value
+}
+
+/** The sort the grid runs with: a "See all" visit borrows one without saving it (the view model holds the borrowed one). */
 internal fun effectiveSort(saved: SortMode, temporary: SortMode?): SortMode = temporary ?: saved
 
 /** The borrowed sort of the hub row whose "See all" was opened; null keeps the saved one. */
@@ -58,18 +119,13 @@ internal class MonoBrowseNav {
 
     fun open(key: LiveKey, rowKey: String, cardKey: Any) {
         _restore.value = MonoVodRestore.Hub(rowKey, cardKey)
-        _level.value = MonoBrowseLevel.Grid(key, rowKey, cardKey, seeAllSort(rowKey).takeIf { key == LiveKey.All })
+        _level.value = MonoBrowseLevel.Grid(key, rowKey, cardKey)
     }
 
-    /** Another category picked inside the grid; the borrowed sort ends with the "See all" list. */
+    /** Another category picked inside the grid. */
     fun moveTo(key: LiveKey) {
         _restore.value = null
-        _level.update { if (it is MonoBrowseLevel.Grid) it.copy(key = key, temporarySort = null) else it }
-    }
-
-    /** The user chose a sort or a filter: it replaces the borrowed one. */
-    fun dropTemporarySort() {
-        _level.update { if (it is MonoBrowseLevel.Grid) it.copy(temporarySort = null) else it }
+        _level.update { if (it is MonoBrowseLevel.Grid) it.copy(key = key) else it }
     }
 
     fun close() {

@@ -372,4 +372,6 @@
     <plurals name="files_add_selected">
         <item quantity="other">添加 <xliff:g id="count">%1$d</xliff:g> 个文件夹</item>
     </plurals>
+    <string name="content_sort_highest_rated">评分最高</string>
+    <string name="content_sort_highest_rated_hint">评分最高的在前；投票数较少的影片将被排除</string>
 </resources>

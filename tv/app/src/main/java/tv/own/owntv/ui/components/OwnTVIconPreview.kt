@@ -17,7 +17,7 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 /** The icons the top bar and the hero use, side by side at the bar's 24dp and the hero's 18dp. */
 private val PreviewIcons = listOf(
     OwnTVIcon.SEARCH, OwnTVIcon.PERSON, OwnTVIcon.WEATHER, OwnTVIcon.PLAY, OwnTVIcon.INFO, OwnTVIcon.LANGUAGE,
-    OwnTVIcon.BACKSPACE, OwnTVIcon.CLEAR,
+    OwnTVIcon.BACKSPACE, OwnTVIcon.CLEAR, OwnTVIcon.LIST, OwnTVIcon.FILTER, OwnTVIcon.FAVORITE, OwnTVIcon.HISTORY,
 )
 
 @Composable

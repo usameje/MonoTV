@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.Flow
 import tv.own.owntv.core.database.dao.CustomCategoryDao
 import tv.own.owntv.core.database.dao.MovieDao
 import tv.own.owntv.core.database.dao.SeriesDao
+import tv.own.owntv.core.database.dao.rankedPaging
+import tv.own.owntv.core.database.dao.rankedPagingInCategory
 import tv.own.owntv.core.database.entity.ContentOrderEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
@@ -19,6 +21,8 @@ import tv.own.owntv.core.settings.SettingsRepository
  * Movies and Series select from the same rail model Live TV uses ([LiveKey]), so one selection type
  * covers all three sections. Catch-up is the exception and degrades to All: channels keep archives,
  * films do not.
+ *
+ * Sort by rating ("Highest rated") lists only titles with enough votes to rank, in every scope (see `RankingVotes`).
  *
  * [contextKey] is the folder's stable customization key and [hasManualOrder] says whether that folder
  * actually carries manual-order rows — without one, the plain indexed query has the identical
@@ -42,7 +46,7 @@ fun moviePagingSource(
     return if (query.isBlank()) {
         when (key) {
             LiveKey.All, LiveKey.Catchup -> when {
-                rating -> movieDao.pagingAllRating(ids)
+                rating -> movieDao.rankedPaging(ids)
                 dateAdded -> movieDao.pagingAllDateAdded(ids)
                 playlist -> movieDao.pagingAllOriginal(ids)
                 else -> movieDao.pagingAll(ids)
@@ -54,7 +58,7 @@ fun moviePagingSource(
             is LiveKey.Folder -> {
                 val ctxKey = contextKey(key.id).orEmpty()
                 when {
-                    rating -> movieDao.pagingByCategoryRating(key.id)
+                    rating -> movieDao.rankedPagingInCategory(key.id)
                     dateAdded -> movieDao.pagingByCategoryDateAdded(key.id)
                     !hasManualOrder(ctxKey) -> if (playlist) movieDao.pagingByCategory(key.id) else movieDao.pagingByCategoryAlpha(key.id)
                     else -> movieDao.pagingByCategoryManual(key.id, profileId, ctxKey, alpha = !playlist)
@@ -94,7 +98,7 @@ fun seriesPagingSource(
     return if (query.isBlank()) {
         when (key) {
             LiveKey.All, LiveKey.Catchup -> when {
-                rating -> seriesDao.pagingAllRating(ids)
+                rating -> seriesDao.rankedPaging(ids)
                 dateAdded -> seriesDao.pagingAllDateAdded(ids)
                 playlist -> seriesDao.pagingAllOriginal(ids)
                 else -> seriesDao.pagingAll(ids)
@@ -106,7 +110,7 @@ fun seriesPagingSource(
             is LiveKey.Folder -> {
                 val ctxKey = contextKey(key.id).orEmpty()
                 when {
-                    rating -> seriesDao.pagingByCategoryRating(key.id)
+                    rating -> seriesDao.rankedPagingInCategory(key.id)
                     dateAdded -> seriesDao.pagingByCategoryDateAdded(key.id)
                     !hasManualOrder(ctxKey) -> if (playlist) seriesDao.pagingByCategory(key.id) else seriesDao.pagingByCategoryAlpha(key.id)
                     else -> seriesDao.pagingByCategoryManual(key.id, profileId, ctxKey, alpha = !playlist)

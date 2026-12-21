@@ -56,6 +56,10 @@ enum class OwnTVIcon {
     MIC,
     // The Search keyboard's Delete and Clear keys (the arrow BACK and the Stage CLOSE stay as they were).
     BACKSPACE, CLEAR,
+    // Filter & sort: a funnel. SORT stays for plain ordering.
+    FILTER,
+    // The sort menu's own marks: A to Z, and the order the playlist came in (numbered rows).
+    SORT_AZ, SORT_PROVIDER,
 }
 
 /**
@@ -75,6 +79,18 @@ internal val TvGlyphPaths: Map<OwnTVIcon, String> = mapOf(
     OwnTVIcon.BACKSPACE to "M9 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9L3.6 12.7Q3 12 3.6 11.3ZM12.5 10l4 4M16.5 10l-4 4",
     // A cross 14 units across (3 to 21 for round marks, 5 to 19 for a diagonal one to look as big).
     OwnTVIcon.CLEAR to "M5 5l14 14M19 5L5 19",
+    // The category list: three bullets and three lines, 3 to 21 across.
+    OwnTVIcon.LIST to "M10 6h11M10 12h11M10 18h11M4 6h.01M4 12h.01M4 18h.01",
+    // A funnel: 16-unit rim with rounded corners, a stem 4 units wide, ink 4 to 20.
+    OwnTVIcon.FILTER to "M5.5 4H18.5Q20 4 20 5.5Q20 6.4 19.4 7L14 12.8V19Q14 20 13 20H11Q10 20 10 19V12.8L4.6 7Q4 6.4 4 5.5Q4 4 5.5 4Z",
+    // A to Z: an A (apex 7.5, feet 4 and 11, bar at 15) beside a down arrow, ink 3 to 21.
+    OwnTVIcon.SORT_AZ to "M3.5 17.5L7.5 6.5L11.5 17.5M5 13.5H10M17.5 5V19M14.5 16L17.5 19L20.5 16",
+    // Three rows read top to bottom, each led by a small box (LIST uses dots): the playlist's own order.
+    OwnTVIcon.SORT_PROVIDER to "M4 5h3.2v3.2H4zM4 10.4h3.2v3.2H4zM4 15.8h3.2V19H4zM10.5 6.6H21M10.5 12H21M10.5 17.4H21",
+    // A heart of two 4.2-unit lobes meeting in a rounded tip; also the solid mark when filled.
+    OwnTVIcon.FAVORITE to "M12 20Q4 15.5 4 9A4.2 4.2 0 0 1 12 7.3A4.2 4.2 0 0 1 20 9Q20 15.5 12 20Z",
+    // Circle r8.5 open at the upper left, an arrowhead with a rounded corner, and clock hands.
+    OwnTVIcon.HISTORY to "M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5M3.5 3.8v4.7H8.2M12 7.8V12l3.2 2",
     OwnTVIcon.LANGUAGE to "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM3 12h18M12 3c2.2 2.5 3.4 5.5 3.4 9s-1.2 6.5-3.4 9c-2.2-2.5-3.4-5.5-3.4-9S9.8 5.5 12 3z",
 )
 

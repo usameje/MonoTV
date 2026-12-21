@@ -3,6 +3,7 @@ package tv.own.owntv.ui.shared.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
@@ -124,6 +125,21 @@ fun MonoRatingBadge(
             maxLines = 1,
             textDirection = TextDirection.Content,
         )
+    }
+}
+
+/**
+ * The badge's score ring on its own, for a list row: the arc filled to [rating] / 10 in the colour of its
+ * band, on a track in [tint]. No rating draws the empty ring, in [tint] only. [colored] false (a focused
+ * light row) keeps the band but in the shade made for the focus fill, so it stays readable there.
+ */
+@Composable
+fun MonoRatingRing(rating: Double?, tint: Color, modifier: Modifier = Modifier, diameter: Dp = 18.dp, colored: Boolean = true) {
+    val valid = validRatingOrNull(rating)
+    val scale = if (colored) MonoThemeTokens.colors.ratingScale else MonoThemeTokens.colors.ratingScaleOnFocus
+    val tone = if (valid != null) scale.colorOf(ratingBand(valid)) else tint
+    Box(modifier.size(diameter)) {
+        RatingGauge((valid ?: 0.0).toFloat() / 10f, tone, tint.copy(alpha = 0.32f), diameter)
     }
 }
 

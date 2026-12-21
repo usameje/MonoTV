@@ -3,12 +3,12 @@ package tv.own.owntv.features.vod.mono
 import androidx.compose.ui.composed
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -17,7 +17,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -27,9 +27,11 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
@@ -40,10 +42,11 @@ import tv.own.owntv.core.i18n.horizontalDirection
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.mono.EmptyState
-import tv.own.owntv.ui.components.mono.PosterCard
-import tv.own.owntv.ui.components.mono.PosterSkeleton
+import tv.own.owntv.ui.components.mono.HomePosterSkeleton
+import tv.own.owntv.ui.components.mono.restoreFocusWhenPlaced
 import tv.own.owntv.ui.shared.components.RatingFilterEmptyState
 import tv.own.owntv.ui.shared.components.RatingFilterOption
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /**
  * Paged `LazyVerticalGrid` of `PosterCard`s for Movies & Series browse: stable keys/contentTypes,
@@ -56,21 +59,20 @@ internal fun <T : Any> MonoVodPosterGrid(
     cards: MonoCardTraits<T>,
     actions: MonoGridActions<T>,
     focus: MonoGridFocus,
+    fit: GridFit,
     modifier: Modifier = Modifier,
 ) {
-    val columns = MonoBrowseMetrics.GridColumns
     val items = ui.items
     val isInitialLoading = items.itemCount == 0 && items.loadState.refresh is LoadState.Loading && !ui.sealed
 
-    BoxWithConstraints(modifier.fillMaxSize()) {
-        val (cardW, cardH) = monoBrowsePosterSize(maxWidth, columns)
+    Box(modifier.fillMaxSize()) {
         when {
             ui.sealed -> SealedState(actions, focus)
-            isInitialLoading -> SkeletonGrid(columns)
+            isInitialLoading -> SkeletonGrid(fit)
             items.itemCount == 0 && ui.ratingFilter != RatingFilterOption.ALL && ui.searchQuery.isBlank() ->
                 NoRatingMatchState(ui.series, actions, focus)
             items.itemCount == 0 -> NoItemsState(ui.series, ui.searchQuery, actions, focus)
-            else -> LoadedGrid(ui, cards, actions, focus, cardW, cardH)
+            else -> LoadedGrid(ui, cards, actions, focus, fit)
         }
     }
 }
@@ -102,17 +104,28 @@ private fun <T> SealedState(actions: MonoGridActions<T>, focus: MonoGridFocus) {
     }
 }
 
+/** The hub rows' gaps and padding: cards 16dp apart, 48dp from the start and the end edge. */
 @Composable
-private fun SkeletonGrid(columns: Int) {
+private fun gridPadding(): PaddingValues {
+    val spacing = MonoThemeTokens.spacing
+    // xl from the pill row to the cards (room for the focused card to grow, too); the row gap below the last row.
+    return PaddingValues(start = spacing.tvSafeHorizontal, end = spacing.tvSafeHorizontal, top = spacing.xl, bottom = spacing.rowGap)
+}
+
+@Composable
+private fun SkeletonGrid(fit: GridFit) {
+    val gap = MonoThemeTokens.spacing.lg
     LazyVerticalGrid(
-        columns = GridCells.Fixed(columns),
+        columns = GridCells.Fixed(fit.columns),
         userScrollEnabled = false,
-        horizontalArrangement = Arrangement.spacedBy(MonoBrowseMetrics.GridHorizontalGap),
-        verticalArrangement = Arrangement.spacedBy(MonoBrowseMetrics.GridVerticalGap),
-        contentPadding = PaddingValues(top = 6.dp, bottom = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(gap),
+        verticalArrangement = Arrangement.spacedBy(gap),
+        contentPadding = gridPadding(),
         modifier = Modifier.fillMaxSize(),
     ) {
-        items(columns * 2, contentType = { "mono_vod_skeleton" }) { PosterSkeleton() }
+        items(fit.columns * 2, contentType = { "mono_vod_skeleton" }) {
+            HomePosterSkeleton(width = fit.cardWidth.dp, height = fit.cardHeight.dp)
+        }
     }
 }
 
@@ -149,7 +162,8 @@ private fun <T> NoItemsState(series: Boolean, searchQuery: String, actions: Mono
 }
 
 /** The card focus last sat on, and a requester per index for `CH±` jumps. */
-private class GridCursor {
+private class GridCursor(val fit: GridFit) {
+    val columns get() = fit.columns
     var index by mutableIntStateOf(0)
     var gridFocused by mutableStateOf(false)
     private val requesters = HashMap<Int, FocusRequester>()
@@ -162,21 +176,23 @@ private fun <T : Any> LoadedGrid(
     cards: MonoCardTraits<T>,
     actions: MonoGridActions<T>,
     focus: MonoGridFocus,
-    cardW: Dp,
-    cardH: Dp,
+    fit: GridFit,
 ) {
-    val columns = MonoBrowseMetrics.GridColumns
-    val cursor = remember { GridCursor() }
+    val cursor = remember(fit) { GridCursor(fit) }
     val items = ui.items
+    val gap = MonoThemeTokens.spacing.lg
+    val bounds = remember { GridBounds() }
+    CardUnderPill(ui, focus, cursor, bounds)
     LazyVerticalGrid(
-        columns = GridCells.Fixed(columns),
+        columns = GridCells.Fixed(fit.columns),
         state = ui.gridState,
-        horizontalArrangement = Arrangement.spacedBy(MonoBrowseMetrics.GridHorizontalGap),
-        verticalArrangement = Arrangement.spacedBy(MonoBrowseMetrics.GridVerticalGap),
-        contentPadding = PaddingValues(top = 6.dp, bottom = 18.dp, start = 4.dp, end = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(gap),
+        verticalArrangement = Arrangement.spacedBy(gap),
+        contentPadding = gridPadding(),
         modifier = Modifier
             .fillMaxSize()
             .onFocusChanged { cursor.gridFocused = it.hasFocus }
+            .onGloballyPositioned { bounds.left = it.boundsInWindow().left; bounds.width = it.size.width.toFloat() }
             .channelPaging(ui, cursor),
     ) {
         items(
@@ -186,11 +202,40 @@ private fun <T : Any> LoadedGrid(
         ) { index ->
             val item = items[index]
             if (item == null) {
-                PosterSkeleton()
+                HomePosterSkeleton(width = fit.cardWidth.dp, height = fit.cardHeight.dp)
             } else {
-                GridCard(GridSlot(ui, cards, actions, focus, cursor), item, index, cardW, cardH)
+                GridCard(GridSlot(ui, cards, actions, focus, cursor), item, index)
             }
         }
+    }
+}
+
+/** Where the grid sits in the window, in pixels. */
+private class GridBounds {
+    var left = 0f
+    var width = 0f
+}
+
+/** Down from a pill lands on the card under it, in the first row on screen. */
+@Composable
+private fun <T : Any> CardUnderPill(ui: MonoGridUi<T>, focus: MonoGridFocus, cursor: GridCursor, bounds: GridBounds) {
+    val density = LocalDensity.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val spacing = MonoThemeTokens.spacing
+    val startPad = with(density) { spacing.tvSafeHorizontal.toPx() }
+    val gap = with(density) { spacing.lg.toPx() }
+    val cardWidth = with(density) { cursor.fit.cardWidth.dp.toPx() }
+    val gridState = ui.gridState
+    val items = ui.items
+    DisposableEffect(focus, cursor, rtl, startPad, gap, cardWidth, gridState, items) {
+        focus.cardUnder = under@{ x ->
+            if (bounds.width <= 0f) return@under false
+            val column = gridColumnUnder(x, bounds.left, bounds.width, startPad, cardWidth, gap, cursor.columns, rtl)
+            val target = cardBelowIndex(gridState.firstVisibleItemIndex, column, cursor.columns, items.itemCount)
+                ?: return@under false
+            runCatching { cursor.requesterAt(target).requestFocus() }.getOrDefault(false)
+        }
+        onDispose { focus.cardUnder = null }
     }
 }
 
@@ -204,51 +249,40 @@ private class GridSlot<T : Any>(
 )
 
 @Composable
-private fun <T : Any> GridCard(slot: GridSlot<T>, item: T, index: Int, cardW: Dp, cardH: Dp) {
+private fun <T : Any> GridCard(slot: GridSlot<T>, item: T, index: Int) {
     val ui = slot.ui
     val cards = slot.cards
     val actions = slot.actions
     val focus = slot.focus
     val cursor = slot.cursor
-    val (rating, ratingSource) = cards.rating(item)
     val layoutDirection = LocalLayoutDirection.current
     val isRestore = ui.restoreCardId != null && cards.id(item) == ui.restoreCardId
-    val poster = cards.poster(item)
     var focused by remember { mutableStateOf(false) }
-    MonoArtworkRequest(cards, item, needed = poster == null)
-    Box {
-        PosterCard(
-            title = cards.title(item),
-            image = poster,
-            fallbackImage = cards.posterFallback(item),
-            onImageError = { cards.requestArtwork(item) },
-            year = cards.year(item),
-            rating = rating,
-            ratingSource = ratingSource,
-            showCaption = true,
-            width = cardW,
-            height = cardH,
-            onClick = { actions.onClick(item) },
-            onLongClick = { actions.onLongClick(item) },
-            modifier = Modifier
-                .then(if (index == 0) Modifier.focusRequester(focus.firstItem) else Modifier)
-                .then(if (isRestore) Modifier.focusRequester(focus.restore) else Modifier)
-                .focusRequester(cursor.requesterAt(index))
-                .onFocusChanged {
-                    focused = it.isFocused
-                    if (it.isFocused) {
-                        cursor.index = index
-                        actions.onFocused(item)
-                    }
+    MonoVodPosterCard(
+        cards = cards,
+        item = item,
+        focused = focused,
+        onClick = { actions.onClick(item) },
+        onLongClick = { actions.onLongClick(item) },
+        width = cursor.fit.cardWidth.dp,
+        height = cursor.fit.cardHeight.dp,
+        modifier = Modifier
+            .then(if (index == 0) Modifier.focusRequester(focus.firstItem) else Modifier)
+            .restoreFocusWhenPlaced(isRestore, focus.restore, actions.onConsumedRestore)
+            .focusRequester(cursor.requesterAt(index))
+            .onFocusChanged {
+                focused = it.isFocused
+                if (it.isFocused) {
+                    cursor.index = index
+                    actions.onFocused(item)
                 }
-                .cardKeys(index, layoutDirection, focus) { actions.onLongClick(item) },
-        )
-        MonoHoldHint(focused, cards.claimHint, Modifier.align(Alignment.TopCenter))
-    }
+            }
+            .cardKeys(index, cursor.columns, layoutDirection, focus) { actions.onLongClick(item) },
+    )
 }
 
 private fun <T : Any> Modifier.channelPaging(ui: MonoGridUi<T>, cursor: GridCursor): Modifier = composed {
-    val columns = MonoBrowseMetrics.GridColumns
+    val columns = cursor.columns
     val scope = rememberCoroutineScope()
     chNavPaging(
         enabled = ui.chNavEnabled,
@@ -267,19 +301,20 @@ private fun <T : Any> Modifier.channelPaging(ui: MonoGridUi<T>, cursor: GridCurs
     )
 }
 
-/** Up from the first row and Start from the first column go to the toolbar; Menu opens the options. */
+/** Up from the first row goes to the pill above; Start from the first column to the category pill; Menu opens the options. */
 private fun Modifier.cardKeys(
     index: Int,
+    columns: Int,
     layoutDirection: LayoutDirection,
     focus: MonoGridFocus,
     onMenu: () -> Unit,
 ): Modifier = onPreviewKeyEvent { e ->
     if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-    val columns = MonoBrowseMetrics.GridColumns
-    val leaves = (e.key == Key.DirectionUp && index < columns) ||
-        (e.key.horizontalDirection(layoutDirection) == HorizontalDirection.START && index % columns == 0)
+    val up = e.key == Key.DirectionUp && index < columns
+    val start = e.key.horizontalDirection(layoutDirection) == HorizontalDirection.START && index % columns == 0
     when {
-        leaves -> { focus.toToolbar(); true }
+        up -> { focus.toPillAbove(index, columns); true }
+        start -> { focus.toToolbar(); true }
         e.key == Key.Menu -> { onMenu(); true }
         else -> false
     }

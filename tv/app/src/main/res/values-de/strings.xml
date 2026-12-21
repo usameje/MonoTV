@@ -3,4 +3,13 @@
     <string name="details_more_details">Weitere Details</string>
     <string name="hero_watch_now">Jetzt ansehen</string>
     <string name="home_row_trending">Im Trend</string>
+    <string name="rating_filter_minimum_title">Mindestbewertung bei IMDb</string>
+    <string name="rating_filter_minimum_hint">Blendet Titel unter dieser Bewertung aus</string>
+    <string name="rating_filter_all_ratings">Alle Bewertungen</string>
+    <string name="rating_filter_and_up">%1$s und höher</string>
+    <string name="browse_sort_alpha_hint">Alphabetisch, A bis Z</string>
+    <string name="browse_filter_sort">Filtern &amp; sortieren</string>
+    <string name="browse_filter_sort_active">Filtern &amp; sortieren · %1$s+</string>
+    <string name="browse_row_my_list">Meine Liste</string>
+    <string name="browse_more_options">Weitere Optionen</string>
 </resources>

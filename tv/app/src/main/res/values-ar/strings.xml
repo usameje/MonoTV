@@ -50,10 +50,17 @@
     <string name="browse_row_top_rated">الأعلى تقييماً</string>
     <string name="browse_all_categories">جميع التصنيفات</string>
     <string name="browse_filter_sort">التصفية والترتيب</string>
+    <string name="browse_filter_sort_active">التصفية والترتيب · %1$s+</string>
+    <string name="browse_row_my_list">قائمتي</string>
+    <string name="browse_sort_alpha_hint">أبجديًا، من أ إلى ي</string>
     <string name="browse_filter_label">التصفية:</string>
     <string name="browse_sort_label">الترتيب: %1$s</string>
     <string name="browse_more_options">خيارات أخرى</string>
     <string name="browse_hold_ok_hint">اضغط OK مطولاً لمزيد من الخيارات</string>
     <string name="browse_see_all_count">عرض الكل (%1$s)</string>
     <string name="browse_filter_categories_hint">تصفية التصنيفات…</string>
+    <string name="rating_filter_minimum_title">الحد الأدنى لتقييم IMDb</string>
+    <string name="rating_filter_minimum_hint">يخفي الأعمال الأقل من هذا التقييم</string>
+    <string name="rating_filter_all_ratings">كل التقييمات</string>
+    <string name="rating_filter_and_up">%1$s وأكثر</string>
 </resources>

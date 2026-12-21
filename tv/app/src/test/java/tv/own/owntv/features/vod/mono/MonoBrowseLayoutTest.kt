@@ -1,28 +1,10 @@
 package tv.own.owntv.features.vod.mono
 
-import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MonoBrowseLayoutTest {
-
-    @Test
-    fun posterSizePreservesTwoToThreeAspectRatioAndBounds() {
-        // 650dp / 6 columns would be ~101.3dp, under the 104dp floor, so the clamp wins.
-        val (w, h) = monoBrowsePosterSize(availableWidth = 650.dp, columns = 6, gap = 14.dp)
-        assertEquals(104.0f, w.value, 0.2f)
-        assertEquals(w.value * 1.5f, h.value, 0.2f)
-    }
-
-    @Test
-    fun posterSizeClampsOnNarrowAndWideScreens() {
-        val (narrowW, _) = monoBrowsePosterSize(availableWidth = 400.dp, columns = 6, gap = 14.dp)
-        assertEquals(104.dp, narrowW)
-
-        val (wideW, _) = monoBrowsePosterSize(availableWidth = 1200.dp, columns = 6, gap = 14.dp)
-        assertEquals(156.dp, wideW)
-    }
 
     @Test
     fun parseJsonArrayHandlesValidEmptyAndMalformedInput() {

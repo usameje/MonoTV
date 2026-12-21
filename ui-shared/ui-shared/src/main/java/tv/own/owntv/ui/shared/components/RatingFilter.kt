@@ -144,10 +144,10 @@ private fun RatingFilterChoice(
 }
 
 @Composable
-private fun ratingFilterLabel(option: RatingFilterOption): String =
+fun ratingFilterLabel(option: RatingFilterOption): String =
     option.minimumRatingX10?.let {
         stringResource(R.string.rating_filter_minimum, formatRatingThreshold(it))
     } ?: stringResource(R.string.rating_filter_all)
 
-internal fun formatRatingThreshold(ratingX10: Int): String =
+fun formatRatingThreshold(ratingX10: Int): String =
     String.format(Locale.US, "%.1f", ratingX10 / 10.0).westernDigits()

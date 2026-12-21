@@ -66,6 +66,9 @@ class HeroPageState {
     val selectedTab = FocusRequester()
     internal val firstRow = FocusRequester()
 
+    /** The Play button is composed and placed: a focus restore can ask for it. */
+    internal var playPlaced by mutableStateOf(false)
+
     /** Call when a card takes focus. */
     fun onCardFocused(content: HeroContent) {
         card = content
@@ -91,6 +94,7 @@ class HeroRows internal constructor(
     private val list: LazyListScope,
     private val state: HeroPageState,
     private val onUpWhenNoPlay: (() -> Unit)? = null,
+    private val restore: RowRestore? = null,
 ) {
     private var first = true
 
@@ -125,7 +129,7 @@ class HeroRows internal constructor(
             }
             // Natural height in every state so the focused row and the next row show together.
             Box(Modifier.then(here).then(WholeInViewElement)) {
-                content()
+                CompositionLocalProvider(LocalRowRestore provides restore?.takeIf { it.rowKey == key }) { content() }
             }
         }
     }
@@ -162,16 +166,30 @@ fun HeroPage(
      * viewport, so the area resets to item 0 whenever this key changes or focus leaves a row.
      */
     rowAreaKey: Any? = null,
+    /**
+     * Focus going back to a card of a row (Back from Details or the player). While it is pending, the row
+     * area sits at that row instead of its first one: the page is composed afresh on the way back, and
+     * the reset to the first row would leave the row, and so the card, never composed.
+     */
+    restore: RowRestore? = null,
     rows: HeroRows.() -> Unit,
 ) {
     val spacing = MonoThemeTokens.spacing
     val mode by rememberUpdatedState(state.mode)
-    LaunchedEffect(listState, state.browsing, rowAreaKey) {
+    LaunchedEffect(listState, state.browsing, rowAreaKey, restore?.rowIndex) {
+        val restoreRow = restore?.rowIndex
+        if (restoreRow != null) {
+            // A row still loading (-1) is waited for; RestoreGiveUp ends the wait.
+            if (restoreRow >= 0) runCatching { listState.scrollToItem(restoreRow) }
+            return@LaunchedEffect
+        }
         if (state.browsing) return@LaunchedEffect
         // Featured states: the row area sits at its first row, so a row arriving first (Continue
         // watching, loaded after the New rows) can never sit above the viewport.
         listState.scrollToItem(0)
     }
+    val giveUp by rememberUpdatedState(restore?.onGiveUp)
+    RestoreGiveUp(pending = restore != null) { giveUp?.invoke() }
     BrowseBack(state, onBackFromRows)
     BoxWithConstraints(modifier.fillMaxSize()) {
         val heights = rememberHeroLayout(maxHeight)
@@ -207,7 +225,7 @@ fun HeroPage(
                     }
                     .focusGroup(),
             ) {
-                val rows = HeroRows(this, state, onBackFromRows)
+                val rows = HeroRows(this, state, onBackFromRows, restore)
                 rows.rows()
             }
         }

@@ -372,4 +372,6 @@
     <plurals name="files_add_selected">
         <item quantity="other">新增 <xliff:g id="count">%1$d</xliff:g> 個資料夾</item>
     </plurals>
+    <string name="content_sort_highest_rated">評分最高</string>
+    <string name="content_sort_highest_rated_hint">評分最高者優先；投票數較少的作品會被排除</string>
 </resources>

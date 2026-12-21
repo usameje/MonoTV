@@ -1,23 +1,16 @@
 package tv.own.owntv.features.vod.mono
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -33,15 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -49,18 +34,16 @@ import tv.own.owntv.R
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.OwnTVPopup
-import tv.own.owntv.ui.components.TextInputDialog
-import tv.own.owntv.ui.components.mono.MonoMenuDivider
-import tv.own.owntv.ui.components.mono.MonoMenuHeader
-import tv.own.owntv.ui.components.mono.MonoMenuPanel
-import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.components.mono.MonoTextInputPanel
+import tv.own.owntv.ui.components.mono.MonoSidePanelHost
+import tv.own.owntv.ui.components.mono.MonoSidePanelItem
+import tv.own.owntv.ui.shared.components.MonoSidePanelDivider
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /**
- * Near-opaque `MonoMenuPanel` category picker shared by Level 1 (`All categories ☰`) and
+ * Category picker, in the shared side panel, shared by Level 1 (`All categories ☰`) and
  * Level 2 (`☰ [Current category] ⌄`), with instant filter across 150+ provider categories.
  */
 @Composable
@@ -72,6 +55,7 @@ internal fun MonoVodCategoryPicker(
     onSelect: (LiveRailItem) -> Unit,
     onLongPress: (LiveRailItem) -> Unit,
     onDismiss: () -> Unit,
+    allCount: Int = 0,
 ) {
     var query by remember { mutableStateOf("") }
     var searchOpen by remember { mutableStateOf(false) }
@@ -85,32 +69,38 @@ internal fun MonoVodCategoryPicker(
 
     OpenAtSelection(listState, selectedIndex, firstFocus)
 
-    BackHandler { onDismiss() }
-    OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true, stageScaled = false) {
-        PickerPanel(
-            shownCount = filtered.size,
+    MonoSidePanelHost(
+        title = stringResource(R.string.browse_all_categories),
+        count = filtered.size,
+        scrollable = false,
+        onBack = onDismiss,
+    ) {
+        PickerSearchRow(
             query = query,
-            onOpenFilter = { searchOpen = true },
-            searchModifier = if (filtered.isEmpty()) Modifier.focusRequester(firstFocus) else Modifier,
-        ) {
-            PickerList(
-                filtered, selectedKey, categoryCounts, listState, selectedIndex, firstFocus, onSelect, onLongPress,
-                Modifier.fillMaxWidth().weight(1f, fill = false),
-            )
-        }
+            onClick = { searchOpen = true },
+            modifier = if (filtered.isEmpty()) Modifier.focusRequester(firstFocus) else Modifier,
+        )
+        MonoSidePanelDivider()
+        PickerList(
+            filtered, selectedKey, categoryCounts, allCount, listState, selectedIndex, firstFocus, onSelect, onLongPress,
+            Modifier.fillMaxWidth().weight(1f, fill = false),
+        )
     }
 
     if (searchOpen) {
-        TextInputDialog(
+        MonoTextInputPanel(
             title = stringResource(R.string.browse_filter_categories_hint),
             initial = query,
             confirmLabel = stringResource(R.string.common_search),
-            allowBlank = true,
             onConfirm = { query = it; searchOpen = false },
             onDismiss = { searchOpen = false },
         )
     }
 }
+
+/** What the picker lists: All, the provider's and the custom categories. Favorites are My List, History is in Library. */
+internal fun monoPickerItems(railItems: List<LiveRailItem>): List<LiveRailItem> =
+    railItems.filter { it.key != LiveKey.Favorites && it.key != LiveKey.History }
 
 /** Each category with its shown name, narrowed to [query]. */
 @Composable
@@ -128,6 +118,7 @@ private fun PickerList(
     filtered: List<Pair<LiveRailItem, String>>,
     selectedKey: LiveKey?,
     categoryCounts: Map<Long, Int>,
+    allCount: Int,
     listState: LazyListState,
     selectedIndex: Int,
     selectedFocus: FocusRequester,
@@ -138,7 +129,7 @@ private fun PickerList(
     LazyColumn(
         state = listState,
         contentPadding = PaddingValues(vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
         modifier = modifier,
     ) {
         itemsIndexed(
@@ -146,12 +137,16 @@ private fun PickerList(
             key = { _, (item, _) -> item.key.toString() },
             contentType = { _, _ -> "mono_vod_picker_cat" },
         ) { idx, (item, label) ->
-            PickerCategoryRow(
-                label = label,
+            MonoSidePanelItem(
+                text = label,
                 icon = item.icon,
-                count = (item.key as? LiveKey.Folder)?.let { categoryCounts[it.id] },
+                count = when (val k = item.key) {
+                    LiveKey.All -> allCount
+                    is LiveKey.Folder -> categoryCounts[k.id]
+                    else -> null
+                },
                 locked = item.locked,
-                selected = item.key == selectedKey,
+                checked = item.key == selectedKey,
                 onClick = { onSelect(item) },
                 onLongClick = { onLongPress(item) },
                 modifier = if (idx == selectedIndex) Modifier.focusRequester(selectedFocus) else Modifier,
@@ -169,38 +164,7 @@ private fun OpenAtSelection(listState: LazyListState, selectedIndex: Int, focus:
     }
 }
 
-@Composable
-private fun PickerPanel(
-    shownCount: Int,
-    query: String,
-    onOpenFilter: () -> Unit,
-    searchModifier: Modifier,
-    list: @Composable ColumnScope.() -> Unit,
-) {
-    val spacing = MonoThemeTokens.spacing
-    Box(
-        Modifier.fillMaxSize().background(MonoThemeTokens.colors.scrim),
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        MonoMenuPanel(
-            Modifier
-                .padding(start = spacing.tvSafeHorizontal, top = spacing.tvSafeVertical, bottom = spacing.tvSafeVertical)
-                .width(420.dp)
-                .heightIn(max = 520.dp)
-                .trapAllFocusExit()
-                .focusGroup(),
-        ) {
-            MonoMenuHeader(
-                title = stringResource(R.string.browse_all_categories),
-                subtitle = shownCount.toString().westernDigits(),
-            )
-            PickerSearchRow(query = query, onClick = onOpenFilter, modifier = searchModifier)
-            MonoMenuDivider()
-            list()
-        }
-    }
-}
-
+/** The filter field, dressed like the Search screen's: medium corners, `surfaceVariant`, `focusFill` on focus. */
 @Composable
 private fun PickerSearchRow(
     query: String,
@@ -208,112 +172,32 @@ private fun PickerSearchRow(
     modifier: Modifier = Modifier,
 ) {
     val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val hasQuery = query.isNotBlank()
-    val bg = when {
-        focused -> colors.focusFill
-        hasQuery -> colors.surfaceVariant
-        else -> colors.surface
-    }
-    val fg = when {
-        focused -> colors.onFocus
-        hasQuery -> colors.accent
-        else -> colors.onSurfaceMuted
-    }
+    val bg = if (focused) colors.focusFill else colors.surfaceVariant
+    val fg = if (focused) colors.onFocus else colors.onBackground
+    val secondary = if (focused) colors.onFocusMuted else colors.onSurfaceMuted
     Row(
         modifier
             .fillMaxWidth()
-            .height(40.dp)
-            .background(bg, MonoThemeTokens.shapes.small)
+            .heightIn(min = 48.dp)
+            .background(bg, MonoThemeTokens.shapes.medium)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = spacing.lg, vertical = spacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OwnTVIcon(OwnTVIcon.SEARCH, fg, Modifier.size(16.dp))
+        OwnTVIcon(OwnTVIcon.SEARCH, secondary, Modifier.size(20.dp))
         MonoText(
             text = if (hasQuery) query.westernDigits() else stringResource(R.string.browse_filter_categories_hint),
             style = MonoThemeTokens.typography.body,
-            color = fg,
+            color = if (hasQuery) fg else secondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textDirection = TextDirection.Content,
-            textAlign = TextAlign.Start,
             modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
-private fun PickerCategoryRow(
-    label: String,
-    icon: OwnTVIcon?,
-    count: Int?,
-    locked: Boolean,
-    selected: Boolean,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MonoThemeTokens.colors
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    val bg = when {
-        focused -> colors.focusFill
-        selected -> colors.surfaceVariant
-        else -> Color.Transparent
-    }
-    val fg = when {
-        focused -> colors.onFocus
-        selected -> colors.onBackground
-        else -> colors.onBackground.copy(alpha = 0.88f)
-    }
-    val muted = if (focused) colors.onFocusMuted else colors.onSurfaceMuted
-    Row(
-        modifier
-            .fillMaxWidth()
-            .height(40.dp)
-            .background(bg, MonoThemeTokens.shapes.small)
-            .onPreviewKeyEvent { e ->
-                if (e.type == KeyEventType.KeyDown && e.key == Key.Menu) { onLongClick(); true } else false
-            }
-            .combinedClickable(
-                interactionSource = interaction,
-                indication = null,
-                onClick = onClick,
-                onLongClick = onLongClick,
-            )
-            .padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (icon != null) OwnTVIcon(icon, fg, Modifier.size(15.dp))
-        MonoText(
-            text = label,
-            style = MonoThemeTokens.typography.label.copy(
-                fontWeight = if (focused || selected) FontWeight.SemiBold else FontWeight.Medium,
-            ),
-            color = fg,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
-            textAlign = TextAlign.Start,
-            modifier = Modifier.weight(1f),
-        )
-        PickerRowTrailing(locked, count, muted)
-    }
-}
-
-@Composable
-private fun PickerRowTrailing(locked: Boolean, count: Int?, color: Color) {
-    if (locked) OwnTVIcon(OwnTVIcon.LOCK, color, Modifier.size(14.dp))
-    if (count != null && count > 0) {
-        MonoText(
-            text = count.toString().westernDigits(),
-            style = MonoThemeTokens.typography.meta,
-            color = color,
-            maxLines = 1,
         )
     }
 }
