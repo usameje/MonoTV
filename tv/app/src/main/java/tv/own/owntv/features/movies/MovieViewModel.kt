@@ -155,6 +155,11 @@ class MovieViewModel(
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, Ctx(-1L, emptyList(), emptyMap()))
 
+    /** The active profile's playlist names by source id, for the Details "Provider" section. */
+    val sourceNames: StateFlow<Map<Long, String>> = ctx
+        .map { it.sourceNames }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
     private val folderContextKeys: StateFlow<Map<Long, String>> = ctx
         .flatMapLatest { c ->
             if (c.profileId < 0) flowOf(emptyMap())

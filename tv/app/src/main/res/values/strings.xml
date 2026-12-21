@@ -8,6 +8,24 @@
     <string name="home_row_trending">Trending</string>
     <string name="details_trailers">Trailers</string>
     <string name="details_select_season">Select season</string>
+    <!-- Details (Prime skeleton) -->
+    <string name="details_list_separator">", "</string>
+    <string name="details_cast_prefix">Cast:</string>
+    <string name="details_related">Related</string>
+    <string name="details_cast_crew">Cast &amp; crew</string>
+    <string name="details_my_list_add">Add to My List</string>
+    <string name="details_my_list_remove">Remove from My List</string>
+    <string name="details_section_genres">Genres</string>
+    <string name="details_section_audio">Audio languages</string>
+    <string name="details_section_subtitles">Subtitles</string>
+    <string name="details_section_starring">Starring</string>
+    <string name="details_section_supporting">Supporting cast</string>
+    <string name="details_section_original_title">Original title</string>
+    <string name="details_section_release_date">Release date</string>
+    <string name="details_section_provider">Provider</string>
+    <string name="details_audio_original">%1$s (original)</string>
+    <string name="details_audio_dubbed">%1$s (dubbed)</string>
+    <string name="details_audio_dubbed_only">Dubbed</string>
 
     <!-- Search -->
     <string name="search_keyboard_space">Space</string>

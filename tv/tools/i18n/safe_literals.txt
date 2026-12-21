@@ -96,6 +96,7 @@
 1	empty	app/src/main/java/tv/own/owntv/features/details/SimilarSeriesReader.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/details/SimilarSeriesReader.kt	$base$KIDS_MATCH_SUFFIX
 1	technical	app/src/main/java/tv/own/owntv/features/details/SimilarSeriesReader.kt	:kids
+1	url	app/src/main/java/tv/own/owntv/features/details/movie/MovieDetailsModel.kt	w1280
 4	empty	app/src/main/java/tv/own/owntv/features/downloads/DownloadDestinationDialogs.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadDestinationDialogs.kt	/
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadDestinationDialogs.kt	://

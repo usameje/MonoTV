@@ -11,7 +11,7 @@ import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.download.DownloadDestination
 import tv.own.owntv.core.nav.MainSection
-import tv.own.owntv.features.details.MovieDetailsScreen
+import tv.own.owntv.features.details.movie.MonoMovieDetailsScreen
 import tv.own.owntv.features.details.SeriesDetailsScreen
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.settings.ConfirmDialog
@@ -106,7 +106,7 @@ internal fun ShellDetailsHost(
     modifier: Modifier = Modifier,
 ) {
     when {
-        openedMovie != null -> MovieDetailsScreen(
+        openedMovie != null -> MonoMovieDetailsScreen(
             movie = openedMovie,
             vm = state.movieVm,
             onFullscreen = { state.host.playback.openFullscreen(MainSection.MOVIES) },

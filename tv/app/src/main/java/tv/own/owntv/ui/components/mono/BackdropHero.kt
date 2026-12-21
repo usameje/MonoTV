@@ -411,7 +411,7 @@ private fun HeroText(
 }
 
 @Composable
-private fun HeroHeading(
+internal fun HeroHeading(
     title: String,
     logo: Any?,
     titleLines: Int,
