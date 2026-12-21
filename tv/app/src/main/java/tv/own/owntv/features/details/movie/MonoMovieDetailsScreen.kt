@@ -3,6 +3,15 @@ package tv.own.owntv.features.details.movie
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.focus.focusProperties
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import tv.own.owntv.features.details.SimilarMovieItem
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -34,6 +43,44 @@ internal enum class MovieOverlay { NONE, OPTIONS, MORE, TRAILER, TMDB_NAME, DELE
 internal const val DETAILS_FADE_MS = 200
 
 /**
+ * The page's own state: which overlay is open, whether the rows have the page (the hero collapsed to its
+ * compact header), what gets focus back when an overlay closes, and the related title in focus.
+ */
+@Stable
+internal class MovieDetailsPage(val focus: MovieDetailsFocus, val rows: LazyListState, private val scope: CoroutineScope) {
+    var overlay by mutableStateOf(MovieOverlay.NONE)
+    var collapsed by mutableStateOf(false)
+    var related by mutableStateOf<SimilarMovieItem?>(null)
+    var returnFocus: FocusRequester? = null
+
+    fun open(which: MovieOverlay, from: FocusRequester) {
+        returnFocus = from
+        overlay = which
+    }
+
+    /** Down from the hero: the two fixed states swap (fades only), then the first row takes focus. */
+    fun toRows() {
+        collapsed = true
+        scope.launch {
+            rows.scrollToItem(0)
+            withFrameNanos { }
+            runCatching { focus.firstRow.requestFocus() }
+        }
+    }
+
+    /** Up from the first row, or Back from any row: the full hero comes back with Play in focus. */
+    fun toHero() {
+        collapsed = false
+        related = null
+        scope.launch {
+            withFrameNanos { }
+            runCatching { focus.play.requestFocus() }
+            rows.scrollToItem(0)
+        }
+    }
+}
+
+/**
  * The movie Details page (`docs/design/prime-ux-spec.md`, "Movie & Series Details"): one backdrop, a full
  * hero, and rows below it. Back closes an overlay first, then returns from the rows to the hero, then
  * leaves the page.
@@ -51,59 +98,107 @@ internal fun MonoMovieDetailsScreen(
 ) {
     var removedSubs by remember(movie.id) { mutableStateOf(emptySet<Long>()) }
     val ui = rememberMovieDetailsUi(movie, vm, removedSubs)
-    val focus = remember(movie.id) { MovieDetailsFocus() }
     val toast = rememberInAppToast()
-    var overlay by remember(movie.id) { mutableStateOf(MovieOverlay.NONE) }
-    var returnFocus by remember(movie.id) { mutableStateOf<FocusRequester?>(null) }
-    val alreadyDownloaded = stringResource(R.string.content_already_downloaded)
-
-    LaunchedEffect(movie.id) { vm.onMovieFocused(movie) }
-    LaunchedEffect(movie.id, restoreFocus) {
-        withFrameNanos { }
-        runCatching { focus.play.requestFocus() }
-        if (restoreFocus) onRestored()
-    }
-    // Focus goes back to what opened an overlay, once the overlay's window has let go of it.
-    LaunchedEffect(overlay) {
-        val target = returnFocus
-        if (overlay != MovieOverlay.NONE || target == null) return@LaunchedEffect
-        repeat(2) { withFrameNanos { } }
-        if (!runCatching { target.requestFocus() }.getOrDefault(false)) runCatching { focus.play.requestFocus() }
-        returnFocus = null
-    }
-    fun open(which: MovieOverlay, from: FocusRequester) {
-        returnFocus = from
-        overlay = which
-    }
+    val scope = rememberCoroutineScope()
+    val rows = rememberLazyListState()
+    val page = remember(movie.id) { MovieDetailsPage(MovieDetailsFocus(), rows, scope) }
+    MovieDetailsFocusEffects(movie, vm, page, restoreFocus, onRestored)
     val goFullscreen = { if (!ui.externalPlayerOn || isJellyfinCatalogItem(movie.streamUrl)) onFullscreen() }
-    val actions = MovieHeroActions(
-        onPlay = { vm.play(movie, if (ui.resumable) ui.positionMs else 0L); goFullscreen() },
-        onToggleFavorite = { vm.toggleFavorite(movie) },
-        onTrailer = { open(MovieOverlay.TRAILER, focus.trailer) },
-        onDownload = { if (ui.alreadyDownloaded) toast.show(alreadyDownloaded) else vm.download(movie) },
-        onOptions = { open(MovieOverlay.OPTIONS, focus.options) },
-        onMore = { open(MovieOverlay.MORE, focus.more) },
-    )
-    BackHandler(enabled = overlay == MovieOverlay.NONE) { onClose() }
-    val heroAlpha by animateFloatAsState(if (overlay == MovieOverlay.MORE) 0f else 1f, ownTvTween(DETAILS_FADE_MS))
+    BackHandler(enabled = page.overlay == MovieOverlay.NONE) { if (page.collapsed) page.toHero() else onClose() }
     Box(modifier.fillMaxSize().onLayerFocus(onChildFocused)) {
-        DetailsBackdropLayer(ui.backdropUrl, dim = { (1f - heroAlpha) * DetailsHeroScrim.OVERLAY })
-        MovieDetailsHero(ui, focus, actions, hasRows = false, modifier = Modifier.fadeLayer { heroAlpha })
-        if (overlay == MovieOverlay.MORE) {
-            val fadeIn = remember { Animatable(0f) }
-            val spec = ownTvTween<Float>(DETAILS_FADE_MS)
-            LaunchedEffect(Unit) { fadeIn.animateTo(1f, spec) }
-            DetailsMoreOverlay(movieMoreContent(ui), onClose = { overlay = MovieOverlay.NONE }, Modifier.fadeLayer { fadeIn.value })
-        }
+        MovieDetailsLayers(movie, vm, ui, page, toast, goFullscreen)
         InAppToast(toast)
     }
     MovieDetailsOverlayHost(
-        movie, vm, ui, overlay, toast,
-        onSwitch = { overlay = it },
-        onStartOver = { overlay = MovieOverlay.NONE; vm.play(movie, 0L); goFullscreen() },
+        movie, vm, ui, page.overlay, toast,
+        onSwitch = { page.overlay = it },
+        onStartOver = { page.overlay = MovieOverlay.NONE; vm.play(movie, 0L); goFullscreen() },
         onSubtitlesChanged = { remaining -> removedSubs = removedSubs + (ui.subtitles - remaining.toSet()).map { it.cacheId } },
     )
 }
+
+@Composable
+private fun MovieDetailsFocusEffects(movie: MovieEntity, vm: MovieViewModel, page: MovieDetailsPage, restoreFocus: Boolean, onRestored: () -> Unit) {
+    LaunchedEffect(movie.id) { vm.onMovieFocused(movie) }
+    LaunchedEffect(movie.id, restoreFocus) {
+        withFrameNanos { }
+        runCatching { page.focus.play.requestFocus() }
+        if (restoreFocus) onRestored()
+    }
+    // Focus goes back to what opened an overlay, once the overlay's window has let go of it.
+    LaunchedEffect(page.overlay) {
+        val target = page.returnFocus
+        if (page.overlay != MovieOverlay.NONE || target == null) return@LaunchedEffect
+        repeat(2) { withFrameNanos { } }
+        if (!runCatching { target.requestFocus() }.getOrDefault(false)) page.toHero()
+        page.returnFocus = null
+    }
+}
+
+/** The backdrop, the full hero and the rows layer, swapped by fades over the one picture. */
+@Composable
+private fun MovieDetailsLayers(
+    movie: MovieEntity,
+    vm: MovieViewModel,
+    ui: MovieDetailsUi,
+    page: MovieDetailsPage,
+    toast: InAppToastState,
+    goFullscreen: () -> Unit,
+) {
+    val focus = page.focus
+    val alreadyDownloaded = stringResource(R.string.content_already_downloaded)
+    val moreOpen = page.overlay == MovieOverlay.MORE
+    val spec = ownTvTween<Float>(DETAILS_FADE_MS)
+    val heroAlpha by animateFloatAsState(if (moreOpen || page.collapsed) 0f else 1f, spec)
+    val rowsAlpha by animateFloatAsState(if (page.collapsed && !moreOpen) 1f else 0f, spec)
+    val moreDim by animateFloatAsState(if (moreOpen) 1f else 0f, spec)
+    val hasRows = ui.hasRows()
+    DetailsBackdropLayer(
+        ui.backdropUrl,
+        dim = { maxOf(rowsAlpha * DetailsHeroScrim.COLLAPSED, moreDim * DetailsHeroScrim.OVERLAY) },
+    )
+    val heroActions = MovieHeroActions(
+        onPlay = { vm.play(movie, if (ui.resumable) ui.positionMs else 0L); goFullscreen() },
+        onToggleFavorite = { vm.toggleFavorite(movie) },
+        onTrailer = { page.open(MovieOverlay.TRAILER, focus.trailer) },
+        onDownload = { if (ui.alreadyDownloaded) toast.show(alreadyDownloaded) else vm.download(movie) },
+        onOptions = { page.open(MovieOverlay.OPTIONS, focus.options) },
+        onMore = { page.open(MovieOverlay.MORE, focus.more) },
+    )
+    MovieDetailsHero(
+        ui, focus, heroActions,
+        onDownToRows = if (hasRows) page::toRows else null,
+        modifier = Modifier.fadeLayer { heroAlpha }.enterOnlyWhen { !page.collapsed },
+    )
+    if (hasRows) {
+        MovieDetailsRows(
+            ui = ui,
+            info = page.related?.compactInfo() ?: ui.compactInfo(),
+            listState = page.rows,
+            focus = focus,
+            actions = MovieRowActions(
+                onOpenRelated = { vm.openMovie(it.movie, push = true) },
+                onRelatedFocused = { page.related = it },
+                onTrailer = { page.open(MovieOverlay.TRAILER, focus.rowTrailer) },
+                onUpFromFirstRow = page::toHero,
+            ),
+            modifier = Modifier.fadeLayer { rowsAlpha }.enterOnlyWhen { page.collapsed },
+        )
+    }
+    if (moreOpen) {
+        val fadeIn = remember { Animatable(0f) }
+        LaunchedEffect(Unit) { fadeIn.animateTo(1f, spec) }
+        DetailsMoreOverlay(movieMoreContent(ui), onClose = { page.overlay = MovieOverlay.NONE }, Modifier.fadeLayer { fadeIn.value })
+    }
+}
+
+/**
+ * Both layers stay composed (so Up from the first row still finds Play), but the hidden one never takes
+ * focus by a D-pad search: only the page's own moves enter it, after they switched the state.
+ */
+private fun Modifier.enterOnlyWhen(allowed: () -> Boolean): Modifier = this
+    .focusProperties { onEnter = { if (!allowed()) cancelFocusChange() } }
+    .focusGroup()
 
 @Composable
 private fun MovieDetailsOverlayHost(

@@ -23,10 +23,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -54,6 +58,7 @@ internal class MovieDetailsFocus {
     val options = FocusRequester()
     val more = FocusRequester()
     val firstRow = FocusRequester()
+    val rowTrailer = FocusRequester()
 }
 
 /** The hero's callbacks, in one place so the layout functions stay short. */
@@ -76,13 +81,18 @@ internal fun MovieDetailsHero(
     ui: MovieDetailsUi,
     focus: MovieDetailsFocus,
     actions: MovieHeroActions,
-    hasRows: Boolean,
+    /** Down from Play or More: the page collapses the hero and moves focus to the first row. Null: no rows. */
+    onDownToRows: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val spacing = MonoThemeTokens.spacing
     BoxWithConstraints(modifier.fillMaxSize().padding(horizontal = spacing.tvSafeHorizontal, vertical = spacing.tvSafeVertical)) {
         DetailsTitleSlot(ui.title, ui.logoUrl, maxWidth * HERO_LOGO_WIDTH_FRACTION, Modifier.width(maxWidth * 0.5f))
-        val toRows = Modifier.focusProperties { if (hasRows) down = focus.firstRow }
+        val toRows = if (onDownToRows == null) Modifier else Modifier.onPreviewKeyEvent {
+            if (it.key != Key.DirectionDown) return@onPreviewKeyEvent false
+            if (it.type == KeyEventType.KeyDown) onDownToRows()
+            true
+        }
         Row(
             Modifier.align(Alignment.BottomStart).fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(spacing.xl),
