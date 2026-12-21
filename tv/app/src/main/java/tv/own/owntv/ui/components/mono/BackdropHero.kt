@@ -260,6 +260,7 @@ internal fun BackdropHero(
                 content = transition.words,
                 mode = mode,
                 overviewLines = layout.overviewLines(mode),
+                titleSlot = layout.titleSlot.dp,
                 logoMaxWidth = pageWidth * HERO_LOGO_WIDTH_FRACTION,
                 ageRatingInFacts = browsing,
                 progress = transition.words.progress.takeIf { showProgress },
@@ -352,6 +353,7 @@ private fun HeroText(
     content: HeroContent,
     mode: HeroMode,
     overviewLines: Int,
+    titleSlot: Dp,
     logoMaxWidth: Dp,
     ageRatingInFacts: Boolean,
     progress: Float?,
@@ -372,6 +374,7 @@ private fun HeroText(
             title = content.title,
             logo = content.logo.takeUnless { logoFailed },
             titleLines = 1,
+            slot = titleSlot,
             logoMaxWidth = logoMaxWidth,
             onLogoError = { logoFailed = true },
         )
@@ -412,6 +415,7 @@ private fun HeroHeading(
     title: String,
     logo: Any?,
     titleLines: Int,
+    slot: Dp,
     logoMaxWidth: Dp,
     onLogoError: () -> Unit,
 ) {
@@ -419,7 +423,7 @@ private fun HeroHeading(
     val typography = MonoThemeTokens.typography
     val hasLogo = logo != null && (logo as? String)?.isBlank() != true
     // A fixed slot, so the 40dp under the tab bar never shrinks: logos and titles sit at its bottom start.
-    Box(Modifier.fillMaxWidth().height(HERO_TITLE_SLOT), contentAlignment = Alignment.BottomStart) {
+    Box(Modifier.fillMaxWidth().height(slot), contentAlignment = Alignment.BottomStart) {
     if (hasLogo) {
         Box(
             modifier = Modifier.monoLogoContrastHalo(colors.onBackground),
@@ -433,7 +437,7 @@ private fun HeroHeading(
                 onError = { onLogoError() },
                 modifier = Modifier
                     .widthIn(max = logoMaxWidth)
-                    .heightIn(max = HERO_TITLE_SLOT),
+                    .heightIn(max = slot),
             )
         }
     } else {

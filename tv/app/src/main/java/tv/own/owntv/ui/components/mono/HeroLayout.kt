@@ -100,6 +100,8 @@ internal data class HeroLayout(
     val contentBottomBrowse: Float,
     /** The page dots' lower edge, in states 1 and 2. */
     val dotsBottom: Float,
+    /** The title slot's height (logo or text title), [HERO_TITLE_SLOT] on the hub. */
+    val titleSlot: Float = HERO_TITLE_SLOT.value,
 )
 
 /** A row's title and one focused card with what is under it. */
@@ -209,22 +211,33 @@ internal fun rememberHeroLines(): HeroLines {
 }
 
 /**
- * State 3 on a page whose top bar stays visible (the Level 2 grid): the hub's layout, with the text
- * starting under the bar. The overview gives up lines (2, 1, none) until [below] (what the page puts
- * under the text: heading, toolbar, one focused card row) fits on the [screen]; the rows never start
- * higher than the hub's.
+ * State 3 on a page whose top bar stays visible (the Level 2 grid): the hub's layout, with the title slot
+ * [MonoSpacing.heroBarGap] under the bar (the hub hero's gap, so a logo never touches the tabs) and
+ * [MonoSpacing.xxl] from the text block to the rows. When [below] (what the page puts under the text: the
+ * heading, the toolbar, one focused card row) would not fit on the [screen], the hero gives way, never the
+ * gaps: first the title slot shrinks to one text-title line (logos with it), then the overview gives up
+ * lines (2, 1, none). The rows never start higher than the hub's.
  */
 internal fun heroLayoutUnderBar(screen: Float, lines: HeroLines, below: Float): HeroLayout {
     val base = heroLayout(screen, lines)
-    val textTop = heroBarHeight(lines) + MonoSpacing().sm.value
-    fun rowTop(overview: Int) =
-        max(base.rowTopBrowse, textTop + heroTextHeight(lines, heroTitleBlock(), overview) + browseUnder())
-    val overview = (HERO_BROWSE_OVERVIEW_LINES downTo 0).firstOrNull { rowTop(it) + below <= screen } ?: 0
-    val top = rowTop(overview)
+    val spacing = MonoSpacing()
+    val textTop = heroBarHeight(lines) + spacing.heroBarGap.value
+    val toRows = spacing.xxl.value
+    val fullSlot = heroTitleBlock()
+    val compactSlot = min(fullSlot, lines.title * HERO_TITLE_SCALE)
+    fun rowTop(slot: Float, overview: Int) = max(
+        base.rowTopBrowse,
+        textTop + heroTextHeight(lines, slot, overview) + HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_HEIGHT.value + toRows,
+    )
+    val choices = listOf(fullSlot to HERO_BROWSE_OVERVIEW_LINES) +
+        (HERO_BROWSE_OVERVIEW_LINES downTo 0).map { compactSlot to it }
+    val (slot, overview) = choices.firstOrNull { (slot, lines) -> rowTop(slot, lines) + below <= screen } ?: choices.last()
+    val top = rowTop(slot, overview)
     return base.copy(
         rowTopBrowse = top,
         browseOverviewLines = overview,
-        contentBottomBrowse = screen - top + HERO_BROWSE_ROW_GAP.value,
+        contentBottomBrowse = screen - top + toRows,
+        titleSlot = slot,
     )
 }
 

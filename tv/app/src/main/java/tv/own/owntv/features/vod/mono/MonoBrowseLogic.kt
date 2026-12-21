@@ -1,5 +1,6 @@
 package tv.own.owntv.features.vod.mono
 
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,22 +21,32 @@ import tv.own.owntv.ui.shared.theme.MonoSpacing
 internal fun <T : Any> visibleLoadedItems(indices: List<Int>, itemCount: Int, peek: (Int) -> T?): List<T> =
     indices.filter { it in 0 until itemCount }.mapNotNull(peek)
 
-/**
- * How many fixed-size cells of [cell] wide, [gap] apart, fit in [available] (all in dp): the count
- * `GridCells.FixedSize` lays out, so the grid's D-pad and `CH±` rules use the same columns.
- */
-internal fun gridColumnsFor(available: Float, cell: Float, gap: Float): Int =
-    ((available + gap) / (cell + gap)).toInt().coerceAtLeast(1)
+/** The grid's columns and its card size, in dp. */
+internal data class GridFit(val columns: Int, val cardWidth: Float) {
+    /** The hub card's 2:3 shape. */
+    val cardHeight: Float get() = cardWidth * CardSizes.homePosterHeight.value / CardSizes.homePosterWidth.value
+}
 
 /**
- * What Level 2 puts under the hero text, in dp: the section title, the toolbar and one focused poster
- * row (the hub's card grown by its focus scale), with the gaps between them.
+ * Cards that fill [available] (the width inside the start and end padding) edge to edge, [gap] apart:
+ * the column count whose card comes closest to the hub's [hubCard] width, then the card width
+ * (available − gaps) / columns, so no strip is left on the end side.
  */
-internal fun gridBelowHeroDp(lines: HeroLines): Float {
+internal fun gridFit(available: Float, hubCard: Float, gap: Float): GridFit {
+    val columns = ((available + gap) / (hubCard + gap)).roundToInt().coerceAtLeast(1)
+    return GridFit(columns, (available - gap * (columns - 1)) / columns)
+}
+
+/**
+ * What Level 2 puts under the hero text, in dp: the section title, [MonoSpacing.lg], the toolbar,
+ * [MonoSpacing.md] (a hub row's title-to-cards gap), one row of [cardHeight] cards with the focused
+ * one's growth under it, and [MonoSpacing.sm] to the screen's edge.
+ */
+internal fun gridBelowHeroDp(lines: HeroLines, cardHeight: Float): Float {
     val spacing = MonoSpacing()
     val toolbar = lines.button + 2 * spacing.sm.value
-    val card = CardSizes.homePosterHeight.value * CardSizes.FOCUS_SCALE
-    return lines.heading + spacing.sm.value + toolbar + spacing.md.value + card + spacing.sm.value
+    val card = cardHeight * (1 + (CardSizes.FOCUS_SCALE - 1) / 2)
+    return lines.heading + spacing.lg.value + toolbar + spacing.md.value + card + spacing.sm.value
 }
 
 /** The sort the grid runs with: a "See all" visit borrows one without saving it (the view model holds the borrowed one). */

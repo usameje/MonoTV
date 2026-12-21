@@ -3,7 +3,6 @@ package tv.own.owntv.features.vod.mono
 import androidx.compose.ui.composed
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -17,6 +16,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -38,7 +38,6 @@ import tv.own.owntv.core.i18n.horizontalDirection
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.mono.EmptyState
-import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.HomePosterSkeleton
 import tv.own.owntv.ui.components.mono.restoreFocusWhenPlaced
 import tv.own.owntv.ui.shared.components.RatingFilterEmptyState
@@ -56,26 +55,20 @@ internal fun <T : Any> MonoVodPosterGrid(
     cards: MonoCardTraits<T>,
     actions: MonoGridActions<T>,
     focus: MonoGridFocus,
+    fit: GridFit,
     modifier: Modifier = Modifier,
 ) {
     val items = ui.items
     val isInitialLoading = items.itemCount == 0 && items.loadState.refresh is LoadState.Loading && !ui.sealed
 
-    BoxWithConstraints(modifier.fillMaxSize()) {
-        val spacing = MonoThemeTokens.spacing
-        // The count GridCells.FixedSize lays out, for the D-pad and CH± rules.
-        val columns = gridColumnsFor(
-            available = (maxWidth - spacing.tvSafeHorizontal * 2).value,
-            cell = CardSizes.homePosterWidth.value,
-            gap = spacing.lg.value,
-        )
+    Box(modifier.fillMaxSize()) {
         when {
             ui.sealed -> SealedState(actions, focus)
-            isInitialLoading -> SkeletonGrid(columns * 2)
+            isInitialLoading -> SkeletonGrid(fit)
             items.itemCount == 0 && ui.ratingFilter != RatingFilterOption.ALL && ui.searchQuery.isBlank() ->
                 NoRatingMatchState(ui.series, actions, focus)
             items.itemCount == 0 -> NoItemsState(ui.series, ui.searchQuery, actions, focus)
-            else -> LoadedGrid(ui, cards, actions, focus, columns)
+            else -> LoadedGrid(ui, cards, actions, focus, fit)
         }
     }
 }
@@ -107,7 +100,7 @@ private fun <T> SealedState(actions: MonoGridActions<T>, focus: MonoGridFocus) {
     }
 }
 
-/** The hub rows' card size and gaps: cards 16dp apart, the first one 48dp from the start edge. */
+/** The hub rows' gaps and padding: cards 16dp apart, 48dp from the start and the end edge. */
 @Composable
 private fun gridPadding(): PaddingValues {
     val spacing = MonoThemeTokens.spacing
@@ -116,17 +109,19 @@ private fun gridPadding(): PaddingValues {
 }
 
 @Composable
-private fun SkeletonGrid(count: Int) {
+private fun SkeletonGrid(fit: GridFit) {
     val gap = MonoThemeTokens.spacing.lg
     LazyVerticalGrid(
-        columns = GridCells.FixedSize(CardSizes.homePosterWidth),
+        columns = GridCells.Fixed(fit.columns),
         userScrollEnabled = false,
         horizontalArrangement = Arrangement.spacedBy(gap),
         verticalArrangement = Arrangement.spacedBy(gap),
         contentPadding = gridPadding(),
         modifier = Modifier.fillMaxSize(),
     ) {
-        items(count, contentType = { "mono_vod_skeleton" }) { HomePosterSkeleton() }
+        items(fit.columns * 2, contentType = { "mono_vod_skeleton" }) {
+            HomePosterSkeleton(width = fit.cardWidth.dp, height = fit.cardHeight.dp)
+        }
     }
 }
 
@@ -163,7 +158,8 @@ private fun <T> NoItemsState(series: Boolean, searchQuery: String, actions: Mono
 }
 
 /** The card focus last sat on, and a requester per index for `CH±` jumps. */
-private class GridCursor(val columns: Int) {
+private class GridCursor(val fit: GridFit) {
+    val columns get() = fit.columns
     var index by mutableIntStateOf(0)
     var gridFocused by mutableStateOf(false)
     private val requesters = HashMap<Int, FocusRequester>()
@@ -176,13 +172,13 @@ private fun <T : Any> LoadedGrid(
     cards: MonoCardTraits<T>,
     actions: MonoGridActions<T>,
     focus: MonoGridFocus,
-    columns: Int,
+    fit: GridFit,
 ) {
-    val cursor = remember(columns) { GridCursor(columns) }
+    val cursor = remember(fit) { GridCursor(fit) }
     val items = ui.items
     val gap = MonoThemeTokens.spacing.lg
     LazyVerticalGrid(
-        columns = GridCells.FixedSize(CardSizes.homePosterWidth),
+        columns = GridCells.Fixed(fit.columns),
         state = ui.gridState,
         horizontalArrangement = Arrangement.spacedBy(gap),
         verticalArrangement = Arrangement.spacedBy(gap),
@@ -199,7 +195,7 @@ private fun <T : Any> LoadedGrid(
         ) { index ->
             val item = items[index]
             if (item == null) {
-                HomePosterSkeleton()
+                HomePosterSkeleton(width = fit.cardWidth.dp, height = fit.cardHeight.dp)
             } else {
                 GridCard(GridSlot(ui, cards, actions, focus, cursor), item, index)
             }
@@ -232,6 +228,8 @@ private fun <T : Any> GridCard(slot: GridSlot<T>, item: T, index: Int) {
         focused = focused,
         onClick = { actions.onClick(item) },
         onLongClick = { actions.onLongClick(item) },
+        width = cursor.fit.cardWidth.dp,
+        height = cursor.fit.cardHeight.dp,
         modifier = Modifier
             .then(if (index == 0) Modifier.focusRequester(focus.firstItem) else Modifier)
             .restoreFocusWhenPlaced(isRestore, focus.restore, actions.onConsumedRestore)

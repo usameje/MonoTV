@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
@@ -58,7 +59,7 @@ internal fun MonoHoldHint(focused: Boolean, claim: () -> Boolean, modifier: Modi
 }
 
 /**
- * The 2:3 poster card of the hub rows and the Level 2 grid: the home size, no caption (the hero above
+ * The 2:3 poster card of the hub rows and the Level 2 grid: the home size (the grid stretches it), no caption (the hero above
  * describes the focused title), the hold hint over it. One card, so both pages look the same.
  */
 @Composable
@@ -69,6 +70,9 @@ internal fun <T : Any> MonoVodPosterCard(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The hub's size; the grid stretches it to fill its columns, same 2:3 shape. */
+    width: Dp = CardSizes.homePosterWidth,
+    height: Dp = CardSizes.homePosterHeight,
 ) {
     val (rating, ratingSource) = cards.rating(item)
     val poster = cards.poster(item)
@@ -83,8 +87,8 @@ internal fun <T : Any> MonoVodPosterCard(
             rating = rating,
             ratingSource = ratingSource,
             showCaption = false,
-            width = CardSizes.homePosterWidth,
-            height = CardSizes.homePosterHeight,
+            width = width,
+            height = height,
             onClick = onClick,
             onLongClick = onLongClick,
             modifier = modifier,

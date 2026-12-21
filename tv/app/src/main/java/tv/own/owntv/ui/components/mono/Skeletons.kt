@@ -34,9 +34,13 @@ fun PosterSkeleton(modifier: Modifier = Modifier) =
 
 /** A home-row poster (no caption): the hub rows and the Level 2 grid. */
 @Composable
-fun HomePosterSkeleton(modifier: Modifier = Modifier) = Box(
+fun HomePosterSkeleton(
+    modifier: Modifier = Modifier,
+    width: Dp = CardSizes.homePosterWidth,
+    height: Dp = CardSizes.homePosterHeight,
+) = Box(
     modifier
-        .size(CardSizes.homePosterWidth, CardSizes.homePosterHeight)
+        .size(width, height)
         .background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.card),
 )
 

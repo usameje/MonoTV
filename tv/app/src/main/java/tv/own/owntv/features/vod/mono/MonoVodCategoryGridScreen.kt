@@ -48,6 +48,7 @@ import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.BackdropHero
+import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.HERO_FOCUS_REST_MS
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.HeroMode
@@ -156,7 +157,17 @@ internal fun <T : Any> MonoVodCategoryGridScreen(
     val content = remember(shown) { shown?.toHeroContent() ?: NO_HERO }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val lines = rememberHeroLines()
-        val layout = remember(maxHeight, lines) { heroLayoutUnderBar(maxHeight.value, lines, gridBelowHeroDp(lines)) }
+        // Cards fill the width between the hub rows' start and end padding, at about the hub card's size.
+        val fit = remember(maxWidth) {
+            gridFit(
+                available = (maxWidth - spacing.tvSafeHorizontal * 2).value,
+                hubCard = CardSizes.homePosterWidth.value,
+                gap = spacing.lg.value,
+            )
+        }
+        val layout = remember(maxHeight, lines, fit) {
+            heroLayoutUnderBar(maxHeight.value, lines, gridBelowHeroDp(lines, fit.cardHeight))
+        }
         val contentTop = if (noHero) heroBarHeight(lines) + spacing.sm.value else layout.rowTop(HeroMode.Browse)
         BackdropHero(content = content, layout = layout, mode = HeroMode.Browse, modifier = Modifier.fillMaxSize())
         // Always visible on this page (the hub keeps its auto-hiding bar).
@@ -168,9 +179,10 @@ internal fun <T : Any> MonoVodCategoryGridScreen(
                 .onFocusChanged { contentFocused = it.hasFocus },
         ) {
             MonoGridSectionTitle(ui.categoryLabel, ui.count)
-            Spacer(Modifier.height(spacing.sm))
+            Spacer(Modifier.height(spacing.lg))
             MonoVodGridToolbar(ui, actions, focus, onUpToTopBar = monoBrowse.onFocusBar)
-            MonoVodPosterGrid(ui, cards, actions, focus, Modifier.weight(1f))
+            // The grid's own top padding is a hub row's title-to-cards gap (md).
+            MonoVodPosterGrid(ui, cards, actions, focus, fit, Modifier.weight(1f))
         }
     }
 }
