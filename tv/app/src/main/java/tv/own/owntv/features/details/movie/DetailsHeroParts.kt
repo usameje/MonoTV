@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -213,7 +214,11 @@ internal fun DetailsTechBadges(badges: List<TechBadge>, modifier: Modifier = Mod
     }
 }
 
-/** The hero's end column: "Cast:" and up to two lines of names, then the tech badges. Top-aligned. */
+/**
+ * The hero's end column: "Cast:" and up to two lines of names, then the tech badges. Top-aligned. The badge
+ * line is always one badge tall, even empty: a quality badge that arrives later (a measured or panel size)
+ * fills it without growing the bottom-anchored hero row.
+ */
 @Composable
 internal fun DetailsCastAndBadges(castLine: List<String>, badges: List<TechBadge>, modifier: Modifier = Modifier) {
     val colors = MonoThemeTokens.colors
@@ -238,7 +243,7 @@ internal fun DetailsCastAndBadges(castLine: List<String>, badges: List<TechBadge
                 )
             }
         }
-        DetailsTechBadges(badges)
+        Box(Modifier.heightIn(min = tv.own.owntv.ui.shared.components.ratingLineHeight())) { DetailsTechBadges(badges) }
     }
 }
 

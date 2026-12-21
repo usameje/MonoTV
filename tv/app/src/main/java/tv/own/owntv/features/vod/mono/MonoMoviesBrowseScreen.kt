@@ -147,7 +147,10 @@ private class MovieBrowseModel(
 
     @Composable
     override fun hubContent(item: MovieEntity, art: CachedArtwork?, facts: MetadataCacheEntity?, mode: MetadataMode) =
-        movieHubHeroContent(item, art, facts, mode, movieLength(item, facts), stringResource(R.string.details_list_separator))
+        movieHubHeroContent(
+            item, art, facts, mode, movieLength(item, facts), stringResource(R.string.details_list_separator),
+            qualityRank = rememberMovieQualityRank(item),
+        )
 
     @Composable
     override fun OptionsMenu(item: MovieEntity, callbacks: MonoMenuCallbacks) =
@@ -193,7 +196,7 @@ internal fun buildMovieHeroInfo(
         details = monoHeroFacts(genres, duration, year, stringResource(R.string.details_list_separator)),
         ageRating = cache?.certification,
         overview = if (tmdbWins) cache?.overview ?: providerPlot else providerPlot ?: cache?.overview,
-        badges = monoHeroBadges(movie.name, cache?.certification, movie.qualityRank, movie.advertisedCapabilities, movie.subtitleLang),
+        badges = monoHeroBadges(movie.name, cache?.certification, rememberMovieQualityRank(movie), movie.advertisedCapabilities, movie.subtitleLang),
     )
 }
 
@@ -213,6 +216,8 @@ internal fun movieHubHeroContent(
     mode: MetadataMode,
     lengthLabel: String?,
     listSeparator: String,
+    /** The badge's rank: the stored real size over the title's ([rememberMovieQualityRank]). */
+    qualityRank: Int = movie.qualityRank,
 ): HeroContent {
     val (rating, ratingSource) = monoCardRating(movie.effectiveRatingX10, movie.ratingSource, movie.rating)
     val tmdbWins = mode == MetadataMode.TMDB_ONLY
@@ -228,7 +233,7 @@ internal fun movieHubHeroContent(
         ageRating = facts?.certification,
         logo = art?.logoUrl,
         posterFallback = movie.posterUrl?.takeIf { it.isNotBlank() } ?: art?.posterUrl,
-        badges = monoHeroBadges(movie.name, facts?.certification, movie.qualityRank, movie.advertisedCapabilities, movie.subtitleLang),
+        badges = monoHeroBadges(movie.name, facts?.certification, qualityRank, movie.advertisedCapabilities, movie.subtitleLang),
     )
 }
 

@@ -685,9 +685,12 @@ class MovieViewModel(
 
     /**
      * Details opened: in the background, a film whose trailer keys were cached without languages is
-     * fetched once more; the open page then shows the new row (and its Trailer language choice).
+     * fetched once more (the open page then shows the new row and its Trailer language choice), and an
+     * Xtream film with no stored picture size asks the panel for it once.
      */
     private fun enrichOpenedMovie(movie: MovieEntity) {
+        // An Xtream film with no stored size asks the panel once; the badge updates from the store.
+        viewModelScope.launch { detailsEnricher.fetchMovieSize(movie.sourceId, movie.remoteId) }
         viewModelScope.launch {
             // The page resolves its own metadata; wait for that row rather than asking TMDB a second time.
             val row = resolvedMeta[movie.id] ?: kotlinx.coroutines.withTimeoutOrNull(META_WAIT_MS) {

@@ -757,6 +757,12 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/Migration61To62.kt	ALTER TABLE `metadata_cache` ADD COLUMN `runtimeMin` INTEGER
 1	sql	core/src/main/java/tv/own/owntv/core/database/Migration61To62.kt	ALTER TABLE `metadata_cache` ADD COLUMN `seasonCount` INTEGER
 1	sql	core/src/main/java/tv/own/owntv/core/database/Migration61To62.kt	ALTER TABLE `metadata_cache` ADD COLUMN `voteCount` INTEGER
+1	sql	core/src/main/java/tv/own/owntv/core/database/Migration62To63.kt	CREATE INDEX IF NOT EXISTS `index_video_resolution_sourceId` ON `video_resolution` (`sourceId`)
+1	sql	core/src/main/java/tv/own/owntv/core/database/Migration62To63.kt	CREATE TABLE IF NOT EXISTS `video_resolution` (
+1	sql	core/src/main/java/tv/own/owntv/core/database/Migration62To63.kt	FOREIGN KEY(`sourceId`) REFERENCES `sources`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE)
+1	sql	core/src/main/java/tv/own/owntv/core/database/Migration62To63.kt	PRIMARY KEY(`sourceId`, `contentType`, `streamId`),
+1	sql	core/src/main/java/tv/own/owntv/core/database/Migration62To63.kt	`sourceId` INTEGER NOT NULL, `contentType` TEXT NOT NULL, `streamId` TEXT NOT NULL,
+1	sql	core/src/main/java/tv/own/owntv/core/database/Migration62To63.kt	`width` INTEGER NOT NULL, `height` INTEGER NOT NULL, `origin` TEXT NOT NULL, `measuredAt` INTEGER NOT NULL,
 18	sql	core/src/main/java/tv/own/owntv/core/database/OwnTVDatabase.kt	)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/OwnTVDatabase.kt	,
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/OwnTVDatabase.kt	?
@@ -2761,7 +2767,10 @@
 1	performance	core/src/main/java/tv/own/owntv/core/home/NewReleasesReader.kt	new-arabic
 1	performance	core/src/main/java/tv/own/owntv/core/home/NewReleasesReader.kt	new-movies
 1	performance	core/src/main/java/tv/own/owntv/core/home/NewReleasesReader.kt	new-series
+1	log	core/src/main/java/tv/own/owntv/core/home/mono/MonoDetailsEnricher.kt	${it.first} x ${it.second}
 1	technical	core/src/main/java/tv/own/owntv/core/home/mono/MonoDetailsEnricher.kt	${row.type}:${row.tmdbId}
+1	log	core/src/main/java/tv/own/owntv/core/home/mono/MonoDetailsEnricher.kt	MonoVodInfo
+1	log	core/src/main/java/tv/own/owntv/core/home/mono/MonoDetailsEnricher.kt	empty
 2	technical	core/src/main/java/tv/own/owntv/core/home/mono/TrailerLanguages.kt	${it.key}$TAG${it.language.orEmpty()}
 2	technical	core/src/main/java/tv/own/owntv/core/home/mono/TrailerLanguages.kt	,
 1	protocol	core/src/main/java/tv/own/owntv/core/home/mono/TrailerLanguages.kt	Teaser
@@ -2769,6 +2778,24 @@
 1	locale	core/src/main/java/tv/own/owntv/core/home/mono/TrailerLanguages.kt	en
 1	json	core/src/main/java/tv/own/owntv/core/home/mono/TrailerLanguages.kt	null
 1	locale	core/src/main/java/tv/own/owntv/core/home/mono/TrailerLanguages.kt	xx
+1	sql	core/src/main/java/tv/own/owntv/core/home/mono/VideoResolutionEntity.kt	DELETE FROM video_resolution WHERE sourceId = :sourceId
+1	protocol	core/src/main/java/tv/own/owntv/core/home/mono/VideoResolutionEntity.kt	PLAYBACK
+1	sql	core/src/main/java/tv/own/owntv/core/home/mono/VideoResolutionEntity.kt	SELECT * FROM video_resolution
+1	sql	core/src/main/java/tv/own/owntv/core/home/mono/VideoResolutionEntity.kt	SELECT * FROM video_resolution WHERE sourceId = :sourceId AND contentType = :contentType AND streamId = :streamId
+1	protocol	core/src/main/java/tv/own/owntv/core/home/mono/VideoResolutionEntity.kt	VOD_INFO
+1	protocol	core/src/main/java/tv/own/owntv/core/home/mono/VideoResolutionEntity.kt	VOD_INFO_EMPTY
+1	room-schema	core/src/main/java/tv/own/owntv/core/home/mono/VideoResolutionEntity.kt	contentType
+1	room-schema	core/src/main/java/tv/own/owntv/core/home/mono/VideoResolutionEntity.kt	id
+3	room-schema	core/src/main/java/tv/own/owntv/core/home/mono/VideoResolutionEntity.kt	sourceId
+1	room-schema	core/src/main/java/tv/own/owntv/core/home/mono/VideoResolutionEntity.kt	streamId
+1	room-schema	core/src/main/java/tv/own/owntv/core/home/mono/VideoResolutionEntity.kt	video_resolution
+1	technical	core/src/main/java/tv/own/owntv/core/home/mono/VideoResolutionRules.kt	$sourceId:$contentType:$streamId
+1	protocol	core/src/main/java/tv/own/owntv/core/home/mono/VideoResolutionRules.kt	EPISODE
+1	protocol	core/src/main/java/tv/own/owntv/core/home/mono/VideoResolutionRules.kt	MOVIE
+1	json	core/src/main/java/tv/own/owntv/core/home/mono/VideoResolutionStore.kt	height
+1	json	core/src/main/java/tv/own/owntv/core/home/mono/VideoResolutionStore.kt	info
+1	json	core/src/main/java/tv/own/owntv/core/home/mono/VideoResolutionStore.kt	video
+1	json	core/src/main/java/tv/own/owntv/core/home/mono/VideoResolutionStore.kt	width
 1	empty	core/src/main/java/tv/own/owntv/core/i18n/AppLocale.kt	\0
 1	empty	core/src/main/java/tv/own/owntv/core/i18n/LocaleStore.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/i18n/LocaleStore.kt	Failed to persist application locale
@@ -3833,6 +3860,7 @@
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	&series_id=$seriesId
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	&stream_id=$streamId
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	&stream_id=$streamId&limit=$limit
+1	uri	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	&vod_id=${URLEncoder.encode(vodId, "UTF-8")}
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	-._~!$&'()*+,;=:@
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	0
 1	technical	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	0123456789ABCDEF
@@ -3840,7 +3868,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	GMT$sign${(minutes / 60).toString().padStart(2, '0')}:${(minutes % 60).toString().padStart(2, '0')}
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	Stream truncated after $count items label=$label — partial list kept
 2	technical	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	UTC
-6	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	UTF-8
+7	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	UTF-8
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	XtreamClient
 1	json	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	active_cons
 3	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	added
@@ -3868,6 +3896,7 @@
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	get_short_epg
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	get_simple_data_table
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	get_vod_categories
+1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	get_vod_info
 2	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	get_vod_streams
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	has_archive
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	id

@@ -29,6 +29,7 @@ class SourceRepository(
     private val playbackQuirkDao: tv.own.owntv.core.database.dao.PlaybackQuirkDao,
     private val playbackPrefsDao: tv.own.owntv.core.database.dao.PlaybackPrefsDao,
     private val colonPrefixStore: tv.own.owntv.core.catalog.ColonPrefixStore,
+    private val videoResolutionDao: tv.own.owntv.core.home.mono.VideoResolutionDao,
 ) {
     fun observeSources(profileId: Long): Flow<List<SourceEntity>> = sourceDao.observeForProfile(profileId)
 
@@ -112,6 +113,8 @@ class SourceRepository(
         runCatching { playbackQuirkDao.deleteBySource(source.id) }
         runCatching { playbackPrefsDao.deleteBySource(source.id) }
         runCatching { colonPrefixStore.clear(source.id) }
+        // The foreign key removes them too; explicit like the rows above, in case foreign keys are off.
+        runCatching { videoResolutionDao.deleteBySource(source.id) }
     }
 
     /**

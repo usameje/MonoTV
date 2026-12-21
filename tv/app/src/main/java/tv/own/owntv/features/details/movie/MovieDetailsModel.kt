@@ -103,9 +103,11 @@ internal fun rememberMovieDetailsUi(movie: MovieEntity, vm: MovieViewModel, remo
     LaunchedEffect(movie.id) { loadedSubs = runCatching { vm.downloadedSubtitles(movie) }.getOrDefault(emptyList()) }
     // A deletion is written in the background: the page drops it at once instead of reading again.
     val subtitles = remember(loadedSubs, removedSubs) { loadedSubs.filterNot { it.cacheId in removedSubs } }
-    val facts = remember(movie, meta, metadataMode, sources.title, subtitles, sourceNames, categoryName) {
+    // The real size once it is stored (playback or get_vod_info): the badge changes in place, nothing moves.
+    val qualityRank = tv.own.owntv.features.vod.mono.rememberMovieQualityRank(movie)
+    val facts = remember(movie, meta, metadataMode, sources.title, subtitles, sourceNames, categoryName, qualityRank) {
         DetailsFactsResolver.resolve(
-            factsInput(movie, meta, metadataMode, sources, subtitles, sourceNames[movie.sourceId], categoryName),
+            factsInput(movie, meta, metadataMode, sources, subtitles, sourceNames[movie.sourceId], categoryName, qualityRank),
         )
     }
     val similarReader = koinInject<SimilarMoviesReader>()
@@ -137,6 +139,7 @@ private fun factsInput(
     subtitles: List<LinkedSubtitle>,
     sourceName: String?,
     categoryName: String?,
+    qualityRank: Int,
 ) = DetailsFactsInput(
     rawName = movie.name,
     tmdbWins = mode.tmdbWins,
@@ -145,7 +148,7 @@ private fun factsInput(
     providerRuntimeSecs = movie.durationSecs,
     tmdbRuntimeMin = meta?.runtimeMin?.takeIf { mode.enrich },
     certification = meta?.certification?.takeIf { mode.enrich },
-    qualityRank = movie.qualityRank,
+    qualityRank = qualityRank,
     advertisedCapabilities = movie.advertisedCapabilities,
     audioKind = movie.audioKind,
     providerLanguage = movie.providerLanguage,

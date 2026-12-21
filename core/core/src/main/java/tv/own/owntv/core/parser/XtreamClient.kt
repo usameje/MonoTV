@@ -272,6 +272,16 @@ class XtreamClient(private val http: HttpClient) {
         return XtSeriesInfo(numberBlankEpisodes(episodes))
     }
 
+    /**
+     * The picture size the panel's own scan gives one film (`get_vod_info` → `info.video`), or null when the
+     * reply has none. Only the Details page calls it, once per film (see `MonoDetailsEnricher`); the sync
+     * still never does. Throws on a network or HTTP failure.
+     */
+    suspend fun vodVideoSize(s: SourceEntity, vodId: String): Pair<Int, Int>? =
+        http.get(api(s, "get_vod_info", "&vod_id=${URLEncoder.encode(vodId, "UTF-8")}"), s.userAgent) { input ->
+            tv.own.owntv.core.home.mono.XtreamVodInfo.videoSize(input.reader(Charsets.UTF_8).readText())
+        }
+
     /** The rows of a `get_vod_streams` body, read by the same row reader the sync uses (tests). */
     internal fun readVodRows(input: InputStream): List<XtVod> = readRows(input) { r ->
         readVodAs(r) { id, name, icon, rating, plot, cat, ext, added, fields ->

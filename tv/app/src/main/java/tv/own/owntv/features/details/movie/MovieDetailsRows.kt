@@ -79,7 +79,8 @@ internal fun MovieDetailsUi.focusContent(): HeroContent =
 
 @Composable
 internal fun SimilarMovieItem.focusContent(mode: MetadataMode): HeroContent {
-    val facts = remember(this, mode) { relatedFacts(this, mode) }
+    val qualityRank = tv.own.owntv.features.vod.mono.rememberMovieQualityRank(movie)
+    val facts = remember(this, mode, qualityRank) { relatedFacts(this, mode, qualityRank) }
     val genres = remember(meta?.genresJson, mode) { if (mode.enrich) parseJsonStringList(meta?.genresJson) else emptyList() }
     val logo = MetadataImages.logo(meta?.logoPath).takeIf { mode.enrich }
     return focusContent(displayTitle, logo, rating, ratingSource, genres, year, facts)
@@ -108,7 +109,7 @@ private fun focusContent(
 )
 
 /** A related title's facts, merged the way the page merges its own. */
-private fun relatedFacts(item: SimilarMovieItem, mode: MetadataMode): DetailsFacts {
+private fun relatedFacts(item: SimilarMovieItem, mode: MetadataMode, qualityRank: Int): DetailsFacts {
     val movie = item.movie
     val meta = item.meta?.takeIf { mode.enrich }
     return DetailsFactsResolver.resolve(
@@ -120,7 +121,7 @@ private fun relatedFacts(item: SimilarMovieItem, mode: MetadataMode): DetailsFac
             providerRuntimeSecs = movie.durationSecs,
             tmdbRuntimeMin = meta?.runtimeMin,
             certification = meta?.certification,
-            qualityRank = movie.qualityRank,
+            qualityRank = qualityRank,
             advertisedCapabilities = movie.advertisedCapabilities,
             subtitleLang = movie.subtitleLang,
         ),
