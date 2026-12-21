@@ -7,7 +7,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 
 /** The remote keys the player acts on itself; any other key keeps its usual meaning (focus, OK, Back). */
-internal enum class PlayerKey { LEFT, RIGHT, REWIND, FAST_FORWARD, PLAY_PAUSE, PLAY, PAUSE }
+internal enum class PlayerKey { LEFT, RIGHT, REWIND, FAST_FORWARD, PLAY_PAUSE, PLAY, PAUSE, OK }
 
 /** Physical keys only: Left and Rewind are back, Right and Fast-forward forward, in every language. */
 internal fun playerKeyOf(key: Key): PlayerKey? = when (key) {
@@ -18,6 +18,7 @@ internal fun playerKeyOf(key: Key): PlayerKey? = when (key) {
     Key.MediaPlayPause -> PlayerKey.PLAY_PAUSE
     Key.MediaPlay -> PlayerKey.PLAY
     Key.MediaPause -> PlayerKey.PAUSE
+    Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> PlayerKey.OK
     else -> null
 }
 
@@ -40,7 +41,9 @@ private val SEEK_KEYS = setOf(PlayerKey.LEFT, PlayerKey.RIGHT, PlayerKey.REWIND,
 /**
  * The player's key map. Rewind / Fast-forward seek wherever the focus is (focus and an open panel stay);
  * Left / Right seek only with the controls hidden or on the seek bar, and elsewhere move the focus.
- * Play/Pause, Play and Pause work everywhere without moving the focus.
+ * Play/Pause, Play and Pause work everywhere without moving the focus. OK toggles play / pause on the
+ * seek bar (the focus stays there); elsewhere it is not the player's (it presses the focused button or
+ * row, or, with the controls hidden, only shows them).
  */
 internal fun playerKeyAction(key: PlayerKey, area: PlayerKeyArea): PlayerKeyAction {
     val hidden = area == PlayerKeyArea.CONTROLS_HIDDEN
@@ -54,6 +57,7 @@ internal fun playerKeyAction(key: PlayerKey, area: PlayerKeyArea): PlayerKeyActi
                 PlayerKeyAction.Pass
             }
         PlayerKey.PLAY_PAUSE -> PlayerKeyAction.TogglePlay
+        PlayerKey.OK -> if (area == PlayerKeyArea.SEEK_BAR) PlayerKeyAction.TogglePlay else PlayerKeyAction.Pass
         PlayerKey.PLAY -> PlayerKeyAction.Play
         PlayerKey.PAUSE -> PlayerKeyAction.Pause
     }
@@ -62,7 +66,7 @@ internal fun playerKeyAction(key: PlayerKey, area: PlayerKeyArea): PlayerKeyActi
 /**
  * Runs [playerKeyAction] against [playback], every seek through the one [scrubber] (same steps, speed-up,
  * target label, one real seek on release). The first seek key held wins: while it is down, any other seek
- * key, its press and its release, is swallowed and does nothing. Every key it acts on is consumed on both
+ * key, and OK, its press and its release, is swallowed and does nothing. A held toggle acts once. Every key it acts on is consumed on both
  * down and up, so neither the platform's media session nor a view handles it a second time.
  */
 internal class PlayerKeyHandler(private val scrubber: SeekScrubber) {
@@ -91,7 +95,7 @@ internal class PlayerKeyHandler(private val scrubber: SeekScrubber) {
         reveal: (Boolean) -> Unit,
     ): Boolean {
         val owner = held
-        if (owner != null && owner != key && key in SEEK_KEYS) {
+        if (owner != null && owner != key && (key in SEEK_KEYS || key == PlayerKey.OK)) {
             swallowed += key
             return true
         }

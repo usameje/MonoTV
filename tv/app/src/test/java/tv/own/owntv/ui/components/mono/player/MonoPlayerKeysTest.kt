@@ -41,7 +41,9 @@ class MonoPlayerKeysTest {
         assertEquals(PlayerKey.PLAY_PAUSE, playerKeyOf(Key.MediaPlayPause))
         assertEquals(PlayerKey.PLAY, playerKeyOf(Key.MediaPlay))
         assertEquals(PlayerKey.PAUSE, playerKeyOf(Key.MediaPause))
-        assertEquals(null, playerKeyOf(Key.DirectionCenter))
+        assertEquals(PlayerKey.OK, playerKeyOf(Key.DirectionCenter))
+        assertEquals(PlayerKey.OK, playerKeyOf(Key.Enter))
+        assertEquals(PlayerKey.OK, playerKeyOf(Key.NumPadEnter))
         assertEquals(null, playerKeyOf(Key.Back))
     }
 
@@ -130,5 +132,45 @@ class MonoPlayerKeysTest {
 
         // Released: the next key is free again.
         assertFalse(keys.onKey(PlayerKey.RIGHT, true, 0, 2_000L, row, playback) {})
+    }
+
+    @Test
+    fun ok_togglesOnlyOnTheSeekBar_focusStays() {
+        assertEquals(PlayerKeyAction.TogglePlay, playerKeyAction(PlayerKey.OK, PlayerKeyArea.SEEK_BAR))
+        val (bar, reveals, consumed) = press(PlayerKey.OK, PlayerKeyArea.SEEK_BAR)
+        assertEquals(listOf("toggle"), bar.calls)
+        assertEquals("focus stays on the bar", listOf(false), reveals)
+        assertEquals(true to true, consumed)
+        // Hidden: not the player's, so the controls' "any key only shows them" takes it. Row and panel: presses the focused item.
+        listOf(PlayerKeyArea.CONTROLS_HIDDEN, PlayerKeyArea.BUTTON_ROW, PlayerKeyArea.SIDE_PANEL).forEach { area ->
+            assertEquals(PlayerKeyAction.Pass, playerKeyAction(PlayerKey.OK, area))
+            val (playback, _, notConsumed) = press(PlayerKey.OK, area)
+            assertTrue("$area", playback.calls.isEmpty())
+            assertEquals(false to false, notConsumed)
+        }
+    }
+
+    @Test
+    fun heldOk_togglesOnce() {
+        val playback = FakePlayback()
+        val keys = PlayerKeyHandler(SeekScrubber())
+        repeat(6) { keys.onKey(PlayerKey.OK, true, it, it * 50L, PlayerKeyArea.SEEK_BAR, playback) {} }
+        assertTrue(keys.onKey(PlayerKey.OK, false, 0, 400L, PlayerKeyArea.SEEK_BAR, playback) {})
+        assertEquals(listOf("toggle"), playback.calls)
+    }
+
+    @Test
+    fun ok_whileASeekIsHeld_doesNothing() {
+        val playback = FakePlayback()
+        val keys = PlayerKeyHandler(SeekScrubber())
+        val bar = PlayerKeyArea.SEEK_BAR
+        keys.onKey(PlayerKey.RIGHT, true, 0, 0L, bar, playback) {}
+        assertTrue("swallowed", keys.onKey(PlayerKey.OK, true, 0, 100L, bar, playback) {})
+        assertTrue(keys.onKey(PlayerKey.OK, false, 0, 150L, bar, playback) {})
+        assertTrue("no toggle", playback.calls.isEmpty())
+        keys.onKey(PlayerKey.RIGHT, false, 0, 200L, bar, playback) {}
+        assertEquals(listOf(minute + 10_000L), playback.seeks)
+        keys.onKey(PlayerKey.OK, true, 0, 300L, bar, playback) {}
+        assertEquals("released: OK works again", listOf("toggle"), playback.calls)
     }
 }
