@@ -45,8 +45,10 @@ import coil3.size.Precision
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.components.HeroFacts
+import tv.own.owntv.ui.shared.components.HeroRatingPlacement
 import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 import tv.own.owntv.features.vod.mono.monoHeroFacts
+import tv.own.owntv.features.vod.mono.monoHeroGenresIndex
 import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.components.TechBadge
@@ -171,9 +173,10 @@ internal fun DetailsIconButton(
 internal val DETAILS_ICON_BUTTON = 44.dp
 
 /**
- * The facts under the hero's text, exactly as the hub hero draws them, from the same parts: [HeroFacts]
- * (the rating badge on its own line, then `genres · runtime · year`) fed by [monoHeroFacts]. The age box
- * and the other badges stay in the tech badge group.
+ * The facts under the hero's text, from the hub hero's parts: [HeroFacts] fed by [monoHeroFacts]. In the
+ * Details hero ([ratingFirst]) the rating badge leads the one facts line, `rating · genres · runtime · year`,
+ * and only the genres are shortened when the line is too long; elsewhere (the "More" overlay) the rating
+ * keeps its own line, as on the hub. The age box and the other badges stay in the tech badge group.
  */
 @Composable
 internal fun DetailsHeroFacts(
@@ -183,12 +186,15 @@ internal fun DetailsHeroFacts(
     runtime: String?,
     year: String?,
     modifier: Modifier = Modifier,
+    ratingFirst: Boolean = false,
 ) {
     HeroFacts(
         rating = positiveRatingOrNull(rating),
         ratingSource = ratingSource,
-        facts = monoHeroFacts(genres, runtime, year),
+        facts = monoHeroFacts(genres, runtime, year, stringResource(R.string.details_list_separator)),
         modifier = modifier,
+        ratingPlacement = if (ratingFirst) HeroRatingPlacement.FirstInFacts else HeroRatingPlacement.OwnLine,
+        shrinkIndex = monoHeroGenresIndex(genres),
     )
 }
 

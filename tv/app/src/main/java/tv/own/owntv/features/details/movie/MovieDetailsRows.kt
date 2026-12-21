@@ -100,7 +100,7 @@ private fun focusContent(
     description = facts.overview,
     rating = rating,
     ratingSource = ratingSource,
-    details = monoHeroFacts(genres, facts.runtimeSecs?.let { vodRuntime(it) }, year),
+    details = monoHeroFacts(genres, facts.runtimeSecs?.let { vodRuntime(it) }, year, stringResource(R.string.details_list_separator)),
     ageRating = facts.ageRating,
     logo = logo,
     // The age rating sits in the facts line; the rest (quality, CAM, HDR, audio, CC) on the badge line.

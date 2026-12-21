@@ -104,12 +104,13 @@ object DetailsFactsResolver {
         )
     }
 
-    /** "8K" and "4K" as they are, 1080p and 720p as "HD", SD never; none at all on a cinema recording. */
+    /** "8K" and "4K" as they are, 1080p as "FHD", 720p as "HD", SD never; none at all on a cinema recording. */
     fun qualityBadge(qualityRank: Int, rip: ReleaseRip?): String? = when {
         rip != null -> null
         qualityRank >= 5 -> "8K"
         qualityRank == 4 -> "4K"
-        qualityRank == 3 || qualityRank == 2 -> "HD"
+        qualityRank == 3 -> "FHD"
+        qualityRank == 2 -> "HD"
         else -> null
     }
 

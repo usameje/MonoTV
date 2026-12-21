@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.map
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 import tv.own.owntv.core.customize.CustomizeKeys
 import tv.own.owntv.core.database.entity.SeriesEntity
@@ -133,7 +134,7 @@ private class SeriesBrowseModel(
 
     @Composable
     override fun hubContent(item: SeriesEntity, art: CachedArtwork?, facts: MetadataCacheEntity?, mode: MetadataMode) =
-        seriesHubHeroContent(item, art, facts, mode, seasonsLabel(facts))
+        seriesHubHeroContent(item, art, facts, mode, seasonsLabel(facts), stringResource(R.string.details_list_separator))
 
     @Composable
     override fun OptionsMenu(item: SeriesEntity, callbacks: MonoMenuCallbacks) =
@@ -178,7 +179,7 @@ internal fun buildSeriesHeroInfo(
         year = null,
         rating = rating?.takeIf { it > 0.0 && it <= 10.0 },
         ratingSource = ratingSource,
-        details = monoHeroFacts(genres, seasonsLabel(cache), year),
+        details = monoHeroFacts(genres, seasonsLabel(cache), year, stringResource(R.string.details_list_separator)),
         ageRating = cache?.certification,
         overview = if (tmdbWins) cache?.overview ?: providerPlot else providerPlot ?: cache?.overview,
         badges = monoHeroBadges(series.name, cache?.certification, series.qualityRank, series.advertisedCapabilities, series.subtitleLang),
@@ -197,6 +198,7 @@ internal fun seriesHubHeroContent(
     facts: MetadataCacheEntity?,
     mode: MetadataMode,
     seasonsLabel: String?,
+    listSeparator: String,
 ): HeroContent {
     val (rating, ratingSource) = monoCardRating(series.effectiveRatingX10, series.ratingSource, series.rating)
     val tmdbWins = mode == MetadataMode.TMDB_ONLY
@@ -208,7 +210,7 @@ internal fun seriesHubHeroContent(
         description = if (tmdbWins) facts?.overview ?: plot else plot ?: facts?.overview,
         rating = rating,
         ratingSource = ratingSource,
-        details = monoHeroFacts(parseJsonArray(facts?.genresJson), seasonsLabel, year?.toString()),
+        details = monoHeroFacts(parseJsonArray(facts?.genresJson), seasonsLabel, year?.toString(), listSeparator),
         ageRating = facts?.certification,
         logo = art?.logoUrl,
         posterFallback = series.posterUrl?.takeIf { it.isNotBlank() } ?: art?.posterUrl,

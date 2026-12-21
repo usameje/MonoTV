@@ -12,4 +12,5 @@
     <string name="browse_filter_sort_active">پاڵاوتن و ڕیزکردن · %1$s+</string>
     <string name="browse_row_my_list">لیستی من</string>
     <string name="browse_more_options">هەڵبژاردنی زیاتر</string>
+    <string name="details_list_separator">"، "</string>
 </resources>

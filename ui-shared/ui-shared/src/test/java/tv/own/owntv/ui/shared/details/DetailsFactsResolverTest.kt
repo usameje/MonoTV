@@ -29,7 +29,7 @@ class DetailsFactsResolverTest {
     @Test fun qualityLadder() {
         assertEquals("8K", DetailsFactsResolver.qualityBadge(5, null))
         assertEquals("4K", DetailsFactsResolver.qualityBadge(4, null))
-        assertEquals("HD", DetailsFactsResolver.qualityBadge(3, null))
+        assertEquals("FHD", DetailsFactsResolver.qualityBadge(3, null))
         assertEquals("HD", DetailsFactsResolver.qualityBadge(2, null))
         assertNull(DetailsFactsResolver.qualityBadge(1, null))
         assertNull(DetailsFactsResolver.qualityBadge(0, null))

@@ -30,12 +30,51 @@ import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
+/** Where a hero's rating badge sits: on its own line above the facts (the hubs), or first in the facts line (Details). */
+enum class HeroRatingPlacement { OwnLine, FirstInFacts }
+
+/** One item of a hero's facts line, in reading order. */
+sealed interface HeroFactsItem {
+    data object Rating : HeroFactsItem
+    /** A fact; [flexible] is the one item that is shortened (ellipsized) when the line is too long. */
+    data class Fact(val text: String, val index: Int, val flexible: Boolean) : HeroFactsItem
+    data class Age(val text: String) : HeroFactsItem
+}
+
+/**
+ * The facts line's items in order. With [HeroRatingPlacement.FirstInFacts] the rating leads the line
+ * (`rating · genres · runtime · year`) and only the fact at [shrinkIndex] (the genres) may be shortened, so
+ * runtime and year always show in full; with no such fact nothing shrinks. With [HeroRatingPlacement.OwnLine]
+ * the rating is not part of the line and the last fact shrinks, as before.
+ */
+fun heroFactsLine(
+    hasRating: Boolean,
+    facts: List<String>,
+    ageRating: String?,
+    placement: HeroRatingPlacement,
+    shrinkIndex: Int? = null,
+): List<HeroFactsItem> {
+    val shown = facts.filter { it.isNotBlank() }
+    val age = ageRating?.trim()?.takeIf { it.isNotEmpty() }
+    val flexible = when (placement) {
+        HeroRatingPlacement.OwnLine -> if (age == null) shown.lastIndex else -1
+        HeroRatingPlacement.FirstInFacts -> shrinkIndex?.takeIf { it in shown.indices } ?: -1
+    }
+    return buildList {
+        if (hasRating && placement == HeroRatingPlacement.FirstInFacts) add(HeroFactsItem.Rating)
+        shown.forEachIndexed { i, text -> add(HeroFactsItem.Fact(text, i, flexible = i == flexible)) }
+        age?.let { add(HeroFactsItem.Age(it)) }
+    }
+}
+
 /**
  * What sits under every hero's title, in one order (like Prime Video), with the title's gap in front
- * (12dp, then 8dp and so on, from the spacing tokens): the rating badge on its own
- * line (left out, with no gap, when there is no rating), then one facts line: [facts] (genre,
- * runtime or seasons, year; only what is known) separated by dots, and the [ageRating] as a small
- * filled box. The facts line keeps its height without facts, so heroes do not jump while loading.
+ * (12dp, then 8dp and so on, from the spacing tokens). By default ([HeroRatingPlacement.OwnLine], the hubs)
+ * the rating badge on its own line (left out, with no gap, when there is no rating), then one facts line:
+ * [facts] (genre, runtime or seasons, year; only what is known) separated by dots, and the [ageRating] as a
+ * small filled box. With [HeroRatingPlacement.FirstInFacts] (the Details hero) the rating badge is the first
+ * item of that one line, and only the fact at [shrinkIndex] is shortened when the line is too long
+ * ([heroFactsLine]). The facts line keeps its height without facts, so heroes do not jump while loading.
  */
 @Composable
 fun HeroFacts(
@@ -45,16 +84,18 @@ fun HeroFacts(
     modifier: Modifier = Modifier,
     ageRating: String? = null,
     contentColor: Color? = null,
+    ratingPlacement: HeroRatingPlacement = HeroRatingPlacement.OwnLine,
+    shrinkIndex: Int? = null,
 ) {
     val colors = MonoThemeTokens.colors
     val style = MonoThemeTokens.typography.meta.centeredInLine()
     val ink = contentColor ?: colors.onSurfaceMuted
-    val shown = facts.filter { it.isNotBlank() }
-    val age = ageRating?.trim()?.takeIf { it.isNotEmpty() }
+    val hasRating = validRatingOrNull(rating) != null
+    val items = heroFactsLine(hasRating, facts, ageRating, ratingPlacement, shrinkIndex)
     val spacing = MonoThemeTokens.spacing
     Column(modifier) {
         Spacer(Modifier.height(spacing.heroTitleToRating))
-        if (validRatingOrNull(rating) != null) {
+        if (hasRating && ratingPlacement == HeroRatingPlacement.OwnLine) {
             MonoRatingBadge(rating, ratingSource)
             Spacer(Modifier.height(spacing.heroRatingToFacts))
         }
@@ -63,22 +104,22 @@ fun HeroFacts(
             horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            shown.forEachIndexed { index, fact ->
-                if (index > 0) MonoText("·", style = style, color = ink, maxLines = 1)
-                MonoText(
-                    text = fact.westernDigits(),
-                    modifier = (if (index == shown.lastIndex && age == null) Modifier.weight(1f, fill = false) else Modifier)
-                        .testTag("fact_$index"),
-                    style = style,
-                    color = ink,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Content,
-                )
-            }
-            if (age != null) {
-                if (shown.isNotEmpty()) MonoText("·", style = style, color = ink, maxLines = 1)
-                AgeRatingBox(age, ink)
+            items.forEachIndexed { position, item ->
+                if (position > 0) MonoText("·", style = style, color = ink, maxLines = 1)
+                when (item) {
+                    HeroFactsItem.Rating -> MonoRatingBadge(rating, ratingSource, Modifier.testTag("facts_rating"))
+                    is HeroFactsItem.Fact -> MonoText(
+                        text = item.text.westernDigits(),
+                        modifier = (if (item.flexible) Modifier.weight(1f, fill = false) else Modifier)
+                            .testTag("fact_${item.index}"),
+                        style = style,
+                        color = ink,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textDirection = TextDirection.Content,
+                    )
+                    is HeroFactsItem.Age -> AgeRatingBox(item.text, ink)
+                }
             }
         }
     }

@@ -28,7 +28,7 @@ val LocalOnFocusFill = compositionLocalOf { false }
 enum class TechBadgeTone { Normal, Warning }
 
 /**
- * The one badge of the app: the age rating ("16", "PG-13"), quality ("4K", "HD"), HDR, audio ("5.1",
+ * The one badge of the app: the age rating ("16", "PG-13"), quality ("4K", "FHD", "HD"), HDR, audio ("5.1",
  * "Atmos"), subtitles and the CAM / TS warning. One facts line tall, `shapes.small`, the same padding at
  * both ends, the text bold and centred both ways, western digits, left to right in every language
  * (they are technical tokens). A [TechBadgeTone.Warning] badge takes the palette's `error` colour for its

@@ -38,8 +38,11 @@ internal fun PlayerPanels(
     when (panel) {
         null -> Unit
         PlayerPanel.SUBTITLE_STYLE -> SubtitleStylePanel(onBack = {
-            fromStyle = true
-            onPanel(PlayerPanel.SUBTITLES)
+            val step = playerBackStep(panel, styleSettingOpen = false, controlsVisible = true)
+            if (step is PlayerBackStep.ToPanel) {
+                fromStyle = true
+                onPanel(step.panel)
+            }
         })
         else -> PlayerTrackPanel(
             panel, tracks, features, callbacks,

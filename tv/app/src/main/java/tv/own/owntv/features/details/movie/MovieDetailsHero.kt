@@ -216,6 +216,7 @@ private fun HeroMiddleColumn(
             ratingSource = ui.ratingSource,
             runtime = ui.facts.runtimeSecs?.let { vodRuntime(it) },
             year = ui.year,
+            ratingFirst = true,
         )
     }
 }

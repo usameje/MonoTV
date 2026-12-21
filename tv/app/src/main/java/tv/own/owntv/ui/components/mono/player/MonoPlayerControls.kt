@@ -67,9 +67,12 @@ internal enum class PlayerPanel { SUBTITLES, AUDIO, QUALITY, SUBTITLE_STYLE }
  * and the title at the top; at the bottom the seek row, then the round play button (a spinner while
  * [loading]) and, at the bottom start, the tool buttons [features] turns on (Start over, Subtitles, Audio,
  * Quality), the focused one named under it. All over the fixed dark [VideoChrome.Scrim]. They fade after
- * [HUD_HIDE_MS] of playback without a key; the first key then only brings them back. While a picker is
- * open, or the picture loads, they stay. [overlay] draws over the video (a toast), told how much of the
- * bottom the controls take while they show, so it never covers them.
+ * [HUD_HIDE_MS] of playback without a key; the first key then only brings them back, except Left /
+ * Right, which seek 10 s ([SeekScrubber]) and show the controls with the seek bar focused. On the bar,
+ * Left / Right keep seeking (faster while held, the target time shown); on the button row they move
+ * between buttons. While a picker is open, or the picture loads, they stay. Back is the host window's:
+ * it calls [MonoPlayerHud.back] (hide, then leave). [overlay] draws over the video (a toast), told how
+ * much of the bottom the controls take while they show, so it never covers them.
  */
 @Composable
 fun MonoPlayerControls(
@@ -81,25 +84,36 @@ fun MonoPlayerControls(
     features: MonoPlayerFeatures,
     tracks: MonoPlayerTracks,
     callbacks: MonoPlayerCallbacks,
+    hud: MonoPlayerHud = remember { MonoPlayerHud() },
     overlay: @Composable (bottomClearance: Dp) -> Unit = {},
 ) {
     val focus = remember { PlayerFocus() }
+    val scrubber = remember { SeekScrubber() }
     var keyStamp by remember { mutableIntStateOf(0) }
-    var hudVisible by remember { mutableStateOf(true) }
-    var panel by remember { mutableStateOf<PlayerPanel?>(null) }
-    LaunchedEffect(keyStamp, playing, panel) {
-        hudVisible = true
-        if (playing && panel == null) {
+    var seekFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(keyStamp, playing, hud.panel) {
+        hud.visible = true
+        if (playing && hud.panel == null) {
             delay(HUD_HIDE_MS)
-            hudVisible = false
+            hud.visible = false
         }
     }
+    LaunchedEffect(scrubber.targetMs) {
+        if (scrubber.targetMs == null) return@LaunchedEffect
+        delay(SEEK_IDLE_COMMIT_MS)
+        scrubber.commit()?.let(playback::seekTo)
+    }
     LaunchedEffect(Unit) { runCatching { focus.play.requestFocus() } }
-    val hudAlpha by animateFloatAsState(if (hudVisible) 1f else 0f)
+    val hudAlpha by animateFloatAsState(if (hud.visible) 1f else 0f)
     var controlsHeight by remember { mutableIntStateOf(0) }
     Box(
         Modifier.fillMaxSize()
-            .onPreviewKeyEvent { e -> onHudKey(e, hudVisible, playback::togglePlay) { keyStamp++ } }
+            .onPreviewKeyEvent { e ->
+                onSeekKey(e, scrubber, playback, seekKeysSeek = !hud.visible || seekFocused) {
+                    if (!hud.visible) runCatching { focus.seek.requestFocus() }
+                    keyStamp++
+                } || onHudKey(e, hud.visible, playback::togglePlay) { keyStamp++ }
+            }
             .trapAllFocusExit()
             .focusGroup(),
     ) {
@@ -118,13 +132,13 @@ fun MonoPlayerControls(
                 .padding(start = spacing.tvSafeHorizontal, end = spacing.tvSafeHorizontal, top = spacing.xxl, bottom = spacing.xl),
             verticalArrangement = Arrangement.spacedBy(spacing.lg),
         ) {
-            PlayerSeekRow(playback)
-            PlayerButtonRow(playing, loading, features, tracks, focus, playback::togglePlay, callbacks.onStartOver) { panel = it }
+            PlayerSeekRow(playback, scrubber.targetMs, Modifier.focusRequester(focus.seek)) { seekFocused = it }
+            PlayerButtonRow(playing, loading, features, tracks, focus, playback::togglePlay, callbacks.onStartOver) { hud.panel = it }
         }
     }
-    overlay(if (hudVisible) with(LocalDensity.current) { controlsHeight.toDp() } else 0.dp)
-    PlayerPanels(panel, tracks, features, callbacks, onPanel = { panel = it }) { closed ->
-        panel = null
+    overlay(if (hud.visible) with(LocalDensity.current) { controlsHeight.toDp() } else 0.dp)
+    PlayerPanels(hud.panel, tracks, features, callbacks, onPanel = { hud.panel = it }) { closed ->
+        hud.panel = null
         runCatching { focus.of(closed).requestFocus() }
     }
 }
@@ -132,6 +146,7 @@ fun MonoPlayerControls(
 /** One focus target per button, so a closed picker gives focus back to the button that opened it. */
 internal class PlayerFocus {
     val play = FocusRequester()
+    val seek = FocusRequester()
     val startOver = FocusRequester()
     val subtitles = FocusRequester()
     val audio = FocusRequester()
@@ -236,6 +251,32 @@ private fun PlayerTitle(eyebrow: String?, title: String?, modifier: Modifier) {
         if (!title.isNullOrBlank()) {
             MonoText(title, style = typography.title, color = VideoChrome.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+    }
+}
+
+/**
+ * Left / Right as physical keys (Left back, Right forward in every language) when they seek: controls
+ * hidden or the bar focused. Key down moves the target ([onPress] shows the controls), key up plays it.
+ */
+private fun onSeekKey(e: KeyEvent, scrubber: SeekScrubber, playback: MonoPlayback, seekKeysSeek: Boolean, onPress: () -> Unit): Boolean {
+    val forward = when (e.key) {
+        Key.DirectionRight -> true
+        Key.DirectionLeft -> false
+        else -> return false
+    }
+    return when (e.type) {
+        KeyEventType.KeyDown -> {
+            if (!seekKeysSeek) return false
+            scrubber.press(forward, e.nativeKeyEvent.repeatCount, e.nativeKeyEvent.eventTime, playback.positionMs(), playback.durationMs())
+            onPress()
+            true
+        }
+        KeyEventType.KeyUp -> {
+            val target = scrubber.commit() ?: return false
+            playback.seekTo(target)
+            true
+        }
+        else -> false
     }
 }
 

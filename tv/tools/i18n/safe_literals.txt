@@ -1140,7 +1140,6 @@
 1	empty	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodCategoryPicker.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodCategoryPicker.kt	mono_vod_picker_cat
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodFacts.kt	${cleanTitle.ifBlank { name }.lowercase()}|$year
-1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodFacts.kt	,
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodGrid.kt	mono_vod_poster
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodGrid.kt	mono_vod_skeleton
 1	protocol	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubScreen.kt	__see_all__

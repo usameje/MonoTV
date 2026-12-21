@@ -45,6 +45,7 @@ import tv.own.owntv.ui.components.ToastKind
 import tv.own.owntv.ui.components.mono.player.Media3Playback
 import tv.own.owntv.ui.components.mono.player.MonoPlayerCallbacks
 import tv.own.owntv.ui.components.mono.player.MonoPlayerControls
+import tv.own.owntv.ui.components.mono.player.MonoPlayerHud
 import tv.own.owntv.ui.components.mono.player.MonoPlayerFeatures
 import tv.own.owntv.ui.components.mono.player.MonoPlayerTracks
 import tv.own.owntv.ui.components.mono.player.MonoTrackChoice
@@ -173,7 +174,8 @@ private class TrailerSession(
  * The trailer, full screen in the app's own Media3 player: streams from [YouTubeStreamResolver]
  * (NewPipeExtractor, the same source as the hero's background trailer), the best picture up to 1080p by
  * default (up to the screen's own height when chosen), YouTube's captions and audio tracks, and the app's
- * shared [MonoPlayerControls] with the trailer's buttons. Back calls [onExit]. When no key of [videoKey]
+ * shared [MonoPlayerControls] with the trailer's buttons. Back, one step a press: a side panel closes
+ * (its own window), shown controls hide, then [onExit] ([MonoPlayerHud.back]). When no key of [videoKey]
  * can be played, [onFailed] runs instead (the caller says so and closes); there is no embed.
  */
 @Composable
@@ -220,7 +222,8 @@ fun MonoTrailerScreen(videoKey: String, title: String?, onFailed: () -> Unit, on
     ) { playing = it }
     PauseWhenStopped(player)
 
-    TrailerStage(playerView, cues, onExit) {
+    val hud = remember { MonoPlayerHud() }
+    TrailerStage(playerView, cues, onBack = { hud.back(latestExit) }) {
         MonoPlayerControls(
             playback = playback,
             playing = playing,
@@ -230,6 +233,7 @@ fun MonoTrailerScreen(videoKey: String, title: String?, onFailed: () -> Unit, on
             features = TRAILER_FEATURES,
             tracks = tracks,
             callbacks = trailerCallbacks(session, player),
+            hud = hud,
         ) { clearance -> MonoToast(toast, bottomClearance = clearance) }
     }
 }
@@ -239,8 +243,9 @@ fun MonoTrailerScreen(videoKey: String, title: String?, onFailed: () -> Unit, on
  * subtitle renderer and look (Settings → Subtitle appearance, so trailers match films), then [controls].
  */
 @Composable
-private fun TrailerStage(playerView: PlayerView?, cues: List<Cue>, onExit: () -> Unit, controls: @Composable () -> Unit) {
-    OwnTVPopup(onDismissRequest = onExit, stageLayout = true, stageScaled = false) {
+private fun TrailerStage(playerView: PlayerView?, cues: List<Cue>, onBack: () -> Unit, controls: @Composable () -> Unit) {
+    // Back reaches the player only here (the window's dismiss request), so one press is one step.
+    OwnTVPopup(onDismissRequest = onBack, stageLayout = true, stageScaled = false) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             playerView?.let { view -> AndroidView(factory = { view }, modifier = Modifier.fillMaxSize()) }
             StyledSubtitleView(cues = cues, modifier = Modifier.fillMaxSize())

@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.map
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 import tv.own.owntv.core.customize.CustomizeKeys
 import tv.own.owntv.core.database.entity.MovieEntity
@@ -146,7 +147,7 @@ private class MovieBrowseModel(
 
     @Composable
     override fun hubContent(item: MovieEntity, art: CachedArtwork?, facts: MetadataCacheEntity?, mode: MetadataMode) =
-        movieHubHeroContent(item, art, facts, mode, movieLength(item, facts))
+        movieHubHeroContent(item, art, facts, mode, movieLength(item, facts), stringResource(R.string.details_list_separator))
 
     @Composable
     override fun OptionsMenu(item: MovieEntity, callbacks: MonoMenuCallbacks) =
@@ -189,7 +190,7 @@ internal fun buildMovieHeroInfo(
         year = null,
         rating = rating?.takeIf { it > 0.0 && it <= 10.0 },
         ratingSource = ratingSource,
-        details = monoHeroFacts(genres, duration, year),
+        details = monoHeroFacts(genres, duration, year, stringResource(R.string.details_list_separator)),
         ageRating = cache?.certification,
         overview = if (tmdbWins) cache?.overview ?: providerPlot else providerPlot ?: cache?.overview,
         badges = monoHeroBadges(movie.name, cache?.certification, movie.qualityRank, movie.advertisedCapabilities, movie.subtitleLang),
@@ -211,6 +212,7 @@ internal fun movieHubHeroContent(
     facts: MetadataCacheEntity?,
     mode: MetadataMode,
     lengthLabel: String?,
+    listSeparator: String,
 ): HeroContent {
     val (rating, ratingSource) = monoCardRating(movie.effectiveRatingX10, movie.ratingSource, movie.rating)
     val tmdbWins = mode == MetadataMode.TMDB_ONLY
@@ -222,7 +224,7 @@ internal fun movieHubHeroContent(
         description = if (tmdbWins) facts?.overview ?: plot else plot ?: facts?.overview,
         rating = rating,
         ratingSource = ratingSource,
-        details = monoHeroFacts(parseJsonArray(facts?.genresJson), lengthLabel, year?.toString()),
+        details = monoHeroFacts(parseJsonArray(facts?.genresJson), lengthLabel, year?.toString(), listSeparator),
         ageRating = facts?.certification,
         logo = art?.logoUrl,
         posterFallback = movie.posterUrl?.takeIf { it.isNotBlank() } ?: art?.posterUrl,

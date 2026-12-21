@@ -20,9 +20,24 @@ class MonoVodFactsTest {
     fun heroFacts_keepOrderAndSkipWhatIsUnknown() {
         assertEquals(
             listOf("Drama, Crime", "1h 52m", "2025"),
-            monoHeroFacts(listOf("Drama", "Crime", "Thriller"), "1h 52m", "2025"),
+            monoHeroFacts(listOf("Drama", "Crime", "Thriller"), "1h 52m", "2025", ", "),
         )
-        assertEquals(listOf("2025"), monoHeroFacts(emptyList(), null, "2025"))
+        assertEquals(listOf("2025"), monoHeroFacts(emptyList(), null, "2025", ", "))
+    }
+
+    @Test
+    fun heroFacts_joinGenresWithTheLanguagesSeparator() {
+        assertEquals(
+            listOf("مغامرة، حركة", "2025"),
+            monoHeroFacts(listOf("مغامرة", "حركة"), null, "2025", "، "),
+        )
+    }
+
+    @Test
+    fun heroFacts_genresAreTheItemThatShrinks_onlyWhenThereAreGenres() {
+        assertEquals(0, monoHeroGenresIndex(listOf("Drama")))
+        assertEquals(null, monoHeroGenresIndex(emptyList()))
+        assertEquals(null, monoHeroGenresIndex(listOf(" ")))
     }
 
     @Test

@@ -113,7 +113,10 @@ internal fun SubtitleStylePanel(onBack: () -> Unit) {
                     settings.setSubtitleStyleEnabled(true)
                 }
             },
-            onBack = { open = null },
+            onBack = {
+                val step = playerBackStep(PlayerPanel.SUBTITLE_STYLE, styleSettingOpen = true, controlsVisible = true)
+                if (step == PlayerBackStep.ToStyleList) open = null
+            },
         )
     }
 }
