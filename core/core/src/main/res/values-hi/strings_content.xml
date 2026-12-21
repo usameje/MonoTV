@@ -389,4 +389,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> फ़ोल्डर जोड़ें</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> फ़ोल्डर जोड़ें</item>
     </plurals>
+    <string name="content_sort_highest_rated">सर्वोच्च रेटिंग</string>
+    <string name="content_sort_highest_rated_hint">सबसे अच्छी रेटिंग पहले; कम वोट वाले शीर्षक शामिल नहीं किए जाते</string>
 </resources>

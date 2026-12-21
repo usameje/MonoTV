@@ -3,4 +3,10 @@
     <string name="details_more_details">Подробнее</string>
     <string name="hero_watch_now">Смотреть</string>
     <string name="home_row_trending">В тренде</string>
+    <string name="rating_filter_minimum_title">Минимальный рейтинг IMDb</string>
+    <string name="rating_filter_minimum_hint">Скрывает названия с рейтингом ниже этого</string>
+    <string name="rating_filter_all_ratings">Все рейтинги</string>
+    <string name="rating_filter_and_up">%1$s и выше</string>
+    <string name="browse_sort_alpha_hint">По алфавиту, от А до Я</string>
+    <string name="browse_filter_sort">Фильтр и сортировка</string>
 </resources>

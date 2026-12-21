@@ -389,4 +389,6 @@
         <item quantity="one">Lägg till <xliff:g id="count">%1$d</xliff:g> mapp</item>
         <item quantity="other">Lägg till <xliff:g id="count">%1$d</xliff:g> mappar</item>
     </plurals>
+    <string name="content_sort_highest_rated">Högst betyg</string>
+    <string name="content_sort_highest_rated_hint">Högst betyg först; titlar med få röster utelämnas</string>
 </resources>

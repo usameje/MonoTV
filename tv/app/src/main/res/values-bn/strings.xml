@@ -3,4 +3,10 @@
     <string name="details_more_details">আরও বিস্তারিত</string>
     <string name="hero_watch_now">এখনই দেখুন</string>
     <string name="home_row_trending">ট্রেন্ডিং</string>
+    <string name="rating_filter_minimum_title">সর্বনিম্ন IMDb রেটিং</string>
+    <string name="rating_filter_minimum_hint">এর চেয়ে কম রেটিংয়ের শিরোনাম লুকিয়ে রাখে</string>
+    <string name="rating_filter_all_ratings">সব রেটিং</string>
+    <string name="rating_filter_and_up">%1$s ও তার বেশি</string>
+    <string name="browse_sort_alpha_hint">বর্ণানুক্রমিক, A থেকে Z</string>
+    <string name="browse_filter_sort">ফিল্টার ও সাজানো</string>
 </resources>

@@ -23,3 +23,14 @@ class MonoSidePanelTest {
         assertTrue(MonoSidePanelDefaults.RowHeight.value >= 48f)
     }
 }
+
+class RatingFilterRingTest {
+    @Test
+    fun `each minimum rating row has a ring and the rows run from worse to better bands`() {
+        val scores = RatingFilterOption.entries.mapNotNull { it.minimumRatingX10?.let { x10 -> x10 / 10.0 } }
+        assertEquals(listOf(6.0, 7.0, 7.5, 8.0), scores)
+        val bands = scores.map { ratingBand(it) }
+        assertEquals(bands.sortedBy { it.ordinal }, bands)
+        assertEquals(null, RatingFilterOption.ALL.minimumRatingX10)
+    }
+}

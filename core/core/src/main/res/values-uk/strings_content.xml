@@ -423,4 +423,6 @@
         <item quantity="many">Додати <xliff:g id="count">%1$d</xliff:g> папок</item>
         <item quantity="other">Додати <xliff:g id="count">%1$d</xliff:g> папок</item>
     </plurals>
+    <string name="content_sort_highest_rated">З високим рейтингом</string>
+    <string name="content_sort_highest_rated_hint">Спочатку з найвищим рейтингом; назви з малою кількістю голосів не показуються</string>
 </resources>

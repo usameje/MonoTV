@@ -3,4 +3,10 @@
     <string name="details_more_details">Xehetasun gehiago</string>
     <string name="hero_watch_now">Ikusi orain</string>
     <string name="home_row_trending">Joeran</string>
+    <string name="rating_filter_minimum_title">IMDb gutxieneko balorazioa</string>
+    <string name="rating_filter_minimum_hint">Balorazio hau baino baxuagoa duten izenburuak ezkutatzen ditu</string>
+    <string name="rating_filter_all_ratings">Balorazio guztiak</string>
+    <string name="rating_filter_and_up">%1$s edo gehiago</string>
+    <string name="browse_sort_alpha_hint">Alfabetikoa, A-tik Z-ra</string>
+    <string name="browse_filter_sort">Iragazi eta ordenatu</string>
 </resources>

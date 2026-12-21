@@ -389,4 +389,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> klasör ekle</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> klasör ekle</item>
     </plurals>
+    <string name="content_sort_highest_rated">En yüksek puanlı</string>
+    <string name="content_sort_highest_rated_hint">En yüksek puanlılar önce; az oy alan yapımlar dışarıda bırakılır</string>
 </resources>

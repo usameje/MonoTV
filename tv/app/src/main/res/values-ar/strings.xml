@@ -57,4 +57,8 @@
     <string name="browse_hold_ok_hint">اضغط OK مطولاً لمزيد من الخيارات</string>
     <string name="browse_see_all_count">عرض الكل (%1$s)</string>
     <string name="browse_filter_categories_hint">تصفية التصنيفات…</string>
+    <string name="rating_filter_minimum_title">الحد الأدنى لتقييم IMDb</string>
+    <string name="rating_filter_minimum_hint">يخفي الأعمال الأقل من هذا التقييم</string>
+    <string name="rating_filter_all_ratings">كل التقييمات</string>
+    <string name="rating_filter_and_up">%1$s وأكثر</string>
 </resources>

@@ -372,4 +372,6 @@
     <plurals name="files_add_selected">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 個のフォルダを追加</item>
     </plurals>
+    <string name="content_sort_highest_rated">高評価順</string>
+    <string name="content_sort_highest_rated_hint">評価の高い順。投票数が少ない作品は除外されます</string>
 </resources>

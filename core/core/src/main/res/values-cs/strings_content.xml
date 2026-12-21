@@ -423,4 +423,6 @@
         <item quantity="many">Přidat <xliff:g id="count">%1$d</xliff:g> složek</item>
         <item quantity="other">Přidat <xliff:g id="count">%1$d</xliff:g> složek</item>
     </plurals>
+    <string name="content_sort_highest_rated">Nejlépe hodnocené</string>
+    <string name="content_sort_highest_rated_hint">Nejlépe hodnocené první; tituly s malým počtem hlasů se vynechají</string>
 </resources>

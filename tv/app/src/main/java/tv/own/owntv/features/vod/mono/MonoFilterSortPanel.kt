@@ -14,7 +14,8 @@ import tv.own.owntv.ui.components.mono.MonoSidePanelHost
 import tv.own.owntv.ui.components.mono.MonoSidePanelItem
 import tv.own.owntv.ui.shared.components.MonoSidePanelSection
 import tv.own.owntv.ui.shared.components.RatingFilterOption
-import tv.own.owntv.ui.shared.components.ratingFilterLabel
+import tv.own.owntv.ui.shared.components.MonoRatingRing
+import tv.own.owntv.ui.shared.components.formatRatingThreshold
 
 /** One row of the sort section: its own icon, its label and the line that says what it does. */
 internal class SortChoice(
@@ -34,7 +35,7 @@ internal val SortChoices = listOf(
 
 /**
  * Filter & sort for Movies and Series, in the shared side panel: a sort section (every row with its own
- * icon and hint) and an IMDb section (no icons; the check marks the choice). Picking a row applies it and
+ * icon and hint) and a minimum IMDb rating section (the badge's score ring leads each row; the check marks the choice). Picking a row applies it and
  * closes the panel. Favorites and History have one fixed order, so their sort section is a single disabled
  * row. Back closes it.
  */
@@ -92,13 +93,25 @@ private fun SortSection(
 
 @Composable
 private fun RatingSection(current: RatingFilterOption, focus: FocusRequester?, onPick: (RatingFilterOption) -> Unit) {
-    MonoSidePanelSection(stringResource(R.string.rating_filter_imdb))
+    MonoSidePanelSection(
+        text = stringResource(R.string.rating_filter_minimum_title),
+        hint = stringResource(R.string.rating_filter_minimum_hint),
+    )
     RatingFilterOption.entries.forEach { option ->
+        // The score ring of the rating badge in the icon column: the threshold's own colour, empty for "All ratings".
+        val score = option.minimumRatingX10?.let { it / 10.0 }
         MonoSidePanelItem(
-            text = ratingFilterLabel(option),
+            text = ratingFilterPanelLabel(option),
             checked = option == current,
             onClick = { onPick(option) },
+            leadingContent = { tint, focused -> MonoRatingRing(score, tint, colored = !focused) },
             modifier = if (option == current && focus != null) Modifier.focusRequester(focus) else Modifier,
         )
     }
 }
+
+/** The row label: "All ratings", or "7.0 and up" (never a bare "7.0+"). */
+@Composable
+private fun ratingFilterPanelLabel(option: RatingFilterOption): String =
+    option.minimumRatingX10?.let { stringResource(R.string.rating_filter_and_up, formatRatingThreshold(it)) }
+        ?: stringResource(R.string.rating_filter_all_ratings)

@@ -149,5 +149,5 @@ fun ratingFilterLabel(option: RatingFilterOption): String =
         stringResource(R.string.rating_filter_minimum, formatRatingThreshold(it))
     } ?: stringResource(R.string.rating_filter_all)
 
-internal fun formatRatingThreshold(ratingX10: Int): String =
+fun formatRatingThreshold(ratingX10: Int): String =
     String.format(Locale.US, "%.1f", ratingX10 / 10.0).westernDigits()

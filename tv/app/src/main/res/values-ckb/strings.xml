@@ -3,4 +3,10 @@
     <string name="details_more_details">وردەکاریی زیاتر</string>
     <string name="hero_watch_now">ئێستا بیبینە</string>
     <string name="home_row_trending">باوەکان</string>
+    <string name="rating_filter_minimum_title">کەمترین هەڵسەنگاندنی IMDb</string>
+    <string name="rating_filter_minimum_hint">ئەو ناونیشانانە دەشارێتەوە کە هەڵسەنگاندنیان لەمە کەمترە</string>
+    <string name="rating_filter_all_ratings">هەموو هەڵسەنگاندنەکان</string>
+    <string name="rating_filter_and_up">%1$s و سەرووتر</string>
+    <string name="browse_sort_alpha_hint">ئەلفوبێیی، لە A بۆ Z</string>
+    <string name="browse_filter_sort">پاڵاوتن و ڕیزکردن</string>
 </resources>

@@ -389,4 +389,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> Ordner hinzufügen</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> Ordner hinzufügen</item>
     </plurals>
+    <string name="content_sort_highest_rated">Beste Bewertung</string>
+    <string name="content_sort_highest_rated_hint">Beste Bewertung zuerst; Titel mit wenigen Stimmen werden ausgeblendet</string>
 </resources>

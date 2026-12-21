@@ -406,4 +406,6 @@
         <item quantity="many">Aggiungi <xliff:g id="count">%1$d</xliff:g> cartelle</item>
         <item quantity="other">Aggiungi <xliff:g id="count">%1$d</xliff:g> cartelle</item>
     </plurals>
+    <string name="content_sort_highest_rated">Più votati</string>
+    <string name="content_sort_highest_rated_hint">Prima i più votati; i titoli con pochi voti sono esclusi</string>
 </resources>

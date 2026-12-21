@@ -3,4 +3,10 @@
     <string name="details_more_details">További részletek</string>
     <string name="hero_watch_now">Megtekintés</string>
     <string name="home_row_trending">Felkapott</string>
+    <string name="rating_filter_minimum_title">Minimális IMDb-értékelés</string>
+    <string name="rating_filter_minimum_hint">Elrejti az ennél alacsonyabb értékelésű címeket</string>
+    <string name="rating_filter_all_ratings">Minden értékelés</string>
+    <string name="rating_filter_and_up">%1$s vagy több</string>
+    <string name="browse_sort_alpha_hint">Betűrendben, A-tól Z-ig</string>
+    <string name="browse_filter_sort">Szűrés és rendezés</string>
 </resources>

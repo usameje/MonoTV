@@ -3,4 +3,10 @@
     <string name="details_more_details">更多详情</string>
     <string name="hero_watch_now">立即观看</string>
     <string name="home_row_trending">热门</string>
+    <string name="rating_filter_minimum_title">IMDb 最低评分</string>
+    <string name="rating_filter_minimum_hint">隐藏评分低于此值的影片</string>
+    <string name="rating_filter_all_ratings">所有评分</string>
+    <string name="rating_filter_and_up">%1$s 及以上</string>
+    <string name="browse_sort_alpha_hint">按字母顺序，A 到 Z</string>
+    <string name="browse_filter_sort">筛选和排序</string>
 </resources>

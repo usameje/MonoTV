@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -139,26 +140,43 @@ private fun MonoSidePanelHeader(title: String, count: Int?, maxLines: Int) {
             color = MonoThemeTokens.colors.onBackground,
             maxLines = maxLines,
             overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
+            textAlign = TextAlign.Start,
             modifier = Modifier.weight(1f),
         )
         if (count != null) MonoCountBadge(count, focused = false)
     }
 }
 
-/** A section heading inside a panel. */
+/**
+ * A section heading inside a panel, with an optional one-line [hint] under it. Both start on the panel's
+ * start edge (right in RTL, left in LTR) whatever script the words are in, so every section reads from
+ * the same edge; the direction is the layout's, never the text's.
+ */
 @Composable
-fun MonoSidePanelSection(text: String) {
+fun MonoSidePanelSection(text: String, hint: String? = null) {
     val spacing = MonoThemeTokens.spacing
-    MonoText(
-        text = text,
-        style = MonoThemeTokens.typography.meta,
-        color = MonoThemeTokens.colors.onSurfaceMuted,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        textDirection = TextDirection.Content,
-        modifier = Modifier.fillMaxWidth().padding(start = spacing.md, end = spacing.md, top = spacing.md, bottom = spacing.xs),
-    )
+    Column(Modifier.fillMaxWidth().padding(start = spacing.md, end = spacing.md, top = spacing.md, bottom = spacing.xs)) {
+        MonoText(
+            text = text,
+            style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.SemiBold),
+            color = MonoThemeTokens.colors.onSurfaceMuted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Start,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (!hint.isNullOrBlank()) {
+            MonoText(
+                text = hint,
+                style = MonoThemeTokens.typography.meta,
+                color = MonoThemeTokens.colors.onSurfaceMuted,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
 }
 
 /** A thin rule between the parts of a panel. */
@@ -190,7 +208,7 @@ fun MonoSidePanelRow(
     enabled: Boolean = true,
     danger: Boolean = false,
     onLongClick: (() -> Unit)? = null,
-    leading: (@Composable (tint: Color) -> Unit)? = null,
+    leading: (@Composable (tint: Color, focused: Boolean) -> Unit)? = null,
     trailing: (@Composable (tint: Color) -> Unit)? = null,
 ) {
     val colors = MonoThemeTokens.colors
@@ -231,7 +249,7 @@ fun MonoSidePanelRow(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        leading?.invoke(muted)
+        leading?.invoke(muted, focused)
         // The name keeps to the row's start edge and reads in its own direction, so an Arabic name in a
         // left-to-right app (or the reverse) never drifts toward the count.
         Column(Modifier.weight(1f)) {

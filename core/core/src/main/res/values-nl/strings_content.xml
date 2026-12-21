@@ -389,4 +389,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> map toevoegen</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> mappen toevoegen</item>
     </plurals>
+    <string name="content_sort_highest_rated">Hoogst beoordeeld</string>
+    <string name="content_sort_highest_rated_hint">Hoogst beoordeeld eerst; titels met weinig stemmen worden weggelaten</string>
 </resources>

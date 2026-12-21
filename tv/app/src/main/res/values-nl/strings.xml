@@ -3,4 +3,10 @@
     <string name="details_more_details">Meer details</string>
     <string name="hero_watch_now">Nu kijken</string>
     <string name="home_row_trending">Populair</string>
+    <string name="rating_filter_minimum_title">Minimale IMDb-beoordeling</string>
+    <string name="rating_filter_minimum_hint">Verbergt titels met een lagere beoordeling</string>
+    <string name="rating_filter_all_ratings">Alle beoordelingen</string>
+    <string name="rating_filter_and_up">%1$s en hoger</string>
+    <string name="browse_sort_alpha_hint">Alfabetisch, van A tot Z</string>
+    <string name="browse_filter_sort">Filteren en sorteren</string>
 </resources>

@@ -389,4 +389,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> টি ফোল্ডার যোগ করুন</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> টি ফোল্ডার যোগ করুন</item>
     </plurals>
+    <string name="content_sort_highest_rated">সর্বোচ্চ রেটিং</string>
+    <string name="content_sort_highest_rated_hint">সর্বোচ্চ রেটিং আগে; কম ভোটের শিরোনাম বাদ দেওয়া হয়</string>
 </resources>
