@@ -1,4 +1,4 @@
-package tv.own.owntv.features.details.movie
+package tv.own.owntv.features.details.shared
 
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,21 +49,47 @@ import tv.own.owntv.ui.components.mono.HERO_TITLE_SLOT
 import tv.own.owntv.ui.components.mono.HeroHeading
 import tv.own.owntv.ui.components.mono.PillButton
 import tv.own.owntv.ui.components.mono.HeroBodyText
+import tv.own.owntv.ui.shared.components.RatingSource
+import tv.own.owntv.ui.shared.details.DetailsFacts
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-/** The focus targets of the movie page, so Back, overlays and rows can hand focus back to the right one. */
+/** The focus targets a Details page has whatever it shows, so Back, overlays and rows can hand focus back. */
 @Stable
-internal class MovieDetailsFocus {
+internal class DetailsFocus {
     val play = FocusRequester()
     val trailer = FocusRequester()
     val options = FocusRequester()
     val more = FocusRequester()
+
+    /** Where Down from the hero lands: the first row, or the series page's season row. */
     val firstRow = FocusRequester()
     val rowTrailer = FocusRequester()
 }
 
+/** What the hero draws, the same for a film and a series. */
+@Immutable
+internal data class DetailsHeroUi(
+    val title: String,
+    val logoUrl: String?,
+    val isFavorite: Boolean,
+    val hasTrailer: Boolean,
+    /** What Play does: "Play", "Resume · 31 min left", "Play S1 E1". */
+    val playLabel: String,
+    /** The resume point under Play, or null. */
+    val progress: Float?,
+    /** The download icon's spoken name; null leaves the icon out. */
+    val downloadLabel: String?,
+    val genres: List<String>,
+    val rating: Double?,
+    val ratingSource: RatingSource,
+    /** The runtime of a film, the number of seasons of a series. */
+    val length: String?,
+    val year: String?,
+    val facts: DetailsFacts,
+)
+
 /** The hero's callbacks, in one place so the layout functions stay short. */
-internal class MovieHeroActions(
+internal class DetailsHeroActions(
     val onPlay: () -> Unit,
     val onToggleFavorite: () -> Unit,
     val onTrailer: () -> Unit,
@@ -77,10 +104,10 @@ internal class MovieHeroActions(
  * overview with "More" and the facts line, then the cast line and the tech badges.
  */
 @Composable
-internal fun MovieDetailsHero(
-    ui: MovieDetailsUi,
-    focus: MovieDetailsFocus,
-    actions: MovieHeroActions,
+internal fun DetailsHero(
+    ui: DetailsHeroUi,
+    focus: DetailsFocus,
+    actions: DetailsHeroActions,
     /** Down from Play or More: the page collapses the hero and moves focus to the first row. Null: no rows. */
     onDownToRows: (() -> Unit)?,
     /** The columns' top edge in root pixels, for the scrim band under them. */
@@ -125,9 +152,9 @@ internal fun DetailsTitleSlot(title: String, logoUrl: String?, logoMaxWidth: Dp,
 
 @Composable
 private fun HeroStartColumn(
-    ui: MovieDetailsUi,
-    focus: MovieDetailsFocus,
-    actions: MovieHeroActions,
+    ui: DetailsHeroUi,
+    focus: DetailsFocus,
+    actions: DetailsHeroActions,
     toRows: Modifier,
     modifier: Modifier,
 ) {
@@ -136,13 +163,13 @@ private fun HeroStartColumn(
     Column(modifier) {
         Row(Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
             DetailsIconButton(OwnTVIcon.FAVORITE, myList, actions.onToggleFavorite, filled = ui.isFavorite)
-            if (ui.trailerKey != null) {
+            if (ui.hasTrailer) {
                 DetailsIconButton(
                     OwnTVIcon.PLAY_CIRCLE, stringResource(R.string.content_play_trailer), actions.onTrailer,
                     Modifier.focusRequester(focus.trailer),
                 )
             }
-            DetailsIconButton(OwnTVIcon.DOWNLOADS, stringResource(R.string.content_download), actions.onDownload)
+            ui.downloadLabel?.let { DetailsIconButton(OwnTVIcon.DOWNLOADS, it, actions.onDownload) }
             DetailsIconButton(
                 OwnTVIcon.MORE, stringResource(R.string.browse_more_options), actions.onOptions,
                 Modifier.focusRequester(focus.options),
@@ -150,7 +177,7 @@ private fun HeroStartColumn(
         }
         Spacer(Modifier.height(spacing.md))
         PillButton(
-            text = playLabel(ui),
+            text = ui.playLabel,
             onClick = actions.onPlay,
             modifier = Modifier.fillMaxWidth().focusRequester(focus.play).then(toRows),
             primary = true,
@@ -165,18 +192,17 @@ private fun HeroStartColumn(
     }
 }
 
+/** "Resume" (or [resume]) with the time left when it is known. */
 @Composable
-private fun playLabel(ui: MovieDetailsUi): String {
-    if (!ui.resumable) return stringResource(R.string.content_play)
-    val resume = stringResource(R.string.common_resume)
-    val left = ui.remainingSecs?.let { stringResource(R.string.home_time_left, vodRuntime(it)) } ?: return resume
+internal fun resumeLabel(resume: String, remainingSecs: Int?): String {
+    val left = remainingSecs?.let { stringResource(R.string.home_time_left, vodRuntime(it)) } ?: return resume
     return resume + stringResource(R.string.content_epg_bits_separator) + left
 }
 
 @Composable
 private fun HeroMiddleColumn(
-    ui: MovieDetailsUi,
-    focus: MovieDetailsFocus,
+    ui: DetailsHeroUi,
+    focus: DetailsFocus,
     onMore: () -> Unit,
     toRows: Modifier,
     modifier: Modifier,
@@ -204,7 +230,7 @@ private fun HeroMiddleColumn(
             genres = ui.genres,
             rating = ui.rating,
             ratingSource = ui.ratingSource,
-            runtime = ui.facts.runtimeSecs?.let { vodRuntime(it) },
+            length = ui.length,
             year = ui.year,
             ratingFirst = true,
         )

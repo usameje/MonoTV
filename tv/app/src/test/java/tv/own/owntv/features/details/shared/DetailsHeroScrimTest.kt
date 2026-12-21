@@ -1,4 +1,4 @@
-package tv.own.owntv.features.details.movie
+package tv.own.owntv.features.details.shared
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver

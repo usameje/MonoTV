@@ -1,4 +1,4 @@
-package tv.own.owntv.features.details.movie
+package tv.own.owntv.features.details.shared
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
@@ -51,7 +51,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
-/** What the "More" overlay shows; built by the movie page now, by the series page in stage 2. */
+/** What the "More" overlay shows; the movie and the series page each build their own. */
 internal class DetailsMoreContent(
     val title: String,
     val logoUrl: String?,
