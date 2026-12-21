@@ -53,6 +53,7 @@
     <string name="browse_filter_label">Filter:</string>
     <string name="browse_sort_label">Sort: %1$s</string>
     <string name="browse_more_options">More options</string>
+    <string name="browse_sort_alpha_hint">Alphabetical, A to Z</string>
     <string name="browse_hold_ok_hint">Hold OK for more options</string>
     <string name="browse_see_all_count">See all (%1$s)</string>
     <string name="browse_filter_categories_hint">Filter categories…</string>

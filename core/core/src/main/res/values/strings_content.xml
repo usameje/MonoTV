@@ -623,7 +623,7 @@
     <!-- Translators: Explanation beside the Provider order sort choice. -->
     <string name="content_sort_provider_order_hint">The order your playlist uses</string>
     <string name="content_sort_highest_rated">Highest rated</string>
-    <string name="content_sort_highest_rated_hint">Highest rated first; unrated items last</string>
+    <string name="content_sort_highest_rated_hint">Best rated first; titles with few votes are left out</string>
     <!-- Translators: Explanation beside the Rating sort choice. -->
     <string name="content_sort_rating_hint">Highest first</string>
     <!-- Translators: Explanation beside the Date added sort choice. -->

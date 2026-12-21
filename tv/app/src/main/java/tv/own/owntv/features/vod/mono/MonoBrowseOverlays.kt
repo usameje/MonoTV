@@ -9,6 +9,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
+import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.hasFixedOrder
 import tv.own.owntv.features.categorylock.CategoryLockPrompts
 import tv.own.owntv.features.customize.MoveToCategoryDialog
 import tv.own.owntv.features.live.LiveRailItem
@@ -19,12 +21,12 @@ import tv.own.owntv.ui.components.MoveOrderOverlay
 import tv.own.owntv.ui.components.SetTmdbNameDialog
 import tv.own.owntv.ui.components.TextInputDialog
 import tv.own.owntv.ui.components.TrailerPlayerScreen
+import tv.own.owntv.ui.shared.components.RatingFilterOption
 
 /** Which popup of the browse screen is open. */
 internal class MonoBrowseDialogs<T : Any> {
-    var sortOpen by mutableStateOf(false)
-    /** The sort menu was opened from Level 1: focus goes to the sort chip when it closes. */
-    var focusSortPending by mutableStateOf(false)
+    /** The Filter & sort panel, opened from the hub's chip or the grid's toolbar. */
+    var filterSortOpen by mutableStateOf(false)
     var searchOpen by mutableStateOf(false)
     var pickerOpen by mutableStateOf(false)
     var menuItem by mutableStateOf<T?>(null)
@@ -37,7 +39,7 @@ internal class MonoBrowseDialogs<T : Any> {
     var trailer by mutableStateOf<Pair<String, String>?>(null)
 
     val anyOpen: Boolean
-        get() = sortOpen || searchOpen || pickerOpen || menuItem != null || contextCategory != null ||
+        get() = filterSortOpen || searchOpen || pickerOpen || menuItem != null || contextCategory != null ||
             moveItem != null || creatingCategory || tmdbNameItem != null || trailer != null
 
     fun showMenu(item: T) {
@@ -77,16 +79,31 @@ private fun <T : Any> BrowsePickers(context: MonoBrowseContext<T>) {
             onDismiss = { dialogs.pickerOpen = false },
         )
     }
-    if (dialogs.sortOpen) {
+    if (dialogs.filterSortOpen) {
+        val level by model.nav.level.collectAsStateWithLifecycle()
         val sortMode by model.sortMode.collectAsStateWithLifecycle()
-        MonoVodSortMenu(
+        val ratingFilter by model.ratingFilter.collectAsStateWithLifecycle()
+        val grid = level as? MonoBrowseLevel.Grid
+        // From the hub a pick applies and opens the All grid with it; inside the grid it just applies.
+        val showGrid = { if (grid == null) model.nav.open(LiveKey.All, HUB_ROW_CATEGORIES, CARD_FILTER_SORT) }
+        MonoFilterSortPanel(
             series = model.series,
-            current = sortMode,
-            onPick = {
+            sortMode = sortMode,
+            ratingFilter = ratingFilter,
+            fixedOrder = grid?.key?.hasFixedOrder == true,
+            onPickSort = {
                 model.nav.dropTemporarySort()
                 model.setSort(it)
+                dialogs.filterSortOpen = false
+                showGrid()
             },
-            onDismiss = { dialogs.sortOpen = false },
+            onPickRating = {
+                if (it != RatingFilterOption.ALL) model.nav.dropTemporarySort()
+                model.setRatingFilter(it)
+                dialogs.filterSortOpen = false
+                showGrid()
+            },
+            onDismiss = { dialogs.filterSortOpen = false },
         )
     }
     if (dialogs.searchOpen) {

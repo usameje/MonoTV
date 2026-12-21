@@ -30,6 +30,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.paging.compose.LazyPagingItems
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -50,12 +51,10 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
-import tv.own.owntv.core.settings.SettingsRepository.SortMode
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.monoLogoContrastHalo
 import tv.own.owntv.ui.shared.components.HeroFacts
 import tv.own.owntv.ui.shared.components.RatingFilterOption
-import tv.own.owntv.ui.shared.components.RatingFilterRow
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.text.control
@@ -70,8 +69,6 @@ internal class MonoGridUi<T : Any>(
     val sealed: Boolean,
     val searchQuery: String,
     val ratingFilter: RatingFilterOption,
-    val sortMode: SortMode,
-    val fixedOrder: Boolean,
     val hero: MonoVodHeroInfo?,
     val gridState: LazyGridState,
     val restoreCardId: Long?,
@@ -80,7 +77,6 @@ internal class MonoGridUi<T : Any>(
     val chNavUpSkip: Int,
     val chNavDownSkip: Int,
     val items: LazyPagingItems<T>,
-    val focusSort: Boolean,
 )
 
 /** What Level 2 can ask for. */
@@ -92,27 +88,24 @@ internal class MonoGridActions<T>(
     val onOpenCategoryPicker: () -> Unit,
     val onLongPressCategory: () -> Unit,
     val onOpenSearch: () -> Unit,
-    val onSelectRating: (RatingFilterOption) -> Unit,
-    val onOpenSortMenu: () -> Unit,
+    val onOpenFilterSort: () -> Unit,
     val onUnlockSealed: () -> Unit,
     val onResetRatingFilter: () -> Unit,
     val onClearSearch: () -> Unit,
     val onBackToHub: () -> Unit,
-    val onConsumedFocusSort: () -> Unit,
 )
 
 /** Where focus can go inside Level 2. */
 internal class MonoGridFocus {
     val category = FocusRequester()
-    val filterBar = FocusRequester()
-    val sort = FocusRequester()
+    val filterSort = FocusRequester()
     val search = FocusRequester()
     val firstItem = FocusRequester()
     val restore = FocusRequester()
 
     fun toToolbar(): Boolean {
         if (runCatching { category.requestFocus() }.getOrDefault(false)) return true
-        return runCatching { filterBar.requestFocus() }.getOrDefault(false)
+        return runCatching { filterSort.requestFocus() }.getOrDefault(false)
     }
 
     fun toGridOrToolbar(): Boolean {
@@ -149,7 +142,7 @@ internal fun <T : Any> MonoVodCategoryGridScreen(
     BackHandler(enabled = contentFocused && !ui.hasAnyModal) { actions.onBackToHub() }
 
     BoxWithConstraints(modifier.fillMaxSize().background(MonoThemeTokens.colors.background)) {
-        val headerHeight = (maxHeight * 0.32f).coerceIn(150.dp, 196.dp)
+        val headerHeight = (maxHeight * 0.32f).coerceIn(180.dp, 212.dp)
         MonoVodHeroBackdrop(hero = ui.hero, topBarVisible = !contentFocused, modifier = Modifier.fillMaxSize())
         Column(Modifier.fillMaxSize()) {
             val safeTop = MonoThemeTokens.spacing.tvSafeVertical
@@ -203,17 +196,6 @@ private fun <T : Any> GridFocusEffects(
     onEntryHook: (((() -> Boolean)?) -> Unit)?,
 ) {
     val items = ui.items
-    LaunchedEffect(ui.focusSort, ui.hasAnyModal) {
-        if (!ui.focusSort || ui.hasAnyModal) return@LaunchedEffect
-        repeat(10) {
-            withFrameNanos { }
-            if (runCatching { focus.sort.requestFocus() }.getOrDefault(false)) {
-                actions.onConsumedFocusSort()
-                return@LaunchedEffect
-            }
-        }
-        actions.onConsumedFocusSort()
-    }
     DisposableEffect(onEntryHook, items.itemCount, ui.sealed) {
         onEntryHook?.invoke { focus.toGridOrToolbar() }
         onDispose { onEntryHook?.invoke(null) }
@@ -236,7 +218,7 @@ private fun <T : Any> GridFocusEffects(
     }
 }
 
-/** Compact horizontal Level 2 toolbar: `☰ [Category] ⌄`, IMDb rating filter, sort pill, `🔍`. */
+/** Compact horizontal Level 2 toolbar: `☰ [Category] ⌄` at the start, `Filter & sort` and `🔍` at the end. */
 @Composable
 private fun <T : Any> MonoVodGridToolbar(
     ui: MonoGridUi<T>,
@@ -267,57 +249,18 @@ private fun <T : Any> MonoVodGridToolbar(
             onLongClick = actions.onLongPressCategory,
             modifier = Modifier.focusRequester(focus.category),
         )
-        MonoText(
-            text = stringResource(R.string.browse_filter_label),
-            style = MonoThemeTokens.typography.meta,
-            color = MonoThemeTokens.colors.onSurfaceMuted,
-            maxLines = 1,
-        )
-        RatingFilterRow(
-            selected = ui.ratingFilter,
-            onSelected = actions.onSelectRating,
-            modifier = Modifier.focusRequester(focus.filterBar),
-        )
         Spacer(Modifier.weight(1f))
-        MonoVodToolbarTail(
-            sortMode = ui.sortMode,
-            fixedOrder = ui.fixedOrder,
-            sortFocus = focus.sort,
-            searchFocus = focus.search,
-            onOpenSortMenu = actions.onOpenSortMenu,
-            onOpenSearch = actions.onOpenSearch,
+        MonoVodToolbarPill(
+            label = stringResource(R.string.browse_filter_sort),
+            icon = OwnTVIcon.FILTER,
+            onClick = actions.onOpenFilterSort,
+            modifier = Modifier.focusRequester(focus.filterSort),
         )
-    }
-}
-
-/** The toolbar's trailing half: sort pill (or the fixed-order chip) and the search trigger. */
-@Composable
-private fun MonoVodToolbarTail(
-    sortMode: SortMode,
-    fixedOrder: Boolean,
-    sortFocus: FocusRequester,
-    searchFocus: FocusRequester,
-    onOpenSortMenu: () -> Unit,
-    onOpenSearch: () -> Unit,
-) {
-    Row(
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (fixedOrder) {
-            MonoVodFixedSortChip(label = stringResource(R.string.content_newest_first))
-        } else {
-            MonoVodSortChip(
-                label = stringResource(R.string.browse_sort_label, monoVodSortLabel(sortMode)),
-                onClick = onOpenSortMenu,
-                modifier = Modifier.focusRequester(sortFocus),
-            )
-        }
         MonoVodToolbarPill(
             label = stringResource(R.string.common_search),
             icon = OwnTVIcon.SEARCH,
-            onClick = onOpenSearch,
-            modifier = Modifier.focusRequester(searchFocus),
+            onClick = actions.onOpenSearch,
+            modifier = Modifier.focusRequester(focus.search),
         )
     }
 }
@@ -384,10 +327,14 @@ private fun MonoVodGridHeader(
     val spacing = MonoThemeTokens.spacing
     val active = shown
 
+    // What fits between the tab bar and the toolbar sets how much overview shows; the clip is the backstop,
+    // as MonoText paints past its bounds.
+    val overviewLines = gridHeaderOverviewLines((height - topPadding - spacing.sm).value)
     Box(
         Modifier
             .fillMaxWidth()
             .height(height)
+            .clipToBounds()
             .padding(start = spacing.tvSafeHorizontal, end = spacing.tvSafeHorizontal, top = topPadding, bottom = spacing.sm),
         contentAlignment = Alignment.BottomStart,
     ) {
@@ -396,26 +343,26 @@ private fun MonoVodGridHeader(
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.Bottom,
         ) {
             MonoVodEyebrowRow(categoryLabel, countText)
-            if (active != null) MonoVodGridFacts(active)
+            if (active != null) MonoVodGridFacts(active, overviewLines)
         }
     }
 }
 
 /** Title or logo, the facts, a two-line synopsis, then the rating. */
 @Composable
-private fun MonoVodGridFacts(info: MonoVodHeroInfo) {
+private fun MonoVodGridFacts(info: MonoVodHeroInfo, overviewLines: Int) {
     val colors = MonoThemeTokens.colors
     Spacer(Modifier.height(MonoThemeTokens.spacing.xs))
     MonoVodGridTitle(info)
     HeroFacts(info.rating, info.ratingSource, info.details, ageRating = info.ageRating)
     val plot = info.overview?.trim()?.takeIf { it.isNotEmpty() }
-    if (plot != null) {
+    if (plot != null && overviewLines > 0) {
         Spacer(Modifier.height(MonoThemeTokens.spacing.heroFactsToOverview))
         MonoText(
             text = plot,
             style = MonoThemeTokens.typography.body,
             color = colors.onSurfaceMuted,
-            maxLines = 2,
+            maxLines = overviewLines,
             minLines = 1,
             overflow = TextOverflow.Ellipsis,
             textDirection = TextDirection.Content,

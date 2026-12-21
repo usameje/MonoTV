@@ -58,6 +58,8 @@ enum class OwnTVIcon {
     BACKSPACE, CLEAR,
     // Filter & sort: a funnel. SORT stays for plain ordering.
     FILTER,
+    // The sort menu's own marks: A to Z, and the order the playlist came in (numbered rows).
+    SORT_AZ, SORT_PROVIDER,
 }
 
 /**
@@ -81,6 +83,10 @@ internal val TvGlyphPaths: Map<OwnTVIcon, String> = mapOf(
     OwnTVIcon.LIST to "M10 6h11M10 12h11M10 18h11M4 6h.01M4 12h.01M4 18h.01",
     // A funnel: 16-unit rim with rounded corners, a stem 4 units wide, ink 4 to 20.
     OwnTVIcon.FILTER to "M5.5 4H18.5Q20 4 20 5.5Q20 6.4 19.4 7L14 12.8V19Q14 20 13 20H11Q10 20 10 19V12.8L4.6 7Q4 6.4 4 5.5Q4 4 5.5 4Z",
+    // A to Z: an A (apex 7.5, feet 4 and 11, bar at 15) beside a down arrow, ink 3 to 21.
+    OwnTVIcon.SORT_AZ to "M3.5 17.5L7.5 6.5L11.5 17.5M5 13.5H10M17.5 5V19M14.5 16L17.5 19L20.5 16",
+    // Three rows read top to bottom, each led by a small box (LIST uses dots): the playlist's own order.
+    OwnTVIcon.SORT_PROVIDER to "M4 5h3.2v3.2H4zM4 10.4h3.2v3.2H4zM4 15.8h3.2V19H4zM10.5 6.6H21M10.5 12H21M10.5 17.4H21",
     // A heart of two 4.2-unit lobes meeting in a rounded tip; also the solid mark when filled.
     OwnTVIcon.FAVORITE to "M12 20Q4 15.5 4 9A4.2 4.2 0 0 1 12 7.3A4.2 4.2 0 0 1 20 9Q20 15.5 12 20Z",
     // Circle r8.5 open at the upper left, an arrowhead with a rounded corner, and clock hands.

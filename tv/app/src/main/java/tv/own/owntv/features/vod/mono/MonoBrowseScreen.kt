@@ -210,7 +210,6 @@ private fun <T : Any> gridUi(
     val downSkip by settings.chNavDownSkip.collectAsStateWithLifecycle()
     val count by model.count.collectAsStateWithLifecycle()
     val searchQuery by model.searchQuery.collectAsStateWithLifecycle()
-    val sortMode by model.sortMode.collectAsStateWithLifecycle()
     val ratingFilter by model.ratingFilter.collectAsStateWithLifecycle()
     val metadataMode by model.metadataMode.collectAsStateWithLifecycle()
     val restore by model.nav.restore.collectAsStateWithLifecycle()
@@ -223,8 +222,6 @@ private fun <T : Any> gridUi(
         sealed = sealed,
         searchQuery = searchQuery,
         ratingFilter = ratingFilter,
-        sortMode = sortMode,
-        fixedOrder = grid.key.hasFixedOrder,
         hero = focused?.let { model.heroInfo(it, context.cards.poster(it), metadataMode) },
         gridState = gridState,
         restoreCardId = (restore as? MonoVodRestore.Grid)?.cardId,
@@ -233,7 +230,6 @@ private fun <T : Any> gridUi(
         chNavUpSkip = upSkip,
         chNavDownSkip = downSkip,
         items = context.pager,
-        focusSort = context.dialogs.focusSortPending,
     )
 }
 
@@ -250,18 +246,13 @@ private fun <T : Any> gridActions(context: MonoBrowseContext<T>, grid: MonoBrows
             model.focused(it)
             model.focusFacts(it)
         },
-        onConsumedFocusSort = { dialogs.focusSortPending = false },
         onClick = { context.openDetails(it, "__grid__", model.id(it)) },
         onLongClick = dialogs::showMenu,
         onConsumedRestore = { model.nav.setRestore(null) },
         onOpenCategoryPicker = { dialogs.pickerOpen = true },
         onLongPressCategory = { dialogs.contextCategory = context.selectedItem },
         onOpenSearch = { dialogs.searchOpen = true },
-        onSelectRating = {
-            if (it != RatingFilterOption.ALL) model.nav.dropTemporarySort()
-            model.setRatingFilter(it)
-        },
-        onOpenSortMenu = { dialogs.sortOpen = true },
+        onOpenFilterSort = { dialogs.filterSortOpen = true },
         onUnlockSealed = { context.lockVm.open(model.mediaType, grid.key) },
         onResetRatingFilter = { model.setRatingFilter(RatingFilterOption.ALL) },
         onClearSearch = { model.setSearchQuery("") },
@@ -357,9 +348,9 @@ private fun <T : Any> hubActions(context: MonoBrowseContext<T>, contentOf: (T) -
         },
         onOpenGrid = model.nav::open,
         onOpenFilterSort = {
-            context.dialogs.focusSortPending = true
-            context.dialogs.sortOpen = true
-            model.nav.open(LiveKey.All, HUB_ROW_CATEGORIES, CARD_FILTER_SORT)
+            // The panel opens over the hub; Back lands on this chip again.
+            model.nav.setRestore(MonoVodRestore.Hub(HUB_ROW_CATEGORIES, CARD_FILTER_SORT))
+            context.dialogs.filterSortOpen = true
         },
         onConsumedReturnTarget = { model.nav.setRestore(null) },
     )

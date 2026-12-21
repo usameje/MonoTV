@@ -2,9 +2,11 @@ package tv.own.owntv.features.vod.mono
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
+import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.components.RatingSource
 
@@ -86,5 +88,23 @@ class MonoBrowseLogicTest {
         assertEquals(listOf("a", "c"), visibleLoadedItems(listOf(0, 1, 2), 3) { listOf("a", null, "c")[it] })
         assertEquals(emptyList<String>(), visibleLoadedItems(listOf(0, 1), 0) { error("must not peek") })
         assertEquals(emptyList<String>(), visibleLoadedItems(listOf(-1), 3) { error("must not peek") })
+    }
+
+    @Test
+    fun `every sort row has its own icon and a hint line`() {
+        assertEquals(setOf(SortMode.DATE_ADDED, SortMode.RATING, SortMode.ALPHA, SortMode.PLAYLIST), SortChoices.map { it.mode }.toSet())
+        assertEquals(SortChoices.size, SortChoices.map { it.icon }.toSet().size)
+        assertEquals(SortChoices.size, SortChoices.map { it.hint }.toSet().size)
+        // Not the category picker's list mark, nor the entry point's funnel.
+        assertTrue(SortChoices.none { it.icon == OwnTVIcon.LIST || it.icon == OwnTVIcon.FILTER })
+    }
+
+    @Test
+    fun `the grid header never shows more overview than fits under the tab bar`() {
+        // 180dp is the smallest header; the tab bar's 27 + 40dp and the 8dp gap come off it.
+        assertEquals(1, gridHeaderOverviewLines(180f - 67f - 8f))
+        // Content focused: the bar is hidden and only the 27dp safe margin remains.
+        assertEquals(2, gridHeaderOverviewLines(180f - 27f - 8f))
+        assertEquals(0, gridHeaderOverviewLines(60f))
     }
 }

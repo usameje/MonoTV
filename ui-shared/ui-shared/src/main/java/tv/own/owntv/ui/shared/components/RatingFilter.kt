@@ -144,7 +144,7 @@ private fun RatingFilterChoice(
 }
 
 @Composable
-private fun ratingFilterLabel(option: RatingFilterOption): String =
+fun ratingFilterLabel(option: RatingFilterOption): String =
     option.minimumRatingX10?.let {
         stringResource(R.string.rating_filter_minimum, formatRatingThreshold(it))
     } ?: stringResource(R.string.rating_filter_all)

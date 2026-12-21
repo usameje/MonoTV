@@ -275,6 +275,8 @@ fun MonoMenuItem(
     enabled: Boolean = true,
     danger: Boolean = false,
     leading: (@Composable (focused: Boolean) -> Unit)? = null,
+    /** A hint line under the label; it takes `onFocusMuted` while the row is focused (§3). */
+    subtitle: String? = null,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
@@ -303,14 +305,24 @@ fun MonoMenuItem(
     ) {
         if (icon != null) OwnTVIcon(icon, iconTint, Modifier.size(18.dp), filled = iconFilled)
         leading?.invoke(focused)
-        MonoText(
-            text = text,
-            style = MonoThemeTokens.typography.label,
-            color = fg,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
+        Column(Modifier.weight(1f)) {
+            MonoText(
+                text = text,
+                style = MonoThemeTokens.typography.label,
+                color = fg,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (!subtitle.isNullOrBlank()) {
+                MonoText(
+                    text = subtitle,
+                    style = MonoThemeTokens.typography.meta,
+                    color = if (focused) colors.onFocusMuted else colors.onSurfaceMuted,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
         if (!value.isNullOrBlank()) {
             MonoText(
                 text = value,

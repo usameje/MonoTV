@@ -17,6 +17,17 @@ import tv.own.owntv.ui.shared.components.RatingSource
 internal fun <T : Any> visibleLoadedItems(indices: List<Int>, itemCount: Int, peek: (Int) -> T?): List<T> =
     indices.filter { it in 0 until itemCount }.mapNotNull(peek)
 
+/**
+ * How many overview lines the Level 2 header can show in [budgetDp] of height (what is left under the tab bar
+ * and above the toolbar). Eyebrow, title or logo and the facts line take about 82dp, each overview line
+ * about 22dp more. [MonoText] paints unclipped, so a line that does not fit would draw over the toolbar.
+ */
+internal fun gridHeaderOverviewLines(budgetDp: Float): Int = when {
+    budgetDp >= 124f -> 2
+    budgetDp >= 100f -> 1
+    else -> 0
+}
+
 /** The sort the grid runs with: a "See all" visit borrows one without saving it. */
 internal fun effectiveSort(saved: SortMode, temporary: SortMode?): SortMode = temporary ?: saved
 
