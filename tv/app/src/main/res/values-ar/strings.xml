@@ -81,4 +81,7 @@
     <string name="rating_filter_all_ratings">كل التقييمات</string>
     <string name="rating_filter_and_up">%1$s وأكثر</string>
     <string name="trailer_quality_fallback">تعذّر تشغيل هذه الجودة. عدنا إلى %1$s.</string>
+    <string name="trailer_choice_fallback">تعذّر تشغيل ذلك. عدنا إلى ما كان يعمل.</string>
+    <string name="trailer_caption_auto">%1$s (مُنشأة تلقائيًا)</string>
+    <string name="trailer_audio_original">%1$s (الأصلي)</string>
 </resources>

@@ -81,4 +81,12 @@
     <string name="rating_filter_all_ratings">All ratings</string>
     <string name="rating_filter_and_up">%1$s and up</string>
     <string name="trailer_quality_fallback">That quality didn\'t play. Back to %1$s.</string>
+    <string name="trailer_choice_fallback">That didn\'t play. Back to what was playing.</string>
+    <string name="trailer_caption_auto">%1$s (auto-generated)</string>
+    <string name="trailer_audio_original">%1$s (original)</string>
+    <string name="player_tier_4k" translatable="false">4K</string>
+    <string name="player_tier_qhd" translatable="false">QHD</string>
+    <string name="player_tier_fhd" translatable="false">FHD</string>
+    <string name="player_tier_hd" translatable="false">HD</string>
+    <string name="player_tier_sd" translatable="false">SD</string>
 </resources>

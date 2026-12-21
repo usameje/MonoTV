@@ -9,6 +9,7 @@ import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.TransferListener
 import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
@@ -21,12 +22,25 @@ private const val HTTP_RANGE_NOT_SATISFIABLE = 416
  * The Media3 source for a resolved trailer, shared by the hero preview and the full-screen trailer: the
  * resolver's own HTTP client (same User-Agent as the extraction) behind [ChunkedYouTubeDataSource], and
  * separate video + audio streams merged into one. Null when a video-only stream has no audio.
+ * A [caption] goes along as a TTML or WebVTT side track, selected by default (Media3's own subtitle path, parsed
+ * while it loads).
  */
-internal fun buildTrailerMediaSource(trailer: ResolvedTrailer): MediaSource? {
+internal fun buildTrailerMediaSource(trailer: ResolvedTrailer, caption: CaptionCandidate? = null): MediaSource? {
     val upstreamFactory = OkHttpDataSource.Factory(YouTubeStreamResolver.trailerHttpClient)
     val dataSourceFactory: DataSource.Factory = ChunkedYouTubeDataSource.Factory(upstreamFactory)
     val progressiveFactory = ProgressiveMediaSource.Factory(dataSourceFactory)
-    val videoSource = progressiveFactory.createMediaSource(MediaItem.fromUri(trailer.videoUrl))
+    val videoSource = if (caption == null) {
+        progressiveFactory.createMediaSource(MediaItem.fromUri(trailer.videoUrl))
+    } else {
+        val subtitle = MediaItem.SubtitleConfiguration.Builder(Uri.parse(caption.url))
+            .setMimeType(caption.mimeType)
+            .setLanguage(caption.languageTag)
+            .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
+            .build()
+        DefaultMediaSourceFactory(dataSourceFactory).createMediaSource(
+            MediaItem.Builder().setUri(trailer.videoUrl).setSubtitleConfigurations(listOf(subtitle)).build(),
+        )
+    }
     val audioUrl = trailer.audioUrl?.takeIf { it.isNotBlank() }
     if (audioUrl == null) {
         return if (trailer.isMuxed) videoSource else null
