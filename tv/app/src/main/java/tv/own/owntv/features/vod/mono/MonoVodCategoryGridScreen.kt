@@ -358,10 +358,11 @@ private fun filterSortLabel(rating: RatingFilterOption): String {
     return stringResource(R.string.browse_filter_sort_active, formatRatingThreshold(minimum).westernDigits())
 }
 
+/** The pill of a page's toolbar row: the grid's, and the series page's season and sort pickers. */
 @Composable
-private fun MonoVodToolbarPill(
+internal fun MonoVodToolbarPill(
     label: String,
-    icon: OwnTVIcon,
+    icon: OwnTVIcon?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     trailingIcon: OwnTVIcon? = null,
@@ -383,7 +384,7 @@ private fun MonoVodToolbarPill(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OwnTVIcon(icon, fg, Modifier.size(15.dp))
+        if (icon != null) OwnTVIcon(icon, fg, Modifier.size(15.dp))
         MonoText(
             text = label,
             style = MonoThemeTokens.typography.button.control(),

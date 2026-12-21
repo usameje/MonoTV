@@ -12,6 +12,8 @@ import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.download.DownloadDestination
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.details.movie.MonoMovieDetailsScreen
+import tv.own.owntv.features.details.series.MonoSeriesDetailsScreen
+import tv.own.owntv.features.details.series.seasonLabel
 import tv.own.owntv.features.details.SeriesDetailsScreen
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.settings.ConfirmDialog
@@ -104,6 +106,8 @@ internal fun ShellDetailsHost(
     openedSeries: SeriesEntity?,
     onChildFocused: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The new series page; the old dock keeps the old one until it is removed (Task 16). */
+    monoSeries: Boolean = false,
 ) {
     when {
         openedMovie != null -> MonoMovieDetailsScreen(
@@ -117,16 +121,15 @@ internal fun ShellDetailsHost(
             modifier = modifier,
         )
         openedSeries != null -> {
-            SeriesDetailsScreen(
-                series = openedSeries,
-                vm = state.seriesVm,
-                onFullscreen = { state.host.playback.openFullscreen(MainSection.SERIES) },
-                onChildFocused = onChildFocused,
-                restoreFocus = state.host.restoreFocus,
-                onRestored = { state.host.restoreFocus = false },
-                onClose = { state.closeDetachedSeries(selectedSection) },
-                modifier = modifier,
-            )
+            val onFullscreen = { state.host.playback.openFullscreen(MainSection.SERIES) }
+            val onRestored = { state.host.restoreFocus = false }
+            val onClose = { state.closeDetachedSeries(selectedSection) }
+            val restore = state.host.restoreFocus
+            if (monoSeries) {
+                MonoSeriesDetailsScreen(openedSeries, state.seriesVm, onFullscreen, onChildFocused, restore, onRestored, onClose, modifier)
+            } else {
+                SeriesDetailsScreen(openedSeries, state.seriesVm, onFullscreen, onChildFocused, restore, onRestored, onClose, modifier)
+            }
             SeriesBulkDownloadConfirmHost(state.seriesVm)
         }
     }
@@ -136,13 +139,15 @@ internal fun ShellDetailsHost(
 @Composable
 internal fun SeriesBulkDownloadConfirmHost(vm: SeriesViewModel) {
     vm.bulkDownloadAsk.collectAsStateWithLifecycle().value?.let { ask ->
-        ConfirmDialog(
-            title = pluralStringResource(R.plurals.content_download_episodes_confirm, ask.episodes, ask.episodes),
-            message = koinInject<DownloadDestination>()
+        val destination = koinInject<DownloadDestination>()
                 .locationLabel.collectAsStateWithLifecycle(initialValue = null).value?.let { label ->
                     stringResource(R.string.download_to_title) + stringResource(R.string.content_epg_bits_separator) +
                         label.ifBlank { stringResource(R.string.files_folder_unavailable) }
-                } ?: stringResource(R.string.content_download_episodes_confirm_message),
+                } ?: stringResource(R.string.content_download_episodes_confirm_message)
+        ConfirmDialog(
+            title = pluralStringResource(R.plurals.content_download_episodes_confirm, ask.episodes, ask.episodes),
+            // A season download names its season, so it is clear which one.
+            message = listOfNotNull(ask.season?.let { seasonLabel(it) }, destination).joinToString("\n"),
             onConfirm = { vm.answerBulkDownload(true) },
             onDismiss = { vm.answerBulkDownload(false) },
             confirmLabel = R.string.content_download,

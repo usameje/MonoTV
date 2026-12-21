@@ -300,7 +300,7 @@ private fun SeriesOverlayFocusEffects(
 }
 
 @Composable
-private fun SeriesTmdbOverrideDialog(series: SeriesEntity, vm: SeriesViewModel, toast: InAppToastState, onDismiss: () -> Unit) {
+internal fun SeriesTmdbOverrideDialog(series: SeriesEntity, vm: SeriesViewModel, toast: InAppToastState, onDismiss: () -> Unit) {
     val researchingMsg = stringResource(R.string.content_researching_tmdb)
     var prefill by remember(series.id) { mutableStateOf<SeriesViewModel.TmdbNamePrefill?>(null) }
     LaunchedEffect(series.id) { prefill = vm.seriesTmdbNamePrefill(series) }
@@ -315,7 +315,7 @@ private fun SeriesTmdbOverrideDialog(series: SeriesEntity, vm: SeriesViewModel, 
 }
 
 @Composable
-private fun EpisodeDeleteSubtitlesOverlay(
+internal fun EpisodeDeleteSubtitlesOverlay(
     series: SeriesEntity,
     ep: EpisodeEntity?,
     subs: List<LinkedSubtitle>,
@@ -357,7 +357,7 @@ private fun buildSeriesReadingDetails(resolved: ResolvedSeriesHeader, series: Se
 }
 
 @Composable
-private fun buildEpisodeReadingDetails(ep: EpisodeEntity, series: SeriesEntity, meta: MetadataCacheEntity?, tmdbWins: Boolean): MediaDetailsUi {
+internal fun buildEpisodeReadingDetails(ep: EpisodeEntity, series: SeriesEntity, meta: MetadataCacheEntity?, tmdbWins: Boolean): MediaDetailsUi {
     val still = MetadataImages.backdrop(meta?.backdropPath ?: meta?.posterPath) ?: ep.imageUrl?.takeIf { it.isNotBlank() }
     val fallback = stringResource(R.string.player_episode_number, ep.episodeNumber)
     val title = cleanEpisodeTitle(ep, series, meta, tmdbWins, fallback)

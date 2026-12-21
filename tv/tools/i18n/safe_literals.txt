@@ -98,6 +98,8 @@
 1	technical	app/src/main/java/tv/own/owntv/features/details/SimilarSeriesReader.kt	:kids
 1	url	app/src/main/java/tv/own/owntv/features/details/movie/MovieDetailsModel.kt	w1280
 1	url	app/src/main/java/tv/own/owntv/features/details/movie/MovieDetailsRows.kt	w1280
+1	url	app/src/main/java/tv/own/owntv/features/details/series/SeriesDetailsModel.kt	w1280
+1	url	app/src/main/java/tv/own/owntv/features/details/series/SeriesDetailsRows.kt	w1280
 4	empty	app/src/main/java/tv/own/owntv/features/downloads/DownloadDestinationDialogs.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadDestinationDialogs.kt	/
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadDestinationDialogs.kt	://
@@ -773,6 +775,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/shell/ShellContent.kt	\0
 1	performance	app/src/main/java/tv/own/owntv/features/shell/ShellContent.kt	epg-preload
 1	file-path	app/src/main/java/tv/own/owntv/features/shell/ShellContent.kt	webdav_subtitles
+1	technical	app/src/main/java/tv/own/owntv/features/shell/ShellDetailsReturn.kt	\0
 8	technical	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	\0
 1	log	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	OwnTVHome
 1	log	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	activeProfileChanged profile=$pid androidTvHomeEnabled=${settings.androidTvHomeEnabled.first()}

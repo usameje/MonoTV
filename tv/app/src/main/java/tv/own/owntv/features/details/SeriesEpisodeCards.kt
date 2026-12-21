@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -99,6 +99,8 @@ internal fun EpisodeStripCard(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Shown when there is no [stillUrl] or it does not load. */
+    fallbackUrl: String? = null,
 ) {
     FocusableCard(
         onClick = onClick,
@@ -108,7 +110,7 @@ internal fun EpisodeStripCard(
         onLongClick = onLongClick,
         caption = {},
     ) {
-        EpisodeStillArtwork(seasonNumber, episodeNumber, stillUrl, watched, progress)
+        EpisodeStillArtwork(seasonNumber, episodeNumber, listOfNotNull(stillUrl, fallbackUrl).filter { it.isNotBlank() }, watched, progress)
     }
 }
 
@@ -116,20 +118,21 @@ internal fun EpisodeStripCard(
 private fun EpisodeStillArtwork(
     seasonNumber: Int,
     episodeNumber: Int,
-    stillUrl: String?,
+    pictures: List<String>,
     watched: Boolean,
     progress: Float?,
 ) {
     val colors = MonoThemeTokens.colors
     val shapes = MonoThemeTokens.shapes
-    var imageFailed by remember(stillUrl) { mutableStateOf(false) }
+    var failed by remember(pictures) { mutableIntStateOf(0) }
+    val picture = pictures.getOrNull(failed)
     Box(Modifier.fillMaxSize().clip(shapes.medium).background(colors.surfaceVariant)) {
-        if (!stillUrl.isNullOrBlank() && !imageFailed) {
+        if (picture != null) {
             AsyncImage(
-                model = stillUrl,
+                model = picture,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                onError = { imageFailed = true },
+                onError = { failed++ },
                 modifier = Modifier.fillMaxSize(),
             )
         } else {
