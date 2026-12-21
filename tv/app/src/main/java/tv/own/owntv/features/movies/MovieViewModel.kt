@@ -1180,8 +1180,8 @@ class MovieViewModel(
                 if (plain) customCategoryDao.pagingMovies(c.profileId, key.id, ids, alpha = alpha, minimumX10 = minimum)
                 else movieDao.pagingCustomAtOrAbove(c.profileId, key.id, ids, sort, searchKey, minimum)
             is LiveKey.Folder -> {
-                val ctxKey = folderContextKeys.value[key.id] ?: ""
-                val manual = plain && sort != SettingsRepository.SortMode.DATE_ADDED && ctxKey in orderedContexts.value
+                val ctxKey = folderContextKeys.value[key.id]
+                val manual = plain && sort != SettingsRepository.SortMode.DATE_ADDED && ctxKey != null && ctxKey in orderedContexts.value
                 if (manual) movieDao.pagingByCategoryManual(key.id, c.profileId, ctxKey, alpha = alpha, minimumX10 = minimum)
                 else movieDao.pagingInCategoryAtOrAbove(key.id, sort, searchKey, minimum)
             }

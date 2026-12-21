@@ -1513,8 +1513,8 @@ class SeriesViewModel(
                 if (plain) customCategoryDao.pagingSeries(c.profileId, key.id, ids, alpha = alpha, minimumX10 = minimum)
                 else seriesDao.pagingCustomAtOrAbove(c.profileId, key.id, ids, sort, searchKey, minimum)
             is LiveKey.Folder -> {
-                val ctxKey = folderContextKeys.value[key.id] ?: ""
-                val manual = plain && sort != SettingsRepository.SortMode.DATE_ADDED && ctxKey in orderedContexts.value
+                val ctxKey = folderContextKeys.value[key.id]
+                val manual = plain && sort != SettingsRepository.SortMode.DATE_ADDED && ctxKey != null && ctxKey in orderedContexts.value
                 if (manual) seriesDao.pagingByCategoryManual(key.id, c.profileId, ctxKey, alpha = alpha, minimumX10 = minimum)
                 else seriesDao.pagingInCategoryAtOrAbove(key.id, sort, searchKey, minimum)
             }
