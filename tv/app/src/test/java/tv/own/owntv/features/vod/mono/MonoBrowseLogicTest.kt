@@ -143,11 +143,19 @@ class MonoBrowseLogicTest {
     }
 
     @Test
-    fun `the grid header never shows more overview than fits under the tab bar`() {
-        // 180dp is the smallest header; the tab bar's 27 + 40dp and the 8dp gap come off it.
-        assertEquals(1, gridHeaderOverviewLines(180f - 67f - 8f))
-        // Content focused: the bar is hidden and only the 27dp safe margin remains.
-        assertEquals(2, gridHeaderOverviewLines(180f - 27f - 8f))
-        assertEquals(0, gridHeaderOverviewLines(60f))
+    fun `the focus info header has a fixed height that only the font scale grows, capped`() {
+        assertEquals(128f, focusInfoHeightDp(1f))
+        assertEquals(128f, focusInfoHeightDp(0.8f))
+        assertEquals(192f, focusInfoHeightDp(1.5f))
+        assertEquals(192f, focusInfoHeightDp(2f))
+    }
+
+    @Test
+    fun `the focus info overview shrinks and goes away before it can overflow the header`() {
+        assertEquals(2, focusInfoOverviewLines(1f))
+        assertEquals(2, focusInfoOverviewLines(1.15f))
+        assertEquals(1, focusInfoOverviewLines(1.3f))
+        assertEquals(1, focusInfoOverviewLines(1.5f))
+        assertEquals(0, focusInfoOverviewLines(2f))
     }
 }

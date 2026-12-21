@@ -17,14 +17,13 @@ import tv.own.owntv.ui.shared.components.RatingSource
 internal fun <T : Any> visibleLoadedItems(indices: List<Int>, itemCount: Int, peek: (Int) -> T?): List<T> =
     indices.filter { it in 0 until itemCount }.mapNotNull(peek)
 
-/**
- * How many overview lines the Level 2 header can show in [budgetDp] of height (what is left under the tab bar
- * and above the toolbar). Eyebrow, title or logo and the facts line take about 82dp, each overview line
- * about 22dp more. [MonoText] paints unclipped, so a line that does not fit would draw over the toolbar.
- */
-internal fun gridHeaderOverviewLines(budgetDp: Float): Int = when {
-    budgetDp >= 124f -> 2
-    budgetDp >= 100f -> 1
+/** Height of the Level 2 focus info header: fixed, grows with the font up to 1.5x, never with its content. */
+internal fun focusInfoHeightDp(fontScale: Float): Float = 128f * fontScale.coerceIn(1f, 1.5f)
+
+/** Overview lines the focus info header shows: 2, then 1 on large fonts, none on the largest (the clip is the backstop). */
+internal fun focusInfoOverviewLines(fontScale: Float): Int = when {
+    fontScale <= 1.15f -> 2
+    fontScale <= 1.5f -> 1
     else -> 0
 }
 

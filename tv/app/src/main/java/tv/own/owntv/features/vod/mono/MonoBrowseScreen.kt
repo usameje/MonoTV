@@ -24,7 +24,7 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.categorylock.CategoryLockViewModel
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.settings.SettingsViewModel
-import tv.own.owntv.features.shell.components.vodCount
+import tv.own.owntv.R
 import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.RESTORE_GIVE_UP_MS
@@ -242,8 +242,8 @@ private fun <T : Any> gridUi(
     val focused = selected ?: context.pager.itemSnapshotList.items.firstOrNull()
     return MonoGridUi(
         series = model.series,
-        categoryLabel = categoryLabel(context),
-        countText = if (sealed) "" else vodCount(model.series, count),
+        categoryLabel = categoryLabel(context, grid.key),
+        countText = if (sealed) "" else count.toString(),
         sealed = sealed,
         searchQuery = searchQuery,
         ratingFilter = ratingFilter,
@@ -259,8 +259,9 @@ private fun <T : Any> gridUi(
 }
 
 @Composable
-private fun <T : Any> categoryLabel(context: MonoBrowseContext<T>): String =
-    context.selectedItem?.let { monoVodCategoryLabel(it, context.model.allLabelRes) }
+private fun <T : Any> categoryLabel(context: MonoBrowseContext<T>, key: LiveKey): String =
+    if (key == LiveKey.Favorites) stringResource(R.string.browse_row_my_list)
+    else context.selectedItem?.let { monoVodCategoryLabel(it, context.model.allLabelRes) }
         ?: stringResource(context.model.allLabelRes)
 
 private fun <T : Any> gridActions(context: MonoBrowseContext<T>, grid: MonoBrowseLevel.Grid): MonoGridActions<T> {
