@@ -38,6 +38,7 @@ internal fun MonoSeriesBrowseScreen(
 ) {
     val vm: SeriesViewModel = koinViewModel()
     val hubVm: MonoVodHubViewModel = koinViewModel()
+    ContinueFeedFromHome(hubVm)
     val model = remember(vm, hubVm) { SeriesBrowseModel(vm, hubVm) }
     MonoBrowseScreen(model, monoBrowse, restoreFocus, onRestored, onEntryHook, modifier)
 }

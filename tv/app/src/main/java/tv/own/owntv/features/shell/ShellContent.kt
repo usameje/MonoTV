@@ -217,8 +217,10 @@ internal fun ShellContentEffects(
         if (selectedSection != MainSection.HOME || playerMode != PlayerMode.NONE || detailsOpen) homeVm.stopPreview()
     }
 
+    // Movies and Series read their Continue watching row from this same feed, so they refresh it too.
     LaunchedEffect(selectedSection, playerMode, activeProfileId, activePlaylistId) {
-        if (selectedSection == MainSection.HOME && playerMode == PlayerMode.NONE && (activeProfileId?.let { it >= 0 } == true)) {
+        val feedSection = selectedSection == MainSection.HOME || selectedSection == MainSection.MOVIES || selectedSection == MainSection.SERIES
+        if (feedSection && playerMode == PlayerMode.NONE && (activeProfileId?.let { it >= 0 } == true)) {
             homeVm.refresh(activeProfileId)
         }
     }

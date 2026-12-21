@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -36,6 +37,7 @@ import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.ContentOrderEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.launcher.LauncherContinuationItem
 import tv.own.owntv.core.metadata.CachedArtwork
 import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.metadata.MetadataType
@@ -203,8 +205,21 @@ internal class MonoVodHubViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    private val _movieContinue = MutableStateFlow<List<MovieEntity>>(emptyList())
-    val movieContinue: StateFlow<List<MovieEntity>> = _movieContinue.asStateFlow()
+    /**
+     * Continue watching, handed over from For you's own feed (`HomeViewModel` over core's `HomeFeedReader`):
+     * the same resume points, filters and reloads, so a title just watched is in both rows or in neither.
+     */
+    private val continueFeed = MutableStateFlow(ContinueFeed(emptyList(), emptyList()))
+
+    private data class ContinueFeed(val movies: List<LauncherContinuationItem>, val series: List<LauncherContinuationItem>)
+
+    fun setContinueFeed(movies: List<LauncherContinuationItem>, series: List<LauncherContinuationItem>) {
+        continueFeed.value = ContinueFeed(movies, series)
+    }
+
+    val movieContinue: StateFlow<List<MovieEntity>> = combine(movieScope, continueFeed.map { it.movies }.distinctUntilChanged()) { s, items -> s to items }
+        .mapLatest { (s, items) -> continueMovies(s, items) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     private val _movieTopRated = MutableStateFlow<List<MovieEntity>>(emptyList())
     val movieTopRated: StateFlow<List<MovieEntity>> = _movieTopRated.asStateFlow()
@@ -216,8 +231,35 @@ internal class MonoVodHubViewModel(
     val movieCatPreviews: StateFlow<Map<Long, List<MovieEntity>>> = _movieCatPreviews.asStateFlow()
     private val movieLoadingCats = HashSet<Long>()
 
-    private val _seriesContinue = MutableStateFlow<List<SeriesEntity>>(emptyList())
-    val seriesContinue: StateFlow<List<SeriesEntity>> = _seriesContinue.asStateFlow()
+    val seriesContinue: StateFlow<List<SeriesEntity>> = combine(seriesScope, continueFeed.map { it.series }.distinctUntilChanged()) { s, items -> s to items }
+        .mapLatest { (s, items) -> continueSeries(s, items) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** The feed's films in its order (newest first), minus anything this scope may not show. */
+    private suspend fun continueMovies(scope: ScopeKey, items: List<LauncherContinuationItem>): List<MovieEntity> {
+        if (scope.profileId < 0 || scope.sourceIds.isEmpty() || items.isEmpty()) return emptyList()
+        val ids = items.map { it.sourceItemId }
+        val out = withContext(Dispatchers.IO) {
+            val byId = movieDao.getByIds(ids).associateBy { it.id }
+            ids.mapNotNull { byId[it] }.filter { it.sourceId in scope.sourceIds }
+                .filterNot { it.categoryId != null && it.categoryId in scope.blockedCategoryIds }
+        }
+        warmMovieArtwork(out)
+        return out
+    }
+
+    /** The feed's episodes as their shows, once each, in the feed's order. */
+    private suspend fun continueSeries(scope: ScopeKey, items: List<LauncherContinuationItem>): List<SeriesEntity> {
+        if (scope.profileId < 0 || scope.sourceIds.isEmpty() || items.isEmpty()) return emptyList()
+        val out = withContext(Dispatchers.IO) {
+            val showIds = items.mapNotNull { seriesDao.getEpisodeById(it.targetItemId)?.seriesId }.distinct()
+            val byId = seriesDao.getSeriesByIds(showIds).associateBy { it.id }
+            showIds.mapNotNull { byId[it] }.filter { it.sourceId in scope.sourceIds }
+                .filterNot { it.categoryId != null && it.categoryId in scope.blockedCategoryIds }
+        }
+        warmSeriesArtwork(out)
+        return out
+    }
 
     private val _seriesTopRated = MutableStateFlow<List<SeriesEntity>>(emptyList())
     val seriesTopRated: StateFlow<List<SeriesEntity>> = _seriesTopRated.asStateFlow()
@@ -321,26 +363,20 @@ internal class MonoVodHubViewModel(
 
     private suspend fun loadMovieHighlights(scope: ScopeKey) {
         if (scope.profileId < 0 || scope.sourceIds.isEmpty()) {
-            _movieContinue.value = emptyList()
             _movieTopRated.value = emptyList()
             _movieRecent.value = emptyList()
             return
         }
         val blocked = scope.blockedCategoryIds
         val limit = MonoBrowseMetrics.RowPreviewLimit
-        val cont = withContext(Dispatchers.IO) {
-            movieDao.recentlyWatchedSnapshot(scope.profileId, scope.sourceIds, limit)
-                .filterNot { it.categoryId != null && it.categoryId in blocked }
-        }
         val top = rankedMovie(scope, limit)
         val recent = loadOneShotPage(limit * 2) { movieDao.pagingAllDateAdded(scope.sourceIds) }
             .filterNot { it.categoryId != null && it.categoryId in blocked }
             .take(limit)
         if (movieScope.value != scope) return
-        _movieContinue.value = cont
         _movieTopRated.value = top
         _movieRecent.value = recent
-        warmMovieArtwork((top.take(10) + recent.take(10) + cont.take(10)).distinctBy { it.id })
+        warmMovieArtwork((top.take(10) + recent.take(10)).distinctBy { it.id })
     }
 
     private suspend fun rankedSeries(scope: ScopeKey, limit: Int): List<SeriesEntity> = withContext(Dispatchers.IO) {
@@ -352,26 +388,20 @@ internal class MonoVodHubViewModel(
 
     private suspend fun loadSeriesHighlights(scope: ScopeKey) {
         if (scope.profileId < 0 || scope.sourceIds.isEmpty()) {
-            _seriesContinue.value = emptyList()
             _seriesTopRated.value = emptyList()
             _seriesRecent.value = emptyList()
             return
         }
         val blocked = scope.blockedCategoryIds
         val limit = MonoBrowseMetrics.RowPreviewLimit
-        val cont = withContext(Dispatchers.IO) {
-            seriesDao.recentlyWatchedSnapshot(scope.profileId, scope.sourceIds, limit)
-                .filterNot { it.categoryId != null && it.categoryId in blocked }
-        }
         val top = rankedSeries(scope, limit)
         val recent = loadOneShotPage(limit * 2) { seriesDao.pagingAllDateAdded(scope.sourceIds) }
             .filterNot { it.categoryId != null && it.categoryId in blocked }
             .take(limit)
         if (seriesScope.value != scope) return
-        _seriesContinue.value = cont
         _seriesTopRated.value = top
         _seriesRecent.value = recent
-        warmSeriesArtwork((top.take(10) + recent.take(10) + cont.take(10)).distinctBy { it.id })
+        warmSeriesArtwork((top.take(10) + recent.take(10)).distinctBy { it.id })
     }
 
     private suspend fun warmMovieArtwork(items: List<MovieEntity>) {
