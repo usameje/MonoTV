@@ -14,6 +14,8 @@ interface MonoPlayback {
     fun durationMs(): Long
     fun bufferedMs(): Long
     fun togglePlay()
+    fun play()
+    fun pause()
     fun seekTo(positionMs: Long)
 }
 

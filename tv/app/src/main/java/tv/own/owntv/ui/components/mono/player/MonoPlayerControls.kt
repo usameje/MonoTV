@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -49,6 +50,7 @@ import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
+import tv.own.owntv.ui.components.mono.LocalSidePanelKeys
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -70,7 +72,8 @@ internal enum class PlayerPanel { SUBTITLES, AUDIO, QUALITY, SUBTITLE_STYLE }
  * [HUD_HIDE_MS] of playback without a key; the first key then only brings them back, except Left /
  * Right, which seek 10 s ([SeekScrubber]) and show the controls with the seek bar focused. On the bar,
  * Left / Right keep seeking (faster while held, the target time shown); on the button row they move
- * between buttons. While a picker is open, or the picture loads, they stay. Back is the host window's:
+ * between buttons. The remote's Rewind / Fast-forward seek the same way wherever the focus is, and
+ * Play/Pause, Play and Pause work everywhere, an open picker included ([PlayerKeyHandler]). While a picker is open, or the picture loads, they stay. Back is the host window's:
  * it calls [MonoPlayerHud.back] (hide, then leave). [overlay] draws over the video (a toast), told how
  * much of the bottom the controls take while they show, so it never covers them.
  */
@@ -89,6 +92,7 @@ fun MonoPlayerControls(
 ) {
     val focus = remember { PlayerFocus() }
     val scrubber = remember { SeekScrubber() }
+    val keys = remember(scrubber) { PlayerKeyHandler(scrubber) }
     var keyStamp by remember { mutableIntStateOf(0) }
     var seekFocused by remember { mutableStateOf(false) }
     LaunchedEffect(keyStamp, playing, hud.panel) {
@@ -101,7 +105,12 @@ fun MonoPlayerControls(
     LaunchedEffect(scrubber.targetMs) {
         if (scrubber.targetMs == null) return@LaunchedEffect
         delay(SEEK_IDLE_COMMIT_MS)
+        keys.released()
         scrubber.commit()?.let(playback::seekTo)
+    }
+    val reveal: (Boolean) -> Unit = { focusSeekBar ->
+        if (focusSeekBar) runCatching { focus.seek.requestFocus() }
+        keyStamp++
     }
     LaunchedEffect(Unit) { runCatching { focus.play.requestFocus() } }
     val hudAlpha by animateFloatAsState(if (hud.visible) 1f else 0f)
@@ -109,10 +118,12 @@ fun MonoPlayerControls(
     Box(
         Modifier.fillMaxSize()
             .onPreviewKeyEvent { e ->
-                onSeekKey(e, scrubber, playback, seekKeysSeek = !hud.visible || seekFocused) {
-                    if (!hud.visible) runCatching { focus.seek.requestFocus() }
-                    keyStamp++
-                } || onHudKey(e, hud.visible, playback::togglePlay) { keyStamp++ }
+                val area = when {
+                    !hud.visible -> PlayerKeyArea.CONTROLS_HIDDEN
+                    seekFocused -> PlayerKeyArea.SEEK_BAR
+                    else -> PlayerKeyArea.BUTTON_ROW
+                }
+                keys.onKeyEvent(e, area, playback, reveal) || onHudKey(e, hud.visible) { keyStamp++ }
             }
             .trapAllFocusExit()
             .focusGroup(),
@@ -137,9 +148,12 @@ fun MonoPlayerControls(
         }
     }
     overlay(if (hud.visible) with(LocalDensity.current) { controlsHeight.toDp() } else 0.dp)
-    PlayerPanels(hud.panel, tracks, features, callbacks, onPanel = { hud.panel = it }) { closed ->
-        hud.panel = null
-        runCatching { focus.of(closed).requestFocus() }
+    // An open panel is its own window: the media keys reach the player through it, the panel staying open.
+    CompositionLocalProvider(LocalSidePanelKeys provides { e -> keys.onKeyEvent(e, PlayerKeyArea.SIDE_PANEL, playback, reveal) }) {
+        PlayerPanels(hud.panel, tracks, features, callbacks, onPanel = { hud.panel = it }) { closed ->
+            hud.panel = null
+            runCatching { focus.of(closed).requestFocus() }
+        }
     }
 }
 
@@ -254,39 +268,9 @@ private fun PlayerTitle(eyebrow: String?, title: String?, modifier: Modifier) {
     }
 }
 
-/**
- * Left / Right as physical keys (Left back, Right forward in every language) when they seek: controls
- * hidden or the bar focused. Key down moves the target ([onPress] shows the controls), key up plays it.
- */
-private fun onSeekKey(e: KeyEvent, scrubber: SeekScrubber, playback: MonoPlayback, seekKeysSeek: Boolean, onPress: () -> Unit): Boolean {
-    val forward = when (e.key) {
-        Key.DirectionRight -> true
-        Key.DirectionLeft -> false
-        else -> return false
-    }
-    return when (e.type) {
-        KeyEventType.KeyDown -> {
-            if (!seekKeysSeek) return false
-            scrubber.press(forward, e.nativeKeyEvent.repeatCount, e.nativeKeyEvent.eventTime, playback.positionMs(), playback.durationMs())
-            onPress()
-            true
-        }
-        KeyEventType.KeyUp -> {
-            val target = scrubber.commit() ?: return false
-            playback.seekTo(target)
-            true
-        }
-        else -> false
-    }
-}
-
-/** Any key shows the controls; while they are hidden it does only that (Back and play / pause excepted). */
-private fun onHudKey(e: KeyEvent, hudVisible: Boolean, togglePlay: () -> Unit, onKey: () -> Unit): Boolean {
+/** Any other key shows the controls; while they are hidden it does only that (Back excepted: the window's). */
+private fun onHudKey(e: KeyEvent, hudVisible: Boolean, onKey: () -> Unit): Boolean {
     if (e.type != KeyEventType.KeyDown || e.key == Key.Back) return false
     onKey()
-    if (e.key == Key.MediaPlayPause || e.key == Key.MediaPlay || e.key == Key.MediaPause) {
-        togglePlay()
-        return true
-    }
     return !hudVisible
 }

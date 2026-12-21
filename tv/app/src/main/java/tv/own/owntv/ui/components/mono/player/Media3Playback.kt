@@ -10,9 +10,14 @@ class Media3Playback(private val player: Player) : MonoPlayback {
 
     override fun bufferedMs(): Long = player.bufferedPosition.coerceAtLeast(0L)
 
+    /** By what was asked (play when ready), not by what shows: while it buffers a toggle still pauses. */
     override fun togglePlay() {
-        if (player.isPlaying) player.pause() else player.play()
+        if (player.playWhenReady) player.pause() else player.play()
     }
+
+    override fun play() = player.play()
+
+    override fun pause() = player.pause()
 
     override fun seekTo(positionMs: Long) = player.seekTo(positionMs)
 }

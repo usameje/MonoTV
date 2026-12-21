@@ -6,10 +6,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
@@ -28,6 +31,12 @@ import tv.own.owntv.ui.theme.ownTvTween
  * [onBack] runs on Back and on a click outside: close, or step back a page. [initialFocus] is focused one
  * frame after the panel opens and again whenever [focusKey] changes (a second page of rows).
  */
+/**
+ * Keys an open side panel hands to what it floats over before its rows see them (the player's media keys:
+ * seek and play / pause while a picker stays open). True when taken. Null: the panel keeps every key.
+ */
+val LocalSidePanelKeys = staticCompositionLocalOf<((KeyEvent) -> Boolean)?> { null }
+
 @Composable
 fun MonoSidePanelHost(
     title: String,
@@ -63,6 +72,7 @@ fun MonoSidePanelHost(
         }
     }
     BackHandler { onBack() }
+    val passKeys = LocalSidePanelKeys.current
     OwnTVPopup(onDismissRequest = onBack, stageLayout = true, stageScaled = false) {
         MonoSidePanel(
             title = title,
@@ -71,7 +81,7 @@ fun MonoSidePanelHost(
             scrollable = scrollable,
             scrollState = scrollState,
             scrimModifier = Modifier.longPressMenuGuard(),
-            modifier = Modifier.trapAllFocusExit(),
+            modifier = (if (passKeys != null) Modifier.onPreviewKeyEvent(passKeys) else Modifier).trapAllFocusExit(),
             enterSpec = ownTvTween(MonoSidePanelDefaults.SlideMs),
             content = content,
         )
