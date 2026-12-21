@@ -1222,6 +1222,11 @@
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/ContentRow.kt	__see_all__
 1	assertion	app/src/main/java/tv/own/owntv/ui/components/mono/HeroLayout.kt	Only inside a HeroPage
 1	empty	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTextInputPanel.kt	\0
+1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoToast.kt	monoToast
+1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	MonoTrailer
+1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	trailer key $it failed to play (${keyIndex + 1} of ${keys.size})
+1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	trailer key ${keys[keyIndex]}: no playable stream
+1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	trailer playback failed: ${error.errorCodeName}: ${error.cause?.javaClass?.simpleName}
 1	preference-key	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	delete_subtitles
 1	preference-key	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	favourite
 1	preference-key	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	hide
@@ -1264,6 +1269,7 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/WeatherOutlineIcon.kt	thunder
 1	url	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	$YOUTUBE_WATCH_PREFIX$cleanId
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	$cleanId@$targetMaxHeight
+1	log	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	MonoTrailer
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36
 3	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	User-Agent
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	aac
@@ -1277,6 +1283,8 @@
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	mp4a
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	opus
 1	log	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	reCaptcha Challenge requested
+1	log	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	trailer key $cleanId failed: ${e.javaClass.simpleName}: ${e.message}
+1	log	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	trailer key $cleanId: no answer in ${timeoutMs}ms
 1	locale	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	und
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	vp09
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	vp9

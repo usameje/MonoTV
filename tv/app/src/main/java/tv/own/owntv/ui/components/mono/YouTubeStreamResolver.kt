@@ -1,5 +1,6 @@
 package tv.own.owntv.ui.components.mono
 
+import android.util.Log
 import androidx.media3.common.MimeTypes
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -22,6 +23,7 @@ import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.SubtitlesStream
 import org.schabi.newpipe.extractor.stream.VideoStream
 
+private const val LOG_TAG = "MonoTrailer"
 private const val YOUTUBE_WATCH_PREFIX = "https://www.youtube.com/watch?v="
 private const val TRAILER_USER_AGENT =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -354,7 +356,8 @@ internal object YouTubeStreamResolver {
             }
         }
         return withContext(Dispatchers.IO) {
-            withTimeoutOrNull(timeoutMs) {
+            var failed = false
+            val found = withTimeoutOrNull(timeoutMs) {
                 try {
                     ensureInitialized()
                     val info = StreamInfo.getInfo(ServiceList.YouTube, "$YOUTUBE_WATCH_PREFIX$cleanId")
@@ -367,10 +370,17 @@ internal object YouTubeStreamResolver {
                     )
                 } catch (e: CancellationException) {
                     throw e
-                } catch (_: Throwable) {
+                } catch (e: Throwable) {
+                    // Why this key cannot play (removed, region-blocked, age-restricted, an extractor error):
+                    // the exception's class and YouTube's own message, e.g. ContentNotAvailableException "UNPLAYABLE".
+                    Log.w(LOG_TAG, "trailer key $cleanId failed: ${e.javaClass.simpleName}: ${e.message}")
+                    failed = true
                     null
                 }
             }
+            // A timeout comes back as null without reaching the catch above.
+            if (found == null && !failed) Log.w(LOG_TAG, "trailer key $cleanId: no answer in ${timeoutMs}ms")
+            found
         }?.also { synchronized(streamsCache) { streamsCache[cleanId] = System.currentTimeMillis() to it } }
     }
 

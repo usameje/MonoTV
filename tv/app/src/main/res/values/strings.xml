@@ -84,6 +84,13 @@
     <string name="trailer_choice_fallback">That didn\'t play. Back to what was playing.</string>
     <string name="trailer_caption_auto">%1$s (auto-generated)</string>
     <string name="trailer_audio_original">%1$s (original)</string>
+    <string name="player_subtitle_style">Subtitle style</string>
+    <string name="player_subtitle_style_size">Size</string>
+    <string name="player_subtitle_style_background">Background</string>
+    <string name="player_subtitle_background_translucent">Translucent box</string>
+    <string name="player_subtitle_background_solid_box">Solid box</string>
+    <string name="player_subtitle_position_top">Top</string>
+    <string name="player_subtitle_position_bottom">Bottom</string>
     <string name="player_tier_4k" translatable="false">4K</string>
     <string name="player_tier_qhd" translatable="false">QHD</string>
     <string name="player_tier_fhd" translatable="false">FHD</string>

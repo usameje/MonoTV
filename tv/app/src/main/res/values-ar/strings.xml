@@ -84,4 +84,11 @@
     <string name="trailer_choice_fallback">تعذّر تشغيل ذلك. عدنا إلى ما كان يعمل.</string>
     <string name="trailer_caption_auto">%1$s (مُنشأة تلقائيًا)</string>
     <string name="trailer_audio_original">%1$s (الأصلي)</string>
+    <string name="player_subtitle_style">نمط الترجمة</string>
+    <string name="player_subtitle_style_size">الحجم</string>
+    <string name="player_subtitle_style_background">الخلفية</string>
+    <string name="player_subtitle_background_translucent">مربع شبه شفاف</string>
+    <string name="player_subtitle_background_solid_box">مربع معتم</string>
+    <string name="player_subtitle_position_top">أعلى</string>
+    <string name="player_subtitle_position_bottom">أسفل</string>
 </resources>

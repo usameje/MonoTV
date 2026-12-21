@@ -505,7 +505,7 @@ internal val LocalQuickPin = androidx.compose.runtime.staticCompositionLocalOf<Q
 private val SUB_PREVIEW_BRUSH = androidx.compose.ui.graphics.Brush.linearGradient(
     listOf(Color(0xFF2E4A6B), Color(0xFF7A5C3E), Color(0xFF3B6B4A)),
 )
-private val SUB_SIZES = listOf(0.8f to R.string.settings_subtitle_small, 1.0f to R.string.settings_subtitle_normal, 1.3f to R.string.settings_subtitle_large, 1.6f to R.string.settings_subtitle_extra_large)
+internal val SUB_SIZES = listOf(0.8f to R.string.settings_subtitle_small, 1.0f to R.string.settings_subtitle_normal, 1.3f to R.string.settings_subtitle_large, 1.6f to R.string.settings_subtitle_extra_large)
 
 @Composable
 private fun langName(code: String): String = when (code) {
@@ -2183,7 +2183,7 @@ private fun PreviewOnOkDialog(guide: Boolean, live: Boolean, onGuide: () -> Unit
 }
 
 /** The quick text-color presets offered above the full picker (label → "#RRGGBB"). */
-private val SUB_COLOR_PRESETS: List<Pair<Int, String>> = listOf(
+internal val SUB_COLOR_PRESETS: List<Pair<Int, String>> = listOf(
     R.string.settings_subtitle_color_white to "#FFFFFF",
     R.string.settings_subtitle_color_yellow to "#FFEB3B",
     R.string.settings_subtitle_color_cyan to "#4FC3F7",

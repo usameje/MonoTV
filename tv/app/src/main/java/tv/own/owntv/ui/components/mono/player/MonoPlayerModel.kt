@@ -17,9 +17,9 @@ interface MonoPlayback {
     fun seekTo(positionMs: Long)
 }
 
-/** One row of a picker: [label] ("1080p", "English"), and an optional [detail] shown at the row's end ("FHD"). */
+/** One row of a picker: [label] ("1080p", "English"), and an optional [badge] at the row's end ("FHD"), a `MonoTechBadge`. */
 @Immutable
-data class MonoTrackOption(val id: String, val label: String, val detail: String? = null)
+data class MonoTrackOption(val id: String, val label: String, val badge: String? = null)
 
 /** One picker's rows and the chosen row; for subtitles a null [selectedId] is Off. */
 @Immutable
@@ -35,6 +35,8 @@ data class MonoPlayerFeatures(
     val subtitles: Boolean = false,
     val audio: Boolean = false,
     val quality: Boolean = false,
+    /** A last "Subtitle style" row in the Subtitles picker: the app's one stored subtitle look, applied live. */
+    val subtitleStyle: Boolean = false,
 )
 
 /** The pickers' current rows; null for a picker the player has nothing for. */

@@ -39,6 +39,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,7 +60,7 @@ private val TOOL_BUTTON = 48.dp
 private val ICON = 24.dp
 
 /** The pickers the controls open, each a [MonoSidePanel][tv.own.owntv.ui.components.mono.MonoSidePanelHost]. */
-internal enum class PlayerPanel { SUBTITLES, AUDIO, QUALITY }
+internal enum class PlayerPanel { SUBTITLES, AUDIO, QUALITY, SUBTITLE_STYLE }
 
 /**
  * The app's one set of player controls, for any engine ([MonoPlayback]) and any title: an optional eyebrow
@@ -67,7 +68,8 @@ internal enum class PlayerPanel { SUBTITLES, AUDIO, QUALITY }
  * [loading]) and, at the bottom start, the tool buttons [features] turns on (Start over, Subtitles, Audio,
  * Quality), the focused one named under it. All over the fixed dark [VideoChrome.Scrim]. They fade after
  * [HUD_HIDE_MS] of playback without a key; the first key then only brings them back. While a picker is
- * open, or the picture loads, they stay.
+ * open, or the picture loads, they stay. [overlay] draws over the video (a toast), told how much of the
+ * bottom the controls take while they show, so it never covers them.
  */
 @Composable
 fun MonoPlayerControls(
@@ -79,6 +81,7 @@ fun MonoPlayerControls(
     features: MonoPlayerFeatures,
     tracks: MonoPlayerTracks,
     callbacks: MonoPlayerCallbacks,
+    overlay: @Composable (bottomClearance: Dp) -> Unit = {},
 ) {
     val focus = remember { PlayerFocus() }
     var keyStamp by remember { mutableIntStateOf(0) }
@@ -93,6 +96,7 @@ fun MonoPlayerControls(
     }
     LaunchedEffect(Unit) { runCatching { focus.play.requestFocus() } }
     val hudAlpha by animateFloatAsState(if (hudVisible) 1f else 0f)
+    var controlsHeight by remember { mutableIntStateOf(0) }
     Box(
         Modifier.fillMaxSize()
             .onPreviewKeyEvent { e -> onHudKey(e, hudVisible, playback::togglePlay) { keyStamp++ } }
@@ -110,6 +114,7 @@ fun MonoPlayerControls(
         Column(
             Modifier.align(Alignment.BottomStart).fillMaxWidth().graphicsLayer { alpha = hudAlpha }
                 .background(Brush.verticalGradient(listOf(scrim.copy(alpha = 0f), scrim.copy(alpha = 0.9f))))
+                .onSizeChanged { controlsHeight = it.height }
                 .padding(start = spacing.tvSafeHorizontal, end = spacing.tvSafeHorizontal, top = spacing.xxl, bottom = spacing.xl),
             verticalArrangement = Arrangement.spacedBy(spacing.lg),
         ) {
@@ -117,11 +122,10 @@ fun MonoPlayerControls(
             PlayerButtonRow(playing, loading, features, tracks, focus, playback::togglePlay, callbacks.onStartOver) { panel = it }
         }
     }
-    panel?.let { open ->
-        PlayerTrackPanel(open, tracks, callbacks) {
-            panel = null
-            runCatching { focus.of(open).requestFocus() }
-        }
+    overlay(if (hudVisible) with(LocalDensity.current) { controlsHeight.toDp() } else 0.dp)
+    PlayerPanels(panel, tracks, features, callbacks, onPanel = { panel = it }) { closed ->
+        panel = null
+        runCatching { focus.of(closed).requestFocus() }
     }
 }
 
@@ -134,7 +138,7 @@ internal class PlayerFocus {
     val quality = FocusRequester()
 
     fun of(panel: PlayerPanel): FocusRequester = when (panel) {
-        PlayerPanel.SUBTITLES -> subtitles
+        PlayerPanel.SUBTITLES, PlayerPanel.SUBTITLE_STYLE -> subtitles
         PlayerPanel.AUDIO -> audio
         PlayerPanel.QUALITY -> quality
     }
@@ -145,6 +149,7 @@ internal fun MonoPlayerFeatures.shows(panel: PlayerPanel, tracks: MonoPlayerTrac
     PlayerPanel.SUBTITLES -> subtitles && !tracks.subtitles?.options.isNullOrEmpty()
     PlayerPanel.AUDIO -> audio && (tracks.audio?.options?.size ?: 0) > 1
     PlayerPanel.QUALITY -> quality && (tracks.quality?.options?.size ?: 0) > 1
+    PlayerPanel.SUBTITLE_STYLE -> subtitleStyle
 }
 
 @Composable

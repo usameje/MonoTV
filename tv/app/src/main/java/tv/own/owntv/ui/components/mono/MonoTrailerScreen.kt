@@ -2,6 +2,7 @@ package tv.own.owntv.ui.components.mono
 
 import android.content.Context
 import android.content.res.Resources
+import android.util.Log
 import android.hardware.display.DisplayManager
 import android.view.Display
 import android.view.LayoutInflater
@@ -31,14 +32,16 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.text.Cue
+import androidx.media3.common.text.CueGroup
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 import androidx.media3.ui.PlayerView
 import java.util.Locale
 import tv.own.owntv.R
 import tv.own.owntv.core.metadata.TrailerKeys
-import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.OwnTVPopup
+import tv.own.owntv.ui.components.ToastKind
 import tv.own.owntv.ui.components.mono.player.Media3Playback
 import tv.own.owntv.ui.components.mono.player.MonoPlayerCallbacks
 import tv.own.owntv.ui.components.mono.player.MonoPlayerControls
@@ -49,10 +52,13 @@ import tv.own.owntv.ui.components.mono.player.MonoTrackOption
 import tv.own.owntv.ui.components.mono.player.VideoTier
 import tv.own.owntv.ui.components.mono.player.videoTier
 import tv.own.owntv.ui.components.rememberInAppToast
+import tv.own.owntv.player.StyledSubtitleView
 import tv.own.owntv.ui.shared.format.westernDigits
 
 /** The trailer's default picture: the best stream up to 1080p, whatever the bandwidth guess. */
 internal const val TRAILER_DEFAULT_MAX_HEIGHT = 1080
+
+private const val TRAILER_LOG_TAG = "MonoTrailer"
 
 /** What plays: the picture cap, the audio track and the caption. */
 private data class TrailerChoice(val maxHeight: Int, val audioTrackId: String?, val caption: CaptionCandidate?)
@@ -144,6 +150,7 @@ private class TrailerSession(
                 streams = found
                 return true
             }
+            if (found != null) Log.w(TRAILER_LOG_TAG, "trailer key ${keys[keyIndex]}: no playable stream")
             keyIndex++
         }
         return false
@@ -151,7 +158,10 @@ private class TrailerSession(
 
     /** The playing key failed: drop its cached streams and go on with the next key from its start. */
     fun skipKey() {
-        keys.getOrNull(keyIndex)?.let(YouTubeStreamResolver::evict)
+        keys.getOrNull(keyIndex)?.let {
+            Log.w(TRAILER_LOG_TAG, "trailer key $it failed to play (${keyIndex + 1} of ${keys.size})")
+            YouTubeStreamResolver.evict(it)
+        }
         startAtMs = 0L
         keyIndex++
         streams = null
@@ -187,10 +197,11 @@ fun MonoTrailerScreen(videoKey: String, title: String?, onFailed: () -> Unit, on
     val playback = remember(player) { Media3Playback(player) }
     var playing by remember { mutableStateOf(false) }
     var buffering by remember { mutableStateOf(true) }
+    var cues by remember { mutableStateOf<List<Cue>>(emptyList()) }
     val toast = rememberInAppToast()
 
     TrailerSources(session, player) { latestFailed() }
-    val qualities = session.streams?.let { trailerQualities(it, session.ceiling) }.orEmpty()
+    val qualities = session.streams?.let { offeredQualities(trailerQualities(it, session.ceiling)) }.orEmpty()
     val tracks = remember(session.streams, session.maxHeight, session.audioTrackId, session.caption, qualities, res, appLocale) {
         trailerTracks(session, qualities, res, appLocale)
     }
@@ -198,8 +209,9 @@ fun MonoTrailerScreen(videoKey: String, title: String?, onFailed: () -> Unit, on
         player, playerView,
         onError = {
             val (failed, back) = session.onSourceError(player.currentPosition.coerceAtLeast(0L)) ?: return@BindTrailerPlayer
-            if (back.notify) fallbackNotice(res, qualities, failed, back)?.let(toast::show)
+            if (back.notify) fallbackNotice(res, qualities, failed, back)?.let { toast.show(it, kind = ToastKind.ERROR) }
         },
+        onCues = { cues = it },
         onState = { state ->
             buffering = state == Player.STATE_BUFFERING || state == Player.STATE_IDLE
             if (state == Player.STATE_READY) session.onReady()
@@ -208,21 +220,31 @@ fun MonoTrailerScreen(videoKey: String, title: String?, onFailed: () -> Unit, on
     ) { playing = it }
     PauseWhenStopped(player)
 
-    // Its own window over everything, video unclipped (see the hero trailer): the controls are drawn over it.
+    TrailerStage(playerView, cues, onExit) {
+        MonoPlayerControls(
+            playback = playback,
+            playing = playing,
+            loading = session.streams == null || buffering,
+            eyebrow = stringResource(R.string.home_trending_trailer),
+            title = title,
+            features = TRAILER_FEATURES,
+            tracks = tracks,
+            callbacks = trailerCallbacks(session, player),
+        ) { clearance -> MonoToast(toast, bottomClearance = clearance) }
+    }
+}
+
+/**
+ * Its own window over everything, video unclipped (see the hero trailer), the captions in the app's one
+ * subtitle renderer and look (Settings → Subtitle appearance, so trailers match films), then [controls].
+ */
+@Composable
+private fun TrailerStage(playerView: PlayerView?, cues: List<Cue>, onExit: () -> Unit, controls: @Composable () -> Unit) {
     OwnTVPopup(onDismissRequest = onExit, stageLayout = true, stageScaled = false) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             playerView?.let { view -> AndroidView(factory = { view }, modifier = Modifier.fillMaxSize()) }
-            MonoPlayerControls(
-                playback = playback,
-                playing = playing,
-                loading = session.streams == null || buffering,
-                eyebrow = stringResource(R.string.home_trending_trailer),
-                title = title,
-                features = TRAILER_FEATURES,
-                tracks = tracks,
-                callbacks = trailerCallbacks(session, player),
-            )
-            InAppToast(toast)
+            StyledSubtitleView(cues = cues, modifier = Modifier.fillMaxSize())
+            controls()
         }
     }
 }
@@ -247,8 +269,15 @@ private fun TrailerSources(session: TrailerSession, player: ExoPlayer, onNoKey: 
     }
 }
 
-/** The trailer's buttons: Start over, Subtitles, Audio and Quality (each only when there is a choice). */
-private val TRAILER_FEATURES = MonoPlayerFeatures(startOver = true, subtitles = true, audio = true, quality = true)
+/** The trailer's buttons: Start over, Subtitles (with Subtitle style), Audio and Quality (each only when there is a choice). */
+private val TRAILER_FEATURES = MonoPlayerFeatures(startOver = true, subtitles = true, audio = true, quality = true, subtitleStyle = true)
+
+/** The lowest picture the Quality panel offers. */
+internal const val TRAILER_MIN_OFFERED_HEIGHT = 480
+
+/** The heights the Quality panel offers: 480p and up; a trailer with nothing that high keeps its best one. */
+internal fun offeredQualities(qualities: List<Int>): List<Int> =
+    qualities.filter { it >= TRAILER_MIN_OFFERED_HEIGHT }.ifEmpty { qualities.take(1) }
 
 private fun trailerCallbacks(session: TrailerSession, player: ExoPlayer): MonoPlayerCallbacks {
     fun position() = player.currentPosition.coerceAtLeast(0L)
@@ -282,8 +311,11 @@ private fun trailerTracks(session: TrailerSession, qualities: List<Int>, res: Re
             ?: res.getString(R.string.player_audio_track_number, i + 1).westernDigits()
         MonoTrackOption(t.id, if (t.original) res.getString(R.string.trailer_audio_original, name) else name)
     }
+    // The tier as the app's badge; SD gets none (spec §2: SD is never shown as a badge).
     val quality = qualities.map { h ->
-        MonoTrackOption(h.toString(), res.getString(R.string.settings_video_quality_lines, h).westernDigits(), res.getString(videoTier(h).labelRes()))
+        val tier = videoTier(h)
+        val badge = tier.takeIf { it != VideoTier.SD }?.let { res.getString(it.labelRes()) }
+        MonoTrackOption(h.toString(), res.getString(R.string.settings_video_quality_lines, h).westernDigits(), badge)
     }
     return MonoPlayerTracks(
         subtitles = MonoTrackChoice(captions, session.caption?.let(::captionId)),
@@ -323,18 +355,25 @@ private fun BindTrailerPlayer(
     playerView: PlayerView?,
     onError: () -> Unit,
     onState: (Int) -> Unit,
+    onCues: (List<Cue>) -> Unit,
     onPlaying: (Boolean) -> Unit,
 ) {
     val latestError by rememberUpdatedState(onError)
     val latestState by rememberUpdatedState(onState)
     val latestPlaying by rememberUpdatedState(onPlaying)
+    val latestCues by rememberUpdatedState(onCues)
     DisposableEffect(player) {
         val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) = latestState(playbackState)
 
-            override fun onPlayerError(error: PlaybackException) = latestError()
+            override fun onPlayerError(error: PlaybackException) {
+                Log.w(TRAILER_LOG_TAG, "trailer playback failed: ${error.errorCodeName}: ${error.cause?.javaClass?.simpleName}")
+                latestError()
+            }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) = latestPlaying(isPlaying)
+
+            override fun onCues(cueGroup: CueGroup) = latestCues(cueGroup.cues)
         }
         player.addListener(listener)
         playerView?.player = player
@@ -366,6 +405,8 @@ private fun playingHeight(qualities: List<Int>, maxHeight: Int): Int? =
 private fun inflateTrailerView(context: Context): PlayerView? = runCatching {
     (LayoutInflater.from(context).inflate(R.layout.trailer_player_view, null, false) as PlayerView).apply {
         useController = false
+        // Captions are drawn by the app's own styled renderer over the video, not by the view's.
+        subtitleView?.visibility = android.view.View.GONE
         isFocusable = false
         isFocusableInTouchMode = false
     }

@@ -75,4 +75,11 @@ class TrailerTracksTest {
         assertEquals("https://v/2160", selectTrailerForHeight(streams, 2160, ceiling = MAX_TRAILER_HEIGHT_UHD)?.videoUrl)
         assertEquals("https://v/1080", selectTrailerForHeight(streams, 1080, ceiling = MAX_TRAILER_HEIGHT_UHD)?.videoUrl)
     }
+
+    @Test
+    fun qualityOffersOnly480pAndUpOrTheBestWhenNothingIsThatHigh() {
+        assertEquals(listOf(1080, 720, 480), offeredQualities(listOf(1080, 720, 480, 360, 240)))
+        assertEquals(listOf(360), offeredQualities(listOf(360, 240)))
+        assertEquals(emptyList<Int>(), offeredQualities(emptyList()))
+    }
 }
