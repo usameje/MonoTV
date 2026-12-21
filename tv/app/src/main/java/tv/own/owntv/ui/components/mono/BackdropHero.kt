@@ -380,14 +380,7 @@ private fun HeroText(
         ) {
             Column {
                 Spacer(Modifier.height(spacing.heroFactsToOverview))
-                MonoText(
-                    synopsis,
-                    modifier = Modifier.fillMaxWidth(),
-                    style = typography.body,
-                    color = colors.onSurfaceMuted,
-                    maxLines = lastLines,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                HeroBodyText(synopsis, maxLines = lastLines)
             }
         }
         if (mode == HeroMode.Browse) {

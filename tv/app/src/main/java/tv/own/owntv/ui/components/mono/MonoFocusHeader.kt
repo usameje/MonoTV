@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,13 +13,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import tv.own.owntv.ui.shared.components.HeroFacts
 import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.shared.components.ratingLineHeight
 import tv.own.owntv.ui.shared.details.positiveRatingOrNull
-import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /**
@@ -66,14 +63,7 @@ internal fun MonoFocusHeader(content: HeroContent, titleSlot: Dp, logoMaxWidth: 
         HeroTitleAndFacts(content, titleSlot, logoMaxWidth, ageRatingInFacts = true)
         if (overviewLines > 0 && synopsis.isNotBlank()) {
             Spacer(Modifier.height(spacing.heroFactsToOverview))
-            MonoText(
-                synopsis,
-                modifier = Modifier.fillMaxWidth(),
-                style = MonoThemeTokens.typography.body,
-                color = MonoThemeTokens.colors.onSurfaceMuted,
-                maxLines = overviewLines,
-                overflow = TextOverflow.Ellipsis,
-            )
+            HeroBodyText(synopsis, maxLines = overviewLines)
         }
     }
 }

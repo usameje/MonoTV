@@ -37,8 +37,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -49,7 +47,7 @@ import tv.own.owntv.ui.components.mono.HERO_LOGO_WIDTH_FRACTION
 import tv.own.owntv.ui.components.mono.HERO_TITLE_SLOT
 import tv.own.owntv.ui.components.mono.HeroHeading
 import tv.own.owntv.ui.components.mono.PillButton
-import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.components.mono.HeroBodyText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** The focus targets of the movie page, so Back, overlays and rows can hand focus back to the right one. */
@@ -191,15 +189,7 @@ private fun HeroMiddleColumn(
     Column(modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
             ui.facts.overview?.let { plot ->
-                MonoText(
-                    plot,
-                    style = MonoThemeTokens.typography.body,
-                    color = colors.onSurfaceMuted,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Content,
-                    onTextLayout = { overflow = it.hasVisualOverflow },
-                )
+                HeroBodyText(plot, maxLines = 3, onTextLayout = { overflow = it.hasVisualOverflow })
             }
             if (showMore) {
                 PillButton(

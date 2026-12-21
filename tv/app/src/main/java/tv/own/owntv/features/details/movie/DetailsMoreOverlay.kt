@@ -3,6 +3,8 @@ package tv.own.owntv.features.details.movie
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -31,13 +33,13 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.mono.HERO_LOGO_WIDTH_FRACTION
 import tv.own.owntv.ui.components.mono.PillButton
 import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.components.mono.HeroBodyText
 import tv.own.owntv.ui.shared.components.TechBadge
 import tv.own.owntv.ui.shared.details.DetailsAudio
 import tv.own.owntv.ui.shared.details.DetailsSection
@@ -109,7 +111,8 @@ internal fun DetailsMoreOverlay(content: DetailsMoreContent, onClose: () -> Unit
                 ) {
                     Spacer(Modifier.height(spacing.xs))
                     content.factsLine()
-                    DetailsTechBadges(content.badges)
+                    // One badge tall even empty, as on the hero: an age rating arriving late moves nothing.
+                    Box(Modifier.heightIn(min = tv.own.owntv.ui.shared.components.ratingLineHeight())) { DetailsTechBadges(content.badges) }
                     content.overview?.let { Body(it) }
                     if (content.genres.isNotEmpty()) {
                         Section(stringResource(R.string.details_section_genres), content.genres.joinToString(listSeparator()))
@@ -208,10 +211,5 @@ private fun Section(heading: String, text: String) {
 
 @Composable
 private fun Body(text: String) {
-    MonoText(
-        text,
-        style = MonoThemeTokens.typography.body,
-        color = MonoThemeTokens.colors.onSurfaceMuted,
-        textDirection = TextDirection.Content,
-    )
+    HeroBodyText(text)
 }

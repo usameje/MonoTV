@@ -34,8 +34,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -45,6 +43,7 @@ import coil3.request.crossfade
 import coil3.size.Precision
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.HeroBodyText
 import tv.own.owntv.ui.shared.components.HeroFacts
 import tv.own.owntv.ui.shared.components.HeroRatingPlacement
 import tv.own.owntv.ui.shared.details.positiveRatingOrNull
@@ -233,13 +232,10 @@ internal fun DetailsCastAndBadges(castLine: List<String>, badges: List<TechBadge
                     color = colors.onBackground,
                     maxLines = 1,
                 )
-                MonoText(
+                HeroBodyText(
                     castLine.joinToString(stringResource(R.string.details_list_separator)),
-                    style = typography.meta,
-                    color = colors.onSurfaceMuted,
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Content,
+                    style = typography.meta,
                 )
             }
         }
