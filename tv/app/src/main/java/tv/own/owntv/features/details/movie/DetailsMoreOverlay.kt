@@ -180,7 +180,7 @@ private fun languageLabel(code: String, locale: Locale): String {
 }
 
 @Composable
-private fun appLocale(): Locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+private fun appLocale(): Locale = LocalConfiguration.current.locales[0] ?: Locale.ROOT
 
 @Composable
 private fun releaseDate(iso: String): String {
