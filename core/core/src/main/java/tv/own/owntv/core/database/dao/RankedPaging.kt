@@ -6,6 +6,7 @@ import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.metadata.MIN_IMDB_VOTES_FOR_RANKING
 import tv.own.owntv.core.metadata.MIN_TMDB_VOTES_FOR_RANKING
+import tv.own.owntv.core.settings.SettingsRepository.SortMode
 
 /**
  * The lists behind every "Highest rated" sort (Movies and Series, TV and phone): best effective rating
@@ -36,6 +37,23 @@ private fun floor(predicate: String): String = predicate
     .replace(":minTmdbVotes", MIN_TMDB_VOTES_FOR_RANKING.toString())
 
 /** Ids are `Long`s, so inlining them leaves nothing to escape; the search text is bound. */
+private fun filtered(
+    select: String,
+    alias: String,
+    scope: String,
+    scopeArgs: List<Any>,
+    searchKey: String,
+    minimumX10: Int?,
+    orderBy: String,
+): RankedSql {
+    val search = if (searchKey.isBlank()) "" else " AND " + alias + ".nameKey LIKE '%' || ? || '%'"
+    val minimum = if (minimumX10 == null) "" else " AND " + alias + ".effective_rating_x10 >= " + minimumX10
+    return RankedSql(
+        select + " WHERE " + scope + minimum + search + " ORDER BY " + orderBy,
+        scopeArgs + listOfNotNull(searchKey.takeIf { it.isNotBlank() }),
+    )
+}
+
 private fun ranked(
     select: String,
     alias: String,
@@ -46,14 +64,9 @@ private fun ranked(
     searchKey: String,
     minimumX10: Int?,
 ): RankedSql {
-    val search = if (searchKey.isBlank()) "" else " AND " + alias + ".nameKey LIKE '%' || ? || '%'"
-    val minimum = if (minimumX10 == null) "" else " AND " + alias + ".effective_rating_x10 >= " + minimumX10
     // Qualifying titles first (0), everything else after them (1); inside each group best rating first.
     val qualifies = "CASE WHEN (" + floor(predicate) + ") THEN 0 ELSE 1 END"
-    return RankedSql(
-        select + " WHERE " + scope + minimum + search + " ORDER BY " + qualifies + ", " + orderBy,
-        scopeArgs + listOfNotNull(searchKey.takeIf { it.isNotBlank() }),
-    )
+    return filtered(select, alias, scope, scopeArgs, searchKey, minimumX10, qualifies + ", " + orderBy)
 }
 
 private fun ids(sourceIds: List<Long>) = sourceIds.joinToString(",")
@@ -100,3 +113,80 @@ fun SeriesDao.rankedPagingInCategory(categoryId: Long, searchKey: String = "", m
 
 fun SeriesDao.rankedPagingCustom(profileId: Long, contextKey: String, sourceIds: List<Long>, searchKey: String = "", minimumX10: Int? = null): PagingSource<Int, SeriesEntity> =
     pagingRankedCustom(rankedCustomSeriesSql(profileId, contextKey, sourceIds, searchKey, minimumX10).toRoom())
+
+/** Where an at-or-above list looks: every source, one provider category, or one custom category. */
+private enum class Scope { ALL, CATEGORY, CUSTOM }
+
+/**
+ * The order of [sort] in [scope], the same as the plain list with no minimum (`MovieDao`/`SeriesDao`
+ * `pagingAll*`, `pagingByCategory*`, `search*`, `CustomCategoryDao.searchMovies`/`searchSeries`), so a
+ * minimum rating only removes titles and never reorders the rest. A manual order (Move) is not here:
+ * those lists take the minimum in their own query.
+ */
+private fun plainOrder(a: String, sort: SortMode, scope: Scope, searching: Boolean): String = when {
+    scope == Scope.CUSTOM -> when {
+        searching || sort == SortMode.PLAYLIST -> "c.position, $a.sortOrder, $a.name"
+        else -> "$a.nameKey, c.position, $a.sortOrder, $a.name"
+    }
+    sort == SortMode.DATE_ADDED -> "$a.addedAt DESC, $a.sortOrder DESC, $a.id DESC"
+    scope == Scope.CATEGORY && (searching || sort == SortMode.PLAYLIST) -> "$a.sortOrder ASC, $a.name ASC"
+    scope == Scope.ALL && !searching && sort == SortMode.PLAYLIST -> "$a.sourceId ASC, $a.sortOrder ASC, $a.name ASC"
+    else -> "$a.nameKey ASC, $a.name ASC"
+}
+
+private fun atOrAbove(
+    select: String,
+    alias: String,
+    predicate: String,
+    ratingOrder: String,
+    scope: Scope,
+    where: String,
+    scopeArgs: List<Any>,
+    sort: SortMode,
+    searchKey: String,
+    minimumX10: Int,
+): RankedSql = if (sort == SortMode.RATING) {
+    ranked(select, alias, predicate, ratingOrder, where, scopeArgs, searchKey, minimumX10)
+} else {
+    filtered(select, alias, where, scopeArgs, searchKey, minimumX10, plainOrder(alias, sort, scope, searchKey.isNotBlank()))
+}
+
+internal fun moviesAtOrAboveSql(sourceIds: List<Long>, sort: SortMode, searchKey: String, minimumX10: Int) =
+    atOrAbove(MOVIES, "m", MOVIE_RANKED_PREDICATE, MOVIE_EFFECTIVE_RATING_ORDER_BY, Scope.ALL, "m.sourceId IN (" + ids(sourceIds) + ")", emptyList(), sort, searchKey, minimumX10)
+
+internal fun moviesInCategoryAtOrAboveSql(categoryId: Long, sort: SortMode, searchKey: String, minimumX10: Int) =
+    atOrAbove(MOVIES, "m", MOVIE_RANKED_PREDICATE, MOVIE_EFFECTIVE_RATING_ORDER_BY, Scope.CATEGORY, "m.categoryId = " + categoryId, emptyList(), sort, searchKey, minimumX10)
+
+internal fun customMoviesAtOrAboveSql(profileId: Long, contextKey: String, sourceIds: List<Long>, sort: SortMode, searchKey: String, minimumX10: Int) =
+    atOrAbove(MOVIE_CUSTOM, "m", MOVIE_RANKED_PREDICATE, MOVIE_EFFECTIVE_RATING_ORDER_BY, Scope.CUSTOM, "m.sourceId IN (" + ids(sourceIds) + ")", listOf(profileId, contextKey), sort, searchKey, minimumX10)
+
+internal fun seriesAtOrAboveSql(sourceIds: List<Long>, sort: SortMode, searchKey: String, minimumX10: Int) =
+    atOrAbove(SERIES, "s", SERIES_RANKED_PREDICATE, SERIES_EFFECTIVE_RATING_ORDER_BY, Scope.ALL, "s.sourceId IN (" + ids(sourceIds) + ")", emptyList(), sort, searchKey, minimumX10)
+
+internal fun seriesInCategoryAtOrAboveSql(categoryId: Long, sort: SortMode, searchKey: String, minimumX10: Int) =
+    atOrAbove(SERIES, "s", SERIES_RANKED_PREDICATE, SERIES_EFFECTIVE_RATING_ORDER_BY, Scope.CATEGORY, "s.categoryId = " + categoryId, emptyList(), sort, searchKey, minimumX10)
+
+internal fun customSeriesAtOrAboveSql(profileId: Long, contextKey: String, sourceIds: List<Long>, sort: SortMode, searchKey: String, minimumX10: Int) =
+    atOrAbove(SERIES_CUSTOM, "s", SERIES_RANKED_PREDICATE, SERIES_EFFECTIVE_RATING_ORDER_BY, Scope.CUSTOM, "s.sourceId IN (" + ids(sourceIds) + ")", listOf(profileId, contextKey), sort, searchKey, minimumX10)
+
+/**
+ * The titles rated at least [minimumX10], in the order [sort] gives with no minimum: the minimum only
+ * filters. `Highest rated` keeps its vote floor ([rankedPaging]); the other sorts keep their plain order.
+ */
+fun MovieDao.pagingAtOrAbove(sourceIds: List<Long>, sort: SortMode, searchKey: String, minimumX10: Int): PagingSource<Int, MovieEntity> =
+    pagingRanked(moviesAtOrAboveSql(sourceIds, sort, searchKey, minimumX10).toRoom())
+
+fun MovieDao.pagingInCategoryAtOrAbove(categoryId: Long, sort: SortMode, searchKey: String, minimumX10: Int): PagingSource<Int, MovieEntity> =
+    pagingRanked(moviesInCategoryAtOrAboveSql(categoryId, sort, searchKey, minimumX10).toRoom())
+
+fun MovieDao.pagingCustomAtOrAbove(profileId: Long, contextKey: String, sourceIds: List<Long>, sort: SortMode, searchKey: String, minimumX10: Int): PagingSource<Int, MovieEntity> =
+    pagingRankedCustom(customMoviesAtOrAboveSql(profileId, contextKey, sourceIds, sort, searchKey, minimumX10).toRoom())
+
+fun SeriesDao.pagingAtOrAbove(sourceIds: List<Long>, sort: SortMode, searchKey: String, minimumX10: Int): PagingSource<Int, SeriesEntity> =
+    pagingRanked(seriesAtOrAboveSql(sourceIds, sort, searchKey, minimumX10).toRoom())
+
+fun SeriesDao.pagingInCategoryAtOrAbove(categoryId: Long, sort: SortMode, searchKey: String, minimumX10: Int): PagingSource<Int, SeriesEntity> =
+    pagingRanked(seriesInCategoryAtOrAboveSql(categoryId, sort, searchKey, minimumX10).toRoom())
+
+fun SeriesDao.pagingCustomAtOrAbove(profileId: Long, contextKey: String, sourceIds: List<Long>, sort: SortMode, searchKey: String, minimumX10: Int): PagingSource<Int, SeriesEntity> =
+    pagingRankedCustom(customSeriesAtOrAboveSql(profileId, contextKey, sourceIds, sort, searchKey, minimumX10).toRoom())

@@ -57,6 +57,9 @@ import tv.own.owntv.core.database.dao.FavoriteDao
 import tv.own.owntv.core.database.dao.EffectiveRatingDao
 import tv.own.owntv.core.database.dao.HistoryDao
 import tv.own.owntv.core.database.dao.MovieDao
+import tv.own.owntv.core.database.dao.pagingAtOrAbove
+import tv.own.owntv.core.database.dao.pagingCustomAtOrAbove
+import tv.own.owntv.core.database.dao.pagingInCategoryAtOrAbove
 import tv.own.owntv.core.database.dao.rankedPaging
 import tv.own.owntv.core.database.dao.rankedPagingCustom
 import tv.own.owntv.core.database.dao.rankedPagingInCategory
@@ -1152,6 +1155,39 @@ class MovieViewModel(
         }
     }
 
+    /**
+     * [pagingSource] with a minimum rating: the same order as with none, minus the titles below it.
+     * Favorites and History keep their own order; a folder or custom category with a manual order (Move)
+     * keeps it while not searching, as without a minimum.
+     */
+    private fun pagingAtOrAbove(
+        key: LiveKey,
+        c: Ctx,
+        ids: List<Long>,
+        searchKey: String,
+        sort: SettingsRepository.SortMode,
+        minimum: Int,
+    ): PagingSource<Int, MovieEntity> {
+        val alpha = sort != SettingsRepository.SortMode.PLAYLIST
+        val plain = searchKey.isBlank() && sort != SettingsRepository.SortMode.RATING
+        return when (key) {
+            LiveKey.All, LiveKey.Catchup -> movieDao.pagingAtOrAbove(ids, sort, searchKey, minimum)
+            LiveKey.Favorites -> effectiveRatingDao.pagingFavoriteMoviesAtOrAbove(
+                c.profileId, ContentOrderEntity.FAV_CONTEXT, ids, minimum, searchKey,
+            )
+            LiveKey.History -> effectiveRatingDao.pagingMovieHistoryAtOrAbove(c.profileId, ids, minimum, searchKey)
+            is LiveKey.Custom ->
+                if (plain) customCategoryDao.pagingMovies(c.profileId, key.id, ids, alpha = alpha, minimumX10 = minimum)
+                else movieDao.pagingCustomAtOrAbove(c.profileId, key.id, ids, sort, searchKey, minimum)
+            is LiveKey.Folder -> {
+                val ctxKey = folderContextKeys.value[key.id]
+                val manual = plain && sort != SettingsRepository.SortMode.DATE_ADDED && ctxKey != null && ctxKey in orderedContexts.value
+                if (manual) movieDao.pagingByCategoryManual(key.id, c.profileId, ctxKey, alpha = alpha, minimumX10 = minimum)
+                else movieDao.pagingInCategoryAtOrAbove(key.id, sort, searchKey, minimum)
+            }
+        }
+    }
+
     private fun pagingSource(
         key: LiveKey,
         c: Ctx,
@@ -1164,7 +1200,9 @@ class MovieViewModel(
         val rating = sort == SettingsRepository.SortMode.RATING
         val dateAdded = sort == SettingsRepository.SortMode.DATE_ADDED
         val searchKey = nameKeyOf(query)
-        // Highest rated: qualifying titles first, the rest after them, with or without a minimum rating.
+        // A minimum IMDb rating only filters: every sort keeps the order it has without one.
+        ratingFilter.minimumRatingX10?.let { return pagingAtOrAbove(key, c, ids, searchKey, sort, it) }
+        // Highest rated: qualifying titles first, the rest after them.
         val minimumX10 = ratingFilter.minimumRatingX10
         if (rating && key !is LiveKey.Favorites && key !is LiveKey.History) {
             return when (key) {
@@ -1173,19 +1211,6 @@ class MovieViewModel(
                 is LiveKey.Folder -> movieDao.rankedPagingInCategory(key.id, searchKey, minimumX10)
                 LiveKey.Favorites -> movieDao.pagingFavoritesManual(c.profileId, ContentOrderEntity.FAV_CONTEXT, ids)
                 LiveKey.History -> movieDao.pagingHistory(c.profileId, ids)
-            }
-        }
-        ratingFilter.minimumRatingX10?.let { minimum ->
-            return when (key) {
-                LiveKey.All, LiveKey.Catchup -> effectiveRatingDao.pagingMoviesAtOrAbove(ids, minimum, searchKey)
-                LiveKey.Favorites -> effectiveRatingDao.pagingFavoriteMoviesAtOrAbove(
-                    c.profileId, ContentOrderEntity.FAV_CONTEXT, ids, minimum, searchKey,
-                )
-                LiveKey.History -> effectiveRatingDao.pagingMovieHistoryAtOrAbove(c.profileId, ids, minimum, searchKey)
-                is LiveKey.Custom -> effectiveRatingDao.pagingCustomMoviesAtOrAbove(
-                    c.profileId, key.id, ids, minimum, searchKey,
-                )
-                is LiveKey.Folder -> effectiveRatingDao.pagingMoviesInCategoryAtOrAbove(key.id, minimum, searchKey)
             }
         }
         return if (query.isBlank()) when (key) {

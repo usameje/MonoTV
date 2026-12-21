@@ -152,64 +152,6 @@ interface EffectiveRatingDao {
     suspend fun countSeriesAtOrAbove(sourceId: Long, minimum: Int): Int
 
     @Query(
-        "SELECT * FROM movies WHERE sourceId IN (:sourceIds) AND effective_rating_x10 >= :minimum " +
-            "AND (:searchKey = '' OR nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY " + EFFECTIVE_RATING_ORDER_BY,
-    )
-    fun pagingMoviesAtOrAbove(sourceIds: List<Long>, minimum: Int, searchKey: String): PagingSource<Int, MovieEntity>
-
-    @Query(
-        "SELECT * FROM movies WHERE categoryId = :categoryId AND effective_rating_x10 >= :minimum " +
-            "AND (:searchKey = '' OR nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY " + EFFECTIVE_RATING_ORDER_BY,
-    )
-    fun pagingMoviesInCategoryAtOrAbove(categoryId: Long, minimum: Int, searchKey: String): PagingSource<Int, MovieEntity>
-
-    @Query(
-        "SELECT * FROM movies m INNER JOIN custom_category_members c ON c.itemId = m.id " +
-            "AND c.profileId = :profileId AND c.mediaType = 'MOVIE' AND c.contextKey = :contextKey " +
-            "WHERE m.sourceId IN (:sourceIds) AND m.effective_rating_x10 >= :minimum " +
-            "AND (:searchKey = '' OR m.nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY " + MOVIE_EFFECTIVE_RATING_ORDER_BY,
-    )
-    fun pagingCustomMoviesAtOrAbove(
-        profileId: Long,
-        contextKey: String,
-        sourceIds: List<Long>,
-        minimum: Int,
-        searchKey: String,
-    ): PagingSource<Int, MovieEntity>
-
-    @Query(
-        "SELECT * FROM series WHERE sourceId IN (:sourceIds) AND effective_rating_x10 >= :minimum " +
-            "AND (:searchKey = '' OR nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY " + EFFECTIVE_RATING_ORDER_BY,
-    )
-    fun pagingSeriesAtOrAbove(sourceIds: List<Long>, minimum: Int, searchKey: String): PagingSource<Int, SeriesEntity>
-
-    @Query(
-        "SELECT * FROM series WHERE categoryId = :categoryId AND effective_rating_x10 >= :minimum " +
-            "AND (:searchKey = '' OR nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY " + EFFECTIVE_RATING_ORDER_BY,
-    )
-    fun pagingSeriesInCategoryAtOrAbove(categoryId: Long, minimum: Int, searchKey: String): PagingSource<Int, SeriesEntity>
-
-    @Query(
-        "SELECT * FROM series s INNER JOIN custom_category_members c ON c.itemId = s.id " +
-            "AND c.profileId = :profileId AND c.mediaType = 'SERIES' AND c.contextKey = :contextKey " +
-            "WHERE s.sourceId IN (:sourceIds) AND s.effective_rating_x10 >= :minimum " +
-            "AND (:searchKey = '' OR s.nameKey LIKE '%' || :searchKey || '%') " +
-            "ORDER BY " + SERIES_EFFECTIVE_RATING_ORDER_BY,
-    )
-    fun pagingCustomSeriesAtOrAbove(
-        profileId: Long,
-        contextKey: String,
-        sourceIds: List<Long>,
-        minimum: Int,
-        searchKey: String,
-    ): PagingSource<Int, SeriesEntity>
-
-    @Query(
         "SELECT m.* FROM movies m INNER JOIN favorites f ON f.itemId = m.id AND f.mediaType = 'MOVIE' " +
             "LEFT JOIN content_order o ON o.itemId = m.id AND o.profileId = :profileId " +
             "AND o.mediaType = 'MOVIE' AND o.contextKey = :contextKey " +

@@ -218,9 +218,10 @@ interface CustomCategoryDao {
             "WHERE mv.sourceId IN (:sourceIds)), " +
             "slots AS (SELECT id, pos - (ROW_NUMBER() OVER (ORDER BY pos, id) - 1) AS slot, 0 AS grp, pos AS tie FROM base WHERE pos IS NOT NULL " +
             "UNION ALL SELECT id, ROW_NUMBER() OVER (ORDER BY CASE WHEN :alpha THEN nk END, mp, so, nm) - 1 AS slot, 1 AS grp, 0 AS tie FROM base WHERE pos IS NULL) " +
-            "SELECT mv.* FROM movies mv INNER JOIN slots sl ON sl.id = mv.id ORDER BY sl.slot, sl.grp, sl.tie",
+            "SELECT mv.* FROM movies mv INNER JOIN slots sl ON sl.id = mv.id " +
+            "WHERE (:minimumX10 IS NULL OR mv.effective_rating_x10 >= :minimumX10) ORDER BY sl.slot, sl.grp, sl.tie",
     )
-    fun pagingMovies(profileId: Long, contextKey: String, sourceIds: List<Long>, alpha: Boolean): PagingSource<Int, MovieEntity>
+    fun pagingMovies(profileId: Long, contextKey: String, sourceIds: List<Long>, alpha: Boolean, minimumX10: Int? = null): PagingSource<Int, MovieEntity>
 
     /** Moved rows keep their saved position; the rest follow [alpha] (A–Z) or the playlist order
      *  around them — the same rule as `placePinned` for categories. */
@@ -231,9 +232,10 @@ interface CustomCategoryDao {
             "WHERE s.sourceId IN (:sourceIds)), " +
             "slots AS (SELECT id, pos - (ROW_NUMBER() OVER (ORDER BY pos, id) - 1) AS slot, 0 AS grp, pos AS tie FROM base WHERE pos IS NOT NULL " +
             "UNION ALL SELECT id, ROW_NUMBER() OVER (ORDER BY CASE WHEN :alpha THEN nk END, mp, so, nm) - 1 AS slot, 1 AS grp, 0 AS tie FROM base WHERE pos IS NULL) " +
-            "SELECT s.* FROM series s INNER JOIN slots sl ON sl.id = s.id ORDER BY sl.slot, sl.grp, sl.tie",
+            "SELECT s.* FROM series s INNER JOIN slots sl ON sl.id = s.id " +
+            "WHERE (:minimumX10 IS NULL OR s.effective_rating_x10 >= :minimumX10) ORDER BY sl.slot, sl.grp, sl.tie",
     )
-    fun pagingSeries(profileId: Long, contextKey: String, sourceIds: List<Long>, alpha: Boolean): PagingSource<Int, SeriesEntity>
+    fun pagingSeries(profileId: Long, contextKey: String, sourceIds: List<Long>, alpha: Boolean, minimumX10: Int? = null): PagingSource<Int, SeriesEntity>
 
     /** Live count of a custom category's in-scope items — the rail count badge. */
     @Query(
