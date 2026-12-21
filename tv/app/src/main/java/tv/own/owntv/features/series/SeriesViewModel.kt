@@ -1026,7 +1026,8 @@ class SeriesViewModel(
         _selectedSeries.value = s
         _selectedSeason.value = 1 // reset season when opening a different show
         _lastPlayedEpisodeId.value = null
-        if (!resolvedMeta.containsKey(s.id)) _seriesMetaTick.value++
+        // Always: a show resolved while only its card was focused is not completed yet (see metaRows).
+        _seriesMetaTick.value++
         Log.d(TAG, "openSeries seriesId=${s.id} profile=${ctx.value.profileId}")
         viewModelScope.launch {
             _episodesLoading.value = true

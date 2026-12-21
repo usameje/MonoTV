@@ -698,7 +698,8 @@ class MovieViewModel(
         }
         _openedMovie.value = movie
         _selectedMovie.value = movie
-        if (!resolvedMeta.containsKey(movie.id)) _metaRefreshTick.value++
+        // Always: a title resolved while only its card was focused is not completed yet (see metaRows).
+        _metaRefreshTick.value++
         enrichOpenedMovie(movie)
     }
 
