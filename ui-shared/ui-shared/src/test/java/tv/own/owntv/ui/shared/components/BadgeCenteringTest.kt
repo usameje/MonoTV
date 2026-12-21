@@ -65,6 +65,10 @@ class BadgeCenteringTest {
                         Case("card") { MonoRatingBadge(8.9, RatingSource.IMDB, Modifier.testTag("card_row"), size = RatingBadgeSize.CARD) }
                         Case("age") { AgeRatingBox("16") }
                         Case("age_pg") { AgeRatingBox("PG-13") }
+                        Case("tech") { MonoTechBadge("4K", Modifier.testTag("tech_box"), textModifier = Modifier.testTag("tech_text")) }
+                        Case("tech_cam") {
+                            MonoTechBadge("CAM", Modifier.testTag("tech_box"), TechBadgeTone.Warning, textModifier = Modifier.testTag("tech_text"))
+                        }
                         Case("facts") {
                             HeroFacts(null, RatingSource.IMDB, listOf("Drama", "2h 10m", "2025"), ageRating = "16")
                         }
@@ -121,6 +125,8 @@ class BadgeCenteringTest {
         measure("card", "card_row", listOf("rating_dot", "rating_score"), { page.toArgb() })
         measure("age", "age_box", listOf("age_text"), ::fillAt, horizontalPart = "age_text")
         measure("age_pg", "age_box", listOf("age_text"), ::fillAt, horizontalPart = "age_text")
+        measure("tech", "tech_box", listOf("tech_text"), ::fillAt, horizontalPart = "tech_text")
+        measure("tech_cam", "tech_box", listOf("tech_text"), ::fillAt, horizontalPart = "tech_text")
         measure("facts", "facts_line", listOf("fact_0", "fact_1", "fact_2"), { page.toArgb() })
         measure("facts", "age_box", listOf("age_text"), ::fillAt, horizontalPart = "age_text")
         println("BADGE-CENTERING\n" + report.joinToString("\n"))

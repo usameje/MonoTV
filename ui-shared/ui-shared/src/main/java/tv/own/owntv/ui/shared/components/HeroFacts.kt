@@ -84,29 +84,10 @@ fun HeroFacts(
     }
 }
 
-/**
- * The age rating (like "16" or "PG-13") as a small filled rounded box: exactly one facts line tall,
- * the same padding at both ends, the text centred in it both ways.
- */
+/** The age rating (like "16" or "PG-13"): the app's one badge, [MonoTechBadge]. */
 @Composable
 fun AgeRatingBox(text: String, ink: Color = MonoThemeTokens.colors.onSurfaceMuted, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .testTag("age_box")
-            .height(ratingLineHeight())
-            .background(MonoThemeTokens.colors.onBackground.copy(alpha = 0.16f), MonoThemeTokens.shapes.small)
-            .padding(horizontal = 6.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        MonoText(
-            text = text.westernDigits(),
-            modifier = Modifier.testTag("age_text"),
-            style = MonoThemeTokens.typography.meta.centeredInLine().copy(fontWeight = FontWeight.Bold),
-            color = ink,
-            maxLines = 1,
-            textDirection = TextDirection.Ltr,
-        )
-    }
+    MonoTechBadge(text, modifier.testTag("age_box"), ink = ink, textModifier = Modifier.testTag("age_text"))
 }
 
 /** A hero's text as it stands in mode A (with overview, buttons, dots) or mode B (card focus: no buttons or dots). */
