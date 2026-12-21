@@ -187,27 +187,30 @@ private fun HeroMiddleColumn(
     val spacing = MonoThemeTokens.spacing
     var overflow by remember(ui.facts.overview) { mutableStateOf(false) }
     val showMore = overflow || ui.facts.sections.isNotEmpty() || ui.genres.size > 2
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-        ui.facts.overview?.let { plot ->
-            MonoText(
-                plot,
-                style = MonoThemeTokens.typography.body,
-                color = colors.onSurfaceMuted,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-                textDirection = TextDirection.Content,
-                onTextLayout = { overflow = it.hasVisualOverflow },
-            )
+    // The hub's facts block brings its own gap above the rating, so it sits outside the spaced column.
+    Column(modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+            ui.facts.overview?.let { plot ->
+                MonoText(
+                    plot,
+                    style = MonoThemeTokens.typography.body,
+                    color = colors.onSurfaceMuted,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    textDirection = TextDirection.Content,
+                    onTextLayout = { overflow = it.hasVisualOverflow },
+                )
+            }
+            if (showMore) {
+                PillButton(
+                    text = stringResource(R.string.details_read_more),
+                    onClick = onMore,
+                    modifier = Modifier.focusRequester(focus.more).then(toRows),
+                    translucent = true,
+                )
+            }
         }
-        if (showMore) {
-            PillButton(
-                text = stringResource(R.string.details_read_more),
-                onClick = onMore,
-                modifier = Modifier.focusRequester(focus.more).then(toRows),
-                translucent = true,
-            )
-        }
-        DetailsFactsLine(
+        DetailsHeroFacts(
             genres = ui.genres,
             rating = ui.rating,
             ratingSource = ui.ratingSource,

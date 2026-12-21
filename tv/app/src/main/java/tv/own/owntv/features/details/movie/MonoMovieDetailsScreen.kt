@@ -288,7 +288,7 @@ private fun movieMoreContent(ui: MovieDetailsUi) = DetailsMoreContent(
     genres = ui.genres,
     sections = ui.facts.sections,
     factsLine = {
-        DetailsFactsLine(
+        DetailsHeroFacts(
             genres = emptyList(),
             rating = ui.rating,
             ratingSource = ui.ratingSource,

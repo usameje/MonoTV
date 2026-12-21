@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,14 +44,12 @@ import coil3.request.crossfade
 import coil3.size.Precision
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.shared.components.MonoRatingBadge
+import tv.own.owntv.ui.shared.components.HeroFacts
+import tv.own.owntv.ui.shared.details.positiveRatingOrNull
+import tv.own.owntv.features.vod.mono.monoHeroFacts
 import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.components.TechBadge
-import tv.own.owntv.ui.shared.components.centeredInLine
-import tv.own.owntv.ui.shared.components.ratingLineHeight
-import tv.own.owntv.ui.shared.components.validRatingOrNull
-import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -173,9 +170,13 @@ internal fun DetailsIconButton(
 
 internal val DETAILS_ICON_BUTTON = 44.dp
 
-/** One facts line: `genres · rating badge · runtime · year`, only what is known. */
+/**
+ * The facts under the hero's text, exactly as the hub hero draws them, from the same parts: [HeroFacts]
+ * (the rating badge on its own line, then `genres · runtime · year`) fed by [monoHeroFacts]. The age box
+ * and the other badges stay in the tech badge group.
+ */
 @Composable
-internal fun DetailsFactsLine(
+internal fun DetailsHeroFacts(
     genres: List<String>,
     rating: Double?,
     ratingSource: RatingSource,
@@ -183,33 +184,11 @@ internal fun DetailsFactsLine(
     year: String?,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MonoThemeTokens.colors
-    val style = MonoThemeTokens.typography.meta.centeredInLine()
-    val listSep = stringResource(R.string.details_list_separator)
-    val dot = stringResource(R.string.content_epg_bits_separator).trim()
-    val parts = buildList<@Composable () -> Unit> {
-        genres.take(2).joinToString(listSep).takeIf { it.isNotBlank() }?.let { g -> add { Fact(g, style, colors.onSurfaceMuted) } }
-        validRatingOrNull(rating)?.let { add { MonoRatingBadge(it, ratingSource) } }
-        runtime?.let { r -> add { Fact(r, style, colors.onSurfaceMuted) } }
-        year?.let { y -> add { Fact(y, style, colors.onSurfaceMuted) } }
-    }
-    Row(
-        modifier.heightIn(min = ratingLineHeight()),
-        horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        parts.forEachIndexed { i, part ->
-            if (i > 0) MonoText(dot, style = style, color = colors.onSurfaceMuted, maxLines = 1)
-            part()
-        }
-    }
-}
-
-@Composable
-private fun Fact(text: String, style: androidx.compose.ui.text.TextStyle, color: Color) {
-    MonoText(
-        text.westernDigits(), style = style, color = color, maxLines = 1,
-        overflow = TextOverflow.Ellipsis, textDirection = TextDirection.Content,
+    HeroFacts(
+        rating = positiveRatingOrNull(rating),
+        ratingSource = ratingSource,
+        facts = monoHeroFacts(genres, runtime, year),
+        modifier = modifier,
     )
 }
 
