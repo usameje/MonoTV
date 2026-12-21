@@ -69,12 +69,16 @@ import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.core.metadata.TrailerKeys
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.OwnTVPopup
+import tv.own.owntv.ui.components.OwnTVSpinner
+import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.components.formatTimestamp
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.theme.VideoChrome
 
 /** The trailer's default and highest picture: the best stream up to 1080p, whatever the bandwidth guess. */
 internal const val TRAILER_DEFAULT_MAX_HEIGHT = 1080
@@ -94,6 +98,40 @@ private class TrailerSession(val keys: List<String>) {
 
     /** Where the next source starts: the position kept across a quality change. */
     var startAtMs = 0L
+
+    /** The cap before the viewer's last Quality choice, until the chosen picture plays; null when none waits. */
+    var fallbackHeight by mutableStateOf<Int?>(null)
+        private set
+
+    /** Bumped to start the same picture again (after a fallback whose stream equals the one before). */
+    var attempt by mutableIntStateOf(0)
+        private set
+
+    /** The viewer chose [height]: play it from [positionMs], keeping the current cap to fall back to. */
+    fun chooseQuality(height: Int, positionMs: Long) {
+        if (height == maxHeight) return
+        fallbackHeight = maxHeight
+        startAtMs = positionMs
+        maxHeight = height
+    }
+
+    /** The chosen picture plays: nothing to fall back to any more. */
+    fun onReady() {
+        fallbackHeight = null
+    }
+
+    /**
+     * The source failed at [positionMs]. A newly chosen quality goes back to the one before, there (true);
+     * any other failure skips to the next key as before (false).
+     */
+    fun onSourceError(positionMs: Long): Boolean {
+        val back = fallbackHeight ?: run { skipKey(); return false }
+        fallbackHeight = null
+        startAtMs = positionMs
+        maxHeight = back
+        attempt++
+        return true
+    }
 
     /** Reads the keys from [keyIndex] on until one has playable streams; false when none has. */
     suspend fun load(): Boolean {
@@ -132,18 +170,32 @@ fun MonoTrailerScreen(videoKey: String, title: String?, onFailed: () -> Unit, on
     val playerView = remember { inflateTrailerView(context) }
     val player = remember { buildFullTrailerPlayer(context) }
     var playing by remember { mutableStateOf(false) }
+    var buffering by remember { mutableStateOf(true) }
+    val toast = rememberInAppToast()
 
     LaunchedEffect(session.streams == null) {
         if (session.streams == null && !session.load()) latestFailed()
     }
     val trailer = remember(session.streams, session.maxHeight) { session.streams?.let { selectTrailerForHeight(it, session.maxHeight) } }
-    LaunchedEffect(trailer) {
+    LaunchedEffect(trailer, session.attempt) {
         val source = trailer?.let(::buildTrailerMediaSource) ?: return@LaunchedEffect
         player.setMediaSource(source, session.startAtMs)
         player.prepare()
         player.playWhenReady = true
     }
-    BindTrailerPlayer(player, playerView, onError = session::skipKey, onEnded = { latestExit() }) { playing = it }
+    val qualities = session.streams?.let(::trailerQualities).orEmpty()
+    val fallbackNotice = session.fallbackHeight?.let { playingHeight(qualities, it) }?.let {
+        stringResource(R.string.trailer_quality_fallback, stringResource(R.string.settings_video_quality_lines, it).westernDigits())
+    }
+    BindTrailerPlayer(
+        player, playerView,
+        onError = { if (session.onSourceError(player.currentPosition.coerceAtLeast(0L))) fallbackNotice?.let(toast::show) },
+        onState = { state ->
+            buffering = state == Player.STATE_BUFFERING || state == Player.STATE_IDLE
+            if (state == Player.STATE_READY) session.onReady()
+            if (state == Player.STATE_ENDED) latestExit()
+        },
+    ) { playing = it }
     PauseWhenStopped(player)
 
     // Its own window over everything, video unclipped (see the hero trailer): the HUD is drawn over it.
@@ -154,13 +206,12 @@ fun MonoTrailerScreen(videoKey: String, title: String?, onFailed: () -> Unit, on
                 title = title,
                 player = player,
                 playing = playing,
-                qualities = session.streams?.let(::trailerQualities).orEmpty(),
+                loading = session.streams == null || buffering,
+                qualities = qualities,
                 maxHeight = session.maxHeight,
-                onQuality = { height ->
-                    session.startAtMs = player.currentPosition.coerceAtLeast(0L)
-                    session.maxHeight = height
-                },
+                onQuality = { height -> session.chooseQuality(height, player.currentPosition.coerceAtLeast(0L)) },
             )
+            InAppToast(toast)
         }
     }
 }
@@ -171,17 +222,15 @@ private fun BindTrailerPlayer(
     player: ExoPlayer,
     playerView: PlayerView?,
     onError: () -> Unit,
-    onEnded: () -> Unit,
+    onState: (Int) -> Unit,
     onPlaying: (Boolean) -> Unit,
 ) {
     val latestError by rememberUpdatedState(onError)
-    val latestEnded by rememberUpdatedState(onEnded)
+    val latestState by rememberUpdatedState(onState)
     val latestPlaying by rememberUpdatedState(onPlaying)
     DisposableEffect(player) {
         val listener = object : Player.Listener {
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == Player.STATE_ENDED) latestEnded()
-            }
+            override fun onPlaybackStateChanged(playbackState: Int) = latestState(playbackState)
 
             override fun onPlayerError(error: PlaybackException) = latestError()
 
@@ -216,19 +265,20 @@ private fun playingHeight(qualities: List<Int>, maxHeight: Int): Int? =
 
 /**
  * The controls: title at the top, then at the bottom the seek bar with its times, and play / pause with
- * the Quality pill under it, each over a scrim of the page colour. They fade after [HUD_HIDE_MS] of
- * playback without a key; the first key then only brings them back.
+ * the Quality pill under it, each over the fixed dark [VideoChrome.Scrim]. They fade after [HUD_HIDE_MS] of
+ * playback without a key; the first key then only brings them back. While the picture loads (streams being
+ * listed, or the player buffering) the play button turns into a spinner and the controls stay up.
  */
 @Composable
 private fun TrailerHud(
     title: String?,
     player: ExoPlayer,
     playing: Boolean,
+    loading: Boolean,
     qualities: List<Int>,
     maxHeight: Int,
     onQuality: (Int) -> Unit,
 ) {
-    val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val playFocus = remember { FocusRequester() }
     val qualityFocus = remember { FocusRequester() }
@@ -251,7 +301,7 @@ private fun TrailerHud(
             .trapAllFocusExit()
             .focusGroup(),
     ) {
-        val scrim = colors.background
+        val scrim = VideoChrome.Scrim
         Box(
             Modifier.align(Alignment.TopStart).fillMaxWidth().graphicsLayer { alpha = hudAlpha }
                 .background(Brush.verticalGradient(listOf(scrim.copy(alpha = 0.85f), scrim.copy(alpha = 0f)))),
@@ -259,7 +309,7 @@ private fun TrailerHud(
             TrailerTitle(title, Modifier.padding(horizontal = spacing.tvSafeHorizontal, vertical = spacing.xxl))
         }
         TrailerControls(
-            player, playing, playingHeight(qualities, maxHeight).takeIf { qualities.size > 1 },
+            player, playing, loading, playingHeight(qualities, maxHeight).takeIf { qualities.size > 1 },
             playFocus, qualityFocus, togglePlay, onOpenQuality = { qualityOpen = true },
             modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().graphicsLayer { alpha = hudAlpha }
                 .background(Brush.verticalGradient(listOf(scrim.copy(alpha = 0f), scrim.copy(alpha = 0.9f)))),
@@ -279,6 +329,7 @@ private fun TrailerHud(
 private fun TrailerControls(
     player: ExoPlayer,
     playing: Boolean,
+    loading: Boolean,
     playingHeight: Int?,
     playFocus: FocusRequester,
     qualityFocus: FocusRequester,
@@ -293,7 +344,7 @@ private fun TrailerControls(
     ) {
         TrailerSeekRow(player)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
-            TrailerIconButton(if (playing) OwnTVIcon.PAUSE else OwnTVIcon.PLAY, togglePlay, Modifier.focusRequester(playFocus))
+            TrailerIconButton(if (playing) OwnTVIcon.PAUSE else OwnTVIcon.PLAY, loading, togglePlay, Modifier.focusRequester(playFocus))
             Spacer(Modifier.weight(1f))
             if (playingHeight != null) {
                 PillButton(
@@ -321,12 +372,11 @@ private fun onHudKey(e: KeyEvent, hudVisible: Boolean, togglePlay: () -> Unit, o
 
 @Composable
 private fun TrailerTitle(title: String?, modifier: Modifier) {
-    val colors = MonoThemeTokens.colors
     val typography = MonoThemeTokens.typography
     Column(modifier, verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs)) {
-        MonoText(stringResource(R.string.home_trending_trailer), style = typography.meta, color = colors.onSurfaceMuted, maxLines = 1)
+        MonoText(stringResource(R.string.home_trending_trailer), style = typography.meta, color = VideoChrome.InkMuted, maxLines = 1)
         if (!title.isNullOrBlank()) {
-            MonoText(title, style = typography.title, color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            MonoText(title, style = typography.title, color = VideoChrome.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -362,7 +412,7 @@ private fun TrailerSeekRow(player: ExoPlayer) {
 
 @Composable
 private fun TrailerTime(text: String) {
-    MonoText(text.westernDigits(), style = MonoThemeTokens.typography.meta, color = MonoThemeTokens.colors.onBackground, maxLines = 1)
+    MonoText(text.westernDigits(), style = MonoThemeTokens.typography.meta, color = VideoChrome.Ink, maxLines = 1)
 }
 
 /** The track: buffered ahead in a soft tint, played in the accent; focused it thickens and ◀ ▶ seek 10 s. */
@@ -387,16 +437,19 @@ private fun TrailerSeekBar(positionMs: Long, durationMs: Long, bufferedMs: Long,
         contentAlignment = Alignment.CenterStart,
     ) {
         val track = Modifier.fillMaxWidth().height(if (focused) 8.dp else 4.dp).clip(CircleShape)
-        Box(track.background(colors.onBackground.copy(alpha = if (focused) 0.35f else 0.22f))) {
-            Box(Modifier.fillMaxWidth(buffered).fillMaxHeight().background(colors.onBackground.copy(alpha = 0.25f)))
+        Box(track.background(VideoChrome.Ink.copy(alpha = if (focused) 0.35f else 0.22f))) {
+            Box(Modifier.fillMaxWidth(buffered).fillMaxHeight().background(VideoChrome.Ink.copy(alpha = 0.25f)))
             Box(Modifier.fillMaxWidth(played).fillMaxHeight().background(if (focused) colors.focusFill else colors.accent))
         }
     }
 }
 
-/** A round icon-only button (`shapes`: circle for icon-only buttons): the hero's fill, solid in focus. */
+/**
+ * A round icon-only button (`shapes`: circle for icon-only buttons): the hero's fill, solid in focus.
+ * [loading] swaps the icon for the app's stepped spinner, in the icon's colour and size.
+ */
 @Composable
-private fun TrailerIconButton(icon: OwnTVIcon, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun TrailerIconButton(icon: OwnTVIcon, loading: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MonoThemeTokens.colors
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -406,7 +459,8 @@ private fun TrailerIconButton(icon: OwnTVIcon, onClick: () -> Unit, modifier: Mo
             .clickable(interactionSource = interaction, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        OwnTVIcon(icon, if (focused) colors.onFocus else colors.onBackground, Modifier.size(24.dp), filled = true)
+        val ink = if (focused) colors.onFocus else VideoChrome.Ink
+        if (loading) OwnTVSpinner(sizeDp = 24, color = ink) else OwnTVIcon(icon, ink, Modifier.size(24.dp), filled = true)
     }
 }
 

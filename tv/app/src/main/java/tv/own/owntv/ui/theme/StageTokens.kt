@@ -201,6 +201,16 @@ val hudOnAccent: Color
     @Composable @ReadOnlyComposable
     get() = if (LocalStagePalette.current.isLight) OwnTVTheme.colors.onPrimary else OwnTVTheme.colors.onAccentOnVideo
 
+/**
+ * Chrome over a full-screen video that keeps one look in every palette, light ones included: a fixed
+ * near-black scrim (the channel overlays' shade) and white ink on it.
+ */
+object VideoChrome {
+    val Scrim = Color(0xFF050709)
+    val Ink = Color.White
+    val InkMuted = Color.White.copy(alpha = 0.72f)
+}
+
 /** A one-off dark shade kept exactly as it is, with its [light] counterpart: dark stays pixel-identical. */
 @Composable
 @ReadOnlyComposable

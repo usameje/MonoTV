@@ -80,4 +80,5 @@
     <string name="rating_filter_minimum_hint">يخفي الأعمال الأقل من هذا التقييم</string>
     <string name="rating_filter_all_ratings">كل التقييمات</string>
     <string name="rating_filter_and_up">%1$s وأكثر</string>
+    <string name="trailer_quality_fallback">تعذّر تشغيل هذه الجودة. عدنا إلى %1$s.</string>
 </resources>

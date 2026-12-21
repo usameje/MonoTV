@@ -80,4 +80,5 @@
     <string name="rating_filter_minimum_hint">Hides titles rated below this</string>
     <string name="rating_filter_all_ratings">All ratings</string>
     <string name="rating_filter_and_up">%1$s and up</string>
+    <string name="trailer_quality_fallback">That quality didn\'t play. Back to %1$s.</string>
 </resources>
