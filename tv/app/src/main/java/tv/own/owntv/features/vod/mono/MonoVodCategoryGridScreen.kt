@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -45,8 +46,6 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import coil3.compose.AsyncImage
@@ -118,7 +117,7 @@ internal class MonoGridFocus {
 /**
  * Level 2 — focused category / filter grid for Movies & Series in `MonoShell`.
  *
- * Full-width, zero side rail, on the dark page (no hero picture): the always-visible `TabBar`, a
+ * Full-width, zero side rail, on the dark page with the focused title's picture on its end side: the always-visible `TabBar`, a
  * `Title · N` line, a fixed-height text-only focus info header (title or logo, rating badge, facts,
  * 2-line overview), one start-aligned pill row (category picker, `Filter & sort`, `Search`) and a
  * 6-column 2:3 paged poster grid.
@@ -144,28 +143,53 @@ internal fun <T : Any> MonoVodCategoryGridScreen(
 
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    // The app's dark page: the shell background with a soft lift at the top; no hero picture.
-    val page = remember(colors.background, colors.onBackground) {
-        Brush.verticalGradient(listOf(colors.onBackground.copy(alpha = 0.07f).compositeOver(colors.background), colors.background))
-    }
-    Column(modifier.fillMaxSize().background(colors.background).background(page)) {
-        // Always visible on this page (the hub keeps its auto-hiding bar).
-        Box(Modifier.fillMaxWidth().padding(top = spacing.tvSafeVertical)) { monoBrowse.topBar() }
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .padding(horizontal = spacing.tvSafeHorizontal)
-                .onFocusChanged { contentFocused = it.hasFocus },
-        ) {
-            MonoGridTitleLine(ui.categoryLabel, ui.countText)
-            if (ui.items.itemCount > 0 && !ui.sealed) MonoFocusInfo(ui.hero)
-            Spacer(Modifier.height(spacing.sm))
-            MonoVodGridToolbar(ui, actions, focus, onUpToTopBar = monoBrowse.onFocusBar)
-            Spacer(Modifier.height(spacing.sm))
-            MonoVodPosterGrid(ui, cards, actions, focus, Modifier.weight(1f))
+    // The focused title's picture and text follow the card together, after the usual rest.
+    val shown = rememberRestedHero(if (ui.items.itemCount > 0 && !ui.sealed) ui.hero else null)
+    Box(modifier.fillMaxSize().background(colors.background)) {
+        // The picture sits on the end side of the top of the page and dissolves into MonoTV's own page
+        // colour (start-side and bottom scrims), so the text side stays readable.
+        MonoVodHeroBackdrop(
+            hero = shown,
+            topBarVisible = true,
+            fadeBottom = true,
+            modifier = Modifier.align(Alignment.TopEnd).fillMaxWidth(0.6f).fillMaxHeight(0.62f),
+        )
+        Column(Modifier.fillMaxSize()) {
+            // Always visible on this page (the hub keeps its auto-hiding bar).
+            Box(Modifier.fillMaxWidth().padding(top = spacing.tvSafeVertical)) { monoBrowse.topBar() }
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(horizontal = spacing.tvSafeHorizontal)
+                    .onFocusChanged { contentFocused = it.hasFocus },
+            ) {
+                MonoGridTitleLine(ui.categoryLabel, ui.countText)
+                if (ui.items.itemCount > 0 && !ui.sealed) MonoFocusInfo(shown)
+                Spacer(Modifier.height(spacing.sm))
+                MonoVodGridToolbar(ui, actions, focus, onUpToTopBar = monoBrowse.onFocusBar)
+                Spacer(Modifier.height(spacing.sm))
+                MonoVodPosterGrid(ui, cards, actions, focus, Modifier.weight(1f))
+            }
         }
     }
+}
+
+/** [hero] after it has rested on one title for the debounce (the first one, and a cleared one, at once). */
+@Composable
+private fun rememberRestedHero(hero: MonoVodHeroInfo?): MonoVodHeroInfo? {
+    var shown by remember { mutableStateOf(hero) }
+    LaunchedEffect(hero) {
+        if (hero == null) {
+            shown = null
+        } else if (shown == null || shown?.id == hero.id) {
+            shown = hero
+        } else {
+            delay(MonoBrowseMetrics.HeroDebounceMs)
+            shown = hero
+        }
+    }
+    return shown
 }
 
 /** The tab-bar entry hook, and focus back on the card Details or the player was opened from. */
@@ -288,10 +312,14 @@ private fun MonoVodToolbarPill(
     }
 }
 
-/** Page title and item count on one small line, start-aligned: `All series · 18144`. */
+/**
+ * Page title and item count on one small line, start-aligned: `All movies · 69164` (RTL: `كل الأفلام · 69164`).
+ * Three separate texts in a row, so the row's direction orders them and the dot never lands at the end.
+ */
 @Composable
 private fun MonoGridTitleLine(title: String, countText: String) {
     val colors = MonoThemeTokens.colors
+    val style = MonoThemeTokens.typography.meta
     Row(
         Modifier.fillMaxWidth().padding(top = MonoThemeTokens.spacing.xs, bottom = MonoThemeTokens.spacing.xs),
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
@@ -299,7 +327,7 @@ private fun MonoGridTitleLine(title: String, countText: String) {
     ) {
         MonoText(
             text = title,
-            style = MonoThemeTokens.typography.meta,
+            style = style,
             color = colors.onBackground,
             modifier = Modifier.weight(1f, fill = false),
             maxLines = 1,
@@ -307,9 +335,10 @@ private fun MonoGridTitleLine(title: String, countText: String) {
             textDirection = TextDirection.Content,
         )
         if (countText.isNotBlank()) {
+            MonoText("·", style = style, color = colors.onSurfaceMuted, maxLines = 1)
             MonoText(
-                text = "·  ${countText.westernDigits()}",
-                style = MonoThemeTokens.typography.meta,
+                text = countText.westernDigits(),
+                style = style,
                 color = colors.onSurfaceMuted,
                 maxLines = 1,
                 textDirection = TextDirection.Ltr,
@@ -324,24 +353,29 @@ private fun MonoGridTitleLine(title: String, countText: String) {
  * it follows the focused card after the usual debounce.
  */
 @Composable
-private fun MonoFocusInfo(hero: MonoVodHeroInfo?) {
-    var shown by remember { mutableStateOf(hero) }
-    LaunchedEffect(hero) {
-        if (hero == null) {
-            shown = null
-        } else if (shown == null || shown?.id == hero.id) {
-            shown = hero
-        } else {
-            delay(MonoBrowseMetrics.HeroDebounceMs)
-            shown = hero
-        }
-    }
+private fun MonoFocusInfo(active: MonoVodHeroInfo?) {
     val fontScale = LocalDensity.current.fontScale
-    val active = shown
+    val lines = focusInfoOverviewLines(fontScale)
+    val type = MonoThemeTokens.typography
+    val spacing = MonoThemeTokens.spacing
+    val density = LocalDensity.current
+    // Sized from the real line heights, so an overview line (Arabic dots and descenders included) always
+    // has its whole line; the clip is only the backstop.
+    val height = with(density) {
+        fun lineDp(style: androidx.compose.ui.text.TextStyle): Float =
+            (if (style.lineHeight.isSp) style.lineHeight.toDp() else (style.fontSize * 1.4f).toDp()).value
+        focusInfoHeightDp(
+            titleLine = maxOf(lineDp(type.title), 36f),
+            metaLine = lineDp(type.meta),
+            bodyLine = lineDp(type.body),
+            overviewLines = lines,
+            gaps = (spacing.heroTitleToRating + spacing.heroRatingToFacts + spacing.heroFactsToOverview).value,
+        )
+    }
     Box(
         Modifier
             .fillMaxWidth()
-            .height(focusInfoHeightDp(fontScale).dp)
+            .height(height.dp)
             .clipToBounds(),
         contentAlignment = Alignment.TopStart,
     ) {
@@ -350,12 +384,11 @@ private fun MonoFocusInfo(hero: MonoVodHeroInfo?) {
                 MonoVodGridTitle(active)
                 HeroFacts(active.rating, active.ratingSource, active.details, ageRating = active.ageRating)
                 val plot = active.overview?.trim()?.takeIf { it.isNotEmpty() }
-                val lines = focusInfoOverviewLines(fontScale)
                 if (plot != null && lines > 0) {
-                    Spacer(Modifier.height(MonoThemeTokens.spacing.heroFactsToOverview))
+                    Spacer(Modifier.height(spacing.heroFactsToOverview))
                     MonoText(
                         text = plot,
-                        style = MonoThemeTokens.typography.body,
+                        style = type.body,
                         color = MonoThemeTokens.colors.onSurfaceMuted,
                         maxLines = lines,
                         overflow = TextOverflow.Ellipsis,

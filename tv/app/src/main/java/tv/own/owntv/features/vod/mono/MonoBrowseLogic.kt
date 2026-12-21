@@ -17,8 +17,22 @@ import tv.own.owntv.ui.shared.components.RatingSource
 internal fun <T : Any> visibleLoadedItems(indices: List<Int>, itemCount: Int, peek: (Int) -> T?): List<T> =
     indices.filter { it in 0 until itemCount }.mapNotNull(peek)
 
-/** Height of the Level 2 focus info header: fixed, grows with the font up to 1.5x, never with its content. */
-internal fun focusInfoHeightDp(fontScale: Float): Float = 128f * fontScale.coerceIn(1f, 1.5f)
+/**
+ * Height of the Level 2 focus info header: the title, the rating badge line (a facts line plus its 4dp), the
+ * facts line and [overviewLines] full overview lines, with the gaps between them and a 6dp margin so no
+ * glyph (Arabic dots and descenders) is ever cut. It depends on the type and the font scale, never on the title shown.
+ */
+internal fun focusInfoHeightDp(
+    titleLine: Float,
+    metaLine: Float,
+    bodyLine: Float,
+    overviewLines: Int,
+    gaps: Float,
+): Float {
+    val overview = if (overviewLines > 0) overviewLines * bodyLine else 0f
+    val usedGaps = if (overviewLines > 0) gaps else gaps - 12f.coerceAtMost(gaps)
+    return titleLine + metaLine + 4f + metaLine + overview + usedGaps + 6f
+}
 
 /** Overview lines the focus info header shows: 2, then 1 on large fonts, none on the largest (the clip is the backstop). */
 internal fun focusInfoOverviewLines(fontScale: Float): Int = when {

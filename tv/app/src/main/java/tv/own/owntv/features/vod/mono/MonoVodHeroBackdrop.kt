@@ -37,6 +37,8 @@ internal fun MonoVodHeroBackdrop(
     hero: MonoVodHeroInfo?,
     topBarVisible: Boolean,
     modifier: Modifier = Modifier,
+    /** A picture that covers only the top of a page (Level 2): it dissolves into the page by its bottom edge. */
+    fadeBottom: Boolean = false,
 ) {
     val colors = MonoThemeTokens.colors
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -70,7 +72,7 @@ internal fun MonoVodHeroBackdrop(
                 )
             }
         }
-        MonoVodScrims(background = colors.background, rtl = rtl, topBarVisible = topBarVisible)
+        MonoVodScrims(background = colors.background, rtl = rtl, topBarVisible = topBarVisible, fadeBottom = fadeBottom)
     }
 }
 
@@ -79,23 +81,39 @@ private fun MonoVodScrims(
     background: Color,
     rtl: Boolean,
     topBarVisible: Boolean,
+    fadeBottom: Boolean,
 ) {
+    val vertical = if (fadeBottom) {
+        arrayOf(
+            0.00f to background.copy(alpha = 0.55f),
+            0.18f to background.copy(alpha = 0.12f),
+            0.55f to background.copy(alpha = 0.40f),
+            0.85f to background.copy(alpha = 0.88f),
+            1.00f to background,
+        )
+    } else {
+        arrayOf(
+            0.00f to if (topBarVisible) background.copy(alpha = 0.78f) else background.copy(alpha = 0.24f),
+            0.12f to background.copy(alpha = 0.16f),
+            0.28f to background.copy(alpha = 0.34f),
+            0.42f to background.copy(alpha = 0.86f),
+            0.54f to background.copy(alpha = 0.97f),
+            1.00f to background,
+        )
+    }
     // Keep upper ~34% bright so the focused title's backdrop shines, then fade into background over the grid.
     Box(
         Modifier
             .fillMaxSize()
             .background(
-                Brush.verticalGradient(
-                    0.00f to if (topBarVisible) background.copy(alpha = 0.78f) else background.copy(alpha = 0.24f),
-                    0.12f to background.copy(alpha = 0.16f),
-                    0.28f to background.copy(alpha = 0.34f),
-                    0.42f to background.copy(alpha = 0.86f),
-                    0.54f to background.copy(alpha = 0.97f),
-                    1.00f to background,
-                ),
+                Brush.verticalGradient(*vertical),
             ),
     )
-    val horizontalStops = if (rtl) {
+    val horizontalStops = if (fadeBottom && rtl) {
+        arrayOf(0.55f to Color.Transparent, 0.85f to background.copy(alpha = 0.75f), 1.00f to background)
+    } else if (fadeBottom) {
+        arrayOf(0.00f to background, 0.15f to background.copy(alpha = 0.75f), 0.45f to Color.Transparent)
+    } else if (rtl) {
         arrayOf(
             0.46f to Color.Transparent,
             0.72f to background.copy(alpha = 0.56f),
