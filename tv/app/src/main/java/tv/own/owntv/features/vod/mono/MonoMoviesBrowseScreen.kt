@@ -44,14 +44,15 @@ internal fun MonoMoviesBrowseScreen(
 
 /**
  * Hands For you's Continue watching (the activity's `HomeViewModel`, read from core's `HomeFeedReader`)
- * to the hub, so the Movies and Series rows list the same titles as For you, refreshed with it.
+ * to the hub: the same resume points and filters, refreshed with it, but up to 20 of each type
+ * where For you keeps 10 mixed.
  */
 @Composable
 internal fun ContinueFeedFromHome(hubVm: MonoVodHubViewModel) {
     val homeVm: tv.own.owntv.features.home.HomeViewModel = koinViewModel()
     val home by homeVm.uiState.collectAsStateWithLifecycle()
-    androidx.compose.runtime.LaunchedEffect(home.continueMovies, home.continueSeries) {
-        hubVm.setContinueFeed(home.continueMovies, home.continueSeries)
+    androidx.compose.runtime.LaunchedEffect(home.hubContinueMovies, home.hubContinueSeries) {
+        hubVm.setContinueFeed(home.hubContinueMovies, home.hubContinueSeries)
     }
 }
 

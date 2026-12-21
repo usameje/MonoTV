@@ -94,6 +94,9 @@ data class HomeUiState(
     val activeHeroIndex: Int = 0,
     val continueMovies: List<LauncherContinuationItem> = emptyList(),
     val continueSeries: List<LauncherContinuationItem> = emptyList(),
+    /** Movies' and Series' own longer Continue watching rows (core's per-type limit). */
+    val hubContinueMovies: List<LauncherContinuationItem> = emptyList(),
+    val hubContinueSeries: List<LauncherContinuationItem> = emptyList(),
     val heroMetadata: Map<String, HomeHeroMetadata> = emptyMap(),
     val recentLive: List<ChannelEntity> = emptyList(),
     val favoriteLive: List<ChannelEntity> = emptyList(),
@@ -484,6 +487,8 @@ class HomeViewModel(
             activeHeroIndex = 0,
             continueMovies = data.continueMovies,
             continueSeries = data.continueSeries,
+            hubContinueMovies = data.hubContinueMovies,
+            hubContinueSeries = data.hubContinueSeries,
             heroMetadata = previous.heroMetadata.filterKeys { key -> data.heroItems.any { it.homeKey == key } },
             recentLive = data.recentLive,
             favoriteLive = data.favoriteLive,

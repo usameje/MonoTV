@@ -138,6 +138,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | Top-tab shell, space still wasted under the bar (left by 09b): Home with a hero and its "Loading your library" note; the full details page and the guide's day page. The long-press menus in Movies, Series and Live, and the guide's pop-up menus, still sit at their old heights. | ⬜ غير منجز |
 | TV: the 2-level Movies/Series browse exists only in the top-tab shell, and its logic lives in `tv/` (`MonoVodHubViewModel`), not in a shared place. Move it for mobile (Task 19); the dock shell's screens go in Task 16. | ⬜ غير منجز |
 | `core/tools/i18n/check_number_locale.py` is not run by CI and fails: `XtreamCatalogReader.kt:98` formats the release date without `Locale.ROOT`, so an Arabic locale could store it in Arabic digits. | ⬜ غير منجز |
+| Some screens still format durations directly (Guide, Live, player HUD, Settings); fix in player/Live rewrites. | ⬜ غير منجز |
 | Old database upgrade tests from schema v2/v3/v7 fail (`no such column: nameKey`): `MIGRATION_7_8` creates `nameKey` indexes before the column exists. | ⬜ غير منجز |
 | Movies/Series: the Highest-rated count badge shows the total, not the count left after the vote floor. | ⬜ غير منجز |
 | Shared History DAO/ViewModel branches are still used by Live, mobile and legacy screens; delete them in Task 16 (`VodQueries.kt`, the History branches of `MovieViewModel`/`SeriesViewModel`). | ⬜ غير منجز |
