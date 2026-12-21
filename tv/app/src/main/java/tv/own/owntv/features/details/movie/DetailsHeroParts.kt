@@ -13,7 +13,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -26,24 +31,23 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
-import coil3.request.CachePolicy
-import coil3.request.ImageRequest
-import coil3.request.crossfade
-import coil3.size.Precision
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.HERO_FOCUS_REST_MS
 import tv.own.owntv.ui.components.mono.HeroBodyText
+import tv.own.owntv.ui.components.mono.Picture
+import tv.own.owntv.ui.components.mono.StillBackdropLayers
+import tv.own.owntv.ui.theme.ownTvTween
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import tv.own.owntv.ui.shared.components.HeroFacts
 import tv.own.owntv.ui.shared.components.HeroRatingPlacement
 import tv.own.owntv.ui.shared.details.positiveRatingOrNull
@@ -79,10 +83,11 @@ internal object DetailsHeroScrim {
 private val DARK_EDGE = Color(0xFF06070A)
 
 /**
- * The page's one backdrop (decoded at screen size, kept for the page's life) under the Details scrims: a
- * full-width dark band under the hero's three columns, so no text ever sits on bright art, and a start
- * side fade behind the logo. [dim] (0..1) lays the page colour over everything for the collapsed hero and
- * the "More" overlay, which draw on this same picture instead of loading a second one.
+ * The page's backdrop under the Details scrims: a full-width dark band under the hero's three columns, so no
+ * text ever sits on bright art, and a start side fade behind the logo. A new [backdropUrl] (a focused Related
+ * title's) crossfades over the old one once it is loaded, so at most two screen-sized pictures are decoded
+ * ([rememberBackdropFade]). [dim] (0..1) lays the page colour over everything for the collapsed hero and the
+ * "More" overlay, which draw on this same picture. [fallbackUrl] shows when [backdropUrl] does not load.
  */
 @Composable
 internal fun DetailsBackdropLayer(
@@ -90,29 +95,71 @@ internal fun DetailsBackdropLayer(
     dim: () -> Float,
     bandTopInRoot: () -> Float,
     modifier: Modifier = Modifier,
+    fallbackUrl: String? = null,
 ) {
     val colors = MonoThemeTokens.colors
-    val context = LocalContext.current
-    var failed by remember(backdropUrl) { mutableStateOf(false) }
     var topInRoot by remember { mutableFloatStateOf(0f) }
+    val fade = rememberBackdropFade(Picture(image = backdropUrl, fallback = fallbackUrl.takeUnless { it == backdropUrl }))
     Box(modifier.fillMaxSize().background(colors.background).onPlaced { topInRoot = it.positionInRoot().y }) {
-        if (backdropUrl != null && !failed) {
-            val request = remember(backdropUrl, context) {
-                ImageRequest.Builder(context).data(backdropUrl).crossfade(false).precision(Precision.EXACT)
-                    // Screen-sized pictures: only the one on screen is kept (spec §2, <= 2 decoded backdrops).
-                    .memoryCachePolicy(CachePolicy.DISABLED)
-                    .build()
-            }
-            AsyncImage(
-                model = request,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                onError = { failed = true },
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
+        StillBackdropLayers(
+            picture = fade.picture,
+            incoming = fade.incoming,
+            pictureAlpha = { fade.alpha.value },
+            stillAlpha = { 1f },
+            background = colors.background,
+            onLoaded = { fade.loaded = it },
+        )
         Box(Modifier.fillMaxSize().detailsScrim(colors.background, dim) { bandTopInRoot() - topInRoot })
     }
+}
+
+/** The picture on screen and the one fading in over it; never a third. */
+@Stable
+private class BackdropFade(initial: Picture) {
+    var picture by mutableStateOf(initial)
+    var incoming by mutableStateOf<Picture?>(null)
+    var loaded by mutableStateOf<Picture?>(null)
+    val alpha = Animatable(0f)
+}
+
+/**
+ * Follows [target] one picture at a time: the next one loads over the current one and fades in. A target that
+ * changes while its picture loads is let go; one that changes during a fade waits for the fade to end.
+ */
+@Composable
+private fun rememberBackdropFade(target: Picture): BackdropFade {
+    val state = remember { BackdropFade(target) }
+    val latest by rememberUpdatedState(target)
+    val spec = rememberUpdatedState(ownTvTween<Float>(DETAILS_FADE_MS))
+    LaunchedEffect(state) {
+        while (true) {
+            val next = snapshotFlow { latest }.first { it != state.picture }
+            state.alpha.snapTo(0f)
+            state.loaded = null
+            state.incoming = next
+            if (next.image != null) snapshotFlow { state.loaded == next || latest != next }.first { it }
+            if (latest == next) {
+                state.alpha.animateTo(1f, spec.value)
+                state.picture = next
+            }
+            state.incoming = null
+        }
+    }
+    return state
+}
+
+/**
+ * The backdrop a rows page shows: the focused title's ([focusedKey], [focusedUrl]) once focus has rested on it
+ * for the hub's [HERO_FOCUS_REST_MS], else the page's own [ownUrl] (at once when no title has focus).
+ */
+@Composable
+internal fun rememberRestedBackdrop(ownUrl: String?, focusedKey: Any?, focusedUrl: String?): String? {
+    var rested by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(focusedKey, focusedUrl) {
+        if (focusedKey != null) delay(HERO_FOCUS_REST_MS)
+        rested = focusedUrl.takeIf { focusedKey != null }
+    }
+    return rested ?: ownUrl
 }
 
 private fun Modifier.detailsScrim(page: Color, dim: () -> Float, bandTopPx: () -> Float): Modifier = drawWithCache {

@@ -66,6 +66,8 @@ internal data class MonoVodHeroInfo(
     val overview: String? = null,
     /** Quality, CAM, HDR, audio and CC badges ([monoHeroBadges]), as Details shows them. */
     val badges: List<TechBadge> = emptyList(),
+    /** Which of [details] is the genres ([monoHeroGenresIndex]). */
+    val genresIndex: Int? = null,
 )
 
 /**
@@ -83,6 +85,7 @@ internal fun MonoVodHeroInfo.toHeroContent(): HeroContent = HeroContent(
     logo = logoUrl?.takeIf { it.isNotBlank() },
     posterFallback = posterFallbackUrl?.takeIf { it.isNotBlank() },
     badges = badges,
+    genresIndex = genresIndex,
 )
 
 /** Validates a rating strictly within `(0.0, 10.0]` from either `effectiveRatingX10` or raw rating. */

@@ -11,8 +11,8 @@ class AgeTierTest {
         assertTier(0, "G", "TV-Y", "TV-G", "U", "0")
         assertTier(6, "PG", "TV-PG", "TV-Y7", "TV-Y7-FV", "6")
         assertTier(12, "PG-13", "12", "12A")
-        assertTier(16, "TV-14", "R", "15", "16")
-        assertTier(18, "TV-MA", "NC-17", "R18", "X", "18")
+        assertTier(16, "TV-14", "R", "15", "16", "16A", "MA15+", "MA 15+", "MA15", "M")
+        assertTier(18, "TV-MA", "NC-17", "R18", "R18+", "R 18+", "X", "18")
     }
 
     @Test fun otherNumbersRoundUp() {
@@ -35,7 +35,7 @@ class AgeTierTest {
     }
 
     @Test fun unknownCodesGiveNoAge() {
-        listOf(null, "", "  ", "-", "+", "NR", "Unrated", "Not Rated", "null", "M", "MA15+", "FSK", "ab", "K-16", "16x", "1.5")
+        listOf(null, "", "  ", "-", "+", "NR", "Unrated", "Not Rated", "null", "MA", "R16", "FSK", "ab", "K-16", "16x", "1.5")
             .forEach { assertNull("'$it'", ageTierOf(it)) }
     }
 

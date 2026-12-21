@@ -19,6 +19,7 @@ import tv.own.owntv.features.home.TrendingExtras
 import tv.own.owntv.features.home.timeLeftText
 import tv.own.owntv.features.details.resolveRatingForDisplay
 import tv.own.owntv.features.shell.components.vodRuntime
+import tv.own.owntv.features.vod.mono.monoHeroGenresIndex
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.details.resolveDetailsTitle
@@ -111,6 +112,7 @@ internal fun trendingHeroContent(
             genres.take(2).let(::addAll)
             duration?.let(::add)
         },
+        genresIndex = monoHeroGenresIndex(genres),
         logo = panel?.logoUrl ?: extras?.logoUrl ?: cached?.logoUrl,
         ageRating = panel?.certification ?: extras?.certification,
         posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
@@ -148,6 +150,7 @@ internal fun movieHeroContent(
             duration?.let(::add)
             panel?.genres?.take(2)?.let(::addAll)
         },
+        genresIndex = monoHeroGenresIndex(panel?.genres.orEmpty())?.let { if (duration == null) it else it + 1 },
         logo = panel?.logoUrl ?: cached?.logoUrl,
         ageRating = panel?.certification,
         posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
@@ -174,6 +177,7 @@ internal fun seriesHeroContent(
         rating = rating,
         ratingSource = ratingSource,
         details = panel?.genres?.take(2).orEmpty(),
+        genresIndex = monoHeroGenresIndex(panel?.genres.orEmpty()),
         logo = panel?.logoUrl ?: cached?.logoUrl,
         ageRating = panel?.certification,
         posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
@@ -219,6 +223,7 @@ internal fun continueHeroContent(
             durationText?.let(::add)
             timeLeft?.let(::add)
         },
+        genresIndex = monoHeroGenresIndex(panel?.genres.orEmpty()),
         progress = progress,
         logo = panel?.logoUrl ?: cached?.logoUrl,
         ageRating = panel?.certification,

@@ -93,5 +93,11 @@ fun MonoTechBadge(badge: TechBadge, modifier: Modifier = Modifier) {
 /** A badge with its tone, as the details resolver hands them out; [ageTier] marks the age badge. */
 data class TechBadge(val text: String, val tone: TechBadgeTone = TechBadgeTone.Normal, val ageTier: Int? = null)
 
+/** The quality badges ([TechBadge.text]), best first. */
+val QUALITY_BADGES = listOf("8K", "4K", "FHD", "HD")
+
+/** Whether a facts line that is too long keeps this badge: age, CAM / TS and quality stay; HDR, audio and CC may go. */
+fun TechBadge.staysInFacts(): Boolean = ageTier != null || tone == TechBadgeTone.Warning || text in QUALITY_BADGES
+
 /** The age badge of [tier] ([ageTierOf]). */
 fun ageBadge(tier: Int): TechBadge = TechBadge(ageTierLabel(tier), ageTier = tier)

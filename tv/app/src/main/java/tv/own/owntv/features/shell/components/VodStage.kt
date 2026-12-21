@@ -136,7 +136,11 @@ internal fun validVodRating(rating: Double?): Double? =
 internal fun vodRuntime(secs: Int): String {
     val h = secs / 3600
     val m = (secs % 3600) / 60
-    val text = if (h > 0) stringResource(R.string.home_duration_hours_minutes, h, m) else stringResource(R.string.player_duration_minutes, m)
+    val text = when {
+        h > 0 && m == 0 -> stringResource(R.string.home_duration_hours, h)
+        h > 0 -> stringResource(R.string.home_duration_hours_minutes, h, m)
+        else -> stringResource(R.string.player_duration_minutes, m)
+    }
     return text.westernDigits()
 }
 

@@ -75,8 +75,6 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 24c | Read provider fields safely: year, release date, TMDB id, backdrop, original name, container | [normalization-plan.md](./docs/normalization-plan.md) | 24a | ✅ منجز |
 | 24d | Identity: validated provider TMDB id, title+year+type match with a confidence limit, overrides win, old matches re-checked on focus (needs Task 23 merged first) | [normalization-plan.md](./docs/normalization-plan.md) | 24b, 24c, 23 | 🟡 قيد التنفيذ (validated `providerTmdbId` direct lookup merged; `0.8` no-year score cap and lazy re-validation of old matches deferred to post-UI polish) |
 | 24e | One matcher for Trending, search, EPG and subtitles (Arabic letter folding; FTS decision) | [normalization-plan.md](./docs/normalization-plan.md) | 24b | ✅ منجز |
-| 24f | Movie versions: grouping layer, version choice and "Separate" (user data in backup and local sync), title-level favourites/history/resume (migration 60→61, with test) | [normalization-plan.md](./docs/normalization-plan.md) | 24b, 24d | ⬜ غير منجز |
-| 24g | Movie versions on the movie page: version list, Play rules, Versions button (TV first) | [normalization-plan.md](./docs/normalization-plan.md) | 24f | ⬜ غير منجز |
 | 24h | Series versions (whole-show choice, episodes of the chosen version) | [normalization-plan.md](./docs/normalization-plan.md) | 24g | ⬜ غير منجز |
 | 24i | Channels: one channel key shared by names, quality variants, EPG and Sports | [normalization-plan.md](./docs/normalization-plan.md) | 24h | ⬜ غير منجز |
 | 10 | 🎨 الشاشة الرئيسية الجديدة "For you" في هيكل التبويبات العلوية (10a: الصفحة في نسخ الـ debug؛ 10b: مفتاح الإصدار). التصميم = مكوّنات 08c وقسم "TV home page" في الدليل، بدون ملف mockup. تأتي قبل 24d و24f–24i | [10-home-for-you.md](./docs/prompts/10-home-for-you.md) | 09b, 23, 24a–24e | ✅ منجز |
@@ -87,7 +85,9 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 15 | 🎨 الإعدادات والبروفايلات وشاشة About بالشكل الجديد | [15-settings-profiles.md](./docs/prompts/15-settings-profiles.md) | 09b | ✅ منجز |
 | — | 🎨 Category UI and Movies/Series hub redesign: category strip and All categories with count badges, shared MonoSidePanel (All categories, Filter & sort, Hold-OK, grid Search), vote floor on every Highest-rated sort, History in Library only, My List row on the hubs, session-only IMDb filter, Level 2 grid on the hub's hero/card components, shared Back/focus restore (PR #5) | — | 12 | ✅ منجز |
 | — | 🎨 Details page rewrite (Prime skeleton, MonoTV identity: hero with actions, More overlay, tech badges, episode/related/cast rows). Spec §5.5 | [prime-ux-spec.md](./docs/design/prime-ux-spec.md) | 12 | ⬜ غير منجز |
-| — | Filter & sort rewrite from scratch: one query builder for every sort and filter (IMDb minimum, category, custom, search, favorites); fixes the two known sort issues | — | Details page rewrite, v0.2.0 release | ⬜ غير منجز |
+| — | Filter & sort rewrite from scratch: one query builder for every sort and filter (IMDb minimum, category, custom, search, favorites); fixes the two known sort issues. Done together with 24f and 24g, after the core package move, starting with a speed measurement. | — | Details page rewrite, v0.2.0 release, core package move | ⬜ غير منجز |
+| 24f | Movie versions: grouping layer, version choice and "Separate" (user data in backup and local sync), title-level favourites/history/resume (migration 60→61, with test). Done together with 24g and the filter & sort rewrite, after the core package move; starts with a speed measurement. | [normalization-plan.md](./docs/normalization-plan.md) | 24b, 24d, core package move | ⬜ غير منجز |
+| 24g | Movie versions on the movie page: version list, Play rules, Versions button (TV first) | [normalization-plan.md](./docs/normalization-plan.md) | 24f, together with the filter & sort rewrite | ⬜ غير منجز |
 | 10e | 🎨 Hold-OK side panel on For you and Search cards, with "Remove from Continue watching" (one panel, same action order as Movies/Series). Spec §5.4 | [prime-ux-spec.md](./docs/design/prime-ux-spec.md) | 12, 14 | ⬜ غير منجز |
 | 10c | 🎨 For you: numbered Top 10 (from the Trending data, hidden below 5 matches) and a local "Because you watched" row (reuses the Similar readers). Spec §5.2 | [prime-ux-spec.md](./docs/design/prime-ux-spec.md) | 10e | ⬜ غير منجز |
 | 10d | 🎨 For you: "My List" row of favourite movies and series (view over existing favourites, no new table); Library keeps the full lists. Owner approved; extends Task 10's row list. Spec §5.2 | [prime-ux-spec.md](./docs/design/prime-ux-spec.md) | 10c | ⬜ غير منجز |
@@ -115,7 +115,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | :-: | :--- | :--- | :-: | :-: |
 | 15b | 🎨 Design system consolidation: one source for tokens (spacing, type, colours, shapes), shared control text style, icon set, and reusable components (buttons, chips, keys, badges, hero facts, cards). Remove per-screen copies of the same rules; add a component preview catalogue and screenshot/centering tests; move tv test deps if needed. | — | — | ⬜ غير منجز |
 | 15b | ↳ Migrate all remaining toasts to MonoToast. | — | — | ⬜ غير منجز |
-| 16 | اعتماد هيكل التنقل الجديد على التلفزيون وحذف الـ Dock القديم | [16-cutover-remove-old-ui.md](./docs/prompts/16-cutover-remove-old-ui.md) | 10–15 | ⬜ غير منجز |
+| 16 | اعتماد هيكل التنقل الجديد على التلفزيون وحذف الـ Dock القديم. To decide once the old pages are gone: remove the VOD Resume setting (Always / Ask / Never)? The new movie and series pages always resume. | [16-cutover-remove-old-ui.md](./docs/prompts/16-cutover-remove-old-ui.md) | 10–15 | ⬜ غير منجز |
 | 22 | اعتماد هيكل التنقل الجديد على الموبايل وحذف القديم | [22-mobile-cutover.md](./docs/prompts/22-mobile-cutover.md) | 18–21 | ⬜ غير منجز |
 | 17 | فحص أداء نهائي وإصدار v1.0.0 للتطبيقين | [17-final-performance-release.md](./docs/prompts/17-final-performance-release.md) | 16, 22 | ⬜ غير منجز |
 
@@ -146,6 +146,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | Continue watching may fall back to Play after watching a series episode, if the card key moves to the next episode. | ⬜ غير منجز |
 | Movies/Series: a custom category's "Date added" sort lists A–Z (the custom-category query only knows A–Z and provider order). | ⬜ غير منجز |
 | Movies/Series: search inside a category sorts in provider order instead of the chosen sort (`searchInCategory`). | ⬜ غير منجز |
+| Live: the programme page and the Guide still show raw age codes (`TV-MA`) instead of the age badge (`+18`); fix in the Live rewrite. | ⬜ غير منجز |
 
 ## Maintenance backlog
 

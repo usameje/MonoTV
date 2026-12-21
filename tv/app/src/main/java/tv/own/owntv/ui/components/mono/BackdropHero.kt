@@ -131,12 +131,17 @@ data class HeroContent(
     val logo: Any? = null,
     /** Portrait poster fallback when [backdrop] is unavailable (drawn TopCenter under the scrim). */
     val posterFallback: Any? = null,
-    /** Quality, HDR, audio and subtitle badges (`MonoTechBadge`), on their own line under the facts. */
+    /**
+     * Quality, HDR, audio and subtitle badges (`MonoTechBadge`): at the end of the facts line in card focus,
+     * on their own line under the facts in a hero with buttons.
+     */
     val badges: List<TechBadge> = emptyList(),
+    /** Which of [details] is the genres, the one shortened when the facts line is too long. */
+    val genresIndex: Int? = null,
 )
 
 /** A backdrop (or poster fallback), or the lack of one. */
-private data class Picture(
+internal data class Picture(
     val image: Any?,
     val fallback: Any? = null,
     val topCrop: Boolean = false,
@@ -297,7 +302,7 @@ internal fun BackdropHero(
 }
 
 @Composable
-private fun StillBackdropLayers(
+internal fun StillBackdropLayers(
     picture: Picture,
     incoming: Picture?,
     pictureAlpha: () -> Float,
@@ -371,7 +376,7 @@ private fun HeroText(
     var lastLines by remember { mutableIntStateOf(overviewLines.coerceAtLeast(1)) }
     if (overviewLines > 0) lastLines = overviewLines
     Column(modifier, horizontalAlignment = Alignment.Start) {
-        HeroTitleAndFacts(content, titleSlot, logoMaxWidth, ageRatingInFacts)
+        HeroTitleAndFacts(content, titleSlot, logoMaxWidth, cardFocus = ageRatingInFacts)
         AnimatedVisibility(
             visible = showOverview,
             enter = fadeIn(ownTvTween(STATE_MS)) + slideInVertically(ownTvTween(STATE_MS)) { it / 3 } +

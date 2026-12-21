@@ -171,6 +171,7 @@
     <string name="home_trending_in_playlist">في قائمة التشغيل</string>
     <string name="home_trending_style_full_bleed">ملء الشاشة</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> س <xliff:g id="minutes">%2$02d</xliff:g> د</string>
+    <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> س</string>
     <string name="home_time_left">متبقٍ <xliff:g id="duration">%1$s</xliff:g></string>
     <string name="settings_trending_status_off">ميزة «الرائج الآن» متوقفة.</string>
     <string name="settings_trending_status_building">يجري إعداد «الرائج الآن» بعد مزامنة المزوّد.</string>

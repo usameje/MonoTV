@@ -95,9 +95,9 @@ internal class MovieDetailsPage(val focus: MovieDetailsFocus, val rows: LazyList
 }
 
 /**
- * The movie Details page (`docs/design/prime-ux-spec.md`, "Movie & Series Details"): one backdrop, a full
- * hero, and rows below it. Back closes an overlay first, then returns from the rows to the hero, then
- * leaves the page.
+ * The movie Details page (`docs/design/prime-ux-spec.md`, "Movie & Series Details"): the page's backdrop (a
+ * focused Related title's over its rows), a full hero, and rows below it. Back closes an overlay first, then
+ * returns from the rows to the hero, then leaves the page.
  */
 @Composable
 internal fun MonoMovieDetailsScreen(
@@ -192,8 +192,15 @@ private fun MovieDetailsLayers(
     val rowsAlpha by animateFloatAsState(if (page.collapsed && !moreOpen) 1f else 0f, spec)
     val moreDim by animateFloatAsState(if (moreOpen) 1f else 0f, spec)
     val hasRows = ui.hasRows()
+    // The hub's loader completes a focused related title's row (runtime, age rating) for its header.
+    val relatedFresh by vm.relatedFacts.facts.collectAsStateWithLifecycle()
+    val related = page.related
+    val backdrop = rememberRestedBackdrop(
+        ui.backdropUrl, related?.movie?.id, related?.let { it.backdropUrl(ui.metadataMode, relatedFresh[it.movie.id]) },
+    )
     DetailsBackdropLayer(
-        ui.backdropUrl,
+        backdrop,
+        fallbackUrl = ui.backdropUrl,
         dim = { maxOf(rowsAlpha * DetailsHeroScrim.COLLAPSED, moreDim * DetailsHeroScrim.OVERLAY) },
         bandTopInRoot = { page.bandTopInRoot },
     )
@@ -205,8 +212,6 @@ private fun MovieDetailsLayers(
         onOptions = { page.open(MovieOverlay.OPTIONS, focus.options) },
         onMore = { page.open(MovieOverlay.MORE, focus.more) },
     )
-    // The hub's loader completes a focused related title's row (runtime, age rating) for its header.
-    val relatedFresh by vm.relatedFacts.facts.collectAsStateWithLifecycle()
     MovieDetailsHero(
         ui, focus, heroActions,
         onDownToRows = if (hasRows) page::toRows else null,

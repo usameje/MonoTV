@@ -141,6 +141,7 @@
     <string name="home_trending_in_playlist">在你的播放清單中</string>
     <string name="home_trending_style_full_bleed">全幅</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> 小時 <xliff:g id="minutes">%2$02d</xliff:g> 分鐘</string>
+    <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> 小時</string>
     <string name="home_time_left">剩餘 <xliff:g id="duration">%1$s</xliff:g></string>
     <string name="settings_trending_status_off">「現正熱門」已關閉。</string>
     <string name="settings_trending_status_building">供應商同步後，正在準備「現正熱門」。</string>

@@ -44,6 +44,7 @@ import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.features.details.SimilarMovieItem
 import tv.own.owntv.features.vod.mono.heroBadges
 import tv.own.owntv.features.vod.mono.monoHeroFacts
+import tv.own.owntv.features.vod.mono.monoHeroGenresIndex
 import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.MonoFocusHeader
@@ -77,6 +78,11 @@ private const val COMPACT_OVERVIEW_LINES = 2
 @Composable
 internal fun MovieDetailsUi.focusContent(): HeroContent =
     focusContent(title, logoUrl, rating, ratingSource, genres, year, facts)
+
+/** A focused related title's own backdrop, TMDB's first as on every page; null when it has none. */
+internal fun SimilarMovieItem.backdropUrl(mode: MetadataMode, fresh: MetadataCacheEntity?): String? =
+    MetadataImages.backdrop((fresh ?: meta)?.backdropPath?.takeIf { mode.enrich }, size = "w1280")
+        ?: movie.backdropUrl?.takeIf { it.isNotBlank() }
 
 /** A focused related title's header; [fresh] is its row as the hub's loader completed it, when newer. */
 @Composable
@@ -112,8 +118,9 @@ private fun focusContent(
     details = monoHeroFacts(genres, facts.runtimeSecs?.let { vodRuntime(it) }, year, stringResource(R.string.details_list_separator)),
     ageRating = facts.ageRating,
     logo = logo,
-    // The age rating sits in the facts line; the rest (quality, CAM, HDR, audio, CC) on the badge line.
+    // The age rating sits in the facts line; the rest (quality, CAM, HDR, audio, CC) ends it.
     badges = facts.heroBadges(),
+    genresIndex = monoHeroGenresIndex(genres),
 )
 
 /** A related title's facts, merged the way the page merges its own. */

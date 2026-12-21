@@ -19,8 +19,8 @@ private val AGE_OF_CODE: Map<String, Int> = mapOf(
     "G" to 0, "TVY" to 0, "TVG" to 0, "U" to 0,
     "PG" to 6, "TVPG" to 6, "TVY7" to 6, "TVY7FV" to 6,
     "PG13" to 12, "12A" to 12,
-    "TV14" to 16, "R" to 16,
-    "TVMA" to 18, "NC17" to 18, "R18" to 18, "X" to 18,
+    "TV14" to 16, "R" to 16, "16A" to 16, "MA15+" to 16, "MA15" to 16, "M" to 16,
+    "TVMA" to 18, "NC17" to 18, "R18" to 18, "R18+" to 18, "X" to 18,
 )
 
 /** A plain age: "16", "16+", "+16", "FSK 16", "ab 16". */

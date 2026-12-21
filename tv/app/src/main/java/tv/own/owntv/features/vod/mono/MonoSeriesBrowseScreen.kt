@@ -183,6 +183,7 @@ internal fun buildSeriesHeroInfo(
         ageRating = cache?.certification,
         overview = if (tmdbWins) cache?.overview ?: providerPlot else providerPlot ?: cache?.overview,
         badges = monoHeroBadges(series.name, cache?.certification, series.qualityRank, series.advertisedCapabilities, series.subtitleLang),
+        genresIndex = monoHeroGenresIndex(genres),
     )
 }
 
@@ -215,5 +216,6 @@ internal fun seriesHubHeroContent(
         logo = art?.logoUrl,
         posterFallback = series.posterUrl?.takeIf { it.isNotBlank() } ?: art?.posterUrl,
         badges = monoHeroBadges(series.name, facts?.certification, series.qualityRank, series.advertisedCapabilities, series.subtitleLang),
+        genresIndex = monoHeroGenresIndex(parseJsonArray(facts?.genresJson)),
     )
 }
