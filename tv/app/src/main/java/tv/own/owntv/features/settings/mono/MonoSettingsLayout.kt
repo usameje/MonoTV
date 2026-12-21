@@ -290,7 +290,7 @@ private fun MonoSettingsSectionRail(
         Modifier
             .width(TWO_PANE_RAIL_WIDTH)
             .fillMaxHeight()
-            .background(colors.surface, shapes.sheet)
+            .background(colors.surface, shapes.large)
             .padding(spacing.md)
             .onFocusChanged {
                 railFocused = if (it.hasFocus) 1 else 0
@@ -353,7 +353,7 @@ private fun MonoRailSearchButton(onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .background(if (focused) colors.focusFill else colors.surfaceVariant, shapes.pill)
+            .background(if (focused) colors.focusFill else colors.surfaceVariant, shapes.circle)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = spacing.md, vertical = spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
@@ -462,7 +462,7 @@ private fun MonoRightPanelCard(
     val editor = panel.editor
     Column(
         modifier
-            .background(colors.surface, MonoThemeTokens.shapes.sheet)
+            .background(colors.surface, MonoThemeTokens.shapes.large)
             .padding(spacing.lg),
     ) {
         if (editor != null) {

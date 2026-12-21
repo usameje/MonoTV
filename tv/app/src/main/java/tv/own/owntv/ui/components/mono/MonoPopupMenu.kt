@@ -97,8 +97,8 @@ fun MonoPopupDialog(
                     .padding(top = if (ime.visible) edge else 0.dp)
                     .width(width.coerceAtMost(maxWidth - edge * 2))
                     .heightIn(max = room.coerceAtLeast(120.dp))
-                    .background(colors.popupSurface, shapes.sheet)
-                    .border(1.dp, colors.popupBorder, shapes.sheet)
+                    .background(colors.popupSurface, shapes.large)
+                    .border(1.dp, colors.popupBorder, shapes.large)
                     .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                     .padding(spacing.xl),
             ) {
@@ -193,8 +193,8 @@ fun MonoMenuPanel(
     val shapes = MonoThemeTokens.shapes
     Column(
         modifier
-            .background(colors.popupSurface, shapes.sheet)
-            .border(1.dp, colors.popupBorder, shapes.sheet)
+            .background(colors.popupSurface, shapes.large)
+            .border(1.dp, colors.popupBorder, shapes.large)
             .padding(MonoThemeTokens.spacing.md),
         content = content,
     )
@@ -370,7 +370,7 @@ fun MonoMenuChoiceRow(
                     .weight(1f)
                     .heightIn(min = 38.dp)
                     .then(if (active && focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
-                    .background(bg, MonoThemeTokens.shapes.pill)
+                    .background(bg, MonoThemeTokens.shapes.medium)
                     .combinedClickable(interactionSource = interaction, indication = null) { onSelect(index) }
                     .padding(horizontal = spacing.md, vertical = spacing.xs),
                 contentAlignment = Alignment.Center,
@@ -513,7 +513,7 @@ private fun MonoVodMenuHeader(
             Box(
                 Modifier
                     .size(artWidth, artHeight)
-                    .clip(MonoThemeTokens.shapes.small)
+                    .clip(MonoThemeTokens.shapes.medium)
                     .background(MonoThemeTokens.colors.surfaceVariant),
             ) {
                 if (!posterUrl.isNullOrBlank()) {

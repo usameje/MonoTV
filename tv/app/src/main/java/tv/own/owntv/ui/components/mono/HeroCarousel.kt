@@ -298,7 +298,7 @@ private fun Dots(count: Int, current: Int) {
             Box(
                 Modifier
                     .size(width = if (it == current) 16.dp else 6.dp, height = 6.dp)
-                    .background(if (it == current) colors.accent else colors.onSurfaceMuted, MonoThemeTokens.shapes.pill),
+                    .background(if (it == current) colors.accent else colors.onSurfaceMuted, MonoThemeTokens.shapes.circle),
             )
         }
     }

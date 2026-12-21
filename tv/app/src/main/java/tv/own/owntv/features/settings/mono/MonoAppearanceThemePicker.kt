@@ -137,9 +137,9 @@ internal fun MonoThemeBannerPreview(
     Box(
         modifier
             .aspectRatio(16f / 9f)
-            .clip(shapes.small)
+            .clip(shapes.medium)
             .background(spec.darkBackground)
-            .border(1.dp, MonoThemeTokens.colors.surfaceVariant, shapes.small),
+            .border(1.dp, MonoThemeTokens.colors.surfaceVariant, shapes.medium),
         contentAlignment = Alignment.Center,
     ) {
         MonoLogo(width = logoWidth, letters = spec.darkOnBackground, play = spec.darkAccent)
@@ -156,7 +156,7 @@ internal fun MonoAppearanceLivePreview(activeTheme: MonoThemeId = LocalMonoTheme
     Column(
         Modifier
             .fillMaxWidth()
-            .background(colors.surfaceVariant.copy(alpha = 0.45f), MonoThemeTokens.shapes.card)
+            .background(colors.surfaceVariant.copy(alpha = 0.45f), MonoThemeTokens.shapes.medium)
             .padding(spacing.md),
         verticalArrangement = Arrangement.spacedBy(spacing.md),
     ) {

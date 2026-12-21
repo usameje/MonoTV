@@ -47,7 +47,7 @@ fun LandscapeCard(
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val style = MonoThemeTokens.typography.cardTitle
-    val shape = MonoThemeTokens.shapes.card
+    val shape = MonoThemeTokens.shapes.medium
     var imageFailed by remember(image) { mutableStateOf(false) }
     var posterFailed by remember(poster) { mutableStateOf(false) }
     val wide = image != null && (image as? String)?.isBlank() != true && !imageFailed

@@ -287,7 +287,7 @@ private fun BusyRow() {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     Row(
-        modifier = Modifier.fillMaxWidth().padding(top = spacing.sm).background(colors.surface, MonoThemeTokens.shapes.card).padding(horizontal = spacing.lg, vertical = spacing.md),
+        modifier = Modifier.fillMaxWidth().padding(top = spacing.sm).background(colors.surface, MonoThemeTokens.shapes.medium).padding(horizontal = spacing.lg, vertical = spacing.md),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
     ) {

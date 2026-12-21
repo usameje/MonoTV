@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -103,7 +102,7 @@ fun MonoRatingBadge(
     Row(
         modifier
             .height(ratingLineHeight() + 4.dp)
-            .background(colors.onBackground.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
+            .background(colors.onBackground.copy(alpha = 0.12f), MonoThemeTokens.shapes.small)
             .padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,

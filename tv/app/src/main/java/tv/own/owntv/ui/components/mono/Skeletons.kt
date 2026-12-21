@@ -41,7 +41,7 @@ fun HomePosterSkeleton(
 ) = Box(
     modifier
         .size(width, height)
-        .background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.card),
+        .background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.medium),
 )
 
 @Composable
@@ -55,7 +55,7 @@ fun ChannelSkeleton(modifier: Modifier = Modifier) {
     Column(
         modifier
             .size(CardSizes.channelWidth, CardSizes.channelHeight)
-            .background(colors.surface, MonoThemeTokens.shapes.card)
+            .background(colors.surface, MonoThemeTokens.shapes.medium)
             .padding(spacing.md),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -66,7 +66,7 @@ fun ChannelSkeleton(modifier: Modifier = Modifier) {
         TextBone(0.6f, Alignment.Center)
         TextBone(0.8f, Alignment.Center)
         Spacer(Modifier.height(spacing.sm))
-        Box(Modifier.fillMaxWidth().height(spacing.xs).background(colors.surfaceVariant, MonoThemeTokens.shapes.pill))
+        Box(Modifier.fillMaxWidth().height(spacing.xs).background(colors.surfaceVariant, MonoThemeTokens.shapes.circle))
     }
 }
 
@@ -115,7 +115,7 @@ fun HeroSkeleton(modifier: Modifier = Modifier) {
             Spacer(Modifier.height(spacing.heroRatingToFacts))
             Line(type.meta, 0.4f)
             Spacer(Modifier.height(spacing.heroOverviewToButtons))
-            Bone(HERO_BUTTON_MIN_WIDTH, HERO_BUTTON_HEIGHT, MonoThemeTokens.shapes.pill)
+            Bone(HERO_BUTTON_MIN_WIDTH, HERO_BUTTON_HEIGHT, MonoThemeTokens.shapes.circle)
         }
         RowSkeleton(5, Modifier.padding(top = layout.rowTopCompact.dp)) { LandscapeSkeleton() }
     }
@@ -126,7 +126,7 @@ private fun MediaSkeleton(width: Dp, height: Dp, rated: Boolean, modifier: Modif
     val spacing = MonoThemeTokens.spacing
     val lineHeight = with(LocalDensity.current) { MonoThemeTokens.typography.cardTitle.lineHeight.toDp() }
     Column(modifier.width(width)) {
-        Box(Modifier.size(width, height).background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.card))
+        Box(Modifier.size(width, height).background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.medium))
         Spacer(Modifier.height(spacing.md))
         TextBone(0.8f)
         if (rated) {
@@ -149,7 +149,7 @@ private fun TextBone(fraction: Float, alignment: Alignment = Alignment.CenterSta
             Modifier
                 .fillMaxWidth(fraction)
                 .height(MonoThemeTokens.spacing.md)
-                .background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.pill),
+                .background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.circle),
         )
     }
 }

@@ -147,8 +147,8 @@ internal fun MonoOverlayCategoryPanel(
     val shapes = MonoThemeTokens.shapes
     Column(
         modifier
-            .background(colors.popupSurface, shapes.sheet)
-            .border(1.dp, colors.popupBorder, shapes.sheet)
+            .background(colors.popupSurface, shapes.large)
+            .border(1.dp, colors.popupBorder, shapes.large)
             .onFocusChanged { hasFocus = it.hasFocus }
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false

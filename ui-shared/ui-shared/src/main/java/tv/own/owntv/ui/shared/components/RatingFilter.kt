@@ -126,7 +126,7 @@ private fun RatingFilterChoice(
                     selected -> colors.accent
                     else -> colors.surfaceVariant
                 },
-                MonoThemeTokens.shapes.pill,
+                MonoThemeTokens.shapes.medium,
             )
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
             .semantics { this.selected = selected }

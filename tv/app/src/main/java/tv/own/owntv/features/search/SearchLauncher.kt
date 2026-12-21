@@ -251,7 +251,7 @@ private fun RecentSearchChip(
     val fg = if (focused) colors.onFocus else colors.onBackground
     Row(
         modifier = modifier
-            .background(if (focused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.pill)
+            .background(if (focused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.medium)
             .clickable(interaction, null, onClick = onClick)
             .padding(horizontal = spacing.lg, vertical = spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(spacing.xs),
@@ -276,7 +276,7 @@ private fun SearchLauncherHint(startPadding: Dp, endPadding: Dp) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = startPadding, end = endPadding)
-            .background(colors.surface, MonoThemeTokens.shapes.card)
+            .background(colors.surface, MonoThemeTokens.shapes.medium)
             .padding(spacing.lg),
         verticalArrangement = Arrangement.spacedBy(spacing.xs),
     ) {
@@ -383,11 +383,11 @@ private fun SearchPosterSkeleton() {
         Box(
             Modifier
                 .size(CardSizes.homePosterWidth, CardSizes.homePosterHeight)
-                .background(colors.surfaceVariant, shapes.card),
+                .background(colors.surfaceVariant, shapes.medium),
         )
         Spacer(Modifier.height(spacing.md))
-        Box(Modifier.fillMaxWidth(0.8f).height(spacing.md).background(colors.surfaceVariant, shapes.pill))
+        Box(Modifier.fillMaxWidth(0.8f).height(spacing.md).background(colors.surfaceVariant, shapes.circle))
         Spacer(Modifier.height(spacing.xs))
-        Box(Modifier.fillMaxWidth(0.5f).height(spacing.md).background(colors.surfaceVariant, shapes.pill))
+        Box(Modifier.fillMaxWidth(0.5f).height(spacing.md).background(colors.surfaceVariant, shapes.circle))
     }
 }

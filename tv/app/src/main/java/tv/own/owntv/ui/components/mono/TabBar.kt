@@ -375,7 +375,7 @@ private fun WeatherText(weather: () -> TabBarWeather?, style: TextStyle, withCit
 
 @Composable
 private fun IconItem(icon: OwnTVIcon, label: String, onClick: () -> Unit, modifier: Modifier) {
-    BarItem(onClick, modifier.semantics { contentDescription = label }, quiet = false) { color ->
+    BarItem(onClick, modifier.semantics { contentDescription = label }, quiet = false, round = true) { color ->
         OwnTVIcon(icon, color, Modifier.size(ICON_SIZE))
     }
 }
@@ -386,6 +386,8 @@ private fun BarItem(
     onClick: () -> Unit,
     modifier: Modifier,
     quiet: Boolean,
+    /** Icon-only items are a circle; text tabs use the medium radius. */
+    round: Boolean = false,
     content: @Composable (color: Color) -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -400,10 +402,10 @@ private fun BarItem(
                     quiet -> colors.surfaceVariant
                     else -> Color.Transparent
                 },
-                MonoThemeTokens.shapes.pill,
+                if (round) MonoThemeTokens.shapes.circle else MonoThemeTokens.shapes.medium,
             )
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .padding(horizontal = spacing.md, vertical = spacing.sm),
+            .padding(horizontal = if (round) spacing.sm else spacing.md, vertical = spacing.sm),
         contentAlignment = Alignment.Center,
     ) {
         content(

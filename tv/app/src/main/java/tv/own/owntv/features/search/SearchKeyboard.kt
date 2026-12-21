@@ -290,7 +290,7 @@ private fun MonoKeyCap(
     Box(
         modifier
             .height(KEY_HEIGHT)
-            .background(if (focused) colors.focusFill else colors.surface, MonoThemeTokens.shapes.small)
+            .background(if (focused) colors.focusFill else colors.surface, MonoThemeTokens.shapes.medium)
             .clickable(interaction, null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -326,7 +326,7 @@ private fun MonoActionKey(
     Box(
         modifier
             .height(KEY_HEIGHT)
-            .background(if (focused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.small)
+            .background(if (focused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.medium)
             .then(if (switchCd != null) Modifier.semantics { contentDescription = switchCd } else Modifier)
             .clickable(interaction, null, onClick = onClick)
             .padding(horizontal = spacing.xs),

@@ -254,7 +254,7 @@ private fun HighlightedPlaylistPill(label: String, bounds: Rect) {
             .offset { IntOffset(bounds.left.toInt(), bounds.top.toInt()) }
             .width(with(density) { bounds.width.toDp() })
             .height(34.dp)
-            .background(colors.focusFill, MonoThemeTokens.shapes.pill)
+            .background(colors.focusFill, MonoThemeTokens.shapes.medium)
             .padding(horizontal = spacing.md),
         horizontalArrangement = Arrangement.spacedBy(spacing.xs),
         verticalAlignment = Alignment.CenterVertically,

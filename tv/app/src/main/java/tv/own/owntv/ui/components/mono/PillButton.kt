@@ -54,7 +54,7 @@ fun PillButton(
     val focused by interaction.collectIsFocusedAsState()
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    val shape = MonoThemeTokens.shapes.pill
+    val shape = MonoThemeTokens.shapes.medium
     val contentColor = when {
         focused -> colors.onFocus
         translucent -> colors.onBackground

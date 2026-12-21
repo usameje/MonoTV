@@ -244,7 +244,7 @@ private fun MonoMoreSheet(
             .padding(start = spacing.xl, top = belowShellTop(16.dp), bottom = spacing.lg)
             .width(SHEET_WIDTH)
             .fillMaxHeight()
-            .background(colors.surface, MonoThemeTokens.shapes.sheet)
+            .background(colors.surface, MonoThemeTokens.shapes.large)
             .padding(horizontal = spacing.md, vertical = spacing.lg)
             .focusProperties { onEnter = { runCatching { itemFocus.getValue(selected).requestFocus() } } }
             .onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && e.key == enterKey && onEnterPage() }
@@ -427,7 +427,7 @@ private fun MonoMoreProfileHeader(
         Box(
             Modifier
                 .height(34.dp)
-                .background(if (switchFocused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.pill)
+                .background(if (switchFocused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.medium)
                 .combinedClickable(interactionSource = switchInteraction, indication = null, onClick = onSwitch)
                 .padding(horizontal = spacing.md),
             contentAlignment = Alignment.Center,

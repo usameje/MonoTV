@@ -59,7 +59,7 @@ fun PosterCard(
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val style = MonoThemeTokens.typography.cardTitle
-    val shape = MonoThemeTokens.shapes.card
+    val shape = MonoThemeTokens.shapes.medium
     var imageFailed by remember(image) { mutableStateOf(false) }
     var fallbackFailed by remember(fallbackImage) { mutableStateOf(false) }
     val shown = when {

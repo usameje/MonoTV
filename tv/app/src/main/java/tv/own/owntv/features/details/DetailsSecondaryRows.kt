@@ -68,7 +68,7 @@ internal fun DetailsCastRow(cast: List<CastMember>, modifier: Modifier = Modifie
                 )
             },
         ) {
-            Box(Modifier.fillMaxSize().clip(shapes.card).background(colors.surfaceVariant), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize().clip(shapes.medium).background(colors.surfaceVariant), contentAlignment = Alignment.Center) {
                 if (photoUrl != null && !photoFailed) {
                     AsyncImage(
                         model = photoUrl,
@@ -125,7 +125,7 @@ internal fun DetailsTrailerRow(
                 )
             },
         ) { focused ->
-            Box(Modifier.fillMaxSize().clip(shapes.card).background(colors.surfaceVariant)) {
+            Box(Modifier.fillMaxSize().clip(shapes.medium).background(colors.surfaceVariant)) {
                 if (!backdropUrl.isNullOrBlank() && !imgFailed) {
                     AsyncImage(
                         model = backdropUrl,
@@ -140,7 +140,7 @@ internal fun DetailsTrailerRow(
                     Modifier
                         .align(Alignment.Center)
                         .size(44.dp)
-                        .background(if (focused) colors.focusFill else colors.accent, shapes.pill),
+                        .background(if (focused) colors.focusFill else colors.accent, shapes.circle),
                     contentAlignment = Alignment.Center,
                 ) {
                     OwnTVIcon(OwnTVIcon.PLAY, if (focused) colors.onFocus else colors.onAccent, Modifier.size(20.dp), filled = true)

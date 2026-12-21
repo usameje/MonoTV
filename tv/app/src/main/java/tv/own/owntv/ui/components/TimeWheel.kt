@@ -64,8 +64,8 @@ internal fun TimeWheel(
     Box(
         modifier
             .height(84.dp)
-            .background(bg, shapes.card)
-            .then(if (editing) Modifier.border(2.dp, colors.accent, shapes.card) else Modifier)
+            .background(bg, shapes.medium)
+            .then(if (editing) Modifier.border(2.dp, colors.accent, shapes.medium) else Modifier)
             .onFocusChanged { if (!it.isFocused) editing = false }
             .onPreviewKeyEvent { e ->
                 if (!editing || e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false

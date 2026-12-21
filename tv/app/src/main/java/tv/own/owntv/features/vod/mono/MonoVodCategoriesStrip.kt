@@ -169,7 +169,7 @@ private fun CategoryQuickTile(
     Row(
         modifier
             .height(44.dp)
-            .background(bg, MonoThemeTokens.shapes.pill)
+            .background(bg, MonoThemeTokens.shapes.medium)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = spacing.lg),
         horizontalArrangement = Arrangement.spacedBy(8.dp),

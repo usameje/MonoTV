@@ -94,7 +94,7 @@ fun AgeRatingBox(text: String, ink: Color = MonoThemeTokens.colors.onSurfaceMute
         modifier = modifier
             .testTag("age_box")
             .height(ratingLineHeight())
-            .background(MonoThemeTokens.colors.onBackground.copy(alpha = 0.16f), RoundedCornerShape(4.dp))
+            .background(MonoThemeTokens.colors.onBackground.copy(alpha = 0.16f), MonoThemeTokens.shapes.small)
             .padding(horizontal = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -131,9 +131,9 @@ private fun HeroModePreview(modeA: Boolean, rtl: Boolean, backdrop: Color) {
             )
             if (modeA) {
                 Spacer(Modifier.height(MonoThemeTokens.spacing.heroOverviewToButtons))
-                Box(Modifier.width(160.dp).height(36.dp).background(colors.onBackground, RoundedCornerShape(50)))
+                Box(Modifier.width(160.dp).height(36.dp).background(colors.onBackground, MonoThemeTokens.shapes.medium))
                 Spacer(Modifier.height(MonoThemeTokens.spacing.sm))
-                Box(Modifier.width(160.dp).height(36.dp).background(colors.onBackground.copy(alpha = 0.16f), RoundedCornerShape(50)))
+                Box(Modifier.width(160.dp).height(36.dp).background(colors.onBackground.copy(alpha = 0.16f), MonoThemeTokens.shapes.medium))
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(Modifier.width(16.dp).height(6.dp).background(colors.accent, RoundedCornerShape(50)))

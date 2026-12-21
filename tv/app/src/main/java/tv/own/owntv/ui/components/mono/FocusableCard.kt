@@ -72,7 +72,7 @@ fun FocusableCard(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val colors = MonoThemeTokens.colors
-    val shape = MonoThemeTokens.shapes.card
+    val shape = MonoThemeTokens.shapes.medium
     Column(
         modifier
             // Above its neighbours, so the next card does not draw over the lifted one.
