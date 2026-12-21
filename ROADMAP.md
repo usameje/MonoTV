@@ -85,6 +85,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 13 | 🎨 البث المباشر: شبكة الـ EPG وقائمة القنوات فوق المشغّل بالشكل الجديد | [13-live-tv-epg.md](./docs/prompts/13-live-tv-epg.md) | 09b | ✅ منجز |
 | 14 | 🎨 البحث الشامل | [14-search.md](./docs/prompts/14-search.md) | 09b | ✅ منجز |
 | 15 | 🎨 الإعدادات والبروفايلات وشاشة About بالشكل الجديد | [15-settings-profiles.md](./docs/prompts/15-settings-profiles.md) | 09b | ✅ منجز |
+| — | 🎨 Category UI and Movies/Series hub redesign: category strip and All categories with count badges, shared MonoSidePanel (All categories, Filter & sort, Hold-OK, grid Search), vote floor on every Highest-rated sort, History in Library only, My List row on the hubs, session-only IMDb filter, Level 2 grid on the hub's hero/card components, shared Back/focus restore (PR #5) | — | 12 | ✅ منجز |
 | 10e | 🎨 Hold-OK side panel on For you and Search cards, with "Remove from Continue watching" (one panel, same action order as Movies/Series). Spec §5.4 | [prime-ux-spec.md](./docs/design/prime-ux-spec.md) | 12, 14 | ⬜ غير منجز |
 | 10c | 🎨 For you: numbered Top 10 (from the Trending data, hidden below 5 matches) and a local "Because you watched" row (reuses the Similar readers). Spec §5.2 | [prime-ux-spec.md](./docs/design/prime-ux-spec.md) | 10e | ⬜ غير منجز |
 | 10d | 🎨 For you: "My List" row of favourite movies and series (view over existing favourites, no new table); Library keeps the full lists. Owner approved; extends Task 10's row list. Spec §5.2 | [prime-ux-spec.md](./docs/design/prime-ux-spec.md) | 10c | ⬜ غير منجز |
@@ -93,6 +94,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 25 | Later: "Collections" row on movie details (TMDB `belongs_to_collection`; needs a `core/` metadata and database change, with test). Spec §5.5 | [prime-ux-spec.md](./docs/design/prime-ux-spec.md) | 24d, 26 | ⬜ غير منجز |
 | 04a | تقرير أداء للأجهزة الضعيفة (بدون تعديل) | [04a-performance-audit.md](./docs/prompts/04a-performance-audit.md) | 15 | ⬜ غير منجز |
 | 04b | تنفيذ أهم تحسينات الأداء من التقرير | [04b-performance-fixes.md](./docs/prompts/04b-performance-fixes.md) | 04a | ⬜ غير منجز |
+| — | Hidden list in Library: one list of hidden movies, series and channels per profile, with Show again in one press (today only via Settings → Customize → type → category → filter Hidden). | — | — | ⬜ غير منجز |
 
 ## Phase 5 — Mobile App (same experience on phone sizes)
 
@@ -135,6 +137,10 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | TV: the 2-level Movies/Series browse exists only in the top-tab shell, and its logic lives in `tv/` (`MonoVodHubViewModel`), not in a shared place. Move it for mobile (Task 19); the dock shell's screens go in Task 16. | ⬜ غير منجز |
 | `core/tools/i18n/check_number_locale.py` is not run by CI and fails: `XtreamCatalogReader.kt:98` formats the release date without `Locale.ROOT`, so an Arabic locale could store it in Arabic digits. | ⬜ غير منجز |
 | Old database upgrade tests from schema v2/v3/v7 fail (`no such column: nameKey`): `MIGRATION_7_8` creates `nameKey` indexes before the column exists. | ⬜ غير منجز |
+| Movies/Series: the Highest-rated count badge shows the total, not the count left after the vote floor. | ⬜ غير منجز |
+| Shared History DAO/ViewModel branches are still used by Live, mobile and legacy screens; delete them in Task 16 (`VodQueries.kt`, the History branches of `MovieViewModel`/`SeriesViewModel`). | ⬜ غير منجز |
+| Continue watching may fall back to Play after watching a series episode, if the card key moves to the next episode. | ⬜ غير منجز |
+| Movies/Series: picking an IMDb minimum changes the order of Date added and A–Z to rating order (`pagingSource` switches to the `*AtOrAbove` queries, which sort by effective rating). | ⬜ غير منجز |
 
 ## Maintenance backlog
 
