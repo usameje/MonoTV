@@ -243,7 +243,7 @@ private fun <T : Any> gridUi(
     return MonoGridUi(
         series = model.series,
         categoryLabel = categoryLabel(context, grid.key),
-        countText = if (sealed) "" else count.toString(),
+        count = if (sealed) null else count,
         sealed = sealed,
         searchQuery = searchQuery,
         ratingFilter = ratingFilter,

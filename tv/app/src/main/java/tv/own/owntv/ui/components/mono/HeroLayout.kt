@@ -15,6 +15,9 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 internal val HERO_PROGRESS_HEIGHT = 4.dp
 internal val HERO_PROGRESS_TOP_GAP = 12.dp
 
+/** How long focus rests on a card before the hero describes it (hub rows and the Level 2 grid). */
+internal const val HERO_FOCUS_REST_MS = 300L
+
 /** The hero image is this much of the screen's height in states 1 and 2; the first row title starts just below it. */
 internal const val HERO_HEIGHT_FRACTION = 0.62f
 
@@ -185,22 +188,43 @@ internal fun heroLayout(screen: Float, lines: HeroLines): HeroLayout {
 
 /** [heroLayout] for this [screen] height, with the line heights the text really gets. */
 @Composable
-internal fun rememberHeroLayout(screen: Dp): HeroLayout {
+internal fun rememberHeroLayout(screen: Dp): HeroLayout = heroLayout(screen.value, rememberHeroLines())
+
+/** The line heights the text really gets at the current font size, in dp. */
+@Composable
+internal fun rememberHeroLines(): HeroLines {
     val density = LocalDensity.current
     val type = MonoThemeTokens.typography
     // Text rounds each line up to whole pixels.
     fun line(style: TextStyle) = with(density) { ceil(style.lineHeight.toPx()).toDp().value }
-    return heroLayout(
-        screen.value,
-        HeroLines(
-            heading = line(type.heading),
-            title = line(type.title),
-            body = line(type.body),
-            meta = line(type.meta),
-            cardTitle = line(type.cardTitle),
-            button = line(type.button),
-            tab = line(type.label),
-        ),
+    return HeroLines(
+        heading = line(type.heading),
+        title = line(type.title),
+        body = line(type.body),
+        meta = line(type.meta),
+        cardTitle = line(type.cardTitle),
+        button = line(type.button),
+        tab = line(type.label),
+    )
+}
+
+/**
+ * State 3 on a page whose top bar stays visible (the Level 2 grid): the hub's layout, with the text
+ * starting under the bar. The overview gives up lines (2, 1, none) until [below] (what the page puts
+ * under the text: heading, toolbar, one focused card row) fits on the [screen]; the rows never start
+ * higher than the hub's.
+ */
+internal fun heroLayoutUnderBar(screen: Float, lines: HeroLines, below: Float): HeroLayout {
+    val base = heroLayout(screen, lines)
+    val textTop = heroBarHeight(lines) + MonoSpacing().sm.value
+    fun rowTop(overview: Int) =
+        max(base.rowTopBrowse, textTop + heroTextHeight(lines, heroTitleBlock(), overview) + browseUnder())
+    val overview = (HERO_BROWSE_OVERVIEW_LINES downTo 0).firstOrNull { rowTop(it) + below <= screen } ?: 0
+    val top = rowTop(overview)
+    return base.copy(
+        rowTopBrowse = top,
+        browseOverviewLines = overview,
+        contentBottomBrowse = screen - top + HERO_BROWSE_ROW_GAP.value,
     )
 }
 

@@ -59,7 +59,6 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.animationsOn
 
 private const val SLIDE_MS = 8_000L
-private const val REST_MS = 300L
 private const val MAX_SLIDES = 7
 private val HERO_BUTTON_ICON_SIZE = 18.dp
 private val HERO_ICON_STROKE = 2.0.dp
@@ -109,7 +108,7 @@ fun HeroCarousel(
         if (!state.browsing) {
             rested = null
         } else {
-            delay(REST_MS)
+            delay(HERO_FOCUS_REST_MS)
             rested = state.card
         }
     }

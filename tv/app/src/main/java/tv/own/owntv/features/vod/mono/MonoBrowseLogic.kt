@@ -7,7 +7,10 @@ import kotlinx.coroutines.flow.update
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.metadata.EffectiveRatingSource
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
+import tv.own.owntv.ui.components.mono.CardSizes
+import tv.own.owntv.ui.components.mono.HeroLines
 import tv.own.owntv.ui.shared.components.RatingSource
+import tv.own.owntv.ui.shared.theme.MonoSpacing
 
 /**
  * The loaded items behind the grid's visible indices. The grid's last layout can outlive the list it was
@@ -18,27 +21,21 @@ internal fun <T : Any> visibleLoadedItems(indices: List<Int>, itemCount: Int, pe
     indices.filter { it in 0 until itemCount }.mapNotNull(peek)
 
 /**
- * Height of the Level 2 focus info header: the title, the rating badge line (a facts line plus its 4dp), the
- * facts line and [overviewLines] full overview lines, with the gaps between them and a 6dp margin so no
- * glyph (Arabic dots and descenders) is ever cut. It depends on the type and the font scale, never on the title shown.
+ * How many fixed-size cells of [cell] wide, [gap] apart, fit in [available] (all in dp): the count
+ * `GridCells.FixedSize` lays out, so the grid's D-pad and `CH±` rules use the same columns.
  */
-internal fun focusInfoHeightDp(
-    titleLine: Float,
-    metaLine: Float,
-    bodyLine: Float,
-    overviewLines: Int,
-    gaps: Float,
-): Float {
-    val overview = if (overviewLines > 0) overviewLines * bodyLine else 0f
-    val usedGaps = if (overviewLines > 0) gaps else gaps - 12f.coerceAtMost(gaps)
-    return titleLine + metaLine + 4f + metaLine + overview + usedGaps + 6f
-}
+internal fun gridColumnsFor(available: Float, cell: Float, gap: Float): Int =
+    ((available + gap) / (cell + gap)).toInt().coerceAtLeast(1)
 
-/** Overview lines the focus info header shows: 2, then 1 on large fonts, none on the largest (the clip is the backstop). */
-internal fun focusInfoOverviewLines(fontScale: Float): Int = when {
-    fontScale <= 1.15f -> 2
-    fontScale <= 1.5f -> 1
-    else -> 0
+/**
+ * What Level 2 puts under the hero text, in dp: the section title, the toolbar and one focused poster
+ * row (the hub's card grown by its focus scale), with the gaps between them.
+ */
+internal fun gridBelowHeroDp(lines: HeroLines): Float {
+    val spacing = MonoSpacing()
+    val toolbar = lines.button + 2 * spacing.sm.value
+    val card = CardSizes.homePosterHeight.value * CardSizes.FOCUS_SCALE
+    return lines.heading + spacing.sm.value + toolbar + spacing.md.value + card + spacing.sm.value
 }
 
 /** The sort the grid runs with: a "See all" visit borrows one without saving it (the view model holds the borrowed one). */

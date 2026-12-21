@@ -35,7 +35,6 @@ import tv.own.owntv.ui.components.mono.HeroPageState
 import tv.own.owntv.ui.components.mono.HeroRows
 import tv.own.owntv.ui.components.mono.HeroPage
 import tv.own.owntv.ui.components.mono.LandscapeCard
-import tv.own.owntv.ui.components.mono.PosterCard
 import tv.own.owntv.ui.components.mono.RestoreGiveUp
 import tv.own.owntv.ui.components.mono.SeeAll
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -393,27 +392,14 @@ private fun <T : Any> MonoVodPosterRow(
 @Composable
 private fun <T : Any> HubCard(context: HubRowContext<T>, rowKey: String, item: T) {
     val cards = context.cards
-    val (rating, ratingSource) = cards.rating(item)
-    val poster = cards.poster(item)
     var focused by remember { mutableStateOf(false) }
-    MonoArtworkRequest(cards, item, needed = poster == null)
     if (focused) KeepHeroCurrent(context, item)
-    Box {
-        PosterCard(
-            title = cards.title(item),
-            image = poster,
-            fallbackImage = cards.posterFallback(item),
-            onImageError = { cards.requestArtwork(item) },
-            year = cards.year(item),
-            rating = rating,
-            ratingSource = ratingSource,
-            showCaption = false,
-            width = CardSizes.homePosterWidth,
-            height = CardSizes.homePosterHeight,
-            onClick = { context.actions.onOpenDetails(item, rowKey, cards.id(item)) },
-            onLongClick = { context.actions.onLongPressItem(item) },
-            modifier = Modifier.hubCardFocus(context, item) { focused = it },
-        )
-        MonoHoldHint(focused, cards.claimHint, Modifier.align(Alignment.TopCenter))
-    }
+    MonoVodPosterCard(
+        cards = cards,
+        item = item,
+        focused = focused,
+        onClick = { context.actions.onOpenDetails(item, rowKey, cards.id(item)) },
+        onLongClick = { context.actions.onLongPressItem(item) },
+        modifier = Modifier.hubCardFocus(context, item) { focused = it },
+    )
 }

@@ -32,6 +32,14 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 fun PosterSkeleton(modifier: Modifier = Modifier) =
     MediaSkeleton(CardSizes.posterWidth, CardSizes.posterHeight, rated = true, modifier)
 
+/** A home-row poster (no caption): the hub rows and the Level 2 grid. */
+@Composable
+fun HomePosterSkeleton(modifier: Modifier = Modifier) = Box(
+    modifier
+        .size(CardSizes.homePosterWidth, CardSizes.homePosterHeight)
+        .background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.card),
+)
+
 @Composable
 fun LandscapeSkeleton(modifier: Modifier = Modifier) =
     MediaSkeleton(CardSizes.landscapeWidth, CardSizes.landscapeHeight, rated = false, modifier)

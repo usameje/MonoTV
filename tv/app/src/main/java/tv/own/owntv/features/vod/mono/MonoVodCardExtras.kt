@@ -9,12 +9,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
+import tv.own.owntv.ui.components.mono.CardSizes
+import tv.own.owntv.ui.components.mono.PosterCard
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -51,5 +54,41 @@ internal fun MonoHoldHint(focused: Boolean, claim: () -> Boolean, modifier: Modi
             textAlign = TextAlign.Center,
             maxLines = 3,
         )
+    }
+}
+
+/**
+ * The 2:3 poster card of the hub rows and the Level 2 grid: the home size, no caption (the hero above
+ * describes the focused title), the hold hint over it. One card, so both pages look the same.
+ */
+@Composable
+internal fun <T : Any> MonoVodPosterCard(
+    cards: MonoCardTraits<T>,
+    item: T,
+    focused: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val (rating, ratingSource) = cards.rating(item)
+    val poster = cards.poster(item)
+    MonoArtworkRequest(cards, item, needed = poster == null)
+    Box {
+        PosterCard(
+            title = cards.title(item),
+            image = poster,
+            fallbackImage = cards.posterFallback(item),
+            onImageError = { cards.requestArtwork(item) },
+            year = cards.year(item),
+            rating = rating,
+            ratingSource = ratingSource,
+            showCaption = false,
+            width = CardSizes.homePosterWidth,
+            height = CardSizes.homePosterHeight,
+            onClick = onClick,
+            onLongClick = onLongClick,
+            modifier = modifier,
+        )
+        MonoHoldHint(focused, cards.claimHint, Modifier.align(Alignment.TopCenter))
     }
 }

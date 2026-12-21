@@ -143,22 +143,11 @@ class MonoBrowseLogicTest {
     }
 
     @Test
-    fun `the focus info header holds every overview line in full, plus a margin`() {
-        // title 36, meta 20, body 24, gaps 12 + 8 + 12
-        assertEquals(36f + 20f + 4f + 20f + 2 * 24f + 32f + 6f, focusInfoHeightDp(36f, 20f, 24f, 2, 32f))
-        assertEquals(36f + 20f + 4f + 20f + 24f + 32f + 6f, focusInfoHeightDp(36f, 20f, 24f, 1, 32f))
-        // No overview: the gap before it goes too.
-        assertEquals(36f + 20f + 4f + 20f + 20f + 6f, focusInfoHeightDp(36f, 20f, 24f, 0, 32f))
-        // A taller overview line (Arabic) makes the box taller, never the text shorter.
-        assertTrue(focusInfoHeightDp(36f, 20f, 30f, 2, 32f) > focusInfoHeightDp(36f, 20f, 24f, 2, 32f))
-    }
-
-    @Test
-    fun `the focus info overview shrinks and goes away before it can overflow the header`() {
-        assertEquals(2, focusInfoOverviewLines(1f))
-        assertEquals(2, focusInfoOverviewLines(1.15f))
-        assertEquals(1, focusInfoOverviewLines(1.3f))
-        assertEquals(1, focusInfoOverviewLines(1.5f))
-        assertEquals(0, focusInfoOverviewLines(2f))
+    fun `the grid has as many columns as hub-size cards fit, like GridCells FixedSize`() {
+        // 1067dp TV minus 48dp either side: 971dp; 112dp cards 16dp apart.
+        assertEquals(7, gridColumnsFor(971f, 112f, 16f))
+        assertEquals(1, gridColumnsFor(112f, 112f, 16f))
+        assertEquals(2, gridColumnsFor(240f, 112f, 16f))
+        assertEquals(1, gridColumnsFor(50f, 112f, 16f))
     }
 }

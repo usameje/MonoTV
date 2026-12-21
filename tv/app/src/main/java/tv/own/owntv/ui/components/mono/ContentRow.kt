@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -129,13 +130,7 @@ fun <T> ContentRow(
             }
         }
     Column(modifier.fillMaxWidth()) {
-        MonoText(
-            title,
-            Modifier.padding(start = startPadding, end = endPadding),
-            style = MonoThemeTokens.typography.heading,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        RowHeading(title, Modifier.padding(start = startPadding, end = endPadding))
         CompositionLocalProvider(LocalBringIntoViewSpec provides bringIntoViewSpec) {
             LazyRow(
                 state = listState,
@@ -166,6 +161,27 @@ fun <T> ContentRow(
                 }
             }
         }
+    }
+}
+
+/**
+ * A row's section title ("Top rated"), the one style for every row title on a page. [trailing] (a count
+ * badge) follows the title on its centre line, after it in reading order.
+ */
+@Composable
+fun RowHeading(title: String, modifier: Modifier = Modifier, trailing: (@Composable () -> Unit)? = null) {
+    val style = MonoThemeTokens.typography.heading
+    if (trailing == null) {
+        MonoText(title, modifier, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        return
+    }
+    Row(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        MonoText(title, Modifier.weight(1f, fill = false), style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        trailing()
     }
 }
 

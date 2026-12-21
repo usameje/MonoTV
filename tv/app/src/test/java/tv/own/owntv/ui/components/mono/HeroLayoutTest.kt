@@ -7,6 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.theme.UiFontScale
 import tv.own.owntv.core.theme.UiZoom
+import tv.own.owntv.features.vod.mono.gridBelowHeroDp
 import tv.own.owntv.ui.shared.theme.MonoSpacing
 import tv.own.owntv.ui.shared.theme.MonoType
 
@@ -109,6 +110,35 @@ class HeroLayoutTest {
                 )
             }
         }
+    }
+
+    @Test
+    fun gridHeroStartsUnderTheVisibleBarAndLeavesRoomForOneCardRow() {
+        val e = 0.01f
+        for (zoom in zooms) {
+            for (font in fonts) {
+                val at = "zoom $zoom, font $font"
+                val screen = screen(zoom)
+                val lines = lines(zoom, font)
+                val below = gridBelowHeroDp(lines)
+                val hub = heroLayout(screen, lines)
+                val grid = heroLayoutUnderBar(screen, lines, below)
+                val text = heroTextHeight(lines, heroTitleBlock(), grid.browseOverviewLines) +
+                    HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_HEIGHT.value
+                val textTop = screen - grid.contentBottomBrowse - text
+                assertTrue("$at: text under the bar", textTop >= heroBarHeight(lines) + spacing.sm.value - e)
+                assertTrue("$at: rows never above the hub's", grid.rowTopBrowse >= hub.rowTopBrowse - e)
+                assertEquals("$at: text ends above the rows", grid.rowTopBrowse - HERO_BROWSE_ROW_GAP.value, screen - grid.contentBottomBrowse, e)
+                if (grid.browseOverviewLines > 0) {
+                    assertTrue("$at: one card row fits", grid.rowTopBrowse + below <= screen + e)
+                }
+            }
+        }
+        val screen = screen(UiZoom.DEFAULT)
+        val lines = lines(UiZoom.DEFAULT, UiFontScale.DEFAULT)
+        val grid = heroLayoutUnderBar(screen, lines, gridBelowHeroDp(lines))
+        assertEquals("default: the hub's 2-line overview", 2, grid.browseOverviewLines)
+        assertTrue("default: one card row fits", grid.rowTopBrowse + gridBelowHeroDp(lines) <= screen)
     }
 
     @OptIn(ExperimentalFoundationApi::class)
