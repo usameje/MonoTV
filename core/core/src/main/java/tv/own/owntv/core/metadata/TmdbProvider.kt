@@ -583,7 +583,7 @@ class TmdbProvider(
          */
         private fun parseTrailerKey(details: JSONObject, preferredLang: String): String? {
             val arr = details.optJSONObject("videos")?.optJSONArray("results") ?: return null
-            data class Video(val key: String, val tier: Int, val otherLang: Int)
+            data class Video(val key: String, val tier: Int, val langRank: Int)
             val videos = ArrayList<Video>()
             for (i in 0 until arr.length()) {
                 val v = arr.optJSONObject(i) ?: continue
@@ -594,9 +594,9 @@ class TmdbProvider(
                     "Teaser" -> 2
                     else -> continue
                 }
-                videos += Video(key, tier, if (v.optString("iso_639_1") == preferredLang) 0 else 1)
+                videos += Video(key, tier, TrailerKeys.languageRank(v.optString("iso_639_1"), preferredLang))
             }
-            return TrailerKeys.join(videos.sortedWith(compareBy({ it.tier }, { it.otherLang })).map { it.key })
+            return TrailerKeys.join(videos.sortedWith(compareBy({ it.tier }, { it.langRank })).map { it.key })
         }
 
         /**

@@ -14,4 +14,13 @@ object TrailerKeys {
 
     fun split(stored: String?): List<String> =
         stored?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+
+    /** Language order inside a trailer type: the app's language first, then English, then any other. */
+    fun languageRank(videoLang: String?, preferredLang: String): Int = when {
+        videoLang.equals(preferredLang, ignoreCase = true) -> 0
+        videoLang.equals(FALLBACK_LANG, ignoreCase = true) -> 1
+        else -> 2
+    }
+
+    private const val FALLBACK_LANG = "en"
 }
