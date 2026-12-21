@@ -101,6 +101,9 @@ internal fun MovieDetailsRows(
     listState: LazyListState,
     focus: MovieDetailsFocus,
     actions: MovieRowActions,
+    /** Back from a Related title opened here: the movie id of its card, which takes focus when placed. */
+    restoreRelated: Long?,
+    onRelatedRestored: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxSize()) {
@@ -118,7 +121,7 @@ internal fun MovieDetailsRows(
             rows.forEachIndexed { index, row ->
                 item(key = row, contentType = row) {
                     val first = if (index == 0) Modifier.firstRow(focus.firstRow, actions.onUpFromFirstRow) else Modifier
-                    Box(first) { RowContent(row, ui, focus, actions) }
+                    Box(first) { RowContent(row, ui, focus, actions, restoreRelated, onRelatedRestored) }
                 }
             }
         }
@@ -135,13 +138,22 @@ private fun Modifier.firstRow(requester: FocusRequester, onUp: () -> Unit): Modi
     .focusGroup()
 
 @Composable
-private fun RowContent(row: MovieRow, ui: MovieDetailsUi, focus: MovieDetailsFocus, actions: MovieRowActions) {
+private fun RowContent(
+    row: MovieRow,
+    ui: MovieDetailsUi,
+    focus: MovieDetailsFocus,
+    actions: MovieRowActions,
+    restoreRelated: Long?,
+    onRelatedRestored: () -> Unit,
+) {
     when (row) {
         MovieRow.RELATED -> ContentRow(
             title = stringResource(R.string.details_related),
             items = ui.similar,
             key = { it.movie.id },
             onItemFocused = { key -> actions.onRelatedFocused(ui.similar.firstOrNull { it.movie.id == key }) },
+            restoreKey = restoreRelated,
+            onRestored = onRelatedRestored,
         ) { item ->
             PosterCard(
                 title = item.displayTitle,

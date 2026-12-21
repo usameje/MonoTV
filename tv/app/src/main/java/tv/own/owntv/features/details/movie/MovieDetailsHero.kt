@@ -26,6 +26,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -83,6 +85,8 @@ internal fun MovieDetailsHero(
     actions: MovieHeroActions,
     /** Down from Play or More: the page collapses the hero and moves focus to the first row. Null: no rows. */
     onDownToRows: (() -> Unit)?,
+    /** The columns' top edge in root pixels, for the scrim band under them. */
+    onBandTop: (Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = MonoThemeTokens.spacing
@@ -94,7 +98,7 @@ internal fun MovieDetailsHero(
             true
         }
         Row(
-            Modifier.align(Alignment.BottomStart).fillMaxWidth(),
+            Modifier.align(Alignment.BottomStart).fillMaxWidth().onPlaced { onBandTop(it.positionInRoot().y) },
             horizontalArrangement = Arrangement.spacedBy(spacing.xl),
             verticalAlignment = Alignment.Top,
         ) {

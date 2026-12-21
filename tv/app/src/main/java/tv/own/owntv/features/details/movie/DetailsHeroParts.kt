@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -26,6 +27,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -36,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.size.Precision
@@ -54,8 +58,14 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** The scrims' strength where text sits on the picture. `DetailsHeroScrimTest` holds them to 4.5:1. */
 internal object DetailsHeroScrim {
-    /** Where the bottom band (actions, overview, cast, badges) starts: the whole width under it is dark. */
+    /**
+     * Where the bottom band starts before the hero's columns are measured. Then it starts at their top
+     * (a little above it), wherever large fonts push them: the whole width under them is dark.
+     */
     const val BAND_TOP = 0.50f
+
+    /** How far above the columns' top the band reaches its full strength, as a fraction of the height. */
+    const val BAND_LEAD = 0.03f
     const val BAND = 0.90f
     const val BAND_DEEP = 0.97f
 
@@ -76,14 +86,23 @@ private val DARK_EDGE = Color(0xFF06070A)
  * the "More" overlay, which draw on this same picture instead of loading a second one.
  */
 @Composable
-internal fun DetailsBackdropLayer(backdropUrl: String?, dim: () -> Float, modifier: Modifier = Modifier) {
+internal fun DetailsBackdropLayer(
+    backdropUrl: String?,
+    dim: () -> Float,
+    bandTopInRoot: () -> Float,
+    modifier: Modifier = Modifier,
+) {
     val colors = MonoThemeTokens.colors
     val context = LocalContext.current
     var failed by remember(backdropUrl) { mutableStateOf(false) }
-    Box(modifier.fillMaxSize().background(colors.background)) {
+    var topInRoot by remember { mutableFloatStateOf(0f) }
+    Box(modifier.fillMaxSize().background(colors.background).onPlaced { topInRoot = it.positionInRoot().y }) {
         if (backdropUrl != null && !failed) {
             val request = remember(backdropUrl, context) {
-                ImageRequest.Builder(context).data(backdropUrl).crossfade(false).precision(Precision.EXACT).build()
+                ImageRequest.Builder(context).data(backdropUrl).crossfade(false).precision(Precision.EXACT)
+                    // Screen-sized pictures: only the one on screen is kept (spec §2, <= 2 decoded backdrops).
+                    .memoryCachePolicy(CachePolicy.DISABLED)
+                    .build()
             }
             AsyncImage(
                 model = request,
@@ -93,11 +112,15 @@ internal fun DetailsBackdropLayer(backdropUrl: String?, dim: () -> Float, modifi
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        Box(Modifier.fillMaxSize().detailsScrim(colors.background, dim))
+        Box(Modifier.fillMaxSize().detailsScrim(colors.background, dim) { bandTopInRoot() - topInRoot })
     }
 }
 
-private fun Modifier.detailsScrim(page: Color, dim: () -> Float): Modifier = drawWithCache {
+private fun Modifier.detailsScrim(page: Color, dim: () -> Float, bandTopPx: () -> Float): Modifier = drawWithCache {
+    // Read here, so the cache is rebuilt (a redraw, no relayout) when the columns move.
+    val measured = bandTopPx()
+    val t = (if (measured.isNaN()) DetailsHeroScrim.BAND_TOP else measured / size.height - DetailsHeroScrim.BAND_LEAD)
+        .coerceIn(0.25f, 0.85f)
     val edge = if (page.luminance() < 0.2f) DARK_EDGE else page
     val rtl = layoutDirection == LayoutDirection.Rtl
     val top = Brush.verticalGradient(0f to edge.copy(alpha = 0.55f), 0.22f to edge.copy(alpha = 0f))
@@ -109,10 +132,10 @@ private fun Modifier.detailsScrim(page: Color, dim: () -> Float): Modifier = dra
         endX = if (rtl) 0f else size.width,
     )
     val band = Brush.verticalGradient(
-        (DetailsHeroScrim.BAND_TOP - 0.20f) to edge.copy(alpha = 0f),
-        (DetailsHeroScrim.BAND_TOP - 0.08f) to edge.copy(alpha = 0.60f),
-        DetailsHeroScrim.BAND_TOP to page.copy(alpha = DetailsHeroScrim.BAND),
-        0.78f to page.copy(alpha = 0.95f),
+        (t - 0.20f) to edge.copy(alpha = 0f),
+        (t - 0.08f) to edge.copy(alpha = 0.60f),
+        t to page.copy(alpha = DetailsHeroScrim.BAND),
+        (t + (1f - t) / 2f) to page.copy(alpha = 0.95f),
         1f to page.copy(alpha = DetailsHeroScrim.BAND_DEEP),
     )
     onDrawBehind {

@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -34,6 +36,8 @@ import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.TrailerPlayerScreen
 import tv.own.owntv.ui.components.rememberInAppToast
+import tv.own.owntv.ui.components.restoreAfterDialogClose
+import tv.own.owntv.ui.components.mono.RestoreGiveUp
 import tv.own.owntv.ui.theme.ownTvTween
 
 /** Which overlay of the movie page is open; at most one at a time. */
@@ -52,6 +56,12 @@ internal class MovieDetailsPage(val focus: MovieDetailsFocus, val rows: LazyList
     var collapsed by mutableStateOf(false)
     var related by mutableStateOf<SimilarMovieItem?>(null)
     var returnFocus: FocusRequester? = null
+
+    /** The top of the hero's three columns, in root pixels: where the scrim's dark band must start. */
+    var bandTopInRoot by mutableFloatStateOf(Float.NaN)
+
+    /** Back from a Related title opened here: that card's movie id, until it has focus again. */
+    var pendingRelated by mutableStateOf<Long?>(null)
 
     fun open(which: MovieOverlay, from: FocusRequester) {
         returnFocus = from
@@ -101,18 +111,38 @@ internal fun MonoMovieDetailsScreen(
     val toast = rememberInAppToast()
     val scope = rememberCoroutineScope()
     val rows = rememberLazyListState()
-    val page = remember(movie.id) { MovieDetailsPage(MovieDetailsFocus(), rows, scope) }
+    // Not keyed: it outlives the pages of a Related stack (A -> B -> Back -> A), so A can restore its card.
+    val relatedOpened = remember { mutableStateMapOf<Long, Long>() }
+    val page = remember(movie.id) {
+        MovieDetailsPage(MovieDetailsFocus(), rows, scope).apply {
+            pendingRelated = relatedOpened[movie.id]
+            collapsed = pendingRelated != null
+        }
+    }
     MovieDetailsFocusEffects(movie, vm, page, restoreFocus, onRestored)
+    RestoreGiveUp(pending = page.pendingRelated != null) {
+        relatedOpened.remove(movie.id)
+        page.pendingRelated = null
+        page.toHero()
+    }
     val goFullscreen = { if (!ui.externalPlayerOn || isJellyfinCatalogItem(movie.streamUrl)) onFullscreen() }
     BackHandler(enabled = page.overlay == MovieOverlay.NONE) { if (page.collapsed) page.toHero() else onClose() }
     Box(modifier.fillMaxSize().onLayerFocus(onChildFocused)) {
-        MovieDetailsLayers(movie, vm, ui, page, toast, goFullscreen)
+        MovieDetailsLayers(movie, vm, ui, page, toast, goFullscreen) { related ->
+            relatedOpened[movie.id] = related.movie.id
+            vm.openMovie(related.movie, push = true)
+        }
         InAppToast(toast)
     }
     MovieDetailsOverlayHost(
         movie, vm, ui, page.overlay, toast,
         onSwitch = { page.overlay = it },
-        onStartOver = { page.overlay = MovieOverlay.NONE; vm.play(movie, 0L); goFullscreen() },
+        onStartOver = {
+            page.returnFocus = null
+            page.overlay = MovieOverlay.NONE
+            vm.play(movie, 0L)
+            goFullscreen()
+        },
         onSubtitlesChanged = { remaining -> removedSubs = removedSubs + (ui.subtitles - remaining.toSet()).map { it.cacheId } },
     )
 }
@@ -121,16 +151,19 @@ internal fun MonoMovieDetailsScreen(
 private fun MovieDetailsFocusEffects(movie: MovieEntity, vm: MovieViewModel, page: MovieDetailsPage, restoreFocus: Boolean, onRestored: () -> Unit) {
     LaunchedEffect(movie.id) { vm.onMovieFocused(movie) }
     LaunchedEffect(movie.id, restoreFocus) {
-        withFrameNanos { }
-        runCatching { page.focus.play.requestFocus() }
+        // Back from a Related title: its card takes focus when placed (the rows' restore), not Play.
+        if (page.pendingRelated == null) {
+            withFrameNanos { }
+            runCatching { page.focus.play.requestFocus() }
+        }
         if (restoreFocus) onRestored()
     }
-    // Focus goes back to what opened an overlay, once the overlay's window has let go of it.
+    // Focus goes back to what opened an overlay; the shared helper retries each frame while the
+    // overlay's window still holds focus (a slow TV drops the first requests).
     LaunchedEffect(page.overlay) {
         val target = page.returnFocus
         if (page.overlay != MovieOverlay.NONE || target == null) return@LaunchedEffect
-        repeat(2) { withFrameNanos { } }
-        if (!runCatching { target.requestFocus() }.getOrDefault(false)) page.toHero()
+        restoreAfterDialogClose(target)
         page.returnFocus = null
     }
 }
@@ -144,6 +177,7 @@ private fun MovieDetailsLayers(
     page: MovieDetailsPage,
     toast: InAppToastState,
     goFullscreen: () -> Unit,
+    onOpenRelated: (SimilarMovieItem) -> Unit,
 ) {
     val focus = page.focus
     val alreadyDownloaded = stringResource(R.string.content_already_downloaded)
@@ -156,6 +190,7 @@ private fun MovieDetailsLayers(
     DetailsBackdropLayer(
         ui.backdropUrl,
         dim = { maxOf(rowsAlpha * DetailsHeroScrim.COLLAPSED, moreDim * DetailsHeroScrim.OVERLAY) },
+        bandTopInRoot = { page.bandTopInRoot },
     )
     val heroActions = MovieHeroActions(
         onPlay = { vm.play(movie, if (ui.resumable) ui.positionMs else 0L); goFullscreen() },
@@ -168,6 +203,7 @@ private fun MovieDetailsLayers(
     MovieDetailsHero(
         ui, focus, heroActions,
         onDownToRows = if (hasRows) page::toRows else null,
+        onBandTop = { page.bandTopInRoot = it },
         modifier = Modifier.fadeLayer { heroAlpha }.enterOnlyWhen { !page.collapsed },
     )
     if (hasRows) {
@@ -177,11 +213,13 @@ private fun MovieDetailsLayers(
             listState = page.rows,
             focus = focus,
             actions = MovieRowActions(
-                onOpenRelated = { vm.openMovie(it.movie, push = true) },
+                onOpenRelated = onOpenRelated,
                 onRelatedFocused = { page.related = it },
                 onTrailer = { page.open(MovieOverlay.TRAILER, focus.rowTrailer) },
                 onUpFromFirstRow = page::toHero,
             ),
+            restoreRelated = page.pendingRelated,
+            onRelatedRestored = { page.pendingRelated = null },
             modifier = Modifier.fadeLayer { rowsAlpha }.enterOnlyWhen { page.collapsed },
         )
     }
