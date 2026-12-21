@@ -52,13 +52,14 @@ internal fun MonoFilterSortPanel(
     onDismiss: () -> Unit,
 ) {
     val focus = remember { FocusRequester() }
+    val topFocus = remember { FocusRequester() }
     MonoSidePanelHost(
         title = stringResource(R.string.browse_filter_sort),
         onBack = onDismiss,
         initialFocus = focus,
-        scrollToTopOnOpen = !fixedOrder,
+        topFocus = topFocus.takeUnless { fixedOrder },
     ) {
-        SortSection(series, sortMode, fixedOrder, focus.takeUnless { fixedOrder }, onPickSort)
+        SortSection(series, sortMode, fixedOrder, focus.takeUnless { fixedOrder }, topFocus, onPickSort)
         RatingSection(ratingFilter, focus.takeIf { fixedOrder }, onPickRating)
     }
 }
@@ -69,6 +70,7 @@ private fun SortSection(
     current: SortMode,
     fixedOrder: Boolean,
     focus: FocusRequester?,
+    topFocus: FocusRequester,
     onPick: (SortMode) -> Unit,
 ) {
     MonoSidePanelSection(
@@ -92,7 +94,11 @@ private fun SortSection(
             icon = choice.icon,
             checked = choice.mode == current,
             onClick = { onPick(choice.mode) },
-            modifier = if (choice.mode == current && focus != null) Modifier.focusRequester(focus) else Modifier,
+            modifier = when {
+                choice.mode == current && focus != null -> Modifier.focusRequester(focus)
+                choice === SortChoices.first() -> Modifier.focusRequester(topFocus)
+                else -> Modifier
+            },
         )
     }
 }
@@ -102,7 +108,7 @@ private fun RatingSection(current: RatingFilterOption, focus: FocusRequester?, o
     MonoSidePanelSection(
         text = stringResource(R.string.rating_filter_minimum_title),
         hint = stringResource(R.string.rating_filter_minimum_hint),
-        icon = { tint -> MonoRatingRing(null, tint) },
+        icon = { tint -> OwnTVIcon(OwnTVIcon.STAR, tint, Modifier.size(18.dp)) },
     )
     RatingFilterOption.entries.forEach { option ->
         // The score ring of the rating badge in the icon column: the threshold's own colour, empty for "All ratings".

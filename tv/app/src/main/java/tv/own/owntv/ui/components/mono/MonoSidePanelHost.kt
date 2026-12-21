@@ -37,8 +37,14 @@ fun MonoSidePanelHost(
     scrollable: Boolean = true,
     initialFocus: FocusRequester? = null,
     focusKey: Any? = Unit,
-    /** Scroll the content back to its top once the first focus has settled, so the first section label shows in full. */
-    scrollToTopOnOpen: Boolean = false,
+    /**
+     * The first row, for a panel that must open at its top (first section label and first row fully shown).
+     * Focusing a lower row makes the list scroll it into view, an animation that runs for many frames and
+     * would win over any scroll-to-top issued meanwhile. So the host lets that scroll settle: if the list
+     * did not move, the focus stays where it is; if it moved, the row was not fully visible, so the list
+     * goes back to the top and the focus to [topFocus].
+     */
+    topFocus: FocusRequester? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scrollState = rememberScrollState()
@@ -46,11 +52,14 @@ fun MonoSidePanelHost(
         if (initialFocus == null) return@LaunchedEffect
         withFrameNanos { }
         runCatching { initialFocus.requestFocus() }
-        if (scrollToTopOnOpen) {
-            // Focusing a row scrolls it into view; settle that, then show the top (label included).
-            withFrameNanos { }
-            withFrameNanos { }
-            scrollState.scrollTo(0)
+        if (topFocus != null) {
+            repeat(3) { withFrameNanos { } }
+            var frames = 0
+            while (scrollState.isScrollInProgress && frames++ < 60) withFrameNanos { }
+            if (scrollState.value > 0) {
+                scrollState.scrollTo(0)
+                runCatching { topFocus.requestFocus() }
+            }
         }
     }
     BackHandler { onBack() }
