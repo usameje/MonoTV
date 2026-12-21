@@ -185,6 +185,8 @@ One panel, same action order everywhere; only actions that apply are listed. Bac
 | Hero text fades out then in; backdrop crossfades | Netflix | — | Refactor guide, "TV home page" | Done (08c, 10) |
 | Returning from details or player restores row and card | Both | — | §1 | Done (08c, 10) |
 
+A skeleton mirrors the component it stands for, with the same radius token, size and place: card artwork `medium` (2:3 or 16:9 as the real row, same gap and padding), button placeholders `medium` at the real button's size, text lines and badges `small`. The hero skeleton follows `BackdropHero`'s state 1 part for part (title slot, rating chip, facts line, Play), so nothing moves when content arrives. Only progress tracks stay round.
+
 No shared-element zoom from card to details: page changes are a plain short fade, off when system animations are off.
 
 ## 6. Proposed ROADMAP rows (not yet in `ROADMAP.md`)

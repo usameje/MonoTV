@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -52,8 +53,8 @@ import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.mono.EmptyState
 import tv.own.owntv.ui.components.mono.ErrorState
-import tv.own.owntv.ui.components.mono.LandscapeSkeleton
-import tv.own.owntv.ui.components.mono.RowSkeleton
+import tv.own.owntv.ui.components.mono.ArtworkSkeleton
+import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.details.formatSeasonEpisodeBadge
 import tv.own.owntv.ui.shared.details.progressFraction
@@ -249,8 +250,14 @@ private fun SeriesEpisodesStripViewport(
             onJumpToIndex = onJumpEpisode,
         )
     when {
-        loading && visibleEpisodes.isEmpty() -> Box(areaModifier.padding(horizontal = horizontalPad, vertical = MonoThemeTokens.spacing.sm)) {
-            RowSkeleton(4) { LandscapeSkeleton() }
+        // The strip's own padding, gap and 16:9 cards (no caption), so nothing moves when they arrive.
+        loading && visibleEpisodes.isEmpty() -> Row(
+            areaModifier
+                .wrapContentWidth(Alignment.Start, unbounded = true)
+                .padding(start = horizontalPad, top = MonoThemeTokens.spacing.sm, bottom = MonoThemeTokens.spacing.md),
+            horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.lg),
+        ) {
+            repeat(6) { ArtworkSkeleton(CardSizes.landscapeWidth, CardSizes.landscapeHeight) }
         }
         visibleEpisodes.isEmpty() -> SeriesEpisodesEmptyOrError(episodesFailure, focusHandles, onRetry, areaModifier.padding(horizontal = horizontalPad))
         else -> SeriesEpisodesRow(

@@ -42,6 +42,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.ChannelSkeleton
 import tv.own.owntv.ui.components.mono.PillButton
+import tv.own.owntv.ui.components.mono.PosterSkeleton
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -375,19 +376,4 @@ private fun SearchRowSkeleton(
 }
 
 @Composable
-private fun SearchPosterSkeleton() {
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-    val shapes = MonoThemeTokens.shapes
-    Column(Modifier.width(CardSizes.homePosterWidth)) {
-        Box(
-            Modifier
-                .size(CardSizes.homePosterWidth, CardSizes.homePosterHeight)
-                .background(colors.surfaceVariant, shapes.medium),
-        )
-        Spacer(Modifier.height(spacing.md))
-        Box(Modifier.fillMaxWidth(0.8f).height(spacing.md).background(colors.surfaceVariant, shapes.circle))
-        Spacer(Modifier.height(spacing.xs))
-        Box(Modifier.fillMaxWidth(0.5f).height(spacing.md).background(colors.surfaceVariant, shapes.circle))
-    }
-}
+private fun SearchPosterSkeleton() = PosterSkeleton(width = CardSizes.homePosterWidth, height = CardSizes.homePosterHeight)

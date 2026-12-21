@@ -459,11 +459,11 @@ internal fun SearchPreviewSkeleton(modifier: Modifier = Modifier) {
         Column(Modifier.fillMaxWidth(0.6f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
             Box(Modifier.fillMaxWidth(0.7f).height(20.dp).background(colors.surfaceVariant, shapes.small))
             Spacer(Modifier.height(spacing.sm))
-            Box(Modifier.fillMaxWidth(0.45f).height(12.dp).background(colors.surfaceVariant, shapes.circle))
+            Box(Modifier.fillMaxWidth(0.45f).height(12.dp).background(colors.surfaceVariant, shapes.small))
             Spacer(Modifier.height(spacing.sm))
-            Box(Modifier.fillMaxWidth(0.95f).height(12.dp).background(colors.surfaceVariant, shapes.circle))
+            Box(Modifier.fillMaxWidth(0.95f).height(12.dp).background(colors.surfaceVariant, shapes.small))
             Spacer(Modifier.height(spacing.xs))
-            Box(Modifier.fillMaxWidth(0.72f).height(12.dp).background(colors.surfaceVariant, shapes.circle))
+            Box(Modifier.fillMaxWidth(0.72f).height(12.dp).background(colors.surfaceVariant, shapes.small))
         }
     }
 }
