@@ -1,6 +1,7 @@
 package tv.own.owntv.features.details.movie
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -86,8 +87,14 @@ internal fun MonoMovieDetailsScreen(
     BackHandler(enabled = overlay == MovieOverlay.NONE) { onClose() }
     val heroAlpha by animateFloatAsState(if (overlay == MovieOverlay.MORE) 0f else 1f, ownTvTween(DETAILS_FADE_MS))
     Box(modifier.fillMaxSize().onLayerFocus(onChildFocused)) {
-        DetailsBackdropLayer(ui.backdropUrl, dim = { 0f })
+        DetailsBackdropLayer(ui.backdropUrl, dim = { (1f - heroAlpha) * DetailsHeroScrim.OVERLAY })
         MovieDetailsHero(ui, focus, actions, hasRows = false, modifier = Modifier.fadeLayer { heroAlpha })
+        if (overlay == MovieOverlay.MORE) {
+            val fadeIn = remember { Animatable(0f) }
+            val spec = ownTvTween<Float>(DETAILS_FADE_MS)
+            LaunchedEffect(Unit) { fadeIn.animateTo(1f, spec) }
+            DetailsMoreOverlay(movieMoreContent(ui), onClose = { overlay = MovieOverlay.NONE }, Modifier.fadeLayer { fadeIn.value })
+        }
         InAppToast(toast)
     }
     MovieDetailsOverlayHost(
@@ -131,3 +138,23 @@ private fun MovieDetailsOverlayHost(
         MovieOverlay.MORE, MovieOverlay.NONE -> Unit
     }
 }
+
+/** The movie's "More" overlay content: everything the hero shortens, in full. */
+@Composable
+private fun movieMoreContent(ui: MovieDetailsUi) = DetailsMoreContent(
+    title = ui.title,
+    logoUrl = ui.logoUrl,
+    badges = ui.facts.badges,
+    overview = ui.facts.overview,
+    genres = ui.genres,
+    sections = ui.facts.sections,
+    factsLine = {
+        DetailsFactsLine(
+            genres = emptyList(),
+            rating = ui.rating,
+            ratingSource = ui.ratingSource,
+            runtime = ui.facts.runtimeSecs?.let { tv.own.owntv.features.shell.components.vodRuntime(it) },
+            year = ui.year,
+        )
+    },
+)
