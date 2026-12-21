@@ -135,7 +135,7 @@ class HeroLayoutTest {
                 val textTop = screen - grid.contentBottomBrowse - text
                 assertTrue("$at: the hub hero's gap under the bar", textTop >= heroBarHeight(lines) + spacing.heroBarGap.value - e)
                 assertTrue("$at: rows never above the hub's", grid.rowTopBrowse >= hub.rowTopBrowse - e)
-                assertEquals("$at: xxl from the text to the rows", grid.rowTopBrowse - spacing.xxl.value, screen - grid.contentBottomBrowse, e)
+                assertEquals("$at: the hub's row gap from the text to the rows", grid.rowTopBrowse - spacing.rowGap.value, screen - grid.contentBottomBrowse, e)
                 assertTrue("$at: the slot only shrinks", grid.titleSlot <= HERO_TITLE_SLOT.value + e)
                 if (grid.browseOverviewLines > 0) {
                     assertTrue("$at: one card row fits", grid.rowTopBrowse + below <= screen + e)
@@ -148,6 +148,7 @@ class HeroLayoutTest {
         val grid = heroLayoutUnderBar(screen, lines, below)
         assertEquals("default: the hub's 2-line overview", 2, grid.browseOverviewLines)
         assertTrue("default: one full card row", grid.rowTopBrowse + below <= screen)
+        assertEquals("default: the hub's full title slot", HERO_TITLE_SLOT.value, grid.titleSlot, e)
     }
 
     @OptIn(ExperimentalFoundationApi::class)

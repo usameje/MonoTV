@@ -213,7 +213,7 @@ internal fun rememberHeroLines(): HeroLines {
 /**
  * State 3 on a page whose top bar stays visible (the Level 2 grid): the hub's layout, with the title slot
  * [MonoSpacing.heroBarGap] under the bar (the hub hero's gap, so a logo never touches the tabs) and
- * [MonoSpacing.xxl] from the text block to the rows. When [below] (what the page puts under the text: the
+ * [MonoSpacing.rowGap] (the hub's gap before a row title) from the text block to the rows. When [below] (what the page puts under the text: the
  * heading, the toolbar, one focused card row) would not fit on the [screen], the hero gives way, never the
  * gaps: first the title slot shrinks to one text-title line (logos with it), then the overview gives up
  * lines (2, 1, none). The rows never start higher than the hub's.
@@ -222,7 +222,7 @@ internal fun heroLayoutUnderBar(screen: Float, lines: HeroLines, below: Float): 
     val base = heroLayout(screen, lines)
     val spacing = MonoSpacing()
     val textTop = heroBarHeight(lines) + spacing.heroBarGap.value
-    val toRows = spacing.xxl.value
+    val toRows = spacing.rowGap.value
     val fullSlot = heroTitleBlock()
     val compactSlot = min(fullSlot, lines.title * HERO_TITLE_SCALE)
     fun rowTop(slot: Float, overview: Int) = max(

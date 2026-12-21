@@ -104,8 +104,8 @@ private fun <T> SealedState(actions: MonoGridActions<T>, focus: MonoGridFocus) {
 @Composable
 private fun gridPadding(): PaddingValues {
     val spacing = MonoThemeTokens.spacing
-    // Room above for the focused card to grow into, as in a hub row; the row gap below the last row.
-    return PaddingValues(start = spacing.tvSafeHorizontal, end = spacing.tvSafeHorizontal, top = spacing.md, bottom = spacing.rowGap)
+    // xl from the pill row to the cards (room for the focused card to grow, too); the row gap below the last row.
+    return PaddingValues(start = spacing.tvSafeHorizontal, end = spacing.tvSafeHorizontal, top = spacing.xl, bottom = spacing.rowGap)
 }
 
 @Composable
@@ -265,7 +265,7 @@ private fun <T : Any> Modifier.channelPaging(ui: MonoGridUi<T>, cursor: GridCurs
     )
 }
 
-/** Up from the first row and Start from the first column go to the toolbar; Menu opens the options. */
+/** Up from the first row goes to the pill above; Start from the first column to the category pill; Menu opens the options. */
 private fun Modifier.cardKeys(
     index: Int,
     columns: Int,
@@ -274,10 +274,11 @@ private fun Modifier.cardKeys(
     onMenu: () -> Unit,
 ): Modifier = onPreviewKeyEvent { e ->
     if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-    val leaves = (e.key == Key.DirectionUp && index < columns) ||
-        (e.key.horizontalDirection(layoutDirection) == HorizontalDirection.START && index % columns == 0)
+    val up = e.key == Key.DirectionUp && index < columns
+    val start = e.key.horizontalDirection(layoutDirection) == HorizontalDirection.START && index % columns == 0
     when {
-        leaves -> { focus.toToolbar(); true }
+        up -> { focus.toPillAbove(index, columns); true }
+        start -> { focus.toToolbar(); true }
         e.key == Key.Menu -> { onMenu(); true }
         else -> false
     }

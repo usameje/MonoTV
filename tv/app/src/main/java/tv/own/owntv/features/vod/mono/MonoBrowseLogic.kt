@@ -1,5 +1,6 @@
 package tv.own.owntv.features.vod.mono
 
+import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -38,15 +39,16 @@ internal fun gridFit(available: Float, hubCard: Float, gap: Float): GridFit {
 }
 
 /**
- * What Level 2 puts under the hero text, in dp: the section title, [MonoSpacing.lg], the toolbar,
- * [MonoSpacing.md] (a hub row's title-to-cards gap), one row of [cardHeight] cards with the focused
- * one's growth under it, and [MonoSpacing.sm] to the screen's edge.
+ * What Level 2 puts under the hero text, in dp: the one pill row (as tall as its tallest pill, the
+ * category pill with its count badge: a meta line with [MonoSpacing.xs] above and below, in [MonoSpacing.sm]
+ * padding), [MonoSpacing.xl] to the cards, one row of [cardHeight] cards with the focused one's growth under
+ * it, and [MonoSpacing.sm] to the screen's edge.
  */
 internal fun gridBelowHeroDp(lines: HeroLines, cardHeight: Float): Float {
     val spacing = MonoSpacing()
-    val toolbar = lines.button + 2 * spacing.sm.value
+    val pills = max(lines.button, lines.meta + 2 * spacing.xs.value) + 2 * spacing.sm.value
     val card = cardHeight * (1 + (CardSizes.FOCUS_SCALE - 1) / 2)
-    return lines.heading + spacing.lg.value + toolbar + spacing.md.value + card + spacing.sm.value
+    return pills + spacing.xl.value + card + spacing.sm.value
 }
 
 /** The sort the grid runs with: a "See all" visit borrows one without saving it (the view model holds the borrowed one). */

@@ -10,16 +10,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
@@ -53,7 +54,6 @@ import tv.own.owntv.ui.components.mono.HERO_FOCUS_REST_MS
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.HeroMode
 import tv.own.owntv.ui.components.mono.RestoreGiveUp
-import tv.own.owntv.ui.components.mono.RowHeading
 import tv.own.owntv.ui.components.mono.heroBarHeight
 import tv.own.owntv.ui.components.mono.heroLayoutUnderBar
 import tv.own.owntv.ui.components.mono.rememberHeroLines
@@ -108,6 +108,20 @@ internal class MonoGridFocus {
     val search = FocusRequester()
     val firstItem = FocusRequester()
     val restore = FocusRequester()
+
+    /**
+     * Up from the first card row: the pill nearest above [column] of [columns]. The start half sits under
+     * the category pill, the last column under Search, the rest of the end half under Filter & sort.
+     */
+    fun toPillAbove(column: Int, columns: Int): Boolean {
+        val target = when {
+            columns > 1 && column == columns - 1 -> search
+            column >= columns / 2 && columns > 1 -> filterSort
+            else -> category
+        }
+        if (runCatching { target.requestFocus() }.getOrDefault(false)) return true
+        return toToolbar()
+    }
 
     fun toToolbar(): Boolean {
         if (runCatching { category.requestFocus() }.getOrDefault(false)) return true
@@ -178,10 +192,9 @@ internal fun <T : Any> MonoVodCategoryGridScreen(
                 .padding(top = contentTop.dp)
                 .onFocusChanged { contentFocused = it.hasFocus },
         ) {
-            MonoGridSectionTitle(ui.categoryLabel, ui.count)
-            Spacer(Modifier.height(spacing.lg))
+            // One row: the category pill is the page title, Filter & sort and Search at the end.
             MonoVodGridToolbar(ui, actions, focus, onUpToTopBar = monoBrowse.onFocusBar)
-            // The grid's own top padding is a hub row's title-to-cards gap (md).
+            // The grid's own top padding (xl) is the gap from the pills to the cards.
             MonoVodPosterGrid(ui, cards, actions, focus, fit, Modifier.weight(1f))
         }
     }
@@ -236,8 +249,12 @@ private fun <T : Any> GridFocusEffects(
     }
 }
 
-/** Compact horizontal Level 2 toolbar: `☰ [Category] ⌄` at the start, `Filter & sort` and `🔍` at the end. */
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * The grid's one header row. At the start, the category pill is the page title: `☰ [Category] [count] ⌄`
+ * (the name ellipsizes, the badge never does). At the end, `Filter & sort` and `Search`. All three share the
+ * tallest pill's height. Left/Right cross the empty space between the two groups; Up goes to the `TabBar`;
+ * Down enters the grid.
+ */
 @Composable
 private fun <T : Any> MonoVodGridToolbar(
     ui: MonoGridUi<T>,
@@ -245,10 +262,12 @@ private fun <T : Any> MonoVodGridToolbar(
     focus: MonoGridFocus,
     onUpToTopBar: () -> Unit,
 ) {
-    FlowRow(
+    val spacing = MonoThemeTokens.spacing
+    Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = MonoThemeTokens.spacing.tvSafeHorizontal)
+            .height(IntrinsicSize.Min)
+            .padding(horizontal = spacing.tvSafeHorizontal)
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (e.key) {
@@ -258,29 +277,41 @@ private fun <T : Any> MonoVodGridToolbar(
                 }
             }
             .focusGroup(),
-        horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
-        verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         MonoVodToolbarPill(
             label = ui.categoryLabel,
             icon = OwnTVIcon.LIST,
             trailingIcon = OwnTVIcon.CHEVRON_DOWN,
+            count = ui.count,
             onClick = actions.onOpenCategoryPicker,
             onLongClick = actions.onLongPressCategory,
-            modifier = Modifier.widthIn(max = 340.dp).focusRequester(focus.category),
+            // Measured after the end pills, so a long name gives way to them, never the other way round.
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .fillMaxHeight()
+                .focusRequester(focus.category)
+                .focusProperties { end = focus.filterSort },
         )
-        MonoVodToolbarPill(
-            label = filterSortLabel(ui.ratingFilter),
-            icon = OwnTVIcon.FILTER,
-            onClick = actions.onOpenFilterSort,
-            modifier = Modifier.focusRequester(focus.filterSort),
-        )
-        MonoVodToolbarPill(
-            label = stringResource(R.string.common_search),
-            icon = OwnTVIcon.SEARCH,
-            onClick = actions.onOpenSearch,
-            modifier = Modifier.focusRequester(focus.search),
-        )
+        Spacer(Modifier.width(spacing.lg))
+        Row(Modifier.fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+            MonoVodToolbarPill(
+                label = filterSortLabel(ui.ratingFilter),
+                icon = OwnTVIcon.FILTER,
+                onClick = actions.onOpenFilterSort,
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .focusRequester(focus.filterSort)
+                    .focusProperties { start = focus.category },
+            )
+            MonoVodToolbarPill(
+                label = stringResource(R.string.common_search),
+                icon = OwnTVIcon.SEARCH,
+                onClick = actions.onOpenSearch,
+                modifier = Modifier.fillMaxHeight().focusRequester(focus.search),
+            )
+        }
     }
 }
 
@@ -298,6 +329,8 @@ private fun MonoVodToolbarPill(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     trailingIcon: OwnTVIcon? = null,
+    /** The list's size in a `MonoCountBadge` after the label; it is never cut, the label ellipsizes first. */
+    count: Int? = null,
     onLongClick: (() -> Unit)? = null,
 ) {
     val colors = MonoThemeTokens.colors
@@ -324,20 +357,7 @@ private fun MonoVodToolbarPill(
             overflow = TextOverflow.Ellipsis,
             textDirection = TextDirection.Content,
         )
+        if (count != null) MonoCountBadge(count, focused)
         if (trailingIcon != null) OwnTVIcon(trailingIcon, fg, Modifier.size(13.dp))
     }
-}
-
-/**
- * The page's section title, styled as the hub's row titles ("Top rated"), with the list's size in the
- * count badge of the category chips next to it: `All series [18144]`. The row's direction orders them,
- * so the badge follows the title in RTL and LTR.
- */
-@Composable
-private fun MonoGridSectionTitle(title: String, count: Int?) {
-    RowHeading(
-        title = title,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = MonoThemeTokens.spacing.tvSafeHorizontal),
-        trailing = if (count == null) null else { { MonoCountBadge(count, focused = false) } },
-    )
 }
