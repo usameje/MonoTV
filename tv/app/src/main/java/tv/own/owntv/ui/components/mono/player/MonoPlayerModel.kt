@@ -37,6 +37,8 @@ data class MonoPlayerFeatures(
     val subtitles: Boolean = false,
     val audio: Boolean = false,
     val quality: Boolean = false,
+    /** "Trailer language": the trailer's keys in other languages (shown only when there are two or more). */
+    val language: Boolean = false,
     /** A last "Subtitle style" row in the Subtitles picker: the app's one stored subtitle look, applied live. */
     val subtitleStyle: Boolean = false,
 )
@@ -47,6 +49,7 @@ data class MonoPlayerTracks(
     val subtitles: MonoTrackChoice? = null,
     val audio: MonoTrackChoice? = null,
     val quality: MonoTrackChoice? = null,
+    val language: MonoTrackChoice? = null,
 )
 
 /** The host's answers to the controls. Subtitles pass null for Off. */
@@ -56,6 +59,7 @@ class MonoPlayerCallbacks(
     val onSubtitle: (String?) -> Unit = {},
     val onAudio: (String) -> Unit = {},
     val onQuality: (String) -> Unit = {},
+    val onLanguage: (String) -> Unit = {},
 )
 
 /** The tier a picture height is known by, named next to it in the Quality panel. */

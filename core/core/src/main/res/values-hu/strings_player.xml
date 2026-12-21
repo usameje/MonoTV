@@ -360,4 +360,5 @@
     <string name="audio_album">Album</string>
     <string name="audio_track">Dal</string>
     <string name="audio_file">Fájl</string>
+    <string name="player_tool_trailer_language">Előzetes nyelve</string>
 </resources>

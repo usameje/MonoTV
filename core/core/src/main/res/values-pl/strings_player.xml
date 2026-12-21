@@ -378,4 +378,5 @@
     <string name="audio_album">Album</string>
     <string name="audio_track">Utwór</string>
     <string name="audio_file">Plik</string>
+    <string name="player_tool_trailer_language">Język zwiastuna</string>
 </resources>

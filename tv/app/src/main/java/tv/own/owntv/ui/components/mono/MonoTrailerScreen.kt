@@ -39,6 +39,8 @@ import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 import androidx.media3.ui.PlayerView
 import java.util.Locale
 import tv.own.owntv.R
+import tv.own.owntv.core.home.mono.StoredTrailer
+import tv.own.owntv.core.home.mono.TrailerLanguages
 import tv.own.owntv.core.metadata.TrailerKeys
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.ToastKind
@@ -67,6 +69,9 @@ private data class TrailerChoice(val maxHeight: Int, val audioTrackId: String?, 
 /** The choice to go back to when the new one fails before it plays; [notify] is false for the start-up caption. */
 private data class TrailerFallback(val choice: TrailerChoice, val notify: Boolean)
 
+/** What played before a picked trailer language: its key, streams, choice and position. */
+private data class LanguageBack(val keyIndex: Int, val streams: TrailerStreams?, val choice: TrailerChoice, val positionMs: Long)
+
 /**
  * One trailer playback: which key of the stored value plays (it may hold several, best first, see
  * [TrailerKeys]), the streams NewPipeExtractor listed for it, and the viewer's quality, audio and caption.
@@ -74,14 +79,30 @@ private data class TrailerFallback(val choice: TrailerChoice, val notify: Boolea
  */
 @Stable
 private class TrailerSession(
-    val keys: List<String>,
+    /** The stored keys with their languages, best first ([TrailerLanguages]). */
+    val entries: List<StoredTrailer>,
     /** The highest picture this screen can show (1080, 1440 or 2160). */
     val ceiling: Int,
     private val prefs: TrailerCaptionPrefs,
     private val appLanguage: String,
 ) {
+    val keys: List<String> = entries.map { it.key }
+
+    /** What the Trailer language picker offers, best first; a key with no language is not offered. */
+    val languages: List<String> = TrailerLanguages.languages(entries)
+
     var keyIndex by mutableIntStateOf(0)
     var streams by mutableStateOf<TrailerStreams?>(null)
+
+    /** The language of the key playing; null when it has none. */
+    val language: String? get() = entries.getOrNull(keyIndex)?.language
+
+    /** Set while a picked language has not played yet: where to go back to if it fails. */
+    private var languageBack: LanguageBack? = null
+
+    /** Bumped each time a picked language failed and the trailer before it came back (the screen says so). */
+    var languageFailures by mutableIntStateOf(0)
+        private set
     var maxHeight by mutableIntStateOf(TRAILER_DEFAULT_MAX_HEIGHT)
     var audioTrackId by mutableStateOf<String?>(null)
     var caption by mutableStateOf<CaptionCandidate?>(null)
@@ -118,9 +139,41 @@ private class TrailerSession(
         if (chosen != caption) change(positionMs) { caption = chosen }
     }
 
+    /** Plays [lang]'s best key from its start; if it does not play, [restoreLanguage] brings back what played. */
+    fun chooseLanguage(lang: String, positionMs: Long) {
+        val target = entries.indexOfFirst { it.language == lang }
+        if (target < 0 || lang == language) return
+        languageBack = LanguageBack(keyIndex, streams, current(), positionMs)
+        fallback = null
+        keyIndex = target
+        startAtMs = 0L
+        streams = null
+    }
+
+    /** The picked language failed: back to the key, streams, choice and position before it. False when none was picked. */
+    private fun restoreLanguage(): Boolean {
+        val back = languageBack ?: return false
+        languageBack = null
+        keys.getOrNull(keyIndex)?.let {
+            Log.w(TRAILER_LOG_TAG, "trailer key $it (picked language) failed; back to the one before")
+            YouTubeStreamResolver.evict(it)
+        }
+        keyIndex = back.keyIndex
+        streams = back.streams
+        maxHeight = back.choice.maxHeight
+        audioTrackId = back.choice.audioTrackId
+        caption = back.choice.caption
+        startAtMs = back.positionMs
+        fallback = null
+        attempt++
+        languageFailures++
+        return true
+    }
+
     /** The chosen picture plays: nothing to fall back to any more. */
     fun onReady() {
         fallback = null
+        languageBack = null
     }
 
     /**
@@ -128,7 +181,10 @@ private class TrailerSession(
      * (with what it went back to); any other failure skips to the next key as before (null).
      */
     fun onSourceError(positionMs: Long): Pair<TrailerChoice, TrailerFallback>? {
-        val back = fallback ?: run { skipKey(); return null }
+        val back = fallback ?: run {
+            if (!restoreLanguage()) skipKey()
+            return null
+        }
         val failed = current()
         fallback = null
         startAtMs = positionMs
@@ -144,17 +200,23 @@ private class TrailerSession(
         while (keyIndex <= keys.lastIndex) {
             val found = YouTubeStreamResolver.streams(keys[keyIndex])
             if (found != null && selectTrailerForHeight(found, maxHeight, ceiling = ceiling) != null) {
-                audioTrackId = defaultAudioTrackId(found)
-                caption = pickCaption(found.captions, prefs.read(), appLanguage)
-                // A caption that will not load must not cost the trailer: it falls back to none, quietly.
-                if (caption != null) fallback = TrailerFallback(current().copy(caption = null), notify = false)
-                streams = found
+                use(found)
                 return true
             }
             if (found != null) Log.w(TRAILER_LOG_TAG, "trailer key ${keys[keyIndex]}: no playable stream")
+            // A picked language tries its best key only, then goes back to what played before.
+            if (restoreLanguage()) return true
             keyIndex++
         }
         return false
+    }
+
+    private fun use(found: TrailerStreams) {
+        audioTrackId = defaultAudioTrackId(found)
+        caption = pickCaption(found.captions, prefs.read(), appLanguage)
+        // A caption that will not load must not cost the trailer: it falls back to none, quietly.
+        if (caption != null) fallback = TrailerFallback(current().copy(caption = null), notify = false)
+        streams = found
     }
 
     /** The playing key failed: drop its cached streams and go on with the next key from its start. */
@@ -186,7 +248,7 @@ fun MonoTrailerScreen(videoKey: String, title: String?, onFailed: () -> Unit, on
     val appLocale = res.configuration.locales[0]
     val session = remember(videoKey) {
         TrailerSession(
-            keys = TrailerKeys.split(videoKey).ifEmpty { listOf(videoKey) },
+            entries = TrailerLanguages.parse(videoKey).ifEmpty { listOf(StoredTrailer(videoKey, null, tagged = false)) },
             ceiling = displayCeiling(context),
             prefs = TrailerCaptionPrefs(context),
             appLanguage = appLocale.language,
@@ -203,8 +265,11 @@ fun MonoTrailerScreen(videoKey: String, title: String?, onFailed: () -> Unit, on
     val toast = rememberInAppToast()
 
     TrailerSources(session, player) { latestFailed() }
+    LaunchedEffect(session.languageFailures) {
+        if (session.languageFailures > 0) toast.show(res.getString(R.string.trailer_choice_fallback), kind = ToastKind.ERROR)
+    }
     val qualities = session.streams?.let { offeredQualities(trailerQualities(it, session.ceiling)) }.orEmpty()
-    val tracks = remember(session.streams, session.maxHeight, session.audioTrackId, session.caption, qualities, res, appLocale) {
+    val tracks = remember(session.streams, session.maxHeight, session.audioTrackId, session.caption, session.keyIndex, qualities, res, appLocale) {
         trailerTracks(session, qualities, res, appLocale)
     }
     BindTrailerPlayer(
@@ -275,7 +340,7 @@ private fun TrailerSources(session: TrailerSession, player: ExoPlayer, onNoKey: 
 }
 
 /** The trailer's buttons: Start over, Subtitles (with Subtitle style), Audio and Quality (each only when there is a choice). */
-private val TRAILER_FEATURES = MonoPlayerFeatures(startOver = true, subtitles = true, audio = true, quality = true, subtitleStyle = true)
+private val TRAILER_FEATURES = MonoPlayerFeatures(startOver = true, subtitles = true, audio = true, quality = true, language = true, subtitleStyle = true)
 
 /** The lowest picture the Quality panel offers. */
 internal const val TRAILER_MIN_OFFERED_HEIGHT = 480
@@ -291,6 +356,7 @@ private fun trailerCallbacks(session: TrailerSession, player: ExoPlayer): MonoPl
         onSubtitle = { id -> session.chooseCaption(session.streams?.captions?.firstOrNull { captionId(it) == id }, position()) },
         onAudio = { id -> session.chooseAudio(id, position()) },
         onQuality = { id -> id.toIntOrNull()?.let { session.chooseQuality(it, position()) } },
+        onLanguage = { lang -> session.chooseLanguage(lang, position()) },
     )
 }
 
@@ -320,10 +386,13 @@ private fun trailerTracks(session: TrailerSession, qualities: List<Int>, res: Re
     val quality = qualities.map { h ->
         MonoTrackOption(h.toString(), res.getString(R.string.settings_video_quality_lines, h).westernDigits(), res.getString(videoTier(h).labelRes()))
     }
+    // The trailer's own languages (spec: only offered when the keys cover two or more).
+    val languages = session.languages.map { MonoTrackOption(it, languageName(it, appLocale) ?: it) }
     return MonoPlayerTracks(
         subtitles = MonoTrackChoice(captions, session.caption?.let(::captionId)),
         audio = MonoTrackChoice(audio, session.audioTrackId),
         quality = MonoTrackChoice(quality, playingHeight(qualities, session.maxHeight)?.toString()),
+        language = MonoTrackChoice(languages, session.language),
     )
 }
 

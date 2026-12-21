@@ -351,4 +351,5 @@
     <string name="audio_album">专辑</string>
     <string name="audio_track">曲目</string>
     <string name="audio_file">文件</string>
+    <string name="player_tool_trailer_language">预告片语言</string>
 </resources>

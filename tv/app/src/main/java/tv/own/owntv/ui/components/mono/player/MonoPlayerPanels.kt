@@ -73,11 +73,13 @@ internal fun PlayerTrackPanel(
         PlayerPanel.SUBTITLES -> tracks.subtitles
         PlayerPanel.AUDIO -> tracks.audio
         PlayerPanel.QUALITY -> tracks.quality
+        PlayerPanel.LANGUAGE -> tracks.language
         PlayerPanel.SUBTITLE_STYLE -> null
     } ?: return
     val title = when (panel) {
         PlayerPanel.AUDIO -> R.string.player_tool_audio
         PlayerPanel.QUALITY -> R.string.player_tool_quality
+        PlayerPanel.LANGUAGE -> R.string.player_tool_trailer_language
         else -> R.string.player_tool_subtitles
     }
     val pick: (String?) -> Unit = { id ->
@@ -85,6 +87,7 @@ internal fun PlayerTrackPanel(
             PlayerPanel.SUBTITLES -> callbacks.onSubtitle(id)
             PlayerPanel.AUDIO -> id?.let(callbacks.onAudio)
             PlayerPanel.QUALITY -> id?.let(callbacks.onQuality)
+            PlayerPanel.LANGUAGE -> id?.let(callbacks.onLanguage)
             PlayerPanel.SUBTITLE_STYLE -> Unit
         }
         onClosed()

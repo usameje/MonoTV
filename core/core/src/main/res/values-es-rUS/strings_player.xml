@@ -369,4 +369,5 @@
     <string name="audio_album">Álbum</string>
     <string name="audio_track">Pista</string>
     <string name="audio_file">Archivo</string>
+    <string name="player_tool_trailer_language">Idioma del tráiler</string>
 </resources>

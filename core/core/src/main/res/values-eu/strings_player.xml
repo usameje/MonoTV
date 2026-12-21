@@ -360,4 +360,5 @@
     <string name="audio_album">Albuma</string>
     <string name="audio_track">Pista</string>
     <string name="audio_file">Fitxategia</string>
+    <string name="player_tool_trailer_language">Trailerraren hizkuntza</string>
 </resources>

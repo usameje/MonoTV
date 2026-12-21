@@ -685,4 +685,5 @@
     <string name="audio_track">Track</string>
     <!-- Translators: Path field in the music player. -->
     <string name="audio_file">File</string>
+    <string name="player_tool_trailer_language">Trailer language</string>
 </resources>

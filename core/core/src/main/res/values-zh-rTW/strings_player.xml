@@ -351,4 +351,5 @@
     <string name="audio_album">專輯</string>
     <string name="audio_track">曲目</string>
     <string name="audio_file">檔案</string>
+    <string name="player_tool_trailer_language">預告片語言</string>
 </resources>

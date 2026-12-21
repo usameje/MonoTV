@@ -270,7 +270,8 @@ private fun MovieDetailsOverlayHost(
             onSubsChanged = onSubtitlesChanged,
             onClosePopup = { closeMenu -> onSwitch(if (closeMenu) MovieOverlay.NONE else MovieOverlay.OPTIONS) },
         )
-        MovieOverlay.TRAILER -> ui.trailerKey?.let { key ->
+        // The keys it opened with: a background refresh of old keys must not restart a playing trailer.
+        MovieOverlay.TRAILER -> remember { ui.trailerKey }?.let { key ->
             val cantPlay = stringResource(R.string.player_trailer_blocked_title)
             MonoTrailerScreen(videoKey = key, title = ui.title, onFailed = { toast.show(cantPlay, kind = ToastKind.ERROR); close() }, onExit = close)
         } ?: LaunchedEffect(Unit) { close() }

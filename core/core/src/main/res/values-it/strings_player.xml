@@ -369,4 +369,5 @@
     <string name="audio_album">Album</string>
     <string name="audio_track">Brano</string>
     <string name="audio_file">File</string>
+    <string name="player_tool_trailer_language">Lingua del trailer</string>
 </resources>

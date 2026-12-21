@@ -360,4 +360,5 @@
     <string name="audio_album">ئەلبوم</string>
     <string name="audio_track">تراک</string>
     <string name="audio_file">فایل</string>
+    <string name="player_tool_trailer_language">زمانی ترەیلەر</string>
 </resources>

@@ -1223,6 +1223,7 @@
 1	empty	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTextInputPanel.kt	\0
 1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoToast.kt	monoToast
 1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	MonoTrailer
+1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	trailer key $it (picked language) failed; back to the one before
 1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	trailer key $it failed to play (${keyIndex + 1} of ${keys.size})
 1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	trailer key ${keys[keyIndex]}: no playable stream
 1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	trailer playback failed: ${error.errorCodeName}: ${error.cause?.javaClass?.simpleName}

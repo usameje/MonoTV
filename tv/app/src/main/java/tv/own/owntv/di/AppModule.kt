@@ -147,6 +147,7 @@ val appModule = module {
             subtitleController = get(),
             skip = get(),
             jellyfinProgress = get(),
+            detailsEnricher = get(),
         )
     }
     viewModelOf(::SportsViewModel)

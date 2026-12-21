@@ -351,4 +351,5 @@
     <string name="audio_album">앨범</string>
     <string name="audio_track">트랙</string>
     <string name="audio_file">파일</string>
+    <string name="player_tool_trailer_language">예고편 언어</string>
 </resources>

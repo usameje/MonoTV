@@ -507,6 +507,29 @@ class MetadataRepository(
     }
 
     /**
+     * [row]'s trailer keys were cached before their languages were stored: fetch its details once more so
+     * they come back tagged. When TMDB now lists no trailer the old keys stay, marked as having no known
+     * language, so the title is never asked again; when the fetch fails nothing is written and null is
+     * returned. Callers make sure this runs once per title (see `MonoDetailsEnricher`).
+     */
+    suspend fun refreshLegacyTrailers(row: MetadataCacheEntity): MetadataCacheEntity? {
+        if (!tv.own.owntv.core.home.mono.TrailerLanguages.isLegacy(row.trailerKey)) return null
+        val lang = currentLang()
+        val fresh = when (row.type) {
+            TYPE_MOVIE -> fetchAndCache(row.tmdbId, lang, force = true)
+            TYPE_TV -> fetchAndCacheTv(row.tmdbId, lang, fallback = null, force = true)
+            else -> null
+        } ?: return null
+        if (fresh.trailerKey != null) {
+            // Still untagged: the fetch failed and the cached row came back unchanged.
+            return fresh.takeUnless { tv.own.owntv.core.home.mono.TrailerLanguages.isLegacy(it.trailerKey) }
+        }
+        val kept = fresh.copy(trailerKey = tv.own.owntv.core.home.mono.TrailerLanguages.markUntaggedAsNoLanguage(row.trailerKey))
+        dao.upsertCache(kept)
+        return kept
+    }
+
+    /**
      * Resolve per-episode TMDB metadata (still, plot, air date, rating). First resolves the show
      * (cached) to get its TMDB id, then makes sure the whole season is cached. Returns null when
      * enrichment is off, the show has no match, or that episode isn't on TMDB.

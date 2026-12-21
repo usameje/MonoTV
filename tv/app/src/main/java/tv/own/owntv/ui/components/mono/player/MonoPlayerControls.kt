@@ -62,7 +62,7 @@ private val TOOL_BUTTON = 48.dp
 private val ICON = 24.dp
 
 /** The pickers the controls open, each a [MonoSidePanel][tv.own.owntv.ui.components.mono.MonoSidePanelHost]. */
-internal enum class PlayerPanel { SUBTITLES, AUDIO, QUALITY, SUBTITLE_STYLE }
+internal enum class PlayerPanel { SUBTITLES, AUDIO, QUALITY, LANGUAGE, SUBTITLE_STYLE }
 
 /**
  * The app's one set of player controls, for any engine ([MonoPlayback]) and any title: an optional eyebrow
@@ -165,11 +165,13 @@ internal class PlayerFocus {
     val subtitles = FocusRequester()
     val audio = FocusRequester()
     val quality = FocusRequester()
+    val language = FocusRequester()
 
     fun of(panel: PlayerPanel): FocusRequester = when (panel) {
         PlayerPanel.SUBTITLES, PlayerPanel.SUBTITLE_STYLE -> subtitles
         PlayerPanel.AUDIO -> audio
         PlayerPanel.QUALITY -> quality
+        PlayerPanel.LANGUAGE -> language
     }
 }
 
@@ -178,6 +180,7 @@ internal fun MonoPlayerFeatures.shows(panel: PlayerPanel, tracks: MonoPlayerTrac
     PlayerPanel.SUBTITLES -> subtitles && !tracks.subtitles?.options.isNullOrEmpty()
     PlayerPanel.AUDIO -> audio && (tracks.audio?.options?.size ?: 0) > 1
     PlayerPanel.QUALITY -> quality && (tracks.quality?.options?.size ?: 0) > 1
+    PlayerPanel.LANGUAGE -> language && (tracks.language?.options?.size ?: 0) > 1
     PlayerPanel.SUBTITLE_STYLE -> subtitleStyle
 }
 
@@ -210,6 +213,9 @@ private fun PlayerButtonRow(
         }
         if (features.shows(PlayerPanel.QUALITY, tracks)) {
             PlayerButton(OwnTVIcon.QUALITY, stringResource(R.string.player_tool_quality), onClick = { onOpen(PlayerPanel.QUALITY) }, modifier = Modifier.focusRequester(focus.quality))
+        }
+        if (features.shows(PlayerPanel.LANGUAGE, tracks)) {
+            PlayerButton(OwnTVIcon.LANGUAGE, stringResource(R.string.player_tool_trailer_language), onClick = { onOpen(PlayerPanel.LANGUAGE) }, modifier = Modifier.focusRequester(focus.language))
         }
     }
 }

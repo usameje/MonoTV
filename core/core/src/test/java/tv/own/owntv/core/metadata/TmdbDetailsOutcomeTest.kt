@@ -113,9 +113,11 @@ class TmdbDetailsOutcomeTest {
             ),
         ).toString()
 
+        // The original language was not known, so the one follow-up brings its videos and logo together.
+        val followUp = "include_video_language=tr"
         // 1. Logo fallback succeeds on direct ID (originalLanguage hint was null).
         val okOutcome = TmdbProvider.fetchDetailsOutcome(endpoint("en-US"), MetadataType.MOVIE, 1584720, null) { _, url, _ ->
-            if (url.contains("/images")) TmdbProvider.FetchResult.Ok(imagesJson)
+            if (url.contains(followUp)) TmdbProvider.FetchResult.Ok(JSONObject().put("images", JSONObject(imagesJson)).toString())
             else TmdbProvider.FetchResult.Ok(primaryJson)
         }
         assertTrue(okOutcome is DetailsOutcome.Found)
@@ -123,7 +125,7 @@ class TmdbDetailsOutcomeTest {
 
         // 2. Secondary /images transport failure does NOT downgrade Found to TransportFailure.
         val logoFailOutcome = TmdbProvider.fetchDetailsOutcome(endpoint("en-US"), MetadataType.MOVIE, 1584720, null) { _, url, _ ->
-            if (url.contains("/images")) TmdbProvider.FetchResult.TransportFailure
+            if (url.contains(followUp)) TmdbProvider.FetchResult.TransportFailure
             else TmdbProvider.FetchResult.Ok(primaryJson)
         }
         assertTrue(logoFailOutcome is DetailsOutcome.Found)
@@ -133,13 +135,40 @@ class TmdbDetailsOutcomeTest {
         var cancelled = false
         try {
             TmdbProvider.fetchDetailsOutcome(endpoint("en-US"), MetadataType.MOVIE, 1584720, null) { _, url, _ ->
-                if (url.contains("/images")) throw CancellationException("cancelled")
+                if (url.contains(followUp)) throw CancellationException("cancelled")
                 else TmdbProvider.FetchResult.Ok(primaryJson)
             }
         } catch (_: CancellationException) {
             cancelled = true
         }
         assertTrue(cancelled)
+    }
+
+    @Test
+    fun fetchDetailsOutcome_unknownForeignOriginalAddsItsTrailersInOneFollowUp() = runTest {
+        fun video(key: String, lang: Any?, type: String = "Trailer") = JSONObject()
+            .put("site", "YouTube").put("key", key).put("type", type).put("official", true).put("iso_639_1", lang)
+        val primary = JSONObject().put("id", 7).put("title", "T").put("original_language", "ko")
+            .put("videos", JSONObject().put("results", JSONArray().put(video("enKey", "en")).put(video("arKey", "ar")).put(video("noLang", JSONObject.NULL))))
+            .toString()
+        val extra = JSONObject().put("videos", JSONObject().put("results", JSONArray().put(video("koKey", "ko")))).toString()
+        val urls = ArrayList<String>()
+        val found = TmdbProvider.fetchDetailsOutcome(endpoint("ar"), MetadataType.MOVIE, 7, null) { _, url, _ ->
+            urls += url
+            TmdbProvider.FetchResult.Ok(if (urls.size == 1) primary else extra)
+        } as DetailsOutcome.Found
+        assertEquals(2, urls.size)
+        assertTrue(urls[1].contains("append_to_response=videos,images&include_video_language=ko&include_image_language=ko"))
+        assertEquals("arKey|ar,koKey|ko,enKey|en,noLang|", found.details.trailerKey)
+
+        // Known original language: it was in the first request, so there is no follow-up.
+        urls.clear()
+        TmdbProvider.fetchDetailsOutcome(endpoint("ar"), MetadataType.MOVIE, 7, "ko") { _, url, _ ->
+            urls += url
+            TmdbProvider.FetchResult.Ok(primary)
+        }
+        assertEquals(1, urls.size)
+        assertTrue(urls[0].contains("include_video_language=ar,ko,en,null"))
     }
 
     @Test

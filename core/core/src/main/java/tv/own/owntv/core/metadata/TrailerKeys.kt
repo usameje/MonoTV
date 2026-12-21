@@ -12,8 +12,12 @@ object TrailerKeys {
     fun join(keys: List<String>): String? =
         keys.map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(MAX).takeIf { it.isNotEmpty() }?.joinToString(",")
 
+    /**
+     * The bare keys in stored order. An entry may carry its language (`key|lang`, `key|`, see
+     * [tv.own.owntv.core.home.mono.TrailerLanguages]); the tag is dropped here, so every reader gets keys only.
+     */
     fun split(stored: String?): List<String> =
-        stored?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+        stored?.split(',')?.map { it.substringBefore('|').trim() }?.filter { it.isNotEmpty() }?.distinct().orEmpty()
 
     /** Language order inside a trailer type: the app's language first, then English, then any other. */
     fun languageRank(videoLang: String?, preferredLang: String): Int = when {

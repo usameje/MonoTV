@@ -351,4 +351,5 @@
     <string name="audio_album">アルバム</string>
     <string name="audio_track">曲</string>
     <string name="audio_file">ファイル</string>
+    <string name="player_tool_trailer_language">予告編の言語</string>
 </resources>

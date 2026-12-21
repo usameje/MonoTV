@@ -123,6 +123,8 @@ class MovieViewModel(
     private val skip: tv.own.owntv.player.SkipSegmentController,
     /** A Jellyfin film's resume point and watched state, fetched fresh when the film is selected. */
     private val jellyfinProgress: tv.own.owntv.core.jellyfin.JellyfinProgress,
+    /** Background work a Details page starts when it opens (old trailer keys, the film's real size). */
+    private val detailsEnricher: tv.own.owntv.core.home.mono.MonoDetailsEnricher,
 ) : ViewModel() {
 
     /** The categories' search text, held here so it survives the player (see LiveViewModel). */
@@ -678,6 +680,23 @@ class MovieViewModel(
         _openedMovie.value = movie
         _selectedMovie.value = movie
         if (!resolvedMeta.containsKey(movie.id)) _metaRefreshTick.value++
+        enrichOpenedMovie(movie)
+    }
+
+    /**
+     * Details opened: in the background, a film whose trailer keys were cached without languages is
+     * fetched once more; the open page then shows the new row (and its Trailer language choice).
+     */
+    private fun enrichOpenedMovie(movie: MovieEntity) {
+        viewModelScope.launch {
+            // The page resolves its own metadata; wait for that row rather than asking TMDB a second time.
+            val row = resolvedMeta[movie.id] ?: kotlinx.coroutines.withTimeoutOrNull(META_WAIT_MS) {
+                selectedMovieMeta.first { it?.movieId == movie.id }?.cache
+            }
+            val fresh = detailsEnricher.refreshLegacyTrailers(row) ?: return@launch
+            resolvedMeta[movie.id] = fresh
+            _metaRefreshTick.value++
+        }
     }
 
     fun openMovieById(movieId: Long) {
@@ -1285,6 +1304,8 @@ class MovieViewModel(
     private companion object {
         /** How long the restore waits for the remembered folder to reach a new rail. */
         const val RESTORE_WAIT_MS = 5_000L
+        /** How long an opened Details page's background work waits for the page's metadata row. */
+        const val META_WAIT_MS = 30_000L
         const val TAG = "OwnTVHome"
         val defaultRail = listOf(
             LiveRailItem(LiveKey.Favorites, icon = OwnTVIcon.FAVORITE),

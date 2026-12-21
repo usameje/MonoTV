@@ -279,12 +279,12 @@ class TmdbProviderTest {
     }
 
     @Test
-    fun detailsUrl_includesOriginalLanguageInImageLanguageOnlyAndDeduplicates() {
+    fun detailsUrl_includesOriginalLanguageInImageAndVideoLanguagesAndDeduplicates() {
         assertEquals(
             "https://worker.example/3/movie/101" +
                 "?append_to_response=credits,external_ids,videos,images,release_dates,translations" +
                 "&include_image_language=ar,en,tr,null" +
-                "&include_video_language=ar,en,null" +
+                "&include_video_language=ar,tr,en,null" +
                 "&language=ar",
             TmdbProvider.buildDetailsUrl(
                 baseUrl = "https://worker.example/",
@@ -300,7 +300,7 @@ class TmdbProviderTest {
             "https://worker.example/3/movie/101" +
                 "?append_to_response=credits,external_ids,videos,images,release_dates" +
                 "&include_image_language=en,tr,null" +
-                "&include_video_language=en,null" +
+                "&include_video_language=en,tr,null" +
                 "&language=en-US",
             TmdbProvider.buildDetailsUrl(
                 baseUrl = "https://worker.example",
@@ -316,7 +316,7 @@ class TmdbProviderTest {
             "https://worker.example/3/tv/202" +
                 "?append_to_response=credits,external_ids,videos,images,content_ratings" +
                 "&include_image_language=en,ko,null" +
-                "&include_video_language=en,null",
+                "&include_video_language=ko,en,null",
             TmdbProvider.buildDetailsUrl(
                 baseUrl = "https://worker.example",
                 apiKey = null,

@@ -360,4 +360,5 @@
     <string name="audio_album">एल्बम</string>
     <string name="audio_track">ट्रैक</string>
     <string name="audio_file">फ़ाइल</string>
+    <string name="player_tool_trailer_language">ट्रेलर की भाषा</string>
 </resources>

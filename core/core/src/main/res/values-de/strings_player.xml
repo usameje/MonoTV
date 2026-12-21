@@ -360,4 +360,5 @@
     <string name="audio_album">Album</string>
     <string name="audio_track">Titel</string>
     <string name="audio_file">Datei</string>
+    <string name="player_tool_trailer_language">Trailersprache</string>
 </resources>
