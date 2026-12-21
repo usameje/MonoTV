@@ -32,9 +32,12 @@ import tv.own.owntv.core.jellyfin.isJellyfinCatalogItem
 import tv.own.owntv.features.details.MovieDeleteSubtitlesOverlay
 import tv.own.owntv.features.details.MovieTmdbOverrideDialog
 import tv.own.owntv.features.movies.MovieViewModel
-import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.mono.MonoTrailerScreen
+import tv.own.owntv.ui.components.ToastKind
+import tv.own.owntv.ui.components.mono.MonoToast
+import tv.own.owntv.ui.components.mono.rememberFocusedBounds
+import tv.own.owntv.ui.components.mono.trackFocusedBounds
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.components.restoreAfterDialogClose
 import tv.own.owntv.ui.components.mono.RestoreGiveUp
@@ -109,6 +112,7 @@ internal fun MonoMovieDetailsScreen(
     var removedSubs by remember(movie.id) { mutableStateOf(emptySet<Long>()) }
     val ui = rememberMovieDetailsUi(movie, vm, removedSubs)
     val toast = rememberInAppToast()
+    val focused = rememberFocusedBounds()
     val scope = rememberCoroutineScope()
     val rows = rememberLazyListState()
     // Not keyed: it outlives the pages of a Related stack (A -> B -> Back -> A), so A can restore its card.
@@ -127,12 +131,12 @@ internal fun MonoMovieDetailsScreen(
     }
     val goFullscreen = { if (!ui.externalPlayerOn || isJellyfinCatalogItem(movie.streamUrl)) onFullscreen() }
     BackHandler(enabled = page.overlay == MovieOverlay.NONE) { if (page.collapsed) page.toHero() else onClose() }
-    Box(modifier.fillMaxSize().onLayerFocus(onChildFocused)) {
+    Box(modifier.fillMaxSize().onLayerFocus(onChildFocused).trackFocusedBounds(focused)) {
         MovieDetailsLayers(movie, vm, ui, page, toast, goFullscreen) { related ->
             relatedOpened[movie.id] = related.movie.id
             vm.openMovie(related.movie, push = true)
         }
-        InAppToast(toast)
+        MonoToast(toast, avoid = focused)
     }
     MovieDetailsOverlayHost(
         movie, vm, ui, page.overlay, toast,
@@ -268,7 +272,7 @@ private fun MovieDetailsOverlayHost(
         )
         MovieOverlay.TRAILER -> ui.trailerKey?.let { key ->
             val cantPlay = stringResource(R.string.player_trailer_blocked_title)
-            MonoTrailerScreen(videoKey = key, title = ui.title, onFailed = { toast.show(cantPlay); close() }, onExit = close)
+            MonoTrailerScreen(videoKey = key, title = ui.title, onFailed = { toast.show(cantPlay, kind = ToastKind.ERROR); close() }, onExit = close)
         } ?: LaunchedEffect(Unit) { close() }
         MovieOverlay.MORE, MovieOverlay.NONE -> Unit
     }

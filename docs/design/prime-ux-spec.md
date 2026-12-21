@@ -41,6 +41,10 @@ Sections 1–4 are the locked rules. Section 5 maps each pattern to what ships a
   - **Back** closes the panel and returns focus to what opened it. A panel is one scrolling list, never pages.
   - **The one full-screen exception: the Details "More" overlay.** It is a reading page, not a menu: drawn in the Details page's own window over the page's own backdrop (the page dims it further; no second picture is loaded), full screen, never a side panel. Its only focus target is OK; Up/Down scroll it, OK and Back close it and focus returns to `More`. No other full-screen overlay may be added.
   - **Not migrated yet:** the series Details `⋯` / episode / sort menus (`MonoVodOptionsMenu`), Live TV menus and Settings popups still use `MonoPopupMenu`; they move to `MonoSidePanel` when their screen is restyled, and no new overlay may be added in the old style.
+- **Toast: `MonoToast` (tv `ui/components/mono/MonoToast.kt`, driven by `InAppToastState`).** The one toast for new and restyled screens (Details, trailer player, Movies/Series hub so far): a short message (up to 2 lines, `label` in `MonoText`) on `popupSurface` with a `1dp` `popupBorder`, `shapes.medium`, max `560dp` wide, with an optional leading icon by kind: info (`onBackground`), error (warning glyph in `error`), success (check in `accent`).
+  - **Place:** bottom centre, above the TV safe area and anything the screen keeps at the bottom (the player controls while they show). Never over the focused control: the screen tracks its focused bounds and the toast lifts above them when they meet.
+  - **Motion and timing:** fades and slides `12dp` in and out in `200ms` (`graphicsLayer` only). It stays `3s` by default. One at a time: a new message replaces the shown one. It never takes focus.
+  - **Not migrated yet:** other screens still use the old Stage `InAppToast`; they move to `MonoToast` when restyled (ROADMAP 15b).
 
 ## 4. Screen Specifications
 - **Home & Browse Rows (`ForYou`):**

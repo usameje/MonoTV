@@ -34,12 +34,18 @@ class InAppToastState {
         private set
     internal var tick by mutableLongStateOf(0L)
         private set
-    internal var durationMs by mutableLongStateOf(DEFAULT_DURATION_MS)
+    /** The duration [show] was given; null takes the renderer's own default. */
+    internal var durationMs by mutableStateOf<Long?>(null)
         private set
 
-    fun show(text: String, durationMs: Long = DEFAULT_DURATION_MS) {
+    /** The leading icon [MonoToast][tv.own.owntv.ui.components.mono.MonoToast] draws; null draws none. */
+    internal var kind by mutableStateOf<ToastKind?>(null)
+        private set
+
+    fun show(text: String, durationMs: Long? = null, kind: ToastKind? = null) {
         message = text
         this.durationMs = durationMs
+        this.kind = kind
         tick++
     }
 
@@ -52,6 +58,9 @@ class InAppToastState {
     }
 }
 
+/** What a toast says, shown by its leading icon in [MonoToast][tv.own.owntv.ui.components.mono.MonoToast]. */
+enum class ToastKind { INFO, ERROR, SUCCESS }
+
 @Composable
 fun rememberInAppToast(): InAppToastState = remember { InAppToastState() }
 
@@ -60,7 +69,7 @@ fun InAppToast(state: InAppToastState) {
     val msg = state.message ?: return
     // Re-run the timer every time show() bumps the tick (so repeated identical messages re-trigger).
     LaunchedEffect(state.tick) {
-        delay(state.durationMs)
+        delay(state.durationMs ?: InAppToastState.DEFAULT_DURATION_MS)
         state.clear()
     }
     // A Stage glass pill at the bottom centre, as the sync status pill.
