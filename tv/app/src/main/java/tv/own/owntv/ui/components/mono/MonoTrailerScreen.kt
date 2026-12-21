@@ -311,11 +311,9 @@ private fun trailerTracks(session: TrailerSession, qualities: List<Int>, res: Re
             ?: res.getString(R.string.player_audio_track_number, i + 1).westernDigits()
         MonoTrackOption(t.id, if (t.original) res.getString(R.string.trailer_audio_original, name) else name)
     }
-    // The tier as the app's badge; SD gets none (spec §2: SD is never shown as a badge).
+    // Every height with its tier as the app's badge, SD included (spec §2: the picker names every choice).
     val quality = qualities.map { h ->
-        val tier = videoTier(h)
-        val badge = tier.takeIf { it != VideoTier.SD }?.let { res.getString(it.labelRes()) }
-        MonoTrackOption(h.toString(), res.getString(R.string.settings_video_quality_lines, h).westernDigits(), badge)
+        MonoTrackOption(h.toString(), res.getString(R.string.settings_video_quality_lines, h).westernDigits(), res.getString(videoTier(h).labelRes()))
     }
     return MonoPlayerTracks(
         subtitles = MonoTrackChoice(captions, session.caption?.let(::captionId)),
