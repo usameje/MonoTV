@@ -78,8 +78,8 @@ internal fun MonoActionRow(
             .fillMaxWidth()
             .heightIn(min = height)
             .onFocusChanged { hasFocus = it.hasFocus }
-            .background(if (hasFocus) colors.surfaceVariant else colors.surface, shapes.card)
-            .monoFocusBorder(hasFocus, shapes.card, colors.accent)
+            .background(if (hasFocus) colors.surfaceVariant else colors.surface, shapes.medium)
+            .monoFocusBorder(hasFocus, shapes.medium, colors.accent)
             .focusGroup()
             .padding(horizontal = spacing.lg, vertical = spacing.md),
         contentAlignment = Alignment.CenterStart,
@@ -128,7 +128,7 @@ private fun MonoRowActionPill(text: String, icon: OwnTVIcon, onClick: () -> Unit
     Row(
         Modifier
             .height(38.dp)
-            .background(if (focused) colors.focusFill else colors.surface, shapes.pill)
+            .background(if (focused) colors.focusFill else colors.surface, shapes.medium)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = spacing.md),
         horizontalArrangement = Arrangement.spacedBy(spacing.xs),
@@ -161,7 +161,7 @@ internal fun MonoActionPill(
     Row(
         modifier
             .height(40.dp)
-            .background(bg, shapes.pill)
+            .background(bg, shapes.medium)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = spacing.lg),
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
@@ -183,14 +183,14 @@ internal fun MonoBackupStatusCard(
     val shapes = MonoThemeTokens.shapes
     val spacing = MonoThemeTokens.spacing
     val bg = if (warning) colors.error.copy(alpha = 0.14f) else colors.surface
-    val borderMod = if (warning) Modifier.border(1.dp, colors.error.copy(alpha = 0.45f), shapes.card) else Modifier
+    val borderMod = if (warning) Modifier.border(1.dp, colors.error.copy(alpha = 0.45f), shapes.medium) else Modifier
     val icon = if (warning) OwnTVIcon.WARNING else OwnTVIcon.CHECK
     val iconTint = if (warning) colors.error else colors.accent
     Row(
         modifier
             .fillMaxWidth()
             .then(borderMod)
-            .background(bg, shapes.card)
+            .background(bg, shapes.medium)
             .padding(spacing.lg),
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
         verticalAlignment = Alignment.CenterVertically,
@@ -218,8 +218,8 @@ internal fun MonoBackupActionCard(
     Column(
         modifier
             .onFocusChanged { hasFocus = it.hasFocus }
-            .background(if (hasFocus) colors.surfaceVariant else colors.surface, shapes.card)
-            .monoFocusBorder(hasFocus, shapes.card, colors.accent)
+            .background(if (hasFocus) colors.surfaceVariant else colors.surface, shapes.medium)
+            .monoFocusBorder(hasFocus, shapes.medium, colors.accent)
             .focusGroup()
             .padding(spacing.lg),
     ) {
@@ -239,7 +239,7 @@ internal fun MonoBackupIncludedChips(labels: List<String>, modifier: Modifier = 
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
         labels.forEach { label ->
             Row(
-                Modifier.height(36.dp).background(colors.surface, shapes.pill).padding(horizontal = spacing.md),
+                Modifier.height(36.dp).background(colors.surface, shapes.medium).padding(horizontal = spacing.md),
                 horizontalArrangement = Arrangement.spacedBy(spacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -268,8 +268,8 @@ internal fun MonoSyncActionTile(
         modifier
             .zIndex(if (focused) 1f else 0f)
             .monoFocusScale(focused)
-            .monoFocusBorder(focused, shapes.card, colors.accent)
-            .background(if (focused) colors.surfaceVariant else colors.surface, shapes.card)
+            .monoFocusBorder(focused, shapes.medium, colors.accent)
+            .background(if (focused) colors.surfaceVariant else colors.surface, shapes.medium)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(spacing.lg),
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
@@ -302,7 +302,7 @@ internal fun MonoSyncHostingCard(
     Column(
         modifier
             .width(width)
-            .background(colors.surface, shapes.card)
+            .background(colors.surface, shapes.medium)
             .padding(spacing.lg),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacing.xs),

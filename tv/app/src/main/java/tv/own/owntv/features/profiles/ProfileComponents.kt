@@ -91,8 +91,8 @@ internal fun ProfileScrim(
                     .padding(top = if (ime.visible) edge else 0.dp)
                     .width(width.coerceAtMost(maxWidth - edge * 2))
                     .heightIn(max = room.coerceAtLeast(120.dp))
-                    .background(colors.popupSurface, MonoThemeTokens.shapes.sheet)
-                    .border(1.dp, colors.popupBorder, MonoThemeTokens.shapes.sheet)
+                    .background(colors.popupSurface, MonoThemeTokens.shapes.large)
+                    .border(1.dp, colors.popupBorder, MonoThemeTokens.shapes.large)
                     .verticalScroll(rememberScrollState())
                     .padding(spacing.xl),
             ) {

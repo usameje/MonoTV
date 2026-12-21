@@ -283,9 +283,9 @@ internal fun SearchPreviewHeader(
         modifier
             .fillMaxWidth()
             .height(PREVIEW_HEIGHT)
-            .clip(shapes.card)
+            .clip(shapes.medium)
             .background(colors.surface)
-            .border(1.dp, colors.popupBorder, shapes.card),
+            .border(1.dp, colors.popupBorder, shapes.medium),
     ) {
         if (model.backdropUrl != null) {
             PreviewBackdrop(model.backdropUrl, colors.surface)
@@ -451,19 +451,19 @@ internal fun SearchPreviewSkeleton(modifier: Modifier = Modifier) {
         modifier
             .fillMaxWidth()
             .height(PREVIEW_HEIGHT)
-            .clip(shapes.card)
+            .clip(shapes.medium)
             .background(colors.surface)
-            .border(1.dp, colors.popupBorder, shapes.card)
+            .border(1.dp, colors.popupBorder, shapes.medium)
             .padding(horizontal = spacing.lg, vertical = PREVIEW_VERTICAL_PADDING),
     ) {
         Column(Modifier.fillMaxWidth(0.6f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
             Box(Modifier.fillMaxWidth(0.7f).height(20.dp).background(colors.surfaceVariant, shapes.small))
             Spacer(Modifier.height(spacing.sm))
-            Box(Modifier.fillMaxWidth(0.45f).height(12.dp).background(colors.surfaceVariant, shapes.pill))
+            Box(Modifier.fillMaxWidth(0.45f).height(12.dp).background(colors.surfaceVariant, shapes.small))
             Spacer(Modifier.height(spacing.sm))
-            Box(Modifier.fillMaxWidth(0.95f).height(12.dp).background(colors.surfaceVariant, shapes.pill))
+            Box(Modifier.fillMaxWidth(0.95f).height(12.dp).background(colors.surfaceVariant, shapes.small))
             Spacer(Modifier.height(spacing.xs))
-            Box(Modifier.fillMaxWidth(0.72f).height(12.dp).background(colors.surfaceVariant, shapes.pill))
+            Box(Modifier.fillMaxWidth(0.72f).height(12.dp).background(colors.surfaceVariant, shapes.small))
         }
     }
 }

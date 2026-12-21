@@ -160,7 +160,7 @@ private fun DetailsReadingHeader(details: MediaDetailsUi) {
                 modifier = Modifier
                     .width(140.dp)
                     .aspectRatio(2f / 3f)
-                    .clip(MonoThemeTokens.shapes.card),
+                    .clip(MonoThemeTokens.shapes.medium),
             )
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
@@ -235,7 +235,7 @@ private fun ReadOnlyCastGrid(cast: List<CastMember>) {
                     Modifier
                         .width(84.dp)
                         .aspectRatio(1f)
-                        .clip(MonoThemeTokens.shapes.pill)
+                        .clip(MonoThemeTokens.shapes.circle)
                         .background(colors.surfaceVariant),
                     contentAlignment = Alignment.Center,
                 ) {

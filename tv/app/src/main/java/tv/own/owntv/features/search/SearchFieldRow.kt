@@ -290,7 +290,7 @@ private fun VoiceSearchButton(onQuery: (String) -> Unit, modifier: Modifier = Mo
     Box(
         modifier
             .size(FIELD_MIN_HEIGHT)
-            .background(if (focused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.pill)
+            .background(if (focused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.circle)
             .semantics { contentDescription = label }
             .clickable(interaction, null) {
                 try {

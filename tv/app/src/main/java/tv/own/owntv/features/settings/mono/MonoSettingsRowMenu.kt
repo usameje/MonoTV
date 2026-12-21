@@ -61,8 +61,8 @@ internal fun MonoSettingsRowMenu(
             Column(
                 Modifier
                     .width(320.dp)
-                    .background(colors.popupSurface, MonoThemeTokens.shapes.sheet)
-                    .border(1.dp, colors.popupBorder, MonoThemeTokens.shapes.sheet)
+                    .background(colors.popupSurface, MonoThemeTokens.shapes.large)
+                    .border(1.dp, colors.popupBorder, MonoThemeTokens.shapes.large)
                     .trapAllFocusExit()
                     .focusGroup()
                     .padding(spacing.lg),

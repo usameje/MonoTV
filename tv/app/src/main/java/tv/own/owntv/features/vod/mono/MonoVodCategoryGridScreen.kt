@@ -377,7 +377,7 @@ private fun MonoVodToolbarPill(
     val fg = if (focused) colors.onFocus else colors.onBackground
     Row(
         modifier
-            .background(bg, MonoThemeTokens.shapes.pill)
+            .background(bg, MonoThemeTokens.shapes.medium)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = spacing.lg, vertical = spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(6.dp),

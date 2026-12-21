@@ -272,7 +272,7 @@ private fun MonoPanelChoiceRow(
                 Box(
                     Modifier
                         .padding(top = spacing.xs)
-                        .background(if (focused) colors.surface else Color.Transparent, shapes.small)
+                        .background(if (focused) colors.surface else Color.Transparent, shapes.medium)
                         .padding(spacing.xs),
                 ) { preview() }
             }
@@ -324,7 +324,7 @@ private fun MonoStepperBox(value: String, focus: FocusRequester, onDone: () -> U
             .fillMaxWidth()
             .height(56.dp)
             .focusRequester(focus)
-            .background(if (focused) colors.focusFill else colors.surfaceVariant, shapes.card)
+            .background(if (focused) colors.focusFill else colors.surfaceVariant, shapes.medium)
             .onPreviewKeyEvent { e ->
                 val d = when (e.key) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> 0 }
                 if (d != 0 && e.type == KeyEventType.KeyDown) onStep(d)
@@ -424,7 +424,7 @@ internal fun MonoPopupSizeSample(sizePercent: Int) {
         Column(
             Modifier
                 .width(300.dp)
-                .background(colors.surfaceVariant, shapes.sheet)
+                .background(colors.surfaceVariant, shapes.large)
                 .padding(spacing.lg),
         ) {
             MonoText(stringResource(R.string.content_exit_owntv), style = MonoThemeTokens.typography.title, color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -437,10 +437,10 @@ internal fun MonoPopupSizeSample(sizePercent: Int) {
                 modifier = Modifier.padding(top = spacing.xs),
             )
             Row(Modifier.fillMaxWidth().padding(top = spacing.lg), horizontalArrangement = Arrangement.spacedBy(spacing.sm, Alignment.End)) {
-                Box(Modifier.background(colors.surface, shapes.pill).padding(horizontal = spacing.lg, vertical = spacing.xs)) {
+                Box(Modifier.background(colors.surface, shapes.medium).padding(horizontal = spacing.lg, vertical = spacing.xs)) {
                     MonoText(stringResource(R.string.common_cancel), style = MonoThemeTokens.typography.button, color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Box(Modifier.background(colors.accent, shapes.pill).padding(horizontal = spacing.lg, vertical = spacing.xs)) {
+                Box(Modifier.background(colors.accent, shapes.medium).padding(horizontal = spacing.lg, vertical = spacing.xs)) {
                     MonoText(stringResource(R.string.common_exit), style = MonoThemeTokens.typography.button, color = colors.onAccent, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }

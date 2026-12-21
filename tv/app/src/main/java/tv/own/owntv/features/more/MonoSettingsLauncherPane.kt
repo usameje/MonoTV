@@ -143,7 +143,7 @@ private fun MonoSettingsLauncherSearchBar(
     Row(
         modifier
             .height(42.dp)
-            .background(bg, shapes.pill)
+            .background(bg, shapes.medium)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = spacing.lg),
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
@@ -170,8 +170,8 @@ private fun MonoSettingsCategoryCard(
         modifier
             .zIndex(if (focused) 1f else 0f)
             .monoFocusScale(focused)
-            .monoFocusBorder(focused, shapes.card, colors.accent)
-            .background(if (focused) colors.surfaceVariant else colors.surface, shapes.card)
+            .monoFocusBorder(focused, shapes.medium, colors.accent)
+            .background(if (focused) colors.surfaceVariant else colors.surface, shapes.medium)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = spacing.lg, vertical = 10.dp),
     ) {

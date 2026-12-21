@@ -2,7 +2,6 @@ package tv.own.owntv.ui.components.mono
 
 import androidx.compose.foundation.background
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.graphics.Shape
@@ -23,14 +22,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import kotlin.math.ceil
+import tv.own.owntv.ui.shared.components.ratingLineHeight
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 // What a card shows while its data loads: the same size as the card, so nothing moves when it arrives.
 // Flat and still, and never focusable.
 
+/** A captioned poster: artwork, title line and rating line ([PosterCard] with its caption). */
 @Composable
-fun PosterSkeleton(modifier: Modifier = Modifier) =
-    MediaSkeleton(CardSizes.posterWidth, CardSizes.posterHeight, rated = true, modifier)
+fun PosterSkeleton(
+    modifier: Modifier = Modifier,
+    width: Dp = CardSizes.posterWidth,
+    height: Dp = CardSizes.posterHeight,
+) = MediaSkeleton(width, height, rated = true, modifier)
 
 /** A home-row poster (no caption): the hub rows and the Level 2 grid. */
 @Composable
@@ -38,10 +42,14 @@ fun HomePosterSkeleton(
     modifier: Modifier = Modifier,
     width: Dp = CardSizes.homePosterWidth,
     height: Dp = CardSizes.homePosterHeight,
-) = Box(
+) = ArtworkSkeleton(width, height, modifier)
+
+/** Card artwork with nothing under it (a poster or a 16:9 still), with the cards' radius. */
+@Composable
+fun ArtworkSkeleton(width: Dp, height: Dp, modifier: Modifier = Modifier) = Box(
     modifier
         .size(width, height)
-        .background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.card),
+        .background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.medium),
 )
 
 @Composable
@@ -55,7 +63,7 @@ fun ChannelSkeleton(modifier: Modifier = Modifier) {
     Column(
         modifier
             .size(CardSizes.channelWidth, CardSizes.channelHeight)
-            .background(colors.surface, MonoThemeTokens.shapes.card)
+            .background(colors.surface, MonoThemeTokens.shapes.medium)
             .padding(spacing.md),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -66,7 +74,7 @@ fun ChannelSkeleton(modifier: Modifier = Modifier) {
         TextBone(0.6f, Alignment.Center)
         TextBone(0.8f, Alignment.Center)
         Spacer(Modifier.height(spacing.sm))
-        Box(Modifier.fillMaxWidth().height(spacing.xs).background(colors.surfaceVariant, MonoThemeTokens.shapes.pill))
+        Box(Modifier.fillMaxWidth().height(spacing.xs).background(colors.surfaceVariant, MonoThemeTokens.shapes.circle))
     }
 }
 
@@ -89,33 +97,38 @@ fun RowSkeleton(count: Int, modifier: Modifier = Modifier, card: @Composable () 
     }
 }
 
-/** The hero's text and buttons while they load, where they will be. It fills the screen. */
+/**
+ * The hero's state 1 (title, rating, facts, Play) while it loads, part for part where [BackdropHero] puts
+ * it: the same bottom anchor and width, the title slot with the text title's line at its bottom start, the
+ * rating chip, the facts line and the Play button. It fills the screen.
+ */
 @Composable
 fun HeroSkeleton(modifier: Modifier = Modifier) {
     val spacing = MonoThemeTokens.spacing
-    val type = MonoThemeTokens.typography
+    val title = MonoThemeTokens.typography.title
     val density = LocalDensity.current
-    fun height(style: TextStyle) = with(density) { style.lineHeight.toDp() }
+    val titleLine = with(density) { (title.lineHeight * HERO_TITLE_SCALE).toDp() }
+    val titleBar = with(density) { (title.fontSize * HERO_TITLE_SCALE * TITLE_BAR_FRACTION).toDp() }
+    val factsLine = ratingLineHeight()
     BoxWithConstraints(modifier.fillMaxSize()) {
         val layout = rememberHeroLayout(maxHeight)
         val width = heroTextWidth(maxWidth)
-
-        @Composable
-        fun Line(style: TextStyle, fraction: Float) {
-            Box(Modifier.height(height(style)), Alignment.CenterStart) { Bone(width * fraction, spacing.md) }
-        }
         Column(
             Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = spacing.tvSafeHorizontal, bottom = layout.contentBottomFeatured.dp),
+                .padding(start = spacing.tvSafeHorizontal, bottom = layout.contentBottomFeatured.dp)
+                .width(width),
         ) {
-            Line(type.title, 0.8f)
+            Box(Modifier.fillMaxWidth().height(layout.titleSlot.dp), Alignment.BottomStart) {
+                Box(Modifier.height(titleLine), Alignment.CenterStart) { Bone(width * 0.6f, titleBar) }
+            }
             Spacer(Modifier.height(spacing.heroTitleToRating))
-            Line(type.meta, 0.3f)
+            // The rating chip: one facts line plus 2dp either side, as MonoRatingBadge draws it.
+            Bone(RATING_CHIP_WIDTH, factsLine + 4.dp)
             Spacer(Modifier.height(spacing.heroRatingToFacts))
-            Line(type.meta, 0.4f)
+            Box(Modifier.height(factsLine), Alignment.CenterStart) { Bone(width * 0.4f, spacing.md) }
             Spacer(Modifier.height(spacing.heroOverviewToButtons))
-            Bone(HERO_BUTTON_MIN_WIDTH, HERO_BUTTON_HEIGHT, MonoThemeTokens.shapes.pill)
+            Bone(HERO_BUTTON_MIN_WIDTH, HERO_BUTTON_HEIGHT, MonoThemeTokens.shapes.medium)
         }
         RowSkeleton(5, Modifier.padding(top = layout.rowTopCompact.dp)) { LandscapeSkeleton() }
     }
@@ -126,7 +139,7 @@ private fun MediaSkeleton(width: Dp, height: Dp, rated: Boolean, modifier: Modif
     val spacing = MonoThemeTokens.spacing
     val lineHeight = with(LocalDensity.current) { MonoThemeTokens.typography.cardTitle.lineHeight.toDp() }
     Column(modifier.width(width)) {
-        Box(Modifier.size(width, height).background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.card))
+        Box(Modifier.size(width, height).background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.medium))
         Spacer(Modifier.height(spacing.md))
         TextBone(0.8f)
         if (rated) {
@@ -149,10 +162,16 @@ private fun TextBone(fraction: Float, alignment: Alignment = Alignment.CenterSta
             Modifier
                 .fillMaxWidth(fraction)
                 .height(MonoThemeTokens.spacing.md)
-                .background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.pill),
+                .background(MonoThemeTokens.colors.surfaceVariant, MonoThemeTokens.shapes.small),
         )
     }
 }
+
+/** A text title's bar against its line: about the height of its capitals. */
+private const val TITLE_BAR_FRACTION = 0.62f
+
+/** About a rating chip's width: gauge, score and source. */
+private val RATING_CHIP_WIDTH = 88.dp
 
 @Composable
 private fun Bone(width: Dp, height: Dp, shape: Shape = MonoThemeTokens.shapes.small) {

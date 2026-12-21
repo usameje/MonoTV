@@ -104,7 +104,7 @@ fun MonoToolPill(
         modifier
             .heightIn(min = 38.dp)
             .alpha(if (enabled) 1f else 0.45f)
-            .background(bg, MonoThemeTokens.shapes.pill)
+            .background(bg, MonoThemeTokens.shapes.medium)
             .combinedClickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick)
             .padding(horizontal = spacing.md, vertical = spacing.xs),
         horizontalArrangement = Arrangement.spacedBy(spacing.xs),
@@ -458,11 +458,11 @@ fun MonoSwitchTrack(
     Box(
         modifier
             .size(36.dp, 20.dp)
-            .background(track, MonoThemeTokens.shapes.pill)
+            .background(track, MonoThemeTokens.shapes.circle)
             .padding(3.dp),
         contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
     ) {
-        Box(Modifier.size(14.dp).background(thumb, MonoThemeTokens.shapes.pill))
+        Box(Modifier.size(14.dp).background(thumb, MonoThemeTokens.shapes.circle))
     }
 }
 

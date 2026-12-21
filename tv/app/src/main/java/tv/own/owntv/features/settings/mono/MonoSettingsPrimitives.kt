@@ -76,16 +76,16 @@ internal fun MonoToggle(on: Boolean, onFocusSurface: Boolean = false) {
         else -> colors.onSurfaceMuted
     }
     val rim = if (onFocusSurface && !on) {
-        Modifier.border(1.dp, colors.onFocus.copy(alpha = 0.5f), shapes.pill)
+        Modifier.border(1.dp, colors.onFocus.copy(alpha = 0.5f), shapes.circle)
     } else {
         Modifier
     }
     Box(
         Modifier
             .size(width = 42.dp, height = 24.dp)
-            .clip(shapes.pill)
+            .clip(shapes.circle)
             .then(rim)
-            .background(track, shapes.pill)
+            .background(track, shapes.circle)
             .padding(3.dp),
         contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart,
     ) {
@@ -186,7 +186,7 @@ internal fun MonoSettingRow(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .alpha(if (enabled) 1f else 0.5f)
-            .background(bg, shapes.card)
+            .background(bg, shapes.medium)
             .then(stepKeyModifier(onStep.takeIf { enabled }))
             .combinedClickable(
                 interactionSource = interaction,
@@ -310,7 +310,7 @@ private fun MonoSettingValueView(value: SettingValue, focused: Boolean) {
                 // Fixed padding keeps layout identical on focus while isolating legacy/custom colors.
                 Row(
                     Modifier
-                        .background(if (focused) colors.background else Color.Transparent, shapes.small)
+                        .background(if (focused) colors.background else Color.Transparent, shapes.medium)
                         .padding(horizontal = spacing.sm, vertical = spacing.xs),
                     horizontalArrangement = Arrangement.spacedBy(spacing.xs),
                     verticalAlignment = Alignment.CenterVertically,
@@ -327,7 +327,7 @@ private fun MonoSegmentedDisplay(options: List<String>, selected: Int, focused: 
     val shapes = MonoThemeTokens.shapes
     val container = if (focused) colors.onFocus.copy(alpha = 0.14f) else colors.surfaceVariant
     Row(
-        Modifier.background(container, shapes.small).padding(3.dp),
+        Modifier.background(container, shapes.medium).padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         options.forEachIndexed { index, label ->
@@ -345,7 +345,7 @@ private fun MonoSegmentedDisplay(options: List<String>, selected: Int, focused: 
             }
             Box(
                 Modifier
-                    .background(pillBg, shapes.small)
+                    .background(pillBg, shapes.medium)
                     .padding(horizontal = spacing.sm, vertical = spacing.xs),
                 contentAlignment = Alignment.Center,
             ) {
@@ -401,7 +401,7 @@ internal fun MonoSearchResultRow(icon: OwnTVIcon, path: String, title: String, v
         Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .background(if (focused) colors.focusFill else colors.surface, shapes.card)
+            .background(if (focused) colors.focusFill else colors.surface, shapes.medium)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = spacing.lg, vertical = spacing.md),
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
@@ -455,7 +455,7 @@ internal fun MonoActionColumn(actions: List<StageAction>, back: FocusRequester?,
                             true
                         } else false
                     }
-                    .background(if (focused) colors.focusFill else colors.surfaceVariant, shapes.pill)
+                    .background(if (focused) colors.focusFill else colors.surfaceVariant, shapes.medium)
                     .combinedClickable(
                         interactionSource = interaction,
                         indication = null,

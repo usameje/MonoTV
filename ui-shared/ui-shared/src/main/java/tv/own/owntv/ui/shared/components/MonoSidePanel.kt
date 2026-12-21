@@ -99,7 +99,7 @@ fun MonoSidePanel(
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    val shape = MonoThemeTokens.shapes.sheet
+    val shape = MonoThemeTokens.shapes.large
     val slide = remember { Animatable(1f) }
     LaunchedEffect(Unit) { slide.animateTo(0f, enterSpec) }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -327,7 +327,7 @@ fun MonoCountBadge(count: Int, focused: Boolean, modifier: Modifier = Modifier) 
         color = ink,
         maxLines = 1,
         modifier = modifier
-            .background(fill, MonoThemeTokens.shapes.pill)
+            .background(fill, MonoThemeTokens.shapes.small)
             .padding(horizontal = 10.dp, vertical = 4.dp),
     )
 }

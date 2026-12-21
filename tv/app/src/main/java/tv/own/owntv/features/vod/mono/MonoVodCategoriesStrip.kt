@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,7 +39,7 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.restoreFocusWhenPlaced
-import tv.own.owntv.ui.components.mono.PosterSkeleton
+import tv.own.owntv.ui.components.mono.HomePosterSkeleton
 import tv.own.owntv.ui.shared.components.MonoCountBadge
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.text.control
@@ -169,7 +170,7 @@ private fun CategoryQuickTile(
     Row(
         modifier
             .height(44.dp)
-            .background(bg, MonoThemeTokens.shapes.pill)
+            .background(bg, MonoThemeTokens.shapes.medium)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = spacing.lg),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -204,11 +205,14 @@ internal fun MonoVodSkeletonRow(title: String) {
             modifier = Modifier.padding(horizontal = spacing.tvSafeHorizontal),
         )
         Spacer(Modifier.height(spacing.md))
+        // As ContentRow lays out the hub's home posters; more than fit run off the end.
         Row(
-            Modifier.padding(horizontal = spacing.tvSafeHorizontal),
-            horizontalArrangement = Arrangement.spacedBy(spacing.md),
+            Modifier
+                .wrapContentWidth(Alignment.Start, unbounded = true)
+                .padding(start = spacing.tvSafeHorizontal),
+            horizontalArrangement = Arrangement.spacedBy(spacing.lg),
         ) {
-            repeat(6) { PosterSkeleton() }
+            repeat(10) { HomePosterSkeleton() }
         }
     }
 }

@@ -42,6 +42,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.ChannelSkeleton
 import tv.own.owntv.ui.components.mono.PillButton
+import tv.own.owntv.ui.components.mono.PosterSkeleton
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -251,7 +252,7 @@ private fun RecentSearchChip(
     val fg = if (focused) colors.onFocus else colors.onBackground
     Row(
         modifier = modifier
-            .background(if (focused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.pill)
+            .background(if (focused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.medium)
             .clickable(interaction, null, onClick = onClick)
             .padding(horizontal = spacing.lg, vertical = spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(spacing.xs),
@@ -276,7 +277,7 @@ private fun SearchLauncherHint(startPadding: Dp, endPadding: Dp) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = startPadding, end = endPadding)
-            .background(colors.surface, MonoThemeTokens.shapes.card)
+            .background(colors.surface, MonoThemeTokens.shapes.medium)
             .padding(spacing.lg),
         verticalArrangement = Arrangement.spacedBy(spacing.xs),
     ) {
@@ -375,19 +376,4 @@ private fun SearchRowSkeleton(
 }
 
 @Composable
-private fun SearchPosterSkeleton() {
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-    val shapes = MonoThemeTokens.shapes
-    Column(Modifier.width(CardSizes.homePosterWidth)) {
-        Box(
-            Modifier
-                .size(CardSizes.homePosterWidth, CardSizes.homePosterHeight)
-                .background(colors.surfaceVariant, shapes.card),
-        )
-        Spacer(Modifier.height(spacing.md))
-        Box(Modifier.fillMaxWidth(0.8f).height(spacing.md).background(colors.surfaceVariant, shapes.pill))
-        Spacer(Modifier.height(spacing.xs))
-        Box(Modifier.fillMaxWidth(0.5f).height(spacing.md).background(colors.surfaceVariant, shapes.pill))
-    }
-}
+private fun SearchPosterSkeleton() = PosterSkeleton(width = CardSizes.homePosterWidth, height = CardSizes.homePosterHeight)

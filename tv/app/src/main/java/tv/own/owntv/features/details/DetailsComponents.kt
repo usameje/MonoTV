@@ -290,7 +290,7 @@ internal fun DetailsActionButton(
     Box(
         modifier
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
-            .background(bg, MonoThemeTokens.shapes.pill)
+            .background(bg, if (text == null) MonoThemeTokens.shapes.circle else MonoThemeTokens.shapes.medium)
             .combinedClickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick)
             .then(sizeModifier),
         contentAlignment = Alignment.Center,
@@ -370,8 +370,8 @@ internal fun DetailsOverviewDialog(title: String, plot: String, onDismiss: () ->
                 Modifier
                     .widthIn(max = 640.dp)
                     .heightIn(max = 520.dp)
-                    .background(colors.popupSurface, MonoThemeTokens.shapes.sheet)
-                    .border(1.dp, colors.popupBorder, MonoThemeTokens.shapes.sheet)
+                    .background(colors.popupSurface, MonoThemeTokens.shapes.large)
+                    .border(1.dp, colors.popupBorder, MonoThemeTokens.shapes.large)
                     .padding(spacing.xl),
                 verticalArrangement = Arrangement.spacedBy(spacing.md),
             ) {

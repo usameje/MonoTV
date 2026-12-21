@@ -143,7 +143,7 @@ private fun MonoTmdbCreditCard(modifier: Modifier = Modifier) {
     Column(
         modifier
             .fillMaxWidth()
-            .background(colors.surface, MonoThemeTokens.shapes.card)
+            .background(colors.surface, MonoThemeTokens.shapes.medium)
             .padding(spacing.md),
         verticalArrangement = Arrangement.spacedBy(spacing.xs),
     ) {
@@ -174,7 +174,7 @@ private fun MonoAboutActions(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            Modifier.height(40.dp).background(colors.surface, MonoThemeTokens.shapes.pill).padding(horizontal = spacing.lg),
+            Modifier.height(40.dp).background(colors.surface, MonoThemeTokens.shapes.medium).padding(horizontal = spacing.lg),
             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {

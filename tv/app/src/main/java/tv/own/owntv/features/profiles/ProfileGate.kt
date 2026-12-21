@@ -118,7 +118,7 @@ fun ProfileGate(onEnter: (Long) -> Unit, onAddProfile: () -> Unit, modifier: Mod
 private fun ProfileTile(profile: ProfileEntity, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    val shape = MonoThemeTokens.shapes.sheet
+    val shape = MonoThemeTokens.shapes.large
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     Column(
@@ -165,7 +165,7 @@ private fun ProfileTile(profile: ProfileEntity, modifier: Modifier = Modifier, o
 private fun AddTile(onClick: () -> Unit) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    val shape = MonoThemeTokens.shapes.sheet
+    val shape = MonoThemeTokens.shapes.large
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     Column(

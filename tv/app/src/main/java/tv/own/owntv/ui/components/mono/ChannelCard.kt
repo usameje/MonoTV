@@ -52,7 +52,7 @@ fun ChannelCard(
                     // Kept small, for the plate the tile puts behind a logo that would not show.
                     modifier = Modifier
                         .size(CardSizes.channelLogoWidth, CardSizes.channelLogoHeight)
-                        .clip(MonoThemeTokens.shapes.small),
+                        .clip(MonoThemeTokens.shapes.medium),
                     imageModifier = Modifier.fillMaxSize().padding(spacing.xs),
                     fill = Color.Transparent,
                     surface = colors.surface,

@@ -202,7 +202,7 @@ private fun MonoRailFilterTrigger(
         modifier
             .fillMaxWidth()
             .height(MonoLiveMetrics.CategoryItemHeight)
-            .background(bg, MonoThemeTokens.shapes.small)
+            .background(bg, MonoThemeTokens.shapes.medium)
             .onPreviewKeyEvent { e ->
                 if (e.key == Key.DirectionUp) {
                     if (e.type == KeyEventType.KeyDown) onUp()
@@ -268,7 +268,7 @@ private fun MonoRailCategoryItem(
         modifier
             .fillMaxWidth()
             .height(MonoLiveMetrics.CategoryItemHeight)
-            .background(bg, MonoThemeTokens.shapes.small)
+            .background(bg, MonoThemeTokens.shapes.medium)
             .onFocusChanged { if (it.isFocused) onFocused() }
             .onPreviewKeyEvent { e ->
                 when {

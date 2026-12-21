@@ -93,7 +93,7 @@ internal fun MonoFieldRow(
     }
     val fg = if (focused && !editing) colors.onFocus else colors.onBackground
     val muted = if (focused && !editing) colors.onFocusMuted else colors.onSurfaceMuted
-    val border = if (editing) Modifier.border(2.dp, colors.accent, shapes.card) else Modifier
+    val border = if (editing) Modifier.border(2.dp, colors.accent, shapes.medium) else Modifier
 
     Row(
         modifier
@@ -101,7 +101,7 @@ internal fun MonoFieldRow(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .then(border)
-            .background(rowBg, shapes.card)
+            .background(rowBg, shapes.medium)
             .then(passwordToggleKeyModifier(password, editing) { shown = !shown })
             .combinedClickable(interactionSource = interaction, indication = null, onClick = { editing = true })
             .padding(horizontal = spacing.lg, vertical = spacing.md),
@@ -285,12 +285,12 @@ internal fun MonoSettingsSearchField(
     }
     val fg = if (pillFocused && !editing) colors.onFocus else colors.onBackground
     val muted = if (pillFocused && !editing) colors.onFocusMuted else colors.onSurfaceMuted
-    val border = if (editing) Modifier.border(2.dp, colors.accent, shapes.pill) else Modifier
+    val border = if (editing) Modifier.border(2.dp, colors.accent, shapes.medium) else Modifier
     Row(
         modifier
             .height(44.dp)
             .then(border)
-            .background(bg, shapes.pill)
+            .background(bg, shapes.medium)
             .focusRequester(pillFocus)
             .combinedClickable(interactionSource = interaction, indication = null) {
                 if (onActivate != null) onActivate() else editing = true

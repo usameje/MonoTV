@@ -123,7 +123,7 @@ private fun EpisodeStillArtwork(
     val colors = MonoThemeTokens.colors
     val shapes = MonoThemeTokens.shapes
     var imageFailed by remember(stillUrl) { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize().clip(shapes.card).background(colors.surfaceVariant)) {
+    Box(Modifier.fillMaxSize().clip(shapes.medium).background(colors.surfaceVariant)) {
         if (!stillUrl.isNullOrBlank() && !imageFailed) {
             AsyncImage(
                 model = stillUrl,
@@ -165,7 +165,7 @@ private fun BoxScope.EpisodeStillOverlays(
     if (watched) {
         Box(
             Modifier.align(Alignment.TopEnd).padding(spacing.xs).size(22.dp)
-                .background(colors.accent, shapes.pill),
+                .background(colors.accent, shapes.circle),
             contentAlignment = Alignment.Center,
         ) {
             OwnTVIcon(OwnTVIcon.CHECK, colors.onAccent, Modifier.size(14.dp))

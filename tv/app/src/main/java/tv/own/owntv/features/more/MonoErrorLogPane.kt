@@ -147,7 +147,7 @@ private fun MonoErrorLogList(
                     onClick = {},
                     leading = {
                         Box(
-                            Modifier.widthIn(min = 56.dp).background(kindBg, MonoThemeTokens.shapes.small).padding(horizontal = spacing.sm, vertical = 2.dp),
+                            Modifier.widthIn(min = 56.dp).background(kindBg, MonoThemeTokens.shapes.medium).padding(horizontal = spacing.sm, vertical = 2.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             MonoText(kindLabel.uppercase(locale), style = MonoThemeTokens.typography.meta, color = kindColor, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
