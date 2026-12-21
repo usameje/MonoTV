@@ -1,46 +1,20 @@
 package tv.own.owntv.features.vod.mono
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
-import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.background
-import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.OwnTVPopup
-import tv.own.owntv.ui.components.mono.MonoMenuGroupLabel
-import tv.own.owntv.ui.components.mono.MonoMenuItem
-import tv.own.owntv.ui.components.longPressMenuGuard
-import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.components.mono.MonoSidePanelHost
+import tv.own.owntv.ui.components.mono.MonoSidePanelItem
+import tv.own.owntv.ui.shared.components.MonoSidePanelSection
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.components.ratingFilterLabel
-import tv.own.owntv.ui.shared.text.MonoText
-import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-import tv.own.owntv.ui.theme.ownTvTween
-
-private const val SLIDE_MS = 220
 
 /** One row of the sort section: its own icon, its label and the line that says what it does. */
 internal class SortChoice(
@@ -59,10 +33,10 @@ internal val SortChoices = listOf(
 )
 
 /**
- * Filter & sort for Movies and Series: a panel sliding in from the end edge over a dimmed page, the
- * same family as the Hold-OK panel. An IMDb minimum and a sort order; picking either applies it and
- * closes the panel. Favorites and History have one fixed order, so their sort section is a single
- * disabled row. Back closes it.
+ * Filter & sort for Movies and Series, in the shared side panel: a sort section (every row with its own
+ * icon and hint) and an IMDb section (no icons; the check marks the choice). Picking a row applies it and
+ * closes the panel. Favorites and History have one fixed order, so their sort section is a single disabled
+ * row. Back closes it.
  */
 @Composable
 internal fun MonoFilterSortPanel(
@@ -75,46 +49,13 @@ internal fun MonoFilterSortPanel(
     onDismiss: () -> Unit,
 ) {
     val focus = remember { FocusRequester() }
-    val slide = remember { Animatable(1f) }
-    val spec = ownTvTween<Float>(SLIDE_MS)
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    LaunchedEffect(Unit) {
-        slide.animateTo(0f, spec)
-    }
-    LaunchedEffect(Unit) {
-        withFrameNanos { }
-        runCatching { focus.requestFocus() }
-    }
-    BackHandler { onDismiss() }
-    OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true, stageScaled = false) {
-        val colors = MonoThemeTokens.colors
-        val spacing = MonoThemeTokens.spacing
-        Box(
-            Modifier.fillMaxSize().background(colors.scrim).longPressMenuGuard(),
-            contentAlignment = Alignment.CenterEnd,
-        ) {
-            Column(
-                Modifier
-                    .width(360.dp)
-                    .fillMaxHeight()
-                    .graphicsLayer { translationX = size.width * slide.value * if (rtl) -1f else 1f }
-                    .background(colors.popupSurface)
-                    .padding(horizontal = spacing.lg, vertical = spacing.tvSafeVertical)
-                    .verticalScroll(rememberScrollState())
-                    .trapAllFocusExit()
-                    .focusGroup(),
-            ) {
-                MonoText(
-                    text = stringResource(R.string.browse_filter_sort),
-                    style = MonoThemeTokens.typography.heading,
-                    color = colors.onBackground,
-                    maxLines = 1,
-                    modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.sm),
-                )
-                SortSection(series, sortMode, fixedOrder, focus.takeUnless { fixedOrder }, onPickSort)
-                RatingSection(ratingFilter, focus.takeIf { fixedOrder }, onPickRating)
-            }
-        }
+    MonoSidePanelHost(
+        title = stringResource(R.string.browse_filter_sort),
+        onBack = onDismiss,
+        initialFocus = focus,
+    ) {
+        SortSection(series, sortMode, fixedOrder, focus.takeUnless { fixedOrder }, onPickSort)
+        RatingSection(ratingFilter, focus.takeIf { fixedOrder }, onPickRating)
     }
 }
 
@@ -126,9 +67,9 @@ private fun SortSection(
     focus: FocusRequester?,
     onPick: (SortMode) -> Unit,
 ) {
-    MonoMenuGroupLabel(stringResource(if (series) R.string.content_sort_series_title else R.string.content_sort_movies_title))
+    MonoSidePanelSection(stringResource(if (series) R.string.content_sort_series_title else R.string.content_sort_movies_title))
     if (fixedOrder) {
-        MonoMenuItem(
+        MonoSidePanelItem(
             text = stringResource(R.string.content_newest_first),
             icon = OwnTVIcon.CALENDAR,
             enabled = false,
@@ -138,7 +79,7 @@ private fun SortSection(
         return
     }
     SortChoices.forEach { choice ->
-        MonoMenuItem(
+        MonoSidePanelItem(
             text = stringResource(choice.label),
             subtitle = stringResource(choice.hint),
             icon = choice.icon,
@@ -151,11 +92,10 @@ private fun SortSection(
 
 @Composable
 private fun RatingSection(current: RatingFilterOption, focus: FocusRequester?, onPick: (RatingFilterOption) -> Unit) {
-    MonoMenuGroupLabel(stringResource(R.string.rating_filter_imdb))
+    MonoSidePanelSection(stringResource(R.string.rating_filter_imdb))
     RatingFilterOption.entries.forEach { option ->
-        MonoMenuItem(
+        MonoSidePanelItem(
             text = ratingFilterLabel(option),
-            icon = OwnTVIcon.STAR,
             checked = option == current,
             onClick = { onPick(option) },
             modifier = if (option == current && focus != null) Modifier.focusRequester(focus) else Modifier,

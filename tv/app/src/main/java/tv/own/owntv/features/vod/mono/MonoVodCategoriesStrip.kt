@@ -37,6 +37,7 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.PosterSkeleton
+import tv.own.owntv.ui.shared.components.MonoCountBadge
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens

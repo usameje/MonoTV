@@ -1,0 +1,308 @@
+package tv.own.owntv.ui.shared.components
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import tv.own.owntv.ui.shared.format.westernDigits
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.text.control
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+
+/** The one overlay pattern for menus and panels: its measures, fixed in one place. */
+object MonoSidePanelDefaults {
+    /** Every panel is this wide; a name that does not fit ellipsizes. */
+    val Width: Dp = 380.dp
+
+    /** Every row is at least this tall: the same target in the category list, the sort list and the options. */
+    val RowHeight: Dp = 48.dp
+
+    const val SlideMs: Int = 220
+}
+
+/**
+ * The offset in px of a panel [slide] of the way off its end edge: 1 is fully out, 0 is in place. The end
+ * edge is the right one in left-to-right and the left one in right-to-left, so the sign follows [rtl].
+ */
+fun sidePanelOffsetPx(slide: Float, panelWidthPx: Float, edgeGapPx: Float, rtl: Boolean): Float =
+    (panelWidthPx + edgeGapPx) * slide * if (rtl) -1f else 1f
+
+/**
+ * A floating rounded card on the end edge over a dimmed page: the shape every menu, picker and options
+ * panel of the TV shares. Title (with an optional count badge) on top, then the [content], sections and
+ * rows from [MonoSidePanelSection] and [MonoSidePanelRow]. The window, Back and focus are the host's.
+ *
+ * [scrollable] scrolls the content in the card; pass false when the content scrolls itself (a lazy list
+ * that takes `Modifier.weight(1f, fill = false)`).
+ */
+@Composable
+fun MonoSidePanel(
+    title: String,
+    modifier: Modifier = Modifier,
+    scrimModifier: Modifier = Modifier,
+    count: Int? = null,
+    titleMaxLines: Int = 1,
+    scrollable: Boolean = true,
+    enterSpec: AnimationSpec<Float> = tween(MonoSidePanelDefaults.SlideMs),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
+    val shape = MonoThemeTokens.shapes.sheet
+    val slide = remember { Animatable(1f) }
+    LaunchedEffect(Unit) { slide.animateTo(0f, enterSpec) }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val edgeGapPx = with(LocalDensity.current) { spacing.tvSafeHorizontal.toPx() }
+    Box(
+        scrimModifier.fillMaxSize().background(colors.scrim),
+        contentAlignment = Alignment.CenterEnd,
+    ) {
+        Column(
+            modifier
+                .padding(end = spacing.tvSafeHorizontal, top = spacing.tvSafeVertical, bottom = spacing.tvSafeVertical)
+                .width(MonoSidePanelDefaults.Width)
+                .graphicsLayer { translationX = sidePanelOffsetPx(slide.value, size.width, edgeGapPx, rtl) }
+                .background(colors.popupSurface, shape)
+                .border(1.dp, colors.popupBorder, shape)
+                .padding(spacing.md)
+                .focusGroup(),
+        ) {
+            MonoSidePanelHeader(title, count, titleMaxLines)
+            if (scrollable) {
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), content = content)
+            } else {
+                content()
+            }
+        }
+    }
+}
+
+@Composable
+private fun MonoSidePanelHeader(title: String, count: Int?, maxLines: Int) {
+    val spacing = MonoThemeTokens.spacing
+    Row(
+        Modifier.fillMaxWidth().padding(start = spacing.sm, end = spacing.sm, top = spacing.xs, bottom = spacing.md),
+        horizontalArrangement = Arrangement.spacedBy(spacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        MonoText(
+            text = title,
+            style = MonoThemeTokens.typography.heading,
+            color = MonoThemeTokens.colors.onBackground,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
+            textDirection = TextDirection.Content,
+            modifier = Modifier.weight(1f),
+        )
+        if (count != null) MonoCountBadge(count, focused = false)
+    }
+}
+
+/** A section heading inside a panel. */
+@Composable
+fun MonoSidePanelSection(text: String) {
+    val spacing = MonoThemeTokens.spacing
+    MonoText(
+        text = text,
+        style = MonoThemeTokens.typography.meta,
+        color = MonoThemeTokens.colors.onSurfaceMuted,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        textDirection = TextDirection.Content,
+        modifier = Modifier.fillMaxWidth().padding(start = spacing.md, end = spacing.md, top = spacing.md, bottom = spacing.xs),
+    )
+}
+
+/** A thin rule between the parts of a panel. */
+@Composable
+fun MonoSidePanelDivider() {
+    Box(
+        Modifier
+            .padding(vertical = MonoThemeTokens.spacing.sm)
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(MonoThemeTokens.colors.surfaceVariant),
+    )
+}
+
+/**
+ * One row. Focused it takes `focusFill` and every ink on it switches to `onFocus` / `onFocusMuted` (§3);
+ * the check is the accent on the panel and `onFocus` on the fill. [leading] and [trailing] get the tint
+ * to draw an icon with. Order at the end: [value], [trailing], the check, then the count badge.
+ */
+@Composable
+fun MonoSidePanelRow(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    value: String? = null,
+    count: Int? = null,
+    checked: Boolean = false,
+    enabled: Boolean = true,
+    danger: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
+    leading: (@Composable (tint: Color) -> Unit)? = null,
+    trailing: (@Composable (tint: Color) -> Unit)? = null,
+) {
+    val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val ink = when {
+        focused -> colors.onFocus
+        danger -> colors.error
+        else -> colors.onBackground
+    }
+    val muted = when {
+        focused -> colors.onFocusMuted
+        danger -> colors.error
+        else -> colors.onSurfaceMuted
+    }
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = MonoSidePanelDefaults.RowHeight)
+            .alpha(if (enabled) 1f else 0.45f)
+            .background(if (focused) colors.focusFill else Color.Transparent, MonoThemeTokens.shapes.medium)
+            .onPreviewKeyEvent { e ->
+                if (onLongClick != null && enabled && e.type == KeyEventType.KeyDown && e.key == Key.Menu) {
+                    onLongClick(); true
+                } else {
+                    false
+                }
+            }
+            .combinedClickable(
+                interactionSource = interaction,
+                indication = null,
+                enabled = enabled,
+                onClick = onClick,
+                onLongClick = onLongClick,
+            )
+            .padding(horizontal = 14.dp, vertical = spacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        leading?.invoke(muted)
+        // The name keeps to the row's start edge and reads in its own direction, so an Arabic name in a
+        // left-to-right app (or the reverse) never drifts toward the count.
+        Column(Modifier.weight(1f)) {
+            MonoText(
+                text = text,
+                style = MonoThemeTokens.typography.label.copy(
+                    fontWeight = if (focused || checked) FontWeight.SemiBold else FontWeight.Medium,
+                ).control(),
+                color = ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textDirection = TextDirection.Content,
+            )
+            if (!subtitle.isNullOrBlank()) {
+                MonoText(
+                    text = subtitle,
+                    style = MonoThemeTokens.typography.meta,
+                    color = muted,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    textDirection = TextDirection.Content,
+                )
+            }
+        }
+        if (!value.isNullOrBlank()) {
+            MonoText(
+                text = value,
+                style = MonoThemeTokens.typography.meta,
+                color = muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textDirection = TextDirection.Content,
+            )
+        }
+        trailing?.invoke(muted)
+        if (checked) MonoCheckMark(if (focused) colors.onFocus else colors.accent, Modifier.size(16.dp))
+        if (count != null && count > 0) MonoCountBadge(count, focused)
+    }
+}
+
+/** The check that marks the chosen row, in every panel. */
+@Composable
+fun MonoCheckMark(tint: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val s = size.minDimension / 24f
+        val path = Path().apply {
+            moveTo(5f * s, 12.5f * s)
+            lineTo(10f * s, 17.5f * s)
+            lineTo(19f * s, 7f * s)
+        }
+        drawPath(path, tint, style = Stroke(width = 2.4f * s, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+/**
+ * A small rounded pill holding an item count, the same in a panel and on a chip: tabular numbers so a
+ * column of badges lines up, a soft ink tint that shows on the panel and on a chip alike, and a softer
+ * ink-coloured fill on a focused (light) row or chip.
+ */
+@Composable
+fun MonoCountBadge(count: Int, focused: Boolean, modifier: Modifier = Modifier) {
+    val colors = MonoThemeTokens.colors
+    val fill = if (focused) colors.onFocus.copy(alpha = 0.12f) else colors.onBackground.copy(alpha = 0.14f)
+    val ink = if (focused) colors.onFocus else colors.onSurfaceMuted
+    MonoText(
+        text = count.toString().westernDigits(),
+        style = MonoThemeTokens.typography.meta.merge(TextStyle(fontFeatureSettings = "tnum")).control(),
+        color = ink,
+        maxLines = 1,
+        modifier = modifier
+            .background(fill, MonoThemeTokens.shapes.pill)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+    )
+}
