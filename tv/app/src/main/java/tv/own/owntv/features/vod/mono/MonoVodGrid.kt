@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +27,9 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.paging.LoadState
@@ -177,6 +181,8 @@ private fun <T : Any> LoadedGrid(
     val cursor = remember(fit) { GridCursor(fit) }
     val items = ui.items
     val gap = MonoThemeTokens.spacing.lg
+    val bounds = remember { GridBounds() }
+    CardUnderPill(ui, focus, cursor, bounds)
     LazyVerticalGrid(
         columns = GridCells.Fixed(fit.columns),
         state = ui.gridState,
@@ -186,6 +192,7 @@ private fun <T : Any> LoadedGrid(
         modifier = Modifier
             .fillMaxSize()
             .onFocusChanged { cursor.gridFocused = it.hasFocus }
+            .onGloballyPositioned { bounds.left = it.boundsInWindow().left; bounds.width = it.size.width.toFloat() }
             .channelPaging(ui, cursor),
     ) {
         items(
@@ -200,6 +207,35 @@ private fun <T : Any> LoadedGrid(
                 GridCard(GridSlot(ui, cards, actions, focus, cursor), item, index)
             }
         }
+    }
+}
+
+/** Where the grid sits in the window, in pixels. */
+private class GridBounds {
+    var left = 0f
+    var width = 0f
+}
+
+/** Down from a pill lands on the card under it, in the first row on screen. */
+@Composable
+private fun <T : Any> CardUnderPill(ui: MonoGridUi<T>, focus: MonoGridFocus, cursor: GridCursor, bounds: GridBounds) {
+    val density = LocalDensity.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val spacing = MonoThemeTokens.spacing
+    val startPad = with(density) { spacing.tvSafeHorizontal.toPx() }
+    val gap = with(density) { spacing.lg.toPx() }
+    val cardWidth = with(density) { cursor.fit.cardWidth.dp.toPx() }
+    val gridState = ui.gridState
+    val items = ui.items
+    DisposableEffect(focus, cursor, rtl, startPad, gap, cardWidth, gridState, items) {
+        focus.cardUnder = under@{ x ->
+            if (bounds.width <= 0f) return@under false
+            val column = gridColumnUnder(x, bounds.left, bounds.width, startPad, cardWidth, gap, cursor.columns, rtl)
+            val target = cardBelowIndex(gridState.firstVisibleItemIndex, column, cursor.columns, items.itemCount)
+                ?: return@under false
+            runCatching { cursor.requesterAt(target).requestFocus() }.getOrDefault(false)
+        }
+        onDispose { focus.cardUnder = null }
     }
 }
 

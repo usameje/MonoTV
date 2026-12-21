@@ -154,4 +154,31 @@ class MonoBrowseLogicTest {
         assertEquals(1, gridFit(50f, 112f, 16f).columns)
         assertEquals(2, gridFit(240f, 112f, 16f).columns)
     }
+
+    @Test
+    fun `Down from a pill picks the column under its centre`() {
+        // 5 columns of 100px cards, 20px apart, 50px from the grid's start edge: centres 100, 220, 340, 460, 580.
+        fun col(x: Float, rtl: Boolean = false) = gridColumnUnder(x, 0f, 680f, 50f, 100f, 20f, 5, rtl)
+        assertEquals(0, col(10f))
+        assertEquals(0, col(150f))
+        assertEquals(1, col(170f))
+        assertEquals(3, col(470f))
+        assertEquals(4, col(2000f))
+        // RTL: the first column is on the right (centre 580 from the right edge is x = 100).
+        assertEquals(4, col(100f, rtl = true))
+        assertEquals(0, col(580f, rtl = true))
+        // A grid offset in the window.
+        assertEquals(1, gridColumnUnder(320f, 100f, 680f, 50f, 100f, 20f, 5, false))
+        assertEquals(0, gridColumnUnder(320f, 100f, 680f, 50f, 100f, 20f, 1, false))
+    }
+
+    @Test
+    fun `Down from a pill lands in the first row on screen`() {
+        assertEquals(3, cardBelowIndex(firstVisibleIndex = 0, column = 3, columns = 5, itemCount = 100))
+        // Scrolled: the first visible index can sit mid-row; the row starts at its column 0.
+        assertEquals(23, cardBelowIndex(firstVisibleIndex = 22, column = 3, columns = 5, itemCount = 100))
+        // A short last row: the last card.
+        assertEquals(2, cardBelowIndex(firstVisibleIndex = 0, column = 4, columns = 5, itemCount = 3))
+        assertNull(cardBelowIndex(firstVisibleIndex = 0, column = 1, columns = 5, itemCount = 0))
+    }
 }

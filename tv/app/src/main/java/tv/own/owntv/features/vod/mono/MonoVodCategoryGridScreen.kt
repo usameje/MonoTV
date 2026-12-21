@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -39,6 +40,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
@@ -108,6 +111,20 @@ internal class MonoGridFocus {
     val search = FocusRequester()
     val firstItem = FocusRequester()
     val restore = FocusRequester()
+
+    /** The focused pill's centre, in window pixels. */
+    var pillCenterX: Float? = null
+
+    /** Set by the loaded grid: focus the card under a window x in the first row on screen. */
+    var cardUnder: ((Float) -> Boolean)? = null
+
+    /** Down from a pill: the card right below it, else the first card. */
+    fun toCardBelow(): Boolean {
+        val x = pillCenterX
+        val under = cardUnder
+        if (x != null && under != null && under(x)) return true
+        return toGridOrToolbar()
+    }
 
     /**
      * Up from the first card row: the pill nearest above [column] of [columns]. The start half sits under
@@ -272,7 +289,7 @@ private fun <T : Any> MonoVodGridToolbar(
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (e.key) {
                     Key.DirectionUp -> { onUpToTopBar(); true }
-                    Key.DirectionDown -> { focus.toGridOrToolbar(); true }
+                    Key.DirectionDown -> { focus.toCardBelow(); true }
                     else -> false
                 }
             }
@@ -292,6 +309,7 @@ private fun <T : Any> MonoVodGridToolbar(
                 .weight(1f, fill = false)
                 .fillMaxHeight()
                 .focusRequester(focus.category)
+                .pillAnchor(focus)
                 .focusProperties { end = focus.filterSort },
         )
         Spacer(Modifier.width(spacing.lg))
@@ -303,16 +321,34 @@ private fun <T : Any> MonoVodGridToolbar(
                 modifier = Modifier
                     .fillMaxHeight()
                     .focusRequester(focus.filterSort)
+                    .pillAnchor(focus)
                     .focusProperties { start = focus.category },
             )
             MonoVodToolbarPill(
                 label = stringResource(R.string.common_search),
                 icon = OwnTVIcon.SEARCH,
                 onClick = actions.onOpenSearch,
-                modifier = Modifier.fillMaxHeight().focusRequester(focus.search),
+                modifier = Modifier.fillMaxHeight().focusRequester(focus.search).pillAnchor(focus),
             )
         }
     }
+}
+
+/** Keeps [MonoGridFocus.pillCenterX] on this pill's centre while it has focus. */
+private fun Modifier.pillAnchor(focus: MonoGridFocus): Modifier = composed {
+    val anchor = remember { PillAnchor() }
+    onGloballyPositioned {
+        anchor.centerX = it.boundsInWindow().center.x
+        if (anchor.focused) focus.pillCenterX = anchor.centerX
+    }.onFocusChanged {
+        anchor.focused = it.hasFocus
+        if (it.hasFocus) focus.pillCenterX = anchor.centerX
+    }
+}
+
+private class PillAnchor {
+    var centerX = 0f
+    var focused = false
 }
 
 /** `Filter & sort`, or `Filter & sort · 7.0+` while a minimum rating is on, so a hidden filter never surprises. */

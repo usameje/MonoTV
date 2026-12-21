@@ -39,6 +39,25 @@ internal fun gridFit(available: Float, hubCard: Float, gap: Float): GridFit {
 }
 
 /**
+ * The grid column whose card centre is nearest [x] (a pill's centre), all in window pixels. The grid spans
+ * [gridLeft] to [gridLeft] + [gridWidth], its [cardWidth] cards start [startPad] from its start edge, [gap] apart;
+ * in RTL the first column is on the right.
+ */
+internal fun gridColumnUnder(x: Float, gridLeft: Float, gridWidth: Float, startPad: Float, cardWidth: Float, gap: Float, columns: Int, rtl: Boolean): Int {
+    if (columns <= 1) return 0
+    val fromStart = if (rtl) gridLeft + gridWidth - x else x - gridLeft
+    val column = ((fromStart - startPad - cardWidth / 2f) / (cardWidth + gap)).roundToInt()
+    return column.coerceIn(0, columns - 1)
+}
+
+/** The card in [column] of the first grid row on screen (the last card when that row is short), or null with no cards. */
+internal fun cardBelowIndex(firstVisibleIndex: Int, column: Int, columns: Int, itemCount: Int): Int? {
+    if (itemCount <= 0 || columns <= 0) return null
+    val rowStart = firstVisibleIndex.coerceAtLeast(0) / columns * columns
+    return (rowStart + column).coerceAtMost(itemCount - 1)
+}
+
+/**
  * What Level 2 puts under the hero text, in dp: the one pill row (as tall as its tallest pill, the
  * category pill with its count badge: a meta line with [MonoSpacing.xs] above and below, in [MonoSpacing.sm]
  * padding), [MonoSpacing.xl] to the cards, one row of [cardHeight] cards with the focused one's growth under
