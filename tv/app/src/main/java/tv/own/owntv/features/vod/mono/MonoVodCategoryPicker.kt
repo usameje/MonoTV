@@ -34,7 +34,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.TextInputDialog
+import tv.own.owntv.ui.components.mono.MonoTextInputPanel
 import tv.own.owntv.ui.components.mono.MonoSidePanelHost
 import tv.own.owntv.ui.components.mono.MonoSidePanelItem
 import tv.own.owntv.ui.shared.components.MonoSidePanelDivider
@@ -88,11 +88,10 @@ internal fun MonoVodCategoryPicker(
     }
 
     if (searchOpen) {
-        TextInputDialog(
+        MonoTextInputPanel(
             title = stringResource(R.string.browse_filter_categories_hint),
             initial = query,
             confirmLabel = stringResource(R.string.common_search),
-            allowBlank = true,
             onConfirm = { query = it; searchOpen = false },
             onDismiss = { searchOpen = false },
         )

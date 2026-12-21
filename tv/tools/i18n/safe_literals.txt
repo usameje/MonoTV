@@ -1226,6 +1226,7 @@
 1	url	app/src/main/java/tv/own/owntv/ui/components/mono/HeroTrailer.kt	.googlevideo.com
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/HeroTrailer.kt	Content-Range
 1	url	app/src/main/java/tv/own/owntv/ui/components/mono/HeroTrailer.kt	googlevideo.com
+1	empty	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTextInputPanel.kt	\0
 1	preference-key	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	delete_subtitles
 1	preference-key	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	favourite
 1	preference-key	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	hide

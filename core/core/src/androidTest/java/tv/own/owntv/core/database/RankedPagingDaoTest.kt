@@ -23,8 +23,9 @@ import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.model.SourceType
 
 /**
- * The "Highest rated" paging lists against the real SQL: obscure titles at 10.0 with too few votes drop
- * out of every scope (all sources, one category) for movies and series, and the rest come best first.
+ * The "Highest rated" paging lists against the real SQL: titles with enough votes come first, best
+ * rating first; obscure titles at 10.0 (a provider-only rating, too few votes) are still listed, but only
+ * after every qualifying one, in every scope (all sources, one category) for movies and series.
  */
 @RunWith(AndroidJUnit4::class)
 class RankedPagingDaoTest {
@@ -81,7 +82,7 @@ class RankedPagingDaoTest {
     }
 
     @Test
-    fun moviesDropTitlesWithTooFewVotesInEveryScope() = runBlocking {
+    fun moviesWithTooFewVotesOrOnlyAProviderRatingComeAfterTheQualifyingOnes() = runBlocking {
         db.movieDao().insertAll(
             listOf(
                 movie("imdbEnough", 80, "IMDB", action),
@@ -108,13 +109,16 @@ class RankedPagingDaoTest {
         votes("movie", 2, MIN_TMDB_VOTES_FOR_RANKING - 1)
 
         val dao = db.movieDao()
-        assertEquals(listOf("tmdbEnough", "imdbEnough"), load(dao.rankedPaging(listOf(source))))
-        assertEquals(listOf("imdbEnough"), load(dao.rankedPagingInCategory(action)))
-        assertEquals(listOf("tmdbEnough"), load(dao.rankedPagingInCategory(drama)))
+        assertEquals(
+            listOf("tmdbEnough", "imdbEnough", "imdbFew", "providerOnly", "tmdbFew"),
+            load(dao.rankedPaging(listOf(source))),
+        )
+        assertEquals(listOf("imdbEnough", "imdbFew"), load(dao.rankedPagingInCategory(action)))
+        assertEquals(listOf("tmdbEnough", "providerOnly", "tmdbFew"), load(dao.rankedPagingInCategory(drama)))
     }
 
     @Test
-    fun seriesDropTitlesWithTooFewVotesInEveryScope() = runBlocking {
+    fun seriesWithTooFewVotesOrOnlyAProviderRatingComeAfterTheQualifyingOnes() = runBlocking {
         db.seriesDao().insertSeriesNormalized(
             listOf(
                 series("tmdbEnough", 90, "TMDB", action, tmdbId = 1),
@@ -126,9 +130,9 @@ class RankedPagingDaoTest {
         votes("tv", 2, MIN_TMDB_VOTES_FOR_RANKING - 1)
 
         val dao = db.seriesDao()
-        assertEquals(listOf("tmdbEnough"), load(dao.rankedPaging(listOf(source))))
-        assertEquals(listOf("tmdbEnough"), load(dao.rankedPagingInCategory(action)))
-        assertEquals(emptyList<String>(), load(dao.rankedPagingInCategory(drama)))
+        assertEquals(listOf("tmdbEnough", "providerOnly", "tmdbFew"), load(dao.rankedPaging(listOf(source))))
+        assertEquals(listOf("tmdbEnough", "tmdbFew"), load(dao.rankedPagingInCategory(action)))
+        assertEquals(listOf("providerOnly"), load(dao.rankedPagingInCategory(drama)))
     }
 
     @Test
@@ -149,5 +153,33 @@ class RankedPagingDaoTest {
         votes("movie", 1, MIN_TMDB_VOTES_FOR_RANKING)
         votes("movie", 2, MIN_TMDB_VOTES_FOR_RANKING)
         assertEquals(listOf("Beta"), load(db.movieDao().rankedPaging(listOf(source), "beta")))
+    }
+
+    @Test
+    fun providerOnlyRatingsAtTenNeverTopTheListButStayListed() = runBlocking {
+        db.movieDao().insertAll(
+            listOf(
+                movie("League of Gods", 100, "PROVIDER", action),
+                movie("Unrated", 0, "NONE", action),
+                movie("Dune", 84, "TMDB", action, tmdbId = 1),
+            ),
+        )
+        votes("movie", 1, MIN_TMDB_VOTES_FOR_RANKING)
+        assertEquals(listOf("Dune", "League of Gods", "Unrated"), load(db.movieDao().rankedPaging(listOf(source))))
+    }
+
+    @Test
+    fun aMinimumRatingKeepsTheSameOrderAndTheFloor() = runBlocking {
+        db.movieDao().insertAll(
+            listOf(
+                movie("Snitch", 100, "TMDB", action, tmdbId = 2),
+                movie("Good", 75, "TMDB", action, tmdbId = 1),
+                movie("Weak", 50, "TMDB", action, tmdbId = 3),
+            ),
+        )
+        votes("movie", 1, MIN_TMDB_VOTES_FOR_RANKING)
+        votes("movie", 2, 1)
+        votes("movie", 3, MIN_TMDB_VOTES_FOR_RANKING)
+        assertEquals(listOf("Good", "Snitch"), load(db.movieDao().rankedPaging(listOf(source), minimumX10 = 70)))
     }
 }

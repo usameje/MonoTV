@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
+import tv.own.owntv.ui.components.mono.MonoTextInputPanel
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.hasFixedOrder
 import tv.own.owntv.features.categorylock.CategoryLockPrompts
@@ -110,11 +111,10 @@ private fun <T : Any> BrowsePickers(context: MonoBrowseContext<T>) {
         val query by model.searchQuery.collectAsStateWithLifecycle()
         val label = context.selectedItem?.let { monoVodCategoryLabel(it, model.allLabelRes) }
             ?: stringResource(model.allLabelRes)
-        TextInputDialog(
+        MonoTextInputPanel(
             title = stringResource(R.string.content_search_in, label),
             initial = query,
             confirmLabel = stringResource(R.string.common_search),
-            allowBlank = true,
             onConfirm = { model.setSearchQuery(it); dialogs.searchOpen = false },
             onDismiss = { dialogs.searchOpen = false },
         )

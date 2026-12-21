@@ -1779,13 +1779,16 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	e.seasonNumber AS seasonNumber, e.episodeNumber AS episodeNumber,
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	episodeSeries.remoteId AS seriesRemoteId, episodeSeries.name AS seriesName,
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	p.updatedAt AS at, p.positionMs AS positionMs, p.durationMs AS durationMs
-13	empty	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	\0
+14	empty	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	\0
 4	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	)
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	,
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	) THEN 0 ELSE 1 END
+2	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	,
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	.effective_rating_x10 >=
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	.nameKey LIKE '%' || ? || '%'
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	:minImdbVotes
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	:minTmdbVotes
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	AND
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	CASE WHEN (
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	INNER JOIN custom_category_members c ON c.itemId = m.id AND c.profileId = ? AND c.mediaType = 'MOVIE' AND c.contextKey = ?
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	INNER JOIN custom_category_members c ON c.itemId = s.id AND c.profileId = ? AND c.mediaType = 'SERIES' AND c.contextKey = ?
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RankedPaging.kt	ORDER BY

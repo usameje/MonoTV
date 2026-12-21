@@ -1483,6 +1483,17 @@ class SeriesViewModel(
         val rating = sort == SettingsRepository.SortMode.RATING
         val dateAdded = sort == SettingsRepository.SortMode.DATE_ADDED
         val searchKey = nameKeyOf(query)
+        // Highest rated: qualifying titles first, the rest after them, with or without a minimum rating.
+        val minimumX10 = ratingFilter.minimumRatingX10
+        if (rating && key !is LiveKey.Favorites && key !is LiveKey.History) {
+            return when (key) {
+                LiveKey.All, LiveKey.Catchup -> seriesDao.rankedPaging(ids, searchKey, minimumX10)
+                is LiveKey.Custom -> seriesDao.rankedPagingCustom(c.profileId, key.id, ids, searchKey, minimumX10)
+                is LiveKey.Folder -> seriesDao.rankedPagingInCategory(key.id, searchKey, minimumX10)
+                LiveKey.Favorites -> seriesDao.pagingFavoritesManual(c.profileId, ContentOrderEntity.FAV_CONTEXT, ids)
+                LiveKey.History -> seriesDao.pagingHistory(c.profileId, ids)
+            }
+        }
         ratingFilter.minimumRatingX10?.let { minimum ->
             return when (key) {
                 LiveKey.All, LiveKey.Catchup -> effectiveRatingDao.pagingSeriesAtOrAbove(ids, minimum, searchKey)
@@ -1494,15 +1505,6 @@ class SeriesViewModel(
                     c.profileId, key.id, ids, minimum, searchKey,
                 )
                 is LiveKey.Folder -> effectiveRatingDao.pagingSeriesInCategoryAtOrAbove(key.id, minimum, searchKey)
-            }
-        }
-        if (rating && key !is LiveKey.Favorites && key !is LiveKey.History) {
-            return when (key) {
-                LiveKey.All, LiveKey.Catchup -> seriesDao.rankedPaging(ids, searchKey)
-                is LiveKey.Custom -> seriesDao.rankedPagingCustom(c.profileId, key.id, ids, searchKey)
-                is LiveKey.Folder -> seriesDao.rankedPagingInCategory(key.id, searchKey)
-                LiveKey.Favorites -> seriesDao.pagingFavoritesManual(c.profileId, ContentOrderEntity.FAV_CONTEXT, ids)
-                LiveKey.History -> seriesDao.pagingHistory(c.profileId, ids)
             }
         }
         return if (query.isBlank()) when (key) {

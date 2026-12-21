@@ -48,6 +48,24 @@ class EffectiveRatingDaoQueryTest {
     }
 
     @Test
+    fun `ranked lists order by the floor but never filter by it`() {
+        listOf(rankedMoviesSql(listOf(1L)), rankedSeriesInCategorySql(7L), rankedCustomMoviesSql(1L, "c", listOf(1L))).map { it.sql }
+            .forEach { sql ->
+                val where = sql.substringAfter(" WHERE ").substringBefore(" ORDER BY ")
+                val order = sql.substringAfter(" ORDER BY ")
+                assertFalse("floor in WHERE: $sql", where.contains("rating_source"))
+                assertTrue(order, order.startsWith("CASE WHEN (") && order.contains(") THEN 0 ELSE 1 END, "))
+            }
+    }
+
+    @Test
+    fun `a minimum rating narrows the ranked list and keeps its order`() {
+        val sql = rankedMoviesSql(listOf(1L), minimumX10 = 70).sql
+        assertTrue(sql, sql.contains("m.effective_rating_x10 >= 70"))
+        assertFalse(rankedMoviesSql(listOf(1L)).sql.contains("effective_rating_x10 >="))
+    }
+
+    @Test
     fun `ranked lists are scoped to their sources, category or custom category`() {
         assertTrue(rankedMoviesSql(listOf(1L, 2L)).sql.contains("m.sourceId IN (1,2)"))
         assertTrue(rankedMoviesInCategorySql(7L).sql.contains("m.categoryId = 7"))
