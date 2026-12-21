@@ -35,7 +35,7 @@ import tv.own.owntv.ui.components.mono.HeroPageState
 import tv.own.owntv.ui.components.mono.HeroRows
 import tv.own.owntv.ui.components.mono.HeroPage
 import tv.own.owntv.ui.components.mono.LandscapeCard
-import tv.own.owntv.ui.components.mono.RestoreGiveUp
+import tv.own.owntv.ui.components.mono.RowRestore
 import tv.own.owntv.ui.components.mono.SeeAll
 import tv.own.owntv.ui.shared.format.westernDigits
 
@@ -123,13 +123,14 @@ internal fun <T : Any> MonoVodHubScreen(
     ) {
         hubRowKeys(ui, providerFolders)
     }
-    HubFocusEffects(context, visibleRowKeys, listState, onEntryHook)
+    HubEntryHook(context, onEntryHook)
 
     HeroPage(
         state = heroState,
         topBar = monoBrowse.topBar,
         listState = listState,
         rowAreaKey = visibleRowKeys.firstOrNull(),
+        restore = hubRowRestore(context, visibleRowKeys),
         onBackFromRows = monoBrowse.onFocusBar,
         hero = { heroMod -> HubHero(context, heroMod) },
         modifier = modifier,
@@ -151,37 +152,37 @@ internal fun <T : Any> hubRowKeys(ui: MonoHubUi<T>, providerFolders: List<LiveRa
     providerFolders.forEach { add(hubCategoryRowKey((it.key as LiveKey.Folder).id)) }
 }
 
-/** The tab-bar entry hook, and focus back on the row that was left. */
+/** The tab-bar entry hook: the hero's Play, or the first row when there is no hero. */
 @Composable
-private fun <T : Any> HubFocusEffects(
-    context: HubRowContext<T>,
-    visibleRowKeys: List<String>,
-    listState: LazyListState,
-    onEntryHook: (((() -> Boolean)?) -> Unit)?,
-) {
+private fun <T : Any> HubEntryHook(context: HubRowContext<T>, onEntryHook: (((() -> Boolean)?) -> Unit)?) {
     val hasHero = context.ui.heroSlides.isNotEmpty()
     DisposableEffect(onEntryHook, hasHero) {
-        onEntryHook?.invoke {
-            val heroState = context.heroState
-            runCatching { if (hasHero) heroState.play.requestFocus() else heroState.firstRow.requestFocus() }
-                .getOrDefault(false)
-        }
+        onEntryHook?.invoke { context.toEntry() }
         onDispose { onEntryHook?.invoke(null) }
     }
-    // Focus back on the row left: scroll its row into the page once; the card (or chip) itself takes focus
-    // when it is placed (see restoreFocusWhenPlaced). If it never shows, one timer hands focus to the entry.
-    val restoreRowKey = context.ui.restoreRowKey
-    val toEntry = {
-        runCatching { if (hasHero) context.heroState.play.requestFocus() else context.heroState.firstRow.requestFocus() }
-        context.actions.onConsumedReturnTarget()
-    }
-    LaunchedEffect(restoreRowKey, visibleRowKeys) {
-        val targetRow = restoreRowKey ?: return@LaunchedEffect
-        val idx = visibleRowKeys.indexOf(targetRow)
-        // A row that is not there yet (still loading) is waited for; the timer below ends the wait.
-        if (idx >= 0) runCatching { listState.scrollToItem(idx) }
-    }
-    RestoreGiveUp(pending = restoreRowKey != null, onGiveUp = toEntry)
+}
+
+private fun <T : Any> HubRowContext<T>.toEntry(): Boolean = runCatching {
+    if (ui.heroSlides.isNotEmpty()) heroState.play.requestFocus() else heroState.firstRow.requestFocus()
+}.getOrDefault(false)
+
+/**
+ * Focus back on the card (or category chip) left for Details or the player: `HeroPage` scrolls its row
+ * in, the card takes focus when placed. If it never shows, focus goes to the page's entry.
+ */
+private fun <T : Any> hubRowRestore(context: HubRowContext<T>, visibleRowKeys: List<String>): RowRestore? {
+    val rowKey = context.ui.restoreRowKey ?: return null
+    val cardKey = context.ui.restoreCardKey ?: return null
+    return RowRestore(
+        rowKey = rowKey,
+        rowIndex = visibleRowKeys.indexOf(rowKey),
+        cardKey = cardKey,
+        onRestored = context.actions.onConsumedReturnTarget,
+        onGiveUp = {
+            context.toEntry()
+            context.actions.onConsumedReturnTarget()
+        },
+    )
 }
 
 @Composable
@@ -224,8 +225,6 @@ private fun <T : Any> ContinueRow(context: HubRowContext<T>) {
         initialFocusedKey = ui.restoreCardKey.takeIf { ui.restoreRowKey == HUB_ROW_CONTINUE },
         focusedCardRequester = context.focus.requester(HUB_ROW_CONTINUE),
         listState = context.focus.listState(HUB_ROW_CONTINUE),
-        restoreKey = ui.restoreCardKey.takeIf { ui.restoreRowKey == HUB_ROW_CONTINUE },
-        onRestored = context.actions.onConsumedReturnTarget,
     ) { item -> ContinueCard(context, item) }
 }
 
@@ -384,8 +383,6 @@ private fun <T : Any> MonoVodPosterRow(
         focusedCardRequester = context.focus.requester(rowKey),
         listState = context.focus.listState(rowKey),
         initialFocusedKey = context.ui.restoreCardKey.takeIf { context.ui.restoreRowKey == rowKey },
-        restoreKey = context.ui.restoreCardKey.takeIf { context.ui.restoreRowKey == rowKey },
-        onRestored = context.actions.onConsumedReturnTarget,
     ) { item -> HubCard(context, rowKey, item) }
 }
 

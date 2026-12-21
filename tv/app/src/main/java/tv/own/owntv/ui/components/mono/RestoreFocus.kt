@@ -2,6 +2,7 @@ package tv.own.owntv.ui.components.mono
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,3 +51,20 @@ internal fun RestoreGiveUp(pending: Boolean, onGiveUp: () -> Unit) {
         onGiveUp()
     }
 }
+
+/**
+ * A row page's pending focus restore (a [HeroPage]'s rows): the row [rowKey] at [rowIndex] on the page
+ * (-1 while it is not there yet) and the card [cardKey] in it. The page scrolls the row in, the row's
+ * [ContentRow] scrolls the card in and the card takes focus when placed ([restoreFocusWhenPlaced]); then
+ * [onRestored] runs. If it never shows, [onGiveUp] runs once after [RESTORE_GIVE_UP_MS].
+ */
+class RowRestore(
+    val rowKey: Any,
+    val rowIndex: Int,
+    val cardKey: Any,
+    val onRestored: () -> Unit,
+    val onGiveUp: () -> Unit,
+)
+
+/** The [RowRestore] of the row being composed, or null: a [ContentRow]'s default restore target. */
+internal val LocalRowRestore = compositionLocalOf<RowRestore?> { null }

@@ -31,7 +31,6 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.home.GuideSliceState
-import tv.own.owntv.core.home.MAX_NEW_ROW_ITEMS
 import tv.own.owntv.core.home.TrendingHomeItem
 import tv.own.owntv.core.launcher.LauncherContinuationItem
 import tv.own.owntv.core.metadata.CachedArtwork
@@ -46,6 +45,7 @@ import tv.own.owntv.ui.components.mono.HeroPage
 import tv.own.owntv.ui.components.mono.HeroSkeleton
 import tv.own.owntv.ui.components.mono.LocalHeroLayout
 import tv.own.owntv.ui.components.mono.LocalHeroMode
+import tv.own.owntv.ui.components.mono.RowRestore
 import tv.own.owntv.ui.components.mono.SEE_ALL_FOCUS_KEY
 import tv.own.owntv.ui.components.mono.rowTop
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -144,6 +144,20 @@ internal fun ForYouScreen(
     val isEmpty = !initialLoading && !newMoviesState.loading && !newSeriesState.loading &&
         slides.isEmpty() && visibleRows.isEmpty()
 
+    // Back from Details or the player to a card: HeroPage scrolls its row in, the card takes focus when placed.
+    val restoreCard = (forYouVm.lastFocus as? ForYouFocusTarget.Card)?.takeIf { restoreFocus && !initialLoading }
+    val rowRestore = restoreCard?.let { target ->
+        RowRestore(
+            rowKey = target.rowId.name,
+            rowIndex = visibleRows.indexOf(target.rowId),
+            cardKey = target.cardKey,
+            onRestored = onRestored,
+            onGiveUp = {
+                if (slides.isNotEmpty()) heroEntry() else runCatching { monoHome.heroState.firstRow.requestFocus() }
+                onRestored()
+            },
+        )
+    }
     ForYouFocusEffects(
         monoHome = monoHome,
         forYouVm = forYouVm,
@@ -153,14 +167,6 @@ internal fun ForYouScreen(
         initialLoading = initialLoading,
         restoreFocus = restoreFocus,
         emptyActionFocus = emptyActionFocus,
-        heroListState = heroListState,
-        rowListStates = rowListStates,
-        rowCardRequesters = rowCardRequesters,
-        continueItems = continueItems,
-        newMovies = newMoviesState.items,
-        newSeries = newSeriesState.items,
-        trendingItems = homeState.trendingItems,
-        favoriteChannels = homeState.favoriteLive,
         heroEntry = heroEntry,
         heroEntered = heroEntered,
         onRestored = onRestored,
@@ -192,6 +198,7 @@ internal fun ForYouScreen(
                 heroListState = heroListState,
                 rowListStates = rowListStates,
                 rowCardRequesters = rowCardRequesters,
+                restore = rowRestore,
                 scope = scope,
                 onPlayMovie = onPlayMovie,
                 onPlayEpisode = onPlayEpisode,
@@ -249,14 +256,6 @@ private fun ForYouFocusEffects(
     initialLoading: Boolean,
     restoreFocus: Boolean,
     emptyActionFocus: FocusRequester,
-    heroListState: LazyListState,
-    rowListStates: Map<ForYouRowId, LazyListState>,
-    rowCardRequesters: Map<ForYouRowId, FocusRequester>,
-    continueItems: List<LauncherContinuationItem>,
-    newMovies: List<MovieEntity>,
-    newSeries: List<SeriesEntity>,
-    trendingItems: List<TrendingHomeItem>,
-    favoriteChannels: List<ChannelEntity>,
     heroEntry: () -> Boolean,
     heroEntered: Boolean,
     onRestored: () -> Unit,
@@ -279,25 +278,8 @@ private fun ForYouFocusEffects(
         if (!restoreFocus || initialLoading) return@LaunchedEffect
         val target = forYouVm.lastFocus
         when {
-            target is ForYouFocusTarget.Card -> {
-                val rowIdx = visibleRows.indexOf(target.rowId)
-                if (rowIdx >= 0) {
-                    heroListState.scrollToItem(rowIdx)
-                    val cardIdx = rowCardIndex(
-                        target.rowId, target.cardKey,
-                        continueItems, newMovies, newSeries, trendingItems, favoriteChannels,
-                    )
-                    if (cardIdx >= 0) rowListStates[target.rowId]?.scrollToItem(cardIdx)
-                    withFrameNanos { }
-                    repeat(4) {
-                        if (runCatching { rowCardRequesters.getValue(target.rowId).requestFocus() }.getOrDefault(false)) {
-                            onRestored()
-                            return@LaunchedEffect
-                        }
-                        withFrameNanos { }
-                    }
-                }
-            }
+            // A card: the page's RowRestore brings it back and ends the restore.
+            target is ForYouFocusTarget.Card -> return@LaunchedEffect
             slides.isNotEmpty() && heroEntered -> {
                 // Returning to the hero after Details or the player: it was expanded, keep it.
                 withFrameNanos { }
@@ -361,6 +343,7 @@ private fun ForYouPopulatedView(
     heroListState: LazyListState,
     rowListStates: Map<ForYouRowId, LazyListState>,
     rowCardRequesters: Map<ForYouRowId, FocusRequester>,
+    restore: RowRestore?,
     scope: CoroutineScope,
     onPlayMovie: (Long, Long) -> Unit,
     onPlayEpisode: (Long, Long, Long) -> Unit,
@@ -381,6 +364,7 @@ private fun ForYouPopulatedView(
         topBar = monoHome.topBar,
         listState = heroListState,
         rowAreaKey = visibleRows.firstOrNull()?.name,
+        restore = restore,
         onBackFromRows = monoHome.onFocusBar,
         modifier = modifier,
         hero = { heroMod ->
@@ -560,20 +544,4 @@ private fun ForYouRowContent(
             onSeeAllFocus, { k, h -> onRowFocus(k, h, null) }, onPlayChannel, onSeeAllLive,
         )
     }
-}
-
-private fun rowCardIndex(
-    rowId: ForYouRowId,
-    cardKey: Any,
-    continueItems: List<LauncherContinuationItem>,
-    newMovies: List<MovieEntity>,
-    newSeries: List<SeriesEntity>,
-    trendingItems: List<TrendingHomeItem>,
-    channels: List<ChannelEntity>,
-): Int = when (rowId) {
-    ForYouRowId.CONTINUE -> continueItems.indexOfFirst { it.stableKey == cardKey }
-    ForYouRowId.NEW_MOVIES -> if (cardKey == SEE_ALL_FOCUS_KEY) minOf(newMovies.size, MAX_NEW_ROW_ITEMS) else newMovies.indexOfFirst { it.id == cardKey }
-    ForYouRowId.NEW_SERIES -> if (cardKey == SEE_ALL_FOCUS_KEY) minOf(newSeries.size, MAX_NEW_ROW_ITEMS) else newSeries.indexOfFirst { it.id == cardKey }
-    ForYouRowId.TRENDING -> trendingItems.indexOfFirst { it.stableKey == cardKey }
-    ForYouRowId.FAVORITE_CHANNELS -> if (cardKey == SEE_ALL_FOCUS_KEY) minOf(channels.size, MAX_NEW_ROW_ITEMS) else channels.indexOfFirst { it.id == cardKey }
 }

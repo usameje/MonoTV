@@ -94,9 +94,12 @@ fun <T> ContentRow(
     initialFocusedKey: Any? = null,
     focusedCardRequester: FocusRequester = remember { FocusRequester() },
     onItemFocused: ((Any) -> Unit)? = null,
-    /** The card to take focus back (a [key] or [SEE_ALL_FOCUS_KEY]): the row scrolls to it, it asks for focus when placed. */
-    restoreKey: Any? = null,
-    onRestored: () -> Unit = {},
+    /**
+     * The card to take focus back (a [key] or [SEE_ALL_FOCUS_KEY]): the row scrolls to it, it asks for focus
+     * when placed. Inside a [HeroPage] row it is that page's [RowRestore] for this row.
+     */
+    restoreKey: Any? = LocalRowRestore.current?.cardKey,
+    onRestored: () -> Unit = LocalRowRestore.current?.onRestored ?: {},
     startPadding: Dp = MonoThemeTokens.spacing.tvSafeHorizontal,
     endPadding: Dp = MonoThemeTokens.spacing.tvSafeHorizontal,
     itemContent: @Composable (T) -> Unit,
