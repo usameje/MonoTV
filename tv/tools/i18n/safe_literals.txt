@@ -1221,9 +1221,6 @@
 1	log	app/src/main/java/tv/own/owntv/ui/components/TvImeMetrics.kt	frame=$rect imeBottom=$imeBottom
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/ContentRow.kt	__see_all__
 1	assertion	app/src/main/java/tv/own/owntv/ui/components/mono/HeroLayout.kt	Only inside a HeroPage
-1	url	app/src/main/java/tv/own/owntv/ui/components/mono/HeroTrailer.kt	.googlevideo.com
-1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/HeroTrailer.kt	Content-Range
-1	url	app/src/main/java/tv/own/owntv/ui/components/mono/HeroTrailer.kt	googlevideo.com
 1	empty	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTextInputPanel.kt	\0
 1	preference-key	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	delete_subtitles
 1	preference-key	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	favourite
@@ -1235,6 +1232,9 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/TabBar.kt	\\d
 3	technical	app/src/main/java/tv/own/owntv/ui/components/mono/TabBar.kt	tnum
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/TabBar.kt	…
+1	url	app/src/main/java/tv/own/owntv/ui/components/mono/TrailerMediaSource.kt	.googlevideo.com
+1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/TrailerMediaSource.kt	Content-Range
+1	url	app/src/main/java/tv/own/owntv/ui/components/mono/TrailerMediaSource.kt	googlevideo.com
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/WeatherOutlineIcon.kt	M11 3.9A8.5 8.5 0 1 0 20.1 13A6.75 6.75 0 0 1 11 3.9z
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/WeatherOutlineIcon.kt	M12 16.2v6.6M9.1 17.85l5.8 3.3M9.1 21.15l5.8-3.3
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/WeatherOutlineIcon.kt	M12.8 8.6A4 4 0 1 1 19.6 12.4M16.5 1.5v1M22.5 8.5h-1M21 3.8l-.7.7

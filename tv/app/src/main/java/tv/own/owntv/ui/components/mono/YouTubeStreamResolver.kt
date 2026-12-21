@@ -57,6 +57,47 @@ internal data class ResolvedTrailer(
     val isMuxed: Boolean = audioUrl == null,
 )
 
+/** Everything one video offers, as NewPipeExtractor listed it; the hero and the trailer screen pick from it. */
+internal data class TrailerStreams(
+    val videoId: String,
+    val videoOnly: List<VideoCandidate>,
+    val audio: List<AudioCandidate>,
+    val muxed: List<VideoCandidate>,
+)
+
+/**
+ * The picture heights a trailer can play at on the TV, best first: H.264/VP9 video-only streams when there
+ * is an audio stream to go with them, and muxed streams; never AV1, never above 1080p.
+ */
+internal fun trailerQualities(streams: TrailerStreams): List<Int> {
+    val withAudio = if (selectBestAudio(streams.audio) != null) {
+        streams.videoOnly.filter { isPlayableTvVideo(it) && (isH264(it) || isVp9(it)) }
+    } else {
+        emptyList()
+    }
+    return (withAudio + streams.muxed.filter(::isPlayableTvVideo)).map { it.height }.distinct().sortedDescending()
+}
+
+/**
+ * The best streams at or below [maxHeight] (the trailer screen's pick: by height first, then H.264 over
+ * VP9, then frame rate and bitrate), with audio. Below the lowest offered height, the lowest one.
+ */
+internal fun selectTrailerForHeight(streams: TrailerStreams, maxHeight: Int): ResolvedTrailer? {
+    val audio = selectBestAudio(streams.audio)
+    val videoOnly = if (audio != null) streams.videoOnly.filter { isPlayableTvVideo(it) && (isH264(it) || isVp9(it)) } else emptyList()
+    val muxed = streams.muxed.filter(::isPlayableTvVideo)
+    val order = compareBy<VideoCandidate>({ it.height }, { if (isH264(it)) 1 else 0 }, { if (it.fps in 1..60) 1 else 0 }, { it.bitrate })
+    val all = videoOnly + muxed
+    val pick = all.filter { it.height <= maxHeight }.maxWithOrNull(order)
+        ?: all.minWithOrNull(compareBy<VideoCandidate> { it.height }.thenByDescending { it.bitrate })
+        ?: return null
+    return if (pick in videoOnly && audio != null) {
+        ResolvedTrailer(streams.videoId, pick.url, audio.url, isMuxed = false)
+    } else {
+        ResolvedTrailer(streams.videoId, pick.url, audioUrl = null, isMuxed = true)
+    }
+}
+
 /** Thread-safe LRU cache with TTL expiry and explicit eviction on playback/HTTP errors. */
 internal class TrailerStreamCache(
     private val maxEntries: Int = MAX_CACHE_ENTRIES,
@@ -217,8 +258,16 @@ internal object YouTubeStreamResolver {
 
     private val cache = TrailerStreamCache()
 
+    /** Per-video stream lists with the time they were read, oldest dropped past [MAX_CACHE_ENTRIES]. */
+    private val streamsCache = object : LinkedHashMap<String, Pair<Long, TrailerStreams>>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<Long, TrailerStreams>>?): Boolean =
+            size > MAX_CACHE_ENTRIES
+    }
+
     fun evict(videoId: String) {
-        if (videoId.isNotBlank()) cache.evict(videoId)
+        if (videoId.isBlank()) return
+        cache.evict(videoId)
+        synchronized(streamsCache) { streamsCache.remove(videoId.trim()) }
     }
 
     suspend fun resolve(
@@ -231,26 +280,48 @@ internal object YouTubeStreamResolver {
         val targetMaxHeight = targetMaxHeightForBitrate(estimatedBitrateBps)
         val cacheKey = "$cleanId@$targetMaxHeight"
         cache.get(cacheKey)?.let { return it }
+        val found = streams(cleanId, timeoutMs) ?: return null
+        val resolved = selectBestTrailerStreams(
+            videoId = cleanId,
+            videoOnly = found.videoOnly,
+            audio = found.audio,
+            muxed = found.muxed,
+            estimatedBitrateBps = estimatedBitrateBps,
+        )
+        return resolved?.also { cache.put(it, cacheKey) }
+    }
+
+    /**
+     * Every stream NewPipeExtractor lists for [videoId], read once and kept [CACHE_TTL_MS] (a playback or
+     * HTTP error drops it through [evict]). Null when the video cannot be read in [timeoutMs].
+     */
+    suspend fun streams(videoId: String, timeoutMs: Long = RESOLVE_TIMEOUT_MS): TrailerStreams? {
+        val cleanId = videoId.trim()
+        if (cleanId.isEmpty()) return null
+        synchronized(streamsCache) {
+            streamsCache[cleanId]?.let { (at, value) ->
+                if (System.currentTimeMillis() - at < CACHE_TTL_MS) return value
+                streamsCache.remove(cleanId)
+            }
+        }
         return withContext(Dispatchers.IO) {
             withTimeoutOrNull(timeoutMs) {
                 try {
                     ensureInitialized()
                     val info = StreamInfo.getInfo(ServiceList.YouTube, "$YOUTUBE_WATCH_PREFIX$cleanId")
-                    val resolved = selectBestTrailerStreams(
+                    TrailerStreams(
                         videoId = cleanId,
                         videoOnly = info.videoOnlyStreams.mapNotNull { toVideoCandidate(it, requireMuxed = false) },
                         audio = info.audioStreams.mapNotNull(::toAudioCandidate),
                         muxed = info.videoStreams.mapNotNull { toVideoCandidate(it, requireMuxed = true) },
-                        estimatedBitrateBps = estimatedBitrateBps,
                     )
-                    resolved?.also { cache.put(it, cacheKey) }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Throwable) {
                     null
                 }
             }
-        }
+        }?.also { synchronized(streamsCache) { streamsCache[cleanId] = System.currentTimeMillis() to it } }
     }
 
     private fun ensureInitialized() {

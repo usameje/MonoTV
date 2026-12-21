@@ -34,7 +34,7 @@ import tv.own.owntv.features.details.MovieTmdbOverrideDialog
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.InAppToastState
-import tv.own.owntv.ui.components.TrailerPlayerScreen
+import tv.own.owntv.ui.components.mono.MonoTrailerScreen
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.components.restoreAfterDialogClose
 import tv.own.owntv.ui.components.mono.RestoreGiveUp
@@ -266,8 +266,10 @@ private fun MovieDetailsOverlayHost(
             onSubsChanged = onSubtitlesChanged,
             onClosePopup = { closeMenu -> onSwitch(if (closeMenu) MovieOverlay.NONE else MovieOverlay.OPTIONS) },
         )
-        MovieOverlay.TRAILER -> ui.trailerKey?.let { TrailerPlayerScreen(videoKey = it, title = ui.title, onExit = close) }
-            ?: LaunchedEffect(Unit) { close() }
+        MovieOverlay.TRAILER -> ui.trailerKey?.let { key ->
+            val cantPlay = stringResource(R.string.player_trailer_blocked_title)
+            MonoTrailerScreen(videoKey = key, title = ui.title, onFailed = { toast.show(cantPlay); close() }, onExit = close)
+        } ?: LaunchedEffect(Unit) { close() }
         MovieOverlay.MORE, MovieOverlay.NONE -> Unit
     }
 }

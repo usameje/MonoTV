@@ -211,4 +211,51 @@ class YouTubeStreamResolverTest {
         now += 30_000L
         assertNull(cache.get("k3@480"))
     }
+
+    @Test
+    fun trailerQualitiesListPlayableHeightsBestFirstWithoutAv1OrAbove1080() {
+        val muxed = listOf(VideoCandidate("https://m/360", height = 360, codec = "avc1.42001E", formatSuffix = "mp4", bitrate = 500, fps = 30))
+        val streams = TrailerStreams("q", tieredH264Videos, standardAudio, muxed)
+        assertEquals(listOf(1080, 720, 480, 360), trailerQualities(streams))
+    }
+
+    @Test
+    fun trailerQualitiesDropVideoOnlyStreamsWhenThereIsNoAudio() {
+        val muxed = listOf(VideoCandidate("https://m/720", height = 720, codec = "avc1.64001F", formatSuffix = "mp4", bitrate = 1_500, fps = 30))
+        assertEquals(listOf(720), trailerQualities(TrailerStreams("noaudio", tieredH264Videos, emptyList(), muxed)))
+    }
+
+    @Test
+    fun selectTrailerForHeightTakesTheBest1080pWithAudioByDefaultWhateverTheBandwidth() {
+        val streams = TrailerStreams("def", tieredH264Videos, standardAudio, emptyList())
+        assertEquals(
+            ResolvedTrailer("def", "https://v/1080-avc", "https://a/m4a-high", isMuxed = false),
+            selectTrailerForHeight(streams, TRAILER_DEFAULT_MAX_HEIGHT),
+        )
+    }
+
+    @Test
+    fun selectTrailerForHeightHonoursALowerCapAndPrefersH264AtTheSameHeight() {
+        val streams = TrailerStreams("cap", tieredH264Videos, standardAudio, emptyList())
+        assertEquals("https://v/720-avc", selectTrailerForHeight(streams, 720)?.videoUrl)
+        val vp9Only = TrailerStreams(
+            "vp9",
+            listOf(VideoCandidate("https://v/1080-vp9", height = 1080, codec = "vp9", formatSuffix = "webm", bitrate = 3_500, fps = 30)),
+            standardAudio,
+            emptyList(),
+        )
+        assertEquals("https://v/1080-vp9", selectTrailerForHeight(vp9Only, 1080)?.videoUrl)
+    }
+
+    @Test
+    fun selectTrailerForHeightFallsBackToMuxedAndToTheLowestWhenNothingFitsTheCap() {
+        val muxed = listOf(
+            VideoCandidate("https://m/720", height = 720, codec = "avc1.64001F", formatSuffix = "mp4", bitrate = 1_500, fps = 30),
+            VideoCandidate("https://m/480", height = 480, codec = "avc1.4d401e", formatSuffix = "mp4", bitrate = 800, fps = 30),
+        )
+        val noAudio = TrailerStreams("mux", tieredH264Videos, emptyList(), muxed)
+        assertEquals(ResolvedTrailer("mux", "https://m/720", audioUrl = null, isMuxed = true), selectTrailerForHeight(noAudio, 1080))
+        assertEquals("https://m/480", selectTrailerForHeight(noAudio, 240)?.videoUrl)
+        assertNull(selectTrailerForHeight(TrailerStreams("none", emptyList(), standardAudio, emptyList()), 1080))
+    }
 }
