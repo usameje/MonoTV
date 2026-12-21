@@ -5,15 +5,24 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.theme.MonoColors
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+
+/**
+ * True inside a focused control drawn on `focusFill` (a focused [MonoSidePanelRow]): a [MonoTechBadge]
+ * there takes its focused look by itself, so every row that shows badges gets it.
+ */
+val LocalOnFocusFill = compositionLocalOf { false }
 
 /** How a [MonoTechBadge] reads: a plain fact, or a warning (a cinema recording such as CAM or TS). */
 enum class TechBadgeTone { Normal, Warning }
@@ -23,25 +32,23 @@ enum class TechBadgeTone { Normal, Warning }
  * "Atmos"), subtitles and the CAM / TS warning. One facts line tall, `shapes.small`, the same padding at
  * both ends, the text bold and centred both ways, western digits, left to right in every language
  * (they are technical tokens). A [TechBadgeTone.Warning] badge takes the palette's `error` colour for its
- * fill and ink; [ink] only colours a normal one.
+ * fill and ink; [ink] only colours a normal one. On a focused (light) row, [onFocusFill], the box keeps
+ * its shape with a contrasting `onFocus` tint and `onFocus` ink (§3), so it never melts into the fill.
  */
 @Composable
 fun MonoTechBadge(
     text: String,
     modifier: Modifier = Modifier,
     tone: TechBadgeTone = TechBadgeTone.Normal,
-    ink: Color = MonoThemeTokens.colors.onSurfaceMuted,
+    ink: Color = Color.Unspecified,
     textModifier: Modifier = Modifier,
+    onFocusFill: Boolean = LocalOnFocusFill.current,
 ) {
-    val colors = MonoThemeTokens.colors
-    val warning = tone == TechBadgeTone.Warning
+    val (fill, textInk) = techBadgeColors(MonoThemeTokens.colors, tone, onFocusFill, ink)
     Box(
         modifier = modifier
             .height(ratingLineHeight())
-            .background(
-                if (warning) colors.error.copy(alpha = 0.22f) else colors.onBackground.copy(alpha = 0.16f),
-                MonoThemeTokens.shapes.small,
-            )
+            .background(fill, MonoThemeTokens.shapes.small)
             .padding(horizontal = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -49,12 +56,32 @@ fun MonoTechBadge(
             text = text.westernDigits(),
             modifier = textModifier,
             style = MonoThemeTokens.typography.meta.centeredInLine().copy(fontWeight = FontWeight.Bold),
-            color = if (warning) colors.error else ink,
+            color = textInk,
             maxLines = 1,
             textDirection = TextDirection.Ltr,
         )
     }
 }
+
+/** The badge's fill and ink: warning, on a focused row, or plain; an explicit [ink] wins for a normal badge. */
+internal fun techBadgeColors(colors: MonoColors, tone: TechBadgeTone, onFocusFill: Boolean, ink: Color): Pair<Color, Color> {
+    val warning = tone == TechBadgeTone.Warning
+    val fill = when {
+        warning -> colors.error.copy(alpha = 0.22f)
+        onFocusFill -> colors.onFocus.copy(alpha = FOCUSED_FILL_ALPHA)
+        else -> colors.onBackground.copy(alpha = 0.16f)
+    }
+    val textInk = when {
+        warning -> colors.error
+        ink.isSpecified -> ink
+        onFocusFill -> colors.onFocus
+        else -> colors.onSurfaceMuted
+    }
+    return fill to textInk
+}
+
+/** The focused box's `onFocus` tint: a visible step on `focusFill` in dark and light palettes. */
+private const val FOCUSED_FILL_ALPHA = 0.14f
 
 /** A badge with its tone, as the details resolver hands them out. */
 data class TechBadge(val text: String, val tone: TechBadgeTone = TechBadgeTone.Normal)

@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -256,7 +257,7 @@ fun MonoSidePanelRow(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        leading?.invoke(muted, focused)
+        CompositionLocalProvider(LocalOnFocusFill provides focused) { leading?.invoke(muted, focused) }
         // The name keeps to the row's start edge and reads in its own direction, so an Arabic name in a
         // left-to-right app (or the reverse) never drifts toward the count.
         Column(Modifier.weight(1f)) {
@@ -291,7 +292,7 @@ fun MonoSidePanelRow(
                 textDirection = TextDirection.Content,
             )
         }
-        trailing?.invoke(muted)
+        CompositionLocalProvider(LocalOnFocusFill provides focused) { trailing?.invoke(muted) }
         if (checked) MonoCheckMark(if (focused) colors.onFocus else colors.accent, Modifier.size(16.dp))
         if (count != null && count > 0) MonoCountBadge(count, focused)
     }
