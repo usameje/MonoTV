@@ -140,7 +140,6 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | Movies/Series: the Highest-rated count badge shows the total, not the count left after the vote floor. | ⬜ غير منجز |
 | Shared History DAO/ViewModel branches are still used by Live, mobile and legacy screens; delete them in Task 16 (`VodQueries.kt`, the History branches of `MovieViewModel`/`SeriesViewModel`). | ⬜ غير منجز |
 | Continue watching may fall back to Play after watching a series episode, if the card key moves to the next episode. | ⬜ غير منجز |
-| Movies/Series: picking an IMDb minimum changes the order of Date added and A–Z to rating order (`pagingSource` switches to the `*AtOrAbove` queries, which sort by effective rating). | ⬜ غير منجز |
 
 ## Maintenance backlog
 
