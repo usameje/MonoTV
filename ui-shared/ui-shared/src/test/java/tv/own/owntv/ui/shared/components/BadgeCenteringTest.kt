@@ -98,14 +98,14 @@ class BadgeCenteringTest {
             return if (maxX < 0) null else intArrayOf(minX, minY, maxX + 1, maxY + 1)
         }
 
-        fun measure(case: String, container: String, parts: List<String>, bgFor: (androidx.compose.ui.geometry.Rect) -> Int, horizontalPart: String? = null) {
+        fun measure(case: String, container: String, parts: List<String>, bgFor: (androidx.compose.ui.geometry.Rect) -> Int, horizontalPart: String? = null, padY: Int = 4) {
             val c = boxOf(case, container)
             val bg = bgFor(c)
             val cy = (c.top + c.bottom) / 2f
             val cx = (c.left + c.right) / 2f
             for (part in parts) {
                 val r = boxOf(case, part)
-                val b = ink(r, bg, padY = 4)
+                val b = ink(r, bg, padY = padY)
                 if (b == null) { failures += "$name/$case/$part: no ink"; continue }
                 val dy = (b[1] + b[3]) / 2f - cy
                 val dx = (b[0] + b[2]) / 2f - cx
@@ -126,7 +126,8 @@ class BadgeCenteringTest {
         measure("age", "age_box", listOf("age_text"), ::fillAt, horizontalPart = "age_text")
         measure("age_pg", "age_box", listOf("age_text"), ::fillAt, horizontalPart = "age_text")
         measure("tech", "tech_box", listOf("tech_text"), ::fillAt, horizontalPart = "tech_text")
-        measure("tech_cam", "tech_box", listOf("tech_text"), ::fillAt, horizontalPart = "tech_text")
+        // The warning fill differs from the page by more than the ink threshold: scan inside the text box only.
+        measure("tech_cam", "tech_box", listOf("tech_text"), ::fillAt, horizontalPart = "tech_text", padY = 0)
         measure("facts", "facts_line", listOf("fact_0", "fact_1", "fact_2"), { page.toArgb() })
         measure("facts", "age_box", listOf("age_text"), ::fillAt, horizontalPart = "age_text")
         println("BADGE-CENTERING\n" + report.joinToString("\n"))
