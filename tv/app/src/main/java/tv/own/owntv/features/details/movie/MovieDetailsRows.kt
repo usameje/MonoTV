@@ -2,7 +2,6 @@ package tv.own.owntv.features.details.movie
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -32,7 +31,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -43,6 +41,15 @@ import tv.own.owntv.R
 import tv.own.owntv.core.metadata.CastMember
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.features.details.SimilarMovieItem
+import tv.own.owntv.features.vod.mono.monoHeroFacts
+import tv.own.owntv.core.metadata.MetadataMode
+import tv.own.owntv.ui.components.mono.HeroContent
+import tv.own.owntv.ui.components.mono.MonoFocusHeader
+import tv.own.owntv.ui.components.mono.focusHeaderHeight
+import tv.own.owntv.ui.shared.details.DetailsFacts
+import tv.own.owntv.ui.shared.details.DetailsFactsInput
+import tv.own.owntv.ui.shared.details.DetailsFactsResolver
+import tv.own.owntv.ui.shared.details.parseJsonStringList
 import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.CardSizes
@@ -59,24 +66,65 @@ private enum class MovieRow { RELATED, CAST, TRAILERS }
 
 private val CAST_PHOTO = 96.dp
 private val COMPACT_TITLE_SLOT = 56.dp
+private const val COMPACT_OVERVIEW_LINES = 2
 
-/** The text the collapsed header shows: the focused related title's, or the page's own. */
-internal data class CompactInfo(
-    val title: String,
-    val logoUrl: String?,
-    val rating: Double?,
-    val ratingSource: RatingSource,
-    val genres: List<String>,
-    val runtimeSecs: Int?,
-    val year: String?,
-    val overview: String?,
+/**
+ * What the collapsed header shows, as the hub's focus header shows it: the page's own title, or the
+ * focused related title's, each with its merged facts (genres, runtime, rating, overview, age and badges).
+ */
+@Composable
+internal fun MovieDetailsUi.focusContent(): HeroContent =
+    focusContent(title, logoUrl, rating, ratingSource, genres, year, facts)
+
+@Composable
+internal fun SimilarMovieItem.focusContent(mode: MetadataMode): HeroContent {
+    val facts = remember(this, mode) { relatedFacts(this, mode) }
+    val genres = remember(meta?.genresJson, mode) { if (mode.enrich) parseJsonStringList(meta?.genresJson) else emptyList() }
+    val logo = MetadataImages.logo(meta?.logoPath).takeIf { mode.enrich }
+    return focusContent(displayTitle, logo, rating, ratingSource, genres, year, facts)
+}
+
+@Composable
+private fun focusContent(
+    title: String,
+    logo: String?,
+    rating: Double?,
+    ratingSource: RatingSource,
+    genres: List<String>,
+    year: String?,
+    facts: DetailsFacts,
+): HeroContent = HeroContent(
+    title = title,
+    backdrop = null,
+    description = facts.overview,
+    rating = rating,
+    ratingSource = ratingSource,
+    details = monoHeroFacts(genres, facts.runtimeSecs?.let { vodRuntime(it) }, year),
+    ageRating = facts.ageRating,
+    logo = logo,
+    // The age rating sits in the facts line; the rest (quality, CAM, HDR, audio, CC) on the badge line.
+    badges = if (facts.ageRating != null) facts.badges.drop(1) else facts.badges,
 )
 
-internal fun MovieDetailsUi.compactInfo() =
-    CompactInfo(title, logoUrl, rating, ratingSource, genres, facts.runtimeSecs, year, facts.overview)
-
-internal fun SimilarMovieItem.compactInfo() =
-    CompactInfo(displayTitle, null, rating, ratingSource, emptyList(), movie.durationSecs, year, movie.plot)
+/** A related title's facts, merged the way the page merges its own. */
+private fun relatedFacts(item: SimilarMovieItem, mode: MetadataMode): DetailsFacts {
+    val movie = item.movie
+    val meta = item.meta?.takeIf { mode.enrich }
+    return DetailsFactsResolver.resolve(
+        DetailsFactsInput(
+            rawName = movie.name,
+            tmdbWins = mode.tmdbWins,
+            providerPlot = movie.plot,
+            tmdbPlot = meta?.overview,
+            providerRuntimeSecs = movie.durationSecs,
+            tmdbRuntimeMin = meta?.runtimeMin,
+            certification = meta?.certification,
+            qualityRank = movie.qualityRank,
+            advertisedCapabilities = movie.advertisedCapabilities,
+            subtitleLang = movie.subtitleLang,
+        ),
+    )
+}
 
 /** The row callbacks. */
 internal class MovieRowActions(
@@ -97,7 +145,7 @@ internal fun MovieDetailsUi.hasRows(): Boolean = similar.isNotEmpty() || cast.is
 @Composable
 internal fun MovieDetailsRows(
     ui: MovieDetailsUi,
-    info: CompactInfo,
+    info: HeroContent,
     listState: LazyListState,
     focus: MovieDetailsFocus,
     actions: MovieRowActions,
@@ -255,31 +303,20 @@ private fun TrailerRow(title: String, backdropUrl: String?, requester: FocusRequ
 }
 
 /**
- * The collapsed hero: the focused item's title (or logo), facts line and a 2-line overview, at a fixed
- * height so the rows under it never move when focus changes cards.
+ * The collapsed hero: the hub's focus header ([MonoFocusHeader]) for the focused item, a 2-line overview,
+ * at a fixed height so the rows under it never move when focus changes cards.
  */
 @Composable
-private fun CompactHeader(info: CompactInfo) {
+private fun CompactHeader(info: HeroContent) {
     val spacing = MonoThemeTokens.spacing
-    val typography = MonoThemeTokens.typography
-    val height = with(LocalDensity.current) {
-        COMPACT_TITLE_SLOT + spacing.sm + typography.meta.lineHeight.toDp() + spacing.sm +
-            typography.body.lineHeight.toDp() * 2
-    }
+    val height = focusHeaderHeight(COMPACT_TITLE_SLOT, COMPACT_OVERVIEW_LINES)
     BoxWithConstraints(
         Modifier.fillMaxWidth()
             .padding(start = spacing.tvSafeHorizontal, end = spacing.tvSafeHorizontal, top = spacing.tvSafeVertical, bottom = spacing.lg),
     ) {
-        val logoWidth = maxWidth * HERO_LOGO_WIDTH_FRACTION
-        Column(Modifier.width(maxWidth * 0.55f).height(height), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-            DetailsTitleSlot(info.title, info.logoUrl, logoWidth, Modifier.fillMaxWidth(), slot = COMPACT_TITLE_SLOT)
-            DetailsFactsLine(info.genres, info.rating, info.ratingSource, info.runtimeSecs?.let { vodRuntime(it) }, info.year)
-            info.overview?.let {
-                MonoText(
-                    it, style = typography.body, color = MonoThemeTokens.colors.onSurfaceMuted,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis, textDirection = TextDirection.Content,
-                )
-            }
-        }
+        MonoFocusHeader(
+            info, COMPACT_TITLE_SLOT, maxWidth * HERO_LOGO_WIDTH_FRACTION, COMPACT_OVERVIEW_LINES,
+            Modifier.width(maxWidth * 0.55f).height(height),
+        )
     }
 }

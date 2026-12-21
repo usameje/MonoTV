@@ -73,10 +73,9 @@ import coil3.size.Precision
 import kotlinx.coroutines.flow.first
 import tv.own.owntv.R
 import tv.own.owntv.ui.shared.components.AgeRatingBox
-import tv.own.owntv.ui.shared.components.HeroFacts
 import tv.own.owntv.ui.shared.components.ratingLineHeight
 import tv.own.owntv.ui.shared.components.RatingSource
-import tv.own.owntv.ui.shared.details.positiveRatingOrNull
+import tv.own.owntv.ui.shared.components.TechBadge
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.animationsOn
@@ -131,6 +130,8 @@ data class HeroContent(
     val logo: Any? = null,
     /** Portrait poster fallback when [backdrop] is unavailable (drawn TopCenter under the scrim). */
     val posterFallback: Any? = null,
+    /** Quality, HDR, audio and subtitle badges (`MonoTechBadge`), on their own line under the facts. */
+    val badges: List<TechBadge> = emptyList(),
 )
 
 /** A backdrop (or poster fallback), or the lack of one. */
@@ -362,7 +363,6 @@ private fun HeroText(
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val typography = MonoThemeTokens.typography
-    var logoFailed by remember(content.logo) { mutableStateOf(false) }
     // Collapse whitespace/newlines so MonoText's FSI/PDI isolate covers the whole synopsis.
     val synopsis = remember(content.description) { collapseWhitespace(content.description) }
     val showOverview = mode != HeroMode.Compact && overviewLines > 0 && synopsis.isNotBlank()
@@ -370,20 +370,7 @@ private fun HeroText(
     var lastLines by remember { mutableIntStateOf(overviewLines.coerceAtLeast(1)) }
     if (overviewLines > 0) lastLines = overviewLines
     Column(modifier, horizontalAlignment = Alignment.Start) {
-        HeroHeading(
-            title = content.title,
-            logo = content.logo.takeUnless { logoFailed },
-            titleLines = 1,
-            slot = titleSlot,
-            logoMaxWidth = logoMaxWidth,
-            onLogoError = { logoFailed = true },
-        )
-        HeroFacts(
-            rating = positiveRatingOrNull(content.rating),
-            ratingSource = content.ratingSource,
-            facts = content.details + listOfNotNull(content.year),
-            ageRating = content.ageRating?.takeIf { it.isNotBlank() && ageRatingInFacts },
-        )
+        HeroTitleAndFacts(content, titleSlot, logoMaxWidth, ageRatingInFacts)
         AnimatedVisibility(
             visible = showOverview,
             enter = fadeIn(ownTvTween(STATE_MS)) + slideInVertically(ownTvTween(STATE_MS)) { it / 3 } +
@@ -462,7 +449,7 @@ internal fun HeroHeading(
     }
 }
 
-private fun collapseWhitespace(raw: String?): String {
+internal fun collapseWhitespace(raw: String?): String {
     if (raw.isNullOrBlank()) return String()
     val out = StringBuilder(raw.length)
     var inSpace = true

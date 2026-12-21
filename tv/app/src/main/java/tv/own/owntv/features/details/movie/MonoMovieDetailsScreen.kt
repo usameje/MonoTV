@@ -209,7 +209,7 @@ private fun MovieDetailsLayers(
     if (hasRows) {
         MovieDetailsRows(
             ui = ui,
-            info = page.related?.compactInfo() ?: ui.compactInfo(),
+            info = page.related?.focusContent(ui.metadataMode) ?: ui.focusContent(),
             listState = page.rows,
             focus = focus,
             actions = MovieRowActions(
