@@ -170,6 +170,12 @@ internal fun rememberShellContentState(host: ShellHostScope, onSelectSection: (M
     return state
 }
 
+/** Which profile and playlist the Home feed was last asked for, and the player mode seen last. Not state: nothing draws from it. */
+private class FeedLoadMemo {
+    var loadedFor: Pair<Long?, Long>? = null
+    var lastPlayerMode: PlayerMode = PlayerMode.NONE
+}
+
 /** What runs beside the screens: start-up requests and pre-warming, previews, and the way back to Search. */
 @Composable
 internal fun ShellContentEffects(
@@ -217,10 +223,19 @@ internal fun ShellContentEffects(
         if (selectedSection != MainSection.HOME || playerMode != PlayerMode.NONE || detailsOpen) homeVm.stopPreview()
     }
 
-    // Movies and Series read their Continue watching row from this same feed, so they refresh it too.
+    // Movies and Series read their Continue watching row from this same feed, but do not reload it on
+    // every tab focus: they load it once per profile and playlist, again when the player closes (when a
+    // resume point may have moved), and otherwise follow HomeViewModel's own resume-point observer.
+    val feedLoad = remember { FeedLoadMemo() }
     LaunchedEffect(selectedSection, playerMode, activeProfileId, activePlaylistId) {
-        val feedSection = selectedSection == MainSection.HOME || selectedSection == MainSection.MOVIES || selectedSection == MainSection.SERIES
-        if (feedSection && playerMode == PlayerMode.NONE && (activeProfileId?.let { it >= 0 } == true)) {
+        val profileOk = activeProfileId?.let { it >= 0 } == true
+        val key = activeProfileId to activePlaylistId
+        val hubTab = selectedSection == MainSection.MOVIES || selectedSection == MainSection.SERIES
+        val playerClosed = feedLoad.lastPlayerMode != PlayerMode.NONE && playerMode == PlayerMode.NONE
+        feedLoad.lastPlayerMode = playerMode
+        if (!profileOk || playerMode != PlayerMode.NONE) return@LaunchedEffect
+        if (selectedSection == MainSection.HOME || (hubTab && (playerClosed || feedLoad.loadedFor != key))) {
+            feedLoad.loadedFor = key
             homeVm.refresh(activeProfileId)
         }
     }

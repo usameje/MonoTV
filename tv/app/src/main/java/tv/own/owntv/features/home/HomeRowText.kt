@@ -16,6 +16,7 @@ import tv.own.owntv.ui.theme.stageText
 import tv.own.owntv.R
 import tv.own.owntv.core.model.HomeLiveRowMode
 import tv.own.owntv.core.model.HomeRow
+import tv.own.owntv.features.shell.components.vodRuntime
 
 @Composable
 fun HomeRow.displayTitle(): String = stringResource(
@@ -47,14 +48,9 @@ fun HomeRow.settingsDescription(): String = stringResource(
     },
 )
 
-/** "42 min", "1 h 05 min". */
+/** "42 min", "1 h 05 min": the app's one duration formatter ([vodRuntime]), in western digits. */
 @Composable
-fun durationText(minutes: Long): String =
-    if (minutes >= 60) {
-        stringResource(R.string.home_duration_hours_minutes, (minutes / 60).toInt(), (minutes % 60).toInt())
-    } else {
-        stringResource(R.string.player_duration_minutes, minutes.toInt())
-    }
+fun durationText(minutes: Long): String = vodRuntime((minutes * 60).toInt())
 
 /** "31 min left", "1 h 05 min left". */
 @Composable
