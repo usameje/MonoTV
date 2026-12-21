@@ -11,7 +11,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -23,7 +22,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
-import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.core.home.CardPicture
 import tv.own.owntv.core.home.chooseCardPicture
@@ -38,10 +36,12 @@ import tv.own.owntv.ui.components.mono.HeroRows
 import tv.own.owntv.ui.components.mono.HeroPage
 import tv.own.owntv.ui.components.mono.LandscapeCard
 import tv.own.owntv.ui.components.mono.PosterCard
+import tv.own.owntv.ui.components.mono.RestoreGiveUp
 import tv.own.owntv.ui.components.mono.SeeAll
 import tv.own.owntv.ui.shared.format.westernDigits
 
 internal const val HUB_ROW_CONTINUE = "hub_continue"
+internal const val HUB_ROW_MY_LIST = "hub_my_list"
 internal const val HUB_ROW_TOP_RATED = "hub_top_rated"
 internal const val HUB_ROW_RECENT = "hub_recent"
 internal const val HUB_ROW_CATEGORIES = "hub_categories"
@@ -55,6 +55,7 @@ internal class MonoHubUi<T : Any>(
     val heroTrailerKeys: List<String?>,
     val trailerAllowed: Boolean,
     val continueItems: List<T>,
+    val favoriteItems: List<T>,
     val topRatedItems: List<T>,
     val recentItems: List<T>,
     val railItems: List<LiveRailItem>,
@@ -75,7 +76,6 @@ internal class MonoHubActions<T>(
     val onRequestCategoryPreview: (Long) -> Unit,
     val onOpenCategoryPicker: (String, Any) -> Unit,
     val onOpenGrid: (LiveKey, String, Any) -> Unit,
-    val onOpenFilterSort: () -> Unit,
     val onConsumedReturnTarget: () -> Unit,
 )
 
@@ -120,7 +120,7 @@ internal fun <T : Any> MonoVodHubScreen(
         ui.railItems.filter { it.key is LiveKey.Folder && !it.sealed }
     }
     val visibleRowKeys = remember(
-        ui.continueItems.isNotEmpty(), ui.topRatedItems.isNotEmpty(), ui.recentItems.isNotEmpty(), providerFolders,
+        ui.continueItems.isNotEmpty(), ui.favoriteItems.isNotEmpty(), ui.topRatedItems.isNotEmpty(), ui.recentItems.isNotEmpty(), providerFolders,
     ) {
         hubRowKeys(ui, providerFolders)
     }
@@ -136,14 +136,16 @@ internal fun <T : Any> MonoVodHubScreen(
         modifier = modifier,
     ) {
         continueRow(context)
+        myListRow(context)
         row(HUB_ROW_CATEGORIES, visible = true) { CategoriesRow(context) }
         highlightRows(context)
         categoryRows(context, providerFolders)
     }
 }
 
-private fun <T : Any> hubRowKeys(ui: MonoHubUi<T>, providerFolders: List<LiveRailItem>): List<String> = buildList {
+internal fun <T : Any> hubRowKeys(ui: MonoHubUi<T>, providerFolders: List<LiveRailItem>): List<String> = buildList {
     if (ui.continueItems.isNotEmpty()) add(HUB_ROW_CONTINUE)
+    if (ui.favoriteItems.isNotEmpty()) add(HUB_ROW_MY_LIST)
     add(HUB_ROW_CATEGORIES)
     if (ui.topRatedItems.isNotEmpty()) add(HUB_ROW_TOP_RATED)
     if (ui.recentItems.isNotEmpty()) add(HUB_ROW_RECENT)
@@ -167,24 +169,20 @@ private fun <T : Any> HubFocusEffects(
         }
         onDispose { onEntryHook?.invoke(null) }
     }
+    // Focus back on the row left: scroll its row into the page once; the card (or chip) itself takes focus
+    // when it is placed (see restoreFocusWhenPlaced). If it never shows, one timer hands focus to the entry.
     val restoreRowKey = context.ui.restoreRowKey
+    val toEntry = {
+        runCatching { if (hasHero) context.heroState.play.requestFocus() else context.heroState.firstRow.requestFocus() }
+        context.actions.onConsumedReturnTarget()
+    }
     LaunchedEffect(restoreRowKey, visibleRowKeys) {
         val targetRow = restoreRowKey ?: return@LaunchedEffect
         val idx = visibleRowKeys.indexOf(targetRow)
-        if (idx < 0) return@LaunchedEffect
-        // Returning from Level 2: the row's remembered card (set via initialFocusedKey) is re-focused;
-        // requestFocus brings it into view. Retry while the row composes.
-        runCatching { listState.scrollToItem(idx) }
-        repeat(16) {
-            withFrameNanos { }
-            if (runCatching { context.focus.requester(targetRow).requestFocus() }.getOrDefault(false)) {
-                context.actions.onConsumedReturnTarget()
-                return@LaunchedEffect
-            }
-            delay(40)
-        }
-        context.actions.onConsumedReturnTarget()
+        // A row that is not there yet (still loading) is waited for; the timer below ends the wait.
+        if (idx >= 0) runCatching { listState.scrollToItem(idx) }
     }
+    RestoreGiveUp(pending = restoreRowKey != null, onGiveUp = toEntry)
 }
 
 @Composable
@@ -227,6 +225,8 @@ private fun <T : Any> ContinueRow(context: HubRowContext<T>) {
         initialFocusedKey = ui.restoreCardKey.takeIf { ui.restoreRowKey == HUB_ROW_CONTINUE },
         focusedCardRequester = context.focus.requester(HUB_ROW_CONTINUE),
         listState = context.focus.listState(HUB_ROW_CONTINUE),
+        restoreKey = ui.restoreCardKey.takeIf { ui.restoreRowKey == HUB_ROW_CONTINUE },
+        onRestored = context.actions.onConsumedReturnTarget,
     ) { item -> ContinueCard(context, item) }
 }
 
@@ -277,6 +277,19 @@ private fun <T : Any> Modifier.hubCardFocus(
     menu
 }
 
+private fun <T : Any> HeroRows.myListRow(context: HubRowContext<T>) {
+    val ui = context.ui
+    row(HUB_ROW_MY_LIST, visible = ui.favoriteItems.isNotEmpty()) {
+        MonoVodPosterRow(
+            context = context,
+            title = stringResource(R.string.browse_row_my_list),
+            rowKey = HUB_ROW_MY_LIST,
+            items = ui.favoriteItems,
+            seeAll = seeAll(context, stringResource(R.string.home_see_all), LiveKey.Favorites, HUB_ROW_MY_LIST),
+        )
+    }
+}
+
 private fun <T : Any> HeroRows.highlightRows(context: HubRowContext<T>) {
     val ui = context.ui
     row(HUB_ROW_TOP_RATED, visible = ui.topRatedItems.isNotEmpty()) {
@@ -317,10 +330,9 @@ private fun <T : Any> CategoriesRow(context: HubRowContext<T>) {
             categoryCounts = ui.categoryCounts,
             returnCardKey = ui.restoreCardKey.takeIf { ui.restoreRowKey == HUB_ROW_CATEGORIES },
         ),
-        rowRequester = context.focus.requester(HUB_ROW_CATEGORIES),
         onOpenAllCategories = { context.actions.onOpenCategoryPicker(HUB_ROW_CATEGORIES, CARD_ALL_CATEGORIES) },
-        onOpenFilterSort = context.actions.onOpenFilterSort,
         onOpenCategory = { key, cardKey -> context.actions.onOpenGrid(key, HUB_ROW_CATEGORIES, cardKey) },
+        onRestored = context.actions.onConsumedReturnTarget,
     )
 }
 
@@ -372,6 +384,9 @@ private fun <T : Any> MonoVodPosterRow(
         seeAll = seeAll,
         focusedCardRequester = context.focus.requester(rowKey),
         listState = context.focus.listState(rowKey),
+        initialFocusedKey = context.ui.restoreCardKey.takeIf { context.ui.restoreRowKey == rowKey },
+        restoreKey = context.ui.restoreCardKey.takeIf { context.ui.restoreRowKey == rowKey },
+        onRestored = context.actions.onConsumedReturnTarget,
     ) { item -> HubCard(context, rowKey, item) }
 }
 

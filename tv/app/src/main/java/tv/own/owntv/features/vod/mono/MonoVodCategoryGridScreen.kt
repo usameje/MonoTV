@@ -26,7 +26,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.paging.compose.LazyPagingItems
@@ -52,9 +51,11 @@ import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.RestoreGiveUp
 import tv.own.owntv.ui.components.mono.monoLogoContrastHalo
 import tv.own.owntv.ui.shared.components.HeroFacts
 import tv.own.owntv.ui.shared.components.RatingFilterOption
+import tv.own.owntv.ui.shared.components.formatRatingThreshold
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.text.control
@@ -200,19 +201,16 @@ private fun <T : Any> GridFocusEffects(
         onEntryHook?.invoke { focus.toGridOrToolbar() }
         onDispose { onEntryHook?.invoke(null) }
     }
+    // Back from Details or the player: scroll the card into the grid once; it takes focus itself when it is
+    // placed (restoreFocusWhenPlaced in the grid). If it is gone (unfavourited, filtered out) one timer
+    // hands focus to the first card.
     LaunchedEffect(ui.restoreCardId, items.itemCount) {
         val targetId = ui.restoreCardId ?: return@LaunchedEffect
         if (items.itemCount == 0) return@LaunchedEffect
         val idx = items.itemSnapshotList.items.indexOfFirst { cards.id(it) == targetId }
         if (idx >= 0) runCatching { ui.gridState.scrollToItem(idx) }
-        repeat(10) {
-            withFrameNanos { }
-            if (runCatching { focus.restore.requestFocus() }.getOrDefault(false)) {
-                actions.onConsumedRestore()
-                return@LaunchedEffect
-            }
-            delay(40)
-        }
+    }
+    RestoreGiveUp(pending = ui.restoreCardId != null) {
         runCatching { focus.firstItem.requestFocus() }
         actions.onConsumedRestore()
     }
@@ -251,7 +249,7 @@ private fun <T : Any> MonoVodGridToolbar(
         )
         Spacer(Modifier.weight(1f))
         MonoVodToolbarPill(
-            label = stringResource(R.string.browse_filter_sort),
+            label = filterSortLabel(ui.ratingFilter),
             icon = OwnTVIcon.FILTER,
             onClick = actions.onOpenFilterSort,
             modifier = Modifier.focusRequester(focus.filterSort),
@@ -263,6 +261,13 @@ private fun <T : Any> MonoVodGridToolbar(
             modifier = Modifier.focusRequester(focus.search),
         )
     }
+}
+
+/** `Filter & sort`, or `Filter & sort · 7.0+` while a minimum rating is on, so a hidden filter never surprises. */
+@Composable
+private fun filterSortLabel(rating: RatingFilterOption): String {
+    val minimum = rating.minimumRatingX10 ?: return stringResource(R.string.browse_filter_sort)
+    return stringResource(R.string.browse_filter_sort_active, formatRatingThreshold(minimum).westernDigits())
 }
 
 @Composable

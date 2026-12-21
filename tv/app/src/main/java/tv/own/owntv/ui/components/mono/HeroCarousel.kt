@@ -38,6 +38,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -224,6 +225,7 @@ private fun ButtonBlock(
     onDetails: () -> Unit,
     onButtonsChanged: (Boolean) -> Unit,
 ) {
+    androidx.compose.runtime.DisposableEffect(state) { onDispose { state.playPlaced = false } }
     // Focus coming from the bar or a row lands on Play, not on the nearer button.
     val group = Modifier
         .focusProperties { onEnter = { runCatching { state.play.requestFocus() } } }
@@ -252,6 +254,7 @@ private fun ButtonBlock(
                 .then(toBar)
                 .then(toDetails)
                 .then(Modifier.focusRequester(state.play))
+                .then(Modifier.onPlaced { state.playPlaced = true })
                 .then(turnsSlides),
             primary = true,
             translucent = true,

@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -93,6 +94,9 @@ fun <T> ContentRow(
     initialFocusedKey: Any? = null,
     focusedCardRequester: FocusRequester = remember { FocusRequester() },
     onItemFocused: ((Any) -> Unit)? = null,
+    /** The card to take focus back (a [key] or [SEE_ALL_FOCUS_KEY]): the row scrolls to it, it asks for focus when placed. */
+    restoreKey: Any? = null,
+    onRestored: () -> Unit = {},
     startPadding: Dp = MonoThemeTokens.spacing.tvSafeHorizontal,
     endPadding: Dp = MonoThemeTokens.spacing.tvSafeHorizontal,
     itemContent: @Composable (T) -> Unit,
@@ -106,7 +110,16 @@ fun <T> ContentRow(
     val shown = if (seeAll != null) items.take(MAX_ROW_ITEMS) else items
     // The row keeps its own memory: focusRestorer() left focus on whichever card was nearest.
     var lastFocused by rememberSaveable { mutableStateOf(initialFocusedKey) }
+    val restoreRequester = remember { FocusRequester() }
+    if (restoreKey != null) {
+        LaunchedEffect(restoreKey) {
+            val at = if (restoreKey == SEE_ALL_FOCUS_KEY) shown.size.takeIf { seeAll != null }
+            else shown.indexOfFirst { key(it) == restoreKey }.takeIf { it >= 0 }
+            if (at != null) runCatching { listState.scrollToItem(at) }
+        }
+    }
     fun Modifier.remembered(cardKey: Any) = this
+        .restoreFocusWhenPlaced(restoreKey != null && cardKey == restoreKey, restoreRequester, onRestored)
         .zIndex(if (cardKey == lastFocused) 1f else 0f)
         .then(if (cardKey == lastFocused) Modifier.focusRequester(focusedCardRequester) else Modifier)
         .onFocusChanged {

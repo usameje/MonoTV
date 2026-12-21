@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -26,11 +27,13 @@ import tv.own.owntv.core.content.AdultCategoryClassifier
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.database.OwnTVDatabase
 import tv.own.owntv.core.database.dao.CategoryDao
+import tv.own.owntv.core.database.dao.FavoriteDao
 import tv.own.owntv.core.database.dao.MovieDao
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.ProgressDao
 import tv.own.owntv.core.database.dao.SeriesDao
 import tv.own.owntv.core.database.dao.SourceDao
+import tv.own.owntv.core.database.entity.ContentOrderEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.metadata.CachedArtwork
@@ -54,6 +57,9 @@ import tv.own.owntv.core.settings.SettingsRepository
  */
 private const val SLIDE_CANDIDATES = 40
 
+/** Favourites read before locked categories are dropped, so a few of them cannot empty the row. */
+private const val FAVORITE_CANDIDATES = 60
+
 /** A playlist lists a popular title once per language and quality: read enough to fill a row without them. */
 private const val RANKED_COPIES = 10
 
@@ -64,6 +70,7 @@ internal class MonoVodHubViewModel(
     private val profileDao: ProfileDao,
     private val sourceDao: SourceDao,
     private val progressDao: ProgressDao,
+    private val favoriteDao: FavoriteDao,
     private val settings: SettingsRepository,
     private val customize: CustomizationStore,
     private val metadata: MetadataRepository,
@@ -155,6 +162,46 @@ internal class MonoVodHubViewModel(
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** Bumped when the hub is shown again: the Favorites grid can reorder the list without changing who is in it. */
+    private val favoritesTick = MutableStateFlow(0)
+
+    fun refreshFavorites() {
+        favoritesTick.update { it + 1 }
+    }
+
+    /** "My List": this profile's favourite movies in their own order, minus hidden and locked categories. */
+    val movieFavorites: StateFlow<List<MovieEntity>> = movieScope
+        .flatMapLatest { s ->
+            if (s.profileId < 0 || s.sourceIds.isEmpty()) {
+                flowOf(emptyList())
+            } else {
+                combine(favoriteDao.observeFavoriteIds(s.profileId, MediaType.MOVIE), favoritesTick) { _, _ -> }
+                    .map {
+                        movieDao.snapshotFavoritesManual(s.profileId, ContentOrderEntity.FAV_CONTEXT, s.sourceIds, FAVORITE_CANDIDATES)
+                            .filterNot { it.categoryId != null && it.categoryId in s.blockedCategoryIds }
+                            .take(MonoBrowseMetrics.RowPreviewLimit)
+                    }
+                    .onEach { warmMovieArtwork(it) }
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val seriesFavorites: StateFlow<List<SeriesEntity>> = seriesScope
+        .flatMapLatest { s ->
+            if (s.profileId < 0 || s.sourceIds.isEmpty()) {
+                flowOf(emptyList())
+            } else {
+                combine(favoriteDao.observeFavoriteIds(s.profileId, MediaType.SERIES), favoritesTick) { _, _ -> }
+                    .map {
+                        seriesDao.snapshotFavoritesManual(s.profileId, ContentOrderEntity.FAV_CONTEXT, s.sourceIds, FAVORITE_CANDIDATES)
+                            .filterNot { it.categoryId != null && it.categoryId in s.blockedCategoryIds }
+                            .take(MonoBrowseMetrics.RowPreviewLimit)
+                    }
+                    .onEach { warmSeriesArtwork(it) }
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _movieContinue = MutableStateFlow<List<MovieEntity>>(emptyList())
     val movieContinue: StateFlow<List<MovieEntity>> = _movieContinue.asStateFlow()

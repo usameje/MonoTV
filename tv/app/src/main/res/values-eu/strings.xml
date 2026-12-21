@@ -9,5 +9,7 @@
     <string name="rating_filter_and_up">%1$s edo gehiago</string>
     <string name="browse_sort_alpha_hint">Alfabetikoa, A-tik Z-ra</string>
     <string name="browse_filter_sort">Iragazi eta ordenatu</string>
+    <string name="browse_filter_sort_active">Iragazi eta ordenatu · %1$s+</string>
+    <string name="browse_row_my_list">Nire zerrenda</string>
     <string name="browse_more_options">Aukera gehiago</string>
 </resources>

@@ -9,5 +9,7 @@
     <string name="rating_filter_and_up">%1$s a více</string>
     <string name="browse_sort_alpha_hint">Abecedně, od A do Z</string>
     <string name="browse_filter_sort">Filtrovat a řadit</string>
+    <string name="browse_filter_sort_active">Filtrovat a řadit · %1$s+</string>
+    <string name="browse_row_my_list">Můj seznam</string>
     <string name="browse_more_options">Další možnosti</string>
 </resources>

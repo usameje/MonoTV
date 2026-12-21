@@ -9,5 +9,7 @@
     <string name="rating_filter_and_up">%1$s 以上</string>
     <string name="browse_sort_alpha_hint">依字母順序，A 到 Z</string>
     <string name="browse_filter_sort">篩選與排序</string>
+    <string name="browse_filter_sort_active">篩選與排序 · %1$s+</string>
+    <string name="browse_row_my_list">我的片單</string>
     <string name="browse_more_options">更多選項</string>
 </resources>

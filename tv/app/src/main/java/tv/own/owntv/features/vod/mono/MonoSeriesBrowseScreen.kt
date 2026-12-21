@@ -67,6 +67,7 @@ private class SeriesBrowseModel(
     override val topRated = hub.seriesTopRated
     override val recent = hub.seriesRecent
     override val continueItems = hub.seriesContinue
+    override val favorites = hub.seriesFavorites
     override val continueProgress = hub.seriesContinueProgress
     override val allCount = hub.seriesAllCount
     override val categoryCounts = hub.seriesCategoryCounts
@@ -90,7 +91,9 @@ private class SeriesBrowseModel(
     override fun open(item: SeriesEntity) = vm.openSeries(item)
     override fun setSort(mode: SortMode) = vm.setSort(mode)
     override fun showSort(temporary: SortMode?) = vm.showSort(temporary)
-    override fun setRatingFilter(option: RatingFilterOption) = vm.setRatingFilter(option)
+    override fun setSessionRatingFilter(option: RatingFilterOption?) = vm.setSessionRatingFilter(option)
+    override fun beginRatingVisit() = vm.beginRatingVisit()
+    override fun refreshFavorites() = hub.refreshFavorites()
     override fun setSearchQuery(query: String) = vm.setSearchQuery(query)
     override fun posterlessVisible(items: List<SeriesEntity>) = vm.onPosterlessVisible(items)
     override val facts = hub.seriesFacts.facts

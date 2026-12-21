@@ -45,7 +45,7 @@ internal fun MonoMovieOptionsHost(vm: MovieViewModel, movie: MovieEntity, callba
     val watched = selectedProgress?.takeIf { selected?.id == movie.id }?.let { vm.isMovieCompleted(it) } == true
     val cache = meta?.takeIf { it.movieId == movie.id }?.cache
     val trailerKey = if (metadataMode.enrich) cache?.trailerKey else null
-    val inHistory by produceState(selectedKey == LiveKey.History, movie.id) { value = vm.isInHistory(movie) }
+    val inHistory by produceState(false, movie.id) { value = vm.isInHistory(movie) }
     val favourite = movie.id in favoriteIds
 
     val actions = movieWatchActions(vm, movie, callbacks, trailerKey) +

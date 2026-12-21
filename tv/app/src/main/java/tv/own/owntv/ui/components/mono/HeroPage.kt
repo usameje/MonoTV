@@ -66,6 +66,9 @@ class HeroPageState {
     val selectedTab = FocusRequester()
     internal val firstRow = FocusRequester()
 
+    /** The Play button is composed and placed: a focus restore can ask for it. */
+    internal var playPlaced by mutableStateOf(false)
+
     /** Call when a card takes focus. */
     fun onCardFocused(content: HeroContent) {
         card = content

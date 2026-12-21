@@ -42,6 +42,7 @@ import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.mono.EmptyState
 import tv.own.owntv.ui.components.mono.PosterCard
 import tv.own.owntv.ui.components.mono.PosterSkeleton
+import tv.own.owntv.ui.components.mono.restoreFocusWhenPlaced
 import tv.own.owntv.ui.shared.components.RatingFilterEmptyState
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 
@@ -232,7 +233,8 @@ private fun <T : Any> GridCard(slot: GridSlot<T>, item: T, index: Int, cardW: Dp
             onLongClick = { actions.onLongClick(item) },
             modifier = Modifier
                 .then(if (index == 0) Modifier.focusRequester(focus.firstItem) else Modifier)
-                .then(if (isRestore) Modifier.focusRequester(focus.restore) else Modifier)
+                
+                .restoreFocusWhenPlaced(isRestore, focus.restore, actions.onConsumedRestore)
                 .focusRequester(cursor.requesterAt(index))
                 .onFocusChanged {
                     focused = it.isFocused

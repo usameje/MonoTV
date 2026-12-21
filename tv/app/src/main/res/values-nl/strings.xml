@@ -9,5 +9,7 @@
     <string name="rating_filter_and_up">%1$s en hoger</string>
     <string name="browse_sort_alpha_hint">Alfabetisch, van A tot Z</string>
     <string name="browse_filter_sort">Filteren en sorteren</string>
+    <string name="browse_filter_sort_active">Filteren en sorteren · %1$s+</string>
+    <string name="browse_row_my_list">Mijn lijst</string>
     <string name="browse_more_options">Meer opties</string>
 </resources>

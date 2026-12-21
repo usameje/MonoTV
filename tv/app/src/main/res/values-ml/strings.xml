@@ -9,5 +9,7 @@
     <string name="rating_filter_and_up">%1$s ഉം അതിന് മുകളിലും</string>
     <string name="browse_sort_alpha_hint">അക്ഷരമാലാക്രമത്തിൽ, A മുതൽ Z വരെ</string>
     <string name="browse_filter_sort">ഫിൽട്ടറും ക്രമവും</string>
+    <string name="browse_filter_sort_active">ഫിൽട്ടറും ക്രമവും · %1$s+</string>
+    <string name="browse_row_my_list">എന്റെ ലിസ്റ്റ്</string>
     <string name="browse_more_options">കൂടുതൽ ഓപ്ഷനുകൾ</string>
 </resources>

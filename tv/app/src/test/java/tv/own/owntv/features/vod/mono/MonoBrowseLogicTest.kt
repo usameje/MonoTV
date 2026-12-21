@@ -6,6 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
+import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.components.RatingSource
@@ -15,28 +16,70 @@ class MonoBrowseLogicTest {
 
     @Test
     fun `See all borrows the row's sort and leaves the saved one alone`() {
-        val nav = MonoBrowseNav()
-        nav.open(LiveKey.All, HUB_ROW_TOP_RATED, "__see_all__")
-        assertEquals(SortMode.RATING, effectiveSort(SortMode.ALPHA, nav.grid().temporarySort))
-        nav.close()
-        nav.open(LiveKey.All, HUB_ROW_RECENT, "__see_all__")
-        assertEquals(SortMode.DATE_ADDED, effectiveSort(SortMode.ALPHA, nav.grid().temporarySort))
-        nav.close()
-        nav.open(LiveKey.All, HUB_ROW_CATEGORIES, "All")
-        assertEquals(SortMode.ALPHA, effectiveSort(SortMode.ALPHA, nav.grid().temporarySort))
+        // The view model holds the one borrowed sort; the grid level only names the row it came from.
+        assertEquals(SortMode.RATING, effectiveSort(SortMode.ALPHA, seeAllSort(HUB_ROW_TOP_RATED)))
+        assertEquals(SortMode.DATE_ADDED, effectiveSort(SortMode.ALPHA, seeAllSort(HUB_ROW_RECENT)))
+        assertEquals(SortMode.ALPHA, effectiveSort(SortMode.ALPHA, seeAllSort(HUB_ROW_CATEGORIES)))
+        // My List's See all and a category chip keep the saved sort.
+        assertNull(seeAllSort(HUB_ROW_MY_LIST))
+        assertNull(seeAllSort(null))
     }
 
     @Test
-    fun `picking a sort or another category ends the borrowed sort`() {
+    fun `another category in the grid keeps the grid and moves its key`() {
         val nav = MonoBrowseNav()
         nav.open(LiveKey.All, HUB_ROW_TOP_RATED, "__see_all__")
-        nav.dropTemporarySort()
-        assertNull(nav.grid().temporarySort)
-
-        nav.open(LiveKey.All, HUB_ROW_RECENT, "__see_all__")
         nav.moveTo(LiveKey.Folder(7))
         assertEquals(LiveKey.Folder(7), nav.grid().key)
-        assertNull(nav.grid().temporarySort)
+        // Back still lands on the card the grid was opened from.
+        nav.close()
+        assertEquals(MonoVodRestore.Hub(HUB_ROW_TOP_RATED, "__see_all__"), nav.restore.value)
+    }
+
+    @Test
+    fun `My List See all opens the Favorites grid and Back returns to that card`() {
+        val nav = MonoBrowseNav()
+        nav.open(LiveKey.Favorites, HUB_ROW_MY_LIST, "__see_all__")
+        assertEquals(LiveKey.Favorites, nav.grid().key)
+        nav.close()
+        assertEquals(MonoBrowseLevel.Hub, nav.level.value)
+        assertEquals(MonoVodRestore.Hub(HUB_ROW_MY_LIST, "__see_all__"), nav.restore.value)
+    }
+
+    private fun rail(vararg keys: LiveKey) = keys.map { LiveRailItem(it) }
+
+    @Test
+    fun `the strip lists All and the first folders, never Favorites or History`() {
+        val rail = rail(LiveKey.All, LiveKey.Favorites, LiveKey.History, LiveKey.Folder(1), LiveKey.Folder(2))
+        assertEquals(listOf(LiveKey.All, LiveKey.Folder(1), LiveKey.Folder(2)), quickCategories(rail).map { it.key })
+        val many = rail(LiveKey.All) + (1L..20L).map { LiveRailItem(LiveKey.Folder(it)) }
+        assertEquals(1 + 12, quickCategories(many).size)
+        assertTrue(quickCategories(listOf(LiveRailItem(LiveKey.Folder(3), sealed = true))).isEmpty())
+    }
+
+    @Test
+    fun `the picker drops Favorites and History but keeps custom categories`() {
+        val rail = rail(LiveKey.All, LiveKey.Favorites, LiveKey.History, LiveKey.Custom("c"), LiveKey.Folder(1))
+        assertEquals(listOf(LiveKey.All, LiveKey.Custom("c"), LiveKey.Folder(1)), monoPickerItems(rail).map { it.key })
+    }
+
+    @Test
+    fun `My List sits right after Continue watching and only when it has titles`() {
+        fun ui(cont: List<Int>, fav: List<Int>) = MonoHubUi<Int>(
+            allLabelRes = 0, allCount = 0, heroSlides = emptyList(), heroTrailerKeys = emptyList(), trailerAllowed = false,
+            continueItems = cont, favoriteItems = fav, topRatedItems = listOf(1), recentItems = listOf(1),
+            railItems = emptyList(), categoryCounts = emptyMap(), categoryPreviews = emptyMap(),
+            continueProgress = emptyMap(), restoreRowKey = null, restoreCardKey = null,
+        )
+        assertEquals(
+            listOf(HUB_ROW_CONTINUE, HUB_ROW_MY_LIST, HUB_ROW_CATEGORIES, HUB_ROW_TOP_RATED, HUB_ROW_RECENT),
+            hubRowKeys(ui(listOf(1), listOf(1)), emptyList()),
+        )
+        assertEquals(
+            listOf(HUB_ROW_CATEGORIES, HUB_ROW_TOP_RATED, HUB_ROW_RECENT),
+            hubRowKeys(ui(emptyList(), emptyList()), emptyList()),
+        )
+        assertEquals(HUB_ROW_MY_LIST, hubRowKeys(ui(emptyList(), listOf(1)), emptyList()).first())
     }
 
     @Test

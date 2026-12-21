@@ -9,5 +9,7 @@
     <string name="rating_filter_and_up">%1$s और उससे ऊपर</string>
     <string name="browse_sort_alpha_hint">वर्णानुक्रम, A से Z</string>
     <string name="browse_filter_sort">फ़िल्टर और क्रम</string>
+    <string name="browse_filter_sort_active">फ़िल्टर और क्रम · %1$s+</string>
+    <string name="browse_row_my_list">मेरी सूची</string>
     <string name="browse_more_options">और विकल्प</string>
 </resources>

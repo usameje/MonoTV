@@ -11,7 +11,7 @@ import tv.own.owntv.ui.shared.components.RatingSource
 
 /**
  * The loaded items behind the grid's visible indices. The grid's last layout can outlive the list it was
- * measured for (a switch to Favorites or History shrinks it), so indices at or past [itemCount] are dropped
+ * measured for (leaving Favorites by unfavouriting a title shrinks it), so indices at or past [itemCount] are dropped
  * instead of peeked, which would throw `IndexOutOfBoundsException`.
  */
 internal fun <T : Any> visibleLoadedItems(indices: List<Int>, itemCount: Int, peek: (Int) -> T?): List<T> =
@@ -28,7 +28,7 @@ internal fun gridHeaderOverviewLines(budgetDp: Float): Int = when {
     else -> 0
 }
 
-/** The sort the grid runs with: a "See all" visit borrows one without saving it. */
+/** The sort the grid runs with: a "See all" visit borrows one without saving it (the view model holds the borrowed one). */
 internal fun effectiveSort(saved: SortMode, temporary: SortMode?): SortMode = temporary ?: saved
 
 /** The borrowed sort of the hub row whose "See all" was opened; null keeps the saved one. */
@@ -77,18 +77,13 @@ internal class MonoBrowseNav {
 
     fun open(key: LiveKey, rowKey: String, cardKey: Any) {
         _restore.value = MonoVodRestore.Hub(rowKey, cardKey)
-        _level.value = MonoBrowseLevel.Grid(key, rowKey, cardKey, seeAllSort(rowKey).takeIf { key == LiveKey.All })
+        _level.value = MonoBrowseLevel.Grid(key, rowKey, cardKey)
     }
 
-    /** Another category picked inside the grid; the borrowed sort ends with the "See all" list. */
+    /** Another category picked inside the grid. */
     fun moveTo(key: LiveKey) {
         _restore.value = null
-        _level.update { if (it is MonoBrowseLevel.Grid) it.copy(key = key, temporarySort = null) else it }
-    }
-
-    /** The user chose a sort or a filter: it replaces the borrowed one. */
-    fun dropTemporarySort() {
-        _level.update { if (it is MonoBrowseLevel.Grid) it.copy(temporarySort = null) else it }
+        _level.update { if (it is MonoBrowseLevel.Grid) it.copy(key = key) else it }
     }
 
     fun close() {

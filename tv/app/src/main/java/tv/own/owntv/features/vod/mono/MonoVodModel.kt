@@ -75,6 +75,8 @@ internal interface MonoVodModel<T : Any> {
     val topRated: StateFlow<List<T>>
     val recent: StateFlow<List<T>>
     val continueItems: StateFlow<List<T>>
+    /** "My List": the favourites, in their own order. */
+    val favorites: StateFlow<List<T>>
     val continueProgress: StateFlow<Map<Long, Float>>
     val allCount: StateFlow<Int>
     val categoryCounts: StateFlow<Map<Long, Int>>
@@ -98,7 +100,10 @@ internal interface MonoVodModel<T : Any> {
     fun open(item: T)
     fun setSort(mode: SortMode)
     fun showSort(temporary: SortMode?)
-    fun setRatingFilter(option: RatingFilterOption)
+    /** The minimum rating of one visit to the grid; null ends the visit. Never saved, never changes the sort. */
+    fun setSessionRatingFilter(option: RatingFilterOption?)
+    fun beginRatingVisit()
+    fun refreshFavorites()
     fun setSearchQuery(query: String)
     fun posterlessVisible(items: List<T>)
     /** TMDB details asked for on demand, by local id. */

@@ -50,7 +50,6 @@ internal sealed interface MonoBrowseLevel {
         val key: LiveKey,
         val returnRowKey: String? = null,
         val returnCardKey: Any? = null,
-        val temporarySort: tv.own.owntv.core.settings.SettingsRepository.SortMode? = null,
     ) : MonoBrowseLevel
 }
 

@@ -98,6 +98,10 @@ internal fun MonoVodCategoryPicker(
     }
 }
 
+/** What the picker lists: All, the provider's and the custom categories. Favorites are My List, History is in Library. */
+internal fun monoPickerItems(railItems: List<LiveRailItem>): List<LiveRailItem> =
+    railItems.filter { it.key != LiveKey.Favorites && it.key != LiveKey.History }
+
 /** Each category with its shown name, narrowed to [query]. */
 @Composable
 private fun filteredCategories(railItems: List<LiveRailItem>, allLabelRes: Int, query: String): List<Pair<LiveRailItem, String>> {

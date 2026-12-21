@@ -9,5 +9,7 @@
     <string name="rating_filter_and_up">%1$s ve üzeri</string>
     <string name="browse_sort_alpha_hint">Alfabetik, A\'dan Z\'ye</string>
     <string name="browse_filter_sort">Filtrele ve sırala</string>
+    <string name="browse_filter_sort_active">Filtrele ve sırala · %1$s+</string>
+    <string name="browse_row_my_list">Listem</string>
     <string name="browse_more_options">Diğer seçenekler</string>
 </resources>

@@ -50,6 +50,8 @@
     <string name="browse_row_top_rated">الأعلى تقييماً</string>
     <string name="browse_all_categories">جميع التصنيفات</string>
     <string name="browse_filter_sort">التصفية والترتيب</string>
+    <string name="browse_filter_sort_active">التصفية والترتيب · %1$s+</string>
+    <string name="browse_row_my_list">قائمتي</string>
     <string name="browse_sort_alpha_hint">أبجديًا، من أ إلى ي</string>
     <string name="browse_filter_label">التصفية:</string>
     <string name="browse_sort_label">الترتيب: %1$s</string>

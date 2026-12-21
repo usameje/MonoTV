@@ -3,6 +3,7 @@ package tv.own.owntv.features.vod.mono
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -16,15 +17,17 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.core.live.LiveKey
-import tv.own.owntv.core.live.hasFixedOrder
 import tv.own.owntv.features.categorylock.CategoryLockViewModel
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.features.shell.components.vodCount
 import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.mono.HeroContent
+import tv.own.owntv.ui.components.mono.RESTORE_GIVE_UP_MS
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 
@@ -48,14 +51,21 @@ internal class MonoBrowseContext<T : Any>(
         model.open(item)
     }
 
+    /** Opens the grid of [key] from a hub row; a "See all" of Top rated or Recently added borrows that row's sort. */
+    fun openGrid(key: LiveKey, rowKey: String, cardKey: Any) {
+        model.showSort(seeAllSort(rowKey).takeIf { key == LiveKey.All })
+        model.nav.open(key, rowKey, cardKey)
+    }
+
     fun pickCategory(item: LiveRailItem) {
         dialogs.pickerOpen = false
         if (item.sealed) lockVm.open(model.mediaType, item.key)
         if (model.nav.level.value is MonoBrowseLevel.Grid) {
+            model.showSort(null)
             model.nav.moveTo(item.key)
             model.select(item.key)
         } else {
-            model.nav.open(item.key, HUB_ROW_CATEGORIES, item.key.toString())
+            openGrid(item.key, HUB_ROW_CATEGORIES, item.key.toString())
         }
     }
 }
@@ -144,11 +154,11 @@ private fun <T : Any> RestoreHeroFocus(context: MonoBrowseContext<T>, restoreFoc
     LaunchedEffect(restoreFocus) {
         if (!restoreFocus) return@LaunchedEffect
         if (restore is MonoVodRestore.Hero) {
-            repeat(4) {
-                withFrameNanos { }
-                val focused = runCatching { context.host.heroState.play.requestFocus() }.getOrDefault(false)
-                if (focused) return@LaunchedEffect
-            }
+            // Wait for the Play button to be placed (one state, one timeout), then ask once.
+            val state = context.host.heroState
+            withTimeoutOrNull(RESTORE_GIVE_UP_MS) { snapshotFlow { state.playPlaced }.first { it } }
+            withFrameNanos { }
+            runCatching { state.play.requestFocus() }
         }
         onRestored()
     }
@@ -164,10 +174,25 @@ private fun <T : Any> BrowseEffects(context: MonoBrowseContext<T>, level: MonoBr
                 .filter { model.providerPoster(it).isNullOrBlank() }
         }.distinctUntilChanged().collect { model.posterlessVisible(it) }
     }
+    // A rating filter lasts one visit to the grid: it starts empty and ends with the grid. The visit
+    // survives Details opened from the grid, not the hub (nothing to keep there).
+    DisposableEffect(model) {
+        model.beginRatingVisit()
+        onDispose { if (model.nav.level.value is MonoBrowseLevel.Hub) model.setSessionRatingFilter(null) }
+    }
     LaunchedEffect(level) {
         val grid = level as? MonoBrowseLevel.Grid
-        model.showSort(grid?.temporarySort)
-        grid?.let { model.select(it.key) }
+        if (grid == null) {
+            model.showSort(null)
+            model.setSessionRatingFilter(RatingFilterOption.ALL)
+            model.refreshFavorites()
+        } else {
+            model.select(grid.key)
+        }
+    }
+    // The old screens can leave History selected; Movies and Series here have no History list.
+    LaunchedEffect(context.selectedKey) {
+        if (context.selectedKey == LiveKey.History) model.select(LiveKey.All)
     }
 }
 
@@ -254,7 +279,7 @@ private fun <T : Any> gridActions(context: MonoBrowseContext<T>, grid: MonoBrows
         onOpenSearch = { dialogs.searchOpen = true },
         onOpenFilterSort = { dialogs.filterSortOpen = true },
         onUnlockSealed = { context.lockVm.open(model.mediaType, grid.key) },
-        onResetRatingFilter = { model.setRatingFilter(RatingFilterOption.ALL) },
+        onResetRatingFilter = { model.setSessionRatingFilter(RatingFilterOption.ALL) },
         onClearSearch = { model.setSearchQuery("") },
         onBackToHub = { model.nav.close() },
     )
@@ -267,13 +292,14 @@ private fun <T : Any> MonoBrowseHub(context: MonoBrowseContext<T>, modifier: Mod
     val topRated by model.topRated.collectAsStateWithLifecycle()
     val recent by model.recent.collectAsStateWithLifecycle()
     val continueItems by model.continueItems.collectAsStateWithLifecycle()
+    val favorites by model.favorites.collectAsStateWithLifecycle()
     val previews by model.categoryPreviews.collectAsStateWithLifecycle()
     val artwork by model.artwork.collectAsStateWithLifecycle()
     val facts by model.facts.collectAsStateWithLifecycle()
     val metadataMode by model.metadataMode.collectAsStateWithLifecycle()
     val trailerKeys by model.trailerKeys.collectAsStateWithLifecycle()
     val content = HashMap<Long, HeroContent>()
-    for (item in slides + continueItems + topRated + recent + previews.values.flatten()) {
+    for (item in slides + continueItems + favorites + topRated + recent + previews.values.flatten()) {
         content[model.id(item)] = model.hubContent(item, artwork[model.id(item)], facts[model.id(item)], metadataMode)
     }
     val heroSlides = slides.mapNotNull { item -> content[model.id(item)]?.let { item to it } }
@@ -303,6 +329,7 @@ private fun <T : Any> hubUi(
     val topRated by model.topRated.collectAsStateWithLifecycle()
     val recent by model.recent.collectAsStateWithLifecycle()
     val continueItems by model.continueItems.collectAsStateWithLifecycle()
+    val favorites by model.favorites.collectAsStateWithLifecycle()
     val progress by model.continueProgress.collectAsStateWithLifecycle()
     val allCount by model.allCount.collectAsStateWithLifecycle()
     val counts by model.categoryCounts.collectAsStateWithLifecycle()
@@ -316,6 +343,7 @@ private fun <T : Any> hubUi(
         heroTrailerKeys = trailerKeys,
         trailerAllowed = context.host.trailerAllowed && !context.dialogs.anyOpen,
         continueItems = continueItems,
+        favoriteItems = favorites,
         topRatedItems = topRated,
         recentItems = recent,
         railItems = context.railItems,
@@ -346,12 +374,7 @@ private fun <T : Any> hubActions(context: MonoBrowseContext<T>, contentOf: (T) -
             model.nav.setRestore(MonoVodRestore.Hub(rowKey, cardKey))
             context.dialogs.pickerOpen = true
         },
-        onOpenGrid = model.nav::open,
-        onOpenFilterSort = {
-            // The panel opens over the hub; Back lands on this chip again.
-            model.nav.setRestore(MonoVodRestore.Hub(HUB_ROW_CATEGORIES, CARD_FILTER_SORT))
-            context.dialogs.filterSortOpen = true
-        },
+        onOpenGrid = context::openGrid,
         onConsumedReturnTarget = { model.nav.setRestore(null) },
     )
 }

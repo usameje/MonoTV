@@ -11,7 +11,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.mono.MonoTextInputPanel
 import tv.own.owntv.core.live.LiveKey
-import tv.own.owntv.core.live.hasFixedOrder
 import tv.own.owntv.features.categorylock.CategoryLockPrompts
 import tv.own.owntv.features.customize.MoveToCategoryDialog
 import tv.own.owntv.features.live.LiveRailItem
@@ -26,7 +25,7 @@ import tv.own.owntv.ui.shared.components.RatingFilterOption
 
 /** Which popup of the browse screen is open. */
 internal class MonoBrowseDialogs<T : Any> {
-    /** The Filter & sort panel, opened from the hub's chip or the grid's toolbar. */
+    /** The Filter & sort panel, opened from the grid header's pill. */
     var filterSortOpen by mutableStateOf(false)
     var searchOpen by mutableStateOf(false)
     var pickerOpen by mutableStateOf(false)
@@ -70,7 +69,7 @@ private fun <T : Any> BrowsePickers(context: MonoBrowseContext<T>) {
         val counts by model.categoryCounts.collectAsStateWithLifecycle()
         val allCount by model.allCount.collectAsStateWithLifecycle()
         MonoVodCategoryPicker(
-            railItems = context.railItems,
+            railItems = monoPickerItems(context.railItems),
             selectedKey = (level as? MonoBrowseLevel.Grid)?.key ?: context.selectedKey,
             allLabelRes = model.allLabelRes,
             categoryCounts = counts,
@@ -85,24 +84,20 @@ private fun <T : Any> BrowsePickers(context: MonoBrowseContext<T>) {
         val sortMode by model.sortMode.collectAsStateWithLifecycle()
         val ratingFilter by model.ratingFilter.collectAsStateWithLifecycle()
         val grid = level as? MonoBrowseLevel.Grid
-        // From the hub a pick applies and opens the All grid with it; inside the grid it just applies.
-        val showGrid = { if (grid == null) model.nav.open(LiveKey.All, HUB_ROW_CATEGORIES, CARD_FILTER_SORT) }
+        // Opened from the grid's header pill only. A sort is saved per profile (and replaces a borrowed one);
+        // a minimum rating lasts this visit to the grid and never touches the sort.
         MonoFilterSortPanel(
             series = model.series,
             sortMode = sortMode,
             ratingFilter = ratingFilter,
-            fixedOrder = grid?.key?.hasFixedOrder == true,
+            fixedOrder = grid?.key == LiveKey.Favorites,
             onPickSort = {
-                model.nav.dropTemporarySort()
                 model.setSort(it)
                 dialogs.filterSortOpen = false
-                showGrid()
             },
             onPickRating = {
-                if (it != RatingFilterOption.ALL) model.nav.dropTemporarySort()
-                model.setRatingFilter(it)
+                model.setSessionRatingFilter(it)
                 dialogs.filterSortOpen = false
-                showGrid()
             },
             onDismiss = { dialogs.filterSortOpen = false },
         )

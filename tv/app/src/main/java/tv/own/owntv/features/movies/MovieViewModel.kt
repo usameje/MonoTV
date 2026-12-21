@@ -274,9 +274,23 @@ class MovieViewModel(
     }
 
     /** Remembered per profile; see `BrowseChoices`. */
-    val ratingFilter: StateFlow<RatingFilterOption> = settings.ratingFilterMovies
-        .map { RatingFilterOption.fromMinimum(it) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, RatingFilterOption.ALL)
+    private val sessionRating = MutableStateFlow<RatingFilterOption?>(null)
+    val ratingFilter: StateFlow<RatingFilterOption> =
+        combine(settings.ratingFilterMovies.map { RatingFilterOption.fromMinimum(it) }, sessionRating) { saved, visit -> visit ?: saved }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, RatingFilterOption.ALL)
+
+    /**
+     * A minimum rating that lasts one visit to the Mono grid: it never touches the saved value or the sort.
+     * Null ends the visit and the saved filter (the old screens') applies again.
+     */
+    fun setSessionRatingFilter(option: RatingFilterOption?) {
+        sessionRating.value = option
+    }
+
+    /** Starts a visit with no minimum, unless one is already running (returning from Details keeps it). */
+    fun beginRatingVisit() {
+        if (sessionRating.value == null) sessionRating.value = RatingFilterOption.ALL
+    }
 
     fun setRatingFilter(option: RatingFilterOption) {
         viewModelScope.launch { settings.setRatingFilterMovies(option.minimumRatingX10) }
