@@ -527,8 +527,8 @@ private fun rememberSeeAll(
 ): SeeAll? {
     if (!shouldShowSeeAll(count, singleFilterActive = false)) return null
     val label = stringResource(R.string.home_see_all)
-    return remember(label, width, height, onClick) {
-        SeeAll(label = label, width = width, height = height, onClick = onClick)
+    return remember(label, width, height, onClick, count) {
+        SeeAll(label = label, width = width, height = height, onClick = onClick, count = count)
     }
 }
 

@@ -37,7 +37,6 @@ import tv.own.owntv.ui.components.mono.HeroPage
 import tv.own.owntv.ui.components.mono.LandscapeCard
 import tv.own.owntv.ui.components.mono.RowRestore
 import tv.own.owntv.ui.components.mono.SeeAll
-import tv.own.owntv.ui.shared.format.westernDigits
 
 internal const val HUB_ROW_CONTINUE = "hub_continue"
 internal const val HUB_ROW_MY_LIST = "hub_my_list"
@@ -305,16 +304,25 @@ private fun <T : Any> HeroRows.highlightRows(context: HubRowContext<T>) {
             title = stringResource(R.string.settings_sort_date_added),
             rowKey = HUB_ROW_RECENT,
             items = ui.recentItems,
-            seeAll = seeAll(context, stringResource(R.string.home_see_all), LiveKey.All, HUB_ROW_RECENT),
+            // Recently added opens All by date added: the All count is that list's size.
+            seeAll = seeAll(context, stringResource(R.string.home_see_all), LiveKey.All, HUB_ROW_RECENT, ui.allCount),
         )
     }
 }
 
-private fun <T : Any> seeAll(context: HubRowContext<T>, label: String, key: LiveKey, rowKey: String) = SeeAll(
+/** [count] is the size of the grid it opens, when known exactly; zero or null shows the label alone. */
+private fun <T : Any> seeAll(
+    context: HubRowContext<T>,
+    label: String,
+    key: LiveKey,
+    rowKey: String,
+    count: Int? = null,
+) = SeeAll(
     label = label,
     width = CardSizes.homePosterWidth,
     height = CardSizes.homePosterHeight,
     onClick = { context.actions.onOpenGrid(key, rowKey, "__see_all__") },
+    count = count?.takeIf { it > 0 },
 )
 
 @Composable
@@ -351,17 +359,12 @@ private fun <T : Any> CategoryPreviewRow(context: HubRowContext<T>, folder: Live
     if (preview == null) {
         MonoVodSkeletonRow(title = label)
     } else if (preview.isNotEmpty()) {
-        val seeAllLabel = if (count != null && count > 0) {
-            stringResource(R.string.browse_see_all_count, count.toString().westernDigits())
-        } else {
-            stringResource(R.string.home_see_all)
-        }
         MonoVodPosterRow(
             context = context,
             title = label,
             rowKey = rowKey,
             items = preview,
-            seeAll = seeAll(context, seeAllLabel, folder.key, rowKey),
+            seeAll = seeAll(context, stringResource(R.string.home_see_all), folder.key, rowKey, count),
         )
     }
 }

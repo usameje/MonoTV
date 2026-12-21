@@ -180,7 +180,7 @@ internal fun GalleryHome(
 }
 
 private fun seeAll(rtl: Boolean) =
-    SeeAll(if (rtl) "عرض الكل" else "See all", CardSizes.landscapeWidth, CardSizes.landscapeHeight) {}
+    SeeAll(if (rtl) "عرض الكل" else "See all", CardSizes.landscapeWidth, CardSizes.landscapeHeight, onClick = {}, count = 1383)
 
 /** What the cards show and the hero says about each sample. */
 private class HeroSamples(private val art: GalleryImages, private val rtl: Boolean, context: Context) {

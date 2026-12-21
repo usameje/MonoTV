@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.zIndex
+import tv.own.owntv.ui.shared.components.MonoCountBadge
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -44,12 +45,16 @@ internal const val SEE_ALL_FOCUS_KEY = "__see_all__"
 
 private enum class RowContent { CARD, SEE_ALL }
 
-/** The card that ends a long row. Give it the size of the row's artwork. */
+/**
+ * The card that ends a long row. Give it the size of the row's artwork, and [count] only when the
+ * exact size of the list it opens is known: it shows centred under the label in a `MonoCountBadge`.
+ */
 class SeeAll(
     val label: String,
     val width: Dp,
     val height: Dp,
     val onClick: () -> Unit,
+    val count: Int? = null,
 )
 
 /**
@@ -181,12 +186,20 @@ private fun SeeAllCard(seeAll: SeeAll, modifier: Modifier) {
         artworkHeight = seeAll.height,
         modifier = modifier,
     ) {
-        Box(Modifier.fillMaxSize().padding(spacing.sm), contentAlignment = Alignment.Center) {
+        Column(
+            Modifier.fillMaxSize().padding(spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(spacing.sm, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             MonoText(
                 seeAll.label,
                 style = MonoThemeTokens.typography.cardTitle,
                 textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
+            // The card keeps its surface when focused (focus is the border), so the badge keeps its panel look.
+            seeAll.count?.let { MonoCountBadge(it, focused = false) }
         }
     }
 }
