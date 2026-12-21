@@ -10,6 +10,7 @@ import tv.own.owntv.features.live.displayLabel
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.HeroPageState
 import tv.own.owntv.ui.shared.components.RatingSource
+import tv.own.owntv.ui.shared.components.TechBadge
 
 /** Prime Video 2-level TV browse metrics for Movies & Series inside `MonoShell`. */
 internal object MonoBrowseMetrics {
@@ -63,6 +64,8 @@ internal data class MonoVodHeroInfo(
     val details: List<String> = emptyList(),
     val ageRating: String? = null,
     val overview: String? = null,
+    /** Quality, CAM, HDR, audio and CC badges ([monoHeroBadges]), as Details shows them. */
+    val badges: List<TechBadge> = emptyList(),
 )
 
 /**
@@ -79,6 +82,7 @@ internal fun MonoVodHeroInfo.toHeroContent(): HeroContent = HeroContent(
     ageRating = ageRating,
     logo = logoUrl?.takeIf { it.isNotBlank() },
     posterFallback = posterFallbackUrl?.takeIf { it.isNotBlank() },
+    badges = badges,
 )
 
 /** Validates a rating strictly within `(0.0, 10.0]` from either `effectiveRatingX10` or raw rating. */

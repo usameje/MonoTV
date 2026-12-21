@@ -192,6 +192,7 @@ internal fun buildMovieHeroInfo(
         details = monoHeroFacts(genres, duration, year),
         ageRating = cache?.certification,
         overview = if (tmdbWins) cache?.overview ?: providerPlot else providerPlot ?: cache?.overview,
+        badges = monoHeroBadges(movie.name, cache?.certification, movie.qualityRank, movie.advertisedCapabilities, movie.subtitleLang),
     )
 }
 
@@ -225,6 +226,7 @@ internal fun movieHubHeroContent(
         ageRating = facts?.certification,
         logo = art?.logoUrl,
         posterFallback = movie.posterUrl?.takeIf { it.isNotBlank() } ?: art?.posterUrl,
+        badges = monoHeroBadges(movie.name, facts?.certification, movie.qualityRank, movie.advertisedCapabilities, movie.subtitleLang),
     )
 }
 

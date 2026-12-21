@@ -41,6 +41,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.metadata.CastMember
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.features.details.SimilarMovieItem
+import tv.own.owntv.features.vod.mono.heroBadges
 import tv.own.owntv.features.vod.mono.monoHeroFacts
 import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.ui.components.mono.HeroContent
@@ -103,7 +104,7 @@ private fun focusContent(
     ageRating = facts.ageRating,
     logo = logo,
     // The age rating sits in the facts line; the rest (quality, CAM, HDR, audio, CC) on the badge line.
-    badges = if (facts.ageRating != null) facts.badges.drop(1) else facts.badges,
+    badges = facts.heroBadges(),
 )
 
 /** A related title's facts, merged the way the page merges its own. */

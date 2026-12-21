@@ -13,6 +13,10 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.metadata.MetadataRepository
+import tv.own.owntv.ui.shared.components.TechBadge
+import tv.own.owntv.ui.shared.details.DetailsFacts
+import tv.own.owntv.ui.shared.details.DetailsFactsInput
+import tv.own.owntv.ui.shared.details.DetailsFactsResolver
 
 /** TMDB lookups the browse screens may run at once. */
 private const val FACTS_CONCURRENCY = 2
@@ -85,6 +89,27 @@ internal class MonoVodFacts<T : Any>(
 /** The facts line of a hero: genre, length, year, with only what is known. The age rating is shown apart. */
 internal fun monoHeroFacts(genres: List<String>, length: String?, year: String?): List<String> =
     listOfNotNull(genres.take(2).joinToString(", "), length, year).filter { it.isNotBlank() }
+
+/** A hero's badge line from merged facts: CAM / quality, HDR, audio, CC; the age rating has its own place. */
+internal fun DetailsFacts.heroBadges(): List<TechBadge> = if (ageRating != null) badges.drop(1) else badges
+
+/** A catalogue title's hero badges, merged by the one resolver the Details page uses ([DetailsFactsResolver]). */
+internal fun monoHeroBadges(
+    rawName: String,
+    certification: String?,
+    qualityRank: Int,
+    advertisedCapabilities: String?,
+    subtitleLang: String?,
+): List<TechBadge> = DetailsFactsResolver.resolve(
+    DetailsFactsInput(
+        rawName = rawName,
+        tmdbWins = false,
+        certification = certification,
+        qualityRank = qualityRank,
+        advertisedCapabilities = advertisedCapabilities,
+        subtitleLang = subtitleLang,
+    ),
+).heroBadges()
 
 /** A card's picture and the one to use if that fails: the provider's, then TMDB's. */
 internal fun monoCardImages(provider: String?, tmdb: String?): Pair<String?, String?> {
