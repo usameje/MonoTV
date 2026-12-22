@@ -7,8 +7,8 @@ Tasks `08`, `09` and `10` done (TV shell and Home exist). Read `docs/ui-refactor
 Built on the `ui-shared/` tokens with `MonoTheme(Mobile)`, stateless, with previews:
 `PressableCard` (ripple + subtle press scale), `PosterCard`, `LandscapeCard`, `ChannelCard`, `ContentRow` (horizontal, snapping), `BackdropHero` (swipeable pager), `PillButton`, `BottomNavBar`, `MonoTopBar`, `EmptyState`, `ErrorState`. Same names and parameters as the TV components where possible.
 
-## Step 2: Switch & shell
-- `useNewUi` setting with a "New interface" toggle in the current mobile Settings, default off.
+## Step 2: Shell
+- No switch and no `useNewUi` setting: the new shell replaces the old navigation when this task is finished. Until then it is built and tested on its branch.
 - `MonoShell`: `MonoTopBar` (logo, avatar, settings) + content + `BottomNavBar` with **For you · Live · Movies · Series · Library**, search icon in the top bar. Tabs host the **existing** mobile screens; Library and Live group the other sections exactly like TV Task 09, so nothing becomes unreachable.
 - Edge-to-edge with correct system insets; Back follows Android rules (previous tab, then For you, then exit).
 

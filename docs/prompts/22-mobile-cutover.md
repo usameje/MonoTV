@@ -7,7 +7,7 @@ Tasks `18`–`21` done, and the owner has used the new mobile shell daily for at
 List everything that only the old mobile navigation uses (old nav host, bars, More layout pieces, resources, strings). Report it before deleting anything.
 
 ## Step 2: Cutover
-1. Make `MonoShell` the only shell in `mobile/`: remove its `useNewUi` setting and switch.
+1. `MonoShell` is already the only shell in `mobile/` (Task 18 adds no `useNewUi` setting or switch): check that nothing still opens the old one.
 2. Delete the old navigation and anything only it used, with its strings in all locales. Keep everything the screens, `ui-shared/` or `core/` still use.
 3. Migrate saved settings that only the old navigation used, or drop them safely.
 4. Remove from `ui-shared/` anything no app uses any more.

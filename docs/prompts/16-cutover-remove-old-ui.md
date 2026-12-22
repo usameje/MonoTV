@@ -1,5 +1,7 @@
 # Task 16: TV Cutover — New Shell Only, Old Dock Removed
 
+> **Brought forward.** The audit (Step 1) is done: work from [`docs/old-ui-removal.md`](../old-ui-removal.md), which holds the report, the owner's decisions and the commit plan. Where it differs from this file, it wins.
+
 ## Prerequisites
 Tasks `10`–`15` done, and the owner has used the new shell daily for at least a week without blockers.
 

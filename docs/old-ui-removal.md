@@ -5,10 +5,10 @@ Report of 2026-12-22 with the owner's decisions. Nothing is deleted yet: the del
 ## Owner's decisions
 
 1. The 13 gaps marked **Before** in section C are closed before the deletion, on the new branch.
-2. Lock items 1–3 (section D) and the reminder/recording bug are fixed on `feature/details-rewrite`, before its merge.
+2. Lock items 1–3 (section D) and the reminder/recording bug are fixed on `feature/details-rewrite`, before its merge (done).
 3. Dropped for good: list view, Cinematic / Separate, panel widths, the saved rating filter, Home row order.
 4. The Resume row (Always / Ask / Never) goes on TV. The stored value stays: mobile, downloads and Jellyfin read it.
-5. 100 % is the default UI zoom on TV (done on `feature/details-rewrite`). Saved values and mobile are unchanged.
+5. 100% is the default UI zoom on TV (done on `feature/details-rewrite`). Saved values and mobile are unchanged.
 6. Clock colours go.
 7. Recent channels on For you: later, with 10d.
 
@@ -110,13 +110,13 @@ Settings that already do nothing in the new interface: layouts, widths, rail loo
 
 ## D. Locks
 
-Playing a film, an episode or a channel, Continue watching, launcher links and the start-up channel all check the PIN lock and the kids profile. Seven places around them were weaker. They are described only in general terms until fixed.
+Playing a film, an episode or a channel, Continue watching, launcher links and the start-up channel all check the PIN lock and the kids profile. Seven places around them were weaker; the open ones are described only in general terms until fixed.
 
 | # | Area | Status |
 | :-: | :-- | :-- |
-| 1 | Live preview | open, fixed on `feature/details-rewrite` before its merge |
-| 2 | Sports channel lists | open, fixed on `feature/details-rewrite` before its merge |
-| 3 | Live category menu | open, fixed on `feature/details-rewrite` before its merge |
+| 1 | Live preview | **fixed** on `feature/details-rewrite` |
+| 2 | Sports channel lists | **fixed** on `feature/details-rewrite` |
+| 3 | Live category menu | **fixed** on `feature/details-rewrite` |
 | 4 | Series page state after a refused play | open, new branch |
 | 5 | Player state after a refused play | open, new branch |
 | 6 | Library lists and Details pages | open, new branch |
