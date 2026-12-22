@@ -30,12 +30,4 @@ class MonoVodBrowseHelpersTest {
         org.junit.Assert.assertNull(monoCardRating(null, "NONE", 10.1).first)
         org.junit.Assert.assertNull(monoCardRating(null, "NONE", null).first)
     }
-
-    @Test
-    fun trimCacheDropsOldestEntriesBeyondTheBound() {
-        val map = linkedMapOf(1L to "a", 2L to "b", 3L to "c")
-        val trimmed = trimCache(map, maxEntries = 2)
-        assertEquals(setOf(2L, 3L), trimmed.keys)
-        assertEquals(map, trimCache(map, maxEntries = 5))
-    }
 }

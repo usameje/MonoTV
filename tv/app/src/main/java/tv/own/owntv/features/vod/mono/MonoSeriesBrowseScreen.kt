@@ -74,7 +74,6 @@ private class SeriesBrowseModel(
     override val continueCards = hub.seriesContinueCards
     override val allCount = hub.seriesAllCount
     override val categoryCounts = hub.seriesCategoryCounts
-    override val categoryPreviews = hub.seriesCatPreviews
     override val artwork = hub.seriesArtwork
     override val trailerKeys = hub.seriesTrailerKeys
 
@@ -107,7 +106,6 @@ private class SeriesBrowseModel(
     override fun focusFacts(item: SeriesEntity) = hub.seriesFacts.requestFocused(item)
     override fun claimHoldHint() = hub.claimHoldHint()
     override fun providerBackdrop(item: SeriesEntity) = item.backdropUrl
-    override fun requestCategoryPreview(categoryId: Long) = hub.requestSeriesCategoryPreview(categoryId)
     override suspend fun noteTrailer(item: SeriesEntity) = hub.noteSeriesTrailer(item.id, hub.seriesDetailCache(item)?.trailerKey)
 
     override fun createCustomCategory(name: String) = vm.createCustomCategory(name)

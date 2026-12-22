@@ -45,7 +45,6 @@ internal const val HUB_ROW_MY_LIST = "hub_my_list"
 internal const val HUB_ROW_TOP_RATED = "hub_top_rated"
 internal const val HUB_ROW_RECENT = "hub_recent"
 internal const val HUB_ROW_CATEGORIES = "hub_categories"
-internal fun hubCategoryRowKey(categoryId: Long): String = "hub_cat_$categoryId"
 
 /** What Level 1 shows. */
 internal class MonoHubUi<T : Any>(
@@ -60,8 +59,6 @@ internal class MonoHubUi<T : Any>(
     val recentItems: List<T>,
     val railItems: List<LiveRailItem>,
     val categoryCounts: Map<Long, Int>,
-    /** A category row's titles, null while they load. A lookup, so that one that arrives redraws its own row only. */
-    val categoryPreview: (Long) -> List<T>?,
     /** What each Continue watching card plays, by its title's id. */
     val continueCards: Map<Long, ContinueCard>,
     val restoreRowKey: String?,
@@ -78,7 +75,6 @@ internal class MonoHubActions<T>(
     /** OK on a Continue watching card. */
     val onContinue: (T) -> Unit,
     val onLongPressItem: (T) -> Unit,
-    val onRequestCategoryPreview: (Long) -> Unit,
     val onOpenCategoryPicker: (String, Any) -> Unit,
     val onOpenGrid: (LiveKey, String, Any) -> Unit,
     val onConsumedReturnTarget: () -> Unit,
@@ -107,7 +103,7 @@ private class HubRowContext<T : Any>(
 /**
  * Level 1 — Prime Browse Hub for Movies & Series inside `MonoShell`.
  * Reuses `For You`'s exact 2-state `HeroPage` + `HeroCarousel` + `HeroTrailer` + `2:3` portrait rows,
- * with viewport-lazy provider category rows and a horizontal Categories quick-access strip.
+ * and a horizontal Categories strip, the only way from here to a category.
  */
 @Composable
 internal fun <T : Any> MonoVodHubScreen(
@@ -122,13 +118,10 @@ internal fun <T : Any> MonoVodHubScreen(
     val heroState = monoBrowse.heroState
     val focus = remember { HubFocus() }
     val context = HubRowContext(ui, cards, actions, heroState, focus)
-    val providerFolders = remember(ui.railItems) {
-        ui.railItems.filter { it.key is LiveKey.Folder && !it.sealed }
-    }
     val visibleRowKeys = remember(
-        ui.continueItems.isNotEmpty(), ui.favoriteItems.isNotEmpty(), ui.topRatedItems.isNotEmpty(), ui.recentItems.isNotEmpty(), providerFolders,
+        ui.continueItems.isNotEmpty(), ui.favoriteItems.isNotEmpty(), ui.topRatedItems.isNotEmpty(), ui.recentItems.isNotEmpty(),
     ) {
-        hubRowKeys(ui, providerFolders)
+        hubRowKeys(ui)
     }
     HubEntryHook(context, onEntryHook)
     focus.continueRow.OnRowGone(ui.continueItems.isEmpty()) { context.toEntry() }
@@ -147,17 +140,15 @@ internal fun <T : Any> MonoVodHubScreen(
         myListRow(context)
         row(HUB_ROW_CATEGORIES, visible = true) { CategoriesRow(context) }
         highlightRows(context)
-        categoryRows(context, providerFolders)
     }
 }
 
-internal fun <T : Any> hubRowKeys(ui: MonoHubUi<T>, providerFolders: List<LiveRailItem>): List<String> = buildList {
+internal fun <T : Any> hubRowKeys(ui: MonoHubUi<T>): List<String> = buildList {
     if (ui.continueItems.isNotEmpty()) add(HUB_ROW_CONTINUE)
     if (ui.favoriteItems.isNotEmpty()) add(HUB_ROW_MY_LIST)
     add(HUB_ROW_CATEGORIES)
     if (ui.topRatedItems.isNotEmpty()) add(HUB_ROW_TOP_RATED)
     if (ui.recentItems.isNotEmpty()) add(HUB_ROW_RECENT)
-    providerFolders.forEach { add(hubCategoryRowKey((it.key as LiveKey.Folder).id)) }
 }
 
 /** The tab-bar entry hook: the hero's Play, or the first row when there is no hero. */
@@ -358,35 +349,6 @@ private fun <T : Any> CategoriesRow(context: HubRowContext<T>) {
         onOpenCategory = { key, cardKey -> context.actions.onOpenGrid(key, HUB_ROW_CATEGORIES, cardKey) },
         onRestored = context.actions.onConsumedReturnTarget,
     )
-}
-
-private fun <T : Any> HeroRows.categoryRows(context: HubRowContext<T>, folders: List<LiveRailItem>) {
-    folders.forEach { folder ->
-        val folderId = (folder.key as LiveKey.Folder).id
-        row(hubCategoryRowKey(folderId), visible = true) { CategoryPreviewRow(context, folder, folderId) }
-    }
-}
-
-@Composable
-private fun <T : Any> CategoryPreviewRow(context: HubRowContext<T>, folder: LiveRailItem, folderId: Long) {
-    val rowKey = hubCategoryRowKey(folderId)
-    LaunchedEffect(folderId) { context.actions.onRequestCategoryPreview(folderId) }
-    val label = monoVodCategoryLabel(folder, context.ui.allLabelRes)
-    val count = context.ui.categoryCounts[folderId]
-    val lookup = context.ui.categoryPreview
-    val preview by remember(lookup, folderId) { derivedStateOf { lookup(folderId) } }
-    val titles = preview
-    if (titles == null) {
-        MonoVodSkeletonRow(title = label)
-    } else if (titles.isNotEmpty()) {
-        MonoVodPosterRow(
-            context = context,
-            title = label,
-            rowKey = rowKey,
-            items = titles,
-            seeAll = seeAll(context, stringResource(R.string.home_see_all), folder.key, rowKey, count),
-        )
-    }
 }
 
 @Composable

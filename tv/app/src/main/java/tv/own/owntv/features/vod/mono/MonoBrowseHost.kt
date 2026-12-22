@@ -21,8 +21,6 @@ import tv.own.owntv.features.shell.ContinueActions
 internal object MonoBrowseMetrics {
     const val RowPreviewLimit: Int = 20
     const val HeroSlideCount: Int = 7
-    const val MaxCachedCategoryPreviews: Int = 40
-    const val PreviewConcurrency: Int = 3
     const val HeroDebounceMs: Long = 260L
     const val TopBarFadeMs: Int = 180
 }

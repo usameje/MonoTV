@@ -21,8 +21,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import tv.own.owntv.core.content.AdultCategoryClassifier
 import tv.own.owntv.core.customize.CustomizationStore
@@ -49,12 +47,11 @@ import tv.own.owntv.features.home.ContinueCard
 import tv.own.owntv.features.home.toContinueCard
 
 /**
- * Shared Level 1 / Level 2 state & bounded lazy preview loader for Movies and Series in `MonoShell`.
+ * Shared Level 1 / Level 2 state and the rows of the Movies and Series hubs in `MonoShell`.
  *
  * Guardrails:
- * - One-shot `PagingSource.load(Refresh(null, 20, false))` on `Dispatchers.IO` with bounded concurrency
- *   (`Semaphore(3)`) and zero retained `PagingSource` instances.
- * - Bounded LRU cache (max 40 categories) cleared immediately on profile/source/hidden/sealed changes.
+ * - One-shot `PagingSource.load(Refresh(...))` on `Dispatchers.IO` and zero retained `PagingSource` instances.
+ * - Artwork and facts are cleared immediately on profile/source/hidden/sealed changes.
  * - Strictly excludes hidden and PIN-locked/sealed categories from all Level 1 rows.
  * - Rows warm TMDB artwork from the cache (zero bulk network calls); a focused title, or a visible
  *   card without a picture, is resolved on demand (see [MonoVodFacts]).
@@ -89,8 +86,6 @@ internal class MonoVodHubViewModel(
         val sourceIds: List<Long>,
         val blockedCategoryIds: Set<Long>,
     )
-
-    private val previewGate = Semaphore(MonoBrowseMetrics.PreviewConcurrency)
 
     private val _movieImdbRatings = MutableStateFlow<Map<Long, Double>>(emptyMap())
     val movieImdbRatings: StateFlow<Map<Long, Double>> = _movieImdbRatings.asStateFlow()
@@ -248,10 +243,6 @@ internal class MonoVodHubViewModel(
     private val _movieRecent = MutableStateFlow<List<MovieEntity>>(emptyList())
     val movieRecent: StateFlow<List<MovieEntity>> = _movieRecent.asStateFlow()
 
-    private val _movieCatPreviews = MutableStateFlow<Map<Long, List<MovieEntity>>>(emptyMap())
-    val movieCatPreviews: StateFlow<Map<Long, List<MovieEntity>>> = _movieCatPreviews.asStateFlow()
-    private val movieLoadingCats = HashSet<Long>()
-
     val seriesContinue: StateFlow<List<SeriesEntity>> = combine(seriesScope, continueFeed.map { it.series }.distinctUntilChanged()) { s, items -> s to items }
         .mapLatest { (s, items) -> continueSeries(s, items) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -288,10 +279,6 @@ internal class MonoVodHubViewModel(
     private val _seriesRecent = MutableStateFlow<List<SeriesEntity>>(emptyList())
     val seriesRecent: StateFlow<List<SeriesEntity>> = _seriesRecent.asStateFlow()
 
-    private val _seriesCatPreviews = MutableStateFlow<Map<Long, List<SeriesEntity>>>(emptyMap())
-    val seriesCatPreviews: StateFlow<Map<Long, List<SeriesEntity>>> = _seriesCatPreviews.asStateFlow()
-    private val seriesLoadingCats = HashSet<Long>()
-
     private val _movieArtwork = MutableStateFlow<Map<Long, CachedArtwork>>(emptyMap())
     val movieArtwork: StateFlow<Map<Long, CachedArtwork>> = _movieArtwork.asStateFlow()
 
@@ -315,8 +302,6 @@ internal class MonoVodHubViewModel(
     init {
         viewModelScope.launch {
             movieScope.collect { scope ->
-                movieLoadingCats.clear()
-                _movieCatPreviews.value = emptyMap()
                 _movieArtwork.value = emptyMap()
                 _movieSlides.value = emptyList()
                 _movieTrailerKeys.value = emptyMap()
@@ -328,8 +313,6 @@ internal class MonoVodHubViewModel(
         }
         viewModelScope.launch {
             seriesScope.collect { scope ->
-                seriesLoadingCats.clear()
-                _seriesCatPreviews.value = emptyMap()
                 _seriesArtwork.value = emptyMap()
                 _seriesSlides.value = emptyList()
                 _seriesTrailerKeys.value = emptyMap()
@@ -337,42 +320,6 @@ internal class MonoVodHubViewModel(
                 _seriesImdbRatings.value = emptyMap()
                 loadSeriesHighlights(scope)
                 loadSeriesSlides(scope)
-            }
-        }
-    }
-
-    fun requestMovieCategoryPreview(categoryId: Long) {
-        val scope = movieScope.value
-        if (scope.profileId < 0 || categoryId in scope.blockedCategoryIds) return
-        if (categoryId in _movieCatPreviews.value || !movieLoadingCats.add(categoryId)) return
-        viewModelScope.launch {
-            try {
-                val items = previewGate.withPermit {
-                    VodPerf.read("preview") { loadOneShotPage(MonoBrowseMetrics.RowPreviewLimit) { movieDao.pagingByCategory(categoryId) } }
-                }
-                if (movieScope.value != scope) return@launch
-                _movieCatPreviews.update { trimCache(it + (categoryId to items)) }
-                warmMovieArtwork(items)
-            } finally {
-                movieLoadingCats.remove(categoryId)
-            }
-        }
-    }
-
-    fun requestSeriesCategoryPreview(categoryId: Long) {
-        val scope = seriesScope.value
-        if (scope.profileId < 0 || categoryId in scope.blockedCategoryIds) return
-        if (categoryId in _seriesCatPreviews.value || !seriesLoadingCats.add(categoryId)) return
-        viewModelScope.launch {
-            try {
-                val items = previewGate.withPermit {
-                    VodPerf.read("preview") { loadOneShotPage(MonoBrowseMetrics.RowPreviewLimit) { seriesDao.pagingByCategory(categoryId) } }
-                }
-                if (seriesScope.value != scope) return@launch
-                _seriesCatPreviews.update { trimCache(it + (categoryId to items)) }
-                warmSeriesArtwork(items)
-            } finally {
-                seriesLoadingCats.remove(categoryId)
             }
         }
     }
@@ -531,26 +478,12 @@ internal suspend fun <T : Any> loadOneShotPage(
     (result as? PagingSource.LoadResult.Page)?.data.orEmpty().take(limit)
 }
 
-internal fun <K, V> trimCache(
-    map: Map<K, V>,
-    maxEntries: Int = MonoBrowseMetrics.MaxCachedCategoryPreviews,
-): Map<K, V> {
-    if (map.size <= maxEntries) return map
-    val dropCount = map.size - maxEntries
-    val out = LinkedHashMap<K, V>(maxEntries)
-    var skipped = 0
-    for ((k, v) in map) {
-        if (skipped < dropCount) skipped++ else out[k] = v
-    }
-    return out
-}
-
 /** Where focus returns after Details or the player closes over the 2-level Movies or Series browse. */
 internal sealed interface MonoVodRestore {
     /** The hero's Play (expanded hero) takes the focus back. */
     data object Hero : MonoVodRestore
 
-    /** A hub row: [rowKey] is a `HUB_ROW_*`/category-row key, [cardKey] the item id (or a marker). */
+    /** A hub row: [rowKey] is a `HUB_ROW_*` key, [cardKey] the item id (or a marker). */
     data class Hub(val rowKey: String, val cardKey: Any?) : MonoVodRestore
 
     /** A Level 2 grid card, and where it was in the whole list ([index]) in case it is gone by then. */

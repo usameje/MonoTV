@@ -94,7 +94,8 @@ internal class MonoBrowseContext<T : Any>(
             model.nav.moveTo(item.key)
             model.select(item.key)
         } else {
-            openGrid(item.key, HUB_ROW_CATEGORIES, item.key.toString())
+            // Back returns to the chip that opened the picker: most categories have none of their own.
+            openGrid(item.key, HUB_ROW_CATEGORIES, CARD_ALL_CATEGORIES)
         }
     }
 }
@@ -374,8 +375,7 @@ private fun <T : Any> MonoBrowseHub(context: MonoBrowseContext<T>, toast: (Int) 
     LaunchedEffect(slides.isNotEmpty()) { if (slides.isNotEmpty()) VodPerf.page(model.series, "slides", slides.size) }
     LaunchedEffect(topRated.isNotEmpty()) { if (topRated.isNotEmpty()) VodPerf.page(model.series, "highlights", topRated.size) }
     LaunchedEffect(slides, continueItems, favorites, topRated, recent) {
-        val fixed = slides + continueItems + favorites + topRated + recent
-        model.categoryPreviews.collect { previews -> model.requestSeasonCounts((fixed + previews.values.flatten()).map(model::id).distinct()) }
+        model.requestSeasonCounts((slides + continueItems + favorites + topRated + recent).map(model::id).distinct())
     }
     LaunchedEffect(slides) { slides.forEach(model::requestFacts) }
     LaunchedEffect(slides.size) {
@@ -419,7 +419,6 @@ private fun <T : Any> hubUi(
     val continueCards by model.continueCards.collectAsStateWithLifecycle()
     val allCount by model.allCount.collectAsStateWithLifecycle()
     val counts by model.categoryCounts.collectAsStateWithLifecycle()
-    val previews = model.categoryPreviews.collectAsStateWithLifecycle()
     val restore by model.nav.restore.collectAsStateWithLifecycle()
     val target = restore as? MonoVodRestore.Hub
     return MonoHubUi(
@@ -434,7 +433,6 @@ private fun <T : Any> hubUi(
         recentItems = recent,
         railItems = context.railItems,
         categoryCounts = counts,
-        categoryPreview = { previews.value[it] },
         continueCards = continueCards,
         restoreRowKey = target?.rowKey,
         restoreCardKey = target?.cardKey,
@@ -456,7 +454,6 @@ private fun <T : Any> hubActions(context: MonoBrowseContext<T>, toast: (Int) -> 
         onOpenDetails = context::openDetails,
         onContinue = { context.resume(it, toast) },
         onLongPressItem = context.dialogs::showMenu,
-        onRequestCategoryPreview = model::requestCategoryPreview,
         onOpenCategoryPicker = { rowKey, cardKey ->
             model.nav.setRestore(MonoVodRestore.Hub(rowKey, cardKey))
             context.dialogs.pickerOpen = true

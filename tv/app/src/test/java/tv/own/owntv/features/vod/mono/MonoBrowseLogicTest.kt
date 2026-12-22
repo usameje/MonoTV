@@ -64,22 +64,22 @@ class MonoBrowseLogicTest {
     }
 
     @Test
-    fun `My List sits right after Continue watching and only when it has titles`() {
+    fun `the hub has five rows at most, whatever categories there are, and none without titles`() {
         fun ui(cont: List<Int>, fav: List<Int>) = MonoHubUi<Int>(
             allLabelRes = 0, allCount = 0, heroSlides = emptyList(), heroTrailerKeys = emptyList(), trailerAllowed = false,
             continueItems = cont, favoriteItems = fav, topRatedItems = listOf(1), recentItems = listOf(1),
-            railItems = emptyList(), categoryCounts = emptyMap(), categoryPreview = { null },
+            railItems = rail(LiveKey.All, LiveKey.Folder(1), LiveKey.Folder(2)), categoryCounts = mapOf(1L to 9, 2L to 9),
             continueCards = emptyMap(), restoreRowKey = null, restoreCardKey = null,
         )
         assertEquals(
             listOf(HUB_ROW_CONTINUE, HUB_ROW_MY_LIST, HUB_ROW_CATEGORIES, HUB_ROW_TOP_RATED, HUB_ROW_RECENT),
-            hubRowKeys(ui(listOf(1), listOf(1)), emptyList()),
+            hubRowKeys(ui(listOf(1), listOf(1))),
         )
         assertEquals(
             listOf(HUB_ROW_CATEGORIES, HUB_ROW_TOP_RATED, HUB_ROW_RECENT),
-            hubRowKeys(ui(emptyList(), emptyList()), emptyList()),
+            hubRowKeys(ui(emptyList(), emptyList())),
         )
-        assertEquals(HUB_ROW_MY_LIST, hubRowKeys(ui(emptyList(), listOf(1)), emptyList()).first())
+        assertEquals(HUB_ROW_MY_LIST, hubRowKeys(ui(emptyList(), listOf(1))).first())
     }
 
     @Test
@@ -89,6 +89,14 @@ class MonoBrowseLogicTest {
         nav.close()
         assertEquals(MonoBrowseLevel.Hub, nav.level.value)
         assertEquals(MonoVodRestore.Hub(HUB_ROW_RECENT, "__see_all__"), nav.restore.value)
+    }
+
+    @Test
+    fun `back from a category returns to its chip`() {
+        val nav = MonoBrowseNav()
+        nav.open(LiveKey.Folder(2), HUB_ROW_CATEGORIES, LiveKey.Folder(2).toString())
+        nav.close()
+        assertEquals(MonoVodRestore.Hub(HUB_ROW_CATEGORIES, LiveKey.Folder(2).toString()), nav.restore.value)
     }
 
     @Test

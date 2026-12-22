@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -40,7 +39,6 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.restoreFocusWhenPlaced
-import tv.own.owntv.ui.components.mono.HomePosterSkeleton
 import tv.own.owntv.ui.shared.components.MonoCountBadge
 import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.shared.text.MonoText
@@ -195,30 +193,6 @@ private fun CategoryQuickTile(
         if (badge != null) MonoTechBadge(badge, onFocusFill = focused)
         if (count != null) {
             MonoCountBadge(count, focused)
-        }
-    }
-}
-
-@Composable
-internal fun MonoVodSkeletonRow(title: String) {
-    val spacing = MonoThemeTokens.spacing
-    Column(Modifier.fillMaxWidth().padding(bottom = spacing.rowGap)) {
-        MonoText(
-            text = title,
-            style = MonoThemeTokens.typography.heading,
-            color = MonoThemeTokens.colors.onBackground,
-            maxLines = 1,
-            modifier = Modifier.padding(horizontal = spacing.tvSafeHorizontal),
-        )
-        Spacer(Modifier.height(spacing.md))
-        // As ContentRow lays out the hub's home posters; more than fit run off the end.
-        Row(
-            Modifier
-                .wrapContentWidth(Alignment.Start, unbounded = true)
-                .padding(start = spacing.tvSafeHorizontal),
-            horizontalArrangement = Arrangement.spacedBy(spacing.lg),
-        ) {
-            repeat(10) { HomePosterSkeleton() }
         }
     }
 }

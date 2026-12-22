@@ -88,7 +88,6 @@ private class MovieBrowseModel(
     override val continueCards = hub.movieContinueCards
     override val allCount = hub.movieAllCount
     override val categoryCounts = hub.movieCategoryCounts
-    override val categoryPreviews = hub.movieCatPreviews
     override val artwork = hub.movieArtwork
     override val trailerKeys = hub.movieTrailerKeys
 
@@ -121,7 +120,6 @@ private class MovieBrowseModel(
     override fun requestSeasonCounts(ids: List<Long>) = Unit
     override fun claimHoldHint() = hub.claimHoldHint()
     override fun providerBackdrop(item: MovieEntity) = item.backdropUrl
-    override fun requestCategoryPreview(categoryId: Long) = hub.requestMovieCategoryPreview(categoryId)
     override suspend fun noteTrailer(item: MovieEntity) = hub.noteMovieTrailer(item.id, hub.movieDetailCache(item)?.trailerKey)
 
     override fun createCustomCategory(name: String) = vm.createCustomCategory(name)

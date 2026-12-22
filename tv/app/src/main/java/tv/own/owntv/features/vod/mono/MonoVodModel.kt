@@ -91,7 +91,6 @@ internal interface MonoVodModel<T : Any> {
     val continueCards: StateFlow<Map<Long, ContinueCard>>
     val allCount: StateFlow<Int>
     val categoryCounts: StateFlow<Map<Long, Int>>
-    val categoryPreviews: StateFlow<Map<Long, List<T>>>
     val artwork: StateFlow<Map<Long, CachedArtwork>>
     val trailerKeys: StateFlow<Map<Long, String>>
 
@@ -129,7 +128,6 @@ internal interface MonoVodModel<T : Any> {
     fun focusFacts(item: T)
     fun claimHoldHint(): Boolean
     fun providerBackdrop(item: T): String?
-    fun requestCategoryPreview(categoryId: Long)
 
     /** Cache-only trailer lookup for a focused title. */
     suspend fun noteTrailer(item: T)
