@@ -17,4 +17,7 @@ enum class SealedCategoryAction {
         MOVE -> move(key)
         RESTORE -> restore(key)
     }
+
+    /** Runs the action at once on an open category; on a [sealed] one only [askPin] is called. */
+    fun guarded(sealed: Boolean, askPin: (SealedCategoryAction) -> Unit, run: () -> Unit) = if (sealed) askPin(this) else run()
 }

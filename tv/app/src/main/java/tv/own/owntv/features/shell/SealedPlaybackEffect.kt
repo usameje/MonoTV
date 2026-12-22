@@ -41,7 +41,7 @@ internal fun SealedPlaybackEffect(
             playing = {
                 val vod = movieVm.playingCategoryId() ?: seriesVm.playingCategoryId() ?: files.categoryOf(player.currentMediaUrl)
                 PlayingCategories(
-                    live = liveVm.previewChannel.value?.categoryId,
+                    live = liveVm.shownCategoryId,
                     liveInPlayer = inPlayer() && (liveVm.liveOnExo.value || (player.isLiveContent && player.currentMediaUrl != null)),
                     vod = vod,
                     liveArchive = vod == null && inPlayer() && !player.isLiveContent &&

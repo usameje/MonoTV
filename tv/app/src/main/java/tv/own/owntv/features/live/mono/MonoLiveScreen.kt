@@ -40,6 +40,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
+import tv.own.owntv.core.categorylock.SealedCategoryAction
+import tv.own.owntv.core.categorylock.firstUnsealed
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.live.DEFAULT_MULTIVIEW_TILES
@@ -137,7 +139,11 @@ internal fun MonoLiveScreen(
     val overlay = remember { MonoLiveOverlayState() }
 
     val effectivePreview = previewEnabled && livePreviewSetting && !overlay.hasAnyModal
-    val activePreview = focusedChannel ?: previewChannel ?: channels.itemSnapshotList.items.firstOrNull()
+    // Not a channel a relock has sealed since it had focus; it is back once the PIN opens its category.
+    val sealedCategories by liveVm.sealedCategories.collectAsStateWithLifecycle()
+    val activePreview = firstUnsealed(
+        listOf(focusedChannel, previewChannel, channels.itemSnapshotList.items.firstOrNull()), sealedCategories,
+    ) { it.categoryId }
     val focusGridRow: (Int) -> Unit = { idx ->
         focusGridOrRail(scope, channels.itemCount, idx, gridListState, railFocus, ::rowFocus) { focusedRow = it }
     }
@@ -564,14 +570,20 @@ private fun MonoLiveSecondaryDialogs(
             categoryName = monoCategoryLabel(item),
             canHide = true,
             canMove = false,
-            onHide = { liveVm.hideCategory(item.key); overlay.categoryMenuFor = null },
+            onHide = {
+                SealedCategoryAction.HIDE.guarded(item.sealed, askPin = { lockVm.open(MediaType.LIVE, item.key, it) }) {
+                    liveVm.hideCategory(item.key)
+                }
+                overlay.categoryMenuFor = null
+            },
             onMove = { overlay.categoryMenuFor = null },
             onDismiss = { overlay.categoryMenuFor = null },
             locked = item.locked,
             onToggleLock = { lockVm.toggleLock(MediaType.LIVE, item.key); overlay.categoryMenuFor = null },
         )
     }
-    CategoryLockPrompts(MediaType.LIVE, onAction = { _, _ -> }) { _, opened ->
+    // Hide is the only action this menu has that asks for the PIN first.
+    CategoryLockPrompts(MediaType.LIVE, onAction = { key, action -> action.run(key, liveVm::hideCategory, {}, {}) }) { _, opened ->
         if (opened) onRestoreGridFocus()
     }
 }
