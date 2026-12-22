@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">Die Live-Vorschau ist in den Einstellungen aus</string>
+    <string name="live_preview_offline">Keine Internetverbindung</string>
+    <string name="live_preview_account_busy">Dieses Konto spielt bereits woanders</string>
+    <string name="live_preview_refused">Der Anbieter hat diesen Sender abgelehnt</string>
+    <string name="live_preview_not_found">Der Anbieter hat diesen Sender gerade nicht</string>
+    <string name="live_preview_no_answer">Der Anbieter antwortet nicht</string>
+    <string name="live_preview_format">Dieser Fernseher kann das Format des Senders nicht abspielen</string>
+    <string name="live_preview_protected">Dieser Sender ist kopiergeschützt</string>
+    <string name="live_preview_decoder_busy">Der Videodecoder des Fernsehers ist belegt</string>
+    <string name="live_preview_failed">Dieser Sender läuft gerade nicht</string>
+    <string name="live_search_again">Erneut suchen</string>
+</resources>

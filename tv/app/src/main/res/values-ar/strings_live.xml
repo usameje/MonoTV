@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">المعاينة المباشرة متوقفة من الإعدادات</string>
+    <string name="live_preview_offline">لا يوجد اتصال بالإنترنت</string>
+    <string name="live_preview_account_busy">هذا الحساب يعمل الآن على جهاز آخر</string>
+    <string name="live_preview_refused">رفض مزوّد الخدمة هذه القناة</string>
+    <string name="live_preview_not_found">هذه القناة غير متوفرة لدى المزوّد الآن</string>
+    <string name="live_preview_no_answer">مزوّد الخدمة لا يستجيب</string>
+    <string name="live_preview_format">لا يستطيع هذا التلفاز تشغيل صيغة هذه القناة</string>
+    <string name="live_preview_protected">هذه القناة محمية من النسخ</string>
+    <string name="live_preview_decoder_busy">وحدة فك ترميز الفيديو في التلفاز مشغولة</string>
+    <string name="live_preview_failed">هذه القناة لا تعمل الآن</string>
+    <string name="live_search_again">البحث مجددًا</string>
+</resources>

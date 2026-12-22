@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">实时预览已在设置中关闭</string>
+    <string name="live_preview_offline">没有互联网连接</string>
+    <string name="live_preview_account_busy">此账户正在其他地方播放</string>
+    <string name="live_preview_refused">服务商拒绝了此频道</string>
+    <string name="live_preview_not_found">服务商目前没有此频道</string>
+    <string name="live_preview_no_answer">服务商没有响应</string>
+    <string name="live_preview_format">此电视无法播放该频道的格式</string>
+    <string name="live_preview_protected">此频道受版权保护</string>
+    <string name="live_preview_decoder_busy">电视的视频解码器正忙</string>
+    <string name="live_preview_failed">此频道目前无法播放</string>
+    <string name="live_search_again">重新搜索</string>
+</resources>

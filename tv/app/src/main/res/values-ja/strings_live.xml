@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">ライブプレビューは設定でオフになっています</string>
+    <string name="live_preview_offline">インターネットに接続されていません</string>
+    <string name="live_preview_account_busy">このアカウントは別の場所で再生中です</string>
+    <string name="live_preview_refused">プロバイダーがこのチャンネルを拒否しました</string>
+    <string name="live_preview_not_found">このチャンネルは現在プロバイダーにありません</string>
+    <string name="live_preview_no_answer">プロバイダーが応答しません</string>
+    <string name="live_preview_format">このテレビはこのチャンネルの形式を再生できません</string>
+    <string name="live_preview_protected">このチャンネルはコピー保護されています</string>
+    <string name="live_preview_decoder_busy">テレビの映像デコーダーが使用中です</string>
+    <string name="live_preview_failed">このチャンネルは現在再生できません</string>
+    <string name="live_search_again">もう一度検索</string>
+</resources>

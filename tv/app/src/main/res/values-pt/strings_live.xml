@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">A prévia ao vivo está desativada nas Configurações</string>
+    <string name="live_preview_offline">Sem conexão com a internet</string>
+    <string name="live_preview_account_busy">Esta conta já está reproduzindo em outro lugar</string>
+    <string name="live_preview_refused">O provedor recusou este canal</string>
+    <string name="live_preview_not_found">O provedor não tem este canal agora</string>
+    <string name="live_preview_no_answer">O provedor não está respondendo</string>
+    <string name="live_preview_format">Esta TV não reproduz o formato deste canal</string>
+    <string name="live_preview_protected">Este canal é protegido contra cópia</string>
+    <string name="live_preview_decoder_busy">O decodificador de vídeo da TV está ocupado</string>
+    <string name="live_preview_failed">Este canal não está funcionando agora</string>
+    <string name="live_search_again">Buscar novamente</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">ക്രമീകരണങ്ങളിൽ ലൈവ് പ്രിവ്യൂ ഓഫാണ്</string>
+    <string name="live_preview_offline">ഇന്റർനെറ്റ് കണക്ഷൻ ഇല്ല</string>
+    <string name="live_preview_account_busy">ഈ അക്കൗണ്ട് ഇപ്പോൾ മറ്റെവിടെയോ പ്ലേ ചെയ്യുന്നു</string>
+    <string name="live_preview_refused">ദാതാവ് ഈ ചാനൽ നിരസിച്ചു</string>
+    <string name="live_preview_not_found">ദാതാവിന്റെ പക്കൽ ഈ ചാനൽ ഇപ്പോൾ ഇല്ല</string>
+    <string name="live_preview_no_answer">ദാതാവ് പ്രതികരിക്കുന്നില്ല</string>
+    <string name="live_preview_format">ഈ ചാനലിന്റെ ഫോർമാറ്റ് ഈ ടിവിക്ക് പ്ലേ ചെയ്യാനാവില്ല</string>
+    <string name="live_preview_protected">ഈ ചാനൽ പകർപ്പ്-സംരക്ഷിതമാണ്</string>
+    <string name="live_preview_decoder_busy">ടിവിയുടെ വീഡിയോ ഡീകോഡർ തിരക്കിലാണ്</string>
+    <string name="live_preview_failed">ഈ ചാനൽ ഇപ്പോൾ പ്ലേ ആകുന്നില്ല</string>
+    <string name="live_search_again">വീണ്ടും തിരയുക</string>
+</resources>

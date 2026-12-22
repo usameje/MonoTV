@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">L\'aperçu en direct est désactivé dans les Paramètres</string>
+    <string name="live_preview_offline">Pas de connexion internet</string>
+    <string name="live_preview_account_busy">Ce compte est déjà en lecture ailleurs</string>
+    <string name="live_preview_refused">Le fournisseur a refusé cette chaîne</string>
+    <string name="live_preview_not_found">Le fournisseur n\'a pas cette chaîne pour le moment</string>
+    <string name="live_preview_no_answer">Le fournisseur ne répond pas</string>
+    <string name="live_preview_format">Ce téléviseur ne peut pas lire le format de cette chaîne</string>
+    <string name="live_preview_protected">Cette chaîne est protégée contre la copie</string>
+    <string name="live_preview_decoder_busy">Le décodeur vidéo du téléviseur est occupé</string>
+    <string name="live_preview_failed">Cette chaîne ne fonctionne pas pour le moment</string>
+    <string name="live_search_again">Relancer la recherche</string>
+</resources>

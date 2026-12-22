@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">Zuzeneko aurrebista itzalita dago Ezarpenetan</string>
+    <string name="live_preview_offline">Ez dago Interneteko konexiorik</string>
+    <string name="live_preview_account_busy">Kontu hau beste nonbait erreproduzitzen ari da</string>
+    <string name="live_preview_refused">Hornitzaileak kanal hau ukatu du</string>
+    <string name="live_preview_not_found">Hornitzaileak ez du kanal hau orain</string>
+    <string name="live_preview_no_answer">Hornitzaileak ez du erantzuten</string>
+    <string name="live_preview_format">Telebista honek ezin du kanalaren formatua erreproduzitu</string>
+    <string name="live_preview_protected">Kanal hau kopien aurka babestuta dago</string>
+    <string name="live_preview_decoder_busy">Telebistaren bideo-deskodetzailea lanpetuta dago</string>
+    <string name="live_preview_failed">Kanal hau ez dabil orain</string>
+    <string name="live_search_again">Bilatu berriro</string>
+</resources>

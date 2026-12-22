@@ -132,6 +132,9 @@ internal class ShellContentState(
         onSelectSection(MainSection.SEARCH)
     }
 
+    /** One function for as long as the shell lives, so the Live page registers its way in once. */
+    val liveEntryHook: ((() -> Boolean)?) -> Unit = { guideEntry = it }
+
     /** Closes any open Movie or Series details stack. */
     fun closeAllDetails() {
         movieVm.closeAllMovies()
@@ -187,6 +190,8 @@ internal fun ShellContentEffects(
     activeProfileId: Long?,
     activePlaylistId: Long,
     detailsOpen: Boolean = false,
+    /** The old guide's list of every channel, read ahead; the new interface has no use for it. */
+    preloadGuide: Boolean = true,
 ) = with(state) {
     val playerMode by shellVm.playerMode
     // Setup's "Add a TV guide" lands on the same page once the shell is up.
@@ -213,6 +218,7 @@ internal fun ShellContentEffects(
     // instant, matching how it behaved before. (EpgScreen also calls load() on mount, so this is a pure pre-warm
     // and is skipped if the user is already on EPG.)
     LaunchedEffect(Unit) {
+        if (!preloadGuide) return@LaunchedEffect
         kotlinx.coroutines.delay(1_200)
         if (selectedSection != MainSection.EPG) { tv.own.owntv.core.util.Perf.stamp("epg-preload"); epgVm.load() }
     }
@@ -411,13 +417,15 @@ internal fun ShellContent(
 
             (selectedSection == MainSection.LIVE_TV || selectedSection == MainSection.EPG) && monoLive != null -> tv.own.owntv.features.live.mono.MonoLiveScreen(
                 monoLive = monoLive,
-                previewEnabled = playerMode == PlayerMode.NONE,
-                restoreFocus = restoreFocus,
-                onRestored = { restoreFocus = false },
-                onPlayChannel = guidePlayChannel,
-                onPlayCatchup = guidePlayCatchup,
-                onOpenFullscreen = { openFullscreen(MainSection.LIVE_TV) },
-                onEntryHook = { guideEntry = it },
+                calls = tv.own.owntv.features.live.mono.LivePageCalls(
+                    previewEnabled = playerMode == PlayerMode.NONE,
+                    restoreFocus = restoreFocus,
+                    onRestored = { restoreFocus = false },
+                    onPlayChannel = guidePlayChannel,
+                    onPlayCatchup = guidePlayCatchup,
+                    onOpenFullscreen = { openFullscreen(MainSection.LIVE_TV) },
+                    onEntryHook = liveEntryHook,
+                ),
                 modifier = Modifier
                     .fillMaxSize()
                     .onFocusChanged { if (it.hasFocus) onContentFocused() }

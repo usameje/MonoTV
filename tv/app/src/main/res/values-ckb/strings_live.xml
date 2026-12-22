@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">پێشبینینی ڕاستەوخۆ لە ڕێکخستنەکان کوژاوەتەوە</string>
+    <string name="live_preview_offline">پەیوەندی ئینتەرنێت نییە</string>
+    <string name="live_preview_account_busy">ئەم هەژمارە ئێستا لە شوێنێکی تر کاردەکات</string>
+    <string name="live_preview_refused">دابینکەر ئەم کەناڵەی ڕەتکردەوە</string>
+    <string name="live_preview_not_found">دابینکەر ئێستا ئەم کەناڵەی نییە</string>
+    <string name="live_preview_no_answer">دابینکەر وەڵام ناداتەوە</string>
+    <string name="live_preview_format">ئەم تەلەفزیۆنە ناتوانێت فۆرماتی ئەم کەناڵە لێبدات</string>
+    <string name="live_preview_protected">ئەم کەناڵە لە کۆپیکردن پارێزراوە</string>
+    <string name="live_preview_decoder_busy">دیکۆدەری ڤیدیۆی تەلەفزیۆنەکە سەرقاڵە</string>
+    <string name="live_preview_failed">ئەم کەناڵە ئێستا کارناکات</string>
+    <string name="live_search_again">دووبارە بگەڕێ</string>
+</resources>

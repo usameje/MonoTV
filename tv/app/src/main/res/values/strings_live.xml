@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Translators: Why the Live page's preview is empty: the user turned Live preview off in Settings. One short line. -->
+    <string name="live_preview_off">Live preview is turned off in Settings</string>
+    <!-- Translators: Why the Live page's preview is empty: the TV has no internet. One short line. -->
+    <string name="live_preview_offline">No internet connection</string>
+    <!-- Translators: Why the Live page's preview is empty: the provider's account is in use on another device. One short line. -->
+    <string name="live_preview_account_busy">This account is already playing somewhere else</string>
+    <!-- Translators: Why the Live page's preview is empty: the TV provider does not allow this channel. One short line. -->
+    <string name="live_preview_refused">The provider refused this channel</string>
+    <!-- Translators: Why the Live page's preview is empty: the channel's stream does not exist at the provider now. One short line. -->
+    <string name="live_preview_not_found">The provider doesn\'t have this channel right now</string>
+    <!-- Translators: Why the Live page's preview is empty: the provider's server cannot be reached. One short line. -->
+    <string name="live_preview_no_answer">The provider isn\'t answering</string>
+    <!-- Translators: Why the Live page's preview is empty: the TV cannot decode this video format. One short line. -->
+    <string name="live_preview_format">This TV can\'t play this channel\'s format</string>
+    <!-- Translators: Why the Live page's preview is empty: the channel is copy-protected (DRM). One short line. -->
+    <string name="live_preview_protected">This channel is copy-protected</string>
+    <!-- Translators: Why the Live page's preview is empty: something else uses the TV's video decoder. One short line. -->
+    <string name="live_preview_decoder_busy">The TV\'s video decoder is busy</string>
+    <!-- Translators: Why the Live page's preview is empty, when the reason is not known. One short line. -->
+    <string name="live_preview_failed">This channel isn\'t playing right now</string>
+    <!-- Translators: Button on the Live page when the search found no channel: opens the search field again. -->
+    <string name="live_search_again">Search again</string>
+</resources>

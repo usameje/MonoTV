@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">Živý náhled je vypnutý v Nastavení</string>
+    <string name="live_preview_offline">Žádné připojení k internetu</string>
+    <string name="live_preview_account_busy">Tento účet se už přehrává jinde</string>
+    <string name="live_preview_refused">Poskytovatel tento kanál odmítl</string>
+    <string name="live_preview_not_found">Poskytovatel teď tento kanál nemá</string>
+    <string name="live_preview_no_answer">Poskytovatel neodpovídá</string>
+    <string name="live_preview_format">Tato televize neumí přehrát formát tohoto kanálu</string>
+    <string name="live_preview_protected">Tento kanál je chráněn proti kopírování</string>
+    <string name="live_preview_decoder_busy">Videodekodér televize je zaneprázdněný</string>
+    <string name="live_preview_failed">Tento kanál teď nehraje</string>
+    <string name="live_search_again">Hledat znovu</string>
+</resources>

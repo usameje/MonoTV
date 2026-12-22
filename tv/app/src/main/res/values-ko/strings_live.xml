@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">설정에서 라이브 미리보기가 꺼져 있습니다</string>
+    <string name="live_preview_offline">인터넷에 연결되어 있지 않습니다</string>
+    <string name="live_preview_account_busy">이 계정은 이미 다른 곳에서 재생 중입니다</string>
+    <string name="live_preview_refused">제공업체가 이 채널을 거부했습니다</string>
+    <string name="live_preview_not_found">지금은 제공업체에 이 채널이 없습니다</string>
+    <string name="live_preview_no_answer">제공업체가 응답하지 않습니다</string>
+    <string name="live_preview_format">이 TV는 이 채널의 형식을 재생할 수 없습니다</string>
+    <string name="live_preview_protected">이 채널은 복사 방지되어 있습니다</string>
+    <string name="live_preview_decoder_busy">TV의 비디오 디코더가 사용 중입니다</string>
+    <string name="live_preview_failed">지금은 이 채널이 재생되지 않습니다</string>
+    <string name="live_search_again">다시 검색</string>
+</resources>

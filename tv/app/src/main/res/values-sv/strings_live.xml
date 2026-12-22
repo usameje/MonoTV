@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">Direktförhandsvisning är avstängd i Inställningar</string>
+    <string name="live_preview_offline">Ingen internetanslutning</string>
+    <string name="live_preview_account_busy">Kontot spelar redan någon annanstans</string>
+    <string name="live_preview_refused">Leverantören nekade den här kanalen</string>
+    <string name="live_preview_not_found">Leverantören har inte den här kanalen just nu</string>
+    <string name="live_preview_no_answer">Leverantören svarar inte</string>
+    <string name="live_preview_format">Den här tv:n kan inte spela kanalens format</string>
+    <string name="live_preview_protected">Den här kanalen är kopieringsskyddad</string>
+    <string name="live_preview_decoder_busy">Tv:ns videoavkodare är upptagen</string>
+    <string name="live_preview_failed">Den här kanalen spelar inte just nu</string>
+    <string name="live_search_again">Sök igen</string>
+</resources>

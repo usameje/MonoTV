@@ -48,6 +48,8 @@ internal class MonoLiveRows(val channels: LazyPagingItems<ChannelEntity>, val he
     /** The next channel's row from [index] on in [direction] (1 or -1), or null past the end. */
     fun from(index: Int, direction: Int): Int? = channelRowFrom(index, direction, count, ::isHeading)
 
+    fun isLoaded(index: Int): Boolean = index in 0 until count && channels.peek(index) != null
+
     fun indexOf(channelId: Long): Int? = channels.itemSnapshotList.indexOfFirst { it?.id == channelId }.takeIf { it >= 0 }
 }
 
@@ -64,6 +66,9 @@ internal class MonoGridFocus(val list: LazyListState) {
     /** The row focus should enter at as soon as the list has rows; null when nothing waits. */
     var entering by mutableStateOf<Int?>(null)
 
+    /** The channel [entering] is for, when it is known: its row counts, wherever it is by then. */
+    var enteringId: Long? = null
+
     /** The step from row to row that is still on its way. */
     var step: Job? = null
 
@@ -71,6 +76,7 @@ internal class MonoGridFocus(val list: LazyListState) {
     fun leave() {
         step?.cancel()
         entering = null
+        enteringId = null
     }
 
     private val rows = HashMap<Int, FocusRequester>()
@@ -85,7 +91,7 @@ internal fun MonoLiveLifecycleEffects(
     liveVm: LiveViewModel,
     rows: MonoLiveRows,
     grid: MonoGridFocus,
-    rail: MonoRailFocus,
+    rail: LiveListFocus,
     timeline: MonoLiveTimelineState,
     nowMs: Long,
     selectedKey: LiveKey,
@@ -137,18 +143,21 @@ internal fun MonoLiveLifecycleEffects(
         timeline.toNow(System.currentTimeMillis())
         runCatching { grid.list.scrollToItem(0) }
     }
-    EnterGridEffect(rows, grid, rail, contentFocused) { if (restoreFocus) onRestored() }
+    EnterGridEffect(rows, grid, rail, contentFocused, liveVm::reopen) { if (restoreFocus) onRestored() }
     FocusAfterModalEffect(rows, grid, rail, overlay)
     LaunchedEffect(selectedKey, rows.count > 0) { if (rows.count > 0) LivePerf.rowsShown(selectedKey, rows.count) }
 }
 
 /** Answers [MonoGridFocus.entering]: into the grid once it has a channel, back to the list when it has none. */
 @Composable
-private fun EnterGridEffect(rows: MonoLiveRows, grid: MonoGridFocus, rail: MonoRailFocus, contentFocused: Boolean, onDone: () -> Unit) {
+private fun EnterGridEffect(rows: MonoLiveRows, grid: MonoGridFocus, rail: LiveListFocus, contentFocused: Boolean, reload: (Int) -> Unit, onDone: () -> Unit) {
     LaunchedEffect(grid.entering, rows, rows.count, rows.loading) {
         val wanted = grid.entering ?: return@LaunchedEffect
-        val target = rows.nearest(wanted)
-        when (LiveSteps.enterGrid(target, rows.loading)) {
+        val target = grid.enteringId?.let(rows::indexOf) ?: rows.nearest(wanted)
+        // A row that is no longer in memory cannot take focus: it is read again first.
+        val dropped = target != null && !rows.isLoaded(target)
+        if (dropped && !rows.loading) reload(target)
+        when (LiveSteps.enterGrid(target.takeUnless { dropped }, rows.loading || dropped)) {
             // Focus has to be somewhere while the rows are read.
             GridEntry.WAIT -> { if (!contentFocused) rail.request(); return@LaunchedEffect }
             GridEntry.CATEGORY_LIST -> rail.request()
@@ -158,13 +167,14 @@ private fun EnterGridEffect(rows: MonoLiveRows, grid: MonoGridFocus, rail: MonoR
             }
         }
         grid.entering = null
+        grid.enteringId = null
         onDone()
     }
 }
 
 /** A closed menu or dialog gives focus back to where it was opened: the category list or the grid. */
 @Composable
-private fun FocusAfterModalEffect(rows: MonoLiveRows, grid: MonoGridFocus, rail: MonoRailFocus, overlay: MonoLiveOverlayState) {
+private fun FocusAfterModalEffect(rows: MonoLiveRows, grid: MonoGridFocus, rail: LiveListFocus, overlay: MonoLiveOverlayState) {
     var opened by remember { mutableStateOf(false) }
     var fromList by remember { mutableStateOf(false) }
     val open = overlay.hasAnyModal

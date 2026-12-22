@@ -1,11 +1,7 @@
 package tv.own.owntv.features.live.mono
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -25,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -33,36 +28,25 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
-import tv.own.owntv.core.categorylock.SealedCategoryAction
 import tv.own.owntv.core.categorylock.firstUnsealed
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
-import tv.own.owntv.core.live.DEFAULT_MULTIVIEW_TILES
 import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.model.RecordingStatus
-import tv.own.owntv.core.settings.SettingsRepository
-import tv.own.owntv.features.categorylock.CategoryLockPrompts
 import tv.own.owntv.features.categorylock.CategoryLockViewModel
 import tv.own.owntv.features.epg.EpgViewModel
-import tv.own.owntv.features.live.CatchupJumpDialog
 import tv.own.owntv.features.live.LiveViewModel
-import tv.own.owntv.features.live.ScheduleRecordingDialog
 import tv.own.owntv.features.live.rememberMinuteClock
-import tv.own.owntv.features.settings.SettingsViewModel
-import tv.own.owntv.features.shell.components.CategoryContextMenu
-import tv.own.owntv.ui.components.TextInputDialog
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-import tv.own.owntv.ui.theme.ownTvTween
 import tv.own.owntv.features.live.LiveExit
 import tv.own.owntv.features.live.LivePerf
 import tv.own.owntv.features.live.LiveSteps
-import tv.own.owntv.features.live.LocalChannelNames
 import tv.own.owntv.features.live.collectRowsOf
-
-private const val TOP_BAR_FADE_MS = 180
+import org.koin.compose.koinInject
+import tv.own.owntv.features.vod.mono.MonoBrowseSettings
 
 internal class MonoLiveTimelineState(
     val windowStart: Long,
@@ -102,25 +86,26 @@ internal class MonoLiveTimelineState(
 }
 
 /**
- * Brand-new unified Prime Video Live TV + EPG screen for `MonoShell` (zero OwnTV Stage reuse):
- * full-bleed top live preview (~37% height), auto-hiding Mono `TabBar`, compact 148dp category rail,
- * compact 5–6 row EPG grid with discrete focused-row expansion, and Hold-OK near-opaque menus.
+ * The guide behind `TV guide`: the category list and the timetable, over the page's own preview. It opens
+ * on the card it was opened from, and the cards go on at the channel it was left on.
  */
 @Composable
-internal fun MonoLiveScreen(
+internal fun MonoLiveGuideView(
     monoLive: MonoLiveHost,
+    page: LivePageViewModel,
+    hero: LiveHeroState,
     previewEnabled: Boolean,
     restoreFocus: Boolean,
     onRestored: () -> Unit,
     onPlayChannel: (ChannelEntity, List<ChannelEntity>, LiveKey) -> Unit,
     onPlayCatchup: (ChannelEntity, EpgProgrammeEntity) -> Unit,
     onOpenFullscreen: () -> Unit,
-    onEntryHook: (((() -> Boolean)?) -> Unit)? = null,
+    onEntryHook: (((() -> Boolean)?) -> Unit)?,
+    onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val liveVm: LiveViewModel = koinViewModel()
     val epgVm: EpgViewModel = koinViewModel()
-    val settingsVm: SettingsViewModel = koinViewModel()
     val lockVm: CategoryLockViewModel = koinViewModel()
 
     val selectedKey by liveVm.selectedKey.collectAsStateWithLifecycle()
@@ -138,21 +123,22 @@ internal fun MonoLiveScreen(
     val gridListState = rememberLazyListState()
     val railListState = rememberLazyListState()
     val grid = remember { MonoGridFocus(gridListState) }
-    val rail = remember { MonoRailFocus(railListState) }
+    val rail = remember { LiveListFocus(railListState) }
     var contentFocused by remember { mutableStateOf(false) }
     val overlay = remember { MonoLiveOverlayState() }
     val rows = remember(channels, headings) { MonoLiveRows(channels, headings) }
 
     val effectivePreview = previewEnabled && livePreviewSetting && !overlay.hasAnyModal && !sealed
     val activePreview = if (sealed) null else previewCandidate(liveVm, rows, grid, previewChannel)
-    // Nothing plays behind a closed category's lock or its PIN.
-    LaunchedEffect(sealed, previewEnabled) { if (sealed && previewEnabled) liveVm.stopPreview() }
+    LaunchedEffect(activePreview) { hero.channel = activePreview }
 
     MonoLiveLifecycleEffects(
         liveVm, rows, grid, rail, timeline, nowMs, selectedKey, activePreview, effectivePreview,
         contentFocused, restoreFocus, previewChannel, overlay, onEntryHook, onRestored,
     )
-    MonoLiveBack(contentFocused && !overlay.hasAnyModal, timeline, grid, rail, monoLive.onFocusBar)
+    GuideOpeningEffect(page, grid, timeline)
+    val close = { page.leaveGuide(selectedKey, grid); onClose() }
+    MonoLiveBack(contentFocused && !overlay.hasAnyModal, timeline, grid, close)
 
     val watchChannel: (ChannelEntity) -> Unit = { ch ->
         epgVm.noteChannelTuned(ch)
@@ -164,12 +150,10 @@ internal fun MonoLiveScreen(
     }
 
     MonoLiveBody(
-        liveVm, epgVm, settingsVm, monoLive.topBar, rows, timeline, nowMs, sealed,
-        activePreview, effectivePreview, contentFocused, favoriteIds, grid, rail,
+        liveVm, epgVm, rows, timeline, nowMs, sealed, favoriteIds, grid, rail,
         railActions = monoRailActions(liveVm, lockVm, overlay, grid, monoLive.onFocusBar),
         gridActions = monoGridActions(liveVm, epgVm, overlay, grid, rail, monoLive.onFocusBar, watchChannel, watchCatchup),
-        onContentFocusChanged = { contentFocused = it },
-        modifier = modifier,
+        modifier = modifier.onFocusChanged { contentFocused = it.hasFocus },
     )
 
     MonoLiveOverlaysHost(
@@ -179,6 +163,22 @@ internal fun MonoLiveScreen(
         onJumpTime = { target -> timeline.goTo(target, System.currentTimeMillis()); timeline.scrollToTime(target) },
         onPinClosed = { opened -> if (opened) grid.entering = 0 else rail.request() },
     )
+}
+
+/** Into the row of the card the guide was opened from, at the time that was asked for. */
+@Composable
+private fun GuideOpeningEffect(page: LivePageViewModel, grid: MonoGridFocus, timeline: MonoLiveTimelineState) {
+    LaunchedEffect(page.guideOpening, timeline.timelinePx) {
+        val opening = page.guideOpening ?: return@LaunchedEffect
+        if (timeline.timelinePx <= 0) return@LaunchedEffect
+        page.guideOpening = null
+        grid.enteringId = opening.spot?.channelId
+        grid.entering = opening.spot?.index ?: 0
+        opening.timeMs?.let { time ->
+            timeline.goTo(time, System.currentTimeMillis())
+            timeline.scrollToTime(time)
+        }
+    }
 }
 
 @Composable
@@ -213,7 +213,7 @@ private fun monoGridActions(
     epgVm: EpgViewModel,
     overlay: MonoLiveOverlayState,
     grid: MonoGridFocus,
-    rail: MonoRailFocus,
+    rail: LiveListFocus,
     onFocusBar: () -> Unit,
     onWatchChannel: (ChannelEntity) -> Unit,
     onWatchCatchup: (ChannelEntity, EpgProgrammeEntity) -> Unit,
@@ -253,15 +253,17 @@ private fun previewCandidate(liveVm: LiveViewModel, rows: MonoLiveRows, grid: Mo
     return firstUnsealed(listOf(grid.channel, previewChannel, first), sealedCategories) { it.categoryId }
 }
 
-/** Another time returns to now, the grid to the category list, the list to the tabs. */
+/** Another time returns to now, anything else to the cards. */
 @Composable
-private fun MonoLiveBack(enabled: Boolean, timeline: MonoLiveTimelineState, grid: MonoGridFocus, rail: MonoRailFocus, onFocusBar: () -> Unit) {
+private fun MonoLiveBack(enabled: Boolean, timeline: MonoLiveTimelineState, grid: MonoGridFocus, onClose: () -> Unit) {
     BackHandler(enabled = enabled) {
         val now = System.currentTimeMillis()
-        when (LiveSteps.onBack(grid.active, LiveSteps.placeOf(timeline.cursorMs, grid.programme, now))) {
-            LiveExit.NOW -> { timeline.toNow(now); timeline.scrollToTime(now) }
-            LiveExit.CATEGORY_LIST -> { grid.leave(); rail.request() }
-            else -> onFocusBar()
+        if (LiveSteps.onBack(grid.active, LiveSteps.placeOf(timeline.cursorMs, grid.programme, now)) == LiveExit.NOW) {
+            timeline.toNow(now)
+            timeline.scrollToTime(now)
+        } else {
+            grid.leave()
+            onClose()
         }
     }
 }
@@ -270,57 +272,29 @@ private fun MonoLiveBack(enabled: Boolean, timeline: MonoLiveTimelineState, grid
 private fun MonoLiveBody(
     liveVm: LiveViewModel,
     epgVm: EpgViewModel,
-    settingsVm: SettingsViewModel,
-    topBar: @Composable () -> Unit,
     rows: MonoLiveRows,
     timeline: MonoLiveTimelineState,
     nowMs: Long,
     sealed: Boolean,
-    activePreview: ChannelEntity?,
-    effectivePreview: Boolean,
-    contentFocused: Boolean,
     favoriteIds: Set<Long>,
     grid: MonoGridFocus,
-    rail: MonoRailFocus,
+    rail: LiveListFocus,
     railActions: MonoRailActions,
     gridActions: MonoGridActions,
-    onContentFocusChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val topBarAlpha by animateFloatAsState(if (contentFocused) 0f else 1f, ownTvTween(TOP_BAR_FADE_MS))
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-
-    BoxWithConstraints(modifier.fillMaxSize().background(colors.background)) {
-        val heroOffset = (maxHeight * 0.35f).coerceIn(156.dp, 204.dp)
-        MonoLivePreviewHero(
-            channel = activePreview,
-            previewEngine = liveVm.previewEngine,
-            showVideo = effectivePreview,
-            topBarVisible = !contentFocused,
-            modifier = Modifier.fillMaxSize(),
+    Column(modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            MonoLiveColumns(liveVm, epgVm, rows, timeline, nowMs, sealed, favoriteIds, grid, rail, railActions, gridActions)
+        }
+        MonoText(
+            text = stringResource(R.string.live_hold_ok_hint),
+            style = MonoThemeTokens.typography.meta.copy(fontSize = 11.sp, lineHeight = 14.sp),
+            color = MonoThemeTokens.colors.onSurfaceMuted.copy(alpha = 0.72f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.align(Alignment.Start).padding(top = 4.dp),
         )
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = heroOffset, start = spacing.tvSafeHorizontal, end = spacing.tvSafeHorizontal, bottom = spacing.tvSafeVertical)
-                .onFocusChanged { onContentFocusChanged(it.hasFocus) },
-        ) {
-            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MonoLiveColumns(liveVm, epgVm, settingsVm, rows, timeline, nowMs, sealed, favoriteIds, grid, rail, railActions, gridActions)
-            }
-            MonoText(
-                text = stringResource(R.string.live_hold_ok_hint),
-                style = MonoThemeTokens.typography.meta.copy(fontSize = 11.sp, lineHeight = 14.sp),
-                color = colors.onSurfaceMuted.copy(alpha = 0.72f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.align(Alignment.Start).padding(top = 4.dp),
-            )
-        }
-        Box(Modifier.fillMaxWidth().padding(top = spacing.tvSafeVertical).graphicsLayer { alpha = topBarAlpha }) {
-            topBar()
-        }
     }
 }
 
@@ -329,14 +303,13 @@ private fun MonoLiveBody(
 private fun RowScope.MonoLiveColumns(
     liveVm: LiveViewModel,
     epgVm: EpgViewModel,
-    settingsVm: SettingsViewModel,
     rows: MonoLiveRows,
     timeline: MonoLiveTimelineState,
     nowMs: Long,
     sealed: Boolean,
     favoriteIds: Set<Long>,
     grid: MonoGridFocus,
-    rail: MonoRailFocus,
+    rail: LiveListFocus,
     railActions: MonoRailActions,
     gridActions: MonoGridActions,
 ) {
@@ -345,11 +318,7 @@ private fun RowScope.MonoLiveColumns(
     val searchQuery by liveVm.searchQuery.collectAsStateWithLifecycle()
     val recordingRows by epgVm.recordingRows.collectAsStateWithLifecycle()
     val reminderRows by epgVm.reminderRows.collectAsStateWithLifecycle()
-    val chNavEnabled by settingsVm.chNavEnabled.collectAsStateWithLifecycle()
-    val chNavUpSkip by settingsVm.chNavUpSkip.collectAsStateWithLifecycle()
-    val chNavDownSkip by settingsVm.chNavDownSkip.collectAsStateWithLifecycle()
-
-    val paging = remember(chNavEnabled, chNavUpSkip, chNavDownSkip) { MonoChPaging(chNavEnabled, chNavUpSkip, chNavDownSkip) }
+    val paging = rememberChPaging()
     val marks = remember(favoriteIds, recordingRows, reminderRows) {
         MonoRowMarks(
             favorites = favoriteIds,
@@ -365,162 +334,12 @@ private fun RowScope.MonoLiveColumns(
     MonoLiveEpgGrid(epgVm, rows, categoryTitle, timeline, nowMs, grid, sealed, marks, paging, gridActions, Modifier.weight(1f))
 }
 
+/** CH+ and CH- as the user set them. The settings screen's view model has them too, but it is far too heavy to build for that. */
 @Composable
-private fun MonoLiveOverlaysHost(
-    liveVm: LiveViewModel,
-    epgVm: EpgViewModel,
-    lockVm: CategoryLockViewModel,
-    overlay: MonoLiveOverlayState,
-    nowMs: Long,
-    favoriteIds: Set<Long>,
-    sortMode: SettingsRepository.SortMode,
-    hasMultiplePlaylists: Boolean,
-    onOpenPlaylistPicker: () -> Unit,
-    onWatchChannel: (ChannelEntity) -> Unit,
-    onWatchCatchup: (ChannelEntity, EpgProgrammeEntity) -> Unit,
-    onOpenFullscreen: () -> Unit,
-    onJumpTime: (Long) -> Unit,
-    onPinClosed: (opened: Boolean) -> Unit,
-) {
-    overlay.optionsFor?.let { (ch, prog) ->
-        MonoLiveOptionsMenu(
-            liveVm = liveVm,
-            epgVm = epgVm,
-            channel = ch,
-            programme = prog,
-            nowMs = nowMs,
-            isFavorite = ch.id in favoriteIds,
-            hasMultiplePlaylists = hasMultiplePlaylists,
-            onWatchChannel = { onWatchChannel(ch) },
-            onWatchFromStart = { p -> onWatchCatchup(ch, p) },
-            onOpenDaySheet = { overlay.daySheetFor = ch to (prog?.startMs ?: nowMs) },
-            onOpenCatchupJump = { overlay.catchupJumpFor = ch },
-            onOpenScheduleRecording = { overlay.scheduleRecordingFor = ch },
-            onOpenDayPicker = { overlay.dayPickerOpen = true },
-            onOpenSortPicker = { overlay.sortPickerOpen = true },
-            onOpenMatchEpg = { overlay.matchEpgFor = ch },
-            onOpenOffsetEpg = { overlay.offsetEpgFor = ch },
-            onOpenRename = { overlay.renameFor = ch },
-            onOpenPlaylistPicker = onOpenPlaylistPicker,
-            onAddToMultiview = { liveVm.addToMultiview(ch, DEFAULT_MULTIVIEW_TILES) },
-            onDismiss = { overlay.optionsFor = null },
-        )
-    }
-    overlay.futurePromptFor?.let { (ch, prog) ->
-        MonoFutureProgrammeMenu(
-            epgVm = epgVm,
-            channel = ch,
-            programme = prog,
-            nowMs = nowMs,
-            onWatchLive = { onWatchChannel(ch) },
-            onOpenDetails = { overlay.daySheetFor = ch to prog.startMs },
-            onDismiss = { overlay.futurePromptFor = null },
-        )
-    }
-    overlay.daySheetFor?.let { (ch, dayMs) ->
-        MonoProgrammeDaySheet(
-            epgVm = epgVm,
-            channel = ch,
-            initialDayMs = dayMs,
-            nowMs = nowMs,
-            onWatchChannel = { onWatchChannel(ch) },
-            onWatchFromStart = { p -> onWatchCatchup(ch, p) },
-            onDismiss = { overlay.daySheetFor = null },
-        )
-    }
-    MonoLiveSecondaryDialogs(liveVm, epgVm, lockVm, overlay, nowMs, sortMode, onOpenFullscreen, onJumpTime, onPinClosed)
-}
-
-@Composable
-private fun MonoLiveSecondaryDialogs(
-    liveVm: LiveViewModel,
-    epgVm: EpgViewModel,
-    lockVm: CategoryLockViewModel,
-    overlay: MonoLiveOverlayState,
-    nowMs: Long,
-    sortMode: SettingsRepository.SortMode,
-    onOpenFullscreen: () -> Unit,
-    onJumpTime: (Long) -> Unit,
-    onPinClosed: (opened: Boolean) -> Unit,
-) {
-    if (overlay.filterDialogOpen) {
-        val query by liveVm.searchQuery.collectAsStateWithLifecycle()
-        MonoLiveFilterDialog(query, liveVm::setSearchQuery) { overlay.filterDialogOpen = false }
-    }
-    if (overlay.dayPickerOpen) {
-        MonoLiveDayMenu(nowMs, { onJumpTime(System.currentTimeMillis()) }, onJumpTime) { overlay.dayPickerOpen = false }
-    }
-    if (overlay.sortPickerOpen) {
-        MonoLiveSortMenu(sortMode, liveVm::toggleSort) { overlay.sortPickerOpen = false }
-    }
-    overlay.catchupJumpFor?.let { ch ->
-        CatchupJumpDialog(
-            title = LocalChannelNames.current.of(ch).name,
-            offsetsSec = liveVm.catchupJumpOptions(ch),
-            windowSec = liveVm.catchupWindowOf(ch),
-            onPick = { offset -> overlay.catchupJumpFor = null; liveVm.playCatchupAt(ch, offset, onOpenFullscreen) },
-            onDismiss = { overlay.catchupJumpFor = null },
-        )
-    }
-    overlay.scheduleRecordingFor?.let { ch ->
-        ScheduleRecordingDialog(
-            channelName = LocalChannelNames.current.of(ch).name,
-            clashesFor = { s, e -> liveVm.recordingClashes(ch, s, e) },
-            onSchedule = { s, e -> liveVm.scheduleRecording(ch, s, e) {}; overlay.scheduleRecordingFor = null },
-            onDismiss = { overlay.scheduleRecordingFor = null },
-        )
-    }
-    overlay.renameFor?.let { ch ->
-        TextInputDialog(
-            title = stringResource(R.string.content_rename_channel),
-            initial = ch.name,
-            hint = stringResource(R.string.content_rename_hint),
-            onConfirm = { newName -> liveVm.renameChannel(ch, newName.trim().ifBlank { null }); overlay.renameFor = null },
-            onDismiss = { overlay.renameFor = null },
-        )
-    }
-    overlay.matchEpgFor?.let { ch ->
-        MonoEpgMatchDialog(
-            channelName = LocalChannelNames.current.of(ch).name,
-            currentMatch = epgVm.currentEpgMatch(ch),
-            loadChannels = { q -> epgVm.availableEpgChannels(ch.name, q) },
-            onPick = { id -> epgVm.setEpgMatch(ch, id); liveVm.setEpgMatch(ch, id); overlay.matchEpgFor = null },
-            onClear = { epgVm.setEpgMatch(ch, null); liveVm.setEpgMatch(ch, null); overlay.matchEpgFor = null },
-            onDismiss = { overlay.matchEpgFor = null },
-        )
-    }
-    overlay.offsetEpgFor?.let { ch ->
-        MonoEpgOffsetDialog(
-            channelName = LocalChannelNames.current.of(ch).name,
-            currentMinutes = epgVm.currentEpgShift(ch),
-            globalMinutes = epgVm.globalEpgShift(),
-            onSet = { mins -> epgVm.setEpgShift(ch, mins); liveVm.setEpgShift(ch, mins) },
-            onDismiss = { overlay.offsetEpgFor = null },
-        )
-    }
-    overlay.categoryMenuFor?.let { item ->
-        CategoryContextMenu(
-            categoryName = monoCategoryTitle(item),
-            canHide = true,
-            canMove = false,
-            onHide = {
-                SealedCategoryAction.HIDE.guarded(item.sealed, askPin = { lockVm.open(MediaType.LIVE, item.key, it) }) {
-                    liveVm.hideCategory(item.key)
-                }
-                overlay.categoryMenuFor = null
-            },
-            onMove = { overlay.categoryMenuFor = null },
-            onDismiss = { overlay.categoryMenuFor = null },
-            locked = item.locked,
-            onToggleLock = { lockVm.toggleLock(MediaType.LIVE, item.key); overlay.categoryMenuFor = null },
-        )
-    }
-    // Hide is the only action this menu has that asks for the PIN first.
-    CategoryLockPrompts(
-        MediaType.LIVE,
-        nameOf = { key -> liveVm.railItems.value.firstOrNull { it.key == key }?.label?.name },
-        onAction = { key, action -> action.run(key, liveVm::hideCategory, {}, {}) },
-    ) { key, opened ->
-        if (key == liveVm.selectedKey.value) onPinClosed(opened)
-    }
+internal fun rememberChPaging(): MonoChPaging {
+    val settings = koinInject<MonoBrowseSettings>()
+    val enabled by settings.chNavEnabled.collectAsStateWithLifecycle()
+    val up by settings.chNavUpSkip.collectAsStateWithLifecycle()
+    val down by settings.chNavDownSkip.collectAsStateWithLifecycle()
+    return remember(enabled, up, down) { MonoChPaging(enabled, up, down) }
 }

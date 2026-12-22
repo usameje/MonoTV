@@ -6,7 +6,6 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,24 +16,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.Stable
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -53,13 +46,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
 import tv.own.owntv.R
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
 import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.core.live.LiveKey
-import tv.own.owntv.features.live.CategoryListPort
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.focusCategory
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -69,8 +60,6 @@ import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 
 /** What the category list does when a key is pressed; the page decides. */
 @Immutable
@@ -85,48 +74,6 @@ internal class MonoRailActions(
 )
 
 /**
- * The rail's focus, for whoever sends focus there. Asking is always answered: the chosen category is
- * scrolled into view and focused once its row is placed, else the search field gets focus.
- */
-@Stable
-internal class MonoRailFocus(val list: LazyListState) : CategoryListPort {
-    val search = FocusRequester()
-    private val rows = HashMap<Int, FocusRequester>()
-
-    /** Counts the requests; the rail answers each. */
-    var asked by mutableIntStateOf(0)
-        private set
-    override var selectedRow: Int? = null
-
-    /** The row Down from the tabs and CH+/- continue from. */
-    var focusedRow by mutableIntStateOf(0)
-
-    fun row(index: Int): FocusRequester = rows.getOrPut(index) { FocusRequester() }
-
-    /** Sends focus to the chosen category. */
-    fun request() { asked++ }
-
-    fun onScreen(row: Int): Boolean = list.layoutInfo.visibleItemsInfo.any { it.index == row }
-
-    override suspend fun show(row: Int): Boolean {
-        focusedRow = row
-        if (!onScreen(row)) list.scrollToItem(row)
-        val placed = withTimeoutOrNull(PLACE_TIMEOUT_MS) {
-            snapshotFlow { onScreen(row) }.first { it }
-        }
-        withFrameNanos { }
-        return placed == true
-    }
-
-    override fun focusRow(row: Int): Boolean = runCatching { row(row).requestFocus() }.getOrDefault(false)
-    override fun focusSearch(): Boolean = runCatching { search.requestFocus() }.getOrDefault(false)
-
-    private companion object {
-        const val PLACE_TIMEOUT_MS = 500L
-    }
-}
-
-/**
  * Compact start-side category rail (~148dp, RTL-aware) paired directly beside the EPG grid:
  * compact top search/filter trigger (`🔍`) + 33dp vertical category items fitting ~9–10 rows.
  */
@@ -135,7 +82,7 @@ internal fun MonoLiveCategoryRail(
     railItems: List<LiveRailItem>,
     selectedKey: LiveKey,
     searchQuery: String,
-    rail: MonoRailFocus,
+    rail: LiveListFocus,
     paging: MonoChPaging,
     actions: MonoRailActions,
     modifier: Modifier = Modifier,
@@ -183,7 +130,7 @@ internal fun MonoLiveCategoryRail(
 private fun MonoRailList(
     railItems: List<LiveRailItem>,
     selectedKey: LiveKey,
-    rail: MonoRailFocus,
+    rail: LiveListFocus,
     focused: () -> Boolean,
     paging: MonoChPaging,
     actions: MonoRailActions,
@@ -366,29 +313,5 @@ private fun MonoRailCategoryItem(
         if (locked) {
             OwnTVIcon(OwnTVIcon.LOCK, iconTint, Modifier.size(12.dp))
         }
-    }
-}
-
-/** A playlist's divider as a section title across the list; a plain line when it has no text. */
-@Composable
-internal fun MonoLiveHeadingRow(title: String) {
-    val colors = MonoThemeTokens.colors
-    Row(
-        Modifier.fillMaxWidth().height(MonoLiveMetrics.HeadingHeight).padding(horizontal = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (title.isNotEmpty()) {
-            MonoText(
-                text = title.westernDigits(),
-                style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.SemiBold),
-                color = colors.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.weight(1f, fill = false).semantics { heading() },
-            )
-        }
-        Box(Modifier.weight(1f).height(1.dp).background(colors.onBackground.copy(alpha = 0.18f)))
     }
 }

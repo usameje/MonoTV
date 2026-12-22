@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">Podgląd na żywo jest wyłączony w Ustawieniach</string>
+    <string name="live_preview_offline">Brak połączenia z internetem</string>
+    <string name="live_preview_account_busy">To konto odtwarza już coś w innym miejscu</string>
+    <string name="live_preview_refused">Dostawca odrzucił ten kanał</string>
+    <string name="live_preview_not_found">Dostawca nie ma teraz tego kanału</string>
+    <string name="live_preview_no_answer">Dostawca nie odpowiada</string>
+    <string name="live_preview_format">Ten telewizor nie odtworzy formatu tego kanału</string>
+    <string name="live_preview_protected">Ten kanał jest chroniony przed kopiowaniem</string>
+    <string name="live_preview_decoder_busy">Dekoder wideo telewizora jest zajęty</string>
+    <string name="live_preview_failed">Ten kanał teraz nie działa</string>
+    <string name="live_search_again">Szukaj ponownie</string>
+</resources>

@@ -73,7 +73,9 @@ internal fun ShellStartupEffects(
                 val ch = liveVm.lastWatchedLiveChannel()?.takeIf { liveVm.isVisibleToActiveProfile(it) }
                 val toGuide = startupMode == tv.own.owntv.core.settings.StartupMode.LAST_CHANNEL_GUIDE
                 if (ch != null && playerMode == PlayerMode.NONE) {
-                    if (!toGuide && resumeSettings.liveView.first() == tv.own.owntv.core.settings.SettingsRepository.LiveView.LIST) {
+                    // The new Live page finds the channel itself, in its cards and in its timetable.
+                    val newUi = resumeSettings.useNewUi.first()
+                    if (newUi || (!toGuide && resumeSettings.liveView.first() == tv.own.owntv.core.settings.SettingsRepository.LiveView.LIST)) {
                         liveVm.revealChannel(ch, preferRemembered = true)
                     } else {
                         if (toGuide) {

@@ -132,7 +132,7 @@ internal fun MonoShell(
     val openedMovie by content.movieVm.openedMovie.collectAsStateWithLifecycle()
     val openedSeries by content.seriesVm.openedSeries.collectAsStateWithLifecycle()
     val detailsFullBleed = isDetailsFullBleed(openedMovie != null, openedSeries != null)
-    ShellContentEffects(content, selectedSection, activeProfileId, activePlaylistId, detailsOpen = detailsFullBleed)
+    ShellContentEffects(content, selectedSection, activeProfileId, activePlaylistId, detailsOpen = detailsFullBleed, preloadGuide = false)
 
     val settingsRepo = koinInject<tv.own.owntv.core.settings.SettingsRepository>()
     val audioBackKeepsPlaying by settingsRepo.audioBackKeepsPlaying.collectAsStateWithLifecycle(initialValue = true)
@@ -551,6 +551,15 @@ internal fun MonoShell(
                                                 onFocusBar = focusBar,
                                                 hasMultiplePlaylists = playlists.size > 1,
                                                 onOpenPlaylistPicker = host::openPlaylistPicker,
+                                                isOffline = isOffline,
+                                                onAddPlaylist = {
+                                                    content.openSourceAdd = true
+                                                    onSelectSection(MainSection.SETTINGS)
+                                                },
+                                                guideAsked = selectedSection == MainSection.EPG,
+                                                onGuideClosed = {
+                                                    if (selectedSection == MainSection.EPG && MainSection.LIVE_TV in visibleSections) onSelectSection(MainSection.LIVE_TV)
+                                                },
                                             )
                                         } else {
                                             null

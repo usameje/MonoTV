@@ -53,6 +53,11 @@ internal data class MonoLiveHost(
     val onFocusBar: () -> Unit,
     val hasMultiplePlaylists: Boolean,
     val onOpenPlaylistPicker: () -> Unit,
+    val isOffline: Boolean,
+    val onAddPlaylist: () -> Unit,
+    /** The section asked for is the TV guide: a remote shortcut, or the start-up choice. */
+    val guideAsked: Boolean,
+    val onGuideClosed: () -> Unit,
 )
 
 /** Mutable overlay/dialog state owned by `MonoLiveScreen`. */

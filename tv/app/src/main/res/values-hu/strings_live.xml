@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">Az élő előnézet ki van kapcsolva a Beállításokban</string>
+    <string name="live_preview_offline">Nincs internetkapcsolat</string>
+    <string name="live_preview_account_busy">Ez a fiók már máshol lejátszik</string>
+    <string name="live_preview_refused">A szolgáltató elutasította ezt a csatornát</string>
+    <string name="live_preview_not_found">A szolgáltatónál ez a csatorna most nem érhető el</string>
+    <string name="live_preview_no_answer">A szolgáltató nem válaszol</string>
+    <string name="live_preview_format">Ez a tévé nem tudja lejátszani a csatorna formátumát</string>
+    <string name="live_preview_protected">Ez a csatorna másolásvédett</string>
+    <string name="live_preview_decoder_busy">A tévé videodekódere foglalt</string>
+    <string name="live_preview_failed">Ez a csatorna most nem működik</string>
+    <string name="live_search_again">Keresés újra</string>
+</resources>

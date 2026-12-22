@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">Live-voorbeeld staat uit in Instellingen</string>
+    <string name="live_preview_offline">Geen internetverbinding</string>
+    <string name="live_preview_account_busy">Dit account speelt al ergens anders af</string>
+    <string name="live_preview_refused">De aanbieder heeft deze zender geweigerd</string>
+    <string name="live_preview_not_found">De aanbieder heeft deze zender nu niet</string>
+    <string name="live_preview_no_answer">De aanbieder reageert niet</string>
+    <string name="live_preview_format">Deze tv kan het formaat van deze zender niet afspelen</string>
+    <string name="live_preview_protected">Deze zender is beveiligd tegen kopiëren</string>
+    <string name="live_preview_decoder_busy">De videodecoder van de tv is bezet</string>
+    <string name="live_preview_failed">Deze zender speelt nu niet</string>
+    <string name="live_search_again">Opnieuw zoeken</string>
+</resources>

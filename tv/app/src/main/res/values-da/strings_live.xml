@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">Live-forhåndsvisning er slået fra i Indstillinger</string>
+    <string name="live_preview_offline">Ingen internetforbindelse</string>
+    <string name="live_preview_account_busy">Kontoen afspiller allerede et andet sted</string>
+    <string name="live_preview_refused">Udbyderen afviste denne kanal</string>
+    <string name="live_preview_not_found">Udbyderen har ikke denne kanal lige nu</string>
+    <string name="live_preview_no_answer">Udbyderen svarer ikke</string>
+    <string name="live_preview_format">Dette tv kan ikke afspille kanalens format</string>
+    <string name="live_preview_protected">Denne kanal er kopibeskyttet</string>
+    <string name="live_preview_decoder_busy">Tv\'ets videodekoder er optaget</string>
+    <string name="live_preview_failed">Denne kanal spiller ikke lige nu</string>
+    <string name="live_search_again">Søg igen</string>
+</resources>

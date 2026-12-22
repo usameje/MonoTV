@@ -66,6 +66,8 @@ internal fun monoCategoryLabel(item: LiveRailItem): CategoryLabel = item.label ?
 
 /** Name and detail in one line, where a popup takes its title as a text. */
 @Composable
-internal fun monoCategoryTitle(item: LiveRailItem): String = monoCategoryLabel(item)
-    .let { listOfNotNull(it.name, it.detail) }
-    .joinToString(" ") { isolated(it.westernDigits()) }
+internal fun monoCategoryTitle(item: LiveRailItem): String = monoCategoryText(monoCategoryLabel(item))
+
+/** [label] as one text, its two parts kept apart whatever direction they are written in. */
+internal fun monoCategoryText(label: CategoryLabel): String =
+    listOfNotNull(label.name, label.detail).joinToString(" ") { isolated(it.westernDigits()) }

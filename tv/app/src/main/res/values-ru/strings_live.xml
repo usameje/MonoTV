@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">Предпросмотр эфира выключен в настройках</string>
+    <string name="live_preview_offline">Нет подключения к интернету</string>
+    <string name="live_preview_account_busy">Этот аккаунт уже используется на другом устройстве</string>
+    <string name="live_preview_refused">Провайдер отклонил этот канал</string>
+    <string name="live_preview_not_found">У провайдера сейчас нет этого канала</string>
+    <string name="live_preview_no_answer">Провайдер не отвечает</string>
+    <string name="live_preview_format">Этот телевизор не поддерживает формат канала</string>
+    <string name="live_preview_protected">Этот канал защищён от копирования</string>
+    <string name="live_preview_decoder_busy">Видеодекодер телевизора занят</string>
+    <string name="live_preview_failed">Этот канал сейчас не работает</string>
+    <string name="live_search_again">Искать снова</string>
+</resources>

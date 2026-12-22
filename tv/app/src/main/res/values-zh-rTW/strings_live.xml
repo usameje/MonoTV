@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">即時預覽已在設定中關閉</string>
+    <string name="live_preview_offline">沒有網際網路連線</string>
+    <string name="live_preview_account_busy">此帳戶正在其他地方播放</string>
+    <string name="live_preview_refused">服務商拒絕了此頻道</string>
+    <string name="live_preview_not_found">服務商目前沒有此頻道</string>
+    <string name="live_preview_no_answer">服務商沒有回應</string>
+    <string name="live_preview_format">此電視無法播放該頻道的格式</string>
+    <string name="live_preview_protected">此頻道受版權保護</string>
+    <string name="live_preview_decoder_busy">電視的視訊解碼器忙碌中</string>
+    <string name="live_preview_failed">此頻道目前無法播放</string>
+    <string name="live_search_again">重新搜尋</string>
+</resources>

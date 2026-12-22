@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">সেটিংসে লাইভ প্রিভিউ বন্ধ আছে</string>
+    <string name="live_preview_offline">ইন্টারনেট সংযোগ নেই</string>
+    <string name="live_preview_account_busy">এই অ্যাকাউন্টটি এখন অন্য কোথাও চলছে</string>
+    <string name="live_preview_refused">প্রদানকারী এই চ্যানেলটি প্রত্যাখ্যান করেছে</string>
+    <string name="live_preview_not_found">প্রদানকারীর কাছে এই চ্যানেলটি এখন নেই</string>
+    <string name="live_preview_no_answer">প্রদানকারী সাড়া দিচ্ছে না</string>
+    <string name="live_preview_format">এই টিভি এই চ্যানেলের ফরম্যাট চালাতে পারে না</string>
+    <string name="live_preview_protected">এই চ্যানেলটি কপি-সুরক্ষিত</string>
+    <string name="live_preview_decoder_busy">টিভির ভিডিও ডিকোডার ব্যস্ত</string>
+    <string name="live_preview_failed">এই চ্যানেলটি এখন চলছে না</string>
+    <string name="live_search_again">আবার খুঁজুন</string>
+</resources>
