@@ -734,14 +734,16 @@ class SettingsRepository(
         // keeps its own choice unless "TV Guide follows Live TV" is on.
         val LAST_GUIDE_CATEGORY = stringPreferencesKey("last_guide_category")
         val GUIDE_FOLLOWS_LIVE_CATEGORY = booleanPreferencesKey("guide_follows_live_category")
+        val LIVE_PAGE_VIEW = stringPreferencesKey("live_page_view")
 
         /**
-         * Written while browsing, so kept in their own store rather than the settings file. These five
+         * Written while browsing, so kept in their own store rather than the settings file. These
          * are the values the whole device shared; each profile now keeps its own copy beside them
          * (see profilePositionFlow), and these are read only by a profile that has none yet.
          */
         val POSITIONS: List<Preferences.Key<*>> = listOf(
             LAST_LIVE_CHANNEL, LAST_LIVE_CATEGORY, LAST_MOVIES_CATEGORY, LAST_SERIES_CATEGORY, LAST_GUIDE_CATEGORY,
+            LIVE_PAGE_VIEW,
         )
         // Background picture (Glass & background). bg_image_path holds the absolute path of the image we
         // COPIED into app-private storage (so a USB unplug or source-folder delete never blanks it);
@@ -958,6 +960,10 @@ class SettingsRepository(
     suspend fun setLastSeriesCategory(key: String) = setProfilePosition(Keys.LAST_SERIES_CATEGORY, key)
     val lastGuideCategory: Flow<String> = profilePositionFlow(Keys.LAST_GUIDE_CATEGORY).map { it ?: "" }
     suspend fun setLastGuideCategory(key: String) = setProfilePosition(Keys.LAST_GUIDE_CATEGORY, key)
+
+    /** The view of the Live page chosen last, each profile its own. [liveView] is the old interface's. */
+    val livePageView: Flow<LiveView> = profilePositionFlow(Keys.LIVE_PAGE_VIEW).map(::livePageViewOf)
+    suspend fun setLivePageView(view: LiveView) = setProfilePosition(Keys.LIVE_PAGE_VIEW, view.name)
 
     // --- "TV Guide follows Live TV's category" (default off: the Guide keeps a category of its own,
     //     remembered per profile like Live TV's). On, the Guide opens on Live TV's remembered category

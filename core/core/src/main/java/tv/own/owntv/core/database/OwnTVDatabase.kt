@@ -140,6 +140,7 @@ abstract class OwnTVDatabase : RoomDatabase() {
     abstract fun sourceDao(): SourceDao
     abstract fun categoryDao(): CategoryDao
     abstract fun channelDao(): ChannelDao
+    abstract fun liveRowDao(): tv.own.owntv.core.database.dao.LiveRowDao
     abstract fun movieDao(): MovieDao
     abstract fun seriesDao(): SeriesDao
     abstract fun effectiveRatingDao(): tv.own.owntv.core.database.dao.EffectiveRatingDao

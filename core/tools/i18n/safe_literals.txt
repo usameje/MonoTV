@@ -1584,6 +1584,39 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	e.seasonNumber AS seasonNumber, e.episodeNumber AS episodeNumber,
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	episodeSeries.remoteId AS seriesRemoteId, episodeSeries.name AS seriesName,
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	h.watchedAt AS at, 0 AS positionMs, 0 AS durationMs
+1	protocol	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	$sourceId:${remoteId ?: name}
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	(:key = '' OR c.nameKey LIKE '%' || :key || '%')
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	(SELECT p.title FROM epg_programmes p WHERE p.epgChannelId = k.epgChannelId AND $IN_WINDOW LIMIT 1) AS title
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	AND p.startMs > :from - 86400000 AND p.startMs < :to) k) WHERE title IS NOT NULL
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	CASE WHEN :alpha THEN 0 ELSE c.sortOrder END, c.name
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	FROM (SELECT DISTINCT p.epgChannelId FROM epg_programmes p WHERE p.epgChannelId IN (:keys)
+2	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	INNER JOIN custom_category_members m ON m.itemId = c.id AND m.profileId = :profileId AND m.mediaType = 'LIVE' AND m.contextKey = :contextKey
+3	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	LEFT JOIN content_order o ON o.itemId = c.id AND o.profileId = :profileId AND o.mediaType = 'LIVE' AND o.contextKey = :contextKey
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	ORDER BY CASE WHEN :alpha THEN c.nameKey END, CASE WHEN :alpha THEN 0 ELSE c.sortOrder END, c.name
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	ORDER BY CASE WHEN :alpha THEN c.nameKey END, CASE WHEN :alpha THEN 0 ELSE c.sourceId END,
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	ORDER BY CASE WHEN :key != '' OR o.position IS NULL THEN 1 ELSE 0 END, CASE WHEN :key != '' THEN 0 ELSE o.position END, f.addedAt DESC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT $ROW FROM channels c
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT $ROW FROM channels c INNER JOIN favorites f ON f.itemId = c.id AND f.mediaType = 'LIVE'
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT $ROW FROM channels c INNER JOIN slots sl ON sl.id = c.id ORDER BY sl.slot, sl.grp, sl.tie
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT $ROW FROM channels c INNER JOIN watch_history h ON h.itemId = c.id AND h.mediaType = 'LIVE'
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT $ROW FROM channels c WHERE c.categoryId = :categoryId AND $FOUND
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT $ROW FROM channels c WHERE c.sourceId IN (:sourceIds) AND (NOT :catchupOnly OR c.catchup = 1) AND $FOUND
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT * FROM channels WHERE id IN (:ids)
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT DISTINCT p.epgChannelId AS epgChannelId, p.title AS title FROM epg_programmes p WHERE p.epgChannelId IN (:keys) AND $IN_WINDOW
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT EXISTS(SELECT 1 FROM epg_programmes)
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT epgChannelId, title FROM (SELECT k.epgChannelId AS epgChannelId,
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	UNION ALL SELECT id, ROW_NUMBER() OVER (ORDER BY CASE WHEN :alpha THEN nk END, mp, so, nm) - 1 AS slot, 1 AS grp, 0 AS tie FROM base WHERE pos IS NULL)
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	WHERE c.categoryId = :categoryId),
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	WHERE c.sourceId IN (:sourceIds) AND $FOUND ORDER BY m.position, c.sortOrder, c.name
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	WHERE c.sourceId IN (:sourceIds)),
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	WHERE f.profileId = :profileId AND c.sourceId IN (:sourceIds) AND $FOUND
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	WHERE h.profileId = :profileId AND c.sourceId IN (:sourceIds) AND $FOUND ORDER BY h.watchedAt DESC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	WITH base AS (SELECT c.id AS id, c.sortOrder AS so, c.name AS nm, c.nameKey AS nk, 0 AS mp, o.position AS pos FROM channels c
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	WITH base AS (SELECT c.id AS id, c.sortOrder AS so, c.name AS nm, c.nameKey AS nk, m.position AS mp, o.position AS pos FROM channels c
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	c.id AS id, c.sourceId AS sourceId, c.categoryId AS categoryId, c.remoteId AS remoteId,
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	c.name AS name, c.providerName AS providerName, c.epgChannelId AS epgChannelId
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	p.startMs > :from - 86400000 AND p.startMs < :to AND p.stopMs > :from AND p.stopMs - p.startMs BETWEEN :shortest AND :longest
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	slots AS (SELECT id, pos - (ROW_NUMBER() OVER (ORDER BY pos, id) - 1) AS slot, 0 AS grp, pos AS tie FROM base WHERE pos IS NOT NULL
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	AND (originalLanguage IS NULL OR LOWER(originalLanguage) != 'en')
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	AND logoPath IS NULL
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	AND streamId IN (:streamIds)
@@ -3199,6 +3232,7 @@
 1	log	core/src/main/java/tv/own/owntv/core/live/LiveEpgReader.kt	keys=${channelKeys.map { it.second }.distinct().size} chunks=$chunks
 1	log	core/src/main/java/tv/own/owntv/core/live/LiveEpgReader.kt	live_nowplaying channels=${channels.size} keyed=${channelKeys.size}
 1	log	core/src/main/java/tv/own/owntv/core/live/LiveEpgReader.kt	totalMs=${android.os.SystemClock.elapsedRealtime() - startedAt}
+2	empty	core/src/main/java/tv/own/owntv/core/live/LiveGuideGroups.kt	\0
 2	preference-key	core/src/main/java/tv/own/owntv/core/live/LiveKey.kt	ALL
 2	preference-key	core/src/main/java/tv/own/owntv/core/live/LiveKey.kt	CATCHUP
 2	preference-key	core/src/main/java/tv/own/owntv/core/live/LiveKey.kt	CUSTOM:
@@ -4639,6 +4673,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	live_latency_mode
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	live_layout
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	live_left_right_rewinds
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	live_page_view
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	live_preroll_secs
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	live_preview
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	live_preview_audio

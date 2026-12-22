@@ -41,3 +41,7 @@ internal object ProfilePositions {
         return out
     }
 }
+
+/** The Live page's view as it was [stored]; the channels until a profile has chosen one. */
+internal fun livePageViewOf(stored: String?): SettingsRepository.LiveView =
+    SettingsRepository.LiveView.entries.firstOrNull { it.name == stored } ?: SettingsRepository.LiveView.LIST

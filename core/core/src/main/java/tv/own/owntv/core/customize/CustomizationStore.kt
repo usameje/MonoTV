@@ -75,12 +75,15 @@ class EpgMatchResolver(private val matches: Map<String, String>) {
     }
 
     /** The guide id this channel's stored match points at, or null if it has none. */
-    fun epgIdFor(channel: ChannelEntity): String? {
+    fun epgIdFor(channel: ChannelEntity): String? =
+        if (matches.isEmpty()) null else epgIdFor(CustomizeKeys.channel(channel), channel.matchName)
+
+    /** [epgIdFor] for a channel known by its customization [key] and the provider's name for it. */
+    fun epgIdFor(key: String, matchName: String): String? {
         if (matches.isEmpty()) return null
-        val key = CustomizeKeys.channel(channel)
         matches[key]?.let { return it }
         byTail[CustomizeKeys.tailOf(key)]?.let { return it }
-        return byName[EpgMatcher.normalizeForEpg(channel.matchName)]
+        return byName[EpgMatcher.normalizeForEpg(matchName)]
     }
 
     /** Groups the stored matches by [keyOf], keeping only groups that agree on one guide id. */

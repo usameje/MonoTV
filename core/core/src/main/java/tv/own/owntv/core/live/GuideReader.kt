@@ -6,6 +6,7 @@ import kotlinx.coroutines.withContext
 import tv.own.owntv.core.CorePerf
 import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.database.dao.EpgDao
+import tv.own.owntv.core.database.dao.LiveRow
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
@@ -232,8 +233,12 @@ class GuideReader(
 
 /** The guide id this channel really reads from: a manual match wins over the channel's own. */
 internal fun epgKeyOf(channel: ChannelEntity, cust: SectionCustomizations): String? =
-    (cust.epgMatchResolver.epgIdFor(channel) ?: channel.epgChannelId)
-        ?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+    storedGuideKey(cust.epgMatchResolver.epgIdFor(channel) ?: channel.epgChannelId)
+
+internal fun guideKeyOf(row: LiveRow, cust: SectionCustomizations): String? =
+    storedGuideKey(cust.epgMatchResolver.epgIdFor(row.key, row.matchName) ?: row.epgChannelId)
+
+private fun storedGuideKey(id: String?): String? = id?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
 
 /** What is on at [atMs] in one channel's programmes (sorted by start), and what follows; null when neither. */
 internal fun guideSlotAt(list: List<EpgProgrammeEntity>, atMs: Long): GuideSlot? {
