@@ -520,25 +520,24 @@ internal fun ShellContent(
                 },
                 onPlayWebdav = { server, listing, entries, file, position, profile ->
                     scope.launch {
-                        val headers = remoteFiles.webdavHeaders(server)
-                        openFullscreen(MainSection.FILES)
-                        liveVm.stopPreview()
-                        player.playLocalFiles(context, listing, entries, file, position, profile, headers) { subtitle ->
-                            remoteFiles.webdavSidecar(server, subtitle, java.io.File(context.cacheDir, "webdav_subtitles"))
-                        }
-                        if (file.kind == tv.own.owntv.core.files.LocalFileKind.AUDIO) {
-                            player.enterAudioOnly()
-                            playerMode = PlayerMode.AUDIO_HUD
+                        fileCategories.whenAllowed(gate, entries, file) { queue ->
+                            val headers = remoteFiles.webdavHeaders(server)
+                            openFullscreen(MainSection.FILES)
+                            liveVm.stopPreview()
+                            player.playLocalFiles(context, listing, queue, file, position, profile, headers) { subtitle ->
+                                remoteFiles.webdavSidecar(server, subtitle, java.io.File(context.cacheDir, "webdav_subtitles"))
+                            }
+                            if (file.kind == tv.own.owntv.core.files.LocalFileKind.AUDIO) {
+                                player.enterAudioOnly()
+                                playerMode = PlayerMode.AUDIO_HUD
+                            }
                         }
                     }
                 },
                 onAddPlaylist = { openSourceAdd = true; onSelectSection(MainSection.SETTINGS) },
                 onPlay = { listing, entries, file, position, profile ->
                     scope.launch {
-                        // A download or a recording keeps its category here too, as does one queued after this file.
-                        val categories = fileCategories.ofPaths(entries.map { it.location } + file.location)
-                        gate.run(categories[file.location] ?: tv.own.owntv.core.customize.ItemCategory.Found(null)) {
-                            val queue = entries.filter { e -> categories[e.location]?.let { gate.allows(it) } != false }
+                        fileCategories.whenAllowed(gate, entries, file) { queue ->
                             filesLastPlayed = file.location
                             openFullscreen(MainSection.FILES)
                             liveVm.stopPreview()
@@ -577,4 +576,17 @@ internal fun ShellContent(
                     .focusGroup(),
             )
         }
+}
+
+/** Runs [play] when the category lock and the profile allow [file], with those of [entries] they allow too: a download or a recording keeps its category in Files. */
+private suspend fun tv.own.owntv.core.categorylock.FileCategories.whenAllowed(
+    gate: tv.own.owntv.core.categorylock.PlaybackGate,
+    entries: List<tv.own.owntv.core.files.LocalFile>,
+    file: tv.own.owntv.core.files.LocalFile,
+    play: suspend (queue: List<tv.own.owntv.core.files.LocalFile>) -> Unit,
+) {
+    val categories = ofPaths(entries.map { it.location } + file.location)
+    gate.run(categories[file.location] ?: tv.own.owntv.core.customize.ItemCategory.Found(null)) {
+        play(entries.filter { e -> categories[e.location]?.let { gate.allows(it) } != false })
+    }
 }

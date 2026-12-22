@@ -105,7 +105,7 @@ val dataModule = module {
     single { CustomizationStore(androidContext(), get()) }
     // The one check before anything plays, previews, records, downloads or opens (see PlaybackGate).
     single { tv.own.owntv.core.live.ChannelHeadingIndex(get(), get(), get(), get()) }
-    single { tv.own.owntv.core.categorylock.FileCategories(get(), get(), get(), get(), get()) }
+    single { tv.own.owntv.core.categorylock.FileCategories(get(), get(), get(), get(), get(), get<tv.own.owntv.core.download.DownloadServer>()) }
     single { tv.own.owntv.core.categorylock.PlaybackGate(tv.own.owntv.core.categorylock.StoredPlaybackGateRules(get(), get(), get(), get())) }
     single { tv.own.owntv.core.customize.LockedNotificationTitles(get(), get(), get(), get(), get(), get()) }
     single { tv.own.owntv.core.epg.EpgSourceStore(androidContext()) }

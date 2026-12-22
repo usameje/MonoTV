@@ -325,6 +325,8 @@
 1	log	core/src/main/java/tv/own/owntv/core/categorylock/CategoryRelock.kt	CategoryRelock
 1	log	core/src/main/java/tv/own/owntv/core/categorylock/CategoryRelock.kt	category lock state unreadable; relocks check what plays
 1	log	core/src/main/java/tv/own/owntv/core/categorylock/CategoryRelock.kt	relock check failed for category $categoryId; stopping its playback
+1	empty	core/src/main/java/tv/own/owntv/core/categorylock/FileCategories.kt	\0
+1	regex	core/src/main/java/tv/own/owntv/core/categorylock/FileCategories.kt	\\(\\d{1,2}\\)(?=(\\.[^.]*)?$)
 1	technical	core/src/main/java/tv/own/owntv/core/categorylock/MenuChangeGuard.kt	hide
 1	technical	core/src/main/java/tv/own/owntv/core/categorylock/MenuChangeGuard.kt	move
 1	technical	core/src/main/java/tv/own/owntv/core/categorylock/MenuChangeGuard.kt	move_to_category
@@ -2210,7 +2212,7 @@
 1	protocol	core/src/main/java/tv/own/owntv/core/download/DownloadReasons.kt	File too large
 1	protocol	core/src/main/java/tv/own/owntv/core/download/DownloadReasons.kt	No space left
 1	log	core/src/main/java/tv/own/owntv/core/download/DownloadReasons.kt	download failed: $reason${httpCode?.let { " (HTTP $it)" } ?: ""}
-1	empty	core/src/main/java/tv/own/owntv/core/download/DownloadServer.kt	\0
+2	empty	core/src/main/java/tv/own/owntv/core/download/DownloadServer.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/download/DownloadServer.kt	$name.part
 1	technical	core/src/main/java/tv/own/owntv/core/download/DownloadServer.kt	$name.test
 1	file-path	core/src/main/java/tv/own/owntv/core/download/DownloadServer.kt	${wanted.take(dot)} ($n)${wanted.drop(dot)}
@@ -2222,6 +2224,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/download/DownloadServer.kt	/\\
 1	technical	core/src/main/java/tv/own/owntv/core/download/DownloadServer.kt	0
 1	technical	core/src/main/java/tv/own/owntv/core/download/DownloadServer.kt	1
+1	url	core/src/main/java/tv/own/owntv/core/download/DownloadServer.kt	://
 1	technical	core/src/main/java/tv/own/owntv/core/download/DownloadServer.kt	<?xml version="1.0"?><propfind xmlns="DAV:"><prop><resourcetype/><getcontentlength/><getlastmodified/><quota-available-bytes/></prop></propfind>
 3	technical	core/src/main/java/tv/own/owntv/core/download/DownloadServer.kt	Authorization
 3	protocol	core/src/main/java/tv/own/owntv/core/download/DownloadServer.kt	Content-Length
