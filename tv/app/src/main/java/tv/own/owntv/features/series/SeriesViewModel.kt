@@ -1182,6 +1182,21 @@ class SeriesViewModel(
         playEpisodeQueue(show, seasonEpisodes, episode, startPositionMs)
     }
 
+    /**
+     * The wide pictures of [queue]'s episodes for the next-episode card, from what is stored: TMDB's still, the
+     * playlist's own, then the show's backdrop. No network. TMDB's are read for the episodes ahead of [from],
+     * at most [PICTURES_AHEAD], so the query stays small on a long show.
+     */
+    private suspend fun queuePictures(show: SeriesEntity, queue: List<EpisodeEntity>, from: Int): (EpisodeEntity) -> List<String> {
+        val stills = runCatching { metadata.cachedSeasonEpisodes(show, queue.drop(from).take(PICTURES_AHEAD)) }.getOrDefault(emptyMap())
+        val backdrop = show.backdropUrl?.takeIf { it.isNotBlank() }
+            ?: runCatching { metadata.cachedSeriesArtwork(listOf(show))[show.id]?.backdropUrl }.getOrNull()
+        return { ep ->
+            val still = tv.own.owntv.core.metadata.MetadataImages.backdrop(stills[ep.id]?.backdropPath, size = tv.own.owntv.features.details.EPISODE_STILL_LIST_SIZE)
+            listOfNotNull(still, ep.imageUrl, backdrop).filter { it.isNotBlank() }
+        }
+    }
+
     /** [openPage]: the show's page is what the player closes back to. */
     fun playEpisodeQueue(show: SeriesEntity, queue: List<EpisodeEntity>, episode: EpisodeEntity, startPositionMs: Long = 0, openPage: Boolean = true) {
         val jellyfin = tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(episode.streamUrl)
@@ -1233,6 +1248,7 @@ class SeriesViewModel(
                 )
             }
             val showKey = tv.own.owntv.core.player.enginePinKey(show.sourceId, "SERIES", show.remoteId)
+            val pictures = queuePictures(show, queue, startIndex)
             player.playEpisodes(
                 items = queue.map { ep ->
                     PlaylistItem(
@@ -1247,6 +1263,7 @@ class SeriesViewModel(
                             contentKey = tv.own.owntv.core.player.enginePinKey(show.sourceId, "EPISODE", ep.remoteId),
                             // v44 — audio/subtitle choices are remembered per series.
                             trackKey = showKey,
+                            pictureUrls = pictures(ep),
                         ),
                         resolveUrl = if (needsResolve && source != null) {
                             { streamUrlResolver.resolve(source, ep.streamUrl, vod = true, episode = ep.episodeNumber) }
@@ -1658,6 +1675,7 @@ class SeriesViewModel(
          * re-enters — which costs more requests than it saves.
          */
         const val GRID_DWELL_MS = 1_000L
+        private const val PICTURES_AHEAD = 100
         val defaultRail = listOf(
             LiveRailItem(LiveKey.Favorites, icon = OwnTVIcon.FAVORITE),
             LiveRailItem(LiveKey.History, icon = OwnTVIcon.HISTORY),

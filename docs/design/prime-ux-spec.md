@@ -186,10 +186,10 @@ One panel, same action order everywhere; only actions that apply are listed. Bac
 | Pattern | From | Data | Status | Fit |
 | :-- | :-- | :-- | :-- | :-: |
 | Skip intro / recap / credits / preview button | Netflix | TheIntroDB (by TMDB id), not the provider | `player-core` `SkipPlanner`, TV `player/PlayerHud.kt` | Done (engine), restyle 26 |
-| Next-episode card with countdown, Play now, Cancel, at credits or last 30s | Netflix | TheIntroDB, Local queue, `autoPlayNext` setting | `PlayerHudChrome.kt` `NextEpisodeCard` | Done (engine), restyle 26 |
+| Next-episode card with countdown, Cancel or Watch credits, at credits or last 30s | Prime | TheIntroDB, Local queue, `autoPlayNext` setting | `ui/components/mono/player/MonoNextEpisode.kt` | Done |
 
 - Restyle only: Mono tokens, `MonoText`, §3 focus rules. Behaviour and settings do not change.
-- The card sits over full-screen video in the bottom end corner. No shrinking the video into a corner, no blur.
+- **Next-episode card (`MonoNextEpisodeCard`):** over full-screen video in the bottom end corner (mirrored in Arabic), inside the TV safe area or above the controls while they show, on a soft dark gradient; no panel, no shrinking the video into a corner, no blur. Top: the next episode's 16:9 picture (its still, else the show's backdrop, else a plain tile with an icon), beside it the show's name in bold and `S1 E3 · title`, one line each, with the show's name and the code taken out of the playlist's title. Below: the main button, in focus, `Next up in 5` with the next icon, which plays at once on OK; and `Watch credits` at the credits, else `Cancel`. No Like buttons. Back does what the second button does and stays in the player. The colours are the theme's dark palette in every theme, because the video behind is darkened. Only the main button redraws while counting. The 3-second notice (`MonoNextEpisodeNotice`) has the same corner, picture and names, without buttons.
 - The skip button keeps its current focus rules. No data means no button.
 
 ### 5.8 Search

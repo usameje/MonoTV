@@ -79,6 +79,7 @@
     <string name="player_speed_normal_short">1.0x</string>
     <string name="player_speed"><xliff:g id="speed">%1$s</xliff:g>x</string>
     <string name="player_next_episode">Hurrengo atala <xliff:g id="seconds">%1$d</xliff:g>s barru</string>
+    <string name="player_next_up_in">Hurrengo atala: <xliff:g id="seconds">%1$d</xliff:g></string>
     <string name="player_play_now">Erreproduzitu orain</string>
     <string name="player_volume">Bolumena</string>
     <string name="player_unmute">Aktibatu soinua</string>

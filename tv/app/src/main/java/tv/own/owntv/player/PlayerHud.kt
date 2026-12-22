@@ -61,6 +61,10 @@ import tv.own.owntv.core.settings.RemoteShortcutPress
 import tv.own.owntv.ui.components.LocalRemoteShortcuts
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
+import tv.own.owntv.ui.components.mono.player.MonoNextEpisodeCard
+import tv.own.owntv.ui.components.mono.player.MonoNextEpisodeNotice
+import tv.own.owntv.ui.components.mono.player.nextEpisodeContent
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.components.displayText // PlayerFailureReason.displayText, for the error overlay
 import tv.own.owntv.ui.theme.gradientWash
 
@@ -270,6 +274,7 @@ fun PlayerHud(
     val tuneFailed = stringResource(R.string.player_tune_failed)
 
     val nextUpTitle by player.nextUpTitle.collectAsStateWithLifecycle()
+    val nextUp by player.nextUp.collectAsStateWithLifecycle()
     // The sleep timer's "End of episode" stops there, so there is no next to count down to.
     val stopsAtItemEnd by player.stopsAtItemEnd.collectAsStateWithLifecycle()
 
@@ -842,24 +847,26 @@ fun PlayerHud(
             }
         }
 
-        // Next-episode countdown card (VOD queue only) — surfaces the automatic advance with Play now /
+        // Next-episode countdown card (VOD queue only) — surfaces the automatic advance with Next up /
         // Cancel. Shown independently of the main controls so it appears even after they auto-hide.
+        val nextContent = remember(nextUp) { nextEpisodeContent(nextUp) }
+        val nextCardBottom = if (controlsVisible) SKIP_PILL_BOTTOM else MonoThemeTokens.spacing.tvSafeVertical
         if (showNextCard) {
-            NextEpisodeCard(
+            // Back means "stay here", like the second button; the next Back leaves the player.
+            BackHandler(enabled = dialog == HudDialog.NONE && !inert) { autoNextDismissed = true; player.cancelAutoNext() }
+            MonoNextEpisodeCard(
+                next = nextContent,
                 seconds = { ((msToAdvance() + 999L) / 1000L).toInt().coerceIn(0, 30) },
-                title = nextUpTitle ?: "",
                 playFocus = nextFocus,
                 onPlayNow = { autoNextDismissed = true; player.next() },
-                onCancel = { autoNextDismissed = true; player.cancelAutoNext() },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 28.dp, bottom = 120.dp),
+                onStay = { autoNextDismissed = true; player.cancelAutoNext() },
                 atCredits = upNext.coreAdvances,
+                bottom = nextCardBottom,
+                modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
         if (showNextNotice) {
-            NextEpisodeNotice(
-                title = nextUpTitle ?: "",
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 28.dp, bottom = 120.dp),
-            )
+            MonoNextEpisodeNotice(nextContent, nextCardBottom, Modifier.align(Alignment.BottomCenter))
         }
         // The skip button sits where the next-episode card does, which never shows at the same time.
         activeSkip?.let { a ->

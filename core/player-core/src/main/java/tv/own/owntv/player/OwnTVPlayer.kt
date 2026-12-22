@@ -126,6 +126,8 @@ data class MediaMeta(
     val fetchSidecar: (suspend (String) -> String?)? = null,
     val localSubtitles: List<OwnTVPlayer.ExternalSub> = emptyList(),
     val jellyfinTrack: JellyfinMusicItem? = null,
+    /** An episode's wide pictures for the next-episode card, best first (its still, then the show's backdrop). */
+    val pictureUrls: List<String> = emptyList(),
 ) {
     /** What title art is keyed on: the show for an episode, so one logo covers the whole queue. */
     internal val artKey: String? get() = trackKey ?: contentKey
@@ -1475,6 +1477,9 @@ class OwnTVPlayer(
     // Null when there's no next item (single movie, or the season's last episode).
     private val _nextUpTitle = MutableStateFlow<String?>(null)
     val nextUpTitle: StateFlow<String?> = _nextUpTitle.asStateFlow()
+    private val _nextUp = MutableStateFlow<MediaMeta?>(null)
+    /** The item [nextUpTitle] names. */
+    val nextUp: StateFlow<MediaMeta?> = _nextUp.asStateFlow()
 
 
     /** HUD "Cancel" on the next-episode countdown: skip the automatic advance for the current item. */
@@ -3521,8 +3526,9 @@ class OwnTVPlayer(
         val size = if (audio) order.size else playlist.size
         val wraps = audio && _audioRepeat.value == AudioRepeat.ALL && size > 1
         _nav.value = NavState(index > 0 || wraps, index < size - 1 || wraps)
-        _nextUpTitle.value = (if (audio) order.getOrNull(index + 1) else playlistIndex + 1)
-            ?.let { playlist.getOrNull(it)?.meta?.title }
+        val next = (if (audio) order.getOrNull(index + 1) else playlistIndex + 1)?.let { playlist.getOrNull(it)?.meta }
+        _nextUp.value = next
+        _nextUpTitle.value = next?.title
         _audioQueue.value = when {
             audio -> AudioQueue(order.map { playlist[it].meta }, index)
             playlist.getOrNull(playlistIndex)?.meta?.kind == MediaKind.AUDIO -> AudioQueue(playlist.map { it.meta }, index)

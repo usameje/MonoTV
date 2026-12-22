@@ -79,6 +79,7 @@
     <string name="player_speed_normal_short">1,0x</string>
     <string name="player_speed"><xliff:g id="speed">%1$s</xliff:g>x</string>
     <string name="player_next_episode">Következő rész <xliff:g id="seconds">%1$d</xliff:g> mp múlva</string>
+    <string name="player_next_up_in">Következő rész: <xliff:g id="seconds">%1$d</xliff:g></string>
     <string name="player_play_now">Lejátszás most</string>
     <string name="player_volume">Hangerő</string>
     <string name="player_unmute">Némítás feloldása</string>

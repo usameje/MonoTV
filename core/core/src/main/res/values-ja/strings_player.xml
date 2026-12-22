@@ -79,6 +79,7 @@
     <string name="player_speed_normal_short">1.0x</string>
     <string name="player_speed"><xliff:g id="speed">%1$s</xliff:g>x</string>
     <string name="player_next_episode">次のエピソードまであと<xliff:g id="seconds">%1$d</xliff:g>秒</string>
+    <string name="player_next_up_in">次のエピソードまで<xliff:g id="seconds">%1$d</xliff:g>秒</string>
     <string name="player_play_now">今すぐ再生</string>
     <string name="player_volume">音量</string>
     <string name="player_unmute">ミュート解除</string>

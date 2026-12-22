@@ -79,6 +79,7 @@
     <string name="player_speed_normal_short">1.0 倍</string>
     <string name="player_speed"><xliff:g id="speed">%1$s</xliff:g> 倍</string>
     <string name="player_next_episode"><xliff:g id="seconds">%1$d</xliff:g> 秒后播放下一集</string>
+    <string name="player_next_up_in"><xliff:g id="seconds">%1$d</xliff:g> 秒后播放下一集</string>
     <string name="player_play_now">立即播放</string>
     <string name="player_volume">音量</string>
     <string name="player_unmute">取消静音</string>

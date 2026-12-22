@@ -130,6 +130,8 @@ interface PlaybackEngine {
     /** Title of the next queued item (in-season next episode), for the HUD next-episode countdown card.
      *  Null when there is no next item — a live engine leaves it null. */
     val nextUpTitle: StateFlow<String?> get() = NULL_STRING
+    /** The item [nextUpTitle] names: its show, season, number and pictures, for the TV's next-episode card. */
+    val nextUp: StateFlow<MediaMeta?> get() = NULL_META
     /** True while the sleep timer waits for this item's end — the HUD then shows no next-episode card. */
     val stopsAtItemEnd: StateFlow<Boolean> get() = FALSE_FLOW
     /** In-player A/V-sync nudge (ms); positive = sound later. 0 on an engine that cannot shift it. */
@@ -169,6 +171,7 @@ interface PlaybackEngine {
         private val NO_BACKOFF: StateFlow<ProviderBackOff?> = MutableStateFlow(null)
         private val NO_CHIPS: StateFlow<List<String>> = MutableStateFlow(emptyList())
         private val NULL_STRING: StateFlow<String?> = MutableStateFlow(null)
+        private val NULL_META: StateFlow<MediaMeta?> = MutableStateFlow(null)
         private val FALSE_FLOW: StateFlow<Boolean> = MutableStateFlow(false)
         private val NO_QUALITIES: StateFlow<List<Int>> = MutableStateFlow(emptyList())
         private val NULL_INT: StateFlow<Int?> = MutableStateFlow(null)
@@ -203,6 +206,7 @@ class MpvPlaybackEngine(private val p: OwnTVPlayer) : PlaybackEngine {
     override val speed get() = p.speed
     override val nav get() = p.nav
     override val nextUpTitle get() = p.nextUpTitle
+    override val nextUp get() = p.nextUp
     override val stopsAtItemEnd get() = p.stopsAtItemEnd
     override val audioDelayMs get() = p.audioDelayMs
     override fun audioDelayAvailable() = true

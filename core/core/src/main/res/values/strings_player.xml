@@ -163,6 +163,8 @@
     <string name="player_speed"><xliff:g id="speed">%1$s</xliff:g>x</string>
     <!-- Translators: Countdown text on the next-episode card shown in the last ~30 seconds before auto-advance. "seconds" is the remaining seconds as an integer. -->
     <string name="player_next_episode">Next episode in <xliff:g id="seconds">%1$d</xliff:g>s</string>
+    <!-- Translators: Main button on the TV next-episode card, counting down to the next episode, e.g. "Next up in 5". "seconds" is the remaining seconds as an integer. Keep it short. -->
+    <string name="player_next_up_in">Next up in <xliff:g id="seconds">%1$d</xliff:g></string>
     <!-- Translators: Button on the next-episode card to advance to the next episode immediately, bypassing the countdown. -->
     <string name="player_play_now">Play now</string>
     <!-- Translators: Dialog title for the volume adjustment dialog in the player HUD. -->
