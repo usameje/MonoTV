@@ -242,6 +242,73 @@ They are never merged. **Layout:** the name starts at the start side of the inte
 - **Where it is read:** one `GuideSourceFilter` in core, used by `LiveEpgReader`, `GuideReader`, the guide title search, Sports, guide logos, EPG matching and auto-refresh. Changing it clears the now/next caches. Stored rows are kept, so turning it back on works at once.
 - **Where it is stored:** see section 9. It needs a DB migration (approved, stage 7).
 
+### 3.6 The real picture quality of a channel (stage 7, plan only)
+
+Asked for by the owner on 2026-12-22. Nothing of it is built. A channel that has really played shows the quality it really has, in its badge and in the order of the Sources list.
+
+**Which quality counts**
+
+| Order | Source | Note |
+| :-: | :-- | :-- |
+| 1 | the stored real size | also when it is lower than the name says. SD gives no badge, even if the name says HD |
+| 2 | the channel's own tag | as today |
+| 3 | its provider category's tag | as today |
+
+`ChannelQuality.rank` stays the one place for this and gets the stored size as a first argument, so badge and Sources can never disagree. The size becomes a rank with `VideoResolutionRules.rank`, which films already use (1920 x 800 is still FHD).
+
+**What is measured: the best the stream offers, not what is on screen**
+
+| Stream | Measured from |
+| :-- | :-- |
+| Several qualities (HLS, DASH) | the largest entry in the stream's own list of video tracks. The list is there as soon as the stream opens, and no limit shortens it: not the preview's, not Multiview's, not the quality setting's |
+| One quality (most IPTV channels) | the decoded picture size. With one track there is nothing a limit could choose |
+
+- Today's `VideoQuality.heightsOf` cannot be used as it is: it returns nothing for a single quality, gives heights without widths, and leaves out what this TV cannot decode. A small function beside it reads width and height of every video track, for ExoPlayer and for mpv.
+- The size of an adaptive stream is never taken from the picture on screen, so its low first step is never stored.
+- **No probing:** only the engine that is playing anyway is read. No channel is opened, and no extra request is sent, to learn its quality. Catch-up and recordings do not count.
+
+**Where it is stored: proposal**
+
+In the table `video_resolution`, which exists since version 63 and holds the real size of films and episodes, with the new content type `LIVE`.
+
+- It needs **no new column and no new table**, so the approved migration 63 to 64 stays as it is (only `sources.useProviderGuide`). No row is touched by it.
+- It stands beside the channels, not in them: a refresh rewrites channel rows and would wipe a column there. It is removed together with its playlist, as for films.
+- Not chosen: a column in `channels` (wiped by a refresh) and a table of its own (same columns, same key, one more thing to delete and to test).
+- `VideoContentKey` accepts films and episodes only and must learn `LIVE`. The existing recorder then has to leave live items to the new rule below, because it stores the decoded size.
+
+**How the channel is identified**
+
+Playlist id + `LIVE` + the provider's own channel id (`remoteId`), the key the app already uses for engine pins. The database id is not used.
+
+| Playlist | `remoteId` | After a refresh |
+| :-- | :-- | :-- |
+| Xtream, Stalker | the panel's id | stays, also when the channel is renamed or moved |
+| M3U | name + group, `#2`, `#3` for doubles | stays while name and group stay. Renamed by the provider: a new channel without a measurement, so the tags count again until it plays. Doubles can swap when the provider changes their order |
+| A row without an id | none | not stored; the tags count |
+
+**Not writing on every zap**
+
+1. While a channel plays, its best size is kept in memory only.
+2. It is written once the channel has played for **10 seconds** without a change of size. Zapping past writes nothing.
+3. At most one write per visit, and only when width or height differ from what is stored. The same size again writes nothing, not even a new date.
+4. A newer measurement replaces the older one, also when it is smaller: the list of tracks, or the only track, is the whole truth about the stream. (Films wait 60 seconds before a smaller size counts, because they are measured from the picture on screen.)
+
+**What reads it**
+
+- The store keeps all rows in one map in memory. Cards look up their own channel only, so a new measurement redraws one card and not the grid.
+- `ChannelVersions` keeps its answers per channel. The measurement must become part of what makes such an answer old, or the Sources list keeps the old order.
+
+**Tests:** priority with and without a size; a real SD picture under an "HD" name; offered 1080p while the preview shows 360p; a single quality; ExoPlayer and mpv lists; 9 and 10 seconds; the same size twice; smaller after larger; a refresh with new database ids; a renamed M3U channel; a deleted playlist; order and badge from one value; Sources after a new measurement.
+
+**Open questions for the owner**
+
+1. **Notice pictures:** some providers send a "channel offline" picture as a normal stream. After 10 seconds it would be stored, until the channel plays properly again. Accept that, or wait longer (30 seconds) before a *smaller* size replaces a larger one? Proposal: 30 seconds for smaller, 10 for the rest.
+2. **Multiview:** should a channel that only played in a Multiview tile count too? What it offers can be read there as well. Proposal: yes.
+3. **A quality this TV cannot play:** the stream offers 4K, the TV shows 1080p. Badge 4K (what the stream offers) or FHD (what you can see)? Proposal: what the TV can play, as in the Quality menu.
+4. **8K:** the channel badges end at 4K, because "8K" in a name is mostly a brand. Show "8K" when it is really measured? Proposal: yes.
+5. **Backup:** the sizes of films are not in the backup file. Leave the channels' out too? They come back by watching. Proposal: leave them out.
+6. **Phone:** it shares the core, so its Sources list would use the real sizes too. Allowed, or TV only until its own turn? Proposal: allowed, no new design.
+
 ---
 
 ## 4. Focus and keys
@@ -413,7 +480,7 @@ Each stage builds, installs and leaves a usable app. Per stage: the related unit
 | 4 | **Home and search** | row building, watched categories, locked and empty rows, search with renames | Home rows, `See all` and back, search both kinds |
 | 5 | **Panels**: channel and category, gaps 1–4 and 11, Multiview toast | which actions show when, reorder steps, tile limit | hold OK everywhere, reorder, move, restore, external player |
 | 6 | **Timetable and day sheet**, gaps 5–7 and 10, cancel recording, age badges | cell placement in both directions, cursor steps (existing tests), day range, recording action by state, player choice | timetable in Arabic, now-marker, old catch-up, match and review, cancel a recording |
-| 7 | **"Use the provider's guide"** | feed ownership, shared feeds, every reader; migration test with the test APK and `am instrument` | switch off and on, one of two playlists |
+| 7 | **"Use the provider's guide"** and the **real picture quality of a channel** (3.6; its open questions first) | feed ownership, shared feeds, every reader; migration test with the test APK and `am instrument`; the list in 3.6 | switch off and on, one of two playlists; play a channel whose name promises too much, then look at its badge and at Sources; refresh the playlist and look again |
 | 8 | **Clean-up**: delete the replaced files, unused strings, spec, `old-ui-removal.md`, ROADMAP note, final measurement | everything once, plus lint and the release build | a full round, compare with the baseline |
 
 New texts are written in English and all 27 translated languages. Several strings of the new UI from earlier tasks exist in English and Arabic only; that is not fixed here.
@@ -499,6 +566,8 @@ New log lines (`adb logcat -s OwnTVPerf`): `live_category`, `live_focus_step`, `
 `sources.useProviderGuide INTEGER NOT NULL DEFAULT 1`, migration **63 → 64**. It only adds a column and is the same pattern as "Ignore connection limit". It also goes into the backup file; an old backup without it means "on".
 
 The alternative without a migration is a list of playlist ids in the app settings. It would need its own clean-up when a playlist is deleted and its own id mapping in backup and local sync, so it can go wrong in more places.
+
+**Real picture quality (3.6):** no further schema change is needed. The channels' sizes go into the existing table `video_resolution` with the content type `LIVE`. The migration test also checks that the rows of that table survive.
 
 ### Risks
 
