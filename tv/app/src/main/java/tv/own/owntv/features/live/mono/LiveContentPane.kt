@@ -1,6 +1,6 @@
 package tv.own.owntv.features.live.mono
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -11,12 +11,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
 import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LivePerf
+import tv.own.owntv.ui.components.mono.CardSizes
+import tv.own.owntv.ui.components.mono.FOCUS_ROOM
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** The chosen list's name. */
 @Composable
@@ -43,10 +47,14 @@ internal fun LiveContentArea(state: LivePageState, modifier: Modifier) {
     }
     ListChangeEffect(state, rows)
     LiveNowInfoEffect(liveVm, rows, state.slot)
-    Box(modifier) {
+    BoxWithConstraints(modifier) {
+        val gap = MonoThemeTokens.spacing.lg
+        val measures = with(LocalDensity.current) {
+            CardRows(constraints.maxHeight.toFloat(), CardSizes.liveChannelHeight.toPx(), gap.toPx(), GRID_TOP.toPx(), FOCUS_ROOM.toPx())
+        }
         when (content) {
-            LiveContent.CARDS -> LiveChannelGrid(rows, state.slot, state.fit, rememberChPaging(), state.exits, Modifier.fillMaxSize())
-            LiveContent.LOADING -> LiveGridSkeleton(state.fit)
+            LiveContent.CARDS -> LiveChannelGrid(rows, state.slot, state.fit, measures, rememberChPaging(), state.exits, Modifier.fillMaxSize())
+            LiveContent.LOADING -> LiveGridSkeleton(state.fit, measures.whole)
             else -> LivePageMessage(state, content, selectedKey, query)
         }
     }

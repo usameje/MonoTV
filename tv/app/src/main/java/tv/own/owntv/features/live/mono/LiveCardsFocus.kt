@@ -37,6 +37,9 @@ internal class LiveCardsFocus(val grid: LazyGridState, private val scope: Corout
     /** Focus should go into the grid as soon as the list has the card; null when nothing waits. */
     var entering by mutableStateOf<LiveEntry?>(null)
 
+    /** How far off screen the next row may lie and still be brought in before focus goes to it; in pixels. */
+    var reach = 0f
+
     private val cards = HashMap<Int, FocusRequester>()
     private var step: Job? = null
 
@@ -85,6 +88,8 @@ internal class LiveCardsFocus(val grid: LazyGridState, private val scope: Corout
     private fun go(target: Int, reveal: Int) {
         val pressedAt = LivePerf.pressed()
         step?.cancel()
+        // Only whole rows stand on screen, so the next one is often just outside: a small push draws it.
+        if (!grid.shows(target)) grid.layoutInfo.visibleItemsInfo.firstOrNull()?.let { grid.dispatchRawDelta(if (target < it.index) -reach else reach) }
         // The usual case: the card is drawn, so it takes focus in this very frame and the grid follows.
         val here = grid.shows(target) && (reveal == target || grid.showsWhole(reveal)) && request(target)
         pending = if (here) null else target

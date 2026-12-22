@@ -32,12 +32,12 @@ class MonoLabelledNameTest {
 
     private class Placed(val row: Rect, val name: Rect, val badge: Rect?)
 
-    private fun place(name: String, label: String?, rtl: Boolean, width: Int = 330): Placed {
+    private fun place(name: String, label: String?, rtl: Boolean, width: Int = 330, compact: Boolean = false): Placed {
         rule.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
                 MonoTheme(MonoFormFactor.TV) {
                     Box(Modifier.width(width.dp).testTag("row")) {
-                        MonoSidePanelRow(text = name, label = label, count = 128, onClick = {}, wrapText = true)
+                        MonoSidePanelRow(text = name, label = label, count = 128, onClick = {}, wrapText = !compact, compact = compact)
                     }
                 }
             }
@@ -63,6 +63,19 @@ class MonoLabelledNameTest {
     @Test fun aLatinNameInArabicHasItOnItsLeft() = place("North Sports", "M RAW", rtl = true).checkOneLine(rtl = true)
 
     @Test fun aRowWithoutALabelIsAsTall() = assertEquals(48f * DENSITY, place("North Sports", null, rtl = false).row.height, 1f)
+
+    private fun compact(rtl: Boolean) {
+        val placed = place("A category with a very long name that needs a second line", "RAW", rtl, width = 236, compact = true)
+        val badge = placed.badge!!
+        assertEquals("the low row keeps its height", 40f * DENSITY, placed.row.height, 1f)
+        assertTrue("one line", placed.name.height < 30f * DENSITY)
+        assertTrue("room for the name: ${placed.name.width}", placed.name.width >= 90f * DENSITY)
+        assertTrue("beside it, whole", if (rtl) badge.right <= placed.name.left else badge.left >= placed.name.right)
+    }
+
+    @Test fun aLowRowKeepsANameWithLabelAndCountInOneLineLtr() = compact(rtl = false)
+
+    @Test fun aLowRowKeepsANameWithLabelAndCountInOneLineRtl() = compact(rtl = true)
 
     private fun wrapped(rtl: Boolean) {
         val placed = place("A category with a very long name that needs a second line", "BE RAW", rtl)

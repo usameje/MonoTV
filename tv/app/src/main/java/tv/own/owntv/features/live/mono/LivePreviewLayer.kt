@@ -69,17 +69,11 @@ internal fun LivePreviewLayer(engine: LivePreviewEngine, showVideo: Boolean, mod
 private fun PreviewScrims(background: Color) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     // Behind the hero's text, from the start edge.
-    val start = arrayOf(0f to background.copy(alpha = 0.90f), 0.34f to background.copy(alpha = 0.72f), 0.66f to Color.Transparent)
-    val side = if (rtl) start.map { (at, color) -> 1f - at to color }.reversed().toTypedArray() else start
+    val start = LiveScrim.SIDE.map { (at, alpha) -> at to background.copy(alpha = alpha) }
+    val side = (if (rtl) start.map { (at, color) -> 1f - at to color }.reversed() else start).toTypedArray()
+    val down = LiveScrim.DOWN.map { (at, alpha) -> at to background.copy(alpha = alpha) }.toTypedArray()
     Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(*side)))
-    Box(
-        Modifier.fillMaxSize().background(
-            Brush.verticalGradient(
-                0f to background.copy(alpha = 0.72f), 0.16f to background.copy(alpha = 0.10f),
-                0.33f to background.copy(alpha = 0.20f), 0.515f to background.copy(alpha = 0.90f), 0.66f to background, 1f to background,
-            ),
-        ),
-    )
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(*down)))
 }
 
 /** Why the preview of [channel] shows no picture; null while it plays or is starting. */

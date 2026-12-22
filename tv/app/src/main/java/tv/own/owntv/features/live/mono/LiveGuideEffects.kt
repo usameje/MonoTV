@@ -98,7 +98,7 @@ internal fun HeroProgrammeEffect(state: LivePageState) {
 
 private val SPACES = Regex("\\s+")
 
-private fun String.inOneLine(): String? = trim().replace(SPACES, " ").ifEmpty { null }
+internal fun String.inOneLine(): String? = trim().replace(SPACES, " ").ifEmpty { null }
 
 /** What keeps the timetable filled, for as long as it is on show and no longer. */
 @Composable

@@ -42,6 +42,7 @@ import kotlinx.coroutines.flow.combine
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.model.RecordingStatus
 import tv.own.owntv.ui.components.chNavPaging
+import tv.own.owntv.ui.components.mono.rememberHintRoom
 import tv.own.owntv.ui.components.mono.softListFoot
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -62,8 +63,11 @@ internal fun LiveGuidePane(state: LivePageState, modifier: Modifier) {
     TimetableEffects(state)
     val slot = rememberTimetableSlot(state)
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(LiveGuideMetrics.ListGap)) {
-        if (content != LiveContent.NO_PLAYLIST) LiveCategoryList(state, Modifier.width(LiveGuideMetrics.ListWidth).fillMaxHeight())
-        Box(Modifier.weight(1f).fillMaxHeight().timetableKeys(state)) {
+        // The hint bar is at the other side, so the list goes down to the TV's safe edge.
+        if (content != LiveContent.NO_PLAYLIST) {
+            LiveCategoryList(state, Modifier.width(LiveGuideMetrics.ListWidth).fillMaxHeight().padding(bottom = MonoThemeTokens.spacing.tvSafeVertical))
+        }
+        Box(Modifier.weight(1f).fillMaxHeight().padding(bottom = rememberHintRoom()).timetableKeys(state)) {
             when {
                 content == LiveContent.LOADING -> TimetableSkeleton()
                 content != LiveContent.CARDS || list == null -> LivePageMessage(state, content, selectedKey, query)

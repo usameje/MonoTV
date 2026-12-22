@@ -17,7 +17,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.core.database.entity.ChannelEntity
@@ -32,15 +34,18 @@ import tv.own.owntv.ui.components.mono.LocalMonoHint
 import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.MonoHintBar
 import tv.own.owntv.ui.components.mono.MonoHintState
+import tv.own.owntv.ui.components.mono.heroBarHeight
 import tv.own.owntv.ui.components.mono.hintBarPlace
+import tv.own.owntv.ui.components.mono.rememberHeroLines
 import tv.own.owntv.ui.components.mono.rememberHintRoom
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.ownTvTween
 
 private const val FADE_MS = 180
 
-/** Where the pills begin, as a share of the page: the same in both views. */
-private const val TOP_PILLS = 0.475f
+/** The hero's share of the page's width; the rest is the picture's. */
+private const val HERO_WIDTH = 0.55f
+private val TAB_ICON = 24.dp
 
 /** What the shell gives the page and hears from it. */
 internal class LivePageCalls(
@@ -96,11 +101,13 @@ private fun BoxScope.LiveFrame(state: LivePageState, monoLive: MonoLiveHost, hei
     val top = height * TOP_PILLS
     val tabs = animateFloatAsState(if (state.contentFocused) 0f else 1f, ownTvTween(FADE_MS))
     Box(
-        Modifier.fillMaxWidth(0.62f).height(top - spacing.lg).padding(start = spacing.tvSafeHorizontal),
+        Modifier.fillMaxWidth(HERO_WIDTH).height(top - spacing.lg).padding(start = spacing.tvSafeHorizontal),
         contentAlignment = Alignment.BottomStart,
     ) {
+        val line = with(LocalDensity.current) { MonoThemeTokens.typography.body.lineHeight.toDp() }
+        val about = LiveHeroMeasures.aboutLines((top - spacing.lg - rememberTabsEnd()).value, line.value)
         val emptyList = if (state.content.hasNoChannel) monoCategoryText(selectedLabel(state)) else null
-        LiveHero(state.hero, state.liveVm, state.slot.now, monoLive.isOffline, emptyList, state.guide)
+        LiveHero(state.hero, state.liveVm, state.slot.now, monoLive.isOffline, emptyList, state.guide, about)
     }
     Column(
         Modifier
@@ -112,17 +119,21 @@ private fun BoxScope.LiveFrame(state: LivePageState, monoLive: MonoLiveHost, hei
     ) {
         LivePillRow(state, Modifier.padding(bottom = spacing.sm))
         CompositionLocalProvider(LocalMonoHint provides hints) {
-            val below = Modifier.fillMaxWidth().weight(1f).padding(bottom = rememberHintRoom())
+            val below = Modifier.fillMaxWidth().weight(1f)
             when {
                 !state.page.view.ready -> Unit
                 state.guide -> LiveGuidePane(state, below)
-                else -> LiveContentArea(state, below)
+                else -> LiveContentArea(state, below.padding(bottom = rememberHintRoom()))
             }
         }
     }
     LiveHintBar(state, hints, Modifier.align(Alignment.BottomEnd).hintBarPlace())
     Box(Modifier.fillMaxWidth().padding(top = spacing.tvSafeVertical).graphicsLayer { alpha = tabs.value }) { monoLive.topBar() }
 }
+
+/** The tabs' lower edge: their icons are the tallest thing in them, unless the text is larger. */
+@Composable
+private fun rememberTabsEnd(): Dp = maxOf(heroBarHeight(rememberHeroLines()).dp, MonoThemeTokens.spacing.run { tvSafeVertical + TAB_ICON + sm * 2 })
 
 /** What OK and holding OK do where focus is; nothing while a menu is open over the page. */
 @Composable

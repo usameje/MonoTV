@@ -77,7 +77,7 @@ internal fun categoryMove(row: Int, count: Int, move: GridMove): CategoryMove? =
     GridMove.END -> CategoryMove.TIMETABLE
 }
 
-/** The picker's own list, always open beside the timetable. Walking it changes nothing; OK opens. */
+/** The picker's own list with low rows, always open beside the timetable. Walking it changes nothing; OK opens. */
 @Composable
 internal fun LiveCategoryList(state: LivePageState, modifier: Modifier) {
     val entries = rememberCategoryEntries(state)
@@ -104,6 +104,7 @@ internal fun LiveCategoryList(state: LivePageState, modifier: Modifier) {
         hasMenu = { it.hasLiveMenu },
         onSelect = state::open,
         onLongPress = state::categoryMenu,
+        compact = true,
         modifier = modifier.onFocusChanged { focus.hasFocus = it.hasFocus }.categoryKeys(state).focusGroup(),
     ) { at ->
         val key = keys[at]

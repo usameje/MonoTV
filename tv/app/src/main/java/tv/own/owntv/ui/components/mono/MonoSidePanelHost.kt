@@ -136,6 +136,8 @@ fun MonoSidePanelItem(
     onLongClick: (() -> Unit)? = null,
     /** A long [text] takes a second line before it is cut. */
     wrapText: Boolean = false,
+    /** A low row ([MonoSidePanelDefaults.CompactRowHeight]). */
+    compact: Boolean = false,
     /** A badge right after [text]. */
     label: String? = null,
     /** The row opens more rows: a small arrow at its end, in reading direction. */
@@ -155,6 +157,7 @@ fun MonoSidePanelItem(
         danger = danger,
         onLongClick = onLongClick,
         wrapText = wrapText,
+        compact = compact,
         label = label,
         leading = leadingContent ?: icon?.let { { tint: Color, _: Boolean -> OwnTVIcon(it, tint, Modifier.size(18.dp), filled = iconFilled) } },
         trailing = when {

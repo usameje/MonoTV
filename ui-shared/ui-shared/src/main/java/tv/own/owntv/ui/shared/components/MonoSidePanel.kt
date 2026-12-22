@@ -67,6 +67,9 @@ object MonoSidePanelDefaults {
     /** Every row is at least this tall: the same target in the category list, the sort list and the options. */
     val RowHeight: Dp = 48.dp
 
+    /** A row of a list that stands on a page of its own accord and has little height. */
+    val CompactRowHeight: Dp = 40.dp
+
     const val SlideMs: Int = 220
 }
 
@@ -220,7 +223,7 @@ fun MonoSidePanelDivider() {
  * the check is the accent on the panel and `onFocus` on the fill. [leading] and [trailing] get the tint
  * to draw an icon with. Order at the end: [value], [trailing], the check, then the count badge.
  * [wrapText] gives a long [text] a second line instead of cutting it after one; the row grows with it. [label]
- * is a badge right after the text's last line ([MonoLabelledName]).
+ * is a badge right after the text's last line ([MonoLabelledName]). [compact] is a low row with less room around it.
  */
 @Composable
 fun MonoSidePanelRow(
@@ -235,6 +238,7 @@ fun MonoSidePanelRow(
     danger: Boolean = false,
     onLongClick: (() -> Unit)? = null,
     wrapText: Boolean = false,
+    compact: Boolean = false,
     label: String? = null,
     leading: (@Composable (tint: Color, focused: Boolean) -> Unit)? = null,
     trailing: (@Composable (tint: Color) -> Unit)? = null,
@@ -256,7 +260,7 @@ fun MonoSidePanelRow(
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = MonoSidePanelDefaults.RowHeight)
+            .heightIn(min = if (compact) MonoSidePanelDefaults.CompactRowHeight else MonoSidePanelDefaults.RowHeight)
             .alpha(if (enabled) 1f else 0.45f)
             .background(if (focused) colors.focusFill else Color.Transparent, MonoThemeTokens.shapes.medium)
             .onPreviewKeyEvent { e ->
@@ -273,8 +277,8 @@ fun MonoSidePanelRow(
                 onClick = onClick,
                 onLongClick = onLongClick,
             )
-            .padding(horizontal = 14.dp, vertical = spacing.sm),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(horizontal = if (compact) 10.dp else 14.dp, vertical = if (compact) spacing.xs else spacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(if (compact) spacing.sm else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CompositionLocalProvider(LocalOnFocusFill provides focused) { leading?.invoke(muted, focused) }

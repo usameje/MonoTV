@@ -46,7 +46,7 @@ The current `features/live/mono/` files that the new ones replace: 10 files, 3,1
 
 **Changed by the owner on 2026-12-22 (decisions 18–20):** no list at the start side, no hero buttons. One fixed layout; nothing moves with focus, only the tabs fade. The preview is one surface behind it, so it never restarts.
 
-At 100% zoom the page is about 1067 x 600 dp: the cards use the whole width, 6 per row (`gridFit`, about 148 x 96 dp). The pills begin at 42% of the height, and two full rows of cards show under them.
+At 100% zoom the page is about 1067 x 600 dp: the cards use the whole width, 5 per row (`gridFit`, 112 dp tall). The pills begin at 35% of the height in both views, and two full rows of cards show under them (`LivePageMeasures.kt`).
 
 ### A category (LTR; mirrored in Arabic)
 
@@ -89,7 +89,7 @@ A card without a guide centres its logo and name in the whole card. A card witho
 ```
 
 - **One frame, two views.** The hero, the pills and the hint bar are the same objects in both, so a switch moves none of them. The switch pill reads `TV guide` over the cards and `Channels` in the guide.
-- **The category list** (236 dp) is the picker's own list (`MonoCategoryRows`), always open. The timetable beside it has a fixed width.
+- **The category list** (236 dp) is the picker's own list (`MonoCategoryRows`) with 40 dp rows, always open, down to the TV's safe edge. The timetable beside it has a fixed width.
 - **Every row has the same height** (44 dp, more only with a larger font). What is about the focused programme stands in the hero.
 - **A gap** in a channel's guide is a quiet empty cell without a sentence.
 - **A row whose guide comes from its provider** shows quiet empty cells first and fills when the answer is there.
@@ -598,6 +598,7 @@ After the first TV test the owner changed the page: section 2 and the table in s
 
 - **Why the timetable was empty:** the stored guide had ended days before, and the new grouping looked only at stored programmes, while the old guide went on with each provider's short guide. Not a fault in reading the stored guide. Now such channels stand in the timetable (3.4) and fill as in section 7.
 - **Refresh:** opening the guide also looks whether a feed's stored guide has ended, and starts the usual refresh when the feed's own Auto refresh setting is due (`AutoRefresh.guideOpened`), once per feed and app start. `Off` and `At start` stay what they say.
+- **More room under the pills:** they begin at 35% instead of 47.5%. At 100% zoom: 2 whole rows of cards, 7 categories, 5 rows of the timetable. The grid scrolls by whole rows (`CardRowsScrollSpec`), where focus used to stand in the middle with a part of a row above and below it. The hero's description has 2 lines, fewer when room is short, and the preview's gradient follows (`LiveScrim`, held to 4.5:1 by a test).
 
 ### Measured on the Fire TV (2026-12-22)
 

@@ -41,6 +41,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.MonoHintState
 import tv.own.owntv.ui.components.mono.MonoPanelList
+import tv.own.owntv.ui.components.mono.PanelRows
 import tv.own.owntv.ui.components.mono.MonoSearchEntry
 import tv.own.owntv.ui.components.mono.MonoSidePanelHost
 import tv.own.owntv.ui.components.mono.MonoSidePanelItem
@@ -180,7 +181,7 @@ internal fun matching(entries: List<MonoPickerEntry>, query: String): List<MonoP
     else entries.filter { it.name.contains(needle, ignoreCase = true) || it.detail?.contains(needle, ignoreCase = true) == true }
 }
 
-/** The categories between two small arrows, in the picker and beside the timetable. [rowModifier] is given the row's place. */
+/** The categories between two small arrows, in the picker and, [compact], beside the timetable: one low line each. [rowModifier] is given the row's place. */
 @Composable
 internal fun MonoCategoryRows(
     filtered: List<MonoPickerEntry>,
@@ -190,9 +191,10 @@ internal fun MonoCategoryRows(
     onSelect: (LiveRailItem) -> Unit,
     onLongPress: (LiveRailItem) -> Unit,
     modifier: Modifier,
+    compact: Boolean = false,
     rowModifier: (Int) -> Modifier,
 ) {
-    MonoPanelList(listState, modifier, rowCount = filtered.size) {
+    MonoPanelList(listState, modifier, rowCount = filtered.size, size = if (compact) PanelRows.COMPACT else PanelRows.PANEL) {
         itemsIndexed(
             items = filtered,
             key = { _, entry -> entry.item.key.toString() },
@@ -209,7 +211,8 @@ internal fun MonoCategoryRows(
                 checked = item.key == selectedKey,
                 onClick = { onSelect(item) },
                 onLongClick = { onLongPress(item) },
-                wrapText = true,
+                wrapText = !compact,
+                compact = compact,
                 modifier = rowModifier(idx).keyHint(categoryHint(hasMenu(item))),
             )
         }

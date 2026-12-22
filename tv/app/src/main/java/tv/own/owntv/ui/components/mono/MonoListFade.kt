@@ -29,6 +29,9 @@ internal val FOCUS_ROOM = 6.dp
 private val PEEK_LEAST = 72.dp
 private val PEEK_ALL = 96.dp
 
+/** How much of a grid's next row must show to be of use ([least]), and from where on all there is room for shows ([all]). */
+internal class Peek(val least: Dp, val all: Dp)
+
 /** One soft edge: the page colour is full at [edge] and gone at [end], both from the list's top; [alpha] is its strength. */
 internal data class EdgeFade(val edge: Float, val end: Float, val alpha: Float)
 
@@ -61,18 +64,30 @@ internal fun rowsCut(rows: List<ClosedFloatingPointRange<Float>>, viewport: Floa
 /**
  * Soft edges of a card grid, one gradient over the whole grid at each end, never one per card. [color] is the
  * page behind it. [clearTop] adds the soft edge at the top, with that much room free of cards. [focused] is the
- * card with the focus.
+ * card with the focus. With a [peek] a next row shows a useful part or nothing ([rowsCut]).
  */
-internal fun Modifier.softGridEdges(state: LazyGridState, color: Color, clearTop: Dp? = null, focused: () -> Int?): Modifier = drawWithCache {
+internal fun Modifier.softGridEdges(
+    state: LazyGridState,
+    color: Color,
+    clearTop: Dp? = null,
+    peek: Peek? = null,
+    focused: () -> Int?,
+): Modifier = drawWithCache {
     val fade = SoftEdge(color)
     onDrawWithContent {
-        drawContent()
         val info = state.layoutInfo
         val items = info.visibleItemsInfo
-        val last = items.lastOrNull() ?: return@onDrawWithContent
+        val last = items.lastOrNull() ?: return@onDrawWithContent drawContent()
         val room = FOCUS_ROOM.toPx()
         val card = focused()?.let { at -> items.firstOrNull { it.index == at } }
         val cardTop = card?.let { (it.offset.y - info.viewportStartOffset).toFloat() }
+        val cardEnd = card?.let { cardTop!! + it.size.height + room }
+        val cut = if (peek == null) size.height else {
+            val ends = listOf(items.first(), last).distinctBy { it.offset.y }
+                .map { (it.offset.y - info.viewportStartOffset).toFloat().let { top -> top..top + it.size.height } }
+            rowsCut(ends, size.height, peek.least.toPx(), peek.all.toPx()).coerceAtLeast(cardEnd ?: 0f).coerceAtMost(size.height)
+        }
+        clipRect(bottom = cut) { this@onDrawWithContent.drawContent() }
         if (clearTop != null) {
             val scrolled = if (state.firstVisibleItemIndex > 0) Float.MAX_VALUE else state.firstVisibleItemScrollOffset.toFloat()
             fade.draw(this, topFade(clearTop.toPx(), LIST_FADE.toPx(), scrolled, FADE_IN.toPx(), cardTop?.minus(room)))
@@ -80,7 +95,11 @@ internal fun Modifier.softGridEdges(state: LazyGridState, color: Color, clearTop
         val left = if (last.index < info.totalItemsCount - 1) Float.MAX_VALUE else {
             (items.maxOf { it.offset.y + it.size.height } + info.afterContentPadding - info.viewportEndOffset).toFloat()
         }
-        fade.draw(this, bottomFade(size.height, LIST_FADE.toPx(), left, FADE_IN.toPx(), card?.let { cardTop!! + it.size.height + room }))
+        // Where the next row is left out, the rows above it end whole.
+        val lastTop = (last.offset.y - info.viewportStartOffset).toFloat()
+        val peeking = lastTop + last.size.height > size.height && cut > lastTop
+        if (peek == null) fade.draw(this, bottomFade(size.height, LIST_FADE.toPx(), left, FADE_IN.toPx(), cardEnd))
+        else if (peeking) fade.draw(this, bottomFade(cut, LIST_FADE.toPx(), left, FADE_IN.toPx(), maxOf(cardEnd ?: 0f, lastTop)))
     }
 }
 
