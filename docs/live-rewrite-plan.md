@@ -29,7 +29,7 @@ Words used here: **list** = one category, Favourites, Recently watched or All ch
 | Page state (tv) | `LivePageKey`, `LivePageViewModel`, `LiveGridItems`, `LiveNowInfo`, `LiveHomeRows`, `LiveSearch`, `LiveFocusMemory`, `LiveGridSteps`, `LivePreviewPolicy` | ~1,100 |
 | Page UI (tv) | `MonoLiveScreen` (rewritten), `LiveHero`, `LivePillRow`, `LivePills`, `LiveHomeContent`, `LiveChannelGrid`, `LiveChannelCard`, `LiveStates` | ~1,500 |
 | Panels | `LiveChannelPanel`, `LiveMorePanels`, `LiveCategoryPanel`, `LiveGuidePanels` (match, review, offset, day, sort) | ~1,000 |
-| Timetable | `LiveTimetableScreen`, `TimetableRow`, `TimetableCells`, `TimetableRuler`, `TimetableViewModel` | ~1,300 |
+| Guide (built, stage 6 part 1) | `LiveGuidePane`, `LiveGuideEffects`, `LiveGuideMetrics`, `LiveCategoryList`, `NoGuideRow`, `Timetable…` (`ViewModel`, `Loader`, `Time`, `Cells`, `Steps`, `Focus`, `RowView`, `Strip`, `Ruler`); core: `LiveRowDao`, `LiveGuideGroups` | ~2,000 |
 | Day sheet | `LiveDaySheet` | ~350 |
 
 Every file stays at or under 600 lines and every function at or under 60. The grid maths in `MonoLiveHost.kt` (window, cursor step, px per minute) and its tests move to the timetable unchanged.
@@ -67,28 +67,38 @@ At 100% zoom the page is about 1067 x 600 dp: the cards use the whole width, 6 p
 └──────────────────────────────────────────────────────────────┘
 ```
 
-The category pill opens the category picker, the same side panel as in Movies and Series. **Home (stage 4) becomes the first pill**, before the category pill, with its rows in the cards' place. **The timetable (stage 6) keeps this pill row** and takes the cards' place under it.
+The category pill opens the category picker, the same side panel as in Movies and Series. **Home (stage 4) becomes the first pill**, before the category pill, with its rows in the cards' place. **The guide (stage 6) keeps this hero and this pill row** at the same place; only the part under the pills changes.
 
 A card without a guide centres its logo and name in the whole card. A card without a logo shows its name as the picture. All cards have the same outer size, so nothing jumps when "now" info arrives.
 
-### Timetable, its own view
+### The guide, the second view of the page (stage 6, part 1; owner, 2026-12-22)
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ TV guide · Sports      [Today ⌄]  [Match guide]              │
-│                  20:00   (20:24)   20:30        21:00        │
-│ (logo) North 1  │ Evening Report ▕ Cup final              │  │
-│ (logo) North 2  ┃ Studio talk    ┃ Match of the week      │  │
-│ (logo) South 1  │ Old film                                │  │
-│ Without a guide (31):  [North 3] [South 2] [Kids 4] →        │
+│ (logo) North 2  [HD]                     ← the same hero      │
+│ Match of the week · 20:30 – 22:15 · 40 min left              │
+│ one line about it                                            │
+│ [☰ Sports 84] [♥ Favourites] [↺ Recently w.] [Channels] [🔍] │
+│ ┌ All      900 ┐            20:00   (20:24)         21:00    │
+│ │ News      40 │ (logo) North 1 HD │ Evening Report │ Cup    │
+│ │ Sports    84 │ (logo) North 2 HD ┃ Match of the week     ┃ │
+│ │ Kids      31 │ (logo) South 1    │ Old film               │ │
+│ └──────────────┘ Without a guide (31)  [North 3] [South 2] → │
 └──────────────────────────────────────────────────────────────┘
         ┃ = the one focus outline     (20:24) = the now-marker
 ```
 
-In Arabic time runs right to left, and each range is isolated so it always reads `20:00 – 20:30`.
+- **One frame, two views.** The hero, the pills and the hint bar are the same objects in both, so a switch moves none of them. The switch pill reads `TV guide` over the cards and `Channels` in the guide.
+- **The category list** (236 dp) is the picker's own list (`MonoCategoryRows`), always open. The timetable beside it has a fixed width.
+- **Every row has the same height** (44 dp, more only with a larger font). What is about the focused programme stands in the hero.
+- **A gap** in a channel's guide is a quiet empty cell without a sentence.
+- **Channels without a guide** are cards in one row after the last channel. If no channel has a guide, a line and `Add EPG` (or `Match guide`, when some guide is stored) stand over that row, and there is no timetable.
+- **The view is remembered** per profile in the settings store (`live_page_view`), channels at first. "Go to channel", "start on TV Guide" and "Go to day" count for that visit alone and are not saved.
 
-- **Now-marker:** a small time pill in the ruler, and a thin line drawn **behind** the cells, so it shows only in the gaps between rows and never crosses text. The passed part of the running cell is slightly tinted.
-- **Mixed direction:** today a title and a time range are joined into one string. They become separate text elements, so a Latin title can no longer reorder the time.
+In Arabic the list is at the right and time runs right to left; each range is a text of its own.
+
+- **Now-marker:** a small time pill in the ruler that covers no other time, and a thin line drawn **behind** the cells, so it shows only in the gaps between rows and never crosses text. The passed part of the running cell is slightly tinted.
+- **Mixed direction:** a title and its time range are separate texts, so a Latin title cannot reorder the time.
 
 ---
 
@@ -212,7 +222,7 @@ They are never merged. **Layout:** the name starts at the start side of the inte
 | "North News" on the channel North News | hidden |
 | "No information", 1 h | hidden |
 
-- In the timetable, a programme failing 2 or 3 is a gap; a channel with no good programme left counts as "without a guide".
+- In the timetable, a programme failing 2 or 3 is a gap; a channel with no good programme left counts as "without a guide". Decided from ids and guide keys (`LiveGuideGrouping`), when the list is opened; a channel does not change sides while the user walks. A provider's own short guide is not asked for this: it would take one request per channel.
 - **Record now** takes its end time from the running programme. With an implausible one it uses the existing no-guide length instead of recording for 19 hours (approved).
 - **Durations:** 60 minutes and more use the existing strings `home_duration_hours_minutes`, `home_duration_hours` and `home_time_left`, already translated into all 27 other languages (British English falls back to English).
 - **Age:** `ageTierOf` in the timetable, the day sheet and the programme details. Unknown codes show no badge.
@@ -307,11 +317,13 @@ One mark only: the 2 dp accent outline, with the card's small lift. No white blo
 | Category picker | open; a locked one asks the PIN | the next row; nothing opens or loads | – | category panel | – | close, back to its pill |
 | Home card (stage 4) | play | rows | card; Start on the first: first pill | channel panel | next / previous row | first pill |
 | Grid card | play | next row, over headings; Up on row 1: the nearest pill | card; Start on the first: category pill | channel panel | page of rows | category pill |
-| Timetable cell | now: play; past with archive: replay; future: panel (remind, record) | channel | programme | channel and programme panel | page | the card grid, same channel |
-| Timetable, "without a guide" row | play | Up: last channel | card | channel panel | – | the card grid, same channel |
+| Guide: category list | open; a locked one asks the PIN | the next row; Up on the first: the nearest pill | End: the row used last | category panel | – | category pill |
+| Guide: timetable cell | now or a gap: play; past with archive: catch-up; future: panel (remind, record) | channel; Up on the first: the nearest pill | programme; Start on now or earlier: the category list | channel and programme panel | page of rows | another time: now; then the category pill |
+| Guide: "without a guide" row | play | Up: last channel | card; Start on the first: the category list | channel panel | page of rows | category pill |
 | Side panel | row | rows | – | – | – | close, or the parent panel |
 
-- Walking through the picker changes nothing: page, hero and preview stay as they are until OK.
+- **In the guide** the category pill leads into the list instead of opening the picker. Down from the pills at the start side goes to the list too, from `Channels` and `Search` to the timetable. Back never switches the view; only the pill does.
+- Walking through the picker or the list changes nothing: page, hero and preview stay as they are until OK.
 - If the user turned on the existing "Preview on OK" setting (off by default), the first OK previews and the second plays.
 - Up/Down in the grid is computed by `LiveGridSteps`, not by the focus search, so a heading or a short last row never swallows a press.
 
@@ -327,7 +339,7 @@ One mark only: the 2 dp accent outline, with the card's small lift. No white blo
 | Preview cannot play | the channel's logo and, in the hero, one short line saying why (never a URL or a playlist name) | unchanged | focusing the channel again tries again; OK tries to play as always |
 | No playlist | `Add a playlist` | that button | OK: settings; Back: tabs |
 | Preview off, or connection in use | logo on the page colour, one line saying why | unchanged | unchanged |
-| Guide off or missing | page complete; the timetable shows `Add EPG` or `Match guide` | that button | Back: same channel |
+| Guide off or missing | page complete; the timetable shows `Add EPG` or `Match guide` | the first channel's card; Up: that button | Back: category pill |
 
 ### Where Live opens
 
@@ -335,14 +347,14 @@ The first time Live opens after an app start it shows **Home**. Later in the sam
 
 The setting is stored only when the user changes it, so an explicit "on" can be told apart from the old default. One exception: a restored backup may have written the value; this is checked in stage 3.
 
-### Start and Back in detail (`LiveSteps`, the timetable)
+### Start and Back in detail (the guide)
 
-Until stage 6 the old guide has its own category list, meant here by "list".
+Decisions only, in `TimetableSteps`, `LiveSteps` and `categoryMove`, all with tests.
 
 - **Start** on the current or an earlier programme goes to the category list; from a later one it steps back to the current one first. The programme under the cursor decides, not the distance to the clock, so it also works when a programme ended while the user waited. Until the user moves it, the time cursor runs with the clock.
-- **Back:** another time → now; grid → category list, on the chosen category; list → tabs.
-- **Focus into the list** scrolls the chosen category into view, waits until its row is placed, then asks. If the row does not take focus, the search field above the list does.
-- **Focus into the grid** (cards and guide) waits while the rows load. An empty category leaves it where it was: on the pill, or in the guide's list.
+- **Back:** another time → now; timetable or list → category pill → tabs.
+- **Focus into the list** scrolls the category on show to the middle first, then asks.
+- **Focus into the cards or the timetable** waits while they are read. An empty category leaves it where it was: on the pill, or in the guide's list.
 
 ### Focus memory
 
@@ -430,9 +442,9 @@ The mobile app's copies of the check stay; it can move to the gate in its own ta
 | Name cleaning | Off the main thread while mapping a page; cached |
 | Headings | One filtered query per sync, kept as an id set |
 | Hundreds of categories | One query for the list, one for all counts; labels computed once per change |
-| Timetable | One batch read for the visible rows (`GuideReader.slice`) instead of one per row. The provider's short guide only for the focused row |
+| Timetable | One batch read for the visible rows (`GuideReader.slice`) once scrolling rests, only for rows not read yet. The provider's short guide only for the focused row after its rest. Nothing is read while the cards are on show |
 | Timetable: the "without a guide" row | Can hold thousands of channels: a lazy row over the id list, reading channels in pages as they scroll in |
-| Timetable: who has a guide | One light query per category, ids and guide keys only, in blocks of 400 |
+| Timetable: who has a guide | Per list its ids and guide keys, then one light query for every 400 keys |
 | Start-up | Today the old guide is preloaded 1.2 s after start, for up to thousands of channels. The new page does not need it, so it is skipped with the new UI |
 | Logos | Decoded at the drawn size (96 x 52 dp), no crossfade while scrolling |
 | Focus moves | Only the two cards involved redraw; preview, hero and list do not |
@@ -467,7 +479,7 @@ Each stage builds, installs and leaves a usable app. Per stage: the related unit
 | 3 | **New page** (read "Stage 3: carried over from the baseline" below first): hero, list, card grid, headings, all states, focus memory, gaps 8 and 9. `TV guide` opens the current grid for now; the current menu still works | grid steps with headings and short rows, focus memory, preview policy, a failed preview (line shown, tried again on focus, no URL or playlist name in it), label and count logic, query count | walk a big category, player and back, tabs and back, PIN, Arabic and English, no playlist guide. No timing runs |
 | 4 | **Home and search**: Home is the first pill, before the category pill | row building, watched categories, locked and empty rows, search with renames | Home rows, `See all` and back, search both kinds |
 | 5 | **Panels**: channel and category, gaps 1–4 and 11, Multiview toast | which actions show when, reorder steps, tile limit | hold OK everywhere, reorder, move, restore, external player |
-| 6 | **Timetable and day sheet** under the same pill row and picker (the old guide's own list goes with it), gaps 5–7 and 10, cancel recording, age badges | cell placement in both directions, cursor steps (existing tests), day range, recording action by state, player choice | timetable in Arabic, now-marker, old catch-up, match and review, cancel a recording |
+| 6 | **Part 1 (built): the new guide page**, sections 2 and 4. **Part 2:** the day sheet, gaps 5–7 and 10 (auto-match with review, older catch-up, player choice), cancel recording, age badges | cell placement in both directions, cursor steps (existing tests), day range, recording action by state, player choice | timetable in Arabic, now-marker, old catch-up, match and review, cancel a recording |
 | 7 | **"Use the provider's guide"** and the **real picture quality of a channel** (3.6) | feed ownership, shared feeds, every reader; migration test with the test APK and `am instrument`; the list in 3.6 | switch off and on, one of two playlists; play a channel whose name promises too much, then look at its badge and at Sources; refresh the playlist and look again |
 | 8 | **Clean-up**: delete the replaced files, unused strings, spec, `old-ui-removal.md`, ROADMAP note. No measurement here: it follows once, after all page rewrites | everything once, plus lint and the release build | a full round of the page, by hand |
 
@@ -522,7 +534,6 @@ The page, the pills, the cards, the picker and the focus rules are in `prime-ux-
 > - **Home (stage 4):** the first pill; rows for Favourites, Recently watched and up to 4 categories really watched. Empty rows are not drawn. The first visit after an app start shows Home.
 > - **Names (stage 8):** cleaned when shown, never in storage; a user rename is shown exactly as typed.
 > - **Keys (stage 5):** hold OK or Menu opens a short `MonoSidePanel`: Watch, favourite, Record, Add to Multiview, More options.
-> - **Timetable (stage 6):** its own view behind `TV guide`, under the same pill row: one focus outline, the now-marker in the ruler and behind the cells, right-to-left time in Arabic with isolated time ranges, channels without a guide in one compact row at the end. Back returns to the same channel.
 
 §3's "Not migrated yet" note then no longer names the Live menus.
 
@@ -572,6 +583,15 @@ After the first TV test the owner changed the page: section 2 and the table in s
 - **All channels** still shows a heading that has a category's name: there it tells the parts of a long list apart.
 - `LivePageEffects` opens a picked category only once the panel is closed, so the panel's window cannot take focus back from the cards.
 - The full-screen failure message has its new look (spec, player section). Its reasons, buttons and keys did not change.
+
+### Stage 6, part 1 as built (2026-12-22; the owner's TV test is open)
+
+- **Headings are left out of the guide**, so every row has the same height; their places still count, so the switch finds the same channel among the cards.
+- **`Match guide`** opens the existing match window for the channel used last in that list, else its first. Auto-match with review is part 2.
+- **"Go to day"** also reaches days before the two hours the timetable reads: the window grows to that day.
+- **A favourite** has no heart in the timetable's channel cell (logo, name, badge only).
+- **A guide that arrives while the user walks** fills the rows at once; which group a channel is in is asked again when the list is opened the next time. Only a list without any guide is split again at once.
+- No database change: `LiveRowDao` only reads.
 
 ### Measured on the Fire TV (2026-12-22)
 
@@ -647,6 +667,9 @@ The alternative without a migration is a list of playlist ids in the app setting
 | 18 | Live has one row of pills and the shared category picker instead of a list at the start side; the hero has no buttons |
 | 19 | Only OK opens a category; moving never opens or loads one |
 | 20 | Home is the first pill (stage 4); the timetable uses the same pill row (stage 6) |
+| 21 | The guide is a second view of the page with the same hero and pills, an always open category list and rows of one height; the pill `Channels` leads back |
+| 22 | The chosen view is saved per profile, channels at first; an explicit opening wins without changing it |
+| 23 | Back in the guide goes to now, then to the category pill, then to the tabs; it never switches the view |
 
 ## 10. Baseline (before stage 3)
 
