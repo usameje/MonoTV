@@ -102,12 +102,13 @@ private fun cleaned(text: String, shows: List<String>): String? =
 /**
  * The card at the end of an episode, as on Prime Video: over a soft dark gradient, in the bottom end corner, the
  * next episode's picture and names, then the button that plays it, counting down, and the one that stays. No
- * panel, no blur. [seconds] is read by the button alone, so the countdown redraws nothing else.
+ * panel, no blur. [seconds] is read by the button alone, so the countdown redraws nothing else; null (auto-play
+ * next is off) is no countdown: the button says "Next episode" and waits for a press.
  */
 @Composable
 internal fun MonoNextEpisodeCard(
     next: NextEpisodeContent,
-    seconds: () -> Int,
+    seconds: (() -> Int)?,
     playFocus: FocusRequester,
     onPlayNow: () -> Unit,
     onStay: () -> Unit,
@@ -119,7 +120,8 @@ internal fun MonoNextEpisodeCard(
 ) = NextEpisodeCorner(bottom, modifier) {
     NextEpisodeInfo(next)
     Row(horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.md)) {
-        NextUpButton(seconds, onPlayNow, Modifier.focusRequester(playFocus))
+        val main = Modifier.focusRequester(playFocus)
+        if (seconds != null) CountingButton(seconds, onPlayNow, main) else NextButton(stringResource(R.string.content_action_next_episode), onPlayNow, main)
         PillButton(stringResource(if (atCredits) R.string.player_watch_credits else R.string.common_cancel), onStay, translucent = true)
     }
 }
@@ -193,11 +195,16 @@ private fun NextEpisodePicture(pictures: List<String>) {
 
 /** Plays the next episode at once; its label counts down. The only reader of [seconds], once per whole second. */
 @Composable
-private fun NextUpButton(seconds: () -> Int, onClick: () -> Unit, modifier: Modifier) {
+private fun CountingButton(seconds: () -> Int, onClick: () -> Unit, modifier: Modifier) {
     val latest by rememberUpdatedState(seconds)
     val left by remember { derivedStateOf { latest() } }
+    NextButton(stringResource(R.string.player_next_up_in, left).westernDigits(), onClick, modifier)
+}
+
+@Composable
+private fun NextButton(text: String, onClick: () -> Unit, modifier: Modifier) {
     PillButton(
-        text = stringResource(R.string.player_next_up_in, left).westernDigits(),
+        text = text,
         onClick = onClick,
         modifier = modifier,
         primary = true,

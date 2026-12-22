@@ -31,6 +31,10 @@ class NextEpisodeContentTest {
         for (raw in listOf("Lost S01E03", "EN - Lost - S01E03", "Lost", "S01E03", "", null)) assertTitle(null, raw)
     }
 
+    @Test fun anEpisodeWithNoTitle_hasTheShowAndTheCode() {
+        for (raw in listOf(null, "", "  ")) assertEquals(NextEpisodeContent("Lost", code, null), content(raw))
+    }
+
     @Test fun withoutAShow_theTitleIsTheHeading() {
         assertEquals(NextEpisodeContent("Tabula Rasa", code, null), content("Tabula Rasa", show = null))
         assertEquals(NextEpisodeContent("Clip", null, null), content("Clip", show = null, season = null, number = null))

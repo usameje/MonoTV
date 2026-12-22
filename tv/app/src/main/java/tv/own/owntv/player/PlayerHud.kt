@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -273,7 +274,6 @@ fun PlayerHud(
     val multipleChannels = stringResource(R.string.player_multiple_channels)
     val tuneFailed = stringResource(R.string.player_tune_failed)
 
-    val nextUpTitle by player.nextUpTitle.collectAsStateWithLifecycle()
     val nextUp by player.nextUp.collectAsStateWithLifecycle()
     // The sleep timer's "End of episode" stops there, so there is no next to count down to.
     val stopsAtItemEnd by player.stopsAtItemEnd.collectAsStateWithLifecycle()
@@ -291,22 +291,30 @@ fun PlayerHud(
     val skip = org.koin.compose.koinInject<tv.own.owntv.player.SkipSegmentController>()
     val activeSkip by skip.active.collectAsStateWithLifecycle()
     val upNext by skip.upNext.collectAsStateWithLifecycle()
+    val autoPlayNext by skip.autoPlayNext.collectAsStateWithLifecycle()
     val skipButtonShow by skip.buttonShow.collectAsStateWithLifecycle()
     val skipFocus = remember { FocusRequester() }
 
     // Next-episode countdown card (VOD queues only): appears at core's card time — 30 s before the
     // end of the file, or at the start of the end credits when they are known — counts down to the
     // advance, and offers Play now / Cancel. Skipping the end credits automatically shows a short
-    // notice instead, which any key turns into watching the credits.
+    // notice instead, which any key turns into watching the credits. With auto-play next off there is no
+    // countdown: the card waits for a press.
     var autoNextDismissed by remember { mutableStateOf(false) }
-    // Re-arm when the queued next episode changes (i.e. after an advance to a new item).
-    LaunchedEffect(nextUpTitle, nav.hasNext) { autoNextDismissed = false }
     // Derived, so the root recomposes when the card appears or goes, not on every position tick.
     val msToAdvance: () -> Long = { if (!isLive && duration > 0L) upNext.advanceAtMs - position.value else Long.MAX_VALUE }
-    val nextCardDue by remember(isLive, duration, upNext) {
-        derivedStateOf { !isLive && duration > 0L && position.value >= upNext.cardAtMs && msToAdvance() >= 0L }
+    val nextCardDue by remember(isLive, duration, upNext, autoPlayNext) {
+        derivedStateOf { !isLive && nextCardDue(position.value, duration, upNext, autoPlayNext) }
     }
-    val nextDue = !isLive && error == null && nav.hasNext && nextUpTitle != null && !stopsAtItemEnd &&
+    // Re-arm when the queued next episode changes (i.e. after an advance to a new item), once the playhead has
+    // left the old one's end: a link that takes a moment to resolve must not bring the card back meanwhile.
+    val cardDueNow by rememberUpdatedState(nextCardDue)
+    LaunchedEffect(nextUp, nav.hasNext) {
+        snapshotFlow { cardDueNow }.first { !it }
+        autoNextDismissed = false
+    }
+    // An episode the playlist gives no title has the card too, with its show and code.
+    val nextDue = !isLive && error == null && nav.hasNext && nextUp != null && !stopsAtItemEnd &&
         nextCardDue && !autoNextDismissed
     val showNextCard = nextDue && !upNext.notice
     val showNextNotice = nextDue && upNext.notice
@@ -856,7 +864,7 @@ fun PlayerHud(
             BackHandler(enabled = dialog == HudDialog.NONE && !inert) { autoNextDismissed = true; player.cancelAutoNext() }
             MonoNextEpisodeCard(
                 next = nextContent,
-                seconds = { ((msToAdvance() + 999L) / 1000L).toInt().coerceIn(0, 30) },
+                seconds = if (autoPlayNext) ({ ((msToAdvance() + 999L) / 1000L).toInt().coerceIn(0, 30) }) else null,
                 playFocus = nextFocus,
                 onPlayNow = { autoNextDismissed = true; player.next() },
                 onStay = { autoNextDismissed = true; player.cancelAutoNext() },
