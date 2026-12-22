@@ -41,11 +41,12 @@ internal object VodPerf {
         false
     }
 
-    /** The page is composed afresh: opened from the tab bar, or back from Details ([back]). */
-    fun pageEntered(series: Boolean, back: Boolean) {
+    /** The page is composed afresh: opened from the tab bar, or back from Details ([back]). Returns when. */
+    fun pageEntered(series: Boolean, back: Boolean): Long {
         pageAt = now()
         returning = back
         if (CoreBuildInfo.devTools) afterFrames(1) { page(series, "first_frame", 0) }
+        return pageAt
     }
 
     /** Something of the page arrived: [stage], with [count] titles. */
@@ -101,8 +102,9 @@ internal object VodPerf {
 
     /** The grid's list starts or ends a read of its database, the first page or a later one. */
     fun gridReads(running: Boolean, titles: Int) {
-        if (running) loadingAt = now()
-        else if (loadingAt > 0L) CorePerf.log { "vod_grid_read titles=$titles ms=${now() - loadingAt}" }
+        val from = loadingAt
+        loadingAt = if (running) now() else 0L
+        if (!running && from > 0L) CorePerf.log { "vod_grid_read titles=$titles ms=${now() - from}" }
     }
 
     fun tileKey(key: LiveKey): String = when (key) {

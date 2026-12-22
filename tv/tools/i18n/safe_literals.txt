@@ -1183,7 +1183,7 @@
 1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_details id=$id
 1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_focus row=$where index=$index id=$id ms=${now() - from} cards=$cards cardUs=${cardNs / 1_000}
 1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_grid key=${tileKey(key)} rows=$rows ms=${now() - gridAskedAt}
-1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_grid_read titles=$titles ms=${now() - loadingAt}
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_grid_read titles=$titles ms=${now() - from}
 1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_hub_build titles=${titles()} us=${ns / 1_000}
 1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_page series=$series stage=$stage count=$count ms=${now() - pageAt}
 1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_read kind=$kind rows=${it.size} ms=${SystemClock.elapsedRealtime() - from}

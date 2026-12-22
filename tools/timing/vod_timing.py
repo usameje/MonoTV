@@ -13,13 +13,17 @@ Start positions: open = app just started, focus on the For you tab ([--restart]:
 the app and starts it again first, only when the owner allowed it). run = the page open, focus on its tab
 (with [--restart] the script starts the app and opens the page itself, so that every run is equally cold).
 """
-import argparse, json, pathlib, statistics, subprocess, sys, time
+import argparse, base64, json, pathlib, statistics, struct, subprocess, sys, time
 
-from live_timing import PKG, SILENCE, Stop, Tv
+from live_timing import KEY, PKG, SILENCE, Stop, Tv
 
 TABS = {"movies": 2, "series": 3}  # presses from For you
-KINDS = ("vod_page", "vod_focus", "vod_return", "vod_hub_build", "vod_grid", "vod_read", "image_decode")
+KINDS = ("vod_page", "vod_focus", "vod_return", "vod_hub_build", "vod_grid", "vod_grid_read", "vod_details", "vod_read", "image_decode")
 CONTINUE = "hub_continue"
+
+
+class Wrong(Stop):
+    """Something is wrong with the app or the page: exit code 2, and no run may simply be repeated."""
 
 
 def last(tv, mark, kind):
@@ -33,6 +37,29 @@ def tap_for(tv, key, kind, what, seconds=4):
     tv.expect(mark, kind, seconds, what)
     time.sleep(0.7)
     return last(tv, mark, kind)
+
+
+def burst(tv, keys):
+    """Several presses written in one go, so that no tab passed on the way rests long enough to open."""
+    long = "q" if tv.sh("head -c5 /system/bin/sh | tail -c1 | od -An -tu1").stdout.strip() == "2" else "i"
+    events = b"".join(struct.pack(f"<{long}{long}HHi", 0, 0, *e) for k in keys for e in ((1, KEY[k], 1), (0, 0, 0), (1, KEY[k], 0), (0, 0, 0)))
+    tv.front()
+    if tv.sh(f"echo {base64.b64encode(events).decode()} | base64 -d > {tv.event}").returncode != 0:
+        raise Stop("the presses were not sent")
+
+
+def listen(tv):
+    """Follows the log, proven by a line of its own: now and then the listener starts and hears nothing."""
+    for _ in range(4):
+        tv.listen()
+        tv.sh("log -t OwnTVPerf 'listener ready=1'")
+        end = time.time() + 5
+        while time.time() < end:
+            if tv.since(0, "listener"):
+                return
+            time.sleep(0.2)
+        tv.close()
+    raise Stop("the log cannot be followed")
 
 
 def awake(tv):
@@ -49,7 +76,7 @@ def restart(tv):
     if started.returncode != 0 or "Error" in started.stdout + started.stderr:
         raise Stop("the app did not start")
     # For you decodes pictures; a profile or PIN screen, or a start that hangs, does not. No key before that.
-    tv.expect(mark, "image_decode", 40, "For you did not appear after the start")
+    tv.expect(mark, "image_decode", 75, "For you did not appear after the start")
     time.sleep(30)  # start-up work is over, focus is on For you
 
 
@@ -132,6 +159,21 @@ def check_hold(tv, mark):
         raise Stop("the held keys moved nothing")
 
 
+def no_crash(tv):
+    """A crash or a hang of the app during this run ends it. Only the kind is read, never a message."""
+    found = tv.sh(f"logcat -d -b events -v epoch -t '{tv.started}' -s am_crash am_anr | grep {PKG}").stdout
+    if found.strip():
+        raise Wrong("the app crashed or hung")
+
+
+def same_title(tv, mark):
+    """Back from Details must land on the title that was opened."""
+    opened, back = last(tv, mark, "vod_details"), last(tv, mark, "vod_return")
+    print(f"opened id {opened['id']}, back on id {back['id']} at {back['index']}: {'same title' if opened['id'] == back['id'] else 'WRONG TITLE'}", flush=True)
+    if opened["id"] != back["id"]:
+        raise Wrong("Back from Details landed on another title")
+
+
 def no_check(tv, mark):
     return None
 
@@ -141,26 +183,33 @@ def hub_hold(tv, end):
     tv.hold("UP", 8)
 
 
+def hub_hold_short(tv, end):
+    tv.hold("DOWN", 6)
+    tv.hold("UP", 6)
+
+
 def row_move(tv, end):
     start = {"RIGHT": "LEFT", "LEFT": "RIGHT"}[end]
     tv.tap(*[end] * 10)
     tv.tap(*[start] * 5)
 
 
-def steps(page):
+def steps(short=False):
     """(name, how to get there, what is timed, how the log confirms it, how to get back)"""
+    # Short: only to see that every step works. The grid is held as long, so that its first titles leave memory.
     category = lambda key: key not in ("all_categories", "all", "other", "favorites")
     return [
-        ("hub hold", lambda tv, e: into_rows(tv), hub_hold, check_hold, lambda tv, e: hub_top(tv)),
+        ("hub hold", lambda tv, e: into_rows(tv), hub_hold_short if short else hub_hold, check_hold, lambda tv, e: hub_top(tv)),
         ("hub presses", lambda tv, e: to_poster(tv), lambda tv, e: tv.tap(*["DOWN"] * 8, gap=1), no_check, lambda tv, e: to_tab(tv)),
         ("hub row", lambda tv, e: to_poster(tv), row_move, check_moves(12), None),
-        ("hub details", None, lambda tv, e: open_details(tv, 3), no_check, lambda tv, e: to_tab(tv)),
+        ("hub details", None, lambda tv, e: open_details(tv, 1 if short else 3), no_check, lambda tv, e: to_tab(tv)),
         ("open all", lambda tv, e: to_chip(tv, e, lambda k: k == "all"), open_chip, no_check, None),
         # Near the top: far down the list a card may not take focus again after Details.
-        ("grid details", lambda tv, e: into_grid(tv), lambda tv, e: open_details(tv, 3), no_check, None),
+        ("grid details", lambda tv, e: into_grid(tv), lambda tv, e: open_details(tv, 1 if short else 3), no_check, None),
         ("grid presses", None, lambda tv, e: tv.tap(*["DOWN"] * 10 + [e] * 3, gap=0.7), check_moves(10), None),
-        ("grid hold", None, grid_hold, check_hold, leave_grid),
-        ("open category", lambda tv, e: to_chip(tv, e, category), open_chip, no_check, leave_grid),
+        ("grid hold", None, grid_hold, check_hold, None),
+        ("grid details far down", lambda tv, e: into_grid(tv), lambda tv, e: open_details(tv, 1), same_title, leave_grid),
+        ("open category", lambda tv, e: to_chip(tv, e, category), open_chip, no_check, leave_from_top),
     ]
 
 
@@ -201,8 +250,23 @@ def grid_hold(tv, end):
     tv.hold("UP", 10)
 
 
+def leave_from_top(tv, end):
+    """A newly chosen category starts at its first row, however far down the last one was left."""
+    mark = tv.mark()
+    into_grid(tv)
+    index = int(last(tv, mark, "vod_focus")["index"])
+    print(f"the category starts at place {index}", flush=True)
+    if index >= 12:
+        raise Wrong("the category did not start at its first titles")
+    out_of_grid(tv)
+
+
 def leave_grid(tv, end):
     into_grid(tv)
+    out_of_grid(tv)
+
+
+def out_of_grid(tv):
     tap_for(tv, "BACK", "vod_tile", "Back did not return to the category's chip", 6)
     to_tab(tv)
 
@@ -230,7 +294,8 @@ def measure(args, jobs, prepare=None):
     try:
         awake(tv)
         tv.find_keyboard()
-        tv.listen()
+        tv.started = tv.sh("date '+%m-%d %H:%M:%S.000'").stdout.strip()
+        listen(tv)
         if prepare:
             prepare(tv)
         tv.front()
@@ -240,6 +305,7 @@ def measure(args, jobs, prepare=None):
                 before(tv, end)
                 time.sleep(2)
             done[label] = timed(tv, act, end, check)
+            no_crash(tv)
             (out / f"{name}.json").write_text(json.dumps(done, indent=1))
             print(f"{label}: ok  {done[label]['frames']}  " + " ".join(f"{k}={len(v)}" for k, v in done[label]["log"].items() if v), flush=True)
             if after:
@@ -249,17 +315,20 @@ def measure(args, jobs, prepare=None):
         return 0
     except (Stop, subprocess.TimeoutExpired) as e:
         print(f"STOPPED: {e}. No more keys are sent.")
-        return 1
+        return 2 if isinstance(e, Wrong) else 1
     finally:
         tv.close()
 
 
 def open_page(tv, end, page):
     mark = tv.mark()
-    tv.tap(*[end] * TABS[page], gap=0.05)
-    tv.expect(mark, "vod_page", 10, "the page did not open: a profile or PIN screen, or the focus was not on For you")
+    burst(tv, [end] * TABS[page])
+    try:
+        tv.expect(mark, "vod_page", 10, "")
+    except Stop:
+        raise Wrong("the page did not open: another page, a profile or a PIN screen, or the focus was not on For you")
     if any(l["series"] != str(page == "series").lower() for l in tv.since(mark, "vod_page")):
-        raise Stop("another page opened: the focus was not on For you")
+        raise Wrong("another page opened: the focus was not on For you")
     time.sleep(12)
 
 
@@ -268,7 +337,7 @@ def start(args):
     opening = lambda tv, end: open_page(tv, end, args.page)
     if args.command == "open":
         return measure(args, [("first opening", None, opening, no_check, None)], prepare)
-    jobs = steps(args.page)
+    jobs = steps(args.short)
     if args.restart:
         label, before, act, check, after = jobs[0]
         jobs[0] = (label, lambda tv, end: (opening(tv, end), before(tv, end)), act, check, after)
@@ -283,7 +352,7 @@ def values(step):
              **{f"p{n} ms": f[f"p{n}"] for n in (50, 90, 95, 99)}}
 
     def times(kind, field, label, scale=1):
-        got = [int(l[field]) / scale for l in log[kind]]
+        got = [int(l[field]) / scale for l in log.get(kind, [])]
         if got:
             found[f"{label}, median"] = round(statistics.median(got), 1)
             found[f"{label}, highest"] = round(max(got), 1)
@@ -296,6 +365,7 @@ def values(step):
     times("vod_hub_build", "titles", "titles per hub build")
     times("vod_return", "ms", "back to card ms")
     times("vod_grid", "ms", "category to titles ms")
+    times("vod_grid_read", "ms", "grid page read ms")
     times("vod_read", "ms", "database read ms")
     times("image_decode", "ms", "picture decode ms")
     if log["vod_hub_build"]:
@@ -348,6 +418,7 @@ def main():
         r.add_argument("--run", type=int, required=True)
         r.add_argument("--out", required=True)
         r.add_argument("--restart", action="store_true")
+        r.add_argument("--short", action="store_true")
     r = sub.add_parser("report")
     r.add_argument("--out", required=True)
     r.add_argument("--against")
