@@ -96,6 +96,8 @@ android {
         // JVM unit tests hit android.util.Log / SystemClock in the code under test (StalkerAuthManager
         // etc.); return defaults (no-op log, 0 clock) instead of "not mocked" crashes.
         unitTests.isReturnDefaultValues = true
+        // The tests that draw (Robolectric) need the merged manifest and resources, as in ui-shared.
+        unitTests.isIncludeAndroidResources = true
     }
 
     buildTypes {
@@ -382,6 +384,9 @@ dependencies {
     // every JSONObject call into a silent null/0. Backup/restore is all JSON, so the unit tests need
     // the real implementation to mean anything.
     testImplementation(libs.org.json)
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 }
