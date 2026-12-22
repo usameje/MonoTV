@@ -371,7 +371,7 @@ internal fun SourcesDialog(sources: HudSources, onDismiss: () -> Unit) {
             tv.own.owntv.ui.stage.StagePopupOption(
                 title = names.of(v.channel).name,
                 subtitle = listOfNotNull(v.categoryName?.let { LiveNames.read(it).name }, v.playlistName).filter { it.isNotBlank() }.distinct().joinToString(separator).ifEmpty { null },
-                value = LiveNames.read(v.channel.matchName).tags.joinToString(" ").ifEmpty { null },
+                value = LiveNames.read(v.channel.matchName).tags.joinToString(" ").ifEmpty { names.of(v.channel).quality },
                 chosen = playing,
                 modifier = if (index == focusIndex) Modifier.focusRequester(focus) else Modifier,
                 leading = { f -> tv.own.owntv.ui.stage.StagePopupRadio(playing, f) },

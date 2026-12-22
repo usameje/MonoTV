@@ -118,6 +118,7 @@ class ChannelVersions(
         val categories = categoryDao.observe(ids, MediaType.LIVE).first()
         val hiddenCats = AdultCategoryClassifier.hiddenCategoryIds(categories, cust.hiddenCategories, isKids)
         val categoryNames = categories.associate { it.id to it.name }
+        val categoryRanks = ChannelQuality.ofCategories(categories)
         val playlistNames = sources.sources.associate { it.id to it.name }
         fun visible(ch: ChannelEntity) =
             CustomizeKeys.channel(ch) !in cust.hiddenItems && (ch.categoryId == null || ch.categoryId !in hiddenCats)
@@ -140,7 +141,7 @@ class ChannelVersions(
                     channel = ch,
                     name = ProviderTags.parse(shown).name,
                     tags = parsed.tags - "8K",
-                    qualityRank = ChannelFacets.of(ch.matchName).qualityRank,
+                    qualityRank = ChannelQuality.rank(ch, categoryRanks),
                     categoryName = ch.categoryId?.let { categoryNames[it] }?.let { ProviderTags.parse(it).name },
                     playlistName = playlistNames[ch.sourceId],
                 )

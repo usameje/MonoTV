@@ -16,21 +16,20 @@ data class ChannelDisplayName(val name: String, val quality: String?) {
         fun of(name: String, providerName: String = name): ChannelDisplayName =
             ChannelDisplayName(LiveNames.read(name).name, qualityOf(providerName))
 
-        fun qualityOf(providerName: String): String? = when (LiveNames.read(providerName).qualityRank) {
-            4 -> "4K"
-            3 -> "FHD"
-            2 -> "HD"
-            else -> null
-        }
+        fun qualityOf(providerName: String): String? = ChannelQuality.badge(LiveNames.read(providerName).qualityRank)
     }
 }
 
-/** How every screen of a profile names its channels: a name the user typed exactly as typed, any other cleaned. */
-class ChannelNames(private val renamed: Map<String, String> = emptyMap()) {
+/**
+ * How every screen of a profile names its channels: a name the user typed exactly as typed, any other cleaned.
+ * [categoryRanks] is what each provider category's name says about quality ([ChannelQuality]).
+ */
+class ChannelNames(private val renamed: Map<String, String> = emptyMap(), private val categoryRanks: Map<Long, Int> = emptyMap()) {
 
-    fun of(channel: ChannelEntity): ChannelDisplayName =
-        renamed[CustomizeKeys.channel(channel)]?.let { ChannelDisplayName(it, ChannelDisplayName.qualityOf(channel.matchName)) }
-            ?: ChannelDisplayName.of(channel.name, channel.matchName)
+    fun of(channel: ChannelEntity): ChannelDisplayName = ChannelDisplayName(
+        name = renamed[CustomizeKeys.channel(channel)] ?: LiveNames.read(channel.name).name,
+        quality = ChannelQuality.badge(ChannelQuality.rank(channel, categoryRanks)),
+    )
 }
 
 /** [channel] under the name the user gave it, still knowing the provider's; itself when there is none. */
