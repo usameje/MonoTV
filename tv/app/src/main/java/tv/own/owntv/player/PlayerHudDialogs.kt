@@ -351,8 +351,8 @@ internal fun ZoomDialog(current: ZoomMode, onSelect: (ZoomMode) -> Unit, onDismi
 /** Auto (Settings → Maximum video quality), then every height this stream offers, highest first. */
 /**
  * "Sources": the playing channel and its other versions, best picture first, the one on screen ringed.
- * Each row names the version, then its category and playlist, with the provider's quality marks at the
- * end. Opens once the list is read (a quick indexed lookup, then cached for the channel).
+ * Each row names the version, then its category and playlist, with the provider's own quality words as
+ * plain text and the measured quality as a badge at the end. Opens once the list is read (a quick indexed lookup, then cached for the channel).
  */
 @Composable
 internal fun SourcesDialog(sources: HudSources, onDismiss: () -> Unit) {
@@ -371,10 +371,11 @@ internal fun SourcesDialog(sources: HudSources, onDismiss: () -> Unit) {
             tv.own.owntv.ui.stage.StagePopupOption(
                 title = names.of(v.channel).name,
                 subtitle = listOfNotNull(v.categoryName?.let { LiveNames.read(it).name }, v.playlistName).filter { it.isNotBlank() }.distinct().joinToString(separator).ifEmpty { null },
-                value = LiveNames.read(v.channel.matchName).tags.joinToString(" ").ifEmpty { names.of(v.channel).quality },
+                value = LiveNames.read(v.channel.matchName).tags.joinToString(" ").ifEmpty { null },
                 chosen = playing,
                 modifier = if (index == focusIndex) Modifier.focusRequester(focus) else Modifier,
                 leading = { f -> tv.own.owntv.ui.stage.StagePopupRadio(playing, f) },
+                trailing = v.measured?.let { badge -> { tv.own.owntv.ui.stage.StageTag(badge) } },
                 onClick = { onDismiss(); if (!playing) sources.onPick(v.channel) },
             )
         }

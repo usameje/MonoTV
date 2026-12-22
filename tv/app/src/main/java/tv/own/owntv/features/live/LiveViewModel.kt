@@ -115,7 +115,6 @@ import tv.own.owntv.core.live.CategoryNameSource
 import tv.own.owntv.core.live.ChannelHeading
 import tv.own.owntv.core.live.ChannelHeadingIndex
 import tv.own.owntv.core.live.ChannelNames
-import tv.own.owntv.core.live.ChannelQuality
 import tv.own.owntv.core.live.GuidePlausibility
 import tv.own.owntv.core.live.believable
 import tv.own.owntv.core.live.renamed
@@ -626,12 +625,8 @@ class LiveViewModel(
     private val custom: StateFlow<SectionCustomizations> = customOnceRead.filterNotNull()
         .stateIn(viewModelScope, SharingStarted.Eagerly, SectionCustomizations())
 
-    /** The quality each provider category's own name promises, read once per category. */
-    private val categoryQuality: Flow<Map<Long, Int>> = ctx.flatMapLatest { categoryDao.observe(it.sourceIds, MediaType.LIVE) }
-        .map(ChannelQuality::ofCategories).distinctUntilChanged().flowOn(Dispatchers.Default)
-
     /** What the screens call this profile's channels. */
-    val channelNames: StateFlow<ChannelNames> = combine(custom.map { it.itemNames }.distinctUntilChanged(), categoryQuality, ::ChannelNames)
+    val channelNames: StateFlow<ChannelNames> = custom.map { it.itemNames }.distinctUntilChanged().map(::ChannelNames)
         .stateIn(viewModelScope, SharingStarted.Eagerly, ChannelNames())
 
     /** The playlists' divider rows, by channel id: titles in a list, never a channel to focus, play, count or zap to. */

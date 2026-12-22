@@ -50,10 +50,12 @@ import tv.own.owntv.core.content.SearchKind
 import tv.own.owntv.core.content.SearchResults
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.displayLogoUrl
+import tv.own.owntv.core.live.ChannelQuality
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.ui.stage.PlaylistMark
 import tv.own.owntv.mobile.R
 import tv.own.owntv.mobile.ui.components.ChannelLogoImage
+import tv.own.owntv.mobile.ui.components.MeasuredQualityTag
 import tv.own.owntv.mobile.ui.components.MobileIcons
 import tv.own.owntv.mobile.ui.screens.home.formatRating
 import tv.own.owntv.mobile.ui.screens.home.groupedCountText
@@ -284,7 +286,8 @@ private fun ChannelResult(channel: ChannelEntity, category: String?, now: String
             if (line.isNotEmpty()) Text(line, style = stageText(12f, 500), color = palette.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            name.tags.forEach { StageTag(it) }
+            ChannelQuality.withoutQuality(name.tags).forEach { StageTag(it) }
+            MeasuredQualityTag(channel)
             mark?.let { StagePlaylistMark(it) }
         }
     }

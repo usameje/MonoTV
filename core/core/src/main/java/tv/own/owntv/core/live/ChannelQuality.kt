@@ -3,25 +3,41 @@ package tv.own.owntv.core.live
 import tv.own.owntv.core.database.entity.CategoryEntity
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.matchName
+import tv.own.owntv.core.home.mono.VideoContentKey
+import tv.own.owntv.core.home.mono.VideoResolutionEntity
+import tv.own.owntv.core.home.mono.VideoResolutionRules
+import tv.own.owntv.core.home.mono.VideoResolutionStore
+import tv.own.owntv.core.player.enginePinKey
 
 /**
- * A channel's picture quality: what its own name says, else what its provider category's name says ("Sports
- * HD"), wherever the channel is listed. One rank for the badge and for the order of the Sources list.
+ * A channel's picture quality. The badge shows only what was really measured ([VideoResolutionStore]); a name
+ * often promises more than is sent. The Sources list needs an order also before that, so there the channel's own
+ * name counts next, then its provider category's ("Sports HD").
  */
 object ChannelQuality {
-    /** 0 unknown, 1 SD, 2 HD, 3 FHD, 4 4K. "SD" is an answer, so the category is not asked. */
-    fun rank(ownRank: Int, categoryRank: Int?): Int = if (ownRank > 0) ownRank else categoryRank ?: 0
+    /**
+     * For the order of the Sources list: 0 unknown, 1 SD, 2 HD, 3 FHD, 4 4K, 5 8K (measured only). "SD" is an
+     * answer, so what comes after it is not asked.
+     */
+    fun rank(storedRank: Int?, ownRank: Int, categoryRank: Int?): Int = storedRank ?: if (ownRank > 0) ownRank else categoryRank ?: 0
 
-    fun rank(channel: ChannelEntity, categoryRanks: Map<Long, Int>): Int =
-        rank(LiveNames.read(channel.matchName).qualityRank, channel.categoryId?.let(categoryRanks::get))
+    fun rank(channel: ChannelEntity, stored: VideoResolutionEntity?, categoryRanks: Map<Long, Int>): Int =
+        rank(VideoResolutionRules.storedRank(stored), LiveNames.read(channel.matchName).qualityRank, channel.categoryId?.let(categoryRanks::get))
 
-    /** The badge; null for SD and unknown. */
-    fun badge(rank: Int): String? = when (rank) {
-        4 -> "4K"
-        3 -> "FHD"
-        2 -> "HD"
+    /** The badge of a measured size; null for SD and while nothing was measured. */
+    fun badge(stored: VideoResolutionEntity?): String? = when (VideoResolutionRules.storedRank(stored)) {
+        VideoResolutionRules.RANK_8K -> "8K"
+        VideoResolutionRules.RANK_4K -> "4K"
+        VideoResolutionRules.RANK_FHD -> "FHD"
+        VideoResolutionRules.RANK_HD -> "HD"
         else -> null
     }
+
+    /** Where [channel]'s measured size is stored; null for a row without the provider's id. */
+    fun keyOf(channel: ChannelEntity): String? = enginePinKey(channel.sourceId, VideoContentKey.LIVE, channel.remoteId)
+
+    /** A name's [tags] without those that promise a picture quality ("HD", "4K", "1080P"); "RAW" and the like stay. */
+    fun withoutQuality(tags: List<String>): List<String> = tags.filter { it != "8K" && LiveNames.read(it).qualityRank == 0 }
 
     /** The rank of each of [categories] whose provider name promises one, by id. */
     fun ofCategories(categories: List<CategoryEntity>): Map<Long, Int> =

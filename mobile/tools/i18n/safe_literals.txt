@@ -907,13 +907,9 @@
 1	technical	app/src/main/java/tv/own/owntv/mobile/ui/screens/sports/SportsMatchScreen.kt	⚽ ${it.players.firstOrNull().orEmpty().substringAfterLast(' ')} ${it.minute}
 3	technical	app/src/main/java/tv/own/owntv/mobile/ui/screens/sports/SportsParts.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/mobile/ui/screens/sports/SportsParts.kt	${dateText(first, locale, "dMMM")} – ${dateText(last, locale, "dMMM")}
-1	technical	app/src/main/java/tv/own/owntv/mobile/ui/screens/sports/SportsParts.kt	4K
-1	technical	app/src/main/java/tv/own/owntv/mobile/ui/screens/sports/SportsParts.kt	8K
 1	technical	app/src/main/java/tv/own/owntv/mobile/ui/screens/sports/SportsParts.kt	EEE
 1	technical	app/src/main/java/tv/own/owntv/mobile/ui/screens/sports/SportsParts.kt	EEEd
 1	technical	app/src/main/java/tv/own/owntv/mobile/ui/screens/sports/SportsParts.kt	EEEdMMM
-1	technical	app/src/main/java/tv/own/owntv/mobile/ui/screens/sports/SportsParts.kt	FHD
-1	technical	app/src/main/java/tv/own/owntv/mobile/ui/screens/sports/SportsParts.kt	HD
 1	technical	app/src/main/java/tv/own/owntv/mobile/ui/screens/sports/SportsParts.kt	MMMMyyyy
 1	technical	app/src/main/java/tv/own/owntv/mobile/ui/screens/sports/SportsParts.kt	cricket/all
 2	technical	app/src/main/java/tv/own/owntv/mobile/ui/screens/sports/SportsParts.kt	dMMM

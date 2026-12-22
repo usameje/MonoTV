@@ -16,6 +16,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,6 +38,7 @@ import tv.own.owntv.core.files.AudioLyrics
 import tv.own.owntv.core.files.LocalFile
 import tv.own.owntv.core.files.LocalFileProgress
 import tv.own.owntv.core.files.LocalFileProgressStore
+import tv.own.owntv.core.home.mono.LivePicture
 import tv.own.owntv.core.jellyfin.JellyfinClient
 import tv.own.owntv.core.jellyfin.JellyfinMusicItem
 import tv.own.owntv.core.jellyfin.JellyfinPlayback
@@ -1804,6 +1806,24 @@ class OwnTVPlayer(
     /** Native video pixel size (w, h) — the surface view uses it for the Original (1:1) zoom mode. */
     private val _videoSize = MutableStateFlow<Pair<Int, Int>?>(null)
     val videoSize: StateFlow<Pair<Int, Int>?> = _videoSize.asStateFlow()
+
+    private val _livePicture = MutableStateFlow<LivePicture?>(null)
+    /** The live channel on mpv and the best picture it offers, for its quality badge; null for anything else. */
+    val livePicture: StateFlow<LivePicture?> = _livePicture.asStateFlow()
+
+    /** The picture really moves: not opening, loading, paused or failed. */
+    val livePlaying: Flow<Boolean> by lazy {
+        combine(_isPlaying, _playbackStarted, _buffering, _error) { playing, started, buffering, error ->
+            playing && started && !buffering && error == null
+        }
+    }
+
+    private fun updateLivePicture() {
+        val now = _livePicture.value ?: return
+        // Before this load's FILE_LOADED a size is still the old file's.
+        val offered = load.liveSizes.takeIf { load.fileLoaded && load.fileLoadedGeneration == loadGeneration }
+        _livePicture.value = now.copy(size = offered?.let { VideoQuality.bestSize(it.size, it, _videoSize.value) })
+    }
 
     /** Up-to-4 mini stream chips for the player top bar: aspect · resolution · fps · audio. */
     private val _streamChips = MutableStateFlow<List<String>>(emptyList())
@@ -3678,6 +3698,7 @@ class OwnTVPlayer(
         isLiveContent = isLive
         currentUrl = url
         currentContentKey = meta.contentKey
+        _livePicture.value = meta.contentKey?.takeIf { isLive && !TimeshiftServer.isLocal(url) }?.let { LivePicture(it) }
         LiveDiagnosticsLog.event(
             "mpv_load live=$isLive url=${HttpClient.redactUrl(url)} " +
                 "ua=${if (currentUserAgent.isNullOrBlank()) "default" else "custom"}",
@@ -4662,6 +4683,7 @@ class OwnTVPlayer(
         liveStallJob?.cancel()
         if (initialized) mpvAsync { stopWithStopClassification("stop") }
         currentUrl = null
+        _livePicture.value = null
         pendingUrl = null
         _isPlaying.value = false
         _buffering.value = false
@@ -5133,6 +5155,20 @@ class OwnTVPlayer(
             val id = m.getPropertyInt("track-list/$i/id") ?: return@mapNotNull null
             id to (m.getPropertyInt("track-list/$i/demux-h") ?: 0)
         }
+    }
+
+    /** See [OpenedFile.liveSizes]. Synchronous read. */
+    private fun queryLiveSizes(m: MpvCore): List<Pair<Int, Int>>? {
+        val fixed = VideoQuality.mpvFixedLength(
+            format = m.getPropertyString("file-format"),
+            fileSize = m.getPropertyString("file-size")?.toLongOrNull(),
+            seekable = m.getPropertyBoolean("seekable"),
+            partiallySeekable = m.getPropertyBoolean("partially-seekable"),
+        )
+        if (fixed) return null
+        return (0 until (m.getPropertyInt("track-list/count") ?: 0))
+            .filter { m.getPropertyString("track-list/$it/type") == "video" }
+            .map { (m.getPropertyInt("track-list/$it/demux-w") ?: 0) to (m.getPropertyInt("track-list/$it/demux-h") ?: 0) }
     }
 
     /** The `hls-bitrate` of each video track that has one (the HLS variant's BANDWIDTH). Synchronous read. */
@@ -5668,6 +5704,7 @@ class OwnTVPlayer(
         // Fit's shape is the display size's; Original (1:1) and frame-rate matching keep the stored size.
         _videoAspect.value = displayAspect(w, h, load.displayWidthPx, load.displayHeightPx)
         _videoSize.value = if (w > 0 && h > 0) w to h else null
+        updateLivePicture()
         updateStreamChips()
     }
 
@@ -5770,6 +5807,8 @@ class OwnTVPlayer(
         val width: Int?,
         /** Each video track's HLS variant bandwidth (`hls-bitrate`), by id; empty when not HLS. */
         val videoBitrates: Map<Int, Long>,
+        /** The size of each video track it offers, 0 where it does not say; null for a file of a fixed length. */
+        val liveSizes: List<Pair<Int, Int>>?,
     )
 
     private var endFileReason = -1
@@ -5845,6 +5884,7 @@ class OwnTVPlayer(
                     height = m?.getPropertyInt("height"),
                     width = m?.getPropertyInt("width"),
                     videoBitrates = m?.let { queryVideoBitrates(it) }.orEmpty(),
+                    liveSizes = if (isLiveContent) m?.let { queryLiveSizes(it) } else null,
                 )
                 onMain { onFileLoaded(gen, opened) }
             }
@@ -5891,6 +5931,8 @@ class OwnTVPlayer(
             _videoQualities.value = VideoQuality.heights(tracks.map { it.second })
             mpvAsync { applyMpvVideoQuality() }
         }
+        load.liveSizes = opened.liveSizes
+        updateLivePicture()
         val url = currentUrl
         // Not on a one-use link (a Stalker portal's): reading the master again would spend it.
         if (preferSdr && url != null && reconnectUrlProvider == null && opened.videoBitrates.values.distinct().size > 1) {
@@ -6523,6 +6565,8 @@ class OwnTVPlayer(
  * main thread, exactly as before, and the fields that were `@Volatile` keep that individually.
  */
 internal data class LoadState(
+    /** The video sizes a live stream offers; null until it opened, and for a file of a fixed length. */
+    var liveSizes: List<Pair<Int, Int>>? = null,
     /** Set when mpv fires EVENT_FILE_LOADED; with [loadStartTime] it decides which stage of the
      *  VOD/archive load watchdog applies - open timeout at 10s, moov-at-end at 6s, decode at 7s. */
     var fileLoaded: Boolean = false,

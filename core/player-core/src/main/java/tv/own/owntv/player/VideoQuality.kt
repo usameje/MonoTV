@@ -41,6 +41,40 @@ object VideoQuality {
         },
     )
 
+    /**
+     * The best picture of a live stream this device can play, for its quality badge: the largest playable entry
+     * of a stream that offers several, whatever a limit shows of it now, else the [decoded] size. Null while
+     * that is unknown. "Playable" is the rule of [heightsOf], so the badge and the Quality menu agree.
+     */
+    fun bestSize(tracks: Tracks, decoded: Pair<Int, Int>?): Pair<Int, Int>? {
+        val video = tracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }
+        val playable = video.flatMap { g ->
+            (0 until g.length).filter { g.isTrackSupported(it, true) }.map { g.getTrackFormat(it).run { width to height } }
+        }
+        return bestSize(video.sumOf { it.length }, playable, decoded)
+    }
+
+    /** [bestSize] from the sizes of the [playable] video tracks among all [offered]; 0 = the stream does not say. */
+    fun bestSize(offered: Int, playable: List<Pair<Int, Int>>, decoded: Pair<Int, Int>?): Pair<Int, Int>? {
+        val shown = decoded?.takeIf { it.first > 0 && it.second > 0 }
+        if (offered < 2) return shown
+        // With several playable ones and no sizes, the picture on screen may be any of them: not known.
+        return playable.filter { it.first > 0 && it.second > 0 }.maxByOrNull { it.first.toLong() * it.second }
+            ?: shown.takeIf { playable.size == 1 }
+    }
+
+    /**
+     * Whether what mpv opened has a fixed length: a file (a provider's filler clip) and no channel. A playlist
+     * has a length of its own ([fileSize]), so there it is whether all of it can be reached ([seekable], and
+     * not only inside mpv's own buffer).
+     */
+    fun mpvFixedLength(format: String?, fileSize: Long?, seekable: Boolean?, partiallySeekable: Boolean?): Boolean =
+        if (format.orEmpty().split(',').any { it == "hls" || it == "dash" }) {
+            seekable == true && partiallySeekable != true
+        } else {
+            (fileSize ?: 0L) > 0L
+        }
+
     /** ExoPlayer: force the best-bitrate playable track of exactly [height], or null when none has it. */
     fun overrideFor(tracks: Tracks, height: Int): TrackSelectionOverride? {
         for (g in tracks.groups) {

@@ -32,12 +32,12 @@ import androidx.compose.ui.unit.sp
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.epg.displayLogoUrl
+import tv.own.owntv.features.live.ChannelQualityRoom
 import tv.own.owntv.features.live.LocalChannelNames
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.keyHint
-import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -107,7 +107,7 @@ internal fun TimetableRowView(slot: TimetableSlot, id: Long, index: Int, height:
     }
 }
 
-/** Logo, name in up to two lines, quality. Only a little lighter while its row has focus. */
+/** Logo, name in up to two lines, and room for the measured quality. Only a little lighter while its row has focus. */
 @Composable
 private fun ChannelCell(channel: ChannelEntity?, focused: Boolean) {
     val colors = MonoThemeTokens.colors
@@ -134,6 +134,6 @@ private fun ChannelCell(channel: ChannelEntity?, focused: Boolean) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        shown.quality?.let { MonoTechBadge(it) }
+        ChannelQualityRoom(shown.qualityKey, Alignment.CenterEnd)
     }
 }

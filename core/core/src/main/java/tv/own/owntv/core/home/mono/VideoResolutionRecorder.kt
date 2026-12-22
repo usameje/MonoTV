@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
  * it: the player's one size flow is fed by mpv and by ExoPlayer alike. Per playback only the largest size
  * seen counts, so an adaptive stream's first low rung never replaces a real 4K; it is written at once
  * when it beats what is stored, and written even if smaller than an older measurement only after it has
- * held for [STABLE_MS] of the same playback. Zero sizes and live items are ignored.
+ * held for [STABLE_MS] of the same playback. Zero sizes are ignored, and live items are [LiveQualityRecorder]'s.
  */
 class VideoResolutionRecorder(private val store: VideoResolutionStore) {
     // Main: the player sets its content key and clears the old size in one call on the main thread, so a
@@ -27,7 +27,7 @@ class VideoResolutionRecorder(private val store: VideoResolutionStore) {
             var best: Pair<Int, Int>? = null
             var stable: Job? = null
             sizes.collect { size ->
-                val key = VideoContentKey.parse(contentKey())
+                val key = filmKey(contentKey())
                 if (key != session) {
                     session = key
                     best = null
@@ -40,12 +40,14 @@ class VideoResolutionRecorder(private val store: VideoResolutionStore) {
                 stable?.cancel()
                 stable = launch {
                     delay(STABLE_MS)
-                    if (VideoContentKey.parse(contentKey()) != key) return@launch
+                    if (filmKey(contentKey()) != key) return@launch
                     launch(Dispatchers.IO) { store.recordPlayback(key, size.first, size.second, allowLower = true) }
                 }
             }
         }
     }
+
+    private fun filmKey(contentKey: String?) = VideoContentKey.parse(contentKey)?.takeIf { it.contentType != VideoContentKey.LIVE }
 
     private fun area(size: Pair<Int, Int>): Long = size.first.toLong() * size.second
 

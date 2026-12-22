@@ -18,6 +18,8 @@ import java.util.concurrent.Executors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -33,6 +35,13 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import tv.own.owntv.core.home.mono.LivePicture
+import tv.own.owntv.core.home.mono.LiveQualityRecorder
+import tv.own.owntv.core.home.mono.VideoContentKey
+import tv.own.owntv.core.home.mono.VideoResolutionDao
+import tv.own.owntv.core.home.mono.VideoResolutionEntity
+import tv.own.owntv.core.home.mono.VideoResolutionOrigin
+import tv.own.owntv.core.home.mono.VideoResolutionStore
 import tv.own.owntv.core.i18n.LocaleStore
 import tv.own.owntv.core.network.ConnectivityObserver
 import tv.own.owntv.core.network.StreamingHttpClient
@@ -69,6 +78,18 @@ class LivePlayerHangTest {
     /** The next players built hang from their start. */
     private var buildHanging = 0
 
+    private val scope = CoroutineScope(Dispatchers.Main)
+
+    /** The stored picture sizes, by content key. */
+    private val sizes = object : VideoResolutionDao {
+        val rows = MutableStateFlow<Map<String, VideoResolutionEntity>>(emptyMap())
+        override suspend fun get(sourceId: Long, contentType: String, streamId: String) = rows.value["$sourceId:$contentType:$streamId"]
+        override fun observeAll() = rows.map { it.values.toList() }
+        override suspend fun upsert(row: VideoResolutionEntity) { rows.value += "${row.sourceId}:${row.contentType}:${row.streamId}" to row }
+        override suspend fun deleteBySource(sourceId: Long) = Unit
+    }
+    private fun size(name: String) = sizes.rows.value["1:LIVE:$name"]?.let { it.width to it.height }
+
     @Before
     fun setUp() {
         SharedClips.forgetAll()
@@ -84,6 +105,7 @@ class LivePlayerHangTest {
         engine = LivePreviewEngine(
             app, StreamingHttpClient(OkHttpClient()), PlayerDiagnostics(), settings,
             ConnectivityObserver(app), PlaybackPrefsStore(inert(), settings, inert()), fastStart = true,
+            liveQuality = LiveQualityRecorder(VideoResolutionStore(sizes, scope)),
         )
         engine.playerFactory = { builder -> build(builder) }
         engine.stuckAfterMs = NEVER
@@ -146,7 +168,7 @@ class LivePlayerHangTest {
 
     private fun play(name: String) = engine.play(
         // By name: the loopback address itself is the engine's own saved copy.
-        "http://localhost:${server.address.port}/live/u/p/$name", muted = false, meta = MediaMeta(title = "North", contentKey = "1|LIVE|$name"),
+        "http://localhost:${server.address.port}/live/u/p/$name", muted = false, meta = MediaMeta(title = "North", contentKey = "1:LIVE:$name"),
     )
     private fun newSurface() = Surface(SurfaceTexture(0))
     private fun playing() = engine.state.value == LivePreviewEngine.State.PLAYING && engine.hasPicture
@@ -157,7 +179,6 @@ class LivePlayerHangTest {
         var seen = engine.surfaceGeneration.value
         scope.launch { engine.surfaceGeneration.collect { if (it != seen) { seen = it; engine.setSurface(newSurface()) } } }
     }
-    private val scope = CoroutineScope(Dispatchers.Main)
 
     @Test
     fun okAfterThePictureKeepsTheStream() {
@@ -334,7 +355,7 @@ class LivePlayerHangTest {
     @Test
     fun aChannelThatStalledEarlyStartsOnMoreAndOnTheSamePlayer() {
         play("a.ts"); runUntil { playing() }
-        LiveStreamQuirks.rememberEarlyStall("1|LIVE|a.ts")
+        LiveStreamQuirks.rememberEarlyStall("1:LIVE:a.ts")
         play("b.ts"); runUntil { playing() && asked.last() == "b.ts" }
         play("a.ts"); runUntil { playing() && asked.last() == "a.ts" }
         assertEquals(listOf("500ms", "500ms", "1000ms"), lines().filter { "start buffer" in it }.map { it.substringAfterLast(' ') })
@@ -349,7 +370,38 @@ class LivePlayerHangTest {
         engine.setSurface(null)
         engine.setSurface(newSurface())
         runUntil { lines().any { "full screen picture" in it } }
-        assertFalse("the refill for it is no stall of the channel", LiveStreamQuirks.stallsEarly("1|LIVE|a.ts"))
+        assertFalse("the refill for it is no stall of the channel", LiveStreamQuirks.stallsEarly("1:LIVE:a.ts"))
+    }
+
+    @Test
+    fun noClipLeavesAQualityAndAStoredOneSurvivesIt() {
+        val fullHd = VideoResolutionEntity(1, VideoContentKey.LIVE, "b.ts", 1920, 1080, VideoResolutionOrigin.PLAYBACK, 1)
+        filler += listOf("a.ts", "b.ts")
+        ownFile += "loop.ts"
+        sizes.rows.value = mapOf("1:LIVE:b.ts" to fullHd)
+        play("a.ts"); runUntil { playing() }
+        runFor(35_000)
+        assertNull("the first one to get it still plays it, not recognised yet", size("a.ts"))
+        play("b.ts"); runUntil { failed() }
+        runFor(35_000)
+        assertEquals("recognised", PlaybackFailure.NotSent, engine.error.value)
+        play("loop.ts"); runUntil { playing() }
+        runFor(35_000)
+        assertNull("a file of one channel only", size("loop.ts"))
+        assertEquals("the stored size survives", mapOf("1:LIVE:b.ts" to fullHd), sizes.rows.value)
+    }
+
+    @Test
+    fun aStreamsPictureSizeIsKnownUntilTheChannelIsLeft() {
+        play("a.ts"); runUntil { playing() && engine.livePicture.value?.size != null }
+        assertEquals(LivePicture("1:LIVE:a.ts", engine.videoSize.value), engine.livePicture.value)
+        ownFile += "loop.ts"
+        play("loop.ts")
+        assertEquals("not the last channel's", LivePicture("1:LIVE:loop.ts", null), engine.livePicture.value)
+        runUntil { playing() && engine.videoSize.value != null }
+        assertNull(engine.livePicture.value?.size)
+        engine.stop()
+        assertNull(engine.livePicture.value)
     }
 
     /** At the moment a stream was asked for, no other one was open. */

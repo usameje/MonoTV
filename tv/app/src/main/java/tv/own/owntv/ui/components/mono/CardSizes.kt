@@ -21,11 +21,10 @@ object CardSizes {
     /** The Live page's compact card: 5 fill a row, and one row and most of the next show under the hero. */
     val liveChannelWidth = 176.dp
     val liveChannelHeight = 112.dp
-    val liveLogoWidth = 88.dp
-    val liveLogoHeight = 32.dp
 
-    /** The logo beside a mark in a top corner: the widest quality badge fits next to it. */
-    val liveLogoWidthWithMark = 68.dp
+    /** The widest quality badge fits beside it in a top corner, whenever it comes. */
+    val liveLogoWidth = 68.dp
+    val liveLogoHeight = 32.dp
     val liveCardSidePadding = 12.dp
 
     /** From the card's edges to a mark in a corner: clear of the rounding. */

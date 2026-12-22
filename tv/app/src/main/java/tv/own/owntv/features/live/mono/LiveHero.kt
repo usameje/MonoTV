@@ -30,11 +30,11 @@ import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.home.timeLeftText
 import tv.own.owntv.features.live.LiveViewModel
+import tv.own.owntv.features.live.ChannelQualityRoom
 import tv.own.owntv.features.live.LocalChannelNames
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.components.MonoProgressBar
-import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.shared.epg.formatTimeRange
 import tv.own.owntv.ui.shared.epg.programmeMinutesRemaining
@@ -108,7 +108,7 @@ private fun HeroName(channel: ChannelEntity) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )
-        shown.quality?.let { MonoTechBadge(it) }
+        ChannelQualityRoom(shown.qualityKey, Alignment.CenterStart)
     }
 }
 

@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
 import tv.own.owntv.core.live.ChannelDisplayName
+import tv.own.owntv.features.live.measuredQuality
 import tv.own.owntv.features.live.mono.LivePreviewPolicy
 import tv.own.owntv.features.live.mono.PreviewNote
 import tv.own.owntv.ui.components.ChannelLogoTile
@@ -59,7 +60,7 @@ internal fun rememberLiveFailure(live: Boolean, failure: PlaybackFailure?, reaso
     return LiveFailure(LivePreviewPolicy.failed(failure, reason), rememberRecordingConflict(failure))
 }
 
-/** The channel the message is about: its name without the provider's decoration, its quality and its logo. */
+/** The channel the message is about: its name without the provider's decoration, where its quality is stored, its logo. */
 internal class FailedChannel(val name: ChannelDisplayName?, val logoUrl: String?)
 
 /** [named] is the channel just gone to; without one, the engine's own metadata names it. */
@@ -68,8 +69,8 @@ internal fun rememberFailedChannel(player: PlaybackEngine, named: DirectTuneChan
     val meta by player.currentMeta.collectAsStateWithLifecycle()
     val name = if (named != null) named.name else meta.title
     val logo = if (named != null) named.logoUrl else meta.logoUrl
-    return remember(name, logo, named?.shown) {
-        FailedChannel(named?.shown ?: name?.takeIf { it.isNotBlank() }?.let { ChannelDisplayName.of(it) }, logo)
+    return remember(name, logo, named?.shown, meta.contentKey) {
+        FailedChannel(named?.shown ?: name?.takeIf { it.isNotBlank() }?.let { ChannelDisplayName.of(it, meta.contentKey) }, logo)
     }
 }
 
@@ -99,7 +100,7 @@ internal fun LiveFailureMessage(
             FailedLogo(channel.logoUrl)
             channel.name?.let {
                 Spacer(Modifier.height(spacing.ml))
-                MonoQuietChannelName(it.name, it.quality)
+                MonoQuietChannelName(it.name, measuredQuality(it.qualityKey))
             }
             Spacer(Modifier.height(spacing.xl))
             Line(stringResource(LiveFailurePolicy.headline(failure.note)), typography.title.copy(fontWeight = FontWeight.Normal), colors.onBackground)

@@ -28,6 +28,8 @@ fun Scope.ownTVPlayer(): OwnTVPlayer = OwnTVPlayer(
 ).also { player ->
     // Every film or episode it plays saves its real picture size, whichever engine decodes it.
     get<tv.own.owntv.core.home.mono.VideoResolutionRecorder>().attach(player.videoSize) { player.currentMediaContentKey }
+    // Live channels follow their own rule: the best the stream offers, not what is on screen.
+    get<tv.own.owntv.core.home.mono.LiveQualityRecorder>().attach(player.livePicture, player.livePlaying)
 }
 
 /** One ExoPlayer live engine: the preview pane / live engine, or a Multiview tile from the pool. */
@@ -39,4 +41,5 @@ fun Scope.livePreviewEngine(fastStart: Boolean = false): LivePreviewEngine = Liv
     connectivity = get(),
     playbackPrefs = get(),
     fastStart = fastStart,
+    liveQuality = get(),
 )

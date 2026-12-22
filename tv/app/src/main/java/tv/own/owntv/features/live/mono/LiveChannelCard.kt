@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.parser.XtEpgEntry
+import tv.own.owntv.features.live.ChannelQualityBadge
 import tv.own.owntv.features.live.LocalChannelNames
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -43,7 +44,6 @@ import tv.own.owntv.ui.components.mono.FocusableCard
 import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.keyHint
 import tv.own.owntv.ui.shared.components.MonoProgressBar
-import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.shared.components.ratingLineHeight
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
@@ -67,8 +67,9 @@ internal fun nowProgress(programme: XtEpgEntry, nowMs: Long): Float? =
     else (nowMs - programme.startMs).toFloat() / (programme.stopMs - programme.startMs)
 
 /**
- * A channel: its logo, else its name as the picture; the name, the quality and the favourite mark; with a guide
- * what is on now, and the name in one line. Every card has the same size, so nothing moves when a guide arrives.
+ * A channel: its logo, else its name as the picture; the name, the measured quality and the favourite mark; with a
+ * guide what is on now, and the name in one line. Every card has the same size and keeps room for the marks, so
+ * nothing moves when a guide or a quality arrives.
  */
 @Composable
 internal fun LiveChannelCard(slot: LiveCardSlot, channel: ChannelEntity, index: Int, width: Dp) {
@@ -86,9 +87,8 @@ internal fun LiveChannelCard(slot: LiveCardSlot, channel: ChannelEntity, index: 
             .focusRequester(slot.focus.requester(index))
             .onFocusChanged { if (it.isFocused) slot.focus.focused(index, channel) },
     ) { focused ->
-        val logoWidth = if (favorite || shown.quality != null) CardSizes.liveLogoWidthWithMark else CardSizes.liveLogoWidth
-        CardBody(shown.name, channel.displayLogoUrl, logoWidth, marked = logoWidth != CardSizes.liveLogoWidth, programme, slot.now, focused)
-        CardMarks(shown.quality, favorite)
+        CardBody(shown.name, channel.displayLogoUrl, programme, slot.now, focused)
+        CardMarks(shown.qualityKey, favorite)
     }
 }
 
@@ -96,8 +96,6 @@ internal fun LiveChannelCard(slot: LiveCardSlot, channel: ChannelEntity, index: 
 private fun CardBody(
     name: String,
     logo: String?,
-    logoWidth: Dp,
-    marked: Boolean,
     programme: XtEpgEntry?,
     now: State<Long>,
     focused: Boolean,
@@ -108,7 +106,7 @@ private fun CardBody(
     val hasLogo = !logo.isNullOrBlank() && !logoFailed
     val progress = programme?.let { nowProgress(it, now.value) }
     // A name in the logo's place is as wide as the card, so it begins under the marks.
-    val top = if (marked && !hasLogo) CardSizes.liveMarkEdge + ratingLineHeight() + MonoThemeTokens.spacing.xs else MonoThemeTokens.spacing.sm
+    val top = if (hasLogo) MonoThemeTokens.spacing.sm else CardSizes.liveMarkEdge + ratingLineHeight() + MonoThemeTokens.spacing.xs
     Column(
         Modifier.fillMaxSize().padding(horizontal = CardSizes.liveCardSidePadding).padding(top = top, bottom = MonoThemeTokens.spacing.sm),
         verticalArrangement = Arrangement.Center,
@@ -118,7 +116,7 @@ private fun CardBody(
             ChannelLogoTile(
                 logoUrl = logo,
                 // Gives way to the text when the user's font is large.
-                modifier = Modifier.weight(1f, fill = false).width(logoWidth).heightIn(max = CardSizes.liveLogoHeight),
+                modifier = Modifier.weight(1f, fill = false).width(CardSizes.liveLogoWidth).heightIn(max = CardSizes.liveLogoHeight),
                 fill = Color.Transparent,
                 surface = colors.surface,
             ) { SideEffect { logoFailed = true } }
@@ -156,7 +154,7 @@ private val LOGO_GAP = 9.dp
 
 /** The favourite mark and the quality, in the two top corners beside the logo. */
 @Composable
-private fun BoxScope.CardMarks(quality: String?, favorite: Boolean) {
+private fun BoxScope.CardMarks(qualityKey: String?, favorite: Boolean) {
     val edge = CardSizes.liveMarkEdge
     if (favorite) {
         // As tall as the badge, so the two stand on one line.
@@ -164,7 +162,7 @@ private fun BoxScope.CardMarks(quality: String?, favorite: Boolean) {
             OwnTVIcon(OwnTVIcon.FAVORITE, MonoThemeTokens.colors.accent, Modifier.size(14.dp), filled = true)
         }
     }
-    if (quality != null) MonoTechBadge(quality, Modifier.align(Alignment.TopEnd).padding(edge))
+    ChannelQualityBadge(qualityKey, Modifier.align(Alignment.TopEnd).padding(edge))
 }
 
 /** A card whose channel is not read yet: the same size, nothing in it moves later. */
@@ -176,7 +174,7 @@ internal fun LiveCardSkeleton(width: Dp) {
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm)) {
-            Box(Modifier.size(CardSizes.liveLogoWidthWithMark, CardSizes.liveLogoHeight).background(colors.surfaceVariant, MonoThemeTokens.shapes.small))
+            Box(Modifier.size(CardSizes.liveLogoWidth, CardSizes.liveLogoHeight).background(colors.surfaceVariant, MonoThemeTokens.shapes.small))
             Box(Modifier.width(width * 0.6f).padding(top = 2.dp).size(width * 0.6f, 12.dp).background(colors.surfaceVariant, MonoThemeTokens.shapes.small))
         }
     }

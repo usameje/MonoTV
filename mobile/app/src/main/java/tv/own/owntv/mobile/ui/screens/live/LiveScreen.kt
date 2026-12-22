@@ -1,5 +1,7 @@
 package tv.own.owntv.mobile.ui.screens.live
 
+import tv.own.owntv.core.live.ChannelQuality
+import tv.own.owntv.mobile.ui.components.MeasuredQualityTag
 import tv.own.owntv.mobile.ui.nav.windowHeightDp
 import androidx.compose.foundation.layout.widthIn
 import tv.own.owntv.mobile.ui.screens.home.formatYear
@@ -555,7 +557,8 @@ internal fun LiveChannelRow(
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-            name.tags.forEach { StageTag(it) }
+            ChannelQuality.withoutQuality(name.tags).forEach { StageTag(it) }
+            MeasuredQualityTag(channel)
             if (channel.catchup) StageIcon(MobileIcons.Catchup, 14.dp, palette.dim)
             if (isFavorite) StageIcon(MobileIcons.Favorite, 14.dp, accent)
             mark?.let { StagePlaylistMark(it) }

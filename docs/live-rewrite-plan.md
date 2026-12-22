@@ -165,11 +165,11 @@ One cleaning for all three, only for showing. A name the **user** typed is shown
 
 **"8K" is a brand, not a quality.** Real 8K channels practically do not exist, and providers write it in front of everything. As a tag it comes off and gives no badge and no detail. Only a picture really measured as 8K gives an "8K" badge (3.6). Inside a name it stays as text.
 
-**The quality** comes from the other tags: `4K`/`UHD`/`2160P`/`3840P` = 4K, `FHD`/`1080P` = FHD, `HD`/`720P` = HD, `SD` = no badge; `RAW` and `HEVC` say nothing. Tags at the end win over any other. **A channel without a quality of its own takes its provider category's** (`Sports HD`, `North 3840P`), also in Favourites, Search and Recently watched, because many providers write it only there. An `SD` of its own is an answer: the category is not asked. `ChannelQuality` gives this one value to the badge and to the order of the player's Sources list, on TV and mobile; each category is read once, off the main thread. The Sports quality filter still reads the channel's own name (`ChannelFacets`). Films and series have their own parser and are not changed.
+**The quality word** comes from the other tags: `4K`/`UHD`/`2160P`/`3840P` = 4K, `FHD`/`1080P` = FHD, `HD`/`720P` = HD, `SD` = SD; `RAW` and `HEVC` say nothing. **It never gives a badge** (owner, 2026-12-23: a name says HD or 4K although the video is not); badges come from the measured picture alone (3.6). It only helps to order the player's Sources list while a channel is not measured. Tags at the end win over any other. There a channel without a quality of its own takes its provider category's (`Sports HD`, `North 3840P`), because many providers write it only there. An `SD` of its own is an answer: the category is not asked. `ChannelQuality` holds both rules, for TV and mobile. The Sports quality filter still reads the channel's own name (`ChannelFacets`). Films and series have their own parser and are not changed.
 
 **Letters the font cannot draw** (`PlainLetters`): small capitals, phonetic, boxed, circled and full-width letters become plain ones, `ᴹᴼⱽᶦᴱˢ` is `MOVIES`. Other scripts and the accents of real languages stay. A test reads the font file, so the table and the font cannot drift apart.
 
-| Provider name | Shown | Badge |
+| Provider name | Shown | Quality word (Sources order only, never a badge) |
 | :-- | :-- | :-- |
 | `8K: ⚽ North Sports 1` | North Sports 1 | none, or its category's |
 | `8K: North 1 HD` | North 1 | HD |
@@ -235,19 +235,25 @@ They are never merged. **Layout:** the name starts at the start side of the inte
 - **Where it is read:** one `GuideSourceFilter` in core, used by `LiveEpgReader`, `GuideReader`, the guide title search, Sports, guide logos, EPG matching and auto-refresh. Changing it clears the now/next caches. Stored rows are kept, so turning it back on works at once.
 - **Where it is stored:** see section 9. It needs a DB migration (approved, stage 7).
 
-### 3.6 The real picture quality of a channel (stage 7)
+### 3.6 The real picture quality of a channel (built)
 
-Asked for and decided by the owner on 2026-12-22. Nothing of it is built yet. A channel that has really played, in the preview, full screen or in a Multiview tile, shows the best quality this TV can really play of it, in its badge and in the order of the Sources list.
+Asked for and decided by the owner on 2026-12-22, built on 2026-12-23 instead of in stage 7. A channel that has really played, in the preview, full screen or in a Multiview tile, shows the best quality this TV can really play of it, in its badge and in the order of the Sources list.
 
-**Which quality counts**
+**The badge shows only what was measured** (owner, 2026-12-23)
+
+- The channel's name and its category's name never give a badge. Not measured yet: no badge and no placeholder. Measured SD: no badge. The same on cards, hero, timetable, "Without a guide", the failure message, the player and the Sports match page, on TV and mobile. The label badges of categories (US, VIP and so on) are not quality and stay.
+- When a measurement is stored, the badge fades in over 180 ms on that channel only. Its room is kept free from the start, so nothing moves. Resting on a channel is enough: the preview counts.
+- In the Sources list the provider's own words may stay as plain text; the measured quality is the badge.
+
+**Which quality counts for the order of the Sources list**, where a guess is better than nothing
 
 | Order | Source | Note |
 | :-: | :-- | :-- |
-| 1 | the stored real size | also when it is lower than the name says. SD gives no badge, even if the name says HD |
+| 1 | the stored real size | also when it is lower than the name says |
 | 2 | the channel's own tag | as today |
 | 3 | its provider category's tag | as today |
 
-`ChannelQuality.rank` stays the one place for this and gets the stored size as a first argument, so badge and Sources can never disagree. The size becomes a rank with `VideoResolutionRules.rank`, which films already use (1920 x 800 is still FHD). That ladder reaches 8K: a measured 8K picture shows "8K" and comes first in Sources; the name alone never gives it.
+`ChannelQuality.rank` stays the one place for the order and gets the stored size as a first argument; `ChannelQuality.badge` reads the same stored size, so a badge and the order of measured channels never disagree. The size becomes a rank with `VideoResolutionRules.rank`, which films already use (1920 x 800 is still FHD). That ladder reaches 8K: a measured 8K picture shows "8K" and comes first in Sources; the name alone never gives it.
 
 **What is measured: the best quality of the stream that this TV can play, not what is on screen**
 
@@ -277,8 +283,8 @@ Playlist id + `LIVE` + the provider's own channel id (`remoteId`), the key the a
 | Playlist | `remoteId` | After a refresh |
 | :-- | :-- | :-- |
 | Xtream, Stalker | the panel's id | stays, also when the channel is renamed or moved |
-| M3U | name + group, `#2`, `#3` for doubles | stays while name and group stay. Renamed by the provider: a new channel without a measurement, so the tags count again until it plays. Doubles can swap when the provider changes their order |
-| A row without an id | none | not stored; the tags count |
+| M3U | name + group, `#2`, `#3` for doubles | stays while name and group stay. Renamed by the provider: a new channel without a measurement: no badge, and the tags order Sources until it plays. Doubles can swap when the provider changes their order |
+| A row without an id | none | not stored: never a badge; the tags order Sources |
 
 **Not writing on every zap**
 
@@ -301,7 +307,14 @@ Some providers answer a channel they do not have with a file of fixed length, th
 - A size stored before stays as it is; the clip neither replaces nor removes it.
 - Not counted either while the "not sending this channel" line is shown: nothing plays then.
 
-**Tests:** a clip that is not recognised yet, a recognised one, and a stored size that survives both; priority with and without a size; a real SD picture under an "HD" name; offered 1080p while the preview or a Multiview tile shows 360p; a stream with 4K on a TV that plays up to 1080p; a measured 8K picture and an "8K" name without one; a single quality; ExoPlayer and mpv lists; 9 and 10 seconds; the same size twice; smaller after larger at 29 and 30 seconds; a refresh with new database ids; a renamed M3U channel; a deleted playlist; order and badge from one value; Sources after a new measurement.
+**Tests:** a clip that is not recognised yet, a recognised one, and a stored size that survives both; priority with and without a size; a real SD picture under an "HD" name; offered 1080p while the preview or a Multiview tile shows 360p; a stream with 4K on a TV that plays up to 1080p; a measured 8K picture and an "8K" name without one; a single quality; ExoPlayer and mpv lists; 9 and 10 seconds; the same size twice; smaller after larger at 29 and 30 seconds; a refresh with new database ids; a renamed M3U channel; a deleted playlist; order and badge from one value; Sources after a new measurement; a name or category that says 4K gives no badge; the badge comes with the measurement, on that channel only, and moves nothing.
+
+**As built (2026-12-23)**
+
+- `LiveQualityRecorder` (core) follows every engine through one small value, `LivePicture`. ExoPlayer and mpv say what they can play (`VideoQuality.bestSize`), the recorder decides when it counts. `VideoResolutionRecorder` (films, episodes) leaves live items alone and is otherwise unchanged. No schema change.
+- "Can play" is the Quality menu's rule. It also accepts a picture that is larger than what the decoder promises, so a stream with 4K counts as FHD only on a TV whose decoder really refuses the 4K track.
+- Copies of a live channel in the timeshift buffer are not measured, only the channel itself.
+- The old Live and guide screens of the TV, which the new page replaced, still read the name; they go in stage 8.
 
 ---
 
@@ -481,7 +494,7 @@ Each stage builds, installs and leaves a usable app. Per stage: the related unit
 | 4 | **Home and search**: Home is the first pill, before the category pill | row building, watched categories, locked and empty rows, search with renames | Home rows, `See all` and back, search both kinds |
 | 5 | **Panels**: channel and category, gaps 1–4 and 11, Multiview toast | which actions show when, reorder steps, tile limit | hold OK everywhere, reorder, move, restore, external player |
 | 6 | **Part 1 (built): the new guide page**, sections 2 and 4. **Part 2:** the day sheet, gaps 5–7 and 10 (auto-match with review, older catch-up, player choice), cancel recording, age badges | cell placement in both directions, cursor steps (existing tests), day range, recording action by state, player choice | timetable in Arabic, now-marker, old catch-up, match and review, cancel a recording |
-| 7 | **"Use the provider's guide"** and the **real picture quality of a channel** (3.6) | feed ownership, shared feeds, every reader; migration test with the test APK and `am instrument`; the list in 3.6 | switch off and on, one of two playlists; play a channel whose name promises too much, then look at its badge and at Sources; refresh the playlist and look again |
+| 7 | **"Use the provider's guide"**. The real picture quality of a channel (3.6) was built before it, on 2026-12-23 | feed ownership, shared feeds, every reader; migration test with the test APK and `am instrument` | switch off and on, one of two playlists |
 | 8 | **Clean-up**: delete the replaced files, unused strings, spec, `old-ui-removal.md`, ROADMAP note. No measurement here: it follows once, after all page rewrites | everything once, plus lint and the release build | a full round of the page, by hand |
 
 New texts are written in English and all 27 translated languages. Several strings of the new UI from earlier tasks exist in English and Arabic only; that is not fixed here.
@@ -551,7 +564,7 @@ The page, the pills, the cards, the picker and the focus rules are in `prime-ux-
 - A profile switch also stops what plays when the profile changes without the profile picker.
 - `LiveCategoryMemory`'s default is a setting shared with mobile: stage 3 changes it for TV only, so mobile stays as it is.
 
-- **Fixes after the first TV test (2026-12-22):** the lock per visit (section 5), badges from the category and plain letters (3.2), Start and Back (section 4), and the slowness below. `prime-ux-spec.md` section 5 has the same Back rule.
+- **Fixes after the first TV test (2026-12-22):** the lock per visit (section 5), badges from the category (gone again, 3.6) and plain letters (3.2), Start and Back (section 4), and the slowness below. `prime-ux-spec.md` section 5 has the same Back rule.
 
 ### Stage 3 as built (2026-12-22; the owner's TV test is open)
 
@@ -667,7 +680,7 @@ The alternative without a migration is a list of playlist ids in the app setting
 | 8 | No "Recently added" |
 | 9 | Headings: half-or-more rule, minimum of 8 entries (below it only a strong frame, 3.1), refresh after every change named in 3.1. If Customize does not list heading entries, stop and report |
 | 10 | Before stage 3: performance baseline of the current page, with a short list of steps for the owner |
-| 11 | Real quality (3.6): the badge and Sources show the best quality this TV can really play, not what the stream offers beyond that |
+| 11 | Real quality (3.6): the badge shows only the measured quality, never a name's or category's (2026-12-23); badge and Sources show the best quality this TV can really play, not what the stream offers beyond that |
 | 12 | Real quality: stored after 10 seconds, a smaller size only after 30 |
 | 13 | Real quality: Multiview tiles count too; "8K" only when it is measured |
 | 14 | Real quality: not in the backup file; the phone's Sources list may use it, without a new design |

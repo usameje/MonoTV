@@ -30,7 +30,7 @@ class LiveCardMeasuresTest {
         val edge = CardSizes.liveMarkEdge.value
         assertTrue(edge >= 8f)
         assertTrue(CardSizes.liveCardSidePadding.value >= 12f)
-        val besideLogo = (fit(UiZoom.DEFAULT).cardWidth - CardSizes.liveLogoWidthWithMark.value) / 2
+        val besideLogo = (fit(UiZoom.DEFAULT).cardWidth - CardSizes.liveLogoWidth.value) / 2
         assertTrue("$besideLogo", besideLogo - edge - WIDEST_BADGE >= 4f)
     }
 

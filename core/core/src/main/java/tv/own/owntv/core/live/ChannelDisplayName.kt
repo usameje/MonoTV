@@ -6,29 +6,23 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.matchName
 
 /**
- * A channel's name as a screen shows it, and its quality badge ("4K", "FHD", "HD"; null for SD or
- * unknown). Only for showing: what is stored, searched and matched with a guide stays the provider's.
+ * A channel's name as a screen shows it, and under which key its measured quality is found ([ChannelQuality.badge];
+ * null = never measured). Only for showing: what is stored, searched and matched with a guide stays the provider's.
  */
-data class ChannelDisplayName(val name: String, val quality: String?) {
+data class ChannelDisplayName(val name: String, val qualityKey: String? = null) {
 
     companion object {
-        /** [name] cleaned ([LiveNames]); the quality is read from [providerName], which a sync-time cleanup may have shortened. */
-        fun of(name: String, providerName: String = name): ChannelDisplayName =
-            ChannelDisplayName(LiveNames.read(name).name, qualityOf(providerName))
-
-        fun qualityOf(providerName: String): String? = ChannelQuality.badge(LiveNames.read(providerName).qualityRank)
+        /** [name] cleaned ([LiveNames]). */
+        fun of(name: String, qualityKey: String? = null): ChannelDisplayName = ChannelDisplayName(LiveNames.read(name).name, qualityKey)
     }
 }
 
-/**
- * How every screen of a profile names its channels: a name the user typed exactly as typed, any other cleaned.
- * [categoryRanks] is what each provider category's name says about quality ([ChannelQuality]).
- */
-class ChannelNames(private val renamed: Map<String, String> = emptyMap(), private val categoryRanks: Map<Long, Int> = emptyMap()) {
+/** How every screen of a profile names its channels: a name the user typed exactly as typed, any other cleaned. */
+class ChannelNames(private val renamed: Map<String, String> = emptyMap()) {
 
     fun of(channel: ChannelEntity): ChannelDisplayName = ChannelDisplayName(
         name = renamed[CustomizeKeys.channel(channel)] ?: LiveNames.read(channel.name).name,
-        quality = ChannelQuality.badge(ChannelQuality.rank(channel, categoryRanks)),
+        qualityKey = ChannelQuality.keyOf(channel),
     )
 }
 

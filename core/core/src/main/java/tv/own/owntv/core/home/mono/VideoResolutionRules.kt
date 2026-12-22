@@ -49,7 +49,7 @@ object VideoResolutionRules {
      * (no quality badge on a cinema recording) stays in the badge resolver.
      */
     fun qualityRank(titleRank: Int, stored: VideoResolutionEntity?): Int =
-        stored?.takeIf { it.hasSize() }?.let { rank(it.width, it.height) } ?: titleRank
+        storedRank(stored) ?: titleRank
 
     /**
      * The row to write for a size the player decoded, or null to write nothing: zero sizes and the same
@@ -87,13 +87,16 @@ object VideoResolutionRules {
         return VideoResolutionEntity(key.sourceId, key.contentType, key.streamId, w, h, origin, now)
     }
 
+    /** The rank of a stored real size, or null when the row has none. */
+    fun storedRank(stored: VideoResolutionEntity?): Int? = stored?.takeIf { it.hasSize() }?.let { rank(it.width, it.height) }
+
     private fun VideoResolutionEntity.hasSize(): Boolean =
         width > 0 && height > 0 && (origin == VideoResolutionOrigin.PLAYBACK || origin == VideoResolutionOrigin.VOD_INFO)
 }
 
 /**
  * The player's content key split into the table's key (`sourceId:MOVIE:streamId`, see
- * [tv.own.owntv.core.player.enginePinKey]). Only films and episodes have one.
+ * [tv.own.owntv.core.player.enginePinKey]). Films, episodes and live channels have one.
  */
 data class VideoContentKey(val sourceId: Long, val contentType: String, val streamId: String) {
     /** The same text as the player's content key, used as the map key of [VideoResolutionStore.all]. */
@@ -103,12 +106,15 @@ data class VideoContentKey(val sourceId: Long, val contentType: String, val stre
         const val MOVIE = "MOVIE"
         const val EPISODE = "EPISODE"
 
-        /** A film's or episode's key; null for live, catch-up, audio, a URL key or a row without a stream id. */
+        /** A live channel by its provider's own id; measured by [LiveQualityRecorder], never by [VideoResolutionRecorder]. */
+        const val LIVE = "LIVE"
+
+        /** A film's, episode's or live channel's key; null for catch-up, audio, a URL key or a row without a stream id. */
         fun parse(contentKey: String?): VideoContentKey? {
             val parts = contentKey?.split(':', limit = 3) ?: return null
             if (parts.size != 3) return null
             val sourceId = parts[0].toLongOrNull()?.takeIf { it >= 0 } ?: return null
-            val type = parts[1].takeIf { it == MOVIE || it == EPISODE } ?: return null
+            val type = parts[1].takeIf { it == MOVIE || it == EPISODE || it == LIVE } ?: return null
             val streamId = parts[2].takeIf { it.isNotBlank() } ?: return null
             return VideoContentKey(sourceId, type, streamId)
         }

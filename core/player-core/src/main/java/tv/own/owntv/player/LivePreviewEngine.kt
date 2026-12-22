@@ -42,6 +42,8 @@ import tv.own.owntv.core.network.HttpClient
 import java.util.Locale
 import tv.own.owntv.core.drm.toMediaDrmConfiguration
 import tv.own.owntv.core.network.StreamHeaders
+import tv.own.owntv.core.home.mono.LivePicture
+import tv.own.owntv.core.home.mono.LiveQualityRecorder
 import tv.own.owntv.core.timeshift.TimeshiftServer
 
 /**
@@ -75,6 +77,8 @@ class LivePreviewEngine(
     private val playbackPrefs: tv.own.owntv.core.player.PlaybackPrefsStore,
     /** Start a channel on half the default buffer ([LiveStartBuffer]). */
     fastStart: Boolean = false,
+    /** Stores the real quality of the channels played here; null = nobody asks. */
+    liveQuality: LiveQualityRecorder? = null,
 ) : PlaybackEngine {
 
     private val startBuffer = LiveStartBuffer(fastStart)
@@ -786,6 +790,27 @@ class LivePreviewEngine(
     }
     /** Scope for the reconnect URL-provider (awaiting its suspend freshUrl() off-main, then reloading on main). */
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    /** The channel playing and the best picture of it this TV can play, for its quality badge. */
+    internal val livePicture = MutableStateFlow<LivePicture?>(null)
+    init {
+        if (liveQuality != null) scope.launch { liveQuality.watch(livePicture, _isPlaying) }
+    }
+
+    /** Reads it again; nothing is known of a file with a fixed length (a provider's filler clip). */
+    private fun updateLivePicture() {
+        val now = livePicture.value ?: return
+        val tracks = tune.videoTracks
+        val size = if (tracks == null || tune.fixedLength || hasFixedLength()) null else VideoQuality.bestSize(tracks, _videoSize.value)
+        livePicture.value = now.copy(size = size)
+    }
+
+    private fun hasFixedLength(): Boolean {
+        val timeline = player?.currentTimeline?.takeIf { !it.isEmpty } ?: return false
+        val window = timeline.getWindow(0, androidx.media3.common.Timeline.Window())
+        return !window.isPlaceholder && !window.isLive && !window.isDynamic && window.durationUs != androidx.media3.common.C.TIME_UNSET
+    }
+
     private val stallWatchdog = Runnable { reconnect("buffering stalled") }
     // A STATE_READY on its own is not recovery — a feed that flaps READY→stall→READY every few seconds
     // used to zero tune.retryCount on each blip, so the ladder never advanced and never gave up. The count is
@@ -1437,6 +1462,7 @@ class LivePreviewEngine(
                 _videoAspect.value =
                     (videoSize.width.toFloat() * videoSize.pixelWidthHeightRatio) / videoSize.height.toFloat()
                 _videoSize.value = videoSize.width to videoSize.height
+                updateLivePicture()
             }
             updateStreamChips()
             ensureFpsMeasurement()
@@ -1444,7 +1470,12 @@ class LivePreviewEngine(
 
         override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
             rebuildTracks(tracks); updateStreamChips(); ensureFpsMeasurement()
+            // Emptied by our own reload or stop: that says nothing about the channel.
+            if (!tracks.isEmpty) { tune.videoTracks = tracks; updateLivePicture() }
         }
+
+        override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) = updateLivePicture()
+
         override fun onCues(cueGroup: androidx.media3.common.text.CueGroup) { _cues.value = cueGroup.cues }
 
         override fun onPlayerError(error: PlaybackException) {
@@ -1907,6 +1938,7 @@ class LivePreviewEngine(
         throughputTracker.reset(); fpsSample.resetAll(); ptsRate.reset(); dropWatch.reset(); smoothWatch.reset(); _smoothnessHint.value = false; dropsBaseline = currentDroppedFrames(player)
         audioWatchdog.reset()
         _currentMeta.value = meta
+        livePicture.value = meta.contentKey?.takeIf { !TimeshiftServer.isLocal(url) }?.let { LivePicture(it) }
         _zoomMode.value = defaultZoom // start new content at the user's default zoom, same as mpv/VOD
         // A different channel starts at normal volume. Re-opening the SAME one does not: a retry, a
         // decoder rebuild or a screensaver restore is the same channel continuing, and dropping the
@@ -2193,6 +2225,7 @@ class LivePreviewEngine(
         LiveDiagnosticsLog.event("stop() — intentional")
         tune.stoppingIntentionally = true
         currentUrl = null
+        livePicture.value = null
         tune.hasPlayed = false; deadlineArmed = false; tune.retryCount = 0; tune.reconnectPending = false; tune.gaveUp = false; tune.decoderRebuilds = 0
         tune.failingSinceMs = 0L; _stalledSinceMs.value = null; pendingReload = null
         cancelProviderBackOff(); tune.providerBackOffs = 0
@@ -3285,6 +3318,7 @@ class LivePreviewEngine(
         val url = currentUrl ?: return
         // A playlist or a text page has a length too, and channels sharing one live playlist get the same one.
         if (HttpDiagnostics.mediaSignature(head) !in CLIP_SIGNATURES) return
+        forTune.fixedLength = true
         val verdict = SharedClips.judge(_currentMeta.value.contentKey, url, response.body.contentLength(), head)
         LiveDiagnosticsLog.event("fixed file instead of a stream: same as another channel=${if (verdict == SharedClips.Verdict.SHARED) "yes" else "no"}")
         if (verdict != SharedClips.Verdict.SHARED) return
@@ -4118,6 +4152,10 @@ internal data class TuneState(
     @field:Volatile var answered: Boolean = false,
     /** The answer was refused by us ([SharedClips]): nothing more is asked for this tune. */
     @field:Volatile var notSent: Boolean = false,
+    /** The answer was a file with a length, shared or not: its picture size is not the channel's. */
+    @field:Volatile var fixedLength: Boolean = false,
+    /** What the stream offers, kept over a reconnect. */
+    var videoTracks: androidx.media3.common.Tracks? = null,
     /** The hung player of this channel was replaced once; a second time is the end. */
     var hangRecovered: Boolean = false,
     /** The error on screen is the answer: no other format and no other player can change it. */

@@ -12,7 +12,8 @@ import kotlinx.coroutines.flow.Flow
 /**
  * v63 — a film's or episode's real picture size, beside the catalogue rather than in it: movie rows are
  * rewritten (REPLACE) on every sync, which would wipe a column. Keyed like the player's content key
- * (`sourceId:MOVIE:streamId`, `sourceId:EPISODE:streamId`), so the series page can use it later.
+ * (`sourceId:MOVIE:streamId`, `sourceId:EPISODE:streamId`), so the series page can use it later. A live channel
+ * (`sourceId:LIVE:remoteId`) keeps the best size this device can play of it.
  * [origin] is one of [VideoResolutionOrigin]; an `EMPTY` row (0 × 0) only remembers that the panel had
  * no size, so it is not asked again. Removed with its playlist (foreign key, and explicitly).
  */
@@ -31,7 +32,7 @@ import kotlinx.coroutines.flow.Flow
 )
 data class VideoResolutionEntity(
     val sourceId: Long,
-    /** `MOVIE` or `EPISODE`. */
+    /** `MOVIE`, `EPISODE` or `LIVE`. */
     val contentType: String,
     val streamId: String,
     val width: Int,
@@ -42,7 +43,7 @@ data class VideoResolutionEntity(
 
 /** Where a stored size came from, best first. */
 object VideoResolutionOrigin {
-    /** What the player really decoded. */
+    /** What the player really decoded; for a live channel with several qualities the best one it can play. */
     const val PLAYBACK = "PLAYBACK"
 
     /** The Xtream panel's own scan (`get_vod_info` → `info.video`). */
@@ -57,7 +58,7 @@ interface VideoResolutionDao {
     @Query("SELECT * FROM video_resolution WHERE sourceId = :sourceId AND contentType = :contentType AND streamId = :streamId")
     suspend fun get(sourceId: Long, contentType: String, streamId: String): VideoResolutionEntity?
 
-    /** Every row: one per film or episode opened or played, so a small table. */
+    /** Every row: one per film, episode or channel opened or played, so a small table. */
     @Query("SELECT * FROM video_resolution")
     fun observeAll(): Flow<List<VideoResolutionEntity>>
 
