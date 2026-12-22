@@ -40,7 +40,7 @@ import tv.own.owntv.features.live.mono.LivePreviewPolicy
 import tv.own.owntv.features.live.mono.PreviewNote
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.mono.MonoKeyHint
+import tv.own.owntv.ui.shared.components.MonoKeyHint
 import tv.own.owntv.ui.components.mono.PillButton
 import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.shared.format.westernDigits

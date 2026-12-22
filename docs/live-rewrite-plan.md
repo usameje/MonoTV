@@ -599,6 +599,7 @@ After the first TV test the owner changed the page: section 2 and the table in s
 - **Why the timetable was empty:** the stored guide had ended days before, and the new grouping looked only at stored programmes, while the old guide went on with each provider's short guide. Not a fault in reading the stored guide. Now such channels stand in the timetable (3.4) and fill as in section 7.
 - **Refresh:** opening the guide also looks whether a feed's stored guide has ended, and starts the usual refresh when the feed's own Auto refresh setting is due (`AutoRefresh.guideOpened`), once per feed and app start. `Off` and `At start` stay what they say.
 - **More room under the pills:** they begin at 35% instead of 47.5%. At 100% zoom: 2 whole rows of cards, 7 categories, 5 rows of the timetable. The grid scrolls by whole rows (`CardRowsScrollSpec`), where focus used to stand in the middle with a part of a row above and below it. The hero's description has 2 lines, fewer when room is short, and the preview's gradient follows (`LiveScrim`, held to 4.5:1 by a test).
+- **Hint bar:** the caps are quieter and smaller, on one baseline with their words; `MonoKeyHint` moved to ui-shared, where it is drawn and measured in Arabic and English. A cap in a right-to-left language now reads that way.
 
 ### Measured on the Fire TV (2026-12-22)
 

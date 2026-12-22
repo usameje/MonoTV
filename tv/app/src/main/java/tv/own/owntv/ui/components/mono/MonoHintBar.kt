@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
+import tv.own.owntv.ui.shared.components.MonoKeyHint
 import tv.own.owntv.ui.shared.components.ratingLineHeight
 import tv.own.owntv.ui.shared.theme.MonoSpacing
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -103,8 +104,8 @@ private class KeyHintNode(private var hint: MonoHint?) : Modifier.Node(), FocusE
     }
 }
 
-/** The room a page keeps free at the bottom for the hint bar: the TV's safe edge, one [line] and a small gap. */
-internal fun hintRoom(line: Float): Float = MonoSpacing().run { tvSafeVertical.value + line + xs.value }
+/** The room a page keeps free at the bottom for the hint bar: the TV's safe edge, one [line] and a gap between the end of the list and the caps. */
+internal fun hintRoom(line: Float): Float = MonoSpacing().run { tvSafeVertical.value + line + sm.value }
 
 @Composable
 internal fun rememberHintRoom(): Dp = hintRoom(ratingLineHeight().value).dp
