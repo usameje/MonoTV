@@ -18,15 +18,28 @@ internal enum class SideAction { CHANNEL_LIST, HISTORY, BUTTONS, NOTHING }
 
 /** The rules of the message a live channel that does not play shows in full screen. */
 internal object LiveFailurePolicy {
-    /** What to do about [note], in one short line. */
+    /** What is wrong, as one short headline. */
     @StringRes
-    fun advice(note: PreviewNote): Int = when (note) {
-        PreviewNote.NOT_SENT, PreviewNote.NOT_FOUND -> R.string.live_failure_later
+    fun headline(note: PreviewNote): Int = when (note) {
+        PreviewNote.OFFLINE -> R.string.live_preview_offline
+        PreviewNote.FORMAT, PreviewNote.PROTECTED -> R.string.live_failure_title_tv
+        else -> R.string.live_failure_title
+    }
+
+    /** The line under it: the reason and what to do; the recording's own while one holds the only stream. */
+    @StringRes
+    fun line(note: PreviewNote, recordingConflict: Boolean): Int = if (recordingConflict) R.string.player_recording_conflict else when (note) {
+        PreviewNote.NOT_SENT -> R.string.live_failure_not_sent
+        PreviewNote.NOT_FOUND -> R.string.live_failure_not_found
+        PreviewNote.NO_ANSWER -> R.string.live_failure_no_answer
+        PreviewNote.REFUSED -> R.string.live_failure_refused
         PreviewNote.OFFLINE -> R.string.live_failure_connection
-        PreviewNote.ACCOUNT_BUSY, PreviewNote.ONE_STREAM -> R.string.live_failure_other_device
-        PreviewNote.REFUSED -> R.string.live_failure_ask_provider
-        PreviewNote.FORMAT, PreviewNote.PROTECTED, PreviewNote.OFF -> R.string.live_failure_another_channel
-        PreviewNote.NO_ANSWER, PreviewNote.DECODER_BUSY, PreviewNote.FAILED -> R.string.live_failure_moment
+        PreviewNote.ACCOUNT_BUSY, PreviewNote.ONE_STREAM -> R.string.live_failure_account
+        PreviewNote.FORMAT -> R.string.live_failure_format
+        PreviewNote.PROTECTED -> R.string.live_failure_protected
+        PreviewNote.DECODER_BUSY -> R.string.live_failure_decoder
+        // OFF is about the preview only and never gets here.
+        PreviewNote.FAILED, PreviewNote.OFF -> R.string.live_failure_failed
     }
 
     /** Retry only where another try can end differently. FAILED is one: a channel that ran out of time ends there. */
@@ -56,11 +69,13 @@ internal object LiveFailurePolicy {
         else -> SideAction.NOTHING
     }
 
-    /** The keys that change channel, for the hint; null when none does. */
-    @StringRes
-    fun keysHint(options: PlayerRemoteOptions, canZap: Boolean): Int? = when {
-        !canZap -> null
-        options.dpadUpDown == PlayerDpadUpDownAction.ZAP -> R.string.live_failure_keys
-        else -> R.string.live_failure_keys_ch
+    /** The keys that change channel, for the hint; empty when none does. */
+    fun zapKeys(options: PlayerRemoteOptions, canZap: Boolean): List<String> = when {
+        !canZap -> emptyList()
+        options.dpadUpDown == PlayerDpadUpDownAction.ZAP -> ARROW_KEYS + CHANNEL_KEYS
+        else -> CHANNEL_KEYS
     }
+
+    private val ARROW_KEYS = listOf("▲", "▼")
+    private val CHANNEL_KEYS = listOf("CH+", "CH−")
 }

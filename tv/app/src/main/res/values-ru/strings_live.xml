@@ -11,12 +11,18 @@
     <string name="live_preview_decoder_busy">Видеодекодер телевизора занят</string>
     <string name="live_preview_failed">Этот канал сейчас не работает</string>
     <string name="live_search_again">Искать снова</string>
-    <string name="live_failure_later">Повторите попытку позже</string>
-    <string name="live_failure_moment">Повторите попытку через минуту</string>
-    <string name="live_failure_connection">Проверьте подключение к интернету</string>
-    <string name="live_failure_other_device">Остановите просмотр на другом устройстве и повторите попытку</string>
-    <string name="live_failure_ask_provider">Спросите об этом канале у провайдера</string>
-    <string name="live_failure_another_channel">Выберите другой канал</string>
-    <string name="live_failure_keys">▲▼ или CH+ / CH−: переключить канал</string>
-    <string name="live_failure_keys_ch">CH+ / CH−: переключить канал</string>
+    <string name="live_failure_title">Канал сейчас недоступен</string>
+    <string name="live_failure_title_tv">Этот канал нельзя воспроизвести на этом телевизоре</string>
+    <string name="live_failure_not_sent">Провайдер сейчас не передаёт этот канал. Повторите попытку позже.</string>
+    <string name="live_failure_not_found">У провайдера сейчас нет этого канала. Повторите попытку позже.</string>
+    <string name="live_failure_no_answer">Провайдер не отвечает. Повторите попытку через минуту.</string>
+    <string name="live_failure_refused">Провайдер отклонил этот канал. Спросите у него о причине.</string>
+    <string name="live_failure_connection">Проверьте подключение к интернету.</string>
+    <string name="live_failure_account">Этот аккаунт уже используется на другом устройстве. Остановите просмотр на другом устройстве и повторите попытку.</string>
+    <string name="live_failure_format">Этот телевизор не поддерживает формат канала. Выберите другой канал.</string>
+    <string name="live_failure_protected">Этот канал защищён от копирования. Выберите другой канал.</string>
+    <string name="live_failure_decoder">Видеодекодер телевизора занят. Повторите попытку через минуту.</string>
+    <string name="live_failure_failed">Он не запустился. Повторите попытку через минуту.</string>
+    <string name="live_failure_change_channel">Переключить канал</string>
+    <string name="live_pill_guide">Телепрограмма</string>
 </resources>

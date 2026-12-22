@@ -11,12 +11,18 @@
     <string name="live_preview_decoder_busy">Telebistaren bideo-deskodetzailea lanpetuta dago</string>
     <string name="live_preview_failed">Kanal hau ez dabil orain</string>
     <string name="live_search_again">Bilatu berriro</string>
-    <string name="live_failure_later">Saiatu geroago</string>
-    <string name="live_failure_moment">Saiatu berriro une batean</string>
-    <string name="live_failure_connection">Egiaztatu Interneteko konexioa</string>
-    <string name="live_failure_other_device">Gelditu beste gailuan eta saiatu berriro</string>
-    <string name="live_failure_ask_provider">Galdetu hornitzaileari kanal honi buruz</string>
-    <string name="live_failure_another_channel">Aukeratu beste kanal bat</string>
-    <string name="live_failure_keys">▲▼ edo CH+ / CH−: aldatu kanala</string>
-    <string name="live_failure_keys_ch">CH+ / CH−: aldatu kanala</string>
+    <string name="live_failure_title">Kanal hau ez dago erabilgarri orain</string>
+    <string name="live_failure_title_tv">Kanal hau ezin da telebista honetan ikusi</string>
+    <string name="live_failure_not_sent">Hornitzailea ez da kanal hau bidaltzen ari orain. Saiatu geroago.</string>
+    <string name="live_failure_not_found">Hornitzaileak ez du kanal hau orain. Saiatu geroago.</string>
+    <string name="live_failure_no_answer">Hornitzaileak ez du erantzuten. Saiatu berriro une batean.</string>
+    <string name="live_failure_refused">Hornitzaileak kanal hau ukatu du. Galdetu hari.</string>
+    <string name="live_failure_connection">Egiaztatu Interneteko konexioa.</string>
+    <string name="live_failure_account">Kontu hau beste nonbait erreproduzitzen ari da. Gelditu beste gailuan eta saiatu berriro.</string>
+    <string name="live_failure_format">Telebista honek ezin du kanalaren formatua erreproduzitu. Aukeratu beste kanal bat.</string>
+    <string name="live_failure_protected">Kanal hau kopien aurka babestuta dago. Aukeratu beste kanal bat.</string>
+    <string name="live_failure_decoder">Telebistaren bideo-deskodetzailea lanpetuta dago. Saiatu berriro une batean.</string>
+    <string name="live_failure_failed">Ez da abiarazi. Saiatu berriro une batean.</string>
+    <string name="live_failure_change_channel">Aldatu kanala</string>
+    <string name="live_pill_guide">TB gida</string>
 </resources>

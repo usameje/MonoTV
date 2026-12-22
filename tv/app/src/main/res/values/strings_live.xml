@@ -22,20 +22,32 @@
     <string name="live_preview_failed">This channel isn\'t playing right now</string>
     <!-- Translators: Button on the Live page when the search found no channel: opens the search field again. -->
     <string name="live_search_again">Search again</string>
-    <!-- Translators: Full-screen live player, under the reason a channel does not play: what to do when the provider is not sending this channel or does not have it now. One short line. -->
-    <string name="live_failure_later">Try again later</string>
-    <!-- Translators: Full-screen live player, under the reason a channel does not play: what to do when the provider is not answering, the TV's video decoder is busy, or the channel would not start. One short line. -->
-    <string name="live_failure_moment">Try again in a moment</string>
-    <!-- Translators: Full-screen live player, under the reason a channel does not play: what to do when the TV has no internet. One short line. -->
-    <string name="live_failure_connection">Check your internet connection</string>
-    <!-- Translators: Full-screen live player, under the reason a channel does not play: what to do when the provider's account is in use on another device; "it" is what plays there. One short line. -->
-    <string name="live_failure_other_device">Stop it on the other device, then try again</string>
-    <!-- Translators: Full-screen live player, under the reason a channel does not play: what to do when the provider refused this channel. One short line. -->
-    <string name="live_failure_ask_provider">Ask your provider about this channel</string>
-    <!-- Translators: Full-screen live player, under the reason a channel does not play: what to do when this TV cannot play the channel's format or protection. One short line. -->
-    <string name="live_failure_another_channel">Choose another channel</string>
-    <!-- Translators: Hint under a channel that does not play: the remote's up and down keys, or its channel keys, change channel. Keep the arrows and "CH+ / CH−" as they are, left to right. -->
-    <string name="live_failure_keys">▲▼ or CH+ / CH−: change channel</string>
-    <!-- Translators: The same hint when the up and down keys have another job: only the channel keys. -->
-    <string name="live_failure_keys_ch">CH+ / CH−: change channel</string>
+    <!-- Translators: Full-screen live player, headline when a channel does not play. One short line; what happened and what to do stand under it in small text. -->
+    <string name="live_failure_title">This channel is unavailable right now</string>
+    <!-- Translators: The same headline when this TV cannot play the format or the protection of the channel. -->
+    <string name="live_failure_title_tv">This channel can\'t play on this TV</string>
+    <!-- Translators: Small line under the headline: the provider is not sending this channel. The reason, then what to do. "It" is the channel. -->
+    <string name="live_failure_not_sent">Your provider is not broadcasting it. Try again later.</string>
+    <!-- Translators: The same line: the provider does not have this channel now. -->
+    <string name="live_failure_not_found">Your provider doesn\'t have it right now. Try again later.</string>
+    <!-- Translators: The same line: the server of the provider is silent. -->
+    <string name="live_failure_no_answer">Your provider isn\'t answering. Try again in a moment.</string>
+    <!-- Translators: The same line: the provider refused this channel. -->
+    <string name="live_failure_refused">Your provider refused it. Ask them about this channel.</string>
+    <!-- Translators: The same line: the TV has no internet; the headline says so. -->
+    <string name="live_failure_connection">Check your internet connection.</string>
+    <!-- Translators: The same line: the account is in use on another device; "it" in the second sentence is what plays there. -->
+    <string name="live_failure_account">This account is already playing somewhere else. Stop it on the other device, then try again.</string>
+    <!-- Translators: The same line: this TV cannot play the format of the channel. -->
+    <string name="live_failure_format">This TV can\'t play this channel\'s format. Choose another channel.</string>
+    <!-- Translators: The same line: the channel is copy-protected. -->
+    <string name="live_failure_protected">This channel is copy-protected. Choose another channel.</string>
+    <!-- Translators: The same line: the video decoder of the TV is in use. -->
+    <string name="live_failure_decoder">The TV\'s video decoder is busy. Try again in a moment.</string>
+    <!-- Translators: The same line when the channel did not start and the reason is not known. -->
+    <string name="live_failure_failed">It did not start. Try again in a moment.</string>
+    <!-- Translators: Hint in the corner, after small pictures of the remote keys that do it. Short, no full stop. -->
+    <string name="live_failure_change_channel">Change channel</string>
+    <!-- Translators: Button above the channel cards that opens the TV programme schedule. Keep it to one or two short words. -->
+    <string name="live_pill_guide">TV guide</string>
 </resources>

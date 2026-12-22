@@ -2,8 +2,6 @@ package tv.own.owntv.player
 
 import java.io.File
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.R
 import tv.own.owntv.core.i18n.HorizontalDirection.END
@@ -32,7 +30,31 @@ class LiveFailurePolicyTest {
     fun `a channel the provider is not sending has no button and says to come back`() {
         val note = LivePreviewPolicy.failed(PlaybackFailure.NotSent, null)
         assertEquals(FailureButton.NONE, LiveFailurePolicy.button(note, recordingConflict = false))
-        assertEquals(R.string.live_failure_later, LiveFailurePolicy.advice(note))
+        assertEquals(R.string.live_failure_title, LiveFailurePolicy.headline(note))
+        assertEquals(R.string.live_failure_not_sent, LiveFailurePolicy.line(note, recordingConflict = false))
+    }
+
+    @Test
+    fun `every reason has its headline and its line`() {
+        val unavailable = R.string.live_failure_title
+        val notOnThisTv = R.string.live_failure_title_tv
+        val expected = mapOf(
+            PreviewNote.NOT_SENT to (unavailable to R.string.live_failure_not_sent),
+            PreviewNote.NOT_FOUND to (unavailable to R.string.live_failure_not_found),
+            PreviewNote.NO_ANSWER to (unavailable to R.string.live_failure_no_answer),
+            PreviewNote.REFUSED to (unavailable to R.string.live_failure_refused),
+            PreviewNote.ACCOUNT_BUSY to (unavailable to R.string.live_failure_account),
+            PreviewNote.ONE_STREAM to (unavailable to R.string.live_failure_account),
+            PreviewNote.DECODER_BUSY to (unavailable to R.string.live_failure_decoder),
+            PreviewNote.FAILED to (unavailable to R.string.live_failure_failed),
+            PreviewNote.OFF to (unavailable to R.string.live_failure_failed),
+            PreviewNote.OFFLINE to (R.string.live_preview_offline to R.string.live_failure_connection),
+            PreviewNote.FORMAT to (notOnThisTv to R.string.live_failure_format),
+            PreviewNote.PROTECTED to (notOnThisTv to R.string.live_failure_protected),
+        )
+        val shown = PreviewNote.entries.associateWith { LiveFailurePolicy.headline(it) to LiveFailurePolicy.line(it, recordingConflict = false) }
+        assertEquals(expected, shown)
+        PreviewNote.entries.forEach { assertEquals(R.string.player_recording_conflict, LiveFailurePolicy.line(it, recordingConflict = true)) }
     }
 
     @Test
@@ -89,25 +111,21 @@ class LiveFailurePolicyTest {
 
     @Test
     fun `the hint names only keys that change channel`() {
-        assertEquals(R.string.live_failure_keys, LiveFailurePolicy.keysHint(zapping, canZap = true))
+        assertEquals(listOf("▲", "▼", "CH+", "CH−"), LiveFailurePolicy.zapKeys(zapping, canZap = true))
         for (job in listOf(PlayerDpadUpDownAction.CONTROLS_AND_HISTORY, PlayerDpadUpDownAction.DISABLED)) {
-            assertEquals(R.string.live_failure_keys_ch, LiveFailurePolicy.keysHint(PlayerRemoteOptions(dpadUpDown = job), canZap = true))
+            assertEquals(listOf("CH+", "CH−"), LiveFailurePolicy.zapKeys(PlayerRemoteOptions(dpadUpDown = job), canZap = true))
         }
-        assertNull(LiveFailurePolicy.keysHint(zapping, canZap = false))
+        assertEquals(emptyList<String>(), LiveFailurePolicy.zapKeys(zapping, canZap = false))
     }
 
     @Test
-    fun `every language has the texts, with the key names left to right`() {
+    fun `every language has the texts and the short name of the guide`() {
         val files = File("src/main/res").listFiles().orEmpty().map { File(it, "strings_live.xml") }.filter { it.exists() }
         assertEquals("English and 27 translations", 28, files.size)
         files.forEach { file ->
-            val lines = file.readLines().filter { "name=\"live_failure_" in it }
-            assertEquals(file.path, 8, lines.size)
-            val keys = lines.filter { "live_failure_keys" in it }
-            assertTrue(file.path, keys.all { "CH+ / CH−" in it })
-            if ("values-ar" in file.path || "values-ckb" in file.path) {
-                assertTrue(file.path, keys.all { "\\u2066CH+ / CH−\\u2069" in it })
-            }
+            val lines = file.readLines()
+            assertEquals(file.path, 13, lines.count { "name=\"live_failure_" in it })
+            assertEquals(file.path, 1, lines.count { "name=\"live_pill_guide\"" in it })
         }
     }
 }

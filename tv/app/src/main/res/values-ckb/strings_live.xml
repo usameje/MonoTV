@@ -11,12 +11,18 @@
     <string name="live_preview_decoder_busy">دیکۆدەری ڤیدیۆی تەلەفزیۆنەکە سەرقاڵە</string>
     <string name="live_preview_failed">ئەم کەناڵە ئێستا کارناکات</string>
     <string name="live_search_again">دووبارە بگەڕێ</string>
-    <string name="live_failure_later">دواتر هەوڵ بدەرەوە</string>
-    <string name="live_failure_moment">دوای کەمێک هەوڵ بدەرەوە</string>
-    <string name="live_failure_connection">پەیوەندیی ئینتەرنێتەکەت بپشکنە</string>
-    <string name="live_failure_other_device">لە ئامێرەکەی تر بیوەستێنە، پاشان هەوڵ بدەرەوە</string>
-    <string name="live_failure_ask_provider">دەربارەی ئەم کەناڵە لە دابینکەرەکەت بپرسە</string>
-    <string name="live_failure_another_channel">کەناڵێکی تر هەڵبژێرە</string>
-    <string name="live_failure_keys">▲▼ یان \u2066CH+ / CH−\u2069 بۆ گۆڕینی کەناڵ</string>
-    <string name="live_failure_keys_ch">\u2066CH+ / CH−\u2069 بۆ گۆڕینی کەناڵ</string>
+    <string name="live_failure_title">ئەم کەناڵە ئێستا بەردەست نییە</string>
+    <string name="live_failure_title_tv">ئەم کەناڵە لەسەر ئەم تەلەفزیۆنە کارناکات</string>
+    <string name="live_failure_not_sent">دابینکەر ئێستا ئەم کەناڵە نانێرێت. دواتر هەوڵ بدەرەوە.</string>
+    <string name="live_failure_not_found">دابینکەر ئێستا ئەم کەناڵەی نییە. دواتر هەوڵ بدەرەوە.</string>
+    <string name="live_failure_no_answer">دابینکەر وەڵام ناداتەوە. دوای کەمێک هەوڵ بدەرەوە.</string>
+    <string name="live_failure_refused">دابینکەر ئەم کەناڵەی ڕەتکردەوە. لەبارەیەوە لێی بپرسە.</string>
+    <string name="live_failure_connection">پەیوەندیی ئینتەرنێتەکەت بپشکنە.</string>
+    <string name="live_failure_account">ئەم هەژمارە ئێستا لە شوێنێکی تر کاردەکات. لە ئامێرەکەی تر بیوەستێنە، پاشان هەوڵ بدەرەوە.</string>
+    <string name="live_failure_format">ئەم تەلەفزیۆنە ناتوانێت فۆرماتی ئەم کەناڵە لێبدات. کەناڵێکی تر هەڵبژێرە.</string>
+    <string name="live_failure_protected">ئەم کەناڵە لە کۆپیکردن پارێزراوە. کەناڵێکی تر هەڵبژێرە.</string>
+    <string name="live_failure_decoder">دیکۆدەری ڤیدیۆی تەلەفزیۆنەکە سەرقاڵە. دوای کەمێک هەوڵ بدەرەوە.</string>
+    <string name="live_failure_failed">دەستی پێنەکرد. دوای کەمێک هەوڵ بدەرەوە.</string>
+    <string name="live_failure_change_channel">گۆڕینی کەناڵ</string>
+    <string name="live_pill_guide">ڕێبەری تیڤی</string>
 </resources>

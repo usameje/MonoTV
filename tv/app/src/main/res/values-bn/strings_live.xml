@@ -11,12 +11,18 @@
     <string name="live_preview_decoder_busy">টিভির ভিডিও ডিকোডার ব্যস্ত</string>
     <string name="live_preview_failed">এই চ্যানেলটি এখন চলছে না</string>
     <string name="live_search_again">আবার খুঁজুন</string>
-    <string name="live_failure_later">পরে আবার চেষ্টা করুন</string>
-    <string name="live_failure_moment">একটু পরে আবার চেষ্টা করুন</string>
-    <string name="live_failure_connection">আপনার ইন্টারনেট সংযোগ দেখুন</string>
-    <string name="live_failure_other_device">অন্য ডিভাইসে এটি বন্ধ করে আবার চেষ্টা করুন</string>
-    <string name="live_failure_ask_provider">এই চ্যানেল সম্পর্কে প্রদানকারীকে জিজ্ঞাসা করুন</string>
-    <string name="live_failure_another_channel">অন্য একটি চ্যানেল বেছে নিন</string>
-    <string name="live_failure_keys">▲▼ বা CH+ / CH−: চ্যানেল বদলান</string>
-    <string name="live_failure_keys_ch">CH+ / CH−: চ্যানেল বদলান</string>
+    <string name="live_failure_title">এই চ্যানেলটি এখন পাওয়া যাচ্ছে না</string>
+    <string name="live_failure_title_tv">এই টিভিতে চ্যানেলটি চালানো যায় না</string>
+    <string name="live_failure_not_sent">প্রদানকারী এখন এই চ্যানেলটি পাঠাচ্ছে না। পরে আবার চেষ্টা করুন।</string>
+    <string name="live_failure_not_found">প্রদানকারীর কাছে এই চ্যানেলটি এখন নেই। পরে আবার চেষ্টা করুন।</string>
+    <string name="live_failure_no_answer">প্রদানকারী সাড়া দিচ্ছে না। একটু পরে আবার চেষ্টা করুন।</string>
+    <string name="live_failure_refused">প্রদানকারী এই চ্যানেলটি প্রত্যাখ্যান করেছে। এ বিষয়ে তাদের জিজ্ঞাসা করুন।</string>
+    <string name="live_failure_connection">আপনার ইন্টারনেট সংযোগ দেখুন।</string>
+    <string name="live_failure_account">এই অ্যাকাউন্টটি এখন অন্য কোথাও চলছে। অন্য ডিভাইসে এটি বন্ধ করে আবার চেষ্টা করুন।</string>
+    <string name="live_failure_format">এই টিভি এই চ্যানেলের ফরম্যাট চালাতে পারে না। অন্য একটি চ্যানেল বেছে নিন।</string>
+    <string name="live_failure_protected">এই চ্যানেলটি কপি-সুরক্ষিত। অন্য একটি চ্যানেল বেছে নিন।</string>
+    <string name="live_failure_decoder">টিভির ভিডিও ডিকোডার ব্যস্ত। একটু পরে আবার চেষ্টা করুন।</string>
+    <string name="live_failure_failed">এটি শুরু হয়নি। একটু পরে আবার চেষ্টা করুন।</string>
+    <string name="live_failure_change_channel">চ্যানেল বদলান</string>
+    <string name="live_pill_guide">টিভি গাইড</string>
 </resources>

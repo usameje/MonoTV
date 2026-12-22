@@ -11,12 +11,18 @@
     <string name="live_preview_decoder_busy">Відеодекодер телевізора зайнятий</string>
     <string name="live_preview_failed">Цей канал зараз не працює</string>
     <string name="live_search_again">Шукати знову</string>
-    <string name="live_failure_later">Спробуйте пізніше</string>
-    <string name="live_failure_moment">Спробуйте ще раз за мить</string>
-    <string name="live_failure_connection">Перевірте підключення до інтернету</string>
-    <string name="live_failure_other_device">Зупиніть перегляд на іншому пристрої та спробуйте ще раз</string>
-    <string name="live_failure_ask_provider">Запитайте про цей канал у провайдера</string>
-    <string name="live_failure_another_channel">Виберіть інший канал</string>
-    <string name="live_failure_keys">▲▼ або CH+ / CH−: перемкнути канал</string>
-    <string name="live_failure_keys_ch">CH+ / CH−: перемкнути канал</string>
+    <string name="live_failure_title">Канал зараз недоступний</string>
+    <string name="live_failure_title_tv">Цей канал не можна відтворити на цьому телевізорі</string>
+    <string name="live_failure_not_sent">Провайдер зараз не передає цей канал. Спробуйте пізніше.</string>
+    <string name="live_failure_not_found">У провайдера зараз немає цього каналу. Спробуйте пізніше.</string>
+    <string name="live_failure_no_answer">Провайдер не відповідає. Спробуйте ще раз за мить.</string>
+    <string name="live_failure_refused">Провайдер відхилив цей канал. Запитайте в нього про причину.</string>
+    <string name="live_failure_connection">Перевірте підключення до інтернету.</string>
+    <string name="live_failure_account">Цей обліковий запис уже використовується деінде. Зупиніть перегляд на іншому пристрої та спробуйте ще раз.</string>
+    <string name="live_failure_format">Цей телевізор не підтримує формат каналу. Виберіть інший канал.</string>
+    <string name="live_failure_protected">Цей канал захищено від копіювання. Виберіть інший канал.</string>
+    <string name="live_failure_decoder">Відеодекодер телевізора зайнятий. Спробуйте ще раз за мить.</string>
+    <string name="live_failure_failed">Він не запустився. Спробуйте ще раз за мить.</string>
+    <string name="live_failure_change_channel">Перемкнути канал</string>
+    <string name="live_pill_guide">Телепрограма</string>
 </resources>

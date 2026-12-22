@@ -11,12 +11,18 @@
     <string name="live_preview_decoder_busy">Il decoder video della TV è occupato</string>
     <string name="live_preview_failed">Questo canale non funziona al momento</string>
     <string name="live_search_again">Cerca di nuovo</string>
-    <string name="live_failure_later">Riprova più tardi</string>
-    <string name="live_failure_moment">Riprova tra un momento</string>
-    <string name="live_failure_connection">Controlla la connessione a Internet</string>
-    <string name="live_failure_other_device">Interrompilo sull\'altro dispositivo, poi riprova</string>
-    <string name="live_failure_ask_provider">Chiedi al provider informazioni su questo canale</string>
-    <string name="live_failure_another_channel">Scegli un altro canale</string>
-    <string name="live_failure_keys">▲▼ o CH+ / CH−: cambia canale</string>
-    <string name="live_failure_keys_ch">CH+ / CH−: cambia canale</string>
+    <string name="live_failure_title">Questo canale non è disponibile al momento</string>
+    <string name="live_failure_title_tv">Questo canale non è riproducibile su questa TV</string>
+    <string name="live_failure_not_sent">Il provider non sta inviando questo canale al momento. Riprova più tardi.</string>
+    <string name="live_failure_not_found">Il provider non ha questo canale al momento. Riprova più tardi.</string>
+    <string name="live_failure_no_answer">Il provider non risponde. Riprova tra un momento.</string>
+    <string name="live_failure_refused">Il provider ha rifiutato questo canale. Chiedi informazioni al provider.</string>
+    <string name="live_failure_connection">Controlla la connessione a Internet.</string>
+    <string name="live_failure_account">Questo account è già in riproduzione altrove. Interrompilo sull\'altro dispositivo, poi riprova.</string>
+    <string name="live_failure_format">Questa TV non può riprodurre il formato del canale. Scegli un altro canale.</string>
+    <string name="live_failure_protected">Questo canale è protetto da copia. Scegli un altro canale.</string>
+    <string name="live_failure_decoder">Il decoder video della TV è occupato. Riprova tra un momento.</string>
+    <string name="live_failure_failed">Non si è avviato. Riprova tra un momento.</string>
+    <string name="live_failure_change_channel">Cambia canale</string>
+    <string name="live_pill_guide">Guida TV</string>
 </resources>

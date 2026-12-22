@@ -416,7 +416,8 @@ internal fun BoxScope.ShellPlayerOverlay(
                         }
                     } else null,
                     zapChannel = if (isLiveChannel) {
-                        previewChannel?.let { tv.own.owntv.player.DirectTuneChannelInfo(it.number, it.name, it.logoUrl) }
+                        val names = tv.own.owntv.features.live.LocalChannelNames.current
+                        previewChannel?.let { tv.own.owntv.player.DirectTuneChannelInfo(it.number, it.name, it.logoUrl, shown = names.of(it)) }
                     } else null,
                     openingChannel = isTunedLive && openingChannel != null,
                     // Guide card for the playing channel (nowNext follows previewChannel = what's playing).

@@ -11,12 +11,18 @@
     <string name="live_preview_decoder_busy">De videodecoder van de tv is bezet</string>
     <string name="live_preview_failed">Deze zender speelt nu niet</string>
     <string name="live_search_again">Opnieuw zoeken</string>
-    <string name="live_failure_later">Probeer het later opnieuw</string>
-    <string name="live_failure_moment">Probeer het zo opnieuw</string>
-    <string name="live_failure_connection">Controleer je internetverbinding</string>
-    <string name="live_failure_other_device">Stop het op het andere apparaat en probeer het opnieuw</string>
-    <string name="live_failure_ask_provider">Vraag je aanbieder naar deze zender</string>
-    <string name="live_failure_another_channel">Kies een andere zender</string>
-    <string name="live_failure_keys">▲▼ of CH+ / CH−: van zender wisselen</string>
-    <string name="live_failure_keys_ch">CH+ / CH−: van zender wisselen</string>
+    <string name="live_failure_title">Deze zender is nu niet beschikbaar</string>
+    <string name="live_failure_title_tv">Deze zender kan niet op deze tv worden afgespeeld</string>
+    <string name="live_failure_not_sent">De aanbieder zendt deze zender nu niet uit. Probeer het later opnieuw.</string>
+    <string name="live_failure_not_found">De aanbieder heeft deze zender nu niet. Probeer het later opnieuw.</string>
+    <string name="live_failure_no_answer">De aanbieder reageert niet. Probeer het zo opnieuw.</string>
+    <string name="live_failure_refused">De aanbieder heeft deze zender geweigerd. Vraag het daar na.</string>
+    <string name="live_failure_connection">Controleer je internetverbinding.</string>
+    <string name="live_failure_account">Dit account speelt al ergens anders af. Stop het op het andere apparaat en probeer het opnieuw.</string>
+    <string name="live_failure_format">Deze tv kan het formaat van deze zender niet afspelen. Kies een andere zender.</string>
+    <string name="live_failure_protected">Deze zender is beveiligd tegen kopiëren. Kies een andere zender.</string>
+    <string name="live_failure_decoder">De videodecoder van de tv is bezet. Probeer het zo opnieuw.</string>
+    <string name="live_failure_failed">De zender is niet gestart. Probeer het zo opnieuw.</string>
+    <string name="live_failure_change_channel">Van zender wisselen</string>
+    <string name="live_pill_guide">Tv-gids</string>
 </resources>

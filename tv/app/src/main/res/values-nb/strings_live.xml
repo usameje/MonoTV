@@ -11,12 +11,18 @@
     <string name="live_preview_decoder_busy">TV-ens videodekoder er opptatt</string>
     <string name="live_preview_failed">Denne kanalen spiller ikke nå</string>
     <string name="live_search_again">Søk igjen</string>
-    <string name="live_failure_later">Prøv igjen senere</string>
-    <string name="live_failure_moment">Prøv igjen om et øyeblikk</string>
-    <string name="live_failure_connection">Sjekk internettforbindelsen</string>
-    <string name="live_failure_other_device">Stopp den på den andre enheten, og prøv igjen</string>
-    <string name="live_failure_ask_provider">Spør leverandøren om denne kanalen</string>
-    <string name="live_failure_another_channel">Velg en annen kanal</string>
-    <string name="live_failure_keys">▲▼ eller CH+ / CH−: bytt kanal</string>
-    <string name="live_failure_keys_ch">CH+ / CH−: bytt kanal</string>
+    <string name="live_failure_title">Kanalen er ikke tilgjengelig akkurat nå</string>
+    <string name="live_failure_title_tv">Kanalen kan ikke spilles av på denne TV-en</string>
+    <string name="live_failure_not_sent">Leverandøren sender ikke denne kanalen nå. Prøv igjen senere.</string>
+    <string name="live_failure_not_found">Leverandøren har ikke denne kanalen nå. Prøv igjen senere.</string>
+    <string name="live_failure_no_answer">Leverandøren svarer ikke. Prøv igjen om et øyeblikk.</string>
+    <string name="live_failure_refused">Leverandøren avviste denne kanalen. Spør dem om den.</string>
+    <string name="live_failure_connection">Sjekk internettforbindelsen.</string>
+    <string name="live_failure_account">Kontoen spiller allerede et annet sted. Stopp den på den andre enheten, og prøv igjen.</string>
+    <string name="live_failure_format">Denne TV-en kan ikke spille av kanalens format. Velg en annen kanal.</string>
+    <string name="live_failure_protected">Denne kanalen er kopibeskyttet. Velg en annen kanal.</string>
+    <string name="live_failure_decoder">TV-ens videodekoder er opptatt. Prøv igjen om et øyeblikk.</string>
+    <string name="live_failure_failed">Den startet ikke. Prøv igjen om et øyeblikk.</string>
+    <string name="live_failure_change_channel">Bytt kanal</string>
+    <string name="live_pill_guide">TV-guide</string>
 </resources>

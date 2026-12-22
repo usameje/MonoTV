@@ -11,12 +11,18 @@
     <string name="live_preview_decoder_busy">Dekoder wideo telewizora jest zajęty</string>
     <string name="live_preview_failed">Ten kanał teraz nie działa</string>
     <string name="live_search_again">Szukaj ponownie</string>
-    <string name="live_failure_later">Spróbuj ponownie później</string>
-    <string name="live_failure_moment">Spróbuj ponownie za chwilę</string>
-    <string name="live_failure_connection">Sprawdź połączenie z internetem</string>
-    <string name="live_failure_other_device">Zatrzymaj na drugim urządzeniu i spróbuj ponownie</string>
-    <string name="live_failure_ask_provider">Zapytaj dostawcę o ten kanał</string>
-    <string name="live_failure_another_channel">Wybierz inny kanał</string>
-    <string name="live_failure_keys">▲▼ lub CH+ / CH−: zmiana kanału</string>
-    <string name="live_failure_keys_ch">CH+ / CH−: zmiana kanału</string>
+    <string name="live_failure_title">Ten kanał jest teraz niedostępny</string>
+    <string name="live_failure_title_tv">Tego kanału nie można odtworzyć na tym telewizorze</string>
+    <string name="live_failure_not_sent">Dostawca nie nadaje teraz tego kanału. Spróbuj ponownie później.</string>
+    <string name="live_failure_not_found">Dostawca nie ma teraz tego kanału. Spróbuj ponownie później.</string>
+    <string name="live_failure_no_answer">Dostawca nie odpowiada. Spróbuj ponownie za chwilę.</string>
+    <string name="live_failure_refused">Dostawca odrzucił ten kanał. Zapytaj go o to.</string>
+    <string name="live_failure_connection">Sprawdź połączenie z internetem.</string>
+    <string name="live_failure_account">To konto odtwarza już coś w innym miejscu. Zatrzymaj na drugim urządzeniu i spróbuj ponownie.</string>
+    <string name="live_failure_format">Ten telewizor nie odtworzy formatu tego kanału. Wybierz inny kanał.</string>
+    <string name="live_failure_protected">Ten kanał jest chroniony przed kopiowaniem. Wybierz inny kanał.</string>
+    <string name="live_failure_decoder">Dekoder wideo telewizora jest zajęty. Spróbuj ponownie za chwilę.</string>
+    <string name="live_failure_failed">Kanał się nie uruchomił. Spróbuj ponownie za chwilę.</string>
+    <string name="live_failure_change_channel">Zmień kanał</string>
+    <string name="live_pill_guide">Program TV</string>
 </resources>

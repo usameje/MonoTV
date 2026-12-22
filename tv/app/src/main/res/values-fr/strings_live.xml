@@ -11,12 +11,18 @@
     <string name="live_preview_decoder_busy">Le décodeur vidéo du téléviseur est occupé</string>
     <string name="live_preview_failed">Cette chaîne ne fonctionne pas pour le moment</string>
     <string name="live_search_again">Relancer la recherche</string>
-    <string name="live_failure_later">Réessayez plus tard</string>
-    <string name="live_failure_moment">Réessayez dans un instant</string>
-    <string name="live_failure_connection">Vérifiez votre connexion Internet</string>
-    <string name="live_failure_other_device">Arrêtez-le sur l\'autre appareil, puis réessayez</string>
-    <string name="live_failure_ask_provider">Renseignez-vous sur cette chaîne auprès de votre fournisseur</string>
-    <string name="live_failure_another_channel">Choisissez une autre chaîne</string>
-    <string name="live_failure_keys">▲▼ ou CH+ / CH− : changer de chaîne</string>
-    <string name="live_failure_keys_ch">CH+ / CH− : changer de chaîne</string>
+    <string name="live_failure_title">Cette chaîne est indisponible pour le moment</string>
+    <string name="live_failure_title_tv">Cette chaîne ne peut pas être lue sur ce téléviseur</string>
+    <string name="live_failure_not_sent">Le fournisseur n\'envoie pas cette chaîne pour le moment. Réessayez plus tard.</string>
+    <string name="live_failure_not_found">Le fournisseur n\'a pas cette chaîne pour le moment. Réessayez plus tard.</string>
+    <string name="live_failure_no_answer">Le fournisseur ne répond pas. Réessayez dans un instant.</string>
+    <string name="live_failure_refused">Le fournisseur a refusé cette chaîne. Contactez-le à ce sujet.</string>
+    <string name="live_failure_connection">Vérifiez votre connexion Internet.</string>
+    <string name="live_failure_account">Ce compte est déjà en lecture ailleurs. Arrêtez-le sur l\'autre appareil, puis réessayez.</string>
+    <string name="live_failure_format">Ce téléviseur ne peut pas lire le format de cette chaîne. Choisissez une autre chaîne.</string>
+    <string name="live_failure_protected">Cette chaîne est protégée contre la copie. Choisissez une autre chaîne.</string>
+    <string name="live_failure_decoder">Le décodeur vidéo du téléviseur est occupé. Réessayez dans un instant.</string>
+    <string name="live_failure_failed">Elle n\'a pas démarré. Réessayez dans un instant.</string>
+    <string name="live_failure_change_channel">Changer de chaîne</string>
+    <string name="live_pill_guide">Guide TV</string>
 </resources>

@@ -11,12 +11,18 @@
     <string name="live_preview_decoder_busy">ടിവിയുടെ വീഡിയോ ഡീകോഡർ തിരക്കിലാണ്</string>
     <string name="live_preview_failed">ഈ ചാനൽ ഇപ്പോൾ പ്ലേ ആകുന്നില്ല</string>
     <string name="live_search_again">വീണ്ടും തിരയുക</string>
-    <string name="live_failure_later">പിന്നീട് വീണ്ടും ശ്രമിക്കുക</string>
-    <string name="live_failure_moment">അൽപ്പസമയത്തിനുശേഷം വീണ്ടും ശ്രമിക്കുക</string>
-    <string name="live_failure_connection">ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിക്കുക</string>
-    <string name="live_failure_other_device">മറ്റേ ഉപകരണത്തിൽ ഇത് നിർത്തി വീണ്ടും ശ്രമിക്കുക</string>
-    <string name="live_failure_ask_provider">ഈ ചാനലിനെക്കുറിച്ച് ദാതാവിനോട് ചോദിക്കുക</string>
-    <string name="live_failure_another_channel">മറ്റൊരു ചാനൽ തിരഞ്ഞെടുക്കുക</string>
-    <string name="live_failure_keys">▲▼ അല്ലെങ്കിൽ CH+ / CH−: ചാനൽ മാറ്റുക</string>
-    <string name="live_failure_keys_ch">CH+ / CH−: ചാനൽ മാറ്റുക</string>
+    <string name="live_failure_title">ഈ ചാനൽ ഇപ്പോൾ ലഭ്യമല്ല</string>
+    <string name="live_failure_title_tv">ഈ ചാനൽ ഈ ടിവിയിൽ പ്ലേ ചെയ്യാനാവില്ല</string>
+    <string name="live_failure_not_sent">ദാതാവ് ഇപ്പോൾ ഈ ചാനൽ അയയ്ക്കുന്നില്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="live_failure_not_found">ദാതാവിന്റെ പക്കൽ ഈ ചാനൽ ഇപ്പോൾ ഇല്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="live_failure_no_answer">ദാതാവ് പ്രതികരിക്കുന്നില്ല. അൽപ്പസമയത്തിനുശേഷം വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="live_failure_refused">ദാതാവ് ഈ ചാനൽ നിരസിച്ചു. ഇതിനെക്കുറിച്ച് അവരോട് ചോദിക്കുക.</string>
+    <string name="live_failure_connection">ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിക്കുക.</string>
+    <string name="live_failure_account">ഈ അക്കൗണ്ട് ഇപ്പോൾ മറ്റെവിടെയോ പ്ലേ ചെയ്യുന്നു. മറ്റേ ഉപകരണത്തിൽ ഇത് നിർത്തി വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="live_failure_format">ഈ ചാനലിന്റെ ഫോർമാറ്റ് ഈ ടിവിക്ക് പ്ലേ ചെയ്യാനാവില്ല. മറ്റൊരു ചാനൽ തിരഞ്ഞെടുക്കുക.</string>
+    <string name="live_failure_protected">ഈ ചാനൽ പകർപ്പ്-സംരക്ഷിതമാണ്. മറ്റൊരു ചാനൽ തിരഞ്ഞെടുക്കുക.</string>
+    <string name="live_failure_decoder">ടിവിയുടെ വീഡിയോ ഡീകോഡർ തിരക്കിലാണ്. അൽപ്പസമയത്തിനുശേഷം വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="live_failure_failed">ഇത് ആരംഭിച്ചില്ല. അൽപ്പസമയത്തിനുശേഷം വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="live_failure_change_channel">ചാനൽ മാറ്റുക</string>
+    <string name="live_pill_guide">ടിവി ഗൈഡ്</string>
 </resources>

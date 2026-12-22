@@ -11,12 +11,18 @@
     <string name="live_preview_decoder_busy">TV\'nin video kod çözücüsü meşgul</string>
     <string name="live_preview_failed">Bu kanal şu anda oynatılamıyor</string>
     <string name="live_search_again">Yeniden ara</string>
-    <string name="live_failure_later">Daha sonra tekrar deneyin</string>
-    <string name="live_failure_moment">Birazdan tekrar deneyin</string>
-    <string name="live_failure_connection">İnternet bağlantınızı kontrol edin</string>
-    <string name="live_failure_other_device">Diğer cihazda durdurup tekrar deneyin</string>
-    <string name="live_failure_ask_provider">Bu kanalı sağlayıcınıza sorun</string>
-    <string name="live_failure_another_channel">Başka bir kanal seçin</string>
-    <string name="live_failure_keys">▲▼ veya CH+ / CH−: kanal değiştir</string>
-    <string name="live_failure_keys_ch">CH+ / CH−: kanal değiştir</string>
+    <string name="live_failure_title">Bu kanal şu anda kullanılamıyor</string>
+    <string name="live_failure_title_tv">Bu kanal bu TV\'de oynatılamıyor</string>
+    <string name="live_failure_not_sent">Sağlayıcı şu anda bu kanalı göndermiyor. Daha sonra tekrar deneyin.</string>
+    <string name="live_failure_not_found">Sağlayıcıda bu kanal şu anda yok. Daha sonra tekrar deneyin.</string>
+    <string name="live_failure_no_answer">Sağlayıcı yanıt vermiyor. Birazdan tekrar deneyin.</string>
+    <string name="live_failure_refused">Sağlayıcı bu kanalı reddetti. Nedenini sağlayıcınıza sorun.</string>
+    <string name="live_failure_connection">İnternet bağlantınızı kontrol edin.</string>
+    <string name="live_failure_account">Bu hesap şu anda başka bir yerde oynatılıyor. Diğer cihazda durdurup tekrar deneyin.</string>
+    <string name="live_failure_format">Bu TV, kanalın biçimini oynatamıyor. Başka bir kanal seçin.</string>
+    <string name="live_failure_protected">Bu kanal kopyaya karşı korumalı. Başka bir kanal seçin.</string>
+    <string name="live_failure_decoder">TV\'nin video kod çözücüsü meşgul. Birazdan tekrar deneyin.</string>
+    <string name="live_failure_failed">Kanal başlamadı. Birazdan tekrar deneyin.</string>
+    <string name="live_failure_change_channel">Kanal değiştir</string>
+    <string name="live_pill_guide">TV rehberi</string>
 </resources>

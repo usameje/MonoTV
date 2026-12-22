@@ -11,12 +11,18 @@
     <string name="live_preview_decoder_busy">テレビの映像デコーダーが使用中です</string>
     <string name="live_preview_failed">このチャンネルは現在再生できません</string>
     <string name="live_search_again">もう一度検索</string>
-    <string name="live_failure_later">後でもう一度お試しください</string>
-    <string name="live_failure_moment">少し待ってからもう一度お試しください</string>
-    <string name="live_failure_connection">インターネット接続を確認してください</string>
-    <string name="live_failure_other_device">他のデバイスで停止してから、もう一度お試しください</string>
-    <string name="live_failure_ask_provider">このチャンネルについてプロバイダーにお問い合わせください</string>
-    <string name="live_failure_another_channel">別のチャンネルを選んでください</string>
-    <string name="live_failure_keys">▲▼ または CH+ / CH−：チャンネル切り替え</string>
-    <string name="live_failure_keys_ch">CH+ / CH−：チャンネル切り替え</string>
+    <string name="live_failure_title">このチャンネルは現在ご利用いただけません</string>
+    <string name="live_failure_title_tv">このチャンネルはこのテレビでは再生できません</string>
+    <string name="live_failure_not_sent">プロバイダーは現在このチャンネルを配信していません。後でもう一度お試しください。</string>
+    <string name="live_failure_not_found">このチャンネルは現在プロバイダーにありません。後でもう一度お試しください。</string>
+    <string name="live_failure_no_answer">プロバイダーが応答しません。少し待ってからもう一度お試しください。</string>
+    <string name="live_failure_refused">プロバイダーがこのチャンネルを拒否しました。プロバイダーにお問い合わせください。</string>
+    <string name="live_failure_connection">インターネット接続を確認してください。</string>
+    <string name="live_failure_account">このアカウントは別の場所で再生中です。他のデバイスで停止してから、もう一度お試しください。</string>
+    <string name="live_failure_format">このテレビはこのチャンネルの形式を再生できません。別のチャンネルを選んでください。</string>
+    <string name="live_failure_protected">このチャンネルはコピー保護されています。別のチャンネルを選んでください。</string>
+    <string name="live_failure_decoder">テレビの映像デコーダーが使用中です。少し待ってからもう一度お試しください。</string>
+    <string name="live_failure_failed">再生を開始できませんでした。少し待ってからもう一度お試しください。</string>
+    <string name="live_failure_change_channel">チャンネル切り替え</string>
+    <string name="live_pill_guide">番組表</string>
 </resources>

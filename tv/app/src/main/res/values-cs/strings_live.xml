@@ -11,12 +11,18 @@
     <string name="live_preview_decoder_busy">Videodekodér televize je zaneprázdněný</string>
     <string name="live_preview_failed">Tento kanál teď nehraje</string>
     <string name="live_search_again">Hledat znovu</string>
-    <string name="live_failure_later">Zkuste to později</string>
-    <string name="live_failure_moment">Zkuste to za chvíli znovu</string>
-    <string name="live_failure_connection">Zkontrolujte připojení k internetu</string>
-    <string name="live_failure_other_device">Zastavte ho na druhém zařízení a zkuste to znovu</string>
-    <string name="live_failure_ask_provider">Zeptejte se na tento kanál poskytovatele</string>
-    <string name="live_failure_another_channel">Vyberte jiný kanál</string>
-    <string name="live_failure_keys">▲▼ nebo CH+ / CH−: změna kanálu</string>
-    <string name="live_failure_keys_ch">CH+ / CH−: změna kanálu</string>
+    <string name="live_failure_title">Tento kanál teď není dostupný</string>
+    <string name="live_failure_title_tv">Tento kanál na této televizi nelze přehrát</string>
+    <string name="live_failure_not_sent">Poskytovatel teď tento kanál nevysílá. Zkuste to později.</string>
+    <string name="live_failure_not_found">Poskytovatel teď tento kanál nemá. Zkuste to později.</string>
+    <string name="live_failure_no_answer">Poskytovatel neodpovídá. Zkuste to za chvíli znovu.</string>
+    <string name="live_failure_refused">Poskytovatel tento kanál odmítl. Zeptejte se ho na něj.</string>
+    <string name="live_failure_connection">Zkontrolujte připojení k internetu.</string>
+    <string name="live_failure_account">Tento účet se už přehrává jinde. Zastavte ho na druhém zařízení a zkuste to znovu.</string>
+    <string name="live_failure_format">Tato televize neumí přehrát formát tohoto kanálu. Vyberte jiný kanál.</string>
+    <string name="live_failure_protected">Tento kanál je chráněn proti kopírování. Vyberte jiný kanál.</string>
+    <string name="live_failure_decoder">Videodekodér televize je zaneprázdněný. Zkuste to za chvíli znovu.</string>
+    <string name="live_failure_failed">Kanál se nespustil. Zkuste to za chvíli znovu.</string>
+    <string name="live_failure_change_channel">Změnit kanál</string>
+    <string name="live_pill_guide">TV program</string>
 </resources>

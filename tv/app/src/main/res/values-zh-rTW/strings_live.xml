@@ -11,12 +11,18 @@
     <string name="live_preview_decoder_busy">電視的視訊解碼器忙碌中</string>
     <string name="live_preview_failed">此頻道目前無法播放</string>
     <string name="live_search_again">重新搜尋</string>
-    <string name="live_failure_later">請稍後再試</string>
-    <string name="live_failure_moment">請稍待片刻再試</string>
-    <string name="live_failure_connection">請檢查網路連線</string>
-    <string name="live_failure_other_device">請在另一台裝置上停止播放，然後重試</string>
-    <string name="live_failure_ask_provider">請向服務商詢問此頻道</string>
-    <string name="live_failure_another_channel">請選擇其他頻道</string>
-    <string name="live_failure_keys">▲▼ 或 CH+ / CH−：切換頻道</string>
-    <string name="live_failure_keys_ch">CH+ / CH−：切換頻道</string>
+    <string name="live_failure_title">此頻道目前無法使用</string>
+    <string name="live_failure_title_tv">此頻道無法在這台電視上播放</string>
+    <string name="live_failure_not_sent">服務商目前沒有傳送此頻道。請稍後再試。</string>
+    <string name="live_failure_not_found">服務商目前沒有此頻道。請稍後再試。</string>
+    <string name="live_failure_no_answer">服務商沒有回應。請稍待片刻再試。</string>
+    <string name="live_failure_refused">服務商拒絕了此頻道。請向服務商詢問。</string>
+    <string name="live_failure_connection">請檢查網路連線。</string>
+    <string name="live_failure_account">此帳戶正在其他地方播放。請在另一台裝置上停止播放，然後重試。</string>
+    <string name="live_failure_format">此電視無法播放該頻道的格式。請選擇其他頻道。</string>
+    <string name="live_failure_protected">此頻道受版權保護。請選擇其他頻道。</string>
+    <string name="live_failure_decoder">電視的視訊解碼器忙碌中。請稍待片刻再試。</string>
+    <string name="live_failure_failed">頻道未能開始播放。請稍待片刻再試。</string>
+    <string name="live_failure_change_channel">切換頻道</string>
+    <string name="live_pill_guide">節目表</string>
 </resources>

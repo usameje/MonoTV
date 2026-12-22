@@ -11,12 +11,18 @@
     <string name="live_preview_decoder_busy">Der Videodecoder des Fernsehers ist belegt</string>
     <string name="live_preview_failed">Dieser Sender läuft gerade nicht</string>
     <string name="live_search_again">Erneut suchen</string>
-    <string name="live_failure_later">Später erneut versuchen</string>
-    <string name="live_failure_moment">Gleich noch einmal versuchen</string>
-    <string name="live_failure_connection">Internetverbindung prüfen</string>
-    <string name="live_failure_other_device">Auf dem anderen Gerät beenden, dann erneut versuchen</string>
-    <string name="live_failure_ask_provider">Beim Anbieter nach diesem Sender fragen</string>
-    <string name="live_failure_another_channel">Einen anderen Sender wählen</string>
-    <string name="live_failure_keys">▲▼ oder CH+ / CH−: Sender wechseln</string>
-    <string name="live_failure_keys_ch">CH+ / CH−: Sender wechseln</string>
+    <string name="live_failure_title">Dieser Sender ist gerade nicht verfügbar</string>
+    <string name="live_failure_title_tv">Dieser Sender läuft nicht auf diesem Fernseher</string>
+    <string name="live_failure_not_sent">Der Anbieter sendet diesen Sender gerade nicht. Später erneut versuchen.</string>
+    <string name="live_failure_not_found">Der Anbieter hat diesen Sender gerade nicht. Später erneut versuchen.</string>
+    <string name="live_failure_no_answer">Der Anbieter antwortet nicht. Gleich noch einmal versuchen.</string>
+    <string name="live_failure_refused">Der Anbieter hat diesen Sender abgelehnt. Fragen Sie dort nach.</string>
+    <string name="live_failure_connection">Internetverbindung prüfen.</string>
+    <string name="live_failure_account">Dieses Konto spielt bereits woanders. Auf dem anderen Gerät beenden, dann erneut versuchen.</string>
+    <string name="live_failure_format">Dieser Fernseher kann das Format des Senders nicht abspielen. Einen anderen Sender wählen.</string>
+    <string name="live_failure_protected">Dieser Sender ist kopiergeschützt. Einen anderen Sender wählen.</string>
+    <string name="live_failure_decoder">Der Videodecoder des Fernsehers ist belegt. Gleich noch einmal versuchen.</string>
+    <string name="live_failure_failed">Er ist nicht gestartet. Gleich noch einmal versuchen.</string>
+    <string name="live_failure_change_channel">Sender wechseln</string>
+    <string name="live_pill_guide">TV-Guide</string>
 </resources>

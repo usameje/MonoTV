@@ -760,10 +760,12 @@ fun PlayerHud(
         // strip already names the channel, so only a direct tune — whose card names the channel the stream
         // is still switching to — draws here.
         val tuned = (tuneOsd as? TuneOsd.Tuned)?.info
-        // Under the channel's card, which stays up with it.
+        // It names the channel itself, so the channel's card is away while it is up.
         if (liveFailure != null) {
+            // The tuned channel, while the shell still names the one before.
+            val named = tuned?.takeIf { it.name != zapChannel?.name } ?: zapChannel
             LiveFailureMessage(
-                liveFailure, LiveFailurePolicy.keysHint(remoteOptions, canZap), retryFocus,
+                liveFailure, rememberFailedChannel(player, named), LiveFailurePolicy.zapKeys(remoteOptions, canZap), retryFocus,
                 onRetry = { player.retry() }, onClose = onBack,
             )
         }
@@ -772,7 +774,7 @@ fun PlayerHud(
                 .padding(start = 28.dp, top = if (controlsVisible) 92.dp else 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (liveFailure != null || (isLive && (tuned != null || (showFlash && !controlsVisible)))) {
+            if (liveFailure == null && isLive && (tuned != null || (showFlash && !controlsVisible))) {
                 // A fresh tune drives the card from the lookup result, not player metadata: the Stalker and
                 // mpv paths publish their metadata after an async resolve, which would show the old channel.
                 val named = tuned ?: zapChannel
