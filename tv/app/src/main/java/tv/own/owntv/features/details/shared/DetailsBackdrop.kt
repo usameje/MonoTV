@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.LayoutDirection
@@ -139,7 +138,7 @@ private fun Modifier.detailsScrim(page: Color, dim: () -> Float, bandTopPx: () -
     val measured = bandTopPx()
     val t = (if (measured.isNaN()) DetailsHeroScrim.BAND_TOP else measured / size.height - DetailsHeroScrim.BAND_LEAD)
         .coerceIn(0.25f, 0.85f)
-    val edge = if (page.luminance() < 0.2f) DARK_EDGE else page
+    val edge = DARK_EDGE
     val rtl = layoutDirection == LayoutDirection.Rtl
     val top = Brush.verticalGradient(0f to edge.copy(alpha = 0.55f), 0.22f to edge.copy(alpha = 0f))
     val side = Brush.horizontalGradient(

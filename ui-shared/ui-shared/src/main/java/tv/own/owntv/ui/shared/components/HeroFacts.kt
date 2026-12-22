@@ -192,12 +192,6 @@ private fun HeroModesPanel(backdrop: Color) {
 
 @Preview(widthDp = 1020, heightDp = 330)
 @Composable
-private fun HeroModesDarkPreview() {
-    MonoTheme(MonoFormFactor.TV, darkTheme = true) { HeroModesPanel(Color(0xFF14181B)) }
-}
-
-@Preview(widthDp = 1020, heightDp = 330)
-@Composable
-private fun HeroModesLightPreview() {
-    MonoTheme(MonoFormFactor.TV, darkTheme = false) { HeroModesPanel(Color(0xFFF1EFE8)) }
+private fun HeroModesPreview() {
+    MonoTheme(MonoFormFactor.TV) { HeroModesPanel(Color(0xFF14181B)) }
 }

@@ -57,7 +57,7 @@ class BadgeCenteringTest {
     private fun run(name: String, rtl: Boolean) {
         rule.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-                MonoTheme(MonoFormFactor.TV, darkTheme = true) {
+                MonoTheme(MonoFormFactor.TV) {
                     Column(Modifier.testTag("root").background(page).padding(16.dp)) {
                         Case("chip_imdb") { MonoRatingBadge(8.9, RatingSource.IMDB, Modifier.testTag("chip")) }
                         Case("chip_tmdb") { MonoRatingBadge(7.0, RatingSource.TMDB, Modifier.testTag("chip")) }

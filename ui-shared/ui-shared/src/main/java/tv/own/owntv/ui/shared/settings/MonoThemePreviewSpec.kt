@@ -17,15 +17,12 @@ data class MonoThemePreviewSpec(
     val darkSurfaceVariant: Color,
     val darkAccent: Color,
     val darkOnBackground: Color,
-    val lightBackground: Color,
-    val lightAccent: Color,
 )
 
 /** Catalog and stepping helpers for [MonoThemePreviewSpec]. */
 object MonoThemePreviews {
     val all: List<MonoThemePreviewSpec> = MonoThemeId.entries.map { id ->
-        val dark = MonoPalettes.dark(id)
-        val light = MonoPalettes.light(id)
+        val dark = MonoPalettes.of(id)
         MonoThemePreviewSpec(
             id = id,
             darkBackground = dark.background,
@@ -33,8 +30,6 @@ object MonoThemePreviews {
             darkSurfaceVariant = dark.surfaceVariant,
             darkAccent = dark.accent,
             darkOnBackground = dark.onBackground,
-            lightBackground = light.background,
-            lightAccent = light.accent,
         )
     }
 

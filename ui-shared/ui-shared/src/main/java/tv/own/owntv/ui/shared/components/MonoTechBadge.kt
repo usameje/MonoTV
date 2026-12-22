@@ -91,7 +91,7 @@ internal fun techBadgeColors(
     return fill to textInk
 }
 
-/** The focused box's `onFocus` tint: a visible step on `focusFill` in dark and light palettes. */
+/** The focused box's `onFocus` tint: a visible step on `focusFill`. */
 private const val FOCUSED_FILL_ALPHA = 0.14f
 
 /** One badge of a resolved line: an age badge as [AgeRatingBox], any other by its text and tone. */

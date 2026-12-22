@@ -119,7 +119,7 @@ class HeroFactsBadgesTest {
             LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
             LocalDensity provides Density(density.density, font),
         ) {
-            MonoTheme(MonoFormFactor.TV, darkTheme = true) {
+            MonoTheme(MonoFormFactor.TV) {
                 Box(Modifier.width(width)) {
                     HeroFacts(8.2, RatingSource.IMDB, facts, Modifier.testTag("header"), "16", shrinkIndex = 0, badges = badges)
                 }

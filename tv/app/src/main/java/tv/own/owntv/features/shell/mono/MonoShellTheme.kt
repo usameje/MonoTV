@@ -14,7 +14,6 @@ import tv.own.owntv.ui.shared.theme.LocalMonoFormFactor
 import tv.own.owntv.ui.shared.theme.LocalMonoShapes
 import tv.own.owntv.ui.shared.theme.LocalMonoSpacing
 import tv.own.owntv.ui.shared.theme.LocalMonoTypography
-import tv.own.owntv.ui.shared.theme.MonoColors
 import tv.own.owntv.ui.shared.theme.MonoFormFactor
 import tv.own.owntv.ui.shared.theme.MonoPalettes
 import tv.own.owntv.ui.shared.theme.MonoShapes
@@ -23,7 +22,6 @@ import tv.own.owntv.ui.shared.theme.MonoThemeId
 import tv.own.owntv.ui.shared.theme.MonoType
 import tv.own.owntv.ui.shared.theme.MonoTypography
 import tv.own.owntv.ui.theme.LocalMainFontFamily
-import tv.own.owntv.ui.theme.LocalStagePalette
 
 /** Baseline scale so Mono TV renders at its natural 90% design proportions when UI Zoom is 100%. */
 internal const val MONO_TV_BASE_SCALE = 0.90f
@@ -51,9 +49,6 @@ internal fun monoTvDensity(
     fontScale = base.fontScale * UiFontScale.factor(fontSizePercent),
 )
 
-internal fun resolveMonoThemeColors(themeId: MonoThemeId, darkTheme: Boolean): MonoColors =
-    MonoPalettes.of(themeId, darkTheme)
-
 internal fun resolveMonoShellBackground(monoUi: Boolean, monoBg: Color, stagePage: Color): Color =
     if (monoUi) monoBg else stagePage
 
@@ -72,17 +67,15 @@ internal fun monoTvTypography(font: FontFamily): MonoTypography = MonoType.Tv.ru
 }
 
 /**
- * Root-only Mono design tokens filled from the resolved [themeId], active dark/light mode
- * ([LocalStagePalette]), and user font family. Screens, detached details, and popups inherit
- * these locals directly without re-collecting DataStore.
+ * Root-only Mono design tokens filled from the resolved [themeId] and the user's font family. Screens,
+ * detached details, and popups inherit these locals directly without re-collecting DataStore.
  */
 @Composable
 internal fun MonoShellTheme(
     themeId: MonoThemeId,
     content: @Composable () -> Unit,
 ) {
-    val darkTheme = !LocalStagePalette.current.isLight
-    val colors = resolveMonoThemeColors(themeId, darkTheme)
+    val colors = MonoPalettes.of(themeId)
     val font = LocalMainFontFamily.current
     val type = remember(font) { monoTvTypography(font) }
     CompositionLocalProvider(

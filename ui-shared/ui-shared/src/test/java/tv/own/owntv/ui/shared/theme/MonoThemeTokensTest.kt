@@ -29,92 +29,90 @@ class MonoThemeTokensTest {
             val slug = item.getString("slug")
             val themeId = MonoThemeId.entries.firstOrNull { it.slug == slug }
                 ?: error("Unknown theme slug in brand/themes.json: $slug")
-            val palette = MonoPalettes.dark(themeId)
+            val palette = MonoPalettes.of(themeId)
             assertEquals("Dark background mismatch for $slug", parseHex(item.getString("background")), palette.background)
             assertEquals("Dark accent mismatch for $slug", parseHex(item.getString("accent")), palette.accent)
         }
     }
 
     @Test
-    fun allTwelvePalettesMeetWcagContrast() {
+    fun allSixPalettesMeetWcagContrast() {
         for (themeId in MonoThemeId.entries) {
-            for (dark in listOf(true, false)) {
-                val label = "${if (dark) "DARK" else "LIGHT"}/${themeId.name}"
-                val p = MonoPalettes.of(themeId, darkTheme = dark)
+            val label = themeId.name
+            val p = MonoPalettes.of(themeId)
 
-                val surfaces = listOf(
-                    "background" to p.background,
-                    "surface" to p.surface,
-                    "surfaceVariant" to p.surfaceVariant,
-                )
-                val foregrounds = listOf(
-                    "onBackground" to p.onBackground,
-                    "onSurfaceMuted" to p.onSurfaceMuted,
-                    "accent" to p.accent,
-                    "error" to p.error,
-                )
+            val surfaces = listOf(
+                "background" to p.background,
+                "surface" to p.surface,
+                "surfaceVariant" to p.surfaceVariant,
+            )
+            val foregrounds = listOf(
+                "onBackground" to p.onBackground,
+                "onSurfaceMuted" to p.onSurfaceMuted,
+                "accent" to p.accent,
+                "error" to p.error,
+            )
 
-                for ((fgName, fg) in foregrounds) {
-                    for ((bgName, bg) in surfaces) {
-                        val ratio = contrastRatio(fg, bg)
-                        assertTrue(
-                            "$label: $fgName on $bgName contrast %.2f < 4.5".format(ratio),
-                            ratio >= 4.5,
-                        )
-                    }
+            for ((fgName, fg) in foregrounds) {
+                for ((bgName, bg) in surfaces) {
+                    val ratio = contrastRatio(fg, bg)
+                    assertTrue(
+                        "$label: $fgName on $bgName contrast %.2f < 4.5".format(ratio),
+                        ratio >= 4.5,
+                    )
                 }
-
-                // A focused text control: the background colour on a fill of the text colour.
-                val focusRatio = contrastRatio(p.background, p.onBackground)
-                assertTrue(
-                    "$label: background on onBackground contrast %.2f < 4.5".format(focusRatio),
-                    focusRatio >= 4.5,
-                )
-
-                val onAccentRatio = contrastRatio(p.onAccent, p.accent)
-                assertTrue(
-                    "$label: onAccent on accent contrast %.2f < 4.5".format(onAccentRatio),
-                    onAccentRatio >= 4.5,
-                )
-
-                val onFocusRatio = contrastRatio(p.onFocus, p.focusFill)
-                assertTrue(
-                    "$label: onFocus on focusFill contrast %.2f < 7.0".format(onFocusRatio),
-                    onFocusRatio >= 7.0,
-                )
-
-                val mutedOverFocus = compositeOver(p.onFocusMuted, p.focusFill)
-                val onFocusMutedRatio = contrastRatio(mutedOverFocus, p.focusFill)
-                assertTrue(
-                    "$label: onFocusMuted on focusFill contrast %.2f < 7.0".format(onFocusMutedRatio),
-                    onFocusMutedRatio >= 7.0,
-                )
-
-                // A resting hero button: the text colour on its translucent fill over the page colour
-                // (the hero's scrim is the page colour where the buttons sit).
-                val restingFill = compositeOver(p.buttonFill, p.background)
-                val restingRatio = contrastRatio(p.onBackground, restingFill)
-                assertTrue(
-                    "$label: onBackground on buttonFill contrast %.2f < 7.0".format(restingRatio),
-                    restingRatio >= 7.0,
-                )
-
-                // Score rings keep their band colour on the focus fill: every shade clears 4.5:1 on it.
-                val onFocusBands = p.ratingScaleOnFocus.let { listOf(it.poor, it.fair, it.average, it.good, it.excellent) }
-                onFocusBands.forEachIndexed { i, band ->
-                    val ratio = contrastRatio(band, p.focusFill)
-                    assertTrue("$label: rating band $i on focusFill contrast %.2f < 4.5".format(ratio), ratio >= 4.5)
-                }
-
-                assertTrue(
-                    "$label: popupSurface alpha %.2f < 0.96".format(p.popupSurface.alpha),
-                    p.popupSurface.alpha >= 0.96f,
-                )
-                assertTrue(
-                    "$label: popupBorder alpha must be > 0",
-                    p.popupBorder.alpha > 0f,
-                )
             }
+
+            // A focused text control: the background colour on a fill of the text colour.
+            val focusRatio = contrastRatio(p.background, p.onBackground)
+            assertTrue(
+                "$label: background on onBackground contrast %.2f < 4.5".format(focusRatio),
+                focusRatio >= 4.5,
+            )
+
+            val onAccentRatio = contrastRatio(p.onAccent, p.accent)
+            assertTrue(
+                "$label: onAccent on accent contrast %.2f < 4.5".format(onAccentRatio),
+                onAccentRatio >= 4.5,
+            )
+
+            val onFocusRatio = contrastRatio(p.onFocus, p.focusFill)
+            assertTrue(
+                "$label: onFocus on focusFill contrast %.2f < 7.0".format(onFocusRatio),
+                onFocusRatio >= 7.0,
+            )
+
+            val mutedOverFocus = compositeOver(p.onFocusMuted, p.focusFill)
+            val onFocusMutedRatio = contrastRatio(mutedOverFocus, p.focusFill)
+            assertTrue(
+                "$label: onFocusMuted on focusFill contrast %.2f < 7.0".format(onFocusMutedRatio),
+                onFocusMutedRatio >= 7.0,
+            )
+
+            // A resting hero button: the text colour on its translucent fill over the page colour
+            // (the hero's scrim is the page colour where the buttons sit).
+            val restingFill = compositeOver(p.buttonFill, p.background)
+            val restingRatio = contrastRatio(p.onBackground, restingFill)
+            assertTrue(
+                "$label: onBackground on buttonFill contrast %.2f < 7.0".format(restingRatio),
+                restingRatio >= 7.0,
+            )
+
+            // Score rings keep their band colour on the focus fill: every shade clears 4.5:1 on it.
+            val onFocusBands = p.ratingScaleOnFocus.let { listOf(it.poor, it.fair, it.average, it.good, it.excellent) }
+            onFocusBands.forEachIndexed { i, band ->
+                val ratio = contrastRatio(band, p.focusFill)
+                assertTrue("$label: rating band $i on focusFill contrast %.2f < 4.5".format(ratio), ratio >= 4.5)
+            }
+
+            assertTrue(
+                "$label: popupSurface alpha %.2f < 0.96".format(p.popupSurface.alpha),
+                p.popupSurface.alpha >= 0.96f,
+            )
+            assertTrue(
+                "$label: popupBorder alpha must be > 0",
+                p.popupBorder.alpha > 0f,
+            )
         }
     }
 

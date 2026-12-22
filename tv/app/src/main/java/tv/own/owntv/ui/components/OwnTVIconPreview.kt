@@ -21,8 +21,8 @@ private val PreviewIcons = listOf(
 )
 
 @Composable
-private fun IconStrip(dark: Boolean) {
-    MonoTheme(MonoFormFactor.TV, darkTheme = dark) {
+private fun IconStrip() {
+    MonoTheme(MonoFormFactor.TV) {
         val colors = MonoThemeTokens.colors
         Column(Modifier.background(colors.background).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             for (size in listOf(24, 18)) {
@@ -36,8 +36,4 @@ private fun IconStrip(dark: Boolean) {
 
 @Preview
 @Composable
-private fun CustomIconsDarkPreview() = IconStrip(dark = true)
-
-@Preview
-@Composable
-private fun CustomIconsLightPreview() = IconStrip(dark = false)
+private fun CustomIconsPreview() = IconStrip()

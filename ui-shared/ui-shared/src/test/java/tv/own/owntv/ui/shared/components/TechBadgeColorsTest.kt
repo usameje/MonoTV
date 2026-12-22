@@ -10,13 +10,12 @@ class TechBadgeColorsTest {
 
     @Test
     fun onAFocusedRowTheBoxTakesAnOnFocusTintAndInk() {
-        for (colors in listOf(MonoPalettes.MidnightDark, MonoPalettes.MidnightLight)) {
-            val (fill, ink) = techBadgeColors(colors, TechBadgeTone.Normal, onFocusFill = true, ink = Color.Unspecified)
-            assertEquals(colors.onFocus.copy(alpha = 0.14f), fill)
-            assertEquals(colors.onFocus, ink)
-            // The plain fill is the focus fill's own colour, so it would vanish on the focused row.
-            assertNotEquals(colors.focusFill.copy(alpha = 0.16f), fill)
-        }
+        val colors = MonoPalettes.MidnightDark
+        val (fill, ink) = techBadgeColors(colors, TechBadgeTone.Normal, onFocusFill = true, ink = Color.Unspecified)
+        assertEquals(colors.onFocus.copy(alpha = 0.14f), fill)
+        assertEquals(colors.onFocus, ink)
+        // The plain fill is the focus fill's own colour, so it would vanish on the focused row.
+        assertNotEquals(colors.focusFill.copy(alpha = 0.16f), fill)
     }
 
     @Test

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -36,7 +35,6 @@ import coil3.compose.AsyncImage
 import tv.own.owntv.R
 import tv.own.owntv.core.content.EpisodeTitles
 import tv.own.owntv.core.metadata.TitleNormalizer
-import tv.own.owntv.features.shell.mono.LocalMonoThemeId
 import tv.own.owntv.player.MediaMeta
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.PillButton
@@ -44,8 +42,6 @@ import tv.own.owntv.ui.shared.components.EpisodeTitleLine
 import tv.own.owntv.ui.shared.details.formatSeasonEpisodeBadge
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
-import tv.own.owntv.ui.shared.theme.LocalMonoColors
-import tv.own.owntv.ui.shared.theme.MonoPalettes
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private val CARD_WIDTH = 480.dp
@@ -136,22 +132,20 @@ internal fun MonoNextEpisodeNotice(next: NextEpisodeContent, bottom: Dp, modifie
     MonoText(stringResource(R.string.player_keep_credits), style = type.label, color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
-/** The bottom end corner over the video. Always the theme's dark palette: what lies behind is dark in every theme. */
+/** The bottom end corner over the video. */
 @Composable
 private fun NextEpisodeCorner(bottom: Dp, modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
-    CompositionLocalProvider(LocalMonoColors provides MonoPalettes.dark(LocalMonoThemeId.current)) {
-        val spacing = MonoThemeTokens.spacing
-        val shade = MonoThemeTokens.colors.pictureShade
-        val gradient = remember(shade) {
-            Brush.verticalGradient(0f to shade.copy(alpha = 0f), 0.4f to shade.copy(alpha = 0.60f), 1f to shade.copy(alpha = 0.85f))
-        }
-        Box(
-            modifier.fillMaxWidth().background(gradient)
-                .padding(start = spacing.tvSafeHorizontal, end = spacing.tvSafeHorizontal, top = 96.dp, bottom = bottom),
-            contentAlignment = Alignment.BottomEnd,
-        ) {
-            Column(Modifier.width(CARD_WIDTH), verticalArrangement = Arrangement.spacedBy(spacing.lg), content = content)
-        }
+    val spacing = MonoThemeTokens.spacing
+    val shade = MonoThemeTokens.colors.pictureShade
+    val gradient = remember(shade) {
+        Brush.verticalGradient(0f to shade.copy(alpha = 0f), 0.4f to shade.copy(alpha = 0.60f), 1f to shade.copy(alpha = 0.85f))
+    }
+    Box(
+        modifier.fillMaxWidth().background(gradient)
+            .padding(start = spacing.tvSafeHorizontal, end = spacing.tvSafeHorizontal, top = 96.dp, bottom = bottom),
+        contentAlignment = Alignment.BottomEnd,
+    ) {
+        Column(Modifier.width(CARD_WIDTH), verticalArrangement = Arrangement.spacedBy(spacing.lg), content = content)
     }
 }
 

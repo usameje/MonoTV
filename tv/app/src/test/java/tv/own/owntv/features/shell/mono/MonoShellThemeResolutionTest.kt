@@ -9,11 +9,9 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import tv.own.owntv.features.shell.observeMonoTheme
-import tv.own.owntv.ui.shared.theme.MonoPalettes
 import tv.own.owntv.ui.shared.theme.MonoThemeId
 
 class MonoShellThemeResolutionTest {
@@ -55,17 +53,6 @@ class MonoShellThemeResolutionTest {
             assertEquals(MonoThemeId.MIDNIGHT, state.value)
         } finally {
             scope.cancel()
-        }
-    }
-
-    @Test
-    fun `resolveMonoThemeColors matches dark and light palettes for every MonoThemeId`() {
-        for (id in MonoThemeId.entries) {
-            val dark = resolveMonoThemeColors(id, darkTheme = true)
-            val light = resolveMonoThemeColors(id, darkTheme = false)
-            assertEquals(MonoPalettes.dark(id), dark)
-            assertEquals(MonoPalettes.light(id), light)
-            assertNotEquals(dark.background, light.background)
         }
     }
 

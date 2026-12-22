@@ -39,8 +39,8 @@ class MonoProgressBarPixelsTest {
     @get:Rule val rule = createComposeRule()
 
     private val picture = Color(0xFF80A0C0)
-    private val colors = MonoPalettes.of(MonoThemeId.EMERALD, true)
-    private val empty = colors.progressTrackOnPicture.compositeOver(picture)
+    private val colors = MonoPalettes.of(MonoThemeId.EMERALD)
+    private val empty = colors.progressTrack.compositeOver(picture)
 
     @Test fun filledIsTheExactAccent_andTheRestLetsThePictureThrough() {
         val bar = draw(progress = 0.5f)
@@ -66,32 +66,23 @@ class MonoProgressBarPixelsTest {
         for (x in listOf(0.05f, 0.5f, 0.95f)) bar.assertPixel(x, colors.accent)
     }
 
-    @Test fun aLightTheme_onADarkScrim_usesTheDarkAccent_bufferedLineToo() {
-        val bar = draw(progress = 0.25f, buffered = 0.6f, dark = false)
-        bar.assertPixel(0.1f, colors.accent)
-        bar.assertPixel(0.4f, colors.accent)
-        bar.assertPixel(0.8f, empty)
-    }
-
-    @Test fun aLightTheme_onAWash_usesItsOwnAccentAndTheTextColour() {
-        val light = MonoPalettes.of(MonoThemeId.EMERALD, false)
-        val bar = draw(progress = 0.5f, dark = false, behind = BarBackground.Page)
-        bar.assertPixel(0.25f, light.accent)
-        bar.assertPixel(0.75f, light.progressTrack.compositeOver(picture))
+    @Test fun onAFocusedRow_theRestIsTheDarkFocusInk() {
+        val bar = draw(progress = 0.5f, onFocusFill = true)
+        bar.assertPixel(0.25f, colors.accent)
+        bar.assertPixel(0.75f, colors.onFocus.copy(alpha = 0.35f).compositeOver(picture))
     }
 
     private fun draw(
         progress: Float,
         buffered: Float = 0f,
         rtl: Boolean = false,
-        dark: Boolean = true,
-        behind: BarBackground = BarBackground.Dark,
+        onFocusFill: Boolean = false,
     ): Bitmap {
         rule.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-                MonoTheme(MonoFormFactor.TV, MonoThemeId.EMERALD, darkTheme = dark) {
+                MonoTheme(MonoFormFactor.TV, MonoThemeId.EMERALD) {
                     Box(Modifier.testTag("bar").width(200.dp).background(picture)) {
-                        MonoProgressBar(progress, Modifier.fillMaxWidth(), 8.dp, buffered = buffered, behind = behind)
+                        MonoProgressBar(progress, Modifier.fillMaxWidth(), 8.dp, buffered = buffered, onFocusFill = onFocusFill)
                     }
                 }
             }

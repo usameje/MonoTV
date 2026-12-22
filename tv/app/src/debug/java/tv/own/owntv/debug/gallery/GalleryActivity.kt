@@ -22,7 +22,6 @@ class GalleryActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val start = GalleryStart(
             theme = MonoThemeId.entries.firstOrNull { it.slug == intent.getStringExtra("theme") } ?: MonoThemeId.MIDNIGHT,
-            dark = !intent.getBooleanExtra("light", false),
             rtl = intent.getBooleanExtra("rtl", false),
             state = GalleryState.entries.firstOrNull {
                 it.name.equals(intent.getStringExtra("state"), ignoreCase = true)

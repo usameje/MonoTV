@@ -32,7 +32,6 @@ import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.VideoChrome
-import tv.own.owntv.ui.shared.components.BarBackground
 import tv.own.owntv.ui.shared.components.MonoProgressBar
 
 private const val POSITION_TICK_MS = 500L
@@ -86,7 +85,6 @@ private fun PlayerSeekBar(positionMs: Long, durationMs: Long, bufferedMs: Long, 
         // Media time runs left to right in every language.
         MonoProgressBar(
             played, Modifier.fillMaxWidth(), height = if (focused) 8.dp else 4.dp, alwaysLtr = true, buffered = buffered,
-            behind = BarBackground.Dark,
         )
         if (seeking) SeekTargetLabel(formatTimestamp(positionMs).westernDigits(), played, Modifier.matchParentSize())
     }

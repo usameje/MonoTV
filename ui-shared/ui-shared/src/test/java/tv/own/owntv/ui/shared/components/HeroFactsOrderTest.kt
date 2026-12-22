@@ -97,7 +97,7 @@ class HeroFactsOrderTest {
     private fun render(direction: LayoutDirection, widths: List<Dp>): List<Map<String, DpRect>> {
         rule.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides direction) {
-                MonoTheme(MonoFormFactor.TV, darkTheme = true) {
+                MonoTheme(MonoFormFactor.TV) {
                     Column {
                         widths.forEach { w ->
                             Box(Modifier.width(w)) {

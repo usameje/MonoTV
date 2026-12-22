@@ -18,7 +18,6 @@ import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.luminance
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.coroutineScope
 import androidx.compose.ui.unit.min
@@ -499,7 +498,7 @@ private fun BackdropImage(
 @Composable
 private fun Modifier.heroBackdropScrim(page: Color, textWidth: Dp, rowTop: Dp): Modifier {
     val safe = MonoThemeTokens.spacing.tvSafeHorizontal
-    val scrimEdge = if (page.luminance() < 0.2f) DARK_CINEMATIC_SCRIM else page
+    val scrimEdge = DARK_CINEMATIC_SCRIM
     return drawWithCache {
         val rtl = layoutDirection == LayoutDirection.Rtl
         val textMid = ((safe + textWidth * 0.45f).toPx() / size.width).coerceIn(0.18f, 0.55f)

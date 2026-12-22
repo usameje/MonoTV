@@ -201,33 +201,22 @@ private fun CenterGuidePanel(backdrop: Color, rtl: Boolean) {
 @Preview(widthDp = 440, heightDp = 300)
 @Composable
 private fun CenterGuideLtrPreview() {
-    MonoTheme(MonoFormFactor.TV, darkTheme = true) { CenterGuidePanel(Color(0xFF14181B), rtl = false) }
+    MonoTheme(MonoFormFactor.TV) { CenterGuidePanel(Color(0xFF14181B), rtl = false) }
 }
 
 @Preview(widthDp = 440, heightDp = 300)
 @Composable
 private fun CenterGuideRtlPreview() {
-    MonoTheme(MonoFormFactor.TV, darkTheme = true) { CenterGuidePanel(Color(0xFF14181B), rtl = true) }
+    MonoTheme(MonoFormFactor.TV) { CenterGuidePanel(Color(0xFF14181B), rtl = true) }
 }
 
 @Preview(widthDp = 420, heightDp = 400)
 @Composable
-private fun MonoRatingBadgeDarkPreview() {
-    MonoTheme(MonoFormFactor.TV, darkTheme = true) {
+private fun MonoRatingBadgePreview() {
+    MonoTheme(MonoFormFactor.TV) {
         Row {
             BandsPanel(Color(0xFF14181B), rtl = false)
             BandsPanel(Color(0xFF14181B), rtl = true)
-        }
-    }
-}
-
-@Preview(widthDp = 420, heightDp = 400)
-@Composable
-private fun MonoRatingBadgeLightPreview() {
-    MonoTheme(MonoFormFactor.TV, darkTheme = false) {
-        Row {
-            BandsPanel(Color(0xFFF1EFE8), rtl = false)
-            BandsPanel(Color(0xFFF1EFE8), rtl = true)
         }
     }
 }

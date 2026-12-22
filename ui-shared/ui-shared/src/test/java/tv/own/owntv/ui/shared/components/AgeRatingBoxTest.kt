@@ -38,7 +38,7 @@ class AgeRatingBoxTest {
 
     private fun check(spoken: String) {
         rule.setContent {
-            MonoTheme(MonoFormFactor.TV, darkTheme = true) {
+            MonoTheme(MonoFormFactor.TV) {
                 Column {
                     listOf(LayoutDirection.Ltr, LayoutDirection.Rtl).forEach { direction ->
                         CompositionLocalProvider(LocalLayoutDirection provides direction) {

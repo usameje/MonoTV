@@ -28,15 +28,12 @@ class MonoThemePreviewSpecTest {
         assertEquals(MonoThemeId.entries, MonoThemePreviews.all.map { it.id })
         for (id in MonoThemeId.entries) {
             val spec = MonoThemePreviews.of(id)
-            val dark = MonoPalettes.dark(id)
-            val light = MonoPalettes.light(id)
+            val dark = MonoPalettes.of(id)
             assertEquals(dark.background, spec.darkBackground)
             assertEquals(dark.surface, spec.darkSurface)
             assertEquals(dark.surfaceVariant, spec.darkSurfaceVariant)
             assertEquals(dark.accent, spec.darkAccent)
             assertEquals(dark.onBackground, spec.darkOnBackground)
-            assertEquals(light.background, spec.lightBackground)
-            assertEquals(light.accent, spec.lightAccent)
         }
     }
 

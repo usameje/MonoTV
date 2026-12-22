@@ -8,20 +8,17 @@ import org.junit.Test
 import tv.own.owntv.ui.shared.theme.MonoPalettes
 import tv.own.owntv.ui.shared.theme.MonoThemeId
 
-/** Text over a backdrop, in all 12 palettes, against the picture that reads worst in each. */
+/** Text over a backdrop, in all 6 palettes, against the picture that reads worst: white. */
 class HeroScrimContrastTest {
     @Test
     fun textOverTheBackdropStaysReadable() {
         for (theme in MonoThemeId.entries) {
-            for (dark in listOf(true, false)) {
-                val colors = MonoPalettes.of(theme, dark)
-                val worst = if (dark) Color.White else Color.Black
-                for ((place, scrim) in listOf("top bar" to HeroScrim.TOP, "text" to HeroScrim.SIDE, "row" to HeroScrim.BOTTOM)) {
-                    val under = colors.background.copy(alpha = scrim).compositeOver(worst)
-                    for ((name, text) in listOf("onBackground" to colors.onBackground, "muted" to colors.onSurfaceMuted)) {
-                        val ratio = contrast(text, under)
-                        assertTrue("$theme dark=$dark $name, $place: $ratio", ratio >= 4.5f)
-                    }
+            val colors = MonoPalettes.of(theme)
+            for ((place, scrim) in listOf("top bar" to HeroScrim.TOP, "text" to HeroScrim.SIDE, "row" to HeroScrim.BOTTOM)) {
+                val under = colors.background.copy(alpha = scrim).compositeOver(Color.White)
+                for ((name, text) in listOf("onBackground" to colors.onBackground, "muted" to colors.onSurfaceMuted)) {
+                    val ratio = contrast(text, under)
+                    assertTrue("$theme $name, $place: $ratio", ratio >= 4.5f)
                 }
             }
         }

@@ -40,7 +40,7 @@ class EpisodeTitleLineTest {
     private fun assertOrder(title: String, direction: LayoutDirection) {
         rule.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides direction) {
-                MonoTheme(MonoFormFactor.TV, darkTheme = true) {
+                MonoTheme(MonoFormFactor.TV) {
                     Box(Modifier.width(WIDTH)) {
                         EpisodeTitleLine(
                             formatSeasonEpisodeBadge(1, 1), title,
