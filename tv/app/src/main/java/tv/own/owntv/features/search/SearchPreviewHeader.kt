@@ -80,6 +80,8 @@ internal data class SearchPreviewModel(
     val metaDetails: List<String>,
     val synopsis: String?,
     val progress: Float?,
+    /** A film or show, whose details can arrive after it took focus. */
+    val vod: Boolean = false,
 )
 
 @Composable
@@ -141,6 +143,7 @@ private fun seriesPreviewModel(
         metaDetails = details,
         synopsis = synopsis,
         progress = null,
+        vod = true,
     )
 }
 
@@ -184,6 +187,7 @@ private fun moviePreviewModel(
         metaDetails = details,
         synopsis = synopsis,
         progress = null,
+        vod = true,
     )
 }
 
@@ -420,6 +424,8 @@ private fun PreviewMetaRow(model: SearchPreviewModel) {
         ratingSource = model.ratingSource,
         facts = model.metaDetails + listOfNotNull(model.year),
         modifier = Modifier.fillMaxWidth(),
+        // The text is centred: a rating that arrives late must not move it.
+        holdRatingRoom = model.vod,
     )
 }
 

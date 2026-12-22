@@ -162,6 +162,8 @@ internal fun MonoShell(
     LaunchedEffect(selectedSection, detailsFullBleed) {
         if (shouldUpdateLastSection(tab, detailsFullBleed)) lastSection = selectedSection
     }
+    // Another page: a key held on the last one no longer counts.
+    LaunchedEffect(selectedSection, extraPage, openedMovie?.id, openedSeries?.id, playerMode) { tv.own.owntv.features.vod.mono.HeldKey.reset() }
     LaunchedEffect(detailsFullBleed) {
         if (detailsFullBleed) focus.held = false
     }

@@ -130,6 +130,32 @@ class MetadataDetailsCompletenessTest {
         assertEquals(1, h.provider.details)
     }
 
+    @Test
+    fun storedDetails_neverAsksTheNetwork_andKeepsTheRules() = runTest {
+        val h = createHarness()
+        // Unseen: nothing, and no request.
+        assertNull(h.repo.storedDetails(movie))
+        assertEquals(0, h.provider.details)
+
+        h.repo.resolveMovie(movie)
+        h.provider.details = 0
+        assertEquals("Inception", h.repo.storedDetails(movie)?.title)
+
+        // An expired match has to be asked for again.
+        val matches = h.dao.matches.toMap()
+        h.dao.matches.replaceAll { _, m -> m.copy(updatedAt = 0L) }
+        assertNull(h.repo.storedDetails(movie))
+        h.dao.matches.putAll(matches)
+
+        // Found for a grown-up's profile only: a Kids profile has a match of its own.
+        val kids = h.repoFor(true)
+        assertNull(kids.storedDetails(movie))
+        // A known "no match" is not a stored title.
+        h.dao.matches.replaceAll { _, m -> m.copy(tmdbId = null) }
+        assertNull(h.repo.storedDetails(movie))
+        assertEquals(0, h.provider.details)
+    }
+
     /** TMDB as the tests need it; counts the details requests. */
     private class CountingProvider : StubMetadataProvider() {
         var details = 0
@@ -146,7 +172,9 @@ class MetadataDetailsCompletenessTest {
         }
     }
 
-    private class Harness(val repo: MetadataRepository, val dao: InMemoryMetadataDao, val provider: CountingProvider) {
+    private class Harness(val repoFor: (kids: Boolean) -> MetadataRepository, val dao: InMemoryMetadataDao, val provider: CountingProvider) {
+        val repo = repoFor(false)
+
         /** The stored row as an older writer left it: no runtime or vote count, trailer keys without languages. */
         fun makeStoredRowIncomplete(trailerKey: String? = "a,b") {
             dao.caches.replaceAll { _, row -> row.copy(runtimeMin = null, voteCount = null, trailerKey = trailerKey) }
@@ -160,18 +188,24 @@ class MetadataDetailsCompletenessTest {
         settings.setTmdbApiKey("test-key")
         val dao = InMemoryMetadataDao()
         val provider = CountingProvider()
-        val repo = MetadataRepository(
+        fun repo(kids: Boolean) = MetadataRepository(
             provider = provider,
             dao = dao,
             settings = settings,
             overrideStore = MetadataOverrideStore(context),
-            profileDao = nullProxy(ProfileDao::class.java),
+            profileDao = if (kids) kidsProfiles() else nullProxy(ProfileDao::class.java),
             sourceDao = nullProxy(SourceDao::class.java),
             jellyfin = JellyfinClient(context, OkHttpClient()),
             colonPrefixStore = NoOpColonPrefixStore(),
             normStore = NoOpNormStore(),
             effectiveRatingScheduler = RecordingEffectiveRatingScheduler(context),
         )
-        return Harness(repo, dao, provider)
+        return Harness(::repo, dao, provider)
     }
+
+    private fun kidsProfiles(): ProfileDao = java.lang.reflect.Proxy.newProxyInstance(
+        ProfileDao::class.java.classLoader, arrayOf(ProfileDao::class.java),
+    ) { _, method, _ ->
+        if (method.name == "getById") tv.own.owntv.core.database.entity.ProfileEntity(id = 1, name = "K", avatarColor = 0, isKids = true) else null
+    } as ProfileDao
 }

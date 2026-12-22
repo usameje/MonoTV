@@ -18,6 +18,7 @@ import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.metadata.CachedArtwork
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.MetadataMode
+import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
@@ -241,6 +242,8 @@ internal fun movieHubHeroContent(
         posterFallback = movie.posterUrl?.takeIf { it.isNotBlank() } ?: art?.posterUrl,
         badges = monoHeroBadges(movie.name, facts?.certification, qualityRank, movie.advertisedCapabilities, movie.subtitleLang),
         genresIndex = monoHeroGenresIndex(parseJsonArray(facts?.genresJson)),
+        id = MetadataRepository.movieLocalKey(movie),
+        holdRoom = true,
     )
 }
 

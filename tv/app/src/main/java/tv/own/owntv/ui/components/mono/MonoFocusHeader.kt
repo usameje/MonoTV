@@ -43,6 +43,7 @@ internal fun HeroTitleAndFacts(content: HeroContent, titleSlot: Dp, logoMaxWidth
         ageRating = content.ageRating?.takeIf { it.isNotBlank() && cardFocus },
         shrinkIndex = content.genresIndex,
         badges = if (cardFocus) content.badges else emptyList(),
+        holdRatingRoom = cardFocus && content.holdRoom,
     )
     if (!cardFocus && content.badges.isNotEmpty()) {
         Spacer(Modifier.height(MonoThemeTokens.spacing.sm))

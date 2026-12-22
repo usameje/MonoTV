@@ -98,6 +98,7 @@ internal fun detailsFocusContent(
     // The age rating sits in the facts line; the rest (quality, CAM, HDR, audio, CC) ends it.
     badges = facts.heroBadges(),
     genresIndex = monoHeroGenresIndex(genres),
+    holdRoom = true,
 )
 
 /**

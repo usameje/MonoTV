@@ -92,6 +92,8 @@ internal fun MonoVodHeroInfo.toHeroContent(): HeroContent = HeroContent(
     posterFallback = posterFallbackUrl?.takeIf { it.isNotBlank() },
     badges = badges,
     genresIndex = genresIndex,
+    id = id,
+    holdRoom = true,
 )
 
 /** Validates a rating strictly within `(0.0, 10.0]` from either `effectiveRatingX10` or raw rating. */

@@ -394,40 +394,50 @@ class MovieViewModel(
         }
     }
 
+    private val focusedLookup = tv.own.owntv.features.vod.mono.FocusedLookup()
+
     val selectedMovieMeta: StateFlow<MovieMeta?> = combine(_selectedMovie, _metaRefreshTick) { m, tick -> m to tick }
         .distinctUntilChanged { a, b -> a.first?.id == b.first?.id && a.second == b.second }
-        // 700 ms, not 350: sustained D-pad scrolling was firing a lookup per card it passed over, which
-        // made browsing the single biggest source of metadata traffic. At 700 ms a scroll produces one
-        // lookup when the user actually settles on something.
-        // A title resolved once this session shows at once; only an unseen one waits the focus debounce
-        // (FOCUS_DEBOUNCE_MS: scrolling past cards must cost nothing), then reads the DB cache or TMDB.
+        // A title resolved once this session shows at once, a stored one with the hero; only one TMDB has to
+        // be asked for waits the full debounce (FocusedLookup). Scrolling past cards costs nothing.
         .transformLatest { (m, _) ->
             if (m == null) { emit(null); return@transformLatest }
             val streamId = m.remoteId?.takeIf(String::isNotBlank)
                 ?: tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(m)
             val localKey = tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(m)
             val ratings = metadata.localImdbRatingsFlow(m.sourceId, MediaType.MOVIE.name, listOf(streamId), mapOf(localKey to streamId))
-            emitAll(combine(metaRows(m), ratings) { cache, r -> MovieMeta(m.id, cache, r[streamId]) })
+            val opened = m.id == _openedMovie.value?.id
+            if (!opened) {
+                resolvedMeta[m.id]?.let { emit(MovieMeta(m.id, it)) }
+                // Not even the stored rating is read for a card that is only passed.
+                focusedLookup.beforeStored()
+            }
+            emitAll(combine(metaRows(m, opened), ratings) { cache, r -> MovieMeta(m.id, cache, r[streamId]) })
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /**
      * [m]'s TMDB row, as often as it gets better: the copy resolved earlier this session at once, then the
-     * stored row when it is newer (a hub, grid or earlier page may have completed it since); an unseen title
-     * waits the focus debounce first. On the open Details page an incomplete row (no runtime, age rating or
+     * stored row when it is newer (a hub, grid or earlier page may have completed it since); TMDB is asked
+     * only after the full focus debounce. On the open Details page an incomplete row (no runtime, age rating or
      * vote count, or trailer keys without languages) is then fetched once more, in one request, and the page
      * updates in place.
      */
-    private fun metaRows(m: MovieEntity): Flow<tv.own.owntv.core.database.entity.MetadataCacheEntity?> = flow {
-        val opened = m.id == _openedMovie.value?.id
+    private fun metaRows(m: MovieEntity, opened: Boolean): Flow<tv.own.owntv.core.database.entity.MetadataCacheEntity?> = flow {
         val memory = resolvedMeta[m.id]
-        if (memory != null) emit(memory)
-        // Scrolling past cards costs nothing: even the stored-row check waits until focus rests.
-        if (!opened) delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
+        var row = memory
+        if (opened) {
+            if (memory != null) emit(memory)
+        } else {
+            // What is stored shows with the hero; only what has to be asked for waits the full debounce.
+            row = tv.own.owntv.core.home.mono.newerMetadataRow(memory, runCatching { metadata.storedDetails(m) }.getOrNull())
+            emit(row)
+            focusedLookup.beforeNetwork()
+        }
         if (memory == null) jellyfinProgress.refreshTitle(MediaType.MOVIE, m.id)
-        val stored = runCatching { metadata.resolveMovie(m) }.getOrNull()
-        var row = tv.own.owntv.core.home.mono.newerMetadataRow(memory, stored)
-        if (memory == null || row !== memory) emit(row)
+        val resolved = tv.own.owntv.core.home.mono.newerMetadataRow(row, runCatching { metadata.resolveMovie(m) }.getOrNull())
+        if (resolved == null || resolved != row) emit(resolved)
+        row = resolved
         if (opened) detailsEnricher.completeDetails(row)?.let { row = it; emit(it) }
         row?.let {
             if (resolvedMeta.size > 500) resolvedMeta.clear()
@@ -437,7 +447,7 @@ class MovieViewModel(
 
     /** Related titles on the Details page, completed the hub's way when one is focused (its focus header). */
     internal val relatedFacts = tv.own.owntv.features.vod.mono.MonoVodFacts<MovieEntity>(
-        viewModelScope, { it.id }, metadata::browseDetails,
+        viewModelScope, { it.id }, { metadata.storedDetails(it) }, metadata::browseDetails,
     ) { _, _ -> }
 
     /** TMDB metadata tagged with the movie id it was resolved for, so the UI never shows stale meta on a

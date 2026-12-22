@@ -49,14 +49,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.BackdropHero
 import tv.own.owntv.ui.components.mono.CardSizes
-import tv.own.owntv.ui.components.mono.HERO_FOCUS_REST_MS
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.HeroLayout
 import tv.own.owntv.ui.components.mono.HeroMode
@@ -64,6 +62,7 @@ import tv.own.owntv.ui.components.mono.RestoreGiveUp
 import tv.own.owntv.ui.components.mono.heroBarHeight
 import tv.own.owntv.ui.components.mono.heroLayoutUnderBar
 import tv.own.owntv.ui.components.mono.rememberHeroLines
+import tv.own.owntv.ui.components.mono.rememberRestedTitle
 import tv.own.owntv.ui.components.mono.rowTop
 import tv.own.owntv.ui.shared.components.MonoCountBadge
 import tv.own.owntv.ui.shared.components.RatingFilterOption
@@ -225,30 +224,15 @@ internal fun <T : Any> MonoVodCategoryGridScreen(
 /** The focused title's picture and text follow the card after the hub's rest. */
 @Composable
 private fun GridHero(hero: @Composable () -> MonoVodHeroInfo?, hasTitles: Boolean, layout: HeroLayout) {
-    val shown = rememberRestedHero(if (hasTitles) hero() else null)
+    // The first title, a cleared one and new facts of the title shown at once.
+    val info = if (hasTitles) hero() else null
+    val shown = rememberRestedTitle(info?.id, info, firstAtOnce = true)
     val content = remember(shown) { shown?.toHeroContent() ?: NO_HERO }
     BackdropHero(content = content, layout = layout, mode = HeroMode.Browse, modifier = Modifier.fillMaxSize())
 }
 
 /** No title to describe: the page colour only, never the last category's picture. */
 private val NO_HERO = HeroContent(title = String(), backdrop = null)
-
-/** [hero] after it has rested on one title for the hub's rest (the first one, a cleared one and new facts at once). */
-@Composable
-private fun rememberRestedHero(hero: MonoVodHeroInfo?): MonoVodHeroInfo? {
-    var shown by remember { mutableStateOf(hero) }
-    LaunchedEffect(hero) {
-        if (hero == null) {
-            shown = null
-        } else if (shown == null || shown?.id == hero.id) {
-            shown = hero
-        } else {
-            delay(HERO_FOCUS_REST_MS)
-            shown = hero
-        }
-    }
-    return shown
-}
 
 /** The tab-bar entry hook, and focus back on the card Details or the player was opened from. */
 @Composable

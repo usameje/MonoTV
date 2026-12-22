@@ -22,6 +22,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import tv.own.owntv.features.vod.mono.watchHeldKey
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -430,8 +431,10 @@ open class MainActivity : ComponentActivity() {
                     // Same-script switches apply instantly here. See docs/internationalization.md 0b.
                     tv.own.owntv.core.i18n.LocalizedContent(localeStore) {
                     MonoShellTheme(themeId = monoTheme ?: MonoThemeId.MIDNIGHT) {
+                    tv.own.owntv.features.vod.mono.HeldKeyResets()
                     Box(
                         modifier = Modifier.fillMaxSize()
+                            .watchHeldKey()
                             // Solid base color first (fallback if no image / image fails to load).
                             .background(resolveMonoShellBackground(newNavigation, MonoThemeTokens.colors.background, LocalStagePalette.current.page))
                             .onGloballyPositioned {

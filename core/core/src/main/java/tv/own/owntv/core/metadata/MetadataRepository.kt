@@ -148,6 +148,25 @@ class MetadataRepository(
         return completeDetails(row, withTrailers = false) ?: row
     }
 
+    /**
+     * What this device already holds of [movie], or null when it would have to be asked for: no match yet, an
+     * expired one, a known "no match", or a row [resolveMovie] would fetch again. Reads the database only and
+     * writes nothing, under the same mode, language and Kids rules, so it may run long before a request may.
+     */
+    suspend fun storedDetails(movie: MovieEntity): MetadataCacheEntity? = storedDetails(movieLocalKey(movie), ::cacheKey)
+
+    /** Series counterpart to [storedDetails]. */
+    suspend fun storedDetails(series: tv.own.owntv.core.database.entity.SeriesEntity): MetadataCacheEntity? =
+        storedDetails(seriesLocalKey(series), ::tvCacheKey)
+
+    private suspend fun storedDetails(localKey: String, keyOf: (Int, String) -> String): MetadataCacheEntity? {
+        if (!settings.metadataConfig().enabled) return null
+        val match = dao.getMatch(maturityMatchKey(localKey, currentProfileAllowsAdult())) ?: return null
+        val tmdbId = match.tmdbId ?: return null
+        if (System.currentTimeMillis() - match.updatedAt >= POSITIVE_TTL_MS) return null
+        return dao.getCache(keyOf(tmdbId, currentLang()))?.takeIf { it.isUsable() }
+    }
+
     private suspend fun resolveMovieMetadata(movie: MovieEntity): MetadataCacheEntity? {
         if (!settings.metadataConfig().enabled) return null
         healNegativeMatchesOnce()
@@ -1065,6 +1084,8 @@ class MetadataRepository(
          * 700 ms rather than the original 350: at 350 ms a sustained D-pad scroll fired a lookup for
          * almost every card it passed over, which made browsing the single largest source of metadata
          * traffic. At 700 ms a scroll costs nothing and only settling on a title resolves it.
+         *
+         * It is the wait before the network. What is stored already ([storedDetails]) is read earlier.
          */
         const val FOCUS_DEBOUNCE_MS = 700L
         private const val IMDB_RATING_QUERY_BATCH_SIZE = 400

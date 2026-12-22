@@ -92,10 +92,10 @@ internal class MonoVodHubViewModel(
 
     private val previewGate = Semaphore(MonoBrowseMetrics.PreviewConcurrency)
 
-    val movieFacts = MonoVodFacts<MovieEntity>(viewModelScope, { it.id }, metadata::browseDetails) { id, row ->
+    val movieFacts = MonoVodFacts<MovieEntity>(viewModelScope, { it.id }, { metadata.storedDetails(it) }, metadata::browseDetails) { id, row ->
         row.toCachedArtwork()?.let { art -> _movieArtwork.update { it + (id to art) } }
     }
-    val seriesFacts = MonoVodFacts<SeriesEntity>(viewModelScope, { it.id }, metadata::browseDetails) { id, row ->
+    val seriesFacts = MonoVodFacts<SeriesEntity>(viewModelScope, { it.id }, { metadata.storedDetails(it) }, metadata::browseDetails) { id, row ->
         row.toCachedArtwork()?.let { art -> _seriesArtwork.update { it + (id to art) } }
     }
 

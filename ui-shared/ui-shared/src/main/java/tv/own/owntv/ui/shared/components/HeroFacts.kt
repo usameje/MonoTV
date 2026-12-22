@@ -13,8 +13,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
@@ -94,6 +96,8 @@ fun HeroFacts(
     ratingPlacement: HeroRatingPlacement = HeroRatingPlacement.OwnLine,
     shrinkIndex: Int? = null,
     badges: List<TechBadge> = emptyList(),
+    /** Keeps the rating line's room without a rating, so that one arriving late moves nothing. */
+    holdRatingRoom: Boolean = false,
 ) {
     val colors = MonoThemeTokens.colors
     val style = MonoThemeTokens.typography.meta.centeredInLine()
@@ -105,6 +109,10 @@ fun HeroFacts(
         Spacer(Modifier.height(spacing.heroTitleToRating))
         if (hasRating && ratingPlacement == HeroRatingPlacement.OwnLine) {
             MonoRatingBadge(rating, ratingSource)
+            Spacer(Modifier.height(spacing.heroRatingToFacts))
+        } else if (holdRatingRoom && !hasRating) {
+            // Any score: only its height counts.
+            MonoRatingBadge(5.0, ratingSource, Modifier.alpha(0f).clearAndSetSemantics { })
             Spacer(Modifier.height(spacing.heroRatingToFacts))
         }
         HeroFactsRow(ratingLineHeight(), Modifier.testTag("facts_line")) {

@@ -221,6 +221,7 @@ private fun <T : Any> BrowseEffects(context: MonoBrowseContext<T>, level: MonoBr
         onDispose { if (model.nav.level.value is MonoBrowseLevel.Hub) model.setSessionRatingFilter(null) }
     }
     LaunchedEffect(level) {
+        HeldKey.reset()
         val grid = level as? MonoBrowseLevel.Grid
         if (grid == null) {
             model.showSort(null)

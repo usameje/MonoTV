@@ -129,6 +129,10 @@ data class HeroContent(
     val badges: List<TechBadge> = emptyList(),
     /** Which of [details] is the genres, the one shortened when the facts line is too long. */
     val genresIndex: Int? = null,
+    /** Whose this is: a change with the same id is news about the same title, and only fills in. Null: unknown. */
+    val id: Any? = null,
+    /** Over a focused card, keep the room of a rating and an overview that are not there (yet), so that nothing moves when they come. */
+    val holdRoom: Boolean = false,
 )
 
 /** A backdrop (or poster fallback), or the lack of one. */
@@ -176,12 +180,20 @@ private fun rememberBackdropTransition(content: HeroContent): BackdropTransition
     val wordsFade = ownTvTween<Float>(TEXT_FADE_MS)
     LaunchedEffect(content) {
         val next = content.toPicture()
+        // More about the title already described: its words fill in where they are, waiting for no picture.
+        if (content.id != null && content.id == state.words.id) {
+            state.words = content
+            state.wordsAlpha.snapTo(1f)
+        }
         if (next == state.picture) {
             state.incoming = null
         } else {
-            state.pictureAlpha.snapTo(0f)
-            state.loaded = null
-            state.incoming = next
+            // A picture on its way already loads only once: it is waited for, not started again.
+            if (next != state.incoming) {
+                state.pictureAlpha.snapTo(0f)
+                state.loaded = null
+                state.incoming = next
+            }
             if (next.image != null) snapshotFlow { state.loaded }.first { it == next }
         }
         coroutineScope {
@@ -362,7 +374,8 @@ private fun HeroText(
     val typography = MonoThemeTokens.typography
     // Collapse whitespace/newlines so MonoText's FSI/PDI isolate covers the whole synopsis.
     val synopsis = remember(content.description) { collapseWhitespace(content.description) }
-    val showOverview = mode != HeroMode.Compact && overviewLines > 0 && synopsis.isNotBlank()
+    val holdOverview = content.holdRoom && mode == HeroMode.Browse
+    val showOverview = mode != HeroMode.Compact && overviewLines > 0 && (synopsis.isNotBlank() || holdOverview)
     // The text of the last state with an overview stays while the overview slides out.
     var lastLines by remember { mutableIntStateOf(overviewLines.coerceAtLeast(1)) }
     if (overviewLines > 0) lastLines = overviewLines
@@ -377,7 +390,7 @@ private fun HeroText(
         ) {
             Column {
                 Spacer(Modifier.height(spacing.heroFactsToOverview))
-                HeroBodyText(synopsis, maxLines = lastLines)
+                HeroBodyText(synopsis, maxLines = lastLines, minLines = if (holdOverview) lastLines else 1)
             }
         }
         if (mode == HeroMode.Browse) {
