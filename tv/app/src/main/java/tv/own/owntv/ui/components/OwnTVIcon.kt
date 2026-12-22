@@ -105,6 +105,12 @@ private val StagePaths: Map<OwnTVIcon, Path> by lazy {
     (StageGlyphPaths + TvGlyphPaths).mapValues { PathParser().parsePathString(it.value).toPath() }
 }
 
+/** The empty room at each side of a Stage glyph drawn with its 2-unit line, as a part of the icon's width. */
+internal fun OwnTVIcon.sideRoom(): Float {
+    val ink = StagePaths[this]?.getBounds() ?: return 0f
+    return (minOf(ink.left, 24f - ink.right) - 1f).coerceAtLeast(0f) / 24f
+}
+
 /** Only these are drawn solid; every other glyph ignores [filled]. */
 private val StageFillable = setOf(OwnTVIcon.PLAY, OwnTVIcon.STAR, OwnTVIcon.FAVORITE, OwnTVIcon.REC)
 

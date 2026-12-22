@@ -98,11 +98,12 @@ class MonoThemeTokensTest {
                 restingRatio >= 7.0,
             )
 
-            // A key of our keyboard at rest: it stands out from the window and from the page, and its letter reads on it.
+            // A key of our keyboard at rest: soft (10%), but its shape still shows on the window and on the page, and its
+            // letter reads on it. The letter, not the shape, carries the key, so the shape needs less than a button.
             for (under in listOf(p.surface, p.background)) {
-                val key = compositeOver(p.buttonFill, under)
+                val key = compositeOver(p.keyFill, under)
                 val edge = contrastRatio(key, under)
-                assertTrue("$label: key on its window contrast %.2f < 1.5".format(edge), edge >= 1.5)
+                assertTrue("$label: key on its window contrast %.2f < 1.25".format(edge), edge >= 1.25)
                 val letter = contrastRatio(p.onBackground, key)
                 assertTrue("$label: letter on a key contrast %.2f < 7.0".format(letter), letter >= 7.0)
             }

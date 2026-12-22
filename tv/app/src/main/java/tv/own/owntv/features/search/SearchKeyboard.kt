@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -37,6 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
@@ -45,12 +45,14 @@ import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.mono.MonoMenuPanel
 import tv.own.owntv.ui.components.mono.MonoPanelList
 import tv.own.owntv.ui.components.mono.OpenAtSelection
+import tv.own.owntv.ui.components.sideRoom
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.components.MonoSidePanelRow
 import tv.own.owntv.ui.shared.search.SearchKey
 import tv.own.owntv.ui.shared.search.SearchKeyAction
 import tv.own.owntv.ui.shared.search.SearchKeyboardLayout
 import tv.own.owntv.ui.shared.search.SearchKeyboardLayouts
+import tv.own.owntv.ui.shared.text.MonoKeyLabel
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -240,7 +242,7 @@ private fun MonoKeyCap(
     Box(
         modifier
             .height(KEY_HEIGHT)
-            .background(if (focused) colors.focusFill else colors.buttonFill, MonoThemeTokens.shapes.medium)
+            .background(if (focused) colors.focusFill else colors.keyFill, MonoThemeTokens.shapes.small)
             .clickable(interaction, null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -276,51 +278,32 @@ private fun MonoActionKey(
     Box(
         modifier
             .height(KEY_HEIGHT)
-            .background(if (focused) colors.focusFill else colors.buttonFill, MonoThemeTokens.shapes.medium)
+            .background(if (focused) colors.focusFill else colors.keyFill, MonoThemeTokens.shapes.small)
             .then(if (switchCd != null) Modifier.semantics { contentDescription = switchCd } else Modifier)
             .clickable(interaction, null, onClick = onClick)
             .padding(horizontal = spacing.xs),
         contentAlignment = Alignment.Center,
     ) {
         if (action == SearchKeyAction.SWITCH_LANGUAGE) {
-            LanguageKeyContent(layout.isoCode, contentColor)
+            ActionKeyLabel(layout.isoCode, OwnTVIcon.LANGUAGE, contentColor, GLOBE_ICON_SIZE, LANGUAGE_ITEM_GAP, GLOBE_ICON_STROKE)
         } else {
-            val content = actionContent(action) ?: return@Box
-            val (icon, label) = content
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(spacing.xs, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (icon != null) {
-                    OwnTVIcon(icon, contentColor, Modifier.size(ACTION_ICON_SIZE))
-                }
-                MonoText(
-                    text = label,
-                    style = MonoThemeTokens.typography.meta.control(),
-                    color = contentColor,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            val (icon, label) = actionContent(action) ?: return@Box
+            ActionKeyLabel(label, icon, contentColor, ACTION_ICON_SIZE, spacing.xs)
         }
     }
 }
 
+/** The icon and the word of an action key, in the middle of it as one ([MonoKeyLabel]). */
 @Composable
-private fun LanguageKeyContent(isoCode: String, contentColor: Color) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(LANGUAGE_ITEM_GAP, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
+private fun ActionKeyLabel(text: String, icon: OwnTVIcon?, color: Color, iconSize: Dp, gap: Dp, stroke: Dp? = null) {
+    MonoKeyLabel(
+        text = text,
+        style = MonoThemeTokens.typography.meta,
+        color = color,
+        gap = gap,
+        iconRoom = iconSize * (icon?.sideRoom() ?: 0f),
     ) {
-        OwnTVIcon(OwnTVIcon.LANGUAGE, contentColor, Modifier.size(GLOBE_ICON_SIZE), strokeWidth = GLOBE_ICON_STROKE)
-        BasicText(
-            text = isoCode,
-            style = MonoThemeTokens.typography.meta.control().copy(color = contentColor, textAlign = TextAlign.Center),
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (icon != null) OwnTVIcon(icon, color, Modifier.size(iconSize), strokeWidth = stroke)
     }
 }
 
