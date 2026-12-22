@@ -68,7 +68,7 @@ class MonoBrowseLogicTest {
         fun ui(cont: List<Int>, fav: List<Int>) = MonoHubUi<Int>(
             allLabelRes = 0, allCount = 0, heroSlides = emptyList(), heroTrailerKeys = emptyList(), trailerAllowed = false,
             continueItems = cont, favoriteItems = fav, topRatedItems = listOf(1), recentItems = listOf(1),
-            railItems = emptyList(), categoryCounts = emptyMap(), categoryPreviews = emptyMap(),
+            railItems = emptyList(), categoryCounts = emptyMap(), categoryPreview = { null },
             continueCards = emptyMap(), restoreRowKey = null, restoreCardKey = null,
         )
         assertEquals(

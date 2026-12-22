@@ -111,6 +111,7 @@ val appModule = module {
         tv.own.owntv.features.home.DaoContinueLookup(get(), get(), get())
     }
     single { tv.own.owntv.features.vod.mono.MetadataLanguage(settings = get(), scope = get()) }
+    single { tv.own.owntv.features.vod.mono.MonoBrowseSettings(settings = get(), scope = get()) }
     viewModel {
         HomeViewModel(
             feed = get(),

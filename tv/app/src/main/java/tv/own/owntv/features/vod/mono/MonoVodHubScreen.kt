@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -50,7 +51,7 @@ internal fun hubCategoryRowKey(categoryId: Long): String = "hub_cat_$categoryId"
 internal class MonoHubUi<T : Any>(
     val allLabelRes: Int,
     val allCount: Int,
-    val heroSlides: List<Pair<T, HeroContent>>,
+    val heroSlides: List<T>,
     val heroTrailerKeys: List<String?>,
     val trailerAllowed: Boolean,
     val continueItems: List<T>,
@@ -59,7 +60,8 @@ internal class MonoHubUi<T : Any>(
     val recentItems: List<T>,
     val railItems: List<LiveRailItem>,
     val categoryCounts: Map<Long, Int>,
-    val categoryPreviews: Map<Long, List<T>>,
+    /** A category row's titles, null while they load. A lookup, so that one that arrives redraws its own row only. */
+    val categoryPreview: (Long) -> List<T>?,
     /** What each Continue watching card plays, by its title's id. */
     val continueCards: Map<Long, ContinueCard>,
     val restoreRowKey: String?,
@@ -68,7 +70,8 @@ internal class MonoHubUi<T : Any>(
 
 /** What Level 1 can ask for. */
 internal class MonoHubActions<T>(
-    val toHeroContent: (T) -> HeroContent,
+    /** The hero text of one title: costly, so only for the titles the hero shows. */
+    val heroContent: @Composable (T) -> HeroContent,
     val onItemFocused: (T) -> Unit,
     val onPlayHero: (T) -> Unit,
     val onOpenDetails: (T, String, Any) -> Unit,
@@ -194,21 +197,22 @@ private fun <T : Any> hubRowRestore(context: HubRowContext<T>, visibleRowKeys: L
 private fun <T : Any> HubHero(context: HubRowContext<T>, modifier: Modifier) {
     val ui = context.ui
     val actions = context.actions
-    val slideContents = remember(ui.heroSlides) { ui.heroSlides.map { it.second } }
+    val built = VodPerf.hubBuild({ ui.heroSlides.size }) { ui.heroSlides.map { actions.heroContent(it) } }
+    val slideContents = remember(built) { built }
     HeroCarousel(
         slides = slideContents,
         state = context.heroState,
         playLabel = stringResource(R.string.hero_watch_now),
-        onPlay = { ui.heroSlides.getOrNull(context.focus.activeSlide)?.first?.let(actions.onPlayHero) },
+        onPlay = { ui.heroSlides.getOrNull(context.focus.activeSlide)?.let(actions.onPlayHero) },
         detailsLabel = stringResource(R.string.details_more_details),
         onDetails = {
-            ui.heroSlides.getOrNull(context.focus.activeSlide)?.first?.let { item ->
+            ui.heroSlides.getOrNull(context.focus.activeSlide)?.let { item ->
                 actions.onOpenDetails(item, "hero", context.cards.id(item))
             }
         },
         onSlideChanged = { index ->
             context.focus.activeSlide = index
-            ui.heroSlides.getOrNull(index)?.first?.let(actions.onItemFocused)
+            ui.heroSlides.getOrNull(index)?.let(actions.onItemFocused)
         },
         trailerKeys = ui.heroTrailerKeys,
         trailerAllowed = ui.trailerAllowed,
@@ -244,17 +248,19 @@ private fun <T : Any> ContinueRow(context: HubRowContext<T>) {
 @Composable
 private fun <T : Any> ContinueWatchingCard(context: HubRowContext<T>, item: T) {
     val cards = context.cards
-    val tmdbBackdrop = cards.art(item)?.backdropUrl
-    val picture = chooseCardPicture(tmdbBackdrop, cards.providerBackdrop(item), cards.poster(item))
+    val tmdbBackdrop by remember(cards, item) { derivedStateOf { cards.art(item)?.backdropUrl } }
+    val poster by remember(cards, item) { derivedStateOf { cards.poster(item) } }
+    val picture = chooseCardPicture(tmdbBackdrop, cards.providerBackdrop(item), poster)
     val card = context.ui.continueCards[cards.id(item)]
     var focused by remember { mutableStateOf(false) }
     MonoArtworkRequest(cards, item, needed = tmdbBackdrop == null)
     if (focused) KeepHeroCurrent(context, item)
+    if (focused) LaunchedEffect(Unit) { VodPerf.focused(HUB_ROW_CONTINUE, context.ui.continueItems.indexOf(item), cards.id(item)) }
     Box {
         LandscapeCard(
             title = cards.title(item),
             image = (picture as? CardPicture.Wide)?.url,
-            poster = cards.poster(item),
+            poster = poster,
             progress = card?.progress,
             episodeCode = card?.episodeCode,
             onClick = { context.actions.onContinue(item) },
@@ -265,10 +271,10 @@ private fun <T : Any> ContinueWatchingCard(context: HubRowContext<T>, item: T) {
     }
 }
 
-/** The focused card's facts and artwork can arrive after it took focus: the hero follows. */
+/** The hero's panel follows the focused card, and its facts and artwork that arrive after it took focus. */
 @Composable
 private fun <T : Any> KeepHeroCurrent(context: HubRowContext<T>, item: T) {
-    val content = context.actions.toHeroContent(item)
+    val content = context.actions.heroContent(item)
     LaunchedEffect(content) { context.heroState.onCardFocused(content) }
 }
 
@@ -279,10 +285,7 @@ private fun <T : Any> Modifier.hubCardFocus(
     onFocus: (Boolean) -> Unit,
 ): Modifier = onFocusChanged {
     onFocus(it.isFocused)
-    if (it.isFocused) {
-        context.heroState.onCardFocused(context.actions.toHeroContent(item))
-        context.actions.onItemFocused(item)
-    }
+    if (it.isFocused) context.actions.onItemFocused(item)
 }.onPreviewKeyEvent { e ->
     val menu = e.type == KeyEventType.KeyDown && e.key == Key.Menu
     if (menu) context.actions.onLongPressItem(item)
@@ -370,15 +373,17 @@ private fun <T : Any> CategoryPreviewRow(context: HubRowContext<T>, folder: Live
     LaunchedEffect(folderId) { context.actions.onRequestCategoryPreview(folderId) }
     val label = monoVodCategoryLabel(folder, context.ui.allLabelRes)
     val count = context.ui.categoryCounts[folderId]
-    val preview = context.ui.categoryPreviews[folderId]
-    if (preview == null) {
+    val lookup = context.ui.categoryPreview
+    val preview by remember(lookup, folderId) { derivedStateOf { lookup(folderId) } }
+    val titles = preview
+    if (titles == null) {
         MonoVodSkeletonRow(title = label)
-    } else if (preview.isNotEmpty()) {
+    } else if (titles.isNotEmpty()) {
         MonoVodPosterRow(
             context = context,
             title = label,
             rowKey = rowKey,
-            items = preview,
+            items = titles,
             seeAll = seeAll(context, stringResource(R.string.home_see_all), folder.key, rowKey, count),
         )
     }
@@ -409,6 +414,7 @@ private fun <T : Any> HubCard(context: HubRowContext<T>, rowKey: String, item: T
     val cards = context.cards
     var focused by remember { mutableStateOf(false) }
     if (focused) KeepHeroCurrent(context, item)
+    if (focused) LaunchedEffect(Unit) { VodPerf.focused(rowKey, context.focus.listState(rowKey).firstVisibleItemIndex, cards.id(item)) }
     MonoVodPosterCard(
         cards = cards,
         item = item,

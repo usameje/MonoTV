@@ -1127,6 +1127,8 @@
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseOverlays.kt	__menu__
 1	empty	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseScreen.kt	__grid__
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseScreen.kt	highlights
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseScreen.kt	slides
 2	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoMovieOptionsHost.kt	delete_subtitles
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoMovieOptionsHost.kt	download
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoMovieOptionsHost.kt	favourite
@@ -1157,6 +1159,7 @@
 1	empty	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodCategoryPicker.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodCategoryPicker.kt	mono_vod_picker_cat
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodFacts.kt	${cleanTitle.ifBlank { name }.lowercase()}|$year
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodGrid.kt	grid
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodGrid.kt	mono_vod_poster
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodGrid.kt	mono_vod_skeleton
 1	protocol	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubScreen.kt	__see_all__
@@ -1167,6 +1170,25 @@
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubScreen.kt	hub_my_list
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubScreen.kt	hub_recent
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubScreen.kt	hub_top_rated
+2	log	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubViewModel.kt	favorites
+2	log	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubViewModel.kt	preview
+2	log	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubViewModel.kt	ranked
+2	log	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubViewModel.kt	recent
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	all
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	favorites
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	first_frame
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	heroes=$heroes heroUs=${heroNs / 1_000} hubBuilds=$hubBuilds
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	image_decode w=${image.width} h=${image.height} ms=${SystemClock.elapsedRealtime() - from}
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	other
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_details id=$id
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_focus row=$where index=$index id=$id ms=${now() - from} cards=$cards cardUs=${cardNs / 1_000}
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_grid key=${tileKey(key)} rows=$rows ms=${now() - gridAskedAt}
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_grid_read titles=$titles ms=${now() - loadingAt}
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_hub_build titles=${titles()} us=${ns / 1_000}
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_page series=$series stage=$stage count=$count ms=${now() - pageAt}
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_read kind=$kind rows=${it.size} ms=${SystemClock.elapsedRealtime() - from}
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_return row=$where index=$index id=$id ms=${now() - pageAt}
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_tile key=$key
 1	empty	app/src/main/java/tv/own/owntv/player/AudioNowPlayingBar.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/player/AudioNowPlayingBar.kt	eq
 1	technical	app/src/main/java/tv/own/owntv/player/AudioNowPlayingBar.kt	eqBar$i

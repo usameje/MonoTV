@@ -160,7 +160,7 @@ internal class MonoVodHubViewModel(
             } else {
                 combine(favoriteDao.observeFavoriteIds(s.profileId, MediaType.MOVIE), favoritesTick) { _, _ -> }
                     .map {
-                        movieDao.snapshotFavoritesManual(s.profileId, ContentOrderEntity.FAV_CONTEXT, s.sourceIds, FAVORITE_CANDIDATES)
+                        VodPerf.read("favorites") { movieDao.snapshotFavoritesManual(s.profileId, ContentOrderEntity.FAV_CONTEXT, s.sourceIds, FAVORITE_CANDIDATES) }
                             .filterNot { it.categoryId != null && it.categoryId in s.blockedCategoryIds }
                             .take(MonoBrowseMetrics.RowPreviewLimit)
                     }
@@ -176,7 +176,7 @@ internal class MonoVodHubViewModel(
             } else {
                 combine(favoriteDao.observeFavoriteIds(s.profileId, MediaType.SERIES), favoritesTick) { _, _ -> }
                     .map {
-                        seriesDao.snapshotFavoritesManual(s.profileId, ContentOrderEntity.FAV_CONTEXT, s.sourceIds, FAVORITE_CANDIDATES)
+                        VodPerf.read("favorites") { seriesDao.snapshotFavoritesManual(s.profileId, ContentOrderEntity.FAV_CONTEXT, s.sourceIds, FAVORITE_CANDIDATES) }
                             .filterNot { it.categoryId != null && it.categoryId in s.blockedCategoryIds }
                             .take(MonoBrowseMetrics.RowPreviewLimit)
                     }
@@ -314,7 +314,7 @@ internal class MonoVodHubViewModel(
         viewModelScope.launch {
             try {
                 val items = previewGate.withPermit {
-                    loadOneShotPage(MonoBrowseMetrics.RowPreviewLimit) { movieDao.pagingByCategory(categoryId) }
+                    VodPerf.read("preview") { loadOneShotPage(MonoBrowseMetrics.RowPreviewLimit) { movieDao.pagingByCategory(categoryId) } }
                 }
                 if (movieScope.value != scope) return@launch
                 _movieCatPreviews.update { trimCache(it + (categoryId to items)) }
@@ -332,7 +332,7 @@ internal class MonoVodHubViewModel(
         viewModelScope.launch {
             try {
                 val items = previewGate.withPermit {
-                    loadOneShotPage(MonoBrowseMetrics.RowPreviewLimit) { seriesDao.pagingByCategory(categoryId) }
+                    VodPerf.read("preview") { loadOneShotPage(MonoBrowseMetrics.RowPreviewLimit) { seriesDao.pagingByCategory(categoryId) } }
                 }
                 if (seriesScope.value != scope) return@launch
                 _seriesCatPreviews.update { trimCache(it + (categoryId to items)) }
@@ -344,7 +344,7 @@ internal class MonoVodHubViewModel(
     }
 
     private suspend fun rankedMovie(scope: ScopeKey, limit: Int): List<MovieEntity> = withContext(Dispatchers.IO) {
-        ratingDao.topRankedMovies(scope.sourceIds, limit * RANKED_COPIES)
+        VodPerf.read("ranked") { ratingDao.topRankedMovies(scope.sourceIds, limit * RANKED_COPIES) }
             .filterNot { it.categoryId != null && it.categoryId in scope.blockedCategoryIds }
             .oncePerTitle { monoTitleKey(it.providerTmdbId, it.canonicalTitle, it.parsedYear, it.name) }
             .take(limit)
@@ -359,7 +359,7 @@ internal class MonoVodHubViewModel(
         val blocked = scope.blockedCategoryIds
         val limit = MonoBrowseMetrics.RowPreviewLimit
         val top = rankedMovie(scope, limit)
-        val recent = loadOneShotPage(limit * 2) { movieDao.pagingAllDateAdded(scope.sourceIds) }
+        val recent = VodPerf.read("recent") { loadOneShotPage(limit * 2) { movieDao.pagingAllDateAdded(scope.sourceIds) } }
             .filterNot { it.categoryId != null && it.categoryId in blocked }
             .take(limit)
         if (movieScope.value != scope) return
@@ -369,7 +369,7 @@ internal class MonoVodHubViewModel(
     }
 
     private suspend fun rankedSeries(scope: ScopeKey, limit: Int): List<SeriesEntity> = withContext(Dispatchers.IO) {
-        ratingDao.topRankedSeries(scope.sourceIds, limit * RANKED_COPIES)
+        VodPerf.read("ranked") { ratingDao.topRankedSeries(scope.sourceIds, limit * RANKED_COPIES) }
             .filterNot { it.categoryId != null && it.categoryId in scope.blockedCategoryIds }
             .oncePerTitle { monoTitleKey(it.providerTmdbId, it.canonicalTitle, it.parsedYear, it.name) }
             .take(limit)
@@ -384,7 +384,7 @@ internal class MonoVodHubViewModel(
         val blocked = scope.blockedCategoryIds
         val limit = MonoBrowseMetrics.RowPreviewLimit
         val top = rankedSeries(scope, limit)
-        val recent = loadOneShotPage(limit * 2) { seriesDao.pagingAllDateAdded(scope.sourceIds) }
+        val recent = VodPerf.read("recent") { loadOneShotPage(limit * 2) { seriesDao.pagingAllDateAdded(scope.sourceIds) } }
             .filterNot { it.categoryId != null && it.categoryId in blocked }
             .take(limit)
         if (seriesScope.value != scope) return

@@ -25,8 +25,8 @@ internal class MonoItemMove(val names: List<String>, val activeIndex: Int)
 
 internal class MonoTmdbName(val title: String, val year: Int?, val hasOverride: Boolean)
 
-/** What decides the words of a header: the metadata mode and language, and the shows' season counts. */
-internal class MonoHeaderTexts(val mode: MetadataMode, val language: String, val seasonCounts: Map<Long, Int>)
+/** What decides the words of one title's header: the metadata mode and language, and the show's season count. */
+internal class MonoHeaderTexts(val mode: MetadataMode, val language: String, val storedSeasons: Int?)
 
 /** How one title shows on a card, whichever the type. */
 internal class MonoCardTraits<T>(

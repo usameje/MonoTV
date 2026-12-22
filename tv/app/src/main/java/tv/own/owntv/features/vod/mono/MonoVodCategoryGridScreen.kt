@@ -55,6 +55,7 @@ import tv.own.owntv.ui.components.mono.BackdropHero
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.HERO_FOCUS_REST_MS
 import tv.own.owntv.ui.components.mono.HeroContent
+import tv.own.owntv.ui.components.mono.HeroLayout
 import tv.own.owntv.ui.components.mono.HeroMode
 import tv.own.owntv.ui.components.mono.RestoreGiveUp
 import tv.own.owntv.ui.components.mono.heroBarHeight
@@ -78,7 +79,6 @@ internal class MonoGridUi<T : Any>(
     val sealed: Boolean,
     val searchQuery: String,
     val ratingFilter: RatingFilterOption,
-    val hero: MonoVodHeroInfo?,
     val gridState: LazyGridState,
     val restoreCardId: Long?,
     val hasAnyModal: Boolean,
@@ -166,6 +166,8 @@ internal class MonoGridFocus {
 internal fun <T : Any> MonoVodCategoryGridScreen(
     monoBrowse: MonoBrowseHost,
     ui: MonoGridUi<T>,
+    /** The focused title's header; read by the hero alone, so a focus step redraws no card. */
+    hero: @Composable () -> MonoVodHeroInfo?,
     cards: MonoCardTraits<T>,
     actions: MonoGridActions<T>,
     onEntryHook: (((() -> Boolean)?) -> Unit)?,
@@ -183,9 +185,6 @@ internal fun <T : Any> MonoVodCategoryGridScreen(
     val hasTitles = items.itemCount > 0 && !ui.sealed
     // Empty, locked or failed: no hero, so the empty state gets the room under the bar.
     val noHero = ui.sealed || (items.itemCount == 0 && items.loadState.refresh !is LoadState.Loading)
-    // The focused title's picture and text follow the card after the hub's rest.
-    val shown = rememberRestedHero(if (hasTitles) ui.hero else null)
-    val content = remember(shown) { shown?.toHeroContent() ?: NO_HERO }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val lines = rememberHeroLines()
         // Cards fill the width between the hub rows' start and end padding, at about the hub card's size.
@@ -200,7 +199,7 @@ internal fun <T : Any> MonoVodCategoryGridScreen(
             heroLayoutUnderBar(maxHeight.value, lines, gridBelowHeroDp(lines, fit.cardHeight))
         }
         val contentTop = if (noHero) heroBarHeight(lines) + spacing.sm.value else layout.rowTop(HeroMode.Browse)
-        BackdropHero(content = content, layout = layout, mode = HeroMode.Browse, modifier = Modifier.fillMaxSize())
+        GridHero(hero, hasTitles, layout)
         // Always visible on this page (the hub keeps its auto-hiding bar).
         Box(Modifier.fillMaxWidth().padding(top = spacing.tvSafeVertical)) { monoBrowse.topBar() }
         Column(
@@ -215,6 +214,14 @@ internal fun <T : Any> MonoVodCategoryGridScreen(
             MonoVodPosterGrid(ui, cards, actions, focus, fit, Modifier.weight(1f))
         }
     }
+}
+
+/** The focused title's picture and text follow the card after the hub's rest. */
+@Composable
+private fun GridHero(hero: @Composable () -> MonoVodHeroInfo?, hasTitles: Boolean, layout: HeroLayout) {
+    val shown = rememberRestedHero(if (hasTitles) hero() else null)
+    val content = remember(shown) { shown?.toHeroContent() ?: NO_HERO }
+    BackdropHero(content = content, layout = layout, mode = HeroMode.Browse, modifier = Modifier.fillMaxSize())
 }
 
 /** No title to describe: the page colour only, never the last category's picture. */

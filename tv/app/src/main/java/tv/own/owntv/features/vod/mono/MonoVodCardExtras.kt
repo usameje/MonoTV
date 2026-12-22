@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,6 +20,7 @@ import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.PosterCard
+import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -58,6 +60,13 @@ internal fun MonoHoldHint(focused: Boolean, claim: () -> Boolean, modifier: Modi
     }
 }
 
+/** What one poster card says, worked out once per title. */
+private class CardFacts(
+    val title: String,
+    val year: String?,
+    val rating: Pair<Double?, RatingSource>,
+)
+
 /**
  * The 2:3 poster card of the hub rows and the Level 2 grid: the home size (the grid stretches it), no caption (the hero above
  * describes the focused title), the hold hint over it. One card, so both pages look the same.
@@ -74,16 +83,19 @@ internal fun <T : Any> MonoVodPosterCard(
     width: Dp = CardSizes.homePosterWidth,
     height: Dp = CardSizes.homePosterHeight,
 ) {
-    val (rating, ratingSource) = cards.rating(item)
-    val poster = cards.poster(item)
+    val facts = VodPerf.card { remember(cards, item) { CardFacts(cards.title(item), cards.year(item), cards.rating(item)) } }
+    val (rating, ratingSource) = facts.rating
+    // Only this title's own pictures redraw the card.
+    val poster by remember(cards, item) { derivedStateOf { cards.poster(item) } }
+    val fallback by remember(cards, item) { derivedStateOf { cards.posterFallback(item) } }
     MonoArtworkRequest(cards, item, needed = poster == null)
     Box {
         PosterCard(
-            title = cards.title(item),
+            title = facts.title,
             image = poster,
-            fallbackImage = cards.posterFallback(item),
+            fallbackImage = fallback,
             onImageError = { cards.requestArtwork(item) },
-            year = cards.year(item),
+            year = facts.year,
             rating = rating,
             ratingSource = ratingSource,
             showCaption = false,

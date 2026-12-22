@@ -131,13 +131,13 @@ private class SeriesBrowseModel(
     override fun heroInfo(item: SeriesEntity, posterUrl: String?, texts: MonoHeaderTexts): MonoVodHeroInfo {
         val meta by vm.selectedSeriesMeta.collectAsStateWithLifecycle()
         val facts by hub.seriesFacts.facts.collectAsStateWithLifecycle()
-        return buildSeriesHeroInfo(item, meta?.takeIf { it.seriesId == item.id }, facts[item.id], posterUrl, texts.mode, texts.language, texts.seasonCounts[item.id])
+        return buildSeriesHeroInfo(item, meta?.takeIf { it.seriesId == item.id }, facts[item.id], posterUrl, texts.mode, texts.language, texts.storedSeasons)
     }
 
     @Composable
     override fun hubContent(item: SeriesEntity, art: CachedArtwork?, facts: MetadataCacheEntity?, texts: MonoHeaderTexts) =
         seriesHubHeroContent(
-            item, art, facts, texts.mode, texts.language, seasonCountLabel(texts.seasonCounts[item.id]),
+            item, art, facts, texts.mode, texts.language, seasonCountLabel(texts.storedSeasons),
             stringResource(R.string.details_list_separator),
         )
 

@@ -183,6 +183,8 @@ private fun <T : Any> LoadedGrid(
     val gap = MonoThemeTokens.spacing.lg
     val bounds = remember { GridBounds() }
     CardUnderPill(ui, focus, cursor, bounds)
+    // One for all cards and kept: a new one would redraw every card.
+    val slot = remember(ui, cards, actions, focus, cursor) { GridSlot(ui, cards, actions, focus, cursor) }
     LazyVerticalGrid(
         columns = GridCells.Fixed(fit.columns),
         state = ui.gridState,
@@ -204,7 +206,7 @@ private fun <T : Any> LoadedGrid(
             if (item == null) {
                 HomePosterSkeleton(width = fit.cardWidth.dp, height = fit.cardHeight.dp)
             } else {
-                GridCard(GridSlot(ui, cards, actions, focus, cursor), item, index)
+                GridCard(slot, item, index)
             }
         }
     }
@@ -275,6 +277,7 @@ private fun <T : Any> GridCard(slot: GridSlot<T>, item: T, index: Int) {
                 if (it.isFocused) {
                     cursor.index = index
                     actions.onFocused(item)
+                    VodPerf.focused("grid", index, cards.id(item))
                 }
             }
             .cardKeys(index, cursor.columns, layoutDirection, focus) { actions.onLongClick(item) },

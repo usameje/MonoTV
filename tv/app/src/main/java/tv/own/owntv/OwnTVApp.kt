@@ -221,6 +221,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
             // under the deliberately small memory cap.
             .allowRgb565(true)
             .crossfade(if (lowRam) 0 else 120)
+            .apply { if (tv.own.owntv.core.CoreBuildInfo.devTools) eventListenerFactory { tv.own.owntv.features.vod.mono.VodPerf.Decodes() } }
             .build()
     }
 

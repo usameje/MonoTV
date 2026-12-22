@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -130,7 +131,7 @@ internal fun MonoVodCategoriesStrip(
                         icon = OwnTVIcon.LIST,
                         count = null,
                         onClick = onOpenAllCategories,
-                        modifier = returning(CARD_ALL_CATEGORIES),
+                        modifier = returning(CARD_ALL_CATEGORIES).onFocusChanged { if (it.isFocused) VodPerf.tileFocused(CARD_ALL_CATEGORIES) },
                     )
                 }
                 items(quickItems, key = { it.key.toString() }, contentType = { "mono_cat_tile" }) { item ->
@@ -145,7 +146,7 @@ internal fun MonoVodCategoriesStrip(
                         icon = item.icon,
                         count = count,
                         onClick = { onOpenCategory(item.key, cardKey) },
-                        modifier = returning(cardKey),
+                        modifier = returning(cardKey).onFocusChanged { if (it.isFocused) VodPerf.tileFocused(VodPerf.tileKey(item.key)) },
                     )
                 }
             }

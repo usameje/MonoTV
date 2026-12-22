@@ -457,6 +457,12 @@ internal fun collapseWhitespace(raw: String?): String {
     return out.toString().trimEnd()
 }
 
+/**
+ * A portrait poster filling the screen's width would be blown up to 1920 x 2880 while decoding, for about a
+ * second. It keeps its own size instead and the GPU stretches it when drawing: the same picture.
+ */
+internal fun backdropPrecision(portrait: Boolean): Precision = if (portrait) Precision.INEXACT else Precision.EXACT
+
 /** The static backdrop image (or TopCenter-cropped poster fallback), decoded at screen size. */
 @Composable
 private fun BackdropImage(
@@ -469,11 +475,11 @@ private fun BackdropImage(
     var useFallback by remember(image, fallback) { mutableStateOf(false) }
     val activeImage = if (useFallback && fallback != null) fallback else image
     val activeTopCrop = topCrop || (useFallback && fallback != null)
-    val request = remember(activeImage, context) {
+    val request = remember(activeImage, activeTopCrop, context) {
         ImageRequest.Builder(context)
             .data(activeImage)
             .crossfade(false)
-            .precision(Precision.EXACT)
+            .precision(backdropPrecision(activeTopCrop))
             // Screen-sized pictures: only the ones on screen are kept.
             .memoryCachePolicy(CachePolicy.DISABLED)
             .build()
