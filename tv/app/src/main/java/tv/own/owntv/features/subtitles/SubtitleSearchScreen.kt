@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import androidx.tv.material3.Text
 import tv.own.owntv.ui.components.OwnTVSpinner
+import tv.own.owntv.ui.components.mono.MonoTextInputPanel
 
 /**
  * OpenSubtitles search overlay, opened from the player HUD's ADD SUBTITLES entry.
@@ -70,60 +71,62 @@ fun SubtitleSearchScreen(
             width = 1000.mpx,
         ) {
                 if (editing) {
-                    EditSearchField(
+                    MonoTextInputPanel(
+                        title = stringResource(tv.own.owntv.R.string.player_subtitles_edit_search),
                         initial = vm.initialQuery,
-                        onSubmit = { q -> editing = false; vm.editSearch(q) },
-                        onCancel = { editing = false },
+                        confirmLabel = stringResource(tv.own.owntv.R.string.player_subtitles_search),
+                        onConfirm = { q -> editing = false; vm.editSearch(q) },
+                        onDismiss = { editing = false },
+                        placeholder = stringResource(tv.own.owntv.R.string.player_subtitles_title_label),
                     )
-                } else {
-                    when (val s = state) {
-                        SubtitleSearchViewModel.UiState.MissingApiKey -> Message(
-                            stringResource(tv.own.owntv.R.string.player_subtitles_api_key_needed),
-                            primary = stringResource(tv.own.owntv.R.string.settings_close), onPrimary = onDismiss,
-                        )
-                        // Not signed in (or session expired) — sign-in lives in Settings only.
-                        is SubtitleSearchViewModel.UiState.SignedOut -> Message(
-                            if (s.sessionExpired) {
-                                stringResource(tv.own.owntv.R.string.player_subtitles_session_expired)
-                            } else {
-                                stringResource(tv.own.owntv.R.string.player_subtitles_account_needed)
-                            },
-                            primary = stringResource(tv.own.owntv.R.string.settings_close), onPrimary = onDismiss,
-                        )
-                        SubtitleSearchViewModel.UiState.Loading ->
-                            Centered { OwnTVSpinner(); Spacer(Modifier.height(12.mpx)); Text(stringResource(tv.own.owntv.R.string.player_subtitles_working), style = stageText(18, 400), color = StageColors.Muted) }
-                        is SubtitleSearchViewModel.UiState.Empty -> Message(
-                            if (s.showingAllLanguages) {
-                                stringResource(tv.own.owntv.R.string.player_subtitles_no_matches_all_languages)
-                            } else {
-                                stringResource(tv.own.owntv.R.string.player_subtitles_no_matches_chosen_language)
-                            },
-                            primary = stringResource(tv.own.owntv.R.string.player_subtitles_edit_search), onPrimary = { editing = true },
-                            secondary = stringResource(tv.own.owntv.R.string.player_subtitles_show_all_languages).takeIf { !s.showingAllLanguages },
-                            onSecondary = vm::showAllLanguages,
-                            tertiary = stringResource(tv.own.owntv.R.string.settings_close), onTertiary = onDismiss,
-                        )
-                        is SubtitleSearchViewModel.UiState.Error -> Message(
-                            if (s.kind == SubtitleSearchViewModel.UiState.ErrorKind.LIMIT_REACHED) {
-                                stringResource(tv.own.owntv.R.string.player_subtitles_limit_reached)
-                            } else {
-                                stringResource(tv.own.owntv.R.string.player_subtitles_network_error)
-                            },
-                            primary = stringResource(tv.own.owntv.R.string.player_subtitles_try_again), onPrimary = vm::retry,
-                            tertiary = stringResource(tv.own.owntv.R.string.settings_close), onTertiary = onDismiss,
-                        )
-                        is SubtitleSearchViewModel.UiState.Results -> ResultsList(
-                            results = s.results,
-                            applyingFileId = applying,
-                            onSelect = vm::select,
-                            onEdit = { editing = true },
-                            onShowAll = if (!s.showingAllLanguages) vm::showAllLanguages else null,
-                            onClose = onDismiss,
-                        )
-                    }
-                    Spacer(Modifier.height(22.mpx))
-                    OpenSubtitlesAttribution()
                 }
+                when (val s = state) {
+                    SubtitleSearchViewModel.UiState.MissingApiKey -> Message(
+                        stringResource(tv.own.owntv.R.string.player_subtitles_api_key_needed),
+                        primary = stringResource(tv.own.owntv.R.string.settings_close), onPrimary = onDismiss,
+                    )
+                    // Not signed in (or session expired) — sign-in lives in Settings only.
+                    is SubtitleSearchViewModel.UiState.SignedOut -> Message(
+                        if (s.sessionExpired) {
+                            stringResource(tv.own.owntv.R.string.player_subtitles_session_expired)
+                        } else {
+                            stringResource(tv.own.owntv.R.string.player_subtitles_account_needed)
+                        },
+                        primary = stringResource(tv.own.owntv.R.string.settings_close), onPrimary = onDismiss,
+                    )
+                    SubtitleSearchViewModel.UiState.Loading ->
+                        Centered { OwnTVSpinner(); Spacer(Modifier.height(12.mpx)); Text(stringResource(tv.own.owntv.R.string.player_subtitles_working), style = stageText(18, 400), color = StageColors.Muted) }
+                    is SubtitleSearchViewModel.UiState.Empty -> Message(
+                        if (s.showingAllLanguages) {
+                            stringResource(tv.own.owntv.R.string.player_subtitles_no_matches_all_languages)
+                        } else {
+                            stringResource(tv.own.owntv.R.string.player_subtitles_no_matches_chosen_language)
+                        },
+                        primary = stringResource(tv.own.owntv.R.string.player_subtitles_edit_search), onPrimary = { editing = true },
+                        secondary = stringResource(tv.own.owntv.R.string.player_subtitles_show_all_languages).takeIf { !s.showingAllLanguages },
+                        onSecondary = vm::showAllLanguages,
+                        tertiary = stringResource(tv.own.owntv.R.string.settings_close), onTertiary = onDismiss,
+                    )
+                    is SubtitleSearchViewModel.UiState.Error -> Message(
+                        if (s.kind == SubtitleSearchViewModel.UiState.ErrorKind.LIMIT_REACHED) {
+                            stringResource(tv.own.owntv.R.string.player_subtitles_limit_reached)
+                        } else {
+                            stringResource(tv.own.owntv.R.string.player_subtitles_network_error)
+                        },
+                        primary = stringResource(tv.own.owntv.R.string.player_subtitles_try_again), onPrimary = vm::retry,
+                        tertiary = stringResource(tv.own.owntv.R.string.settings_close), onTertiary = onDismiss,
+                    )
+                    is SubtitleSearchViewModel.UiState.Results -> ResultsList(
+                        results = s.results,
+                        applyingFileId = applying,
+                        onSelect = vm::select,
+                        onEdit = { editing = true },
+                        onShowAll = if (!s.showingAllLanguages) vm::showAllLanguages else null,
+                        onClose = onDismiss,
+                    )
+                }
+                Spacer(Modifier.height(22.mpx))
+                OpenSubtitlesAttribution()
             }
     
 
@@ -194,27 +197,6 @@ private fun ResultsList(
 @Composable
 internal fun ButtonRow(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = 24.mpx), horizontalArrangement = Arrangement.spacedBy(14.mpx, Alignment.End), content = content)
-}
-
-@Composable
-private fun EditSearchField(initial: String, onSubmit: (String) -> Unit, onCancel: () -> Unit) {
-    var value by remember { mutableStateOf(initial) }
-    val fieldFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { fieldFocus.requestFocus() } }
-    Column {
-        tv.own.owntv.ui.stage.StagePopupLabel(stringResource(tv.own.owntv.R.string.player_subtitles_edit_search).uppercase())
-        tv.own.owntv.features.settings.StageFieldRow(
-            icon = tv.own.owntv.ui.components.OwnTVIcon.SEARCH,
-            label = stringResource(tv.own.owntv.R.string.player_subtitles_title_label),
-            value = value,
-            onValueChange = { value = it },
-            modifier = Modifier.fillMaxWidth().focusRequester(fieldFocus),
-        )
-        ButtonRow {
-            tv.own.owntv.ui.stage.StagePopupButton(stringResource(tv.own.owntv.R.string.common_cancel), onClick = onCancel, primary = false)
-            tv.own.owntv.ui.stage.StagePopupButton(stringResource(tv.own.owntv.R.string.player_subtitles_search), onClick = { onSubmit(value.trim()) })
-        }
-    }
 }
 
 @Composable

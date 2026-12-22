@@ -32,9 +32,9 @@ import tv.own.owntv.core.sports.SportsCatalog
 import tv.own.owntv.core.sports.SportsConfig
 import tv.own.owntv.core.sports.SportsRefreshPolicy
 import tv.own.owntv.features.settings.SettingValue
-import tv.own.owntv.features.settings.StageFieldRow
 import tv.own.owntv.features.settings.StageFullPage
 import tv.own.owntv.features.settings.StageSettingRow
+import tv.own.owntv.features.settings.StageSearchFieldRow
 import tv.own.owntv.features.settings.StageSettingsHeading
 import tv.own.owntv.features.settings.StageSettingsNote
 import tv.own.owntv.features.settings.settingHelp
@@ -430,8 +430,8 @@ private fun PlaylistRows(vm: SportsSettingsViewModel, c: SportsConfig) {
 private fun TeamRows(vm: SportsSettingsViewModel, c: SportsConfig, onOpenTeam: (FollowedTeam) -> Unit) {
     var query by remember { mutableStateOf("") }
     val searchTitle = stringResource(R.string.sports_search_teams)
-    StageFieldRow(
-        icon = OwnTVIcon.SEARCH, label = searchTitle, value = query, onValueChange = { query = it },
+    StageSearchFieldRow(
+        label = searchTitle, query = query, onQueryChange = { query = it },
         help = settingHelp(null, searchTitle, null, null, pinnable = false), placeholder = searchTitle,
     )
     val found by produceState(emptyList<FollowedTeam>(), query) { value = vm.searchTeams(query) }

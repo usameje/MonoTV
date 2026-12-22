@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -46,15 +45,16 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.features.settings.LocalSettingsPanel
 import tv.own.owntv.features.settings.SettingHelp
-import tv.own.owntv.ui.components.LocalTvImeMetrics
 import tv.own.owntv.ui.components.LocalTvImeWatcher
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.searchWindow
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -72,6 +72,8 @@ internal fun MonoFieldRow(
     onDone: () -> Unit = {},
     backLabel: String? = null,
     submitHint: Pair<String, String>? = null,
+    /** Set = OK calls this instead of typing here (a search row opens the search window). */
+    onActivate: (() -> Unit)? = null,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
@@ -103,7 +105,7 @@ internal fun MonoFieldRow(
             .then(border)
             .background(rowBg, shapes.medium)
             .then(passwordToggleKeyModifier(password, editing) { shown = !shown })
-            .combinedClickable(interactionSource = interaction, indication = null, onClick = { editing = true })
+            .combinedClickable(interactionSource = interaction, indication = null, onClick = onActivate ?: { editing = true })
             .padding(horizontal = spacing.lg, vertical = spacing.md),
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
         verticalAlignment = Alignment.CenterVertically,
@@ -257,6 +259,7 @@ private fun MonoFieldTrailing(
     }
 }
 
+/** Shows the query; OK opens the search window, or [onActivate] where a full page hands over to Settings search. */
 @Composable
 internal fun MonoSettingsSearchField(
     query: String,
@@ -265,118 +268,34 @@ internal fun MonoSettingsSearchField(
     modifier: Modifier = Modifier,
     autoEdit: Boolean = false,
     onActivate: (() -> Unit)? = null,
-    onEditingChange: (Boolean) -> Unit = {},
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val shapes = MonoThemeTokens.shapes
     val interaction = remember { MutableInteractionSource() }
-    val pillFocused by interaction.collectIsFocusedAsState()
-    var editing by remember { mutableStateOf(false) }
-    LaunchedEffect(autoEdit) { if (autoEdit) { delay(250); editing = true } }
-    val pillFocus = remember { FocusRequester() }
-    val fieldFocus = remember { FocusRequester() }
-    val bring = remember { BringIntoViewRequester() }
-    SearchFieldEditEffects(editing, fieldFocus, bring, onEditingChange)
-    val bg = when {
-        pillFocused && !editing -> colors.focusFill
-        editing -> colors.surfaceVariant
-        else -> colors.surface
-    }
-    val fg = if (pillFocused && !editing) colors.onFocus else colors.onBackground
-    val muted = if (pillFocused && !editing) colors.onFocusMuted else colors.onSurfaceMuted
-    val border = if (editing) Modifier.border(2.dp, colors.accent, shapes.medium) else Modifier
+    val focused by interaction.collectIsFocusedAsState()
+    val openWindow = searchWindow(placeholder, query, onQueryChange)
+    LaunchedEffect(autoEdit) { if (autoEdit) { delay(250); openWindow() } }
+    val fg = if (focused) colors.onFocus else colors.onBackground
+    val muted = if (focused) colors.onFocusMuted else colors.onSurfaceMuted
     Row(
         modifier
             .height(44.dp)
-            .then(border)
-            .background(bg, shapes.medium)
-            .focusRequester(pillFocus)
-            .combinedClickable(interactionSource = interaction, indication = null) {
-                if (onActivate != null) onActivate() else editing = true
-            }
+            .background(if (focused) colors.focusFill else colors.surface, shapes.medium)
+            .combinedClickable(interactionSource = interaction, indication = null, onClick = onActivate ?: openWindow)
             .padding(horizontal = spacing.lg),
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         OwnTVIcon(OwnTVIcon.SEARCH, muted, Modifier.size(16.dp))
-        SearchFieldTextInput(query, placeholder, editing, fg, muted, fieldFocus, pillFocus, bring, onQueryChange) {
-            editing = false
-        }
-    }
-}
-
-@Composable
-private fun SearchFieldEditEffects(
-    editing: Boolean,
-    fieldFocus: FocusRequester,
-    bring: BringIntoViewRequester,
-    onEditingChange: (Boolean) -> Unit,
-) {
-    val keyboard = LocalSoftwareKeyboardController.current
-    val imeWatcher = LocalTvImeWatcher.current
-    val imeMetrics = LocalTvImeMetrics.current
-    LaunchedEffect(editing) {
-        onEditingChange(editing)
-        if (editing) {
-            imeWatcher?.onImeRequested()
-            runCatching { fieldFocus.requestFocus() }
-            keyboard?.show()
-            delay(120)
-            runCatching { bring.bringIntoView() }
-        } else {
-            imeWatcher?.onImeDismissed()
-        }
-    }
-    LaunchedEffect(editing, imeMetrics.keyboardTopPx, imeMetrics.visible) {
-        if (editing && imeMetrics.visible) { delay(32); runCatching { bring.bringIntoView() } }
-    }
-}
-
-@Composable
-private fun RowScope.SearchFieldTextInput(
-    query: String,
-    placeholder: String,
-    editing: Boolean,
-    fg: Color,
-    muted: Color,
-    fieldFocus: FocusRequester,
-    pillFocus: FocusRequester,
-    bring: BringIntoViewRequester,
-    onQueryChange: (String) -> Unit,
-    onStopEditing: () -> Unit,
-) {
-    val keyboard = LocalSoftwareKeyboardController.current
-    val finish = {
-        onStopEditing()
-        keyboard?.hide()
-        runCatching { pillFocus.requestFocus() }
-        Unit
-    }
-    Box(Modifier.weight(1f)) {
-        if (query.isEmpty()) {
-            MonoText(placeholder, style = MonoThemeTokens.typography.label, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        BasicTextField(
-            value = query,
-            onValueChange = onQueryChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .bringIntoViewRequester(bring)
-                .focusRequester(fieldFocus)
-                .focusProperties { canFocus = editing }
-                .onFocusChanged { if (editing && !it.isFocused) onStopEditing() }
-                .onPreviewKeyEvent {
-                    if (it.key == Key.Back) {
-                        if (it.type == KeyEventType.KeyUp) finish()
-                        true
-                    } else false
-                },
-            textStyle = MonoThemeTokens.typography.label.copy(color = fg),
-            singleLine = true,
-            cursorBrush = SolidColor(MonoThemeTokens.colors.accent),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { finish() }),
+        MonoText(
+            query.ifEmpty { placeholder },
+            style = MonoThemeTokens.typography.label,
+            color = if (query.isEmpty()) muted else fg,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textDirection = TextDirection.Content,
+            modifier = Modifier.weight(1f),
         )
     }
 }

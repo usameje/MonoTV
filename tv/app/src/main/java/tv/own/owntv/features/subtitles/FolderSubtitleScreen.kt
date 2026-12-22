@@ -22,7 +22,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
-import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.stage.StagePopup
 import tv.own.owntv.ui.stage.StagePopupButton
@@ -74,11 +73,10 @@ fun FolderSubtitleScreen(
             else -> Column {
                 val firstFocus = remember { FocusRequester() }
                 LaunchedEffect(Unit) { runCatching { firstFocus.requestFocus() } }
-                tv.own.owntv.features.settings.StageFieldRow(
-                    icon = OwnTVIcon.SEARCH,
+                tv.own.owntv.features.settings.StageSearchFieldRow(
                     label = stringResource(R.string.common_search),
-                    value = query,
-                    onValueChange = vm::setQuery,
+                    query = query,
+                    onQueryChange = vm::setQuery,
                     placeholder = stringResource(R.string.common_search_hint),
                     modifier = Modifier.fillMaxWidth(),
                 )

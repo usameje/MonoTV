@@ -113,6 +113,7 @@ val appModule = module {
     }
     single { tv.own.owntv.features.vod.mono.MetadataLanguage(settings = get(), scope = get()) }
     single { tv.own.owntv.features.vod.mono.MonoBrowseSettings(settings = get(), scope = get()) }
+    single { tv.own.owntv.features.search.SearchLayoutStore(androidContext()) }
     viewModel {
         HomeViewModel(
             feed = get(),

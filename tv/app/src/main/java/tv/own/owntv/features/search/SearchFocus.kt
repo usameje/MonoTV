@@ -29,11 +29,7 @@ private const val MAX_GROUPED_ROW_ITEMS = 20
 
 @Stable
 internal class SearchFocusTargets(
-    val fieldFocus: FocusRequester,
-    val topRowKeyFocus: FocusRequester,
-    val firstKeyFocus: FocusRequester,
-    val switchLangFocus: FocusRequester,
-    val keyboardGroupFocus: FocusRequester,
+    val keyboard: SearchKeyboardFocus,
     val filterRowFocus: FocusRequester,
     val allFilterFocus: FocusRequester,
     val filterFocus: Map<SearchKind, FocusRequester>,
@@ -45,18 +41,17 @@ internal class SearchFocusTargets(
     val rowStates: Map<SearchSectionKind, LazyListState>,
 ) {
     private val rowRequesters = HashMap<String, FocusRequester>()
-    var lastKeyboardFocus: FocusRequester = firstKeyFocus
+    val fieldFocus: FocusRequester get() = keyboard.fieldFocus
+    val topRowKeyFocus: FocusRequester get() = keyboard.topRowKeyFocus
+    val firstKeyFocus: FocusRequester get() = keyboard.firstKeyFocus
+    val keyboardGroupFocus: FocusRequester get() = keyboard.keyboardGroupFocus
 
     fun requesterFor(key: String): FocusRequester = rowRequesters.getOrPut(key) { FocusRequester() }
 }
 
 @Composable
 internal fun rememberSearchFocusTargets(): SearchFocusTargets {
-    val fieldFocus = remember { FocusRequester() }
-    val topRowKeyFocus = remember { FocusRequester() }
-    val firstKeyFocus = remember { FocusRequester() }
-    val switchLangFocus = remember { FocusRequester() }
-    val keyboardGroupFocus = remember { FocusRequester() }
+    val keyboard = remember { SearchKeyboardFocus() }
     val filterRowFocus = remember { FocusRequester() }
     val allFilterFocus = remember { FocusRequester() }
     val filterFocus = remember { SearchKind.entries.associateWith { FocusRequester() } }
@@ -68,11 +63,7 @@ internal fun rememberSearchFocusTargets(): SearchFocusTargets {
     val rowStates = remember { SearchSectionKind.entries.associateWith { LazyListState() } }
     return remember {
         SearchFocusTargets(
-            fieldFocus = fieldFocus,
-            topRowKeyFocus = topRowKeyFocus,
-            firstKeyFocus = firstKeyFocus,
-            switchLangFocus = switchLangFocus,
-            keyboardGroupFocus = keyboardGroupFocus,
+            keyboard = keyboard,
             filterRowFocus = filterRowFocus,
             allFilterFocus = allFilterFocus,
             filterFocus = filterFocus,

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -29,6 +31,7 @@ import tv.own.owntv.ui.shared.components.MonoPanelEdge
 import tv.own.owntv.ui.shared.components.MonoSidePanel
 import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.components.MonoSidePanelRow
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.ownTvTween
 
 /**
@@ -68,6 +71,8 @@ fun MonoSidePanelHost(
     /** For a panel whose rows can be held: their hints, shown in the page's own lower end corner beside a panel at the start. */
     hints: MonoHintState? = null,
     hintHidden: Boolean = false,
+    /** For a panel that holds a keyboard; every other panel keeps the shared width. */
+    width: Dp = MonoSidePanelDefaults.Width,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scrollState = rememberScrollState()
@@ -96,7 +101,9 @@ fun MonoSidePanelHost(
                 scrollable = scrollable,
                 scrollState = scrollState,
                 scrimModifier = Modifier.longPressMenuGuard(),
-                modifier = (if (passKeys != null) Modifier.onPreviewKeyEvent(passKeys) else Modifier).trapAllFocusExit(),
+                modifier = (if (passKeys != null) Modifier.onPreviewKeyEvent(passKeys) else Modifier).trapAllFocusExit()
+                    // The panel sets its own width inside the safe margins; fixing the outer width overrules it.
+                    .width(width + MonoThemeTokens.spacing.tvSafeHorizontal * 2),
                 enterSpec = ownTvTween(MonoSidePanelDefaults.SlideMs),
                 header = header,
                 edge = edge,

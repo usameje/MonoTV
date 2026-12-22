@@ -64,6 +64,18 @@ class MonoBrowseLogicTest {
     }
 
     @Test
+    fun `the category filter narrows with every letter and an empty one shows everything`() {
+        val entries = rail(LiveKey.All, LiveKey.Folder(1), LiveKey.Folder(2)).zip(listOf("All", "News", "أخبار"))
+            .map { (item, name) -> MonoPickerEntry(item, name, detail = "VIP".takeIf { name == "News" }) }
+        fun names(query: String) = matching(entries, query).map { it.name }
+        assertEquals(listOf("All", "News", "أخبار"), names(" "))
+        assertEquals(listOf("News"), names("n"))
+        assertEquals(listOf("News"), names("vip"))
+        assertEquals(listOf("أخبار"), names("أخ"))
+        assertEquals(emptyList<String>(), names("newsx"))
+    }
+
+    @Test
     fun `the hub has five rows at most, whatever categories there are, and none without titles`() {
         fun ui(cont: List<Int>, fav: List<Int>) = MonoHubUi<Int>(
             allLabelRes = 0, allCount = 0, heroSlides = emptyList(), heroTrailerKeys = emptyList(), trailerAllowed = false,

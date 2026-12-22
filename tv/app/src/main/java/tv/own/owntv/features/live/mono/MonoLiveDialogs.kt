@@ -53,6 +53,7 @@ import tv.own.owntv.ui.components.mono.MonoInlineSearchField
 import tv.own.owntv.ui.components.mono.MonoMenuChoiceRow
 import tv.own.owntv.ui.components.mono.MonoPopupDialog
 import tv.own.owntv.ui.components.mono.MonoPopupOptionRow
+import tv.own.owntv.ui.components.mono.MonoTextInputPanel
 import tv.own.owntv.ui.components.mono.MonoToast
 import tv.own.owntv.ui.components.mono.PillButton
 import tv.own.owntv.ui.components.rememberInAppToast
@@ -69,33 +70,21 @@ import tv.own.owntv.ui.shared.epg.isolated
 
 private const val DAY_MS = 24L * 60L * 60_000L
 
-/** Compact near-opaque channel filter dialog triggered by the rail's top search button. */
+/** The channel search of the Live page and the guide. The list changes on Search only. */
 @Composable
 internal fun MonoLiveFilterDialog(
     query: String,
     onQueryChange: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val fieldFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { delay(60); runCatching { fieldFocus.requestFocus() } }
-    MonoPopupDialog(
-        onDismiss = onDismiss,
+    MonoTextInputPanel(
         title = stringResource(R.string.common_search),
-        width = 480.dp,
-        buttons = {
-            if (query.isNotEmpty()) {
-                PillButton(stringResource(R.string.live_clear_filter), onClick = { onQueryChange(""); onDismiss() }, primary = false)
-            }
-            PillButton(stringResource(R.string.common_done), onClick = onDismiss, primary = true)
-        },
-    ) {
-        MonoInlineSearchField(
-            query = query,
-            onQueryChange = onQueryChange,
-            placeholder = stringResource(R.string.live_filter_channels),
-            modifier = Modifier.fillMaxWidth().focusRequester(fieldFocus),
-        )
-    }
+        initial = query,
+        confirmLabel = stringResource(R.string.common_search),
+        onConfirm = { onQueryChange(it); onDismiss() },
+        onDismiss = onDismiss,
+        placeholder = stringResource(R.string.live_filter_channels),
+    )
 }
 
 /** Compact full-day programme schedule + details sheet for one channel. */

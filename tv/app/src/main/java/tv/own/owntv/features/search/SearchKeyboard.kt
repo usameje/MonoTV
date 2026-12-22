@@ -72,8 +72,11 @@ private class KeyboardFocusMatrix(
     val actions: List<FocusRequester>,
 )
 
+/** Where a direction key leads from the keyboard's edges: [results] beside it, [below] under its last row. */
+private class KeyboardExits(val resultsTop: FocusRequester, val resultsBody: FocusRequester, val below: FocusRequester)
+
 @Composable
-private fun rememberKeyboardFocusMatrix(targets: SearchFocusTargets): KeyboardFocusMatrix = remember(targets) {
+private fun rememberKeyboardFocusMatrix(targets: SearchKeyboardFocus): KeyboardFocusMatrix = remember(targets) {
     val chars = List(MAX_GRID_ROWS) { r ->
         List(MAX_GRID_COLS) { c ->
             when {
@@ -90,7 +93,8 @@ private fun rememberKeyboardFocusMatrix(targets: SearchFocusTargets): KeyboardFo
 }
 
 /**
- * Compact fixed-column D-pad keyboard supporting all shipped MonoTV locales.
+ * Compact fixed-column D-pad keyboard supporting all shipped MonoTV locales: the one keyboard of the Search
+ * page and of every search window (`MonoTextInputPanel`). [below] takes the focus down from the last row.
  *
  * The grid itself stays locked to [LayoutDirection.Ltr] so physical key positions never mirror in
  * RTL UI, while the results-facing edge respects [uiIsRtl].
@@ -100,15 +104,19 @@ internal fun SearchOnScreenKeyboard(
     layout: SearchKeyboardLayout,
     onKey: (SearchKey) -> Unit,
     onOpenLayoutPicker: () -> Unit,
-    targets: SearchFocusTargets,
+    targets: SearchKeyboardFocus,
     focusToResultsTop: FocusRequester,
     focusToResultsBody: FocusRequester,
     uiIsRtl: Boolean,
     modifier: Modifier = Modifier,
+    below: FocusRequester = FocusRequester.Cancel,
 ) {
     val rows = SearchKeyboardLayouts.rowsFor(layout)
     val actions = SearchKeyboardLayouts.actions()
+    val rowSizes = rows.map { it.size } + actions.size
     val matrix = rememberKeyboardFocusMatrix(targets)
+    val exits = KeyboardExits(focusToResultsTop, focusToResultsBody, below)
+    val keyFocus = { place: KeyPlace -> Modifier.keyFocus(place, rowSizes, matrix, targets, exits, uiIsRtl) }
     val containerMod = modifier
         .fillMaxWidth()
         .focusRequester(targets.keyboardGroupFocus)
@@ -124,19 +132,8 @@ internal fun SearchOnScreenKeyboard(
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Column(containerMod, verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs)) {
-            KeyboardCharacterGrid(rows, matrix, actions.size, targets, focusToResultsTop, focusToResultsBody, uiIsRtl, onKey)
-            KeyboardActionRow(
-                layout = layout,
-                actions = actions,
-                lastRowIndex = rows.lastIndex,
-                lastRowCount = rows.last().size,
-                matrix = matrix,
-                targets = targets,
-                focusToResultsBody = focusToResultsBody,
-                uiIsRtl = uiIsRtl,
-                onKey = onKey,
-                onOpenLayoutPicker = onOpenLayoutPicker,
-            )
+            KeyboardCharacterGrid(rows, keyFocus, onKey)
+            KeyboardActionRow(layout, actions, { index -> keyFocus(KeyPlace(rows.size, index)) }, onKey, onOpenLayoutPicker)
         }
     }
 }
@@ -144,12 +141,7 @@ internal fun SearchOnScreenKeyboard(
 @Composable
 private fun KeyboardCharacterGrid(
     rows: List<List<String>>,
-    matrix: KeyboardFocusMatrix,
-    actionCount: Int,
-    targets: SearchFocusTargets,
-    focusToResultsTop: FocusRequester,
-    focusToResultsBody: FocusRequester,
-    uiIsRtl: Boolean,
+    keyFocus: (KeyPlace) -> Modifier,
     onKey: (SearchKey) -> Unit,
 ) {
     val spacing = MonoThemeTokens.spacing
@@ -160,24 +152,10 @@ private fun KeyboardCharacterGrid(
                 horizontalArrangement = Arrangement.spacedBy(KEY_HORIZONTAL_GAP),
             ) {
                 chars.forEachIndexed { colIndex, char ->
-                    val req = matrix.chars[rowIndex][colIndex]
-                    val keyModifier = charKeyModifier(
-                        rowIndex = rowIndex,
-                        colIndex = colIndex,
-                        rowCount = rows.size,
-                        colCount = chars.size,
-                        rows = rows,
-                        matrix = matrix,
-                        actionCount = actionCount,
-                        targets = targets,
-                        edgeTarget = if (rowIndex == 0) focusToResultsTop else focusToResultsBody,
-                        uiIsRtl = uiIsRtl,
-                        req = req,
-                    )
                     MonoKeyCap(
                         label = char,
                         onClick = { onKey(SearchKey.CharKey(char)) },
-                        modifier = keyModifier.weight(1f),
+                        modifier = keyFocus(KeyPlace(rowIndex, colIndex)).weight(1f),
                     )
                 }
             }
@@ -185,79 +163,48 @@ private fun KeyboardCharacterGrid(
     }
 }
 
-private fun charKeyModifier(
-    rowIndex: Int,
-    colIndex: Int,
-    rowCount: Int,
-    colCount: Int,
-    rows: List<List<String>>,
+/** One key's place in the focus order; [keyTarget] decides where each direction leads. */
+private fun Modifier.keyFocus(
+    place: KeyPlace,
+    rowSizes: List<Int>,
     matrix: KeyboardFocusMatrix,
-    actionCount: Int,
-    targets: SearchFocusTargets,
-    edgeTarget: FocusRequester,
+    targets: SearchKeyboardFocus,
+    exits: KeyboardExits,
     uiIsRtl: Boolean,
-    req: FocusRequester,
-): Modifier = Modifier
-    .focusRequester(req)
-    .onFocusChanged { if (it.isFocused) targets.lastKeyboardFocus = req }
-    .focusProperties {
-        up = if (rowIndex == 0) {
-            targets.fieldFocus
-        } else {
-            val prevCount = rows[rowIndex - 1].size
-            matrix.chars[rowIndex - 1][SearchKeyboardLayouts.adjacentColumn(colIndex, colCount, prevCount)]
-        }
-        down = if (rowIndex < rowCount - 1) {
-            val nextCount = rows[rowIndex + 1].size
-            matrix.chars[rowIndex + 1][SearchKeyboardLayouts.adjacentColumn(colIndex, colCount, nextCount)]
-        } else {
-            matrix.actions[SearchKeyboardLayouts.adjacentColumn(colIndex, colCount, actionCount)]
-        }
-        if (colIndex > 0) {
-            left = matrix.chars[rowIndex][colIndex - 1]
-        } else if (uiIsRtl) {
-            left = edgeTarget
-        }
-        if (colIndex < colCount - 1) {
-            right = matrix.chars[rowIndex][colIndex + 1]
-        } else if (!uiIsRtl) {
-            right = edgeTarget
-        }
+): Modifier {
+    fun requesterAt(at: KeyPlace) = if (at.row == rowSizes.lastIndex) matrix.actions[at.col] else matrix.chars[at.row][at.col]
+    fun towards(step: KeyStep): FocusRequester = when (val target = keyTarget(place, step, rowSizes, uiIsRtl)) {
+        is KeyTarget.Key -> requesterAt(target.place)
+        KeyTarget.Field -> targets.fieldFocus
+        KeyTarget.Below -> exits.below
+        KeyTarget.Results -> if (place.row == 0) exits.resultsTop else exits.resultsBody
+        KeyTarget.Free -> FocusRequester.Default
     }
+    val own = requesterAt(place)
+    return focusRequester(own)
+        .onFocusChanged { if (it.isFocused) targets.lastKeyboardFocus = own }
+        .focusProperties {
+            up = towards(KeyStep.UP)
+            down = towards(KeyStep.DOWN)
+            left = towards(KeyStep.LEFT)
+            right = towards(KeyStep.RIGHT)
+        }
+}
 
 @Composable
 private fun KeyboardActionRow(
     layout: SearchKeyboardLayout,
     actions: List<SearchKeyAction>,
-    lastRowIndex: Int,
-    lastRowCount: Int,
-    matrix: KeyboardFocusMatrix,
-    targets: SearchFocusTargets,
-    focusToResultsBody: FocusRequester,
-    uiIsRtl: Boolean,
+    keyFocus: (Int) -> Modifier,
     onKey: (SearchKey) -> Unit,
     onOpenLayoutPicker: () -> Unit,
 ) {
-    val lastAction = actions.lastIndex
     Row(
         modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(KEY_HORIZONTAL_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         actions.forEachIndexed { index, action ->
-            val req = matrix.actions[index]
-            val keyMod = Modifier
-                .weight(actionWeight(action))
-                .focusRequester(req)
-                .onFocusChanged { if (it.isFocused) targets.lastKeyboardFocus = req }
-                .focusProperties {
-                    up = matrix.chars[lastRowIndex][
-                        SearchKeyboardLayouts.adjacentColumn(index, actions.size, lastRowCount)
-                    ]
-                    down = FocusRequester.Cancel
-                    if (index > 0) left = matrix.actions[index - 1] else if (uiIsRtl) left = focusToResultsBody
-                    if (index < lastAction) right = matrix.actions[index + 1] else if (!uiIsRtl) right = focusToResultsBody
-                }
             MonoActionKey(
                 action = action,
                 layout = layout,
@@ -265,7 +212,7 @@ private fun KeyboardActionRow(
                     if (action == SearchKeyAction.SWITCH_LANGUAGE) onOpenLayoutPicker()
                     else onKey(SearchKey.ActionKey(action))
                 },
-                modifier = keyMod,
+                modifier = keyFocus(index).weight(actionWeight(action)),
             )
         }
     }

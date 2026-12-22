@@ -21,48 +21,23 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
 import tv.own.owntv.features.shell.belowShellTop
-import tv.own.owntv.ui.components.LocalTvImeMetrics
-import tv.own.owntv.ui.components.LocalTvImeWatcher
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.longPressMenuGuard
@@ -125,7 +100,7 @@ fun MonoToolPill(
     }
 }
 
-/** Inline Mono search input field with explicit OK-to-edit D-pad behavior and high-contrast focus. */
+/** Shows the query of a list; OK opens the search window. */
 @Composable
 fun MonoInlineSearchField(
     query: String,
@@ -133,126 +108,32 @@ fun MonoInlineSearchField(
     placeholder: String,
     modifier: Modifier = Modifier,
     height: Dp = 40.dp,
-    onEditingChange: (Boolean) -> Unit = {},
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    val shape = MonoThemeTokens.shapes.medium
     val interaction = remember { MutableInteractionSource() }
-    val pillFocused by interaction.collectIsFocusedAsState()
-    var editing by remember { mutableStateOf(false) }
-    val pillFocus = remember { FocusRequester() }
-    val fieldFocus = remember { FocusRequester() }
-    val bringIntoView = remember { BringIntoViewRequester() }
-    val keyboard = LocalSoftwareKeyboardController.current
-    MonoInlineSearchImeEffect(editing, fieldFocus, bringIntoView, onEditingChange)
-    val bg = when {
-        editing -> colors.surface
-        pillFocused -> colors.focusFill
-        else -> colors.surfaceVariant
-    }
-    val fg = if (pillFocused && !editing) colors.onFocus else colors.onBackground
-    val hintFg = if (pillFocused && !editing) colors.onFocusMuted else colors.onSurfaceMuted
-    val finishEdit = { editing = false; keyboard?.hide(); runCatching { pillFocus.requestFocus() }; Unit }
+    val focused by interaction.collectIsFocusedAsState()
+    val openWindow = searchWindow(placeholder, query, onQueryChange)
+    val fg = if (focused) colors.onFocus else colors.onBackground
+    val hintFg = if (focused) colors.onFocusMuted else colors.onSurfaceMuted
     Row(
         modifier
             .height(height)
-            .background(bg, shape)
-            .then(if (editing) Modifier.drawEditingOutline(shape, colors.accent) else Modifier)
-            .focusRequester(pillFocus)
-            .clickable(interaction, null) { editing = true }
+            .background(if (focused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.medium)
+            .clickable(interaction, null, onClick = openWindow)
             .padding(horizontal = spacing.md),
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         OwnTVIcon(OwnTVIcon.SEARCH, hintFg, Modifier.size(16.dp))
-        MonoInlineBasicInput(query, onQueryChange, placeholder, fg, hintFg, editing, finishEdit, { editing = false }, fieldFocus, bringIntoView, Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun MonoInlineSearchImeEffect(
-    editing: Boolean,
-    fieldFocus: FocusRequester,
-    bringIntoView: BringIntoViewRequester,
-    onEditingChange: (Boolean) -> Unit,
-) {
-    val keyboard = LocalSoftwareKeyboardController.current
-    val imeWatcher = LocalTvImeWatcher.current
-    val imeMetrics = LocalTvImeMetrics.current
-    LaunchedEffect(editing) {
-        onEditingChange(editing)
-        if (editing) {
-            imeWatcher?.onImeRequested()
-            runCatching { fieldFocus.requestFocus() }
-            keyboard?.show()
-            delay(120)
-            runCatching { bringIntoView.bringIntoView() }
-        } else {
-            imeWatcher?.onImeDismissed()
-        }
-    }
-    LaunchedEffect(editing, imeMetrics.keyboardTopPx, imeMetrics.visible) {
-        if (editing && imeMetrics.visible) {
-            delay(32)
-            runCatching { bringIntoView.bringIntoView() }
-        }
-    }
-}
-
-private fun Modifier.drawEditingOutline(
-    shape: androidx.compose.ui.graphics.Shape,
-    color: Color,
-): Modifier = drawWithCache {
-    val outline = shape.createOutline(size, layoutDirection, this)
-    val stroke = Stroke(2.dp.toPx())
-    onDrawWithContent {
-        drawContent()
-        drawOutline(outline, color, style = stroke)
-    }
-}
-
-@Composable
-private fun MonoInlineBasicInput(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    placeholder: String,
-    fg: Color,
-    hintFg: Color,
-    editing: Boolean,
-    onFinishEdit: () -> Unit,
-    onLoseFocus: () -> Unit,
-    fieldFocus: FocusRequester,
-    bringIntoView: BringIntoViewRequester,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MonoThemeTokens.colors
-    Box(modifier, contentAlignment = Alignment.CenterStart) {
-        if (query.isEmpty()) {
-            MonoText(placeholder, style = MonoThemeTokens.typography.meta, color = hintFg, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        BasicTextField(
-            value = query,
-            onValueChange = onQueryChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .bringIntoViewRequester(bringIntoView)
-                .focusRequester(fieldFocus)
-                .focusProperties { canFocus = editing }
-                .onFocusChanged { if (editing && !it.isFocused) onLoseFocus() }
-                .onPreviewKeyEvent { e ->
-                    if (e.key == Key.Back) {
-                        if (e.type == KeyEventType.KeyUp) onFinishEdit()
-                        true
-                    } else {
-                        false
-                    }
-                },
-            textStyle = MonoThemeTokens.typography.label.copy(color = fg, textDirection = TextDirection.Content),
-            singleLine = true,
-            cursorBrush = SolidColor(colors.accent),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { onFinishEdit() }),
+        MonoText(
+            query.ifEmpty { placeholder },
+            style = MonoThemeTokens.typography.label,
+            color = if (query.isEmpty()) hintFg else fg,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textDirection = TextDirection.Content,
+            modifier = Modifier.weight(1f),
         )
     }
 }

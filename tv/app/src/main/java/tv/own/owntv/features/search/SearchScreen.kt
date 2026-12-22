@@ -22,7 +22,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -32,7 +31,6 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -56,7 +54,6 @@ import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.shell.belowShellTop
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.search.SearchKeyboardLayout
-import tv.own.owntv.ui.shared.search.SearchKeyboardLayouts
 import tv.own.owntv.ui.shared.search.SearchQueryEditor
 import tv.own.owntv.ui.shared.search.SearchSectionKind
 import tv.own.owntv.ui.shared.search.searchResultKey
@@ -157,11 +154,8 @@ private fun SearchScreenContent(
 ) {
     val state = rememberSearchScreenState(vm, liveVm)
     val targets = rememberSearchFocusTargets()
-    val scope = rememberCoroutineScope()
     val uiIsRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val localeLanguage = LocalConfiguration.current.locales[0].language
-    var keyboardLayout by rememberSaveable { mutableStateOf(SearchKeyboardLayouts.defaultForLanguage(localeLanguage)) }
-    var showLayoutPicker by remember { mutableStateOf(false) }
+    val layoutChoice = rememberSearchLayoutChoice()
     var pendingGridKind by remember { mutableStateOf<SearchKind?>(null) }
     var pendingIntentFocus by remember { mutableStateOf(false) }
     var rawFocusedKey by remember { mutableStateOf(vm.lastFocusKey) }
@@ -181,19 +175,13 @@ private fun SearchScreenContent(
         vm, targets, uiIsRtl, onGoToChannel, onGoToMovie, onOpenSeries,
         onFocusKey = { rawFocusedKey = it }, onPendingGridKind = { pendingGridKind = it },
     )
-    val dismissPicker: () -> Unit = {
-        showLayoutPicker = false
-        scope.launch { withFrameNanos { }; runCatching { targets.switchLangFocus.requestFocus() } }
-    }
     SearchSplitLayout(
-        vm, state, targets, keyboardLayout, previewKey, uiIsRtl, focusOnOpen,
+        vm, state, targets, layoutChoice.layout, previewKey, uiIsRtl, focusOnOpen,
         pendingGridKind, { pendingGridKind = null }, pendingIntentFocus, { pendingIntentFocus = false },
-        { showLayoutPicker = true },
+        layoutChoice::openPicker,
         { pendingIntentFocus = true; vm.setIntent(it) }, actions, onChildFocused, modifier,
     )
-    if (showLayoutPicker) {
-        SearchKeyboardLayoutPickerPopup(keyboardLayout, { chosen -> keyboardLayout = chosen; dismissPicker() }, dismissPicker)
-    }
+    layoutChoice.Picker(targets.keyboard)
 }
 
 @Composable
@@ -392,7 +380,7 @@ private fun SearchLeftColumn(
             layout = keyboardLayout,
             onKey = { key -> onQueryChange(SearchQueryEditor.apply(state.query, key)) },
             onOpenLayoutPicker = onOpenLayoutPicker,
-            targets = targets,
+            targets = targets.keyboard,
             focusToResultsTop = columnTargets.rightTop,
             focusToResultsBody = columnTargets.rightBody,
             uiIsRtl = uiIsRtl,

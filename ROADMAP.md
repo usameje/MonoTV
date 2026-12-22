@@ -96,6 +96,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 25 | Later: "Collections" row on movie details (TMDB `belongs_to_collection`; needs a `core/` metadata and database change, with test). Spec §5.5 | [prime-ux-spec.md](./docs/design/prime-ux-spec.md) | 24d, 26 | ⬜ غير منجز |
 | 04a | تقرير أداء للأجهزة الضعيفة (بدون تعديل) | [04a-performance-audit.md](./docs/prompts/04a-performance-audit.md) | 15 | ⬜ غير منجز |
 | 04b | تنفيذ أهم تحسينات الأداء من التقرير | [04b-performance-fixes.md](./docs/prompts/04b-performance-fixes.md) | 04a | ⬜ غير منجز |
+| — | Later: typing from the Fire TV phone app while our own search keyboard is open, as Prime Video does (Latin letters only there). Spec §3, "Search window". | [prime-ux-spec.md](./docs/design/prime-ux-spec.md) | — | ⬜ غير منجز |
 | — | Hidden list in Library: one list of hidden movies, series and channels per profile, with Show again in one press (today only via Settings → Customize → type → category → filter Hidden). | — | — | ⬜ غير منجز |
 
 ## Phase 5 — Mobile App (same experience on phone sizes)
