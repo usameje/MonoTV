@@ -11,4 +11,12 @@
     <string name="live_preview_decoder_busy">Telebistaren bideo-deskodetzailea lanpetuta dago</string>
     <string name="live_preview_failed">Kanal hau ez dabil orain</string>
     <string name="live_search_again">Bilatu berriro</string>
+    <string name="live_failure_later">Saiatu geroago</string>
+    <string name="live_failure_moment">Saiatu berriro une batean</string>
+    <string name="live_failure_connection">Egiaztatu Interneteko konexioa</string>
+    <string name="live_failure_other_device">Gelditu beste gailuan eta saiatu berriro</string>
+    <string name="live_failure_ask_provider">Galdetu hornitzaileari kanal honi buruz</string>
+    <string name="live_failure_another_channel">Aukeratu beste kanal bat</string>
+    <string name="live_failure_keys">▲▼ edo CH+ / CH−: aldatu kanala</string>
+    <string name="live_failure_keys_ch">CH+ / CH−: aldatu kanala</string>
 </resources>

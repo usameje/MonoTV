@@ -11,4 +11,12 @@
     <string name="live_preview_decoder_busy">Le décodeur vidéo du téléviseur est occupé</string>
     <string name="live_preview_failed">Cette chaîne ne fonctionne pas pour le moment</string>
     <string name="live_search_again">Relancer la recherche</string>
+    <string name="live_failure_later">Réessayez plus tard</string>
+    <string name="live_failure_moment">Réessayez dans un instant</string>
+    <string name="live_failure_connection">Vérifiez votre connexion Internet</string>
+    <string name="live_failure_other_device">Arrêtez-le sur l\'autre appareil, puis réessayez</string>
+    <string name="live_failure_ask_provider">Renseignez-vous sur cette chaîne auprès de votre fournisseur</string>
+    <string name="live_failure_another_channel">Choisissez une autre chaîne</string>
+    <string name="live_failure_keys">▲▼ ou CH+ / CH− : changer de chaîne</string>
+    <string name="live_failure_keys_ch">CH+ / CH− : changer de chaîne</string>
 </resources>

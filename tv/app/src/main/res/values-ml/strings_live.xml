@@ -11,4 +11,12 @@
     <string name="live_preview_decoder_busy">ടിവിയുടെ വീഡിയോ ഡീകോഡർ തിരക്കിലാണ്</string>
     <string name="live_preview_failed">ഈ ചാനൽ ഇപ്പോൾ പ്ലേ ആകുന്നില്ല</string>
     <string name="live_search_again">വീണ്ടും തിരയുക</string>
+    <string name="live_failure_later">പിന്നീട് വീണ്ടും ശ്രമിക്കുക</string>
+    <string name="live_failure_moment">അൽപ്പസമയത്തിനുശേഷം വീണ്ടും ശ്രമിക്കുക</string>
+    <string name="live_failure_connection">ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിക്കുക</string>
+    <string name="live_failure_other_device">മറ്റേ ഉപകരണത്തിൽ ഇത് നിർത്തി വീണ്ടും ശ്രമിക്കുക</string>
+    <string name="live_failure_ask_provider">ഈ ചാനലിനെക്കുറിച്ച് ദാതാവിനോട് ചോദിക്കുക</string>
+    <string name="live_failure_another_channel">മറ്റൊരു ചാനൽ തിരഞ്ഞെടുക്കുക</string>
+    <string name="live_failure_keys">▲▼ അല്ലെങ്കിൽ CH+ / CH−: ചാനൽ മാറ്റുക</string>
+    <string name="live_failure_keys_ch">CH+ / CH−: ചാനൽ മാറ്റുക</string>
 </resources>

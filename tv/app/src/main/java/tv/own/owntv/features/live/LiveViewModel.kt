@@ -1591,6 +1591,9 @@ class LiveViewModel(
      *  The shell renders the ExoPlayer surface instead of mpv's when this is set. */
     val liveOnExo: StateFlow<Boolean> = live.liveOnExo
 
+    /** The channel gone to while no engine has it yet; see the controller. */
+    val openingChannel: StateFlow<Long?> = live.opening
+
     // Apply the "Preview audio" toggle to a preview that is ALREADY playing — it used to take effect only
     // on the next tune, so turning it off left the current channel audible until focus moved. Never while
     // promoted to full-screen (_liveOnExo): that stream is meant to be heard.
@@ -1761,6 +1764,7 @@ class LiveViewModel(
      */
     private fun zapTo(channel: ChannelEntity) {
         tuned(channel)
+        live.announce(channel)
         val now = android.os.SystemClock.elapsedRealtime()
         val delayMs = zapTuneDelayMs(lastZapPressMs, now)
         // Logged only: single-connection panels follow the same rule (see ZAP_ISOLATED_PRESS_MS).
@@ -1829,7 +1833,7 @@ class LiveViewModel(
 
             if (!gate.run(tuned.categoryId) {}) return tv.own.owntv.player.DirectTuneResult.Cancelled
             // Playback starts IMMEDIATELY — the rebuild that follows it is the zap list's business.
-            zapList.directTune(currentChannel.id, tuned) { live.launch { playChannel(it) }.join() }
+            zapList.directTune(currentChannel.id, tuned) { live.announce(it); live.launch { playChannel(it) }.join() }
 
             return tv.own.owntv.player.DirectTuneResult.Found(
                 tv.own.owntv.player.DirectTuneChannelInfo(
@@ -1932,6 +1936,7 @@ class LiveViewModel(
         // Before the full-screen player is first drawn: a channel ExoPlayer is already previewing opens on
         // ExoPlayer's surface straight away, instead of on mpv's until the tune below gets there.
         live.expectPromotion(channel)
+        live.announce(channel)
         // The controller's one tune job: a quicker second pick cancels the first wherever it has
         // got to, so two picks can no longer finish in the wrong order.
         live.launch { playChannel(channel) }

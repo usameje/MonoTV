@@ -11,4 +11,12 @@
     <string name="live_preview_decoder_busy">A tévé videodekódere foglalt</string>
     <string name="live_preview_failed">Ez a csatorna most nem működik</string>
     <string name="live_search_again">Keresés újra</string>
+    <string name="live_failure_later">Próbáld újra később</string>
+    <string name="live_failure_moment">Próbáld újra egy pillanat múlva</string>
+    <string name="live_failure_connection">Ellenőrizd az internetkapcsolatot</string>
+    <string name="live_failure_other_device">Állítsd le a másik eszközön, majd próbáld újra</string>
+    <string name="live_failure_ask_provider">Kérdezd meg a szolgáltatót erről a csatornáról</string>
+    <string name="live_failure_another_channel">Válassz másik csatornát</string>
+    <string name="live_failure_keys">▲▼ vagy CH+ / CH−: csatornaváltás</string>
+    <string name="live_failure_keys_ch">CH+ / CH−: csatornaváltás</string>
 </resources>

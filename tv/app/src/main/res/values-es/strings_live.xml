@@ -11,4 +11,12 @@
     <string name="live_preview_decoder_busy">El decodificador de vídeo del televisor está ocupado</string>
     <string name="live_preview_failed">Este canal no funciona ahora</string>
     <string name="live_search_again">Buscar de nuevo</string>
+    <string name="live_failure_later">Inténtalo más tarde</string>
+    <string name="live_failure_moment">Inténtalo de nuevo en un momento</string>
+    <string name="live_failure_connection">Comprueba tu conexión a internet</string>
+    <string name="live_failure_other_device">Detenlo en el otro dispositivo e inténtalo de nuevo</string>
+    <string name="live_failure_ask_provider">Pregunta a tu proveedor por este canal</string>
+    <string name="live_failure_another_channel">Elige otro canal</string>
+    <string name="live_failure_keys">▲▼ o CH+ / CH−: cambiar de canal</string>
+    <string name="live_failure_keys_ch">CH+ / CH−: cambiar de canal</string>
 </resources>

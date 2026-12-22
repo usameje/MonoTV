@@ -11,4 +11,12 @@
     <string name="live_preview_decoder_busy">Відеодекодер телевізора зайнятий</string>
     <string name="live_preview_failed">Цей канал зараз не працює</string>
     <string name="live_search_again">Шукати знову</string>
+    <string name="live_failure_later">Спробуйте пізніше</string>
+    <string name="live_failure_moment">Спробуйте ще раз за мить</string>
+    <string name="live_failure_connection">Перевірте підключення до інтернету</string>
+    <string name="live_failure_other_device">Зупиніть перегляд на іншому пристрої та спробуйте ще раз</string>
+    <string name="live_failure_ask_provider">Запитайте про цей канал у провайдера</string>
+    <string name="live_failure_another_channel">Виберіть інший канал</string>
+    <string name="live_failure_keys">▲▼ або CH+ / CH−: перемкнути канал</string>
+    <string name="live_failure_keys_ch">CH+ / CH−: перемкнути канал</string>
 </resources>

@@ -11,4 +11,12 @@
     <string name="live_preview_decoder_busy">电视的视频解码器正忙</string>
     <string name="live_preview_failed">此频道目前无法播放</string>
     <string name="live_search_again">重新搜索</string>
+    <string name="live_failure_later">请稍后再试</string>
+    <string name="live_failure_moment">请稍等片刻再试</string>
+    <string name="live_failure_connection">请检查网络连接</string>
+    <string name="live_failure_other_device">请在另一台设备上停止播放，然后重试</string>
+    <string name="live_failure_ask_provider">请向服务商咨询此频道</string>
+    <string name="live_failure_another_channel">请选择其他频道</string>
+    <string name="live_failure_keys">▲▼ 或 CH+ / CH−：切换频道</string>
+    <string name="live_failure_keys_ch">CH+ / CH−：切换频道</string>
 </resources>

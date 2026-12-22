@@ -115,6 +115,15 @@ class LiveTuneController(
     /** True while the preview pane is empty because the playlist's portal gave no stream link for its channel. */
     val previewNoLink: StateFlow<Boolean> = _previewNoLink.asStateFlow()
 
+    private val _opening = MutableStateFlow<Long?>(null)
+
+    /**
+     * The channel the user went to while no engine has it yet: a zap's wait, the playlist lookup, a portal's
+     * link. Until this is null again, what the engines report — an error above all — is about the channel
+     * being left. See [announce].
+     */
+    val opening: StateFlow<Long?> = _opening.asStateFlow()
+
     private val recall = ChannelRecall()
 
     private var ts: TimeshiftSession? = null
@@ -232,7 +241,28 @@ class LiveTuneController(
         tuneJob?.cancel()
         cancelLadderJobs()
         val token = ++tuneToken
-        return scope.launch { block(token) }.also { tuneJob = it }
+        val asked = _opening.value
+        return scope.launch {
+            block(token)
+            // Refused, or handed to another app: no engine will take it. A detached step still may.
+            val stillOpening = listOf(exoResolveJob, mpvHandoffJob, exoHandoffJob).any { it?.isActive == true }
+            if (asked != null && !stillOpening) _opening.compareAndSet(asked, null)
+        }.also { tuneJob = it }
+    }
+
+    /** The user went to [channel]; its tune follows, now or after a zap's wait. */
+    fun announce(channel: ChannelEntity) {
+        _opening.value = channel.id
+    }
+
+    private fun engineStarted(channel: ChannelEntity) {
+        settled(channel)
+        host.onEngineStarted()
+    }
+
+    /** An engine has [channel], or it was given up: what the engine reports is about this channel now. */
+    private fun settled(channel: ChannelEntity) {
+        _opening.compareAndSet(channel.id, null)
     }
 
     /** Tune [channel] full-screen, as the one tune in flight. */
@@ -448,6 +478,7 @@ class LiveTuneController(
         cancelLadderJobs()
         tuneToken++
         current = null
+        _opening.value = null
         _liveOnExo.value = false
     }
 
@@ -481,6 +512,7 @@ class LiveTuneController(
         cancelLadderJobs()
         tuneToken++
         current = null
+        _opening.value = null
         _liveOnExo.value = false
         stopExo()
     }
@@ -516,6 +548,7 @@ class LiveTuneController(
             previewJob?.cancel()
             cancelLadderJobs()
             tuneToken++
+            _opening.value = null
             retuneOnVisible = current
             current?.let { channel ->
                 parkTimeshift()
@@ -753,7 +786,7 @@ class LiveTuneController(
                 setReconnect(null, null)
                 exoPlay(channel, local, muted = false, tsRequest ?: request(channel, source))
             }
-            host.onEngineStarted()
+            engineStarted(channel)
             watchExo(channel, source, token)
             return
         }
@@ -771,7 +804,7 @@ class LiveTuneController(
             setReconnect(null, null)
             exoPlay(channel, url, muted = false, request(channel, source))
         }
-        host.onEngineStarted()
+        engineStarted(channel)
         watchExo(channel, source, token)
     }
 
@@ -779,7 +812,7 @@ class LiveTuneController(
         if (exoStalkerCmd == channel.streamUrl && resolved == null && exoHolds(channel)) {
             engines.exoSetMuted(false) // promote the preview that already holds this command
             setReconnect(channel, source)
-            host.onEngineStarted()
+            engineStarted(channel)
             watchExo(channel, source, token)
             return
         }
@@ -813,7 +846,7 @@ class LiveTuneController(
         exoStalkerCmd = channel.streamUrl
         setReconnect(channel, source)
         exoPlay(channel, url, muted = false, request(channel, source))
-        host.onEngineStarted()
+        engineStarted(channel)
         watchExo(channel, source, token)
     }
 
@@ -868,7 +901,7 @@ class LiveTuneController(
         localUrl()?.let { local ->
             setReconnect(null, null)
             engines.mpvPlay(local, tsRequest ?: request(channel, source))
-            host.onEngineStarted()
+            engineStarted(channel)
             watchMpv(channel, source, token)
             return
         }
@@ -895,7 +928,7 @@ class LiveTuneController(
         if (!isCurrent(token)) return // zapped away while minting
         setReconnect(if (stalker) channel else null, source)
         engines.mpvPlay(url, request(channel, source))
-        host.onEngineStarted()
+        engineStarted(channel)
         watchMpv(channel, source, token)
     }
 
@@ -1117,6 +1150,7 @@ class LiveTuneController(
      *  the honest answer is written by whoever decided to stop trying — on the engine the HUD reads. */
     private fun abandon(channel: ChannelEntity, detail: String) {
         val reason = "'${channel.name}': $detail"
+        settled(channel)
         if (_liveOnExo.value) engines.exoAbandon(reason) else engines.mpvAbandon(reason)
     }
 

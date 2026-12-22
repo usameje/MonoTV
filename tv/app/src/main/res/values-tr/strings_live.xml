@@ -11,4 +11,12 @@
     <string name="live_preview_decoder_busy">TV\'nin video kod çözücüsü meşgul</string>
     <string name="live_preview_failed">Bu kanal şu anda oynatılamıyor</string>
     <string name="live_search_again">Yeniden ara</string>
+    <string name="live_failure_later">Daha sonra tekrar deneyin</string>
+    <string name="live_failure_moment">Birazdan tekrar deneyin</string>
+    <string name="live_failure_connection">İnternet bağlantınızı kontrol edin</string>
+    <string name="live_failure_other_device">Diğer cihazda durdurup tekrar deneyin</string>
+    <string name="live_failure_ask_provider">Bu kanalı sağlayıcınıza sorun</string>
+    <string name="live_failure_another_channel">Başka bir kanal seçin</string>
+    <string name="live_failure_keys">▲▼ veya CH+ / CH−: kanal değiştir</string>
+    <string name="live_failure_keys_ch">CH+ / CH−: kanal değiştir</string>
 </resources>

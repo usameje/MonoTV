@@ -11,4 +11,12 @@
     <string name="live_preview_decoder_busy">Videodekodér televize je zaneprázdněný</string>
     <string name="live_preview_failed">Tento kanál teď nehraje</string>
     <string name="live_search_again">Hledat znovu</string>
+    <string name="live_failure_later">Zkuste to později</string>
+    <string name="live_failure_moment">Zkuste to za chvíli znovu</string>
+    <string name="live_failure_connection">Zkontrolujte připojení k internetu</string>
+    <string name="live_failure_other_device">Zastavte ho na druhém zařízení a zkuste to znovu</string>
+    <string name="live_failure_ask_provider">Zeptejte se na tento kanál poskytovatele</string>
+    <string name="live_failure_another_channel">Vyberte jiný kanál</string>
+    <string name="live_failure_keys">▲▼ nebo CH+ / CH−: změna kanálu</string>
+    <string name="live_failure_keys_ch">CH+ / CH−: změna kanálu</string>
 </resources>

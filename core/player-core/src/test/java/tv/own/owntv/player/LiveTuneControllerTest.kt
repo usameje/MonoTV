@@ -773,4 +773,46 @@ class LiveTuneControllerTest {
         runCurrent()
         assertEquals(listOf("mpv-stop", "exo-open"), engines.order)
     }
+
+    @Test
+    fun `an announced channel is opening until an engine has it`() = runTest {
+        val c = controller(FakeEngines(), FakeHost(this).apply { sourceDelayMs = 200 })
+        c.announce(channel(2))
+        advanceTimeBy(500) // a zap's wait
+        assertEquals(2L, c.opening.value)
+        c.tune(channel(2))
+        advanceTimeBy(100) // still looking up its playlist
+        assertEquals(2L, c.opening.value)
+        advanceTimeBy(200)
+        assertEquals(null, c.opening.value)
+    }
+
+    @Test
+    fun `an earlier channel reaching its engine does not end the wait of the one after it`() = runTest {
+        val c = controller(FakeEngines(), FakeHost(this).apply { sourceDelayMs = 200 })
+        c.announce(channel(1))
+        c.tune(channel(1))
+        c.announce(channel(2))
+        advanceTimeBy(300) // channel 1 is on its engine now
+        assertEquals(2L, c.opening.value)
+        c.tune(channel(2))
+        advanceTimeBy(300)
+        assertEquals(null, c.opening.value)
+    }
+
+    @Test
+    fun `a channel that is refused, given up or left is no longer opening`() = runTest {
+        val c = controller(FakeEngines(), FakeHost(this).apply { stalker = true; links += null; links += null })
+        c.announce(channel(1))
+        c.launch { }
+        runCurrent()
+        assertEquals("refused", null, c.opening.value)
+        c.announce(channel(2))
+        c.tune(channel(2))
+        advanceTimeBy(5_000)
+        assertEquals("no link on any engine", null, c.opening.value)
+        c.announce(channel(3))
+        c.stop()
+        assertEquals("left", null, c.opening.value)
+    }
 }

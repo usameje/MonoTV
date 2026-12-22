@@ -91,6 +91,7 @@ internal fun BoxScope.ShellPlayerOverlay(
     val liveCanZap by liveVm.canZap.collectAsStateWithLifecycle()
     // Full-screen is running on the ExoPlayer engine (a promoted Live preview) rather than mpv.
     val liveOnExo by liveVm.liveOnExo.collectAsStateWithLifecycle()
+    val openingChannel by liveVm.openingChannel.collectAsStateWithLifecycle()
     // Whichever engine is on the speaker right now.
     val dockedEngine = if (liveOnExo) liveVm.previewEngine else mpvEngine
     // Leaving the app while video plays can keep it going in a picture-in-picture window, which shows
@@ -417,6 +418,7 @@ internal fun BoxScope.ShellPlayerOverlay(
                     zapChannel = if (isLiveChannel) {
                         previewChannel?.let { tv.own.owntv.player.DirectTuneChannelInfo(it.number, it.name, it.logoUrl) }
                     } else null,
+                    openingChannel = isTunedLive && openingChannel != null,
                     // Guide card for the playing channel (nowNext follows previewChannel = what's playing).
                     liveEpgCard = if (isLiveChannel) {
                         {

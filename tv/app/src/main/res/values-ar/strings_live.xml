@@ -11,4 +11,12 @@
     <string name="live_preview_decoder_busy">وحدة فك ترميز الفيديو في التلفاز مشغولة</string>
     <string name="live_preview_failed">هذه القناة لا تعمل الآن</string>
     <string name="live_search_again">البحث مجددًا</string>
+    <string name="live_failure_later">حاول في وقت آخر</string>
+    <string name="live_failure_moment">حاول مجددًا بعد لحظات</string>
+    <string name="live_failure_connection">تحقّق من اتصال الإنترنت</string>
+    <string name="live_failure_other_device">أوقفه على الجهاز الآخر ثم حاول مجددًا</string>
+    <string name="live_failure_ask_provider">اسأل مزوّد الخدمة عن هذه القناة</string>
+    <string name="live_failure_another_channel">اختر قناة أخرى</string>
+    <string name="live_failure_keys">▲▼ أو \u2066CH+ / CH−\u2069 لتغيير القناة</string>
+    <string name="live_failure_keys_ch">\u2066CH+ / CH−\u2069 لتغيير القناة</string>
 </resources>

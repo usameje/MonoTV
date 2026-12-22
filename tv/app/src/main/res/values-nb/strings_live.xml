@@ -11,4 +11,12 @@
     <string name="live_preview_decoder_busy">TV-ens videodekoder er opptatt</string>
     <string name="live_preview_failed">Denne kanalen spiller ikke nå</string>
     <string name="live_search_again">Søk igjen</string>
+    <string name="live_failure_later">Prøv igjen senere</string>
+    <string name="live_failure_moment">Prøv igjen om et øyeblikk</string>
+    <string name="live_failure_connection">Sjekk internettforbindelsen</string>
+    <string name="live_failure_other_device">Stopp den på den andre enheten, og prøv igjen</string>
+    <string name="live_failure_ask_provider">Spør leverandøren om denne kanalen</string>
+    <string name="live_failure_another_channel">Velg en annen kanal</string>
+    <string name="live_failure_keys">▲▼ eller CH+ / CH−: bytt kanal</string>
+    <string name="live_failure_keys_ch">CH+ / CH−: bytt kanal</string>
 </resources>

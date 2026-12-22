@@ -11,4 +11,12 @@
     <string name="live_preview_decoder_busy">Dekoder wideo telewizora jest zajęty</string>
     <string name="live_preview_failed">Ten kanał teraz nie działa</string>
     <string name="live_search_again">Szukaj ponownie</string>
+    <string name="live_failure_later">Spróbuj ponownie później</string>
+    <string name="live_failure_moment">Spróbuj ponownie za chwilę</string>
+    <string name="live_failure_connection">Sprawdź połączenie z internetem</string>
+    <string name="live_failure_other_device">Zatrzymaj na drugim urządzeniu i spróbuj ponownie</string>
+    <string name="live_failure_ask_provider">Zapytaj dostawcę o ten kanał</string>
+    <string name="live_failure_another_channel">Wybierz inny kanał</string>
+    <string name="live_failure_keys">▲▼ lub CH+ / CH−: zmiana kanału</string>
+    <string name="live_failure_keys_ch">CH+ / CH−: zmiana kanału</string>
 </resources>

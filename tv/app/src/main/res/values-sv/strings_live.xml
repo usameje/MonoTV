@@ -11,4 +11,12 @@
     <string name="live_preview_decoder_busy">Tv:ns videoavkodare är upptagen</string>
     <string name="live_preview_failed">Den här kanalen spelar inte just nu</string>
     <string name="live_search_again">Sök igen</string>
+    <string name="live_failure_later">Försök igen senare</string>
+    <string name="live_failure_moment">Försök igen om en stund</string>
+    <string name="live_failure_connection">Kontrollera internetanslutningen</string>
+    <string name="live_failure_other_device">Stoppa den på den andra enheten och försök igen</string>
+    <string name="live_failure_ask_provider">Fråga leverantören om den här kanalen</string>
+    <string name="live_failure_another_channel">Välj en annan kanal</string>
+    <string name="live_failure_keys">▲▼ eller CH+ / CH−: byt kanal</string>
+    <string name="live_failure_keys_ch">CH+ / CH−: byt kanal</string>
 </resources>

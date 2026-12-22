@@ -22,4 +22,20 @@
     <string name="live_preview_failed">This channel isn\'t playing right now</string>
     <!-- Translators: Button on the Live page when the search found no channel: opens the search field again. -->
     <string name="live_search_again">Search again</string>
+    <!-- Translators: Full-screen live player, under the reason a channel does not play: what to do when the provider is not sending this channel or does not have it now. One short line. -->
+    <string name="live_failure_later">Try again later</string>
+    <!-- Translators: Full-screen live player, under the reason a channel does not play: what to do when the provider is not answering, the TV's video decoder is busy, or the channel would not start. One short line. -->
+    <string name="live_failure_moment">Try again in a moment</string>
+    <!-- Translators: Full-screen live player, under the reason a channel does not play: what to do when the TV has no internet. One short line. -->
+    <string name="live_failure_connection">Check your internet connection</string>
+    <!-- Translators: Full-screen live player, under the reason a channel does not play: what to do when the provider's account is in use on another device; "it" is what plays there. One short line. -->
+    <string name="live_failure_other_device">Stop it on the other device, then try again</string>
+    <!-- Translators: Full-screen live player, under the reason a channel does not play: what to do when the provider refused this channel. One short line. -->
+    <string name="live_failure_ask_provider">Ask your provider about this channel</string>
+    <!-- Translators: Full-screen live player, under the reason a channel does not play: what to do when this TV cannot play the channel's format or protection. One short line. -->
+    <string name="live_failure_another_channel">Choose another channel</string>
+    <!-- Translators: Hint under a channel that does not play: the remote's up and down keys, or its channel keys, change channel. Keep the arrows and "CH+ / CH−" as they are, left to right. -->
+    <string name="live_failure_keys">▲▼ or CH+ / CH−: change channel</string>
+    <!-- Translators: The same hint when the up and down keys have another job: only the channel keys. -->
+    <string name="live_failure_keys_ch">CH+ / CH−: change channel</string>
 </resources>

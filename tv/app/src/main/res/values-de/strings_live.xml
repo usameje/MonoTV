@@ -11,4 +11,12 @@
     <string name="live_preview_decoder_busy">Der Videodecoder des Fernsehers ist belegt</string>
     <string name="live_preview_failed">Dieser Sender läuft gerade nicht</string>
     <string name="live_search_again">Erneut suchen</string>
+    <string name="live_failure_later">Später erneut versuchen</string>
+    <string name="live_failure_moment">Gleich noch einmal versuchen</string>
+    <string name="live_failure_connection">Internetverbindung prüfen</string>
+    <string name="live_failure_other_device">Auf dem anderen Gerät beenden, dann erneut versuchen</string>
+    <string name="live_failure_ask_provider">Beim Anbieter nach diesem Sender fragen</string>
+    <string name="live_failure_another_channel">Einen anderen Sender wählen</string>
+    <string name="live_failure_keys">▲▼ oder CH+ / CH−: Sender wechseln</string>
+    <string name="live_failure_keys_ch">CH+ / CH−: Sender wechseln</string>
 </resources>

@@ -11,4 +11,12 @@
     <string name="live_preview_decoder_busy">De videodecoder van de tv is bezet</string>
     <string name="live_preview_failed">Deze zender speelt nu niet</string>
     <string name="live_search_again">Opnieuw zoeken</string>
+    <string name="live_failure_later">Probeer het later opnieuw</string>
+    <string name="live_failure_moment">Probeer het zo opnieuw</string>
+    <string name="live_failure_connection">Controleer je internetverbinding</string>
+    <string name="live_failure_other_device">Stop het op het andere apparaat en probeer het opnieuw</string>
+    <string name="live_failure_ask_provider">Vraag je aanbieder naar deze zender</string>
+    <string name="live_failure_another_channel">Kies een andere zender</string>
+    <string name="live_failure_keys">▲▼ of CH+ / CH−: van zender wisselen</string>
+    <string name="live_failure_keys_ch">CH+ / CH−: van zender wisselen</string>
 </resources>
