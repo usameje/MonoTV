@@ -70,15 +70,19 @@ object MonoSidePanelDefaults {
     const val SlideMs: Int = 220
 }
 
-/** The side a panel stands on, in reading direction. [END] is the rule; [START] is for the category picker, beside its pill. */
-enum class MonoPanelEdge { START, END }
+/**
+ * The side a panel stands on, in reading direction. [END] is the rule; [START] is for the category picker, beside its
+ * pill; [CENTER] is for the search window, which fades in instead of sliding.
+ */
+enum class MonoPanelEdge { START, CENTER, END }
 
 /**
  * The offset in px of a panel [slide] of the way off its [edge]: 1 is fully out, 0 is in place. The end
- * edge is the right one in left-to-right and the left one in right-to-left, so the sign follows [rtl].
+ * edge is the right one in left-to-right and the left one in right-to-left, so the sign follows [rtl]. A centred
+ * panel never moves.
  */
 fun sidePanelOffsetPx(slide: Float, panelWidthPx: Float, edgeGapPx: Float, rtl: Boolean, edge: MonoPanelEdge = MonoPanelEdge.END): Float =
-    (panelWidthPx + edgeGapPx) * slide * if (rtl == (edge == MonoPanelEdge.END)) -1f else 1f
+    if (edge == MonoPanelEdge.CENTER) 0f else (panelWidthPx + edgeGapPx) * slide * if (rtl == (edge == MonoPanelEdge.END)) -1f else 1f
 
 /**
  * A floating rounded card on the end edge ([edge]) over a dimmed page: the shape every menu, picker and options
@@ -112,13 +116,20 @@ fun MonoSidePanel(
     val edgeGapPx = with(LocalDensity.current) { spacing.tvSafeHorizontal.toPx() }
     Box(
         scrimModifier.fillMaxSize().background(colors.scrim),
-        contentAlignment = if (edge == MonoPanelEdge.END) Alignment.CenterEnd else Alignment.CenterStart,
+        contentAlignment = when (edge) {
+            MonoPanelEdge.START -> Alignment.CenterStart
+            MonoPanelEdge.CENTER -> Alignment.Center
+            MonoPanelEdge.END -> Alignment.CenterEnd
+        },
     ) {
         Column(
             modifier
                 .padding(horizontal = spacing.tvSafeHorizontal, vertical = spacing.tvSafeVertical)
                 .width(MonoSidePanelDefaults.Width)
-                .graphicsLayer { translationX = sidePanelOffsetPx(slide.value, size.width, edgeGapPx, rtl, edge) }
+                .graphicsLayer {
+                    translationX = sidePanelOffsetPx(slide.value, size.width, edgeGapPx, rtl, edge)
+                    if (edge == MonoPanelEdge.CENTER) alpha = 1f - slide.value
+                }
                 .background(colors.popupSurface, shape)
                 .border(1.dp, colors.popupBorder, shape)
                 .padding(spacing.md)

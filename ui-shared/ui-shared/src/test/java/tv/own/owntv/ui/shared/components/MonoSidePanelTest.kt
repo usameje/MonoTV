@@ -18,6 +18,11 @@ class MonoSidePanelTest {
     }
 
     @Test
+    fun `a centred panel never moves sideways`() {
+        for (rtl in listOf(false, true)) assertEquals(0f, sidePanelOffsetPx(1f, 464f, 48f, rtl, MonoPanelEdge.CENTER), 0.001f)
+    }
+
+    @Test
     fun `a panel in place has no offset in either direction`() {
         assertEquals(0f, sidePanelOffsetPx(0f, 380f, 48f, rtl = false), 0.001f)
         assertEquals(0f, sidePanelOffsetPx(0f, 380f, 48f, rtl = true), 0.001f)

@@ -26,6 +26,7 @@ import tv.own.owntv.features.search.SearchFieldRow
 import tv.own.owntv.features.search.SearchKeyboardFocus
 import tv.own.owntv.features.search.SearchOnScreenKeyboard
 import tv.own.owntv.features.search.rememberSearchLayoutChoice
+import tv.own.owntv.ui.shared.components.MonoPanelEdge
 import tv.own.owntv.ui.shared.search.SearchKey
 import tv.own.owntv.ui.shared.search.SearchQueryEditor
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -45,7 +46,7 @@ internal class SearchEntry(initial: String) {
 }
 
 /**
- * A search or filter window in the shared side panel: the title, the Search page's field with its voice button,
+ * A search or filter window, the shared panel in the centre of the screen: the title, the Search page's field with its voice button,
  * our own keyboard, then Cancel and [confirmLabel]. Focus starts on the keyboard; the system keyboard opens
  * only by OK on the field. [onConfirm] gets the trimmed text, possibly empty. Back cancels and changes nothing.
  */
@@ -60,7 +61,13 @@ fun MonoTextInputPanel(
 ) {
     val entry = remember { SearchEntry(initial) }
     val keys = remember { SearchKeyboardFocus() }
-    MonoSidePanelHost(title = title, onBack = onDismiss, initialFocus = keys.firstKeyFocus, width = PANEL_WIDTH) {
+    MonoSidePanelHost(
+        title = title,
+        onBack = onDismiss,
+        initialFocus = keys.firstKeyFocus,
+        width = PANEL_WIDTH,
+        edge = MonoPanelEdge.CENTER,
+    ) {
         MonoSearchEntry(entry, keys, placeholder, confirmLabel, { onConfirm(entry.result) }, onDismiss)
     }
 }
