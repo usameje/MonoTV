@@ -383,7 +383,7 @@ private fun HeroText(
         }
         if (mode == HeroMode.Browse) {
             Spacer(Modifier.height(HERO_PROGRESS_TOP_GAP))
-            Box(Modifier.height(HERO_PROGRESS_HEIGHT)) { if (progress != null) MonoProgressBar(progress, Modifier.width(HERO_PROGRESS_WIDTH), HERO_PROGRESS_HEIGHT, track = MonoThemeTokens.colors.progressTrackOnPicture) }
+            Box(Modifier.height(HERO_PROGRESS_HEIGHT)) { if (progress != null) MonoProgressBar(progress, Modifier.width(HERO_PROGRESS_WIDTH), HERO_PROGRESS_HEIGHT) }
         }
     }
 }

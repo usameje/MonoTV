@@ -34,9 +34,14 @@ data class MonoColors(
     val pictureShade: Color = Color.Black,
     /** What is drawn on a picture or a video, the same in dark and light. */
     val onPicture: Color = Color(0xFFF2F2EE),
-    /** The unfilled part of a progress bar on a plain surface. */
+    /**
+     * The accent on a dark gradient or scrim: the same theme's dark accent. A light palette's own accent is there
+     * about as bright as a bar's empty part.
+     */
+    val accentOnDark: Color = accent,
+    /** The unfilled part of a progress bar on a surface, or on a picture washed with the page colour. */
     val progressTrack: Color = onBackground.copy(alpha = PROGRESS_TRACK_ALPHA),
-    /** The unfilled part of a progress bar on a picture or a video, which shows through it. */
+    /** The unfilled part of a progress bar on a dark gradient or scrim over a picture or a video. */
     val progressTrackOnPicture: Color = onPicture.copy(alpha = PROGRESS_TRACK_ALPHA),
     /** A badge on a picture: the plain badge's fill over this palette's page, and the picture shows through it. */
     val badgeOnPicture: Color = onBackground.copy(alpha = BADGE_FILL_ALPHA).compositeOver(background).copy(alpha = 0.70f),
@@ -104,6 +109,7 @@ object MonoPalettes {
         background: Color,
         surfaceVariant: Color,
         accent: Color,
+        accentOnDark: Color,
         onSurfaceMuted: Color,
     ) = MonoColors(
         isDark = false,
@@ -111,6 +117,7 @@ object MonoPalettes {
         surface = LightSurface,
         surfaceVariant = surfaceVariant,
         accent = accent,
+        accentOnDark = accentOnDark,
         onAccent = LightOnAccent,
         onBackground = LightOnBackground,
         onSurfaceMuted = onSurfaceMuted,
@@ -170,6 +177,7 @@ object MonoPalettes {
         background = Color(0xFFF8F9FF),
         surfaceVariant = Color(0xFFECEFFF),
         accent = Color(0xFF4259EA),
+        accentOnDark = MidnightDark.accent,
         onSurfaceMuted = Color(0xFF5A5C5F),
     )
 
@@ -177,6 +185,7 @@ object MonoPalettes {
         background = Color(0xFFF9FAFA),
         surfaceVariant = Color(0xFFF0F1F3),
         accent = Color(0xFF656B76),
+        accentOnDark = GraphiteDark.accent,
         onSurfaceMuted = Color(0xFF5B5C5E),
     )
 
@@ -184,6 +193,7 @@ object MonoPalettes {
         background = Color(0xFFFBF9FE),
         surfaceVariant = Color(0xFFF3EEFE),
         accent = Color(0xFF7E4ADC),
+        accentOnDark = VioletDark.accent,
         onSurfaceMuted = Color(0xFF5B5C5F),
     )
 
@@ -191,6 +201,7 @@ object MonoPalettes {
         background = Color(0xFFF3FDF9),
         surfaceVariant = Color(0xFFE0F9EE),
         accent = Color(0xFF237954),
+        accentOnDark = EmeraldDark.accent,
         onSurfaceMuted = Color(0xFF595D5E),
     )
 
@@ -198,6 +209,7 @@ object MonoPalettes {
         background = Color(0xFFFEFAF3),
         surfaceVariant = Color(0xFFFDF3E0),
         accent = Color(0xFF8F6317),
+        accentOnDark = AmberDark.accent,
         onSurfaceMuted = Color(0xFF5C5C5C),
     )
 
@@ -205,6 +217,7 @@ object MonoPalettes {
         background = Color(0xFFFFF7FA),
         surfaceVariant = Color(0xFFFFEAF1),
         accent = Color(0xFFCE1756),
+        accentOnDark = RoseDark.accent,
         onSurfaceMuted = Color(0xFF5D5B5E),
     )
 

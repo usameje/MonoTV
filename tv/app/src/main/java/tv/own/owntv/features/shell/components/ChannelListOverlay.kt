@@ -70,6 +70,7 @@ import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.jumpLazyListTo
+import tv.own.owntv.ui.shared.components.BarBackground
 import tv.own.owntv.ui.shared.components.MonoProgressBar
 import tv.own.owntv.ui.shared.epg.formatChannelNumber
 import tv.own.owntv.ui.shared.epg.programmeProgress
@@ -323,8 +324,7 @@ private fun MonoOverlayChannelRow(
                     progress = programmeProgress(nowEntry.startMs, nowEntry.stopMs, nowMs),
                     modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
                     height = 2.dp,
-                    // The focused row is drawn on the text colour itself.
-                    track = if (focused) colors.onFocus.copy(alpha = 0.35f) else colors.progressTrack,
+                    behind = if (focused) BarBackground.Focus else BarBackground.Page,
                 )
             }
         }

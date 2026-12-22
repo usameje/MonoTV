@@ -66,12 +66,32 @@ class MonoProgressBarPixelsTest {
         for (x in listOf(0.05f, 0.5f, 0.95f)) bar.assertPixel(x, colors.accent)
     }
 
-    private fun draw(progress: Float, buffered: Float = 0f, rtl: Boolean = false): Bitmap {
+    @Test fun aLightTheme_onADarkScrim_usesTheDarkAccent_bufferedLineToo() {
+        val bar = draw(progress = 0.25f, buffered = 0.6f, dark = false)
+        bar.assertPixel(0.1f, colors.accent)
+        bar.assertPixel(0.4f, colors.accent)
+        bar.assertPixel(0.8f, empty)
+    }
+
+    @Test fun aLightTheme_onAWash_usesItsOwnAccentAndTheTextColour() {
+        val light = MonoPalettes.of(MonoThemeId.EMERALD, false)
+        val bar = draw(progress = 0.5f, dark = false, behind = BarBackground.Page)
+        bar.assertPixel(0.25f, light.accent)
+        bar.assertPixel(0.75f, light.progressTrack.compositeOver(picture))
+    }
+
+    private fun draw(
+        progress: Float,
+        buffered: Float = 0f,
+        rtl: Boolean = false,
+        dark: Boolean = true,
+        behind: BarBackground = BarBackground.Dark,
+    ): Bitmap {
         rule.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-                MonoTheme(MonoFormFactor.TV, MonoThemeId.EMERALD) {
+                MonoTheme(MonoFormFactor.TV, MonoThemeId.EMERALD, darkTheme = dark) {
                     Box(Modifier.testTag("bar").width(200.dp).background(picture)) {
-                        MonoProgressBar(progress, Modifier.fillMaxWidth(), 8.dp, buffered = buffered, track = colors.progressTrackOnPicture)
+                        MonoProgressBar(progress, Modifier.fillMaxWidth(), 8.dp, buffered = buffered, behind = behind)
                     }
                 }
             }

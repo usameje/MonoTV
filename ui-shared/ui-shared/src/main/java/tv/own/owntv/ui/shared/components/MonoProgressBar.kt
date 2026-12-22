@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import tv.own.owntv.ui.shared.theme.MonoColors
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** Where the filled part of a bar goes, in pixels. */
@@ -41,11 +42,32 @@ internal fun progressFill(progress: Float, width: Float, height: Float, fromRigh
 /** Bars fill from the reading direction's start; media time ([alwaysLtr]) runs left to right in every language. */
 internal fun fillsFromRight(direction: LayoutDirection, alwaysLtr: Boolean): Boolean = direction == LayoutDirection.Rtl && !alwaysLtr
 
+/** What lies directly behind a progress bar; it alone decides the bar's colours ([progressBarColors]). */
+enum class BarBackground {
+    /** A surface, or a picture washed with the page colour (the heroes, the Live info cards): light in a light theme. */
+    Page,
+
+    /** A dark gradient or scrim over a picture or a video (cards, the player's timeline), in every theme. */
+    Dark,
+
+    /** The fill of a focused row (`focusFill`). */
+    Focus,
+}
+
+/** The filled and the empty part of a bar. */
+internal data class ProgressBarColors(val fill: Color, val track: Color)
+
+internal fun progressBarColors(colors: MonoColors, behind: BarBackground): ProgressBarColors = when (behind) {
+    BarBackground.Page -> ProgressBarColors(colors.accent, colors.progressTrack)
+    BarBackground.Dark -> ProgressBarColors(colors.accentOnDark, colors.progressTrackOnPicture)
+    BarBackground.Focus -> ProgressBarColors(colors.accent, colors.onFocus.copy(alpha = colors.progressTrack.alpha))
+}
+
 /**
  * The one progress bar of the app, for cards, heroes, the Details pages and the player's timeline: the
- * watched part in the theme's `accent`, the rest a translucent [track] drawn only where the bar is not filled, so
- * it never tints the accent. On a picture or a video pass `progressTrackOnPicture`. [progress] null only keeps
- * the bar's room. [buffered] (the player) is a thin accent line inside the rest.
+ * watched part in the accent, the rest translucent and drawn only where the bar is not filled, so it never tints
+ * the accent; both follow what is [behind] the bar. [progress] null only keeps the bar's room. [buffered] (the
+ * player) is a thin line in the filled part's colour inside the rest.
  */
 @Composable
 fun MonoProgressBar(
@@ -54,9 +76,9 @@ fun MonoProgressBar(
     height: Dp = 4.dp,
     alwaysLtr: Boolean = false,
     buffered: Float = 0f,
-    track: Color = MonoThemeTokens.colors.progressTrack,
+    behind: BarBackground = BarBackground.Page,
 ) {
-    val accent = MonoThemeTokens.colors.accent
+    val (fill, track) = progressBarColors(MonoThemeTokens.colors, behind)
     Box(
         modifier.height(height).drawBehind {
             if (progress == null) return@drawBehind
@@ -67,9 +89,9 @@ fun MonoProgressBar(
             if (buffered > progress) {
                 val ahead = progressFill(buffered, size.width, size.height, fromRight)
                 val line = size.height / 4f
-                drawRoundRect(accent, Offset(ahead.left, (size.height - line) / 2f), Size(ahead.width, line), CornerRadius(line / 2f))
+                drawRoundRect(fill, Offset(ahead.left, (size.height - line) / 2f), Size(ahead.width, line), CornerRadius(line / 2f))
             }
-            if (done.width > 0f) drawRoundRect(accent, Offset(done.left, 0f), Size(done.width, size.height), round)
+            if (done.width > 0f) drawRoundRect(fill, Offset(done.left, 0f), Size(done.width, size.height), round)
         },
     )
 }
@@ -83,8 +105,7 @@ private fun barPath(part: ProgressFill, height: Float, round: CornerRadius, minu
 /** [MonoProgressBar] at the foot of a card's picture, over a soft dark gradient that keeps it readable on any picture. */
 @Composable
 fun PictureProgressBar(progress: Float, modifier: Modifier = Modifier) {
-    val colors = MonoThemeTokens.colors
-    val shade = colors.pictureShade
+    val shade = MonoThemeTokens.colors.pictureShade
     Box(
         modifier.fillMaxSize().drawWithCache {
             val gradient = Brush.verticalGradient(0.62f to shade.copy(alpha = 0f), 0.88f to shade.copy(alpha = 0.60f), 1f to shade.copy(alpha = 0.78f))
@@ -92,6 +113,6 @@ fun PictureProgressBar(progress: Float, modifier: Modifier = Modifier) {
         },
         contentAlignment = Alignment.BottomCenter,
     ) {
-        MonoProgressBar(progress, Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), track = colors.progressTrackOnPicture)
+        MonoProgressBar(progress, Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), behind = BarBackground.Dark)
     }
 }
