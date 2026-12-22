@@ -56,8 +56,13 @@ internal class MonoBrowseContext<T : Any>(
     fun openDetails(item: T, rowKey: String, cardKey: Any) {
         val inGrid = model.nav.level.value is MonoBrowseLevel.Grid
         VodPerf.detailsAsked(model.id(item))
-        model.nav.setRestore(detailsRestore(rowKey, inGrid, model.id(item), cardKey))
+        model.nav.setRestore(detailsRestore(rowKey, inGrid, model.id(item), cardKey, indexInGrid(item)))
         model.open(item)
+    }
+
+    /** Where [item] is in the grid's whole list, not only in the loaded part. */
+    private fun indexInGrid(item: T): Int = pager.itemSnapshotList.run {
+        placeholdersBefore + items.indexOfFirst { model.id(it) == model.id(item) }.coerceAtLeast(0)
     }
 
     /** OK on a Continue watching card: the player, then back to this card; Details when only the show is left. */
@@ -126,7 +131,7 @@ internal fun <T : Any> MonoBrowseScreen(
         cards = monoCardTraits(model),
         onEntryHook = onEntryHook,
     )
-    val gridState = rememberBrowseGridState(model.series, selectedKey)
+    val gridState = rememberBrowseGridState(model, selectedKey)
 
     RestoreHeroFocus(context, restoreFocus, onRestored)
     BrowseEffects(context, level, gridState)
@@ -168,14 +173,17 @@ private fun <T : Any> monoCardTraits(model: MonoVodModel<T>): MonoCardTraits<T> 
 }
 
 @Composable
-private fun rememberBrowseGridState(series: Boolean, selectedKey: LiveKey): LazyGridState {
+private fun rememberBrowseGridState(model: MonoVodModel<*>, selectedKey: LiveKey): LazyGridState {
     val settings = koinInject<MonoBrowseSettings>()
     val remembersMovies by settings.rememberLastMovies.collectAsStateWithLifecycle()
     val remembersSeries by settings.rememberLastSeries.collectAsStateWithLifecycle()
-    val shared = rememberLazyGridState()
+    // Back from Details the grid starts at the card left: started at the top, it would read the first titles
+    // and drop the ones around that card from memory.
+    val start = remember { (model.nav.restore.value as? MonoVodRestore.Grid)?.index ?: 0 }
+    val shared = rememberLazyGridState(initialFirstVisibleItemIndex = start)
     val perCategory = remember { mutableStateMapOf<LiveKey, LazyGridState>() }
-    val remembers = if (series) remembersSeries else remembersMovies
-    return if (remembers) perCategory.getOrPut(selectedKey) { LazyGridState() } else shared
+    val remembers = if (model.series) remembersSeries else remembersMovies
+    return if (remembers) perCategory.getOrPut(selectedKey) { LazyGridState(firstVisibleItemIndex = if (perCategory.isEmpty()) start else 0) } else shared
 }
 
 /** Returning from Details or the player: a hero restore lands on Play; rows and grid restore themselves. */
@@ -312,7 +320,7 @@ private fun <T : Any> gridUi(
         searchQuery = searchQuery,
         ratingFilter = ratingFilter,
         gridState = gridState,
-        restoreCardId = (restore as? MonoVodRestore.Grid)?.cardId,
+        restore = restore as? MonoVodRestore.Grid,
         hasAnyModal = context.dialogs.anyOpen,
         chNavEnabled = chNavEnabled,
         chNavUpSkip = upSkip,

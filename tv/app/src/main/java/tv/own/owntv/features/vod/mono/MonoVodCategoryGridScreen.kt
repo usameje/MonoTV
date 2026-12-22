@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -49,6 +50,8 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.BackdropHero
@@ -80,7 +83,7 @@ internal class MonoGridUi<T : Any>(
     val searchQuery: String,
     val ratingFilter: RatingFilterOption,
     val gridState: LazyGridState,
-    val restoreCardId: Long?,
+    val restore: MonoVodRestore.Grid?,
     val hasAnyModal: Boolean,
     val chNavEnabled: Boolean,
     val chNavUpSkip: Int,
@@ -111,6 +114,9 @@ internal class MonoGridFocus {
     val search = FocusRequester()
     val firstItem = FocusRequester()
     val restore = FocusRequester()
+
+    /** The place whose card takes focus back as soon as it is on screen (Back from Details or the player). */
+    var returnTo by mutableStateOf<Int?>(null)
 
     /** The focused pill's centre, in window pixels. */
     var pillCenterX: Float? = null
@@ -258,17 +264,22 @@ private fun <T : Any> GridFocusEffects(
         onEntryHook?.invoke { focus.toGridOrToolbar() }
         onDispose { onEntryHook?.invoke(null) }
     }
-    // Back from Details or the player: scroll the card into the grid once; it takes focus itself when it is
-    // placed (restoreFocusWhenPlaced in the grid). If it is gone (unfavourited, filtered out) one timer
-    // hands focus to the first card.
-    LaunchedEffect(ui.restoreCardId, items.itemCount) {
-        val targetId = ui.restoreCardId ?: return@LaunchedEffect
-        if (items.itemCount == 0) return@LaunchedEffect
-        val idx = items.itemSnapshotList.items.indexOfFirst { cards.id(it) == targetId }
-        if (idx >= 0) runCatching { ui.gridState.scrollToItem(idx) }
+    // Back from Details or the player: scroll the card into the grid; it takes focus itself when it is placed
+    // (restoreFocusWhenPlaced in the grid). If it is gone (unfavourited, filtered out) the one now nearest to
+    // its place does. A place not loaded yet is scrolled to, which reads it. One timer ends the wait.
+    LaunchedEffect(ui.restore, items) {
+        focus.returnTo = null
+        val target = ui.restore ?: return@LaunchedEffect
+        snapshotFlow { items.itemSnapshotList.run { gridPlace(target, this.items.map(cards.id), placeholdersBefore, size) } }
+            .filterNotNull()
+            .distinctUntilChanged()
+            .collect { place ->
+                runCatching { ui.gridState.scrollToItem(place.index) }
+                focus.returnTo = place.index.takeIf { place.loaded }
+            }
     }
-    RestoreGiveUp(pending = ui.restoreCardId != null) {
-        runCatching { focus.firstItem.requestFocus() }
+    RestoreGiveUp(pending = ui.restore != null) {
+        if (focus.cardUnder?.invoke(0f) != true) runCatching { focus.firstItem.requestFocus() }
         actions.onConsumedRestore()
     }
 }

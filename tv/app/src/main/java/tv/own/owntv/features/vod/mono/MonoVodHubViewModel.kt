@@ -519,7 +519,7 @@ internal sealed interface MonoVodRestore {
     /** A hub row: [rowKey] is a `HUB_ROW_*`/category-row key, [cardKey] the item id (or a marker). */
     data class Hub(val rowKey: String, val cardKey: Any?) : MonoVodRestore
 
-    /** A Level 2 grid card. */
-    data class Grid(val cardId: Long) : MonoVodRestore
+    /** A Level 2 grid card, and where it was in the whole list ([index]) in case it is gone by then. */
+    data class Grid(val cardId: Long, val index: Int) : MonoVodRestore
 }
 

@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -184,7 +185,7 @@ private fun <T : Any> LoadedGrid(
     val bounds = remember { GridBounds() }
     CardUnderPill(ui, focus, cursor, bounds)
     // One for all cards and kept: a new one would redraw every card.
-    val slot = remember(ui, cards, actions, focus, cursor) { GridSlot(ui, cards, actions, focus, cursor) }
+    val slot = remember(cards, actions, focus, cursor) { GridSlot(cards, actions, focus, cursor) }
     LazyVerticalGrid(
         columns = GridCells.Fixed(fit.columns),
         state = ui.gridState,
@@ -243,7 +244,6 @@ private fun <T : Any> CardUnderPill(ui: MonoGridUi<T>, focus: MonoGridFocus, cur
 
 /** What every card of the grid needs. */
 private class GridSlot<T : Any>(
-    val ui: MonoGridUi<T>,
     val cards: MonoCardTraits<T>,
     val actions: MonoGridActions<T>,
     val focus: MonoGridFocus,
@@ -252,13 +252,12 @@ private class GridSlot<T : Any>(
 
 @Composable
 private fun <T : Any> GridCard(slot: GridSlot<T>, item: T, index: Int) {
-    val ui = slot.ui
     val cards = slot.cards
     val actions = slot.actions
     val focus = slot.focus
     val cursor = slot.cursor
     val layoutDirection = LocalLayoutDirection.current
-    val isRestore = ui.restoreCardId != null && cards.id(item) == ui.restoreCardId
+    val isRestore by remember(focus, index) { derivedStateOf { focus.returnTo == index } }
     var focused by remember { mutableStateOf(false) }
     MonoVodPosterCard(
         cards = cards,

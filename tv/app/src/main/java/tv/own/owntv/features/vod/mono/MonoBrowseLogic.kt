@@ -96,10 +96,26 @@ internal fun monoCardRating(effectiveRatingX10: Int?, storedSource: String, rawR
 }
 
 /** Where focus goes back to after Details or the player, by where the title was opened from. */
-internal fun detailsRestore(rowKey: String, inGrid: Boolean, id: Long, cardKey: Any): MonoVodRestore = when {
+internal fun detailsRestore(rowKey: String, inGrid: Boolean, id: Long, cardKey: Any, gridIndex: Int): MonoVodRestore = when {
     rowKey == "hero" -> MonoVodRestore.Hero
-    inGrid -> MonoVodRestore.Grid(id)
+    inGrid -> MonoVodRestore.Grid(id, gridIndex)
     else -> MonoVodRestore.Hub(rowKey, cardKey)
+}
+
+/** A place in the grid's whole list; [loaded] when the title there is loaded, so that its card can take focus. */
+internal data class GridPlace(val index: Int, val loaded: Boolean)
+
+/**
+ * Where [target] is now. A long list holds only a part in memory: [loadedIds], with [before] titles ahead of it
+ * and [total] in all. When the title is not among them the place it had counts: with a title loaded there it is
+ * gone, and that one is the nearest; with none it still has to be read. Null while the list is empty.
+ */
+internal fun gridPlace(target: MonoVodRestore.Grid, loadedIds: List<Long>, before: Int, total: Int): GridPlace? {
+    if (total <= 0) return null
+    val at = loadedIds.indexOf(target.cardId)
+    if (at >= 0) return GridPlace(before + at, loaded = true)
+    val near = target.index.coerceIn(0, total - 1)
+    return GridPlace(near, loaded = near - before in loadedIds.indices)
 }
 
 /**

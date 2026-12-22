@@ -93,9 +93,32 @@ class MonoBrowseLogicTest {
 
     @Test
     fun `details return focus to where the title was opened`() {
-        assertEquals(MonoVodRestore.Hero, detailsRestore("hero", inGrid = false, id = 1, cardKey = 1L))
-        assertEquals(MonoVodRestore.Grid(2), detailsRestore("__grid__", inGrid = true, id = 2, cardKey = 2L))
-        assertEquals(MonoVodRestore.Hub("row", 3L), detailsRestore("row", inGrid = false, id = 3, cardKey = 3L))
+        assertEquals(MonoVodRestore.Hero, detailsRestore("hero", inGrid = false, id = 1, cardKey = 1L, gridIndex = 0))
+        assertEquals(MonoVodRestore.Grid(2, 403), detailsRestore("__grid__", inGrid = true, id = 2, cardKey = 2L, gridIndex = 403))
+        assertEquals(MonoVodRestore.Hub("row", 3L), detailsRestore("row", inGrid = false, id = 3, cardKey = 3L, gridIndex = 0))
+    }
+
+    @Test
+    fun `back far down the grid finds the title by its place in the whole list`() {
+        // 69,000 titles, 300 of them in memory from number 200 on: id 5403 sits at 403.
+        val loaded = (5200L..5499L).toList()
+        assertEquals(GridPlace(403, loaded = true), gridPlace(MonoVodRestore.Grid(5403, 403), loaded, before = 200, total = 69_000))
+        // Another one was taken out before it: the title counts, not its old number.
+        assertEquals(GridPlace(402, loaded = true), gridPlace(MonoVodRestore.Grid(5403, 403), loaded, before = 199, total = 68_999))
+    }
+
+    @Test
+    fun `back to a title that is gone lands on the nearest one, not on the first`() {
+        val loaded = (5200L..5499L).toList() - 5403L
+        assertEquals(GridPlace(403, loaded = true), gridPlace(MonoVodRestore.Grid(5403, 403), loaded, before = 200, total = 68_999))
+        // The last title of a list: the new last one.
+        assertEquals(GridPlace(1, loaded = true), gridPlace(MonoVodRestore.Grid(9, 2), listOf(7L, 8L), before = 0, total = 2))
+    }
+
+    @Test
+    fun `back to a place that is not in memory waits for it, an empty list for its titles`() {
+        assertEquals(GridPlace(403, loaded = false), gridPlace(MonoVodRestore.Grid(5403, 403), (1L..90L).toList(), before = 0, total = 69_000))
+        assertNull(gridPlace(MonoVodRestore.Grid(5403, 403), emptyList(), before = 0, total = 0))
     }
 
     @Test
