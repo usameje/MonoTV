@@ -2,6 +2,7 @@ package tv.own.owntv.ui.shared.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 
 /**
  * Design color roles for MonoTV's redesigned TV and Mobile UI.
@@ -29,27 +30,22 @@ data class MonoColors(
     val ratingScale: RatingScale = if (isDark) RatingScale.Dark else RatingScale.Light,
     /** The same five bands tuned for [focusFill]: deeper shades on a dark theme's light fill, paler ones on a light theme's dark fill. */
     val ratingScaleOnFocus: RatingScale = if (isDark) RatingScale.OnLightFill else RatingScale.Dark,
-    /** The unfilled part of a progress bar: a shade of this palette's [accent], see [progressTrackOf]. */
-    val progressTrack: Color = progressTrackOf(accent, isDark),
-    /** Darkens a picture under what is drawn on it (a progress bar, a badge), the same in dark and light. */
+    /** Darkens a picture under what is drawn on it (a progress bar, the player's cards), the same in dark and light. */
     val pictureShade: Color = Color.Black,
-    /** Text on a [pictureShade] badge over a picture. */
+    /** What is drawn on a picture or a video, the same in dark and light. */
     val onPicture: Color = Color(0xFFF2F2EE),
+    /** The unfilled part of a progress bar on a plain surface. */
+    val progressTrack: Color = onBackground.copy(alpha = PROGRESS_TRACK_ALPHA),
+    /** The unfilled part of a progress bar on a picture or a video, which shows through it. */
+    val progressTrackOnPicture: Color = onPicture.copy(alpha = PROGRESS_TRACK_ALPHA),
+    /** A badge on a picture: the plain badge's fill over this palette's page, and the picture shows through it. */
+    val badgeOnPicture: Color = onBackground.copy(alpha = BADGE_FILL_ALPHA).compositeOver(background).copy(alpha = 0.70f),
 )
 
-/**
- * The accent dimmed on a dark theme, a light tint of it on a light one. A dark theme's accent is so bright that
- * no lighter tint could reach 3:1 against it, and a brighter rest would look like the filled part.
- */
-private fun progressTrackOf(accent: Color, isDark: Boolean): Color =
-    if (isDark) {
-        Color(accent.red * DIMMED, accent.green * DIMMED, accent.blue * DIMMED)
-    } else {
-        Color(accent.red + (1f - accent.red) * TINT, accent.green + (1f - accent.green) * TINT, accent.blue + (1f - accent.blue) * TINT)
-    }
+private const val PROGRESS_TRACK_ALPHA = 0.35f
 
-private const val DIMMED = 0.53f
-private const val TINT = 0.72f
+/** The plain badge's fill: the text colour at this opacity. */
+internal const val BADGE_FILL_ALPHA = 0.16f
 
 /** The five score colours, from a poor score to an excellent one. */
 @Immutable

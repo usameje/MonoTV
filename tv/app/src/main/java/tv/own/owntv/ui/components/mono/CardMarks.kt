@@ -14,9 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.shared.components.PictureProgressBar
 import tv.own.owntv.ui.shared.details.formatSeasonEpisodeBadge
-import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.ownTvTween
 
@@ -52,18 +52,12 @@ internal fun BoxScope.WatchedMarks(look: WatchedLook) {
     look.progress?.let { PictureProgressBar(it) }
 }
 
-/** The episode's code ("S1 E2") on a card's picture, always in its top start corner and left to right. */
+/** The episode's code ("S1 E2") on a card's picture: the app's one badge, always in its top start corner and left to right. */
 @Composable
 internal fun BoxScope.EpisodeCodeBadge(season: Int, episode: Int) {
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-    MonoText(
+    MonoTechBadge(
         formatSeasonEpisodeBadge(season, episode),
-        modifier = Modifier.align(Alignment.TopStart).padding(spacing.xs)
-            .background(colors.pictureShade.copy(alpha = 0.66f), MonoThemeTokens.shapes.small)
-            .padding(horizontal = spacing.sm, vertical = 2.dp),
-        style = MonoThemeTokens.typography.meta,
-        color = colors.onPicture,
-        maxLines = 1,
+        Modifier.align(Alignment.TopStart).padding(MonoThemeTokens.spacing.xs),
+        onPicture = true,
     )
 }

@@ -152,6 +152,7 @@ private fun LiveEpgNowSlot(
                 progress = programmeProgress(entry.startMs, entry.stopMs, nowMs),
                 modifier = Modifier.fillMaxWidth(),
                 height = 3.dp,
+                track = colors.progressTrackOnPicture,
             )
         }
     }
@@ -206,6 +207,7 @@ fun ZapGuideLines(epg: EpgNowNext?, modifier: Modifier = Modifier) {
                     progress = programmeProgress(entry.startMs, entry.stopMs, nowMs),
                     modifier = Modifier.fillMaxWidth(),
                     height = 3.dp,
+                    track = colors.progressTrackOnPicture,
                 )
             }
         }

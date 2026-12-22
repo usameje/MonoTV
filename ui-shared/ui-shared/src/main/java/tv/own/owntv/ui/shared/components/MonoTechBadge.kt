@@ -15,6 +15,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.theme.BADGE_FILL_ALPHA
 import tv.own.owntv.ui.shared.theme.MonoColors
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -34,6 +35,7 @@ enum class TechBadgeTone { Normal, Warning }
  * (they are technical tokens). A [TechBadgeTone.Warning] badge takes the palette's `error` colour for its
  * fill and ink; [ink] only colours a normal one. On a focused (light) row, [onFocusFill], the box keeps
  * its shape with a contrasting `onFocus` tint and `onFocus` ink (§3), so it never melts into the fill.
+ * [onPicture] is for a badge that lies on artwork: `badgeOnPicture`, translucent, with `onBackground` ink.
  */
 @Composable
 fun MonoTechBadge(
@@ -43,8 +45,9 @@ fun MonoTechBadge(
     ink: Color = Color.Unspecified,
     textModifier: Modifier = Modifier,
     onFocusFill: Boolean = LocalOnFocusFill.current,
+    onPicture: Boolean = false,
 ) {
-    val (fill, textInk) = techBadgeColors(MonoThemeTokens.colors, tone, onFocusFill, ink)
+    val (fill, textInk) = techBadgeColors(MonoThemeTokens.colors, tone, onFocusFill, ink, onPicture)
     Box(
         modifier = modifier
             .height(ratingLineHeight())
@@ -63,17 +66,25 @@ fun MonoTechBadge(
     }
 }
 
-/** The badge's fill and ink: warning, on a focused row, or plain; an explicit [ink] wins for a normal badge. */
-internal fun techBadgeColors(colors: MonoColors, tone: TechBadgeTone, onFocusFill: Boolean, ink: Color): Pair<Color, Color> {
+/** The badge's fill and ink: warning, on a picture, on a focused row, or plain; an explicit [ink] wins for a normal badge. */
+internal fun techBadgeColors(
+    colors: MonoColors,
+    tone: TechBadgeTone,
+    onFocusFill: Boolean,
+    ink: Color,
+    onPicture: Boolean = false,
+): Pair<Color, Color> {
     val warning = tone == TechBadgeTone.Warning
     val fill = when {
         warning -> colors.error.copy(alpha = 0.22f)
+        onPicture -> colors.badgeOnPicture
         onFocusFill -> colors.onFocus.copy(alpha = FOCUSED_FILL_ALPHA)
-        else -> colors.onBackground.copy(alpha = 0.16f)
+        else -> colors.onBackground.copy(alpha = BADGE_FILL_ALPHA)
     }
     val textInk = when {
         warning -> colors.error
         ink.isSpecified -> ink
+        onPicture -> colors.onBackground
         onFocusFill -> colors.onFocus
         else -> colors.onSurfaceMuted
     }

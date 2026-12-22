@@ -83,7 +83,10 @@ private fun PlayerSeekBar(positionMs: Long, durationMs: Long, bufferedMs: Long, 
         contentAlignment = Alignment.CenterStart,
     ) {
         // Media time runs left to right in every language.
-        MonoProgressBar(played, Modifier.fillMaxWidth(), height = if (focused) 8.dp else 4.dp, alwaysLtr = true, buffered = buffered)
+        MonoProgressBar(
+            played, Modifier.fillMaxWidth(), height = if (focused) 8.dp else 4.dp, alwaysLtr = true, buffered = buffered,
+            track = MonoThemeTokens.colors.progressTrackOnPicture,
+        )
         if (seeking) SeekTargetLabel(formatTimestamp(positionMs).westernDigits(), played, Modifier.matchParentSize())
     }
 }

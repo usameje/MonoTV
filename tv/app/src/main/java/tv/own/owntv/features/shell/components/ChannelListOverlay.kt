@@ -323,6 +323,8 @@ private fun MonoOverlayChannelRow(
                     progress = programmeProgress(nowEntry.startMs, nowEntry.stopMs, nowMs),
                     modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
                     height = 2.dp,
+                    // The focused row is drawn on the text colour itself.
+                    track = if (focused) colors.onFocus.copy(alpha = 0.35f) else colors.progressTrack,
                 )
             }
         }

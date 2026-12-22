@@ -222,7 +222,8 @@ internal fun DetailsHeaderTitle(
 
 /** RTL-aware 4dp horizontal progress track. */
 @Composable
-internal fun DetailsProgressBar(progress: Float, modifier: Modifier = Modifier) = MonoProgressBar(progress, modifier)
+internal fun DetailsProgressBar(progress: Float, modifier: Modifier = Modifier) =
+    MonoProgressBar(progress, modifier, track = MonoThemeTokens.colors.progressTrackOnPicture)
 
 /** Focusable pill action enforcing Step 1 `focusFill`/`onFocus` tokens with zero layout scaling. */
 @Composable

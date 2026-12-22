@@ -182,7 +182,7 @@ private fun HeroStartColumn(
         )
         ui.progress?.let {
             Spacer(Modifier.height(spacing.sm))
-            MonoProgressBar(it, Modifier.fillMaxWidth())
+            MonoProgressBar(it, Modifier.fillMaxWidth(), track = MonoThemeTokens.colors.progressTrackOnPicture)
         }
     }
 }
