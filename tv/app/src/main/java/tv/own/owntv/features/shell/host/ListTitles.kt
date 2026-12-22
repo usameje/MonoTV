@@ -3,7 +3,12 @@ package tv.own.owntv.features.shell.host
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
+import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.features.live.LiveRailItem
+
+/** The name and detail the category list shows for [key]; null for a built-in list, or one not listed. */
+internal fun List<LiveRailItem>.titleOf(key: LiveKey?): CategoryLabel? = firstOrNull { it.key == key }?.label
 
 /**
  * Favorites and History have no provider name to show — their labels are UI strings, so the channel

@@ -52,9 +52,9 @@ import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
+import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
-import tv.own.owntv.features.live.displayLabel
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.jumpLazyListTo
@@ -64,7 +64,6 @@ import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import tv.own.owntv.ui.shared.epg.isolated
 
 /**
  * Compact start-side category rail (~148dp, RTL-aware) paired directly beside the EPG grid:
@@ -160,10 +159,8 @@ internal fun MonoLiveCategoryRail(
                 contentType = { _, _ -> "mono_live_cat" },
             ) { index, item ->
                 val active = item.key == selectedKey
-                val label = monoCategoryLabel(item)
                 MonoRailCategoryItem(
-                    label = label,
-                    detail = item.label?.detail,
+                    label = monoCategoryLabel(item),
                     icon = item.icon,
                     locked = item.locked,
                     active = active,
@@ -239,8 +236,7 @@ private fun MonoRailFilterTrigger(
 
 @Composable
 private fun MonoRailCategoryItem(
-    label: String,
-    detail: String?,
+    label: CategoryLabel,
     icon: OwnTVIcon?,
     locked: Boolean,
     active: Boolean,
@@ -300,50 +296,22 @@ private fun MonoRailCategoryItem(
         if (icon != null) {
             OwnTVIcon(icon, iconTint, Modifier.size(13.dp))
         }
-        MonoText(
-            text = label,
+        MonoCategoryName(
+            label = label,
             style = MonoThemeTokens.typography.meta.control().copy(
                 fontSize = 13.sp,
                 lineHeight = 18.sp,
                 fontWeight = if (focused || active) FontWeight.SemiBold else FontWeight.Normal,
             ),
             color = fg,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
-            textAlign = TextAlign.Start,
-            modifier = if (detail == null) Modifier.weight(1f) else Modifier.weight(1f, fill = false),
+            detailColor = if (focused) colors.onFocusMuted else colors.onSurfaceMuted,
+            modifier = Modifier.weight(1f),
         )
-        if (detail != null) MonoCategoryDetail(detail, if (focused) colors.onFocusMuted else colors.onSurfaceMuted, Modifier.weight(0.6f))
         if (locked) {
             OwnTVIcon(OwnTVIcon.LOCK, iconTint, Modifier.size(12.dp))
         }
     }
 }
-
-/** What tells a category apart from another of the same name, after that name. */
-@Composable
-internal fun MonoCategoryDetail(detail: String, color: Color, modifier: Modifier = Modifier) {
-    MonoText(
-        text = detail.westernDigits(),
-        style = MonoThemeTokens.typography.meta.copy(fontSize = 13.sp, lineHeight = 18.sp),
-        color = color,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        textDirection = TextDirection.Content,
-        textAlign = TextAlign.Start,
-        modifier = modifier,
-    )
-}
-
-/** A category's name alone; a row shows its detail beside it ([MonoCategoryDetail]). */
-@Composable
-internal fun monoCategoryLabel(item: LiveRailItem): String = (item.label?.name ?: item.displayLabel()).westernDigits()
-
-/** Name and detail in one line, for a title. */
-@Composable
-internal fun monoCategoryTitle(item: LiveRailItem): String =
-    listOfNotNull(monoCategoryLabel(item), item.label?.detail?.westernDigits()).joinToString(" ") { isolated(it) }
 
 /** A playlist's divider as a section title across the list; a plain line when it has no text. */
 @Composable
@@ -361,7 +329,6 @@ internal fun MonoLiveHeadingRow(title: String) {
                 color = colors.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                textDirection = TextDirection.Content,
                 textAlign = TextAlign.Start,
                 modifier = Modifier.weight(1f, fill = false).semantics { heading() },
             )

@@ -48,6 +48,9 @@ object ChannelHeadings {
         return title.takeIf { t -> t.length <= MAX_TITLE && t.any(Char::isLetterOrDigit) }
     }
 
+    /** A title cleaned like every other live name; a plain line stays one. */
+    private fun shown(title: String): String = if (title.isEmpty()) "" else LiveNames.read(title).name
+
     /** How often [symbol] stands at that end of [text], spaces between ignored, and where the rest begins. */
     private fun run(indices: IntProgression, text: String, symbol: Char): Run {
         var count = 0
@@ -78,7 +81,7 @@ object ChannelHeadings {
             if (size < MIN_CATEGORY_SIZE) continue
             val shaped = entries.mapNotNull { entry -> titleOf(entry.name)?.let { entry to it } }
             if (shaped.size * 2 >= size) continue
-            for ((entry, title) in shaped) if (!entry.isChannel) found[entry.id] = ChannelHeading(title, categoryId)
+            for ((entry, title) in shaped) if (!entry.isChannel) found[entry.id] = ChannelHeading(shown(title), categoryId)
         }
         return found
     }

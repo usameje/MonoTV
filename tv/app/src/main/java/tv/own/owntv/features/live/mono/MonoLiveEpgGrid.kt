@@ -42,7 +42,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -58,6 +57,7 @@ import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
+import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.features.live.edgeScrollSpec
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -80,7 +80,7 @@ import tv.own.owntv.features.live.LocalChannelNames
 internal fun MonoLiveEpgGrid(
     epgVm: EpgViewModel,
     rows: MonoLiveRows,
-    categoryTitle: String,
+    categoryTitle: CategoryLabel,
     windowStart: Long,
     windowEnd: Long,
     nowMs: Long,
@@ -239,7 +239,7 @@ internal fun MonoLiveEpgGrid(
 
 @Composable
 private fun MonoEpgHeaderStrip(
-    categoryTitle: String,
+    categoryTitle: CategoryLabel,
     windowStart: Long,
     windowEnd: Long,
     nowMs: Long,
@@ -253,18 +253,15 @@ private fun MonoEpgHeaderStrip(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MonoText(
-            text = categoryTitle,
+        MonoCategoryName(
+            label = categoryTitle,
             style = MonoThemeTokens.typography.meta.copy(
                 fontSize = 13.sp,
                 lineHeight = 18.sp,
                 fontWeight = FontWeight.Medium,
             ),
             color = colors.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
-            textAlign = TextAlign.Start,
+            detailColor = colors.onSurfaceMuted,
             modifier = Modifier.width(MonoLiveMetrics.LogoColumnWidth).padding(horizontal = 4.dp),
         )
         MonoTimeRuler(

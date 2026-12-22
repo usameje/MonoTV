@@ -159,49 +159,56 @@ An entry is a heading only when **one** of these holds:
 - **If a real channel is ever caught:** renaming it in Settings → Customize makes it a channel again. *To confirm in stage 2 that Customize lists such entries.*
 - The Sports matcher has a looser rule of its own (`WatchMatcher.isSeparator`). It is not changed here.
 
-### 3.2 Channel names — `ChannelDisplayName`
+### 3.2 Names of channels, categories and headings — `LiveNames`
 
-Order of steps:
+One cleaning for all three, only for showing. A name the **user** typed is shown exactly as typed, never cleaned. For any other name:
 
-1. **Renamed by the user:** shown exactly as typed. No cleaning, no emoji removal. *This is a fix:* today the rename is put into the channel's name and then cleaned like a provider name.
-2. `ProviderTags.parse`: country prefix and superscript tags off.
-3. **New:** a quality token at the start followed by `:` or `|` comes off (`8K:`, `4K |`). Without the separator it stays (`4K Nature` is a name).
-4. `ChannelNameCleanup`'s built-in rules: bracketed country tags and trailing quality tags.
-5. **New:** emoji and other pictographs come off, wherever they are; double spaces and separators left at the edges are tidied.
-6. If nothing with a letter or digit is left, the provider's name is shown.
+1. **Pictographs** (emoji, arrows, triangles, line symbols) come off. One exception: a **round** one (ball, circle) directly between two letters is the letter O, in their case and alphabet: `SP⚽RTS` is `SPORTS`.
+2. **Raised letters** of every Unicode kind come off as tags, together with the plain letters that belong to the same tag: `F` + raised `HD` is `FHD`. A letter that makes no known tag belongs to the name: `North F1`, `Sport F`.
+3. **In front:** country prefixes (`DE|`, `[UK]`, `UK:` with a real code) and quality or codec tags before a separator, in any order. Without a separator only tags that never begin a name come off (`8K`, `SD`, `FHD`, `UHD`, `HEVC`, `1080P` and similar); `4K Nature` stays a name.
+4. **At the end:** quality and codec tags. `RAW` is also a word, so there it counts only after another tag or in brackets.
+5. Separators left at both edges (`/ | : - ·`) and double spaces come off.
+6. If nothing with a letter or digit is left: the brand (`8K`), else the tag itself, else the provider's name.
 
-The **badge** is `ChannelFacets.qualityRank` from the provider's name: `8K`, `4K`, `FHD`, `HD`. `SD` and unknown show none. Other removed tags (`HEVC`, `RAW`) are kept as data and shown in the hero, so two similar cards can be told apart.
+**"8K" is a brand, not a quality.** Real 8K channels practically do not exist, and providers write it in front of everything. As a tag it comes off and gives no badge and no detail. Inside a name it stays as text.
+
+**The quality** comes from the other tags: `4K`/`UHD`/`2160P`/`3840P` = 4K, `FHD`/`1080P` = FHD, `HD`/`720P` = HD, `SD` = no badge. Tags at the end win over any other. The same rank (`ChannelFacets.qualityRank`) decides the badge, the order of the player's Sources list and the Sports quality filter, on TV and mobile. Films and series have their own parser and are not changed.
 
 | Provider name | Shown | Badge |
 | :-- | :-- | :-- |
-| `8K: ⚽ North Sports 1` | North Sports 1 | 8K |
+| `8K: ⚽ North Sports 1` | North Sports 1 | none |
+| `8K: North 1 HD` | North 1 | HD |
+| `8K North 3840P` | North | 4K |
+| `4K: North 1 HD` | North 1 | HD |
 | `DE\| North Cinema ᴴᴰ` | North Cinema | HD |
+| `North Fᴴᴰ` | North | FHD |
+| `North SP⚽RTS ʰᵉᵛᶜ` | North SPORTS | none |
 | `[UK] South News FHD HEVC` | South News | FHD |
 | `4K Nature Channel` | 4K Nature Channel | 4K |
+| `North 8K Sports` | North 8K Sports | none |
 | `Channel 720` | Channel 720 | none |
 | `VIP: North 1` | VIP: North 1 (a label, not a country) | none |
 | `🎬🎬` | 🎬🎬 (nothing else left) | none |
 | renamed by the user to `⭐ Dad's HD` | ⭐ Dad's HD | from the provider's name |
 
-Nothing is written. The stored name, search key, guide matching and Customize keys stay as they are. Results are cached by name and computed off the main thread.
+A heading keeps its shape test on the provider's name (3.1); only its title is cleaned. Nothing is written. The stored name, search key, guide matching and Customize stay as they are. Results are cached by name.
 
 ### 3.3 Categories with the same name — `CategoryLabels`
 
-The visible name is cleaned like today (prefix and superscript tags off); a user rename is shown exactly. Names are compared ignoring case and repeated spaces. If two or more are equal, each gets a **second, muted text** after the name. The name itself never changes. The first step that makes all of them different wins:
+Names are cleaned as in 3.2 and compared ignoring case and repeated spaces. If two or more are equal, each gets a **second, muted text** after the name, computed **after** cleaning and holding **only what differs**. A tag they all have is left out, and one with nothing left shows no detail. The first step that makes all of them different wins:
 
-1. what cleaning removed: country, then tags;
-2. the playlist's name, when more than one playlist is active;
-3. both together;
-4. a number in the provider's order: `(1)`, `(2)`.
+1. the country; 2. the tags; 3. both; 4. the playlist's name, when more than one is active; 5. all together; 6. a number in the provider's order for those still equal: `(1)`, `(2)`.
 
 | Provider names | Shown |
 | :-- | :-- |
 | `DE\| Sports`, `UK\| Sports` | Sports · DE, Sports · UK |
 | `Sports`, `Sports ᴴᴰ` | Sports, Sports · HD |
+| `AR 8K HD`, `AR 8K HEVC`, `AR 8K RAW` | 8K · HD, 8K · HEVC, 8K · RAW |
+| `Films HD HEVC`, `Films HD` | Films · HEVC, Films |
 | `Sports` in two playlists | Sports · Home list, Sports · Travel list |
 | `Kids`, `Kids` in one playlist | Kids (1), Kids (2) |
 
-They are never merged. The same labels are used in the list, Home rows, search, the timetable title and the player's category overlay.
+They are never merged. **Layout:** the name starts at the start side of the interface (right in Arabic) whatever language it is in; the detail stands directly after it. Where room is short the name is cut, not the detail (only a playlist's name longer than about half the row is). The list, the timetable title and the player's lists show the same name and detail.
 
 ### 3.4 Plausible guide — `GuidePlausibility`
 

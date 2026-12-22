@@ -4,6 +4,7 @@ import tv.own.owntv.core.catalog.ProviderCatalogMetadataParser
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.matchName
 import tv.own.owntv.core.epg.EpgMatcher
+import tv.own.owntv.core.live.LiveNames
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.sports.model.Match
 import tv.own.owntv.core.sports.model.Sport
@@ -13,8 +14,8 @@ enum class WatchTier { GUIDE, EVENT, REMEMBERED, LIKELY }
 
 /**
  * What the filters read off a channel's name: its portable name (provider tags removed, [portableKey]
- * for comparing), country prefix ("DE|"), language and picture quality (ProviderCatalogMetadata ranks:
- * 0 unknown, 1 SD, 2 HD, 3 FHD, 4 UHD, 5 8K). Unknown is null / 0, never a guess.
+ * for comparing), country prefix ("DE|"), language and picture quality ([LiveNames]:
+ * 0 unknown, 1 SD, 2 HD, 3 FHD, 4 UHD; "8K" is a brand, never a quality). Unknown is null / 0, never a guess.
  */
 data class ChannelFacets(val name: String, val country: String?, val language: String?, val qualityRank: Int) {
     val portableKey: String get() = EpgMatcher.normalizeForEpg(name)
@@ -34,14 +35,12 @@ data class ChannelFacets(val name: String, val country: String?, val language: S
         fun of(channelName: String): ChannelFacets {
             val parsed = ProviderTags.parse(channelName)
             val meta = ProviderCatalogMetadataParser.parse(parsed.name, null)
-            val tagRank = if (parsed.tags.isEmpty()) 0
-            else ProviderCatalogMetadataParser.parse(parsed.tags.joinToString(" "), null).qualityRank
             val country = parsed.country
             return ChannelFacets(
                 name = parsed.name,
                 country = country,
                 language = country?.let { COUNTRY_LANGUAGE[it] } ?: meta.language?.takeIf { it != "UK" },
-                qualityRank = maxOf(meta.qualityRank, tagRank),
+                qualityRank = LiveNames.read(channelName).qualityRank,
             )
         }
     }

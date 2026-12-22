@@ -39,6 +39,7 @@ import tv.own.owntv.core.categorylock.firstUnsealed
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.live.DEFAULT_MULTIVIEW_TILES
+import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.model.RecordingStatus
@@ -236,7 +237,7 @@ private fun MonoLiveBody(
         reminderRows.groupBy({ it.channelId }, { it.startMs }).mapValues { it.value.toSet() }
     }
     val categoryTitle = remember(railItems, selectedKey) { railItems.firstOrNull { it.key == selectedKey } }
-        ?.let { monoCategoryTitle(it) } ?: stringResource(R.string.content_category_all_channels)
+        ?.let { monoCategoryLabel(it) } ?: CategoryLabel(stringResource(R.string.content_category_all_channels))
     val topBarAlpha by animateFloatAsState(if (contentFocused) 0f else 1f, ownTvTween(TOP_BAR_FADE_MS))
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing

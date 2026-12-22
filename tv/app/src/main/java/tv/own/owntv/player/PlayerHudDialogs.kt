@@ -35,6 +35,9 @@ import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.R
+import tv.own.owntv.core.database.entity.matchName
+import tv.own.owntv.core.live.LiveNames
+import tv.own.owntv.features.live.LocalChannelNames
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 import tv.own.owntv.ui.theme.stageAccent
@@ -360,14 +363,15 @@ internal fun SourcesDialog(sources: HudSources, onDismiss: () -> Unit) {
     BackHandler { onDismiss() }
     val separator = stringResource(R.string.content_epg_bits_separator)
     val focusIndex = list.indexOfFirst { it.channel.id == sources.playingId }.coerceAtLeast(0)
+    val names = LocalChannelNames.current
     DialogScaffold(title = stringResource(R.string.player_tool_sources), onDismiss = onDismiss) {
         items(list.size) { index ->
             val v = list[index]
             val playing = v.channel.id == sources.playingId
             tv.own.owntv.ui.stage.StagePopupOption(
-                title = v.name,
-                subtitle = listOfNotNull(v.categoryName, v.playlistName).filter { it.isNotBlank() }.distinct().joinToString(separator).ifEmpty { null },
-                value = v.tags.joinToString(" ").ifEmpty { null },
+                title = names.of(v.channel).name,
+                subtitle = listOfNotNull(v.categoryName?.let { LiveNames.read(it).name }, v.playlistName).filter { it.isNotBlank() }.distinct().joinToString(separator).ifEmpty { null },
+                value = LiveNames.read(v.channel.matchName).tags.joinToString(" ").ifEmpty { null },
                 chosen = playing,
                 modifier = if (index == focusIndex) Modifier.focusRequester(focus) else Modifier,
                 leading = { f -> tv.own.owntv.ui.stage.StagePopupRadio(playing, f) },

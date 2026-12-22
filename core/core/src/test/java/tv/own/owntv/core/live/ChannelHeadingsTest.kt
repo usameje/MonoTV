@@ -90,4 +90,10 @@ class ChannelHeadingsTest {
         val candidates = entries(1, "##### A #####") + entries(2, *shaped(10)) + entries(null, "##### C #####")
         assertEquals(listOf("A"), ChannelHeadings.select(candidates, mapOf(1L to 30, 2L to 10)).values.map { it.title })
     }
+
+    @Test
+    fun aTitleIsCleanedLikeEveryOtherName() {
+        val candidates = entries(1, "##### NORTH SP⚽RTS ʰᵉᵛᶜ #####", "##### AR| 8K: Kids / #####", "━━━━━━━━")
+        assertEquals(listOf("NORTH SPORTS", "Kids", ""), candidates.map { ChannelHeadings.select(candidates, mapOf(1L to 40)).getValue(it.id).title })
+    }
 }

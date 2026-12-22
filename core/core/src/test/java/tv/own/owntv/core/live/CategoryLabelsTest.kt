@@ -53,6 +53,29 @@ class CategoryLabelsTest {
     )
 
     @Test
+    fun theBrandIsNoDetailAndOnlyTheDifferenceIsShown() {
+        assertEquals(
+            listOf("8K" to "HD", "8K" to "HEVC", "8K" to "RAW", "8K" to "3840P"),
+            labels(provider("AR 8K HD"), provider("AR 8K HEVC"), provider("AR 8K RAW"), provider("AR 8K 3840P")),
+        )
+        assertEquals(
+            listOf("North Sports" to "HD", "North Sports" to "HEVC", "North Sports" to null),
+            labels(provider("AR| 8K: North Sp⚽rts ᴴᴰ"), provider("AR| ⚽ North Sports ᴴᴱⱽᶜ ▼"), provider("AR| North Sports /")),
+        )
+        assertEquals(
+            "a tag they all have says nothing",
+            listOf("Films" to "HEVC", "Films" to null),
+            labels(provider("Films HD HEVC"), provider("Films HD")),
+        )
+    }
+
+    @Test
+    fun equalOnesAreNumberedWhileTheOthersKeepTheirDetail() = assertEquals(
+        listOf("(1)", "(2)", "HD"),
+        labels(provider("Kids"), provider("Kids"), provider("Kids ᴴᴰ")).map { it.second },
+    )
+
+    @Test
     fun aTypedNameIsNeverChanged() = assertEquals(
         listOf("DE| Sports ᴴᴰ" to null, "Sports" to null),
         labels(typed("DE| Sports ᴴᴰ"), provider("DE| Sports")),

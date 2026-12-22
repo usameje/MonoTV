@@ -15,10 +15,10 @@ class ChannelDisplayNameTest {
 
     @Test
     fun prefixesTagsAndEmojiComeOff() {
-        shows("8K: ⚽ North Sports 1", "North Sports 1", "8K")
+        shows("8K: ⚽ North Sports 1", "North Sports 1", null)
         shows("DE| North Cinema ᴴᴰ", "North Cinema", "HD")
         shows("[UK] South News FHD HEVC", "South News", "FHD")
-        shows("8K: DE| North 1", "North 1", "8K")
+        shows("8K: DE| North 1", "North 1", null)
         shows("DE| 4K | North 1", "North 1", "4K")
         shows("🎬 South Films 🎬 4K", "South Films", "4K")
         shows("South SD", "South", null)
@@ -52,12 +52,12 @@ class ChannelDisplayNameTest {
     fun aRenameIsShownExactlyAsTyped() {
         val typed = "⭐ Dad's HD: 4K"
         val names = ChannelNames(mapOf("7:a" to typed))
-        assertEquals(ChannelDisplayName(typed, "8K"), names.of(channel))
-        assertEquals(ChannelDisplayName("North 1", "8K"), ChannelNames().of(channel))
+        assertEquals(ChannelDisplayName(typed, null), names.of(channel))
+        assertEquals(ChannelDisplayName("North 1", null), ChannelNames().of(channel))
         // Also for a channel that already carries the user's name.
         val renamed = SectionCustomizations(itemNames = mapOf("7:a" to typed)).renamed(channel)
         assertEquals(typed, renamed.name)
-        assertEquals(ChannelDisplayName(typed, "8K"), names.of(renamed))
+        assertEquals(ChannelDisplayName(typed, null), names.of(renamed))
         assertEquals("the guide still matches the provider's name", channel.matchName, renamed.matchName)
     }
 

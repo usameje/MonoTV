@@ -38,6 +38,7 @@ import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.categorylock.rememberDueReminder
+import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.series.SeriesViewModel
@@ -142,14 +143,14 @@ internal fun BoxScope.ShellPlayerOverlay(
     // Favorites and History have no provider name to show — their labels are UI strings, so the overlay
     // used to head both of them "All channels".
     val builtInListTitle = builtInListTitles()
-    val zapOverlayTitle = zapListTitle ?: builtInListTitle(zapListKey)
     val showCategoryBrowser by liveVm.showCategoryBrowser.collectAsStateWithLifecycle()
     val browserRailItems = liveVm.railItems.collectAsStateWithLifecycle().value.let { all -> remember(all) { all.filterNot { it.sealed } } }
+    val zapOverlayTitle = browserRailItems.titleOf(zapListKey) ?: CategoryLabel(zapListTitle ?: builtInListTitle(zapListKey))
     // The channel browser's right-hand list (◀◀ in the player) and its heading.
     val peekChannels by liveVm.peekChannels.collectAsStateWithLifecycle()
     val peekKey by liveVm.peekKey.collectAsStateWithLifecycle()
-    val peekTitle = browserRailItems.firstOrNull { it.key == peekKey }?.title?.takeIf { it.isNotBlank() }
-        ?: if (peekChannels == zapChannels) zapOverlayTitle else builtInListTitle(peekKey)
+    val peekTitle = browserRailItems.titleOf(peekKey)
+        ?: if (peekChannels == zapChannels) zapOverlayTitle else CategoryLabel(builtInListTitle(peekKey))
     val browserRailCounts by liveVm.railCounts.collectAsStateWithLifecycle()
     val previewChannel by liveVm.previewChannel.collectAsStateWithLifecycle()
     val playerRecording by liveVm.playerRecording.collectAsStateWithLifecycle()
@@ -624,7 +625,7 @@ internal fun BoxScope.ShellPlayerOverlay(
                         favoriteIds = overlayFavoriteIds,
                         playlistMarks = overlayPlaylistMarks,
                         watchedAt = historyWatchedAt,
-                        title = stringResource(R.string.content_category_recently_watched),
+                        title = CategoryLabel(stringResource(R.string.content_category_recently_watched)),
                         showNumbers = directTuneEnabled,
                         alignEnd = true,
                         onSelect = { liveVm.ensurePlaying(it); showHistoryList = false },

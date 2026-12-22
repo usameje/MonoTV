@@ -7,28 +7,41 @@ data class CategoryLabel(val name: String, val detail: String? = null)
 data class CategoryNameSource(val shown: String, val typedByUser: Boolean, val playlist: String?)
 
 /**
- * Names for a category list in which no two rows read the same. A name is cleaned as everywhere, or left
- * exactly as the user typed it; where names meet, each keeps its name and gets a detail: what the cleaning
- * took off, else the playlist, else both, else its number in the list. Rows are never merged.
+ * Names for a category list in which no two rows read the same. A name is cleaned as everywhere
+ * ([LiveNames]), or left exactly as the user typed it. Where names meet, each keeps its name and gets a
+ * detail holding only what differs: country and tags, else the playlist, else both, else a number in the
+ * list. One of them may be left without. Rows are never merged.
  */
 object CategoryLabels {
 
     fun of(categories: List<CategoryNameSource>): List<CategoryLabel> {
-        val parsed = categories.map { if (it.typedByUser) ProviderName(it.shown, emptyList(), null) else ProviderTags.parse(it.shown) }
+        val names = categories.map { if (it.typedByUser) LiveName(it.shown, emptyList(), emptyList(), 0) else LiveNames.read(it.shown) }
         val details = arrayOfNulls<String>(categories.size)
-        for (same in categories.indices.groupBy { parsed[it].name.trim().lowercase().replace(SPACES, " ") }.values) {
+        for (same in categories.indices.groupBy { names[it].name.trim().lowercase().replace(SPACES, " ") }.values) {
             if (same.size < 2) continue
-            same.forEachIndexed { number, index -> details[index] = "(${number + 1})" }
-            fun country(i: Int) = parsed[i].country
-            fun removed(i: Int) = (listOfNotNull(parsed[i].country) + parsed[i].tags).joinToString(" ").ifEmpty { null }
-            fun playlist(i: Int) = categories[i].playlist
-            fun both(i: Int) = listOfNotNull(removed(i), playlist(i)).joinToString(" · ").ifEmpty { null }
-            val telling = listOf(::country, ::removed, ::playlist, ::both).firstOrNull { detail ->
-                same.map(detail).let { it.toSet().size == it.size }
-            } ?: continue
-            same.forEach { details[it] = telling(it) }
+            val found = detailsOf(same.map { names[it] }, same.map { categories[it].playlist })
+            same.forEachIndexed { i, index -> details[index] = found[i] }
         }
-        return parsed.mapIndexed { i, name -> CategoryLabel(name.name, details[i]) }
+        return names.mapIndexed { i, name -> CategoryLabel(name.name, details[i]) }
+    }
+
+    private fun detailsOf(names: List<LiveName>, playlists: List<String?>): List<String?> {
+        val countries = names.map { it.countries.joinToString(" ").ifEmpty { null } }
+        val inAll = names.map { it.tags.toSet() }.reduce(Set<String>::intersect)
+        val tags = names.map { (it.tags - inAll).joinToString(" ").ifEmpty { null } }
+        val removed = joined(countries.takeIf { it.toSet().size > 1 }, tags, " ")
+        val telling = listOf(countries, tags, removed, playlists, joined(removed, playlists, " · "))
+        return telling.firstOrNull { it.toSet().size == it.size } ?: numbered(removed)
+    }
+
+    private fun joined(first: List<String?>?, second: List<String?>, separator: String): List<String?> =
+        if (first == null) second
+        else first.zip(second) { a, b -> listOfNotNull(a, b).joinToString(separator).ifEmpty { null } }
+
+    /** [details], those that still read the same with their number in the list. */
+    private fun numbered(details: List<String?>): List<String?> = details.mapIndexed { i, detail ->
+        if (details.count { it == detail } == 1) detail
+        else listOfNotNull(detail, "(${details.take(i + 1).count { it == detail }})").joinToString(" ")
     }
 
     private val SPACES = Regex("""\s+""")

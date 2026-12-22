@@ -16,6 +16,7 @@ import org.koin.compose.koinInject
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.features.shell.ShellViewModel
@@ -115,7 +116,7 @@ internal fun ShellMultiview(state: ShellOverlayState, directTuneEnabled: Boolean
     }
 
     multiview?.let { grid ->
-        val zapOverlayTitle = zapListTitle ?: builtInListTitle(zapListKey)
+        val zapOverlayTitle = browserRailItems.titleOf(zapListKey) ?: CategoryLabel(zapListTitle ?: builtInListTitle(zapListKey))
         tv.own.owntv.features.multiview.MultiviewScreen(
             state = grid,
             // Categories first, then that category's channels. The player's overlay starts at the

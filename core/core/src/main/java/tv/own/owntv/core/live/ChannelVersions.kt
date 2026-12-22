@@ -20,7 +20,8 @@ import tv.own.owntv.core.sports.ChannelFacets
 
 /**
  * One version of a live channel: the same channel in another quality, category or playlist. [name] is
- * the name the user sees (a rename in Customize applied), [tags] the provider's quality marks.
+ * the name the user sees (a rename in Customize applied), [tags] the provider's quality marks
+ * without the "8K" brand.
  */
 data class ChannelVersion(
     val channel: ChannelEntity,
@@ -138,7 +139,7 @@ class ChannelVersions(
                 ChannelVersion(
                     channel = ch,
                     name = ProviderTags.parse(shown).name,
-                    tags = parsed.tags,
+                    tags = parsed.tags - "8K",
                     qualityRank = ChannelFacets.of(ch.matchName).qualityRank,
                     categoryName = ch.categoryId?.let { categoryNames[it] }?.let { ProviderTags.parse(it).name },
                     playlistName = playlistNames[ch.sourceId],
