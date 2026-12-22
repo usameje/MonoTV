@@ -61,6 +61,7 @@
         <item quantity="one">Zu viele falsche PINs. Versuchen Sie es in <xliff:g id="count">%1$d</xliff:g> Sekunde erneut</item>
         <item quantity="other">Zu viele falsche PINs. Versuchen Sie es in <xliff:g id="count">%1$d</xliff:g> Sekunden erneut</item>
     </plurals>
+    <string name="content_pin_unlocks">Entsperrt: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">In Kategorie verschieben…</string>
     <string name="content_remove_from_category">Aus dieser Kategorie entfernen</string>
     <string name="content_download">Herunterladen</string>

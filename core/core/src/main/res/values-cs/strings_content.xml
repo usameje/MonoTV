@@ -75,6 +75,7 @@
         <item quantity="many">Příliš mnoho chybných PINů. Zkuste to znovu za <xliff:g id="count">%1$d</xliff:g> sekund</item>
         <item quantity="other">Příliš mnoho chybných PINů. Zkuste to znovu za <xliff:g id="count">%1$d</xliff:g> sekund</item>
     </plurals>
+    <string name="content_pin_unlocks">Odemkne: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">Přesunout do kategorie…</string>
     <string name="content_remove_from_category">Odebrat z této kategorie</string>
     <string name="content_download">Stáhnout</string>

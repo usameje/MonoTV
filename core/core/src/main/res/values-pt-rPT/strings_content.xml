@@ -68,6 +68,7 @@
         <item quantity="many">Demasiados PIN errados. Tente novamente dentro de <xliff:g id="count">%1$d</xliff:g> segundos</item>
         <item quantity="other">Demasiados PIN errados. Tente novamente dentro de <xliff:g id="count">%1$d</xliff:g> segundos</item>
     </plurals>
+    <string name="content_pin_unlocks">Desbloqueia: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">Mover para categoria…</string>
     <string name="content_remove_from_category">Remover desta categoria</string>
     <string name="content_download">Transferir</string>

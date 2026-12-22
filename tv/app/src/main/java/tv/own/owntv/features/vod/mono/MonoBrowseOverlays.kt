@@ -245,6 +245,7 @@ private fun <T : Any> CategoryMenuOverlays(context: MonoBrowseContext<T>) {
     }
     CategoryLockPrompts(
         model.mediaType,
+        nameOf = { key -> context.railItems.firstOrNull { it.key == key }?.title },
         onAction = { key, action ->
             action.run(key, model::hideCategory, model::enterCategoryMoveMode, model::restoreCategory)
         },

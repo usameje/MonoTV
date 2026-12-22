@@ -37,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -62,7 +61,6 @@ import tv.own.owntv.ui.components.mono.monoFocusScale
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-import tv.own.owntv.ui.theme.PopupFontTheme
 import java.io.File
 
 /** Mono modal popup container for Profile PIN & editor dialogs. */
@@ -110,53 +108,6 @@ internal fun ProfileScrim(
                 )
             }
         }
-    }
-}
-
-/** Numeric PIN entry. Calls [onSubmit] with the entered digits. */
-@Composable
-internal fun PinDialog(title: String, onSubmit: (String) -> Unit, onDismiss: () -> Unit, compact: Boolean = false) {
-    val dialog: @Composable () -> Unit = { PinDialogBody(title, onSubmit, onDismiss, compact) }
-    if (compact) PopupFontTheme(content = dialog) else dialog()
-}
-
-@Composable
-private fun PinDialogBody(title: String, onSubmit: (String) -> Unit, onDismiss: () -> Unit, compact: Boolean) {
-    var pin by remember { mutableStateOf("") }
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-    val cancelFocus = remember { FocusRequester() }
-    val okFocus = remember { FocusRequester() }
-    ProfileScrim(
-        onDismiss = onDismiss,
-        title = title,
-        width = if (compact) 360.dp else 440.dp,
-        buttons = {
-            PillButton(
-                stringResource(R.string.common_cancel),
-                onClick = onDismiss,
-                modifier = Modifier.focusRequester(cancelFocus).focusProperties { end = okFocus },
-                primary = false,
-            )
-            PillButton(
-                stringResource(R.string.common_ok),
-                onClick = { onSubmit(pin) },
-                modifier = Modifier.focusRequester(okFocus).focusProperties { start = cancelFocus },
-                primary = true,
-                enabled = pin.length >= 4,
-            )
-        },
-    ) {
-        StageFieldRow(
-            icon = OwnTVIcon.PENCIL,
-            label = stringResource(R.string.profiles_pin),
-            value = pin,
-            onValueChange = { if (it.length <= 6 && it.all(Char::isDigit)) pin = it },
-            modifier = Modifier.fillMaxWidth().focusRequester(focus),
-            placeholder = stringResource(R.string.profiles_pin_placeholder),
-            password = true,
-            keyboardType = KeyboardType.NumberPassword,
-        )
     }
 }
 

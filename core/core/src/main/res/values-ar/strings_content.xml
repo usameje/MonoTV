@@ -89,6 +89,7 @@
         <item quantity="many">محاولات PIN خاطئة كثيرة. حاول مرة أخرى بعد <xliff:g id="count">%1$d</xliff:g> ثانية</item>
         <item quantity="other">محاولات PIN خاطئة كثيرة. حاول مرة أخرى بعد <xliff:g id="count">%1$d</xliff:g> ثانية</item>
     </plurals>
+    <string name="content_pin_unlocks">لفتح: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">نقل إلى فئة…</string>
     <string name="content_remove_from_category">إزالة من هذه الفئة</string>
     <string name="content_download">تنزيل</string>

@@ -81,6 +81,7 @@
         <item quantity="many">Забагато неправильних PIN-кодів. Спробуйте ще раз через <xliff:g id="count">%1$d</xliff:g> секунд</item>
         <item quantity="other">Забагато неправильних PIN-кодів. Спробуйте ще раз через <xliff:g id="count">%1$d</xliff:g> секунд</item>
     </plurals>
+    <string name="content_pin_unlocks">Розблоковує: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">Перемістити до категорії…</string>
     <string name="content_remove_from_category">Прибрати з цієї категорії</string>
     <string name="content_download">Завантажити</string>

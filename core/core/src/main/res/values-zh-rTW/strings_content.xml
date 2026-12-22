@@ -54,6 +54,7 @@
     <plurals name="content_category_pin_wait">
         <item quantity="other">PIN 錯誤次數過多。請在 <xliff:g id="count">%1$d</xliff:g> 秒後再試一次</item>
     </plurals>
+    <string name="content_pin_unlocks">解鎖：<xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">移至分類…</string>
     <string name="content_remove_from_category">從此分類中移除</string>
     <string name="content_download">下載</string>

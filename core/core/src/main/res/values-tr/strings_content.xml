@@ -61,6 +61,7 @@
         <item quantity="one">Çok fazla yanlış PIN. <xliff:g id="count">%1$d</xliff:g> saniye sonra tekrar deneyin</item>
         <item quantity="other">Çok fazla yanlış PIN. <xliff:g id="count">%1$d</xliff:g> saniye sonra tekrar deneyin</item>
     </plurals>
+    <string name="content_pin_unlocks">Kilidini açar: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">Kategoriye taşı…</string>
     <string name="content_remove_from_category">Bu kategoriden kaldır</string>
     <string name="content_download">İndir</string>

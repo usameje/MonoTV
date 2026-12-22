@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -13,12 +12,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
 import tv.own.owntv.core.categorylock.PinDoor
-import tv.own.owntv.features.profiles.PinDialog
 import tv.own.owntv.features.profiles.PinPrompt
 import tv.own.owntv.features.shell.components.RootRow
 import tv.own.owntv.features.shell.components.SettingsSearchEntry
 import tv.own.owntv.features.shell.components.TileTone
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoPinPanel
 import tv.own.owntv.ui.theme.mpx
 
 /** Where Settings › App › Settings lock's popup is. */
@@ -131,6 +130,7 @@ internal fun SettingsLockDialogHost(state: SettingsLockState, vm: SettingsPinVie
                 PinPrompt(
                     pin = pin,
                     door = PinDoor.SETTINGS,
+                    line = stringResource(R.string.content_pin_unlocks, stringResource(R.string.settings_lock)),
                     onUnlock = {
                         if (step.then == LockStep.TurnOff) {
                             vm.setPin(null)
@@ -144,28 +144,25 @@ internal fun SettingsLockDialogHost(state: SettingsLockState, vm: SettingsPinVie
             }
         }
         LockStep.TurnOff -> LaunchedEffect(Unit) { close() }
-        LockStep.NewPin -> key("first") {
-            PinDialog(
-                title = stringResource(R.string.settings_customize_new_pin),
-                onSubmit = { entered -> state.step = LockStep.Confirm(entered) },
-                onDismiss = close,
-                compact = true,
-            )
-        }
-        is LockStep.Confirm -> key("confirm", step.mismatch) {
-            PinDialog(
-                title = stringResource(if (step.mismatch) R.string.settings_customize_pin_mismatch else R.string.settings_customize_confirm_pin),
-                onSubmit = { entered ->
-                    if (entered == step.first) {
-                        vm.setPin(entered)
-                        close()
-                    } else {
-                        state.step = step.copy(mismatch = true)
-                    }
-                },
-                onDismiss = close,
-                compact = true,
-            )
-        }
+        LockStep.NewPin -> MonoPinPanel(
+            title = stringResource(R.string.settings_customize_new_pin),
+            line = stringResource(R.string.profiles_pin_digits),
+            onSubmit = { entered -> state.step = LockStep.Confirm(entered) },
+            onDismiss = close,
+        )
+        is LockStep.Confirm -> MonoPinPanel(
+            title = stringResource(R.string.settings_customize_confirm_pin),
+            line = stringResource(R.string.profiles_pin_digits),
+            error = if (step.mismatch) stringResource(R.string.settings_customize_pin_mismatch) else null,
+            onSubmit = { entered ->
+                if (entered == step.first) {
+                    vm.setPin(entered)
+                    close()
+                } else {
+                    state.step = step.copy(mismatch = true)
+                }
+            },
+            onDismiss = close,
+        )
     }
 }

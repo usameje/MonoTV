@@ -61,6 +61,7 @@
         <item quantity="one">PINی هەڵەی زۆر. دوای <xliff:g id="count">%1$d</xliff:g> چرکە دووبارە هەوڵبدەرەوە</item>
         <item quantity="other">PINی هەڵەی زۆر. دوای <xliff:g id="count">%1$d</xliff:g> چرکە دووبارە هەوڵبدەرەوە</item>
     </plurals>
+    <string name="content_pin_unlocks">دەکاتەوە: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">گواستنەوە بۆ پۆل…</string>
     <string name="content_remove_from_category">لابردن لەم پۆلە</string>
     <string name="content_download">داگرتن</string>

@@ -61,6 +61,7 @@
         <item quantity="one">Te vaak een onjuiste PIN. Probeer het over <xliff:g id="count">%1$d</xliff:g> seconde opnieuw</item>
         <item quantity="other">Te vaak een onjuiste PIN. Probeer het over <xliff:g id="count">%1$d</xliff:g> seconden opnieuw</item>
     </plurals>
+    <string name="content_pin_unlocks">Ontgrendelt: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">Verplaatsen naar categorie…</string>
     <string name="content_remove_from_category">Uit deze categorie verwijderen</string>
     <string name="content_download">Downloaden</string>

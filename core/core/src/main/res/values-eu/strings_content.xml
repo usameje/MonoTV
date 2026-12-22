@@ -242,6 +242,7 @@
         <item quantity="one">PIN oker gehiegi. Saiatu berriro <xliff:g id="count">%1$d</xliff:g> segundo barru</item>
         <item quantity="other">PIN oker gehiegi. Saiatu berriro <xliff:g id="count">%1$d</xliff:g> segundo barru</item>
     </plurals>
+    <string name="content_pin_unlocks">Desblokeatzen du: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_remove_from_category">Kendu kategoria honetatik</string>
     <string name="content_downloads_group_downloading">Deskargatzen</string>
     <string name="content_downloads_group_on_tv">Telebista honetan</string>

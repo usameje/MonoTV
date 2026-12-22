@@ -54,6 +54,7 @@
     <plurals name="content_category_pin_wait">
         <item quantity="other">PINの入力ミスが多すぎます。<xliff:g id="count">%1$d</xliff:g> 秒後にもう一度お試しください</item>
     </plurals>
+    <string name="content_pin_unlocks">ロック解除: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">カテゴリに移動…</string>
     <string name="content_remove_from_category">このカテゴリから削除</string>
     <string name="content_download">ダウンロード</string>

@@ -4,7 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import org.koin.compose.koinInject
+import tv.own.owntv.R
 import tv.own.owntv.core.categorylock.MenuChangeGuard
 import tv.own.owntv.core.categorylock.PinDoor
 import tv.own.owntv.features.profiles.PinPrompt
@@ -42,5 +44,11 @@ class MenuChangeGate(private val guard: MenuChangeGuard) {
 fun MenuChangeGateHost() {
     val gate: MenuChangeGate = koinInject()
     val waiting = gate.pending ?: return
-    PinPrompt(pin = waiting.ask.pin, door = PinDoor.SETTINGS, onUnlock = gate::unlocked, onDismiss = gate::dismiss)
+    PinPrompt(
+        pin = waiting.ask.pin,
+        door = PinDoor.SETTINGS,
+        line = stringResource(R.string.settings_line_settings_lock_menus),
+        onUnlock = gate::unlocked,
+        onDismiss = gate::dismiss,
+    )
 }

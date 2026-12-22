@@ -43,6 +43,7 @@ import tv.own.owntv.ui.components.OwnTVAvatar
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.monoFocusBorder
 import tv.own.owntv.ui.components.mono.monoFocusScale
+import tv.own.owntv.ui.components.mono.MonoPinPanel
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -104,8 +105,10 @@ fun ProfileGate(onEnter: (Long) -> Unit, onAddProfile: () -> Unit, modifier: Mod
     }
 
     pinFor?.let { p ->
-        PinDialog(
-            title = if (pinError) stringResource(R.string.profiles_wrong_pin) else stringResource(R.string.profiles_enter_pin, p.name),
+        MonoPinPanel(
+            title = stringResource(R.string.settings_customize_enter_pin),
+            line = stringResource(R.string.content_pin_unlocks, p.name),
+            error = if (pinError) stringResource(R.string.profiles_wrong_pin) else null,
             onSubmit = { pin ->
                 if (vm.verifyPin(p, pin)) vm.switchTo(p) { onEnter(p.id) } else pinError = true
             },

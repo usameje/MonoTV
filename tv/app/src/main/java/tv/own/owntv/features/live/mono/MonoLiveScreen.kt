@@ -487,7 +487,11 @@ private fun MonoLiveSecondaryDialogs(
         )
     }
     // Hide is the only action this menu has that asks for the PIN first.
-    CategoryLockPrompts(MediaType.LIVE, onAction = { key, action -> action.run(key, liveVm::hideCategory, {}, {}) }) { _, opened ->
+    CategoryLockPrompts(
+        MediaType.LIVE,
+        nameOf = { key -> liveVm.railItems.value.firstOrNull { it.key == key }?.label?.name },
+        onAction = { key, action -> action.run(key, liveVm::hideCategory, {}, {}) },
+    ) { _, opened ->
         if (opened) onRestoreGridFocus()
     }
 }

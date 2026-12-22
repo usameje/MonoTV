@@ -75,6 +75,7 @@
         <item quantity="many">Zbyt wiele błędnych PIN-ów. Spróbuj ponownie za <xliff:g id="count">%1$d</xliff:g> sekund</item>
         <item quantity="other">Zbyt wiele błędnych PIN-ów. Spróbuj ponownie za <xliff:g id="count">%1$d</xliff:g> sekund</item>
     </plurals>
+    <string name="content_pin_unlocks">Odblokowuje: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">Przenieś do kategorii…</string>
     <string name="content_remove_from_category">Usuń z tej kategorii</string>
     <string name="content_download">Pobierz</string>

@@ -75,6 +75,7 @@
         <item quantity="many">Слишком много неверных PIN-кодов. Повторите через <xliff:g id="count">%1$d</xliff:g> секунд</item>
         <item quantity="other">Слишком много неверных PIN-кодов. Повторите через <xliff:g id="count">%1$d</xliff:g> секунд</item>
     </plurals>
+    <string name="content_pin_unlocks">Разблокирует: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">Переместить в категорию…</string>
     <string name="content_remove_from_category">Удалить из этой категории</string>
     <string name="content_download">Скачать</string>

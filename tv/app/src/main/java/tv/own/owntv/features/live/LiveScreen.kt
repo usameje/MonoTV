@@ -1169,6 +1169,7 @@ fun LiveScreen(
     }
     tv.own.owntv.features.categorylock.CategoryLockPrompts(
         tv.own.owntv.core.model.MediaType.LIVE,
+        nameOf = { key -> railItems.firstOrNull { it.key == key }?.title },
         onAction = { key, action -> action.run(key, vm::hideCategory, vm::enterCategoryMoveMode, vm::restoreCategory) },
     ) { key, opened ->
         if (listPin.takeClose(opened)) Unit

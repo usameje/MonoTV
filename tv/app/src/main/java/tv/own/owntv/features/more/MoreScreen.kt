@@ -65,6 +65,7 @@ import kotlinx.coroutines.withContext
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.BuildConfig
 import tv.own.owntv.R
+import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.categorylock.PinDoor
 import tv.own.owntv.core.settings.guardsPage
 import tv.own.owntv.features.profiles.PinPrompt
@@ -164,7 +165,12 @@ fun MoreScreen(
     val pinItem = askPinFor
     val pin = pinLock.pin
     if (pinItem != null && pin != null) {
-        PinPrompt(pin, PinDoor.SETTINGS, { pinPagesUnlocked = true; askPinFor = null; chosen = pinItem; pageEntry = null }, { askPinFor = null })
+        val page = when (pinItem) {
+            MoreItem.BACKUP -> R.string.settings_backup_title
+            MoreItem.LOCAL_SYNC -> R.string.local_sync_title
+            else -> MainSection.SETTINGS.labelRes
+        }
+        PinPrompt(pin, PinDoor.SETTINGS, stringResource(R.string.content_pin_unlocks, stringResource(page)), { pinPagesUnlocked = true; askPinFor = null; chosen = pinItem; pageEntry = null }, { askPinFor = null })
     }
 }
 

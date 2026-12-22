@@ -61,6 +61,7 @@
         <item quantity="one">For mange forkerte PIN-koder. Prøv igen om <xliff:g id="count">%1$d</xliff:g> sekund</item>
         <item quantity="other">For mange forkerte PIN-koder. Prøv igen om <xliff:g id="count">%1$d</xliff:g> sekunder</item>
     </plurals>
+    <string name="content_pin_unlocks">Låser op: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">Flyt til kategori…</string>
     <string name="content_remove_from_category">Fjern fra denne kategori</string>
     <string name="content_download">Download</string>

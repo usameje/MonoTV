@@ -61,6 +61,7 @@
         <item quantity="one">Túl sok hibás PIN-kód. Próbáld újra <xliff:g id="count">%1$d</xliff:g> másodperc múlva</item>
         <item quantity="other">Túl sok hibás PIN-kód. Próbáld újra <xliff:g id="count">%1$d</xliff:g> másodperc múlva</item>
     </plurals>
+    <string name="content_pin_unlocks">Feloldja: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">Áthelyezés kategóriába…</string>
     <string name="content_remove_from_category">Eltávolítás ebből a kategóriából</string>
     <string name="content_download">Letöltés</string>

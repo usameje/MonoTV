@@ -102,6 +102,8 @@
         <item quantity="one">Too many wrong PINs. Try again in <xliff:g id="count">%1$d</xliff:g> second</item>
         <item quantity="other">Too many wrong PINs. Try again in <xliff:g id="count">%1$d</xliff:g> seconds</item>
     </plurals>
+    <!-- Translators: One line in the PIN panel, saying what the PIN opens. %1$s is a category, a profile or a screen, for example "Unlocks: Settings". -->
+    <string name="content_pin_unlocks">Unlocks: <xliff:g id="target">%1$s</xliff:g></string>
     <!-- Translators: Context-menu option that opens the picker for moving an item into a combined category. -->
     <string name="content_move_to_category">Move to category…</string>
     <!-- Translators: Context-menu option on a channel inside a category the user created: take it out of that category only. The channel itself and its own provider category are unaffected. -->

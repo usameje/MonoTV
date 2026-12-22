@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,7 +47,7 @@ import tv.own.owntv.features.settings.StageAction
 import tv.own.owntv.features.settings.StageActionColumn
 import tv.own.owntv.features.settings.SpanHelpBlock
 import tv.own.owntv.core.model.MediaType
-import tv.own.owntv.features.profiles.PinDialog
+import tv.own.owntv.ui.components.mono.MonoPinPanel
 import tv.own.owntv.features.settings.PickerDialog
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.core.settings.SettingsRepository
@@ -506,6 +505,7 @@ fun CustomizeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             tv.own.owntv.features.profiles.PinPrompt(
                 pin = current,
                 door = tv.own.owntv.core.categorylock.PinDoor.CATEGORY,
+                line = stringResource(if (next == PinEdit.REMOVE) R.string.settings_customize_remove_pin else R.string.settings_lock_change_pin),
                 onUnlock = {
                     checkingPin = null
                     firstPin = ""; confirmPinStage = false; pinMismatch = false
@@ -528,35 +528,19 @@ fun CustomizeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             // SET and CHANGE are the same flow (enter a new PIN, then confirm); CHANGE has already
             // checked the current PIN.
             PinEdit.SET, PinEdit.CHANGE -> {
-                if (confirmPinStage) {
-                    key("confirm", pinMismatch) {
-                        PinDialog(
-                            title = stringResource(if (pinMismatch) R.string.settings_customize_pin_mismatch else R.string.settings_customize_confirm_pin),
-                            onSubmit = { entered ->
-                                if (entered == firstPin) {
-                                    vm.setPin(entered); editingPin = null
-                                } else {
-                                    pinMismatch = true
-                                }
-                            },
-                            onDismiss = { editingPin = null },
-                            compact = true,
-                        )
-                    }
-                } else {
-                    key("first") {
-                        PinDialog(
-                            title = stringResource(R.string.settings_customize_new_pin),
-                            onSubmit = { entered ->
-                                firstPin = entered
-                                confirmPinStage = true
-                                pinMismatch = false
-                            },
-                            onDismiss = { editingPin = null },
-                            compact = true,
-                        )
-                    }
-                }
+                MonoPinPanel(
+                    title = stringResource(if (confirmPinStage) R.string.settings_customize_confirm_pin else R.string.settings_customize_new_pin),
+                    line = stringResource(R.string.profiles_pin_digits),
+                    error = if (confirmPinStage && pinMismatch) stringResource(R.string.settings_customize_pin_mismatch) else null,
+                    onSubmit = { entered ->
+                        when {
+                            !confirmPinStage -> { firstPin = entered; confirmPinStage = true; pinMismatch = false }
+                            entered == firstPin -> { vm.setPin(entered); editingPin = null }
+                            else -> pinMismatch = true
+                        }
+                    },
+                    onDismiss = { editingPin = null },
+                )
             }
         }
     }
