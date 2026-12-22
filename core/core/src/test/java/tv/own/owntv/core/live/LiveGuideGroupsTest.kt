@@ -61,8 +61,8 @@ class LiveGuideGroupsTest {
         headingsShown: Boolean = true,
     ) = LiveListAsk(key, 1, listOf(1), query, sort, cust, hidden, headings, headingsShown, context, manual)
 
-    private fun split(dao: FakeDao, rows: List<LiveRow>, ask: LiveListAsk = ask(), shift: Int = 0) =
-        runBlocking { LiveGuideGrouping(dao).split(ask, rows, shift, from = 10 * HOUR, to = 20 * HOUR) }
+    private fun split(dao: FakeDao, rows: List<LiveRow>, ask: LiveListAsk = ask(), shift: Int = 0, mayFill: (LiveRow) -> Boolean = { false }) =
+        runBlocking { LiveGuideGrouping(dao).split(ask, rows, shift, from = 10 * HOUR, to = 20 * HOUR, mayFill) }
 
     private fun assertGroups(groups: LiveGuideGroups, with: List<Long>, without: List<Long>) {
         assertArrayEquals(with.toLongArray(), groups.withGuide)
@@ -86,6 +86,24 @@ class LiveGuideGroupsTest {
             ),
         )
         assertGroups(split(dao, (1L..5L).map(::row)), with = listOf(4, 5), without = listOf(1, 2, 3))
+    }
+
+    @Test
+    fun `a channel whose provider can be asked stands with the guides, also when the stored one has ended or has no key`() {
+        val dao = FakeDao(listOf(Programme("g1", 11 * HOUR, 12 * HOUR, "News"), Programme("g2", 1 * HOUR, 2 * HOUR, "Over"), Programme("g4", 1 * HOUR, 2 * HOUR, "Over")))
+        val rows = listOf(row(1), row(2), row(3, guide = null), row(4), row(5, guide = null))
+        assertGroups(split(dao, rows), with = listOf(1), without = listOf(2, 3, 4, 5))
+        assertGroups(split(dao, rows, mayFill = { it.id in 1L..3L }), with = listOf(1, 2, 3), without = listOf(4, 5))
+        assertEquals("the stored guide is read once all the same", 2, dao.guideReads)
+    }
+
+    @Test
+    fun `a provider that said nothing moves its channel only when the list is opened again`() {
+        val rows = listOf(row(1), row(2))
+        val shown = split(FakeDao(), rows, mayFill = { true })
+        val after = split(FakeDao(), rows, mayFill = { it.id == 1L })
+        assertGroups(after.keeping(shown), with = listOf(1, 2), without = emptyList())
+        assertGroups(after, with = listOf(1), without = listOf(2))
     }
 
     @Test

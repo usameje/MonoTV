@@ -92,7 +92,8 @@ A card without a guide centres its logo and name in the whole card. A card witho
 - **The category list** (236 dp) is the picker's own list (`MonoCategoryRows`), always open. The timetable beside it has a fixed width.
 - **Every row has the same height** (44 dp, more only with a larger font). What is about the focused programme stands in the hero.
 - **A gap** in a channel's guide is a quiet empty cell without a sentence.
-- **Channels without a guide** are cards in one row after the last channel. If no channel has a guide, a line and `Add EPG` (or `Match guide`, when some guide is stored) stand over that row, and there is no timetable.
+- **A row whose guide comes from its provider** shows quiet empty cells first and fills when the answer is there.
+- **Channels without a guide** (nobody to ask, or the provider answered with nothing) are cards in one row after the last channel; the row fades softly at its ends. If no channel has a guide, a line and `Add EPG` (or `Match guide`, when some guide is stored) stand over that row, and there is no timetable.
 - **The view is remembered** per profile in the settings store (`live_page_view`), channels at first. "Go to channel", "start on TV Guide" and "Go to day" count for that visit alone and are not saved.
 
 In Arabic the list is at the right and time runs right to left; each range is a text of its own.
@@ -222,7 +223,7 @@ They are never merged. **Layout:** the name starts at the start side of the inte
 | "North News" on the channel North News | hidden |
 | "No information", 1 h | hidden |
 
-- In the timetable, a programme failing 2 or 3 is a gap; a channel with no good programme left counts as "without a guide". Decided from ids and guide keys (`LiveGuideGrouping`), when the list is opened; a channel does not change sides while the user walks. A provider's own short guide is not asked for this: it would take one request per channel.
+- In the timetable, a programme failing 2 or 3 is a gap; a channel with no good programme left counts as "without a guide", unless its provider can be asked for a short guide (Xtream, Stalker) and has not just answered "nothing" (owner, second round of the guide). Decided from ids, guide keys and the answers already there (`LiveGuideGrouping`), when the list is opened; a channel does not change sides while the user walks. Deciding asks no provider.
 - **Record now** takes its end time from the running programme. With an implausible one it uses the existing no-guide length instead of recording for 19 hours (approved).
 - **Durations:** 60 minutes and more use the existing strings `home_duration_hours_minutes`, `home_duration_hours` and `home_time_left`, already translated into all 27 other languages (British English falls back to English).
 - **Age:** `ageTierOf` in the timetable, the day sheet and the programme details. Unknown codes show no badge.
@@ -442,7 +443,7 @@ The mobile app's copies of the check stay; it can move to the gate in its own ta
 | Name cleaning | Off the main thread while mapping a page; cached |
 | Headings | One filtered query per sync, kept as an id set |
 | Hundreds of categories | One query for the list, one for all counts; labels computed once per change |
-| Timetable | One batch read for the visible rows (`GuideReader.slice`) once scrolling rests, only for rows not read yet. The provider's short guide only for the focused row after its rest. Nothing is read while the cards are on show |
+| Timetable | One batch read for the visible rows (`GuideReader.slice`) once scrolling rests, only for rows not read yet. The providers' short guides last (`TimetableLoader.followShort`): only for rows on screen whose stored guide has ended or never was, 500 ms after that read, one request at a time, given up when the rows move, each answer kept 5 minutes. A failed request is no answer "nothing". Nothing is read while the cards are on show |
 | Timetable: the "without a guide" row | Can hold thousands of channels: a lazy row over the id list, reading channels in pages as they scroll in |
 | Timetable: who has a guide | Per list its ids and guide keys, then one light query for every 400 keys |
 | Start-up | Today the old guide is preloaded 1.2 s after start, for up to thousands of channels. The new page does not need it, so it is skipped with the new UI |
@@ -592,6 +593,11 @@ After the first TV test the owner changed the page: section 2 and the table in s
 - **A favourite** has no heart in the timetable's channel cell (logo, name, badge only).
 - **A guide that arrives while the user walks** fills the rows at once; which group a channel is in is asked again when the list is opened the next time. Only a list without any guide is split again at once.
 - No database change: `LiveRowDao` only reads.
+
+### The guide, second round (owner, 2026-12-22; the TV test is open)
+
+- **Why the timetable was empty:** the stored guide had ended days before, and the new grouping looked only at stored programmes, while the old guide went on with each provider's short guide. Not a fault in reading the stored guide. Now such channels stand in the timetable (3.4) and fill as in section 7.
+- **Refresh:** opening the guide also looks whether a feed's stored guide has ended, and starts the usual refresh when the feed's own Auto refresh setting is due (`AutoRefresh.guideOpened`), once per feed and app start. `Off` and `At start` stay what they say.
 
 ### Measured on the Fire TV (2026-12-22)
 

@@ -45,6 +45,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.FocusableCard
 import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.keyHint
+import tv.own.owntv.ui.components.mono.softRowEdges
 import tv.own.owntv.ui.shared.format.formatCount
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
@@ -68,6 +69,7 @@ internal fun NoGuideRow(slot: TimetableSlot, channels: List<Long>, modifier: Mod
                 horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.md),
                 // Room for the focused card to grow, which the list would cut.
                 contentPadding = PaddingValues(horizontal = LiveGuideMetrics.CardGrowth, vertical = LiveGuideMetrics.CardGrowth),
+                modifier = Modifier.fillMaxWidth().softRowEdges(slot.focus.cards, MonoThemeTokens.colors.background, slot.focus::focusedCard),
             ) {
                 itemsIndexed(channels, key = { _, id -> id }, contentType = { _, _ -> "no_guide_card" }) { index, id -> NoGuideCard(slot, id, index) }
             }

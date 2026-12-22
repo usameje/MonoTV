@@ -13,16 +13,20 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
+import tv.own.owntv.core.live.SHORT_GUIDE_KEPT_MS
 
 /** How often the timetable reads: once for all rows on screen at each stop, and nothing for the rest. */
 class TimetableLoaderTest {
     private val now = 1_000_000L * 30 * 60_000L
+    private var clock = now
     private val hour = 3_600_000L
     private val window = TimeWindow.around(now)
 
     private fun programme(id: Long, start: Long, stop: Long) = EpgProgrammeEntity(sourceId = 1, epgChannelId = "g$id", startMs = start, stopMs = stop, title = "Show")
 
-    private inner class FakeReads(val guideEnds: Long = now + hour) : TimetableReads {
+    private inner class FakeReads(val guideEnds: Long? = now + hour, val short: Boolean = true, val answerMs: Long = 0) : TimetableReads {
+        var mostAtOnce = 0
+        private var atOnce = 0
         val channelReads = ArrayList<List<Long>>()
         val guideReads = ArrayList<List<Long>>()
         val shortReads = ArrayList<Long>()
@@ -34,12 +38,14 @@ class TimetableLoaderTest {
 
         override suspend fun guide(channels: List<ChannelEntity>, window: TimeWindow): Map<Long, List<EpgProgrammeEntity>> {
             guideReads += channels.map { it.id }
-            return channels.associate { it.id to listOf(programme(it.id, now - hour, guideEnds)) }
+            return channels.associate { it.id to listOfNotNull(guideEnds?.let { end -> programme(it.id, now - hour, end) }) }
         }
 
         override suspend fun withShortGuide(channel: ChannelEntity, window: TimeWindow): List<EpgProgrammeEntity> {
             shortReads += channel.id
-            return listOf(programme(channel.id, now - hour, now + hour))
+            mostAtOnce = maxOf(mostAtOnce, ++atOnce)
+            try { delay(answerMs) } finally { atOnce-- }
+            return if (!short) emptyList() else listOf(programme(channel.id, now - hour, now + hour))
         }
     }
 
@@ -47,15 +53,20 @@ class TimetableLoaderTest {
 
     /** Runs [block] with the loader following what is on screen. */
     private fun following(reads: FakeReads, block: suspend CoroutineScope.(FakeReads, TimetableLoader, MutableStateFlow<RowsOnScreen>) -> Unit) = runBlocking {
-        val loader = TimetableLoader(reads, settleMs = 60)
+        val loader = TimetableLoader(reads, settleMs = 60, restMs = 100)
         val screen = MutableStateFlow(at(0))
-        val job = launch { loader.follow(screen) }
+        val job = launch {
+            launch { loader.follow(screen) }
+            launch { loader.followShort { clock } }
+        }
         block(reads, loader, screen)
         job.cancelAndJoin()
     }
 
     private fun at(first: Int, turn: Int = 0, window: TimeWindow = this.window) = RowsOnScreen(ids, first, first + 3, turn, window)
-    private suspend fun settle() = delay(300)
+    private suspend fun settle() = delay(110)
+    private suspend fun rest(answers: Long = 0) = delay(400 + answers)
+    private fun TimetableLoader.end(id: Long) = row(id).cells?.lastOrNull { it.programme != null }?.to
 
     @Test
     fun `a stop reads the guide once for all rows on screen`() = following(FakeReads()) { reads, loader, _ ->
@@ -112,18 +123,74 @@ class TimetableLoaderTest {
     }
 
     @Test
-    fun `the short guide is asked for once, and only when the stored one has ended`() {
-        following(FakeReads(guideEnds = now - 60_000L)) { reads, loader, _ ->
-            settle()
-            repeat(3) { loader.fillFocused(1, window, now) }
-            assertEquals(listOf(1L), reads.shortReads)
-            assertEquals(now + hour, loader.row(1).cells?.last { it.programme != null }?.to)
+    fun `a stored guide that goes on asks no provider`() = following(FakeReads()) { reads, _, screen ->
+        rest()
+        screen.value = at(50)
+        rest()
+        assertEquals(emptyList<Long>(), reads.shortReads)
+    }
+
+    @Test
+    fun `an ended guide asks the providers of the rows on screen, one after the other and once`() =
+        following(FakeReads(guideEnds = now - 60_000L)) { reads, loader, screen ->
+            rest()
+            assertEquals("the four rows on screen, not those near it", (1L..4L).toList(), reads.shortReads)
+            assertEquals(1, reads.mostAtOnce)
+            assertEquals(now + hour, loader.end(1))
+            screen.value = at(1)
+            rest()
+            assertEquals("only the new row", (1L..5L).toList(), reads.shortReads)
+            assertEquals(5, reads.guideReads.flatten().filter { it <= 5 }.size)
         }
-        following(FakeReads()) { reads, loader, _ ->
-            settle()
-            loader.fillFocused(1, window, now)
+
+    @Test
+    fun `a row without any stored guide is empty first and fills with the answer`() = following(FakeReads(guideEnds = null)) { reads, loader, _ ->
+        settle()
+        assertEquals("one quiet gap", listOf(null), loader.row(1).cells?.map { it.programme })
+        rest()
+        assertEquals(now + hour, loader.end(1))
+        assertEquals(4, reads.shortReads.size)
+    }
+
+    @Test
+    fun `a provider with nothing to say is asked again only after its answer is too old`() =
+        following(FakeReads(guideEnds = null, short = false)) { reads, loader, screen ->
+            rest()
+            for (first in listOf(100, 0)) { screen.value = at(first); rest() }
+            assertEquals((1L..4L) + (101L..104L), reads.shortReads)
+            assertEquals(listOf(null), loader.row(1).cells?.map { it.programme })
+            clock += SHORT_GUIDE_KEPT_MS
+            screen.value = at(1)
+            rest()
+            assertEquals((2L..5L).toList(), reads.shortReads.drop(8))
+        }
+
+    @Test
+    fun `scrolling fast asks no provider, and gives up what is on its way`() =
+        following(FakeReads(guideEnds = null, answerMs = 200)) { reads, loader, screen ->
+            for (first in 0..60) { screen.value = at(first); delay(5) }
             assertEquals(emptyList<Long>(), reads.shortReads)
+            screen.value = at(100)
+            delay(300)
+            screen.value = at(200)
+            rest(answers = 4 * 200)
+            assertEquals("one given up, then the four rows it stopped at", listOf(101L) + (201L..204L), reads.shortReads)
+            assertEquals(1, reads.mostAtOnce)
+            assertNull(loader.end(101))
+            screen.value = at(100)
+            rest(answers = 4 * 200)
+            assertEquals("back again it is asked again", now + hour, loader.end(101))
         }
+
+    @Test
+    fun `a new guide keeps the short one on show and asks for it again`() = following(FakeReads(guideEnds = null)) { reads, loader, screen ->
+        rest()
+        loader.again()
+        screen.value = at(0, loader.turn)
+        delay(90)
+        assertEquals("not blank in between", now + hour, loader.end(1))
+        rest()
+        assertEquals(8, reads.shortReads.size)
     }
 
     @Test

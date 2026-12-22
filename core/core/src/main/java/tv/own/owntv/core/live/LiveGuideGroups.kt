@@ -95,13 +95,16 @@ class LiveGuideGroups(val ids: LongArray, private val guided: BooleanArray, priv
     override fun hashCode(): Int = 31 * ids.contentHashCode() + guided.contentHashCode()
 }
 
-/** Sorts a list by whether its channels have a guide, from ids and guide keys alone. */
+/** Sorts a list by whether its channels have a guide or can still get one, from ids and guide keys alone. */
 class LiveGuideGrouping(private val dao: LiveRowDao) {
     /**
      * [rows] of [ask] in two groups. A channel has a guide when at least one programme between [from] and [to]
-     * can be believed (see [GuidePlausibility]); times are the user's, so each channel's shift counts.
+     * can be believed (see [GuidePlausibility]); times are the user's, so each channel's shift counts. A channel
+     * without one stands with them as long as [mayFill] says its provider's short guide can fill its row.
      */
-    suspend fun split(ask: LiveListAsk, rows: List<LiveRow>, globalShiftMinutes: Int, from: Long, to: Long): LiveGuideGroups =
+    suspend fun split(
+        ask: LiveListAsk, rows: List<LiveRow>, globalShiftMinutes: Int, from: Long, to: Long, mayFill: (LiveRow) -> Boolean = { false },
+    ): LiveGuideGroups =
         withContext(Dispatchers.Default) {
             val listed = rows.filter { ask.shows(it) && (ask.headingsShown || it.id !in ask.headings) }
             val places = listed.indices.filter { listed[it].id !in ask.headings }.toIntArray()
@@ -113,7 +116,7 @@ class LiveGuideGrouping(private val dao: LiveRowDao) {
                     believed(keys, EpgShift.toStored(from, shift), EpgShift.toStored(to, shift)).forEach { known += GuideKey(it, shift) }
                 }
             }
-            LiveGuideGroups(LongArray(shown.size) { shown[it].id }, BooleanArray(shown.size) { keyed[it] in known }, places)
+            LiveGuideGroups(LongArray(shown.size) { shown[it].id }, BooleanArray(shown.size) { keyed[it] in known || mayFill(shown[it]) }, places)
         }
 
     /** Which of [keys] have a programme that says something. */

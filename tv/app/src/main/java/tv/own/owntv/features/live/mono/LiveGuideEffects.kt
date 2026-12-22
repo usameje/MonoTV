@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.first
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.features.live.LivePerf
 
-/** How long focus rests on a row before its provider is asked for more of its guide. */
+/** How long focus rests on a row before its provider is asked for its past days. */
 private const val ROW_REST_MS = 700L
 
 /** How long focus rests on a programme before its description is read. */
@@ -110,6 +110,7 @@ internal fun TimetableEffects(state: LivePageState) {
     LaunchedEffect(state) {
         vm.loader.follow(snapshotFlow { table.rows.onScreen(vm.list?.groups?.withGuide, vm) })
     }
+    LaunchedEffect(state) { vm.loader.followShort(System::currentTimeMillis) }
     LaunchedEffect(state) {
         vm.loader.followCards(snapshotFlow { table.cards.onScreen(vm.list?.groups?.withoutGuide, vm) })
     }
@@ -133,7 +134,7 @@ private fun LazyListState.onScreen(ids: LongArray?, vm: TimetableViewModel): Row
     return RowsOnScreen(ids ?: NO_ROWS, shown.firstOrNull()?.index ?: 0, last, vm.loader.turn, vm.time.window)
 }
 
-/** More of the focused row's guide, from its provider and for this row alone. */
+/** The past days of the focused row's archive, from its provider and for this row alone. */
 @Composable
 private fun RestedRowEffect(state: LivePageState) {
     val vm = state.timetable
@@ -145,7 +146,6 @@ private fun RestedRowEffect(state: LivePageState) {
             if (id == null || read != true) return@collectLatest
             delay(ROW_REST_MS)
             vm.loader.row(id).channel?.takeIf { it.catchup }?.let(state.epgVm::requestArchiveGuide)
-            vm.loader.fillFocused(id, vm.time.window, System.currentTimeMillis())
         }
     }
 }

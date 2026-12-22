@@ -211,6 +211,10 @@ interface EpgDao {
     @Query("SELECT id, description FROM epg_programmes WHERE id IN (:ids) AND description IS NOT NULL")
     suspend fun programmeDescriptions(ids: List<Long>): List<EpgProgrammeText>
 
+    /** Whether this source's stored guide says anything after [now]; false when it has ended or was never loaded. */
+    @Query("SELECT EXISTS(SELECT 1 FROM epg_programmes WHERE stopMs > :now AND sourceId = :sourceId)")
+    suspend fun hasGuideAfter(sourceId: Long, now: Long): Boolean
+
     /** How many programmes are stored for these sources (to tell "no guide yet" from "empty window"). */
     @Query("SELECT COUNT(*) FROM epg_programmes WHERE sourceId IN (:sourceIds)")
     suspend fun countForSources(sourceIds: List<Long>): Int

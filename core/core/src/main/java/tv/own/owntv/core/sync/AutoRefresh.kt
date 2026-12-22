@@ -27,6 +27,8 @@ import tv.own.owntv.core.sync.work.EpgSyncScheduler
  * - `includeStartup = false` (app back in the foreground): skips STARTUP sources and refreshes
  *   interval sources past their threshold. Throttled to once per [RESUME_THROTTLE_MS].
  *
+ * Opening the guide adds one more look ([guideOpened]), by the same settings.
+ *
  * Enqueues use [ExistingWorkPolicy.KEEP], so a source already syncing or queued is left alone.
  * Manual re-syncs use REPLACE at their own call sites. A job enqueued here carries
  * [REASON], and the workers hold such a job back while something is playing ([tv.own.owntv.core.live.WatchSession]).
@@ -46,6 +48,9 @@ class AutoRefresh(
 ) {
     private var coldStartCheckDone = false
     private var lastResumeCheckAtElapsed = 0L
+
+    /** The guide feeds [guideOpened] has refreshed in this process. */
+    private val refreshedForGuide = HashSet<Long>()
 
     suspend fun check(includeStartup: Boolean) {
         synchronized(this) {
@@ -83,22 +88,34 @@ class AutoRefresh(
         if (epgModes.isNotEmpty()) {
             epgSourceStore.getAll().forEach { src ->
                 val mode = epgModes[src.id] ?: EpgRefresh.OFF
-                if (shouldRefreshEpg(mode, src.lastSyncAt, nowMs, includeStartup)) {
-                    val base = epgDao.countForSources(listOf(src.id))
-                    Log.d(TAG, "checkAutoRefresh epg sourceId=${src.id} mode=$mode — enqueuing")
-                    epgSyncScheduler.enqueueSync(
-                        src.id,
-                        reason = REASON,
-                        baseProgrammes = base,
-                        policy = ExistingWorkPolicy.KEEP,
-                    )
-                }
+                if (shouldRefreshEpg(mode, src.lastSyncAt, nowMs, includeStartup)) enqueueEpg(src.id, mode)
             }
         }
         if (includeStartup) {
             refillGuideEmptiedByMigration()
             vodResort.runOnce()
         }
+    }
+
+    /**
+     * The guide is on screen: a feed whose stored guide has ended is refreshed now, when its setting is due anyway
+     * ([shouldRefreshForGuide]). The look at the app's start may be days ago on a TV that only sleeps. Once per
+     * feed and process, so a feed that has nothing newer is not loaded at every visit.
+     */
+    suspend fun guideOpened() {
+        val nowMs = System.currentTimeMillis()
+        val modes = settings.epgAutoRefresh.first()
+        for (src in epgSourceStore.getAll()) {
+            val mode = modes[src.id] ?: EpgRefresh.OFF
+            if (!shouldRefreshForGuide(mode, src.lastSyncAt, nowMs) { epgDao.hasGuideAfter(src.id, nowMs) }) continue
+            if (synchronized(this) { refreshedForGuide.add(src.id) }) enqueueEpg(src.id, mode)
+        }
+    }
+
+    private suspend fun enqueueEpg(sourceId: Long, mode: EpgRefresh) {
+        val base = epgDao.countForSources(listOf(sourceId))
+        Log.d(TAG, "checkAutoRefresh epg sourceId=$sourceId mode=$mode — enqueuing")
+        epgSyncScheduler.enqueueSync(sourceId, reason = REASON, baseProgrammes = base, policy = ExistingWorkPolicy.KEEP)
     }
 
     /**
@@ -153,20 +170,6 @@ class AutoRefresh(
         else -> (now - (lastSyncAt ?: 0L)) >= (refresh.thresholdMs ?: Long.MAX_VALUE)
     }
 
-    /** EPG equivalent of [shouldRefresh]. */
-    private fun shouldRefreshEpg(
-        refresh: EpgRefresh,
-        lastSyncAt: Long?,
-        now: Long,
-        includeStartup: Boolean,
-    ): Boolean = when (refresh.mode) {
-        EpgAutoRefresh.OFF -> false
-        EpgAutoRefresh.STARTUP -> includeStartup
-        // MANUAL's threshold is its day count; every other mode carries its own. Identical shape to
-        // [shouldRefresh], which is the point of the parity.
-        else -> (now - (lastSyncAt ?: 0L)) >= (refresh.thresholdMs ?: Long.MAX_VALUE)
-    }
-
     companion object {
         private const val TAG = "OwnTVHome"
         /** The work reason the sync workers recognise as automatic, and hold back during playback. */
@@ -175,3 +178,21 @@ class AutoRefresh(
         private const val RESUME_THROTTLE_MS = 60_000L
     }
 }
+
+/** EPG equivalent of [AutoRefresh.shouldRefresh]. */
+internal fun shouldRefreshEpg(
+    refresh: EpgRefresh,
+    lastSyncAt: Long?,
+    now: Long,
+    includeStartup: Boolean,
+): Boolean = when (refresh.mode) {
+    EpgAutoRefresh.OFF -> false
+    EpgAutoRefresh.STARTUP -> includeStartup
+    // MANUAL's threshold is its day count; every other mode carries its own. Identical shape to
+    // [AutoRefresh.shouldRefresh], which is the point of the parity.
+    else -> (now - (lastSyncAt ?: 0L)) >= (refresh.thresholdMs ?: Long.MAX_VALUE)
+}
+
+/** Opening the guide refreshes a feed only when its own setting is due and its stored guide has ended. */
+internal suspend fun shouldRefreshForGuide(refresh: EpgRefresh, lastSyncAt: Long?, now: Long, guideGoesOn: suspend () -> Boolean): Boolean =
+    shouldRefreshEpg(refresh, lastSyncAt, now, includeStartup = false) && !guideGoesOn()

@@ -86,6 +86,8 @@ class GuideReader(
          * A grid row leaves both out: thousands of rows of text are what filled the cursor window.
          */
         withText: Boolean = false,
+        /** Stored programmes nobody can believe count as none, so they do not keep the provider from being asked. */
+        believableOnly: Boolean = false,
     ): List<EpgProgrammeEntity> = withContext(Dispatchers.IO) {
         val startedAt = SystemClock.elapsedRealtime()
         val epgKey = epgKeyOf(channel, cust)
@@ -97,7 +99,7 @@ class GuideReader(
             shift == 0 -> read(epgKey, from, to)
             else -> read(epgKey, EpgShift.toStored(from, shift), EpgShift.toStored(to, shift))
                 .map { EpgShift.apply(it, shift) }
-        }
+        }.let { rows -> if (believableOnly) rows.filter(GuidePlausibility::believable) else rows }
         if (stored.isNotEmpty()) {
             val collapsed = epgSourceStore.priority().resolve(stored)
             // Stored rows that stop before now — a feed not refreshed, or a catch-up channel's past
@@ -224,6 +226,9 @@ class GuideReader(
         }
         return result
     }
+
+    /** Whether a channel's provider can fill its row: [LiveEpgReader.shortGuideMayFill]. */
+    suspend fun shortGuideMayFill(): (LiveRow) -> Boolean = liveEpgReader.shortGuideMayFill()
 
     /** The synopsis of one programme, fetched when it is opened — the list queries drop it. */
     suspend fun description(programmeId: Long): String? =

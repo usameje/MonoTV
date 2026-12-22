@@ -8,12 +8,14 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.live.GuidePlausibility
+import tv.own.owntv.core.live.SHORT_GUIDE_KEPT_MS
 
 /** What the timetable reads. */
 internal interface TimetableReads {
@@ -34,10 +36,13 @@ internal class TimetableRow(val id: Long) {
     /** Null until its guide was read. */
     var cells by mutableStateOf<List<TimetableCell>?>(null)
 
-    /** The [TimetableLoader.turn] its channel was read in, its guide was, and its short guide was asked in. */
+    /** The [TimetableLoader.turn] its channel was read in, and its guide was. */
     var channelIn = NEVER
     var readIn = NEVER
-    var askedIn = NEVER
+
+    /** Its guide as its provider completed it, and when it did; 0 when it is to be asked again. */
+    var short: List<EpgProgrammeEntity> = emptyList()
+    var askedAt = 0L
 
     /** The time its guide was read for. */
     var window: TimeWindow? = null
@@ -62,13 +67,17 @@ internal data class RowsOnScreen(val ids: LongArray, val first: Int, val last: I
 
 /**
  * Reads the channels and the guide of the rows on screen. The names come as soon as a row comes near, the guide
- * once scrolling has stopped: one read for all rows that need it, never one per row. Used on the main thread.
+ * once scrolling has stopped: one read for all rows that need it, never one per row. The providers' short guides
+ * come last, for the rows on screen alone and one after the other ([followShort]). Used on the main thread.
  */
 @Stable
-internal class TimetableLoader(private val reads: TimetableReads, private val settleMs: Long = SETTLE_MS) {
+internal class TimetableLoader(private val reads: TimetableReads, private val settleMs: Long = SETTLE_MS, private val restMs: Long = REST_MS) {
     private val rows = object : LinkedHashMap<Long, TimetableRow>(64, 0.75f, true) {
         override fun removeEldestEntry(eldest: Map.Entry<Long, TimetableRow>): Boolean = size > KEPT
     }
+
+    /** The rows on screen once their stored guide is there; null while they move. */
+    private val settled = MutableStateFlow<RowsOnScreen?>(null)
 
     /** Counts up when what was read is no longer sure: another list, a new guide, another day. */
     var turn by mutableIntStateOf(0)
@@ -89,17 +98,27 @@ internal class TimetableLoader(private val reads: TimetableReads, private val se
 
     /** Keeps the rows [onScreen] filled. */
     suspend fun follow(onScreen: Flow<RowsOnScreen>) = onScreen.distinctUntilChanged().collectLatest { shown ->
+        settled.value = null
         readChannels(shown)
         delay(settleMs)
+        readGuide(shown)
+        settled.value = shown
+    }
+
+    private suspend fun readGuide(shown: RowsOnScreen) {
         val due = shown.reach(NEAR).map(::row).filter { it.readIn != shown.turn || it.window != shown.window }
         val channels = due.mapNotNull { it.channel }
-        if (channels.isEmpty()) return@collectLatest
+        if (channels.isEmpty()) return
         val guide = reads.guide(channels, shown.window)
-        val cells = withContext(Dispatchers.Default) { channels.associate { it.id to cellsOf(guide[it.id].orEmpty(), shown.window) } }
+        // A short guide on show goes on after the stored one, so the row is not blank until its provider was asked again.
+        val short = due.associate { it.id to it.short }
+        val cells = withContext(Dispatchers.Default) {
+            channels.associate { it.id to cellsOf(guide[it.id].orEmpty().goingOnWith(short[it.id].orEmpty()), shown.window) }
+        }
         for (row in due) {
-            row.take(cells[row.id] ?: continue, shown.turn, shown.window)
-            // A short guide it had is gone with this, and may be asked for again.
-            row.askedIn = shown.turn - 1
+            val read = cells[row.id] ?: continue
+            if (row.readIn != shown.turn) row.askedAt = 0
+            row.take(read, shown.turn, shown.window)
         }
     }
 
@@ -107,18 +126,29 @@ internal class TimetableLoader(private val reads: TimetableReads, private val se
     suspend fun followCards(onScreen: Flow<RowsOnScreen>) = onScreen.distinctUntilChanged().collectLatest(::readChannels)
 
     /**
-     * The focused row after its rest: when its stored guide has ended, the provider's short one. Once for each
-     * turn, and for no other row.
+     * The rows on screen whose stored guide has ended or never was: their providers' short ones, once the rows rest.
+     * One request at a time and for no other row; what is not answered when the rows move is given up. A row that
+     * was asked is left alone for as long as the answer is kept.
      */
-    suspend fun fillFocused(id: Long, window: TimeWindow, nowMs: Long) {
-        val row = peek(id) ?: return
+    suspend fun followShort(nowMs: () -> Long): Unit = settled.collectLatest { shown ->
+        if (shown == null) return@collectLatest
+        delay(restMs)
+        for (id in shown.reach(0)) fillShort(row(id), shown, nowMs())
+    }
+
+    private suspend fun fillShort(row: TimetableRow, shown: RowsOnScreen, nowMs: Long) {
         val channel = row.channel ?: return
         val cells = row.cells ?: return
-        val now = turn
-        if (row.askedIn == now || (cells.lastOrNull { it.programme != null }?.to ?: 0L) > nowMs) return
-        row.askedIn = now
-        val found = reads.withShortGuide(channel, window)
-        if (found.isNotEmpty() && turn == now) row.take(withContext(Dispatchers.Default) { cellsOf(found, window) }, now, window)
+        if (nowMs - row.askedAt < SHORT_GUIDE_KEPT_MS) return
+        val goesOn = (cells.lastOrNull { it.programme != null }?.to ?: 0L) > nowMs
+        // One from before is asked for again: the channel's guide or its clock may have been changed since.
+        if (goesOn && (row.short.isEmpty() || row.askedAt != 0L)) return
+        val found = reads.withShortGuide(channel, shown.window)
+        val read = withContext(Dispatchers.Default) { cellsOf(found, shown.window) }
+        // Only now it counts as asked: a row given up on the way is asked again when it is back.
+        row.short = found
+        row.askedAt = nowMs
+        row.take(read, shown.turn, shown.window)
     }
 
     private suspend fun readChannels(shown: RowsOnScreen) {
@@ -140,8 +170,17 @@ internal class TimetableLoader(private val reads: TimetableReads, private val se
     private fun cellsOf(programmes: List<EpgProgrammeEntity>, window: TimeWindow) =
         timetableCells(programmes.filter(GuidePlausibility::believable), window)
 
+    private fun List<EpgProgrammeEntity>.goingOnWith(short: List<EpgProgrammeEntity>): List<EpgProgrammeEntity> {
+        if (short.isEmpty()) return this
+        val end = filter(GuidePlausibility::believable).maxOfOrNull { it.stopMs } ?: 0L
+        return this + short.filter { it.startMs >= end }
+    }
+
     private companion object {
         const val SETTLE_MS = 150L
+
+        /** How long the rows rest before a provider is asked. */
+        const val REST_MS = 500L
         const val NEAR = 4
         const val AHEAD = 20
 

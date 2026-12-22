@@ -72,6 +72,9 @@ internal class TimetableFocus(private val vm: TimetableViewModel, private val sc
     var stop by mutableStateOf<TimetableStop?>(null)
         private set
 
+    /** The card "without a guide" focus is on or was last; null on a row. */
+    fun focusedCard(): Int? = stop?.let { (place as? TimetablePlace.Card)?.index }
+
     /** Focus should come here as soon as the list is read; null when nothing waits. */
     var entering by mutableStateOf<LiveEntry?>(null)
 

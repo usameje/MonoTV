@@ -6,6 +6,7 @@ import kotlinx.coroutines.withContext
 import tv.own.owntv.core.CorePerf
 import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.database.dao.EpgDao
+import tv.own.owntv.core.database.dao.LiveRow
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
@@ -38,7 +39,7 @@ private const val NEXT_PROGRAMME_GAP_CAP_MS = 3L * 60 * 60 * 1000
  * How long a resolved now/next stays usable. Long enough that scrolling back to a channel costs
  * nothing, short enough that a programme changing over is noticed.
  */
-private const val CACHE_TTL_MS = 5 * 60_000L
+private const val CACHE_TTL_MS = SHORT_GUIDE_KEPT_MS
 
 /**
  * Whether a now/next cached at [cachedAt] may still be shown at [now]: younger than [CACHE_TTL_MS],
@@ -81,10 +82,18 @@ class LiveEpgReader(
      *  undefined, up to a corrupt table or an infinite loop inside `get`. */
     private val cache = java.util.concurrent.ConcurrentHashMap<Long, CachedEpg>()
 
-    private data class CachedRows(val at: Long, val rows: List<EpgProgrammeEntity>)
+    /** Provider-fetched guide rows per channel, so a row and the list share one request. */
+    private val shortGuides = ShortGuides()
 
-    /** Provider-fetched guide rows per channel, so the grid and the preview share one request. */
-    private val providerRows = java.util.concurrent.ConcurrentHashMap<Long, CachedRows>()
+    /**
+     * Whether a channel's provider can fill its row: it has a short guide, and did not just answer with nothing.
+     * Asks no provider; the playlists are read once for all channels.
+     */
+    suspend fun shortGuideMayFill(): (LiveRow) -> Boolean {
+        val types = withContext(Dispatchers.IO) { sourceDao.getAllOnce().associate { it.id to it.type } }
+        val now = System.currentTimeMillis()
+        return { row -> hasShortGuide(types[row.sourceId], row.remoteId) && !shortGuides.saidNothing(row.id, now) }
+    }
 
     /** Drop every cached now/next — the global guide offset moved, so all of them are stale. */
     fun clearCache() {
@@ -131,7 +140,8 @@ class LiveEpgReader(
             }
 
             // 2) Provider short-EPG API fallback (Xtream get_short_epg / Stalker get_short_epg).
-            val entries = providerEntries(ch, shift) ?: return@withContext null
+            val asked = providerEntries(ch, shift) ?: return@withContext null
+            val entries = asked.entries.orEmpty()
             // A gap in the provider's own guide data around "now" (nothing covers this instant) must leave
             // current null — picking the next entry that simply hasn't ended yet would mislabel an upcoming
             // programme as live. "Next"/"Later" are computed independently below, so a genuine
@@ -157,26 +167,31 @@ class LiveEpgReader(
      * id, no source, or a source type with no short-EPG endpoint. Callers use that to tell "the
      * provider says nothing is on" from "there was nobody to ask".
      *
+     * A failed request has no [ProviderAnswer.entries]: it says nothing about the channel's guide.
+     *
      * **It is only ever a few hours.** `get_short_epg` returns about eight entries, so this fills now
      * and the rest of the evening, never a whole scrollable day.
      */
-    private suspend fun providerEntries(ch: ChannelEntity, shift: Int): List<XtEpgEntry>? {
+    private suspend fun providerEntries(ch: ChannelEntity, shift: Int): ProviderAnswer? {
         val streamId = ch.remoteId ?: return null
         val source = sourceDao.getById(ch.sourceId) ?: return null
         val raw = when (source.type) {
-            SourceType.XTREAM -> runCatching { xtreamClient.getShortEpg(source, streamId, limit = SHORT_EPG_LIMIT) }
-                .getOrNull().orEmpty()
-            SourceType.STALKER -> runCatching {
+            SourceType.XTREAM -> askedOrNull { xtreamClient.getShortEpg(source, streamId, limit = SHORT_EPG_LIMIT) }
+            SourceType.STALKER -> askedOrNull {
                 streamUrlResolver.shortEpg(source, streamId)
                     .map { XtEpgEntry(title = it.title, description = it.description, startMs = it.startMs, stopMs = it.stopMs) }
-            }.getOrNull().orEmpty()
+            }
             else -> return null
         }
         // The provider's own guide needs the same shift as the stored one — same channel, same clock.
-        return if (shift == 0) raw else raw.map {
-            it.copy(startMs = it.startMs + shift * 60_000L, stopMs = it.stopMs + shift * 60_000L)
-        }
+        return ProviderAnswer(
+            if (shift == 0) raw else raw?.map {
+                it.copy(startMs = it.startMs + shift * 60_000L, stopMs = it.stopMs + shift * 60_000L)
+            },
+        )
     }
+
+    private class ProviderAnswer(val entries: List<XtEpgEntry>?)
 
     /**
      * The provider's guide for [channel] as guide rows, ready to draw — the grid's half of the same
@@ -200,11 +215,12 @@ class LiveEpgReader(
         globalShiftMinutes: Int,
     ): List<EpgProgrammeEntity> = withContext(Dispatchers.IO) {
         val now = System.currentTimeMillis()
-        providerRows[channel.id]?.takeIf { now - it.at < CACHE_TTL_MS }?.let { return@withContext it.rows }
+        shortGuides.fresh(channel.id, now)?.let { return@withContext it }
         val shift = EpgShift.minutesFor(cust, channel, globalShiftMinutes)
         val key = (cust.epgMatchResolver.epgIdFor(channel) ?: channel.epgChannelId)
             ?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: channel.streamUrl
-        val rows = providerEntries(channel, shift).orEmpty().map {
+        val asked = providerEntries(channel, shift)
+        val rows = asked?.entries.orEmpty().map {
             EpgProgrammeEntity(
                 id = -it.startMs,
                 sourceId = channel.sourceId,
@@ -215,7 +231,7 @@ class LiveEpgReader(
                 description = it.description,
             )
         }.sortedBy { it.startMs }
-        providerRows[channel.id] = CachedRows(now, rows)
+        shortGuides.keep(channel.id, if (asked != null && asked.entries == null) null else rows, now)
         rows
     }
 
@@ -336,9 +352,8 @@ class LiveEpgReader(
     private fun cachedNow(channelId: Long, now: Long): XtEpgEntry? {
         cache[channelId]?.takeIf { cachedNowNextUsable(it.at, it.data, now) }?.data?.now
             ?.takeIf { it.title.isNotBlank() }?.let { return it.copy(description = null) }
-        return providerRows[channelId]
-            ?.takeIf { now - it.at < CACHE_TTL_MS }
-            ?.rows?.firstOrNull { it.startMs <= now && it.stopMs > now }
+        return shortGuides.fresh(channelId, now)
+            ?.firstOrNull { it.startMs <= now && it.stopMs > now }
             ?.takeIf { it.title.isNotBlank() }
             ?.let { XtEpgEntry(it.title, null, it.startMs, it.stopMs) }
     }

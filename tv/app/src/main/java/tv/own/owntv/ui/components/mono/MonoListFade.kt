@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 /** How tall a list's soft edge is. */
@@ -110,9 +111,44 @@ internal fun Modifier.softListFoot(state: LazyListState, color: Color, whole: ()
     }
 }
 
+/**
+ * Both ends of a row of cards that runs on to the side, in either reading direction. [focused] is the card with
+ * the focus, and stays out of the fade with the room it grows into.
+ */
+internal fun Modifier.softRowEdges(state: LazyListState, color: Color, focused: () -> Int?): Modifier = drawWithCache {
+    val fade = SoftEdge(color)
+    onDrawWithContent {
+        drawContent()
+        val info = state.layoutInfo
+        val at = focused()
+        val card = info.visibleItemsInfo.firstOrNull { it.index == at }
+        val from = card?.let { (it.offset - info.viewportStartOffset).toFloat() }
+        val room = FOCUS_ROOM.toPx()
+        val scrolled = if (state.firstVisibleItemIndex > 0) Float.MAX_VALUE else state.firstVisibleItemScrollOffset.toFloat()
+        fade.drawSide(this, topFade(clear = 0f, LIST_FADE.toPx(), scrolled, FADE_IN.toPx(), from?.minus(room)))
+        val left = info.visibleItemsInfo.lastOrNull()?.let { last ->
+            if (last.index < info.totalItemsCount - 1) Float.MAX_VALUE
+            else (last.offset + last.size + info.afterContentPadding - info.viewportEndOffset).toFloat()
+        } ?: 0f
+        fade.drawSide(this, bottomFade(size.width, LIST_FADE.toPx(), left, FADE_IN.toPx(), from?.let { it + card.size + room }))
+    }
+}
+
 /** The gradient, made once and stretched to where it is wanted. */
 private class SoftEdge(private val color: Color) {
     private val down = Brush.verticalGradient(listOf(color, color.copy(alpha = 0f)), startY = 0f, endY = 1f)
+    private val along = Brush.horizontalGradient(listOf(color, color.copy(alpha = 0f)), startX = 0f, endX = 1f)
+
+    /** The same on a row: [fade] is measured from the row's start, which is its right in a right-to-left layout. */
+    fun drawSide(scope: DrawScope, fade: EdgeFade) = with(scope) {
+        val width = fade.end - fade.edge
+        if (fade.alpha <= 0f || width == 0f) return@with
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        withTransform({
+            translate(left = if (rtl) size.width - fade.edge else fade.edge)
+            scale(if (rtl) -width else width, 1f, Offset.Zero)
+        }) { drawRect(along, size = Size(1f, size.height), alpha = fade.alpha) }
+    }
 
     fun draw(scope: DrawScope, fade: EdgeFade) = with(scope) {
         if (fade.alpha <= 0f) return@with

@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.launch
 import tv.own.owntv.core.categorylock.onProfileSwitch
 import tv.own.owntv.core.database.dao.LiveRowDao
 import tv.own.owntv.core.database.entity.ChannelEntity
@@ -27,8 +28,9 @@ import tv.own.owntv.core.live.LiveListAsk
 import tv.own.owntv.core.live.renamed
 import tv.own.owntv.core.live.rows
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.core.sync.AutoRefresh
 
-/** The timetable's list: the channels of [ask] by whether they have a guide. */
+/** The timetable's list: the channels of [ask] by whether they have a guide or can still get one. */
 @Immutable
 internal data class TimetableList(
     val ask: LiveListAsk,
@@ -53,6 +55,7 @@ internal class TimetableViewModel(
     private val guide: GuideReader,
     private val channels: LiveRowDao,
     private val settings: SettingsRepository,
+    private val autoRefresh: AutoRefresh,
 ) : ViewModel() {
     val time = TimetableTime(System.currentTimeMillis())
 
@@ -63,7 +66,7 @@ internal class TimetableViewModel(
     /** The row the view began with when the page was left. */
     var firstRow = 0
 
-    /** The list is opened again: who has a guide is asked anew. */
+    /** The list is opened again: who has a guide is looked up anew. */
     private var opened = true
 
     /** What names and guides are read with. */
@@ -80,7 +83,7 @@ internal class TimetableViewModel(
             with?.let { (ask, shift) -> guide.slice(channels, ask.cust, shift, window.from, window.to) }.orEmpty()
 
         override suspend fun withShortGuide(channel: ChannelEntity, window: TimeWindow) =
-            with?.let { (ask, shift) -> guide.row(channel, ask.cust, shift, window.from, window.to) }.orEmpty()
+            with?.let { (ask, shift) -> guide.row(channel, ask.cust, shift, window.from, window.to, believableOnly = true) }.orEmpty()
     })
 
     /** The page or the view was opened, not only come back to. */
@@ -91,6 +94,7 @@ internal class TimetableViewModel(
 
     /** Reads the list [asks] names, again when it changes and when a new guide ([revision]) has arrived. */
     suspend fun follow(asks: Flow<LiveListAsk?>, revision: StateFlow<Int>) {
+        viewModelScope.launch { autoRefresh.guideOpened() }
         combine(asks, settings.epgOffsetMinutes.distinctUntilChanged(), ::Pair).collectLatest { (ask, shift) ->
             if (ask == null || list?.isOf(ask) == false) list = null
             if (ask == null) return@collectLatest
@@ -98,7 +102,10 @@ internal class TimetableViewModel(
             with = ask to shift
             combine(channels.rows(ask), newGuides(revision), ::Pair).collectLatest { (rows, _) ->
                 val window = TimeWindow.around(System.currentTimeMillis())
-                val split = grouping.split(ask, rows, shift, window.from, window.to)
+                // A list on show that had no guide at all changes only for one that is really there.
+                val waiting = !opened && list?.groups?.withGuide?.isEmpty() == true
+                val mayFill = if (waiting) { _ -> false } else guide.shortGuideMayFill()
+                val split = grouping.split(ask, rows, shift, window.from, window.to, mayFill)
                 val before = list?.takeIf { !opened && it.sameGuides(ask, shift) && it.groups.withGuide.isNotEmpty() }
                 val groups = if (before == null) split else split.keeping(before.groups)
                 val anyGuide = groups.withGuide.isNotEmpty() || channels.anyGuide()
