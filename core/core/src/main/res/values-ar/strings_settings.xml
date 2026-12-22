@@ -1745,8 +1745,8 @@
     <string name="settings_subtitle_delete_help">الحذف يحرر المساحة؛ ويمكنك تنزيله مجددًا من المشغّل.</string>
     <plurals name="settings_home_row_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> صف</item>
-        <item quantity="one">صف واحد (<xliff:g id="count">%1$d</xliff:g>)</item>
-        <item quantity="two">صفان (<xliff:g id="count">%1$d</xliff:g>)</item>
+        <item quantity="one">صف واحد</item>
+        <item quantity="two">صفان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> صفوف</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> صفًا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> صف</item>
@@ -1761,8 +1761,8 @@
     </plurals>
     <plurals name="settings_subtitle_file_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> ملف</item>
-        <item quantity="one">ملف واحد (<xliff:g id="count">%1$d</xliff:g>)</item>
-        <item quantity="two">ملفان (<xliff:g id="count">%1$d</xliff:g>)</item>
+        <item quantity="one">ملف واحد</item>
+        <item quantity="two">ملفان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> ملفات</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> ملفًا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ملف</item>

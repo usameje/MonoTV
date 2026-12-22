@@ -77,6 +77,7 @@ internal class MonoVodHubViewModel(
     private val customize: CustomizationStore,
     private val metadata: MetadataRepository,
     database: OwnTVDatabase,
+    val seasonCounts: StoredSeasonCounts,
 ) : ViewModel() {
 
     private val ratingDao = database.effectiveRatingDao()

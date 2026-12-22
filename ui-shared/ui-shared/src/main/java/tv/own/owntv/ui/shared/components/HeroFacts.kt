@@ -109,14 +109,14 @@ fun HeroFacts(
         }
         HeroFactsRow(ratingLineHeight(), Modifier.testTag("facts_line")) {
             items.forEachIndexed { position, item ->
-                val afterBadge = item is HeroFactsItem.Badge && items.getOrNull(position - 1) is HeroFactsItem.Badge
+                val afterBadge = item is HeroFactsItem.Badge && items.getOrNull(position - 1).let { it is HeroFactsItem.Badge || it is HeroFactsItem.Age }
                 val slot = FactsSlot(
                     item = position,
                     flexible = item is HeroFactsItem.Fact && item.flexible,
                     droppable = item is HeroFactsItem.Badge && item.droppable,
                     gap = if (position == 0) 0.dp else if (afterBadge) spacing.xs else spacing.sm,
                 )
-                // Badges follow each other as one group: a dot leads only the first.
+                // The age and the badges are one group, a gap apart: a dot leads only the first of them.
                 if (position > 0 && !afterBadge) {
                     val dot = FactsSlot(position, droppable = slot.droppable, gap = spacing.sm)
                     MonoText("·", Modifier.factsSlot(dot), style = style, color = ink, maxLines = 1)

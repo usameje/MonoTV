@@ -1,5 +1,7 @@
 package tv.own.owntv.features.details.series
 
+import tv.own.owntv.features.vod.mono.seasonCountLabel
+import tv.own.owntv.features.vod.mono.currentMetadataLanguage
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -7,7 +9,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
@@ -51,7 +52,7 @@ internal data class SeriesDetailsUi(
     val genres: List<String>,
     val rating: Double?,
     val ratingSource: RatingSource,
-    /** "3 seasons": the ones the provider has, or TMDB's count while they load. */
+    /** "3 seasons": the ones the provider has, as every header shows them; null until they are stored. */
     val seasonsLabel: String?,
     val facts: DetailsFacts,
     val cast: List<CastMember>,
@@ -153,11 +154,11 @@ internal fun rememberSeriesDetailsUi(series: SeriesEntity, episodes: SeriesEpiso
         resolveDetailsTitle(meta?.title, TitleNormalizer.cleanTitle(series.canonicalTitle, series.name), series.name, mode.tmdbWins)
     }
     val cast = remember(meta?.castJson) { MetadataCast.parse(meta?.castJson).distinctBy { it.name } }
-    val facts = remember(series, meta, mode, title, cast, sourceNames, categoryName, qualityRank) {
-        DetailsFactsResolver.resolve(factsInput(series, meta, mode, title, cast, sourceNames[series.sourceId], categoryName, qualityRank))
+    val language = currentMetadataLanguage()
+    val facts = remember(series, meta, mode, language, title, cast, sourceNames, categoryName, qualityRank) {
+        DetailsFactsResolver.resolve(factsInput(series, meta, mode, title, cast, sourceNames[series.sourceId], categoryName, qualityRank, language))
     }
     val genres = remember(meta?.genresJson) { parseJsonStringList(meta?.genresJson) }
-    val seasonCount = episodes.seasons.count { it > 0 }.takeIf { it > 0 } ?: meta?.seasonCount?.takeIf { episodes.loading && it > 0 }
     val (rating, ratingSource) = resolveRatingForDisplay(mine?.localImdbRating, series.rating, meta?.rating, mode)
     return SeriesDetailsUi(
         title = title,
@@ -165,7 +166,7 @@ internal fun rememberSeriesDetailsUi(series: SeriesEntity, episodes: SeriesEpiso
         backdropUrl = MetadataImages.backdrop(meta?.backdropPath, size = "w1280") ?: series.backdropUrl?.takeIf { it.isNotBlank() },
         year = releaseYear(series, meta, mode)?.toString()?.westernDigits(),
         genres = genres, rating = rating, ratingSource = ratingSource,
-        seasonsLabel = seasonCount?.let { pluralStringResource(R.plurals.home_trending_seasons, it, it).westernDigits() },
+        seasonsLabel = seasonCountLabel(episodes.seasons.count { it > 0 }),
         facts = facts, cast = cast,
         trailerKey = if (mode.enrich) meta?.trailerKey?.takeIf { it.isNotBlank() } else null,
         metadataMode = mode, isFavorite = series.id in favoriteIds,
@@ -196,9 +197,11 @@ private fun factsInput(
     sourceName: String?,
     categoryName: String?,
     qualityRank: Int,
+    language: String,
 ) = DetailsFactsInput(
     rawName = series.name,
     tmdbWins = mode.tmdbWins,
+    language = language,
     providerPlot = series.plot,
     tmdbPlot = meta?.overview?.takeIf { mode.enrich },
     certification = meta?.certification?.takeIf { mode.enrich },

@@ -287,6 +287,10 @@ def _check_donottranslate_file(file_path: Path, tag: str) -> list[str]:
 
 # --- plural rules -------------------------------------------------------------
 
+# Quantities that stand for exactly one number in a locale (Arabic 0, 1 and 2). English `one` also covers
+# only 1, but the source keeps its placeholder; `few`, `many` and `other` always need theirs.
+_EXACT_QUANTITIES: dict[str, set[str]] = {"ar": {"zero", "one", "two"}}
+
 # CLDR plural rules per locale. "other" is mandatory for every <plurals>; the rest are the
 # quantities the locale's ICU rule actually selects. Updated to current CLDR: Czech includes
 # decimal `many`; French, Italian, Portuguese and Spanish select "one"/"many"/"other" (the
@@ -682,7 +686,10 @@ def main(report: str = "text") -> int:
                     else:
                         sp = _placeholders(psrc["plurals"].get("other", ""))
                     lp = _placeholders(ltext)
-                    if sorted(sp) != sorted(lp):
+                    # A quantity that names exactly one number may say it in words ("موسمان"), without the
+                    # count: the source's only placeholder is then left out on purpose.
+                    spelled_out = q in _EXACT_QUANTITIES.get(tag, set()) and len(sp) == 1 and not lp
+                    if sorted(sp) != sorted(lp) and not spelled_out:
                         fails.append(f"{tag} plural {skey.rstrip('#[]')}/{q}: placeholder mismatch src {sp} vs loc {lp}")
                     # Translations must not introduce bare placeholders (translators must use
                     # positional so reordering is possible). Source already forbids them; a

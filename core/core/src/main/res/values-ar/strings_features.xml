@@ -58,17 +58,17 @@
     <string name="search_nothing_found_body">يبحث البحث في أسماء القنوات والأفلام والمسلسلات في قوائم التشغيل المعروضة. لا يتم البحث في الفئات المخفية. يتم العثور على البرامج التلفزيونية بعناوينها في الدليل الذي تم تنزيله.</string>
     <string name="search_query_quoted">«<xliff:g id="query">%1$s</xliff:g>»</string>
     <plurals name="search_result_count">
-        <item quantity="zero">لا نتائج (<xliff:g id="count">%1$d</xliff:g>)</item>
-        <item quantity="one">نتيجة واحدة (<xliff:g id="count">%1$d</xliff:g>)</item>
-        <item quantity="two">نتيجتان (<xliff:g id="count">%1$d</xliff:g>)</item>
+        <item quantity="zero">لا نتائج</item>
+        <item quantity="one">نتيجة واحدة</item>
+        <item quantity="two">نتيجتان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> نتائج</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> نتيجة</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> نتيجة</item>
     </plurals>
     <plurals name="search_all_channels">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> قناة</item>
-        <item quantity="one">القناة الوحيدة (<xliff:g id="count">%1$d</xliff:g>)</item>
-        <item quantity="two">القناتان (<xliff:g id="count">%1$d</xliff:g>)</item>
+        <item quantity="one">القناة الوحيدة</item>
+        <item quantity="two">القناتان</item>
         <item quantity="few">كل القنوات الـ <xliff:g id="count">%1$d</xliff:g></item>
         <item quantity="many">كل القنوات الـ <xliff:g id="count">%1$d</xliff:g></item>
         <item quantity="other">كل القنوات الـ <xliff:g id="count">%1$d</xliff:g></item>
@@ -183,24 +183,24 @@
     <string name="settings_trending_status_waiting">أكمل مزامنة المزوّد لإنشاء «الرائج الآن».</string>
     <plurals name="settings_trending_status_below_threshold">
         <item quantity="zero">ميزة «الرائج الآن» مخفية لأنه لم يتطابق سوى <xliff:g id="count">%1$d</xliff:g> من عناوين المزوّد. يلزم 4 عناوين على الأقل.</item>
-        <item quantity="one">ميزة «الرائج الآن» مخفية لأنه لم يتطابق سوى عنوان واحد لدى المزوّد (<xliff:g id="count">%1$d</xliff:g>). يلزم 4 عناوين على الأقل.</item>
-        <item quantity="two">ميزة «الرائج الآن» مخفية لأنه لم يتطابق سوى عنوانين لدى المزوّد (<xliff:g id="count">%1$d</xliff:g>). يلزم 4 عناوين على الأقل.</item>
+        <item quantity="one">ميزة «الرائج الآن» مخفية لأنه لم يتطابق سوى عنوان واحد لدى المزوّد. يلزم 4 عناوين على الأقل.</item>
+        <item quantity="two">ميزة «الرائج الآن» مخفية لأنه لم يتطابق سوى عنوانين لدى المزوّد. يلزم 4 عناوين على الأقل.</item>
         <item quantity="few">ميزة «الرائج الآن» مخفية لأنه لم يتطابق سوى <xliff:g id="count">%1$d</xliff:g> عناوين لدى المزوّد. يلزم 4 عناوين على الأقل.</item>
         <item quantity="many">ميزة «الرائج الآن» مخفية لأنه لم يتطابق سوى <xliff:g id="count">%1$d</xliff:g> عنوانًا لدى المزوّد. يلزم 4 عناوين على الأقل.</item>
         <item quantity="other">ميزة «الرائج الآن» مخفية لأنه لم يتطابق سوى <xliff:g id="count">%1$d</xliff:g> عنوان لدى المزوّد. يلزم 4 عناوين على الأقل.</item>
     </plurals>
     <plurals name="settings_trending_status_showing">
         <item quantity="zero">تعرض ميزة «الرائج الآن» <xliff:g id="count">%1$d</xliff:g> من العناوين المتطابقة.</item>
-        <item quantity="one">تعرض ميزة «الرائج الآن» عنوانًا واحدًا متطابقًا (<xliff:g id="count">%1$d</xliff:g>).</item>
-        <item quantity="two">تعرض ميزة «الرائج الآن» عنوانين متطابقين (<xliff:g id="count">%1$d</xliff:g>).</item>
+        <item quantity="one">تعرض ميزة «الرائج الآن» عنوانًا واحدًا متطابقًا.</item>
+        <item quantity="two">تعرض ميزة «الرائج الآن» عنوانين متطابقين.</item>
         <item quantity="few">تعرض ميزة «الرائج الآن» <xliff:g id="count">%1$d</xliff:g> عناوين متطابقة.</item>
         <item quantity="many">تعرض ميزة «الرائج الآن» <xliff:g id="count">%1$d</xliff:g> عنوانًا متطابقًا.</item>
         <item quantity="other">تعرض ميزة «الرائج الآن» <xliff:g id="count">%1$d</xliff:g> عنوان متطابق.</item>
     </plurals>
     <plurals name="settings_trending_status_showing_refresh_failed">
         <item quantity="zero">تعرض ميزة «الرائج الآن» <xliff:g id="count">%1$d</xliff:g> من العناوين من آخر تحديث ناجح.</item>
-        <item quantity="one">تعرض ميزة «الرائج الآن» عنوانًا واحدًا من آخر تحديث ناجح (<xliff:g id="count">%1$d</xliff:g>).</item>
-        <item quantity="two">تعرض ميزة «الرائج الآن» عنوانين من آخر تحديث ناجح (<xliff:g id="count">%1$d</xliff:g>).</item>
+        <item quantity="one">تعرض ميزة «الرائج الآن» عنوانًا واحدًا من آخر تحديث ناجح.</item>
+        <item quantity="two">تعرض ميزة «الرائج الآن» عنوانين من آخر تحديث ناجح.</item>
         <item quantity="few">تعرض ميزة «الرائج الآن» <xliff:g id="count">%1$d</xliff:g> عناوين من آخر تحديث ناجح.</item>
         <item quantity="many">تعرض ميزة «الرائج الآن» <xliff:g id="count">%1$d</xliff:g> عنوانًا من آخر تحديث ناجح.</item>
         <item quantity="other">تعرض ميزة «الرائج الآن» <xliff:g id="count">%1$d</xliff:g> عنوان من آخر تحديث ناجح.</item>
@@ -216,8 +216,8 @@
     <string name="home_trending_reason_other">تم اختيار أقرب إصدار قابل للتشغيل لدى المزوّد بعد تعذّر توفر الإدخالات باللغة المفضلة والإنجليزية.</string>
     <plurals name="home_trending_seasons">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> من المواسم</item>
-        <item quantity="one">موسم واحد (<xliff:g id="count">%1$d</xliff:g>)</item>
-        <item quantity="two">موسمان (<xliff:g id="count">%1$d</xliff:g>)</item>
+        <item quantity="one">موسم واحد</item>
+        <item quantity="two">موسمان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> مواسم</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> موسمًا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> موسم</item>

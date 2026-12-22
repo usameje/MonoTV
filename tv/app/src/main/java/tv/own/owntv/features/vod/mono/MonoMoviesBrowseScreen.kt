@@ -1,5 +1,6 @@
 package tv.own.owntv.features.vod.mono
 
+import tv.own.owntv.ui.shared.details.pickOverview
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -114,6 +115,8 @@ private class MovieBrowseModel(
     override val facts = hub.movieFacts.facts
     override fun requestFacts(item: MovieEntity) = hub.movieFacts.request(item)
     override fun focusFacts(item: MovieEntity) = hub.movieFacts.requestFocused(item)
+    override val seasonCounts = kotlinx.coroutines.flow.MutableStateFlow(emptyMap<Long, Int>())
+    override fun requestSeasonCounts(ids: List<Long>) = Unit
     override fun claimHoldHint() = hub.claimHoldHint()
     override fun providerBackdrop(item: MovieEntity) = item.backdropUrl
     override fun requestCategoryPreview(categoryId: Long) = hub.requestMovieCategoryPreview(categoryId)
@@ -139,16 +142,16 @@ private class MovieBrowseModel(
     override fun cancelCategoryMove() = vm.cancelCategoryMove()
 
     @Composable
-    override fun heroInfo(item: MovieEntity, posterUrl: String?, mode: MetadataMode): MonoVodHeroInfo {
+    override fun heroInfo(item: MovieEntity, posterUrl: String?, texts: MonoHeaderTexts): MonoVodHeroInfo {
         val meta by vm.selectedMovieMeta.collectAsStateWithLifecycle()
         val facts by hub.movieFacts.facts.collectAsStateWithLifecycle()
-        return buildMovieHeroInfo(item, meta?.takeIf { it.movieId == item.id }, facts[item.id], posterUrl, mode)
+        return buildMovieHeroInfo(item, meta?.takeIf { it.movieId == item.id }, facts[item.id], posterUrl, texts.mode, texts.language)
     }
 
     @Composable
-    override fun hubContent(item: MovieEntity, art: CachedArtwork?, facts: MetadataCacheEntity?, mode: MetadataMode) =
+    override fun hubContent(item: MovieEntity, art: CachedArtwork?, facts: MetadataCacheEntity?, texts: MonoHeaderTexts) =
         movieHubHeroContent(
-            item, art, facts, mode, movieLength(item, facts), stringResource(R.string.details_list_separator),
+            item, art, facts, texts.mode, texts.language, movieLength(item, facts), stringResource(R.string.details_list_separator),
             qualityRank = rememberMovieQualityRank(item),
         )
 
@@ -164,6 +167,7 @@ internal fun buildMovieHeroInfo(
     facts: MetadataCacheEntity?,
     posterUrl: String?,
     metadataMode: tv.own.owntv.core.metadata.MetadataMode,
+    language: String,
 ): MonoVodHeroInfo {
     val cache = facts ?: meta?.cache
     val tmdbWins = metadataMode == tv.own.owntv.core.metadata.MetadataMode.TMDB_ONLY
@@ -195,7 +199,7 @@ internal fun buildMovieHeroInfo(
         ratingSource = ratingSource,
         details = monoHeroFacts(genres, duration, year, stringResource(R.string.details_list_separator)),
         ageRating = cache?.certification,
-        overview = if (tmdbWins) cache?.overview ?: providerPlot else providerPlot ?: cache?.overview,
+        overview = pickOverview(providerPlot, cache?.overview?.takeIf { metadataMode.enrich }, language, tmdbWins),
         badges = monoHeroBadges(movie.name, cache?.certification, rememberMovieQualityRank(movie), movie.advertisedCapabilities, movie.subtitleLang),
         genresIndex = monoHeroGenresIndex(genres),
     )
@@ -215,6 +219,7 @@ internal fun movieHubHeroContent(
     art: CachedArtwork?,
     facts: MetadataCacheEntity?,
     mode: MetadataMode,
+    language: String,
     lengthLabel: String?,
     listSeparator: String,
     /** The badge's rank: the stored real size over the title's ([rememberMovieQualityRank]). */
@@ -227,7 +232,7 @@ internal fun movieHubHeroContent(
     return HeroContent(
         title = TitleNormalizer.cleanTitle(movie.canonicalTitle, movie.name).ifBlank { movie.name },
         backdrop = art?.heroBackdropUrl ?: art?.backdropUrl ?: movie.backdropUrl?.takeIf { it.isNotBlank() },
-        description = if (tmdbWins) facts?.overview ?: plot else plot ?: facts?.overview,
+        description = pickOverview(plot, facts?.overview?.takeIf { mode.enrich }, language, tmdbWins),
         rating = rating,
         ratingSource = ratingSource,
         details = monoHeroFacts(parseJsonArray(facts?.genresJson), lengthLabel, year?.toString(), listSeparator),

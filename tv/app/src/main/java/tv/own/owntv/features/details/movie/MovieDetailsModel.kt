@@ -1,5 +1,6 @@
 package tv.own.owntv.features.details.movie
 
+import tv.own.owntv.features.vod.mono.currentMetadataLanguage
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -105,9 +106,10 @@ internal fun rememberMovieDetailsUi(movie: MovieEntity, vm: MovieViewModel, remo
     val subtitles = remember(loadedSubs, removedSubs) { loadedSubs.filterNot { it.cacheId in removedSubs } }
     // The real size once it is stored (playback or get_vod_info): the badge changes in place, nothing moves.
     val qualityRank = tv.own.owntv.features.vod.mono.rememberMovieQualityRank(movie)
-    val facts = remember(movie, meta, metadataMode, sources.title, subtitles, sourceNames, categoryName, qualityRank) {
+    val language = currentMetadataLanguage()
+    val facts = remember(movie, meta, metadataMode, language, sources.title, subtitles, sourceNames, categoryName, qualityRank) {
         DetailsFactsResolver.resolve(
-            factsInput(movie, meta, metadataMode, sources, subtitles, sourceNames[movie.sourceId], categoryName, qualityRank),
+            factsInput(movie, meta, metadataMode, sources, subtitles, sourceNames[movie.sourceId], categoryName, qualityRank, language),
         )
     }
     val similarReader = koinInject<SimilarMoviesReader>()
@@ -140,9 +142,11 @@ private fun factsInput(
     sourceName: String?,
     categoryName: String?,
     qualityRank: Int,
+    language: String,
 ) = DetailsFactsInput(
     rawName = movie.name,
     tmdbWins = mode.tmdbWins,
+    language = language,
     providerPlot = movie.plot,
     tmdbPlot = meta?.overview?.takeIf { mode.enrich },
     providerRuntimeSecs = movie.durationSecs,

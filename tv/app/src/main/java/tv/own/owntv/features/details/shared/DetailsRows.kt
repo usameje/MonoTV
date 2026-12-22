@@ -1,5 +1,11 @@
 package tv.own.owntv.features.details.shared
 
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
@@ -57,7 +63,7 @@ import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.details.actorInitials
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Dp
 
@@ -96,25 +102,48 @@ internal fun detailsFocusContent(
 
 /**
  * The rows layer: the compact [header], fixed at the top, and the page's [rows] under it, which scroll.
+ * The row that takes focus moves right below the header, with the row above it fully gone, on the way down
+ * and back up; the list never scrolls by itself, so a row is never left half under the header.
  * "Collection" (Task 25) and "More versions" (24g) take their place here once they have data; until then
  * they are never drawn.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun DetailsRowsLayer(
     listState: LazyListState,
+    rows: List<DetailsRow>,
     modifier: Modifier = Modifier,
     header: @Composable () -> Unit,
-    rows: LazyListScope.() -> Unit,
+    content: @Composable (DetailsRow) -> Unit,
 ) {
+    var focused by remember { mutableStateOf<DetailsRow?>(null) }
+    LaunchedEffect(focused, rows) {
+        val at = rows.indexOf(focused)
+        if (at >= 0) listState.animateScrollToItem(at)
+    }
     Column(modifier.fillMaxSize()) {
         header()
-        LazyColumn(
-            state = listState,
-            contentPadding = PaddingValues(bottom = MonoThemeTokens.spacing.xxl),
-            modifier = Modifier.fillMaxWidth().weight(1f),
-            content = rows,
-        )
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+            CompositionLocalProvider(LocalBringIntoViewSpec provides RowsScrollThemselves) {
+                LazyColumn(
+                    state = listState,
+                    // Room for the last row to reach the header too.
+                    contentPadding = PaddingValues(bottom = maxHeight),
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    items(rows, key = { it }, contentType = { it }) { row ->
+                        Box(Modifier.onFocusChanged { if (it.hasFocus) focused = row }) { content(row) }
+                    }
+                }
+            }
+        }
     }
+}
+
+/** No scroll of the list when a card in it takes focus: [DetailsRowsLayer] places the whole row instead. */
+@OptIn(ExperimentalFoundationApi::class)
+private object RowsScrollThemselves : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = 0f
 }
 
 /** The first row under the hero: takes focus from it, and Up goes back to it. */

@@ -244,16 +244,16 @@
     <string name="content_epg_no_match">لم يتم العثور على مطابقة في دليل البرامج الإلكتروني لـ «<xliff:g id="channel">%1$s</xliff:g>» — جرّب الاختيار يدويًا.</string>
     <plurals name="content_epg_auto_matched_applied">
         <item quantity="zero">تمت المطابقة التلقائية لـ <xliff:g id="applied">%1$d</xliff:g> قناة.</item>
-        <item quantity="one">تمت المطابقة التلقائية لقناة واحدة (<xliff:g id="applied">%1$d</xliff:g>).</item>
-        <item quantity="two">تمت المطابقة التلقائية لقناتين (<xliff:g id="applied">%1$d</xliff:g>).</item>
+        <item quantity="one">تمت المطابقة التلقائية لقناة واحدة.</item>
+        <item quantity="two">تمت المطابقة التلقائية لقناتين.</item>
         <item quantity="few">تمت المطابقة التلقائية لـ <xliff:g id="applied">%1$d</xliff:g> قنوات.</item>
         <item quantity="many">تمت المطابقة التلقائية لـ <xliff:g id="applied">%1$d</xliff:g> قناة.</item>
         <item quantity="other">تمت المطابقة التلقائية لـ <xliff:g id="applied">%1$d</xliff:g> قناة.</item>
     </plurals>
     <plurals name="content_epg_auto_matched_review">
         <item quantity="zero">تحتاج <xliff:g id="review">%1$d</xliff:g> قناة إلى المراجعة.</item>
-        <item quantity="one">تحتاج قناة واحدة (<xliff:g id="review">%1$d</xliff:g>) إلى المراجعة.</item>
-        <item quantity="two">تحتاج قناتان (<xliff:g id="review">%1$d</xliff:g>) إلى المراجعة.</item>
+        <item quantity="one">تحتاج قناة واحدة إلى المراجعة.</item>
+        <item quantity="two">تحتاج قناتان إلى المراجعة.</item>
         <item quantity="few">تحتاج <xliff:g id="review">%1$d</xliff:g> قنوات إلى المراجعة.</item>
         <item quantity="many">تحتاج <xliff:g id="review">%1$d</xliff:g> قناة إلى المراجعة.</item>
         <item quantity="other">تحتاج <xliff:g id="review">%1$d</xliff:g> قناة إلى المراجعة.</item>
@@ -261,8 +261,8 @@
     <string name="content_epg_auto_matched"><xliff:g id="applied">%1$s</xliff:g> <xliff:g id="review">%2$s</xliff:g></string>
     <plurals name="content_epg_auto_matched_no_review">
         <item quantity="zero">تمت المطابقة التلقائية لـ <xliff:g id="applied">%1$d</xliff:g> قناة.</item>
-        <item quantity="one">تمت المطابقة التلقائية لقناة واحدة (<xliff:g id="applied">%1$d</xliff:g>).</item>
-        <item quantity="two">تمت المطابقة التلقائية لقناتين (<xliff:g id="applied">%1$d</xliff:g>).</item>
+        <item quantity="one">تمت المطابقة التلقائية لقناة واحدة.</item>
+        <item quantity="two">تمت المطابقة التلقائية لقناتين.</item>
         <item quantity="few">تمت المطابقة التلقائية لـ <xliff:g id="applied">%1$d</xliff:g> قنوات.</item>
         <item quantity="many">تمت المطابقة التلقائية لـ <xliff:g id="applied">%1$d</xliff:g> قناة.</item>
         <item quantity="other">تمت المطابقة التلقائية لـ <xliff:g id="applied">%1$d</xliff:g> قناة.</item>

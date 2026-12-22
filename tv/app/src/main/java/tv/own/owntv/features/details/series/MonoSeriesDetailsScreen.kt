@@ -1,5 +1,7 @@
 package tv.own.owntv.features.details.series
 
+import org.koin.compose.koinInject
+import tv.own.owntv.features.vod.mono.StoredSeasonCounts
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -163,6 +165,9 @@ private fun SeriesDetailsLayers(
     // The hub's loader completes a focused related show's row (seasons, age rating) for its header.
     val relatedFresh by vm.relatedFacts.facts.collectAsStateWithLifecycle()
     val related = page.focusedRelated?.let { id -> ui.similar.firstOrNull { it.series.id == id } }
+    val seasonCounts = koinInject<StoredSeasonCounts>()
+    val storedSeasons by seasonCounts.counts.collectAsStateWithLifecycle()
+    LaunchedEffect(ui.similar) { seasonCounts.request(ui.similar.map { it.series.id }) }
     // Down lands on the season picker; with one season (no picker) on the next-up episode itself.
     val toRows = {
         strip.focused = null
@@ -201,7 +206,7 @@ private fun SeriesDetailsLayers(
         focusedBackdrop = related?.let { it.backdropUrl(ui.metadataMode, relatedFresh[it.series.id]) },
         hero = { DetailsHero(heroUi(ui, episodes), focus, heroActions, toRows, { top -> page.bandTopInRoot = top }, it) },
         rows = {
-            val info = related?.focusContent(ui.metadataMode, relatedFresh[related.series.id])
+            val info = related?.focusContent(ui.metadataMode, relatedFresh[related.series.id], storedSeasons[related.series.id])
             SeriesDetailsRows(series, ui, episodes, page, strip, rowActions, info, it)
         },
         more = { seriesMoreContent(ui) },

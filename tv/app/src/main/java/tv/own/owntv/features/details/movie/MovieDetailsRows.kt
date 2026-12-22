@@ -1,5 +1,6 @@
 package tv.own.owntv.features.details.movie
 
+import tv.own.owntv.features.vod.mono.currentMetadataLanguage
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -47,20 +48,22 @@ internal fun SimilarMovieItem.focusContent(mode: MetadataMode, fresh: MetadataCa
 @Composable
 private fun SimilarMovieItem.focusContentOf(mode: MetadataMode): HeroContent {
     val qualityRank = tv.own.owntv.features.vod.mono.rememberMovieQualityRank(movie)
-    val facts = remember(this, mode, qualityRank) { relatedFacts(this, mode, qualityRank) }
+    val language = currentMetadataLanguage()
+    val facts = remember(this, mode, language, qualityRank) { relatedFacts(this, mode, language, qualityRank) }
     val genres = remember(meta?.genresJson, mode) { if (mode.enrich) parseJsonStringList(meta?.genresJson) else emptyList() }
     val logo = MetadataImages.logo(meta?.logoPath).takeIf { mode.enrich }
     return detailsFocusContent(displayTitle, logo, rating, ratingSource, genres, year, facts.runtimeSecs?.let { vodRuntime(it) }, facts)
 }
 
 /** A related title's facts, merged the way the page merges its own. */
-private fun relatedFacts(item: SimilarMovieItem, mode: MetadataMode, qualityRank: Int): DetailsFacts {
+private fun relatedFacts(item: SimilarMovieItem, mode: MetadataMode, language: String, qualityRank: Int): DetailsFacts {
     val movie = item.movie
     val meta = item.meta?.takeIf { mode.enrich }
     return DetailsFactsResolver.resolve(
         DetailsFactsInput(
             rawName = movie.name,
             tmdbWins = mode.tmdbWins,
+            language = language,
             providerPlot = movie.plot,
             tmdbPlot = meta?.overview,
             providerRuntimeSecs = movie.durationSecs,
@@ -102,25 +105,21 @@ internal fun MovieDetailsRows(
         ui.similar.map { DetailsRelatedCard(it.movie.id, it.displayTitle, it.posterUrl, it.year, it.rating, it.ratingSource) }
     }
     fun item(id: Long) = ui.similar.firstOrNull { it.movie.id == id }
-    DetailsRowsLayer(page.rows, modifier, header = { DetailsCompactHeader(info) }) {
-        ui.rows().forEachIndexed { index, row ->
-            item(key = row, contentType = row) {
-                val first = if (index == 0) Modifier.detailsFirstRow(page.focus.firstRow, actions.onUpFromFirstRow) else Modifier
-                Box(first) {
-                    when (row) {
-                        DetailsRow.RELATED -> DetailsRelatedRow(
-                            related,
-                            onFocused = { actions.onRelatedFocused(item(it)) },
-                            onOpen = { id -> item(id)?.let(actions.onOpenRelated) },
-                            restoreId = page.pendingRelated,
-                            onRestored = { page.pendingRelated = null },
-                        )
-                        DetailsRow.CAST -> DetailsCastRow(ui.cast) { actions.onRelatedFocused(null) }
-                        DetailsRow.TRAILERS ->
-                            DetailsTrailersRow(ui.title, ui.backdropUrl, page.focus.rowTrailer, actions.onTrailer) { actions.onRelatedFocused(null) }
-                        DetailsRow.EPISODES -> Unit
-                    }
-                }
+    val rows = ui.rows()
+    DetailsRowsLayer(page.rows, rows, modifier, header = { DetailsCompactHeader(info) }) { row ->
+        Box(if (row == rows.first()) Modifier.detailsFirstRow(page.focus.firstRow, actions.onUpFromFirstRow) else Modifier) {
+            when (row) {
+                DetailsRow.RELATED -> DetailsRelatedRow(
+                    related,
+                    onFocused = { actions.onRelatedFocused(item(it)) },
+                    onOpen = { id -> item(id)?.let(actions.onOpenRelated) },
+                    restoreId = page.pendingRelated,
+                    onRestored = { page.pendingRelated = null },
+                )
+                DetailsRow.CAST -> DetailsCastRow(ui.cast) { actions.onRelatedFocused(null) }
+                DetailsRow.TRAILERS ->
+                    DetailsTrailersRow(ui.title, ui.backdropUrl, page.focus.rowTrailer, actions.onTrailer) { actions.onRelatedFocused(null) }
+                DetailsRow.EPISODES -> Unit
             }
         }
     }

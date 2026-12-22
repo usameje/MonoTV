@@ -4,8 +4,8 @@
     <string name="files_music_songs">الأغاني</string>
     <plurals name="files_music_song_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> أغنية</item>
-        <item quantity="one">أغنية واحدة (<xliff:g id="count">%1$d</xliff:g>)</item>
-        <item quantity="two">أغنيتان (<xliff:g id="count">%1$d</xliff:g>)</item>
+        <item quantity="one">أغنية واحدة</item>
+        <item quantity="two">أغنيتان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> أغانٍ</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> أغنية</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> أغنية</item>

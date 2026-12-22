@@ -240,6 +240,9 @@ private fun <T : Any> gridUi(
     val searchQuery by model.searchQuery.collectAsStateWithLifecycle()
     val ratingFilter by model.ratingFilter.collectAsStateWithLifecycle()
     val metadataMode by model.metadataMode.collectAsStateWithLifecycle()
+    val seasonCounts by model.seasonCounts.collectAsStateWithLifecycle()
+    // A page of titles at a time, in one query.
+    LaunchedEffect(context.pager.itemCount) { model.requestSeasonCounts(context.pager.itemSnapshotList.items.map(model::id)) }
     val restore by model.nav.restore.collectAsStateWithLifecycle()
     val sealed = context.selectedItem?.sealed == true
     val focused = selected ?: context.pager.itemSnapshotList.items.firstOrNull()
@@ -250,7 +253,7 @@ private fun <T : Any> gridUi(
         sealed = sealed,
         searchQuery = searchQuery,
         ratingFilter = ratingFilter,
-        hero = focused?.let { model.heroInfo(it, context.cards.poster(it), metadataMode) },
+        hero = focused?.let { model.heroInfo(it, context.cards.poster(it), MonoHeaderTexts(metadataMode, currentMetadataLanguage(), seasonCounts)) },
         gridState = gridState,
         restoreCardId = (restore as? MonoVodRestore.Grid)?.cardId,
         hasAnyModal = context.dialogs.anyOpen,
@@ -302,10 +305,13 @@ private fun <T : Any> MonoBrowseHub(context: MonoBrowseContext<T>, modifier: Mod
     val facts by model.facts.collectAsStateWithLifecycle()
     val metadataMode by model.metadataMode.collectAsStateWithLifecycle()
     val trailerKeys by model.trailerKeys.collectAsStateWithLifecycle()
+    val seasonCounts by model.seasonCounts.collectAsStateWithLifecycle()
+    val texts = MonoHeaderTexts(metadataMode, currentMetadataLanguage(), seasonCounts)
     val content = HashMap<Long, HeroContent>()
     for (item in slides + continueItems + favorites + topRated + recent + previews.values.flatten()) {
-        content[model.id(item)] = model.hubContent(item, artwork[model.id(item)], facts[model.id(item)], metadataMode)
+        content[model.id(item)] = model.hubContent(item, artwork[model.id(item)], facts[model.id(item)], texts)
     }
+    LaunchedEffect(content.keys.toSet()) { model.requestSeasonCounts(content.keys.toList()) }
     val heroSlides = slides.mapNotNull { item -> content[model.id(item)]?.let { item to it } }
     LaunchedEffect(slides) { slides.forEach(model::requestFacts) }
     LaunchedEffect(heroSlides.size) {

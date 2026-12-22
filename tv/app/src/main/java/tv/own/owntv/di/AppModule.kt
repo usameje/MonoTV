@@ -1,5 +1,6 @@
 package tv.own.owntv.di
 
+import kotlinx.coroutines.flow.map
 import tv.own.owntv.features.sports.SportsPlayback
 import tv.own.owntv.features.pip.PictureInPicture
 import tv.own.owntv.features.sports.SportsSettingsViewModel
@@ -82,6 +83,15 @@ val appModule = module {
     single<kotlinx.coroutines.CoroutineScope> {
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
     }
+    single {
+        tv.own.owntv.features.vod.mono.StoredSeasonCounts(
+            scope = get(),
+            read = { ids -> get<tv.own.owntv.core.database.dao.SeriesDao>().storedSeasonCounts(ids).associate { it.seriesId to it.seasonCount } },
+            episodesChanged = get<tv.own.owntv.core.database.OwnTVDatabase>().invalidationTracker
+                .createFlow("episodes", emitInitialState = false).map { },
+        )
+    }
+    single { tv.own.owntv.features.vod.mono.MetadataLanguage(settings = get(), scope = get()) }
     viewModelOf(::HomeViewModel)
     viewModelOf(::ForYouViewModel)
     viewModelOf(::MonoVodHubViewModel)

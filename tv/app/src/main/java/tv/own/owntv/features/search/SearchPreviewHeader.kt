@@ -1,5 +1,7 @@
 package tv.own.owntv.features.search
 
+import tv.own.owntv.features.vod.mono.currentMetadataLanguage
+import tv.own.owntv.ui.shared.details.pickOverview
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -129,7 +131,7 @@ private fun seriesPreviewModel(
     val (rating, source) = resolveVodRating(data.localImdbRatings["s${series.id}"], meta?.rating, series.rating, data.tmdbWins)
     val genre = remember(meta?.genresJson) { parseJsonStringList(meta?.genresJson).firstOrNull() }
     val details = listOfNotNull(stringResource(R.string.search_series), genre)
-    val synopsis = meta?.overview?.takeIf { it.isNotBlank() } ?: series.plot?.takeIf { it.isNotBlank() }
+    val synopsis = pickOverview(series.plot, meta?.overview, currentMetadataLanguage(), data.tmdbWins)
     return SearchPreviewModel(
         key = key,
         title = title,
@@ -172,7 +174,7 @@ private fun moviePreviewModel(
     val runtime = movie.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) }
     val genre = remember(meta?.genresJson) { parseJsonStringList(meta?.genresJson).firstOrNull() }
     val details = listOfNotNull(genre, runtime).ifEmpty { listOf(stringResource(R.string.search_movie)) }
-    val synopsis = meta?.overview?.takeIf { it.isNotBlank() } ?: movie.plot?.takeIf { it.isNotBlank() }
+    val synopsis = pickOverview(movie.plot, meta?.overview, currentMetadataLanguage(), data.tmdbWins)
     return SearchPreviewModel(
         key = key,
         title = title,

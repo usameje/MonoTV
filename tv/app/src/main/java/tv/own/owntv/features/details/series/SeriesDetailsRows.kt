@@ -1,5 +1,9 @@
 package tv.own.owntv.features.details.series
 
+import tv.own.owntv.ui.shared.components.EpisodeTitleLine
+import tv.own.owntv.features.vod.mono.seasonCountLabel
+import tv.own.owntv.ui.shared.details.pickOverview
+import tv.own.owntv.features.vod.mono.currentMetadataLanguage
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -109,6 +113,7 @@ internal fun SeriesDetailsRows(
     }
     DetailsRowsLayer(
         page.rows,
+        rows,
         modifier,
         header = {
             val episode = episodes.strip.firstOrNull { it.id == strip.focused } ?: episodes.seasonNext
@@ -118,54 +123,32 @@ internal fun SeriesDetailsRows(
                 else -> DetailsCompactHeader(ui.focusContent())
             }
         },
-    ) {
-        rows.forEach { row ->
-            item(key = row, contentType = row) {
-                when (row) {
-                    DetailsRow.EPISODES -> EpisodesRow(episodes, page, strip, actions, ui.backdropUrl) {
+    ) { row ->
+        when (row) {
+            DetailsRow.EPISODES -> Column(
+                Modifier.onFocusChanged {
+                    if (it.hasFocus) {
                         onEpisodes = true
                         page.focusedRelated = null
                     }
-                    DetailsRow.RELATED -> DetailsRelatedRow(
-                        cards,
-                        onFocused = { id -> leaveEpisodes(); ui.similar.firstOrNull { it.series.id == id }?.let(actions.onRelatedFocused) },
-                        onOpen = { id -> ui.similar.firstOrNull { it.series.id == id }?.let(actions.onOpenRelated) },
-                        restoreId = page.pendingRelated,
-                        onRestored = { page.pendingRelated = null },
-                    )
-                    DetailsRow.CAST -> DetailsCastRow(ui.cast) { leaveEpisodes(); page.focusedRelated = null }
-                    DetailsRow.TRAILERS -> DetailsTrailersRow(ui.title, ui.backdropUrl, page.focus.rowTrailer, actions.onTrailer) {
-                        leaveEpisodes(); page.focusedRelated = null
-                    }
-                }
+                },
+            ) {
+                // One item of the list, so the season row and the strip are always on screen together.
+                SeasonRow(episodes, page, strip, actions)
+                SeriesEpisodeStrip(episodes, strip, actions.strip, ui.backdropUrl)
+            }
+            DetailsRow.RELATED -> DetailsRelatedRow(
+                cards,
+                onFocused = { id -> leaveEpisodes(); ui.similar.firstOrNull { it.series.id == id }?.let(actions.onRelatedFocused) },
+                onOpen = { id -> ui.similar.firstOrNull { it.series.id == id }?.let(actions.onOpenRelated) },
+                restoreId = page.pendingRelated,
+                onRestored = { page.pendingRelated = null },
+            )
+            DetailsRow.CAST -> DetailsCastRow(ui.cast) { leaveEpisodes(); page.focusedRelated = null }
+            DetailsRow.TRAILERS -> DetailsTrailersRow(ui.title, ui.backdropUrl, page.focus.rowTrailer, actions.onTrailer) {
+                leaveEpisodes(); page.focusedRelated = null
             }
         }
-    }
-}
-
-/** The season row and the strip, one item of the list, so they are always on screen together. */
-@Composable
-private fun EpisodesRow(
-    episodes: SeriesEpisodesUi,
-    page: DetailsPageState,
-    strip: SeriesStripState,
-    actions: SeriesRowActions,
-    fallbackStill: String?,
-    onFocused: () -> Unit,
-) {
-    val scope = rememberCoroutineScope()
-    Column(
-        Modifier.onFocusChanged {
-            if (!it.hasFocus) return@onFocusChanged
-            onFocused()
-            // Back up from the rows below: the season row and the whole strip show again.
-            if (page.rows.firstVisibleItemIndex > 0 || page.rows.firstVisibleItemScrollOffset > 0) {
-                scope.launch { withFrameNanos { }; page.rows.animateScrollToItem(0) }
-            }
-        },
-    ) {
-        SeasonRow(episodes, page, strip, actions)
-        SeriesEpisodeStrip(episodes, strip, actions.strip, fallbackStill)
     }
 }
 
@@ -231,20 +214,13 @@ private fun EpisodeHeader(series: SeriesEntity, ui: SeriesDetailsUi, episodes: S
     val tmdbWins = ui.metadataMode.tmdbWins
     val dot = stringResource(R.string.content_epg_bits_separator)
     val title = cleanEpisodeTitle(episode, series, meta, tmdbWins, stringResource(R.string.player_episode_number, episode.episodeNumber))
-    val plot = episode.plot?.takeIf { it.isNotBlank() }
-    val overview = if (tmdbWins) meta?.overview ?: plot else plot ?: meta?.overview
+    val overview = pickOverview(episode.plot, meta?.overview, currentMetadataLanguage(), tmdbWins)
     val facts = listOfNotNull(episodes.lengthSecs(episode)?.let { vodRuntime(it) }, rememberEpisodeAirDate(episode, meta))
     DetailsCompactHeader { logoMaxWidth: Dp, modifier: Modifier ->
         Column(modifier) {
             DetailsTitleSlot(ui.title, ui.logoUrl, logoMaxWidth, Modifier.fillMaxWidth(), COMPACT_TITLE_SLOT)
             Spacer(Modifier.height(spacing.heroTitleToRating))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                MonoText(
-                    formatSeasonEpisodeBadge(episode.seasonNumber, episode.episodeNumber) + dot,
-                    style = type.heading, color = colors.onBackground, maxLines = 1,
-                )
-                HeroBodyText(title, Modifier.weight(1f), maxLines = 1, style = type.heading, color = colors.onBackground)
-            }
+            EpisodeTitleLine(formatSeasonEpisodeBadge(episode.seasonNumber, episode.episodeNumber), title, type.heading, colors.onBackground)
             Spacer(Modifier.height(spacing.heroRatingToFacts))
             Box(Modifier.heightIn(min = ratingLineHeight())) {
                 MonoText(facts.joinToString(dot).westernDigits(), style = type.meta, color = colors.onSurfaceMuted, maxLines = 1)
@@ -269,18 +245,18 @@ internal fun SimilarSeriesItem.backdropUrl(mode: MetadataMode, fresh: MetadataCa
 
 /** A focused related show's header; [fresh] is its row as the hub's loader completed it, when newer. */
 @Composable
-internal fun SimilarSeriesItem.focusContent(mode: MetadataMode, fresh: MetadataCacheEntity?): HeroContent {
+internal fun SimilarSeriesItem.focusContent(mode: MetadataMode, fresh: MetadataCacheEntity?, storedSeasons: Int?): HeroContent {
+    val language = currentMetadataLanguage()
     val row = remember(meta, fresh, mode) { tv.own.owntv.core.home.mono.newerMetadataRow(meta, fresh)?.takeIf { mode.enrich } }
-    val facts = remember(series, row, mode) {
+    val facts = remember(series, row, mode, language) {
         DetailsFactsResolver.resolve(
             DetailsFactsInput(
-                rawName = series.name, tmdbWins = mode.tmdbWins, providerPlot = series.plot, tmdbPlot = row?.overview,
+                rawName = series.name, tmdbWins = mode.tmdbWins, language = language, providerPlot = series.plot, tmdbPlot = row?.overview,
                 certification = row?.certification, qualityRank = series.qualityRank,
                 advertisedCapabilities = series.advertisedCapabilities, subtitleLang = series.subtitleLang,
             ),
         )
     }
     val genres = remember(row?.genresJson) { parseJsonStringList(row?.genresJson) }
-    val seasons = row?.seasonCount?.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.home_trending_seasons, it, it).westernDigits() }
-    return detailsFocusContent(displayTitle, MetadataImages.logo(row?.logoPath), rating, ratingSource, genres, year, seasons, facts)
+    return detailsFocusContent(displayTitle, MetadataImages.logo(row?.logoPath), rating, ratingSource, genres, year, seasonCountLabel(storedSeasons), facts)
 }

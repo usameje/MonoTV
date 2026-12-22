@@ -15,6 +15,8 @@ data class DetailsFactsInput(
     val rawName: String,
     /** True when the profile's metadata mode lets TMDB's text win over the provider's. */
     val tmdbWins: Boolean,
+    /** The user's metadata language; a text written in it wins over the mode's order ([pickOverview]). */
+    val language: String = "",
     val providerPlot: String? = null,
     val tmdbPlot: String? = null,
     val providerRuntimeSecs: Int? = null,
@@ -97,7 +99,7 @@ object DetailsFactsResolver {
         val cast = input.cast.mapNotNull { it.clean() }.distinct()
         val subtitles = subtitleLanguages(input)
         return DetailsFacts(
-            overview = if (input.tmdbWins) tmdbPlot ?: providerPlot else providerPlot ?: tmdbPlot,
+            overview = pickOverview(providerPlot, tmdbPlot, input.language, input.tmdbWins),
             runtimeSecs = input.providerRuntimeSecs?.takeIf { it > 0 }
                 ?: input.tmdbRuntimeMin?.takeIf { it > 0 }?.let { it * 60 },
             ageRating = age?.let(::ageTierLabel),

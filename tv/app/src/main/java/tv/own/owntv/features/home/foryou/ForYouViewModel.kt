@@ -1,5 +1,6 @@
 package tv.own.owntv.features.home.foryou
 
+import tv.own.owntv.ui.shared.details.pickOverview
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -354,7 +355,7 @@ class ForYouViewModel(
         val localRating = localImdbRating(movie) ?: initialLocalRating
         val tmdbWins = settings.metadataConfig().mode.tmdbWins
         if (cache != null) {
-            publishCache(key, cache, movie.durationSecs, movie.rating, localRating)
+            publishCache(key, cache, movie.durationSecs, movie.rating, localRating, providerPlot = movie.plot)
         } else {
             publishResolvedPanel(
                 key,
@@ -385,21 +386,25 @@ class ForYouViewModel(
         val backdropPath = showCache?.backdropPath ?: episodeCache?.backdropPath ?: episodeCache?.posterPath
         val tmdbRating = positiveRatingOrNull(showCache?.rating)
         val providerRating = positiveRatingOrNull(series.rating)
+        val config = settings.metadataConfig()
         val panel = PanelMetadata(
             title = showCache?.title?.takeIf { it.isNotBlank() },
             backdropUrl = MetadataImages.backdrop(backdropPath) ?: series.backdropUrl,
             heroBackdropUrl = MetadataImages.backdrop(backdropPath, size = "w1280") ?: series.backdropUrl,
             logoUrl = MetadataImages.logo(showCache?.logoPath),
-            overview = showCache?.overview?.takeIf { it.isNotBlank() }
-                ?: episodeCache?.overview?.takeIf { it.isNotBlank() }
-                ?: episode.plot?.takeIf { it.isNotBlank() }
-                ?: series.plot?.takeIf { it.isNotBlank() },
+            overview = pickOverview(
+                listOf(showCache?.overview, episodeCache?.overview).let { tmdb ->
+                    val provider = listOf(episode.plot, series.plot)
+                    if (config.mode.tmdbWins) tmdb + provider else provider + tmdb
+                },
+                config.resolvedLanguage,
+            ),
             year = showCache?.year ?: series.year ?: series.parsedYear,
             rating = tmdbRating,
             providerRating = providerRating,
             localImdbRating = localRating,
             ratingSource = if (tmdbRating != null) RatingSource.TMDB else RatingSource.PROVIDER,
-            tmdbWins = settings.metadataConfig().mode.tmdbWins,
+            tmdbWins = config.mode.tmdbWins,
             durationSecs = episode.durationSecs,
             genres = parseGenres(showCache?.genresJson),
             trailerKey = showCache?.trailerKey,
@@ -502,7 +507,10 @@ class ForYouViewModel(
         durationSecs: Int?,
         providerRating: Double?,
         localRating: Double? = null,
+        /** The provider's text, when the panel is the only place that shows the title (Continue watching). */
+        providerPlot: String? = null,
     ) {
+        val config = settings.metadataConfig()
         val backdrop = MetadataImages.backdrop(cache.backdropPath)
         val heroBackdrop = MetadataImages.backdrop(cache.backdropPath, size = "w1280")
         val logo = MetadataImages.logo(cache.logoPath)
@@ -513,13 +521,13 @@ class ForYouViewModel(
             heroBackdropUrl = heroBackdrop,
             logoUrl = logo,
             posterUrl = poster,
-            overview = cache.overview?.takeIf { it.isNotBlank() },
+            overview = pickOverview(providerPlot, cache.overview, config.resolvedLanguage, config.mode.tmdbWins),
             year = cache.year,
             rating = positiveRatingOrNull(cache.rating),
             providerRating = positiveRatingOrNull(providerRating),
             localImdbRating = localRating,
             ratingSource = RatingSource.TMDB,
-            tmdbWins = settings.metadataConfig().mode.tmdbWins,
+            tmdbWins = config.mode.tmdbWins,
             durationSecs = durationSecs,
             genres = parseGenres(cache.genresJson),
             certification = cache.certification?.takeIf { it.isNotBlank() },
