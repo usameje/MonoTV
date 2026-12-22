@@ -10,6 +10,7 @@ import tv.own.owntv.ui.components.mono.SearchEntry
 import tv.own.owntv.ui.shared.search.SearchKey
 import tv.own.owntv.ui.shared.search.SearchKeyAction
 import tv.own.owntv.ui.shared.search.SearchKeyboardLayout
+import tv.own.owntv.ui.shared.search.SearchKeyboardLayouts
 
 class SearchKeyboardStateTest {
     @Test
@@ -48,6 +49,24 @@ class SearchKeyboardStateTest {
         entry.press(SearchKey.ActionKey(SearchKeyAction.CLEAR))
         assertEquals("", entry.result)
     }
+
+    @Test
+    fun `Arabic keys give exactly their letters with nothing between them`() {
+        val word = "حىخغعج"
+        val entry = SearchEntry("")
+        for (letter in word) entry.press(SearchKey.CharKey(arabicKeys.single { it == letter.toString() }))
+        assertEquals(word.toList(), entry.text.toList())
+
+        for (letters in arabicKeys.chunked(20)) {
+            val row = SearchEntry("")
+            letters.forEach { row.press(SearchKey.CharKey(it)) }
+            assertEquals(letters.joinToString(""), row.text)
+        }
+        val unseen = arabicKeys.filter { it.length != 1 || it[0].isWhitespace() || it[0].isISOControl() || it[0].category == CharCategory.FORMAT }
+        assertEquals("a key holds one visible sign", emptyList<String>(), unseen)
+    }
+
+    private val arabicKeys = SearchKeyboardLayouts.rowsFor(SearchKeyboardLayout.ARABIC).flatten()
 
     @Test
     fun `only a measured keyboard counts as on screen`() {

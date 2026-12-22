@@ -60,6 +60,7 @@ import tv.own.owntv.ui.components.LocalTvImeWatcher
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.TvImeMetrics
 import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.text.singleLineInput
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private val FIELD_MIN_HEIGHT = 44.dp
@@ -174,7 +175,8 @@ internal fun MonoSearchField(
             }
             .semantics { contentDescription = editCd }
             .clickable(interaction, null) { editing = true }
-            .padding(horizontal = spacing.lg, vertical = spacing.sm),
+            // No room of its own above and below: the text's line box brings it ([singleLineInput]).
+            .padding(horizontal = spacing.lg),
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -268,15 +270,13 @@ private fun SearchBasicInput(
     keyboardType: KeyboardType = KeyboardType.Unspecified,
 ) {
     val colors = MonoThemeTokens.colors
-    val textStyle = MonoThemeTokens.typography.body.copy(
-        color = textColor,
-        textDirection = TextDirection.Content,
-    )
+    val inputStyle = MonoThemeTokens.typography.body.singleLineInput()
+    val textStyle = inputStyle.copy(color = textColor, textDirection = TextDirection.Content)
     Box(modifier, contentAlignment = Alignment.CenterStart) {
         if (query.isEmpty()) {
             MonoText(
                 placeholder,
-                style = MonoThemeTokens.typography.body,
+                style = inputStyle,
                 color = hintColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
