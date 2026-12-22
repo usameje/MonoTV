@@ -18,25 +18,33 @@ data class LiveName(val name: String, val countries: List<String>, val tags: Lis
  * brand, so as a tag it comes off and says nothing; inside a name it is a word like any other.
  */
 object LiveNames {
-    private const val CACHE_MAX = 8_192
-    private val cache = ConcurrentHashMap<String, LiveName>()
+    /** Names kept per half: a big playlist is scrolled without reading a name twice. */
+    private const val CACHE_HALF = 8_192
 
-    fun read(raw: String): LiveName {
-        cache[raw]?.let { return it }
-        if (cache.size > CACHE_MAX) cache.clear()
-        return parse(raw).also { cache[raw] = it }
+    /** Two halves: when the young one is full it becomes the old one, so names in use are never all dropped at once. */
+    @Volatile private var young = ConcurrentHashMap<String, LiveName>()
+    @Volatile private var old = ConcurrentHashMap<String, LiveName>()
+
+    fun read(raw: String): LiveName = young[raw] ?: (old[raw] ?: parse(raw)).also { keep(raw, it) }
+
+    private fun keep(raw: String, name: LiveName) {
+        if (young.size >= CACHE_HALF) synchronized(this) {
+            if (young.size >= CACHE_HALF) { old = young; young = ConcurrentHashMap() }
+        }
+        young[raw] = name
     }
 
     private fun parse(raw: String): LiveName {
-        val text = RaisedLetters.mark(Pictographs.clean(raw.replace(INVISIBLE, "")))
+        val text = RaisedLetters.mark(Pictographs.clean(PlainLetters.of(raw.filterNot(::isInvisible))))
         val countries = mutableListOf<String>()
         val front = mutableListOf<String>()
         val afterFront = takeFront(trimEdges(text), countries, front)
         val end = mutableListOf<String>()
         // "8K RAW": with nothing but tags before it, RAW is one more of them.
         val bare = if (front.isNotEmpty() && afterFront.equals(RAW, ignoreCase = true)) "".also { end += RAW } else takeEnd(afterFront, end)
-        val inside = RAISED.findAll(bare).map { it.groupValues[1] }.toList()
-        val name = tidy(bare.replace(RAISED, " "))
+        val anyInside = RaisedLetters.OPEN in bare
+        val inside = if (anyInside) RAISED.findAll(bare).map { it.groupValues[1] }.toList() else emptyList()
+        val name = tidy(if (anyInside) bare.replace(RAISED, " ") else bare)
         val rank = rankOf(end).takeIf { it > 0 } ?: rankOf(front + inside + words(text))
         val tags = (front + inside + end).map(::spelled).distinct()
         if (name.any(Char::isLetterOrDigit)) return LiveName(name, countries.distinct(), tags - BRAND, rank)
@@ -51,8 +59,8 @@ object LiveNames {
     private fun takeFront(from: String, countries: MutableList<String>, tags: MutableList<String>): String {
         var text = from
         while (text.isNotEmpty()) {
-            val tag = FRONT_TAG.find(text) ?: LOOSE_FRONT_TAG.find(text)
-            val match = tag ?: COUNTRY.find(text)?.takeIf(::isCountry) ?: break
+            val tag = FRONT_TAG.matchAt(text, 0) ?: LOOSE_FRONT_TAG.matchAt(text, 0)
+            val match = tag ?: COUNTRY.matchAt(text, 0)?.takeIf(::isCountry) ?: break
             val found = match.groupValues.drop(1).first { it.isNotEmpty() }.uppercase()
             if (tag != null) tags += found else countries += found
             text = trimStart(text.substring(match.range.last + 1))
@@ -63,11 +71,17 @@ object LiveNames {
     private fun takeEnd(from: String, tags: MutableList<String>): String {
         var text = from
         while (true) {
-            val match = END_TAG.find(text) ?: break
+            val match = END_TAG.find(text, endOf(text)) ?: break
             tags.add(0, match.groupValues.drop(1).first { it.isNotEmpty() }.uppercase())
             text = trimEnd(text.substring(0, match.range.first))
         }
         return text
+    }
+
+    /** Where a tag at the end of [text] can begin at the earliest: looking for one from the front costs most of a read. */
+    private fun endOf(text: String): Int {
+        val close = text.lastIndexOf(RaisedLetters.CLOSE)
+        return if (close >= 0 && text.substring(close + 1).isBlank()) text.lastIndexOf(RaisedLetters.OPEN) else maxOf(0, text.length - LONGEST_END)
     }
 
     /** A colon also ends plain labels ("TV:", "VIP:"), so it counts only after a real country code. */
@@ -76,26 +90,46 @@ object LiveNames {
         return needsCode.isEmpty() || needsCode in COUNTRIES
     }
 
-    private fun words(text: String): List<String> = text.uppercase().split(NOT_WORD)
+    private fun words(text: String): List<String> {
+        val found = mutableListOf<String>()
+        var start = -1
+        for (i in 0..text.length) {
+            val inWord = i < text.length && text[i].let { it.isLetter() || isNumber(it) }
+            if (inWord && start < 0) start = i
+            if (!inWord && start >= 0) { found += text.substring(start, i).uppercase(); start = -1 }
+        }
+        return found
+    }
+
+    /** Every kind of number, as a regular expression's `\\p{N}`: also a raised or a half one. */
+    internal fun isNumber(c: Char): Boolean = when (Character.getType(c).toByte()) {
+        Character.DECIMAL_DIGIT_NUMBER, Character.LETTER_NUMBER, Character.OTHER_NUMBER -> true
+        else -> false
+    }
 
     private fun rankOf(tags: List<String>): Int = tags.maxOfOrNull { RANKS[it] ?: 0 } ?: 0
 
     /** One spelling for each tag, so that "H.265" and "H265" are no difference. */
-    private fun spelled(tag: String): String = tag.replace(".", "").replace(SPACES, " ").trim()
+    private fun spelled(tag: String): String = collapse(tag.replace(".", "")).trim()
 
-    private fun tidy(text: String): String = trimEdges(text.replace(EMPTY_BRACKETS, " ").replace(SPACES, " "))
+    private fun tidy(text: String): String = trimEdges(collapse(if (text.any { it == '(' || it == '[' }) text.replace(EMPTY_BRACKETS, " ") else text))
+    private fun collapse(text: String): String = if ("  " in text || text.any { it != ' ' && it.isWhitespace() }) text.replace(SPACES, " ") else text
     private fun trimEdges(text: String): String = trimEnd(trimStart(text))
     private fun trimStart(text: String): String = text.trimStart { it.isWhitespace() || it in SEPARATORS }
     private fun trimEnd(text: String): String = text.trimEnd { it.isWhitespace() || it in SEPARATORS }
+
+    /** The longest tag that can end a name, "(3840P)" or "RAW" with the tag before it, with room to spare. */
+    private const val LONGEST_END = 16
 
     private const val BRAND = "8K"
     private const val RAW = "RAW"
     private const val SEPARATORS = "|/\\:-–—·•»«›‹"
 
     /** Direction marks, soft hyphens and zero-width spaces: they would split a tag or hold an edge. */
-    private val INVISIBLE = Regex("[\\x{00AD}\\x{200B}\\x{200E}\\x{200F}\\x{202A}-\\x{202E}\\x{2060}\\x{2066}-\\x{2069}\\x{FEFF}]")
+    private fun isInvisible(c: Char): Boolean =
+        c == '\u00AD' || c == '\u200B' || c == '\u200E' || c == '\u200F' || c in '\u202A'..'\u202E' || c == '\u2060' ||
+            c in '\u2066'..'\u2069' || c == '\uFEFF'
     private val SPACES = Regex("""\s+""")
-    private val NOT_WORD = Regex("""[^\p{L}\p{N}]+""")
     private val EMPTY_BRACKETS = Regex("""\(\s*\)|\[\s*]""")
     private val RAISED = Regex("${RaisedLetters.OPEN}([^${RaisedLetters.CLOSE}]*)${RaisedLetters.CLOSE}")
 
@@ -144,10 +178,11 @@ internal object Pictographs {
     private val ROUND_IN_WORD = Regex("(?<=(\\p{L}))(?:[$ROUND][$MARKS]*)+(?=(\\p{L}))")
     private val RUN = Regex("[$ANY][$ANY\\x{200D}]*")
     private val ONE_ROUND = Regex("[$ROUND][$MARKS]*")
-    private val TAG_WORD = Regex("(?:[48]K|[UFQ]?HD|SD|HEVC|RAW)", RegexOption.IGNORE_CASE)
+    private val TAG_WORDS = setOf("4K", "8K", "HD", "UHD", "FHD", "QHD", "SD", "HEVC", "RAW")
 
     fun clean(raw: String): String {
-        if (raw.none { it >= FIRST }) return raw
+        // Letters of another script or raised ones are no pictographs: most names stop here.
+        if (raw.none { it >= FIRST && !it.isLetter() }) return raw
         val lettered = ROUND_IN_WORD.replace(raw) { match ->
             val o = letterO(raw, match.range.first, match.range.last + 1) ?: return@replace match.value
             ONE_ROUND.replace(match.value, o)
@@ -160,8 +195,8 @@ internal object Pictographs {
         val before = text[start - 1]
         val after = text[end]
         if (RaisedLetters.isRaised(before) || RaisedLetters.isRaised(after)) return null
-        if (TAG_WORD.matches(text.substring(end).takeWhile(Char::isLetterOrDigit))) return null
-        if (TAG_WORD.matches(text.substring(0, start).takeLastWhile(Char::isLetterOrDigit))) return null
+        if (tagWord(text.substring(end).takeWhile(Char::isLetterOrDigit))) return null
+        if (tagWord(text.substring(0, start).takeLastWhile(Char::isLetterOrDigit))) return null
         val capital = when (Character.UnicodeScript.of(before.code)) {
             Character.UnicodeScript.LATIN -> 'O'
             Character.UnicodeScript.CYRILLIC -> '\u041E'
@@ -170,6 +205,8 @@ internal object Pictographs {
         }
         return (if (before.isUpperCase() && after.isUpperCase()) capital else capital.lowercaseChar()).toString()
     }
+
+    private fun tagWord(word: String): Boolean = word.length <= 4 && word.uppercase() in TAG_WORDS
 
     private const val FIRST = '\u2010'
 }
@@ -180,7 +217,10 @@ internal object RaisedLetters {
     const val CLOSE = "\uE001"
 
     /** Tags a provider may write half raised: a plain "F" before a raised "HD" is "FHD", not a name's letter. */
-    private val WHOLE = Regex("[48]K|[UFQ]?HD|SD|HEVC|RAW|HDR(?:10)?|H\\.?26[45]|[0-9]{3,4}[PI]|[56]0FPS")
+    private val WHOLE = setOf("4K", "8K", "HD", "UHD", "FHD", "QHD", "SD", "HEVC", "RAW", "HDR", "HDR10", "H264", "H265", "H.264", "H.265", "50FPS", "60FPS")
+
+    private fun isWhole(tag: String): Boolean =
+        tag in WHOLE || (tag.length in 4..5 && (tag.last() == 'P' || tag.last() == 'I') && (0 until tag.length - 1).all { tag[it] in '0'..'9' })
     private const val LONGEST = 6
 
     /** Every kind Unicode has, also those added late: "V" (U+2C7D), "C", "F" and "Q" (U+A7F2 to U+A7F4). */
@@ -190,23 +230,45 @@ internal object RaisedLetters {
             c == '\u2C7C' || c == '\u2C7D' || c in '\uA7F2'..'\uA7F4' || c == '\uA7F8' || c == '\uA7F9' ||
             c in '\uAB5C'..'\uAB5F'
 
+    /**
+     * Also a small capital in a raised word: Unicode lacks some raised letters, and providers fill the gap
+     * with it. It counts right after a raised letter, or alone at the start of the word before one.
+     */
+    fun raisedAt(text: CharSequence, at: Int): Boolean {
+        if (isRaised(text[at])) return true
+        if (!PlainLetters.isSmallCapital(text[at])) return false
+        var start = at
+        while (start > 0 && PlainLetters.isSmallCapital(text[start - 1])) start--
+        if (start > 0 && isRaised(text[start - 1])) return true
+        val alone = (start == 0 || !text[start - 1].isLetterOrDigit()) && start == at
+        return alone && at + 1 < text.length && isRaised(text[at + 1])
+    }
+
     /** [text] with every raised run, and the plain letters that belong to its tag, between [OPEN] and [CLOSE]. */
     fun mark(text: String): String {
         if (text.none(::isRaised)) return text
         val out = StringBuilder()
         var i = 0
         while (i < text.length) {
-            if (!isRaised(text[i])) { out.append(text[i++]); continue }
+            if (!raisedAt(text, i)) { out.append(text[i++]); continue }
             val start = i
-            while (i < text.length && isRaised(text[i])) i++
+            while (i < text.length && raisedAt(text, i)) i++
             var end = i
             while (end < text.length && text[end].isLetterOrDigit()) end++
+            val raised = folded(text.substring(start, i))
+            val rest = text.substring(i, end).uppercase()
             val whole = plainHeads(out).firstNotNullOfOrNull { head ->
-                listOf(end, i).firstOrNull { WHOLE.matches(folded(head + text.substring(start, it))) }?.let { head to it }
+                val front = head.uppercase()
+                if (isWhole(front + raised + rest)) head to end else if (isWhole(front + raised)) head to i else null
+            }
+            if (whole == null && end > i && out.lastOrNull()?.isLetter() == true) {
+                // A raised letter inside a word is one of its letters, not a tag.
+                out.append(if (out.last().isLowerCase() || text[i].isLowerCase()) raised.lowercase() else raised)
+                continue
             }
             val (head, stop) = whole ?: ("" to i)
             out.setLength(out.length - head.length)
-            out.append(' ').append(OPEN).append(folded(head + text.substring(start, stop))).append(CLOSE).append(' ')
+            out.append(' ').append(OPEN).append(head.uppercase()).append(raised).append(if (stop == end) rest else "").append(CLOSE).append(' ')
             i = stop
         }
         return out.toString()
@@ -224,5 +286,6 @@ internal object RaisedLetters {
         }
     }
 
-    private fun folded(s: String): String = Normalizer.normalize(s, Normalizer.Form.NFKC).uppercase()
+    /** Plain before upper case: a small capital has an upper case of its own, which no font draws. */
+    private fun folded(s: String): String = PlainLetters.of(PlainLetters.of(Normalizer.normalize(s, Normalizer.Form.NFKC)).uppercase())
 }

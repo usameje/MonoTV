@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.PlainLetters
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.displayLabel
@@ -40,7 +41,7 @@ internal data class MonoBrowseHost(
 @Composable
 internal fun monoVodCategoryLabel(item: LiveRailItem, allLabelRes: Int): String {
     val raw = item.displayLabel(allLabelRes)
-    return remember(raw) { ProviderTags.parse(raw).name.ifBlank { raw } }
+    return remember(raw) { PlainLetters.flat(ProviderTags.parse(raw).name.ifBlank { raw }) }
 }
 
 /** Navigation level inside the Movies or Series tab (persisted across detached Details). */
