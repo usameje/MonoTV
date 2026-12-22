@@ -551,6 +551,30 @@ One round for all pages, not one per stage. Moved here from stage 3; numbers, me
 
 - **Fixes after the first TV test (2026-12-22):** the lock per visit (section 5), badges from the category and plain letters (3.2), Start and Back (section 4), and the slowness below. `prime-ux-spec.md` section 5 has the same Back rule.
 
+### Stage 3 as built (2026-12-22; the owner's TV test is open)
+
+**Why the first opening of Live froze** (from reading the code, not measured):
+
+| Work in the first seconds | How sure | In the new page |
+| :-- | :-- | :-- |
+| The page built the settings screen's whole view model on the main thread, to read three values | high: the same call was a third of the sampled first opening of Movies and Series | gone, `MonoBrowseSettings` |
+| 1.2 s after the start the old guide's list was read: every channel, filtered, matched and sorted. The new interface never shows it | high that it ran, medium for its share: mostly off the main thread, but it competes for processor, memory and database | skipped in the new interface |
+| Six guide rows at once, each with its own guide read, drawn cells and measured text | medium | the guide is composed only behind `TV guide`; cards share one read |
+| The player and its video surface were built while the rows were being laid out | medium | only after the first cards are there and 300 ms have passed. Building the player itself still runs on the main thread |
+
+**Where it differs from the plan**
+
+- **No Home yet**: it is stage 4, so the list has no `Home` entry, and the first opening after an app start shows All channels (or the first list there is). "Remember last category" is off by default on the TV already; a backup only carries it when the user had set it.
+- **Search** still filters the chosen list, in the old dialog. The new search is stage 4.
+- **Up to 2,000 rows in memory** instead of 400. When rows above are dropped, their headings and hidden channels are unknown again and every card below changes its column. A list entered up to about 1,400 rows down is therefore read from its top.
+- **The focus fault** was what section 8 suspected: rows dropped from memory. They are read again first and focus waits for them (`enterGrid`).
+- **Up from `TV guide`** over the cards goes to `Watch live`.
+- **Resting on another entry chooses it**, so it also ends the visit to an open locked category.
+- **`TV guide`** opens the old grid with its own category list; Back closes it to the card of the same channel.
+- `LivePreviewPolicy` holds the texts' rules; the checks for the player, downloads and recordings are in the view model. Multiview is not checked separately.
+
+**For the measuring round:** the log lines are the same, but a `row` is now a card's place, so one press down adds 4; a category is chosen by resting on it, so `live_category` can come before OK; Down from the tabs lands on `Watch live`. The script needs these steps changed.
+
 ### Measured on the Fire TV (2026-12-22)
 
 `LiveTimesTest` in `core/`, run through the test APK: 20,000 invented channels, 200 categories, database in memory, debug build. Medians.

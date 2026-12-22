@@ -83,8 +83,8 @@ Sizes: S small, M medium, L large. Old lines are in `LiveScreen.kt` unless named
 | 5 | Auto-match EPG, one channel or all, with the review list | EpgScreen 612, 825 | M–L | **Before** |
 | 6 | Catch-up older than yesterday (the new sheet shows yesterday to +2 days) | new: MonoLiveDialogs 110 | M | **Before** |
 | 7 | "Catch-up player" setting (Ask / External) is ignored | EpgScreen 437 | S | **Before** |
-| 8 | Search "Go to channel" and start-up do not focus the channel | 464 | M | **Before** |
-| 9 | A locked category shows "no channels", without Enter PIN | new: MonoLiveEpgGrid 150 | S | **Before** |
+| 8 | Search "Go to channel" and start-up do not focus the channel | 464 | M | **Done** (Live stage 3) |
+| 9 | A locked category shows "no channels", without Enter PIN | new: MonoLiveEpgGrid 150 | S | **Done** in the card page (Live stage 3) |
 | 10 | No guide: no "Add EPG" button | EpgScreen 626 | S | **Before** |
 | 11 | Multiview ignores its on/off and tile settings; no confirmation | new: MonoLiveScreen 464 | S | **Before** |
 | 12 | Record every showing from the guide (only from the player now) | GuideStage 390 | S | Later |
@@ -129,7 +129,7 @@ Playing a film, an episode or a channel, Continue watching, launcher links and t
 - `useNewUi` stored as off is ignored: they land in the new interface. Old rail, width and layout values stay unread in storage.
 - Restoring an old backup reads only the keys the app knows; removed keys are skipped. Playlists, favourites, history and locks are not touched.
 - Hidden Movies, Series, Live or Sports stay hidden as tabs.
-- Start on the TV Guide opens Live, but may not land on the last channel (gap 8).
+- Start on the TV Guide opens the timetable on the last channel (gap 8, done).
 - No database change is needed.
 
 ## F. Commit plan for the new branch
