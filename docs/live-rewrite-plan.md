@@ -445,10 +445,12 @@ The mobile app's copies of the check stay; it can move to the gate in its own ta
 | Logos | Decoded at the drawn size (96 x 52 dp), no crossfade while scrolling |
 | Focus moves | Only the two cards involved redraw; preview, hero and list do not |
 
-**How it is measured**
+**How it is measured: once, at the very end** (owner, decision 17)
 
-- *Baseline first:* the current page, before stage 3, with the same steps.
-- *On the TV:* you move through the page by a short written list; I only read `dumpsys gfxinfo` and the `OwnTVPerf` log lines over adb. New log lines hold ids, counts and times, never names.
+- **No performance measurements until all page rewrites are finished.** Then there is one round for everything, with the comparison build that is not debuggable in it (section 8, "The one measuring round"). Until then no stage sends keys to the TV, takes times or makes that build.
+- The new pages keep writing the `OwnTVPerf` lines the baseline used, so that round can compare. The speed rules in the table above count for every stage; they are checked in the code and with unit tests.
+- *The baseline* of the old page is done (section 10); that round repeats its steps.
+- *On the TV, in that round:* the steps of section 10; I only read `dumpsys gfxinfo` and the `OwnTVPerf` log lines over adb. New log lines hold ids, counts and times, never names.
 - *Unit tests:* 20,000 invented names through the name and heading rules; a fake DAO that counts queries while scrolling.
 
 | Target | Value |
@@ -470,12 +472,12 @@ Each stage builds, installs and leaves a usable app. Per stage: the related unit
 | :-: | :-- | :-- | :-- |
 | 1 | **PlaybackGate**, lock holes 4–7, reset on profile switch | gate rules, unknown items, profile changed midway, one refusal event, nothing changed after a refusal, source scan, reset list | lock a category, try every way to play from the table in section 5; switch profiles with Multiview chosen and a Details page open |
 | 2 | **Rules in core**: headings, names, category labels, plausible guide, hours + minutes, age tiers. Used by the *current* page at once | every example in section 3 and more, 20,000 names | names, badges, category names, no `1182 min left`, CH+/- skips headings, renames as typed |
-| 3 | **New page** (read "Stage 3: carried over from the baseline" below first): hero, list, card grid, headings, all states, focus memory, gaps 8 and 9. `TV guide` opens the current grid for now; the current menu still works | grid steps with headings and short rows, focus memory, preview policy, a failed preview (line shown, tried again on focus, no URL or playlist name in it), label and count logic, query count | walk a big category, player and back, tabs and back, PIN, Arabic and English, no playlist guide |
+| 3 | **New page** (read "Stage 3: carried over from the baseline" below first): hero, list, card grid, headings, all states, focus memory, gaps 8 and 9. `TV guide` opens the current grid for now; the current menu still works | grid steps with headings and short rows, focus memory, preview policy, a failed preview (line shown, tried again on focus, no URL or playlist name in it), label and count logic, query count | walk a big category, player and back, tabs and back, PIN, Arabic and English, no playlist guide. No timing runs |
 | 4 | **Home and search** | row building, watched categories, locked and empty rows, search with renames | Home rows, `See all` and back, search both kinds |
 | 5 | **Panels**: channel and category, gaps 1–4 and 11, Multiview toast | which actions show when, reorder steps, tile limit | hold OK everywhere, reorder, move, restore, external player |
 | 6 | **Timetable and day sheet**, gaps 5–7 and 10, cancel recording, age badges | cell placement in both directions, cursor steps (existing tests), day range, recording action by state, player choice | timetable in Arabic, now-marker, old catch-up, match and review, cancel a recording |
 | 7 | **"Use the provider's guide"** and the **real picture quality of a channel** (3.6) | feed ownership, shared feeds, every reader; migration test with the test APK and `am instrument`; the list in 3.6 | switch off and on, one of two playlists; play a channel whose name promises too much, then look at its badge and at Sources; refresh the playlist and look again |
-| 8 | **Clean-up**: delete the replaced files, unused strings, spec, `old-ui-removal.md`, ROADMAP note, final measurement | everything once, plus lint and the release build | a full round, compare with the baseline |
+| 8 | **Clean-up**: delete the replaced files, unused strings, spec, `old-ui-removal.md`, ROADMAP note. No measurement here: it follows once, after all page rewrites | everything once, plus lint and the release build | a full round of the page, by hand |
 
 New texts are written in English and all 27 translated languages. Several strings of the new UI from earlier tasks exist in English and Arabic only; that is not fixed here.
 
@@ -488,7 +490,19 @@ Numbers, method and script are in section 10.
 **Before building the new page**
 
 1. **The first opening of Live freezes for about 2.8 seconds.** Find the cause first, and do not carry it over. It came in all three runs right after an app start; an opening of Live that had been open before still had a frame of about 1.1 seconds.
-2. **Compare once with a build that is not debuggable**, to see how much of the slowness is only the debug build.
+2. *Moved to the one measuring round below* (owner, decision 17): the comparison with a build that is not debuggable.
+
+**In the new page**
+
+3. **Focus fault:** choosing the same category again far down the list must put focus on its first channel. Today the list scrolls to the top, but focus probably stays in the category list, because the first rows are no longer loaded when focus asks for them. Reproduce it first (All channels, scroll far down, Back, OK), then fix it, with a unit test: the first rows are not loaded, they load, focus is on the first channel.
+
+4. **A preview that cannot play says so** (owner, 2026-12-22). Today it silently shows only the logo. The hero then says why in one short line, never with a URL or a playlist name, and focusing the channel again tries again. The line is a new text, in English and all translated languages like the others.
+
+### The one measuring round (after all page rewrites, owner, 2026-12-22)
+
+One round for all pages, not one per stage. Moved here from stage 3; numbers, method and scripts are in section 10 and in `docs/vod-performance.md`.
+
+1. **Compare once with a build that is not debuggable**, to see how much of the slowness is only the debug build.
    - It must update MonoTV Debug in place and keep the owner's data: the same package id (`dev.usameje.monotv.debug`), the same debug signing, a version code that is not lower, installed with `install -r`. Never uninstall, never clear data.
    - **If it could wipe the data, do not install it and tell the owner.** If the TV refuses the update, stop there; do not work around it.
    - It is one local measuring build and stays on the owner's TV; it is never published. **It may use `-Powntv.devTools=true`** (owner, 2026-12-22), so the app writes its own times and the scripts can confirm their steps. This is the only exception: no other build that is not debuggable gets the switch.
@@ -503,17 +517,9 @@ Numbers, method and script are in section 10.
      | | frames in about 22 s | 134 | 117 |
 
      Measured with `tools/timing/vod_timing.py`, the same steps and runs.
-
-**In the new page**
-
-3. **Focus fault:** choosing the same category again far down the list must put focus on its first channel. Today the list scrolls to the top, but focus probably stays in the category list, because the first rows are no longer loaded when focus asks for them. Reproduce it first (All channels, scroll far down, Back, OK), then fix it, with a unit test: the first rows are not loaded, they load, focus is on the first channel.
-
-4. **A preview that cannot play says so** (owner, 2026-12-22). Today it silently shows only the logo. The hero then says why in one short line, never with a URL or a playlist name, and focusing the channel again tries again. The line is a new text, in English and all translated languages like the others.
-
-**After stage 3**
-
-5. **Holding a key** gives about 19 frames a second in the grid today, in the debug build. Compare the new page with the same script, `tools/timing/live_timing.py`, and the same kind of build. The script knows the log lines of today's page (`live_focus_step`, `live_category`, `live_preview`), so the new page has to write them too, or the script changes with it.
-6. **Measure a really large category too** (thousands of channels). The baseline covers only 26 and 13; All channels was only scrolled, not timed from the choice to the first rows.
+2. **Holding a key** gives about 19 frames a second in the grid today, in the debug build. Compare the new page with the same script, `tools/timing/live_timing.py`, and the same kind of build. The script knows the log lines of today's page (`live_focus_step`, `live_category`, `live_preview`), so the new page has to write them too, or the script changes with it.
+3. **Measure a really large category too** (thousands of channels). The baseline covers only 26 and 13; All channels was only scrolled, not timed from the choice to the first rows.
+4. **Repeat the steps of section 10** on the new page and compare with the baseline and the targets in section 7.
 
 ### New text for the spec's "Live TV" section (stage 8)
 
@@ -613,16 +619,17 @@ The alternative without a migration is a list of playlist ids in the app setting
 | 12 | Real quality: stored after 10 seconds, a smaller size only after 30 |
 | 13 | Real quality: Multiview tiles count too; "8K" only when it is measured |
 | 14 | Real quality: not in the backup file; the phone's Sources list may use it, without a new design |
-| 15 | The one local comparison build of stage 3 may use `-Powntv.devTools=true`; it stays on the owner's TV and is never published |
+| 15 | The one local comparison build (of the measuring round, decision 17) may use `-Powntv.devTools=true`; it stays on the owner's TV and is never published |
 | 16 | A Live preview that cannot play says why in one short line, never with a URL or playlist name; focusing the channel again tries again (stage 3) |
+| 17 | No performance measurements until all page rewrites are finished; then one round for everything, the comparison with a build that is not debuggable included. Until then the pages only keep their `OwnTVPerf` lines working |
 
 ## 10. Baseline (before stage 3)
 
-**Every timing build needs `-Powntv.devTools=true`**, also for Movies and Series: `./gradlew assembleDebug -Powntv.devTools=true` in `tv/`. Without it the app writes no `OwnTVPerf` times and nothing says so. Debug builds only, never a release build. The one exception is the local comparison build of stage 3 (section 8), which is never published.
+**Every timing build needs `-Powntv.devTools=true`**, also for Movies and Series: `./gradlew assembleDebug -Powntv.devTools=true` in `tv/`. Without it the app writes no `OwnTVPerf` times and nothing says so. Debug builds only, never a release build. The one exception is the local comparison build of the measuring round (section 8), which is never published.
 
 ### How it is measured
 
-`tools/timing/live_timing.py` sends fixed keys with fixed waits and 10 seconds of silence between steps, so every run is the same. The owner puts the focus on the start position and leaves the remote alone; the TV rule in `AGENTS.md` says what is allowed. Same steps again after stage 8.
+`tools/timing/live_timing.py` sends fixed keys with fixed waits and 10 seconds of silence between steps, so every run is the same. The owner puts the focus on the start position and leaves the remote alone; the TV rule in `AGENTS.md` says what is allowed. The same steps again in the one measuring round after all page rewrites (section 8, decision 17), not after a single stage.
 
 | Start position | Steps |
 | :-- | :-- |
