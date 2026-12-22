@@ -107,6 +107,8 @@ fun MonoSidePanelItem(
     danger: Boolean = false,
     locked: Boolean = false,
     onLongClick: (() -> Unit)? = null,
+    /** A long [text] takes the lines it needs instead of being cut. */
+    wrapText: Boolean = false,
     /** Replaces [icon] with other leading content, drawn in the icon column. */
     leadingContent: (@Composable (tint: Color, focused: Boolean) -> Unit)? = null,
 ) {
@@ -121,6 +123,7 @@ fun MonoSidePanelItem(
         enabled = enabled,
         danger = danger,
         onLongClick = onLongClick,
+        wrapText = wrapText,
         leading = leadingContent ?: icon?.let { { tint: Color, _: Boolean -> OwnTVIcon(it, tint, Modifier.size(18.dp), filled = iconFilled) } },
         trailing = if (locked) { { tint: Color -> OwnTVIcon(OwnTVIcon.LOCK, tint, Modifier.size(16.dp)) } } else null,
     )

@@ -205,6 +205,7 @@ fun MonoSidePanelDivider() {
  * One row. Focused it takes `focusFill` and every ink on it switches to `onFocus` / `onFocusMuted` (§3);
  * the check is the accent on the panel and `onFocus` on the fill. [leading] and [trailing] get the tint
  * to draw an icon with. Order at the end: [value], [trailing], the check, then the count badge.
+ * [wrapText] gives a long [text] the lines it needs instead of cutting it; the row grows with it.
  */
 @Composable
 fun MonoSidePanelRow(
@@ -218,6 +219,7 @@ fun MonoSidePanelRow(
     enabled: Boolean = true,
     danger: Boolean = false,
     onLongClick: (() -> Unit)? = null,
+    wrapText: Boolean = false,
     leading: (@Composable (tint: Color, focused: Boolean) -> Unit)? = null,
     trailing: (@Composable (tint: Color) -> Unit)? = null,
 ) {
@@ -269,7 +271,7 @@ fun MonoSidePanelRow(
                     fontWeight = if (focused || checked) FontWeight.SemiBold else FontWeight.Medium,
                 ).control(),
                 color = ink,
-                maxLines = 1,
+                maxLines = if (wrapText) Int.MAX_VALUE else 1,
                 overflow = TextOverflow.Ellipsis,
                 textDirection = TextDirection.Content,
             )

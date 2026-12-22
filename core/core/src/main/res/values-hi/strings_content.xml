@@ -18,7 +18,7 @@
     <string name="content_restore_incomplete_message"><xliff:g id="description">%1$s</xliff:g> को रीस्टोर करते समय ऐप बंद हो गया, इसलिए इसका कुछ हिस्सा गायब हो सकता है। कुछ भी हटाया नहीं गया — बाकी हिस्सा पूरा करने के लिए सेटिंग → बैकअप और रीस्टोर से वही रीस्टोर फिर से चलाएँ।</string>
     <string name="content_playlist_picker_title">प्लेलिस्ट दिखाएँ</string>
     <string name="content_avatar_picker_title">अपना अवतार चुनें</string>
-    <string name="content_category_browser_title">categories</string>
+    <string name="content_category_browser_title">श्रेणियाँ</string>
     <string name="content_channel_overlay_title">channels</string>
     <string name="content_live_now">लाइव अभी</string>
     <string name="content_live_next">लाइव अगला</string>

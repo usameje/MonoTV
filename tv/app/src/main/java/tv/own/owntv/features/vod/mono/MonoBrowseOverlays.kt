@@ -77,11 +77,10 @@ private fun <T : Any> BrowsePickers(context: MonoBrowseContext<T>) {
         val counts by model.categoryCounts.collectAsStateWithLifecycle()
         val allCount by model.allCount.collectAsStateWithLifecycle()
         MonoVodCategoryPicker(
-            railItems = monoPickerItems(context.railItems),
+            entries = monoPickerItems(context.railItems).map { item ->
+                MonoPickerEntry(item, monoVodCategoryLabel(item, model.allLabelRes), count = pickerCount(item, counts, allCount))
+            },
             selectedKey = (level as? MonoBrowseLevel.Grid)?.key ?: context.selectedKey,
-            allLabelRes = model.allLabelRes,
-            categoryCounts = counts,
-            allCount = allCount,
             onSelect = context::pickCategory,
             onLongPress = { item -> if (item.canBeManaged) dialogs.contextCategory = item },
             onDismiss = { dialogs.pickerOpen = false },
@@ -122,6 +121,12 @@ private fun <T : Any> BrowsePickers(context: MonoBrowseContext<T>) {
             onDismiss = { dialogs.searchOpen = false },
         )
     }
+}
+
+private fun pickerCount(item: LiveRailItem, folders: Map<Long, Int>, all: Int): Int? = when (val key = item.key) {
+    LiveKey.All -> all
+    is LiveKey.Folder -> folders[key.id]
+    else -> null
 }
 
 private val LiveRailItem.canBeManaged: Boolean
