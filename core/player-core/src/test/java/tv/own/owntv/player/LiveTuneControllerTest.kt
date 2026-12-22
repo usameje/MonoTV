@@ -32,6 +32,9 @@ class LiveTuneControllerTest {
         override var exoUrl: String? = null
         override var exoIsHls = false
         override var exoFailed = false
+        override var exoTerminal = false
+        var pictureWaits = 0
+        override suspend fun awaitExoPicture(limitMs: Long) { pictureWaits++ }
         override var exoStillReconnecting = false
         override var exoContentBroken = false
         override var mpvHasStream = false
@@ -677,6 +680,45 @@ class LiveTuneControllerTest {
         runCurrent()
         assertFalse(c.previewNoLink.value)
         assertEquals("exo:http://minted.invalid/56", engines.log.last())
+    }
+
+    @Test
+    fun `OK waits for a starting preview only`() = runTest {
+        val engines = FakeEngines()
+        val c = controller(engines, FakeHost(this))
+        c.preview(channel(57), muted = true)
+        runCurrent()
+        c.awaitPreviewPicture(channel(58))
+        assertEquals("another channel opens at once", 0, engines.pictureWaits)
+        c.awaitPreviewPicture(channel(57))
+        assertEquals(1, engines.pictureWaits)
+        engines.exoFailed = true
+        c.awaitPreviewPicture(channel(57))
+        assertEquals("nothing to wait for in a failed preview", 1, engines.pictureWaits)
+    }
+
+    @Test
+    fun `a final error tries no other engine, and OK asks ExoPlayer afresh`() = runTest {
+        val engines = FakeEngines()
+        val c = controller(engines, FakeHost(this))
+        c.tune(channel(59))
+        runCurrent()
+        engines.exoFailed = true
+        engines.exoTerminal = true
+        engines.exoWatch!!.complete("the provider sends a clip in place of this channel")
+        runCurrent()
+        advanceTimeBy(120_000)
+        assertEquals("one opening, no mpv, no give-up over it", listOf("exo"), engines.log.map { it.substringBefore(':') }.filter { it != "exo-unmute" })
+
+        c.stop()
+        engines.exoFailed = false; engines.exoTerminal = false; engines.log.clear()
+        c.preview(channel(60), muted = true)
+        runCurrent()
+        engines.exoFailed = true; engines.exoTerminal = true
+        c.tune(channel(60))
+        runCurrent()
+        assertEquals("asked again on the same engine", 2, engines.log.count { it.startsWith("exo:") })
+        assertFalse(engines.log.any { it.startsWith("mpv:") })
     }
 
     @Test

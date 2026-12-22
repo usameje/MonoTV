@@ -78,6 +78,7 @@ class ExoLiveLadderTest {
             ConnectivityObserver(app), PlaybackPrefsStore(inert(), settings, inert()),
         )
         engine.playerFactory = { builder -> builds++; builder.build() }
+        engine.stuckAfterMs = 60 * 60_000L // the test clock runs far ahead of the player's thread
         engine.setSurface(Surface(SurfaceTexture(0)))
         idle()
     }

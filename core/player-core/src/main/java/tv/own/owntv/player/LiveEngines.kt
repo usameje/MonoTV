@@ -64,6 +64,14 @@ interface LiveEngines {
     val exoStillReconnecting: Boolean get() = false
     /** ExoPlayer cannot play this stream's content (see [LivePreviewEngine.contentBroken]). */
     val exoContentBroken: Boolean get() = false
+    /** ExoPlayer's error is the last word: no format and no other engine can change it (see [LivePreviewEngine.terminal]). */
+    val exoTerminal: Boolean get() = false
+    /** ExoPlayer has shown a picture of what it holds; for the log only. */
+    val exoHasPicture: Boolean get() = false
+
+    /** Wait until ExoPlayer's first picture is on screen, at most [limitMs] (see [LivePreviewEngine.awaitPicture]). */
+    suspend fun awaitExoPicture(limitMs: Long) {}
+
     /** Whether mpv holds a stream (full-screen live, a film, a catch-up). */
     val mpvHasStream: Boolean
 
@@ -131,6 +139,9 @@ class EnginePair(private val exo: LivePreviewEngine, private val mpv: OwnTVPlaye
     override val exoFailed: Boolean get() = exo.state.value == LivePreviewEngine.State.ERROR
     override val exoStillReconnecting: Boolean get() = exo.stillReconnecting
     override val exoContentBroken: Boolean get() = exo.contentBroken
+    override val exoTerminal: Boolean get() = exo.terminal
+    override val exoHasPicture: Boolean get() = exo.hasPicture
+    override suspend fun awaitExoPicture(limitMs: Long) = exo.awaitPicture(limitMs)
     override val mpvHasStream: Boolean get() = mpv.hasActiveStream
 
     override fun exoPlay(url: String, muted: Boolean, request: LiveRequest) = exo.play(url, muted, request)
