@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -23,6 +22,7 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.categorylock.CategoryLockViewModel
 import tv.own.owntv.features.live.LiveRailItem
+import tv.own.owntv.features.live.collectRowsOf
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.mono.MonoToast
@@ -114,7 +114,7 @@ internal fun <T : Any> MonoBrowseScreen(
         host = host,
         dialogs = remember(model.series) { MonoBrowseDialogs() },
         lockVm = koinViewModel(),
-        pager = model.pager.collectAsLazyPagingItems(),
+        pager = model.pager.collectRowsOf((level as? MonoBrowseLevel.Grid)?.key ?: selectedKey),
         railItems = railItems,
         selectedKey = selectedKey,
         cards = monoCardTraits(model),

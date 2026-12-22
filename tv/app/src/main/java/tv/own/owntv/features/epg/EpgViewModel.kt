@@ -30,6 +30,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import tv.own.owntv.core.live.GuidePlausibility
 import kotlinx.coroutines.withTimeoutOrNull
 import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.database.dao.ChannelDao
@@ -428,7 +429,7 @@ class EpgViewModel(
         val shift = shiftFor(channel)
         val key = "${channel.id}|$shift|$from|$to"
         cachedRow(key)?.let { return it }
-        val list = guideReader.row(channel, custom.value, epgOffset.value, from, to)
+        val list = withContext(Dispatchers.Default) { guideReader.row(channel, custom.value, epgOffset.value, from, to).filter(GuidePlausibility::believable) }
         if (list.isNotEmpty()) putRow(key, list)
         return list
     }
@@ -515,8 +516,7 @@ class EpgViewModel(
             .distinctUntilChanged()
             .onEach { load() }
             .launchIn(viewModelScope)
-        // Reload the guide when its own sort, or (for the LIVE_TV mode) the Live sort, changes.
-        // drop(1): the screen triggers the initial load itself.
+        // Reload the guide when its own sort, or (for the LIVE_TV mode) the Live sort, changes (drop(1) as above).
         settings.sortGuide
             .drop(1)
             .distinctUntilChanged()
@@ -584,7 +584,7 @@ class EpgViewModel(
             }
             .distinctUntilChanged()
             .drop(1)
-            .onEach { load() }
+            .onEach { if (!settings.useNewUi.first()) load() } // the new Live page has a list of its own
             .launchIn(viewModelScope)
     }
 

@@ -11,7 +11,6 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.PagingSource
-import androidx.paging.cachedIn
 import androidx.paging.filter
 import androidx.paging.map
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -101,6 +100,10 @@ import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.player.PlaylistItem
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.features.live.KeyedPages
+import tv.own.owntv.features.live.ShownCategory
+import tv.own.owntv.features.live.keyedPages
+import tv.own.owntv.features.live.lockBetween
 import tv.own.owntv.core.live.parseLiveKey
 import tv.own.owntv.core.live.serialize
 import tv.own.owntv.ui.shared.components.RatingFilterOption
@@ -648,11 +651,20 @@ class SeriesViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), defaultRail)
 
-    val series: Flow<PagingData<SeriesEntity>> = combine(
-        _selected, ctx, _search.map { it.trim() }.debounce(300).distinctUntilChanged(), sortMode, _listRefresh,
-    ) { key, c, query, sort, _ -> Args(key, c, query, sort) }
+    /** Read ahead of any choice, so choosing a category waits for its titles only. */
+    private val listArgs: StateFlow<Pair<Args, CustState>?> = combine(
+        ctx, _search.map { it.trim() }.debounce(300).distinctUntilChanged(), sortMode, _listRefresh,
+    ) { c, query, sort, tick -> Args(LiveKey.All, c, query, sort, tick) }
         .combine(ratingFilter) { args, filter -> args.copy(ratingFilter = filter) }
         .combine(custResolved.filterNotNull()) { args, cs -> args to cs }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** The titles of the category chosen now; none while it is closed behind the PIN. */
+    val series: StateFlow<KeyedPages<SeriesEntity>> = combine(_selected, custom) { key, c -> ShownCategory(key, c.seals(key)) }
+        .keyedPages(viewModelScope, ::pagesOf)
+
+    private fun pagesOf(key: LiveKey): Flow<PagingData<SeriesEntity>> = listArgs.filterNotNull()
+        .map { (args, cs) -> args.copy(key = key) to cs }
         // Rebuild the pager when a folder gains/loses manual order: the fast-path plain
         // PagingSource doesn't observe content_order, so the switch must recreate it.
         .combine(orderedContexts) { p, _ -> p }
@@ -678,13 +690,14 @@ class SeriesViewModel(
                 }
             }
         }
-        .cachedIn(viewModelScope)
 
     private data class Args(
         val key: LiveKey,
         val ctx: Ctx,
         val query: String,
         val sort: SettingsRepository.SortMode,
+        /** Counts the changes the query itself does not see ([_listRefresh]). */
+        val refresh: Int = 0,
         val ratingFilter: RatingFilterOption = RatingFilterOption.ALL,
     )
 
@@ -851,6 +864,8 @@ class SeriesViewModel(
     fun select(key: LiveKey) {
         if (lockedKey != null) return
         categoryMemory.picked(key)
+        // Nothing of a locked category stays behind in the page's header.
+        if (railItems.value.lockBetween(_selected.value, key)) _selectedSeries.value = null
         _selected.value = key
         // Core's lazy-catalogue drain fills categories in the provider's order; tell it the user is
         // here so this one is served next. A no-op for every playlist that was not

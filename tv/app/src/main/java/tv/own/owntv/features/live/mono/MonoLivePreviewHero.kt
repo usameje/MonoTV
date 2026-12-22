@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.player.ExoPreviewSurface
+import tv.own.owntv.features.live.LivePerf
 import tv.own.owntv.player.LivePreviewEngine
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -40,6 +42,7 @@ internal fun MonoLivePreviewHero(
     val playing = showVideo &&
         previewState != LivePreviewEngine.State.IDLE &&
         previewState != LivePreviewEngine.State.ERROR
+    LaunchedEffect(previewState) { if (previewState == LivePreviewEngine.State.PLAYING) LivePerf.previewPlaying() }
     val colors = MonoThemeTokens.colors
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 

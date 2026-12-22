@@ -9,7 +9,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
+import tv.own.owntv.features.live.CursorPlace
 import tv.own.owntv.features.live.LiveRailItem
+import tv.own.owntv.features.live.LiveSteps
 import java.util.Calendar
 
 private const val HALF_HOUR_MS = 30L * 60_000L
@@ -126,6 +128,21 @@ internal fun monoCursorStep(
         }
     }
     return target.coerceIn(windowStart, (windowEnd - 1L).coerceAtLeast(windowStart))
+}
+
+/** [monoCursorStep] that never passes the programme on air: reaching it, or going back beyond it, is now. */
+internal fun monoStepTime(
+    programmes: List<EpgProgrammeEntity>,
+    cursorMs: Long,
+    dir: Int,
+    windowStart: Long,
+    windowEnd: Long,
+    nowMs: Long,
+): Long {
+    val next = monoCursorStep(programmes, cursorMs, dir, windowStart, windowEnd)
+    val onAir = LiveSteps.placeOf(next, monoProgrammeAt(programmes, next), nowMs) == CursorPlace.NOW
+    val passed = if (dir < 0) next < nowMs else cursorMs < nowMs && next > nowMs && monoProgrammeAt(programmes, nowMs) != null
+    return if (onAir || passed) nowMs else next
 }
 
 /** Midnight timestamp in local timezone for `today + dayOffset`. */

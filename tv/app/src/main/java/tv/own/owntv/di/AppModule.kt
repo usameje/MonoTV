@@ -11,6 +11,11 @@ import org.koin.core.module.dsl.viewModelOf
 import tv.own.owntv.features.more.MoreCountsViewModel
 import tv.own.owntv.features.shell.RailCountsViewModel
 import org.koin.dsl.module
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.qualifier.named
+import tv.own.owntv.core.customize.CategoryLockView
+import tv.own.owntv.core.customize.CategoryUnlockSession
+import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.features.categorylock.CategoryLockViewModel
 import tv.own.owntv.features.customize.CustomizeItemsViewModel
 import tv.own.owntv.features.customize.CustomizeViewModel
@@ -51,6 +56,9 @@ import tv.own.owntv.features.subtitles.SubtitleSearchViewModel
 import tv.own.owntv.features.details.SimilarMoviesReader
 import tv.own.owntv.features.details.SimilarSeriesReader
 
+/** The customizations with every lock closed, whatever the PIN has opened. */
+internal val CLOSED_LOCKS = named("closed_locks")
+
 /**
  * Root Koin module. Each feature will contribute its own bindings as the app grows;
  * for now this wires settings persistence and the shell view model.
@@ -71,7 +79,15 @@ val appModule = module {
     singleOf(::LiveEpgReader)
     singleOf(::GuideReader)
     singleOf(::SearchReader)
-    singleOf(::HomeFeedReader)
+    // For the screens that show no category (Home, the hubs, Library, More, Downloads): what the PIN opened
+    // for the category on screen stays hidden there, so nothing has to disappear from them afterwards.
+    single(CLOSED_LOCKS) { CustomizationStore(androidContext(), CategoryLockView(get(), CategoryUnlockSession(), get())) }
+    single { 
+        HomeFeedReader(
+            planner = get(), movieDao = get(), seriesDao = get(), channelDao = get(), categoryDao = get(), customize = get(CLOSED_LOCKS),
+            sourceDao = get(), settings = get(), profileDao = get(), trendingDao = get(), guide = get(),
+        )
+    }
     singleOf(::NewReleasesReader)
     singleOf(::SimilarMoviesReader)
     singleOf(::SimilarSeriesReader)
@@ -95,9 +111,44 @@ val appModule = module {
         tv.own.owntv.features.home.DaoContinueLookup(get(), get(), get())
     }
     single { tv.own.owntv.features.vod.mono.MetadataLanguage(settings = get(), scope = get()) }
-    viewModelOf(::HomeViewModel)
+    viewModel {
+        HomeViewModel(
+            feed = get(),
+            movieDao = get(),
+            seriesDao = get(),
+            channelDao = get(),
+            sourceDao = get(),
+            settings = get(),
+            profileDao = get(),
+            heroPreviewEngine = get(),
+            historyDao = get(),
+            progressDao = get(),
+            metadata = get(),
+            trendingDao = get(),
+            favoriteDao = get(),
+            userDataWriter = get(),
+            customize = get(CLOSED_LOCKS),
+            libraryLoading = get(),
+            gate = get(),
+        )
+    }
     viewModelOf(::ForYouViewModel)
-    viewModelOf(::MonoVodHubViewModel)
+    viewModel {
+        MonoVodHubViewModel(
+            movieDao = get(),
+            seriesDao = get(),
+            categoryDao = get(),
+            profileDao = get(),
+            sourceDao = get(),
+            progressDao = get(),
+            favoriteDao = get(),
+            settings = get(),
+            customize = get(CLOSED_LOCKS),
+            metadata = get(),
+            database = get(),
+            seasonCounts = get(),
+        )
+    }
     viewModelOf(::SetupViewModel)
     viewModelOf(::DisplaySizeViewModel)
     // Takes a Context first; Koin resolves it from androidContext().
@@ -237,8 +288,42 @@ val appModule = module {
     viewModelOf(::DeleteSubtitlesViewModel)
     viewModelOf(::SubtitleSearchViewModel)
     viewModelOf(::FolderSubtitleViewModel)
-    viewModelOf(::DownloadsViewModel)
-    viewModelOf(::RecordingsViewModel)
+    viewModel {
+        DownloadsViewModel(
+            appContext = get(),
+            downloadDao = get(),
+            movieDao = get(),
+            seriesDao = get(),
+            categoryDao = get(),
+            profileDao = get(),
+            customize = get(CLOSED_LOCKS),
+            settings = get(),
+            downloadManager = get(),
+            player = get(),
+            externalPlayerLauncher = get(),
+            subtitleController = get(),
+            metadata = get(),
+            tracker = get(),
+            playingFiles = get(),
+            downloadPlayback = get(),
+            gate = get(),
+            fileCategories = get(),
+        )
+    }
+    viewModel {
+        RecordingsViewModel(
+            appContext = get(),
+            settings = get(),
+            recordings = get(),
+            player = get(),
+            externalPlayerLauncher = get(),
+            channelDao = get(),
+            customize = get(CLOSED_LOCKS),
+            playingFiles = get(),
+            gate = get(),
+            fileCategories = get(),
+        )
+    }
     // 23 constructor parameters — spelled out like LiveViewModel, at the edge of what viewModelOf generates.
     viewModel {
         EpgViewModel(
@@ -274,9 +359,40 @@ val appModule = module {
     viewModelOf(::EpgSourcesViewModel)
     viewModelOf(::ChannelNameCleanupViewModel)
     // The counts the More rows and the Favourites / History tabs carry.
-    viewModelOf(::MoreCountsViewModel)
+    viewModel {
+        MoreCountsViewModel(
+            channelDao = get(),
+            movieDao = get(),
+            seriesDao = get(),
+            historyDao = get(),
+            progressDao = get(),
+            contentOrderDao = get(),
+            userDataWriter = get(),
+            guide = get(),
+            customize = get(CLOSED_LOCKS),
+            settings = get(),
+            sourceDao = get(),
+            localSync = get(),
+            categoryDao = get(),
+            profileDao = get(),
+        )
+    }
     // The counts beside the sections in the open Stage rail.
-    viewModelOf(::RailCountsViewModel)
+    viewModel {
+        RailCountsViewModel(
+            channelDao = get(),
+            movieDao = get(),
+            seriesDao = get(),
+            downloadDao = get(),
+            settings = get(),
+            sourceDao = get(),
+            historyDao = get(),
+            progressDao = get(),
+            profileDao = get(),
+            categoryDao = get(),
+            customize = get(CLOSED_LOCKS),
+        )
+    }
     viewModelOf(::CategoryLockViewModel)
     single { tv.own.owntv.features.settings.lock.MenuChangeGate(get()) }
 }

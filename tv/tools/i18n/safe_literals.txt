@@ -41,6 +41,7 @@
 1	performance	app/src/main/java/tv/own/owntv/OwnTVApp.kt	koin-started
 1	technical	app/src/main/java/tv/own/owntv/OwnTVApp.kt	usameje/MonoTV
 3	empty	app/src/main/java/tv/own/owntv/core/i18n/LocalizedContent.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/di/AppModule.kt	closed_locks
 1	sql	app/src/main/java/tv/own/owntv/di/AppModule.kt	episodes
 1	empty	app/src/main/java/tv/own/owntv/features/autostart/AutoStart.kt	\0
 1	file-path	app/src/main/java/tv/own/owntv/features/autostart/AutoStart.kt	/proc/self/cmdline
@@ -216,6 +217,15 @@
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupJumpDialog.kt	programme-start
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupManualTimeDialog.kt	:
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupManualTimeDialog.kt	EEEMMMd
+1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	all
+1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	catchup
+1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	custom
+1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	favorites
+1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	history
+1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	live_category key=${idOf(key)} rows=$rows ms=${now() - chosenAt}
+1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	live_focus_step row=$row ms=${now() - pressedAt}
+1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	live_preview channel=$channelId checksMs=${now() - previewAt}
+1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	live_preview_playing channel=$previewId ms=${now() - previewAt}
 2	empty	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	+
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	EEE

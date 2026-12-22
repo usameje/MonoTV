@@ -15,6 +15,7 @@ import org.koin.compose.koinInject
 import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.core.nav.MainSection
+import tv.own.owntv.features.categorylock.CategoryVisitEffect
 import tv.own.owntv.features.home.HomeViewModel
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.movies.MovieViewModel
@@ -167,6 +168,7 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
         if (selectedSection != MainSection.FILES) focusChrome()
         Unit
     }
+    CategoryVisitEffect(shellVm, liveVm, movieVm, seriesVm)
     SealedPlaybackEffect(shellVm, liveVm, movieVm, seriesVm, player, { state.multiview }, exitPlayer)
     // The sleep timer's "stop" on a television. Closing the player alone is not a stop here: a
     // live channel carries on in the preview pane, and a Multiview grid is not the player at all. So

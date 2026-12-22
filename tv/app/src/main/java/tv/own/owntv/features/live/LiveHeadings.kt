@@ -11,6 +11,13 @@ import tv.own.owntv.core.settings.SettingsRepository.SortMode
 internal fun showsHeadings(key: LiveKey, query: String, sort: SortMode): Boolean =
     query.isBlank() && sort == SortMode.PLAYLIST && (key is LiveKey.Folder || key == LiveKey.All)
 
+/** The entries the list for [key] must leave out because they are headings it does not show. */
+internal fun headingsLeftOut(headings: Map<Long, ChannelHeading>, key: LiveKey, query: String, sort: SortMode): Set<Long> = when {
+    showsHeadings(key, query, sort) -> emptySet()
+    key is LiveKey.Folder -> headings.filterValues { it.categoryId == key.id }.keys
+    else -> headings.keys
+}
+
 /** The channel counts without the headings among them; those in [hiddenCategories] are not in All's count. */
 internal fun Map<LiveKey, Int>.withoutHeadings(headings: Map<Long, ChannelHeading>, hiddenCategories: Set<Long>): Map<LiveKey, Int> {
     if (headings.isEmpty()) return this

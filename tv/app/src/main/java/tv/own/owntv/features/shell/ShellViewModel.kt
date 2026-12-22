@@ -38,6 +38,7 @@ import tv.own.owntv.core.theme.FontCustomization
 import tv.own.owntv.core.theme.UiFontScale
 import tv.own.owntv.core.theme.UiZoom
 import tv.own.owntv.core.categorylock.CategoryRelock
+import tv.own.owntv.core.categorylock.CategoryVisit
 import tv.own.owntv.core.categorylock.onProfileSwitch
 import tv.own.owntv.core.categorylock.SealedPlaybackGuard
 import tv.own.owntv.ui.shared.theme.MonoThemeId
@@ -83,6 +84,9 @@ class ShellViewModel(
 
     /** Relocks the categories the PIN opened when the app leaves the screen or the profile changes. */
     private val relock = CategoryRelock(viewModelScope, settings, customize, categoryUnlocks)
+
+    /** Closes the category the PIN opened when the user leaves it for another place in the app. */
+    internal val visit = CategoryVisit(relock::leftCategory)
 
     init {
         // One-time: move any existing playlist EPG into the new standalone EPG sources (v2.2.0).

@@ -53,7 +53,8 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.epg.programmeMinutesRemaining
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-import tv.own.owntv.core.live.GuidePlausibility
+import tv.own.owntv.features.live.LiveExit
+import tv.own.owntv.features.live.LiveSteps
 import tv.own.owntv.features.home.timeLeftText
 import tv.own.owntv.ui.shared.components.MonoTechBadge
 
@@ -92,17 +93,17 @@ internal fun MonoLiveEpgRow(
 ) {
     val cacheRevision by epgVm.cacheRevision.collectAsStateWithLifecycle()
     val programmes by produceState(
-        initialValue = epgVm.cachedProgrammesInWindow(channel, windowStart, windowEnd).orEmpty().filter(GuidePlausibility::believable),
+        initialValue = remember(channel.id, windowStart, windowEnd) { epgVm.cachedProgrammesInWindow(channel, windowStart, windowEnd).orEmpty() },
         channel.id,
         windowStart,
         windowEnd,
         cacheRevision,
     ) {
-        val loaded = epgVm.programmesInWindow(channel, windowStart, windowEnd).filter(GuidePlausibility::believable)
+        val loaded = epgVm.programmesInWindow(channel, windowStart, windowEnd)
         value = loaded
         if (loaded.isEmpty()) {
             delay(EMPTY_RETRY_DELAY_MS)
-            val retry = epgVm.programmesInWindow(channel, windowStart, windowEnd).filter(GuidePlausibility::believable)
+            val retry = epgVm.programmesInWindow(channel, windowStart, windowEnd)
             if (retry.isNotEmpty()) value = retry
         }
     }
@@ -148,7 +149,6 @@ internal fun MonoLiveEpgRow(
                     layoutDirection = layoutDirection,
                     programmes = { programmes },
                     cursorMs = cursorMs,
-                    nowMs = nowMs,
                     getOkDown = { okDown },
                     setOkDown = { okDown = it },
                     onStepRow = onStepRow,
@@ -273,7 +273,6 @@ private fun Modifier.monoRowKeys(
     layoutDirection: LayoutDirection,
     programmes: () -> List<EpgProgrammeEntity>,
     cursorMs: Long,
-    nowMs: Long,
     getOkDown: () -> Boolean,
     setOkDown: (Boolean) -> Unit,
     onStepRow: (Int) -> Boolean,
@@ -301,9 +300,8 @@ private fun Modifier.monoRowKeys(
             HorizontalDirection.END -> { if (down) onStepTime(+1); true }
             HorizontalDirection.START -> {
                 if (down) {
-                    val cur = monoProgrammeAt(progs, cursorMs)
-                    val atLiveSlot = cur?.let { nowMs in it.startMs until it.stopMs } ?: (cursorMs <= nowMs + 60_000L)
-                    if (atLiveSlot) onBackToRail() else onStepTime(-1)
+                    val place = LiveSteps.placeOf(cursorMs, monoProgrammeAt(progs, cursorMs), System.currentTimeMillis())
+                    if (LiveSteps.onStart(place) == LiveExit.STEP_BACK) onStepTime(-1) else onBackToRail()
                 }
                 true
             }
