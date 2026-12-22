@@ -97,7 +97,7 @@ Scan to join from your phone:
 ### 🧭 Browse
 
 - **The Stage design** — the same look as the OwnTV television app: frosted glass, a full-picture
-  hero, Dark and Light, and a background of your own picture if you like.
+  hero, always dark, and a background of your own picture if you like.
 - **Home** with your own rows in your own order, a hero card for what you were watching, and
   continue-watching rows for films and shows.
 - **Live TV, Movies and Series** with categories, sorting, grid or list, and **pinch to resize** the

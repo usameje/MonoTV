@@ -148,6 +148,8 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | Movies/Series: search inside a category sorts in provider order instead of the chosen sort (`searchInCategory`). | ⬜ غير منجز |
 | Live: the programme page and the Guide still show raw age codes (`TV-MA`) instead of the age badge (`+18`); fix in the Live rewrite. | ⬜ غير منجز |
 | Stalker: auto-next into the next season probably never starts. `SeriesViewModel.continueToNextSeason` finds the finished episode by its stored stream URL, but a Stalker URL is minted per play and never matches; match on the content key instead. Seen in the code, not on the TV. | ⬜ غير منجز |
+| Both apps are dark only; the remaining light code goes with the old screens. | ⬜ غير منجز |
+| Mobile's next-episode card still counts down when auto-play next is off; fix when mobile moves to the new player. | ⬜ غير منجز |
 
 ## Maintenance backlog
 

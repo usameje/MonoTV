@@ -103,7 +103,7 @@ Questions, ideas, bug reports — **join the OwnTV Telegram group:**
 ### 🎨 Look & robustness
 - Your own accent colour and focus highlight, frosted **Glass** with adjustable opacity, and a Stage,
   Picture or Plain background
-- **Dark and Light themes** (or follow the TV) across the whole app, the player included
+- **Dark by design** across the whole app, the player included, whatever the TV itself is set to
 - Font sizing for the interface and for popups, independently
 - **Remote Shortcuts** — map spare colour, number, channel and media keys to 26 actions; **Player buttons**
   choose what OK and a held OK do in the player, swap channel up/down, and turn number keys off
