@@ -199,8 +199,6 @@
     <string name="settings_backup_restore">ബാക്കപ്പും പുനഃസ്ഥാപിക്കലും</string>
     <string name="settings_clear_history">കണ്ടവയുടെ ചരിത്രം മായ്ക്കുക</string>
     <string name="settings_appearance_group">രൂപഭാവം</string>
-    <string name="settings_theme">തീം</string>
-    <string name="settings_theme_description">ലൈറ്റ്, ഡാർക്ക്, അല്ലെങ്കിൽ സിസ്റ്റത്തെ പിന്തുടരുക</string>
     <string name="settings_accent">ആക്സന്റ് നിറം</string>
     <string name="settings_accent_description">ഇന്റർഫേസിന് നിറം നൽകുക — പ്രീസെറ്റുകൾ, പാലറ്റ്, അല്ലെങ്കിൽ ഹെക്സ് കോഡ്</string>
     <string name="settings_focus_highlight">ഫോക്കസ് ഹൈലൈറ്റ്</string>
@@ -313,9 +311,6 @@
     <string name="settings_browsing_description_full">വീണ്ടും വരുമ്പോൾ തത്സമയ ടിവി, സിനിമകൾ, സീരീസ് എന്നിവ എവിടേക്ക് മടങ്ങണം എന്നത്.</string>
     <string name="settings_catchup_timezone_description">ക്യാച്ച്-അപ്പ് സമയമുദ്രകൾ അയയ്ക്കുന്ന വിധം. സ്വയം എന്ന ഓപ്ഷൻ സേവനദാതാവിന്റെ സെർവർ അറിയിക്കുന്ന സമയമേഖല ഉപയോഗിക്കുന്നു, അത് അറിയിക്കുന്നില്ലെങ്കിൽ നിങ്ങളുടെ ഉപകരണത്തിന്റേത്. ഉപകരണം തിരഞ്ഞെടുക്കാം, അല്ലെങ്കിൽ സമയ വ്യത്യാസം നിങ്ങൾക്കുതന്നെ സജ്ജമാക്കാം.</string>
     <string name="settings_manual">നേരിട്ട്</string>
-    <string name="settings_theme_dark">ഡാർക്ക്</string>
-    <string name="settings_theme_light">ലൈറ്റ്</string>
-    <string name="settings_theme_system">സിസ്റ്റം</string>
     <string name="settings_accent_teal">ടീൽ</string>
     <string name="settings_accent_blue">നീല</string>
     <string name="settings_accent_violet">വയലറ്റ്</string>
@@ -359,7 +354,6 @@
     <string name="settings_search_keywords_browsing">ഓർക്കുക സ്ഥാനം സ്ക്രോൾ വിഭാഗം അവസാനം ഇനം തത്സമയം സിനിമകൾ സീരീസ് പുനഃസജ്ജമാക്കുക മുകളിൽ</string>
     <string name="settings_search_keywords_home">നിരകൾ പ്രധാനം പുനഃക്രമീകരിക്കുക ഫിൽട്ടർ</string>
     <string name="settings_search_keywords_metadata">പോസ്റ്ററുകൾ കഥാസംഗ്രഹങ്ങൾ അഭിനേതാക്കൾ റേറ്റിംഗുകൾ</string>
-    <string name="settings_search_keywords_theme">ലൈറ്റ് ഡാർക്ക് സിസ്റ്റം</string>
     <string name="settings_search_keywords_glass">ഗ്ലാസ് സുതാര്യത ബ്ലർ ഫ്രോസ്റ്റ് അർധസുതാര്യം പശ്ചാത്തലം വാൾപേപ്പർ</string>
     <string name="settings_search_keywords_accent">നിറം പാലറ്റ് ഹെക്സ് പ്രീസെറ്റ്</string>
     <string name="settings_search_keywords_focus">ഫോക്കസ് ബോർഡർ അതിർ തിരഞ്ഞെടുപ്പ് കഴ്‌സർ രൂപരേഖ</string>
@@ -591,7 +585,6 @@
     <string name="settings_catchup_player_external">ബാഹ്യ പ്ലെയർ</string>
     <string name="settings_download_folder_title">ഡൗൺലോഡ് ഫോൾഡർ തിരഞ്ഞെടുക്കുക</string>
     <string name="settings_pick_background_title">ഒരു പശ്ചാത്തല ചിത്രം തിരഞ്ഞെടുക്കുക</string>
-    <string name="settings_theme_dialog">തീം</string>
     <string name="settings_app_startup_dialog">ആപ്പ് ആരംഭിക്കൽ</string>
     <string name="settings_animations_dialog">ആനിമേഷനുകൾ</string>
     <string name="settings_close">അടയ്ക്കുക</string>
@@ -1290,6 +1283,7 @@
     <string name="settings_card_profile">കാഴ്ചക്കാർ, കിഡ്‌സ് മോഡ്, PIN ലോക്ക്</string>
     <string name="settings_card_sources">പ്ലേലിസ്റ്റുകൾ, EPG, ഓർമ്മപ്പെടുത്തലുകൾ, ക്യാച്ച്-അപ്പ്</string>
     <string name="settings_card_appearance">തീം, ആക്സന്റ്, ഗ്ലാസ്, ടെക്സ്റ്റ്</string>
+    <string name="settings_card_appearance_mobile">ആക്സന്റ്, ഗ്ലാസ്, ടെക്സ്റ്റ്</string>
     <string name="settings_card_layout">നാവിഗേഷൻ, പാനലുകൾ, ഹോം, മെനുകൾ</string>
     <string name="settings_card_content">വിഭാഗങ്ങൾ, TMDB, സബ്‌ടൈറ്റിലുകൾ</string>
     <string name="settings_card_player">ഏത് പ്ലേയർ, സ്ട്രീമിംഗ്</string>
@@ -1507,7 +1501,6 @@
     <string name="settings_help_epg_sources">ലിങ്ക് വഴി XMLTV ഗൈഡ് ഫീഡ് ചേർക്കുക, പുതുക്കുക, അല്ലെങ്കിൽ നീക്കം ചെയ്യുക. ഫീഡുകൾ ടിവി ഗൈഡും ലൈവ് ടിവിയിലെ പരിപാടി വരികളും നിറയ്ക്കും.</string>
     <string name="settings_help_guide_days">ഗൈഡ് എത്ര ദിവസത്തെ പരിപാടികൾ മുന്നോട്ട് സൂക്ഷിക്കണം. ദിവസങ്ങൾ കുറച്ചാൽ ഗൈഡ് വേഗം പുതുക്കും, ഡാറ്റാബേസ് ചെറുതാകും.</string>
     <string name="settings_help_catchup_timezone">ക്യാച്ച്-അപ്പ് നിങ്ങളുടെ ദാതാവിന്റെ ആർക്കൈവിൽ നിന്ന് പരിപാടികൾ പ്ലേ ചെയ്യുന്നു. സ്വയം എന്ന ഓപ്ഷൻ ദാതാവ് അറിയിക്കുന്ന സമയമേഖല ഉപയോഗിക്കുന്നു, അറിയിക്കുന്നില്ലെങ്കിൽ ടിവിയുടെ സ്വന്തം സമയം; എന്നിട്ടും ക്യാച്ച്-അപ്പ് തെറ്റായ സമയത്ത് തുടങ്ങുന്നുവെങ്കിൽ ഒരു സ്ഥിര UTC ഓഫ്സെറ്റ് തിരഞ്ഞെടുക്കുക. ക്യാച്ച്-അപ്പ് ഏത് പ്ലെയർ ഉപയോഗിക്കണമെന്നും ഇവിടെ തിരഞ്ഞെടുക്കാം.</string>
-    <string name="settings_help_theme">MonoTV ഡാർക്കിനായി രൂപകൽപ്പന ചെയ്തതാണ്. സിസ്റ്റം ടിവിയുടെ സ്വന്തം ക്രമീകരണം ഉണ്ടെങ്കിൽ പിന്തുടരും; ലൈറ്റ് വെളിച്ചമുള്ള മുറിക്ക് യോജിക്കും.</string>
     <string name="settings_help_accent">എല്ലായിടത്തും ബട്ടണുകൾ, ഫോക്കസ് തിളക്കം, പുരോഗതി ബാറുകൾ, ഹൈലൈറ്റുകൾ എന്നിവയ്ക്ക് നിറം നൽകുന്നു. ഒരു പ്രീസെറ്റ് തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ പാലറ്റിനും ഏത് ഹെക്സ് കോഡിനും OK അമർത്തുക.</string>
     <string name="settings_help_focus">ഫോക്കസ് ഉള്ളതിന് ചുറ്റും വരയ്ക്കുന്ന വളയം. സോഫയിൽ നിന്ന് എളുപ്പം കാണാൻ നിറവും കനവും തിരഞ്ഞെടുക്കുക.</string>
     <string name="settings_help_fonts">MonoTV-യിൽ മുഴുവൻ ഉപയോഗിക്കുന്ന ഫോണ്ടും എഴുത്തിന്റെ വലുപ്പവും. പോപ്പപ്പുകളും ഇതേ ഫോണ്ട് ഉപയോഗിക്കും.</string>

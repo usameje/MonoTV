@@ -33,7 +33,6 @@ internal fun ShellHome(
             monoHome = monoHome,
             trailerAllowed = playerMode == PlayerMode.NONE && !detailsFullBleed,
             onPlayMovie = { id, pos -> scope.launch { movieVm.playByIdAsync(id, pos) { openFullscreen(MainSection.MOVIES) } } },
-            onPlayEpisode = { seriesId, epId, pos -> scope.launch { seriesVm.playFromHomeAsync(seriesId, epId, pos) { openFullscreen(MainSection.SERIES) } } },
             onPlayChannel = { id, zap -> scope.launch { if (liveVm.ensurePlayingByIdAsync(id, zap)) openFullscreen(MainSection.LIVE_TV) } },
             onOpenMovie = ::openDetachedMovie,
             onOpenSeries = ::openDetachedSeries,

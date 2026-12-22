@@ -209,6 +209,8 @@
     <string name="home_trending_style_full_bleed">Full-bleed</string>
     <!-- Translators: A running time or time left in hours and minutes, abbreviated, e.g. "1 h 05 min". -->
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> h <xliff:g id="minutes">%2$02d</xliff:g> min</string>
+    <!-- Translators: A running time or time left of whole hours, abbreviated, with no minutes, e.g. "2 h". -->
+    <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> h</string>
     <!-- Translators: Time remaining, e.g. "31 min left". "duration" is a formatted duration. -->
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> left</string>
     <string name="settings_trending_status_off">Now Trending is turned off.</string>

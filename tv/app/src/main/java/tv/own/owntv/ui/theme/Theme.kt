@@ -14,15 +14,6 @@ import tv.own.owntv.core.theme.AnimationLevel
 import tv.own.owntv.core.theme.AppFontFamily
 import tv.own.owntv.core.theme.PopupFontScale
 import tv.own.owntv.core.theme.PopupSizeScale
-import tv.own.owntv.core.theme.ThemeMode
-
-/**
- * Available OwnTV themes. Persisted via DataStore and selectable from Settings → Theme.
- * SYSTEM follows the platform dark/light setting.
- */
-enum class ThemeMode { SYSTEM, DARK, LIGHT }
-
-val LocalThemeMode = staticCompositionLocalOf { ThemeMode.DARK }
 
 /**
  * Width of the focus ring the user picks in Settings, to make the selection prominent.
@@ -84,11 +75,10 @@ private fun schemeFrom(c: OwnTVColors): ColorScheme =
         )
     }
 
+/** Always dark, whatever the device's own setting is. The light values left in the old Stage and OwnTV code are never used. */
 @Composable
 fun OwnTVTheme(
-    themeMode: ThemeMode,
     accent: AccentColor,
-    systemInDarkTheme: Boolean,
     customAccent: String = "",
     focusHighlight: String = "",
     focusBorderWidthDp: Int = 2,
@@ -99,14 +89,8 @@ fun OwnTVTheme(
     popupSizePercent: Int = PopupSizeScale.DEFAULT,
     content: @Composable () -> Unit,
 ) {
-    val useDark = when (themeMode) {
-        ThemeMode.DARK -> true
-        ThemeMode.LIGHT -> false
-        ThemeMode.SYSTEM -> systemInDarkTheme
-    }
-
     val colors = ownTvColors(
-        isDark = useDark,
+        isDark = true,
         accent = accent,
         customAccent = customAccent,
         focusHighlight = focusHighlight,
@@ -114,8 +98,7 @@ fun OwnTVTheme(
 
     CompositionLocalProvider(
         LocalOwnTVColors provides colors,
-        LocalStagePalette provides if (useDark) StagePalette.Dark else StagePalette.Light,
-        LocalThemeMode provides themeMode,
+        LocalStagePalette provides StagePalette.Dark,
         LocalFocusBorderWidth provides focusBorderWidthDp.dp,
         LocalAnimationLevel provides animationLevel,
         LocalMainFontFamily provides mainFontFamily.asComposeFamily(),

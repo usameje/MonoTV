@@ -1,5 +1,6 @@
 package tv.own.owntv.features.vod.mono
 
+import tv.own.owntv.ui.shared.details.pickOverview
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -8,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.map
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 import tv.own.owntv.core.customize.CustomizeKeys
 import tv.own.owntv.core.database.entity.MovieEntity
@@ -37,8 +39,23 @@ internal fun MonoMoviesBrowseScreen(
 ) {
     val vm: MovieViewModel = koinViewModel()
     val hubVm: MonoVodHubViewModel = koinViewModel()
+    ContinueFeedFromHome(hubVm)
     val model = remember(vm, hubVm) { MovieBrowseModel(vm, hubVm) }
     MonoBrowseScreen(model, monoBrowse, restoreFocus, onRestored, onEntryHook, modifier)
+}
+
+/**
+ * Hands For you's Continue watching (the activity's `HomeViewModel`, read from core's `HomeFeedReader`)
+ * to the hub: the same resume points and filters, refreshed with it, but up to 20 of each type
+ * where For you keeps 10 mixed.
+ */
+@Composable
+internal fun ContinueFeedFromHome(hubVm: MonoVodHubViewModel) {
+    val homeVm: tv.own.owntv.features.home.HomeViewModel = koinViewModel()
+    val home by homeVm.uiState.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(home.hubContinueMovies, home.hubContinueSeries) {
+        hubVm.setContinueFeed(home.hubContinueMovies, home.hubContinueSeries)
+    }
 }
 
 private class MovieBrowseModel(
@@ -67,7 +84,7 @@ private class MovieBrowseModel(
     override val recent = hub.movieRecent
     override val continueItems = hub.movieContinue
     override val favorites = hub.movieFavorites
-    override val continueProgress = hub.movieContinueProgress
+    override val continueCards = hub.movieContinueCards
     override val allCount = hub.movieAllCount
     override val categoryCounts = hub.movieCategoryCounts
     override val categoryPreviews = hub.movieCatPreviews
@@ -98,6 +115,8 @@ private class MovieBrowseModel(
     override val facts = hub.movieFacts.facts
     override fun requestFacts(item: MovieEntity) = hub.movieFacts.request(item)
     override fun focusFacts(item: MovieEntity) = hub.movieFacts.requestFocused(item)
+    override val seasonCounts = kotlinx.coroutines.flow.MutableStateFlow(emptyMap<Long, Int>())
+    override fun requestSeasonCounts(ids: List<Long>) = Unit
     override fun claimHoldHint() = hub.claimHoldHint()
     override fun providerBackdrop(item: MovieEntity) = item.backdropUrl
     override fun requestCategoryPreview(categoryId: Long) = hub.requestMovieCategoryPreview(categoryId)
@@ -123,15 +142,18 @@ private class MovieBrowseModel(
     override fun cancelCategoryMove() = vm.cancelCategoryMove()
 
     @Composable
-    override fun heroInfo(item: MovieEntity, posterUrl: String?, mode: MetadataMode): MonoVodHeroInfo {
+    override fun heroInfo(item: MovieEntity, posterUrl: String?, texts: MonoHeaderTexts): MonoVodHeroInfo {
         val meta by vm.selectedMovieMeta.collectAsStateWithLifecycle()
         val facts by hub.movieFacts.facts.collectAsStateWithLifecycle()
-        return buildMovieHeroInfo(item, meta?.takeIf { it.movieId == item.id }, facts[item.id], posterUrl, mode)
+        return buildMovieHeroInfo(item, meta?.takeIf { it.movieId == item.id }, facts[item.id], posterUrl, texts.mode, texts.language)
     }
 
     @Composable
-    override fun hubContent(item: MovieEntity, art: CachedArtwork?, facts: MetadataCacheEntity?, mode: MetadataMode) =
-        movieHubHeroContent(item, art, facts, mode, movieLength(item, facts))
+    override fun hubContent(item: MovieEntity, art: CachedArtwork?, facts: MetadataCacheEntity?, texts: MonoHeaderTexts) =
+        movieHubHeroContent(
+            item, art, facts, texts.mode, texts.language, movieLength(item, facts), stringResource(R.string.details_list_separator),
+            qualityRank = rememberMovieQualityRank(item),
+        )
 
     @Composable
     override fun OptionsMenu(item: MovieEntity, callbacks: MonoMenuCallbacks) =
@@ -145,6 +167,7 @@ internal fun buildMovieHeroInfo(
     facts: MetadataCacheEntity?,
     posterUrl: String?,
     metadataMode: tv.own.owntv.core.metadata.MetadataMode,
+    language: String,
 ): MonoVodHeroInfo {
     val cache = facts ?: meta?.cache
     val tmdbWins = metadataMode == tv.own.owntv.core.metadata.MetadataMode.TMDB_ONLY
@@ -174,9 +197,11 @@ internal fun buildMovieHeroInfo(
         year = null,
         rating = rating?.takeIf { it > 0.0 && it <= 10.0 },
         ratingSource = ratingSource,
-        details = monoHeroFacts(genres, duration, year),
+        details = monoHeroFacts(genres, duration, year, stringResource(R.string.details_list_separator)),
         ageRating = cache?.certification,
-        overview = if (tmdbWins) cache?.overview ?: providerPlot else providerPlot ?: cache?.overview,
+        overview = pickOverview(providerPlot, cache?.overview?.takeIf { metadataMode.enrich }, language, tmdbWins),
+        badges = monoHeroBadges(movie.name, cache?.certification, rememberMovieQualityRank(movie), movie.advertisedCapabilities, movie.subtitleLang),
+        genresIndex = monoHeroGenresIndex(genres),
     )
 }
 
@@ -194,7 +219,11 @@ internal fun movieHubHeroContent(
     art: CachedArtwork?,
     facts: MetadataCacheEntity?,
     mode: MetadataMode,
+    language: String,
     lengthLabel: String?,
+    listSeparator: String,
+    /** The badge's rank: the stored real size over the title's ([rememberMovieQualityRank]). */
+    qualityRank: Int = movie.qualityRank,
 ): HeroContent {
     val (rating, ratingSource) = monoCardRating(movie.effectiveRatingX10, movie.ratingSource, movie.rating)
     val tmdbWins = mode == MetadataMode.TMDB_ONLY
@@ -203,13 +232,15 @@ internal fun movieHubHeroContent(
     return HeroContent(
         title = TitleNormalizer.cleanTitle(movie.canonicalTitle, movie.name).ifBlank { movie.name },
         backdrop = art?.heroBackdropUrl ?: art?.backdropUrl ?: movie.backdropUrl?.takeIf { it.isNotBlank() },
-        description = if (tmdbWins) facts?.overview ?: plot else plot ?: facts?.overview,
+        description = pickOverview(plot, facts?.overview?.takeIf { mode.enrich }, language, tmdbWins),
         rating = rating,
         ratingSource = ratingSource,
-        details = monoHeroFacts(parseJsonArray(facts?.genresJson), lengthLabel, year?.toString()),
+        details = monoHeroFacts(parseJsonArray(facts?.genresJson), lengthLabel, year?.toString(), listSeparator),
         ageRating = facts?.certification,
         logo = art?.logoUrl,
         posterFallback = movie.posterUrl?.takeIf { it.isNotBlank() } ?: art?.posterUrl,
+        badges = monoHeroBadges(movie.name, facts?.certification, qualityRank, movie.advertisedCapabilities, movie.subtitleLang),
+        genresIndex = monoHeroGenresIndex(parseJsonArray(facts?.genresJson)),
     )
 }
 

@@ -95,7 +95,7 @@ class ControlCenteringTest {
     private fun measure(name: String, rtl: Boolean, latin: Boolean) {
         rule.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-                MonoTheme(MonoFormFactor.TV, darkTheme = true) {
+                MonoTheme(MonoFormFactor.TV) {
                     Column(Modifier.testTag("root").background(page).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         for (after in listOf(false, true)) cases.forEach { c -> Control(c, if (latin) c.label else c.arabic, after) }
                     }

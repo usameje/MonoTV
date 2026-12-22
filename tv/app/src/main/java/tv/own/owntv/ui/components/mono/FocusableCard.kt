@@ -67,12 +67,13 @@ fun FocusableCard(
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
     caption: @Composable ColumnScope.(focused: Boolean) -> Unit = {},
+    /** The artwork's shape and its focus ring's: `medium` for cards, `circle` for cast photos. */
+    shape: androidx.compose.ui.graphics.Shape = MonoThemeTokens.shapes.medium,
     artwork: @Composable BoxScope.(focused: Boolean) -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val colors = MonoThemeTokens.colors
-    val shape = MonoThemeTokens.shapes.medium
     Column(
         modifier
             // Above its neighbours, so the next card does not draw over the lifted one.

@@ -359,7 +359,7 @@ private fun movieDetailsActions(
 }
 
 @Composable
-private fun MovieTmdbOverrideDialog(
+internal fun MovieTmdbOverrideDialog(
     movie: MovieEntity,
     vm: MovieViewModel,
     toast: InAppToastState,
@@ -389,7 +389,7 @@ private fun MovieTmdbOverrideDialog(
 }
 
 @Composable
-private fun MovieDeleteSubtitlesOverlay(
+internal fun MovieDeleteSubtitlesOverlay(
     movie: MovieEntity,
     displayTitle: String,
     subs: List<LinkedSubtitle>,

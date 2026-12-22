@@ -34,6 +34,11 @@
     <string name="content_favourite_added_named">Zu Favoriten hinzugefügt: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">Aus Favoriten entfernt: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">Als angesehen markieren</string>
+    <string name="content_mark_watched_up_to">Bis hierher als angesehen markieren</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> Folge als angesehen markieren?</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> Folgen als angesehen markieren?</item>
+    </plurals>
     <string name="content_mark_unwatched">Als nicht angesehen markieren</string>
     <string name="content_move">Verschieben</string>
     <string name="content_category_restore_playlist">Standard wiederherstellen</string>
@@ -111,6 +116,8 @@
     <string name="content_reorder_channel">Sender neu anordnen</string>
     <string name="content_hide_channel">Sender ausblenden</string>
     <string name="content_remove_history">Aus dem Wiedergabeverlauf entfernen</string>
+    <string name="content_remove_continue">Aus „Weiterschauen“ entfernen</string>
+    <string name="content_title_gone">Dieser Titel ist nicht mehr in deiner Playlist</string>
     <string name="content_no_channels_here">Hier sind keine Sender.</string>
     <string name="content_no_channels_found">Keine channels für „<xliff:g id="query">%1$s</xliff:g>“ gefunden</string>
     <string name="content_match_epg">EPG zuordnen</string>

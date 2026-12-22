@@ -34,6 +34,11 @@
     <string name="content_favourite_added_named">Føjet til favoritter: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">Fjernet fra favoritter: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">Markér som set</string>
+    <string name="content_mark_watched_up_to">Markér som set hertil</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one">Markér <xliff:g id="count">%1$d</xliff:g> afsnit som set?</item>
+        <item quantity="other">Markér <xliff:g id="count">%1$d</xliff:g> afsnit som set?</item>
+    </plurals>
     <string name="content_mark_unwatched">Markér som ikke set</string>
     <string name="content_move">Flyt</string>
     <string name="content_category_restore_playlist">Gendan listens standard</string>
@@ -111,6 +116,8 @@
     <string name="content_reorder_channel">Omarranger kanal</string>
     <string name="content_hide_channel">Skjul kanal</string>
     <string name="content_remove_history">Fjern fra historik</string>
+    <string name="content_remove_continue">Fjern fra Se videre</string>
+    <string name="content_title_gone">Denne titel er ikke længere på din playliste</string>
     <string name="content_no_channels_here">Ingen kanaler her.</string>
     <string name="content_no_channels_found">Der blev ikke fundet nogen kanaler for “<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_match_epg">Match EPG</string>

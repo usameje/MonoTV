@@ -34,6 +34,11 @@
     <string name="content_favourite_added_named">Tillagd som favorit: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">Borttagen från favoriter: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">Markera som sedd</string>
+    <string name="content_mark_watched_up_to">Markera som sedd hit</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one">Markera <xliff:g id="count">%1$d</xliff:g> avsnitt som sett?</item>
+        <item quantity="other">Markera <xliff:g id="count">%1$d</xliff:g> avsnitt som sedda?</item>
+    </plurals>
     <string name="content_mark_unwatched">Markera som osedd</string>
     <string name="content_move">Flytta</string>
     <string name="content_category_restore_playlist">Återställ standard</string>
@@ -111,6 +116,8 @@
     <string name="content_reorder_channel">Ändra kanalens ordning</string>
     <string name="content_hide_channel">Dölj kanal</string>
     <string name="content_remove_history">Ta bort från visningshistoriken</string>
+    <string name="content_remove_continue">Ta bort från Fortsätt titta</string>
+    <string name="content_title_gone">Den här titeln finns inte längre i din spellista</string>
     <string name="content_no_channels_here">Inga kanaler här.</string>
     <string name="content_no_channels_found">Inga kanaler hittades för ”<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_match_epg">Matcha EPG</string>

@@ -18,11 +18,15 @@ import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.components.RatingSource
+import tv.own.owntv.features.home.ContinueCard
 
 /** A title being reordered by hand. */
 internal class MonoItemMove(val names: List<String>, val activeIndex: Int)
 
 internal class MonoTmdbName(val title: String, val year: Int?, val hasOverride: Boolean)
+
+/** What decides the words of a header: the metadata mode and language, and the shows' season counts. */
+internal class MonoHeaderTexts(val mode: MetadataMode, val language: String, val seasonCounts: Map<Long, Int>)
 
 /** How one title shows on a card, whichever the type. */
 internal class MonoCardTraits<T>(
@@ -77,7 +81,8 @@ internal interface MonoVodModel<T : Any> {
     val continueItems: StateFlow<List<T>>
     /** "My List": the favourites, in their own order. */
     val favorites: StateFlow<List<T>>
-    val continueProgress: StateFlow<Map<Long, Float>>
+    /** What each Continue watching card plays, by [id]. */
+    val continueCards: StateFlow<Map<Long, ContinueCard>>
     val allCount: StateFlow<Int>
     val categoryCounts: StateFlow<Map<Long, Int>>
     val categoryPreviews: StateFlow<Map<Long, List<T>>>
@@ -109,6 +114,10 @@ internal interface MonoVodModel<T : Any> {
     /** TMDB details asked for on demand, by local id. */
     val facts: StateFlow<Map<Long, MetadataCacheEntity>>
     fun requestFacts(item: T)
+
+    /** The seasons the playlist has of each show ([StoredSeasonCounts]); empty for films. */
+    val seasonCounts: StateFlow<Map<Long, Int>>
+    fun requestSeasonCounts(ids: List<Long>)
     fun focusFacts(item: T)
     fun claimHoldHint(): Boolean
     fun providerBackdrop(item: T): String?
@@ -135,11 +144,11 @@ internal interface MonoVodModel<T : Any> {
     fun cancelCategoryMove()
 
     @Composable
-    fun heroInfo(item: T, posterUrl: String?, mode: MetadataMode): MonoVodHeroInfo
+    fun heroInfo(item: T, posterUrl: String?, texts: MonoHeaderTexts): MonoVodHeroInfo
 
     /** Level 1's panel content, from the cache and the provider's own data. */
     @Composable
-    fun hubContent(item: T, art: CachedArtwork?, facts: MetadataCacheEntity?, mode: MetadataMode): HeroContent
+    fun hubContent(item: T, art: CachedArtwork?, facts: MetadataCacheEntity?, texts: MonoHeaderTexts): HeroContent
 
     @Composable
     fun OptionsMenu(item: T, callbacks: MonoMenuCallbacks)

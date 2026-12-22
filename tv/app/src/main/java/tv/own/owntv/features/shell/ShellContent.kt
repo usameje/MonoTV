@@ -24,7 +24,6 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.nav.MainSection
-import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.features.downloads.DownloadsScreen
 import tv.own.owntv.features.epg.EpgScreen
 import tv.own.owntv.features.home.HomeViewModel
@@ -59,7 +58,10 @@ internal class ShellContentState(
     val searchVm: SearchViewModel,
     val liveVm: LiveViewModel,
     val epgVm: tv.own.owntv.features.epg.EpgViewModel,
+    continueLookup: tv.own.owntv.features.home.ContinueLookup,
 ) {
+    val continueActions = ContinueActions(this, continueLookup)
+
     /** The caller's latest; set on every composition by [rememberShellContentState]. */
     lateinit var onSelectSection: (MainSection) -> Unit
 
@@ -163,11 +165,18 @@ internal fun rememberShellContentState(host: ShellHostScope, onSelectSection: (M
     // there is exactly ONE zap path: liveVm's. The Guide keeps its own EpgViewModel only for the grid.
     val liveVm = org.koin.androidx.compose.koinViewModel<LiveViewModel>()
     val epgVm = org.koin.androidx.compose.koinViewModel<tv.own.owntv.features.epg.EpgViewModel>()
+    val continueLookup = koinInject<tv.own.owntv.features.home.ContinueLookup>()
     val state = remember(host) {
-        ShellContentState(host, scope, shellVm, homeVm, movieVm, seriesVm, searchVm, liveVm, epgVm)
+        ShellContentState(host, scope, shellVm, homeVm, movieVm, seriesVm, searchVm, liveVm, epgVm, continueLookup)
     }
     state.onSelectSection = onSelectSection
     return state
+}
+
+/** Which profile and playlist the Home feed was last asked for, and the player mode seen last. Not state: nothing draws from it. */
+private class FeedLoadMemo {
+    var loadedFor: Pair<Long?, Long>? = null
+    var lastPlayerMode: PlayerMode = PlayerMode.NONE
 }
 
 /** What runs beside the screens: start-up requests and pre-warming, previews, and the way back to Search. */
@@ -217,9 +226,20 @@ internal fun ShellContentEffects(
         if (selectedSection != MainSection.HOME || playerMode != PlayerMode.NONE || detailsOpen) homeVm.stopPreview()
     }
 
+    // Movies and Series read their Continue watching row from this same feed, but do not reload it on
+    // every tab focus: they load it once per profile and playlist, again when the player closes (when a
+    // resume point may have moved), and otherwise follow HomeViewModel's own resume-point observer.
+    val feedLoad = remember { FeedLoadMemo() }
     LaunchedEffect(selectedSection, playerMode, activeProfileId, activePlaylistId) {
-        if (selectedSection == MainSection.HOME && playerMode == PlayerMode.NONE && (activeProfileId?.let { it >= 0 } == true)) {
-            homeVm.refresh(activeProfileId)
+        val profileOk = activeProfileId?.let { it >= 0 } == true
+        val key = activeProfileId to activePlaylistId
+        val hubTab = selectedSection == MainSection.MOVIES || selectedSection == MainSection.SERIES
+        val playerClosed = feedLoad.lastPlayerMode != PlayerMode.NONE && playerMode == PlayerMode.NONE
+        feedLoad.lastPlayerMode = playerMode
+        if (!profileOk || playerMode != PlayerMode.NONE) return@LaunchedEffect
+        if (selectedSection == MainSection.HOME || (hubTab && (playerClosed || feedLoad.loadedFor != key))) {
+            feedLoad.loadedFor = key
+            if (playerClosed) homeVm.refreshAfterPlayback(activeProfileId) else homeVm.refresh(activeProfileId)
         }
     }
 
@@ -240,7 +260,6 @@ internal fun ShellContent(
     selectedSection: MainSection,
     contentStart: Dp,
     onContentFocused: () -> Unit,
-    themeMode: ThemeMode,
     uiZoomPercent: Int,
     onSetZoom: (Int) -> Unit,
     fontCustomization: tv.own.owntv.core.theme.FontCustomization,
@@ -324,7 +343,6 @@ internal fun ShellContent(
             )
 
             selectedSection == MainSection.SETTINGS -> tv.own.owntv.features.settings.lock.SettingsPinGate(onDismiss = { settingsStart = null; openEpgAdd = false; openSourceAdd = false; restoreFocus = true; onSelectSection(shellVm.sectionToLeaveLockedSettings()) }) { SettingsScreen(
-                themeMode = themeMode,
                 uiZoomPercent = uiZoomPercent,
                 onSetZoom = onSetZoom,
                 fontCustomization = fontCustomization,

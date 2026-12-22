@@ -48,7 +48,6 @@ import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.stage.stageBackground
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.LocalGlass
-import tv.own.owntv.core.theme.ThemeMode
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
@@ -71,7 +70,6 @@ internal fun OwnTVShell(
     selectedSection: MainSection,
     visibleSections: Set<MainSection>,
     onSelectSection: (MainSection) -> Unit,
-    themeMode: ThemeMode,
     uiZoomPercent: Int,
     onSetZoom: (Int) -> Unit,
     fontCustomization: tv.own.owntv.core.theme.FontCustomization,
@@ -309,7 +307,6 @@ internal fun OwnTVShell(
                             selectedSection = selectedSection,
                             contentStart = if (navStyle == tv.own.owntv.core.settings.SettingsRepository.NavStyle.DOCKED) 64.mpx else 150.mpx,
                             onContentFocused = { focusedLayer = ShellLayer.CONTENT },
-                            themeMode = themeMode,
                             uiZoomPercent = uiZoomPercent,
                             onSetZoom = onSetZoom,
                             fontCustomization = fontCustomization,

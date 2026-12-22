@@ -19,7 +19,6 @@ import androidx.tv.material3.Text
 import tv.own.owntv.core.theme.AccentColor
 import tv.own.owntv.ui.theme.OwnTVTheme
 import tv.own.owntv.ui.theme.PopupFontTheme
-import tv.own.owntv.core.theme.ThemeMode
 
 /** Debug-only, static screen for checking system glyph fallback on representative TV devices. */
 class FontFallbackQaActivity : ComponentActivity() {
@@ -27,9 +26,7 @@ class FontFallbackQaActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             OwnTVTheme(
-                themeMode = ThemeMode.DARK,
                 accent = AccentColor.TEAL,
-                systemInDarkTheme = true,
             ) {
                 Column(
                     modifier = Modifier

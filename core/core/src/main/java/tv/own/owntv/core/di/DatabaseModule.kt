@@ -123,6 +123,7 @@ val databaseModule = module {
     single { get<OwnTVDatabase>().catalogBackfillDao() }
     single { get<OwnTVDatabase>().epgDao() }
     single { get<OwnTVDatabase>().metadataDao() }
+    single { get<OwnTVDatabase>().videoResolutionDao() }
     single { get<OwnTVDatabase>().trendingDao() }
     single { get<OwnTVDatabase>().subtitleDao() }
 }

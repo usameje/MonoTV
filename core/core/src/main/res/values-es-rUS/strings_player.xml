@@ -79,6 +79,7 @@
     <string name="player_speed_normal_short">1.0x</string>
     <string name="player_speed"><xliff:g id="speed">%1$s</xliff:g>x</string>
     <string name="player_next_episode">Siguiente episodio en <xliff:g id="seconds">%1$d</xliff:g> s</string>
+    <string name="player_next_up_in">Siguiente episodio en <xliff:g id="seconds">%1$d</xliff:g></string>
     <string name="player_play_now">Reproducir ahora</string>
     <string name="player_volume">Volumen</string>
     <string name="player_unmute">Activar sonido</string>
@@ -369,4 +370,5 @@
     <string name="audio_album">Álbum</string>
     <string name="audio_track">Pista</string>
     <string name="audio_file">Archivo</string>
+    <string name="player_tool_trailer_language">Idioma del tráiler</string>
 </resources>

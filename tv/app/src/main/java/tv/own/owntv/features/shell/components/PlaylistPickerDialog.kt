@@ -275,12 +275,7 @@ private fun HighlightedPlaylistPill(label: String, bounds: Rect) {
 @Composable
 private fun MonoPlaylistMarkBadge(mark: PlaylistMark, onFocusSurface: Boolean) {
     val colors = MonoThemeTokens.colors
-    val raw = mark.color
-    val badgeColor = when {
-        onFocusSurface -> colors.onFocus
-        !colors.isDark -> Color(raw.red * 0.72f, raw.green * 0.72f, raw.blue * 0.72f, raw.alpha)
-        else -> raw
-    }
+    val badgeColor = if (onFocusSurface) colors.onFocus else mark.color
     Box(
         Modifier
             .height(20.dp)

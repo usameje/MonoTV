@@ -224,8 +224,6 @@
     <string name="settings_backup_restore">پاشەکەوت &amp; گەڕاندنەوە</string>
     <string name="settings_clear_history">پاککردنەوەی مێژووی سەیرکردن</string>
     <string name="settings_appearance_group">ڕووکار</string>
-    <string name="settings_theme">ڕووکار (Theme)</string>
-    <string name="settings_theme_description">ڕووناک، تاریک یان شوێنکەوتنی سیستەم</string>
     <string name="settings_accent">ڕەنگی تەوەری</string>
     <string name="settings_accent_description">ڕووکار ڕەنگ بکە — ڕێکخراوە، پاڵێت یان کۆدی hex</string>
     <string name="settings_focus_highlight">دیارکردنی فۆکەس</string>
@@ -362,9 +360,6 @@
     <string name="settings_browsing_description_full">ئەوەی تیڤیی ڕاستەوخۆ، فیلم و زنجیرەکان بۆی دەگەڕێنەوە کاتێک دەگەڕێیتەوە.</string>
     <string name="settings_catchup_timezone_description">چۆن کاتەکانی Catch-up دەنێردرێن. Automatic ئەو ناوچەی کاتە بەکاردێنێت کە سێرڤەری دابینکەرەکەت ڕایدەگەیەنێت، یان ئی ئامێرەکەت ئەگەر هیچ ڕانەگەیەنێت. دەتوانیت Device هەڵبژێریت، یان خۆت جیاوازییەکە دابنێیت.</string>
     <string name="settings_manual">دەستی</string>
-    <string name="settings_theme_dark">تاریک</string>
-    <string name="settings_theme_light">ڕووناک</string>
-    <string name="settings_theme_system">سیستەم</string>
     <string name="settings_accent_teal">شینی سەوز</string>
     <string name="settings_accent_blue">شین</string>
     <string name="settings_accent_violet">مۆر</string>
@@ -408,7 +403,6 @@
     <string name="settings_search_keywords_browsing">لەبیرکردنی شوێن سکڕۆڵ پۆل دوایین ئایتم تیڤیی ڕاستەوخۆ فیلم زنجیرە remember position scroll category last item live movies series reset top</string>
     <string name="settings_search_keywords_home">ڕیزەکان سەرەکی ڕیزکردنەوە فلتەر rows hero reorder filter</string>
     <string name="settings_search_keywords_metadata">پۆستەر چیرۆک ئەکتەر هەڵسەنگاندن posters plots cast ratings</string>
-    <string name="settings_search_keywords_theme">ڕووناک تاریک سیستەم light dark system</string>
     <string name="settings_search_keywords_glass">شووشە شەفافی تێکەڵ پاشبنەما glass transparency blur frost translucent background wallpaper</string>
     <string name="settings_search_keywords_accent">ڕەنگ پاڵێت hex ڕێکخراو tint palette preset</string>
     <string name="settings_search_keywords_focus">فۆکەس بازنە سنوور هەڵبژاردن focus ring border selection cursor outline</string>
@@ -630,7 +624,6 @@
     <string name="settings_catchup_player_external">لێدەری دەرەکی</string>
     <string name="settings_download_folder_title">بوخچەی داگرتن هەڵبژێرە</string>
     <string name="settings_pick_background_title">وێنەی پاشبنەما هەڵبژێرە</string>
-    <string name="settings_theme_dialog">ڕووکار (Theme)</string>
     <string name="settings_app_startup_dialog">دەستپێکردنی ئەپ</string>
     <string name="settings_animations_dialog">ئەنیمەیشنەکان</string>
     <string name="settings_close">داخستن</string>
@@ -1290,6 +1283,7 @@
     <string name="settings_card_profile">Viewers, kids mode, PIN locks</string>
     <string name="settings_card_sources">Playlists, EPG, reminders, catch-up</string>
     <string name="settings_card_appearance">Theme, accent, glass, text</string>
+    <string name="settings_card_appearance_mobile">Accent, glass, text</string>
     <string name="settings_card_layout">Navigation, panels, Home, menus</string>
     <string name="settings_card_content">Categories, TMDB, subtitles</string>
     <string name="settings_card_player">Which player, streaming</string>
@@ -1507,7 +1501,6 @@
     <string name="settings_help_epg_sources">Add an XMLTV guide feed by its link, refresh it, or remove it. Feeds fill the TV Guide and the program lines in Live TV.</string>
     <string name="settings_help_guide_days">How many days of programs the guide stores ahead. Fewer days make guide refreshes faster and the database smaller.</string>
     <string name="settings_help_catchup_timezone">Catch-up plays programs from your provider’s archive. Automatic uses the time zone your provider reports, or your TV’s own clock if it reports none; choose a fixed UTC offset if catch-up still starts at the wrong time. This is also where you choose which player catch-up uses.</string>
-    <string name="settings_help_theme">Dark is what MonoTV is designed for. System follows the TV’s own setting where it has one; Light suits a bright room.</string>
     <string name="settings_help_accent">Tints buttons, the focus glow, progress bars and highlights everywhere. Pick a preset, or press OK for the palette and any hex code.</string>
     <string name="settings_help_focus">The ring drawn around whatever has focus. Pick its color and thickness so it stays easy to follow from the sofa.</string>
     <string name="settings_help_fonts">The font used across MonoTV, and how large text is drawn. Popups use the same font.</string>

@@ -37,15 +37,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawOutline
@@ -62,7 +58,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import tv.own.owntv.features.shell.belowShellTop
@@ -260,31 +255,6 @@ private fun MonoInlineBasicInput(
             keyboardActions = KeyboardActions(onSearch = { onFinishEdit() }),
         )
     }
-}
-
-/** Flat, RTL-aware pill progress bar using Mono theme tokens (zero blur/glow). */
-@Composable
-fun MonoProgressBar(
-    fraction: Float,
-    modifier: Modifier = Modifier,
-    height: Dp = 4.dp,
-    trackColor: Color = MonoThemeTokens.colors.onBackground.copy(alpha = 0.16f),
-    fillColor: Color = MonoThemeTokens.colors.accent,
-) {
-    val clamped = fraction.coerceIn(0f, 1f)
-    Box(
-        modifier
-            .height(height)
-            .drawBehind {
-                val r = CornerRadius(size.height / 2f)
-                drawRoundRect(trackColor, cornerRadius = r)
-                val w = size.width * clamped
-                if (w > 0f) {
-                    val left = if (layoutDirection == LayoutDirection.Rtl) size.width - w else 0f
-                    drawRoundRect(fillColor, topLeft = Offset(left, 0f), size = Size(w, size.height), cornerRadius = r)
-                }
-            },
-    )
 }
 
 /** Compact high-contrast LIVE badge built on `MonoText` (respects TV 13sp minimum). */

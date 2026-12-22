@@ -234,8 +234,6 @@
     <string name="settings_backup_restore">Резервне копіювання й відновлення</string>
     <string name="settings_clear_history">Очистити історію перегляду</string>
     <string name="settings_appearance_group">Вигляд</string>
-    <string name="settings_theme">Тема</string>
-    <string name="settings_theme_description">Світла, темна або за системою</string>
     <string name="settings_accent">Акцентний колір</string>
     <string name="settings_accent_description">Тонуйте інтерфейс — пресети, палітра або hex-код</string>
     <string name="settings_focus_highlight">Підсвічування фокуса</string>
@@ -373,9 +371,6 @@
     <string name="settings_browsing_description_full">До чого повертаються ТБ наживо, фільми й серіали, коли ви повертаєтеся.</string>
     <string name="settings_catchup_timezone_description">Як надсилаються мітки часу архіву. «Автоматично» використовує часовий пояс, який повідомляє сервер вашого провайдера, або пристрою, якщо провайдер його не повідомляє. Також можна вибрати «Пристрій» або задати зсув самостійно.</string>
     <string name="settings_manual">Вручну</string>
-    <string name="settings_theme_dark">Темна</string>
-    <string name="settings_theme_light">Світла</string>
-    <string name="settings_theme_system">Системна</string>
     <string name="settings_accent_teal">Бірюзовий</string>
     <string name="settings_accent_blue">Синій</string>
     <string name="settings_accent_violet">Фіолетовий</string>
@@ -419,7 +414,6 @@
     <string name="settings_search_keywords_browsing">запам’ятати позицію прокрутка категорія останній елемент наживо фільми серіали скидання верх</string>
     <string name="settings_search_keywords_home">рядки головний упорядкувати фільтр</string>
     <string name="settings_search_keywords_metadata">постери сюжети актори рейтинги</string>
-    <string name="settings_search_keywords_theme">світла темна системна</string>
     <string name="settings_search_keywords_glass">скло прозорість розмиття матове напівпрозорий фон шпалери</string>
     <string name="settings_search_keywords_accent">тон палітра hex пресет</string>
     <string name="settings_search_keywords_focus">фокус рамка межа вибір курсор контур</string>
@@ -643,7 +637,6 @@
     <string name="settings_catchup_player_external">Зовнішній плеєр</string>
     <string name="settings_download_folder_title">Виберіть папку завантажень</string>
     <string name="settings_pick_background_title">Виберіть фонове зображення</string>
-    <string name="settings_theme_dialog">Тема</string>
     <string name="settings_app_startup_dialog">Запуск застосунку</string>
     <string name="settings_animations_dialog">Анімація</string>
     <string name="settings_close">Закрити</string>
@@ -1332,6 +1325,7 @@
     <string name="settings_card_profile">Глядачі, дитячий режим, PIN-коди</string>
     <string name="settings_card_sources">Плейлисти, EPG, нагадування, архів</string>
     <string name="settings_card_appearance">Тема, акцент, скло, текст</string>
+    <string name="settings_card_appearance_mobile">Акцент, скло, текст</string>
     <string name="settings_card_layout">Навігація, панелі, головна, меню</string>
     <string name="settings_card_content">Категорії, TMDB, субтитри</string>
     <string name="settings_card_player">Який плеєр, потокове передавання</string>
@@ -1563,7 +1557,6 @@
     <string name="settings_help_epg_sources">Додайте стрічку програми передач XMLTV за її посиланням, оновіть її або видаліть. Стрічки заповнюють програму передач і рядки передач у ТБ наживо.</string>
     <string name="settings_help_guide_days">На скільки днів уперед програма передач зберігає передачі. Менше днів прискорює оновлення програми й зменшує базу даних.</string>
     <string name="settings_help_catchup_timezone">Архів відтворює передачі з архіву вашого провайдера. «Автоматично» використовує часовий пояс, який повідомляє провайдер, або власний годинник телевізора, якщо він його не повідомляє; виберіть фіксований зсув UTC, якщо архів і далі починається в хибний час. Тут також вибирають, який плеєр використовує архів.</string>
-    <string name="settings_help_theme">Темна — це те, для чого створено MonoTV. «Системна» слідує за власним налаштуванням телевізора, якщо воно є; «Світла» підходить для яскравої кімнати.</string>
     <string name="settings_help_accent">Тонує кнопки, сяйво фокуса, смуги перебігу й виділення всюди. Виберіть пресет або натисніть OK для палітри й будь-якого hex-коду.</string>
     <string name="settings_help_focus">Рамка навколо того, що в фокусі. Виберіть її колір і товщину, щоб її легко було простежити з дивана.</string>
     <string name="settings_help_fonts">Шрифт, що використовується в MonoTV, і наскільки великим малюється текст. Спливні вікна використовують той самий шрифт.</string>

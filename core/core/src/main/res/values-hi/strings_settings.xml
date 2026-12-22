@@ -199,8 +199,6 @@
     <string name="settings_backup_restore">बैकअप और रीस्टोर</string>
     <string name="settings_clear_history">देखने का इतिहास मिटाएँ</string>
     <string name="settings_appearance_group">दिखावट</string>
-    <string name="settings_theme">थीम</string>
-    <string name="settings_theme_description">हल्की, गहरी या सिस्टम के अनुसार</string>
     <string name="settings_accent">एक्सेंट रंग</string>
     <string name="settings_accent_description">इंटरफ़ेस को रंग दें — प्रीसेट, पैलेट या हेक्स कोड</string>
     <string name="settings_focus_highlight">फ़ोकस हाइलाइट</string>
@@ -313,9 +311,6 @@
     <string name="settings_browsing_description_full">वापस आने पर लाइव टीवी, फ़िल्में और सीरीज़ किस जगह लौटेंगी।</string>
     <string name="settings_catchup_timezone_description">कैच-अप टाइमस्टैम्प कैसे भेजे जाते हैं। अपने-आप विकल्प आपके प्रदाता के सर्वर द्वारा बताए गए समय क्षेत्र का उपयोग करता है, और यदि वह कोई समय क्षेत्र नहीं बताता तो आपके डिवाइस का। आप डिवाइस भी चुन सकते हैं या ऑफ़सेट खुद सेट कर सकते हैं।</string>
     <string name="settings_manual">मैन्युअल</string>
-    <string name="settings_theme_dark">गहरी</string>
-    <string name="settings_theme_light">हल्की</string>
-    <string name="settings_theme_system">सिस्टम</string>
     <string name="settings_accent_teal">टील</string>
     <string name="settings_accent_blue">नीला</string>
     <string name="settings_accent_violet">बैंगनी</string>
@@ -359,7 +354,6 @@
     <string name="settings_search_keywords_browsing">याद रखें स्थिति स्क्रॉल श्रेणी पिछला आइटम लाइव फ़िल्में सीरीज़ रीसेट शीर्ष</string>
     <string name="settings_search_keywords_home">पंक्तियाँ मुख्य क्रम बदलें फ़िल्टर</string>
     <string name="settings_search_keywords_metadata">पोस्टर कथानक कलाकार रेटिंग</string>
-    <string name="settings_search_keywords_theme">हल्की गहरी सिस्टम</string>
     <string name="settings_search_keywords_glass">ग्लास पारदर्शिता धुंधलापन फ्रॉस्ट पारभासी पृष्ठभूमि वॉलपेपर</string>
     <string name="settings_search_keywords_accent">टिंट पैलेट हेक्स प्रीसेट</string>
     <string name="settings_search_keywords_focus">फ़ोकस रिंग बॉर्डर चयन कर्सर आउटलाइन</string>
@@ -591,7 +585,6 @@
     <string name="settings_catchup_player_external">बाहरी प्लेयर</string>
     <string name="settings_download_folder_title">डाउनलोड फ़ोल्डर चुनें</string>
     <string name="settings_pick_background_title">पृष्ठभूमि चित्र चुनें</string>
-    <string name="settings_theme_dialog">थीम</string>
     <string name="settings_app_startup_dialog">ऐप स्टार्टअप</string>
     <string name="settings_animations_dialog">एनिमेशन</string>
     <string name="settings_close">बंद करें</string>
@@ -1290,6 +1283,7 @@
     <string name="settings_card_profile">दर्शक, किड्स मोड, PIN लॉक</string>
     <string name="settings_card_sources">प्लेलिस्ट, EPG, रिमाइंडर, कैच-अप</string>
     <string name="settings_card_appearance">थीम, एक्सेंट, ग्लास, टेक्स्ट</string>
+    <string name="settings_card_appearance_mobile">एक्सेंट, ग्लास, टेक्स्ट</string>
     <string name="settings_card_layout">नेविगेशन, पैनल, होम, मेनू</string>
     <string name="settings_card_content">कैटेगरी, TMDB, सबटाइटल</string>
     <string name="settings_card_player">कौन-सा प्लेयर, स्ट्रीमिंग</string>
@@ -1507,7 +1501,6 @@
     <string name="settings_help_epg_sources">लिंक से XMLTV गाइड फ़ीड जोड़ें, रीफ़्रेश करें या हटाएँ। फ़ीड से टीवी गाइड और लाइव टीवी की कार्यक्रम पंक्तियाँ भरती हैं।</string>
     <string name="settings_help_guide_days">गाइड कितने दिनों के कार्यक्रम आगे तक रखे। कम दिन रखने से गाइड जल्दी रीफ़्रेश होती है और डेटाबेस छोटा रहता है।</string>
     <string name="settings_help_catchup_timezone">कैच-अप आपके प्रोवाइडर के आर्काइव से कार्यक्रम चलाता है। अपने-आप विकल्प प्रोवाइडर द्वारा बताए गए समय क्षेत्र का उपयोग करता है, और अगर वह कुछ नहीं बताता तो टीवी की अपनी घड़ी का; अगर कैच-अप फिर भी गलत समय पर शुरू हो, तो एक तय UTC ऑफ़सेट चुनें। कैच-अप कौन-सा प्लेयर इस्तेमाल करे, यह भी यहीं चुनें।</string>
-    <string name="settings_help_theme">MonoTV डार्क थीम के लिए बना है। सिस्टम टीवी की अपनी सेटिंग मानता है, अगर हो; लाइट रोशन कमरे के लिए ठीक है।</string>
     <string name="settings_help_accent">हर जगह बटन, फ़ोकस की चमक, प्रोग्रेस बार और हाइलाइट रंगता है। कोई प्रीसेट चुनें, या पैलेट और कोई भी हेक्स कोड पाने के लिए OK दबाएँ।</string>
     <string name="settings_help_focus">फ़ोकस वाली चीज़ के चारों ओर का घेरा। उसका रंग और मोटाई चुनें ताकि सोफ़े से आसानी से दिखे।</string>
     <string name="settings_help_fonts">पूरे MonoTV में इस्तेमाल होने वाला फ़ॉन्ट और टेक्स्ट का आकार। पॉपअप भी यही फ़ॉन्ट इस्तेमाल करते हैं।</string>

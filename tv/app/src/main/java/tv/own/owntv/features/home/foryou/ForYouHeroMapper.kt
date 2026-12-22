@@ -1,5 +1,7 @@
 package tv.own.owntv.features.home.foryou
 
+import tv.own.owntv.features.vod.mono.currentMetadataLanguage
+import tv.own.owntv.ui.shared.details.pickOverview
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -19,6 +21,7 @@ import tv.own.owntv.features.home.TrendingExtras
 import tv.own.owntv.features.home.timeLeftText
 import tv.own.owntv.features.details.resolveRatingForDisplay
 import tv.own.owntv.features.shell.components.vodRuntime
+import tv.own.owntv.features.vod.mono.monoHeroGenresIndex
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.details.resolveDetailsTitle
@@ -80,6 +83,10 @@ internal fun trendingHeroContent(
     val duration = if (item is TrendingHomeItem.Movie) {
         (panel?.durationSecs ?: item.movie.durationSecs)?.takeIf { it > 0 }?.let { vodRuntime(it) }
     } else null
+    val providerPlot = when (item) {
+        is TrendingHomeItem.Movie -> item.movie.plot
+        is TrendingHomeItem.Series -> item.series.plot
+    }
     val (canonical, rawName) = when (item) {
         is TrendingHomeItem.Movie -> item.movie.canonicalTitle to item.movie.name
         is TrendingHomeItem.Series -> item.series.canonicalTitle to item.series.name
@@ -103,7 +110,10 @@ internal fun trendingHeroContent(
             ?: cached?.heroBackdropUrl
             ?: cached?.backdropUrl
             ?: providerBackdrop,
-        description = panel?.overview ?: snap.overview?.takeIf { it.isNotBlank() },
+        description = pickOverview(
+            listOf(panel?.overview, snap.overview).let { tmdb -> if (panel?.tmdbWins != false) tmdb + providerPlot else listOf(providerPlot) + tmdb },
+            currentMetadataLanguage(),
+        ),
         year = (panel?.year ?: snap.year)?.toString()?.westernDigits(),
         rating = rating,
         ratingSource = ratingSource,
@@ -111,6 +121,7 @@ internal fun trendingHeroContent(
             genres.take(2).let(::addAll)
             duration?.let(::add)
         },
+        genresIndex = monoHeroGenresIndex(genres),
         logo = panel?.logoUrl ?: extras?.logoUrl ?: cached?.logoUrl,
         ageRating = panel?.certification ?: extras?.certification,
         posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
@@ -140,7 +151,7 @@ internal fun movieHeroContent(
     return HeroContent(
         title = forYouDisplayTitle(panel?.title, movie.canonicalTitle, movie.name),
         backdrop = backdrop,
-        description = panel?.overview ?: movie.plot?.takeIf { it.isNotBlank() },
+        description = pickOverview(movie.plot, panel?.overview, currentMetadataLanguage(), panel?.tmdbWins ?: true),
         year = year?.toString()?.westernDigits(),
         rating = rating,
         ratingSource = ratingSource,
@@ -148,6 +159,7 @@ internal fun movieHeroContent(
             duration?.let(::add)
             panel?.genres?.take(2)?.let(::addAll)
         },
+        genresIndex = monoHeroGenresIndex(panel?.genres.orEmpty())?.let { if (duration == null) it else it + 1 },
         logo = panel?.logoUrl ?: cached?.logoUrl,
         ageRating = panel?.certification,
         posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
@@ -169,11 +181,12 @@ internal fun seriesHeroContent(
     return HeroContent(
         title = forYouDisplayTitle(panel?.title, series.canonicalTitle, series.name),
         backdrop = panel?.backdropUrl ?: cached?.backdropUrl ?: series.backdropUrl,
-        description = panel?.overview ?: series.plot?.takeIf { it.isNotBlank() },
+        description = pickOverview(series.plot, panel?.overview, currentMetadataLanguage(), panel?.tmdbWins ?: true),
         year = year?.toString()?.westernDigits(),
         rating = rating,
         ratingSource = ratingSource,
         details = panel?.genres?.take(2).orEmpty(),
+        genresIndex = monoHeroGenresIndex(panel?.genres.orEmpty()),
         logo = panel?.logoUrl ?: cached?.logoUrl,
         ageRating = panel?.certification,
         posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
@@ -219,6 +232,7 @@ internal fun continueHeroContent(
             durationText?.let(::add)
             timeLeft?.let(::add)
         },
+        genresIndex = monoHeroGenresIndex(panel?.genres.orEmpty()),
         progress = progress,
         logo = panel?.logoUrl ?: cached?.logoUrl,
         ageRating = panel?.certification,

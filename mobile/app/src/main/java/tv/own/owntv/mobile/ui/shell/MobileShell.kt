@@ -8,7 +8,6 @@ import android.app.Activity
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
-import tv.own.owntv.mobile.ui.stage.LocalStagePalette
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
@@ -435,18 +434,13 @@ fun MobileShell(
         else -> null
     }
     val activeProfile = loadedProfiles.firstOrNull { it.id == activeId }
-    // The Stage palette decides the theme everywhere else in the shell, so the cast icon follows it too.
-    val onSurfaceLight = !LocalStagePalette.current.isLight
-
-    // The status and gesture bars' icons follow the app's own theme, not the phone's night mode (which
-    // `enableEdgeToEdge` reads): dark on a Light page, light everywhere else and over the player.
-    val lightBars = LocalStagePalette.current.isLight && !fullscreen
+    // The status and gesture bars' icons are light: the app is dark, whatever the phone's night mode is.
     val view = LocalView.current
     SideEffect {
         (view.context as? Activity)?.window?.let { window ->
             WindowCompat.getInsetsController(window, view).apply {
-                isAppearanceLightStatusBars = lightBars
-                isAppearanceLightNavigationBars = lightBars
+                isAppearanceLightStatusBars = false
+                isAppearanceLightNavigationBars = false
             }
         }
     }
@@ -528,7 +522,7 @@ fun MobileShell(
                             }
                             // It appears only when there is a receiver to send to; which way round it is
                             // drawn follows the app's own theme, not the phone's night mode.
-                            CastRouteButton(light = onSurfaceLight)
+                            CastRouteButton()
                         },
                     )
                 }

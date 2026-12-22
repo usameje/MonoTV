@@ -147,6 +147,7 @@
     <string name="home_trending_in_playlist">IN JE PLAYLIST</string>
     <string name="home_trending_style_full_bleed">Volledig beeld</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> u <xliff:g id="minutes">%2$02d</xliff:g> min</string>
+    <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> u</string>
     <string name="home_time_left">nog <xliff:g id="duration">%1$s</xliff:g></string>
     <string name="settings_trending_status_off">Nu populair is uitgeschakeld.</string>
     <string name="settings_trending_status_building">Nu populair wordt voorbereid nadat de aanbieder is gesynchroniseerd.</string>

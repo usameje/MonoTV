@@ -18,25 +18,17 @@ import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalDensity
-import tv.own.owntv.ui.shared.format.westernDigits
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.coroutineScope
 import androidx.compose.ui.unit.min
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -60,7 +52,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -71,16 +62,16 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.size.Precision
 import kotlinx.coroutines.flow.first
-import tv.own.owntv.R
 import tv.own.owntv.ui.shared.components.AgeRatingBox
-import tv.own.owntv.ui.shared.components.HeroFacts
+import tv.own.owntv.ui.shared.components.ageTierOf
 import tv.own.owntv.ui.shared.components.ratingLineHeight
 import tv.own.owntv.ui.shared.components.RatingSource
-import tv.own.owntv.ui.shared.details.positiveRatingOrNull
+import tv.own.owntv.ui.shared.components.TechBadge
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.animationsOn
 import tv.own.owntv.ui.theme.ownTvTween
+import tv.own.owntv.ui.shared.components.MonoProgressBar
 
 private const val IMAGE_FADE_MS = 250
 
@@ -123,7 +114,7 @@ data class HeroContent(
     val ratingSource: RatingSource = RatingSource.PROVIDER,
     /** What follows the rating: duration, genre, times, time left. Only what is known. */
     val details: List<String> = emptyList(),
-    /** The age rating, shown as a small box at the end of the facts line. */
+    /** The age rating code as stored; shown as an age ("+12") in a small box at the end of the facts line. */
     val ageRating: String? = null,
     /** 0 to 1, for what is partly watched or on air. */
     val progress: Float? = null,
@@ -131,10 +122,17 @@ data class HeroContent(
     val logo: Any? = null,
     /** Portrait poster fallback when [backdrop] is unavailable (drawn TopCenter under the scrim). */
     val posterFallback: Any? = null,
+    /**
+     * Quality, HDR, audio and subtitle badges (`MonoTechBadge`): at the end of the facts line in card focus,
+     * on their own line under the facts in a hero with buttons.
+     */
+    val badges: List<TechBadge> = emptyList(),
+    /** Which of [details] is the genres, the one shortened when the facts line is too long. */
+    val genresIndex: Int? = null,
 )
 
 /** A backdrop (or poster fallback), or the lack of one. */
-private data class Picture(
+internal data class Picture(
     val image: Any?,
     val fallback: Any? = null,
     val topCrop: Boolean = false,
@@ -279,7 +277,7 @@ internal fun BackdropHero(
         }
         // Prime style: in states 1 and 2 the age rating sits at the hero's lower end corner, on the dots' centre line.
         val ageAlpha by animateFloatAsState(if (browsing) 0f else 1f, ownTvTween(STATE_MS))
-        val age = transition.words.ageRating?.trim()?.takeIf { it.isNotEmpty() }
+        val age = ageTierOf(transition.words.ageRating)
         if (age != null) {
             val boxHeight = ratingLineHeight()
             AgeRatingBox(
@@ -295,7 +293,7 @@ internal fun BackdropHero(
 }
 
 @Composable
-private fun StillBackdropLayers(
+internal fun StillBackdropLayers(
     picture: Picture,
     incoming: Picture?,
     pictureAlpha: () -> Float,
@@ -362,7 +360,6 @@ private fun HeroText(
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val typography = MonoThemeTokens.typography
-    var logoFailed by remember(content.logo) { mutableStateOf(false) }
     // Collapse whitespace/newlines so MonoText's FSI/PDI isolate covers the whole synopsis.
     val synopsis = remember(content.description) { collapseWhitespace(content.description) }
     val showOverview = mode != HeroMode.Compact && overviewLines > 0 && synopsis.isNotBlank()
@@ -370,20 +367,7 @@ private fun HeroText(
     var lastLines by remember { mutableIntStateOf(overviewLines.coerceAtLeast(1)) }
     if (overviewLines > 0) lastLines = overviewLines
     Column(modifier, horizontalAlignment = Alignment.Start) {
-        HeroHeading(
-            title = content.title,
-            logo = content.logo.takeUnless { logoFailed },
-            titleLines = 1,
-            slot = titleSlot,
-            logoMaxWidth = logoMaxWidth,
-            onLogoError = { logoFailed = true },
-        )
-        HeroFacts(
-            rating = positiveRatingOrNull(content.rating),
-            ratingSource = content.ratingSource,
-            facts = content.details + listOfNotNull(content.year),
-            ageRating = content.ageRating?.takeIf { it.isNotBlank() && ageRatingInFacts },
-        )
+        HeroTitleAndFacts(content, titleSlot, logoMaxWidth, cardFocus = ageRatingInFacts)
         AnimatedVisibility(
             visible = showOverview,
             enter = fadeIn(ownTvTween(STATE_MS)) + slideInVertically(ownTvTween(STATE_MS)) { it / 3 } +
@@ -393,25 +377,18 @@ private fun HeroText(
         ) {
             Column {
                 Spacer(Modifier.height(spacing.heroFactsToOverview))
-                MonoText(
-                    synopsis,
-                    modifier = Modifier.fillMaxWidth(),
-                    style = typography.body,
-                    color = colors.onSurfaceMuted,
-                    maxLines = lastLines,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                HeroBodyText(synopsis, maxLines = lastLines)
             }
         }
         if (mode == HeroMode.Browse) {
             Spacer(Modifier.height(HERO_PROGRESS_TOP_GAP))
-            Box(Modifier.height(HERO_PROGRESS_HEIGHT)) { if (progress != null) HeroProgress(progress, Modifier) }
+            Box(Modifier.height(HERO_PROGRESS_HEIGHT)) { if (progress != null) MonoProgressBar(progress, Modifier.width(HERO_PROGRESS_WIDTH), HERO_PROGRESS_HEIGHT) }
         }
     }
 }
 
 @Composable
-private fun HeroHeading(
+internal fun HeroHeading(
     title: String,
     logo: Any?,
     titleLines: Int,
@@ -462,7 +439,7 @@ private fun HeroHeading(
     }
 }
 
-private fun collapseWhitespace(raw: String?): String {
+internal fun collapseWhitespace(raw: String?): String {
     if (raw.isNullOrBlank()) return String()
     val out = StringBuilder(raw.length)
     var inSpace = true
@@ -478,20 +455,6 @@ private fun collapseWhitespace(raw: String?): String {
         }
     }
     return out.toString().trimEnd()
-}
-
-@Composable
-private fun HeroProgress(progress: Float, modifier: Modifier) {
-    val colors = MonoThemeTokens.colors
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Box(
-        modifier.width(HERO_PROGRESS_WIDTH).height(HERO_PROGRESS_HEIGHT).drawBehind {
-            val radius = CornerRadius(size.height / 2f)
-            drawRoundRect(colors.surfaceVariant, cornerRadius = radius)
-            val done = size.width * progress.coerceIn(0f, 1f)
-            drawRoundRect(colors.accent, Offset(if (rtl) size.width - done else 0f, 0f), Size(done, size.height), radius)
-        },
-    )
 }
 
 /** The static backdrop image (or TopCenter-cropped poster fallback), decoded at screen size. */
@@ -535,7 +498,7 @@ private fun BackdropImage(
 @Composable
 private fun Modifier.heroBackdropScrim(page: Color, textWidth: Dp, rowTop: Dp): Modifier {
     val safe = MonoThemeTokens.spacing.tvSafeHorizontal
-    val scrimEdge = if (page.luminance() < 0.2f) DARK_CINEMATIC_SCRIM else page
+    val scrimEdge = DARK_CINEMATIC_SCRIM
     return drawWithCache {
         val rtl = layoutDirection == LayoutDirection.Rtl
         val textMid = ((safe + textWidth * 0.45f).toPx() / size.width).coerceIn(0.18f, 0.55f)

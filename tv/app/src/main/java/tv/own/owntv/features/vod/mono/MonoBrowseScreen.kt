@@ -25,11 +25,15 @@ import tv.own.owntv.features.categorylock.CategoryLockViewModel
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.R
-import tv.own.owntv.ui.components.InAppToast
+import tv.own.owntv.ui.components.mono.MonoToast
+import tv.own.owntv.ui.components.mono.rememberFocusedBounds
+import tv.own.owntv.ui.components.mono.trackFocusedBounds
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.RESTORE_GIVE_UP_MS
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.shared.components.RatingFilterOption
+import tv.own.owntv.features.shell.ContinueCallbacks
+import androidx.compose.ui.platform.LocalContext
 
 /** What one composition of the browse tab works with. */
 internal class MonoBrowseContext<T : Any>(
@@ -49,6 +53,20 @@ internal class MonoBrowseContext<T : Any>(
         val inGrid = model.nav.level.value is MonoBrowseLevel.Grid
         model.nav.setRestore(detailsRestore(rowKey, inGrid, model.id(item), cardKey))
         model.open(item)
+    }
+
+    /** OK on a Continue watching card: the player, then back to this card; Details when only the show is left. */
+    fun resume(item: T, toast: (Int) -> Unit) {
+        val id = model.id(item)
+        val card = model.continueCards.value[id] ?: return openDetails(item, HUB_ROW_CONTINUE, id)
+        host.continueActions.resume(
+            card,
+            ContinueCallbacks(
+                beforePlayer = { model.nav.setRestore(MonoVodRestore.Hub(HUB_ROW_CONTINUE, id)) },
+                openShow = { openDetails(item, HUB_ROW_CONTINUE, id) },
+                message = toast,
+            ),
+        )
     }
 
     /** Opens the grid of [key] from a hub row; a "See all" of Top rated or Recently added borrows that row's sort. */
@@ -90,6 +108,7 @@ internal fun <T : Any> MonoBrowseScreen(
     val selectedKey by model.selectedKey.collectAsStateWithLifecycle()
     val level by model.nav.level.collectAsStateWithLifecycle()
     val toast = rememberInAppToast()
+    val focused = rememberFocusedBounds()
     val context = MonoBrowseContext(
         model = model,
         host = host,
@@ -106,12 +125,15 @@ internal fun <T : Any> MonoBrowseScreen(
     RestoreHeroFocus(context, restoreFocus, onRestored)
     BrowseEffects(context, level, gridState)
     when (val current = level) {
-        is MonoBrowseLevel.Grid -> MonoBrowseGrid(context, current, gridState, modifier)
-        MonoBrowseLevel.Hub -> MonoBrowseHub(context, modifier)
+        is MonoBrowseLevel.Grid -> MonoBrowseGrid(context, current, gridState, modifier.trackFocusedBounds(focused))
+        MonoBrowseLevel.Hub -> {
+            val resources = LocalContext.current.resources
+            MonoBrowseHub(context, { toast.show(resources.getString(it)) }, modifier.trackFocusedBounds(focused))
+        }
     }
     MonoBrowseOverlays(context, toast)
     model.Extras()
-    InAppToast(toast)
+    MonoToast(toast, avoid = focused)
 }
 
 @Composable
@@ -237,6 +259,9 @@ private fun <T : Any> gridUi(
     val searchQuery by model.searchQuery.collectAsStateWithLifecycle()
     val ratingFilter by model.ratingFilter.collectAsStateWithLifecycle()
     val metadataMode by model.metadataMode.collectAsStateWithLifecycle()
+    val seasonCounts by model.seasonCounts.collectAsStateWithLifecycle()
+    // A page of titles at a time, in one query.
+    LaunchedEffect(context.pager.itemCount) { model.requestSeasonCounts(context.pager.itemSnapshotList.items.map(model::id)) }
     val restore by model.nav.restore.collectAsStateWithLifecycle()
     val sealed = context.selectedItem?.sealed == true
     val focused = selected ?: context.pager.itemSnapshotList.items.firstOrNull()
@@ -247,7 +272,7 @@ private fun <T : Any> gridUi(
         sealed = sealed,
         searchQuery = searchQuery,
         ratingFilter = ratingFilter,
-        hero = focused?.let { model.heroInfo(it, context.cards.poster(it), metadataMode) },
+        hero = focused?.let { model.heroInfo(it, context.cards.poster(it), MonoHeaderTexts(metadataMode, currentMetadataLanguage(), seasonCounts)) },
         gridState = gridState,
         restoreCardId = (restore as? MonoVodRestore.Grid)?.cardId,
         hasAnyModal = context.dialogs.anyOpen,
@@ -287,7 +312,7 @@ private fun <T : Any> gridActions(context: MonoBrowseContext<T>, grid: MonoBrows
 }
 
 @Composable
-private fun <T : Any> MonoBrowseHub(context: MonoBrowseContext<T>, modifier: Modifier) {
+private fun <T : Any> MonoBrowseHub(context: MonoBrowseContext<T>, toast: (Int) -> Unit, modifier: Modifier) {
     val model = context.model
     val slides by model.slides.collectAsStateWithLifecycle()
     val topRated by model.topRated.collectAsStateWithLifecycle()
@@ -299,10 +324,13 @@ private fun <T : Any> MonoBrowseHub(context: MonoBrowseContext<T>, modifier: Mod
     val facts by model.facts.collectAsStateWithLifecycle()
     val metadataMode by model.metadataMode.collectAsStateWithLifecycle()
     val trailerKeys by model.trailerKeys.collectAsStateWithLifecycle()
+    val seasonCounts by model.seasonCounts.collectAsStateWithLifecycle()
+    val texts = MonoHeaderTexts(metadataMode, currentMetadataLanguage(), seasonCounts)
     val content = HashMap<Long, HeroContent>()
     for (item in slides + continueItems + favorites + topRated + recent + previews.values.flatten()) {
-        content[model.id(item)] = model.hubContent(item, artwork[model.id(item)], facts[model.id(item)], metadataMode)
+        content[model.id(item)] = model.hubContent(item, artwork[model.id(item)], facts[model.id(item)], texts)
     }
+    LaunchedEffect(content.keys.toSet()) { model.requestSeasonCounts(content.keys.toList()) }
     val heroSlides = slides.mapNotNull { item -> content[model.id(item)]?.let { item to it } }
     LaunchedEffect(slides) { slides.forEach(model::requestFacts) }
     LaunchedEffect(heroSlides.size) {
@@ -314,7 +342,7 @@ private fun <T : Any> MonoBrowseHub(context: MonoBrowseContext<T>, modifier: Mod
         monoBrowse = context.host,
         ui = hubUi(context, heroSlides, slides.map { trailerKeys[model.id(it)] }),
         cards = context.cards,
-        actions = hubActions(context) { item -> content[model.id(item)] },
+        actions = hubActions(context, toast) { item -> content[model.id(item)] },
         onEntryHook = context.onEntryHook,
         modifier = modifier,
     )
@@ -331,7 +359,7 @@ private fun <T : Any> hubUi(
     val recent by model.recent.collectAsStateWithLifecycle()
     val continueItems by model.continueItems.collectAsStateWithLifecycle()
     val favorites by model.favorites.collectAsStateWithLifecycle()
-    val progress by model.continueProgress.collectAsStateWithLifecycle()
+    val continueCards by model.continueCards.collectAsStateWithLifecycle()
     val allCount by model.allCount.collectAsStateWithLifecycle()
     val counts by model.categoryCounts.collectAsStateWithLifecycle()
     val previews by model.categoryPreviews.collectAsStateWithLifecycle()
@@ -350,13 +378,13 @@ private fun <T : Any> hubUi(
         railItems = context.railItems,
         categoryCounts = counts,
         categoryPreviews = previews,
-        continueProgress = progress,
+        continueCards = continueCards,
         restoreRowKey = target?.rowKey,
         restoreCardKey = target?.cardKey,
     )
 }
 
-private fun <T : Any> hubActions(context: MonoBrowseContext<T>, contentOf: (T) -> HeroContent?): MonoHubActions<T> {
+private fun <T : Any> hubActions(context: MonoBrowseContext<T>, toast: (Int) -> Unit, contentOf: (T) -> HeroContent?): MonoHubActions<T> {
     val model = context.model
     return MonoHubActions(
         toHeroContent = { contentOf(it) ?: HeroContent(title = model.name(it), backdrop = null) },
@@ -369,6 +397,7 @@ private fun <T : Any> hubActions(context: MonoBrowseContext<T>, contentOf: (T) -
             model.open(it)
         },
         onOpenDetails = context::openDetails,
+        onContinue = { context.resume(it, toast) },
         onLongPressItem = context.dialogs::showMenu,
         onRequestCategoryPreview = model::requestCategoryPreview,
         onOpenCategoryPicker = { rowKey, cardKey ->

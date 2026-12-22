@@ -27,8 +27,8 @@ class RatingBandTest {
     }
 
     @Test
-    fun `every band has its own colour in both scales`() {
-        for (scale in listOf(RatingScale.Dark, RatingScale.Light)) {
+    fun `every band has its own colour in both scales, on a surface and on the focus fill`() {
+        for (scale in listOf(RatingScale.Dark, RatingScale.OnLightFill)) {
             val colours = RatingBand.values().map { scale.colorOf(it) }
             assertEquals(5, colours.toSet().size)
         }

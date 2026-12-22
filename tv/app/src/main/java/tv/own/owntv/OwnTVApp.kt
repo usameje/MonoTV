@@ -23,6 +23,7 @@ import org.koin.core.context.startKoin
 import org.koin.core.logger.Level
 import tv.own.owntv.core.util.Perf
 import tv.own.owntv.core.di.coreModule
+import tv.own.owntv.features.shell.mono.MONO_TV_DEFAULT_ZOOM
 import tv.own.owntv.core.di.databaseModule
 import tv.own.owntv.core.di.dataModule
 import tv.own.owntv.di.appModule
@@ -128,7 +129,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         startKoin {
             androidLogger(if (BuildConfig.DEBUG) Level.ERROR else Level.NONE)
             androidContext(this@OwnTVApp)
-            modules(coreModule, appModule, databaseModule, dataModule, playerModule)
+            modules(coreModule(defaultUiZoom = MONO_TV_DEFAULT_ZOOM), appModule, databaseModule, dataModule, playerModule)
         }
         appScope.launch {
             GlobalContext.get().get<tv.own.owntv.core.metadata.ImdbRatingsScheduler>().schedulePeriodic()

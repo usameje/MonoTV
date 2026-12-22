@@ -147,6 +147,7 @@
     <string name="home_trending_in_playlist">A LEJÁTSZÁSI LISTÁDBAN</string>
     <string name="home_trending_style_full_bleed">Teljes szélességű</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> ó <xliff:g id="minutes">%2$02d</xliff:g> p</string>
+    <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> ó</string>
     <string name="home_time_left">még <xliff:g id="duration">%1$s</xliff:g></string>
     <string name="settings_trending_status_off">A „Most felkapott” ki van kapcsolva.</string>
     <string name="settings_trending_status_building">A „Most felkapott” a szolgáltatóval való szinkronizálás után készül el.</string>

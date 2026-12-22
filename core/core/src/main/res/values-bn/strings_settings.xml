@@ -199,8 +199,6 @@
     <string name="settings_backup_restore">ব্যাকআপ ও পুনরুদ্ধার</string>
     <string name="settings_clear_history">দেখার ইতিহাস মুছুন</string>
     <string name="settings_appearance_group">চেহারা</string>
-    <string name="settings_theme">থিম</string>
-    <string name="settings_theme_description">হালকা, গাঢ় অথবা সিস্টেম অনুসরণ করুন</string>
     <string name="settings_accent">অ্যাকসেন্ট রং</string>
     <string name="settings_accent_description">ইন্টারফেসে রং দিন — প্রিসেট, প্যালেট বা হেক্স কোড</string>
     <string name="settings_focus_highlight">ফোকাস হাইলাইট</string>
@@ -313,9 +311,6 @@
     <string name="settings_browsing_description_full">ফিরে এলে লাইভ টিভি, সিনেমা ও সিরিজ কোথায় ফিরে যাবে।</string>
     <string name="settings_catchup_timezone_description">ক্যাচ-আপের টাইমস্ট্যাম্প যেভাবে পাঠানো হবে। স্বয়ংক্রিয় বিকল্পটি প্রদানকারীর সার্ভারের জানানো সময় অঞ্চল ব্যবহার করে, কিছু না জানালে আপনার ডিভাইসেরটি। আপনি ডিভাইসও বেছে নিতে পারেন, অথবা নিজে অফসেট নির্ধারণ করতে পারেন।</string>
     <string name="settings_manual">ম্যানুয়াল</string>
-    <string name="settings_theme_dark">গাঢ়</string>
-    <string name="settings_theme_light">হালকা</string>
-    <string name="settings_theme_system">সিস্টেম</string>
     <string name="settings_accent_teal">টিল</string>
     <string name="settings_accent_blue">নীল</string>
     <string name="settings_accent_violet">বেগুনি</string>
@@ -359,7 +354,6 @@
     <string name="settings_search_keywords_browsing">মনে-রাখুন অবস্থান স্ক্রল বিভাগ সর্বশেষ আইটেম লাইভ সিনেমা সিরিজ রিসেট শীর্ষ</string>
     <string name="settings_search_keywords_home">সারি হিরো পুনর্বিন্যাস ফিল্টার</string>
     <string name="settings_search_keywords_metadata">পোস্টার কাহিনি অভিনয়শিল্পী রেটিং</string>
-    <string name="settings_search_keywords_theme">হালকা গাঢ় সিস্টেম</string>
     <string name="settings_search_keywords_glass">গ্লাস স্বচ্ছতা ব্লার ফ্রস্ট স্বচ্ছ পটভূমি ওয়ালপেপার</string>
     <string name="settings_search_keywords_accent">আভা প্যালেট হেক্স প্রিসেট</string>
     <string name="settings_search_keywords_focus">ফোকাস রিং বর্ডার নির্বাচন কার্সার আউটলাইন</string>
@@ -591,7 +585,6 @@
     <string name="settings_catchup_player_external">বাহ্যিক প্লেয়ার</string>
     <string name="settings_download_folder_title">ডাউনলোডের ফোল্ডার বেছে নিন</string>
     <string name="settings_pick_background_title">পটভূমির ছবি বেছে নিন</string>
-    <string name="settings_theme_dialog">থিম</string>
     <string name="settings_app_startup_dialog">অ্যাপ চালু হওয়ার ধরন</string>
     <string name="settings_animations_dialog">অ্যানিমেশন</string>
     <string name="settings_close">বন্ধ করুন</string>
@@ -1290,6 +1283,7 @@
     <string name="settings_card_profile">দর্শক, কিডস মোড, PIN লক</string>
     <string name="settings_card_sources">প্লেলিস্ট, EPG, রিমাইন্ডার, ক্যাচ-আপ</string>
     <string name="settings_card_appearance">থিম, অ্যাকসেন্ট, গ্লাস, টেক্সট</string>
+    <string name="settings_card_appearance_mobile">অ্যাকসেন্ট, গ্লাস, টেক্সট</string>
     <string name="settings_card_layout">নেভিগেশন, প্যানেল, হোম, মেনু</string>
     <string name="settings_card_content">ক্যাটাগরি, TMDB, সাবটাইটেল</string>
     <string name="settings_card_player">কোন প্লেয়ার, স্ট্রিমিং</string>
@@ -1507,7 +1501,6 @@
     <string name="settings_help_epg_sources">লিংক দিয়ে XMLTV গাইড ফিড যোগ করুন, রিফ্রেশ করুন বা সরান। ফিড দিয়ে টিভি গাইড ও লাইভ টিভির অনুষ্ঠান-সারি ভরে।</string>
     <string name="settings_help_guide_days">গাইড কত দিনের অনুষ্ঠান আগে থেকে রাখবে। কম দিন হলে গাইড দ্রুত রিফ্রেশ হয় আর ডেটাবেস ছোট থাকে।</string>
     <string name="settings_help_catchup_timezone">ক্যাচ-আপ আপনার প্রোভাইডারের আর্কাইভ থেকে অনুষ্ঠান চালায়। স্বয়ংক্রিয় বিকল্পটি প্রোভাইডারের জানানো সময় অঞ্চল ব্যবহার করে, কিছু না জানালে টিভির নিজের ঘড়ি; তবুও ক্যাচ-আপ ভুল সময়ে শুরু হলে একটি নির্দিষ্ট UTC অফসেট বেছে নিন। ক্যাচ-আপ কোন প্লেয়ারে চলবে, তাও এখানে বাছবেন।</string>
-    <string name="settings_help_theme">MonoTV ডার্ক থিমের জন্য তৈরি। সিস্টেম টিভির নিজের সেটিং মেনে চলে, যদি থাকে; লাইট উজ্জ্বল ঘরের জন্য ভালো।</string>
     <string name="settings_help_accent">সব জায়গায় বোতাম, ফোকাসের আভা, প্রগ্রেস বার ও হাইলাইট রাঙায়। একটি প্রিসেট বাছুন, অথবা প্যালেট ও যেকোনো হেক্স কোডের জন্য OK চাপুন।</string>
     <string name="settings_help_focus">ফোকাস করা জিনিসের চারপাশের রিং। রং ও পুরুত্ব বেছে নিন, যাতে সোফা থেকে সহজে দেখা যায়।</string>
     <string name="settings_help_fonts">MonoTV জুড়ে ব্যবহৃত ফন্ট এবং লেখার আকার। পপআপও একই ফন্ট ব্যবহার করে।</string>

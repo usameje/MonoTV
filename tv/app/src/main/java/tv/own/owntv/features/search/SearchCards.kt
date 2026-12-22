@@ -1,7 +1,6 @@
 package tv.own.owntv.features.search
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,16 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.core.content.ProgrammeSearchResult
@@ -51,10 +44,10 @@ import tv.own.owntv.ui.shared.search.cleanSearchVodTitle
 import tv.own.owntv.ui.shared.search.computeProgrammeProgress
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.shared.components.MonoProgressBar
 
 private val PROGRAMME_LOGO_WIDTH = 44.dp
 private val PROGRAMME_LOGO_HEIGHT = 26.dp
-private val PROGRESS_TRACK_HEIGHT = 4.dp
 
 internal fun SearchKind.toSectionKind(): SearchSectionKind = when (this) {
     SearchKind.LIVE -> SearchSectionKind.CHANNELS
@@ -209,7 +202,7 @@ internal fun SearchProgrammeCard(
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(spacing.xs))
-            ProgrammeProgressTrack(progress = progress, track = colors.surfaceVariant, fill = colors.accent)
+            MonoProgressBar(progress, Modifier.fillMaxWidth())
         }
     }
 }
@@ -247,23 +240,6 @@ private fun ProgrammeChannelHeader(logoUrl: String?, channelName: String, focuse
             overflow = TextOverflow.Ellipsis,
         )
     }
-}
-
-@Composable
-private fun ProgrammeProgressTrack(progress: Float?, track: Color, fill: Color) {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(PROGRESS_TRACK_HEIGHT)
-            .drawBehind {
-                if (progress == null) return@drawBehind
-                val radius = CornerRadius(size.height / 2f)
-                drawRoundRect(track, cornerRadius = radius)
-                val done = size.width * progress.coerceIn(0f, 1f)
-                val left = if (layoutDirection == LayoutDirection.Rtl) size.width - done else 0f
-                drawRoundRect(fill, Offset(left, 0f), Size(done, size.height), radius)
-            },
-    )
 }
 
 internal fun resolveVodRating(

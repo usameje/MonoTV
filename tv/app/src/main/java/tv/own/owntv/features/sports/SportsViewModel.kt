@@ -369,7 +369,7 @@ class SportsViewModel(
                 delay(60_000L)
             }
         }.distinctUntilChanged()
-        val search = combine(config, hasPlaylist, findAsked, window) { c, has, asked, w -> listOf(c, has, asked, w) }.transformLatest { (cv, hv, av, w) ->
+        val search = combine(config, hasPlaylist, findAsked, window, watchReader.lockChanges) { c, has, asked, w, _ -> listOf(c, has, asked, w) }.transformLatest { (cv, hv, av, w) ->
             val c = cv as SportsConfig
             val has = hv as Boolean
             val asked = av as Boolean

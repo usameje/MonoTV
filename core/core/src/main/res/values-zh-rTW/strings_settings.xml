@@ -198,8 +198,6 @@
     <string name="settings_backup_restore">備份與還原</string>
     <string name="settings_clear_history">清除觀看記錄</string>
     <string name="settings_appearance_group">外觀</string>
-    <string name="settings_theme">主題</string>
-    <string name="settings_theme_description">淺色、深色或依照系統</string>
     <string name="settings_accent">強調色</string>
     <string name="settings_accent_description">調整介面色調 — 可使用預設色彩、調色盤或十六進位色碼</string>
     <string name="settings_focus_highlight">焦點強調</string>
@@ -311,9 +309,6 @@
     <string name="settings_browsing_description_full">返回電視直播、電影和影集時要回到的位置。</string>
     <string name="settings_catchup_timezone_description">回看時間戳記的傳送方式。自動會使用供應商伺服器回報的時區，若未回報則使用裝置時區。也可以選擇裝置時區，或自行設定時差。</string>
     <string name="settings_manual">手動</string>
-    <string name="settings_theme_dark">深色</string>
-    <string name="settings_theme_light">淺色</string>
-    <string name="settings_theme_system">系統</string>
     <string name="settings_accent_teal">藍綠色</string>
     <string name="settings_accent_blue">藍色</string>
     <string name="settings_accent_violet">紫羅蘭色</string>
@@ -357,7 +352,6 @@
     <string name="settings_search_keywords_browsing">記住 位置 捲動 分類 上一個項目 直播 電影 影集 重設 頂端</string>
     <string name="settings_search_keywords_home">列 主打內容 重新排序 篩選</string>
     <string name="settings_search_keywords_metadata">海報 劇情簡介 演員 評分</string>
-    <string name="settings_search_keywords_theme">淺色 深色 系統</string>
     <string name="settings_search_keywords_glass">玻璃 透明度 模糊 霧面 半透明 背景 桌布</string>
     <string name="settings_search_keywords_accent">色調 調色盤 十六進位 預設色彩</string>
     <string name="settings_search_keywords_focus">焦點 外框 邊框 選取 游標 輪廓</string>
@@ -588,7 +582,6 @@
     <string name="settings_catchup_player_external">外部播放器</string>
     <string name="settings_download_folder_title">選擇下載資料夾</string>
     <string name="settings_pick_background_title">選擇背景圖片</string>
-    <string name="settings_theme_dialog">主題</string>
     <string name="settings_app_startup_dialog">應用程式啟動方式</string>
     <string name="settings_animations_dialog">動畫效果</string>
     <string name="settings_close">關閉</string>
@@ -1269,6 +1262,7 @@
     <string name="settings_card_profile">觀眾、兒童模式、PIN 鎖</string>
     <string name="settings_card_sources">播放清單、EPG、提醒、回看</string>
     <string name="settings_card_appearance">主題、強調色、玻璃、文字</string>
+    <string name="settings_card_appearance_mobile">強調色、玻璃、文字</string>
     <string name="settings_card_layout">導覽、面板、首頁、選單</string>
     <string name="settings_card_content">分類、TMDB、字幕</string>
     <string name="settings_card_player">播放器、串流</string>
@@ -1479,7 +1473,6 @@
     <string name="settings_help_epg_sources">透過連結新增 XMLTV 節目指南來源，或重新整理、移除它。這些來源會填入節目指南和直播電視中的節目資訊。</string>
     <string name="settings_help_guide_days">節目指南預先儲存多少天的節目。天數越少，指南重新整理越快，資料庫也越小。</string>
     <string name="settings_help_catchup_timezone">回看會播放供應商存檔中的節目。自動模式會使用供應商回報的時區，若未回報則依電視本身的時鐘運作；如果回看開始時間仍然不對，請選擇固定的 UTC 偏移。回看使用哪個播放器也在這裡選擇。</string>
-    <string name="settings_help_theme">MonoTV 是為深色主題設計的。「系統」在電視有相應設定時跟隨電視；淺色適合明亮的房間。</string>
     <string name="settings_help_accent">為按鈕、焦點光暈、進度列和醒目提示統一上色。選擇一個預設，或按 OK 開啟調色盤並輸入任意十六進位代碼。</string>
     <string name="settings_help_focus">焦點項目周圍的外框。選擇它的顏色和粗細，讓你坐在沙發上也能看清楚。</string>
     <string name="settings_help_fonts">MonoTV 全域使用的字型，以及文字顯示的大小。彈出視窗也使用同一字型。</string>

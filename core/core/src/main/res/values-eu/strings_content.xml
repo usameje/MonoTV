@@ -34,6 +34,11 @@
     <string name="content_favourite_added_named">Gogokoetara gehituta: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">Gogokoetatik kenduta: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">Markatu ikusitako gisa</string>
+    <string name="content_mark_watched_up_to">Markatu ikusitako gisa honaino</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> atal ikusitako gisa markatu?</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> atal ikusitako gisa markatu?</item>
+    </plurals>
     <string name="content_mark_unwatched">Markatu ikusi gabeko gisa</string>
     <string name="content_move">Mugitu</string>
     <string name="content_move_to_category">Mugitu kategoriara…</string>
@@ -91,6 +96,8 @@
     <string name="content_reorder_channel">Berrantolatu kanala</string>
     <string name="content_hide_channel">Ezkutatu kanala</string>
     <string name="content_remove_history">Kendu historiatik</string>
+    <string name="content_remove_continue">Kendu Jarraitu ikusten ataletik</string>
+    <string name="content_title_gone">Izenburu hau jada ez dago zure zerrendan</string>
     <string name="content_no_channels_here">Ez dago kanalik hemen.</string>
     <string name="content_no_channels_found">Ez da kanalik aurkitu “<xliff:g id="query">%1$s</xliff:g>” bilaketarako</string>
     <string name="content_match_epg">Parekatu EPGa</string>

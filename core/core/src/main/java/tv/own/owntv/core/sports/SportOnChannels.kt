@@ -1,9 +1,11 @@
 package tv.own.owntv.core.sports
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.sports.model.Match
@@ -36,13 +38,17 @@ data class GuideSportItem(
  */
 class SportOnChannels(private val data: WatchData, private val now: () -> Long = System::currentTimeMillis) {
 
-    /** The row's content, again every [REFRESH_MS] while collected. */
-    fun observe(matches: () -> List<Match> = { emptyList() }): Flow<Map<GuideSport, List<GuideSportItem>>> = flow {
-        while (true) {
-            emit(read(matches()))
-            delay(REFRESH_MS)
+    /** The row's content, again every [REFRESH_MS] while collected, and at once when a category lock closes or opens. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observe(matches: () -> List<Match> = { emptyList() }): Flow<Map<GuideSport, List<GuideSportItem>>> =
+        data.lockChanges.flatMapLatest {
+            flow {
+                while (true) {
+                    emit(read(matches()))
+                    delay(REFRESH_MS)
+                }
+            }
         }
-    }
 
     suspend fun read(matches: List<Match> = emptyList()): Map<GuideSport, List<GuideSportItem>> = withContext(Dispatchers.Default) { readNow(matches) }
 

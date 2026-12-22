@@ -35,7 +35,6 @@ import tv.own.owntv.core.launcher.LauncherIntegrationRepository
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.theme.AccentColor
 import tv.own.owntv.core.theme.FontCustomization
-import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.core.theme.UiFontScale
 import tv.own.owntv.core.theme.UiZoom
 import tv.own.owntv.core.categorylock.CategoryRelock
@@ -151,14 +150,11 @@ class ShellViewModel(
         }
     }
 
-    val themeMode: StateFlow<ThemeMode> = settings.themeMode
-        .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.DARK)
-
     /** null = still loading; otherwise the resolved persisted Mono theme. */
     val monoTheme: StateFlow<MonoThemeId?> = observeMonoTheme(settings.monoTheme, viewModelScope)
 
     val uiZoomPercent: StateFlow<Int> = settings.uiZoomPercent
-        .stateIn(viewModelScope, SharingStarted.Eagerly, UiZoom.DEFAULT)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, settings.defaultUiZoom)
 
     val fontCustomization: StateFlow<FontCustomization> = settings.fontCustomization
         .stateIn(viewModelScope, SharingStarted.Eagerly, FontCustomization())
@@ -352,10 +348,6 @@ class ShellViewModel(
                 _selectedSection.value = MainSection.browseOrder.firstOrNull { it in visible } ?: MainSection.SETTINGS
             }
             .launchIn(viewModelScope)
-    }
-
-    fun setThemeMode(mode: ThemeMode) {
-        viewModelScope.launch { settings.setThemeMode(mode) }
     }
 
     fun setUiZoom(percent: Int) {

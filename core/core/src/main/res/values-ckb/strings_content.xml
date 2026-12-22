@@ -34,6 +34,11 @@
     <string name="content_favourite_added_named">زیادکرا بۆ دڵخوازەکان: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">لابرا لە دڵخوازەکان: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">نیشانەکردن وەک سەیرکراو</string>
+    <string name="content_mark_watched_up_to">تا ئێرە نیشانە بکە وەک سەیرکراو</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ئەڵقە وەک سەیرکراو نیشانە بکرێت؟</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ئەڵقە وەک سەیرکراو نیشانە بکرێن؟</item>
+    </plurals>
     <string name="content_mark_unwatched">نیشانەکردن وەک سەیرنەکراو</string>
     <string name="content_move">گواستنەوە</string>
     <string name="content_category_restore_playlist">گەڕاندنەوە بۆ بنەڕەتیی لیستی پەخش</string>
@@ -111,6 +116,8 @@
     <string name="content_reorder_channel">ڕیزکردنەوەی کەناڵ</string>
     <string name="content_hide_channel">شاردنەوەی کەناڵ</string>
     <string name="content_remove_history">لابردن لە مێژوو</string>
+    <string name="content_remove_continue">لابردن لە بەردەوامبوونی سەیرکردن</string>
+    <string name="content_title_gone">ئەم ناونیشانە چیتر لە پلەیلیستەکەتدا نییە</string>
     <string name="content_no_channels_here">هیچ کەناڵێک لێرە نییە.</string>
     <string name="content_no_channels_found">هیچ کەناڵێک نەدۆزرایەوە بۆ “<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_match_epg">هاوتاکردنی EPG</string>

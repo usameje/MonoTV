@@ -1,5 +1,6 @@
 package tv.own.owntv.di
 
+import kotlinx.coroutines.flow.map
 import tv.own.owntv.features.sports.SportsPlayback
 import tv.own.owntv.features.pip.PictureInPicture
 import tv.own.owntv.features.sports.SportsSettingsViewModel
@@ -82,6 +83,18 @@ val appModule = module {
     single<kotlinx.coroutines.CoroutineScope> {
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
     }
+    single {
+        tv.own.owntv.features.vod.mono.StoredSeasonCounts(
+            scope = get(),
+            read = { ids -> get<tv.own.owntv.core.database.dao.SeriesDao>().storedSeasonCounts(ids).associate { it.seriesId to it.seasonCount } },
+            episodesChanged = get<tv.own.owntv.core.database.OwnTVDatabase>().invalidationTracker
+                .createFlow("episodes", emitInitialState = false).map { },
+        )
+    }
+    single<tv.own.owntv.features.home.ContinueLookup> {
+        tv.own.owntv.features.home.DaoContinueLookup(get(), get(), get(), get(), get(), get())
+    }
+    single { tv.own.owntv.features.vod.mono.MetadataLanguage(settings = get(), scope = get()) }
     viewModelOf(::HomeViewModel)
     viewModelOf(::ForYouViewModel)
     viewModelOf(::MonoVodHubViewModel)
@@ -147,12 +160,13 @@ val appModule = module {
             subtitleController = get(),
             skip = get(),
             jellyfinProgress = get(),
+            detailsEnricher = get(),
         )
     }
     viewModelOf(::SportsViewModel)
     viewModelOf(::SportsSettingsViewModel)
     viewModelOf(::PlayerButtonsSettingsViewModel)
-    // 23 constructor parameters — one past the highest arity Koin's `*Of` DSL generates; named
+    // 24 constructor parameters — past the highest arity Koin's `*Of` DSL generates; named
     // arguments for the same reason as the binding below.
     viewModel {
         SeriesViewModel(
@@ -162,7 +176,7 @@ val appModule = module {
             player = get(), downloadManager = get(), launcherIntegrationRepository = get(),
             contentOrderDao = get(), customCategoryDao = get(), seriesSortOrderDao = get(),
             metadata = get(), externalPlayerLauncher = get(), streamUrlResolver = get(),
-            subtitleController = get(), skip = get(),
+            subtitleController = get(), skip = get(), detailsEnricher = get(), database = get(),
         )
     }
     viewModelOf(::SearchViewModel)

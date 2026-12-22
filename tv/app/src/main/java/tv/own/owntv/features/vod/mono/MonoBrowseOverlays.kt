@@ -20,7 +20,8 @@ import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.MoveOrderOverlay
 import tv.own.owntv.ui.components.SetTmdbNameDialog
 import tv.own.owntv.ui.components.TextInputDialog
-import tv.own.owntv.ui.components.TrailerPlayerScreen
+import tv.own.owntv.ui.components.ToastKind
+import tv.own.owntv.ui.components.mono.MonoTrailerScreen
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 
 /** Which popup of the browse screen is open. */
@@ -54,7 +55,14 @@ internal fun <T : Any> MonoBrowseOverlays(context: MonoBrowseContext<T>, toast: 
     MoveToCategoryOverlays(context)
     TmdbNameOverlay(context, toast)
     context.dialogs.trailer?.let { (title, key) ->
-        TrailerPlayerScreen(videoKey = key, title = title, onExit = { context.dialogs.trailer = null })
+        // The app's own trailer player: each stored key in turn, then the error toast when none plays.
+        val cantPlay = stringResource(R.string.player_trailer_blocked_title)
+        val close = { context.dialogs.trailer = null }
+        MonoTrailerScreen(
+            videoKey = key, title = title,
+            onFailed = { toast.show(cantPlay, kind = ToastKind.ERROR); close() },
+            onExit = close,
+        )
     }
     ReorderOverlays(context)
     CategoryMenuOverlays(context)

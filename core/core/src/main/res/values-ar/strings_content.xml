@@ -46,6 +46,15 @@
     <string name="content_favourite_added_named">أُضيف إلى المفضّلة: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">أُزيل من المفضّلة: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">وضع علامة «تمت المشاهدة»</string>
+    <string name="content_mark_watched_up_to">وضع علامة «تمت المشاهدة» حتى هنا</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="zero">لا حلقات لوضع علامة «تمت المشاهدة» عليها</item>
+        <item quantity="one">وضع علامة «تمت المشاهدة» على حلقة واحدة؟</item>
+        <item quantity="two">وضع علامة «تمت المشاهدة» على حلقتين؟</item>
+        <item quantity="few">وضع علامة «تمت المشاهدة» على <xliff:g id="count">%1$d</xliff:g> حلقات؟</item>
+        <item quantity="many">وضع علامة «تمت المشاهدة» على <xliff:g id="count">%1$d</xliff:g> حلقة؟</item>
+        <item quantity="other">وضع علامة «تمت المشاهدة» على <xliff:g id="count">%1$d</xliff:g> حلقة؟</item>
+    </plurals>
     <string name="content_mark_unwatched">وضع علامة «لم تتم المشاهدة»</string>
     <string name="content_move">نقل</string>
     <string name="content_category_restore_playlist">استعادة الوضع الافتراضي</string>
@@ -143,6 +152,8 @@
     <string name="content_reorder_channel">إعادة ترتيب القناة</string>
     <string name="content_hide_channel">إخفاء القناة</string>
     <string name="content_remove_history">إزالة من سجل المشاهدة</string>
+    <string name="content_remove_continue">إزالة من متابعة المشاهدة</string>
+    <string name="content_title_gone">لم يعد هذا العنوان في قائمة التشغيل</string>
     <string name="content_no_channels_here">لا توجد قنوات هنا.</string>
     <string name="content_no_channels_found">لم يتم العثور على قنوات لـ «<xliff:g id="query">%1$s</xliff:g>»</string>
     <string name="content_match_epg">مطابقة دليل البرامج الإلكتروني</string>
@@ -244,16 +255,16 @@
     <string name="content_epg_no_match">لم يتم العثور على مطابقة في دليل البرامج الإلكتروني لـ «<xliff:g id="channel">%1$s</xliff:g>» — جرّب الاختيار يدويًا.</string>
     <plurals name="content_epg_auto_matched_applied">
         <item quantity="zero">تمت المطابقة التلقائية لـ <xliff:g id="applied">%1$d</xliff:g> قناة.</item>
-        <item quantity="one">تمت المطابقة التلقائية لقناة واحدة (<xliff:g id="applied">%1$d</xliff:g>).</item>
-        <item quantity="two">تمت المطابقة التلقائية لقناتين (<xliff:g id="applied">%1$d</xliff:g>).</item>
+        <item quantity="one">تمت المطابقة التلقائية لقناة واحدة.</item>
+        <item quantity="two">تمت المطابقة التلقائية لقناتين.</item>
         <item quantity="few">تمت المطابقة التلقائية لـ <xliff:g id="applied">%1$d</xliff:g> قنوات.</item>
         <item quantity="many">تمت المطابقة التلقائية لـ <xliff:g id="applied">%1$d</xliff:g> قناة.</item>
         <item quantity="other">تمت المطابقة التلقائية لـ <xliff:g id="applied">%1$d</xliff:g> قناة.</item>
     </plurals>
     <plurals name="content_epg_auto_matched_review">
         <item quantity="zero">تحتاج <xliff:g id="review">%1$d</xliff:g> قناة إلى المراجعة.</item>
-        <item quantity="one">تحتاج قناة واحدة (<xliff:g id="review">%1$d</xliff:g>) إلى المراجعة.</item>
-        <item quantity="two">تحتاج قناتان (<xliff:g id="review">%1$d</xliff:g>) إلى المراجعة.</item>
+        <item quantity="one">تحتاج قناة واحدة إلى المراجعة.</item>
+        <item quantity="two">تحتاج قناتان إلى المراجعة.</item>
         <item quantity="few">تحتاج <xliff:g id="review">%1$d</xliff:g> قنوات إلى المراجعة.</item>
         <item quantity="many">تحتاج <xliff:g id="review">%1$d</xliff:g> قناة إلى المراجعة.</item>
         <item quantity="other">تحتاج <xliff:g id="review">%1$d</xliff:g> قناة إلى المراجعة.</item>
@@ -261,8 +272,8 @@
     <string name="content_epg_auto_matched"><xliff:g id="applied">%1$s</xliff:g> <xliff:g id="review">%2$s</xliff:g></string>
     <plurals name="content_epg_auto_matched_no_review">
         <item quantity="zero">تمت المطابقة التلقائية لـ <xliff:g id="applied">%1$d</xliff:g> قناة.</item>
-        <item quantity="one">تمت المطابقة التلقائية لقناة واحدة (<xliff:g id="applied">%1$d</xliff:g>).</item>
-        <item quantity="two">تمت المطابقة التلقائية لقناتين (<xliff:g id="applied">%1$d</xliff:g>).</item>
+        <item quantity="one">تمت المطابقة التلقائية لقناة واحدة.</item>
+        <item quantity="two">تمت المطابقة التلقائية لقناتين.</item>
         <item quantity="few">تمت المطابقة التلقائية لـ <xliff:g id="applied">%1$d</xliff:g> قنوات.</item>
         <item quantity="many">تمت المطابقة التلقائية لـ <xliff:g id="applied">%1$d</xliff:g> قناة.</item>
         <item quantity="other">تمت المطابقة التلقائية لـ <xliff:g id="applied">%1$d</xliff:g> قناة.</item>
@@ -352,6 +363,8 @@
     <string name="content_menu_group_record">التسجيل</string>
     <string name="content_epg_after_time">بعد <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_reminder_set">تم ضبط التذكير</string>
+    <string name="content_reminder_remove">إزالة التذكير</string>
+    <string name="content_reminder_removed">تمت إزالة التذكير</string>
     <string name="content_live_list_view">عرض القائمة</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> قناة مطابقة</item>

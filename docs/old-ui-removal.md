@@ -1,0 +1,148 @@
+# Removing the old TV interface (ROADMAP Task 16, brought forward)
+
+Report of 2026-12-22 with the owner's decisions. Nothing is deleted yet: the deletion happens on its own branch after `feature/details-rewrite` is merged. Findings come from reading the code (callers, not names); the compiler has the last word. Line numbers are from commit `eff1ae8` and move.
+
+## Owner's decisions
+
+1. The 13 gaps marked **Before** in section C are closed before the deletion, on the new branch.
+2. Lock items 1–3 (section D) and the reminder/recording bug are fixed on `feature/details-rewrite`, before its merge (done).
+3. Dropped for good: list view, Cinematic / Separate, panel widths, the saved rating filter, Home row order.
+4. The Resume row (Always / Ask / Never) goes on TV. The stored value stays: mobile, downloads and Jellyfin read it.
+5. 100% is the default UI zoom on TV (done on `feature/details-rewrite`). Saved values and mobile are unchanged.
+6. Clock colours go.
+7. Recent channels on For you: later, with 10d.
+
+Decisions 3, 4 and 6 are carried out on the new branch.
+
+## A. Delete
+
+33 whole files, 14,724 lines (about 400–500 of them move out first), about 730 lines of settings pages, 8 test files (367 lines) and parts of about 12 more files.
+
+| Group | Files (lines) |
+| :-- | :-- |
+| Shell | OwnTVShell 423, StageRail 520, RailCountsViewModel 130, NowPlaying 35, BrandLockup 110 |
+| Home | HomeScreen 1650, HomePager 13, HomeStill 31, LiveSportsRow 73 |
+| Movies, Series | MoviesScreen 1241, SeriesScreen 1244, VodStage 666 |
+| Live, Guide | LiveScreen 1606, LiveStage 672, PreviewOnOk 16, EpgScreen 1035, GuideStage 884, GuideCore 380 |
+| Details | MovieDetailsScreen 375, MovieDetailsOverlays 447, SeriesDetailsScreen 589, SeriesDetailsOverlays 373, SeriesDetailsMenus 346, SeriesEpisodesPane 463, DetailsComponents 366, DetailsHeroLayout 170, MediaDetailsScreen 272, TrailerPlayerScreen 361 |
+| Helpers | CategoryEmptyState 48, ListPinFocus 96, SheetBackFocus 28, PanelWidthState 19, DpadLeftPress 16, GridFocus 26 |
+
+`SeriesEpisodeCards.kt` stays: the new episode strip uses it.
+
+### Move out first
+
+| From | What | Suggested place |
+| :-- | :-- | :-- |
+| OwnTVShell | `PlayerMode`, `LocalShowChannelNumbers` | `shell/host/` |
+| StageRail | `StageContentTop` | settings |
+| VodStage | `vodRuntime`, `cinematicQualityBadges`, `VodGroup*` | `ui/format`, `vod/mono` |
+| LiveStage | `LivePlate`, `minutesLeft`, `progressOf`, `rememberMinuteClock`, `edgeScrollSpec` | `ui/components`, `ui/format` |
+| LiveScreen | `reminderLeadText`, `liveEpgShiftLabel` | `live/` |
+| GuideStage | `GuideVideo` (Sports), `guideProgrammeActions` and its class, `guideDayLabel`, `localMidnight`, `ReminderPrompt`, `reminderEyebrow` | `epg/` |
+| EpgScreen | `epgMatchSummaryText` | `epg/` |
+| HomeScreen | `relativeLastWatchedLabel` | `ui/format` |
+
+### Parts of files that stay
+
+- `ShellContent`: 5 old branches. `ShellHome`: the old half. `ShellDetailsReturn`: the `monoSeries` switch and `SeriesBulkDownloadConfirmHost`.
+- `MainActivity`, `ShellViewModel`, `SettingsScreen`: the `useNewUi` parts. `StageStatus`: all but `StageClock`.
+- `DetailsTrailerRow`, `HomeLiveRow`, `ResumeDialog`, `WatchedProgress`, `MonoVodOptionsMenu`, `StageSheetItem`, `StageStill`, `StageSpecChip`, `backdropLeftWash`.
+- View models: `lock` / `unlock`, `viewMode`, the saved rating filter, category search, `revealMovie`, the old Home hero state. `HeroPreviewEngine` in player-core also loses its only screen.
+
+### Settings, strings, tests
+
+- Settings that go: `useNewUi`; rail style, size, length, widen and hide delay; Movies/Series layout, Live layout, panel widths, guide widths; clock colours.
+- Keep in `core/`, mobile uses them: `liveView`, `vodViewMode`, guide sort, guide preview, `resumeMode`, trending style, catch-up player, zoom.
+- **Menu items** (which tabs show) lives in the same window as the rail settings and still works: it must stay reachable.
+- 33 strings are used only by these files and 13 more were unused already; more follow with the settings pages. No drawable becomes unused.
+- Delete the tests of ListPinFocus, SheetBackFocus, GuideRowFocusArgs, HomeRules, PreviewOnOk, tv PanelWidths, VodRating, DetailsScrimContrast. Edit MonoTvScaleAndDetails and SettingsBackupCoverage.
+
+## B. Keep for now
+
+| Old-style code | Used by | Replaced in |
+| :-- | :-- | :-- |
+| Player HUD, mini player, audio player, channel overlays | all playback | 26 (looks); audio and Live parts have no task |
+| `ProgrammeDayPage`, `ReminderPrompt` | the player | Live / player rewrite, no task number |
+| Sports, Files, Downloads, Recordings, Multiview | tabs, Library, player | no task |
+| More pages | Profile, Library | 15b |
+| Setup wizard, add source | first run | no task |
+| Settings sub-pages, pickers, Customize | Settings | 15b |
+| `MoveOrderOverlay`, `MoveToCategoryDialog`, `TextInputDialog`, `CategoryContextMenu` | Movies/Series, Live | 15b |
+| Stage components and theme, `OwnTVPopup`, `InAppToast` | all of the above | 15b, last |
+
+## C. What the new interface cannot do yet
+
+Sizes: S small, M medium, L large. Old lines are in `LiveScreen.kt` unless named.
+
+| # | Missing | Where | Size | Decision |
+| :-: | :-- | :-- | :-: | :-- |
+| 1 | Reorder a channel, move it to a category, remove it from a custom one | 1075–1088 | M | **Before** |
+| 2 | Live categories: reorder and restore | 1169 | S | **Before** |
+| 3 | Play one channel in an external player | 1057 | S | **Before** |
+| 4 | Remove a channel from history | 1087 | S | **Before** |
+| 5 | Auto-match EPG, one channel or all, with the review list | EpgScreen 612, 825 | M–L | **Before** |
+| 6 | Catch-up older than yesterday (the new sheet shows yesterday to +2 days) | new: MonoLiveDialogs 110 | M | **Before** |
+| 7 | "Catch-up player" setting (Ask / External) is ignored | EpgScreen 437 | S | **Before** |
+| 8 | Search "Go to channel" and start-up do not focus the channel | 464 | M | **Before** |
+| 9 | A locked category shows "no channels", without Enter PIN | new: MonoLiveEpgGrid 150 | S | **Before** |
+| 10 | No guide: no "Add EPG" button | EpgScreen 626 | S | **Before** |
+| 11 | Multiview ignores its on/off and tile settings; no confirmation | new: MonoLiveScreen 464 | S | **Before** |
+| 12 | Record every showing from the guide (only from the player now) | GuideStage 390 | S | Later |
+| 13 | "Preview on OK" and the one-stream notice | 149, 916 | S | Later |
+| 14 | Channel numbers | 836 | S | Later |
+| 15 | Guide order: favourites or catch-up first; hide empty channels | EpgScreen 809 | M | Later |
+| 16 | The user's own order of the Live long-press menu | 1293 | S | Later |
+| 17 | Search categories by name (the new field filters channels) | 517 | S | Later |
+| 18 | "Recording scheduled" message for a manual recording | 1103 | S | Later |
+| 19 | Movies/Series hub rows ignore hidden, renamed and moved titles | new: MonoVodHubViewModel 418 | M | **Before** |
+| 20 | Watched tick and progress bar on grid posters | MoviesScreen 690 | S | **Before** |
+| 21 | List view, Cinematic / Separate, panel widths, saved rating filter, History list | – | – | Dropped |
+| 22 | Playlist mark on titles and categories | – | S | Later |
+| 23 | Hold OK on Trending: trailer, favourite, download | HomeScreen 743 | M | Later (10e) |
+| 24 | Favourite movies and series rows on For you | – | S | Later (10d) |
+| 25 | Recent channels and Live sports rows on For you | – | M | Later (with 10d) |
+| 26 | "All versions" search | – | S | Later (24g) |
+| 27 | Home row order, trending style, Continue pill, video preview on cards | – | – | Dropped |
+
+No loss: old and new Details offer the same actions (apart from the episode list view and the Resume question). Search, Files, Downloads and Sports are the same screens. The offline banner is in both. All source types use the same play code.
+
+Settings that already do nothing in the new interface: layouts, widths, rail look, clock colours, "Live opens in", "Remember last category" for Movies/Series, guide preview and most Home row settings.
+
+## D. Locks
+
+Playing a film, an episode or a channel, Continue watching, launcher links and the start-up channel all check the PIN lock and the kids profile. Seven places around them were weaker; the open ones are described only in general terms until fixed.
+
+| # | Area | Status |
+| :-: | :-- | :-- |
+| 1 | Live preview | **fixed** on `feature/details-rewrite` |
+| 2 | Sports channel lists | **fixed** on `feature/details-rewrite` |
+| 3 | Live category menu | **fixed** on `feature/details-rewrite` |
+| 4 | Series page state after a refused play | open, new branch |
+| 5 | Player state after a refused play | open, new branch |
+| 6 | Library lists and Details pages | open, new branch |
+| 7 | Catch-up jump and Multiview | open, new branch |
+
+**One shared check, `PlaybackGate` in `core/`:** asked by every play, preview, tile and Details entry before any state changes; a refusal shows one `MonoToast`. It replaces about 15 copies of the same condition.
+
+## E. People upgrading
+
+- `useNewUi` stored as off is ignored: they land in the new interface. Old rail, width and layout values stay unread in storage.
+- Restoring an old backup reads only the keys the app knows; removed keys are skipped. Playlists, favourites, history and locks are not touched.
+- Hidden Movies, Series, Live or Sports stay hidden as tabs.
+- Start on the TV Guide opens Live, but may not land on the last channel (gap 8).
+- No database change is needed.
+
+## F. Commit plan for the new branch
+
+Every commit builds; undo newest first.
+
+1. `PlaybackGate` with tests, then all callers (lock items 4–7).
+2. The **Before** gaps: Live channels and categories; Live playback and catch-up; EPG matching; hub hidden titles and poster marks.
+3. Move the shared helpers out, no behaviour change.
+4. Always start `MonoShell`; remove the switch and `OwnTVShell`. Test on the TV here.
+5. Delete old Home, then Movies/Series and Details, then Live/Guide (one commit each).
+6. Remove dead settings and view-model code (decisions 3, 4, 6); keep "Menu items".
+7. Restyle the last old windows with `MonoSidePanel` / `MonoToast`: download destination, "download paused", TMDB name and delete subtitles on the hub, the TheIntroDB result.
+8. Fix the two `core/tools` tests: one looks for a workflow file that does not exist, the other fails because the tool misses `%1$s` in two IMDb strings.
+9. Remove unused strings in all languages.
+10. Docs: ROADMAP, UX spec, `CLAUDE.md`.

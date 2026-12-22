@@ -10,6 +10,8 @@ import tv.own.owntv.features.live.displayLabel
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.HeroPageState
 import tv.own.owntv.ui.shared.components.RatingSource
+import tv.own.owntv.ui.shared.components.TechBadge
+import tv.own.owntv.features.shell.ContinueActions
 
 /** Prime Video 2-level TV browse metrics for Movies & Series inside `MonoShell`. */
 internal object MonoBrowseMetrics {
@@ -30,6 +32,8 @@ internal data class MonoBrowseHost(
     val trailerAllowed: Boolean,
     val activeProfileId: Long?,
     val activePlaylistId: Long,
+    /** OK on a Continue watching card: plays it at once. */
+    val continueActions: ContinueActions,
 )
 
 /** The rail's own category name, provider tags stripped, `All` from [allLabelRes]. */
@@ -63,6 +67,10 @@ internal data class MonoVodHeroInfo(
     val details: List<String> = emptyList(),
     val ageRating: String? = null,
     val overview: String? = null,
+    /** Quality, CAM, HDR, audio and CC badges ([monoHeroBadges]), as Details shows them. */
+    val badges: List<TechBadge> = emptyList(),
+    /** Which of [details] is the genres ([monoHeroGenresIndex]). */
+    val genresIndex: Int? = null,
 )
 
 /**
@@ -79,6 +87,8 @@ internal fun MonoVodHeroInfo.toHeroContent(): HeroContent = HeroContent(
     ageRating = ageRating,
     logo = logoUrl?.takeIf { it.isNotBlank() },
     posterFallback = posterFallbackUrl?.takeIf { it.isNotBlank() },
+    badges = badges,
+    genresIndex = genresIndex,
 )
 
 /** Validates a rating strictly within `(0.0, 10.0]` from either `effectiveRatingX10` or raw rating. */

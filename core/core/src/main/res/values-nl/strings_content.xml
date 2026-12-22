@@ -34,6 +34,11 @@
     <string name="content_favourite_added_named">Toegevoegd aan favorieten: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">Uit favorieten verwijderd: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">Markeren als bekeken</string>
+    <string name="content_mark_watched_up_to">Tot hier markeren als bekeken</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> aflevering markeren als bekeken?</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> afleveringen markeren als bekeken?</item>
+    </plurals>
     <string name="content_mark_unwatched">Markeren als niet bekeken</string>
     <string name="content_move">Verplaatsen</string>
     <string name="content_category_restore_playlist">Standaard herstellen</string>
@@ -111,6 +116,8 @@
     <string name="content_reorder_channel">Zender opnieuw ordenen</string>
     <string name="content_hide_channel">Zender verbergen</string>
     <string name="content_remove_history">Uit kijkgeschiedenis verwijderen</string>
+    <string name="content_remove_continue">Verwijderen uit Verder kijken</string>
+    <string name="content_title_gone">Deze titel staat niet meer in je afspeellijst</string>
     <string name="content_no_channels_here">Hier zijn geen zenders.</string>
     <string name="content_no_channels_found">Geen zenders gevonden voor “<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_match_epg">EPG koppelen</string>

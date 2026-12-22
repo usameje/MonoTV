@@ -1,6 +1,11 @@
 package tv.own.owntv.core.sports
 
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -91,6 +96,18 @@ class SportOnChannelsTest {
     @Test fun `observe emits at once`() = runBlocking {
         val first = SportOnChannels(fake(p(2, "dazn2", "Darts: European Championship"))) { now }.observe().first()
         assertTrue(GuideSport.DARTS in first)
+    }
+
+    @Test fun `observe reads again at once when a category lock closes or opens`() = runBlocking {
+        val locks = MutableStateFlow("open")
+        val guide = fake(p(2, "dazn2", "Darts: European Championship"))
+        val data = object : WatchData by guide {
+            override val lockChanges get() = locks
+            override suspend fun channelsForGuideKeys(epgKeys: Set<String>) =
+                if (locks.value == "open") guide.channelsForGuideKeys(epgKeys) else emptyMap()
+        }
+        val listed = SportOnChannels(data) { now }.observe().map { GuideSport.DARTS in it }.onEach { if (it) locks.value = "closed" }.take(2).toList()
+        assertEquals(listOf(true, false), listed)
     }
 
     @Test fun `sport words in several languages`() {

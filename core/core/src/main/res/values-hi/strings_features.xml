@@ -147,6 +147,7 @@
     <string name="home_trending_in_playlist">आपकी प्लेलिस्ट में</string>
     <string name="home_trending_style_full_bleed">पूरी चौड़ाई</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> घं <xliff:g id="minutes">%2$02d</xliff:g> मि</string>
+    <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> घं</string>
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> शेष</string>
     <string name="settings_trending_status_off">अभी ट्रेंड में बंद है।</string>
     <string name="settings_trending_status_building">प्रदाता सिंक के बाद अभी ट्रेंड में को तैयार किया जा रहा है।</string>

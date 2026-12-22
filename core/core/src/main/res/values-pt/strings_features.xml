@@ -153,6 +153,7 @@
     <string name="home_trending_in_playlist">NA SUA PLAYLIST</string>
     <string name="home_trending_style_full_bleed">Tela cheia</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> h <xliff:g id="minutes">%2$02d</xliff:g> min</string>
+    <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> h</string>
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> restantes</string>
     <string name="settings_trending_status_off">Em alta agora está desativado.</string>
     <string name="settings_trending_status_building">Em alta agora está sendo preparado após a sincronização do provedor.</string>

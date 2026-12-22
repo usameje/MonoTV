@@ -1,6 +1,5 @@
 package tv.own.owntv.mobile.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -19,7 +18,6 @@ import tv.own.owntv.core.theme.AnimationLevel
 import tv.own.owntv.core.theme.BackgroundConfig
 import tv.own.owntv.core.theme.FontCustomization
 import tv.own.owntv.core.theme.GlassConfig
-import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.core.theme.roles
 import tv.own.owntv.core.theme.UiFontScale
 import tv.own.owntv.core.theme.UiZoom
@@ -32,13 +30,13 @@ import tv.own.owntv.mobile.ui.stage.StagePalette
 /**
  * The app's theme, driven entirely by the settings the user already has.
  *
- * Every value is core's, so the choices made on the TV app — dark or light, the accent, the zoom,
- * the font, Glass & background — come across with a backup restore and apply here unchanged.
+ * Every value is core's, so the choices made on the TV app — the accent, the zoom, the font,
+ * Glass & background — come across with a backup restore and apply here unchanged. Always dark, whatever
+ * the phone's own setting is; the light values left in the Stage code are never used.
  */
 @Composable
 fun MobileTheme(content: @Composable () -> Unit) {
     val settings: SettingsRepository = koinInject()
-    val themeMode by settings.themeMode.collectAsStateWithLifecycle(ThemeMode.DARK)
     val accent by settings.accent.collectAsStateWithLifecycle(AccentColor.TEAL)
     val customAccent by settings.customAccent.collectAsStateWithLifecycle("")
     val uiZoomPercent by settings.uiZoomPercent.collectAsStateWithLifecycle(UiZoom.DEFAULT)
@@ -49,7 +47,6 @@ fun MobileTheme(content: @Composable () -> Unit) {
     val background by settings.backgroundConfig.collectAsStateWithLifecycle(BackgroundConfig())
 
     MobileTheme(
-        themeMode = themeMode,
         accent = accent,
         customAccent = customAccent,
         uiZoomPercent = uiZoomPercent,
@@ -65,7 +62,6 @@ fun MobileTheme(content: @Composable () -> Unit) {
 /** The same theme with its inputs supplied directly. */
 @Composable
 fun MobileTheme(
-    themeMode: ThemeMode,
     accent: AccentColor,
     customAccent: String = "",
     uiZoomPercent: Int = UiZoom.DEFAULT,
@@ -76,11 +72,6 @@ fun MobileTheme(
     background: BackgroundConfig = BackgroundConfig(),
     content: @Composable () -> Unit,
 ) {
-    val isDark = when (themeMode) {
-        ThemeMode.DARK -> true
-        ThemeMode.LIGHT -> false
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-    }
     val base = LocalDensity.current
 
     CompositionLocalProvider(
@@ -94,13 +85,13 @@ fun MobileTheme(
         LocalAnimations provides animations,
         LocalAccentOnVideo provides accentOnVideo(accent, customAccent),
         LocalMobileMotion provides remember(animations) { MobileMotion(animations) },
-        // Stage: its palette follows the same resolved theme; the focus highlight and
+        // Stage: always its dark palette; the focus highlight and
         // Glass & background are core's, so a TV backup brings them across unchanged.
-        LocalStagePalette provides if (isDark) StagePalette.Dark else StagePalette.Light,
+        LocalStagePalette provides StagePalette.Dark,
         LocalFocusHighlight provides remember(focusHighlight) { parseAccentHex(focusHighlight)?.let { Color(it) } },
         LocalStageBackground provides background,
     ) {
-        val colors = mobileColorScheme(isDark, accent, customAccent)
+        val colors = mobileColorScheme(isDark = true, accent, customAccent)
         MaterialTheme(
             colorScheme = colors,
             typography = mobileTypography(fonts.mainFamily.asComposeFamily()),

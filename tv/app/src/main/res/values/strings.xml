@@ -8,6 +8,24 @@
     <string name="home_row_trending">Trending</string>
     <string name="details_trailers">Trailers</string>
     <string name="details_select_season">Select season</string>
+    <!-- Details (Prime skeleton) -->
+    <string name="details_list_separator">", "</string>
+    <string name="details_cast_prefix">Cast:</string>
+    <string name="details_related">Related</string>
+    <string name="details_cast_crew">Cast &amp; crew</string>
+    <string name="details_my_list_add">Add to My List</string>
+    <string name="details_my_list_remove">Remove from My List</string>
+    <string name="details_section_genres">Genres</string>
+    <string name="details_section_audio">Audio languages</string>
+    <string name="details_section_subtitles">Subtitles</string>
+    <string name="details_section_starring">Starring</string>
+    <string name="details_section_supporting">Supporting cast</string>
+    <string name="details_section_original_title">Original title</string>
+    <string name="details_section_release_date">Release date</string>
+    <string name="details_section_provider">Provider</string>
+    <string name="details_audio_original">%1$s (original)</string>
+    <string name="details_audio_dubbed">%1$s (dubbed)</string>
+    <string name="details_audio_dubbed_only">Dubbed</string>
 
     <!-- Search -->
     <string name="search_keyboard_space">Space</string>
@@ -62,4 +80,20 @@
     <string name="rating_filter_minimum_hint">Hides titles rated below this</string>
     <string name="rating_filter_all_ratings">All ratings</string>
     <string name="rating_filter_and_up">%1$s and up</string>
+    <string name="trailer_quality_fallback">That quality didn\'t play. Back to %1$s.</string>
+    <string name="trailer_choice_fallback">That didn\'t play. Back to what was playing.</string>
+    <string name="trailer_caption_auto">%1$s (auto-generated)</string>
+    <string name="trailer_audio_original">%1$s (original)</string>
+    <string name="player_subtitle_style">Subtitle style</string>
+    <string name="player_subtitle_style_size">Size</string>
+    <string name="player_subtitle_style_background">Background</string>
+    <string name="player_subtitle_background_translucent">Translucent box</string>
+    <string name="player_subtitle_background_solid_box">Solid box</string>
+    <string name="player_subtitle_position_top">Top</string>
+    <string name="player_subtitle_position_bottom">Bottom</string>
+    <string name="player_tier_4k" translatable="false">4K</string>
+    <string name="player_tier_qhd" translatable="false">QHD</string>
+    <string name="player_tier_fhd" translatable="false">FHD</string>
+    <string name="player_tier_hd" translatable="false">HD</string>
+    <string name="player_tier_sd" translatable="false">SD</string>
 </resources>

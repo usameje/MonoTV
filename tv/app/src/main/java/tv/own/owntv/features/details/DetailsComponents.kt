@@ -11,10 +11,7 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,14 +32,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
@@ -55,7 +49,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -74,12 +67,10 @@ import tv.own.owntv.features.shell.LocalShellTop
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.trapAllFocusExit
-import tv.own.owntv.ui.shared.components.RatingSource
-import tv.own.owntv.ui.shared.details.positiveRatingOrNull
-import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.shared.components.MonoProgressBar
 
 /** Unified scrim alphas shared by Movie Details, Series Details, and MediaDetailsScreen. */
 internal object DetailsScrim {
@@ -231,25 +222,7 @@ internal fun DetailsHeaderTitle(
 
 /** RTL-aware 4dp horizontal progress track. */
 @Composable
-internal fun DetailsProgressBar(progress: Float, modifier: Modifier = Modifier) {
-    val colors = MonoThemeTokens.colors
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Box(
-        modifier
-            .height(4.dp)
-            .drawBehind {
-                val radius = CornerRadius(size.height / 2f)
-                drawRoundRect(colors.surfaceVariant, cornerRadius = radius)
-                val done = size.width * progress.coerceIn(0f, 1f)
-                drawRoundRect(
-                    color = colors.accent,
-                    topLeft = Offset(if (rtl) size.width - done else 0f, 0f),
-                    size = Size(done, size.height),
-                    cornerRadius = radius,
-                )
-            },
-    )
-}
+internal fun DetailsProgressBar(progress: Float, modifier: Modifier = Modifier) = MonoProgressBar(progress, modifier)
 
 /** Focusable pill action enforcing Step 1 `focusFill`/`onFocus` tokens with zero layout scaling. */
 @Composable

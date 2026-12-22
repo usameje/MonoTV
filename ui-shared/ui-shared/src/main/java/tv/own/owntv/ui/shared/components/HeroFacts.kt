@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -16,7 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -30,12 +29,59 @@ import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
+/** Where a hero's rating badge sits: on its own line above the facts (the hubs), or first in the facts line (Details). */
+enum class HeroRatingPlacement { OwnLine, FirstInFacts }
+
+/** One item of a hero's facts line, in reading order. */
+sealed interface HeroFactsItem {
+    data object Rating : HeroFactsItem
+    /** A fact; [flexible] is the one item that is shortened (ellipsized) when the line is too long. */
+    data class Fact(val text: String, val index: Int, val flexible: Boolean) : HeroFactsItem
+    /** The age badge, as its tier ([ageTierOf]). */
+    data class Age(val tier: Int) : HeroFactsItem
+    /** A tech badge at the end of the line; a [droppable] one (HDR, audio, CC) leaves a line that is too long. */
+    data class Badge(val badge: TechBadge, val droppable: Boolean) : HeroFactsItem
+}
+
+/**
+ * The facts line's items in order. With [HeroRatingPlacement.FirstInFacts] the rating leads the line
+ * (`rating · genres · runtime · year`) and only the fact at [shrinkIndex] (the genres) may be shortened, so
+ * runtime and year always show in full; with no such fact nothing shrinks. With [HeroRatingPlacement.OwnLine]
+ * the rating is not part of the line; the fact at [shrinkIndex] shrinks, or without one the last fact when
+ * nothing follows it. An [ageRating] code without an age ([ageTierOf]) leaves no item, so no dot either.
+ * [badges] (the card-focus headers) follow the age badge, in their own order.
+ */
+fun heroFactsLine(
+    hasRating: Boolean,
+    facts: List<String>,
+    ageRating: String?,
+    placement: HeroRatingPlacement,
+    shrinkIndex: Int? = null,
+    badges: List<TechBadge> = emptyList(),
+): List<HeroFactsItem> {
+    val shown = facts.filter { it.isNotBlank() }
+    val age = ageTierOf(ageRating)
+    val lastShrinks = placement == HeroRatingPlacement.OwnLine && age == null && badges.isEmpty()
+    val flexible = shrinkIndex?.takeIf { it in shown.indices } ?: if (lastShrinks) shown.lastIndex else -1
+    return buildList {
+        if (hasRating && placement == HeroRatingPlacement.FirstInFacts) add(HeroFactsItem.Rating)
+        shown.forEachIndexed { i, text -> add(HeroFactsItem.Fact(text, i, flexible = i == flexible)) }
+        age?.let { add(HeroFactsItem.Age(it)) }
+        badges.forEach { add(HeroFactsItem.Badge(it, droppable = !it.staysInFacts())) }
+    }
+}
+
 /**
  * What sits under every hero's title, in one order (like Prime Video), with the title's gap in front
- * (12dp, then 8dp and so on, from the spacing tokens): the rating badge on its own
- * line (left out, with no gap, when there is no rating), then one facts line: [facts] (genre,
- * runtime or seasons, year; only what is known) separated by dots, and the [ageRating] as a small
- * filled box. The facts line keeps its height without facts, so heroes do not jump while loading.
+ * (12dp, then 8dp and so on, from the spacing tokens). By default ([HeroRatingPlacement.OwnLine], the hubs)
+ * the rating badge on its own line (left out, with no gap, when there is no rating), then one facts line:
+ * [facts] (genre, runtime or seasons, year; only what is known) separated by dots, and the [ageRating] as a
+ * small filled box. With [HeroRatingPlacement.FirstInFacts] (the Details hero) the rating badge is the first
+ * item of that one line, and only the fact at [shrinkIndex] is shortened when the line is too long
+ * ([heroFactsLine]). With [badges] (the card-focus headers) the tech badges end the facts line, after the age
+ * badge: a line that is too long shortens the genres first, then drops CC, audio and HDR from the end; runtime,
+ * year, age, CAM and quality always show ([fitFacts]). The facts line keeps its height whatever it shows, so
+ * heroes do not jump while loading or when a badge arrives late.
  */
 @Composable
 fun HeroFacts(
@@ -45,67 +91,57 @@ fun HeroFacts(
     modifier: Modifier = Modifier,
     ageRating: String? = null,
     contentColor: Color? = null,
+    ratingPlacement: HeroRatingPlacement = HeroRatingPlacement.OwnLine,
+    shrinkIndex: Int? = null,
+    badges: List<TechBadge> = emptyList(),
 ) {
     val colors = MonoThemeTokens.colors
     val style = MonoThemeTokens.typography.meta.centeredInLine()
     val ink = contentColor ?: colors.onSurfaceMuted
-    val shown = facts.filter { it.isNotBlank() }
-    val age = ageRating?.trim()?.takeIf { it.isNotEmpty() }
+    val hasRating = validRatingOrNull(rating) != null
+    val items = heroFactsLine(hasRating, facts, ageRating, ratingPlacement, shrinkIndex, badges)
     val spacing = MonoThemeTokens.spacing
     Column(modifier) {
         Spacer(Modifier.height(spacing.heroTitleToRating))
-        if (validRatingOrNull(rating) != null) {
+        if (hasRating && ratingPlacement == HeroRatingPlacement.OwnLine) {
             MonoRatingBadge(rating, ratingSource)
             Spacer(Modifier.height(spacing.heroRatingToFacts))
         }
-        Row(
-            modifier = Modifier.heightIn(min = ratingLineHeight()).testTag("facts_line"),
-            horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            shown.forEachIndexed { index, fact ->
-                if (index > 0) MonoText("·", style = style, color = ink, maxLines = 1)
-                MonoText(
-                    text = fact.westernDigits(),
-                    modifier = (if (index == shown.lastIndex && age == null) Modifier.weight(1f, fill = false) else Modifier)
-                        .testTag("fact_$index"),
-                    style = style,
-                    color = ink,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Content,
+        HeroFactsRow(ratingLineHeight(), Modifier.testTag("facts_line")) {
+            items.forEachIndexed { position, item ->
+                val afterBadge = item is HeroFactsItem.Badge && items.getOrNull(position - 1).let { it is HeroFactsItem.Badge || it is HeroFactsItem.Age }
+                val slot = FactsSlot(
+                    item = position,
+                    flexible = item is HeroFactsItem.Fact && item.flexible,
+                    droppable = item is HeroFactsItem.Badge && item.droppable,
+                    gap = if (position == 0) 0.dp else if (afterBadge) spacing.xs else spacing.sm,
                 )
-            }
-            if (age != null) {
-                if (shown.isNotEmpty()) MonoText("·", style = style, color = ink, maxLines = 1)
-                AgeRatingBox(age, ink)
+                // The age and the badges are one group, a gap apart: a dot leads only the first of them.
+                if (position > 0 && !afterBadge) {
+                    val dot = FactsSlot(position, droppable = slot.droppable, gap = spacing.sm)
+                    MonoText("·", Modifier.factsSlot(dot), style = style, color = ink, maxLines = 1)
+                }
+                FactsItem(item, rating, ratingSource, style, ink, Modifier.factsSlot(slot))
             }
         }
     }
 }
 
-/**
- * The age rating (like "16" or "PG-13") as a small filled rounded box: exactly one facts line tall,
- * the same padding at both ends, the text centred in it both ways.
- */
 @Composable
-fun AgeRatingBox(text: String, ink: Color = MonoThemeTokens.colors.onSurfaceMuted, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .testTag("age_box")
-            .height(ratingLineHeight())
-            .background(MonoThemeTokens.colors.onBackground.copy(alpha = 0.16f), MonoThemeTokens.shapes.small)
-            .padding(horizontal = 6.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        MonoText(
-            text = text.westernDigits(),
-            modifier = Modifier.testTag("age_text"),
-            style = MonoThemeTokens.typography.meta.centeredInLine().copy(fontWeight = FontWeight.Bold),
+private fun FactsItem(item: HeroFactsItem, rating: Double?, source: RatingSource, style: TextStyle, ink: Color, modifier: Modifier) {
+    when (item) {
+        HeroFactsItem.Rating -> MonoRatingBadge(rating, source, modifier.testTag("facts_rating"))
+        is HeroFactsItem.Fact -> MonoText(
+            text = item.text.westernDigits(),
+            modifier = modifier.testTag("fact_${item.index}"),
+            style = style,
             color = ink,
             maxLines = 1,
-            textDirection = TextDirection.Ltr,
+            overflow = TextOverflow.Ellipsis,
+            textDirection = TextDirection.Content,
         )
+        is HeroFactsItem.Age -> AgeRatingBox(item.tier, ink, modifier)
+        is HeroFactsItem.Badge -> MonoTechBadge(item.badge, modifier.testTag("facts_badge_${item.badge.text}"))
     }
 }
 
@@ -156,12 +192,6 @@ private fun HeroModesPanel(backdrop: Color) {
 
 @Preview(widthDp = 1020, heightDp = 330)
 @Composable
-private fun HeroModesDarkPreview() {
-    MonoTheme(MonoFormFactor.TV, darkTheme = true) { HeroModesPanel(Color(0xFF14181B)) }
-}
-
-@Preview(widthDp = 1020, heightDp = 330)
-@Composable
-private fun HeroModesLightPreview() {
-    MonoTheme(MonoFormFactor.TV, darkTheme = false) { HeroModesPanel(Color(0xFFF1EFE8)) }
+private fun HeroModesPreview() {
+    MonoTheme(MonoFormFactor.TV) { HeroModesPanel(Color(0xFF14181B)) }
 }

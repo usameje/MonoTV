@@ -146,7 +146,7 @@ internal fun GalleryHome(
                 ChannelCard(
                     name = channel.name,
                     // One without a logo, to show the fallback.
-                    // And one in white ink and one in black, which need a plate in light and dark themes.
+                    // And one in white ink and one in black, the second of which needs a plate.
                     logo = when (channel.id) {
                         1 -> art.whiteLogo
                         3 -> art.darkLogo

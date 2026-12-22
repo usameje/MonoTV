@@ -42,6 +42,6 @@ class SettingsImportRulesTest {
     @Test
     fun `keys without a rule pass through`() {
         assertEquals(42, SettingsImportRules.int("ui_zoom_pct", 42))
-        assertEquals("dark", SettingsImportRules.string("theme_mode", "dark"))
+        assertEquals("AMBER", SettingsImportRules.string("accent", "AMBER"))
     }
 }

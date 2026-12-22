@@ -25,7 +25,7 @@ import androidx.compose.ui.graphics.vector.PathParser
  */
 enum class OwnTVIcon {
     LIVE_TV, MOVIES, SERIES, DOWNLOADS, MENU, STAR, PLAY, SEARCH, HOME, HISTORY,
-    PERSON, ADD, SETTINGS, PALETTE, THEME, ZOOM, PLAYLIST, EPG, VIDEO, SHARE, CHEVRON, CHEVRON_UP, CHEVRON_DOWN, FAVORITE,
+    PERSON, ADD, SETTINGS, PALETTE, ZOOM, PLAYLIST, EPG, VIDEO, SHARE, CHEVRON, CHEVRON_UP, CHEVRON_DOWN, FAVORITE,
     PAUSE, REWIND, FORWARD, AUDIO, SUBTITLE, SKIP_NEXT, SKIP_PREVIOUS,
     BACK, VOLUME_HIGH, VOLUME_LOW, VOLUME_MUTE, ASPECT, PIP, CLOSE,
     SORT, SWAP, HEADPHONES, EXPAND,
@@ -60,6 +60,8 @@ enum class OwnTVIcon {
     FILTER,
     // The sort menu's own marks: A to Z, and the order the playlist came in (numbered rows).
     SORT_AZ, SORT_PROVIDER,
+    // The player's Quality button: a screen with three rising bars, its own mark (not the settings gear).
+    QUALITY,
 }
 
 /**
@@ -158,15 +160,6 @@ fun OwnTVIcon(
             OwnTVIcon.ADD -> {
                 drawLineStroke(p(12f, 5f), p(12f, 19f), tint, stroke)
                 drawLineStroke(p(5f, 12f), p(19f, 12f), tint, stroke)
-            }
-            OwnTVIcon.THEME -> {
-                // half-filled circle — classic dark-mode glyph
-                drawCircleStroke(p(12f, 12f), 8f * s, tint, stroke)
-                drawArc(
-                    color = tint,
-                    startAngle = -90f, sweepAngle = 180f, useCenter = true,
-                    topLeft = p(4f, 4f), size = Size(16f * s, 16f * s), style = Fill,
-                )
             }
             OwnTVIcon.ZOOM -> {
                 // A frame with ⤢ inside — scale the whole picture. ASPECT keeps the corner marks, so
@@ -471,6 +464,12 @@ fun OwnTVIcon(
                 drawArc(tint, 60f, 90f, false, p(5.5f, 5.5f), Size(13f * s, 13f * s), style = stroke)
                 drawArc(tint, -125f, 100f, false, p(1.8f, 1.8f), Size(20.4f * s, 20.4f * s), style = stroke)
                 drawArc(tint, 55f, 100f, false, p(1.8f, 1.8f), Size(20.4f * s, 20.4f * s), style = stroke)
+            }
+            OwnTVIcon.QUALITY -> {
+                drawRoundRectStroke(p(2.5f, 4.5f), p(21.5f, 19.5f), 3f * s, tint, stroke)
+                drawLineStroke(p(8f, 15.5f), p(8f, 13f), tint, stroke)
+                drawLineStroke(p(12f, 15.5f), p(12f, 10.5f), tint, stroke)
+                drawLineStroke(p(16f, 15.5f), p(16f, 8f), tint, stroke)
             }
             else -> Unit // drawn from StagePaths above
     }

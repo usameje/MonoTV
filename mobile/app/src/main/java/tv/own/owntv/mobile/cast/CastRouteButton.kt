@@ -30,24 +30,18 @@ import tv.own.owntv.mobile.R
  * - **a `FragmentActivity`**, because the chooser is a fragment. That is why `MainActivity` extends
  *   one — see its class doc.
  *
- * [light] picks the tint. The player draws it over video, which is always dark; the top bar follows
- * whichever way round the app's own theme is, which is not necessarily the system's.
+ * Its tint is always white: the app is dark, and so is the video the player draws it over.
  */
 @Composable
-fun CastRouteButton(light: Boolean, modifier: Modifier = Modifier) {
+fun CastRouteButton(modifier: Modifier = Modifier) {
     val label = stringResource(R.string.common_cast)
-    // The tint is fixed when the View is built, so a theme switch has to build a new one.
-    androidx.compose.runtime.key(light) {
     AndroidView(
         modifier = modifier
             .size(48.dp)
             // The View has no accessible label of its own, and "Cast" is already translated in core.
             .semantics { contentDescription = label },
         factory = { context ->
-            val themed = ContextThemeWrapper(
-                context,
-                if (light) R.style.Theme_OwnTVMobile_CastButton else R.style.Theme_OwnTVMobile_CastButton_Dark,
-            )
+            val themed = ContextThemeWrapper(context, R.style.Theme_OwnTVMobile_CastButton)
             MediaRouteButton(themed).also { button ->
                 // Throws where Google Play services is missing, which is a phone that cannot cast at
                 // all: the button then simply never shows itself.
@@ -55,5 +49,4 @@ fun CastRouteButton(light: Boolean, modifier: Modifier = Modifier) {
             }
         },
     )
-    }
 }

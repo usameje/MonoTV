@@ -55,7 +55,8 @@ class SkipSegmentController(
 
     private val choices: StateFlow<SkipChoices> =
         settings.skipChoices.stateIn(scope, SharingStarted.Eagerly, SkipChoices())
-    private val autoPlayNext: StateFlow<Boolean> =
+    /** The "auto-play next" setting. With it off the TV's next-episode card waits for a press, without a countdown. */
+    val autoPlayNext: StateFlow<Boolean> =
         settings.autoPlayNext.stateIn(scope, SharingStarted.Eagerly, true)
 
     private val situation: StateFlow<SkipPlanner.Situation> =

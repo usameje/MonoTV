@@ -125,6 +125,7 @@
     <string name="home_trending_in_playlist">У ВАШОМУ ПЛЕЙЛИСТІ</string>
     <string name="home_trending_style_full_bleed">На весь екран</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> год <xliff:g id="minutes">%2$02d</xliff:g> хв</string>
+    <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> год</string>
     <string name="home_time_left">Залишилося <xliff:g id="duration">%1$s</xliff:g></string>
     <string name="settings_trending_status_off">«Зараз популярне» вимкнено.</string>
     <string name="settings_trending_status_building">«Зараз популярне» готується після синхронізації провайдера.</string>

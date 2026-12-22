@@ -31,6 +31,10 @@
     <string name="content_favourite_added_named">즐겨찾기에 추가됨: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">즐겨찾기에서 삭제됨: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">시청함으로 표시</string>
+    <string name="content_mark_watched_up_to">여기까지 시청함으로 표시</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="other">에피소드 <xliff:g id="count">%1$d</xliff:g>개를 시청함으로 표시할까요?</item>
+    </plurals>
     <string name="content_mark_unwatched">시청하지 않음으로 표시</string>
     <string name="content_move">이동</string>
     <string name="content_category_restore_playlist">플레이리스트 기본값으로 복원</string>
@@ -103,6 +107,8 @@
     <string name="content_reorder_channel">채널 순서 변경</string>
     <string name="content_hide_channel">채널 숨기기</string>
     <string name="content_remove_history">시청 기록에서 삭제</string>
+    <string name="content_remove_continue">이어서 보기에서 제거</string>
+    <string name="content_title_gone">이 콘텐츠는 더 이상 재생목록에 없습니다</string>
     <string name="content_no_channels_here">여기에 채널이 없습니다.</string>
     <string name="content_no_channels_found">“<xliff:g id="query">%1$s</xliff:g>”에 대한 채널을 찾지 못했습니다</string>
     <string name="content_match_epg">EPG 연결</string>

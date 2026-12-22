@@ -144,14 +144,26 @@ class MpvEngineTest {
     /** The next-episode card and the end-credits card read this title; without it neither appears. */
     @Test
     fun episodeQueueNamesTheNextEpisode() {
-        val episodes = listOf("S1 E1", "S1 E2").map { PlaylistItem("http://example.test/$it.mkv", MediaMeta(title = it)) }
+        val episodes = listOf("S1 E1", "S1 E2").map { PlaylistItem("http://example.test/$it.mkv", MediaMeta(title = it, pictureUrls = listOf("$it.jpg"))) }
         h.player.playEpisodes(episodes, startIndex = 0)
         h.settle()
         assertEquals("S1 E2", h.player.nextUpTitle.value)
+        assertEquals(listOf("S1 E2.jpg"), h.player.nextUp.value?.pictureUrls)
 
         h.player.next()
         h.settle()
         assertEquals(null, h.player.nextUpTitle.value)
+        assertEquals(null, h.player.nextUp.value)
+    }
+
+    /** An episode the playlist gives no title is still named, by its show and number. */
+    @Test
+    fun anUntitledNextEpisodeIsStillTheNextOne() {
+        val episodes = (1..2).map { PlaylistItem("http://example.test/$it.mkv", MediaMeta(subtitle = "Show", seasonNumber = 1, episodeNumber = it)) }
+        h.player.playEpisodes(episodes, startIndex = 0)
+        h.settle()
+        assertEquals(null, h.player.nextUpTitle.value)
+        assertEquals(2, h.player.nextUp.value?.episodeNumber)
     }
 
     /** A video after a track leaves the audio-only mode the track switched on, with no help from the app. */

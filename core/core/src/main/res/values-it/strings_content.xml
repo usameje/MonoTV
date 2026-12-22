@@ -37,6 +37,12 @@
     <string name="content_favourite_added_named">Aggiunto ai preferiti: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">Rimosso dai preferiti: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">Segna come visto</string>
+    <string name="content_mark_watched_up_to">Segna come visto fino a qui</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one">Segnare <xliff:g id="count">%1$d</xliff:g> episodio come visto?</item>
+        <item quantity="many">Segnare <xliff:g id="count">%1$d</xliff:g> di episodi come visti?</item>
+        <item quantity="other">Segnare <xliff:g id="count">%1$d</xliff:g> episodi come visti?</item>
+    </plurals>
     <string name="content_mark_unwatched">Segna come non visto</string>
     <string name="content_move">Sposta</string>
     <string name="content_category_restore_playlist">Ripristina predefiniti</string>
@@ -119,6 +125,8 @@
     <string name="content_reorder_channel">Riordina canale</string>
     <string name="content_hide_channel">Nascondi canale</string>
     <string name="content_remove_history">Rimuovi dalla cronologia</string>
+    <string name="content_remove_continue">Rimuovi da Continua a guardare</string>
+    <string name="content_title_gone">Questo titolo non è più nella tua playlist</string>
     <string name="content_no_channels_here">Nessun canale qui.</string>
     <string name="content_no_channels_found">Nessun canale trovato per “<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_match_epg">Associa EPG</string>

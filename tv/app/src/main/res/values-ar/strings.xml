@@ -8,6 +8,24 @@
     <string name="home_row_trending">الأكثر رواجاً</string>
     <string name="details_trailers">العروض التشويقية</string>
     <string name="details_select_season">اختر الموسم</string>
+    <!-- Details (Prime skeleton) -->
+    <string name="details_list_separator">"، "</string>
+    <string name="details_cast_prefix">الممثلون:</string>
+    <string name="details_related">ذات صلة</string>
+    <string name="details_cast_crew">طاقم العمل</string>
+    <string name="details_my_list_add">إضافة إلى قائمتي</string>
+    <string name="details_my_list_remove">إزالة من قائمتي</string>
+    <string name="details_section_genres">الأنواع</string>
+    <string name="details_section_audio">لغات الصوت</string>
+    <string name="details_section_subtitles">الترجمة</string>
+    <string name="details_section_starring">بطولة</string>
+    <string name="details_section_supporting">ممثلون مساعدون</string>
+    <string name="details_section_original_title">العنوان الأصلي</string>
+    <string name="details_section_release_date">تاريخ الإصدار</string>
+    <string name="details_section_provider">المصدر</string>
+    <string name="details_audio_original">%1$s (الأصلية)</string>
+    <string name="details_audio_dubbed">%1$s (مدبلج)</string>
+    <string name="details_audio_dubbed_only">مدبلج</string>
 
     <!-- Search -->
     <string name="search_keyboard_space">مسافة</string>
@@ -62,4 +80,15 @@
     <string name="rating_filter_minimum_hint">يخفي الأعمال الأقل من هذا التقييم</string>
     <string name="rating_filter_all_ratings">كل التقييمات</string>
     <string name="rating_filter_and_up">%1$s وأكثر</string>
+    <string name="trailer_quality_fallback">تعذّر تشغيل هذه الجودة. عدنا إلى %1$s.</string>
+    <string name="trailer_choice_fallback">تعذّر تشغيل ذلك. عدنا إلى ما كان يعمل.</string>
+    <string name="trailer_caption_auto">%1$s (مُنشأة تلقائيًا)</string>
+    <string name="trailer_audio_original">%1$s (الأصلي)</string>
+    <string name="player_subtitle_style">نمط الترجمة</string>
+    <string name="player_subtitle_style_size">الحجم</string>
+    <string name="player_subtitle_style_background">الخلفية</string>
+    <string name="player_subtitle_background_translucent">مربع شبه شفاف</string>
+    <string name="player_subtitle_background_solid_box">مربع معتم</string>
+    <string name="player_subtitle_position_top">أعلى</string>
+    <string name="player_subtitle_position_bottom">أسفل</string>
 </resources>

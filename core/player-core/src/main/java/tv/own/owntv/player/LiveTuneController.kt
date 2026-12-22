@@ -141,6 +141,9 @@ class LiveTuneController(
     /** The channel this controller is tuning or playing full-screen; null when it is not driving one. */
     private var current: ChannelEntity? = null
 
+    /** A channel is tuned full screen (or docked): [preview] then does nothing. */
+    val isTuned: Boolean get() = current != null
+
     private val ladder = LiveLadder()
     private var armedBudgetMs: Long = LiveLadder.NO_BUDGET
 

@@ -9,7 +9,7 @@ import org.koin.core.scope.Scope
  * arguments, so neither app carries a copy whose `get()` calls silently depend on parameter order.
  */
 
-/** The full player (mpv, with the ExoPlayer film engine behind it). */
+/** The full player (mpv, with the ExoPlayer film engine behind it), its decoded sizes saved for films and episodes. */
 fun Scope.ownTVPlayer(): OwnTVPlayer = OwnTVPlayer(
     context = androidContext(),
     settings = get(),
@@ -25,7 +25,10 @@ fun Scope.ownTVPlayer(): OwnTVPlayer = OwnTVPlayer(
     jellyfin = get(),
     jellyfinSources = get(),
     jellyfinProgress = get(),
-)
+).also { player ->
+    // Every film or episode it plays saves its real picture size, whichever engine decodes it.
+    get<tv.own.owntv.core.home.mono.VideoResolutionRecorder>().attach(player.videoSize) { player.currentMediaContentKey }
+}
 
 /** One ExoPlayer live engine: the preview pane / live engine, or a Multiview tile from the pool. */
 fun Scope.livePreviewEngine(): LivePreviewEngine = LivePreviewEngine(

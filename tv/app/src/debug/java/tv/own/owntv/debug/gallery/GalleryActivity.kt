@@ -22,7 +22,6 @@ class GalleryActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val start = GalleryStart(
             theme = MonoThemeId.entries.firstOrNull { it.slug == intent.getStringExtra("theme") } ?: MonoThemeId.MIDNIGHT,
-            dark = !intent.getBooleanExtra("light", false),
             rtl = intent.getBooleanExtra("rtl", false),
             state = GalleryState.entries.firstOrNull {
                 it.name.equals(intent.getStringExtra("state"), ignoreCase = true)
@@ -30,7 +29,7 @@ class GalleryActivity : ComponentActivity() {
         )
         setContent {
             val settings: SettingsRepository = koinInject()
-            val zoom by settings.uiZoomPercent.collectAsStateWithLifecycle(initialValue = UiZoom.DEFAULT)
+            val zoom by settings.uiZoomPercent.collectAsStateWithLifecycle(initialValue = settings.defaultUiZoom)
             val font by settings.fontCustomization.collectAsStateWithLifecycle(initialValue = null)
             val animations by settings.animationLevel.collectAsStateWithLifecycle(initialValue = AnimationLevel.FULL)
             val base = LocalDensity.current

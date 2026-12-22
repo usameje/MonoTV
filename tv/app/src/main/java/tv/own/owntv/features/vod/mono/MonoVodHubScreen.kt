@@ -14,7 +14,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -37,6 +36,8 @@ import tv.own.owntv.ui.components.mono.HeroPage
 import tv.own.owntv.ui.components.mono.LandscapeCard
 import tv.own.owntv.ui.components.mono.RowRestore
 import tv.own.owntv.ui.components.mono.SeeAll
+import tv.own.owntv.features.home.ContinueCard
+import tv.own.owntv.features.home.ContinueRowFocus
 
 internal const val HUB_ROW_CONTINUE = "hub_continue"
 internal const val HUB_ROW_MY_LIST = "hub_my_list"
@@ -59,7 +60,8 @@ internal class MonoHubUi<T : Any>(
     val railItems: List<LiveRailItem>,
     val categoryCounts: Map<Long, Int>,
     val categoryPreviews: Map<Long, List<T>>,
-    val continueProgress: Map<Long, Float>,
+    /** What each Continue watching card plays, by its title's id. */
+    val continueCards: Map<Long, ContinueCard>,
     val restoreRowKey: String?,
     val restoreCardKey: Any?,
 )
@@ -70,6 +72,8 @@ internal class MonoHubActions<T>(
     val onItemFocused: (T) -> Unit,
     val onPlayHero: (T) -> Unit,
     val onOpenDetails: (T, String, Any) -> Unit,
+    /** OK on a Continue watching card. */
+    val onContinue: (T) -> Unit,
     val onLongPressItem: (T) -> Unit,
     val onRequestCategoryPreview: (Long) -> Unit,
     val onOpenCategoryPicker: (String, Any) -> Unit,
@@ -81,6 +85,7 @@ internal class MonoHubActions<T>(
 private class HubFocus {
     /** The hero slide on show; kept here so it outlives the hero leaving the page in browse mode. */
     var activeSlide by mutableIntStateOf(0)
+    val continueRow = ContinueRowFocus()
     private val requesters = HashMap<String, FocusRequester>()
     private val listStates = HashMap<String, LazyListState>()
     fun requester(key: String): FocusRequester = requesters.getOrPut(key) { FocusRequester() }
@@ -123,6 +128,7 @@ internal fun <T : Any> MonoVodHubScreen(
         hubRowKeys(ui, providerFolders)
     }
     HubEntryHook(context, onEntryHook)
+    focus.continueRow.OnRowGone(ui.continueItems.isEmpty()) { context.toEntry() }
 
     HeroPage(
         state = heroState,
@@ -217,22 +223,30 @@ private fun <T : Any> HeroRows.continueRow(context: HubRowContext<T>) {
 @Composable
 private fun <T : Any> ContinueRow(context: HubRowContext<T>) {
     val ui = context.ui
+    val listState = context.focus.listState(HUB_ROW_CONTINUE)
+    val rowFocus = context.focus.continueRow
+    val (restoreKey, onRestored) = rowFocus.track(ui.continueItems.map { context.cards.id(it) }, listState)
     ContentRow(
         title = stringResource(R.string.search_continue),
         items = ui.continueItems,
         key = { context.cards.id(it) },
+        modifier = rowFocus.rowModifier,
         initialFocusedKey = ui.restoreCardKey.takeIf { ui.restoreRowKey == HUB_ROW_CONTINUE },
         focusedCardRequester = context.focus.requester(HUB_ROW_CONTINUE),
-        listState = context.focus.listState(HUB_ROW_CONTINUE),
-    ) { item -> ContinueCard(context, item) }
+        listState = listState,
+        onItemFocused = rowFocus::onCardFocused,
+        restoreKey = restoreKey,
+        onRestored = onRestored,
+    ) { item -> ContinueWatchingCard(context, item) }
 }
 
 /** 16:9: TMDB's backdrop, else the provider's, else the poster beside the title. */
 @Composable
-private fun <T : Any> ContinueCard(context: HubRowContext<T>, item: T) {
+private fun <T : Any> ContinueWatchingCard(context: HubRowContext<T>, item: T) {
     val cards = context.cards
     val tmdbBackdrop = cards.art(item)?.backdropUrl
     val picture = chooseCardPicture(tmdbBackdrop, cards.providerBackdrop(item), cards.poster(item))
+    val card = context.ui.continueCards[cards.id(item)]
     var focused by remember { mutableStateOf(false) }
     MonoArtworkRequest(cards, item, needed = tmdbBackdrop == null)
     if (focused) KeepHeroCurrent(context, item)
@@ -241,8 +255,9 @@ private fun <T : Any> ContinueCard(context: HubRowContext<T>, item: T) {
             title = cards.title(item),
             image = (picture as? CardPicture.Wide)?.url,
             poster = cards.poster(item),
-            progress = context.ui.continueProgress[cards.id(item)],
-            onClick = { context.actions.onOpenDetails(item, HUB_ROW_CONTINUE, cards.id(item)) },
+            progress = card?.progress,
+            episodeCode = card?.episodeCode,
+            onClick = { context.actions.onContinue(item) },
             onLongClick = { context.actions.onLongPressItem(item) },
             modifier = Modifier.hubCardFocus(context, item) { focused = it },
         )

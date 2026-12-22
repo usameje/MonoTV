@@ -1,14 +1,15 @@
 package tv.own.owntv.features.vod.mono
 
+import tv.own.owntv.ui.shared.details.pickOverview
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.map
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 import tv.own.owntv.core.customize.CustomizeKeys
 import tv.own.owntv.core.database.entity.SeriesEntity
@@ -38,6 +39,7 @@ internal fun MonoSeriesBrowseScreen(
 ) {
     val vm: SeriesViewModel = koinViewModel()
     val hubVm: MonoVodHubViewModel = koinViewModel()
+    ContinueFeedFromHome(hubVm)
     val model = remember(vm, hubVm) { SeriesBrowseModel(vm, hubVm) }
     MonoBrowseScreen(model, monoBrowse, restoreFocus, onRestored, onEntryHook, modifier)
 }
@@ -68,7 +70,7 @@ private class SeriesBrowseModel(
     override val recent = hub.seriesRecent
     override val continueItems = hub.seriesContinue
     override val favorites = hub.seriesFavorites
-    override val continueProgress = hub.seriesContinueProgress
+    override val continueCards = hub.seriesContinueCards
     override val allCount = hub.seriesAllCount
     override val categoryCounts = hub.seriesCategoryCounts
     override val categoryPreviews = hub.seriesCatPreviews
@@ -98,6 +100,8 @@ private class SeriesBrowseModel(
     override fun posterlessVisible(items: List<SeriesEntity>) = vm.onPosterlessVisible(items)
     override val facts = hub.seriesFacts.facts
     override fun requestFacts(item: SeriesEntity) = hub.seriesFacts.request(item)
+    override val seasonCounts = hub.seasonCounts.counts
+    override fun requestSeasonCounts(ids: List<Long>) = hub.seasonCounts.request(ids)
     override fun focusFacts(item: SeriesEntity) = hub.seriesFacts.requestFocused(item)
     override fun claimHoldHint() = hub.claimHoldHint()
     override fun providerBackdrop(item: SeriesEntity) = item.backdropUrl
@@ -124,15 +128,18 @@ private class SeriesBrowseModel(
     override fun cancelCategoryMove() = vm.cancelCategoryMove()
 
     @Composable
-    override fun heroInfo(item: SeriesEntity, posterUrl: String?, mode: MetadataMode): MonoVodHeroInfo {
+    override fun heroInfo(item: SeriesEntity, posterUrl: String?, texts: MonoHeaderTexts): MonoVodHeroInfo {
         val meta by vm.selectedSeriesMeta.collectAsStateWithLifecycle()
         val facts by hub.seriesFacts.facts.collectAsStateWithLifecycle()
-        return buildSeriesHeroInfo(item, meta?.takeIf { it.seriesId == item.id }, facts[item.id], posterUrl, mode)
+        return buildSeriesHeroInfo(item, meta?.takeIf { it.seriesId == item.id }, facts[item.id], posterUrl, texts.mode, texts.language, texts.seasonCounts[item.id])
     }
 
     @Composable
-    override fun hubContent(item: SeriesEntity, art: CachedArtwork?, facts: MetadataCacheEntity?, mode: MetadataMode) =
-        seriesHubHeroContent(item, art, facts, mode, seasonsLabel(facts))
+    override fun hubContent(item: SeriesEntity, art: CachedArtwork?, facts: MetadataCacheEntity?, texts: MonoHeaderTexts) =
+        seriesHubHeroContent(
+            item, art, facts, texts.mode, texts.language, seasonCountLabel(texts.seasonCounts[item.id]),
+            stringResource(R.string.details_list_separator),
+        )
 
     @Composable
     override fun OptionsMenu(item: SeriesEntity, callbacks: MonoMenuCallbacks) =
@@ -149,6 +156,8 @@ internal fun buildSeriesHeroInfo(
     facts: MetadataCacheEntity?,
     posterUrl: String?,
     metadataMode: tv.own.owntv.core.metadata.MetadataMode,
+    language: String,
+    storedSeasons: Int?,
 ): MonoVodHeroInfo {
     val cache = facts ?: meta?.cache
     val tmdbWins = metadataMode == tv.own.owntv.core.metadata.MetadataMode.TMDB_ONLY
@@ -177,15 +186,12 @@ internal fun buildSeriesHeroInfo(
         year = null,
         rating = rating?.takeIf { it > 0.0 && it <= 10.0 },
         ratingSource = ratingSource,
-        details = monoHeroFacts(genres, seasonsLabel(cache), year),
+        details = monoHeroFacts(genres, seasonCountLabel(storedSeasons), year, stringResource(R.string.details_list_separator)),
         ageRating = cache?.certification,
-        overview = if (tmdbWins) cache?.overview ?: providerPlot else providerPlot ?: cache?.overview,
+        overview = pickOverview(providerPlot, cache?.overview?.takeIf { metadataMode.enrich }, language, tmdbWins),
+        badges = monoHeroBadges(series.name, cache?.certification, series.qualityRank, series.advertisedCapabilities, series.subtitleLang),
+        genresIndex = monoHeroGenresIndex(genres),
     )
-}
-
-@Composable
-private fun seasonsLabel(facts: MetadataCacheEntity?): String? = facts?.seasonCount?.let {
-    pluralStringResource(tv.own.owntv.core.R.plurals.home_trending_seasons, it, it)
 }
 
 /** Level 1 `HeroContent` for a series: TMDB artwork and facts over the provider's own data. */
@@ -194,7 +200,9 @@ internal fun seriesHubHeroContent(
     art: CachedArtwork?,
     facts: MetadataCacheEntity?,
     mode: MetadataMode,
+    language: String,
     seasonsLabel: String?,
+    listSeparator: String,
 ): HeroContent {
     val (rating, ratingSource) = monoCardRating(series.effectiveRatingX10, series.ratingSource, series.rating)
     val tmdbWins = mode == MetadataMode.TMDB_ONLY
@@ -203,12 +211,14 @@ internal fun seriesHubHeroContent(
     return HeroContent(
         title = TitleNormalizer.cleanTitle(series.canonicalTitle, series.name).ifBlank { series.name },
         backdrop = art?.heroBackdropUrl ?: art?.backdropUrl ?: series.backdropUrl?.takeIf { it.isNotBlank() },
-        description = if (tmdbWins) facts?.overview ?: plot else plot ?: facts?.overview,
+        description = pickOverview(plot, facts?.overview?.takeIf { mode.enrich }, language, tmdbWins),
         rating = rating,
         ratingSource = ratingSource,
-        details = monoHeroFacts(parseJsonArray(facts?.genresJson), seasonsLabel, year?.toString()),
+        details = monoHeroFacts(parseJsonArray(facts?.genresJson), seasonsLabel, year?.toString(), listSeparator),
         ageRating = facts?.certification,
         logo = art?.logoUrl,
         posterFallback = series.posterUrl?.takeIf { it.isNotBlank() } ?: art?.posterUrl,
+        badges = monoHeroBadges(series.name, facts?.certification, series.qualityRank, series.advertisedCapabilities, series.subtitleLang),
+        genresIndex = monoHeroGenresIndex(parseJsonArray(facts?.genresJson)),
     )
 }

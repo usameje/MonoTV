@@ -79,6 +79,7 @@
     <string name="player_speed_normal_short">1.0x</string>
     <string name="player_speed"><xliff:g id="speed">%1$s</xliff:g>x</string>
     <string name="player_next_episode">다음 에피소드까지 <xliff:g id="seconds">%1$d</xliff:g>초</string>
+    <string name="player_next_up_in">다음 에피소드까지 <xliff:g id="seconds">%1$d</xliff:g>초</string>
     <string name="player_play_now">지금 재생</string>
     <string name="player_volume">볼륨</string>
     <string name="player_unmute">음소거 해제</string>
@@ -351,4 +352,5 @@
     <string name="audio_album">앨범</string>
     <string name="audio_track">트랙</string>
     <string name="audio_file">파일</string>
+    <string name="player_tool_trailer_language">예고편 언어</string>
 </resources>

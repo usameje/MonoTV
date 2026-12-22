@@ -11,7 +11,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
@@ -278,7 +277,6 @@ open class MainActivity : ComponentActivity() {
             val useNewUi by viewModel.useNewUi.collectAsStateWithLifecycle()
             val monoTheme by viewModel.monoTheme.collectAsStateWithLifecycle()
             val newNavigation = useNewUi == true
-            val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
             val accent by viewModel.accent.collectAsStateWithLifecycle()
             val customAccent by viewModel.customAccent.collectAsStateWithLifecycle()
             val focusHighlight by viewModel.focusHighlight.collectAsStateWithLifecycle()
@@ -379,9 +377,7 @@ open class MainActivity : ComponentActivity() {
             }
 
             OwnTVTheme(
-                themeMode = themeMode,
                 accent = accent,
-                systemInDarkTheme = isSystemInDarkTheme(),
                 customAccent = customAccent,
                 focusHighlight = focusHighlight,
                 focusBorderWidthDp = focusHighlightWidth,
@@ -518,7 +514,6 @@ open class MainActivity : ComponentActivity() {
                                     selectedSection = selectedSection,
                                     visibleSections = visibleSections,
                                     onSelectSection = viewModel::selectSection,
-                                    themeMode = themeMode,
                                     uiZoomPercent = uiZoomPercent,
                                     onSetZoom = viewModel::setUiZoom,
                                     fontCustomization = fontCustomization,
@@ -541,7 +536,6 @@ open class MainActivity : ComponentActivity() {
                                     selectedSection = selectedSection,
                                     visibleSections = visibleSections,
                                     onSelectSection = viewModel::selectSection,
-                                    themeMode = themeMode,
                                     uiZoomPercent = uiZoomPercent,
                                     onSetZoom = viewModel::setUiZoom,
                                     fontCustomization = fontCustomization,

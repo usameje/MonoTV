@@ -2,10 +2,13 @@ package tv.own.owntv.core.sports
 
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import tv.own.owntv.core.categorylock.sealedCategoryKeys
 import tv.own.owntv.core.content.AdultCategoryClassifier
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.CustomizeKeys
@@ -24,11 +27,15 @@ import tv.own.owntv.core.sports.model.Match
 
 /**
  * The reads "Watch live" needs, behind an interface so [WatchReader] is unit-tested on a fake.
- * Every channel returned is one the active profile may see (hidden channels and categories removed).
+ * Every channel returned is one the active profile may see now (hidden channels and categories, and
+ * categories behind the PIN, removed).
  */
 interface WatchData {
-    /** Changes whenever a recompute is due: a guide write, a playlist sync, a manual guide match, a hide. */
+    /** Changes whenever a recompute is due: a guide write, a playlist sync, a manual guide match, a hide, a lock. */
     suspend fun fingerprint(): String
+
+    /** A value now and a new one each time a category lock closes or opens: what was read before is out of date. */
+    val lockChanges: Flow<Any> get() = flowOf(Unit)
 
     suspend fun programmes(from: Long, to: Long, minStop: Long): List<EpgProgrammeLite>
 
@@ -54,6 +61,9 @@ interface WatchData {
  * remembered pick is applied on every read, outside the cache, so "Always use for…" shows at once.
  */
 class WatchReader(private val data: WatchData) {
+
+    /** [WatchData.lockChanges], for a screen that shows found channels: ask again on each value. */
+    val lockChanges: Flow<Any> get() = data.lockChanges
 
     private class Raw(val guide: List<WatchOption>, val event: List<ChannelEntity>, val likely: List<ChannelEntity>)
 
@@ -182,9 +192,12 @@ class RoomWatchData(
 
     private class Scope(val sourceIds: List<Long>, val visible: (ChannelEntity) -> Boolean, val cust: tv.own.owntv.core.customize.SectionCustomizations)
 
+    override val lockChanges: Flow<Any> get() = customize.sealedCategoryKeys(settings.activeProfileId)
+
     private suspend fun scope(): Scope {
         val sources = activeProfileSources(settings, sourceDao).first()
-        val cust = customize.observe(sources.profileId, MediaType.LIVE).first()
+        // As browsing sees it: a category the PIN has not opened counts as hidden.
+        val cust = customize.observeVisible(sources.profileId, MediaType.LIVE).first()
         val ids = sources.liveSourceIds
         val isKids = profileDao.getById(sources.profileId)?.isKids == true
         val hiddenCats = if (cust.hiddenCategories.isEmpty() && !isKids || ids.isEmpty()) emptySet()
@@ -194,7 +207,7 @@ class RoomWatchData(
 
     override suspend fun fingerprint(): String = withContext(Dispatchers.IO) {
         val sources = activeProfileSources(settings, sourceDao).first()
-        val cust = customize.observe(sources.profileId, MediaType.LIVE).first()
+        val cust = customize.observeVisible(sources.profileId, MediaType.LIVE).first()
         listOf(
             sources.profileId,
             sources.sources.filter { it.syncLive }.joinToString(",") { "${it.id}@${it.lastSyncAt}" },

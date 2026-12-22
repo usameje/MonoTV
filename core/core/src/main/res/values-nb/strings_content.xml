@@ -34,6 +34,11 @@
     <string name="content_favourite_added_named">Lagt til i Favoritter: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">Fjernet fra Favoritter: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">Merk som sett</string>
+    <string name="content_mark_watched_up_to">Merk som sett hit</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one">Merke <xliff:g id="count">%1$d</xliff:g> episode som sett?</item>
+        <item quantity="other">Merke <xliff:g id="count">%1$d</xliff:g> episoder som sett?</item>
+    </plurals>
     <string name="content_mark_unwatched">Merk som usett</string>
     <string name="content_move">Flytt</string>
     <string name="content_category_restore_playlist">Gjenopprett standard</string>
@@ -111,6 +116,8 @@
     <string name="content_reorder_channel">Endre rekkefølge for kanal</string>
     <string name="content_hide_channel">Skjul kanal</string>
     <string name="content_remove_history">Fjern fra seerhistorikken</string>
+    <string name="content_remove_continue">Fjern fra Fortsett å se</string>
+    <string name="content_title_gone">Denne tittelen er ikke lenger i spillelisten din</string>
     <string name="content_no_channels_here">Ingen kanaler her.</string>
     <string name="content_no_channels_found">Fant ingen kanaler for «<xliff:g id="query">%1$s</xliff:g>»</string>
     <string name="content_match_epg">Match EPG</string>

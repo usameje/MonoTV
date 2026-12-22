@@ -484,7 +484,6 @@
 1	preference-key	app/src/main/java/tv/own/owntv/mobile/ui/screens/settings/SettingsGroupRows.kt	tab_SOURCES
 1	technical	app/src/main/java/tv/own/owntv/mobile/ui/screens/settings/SettingsGroupRows.kt	tab_SPORTS
 1	technical	app/src/main/java/tv/own/owntv/mobile/ui/screens/settings/SettingsGroupRows.kt	tab_THEINTRODB
-1	preference-key	app/src/main/java/tv/own/owntv/mobile/ui/screens/settings/SettingsGroupRows.kt	theme
 1	preference-key	app/src/main/java/tv/own/owntv/mobile/ui/screens/settings/SettingsGroupRows.kt	ui_zoom
 1	preference-key	app/src/main/java/tv/own/owntv/mobile/ui/screens/settings/SettingsGroupRows.kt	update_startup
 1	preference-key	app/src/main/java/tv/own/owntv/mobile/ui/screens/settings/SettingsGroupRows.kt	verify_mpv_certificates

@@ -26,6 +26,7 @@ import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.database.entity.TrendingItemEntity
 import tv.own.owntv.core.launcher.LauncherContinuationItem
 import tv.own.owntv.core.launcher.LauncherContinuationKind
+import tv.own.owntv.core.home.mono.ContinueWatchingLimits
 import tv.own.owntv.core.launcher.LauncherRecommendationPlanner
 import tv.own.owntv.core.launcher.LauncherWatchNextType
 import tv.own.owntv.core.live.GuideReader
@@ -148,6 +149,10 @@ data class HomeFeed(
     val heroItems: List<HeroItem> = emptyList(),
     val continueMovies: List<LauncherContinuationItem> = emptyList(),
     val continueSeries: List<LauncherContinuationItem> = emptyList(),
+    /** Movies' own Continue watching row: up to [ContinueWatchingLimits.PER_TYPE_MAX], newest first. */
+    val hubContinueMovies: List<LauncherContinuationItem> = emptyList(),
+    /** Series' own Continue watching row, the same way. */
+    val hubContinueSeries: List<LauncherContinuationItem> = emptyList(),
     val recentLive: List<ChannelEntity> = emptyList(),
     val favoriteLive: List<ChannelEntity> = emptyList(),
     val favoriteMovies: List<MovieEntity> = emptyList(),
@@ -193,7 +198,7 @@ class HomeFeedReader(
             val movieIdsAsync = async { activeSourceIds(settings, sourceDao, profileId, MediaType.MOVIE).toSet() }
             val seriesIdsAsync = async { activeSourceIds(settings, sourceDao, profileId, MediaType.SERIES).toSet() }
             val allIdsAsync = async { sourceDao.sourceIdsForProfile(profileId).toSet() }
-            val continuationAsync = async { planner.buildContinuationItems(profileId) }
+            val continuationAsync = async { planner.buildContinuationCandidates(profileId) }
             val favouritesAsync = async { channelDao.favoritesListAlpha(profileId).first() }
 
             val config = configAsync.await()
@@ -222,18 +227,23 @@ class HomeFeedReader(
                 seriesDao.storedSeasonCounts(trendingSeriesIds).associate { it.seriesId to it.seasonCount }
             }
 
-            val items = continuationAsync.await()
-                .filter { item ->
-                    val sid = continuationSourceId(item) ?: return@filter false
-                    when (item.kind) {
-                        LauncherContinuationKind.MOVIE -> sid in movieIds
-                        LauncherContinuationKind.EPISODE -> sid in seriesIds
-                        LauncherContinuationKind.LIVE -> sid in liveIds
-                    }
+            val candidates = continuationAsync.await()
+            val shownByKey = HashMap<String, Boolean>()
+            suspend fun shown(item: LauncherContinuationItem): Boolean = shownByKey.getOrPut(item.stableKey) {
+                val sid = continuationSourceId(item)
+                val inPlaylist = sid != null && when (item.kind) {
+                    LauncherContinuationKind.MOVIE -> sid in movieIds
+                    LauncherContinuationKind.EPISODE -> sid in seriesIds
+                    LauncherContinuationKind.LIVE -> sid in liveIds
                 }
-                .filterNot { isContinuationHidden(it, hidden) }
+                inPlaylist && !isContinuationHidden(item, hidden)
+            }
+            // For you (and its hero) keep the launcher's mixed list, cut before filtering as before.
+            val items = ContinueWatchingLimits.mixed(candidates).filter { shown(it) }
             val movies = items.filter { it.kind == LauncherContinuationKind.MOVIE }
             val series = items.filter { it.kind == LauncherContinuationKind.EPISODE }
+            val hubMovies = ContinueWatchingLimits.perType(candidates, { it.kind == LauncherContinuationKind.MOVIE }, { shown(it) })
+            val hubSeries = ContinueWatchingLimits.perType(candidates, { it.kind == LauncherContinuationKind.EPISODE }, { shown(it) })
             val liveWithTs = recentLiveAsync.await().filterNot { isChannelHidden(it.channel, hidden) }
             val live = liveWithTs.map { it.channel }
             val favLive = favouritesAsync.await()
@@ -277,6 +287,8 @@ class HomeFeedReader(
                 heroItems = heroItems.map { names.of(it) },
                 continueMovies = movies.map { names.ofContinuation(it) },
                 continueSeries = series.map { names.ofContinuation(it) },
+                hubContinueMovies = hubMovies.map { names.ofContinuation(it) },
+                hubContinueSeries = hubSeries.map { names.ofContinuation(it) },
                 recentLive = live.map { names.of(it) },
                 favoriteLive = favLive.map { names.of(it) },
                 favoriteMovies = favMoviesAsync.await().map { names.of(it) },

@@ -17,6 +17,7 @@ import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.home.mono.ContinueWatchingLimits
 import tv.own.owntv.core.model.MediaType
 import java.nio.ByteBuffer
 import java.security.MessageDigest
@@ -34,14 +35,18 @@ class LauncherRecommendationPlanner(
     companion object {
         private const val WATCH_NEXT_MIN_POSITION_MS = 10_000L
         private const val WATCH_NEXT_COMPLETE_FRACTION = 0.95f
-        private const val CONTINUATION_MAX_ITEMS = 10
     }
 
     suspend fun buildSnapshot(profileId: Long): LauncherSnapshot = withContext(Dispatchers.IO) {
         LauncherSnapshot(profileId = profileId, continuationItems = buildContinuationItems(profileId))
     }
 
-    suspend fun buildContinuationItems(profileId: Long): List<LauncherContinuationItem> = withContext(Dispatchers.IO) {
+    /** The launcher's Watch Next: the newest films and episodes together, capped. */
+    suspend fun buildContinuationItems(profileId: Long): List<LauncherContinuationItem> =
+        ContinueWatchingLimits.mixed(buildContinuationCandidates(profileId))
+
+    /** Every film and show to continue, newest first, uncapped: each surface takes its own limit. */
+    suspend fun buildContinuationCandidates(profileId: Long): List<LauncherContinuationItem> = withContext(Dispatchers.IO) {
         val sources = sourcesForProfile(profileId)
         if (sources.isEmpty()) return@withContext emptyList()
         // Continue watching is read from resume points, so a section whose watch history is off would
@@ -121,7 +126,7 @@ class LauncherRecommendationPlanner(
             if (complete && currentIndex == episodes.lastIndex) continue
             out += episodeItem(show, episode, progress, episodes, currentIndex, complete)
         }
-        out.sortedByDescending { it.lastEngagementAt }.take(CONTINUATION_MAX_ITEMS)
+        out.sortedByDescending { it.lastEngagementAt }
     }
 
     suspend fun sourcesForProfile(profileId: Long): List<tv.own.owntv.core.database.entity.SourceEntity> =

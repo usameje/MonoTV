@@ -40,6 +40,13 @@
     <string name="content_favourite_added_named">Dodano do ulubionych: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">Usunięto z ulubionych: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">Oznacz jako obejrzane</string>
+    <string name="content_mark_watched_up_to">Oznacz jako obejrzane do tego miejsca</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one">Oznaczyć <xliff:g id="count">%1$d</xliff:g> odcinek jako obejrzany?</item>
+        <item quantity="few">Oznaczyć <xliff:g id="count">%1$d</xliff:g> odcinki jako obejrzane?</item>
+        <item quantity="many">Oznaczyć <xliff:g id="count">%1$d</xliff:g> odcinków jako obejrzane?</item>
+        <item quantity="other">Oznaczyć <xliff:g id="count">%1$d</xliff:g> odcinka jako obejrzane?</item>
+    </plurals>
     <string name="content_mark_unwatched">Oznacz jako nieobejrzane</string>
     <string name="content_move">Przenieś</string>
     <string name="content_category_restore_playlist">Przywróć ustawienia listy</string>
@@ -127,6 +134,8 @@
     <string name="content_reorder_channel">Zmień kolejność kanału</string>
     <string name="content_hide_channel">Ukryj kanał</string>
     <string name="content_remove_history">Usuń z historii</string>
+    <string name="content_remove_continue">Usuń z Oglądaj dalej</string>
+    <string name="content_title_gone">Tego tytułu nie ma już na Twojej playliście</string>
     <string name="content_no_channels_here">Nie ma tu żadnych kanałów.</string>
     <string name="content_no_channels_found">Nie znaleziono kanałów dla „<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_match_epg">Dopasuj EPG</string>

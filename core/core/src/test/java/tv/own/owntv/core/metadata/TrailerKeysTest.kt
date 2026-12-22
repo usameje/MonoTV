@@ -26,4 +26,13 @@ class TrailerKeysTest {
 
     @Test
     fun joinOfNothingIsNull() = assertNull(TrailerKeys.join(emptyList()))
+
+    @Test
+    fun languageRanksAppLanguageThenEnglishThenOthers() {
+        assertEquals(0, TrailerKeys.languageRank("ar", "ar"))
+        assertEquals(1, TrailerKeys.languageRank("en", "ar"))
+        assertEquals(2, TrailerKeys.languageRank("fr", "ar"))
+        assertEquals(2, TrailerKeys.languageRank(null, "ar"))
+        assertEquals(0, TrailerKeys.languageRank("en", "en"))
+    }
 }

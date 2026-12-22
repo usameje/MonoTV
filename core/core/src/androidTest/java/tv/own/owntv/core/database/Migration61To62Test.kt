@@ -54,7 +54,7 @@ class Migration61To62Test {
         try {
             runBlocking { db.useWriterConnection { } }
             BundledSQLiteDriver().open(context.getDatabasePath(DB_NAME).absolutePath).use { sqlite ->
-                assertEquals(62L, sqlite.scalar("PRAGMA user_version"))
+                assertEquals(63L, sqlite.scalar("PRAGMA user_version"))
                 for (column in listOf("runtimeMin", "seasonCount", "certification", "voteCount")) {
                     assertEquals(1L, sqlite.scalar("SELECT COUNT(*) FROM pragma_table_info('metadata_cache') WHERE name = '$column'"))
                 }

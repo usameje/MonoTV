@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.filter
@@ -123,6 +124,8 @@ class MovieViewModel(
     private val skip: tv.own.owntv.player.SkipSegmentController,
     /** A Jellyfin film's resume point and watched state, fetched fresh when the film is selected. */
     private val jellyfinProgress: tv.own.owntv.core.jellyfin.JellyfinProgress,
+    /** Background work a Details page starts when it opens (old trailer keys, the film's real size). */
+    private val detailsEnricher: tv.own.owntv.core.home.mono.MonoDetailsEnricher,
 ) : ViewModel() {
 
     /** The categories' search text, held here so it survives the player (see LiveViewModel). */
@@ -154,6 +157,11 @@ class MovieViewModel(
         }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, Ctx(-1L, emptyList(), emptyMap()))
+
+    /** The active profile's playlist names by source id, for the Details "Provider" section. */
+    val sourceNames: StateFlow<Map<Long, String>> = ctx
+        .map { it.sourceNames }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     private val folderContextKeys: StateFlow<Map<Long, String>> = ctx
         .flatMapLatest { c ->
@@ -390,22 +398,40 @@ class MovieViewModel(
             if (m == null) { emit(null); return@transformLatest }
             val streamId = m.remoteId?.takeIf(String::isNotBlank)
                 ?: tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(m)
-            val cache = resolvedMeta[m.id] ?: run {
-                if (m.id != _openedMovie.value?.id) {
-                    delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
-                }
-                jellyfinProgress.refreshTitle(MediaType.MOVIE, m.id)
-                runCatching { metadata.resolveMovie(m) }.getOrNull()?.also {
-                    if (resolvedMeta.size > 500) resolvedMeta.clear()
-                    resolvedMeta[m.id] = it
-                }
-            }
             val localKey = tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(m)
-            metadata.localImdbRatingsFlow(m.sourceId, MediaType.MOVIE.name, listOf(streamId), mapOf(localKey to streamId)).collect { ratings ->
-                emit(MovieMeta(m.id, cache, ratings[streamId]))
-            }
+            val ratings = metadata.localImdbRatingsFlow(m.sourceId, MediaType.MOVIE.name, listOf(streamId), mapOf(localKey to streamId))
+            emitAll(combine(metaRows(m), ratings) { cache, r -> MovieMeta(m.id, cache, r[streamId]) })
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /**
+     * [m]'s TMDB row, as often as it gets better: the copy resolved earlier this session at once, then the
+     * stored row when it is newer (a hub, grid or earlier page may have completed it since); an unseen title
+     * waits the focus debounce first. On the open Details page an incomplete row (no runtime, age rating or
+     * vote count, or trailer keys without languages) is then fetched once more, in one request, and the page
+     * updates in place.
+     */
+    private fun metaRows(m: MovieEntity): Flow<tv.own.owntv.core.database.entity.MetadataCacheEntity?> = flow {
+        val opened = m.id == _openedMovie.value?.id
+        val memory = resolvedMeta[m.id]
+        if (memory != null) emit(memory)
+        // Scrolling past cards costs nothing: even the stored-row check waits until focus rests.
+        if (!opened) delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
+        if (memory == null) jellyfinProgress.refreshTitle(MediaType.MOVIE, m.id)
+        val stored = runCatching { metadata.resolveMovie(m) }.getOrNull()
+        var row = tv.own.owntv.core.home.mono.newerMetadataRow(memory, stored)
+        if (memory == null || row !== memory) emit(row)
+        if (opened) detailsEnricher.completeDetails(row)?.let { row = it; emit(it) }
+        row?.let {
+            if (resolvedMeta.size > 500) resolvedMeta.clear()
+            resolvedMeta[m.id] = it
+        }
+    }
+
+    /** Related titles on the Details page, completed the hub's way when one is focused (its focus header). */
+    internal val relatedFacts = tv.own.owntv.features.vod.mono.MonoVodFacts<MovieEntity>(
+        viewModelScope, { it.id }, metadata::browseDetails,
+    ) { _, _ -> }
 
     /** TMDB metadata tagged with the movie id it was resolved for, so the UI never shows stale meta on a
      *  different card during the debounce window. [cache] is null while resolving or on no match. */
@@ -672,7 +698,17 @@ class MovieViewModel(
         }
         _openedMovie.value = movie
         _selectedMovie.value = movie
-        if (!resolvedMeta.containsKey(movie.id)) _metaRefreshTick.value++
+        // Always: a title resolved while only its card was focused is not completed yet (see metaRows).
+        _metaRefreshTick.value++
+        enrichOpenedMovie(movie)
+    }
+
+    /**
+     * Details opened: an Xtream film with no stored picture size asks the panel for it once, in the
+     * background; the badge updates from the store. (Its TMDB row is completed by [metaRows].)
+     */
+    private fun enrichOpenedMovie(movie: MovieEntity) {
+        viewModelScope.launch { detailsEnricher.fetchMovieSize(movie.sourceId, movie.remoteId) }
     }
 
     fun openMovieById(movieId: Long) {
@@ -1280,6 +1316,7 @@ class MovieViewModel(
     private companion object {
         /** How long the restore waits for the remembered folder to reach a new rail. */
         const val RESTORE_WAIT_MS = 5_000L
+        /** How long an opened Details page's background work waits for the page's metadata row. */
         const val TAG = "OwnTVHome"
         val defaultRail = listOf(
             LiveRailItem(LiveKey.Favorites, icon = OwnTVIcon.FAVORITE),

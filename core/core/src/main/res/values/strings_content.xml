@@ -60,6 +60,13 @@
     <string name="content_favourite_removed_named">Removed from Favorites: <xliff:g id="title">%1$s</xliff:g></string>
     <!-- Translators: Context-menu option to mark a movie/episode as watched. -->
     <string name="content_mark_watched">Mark as watched</string>
+    <!-- Translators: Item in an episode's long-press menu: marks this episode and every earlier one, in all seasons, as watched. -->
+    <string name="content_mark_watched_up_to">Mark watched up to here</string>
+    <!-- Translators: Question before "Mark watched up to here" is done; "count" is how many episodes it changes. -->
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one">Mark <xliff:g id="count">%1$d</xliff:g> episode as watched?</item>
+        <item quantity="other">Mark <xliff:g id="count">%1$d</xliff:g> episodes as watched?</item>
+    </plurals>
     <!-- Translators: Context-menu option to mark a movie/episode as unwatched. -->
     <string name="content_mark_unwatched">Mark as unwatched</string>
     <!-- Translators: Context-menu option to reorder an item in a custom list. -->
@@ -198,6 +205,10 @@
     <string name="content_hide_channel">Hide channel</string>
     <!-- Translators: Context-menu option to remove content from watch history. -->
     <string name="content_remove_history">Remove from History</string>
+    <!-- Translators: Long-press action on a "Continue watching" card: takes the title out of that row (its resume position is cleared). -->
+    <string name="content_remove_continue">Remove from Continue watching</string>
+    <!-- Translators: Short message when a "Continue watching" title was removed by the provider. -->
+    <string name="content_title_gone">This title is no longer in your playlist</string>
     <!-- Translators: Empty-state message when a channel category has no channels. -->
     <string name="content_no_channels_here">No channels here.</string>
     <!-- Translators: Empty-state message when a channel search returns no results. "query" is the user\'s search text. -->
@@ -568,6 +579,10 @@
     <string name="content_epg_after_time">after <xliff:g id="time">%1$s</xliff:g></string>
     <!-- Translators: Button label once a reminder is set for the programme; pressing it again removes the reminder. -->
     <string name="content_reminder_set">Reminder set</string>
+    <!-- Translators: Programme menu action: take the reminder for this programme away. -->
+    <string name="content_reminder_remove">Remove reminder</string>
+    <!-- Translators: Short message after the reminder for a programme was taken away. -->
+    <string name="content_reminder_removed">Reminder removed</string>
     <!-- Translators: Live TV button that switches from the guide grid back to the channel list. -->
     <string name="content_live_list_view">List view</string>
     <!-- Translators: After Auto-match EPG: how many channels were matched on their own. Shown after "Auto-match EPG ·". -->

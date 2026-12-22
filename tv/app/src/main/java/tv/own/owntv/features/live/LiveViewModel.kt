@@ -57,6 +57,9 @@ import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.customize.sealsItemIn
 import tv.own.owntv.core.categorylock.lockAwareCatchupCount
 import tv.own.owntv.core.categorylock.lockAwareCountsByContexts
+import tv.own.owntv.core.categorylock.GuardedPreview
+import tv.own.owntv.core.categorylock.PlaybackAccess
+import tv.own.owntv.core.categorylock.playbackAccess
 import tv.own.owntv.core.categorylock.visibleOnceRead
 import tv.own.owntv.core.categorylock.whileSealed
 import tv.own.owntv.core.customize.CategoryMove
@@ -450,6 +453,7 @@ class LiveViewModel(
     /** [channel] is being tuned: it is what plays now, wherever the player is. */
     private fun tuned(channel: ChannelEntity) {
         miniPlaying = null
+        guardedPreview.ended()
         _previewChannel.value = channel
         _paneChannel.value = channel
     }
@@ -671,6 +675,21 @@ class LiveViewModel(
 
     /** The locked provider folders not open this session: their channels leave every count. */
     private val sealedCategoryIds: Flow<Set<Long>> = custom.map { it.sealedCategoryIds }.distinctUntilChanged()
+
+    /** [sealedCategoryIds] for a screen that remembers a channel itself, so it drops one a relock sealed. */
+    val sealedCategories: StateFlow<Set<Long>> = sealedCategoryIds.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    private val guardedPreview = GuardedPreview<ChannelEntity>(
+        scope = viewModelScope,
+        sealedCategoryIds = sealedCategoryIds,
+        categoryOf = { it.categoryId },
+        mayPlay = ::mayPreview,
+        start = ::startPreview,
+        stop = ::stopPreview,
+    )
+
+    /** The category of what Live TV shows now, previewed or tuned: what a relock checks. */
+    val shownCategoryId: Long? get() = (guardedPreview.shown.value ?: _previewChannel.value)?.categoryId
 
     /** Customizations + resolved hidden-category ids, bundled so the list pipeline takes one flow. */
     private data class CustState(val cust: SectionCustomizations, val hiddenCats: Set<Long>)
@@ -1228,14 +1247,27 @@ class LiveViewModel(
     val previewBlockedSingleSession: StateFlow<Boolean> = live.previewBlockedSingleSession
 
     /** In-pane preview playback (no history) — triggered by the UI after the focus settles. */
-    fun playPreview(channel: ChannelEntity) {
-        // Recorded even when it cannot play (a hidden folder, a one-stream panel): a second OK on it
+    fun playPreview(channel: ChannelEntity) = guardedPreview.request(channel)
+
+    /**
+     * The locks are read now, before anything changes: the caller may remember [channel] from before the
+     * app was left (which closes every lock) or from another profile.
+     */
+    private suspend fun mayPreview(channel: ChannelEntity): Boolean {
+        val profile = ctx.first { it.profileId >= 0L }
+        return channel.sourceId in profile.sourceIds &&
+            customize.playbackAccess(profile.profileId, channel.categoryId, profileDao, categoryDao) == PlaybackAccess.ALLOWED
+    }
+
+    private fun startPreview(channel: ChannelEntity): Boolean {
+        // Recorded even when it cannot play (a folder the user hid, a one-stream panel): a second OK on it
         // must still open full screen.
         _paneChannel.value = channel
-        if (channel.categoryId != null && channel.categoryId in hiddenCategoryIds.value) return
+        if (channel.categoryId != null && channel.categoryId in hiddenCategoryIds.value) return false
         // Core keeps the preview off a promoted full-screen stream, re-mutes on a re-focus instead of
         // reloading, mints a Stalker link, and holds back on a one-session panel while mpv plays.
         live.preview(channel, muted = !livePreviewAudio.value)
+        return !live.isTuned
     }
 
     // --- Multiview: channels kept from the browse screen ------------------------------------------
@@ -1518,7 +1550,7 @@ class LiveViewModel(
     suspend fun isVisibleToActiveProfile(channel: ChannelEntity): Boolean {
         val current = ctx.first { it.profileId >= 0L }
         if (channel.sourceId !in current.sourceIds) return false
-        if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(current.profileId, channel.categoryId, profileDao, categoryDao) || customize.sealsCategory(current.profileId, channel.categoryId)) return false
+        if (customize.playbackAccess(current.profileId, channel.categoryId, profileDao, categoryDao) != PlaybackAccess.ALLOWED) return false
         val customizations = customize.observeVisible(current.profileId, MediaType.LIVE).first()
         if (CustomizeKeys.channel(channel) in customizations.hiddenItems) return false
         val category = channel.categoryId?.let { categoryDao.getById(it) }
@@ -2275,6 +2307,7 @@ class LiveViewModel(
     }
 
     fun stopPreview() {
+        guardedPreview.ended()
         live.stop() // both engines, every watcher and the give-up alarm, and the reconnect link
         _previewChannel.value = null
         _paneChannel.value = null

@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -61,6 +62,10 @@ import tv.own.owntv.core.settings.RemoteShortcutPress
 import tv.own.owntv.ui.components.LocalRemoteShortcuts
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
+import tv.own.owntv.ui.components.mono.player.MonoNextEpisodeCard
+import tv.own.owntv.ui.components.mono.player.MonoNextEpisodeNotice
+import tv.own.owntv.ui.components.mono.player.nextEpisodeContent
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.components.displayText // PlayerFailureReason.displayText, for the error overlay
 import tv.own.owntv.ui.theme.gradientWash
 
@@ -269,7 +274,7 @@ fun PlayerHud(
     val multipleChannels = stringResource(R.string.player_multiple_channels)
     val tuneFailed = stringResource(R.string.player_tune_failed)
 
-    val nextUpTitle by player.nextUpTitle.collectAsStateWithLifecycle()
+    val nextUp by player.nextUp.collectAsStateWithLifecycle()
     // The sleep timer's "End of episode" stops there, so there is no next to count down to.
     val stopsAtItemEnd by player.stopsAtItemEnd.collectAsStateWithLifecycle()
 
@@ -286,22 +291,30 @@ fun PlayerHud(
     val skip = org.koin.compose.koinInject<tv.own.owntv.player.SkipSegmentController>()
     val activeSkip by skip.active.collectAsStateWithLifecycle()
     val upNext by skip.upNext.collectAsStateWithLifecycle()
+    val autoPlayNext by skip.autoPlayNext.collectAsStateWithLifecycle()
     val skipButtonShow by skip.buttonShow.collectAsStateWithLifecycle()
     val skipFocus = remember { FocusRequester() }
 
     // Next-episode countdown card (VOD queues only): appears at core's card time — 30 s before the
     // end of the file, or at the start of the end credits when they are known — counts down to the
     // advance, and offers Play now / Cancel. Skipping the end credits automatically shows a short
-    // notice instead, which any key turns into watching the credits.
+    // notice instead, which any key turns into watching the credits. With auto-play next off there is no
+    // countdown: the card waits for a press.
     var autoNextDismissed by remember { mutableStateOf(false) }
-    // Re-arm when the queued next episode changes (i.e. after an advance to a new item).
-    LaunchedEffect(nextUpTitle, nav.hasNext) { autoNextDismissed = false }
     // Derived, so the root recomposes when the card appears or goes, not on every position tick.
     val msToAdvance: () -> Long = { if (!isLive && duration > 0L) upNext.advanceAtMs - position.value else Long.MAX_VALUE }
-    val nextCardDue by remember(isLive, duration, upNext) {
-        derivedStateOf { !isLive && duration > 0L && position.value >= upNext.cardAtMs && msToAdvance() >= 0L }
+    val nextCardDue by remember(isLive, duration, upNext, autoPlayNext) {
+        derivedStateOf { !isLive && nextCardDue(position.value, duration, upNext, autoPlayNext) }
     }
-    val nextDue = !isLive && error == null && nav.hasNext && nextUpTitle != null && !stopsAtItemEnd &&
+    // Re-arm when the queued next episode changes (i.e. after an advance to a new item), once the playhead has
+    // left the old one's end: a link that takes a moment to resolve must not bring the card back meanwhile.
+    val cardDueNow by rememberUpdatedState(nextCardDue)
+    LaunchedEffect(nextUp, nav.hasNext) {
+        snapshotFlow { cardDueNow }.first { !it }
+        autoNextDismissed = false
+    }
+    // An episode the playlist gives no title has the card too, with its show and code.
+    val nextDue = !isLive && error == null && nav.hasNext && nextUp != null && !stopsAtItemEnd &&
         nextCardDue && !autoNextDismissed
     val showNextCard = nextDue && !upNext.notice
     val showNextNotice = nextDue && upNext.notice
@@ -842,24 +855,26 @@ fun PlayerHud(
             }
         }
 
-        // Next-episode countdown card (VOD queue only) — surfaces the automatic advance with Play now /
+        // Next-episode countdown card (VOD queue only) — surfaces the automatic advance with Next up /
         // Cancel. Shown independently of the main controls so it appears even after they auto-hide.
+        val nextContent = remember(nextUp) { nextEpisodeContent(nextUp) }
+        val nextCardBottom = if (controlsVisible) SKIP_PILL_BOTTOM else MonoThemeTokens.spacing.tvSafeVertical
         if (showNextCard) {
-            NextEpisodeCard(
-                seconds = { ((msToAdvance() + 999L) / 1000L).toInt().coerceIn(0, 30) },
-                title = nextUpTitle ?: "",
+            // Back means "stay here", like the second button; the next Back leaves the player.
+            BackHandler(enabled = dialog == HudDialog.NONE && !inert) { autoNextDismissed = true; player.cancelAutoNext() }
+            MonoNextEpisodeCard(
+                next = nextContent,
+                seconds = if (autoPlayNext) ({ ((msToAdvance() + 999L) / 1000L).toInt().coerceIn(0, 30) }) else null,
                 playFocus = nextFocus,
                 onPlayNow = { autoNextDismissed = true; player.next() },
-                onCancel = { autoNextDismissed = true; player.cancelAutoNext() },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 28.dp, bottom = 120.dp),
+                onStay = { autoNextDismissed = true; player.cancelAutoNext() },
                 atCredits = upNext.coreAdvances,
+                bottom = nextCardBottom,
+                modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
         if (showNextNotice) {
-            NextEpisodeNotice(
-                title = nextUpTitle ?: "",
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 28.dp, bottom = 120.dp),
-            )
+            MonoNextEpisodeNotice(nextContent, nextCardBottom, Modifier.align(Alignment.BottomCenter))
         }
         // The skip button sits where the next-episode card does, which never shows at the same time.
         activeSkip?.let { a ->

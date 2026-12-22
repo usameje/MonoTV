@@ -4,7 +4,7 @@ import tv.own.owntv.R
 
 /*
  * The words of each Settings row on a Stage page, by row key: root rows by their own key
- * ("theme", "tab_SOURCES"), Video player rows by their Quick key ("vp_hw"), Recording rows by "rec_*", Player buttons rows by "pb_*".
+ * ("accent", "tab_SOURCES"), Video player rows by their Quick key ("vp_hw"), Recording rows by "rec_*", Player buttons rows by "pb_*".
  * A row's own title and description are used wherever a key is missing here; a long description
  * the row used to carry becomes its panel text when [SETTING_HELP] has nothing better.
  */
@@ -135,7 +135,6 @@ internal val SETTING_HELP: Map<String, Int> = mapOf(
     "guide_days" to R.string.settings_help_guide_days,
     "catchup" to R.string.settings_help_catchup_timezone,
     "catchup_sources" to R.string.settings_catchup_timezone_per_playlist_description,
-    "theme" to R.string.settings_help_theme,
     "accent" to R.string.settings_help_accent,
     "focus_highlight" to R.string.settings_help_focus,
     "tab_GLASS_EFFECT" to R.string.settings_help_bg_background,

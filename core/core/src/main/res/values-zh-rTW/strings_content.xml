@@ -31,6 +31,10 @@
     <string name="content_favourite_added_named">已加入我的最愛：<xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">已從我的最愛中移除：<xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">標示為已觀看</string>
+    <string name="content_mark_watched_up_to">標示到此處為已觀看</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="other">將 <xliff:g id="count">%1$d</xliff:g> 集標示為已觀看？</item>
+    </plurals>
     <string name="content_mark_unwatched">標示為未觀看</string>
     <string name="content_move">移動</string>
     <string name="content_category_restore_playlist">還原為播放清單預設值</string>
@@ -103,6 +107,8 @@
     <string name="content_reorder_channel">重新排序頻道</string>
     <string name="content_hide_channel">隱藏頻道</string>
     <string name="content_remove_history">從觀看記錄中移除</string>
+    <string name="content_remove_continue">從「繼續觀看」中移除</string>
+    <string name="content_title_gone">此內容已不在您的播放清單中</string>
     <string name="content_no_channels_here">這裡沒有頻道。</string>
     <string name="content_no_channels_found">找不到與「<xliff:g id="query">%1$s</xliff:g>」相關的頻道</string>
     <string name="content_match_epg">配對電子節目表</string>

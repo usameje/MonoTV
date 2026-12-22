@@ -45,6 +45,8 @@ data class SimilarMovieItem(
     val year: String?,
     val rating: Double?,
     val ratingSource: RatingSource,
+    /** TMDB's cached facts, for the Details header when this card is focused. */
+    val meta: MetadataCacheEntity? = null,
 )
 
 private data class SimilarMovieSnapshot(
@@ -236,6 +238,7 @@ class SimilarMoviesReader(
             year = year?.toString()?.westernDigits(),
             rating = rating,
             ratingSource = source,
+            meta = cache,
         )
     }
 }

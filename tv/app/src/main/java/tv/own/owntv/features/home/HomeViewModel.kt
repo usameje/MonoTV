@@ -94,6 +94,9 @@ data class HomeUiState(
     val activeHeroIndex: Int = 0,
     val continueMovies: List<LauncherContinuationItem> = emptyList(),
     val continueSeries: List<LauncherContinuationItem> = emptyList(),
+    /** Movies' and Series' own longer Continue watching rows (core's per-type limit). */
+    val hubContinueMovies: List<LauncherContinuationItem> = emptyList(),
+    val hubContinueSeries: List<LauncherContinuationItem> = emptyList(),
     val heroMetadata: Map<String, HomeHeroMetadata> = emptyMap(),
     val recentLive: List<ChannelEntity> = emptyList(),
     val favoriteLive: List<ChannelEntity> = emptyList(),
@@ -131,6 +134,9 @@ data class ContinueTarget(
     val episodeId: Long = -1L,
     val positionMs: Long = 0L,
 )
+
+/** How long after the player closed a saved position may still arrive. */
+private const val LATE_SAVE_MS = 3_000L
 
 class HomeViewModel(
     private val feed: HomeFeedReader,
@@ -466,6 +472,24 @@ class HomeViewModel(
     }
 
     /**
+     * [refresh] after the player closed. The last position is saved in the background while the player closes,
+     * so the feed is read again if it lands after the first read: the row never shows the position before it.
+     */
+    fun refreshAfterPlayback(profileId: Long) {
+        refresh(profileId)
+        viewModelScope.launch {
+            kotlinx.coroutines.withTimeoutOrNull(LATE_SAVE_MS) {
+                combine(
+                    progressDao.observeMovieProgress(profileId),
+                    progressDao.observeLatestEpisodeProgressPerSeries(profileId),
+                ) { films, shows -> films to shows }
+                    .distinctUntilChanged()
+                    .collect { refresh(profileId) }
+            }
+        }
+    }
+
+    /**
      * The rails themselves are core's — the phone app builds the same feed from the same reader. What
      * stays here is what only a television does with it: the caches keyed to the previous pass, and the
      * hero carousel's position.
@@ -484,6 +508,8 @@ class HomeViewModel(
             activeHeroIndex = 0,
             continueMovies = data.continueMovies,
             continueSeries = data.continueSeries,
+            hubContinueMovies = data.hubContinueMovies,
+            hubContinueSeries = data.hubContinueSeries,
             heroMetadata = previous.heroMetadata.filterKeys { key -> data.heroItems.any { it.homeKey == key } },
             recentLive = data.recentLive,
             favoriteLive = data.favoriteLive,

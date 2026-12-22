@@ -1,5 +1,7 @@
 package tv.own.owntv.features.search
 
+import tv.own.owntv.features.vod.mono.currentMetadataLanguage
+import tv.own.owntv.ui.shared.details.pickOverview
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -20,11 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -59,13 +57,13 @@ import tv.own.owntv.ui.shared.search.computeProgrammeProgress
 import tv.own.owntv.ui.shared.search.searchResultKey
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.shared.components.MonoProgressBar
 
 private val PREVIEW_HEIGHT = 176.dp
 private val PREVIEW_POSTER_WIDTH = 70.dp
 private val PREVIEW_POSTER_HEIGHT = 104.dp
 private val PREVIEW_LOGO_WIDTH = 104.dp
 private val PREVIEW_LOGO_HEIGHT = 64.dp
-private val PREVIEW_PROGRESS_HEIGHT = 3.dp
 private val PREVIEW_VERTICAL_PADDING = 10.dp
 
 @Immutable
@@ -129,7 +127,7 @@ private fun seriesPreviewModel(
     val (rating, source) = resolveVodRating(data.localImdbRatings["s${series.id}"], meta?.rating, series.rating, data.tmdbWins)
     val genre = remember(meta?.genresJson) { parseJsonStringList(meta?.genresJson).firstOrNull() }
     val details = listOfNotNull(stringResource(R.string.search_series), genre)
-    val synopsis = meta?.overview?.takeIf { it.isNotBlank() } ?: series.plot?.takeIf { it.isNotBlank() }
+    val synopsis = pickOverview(series.plot, meta?.overview, currentMetadataLanguage(), data.tmdbWins)
     return SearchPreviewModel(
         key = key,
         title = title,
@@ -172,7 +170,7 @@ private fun moviePreviewModel(
     val runtime = movie.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) }
     val genre = remember(meta?.genresJson) { parseJsonStringList(meta?.genresJson).firstOrNull() }
     val details = listOfNotNull(genre, runtime).ifEmpty { listOf(stringResource(R.string.search_movie)) }
-    val synopsis = meta?.overview?.takeIf { it.isNotBlank() } ?: movie.plot?.takeIf { it.isNotBlank() }
+    val synopsis = pickOverview(movie.plot, meta?.overview, currentMetadataLanguage(), data.tmdbWins)
     return SearchPreviewModel(
         key = key,
         title = title,
@@ -401,7 +399,7 @@ private fun PreviewTextColumn(model: SearchPreviewModel, modifier: Modifier = Mo
         PreviewMetaRow(model)
         if (model.progress != null) {
             Spacer(Modifier.height(4.dp))
-            PreviewProgressTrack(model.progress, colors.surfaceVariant, colors.accent)
+            MonoProgressBar(model.progress, Modifier.fillMaxWidth(0.75f))
         }
         Spacer(Modifier.height(MonoThemeTokens.spacing.heroFactsToOverview))
         MonoText(
@@ -422,22 +420,6 @@ private fun PreviewMetaRow(model: SearchPreviewModel) {
         ratingSource = model.ratingSource,
         facts = model.metaDetails + listOfNotNull(model.year),
         modifier = Modifier.fillMaxWidth(),
-    )
-}
-
-@Composable
-private fun PreviewProgressTrack(progress: Float, track: Color, fill: Color) {
-    Box(
-        Modifier
-            .fillMaxWidth(0.75f)
-            .height(PREVIEW_PROGRESS_HEIGHT)
-            .drawBehind {
-                val radius = CornerRadius(size.height / 2f)
-                drawRoundRect(track, cornerRadius = radius)
-                val done = size.width * progress.coerceIn(0f, 1f)
-                val left = if (layoutDirection == LayoutDirection.Rtl) size.width - done else 0f
-                drawRoundRect(fill, Offset(left, 0f), Size(done, size.height), radius)
-            },
     )
 }
 

@@ -1,5 +1,7 @@
 package tv.own.owntv.core.sports
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -146,6 +148,32 @@ class WatchReaderTest {
         reader.watchFor(listOf(match("1", frankfurt, koln), match("9", bayern, dortmund, start = kickOff + 3 * 3_600_000)))
         assertEquals(2, reader.runs)
         assertEquals(2, fake.programmeReads)
+    }
+
+    /** A category behind the PIN: [Fake] leaves its channels out and changes its fingerprint, as the database reads do. */
+    @Test fun `a locked channel is not listed, and the cached answer follows the lock`() = runBlocking {
+        val locked = MutableStateFlow(true)
+        val fake = object : WatchData by Fake() {
+            override val lockChanges get() = locked
+            override suspend fun fingerprint() = "locked=${locked.value}"
+            private fun open(list: List<ChannelEntity>) = if (locked.value) list.filter { it.id != skyBl1.id } else list
+            override suspend fun channelsForGuideKeys(epgKeys: Set<String>) =
+                open(all.filter { it.epgChannelId in epgKeys }).groupBy { it.epgChannelId!! }
+            override suspend fun channelsNamingAny(words: List<String>) = emptyList<ChannelEntity>()
+            override suspend fun channelsNamingAll(words: List<String>) = emptyList<ChannelEntity>()
+        }
+        val reader = WatchReader(fake)
+        val m = match("1", frankfurt, koln)
+        suspend fun listed() = reader.watchFor(listOf(m)).getValue(m.key).map { it.channel.id }
+
+        assertEquals(listOf(skyAt.id), listed())
+        locked.value = false
+        assertEquals("the old answer is out of date", null, reader.found(m))
+        assertEquals(listOf(skyBl1.id, skyAt.id), listed())
+        locked.value = true
+        assertEquals(null, reader.found(m))
+        assertEquals(listOf(skyAt.id), listed())
+        assertEquals("a screen is told", true, reader.lockChanges.first())
     }
 
     @Test fun `a broadcaster ESPN names makes a channel likely`() = runBlocking {

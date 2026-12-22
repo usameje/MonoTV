@@ -64,7 +64,7 @@ fun ratingLineHeight(): Dp = with(LocalDensity.current) { MonoThemeTokens.typogr
 /**
  * The one rating badge, text only (no logos). As a chip it is a small translucent rounded box, no
  * border: a score gauge (full track, then an arc from 12 o'clock to score/10 in the score's colour),
- * the bold score and the source in the secondary text colour. On a card it is a dot in the score's
+ * the bold score and the source, as bold but smaller, in the secondary text colour. On a card it is a dot in the score's
  * colour and the bold score. Draws nothing without a valid rating.
  */
 @Composable
@@ -119,7 +119,7 @@ fun MonoRatingBadge(
         MonoText(
             text = label,
             modifier = Modifier.testTag("rating_source"),
-            style = meta.copy(fontSize = meta.fontSize * 0.85f),
+            style = bold.copy(fontSize = meta.fontSize * 0.85f),
             color = colors.onSurfaceMuted,
             maxLines = 1,
             textDirection = TextDirection.Content,
@@ -201,33 +201,22 @@ private fun CenterGuidePanel(backdrop: Color, rtl: Boolean) {
 @Preview(widthDp = 440, heightDp = 300)
 @Composable
 private fun CenterGuideLtrPreview() {
-    MonoTheme(MonoFormFactor.TV, darkTheme = true) { CenterGuidePanel(Color(0xFF14181B), rtl = false) }
+    MonoTheme(MonoFormFactor.TV) { CenterGuidePanel(Color(0xFF14181B), rtl = false) }
 }
 
 @Preview(widthDp = 440, heightDp = 300)
 @Composable
 private fun CenterGuideRtlPreview() {
-    MonoTheme(MonoFormFactor.TV, darkTheme = true) { CenterGuidePanel(Color(0xFF14181B), rtl = true) }
+    MonoTheme(MonoFormFactor.TV) { CenterGuidePanel(Color(0xFF14181B), rtl = true) }
 }
 
 @Preview(widthDp = 420, heightDp = 400)
 @Composable
-private fun MonoRatingBadgeDarkPreview() {
-    MonoTheme(MonoFormFactor.TV, darkTheme = true) {
+private fun MonoRatingBadgePreview() {
+    MonoTheme(MonoFormFactor.TV) {
         Row {
             BandsPanel(Color(0xFF14181B), rtl = false)
             BandsPanel(Color(0xFF14181B), rtl = true)
-        }
-    }
-}
-
-@Preview(widthDp = 420, heightDp = 400)
-@Composable
-private fun MonoRatingBadgeLightPreview() {
-    MonoTheme(MonoFormFactor.TV, darkTheme = false) {
-        Row {
-            BandsPanel(Color(0xFFF1EFE8), rtl = false)
-            BandsPanel(Color(0xFFF1EFE8), rtl = true)
         }
     }
 }

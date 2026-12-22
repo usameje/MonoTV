@@ -144,6 +144,23 @@ val dataModule = module {
     single { tv.own.owntv.core.metadata.EffectiveRatingScheduler(androidContext()) }
     single { tv.own.owntv.core.metadata.MetadataRepository(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { tv.own.owntv.core.metadata.ImdbRatingsImporter(get(), get(), get()) }
+    single {
+        tv.own.owntv.core.home.mono.VideoResolutionStore(
+            get(), kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO),
+        )
+    }
+    single { tv.own.owntv.core.home.mono.VideoResolutionRecorder(get()) }
+    single {
+        val sourceDao = get<tv.own.owntv.core.database.dao.SourceDao>()
+        val xtream = get<tv.own.owntv.core.parser.XtreamClient>()
+        val metadata = get<tv.own.owntv.core.metadata.MetadataRepository>()
+        tv.own.owntv.core.home.mono.MonoDetailsEnricher(
+            complete = { row -> metadata.completeDetails(row, withTrailers = true) },
+            resolutions = get(),
+            sources = { id -> sourceDao.getById(id) },
+            vodInfoSize = { source, vodId -> xtream.vodVideoSize(source, vodId) },
+        )
+    }
     single { tv.own.owntv.core.metadata.ImdbRatingsScheduler(androidContext()) }
     single { tv.own.owntv.core.metadata.OriginalLanguageLookup(get(), get(), get()) }
     // Gates the TMDB Trending download to once every 5–8 days per playlist and holds the shared
@@ -314,7 +331,7 @@ val dataModule = module {
     // the delete in the same transaction. db, favoriteDao, historyDao, progressDao, customCategoryDao, userData
     single { tv.own.owntv.core.backup.UserDataWriter(get(), get(), get(), get(), get(), get()) }
     // sourceDao, syncManager, userDataResolver, channelDao, movieDao, seriesDao, categoryDao
-    single { SourceRepository(get(), get(), get(), get(), get(), get(), get(), playbackQuirkDao = get(), playbackPrefsDao = get(), colonPrefixStore = get()) }
+    single { SourceRepository(get(), get(), get(), get(), get(), get(), get(), playbackQuirkDao = get(), playbackPrefsDao = get(), colonPrefixStore = get(), videoResolutionDao = get()) }
     // sourceDao, stalkerAuthManager, catalogSyncScheduler, importFinalizer
     single { tv.own.owntv.core.repository.SourceEditor(get(), get(), get(), get(), get()) }
     // settings, sourceRepository, channelDao, movieDao, seriesDao

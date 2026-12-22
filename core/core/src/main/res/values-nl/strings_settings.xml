@@ -199,8 +199,6 @@
     <string name="settings_backup_restore">Back-up en herstellen</string>
     <string name="settings_clear_history">Kijkgeschiedenis wissen</string>
     <string name="settings_appearance_group">Weergave</string>
-    <string name="settings_theme">Thema</string>
-    <string name="settings_theme_description">Licht, donker of het systeem volgen</string>
     <string name="settings_accent">Accentkleur</string>
     <string name="settings_accent_description">Geef de interface een tint — voorinstellingen, palet of hexcode</string>
     <string name="settings_focus_highlight">Focusmarkering</string>
@@ -313,9 +311,6 @@
     <string name="settings_browsing_description_full">Waarnaar live-tv, Films en Series terugkeren wanneer je terugkomt.</string>
     <string name="settings_catchup_timezone_description">Hoe tijdstempels voor terugkijken worden verzonden. Automatisch gebruikt de tijdzone die de server van je aanbieder doorgeeft, of die van je apparaat als hij er geen doorgeeft. Je kunt ook Apparaat kiezen of de tijdsafwijking zelf instellen.</string>
     <string name="settings_manual">Handmatig</string>
-    <string name="settings_theme_dark">Donker</string>
-    <string name="settings_theme_light">Licht</string>
-    <string name="settings_theme_system">Systeem</string>
     <string name="settings_accent_teal">Blauwgroen</string>
     <string name="settings_accent_blue">Blauw</string>
     <string name="settings_accent_violet">Violet</string>
@@ -359,7 +354,6 @@
     <string name="settings_search_keywords_browsing">onthouden positie scrollen categorie laatste item live films series reset bovenaan</string>
     <string name="settings_search_keywords_home">rijen prominent herschikken filteren</string>
     <string name="settings_search_keywords_metadata">posters samenvattingen cast beoordelingen</string>
-    <string name="settings_search_keywords_theme">licht donker systeem</string>
     <string name="settings_search_keywords_glass">glas transparantie vervaging matglas doorschijnend achtergrond</string>
     <string name="settings_search_keywords_accent">tint palet hex voorinstelling</string>
     <string name="settings_search_keywords_focus">focus rand kader selectie cursor omtrek</string>
@@ -591,7 +585,6 @@
     <string name="settings_catchup_player_external">Externe speler</string>
     <string name="settings_download_folder_title">Downloadmap kiezen</string>
     <string name="settings_pick_background_title">Achtergrondafbeelding kiezen</string>
-    <string name="settings_theme_dialog">Thema</string>
     <string name="settings_app_startup_dialog">Opstarten van app</string>
     <string name="settings_animations_dialog">Animaties</string>
     <string name="settings_close">Sluiten</string>
@@ -1290,6 +1283,7 @@
     <string name="settings_card_profile">Kijkers, kindermodus, pincodes</string>
     <string name="settings_card_sources">Playlists, EPG, herinneringen, terugkijken</string>
     <string name="settings_card_appearance">Thema, accent, glas, tekst</string>
+    <string name="settings_card_appearance_mobile">Accent, glas, tekst</string>
     <string name="settings_card_layout">Navigatie, panelen, Home, menu\'s</string>
     <string name="settings_card_content">Categorieën, TMDB, ondertitels</string>
     <string name="settings_card_player">Welke speler, streaming</string>
@@ -1507,7 +1501,6 @@
     <string name="settings_help_epg_sources">Voeg een XMLTV-gidsbron toe via de link, vernieuw hem of verwijder hem. Bronnen vullen de tv-gids en de programmaregels in Live tv.</string>
     <string name="settings_help_guide_days">Hoeveel dagen aan programma’s de gids vooruit bewaart. Minder dagen maken het vernieuwen sneller en de database kleiner.</string>
     <string name="settings_help_catchup_timezone">Terugkijken speelt programma’s af uit het archief van je aanbieder. Automatisch gebruikt de tijdzone die je aanbieder doorgeeft, of de klok van de tv als hij er geen doorgeeft; kies een vaste UTC-verschuiving als terugkijken nog steeds op het verkeerde moment begint. Hier kies je ook welke speler terugkijken gebruikt.</string>
-    <string name="settings_help_theme">MonoTV is ontworpen voor donker. Systeem volgt de instelling van de tv, als die er is; licht past bij een lichte kamer.</string>
     <string name="settings_help_accent">Kleurt knoppen, de focusgloed, voortgangsbalken en accenten overal. Kies een voorinstelling of druk op OK voor het palet en elke hexcode.</string>
     <string name="settings_help_focus">De rand rond wat de focus heeft. Kies kleur en dikte zodat je hem vanaf de bank goed kunt volgen.</string>
     <string name="settings_help_fonts">Het lettertype in heel MonoTV en hoe groot tekst is. Pop-ups gebruiken hetzelfde lettertype.</string>

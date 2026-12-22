@@ -22,10 +22,9 @@ val LocalMonoFormFactor = staticCompositionLocalOf { MonoFormFactor.TV }
 fun MonoTheme(
     formFactor: MonoFormFactor,
     themeId: MonoThemeId = MonoThemeId.MIDNIGHT,
-    darkTheme: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    val colors = MonoPalettes.of(themeId, darkTheme)
+    val colors = MonoPalettes.of(themeId)
     val typography = when (formFactor) {
         MonoFormFactor.TV -> MonoType.Tv
         MonoFormFactor.MOBILE -> MonoType.Mobile

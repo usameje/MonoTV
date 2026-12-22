@@ -35,7 +35,7 @@ internal fun RailCategoryMenu(
     val real = item.key is LiveKey.Folder || item.key is LiveKey.Custom
     val plan by produceState<CategoryRestorePlan?>(null, item.key) { value = restorePlan(item.key) }
     val guarded: (SealedCategoryAction, (LiveKey) -> Unit) -> Unit = { action, run ->
-        if (item.sealed) onSealedAction(item.key, action) else run(item.key)
+        action.guarded(item.sealed, askPin = { onSealedAction(item.key, it) }) { run(item.key) }
         onClose()
     }
     CategoryContextMenu(

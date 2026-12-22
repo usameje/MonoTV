@@ -57,14 +57,18 @@ class BadgeCenteringTest {
     private fun run(name: String, rtl: Boolean) {
         rule.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-                MonoTheme(MonoFormFactor.TV, darkTheme = true) {
+                MonoTheme(MonoFormFactor.TV) {
                     Column(Modifier.testTag("root").background(page).padding(16.dp)) {
                         Case("chip_imdb") { MonoRatingBadge(8.9, RatingSource.IMDB, Modifier.testTag("chip")) }
                         Case("chip_tmdb") { MonoRatingBadge(7.0, RatingSource.TMDB, Modifier.testTag("chip")) }
                         Case("chip_provider") { MonoRatingBadge(4.2, RatingSource.PROVIDER, Modifier.testTag("chip")) }
                         Case("card") { MonoRatingBadge(8.9, RatingSource.IMDB, Modifier.testTag("card_row"), size = RatingBadgeSize.CARD) }
-                        Case("age") { AgeRatingBox("16") }
-                        Case("age_pg") { AgeRatingBox("PG-13") }
+                        Case("age") { AgeRatingBox(16) }
+                        Case("age_0") { AgeRatingBox(0) }
+                        Case("tech") { MonoTechBadge("4K", Modifier.testTag("tech_box"), textModifier = Modifier.testTag("tech_text")) }
+                        Case("tech_cam") {
+                            MonoTechBadge("CAM", Modifier.testTag("tech_box"), TechBadgeTone.Warning, textModifier = Modifier.testTag("tech_text"))
+                        }
                         Case("facts") {
                             HeroFacts(null, RatingSource.IMDB, listOf("Drama", "2h 10m", "2025"), ageRating = "16")
                         }
@@ -94,14 +98,14 @@ class BadgeCenteringTest {
             return if (maxX < 0) null else intArrayOf(minX, minY, maxX + 1, maxY + 1)
         }
 
-        fun measure(case: String, container: String, parts: List<String>, bgFor: (androidx.compose.ui.geometry.Rect) -> Int, horizontalPart: String? = null) {
+        fun measure(case: String, container: String, parts: List<String>, bgFor: (androidx.compose.ui.geometry.Rect) -> Int, horizontalPart: String? = null, padY: Int = 4) {
             val c = boxOf(case, container)
             val bg = bgFor(c)
             val cy = (c.top + c.bottom) / 2f
             val cx = (c.left + c.right) / 2f
             for (part in parts) {
                 val r = boxOf(case, part)
-                val b = ink(r, bg, padY = 4)
+                val b = ink(r, bg, padY = padY)
                 if (b == null) { failures += "$name/$case/$part: no ink"; continue }
                 val dy = (b[1] + b[3]) / 2f - cy
                 val dx = (b[0] + b[2]) / 2f - cx
@@ -120,7 +124,10 @@ class BadgeCenteringTest {
         measure("chip_provider", "chip", listOf("rating_ring", "rating_score", "rating_source"), ::fillAt)
         measure("card", "card_row", listOf("rating_dot", "rating_score"), { page.toArgb() })
         measure("age", "age_box", listOf("age_text"), ::fillAt, horizontalPart = "age_text")
-        measure("age_pg", "age_box", listOf("age_text"), ::fillAt, horizontalPart = "age_text")
+        measure("age_0", "age_box", listOf("age_text"), ::fillAt, horizontalPart = "age_text")
+        measure("tech", "tech_box", listOf("tech_text"), ::fillAt, horizontalPart = "tech_text")
+        // The warning fill differs from the page by more than the ink threshold: scan inside the text box only.
+        measure("tech_cam", "tech_box", listOf("tech_text"), ::fillAt, horizontalPart = "tech_text", padY = 0)
         measure("facts", "facts_line", listOf("fact_0", "fact_1", "fact_2"), { page.toArgb() })
         measure("facts", "age_box", listOf("age_text"), ::fillAt, horizontalPart = "age_text")
         println("BADGE-CENTERING\n" + report.joinToString("\n"))

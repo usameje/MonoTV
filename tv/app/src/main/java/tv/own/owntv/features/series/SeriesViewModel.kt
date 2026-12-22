@@ -2,6 +2,7 @@
 
 package tv.own.owntv.features.series
 
+import tv.own.owntv.core.database.transaction
 import tv.own.owntv.features.vod.mono.effectiveSort
 import android.util.Log
 import androidx.lifecycle.ViewModel
@@ -32,6 +33,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -127,6 +129,8 @@ class SeriesViewModel(
     private val subtitleController: tv.own.owntv.core.subtitles.SubtitleController,
     /** Leaving during the end credits saves the episode as finished. */
     private val skip: tv.own.owntv.player.SkipSegmentController,
+    private val detailsEnricher: tv.own.owntv.core.home.mono.MonoDetailsEnricher,
+    private val database: tv.own.owntv.core.database.OwnTVDatabase,
 ) : ViewModel() {
 
     /** The categories' search text, held here so it survives the player (see LiveViewModel). */
@@ -388,21 +392,36 @@ class SeriesViewModel(
             if (s == null) { emit(null); return@transformLatest }
             val streamId = s.remoteId?.takeIf(String::isNotBlank)
                 ?: tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(s)
-            val cache = resolvedMeta[s.id] ?: run {
-                if (s.id != _openedSeries.value?.id) {
-                    delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
-                }
-                runCatching { metadata.resolveSeries(s) }.getOrNull()?.also {
-                    if (resolvedMeta.size > 500) resolvedMeta.clear()
-                    resolvedMeta[s.id] = it
-                }
-            }
             val localKey = tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(s)
-            metadata.localImdbRatingsFlow(s.sourceId, MediaType.SERIES.name, listOf(streamId), mapOf(localKey to streamId)).collect { ratings ->
-                emit(SeriesMeta(s.id, cache, ratings[streamId]))
-            }
+            val ratings = metadata.localImdbRatingsFlow(s.sourceId, MediaType.SERIES.name, listOf(streamId), mapOf(localKey to streamId))
+            emitAll(combine(metaRows(s), ratings) { cache, r -> SeriesMeta(s.id, cache, r[streamId]) })
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /**
+     * [s]'s TMDB row, as MovieViewModel's metaRows: the session's copy at once, then the stored row when it
+     * is newer; on the open series page an incomplete row (no age rating or vote count, or trailer keys
+     * without languages) is fetched once more, in one request, and the page updates in place.
+     */
+    private fun metaRows(s: SeriesEntity): Flow<tv.own.owntv.core.database.entity.MetadataCacheEntity?> = flow {
+        val opened = s.id == _openedSeries.value?.id
+        val memory = resolvedMeta[s.id]
+        if (memory != null) emit(memory)
+        if (!opened) delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
+        val stored = runCatching { metadata.resolveSeries(s) }.getOrNull()
+        var row = tv.own.owntv.core.home.mono.newerMetadataRow(memory, stored)
+        if (memory == null || row !== memory) emit(row)
+        if (opened) detailsEnricher.completeDetails(row)?.let { row = it; emit(it) }
+        row?.let {
+            if (resolvedMeta.size > 500) resolvedMeta.clear()
+            resolvedMeta[s.id] = it
+        }
+    }
+
+    /** Related titles on the Details page, completed the hub's way when one is focused (its focus header). */
+    internal val relatedFacts = tv.own.owntv.features.vod.mono.MonoVodFacts<SeriesEntity>(
+        viewModelScope, { it.id }, metadata::browseDetails,
+    ) { _, _ -> }
 
     data class SeriesMeta(
         val seriesId: Long,
@@ -433,11 +452,9 @@ class SeriesViewModel(
     private val _playingSeries = MutableStateFlow<SeriesEntity?>(null)
     val playingSeries: StateFlow<SeriesEntity?> = _playingSeries.asStateFlow()
 
-    private val _selectedSeason = MutableStateFlow(1)
-    val selectedSeason: StateFlow<Int> = _selectedSeason.asStateFlow()
-
-    private val _lastPlayedEpisodeId = MutableStateFlow<Long?>(null)
-    val lastPlayedEpisodeId: StateFlow<Long?> = _lastPlayedEpisodeId.asStateFlow()
+    private val cursor = SeriesPlaybackCursor()
+    val selectedSeason: StateFlow<Int> = cursor.season
+    val lastPlayedEpisodeId: StateFlow<Long?> = cursor.lastPlayed
 
     private val _episodesLoading = MutableStateFlow(false)
     val episodesLoading: StateFlow<Boolean> = _episodesLoading.asStateFlow()
@@ -514,6 +531,7 @@ class SeriesViewModel(
                 // The auto-advanced episode is now the one progress is saved against. No flush of the
                 // outgoing one here: the player already loaded the new item, so its position has been
                 // reset and saving now would overwrite a finished episode with ~0.
+                cursor.playing(ep, _openedSeries.value?.id)
                 playingEpisodeRef = PlayingEpisodeRef(
                     ep, q.profileId, tv.own.owntv.core.player.enginePinKey(q.show.sourceId, "EPISODE", ep.remoteId),
                 )
@@ -541,11 +559,7 @@ class SeriesViewModel(
         val url = player.currentMediaUrl ?: return
         val all = episodes.value
         val finished = all.firstOrNull { it.streamUrl == url } ?: return // not one of this series' episodes
-        val nextSeason = tv.own.owntv.core.content.EpisodeOrder.seasonAfter(all.map { it.seasonNumber }, finished.seasonNumber)
-            ?: return // no next season — series finished
-        val nextEpisode = all
-            .filter { it.seasonNumber == nextSeason }
-            .minByOrNull { it.episodeNumber } ?: return
+        val nextEpisode = nextSeasonOpener(all, finished) ?: return // no next season — series finished
         playEpisode(nextEpisode)
     }
 
@@ -570,7 +584,7 @@ class SeriesViewModel(
         if (player.isLiveContent || !playerIsOn(ref)) return
         val dur = player.duration.value
         val pos = skip.savedPosition(player.position.value, dur)
-        if (pos > 0 && dur > 0) {
+        if (pos >= MIN_SAVED_EPISODE_MS && dur > 0) {
             viewModelScope.launch {
                 // The position belongs to the profile that started playback. If the user switched
                 // profiles mid-episode, drop it rather than writing it into the new profile's list.
@@ -685,6 +699,11 @@ class SeriesViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
+    /** The playlists' names, for the Details "Provider" section. */
+    val sourceNames: StateFlow<Map<Long, String>> = ctx
+        .map { it.sourceNames }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
     /** Whether "Remove from history" has anything to remove for [series]. */
     suspend fun isInHistory(series: SeriesEntity): Boolean {
         val pid = currentProfileId() ?: return false
@@ -733,19 +752,8 @@ class SeriesViewModel(
      *  once the whole series is finished (card hides). Mirrors LauncherRecommendationPlanner's CONTINUE/NEXT
      *  logic (threshold 0.95). */
     val nextUpEpisodeId: StateFlow<Long?> = combine(episodes, episodeProgress) { eps, prog ->
-        if (eps.isEmpty()) null
-        else {
-            val ordered = eps.sortedWith(tv.own.owntv.core.content.EpisodeOrder.episodes)
-            val lastWatched = prog.values.maxByOrNull { it.updatedAt }
-            when {
-                lastWatched == null -> ordered.first().id
-                isEpisodeCompleted(lastWatched) -> {
-                    val idx = ordered.indexOfFirst { it.id == lastWatched.itemId }
-                    if (idx in 0 until ordered.size - 1) ordered[idx + 1].id else null
-                }
-                else -> ordered.firstOrNull { it.id == lastWatched.itemId }?.id
-            }
-        }
+        val lastWatched = prog.values.maxByOrNull { it.updatedAt }
+        nextUpEpisode(eps, lastWatched?.itemId, lastWatched != null && isEpisodeCompleted(lastWatched))?.id
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** "Hide watched" toggle for the episode list (off by default). */
@@ -767,6 +775,26 @@ class SeriesViewModel(
             progressDao.save(
                 PlaybackProgressEntity(profileId = pid, mediaType = MediaType.EPISODE, itemId = episode.id, positionMs = 1L, durationMs = 1L),
             )
+        }
+    }
+
+    /** "Mark watched up to here": the same sentinel for every episode of [marks] (`watchedUpTo`), oldest first. */
+    internal fun markEpisodesWatched(marks: List<WatchedMark>) {
+        viewModelScope.launch {
+            val pid = currentProfileId() ?: return@launch
+            // Short transactions: one long one over hundreds of rows would hold the writer.
+            marks.chunked(WATCHED_BATCH).forEach { batch ->
+                database.transaction {
+                    batch.forEach { mark ->
+                        progressDao.save(
+                            PlaybackProgressEntity(
+                                profileId = pid, mediaType = MediaType.EPISODE, itemId = mark.episodeId,
+                                positionMs = 1L, durationMs = 1L, updatedAt = mark.at,
+                            ),
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -899,7 +927,7 @@ class SeriesViewModel(
         }
     }
 
-    fun selectSeason(season: Int) { _selectedSeason.value = season }
+    fun selectSeason(season: Int) = cursor.showSeason(season)
 
     // --- Episode enrichment: the focused episode's TMDB still/plot/rating for the right detail pane ---
     private val _selectedEpisode = MutableStateFlow<EpisodeEntity?>(null)
@@ -957,7 +985,7 @@ class SeriesViewModel(
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val seasonEpisodeMeta: StateFlow<Map<Long, tv.own.owntv.core.database.entity.MetadataCacheEntity>> =
         // Both layouts show each episode's still, date and plot, so both need the season's details.
-        combine(_openedSeries, _selectedSeason, episodes, _episodeMetaTick) { show, season, eps, _ ->
+        combine(_openedSeries, cursor.season, episodes, _episodeMetaTick) { show, season, eps, _ ->
             if (show == null) {
                 null
             } else {
@@ -1012,9 +1040,9 @@ class SeriesViewModel(
     private fun loadOpenedSeries(s: SeriesEntity) {
         _openedSeries.value = s
         _selectedSeries.value = s
-        _selectedSeason.value = 1 // reset season when opening a different show
-        _lastPlayedEpisodeId.value = null
-        if (!resolvedMeta.containsKey(s.id)) _seriesMetaTick.value++
+        cursor.reset()
+        // Always: a show resolved while only its card was focused is not completed yet (see metaRows).
+        _seriesMetaTick.value++
         Log.d(TAG, "openSeries seriesId=${s.id} profile=${ctx.value.profileId}")
         viewModelScope.launch {
             _episodesLoading.value = true
@@ -1028,18 +1056,10 @@ class SeriesViewModel(
                 emptyList()
             }
             val lastProg = progressRows.maxByOrNull { it.updatedAt }
-            val ordered = eps.sortedWith(tv.own.owntv.core.content.EpisodeOrder.episodes)
-            val nextUpEp = when {
-                ordered.isEmpty() -> null
-                lastProg == null -> ordered.first()
-                isEpisodeCompleted(lastProg) -> {
-                    val idx = ordered.indexOfFirst { it.id == lastProg.itemId }
-                    if (idx in 0 until ordered.size - 1) ordered[idx + 1] else ordered.getOrNull(idx) ?: ordered.first()
-                }
-                else -> ordered.firstOrNull { it.id == lastProg.itemId } ?: ordered.first()
-            }
-            if (nextUpEp != null) _selectedSeason.value = nextUpEp.seasonNumber
-            _lastPlayedEpisodeId.value = lastProg?.itemId
+            // A finished show opens on its first episode, the one its Play button offers again.
+            val next = nextUpEpisode(eps, lastProg?.itemId, lastProg != null && isEpisodeCompleted(lastProg))
+                ?: eps.minWithOrNull(tv.own.owntv.core.content.EpisodeOrder.episodes)
+            cursor.opened(next, lastProg?.itemId)
             _episodesLoading.value = false
         }
     }
@@ -1062,6 +1082,20 @@ class SeriesViewModel(
         val queue = seriesDao.episodesBySeries(show.id).first().sortedWith(tv.own.owntv.core.content.EpisodeOrder.episodes)
         if (queue.isEmpty()) return false
         playEpisodeQueue(show, queue, episode, startPositionMs)
+        if (!settings.externalPlayerSeries.first() || episode.drmConfig != null ||
+            tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(episode.streamUrl)) onInternal()
+        return true
+    }
+
+    /**
+     * [episode] from a Continue watching card, at once: the stored episodes are the queue (the whole show, so
+     * the next season follows), with no wait for a refresh from the provider. The show's page is not opened, so
+     * Back from the player returns to the card. False when nothing could be played.
+     */
+    suspend fun resumeEpisode(show: SeriesEntity, episode: EpisodeEntity, startPositionMs: Long, onInternal: () -> Unit): Boolean {
+        val queue = seriesDao.episodesBySeries(show.id).first().sortedWith(tv.own.owntv.core.content.EpisodeOrder.episodes)
+        if (queue.none { it.id == episode.id }) return false
+        playEpisodeQueue(show, queue, episode, startPositionMs, openPage = false)
         if (!settings.externalPlayerSeries.first() || episode.drmConfig != null ||
             tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(episode.streamUrl)) onInternal()
         return true
@@ -1113,7 +1147,7 @@ class SeriesViewModel(
     }
 
     fun playEpisodeExternal(episode: EpisodeEntity) {
-        _lastPlayedEpisodeId.value = episode.id
+        cursor.playing(episode, _openedSeries.value?.id)
         viewModelScope.launch {
             val pid = currentProfileId()
             val show = seriesDao.getSeriesById(episode.seriesId) ?: return@launch
@@ -1148,11 +1182,27 @@ class SeriesViewModel(
         playEpisodeQueue(show, seasonEpisodes, episode, startPositionMs)
     }
 
-    fun playEpisodeQueue(show: SeriesEntity, queue: List<EpisodeEntity>, episode: EpisodeEntity, startPositionMs: Long = 0) {
+    /**
+     * The wide pictures of [queue]'s episodes for the next-episode card, from what is stored: TMDB's still, the
+     * playlist's own, then the show's backdrop. No network. TMDB's are read for the episodes ahead of [from],
+     * at most [PICTURES_AHEAD], so the query stays small on a long show.
+     */
+    private suspend fun queuePictures(show: SeriesEntity, queue: List<EpisodeEntity>, from: Int): (EpisodeEntity) -> List<String> {
+        val stills = runCatching { metadata.cachedSeasonEpisodes(show, queue.drop(from).take(PICTURES_AHEAD)) }.getOrDefault(emptyMap())
+        val backdrop = show.backdropUrl?.takeIf { it.isNotBlank() }
+            ?: runCatching { metadata.cachedSeriesArtwork(listOf(show))[show.id]?.backdropUrl }.getOrNull()
+        return { ep ->
+            val still = tv.own.owntv.core.metadata.MetadataImages.backdrop(stills[ep.id]?.backdropPath, size = tv.own.owntv.features.details.EPISODE_STILL_LIST_SIZE)
+            listOfNotNull(still, ep.imageUrl, backdrop).filter { it.isNotBlank() }
+        }
+    }
+
+    /** [openPage]: the show's page is what the player closes back to. */
+    fun playEpisodeQueue(show: SeriesEntity, queue: List<EpisodeEntity>, episode: EpisodeEntity, startPositionMs: Long = 0, openPage: Boolean = true) {
         val jellyfin = tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(episode.streamUrl)
-        _openedSeries.value = show
+        if (openPage) _openedSeries.value = show
         _playingSeries.value = show
-        _lastPlayedEpisodeId.value = episode.id
+        cursor.playing(episode, _openedSeries.value?.id)
         viewModelScope.launch {
             val pid = currentProfileId()
             if (pid != null && (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, show.categoryId, profileDao, categoryDao) || customize.sealsCategory(pid, show.categoryId))) return@launch
@@ -1198,6 +1248,7 @@ class SeriesViewModel(
                 )
             }
             val showKey = tv.own.owntv.core.player.enginePinKey(show.sourceId, "SERIES", show.remoteId)
+            val pictures = queuePictures(show, queue, startIndex)
             player.playEpisodes(
                 items = queue.map { ep ->
                     PlaylistItem(
@@ -1212,6 +1263,7 @@ class SeriesViewModel(
                             contentKey = tv.own.owntv.core.player.enginePinKey(show.sourceId, "EPISODE", ep.remoteId),
                             // v44 — audio/subtitle choices are remembered per series.
                             trackKey = showKey,
+                            pictureUrls = pictures(ep),
                         ),
                         resolveUrl = if (needsResolve && source != null) {
                             { streamUrlResolver.resolve(source, ep.streamUrl, vod = true, episode = ep.episodeNumber) }
@@ -1623,6 +1675,7 @@ class SeriesViewModel(
          * re-enters — which costs more requests than it saves.
          */
         const val GRID_DWELL_MS = 1_000L
+        private const val PICTURES_AHEAD = 100
         val defaultRail = listOf(
             LiveRailItem(LiveKey.Favorites, icon = OwnTVIcon.FAVORITE),
             LiveRailItem(LiveKey.History, icon = OwnTVIcon.HISTORY),

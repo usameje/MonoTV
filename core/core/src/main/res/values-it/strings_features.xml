@@ -153,6 +153,7 @@
     <string name="home_trending_in_playlist">NELLA TUA PLAYLIST</string>
     <string name="home_trending_style_full_bleed">A tutto schermo</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> h <xliff:g id="minutes">%2$02d</xliff:g> min</string>
+    <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> h</string>
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> rimanenti</string>
     <string name="settings_trending_status_off">Di tendenza ora è disattivato.</string>
     <string name="settings_trending_status_building">Di tendenza ora è in preparazione dopo la sincronizzazione del fornitore.</string>

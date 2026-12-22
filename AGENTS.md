@@ -52,6 +52,7 @@ MonoTV is an IPTV player for Android TV / Fire TV (`tv/`) and phones (`mobile/`)
 - **Size limits** (detekt's defaults; don't add detekt): new or rewritten files and classes stay under 600 lines, functions under 60 (Compose screens may split into smaller composables). Split an existing big file only when a task edits it, and only the part it touches.
 - No secrets in the repo: API keys, worker keys, keystore passwords and keystores only go in `local.properties`, `worker/.dev.vars` or environment variables. Worker URLs also stay out of the repo.
 - Never print, `cat` or echo the contents of `local.properties`, `worker/.dev.vars`, keystores or environment secrets in the chat or in logs.
+- Never read or print local.properties again. To find the SDK path use only: grep '^sdk.dir=' local.properties.
 - All user-visible text goes into string resources and must pass the i18n checks.
 - Do not add analytics, crash reporting or ads, and no new network service unless the current prompt asks for it (for example Task 05's IMDb datasets).
 - If the prompt, the code and these rules disagree, stop and ask. Do not guess.

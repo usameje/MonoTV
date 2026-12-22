@@ -224,8 +224,6 @@
     <string name="settings_backup_restore">Mentés és visszaállítás</string>
     <string name="settings_clear_history">Megtekintési előzmények törlése</string>
     <string name="settings_appearance_group">Megjelenés</string>
-    <string name="settings_theme">Téma</string>
-    <string name="settings_theme_description">Világos, sötét vagy a rendszert követő</string>
     <string name="settings_accent">Kiemelőszín</string>
     <string name="settings_accent_description">Színezd a felületet — előbeállítások, paletta vagy hexakód</string>
     <string name="settings_focus_highlight">Fókuszkiemelés</string>
@@ -362,9 +360,6 @@
     <string name="settings_browsing_description_full">Mihez tér vissza az Élő TV, a Filmek és a Sorozatok, amikor visszalépsz.</string>
     <string name="settings_catchup_timezone_description">Hogyan küldjük a visszanézési időbélyegeket. Az Automatikus a szolgáltatód kiszolgálója által jelzett időzónát használja, ha pedig az nem jelez semmit, az eszközödét. Választhatod az Eszköz lehetőséget is, vagy magad is megadhatod az eltolást.</string>
     <string name="settings_manual">Kézi</string>
-    <string name="settings_theme_dark">Sötét</string>
-    <string name="settings_theme_light">Világos</string>
-    <string name="settings_theme_system">Rendszer</string>
     <string name="settings_accent_teal">Türkiz</string>
     <string name="settings_accent_blue">Kék</string>
     <string name="settings_accent_violet">Ibolya</string>
@@ -408,7 +403,6 @@
     <string name="settings_search_keywords_browsing">megjegyzés pozíció görgetés kategória utolsó elem élő filmek sorozatok visszaállítás eleje</string>
     <string name="settings_search_keywords_home">sorok kiemelt átrendezés szűrés</string>
     <string name="settings_search_keywords_metadata">poszterek tartalomleírás szereplők értékelések</string>
-    <string name="settings_search_keywords_theme">világos sötét rendszer</string>
     <string name="settings_search_keywords_glass">üveg átlátszóság elmosás dér áttetsző háttér háttérkép</string>
     <string name="settings_search_keywords_accent">színezés paletta hexa előbeállítás</string>
     <string name="settings_search_keywords_focus">fókusz keret szegély kijelölés kurzor körvonal</string>
@@ -630,7 +624,6 @@
     <string name="settings_catchup_player_external">Külső lejátszó</string>
     <string name="settings_download_folder_title">Válaszd ki a letöltési mappát</string>
     <string name="settings_pick_background_title">Válassz háttérképet</string>
-    <string name="settings_theme_dialog">Téma</string>
     <string name="settings_app_startup_dialog">Alkalmazás indulása</string>
     <string name="settings_animations_dialog">Animációk</string>
     <string name="settings_close">Bezárás</string>
@@ -1290,6 +1283,7 @@
     <string name="settings_card_profile">Nézők, gyerekmód, PIN-zárak</string>
     <string name="settings_card_sources">Lejátszási listák, EPG, emlékeztetők, visszanézés</string>
     <string name="settings_card_appearance">Téma, kiemelőszín, üveg, szöveg</string>
+    <string name="settings_card_appearance_mobile">Kiemelőszín, üveg, szöveg</string>
     <string name="settings_card_layout">Navigáció, panelek, Kezdőlap, menük</string>
     <string name="settings_card_content">Kategóriák, TMDB, feliratok</string>
     <string name="settings_card_player">Melyik lejátszó, streamelés</string>
@@ -1507,7 +1501,6 @@
     <string name="settings_help_epg_sources">Adjon hozzá XMLTV-műsorforrást a hivatkozásával, frissítse vagy távolítsa el. A források töltik meg a tévéműsort és az élő tévé műsorsorait.</string>
     <string name="settings_help_guide_days">Hány nap műsorát tárolja előre a műsorújság. Kevesebb nap gyorsabb frissítést és kisebb adatbázist jelent.</string>
     <string name="settings_help_catchup_timezone">A visszanézés a szolgáltató archívumából játssza le a műsorokat. Az Automatikus a szolgáltató által jelzett időzónát használja, ha pedig az nem jelez semmit, a tévé saját óráját; ha a visszanézés így is rossz időben indul, válasszon rögzített UTC-eltolást. Itt választhatja ki azt is, melyik lejátszót használja.</string>
-    <string name="settings_help_theme">A MonoTV sötét témára készült. A Rendszer a tévé saját beállítását követi, ha van ilyen; a Világos világos szobába való.</string>
     <string name="settings_help_accent">Mindenhol színezi a gombokat, a kijelölés fényét, a folyamatjelzőket és a kiemeléseket. Válasszon előre beállított színt, vagy nyomja meg az OK gombot a palettához és bármilyen hexakódhoz.</string>
     <string name="settings_help_focus">A kijelölt elem körüli keret. Válassza ki a színét és vastagságát, hogy a kanapéról is könnyen követhető legyen.</string>
     <string name="settings_help_fonts">A MonoTV-ben mindenhol használt betűtípus és a szöveg mérete. Az ablakok is ugyanezt a betűtípust használják.</string>

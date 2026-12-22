@@ -2,6 +2,8 @@ package tv.own.owntv.core.metadata
 
 import android.util.Log
 import org.json.JSONObject
+import tv.own.owntv.core.home.mono.TrailerCandidate
+import tv.own.owntv.core.home.mono.TrailerLanguages
 import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.settings.SettingsRepository
 import java.net.URLEncoder
@@ -221,7 +223,11 @@ class TmdbProvider(
                 if (type == MetadataType.TV) parseTvDetails(json, preferredLang, originalLanguage)
                 else parseMovieDetails(json, preferredLang, originalLanguage)
             }.getOrNull() ?: return DetailsOutcome.NotFound
-            val resolved = attachOriginalLanguageLogo(ep, type, tmdbId, originalLanguage, preferredLang, details, fetchCall)
+            val resolved = if (needsOriginalLanguageVideoFetch(originalLanguage, ep.language, details)) {
+                attachOriginalLanguageExtras(ep, type, tmdbId, originalLanguage, preferredLang, details, json, fetchCall)
+            } else {
+                attachOriginalLanguageLogo(ep, type, tmdbId, originalLanguage, preferredLang, details, fetchCall)
+            }
             return DetailsOutcome.Found(resolved)
         }
 
@@ -249,6 +255,82 @@ class TmdbProvider(
                 parseLogoPathFromImagesPayload(imagesJson, preferredLang, origLang)
             }.getOrNull()
             return if (origLogo != null) details.copy(logoPath = origLogo) else details
+        }
+
+        /**
+         * The original language was not known when the details were asked for, and it is neither the
+         * metadata language nor English, so its trailers were not in the reply. One follow-up brings them,
+         * together with the original-language logo when that is missing too (it replaces the logo follow-up,
+         * never adds to it). Titles in the metadata language or English, and any title whose language was
+         * known (a search hit, a cached row), never make it.
+         */
+        private suspend fun attachOriginalLanguageExtras(
+            ep: Endpoint,
+            type: MetadataType,
+            tmdbId: Int,
+            originalLanguage: String?,
+            preferredLang: String,
+            details: MovieDetails,
+            firstBody: String,
+            fetchCall: suspend (Endpoint, String, String) -> FetchResult,
+        ): MovieDetails {
+            val origLang = TmdbImageSelector.normalizeLanguageTag(details.originalLanguage) ?: return details
+            val wantLogo = needsOriginalLanguageLogoFetch(originalLanguage, ep.language, details)
+            val url = buildOriginalLanguageExtrasUrl(ep.baseUrl, ep.apiKey, type, tmdbId, origLang, wantLogo)
+            val result = try {
+                fetchCall(ep, url, "orig-videos-$tmdbId")
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                return details
+            }
+            val extra = (result as? FetchResult.Ok)?.body?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return details
+            val candidates = runCatching { parseTrailerCandidates(JSONObject(firstBody)) }.getOrDefault(emptyList()) +
+                parseTrailerCandidates(extra)
+            var out = details.copy(trailerKey = TrailerLanguages.encode(candidates, preferredLang, origLang) ?: details.trailerKey)
+            if (wantLogo) {
+                val logo = extra.optJSONObject("images")?.let { images ->
+                    runCatching { parseLogoPathFromImagesPayload(images.toString(), preferredLang, origLang) }.getOrNull()
+                }
+                if (logo != null) out = out.copy(logoPath = logo)
+            }
+            return out
+        }
+
+        /** True when the reply could not hold the original language's trailers (see [attachOriginalLanguageExtras]). */
+        internal fun needsOriginalLanguageVideoFetch(
+            requestedOriginalLanguage: String?,
+            uiLanguage: String,
+            details: MovieDetails,
+        ): Boolean {
+            val actualOrig = TmdbImageSelector.normalizeLanguageTag(details.originalLanguage) ?: return false
+            if (actualOrig == "en") return false
+            if (actualOrig == TmdbImageSelector.normalizeLanguageTag(uiLanguage)) return false
+            if (actualOrig == TmdbImageSelector.normalizeLanguageTag(requestedOriginalLanguage)) return false
+            return true
+        }
+
+        /** The details path again, asking only for [originalLanguage]'s videos (and logos when [withImages]). */
+        internal fun buildOriginalLanguageExtrasUrl(
+            baseUrl: String,
+            apiKey: String?,
+            type: MetadataType,
+            tmdbId: Int,
+            originalLanguage: String,
+            withImages: Boolean,
+        ): String {
+            require(type == MetadataType.MOVIE || type == MetadataType.TV)
+            require(tmdbId > 0)
+            val mediaPath = if (type == MetadataType.TV) "tv" else "movie"
+            val lang = URLEncoder.encode(originalLanguage, "UTF-8")
+            return buildString {
+                append(baseUrl.trimEnd('/')).append("/3/").append(mediaPath).append("/").append(tmdbId)
+                append("?append_to_response=").append(if (withImages) "videos,images" else "videos")
+                append("&include_video_language=").append(lang)
+                if (withImages) append("&include_image_language=").append(lang)
+                apiKey?.takeIf { it.isNotBlank() }
+                    ?.let { append("&api_key=").append(URLEncoder.encode(it, "UTF-8")) }
+            }
         }
 
         private const val CAST_LIMIT = 15
@@ -374,7 +456,7 @@ class TmdbProvider(
             require(tmdbId > 0)
             val mediaPath = if (type == MetadataType.TV) "tv" else "movie"
             val base = language.substringBefore('-').takeIf { it.isNotBlank() && !it.equals("en", ignoreCase = true) }
-            val mediaLangs = if (base != null) "$base,en,null" else "en,null"
+            val mediaLangs = buildVideoLanguages(language, originalLanguage)
             val imageLangs = TmdbImageSelector.buildIncludeImageLanguage(language, originalLanguage)
             return buildString {
                 append(baseUrl.trimEnd('/')).append("/3/").append(mediaPath).append("/").append(tmdbId)
@@ -461,7 +543,7 @@ class TmdbProvider(
                 rating = o.optDouble("vote_average", 0.0).takeIf { it > 0.0 },
                 genres = genres,
                 cast = parseCast(o),
-                trailerKey = parseTrailerKey(o, preferredLang),
+                trailerKey = TrailerLanguages.encode(parseTrailerCandidates(o), preferredLang, parsedOrigLang ?: originalLanguageHint),
                 logoPath = artwork.logoPath,
                 originalLanguage = parsedOrigLang,
                 originalTitle = o.optString("original_name").takeIf { it.isNotBlank() && it != "null" },
@@ -499,7 +581,7 @@ class TmdbProvider(
                 rating = o.optDouble("vote_average", 0.0).takeIf { it > 0.0 },
                 genres = genres,
                 cast = parseCast(o),
-                trailerKey = parseTrailerKey(o, preferredLang),
+                trailerKey = TrailerLanguages.encode(parseTrailerCandidates(o), preferredLang, parsedOrigLang ?: originalLanguageHint),
                 logoPath = artwork.logoPath,
                 originalLanguage = parsedOrigLang,
                 originalTitle = o.optString("original_title").takeIf { it.isNotBlank() && it != "null" },
@@ -576,27 +658,36 @@ class TmdbProvider(
         }
 
         /**
-         * YouTube trailer keys from an `append_to_response=videos` payload, best first: official
-         * Trailers, other Trailers, Teasers; each tier in the user's language before others. Several are kept
-         * because an owner can block a video from embedded players — the in-app player then tries the next
-         * one. Stored joined (see [TrailerKeys]). Null when the title has no usable video.
+         * `include_video_language`: the metadata language, the original language (when known), English and
+         * no-language, each once. TMDB indexes videos by ISO 639-1, so region suffixes are dropped.
          */
-        private fun parseTrailerKey(details: JSONObject, preferredLang: String): String? {
-            val arr = details.optJSONObject("videos")?.optJSONArray("results") ?: return null
-            data class Video(val key: String, val tier: Int, val otherLang: Int)
-            val videos = ArrayList<Video>()
+        internal fun buildVideoLanguages(language: String, originalLanguage: String?): String {
+            val langs = LinkedHashSet<String>(4)
+            TmdbImageSelector.normalizeLanguageTag(language)?.let { langs.add(it) }
+            TmdbImageSelector.normalizeLanguageTag(originalLanguage)?.let { langs.add(it) }
+            langs.add("en")
+            langs.add("null")
+            return langs.joinToString(",")
+        }
+
+        /**
+         * YouTube trailers and teasers from an `append_to_response=videos` payload (or a `/videos` body), with
+         * their language and tier. [TrailerLanguages.encode] orders and stores them; several are kept because
+         * an owner can block a video from embedded players and the player then tries the next one.
+         */
+        internal fun parseTrailerCandidates(details: JSONObject): List<TrailerCandidate> {
+            val arr = (details.optJSONObject("videos") ?: details).optJSONArray("results") ?: return emptyList()
+            val videos = ArrayList<TrailerCandidate>()
             for (i in 0 until arr.length()) {
                 val v = arr.optJSONObject(i) ?: continue
                 if (!v.optString("site").equals("YouTube", ignoreCase = true)) continue
-                val key = v.optString("key").takeIf { it.isNotBlank() } ?: continue
-                val tier = when (v.optString("type")) {
-                    "Trailer" -> if (v.optBoolean("official")) 0 else 1
-                    "Teaser" -> 2
-                    else -> continue
-                }
-                videos += Video(key, tier, if (v.optString("iso_639_1") == preferredLang) 0 else 1)
+                val key = v.optString("key").takeIf { it.isNotBlank() && it != "null" } ?: continue
+                val tier = TrailerLanguages.tier(v.optString("type"), v.optBoolean("official")) ?: continue
+                // Android's org.json reads a JSON null as the text "null": that is no language, never "null".
+                val lang = if (v.isNull("iso_639_1")) null else v.optString("iso_639_1").takeIf { it.isNotBlank() && it != "null" }
+                videos += TrailerCandidate(key, lang, tier)
             }
-            return TrailerKeys.join(videos.sortedWith(compareBy({ it.tier }, { it.otherLang })).map { it.key })
+            return videos
         }
 
         /**

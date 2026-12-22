@@ -34,6 +34,11 @@
     <string name="content_favourite_added_named">പ്രിയപ്പെട്ടവയിലേക്ക് ചേർത്തു: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">പ്രിയപ്പെട്ടവയിൽ നിന്ന് നീക്കി: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">കണ്ടതായി അടയാളപ്പെടുത്തുക</string>
+    <string name="content_mark_watched_up_to">ഇതുവരെ കണ്ടതായി അടയാളപ്പെടുത്തുക</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> എപ്പിസോഡ് കണ്ടതായി അടയാളപ്പെടുത്തണോ?</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> എപ്പിസോഡുകൾ കണ്ടതായി അടയാളപ്പെടുത്തണോ?</item>
+    </plurals>
     <string name="content_mark_unwatched">കാണാത്തതായി അടയാളപ്പെടുത്തുക</string>
     <string name="content_move">നീക്കുക</string>
     <string name="content_category_restore_playlist">ഡിഫോൾട്ട് പുനഃസ്ഥാപിക്കുക</string>
@@ -111,6 +116,8 @@
     <string name="content_reorder_channel">ചാനലിന്റെ ക്രമം മാറ്റുക</string>
     <string name="content_hide_channel">ചാനൽ മറയ്ക്കുക</string>
     <string name="content_remove_history">കണ്ടവയുടെ ചരിത്രത്തിൽ നിന്ന് നീക്കുക</string>
+    <string name="content_remove_continue">കാണുന്നത് തുടരുക എന്നതിൽ നിന്ന് നീക്കുക</string>
+    <string name="content_title_gone">ഈ ശീർഷകം ഇപ്പോൾ നിങ്ങളുടെ പ്ലേലിസ്റ്റിൽ ഇല്ല</string>
     <string name="content_no_channels_here">ഇവിടെ ചാനലുകളൊന്നുമില്ല.</string>
     <string name="content_no_channels_found">“<xliff:g id="query">%1$s</xliff:g>” എന്നതിനായി ചാനലുകളൊന്നും കണ്ടെത്തിയില്ല</string>
     <string name="content_match_epg">EPG പൊരുത്തപ്പെടുത്തുക</string>

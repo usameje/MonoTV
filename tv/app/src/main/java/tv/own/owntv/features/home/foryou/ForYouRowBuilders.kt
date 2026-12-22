@@ -18,7 +18,6 @@ import tv.own.owntv.core.home.GuideSliceState
 import tv.own.owntv.core.home.TrendingHomeItem
 import tv.own.owntv.core.home.chooseCardPicture
 import tv.own.owntv.core.launcher.LauncherContinuationItem
-import tv.own.owntv.core.launcher.LauncherContinuationKind
 import tv.own.owntv.core.metadata.CachedArtwork
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.features.home.TrendingExtras
@@ -29,7 +28,14 @@ import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.LandscapeCard
 import tv.own.owntv.ui.components.mono.PosterCard
 import tv.own.owntv.ui.components.mono.SeeAll
+import tv.own.owntv.features.home.toContinueCard
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 
+/** Continue watching: OK resumes at once, Hold OK opens the row's panel. A show keeps its card as its episode changes. */
 @Composable
 internal fun ContinueWatchingRow(
     items: List<LauncherContinuationItem>,
@@ -40,47 +46,47 @@ internal fun ContinueWatchingRow(
     focusedCardRequester: FocusRequester,
     onItemFocused: (Any) -> Unit,
     onCardFocused: (Any, HeroContent, ForYouResolveTarget) -> Unit,
-    onPlayMovie: (Long, Long) -> Unit,
-    onPlayEpisode: (Long, Long, Long) -> Unit,
+    actions: ForYouContinue,
 ) {
+    val cards = remember(items) { items.mapNotNull { item -> item.toContinueCard()?.let { item to it } } }
+    val (restoreKey, onRestored) = actions.rowFocus.track(cards.map { it.second.rowKey }, listState)
     ContentRow(
         title = stringResource(R.string.search_continue),
-        items = items,
-        key = LauncherContinuationItem::stableKey,
+        items = cards,
+        key = { (_, card) -> card.rowKey },
+        modifier = actions.rowFocus.rowModifier,
         listState = listState,
         initialFocusedKey = initialFocusedKey,
         focusedCardRequester = focusedCardRequester,
-        onItemFocused = onItemFocused,
-    ) { item ->
+        onItemFocused = { actions.rowFocus.onCardFocused(it); onItemFocused(it) },
+        restoreKey = restoreKey,
+        onRestored = onRestored,
+    ) { (item, card) ->
         val metaKey = continueMetaKey(item.stableKey)
         val pic = chooseCardPicture(
             tmdbBackdropUrl = panelMeta[metaKey]?.backdropUrl ?: cachedArtwork[metaKey]?.backdropUrl,
             providerBackdropUrl = null,
             posterUrl = item.posterUrl,
         )
-        val rawTitle = when (item.kind) {
-            LauncherContinuationKind.EPISODE -> item.containerTitle?.takeIf { it.isNotBlank() } ?: item.title
-            else -> item.title
-        }
-        val progress = if (item.durationMs > 0L) (item.positionMs.toFloat() / item.durationMs).coerceIn(0f, 1f) else null
+        val rawTitle = if (card.isEpisode) item.containerTitle?.takeIf { it.isNotBlank() } ?: item.title else item.title
+        val title = forYouDisplayTitle(panelMeta[metaKey]?.title, null, rawTitle)
         val heroContent = continueHeroContent(item, cachedArtwork, panelMeta)
-        val fallbackPoster = (pic as? CardPicture.Poster)?.url
-            ?: panelMeta[metaKey]?.posterUrl?.takeIf { it.isNotBlank() }
-            ?: item.posterUrl?.takeIf { it.isNotBlank() }
         LandscapeCard(
-            title = forYouDisplayTitle(panelMeta[metaKey]?.title, null, rawTitle),
+            title = title,
             image = (pic as? CardPicture.Wide)?.url,
-            poster = fallbackPoster,
-            progress = progress,
-            onClick = {
-                when (item.kind) {
-                    LauncherContinuationKind.MOVIE -> onPlayMovie(item.sourceItemId, item.positionMs)
-                    LauncherContinuationKind.EPISODE -> onPlayEpisode(0L, item.targetItemId, item.positionMs)
-                    LauncherContinuationKind.LIVE -> Unit
-                }
-            },
+            poster = (pic as? CardPicture.Poster)?.url
+                ?: panelMeta[metaKey]?.posterUrl?.takeIf { it.isNotBlank() }
+                ?: item.posterUrl?.takeIf { it.isNotBlank() },
+            progress = card.progress,
+            episodeCode = card.episodeCode,
+            onClick = { actions.resume(card) },
+            onLongClick = { actions.hold(card, title) },
             modifier = Modifier.onFocusChanged {
-                if (it.hasFocus) onCardFocused(item.stableKey, heroContent, ForYouResolveTarget.Continue(item))
+                if (it.hasFocus) onCardFocused(card.rowKey, heroContent, ForYouResolveTarget.Continue(item))
+            }.onPreviewKeyEvent {
+                val menu = it.type == KeyEventType.KeyDown && it.key == Key.Menu
+                if (menu) actions.hold(card, title)
+                menu
             },
         )
     }

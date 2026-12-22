@@ -141,6 +141,7 @@
     <string name="home_trending_in_playlist">プレイリストにあり</string>
     <string name="home_trending_style_full_bleed">全面表示</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g>時間<xliff:g id="minutes">%2$02d</xliff:g>分</string>
+    <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g>時間</string>
     <string name="home_time_left">残り<xliff:g id="duration">%1$s</xliff:g></string>
     <string name="settings_trending_status_off">現在のトレンドはオフになっています。</string>
     <string name="settings_trending_status_building">プロバイダーの同期後に現在のトレンドを準備しています。</string>

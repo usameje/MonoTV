@@ -1,6 +1,7 @@
 package tv.own.owntv.features.shell.components
 
 import tv.own.owntv.ui.theme.stageTone
+import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.stage.StageTitleArt
 import tv.own.owntv.ui.stage.backdropLeftWash
 import androidx.compose.animation.Crossfade
@@ -127,12 +128,20 @@ internal fun vodRating(rating: Double): String = String.format(Locale.US, "%.1f"
 internal fun validVodRating(rating: Double?): Double? =
     rating?.takeIf { it.isFinite() && it > 0.0 && it <= 10.0 }
 
-/** "1 h 42 min", or "48 min" under an hour. */
+/**
+ * "1 h 42 min", or "48 min" under an hour: the one duration formatter of the VOD pages (facts line,
+ * Resume · time left, episode cards), always in western digits so every label agrees.
+ */
 @Composable
 internal fun vodRuntime(secs: Int): String {
     val h = secs / 3600
     val m = (secs % 3600) / 60
-    return if (h > 0) stringResource(R.string.home_duration_hours_minutes, h, m) else stringResource(R.string.player_duration_minutes, m)
+    val text = when {
+        h > 0 && m == 0 -> stringResource(R.string.home_duration_hours, h)
+        h > 0 -> stringResource(R.string.home_duration_hours_minutes, h, m)
+        else -> stringResource(R.string.player_duration_minutes, m)
+    }
+    return text.westernDigits()
 }
 
 /**

@@ -303,6 +303,18 @@ class TestValidateStrings(unittest.TestCase):
         # 'few' has no %1$d but source 'other' has %1$d → mismatch
         self.assertIn("placeholder mismatch", out)
 
+    def test_arabic_exact_quantities_may_spell_the_number_out(self):
+        """Arabic zero/one/two name one number each, so they may leave the count out; few may not."""
+        source = '<resources><plurals name="songs"><item quantity="one">%1$d song</item><item quantity="other">%1$d songs</item></plurals></resources>'
+        ar_xml = '<resources><plurals name="songs"><item quantity="zero">none</item><item quantity="one">one song</item><item quantity="two">two songs</item><item quantity="few">{few}</item><item quantity="many">%1$d</item><item quantity="other">%1$d</item></plurals></resources>'
+        locales = [_locale("en", "en-US", "en", "values"),
+                   _locale("ar", "ar", "ar", "values-ar", script="Arab", rtl=True, packaged=False, pickerVisible=False)]
+        for few, mismatch in (("%1$d", False), ("few", True)):
+            with tempfile.TemporaryDirectory() as tmp:
+                res = _make_fixture(Path(tmp), source, locales, {"values-ar": ar_xml.replace("{few}", few)})
+                _, out = self._run(res, Path(tmp) / "tools/i18n/locales.json")
+                self.assertEqual("placeholder mismatch" in out, mismatch, out)
+
     def test_translation_only_key_detected(self):
         """A key in the translation that doesn't exist in source must be flagged."""
         source = '<resources><string name="hello">Hello</string></resources>'

@@ -41,6 +41,7 @@
 1	performance	app/src/main/java/tv/own/owntv/OwnTVApp.kt	koin-started
 1	technical	app/src/main/java/tv/own/owntv/OwnTVApp.kt	usameje/MonoTV
 3	empty	app/src/main/java/tv/own/owntv/core/i18n/LocalizedContent.kt	\0
+1	sql	app/src/main/java/tv/own/owntv/di/AppModule.kt	episodes
 1	empty	app/src/main/java/tv/own/owntv/features/autostart/AutoStart.kt	\0
 1	file-path	app/src/main/java/tv/own/owntv/features/autostart/AutoStart.kt	/proc/self/cmdline
 1	technical	app/src/main/java/tv/own/owntv/features/autostart/AutoStart.kt	:autostart
@@ -96,6 +97,10 @@
 1	empty	app/src/main/java/tv/own/owntv/features/details/SimilarSeriesReader.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/details/SimilarSeriesReader.kt	$base$KIDS_MATCH_SUFFIX
 1	technical	app/src/main/java/tv/own/owntv/features/details/SimilarSeriesReader.kt	:kids
+1	url	app/src/main/java/tv/own/owntv/features/details/movie/MovieDetailsModel.kt	w1280
+1	url	app/src/main/java/tv/own/owntv/features/details/movie/MovieDetailsRows.kt	w1280
+1	url	app/src/main/java/tv/own/owntv/features/details/series/SeriesDetailsModel.kt	w1280
+1	url	app/src/main/java/tv/own/owntv/features/details/series/SeriesDetailsRows.kt	w1280
 4	empty	app/src/main/java/tv/own/owntv/features/downloads/DownloadDestinationDialogs.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadDestinationDialogs.kt	/
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadDestinationDialogs.kt	://
@@ -193,6 +198,10 @@
 1	locale	app/src/main/java/tv/own/owntv/features/home/HomeViewModel.kt	EN
 1	performance	app/src/main/java/tv/own/owntv/features/home/HomeViewModel.kt	home-data
 3	technical	app/src/main/java/tv/own/owntv/features/home/HomeViewModel.kt	w1280
+1	technical	app/src/main/java/tv/own/owntv/features/home/foryou/ForYouContinue.kt	film:$playId
+1	technical	app/src/main/java/tv/own/owntv/features/home/foryou/ForYouContinue.kt	remove_continue
+1	technical	app/src/main/java/tv/own/owntv/features/home/foryou/ForYouContinue.kt	show:$showId
+1	technical	app/src/main/java/tv/own/owntv/features/home/foryou/ForYouContinue.kt	tmdb_details
 1	technical	app/src/main/java/tv/own/owntv/features/home/foryou/ForYouHeroMapper.kt	w1280
 1	protocol	app/src/main/java/tv/own/owntv/features/home/foryou/ForYouRows.kt	cont:$stableKey
 1	protocol	app/src/main/java/tv/own/owntv/features/home/foryou/ForYouRows.kt	movie:$movieId
@@ -260,6 +269,8 @@
 1	log	app/src/main/java/tv/own/owntv/features/live/ZapTuneDelay.kt	isolated$panel
 1	log	app/src/main/java/tv/own/owntv/features/live/ZapTuneDelay.kt	rapid (previous press ${nowMs - (lastPressMs ?: nowMs)}ms ago)$panel
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveCategoryRail.kt	mono_live_cat
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDayActions.kt	\0
+1	locale	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDayActions.kt	EEEMMMd
 2	empty	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDialogs.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDialogs.kt	${p.id}_${p.startMs}_$i
 1	locale	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDialogs.kt	EEEd
@@ -583,7 +594,6 @@
 2	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsHelpTable.kt	tab_PANEL_WIDTH
 1	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsHelpTable.kt	tab_SOURCES
 3	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsHelpTable.kt	tab_WEATHER
-1	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsHelpTable.kt	theme
 1	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsHelpTable.kt	ui_zoom
 2	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsHelpTable.kt	update_startup
 2	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsHelpTable.kt	vod_layout
@@ -771,6 +781,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/shell/ShellContent.kt	\0
 1	performance	app/src/main/java/tv/own/owntv/features/shell/ShellContent.kt	epg-preload
 1	file-path	app/src/main/java/tv/own/owntv/features/shell/ShellContent.kt	webdav_subtitles
+1	technical	app/src/main/java/tv/own/owntv/features/shell/ShellDetailsReturn.kt	\0
 8	technical	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	\0
 1	log	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	OwnTVHome
 1	log	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	activeProfileChanged profile=$pid androidTvHomeEnabled=${settings.androidTvHomeEnabled.first()}
@@ -865,7 +876,6 @@
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	tab_SOURCES
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	tab_THEINTRODB
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	tab_WEATHER
-2	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	theme
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	ui_zoom
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	update_startup
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	use_new_ui
@@ -1105,6 +1115,7 @@
 2	technical	app/src/main/java/tv/own/owntv/features/update/UpdateDialog.kt	**
 2	technical	app/src/main/java/tv/own/owntv/features/update/UpdateDialog.kt	-
 2	technical	app/src/main/java/tv/own/owntv/features/update/UpdateDialog.kt	•
+1	empty	app/src/main/java/tv/own/owntv/features/vod/mono/MetadataLanguage.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseLogic.kt	hero
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseOverlays.kt	__menu__
 1	empty	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseScreen.kt	\0
@@ -1139,7 +1150,6 @@
 1	empty	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodCategoryPicker.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodCategoryPicker.kt	mono_vod_picker_cat
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodFacts.kt	${cleanTitle.ifBlank { name }.lowercase()}|$year
-1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodFacts.kt	,
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodGrid.kt	mono_vod_poster
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodGrid.kt	mono_vod_skeleton
 1	protocol	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubScreen.kt	__see_all__
@@ -1169,7 +1179,7 @@
 1	empty	app/src/main/java/tv/own/owntv/player/MiniPlayer.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/player/MiniPlayer.kt	miniControls
 1	technical	app/src/main/java/tv/own/owntv/player/PlayerClock.kt	EEEdMMM
-10	empty	app/src/main/java/tv/own/owntv/player/PlayerHud.kt	\0
+8	empty	app/src/main/java/tv/own/owntv/player/PlayerHud.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/player/PlayerHud.kt	$k: $v
 1	technical	app/src/main/java/tv/own/owntv/player/PlayerHud.kt	/ $it
 1	technical	app/src/main/java/tv/own/owntv/player/PlayerHud.kt	?
@@ -1220,13 +1230,17 @@
 1	log	app/src/main/java/tv/own/owntv/ui/components/TvImeMetrics.kt	frame=$rect imeBottom=$imeBottom
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/ContentRow.kt	__see_all__
 1	assertion	app/src/main/java/tv/own/owntv/ui/components/mono/HeroLayout.kt	Only inside a HeroPage
-1	url	app/src/main/java/tv/own/owntv/ui/components/mono/HeroTrailer.kt	.googlevideo.com
-1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/HeroTrailer.kt	Content-Range
-1	url	app/src/main/java/tv/own/owntv/ui/components/mono/HeroTrailer.kt	googlevideo.com
 1	empty	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTextInputPanel.kt	\0
+1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoToast.kt	monoToast
+1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	MonoTrailer
+1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	trailer key $it (picked language) failed; back to the one before
+1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	trailer key $it failed to play (${keyIndex + 1} of ${keys.size})
+1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	trailer key ${keys[keyIndex]}: no playable stream
+1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	trailer playback failed: ${error.errorCodeName}: ${error.cause?.javaClass?.simpleName}
 1	preference-key	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	delete_subtitles
 1	preference-key	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	favourite
 1	preference-key	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	hide
+1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	remove_continue
 1	preference-key	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	tmdb_details
 2	technical	app/src/main/java/tv/own/owntv/ui/components/mono/TabBar.kt	0
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/TabBar.kt	0 صم
@@ -1234,6 +1248,14 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/TabBar.kt	\\d
 3	technical	app/src/main/java/tv/own/owntv/ui/components/mono/TabBar.kt	tnum
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/TabBar.kt	…
+1	empty	app/src/main/java/tv/own/owntv/ui/components/mono/TrailerCaptions.kt	\0
+1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/TrailerCaptions.kt	#auto
+1	preference-key	app/src/main/java/tv/own/owntv/ui/components/mono/TrailerCaptions.kt	caption_language
+1	preference-key	app/src/main/java/tv/own/owntv/ui/components/mono/TrailerCaptions.kt	mono_trailer
+1	preference-key	app/src/main/java/tv/own/owntv/ui/components/mono/TrailerCaptions.kt	off
+1	url	app/src/main/java/tv/own/owntv/ui/components/mono/TrailerMediaSource.kt	.googlevideo.com
+1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/TrailerMediaSource.kt	Content-Range
+1	url	app/src/main/java/tv/own/owntv/ui/components/mono/TrailerMediaSource.kt	googlevideo.com
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/WeatherOutlineIcon.kt	M11 3.9A8.5 8.5 0 1 0 20.1 13A6.75 6.75 0 0 1 11 3.9z
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/WeatherOutlineIcon.kt	M12 16.2v6.6M9.1 17.85l5.8 3.3M9.1 21.15l5.8-3.3
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/WeatherOutlineIcon.kt	M12.8 8.6A4 4 0 1 1 19.6 12.4M16.5 1.5v1M22.5 8.5h-1M21 3.8l-.7.7
@@ -1258,6 +1280,7 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/WeatherOutlineIcon.kt	thunder
 1	url	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	$YOUTUBE_WATCH_PREFIX$cleanId
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	$cleanId@$targetMaxHeight
+1	log	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	MonoTrailer
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36
 3	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	User-Agent
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	aac
@@ -1271,10 +1294,14 @@
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	mp4a
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	opus
 1	log	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	reCaptcha Challenge requested
+1	log	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	trailer key $cleanId failed: ${e.javaClass.simpleName}: ${e.message}
+1	log	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	trailer key $cleanId: no answer in ${timeoutMs}ms
+1	locale	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	und
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	vp09
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	vp9
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	weba
 2	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/YouTubeStreamResolver.kt	webm
+1	regex	app/src/main/java/tv/own/owntv/ui/components/mono/player/MonoNextEpisode.kt	\\b(?:S0*$season\\s*E0*$number|0*${season}x0*$number)\\b
 1	technical	app/src/main/java/tv/own/owntv/ui/format/TimeFormat.kt	Hm
 1	technical	app/src/main/java/tv/own/owntv/ui/format/TimeFormat.kt	hHkKjJCmsabB
 1	technical	app/src/main/java/tv/own/owntv/ui/format/TimeFormat.kt	hm
