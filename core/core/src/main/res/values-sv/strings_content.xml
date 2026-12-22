@@ -136,6 +136,7 @@
     <string name="content_catchup_jump_programme_start_at">Började kl. <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_epg_match_prompt">Välj kanalen i programguiden för ”<xliff:g id="channel">%1$s</xliff:g>”.</string>
     <string name="content_epg_match_prompt_current">Välj kanalen i programguiden för ”<xliff:g id="channel">%1$s</xliff:g>”. Nuvarande: <xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">Nuvarande matchning:</string>
     <string name="content_search_guide_channels">Sök bland kanaler i programguiden…</string>
     <string name="content_no_epg_data">Inga EPG-data ännu — lägg till en EPG-källa i Inställningar.</string>
     <string name="content_no_guide_channels">Inga kanaler i programguiden matchar ”<xliff:g id="query">%1$s</xliff:g>”.</string>

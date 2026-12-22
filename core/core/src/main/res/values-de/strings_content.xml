@@ -136,6 +136,7 @@
     <string name="content_catchup_jump_programme_start_at">Begann um <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_epg_match_prompt">Wählen Sie für „<xliff:g id="channel">%1$s</xliff:g>“ den Sender der Programmübersicht aus.</string>
     <string name="content_epg_match_prompt_current">Wählen Sie für „<xliff:g id="channel">%1$s</xliff:g>“ den Sender der Programmübersicht aus. Aktuell: <xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">Aktuelle Zuordnung:</string>
     <string name="content_search_guide_channels">EPG-Sender suchen…</string>
     <string name="content_no_epg_data">Noch keine EPG-Daten — füge unter Einstellungen eine EPG-Quelle hinzu.</string>
     <string name="content_no_guide_channels">Kein Sender der Programmübersicht entspricht „<xliff:g id="query">%1$s</xliff:g>“.</string>

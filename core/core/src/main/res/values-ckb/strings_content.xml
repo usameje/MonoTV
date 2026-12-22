@@ -136,6 +136,7 @@
     <string name="content_catchup_jump_programme_start_at">دەستی پێکرد لە <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_epg_match_prompt">کەناڵی ڕێنما هەڵبژێرە بۆ “<xliff:g id="channel">%1$s</xliff:g>”.</string>
     <string name="content_epg_match_prompt_current">کەناڵی ڕێنما هەڵبژێرە بۆ “<xliff:g id="channel">%1$s</xliff:g>”. ئێستا: <xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">هاوتاکردنی ئێستا:</string>
     <string name="content_search_guide_channels">گەڕان لە کەناڵەکانی ڕێنما…</string>
     <string name="content_no_epg_data">هێشتا داتای EPG نییە — لە ڕێکخستنەکان سەرچاوەیەکی EPG زیاد بکە.</string>
     <string name="content_no_guide_channels">هیچ کەناڵێکی ڕێنما لەگەڵ “<xliff:g id="query">%1$s</xliff:g>” نەگونجا.</string>

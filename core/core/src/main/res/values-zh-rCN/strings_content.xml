@@ -127,6 +127,7 @@
     <string name="content_catchup_jump_programme_start_at">开始于 <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_epg_match_prompt">为“<xliff:g id="channel">%1$s</xliff:g>”选择节目指南频道。</string>
     <string name="content_epg_match_prompt_current">为“<xliff:g id="channel">%1$s</xliff:g>”选择节目指南频道。当前：<xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">当前匹配：</string>
     <string name="content_search_guide_channels">搜索节目指南频道…</string>
     <string name="content_no_epg_data">暂时没有电子节目指南（EPG）数据——请在设置中添加电子节目指南（EPG）源。</string>
     <string name="content_no_guide_channels">没有节目指南频道与“<xliff:g id="query">%1$s</xliff:g>”匹配。</string>

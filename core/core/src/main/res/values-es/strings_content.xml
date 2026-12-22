@@ -145,6 +145,7 @@
     <string name="content_catchup_jump_programme_start_at">Empezó a las <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_epg_match_prompt">Elige el canal de la guía para “<xliff:g id="channel">%1$s</xliff:g>”.</string>
     <string name="content_epg_match_prompt_current">Elige el canal de la guía para “<xliff:g id="channel">%1$s</xliff:g>”. Actual: <xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">Asociación actual:</string>
     <string name="content_search_guide_channels">Buscar canales de la guía…</string>
     <string name="content_no_epg_data">Todavía no hay datos de EPG; añade una fuente de EPG en Ajustes.</string>
     <string name="content_no_guide_channels">Ningún canal de la guía coincide con “<xliff:g id="query">%1$s</xliff:g>”.</string>

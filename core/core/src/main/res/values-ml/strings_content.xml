@@ -136,6 +136,7 @@
     <string name="content_catchup_jump_programme_start_at"><xliff:g id="time">%1$s</xliff:g>-ന് ആരംഭിച്ചു</string>
     <string name="content_epg_match_prompt">“<xliff:g id="channel">%1$s</xliff:g>” എന്നതിനായി പരിപാടികളുടെ ഗൈഡിലെ ചാനൽ തിരഞ്ഞെടുക്കുക.</string>
     <string name="content_epg_match_prompt_current">“<xliff:g id="channel">%1$s</xliff:g>” എന്നതിനായി പരിപാടികളുടെ ഗൈഡിലെ ചാനൽ തിരഞ്ഞെടുക്കുക. നിലവിലുള്ളത്: <xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">നിലവിലെ പൊരുത്തം:</string>
     <string name="content_search_guide_channels">ഗൈഡ് ചാനലുകൾ തിരയുക…</string>
     <string name="content_no_epg_data">EPG ഡാറ്റ ഇതുവരെ ലഭ്യമല്ല — ക്രമീകരണങ്ങളിൽ ഒരു EPG ഉറവിടം ചേർക്കുക.</string>
     <string name="content_no_guide_channels">“<xliff:g id="query">%1$s</xliff:g>” എന്നതിനോട് പൊരുത്തപ്പെടുന്ന പരിപാടികളുടെ ഗൈഡിലെ ചാനലുകളൊന്നുമില്ല.</string>

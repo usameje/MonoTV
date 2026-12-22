@@ -157,6 +157,7 @@
     <string name="content_catchup_jump_programme_start_at">Почалося о <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_epg_match_prompt">Виберіть канал програми передач для «<xliff:g id="channel">%1$s</xliff:g>».</string>
     <string name="content_epg_match_prompt_current">Виберіть канал програми передач для «<xliff:g id="channel">%1$s</xliff:g>». Зараз: <xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">Поточна відповідність:</string>
     <string name="content_search_guide_channels">Пошук каналів програми передач…</string>
     <string name="content_no_epg_data">Даних EPG ще немає — додайте джерело EPG у «Налаштуваннях».</string>
     <string name="content_no_guide_channels">Жоден канал програми передач не відповідає «<xliff:g id="query">%1$s</xliff:g>».</string>

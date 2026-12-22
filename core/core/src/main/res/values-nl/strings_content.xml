@@ -136,6 +136,7 @@
     <string name="content_catchup_jump_programme_start_at">Begonnen om <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_epg_match_prompt">Kies de gidszender voor “<xliff:g id="channel">%1$s</xliff:g>”.</string>
     <string name="content_epg_match_prompt_current">Kies de gidszender voor “<xliff:g id="channel">%1$s</xliff:g>”. Huidig: <xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">Huidige koppeling:</string>
     <string name="content_search_guide_channels">Gidszenders zoeken…</string>
     <string name="content_no_epg_data">Nog geen EPG-gegevens — voeg een EPG-bron toe in Instellingen.</string>
     <string name="content_no_guide_channels">Geen gidszenders komen overeen met “<xliff:g id="query">%1$s</xliff:g>”.</string>

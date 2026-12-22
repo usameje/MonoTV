@@ -154,6 +154,7 @@
     <string name="content_catchup_jump_programme_start_at">Začalo v <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_epg_match_prompt">Vyberte kanál EPG pro „<xliff:g id="channel">%1$s</xliff:g>“.</string>
     <string name="content_epg_match_prompt_current">Vyberte kanál EPG pro „<xliff:g id="channel">%1$s</xliff:g>“. Aktuální: <xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">Aktuální spárování:</string>
     <string name="content_search_guide_channels">Hledat kanály EPG…</string>
     <string name="content_no_epg_data">Zatím nejsou k dispozici žádná data EPG — přidejte zdroj EPG v Nastavení.</string>
     <string name="content_no_guide_channels">Žádné kanály EPG neodpovídají „<xliff:g id="query">%1$s</xliff:g>“.</string>

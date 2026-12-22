@@ -114,6 +114,7 @@
     <string name="content_catchup_jump_programme_start_at">Hasiera-ordua: <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_epg_match_prompt">Aukeratu <xliff:g id="channel">%1$s</xliff:g> kanalaren gida-kanala.</string>
     <string name="content_epg_match_prompt_current">Aukeratu <xliff:g id="channel">%1$s</xliff:g> kanalaren gida-kanala. Unekoa: <xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">Uneko parekatzea:</string>
     <string name="content_search_guide_channels">Bilatu gida-kanalak…</string>
     <string name="content_no_epg_data">Oraindik ez dago EPG daturik — gehitu EPG iturburu bat Ezarpenak atalean.</string>
     <string name="content_no_guide_channels">Ez dago <xliff:g id="query">%1$s</xliff:g> bilaketarekin bat datorren gida-kanalik.</string>

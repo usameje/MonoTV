@@ -245,6 +245,8 @@
     <string name="content_epg_match_prompt">Pick the guide channel for \u201c<xliff:g id="channel">%1$s</xliff:g>\u201d.</string>
     <!-- Translators: Prompt in the EPG match dialog showing the current match. "match" is the current guide channel name. -->
     <string name="content_epg_match_prompt_current">Pick the guide channel for \u201c<xliff:g id="channel">%1$s</xliff:g>\u201d. Current: <xliff:g id="match">%2$s</xliff:g></string>
+    <!-- Translators: Label in the EPG match dialog; the name of the guide channel matched now follows on the same line. -->
+    <string name="content_epg_match_current_label">Current match:</string>
     <!-- Translators: Search hint text in the EPG channel matcher. -->
     <string name="content_search_guide_channels">Search guide channels\u2026</string>
     <!-- Translators: Empty-state message when no EPG source is configured. Directs to Settings. -->

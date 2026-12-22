@@ -60,6 +60,7 @@ import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.format.rememberBestDateFormatter
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.shared.epg.formatTimeRange
+import tv.own.owntv.ui.shared.components.MonoMatchSummary
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -248,15 +249,9 @@ internal fun MonoEpgMatchDialog(
         if (results!!.isNotEmpty()) runCatching { firstFocus.requestFocus() }
         else runCatching { searchFocus.requestFocus() }
     }
-    val prompt = if (currentMatch != null) {
-        stringResource(R.string.content_epg_match_prompt_current, channelName, currentMatch)
-    } else {
-        stringResource(R.string.content_epg_match_prompt, channelName)
-    }
     MonoPopupDialog(
         onDismiss = onDismiss,
         title = stringResource(R.string.content_match_epg),
-        body = prompt,
         width = 560.dp,
         scroll = false,
         buttons = {
@@ -266,6 +261,11 @@ internal fun MonoEpgMatchDialog(
             PillButton(stringResource(R.string.content_close), onClick = onDismiss, primary = true)
         },
     ) {
+        MonoMatchSummary(
+            explanation = stringResource(R.string.content_epg_match_prompt, channelName),
+            label = stringResource(R.string.content_epg_match_current_label),
+            value = currentMatch,
+        )
         MonoInlineSearchField(
             query = query,
             onQueryChange = { query = it },
