@@ -37,6 +37,8 @@ fun LandscapeCard(
     poster: Any? = null,
     /** 0 to 1, for partly watched items in Continue watching. */
     progress: Float? = null,
+    /** Season and episode number, for a card that stands for an episode: its code is on the picture. */
+    episodeCode: Pair<Int, Int>? = null,
     onLongClick: (() -> Unit)? = null,
 ) {
     val colors = MonoThemeTokens.colors
@@ -75,6 +77,7 @@ fun LandscapeCard(
             if (progress != null) {
                 PictureProgressBar(progress)
             }
+            episodeCode?.let { (season, episode) -> EpisodeCodeBadge(season, episode) }
         }
     }
 }

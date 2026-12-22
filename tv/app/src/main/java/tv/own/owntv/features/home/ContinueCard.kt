@@ -32,6 +32,10 @@ internal data class ContinueCard(
 ) {
     val isEpisode: Boolean get() = showId != null
 
+    /** Season and number of the episode that [playId] names, for the card's badge; null for a film. */
+    val episodeCode: Pair<Int, Int>?
+        get() = if (isEpisode && season != null && episode != null) season to episode else null
+
     /** 0 to 1 while there is a resume point; a next episode has none. */
     val progress: Float?
         get() = if (positionMs > 0L && durationMs > 0L) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else null

@@ -246,6 +246,7 @@ private fun <T : Any> ContinueWatchingCard(context: HubRowContext<T>, item: T) {
     val cards = context.cards
     val tmdbBackdrop = cards.art(item)?.backdropUrl
     val picture = chooseCardPicture(tmdbBackdrop, cards.providerBackdrop(item), cards.poster(item))
+    val card = context.ui.continueCards[cards.id(item)]
     var focused by remember { mutableStateOf(false) }
     MonoArtworkRequest(cards, item, needed = tmdbBackdrop == null)
     if (focused) KeepHeroCurrent(context, item)
@@ -254,7 +255,8 @@ private fun <T : Any> ContinueWatchingCard(context: HubRowContext<T>, item: T) {
             title = cards.title(item),
             image = (picture as? CardPicture.Wide)?.url,
             poster = cards.poster(item),
-            progress = context.ui.continueCards[cards.id(item)]?.progress,
+            progress = card?.progress,
+            episodeCode = card?.episodeCode,
             onClick = { context.actions.onContinue(item) },
             onLongClick = { context.actions.onLongPressItem(item) },
             modifier = Modifier.hubCardFocus(context, item) { focused = it },

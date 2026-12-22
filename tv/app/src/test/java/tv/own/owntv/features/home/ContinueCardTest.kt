@@ -37,6 +37,13 @@ class ContinueCardTest {
         assertEquals(showCard.season to showCard.episode, played.episode.seasonNumber to played.episode.episodeNumber)
     }
 
+    @Test fun theBadge_namesTheEpisodeThatPlays_andAFilmHasNone() {
+        val played = outcome(showCard, Playlist(shows = listOf(show), episodes = listOf(s1e2))) as ContinueOutcome.PlayEpisode
+        assertEquals(played.episode.seasonNumber to played.episode.episodeNumber, showCard.episodeCode)
+        assertNull(filmCard.episodeCode)
+        assertNull(filmCard.copy(season = 1, episode = 2).episodeCode)
+    }
+
     @Test fun aLockedCategory_playsNothing_evenWhenTheEpisodeIsGone() {
         assertEquals(ContinueOutcome.Locked, outcome(filmCard, Playlist(films = listOf(film), locked = setOf(50))))
         assertEquals(ContinueOutcome.Locked, outcome(showCard, Playlist(shows = listOf(show), episodes = listOf(s1e2), locked = setOf(60))))

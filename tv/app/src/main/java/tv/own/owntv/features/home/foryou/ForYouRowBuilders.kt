@@ -78,6 +78,7 @@ internal fun ContinueWatchingRow(
                 ?: panelMeta[metaKey]?.posterUrl?.takeIf { it.isNotBlank() }
                 ?: item.posterUrl?.takeIf { it.isNotBlank() },
             progress = card.progress,
+            episodeCode = card.episodeCode,
             onClick = { actions.resume(card) },
             onLongClick = { actions.hold(card, title) },
             modifier = Modifier.onFocusChanged {
