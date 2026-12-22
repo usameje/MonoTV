@@ -427,7 +427,7 @@ private fun buildMovieReadingDetails(
     plot: String?,
 ): MediaDetailsUi {
     val sep = stringResource(R.string.content_metadata_separator)
-    val displayRating = positiveRatingOrNull(rating) ?: positiveRatingOrNull(meta?.rating) ?: positiveRatingOrNull(movie.rating)
+    val displayRating = positiveRatingOrNull(rating)
     val runtime = movie.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) }
     val metaLine = listOfNotNull(
         year,

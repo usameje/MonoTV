@@ -26,7 +26,13 @@ internal class MonoItemMove(val names: List<String>, val activeIndex: Int)
 internal class MonoTmdbName(val title: String, val year: Int?, val hasOverride: Boolean)
 
 /** What decides the words of one title's header: the metadata mode and language, and the show's season count. */
-internal class MonoHeaderTexts(val mode: MetadataMode, val language: String, val storedSeasons: Int?)
+internal class MonoHeaderTexts(
+    val mode: MetadataMode,
+    val language: String,
+    val storedSeasons: Int?,
+    /** The title's IMDb score, known only when it has no stored rating ([MonoVodModel.imdbRatings]). */
+    val localImdbRating: Double?,
+)
 
 /** How one title shows on a card, whichever the type. */
 internal class MonoCardTraits<T>(
@@ -113,6 +119,8 @@ internal interface MonoVodModel<T : Any> {
     fun posterlessVisible(items: List<T>)
     /** TMDB details asked for on demand, by local id. */
     val facts: StateFlow<Map<Long, MetadataCacheEntity>>
+    /** IMDb scores of titles without a stored rating, by local id; there before their [facts]. */
+    val imdbRatings: StateFlow<Map<Long, Double>>
     fun requestFacts(item: T)
 
     /** The seasons the playlist has of each show ([StoredSeasonCounts]); empty for films. */

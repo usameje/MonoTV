@@ -17,7 +17,7 @@ import androidx.compose.ui.layout.layout
 import tv.own.owntv.ui.components.onDpadLeft
 import tv.own.owntv.features.categorylock.focusListAfterSheet
 import tv.own.owntv.features.live.LiveCategories
-import tv.own.owntv.features.details.resolveRatingForDisplay
+import tv.own.owntv.features.details.displayRating
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.live.hasFixedOrder
 import tv.own.owntv.features.live.edgeScrollSpec
@@ -481,7 +481,7 @@ private fun MoviesGrid(
     val selectedMovieMetaForTitle = selectedMovieMeta?.takeIf { it.movieId == selectedMovie?.id }
     val selectedMeta = selectedMovieMetaForTitle?.cache
     val titleInfo = selectedMovie?.takeUnless { selectedItem?.sealed == true || movies.itemCount == 0 }?.let {
-        movieTitleInfo(it, selectedMeta, metadataMode.tmdbWins, selectedMovieMetaForTitle?.localImdbRating)
+        movieTitleInfo(it, selectedMeta, metadataMode, selectedMovieMetaForTitle?.localImdbRating)
     }
     val (categoryEntries, groupsHeading) = vodCategoryEntries(railItems, railCounts, playlistMarks, series = false)
     val headerLabel = if (selectedItem?.key is LiveKey.Folder || selectedItem?.key is LiveKey.Custom) ProviderTags.parse(selectedLabel).name else selectedLabel
@@ -1214,9 +1214,10 @@ private fun jsonList(json: String?): List<String> {
 internal fun movieTitleInfo(
     movie: MovieEntity,
     meta: tv.own.owntv.core.database.entity.MetadataCacheEntity?,
-    tmdbWins: Boolean,
+    mode: tv.own.owntv.core.metadata.MetadataMode,
     localImdbRating: Double? = null,
 ): VodTitleInfo {
+    val tmdbWins = mode.tmdbWins
     val providerPlot = movie.plot?.takeIf { it.isNotBlank() }
     val providerPoster = movie.posterUrl?.takeIf { it.isNotBlank() }
     val tmdbPoster = tv.own.owntv.core.metadata.MetadataImages.poster(meta?.posterPath)
@@ -1234,7 +1235,7 @@ internal fun movieTitleInfo(
         year = if (tmdbWins) meta?.year ?: movie.year else movie.year ?: meta?.year,
         genres = jsonList(meta?.genresJson),
         runtimeSecs = movie.durationSecs?.takeIf { it > 0 },
-        rating = validVodRating(resolveRatingForDisplay(localImdbRating, movie.rating, meta?.rating, tmdbWins).first),
+        rating = validVodRating(movie.displayRating(localImdbRating, meta?.rating, mode).first),
         tags = cinematicQualityBadges(movie.qualityRank, movie.advertisedCapabilities),
         plot = if (tmdbWins) meta?.overview ?: providerPlot else providerPlot ?: meta?.overview,
         cast = tv.own.owntv.core.metadata.MetadataCast.parse(meta?.castJson),

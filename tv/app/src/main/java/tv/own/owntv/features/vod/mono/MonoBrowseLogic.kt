@@ -7,8 +7,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import tv.own.owntv.core.live.LiveKey
-import tv.own.owntv.core.metadata.EffectiveRatingSource
+import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
+import tv.own.owntv.features.details.titleRating
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.HeroLines
 import tv.own.owntv.ui.shared.components.RatingSource
@@ -84,16 +85,8 @@ internal fun seeAllSort(rowKey: String?): SortMode? = when (rowKey) {
  * A card's score and where it came from: the effective rating under the source stored with it,
  * else the provider's own.
  */
-internal fun monoCardRating(effectiveRatingX10: Int?, storedSource: String, rawRating: Double?): Pair<Double?, RatingSource> {
-    val effective = monoValidRating(effectiveRatingX10, null)
-        ?: return monoValidRating(null, rawRating) to RatingSource.PROVIDER
-    val source = when (storedSource) {
-        EffectiveRatingSource.IMDB.name -> RatingSource.IMDB
-        EffectiveRatingSource.TMDB.name -> RatingSource.TMDB
-        else -> RatingSource.PROVIDER
-    }
-    return effective to source
-}
+internal fun monoCardRating(effectiveRatingX10: Int?, storedSource: String, rawRating: Double?): Pair<Double?, RatingSource> =
+    titleRating(effectiveRatingX10, storedSource, localImdbRating = null, rawRating, tmdbRating = null, MetadataMode.PROVIDER)
 
 /** Where focus goes back to after Details or the player, by where the title was opened from. */
 internal fun detailsRestore(rowKey: String, inGrid: Boolean, id: Long, cardKey: Any, gridIndex: Int): MonoVodRestore = when {

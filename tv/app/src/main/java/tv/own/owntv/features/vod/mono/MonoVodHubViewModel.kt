@@ -92,11 +92,43 @@ internal class MonoVodHubViewModel(
 
     private val previewGate = Semaphore(MonoBrowseMetrics.PreviewConcurrency)
 
-    val movieFacts = MonoVodFacts<MovieEntity>(viewModelScope, { it.id }, { metadata.storedDetails(it) }, metadata::browseDetails) { id, row ->
+    private val _movieImdbRatings = MutableStateFlow<Map<Long, Double>>(emptyMap())
+    val movieImdbRatings: StateFlow<Map<Long, Double>> = _movieImdbRatings.asStateFlow()
+
+    val movieFacts = MonoVodFacts<MovieEntity>(
+        viewModelScope, { it.id },
+        stored = { metadata.storedDetails(it).also { _ -> noteImdb(it) } },
+        fetch = { metadata.browseDetails(it).also { _ -> noteImdb(it) } },
+    ) { id, row ->
         row.toCachedArtwork()?.let { art -> _movieArtwork.update { it + (id to art) } }
     }
-    val seriesFacts = MonoVodFacts<SeriesEntity>(viewModelScope, { it.id }, { metadata.storedDetails(it) }, metadata::browseDetails) { id, row ->
+    private val _seriesImdbRatings = MutableStateFlow<Map<Long, Double>>(emptyMap())
+    val seriesImdbRatings: StateFlow<Map<Long, Double>> = _seriesImdbRatings.asStateFlow()
+
+    val seriesFacts = MonoVodFacts<SeriesEntity>(
+        viewModelScope, { it.id },
+        stored = { metadata.storedDetails(it).also { _ -> noteImdb(it) } },
+        fetch = { metadata.browseDetails(it).also { _ -> noteImdb(it) } },
+    ) { id, row ->
         row.toCachedArtwork()?.let { art -> _seriesArtwork.update { it + (id to art) } }
+    }
+
+    /** The IMDb score of a title without a stored rating, before its facts show: the hero never names TMDB's first. */
+    private suspend fun noteImdb(movie: MovieEntity) {
+        if (movie.effectiveRatingX10 != null) return
+        val localKey = MetadataRepository.movieLocalKey(movie)
+        val streamId = movie.remoteId?.takeIf(String::isNotBlank) ?: localKey
+        val found = metadata.localImdbRatings(movie.sourceId, MediaType.MOVIE.name, listOf(streamId), mapOf(localKey to streamId))[streamId] ?: return
+        _movieImdbRatings.update { (if (it.size > 400) emptyMap() else it) + (movie.id to found) }
+    }
+
+    /** The IMDb score of a title without a stored rating, before its facts show: the hero never names TMDB's first. */
+    private suspend fun noteImdb(series: SeriesEntity) {
+        if (series.effectiveRatingX10 != null) return
+        val localKey = MetadataRepository.seriesLocalKey(series)
+        val streamId = series.remoteId?.takeIf(String::isNotBlank) ?: localKey
+        val found = metadata.localImdbRatings(series.sourceId, MediaType.SERIES.name, listOf(streamId), mapOf(localKey to streamId))[streamId] ?: return
+        _seriesImdbRatings.update { (if (it.size > 400) emptyMap() else it) + (series.id to found) }
     }
 
     private val holdHintSeen = settings.browseHoldHintSeen.stateIn(viewModelScope, SharingStarted.Eagerly, true)
@@ -289,6 +321,7 @@ internal class MonoVodHubViewModel(
                 _movieSlides.value = emptyList()
                 _movieTrailerKeys.value = emptyMap()
                 movieFacts.clear()
+                _movieImdbRatings.value = emptyMap()
                 loadMovieHighlights(scope)
                 loadMovieSlides(scope)
             }
@@ -301,6 +334,7 @@ internal class MonoVodHubViewModel(
                 _seriesSlides.value = emptyList()
                 _seriesTrailerKeys.value = emptyMap()
                 seriesFacts.clear()
+                _seriesImdbRatings.value = emptyMap()
                 loadSeriesHighlights(scope)
                 loadSeriesSlides(scope)
             }

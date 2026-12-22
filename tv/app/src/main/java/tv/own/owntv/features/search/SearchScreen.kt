@@ -133,7 +133,7 @@ private fun rememberSearchScreenState(vm: SearchViewModel, liveVm: LiveViewModel
         query = query, intent = intent, recent = recent, kinds = kinds, results = results,
         uiData = SearchResultUiData(
             shown, nowProgrammes, nowPlaying, cachedMoviePosters, cachedSeriesPosters,
-            resolvedVodMeta, localImdbRatings, metadataMode.tmdbWins, System.currentTimeMillis(),
+            resolvedVodMeta, localImdbRatings, metadataMode, System.currentTimeMillis(),
         ),
         searching = searching, showingResults = showingResults,
         singleKind = showingResults && kinds.size == 1,

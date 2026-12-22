@@ -568,7 +568,7 @@ private fun resolveSeriesFields(
     val tmdbPoster = MetadataImages.poster(meta?.posterPath)
     val provPoster = series.posterUrl?.takeIf { it.isNotBlank() }
     val year = (if (tmdbWins) meta?.year else null) ?: effectiveReleaseYear(series.year, series.releaseDate, series.parsedYear) ?: meta?.year
-    val (rating, source) = resolveRatingForDisplay(localImdbRating, series.rating, meta?.rating, mode)
+    val (rating, source) = series.displayRating(localImdbRating, meta?.rating, mode)
     val tmdbPlot = meta?.overview?.takeIf { it.isNotBlank() }
     val provPlot = series.plot?.takeIf { it.isNotBlank() }
     return ResolvedSeriesHeader(

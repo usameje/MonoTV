@@ -295,7 +295,9 @@ private fun <T : Any> headerTexts(model: MonoVodModel<T>, item: T): MonoHeaderTe
     val mode by model.metadataMode.collectAsStateWithLifecycle()
     val counts = model.seasonCounts.collectAsStateWithLifecycle()
     val seasons by remember(counts, model.id(item)) { derivedStateOf { counts.value[model.id(item)] } }
-    return MonoHeaderTexts(mode, currentMetadataLanguage(), seasons)
+    val ratings = model.imdbRatings.collectAsStateWithLifecycle()
+    val imdb by remember(ratings, model.id(item)) { derivedStateOf { ratings.value[model.id(item)] } }
+    return MonoHeaderTexts(mode, currentMetadataLanguage(), seasons, imdb)
 }
 
 @Composable

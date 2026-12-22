@@ -29,6 +29,7 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.ContentRow
@@ -74,9 +75,11 @@ internal data class SearchResultUiData(
     val cachedSeriesPosters: Map<Long, String>,
     val resolvedVodMeta: Map<String, MetadataCacheEntity>,
     val localImdbRatings: Map<String, Double>,
-    val tmdbWins: Boolean,
+    val mode: MetadataMode,
     val nowMs: Long,
-)
+) {
+    val tmdbWins: Boolean get() = mode.tmdbWins
+}
 
 internal data class SearchResultActions(
     val onSelectChannel: (key: String, ChannelEntity) -> Unit,
@@ -225,7 +228,7 @@ private fun LazyListScope.emitSeriesGrid(
             cachedPoster = data.cachedSeriesPosters[item.id],
             meta = data.resolvedVodMeta[key],
             localImdbRating = data.localImdbRatings["s${item.id}"],
-            tmdbWins = data.tmdbWins,
+            mode = data.mode,
             onFocused = { actions.onFocusResult(key, item) },
             onClick = { actions.onSelectSeries(key, item) },
             modifier = Modifier
@@ -255,7 +258,7 @@ private fun LazyListScope.emitMoviesGrid(
             cachedPoster = data.cachedMoviePosters[item.id],
             meta = data.resolvedVodMeta[key],
             localImdbRating = data.localImdbRatings["m${item.id}"],
-            tmdbWins = data.tmdbWins,
+            mode = data.mode,
             onFocused = { actions.onFocusResult(key, item) },
             onClick = { actions.onSelectMovie(key, item) },
             modifier = Modifier
@@ -380,7 +383,7 @@ private fun LazyListScope.emitSeriesRow(
                 cachedPoster = data.cachedSeriesPosters[show.id],
                 meta = data.resolvedVodMeta[key],
                 localImdbRating = data.localImdbRatings["s${show.id}"],
-                tmdbWins = data.tmdbWins,
+                mode = data.mode,
                 onFocused = { actions.onFocusResult(key, show) },
                 onClick = { actions.onSelectSeries(key, show) },
                 modifier = Modifier
@@ -423,7 +426,7 @@ private fun LazyListScope.emitMoviesRow(
                 cachedPoster = data.cachedMoviePosters[movie.id],
                 meta = data.resolvedVodMeta[key],
                 localImdbRating = data.localImdbRatings["m${movie.id}"],
-                tmdbWins = data.tmdbWins,
+                mode = data.mode,
                 onFocused = { actions.onFocusResult(key, movie) },
                 onClick = { actions.onSelectMovie(key, movie) },
                 modifier = Modifier

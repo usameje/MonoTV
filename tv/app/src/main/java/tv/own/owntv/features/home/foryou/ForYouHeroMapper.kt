@@ -19,7 +19,9 @@ import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.features.home.TrendingExtras
 import tv.own.owntv.features.home.timeLeftText
-import tv.own.owntv.features.details.resolveRatingForDisplay
+import tv.own.owntv.core.metadata.MetadataMode
+import tv.own.owntv.features.details.displayRating
+import tv.own.owntv.features.details.titleRating
 import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.features.vod.mono.monoHeroGenresIndex
 import tv.own.owntv.ui.components.mono.HeroContent
@@ -39,14 +41,7 @@ internal fun forYouDisplayTitle(
     tmdbWins = true,
 )
 
-internal fun resolveForYouRating(
-    localImdbRating: Double?,
-    tmdbRating: Double?,
-    providerRating: Double?,
-    tmdbWins: Boolean,
-): Pair<Double?, RatingSource> {
-    return resolveRatingForDisplay(localImdbRating, providerRating, tmdbRating, tmdbWins)
-}
+private val PanelMetadata?.metadataMode: MetadataMode get() = this?.mode ?: MetadataMode.TMDB_ONLY
 
 @Composable
 internal fun slideHeroContent(
@@ -92,16 +87,11 @@ internal fun trendingHeroContent(
         is TrendingHomeItem.Series -> item.series.canonicalTitle to item.series.name
     }
     val genres = panel?.genres?.takeIf { it.isNotEmpty() } ?: extras?.genres.orEmpty()
-    val providerRating = when (item) {
-        is TrendingHomeItem.Movie -> item.movie.rating
-        is TrendingHomeItem.Series -> item.series.rating
+    val tmdbRating = panel?.rating ?: snap.rating
+    val (rating, ratingSource) = when (item) {
+        is TrendingHomeItem.Movie -> item.movie.displayRating(panel?.localImdbRating, tmdbRating, panel.metadataMode)
+        is TrendingHomeItem.Series -> item.series.displayRating(panel?.localImdbRating, tmdbRating, panel.metadataMode)
     }
-    val (rating, ratingSource) = resolveForYouRating(
-        panel?.localImdbRating,
-        panel?.rating ?: snap.rating,
-        providerRating,
-        panel?.tmdbWins ?: true,
-    )
     return HeroContent(
         title = forYouDisplayTitle(panel?.title ?: snap.localizedTitle, canonical, rawName),
         backdrop = panel?.heroBackdropUrl
@@ -147,7 +137,7 @@ internal fun movieHeroContent(
     }
     val year = panel?.year ?: effectiveReleaseYear(movie.year, movie.releaseDate, movie.parsedYear)
     val duration = (panel?.durationSecs ?: movie.durationSecs)?.takeIf { it > 0 }?.let { vodRuntime(it) }
-    val (rating, ratingSource) = resolveForYouRating(panel?.localImdbRating, panel?.rating, movie.rating, panel?.tmdbWins ?: true)
+    val (rating, ratingSource) = movie.displayRating(panel?.localImdbRating, panel?.rating, panel.metadataMode)
     return HeroContent(
         title = forYouDisplayTitle(panel?.title, movie.canonicalTitle, movie.name),
         backdrop = backdrop,
@@ -177,7 +167,7 @@ internal fun seriesHeroContent(
     val cached = cachedArtwork[key]
     val panel = panelMeta[key]
     val year = panel?.year ?: effectiveReleaseYear(series.year, series.releaseDate, series.parsedYear)
-    val (rating, ratingSource) = resolveForYouRating(panel?.localImdbRating, panel?.rating, series.rating, panel?.tmdbWins ?: true)
+    val (rating, ratingSource) = series.displayRating(panel?.localImdbRating, panel?.rating, panel.metadataMode)
     return HeroContent(
         title = forYouDisplayTitle(panel?.title, series.canonicalTitle, series.name),
         backdrop = panel?.backdropUrl ?: cached?.backdropUrl ?: series.backdropUrl,
@@ -210,12 +200,9 @@ internal fun continueHeroContent(
         ((item.durationMs - item.positionMs) + 59_999L) / 60_000L
     } else 0L
     val timeLeft = if (remainingMin > 0L) timeLeftText(remainingMin) else null
-    val (rating, ratingSource) = resolveForYouRating(
-        panel?.localImdbRating,
-        panel?.rating,
-        panel?.providerRating,
-        panel?.tmdbWins ?: true,
-    )
+    // The card knows no rating of its own: nothing until the title is read, so no score is shown and then swapped.
+    val (rating, ratingSource) = if (panel?.metadataResolved != true) null to RatingSource.PROVIDER
+    else titleRating(panel.storedRatingX10, panel.storedRatingSource, panel.localImdbRating, panel.providerRating, panel.rating, panel.mode)
     val rawTitle = when (item.kind) {
         LauncherContinuationKind.EPISODE -> item.containerTitle?.takeIf { it.isNotBlank() } ?: item.title
         else -> item.title

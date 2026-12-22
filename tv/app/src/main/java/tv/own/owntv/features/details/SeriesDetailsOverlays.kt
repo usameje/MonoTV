@@ -346,7 +346,7 @@ private fun EpisodeDeleteSubtitlesOverlay(
 @Composable
 private fun buildSeriesReadingDetails(resolved: ResolvedSeriesHeader, series: SeriesEntity, meta: MetadataCacheEntity?): MediaDetailsUi {
     val sep = stringResource(R.string.content_metadata_separator)
-    val rating = positiveRatingOrNull(resolved.rating) ?: positiveRatingOrNull(meta?.rating) ?: positiveRatingOrNull(series.rating)
+    val rating = positiveRatingOrNull(resolved.rating)
     val metaLine = listOfNotNull(resolved.year, rating?.let { stringResource(R.string.content_rating, it).westernDigits() }).joinToString(sep)
     return MediaDetailsUi(
         title = resolved.displayTitle, backdropUrl = resolved.backdropUrl,

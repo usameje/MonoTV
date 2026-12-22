@@ -95,10 +95,3 @@ internal fun MonoVodHeroInfo.toHeroContent(): HeroContent = HeroContent(
     id = id,
     holdRoom = true,
 )
-
-/** Validates a rating strictly within `(0.0, 10.0]` from either `effectiveRatingX10` or raw rating. */
-internal fun monoValidRating(effectiveRatingX10: Int?, rawRating: Double?): Double? {
-    val eff = effectiveRatingX10?.takeIf { it in 1..100 }?.div(10.0)
-    if (eff != null) return eff
-    return rawRating?.takeIf { it > 0.0 && it <= 10.0 }
-}

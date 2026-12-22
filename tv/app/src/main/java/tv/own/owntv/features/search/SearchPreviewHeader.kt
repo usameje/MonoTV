@@ -57,6 +57,7 @@ import tv.own.owntv.ui.shared.search.searchResultKey
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.shared.components.MonoProgressBar
+import tv.own.owntv.features.details.displayRating
 import tv.own.owntv.features.live.LocalChannelNames
 
 private val PREVIEW_HEIGHT = 176.dp
@@ -126,7 +127,7 @@ private fun seriesPreviewModel(
         ?: data.cachedSeriesPosters[series.id]
         ?: series.posterUrl?.takeIf { it.isNotBlank() }
     val year = (meta?.year ?: series.parsedYear ?: series.year)?.takeIf { it > 0 }?.toString()?.westernDigits()
-    val (rating, source) = resolveVodRating(data.localImdbRatings["s${series.id}"], meta?.rating, series.rating, data.tmdbWins)
+    val (rating, source) = series.displayRating(data.localImdbRatings["s${series.id}"], meta?.rating, data.mode)
     val genre = remember(meta?.genresJson) { parseJsonStringList(meta?.genresJson).firstOrNull() }
     val details = listOfNotNull(stringResource(R.string.search_series), genre)
     val synopsis = pickOverview(series.plot, meta?.overview, currentMetadataLanguage(), data.tmdbWins)
@@ -169,7 +170,7 @@ private fun moviePreviewModel(
         ?: data.cachedMoviePosters[movie.id]
         ?: movie.posterUrl?.takeIf { it.isNotBlank() }
     val year = (meta?.year ?: movie.parsedYear ?: movie.year)?.takeIf { it > 0 }?.toString()?.westernDigits()
-    val (rating, source) = resolveVodRating(data.localImdbRatings["m${movie.id}"], meta?.rating, movie.rating, data.tmdbWins)
+    val (rating, source) = movie.displayRating(data.localImdbRatings["m${movie.id}"], meta?.rating, data.mode)
     val runtime = movie.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) }
     val genre = remember(meta?.genresJson) { parseJsonStringList(meta?.genresJson).firstOrNull() }
     val details = listOfNotNull(genre, runtime).ifEmpty { listOf(stringResource(R.string.search_movie)) }

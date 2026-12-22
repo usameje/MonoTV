@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tv.own.owntv.features.details.titleRating
 import tv.own.owntv.ui.shared.components.RatingSource
 
 class ForYouMetadataResolutionTest {
@@ -69,7 +70,7 @@ class ForYouMetadataResolutionTest {
         assertEquals(8.4, updated.localImdbRating!!, 0.0)
         assertEquals(
             RatingSource.IMDB,
-            resolveForYouRating(updated.localImdbRating, updated.rating, null, true).second,
+            titleRating(null, "NONE", updated.localImdbRating, null, updated.rating, updated.mode).second,
         )
     }
 

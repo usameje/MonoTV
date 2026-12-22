@@ -69,4 +69,14 @@ class EffectiveRatingTest {
             resolveEffectiveRating(null, 10.0, null, MetadataMode.PROVIDER),
         )
     }
+
+    @Test
+    fun storedRatingWins_andOnlyWithoutOneTheRuleDecides() {
+        for (mode in MetadataMode.entries) for (imdb in listOf(null, 8.6)) for (tmdb in listOf(null, 7.4)) for (provider in listOf(null, 9.1)) {
+            val rule = resolveEffectiveRating(imdb, provider, tmdb, mode)
+            assertEquals(rule, displayedRating(rule.ratingX10, rule.source.name, imdb, provider, tmdb, mode))
+            assertEquals(rule, displayedRating(null, "NONE", imdb, provider, tmdb, mode))
+            assertEquals(EffectiveRating(61, EffectiveRatingSource.TMDB), displayedRating(61, "TMDB", imdb, provider, tmdb, mode))
+        }
+    }
 }

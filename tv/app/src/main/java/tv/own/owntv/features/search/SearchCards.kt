@@ -27,9 +27,10 @@ import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.metadata.MetadataImages
+import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.core.parser.XtEpgEntry
-import tv.own.owntv.features.details.resolveRatingForDisplay
+import tv.own.owntv.features.details.displayRating
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.ChannelCard
@@ -99,16 +100,16 @@ internal fun SearchMovieCard(
     cachedPoster: String?,
     meta: MetadataCacheEntity?,
     localImdbRating: Double?,
-    tmdbWins: Boolean,
+    mode: MetadataMode,
     onFocused: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val cleanedProvider = TitleNormalizer.cleanTitle(movie.canonicalTitle, movie.name)
-    val title = cleanSearchVodTitle(meta?.title, cleanedProvider, movie.name, tmdbWins)
+    val title = cleanSearchVodTitle(meta?.title, cleanedProvider, movie.name, mode.tmdbWins)
     val poster = meta?.posterPath?.let { MetadataImages.poster(it) } ?: cachedPoster ?: movie.posterUrl
     val year = (meta?.year ?: movie.parsedYear ?: movie.year)?.takeIf { it > 0 }?.toString()?.westernDigits()
-    val (rating, source) = resolveVodRating(localImdbRating = localImdbRating, tmdbScore = meta?.rating, providerScore = movie.rating, tmdbWins = tmdbWins)
+    val (rating, source) = movie.displayRating(localImdbRating, meta?.rating, mode)
 
     PosterCard(
         title = title,
@@ -130,16 +131,16 @@ internal fun SearchSeriesCard(
     cachedPoster: String?,
     meta: MetadataCacheEntity?,
     localImdbRating: Double?,
-    tmdbWins: Boolean,
+    mode: MetadataMode,
     onFocused: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val cleanedProvider = TitleNormalizer.cleanTitle(series.canonicalTitle, series.name)
-    val title = cleanSearchVodTitle(meta?.title, cleanedProvider, series.name, tmdbWins)
+    val title = cleanSearchVodTitle(meta?.title, cleanedProvider, series.name, mode.tmdbWins)
     val poster = meta?.posterPath?.let { MetadataImages.poster(it) } ?: cachedPoster ?: series.posterUrl
     val year = (meta?.year ?: series.parsedYear ?: series.year)?.takeIf { it > 0 }?.toString()?.westernDigits()
-    val (rating, source) = resolveVodRating(localImdbRating = localImdbRating, tmdbScore = meta?.rating, providerScore = series.rating, tmdbWins = tmdbWins)
+    val (rating, source) = series.displayRating(localImdbRating, meta?.rating, mode)
 
     PosterCard(
         title = title,
@@ -240,13 +241,4 @@ private fun ProgrammeChannelHeader(logoUrl: String?, channelName: String, focuse
             overflow = TextOverflow.Ellipsis,
         )
     }
-}
-
-internal fun resolveVodRating(
-    localImdbRating: Double?,
-    tmdbScore: Double?,
-    providerScore: Double?,
-    tmdbWins: Boolean,
-): Pair<Double?, RatingSource> {
-    return resolveRatingForDisplay(localImdbRating, providerScore, tmdbScore, tmdbWins)
 }
