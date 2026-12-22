@@ -54,6 +54,8 @@ fun MonoSidePanelHost(
      * goes back to the top and the focus to [topFocus].
      */
     topFocus: FocusRequester? = null,
+    /** Replaces the title line ([MonoSidePanel]). */
+    header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scrollState = rememberScrollState()
@@ -83,6 +85,7 @@ fun MonoSidePanelHost(
             scrimModifier = Modifier.longPressMenuGuard(),
             modifier = (if (passKeys != null) Modifier.onPreviewKeyEvent(passKeys) else Modifier).trapAllFocusExit(),
             enterSpec = ownTvTween(MonoSidePanelDefaults.SlideMs),
+            header = header,
             content = content,
         )
     }

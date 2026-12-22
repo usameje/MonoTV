@@ -34,6 +34,11 @@
     <string name="content_favourite_added_named">Tillagd som favorit: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">Borttagen från favoriter: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">Markera som sedd</string>
+    <string name="content_mark_watched_up_to">Markera som sedd hit</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one">Markera <xliff:g id="count">%1$d</xliff:g> avsnitt som sett?</item>
+        <item quantity="other">Markera <xliff:g id="count">%1$d</xliff:g> avsnitt som sedda?</item>
+    </plurals>
     <string name="content_mark_unwatched">Markera som osedd</string>
     <string name="content_move">Flytta</string>
     <string name="content_category_restore_playlist">Återställ standard</string>

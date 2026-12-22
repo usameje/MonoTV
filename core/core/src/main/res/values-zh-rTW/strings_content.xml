@@ -31,6 +31,10 @@
     <string name="content_favourite_added_named">已加入我的最愛：<xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">已從我的最愛中移除：<xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">標示為已觀看</string>
+    <string name="content_mark_watched_up_to">標示到此處為已觀看</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="other">將 <xliff:g id="count">%1$d</xliff:g> 集標示為已觀看？</item>
+    </plurals>
     <string name="content_mark_unwatched">標示為未觀看</string>
     <string name="content_move">移動</string>
     <string name="content_category_restore_playlist">還原為播放清單預設值</string>

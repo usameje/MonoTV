@@ -34,6 +34,11 @@
     <string name="content_favourite_added_named">Hozzáadva a kedvencekhez: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">Eltávolítva a kedvencekből: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">Megjelölés megtekintettként</string>
+    <string name="content_mark_watched_up_to">Megjelölés megtekintettként eddig</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one">Megjelölsz <xliff:g id="count">%1$d</xliff:g> epizódot megtekintettként?</item>
+        <item quantity="other">Megjelölsz <xliff:g id="count">%1$d</xliff:g> epizódot megtekintettként?</item>
+    </plurals>
     <string name="content_mark_unwatched">Megjelölés meg nem tekintettként</string>
     <string name="content_move">Áthelyezés</string>
     <string name="content_category_restore_playlist">Alapértelmezés visszaállítása</string>

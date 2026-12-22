@@ -103,7 +103,7 @@ internal fun MonoSeriesDetailsScreen(
 
 /**
  * Where focus goes by itself: Play when the page opens; the episode just played after the player closes; the
- * season's next-up episode when the focused one left the strip (hidden as watched).
+ * episode after the focused one when that left the strip (hidden as watched).
  */
 @Composable
 private fun SeriesFocusEffects(
@@ -143,9 +143,15 @@ private fun SeriesFocusEffects(
     }
     DetailsOverlayReturn(page)
     LaunchedEffect(episodes.strip, page.overlay) {
-        val lost = strip.focused?.takeIf { id -> episodes.strip.none { it.id == id } }
-        if (lost == null || !page.collapsed || page.overlay != DetailsOverlay.NONE) return@LaunchedEffect
-        if (episodes.strip.isEmpty()) runCatching { strip.sort.requestFocus() } else strip.toNextUp(episodes)
+        val shown = episodes.strip.map { it.id }
+        val lost = strip.focused?.takeIf { it !in shown }
+        if (lost != null && (!page.collapsed || page.overlay != DetailsOverlay.NONE)) return@LaunchedEffect
+        if (lost != null) {
+            strip.pending = episodeAfterLost(strip.shown, lost, shown)
+            strip.last = strip.pending
+            if (strip.pending == null) runCatching { strip.sort.requestFocus() }
+        }
+        strip.shown = shown
     }
 }
 
@@ -186,14 +192,7 @@ private fun SeriesDetailsLayers(
         onMore = { page.open(DetailsOverlay.MORE, focus.more) },
     )
     val rowActions = SeriesRowActions(
-        strip = SeriesStripActions(
-            onPlay = { play(it, episodes.resumeAt(it)) },
-            onHold = { page.open(DetailsOverlay.EPISODE, strip.card) },
-            onFocused = vm::onEpisodeFocused,
-            onUp = { runCatching { (if (episodes.manySeasons) strip.season else strip.sort).requestFocus() } },
-            // Retry leaves the screen while the episodes load: focus waits on Sort, then goes to the strip.
-            onRetry = { runCatching { strip.sort.requestFocus() }; vm.openSeries(series); strip.returning = true },
-        ),
+        strip = stripActions(series, vm, episodes, page, strip, play),
         onSeasons = { page.open(DetailsOverlay.SEASONS, strip.season) },
         onSort = { page.open(DetailsOverlay.SORT, strip.sort) },
         onOpenRelated = onOpenRelated,
@@ -209,9 +208,28 @@ private fun SeriesDetailsLayers(
             val info = related?.focusContent(ui.metadataMode, relatedFresh[related.series.id], storedSeasons[related.series.id])
             SeriesDetailsRows(series, ui, episodes, page, strip, rowActions, info, it)
         },
-        more = { seriesMoreContent(ui) },
+        more = {
+            val episode = episodes.all.firstOrNull { it.id == strip.focused }.takeIf { page.overlay == DetailsOverlay.EPISODE_DETAILS }
+            if (episode != null) episodeMoreContent(series, ui, episodes, episode) else seriesMoreContent(ui)
+        },
     )
 }
+
+private fun stripActions(
+    series: SeriesEntity,
+    vm: SeriesViewModel,
+    episodes: SeriesEpisodesUi,
+    page: DetailsPageState,
+    strip: SeriesStripState,
+    play: (EpisodeEntity, Long) -> Unit,
+) = SeriesStripActions(
+    onPlay = { play(it, episodes.resumeAt(it)) },
+    onHold = { page.open(DetailsOverlay.EPISODE, strip.card) },
+    onFocused = vm::onEpisodeFocused,
+    onUp = { runCatching { (if (episodes.manySeasons) strip.season else strip.sort).requestFocus() } },
+    // Retry leaves the screen while the episodes load: focus waits on Sort, then goes to the strip.
+    onRetry = { runCatching { strip.sort.requestFocus() }; vm.openSeries(series); strip.returning = true },
+)
 
 /** What the shared hero draws for the show: Play names the episode, "Play S1 E1" or "Resume S2 E4 · time left". */
 @Composable

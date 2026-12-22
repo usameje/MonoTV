@@ -24,7 +24,7 @@ import tv.own.owntv.ui.theme.ownTvTween
 /** Which overlay of a Details page is open; at most one at a time. The second line is the series page's. */
 internal enum class DetailsOverlay {
     NONE, OPTIONS, MORE, TRAILER, TMDB_NAME, DELETE_SUBS,
-    SEASONS, SORT, EPISODE, EPISODE_DETAILS,
+    SEASONS, SORT, EPISODE, EPISODE_DETAILS, WATCHED_UP_TO,
 }
 
 /** Fade time of the hero / rows swap, the backdrop and the "More" overlay. */
@@ -92,7 +92,7 @@ internal fun DetailsOverlayReturn(page: DetailsPageState) {
 
 /**
  * The backdrop, the full [hero] and the [rows] layer, swapped by fades over the one picture, and the "More"
- * overlay on top. [focusedBackdrop] is the focused Related title's. Each layer must use the modifier it is given.
+ * overlay on top, for the title or (series) for one episode. [focusedBackdrop] is the focused Related title's. Each layer must use the modifier it is given.
  */
 @Composable
 internal fun DetailsLayers(
@@ -104,7 +104,7 @@ internal fun DetailsLayers(
     rows: (@Composable (Modifier) -> Unit)?,
     more: @Composable () -> DetailsMoreContent,
 ) {
-    val moreOpen = page.overlay == DetailsOverlay.MORE
+    val moreOpen = page.overlay == DetailsOverlay.MORE || page.overlay == DetailsOverlay.EPISODE_DETAILS
     val spec = ownTvTween<Float>(DETAILS_FADE_MS)
     val heroAlpha by animateFloatAsState(if (moreOpen || page.collapsed) 0f else 1f, spec)
     val rowsAlpha by animateFloatAsState(if (page.collapsed && !moreOpen) 1f else 0f, spec)

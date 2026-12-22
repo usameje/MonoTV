@@ -1,5 +1,6 @@
 package tv.own.owntv.features.search
 
+import androidx.compose.ui.text.input.KeyboardType
 import android.content.ActivityNotFoundException
 import android.speech.RecognizerIntent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -123,6 +124,8 @@ internal fun MonoSearchField(
     uiIsRtl: Boolean,
     modifier: Modifier = Modifier,
     onSubmit: (() -> Unit)? = null,
+    icon: OwnTVIcon = OwnTVIcon.SEARCH,
+    keyboardType: KeyboardType = KeyboardType.Unspecified,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
@@ -163,10 +166,10 @@ internal fun MonoSearchField(
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OwnTVIcon(OwnTVIcon.SEARCH, secondaryColor, Modifier.size(ICON_SIZE))
+        OwnTVIcon(icon, secondaryColor, Modifier.size(ICON_SIZE))
         SearchBasicInput(
             query, onQueryChange, placeholder, contentColor, secondaryColor, editing,
-            finishEdit, { editing = false }, textFieldFocus, bringIntoView, Modifier.weight(1f), onSubmit,
+            finishEdit, { editing = false }, textFieldFocus, bringIntoView, Modifier.weight(1f), onSubmit, keyboardType,
         )
     }
 }
@@ -230,6 +233,7 @@ private fun SearchBasicInput(
     bringIntoView: BringIntoViewRequester,
     modifier: Modifier = Modifier,
     onSubmit: (() -> Unit)? = null,
+    keyboardType: KeyboardType = KeyboardType.Unspecified,
 ) {
     val colors = MonoThemeTokens.colors
     val textStyle = MonoThemeTokens.typography.body.copy(
@@ -266,7 +270,7 @@ private fun SearchBasicInput(
             textStyle = textStyle,
             singleLine = true,
             cursorBrush = SolidColor(colors.accent),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { onFinishEdit(); onSubmit?.invoke() }),
         )
     }

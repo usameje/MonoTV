@@ -36,6 +36,14 @@ class SeriesEpisodeRulesTest {
         assertNull(seasonNextUp(emptyList(), null, emptySet()))
     }
 
+    @Test fun focusAfterAnEpisodeIsHidden_goesToTheNextOne_elseThePrevious() {
+        assertEquals(3L, episodeAfterLost(listOf(1, 2, 3, 4), lost = 2, now = listOf(1, 3, 4)))
+        // "Mark watched up to here" hides several at once.
+        assertEquals(4L, episodeAfterLost(listOf(1, 2, 3, 4), lost = 2, now = listOf(4)))
+        assertEquals(3L, episodeAfterLost(listOf(1, 2, 3, 4), lost = 4, now = listOf(1, 2, 3)))
+        assertNull(episodeAfterLost(listOf(1), lost = 1, now = emptyList()))
+    }
+
     /**
      * The compact header, the season row and the whole strip must be on screen together. 1080p TV: 540 dp at
      * scale 1, and the new interface draws at 0.9 × the UI zoom.

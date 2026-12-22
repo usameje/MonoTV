@@ -96,6 +96,8 @@ fun MonoSidePanel(
     scrollable: Boolean = true,
     scrollState: ScrollState = rememberScrollState(),
     enterSpec: AnimationSpec<Float> = tween(MonoSidePanelDefaults.SlideMs),
+    /** Replaces the title line, for a panel about one thing with a picture (an episode). */
+    header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = MonoThemeTokens.colors
@@ -119,7 +121,7 @@ fun MonoSidePanel(
                 .padding(spacing.md)
                 .focusGroup(),
         ) {
-            MonoSidePanelHeader(title, count, titleMaxLines)
+            if (header != null) header() else MonoSidePanelHeader(title, count, titleMaxLines)
             if (scrollable) {
                 Column(Modifier.weight(1f, fill = false).verticalScroll(scrollState), content = content)
             } else {

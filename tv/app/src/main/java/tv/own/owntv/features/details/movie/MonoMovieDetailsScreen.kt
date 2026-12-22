@@ -20,8 +20,6 @@ import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.jellyfin.isJellyfinCatalogItem
-import tv.own.owntv.features.details.MovieDeleteSubtitlesOverlay
-import tv.own.owntv.features.details.MovieTmdbOverrideDialog
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.mono.MonoTrailerScreen
@@ -44,6 +42,9 @@ import tv.own.owntv.features.details.shared.DetailsOverlayReturn
 import tv.own.owntv.features.details.shared.DetailsPageState
 import tv.own.owntv.features.details.shared.onLayerFocus
 import tv.own.owntv.features.details.shared.resumeLabel
+import tv.own.owntv.features.details.shared.TmdbNamePanel
+import tv.own.owntv.features.details.shared.TmdbName
+import tv.own.owntv.features.details.shared.DeleteSubtitlesPanel
 
 /**
  * The movie Details page (`docs/design/prime-ux-spec.md`, "Movie & Series Details"): the page's backdrop (a
@@ -199,6 +200,9 @@ private fun MovieDetailsOverlayHost(
     onSubtitlesChanged: (List<tv.own.owntv.core.database.dao.LinkedSubtitle>) -> Unit,
 ) {
     val close = { onSwitch(DetailsOverlay.NONE) }
+    // Back from the subtitles' panel returns to the row that opened it.
+    var fromSubtitles by remember { mutableStateOf(false) }
+    LaunchedEffect(overlay) { if (overlay == DetailsOverlay.NONE) fromSubtitles = false }
     when (overlay) {
         DetailsOverlay.OPTIONS -> MovieOptionsPanel(
             movie, ui, vm, toast,
@@ -208,12 +212,26 @@ private fun MovieDetailsOverlayHost(
                 onDeleteSubtitles = { onSwitch(DetailsOverlay.DELETE_SUBS) },
                 onDismiss = close,
             ),
+            focusSubtitles = fromSubtitles,
         )
-        DetailsOverlay.TMDB_NAME -> MovieTmdbOverrideDialog(movie, vm, toast, onDismiss = close)
-        DetailsOverlay.DELETE_SUBS -> MovieDeleteSubtitlesOverlay(
-            movie = movie, displayTitle = ui.title, subs = ui.subtitles, vm = vm,
-            onSubsChanged = onSubtitlesChanged,
-            onClosePopup = { closeMenu -> onSwitch(if (closeMenu) DetailsOverlay.NONE else DetailsOverlay.OPTIONS) },
+        DetailsOverlay.TMDB_NAME -> {
+            val researching = stringResource(R.string.content_researching_tmdb)
+            TmdbNamePanel(
+                load = { vm.movieTmdbNamePrefill(movie).let { TmdbName(it.title, it.year, it.hasOverride) } },
+                onSave = { title, year -> close(); vm.setMovieTmdbName(movie, title, year); toast.show(researching) },
+                onClear = { close(); vm.clearMovieTmdbName(movie); toast.show(researching) },
+                onDismiss = close,
+            )
+        }
+        DetailsOverlay.DELETE_SUBS -> DeleteSubtitlesPanel(
+            ui.subtitles,
+            onDelete = { deleted ->
+                vm.deleteSubtitle(deleted.cacheId)
+                val remaining = ui.subtitles.filterNot { it.cacheId == deleted.cacheId }
+                onSubtitlesChanged(remaining)
+                if (remaining.isEmpty()) close()
+            },
+            onBack = { fromSubtitles = true; onSwitch(DetailsOverlay.OPTIONS) },
         )
         // The keys it opened with: a background refresh of old keys must not restart a playing trailer.
         DetailsOverlay.TRAILER -> remember { ui.trailerKey }?.let { key ->

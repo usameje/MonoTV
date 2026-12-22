@@ -66,3 +66,41 @@ internal fun nextSeasonOpener(episodes: List<EpisodeEntity>, finished: EpisodeEn
  * next; a position under it would make Continue watching drop the show.
  */
 internal const val MIN_SAVED_EPISODE_MS = 10_000L
+
+/** One episode to set as watched, [at] the time its row gets. */
+internal data class WatchedMark(val episodeId: Long, val at: Long)
+
+/** Rows of "Mark watched up to here" written in one transaction. */
+internal const val WATCHED_BATCH = 100
+
+/**
+ * [target] and every episode before it, across seasons, in watching order. The Specials come after the last
+ * season, so they are never "earlier" than a regular episode; for a Special only the Specials before it count,
+ * not the whole show.
+ */
+internal fun episodesUpTo(episodes: List<EpisodeEntity>, target: EpisodeEntity): List<EpisodeEntity> = episodes
+    .filter {
+        if (target.seasonNumber == 0) it.seasonNumber == 0 && it.episodeNumber <= target.episodeNumber
+        else it.seasonNumber != 0 && EpisodeOrder.episodes.compare(it, target) <= 0
+    }
+    .sortedWith(EpisodeOrder.episodes)
+
+/**
+ * What "Mark watched up to here" writes: the episodes up to [target] not in [completed]. Their times rise in
+ * watching order and end [now] at [target], so the episode after it is the next one; a target already watched
+ * is written again for that. When the show's latest row ([lastWatched], at [lastWatchedAt]) is a later episode,
+ * the user is further on: the times then end before it, and it keeps its place.
+ */
+internal fun watchedUpTo(
+    episodes: List<EpisodeEntity>,
+    target: EpisodeEntity,
+    completed: Set<Long>,
+    lastWatched: EpisodeEntity?,
+    lastWatchedAt: Long,
+    now: Long,
+): List<WatchedMark> {
+    val furtherOn = lastWatched != null && EpisodeOrder.episodes.compare(lastWatched, target) > 0
+    val marked = episodesUpTo(episodes, target).filter { it.id !in completed || (it.id == target.id && !furtherOn) }
+    val end = if (furtherOn) lastWatchedAt - 1 else now
+    return marked.mapIndexed { i, episode -> WatchedMark(episode.id, end - (marked.lastIndex - i)) }
+}

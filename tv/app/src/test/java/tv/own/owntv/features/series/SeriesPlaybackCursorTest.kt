@@ -52,4 +52,35 @@ class SeriesPlaybackCursorTest {
         assertNull(nextUpEpisode(show, ep(0, 1).id, lastFinished = true))
         assertNull(nextUpEpisode(emptyList(), null, false))
     }
+
+    private val now = 1_000_000L
+
+    private fun mark(target: EpisodeEntity, completed: Set<EpisodeEntity> = emptySet(), last: EpisodeEntity? = null, lastAt: Long = 0L) =
+        watchedUpTo(show, target, completed.map { it.id }.toSet(), last, lastAt, now)
+
+    @Test fun watchedUpToHere_coversEarlierSeasons_notTheSpecials_andEndsNow() {
+        val marks = mark(ep(3, 1))
+        assertEquals(listOf(ep(1, 1), ep(1, 2), ep(3, 1)).map { it.id }, marks.map { it.episodeId })
+        // Rising times ending at the target: the episode after it is the next one.
+        assertEquals(listOf(now - 2, now - 1, now), marks.map { it.at })
+        assertEquals(ep(3, 2), nextUpEpisode(show, marks.maxBy { it.at }.episodeId, lastFinished = true))
+    }
+
+    @Test fun watchedUpToHere_skipsWhatIsWatched_butStillEndsAtTheTarget() {
+        assertEquals(listOf(ep(1, 2).id, ep(3, 1).id), mark(ep(3, 1), completed = setOf(ep(1, 1))).map { it.episodeId })
+        val targetWatched = mark(ep(3, 1), completed = setOf(ep(3, 1)), last = ep(3, 1), lastAt = 10L)
+        assertEquals(ep(3, 1).id, targetWatched.last().episodeId)
+        assertEquals(now, targetWatched.last().at)
+    }
+
+    @Test fun watchedUpToHere_keepsThePlaceOfAUserFurtherOn() {
+        val marks = mark(ep(1, 2), completed = setOf(ep(1, 2)), last = ep(3, 1), lastAt = 500L)
+        assertEquals(listOf(WatchedMark(ep(1, 1).id, 499L)), marks)
+    }
+
+    @Test fun watchedUpToASpecial_isTheSpecialsBeforeIt_notTheWholeShow() {
+        val withSpecials = show + ep(0, 2) + ep(0, 3)
+        assertEquals(listOf(ep(0, 1), ep(0, 2)), episodesUpTo(withSpecials, ep(0, 2)))
+        assertEquals(listOf(ep(1, 1)), episodesUpTo(withSpecials, ep(1, 1)))
+    }
 }

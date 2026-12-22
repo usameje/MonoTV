@@ -46,6 +46,15 @@
     <string name="content_favourite_added_named">أُضيف إلى المفضّلة: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">أُزيل من المفضّلة: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">وضع علامة «تمت المشاهدة»</string>
+    <string name="content_mark_watched_up_to">وضع علامة «تمت المشاهدة» حتى هنا</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="zero">لا حلقات لوضع علامة «تمت المشاهدة» عليها</item>
+        <item quantity="one">وضع علامة «تمت المشاهدة» على حلقة واحدة؟</item>
+        <item quantity="two">وضع علامة «تمت المشاهدة» على حلقتين؟</item>
+        <item quantity="few">وضع علامة «تمت المشاهدة» على <xliff:g id="count">%1$d</xliff:g> حلقات؟</item>
+        <item quantity="many">وضع علامة «تمت المشاهدة» على <xliff:g id="count">%1$d</xliff:g> حلقة؟</item>
+        <item quantity="other">وضع علامة «تمت المشاهدة» على <xliff:g id="count">%1$d</xliff:g> حلقة؟</item>
+    </plurals>
     <string name="content_mark_unwatched">وضع علامة «لم تتم المشاهدة»</string>
     <string name="content_move">نقل</string>
     <string name="content_category_restore_playlist">استعادة الوضع الافتراضي</string>

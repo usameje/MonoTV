@@ -46,6 +46,13 @@
     <string name="content_favourite_added_named">Додано в обране: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">Прибрано з обраного: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">Позначити як переглянуте</string>
+    <string name="content_mark_watched_up_to">Позначити переглянутим до цього місця</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one">Позначити <xliff:g id="count">%1$d</xliff:g> епізод як переглянутий?</item>
+        <item quantity="few">Позначити <xliff:g id="count">%1$d</xliff:g> епізоди як переглянуті?</item>
+        <item quantity="many">Позначити <xliff:g id="count">%1$d</xliff:g> епізодів як переглянуті?</item>
+        <item quantity="other">Позначити <xliff:g id="count">%1$d</xliff:g> епізоду як переглянуті?</item>
+    </plurals>
     <string name="content_mark_unwatched">Позначити як непереглянуте</string>
     <string name="content_move">Перемістити</string>
     <string name="content_category_restore_playlist">Повернути стандарт плейлиста</string>

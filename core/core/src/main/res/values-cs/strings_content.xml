@@ -40,6 +40,13 @@
     <string name="content_favourite_added_named">Přidáno k oblíbeným: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">Odebráno z oblíbených: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">Označit jako zhlédnuté</string>
+    <string name="content_mark_watched_up_to">Označit jako zhlédnuté až sem</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one">Označit <xliff:g id="count">%1$d</xliff:g> díl jako zhlédnutý?</item>
+        <item quantity="few">Označit <xliff:g id="count">%1$d</xliff:g> díly jako zhlédnuté?</item>
+        <item quantity="many">Označit <xliff:g id="count">%1$d</xliff:g> dílu jako zhlédnuté?</item>
+        <item quantity="other">Označit <xliff:g id="count">%1$d</xliff:g> dílů jako zhlédnuté?</item>
+    </plurals>
     <string name="content_mark_unwatched">Označit jako nezhlédnuté</string>
     <string name="content_move">Přesunout</string>
     <string name="content_category_restore_playlist">Obnovit výchozí stav</string>

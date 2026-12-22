@@ -60,6 +60,13 @@
     <string name="content_favourite_removed_named">Removed from Favorites: <xliff:g id="title">%1$s</xliff:g></string>
     <!-- Translators: Context-menu option to mark a movie/episode as watched. -->
     <string name="content_mark_watched">Mark as watched</string>
+    <!-- Translators: Item in an episode's long-press menu: marks this episode and every earlier one, in all seasons, as watched. -->
+    <string name="content_mark_watched_up_to">Mark watched up to here</string>
+    <!-- Translators: Question before "Mark watched up to here" is done; "count" is how many episodes it changes. -->
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one">Mark <xliff:g id="count">%1$d</xliff:g> episode as watched?</item>
+        <item quantity="other">Mark <xliff:g id="count">%1$d</xliff:g> episodes as watched?</item>
+    </plurals>
     <!-- Translators: Context-menu option to mark a movie/episode as unwatched. -->
     <string name="content_mark_unwatched">Mark as unwatched</string>
     <!-- Translators: Context-menu option to reorder an item in a custom list. -->

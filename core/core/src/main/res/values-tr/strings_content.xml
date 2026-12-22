@@ -34,6 +34,11 @@
     <string name="content_favourite_added_named">Favorilere eklendi: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">Favorilerden kaldırıldı: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">İzlendi olarak işaretle</string>
+    <string name="content_mark_watched_up_to">Buraya kadar izlendi olarak işaretle</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> bölüm izlendi olarak işaretlensin mi?</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> bölüm izlendi olarak işaretlensin mi?</item>
+    </plurals>
     <string name="content_mark_unwatched">İzlenmedi olarak işaretle</string>
     <string name="content_move">Taşı</string>
     <string name="content_category_restore_playlist">Varsayılana geri yükle</string>

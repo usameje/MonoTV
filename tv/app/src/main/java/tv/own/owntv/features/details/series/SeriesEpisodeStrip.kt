@@ -79,6 +79,9 @@ internal class SeriesStripState(val list: LazyListState) {
     /** The episode to take focus: the strip scrolls to it once and it asks for focus when placed. */
     var pending by mutableStateOf<Long?>(null)
 
+    /** The strip's episodes as last seen, to find the neighbour of one that leaves it. */
+    var shown: List<Long> = emptyList()
+
     /** Back from the player: the episode just played takes focus once the episodes are here. */
     var returning by mutableStateOf(false)
 

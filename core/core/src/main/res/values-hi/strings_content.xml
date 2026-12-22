@@ -34,6 +34,11 @@
     <string name="content_favourite_added_named">पसंदीदा में जोड़ा गया: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">पसंदीदा से हटाया गया: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">देखा हुआ चिह्नित करें</string>
+    <string name="content_mark_watched_up_to">यहाँ तक देखा हुआ चिह्नित करें</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> एपिसोड को देखा हुआ चिह्नित करें?</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> एपिसोड को देखा हुआ चिह्नित करें?</item>
+    </plurals>
     <string name="content_mark_unwatched">न देखा हुआ चिह्नित करें</string>
     <string name="content_move">स्थान बदलें</string>
     <string name="content_category_restore_playlist">डिफ़ॉल्ट पर वापस लाएँ</string>

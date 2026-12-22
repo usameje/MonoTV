@@ -2,7 +2,6 @@ package tv.own.owntv.features.details.series
 
 import tv.own.owntv.ui.shared.components.EpisodeTitleLine
 import tv.own.owntv.features.vod.mono.seasonCountLabel
-import tv.own.owntv.ui.shared.details.pickOverview
 import tv.own.owntv.features.vod.mono.currentMetadataLanguage
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -19,9 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
@@ -31,10 +28,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
-import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
@@ -42,7 +37,6 @@ import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.features.details.SimilarSeriesItem
-import tv.own.owntv.features.details.cleanEpisodeTitle
 import tv.own.owntv.features.details.rememberEpisodeAirDate
 import tv.own.owntv.features.details.shared.COMPACT_OVERVIEW_LINES
 import tv.own.owntv.features.details.shared.COMPACT_TITLE_SLOT
@@ -117,11 +111,7 @@ internal fun SeriesDetailsRows(
         modifier,
         header = {
             val episode = episodes.strip.firstOrNull { it.id == strip.focused } ?: episodes.seasonNext
-            when {
-                related != null -> DetailsCompactHeader(related)
-                onEpisodes && episode != null -> EpisodeHeader(series, ui, episodes, episode)
-                else -> DetailsCompactHeader(ui.focusContent())
-            }
+            RowsHeader(series, ui, episodes, related, episode.takeIf { onEpisodes })
         },
     ) { row ->
         when (row) {
@@ -150,6 +140,14 @@ internal fun SeriesDetailsRows(
             }
         }
     }
+}
+
+/** The compact header: the focused related show, else the [episode] the strip or season row stands for, else the show. */
+@Composable
+private fun RowsHeader(series: SeriesEntity, ui: SeriesDetailsUi, episodes: SeriesEpisodesUi, related: HeroContent?, episode: EpisodeEntity?) = when {
+    related != null -> DetailsCompactHeader(related)
+    episode != null -> EpisodeHeader(series, ui, episodes, episode)
+    else -> DetailsCompactHeader(ui.focusContent())
 }
 
 /**
@@ -210,12 +208,13 @@ private fun EpisodeHeader(series: SeriesEntity, ui: SeriesDetailsUi, episodes: S
     val spacing = MonoThemeTokens.spacing
     val type = MonoThemeTokens.typography
     val colors = MonoThemeTokens.colors
-    val meta = episodes.metaOf(episode)
-    val tmdbWins = ui.metadataMode.tmdbWins
     val dot = stringResource(R.string.content_epg_bits_separator)
-    val title = cleanEpisodeTitle(episode, series, meta, tmdbWins, stringResource(R.string.player_episode_number, episode.episodeNumber))
-    val overview = pickOverview(episode.plot, meta?.overview, currentMetadataLanguage(), tmdbWins)
-    val facts = listOfNotNull(episodes.lengthSecs(episode)?.let { vodRuntime(it) }, rememberEpisodeAirDate(episode, meta))
+    val title = episodeTitle(series, ui, episodes, episode)
+    val overview = episodeOverview(ui, episodes, episode)
+    val facts = listOfNotNull(
+        episodes.lengthSecs(episode)?.let { vodRuntime(it) },
+        rememberEpisodeAirDate(episode, episodes.metaOf(episode)),
+    )
     DetailsCompactHeader { logoMaxWidth: Dp, modifier: Modifier ->
         Column(modifier) {
             DetailsTitleSlot(ui.title, ui.logoUrl, logoMaxWidth, Modifier.fillMaxWidth(), COMPACT_TITLE_SLOT)

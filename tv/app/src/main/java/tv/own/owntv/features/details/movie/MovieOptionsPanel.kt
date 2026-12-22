@@ -43,6 +43,8 @@ internal fun MovieOptionsPanel(
     vm: MovieViewModel,
     toast: InAppToastState,
     callbacks: MovieOptionsCallbacks,
+    /** Focus starts on "Delete subtitles": back from the panel it opened. */
+    focusSubtitles: Boolean = false,
 ) {
     val first = remember { FocusRequester() }
     val inHistory by produceState(false, movie.id) { value = vm.isInHistory(movie) }
@@ -50,11 +52,11 @@ internal fun MovieOptionsPanel(
     val dismiss = callbacks.onDismiss
     MonoSidePanelHost(title = ui.title, titleMaxLines = 2, onBack = dismiss, initialFocus = first) {
         if (ui.resumable) {
-            Item(R.string.common_start_over, OwnTVIcon.REFRESH, Modifier.focusRequester(first)) { callbacks.onStartOver() }
+            Item(R.string.common_start_over, OwnTVIcon.REFRESH, if (focusSubtitles) Modifier else Modifier.focusRequester(first)) { callbacks.onStartOver() }
         }
         Item(
             if (ui.completed) R.string.content_mark_unwatched else R.string.content_mark_watched, OwnTVIcon.CHECK,
-            if (ui.resumable) Modifier else Modifier.focusRequester(first),
+            if (ui.resumable || focusSubtitles) Modifier else Modifier.focusRequester(first),
         ) {
             if (ui.completed) vm.markMovieUnwatched(movie) else vm.markMovieWatched(movie)
             dismiss()
@@ -74,7 +76,7 @@ internal fun MovieOptionsPanel(
         }
         Item(R.string.content_check_theintrodb, OwnTVIcon.SKIP_NEXT) { dismiss(); TheIntroDbCheckRequests.movie(movie) }
         if (ui.subtitles.isNotEmpty()) {
-            Item(R.string.content_delete_subtitles, OwnTVIcon.SUBTITLE) { callbacks.onDeleteSubtitles() }
+            Item(R.string.content_delete_subtitles, OwnTVIcon.SUBTITLE, if (focusSubtitles) Modifier.focusRequester(first) else Modifier) { callbacks.onDeleteSubtitles() }
         }
     }
 }

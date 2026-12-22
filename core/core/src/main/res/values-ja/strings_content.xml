@@ -31,6 +31,10 @@
     <string name="content_favourite_added_named">お気に入りに追加しました: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">お気に入りから削除しました: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">視聴済みにする</string>
+    <string name="content_mark_watched_up_to">ここまで視聴済みにする</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 件のエピソードを視聴済みにしますか？</item>
+    </plurals>
     <string name="content_mark_unwatched">未視聴にする</string>
     <string name="content_move">移動</string>
     <string name="content_category_restore_playlist">プレイリストの初期状態に復元</string>

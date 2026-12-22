@@ -2,6 +2,7 @@
 
 package tv.own.owntv.features.series
 
+import tv.own.owntv.core.database.transaction
 import tv.own.owntv.features.vod.mono.effectiveSort
 import android.util.Log
 import androidx.lifecycle.ViewModel
@@ -129,6 +130,7 @@ class SeriesViewModel(
     /** Leaving during the end credits saves the episode as finished. */
     private val skip: tv.own.owntv.player.SkipSegmentController,
     private val detailsEnricher: tv.own.owntv.core.home.mono.MonoDetailsEnricher,
+    private val database: tv.own.owntv.core.database.OwnTVDatabase,
 ) : ViewModel() {
 
     /** The categories' search text, held here so it survives the player (see LiveViewModel). */
@@ -773,6 +775,26 @@ class SeriesViewModel(
             progressDao.save(
                 PlaybackProgressEntity(profileId = pid, mediaType = MediaType.EPISODE, itemId = episode.id, positionMs = 1L, durationMs = 1L),
             )
+        }
+    }
+
+    /** "Mark watched up to here": the same sentinel for every episode of [marks] (`watchedUpTo`), oldest first. */
+    internal fun markEpisodesWatched(marks: List<WatchedMark>) {
+        viewModelScope.launch {
+            val pid = currentProfileId() ?: return@launch
+            // Short transactions: one long one over hundreds of rows would hold the writer.
+            marks.chunked(WATCHED_BATCH).forEach { batch ->
+                database.transaction {
+                    batch.forEach { mark ->
+                        progressDao.save(
+                            PlaybackProgressEntity(
+                                profileId = pid, mediaType = MediaType.EPISODE, itemId = mark.episodeId,
+                                positionMs = 1L, durationMs = 1L, updatedAt = mark.at,
+                            ),
+                        )
+                    }
+                }
+            }
         }
     }
 

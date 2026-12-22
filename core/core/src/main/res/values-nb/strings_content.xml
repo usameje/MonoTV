@@ -34,6 +34,11 @@
     <string name="content_favourite_added_named">Lagt til i Favoritter: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">Fjernet fra Favoritter: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">Merk som sett</string>
+    <string name="content_mark_watched_up_to">Merk som sett hit</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one">Merke <xliff:g id="count">%1$d</xliff:g> episode som sett?</item>
+        <item quantity="other">Merke <xliff:g id="count">%1$d</xliff:g> episoder som sett?</item>
+    </plurals>
     <string name="content_mark_unwatched">Merk som usett</string>
     <string name="content_move">Flytt</string>
     <string name="content_category_restore_playlist">Gjenopprett standard</string>

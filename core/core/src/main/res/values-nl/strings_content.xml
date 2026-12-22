@@ -34,6 +34,11 @@
     <string name="content_favourite_added_named">Toegevoegd aan favorieten: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">Uit favorieten verwijderd: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">Markeren als bekeken</string>
+    <string name="content_mark_watched_up_to">Tot hier markeren als bekeken</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> aflevering markeren als bekeken?</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> afleveringen markeren als bekeken?</item>
+    </plurals>
     <string name="content_mark_unwatched">Markeren als niet bekeken</string>
     <string name="content_move">Verplaatsen</string>
     <string name="content_category_restore_playlist">Standaard herstellen</string>

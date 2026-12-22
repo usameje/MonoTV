@@ -173,7 +173,7 @@ val appModule = module {
             player = get(), downloadManager = get(), launcherIntegrationRepository = get(),
             contentOrderDao = get(), customCategoryDao = get(), seriesSortOrderDao = get(),
             metadata = get(), externalPlayerLauncher = get(), streamUrlResolver = get(),
-            subtitleController = get(), skip = get(), detailsEnricher = get(),
+            subtitleController = get(), skip = get(), detailsEnricher = get(), database = get(),
         )
     }
     viewModelOf(::SearchViewModel)

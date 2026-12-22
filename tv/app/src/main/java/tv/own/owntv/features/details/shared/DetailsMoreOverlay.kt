@@ -1,5 +1,6 @@
 package tv.own.owntv.features.details.shared
 
+import tv.own.owntv.ui.components.restoreAfterDialogClose
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -21,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -79,10 +79,8 @@ internal fun DetailsMoreOverlay(content: DetailsMoreContent, onClose: () -> Unit
     val startScroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     BackHandler { onClose() }
-    LaunchedEffect(Unit) {
-        withFrameNanos { }
-        runCatching { ok.requestFocus() }
-    }
+    // It may open from a side panel, whose window holds focus for a few frames more.
+    LaunchedEffect(Unit) { restoreAfterDialogClose(ok) }
     fun scroll(by: Float) = scope.launch {
         launch { endScroll.animateScrollBy(by) }
         startScroll.animateScrollBy(by)

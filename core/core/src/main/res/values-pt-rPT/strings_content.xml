@@ -37,6 +37,12 @@
     <string name="content_favourite_added_named">Adicionado aos favoritos: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_favourite_removed_named">Removido dos favoritos: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_mark_watched">Marcar como visto</string>
+    <string name="content_mark_watched_up_to">Marcar como visto até aqui</string>
+    <plurals name="content_mark_watched_confirm">
+        <item quantity="one">Marcar <xliff:g id="count">%1$d</xliff:g> episódio como visto?</item>
+        <item quantity="many">Marcar <xliff:g id="count">%1$d</xliff:g> de episódios como vistos?</item>
+        <item quantity="other">Marcar <xliff:g id="count">%1$d</xliff:g> episódios como vistos?</item>
+    </plurals>
     <string name="content_mark_unwatched">Marcar como não visto</string>
     <string name="content_move">Mover</string>
     <string name="content_category_restore_playlist">Repor predefinição da lista</string>

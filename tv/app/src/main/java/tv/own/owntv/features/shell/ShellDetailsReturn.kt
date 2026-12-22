@@ -1,5 +1,6 @@
 package tv.own.owntv.features.shell
 
+import tv.own.owntv.features.details.series.SeriesDownloadPanel
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -130,7 +131,7 @@ internal fun ShellDetailsHost(
             } else {
                 SeriesDetailsScreen(openedSeries, state.seriesVm, onFullscreen, onChildFocused, restore, onRestored, onClose, modifier)
             }
-            SeriesBulkDownloadConfirmHost(state.seriesVm)
+            if (monoSeries) SeriesDownloadPanel(state.seriesVm) else SeriesBulkDownloadConfirmHost(state.seriesVm)
         }
     }
 }
@@ -139,18 +140,23 @@ internal fun ShellDetailsHost(
 @Composable
 internal fun SeriesBulkDownloadConfirmHost(vm: SeriesViewModel) {
     vm.bulkDownloadAsk.collectAsStateWithLifecycle().value?.let { ask ->
-        val destination = koinInject<DownloadDestination>()
-                .locationLabel.collectAsStateWithLifecycle(initialValue = null).value?.let { label ->
-                    stringResource(R.string.download_to_title) + stringResource(R.string.content_epg_bits_separator) +
-                        label.ifBlank { stringResource(R.string.files_folder_unavailable) }
-                } ?: stringResource(R.string.content_download_episodes_confirm_message)
         ConfirmDialog(
             title = pluralStringResource(R.plurals.content_download_episodes_confirm, ask.episodes, ask.episodes),
-            // A season download names its season, so it is clear which one.
-            message = listOfNotNull(ask.season?.let { seasonLabel(it) }, destination).joinToString("\n"),
+            message = bulkDownloadMessage(ask),
             onConfirm = { vm.answerBulkDownload(true) },
             onDismiss = { vm.answerBulkDownload(false) },
             confirmLabel = R.string.content_download,
         )
     }
+}
+
+/** The season (so it is clear which one) and where the files go. */
+@Composable
+internal fun bulkDownloadMessage(ask: SeriesViewModel.BulkDownloadAsk): String {
+    val destination = koinInject<DownloadDestination>()
+            .locationLabel.collectAsStateWithLifecycle(initialValue = null).value?.let { label ->
+                stringResource(R.string.download_to_title) + stringResource(R.string.content_epg_bits_separator) +
+                    label.ifBlank { stringResource(R.string.files_folder_unavailable) }
+            } ?: stringResource(R.string.content_download_episodes_confirm_message)
+    return listOfNotNull(ask.season?.let { seasonLabel(it) }, destination).joinToString("\n")
 }
