@@ -2,7 +2,6 @@ package tv.own.owntv.player
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,10 +38,11 @@ import tv.own.owntv.features.live.mono.LivePreviewPolicy
 import tv.own.owntv.features.live.mono.PreviewNote
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.shared.components.FAILURE_MARK_SIZE
+import tv.own.owntv.ui.shared.components.MonoFailureMark
 import tv.own.owntv.ui.shared.components.MonoKeyHint
+import tv.own.owntv.ui.shared.components.MonoQuietChannelName
 import tv.own.owntv.ui.components.mono.PillButton
-import tv.own.owntv.ui.shared.components.MonoTechBadge
-import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.ownTvTween
@@ -100,7 +99,7 @@ internal fun LiveFailureMessage(
             FailedLogo(channel.logoUrl)
             channel.name?.let {
                 Spacer(Modifier.height(spacing.ml))
-                FailedName(it)
+                MonoQuietChannelName(it.name, it.quality)
             }
             Spacer(Modifier.height(spacing.xl))
             Line(stringResource(LiveFailurePolicy.headline(failure.note)), typography.title.copy(fontWeight = FontWeight.Normal), colors.onBackground)
@@ -119,47 +118,21 @@ internal fun LiveFailureMessage(
 
 private const val FADE_MS = 180
 private val LOGO_SIZE = 72.dp
-private val BADGE_SIZE = 24.dp
 
 /** The logo a little dimmed, with the warning on its lower end corner. */
 @Composable
 private fun FailedLogo(logoUrl: String?) {
     val colors = MonoThemeTokens.colors
     // Half the badge stands outside the logo, on both sides so the logo stays in the middle.
-    Box(Modifier.padding(horizontal = BADGE_SIZE / 2)) {
+    Box(Modifier.padding(horizontal = FAILURE_MARK_SIZE / 2)) {
         ChannelLogoTile(
             logoUrl = logoUrl,
             modifier = Modifier.size(LOGO_SIZE).graphicsLayer { alpha = 0.7f },
             fill = Color.Transparent,
             surface = colors.background,
         ) { OwnTVIcon(OwnTVIcon.LIVE_TV, colors.onSurfaceMuted, Modifier.size(48.dp)) }
-        Box(
-            Modifier
-                .align(Alignment.BottomEnd)
-                .offset(x = BADGE_SIZE / 3, y = BADGE_SIZE / 3)
-                .size(BADGE_SIZE)
-                .background(colors.background, CircleShape)
-                .border(1.5.dp, colors.error, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) { OwnTVIcon(OwnTVIcon.WARNING, colors.error, Modifier.size(13.dp)) }
+        MonoFailureMark(Modifier.align(Alignment.BottomEnd).offset(x = FAILURE_MARK_SIZE / 3, y = FAILURE_MARK_SIZE / 3))
     }
-}
-
-@Composable
-private fun FailedName(name: ChannelDisplayName) = Row(
-    horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    val muted = MonoThemeTokens.colors.onSurfaceMuted
-    MonoText(
-        text = name.name.westernDigits(),
-        modifier = Modifier.weight(1f, fill = false),
-        style = MonoThemeTokens.typography.meta,
-        color = muted,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
-    name.quality?.let { MonoTechBadge(it, ink = muted) }
 }
 
 @Composable

@@ -600,6 +600,7 @@ After the first TV test the owner changed the page: section 2 and the table in s
 - **Refresh:** opening the guide also looks whether a feed's stored guide has ended, and starts the usual refresh when the feed's own Auto refresh setting is due (`AutoRefresh.guideOpened`), once per feed and app start. `Off` and `At start` stay what they say.
 - **More room under the pills:** they begin at 35% instead of 47.5%. At 100% zoom: 2 whole rows of cards, 7 categories, 5 rows of the timetable. The grid scrolls by whole rows (`CardRowsScrollSpec`), where focus used to stand in the middle with a part of a row above and below it. The hero's description has 2 lines, fewer when room is short, and the preview's gradient follows (`LiveScrim`, held to 4.5:1 by a test).
 - **Hint bar:** the caps are quieter and smaller, on one baseline with their words; `MonoKeyHint` moved to ui-shared, where it is drawn and measured in Arabic and English. A cap in a right-to-left language now reads that way.
+- **Message for a channel that does not play:** a filled circle with a large exclamation mark instead of the small triangle; name and quality badge share one centre line. Both parts are in ui-shared (`MonoFailureParts`) and drawn there in Arabic and English.
 
 ### Measured on the Fire TV (2026-12-22)
 
