@@ -146,6 +146,8 @@ sealed interface PlaybackFailure {
     data object MpvStreamNeverStarted : PlaybackFailure
     /** The playlist marks the stream as Apple FairPlay protected, which no Android device can decrypt. */
     data object FairPlay : PlaybackFailure
+    /** The provider sent the file it sends in place of channels it does not have (see [SharedClips]). */
+    data object NotSent : PlaybackFailure
     /** Genuine unknown engine/provider text; intentionally not translated. */
     data class Raw(val message: String) : PlaybackFailure
 }
@@ -197,6 +199,7 @@ fun PlaybackFailure.describe(resolve: (Int, List<Any>) -> String): String {
         PlaybackFailure.AccountInUse -> str(R.string.player_error_account_in_use)
         PlaybackFailure.MpvStreamNeverStarted -> str(R.string.player_error_mpv_stream_never_started)
         PlaybackFailure.FairPlay -> str(R.string.player_error_fairplay)
+        PlaybackFailure.NotSent -> str(R.string.player_error_not_sent)
         is PlaybackFailure.Raw -> message
     }
 }

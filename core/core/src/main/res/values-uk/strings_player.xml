@@ -125,6 +125,7 @@
     <string name="player_error_mpv_open_decode">mpv не зміг відкрити або декодувати цей файл.</string>
     <string name="player_error_mpv_stream_never_started">Потік так і не запустився в mpv після кількох спроб.</string>
     <string name="player_error_fairplay">Цей потік захищений Apple FairPlay, який пристрої Android не можуть відтворити. Плейлист створений для пристроїв Apple.</string>
+    <string name="player_error_not_sent">Провайдер зараз не передає цей канал</string>
     <string name="player_error_surround">Цей аудіовихід не підтримує об\'ємний звук, тому увімкнено стерео.</string>
     <string name="player_error_hardware_fallback">Формат цього потоку не вдалося декодувати апаратно на цьому телевізорі, тому застосовано програмне декодування, а воно не витягує <xliff:g id="resolution">%1$s</xliff:g> без перевантаження телевізора. Інший контент 4K телевізор може відтворювати нормально, проблема саме у форматі цього потоку.</string>
     <string name="player_error_hardware_disabled">Апаратне декодування вимкнено, а програмне не справляється з відео <xliff:g id="resolution">%1$s</xliff:g>. Увімкніть його в Налаштування › Відеоплеєр.</string>

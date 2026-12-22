@@ -125,6 +125,7 @@
     <string name="player_error_mpv_open_decode">mpv نەتوانی\' ئەم فایلە بکاتەوە یان کۆدی بکاتەوە.</string>
     <string name="player_error_mpv_stream_never_started">دوای چەند هەوڵدانەوەیەکیش پەخشەکە لە mpv دەستی پێ نەکرد.</string>
     <string name="player_error_fairplay">ئەم پەخشە بە Apple FairPlay پارێزراوە, کە ئامێرەکانی Android ناتوانن\' پەخشی بکەن. لیستی پەخشەکە بۆ ئامێرەکانی Apple دروست کراوە.</string>
+    <string name="player_error_not_sent">دابینکەر ئێستا ئەم کەناڵە نانێرێت</string>
     <string name="player_error_surround">ئەم دەرچوونەی دەنگ ناتوانێت\' دەنگی دەوروبەر پەخش بکات — گۆڕدرا بۆ ستێریۆ.</string>
     <string name="player_error_hardware_fallback">فۆرماتی ئەم پەخشە\' نەتوانرا\' بە ڕەقەکاڵا- لەسەر ئەم تەلەڤیزیۆنە کۆد بکرێتەوە, بۆیە گەڕایەوە بۆ کۆدکردنەوەی نەرمەکاڵایی — کە ناتوانێت\' بەردەوام بێت لە پەخشی <xliff:g id="resolution">%1$s</xliff:g> بەبێ بارگرانی لەسەر تەلەڤیزیۆنەکە. لەوانەیە تەلەڤیزیۆنەکە هێشتا ناوەڕۆکی تری 4K بەباشی پەخش بکات; کێشەکە فۆرماتی ئەم پەخشەیە\'.</string>
     <string name="player_error_hardware_disabled">کۆدکردنەوەی ڕەقەکاڵایی ناچالاکە — کۆدکردنەوەی نەرمەکاڵایی ناتوانێت\' ڤیدیۆی <xliff:g id="resolution">%1$s</xliff:g> پەخش بکات. چالاکی بکە لە ڕێکخستنەکان → پەخشکەری ڤیدیۆ.</string>
