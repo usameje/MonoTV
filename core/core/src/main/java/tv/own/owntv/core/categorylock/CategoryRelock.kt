@@ -63,6 +63,20 @@ class CategoryRelock(
         relockFor(relockProfile.changeTo(profileId))
     }
 
+    /**
+     * The user left the category the PIN opened, inside the app: it closes, and what still plays from it
+     * behind the screen (the mini player, a Multiview tile) stops. With [tuned] the player has just gone to
+     * something else, which must not stop; the preview follows the locks by itself.
+     */
+    fun leftCategory(tuned: Boolean = false) {
+        val playing = guard?.takeIf { unlocks.anyOpen && !tuned }?.snapshot()
+        unlocks.closeCategories()
+        val guard = guard ?: return
+        val behind = playing?.run { if (liveInPlayer || liveArchive) this else copy(live = null) } ?: return
+        val opener = relockProfile.current
+        scope.launch { guard.stopIfSealed(behind) { sealsNow(opener, it) } }
+    }
+
     /** Back in front: [resume] what was freed only once the relock check has stopped what it sealed. */
     fun afterSealCheck(resume: () -> Unit) {
         val pending = sealCheck?.takeIf { it.isActive } ?: return resume()

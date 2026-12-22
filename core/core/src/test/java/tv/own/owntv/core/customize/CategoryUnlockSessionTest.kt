@@ -67,4 +67,37 @@ class CategoryUnlockSessionTest {
         assertTrue(s.unlock(1, MediaType.LIVE, "1:adult", since = before))
         assertTrue(s.isUnlocked(1, MediaType.LIVE, "1:adult"))
     }
+
+    @Test
+    fun `opening one category for a visit closes every other one`() {
+        val s = CategoryUnlockSession()
+        assertTrue(s.unlockOnly(1, MediaType.LIVE, "1:adult", s.visit()))
+        assertTrue(s.unlockOnly(1, MediaType.MOVIE, "1:films", s.visit()))
+        assertFalse(s.isUnlocked(1, MediaType.LIVE, "1:adult"))
+        assertTrue(s.isUnlocked(1, MediaType.MOVIE, "1:films"))
+    }
+
+    @Test
+    fun `closing the categories keeps the long-press changes open and does not void their PIN`() {
+        val s = CategoryUnlockSession()
+        s.unlockOnly(1, MediaType.LIVE, "1:adult", s.visit())
+        val asked = s.epoch()
+        s.closeCategories()
+        assertFalse(s.anyOpen)
+        assertTrue(s.unlockChanges(1, since = asked))
+        s.closeCategories()
+        assertTrue(s.changesUnlocked(1))
+    }
+
+    @Test
+    fun `a PIN still being checked opens nothing once the category was left or the app relocked`() {
+        val s = CategoryUnlockSession()
+        val first = s.visit()
+        s.closeCategories()
+        assertFalse(s.unlockOnly(1, MediaType.LIVE, "1:adult", first))
+        val second = s.visit()
+        s.relockAll()
+        assertFalse(s.unlockOnly(1, MediaType.LIVE, "1:adult", second))
+        assertFalse(s.anyOpen)
+    }
 }

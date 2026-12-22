@@ -20,12 +20,14 @@ class CategoryUnlockSession {
     private data class Scope(val profileId: Long, val type: MediaType)
 
     /**
-     * [epoch] counts the [relockAll]s, so a PIN checked before one cannot open anything after it.
+     * [epoch] counts the [relockAll]s, so a PIN checked before one cannot open anything after it. [visit]
+     * does the same for categories alone: it also counts each [closeCategories].
      * [changesOpenFor] is the profile whose Settings PIN opened the long-press changes, if any.
      */
     private data class State(
         val opened: Map<Scope, Set<String>> = emptyMap(),
         val epoch: Long = 0,
+        val visit: Long = 0,
         val changesOpenFor: Long? = null,
     )
 
@@ -54,6 +56,25 @@ class CategoryUnlockSession {
         return next.epoch == since
     }
 
+    /** The current count of closings. Read it before checking a PIN and pass it to [unlockOnly]. */
+    fun visit(): Long = state.value.visit
+
+    /** Whether the PIN has any category open now. */
+    val anyOpen: Boolean get() = state.value.opened.values.any { it.isNotEmpty() }
+
+    /** [unlock] for an app that keeps one category open at a time: every other one closes. */
+    fun unlockOnly(profileId: Long, type: MediaType, key: String, visit: Long): Boolean {
+        val next = state.updateAndGet { current ->
+            if (current.visit != visit) current else current.copy(opened = mapOf(Scope(profileId, type) to setOf(key)))
+        }
+        return next.visit == visit
+    }
+
+    /** The user left the opened category: it closes, and a PIN still being checked opens nothing. The long-press changes stay. */
+    fun closeCategories() {
+        state.update { it.copy(opened = emptyMap(), visit = it.visit + 1) }
+    }
+
     /** Closes one category again — a fresh lock on a category opened earlier in the session. */
     fun relock(profileId: Long, type: MediaType, key: String) {
         val scope = Scope(profileId, type)
@@ -75,6 +96,6 @@ class CategoryUnlockSession {
     }
 
     fun relockAll() {
-        state.update { State(epoch = it.epoch + 1) }
+        state.update { State(epoch = it.epoch + 1, visit = it.visit + 1) }
     }
 }
