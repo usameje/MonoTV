@@ -54,7 +54,9 @@ import tv.own.owntv.ui.components.mono.MonoInlineSearchField
 import tv.own.owntv.ui.components.mono.MonoMenuChoiceRow
 import tv.own.owntv.ui.components.mono.MonoPopupDialog
 import tv.own.owntv.ui.components.mono.MonoPopupOptionRow
+import tv.own.owntv.ui.components.mono.MonoToast
 import tv.own.owntv.ui.components.mono.PillButton
+import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.format.rememberBestDateFormatter
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.shared.epg.formatTimeRangeLtr
@@ -102,10 +104,12 @@ internal fun MonoProgrammeDaySheet(
     nowMs: Long,
     onWatchChannel: () -> Unit,
     onWatchFromStart: (EpgProgrammeEntity) -> Unit,
-    onToggleReminder: (EpgProgrammeEntity) -> Unit,
-    onRecordProgramme: (EpgProgrammeEntity) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    // The sheet is a window of its own, so its messages show in it.
+    val toast = rememberInAppToast()
+    val actions = rememberDayActions(epgVm, channel, toast)
+    var asking by remember { mutableStateOf<EpgProgrammeEntity?>(null) }
     val cleanName = remember(channel.name) { ProviderTags.parse(channel.name).name.ifBlank { channel.name } }
     val dayOffsets = remember { listOf(-1, 0, 1, 2) }
     val todayStart = remember(nowMs) { monoDayStartMs(nowMs, 0) }
@@ -135,6 +139,7 @@ internal fun MonoProgrammeDaySheet(
         body = stringResource(R.string.content_programme_details),
         width = 620.dp,
         scroll = false,
+        overlay = { MonoToast(toast) },
         buttons = {
             PillButton(stringResource(R.string.content_epg_watch_channel), onClick = { onDismiss(); onWatchChannel() }, primary = true)
             PillButton(stringResource(R.string.content_close), onClick = onDismiss, primary = false)
@@ -155,11 +160,12 @@ internal fun MonoProgrammeDaySheet(
             firstFocus = firstFocus,
             onWatchChannel = { onDismiss(); onWatchChannel() },
             onWatchFromStart = { p -> onDismiss(); onWatchFromStart(p) },
-            onToggleReminder = onToggleReminder,
-            onRecordProgramme = onRecordProgramme,
+            onToggleReminder = actions::toggleReminder,
+            onAsk = { asking = it },
             modifier = Modifier.fillMaxWidth().height(270.dp),
         )
     }
+    asking?.let { p -> DayProgrammePanel(epgVm, channel, p, actions, onDismiss = { asking = null }) }
 }
 
 @Composable
@@ -172,7 +178,7 @@ private fun MonoDayProgrammeList(
     onWatchChannel: () -> Unit,
     onWatchFromStart: (EpgProgrammeEntity) -> Unit,
     onToggleReminder: (EpgProgrammeEntity) -> Unit,
-    onRecordProgramme: (EpgProgrammeEntity) -> Unit,
+    onAsk: (EpgProgrammeEntity) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val formatTime = rememberSystemTimeFormatter()
@@ -210,14 +216,11 @@ private fun MonoDayProgrammeList(
                         icon = icon,
                         checked = isNow,
                         onClick = {
-                            when {
-                                isNow -> onWatchChannel()
-                                canReplay -> onWatchFromStart(p)
-                                p.startMs > nowMs -> {
-                                    onToggleReminder(p)
-                                    if (epgVm.canRecord(channel, p, nowMs)) onRecordProgramme(p)
-                                }
-                                else -> onWatchChannel()
+                            when (dayOkAction(p.startMs, p.stopMs, nowMs, canReplay, epgVm.canRecord(channel, p, nowMs))) {
+                                DayOkAction.WATCH -> onWatchChannel()
+                                DayOkAction.REPLAY -> onWatchFromStart(p)
+                                DayOkAction.ASK -> onAsk(p)
+                                DayOkAction.TOGGLE_REMINDER -> onToggleReminder(p)
                             }
                         },
                         modifier = if (idx == activeIdx) Modifier.focusRequester(firstFocus) else Modifier,

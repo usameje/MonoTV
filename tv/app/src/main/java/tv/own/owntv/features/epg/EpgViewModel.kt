@@ -160,9 +160,10 @@ class EpgViewModel(
      * already been on and the channel keeps one.
      *
      * A programme that has already finished and whose channel has no catch-up cannot be recorded at
-     * all; [canRecord] is what stops the button being offered for it.
+     * all; [canRecord] is what stops the button being offered for it. [onScheduled] gets the start of a
+     * programme still to come once its recording is saved.
      */
-    fun record(channel: ChannelEntity, programme: EpgProgrammeEntity) {
+    fun record(channel: ChannelEntity, programme: EpgProgrammeEntity, onScheduled: (startMs: Long) -> Unit = {}) {
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
             val source = sourceDao.getById(channel.sourceId) ?: return@launch
@@ -197,6 +198,7 @@ class EpgViewModel(
                     stopMs = window.last,
                 ),
             )
+            onScheduled(programme.startMs)
         }
     }
 
@@ -714,15 +716,16 @@ class EpgViewModel(
     fun reminderFor(channel: ChannelEntity, programme: EpgProgrammeEntity): tv.own.owntv.core.database.entity.ReminderEntity? =
         reminderRows.value.firstOrNull { it.channelId == channel.id && it.startMs == programme.startMs }
 
-    /** Remind me — or, when this programme already has a reminder, take it away again. */
-    fun toggleReminder(channel: ChannelEntity, programme: EpgProgrammeEntity) {
+    /** Remind me — or, when this programme already has a reminder, take it away again. [onDone] hears which. */
+    fun toggleReminder(channel: ChannelEntity, programme: EpgProgrammeEntity, onDone: (added: Boolean) -> Unit = {}) {
         viewModelScope.launch {
-            reminderFor(channel, programme)?.let { reminderManager.dismiss(it.id); return@launch }
+            reminderFor(channel, programme)?.let { reminderManager.dismiss(it.id); onDone(false); return@launch }
             val pid = currentProfileId() ?: return@launch
-            reminderManager.add(
+            val added = reminderManager.add(
                 pid, channel.id, channel.name, channel.epgChannelId, programme.title,
                 programme.startMs, programme.stopMs, reminderLeadMinutes.value,
             )
+            if (added) onDone(true)
         }
     }
 

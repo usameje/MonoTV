@@ -579,6 +579,10 @@
     <string name="content_epg_after_time">after <xliff:g id="time">%1$s</xliff:g></string>
     <!-- Translators: Button label once a reminder is set for the programme; pressing it again removes the reminder. -->
     <string name="content_reminder_set">Reminder set</string>
+    <!-- Translators: Programme menu action: take the reminder for this programme away. -->
+    <string name="content_reminder_remove">Remove reminder</string>
+    <!-- Translators: Short message after the reminder for a programme was taken away. -->
+    <string name="content_reminder_removed">Reminder removed</string>
     <!-- Translators: Live TV button that switches from the guide grid back to the channel list. -->
     <string name="content_live_list_view">List view</string>
     <!-- Translators: After Auto-match EPG: how many channels were matched on their own. Shown after "Auto-match EPG ·". -->

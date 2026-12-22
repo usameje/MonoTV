@@ -490,8 +490,6 @@ private fun MonoLiveOverlaysHost(
             nowMs = nowMs,
             onWatchChannel = { onWatchChannel(ch) },
             onWatchFromStart = { p -> onWatchCatchup(ch, p) },
-            onToggleReminder = { p -> epgVm.toggleReminder(ch, p) },
-            onRecordProgramme = { p -> epgVm.record(ch, p) },
             onDismiss = { overlay.daySheetFor = null },
         )
     }

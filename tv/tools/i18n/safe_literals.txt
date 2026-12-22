@@ -269,6 +269,8 @@
 1	log	app/src/main/java/tv/own/owntv/features/live/ZapTuneDelay.kt	isolated$panel
 1	log	app/src/main/java/tv/own/owntv/features/live/ZapTuneDelay.kt	rapid (previous press ${nowMs - (lastPressMs ?: nowMs)}ms ago)$panel
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveCategoryRail.kt	mono_live_cat
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDayActions.kt	\0
+1	locale	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDayActions.kt	EEEMMMd
 2	empty	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDialogs.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDialogs.kt	${p.id}_${p.startMs}_$i
 1	locale	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDialogs.kt	EEEd
