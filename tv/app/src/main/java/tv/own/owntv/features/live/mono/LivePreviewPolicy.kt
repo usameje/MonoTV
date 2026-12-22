@@ -17,6 +17,7 @@ internal enum class PreviewNote(@StringRes val text: Int) {
     FORMAT(R.string.live_preview_format),
     PROTECTED(R.string.live_preview_protected),
     DECODER_BUSY(R.string.live_preview_decoder_busy),
+    NOT_SENT(R.string.player_error_not_sent),
     FAILED(R.string.live_preview_failed),
 }
 
@@ -50,13 +51,22 @@ internal object LivePreviewPolicy {
         else -> null
     }
 
-    private fun failed(failure: PlaybackFailure?, reason: PlayerFailureReason?): PreviewNote = when (failure) {
+    /** The line for a channel that failed, in the preview and in full screen alike. */
+    fun failed(failure: PlaybackFailure?, reason: PlayerFailureReason?): PreviewNote = when (failure) {
+        PlaybackFailure.NotSent -> PreviewNote.NOT_SENT
         PlaybackFailure.AccountInUse -> PreviewNote.ACCOUNT_BUSY
         PlaybackFailure.NoInternet -> PreviewNote.OFFLINE
         PlaybackFailure.FairPlay -> PreviewNote.PROTECTED
         PlaybackFailure.DecoderBusy, PlaybackFailure.DecoderExhausted -> PreviewNote.DECODER_BUSY
         PlaybackFailure.StreamLink -> PreviewNote.NO_ANSWER
-        else -> because(reason) ?: if (failure == PlaybackFailure.LostConnection) PreviewNote.NO_ANSWER else PreviewNote.FAILED
+        else -> because(reason) ?: when (failure) {
+            PlaybackFailure.LostConnection, PlaybackFailure.MpvStreamNeverStarted -> PreviewNote.NO_ANSWER
+            PlaybackFailure.AudioNoVideo, PlaybackFailure.MpvOpenDecode, PlaybackFailure.BothEnginesExoFirst,
+            is PlaybackFailure.BothEnginesMpvFirst, is PlaybackFailure.ExoDecode, is PlaybackFailure.HardwareFallback,
+            is PlaybackFailure.HardwareDisabled, is PlaybackFailure.HardwareFormat,
+            -> PreviewNote.FORMAT
+            else -> PreviewNote.FAILED
+        }
     }
 
     private fun because(reason: PlayerFailureReason?): PreviewNote? = when (reason) {

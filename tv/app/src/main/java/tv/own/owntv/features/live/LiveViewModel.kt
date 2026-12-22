@@ -1712,12 +1712,21 @@ class LiveViewModel(
      * external-player toggle apply however the channel was found.
      */
     fun watchFromGuide(channel: ChannelEntity, channels: List<ChannelEntity>, key: LiveKey?, onOpen: () -> Unit) = picks.pick(channel.categoryId) {
-        pickedFrom = channel.id to key
-        if (channels.size > 1 && channels.any { it.id == channel.id }) armFromBrowse(channels, key) else zapList.armFor(channel)
-        openNow(channel)
-        recordLiveHistory(channel, immediate = true)
-        onOpen()
+        pendingOpen?.cancel()
+        pendingOpen = viewModelScope.launch {
+            // At once, unless the preview of this very channel is still waiting for its first picture.
+            live.awaitPreviewPicture(channel)
+            pendingOpen = null // from here on it opens, whatever comes
+            pickedFrom = channel.id to key
+            if (channels.size > 1 && channels.any { it.id == channel.id }) armFromBrowse(channels, key) else zapList.armFor(channel)
+            openNow(channel)
+            recordLiveHistory(channel, immediate = true)
+            onOpen()
+        }
     }
+
+    /** An OK waiting for its preview's first picture; whatever is opened or left meanwhile ends it. */
+    private var pendingOpen: Job? = null
 
     /** Zap to the neighbouring channel ([delta] = +1 down / -1 up) — see [LiveZapList.next] for how
      *  the target is chosen. The tune, reached through [zapTo], cancels any pending rebuild. A channel
@@ -1914,6 +1923,7 @@ class LiveViewModel(
 
     /** [openNow] without forgetting the zap press: the tune a CH+/- step opens, timed from that press. */
     private fun startTune(channel: ChannelEntity) {
+        pendingOpen?.cancel()
         zapList.cancelPendingRebuild()
         // A deliberate pick supersedes a CH+/- step still waiting out its delay — otherwise the deferred
         // tune would land half a second later and drag the user off the channel they just chose.
@@ -2358,6 +2368,7 @@ class LiveViewModel(
     }
 
     fun stopPreview() {
+        pendingOpen?.cancel()
         guardedPreview.ended()
         live.stop() // both engines, every watcher and the give-up alarm, and the reconnect link
         _previewChannel.value = null
