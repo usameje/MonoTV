@@ -110,6 +110,11 @@ class LiveTuneController(
      *  download — has it. */
     val previewBlockedSingleSession: StateFlow<Boolean> = _previewBlocked.asStateFlow()
 
+    private val _previewNoLink = MutableStateFlow(false)
+
+    /** True while the preview pane is empty because the playlist's portal gave no stream link for its channel. */
+    val previewNoLink: StateFlow<Boolean> = _previewNoLink.asStateFlow()
+
     private val recall = ChannelRecall()
 
     private var ts: TimeshiftSession? = null
@@ -362,6 +367,7 @@ class LiveTuneController(
             parkTimeshift()
         }
         previewJob?.cancel()
+        _previewNoLink.value = false
         previewJob = scope.launch {
             LiveStreamQuirks.awaitPersisted()
             val source = host.sourceOf(channel.sourceId)
@@ -373,7 +379,8 @@ class LiveTuneController(
                 // Before minting, not after: a new link ends the portal's current session, which may be
                 // the stream mpv or a download is playing.
                 if (blockedBeforeMint(channel, source)) return@launch
-                val url = host.resolve(source!!, channel.streamUrl) ?: return@launch
+                val url = host.resolve(source!!, channel.streamUrl)
+                if (url == null) { _previewNoLink.value = true; return@launch }
                 if (_liveOnExo.value || current != null) return@launch // went full screen while resolving
                 if (blockedBySingleSession(url, channel)) return@launch
                 exoStalkerCmd = channel.streamUrl

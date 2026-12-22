@@ -978,6 +978,8 @@ class SettingsRepository(
     // --- Per-section "remember last CATEGORY" (default ON each — Live TV's long-standing behaviour,
     //     now also available for Movies/Series). OFF = the section always opens on All. ---
     val rememberCategoryLive: Flow<Boolean> = prefsFlow { it[Keys.REMEMBER_CAT_LIVE] ?: true }
+    /** [rememberCategoryLive] as the television reads it: off until the user turns it on, so Live opens fresh. */
+    val rememberCategoryLiveTv: Flow<Boolean> = prefsFlow { it[Keys.REMEMBER_CAT_LIVE] ?: false }
     suspend fun setRememberCategoryLive(enabled: Boolean) {
         context.dataStore.edit { it[Keys.REMEMBER_CAT_LIVE] = enabled }
     }

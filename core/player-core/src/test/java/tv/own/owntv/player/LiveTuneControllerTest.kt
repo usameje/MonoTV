@@ -666,6 +666,20 @@ class LiveTuneControllerTest {
     }
 
     @Test
+    fun `a preview without a link says so and asks again the next time`() = runTest {
+        val engines = FakeEngines()
+        val host = FakeHost(this).apply { stalker = true; links += null; links += "http://minted.invalid/56" }
+        val c = controller(engines, host)
+        c.preview(channel(56), muted = true)
+        runCurrent()
+        assertTrue(c.previewNoLink.value)
+        c.preview(channel(56), muted = true)
+        runCurrent()
+        assertFalse(c.previewNoLink.value)
+        assertEquals("exo:http://minted.invalid/56", engines.log.last())
+    }
+
+    @Test
     fun `a zap during the playlist lookup never lets the old tune's alarm fire`() = runTest {
         val engines = FakeEngines()
         val host = FakeHost(this).apply { budgetSecs = 10 }
