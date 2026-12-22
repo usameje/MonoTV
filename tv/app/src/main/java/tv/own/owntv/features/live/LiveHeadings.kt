@@ -46,21 +46,3 @@ internal fun Map<LiveKey, Int>.withoutHeadings(headings: Map<Long, ChannelHeadin
         }.coerceAtLeast(0)
     }
 }
-
-/**
- * The row focus lands on when it is sent to [index]: that one, or past headings the next channel in
- * [direction] (1 down, -1 up). Null when there is none that way.
- */
-internal fun channelRowFrom(index: Int, direction: Int, count: Int, isHeading: (Int) -> Boolean): Int? {
-    var row = index
-    while (row in 0 until count) {
-        if (!isHeading(row)) return row
-        row += direction
-    }
-    return null
-}
-
-/** [channelRowFrom] for a jump: the nearest channel at or after [index], else the nearest before it. */
-internal fun nearestChannelRow(index: Int, count: Int, isHeading: (Int) -> Boolean): Int? =
-    if (count <= 0) null
-    else index.coerceIn(0, count - 1).let { channelRowFrom(it, 1, count, isHeading) ?: channelRowFrom(it, -1, count, isHeading) }

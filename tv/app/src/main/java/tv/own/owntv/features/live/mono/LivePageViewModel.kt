@@ -1,45 +1,62 @@
 package tv.own.owntv.features.live.mono
 
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
 import tv.own.owntv.core.categorylock.onProfileSwitch
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.core.settings.SettingsRepository.LiveView
 import tv.own.owntv.features.live.LiveRailItem
 
-/** Where the timetable opens: the row of [spot] (null: the first), at [timeMs] (null: now). */
-internal data class GuideOpening(val spot: LiveSpot?, val timeMs: Long?)
+/** Which view the page shows: the one asked for while this visit lasts, else the one the profile chose last. */
+@Stable
+internal class LiveViewChoice {
+    /** The profile's own; null until it was read. */
+    private var saved by mutableStateOf<LiveView?>(null)
+    private var asked by mutableStateOf<LiveView?>(null)
+
+    /** Which view it is to be is known. */
+    val ready: Boolean get() = (asked ?: saved) != null
+    val guide: Boolean get() = (asked ?: saved) == LiveView.GUIDE
+
+    fun read(view: LiveView) { saved = view }
+
+    /** The page is opened, not come back to: with [guideAsked] on the guide, else on the profile's view. */
+    fun opened(guideAsked: Boolean) { asked = LiveView.GUIDE.takeIf { guideAsked } }
+
+    /** Someone asked for [view], for this visit alone. */
+    fun ask(view: LiveView) { asked = view }
+
+    /** The guide is no longer asked for. */
+    fun guideGone() { if (asked == LiveView.GUIDE) asked = null }
+
+    /** The user chose [view] with the pill. */
+    fun chosen(view: LiveView) {
+        saved = view
+        asked = view
+    }
+}
 
 /** What the Live page remembers while it is off screen: behind the player, and while another tab is open. */
-internal class LivePageViewModel(settings: SettingsRepository) : ViewModel() {
+internal class LivePageViewModel(private val settings: SettingsRepository) : ViewModel() {
     val memory = LiveFocusMemory()
+    val view = LiveViewChoice()
 
-    /** The timetable covers the cards. */
-    var guideOpen by mutableStateOf(false)
-
-    /** The timetable was asked for and has not taken focus yet; coming back to it later takes none. */
-    var guideOpening by mutableStateOf<GuideOpening?>(null)
-
-    fun openGuide(spot: LiveSpot?, timeMs: Long? = null) {
-        guideOpening = GuideOpening(spot, timeMs)
-        guideOpen = true
-    }
-
-    /** The timetable closes; the cards of [key] go on at its channel. */
-    fun leaveGuide(key: LiveKey, grid: MonoGridFocus) {
-        grid.channel?.let { memory.note(key, it.id, grid.row) }
-        guideOpen = false
-        guideOpening = null
+    fun choose(view: LiveView) {
+        this.view.chosen(view)
+        viewModelScope.launch { settings.setLivePageView(view) }
     }
 
     init {
+        viewModelScope.launch { settings.livePageView.collect(view::read) }
         viewModelScope.onProfileSwitch(settings.activeProfileId) {
             memory.clear()
-            guideOpen = false
-            guideOpening = null
+            view.opened(guideAsked = false)
         }
     }
 }

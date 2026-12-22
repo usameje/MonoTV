@@ -60,6 +60,9 @@ internal fun emptyListIcon(list: LiveKey): OwnTVIcon = when (list) {
     else -> OwnTVIcon.LIVE_TV
 }
 
+/** Where keys lead from a message's button. */
+internal class LiveStateExits(val above: () -> Unit, val start: () -> Unit)
+
 /** The page's messages in the cards' place, with the one thing to do about them. */
 @Composable
 internal fun LiveStateMessage(
@@ -68,7 +71,7 @@ internal fun LiveStateMessage(
     category: String,
     query: String,
     button: FocusRequester,
-    exits: LiveGridExits,
+    exits: LiveStateExits,
     onEnterPin: () -> Unit,
     onSearch: () -> Unit,
     onAddPlaylist: () -> Unit,
@@ -110,15 +113,15 @@ internal fun LiveStateMessage(
     }
 }
 
-/** Up and the start lead to the pills; nothing lies the other two ways. */
+/** Up and the start lead out; nothing lies the other two ways. */
 @Composable
-private fun Modifier.stateKeys(exits: LiveGridExits): Modifier {
+private fun Modifier.stateKeys(exits: LiveStateExits): Modifier {
     val layoutDirection = LocalLayoutDirection.current
     return onPreviewKeyEvent { e ->
         val way = e.key.horizontalDirection(layoutDirection)
         if (way == null && e.key != Key.DirectionUp && e.key != Key.DirectionDown) return@onPreviewKeyEvent false
         if (e.type == KeyEventType.KeyDown) {
-            if (e.key == Key.DirectionUp || way == HorizontalDirection.START) exits.start()
+            if (e.key == Key.DirectionUp) exits.above() else if (way == HorizontalDirection.START) exits.start()
         }
         true
     }

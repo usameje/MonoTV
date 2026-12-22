@@ -39,9 +39,8 @@ import tv.own.owntv.ui.theme.ownTvTween
 
 private const val FADE_MS = 180
 
-/** Where the pills over the cards begin, and where the timetable does, as a share of the page. */
+/** Where the pills begin, as a share of the page: the same in both views. */
 private const val TOP_PILLS = 0.475f
-private const val TOP_GUIDE = 0.25f
 
 /** What the shell gives the page and hears from it. */
 internal class LivePageCalls(
@@ -55,85 +54,82 @@ internal class LivePageCalls(
 )
 
 /**
- * The Live page, channels first: a live preview behind everything, the focused channel's name and guide over it,
- * one row of pills and a grid of channel cards across the page. It is complete without any guide.
+ * The Live page: a live preview behind everything, the focused channel's name and guide over it, one row of pills,
+ * and below them one of two views of the same list. The cards ([LiveContentArea]) are complete without any guide;
+ * the guide ([LiveGuidePane]) is the category list and a timetable.
  *
- * Nothing moves with focus: the hero stays over the cards, only the tabs fade. The timetable
- * ([MonoLiveGuideView]) takes the hero's and the cards' place over the same preview.
+ * Nothing moves with focus or with the view: the hero and the pills stay where they are, only the tabs fade.
  */
 @Composable
 internal fun MonoLiveScreen(monoLive: MonoLiveHost, calls: LivePageCalls, modifier: Modifier = Modifier) {
     val liveVm: LiveViewModel = koinViewModel()
     val page: LivePageViewModel = koinViewModel()
+    val timetable: TimetableViewModel = koinViewModel()
+    // Back from the player the page goes on as it was left; else this is a new visit.
+    remember(page) {
+        if (!calls.restoreFocus) {
+            page.view.opened(monoLive.guideAsked)
+            timetable.open(System.currentTimeMillis())
+        }
+        page
+    }
     val hero = remember { LiveHeroState() }
     val now = rememberLiveMinute()
     BoxWithConstraints(modifier.fillMaxSize()) {
         val spacing = MonoThemeTokens.spacing
         val gridWidth = maxWidth - spacing.tvSafeHorizontal * 2
         val fit = remember(gridWidth) { gridFit(gridWidth.value, CardSizes.liveChannelWidth.value, spacing.lg.value) }
-        val state = rememberLivePageState(liveVm, page, hero, monoLive, calls, now, fit)
-        val guide = animateFloatAsState(if (page.guideOpen) 1f else 0f, ownTvTween(FADE_MS))
+        val state = rememberLivePageState(liveVm, page, hero, monoLive, calls, now, fit, gridWidth)
         val sealed by liveVm.selectedSealed.collectAsStateWithLifecycle()
         val previewOn by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
-        LivePreviewLayer(hero, liveVm.previewEngine, calls.previewEnabled && previewOn && !sealed, guide)
-        LiveFrame(state, monoLive, maxHeight, calls)
+        LivePreviewLayer(liveVm.previewEngine, calls.previewEnabled && previewOn && !sealed)
+        LiveFrame(state, monoLive, maxHeight)
         LivePageOverlays(state, monoLive, calls)
     }
 }
 
-/** The hero, the tabs, and below them the cards or the timetable. */
+/** The hero, the tabs and the pills, the same for both views, and the view on show below them. */
 @Composable
-private fun BoxScope.LiveFrame(
-    state: LivePageState,
-    monoLive: MonoLiveHost,
-    height: Dp,
-    calls: LivePageCalls,
-) {
+private fun BoxScope.LiveFrame(state: LivePageState, monoLive: MonoLiveHost, height: Dp) {
     val spacing = MonoThemeTokens.spacing
-    val guideOpen = state.page.guideOpen
     val hints = remember { MonoHintState() }
-    val top = height * if (guideOpen) TOP_GUIDE else TOP_PILLS
-    // The tabs show whenever focus is on them, over the timetable too.
+    val top = height * TOP_PILLS
     val tabs = animateFloatAsState(if (state.contentFocused) 0f else 1f, ownTvTween(FADE_MS))
-    if (!guideOpen) {
-        Box(
-            Modifier.fillMaxWidth(0.62f).height(top - spacing.lg).padding(start = spacing.tvSafeHorizontal),
-            contentAlignment = Alignment.BottomStart,
-        ) {
-            val emptyList = if (state.content.hasNoChannel) monoCategoryText(selectedLabel(state)) else null
-            LiveHero(state.hero, state.liveVm, state.slot.now, monoLive.isOffline, emptyList)
-        }
+    Box(
+        Modifier.fillMaxWidth(0.62f).height(top - spacing.lg).padding(start = spacing.tvSafeHorizontal),
+        contentAlignment = Alignment.BottomStart,
+    ) {
+        val emptyList = if (state.content.hasNoChannel) monoCategoryText(selectedLabel(state)) else null
+        LiveHero(state.hero, state.liveVm, state.slot.now, monoLive.isOffline, emptyList, state.guide)
     }
-
-    val area = Modifier
-        .fillMaxWidth()
-        .height(height - top)
-        .align(Alignment.BottomCenter)
-        .onFocusChanged { state.contentFocused = it.hasFocus }
-        .padding(start = spacing.tvSafeHorizontal, end = spacing.tvSafeHorizontal)
-    if (guideOpen) {
-        MonoLiveGuideView(
-            monoLive, state.page, state.hero, calls.previewEnabled, calls.restoreFocus, calls.onRestored,
-            calls.onPlayChannel, calls.onPlayCatchup, calls.onOpenFullscreen, calls.onEntryHook,
-            onClose = state::cardsAfterGuide,
-            modifier = area.padding(bottom = spacing.tvSafeVertical),
-        )
-    } else {
-        Column(area) {
-            LivePillRow(state, Modifier.padding(bottom = spacing.sm))
-            CompositionLocalProvider(LocalMonoHint provides hints) {
-                LiveContentArea(state, Modifier.fillMaxWidth().weight(1f).padding(bottom = rememberHintRoom()))
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .height(height - top)
+            .align(Alignment.BottomCenter)
+            .onFocusChanged { state.contentFocused = it.hasFocus }
+            .padding(horizontal = spacing.tvSafeHorizontal),
+    ) {
+        LivePillRow(state, Modifier.padding(bottom = spacing.sm))
+        CompositionLocalProvider(LocalMonoHint provides hints) {
+            val below = Modifier.fillMaxWidth().weight(1f).padding(bottom = rememberHintRoom())
+            when {
+                !state.page.view.ready -> Unit
+                state.guide -> LiveGuidePane(state, below)
+                else -> LiveContentArea(state, below)
             }
         }
-        LiveHintBar(state, hints, Modifier.align(Alignment.BottomEnd).hintBarPlace())
     }
+    LiveHintBar(state, hints, Modifier.align(Alignment.BottomEnd).hintBarPlace())
     Box(Modifier.fillMaxWidth().padding(top = spacing.tvSafeVertical).graphicsLayer { alpha = tabs.value }) { monoLive.topBar() }
 }
 
-/** What OK and holding OK do on the focused card; nothing while a menu is open over the page. */
+/** What OK and holding OK do where focus is; nothing while a menu is open over the page. */
 @Composable
 private fun LiveHintBar(state: LivePageState, hints: MonoHintState, modifier: Modifier) {
     val hint = hints.hint.takeUnless { state.overlay.hasAnyModal } ?: return
+    // In the guide OK always plays.
+    if (state.guide) return MonoHintBar(hint, modifier)
     val liveVm = state.liveVm
     val twoStep by liveVm.livePreviewOnOk.collectAsStateWithLifecycle()
     val enabled by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()

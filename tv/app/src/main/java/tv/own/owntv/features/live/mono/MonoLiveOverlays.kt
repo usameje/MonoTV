@@ -18,13 +18,10 @@ import tv.own.owntv.features.live.CatchupJumpDialog
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.ScheduleRecordingDialog
 import tv.own.owntv.features.shell.components.CategoryContextMenu
-import tv.own.owntv.features.vod.mono.MonoPickerEntry
 import tv.own.owntv.features.vod.mono.MonoVodCategoryPicker
 import tv.own.owntv.features.vod.mono.canBeManaged
-import tv.own.owntv.features.vod.mono.monoPickerItems
 import tv.own.owntv.ui.components.TextInputDialog
 import tv.own.owntv.features.live.LocalChannelNames
-import tv.own.owntv.ui.shared.format.westernDigits
 
 /** The menus and dialogs of the Live page, for the cards and the guide alike. */
 @Composable
@@ -200,14 +197,9 @@ private fun MonoLiveSecondaryDialogs(
 @Composable
 private fun LiveCategoryPicker(state: LivePageState) {
     val overlay = state.overlay
-    val items by state.liveVm.railItems.collectAsStateWithLifecycle()
-    val counts by state.liveVm.railCounts.collectAsStateWithLifecycle()
     val selectedKey by state.liveVm.selectedKey.collectAsStateWithLifecycle()
     MonoVodCategoryPicker(
-        entries = monoPickerItems(liveListOrder(items)).map { item ->
-            val label = monoCategoryLabel(item)
-            MonoPickerEntry(item, label.name.westernDigits(), label.detail?.westernDigits(), counts[item.key])
-        },
+        entries = rememberCategoryEntries(state),
         selectedKey = selectedKey,
         onSelect = overlay::pick,
         onLongPress = state::categoryMenu,
@@ -217,12 +209,11 @@ private fun LiveCategoryPicker(state: LivePageState) {
     )
 }
 
-/** The menus over the cards. What needs the timetable opens it. */
+/** The menus over both views. What needs the timetable opens it. */
 @Composable
 internal fun LivePageOverlays(state: LivePageState, host: MonoLiveHost, calls: LivePageCalls) {
-    if (state.page.guideOpen) return
     // Before the category menu, which opens over it.
-    if (state.overlay.pickerOpen) LiveCategoryPicker(state)
+    if (state.overlay.pickerOpen && !state.guide) LiveCategoryPicker(state)
     val favorites by state.liveVm.favoriteIds.collectAsStateWithLifecycle()
     val sortMode by state.liveVm.sortMode.collectAsStateWithLifecycle()
     MonoLiveOverlaysHost(
@@ -234,8 +225,8 @@ internal fun LivePageOverlays(state: LivePageState, host: MonoLiveHost, calls: L
             calls.onPlayCatchup(channel, programme)
         },
         onOpenFullscreen = calls.onOpenFullscreen,
-        onJumpTime = state::openGuideAt,
+        onJumpTime = state::openGuide,
         onPinClosed = state::pinClosed,
-        inGuide = false,
+        inGuide = state.guide,
     )
 }

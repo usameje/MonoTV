@@ -50,6 +50,14 @@
     <string name="live_failure_change_channel">Change channel</string>
     <!-- Translators: Button above the channel cards that opens the TV programme schedule. Keep it to one or two short words. -->
     <string name="live_pill_guide">TV guide</string>
+    <!-- Translators: The same button while the TV guide is open: it goes back to the channel cards. One short word. -->
+    <string name="live_pill_channels">Channels</string>
+    <!-- Translators: Heading of the last row in the TV guide: channels that have no programme schedule. The number is how many. Keep it short. -->
+    <string name="live_without_guide">Without a guide (%1$s)</string>
+    <!-- Translators: Shown instead of the schedule when no channel in the open list has one. A button to add or match a guide follows. One short line, no full stop. -->
+    <string name="live_no_guide_in_list">No TV guide for these channels</string>
+    <!-- Translators: Button after that line: opens the window that links a channel to an entry of a programme guide that was already added. Two short words. -->
+    <string name="live_match_guide">Match guide</string>
     <!-- Translators: Under "No channels here." in the empty Favorites list on the Live page. OK is the key on the remote; holding it opens the menu that adds a channel. One short line, no full stop. -->
     <string name="live_empty_favorites">Hold OK on a channel to add it here</string>
     <!-- Translators: Under "No channels here." in the empty list of recently watched channels. One short line, no full stop. -->

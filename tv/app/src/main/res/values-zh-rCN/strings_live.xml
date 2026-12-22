@@ -25,6 +25,10 @@
     <string name="live_failure_failed">频道未能开始播放。请稍等片刻再试。</string>
     <string name="live_failure_change_channel">切换频道</string>
     <string name="live_pill_guide">节目指南</string>
+    <string name="live_pill_channels">频道</string>
+    <string name="live_without_guide">无节目指南 (%1$s)</string>
+    <string name="live_no_guide_in_list">这些频道没有节目指南</string>
+    <string name="live_match_guide">匹配指南</string>
     <string name="live_empty_favorites">在频道上长按 OK 即可添加到这里</string>
     <string name="live_empty_history">您观看的频道会显示在这里</string>
     <string name="browse_empty_my_list_movies">在电影上长按 OK 即可添加到这里</string>

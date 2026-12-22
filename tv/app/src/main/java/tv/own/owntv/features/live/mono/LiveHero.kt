@@ -35,6 +35,9 @@ import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.components.MonoProgressBar
 import tv.own.owntv.ui.shared.components.MonoTechBadge
+import tv.own.owntv.ui.format.rememberSystemTimeFormatter
+import tv.own.owntv.ui.shared.epg.formatTimeRange
+import tv.own.owntv.ui.shared.epg.programmeMinutesRemaining
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -44,7 +47,16 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
  * With no channel in the list it says the list's name ([emptyList]). It takes no focus. Each line keeps its room, so nothing moves whatever arrives.
  */
 @Composable
-internal fun LiveHero(hero: LiveHeroState, liveVm: LiveViewModel, now: State<Long>, offline: Boolean, emptyList: String?, modifier: Modifier = Modifier) {
+internal fun LiveHero(
+    hero: LiveHeroState,
+    liveVm: LiveViewModel,
+    now: State<Long>,
+    offline: Boolean,
+    emptyList: String?,
+    /** Over the guide it tells of the programme focus is on, else of the one on now. */
+    guide: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val spacing = MonoThemeTokens.spacing
     // The channel of the list before is gone with the first frame of an empty one.
     val channel = hero.channel.takeIf { emptyList == null }
@@ -61,7 +73,11 @@ internal fun LiveHero(hero: LiveHeroState, liveVm: LiveViewModel, now: State<Lon
             }
         }
         Spacer(Modifier.height(spacing.sm))
-        HeroNow(rememberHeroProgramme(channel, liveVm), now, note)
+        val formatTime = rememberSystemTimeFormatter()
+        // The programme waits for its channel, so the two never belong to different rows.
+        val lines = if (guide) hero.programme?.takeIf { it.channelId == channel?.id }?.let { linesOf(it, now.value, formatTime) }
+        else rememberHeroProgramme(channel, liveVm)?.let { linesOf(it, now.value) }
+        HeroNow(lines, note)
     }
 }
 
@@ -101,34 +117,57 @@ private fun rememberHeroProgramme(channel: ChannelEntity?, liveVm: LiveViewModel
     return asked?.now?.takeIf { shown?.id == channel.id } ?: stored[channel.id]
 }
 
-/** One line of text and the bar. */
+/** What the hero says under the name. [left] is given while it runs, and the bar goes with it. */
+private class HeroLines(val title: String, val times: String?, val left: Long?, val progress: Float?, val about: String?)
+
+/** The cards name what is on now. */
+private fun linesOf(programme: XtEpgEntry, nowMs: Long): HeroLines? = nowProgress(programme, nowMs)?.let { progress ->
+    val minutes = ((programme.stopMs - nowMs).coerceAtLeast(0L) + 59_999L) / 60_000L
+    HeroLines(programme.title, times = null, minutes, progress, about = null)
+}
+
+/** The guide names the programme focus is on, whenever it runs. */
+private fun linesOf(shown: HeroProgramme, nowMs: Long, formatTime: (Long) -> String): HeroLines = with(shown.programme) {
+    val runs = nowMs in startMs until stopMs
+    HeroLines(
+        title, formatTimeRange(formatTime(startMs), formatTime(stopMs)),
+        left = if (runs) programmeMinutesRemaining(stopMs, nowMs).toLong().takeIf { it > 0 } else null,
+        progress = if (runs) (nowMs - startMs).toFloat() / (stopMs - startMs) else null,
+        about = shown.about,
+    )
+}
+
+/** One line of text, the bar, and one more line: why there is no picture, else what the programme is about. */
 @Composable
-private fun HeroNow(programme: XtEpgEntry?, now: State<Long>, note: PreviewNote?) {
+private fun HeroNow(lines: HeroLines?, note: PreviewNote?) {
     val colors = MonoThemeTokens.colors
     val body = MonoThemeTokens.typography.body
     val line = with(LocalDensity.current) { body.lineHeight.toDp() }
-    val progress = programme?.let { nowProgress(it, now.value) }
     Column(verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm)) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = line),
             horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // The title and the time are texts of their own: a title in another direction cannot reorder the time.
-            if (programme != null && progress != null) {
-                MonoText(programme.title.westernDigits(), Modifier.weight(1f, fill = false), body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                val minutes = ((programme.stopMs - now.value).coerceAtLeast(0L) + 59_999L) / 60_000L
-                MonoText("·", style = body, color = colors.onSurfaceMuted)
-                MonoText(timeLeftText(minutes).westernDigits(), style = body, color = colors.onSurfaceMuted, maxLines = 1)
+            // The title and the times are texts of their own: a title in another direction cannot reorder a time.
+            if (lines != null) {
+                MonoText(lines.title.westernDigits(), Modifier.weight(1f, fill = false), body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                for (part in listOfNotNull(lines.times, lines.left?.let { timeLeftText(it) })) {
+                    MonoText("·", style = body, color = colors.onSurfaceMuted)
+                    MonoText(part.westernDigits(), style = body, color = colors.onSurfaceMuted, maxLines = 1)
+                }
             }
         }
-        Box(Modifier.height(4.dp)) { if (progress != null) MonoProgressBar(progress, Modifier.width(240.dp)) }
+        Box(Modifier.height(4.dp)) { lines?.progress?.let { MonoProgressBar(it, Modifier.width(240.dp)) } }
         Row(
             Modifier.fillMaxWidth().heightIn(min = line).semantics { liveRegion = LiveRegionMode.Polite },
             horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (note != null) {
+            val about = lines?.about
+            if (about != null) {
+                MonoText(about.westernDigits(), style = body, color = colors.onSurfaceMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            } else if (note != null) {
                 OwnTVIcon(OwnTVIcon.INFO, colors.onSurfaceMuted, Modifier.size(15.dp))
                 MonoText(stringResource(note.text), style = body, color = colors.onSurfaceMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

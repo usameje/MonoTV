@@ -21,12 +21,14 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 
+private val HEADING_HEIGHT = 30.dp
+
 /** A playlist's divider as a section title across the list; a plain line when it has no text. */
 @Composable
 internal fun MonoLiveHeadingRow(title: String) {
     val colors = MonoThemeTokens.colors
     Row(
-        Modifier.fillMaxWidth().height(MonoLiveMetrics.HeadingHeight).padding(horizontal = 4.dp),
+        Modifier.fillMaxWidth().height(HEADING_HEIGHT).padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

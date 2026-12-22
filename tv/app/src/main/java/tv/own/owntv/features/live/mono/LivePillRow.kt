@@ -42,8 +42,8 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 private val QUERY_MAX_WIDTH = 200.dp
 
 /**
- * The one row above the cards: at the start the category pill (it opens the picker), Favourites and Recently
- * watched, at the end `TV guide` and `Search`. The pill of the list on show is marked, wherever focus is.
+ * The one row above the cards and the guide: at the start the category pill (it opens the picker, in the guide it
+ * leads to the category list), Favourites and Recently watched, at the end the switch between the two views and `Search`. The pill of the list on show is marked, wherever focus is.
  */
 @Composable
 internal fun LivePillRow(state: LivePageState, modifier: Modifier = Modifier) {
@@ -75,7 +75,8 @@ internal fun LivePillRow(state: LivePageState, modifier: Modifier = Modifier) {
             }
         }
         Row(Modifier.fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
-            Pill(state, LivePill.GUIDE, stringResource(R.string.live_pill_guide), OwnTVIcon.EPG, marked)
+            val guide = state.guide
+            Pill(state, LivePill.GUIDE, stringResource(if (guide) R.string.live_pill_channels else R.string.live_pill_guide), if (guide) OwnTVIcon.GRID else OwnTVIcon.EPG, marked)
             Pill(
                 state, LivePill.SEARCH, query.trim().westernDigits().ifEmpty { stringResource(R.string.common_search) },
                 OwnTVIcon.SEARCH, marked, Modifier.widthIn(max = QUERY_MAX_WIDTH),
@@ -126,14 +127,14 @@ private fun Modifier.pillFocus(focus: LivePillFocus, pill: LivePill): Modifier {
         .onFocusChanged { if (it.isFocused) focus.last = pill }
 }
 
-/** Up to the tabs, down into the cards, and along the row; past its ends a key does nothing. */
+/** Up to the tabs, down into the cards or the guide, and along the row; past its ends a key does nothing. */
 @Composable
 private fun Modifier.pillKeys(state: LivePageState): Modifier {
     val layoutDirection = LocalLayoutDirection.current
     return onPreviewKeyEvent { e ->
         val action: () -> Unit = when (e.key) {
             Key.DirectionUp -> ({ state.host.onFocusBar() })
-            Key.DirectionDown -> state::enterCards
+            Key.DirectionDown -> state::belowPills
             else -> {
                 val way = e.key.horizontalDirection(layoutDirection) ?: return@onPreviewKeyEvent false
                 ({

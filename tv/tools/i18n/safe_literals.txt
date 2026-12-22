@@ -130,8 +130,6 @@
 4	empty	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	$channelId|
 1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	${channel.id}|$shift
-1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	${channel.id}|$shift|$from|$to
-1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	${channel.id}|${shiftFor(channel)}|$from|$to
 1	log	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	EpgViewModel
 1	log	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	Stalker catch-up resolve failed channelId=${channel.id}
 1	log	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	cache-reused
@@ -284,6 +282,10 @@
 1	log	app/src/main/java/tv/own/owntv/features/live/ZapTuneDelay.kt	rapid (previous press ${nowMs - (lastPressMs ?: nowMs)}ms ago)$panel
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveChannelGrid.kt	live_card
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveChannelGrid.kt	live_heading
+1	empty	app/src/main/java/tv/own/owntv/features/live/mono/LiveGuideEffects.kt	\0
+1	regex	app/src/main/java/tv/own/owntv/features/live/mono/LiveGuideEffects.kt	\\s+
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveGuidePane.kt	no_guide_row
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveGuidePane.kt	timetable_row
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveHero.kt	·
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveOptionsPanel.kt	${isolated(it.title)} · ${formatTimeRange(formatTime(it.startMs), formatTime(it.stopMs))}
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveOptionsPanel.kt	hide
@@ -291,7 +293,6 @@
 1	log	app/src/main/java/tv/own/owntv/features/live/mono/LivePageEffects.kt	preview rest ${SystemClock.elapsedRealtime() - focusedAt}ms channel=#${focus.channel.id}
 1	empty	app/src/main/java/tv/own/owntv/features/live/mono/LiveStates.kt	\0
 1	empty	app/src/main/java/tv/own/owntv/features/live/mono/MonoCategoryName.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveCategoryRail.kt	mono_live_cat
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDayActions.kt	\0
 1	locale	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDayActions.kt	EEEMMMd
 1	empty	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDialogs.kt	\0
@@ -300,15 +301,9 @@
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDialogs.kt	day_prog
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDialogs.kt	epg_cand
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDialogs.kt	·
-1	empty	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveEpgGrid.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveEpgGrid.kt	mono_epg_row
-1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveEpgGrid.kt	mono_heading
-1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveEpgGrid.kt	tnum
 1	locale	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveMenus.kt	EEEMMMd
-1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveStripCanvas.kt	${isolated(detail.channelName)} · $metaBits
-1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveStripCanvas.kt	${isolated(detail.channelName)} · ${detail.liveBadge}
-1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveStripCanvas.kt	tnum
-1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveStripCanvas.kt	·
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/NoGuideRow.kt	no_guide_card
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/TimetableStrip.kt	tnum
 1	technical	app/src/main/java/tv/own/owntv/features/more/MonoErrorLogPane.kt	${i}_${e.atMs}
 1	technical	app/src/main/java/tv/own/owntv/features/more/MonoErrorLogPane.kt	dMMM
 1	technical	app/src/main/java/tv/own/owntv/features/more/MonoErrorLogPane.kt	error_log_entry

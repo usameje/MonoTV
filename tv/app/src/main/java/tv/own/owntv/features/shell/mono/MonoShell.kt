@@ -556,6 +556,10 @@ internal fun MonoShell(
                                                     content.openSourceAdd = true
                                                     onSelectSection(MainSection.SETTINGS)
                                                 },
+                                                onAddEpg = {
+                                                    content.openEpgAdd = true
+                                                    onSelectSection(MainSection.SETTINGS)
+                                                },
                                                 guideAsked = selectedSection == MainSection.EPG,
                                                 onGuideClosed = {
                                                     if (selectedSection == MainSection.EPG && MainSection.LIVE_TV in visibleSections) onSelectSection(MainSection.LIVE_TV)

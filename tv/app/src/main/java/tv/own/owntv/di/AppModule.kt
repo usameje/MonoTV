@@ -33,6 +33,7 @@ import tv.own.owntv.features.home.foryou.ForYouViewModel
 import tv.own.owntv.features.vod.mono.MonoVodHubViewModel
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.mono.LivePageViewModel
+import tv.own.owntv.features.live.mono.TimetableViewModel
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.profiles.ProfileGateSessionViewModel
 import tv.own.owntv.features.profiles.ProfilesViewModel
@@ -223,6 +224,7 @@ val appModule = module {
     viewModelOf(::SportsViewModel)
     viewModelOf(::SportsSettingsViewModel)
     viewModelOf(::LivePageViewModel)
+    viewModelOf(::TimetableViewModel)
     viewModelOf(::PlayerButtonsSettingsViewModel)
     // 24 constructor parameters — past the highest arity Koin's `*Of` DSL generates; named
     // arguments for the same reason as the binding below.

@@ -17,7 +17,9 @@ import kotlinx.coroutines.flow.collectLatest
 import tv.own.owntv.core.categorylock.firstUnsealed
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.features.live.LiveExit
 import tv.own.owntv.features.live.LivePerf
+import tv.own.owntv.features.live.LiveSteps
 import tv.own.owntv.player.LiveDiagnosticsLog
 
 /** How long the search waits for the last letter before it reads, and a little more. */
@@ -29,33 +31,45 @@ private const val MODAL_CLOSED_MS = 60L
 internal fun LivePageEffects(state: LivePageState) {
     GuideAskedEffect(state)
     ClosedCategoryEffect(state)
-    val cardsOnScreen = !state.page.guideOpen
+    EntryHookEffect(state)
+    // Which of the two views it is comes from the settings: until then there is none to send focus to.
+    if (!state.page.view.ready) return
     val modal = state.overlay.hasAnyModal
-    if (cardsOnScreen) {
-        EntryHookEffect(state)
+    if (state.guide) {
+        // Before the way in, so that a new list does not start over once focus is in it.
+        GuideListEffect(state)
+        EnterGuideEffect(state)
+        GuideAfterPlayerEffect(state)
+        HeroProgrammeEffect(state)
+    } else {
         EnterCardsEffect(state)
         AfterPlayerEffect(state)
-        RevealEffect(state)
-        EmptyListEffect(state)
-        LivePreviewEffect(state, active = state.calls.previewEnabled && !modal && !state.content.hasNoChannel)
-        AfterModalEffect(state, modal)
     }
-    BackHandler(enabled = cardsOnScreen && state.contentFocused && !modal) {
-        if (state.pills.hasFocus) state.host.onFocusBar() else state.toPill()
+    RevealEffect(state)
+    EmptyListEffect(state)
+    LivePreviewEffect(state, active = state.calls.previewEnabled && !modal && !state.content.hasNoChannel)
+    AfterModalEffect(state, modal)
+    BackHandler(enabled = state.contentFocused && !modal) {
+        val now = System.currentTimeMillis()
+        when (LiveSteps.onBack(state.pills.hasFocus, state.timePlace(now))) {
+            LiveExit.NOW -> state.timetable.time.toNow(now)
+            LiveExit.PILLS -> state.toPill()
+            LiveExit.TABS -> state.host.onFocusBar()
+        }
     }
 }
 
-/** A remote shortcut or the start-up choice asks for the timetable. */
+/** A remote shortcut or the start-up choice asks for the guide, for as long as its section is the one on show. */
 @Composable
 private fun GuideAskedEffect(state: LivePageState) {
-    val reveal by state.liveVm.reveal.collectAsStateWithLifecycle()
-    LaunchedEffect(state.host.guideAsked) { if (state.host.guideAsked && !state.page.guideOpen) state.openGuide() }
-    // "Go to channel" with the timetable open, or the start on it: the row of that channel.
-    LaunchedEffect(reveal, state.page.guideOpen) {
-        val wanted = reveal ?: return@LaunchedEffect
-        if (!state.page.guideOpen) return@LaunchedEffect
-        state.page.openGuide(LiveSpot(wanted.id, wanted.position))
-        state.liveVm.revealDone()
+    val asked = state.host.guideAsked
+    var before by remember(state) { mutableStateOf(false) }
+    LaunchedEffect(asked) {
+        if (asked == before) return@LaunchedEffect
+        before = asked
+        if (!asked) state.page.view.guideGone()
+        // Back from the player, the page goes on as it was.
+        else if (!state.calls.restoreFocus) state.openGuide()
     }
 }
 
@@ -102,16 +116,13 @@ private fun AfterPlayerEffect(state: LivePageState) {
     }
 }
 
-/** Search's "Go to channel" and the start-up channel: focus goes to its card. */
+/** Search's "Go to channel" and the start-up channel: focus goes to it. */
 @Composable
 private fun RevealEffect(state: LivePageState) {
     val reveal by state.liveVm.reveal.collectAsStateWithLifecycle()
     LaunchedEffect(reveal) {
         val wanted = reveal ?: return@LaunchedEffect
-        // The timetable was opened in this very moment: it takes the channel.
-        if (state.page.guideOpen) return@LaunchedEffect
-        state.page.memory.note(wanted.key, wanted.id, wanted.position)
-        state.cards.entering = LiveEntry(wanted.key, GridTarget(wanted.position, wanted.id))
+        state.reveal(LiveEntry(wanted.key, GridTarget(wanted.position, wanted.id)), wanted.atStart)
         state.liveVm.revealDone()
     }
 }
@@ -134,7 +145,7 @@ private fun EmptyListEffect(state: LivePageState) {
     val empty = state.content.hasNoChannel
     LaunchedEffect(empty, state.calls.previewEnabled) {
         if (!empty || !state.calls.previewEnabled) return@LaunchedEffect
-        // Back from the timetable the page may still hold the answer for the list it was left with.
+        // Back from the other view the page may still hold the answer for the list it was left with.
         withFrameNanos { }
         if (state.content.hasNoChannel) {
             state.liveVm.stopPreview()
@@ -145,7 +156,7 @@ private fun EmptyListEffect(state: LivePageState) {
 
 /**
  * The hero and the preview follow focus once it has rested. Every visit asks again, so a channel that could not
- * play is tried again; one that plays already only goes on. Before focus was in the cards they show the card it
+ * play is tried again; one that plays already only goes on. Before focus was in the list they show the channel it
  * will go to.
  */
 @Composable
@@ -156,7 +167,7 @@ private fun LivePreviewEffect(state: LivePageState, active: Boolean) {
     val sealed by liveVm.selectedSealed.collectAsStateWithLifecycle()
     LaunchedEffect(state, active, previewOn, onOk, sealed) {
         if (!active || sealed) return@LaunchedEffect
-        snapshotFlow { state.cards.latest ?: state.candidate()?.let { CardFocus(it, 0) } }.collectLatest { focus ->
+        snapshotFlow { state.latest ?: state.candidate()?.let { CardFocus(it, 0) } }.collectLatest { focus ->
             if (focus == null) return@collectLatest
             val focusedAt = SystemClock.elapsedRealtime()
             delay(LivePreviewPolicy.REST_MS)
@@ -170,8 +181,9 @@ private fun LivePreviewEffect(state: LivePageState, active: Boolean) {
     }
 }
 
-/** The card focus will enter, before it was in the cards. Never a channel whose category a relock has closed since. */
+/** The channel focus will enter, before it was in the list. Never a channel whose category a relock has closed since. */
 private fun LivePageState.candidate(): ChannelEntity? {
+    if (guide) return firstUnsealed(listOf(guideCandidate()), liveVm.sealedCategories.value) { it.categoryId }
     val rows = port.rows?.takeIf { it.key == key } ?: return null
     val spot = page.memory.next(rows.key, afterPlayer = calls.restoreFocus, liveVm.previewChannel.value?.id, rows::indexOf)
     val card = port.cardFor(GridTarget.of(spot))?.let(rows::at)
@@ -191,13 +203,13 @@ private fun AfterModalEffect(state: LivePageState, modal: Boolean) {
         }
         val origin = back ?: return@LaunchedEffect
         back = null
-        if (state.page.guideOpen) return@LaunchedEffect
         delay(if (origin == ModalOrigin.SEARCH) SEARCH_SETTLE_MS else MODAL_CLOSED_MS)
         when (origin) {
             ModalOrigin.PILL -> state.toPill(state.pills.last)
-            // Only now is the panel's window gone, so nothing takes the focus back from the cards.
+            // Only now is the panel's window gone, so nothing takes the focus back from the list.
             ModalOrigin.PICKER -> state.overlay.takePicked()?.let(state::open) ?: state.toPill()
-            ModalOrigin.CARDS -> state.enter(GridTarget.of(state.page.memory.at(state.key)))
+            ModalOrigin.CATEGORIES -> state.toCategories(state.categories.last)
+            ModalOrigin.LIST -> state.enter(GridTarget.of(state.page.memory.at(state.key)))
             // With a search on, its first result; without one, its pill.
             ModalOrigin.SEARCH -> if (state.liveVm.searchQuery.value.isBlank()) state.toPill(LivePill.SEARCH) else state.enter(GridTarget())
         }
@@ -205,14 +217,15 @@ private fun AfterModalEffect(state: LivePageState, modal: Boolean) {
 }
 
 private enum class ModalOrigin {
-    PILL, PICKER, CARDS, SEARCH;
+    PILL, PICKER, CATEGORIES, LIST, SEARCH;
 
     companion object {
         fun of(state: LivePageState, search: Boolean): ModalOrigin = when {
             search -> SEARCH
             state.overlay.pickerOpen -> PICKER
             state.pills.hasFocus -> PILL
-            else -> CARDS
+            state.guide && state.categories.hasFocus -> CATEGORIES
+            else -> LIST
         }
     }
 }

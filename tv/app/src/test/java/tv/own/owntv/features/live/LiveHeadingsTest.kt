@@ -2,14 +2,13 @@ package tv.own.owntv.features.live
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.live.ChannelHeading
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
 
-/** Headings in a list: where they show, what they do to the counts, and how focus passes them. */
+/** Headings in a list: where they show and what they do to the counts. */
 class LiveHeadingsTest {
 
     @Test
@@ -48,29 +47,5 @@ class LiveHeadingsTest {
         )
         assertEquals(37, counts.withoutHeadings(headings, emptySet()).getValue(LiveKey.All))
         assertEquals(counts, counts.withoutHeadings(emptyMap(), emptySet()))
-    }
-
-    /** H c c H H c H */
-    private val headingRows = setOf(0, 3, 4, 6)
-    private fun from(index: Int, direction: Int) = channelRowFrom(index, direction, 7) { it in headingRows }
-    private fun nearest(index: Int) = nearestChannelRow(index, 7) { it in headingRows }
-
-    @Test
-    fun `a step passes over headings`() {
-        assertEquals(5, from(3, 1))
-        assertEquals(2, from(4, -1))
-        assertEquals(1, from(1, 1))
-        assertNull("nothing above the first channel", from(0, -1))
-        assertNull("nothing below the last", from(6, 1))
-    }
-
-    @Test
-    fun `a jump lands on the nearest channel`() {
-        assertEquals(1, nearest(0))
-        assertEquals(5, nearest(3))
-        assertEquals(5, nearest(6))
-        assertEquals(5, nearest(99))
-        assertNull(nearestChannelRow(0, 0) { false })
-        assertNull(nearestChannelRow(1, 3) { true })
     }
 }

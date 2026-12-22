@@ -25,6 +25,10 @@
     <string name="live_failure_failed">再生を開始できませんでした。少し待ってからもう一度お試しください。</string>
     <string name="live_failure_change_channel">チャンネル切り替え</string>
     <string name="live_pill_guide">番組表</string>
+    <string name="live_pill_channels">チャンネル</string>
+    <string name="live_without_guide">番組表なし (%1$s)</string>
+    <string name="live_no_guide_in_list">これらのチャンネルには番組表がありません</string>
+    <string name="live_match_guide">番組表を照合</string>
     <string name="live_empty_favorites">チャンネルでOKを長押しすると、ここに追加されます</string>
     <string name="live_empty_history">視聴したチャンネルがここに表示されます</string>
     <string name="browse_empty_my_list_movies">映画でOKを長押しすると、ここに追加されます</string>

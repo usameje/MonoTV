@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
 import tv.own.owntv.core.live.CategoryLabel
+import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LivePerf
 
 /** The chosen list's name. */
@@ -38,6 +39,7 @@ internal fun LiveContentArea(state: LivePageState, modifier: Modifier) {
     SideEffect {
         state.port.rows = rows
         state.content = content
+        state.contentKey = selectedKey
     }
     ListChangeEffect(state, rows)
     LiveNowInfoEffect(liveVm, rows, state.slot)
@@ -45,20 +47,24 @@ internal fun LiveContentArea(state: LivePageState, modifier: Modifier) {
         when (content) {
             LiveContent.CARDS -> LiveChannelGrid(rows, state.slot, state.fit, rememberChPaging(), state.exits, Modifier.fillMaxSize())
             LiveContent.LOADING -> LiveGridSkeleton(state.fit)
-            else -> LiveStateMessage(
-                content = content,
-                list = selectedKey,
-                category = monoCategoryText(selectedLabel(state)),
-                query = query,
-                button = state.stateButton,
-                exits = state.exits,
-                onEnterPin = state::enterPin,
-                onSearch = { state.overlay.filterDialogOpen = true },
-                onAddPlaylist = { state.host.onAddPlaylist() },
-            )
+            else -> LivePageMessage(state, content, selectedKey, query)
         }
     }
 }
+
+/** What stands in the place of the cards or the timetable. */
+@Composable
+internal fun LivePageMessage(state: LivePageState, content: LiveContent, list: LiveKey, query: String) = LiveStateMessage(
+    content = content,
+    list = list,
+    category = monoCategoryText(selectedLabel(state)),
+    query = query,
+    button = state.stateButton,
+    exits = state.messageExits,
+    onEnterPin = state::enterPin,
+    onSearch = { state.overlay.filterDialogOpen = true },
+    onAddPlaylist = { state.host.onAddPlaylist() },
+)
 
 /** Another list starts at its own place, and the card focus is on is remembered for the way back. */
 @Composable

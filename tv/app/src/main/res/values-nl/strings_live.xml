@@ -25,6 +25,10 @@
     <string name="live_failure_failed">De zender is niet gestart. Probeer het zo opnieuw.</string>
     <string name="live_failure_change_channel">Van zender wisselen</string>
     <string name="live_pill_guide">Tv-gids</string>
+    <string name="live_pill_channels">Zenders</string>
+    <string name="live_without_guide">Zonder gids (%1$s)</string>
+    <string name="live_no_guide_in_list">Geen tv-gids voor deze zenders</string>
+    <string name="live_match_guide">Gids koppelen</string>
     <string name="live_empty_favorites">Houd OK ingedrukt op een zender om die hier toe te voegen</string>
     <string name="live_empty_history">Zenders die je kijkt, verschijnen hier</string>
     <string name="browse_empty_my_list_movies">Houd OK ingedrukt op een film om die hier toe te voegen</string>

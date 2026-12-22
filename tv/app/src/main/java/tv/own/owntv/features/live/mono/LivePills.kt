@@ -5,7 +5,7 @@ import androidx.compose.ui.focus.FocusRequester
 import kotlin.math.abs
 import tv.own.owntv.core.live.LiveKey
 
-/** The pills above the cards, from the start side: the lists, then what works on them. */
+/** The pills above the cards and the guide, from the start side: the lists, then what works on them. */
 internal enum class LivePill { CATEGORY, FAVORITES, RECENT, GUIDE, SEARCH }
 
 /** What the pill row shows and where its keys lead. */
@@ -34,10 +34,15 @@ internal object LivePills {
      * The pill nearest above a card in [column] of [columns]. [centres] are the pills' middles as a share of the
      * row's width from the start side, so it is the same in both writing directions.
      */
-    fun above(column: Int, columns: Int, centres: Map<LivePill, Float>): LivePill {
-        val card = (column + 0.5f) / columns.coerceAtLeast(1)
-        return centres.minByOrNull { (_, centre) -> abs(centre - card) }?.key ?: LivePill.CATEGORY
-    }
+    fun above(column: Int, columns: Int, centres: Map<LivePill, Float>): LivePill =
+        nearest((column + 0.5f) / columns.coerceAtLeast(1), centres)
+
+    /** The pill nearest above the place [at], a share of the width like the [centres]. */
+    fun nearest(at: Float, centres: Map<LivePill, Float>): LivePill =
+        centres.minByOrNull { (_, centre) -> abs(centre - at) }?.key ?: LivePill.CATEGORY
+
+    /** Down in the guide: the pills of the lists stand over the category list, the other two over the timetable. */
+    fun overCategories(pill: LivePill): Boolean = pill != LivePill.GUIDE && pill != LivePill.SEARCH
 }
 
 /** The pills' focus, and where each stands. */
@@ -63,6 +68,8 @@ internal class LivePillFocus {
     fun placed(pill: LivePill, centre: Float) { centres[pill] = centre }
 
     fun above(column: Int, columns: Int): LivePill = LivePills.above(column, columns, centres)
+
+    fun nearest(at: Float): LivePill = LivePills.nearest(at, centres)
 
     private fun ask(pill: LivePill): Boolean = pill in shown && runCatching { requester(pill).requestFocus() }.getOrDefault(false)
 }

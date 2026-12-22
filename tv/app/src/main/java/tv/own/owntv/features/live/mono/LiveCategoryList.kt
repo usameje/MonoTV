@@ -1,0 +1,139 @@
+package tv.own.owntv.features.live.mono
+
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import tv.own.owntv.core.i18n.HorizontalDirection
+import tv.own.owntv.core.i18n.horizontalDirection
+import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.features.vod.mono.MonoCategoryRows
+import tv.own.owntv.features.vod.mono.MonoPickerEntry
+import tv.own.owntv.features.vod.mono.monoPickerItems
+import tv.own.owntv.ui.components.mono.showCentred
+import tv.own.owntv.ui.shared.format.westernDigits
+
+/** The categories as the picker and the list beside the timetable show them. */
+@Composable
+internal fun rememberCategoryEntries(state: LivePageState): List<MonoPickerEntry> {
+    val items by state.liveVm.railItems.collectAsStateWithLifecycle()
+    val counts by state.liveVm.railCounts.collectAsStateWithLifecycle()
+    return monoPickerItems(liveListOrder(items)).map { item ->
+        val label = monoCategoryLabel(item)
+        MonoPickerEntry(item, label.name.westernDigits(), label.detail?.westernDigits(), counts[item.key])
+    }
+}
+
+/** The focus of the category list beside the timetable. */
+@Stable
+internal class LiveCategoryFocus {
+    val list = LazyListState()
+    private val rows = HashMap<LiveKey, FocusRequester>()
+
+    /** Someone sends focus here: to [Asked.key], or to the category on show. */
+    var asked by mutableStateOf<Asked?>(null)
+
+    /** Focus is in the list. */
+    var hasFocus = false
+
+    /** The category focus was on last: its menu gives focus back to it. */
+    var last: LiveKey? = null
+    var shown: List<LiveKey> = emptyList()
+
+    fun row(key: LiveKey): FocusRequester = rows.getOrPut(key) { FocusRequester() }
+
+    fun request(key: LiveKey? = null) { asked = Asked(key) }
+
+    /** One wish for focus; each is new, also for the same category. */
+    class Asked(val key: LiveKey?)
+}
+
+/** What a key does in the category list; null leaves it to the list. */
+internal enum class CategoryMove { PILLS, TIMETABLE, NOTHING }
+
+/** Up from the first row leads to the pills, the end side to the timetable; the other two edges lead nowhere. */
+internal fun categoryMove(row: Int, count: Int, move: GridMove): CategoryMove? = when (move) {
+    GridMove.UP -> CategoryMove.PILLS.takeIf { row <= 0 }
+    GridMove.DOWN -> CategoryMove.NOTHING.takeIf { row >= count - 1 }
+    GridMove.START -> CategoryMove.NOTHING
+    GridMove.END -> CategoryMove.TIMETABLE
+}
+
+/** The picker's own list, always open beside the timetable. Walking it changes nothing; OK opens. */
+@Composable
+internal fun LiveCategoryList(state: LivePageState, modifier: Modifier) {
+    val entries = rememberCategoryEntries(state)
+    val selectedKey by state.liveVm.selectedKey.collectAsStateWithLifecycle()
+    val focus = state.categories
+    val keys = remember(entries) { entries.map { it.item.key } }
+    SideEffect { focus.shown = keys }
+    LaunchedEffect(focus.asked, keys.isEmpty()) {
+        val asked = focus.asked ?: return@LaunchedEffect
+        if (keys.isEmpty()) return@LaunchedEffect
+        val at = keys.indexOf(asked.key ?: selectedKey).coerceAtLeast(0)
+        focus.list.showCentred(at)
+        runCatching { focus.row(keys[at]).requestFocus() }
+        focus.asked = null
+    }
+    // Before focus was in it, the list stands at the category on show.
+    LaunchedEffect(selectedKey, keys.isEmpty()) {
+        if (!focus.hasFocus && focus.asked == null && keys.isNotEmpty()) focus.list.showCentred(keys.indexOf(selectedKey).coerceAtLeast(0))
+    }
+    MonoCategoryRows(
+        filtered = entries,
+        selectedKey = selectedKey,
+        listState = focus.list,
+        hasMenu = { it.hasLiveMenu },
+        onSelect = state::open,
+        onLongPress = state::categoryMenu,
+        modifier = modifier.onFocusChanged { focus.hasFocus = it.hasFocus }.categoryKeys(state).focusGroup(),
+    ) { at ->
+        val key = keys[at]
+        Modifier.focusRequester(focus.row(key)).onFocusChanged { if (it.hasFocus) focus.last = key }
+    }
+}
+
+@Composable
+private fun Modifier.categoryKeys(state: LivePageState): Modifier {
+    val layoutDirection = LocalLayoutDirection.current
+    return onPreviewKeyEvent { e ->
+        val focus = state.categories
+        val move = e.key.gridMove(layoutDirection) ?: return@onPreviewKeyEvent false
+        val action = categoryMove(focus.shown.indexOf(focus.last), focus.shown.size, move) ?: return@onPreviewKeyEvent false
+        if (e.type == KeyEventType.KeyDown) when (action) {
+            CategoryMove.PILLS -> state.toPill(state.pills.nearest(LiveGuideMetrics.categoryShare(state.paneWidth)))
+            CategoryMove.TIMETABLE -> state.enterCards()
+            CategoryMove.NOTHING -> Unit
+        }
+        true
+    }
+}
+
+/** The arrow keys as ways through the page, in both writing directions. */
+internal fun Key.gridMove(layoutDirection: LayoutDirection): GridMove? = when (this) {
+    Key.DirectionUp -> GridMove.UP
+    Key.DirectionDown -> GridMove.DOWN
+    else -> when (horizontalDirection(layoutDirection)) {
+        HorizontalDirection.START -> GridMove.START
+        HorizontalDirection.END -> GridMove.END
+        null -> null
+    }
+}
