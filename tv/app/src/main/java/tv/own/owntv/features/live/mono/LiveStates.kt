@@ -85,7 +85,7 @@ internal fun LiveStateMessage(
     }
 }
 
-/** Up goes above the message and the start to the list; nothing lies the other two ways. */
+/** Up and the start lead to the pills; nothing lies the other two ways. */
 @Composable
 private fun Modifier.stateKeys(exits: LiveGridExits): Modifier {
     val layoutDirection = LocalLayoutDirection.current
@@ -93,7 +93,7 @@ private fun Modifier.stateKeys(exits: LiveGridExits): Modifier {
         val way = e.key.horizontalDirection(layoutDirection)
         if (way == null && e.key != Key.DirectionUp && e.key != Key.DirectionDown) return@onPreviewKeyEvent false
         if (e.type == KeyEventType.KeyDown) {
-            if (e.key == Key.DirectionUp) exits.above() else if (way == HorizontalDirection.START) exits.list()
+            if (e.key == Key.DirectionUp || way == HorizontalDirection.START) exits.start()
         }
         true
     }

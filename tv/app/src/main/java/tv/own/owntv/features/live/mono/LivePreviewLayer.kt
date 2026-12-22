@@ -49,11 +49,11 @@ private const val FADE_MS = 180
 
 /**
  * The preview behind the whole page: one surface for the cards and the guide, so it never starts over. Until a
- * picture plays, and when none can, the channel's logo stands on the page's colour. [browse] is 1 while focus is
- * in the list or the cards, where the scrims are stronger.
+ * picture plays, and when none can, the channel's logo stands on the page's colour. [guide] is 1 while the
+ * timetable is open, where the scrims are stronger.
  */
 @Composable
-internal fun LivePreviewLayer(hero: LiveHeroState, engine: LivePreviewEngine, showVideo: Boolean, browse: State<Float>, modifier: Modifier = Modifier) {
+internal fun LivePreviewLayer(hero: LiveHeroState, engine: LivePreviewEngine, showVideo: Boolean, guide: State<Float>, modifier: Modifier = Modifier) {
     val state by engine.state.collectAsStateWithLifecycle()
     LaunchedEffect(state) { if (state == LivePreviewEngine.State.PLAYING) LivePerf.previewPlaying() }
     val background = MonoThemeTokens.colors.background
@@ -64,7 +64,7 @@ internal fun LivePreviewLayer(hero: LiveHeroState, engine: LivePreviewEngine, sh
             ExoPreviewSurface(engine = engine, centerCrop = true, modifier = Modifier.fillMaxSize())
         }
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = cover.value }.background(background)) { hero.channel?.let { PreviewLogo(it) } }
-        PreviewScrims(background, browse)
+        PreviewScrims(background, guide)
     }
 }
 
@@ -84,12 +84,12 @@ private fun PreviewLogo(channel: ChannelEntity) {
     }
 }
 
-private const val LOGO_AREA = 0.62f
+private const val LOGO_AREA = 0.46f
 
 @Composable
-private fun PreviewScrims(background: Color, browse: State<Float>) {
+private fun PreviewScrims(background: Color, guide: State<Float>) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    // Behind the hero's text and the category list, from the start edge.
+    // Behind the hero's text, from the start edge.
     val start = arrayOf(0f to background.copy(alpha = 0.90f), 0.34f to background.copy(alpha = 0.72f), 0.66f to Color.Transparent)
     val side = if (rtl) start.map { (at, color) -> 1f - at to color }.reversed().toTypedArray() else start
     Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(*side)))
@@ -97,13 +97,13 @@ private fun PreviewScrims(background: Color, browse: State<Float>) {
         Modifier.fillMaxSize().background(
             Brush.verticalGradient(
                 0f to background.copy(alpha = 0.72f), 0.16f to background.copy(alpha = 0.10f),
-                0.40f to background.copy(alpha = 0.20f), 0.58f to background.copy(alpha = 0.92f), 1f to background,
+                0.28f to background.copy(alpha = 0.20f), 0.46f to background.copy(alpha = 0.90f), 0.62f to background, 1f to background,
             ),
         ),
     )
-    // The cards have moved up: the picture stays bright above them only.
+    // The timetable begins higher: the picture stays bright above it only.
     Box(
-        Modifier.fillMaxSize().graphicsLayer { alpha = browse.value }.background(
+        Modifier.fillMaxSize().graphicsLayer { alpha = guide.value }.background(
             Brush.verticalGradient(0f to Color.Transparent, 0.12f to background.copy(alpha = 0.20f), 0.27f to background.copy(alpha = 0.86f), 0.45f to background.copy(alpha = 0.95f)),
         ),
     )

@@ -5,9 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.parser.XtEpgEntry
@@ -64,7 +66,7 @@ internal fun nowProgress(programme: XtEpgEntry, nowMs: Long): Float? =
 
 /**
  * A channel: its logo, else its name as the picture; the name, the quality and the favourite mark; with a guide
- * what is on now. The card has the same size with and without a guide, so nothing moves when one arrives.
+ * what is on now, and the name in one line. Every card has the same size, so nothing moves when a guide arrives.
  */
 @Composable
 internal fun LiveChannelCard(slot: LiveCardSlot, channel: ChannelEntity, index: Int, width: Dp) {
@@ -75,45 +77,46 @@ internal fun LiveChannelCard(slot: LiveCardSlot, channel: ChannelEntity, index: 
     FocusableCard(
         onClick = { slot.onPlay(channel) },
         width = width,
-        artworkHeight = CardSizes.channelHeight,
+        artworkHeight = CardSizes.liveChannelHeight,
         onLongClick = { slot.onMenu(channel) },
         modifier = Modifier
             .focusRequester(slot.focus.requester(index))
             .onFocusChanged { if (it.isFocused) slot.focus.focused(index, channel) },
     ) { focused ->
-        CardBody(shown.name, channel.displayLogoUrl, programme, slot.now, focused)
+        val logoWidth = if (favorite || shown.quality != null) CardSizes.liveLogoWidthWithMark else CardSizes.liveLogoWidth
+        CardBody(shown.name, channel.displayLogoUrl, logoWidth, programme, slot.now, focused)
         CardMarks(shown.quality, favorite)
     }
 }
 
 @Composable
-private fun CardBody(name: String, logo: String?, programme: XtEpgEntry?, now: State<Long>, focused: Boolean) {
+private fun CardBody(name: String, logo: String?, logoWidth: Dp, programme: XtEpgEntry?, now: State<Long>, focused: Boolean) {
     val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
+    val typography = MonoThemeTokens.typography
     var logoFailed by remember(logo) { mutableStateOf(false) }
     val hasLogo = !logo.isNullOrBlank() && !logoFailed
     val progress = programme?.let { nowProgress(it, now.value) }
     Column(
-        Modifier.fillMaxSize().padding(spacing.md),
-        verticalArrangement = Arrangement.spacedBy(spacing.xs, Alignment.CenterVertically),
+        Modifier.fillMaxSize().padding(MonoThemeTokens.spacing.sm),
+        verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (hasLogo) {
             ChannelLogoTile(
                 logoUrl = logo,
                 // Gives way to the text when the user's font is large.
-                modifier = Modifier.weight(1f, fill = false).width(CardSizes.channelLogoWidth).heightIn(max = CardSizes.channelLogoHeight)
-                    .clip(MonoThemeTokens.shapes.medium),
-                imageModifier = Modifier.fillMaxSize().padding(spacing.xs),
+                modifier = Modifier.weight(1f, fill = false).width(logoWidth).heightIn(max = CardSizes.liveLogoHeight)
+                    .clip(MonoThemeTokens.shapes.small),
                 fill = Color.Transparent,
                 surface = colors.surface,
             ) { SideEffect { logoFailed = true } }
+            Spacer(Modifier.height(LOGO_GAP))
         }
         MonoText(
             text = name.westernDigits(),
-            style = if (hasLogo) MonoThemeTokens.typography.cardTitle else MonoThemeTokens.typography.heading,
+            style = if (hasLogo) typography.cardTitle.copy(lineHeight = CARD_LINE) else typography.heading,
             color = colors.onBackground,
-            maxLines = 2,
+            maxLines = if (progress == null) 2 else 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
@@ -121,31 +124,29 @@ private fun CardBody(name: String, logo: String?, programme: XtEpgEntry?, now: S
         if (programme != null && progress != null) {
             MonoText(
                 text = programme.title.westernDigits(),
-                style = MonoThemeTokens.typography.meta,
+                style = typography.meta.copy(lineHeight = CARD_LINE),
                 color = if (focused) colors.onBackground else colors.onSurfaceMuted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
-            MonoProgressBar(progress, Modifier.fillMaxWidth())
+            Spacer(Modifier.height(3.dp))
+            MonoProgressBar(progress, Modifier.fillMaxWidth(), height = 3.dp)
         }
     }
 }
 
-/** The favourite mark and the quality, in the top corner at the end side. */
+/** The smallest text of the design in lines that leave room for two under the logo. */
+private val CARD_LINE = 18.sp
+private val LOGO_GAP = 6.dp
+
+/** The favourite mark and the quality, in the two top corners beside the logo. */
 @Composable
 private fun BoxScope.CardMarks(quality: String?, favorite: Boolean) {
-    if (quality == null && !favorite) return
-    val spacing = MonoThemeTokens.spacing
-    Row(
-        Modifier.align(Alignment.TopEnd).padding(spacing.sm),
-        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (favorite) OwnTVIcon(OwnTVIcon.FAVORITE, MonoThemeTokens.colors.accent, Modifier.size(14.dp), filled = true)
-        if (quality != null) MonoTechBadge(quality)
-    }
+    val edge = MonoThemeTokens.spacing.xs
+    if (favorite) OwnTVIcon(OwnTVIcon.FAVORITE, MonoThemeTokens.colors.accent, Modifier.align(Alignment.TopStart).padding(edge + 2.dp).size(14.dp), filled = true)
+    if (quality != null) MonoTechBadge(quality, Modifier.align(Alignment.TopEnd).padding(edge))
 }
 
 /** A card whose channel is not read yet: the same size, nothing in it moves later. */
@@ -153,11 +154,11 @@ private fun BoxScope.CardMarks(quality: String?, favorite: Boolean) {
 internal fun LiveCardSkeleton(width: Dp) {
     val colors = MonoThemeTokens.colors
     Box(
-        Modifier.size(width, CardSizes.channelHeight).background(colors.surface, MonoThemeTokens.shapes.medium),
+        Modifier.size(width, CardSizes.liveChannelHeight).background(colors.surface, MonoThemeTokens.shapes.medium),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm)) {
-            Box(Modifier.size(CardSizes.channelLogoWidth, CardSizes.channelLogoHeight).background(colors.surfaceVariant, MonoThemeTokens.shapes.small))
+            Box(Modifier.size(CardSizes.liveLogoWidthWithMark, CardSizes.liveLogoHeight).background(colors.surfaceVariant, MonoThemeTokens.shapes.small))
             Box(Modifier.width(width * 0.6f).padding(top = 2.dp).size(width * 0.6f, 12.dp).background(colors.surfaceVariant, MonoThemeTokens.shapes.small))
         }
     }

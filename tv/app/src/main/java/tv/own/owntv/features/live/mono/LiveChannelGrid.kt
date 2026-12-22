@@ -33,8 +33,8 @@ import tv.own.owntv.features.vod.mono.GridFit
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-/** Where keys lead out of the grid. */
-internal class LiveGridExits(val above: () -> Unit, val list: () -> Unit)
+/** Where keys lead out of the grid: up from its first row, with the column, and to the start from the first card of a row. */
+internal class LiveGridExits(val above: (column: Int) -> Unit, val start: () -> Unit)
 
 /** The channels of a list as cards, the playlist's dividers as section titles across the grid. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -56,7 +56,7 @@ internal fun LiveChannelGrid(
             state = focus.grid,
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalArrangement = Arrangement.spacedBy(gap),
-            // Room for the focused card to grow under the header.
+            // Room for the focused card to grow under the pills.
             contentPadding = PaddingValues(top = 8.dp, bottom = MonoThemeTokens.spacing.xl),
             modifier = modifier
                 .onFocusChanged { focus.inGrid = it.hasFocus }
@@ -101,7 +101,7 @@ internal fun LiveGridSkeleton(fit: GridFit, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(gap),
         contentPadding = PaddingValues(top = 8.dp),
         modifier = modifier.fillMaxSize(),
-    ) { items(fit.columns * 2) { LiveCardSkeleton(fit.cardWidth.dp) } }
+    ) { items(fit.columns * 3) { LiveCardSkeleton(fit.cardWidth.dp) } }
 }
 
 /** The arrows by [LiveGridSteps], not by the focus search: a heading or a short row never swallows one. */
@@ -120,7 +120,7 @@ private fun Modifier.gridKeys(rows: LiveRows, slot: LiveCardSlot, layoutDirectio
                 null -> return@onPreviewKeyEvent false
             }
         }
-        if (e.type == KeyEventType.KeyDown) slot.focus.move(rows.steps, move, exits.above, exits.list)
+        if (e.type == KeyEventType.KeyDown) slot.focus.move(rows.steps, move, exits)
         true
     }
 

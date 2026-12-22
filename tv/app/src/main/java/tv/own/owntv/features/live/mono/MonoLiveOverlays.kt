@@ -18,8 +18,12 @@ import tv.own.owntv.features.live.CatchupJumpDialog
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.ScheduleRecordingDialog
 import tv.own.owntv.features.shell.components.CategoryContextMenu
+import tv.own.owntv.features.vod.mono.MonoPickerEntry
+import tv.own.owntv.features.vod.mono.MonoVodCategoryPicker
+import tv.own.owntv.features.vod.mono.monoPickerItems
 import tv.own.owntv.ui.components.TextInputDialog
 import tv.own.owntv.features.live.LocalChannelNames
+import tv.own.owntv.ui.shared.format.westernDigits
 
 /** The menus and dialogs of the Live page, for the cards and the guide alike. */
 @Composable
@@ -182,10 +186,31 @@ private fun MonoLiveSecondaryDialogs(
     }
 }
 
+/** The picker behind the category pill: the page stays as it is until OK. */
+@Composable
+private fun LiveCategoryPicker(state: LivePageState) {
+    val overlay = state.overlay
+    val items by state.liveVm.railItems.collectAsStateWithLifecycle()
+    val counts by state.liveVm.railCounts.collectAsStateWithLifecycle()
+    val selectedKey by state.liveVm.selectedKey.collectAsStateWithLifecycle()
+    MonoVodCategoryPicker(
+        entries = monoPickerItems(liveListOrder(items)).map { item ->
+            val label = monoCategoryLabel(item)
+            MonoPickerEntry(item, label.name.westernDigits(), label.detail?.westernDigits(), counts[item.key])
+        },
+        selectedKey = selectedKey,
+        onSelect = overlay::pick,
+        onLongPress = state::categoryMenu,
+        onDismiss = { overlay.pickerOpen = false },
+    )
+}
+
 /** The menus over the cards. What needs the timetable opens it. */
 @Composable
 internal fun LivePageOverlays(state: LivePageState, host: MonoLiveHost, calls: LivePageCalls) {
     if (state.page.guideOpen) return
+    // Before the category menu, which opens over it.
+    if (state.overlay.pickerOpen) LiveCategoryPicker(state)
     val favorites by state.liveVm.favoriteIds.collectAsStateWithLifecycle()
     val sortMode by state.liveVm.sortMode.collectAsStateWithLifecycle()
     MonoLiveOverlaysHost(

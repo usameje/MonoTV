@@ -75,12 +75,24 @@ internal class MonoLiveOverlayState {
     var dayPickerOpen by mutableStateOf(false)
     var sortPickerOpen by mutableStateOf(false)
     var filterDialogOpen by mutableStateOf(false)
+    var pickerOpen by mutableStateOf(false)
+
+    /** Chosen in the picker with OK, and opened once the panel is gone. */
+    private var picked: LiveRailItem? = null
+
+    fun openPicker() { picked = null; pickerOpen = true }
+
+    /** OK in the picker. Back only closes it, and nothing is picked. */
+    fun pick(item: LiveRailItem) { picked = item; pickerOpen = false }
+
+    /** The choice, once. */
+    fun takePicked(): LiveRailItem? = picked.also { picked = null }
 
     val hasAnyModal: Boolean
         get() = optionsFor != null || futurePromptFor != null || daySheetFor != null ||
             catchupJumpFor != null || scheduleRecordingFor != null || renameFor != null ||
             matchEpgFor != null || offsetEpgFor != null || categoryMenuFor != null ||
-            dayPickerOpen || sortPickerOpen || filterDialogOpen
+            dayPickerOpen || sortPickerOpen || filterDialogOpen || pickerOpen
 }
 
 /** Computes an immediate, half-hour-aligned EPG timeline window around [nowMs]. */

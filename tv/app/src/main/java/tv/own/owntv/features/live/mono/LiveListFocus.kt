@@ -26,9 +26,6 @@ internal class LiveListFocus(val list: LazyListState) : CategoryListPort {
         private set
     override var selectedRow: Int? = null
 
-    /** Focus is in the list, its search field included. */
-    var hasFocus = false
-
     /** The row Down from the tabs and CH+/- continue from. */
     var focusedRow by mutableIntStateOf(0)
 

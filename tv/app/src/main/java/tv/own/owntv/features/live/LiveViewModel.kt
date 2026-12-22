@@ -817,7 +817,7 @@ class LiveViewModel(
     ) { c, query, sort, cs -> Args(c, query, sort, cs) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    /** The row a list is read from when it is chosen, and a count for reading the same list afresh. */
+    /** The row a list is read from when not the first, and a count for reading the same list afresh. */
     private var listFrom: Pair<LiveKey, Int>? = null
     private val listVisit = MutableStateFlow(0)
 
@@ -833,7 +833,9 @@ class LiveViewModel(
 
     private fun pagesOf(key: LiveKey): Flow<PagingData<ChannelEntity>> = listArgs.filterNotNull()
         // Only the headings of this list count: one found or lost elsewhere must not read the rows again.
-        .combine(headings) { args, h -> args.copy(leaveOut = headingsLeftOut(h, key, args.query, args.sort)) }
+        .combine(combine(headings, railItems, ::Pair)) { args, (h, rail) ->
+            args.copy(leaveOut = headingsLeftOut(h, key, args.query, args.sort, rail.firstOrNull { it.key == key }?.label?.name))
+        }
         .distinctUntilChanged()
         // Rebuild the pager when a folder gains/loses manual order: the fast-path plain
         // PagingSource doesn't observe content_order, so the switch must recreate it.
@@ -1081,10 +1083,10 @@ class LiveViewModel(
         _selected.value = previous
     }
 
-    /** The user picks [key], to be entered around row [at]: it is shown and remembered (see [LiveCategoryMemory]). Ignored under a pin. */
-    fun select(key: LiveKey, at: Int = 0) {
+    /** The user picks [key]: it is shown from its first row and remembered (see [LiveCategoryMemory]). Ignored under a pin. */
+    fun select(key: LiveKey) {
         if (lockedKey != null) return
-        if (key != _selected.value) listFrom = key to at
+        if (key != _selected.value) listFrom = null
         categoryMemory.picked(key)
         // Nothing of a locked category stays behind, and nothing plays behind its PIN.
         if (!playerOpen && railItems.value.lockBetween(_selected.value, key)) stopPreview()

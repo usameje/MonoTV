@@ -68,11 +68,12 @@ internal class LiveCardsFocus(val grid: LazyGridState, private val scope: Corout
     }
 
     /** One step from the card focus is on, or on its way to. */
-    fun move(steps: LiveGridSteps, move: GridMove, onAbove: () -> Unit, onList: () -> Unit) {
-        when (val next = steps.step(pending ?: index, move)) {
+    fun move(steps: LiveGridSteps, move: GridMove, exits: LiveGridExits) {
+        val from = pending ?: index
+        when (val next = steps.step(from, move)) {
             is GridStep.To -> go(next.index, next.reveal)
-            GridStep.Above -> { leave(); onAbove() }
-            GridStep.List -> { leave(); onList() }
+            GridStep.Above -> { leave(); exits.above(steps.columnOf(from)) }
+            GridStep.Start -> { leave(); exits.start() }
             GridStep.Stay -> Unit
         }
     }

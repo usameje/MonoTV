@@ -1,12 +1,7 @@
 package tv.own.owntv.features.live.mono
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -15,96 +10,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
-import tv.own.owntv.core.i18n.HorizontalDirection
-import tv.own.owntv.core.i18n.horizontalDirection
 import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.features.live.LivePerf
-import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.mono.PillButton
-import tv.own.owntv.ui.shared.components.MonoCountBadge
-import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-
-/** The category list with what the view model says about it. */
-@Composable
-internal fun LiveListColumn(state: LivePageState, modifier: Modifier) {
-    val items by state.liveVm.railItems.collectAsStateWithLifecycle()
-    val selectedKey by state.liveVm.selectedKey.collectAsStateWithLifecycle()
-    val query by state.liveVm.searchQuery.collectAsStateWithLifecycle()
-    val ordered = remember(items) { liveListOrder(items) }
-    LiveCategoryList(ordered, selectedKey, query, state.list, rememberChPaging(), state.listActions, modifier)
-}
 
 /** The chosen list's name. */
 @Composable
-private fun selectedLabel(state: LivePageState): CategoryLabel {
+internal fun selectedLabel(state: LivePageState): CategoryLabel {
     val items by state.liveVm.railItems.collectAsStateWithLifecycle()
     val selectedKey by state.liveVm.selectedKey.collectAsStateWithLifecycle()
     return items.firstOrNull { it.key == selectedKey }?.let { monoCategoryLabel(it) } ?: CategoryLabel(stringResource(R.string.content_category_all_channels))
-}
-
-/** The list's name and size, and the way to the timetable. */
-@Composable
-internal fun LiveContentHeader(state: LivePageState) {
-    val spacing = MonoThemeTokens.spacing
-    val colors = MonoThemeTokens.colors
-    val sealed by state.liveVm.selectedSealed.collectAsStateWithLifecycle()
-    val count by state.liveVm.count.collectAsStateWithLifecycle()
-    val query by state.liveVm.searchQuery.collectAsStateWithLifecycle()
-    Row(
-        Modifier.fillMaxWidth().padding(bottom = spacing.xs),
-        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-            MonoCategoryName(
-                label = selectedLabel(state),
-                style = MonoThemeTokens.typography.heading,
-                color = colors.onBackground,
-                detailColor = colors.onSurfaceMuted,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            // How many channels a closed category holds is the lock's business, and a search shows only some.
-            if (!sealed && count > 0 && query.isBlank()) MonoCountBadge(count, focused = false)
-        }
-        PillButton(
-            text = stringResource(R.string.content_epg_title),
-            onClick = state::openGuide,
-            translucent = true,
-            leadingIcon = { OwnTVIcon(OwnTVIcon.EPG, it, Modifier.size(15.dp)) },
-            modifier = Modifier.focusRequester(state.guideButton).guideButtonKeys(state),
-        )
-    }
-}
-
-@Composable
-private fun Modifier.guideButtonKeys(state: LivePageState): Modifier {
-    val layoutDirection = LocalLayoutDirection.current
-    return onPreviewKeyEvent { e ->
-        val action: () -> Unit = when (e.key) {
-            Key.DirectionUp -> fun() { state.buttons.request() }
-            Key.DirectionDown -> state::enterCards
-            else -> when (e.key.horizontalDirection(layoutDirection)) {
-                HorizontalDirection.START -> state::toList
-                HorizontalDirection.END -> ({})
-                null -> return@onPreviewKeyEvent false
-            }
-        }
-        if (e.type == KeyEventType.KeyDown) action()
-        true
-    }
 }
 
 /** The cards of the chosen list, or what stands in their place. */

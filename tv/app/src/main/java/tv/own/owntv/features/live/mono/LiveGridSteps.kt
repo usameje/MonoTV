@@ -15,7 +15,7 @@ internal sealed interface GridStep {
     data object Above : GridStep
 
     /** Towards the start from the first card of a row. */
-    data object List : GridStep
+    data object Start : GridStep
 }
 
 /**
@@ -41,12 +41,15 @@ internal class LiveGridSteps(private val count: Int, private val columns: Int, p
         return if (start > 0 && index - start < columns) start - 1 else index
     }
 
+    /** The column of the card at [index], from the start side. */
+    fun columnOf(index: Int): Int = (index - sectionStart(index)) % columns
+
     fun step(index: Int, move: GridMove): GridStep {
         val start = sectionStart(index)
         val end = sectionEnd(index)
-        val column = (index - start) % columns
+        val column = columnOf(index)
         return when (move) {
-            GridMove.START -> if (column == 0) GridStep.List else to(index - 1)
+            GridMove.START -> if (column == 0) GridStep.Start else to(index - 1)
             GridMove.END -> if (column < columns - 1 && index + 1 < end) to(index + 1) else GridStep.Stay
             GridMove.DOWN -> when {
                 index + columns < end -> to(index + columns)

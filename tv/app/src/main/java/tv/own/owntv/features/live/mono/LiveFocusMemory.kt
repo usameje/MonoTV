@@ -28,6 +28,10 @@ internal class LiveFocusMemory {
      */
     fun afterPlayer(key: LiveKey, playedId: Long?, indexOf: (Long) -> Int?): LiveSpot? =
         playedId?.let { id -> indexOf(id)?.let { LiveSpot(id, it) } } ?: at(key)
+
+    /** Where focus will go in the list [key]: [afterPlayer] on the way back from it, else the card used last. Null: the first. */
+    fun next(key: LiveKey, afterPlayer: Boolean, playedId: Long?, indexOf: (Long) -> Int?): LiveSpot? =
+        if (afterPlayer) afterPlayer(key, playedId, indexOf) else at(key)
 }
 
 /** What focus wants in the grid: the channel, when it is known by id, else the card nearest to [index]. */
@@ -67,6 +71,9 @@ internal interface GridPort {
     fun focus(index: Int): Boolean
 }
 
+/** The card focus lands on for [target]. The page's first preview shows the same one, so it is asked here too. */
+internal fun GridPort.cardFor(target: GridTarget): Int? = target.channelId?.let(::indexOf) ?: nearest(target.index)
+
 /**
  * Focus into the grid. A row that is no longer in memory is read again first, and focus waits for it; before,
  * the list only scrolled there and focus asked for a card that was not drawn. False when there is no card.
@@ -83,7 +90,7 @@ internal suspend fun enterGrid(grid: GridPort, target: GridTarget): Boolean {
         }
         grid.awaitChange(target.index, state)
     }
-    val card = target.channelId?.let(grid::indexOf) ?: grid.nearest(target.index) ?: return false
+    val card = grid.cardFor(target) ?: return false
     repeat(2) { if (grid.show(card) && grid.focus(card)) return true }
     return false
 }

@@ -45,9 +45,6 @@ internal class LiveRows(
 
     fun indexOf(channelId: Long): Int? = channels.itemSnapshotList.indexOfFirst { it?.id == channelId }.takeIf { it >= 0 }
 
-    /** The list's first channel, once it is there. */
-    fun first(): ChannelEntity? = channels.itemSnapshotList.items.firstOrNull { it.id !in headings }
-
     private fun headingRows(loaded: ItemSnapshotList<ChannelEntity>): IntArray {
         if (headings.isEmpty()) return NONE
         val found = ArrayList<Int>()

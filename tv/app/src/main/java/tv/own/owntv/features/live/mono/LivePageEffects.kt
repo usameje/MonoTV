@@ -39,7 +39,7 @@ internal fun LivePageEffects(state: LivePageState) {
         AfterModalEffect(state, modal)
     }
     BackHandler(enabled = cardsOnScreen && state.contentFocused && !modal) {
-        if (state.cards.inGrid || !state.list.hasFocus) state.toList() else state.host.onFocusBar()
+        if (state.pills.hasFocus) state.host.onFocusBar() else state.toPill()
     }
 }
 
@@ -57,19 +57,19 @@ private fun GuideAskedEffect(state: LivePageState) {
     }
 }
 
-/** Down from the tabs lands on `Watch live`. */
+/** Down from the tabs lands on the category pill. */
 @Composable
 private fun EntryHookEffect(state: LivePageState) {
     val register = state.calls.onEntryHook
     DisposableEffect(register, state) {
         register?.invoke {
-            if (state.content == LiveContent.NO_PLAYLIST) state.ask(state.stateButton) else state.buttons.request()
+            if (state.content == LiveContent.NO_PLAYLIST) state.ask(state.stateButton) else state.pills.request(LivePill.CATEGORY)
         }
         onDispose { register?.invoke(null) }
     }
 }
 
-/** Answers [LiveCardsFocus.entering]: into the cards once they are there, back to the list when there are none. */
+/** Answers [LiveCardsFocus.entering]: into the cards once they are there, or stays in the pills when there are none. */
 @Composable
 private fun EnterCardsEffect(state: LivePageState) {
     val cards = state.cards
@@ -80,7 +80,7 @@ private fun EnterCardsEffect(state: LivePageState) {
         cards.entering = null
         val rows = state.port.rows
         if (entered && rows != null) LivePerf.rowsShown(entry.key, rows.count)
-        if (!entered && !(state.content.hasButton && state.ask(state.stateButton))) state.toList()
+        if (!entered && !(state.content.hasButton && state.ask(state.stateButton))) state.stayInPills()
         if (state.calls.restoreFocus) state.calls.onRestored()
     }
 }
@@ -95,7 +95,7 @@ private fun AfterPlayerEffect(state: LivePageState) {
         if (rows.count == 0 && rows.loading) return@LaunchedEffect
         val spot = state.page.memory.afterPlayer(rows.key, state.liveVm.previewChannel.value?.id, rows::indexOf)
         state.enter(GridTarget.of(spot))
-        // Nothing to enter: the list or a message has focus now, and nothing waits any more.
+        // Nothing to enter: a pill or a message has focus now, and nothing waits any more.
         if (state.cards.entering == null) state.calls.onRestored()
     }
 }
@@ -128,8 +128,8 @@ private fun ClosedCategoryEffect(state: LivePageState) {
 
 /**
  * The hero and the preview follow focus once it has rested. Every visit asks again, so a channel that could not
- * play is tried again; one that plays already only goes on. Before focus was in the cards they show the channel
- * from before, else the list's first, once its cards are drawn.
+ * play is tried again; one that plays already only goes on. Before focus was in the cards they show the card it
+ * will go to.
  */
 @Composable
 private fun LivePreviewEffect(state: LivePageState, active: Boolean) {
@@ -153,11 +153,12 @@ private fun LivePreviewEffect(state: LivePageState, active: Boolean) {
     }
 }
 
-/** What to show before focus was in the cards. Never a channel whose category a relock has closed since. */
+/** The card focus will enter, before it was in the cards. Never a channel whose category a relock has closed since. */
 private fun LivePageState.candidate(): ChannelEntity? {
-    val rows = port.rows
-    val left = rows?.let { r -> page.memory.at(r.key)?.let { r.indexOf(it.channelId) }?.let(r::at) }
-    return firstUnsealed(listOf(liveVm.previewChannel.value, left, hero.channel, rows?.first()), liveVm.sealedCategories.value) { it.categoryId }
+    val rows = port.rows?.takeIf { it.key == key } ?: return null
+    val spot = page.memory.next(rows.key, afterPlayer = calls.restoreFocus, liveVm.previewChannel.value?.id, rows::indexOf)
+    val card = port.cardFor(GridTarget.of(spot))?.let(rows::at)
+    return firstUnsealed(listOf(card), liveVm.sealedCategories.value) { it.categoryId }
 }
 
 /** A closed menu or dialog gives focus back to where it was opened. */
@@ -176,24 +177,25 @@ private fun AfterModalEffect(state: LivePageState, modal: Boolean) {
         if (state.page.guideOpen) return@LaunchedEffect
         delay(if (origin == ModalOrigin.SEARCH) SEARCH_SETTLE_MS else MODAL_CLOSED_MS)
         when (origin) {
-            ModalOrigin.HERO -> state.buttons.request()
-            ModalOrigin.LIST -> state.toList()
+            ModalOrigin.PILL -> state.toPill(state.pills.last)
+            // Only now is the panel's window gone, so nothing takes the focus back from the cards.
+            ModalOrigin.PICKER -> state.overlay.takePicked()?.let(state::open) ?: state.toPill()
             ModalOrigin.CARDS -> state.enter(GridTarget.of(state.page.memory.at(state.key)))
-            // With a search on, its first result; without one, the list it was opened from.
-            ModalOrigin.SEARCH -> if (state.liveVm.searchQuery.value.isBlank()) state.toList() else state.enter(GridTarget())
+            // With a search on, its first result; without one, its pill.
+            ModalOrigin.SEARCH -> if (state.liveVm.searchQuery.value.isBlank()) state.toPill(LivePill.SEARCH) else state.enter(GridTarget())
         }
     }
 }
 
 private enum class ModalOrigin {
-    HERO, LIST, CARDS, SEARCH;
+    PILL, PICKER, CARDS, SEARCH;
 
     companion object {
         fun of(state: LivePageState, search: Boolean): ModalOrigin = when {
             search -> SEARCH
-            state.overlay.categoryMenuFor != null -> LIST
-            state.contentFocused -> CARDS
-            else -> HERO
+            state.overlay.pickerOpen -> PICKER
+            state.pills.hasFocus -> PILL
+            else -> CARDS
         }
     }
 }

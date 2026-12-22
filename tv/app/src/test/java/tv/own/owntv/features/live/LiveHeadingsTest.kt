@@ -24,6 +24,18 @@ class LiveHeadingsTest {
     }
 
     @Test
+    fun `a heading that only repeats the category's name is left out of that category`() {
+        val headings = mapOf(10L to ChannelHeading("NORTH SPORTS", 1), 11L to ChannelHeading("Tennis", 1), 12L to ChannelHeading("", 1), 13L to ChannelHeading("North Sports", 2))
+        fun out(key: LiveKey, name: String?, sort: SortMode = SortMode.PLAYLIST) = headingsLeftOut(headings, key, "", sort, name)
+        assertEquals(setOf(10L), out(LiveKey.Folder(1), "North-Sports"))
+        assertEquals(emptySet<Long>(), out(LiveKey.Folder(1), "North"))
+        assertEquals("a plain line stays", emptySet<Long>(), out(LiveKey.Folder(1), "★"))
+        assertEquals(emptySet<Long>(), out(LiveKey.Folder(1), null))
+        assertEquals("All tells the categories apart by them", emptySet<Long>(), out(LiveKey.All, "North Sports"))
+        assertEquals("another order shows none of them", setOf(10L, 11L, 12L), out(LiveKey.Folder(1), "North", SortMode.ALPHA))
+    }
+
+    @Test
     fun `counts leave the headings out`() {
         val headings = mapOf(10L to ChannelHeading("A", 1), 11L to ChannelHeading("B", 1), 12L to ChannelHeading("C", 2))
         val counts = mapOf(LiveKey.Folder(1) to 20, LiveKey.Folder(3) to 5, LiveKey.All to 40, LiveKey.Favorites to 4)

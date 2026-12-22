@@ -31,13 +31,13 @@ class LiveGridStepsTest {
     }
 
     @Test
-    fun `sideways stays in the row and leaves to the list from its first card`() {
+    fun `sideways stays in the row and leaves to the pills from its first card`() {
         assertEquals(2, grid.to(1, GridMove.END))
         assertEquals(GridStep.Stay, grid.step(4, GridMove.END))
         assertEquals("the end of a short row", GridStep.Stay, grid.step(6, GridMove.END))
         assertEquals(5, grid.to(6, GridMove.START))
-        assertEquals(GridStep.List, grid.step(5, GridMove.START))
-        assertEquals(GridStep.List, grid.step(8, GridMove.START))
+        assertEquals(GridStep.Start, grid.step(5, GridMove.START))
+        assertEquals(GridStep.Start, grid.step(8, GridMove.START))
     }
 
     @Test

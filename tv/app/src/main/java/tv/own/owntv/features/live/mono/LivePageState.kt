@@ -1,9 +1,7 @@
 package tv.own.owntv.features.live.mono
 
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -55,7 +53,6 @@ internal class LivePageState(
     val page: LivePageViewModel,
     val hero: LiveHeroState,
     val cards: LiveCardsFocus,
-    val list: LiveListFocus,
     val slotOf: (LivePageState) -> LiveCardSlot,
     val fit: GridFit,
     private val scope: CoroutineScope,
@@ -64,52 +61,49 @@ internal class LivePageState(
     val slot = slotOf(this)
     val port = LiveGridPort(cards.grid, { cards.request(it) }, liveVm::reopen)
 
-    /** The button of a message in the cards' place, and `TV guide` over the cards. */
+    val pills = LivePillFocus()
+
+    /** The button of a message in the cards' place. */
     val stateButton = FocusRequester()
-    val guideButton = FocusRequester()
 
-    /** Focus is in the list or the cards: the page has moved up. */
+    /** Focus is in the pills, the cards or the timetable: the tabs are away. */
     var contentFocused by mutableStateOf(false)
-
-    /** It has moved up once, so what was below the screen's edge is drawn from now on. */
-    var wasMoved by mutableStateOf(false)
 
     /** Set anew on every composition of the page. */
     lateinit var host: MonoLiveHost
     lateinit var calls: LivePageCalls
     var content = LiveContent.LOADING
 
-    /** The PIN was asked for from the message's button, not from the list. */
+    /** The PIN was asked for from the message's button, not from a pill. */
     private var pinFromButton = false
 
     val key: LiveKey get() = liveVm.selectedKey.value
 
-    val exits = LiveGridExits(above = { ask(guideButton) }, list = ::toList)
-
-    val listActions = LiveListActions(
-        onSearch = { overlay.filterDialogOpen = true },
-        onOpen = ::open,
-        onRest = { rested -> show(rested) },
-        onEnter = ::enterFrom,
-        onMenu = { if (it.key is LiveKey.Folder || it.key is LiveKey.Custom) overlay.categoryMenuFor = it },
-        onWalk = { cards.leave() },
-        onUp = { host.onFocusBar() },
-    )
-
-    val buttons = LiveHeroButtons(
-        onWatch = ::watch,
-        onMenu = ::menu,
-        onGuide = ::openGuide,
-        onUp = { host.onFocusBar() },
-        onDown = ::enterCards,
-        onList = ::toList,
-    )
+    val exits = LiveGridExits(above = { column -> toPill(pills.above(column, fit.columns)) }, start = { toPill() })
 
     fun ask(button: FocusRequester): Boolean = runCatching { button.requestFocus() }.getOrDefault(false)
 
-    fun toList() {
+    fun toPill(pill: LivePill = LivePill.CATEGORY) {
         cards.leave()
-        list.request()
+        pills.request(pill)
+    }
+
+    /** OK on a pill. */
+    fun press(pill: LivePill) {
+        when (pill) {
+            LivePill.CATEGORY -> overlay.openPicker()
+            LivePill.FAVORITES -> openList(LiveKey.Favorites)
+            LivePill.RECENT -> openList(LiveKey.History)
+            LivePill.GUIDE -> openGuide()
+            LivePill.SEARCH -> overlay.filterDialogOpen = true
+        }
+    }
+
+    private fun openList(key: LiveKey) { liveVm.railItems.value.firstOrNull { it.key == key }?.let(::open) }
+
+    /** Hold OK on a category: its menu. The built-in lists have none. */
+    fun categoryMenu(item: LiveRailItem) {
+        if (item.key is LiveKey.Folder || item.key is LiveKey.Custom) overlay.categoryMenuFor = item
     }
 
     /** Into the cards of the chosen list, on the one focus was on last; to the message's button when there are none. */
@@ -117,11 +111,14 @@ internal class LivePageState(
 
     fun enter(target: GridTarget) {
         if (content.hasButton && ask(stateButton)) return
-        if (content == LiveContent.EMPTY) toList() else cards.entering = LiveEntry(key, target)
+        if (content == LiveContent.EMPTY) stayInPills() else cards.entering = LiveEntry(key, target)
     }
 
-    /** OK on an entry of the list: its first card, also when it is the one already open. */
-    private fun open(item: LiveRailItem) {
+    /** There is no card to go to: focus stays on its pill, or goes to the one of the list on show. */
+    fun stayInPills() { if (!pills.hasFocus) toPill(LivePills.of(key)) }
+
+    /** A list was chosen with OK: its first card, also when it is the one already open. */
+    fun open(item: LiveRailItem) {
         LivePerf.categoryChosen(item.key)
         page.memory.restart(item.key)
         forgetClosing(item)
@@ -130,26 +127,9 @@ internal class LivePageState(
         if (item.sealed) lockVm.open(MediaType.LIVE, item.key) else cards.entering = LiveEntry(item.key, GridTarget())
     }
 
-    /** Focus rested on an entry: its cards show, and Back or the way in finds the place it was left at. */
-    private fun show(item: LiveRailItem) {
-        LivePerf.categoryChosen(item.key)
-        forgetClosing(item)
-        liveVm.select(item.key, page.memory.at(item.key)?.index ?: 0)
-    }
-
     /** Going out of a locked category, or to a closed one: its channel leaves the hero with it. */
     private fun forgetClosing(next: LiveRailItem) {
         if (liveVm.railItems.value.lockBetween(key, next.key)) hero.channel = null
-    }
-
-    private fun enterFrom(item: LiveRailItem?) {
-        // Pressed before the rest was over: this entry is meant, not the one chosen before.
-        if (item != null && item.key != key) {
-            show(item)
-            if (!item.sealed) cards.entering = LiveEntry(item.key, GridTarget.of(page.memory.at(item.key)))
-        } else {
-            enterCards()
-        }
     }
 
     fun enterPin() {
@@ -159,8 +139,10 @@ internal class LivePageState(
 
     /** The PIN panel closed. The list reads its rows only once the lock is really off. */
     fun pinClosed(opened: Boolean) {
+        // Asked for by the menu of a category in the picker, which is still open.
+        if (overlay.pickerOpen) return
         if (!opened) {
-            if (!pinFromButton || !ask(stateButton)) toList()
+            if (!pinFromButton || !ask(stateButton)) toPill()
             return
         }
         scope.launch {
@@ -169,7 +151,7 @@ internal class LivePageState(
         }
     }
 
-    /** OK on a card, or `Watch live`. With "OK previews first" on, the first OK only previews. */
+    /** OK on a card. With "OK previews first" on, the first OK only previews. */
     fun play(channel: ChannelEntity) {
         val twoStep = liveVm.livePreviewOnOk.value
         val canPlay = liveVm.livePreviewEnabled.value && !liveVm.previewBlockedSingleSession.value
@@ -223,14 +205,13 @@ internal fun rememberLivePageState(
     val scope = rememberCoroutineScope()
     // Back on the tab, the cards stand where they were left.
     val grid = rememberLazyGridState(remember { page.memory.at(liveVm.selectedKey.value)?.index ?: 0 })
-    val entries = rememberLazyListState()
     // Handed on unread: a new programme or favourite redraws the cards it belongs to.
     val programmes = liveVm.nowProgrammes.collectAsStateWithLifecycle()
     val favorites = liveVm.favoriteIds.collectAsStateWithLifecycle()
     val state = remember(liveVm, page, hero, fit) {
         val cards = LiveCardsFocus(grid, scope)
         LivePageState(
-            liveVm, epgVm, lockVm, page, hero, cards, LiveListFocus(entries),
+            liveVm, epgVm, lockVm, page, hero, cards,
             slotOf = { LiveCardSlot(cards, programmes, favorites, now, it::play, it::menu) },
             fit = fit, scope = scope,
         )
@@ -238,6 +219,5 @@ internal fun rememberLivePageState(
     state.host = host
     state.calls = calls
     LivePageEffects(state)
-    SideEffect { if (state.contentFocused) state.wasMoved = true }
     return state
 }

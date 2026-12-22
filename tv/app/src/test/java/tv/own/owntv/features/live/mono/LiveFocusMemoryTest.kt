@@ -86,6 +86,26 @@ class LiveFocusMemoryTest {
     }
 
     @Test
+    fun `the page opens with the card focus will enter, never with a channel of another list`() = runBlocking {
+        val memory = LiveFocusMemory()
+        val grid = Grid(listOf(5, 6, 7, 8), loaded = 0..3, headings = setOf(0))
+        val playedElsewhere = 99L
+        fun shown(afterPlayer: Boolean = false, played: Long? = playedElsewhere) =
+            grid.cardFor(GridTarget.of(memory.next(sports, afterPlayer, played, grid::indexOf)))
+        memory.note(news, 7, 2)
+        assertEquals("nothing used here yet: the first card, past the heading", 1, shown())
+        memory.note(sports, 8, 3)
+        assertEquals("the card used last", 3, shown())
+        assertEquals("a channel played before does not count on a plain visit", 3, shown(played = 6))
+        assertEquals("back from the player it does", 1, shown(afterPlayer = true, played = 6))
+        assertEquals(3, shown(afterPlayer = true))
+        for (target in listOf(GridTarget(), GridTarget(3, 8), GridTarget(1, 99))) {
+            assertTrue(enterGrid(grid, target))
+            assertEquals("the same card as focus", grid.focused, grid.cardFor(target))
+        }
+    }
+
+    @Test
     fun `an empty or closed list takes no focus`() = runBlocking {
         assertFalse(enterGrid(Grid(emptyList(), IntRange.EMPTY), GridTarget()))
     }
