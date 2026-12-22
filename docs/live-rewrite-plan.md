@@ -1,6 +1,6 @@
 # Live page rewrite, channel-first: plan
 
-Branch `feature/live-rewrite`, from `6cc8016`. **Plan only: nothing below is built yet.** All names in the examples are invented. Findings come from reading the code; nothing was run or measured for this plan. Sizes are estimates.
+Branch `feature/live-rewrite`, from `6cc8016`. **Approved on 2026-12-22 with the owner's changes, which are worked in below.** Stages 1 and 2 come first; stage 3 waits for the owner's OK. All names in the examples are invented. Findings come from reading the code; nothing was run or measured for this plan. Sizes are estimates.
 
 Words used here: **list** = the category list at the start side, **content** = Home, the card grid or search results beside it, **heading** = a separator entry shown as a section title.
 
@@ -118,15 +118,15 @@ All rules are pure functions in `core/`, so mobile can use them later. Only TV c
 
 ### 3.1 Headings (separator entries) — `ChannelHeadings`
 
-Input: the provider's own name (`matchName`), never the cleaned one. Spaces between repeated symbols are ignored (`- - - -` counts as four).
+Input: the provider's own name (`matchName`), never the cleaned one; a country prefix (`DE|`) in front is ignored. Spaces between repeated symbols are ignored (`- - - -` counts as four).
 
 An entry is a heading only when **one** of these holds:
 
-1. **Framed:** starts with 3 or more of one symbol and ends with 3 or more of the same symbol. Symbols: `# = * - _ ~ + | • ● ■ ◆ ★ ► ◄ ─ ━ ═ ▬`; an arrow may close with its mirror. The text between has at least one letter or digit and is at most 40 characters.
+1. **Framed:** starts with 3 or more of one symbol and ends with 3 or more of the same symbol. Symbols: `# = * - _ ~ + • ● ■ ◆ ★ ► ◄ ─ ━ ═ ▬` (not `|`, which providers use for country tags); an arrow may close with its mirror. The text between has at least one letter or digit and is at most 40 characters.
 2. **Strong start:** starts with 5 or more of `# = ─ ━ ═ ▬`, followed by text.
 3. **Pure line:** 5 or more symbols and nothing else. Shown as a plain divider without text.
 
-**It stays a channel anyway when any of these is true:** it has a guide id; it has catch-up; the user renamed it, made it a favourite or put it in a custom category; or two different symbols are mixed in a frame.
+**It stays a channel anyway when any of these is true:** it has a guide id; it has catch-up; the user renamed it, matched it to a guide, made it a favourite or put it in a custom category; or two different symbols are mixed in a frame.
 
 | Provider name | Result |
 | :-- | :-- |
@@ -141,8 +141,21 @@ An entry is a heading only when **one** of these holds:
 | `North 1 ####` | channel (only at the end) |
 | `##### North 1 #####` with a guide id | channel |
 
+**The category decides too.** Some providers decorate real names (`*** North 1 ***`), so a match alone is not enough:
+
+- **Half or more:** when at least half of a category's entries have the shape of a heading, all of them are channels. Every entry with the shape counts here, also one that stays a channel for another reason.
+- **Minimum size:** a category with fewer than **8** entries has no headings at all. In a list that short a heading helps little, and losing one real channel would hurt.
+
+| Category | Result |
+| :-- | :-- |
+| 40 entries, 5 with the shape | 5 headings |
+| 12 entries, all `*** North 1 ***`, `*** North 2 ***`, … | 12 channels |
+| 10 entries, 5 with the shape | 10 channels (half) |
+| 9 entries, 4 with the shape | 4 headings |
+| 7 entries, 1 with the shape | 7 channels (too small) |
+
 - Headings show in the provider's order only. In A–Z, search, Home rows, Favourites and Recently watched they are left out, because there they separate nothing.
-- **Counts and CH+/-:** one query per playlist sync reads only names containing a run of symbols (a wide SQL filter); the Kotlin rule then decides. The result is a small id set in memory. Category counts subtract it; every zap list, the number tune, the in-player lists and the Multiview picker skip it. No database change.
+- **Counts and CH+/-:** one query reads only names that start with a symbol (a wide SQL filter); the Kotlin rule then decides. The result is a small id set in memory. It is read again after a sync, a rename, a guide match, a favourite, a move to or out of a custom category, and a profile switch. Category counts subtract it; every zap list, the number tune, the in-player lists and the Multiview picker skip it. No database change.
 - **If a real channel is ever caught:** renaming it in Settings → Customize makes it a channel again. *To confirm in stage 2 that Customize lists such entries.*
 - The Sports matcher has a looser rule of its own (`WatchMatcher.isSeparator`). It is not changed here.
 
@@ -209,7 +222,7 @@ They are never merged. The same labels are used in the list, Home rows, search, 
 | "No information", 1 h | hidden |
 
 - In the timetable, a programme failing 2 or 3 is a gap; a channel with no good programme left counts as "without a guide".
-- **Record now** takes its end time from the running programme. With an implausible one it uses the existing no-guide length instead of recording for 19 hours.
+- **Record now** takes its end time from the running programme. With an implausible one it uses the existing no-guide length instead of recording for 19 hours (approved).
 - **Durations:** 60 minutes and more use the existing strings `home_duration_hours_minutes`, `home_duration_hours` and `home_time_left`, already translated into all 27 other languages (British English falls back to English).
 - **Age:** `ageTierOf` in the timetable, the day sheet and the programme details. Unknown codes show no badge.
 
@@ -218,13 +231,13 @@ They are never merged. The same labels are used in the list, Home rows, search, 
 - **Off means:** the feeds that belong to this playlist are left out of every guide read, its channels are never asked through the provider's short guide, and its feeds are not refreshed. Channels of this playlist can still show a guide the user added from somewhere else.
 - **Which feeds belong to it:** guide feeds are stored without a playlist, so they are matched by address with `EpgRepository.guideUrls(source)`. A feed two playlists share is left out only when both are off.
 - **Where it is read:** one `GuideSourceFilter` in core, used by `LiveEpgReader`, `GuideReader`, the guide title search, Sports, guide logos, EPG matching and auto-refresh. Changing it clears the now/next caches. Stored rows are kept, so turning it back on works at once.
-- **Where it is stored:** see section 9. It needs a DB migration and waits for your approval.
+- **Where it is stored:** see section 9. It needs a DB migration (approved, stage 7).
 
 ---
 
 ## 4. Focus and keys
 
-One mark only: the 2 dp accent outline, with the card's small lift. No white block on cards, the list, or timetable cells. Buttons, tabs and side-panel rows keep the app-wide solid focus (question 1).
+One mark only: the 2 dp accent outline, with the card's small lift. No white block on cards, the list, or timetable cells. Buttons, tabs and side-panel rows keep the app-wide solid focus.
 
 "Start" and "End" are mirrored in Arabic.
 
@@ -255,6 +268,12 @@ One mark only: the 2 dp accent outline, with the card's small lift. No white blo
 | No playlist | `Add a playlist` | that button | OK: settings; Back: tabs |
 | Preview off, or connection in use | logo on the page colour, one line saying why | unchanged | unchanged |
 | Guide off or missing | page complete; the timetable shows `Add EPG` or `Match guide` | that button | Back: same channel |
+
+### Where Live opens
+
+The first time Live opens after an app start it shows **Home**. Later in the same session it returns to where the user was. "Remember last category" becomes **off** by default; when it is explicitly on, the saved category opens instead. "Go to channel" and the start-up channel always win. (Stage 3.)
+
+The setting is stored only when the user changes it, so an explicit "on" can be told apart from the old default. One exception: a restored backup may have written the value; this is checked in stage 3.
 
 ### Focus memory
 
@@ -290,7 +309,7 @@ This file is public, so it lists what will be covered, not which paths are weake
 | Downloads, recordings | the source item's category, or unknown |
 | Files, Jellyfin | the category when the file is a known download or recording, otherwise not lockable |
 
-**Profile switch.** One `ProfileScopedState` list; each holder registers what to clear: Multiview choice and grid, preview and pane, zap list, previous channel, pending zap, catch-up target, opened films and series with their back stacks, Live selection, search text and focus memory. It runs before the new profile's content is shown.
+**Profile switch.** Each view model that remembers something of a profile clears it itself, through one shared helper (`onProfileSwitch`) that fires once per real change: Multiview choice and grid, preview and pane, zap list, previous channel, pending zap, catch-up target, opened films and series with their back stacks, Live selection, search text and focus memory. Anything still playing is stopped.
 
 The mobile app's copies of the check stay; it can move to the gate in its own task.
 
@@ -332,6 +351,7 @@ The mobile app's copies of the check stay; it can move to the gate in its own ta
 | Headings | One filtered query per sync, kept as an id set |
 | Hundreds of categories | One query for the list, one for all counts; labels computed once per change |
 | Timetable | One batch read for the visible rows (`GuideReader.slice`) instead of one per row. The provider's short guide only for the focused row |
+| Timetable: the "without a guide" row | Can hold thousands of channels: a lazy row over the id list, reading channels in pages as they scroll in |
 | Timetable: who has a guide | One light query per category, ids and guide keys only, in blocks of 400 |
 | Start-up | Today the old guide is preloaded 1.2 s after start, for up to thousands of channels. The new page does not need it, so it is skipped with the new UI |
 | Logos | Decoded at the drawn size (96 x 52 dp), no crossfade while scrolling |
@@ -366,7 +386,7 @@ Each stage builds, installs and leaves a usable app. Per stage: the related unit
 | 4 | **Home and search** | row building, watched categories, locked and empty rows, search with renames | Home rows, `See all` and back, search both kinds |
 | 5 | **Panels**: channel and category, gaps 1–4 and 11, Multiview toast | which actions show when, reorder steps, tile limit | hold OK everywhere, reorder, move, restore, external player |
 | 6 | **Timetable and day sheet**, gaps 5–7 and 10, cancel recording, age badges | cell placement in both directions, cursor steps (existing tests), day range, recording action by state, player choice | timetable in Arabic, now-marker, old catch-up, match and review, cancel a recording |
-| 7 | **"Use the provider's guide"**, only after your approval | feed ownership, shared feeds, every reader; migration test with the test APK and `am instrument` | switch off and on, one of two playlists |
+| 7 | **"Use the provider's guide"** | feed ownership, shared feeds, every reader; migration test with the test APK and `am instrument` | switch off and on, one of two playlists |
 | 8 | **Clean-up**: delete the replaced files, unused strings, spec, `old-ui-removal.md`, ROADMAP note, final measurement | everything once, plus lint and the release build | a full round, compare with the baseline |
 
 New texts are written in English and all 27 translated languages. Several strings of the new UI from earlier tasks exist in English and Arabic only; that is not fixed here.
@@ -377,7 +397,7 @@ ROADMAP note in stage 8: an "On now" row under the live player, as Prime has, fo
 
 > - **Live TV (`MonoLiveScreen`), channel-first:** the page is complete without any guide; guide info is an extra.
 >   - **Preview:** one full-bleed live preview with dark scrims behind the whole page. It follows the focused channel after 300 ms and obeys the preview settings and the playlist's connection limit. Over it: logo, clean name, quality badge, the current programme when plausible, `Watch live` and `TV guide`. Tabs and hero text fade when focus moves down; the preview keeps playing. Two fixed layouts, fades only.
->   - **Category list (start side, 216 dp):** Search, Home, Favourites, Recently watched, All channels, Catch-up when there is an archive, then the user's categories. Equal names carry a second, muted text. A locked category shows a lock and `Enter PIN`.
+>   - **Category list (start side, 216 dp):** Search, Home, Favourites, Recently watched, All channels, Catch-up when there is an archive, then the user's categories. The first visit after an app start shows Home. Equal names carry a second, muted text. A locked category shows a lock and `Enter PIN`.
 >   - **Home:** rows for Favourites, Recently watched and up to 4 categories really watched. Empty rows are not drawn.
 >   - **Category:** a grid of channel cards: logo (else the name), name up to 2 lines, quality badge, favourite mark; with a plausible guide one "now" line and `MonoProgressBar`. No "no programme" text. Separator entries are section headings: never focused, played, counted or reached by CH+/-.
 >   - **Names:** cleaned when shown, never in storage; a user rename is shown exactly as typed.
@@ -398,7 +418,7 @@ ROADMAP note in stage 8: an "On now" row under the live player, as Prime has, fo
 - New read-only queries: heading candidates, ids with guide keys per category, recently watched channels per category. No new index planned; checked with the query plan in stage 3.
 - Mobile keeps its behaviour in all stages. The guide switch reaches it through the shared readers, but it is on by default and gets no mobile setting now.
 
-### DB change: needs your approval
+### DB change (approved, stage 7 only)
 
 `sources.useProviderGuide INTEGER NOT NULL DEFAULT 1`, migration **63 → 64**. It only adds a column and is the same pattern as "Ignore connection limit". It also goes into the backup file; an old backup without it means "on".
 
@@ -409,7 +429,7 @@ The alternative without a migration is a list of playlist ids in the app setting
 | Risk | Answer |
 | :-- | :-- |
 | The gate touches every way to play | First stage, alone, with its own TV test |
-| A real channel taken for a heading | Strict rule, six reasons to stay a channel, rename as a way back |
+| A real channel taken for a heading | Strict rule, the category check, seven reasons to stay a channel, rename as a way back |
 | Paging and headings: the last page is not known, so a heading can stand above nothing | Accepted: two titles in a row, harmless |
 | Restoring focus deep in a huge list | Pager starts at the position; tested with 20,000 rows |
 | Preview on a playlist with one connection | `LivePreviewPolicy` also checks running recordings and Multiview, not only the player and downloads |
@@ -418,20 +438,36 @@ The alternative without a migration is a list of playlist ids in the app setting
 
 ### Where the task and the current rules differ
 
-1. Spec §3 gives compact list rows a solid light fill in focus; you asked for an outline only → question 1.
-2. The current list has **Catch-up**; your list does not name it → question 2.
+1. Spec §3 gives compact list rows a solid light fill in focus; outline only for cards, the category list and timetable cells (decision 1).
+2. The current list has **Catch-up**; it is kept (decision 2).
 3. `AGENTS.md` says one TV install at the end of a task; your stages need one per stage. I follow your prompt.
 4. `AGENTS.md` wants new screen logic in a shared place, and mobile is out of scope: rules go to core, page state stays in `tv/`.
 
-### Questions
+### Decisions (owner, 2026-12-22)
 
-| # | Question | My recommendation |
-| :-: | :-- | :-- |
-| 1 | Outline only: also for buttons, tabs and side-panel rows? | **No.** Outline for cards, the category list and timetable cells. The others are shared by the whole app and stay solid |
-| 2 | Keep **Catch-up** in the list? | **Yes**, after All channels, only when a playlist has an archive, and hideable in Settings as today |
-| 3 | DB migration 63 → 64 for the guide switch? | **Yes**, a column in `sources` |
-| 4 | Guide switch off: only this playlist's own guide, or no guide at all on its channels? | **Only its own guide.** A guide you add yourself still works |
-| 5 | Longest believable programme: 8 hours? | **8 hours.** 6 would hide long sports days, 12 would let night loops through |
-| 6 | Timetable, channels without a guide: one shared row at the end, or one thin row each? | **One shared row at the end** |
-| 7 | Where does Live open? | **Home**, unless "Remember last category" is on (the default) and a category was saved |
-| 8 | Recently added? | **Leave it out.** A reliable date needs another DB column and would only start counting from then on |
+| # | Decision |
+| :-: | :-- |
+| 1 | Outline only for cards, the category list and timetable cells. Buttons, tabs and side-panel rows stay solid |
+| 2 | Catch-up stays, after All channels, only when a playlist has an archive |
+| 3 | Migration 63 → 64 (`sources.useProviderGuide`, default 1), in stage 7 only |
+| 4 | Switch off = only that playlist's own guide is hidden |
+| 5 | A programme longer than 8 hours is not believed |
+| 6 | Timetable: one shared row at the end for channels without a guide, loaded lazily |
+| 7 | Live opens on Home after an app start; "Remember last category" off by default (section 4) |
+| 8 | No "Recently added" |
+| 9 | Headings: half-or-more rule, minimum of 8 entries, refresh after every change named in 3.1. If Customize does not list heading entries, stop and report |
+| 10 | Before stage 3: performance baseline of the current page, with a short list of steps for the owner |
+
+## 10. Baseline steps (before stage 3)
+
+You do the steps on the TV; I start and stop the measurement over adb and read frame times and the `OwnTVPerf` lines. Same steps again after stage 8.
+
+1. Start the app, open Live, wait 10 seconds.
+2. All channels: hold Down for 20 seconds, then hold Up for 10 seconds.
+3. Press CH- ten times, one press per second.
+4. Go to the category list, hold Down for 10 seconds, stop on a large category and press OK.
+5. In that category press Down 20 times, about two presses per second.
+6. On a channel with a guide press End (towards later) 10 times.
+7. Hold OK for the panel, Back. Three times.
+8. Play a channel, wait 5 seconds, Back. Three times.
+9. Open another category and go back to the first. Three times.
