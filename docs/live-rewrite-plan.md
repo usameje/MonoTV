@@ -89,7 +89,7 @@ A card without a guide centres its logo and name in the whole card. A card witho
 ```
 
 - **One frame, two views.** The hero, the pills and the hint bar are the same objects in both, so a switch moves none of them. The switch pill reads `TV guide` over the cards and `Channels` in the guide.
-- **The category list** (236 dp) is the picker's own list (`MonoCategoryRows`) with 40 dp rows, always open, down to the TV's safe edge. The timetable beside it has a fixed width.
+- **The category list** (280 dp, first built as 236; the channel column gave 12 dp and is 208, the timetable the rest) is the picker's own list (`MonoCategoryRows`) with 40 dp rows, always open, down to the TV's safe edge. The timetable beside it has a fixed width.
 - **Every row has the same height** (44 dp, more only with a larger font). What is about the focused programme stands in the hero.
 - **A gap** in a channel's guide is a quiet empty cell without a sentence.
 - **A row whose guide comes from its provider** shows quiet empty cells first and fills when the answer is there.

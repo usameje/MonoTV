@@ -120,7 +120,10 @@ private fun ChannelCell(channel: ChannelEntity?, focused: Boolean) {
         if (channel == null) return@Row
         val names = LocalChannelNames.current
         val shown = remember(channel, names) { names.of(channel) }
-        ChannelLogoTile(channel.displayLogoUrl, Modifier.size(40.dp, 30.dp), fill = Color.Transparent, surface = fill) {
+        ChannelLogoTile(
+            channel.displayLogoUrl, Modifier.size(40.dp, 30.dp),
+            fill = Color.Transparent, surface = fill, corner = LiveGuideMetrics.LogoCorner,
+        ) {
             OwnTVIcon(OwnTVIcon.LIVE_TV, colors.onSurfaceMuted, Modifier.size(18.dp))
         }
         MonoText(

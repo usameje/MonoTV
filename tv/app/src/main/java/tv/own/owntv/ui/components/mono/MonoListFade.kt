@@ -25,6 +25,9 @@ private val FADE_IN = 16.dp
 /** A focused card's border and growth, kept out of the fade. */
 internal val FOCUS_ROOM = 6.dp
 
+/** Left free beside a list, whose first and last cards stand at its very edge: more than a card grows there. */
+private val SIDE_ROOM = 16.dp
+
 /** The least of a next row that says what it is (its title and the top of its cards), and from where on all of it shows. */
 private val PEEK_LEAST = 72.dp
 private val PEEK_ALL = 96.dp
@@ -87,10 +90,10 @@ internal fun Modifier.softGridEdges(
                 .map { (it.offset.y - info.viewportStartOffset).toFloat().let { top -> top..top + it.size.height } }
             rowsCut(ends, size.height, peek.least.toPx(), peek.all.toPx()).coerceAtLeast(cardEnd ?: 0f).coerceAtMost(size.height)
         }
-        clipRect(bottom = cut) { this@onDrawWithContent.drawContent() }
+        endAt(cut) { this@onDrawWithContent.drawContent() }
         if (clearTop != null) {
             val scrolled = if (state.firstVisibleItemIndex > 0) Float.MAX_VALUE else state.firstVisibleItemScrollOffset.toFloat()
-            fade.draw(this, topFade(clearTop.toPx(), LIST_FADE.toPx(), scrolled, FADE_IN.toPx(), cardTop?.minus(room)))
+            fade.draw(this, topFade(clearTop.toPx(), LIST_FADE.toPx(), scrolled, FADE_IN.toPx(), cardTop?.minus(room)), SIDE_ROOM.toPx())
         }
         val left = if (last.index < info.totalItemsCount - 1) Float.MAX_VALUE else {
             (items.maxOf { it.offset.y + it.size.height } + info.afterContentPadding - info.viewportEndOffset).toFloat()
@@ -98,8 +101,8 @@ internal fun Modifier.softGridEdges(
         // Where the next row is left out, the rows above it end whole.
         val lastTop = (last.offset.y - info.viewportStartOffset).toFloat()
         val peeking = lastTop + last.size.height > size.height && cut > lastTop
-        if (peek == null) fade.draw(this, bottomFade(size.height, LIST_FADE.toPx(), left, FADE_IN.toPx(), cardEnd))
-        else if (peeking) fade.draw(this, bottomFade(cut, LIST_FADE.toPx(), left, FADE_IN.toPx(), maxOf(cardEnd ?: 0f, lastTop)))
+        if (peek == null) fade.draw(this, bottomFade(size.height, LIST_FADE.toPx(), left, FADE_IN.toPx(), cardEnd), SIDE_ROOM.toPx())
+        else if (peeking) fade.draw(this, bottomFade(cut, LIST_FADE.toPx(), left, FADE_IN.toPx(), maxOf(cardEnd ?: 0f, lastTop)), SIDE_ROOM.toPx())
     }
 }
 
@@ -114,9 +117,9 @@ internal fun Modifier.softRowsEnd(layout: () -> LazyListLayoutInfo, color: Color
         val info = layout()
         val rows = info.visibleItemsInfo.map { (it.offset - info.viewportStartOffset).toFloat().let { top -> top..top + it.size } }
         val cut = rowsCut(rows, size.height, PEEK_LEAST.toPx(), PEEK_ALL.toPx())
-        clipRect(bottom = cut) { this@onDrawWithContent.drawContent() }
+        endAt(cut) { this@onDrawWithContent.drawContent() }
         val peek = rows.lastOrNull()?.takeIf { rows.size > 1 && it.endInclusive > size.height } ?: return@onDrawWithContent
-        if (cut > peek.start) fade.draw(this, bottomFade(cut, LIST_FADE.toPx(), left = 1f, fadeIn = 1f, focusedBottom = peek.start))
+        if (cut > peek.start) fade.draw(this, bottomFade(cut, LIST_FADE.toPx(), left = 1f, fadeIn = 1f, focusedBottom = peek.start), SIDE_ROOM.toPx())
     }
 }
 
@@ -153,6 +156,12 @@ internal fun Modifier.softRowEdges(state: LazyListState, color: Color, focused: 
     }
 }
 
+/** Draws nothing below [cut]; at the sides a focused card's border and growth stay whole. */
+private inline fun DrawScope.endAt(cut: Float, draw: () -> Unit) {
+    val side = SIDE_ROOM.toPx()
+    clipRect(left = -side, right = size.width + side, bottom = cut) { draw() }
+}
+
 /** The gradient, made once and stretched to where it is wanted. */
 private class SoftEdge(private val color: Color) {
     private val down = Brush.verticalGradient(listOf(color, color.copy(alpha = 0f)), startY = 0f, endY = 1f)
@@ -169,16 +178,18 @@ private class SoftEdge(private val color: Color) {
         }) { drawRect(along, size = Size(1f, size.height), alpha = fade.alpha) }
     }
 
-    fun draw(scope: DrawScope, fade: EdgeFade) = with(scope) {
+    /** [side] is how far past the list it goes on both sides, over what [endAt] lets stick out there. */
+    fun draw(scope: DrawScope, fade: EdgeFade, side: Float = 0f) = with(scope) {
         if (fade.alpha <= 0f) return@with
+        val width = size.width + side * 2
         val top = fade.end > fade.edge
         // What lies between the list's own edge and the soft part has the page colour alone.
-        if (top && fade.edge > 0f) drawRect(color, size = Size(size.width, fade.edge), alpha = fade.alpha)
+        if (top && fade.edge > 0f) drawRect(color, Offset(-side, 0f), Size(width, fade.edge), alpha = fade.alpha)
         val height = fade.end - fade.edge
         if (height == 0f) return@with
         withTransform({
             translate(top = fade.edge)
             scale(1f, height, Offset.Zero)
-        }) { drawRect(down, size = Size(size.width, 1f), alpha = fade.alpha) }
+        }) { drawRect(down, Offset(-side, 0f), Size(width, 1f), alpha = fade.alpha) }
     }
 }

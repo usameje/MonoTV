@@ -128,6 +128,8 @@ private fun FailedLogo(logoUrl: String?) {
         ChannelLogoTile(
             logoUrl = logoUrl,
             modifier = Modifier.size(LOGO_SIZE).graphicsLayer { alpha = 0.7f },
+            // The fade cuts at the tile's edge: room for a plate, which is a little larger than its logo.
+            imageModifier = Modifier.fillMaxSize().padding(2.dp),
             fill = Color.Transparent,
             surface = colors.background,
         ) { OwnTVIcon(OwnTVIcon.LIVE_TV, colors.onSurfaceMuted, Modifier.size(48.dp)) }

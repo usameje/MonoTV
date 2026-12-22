@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,9 +14,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.Dp
 import androidx.core.graphics.get
 import coil3.BitmapImage
 import coil3.compose.AsyncImage
@@ -25,6 +31,7 @@ import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import tv.own.owntv.ui.shared.theme.MonoRadii
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.max
 
@@ -40,6 +47,9 @@ import kotlin.math.max
  * the few that would be unreadable get a plate behind them, in the opposite luminance to the surface
  * they sit on. The artwork itself is never recoloured, and the tile never changes size, so a plate
  * appearing cannot shift the layout around it.
+ *
+ * The corners are rounded where the picture is really drawn inside the tile, whatever its proportions. Only a
+ * picture that fills its rectangle is clipped; transparent artwork stays whole and its plate has the round corners.
  */
 @Composable
 fun ChannelLogoTile(
@@ -50,12 +60,15 @@ fun ChannelLogoTile(
     contentScale: ContentScale = ContentScale.Fit,
     /** What the tile sits on, which decides whether a logo needs a plate. */
     surface: Color = tv.own.owntv.ui.theme.StageColors.GlassOff,
+    /** How round the picture and its plate are. */
+    corner: Dp = MonoRadii.small,
     fallback: @Composable () -> Unit,
 ) {
     // null = still loading, true = loaded, false = failed. Keyed on the URL so a recycled row
     // re-evaluates rather than inheriting the previous channel's outcome.
     var loaded by remember(logoUrl) { mutableStateOf<Boolean?>(null) }
     var ink by remember(logoUrl) { mutableIntStateOf(logoUrl?.let(logoInk::get) ?: LOGO_INK_NONE) }
+    var picture by remember(logoUrl) { mutableStateOf<Size?>(null) }
     var pending by remember(logoUrl) { mutableStateOf<Bitmap?>(null) }
     val showLogo = !logoUrl.isNullOrBlank() && loaded != false
 
@@ -76,11 +89,14 @@ fun ChannelLogoTile(
     }
 
     val surfaceLuminance = surface.luminance()
-    val needsPlate = ink != LOGO_INK_NONE && contrastRatio(Color(ink).luminance(), surfaceLuminance) < MIN_CONTRAST
-    val background = when {
-        !showLogo -> fill
-        needsPlate -> if (surfaceLuminance < 0.5f) LightPlate else DarkPlate
-        else -> Color.Transparent
+    val needsPlate = ink != LOGO_INK_NONE && ink != LOGO_OPAQUE &&
+        contrastRatio(Color(ink).luminance(), surfaceLuminance) < MIN_CONTRAST
+    val drawn = picture
+    val finish = when {
+        drawn == null -> Modifier
+        ink == LOGO_OPAQUE -> Modifier.clip(remember(drawn, contentScale, corner) { FittedPictureShape(drawn, contentScale, CornerSize(corner)) })
+        needsPlate -> Modifier.logoPlate(if (surfaceLuminance < 0.5f) LightPlate else DarkPlate, drawn, contentScale, corner)
+        else -> Modifier
     }
 
     // Hardware bitmaps cannot be read back pixel by pixel. Logo tiles are tiny, so giving up the
@@ -90,17 +106,18 @@ fun ChannelLogoTile(
         ImageRequest.Builder(platformContext).data(logoUrl).allowHardware(false).build()
     }
 
-    Box(modifier.background(background), contentAlignment = Alignment.Center) {
+    Box(if (showLogo) modifier else modifier.background(fill), contentAlignment = Alignment.Center) {
         if (showLogo) {
             AsyncImage(
                 model = request,
                 contentDescription = null,
                 contentScale = contentScale,
-                modifier = imageModifier,
+                modifier = imageModifier.then(finish),
                 onState = { state ->
                     when (state) {
                         is AsyncImagePainter.State.Success -> {
                             loaded = true
+                            picture = Size(state.result.image.width.toFloat(), state.result.image.height.toFloat())
                             val url = logoUrl
                             if (url != null && !logoInk.containsKey(url)) {
                                 pending = (state.result.image as? BitmapImage)?.bitmap
@@ -117,11 +134,22 @@ fun ChannelLogoTile(
     }
 }
 
+/** The plate behind a transparent logo: the picture's own rectangle with round corners, a little larger so they cut nothing. */
+private fun Modifier.logoPlate(color: Color, picture: Size, scale: ContentScale, corner: Dp): Modifier = drawBehind {
+    val at = fittedPicture(picture, size, scale)
+    val radius = pictureCorner(at.size, corner.toPx())
+    val plate = at.inflate(plateOverhang(radius))
+    drawRoundRect(color, plate.topLeft, plate.size, CornerRadius(radius))
+}
+
 /** Mean ink colour per logo URL, measured once per app run. [LOGO_INK_NONE] means "leave it alone". */
 private val logoInk = ConcurrentHashMap<String, Int>()
 
-/** A logo that needs no treatment: fully opaque artwork, or one with nothing to measure. */
+/** A logo with nothing to measure: it is left alone. */
 private const val LOGO_INK_NONE = 0
+
+/** Artwork that fills its rectangle: no plate, but round corners. Never an ink, which always has full alpha. */
+private const val LOGO_OPAQUE = 1
 
 /** Below this contrast ratio between the logo's ink and the surface behind it, the logo gets a plate. */
 private const val MIN_CONTRAST = 3f
@@ -135,7 +163,7 @@ private val DarkPlate = Color(0xFF161C24)
 
 /**
  * The logo's mean colour, weighted by alpha so the transparent surround does not drag every logo
- * towards black. Returns [LOGO_INK_NONE] for artwork that is essentially opaque — such a logo brings
+ * towards black. Returns [LOGO_OPAQUE] for artwork that is essentially opaque — such a logo brings
  * its own background and is already readable on any surface.
  */
 private fun Bitmap.measureInk(): Int {
@@ -166,7 +194,8 @@ private fun Bitmap.measureInk(): Int {
         }
         y += stepY
     }
-    if (samples == 0 || alphaSum == 0.0 || opaque > samples * 0.9) return LOGO_INK_NONE
+    if (samples == 0 || alphaSum == 0.0) return LOGO_INK_NONE
+    if (opaque > samples * 0.9) return LOGO_OPAQUE
     return android.graphics.Color.rgb(
         (r / alphaSum).toInt().coerceIn(0, 255),
         (g / alphaSum).toInt().coerceIn(0, 255),

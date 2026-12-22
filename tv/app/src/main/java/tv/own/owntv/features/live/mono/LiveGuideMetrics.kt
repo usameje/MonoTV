@@ -15,9 +15,12 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** The sizes of the guide. None changes with focus. */
 internal object LiveGuideMetrics {
-    val ListWidth = 236.dp
+    val ListWidth = 280.dp
     val ListGap = 16.dp
-    val ChannelWidth = 220.dp
+    val ChannelWidth = 208.dp
+
+    /** The corners of a channel's logo, which is tiny here. */
+    val LogoCorner = 4.dp
     val CellGap = 4.dp
     val RowGap = 4.dp
     val CardWidth = 148.dp

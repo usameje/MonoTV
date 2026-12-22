@@ -24,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -119,8 +118,7 @@ private fun CardBody(
             ChannelLogoTile(
                 logoUrl = logo,
                 // Gives way to the text when the user's font is large.
-                modifier = Modifier.weight(1f, fill = false).width(logoWidth).heightIn(max = CardSizes.liveLogoHeight)
-                    .clip(MonoThemeTokens.shapes.small),
+                modifier = Modifier.weight(1f, fill = false).width(logoWidth).heightIn(max = CardSizes.liveLogoHeight),
                 fill = Color.Transparent,
                 surface = colors.surface,
             ) { SideEffect { logoFailed = true } }
