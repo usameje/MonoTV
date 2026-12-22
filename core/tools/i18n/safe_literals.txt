@@ -3134,12 +3134,15 @@
 1	technical	core/src/main/java/tv/own/owntv/core/live/CategoryLabels.kt	(${details.take(i + 1).count { it == detail }})
 1	regex	core/src/main/java/tv/own/owntv/core/live/CategoryLabels.kt	\\s+
 1	technical	core/src/main/java/tv/own/owntv/core/live/CategoryLabels.kt	·
-1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelDisplayName.kt	4K
-1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelDisplayName.kt	FHD
-1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelDisplayName.kt	HD
+1	empty	core/src/main/java/tv/own/owntv/core/live/ChannelHeadingIndex.kt	\0
+1	log	core/src/main/java/tv/own/owntv/core/live/ChannelHeadingIndex.kt	heading_query read=$nth rows=${rows.size}
+1	log	core/src/main/java/tv/own/owntv/core/live/ChannelHeadingIndex.kt	ms=${SystemClock.elapsedRealtime() - asked}
 2	empty	core/src/main/java/tv/own/owntv/core/live/ChannelHeadings.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelHeadings.kt	#=*_~+•●■◆★►◄─━═▬-
 1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelHeadings.kt	#=─━═▬
+1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelQuality.kt	4K
+1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelQuality.kt	FHD
+1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelQuality.kt	HD
 1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelVersions.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelVersions.kt	$it*
 1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelVersions.kt	${it.id}@${it.lastSyncAt}
@@ -3162,8 +3165,6 @@
 1	log	core/src/main/java/tv/own/owntv/core/live/ConnectionProbe.kt	out of channels at stream ${open.slot}
 1	log	core/src/main/java/tv/own/owntv/core/live/ConnectionProbe.kt	stream ${open.slot} attempt ${open.attempt} -> $outcome
 1	log	core/src/main/java/tv/own/owntv/core/live/ConnectionProbe.kt	stream ended: ${it.message}
-1	empty	core/src/main/java/tv/own/owntv/core/live/GuidePlausibility.kt	\0
-1	regex	core/src/main/java/tv/own/owntv/core/live/GuidePlausibility.kt	[^\\p{L}\\p{N}]+
 1	technical	core/src/main/java/tv/own/owntv/core/live/GuidePlausibility.kt	n a
 1	technical	core/src/main/java/tv/own/owntv/core/live/GuidePlausibility.kt	no data
 1	technical	core/src/main/java/tv/own/owntv/core/live/GuidePlausibility.kt	no epg
@@ -3208,28 +3209,34 @@
 1	regex	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	$LOOSE|4K|HD|HDR(?:10)?|[56]0\\s?FPS
 1	regex	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	${RaisedLetters.OPEN}([^${RaisedLetters.CLOSE}]*)${RaisedLetters.CLOSE}
 1	regex	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	(?:${RaisedLetters.OPEN}([^${RaisedLetters.CLOSE}]*)${RaisedLetters.CLOSE}
-1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	(?:[48]K|[UFQ]?HD|SD|HEVC|RAW)
 1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	(?<=(\\p{L}))(?:[$ROUND][$MARKS]*)+(?=(\\p{L}))
 1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	.
 1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	1080P
 1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	2160P
 1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	3840P
-1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	4K
+3	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	4K
+1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	50FPS
+1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	60FPS
 1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	720P
-1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	8K
+3	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	8K
 1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	8K|UHD|FHD|QHD|SD|HEVC|H\\.?26[45]|(?:3840|2160|1080|720|576|480)P|1080I
-1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	FHD
-1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	HD
-1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	RAW
-1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	SD
+3	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	FHD
+1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	H.264
+1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	H.265
+1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	H264
+1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	H265
+3	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	HD
+1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	HDR
+1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	HDR10
+2	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	HEVC
+2	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	QHD
+3	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	RAW
+3	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	SD
 1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	TV
-1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	UHD
+3	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	UHD
 1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	UK
 1	regex	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	[$ANY][$ANY\\x{200D}]*
 1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	[$ROUND][$MARKS]*
-1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	[48]K|[UFQ]?HD|SD|HEVC|RAW|HDR(?:10)?|H\\.?26[45]|[0-9]{3,4}[PI]|[56]0FPS
-1	regex	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	[\\x{00AD}\\x{200B}\\x{200E}\\x{200F}\\x{202A}-\\x{202E}\\x{2060}\\x{2066}-\\x{2069}\\x{FEFF}]
-1	regex	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	[^\\p{L}\\p{N}]+
 1	regex	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	\\(\\s*\\)|\\[\\s*]
 1	regex	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	\\s+
 1	regex	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	\\x{1F3C0}\\x{1F3D0}\\x{1F3BE}\\x{1F3B1}\\x{1F3C8}\\x{1F3C9}\\x{1F94E}\\x{1F30D}-\\x{1F310}\\x{1F315}\\x{1F518}\\x{1F534}\\x{1F535}\\x{1F7E0}-\\x{1F7E4}
@@ -3248,6 +3255,21 @@
 1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	
 1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	
 1	empty	core/src/main/java/tv/own/owntv/core/live/LiveQueries.kt	\0
+1	empty	core/src/main/java/tv/own/owntv/core/live/PlainLetters.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/live/PlainLetters.kt	ſǕǖǗǘǙǚǛǜǞǟǠǡǢǣǨǩǬǭǰǴǵǸǹȞȟȦȧȨȩȮȯḀḁḂḃḄḅḆḇḊḋḐḑḒḓḘḙḚḛḞḟḢḣḦḧḨḩḬḭḰḱḲḳḴḵḸḹḼḽḾḿ
+1	technical	core/src/main/java/tv/own/owntv/core/live/PlainLetters.kt	ƀbƁBƂBƃbƆOƇCƈcƊDƋDƌdƎEƐEƑFƓGƔGƖIƗIƘKƙkƚlƜMƞnƟOƤPƥpƩSƫtƬTƭtƮTƱUƲVƳYƴyƵZƶz
+1	technical	core/src/main/java/tv/own/owntv/core/live/PlainLetters.kt	ƷZƺzǝeǤGǥgǮZǯzȠNȡdȤZȥzȴlȵnȶtȺAȻCȼcȽLȾTȿsɀzɃBɅVɆEɇeɈJɉjɊQɋqɌRɍrɎYɏyɐaɑaɒa
+1	technical	core/src/main/java/tv/own/owntv/core/live/PlainLetters.kt	ɓbɔoɕcɖdɗdɘeɚeɛeɜeɝeɟjɠgɡgɣgɤyɥhɦhɨiɩiɫlɬlɭlɯmɰmɱmɳnɵoɷoɸfɹrɺrɻrɼrɽrɾrɿr
+1	technical	core/src/main/java/tv/own/owntv/core/live/PlainLetters.kt	ɢgɪiɴnʀrʁrʏyʙbʛgʜhʟlᴀaᴃbᴄcᴅdᴆdᴇeᴊjᴋkᴌlᴍmᴎnᴏoᴐoᴘp
+1	technical	core/src/main/java/tv/own/owntv/core/live/PlainLetters.kt	ʂsʃsʄjʆsʇtʈtʊuʋvʌvʍwʎyʐzʑzʒzʓzʚeʝjʞkʠqʮhʯhᴈeᴉiᴑoᴒoᴓoᴖoᴗoᴝuᴟmᵬbᵭdᵮfᵯmᵰnᵱp
+1	technical	core/src/main/java/tv/own/owntv/core/live/PlainLetters.kt	ᴙrᴚrᴛtᴜuᴠvᴡwᴢzᴣzⱻeꜰfꜱsꞮIꞯqꟺmꭆrᴁæɶœᵻiᵾu
+1	technical	core/src/main/java/tv/own/owntv/core/live/PlainLetters.kt	ᵲrᵳrᵴsᵵtᵶzᵷgᵹgᵼiᵽpᵿuᶀbᶁdᶂfᶃgᶄkᶅlᶆmᶇnᶈpᶉrᶊsᶋsᶌvᶍxᶎzᶏaᶐaᶑdᶒeᶓeᶔeᶕeᶖiᶗoᶘsᶙu
+1	technical	core/src/main/java/tv/own/owntv/core/live/PlainLetters.kt	ᶚzẜsẝsỼVỽvỾYỿyⱠLⱡlⱢLⱣPⱤRⱥaⱦtⱧHⱨhⱩKⱪkⱫZⱬzⱭAⱮMⱯAⱰAⱱvⱲWⱳwⱴvⱵHⱶhⱷfⱸeⱹrⱺoⱾSⱿZ
+1	technical	core/src/main/java/tv/own/owntv/core/live/PlainLetters.kt	ṀṁṊṋṔṕṖṗṘṙṜṝṪṫṰṱṲṳṴṵṶṷṼṽṾṿẆẇẈẉẊẋẌẍẐẑẔẕẖẘẙẚẛ
+1	technical	core/src/main/java/tv/own/owntv/core/live/PlainLetters.kt	ꜾCꜿcꝀKꝁkꝂKꝃkꝄKꝅkꝆLꝇlꝈLꝉlꝊOꝋoꝌOꝍoꝐPꝑpꝒPꝓpꝔPꝕpꝖQꝗqꝘQꝙqꝞVꝟvꝢZꝣzꝹDꝺdꝻFꝼfꝽGꝾG
+1	technical	core/src/main/java/tv/own/owntv/core/live/PlainLetters.kt	ꝿgꞀLꞁlꞂRꞃrꞄSꞅsꞆTꞇtꞍHꞎlꞐNꞑnꞒCꞓcꞔcꞕhꞖBꞗbꞘFꞙfꞠGꞡgꞢKꞣkꞤNꞥnꞦRꞧrꞨSꞩsꞪHꞫEꞬGꞭLꞰK
+1	technical	core/src/main/java/tv/own/owntv/core/live/PlainLetters.kt	ꞱTꞲJꞳXꞴBꞵbꞸUꞹuꟂWꟃwꟄCꟅSꟆZꟇDꟈdꟉSꟊsꟋYꟌSꟍsꟘSꟙsꬰaꬲeꬳeꬴeꬵfꬶgꬷlꬸlꬹlꬺmꬻnꬽoꬾoꬿoꭅr
+1	technical	core/src/main/java/tv/own/owntv/core/live/PlainLetters.kt	ꭉrꭋrꭌrꭎuꭒuꭓxꭔxꭕxꭖxꭗxꭘxꭙxꭚyꭤaꭨrʉuɄUƉDᴂæᴯBᴻNᵎi
 1	log	core/src/main/java/tv/own/owntv/core/live/ProbeChannelSource.kt	ProbeChannelSource
 1	url	core/src/main/java/tv/own/owntv/core/live/ProbeChannelSource.kt	http
 1	log	core/src/main/java/tv/own/owntv/core/live/ProbeChannelSource.kt	no probe channels for source ${source.id}: ${it.message}

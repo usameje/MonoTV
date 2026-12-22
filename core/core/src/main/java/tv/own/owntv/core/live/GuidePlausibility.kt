@@ -23,9 +23,14 @@ object GuidePlausibility {
         "لا توجد معلومات", "لا يوجد برنامج",
     )
 
-    private val NOT_WORDS = Regex("""[^\p{L}\p{N}]+""")
-
-    private fun key(text: String) = text.lowercase().replace(NOT_WORDS, " ").trim()
+    /** The words of [text] in lower case with one space between: read for every programme, so without a regular expression. */
+    private fun key(text: String): String {
+        val out = StringBuilder(text.length)
+        for (c in text.lowercase()) {
+            if (c.isLetter() || LiveNames.isNumber(c)) out.append(c) else if (out.isNotEmpty() && out.last() != ' ') out.append(' ')
+        }
+        return out.trimEnd().toString()
+    }
 
     /** The programme by itself: a believable length and a title that says something. */
     fun believable(title: String, startMs: Long, stopMs: Long): Boolean {
