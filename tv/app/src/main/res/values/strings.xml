@@ -57,7 +57,6 @@
 
     <!-- Live TV & EPG (Mono) -->
     <string name="live_hold_ok_hint">Hold OK for options</string>
-    <string name="live_minutes_left">%1$d min left</string>
     <string name="live_filter_channels">Filter channels…</string>
     <string name="live_clear_filter">Clear filter</string>
     <string name="live_day_picker_title">Jump to day</string>

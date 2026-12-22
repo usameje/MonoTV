@@ -45,7 +45,6 @@ import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.epg.GuideCandidate
-import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.features.live.liveEpgShiftLabel
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -63,6 +62,10 @@ import tv.own.owntv.ui.shared.epg.formatTimeRangeLtr
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.features.live.LocalChannelNames
+import tv.own.owntv.core.live.GuidePlausibility
+import tv.own.owntv.ui.shared.epg.ageText
+import tv.own.owntv.ui.shared.epg.isolated
 
 private const val DAY_MS = 24L * 60L * 60_000L
 
@@ -110,7 +113,7 @@ internal fun MonoProgrammeDaySheet(
     val toast = rememberInAppToast()
     val actions = rememberDayActions(epgVm, channel, toast)
     var asking by remember { mutableStateOf<EpgProgrammeEntity?>(null) }
-    val cleanName = remember(channel.name) { ProviderTags.parse(channel.name).name.ifBlank { channel.name } }
+    val cleanName = LocalChannelNames.current.of(channel).name
     val dayOffsets = remember { listOf(-1, 0, 1, 2) }
     val todayStart = remember(nowMs) { monoDayStartMs(nowMs, 0) }
     var selectedOffset by remember(initialDayMs) {
@@ -119,7 +122,7 @@ internal fun MonoProgrammeDaySheet(
     }
     val dayStart = monoDayStartMs(nowMs, dayOffsets[selectedOffset])
     val programmes by produceState<List<EpgProgrammeEntity>?>(null, channel.id, dayStart) {
-        value = runCatching { epgVm.dayProgrammes(channel, dayStart, dayStart + DAY_MS) }.getOrDefault(emptyList())
+        value = runCatching { epgVm.dayProgrammes(channel, dayStart, dayStart + DAY_MS).filter(GuidePlausibility::believable) }.getOrDefault(emptyList())
     }
     val formatDay = rememberBestDateFormatter("EEEd")
     val dayLabels = dayOffsets.map { off ->
@@ -201,7 +204,7 @@ private fun MonoDayProgrammeList(
             LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 itemsIndexed(programmes, key = { i, p -> "${p.id}_${p.startMs}_$i" }, contentType = { _, _ -> "day_prog" }) { idx, p ->
                     val range = formatTimeRangeLtr(formatTime(p.startMs), formatTime(p.stopMs))
-                    val sub = listOfNotNull(range, p.description?.takeIf { it.isNotBlank() }).joinToString(" · ")
+                    val sub = listOfNotNull(range, ageText(p.rating), p.description?.takeIf { it.isNotBlank() }?.let(::isolated)).joinToString(" · ")
                     val isNow = nowMs in p.startMs until p.stopMs
                     val canReplay = p.stopMs <= nowMs && epgVm.canCatchup(channel, p, nowMs)
                     val icon = when {

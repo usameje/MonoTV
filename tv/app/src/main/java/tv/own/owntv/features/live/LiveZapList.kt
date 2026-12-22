@@ -41,6 +41,8 @@ class LiveZapList(
     private val categoryName: suspend (Long) -> String?,
     /** The locked provider folders not open this session; each change runs [dropCategories]. */
     sealedCategories: Flow<Set<Long>> = emptyFlow(),
+    /** A divider row of the playlist, not a channel: never in the list, wherever it was loaded from. */
+    private val isHeading: (Long) -> Boolean = { false },
 ) {
 
     private var list: List<ChannelEntity> = emptyList()
@@ -183,7 +185,7 @@ class LiveZapList(
 
     /** Publish a list without touching the context around it — the guarded rebuild's landing point. */
     private fun replace(loaded: List<ChannelEntity>) {
-        val open = if (sealedNow.isEmpty()) loaded else loaded.filterNot { it.categoryId in sealedNow }
+        val open = loaded.filterNot { it.categoryId in sealedNow || isHeading(it.id) }
         list = open
         _channels.value = open
         _canZap.value = open.size > 1

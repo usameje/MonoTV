@@ -57,7 +57,6 @@
 
     <!-- Live TV & EPG (Mono) -->
     <string name="live_hold_ok_hint">اضغط مطولاً على موافق للخيارات</string>
-    <string name="live_minutes_left">متبقي %1$d د</string>
     <string name="live_filter_channels">تصفية القنوات…</string>
     <string name="live_clear_filter">مسح التصفية</string>
     <string name="live_day_picker_title">الانتقال إلى يوم</string>

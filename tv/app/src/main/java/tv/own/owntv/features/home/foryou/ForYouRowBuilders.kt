@@ -34,6 +34,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import tv.own.owntv.features.live.LocalChannelNames
 
 /** Continue watching: OK resumes at once, Hold OK opens the row's panel. A show keeps its card as its episode changes. */
 @Composable
@@ -285,9 +286,10 @@ internal fun FavoriteChannelsRow(
             val duration = (p.stopMs - p.startMs).coerceAtLeast(1L)
             ((now - p.startMs).toFloat() / duration).coerceIn(0f, 1f)
         }
-        val heroContent = channelHeroContent(channel, programme, now, context, dotSep)
+        val name = LocalChannelNames.current.of(channel).name
+        val heroContent = channelHeroContent(channel, programme, now, context, dotSep).copy(title = name)
         ChannelCard(
-            name = channel.name,
+            name = name,
             logo = channel.displayLogoUrl,
             programme = programme?.title,
             progress = progress,

@@ -66,6 +66,7 @@ import tv.own.owntv.ui.components.jumpLazyListTo
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.features.live.mono.MonoCategoryDetail
 
 private const val FIRST_SCREEN_ROWS = 10
 private val CategoryScrimColor = Color(0xFF050709)
@@ -192,6 +193,7 @@ internal fun MonoOverlayCategoryPanel(
                 val active = index == selectedIndex
                 MonoOverlayCategoryRow(
                     label = monoCategoryLabel(item),
+                    detail = item.label?.detail,
                     icon = item.icon,
                     count = railCounts[item.key],
                     locked = item.locked,
@@ -210,6 +212,7 @@ internal fun MonoOverlayCategoryPanel(
 @Composable
 private fun MonoOverlayCategoryRow(
     label: String,
+    detail: String?,
     icon: OwnTVIcon?,
     count: Int?,
     locked: Boolean,
@@ -256,8 +259,9 @@ private fun MonoOverlayCategoryRow(
             overflow = TextOverflow.Ellipsis,
             textDirection = TextDirection.Content,
             textAlign = TextAlign.Start,
-            modifier = Modifier.weight(1f),
+            modifier = if (detail == null) Modifier.weight(1f) else Modifier.weight(1f, fill = false),
         )
+        if (detail != null) MonoCategoryDetail(detail, sub, Modifier.weight(0.6f))
         if (locked) {
             OwnTVIcon(OwnTVIcon.LOCK, sub, Modifier.size(11.dp))
         } else if (count != null) {

@@ -36,6 +36,7 @@ import tv.own.owntv.ui.shared.epg.formatTimeRangeLtr
 import tv.own.owntv.ui.shared.theme.MonoColors
 import tv.own.owntv.ui.shared.theme.MonoRadii
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.shared.epg.isolated
 
 internal data class MonoFocusedDetail(
     val channelName: String,
@@ -292,10 +293,10 @@ private fun DrawScope.drawFocusedCellContent(
     var y = cfg.padTopPx + 2f
     val metaBits = buildList {
         if (isNow) add(detail.liveBadge)
-        detail.minutesLeft?.let { add(it) } ?: add(timeLabel)
+        detail.minutesLeft?.let { add(isolated(it)) } ?: add(timeLabel)
     }.joinToString(" · ")
     val topLayout = cfg.measurer.measure(
-        "${detail.channelName} · $metaBits",
+        "${isolated(detail.channelName)} · $metaBits",
         cfg.channelStyle.copy(color = cfg.colors.accent),
         overflow = TextOverflow.Ellipsis,
         maxLines = 1,
@@ -408,7 +409,7 @@ private fun DrawScope.drawMonoEmptyRow(
     }
     val maxW = (w - cfg.padHPx * 2).toInt()
     if (maxW <= 8) return
-    val heading = if (focused && detail != null) "${detail.channelName} · ${detail.liveBadge}" else channelName
+    val heading = if (focused && detail != null) "${isolated(detail.channelName)} · ${detail.liveBadge}" else channelName
     val title = cfg.measurer.measure(
         heading,
         (if (focused) cfg.channelStyle else cfg.titleStyle).copy(color = if (focused) cfg.colors.onBackground else cfg.colors.onBackground.copy(alpha = 0.86f)),

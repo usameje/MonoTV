@@ -41,7 +41,6 @@ import tv.own.owntv.core.database.dao.ChannelSearchResult
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.epg.displayLogoUrl
-import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.features.shell.components.vodRuntime
@@ -58,6 +57,7 @@ import tv.own.owntv.ui.shared.search.searchResultKey
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.shared.components.MonoProgressBar
+import tv.own.owntv.features.live.LocalChannelNames
 
 private val PREVIEW_HEIGHT = 176.dp
 private val PREVIEW_POSTER_WIDTH = 70.dp
@@ -202,7 +202,7 @@ private fun channelPreviewModel(
 ): SearchPreviewModel {
     val context = LocalContext.current
     val ch = row.channel
-    val channelName = ProviderTags.parse(ch.name).name
+    val channelName = LocalChannelNames.current.of(ch).name
     val nowProg = data.nowProgrammes[ch.id]
     val programmeTitle = nowProg?.title ?: data.nowPlaying[ch.id]
     val timeRange = nowProg?.let {
@@ -242,7 +242,7 @@ private fun programmePreviewModel(
     nowMs: Long,
 ): SearchPreviewModel {
     val context = LocalContext.current
-    val channelName = ProviderTags.parse(found.channel.name).name
+    val channelName = LocalChannelNames.current.of(found.channel).name
     val prog = found.programme
     val timeRange = stringResource(
         R.string.content_live_time_range_plain,

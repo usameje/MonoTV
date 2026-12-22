@@ -20,6 +20,21 @@ data class ChannelSearchResult(
     val categoryName: String?,
 )
 
+/** A channel whose name starts like a divider row, with what [tv.own.owntv.core.live.ChannelHeadings] asks about it. */
+data class HeadingRow(
+    val id: Long,
+    val sourceId: Long,
+    val categoryId: Long?,
+    val remoteId: String?,
+    val name: String,
+    val providerName: String?,
+    val epgChannelId: String?,
+    val catchup: Boolean,
+) {
+    /** The same key as [tv.own.owntv.core.customize.CustomizeKeys.channel]. */
+    val key: String get() = "$sourceId:${remoteId ?: name}"
+}
+
 /** One channel's provider id and the guide key it is stored under — see [ChannelDao.guideKeysForSource]. */
 data class ChannelGuideKey(
     val remoteId: String,
@@ -362,6 +377,19 @@ interface ChannelDao {
             "WHERE sourceId IN (:sourceIds) AND categoryId IS NOT NULL GROUP BY categoryId",
     )
     fun observeCountsByCategory(sourceIds: List<Long>): Flow<List<CategoryItemCount>>
+
+    /**
+     * The channels whose provider name starts with one of [symbols], a country prefix ("DE|", "UK:") in
+     * front or not. A wide net: ChannelHeadings decides.
+     */
+    @Query(
+        "SELECT id, sourceId, categoryId, remoteId, name, providerName, epgChannelId, catchup FROM (" +
+            "SELECT *, LTRIM(COALESCE(providerName, name)) AS shown FROM channels WHERE sourceId IN (:sourceIds) AND categoryId IS NOT NULL) " +
+            "WHERE INSTR(:symbols, SUBSTR(shown, 1, 1)) > 0 " +
+            "OR INSTR(:symbols, SUBSTR(LTRIM(SUBSTR(shown, INSTR(shown, '|') + 1)), 1, 1)) > 0 " +
+            "OR INSTR(:symbols, SUBSTR(LTRIM(SUBSTR(shown, INSTR(shown, ':') + 1)), 1, 1)) > 0",
+    )
+    fun observeHeadingRows(sourceIds: List<Long>, symbols: String): Flow<List<HeadingRow>>
 
     @Query("SELECT COUNT(*) FROM channels WHERE sourceId IN (:sourceIds)")
     fun countAll(sourceIds: List<Long>): Flow<Int>

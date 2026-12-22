@@ -61,7 +61,6 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
-import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.home.relativeLastWatchedLabel
 import tv.own.owntv.features.live.rememberMinuteClock
@@ -77,6 +76,7 @@ import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.stage.PlaylistMark
+import tv.own.owntv.features.live.LocalChannelNames
 
 private val VideoScrimColor = Color(0xFF050709)
 
@@ -263,7 +263,7 @@ private fun MonoOverlayChannelRow(
     val colors = MonoThemeTokens.colors
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val cleanName = remember(channel.name) { ProviderTags.parse(channel.name).name.ifBlank { channel.name } }
+    val cleanName = LocalChannelNames.current.of(channel).name
     val subTitle = nowEntry?.title ?: nowTitle
     val bg = when {
         focused -> colors.focusFill
@@ -380,7 +380,7 @@ private fun ChannelListHeader(
         playing != null -> listOfNotNull(
             stringResource(R.string.shell_now_playing),
             playing.number?.takeIf { showNumbers }?.let { formatChannelNumber(it) },
-            ProviderTags.parse(playing.name).name,
+            LocalChannelNames.current.of(playing).name,
         ).joinToString(" · ")
         else -> null
     }

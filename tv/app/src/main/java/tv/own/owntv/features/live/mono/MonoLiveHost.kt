@@ -23,6 +23,7 @@ internal object MonoLiveMetrics {
     val CategoryItemHeight: Dp = 33.dp
     val CategoryItemGap: Dp = 2.dp
     val HeaderHeight: Dp = 26.dp
+    val HeadingHeight: Dp = 30.dp
     val LogoColumnWidth: Dp = 220.dp
     val UnfocusedRowHeight: Dp = 54.dp
     val FocusedRowHeight: Dp = 104.dp

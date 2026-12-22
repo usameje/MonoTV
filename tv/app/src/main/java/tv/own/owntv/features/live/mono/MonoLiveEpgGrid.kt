@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.paging.LoadState
-import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import kotlinx.coroutines.Job
@@ -59,7 +58,6 @@ import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
-import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.features.live.edgeScrollSpec
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -71,6 +69,7 @@ import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import tv.own.owntv.features.live.LocalChannelNames
 
 /**
  * Compact unified Prime Video EPG grid (~84–85% width): slim 26dp category + time-axis header,
@@ -80,7 +79,7 @@ import kotlin.math.roundToInt
 @Composable
 internal fun MonoLiveEpgGrid(
     epgVm: EpgViewModel,
-    channels: LazyPagingItems<ChannelEntity>,
+    rows: MonoLiveRows,
     categoryTitle: String,
     windowStart: Long,
     windowEnd: Long,
@@ -108,6 +107,7 @@ internal fun MonoLiveEpgGrid(
     onDetails: (ChannelEntity, EpgProgrammeEntity?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val channels = rows.channels
     val density = LocalDensity.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val scope = rememberCoroutineScope()
@@ -116,13 +116,13 @@ internal fun MonoLiveEpgGrid(
     var stepJob by remember { mutableStateOf<Job?>(null) }
 
     fun stepTo(index: Int) {
-        val count = channels.itemCount
-        if (count == 0) return
-        val clamped = index.coerceIn(0, count - 1)
-        stepTarget = clamped
+        val target = rows.nearest(index) ?: return
+        stepTarget = target
         stepJob?.cancel()
         stepJob = scope.launch {
-            scrollAndFocusRow(listState, clamped, rowFocus)
+            // The heading right above a channel comes into view with it.
+            if (rows.headingAt(target - 1) != null && listState.firstVisibleItemIndex >= target) runCatching { listState.scrollToItem(target - 1) }
+            scrollAndFocusRow(listState, target, rowFocus)
             stepTarget = null
         }
     }
@@ -164,10 +164,7 @@ internal fun MonoLiveEpgGrid(
                                 .onFocusChanged { onGridFocusChanged(it.hasFocus) }
                                 .focusProperties {
                                     onEnter = {
-                                        if (channels.itemCount > 0) {
-                                            val idx = focusedRow.coerceIn(0, channels.itemCount - 1)
-                                            runCatching { rowFocus(idx).requestFocus() }
-                                        }
+                                        rows.nearest(focusedRow)?.let { runCatching { rowFocus(it).requestFocus() } }
                                     }
                                 }
                                 .chNavPaging(
@@ -184,16 +181,19 @@ internal fun MonoLiveEpgGrid(
                             items(
                                 count = channels.itemCount,
                                 key = channels.itemKey { it.id },
-                                contentType = channels.itemContentType { "mono_epg_row" },
+                                contentType = channels.itemContentType { if (it.id in rows.headings) "mono_heading" else "mono_epg_row" },
                             ) { index ->
                                 val channel = channels[index] ?: return@items
-                                val cleanName = remember(channel.name) {
-                                    ProviderTags.parse(channel.name).name.ifBlank { channel.name }
+                                rows.headings[channel.id]?.let { heading ->
+                                    MonoLiveHeadingRow(heading.title)
+                                    return@items
                                 }
+                                val shown = LocalChannelNames.current.of(channel)
                                 MonoLiveEpgRow(
                                     epgVm = epgVm,
                                     channel = channel,
-                                    cleanName = cleanName,
+                                    cleanName = shown.name,
+                                    quality = shown.quality,
                                     isFavorite = channel.id in favoriteIds,
                                     windowStart = windowStart,
                                     windowEnd = windowEnd,
@@ -207,12 +207,9 @@ internal fun MonoLiveEpgGrid(
                                     reminderStarts = reminderStarts[channel.id].orEmpty(),
                                     onFocused = { prog -> onFocusedRowChanged(index, channel, prog) },
                                     onStepRow = { delta ->
-                                        val next = (stepTarget ?: index) + delta
-                                        when {
-                                            next < 0 -> { onRequestTopBar(); true }
-                                            next >= channels.itemCount -> true
-                                            else -> { stepTo(next); true }
-                                        }
+                                        val next = rows.from((stepTarget ?: index) + delta, delta)
+                                        if (next != null) stepTo(next) else if (delta < 0) onRequestTopBar()
+                                        true
                                     },
                                     onStepTime = { progs, dir ->
                                         onCursorChange(monoCursorStep(progs, cursorMs, dir, windowStart, windowEnd))

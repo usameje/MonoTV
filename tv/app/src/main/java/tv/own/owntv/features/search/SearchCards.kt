@@ -26,7 +26,6 @@ import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.epg.displayLogoUrl
-import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.core.parser.XtEpgEntry
@@ -45,6 +44,7 @@ import tv.own.owntv.ui.shared.search.computeProgrammeProgress
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.shared.components.MonoProgressBar
+import tv.own.owntv.features.live.LocalChannelNames
 
 private val PROGRAMME_LOGO_WIDTH = 44.dp
 private val PROGRAMME_LOGO_HEIGHT = 26.dp
@@ -80,7 +80,7 @@ internal fun SearchChannelCard(
     modifier: Modifier = Modifier,
 ) {
     val channel = row.channel
-    val channelName = ProviderTags.parse(channel.name).name
+    val channelName = LocalChannelNames.current.of(channel).name
     val programmeTitle = nowProgramme?.title ?: nowPlayingTitle
     val progress = nowProgramme?.let { computeProgrammeProgress(nowMs, it.startMs, it.stopMs) }
     ChannelCard(
@@ -169,7 +169,7 @@ internal fun SearchProgrammeCard(
     val context = LocalContext.current
     val channel = found.channel
     val programme = found.programme
-    val channelName = ProviderTags.parse(channel.name).name
+    val channelName = LocalChannelNames.current.of(channel).name
     val timeRange = stringResource(
         R.string.content_live_time_range_plain,
         formatClock(context, programme.startMs),

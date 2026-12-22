@@ -63,4 +63,18 @@ class EpgFormattersTest {
         assertEquals(85, matchScorePercent(0.846))
         assertEquals(100, matchScorePercent(1.4))
     }
+
+    @Test
+    fun `ageText shows the tier and never a raw code`() {
+        assertEquals("\u2066+12\u2069", ageText("PG-13"))
+        assertEquals("\u2066+16\u2069", ageText("FSK 16"))
+        assertEquals("\u2066+18\u2069", ageText("TV-MA"))
+        assertNull(ageText("NR"))
+        assertNull(ageText(null))
+    }
+
+    @Test
+    fun `isolated wraps a text in its own direction`() {
+        assertEquals("\u2068Late Film\u2069", isolated("Late Film"))
+    }
 }

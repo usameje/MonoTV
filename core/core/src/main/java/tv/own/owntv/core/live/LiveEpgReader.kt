@@ -254,6 +254,8 @@ class LiveEpgReader(
         channels: List<ChannelEntity>,
         cust: SectionCustomizations,
         globalShiftMinutes: Int,
+        /** Which of one channel's rows is on at an instant; the first one that covers it unless the caller is stricter. */
+        pick: (ChannelEntity, List<EpgProgrammeEntity>, Long) -> EpgProgrammeEntity? = { _, rows, at -> rows.firstOrNull { at in it.startMs until it.stopMs } },
     ): Map<Long, XtEpgEntry> = withContext(Dispatchers.IO) {
         if (channels.isEmpty()) return@withContext emptyMap()
         val now = System.currentTimeMillis()
@@ -278,6 +280,7 @@ class LiveEpgReader(
         val startedAt = android.os.SystemClock.elapsedRealtime()
         var chunks = 0
         val result = HashMap<Long, XtEpgEntry>()
+        val byId = channels.associateBy { it.id }
         val priority = epgSourceStore.priority()
         for ((shift, group) in channelKeys.groupBy { it.third }) {
             val delta = shift * 60_000L
@@ -293,7 +296,7 @@ class LiveEpgReader(
             for ((channelId, epgKey, _) in group) {
                 rowsByKey[epgKey]
                     ?.let { priority.resolve(it) }
-                    ?.firstOrNull { at in it.startMs until it.stopMs }
+                    ?.let { pick(byId.getValue(channelId), it, at) }
                     ?.let { result[channelId] = XtEpgEntry(it.title, null, it.startMs + delta, it.stopMs + delta) }
             }
         }

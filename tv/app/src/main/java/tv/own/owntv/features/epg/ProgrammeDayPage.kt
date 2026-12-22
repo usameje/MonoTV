@@ -52,10 +52,10 @@ import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.live.CatchupJumps
 import tv.own.owntv.core.live.DEFAULT_CATCHUP_DAYS
 import tv.own.owntv.core.live.MAX_CATCHUP_DAYS
-import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.parser.EpgDetails
 import tv.own.owntv.features.live.LivePlate
 import tv.own.owntv.features.settings.SettingsViewModel
+import tv.own.owntv.features.home.durationText
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.format.rememberBestDateFormatter
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
@@ -66,10 +66,12 @@ import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
+import tv.own.owntv.features.live.LocalChannelNames
+import tv.own.owntv.ui.shared.epg.ageText
 
-/** The facts line of a programme: "S2 E5 · 2023 · FSK 12 · 95 min" — only what the feed carries. */
+/** The facts line of a programme: "S2 E5 · 2023 · +12 · 95 min" — only what the feed carries. */
 internal fun programmeFacts(d: EpgDetails, lengthText: String?): List<String> =
-    listOfNotNull(d.episode, d.year?.toString(), d.rating, lengthText)
+    listOfNotNull(d.episode, d.year?.toString(), ageText(d.rating), lengthText)
 
 /** Where a programme sits against the clock: its group on the page and the actions it offers. */
 internal enum class ProgrammeTime { PAST, NOW, LATER }
@@ -350,7 +352,7 @@ private fun PageHeader(channel: ChannelEntity, showNumber: Boolean) {
         LivePlate(channel.displayLogoUrl, 84.mpx, 60.mpx)
         Column(Modifier.weight(1f)) {
             Text(
-                listOfNotNull(channel.number?.takeIf { showNumber }?.toString(), ProviderTags.parse(channel.name).name).joinToString(" · "),
+                listOfNotNull(channel.number?.takeIf { showNumber }?.toString(), LocalChannelNames.current.of(channel).name).joinToString(" · "),
                 style = stageText(32, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             Text(stringResource(R.string.content_programme_details), style = stageText(17, 500), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -472,7 +474,7 @@ private fun OpenProgramme(
     // The stored copy carries the synopsis and details; the times stay this row's (they carry the EPG offset).
     val full by produceState<EpgProgrammeEntity?>(null, p.id) { value = if (p.description == null && p.id > 0) vm.programmeFull(p.id) else null }
     val shown = full?.copy(startMs = p.startMs, stopMs = p.stopMs) ?: p
-    val length = shown.details.lengthMin?.let { stringResource(R.string.player_duration_minutes, it) }
+    val length = shown.details.lengthMin?.let { durationText(it.toLong()) }
     val facts = listOfNotNull(
         stringResource(R.string.content_live_now).takeIf { time == ProgrammeTime.NOW },
         stringResource(R.string.content_live_time_range_plain, formatTime(shown.startMs), formatTime(shown.stopMs)),

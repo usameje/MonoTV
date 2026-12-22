@@ -1162,6 +1162,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	SELECT categories.* FROM categories
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	SELECT remoteId FROM categories WHERE sourceId = :sourceId AND mediaType = :type AND remoteId IS NOT NULL
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	WHERE categories.sourceId IN (:sourceIds) AND categories.mediaType = :type
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	$sourceId:${remoteId ?: name}
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	) ORDER BY number ASC, name ASC LIMIT :limit
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND (:key = '' OR nameKey LIKE '%' || :key || '%')
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND (:key = '' OR nameKey LIKE '%' || :key || '%') ORDER BY number ASC, name ASC LIMIT :limit
@@ -1181,6 +1182,8 @@
 4	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	INNER JOIN watch_history h ON h.itemId = c.id AND h.mediaType = 'LIVE'
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	LEFT JOIN categories cat ON c.categoryId = cat.id
 4	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	LEFT JOIN content_order o ON o.itemId = c.id AND o.profileId = :profileId AND o.mediaType = 'LIVE' AND o.contextKey = :contextKey
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	OR INSTR(:symbols, SUBSTR(LTRIM(SUBSTR(shown, INSTR(shown, ':') + 1)), 1, 1)) > 0
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	OR INSTR(:symbols, SUBSTR(LTRIM(SUBSTR(shown, INSTR(shown, '|') + 1)), 1, 1)) > 0
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	ORDER BY (CASE WHEN o.position IS NULL THEN 1 ELSE 0 END), o.position, f.addedAt DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	ORDER BY (CASE WHEN o.position IS NULL THEN 1 ELSE 0 END), o.position, f.addedAt DESC LIMIT :limit
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	ORDER BY c.nameKey ASC, c.name ASC LIMIT :limit
@@ -1213,6 +1216,7 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE sourceId IN (:sourceIds) ORDER BY nameKey ASC, name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE sourceId IN (:sourceIds) ORDER BY sourceId ASC, sortOrder ASC, name ASC
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE sourceId IN (:sourceIds) ORDER BY sourceId ASC, sortOrder ASC, name ASC LIMIT :limit
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT *, LTRIM(COALESCE(providerName, name)) AS shown FROM channels WHERE sourceId IN (:sourceIds) AND categoryId IS NOT NULL)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT COALESCE(MAX(catchupDays), 0) FROM channels WHERE sourceId IN (:sourceIds) AND catchup = 1
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT COUNT(*) FROM channels WHERE categoryId = :categoryId
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT COUNT(*) FROM channels WHERE sourceId = :sourceId
@@ -1235,6 +1239,7 @@
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT c.*, h.watchedAt FROM channels c
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT categoryId, COUNT(*) AS itemCount FROM channels
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT id, remoteId, sortOrder, number FROM channels WHERE sourceId = :sourceId ORDER BY sortOrder ASC, id ASC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT id, sourceId, categoryId, remoteId, name, providerName, epgChannelId, catchup FROM (
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT remoteId FROM channels WHERE sourceId = :sourceId AND categoryId IN (:categoryIds) AND remoteId IS NOT NULL
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT remoteId FROM channels WHERE sourceId = :sourceId AND remoteId IS NOT NULL
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT remoteId FROM channels WHERE sourceId = :sourceId AND remoteId IS NOT NULL LIMIT 1
@@ -1246,6 +1251,7 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	UPDATE channels SET sortOrder = :sortOrder WHERE id = :id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	UPDATE channels SET sortOrder = sortOrder + :delta WHERE sourceId = :sourceId AND sortOrder BETWEEN :fromSortOrder AND :toSortOrder
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	UPDATE channels SET sortOrder = sortOrder - :parked WHERE sourceId = :sourceId AND sortOrder >= :parked / 2
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE INSTR(:symbols, SUBSTR(shown, 1, 1)) > 0
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE c.categoryId = :categoryId),
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE c.sourceId IN (:sourceIds)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE c.sourceId IN (:sourceIds) AND c.nameKey LIKE '%' || :key || '%'
@@ -1314,6 +1320,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	OR COALESCE(c.categoryId, mv.categoryId, s.categoryId) NOT IN (:excluded))
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	SELECT COUNT(*) FROM custom_category_members m
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	SELECT DISTINCT contextKey FROM custom_category_members WHERE profileId = :profileId AND mediaType = :type AND itemId = :itemId
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	SELECT DISTINCT itemId FROM custom_category_members WHERE profileId = :profileId AND mediaType = :type
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	SELECT EXISTS(SELECT 1 FROM custom_category_members WHERE profileId = :profileId AND mediaType = :type AND contextKey = :contextKey AND itemId = :itemId)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	SELECT c.* FROM channels c
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	SELECT c.* FROM channels c INNER JOIN slots sl ON sl.id = c.id ORDER BY sl.slot, sl.grp, sl.tie
@@ -3121,6 +3128,22 @@
 1	technical	core/src/main/java/tv/own/owntv/core/launcher/LauncherRecommendationPlanner.kt	episode:${show.sourceId}:${show.remoteId ?: show.name}:${episode.remoteId ?: "${episode.seasonNumber}-${episode.episodeNumber}"}
 1	technical	core/src/main/java/tv/own/owntv/core/launcher/LauncherRecommendationPlanner.kt	live:${channel.sourceId}:${channel.remoteId ?: channel.name}
 1	technical	core/src/main/java/tv/own/owntv/core/launcher/LauncherRecommendationPlanner.kt	movie:${movie.sourceId}:${movie.remoteId ?: movie.name}
+2	empty	core/src/main/java/tv/own/owntv/core/live/CategoryLabels.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/live/CategoryLabels.kt	(${number + 1})
+1	regex	core/src/main/java/tv/own/owntv/core/live/CategoryLabels.kt	\\s+
+1	technical	core/src/main/java/tv/own/owntv/core/live/CategoryLabels.kt	·
+4	empty	core/src/main/java/tv/own/owntv/core/live/ChannelDisplayName.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelDisplayName.kt	4K
+1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelDisplayName.kt	8K
+1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelDisplayName.kt	FHD
+1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelDisplayName.kt	HD
+1	regex	core/src/main/java/tv/own/owntv/core/live/ChannelDisplayName.kt	\\s+
+1	regex	core/src/main/java/tv/own/owntv/core/live/ChannelDisplayName.kt	^(?:[48]K|UHD|FHD|QHD|HD|SD|HEVC|(?:2160|1080|720)P)\\s*[:|]\\s*
+1	regex	core/src/main/java/tv/own/owntv/core/live/ChannelDisplayName.kt	^[\\s|:\\-–—·]+|[\\s|:\\-–—·]+$
+1	regex	core/src/main/java/tv/own/owntv/core/live/ChannelDisplayName.kt	|[\\x{200D}\\x{20E3}]
+1	empty	core/src/main/java/tv/own/owntv/core/live/ChannelHeadings.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelHeadings.kt	#=*_~+•●■◆★►◄─━═▬-
+1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelHeadings.kt	#=─━═▬
 1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelVersions.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelVersions.kt	$it*
 1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelVersions.kt	${it.id}@${it.lastSyncAt}
@@ -3142,6 +3165,21 @@
 1	log	core/src/main/java/tv/own/owntv/core/live/ConnectionProbe.kt	out of channels at stream ${open.slot}
 1	log	core/src/main/java/tv/own/owntv/core/live/ConnectionProbe.kt	stream ${open.slot} attempt ${open.attempt} -> $outcome
 1	log	core/src/main/java/tv/own/owntv/core/live/ConnectionProbe.kt	stream ended: ${it.message}
+1	empty	core/src/main/java/tv/own/owntv/core/live/GuidePlausibility.kt	\0
+1	regex	core/src/main/java/tv/own/owntv/core/live/GuidePlausibility.kt	[^\\p{L}\\p{N}]+
+1	technical	core/src/main/java/tv/own/owntv/core/live/GuidePlausibility.kt	n a
+1	technical	core/src/main/java/tv/own/owntv/core/live/GuidePlausibility.kt	no data
+1	technical	core/src/main/java/tv/own/owntv/core/live/GuidePlausibility.kt	no epg
+1	technical	core/src/main/java/tv/own/owntv/core/live/GuidePlausibility.kt	no info
+1	technical	core/src/main/java/tv/own/owntv/core/live/GuidePlausibility.kt	no information
+1	technical	core/src/main/java/tv/own/owntv/core/live/GuidePlausibility.kt	no program
+1	technical	core/src/main/java/tv/own/owntv/core/live/GuidePlausibility.kt	no programme
+1	technical	core/src/main/java/tv/own/owntv/core/live/GuidePlausibility.kt	no title
+1	technical	core/src/main/java/tv/own/owntv/core/live/GuidePlausibility.kt	programme information unavailable
+1	technical	core/src/main/java/tv/own/owntv/core/live/GuidePlausibility.kt	tba
+1	technical	core/src/main/java/tv/own/owntv/core/live/GuidePlausibility.kt	to be announced
+1	technical	core/src/main/java/tv/own/owntv/core/live/GuidePlausibility.kt	لا توجد معلومات
+1	technical	core/src/main/java/tv/own/owntv/core/live/GuidePlausibility.kt	لا يوجد برنامج
 1	log	core/src/main/java/tv/own/owntv/core/live/GuideReader.kt	answered=${ordered.size} spanH=${(to - from) / 3_600_000}
 1	log	core/src/main/java/tv/own/owntv/core/live/GuideReader.kt	guide_row source=provider channelId=${channel.id} key=$epgKey shift=$shift
 1	log	core/src/main/java/tv/own/owntv/core/live/GuideReader.kt	guide_row source=stored channelId=${channel.id} key=$epgKey shift=$shift

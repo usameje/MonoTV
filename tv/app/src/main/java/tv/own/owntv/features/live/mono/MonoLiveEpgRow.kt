@@ -52,9 +52,11 @@ import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.epg.programmeMinutesRemaining
-import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.core.live.GuidePlausibility
+import tv.own.owntv.features.home.timeLeftText
+import tv.own.owntv.ui.shared.components.MonoTechBadge
 
 private const val ARCHIVE_PREFETCH_MS = 700L
 private const val EMPTY_RETRY_DELAY_MS = 3_000L
@@ -68,6 +70,8 @@ internal fun MonoLiveEpgRow(
     epgVm: EpgViewModel,
     channel: ChannelEntity,
     cleanName: String,
+    /** "4K", or null for no badge. */
+    quality: String?,
     isFavorite: Boolean,
     windowStart: Long,
     windowEnd: Long,
@@ -89,17 +93,17 @@ internal fun MonoLiveEpgRow(
 ) {
     val cacheRevision by epgVm.cacheRevision.collectAsStateWithLifecycle()
     val programmes by produceState(
-        initialValue = epgVm.cachedProgrammesInWindow(channel, windowStart, windowEnd).orEmpty(),
+        initialValue = epgVm.cachedProgrammesInWindow(channel, windowStart, windowEnd).orEmpty().filter(GuidePlausibility::believable),
         channel.id,
         windowStart,
         windowEnd,
         cacheRevision,
     ) {
-        val loaded = epgVm.programmesInWindow(channel, windowStart, windowEnd)
+        val loaded = epgVm.programmesInWindow(channel, windowStart, windowEnd).filter(GuidePlausibility::believable)
         value = loaded
         if (loaded.isEmpty()) {
             delay(EMPTY_RETRY_DELAY_MS)
-            val retry = epgVm.programmesInWindow(channel, windowStart, windowEnd)
+            val retry = epgVm.programmesInWindow(channel, windowStart, windowEnd).filter(GuidePlausibility::believable)
             if (retry.isNotEmpty()) value = retry
         }
     }
@@ -131,7 +135,7 @@ internal fun MonoLiveEpgRow(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MonoChannelLogoCell(channel, cleanName, isFavorite, focused = expanded)
+        MonoChannelLogoCell(channel, cleanName, quality, isFavorite, focused = expanded)
         Box(
             Modifier
                 .weight(1f)
@@ -194,12 +198,12 @@ private fun rememberFocusedDetail(
     if (!expanded) return null
     val leftMin = activeProgramme
         ?.takeIf { nowMs in it.startMs until it.stopMs }
-        ?.let { programmeMinutesRemaining(it.stopMs, nowMs).toInt() }
+        ?.let { programmeMinutesRemaining(it.stopMs, nowMs) }
         ?.takeIf { it > 0 }
     return MonoFocusedDetail(
         channelName = cleanName,
         liveBadge = stringResource(R.string.player_live),
-        minutesLeft = leftMin?.let { stringResource(R.string.live_minutes_left, it).westernDigits() },
+        minutesLeft = leftMin?.let { timeLeftText(it) },
         synopsis = fullSynopsis,
     )
 }
@@ -208,6 +212,7 @@ private fun rememberFocusedDetail(
 private fun MonoChannelLogoCell(
     channel: ChannelEntity,
     cleanName: String,
+    quality: String?,
     isFavorite: Boolean,
     focused: Boolean,
 ) {
@@ -254,6 +259,7 @@ private fun MonoChannelLogoCell(
             textAlign = TextAlign.Start,
             modifier = Modifier.weight(1f),
         )
+        if (quality != null) MonoTechBadge(quality, onFocusFill = focused)
         if (isFavorite) {
             OwnTVIcon(
                 icon = OwnTVIcon.FAVORITE,

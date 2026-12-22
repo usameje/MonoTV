@@ -50,7 +50,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
-import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.sports.WatchFilter
 import tv.own.owntv.core.sports.WatchOption
 import tv.own.owntv.core.sports.WatchTier
@@ -78,6 +77,7 @@ import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 import java.util.Locale
+import tv.own.owntv.features.live.LocalChannelNames
 
 /**
  * The match page's tabs. ESPN's summary carries no meetings, so in Head to head's place is
@@ -246,7 +246,7 @@ fun SportsMatchScreen(
                 val video = focused ?: shown.firstOrNull()
                 GuideVideo(
                     channel = video?.channel,
-                    channelLine = video?.channel?.let { listOfNotNull(it.number?.takeIf { showNumbers }?.toString(), ProviderTags.parse(it.name).name).joinToString(sep) },
+                    channelLine = video?.channel?.let { listOfNotNull(it.number?.takeIf { showNumbers }?.toString(), LocalChannelNames.current.of(it).name).joinToString(sep) },
                     nowTitle = video?.guideTitle,
                     previewEngine = liveVm.previewEngine,
                     showVideo = previewOn && focused != null,

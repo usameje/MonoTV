@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -33,11 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.categorylock.SealedCategoryAction
@@ -46,7 +40,6 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.live.DEFAULT_MULTIVIEW_TILES
 import tv.own.owntv.core.live.LiveKey
-import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.model.RecordingStatus
 import tv.own.owntv.core.settings.SettingsRepository
@@ -63,10 +56,11 @@ import tv.own.owntv.ui.components.TextInputDialog
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.ownTvTween
+import tv.own.owntv.features.live.LocalChannelNames
 
 private const val TOP_BAR_FADE_MS = 180
 
-private class MonoLiveTimelineState(
+internal class MonoLiveTimelineState(
     val windowStart: Long,
     val windowEnd: Long,
 ) {
@@ -120,6 +114,7 @@ internal fun MonoLiveScreen(
     val livePreviewSetting by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
     val sortMode by liveVm.sortMode.collectAsStateWithLifecycle()
     val channels = liveVm.channels.collectAsLazyPagingItems()
+    val headings by liveVm.headings.collectAsStateWithLifecycle()
 
     val nowMs = rememberMinuteClock()
     val (windowStart, windowEnd) = remember(nowMs / (30L * 60_000L)) { monoGuideWindow(nowMs) }
@@ -142,14 +137,15 @@ internal fun MonoLiveScreen(
     // Not a channel a relock has sealed since it had focus; it is back once the PIN opens its category.
     val sealedCategories by liveVm.sealedCategories.collectAsStateWithLifecycle()
     val activePreview = firstUnsealed(
-        listOf(focusedChannel, previewChannel, channels.itemSnapshotList.items.firstOrNull()), sealedCategories,
+        listOf(focusedChannel, previewChannel, channels.itemSnapshotList.items.firstOrNull { it.id !in headings }), sealedCategories,
     ) { it.categoryId }
+    val rows = MonoLiveRows(channels, headings)
     val focusGridRow: (Int) -> Unit = { idx ->
-        focusGridOrRail(scope, channels.itemCount, idx, gridListState, railFocus, ::rowFocus) { focusedRow = it }
+        focusGridOrRail(scope, rows, idx, gridListState, railFocus, ::rowFocus) { focusedRow = it }
     }
 
     MonoLiveLifecycleEffects(
-        liveVm, channels, timeline, selectedKey, activePreview, effectivePreview,
+        liveVm, rows, timeline, selectedKey, activePreview, effectivePreview,
         restoreFocus, previewChannel, focusedChannel, focusedRow, overlay.hasAnyModal,
         gridListState, railFocus, ::rowFocus, onEntryHook, { focusedRow = it }, onRestored,
     )
@@ -172,7 +168,7 @@ internal fun MonoLiveScreen(
     }
 
     MonoLiveBody(
-        liveVm, epgVm, settingsVm, lockVm, monoLive, channels, timeline, nowMs,
+        liveVm, epgVm, settingsVm, lockVm, monoLive, rows, timeline, nowMs,
         activePreview, effectivePreview, contentFocused, gridHasFocus, focusedRow, favoriteIds,
         gridListState, railListState, railFocus, ::rowFocus,
         onContentFocusChanged = { contentFocused = it },
@@ -201,7 +197,7 @@ private fun MonoLiveBody(
     settingsVm: SettingsViewModel,
     lockVm: CategoryLockViewModel,
     monoLive: MonoLiveHost,
-    channels: LazyPagingItems<ChannelEntity>,
+    rows: MonoLiveRows,
     timeline: MonoLiveTimelineState,
     nowMs: Long,
     activePreview: ChannelEntity?,
@@ -240,7 +236,7 @@ private fun MonoLiveBody(
         reminderRows.groupBy({ it.channelId }, { it.startMs }).mapValues { it.value.toSet() }
     }
     val categoryTitle = remember(railItems, selectedKey) { railItems.firstOrNull { it.key == selectedKey } }
-        ?.let { monoCategoryLabel(it) } ?: stringResource(R.string.content_category_all_channels)
+        ?.let { monoCategoryTitle(it) } ?: stringResource(R.string.content_category_all_channels)
     val topBarAlpha by animateFloatAsState(if (contentFocused) 0f else 1f, ownTvTween(TOP_BAR_FADE_MS))
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
@@ -288,7 +284,7 @@ private fun MonoLiveBody(
                 )
                 MonoLiveEpgGrid(
                     epgVm = epgVm,
-                    channels = channels,
+                    rows = rows,
                     categoryTitle = categoryTitle,
                     windowStart = timeline.windowStart,
                     windowEnd = timeline.windowEnd,
@@ -337,97 +333,6 @@ private fun MonoLiveBody(
             monoLive.topBar()
         }
     }
-}
-
-@Composable
-private fun MonoLiveLifecycleEffects(
-    liveVm: LiveViewModel,
-    channels: LazyPagingItems<ChannelEntity>,
-    timeline: MonoLiveTimelineState,
-    selectedKey: LiveKey,
-    activePreview: ChannelEntity?,
-    effectivePreview: Boolean,
-    restoreFocus: Boolean,
-    previewChannel: ChannelEntity?,
-    focusedChannel: ChannelEntity?,
-    focusedRow: Int,
-    hasAnyModal: Boolean,
-    gridListState: LazyListState,
-    railFocus: FocusRequester,
-    rowFocus: (Int) -> FocusRequester,
-    onEntryHook: (((() -> Boolean)?) -> Unit)?,
-    onFocusedRow: (Int) -> Unit,
-    onRestored: () -> Unit,
-) {
-    val scope = rememberCoroutineScope()
-    LaunchedEffect(timeline.windowStart, timeline.timelinePx) {
-        if (timeline.timelinePx > 0) timeline.scrollToTime(System.currentTimeMillis())
-    }
-    LaunchedEffect(timeline.cursorMs, timeline.timelinePx) { timeline.ensureCursorVisible() }
-    LaunchedEffect(activePreview?.id, effectivePreview) {
-        if (!effectivePreview) return@LaunchedEffect
-        val ch = activePreview ?: return@LaunchedEffect
-        delay(MonoLiveMetrics.PreviewDebounceMs)
-        liveVm.playPreview(ch)
-    }
-    DisposableEffect(onEntryHook, channels.itemCount) {
-        onEntryHook?.invoke {
-            if (channels.itemCount > 0) {
-                val target = focusedRow.coerceIn(0, channels.itemCount - 1)
-                scope.launch { scrollAndFocusRow(gridListState, target, rowFocus) }
-                true
-            } else {
-                runCatching { railFocus.requestFocus() }.getOrDefault(false)
-            }
-        }
-        onDispose { onEntryHook?.invoke(null) }
-    }
-    LaunchedEffect(restoreFocus, channels.itemCount) {
-        if (!restoreFocus || channels.itemCount == 0) return@LaunchedEffect
-        val targetId = previewChannel?.id ?: focusedChannel?.id
-        val idx = targetId?.let { id -> channels.itemSnapshotList.items.indexOfFirst { it.id == id } }
-            ?.takeIf { it >= 0 } ?: focusedRow.coerceIn(0, channels.itemCount - 1)
-        onFocusedRow(idx)
-        delay(60)
-        scrollAndFocusRow(gridListState, idx, rowFocus)
-        onRestored()
-    }
-    LaunchedEffect(selectedKey) {
-        onFocusedRow(0)
-        timeline.cursorMs = System.currentTimeMillis()
-        timeline.scrollToTime(timeline.cursorMs)
-        runCatching { gridListState.scrollToItem(0) }
-    }
-    var hadModal by remember { mutableStateOf(false) }
-    LaunchedEffect(hasAnyModal) {
-        if (hasAnyModal) { hadModal = true; return@LaunchedEffect }
-        if (!hadModal) return@LaunchedEffect
-        hadModal = false
-        delay(60)
-        if (channels.itemCount > 0) {
-            scrollAndFocusRow(gridListState, focusedRow.coerceIn(0, channels.itemCount - 1), rowFocus)
-        } else {
-            runCatching { railFocus.requestFocus() }
-        }
-    }
-}
-
-private fun focusGridOrRail(
-    scope: CoroutineScope,
-    itemCount: Int,
-    index: Int,
-    gridListState: LazyListState,
-    railFocus: FocusRequester,
-    rowFocus: (Int) -> FocusRequester,
-    onFocusedRow: (Int) -> Unit,
-) {
-    if (itemCount == 0) {
-        runCatching { railFocus.requestFocus() }
-        return
-    }
-    val target = index.coerceIn(0, itemCount - 1)
-    onFocusedRow(target)
-    scope.launch { scrollAndFocusRow(gridListState, target, rowFocus) }
 }
 
 @Composable
@@ -520,7 +425,7 @@ private fun MonoLiveSecondaryDialogs(
     }
     overlay.catchupJumpFor?.let { ch ->
         CatchupJumpDialog(
-            title = ProviderTags.parse(ch.name).name.ifBlank { ch.name },
+            title = LocalChannelNames.current.of(ch).name,
             offsetsSec = liveVm.catchupJumpOptions(ch),
             windowSec = liveVm.catchupWindowOf(ch),
             onPick = { offset -> overlay.catchupJumpFor = null; liveVm.playCatchupAt(ch, offset, onOpenFullscreen) },
@@ -529,7 +434,7 @@ private fun MonoLiveSecondaryDialogs(
     }
     overlay.scheduleRecordingFor?.let { ch ->
         ScheduleRecordingDialog(
-            channelName = ProviderTags.parse(ch.name).name.ifBlank { ch.name },
+            channelName = LocalChannelNames.current.of(ch).name,
             clashesFor = { s, e -> liveVm.recordingClashes(ch, s, e) },
             onSchedule = { s, e -> liveVm.scheduleRecording(ch, s, e) {}; overlay.scheduleRecordingFor = null },
             onDismiss = { overlay.scheduleRecordingFor = null },
@@ -546,7 +451,7 @@ private fun MonoLiveSecondaryDialogs(
     }
     overlay.matchEpgFor?.let { ch ->
         MonoEpgMatchDialog(
-            channelName = ProviderTags.parse(ch.name).name.ifBlank { ch.name },
+            channelName = LocalChannelNames.current.of(ch).name,
             currentMatch = epgVm.currentEpgMatch(ch),
             loadChannels = { q -> epgVm.availableEpgChannels(ch.name, q) },
             onPick = { id -> epgVm.setEpgMatch(ch, id); liveVm.setEpgMatch(ch, id); overlay.matchEpgFor = null },
@@ -556,7 +461,7 @@ private fun MonoLiveSecondaryDialogs(
     }
     overlay.offsetEpgFor?.let { ch ->
         MonoEpgOffsetDialog(
-            channelName = ProviderTags.parse(ch.name).name.ifBlank { ch.name },
+            channelName = LocalChannelNames.current.of(ch).name,
             currentMinutes = epgVm.currentEpgShift(ch),
             globalMinutes = epgVm.globalEpgShift(),
             onSet = { mins -> epgVm.setEpgShift(ch, mins); liveVm.setEpgShift(ch, mins) },
@@ -565,7 +470,7 @@ private fun MonoLiveSecondaryDialogs(
     }
     overlay.categoryMenuFor?.let { item ->
         CategoryContextMenu(
-            categoryName = monoCategoryLabel(item),
+            categoryName = monoCategoryTitle(item),
             canHide = true,
             canMove = false,
             onHide = {

@@ -1,5 +1,6 @@
 package tv.own.owntv.features.live
 
+import tv.own.owntv.features.home.durationText
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.theme.stageShadow
 import androidx.compose.foundation.background
@@ -94,6 +95,7 @@ import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
+import tv.own.owntv.ui.shared.epg.ageText
 
 /*
  * Live TV in the Stage design: the header, the channel rows, the stage on the right,
@@ -238,15 +240,15 @@ internal fun rememberMinuteClock(): Long {
     return nowMs
 }
 
-/** "18:45 – 20:30 · Horror · 2026 · FSK 16": the time range, then only the details the feed carries. */
+/** "18:45 – 20:30 · Horror · 2026 · +16": the time range, then only the details the feed carries. */
 @Composable
 private fun detailsLine(now: XtEpgEntry, details: EpgDetails?): String {
     val formatTime = rememberSystemTimeFormatter()
-    val length = details?.lengthMin?.let { stringResource(R.string.player_duration_minutes, it) }
+    val length = details?.lengthMin?.let { durationText(it.toLong()) }
     return (
         listOf(stringResource(R.string.content_live_time_range_plain, formatTime(now.startMs), formatTime(now.stopMs))) +
             details?.categoryList.orEmpty() +
-            listOfNotNull(details?.year?.toString(), details?.rating, length)
+            listOfNotNull(details?.year?.toString(), ageText(details?.rating), length)
         ).joinToString(" · ")
 }
 

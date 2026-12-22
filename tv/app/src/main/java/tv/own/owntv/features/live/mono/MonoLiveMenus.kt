@@ -15,7 +15,6 @@ import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
-import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.model.RecordingStatus
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.epg.EpgViewModel
@@ -31,6 +30,8 @@ import tv.own.owntv.ui.format.rememberBestDateFormatter
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.shared.epg.formatTimeRangeLtr
 import tv.own.owntv.ui.shared.format.westernDigits
+import tv.own.owntv.features.live.LocalChannelNames
+import tv.own.owntv.ui.shared.epg.isolated
 
 /**
  * Compact near-opaque Hold-OK / Menu options panel for a focused channel + programme,
@@ -61,7 +62,7 @@ internal fun MonoLiveOptionsMenu(
 ) {
     val firstFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(40); runCatching { firstFocus.requestFocus() } }
-    val cleanName = remember(channel.name) { ProviderTags.parse(channel.name).name.ifBlank { channel.name } }
+    val cleanName = LocalChannelNames.current.of(channel).name
     val formatTime = rememberSystemTimeFormatter()
     val recordingRows by epgVm.recordingRows.collectAsStateWithLifecycle()
     val reminderRows by epgVm.reminderRows.collectAsStateWithLifecycle()
@@ -76,7 +77,7 @@ internal fun MonoLiveOptionsMenu(
     val channelRecording = channel.id in recordingChannelIds
     val reminderSet = programme != null && reminderRows.any { it.channelId == channel.id && it.startMs == programme.startMs }
     val subtitle = programme?.let {
-        "${it.title} · ${formatTimeRangeLtr(formatTime(it.startMs), formatTime(it.stopMs))}"
+        "${isolated(it.title)} · ${formatTimeRangeLtr(formatTime(it.startMs), formatTime(it.stopMs))}"
     }
     val offsetLabel = epgVm.currentEpgShift(channel)?.let { liveEpgShiftLabel(it).westernDigits() }
         ?: stringResource(R.string.content_epg_offset_global_short)

@@ -11,6 +11,7 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.live.isChannelVisible
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.player.resolveDirectTuneCandidate
+import tv.own.owntv.core.live.renamed
 
 /** What a channel number typed on the remote stands for. */
 internal sealed interface ChannelNumberResult {
@@ -33,6 +34,7 @@ internal class ChannelNumberLookup(private val channelDao: ChannelDao, private v
         zapIds: Set<Long>,
         cust: SectionCustomizations,
         hiddenCategories: Set<Long>,
+        isHeading: (Long) -> Boolean,
     ): ChannelNumberResult = withContext(Dispatchers.IO) {
         val hidden = hiddenCategories.toMutableSet()
         // The playing channel's playlist may have been removed from the active ones since.
@@ -43,12 +45,12 @@ internal class ChannelNumberLookup(private val channelDao: ChannelDao, private v
         }
         suspend fun among(ids: List<Long>): ChannelNumberResult? {
             if (ids.isEmpty()) return null
-            val candidates = channelDao.findByNumber(ids, number).filter { isChannelVisible(it, cust, hidden) }
+            val candidates = channelDao.findByNumber(ids, number).filter { !isHeading(it.id) && isChannelVisible(it, cust, hidden) }
             if (candidates.isEmpty()) return null
             val id = resolveDirectTuneCandidate(candidates.map { it.id }, zapIds)
                 ?: return ChannelNumberResult.Ambiguous(candidates.size)
             val channel = candidates.first { it.id == id }
-            return ChannelNumberResult.Found(cust.itemNames[CustomizeKeys.channel(channel)]?.let { channel.copy(name = it) } ?: channel)
+            return ChannelNumberResult.Found(cust.renamed(channel))
         }
         among(listOf(playing.sourceId)) ?: among(sourceIds.filter { it != playing.sourceId }) ?: ChannelNumberResult.NotFound
     }

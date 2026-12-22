@@ -37,6 +37,7 @@ class LiveZapListTest {
         val scope = CoroutineScope(Dispatchers.Default)
         var playing: Long? = null
         var windowBuilds = 0
+        val headings = mutableSetOf<Long>()
         var releaseWindow = false // when true, the rebuild loader blocks until told to finish
         var releaseArming = false // …and this one blocks the ordinary arming load the same way
 
@@ -54,6 +55,7 @@ class LiveZapListTest {
                 window
             },
             categoryName = { "Sports" },
+            isHeading = { it in headings },
         )
 
         fun await(what: String, condition: () -> Boolean) = runBlocking {
@@ -322,6 +324,17 @@ class LiveZapListTest {
         assertNull(h.zap.title.value)
         h.zap.armFor(channel(1))
         h.await("the list is loaded again") { h.zap.canZap.value }
+        h.scope.cancel()
+    }
+
+    @Test
+    fun `a divider row is never in the list`() {
+        val h = Harness()
+        h.headings += 2
+        h.playing = 1
+        h.zap.armFromBrowse(listOf(channel(1), channel(2), channel(3)), title = "Sports", key = null, categoryId = 10)
+        assertEquals(listOf(1L, 3L), h.zap.channels.value.map { it.id })
+        assertEquals(3L, h.zap.next(1)?.id)
         h.scope.cancel()
     }
 }

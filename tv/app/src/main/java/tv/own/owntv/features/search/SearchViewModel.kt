@@ -40,6 +40,8 @@ import tv.own.owntv.core.repository.ActiveProfileSources
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.categorylock.onProfileSwitch
+import tv.own.owntv.core.live.ChannelHeading
+import tv.own.owntv.core.live.ChannelHeadingIndex
 
 private const val SEARCH_DEBOUNCE_MS = 300L
 private const val MIN_QUERY_LENGTH = 2
@@ -61,6 +63,7 @@ class SearchViewModel(
     private val settings: SettingsRepository,
     private val searchReader: SearchReader,
     private val metadata: MetadataRepository,
+    private val headingIndex: ChannelHeadingIndex,
 ) : ViewModel() {
 
     private data class CachedQueryResults(
@@ -78,6 +81,10 @@ class SearchViewModel(
     private val ctx: StateFlow<ActiveProfileSources> = activeProfileSources(settings, sourceDao)
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, ActiveProfileSources(-1L, emptyList()))
+
+    private val headings: StateFlow<Map<Long, ChannelHeading>> = ctx
+        .flatMapLatest { headingIndex.observe(it.profileId, it.liveSourceIds) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(FLOW_KEEP_ALIVE_MS), emptyMap())
 
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
@@ -118,6 +125,8 @@ class SearchViewModel(
             emit(found)
             _isSearching.value = false
         }
+        // A playlist's divider rows are no channels to find.
+        .combine(headings) { found, h -> if (h.isEmpty()) found else found.copy(channels = found.channels.filterNot { it.channel.id in h }) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(FLOW_KEEP_ALIVE_MS), SearchResults())
 
     val recentSearches: StateFlow<List<String>> = settings.recentSearches

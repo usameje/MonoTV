@@ -53,6 +53,7 @@ import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.LocalRemoteShortcuts
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.RemoteShortcutEnvironment
+import tv.own.owntv.features.live.LocalChannelNames
 
 /**
  * Holds what sits over any shell, so a second shell can run under the same overlays. [content] is the
@@ -138,7 +139,9 @@ internal fun ShellOverlayHost(
     // A one-stream playlist that a download was using: core paused the download; this asks what next.
     DownloadWatchPrompt(onClosePlayer = { if (shellVm.playerMode.value != PlayerMode.NONE) state.playback.exitPlayer() })
 
+    val channelNames by koinViewModel<LiveViewModel>().channelNames.collectAsStateWithLifecycle()
     CompositionLocalProvider(
+        LocalChannelNames provides channelNames,
         LocalRemoteShortcuts provides remoteShortcutEnvironment,
         LocalShowChannelNumbers provides directTuneEnabled,
         LocalClockWeather provides (weatherInfo to weatherFahrenheit),
