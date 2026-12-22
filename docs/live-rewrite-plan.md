@@ -300,7 +300,15 @@ Playlist id + `LIVE` + the provider's own channel id (`remoteId`), the key the a
 - `ChannelVersions` keeps its answers per channel. The measurement must become part of what makes such an answer old, or the Sources list keeps the old order.
 - The phone shares the core, so its Sources list uses the real sizes too. It gets no new design for this.
 
-**Tests:** priority with and without a size; a real SD picture under an "HD" name; offered 1080p while the preview or a Multiview tile shows 360p; a stream with 4K on a TV that plays up to 1080p; a measured 8K picture and an "8K" name without one; a single quality; ExoPlayer and mpv lists; 9 and 10 seconds; the same size twice; smaller after larger at 29 and 30 seconds; a refresh with new database ids; a renamed M3U channel; a deleted playlist; order and badge from one value; Sources after a new measurement.
+**A provider's filler clip is not a channel** (owner, 2026-12-22)
+
+Some providers answer a channel they do not have with a file of fixed length, the same for all of them; the player recognises it once two channels got it (`SharedClips`). Its size must never become a channel's real quality:
+
+- Nothing is stored from an answer with a fixed length, recognised or not: the first channel to get the clip still plays it as if it were real.
+- A size stored before stays as it is; the clip neither replaces nor removes it.
+- Not counted either while the "not sending this channel" line is shown: nothing plays then.
+
+**Tests:** a clip that is not recognised yet, a recognised one, and a stored size that survives both; priority with and without a size; a real SD picture under an "HD" name; offered 1080p while the preview or a Multiview tile shows 360p; a stream with 4K on a TV that plays up to 1080p; a measured 8K picture and an "8K" name without one; a single quality; ExoPlayer and mpv lists; 9 and 10 seconds; the same size twice; smaller after larger at 29 and 30 seconds; a refresh with new database ids; a renamed M3U channel; a deleted playlist; order and badge from one value; Sources after a new measurement.
 
 ---
 
@@ -480,6 +488,8 @@ Each stage builds, installs and leaves a usable app. Per stage: the related unit
 | 8 | **Clean-up**: delete the replaced files, unused strings, spec, `old-ui-removal.md`, ROADMAP note. No measurement here: it follows once, after all page rewrites | everything once, plus lint and the release build | a full round of the page, by hand |
 
 New texts are written in English and all 27 translated languages. Several strings of the new UI from earlier tasks exist in English and Arabic only; that is not fixed here.
+
+For the player rewrite: a channel that plays through mpv does not recognise the provider's filler clip yet (`SharedClips`, ExoPlayer only). It shows the clip, mostly a black picture, instead of "The provider is not sending this channel right now".
 
 ROADMAP note in stage 8: an "On now" row under the live player, as Prime has, for the player rewrite.
 
