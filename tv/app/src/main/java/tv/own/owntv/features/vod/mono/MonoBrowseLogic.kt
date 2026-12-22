@@ -12,6 +12,7 @@ import tv.own.owntv.core.settings.SettingsRepository.SortMode
 import tv.own.owntv.features.details.titleRating
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.HeroLines
+import tv.own.owntv.ui.components.mono.hintRoom
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.theme.MonoSpacing
 
@@ -62,13 +63,13 @@ internal fun cardBelowIndex(firstVisibleIndex: Int, column: Int, columns: Int, i
  * What Level 2 puts under the hero text, in dp: the one pill row (as tall as its tallest pill, the
  * category pill with its count badge: a meta line with [MonoSpacing.xs] above and below, in [MonoSpacing.sm]
  * padding), [MonoSpacing.xl] to the cards, one row of [cardHeight] cards with the focused one's growth under
- * it, and [MonoSpacing.sm] to the screen's edge.
+ * it, and the hint bar's strip ([hintRoom]) down to the screen's edge.
  */
 internal fun gridBelowHeroDp(lines: HeroLines, cardHeight: Float): Float {
     val spacing = MonoSpacing()
     val pills = max(lines.button, lines.meta + 2 * spacing.xs.value) + 2 * spacing.sm.value
     val card = cardHeight * (1 + (CardSizes.FOCUS_SCALE - 1) / 2)
-    return pills + spacing.xl.value + card + spacing.sm.value
+    return pills + spacing.xl.value + card + hintRoom(lines.meta)
 }
 
 /** The sort the grid runs with: a "See all" visit borrows one without saving it (the view model holds the borrowed one). */

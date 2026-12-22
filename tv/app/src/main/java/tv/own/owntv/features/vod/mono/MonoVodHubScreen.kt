@@ -1,6 +1,5 @@
 package tv.own.owntv.features.vod.mono
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -12,7 +11,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -35,10 +33,12 @@ import tv.own.owntv.ui.components.mono.HeroPageState
 import tv.own.owntv.ui.components.mono.HeroRows
 import tv.own.owntv.ui.components.mono.HeroPage
 import tv.own.owntv.ui.components.mono.LandscapeCard
+import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.RowRestore
 import tv.own.owntv.ui.components.mono.SeeAll
 import tv.own.owntv.features.home.ContinueCard
 import tv.own.owntv.features.home.ContinueRowFocus
+import tv.own.owntv.ui.components.mono.keyHint
 
 internal const val HUB_ROW_CONTINUE = "hub_continue"
 internal const val HUB_ROW_MY_LIST = "hub_my_list"
@@ -61,6 +61,7 @@ internal class MonoHubUi<T : Any>(
     val categoryCounts: Map<Long, Int>,
     /** What each Continue watching card plays, by its title's id. */
     val continueCards: Map<Long, ContinueCard>,
+    val hasAnyModal: Boolean,
     val restoreRowKey: String?,
     val restoreCardKey: Any?,
 )
@@ -133,6 +134,7 @@ internal fun <T : Any> MonoVodHubScreen(
         rowAreaKey = visibleRowKeys.firstOrNull(),
         restore = hubRowRestore(context, visibleRowKeys),
         onBackFromRows = monoBrowse.onFocusBar,
+        hintHidden = ui.hasAnyModal,
         hero = { heroMod -> HubHero(context, heroMod) },
         modifier = modifier,
     ) {
@@ -247,19 +249,17 @@ private fun <T : Any> ContinueWatchingCard(context: HubRowContext<T>, item: T) {
     MonoArtworkRequest(cards, item, needed = tmdbBackdrop == null)
     if (focused) KeepHeroCurrent(context, item)
     if (focused) LaunchedEffect(Unit) { VodPerf.focused(HUB_ROW_CONTINUE, context.ui.continueItems.indexOf(item), cards.id(item)) }
-    Box {
-        LandscapeCard(
-            title = cards.title(item),
-            image = (picture as? CardPicture.Wide)?.url,
-            poster = poster,
-            progress = card?.progress,
-            episodeCode = card?.episodeCode,
-            onClick = { context.actions.onContinue(item) },
-            onLongClick = { context.actions.onLongPressItem(item) },
-            modifier = Modifier.hubCardFocus(context, item) { focused = it },
-        )
-        MonoHoldHint(focused, cards.claimHint, Modifier.align(Alignment.TopCenter))
-    }
+    LandscapeCard(
+        title = cards.title(item),
+        image = (picture as? CardPicture.Wide)?.url,
+        poster = poster,
+        progress = card?.progress,
+        episodeCode = card?.episodeCode,
+        onClick = { context.actions.onContinue(item) },
+        onLongClick = { context.actions.onLongPressItem(item) },
+        // Without anything to resume, OK opens the show's page.
+        modifier = Modifier.keyHint(if (card != null) MonoHint.PLAY else MonoHint.DETAILS).hubCardFocus(context, item) { focused = it },
+    )
 }
 
 /** The hero's panel follows the focused card, and its facts and artwork that arrive after it took focus. */
@@ -380,7 +380,6 @@ private fun <T : Any> HubCard(context: HubRowContext<T>, rowKey: String, item: T
     MonoVodPosterCard(
         cards = cards,
         item = item,
-        focused = focused,
         onClick = { context.actions.onOpenDetails(item, rowKey, cards.id(item)) },
         onLongClick = { context.actions.onLongPressItem(item) },
         modifier = Modifier.hubCardFocus(context, item) { focused = it },

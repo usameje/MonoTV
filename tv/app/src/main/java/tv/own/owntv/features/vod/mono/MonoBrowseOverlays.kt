@@ -84,6 +84,7 @@ private fun <T : Any> BrowsePickers(context: MonoBrowseContext<T>) {
             onSelect = context::pickCategory,
             onLongPress = { item -> if (item.canBeManaged) dialogs.contextCategory = item },
             onDismiss = { dialogs.pickerOpen = false },
+            menuOpen = dialogs.contextCategory != null,
         )
     }
     if (dialogs.filterSortOpen) {
@@ -128,9 +129,6 @@ private fun pickerCount(item: LiveRailItem, folders: Map<Long, Int>, all: Int): 
     is LiveKey.Folder -> folders[key.id]
     else -> null
 }
-
-private val LiveRailItem.canBeManaged: Boolean
-    get() = key is tv.own.owntv.core.live.LiveKey.Folder || key is tv.own.owntv.core.live.LiveKey.Custom
 
 @Composable
 private fun <T : Any> BrowseItemMenu(context: MonoBrowseContext<T>, toast: InAppToastState) {

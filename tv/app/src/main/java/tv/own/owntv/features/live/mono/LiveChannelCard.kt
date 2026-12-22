@@ -41,6 +41,8 @@ import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.FocusableCard
+import tv.own.owntv.ui.components.mono.MonoHint
+import tv.own.owntv.ui.components.mono.keyHint
 import tv.own.owntv.ui.shared.components.MonoProgressBar
 import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.shared.components.ratingLineHeight
@@ -81,6 +83,7 @@ internal fun LiveChannelCard(slot: LiveCardSlot, channel: ChannelEntity, index: 
         artworkHeight = CardSizes.liveChannelHeight,
         onLongClick = { slot.onMenu(channel) },
         modifier = Modifier
+            .keyHint(MonoHint.WATCH)
             .focusRequester(slot.focus.requester(index))
             .onFocusChanged { if (it.isFocused) slot.focus.focused(index, channel) },
     ) { focused ->

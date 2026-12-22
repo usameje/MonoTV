@@ -72,7 +72,7 @@ internal fun <T : Any> MonoVodPosterGrid(
             isInitialLoading -> SkeletonGrid(fit)
             items.itemCount == 0 && ui.ratingFilter != RatingFilterOption.ALL && ui.searchQuery.isBlank() ->
                 NoRatingMatchState(ui.series, actions, focus)
-            items.itemCount == 0 -> NoItemsState(ui.series, ui.searchQuery, actions, focus)
+            items.itemCount == 0 -> NoItemsState(ui, actions, focus)
             else -> LoadedGrid(ui, cards, actions, focus, fit)
         }
     }
@@ -142,20 +142,26 @@ private fun <T> NoRatingMatchState(series: Boolean, actions: MonoGridActions<T>,
     }
 }
 
+/** Nothing to show, and what to do about it: how My List is filled, or how to search better. */
 @Composable
-private fun <T> NoItemsState(series: Boolean, searchQuery: String, actions: MonoGridActions<T>, focus: MonoGridFocus) {
+private fun <T : Any> NoItemsState(ui: MonoGridUi<T>, actions: MonoGridActions<T>, focus: MonoGridFocus) {
+    val series = ui.series
+    val query = ui.searchQuery.trim()
+    val none = stringResource(if (series) R.string.content_no_series_here else R.string.content_no_movies_here)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val hasSearch = searchQuery.isNotBlank()
         EmptyState(
-            title = stringResource(if (series) R.string.common_nav_series else R.string.common_nav_movies),
+            title = when {
+                query.isNotEmpty() -> stringResource(if (series) R.string.content_no_series_found else R.string.content_no_movies_found, query)
+                ui.myList -> none
+                else -> stringResource(if (series) R.string.common_nav_series else R.string.common_nav_movies)
+            },
             message = when {
-                hasSearch && series -> stringResource(R.string.content_no_series_found, searchQuery.trim())
-                hasSearch -> stringResource(R.string.content_no_movies_found, searchQuery.trim())
-                series -> stringResource(R.string.content_no_series_here)
-                else -> stringResource(R.string.content_no_movies_here)
+                query.isNotEmpty() -> stringResource(R.string.search_empty_hint)
+                ui.myList -> stringResource(if (series) R.string.browse_empty_my_list_series else R.string.browse_empty_my_list_movies)
+                else -> none
             },
             icon = if (series) OwnTVIcon.SERIES else OwnTVIcon.MOVIES,
-            actionLabel = if (hasSearch) stringResource(R.string.live_clear_filter) else null,
+            actionLabel = if (query.isNotEmpty()) stringResource(R.string.live_clear_filter) else null,
             onAction = actions.onClearSearch,
             buttonModifier = Modifier.focusRequester(focus.firstItem).toolbarExit(focus),
         )
@@ -258,11 +264,9 @@ private fun <T : Any> GridCard(slot: GridSlot<T>, item: T, index: Int) {
     val cursor = slot.cursor
     val layoutDirection = LocalLayoutDirection.current
     val isRestore by remember(focus, index) { derivedStateOf { focus.returnTo == index } }
-    var focused by remember { mutableStateOf(false) }
     MonoVodPosterCard(
         cards = cards,
         item = item,
-        focused = focused,
         onClick = { actions.onClick(item) },
         onLongClick = { actions.onLongClick(item) },
         width = cursor.fit.cardWidth.dp,
@@ -272,7 +276,6 @@ private fun <T : Any> GridCard(slot: GridSlot<T>, item: T, index: Int) {
             .restoreFocusWhenPlaced(isRestore, focus.restore, actions.onConsumedRestore)
             .focusRequester(cursor.requesterAt(index))
             .onFocusChanged {
-                focused = it.isFocused
                 if (it.isFocused) {
                     cursor.index = index
                     actions.onFocused(item)

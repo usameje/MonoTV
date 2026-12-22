@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,6 +49,8 @@ import tv.own.owntv.core.i18n.horizontalDirection
 import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoHint
+import tv.own.owntv.ui.components.mono.keyHint
 import tv.own.owntv.ui.shared.epg.programmeMinutesRemaining
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -140,6 +141,7 @@ internal fun MonoLiveEpgRow(
             Modifier
                 .weight(1f)
                 .fillMaxHeight()
+                .keyHint(guideHint(activeProgramme, nowMs, archived = activeProgramme?.id in catchupIds))
                 .focusRequester(focusRequester)
                 .onFocusChanged {
                     focused = it.isFocused
@@ -176,6 +178,13 @@ internal fun MonoLiveEpgRow(
             )
         }
     }
+}
+
+/** What OK does on [programme], by the rule of the grid's own OK; null is a gap in the guide. */
+internal fun guideHint(programme: EpgProgrammeEntity?, nowMs: Long, archived: Boolean): MonoHint = when {
+    programme != null && programme.stopMs <= nowMs && archived -> MonoHint.CATCH_UP
+    programme != null && programme.startMs > nowMs -> MonoHint.REMIND
+    else -> MonoHint.WATCH
 }
 
 @Composable

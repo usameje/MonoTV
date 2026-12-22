@@ -4556,7 +4556,6 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	bg_look
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	bg_style
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	brand_accent_triangle
-2	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	browse_hold_hint_seen
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	catchup
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	catchup_offset_minutes
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	catchup_player

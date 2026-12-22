@@ -1,13 +1,17 @@
 package tv.own.owntv.ui.components.mono
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
@@ -58,6 +62,9 @@ fun MonoSidePanelHost(
     /** Replaces the title line ([MonoSidePanel]). */
     header: (@Composable () -> Unit)? = null,
     edge: MonoPanelEdge = MonoPanelEdge.END,
+    /** For a panel whose rows can be held: their hints, shown in the page's own lower end corner beside a panel at the start. */
+    hints: MonoHintState? = null,
+    hintHidden: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scrollState = rememberScrollState()
@@ -78,19 +85,26 @@ fun MonoSidePanelHost(
     BackHandler { onBack() }
     val passKeys = LocalSidePanelKeys.current
     OwnTVPopup(onDismissRequest = onBack, stageLayout = true, stageScaled = false) {
-        MonoSidePanel(
-            title = title,
-            count = count,
-            titleMaxLines = titleMaxLines,
-            scrollable = scrollable,
-            scrollState = scrollState,
-            scrimModifier = Modifier.longPressMenuGuard(),
-            modifier = (if (passKeys != null) Modifier.onPreviewKeyEvent(passKeys) else Modifier).trapAllFocusExit(),
-            enterSpec = ownTvTween(MonoSidePanelDefaults.SlideMs),
-            header = header,
-            edge = edge,
-            content = content,
-        )
+        CompositionLocalProvider(LocalMonoHint provides hints) {
+            MonoSidePanel(
+                title = title,
+                count = count,
+                titleMaxLines = titleMaxLines,
+                scrollable = scrollable,
+                scrollState = scrollState,
+                scrimModifier = Modifier.longPressMenuGuard(),
+                modifier = (if (passKeys != null) Modifier.onPreviewKeyEvent(passKeys) else Modifier).trapAllFocusExit(),
+                enterSpec = ownTvTween(MonoSidePanelDefaults.SlideMs),
+                header = header,
+                edge = edge,
+                content = content,
+            )
+        }
+        if (hints != null) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
+                MonoHintBar(hints.hint.takeUnless { hintHidden }, Modifier.hintBarPlace())
+            }
+        }
     }
 }
 

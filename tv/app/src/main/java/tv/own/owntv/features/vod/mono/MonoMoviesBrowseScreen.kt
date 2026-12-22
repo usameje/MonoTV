@@ -118,7 +118,6 @@ private class MovieBrowseModel(
     override fun focusFacts(item: MovieEntity) = hub.movieFacts.requestFocused(item)
     override val seasonCounts = kotlinx.coroutines.flow.MutableStateFlow(emptyMap<Long, Int>())
     override fun requestSeasonCounts(ids: List<Long>) = Unit
-    override fun claimHoldHint() = hub.claimHoldHint()
     override fun providerBackdrop(item: MovieEntity) = item.backdropUrl
     override suspend fun noteTrailer(item: MovieEntity) = hub.noteMovieTrailer(item.id, hub.movieDetailCache(item)?.trailerKey)
 

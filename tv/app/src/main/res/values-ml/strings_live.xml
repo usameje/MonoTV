@@ -25,4 +25,9 @@
     <string name="live_failure_failed">ഇത് ആരംഭിച്ചില്ല. അൽപ്പസമയത്തിനുശേഷം വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="live_failure_change_channel">ചാനൽ മാറ്റുക</string>
     <string name="live_pill_guide">ടിവി ഗൈഡ്</string>
+    <string name="live_empty_favorites">ഇവിടെ ചേർക്കാൻ ഒരു ചാനലിൽ OK അമർത്തിപ്പിടിക്കുക</string>
+    <string name="live_empty_history">നിങ്ങൾ കാണുന്ന ചാനലുകൾ ഇവിടെ ദൃശ്യമാകും</string>
+    <string name="browse_empty_my_list_movies">ഇവിടെ ചേർക്കാൻ ഒരു സിനിമയിൽ OK അമർത്തിപ്പിടിക്കുക</string>
+    <string name="browse_empty_my_list_series">ഇവിടെ ചേർക്കാൻ ഒരു സീരീസിൽ OK അമർത്തിപ്പിടിക്കുക</string>
+    <string name="search_empty_hint">അക്ഷരവിന്യാസം പരിശോധിക്കുക അല്ലെങ്കിൽ ചെറിയൊരു വാക്ക് പരീക്ഷിക്കുക</string>
 </resources>

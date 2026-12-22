@@ -43,9 +43,12 @@ import tv.own.owntv.R
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoHint
+import tv.own.owntv.ui.components.mono.MonoHintState
 import tv.own.owntv.ui.components.mono.MonoTextInputPanel
 import tv.own.owntv.ui.components.mono.MonoSidePanelHost
 import tv.own.owntv.ui.components.mono.MonoSidePanelItem
+import tv.own.owntv.ui.components.mono.keyHint
 import tv.own.owntv.ui.shared.components.MonoPanelEdge
 import tv.own.owntv.ui.shared.components.MonoSidePanelDivider
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -67,7 +70,10 @@ internal fun MonoVodCategoryPicker(
     onSelect: (LiveRailItem) -> Unit,
     onLongPress: (LiveRailItem) -> Unit,
     onDismiss: () -> Unit,
+    /** A category's menu is open over the picker. */
+    menuOpen: Boolean = false,
 ) {
+    val hints = remember { MonoHintState() }
     var query by remember { mutableStateOf("") }
     var searchOpen by remember { mutableStateOf(false) }
     val firstFocus = remember { FocusRequester() }
@@ -86,6 +92,8 @@ internal fun MonoVodCategoryPicker(
         scrollable = false,
         edge = MonoPanelEdge.START,
         onBack = onDismiss,
+        hints = hints,
+        hintHidden = menuOpen || searchOpen,
     ) {
         PickerSearchRow(
             query = query,
@@ -109,6 +117,12 @@ internal fun MonoVodCategoryPicker(
         )
     }
 }
+
+/** Only the provider's and the custom categories have a menu to hold OK for; the built-in lists have none. */
+internal val LiveRailItem.canBeManaged: Boolean get() = key is LiveKey.Folder || key is LiveKey.Custom
+
+/** What the hint bar says on a category: nothing where holding OK does nothing. */
+internal val LiveRailItem.hint: MonoHint? get() = MonoHint.OPEN.takeIf { canBeManaged }
 
 /** What the picker lists: All, the provider's and the custom categories. Favorites are My List, History is in Library. */
 internal fun monoPickerItems(railItems: List<LiveRailItem>): List<LiveRailItem> =
@@ -161,7 +175,7 @@ private fun PickerList(
                         onClick = { onSelect(item) },
                         onLongClick = { onLongPress(item) },
                         wrapText = true,
-                        modifier = if (idx == selectedIndex) Modifier.focusRequester(selectedFocus) else Modifier,
+                        modifier = Modifier.keyHint(item.hint).then(if (idx == selectedIndex) Modifier.focusRequester(selectedFocus) else Modifier),
                     )
                 }
             }

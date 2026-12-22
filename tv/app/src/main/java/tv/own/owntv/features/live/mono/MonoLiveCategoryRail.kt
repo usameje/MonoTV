@@ -53,9 +53,11 @@ import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.focusCategory
+import tv.own.owntv.features.vod.mono.hint
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.jumpLazyListTo
+import tv.own.owntv.ui.components.mono.keyHint
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.text.control
@@ -174,7 +176,7 @@ private fun MonoRailList(
                 onClick = { actions.onSelect(item) },
                 onLongClick = { actions.onLongPress(item) },
                 onUpAtFirst = if (index == 0) ({ rail.focusSearch() }) else null,
-                modifier = Modifier.focusRequester(rail.row(index)),
+                modifier = Modifier.keyHint(item.hint).focusRequester(rail.row(index)),
             )
         }
     }

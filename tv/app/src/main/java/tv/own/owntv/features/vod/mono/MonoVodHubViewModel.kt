@@ -126,17 +126,6 @@ internal class MonoVodHubViewModel(
         _seriesImdbRatings.update { (if (it.size > 400) emptyMap() else it) + (series.id to found) }
     }
 
-    private val holdHintSeen = settings.browseHoldHintSeen.stateIn(viewModelScope, SharingStarted.Eagerly, true)
-    private var holdHintClaimed = false
-
-    /** True once ever: the caller shows the "Hold OK" hint. */
-    fun claimHoldHint(): Boolean {
-        if (holdHintSeen.value || holdHintClaimed) return false
-        holdHintClaimed = true
-        viewModelScope.launch { settings.markBrowseHoldHintSeen() }
-        return true
-    }
-
     val movies = MonoBrowseNav()
     val series = MonoBrowseNav()
 

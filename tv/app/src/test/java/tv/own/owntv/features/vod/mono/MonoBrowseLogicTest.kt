@@ -69,7 +69,7 @@ class MonoBrowseLogicTest {
             allLabelRes = 0, allCount = 0, heroSlides = emptyList(), heroTrailerKeys = emptyList(), trailerAllowed = false,
             continueItems = cont, favoriteItems = fav, topRatedItems = listOf(1), recentItems = listOf(1),
             railItems = rail(LiveKey.All, LiveKey.Folder(1), LiveKey.Folder(2)), categoryCounts = mapOf(1L to 9, 2L to 9),
-            continueCards = emptyMap(), restoreRowKey = null, restoreCardKey = null,
+            continueCards = emptyMap(), hasAnyModal = false, restoreRowKey = null, restoreCardKey = null,
         )
         assertEquals(
             listOf(HUB_ROW_CONTINUE, HUB_ROW_MY_LIST, HUB_ROW_CATEGORIES, HUB_ROW_TOP_RATED, HUB_ROW_RECENT),

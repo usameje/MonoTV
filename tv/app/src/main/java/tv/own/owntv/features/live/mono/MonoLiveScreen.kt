@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -23,8 +24,16 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveViewModel
+import tv.own.owntv.features.live.OkAction
+import tv.own.owntv.features.live.okAction
 import tv.own.owntv.features.vod.mono.gridFit
 import tv.own.owntv.ui.components.mono.CardSizes
+import tv.own.owntv.ui.components.mono.LocalMonoHint
+import tv.own.owntv.ui.components.mono.MonoHint
+import tv.own.owntv.ui.components.mono.MonoHintBar
+import tv.own.owntv.ui.components.mono.MonoHintState
+import tv.own.owntv.ui.components.mono.hintBarPlace
+import tv.own.owntv.ui.components.mono.rememberHintRoom
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.ownTvTween
 
@@ -82,6 +91,7 @@ private fun BoxScope.LiveFrame(
 ) {
     val spacing = MonoThemeTokens.spacing
     val guideOpen = state.page.guideOpen
+    val hints = remember { MonoHintState() }
     val top = height * if (guideOpen) TOP_GUIDE else TOP_PILLS
     // The tabs show whenever focus is on them, over the timetable too.
     val tabs = animateFloatAsState(if (state.contentFocused) 0f else 1f, ownTvTween(FADE_MS))
@@ -108,8 +118,25 @@ private fun BoxScope.LiveFrame(
     } else {
         Column(area) {
             LivePillRow(state, Modifier.padding(bottom = spacing.sm))
-            LiveContentArea(state, Modifier.fillMaxWidth().weight(1f))
+            CompositionLocalProvider(LocalMonoHint provides hints) {
+                LiveContentArea(state, Modifier.fillMaxWidth().weight(1f).padding(bottom = rememberHintRoom()))
+            }
         }
+        LiveHintBar(state, hints, Modifier.align(Alignment.BottomEnd).hintBarPlace())
     }
     Box(Modifier.fillMaxWidth().padding(top = spacing.tvSafeVertical).graphicsLayer { alpha = tabs.value }) { monoLive.topBar() }
+}
+
+/** What OK and holding OK do on the focused card; nothing while a menu is open over the page. */
+@Composable
+private fun LiveHintBar(state: LivePageState, hints: MonoHintState, modifier: Modifier) {
+    val hint = hints.hint.takeUnless { state.overlay.hasAnyModal } ?: return
+    val liveVm = state.liveVm
+    val twoStep by liveVm.livePreviewOnOk.collectAsStateWithLifecycle()
+    val enabled by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
+    val blocked by liveVm.previewBlockedSingleSession.collectAsStateWithLifecycle()
+    val pane by liveVm.paneChannel.collectAsStateWithLifecycle()
+    val channel = state.cards.latest?.channel
+    val previews = channel != null && okAction(twoStep, enabled && !blocked, pane?.id, channel.id) == OkAction.PREVIEW
+    MonoHintBar(if (previews) MonoHint.PREVIEW else hint, modifier)
 }

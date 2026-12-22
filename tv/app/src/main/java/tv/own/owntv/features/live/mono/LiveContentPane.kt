@@ -47,6 +47,7 @@ internal fun LiveContentArea(state: LivePageState, modifier: Modifier) {
             LiveContent.LOADING -> LiveGridSkeleton(state.fit)
             else -> LiveStateMessage(
                 content = content,
+                list = selectedKey,
                 category = monoCategoryText(selectedLabel(state)),
                 query = query,
                 button = state.stateButton,

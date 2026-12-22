@@ -25,4 +25,9 @@
     <string name="live_failure_failed">Den startet ikke. Prøv igjen om et øyeblikk.</string>
     <string name="live_failure_change_channel">Bytt kanal</string>
     <string name="live_pill_guide">TV-guide</string>
+    <string name="live_empty_favorites">Hold OK på en kanal for å legge den til her</string>
+    <string name="live_empty_history">Kanaler du ser på, vises her</string>
+    <string name="browse_empty_my_list_movies">Hold OK på en film for å legge den til her</string>
+    <string name="browse_empty_my_list_series">Hold OK på en serie for å legge den til her</string>
+    <string name="search_empty_hint">Sjekk stavemåten eller prøv et kortere ord</string>
 </resources>

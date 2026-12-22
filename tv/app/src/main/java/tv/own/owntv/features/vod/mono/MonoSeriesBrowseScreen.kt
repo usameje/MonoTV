@@ -104,7 +104,6 @@ private class SeriesBrowseModel(
     override val seasonCounts = hub.seasonCounts.counts
     override fun requestSeasonCounts(ids: List<Long>) = hub.seasonCounts.request(ids)
     override fun focusFacts(item: SeriesEntity) = hub.seriesFacts.requestFocused(item)
-    override fun claimHoldHint() = hub.claimHoldHint()
     override fun providerBackdrop(item: SeriesEntity) = item.backdropUrl
     override suspend fun noteTrailer(item: SeriesEntity) = hub.noteSeriesTrailer(item.id, hub.seriesDetailCache(item)?.trailerKey)
 

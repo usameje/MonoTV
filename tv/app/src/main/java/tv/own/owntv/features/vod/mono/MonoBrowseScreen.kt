@@ -169,7 +169,6 @@ private fun <T : Any> monoCardTraits(model: MonoVodModel<T>): MonoCardTraits<T> 
             providerBackdrop = model::providerBackdrop,
             art = { artwork.value[model.id(it)] },
             requestArtwork = model::requestFacts,
-            claimHint = model::claimHoldHint,
         )
     }
 }
@@ -320,6 +319,7 @@ private fun <T : Any> gridUi(
     val sealed = context.selectedItem?.sealed == true
     return MonoGridUi(
         series = model.series,
+        myList = grid.key == LiveKey.Favorites,
         categoryLabel = categoryLabel(context, grid.key),
         count = if (sealed) null else count,
         sealed = sealed,
@@ -434,6 +434,7 @@ private fun <T : Any> hubUi(
         railItems = context.railItems,
         categoryCounts = counts,
         continueCards = continueCards,
+        hasAnyModal = context.dialogs.anyOpen,
         restoreRowKey = target?.rowKey,
         restoreCardKey = target?.cardKey,
     )

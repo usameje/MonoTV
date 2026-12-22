@@ -397,14 +397,6 @@ class SettingsRepository(
     private val NAV_WIDEN_OFF = "OFF"
 
     // Internal (not private) only so SettingsBackupCoverageTest can check every key has a backup decision.
-    /** Whether the Movies/Series "Hold OK for more options" hint has been shown (once, ever). */
-    val browseHoldHintSeen: Flow<Boolean> =
-        context.dataStore.data.map { it[booleanPreferencesKey("browse_hold_hint_seen")] == true }.distinctUntilChanged()
-
-    suspend fun markBrowseHoldHintSeen() {
-        context.dataStore.edit { it[booleanPreferencesKey("browse_hold_hint_seen")] = true }
-    }
-
     internal object Keys {
         val UI_ZOOM_PCT = intPreferencesKey("ui_zoom_percent")
         val FONT_SIZE_PCT = intPreferencesKey("font_size_percent")

@@ -1,5 +1,6 @@
 package tv.own.owntv.features.live.mono
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -17,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
+import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.EmptyState
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -40,10 +42,19 @@ internal enum class LiveContent { CARDS, LOADING, LOCKED, NO_PLAYLIST, NOTHING_F
     }
 }
 
+/** How an empty [list] is filled; null for the provider's own lists. */
+@StringRes
+internal fun emptyListHint(list: LiveKey): Int? = when (list) {
+    LiveKey.Favorites -> R.string.live_empty_favorites
+    LiveKey.History -> R.string.live_empty_history
+    else -> null
+}
+
 /** The page's messages in the cards' place, with the one thing to do about them. */
 @Composable
 internal fun LiveStateMessage(
     content: LiveContent,
+    list: LiveKey,
     category: String,
     query: String,
     button: FocusRequester,
@@ -73,13 +84,17 @@ internal fun LiveStateMessage(
             )
             LiveContent.NOTHING_FOUND -> EmptyState(
                 title = stringResource(R.string.content_no_channels_found, query.trim().westernDigits()),
-                message = "",
+                message = stringResource(R.string.search_empty_hint),
                 icon = OwnTVIcon.SEARCH,
                 actionLabel = stringResource(R.string.live_search_again),
                 onAction = onSearch,
                 buttonModifier = keys,
             )
-            LiveContent.EMPTY -> EmptyState(stringResource(R.string.content_no_channels_here), "", icon = OwnTVIcon.LIVE_TV)
+            LiveContent.EMPTY -> EmptyState(
+                title = stringResource(R.string.content_no_channels_here),
+                message = emptyListHint(list)?.let { stringResource(it) }.orEmpty(),
+                icon = OwnTVIcon.LIVE_TV,
+            )
             LiveContent.CARDS, LiveContent.LOADING -> Unit
         }
     }

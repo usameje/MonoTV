@@ -26,6 +26,7 @@ import tv.own.owntv.ui.components.mono.ChannelCard
 import tv.own.owntv.ui.components.mono.ContentRow
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.LandscapeCard
+import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.PosterCard
 import tv.own.owntv.ui.components.mono.SeeAll
 import tv.own.owntv.features.home.toContinueCard
@@ -35,6 +36,11 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import tv.own.owntv.features.live.LocalChannelNames
+import tv.own.owntv.ui.components.mono.keyHint
+
+/** Holding OK does nothing yet on these rows' cards, so their hints name OK alone. */
+private val DETAILS_ONLY = MonoHint.DETAILS.copy(hold = null)
+private val WATCH_ONLY = MonoHint.WATCH.copy(hold = null)
 
 /** Continue watching: OK resumes at once, Hold OK opens the row's panel. A show keeps its card as its episode changes. */
 @Composable
@@ -82,7 +88,7 @@ internal fun ContinueWatchingRow(
             episodeCode = card.episodeCode,
             onClick = { actions.resume(card) },
             onLongClick = { actions.hold(card, title) },
-            modifier = Modifier.onFocusChanged {
+            modifier = Modifier.keyHint(MonoHint.PLAY).onFocusChanged {
                 if (it.hasFocus) onCardFocused(card.rowKey, heroContent, ForYouResolveTarget.Continue(item))
             }.onPreviewKeyEvent {
                 val menu = it.type == KeyEventType.KeyDown && it.key == Key.Menu
@@ -132,7 +138,7 @@ internal fun NewMoviesRow(
             image = poster,
             onClick = { onOpenMovie(movie) },
             showCaption = false,
-            modifier = Modifier.onFocusChanged {
+            modifier = Modifier.keyHint(DETAILS_ONLY).onFocusChanged {
                 if (it.hasFocus) onCardFocused(movie.id, heroContent, ForYouResolveTarget.Movie(movie))
             },
         )
@@ -178,7 +184,7 @@ internal fun NewSeriesRow(
             image = poster,
             onClick = { onOpenSeries(series) },
             showCaption = false,
-            modifier = Modifier.onFocusChanged {
+            modifier = Modifier.keyHint(DETAILS_ONLY).onFocusChanged {
                 if (it.hasFocus) onCardFocused(series.id, heroContent, ForYouResolveTarget.Series(series))
             },
         )
@@ -246,7 +252,7 @@ private fun TrendingPosterCard(
             }
         },
         showCaption = false,
-        modifier = Modifier.onFocusChanged {
+        modifier = Modifier.keyHint(DETAILS_ONLY).onFocusChanged {
             if (it.hasFocus) onCardFocused(item.stableKey, heroContent, ForYouResolveTarget.Trending(item))
         },
     )
@@ -294,7 +300,7 @@ internal fun FavoriteChannelsRow(
             programme = programme?.title,
             progress = progress,
             onClick = { onPlayChannel(channel.id, channels) },
-            modifier = Modifier.onFocusChanged {
+            modifier = Modifier.keyHint(WATCH_ONLY).onFocusChanged {
                 if (it.hasFocus) onCardFocused(channel.id, heroContent)
             },
         )

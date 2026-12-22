@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -62,10 +63,15 @@ import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.HeroLayout
 import tv.own.owntv.ui.components.mono.HeroMode
+import tv.own.owntv.ui.components.mono.LocalMonoHint
+import tv.own.owntv.ui.components.mono.MonoHintBar
+import tv.own.owntv.ui.components.mono.MonoHintState
 import tv.own.owntv.ui.components.mono.RestoreGiveUp
 import tv.own.owntv.ui.components.mono.heroBarHeight
 import tv.own.owntv.ui.components.mono.heroLayoutUnderBar
+import tv.own.owntv.ui.components.mono.hintBarPlace
 import tv.own.owntv.ui.components.mono.rememberHeroLines
+import tv.own.owntv.ui.components.mono.rememberHintRoom
 import tv.own.owntv.ui.components.mono.rememberRestedTitle
 import tv.own.owntv.ui.components.mono.rowTop
 import tv.own.owntv.ui.shared.components.MonoCountBadge
@@ -80,6 +86,8 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 /** What Level 2 shows. */
 internal class MonoGridUi<T : Any>(
     val series: Boolean,
+    /** The list is My List: empty, it says how to fill it. */
+    val myList: Boolean,
     val categoryLabel: CategoryLabel,
     /** The list's size, shown in a badge by the section title; null hides it (a locked category). */
     val count: Int?,
@@ -185,6 +193,7 @@ internal fun <T : Any> MonoVodCategoryGridScreen(
 ) {
     var contentFocused by remember { mutableStateOf(false) }
     val focus = remember { MonoGridFocus() }
+    val hints = remember { MonoHintState() }
     GridFocusEffects(ui, cards, actions, focus, onEntryHook)
 
     // Back unwinds: modal -> grid -> hub (the modals close themselves first through their own handlers).
@@ -215,14 +224,17 @@ internal fun <T : Any> MonoVodCategoryGridScreen(
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(top = contentTop.dp)
+                .padding(top = contentTop.dp, bottom = rememberHintRoom())
                 .onFocusChanged { contentFocused = it.hasFocus },
         ) {
             // One row: the category pill is the page title, Filter & sort and Search at the end.
             MonoVodGridToolbar(ui, actions, focus, onUpToTopBar = monoBrowse.onFocusBar)
             // The grid's own top padding (xl) is the gap from the pills to the cards.
-            MonoVodPosterGrid(ui, cards, actions, focus, fit, Modifier.weight(1f))
+            CompositionLocalProvider(LocalMonoHint provides hints) {
+                MonoVodPosterGrid(ui, cards, actions, focus, fit, Modifier.weight(1f))
+            }
         }
+        MonoHintBar(hints.hint.takeUnless { ui.hasAnyModal }, Modifier.align(Alignment.BottomEnd).hintBarPlace())
     }
 }
 

@@ -202,6 +202,7 @@ private fun LiveCategoryPicker(state: LivePageState) {
         onSelect = overlay::pick,
         onLongPress = state::categoryMenu,
         onDismiss = { overlay.pickerOpen = false },
+        menuOpen = overlay.categoryMenuFor != null,
     )
 }
 

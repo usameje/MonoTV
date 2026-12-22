@@ -56,7 +56,6 @@
     <string name="settings_search_keywords_mono_theme">مظهر لون لوحة أيقونة بانر منتصف الليل جرافيت بنفسجي زمردي كهرماني وردي</string>
 
     <!-- Live TV & EPG (Mono) -->
-    <string name="live_hold_ok_hint">اضغط مطولاً على موافق للخيارات</string>
     <string name="live_filter_channels">تصفية القنوات…</string>
     <string name="live_clear_filter">مسح التصفية</string>
     <string name="live_day_picker_title">الانتقال إلى يوم</string>
@@ -73,7 +72,6 @@
     <string name="browse_filter_label">التصفية:</string>
     <string name="browse_sort_label">الترتيب: %1$s</string>
     <string name="browse_more_options">خيارات أخرى</string>
-    <string name="browse_hold_ok_hint">اضغط OK مطولاً لمزيد من الخيارات</string>
     <string name="browse_filter_categories_hint">تصفية التصنيفات…</string>
     <string name="rating_filter_minimum_title">الحد الأدنى لتقييم IMDb</string>
     <string name="rating_filter_minimum_hint">يخفي الأعمال الأقل من هذا التقييم</string>

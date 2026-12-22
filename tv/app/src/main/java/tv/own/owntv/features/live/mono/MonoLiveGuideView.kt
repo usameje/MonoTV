@@ -2,14 +2,16 @@ package tv.own.owntv.features.live.mono
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -22,9 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
@@ -39,7 +39,11 @@ import tv.own.owntv.features.categorylock.CategoryLockViewModel
 import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.rememberMinuteClock
-import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.features.vod.mono.canBeManaged
+import tv.own.owntv.ui.components.mono.LocalMonoHint
+import tv.own.owntv.ui.components.mono.MonoHintBar
+import tv.own.owntv.ui.components.mono.MonoHintState
+import tv.own.owntv.ui.components.mono.rememberHintRoom
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.features.live.LiveExit
 import tv.own.owntv.features.live.LivePerf
@@ -153,6 +157,7 @@ internal fun MonoLiveGuideView(
         liveVm, epgVm, rows, timeline, nowMs, sealed, favoriteIds, grid, rail,
         railActions = monoRailActions(liveVm, lockVm, overlay, grid, monoLive.onFocusBar),
         gridActions = monoGridActions(liveVm, epgVm, overlay, grid, rail, monoLive.onFocusBar, watchChannel, watchCatchup),
+        hintHidden = overlay.hasAnyModal,
         modifier = modifier.onFocusChanged { contentFocused = it.hasFocus },
     )
 
@@ -198,7 +203,7 @@ private fun monoRailActions(
                 liveVm.select(item.key)
                 if (item.sealed) lockVm.open(MediaType.LIVE, item.key) else grid.entering = 0
             },
-            onLongPress = { item -> if (item.key is LiveKey.Folder || item.key is LiveKey.Custom) overlay.categoryMenuFor = item },
+            onLongPress = { item -> if (item.canBeManaged) overlay.categoryMenuFor = item },
             onNavigateToGrid = { grid.entering = grid.row },
             onRequestTopBar = { focusBar() },
             onWalked = { grid.entering = null },
@@ -281,20 +286,20 @@ private fun MonoLiveBody(
     rail: LiveListFocus,
     railActions: MonoRailActions,
     gridActions: MonoGridActions,
+    hintHidden: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val hints = remember { MonoHintState() }
     Column(modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MonoLiveColumns(liveVm, epgVm, rows, timeline, nowMs, sealed, favoriteIds, grid, rail, railActions, gridActions)
+            CompositionLocalProvider(LocalMonoHint provides hints) {
+                MonoLiveColumns(liveVm, epgVm, rows, timeline, nowMs, sealed, favoriteIds, grid, rail, railActions, gridActions)
+            }
         }
-        MonoText(
-            text = stringResource(R.string.live_hold_ok_hint),
-            style = MonoThemeTokens.typography.meta.copy(fontSize = 11.sp, lineHeight = 14.sp),
-            color = MonoThemeTokens.colors.onSurfaceMuted.copy(alpha = 0.72f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.align(Alignment.Start).padding(top = 4.dp),
-        )
+        // The view ends at the safe edge: this is the bar's strip, there with and without a hint.
+        Box(Modifier.fillMaxWidth().height(rememberHintRoom() - MonoThemeTokens.spacing.tvSafeVertical), contentAlignment = Alignment.BottomEnd) {
+            MonoHintBar(hints.hint.takeUnless { hintHidden })
+        }
     }
 }
 

@@ -383,6 +383,7 @@ private fun ForYouPopulatedView(
         rowAreaKey = visibleRows.firstOrNull()?.name,
         restore = restore,
         onBackFromRows = monoHome.onFocusBar,
+        hintHidden = continueWatching.panelOpen,
         modifier = modifier,
         hero = { heroMod ->
             val trailerKeys = slides.map { slide ->

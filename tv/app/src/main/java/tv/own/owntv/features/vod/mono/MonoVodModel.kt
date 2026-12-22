@@ -46,7 +46,6 @@ internal class MonoCardTraits<T>(
     val providerBackdrop: (T) -> String?,
     val art: (T) -> CachedArtwork?,
     val requestArtwork: (T) -> Unit,
-    val claimHint: () -> Boolean,
 )
 
 /** The options menu's way back into the screen. */
@@ -126,7 +125,6 @@ internal interface MonoVodModel<T : Any> {
     val seasonCounts: StateFlow<Map<Long, Int>>
     fun requestSeasonCounts(ids: List<Long>)
     fun focusFacts(item: T)
-    fun claimHoldHint(): Boolean
     fun providerBackdrop(item: T): String?
 
     /** Cache-only trailer lookup for a focused title. */
