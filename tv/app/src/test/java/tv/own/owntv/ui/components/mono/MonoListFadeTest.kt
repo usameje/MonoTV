@@ -49,6 +49,19 @@ class MonoListFadeTest {
     }
 
     @Test
+    fun aFocusedFilmOrSeriesIsNeitherCutNorFaded() {
+        // Movies and Series: 12 dp free under the pills, a 168 dp card growing 6 dp each way.
+        for (viewport in 180..500) {
+            val top = cardTop(size = 168f, viewport = viewport.toFloat(), room = 6f)
+            assertTrue("cut below at $viewport", top + 168f + 6f <= viewport)
+            if (viewport < 192) continue
+            assertTrue("cut above at $viewport", top >= 6f)
+            assertTrue("faded at $viewport", topFade(12f, 24f, 500f, 16f, top - 6f).end <= top - 6f)
+        }
+        assertEquals("a third down where there is room", 120f, cardTop(168f, 400f, 6f), 0.01f)
+    }
+
+    @Test
     fun theEndOfAListIsNotFaded() {
         assertEquals(0f, bottomFade(188f, 24f, left = 0f, fadeIn = 16f, focusedBottom = null).alpha)
         assertEquals(EdgeFade(edge = 188f, end = 164f, alpha = 1f), bottomFade(188f, 24f, left = 40f, fadeIn = 16f, focusedBottom = null))

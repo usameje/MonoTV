@@ -13,6 +13,20 @@ internal val centreScrollSpec = object : BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = toCentre(offset, size, containerSize)
 }
 
+/**
+ * Where the TV brings a focused card [size] tall in a grid [viewport] tall: its top a third down, or as low as it fits.
+ * It stops [room] before the grid's lower edge, which would cut the border and the growth of the card.
+ */
+internal fun cardTop(size: Float, viewport: Float, room: Float): Float =
+    (viewport * 0.3f).coerceAtMost(viewport - size - room).coerceAtLeast(0f)
+
+/** [cardTop] for a grid of large cards. */
+@OptIn(ExperimentalFoundationApi::class)
+internal class CardRoomScrollSpec(private val roomPx: Float) : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
+        offset - cardTop(size, containerSize, roomPx)
+}
+
 /** Whether rows lie above and below what the picker shows. */
 internal data class PickerMore(val above: Boolean, val below: Boolean) {
     companion object {

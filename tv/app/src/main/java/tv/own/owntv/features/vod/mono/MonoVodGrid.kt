@@ -1,5 +1,8 @@
 package tv.own.owntv.features.vod.mono
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.composed
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,7 +45,9 @@ import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.chNavPaging
+import tv.own.owntv.ui.components.mono.CardRoomScrollSpec
 import tv.own.owntv.ui.components.mono.EmptyState
+import tv.own.owntv.ui.components.mono.FOCUS_ROOM
 import tv.own.owntv.ui.components.mono.HomePosterSkeleton
 import tv.own.owntv.ui.components.mono.restoreFocusWhenPlaced
 import tv.own.owntv.ui.components.mono.softGridEdges
@@ -178,6 +183,7 @@ private class GridCursor(val fit: GridFit) {
     fun requesterAt(at: Int): FocusRequester = requesters.getOrPut(at) { FocusRequester() }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun <T : Any> LoadedGrid(
     ui: MonoGridUi<T>,
@@ -193,29 +199,35 @@ private fun <T : Any> LoadedGrid(
     CardUnderPill(ui, focus, cursor, bounds)
     // One for all cards and kept: a new one would redraw every card.
     val slot = remember(cards, actions, focus, cursor) { GridSlot(cards, actions, focus, cursor) }
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(fit.columns),
-        state = ui.gridState,
-        horizontalArrangement = Arrangement.spacedBy(gap),
-        verticalArrangement = Arrangement.spacedBy(gap),
-        contentPadding = gridPadding(),
-        modifier = Modifier
-            .fillMaxSize()
-            .softGridEdges(ui.gridState, MonoThemeTokens.colors.background) { cursor.index.takeIf { cursor.gridFocused } }
-            .onFocusChanged { cursor.gridFocused = it.hasFocus }
-            .onGloballyPositioned { bounds.left = it.boundsInWindow().left; bounds.width = it.size.width.toFloat() }
-            .channelPaging(ui, cursor),
-    ) {
-        items(
-            count = items.itemCount,
-            key = items.itemKey { cards.id(it) },
-            contentType = items.itemContentType { "mono_vod_poster" },
-        ) { index ->
-            val item = items[index]
-            if (item == null) {
-                HomePosterSkeleton(width = fit.cardWidth.dp, height = fit.cardHeight.dp)
-            } else {
-                GridCard(slot, item, index)
+    val roomPx = with(LocalDensity.current) { FOCUS_ROOM.toPx() }
+    val scrollSpec = remember(roomPx) { CardRoomScrollSpec(roomPx) }
+    CompositionLocalProvider(LocalBringIntoViewSpec provides scrollSpec) {
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(fit.columns),
+            state = ui.gridState,
+            horizontalArrangement = Arrangement.spacedBy(gap),
+            verticalArrangement = Arrangement.spacedBy(gap),
+            contentPadding = gridPadding(),
+            modifier = Modifier
+                .fillMaxSize()
+                .softGridEdges(ui.gridState, MonoThemeTokens.colors.background, clearTop = MonoThemeTokens.spacing.md) {
+                    cursor.index.takeIf { cursor.gridFocused }
+                }
+                .onFocusChanged { cursor.gridFocused = it.hasFocus }
+                .onGloballyPositioned { bounds.left = it.boundsInWindow().left; bounds.width = it.size.width.toFloat() }
+                .channelPaging(ui, cursor),
+        ) {
+            items(
+                count = items.itemCount,
+                key = items.itemKey { cards.id(it) },
+                contentType = items.itemContentType { "mono_vod_poster" },
+            ) { index ->
+                val item = items[index]
+                if (item == null) {
+                    HomePosterSkeleton(width = fit.cardWidth.dp, height = fit.cardHeight.dp)
+                } else {
+                    GridCard(slot, item, index)
+                }
             }
         }
     }

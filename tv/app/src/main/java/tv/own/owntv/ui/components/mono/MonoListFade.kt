@@ -21,7 +21,7 @@ internal val LIST_FADE = 24.dp
 private val FADE_IN = 16.dp
 
 /** A focused card's border and growth, kept out of the fade. */
-private val FOCUS_ROOM = 6.dp
+internal val FOCUS_ROOM = 6.dp
 
 /** The least of a next row that says what it is (its title and the top of its cards), and from where on all of it shows. */
 private val PEEK_LEAST = 72.dp
