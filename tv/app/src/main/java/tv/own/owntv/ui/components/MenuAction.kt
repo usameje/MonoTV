@@ -32,6 +32,10 @@ data class MenuAction(
     val onClick: () -> Unit,
 )
 
+/** This action, asking first when it is one that changes a list. */
+internal fun MenuAction.guardedBy(gate: tv.own.owntv.features.settings.lock.MenuChangeGate): MenuAction =
+    copy(onClick = gate.guarding(key, onClick))
+
 /** A menu's actions as the popup draws them, and whether to draw its group headings. */
 data class ArrangedMenu(val actions: List<MenuAction>, val headings: Boolean)
 
@@ -49,8 +53,6 @@ fun arranged(menu: ContentMenu, actions: List<MenuAction>): ArrangedMenu {
     val layout by remember(menu) { settings.menuLayout(menu) }.collectAsStateWithLifecycle(MenuLayout())
     val gate: tv.own.owntv.features.settings.lock.MenuChangeGate = koinInject()
     // The organising actions ask for the Settings PIN first when its long-press switch is on.
-    val guarded = actions.map { action ->
-        if (action.key in tv.own.owntv.core.categorylock.GUARDED_MENU_ACTIONS) action.copy(onClick = { gate.run(action.onClick) }) else action
-    }
+    val guarded = actions.map { it.guardedBy(gate) }
     return ArrangedMenu(arrange(menu, guarded, layout) { it.key }, layout.isShippedOrder(menu))
 }

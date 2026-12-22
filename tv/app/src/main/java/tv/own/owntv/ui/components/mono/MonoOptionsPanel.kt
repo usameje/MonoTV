@@ -23,7 +23,7 @@ import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** One row of a hold-OK panel. */
-internal class PanelAction(
+internal data class PanelAction(
     val key: String,
     val label: String,
     val icon: OwnTVIcon?,

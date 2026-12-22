@@ -286,6 +286,8 @@
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveChannelGrid.kt	live_heading
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveHero.kt	·
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveOptionsPanel.kt	${isolated(it.title)} · ${formatTimeRange(formatTime(it.startMs), formatTime(it.stopMs))}
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveOptionsPanel.kt	hide
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveOptionsPanel.kt	rename
 1	log	app/src/main/java/tv/own/owntv/features/live/mono/LivePageEffects.kt	preview rest ${SystemClock.elapsedRealtime() - focusedAt}ms channel=#${focus.channel.id}
 1	empty	app/src/main/java/tv/own/owntv/features/live/mono/LiveStates.kt	\0
 1	empty	app/src/main/java/tv/own/owntv/features/live/mono/MonoCategoryName.kt	\0

@@ -3,6 +3,7 @@ package tv.own.owntv.features.live.mono
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tv.own.owntv.core.categorylock.GUARDED_MENU_ACTIONS
 import tv.own.owntv.features.live.mono.LiveMenuRow.*
 import tv.own.owntv.ui.components.mono.PANEL_FIRST_PAGE_ROWS
 import tv.own.owntv.ui.components.mono.PanelPages
@@ -35,6 +36,13 @@ class LiveMenuPagesTest {
         assertEquals(listOf(WATCH, FAVORITE, DETAILS, RECORD), pages.first)
         assertEquals(listOf(WATCH_FROM_START, CATCHUP_JUMP, SCHEDULE, MULTIVIEW), pages.more[0])
         assertEquals(listOf(GO_TO_DAY) + setUp, pages.more[1])
+    }
+
+    @Test
+    fun hideAndRenameAreTheRowsThatChangeTheList() {
+        val keys = LiveMenuRow.entries.mapNotNull { row -> row.changeKey?.let { row to it } }.toMap()
+        assertEquals(mapOf(RENAME to "rename", HIDE to "hide"), keys)
+        assertTrue(GUARDED_MENU_ACTIONS.containsAll(keys.values))
     }
 
     @Test

@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
@@ -15,6 +16,7 @@ import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.LocalChannelNames
 import tv.own.owntv.features.live.liveEpgShiftLabel
 import tv.own.owntv.features.live.reminderLeadText
+import tv.own.owntv.features.settings.lock.MenuChangeGate
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoOptionsPanel
 import tv.own.owntv.ui.components.mono.PanelAction
@@ -82,7 +84,10 @@ internal fun MonoLiveOptionsMenu(
             severalPlaylists = hasMultiplePlaylists,
         ),
     )
-    val rows = (pages.first + pages.more.flatten()).associateWith { liveAction(it, target, calls) }
+    val gate: MenuChangeGate = koinInject()
+    val rows = (pages.first + pages.more.flatten()).associateWith { row ->
+        liveAction(row, target, calls).let { it.copy(onClick = gate.guarding(row.changeKey, it.onClick)) }
+    }
     MonoOptionsPanel(
         title = LocalChannelNames.current.of(channel).name,
         subtitle = programme?.let { "${isolated(it.title)} · ${formatTimeRange(formatTime(it.startMs), formatTime(it.stopMs))}" },
@@ -90,6 +95,14 @@ internal fun MonoLiveOptionsMenu(
         onDismiss = calls.onDismiss,
     )
 }
+
+/** The shared key of a row that changes the list ([MenuChangeGate.guarding]); null for every other row. */
+internal val LiveMenuRow.changeKey: String?
+    get() = when (this) {
+        LiveMenuRow.RENAME -> "rename"
+        LiveMenuRow.HIDE -> "hide"
+        else -> null
+    }
 
 @Composable
 private fun liveAction(row: LiveMenuRow, target: LiveOptionsTarget, calls: LiveOptionsCalls): PanelAction {

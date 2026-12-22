@@ -1,9 +1,12 @@
 package tv.own.owntv.ui.components.mono
 
 import androidx.compose.runtime.Composable
+import org.koin.compose.koinInject
 import tv.own.owntv.core.model.ContentMenu
+import tv.own.owntv.features.settings.lock.MenuChangeGate
 import tv.own.owntv.ui.components.MenuAction
 import tv.own.owntv.ui.components.arranged
+import tv.own.owntv.ui.components.guardedBy
 
 /** Always there when they apply, whatever the user's own menu order and hidden actions say. */
 private val FIXED_KEYS = setOf("tmdb_details", "favourite", "remove_continue", "hide", "delete_subtitles")
@@ -49,7 +52,9 @@ fun MonoVodSidePanel(
     continueCard: Boolean = false,
 ) {
     val own = arranged(menu, arrangeable(actions))
-    val pages = vodPanelPages(actions, own.actions, own.headings, disabled, continueCard)
+    // [arranged] guards its own; the fixed ones are guarded here.
+    val gate: MenuChangeGate = koinInject()
+    val pages = vodPanelPages(actions.map { it.guardedBy(gate) }, own.actions, own.headings, disabled, continueCard)
     MonoOptionsPanel(
         title = title,
         pages = pages.map { PanelAction(it.key, it.label, it.icon, enabled = it.key !in disabled, onClick = it.onClick) },
