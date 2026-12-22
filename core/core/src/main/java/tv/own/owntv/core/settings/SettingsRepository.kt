@@ -41,7 +41,6 @@ import tv.own.owntv.core.theme.FontCustomization
 import tv.own.owntv.core.theme.MonoThemeSlug
 import tv.own.owntv.core.theme.PopupFontScale
 import tv.own.owntv.core.theme.PopupSizeScale
-import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.core.theme.UiFontScale
 import tv.own.owntv.core.theme.UiZoom
 import tv.own.owntv.core.timeshift.TimeshiftRules
@@ -402,7 +401,6 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     }
 
     internal object Keys {
-        val THEME_MODE = stringPreferencesKey("theme_mode")
         val UI_ZOOM_PCT = intPreferencesKey("ui_zoom_percent")
         val FONT_SIZE_PCT = intPreferencesKey("font_size_percent")
         val POPUP_FONT_SIZE_PCT = intPreferencesKey("popup_font_size_percent")
@@ -2524,11 +2522,12 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     /**
      * The Settings rows the user pinned to the Quick group, in the order they should appear.
      * Stored as a comma-joined list of row keys. Unknown keys are kept here but ignored when the list
-     * is drawn, so a pin that belongs to a row hidden by the current theme/profile survives.
+     * is drawn, so a pin that belongs to a row hidden by the current settings/profile survives. A pin of the
+     * removed Dark / Light / System row is dropped here, or Quick would count a row it cannot show.
      */
     val quickPinnedKeys: Flow<List<String>> = parsedFlow(Keys.QUICK_PINNED) { raw ->
         (raw ?: DEFAULT_QUICK_PINNED.joinToString(","))
-            .split(',').map { it.trim() }.filter { it.isNotEmpty() }
+            .split(',').map { it.trim() }.filter { it.isNotEmpty() && it != REMOVED_THEME_ROW }
     }
 
     suspend fun setQuickPinnedKeys(keys: List<String>) {
@@ -3087,15 +3086,6 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         context.dataStore.edit { it[Keys.DOWNLOAD_ROOT] = path }
     }
 
-    val themeMode: Flow<ThemeMode> = prefsFlow { prefs ->
-        prefs[Keys.THEME_MODE]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
-            ?: ThemeMode.DARK
-    }
-
-    suspend fun setThemeMode(mode: ThemeMode) {
-        context.dataStore.edit { it[Keys.THEME_MODE] = mode.name }
-    }
-
     // Zoom, text size and popup text size are per profile: "<shared key>_<profileId>". A profile that
     // never chose one follows the shared key, so nobody's size changed with the upgrade; before the first
     // profile exists (the setup wizard) the shared key is what is written, so every profile starts there.
@@ -3468,7 +3458,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     // A new key belongs in one of these lists, or in SettingsBackupCoverageTest's exclusions with a reason.
     internal object BackupKeys {
         val strings = listOf(
-            Keys.THEME_MODE, Keys.ACCENT, Keys.ACCENT_CUSTOM, Keys.FOCUS_HIGHLIGHT, Keys.DEFAULT_ZOOM,
+            Keys.ACCENT, Keys.ACCENT_CUSTOM, Keys.FOCUS_HIGHLIGHT, Keys.DEFAULT_ZOOM,
             // Current global engine choices. VOD_PREFER_EXO below is migration-only and cannot represent
             // all four EnginePreference modes, so the two string values must travel themselves.
             Keys.LIVE_ENGINE, Keys.VOD_ENGINE,
@@ -3784,6 +3774,9 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         /** Backup payload field name for the UI locale tag (read from / written to [LocaleStore]). */
         private const val UI_LANGUAGE_KEY = "ui_language"
 
+
+        /** The row key of the Dark / Light / System choice, gone since both apps are dark only. */
+        private const val REMOVED_THEME_ROW = "theme"
 
         /** The six toggles Quick started life with, kept as the out-of-the-box pin list. */
         private val DEFAULT_QUICK_PINNED = listOf(
