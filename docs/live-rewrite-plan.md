@@ -2,7 +2,7 @@
 
 Branch `feature/live-rewrite`, from `6cc8016`. **Approved on 2026-12-22 with the owner's changes, which are worked in below.** Stages 1 and 2 come first; stage 3 waits for the owner's OK. All names in the examples are invented. Findings come from reading the code; nothing was run or measured for this plan. Sizes are estimates.
 
-Words used here: **list** = the category list at the start side, **content** = Home, the card grid or search results beside it, **heading** = a separator entry shown as a section title.
+Words used here: **list** = one category, Favourites, Recently watched or All channels, **content** = Home, the card grid or search results under the pills, **heading** = a separator entry shown as a section title.
 
 ---
 
@@ -27,7 +27,7 @@ Words used here: **list** = the category list at the start side, **content** = H
 | :-- | :-- | --: |
 | Core rules, pure and tested | `ChannelHeadings`, `ChannelDisplayName`, `CategoryLabels`, `GuidePlausibility`, `PlaybackGate` | ~600 |
 | Page state (tv) | `LivePageKey`, `LivePageViewModel`, `LiveGridItems`, `LiveNowInfo`, `LiveHomeRows`, `LiveSearch`, `LiveFocusMemory`, `LiveGridSteps`, `LivePreviewPolicy` | ~1,100 |
-| Page UI (tv) | `MonoLiveScreen` (rewritten), `LiveHero`, `LiveCategoryList`, `LiveHomeContent`, `LiveChannelGrid`, `LiveChannelCard`, `LiveStates` | ~1,500 |
+| Page UI (tv) | `MonoLiveScreen` (rewritten), `LiveHero`, `LivePillRow`, `LivePills`, `LiveHomeContent`, `LiveChannelGrid`, `LiveChannelCard`, `LiveStates` | ~1,500 |
 | Panels | `LiveChannelPanel`, `LiveMorePanels`, `LiveCategoryPanel`, `LiveGuidePanels` (match, review, offset, day, sort) | ~1,000 |
 | Timetable | `LiveTimetableScreen`, `TimetableRow`, `TimetableCells`, `TimetableRuler`, `TimetableViewModel` | ~1,300 |
 | Day sheet | `LiveDaySheet` | ~350 |
@@ -44,14 +44,11 @@ The current `features/live/mono/` files that the new ones replace: 10 files, 3,1
 
 ## 2. Screen structure
 
-Two **fixed** layouts, swapped with fades only (`graphicsLayer` alpha). Nothing animates its height or position. The preview is one surface behind both, so it never restarts.
+**Changed by the owner on 2026-12-22 (decisions 18–20):** no list at the start side, no hero buttons. One fixed layout; nothing moves with focus, only the tabs fade. The preview is one surface behind it, so it never restarts.
 
-- **State A, tabs or hero focused:** tabs, hero text and buttons over the preview, first row of content visible below.
-- **State B, list or content focused:** tabs and hero text faded out, content moved up in one step, a stronger scrim, preview still playing at the top and behind.
+At 100% zoom the page is about 1067 x 600 dp: the cards use the whole width, 6 per row (`gridFit`, about 148 x 96 dp). The pills begin at 42% of the height, and two full rows of cards show under them.
 
-At 100% zoom the page is about 1067 x 600 dp: list 216 dp, content about 740 dp, so 4 cards per row (`gridFit`, card width 176 dp). In state B a bit more than 2 rows show.
-
-### Home, state A (LTR; mirrored in Arabic)
+### A category (LTR; mirrored in Arabic)
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
@@ -60,34 +57,17 @@ At 100% zoom the page is about 1067 x 600 dp: list 216 dp, content about 740 dp,
 │  (logo) North News  [HD]                 ← live preview,     │
 │  Evening Report · 25 min left               full-bleed       │
 │  ▓▓▓▓▓▓░░░░                                                  │
-│  [▶ Watch live]  [TV guide]                                  │
-├───────────────┬──────────────────────────────────────────────┤
-│ 🔍 Search      │ Favourites                                   │
-│ Home        ● │ [North 1] [Sky Kids] [Cinema A] [Sport 3] →  │
-│ Favourites    │ Recently watched                             │
-│ Recently w.   │ [ ... ]                                      │
-└───────────────┴──────────────────────────────────────────────┘
+│ [☰ Sports 84 ⌄] [♥ Favourites] [↺ Recently w.]  [Guide] [🔍] │
+│ ── North Sports ──────────────────────────────────────────── │
+│ ┏━━━━━━━┓ ┌───────┐ ┌───────┐ ┌───────┐ ┌───────┐ ┌───────┐ │
+│ ┃ (logo)┃ │ (logo)│ │ (logo)│ │ North │ │ (logo)│ │ (logo)│ │
+│ ┃ North1┃ │North 2│ │North 3│ │   4   │ │North 5│ │North 6│ │
+│ ┗━━━━━━━┛ └───────┘ └───────┘ └───────┘ └───────┘ └───────┘ │
+│ ┌───────┐ ┌───────┐ ┌───────┐ …                              │
+└──────────────────────────────────────────────────────────────┘
 ```
 
-### A category, state B
-
-```
-┌──────────────────────────────────────────────────────────────┐
-│ (preview keeps playing, dimmed)                              │
-├───────────────┬──────────────────────────────────────────────┤
-│ 🔍 Search      │ Sports  [84]                      [TV guide] │
-│ Home          │ ── North Sports ───────────────────────────  │
-│ Favourites    │ ┏━━━━━━━━━━┓ ┌──────────┐ ┌──────────┐ ┌───  │
-│ Recently w.   │ ┃  (logo)  ┃ │  (logo)  │ │ North    │ │     │
-│ All channels  │ ┃ North    ┃ │ North    │ │ Sports 3 │ │     │
-│ Sports      ● │ ┃ Sports 1 ┃ │ Sports 2 │ │          │ │     │
-│ Sports · DE   │ ┃ Cup final┃ │          │ │     [HD] │ │     │
-│ Kids       🔒 │ ┃ ▓▓▓░░ 4K ♥│ │      [FHD]│ └──────────┘ └───  │
-│ Cinema        │ ┗━━━━━━━━━━┛ └──────────┘                    │
-│               │ ── South Sports ───────────────────────────  │
-└───────────────┴──────────────────────────────────────────────┘
-   first card: with a plausible guide    others: without, still complete
-```
+The category pill opens the category picker, the same side panel as in Movies and Series. **Home (stage 4) becomes the first pill**, before the category pill, with its rows in the cards' place. **The timetable (stage 6) keeps this pill row** and takes the cards' place under it.
 
 A card without a guide centres its logo and name in the whole card. A card without a logo shows its name as the picture. All cards have the same outer size, so nothing jumps when "now" info arrives.
 
@@ -144,7 +124,8 @@ An entry is a heading only when **one** of these holds:
 **The category decides too.** Some providers decorate real names (`*** North 1 ***`), so a match alone is not enough:
 
 - **Half or more:** when at least half of a category's entries have the shape of a heading, all of them are channels. Every entry with the shape counts here, also one that stays a channel for another reason.
-- **Minimum size:** a category with fewer than **8** entries has no headings at all. In a list that short a heading helps little, and losing one real channel would hurt.
+- **Minimum size:** in a category with fewer than **8** entries only a strong frame counts: 4 or more `#`, `=` or line symbols on **both** sides (owner, 2026-12-22). Anything weaker stays a channel there; losing one real channel would hurt.
+- **The category's own name:** a heading that says the same as its category is not shown in that category, and is still no channel.
 
 | Category | Result |
 | :-- | :-- |
@@ -152,7 +133,8 @@ An entry is a heading only when **one** of these holds:
 | 12 entries, all `*** North 1 ***`, `*** North 2 ***`, … | 12 channels |
 | 10 entries, 5 with the shape | 10 channels (half) |
 | 9 entries, 4 with the shape | 4 headings |
-| 7 entries, 1 with the shape | 7 channels (too small) |
+| 7 entries, 1 of them `=== Kids ===` | 7 channels (too small for a weak frame) |
+| 7 entries, 1 of them `##### NORTH #####` | 1 heading |
 
 - Headings show in the provider's order only. In A–Z, search, Home rows, Favourites and Recently watched they are left out, because there they separate nothing.
 - **Counts and CH+/-:** one query reads only names that start with a symbol (a wide SQL filter); the Kotlin rule then decides. The result is a small id set in memory. It is read again after a sync, a rename, a guide match, a favourite, a move to or out of a custom category, and a profile switch. Category counts subtract it; every zap list, the number tune, the in-player lists and the Multiview picker skip it. No database change.
@@ -314,22 +296,22 @@ Some providers answer a channel they do not have with a file of fixed length, th
 
 ## 4. Focus and keys
 
-One mark only: the 2 dp accent outline, with the card's small lift. No white block on cards, the list, or timetable cells. Buttons, tabs and side-panel rows keep the app-wide solid focus.
+One mark only: the 2 dp accent outline, with the card's small lift. No white block on cards or timetable cells. Buttons, pills, tabs and side-panel rows keep the app-wide solid focus.
 
 "Start" and "End" are mirrored in Arabic.
 
 | Where | OK | Up / Down | Start / End | Hold OK or Menu | CH+ / CH- | Back |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| Tabs | open tab | Down: `Watch live` | other tabs | – | – | For you, then exit question |
-| Hero buttons | Watch live / TV guide | Up: tabs; Down: content | between the two; Start: list | panel of the preview channel | – | tabs |
-| List | open; a locked one asks the PIN | Up on Search: tabs | End: content | category panel (hide, lock, reorder, restore, sort, playlist) | page | tabs |
-| Home card | play | rows | card; Start on the first: list | channel panel | next / previous row | list |
-| Grid card | play | next row, over headings; Up on row 1: `TV guide` | card; Start on the first: list | channel panel | page of rows | list |
+| Tabs | open tab | Down: the category pill | other tabs | – | – | For you, then exit question |
+| Pills | category: the picker; Favourites, Recently watched: that list; `TV guide`; `Search` | Up: tabs; Down: the card used last here, else the first | the next pill | on the category pill: category panel (hide, lock, reorder, restore, sort, playlist) | – | tabs |
+| Category picker | open; a locked one asks the PIN | the next row; nothing opens or loads | – | category panel | – | close, back to its pill |
+| Home card (stage 4) | play | rows | card; Start on the first: first pill | channel panel | next / previous row | first pill |
+| Grid card | play | next row, over headings; Up on row 1: the nearest pill | card; Start on the first: category pill | channel panel | page of rows | category pill |
 | Timetable cell | now: play; past with archive: replay; future: panel (remind, record) | channel | programme | channel and programme panel | page | the card grid, same channel |
 | Timetable, "without a guide" row | play | Up: last channel | card | channel panel | – | the card grid, same channel |
 | Side panel | row | rows | – | – | – | close, or the parent panel |
 
-- The list follows focus after a 300 ms rest, so walking past hundreds of categories does not load each one. OK or End opens at once.
+- Walking through the picker changes nothing: page, hero and preview stay as they are until OK.
 - If the user turned on the existing "Preview on OK" setting (off by default), the first OK previews and the second plays.
 - Up/Down in the grid is computed by `LiveGridSteps`, not by the focus search, so a heading or a short last row never swallows a press.
 
@@ -337,10 +319,10 @@ One mark only: the 2 dp accent outline, with the card's small lift. No white blo
 
 | State | What shows | Where focus goes | Keys |
 | :-- | :-- | :-- | :-- |
-| Loading | list at once, card skeletons in the real size | stays on the list; End waits and enters when the first card is placed | Back works |
-| Empty category | short text, no button | stays on the list | End does nothing |
-| Search without results | text and `Search again` | `Search again` | Back: list |
-| Locked | lock, category name, `Enter PIN`; no count, no picture from before | `Enter PIN`; after the PIN the first card | Back: list |
+| Loading | pills at once, card skeletons in the real size | stays on the pill; Down waits and enters when the first card is placed | Back works |
+| Empty category | short text, no button | stays on the pill | Down does nothing |
+| Search without results | text and `Search again` | `Search again` | Back: category pill |
+| Locked | lock, category name, `Enter PIN`; no count, no picture from before | `Enter PIN`; after the PIN the first card | Back: category pill |
 | Offline | banner as today; cards from the database; the preview area shows the channel's logo and one short line saying why | unchanged | OK tries to play, the player shows its error |
 | Preview cannot play | the channel's logo and, in the hero, one short line saying why (never a URL or a playlist name) | unchanged | focusing the channel again tries again; OK tries to play as always |
 | No playlist | `Add a playlist` | that button | OK: settings; Back: tabs |
@@ -353,12 +335,14 @@ The first time Live opens after an app start it shows **Home**. Later in the sam
 
 The setting is stored only when the user changes it, so an explicit "on" can be told apart from the old default. One exception: a restored backup may have written the value; this is checked in stage 3.
 
-### Start and Back in detail (`LiveSteps`, already used by the current page)
+### Start and Back in detail (`LiveSteps`, the timetable)
+
+Until stage 6 the old guide has its own category list, meant here by "list".
 
 - **Start** on the current or an earlier programme goes to the category list; from a later one it steps back to the current one first. The programme under the cursor decides, not the distance to the clock, so it also works when a programme ended while the user waited. Until the user moves it, the time cursor runs with the clock.
 - **Back:** another time → now; grid → category list, on the chosen category; list → tabs.
 - **Focus into the list** scrolls the chosen category into view, waits until its row is placed, then asks. If the row does not take focus, the search field above the list does.
-- **Focus into the grid** waits while the rows load. An empty or closed category sends it back to the list; walking on in the list ends the wait.
+- **Focus into the grid** (cards and guide) waits while the rows load. An empty category leaves it where it was: on the pill, or in the guide's list.
 
 ### Focus memory
 
@@ -379,7 +363,7 @@ This file is public, so it lists what will be covered, not which paths are weake
 
 | Entry point | Gate asked with |
 | :-- | :-- |
-| **Live:** OK on a card, `Watch live`, timetable, day sheet | the channel's category |
+| **Live:** OK on a card, timetable, day sheet | the channel's category |
 | CH+/-, number tune, previous channel, player lists, category browser, Sources, history list | same, before the channel on screen changes |
 | Preview (Live, Search, Sports, old Guide) | same, inside `GuardedPreview` |
 | Catch-up: from start, go back to, rewind, next programme | same |
@@ -481,9 +465,9 @@ Each stage builds, installs and leaves a usable app. Per stage: the related unit
 | 1 | **PlaybackGate**, lock holes 4–7, reset on profile switch | gate rules, unknown items, profile changed midway, one refusal event, nothing changed after a refusal, source scan, reset list | lock a category, try every way to play from the table in section 5; switch profiles with Multiview chosen and a Details page open |
 | 2 | **Rules in core**: headings, names, category labels, plausible guide, hours + minutes, age tiers. Used by the *current* page at once | every example in section 3 and more, 20,000 names | names, badges, category names, no `1182 min left`, CH+/- skips headings, renames as typed |
 | 3 | **New page** (read "Stage 3: carried over from the baseline" below first): hero, list, card grid, headings, all states, focus memory, gaps 8 and 9. `TV guide` opens the current grid for now; the current menu still works | grid steps with headings and short rows, focus memory, preview policy, a failed preview (line shown, tried again on focus, no URL or playlist name in it), label and count logic, query count | walk a big category, player and back, tabs and back, PIN, Arabic and English, no playlist guide. No timing runs |
-| 4 | **Home and search** | row building, watched categories, locked and empty rows, search with renames | Home rows, `See all` and back, search both kinds |
+| 4 | **Home and search**: Home is the first pill, before the category pill | row building, watched categories, locked and empty rows, search with renames | Home rows, `See all` and back, search both kinds |
 | 5 | **Panels**: channel and category, gaps 1–4 and 11, Multiview toast | which actions show when, reorder steps, tile limit | hold OK everywhere, reorder, move, restore, external player |
-| 6 | **Timetable and day sheet**, gaps 5–7 and 10, cancel recording, age badges | cell placement in both directions, cursor steps (existing tests), day range, recording action by state, player choice | timetable in Arabic, now-marker, old catch-up, match and review, cancel a recording |
+| 6 | **Timetable and day sheet** under the same pill row and picker (the old guide's own list goes with it), gaps 5–7 and 10, cancel recording, age badges | cell placement in both directions, cursor steps (existing tests), day range, recording action by state, player choice | timetable in Arabic, now-marker, old catch-up, match and review, cancel a recording |
 | 7 | **"Use the provider's guide"** and the **real picture quality of a channel** (3.6) | feed ownership, shared feeds, every reader; migration test with the test APK and `am instrument`; the list in 3.6 | switch off and on, one of two playlists; play a channel whose name promises too much, then look at its badge and at Sources; refresh the playlist and look again |
 | 8 | **Clean-up**: delete the replaced files, unused strings, spec, `old-ui-removal.md`, ROADMAP note. No measurement here: it follows once, after all page rewrites | everything once, plus lint and the release build | a full round of the page, by hand |
 
@@ -531,18 +515,14 @@ One round for all pages, not one per stage. Moved here from stage 3; numbers, me
 3. **Measure a really large category too** (thousands of channels). The baseline covers only 26 and 13; All channels was only scrolled, not timed from the choice to the first rows.
 4. **Repeat the steps of section 10** on the new page and compare with the baseline and the targets in section 7.
 
-### New text for the spec's "Live TV" section (stage 8)
+### New text for the spec's "Live TV" section
 
-> - **Live TV (`MonoLiveScreen`), channel-first:** the page is complete without any guide; guide info is an extra.
->   - **Preview:** one full-bleed live preview with dark scrims behind the whole page. It follows the focused channel after 300 ms and obeys the preview settings and the playlist's connection limit. When it cannot play, the hero says why in one short line (never a URL or playlist name), and focusing the channel again tries again. Over it: logo, clean name, quality badge, the current programme when plausible, `Watch live` and `TV guide`. Tabs and hero text fade when focus moves down; the preview keeps playing. Two fixed layouts, fades only.
->   - **Category list (start side, 216 dp):** Search, Home, Favourites, Recently watched, All channels, Catch-up when there is an archive, then the user's categories. The first visit after an app start shows Home. Equal names carry a second, muted text. A locked category shows a lock and `Enter PIN`.
->   - **Home:** rows for Favourites, Recently watched and up to 4 categories really watched. Empty rows are not drawn.
->   - **Category:** a grid of channel cards: logo (else the name), name up to 2 lines, quality badge, favourite mark; with a plausible guide one "now" line and `MonoProgressBar`. No "no programme" text. Separator entries are section headings: never focused, played, counted or reached by CH+/-.
->   - **Names:** cleaned when shown, never in storage; a user rename is shown exactly as typed.
->   - **Timetable:** its own view behind `TV guide`: one focus outline, the now-marker in the ruler and behind the cells, right-to-left time in Arabic with isolated time ranges, channels without a guide in one compact row at the end. Back returns to the same channel.
->   - **Focus:** cards, the category list and timetable cells use the 2 dp accent outline only, never `focusFill`. Buttons, tabs and side-panel rows follow §3.
->   - **Keys:** OK plays. Hold OK or Menu opens a short `MonoSidePanel`: Watch, favourite, Record, Add to Multiview, More options. CH+/- pages. Back: content → category list → tabs.
->   - **In-Player Overlays:** unchanged (the paragraph of today stays).
+The page, the pills, the cards, the picker and the focus rules are in `prime-ux-spec.md` since 2026-12-22. Still to add there:
+
+> - **Home (stage 4):** the first pill; rows for Favourites, Recently watched and up to 4 categories really watched. Empty rows are not drawn. The first visit after an app start shows Home.
+> - **Names (stage 8):** cleaned when shown, never in storage; a user rename is shown exactly as typed.
+> - **Keys (stage 5):** hold OK or Menu opens a short `MonoSidePanel`: Watch, favourite, Record, Add to Multiview, More options.
+> - **Timetable (stage 6):** its own view behind `TV guide`, under the same pill row: one focus outline, the now-marker in the ruler and behind the cells, right-to-left time in Arabic with isolated time ranges, channels without a guide in one compact row at the end. Back returns to the same channel.
 
 §3's "Not migrated yet" note then no longer names the Live menus.
 
@@ -574,16 +554,24 @@ One round for all pages, not one per stage. Moved here from stage 3; numbers, me
 
 **Where it differs from the plan**
 
-- **No Home yet**: it is stage 4, so the list has no `Home` entry, and the first opening after an app start shows All channels (or the first list there is). "Remember last category" is off by default on the TV already; a backup only carries it when the user had set it.
+- **No Home yet**: it is stage 4, so there is no `Home` pill, and the first opening after an app start shows All channels (or the first list there is). "Remember last category" is off by default on the TV already; a backup only carries it when the user had set it.
 - **Search** still filters the chosen list, in the old dialog. The new search is stage 4.
 - **Up to 2,000 rows in memory** instead of 400. When rows above are dropped, their headings and hidden channels are unknown again and every card below changes its column. A list entered up to about 1,400 rows down is therefore read from its top.
 - **The focus fault** was what section 8 suspected: rows dropped from memory. They are read again first and focus waits for them (`enterGrid`).
-- **Up from `TV guide`** over the cards goes to `Watch live`.
-- **Resting on another entry chooses it**, so it also ends the visit to an open locked category.
 - **`TV guide`** opens the old grid with its own category list; Back closes it to the card of the same channel.
 - `LivePreviewPolicy` holds the texts' rules; the checks for the player, downloads and recordings are in the view model. Multiview is not checked separately.
 
-**For the measuring round:** the log lines are the same, but a `row` is now a card's place, so one press down adds 4; a category is chosen by resting on it, so `live_category` can come before OK; Down from the tabs lands on `Watch live`. The script needs these steps changed.
+**For the measuring round:** the log lines are the same, but a `row` is now a card's place, so one press down adds 6; a category is chosen with OK in the picker only; Down from the tabs lands on the category pill. The script needs these steps changed.
+
+### Stage 3, second round (owner, 2026-12-22; the TV test is open)
+
+After the first TV test the owner changed the page: section 2 and the table in section 4 are the new state.
+
+- The list at the start side and the hero's buttons are gone; `LivePillRow` and the shared `MonoVodCategoryPicker` took their place. The picker's new behaviour (opens in the middle, arrows, names never cut) holds for Movies and Series too.
+- **Cards are 96 dp tall, not 84:** a 32 dp logo and two lines at the smallest text size do not fit in less.
+- **All channels** still shows a heading that has a category's name: there it tells the parts of a long list apart.
+- `LivePageEffects` opens a picked category only once the panel is closed, so the panel's window cannot take focus back from the cards.
+- The full-screen failure message has its new look (spec, player section). Its reasons, buttons and keys did not change.
 
 ### Measured on the Fire TV (2026-12-22)
 
@@ -630,7 +618,7 @@ The alternative without a migration is a list of playlist ids in the app setting
 
 ### Where the task and the current rules differ
 
-1. Spec §3 gives compact list rows a solid light fill in focus; outline only for cards, the category list and timetable cells (decision 1).
+1. Spec §3 gives compact list rows a solid light fill in focus; outline only for cards and timetable cells (decision 1).
 2. The current list has **Catch-up**; it is kept (decision 2).
 3. `AGENTS.md` says one TV install at the end of a task; your stages need one per stage. I follow your prompt.
 4. `AGENTS.md` wants new screen logic in a shared place, and mobile is out of scope: rules go to core, page state stays in `tv/`.
@@ -639,7 +627,7 @@ The alternative without a migration is a list of playlist ids in the app setting
 
 | # | Decision |
 | :-: | :-- |
-| 1 | Outline only for cards, the category list and timetable cells. Buttons, tabs and side-panel rows stay solid |
+| 1 | Outline only for cards and timetable cells. Buttons, pills, tabs and side-panel rows stay solid |
 | 2 | Catch-up stays, after All channels, only when a playlist has an archive |
 | 3 | Migration 63 → 64 (`sources.useProviderGuide`, default 1), in stage 7 only |
 | 4 | Switch off = only that playlist's own guide is hidden |
@@ -647,7 +635,7 @@ The alternative without a migration is a list of playlist ids in the app setting
 | 6 | Timetable: one shared row at the end for channels without a guide, loaded lazily |
 | 7 | Live opens on Home after an app start; "Remember last category" off by default (section 4) |
 | 8 | No "Recently added" |
-| 9 | Headings: half-or-more rule, minimum of 8 entries, refresh after every change named in 3.1. If Customize does not list heading entries, stop and report |
+| 9 | Headings: half-or-more rule, minimum of 8 entries (below it only a strong frame, 3.1), refresh after every change named in 3.1. If Customize does not list heading entries, stop and report |
 | 10 | Before stage 3: performance baseline of the current page, with a short list of steps for the owner |
 | 11 | Real quality (3.6): the badge and Sources show the best quality this TV can really play, not what the stream offers beyond that |
 | 12 | Real quality: stored after 10 seconds, a smaller size only after 30 |
@@ -656,6 +644,9 @@ The alternative without a migration is a list of playlist ids in the app setting
 | 15 | The one local comparison build (of the measuring round, decision 17) may use `-Powntv.devTools=true`; it stays on the owner's TV and is never published |
 | 16 | A Live preview that cannot play says why in one short line, never with a URL or playlist name; focusing the channel again tries again (stage 3) |
 | 17 | No performance measurements until all page rewrites are finished; then one round for everything, the comparison with a build that is not debuggable included. Until then the pages only keep their `OwnTVPerf` lines working |
+| 18 | Live has one row of pills and the shared category picker instead of a list at the start side; the hero has no buttons |
+| 19 | Only OK opens a category; moving never opens or loads one |
+| 20 | Home is the first pill (stage 4); the timetable uses the same pill row (stage 6) |
 
 ## 10. Baseline (before stage 3)
 
