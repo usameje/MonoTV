@@ -59,7 +59,9 @@ private const val MAX_GRID_ROWS = 5
 private const val MAX_GRID_COLS = 12
 private const val ACTION_COUNT = 4
 private val KEY_HEIGHT = 34.dp
-private val KEY_HORIZONTAL_GAP = 3.dp
+
+/** Between the keys, across and down. */
+private val KEY_GAP = 4.dp
 private val ACTION_ICON_SIZE = 15.dp
 private val GLOBE_ICON_SIZE = 17.dp
 private val GLOBE_ICON_STROKE = 2.0.dp
@@ -131,7 +133,7 @@ internal fun SearchOnScreenKeyboard(
         .focusGroup()
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Column(containerMod, verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs)) {
+        Column(containerMod, verticalArrangement = Arrangement.spacedBy(KEY_GAP)) {
             KeyboardCharacterGrid(rows, keyFocus, onKey)
             KeyboardActionRow(layout, actions, { index -> keyFocus(KeyPlace(rows.size, index)) }, onKey, onOpenLayoutPicker)
         }
@@ -144,12 +146,11 @@ private fun KeyboardCharacterGrid(
     keyFocus: (KeyPlace) -> Modifier,
     onKey: (SearchKey) -> Unit,
 ) {
-    val spacing = MonoThemeTokens.spacing
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(KEY_GAP)) {
         rows.forEachIndexed { rowIndex, chars ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(KEY_HORIZONTAL_GAP),
+                horizontalArrangement = Arrangement.spacedBy(KEY_GAP),
             ) {
                 chars.forEachIndexed { colIndex, char ->
                     MonoKeyCap(
@@ -200,8 +201,8 @@ private fun KeyboardActionRow(
     onOpenLayoutPicker: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(KEY_HORIZONTAL_GAP),
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(KEY_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         actions.forEachIndexed { index, action ->
@@ -237,7 +238,7 @@ private fun MonoKeyCap(
     Box(
         modifier
             .height(KEY_HEIGHT)
-            .background(if (focused) colors.focusFill else colors.surface, MonoThemeTokens.shapes.medium)
+            .background(if (focused) colors.focusFill else colors.buttonFill, MonoThemeTokens.shapes.medium)
             .clickable(interaction, null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -273,7 +274,7 @@ private fun MonoActionKey(
     Box(
         modifier
             .height(KEY_HEIGHT)
-            .background(if (focused) colors.focusFill else colors.surfaceVariant, MonoThemeTokens.shapes.medium)
+            .background(if (focused) colors.focusFill else colors.buttonFill, MonoThemeTokens.shapes.medium)
             .then(if (switchCd != null) Modifier.semantics { contentDescription = switchCd } else Modifier)
             .clickable(interaction, null, onClick = onClick)
             .padding(horizontal = spacing.xs),

@@ -98,6 +98,15 @@ class MonoThemeTokensTest {
                 restingRatio >= 7.0,
             )
 
+            // A key of our keyboard at rest: it stands out from the window and from the page, and its letter reads on it.
+            for (under in listOf(p.surface, p.background)) {
+                val key = compositeOver(p.buttonFill, under)
+                val edge = contrastRatio(key, under)
+                assertTrue("$label: key on its window contrast %.2f < 1.5".format(edge), edge >= 1.5)
+                val letter = contrastRatio(p.onBackground, key)
+                assertTrue("$label: letter on a key contrast %.2f < 7.0".format(letter), letter >= 7.0)
+            }
+
             // Score rings keep their band colour on the focus fill: every shade clears 4.5:1 on it.
             val onFocusBands = p.ratingScaleOnFocus.let { listOf(it.poor, it.fair, it.average, it.good, it.excellent) }
             onFocusBands.forEachIndexed { i, band ->
