@@ -409,7 +409,7 @@ Each stage builds, installs and leaves a usable app. Per stage: the related unit
 | :-: | :-- | :-- | :-- |
 | 1 | **PlaybackGate**, lock holes 4–7, reset on profile switch | gate rules, unknown items, profile changed midway, one refusal event, nothing changed after a refusal, source scan, reset list | lock a category, try every way to play from the table in section 5; switch profiles with Multiview chosen and a Details page open |
 | 2 | **Rules in core**: headings, names, category labels, plausible guide, hours + minutes, age tiers. Used by the *current* page at once | every example in section 3 and more, 20,000 names | names, badges, category names, no `1182 min left`, CH+/- skips headings, renames as typed |
-| 3 | **New page**: hero, list, card grid, headings, all states, focus memory, gaps 8 and 9. `TV guide` opens the current grid for now; the current menu still works | grid steps with headings and short rows, focus memory, preview policy, label and count logic, query count | walk a big category, player and back, tabs and back, PIN, Arabic and English, no playlist guide |
+| 3 | **New page** (read "Stage 3: carried over from the baseline" below first): hero, list, card grid, headings, all states, focus memory, gaps 8 and 9. `TV guide` opens the current grid for now; the current menu still works | grid steps with headings and short rows, focus memory, preview policy, label and count logic, query count | walk a big category, player and back, tabs and back, PIN, Arabic and English, no playlist guide |
 | 4 | **Home and search** | row building, watched categories, locked and empty rows, search with renames | Home rows, `See all` and back, search both kinds |
 | 5 | **Panels**: channel and category, gaps 1–4 and 11, Multiview toast | which actions show when, reorder steps, tile limit | hold OK everywhere, reorder, move, restore, external player |
 | 6 | **Timetable and day sheet**, gaps 5–7 and 10, cancel recording, age badges | cell placement in both directions, cursor steps (existing tests), day range, recording action by state, player choice | timetable in Arabic, now-marker, old catch-up, match and review, cancel a recording |
@@ -419,6 +419,27 @@ Each stage builds, installs and leaves a usable app. Per stage: the related unit
 New texts are written in English and all 27 translated languages. Several strings of the new UI from earlier tasks exist in English and Arabic only; that is not fixed here.
 
 ROADMAP note in stage 8: an "On now" row under the live player, as Prime has, for the player rewrite.
+
+### Stage 3: carried over from the baseline (owner, 2026-12-22)
+
+Numbers, method and script are in section 10.
+
+**Before building the new page**
+
+1. **The first opening of Live freezes for about 2.8 seconds.** Find the cause first, and do not carry it over. It came in all three runs right after an app start; an opening of Live that had been open before still had a frame of about 1.1 seconds.
+2. **Compare once with a build that is not debuggable**, to see how much of the slowness is only the debug build.
+   - It must update MonoTV Debug in place and keep the owner's data: the same package id (`dev.usameje.monotv.debug`), the same debug signing, a version code that is not lower, installed with `install -r`. Never uninstall, never clear data.
+   - **If it could wipe the data, do not install it and tell the owner.** If the TV refuses the update, stop there; do not work around it.
+   - It is a local measuring build, never published. For the app's own times it would need `-Powntv.devTools=true`, which must never go into a release build: ask the owner before using the switch on it. Frame times come without it.
+
+**In the new page**
+
+3. **Focus fault:** choosing the same category again far down the list must put focus on its first channel. Today the list scrolls to the top, but focus probably stays in the category list, because the first rows are no longer loaded when focus asks for them. Reproduce it first (All channels, scroll far down, Back, OK), then fix it, with a unit test: the first rows are not loaded, they load, focus is on the first channel.
+
+**After stage 3**
+
+4. **Holding a key** gives about 19 frames a second in the grid today, in the debug build. Compare the new page with the same script, `tools/timing/live_timing.py`, and the same kind of build. The script knows the log lines of today's page (`live_focus_step`, `live_category`, `live_preview`), so the new page has to write them too, or the script changes with it.
+5. **Measure a really large category too** (thousands of channels). The baseline covers only 26 and 13; All channels was only scrolled, not timed from the choice to the first rows.
 
 ### New text for the spec's "Live TV" section (stage 8)
 
@@ -566,4 +587,4 @@ The alternative without a migration is a list of playlist ids in the app setting
 - The first of the three runs of step 1 was the first opening in a process that was already some minutes old. An opening of Live that had been open before: p99 1.1 s, preview playing after 0.97 s (one run).
 - There is no such run of `6cc8016`, so these numbers do not say how much faster the page became.
 - Step 6 drew 20 frames without a slow one in its second run and 29 in the others; the cause is not known.
-- **Likely fault, not fixed:** in All channels, far down the list, choosing the same category again scrolls to the top, but focus stays in the category list. Probably the first rows were dropped from memory and are not back when focus asks for them. Seen once, from the log.
+- **Likely fault, to be fixed in stage 3** (section 8)**:** in All channels, far down the list, choosing the same category again scrolls to the top, but focus stays in the category list. Probably the first rows were dropped from memory and are not back when focus asks for them. Seen once, from the log.
