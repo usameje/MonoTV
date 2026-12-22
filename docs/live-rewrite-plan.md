@@ -498,6 +498,17 @@ Numbers, method and script are in section 10.
    - It must update MonoTV Debug in place and keep the owner's data: the same package id (`dev.usameje.monotv.debug`), the same debug signing, a version code that is not lower, installed with `install -r`. Never uninstall, never clear data.
    - **If it could wipe the data, do not install it and tell the owner.** If the TV refuses the update, stop there; do not work around it.
    - It is a local measuring build, never published. For the app's own times it would need `-Powntv.devTools=true`, which must never go into a release build: ask the owner before using the switch on it. Frame times come without it.
+   - **Movies and Series belong in this comparison too** (owner, 2026-12-22). After their speed fixes many frames are still slow, and it is not known how much of that is only the debug build. Compare these, medians of three runs of the debug build at `2527811` (`docs/vod-performance.md`):
+
+     | Step | Number | Movies | Series |
+     | :-- | :-- | --: | --: |
+     | First opening | slow frames | 96% | 96% |
+     | | p99 | 1,900 ms | 2,000 ms |
+     | Hub, hold Down then Up | slow frames | 93% | 92% |
+     | | p50 / p99 | 150 / 600 ms | 200 / 650 ms |
+     | | frames in about 22 s | 134 | 117 |
+
+     `tools/timing/vod_timing.py` confirms every step by the app's own log lines, which a build without the switch does not write. So either the owner allows the switch for this one local build, or the script needs a mode that only sends the keys of these two steps and reads the frame times.
 
 **In the new page**
 

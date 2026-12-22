@@ -40,7 +40,22 @@ Median of the runs (worst run).
 
 **Not better:** the share of slow frames (still 60-98% in nearly every step), moving along one row of the hub, holding a key in the Series grid, Back from Details in the grid, and opening All. The first opening is shorter, but still freezes for up to about 2 seconds.
 
-"Open one category" went from 308 to 513 ms in Movies (Series 258 to 259 ms). At least part of that is the measuring: the line is now written after the first pictures are decoded, so the cards were on screen before it. The read itself took 211 ms.
+## Two numbers that look slower
+
+**Opening one category in Movies, 308 to 513 ms: not a slowdown.** The line does not mean the same in both builds. Before, the category opened where the last list had been left (place 498 to 610). The line came as soon as the list had its length, while that place was still empty. Now it opens at its first title, and the line comes after the first posters. What the user sees got faster:
+
+| Movies, from the choice (three runs) | Before | After |
+| :-- | --: | --: |
+| First poster starts to decode | 1,524 / 1,542 / 1,753 ms | 317 / 269 / 292 ms |
+| Eight posters ready | 1,824 / 1,964 / 2,192 ms | 487 / 422 / 493 ms |
+
+Posters already in memory write no line. In Series, whose category has only 27 titles, both numbers are about the same as before.
+
+**Open point: key to focus along a Series hub row, 109 to 169 ms.** The logs cannot tell whether this is real.
+
+- *Against a real slowdown:* the runs overlap (before 82 and 135 ms, after 116, 169 and 170), with only two runs before. Movies uses the same code and went the other way (151 to 119 ms). Cards redrawn per step (3), p50, p99 and the slowest step (323 before, 355 ms after) are nearly the same.
+- *Why the median is weak here:* in every run, before and after, the time climbs from about 60 to about 300 ms over four or five presses and then drops back, although the presses are an even 0.67 s apart. The median mostly depends on where in that climb the 15 presses fall.
+- *To find out:* what makes the time climb. That is in both builds, so it is worth more than the difference. Next time: more presses, and the focus time taken without the two frames after it.
 
 ## "All" is slow because of the rating sort (for the filter and sort rewrite)
 
