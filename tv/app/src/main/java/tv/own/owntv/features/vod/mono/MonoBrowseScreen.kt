@@ -1,7 +1,6 @@
 package tv.own.owntv.features.vod.mono
 
 import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -9,6 +8,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -131,7 +131,7 @@ internal fun <T : Any> MonoBrowseScreen(
         cards = monoCardTraits(model),
         onEntryHook = onEntryHook,
     )
-    val gridState = rememberBrowseGridState(model, selectedKey)
+    val gridState = rememberBrowseGridState(model, selectedKey, (level as? MonoBrowseLevel.Grid)?.visit)
 
     RestoreHeroFocus(context, restoreFocus, onRestored)
     BrowseEffects(context, level, gridState)
@@ -173,14 +173,15 @@ private fun <T : Any> monoCardTraits(model: MonoVodModel<T>): MonoCardTraits<T> 
 }
 
 @Composable
-private fun rememberBrowseGridState(model: MonoVodModel<*>, selectedKey: LiveKey): LazyGridState {
+private fun rememberBrowseGridState(model: MonoVodModel<*>, selectedKey: LiveKey, visit: Int?): LazyGridState {
     val settings = koinInject<MonoBrowseSettings>()
     val remembersMovies by settings.rememberLastMovies.collectAsStateWithLifecycle()
     val remembersSeries by settings.rememberLastSeries.collectAsStateWithLifecycle()
     // Back from Details the grid starts at the card left: started at the top, it would read the first titles
     // and drop the ones around that card from memory.
-    val start = remember { (model.nav.restore.value as? MonoVodRestore.Grid)?.index ?: 0 }
-    val shared = rememberLazyGridState(initialFirstVisibleItemIndex = start)
+    val start = remember(visit) { (model.nav.restore.value as? MonoVodRestore.Grid)?.index ?: 0 }
+    // One for each visit, so that a newly chosen category never opens at the last one's place.
+    val shared = rememberSaveable(visit, saver = LazyGridState.Saver) { LazyGridState(firstVisibleItemIndex = start) }
     val perCategory = remember { mutableStateMapOf<LiveKey, LazyGridState>() }
     val remembers = if (model.series) remembersSeries else remembersMovies
     return if (remembers) perCategory.getOrPut(selectedKey) { LazyGridState(firstVisibleItemIndex = if (perCategory.isEmpty()) start else 0) } else shared

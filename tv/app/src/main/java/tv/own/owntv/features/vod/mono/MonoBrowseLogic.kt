@@ -129,19 +129,22 @@ internal class MonoBrowseNav {
     private val _restore = MutableStateFlow<MonoVodRestore?>(null)
     val restore: StateFlow<MonoVodRestore?> = _restore.asStateFlow()
 
+    private var visits = 0
+
     fun setRestore(target: MonoVodRestore?) {
         _restore.value = target
     }
 
     fun open(key: LiveKey, rowKey: String, cardKey: Any) {
         _restore.value = MonoVodRestore.Hub(rowKey, cardKey)
-        _level.value = MonoBrowseLevel.Grid(key, rowKey, cardKey)
+        _level.value = MonoBrowseLevel.Grid(key, rowKey, cardKey, ++visits)
     }
 
     /** Another category picked inside the grid. */
     fun moveTo(key: LiveKey) {
         _restore.value = null
-        _level.update { if (it is MonoBrowseLevel.Grid) it.copy(key = key) else it }
+        val visit = ++visits
+        _level.update { if (it is MonoBrowseLevel.Grid) it.copy(key = key, visit = visit) else it }
     }
 
     fun close() {

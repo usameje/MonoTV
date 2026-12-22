@@ -99,6 +99,25 @@ class MonoBrowseLogicTest {
     }
 
     @Test
+    fun `every choice of a category is a new visit, Details and Back are not`() {
+        val nav = MonoBrowseNav()
+        nav.open(LiveKey.All, HUB_ROW_CATEGORIES, "all")
+        val all = nav.grid().visit
+        // Details far down the list and back: the same visit, so the grid keeps its place.
+        nav.setRestore(MonoVodRestore.Grid(5403, 403))
+        nav.setRestore(null)
+        assertEquals(all, nav.grid().visit)
+        // Another category from the picker, then the same one again from the hub: each starts at its top.
+        nav.moveTo(LiveKey.Folder(7))
+        val folder = nav.grid().visit
+        assertTrue(folder != all)
+        assertNull(nav.restore.value)
+        nav.close()
+        nav.open(LiveKey.Folder(7), HUB_ROW_CATEGORIES, "folder")
+        assertTrue(nav.grid().visit !in listOf(all, folder))
+    }
+
+    @Test
     fun `back far down the grid finds the title by its place in the whole list`() {
         // 69,000 titles, 300 of them in memory from number 200 on: id 5403 sits at 403.
         val loaded = (5200L..5499L).toList()

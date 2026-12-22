@@ -51,6 +51,8 @@ internal sealed interface MonoBrowseLevel {
         val key: LiveKey,
         val returnRowKey: String? = null,
         val returnCardKey: Any? = null,
+        /** Counts every choice of a category: each starts at its first title. Details and Back stay in one visit. */
+        val visit: Int = 0,
     ) : MonoBrowseLevel
 }
 
