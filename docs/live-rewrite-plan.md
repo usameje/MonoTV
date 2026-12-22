@@ -412,6 +412,15 @@ ROADMAP note in stage 8: an "On now" row under the live player, as Prime has, fo
 
 ## 9. Core and DB changes, risks, questions
 
+### Done so far, and where it differs from the plan
+
+- **Stage 1 and 2 are built**; the owner's TV test is open.
+- *To confirm in stage 2:* Settings → Customize lists every entry of a category, headings too, and saving a name there (even the same one) makes the entry a channel again. Read in the code, to be seen on the TV.
+- Entries without a category are never headings: Customize cannot list them, so there would be no way back.
+- The current page shows a heading as a title line in the guide list. The old interface (switch "New interface" off) still shows them as channels; its CH+/- skips them.
+- A profile switch also stops what plays when the profile changes without the profile picker.
+- `LiveCategoryMemory`'s default is a setting shared with mobile: stage 3 changes it for TV only, so mobile stays as it is.
+
 ### Core changes
 
 - New: `PlaybackGate`, `ChannelHeadings`, `ChannelDisplayName`, `CategoryLabels`, `GuidePlausibility`, `GuideSourceFilter`.

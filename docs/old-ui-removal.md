@@ -117,10 +117,10 @@ Playing a film, an episode or a channel, Continue watching, launcher links and t
 | 1 | Live preview | **fixed** on `feature/details-rewrite` |
 | 2 | Sports channel lists | **fixed** on `feature/details-rewrite` |
 | 3 | Live category menu | **fixed** on `feature/details-rewrite` |
-| 4 | Series page state after a refused play | open, new branch |
-| 5 | Player state after a refused play | open, new branch |
-| 6 | Library lists and Details pages | open, new branch |
-| 7 | Catch-up jump and Multiview | open, new branch |
+| 4 | Series page state after a refused play | **fixed** on `feature/live-rewrite` |
+| 5 | Player state after a refused play | **fixed** on `feature/live-rewrite` |
+| 6 | Library lists and Details pages | **fixed** on `feature/live-rewrite` |
+| 7 | Catch-up jump and Multiview | **fixed** on `feature/live-rewrite` |
 
 **One shared check, `PlaybackGate` in `core/`:** asked by every play, preview, tile and Details entry before any state changes; a refusal shows one `MonoToast`. It replaces about 15 copies of the same condition.
 
