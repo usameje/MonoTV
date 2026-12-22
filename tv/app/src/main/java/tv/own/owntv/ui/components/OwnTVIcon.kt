@@ -56,6 +56,8 @@ enum class OwnTVIcon {
     MIC,
     // The Search keyboard's Delete and Clear keys (the arrow BACK and the Stage CLOSE stay as they were).
     BACKSPACE, CLEAR,
+    // The keyboard layout picker's title.
+    KEYBOARD,
     // Filter & sort: a funnel. SORT stays for plain ordering.
     FILTER,
     // The sort menu's own marks: A to Z, and the order the playlist came in (numbered rows).
@@ -79,6 +81,8 @@ internal val TvGlyphPaths: Map<OwnTVIcon, String> = mapOf(
     // Circle r9, the equator, and a meridian ellipse 6.4 units wide, all inside the same r9.
     // A tag pointing left (rounded tip, 2-unit corners on the right) with a small cross inside.
     OwnTVIcon.BACKSPACE to "M9 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9L3.6 12.7Q3 12 3.6 11.3ZM12.5 10l4 4M16.5 10l-4 4",
+    // A box 20 by 14 with 2-unit corners, two staggered rows of keys and the space bar.
+    OwnTVIcon.KEYBOARD to "M4 5H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 12h.01M12 12h.01M16 12h.01M8 15.2h8",
     // A cross 14 units across (3 to 21 for round marks, 5 to 19 for a diagonal one to look as big).
     OwnTVIcon.CLEAR to "M5 5l14 14M19 5L5 19",
     // The category list: three bullets and three lines, 3 to 21 across.

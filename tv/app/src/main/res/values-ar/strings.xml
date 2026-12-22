@@ -30,8 +30,6 @@
     <!-- Search -->
     <string name="search_keyboard_space">مسافة</string>
     <string name="search_keyboard_delete">حذف</string>
-    <string name="search_keyboard_arabic">عربي</string>
-    <string name="search_keyboard_english">EN</string>
     <string name="search_filter_all">الكل</string>
     <string name="search_filter_with_count">%1$s · %2$s</string>
     <string name="search_programmes_on_now">البرامج المعروضة الآن</string>

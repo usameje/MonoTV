@@ -2,6 +2,7 @@ package tv.own.owntv.ui.components.mono
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,12 +15,15 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
@@ -58,6 +62,22 @@ internal fun MonoPanelList(
             )
         }
         MoreArrow(OwnTVIcon.CHEVRON_DOWN) { more.below }
+    }
+}
+
+/** Opens a [MonoPanelList] with the row at [selectedIndex] in the middle, then gives [focus] the focus. */
+@Composable
+internal fun OpenAtSelection(listState: LazyListState, selectedIndex: Int, focus: FocusRequester) {
+    LaunchedEffect(Unit) {
+        if (selectedIndex > 0) runCatching { listState.scrollToItem(selectedIndex) }
+        withFrameNanos { }
+        val shown = listState.layoutInfo
+        shown.visibleItemsInfo.firstOrNull { it.index == selectedIndex }?.let { row ->
+            val room = shown.viewportEndOffset - shown.viewportStartOffset
+            // The list itself stops at its two ends, so there is no empty room near them.
+            listState.scrollBy(toCentre((row.offset - shown.viewportStartOffset).toFloat(), row.size.toFloat(), room.toFloat()))
+        }
+        runCatching { focus.requestFocus() }
     }
 }
 

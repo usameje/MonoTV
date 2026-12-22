@@ -30,8 +30,6 @@
     <!-- Search -->
     <string name="search_keyboard_space">Space</string>
     <string name="search_keyboard_delete">Delete</string>
-    <string name="search_keyboard_arabic">عربي</string>
-    <string name="search_keyboard_english">EN</string>
     <string name="search_filter_all">All</string>
     <string name="search_filter_with_count">%1$s · %2$s</string>
     <string name="search_programmes_on_now">Programmes on now</string>

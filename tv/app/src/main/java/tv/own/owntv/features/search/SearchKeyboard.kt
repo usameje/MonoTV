@@ -16,15 +16,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -32,6 +30,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -43,10 +42,11 @@ import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
-import tv.own.owntv.ui.components.mono.MonoMenuHeader
-import tv.own.owntv.ui.components.mono.MonoMenuItem
 import tv.own.owntv.ui.components.mono.MonoMenuPanel
+import tv.own.owntv.ui.components.mono.MonoPanelList
+import tv.own.owntv.ui.components.mono.OpenAtSelection
 import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.shared.components.MonoSidePanelRow
 import tv.own.owntv.ui.shared.search.SearchKey
 import tv.own.owntv.ui.shared.search.SearchKeyAction
 import tv.own.owntv.ui.shared.search.SearchKeyboardLayout
@@ -67,7 +67,9 @@ private val GLOBE_ICON_SIZE = 17.dp
 private val GLOBE_ICON_STROKE = 2.0.dp
 private val LANGUAGE_ITEM_GAP = 5.dp
 private val PICKER_WIDTH = 340.dp
-private val PICKER_MAX_HEIGHT = 420.dp
+/** Room for the title and seven whole rows. */
+private val PICKER_MAX_HEIGHT = 468.dp
+private const val PICKER_ICON_EM = 1.3f
 
 private class KeyboardFocusMatrix(
     val chars: List<List<FocusRequester>>,
@@ -330,13 +332,6 @@ private fun actionContent(action: SearchKeyAction): Pair<OwnTVIcon?, String>? = 
     SearchKeyAction.SWITCH_LANGUAGE -> null
 }
 
-@Composable
-private fun layoutBadgeLabel(layout: SearchKeyboardLayout): String = when (layout) {
-    SearchKeyboardLayout.ARABIC -> stringResource(R.string.search_keyboard_arabic)
-    SearchKeyboardLayout.ENGLISH -> stringResource(R.string.search_keyboard_english)
-    else -> layout.badge
-}
-
 /** Near-opaque popup allowing direct selection of any shipped keyboard layout. */
 @Composable
 internal fun SearchKeyboardLayoutPickerPopup(
@@ -345,10 +340,8 @@ internal fun SearchKeyboardLayoutPickerPopup(
     onDismiss: () -> Unit,
 ) {
     val activeFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) {
-        withFrameNanos { }
-        runCatching { activeFocus.requestFocus() }
-    }
+    val layouts = SearchKeyboardLayout.entries
+    val listState = rememberLazyListState(current.ordinal)
     OwnTVPopup(
         onDismissRequest = onDismiss,
         dismissOnBackPress = true,
@@ -363,20 +356,45 @@ internal fun SearchKeyboardLayoutPickerPopup(
                 .focusGroup(),
             contentAlignment = Alignment.Center,
         ) {
-            MonoMenuPanel(Modifier.width(PICKER_WIDTH).heightIn(max = PICKER_MAX_HEIGHT)) {
-                MonoMenuHeader(title = stringResource(R.string.search_keyboard_layout_title))
-                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-                    SearchKeyboardLayout.entries.forEach { item ->
-                        MonoMenuItem(
+            MonoMenuPanel(Modifier.padding(vertical = MonoThemeTokens.spacing.tvSafeVertical).width(PICKER_WIDTH).heightIn(max = PICKER_MAX_HEIGHT)) {
+                LayoutPickerTitle()
+                OpenAtSelection(listState, current.ordinal, activeFocus)
+                MonoPanelList(listState, Modifier.fillMaxWidth().weight(1f, fill = false), rowCount = layouts.size) {
+                    items(layouts, key = { it.name }) { item ->
+                        MonoSidePanelRow(
                             text = item.endonym,
-                            value = layoutBadgeLabel(item),
                             checked = item == current,
                             onClick = { onSelect(item) },
                             modifier = if (item == current) Modifier.focusRequester(activeFocus) else Modifier,
+                            // Not the row's value: the code sits on the name's own centre line.
+                            trailing = { tint -> MonoText(item.codes, style = MonoThemeTokens.typography.meta.control(), color = tint, maxLines = 1) },
                         )
                     }
                 }
             }
         }
+    }
+}
+
+/** The title with a keyboard before it, a little taller than its letters at every text size. */
+@Composable
+private fun LayoutPickerTitle() {
+    val spacing = MonoThemeTokens.spacing
+    val style = MonoThemeTokens.typography.heading.control()
+    val color = MonoThemeTokens.colors.onBackground
+    val iconSize = with(LocalDensity.current) { (style.fontSize * PICKER_ICON_EM).toDp() }
+    Row(
+        Modifier.padding(start = spacing.sm, end = spacing.sm, top = spacing.xs, bottom = spacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OwnTVIcon(OwnTVIcon.KEYBOARD, color, Modifier.size(iconSize))
+        MonoText(
+            text = stringResource(R.string.search_keyboard_layout_title),
+            style = style,
+            color = color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

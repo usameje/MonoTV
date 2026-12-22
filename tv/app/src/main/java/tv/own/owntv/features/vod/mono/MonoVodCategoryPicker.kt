@@ -3,7 +3,6 @@ package tv.own.owntv.features.vod.mono
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -45,10 +44,10 @@ import tv.own.owntv.ui.components.mono.MonoPanelList
 import tv.own.owntv.ui.components.mono.MonoSearchEntry
 import tv.own.owntv.ui.components.mono.MonoSidePanelHost
 import tv.own.owntv.ui.components.mono.MonoSidePanelItem
+import tv.own.owntv.ui.components.mono.OpenAtSelection
 import tv.own.owntv.ui.components.mono.SearchEntry
 import tv.own.owntv.ui.components.mono.SearchEntryWidth
 import tv.own.owntv.ui.components.mono.keyHint
-import tv.own.owntv.ui.components.mono.toCentre
 import tv.own.owntv.ui.shared.components.MonoPanelEdge
 import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.components.MonoSidePanelDivider
@@ -214,21 +213,6 @@ private fun PickerList(
                 modifier = rowModifier.keyHint(categoryHint(hasMenu(item))).then(if (idx == selectedIndex) Modifier.focusRequester(selectedFocus) else Modifier),
             )
         }
-    }
-}
-
-@Composable
-private fun OpenAtSelection(listState: LazyListState, selectedIndex: Int, focus: FocusRequester) {
-    LaunchedEffect(Unit) {
-        if (selectedIndex > 0) runCatching { listState.scrollToItem(selectedIndex) }
-        withFrameNanos { }
-        val shown = listState.layoutInfo
-        shown.visibleItemsInfo.firstOrNull { it.index == selectedIndex }?.let { row ->
-            val room = shown.viewportEndOffset - shown.viewportStartOffset
-            // The list itself stops at its two ends, so there is no empty room near them.
-            listState.scrollBy(toCentre((row.offset - shown.viewportStartOffset).toFloat(), row.size.toFloat(), room.toFloat()))
-        }
-        runCatching { focus.requestFocus() }
     }
 }
 
