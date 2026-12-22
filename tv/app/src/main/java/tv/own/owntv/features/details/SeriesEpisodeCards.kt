@@ -2,9 +2,7 @@ package tv.own.owntv.features.details
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import tv.own.owntv.R
@@ -31,11 +28,12 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.FocusableCard
 import tv.own.owntv.ui.format.rememberAirDateFormatter
-import tv.own.owntv.ui.shared.details.formatSeasonEpisodeBadge
 import tv.own.owntv.ui.shared.format.westernDigits
-import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-import tv.own.owntv.ui.shared.components.PictureProgressBar
+import tv.own.owntv.ui.components.mono.EpisodeCodeBadge
+import tv.own.owntv.ui.components.mono.WatchedLook
+import tv.own.owntv.ui.components.mono.WatchedMarks
+import tv.own.owntv.ui.components.mono.watchedLook
 
 internal const val EPISODE_STILL_STRIP_SIZE = "w780"
 internal const val EPISODE_STILL_LIST_SIZE = "w300"
@@ -109,8 +107,8 @@ internal fun EpisodeStripCard(
         modifier = modifier,
         onLongClick = onLongClick,
         caption = {},
-    ) {
-        EpisodeStillArtwork(seasonNumber, episodeNumber, listOfNotNull(stillUrl, fallbackUrl).filter { it.isNotBlank() }, watched, progress)
+    ) { focused ->
+        EpisodeStillArtwork(seasonNumber, episodeNumber, listOfNotNull(stillUrl, fallbackUrl).filter { it.isNotBlank() }, watchedLook(watched, progress, focused))
     }
 }
 
@@ -119,8 +117,7 @@ private fun EpisodeStillArtwork(
     seasonNumber: Int,
     episodeNumber: Int,
     pictures: List<String>,
-    watched: Boolean,
-    progress: Float?,
+    look: WatchedLook,
 ) {
     val colors = MonoThemeTokens.colors
     val shapes = MonoThemeTokens.shapes
@@ -138,42 +135,7 @@ private fun EpisodeStillArtwork(
         } else {
             OwnTVIcon(OwnTVIcon.SERIES, colors.onSurfaceMuted, Modifier.size(32.dp).align(Alignment.Center))
         }
-        EpisodeStillOverlays(seasonNumber, episodeNumber, watched, progress)
-    }
-}
-
-@Composable
-private fun BoxScope.EpisodeStillOverlays(
-    seasonNumber: Int,
-    episodeNumber: Int,
-    watched: Boolean,
-    progress: Float?,
-) {
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-    val shapes = MonoThemeTokens.shapes
-    Box(
-        Modifier.align(Alignment.TopStart).padding(spacing.xs)
-            .background(colors.scrim, shapes.small)
-            .padding(horizontal = spacing.sm, vertical = 2.dp),
-    ) {
-        MonoText(
-            text = formatSeasonEpisodeBadge(seasonNumber, episodeNumber),
-            style = MonoThemeTokens.typography.meta,
-            color = colors.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-    if (watched) {
-        Box(
-            Modifier.align(Alignment.TopEnd).padding(spacing.xs).size(22.dp)
-                .background(colors.accent, shapes.circle),
-            contentAlignment = Alignment.Center,
-        ) {
-            OwnTVIcon(OwnTVIcon.CHECK, colors.onAccent, Modifier.size(14.dp))
-        }
-    } else if (progress != null && progress > 0f) {
-        PictureProgressBar(progress)
+        WatchedMarks(look)
+        EpisodeCodeBadge(seasonNumber, episodeNumber)
     }
 }
