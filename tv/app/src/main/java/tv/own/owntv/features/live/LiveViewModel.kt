@@ -217,6 +217,13 @@ class LiveViewModel(
         .map { rows -> rows.mapTo(HashSet()) { it.channelId } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
+    /** The playlists with a recording running: one with a single connection has none left for a preview. */
+    private val recordingSources: StateFlow<Set<Long>> = recordings.observeRunning().map { rows -> rows.mapTo(HashSet()) { it.sourceId } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    private fun recordingHoldsOnlyStream(sourceId: Long): Boolean = sourceId in recordingSources.value &&
+        sourceById[sourceId]?.let { it.maxConnections == 1 && !it.ignoreConnectionLimit } == true
+
     /** What the remote's Record shortcut did, so it can say so. */
     sealed interface RecordToggle {
         data object Started : RecordToggle
@@ -372,6 +379,10 @@ class LiveViewModel(
         }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, Ctx(-1L, emptyList(), emptyMap()))
+
+    /** The active profile has no playlist with live channels. */
+    val noPlaylist: StateFlow<Boolean> = ctx.map { it.profileId >= 0 && it.sourceIds.isEmpty() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** Empty for zero/one active Live source so single-playlist layouts stay unchanged. */
     val providerNames: StateFlow<Map<Long, String>> = ctx
@@ -806,8 +817,15 @@ class LiveViewModel(
     ) { c, query, sort, cs -> Args(c, query, sort, cs) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    /** The row a list is read from when it is chosen, and a count for reading the same list afresh. */
+    private var listFrom: Pair<LiveKey, Int>? = null
+    private val listVisit = MutableStateFlow(0)
+
+    /** Reads the chosen list again, from around row [at]: its rows there are no longer in memory. */
+    fun reopen(at: Int = 0) { listFrom = _selected.value to at; listVisit.value++ }
+
     /** The rows of the category chosen now; none while it is closed behind the PIN. */
-    val list: StateFlow<KeyedPages<ChannelEntity>> = combine(_selected, custom) { key, c -> ShownCategory(key, c.seals(key)) }
+    val list: StateFlow<KeyedPages<ChannelEntity>> = combine(_selected, custom, listVisit) { key, c, visit -> ShownCategory(key, c.seals(key), visit) }
         .keyedPages(viewModelScope, ::pagesOf)
 
     val selectedSealed: StateFlow<Boolean> = combine(_selected, custom) { key, c -> c.seals(key) }
@@ -821,10 +839,11 @@ class LiveViewModel(
         // PagingSource doesn't observe content_order, so the switch must recreate it.
         .combine(orderedContexts) { args, _ -> args }
         .flatMapLatest { (c, query, sort, cs, leaveOut) ->
+            val start = listStart(listFrom?.takeIf { it.first == key }?.second ?: 0)
             // Customizations are applied to each fresh PagingData inside the pager chain — a PagingData
             // that the UI already collected must never be re-transformed (Paging forbids re-collection,
             // which is why hiding a channel used to crash). A customization change re-creates the pager.
-            Pager(PagingConfig(pageSize = 80, prefetchDistance = 40, initialLoadSize = 120, maxSize = 400)) {
+            Pager(PagingConfig(pageSize = 80, prefetchDistance = 40, initialLoadSize = start.size, maxSize = LIST_MAX_ROWS), start.key) {
                 pagingSource(key, c, query, sort)
             }.flow.map { paging ->
                 val cust = cs.cust
@@ -1062,9 +1081,10 @@ class LiveViewModel(
         _selected.value = previous
     }
 
-    /** The user picks [key]: it is shown and remembered (see [LiveCategoryMemory]). Ignored under a pin. */
-    fun select(key: LiveKey) {
+    /** The user picks [key], to be entered around row [at]: it is shown and remembered (see [LiveCategoryMemory]). Ignored under a pin. */
+    fun select(key: LiveKey, at: Int = 0) {
         if (lockedKey != null) return
+        if (key != _selected.value) listFrom = key to at
         categoryMemory.picked(key)
         // Nothing of a locked category stays behind, and nothing plays behind its PIN.
         if (!playerOpen && railItems.value.lockBetween(_selected.value, key)) stopPreview()
@@ -1089,7 +1109,7 @@ class LiveViewModel(
 
     /** The remembered category, or null while "Remember last category — Live TV" is off. */
     private suspend fun rememberedCategory(): String? =
-        if (settings.rememberCategoryLive.first()) settings.lastLiveCategory.first() else null
+        if (settings.rememberCategoryLiveTv.first()) settings.lastLiveCategory.first() else null
 
     /**
      * The category the user last chose, checked against the rail built for [c] — null when it is
@@ -1129,7 +1149,7 @@ class LiveViewModel(
     init {
         // Bring the remembered category back at startup and after each profile or playlist switch, as this
         // view model outlives them: each profile has its own. Gated by "Remember last category — Live TV"
-        // (Settings → Browsing & lists), on by default.
+        // (Settings → Browsing & lists), off by default on the TV.
         viewModelScope.launch {
             ctx.filter { it.profileId >= 0 }
                 .distinctUntilChanged { a, b -> a.profileId == b.profileId && a.sourceIds == b.sourceIds }
@@ -1250,6 +1270,7 @@ class LiveViewModel(
             val candidates = listOfNotNull(remembered, folder.takeIf { inRail }, fallbackKey(railItems.value)).distinct()
             for (key in candidates) {
                 val position = pagingSource(key, c, "", sort).positionOf(channel.id, { it.id }) ?: continue
+                if (key == _selected.value) reopen(position) else listFrom = key to position
                 show(key)
                 _reveal.value = tv.own.owntv.features.search.Reveal(key, channel.id, position)
                 return@launch
@@ -1309,7 +1330,7 @@ class LiveViewModel(
             sourceLookup = { id -> sourceById[id] },
             // A handover re-opens the channel at its live edge: the rewind is over.
             backToLiveEdge = { clearTimeshift() },
-            downloadHolds = downloadWatchGuard::holdsOnlyStream,
+            downloadHolds = { downloadWatchGuard.holdsOnlyStream(it) || recordingHoldsOnlyStream(it) },
         ),
     )
 
@@ -1325,6 +1346,9 @@ class LiveViewModel(
     // that stream is already in use (full-screen playback). The pane says so instead of sitting silently
     // dead — otherwise "no preview" looks like a broken channel.
     val previewBlockedSingleSession: StateFlow<Boolean> = live.previewBlockedSingleSession
+
+    /** True while the preview is empty because the portal gave no link for its channel. */
+    val previewNoLink: StateFlow<Boolean> = live.previewNoLink
 
     /** In-pane preview playback (no history) — triggered by the UI after the focus settles. */
     fun playPreview(channel: ChannelEntity) { LivePerf.previewAsked(channel.id); guardedPreview.request(channel) }

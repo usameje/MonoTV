@@ -27,8 +27,8 @@ import tv.own.owntv.core.live.LiveKey
 /** The list of one category, together with the category it belongs to. */
 class KeyedPages<T : Any>(val key: LiveKey?, val pages: Flow<PagingData<T>>)
 
-/** Which category is chosen, and whether it is closed behind the PIN. */
-data class ShownCategory(val key: LiveKey, val sealed: Boolean)
+/** Which category is chosen, and whether it is closed behind the PIN. Another [visit] reads the same list afresh. */
+data class ShownCategory(val key: LiveKey, val sealed: Boolean, val visit: Int = 0)
 
 /**
  * The list of the category chosen now. Paging keeps the old rows on screen until the new ones are read, so
@@ -58,3 +58,22 @@ fun <T : Any> StateFlow<KeyedPages<T>>.collectRowsOf(key: LiveKey): LazyPagingIt
 /** Whether going from [old] to [new] in this list leaves a locked category or meets a closed one. */
 internal fun List<LiveRailItem>.lockBetween(old: LiveKey, new: LiveKey): Boolean =
     old != new && any { (it.key == old && it.locked) || (it.key == new && it.sealed) }
+
+/** The most rows of a Live list kept in memory. */
+internal const val LIST_MAX_ROWS = 2_000
+
+/** How a list's first page is read: from row [key] (null: the top) and [size] rows. */
+internal data class ListStart(val key: Int?, val size: Int)
+
+/**
+ * The first page of a list entered at row [at]. Everything above it is read with it when that is not too much,
+ * so headings and hidden channels up there are known and no card changes its column later.
+ */
+internal fun listStart(at: Int): ListStart = when {
+    at <= 0 -> ListStart(null, FIRST_ROWS)
+    at + FIRST_ROWS <= MAX_FROM_TOP -> ListStart(null, at + FIRST_ROWS)
+    else -> ListStart(at - FIRST_ROWS / 2, FIRST_ROWS)
+}
+
+private const val FIRST_ROWS = 120
+private const val MAX_FROM_TOP = 1_500

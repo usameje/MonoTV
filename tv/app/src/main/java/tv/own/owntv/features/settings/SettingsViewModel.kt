@@ -1093,7 +1093,7 @@ class SettingsViewModel(
     // when switching category; ON keeps a separate scroll position per category. The Live toggle also
     // gates the last-focused-channel restore on re-entry.
     val rememberCategoryLive: StateFlow<Boolean> =
-        settings.rememberCategoryLive.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+        settings.rememberCategoryLiveTv.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     val rememberCategoryMovies: StateFlow<Boolean> =
         settings.rememberCategoryMovies.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
