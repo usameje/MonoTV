@@ -31,9 +31,7 @@ import tv.own.owntv.ui.format.rememberAirDateFormatter
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.components.mono.EpisodeCodeBadge
-import tv.own.owntv.ui.components.mono.WatchedLook
-import tv.own.owntv.ui.components.mono.WatchedMarks
-import tv.own.owntv.ui.components.mono.watchedLook
+import tv.own.owntv.ui.components.mono.WatchedProgress
 
 internal const val EPISODE_STILL_STRIP_SIZE = "w780"
 internal const val EPISODE_STILL_LIST_SIZE = "w300"
@@ -85,7 +83,7 @@ internal fun episodeMetaLine(
 
 /**
  * Clean Prime Video 16:9 episode thumbnail card showing only artwork, RTL-safe `S# E#` badge,
- * watched check mark, and playback progress bar.
+ * and playback progress bar, full once the episode is watched.
  */
 @Composable
 internal fun EpisodeStripCard(
@@ -107,8 +105,8 @@ internal fun EpisodeStripCard(
         modifier = modifier,
         onLongClick = onLongClick,
         caption = {},
-    ) { focused ->
-        EpisodeStillArtwork(seasonNumber, episodeNumber, listOfNotNull(stillUrl, fallbackUrl).filter { it.isNotBlank() }, watchedLook(watched, progress, focused))
+    ) {
+        EpisodeStillArtwork(seasonNumber, episodeNumber, listOfNotNull(stillUrl, fallbackUrl).filter { it.isNotBlank() }, watched, progress)
     }
 }
 
@@ -117,7 +115,8 @@ private fun EpisodeStillArtwork(
     seasonNumber: Int,
     episodeNumber: Int,
     pictures: List<String>,
-    look: WatchedLook,
+    watched: Boolean,
+    progress: Float?,
 ) {
     val colors = MonoThemeTokens.colors
     val shapes = MonoThemeTokens.shapes
@@ -135,7 +134,7 @@ private fun EpisodeStillArtwork(
         } else {
             OwnTVIcon(OwnTVIcon.SERIES, colors.onSurfaceMuted, Modifier.size(32.dp).align(Alignment.Center))
         }
-        WatchedMarks(look)
+        WatchedProgress(watched, progress)
         EpisodeCodeBadge(seasonNumber, episodeNumber)
     }
 }
