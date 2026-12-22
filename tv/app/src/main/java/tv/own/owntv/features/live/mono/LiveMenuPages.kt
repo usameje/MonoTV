@@ -1,0 +1,66 @@
+package tv.own.owntv.features.live.mono
+
+import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.features.live.LiveRailItem
+import tv.own.owntv.ui.components.mono.PanelPages
+import tv.own.owntv.ui.components.mono.panelPages
+
+/** What a channel's hold-OK panel can hold. */
+internal enum class LiveMenuRow {
+    WATCH, WATCH_FROM_START, REMIND, DETAILS, FAVORITE, RECORD,
+    CATCHUP_JUMP, SCHEDULE, MULTIVIEW, GO_TO_DAY, MATCH_GUIDE, TIME_OFFSET, RENAME, PLAYLIST, HIDE,
+}
+
+/** When the held programme runs; [NONE] on a channel card and in a gap of the guide. */
+internal enum class LiveMenuTime { NONE, PAST, NOW, FUTURE }
+
+/** What decides which rows a channel's panel has. */
+internal data class LiveMenuFacts(
+    val time: LiveMenuTime,
+    /** There is a programme to tell about: the held one, or the one on the channel now. */
+    val hasProgramme: Boolean,
+    /** The held programme can be played from its start. */
+    val canReplay: Boolean = false,
+    /** The channel keeps an archive. */
+    val catchup: Boolean = false,
+    /** Held in the timetable: it can go to another day. */
+    val inGuide: Boolean = false,
+    val severalPlaylists: Boolean = false,
+)
+
+/**
+ * The two pages of a channel's panel. A programme that is over or still to come has its own action first; the
+ * favourite then gives up its place and leads the second page.
+ */
+internal fun liveMenuPages(facts: LiveMenuFacts): PanelPages<LiveMenuRow> {
+    val own = when {
+        facts.time == LiveMenuTime.FUTURE -> LiveMenuRow.REMIND
+        facts.time == LiveMenuTime.PAST && facts.canReplay -> LiveMenuRow.WATCH_FROM_START
+        else -> null
+    }
+    val first = listOfNotNull(
+        own,
+        LiveMenuRow.WATCH,
+        LiveMenuRow.FAVORITE.takeIf { own == null },
+        LiveMenuRow.DETAILS.takeIf { facts.hasProgramme },
+        LiveMenuRow.RECORD,
+    )
+    val watching = listOfNotNull(
+        LiveMenuRow.FAVORITE.takeIf { own != null },
+        LiveMenuRow.WATCH_FROM_START.takeIf { facts.canReplay && own == null },
+        LiveMenuRow.CATCHUP_JUMP.takeIf { facts.catchup },
+        LiveMenuRow.SCHEDULE,
+        LiveMenuRow.MULTIVIEW,
+    )
+    val setUp = listOfNotNull(
+        LiveMenuRow.GO_TO_DAY.takeIf { facts.inGuide },
+        LiveMenuRow.MATCH_GUIDE,
+        LiveMenuRow.TIME_OFFSET,
+        LiveMenuRow.RENAME,
+        LiveMenuRow.PLAYLIST.takeIf { facts.severalPlaylists },
+    )
+    return panelPages(first, listOf(watching, setUp, listOf(LiveMenuRow.HIDE)))
+}
+
+/** The lists whose order "Sort channels" changes have a menu; Favourites and Recently watched keep their own order. */
+internal val LiveRailItem.hasLiveMenu: Boolean get() = key != LiveKey.Favorites && key != LiveKey.History

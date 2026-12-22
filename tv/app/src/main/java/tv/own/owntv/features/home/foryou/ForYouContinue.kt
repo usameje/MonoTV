@@ -53,6 +53,7 @@ internal class ForYouContinue(
             ),
             disabled = emptySet(),
             onDismiss = close,
+            continueCard = true,
         )
     }
 }

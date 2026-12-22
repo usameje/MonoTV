@@ -30,6 +30,11 @@ internal class MonoBrowseDialogs<T : Any> {
     var searchOpen by mutableStateOf(false)
     var pickerOpen by mutableStateOf(false)
     var menuItem by mutableStateOf<T?>(null)
+        private set
+
+    /** [menuItem] was held on its Continue watching card. */
+    var menuOnContinue = false
+        private set
     var contextCategory by mutableStateOf<LiveRailItem?>(null)
     var moveItem by mutableStateOf<T?>(null)
     var moveOriginKey by mutableStateOf<String?>(null)
@@ -42,7 +47,16 @@ internal class MonoBrowseDialogs<T : Any> {
         get() = filterSortOpen || searchOpen || pickerOpen || menuItem != null || contextCategory != null ||
             moveItem != null || creatingCategory || tmdbNameItem != null || trailer != null
 
-    fun showMenu(item: T) {
+    fun showMenu(item: T) = show(item, onContinue = false)
+
+    fun showContinueMenu(item: T) = show(item, onContinue = true)
+
+    fun closeMenu() {
+        menuItem = null
+    }
+
+    private fun show(item: T, onContinue: Boolean) {
+        menuOnContinue = onContinue
         menuItem = item
     }
 }
@@ -146,7 +160,8 @@ private fun <T : Any> BrowseItemMenu(context: MonoBrowseContext<T>, toast: InApp
                 dialogs.moveItem = item
             },
             setTmdbName = { dialogs.tmdbNameItem = item },
-            dismiss = { dialogs.menuItem = null },
+            dismiss = dialogs::closeMenu,
+            continueCard = dialogs.menuOnContinue,
         ),
     )
 }

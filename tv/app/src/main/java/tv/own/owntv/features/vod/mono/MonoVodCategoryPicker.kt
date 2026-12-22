@@ -1,30 +1,21 @@
 package tv.own.owntv.features.vod.mono
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
@@ -45,10 +35,12 @@ import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.MonoHintState
+import tv.own.owntv.ui.components.mono.MonoPanelList
 import tv.own.owntv.ui.components.mono.MonoTextInputPanel
 import tv.own.owntv.ui.components.mono.MonoSidePanelHost
 import tv.own.owntv.ui.components.mono.MonoSidePanelItem
 import tv.own.owntv.ui.components.mono.keyHint
+import tv.own.owntv.ui.components.mono.toCentre
 import tv.own.owntv.ui.shared.components.MonoPanelEdge
 import tv.own.owntv.ui.shared.components.MonoSidePanelDivider
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -72,6 +64,8 @@ internal fun MonoVodCategoryPicker(
     onDismiss: () -> Unit,
     /** A category's menu is open over the picker. */
     menuOpen: Boolean = false,
+    /** Which categories have a menu to hold OK for. */
+    hasMenu: (LiveRailItem) -> Boolean = { it.canBeManaged },
 ) {
     val hints = remember { MonoHintState() }
     var query by remember { mutableStateOf("") }
@@ -102,7 +96,7 @@ internal fun MonoVodCategoryPicker(
         )
         MonoSidePanelDivider()
         PickerList(
-            filtered, selectedKey, listState, selectedIndex, firstFocus, onSelect, onLongPress,
+            filtered, selectedKey, listState, selectedIndex, firstFocus, hasMenu, onSelect, onLongPress,
             Modifier.fillMaxWidth().weight(1f, fill = false),
         )
     }
@@ -118,11 +112,11 @@ internal fun MonoVodCategoryPicker(
     }
 }
 
-/** Only the provider's and the custom categories have a menu to hold OK for; the built-in lists have none. */
+/** Only the provider's and the custom categories can be hidden, moved and locked; the built-in lists cannot. */
 internal val LiveRailItem.canBeManaged: Boolean get() = key is LiveKey.Folder || key is LiveKey.Custom
 
 /** What the hint bar says on a category: nothing where holding OK does nothing. */
-internal val LiveRailItem.hint: MonoHint? get() = MonoHint.OPEN.takeIf { canBeManaged }
+internal fun categoryHint(hasMenu: Boolean): MonoHint? = MonoHint.OPEN.takeIf { hasMenu }
 
 /** What the picker lists: All, the provider's and the custom categories. Favorites are My List, History is in Library. */
 internal fun monoPickerItems(railItems: List<LiveRailItem>): List<LiveRailItem> =
@@ -135,8 +129,7 @@ private fun matching(entries: List<MonoPickerEntry>, query: String): List<MonoPi
     else entries.filter { it.name.contains(needle, ignoreCase = true) || it.detail?.contains(needle, ignoreCase = true) == true }
 }
 
-/** The rows between the two arrows. The arrows have their room at all times, so nothing moves when one goes. */
-@OptIn(ExperimentalFoundationApi::class)
+/** The categories, between the panel's two arrows. */
 @Composable
 private fun PickerList(
     filtered: List<MonoPickerEntry>,
@@ -144,55 +137,34 @@ private fun PickerList(
     listState: LazyListState,
     selectedIndex: Int,
     selectedFocus: FocusRequester,
+    hasMenu: (LiveRailItem) -> Boolean,
     onSelect: (LiveRailItem) -> Unit,
     onLongPress: (LiveRailItem) -> Unit,
     modifier: Modifier,
 ) {
-    val more by remember(listState) { derivedStateOf { listState.layoutInfo.pickerMore() } }
-    Column(modifier) {
-        MoreArrow(OwnTVIcon.CHEVRON_UP) { more.above }
-        CompositionLocalProvider(LocalBringIntoViewSpec provides centreScrollSpec) {
-            LazyColumn(
-                state = listState,
-                contentPadding = PaddingValues(vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.weight(1f, fill = false),
-            ) {
-                itemsIndexed(
-                    items = filtered,
-                    key = { _, entry -> entry.item.key.toString() },
-                    contentType = { _, _ -> "mono_vod_picker_cat" },
-                ) { idx, entry ->
-                    val item = entry.item
-                    MonoSidePanelItem(
-                        text = entry.name,
-                        label = entry.detail,
-                        icon = item.icon,
-                        // How many titles a closed category holds is the lock's business.
-                        count = entry.count.takeUnless { item.sealed },
-                        locked = item.locked,
-                        checked = item.key == selectedKey,
-                        onClick = { onSelect(item) },
-                        onLongClick = { onLongPress(item) },
-                        wrapText = true,
-                        modifier = Modifier.keyHint(item.hint).then(if (idx == selectedIndex) Modifier.focusRequester(selectedFocus) else Modifier),
-                    )
-                }
-            }
+    MonoPanelList(listState, modifier, rowCount = filtered.size) {
+        itemsIndexed(
+            items = filtered,
+            key = { _, entry -> entry.item.key.toString() },
+            contentType = { _, _ -> "mono_vod_picker_cat" },
+        ) { idx, entry ->
+            val item = entry.item
+            MonoSidePanelItem(
+                text = entry.name,
+                label = entry.detail,
+                icon = item.icon,
+                // How many titles a closed category holds is the lock's business.
+                count = entry.count.takeUnless { item.sealed },
+                locked = item.locked,
+                checked = item.key == selectedKey,
+                onClick = { onSelect(item) },
+                onLongClick = { onLongPress(item) },
+                wrapText = true,
+                modifier = Modifier.keyHint(categoryHint(hasMenu(item))).then(if (idx == selectedIndex) Modifier.focusRequester(selectedFocus) else Modifier),
+            )
         }
-        MoreArrow(OwnTVIcon.CHEVRON_DOWN) { more.below }
     }
 }
-
-/** More categories lie that way. Only a sign: it takes no focus. */
-@Composable
-private fun MoreArrow(icon: OwnTVIcon, shown: () -> Boolean) {
-    Box(Modifier.fillMaxWidth().height(ARROW_ROOM), contentAlignment = Alignment.Center) {
-        OwnTVIcon(icon, MonoThemeTokens.colors.onSurfaceMuted, Modifier.size(ARROW_ROOM).graphicsLayer { alpha = if (shown()) 1f else 0f })
-    }
-}
-
-private val ARROW_ROOM = 14.dp
 
 @Composable
 private fun OpenAtSelection(listState: LazyListState, selectedIndex: Int, focus: FocusRequester) {

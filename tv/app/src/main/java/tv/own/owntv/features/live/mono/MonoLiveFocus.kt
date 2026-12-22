@@ -178,7 +178,7 @@ private fun FocusAfterModalEffect(rows: MonoLiveRows, grid: MonoGridFocus, rail:
     var opened by remember { mutableStateOf(false) }
     var fromList by remember { mutableStateOf(false) }
     val open = overlay.hasAnyModal
-    val overList = overlay.categoryMenuFor != null || overlay.filterDialogOpen
+    val overList = overlay.categoryMenuFor != null || overlay.sortPickerOpen || overlay.filterDialogOpen
     LaunchedEffect(open, overList) {
         if (open) { opened = true; fromList = overList; return@LaunchedEffect }
         if (!opened) return@LaunchedEffect

@@ -56,6 +56,8 @@ internal class MonoMenuCallbacks(
     val moveToCategory: (String?, String?) -> Unit,
     val setTmdbName: () -> Unit,
     val dismiss: () -> Unit,
+    /** Held on a Continue watching card. */
+    val continueCard: Boolean = false,
 )
 
 /**

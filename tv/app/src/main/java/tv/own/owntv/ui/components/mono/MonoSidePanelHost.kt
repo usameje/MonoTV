@@ -15,8 +15,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
@@ -128,6 +131,8 @@ fun MonoSidePanelItem(
     wrapText: Boolean = false,
     /** A badge right after [text]. */
     label: String? = null,
+    /** The row opens more rows: a small arrow at its end, in reading direction. */
+    opens: Boolean = false,
     /** Replaces [icon] with other leading content, drawn in the icon column. */
     leadingContent: (@Composable (tint: Color, focused: Boolean) -> Unit)? = null,
 ) {
@@ -145,6 +150,17 @@ fun MonoSidePanelItem(
         wrapText = wrapText,
         label = label,
         leading = leadingContent ?: icon?.let { { tint: Color, _: Boolean -> OwnTVIcon(it, tint, Modifier.size(18.dp), filled = iconFilled) } },
-        trailing = if (locked) { { tint: Color -> OwnTVIcon(OwnTVIcon.LOCK, tint, Modifier.size(16.dp)) } } else null,
+        trailing = when {
+            locked -> ({ tint: Color -> OwnTVIcon(OwnTVIcon.LOCK, tint, Modifier.size(16.dp)) })
+            opens -> ({ tint: Color -> OpensArrow(tint) })
+            else -> null
+        },
     )
+}
+
+/** Points the way the page is read: right in English, left in Arabic. */
+@Composable
+private fun OpensArrow(tint: Color) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    OwnTVIcon(OwnTVIcon.CHEVRON, tint, Modifier.size(16.dp).graphicsLayer { rotationZ = if (rtl) 180f else 0f })
 }

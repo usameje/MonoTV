@@ -76,6 +76,7 @@ internal class MonoHubActions<T>(
     /** OK on a Continue watching card. */
     val onContinue: (T) -> Unit,
     val onLongPressItem: (T) -> Unit,
+    val onLongPressContinue: (T) -> Unit,
     val onOpenCategoryPicker: (String, Any) -> Unit,
     val onOpenGrid: (LiveKey, String, Any) -> Unit,
     val onConsumedReturnTarget: () -> Unit,
@@ -256,9 +257,9 @@ private fun <T : Any> ContinueWatchingCard(context: HubRowContext<T>, item: T) {
         progress = card?.progress,
         episodeCode = card?.episodeCode,
         onClick = { context.actions.onContinue(item) },
-        onLongClick = { context.actions.onLongPressItem(item) },
+        onLongClick = { context.actions.onLongPressContinue(item) },
         // Without anything to resume, OK opens the show's page.
-        modifier = Modifier.keyHint(if (card != null) MonoHint.PLAY else MonoHint.DETAILS).hubCardFocus(context, item) { focused = it },
+        modifier = Modifier.keyHint(if (card != null) MonoHint.PLAY else MonoHint.DETAILS).hubCardFocus(context, item, context.actions.onLongPressContinue) { focused = it },
     )
 }
 
@@ -273,13 +274,14 @@ private fun <T : Any> KeepHeroCurrent(context: HubRowContext<T>, item: T) {
 private fun <T : Any> Modifier.hubCardFocus(
     context: HubRowContext<T>,
     item: T,
+    onMenu: (T) -> Unit = context.actions.onLongPressItem,
     onFocus: (Boolean) -> Unit,
 ): Modifier = onFocusChanged {
     onFocus(it.isFocused)
     if (it.isFocused) context.actions.onItemFocused(item)
 }.onPreviewKeyEvent { e ->
     val menu = e.type == KeyEventType.KeyDown && e.key == Key.Menu
-    if (menu) context.actions.onLongPressItem(item)
+    if (menu) onMenu(item)
     menu
 }
 

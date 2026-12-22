@@ -1,10 +1,10 @@
-package tv.own.owntv.features.vod.mono
+package tv.own.owntv.ui.components.mono
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /** Where the category picker opens, and its two arrows. */
-class PickerScrollTest {
+class MonoPanelScrollTest {
     private val row = 52
     private val viewport = 400
 
@@ -46,5 +46,27 @@ class PickerScrollTest {
     fun `a row cut off at an edge counts as more`() {
         assertEquals(PickerMore(above = true, below = true), PickerMore.of(0, -1, 9, viewport + 1, 10, viewport))
         assertEquals(PickerMore(above = false, below = false), PickerMore.of(0, 0, 9, viewport, 10, viewport))
+    }
+
+    @Test
+    fun `only whole rows are drawn, clear of the arrows`() {
+        val rows = listOf(-20..28, 32..80, 84..132, 136..184)
+        assertEquals("cut above and below", 32..132, wholeRows(rows, viewport = 160, edge = 4))
+        assertEquals("a row that touches the arrow is not drawn", 32..132, wholeRows(rows, viewport = 185, edge = 4))
+        assertEquals("all whole", 4..52, wholeRows(listOf(4..52), viewport = 56, edge = 4))
+        assertEquals("one row taller than the list", 0..40, wholeRows(listOf(-5..60), viewport = 40, edge = 4))
+    }
+
+    @Test
+    fun `a long list takes an odd number of whole rows`() {
+        fun height(rows: Int) = rows * 48 + (rows - 1) * 4 + 8
+        assertEquals("6 fit, 5 stand", height(5), wholeRowsHeight(room = 330, count = 100, row = 48, gap = 4, edge = 4))
+        assertEquals("7 fit", height(7), wholeRowsHeight(room = height(7), count = 100, row = 48, gap = 4, edge = 4))
+        assertEquals("a short list keeps its room", 330, wholeRowsHeight(room = 330, count = 6, row = 48, gap = 4, edge = 4))
+        val room = height(5)
+        // The row in the middle: two whole rows above it and two below.
+        val centred = toCentre((50 * 52).toFloat(), 48f, room.toFloat()).toInt()
+        val drawn = (47..53).map { val top = it * 52 - centred; top..top + 48 }
+        assertEquals(5 * 48 + 4 * 4, wholeRows(drawn, room, edge = 4).run { last - first })
     }
 }

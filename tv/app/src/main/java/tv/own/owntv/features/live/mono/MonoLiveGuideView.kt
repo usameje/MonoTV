@@ -39,7 +39,6 @@ import tv.own.owntv.features.categorylock.CategoryLockViewModel
 import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.rememberMinuteClock
-import tv.own.owntv.features.vod.mono.canBeManaged
 import tv.own.owntv.ui.components.mono.LocalMonoHint
 import tv.own.owntv.ui.components.mono.MonoHintBar
 import tv.own.owntv.ui.components.mono.MonoHintState
@@ -167,6 +166,7 @@ internal fun MonoLiveGuideView(
         watchChannel, watchCatchup, onOpenFullscreen,
         onJumpTime = { target -> timeline.goTo(target, System.currentTimeMillis()); timeline.scrollToTime(target) },
         onPinClosed = { opened -> if (opened) grid.entering = 0 else rail.request() },
+        inGuide = true,
     )
 }
 
@@ -203,7 +203,7 @@ private fun monoRailActions(
                 liveVm.select(item.key)
                 if (item.sealed) lockVm.open(MediaType.LIVE, item.key) else grid.entering = 0
             },
-            onLongPress = { item -> if (item.canBeManaged) overlay.categoryMenuFor = item },
+            onLongPress = { item -> if (item.hasLiveMenu) overlay.categoryMenuFor = item },
             onNavigateToGrid = { grid.entering = grid.row },
             onRequestTopBar = { focusBar() },
             onWalked = { grid.entering = null },

@@ -1,4 +1,4 @@
-package tv.own.owntv.features.vod.mono
+package tv.own.owntv.ui.components.mono
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.BringIntoViewSpec
@@ -26,4 +26,28 @@ internal fun LazyListLayoutInfo.pickerMore(): PickerMore {
     val first = visibleItemsInfo.firstOrNull() ?: return PickerMore(above = false, below = false)
     val last = visibleItemsInfo.last()
     return PickerMore.of(first.index, first.offset, last.index, last.offset + last.size, totalItemsCount, viewportEndOffset)
+}
+
+/**
+ * The top and the bottom of the rows that are whole in a [viewport], from the drawn edges of all rows on screen
+ * ([rows], top to bottom). [edge] is the room kept free of rows at both ends, so none touches an arrow.
+ * Nothing whole: the viewport itself.
+ */
+internal fun wholeRows(rows: List<IntRange>, viewport: Int, edge: Int): IntRange {
+    // A pixel of tolerance: centring rounds.
+    val whole = rows.filter { it.first >= edge - 1 && it.last <= viewport - edge + 1 }
+    if (whole.isEmpty()) return 0..viewport
+    return whole.first().first..whole.last().last
+}
+
+/**
+ * The height for a list of [count] equal rows in [room]: all of them when they fit, else an odd number of whole
+ * rows, so that the row in the middle has whole rows on both sides.
+ */
+internal fun wholeRowsHeight(room: Int, count: Int, row: Int, gap: Int, edge: Int): Int {
+    fun height(rows: Int) = rows * row + (rows - 1) * gap + edge * 2
+    if (height(count) <= room) return room
+    val fitting = (room - edge * 2 + gap) / (row + gap)
+    if (fitting < 1) return room
+    return height(if (fitting % 2 == 0) fitting - 1 else fitting)
 }

@@ -455,6 +455,7 @@ private fun <T : Any> hubActions(context: MonoBrowseContext<T>, toast: (Int) -> 
         onOpenDetails = context::openDetails,
         onContinue = { context.resume(it, toast) },
         onLongPressItem = context.dialogs::showMenu,
+        onLongPressContinue = context.dialogs::showContinueMenu,
         onOpenCategoryPicker = { rowKey, cardKey ->
             model.nav.setRestore(MonoVodRestore.Hub(rowKey, cardKey))
             context.dialogs.pickerOpen = true

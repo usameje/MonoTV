@@ -31,7 +31,6 @@ import tv.own.owntv.features.live.OkAction
 import tv.own.owntv.features.live.lockBetween
 import tv.own.owntv.features.live.okAction
 import tv.own.owntv.features.vod.mono.GridFit
-import tv.own.owntv.features.vod.mono.canBeManaged
 
 /** The clock by the minute. Only what shows a time reads it. */
 @Composable
@@ -102,9 +101,9 @@ internal class LivePageState(
 
     private fun openList(key: LiveKey) { liveVm.railItems.value.firstOrNull { it.key == key }?.let(::open) }
 
-    /** Hold OK on a category: its menu. The built-in lists have none. */
+    /** Hold OK on a category: its menu. */
     fun categoryMenu(item: LiveRailItem) {
-        if (item.canBeManaged) overlay.categoryMenuFor = item
+        if (item.hasLiveMenu) overlay.categoryMenuFor = item
     }
 
     /** Into the cards of the chosen list, on the one focus was on last; to the message's button when there are none. */

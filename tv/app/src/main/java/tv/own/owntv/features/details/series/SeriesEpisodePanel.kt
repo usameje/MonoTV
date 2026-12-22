@@ -16,8 +16,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -45,11 +43,10 @@ import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.features.vod.mono.currentMetadataLanguage
 import tv.own.owntv.features.vod.mono.rememberEpisodeQualityRank
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.mono.MonoSidePanelHost
-import tv.own.owntv.ui.components.mono.MonoSidePanelItem
+import tv.own.owntv.ui.components.mono.MonoOptionsPanel
+import tv.own.owntv.ui.components.mono.PanelAction
+import tv.own.owntv.ui.components.mono.panelPages
 import tv.own.owntv.ui.shared.components.EpisodeTitleLine
-import tv.own.owntv.ui.shared.components.MonoSidePanelDivider
-import tv.own.owntv.ui.shared.components.MonoSidePanelSection
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.components.TechBadge
 import tv.own.owntv.ui.shared.details.DetailsFactsResolver
@@ -92,7 +89,7 @@ internal class EpisodePanelActions(
     val onDismiss: () -> Unit,
 )
 
-/** Hold OK on an episode: the few everyday actions first, the rest under "More options", as on the hub's panel. */
+/** Hold OK on an episode: the few everyday actions first, the rest behind "More options", as on the hub's panel. */
 @Composable
 internal fun EpisodePanel(
     series: SeriesEntity,
@@ -103,41 +100,39 @@ internal fun EpisodePanel(
     focusOn: EpisodePanelRow,
     actions: EpisodePanelActions,
 ) {
-    val focus = remember { FocusRequester() }
-    fun on(row: EpisodePanelRow) = if (row == focusOn) Modifier.focusRequester(focus) else Modifier
     val watched = episode.id in episodes.completed
     val title = episodeTitle(series, ui, episodes, episode)
-    MonoSidePanelHost(
-        title = title, onBack = actions.onDismiss, initialFocus = focus,
-        header = { EpisodePanelHeader(series, ui, episodes, episode, title) },
-    ) {
-        Item(R.string.content_play_from_start, OwnTVIcon.PLAY, on(EpisodePanelRow.FIRST), actions.onPlayFromStart)
-        Item(if (watched) R.string.content_mark_unwatched else R.string.content_mark_watched, OwnTVIcon.CHECK, onClick = actions.onToggleWatched)
+    val first = listOfNotNull(
+        row(EpisodePanelRow.FIRST.name, R.string.content_play_from_start, OwnTVIcon.PLAY, actions.onPlayFromStart),
+        row("watched", if (watched) R.string.content_mark_unwatched else R.string.content_mark_watched, OwnTVIcon.CHECK, actions.onToggleWatched),
         if (episodes.unwatchedUpTo(episode) > 0) {
-            Item(R.string.content_mark_watched_up_to, OwnTVIcon.CHECK, on(EpisodePanelRow.WATCHED_UP_TO), actions.onWatchedUpTo)
-        }
-        if (ui.downloadsAllowed) Item(R.string.content_download, OwnTVIcon.DOWNLOADS, onClick = actions.onDownload)
-        Item(R.string.content_episode_details, OwnTVIcon.INFO, onClick = actions.onDetails)
-        MonoSidePanelDivider()
-        MonoSidePanelSection(
-            text = stringResource(R.string.browse_more_options),
-            icon = { tint -> OwnTVIcon(OwnTVIcon.LIST, tint, Modifier.size(18.dp)) },
-        )
+            row(EpisodePanelRow.WATCHED_UP_TO.name, R.string.content_mark_watched_up_to, OwnTVIcon.CHECK, actions.onWatchedUpTo)
+        } else null,
+        row("details", R.string.content_episode_details, OwnTVIcon.INFO, actions.onDetails),
+    )
+    val more = listOfNotNull(
+        if (ui.downloadsAllowed) row("download", R.string.content_download, OwnTVIcon.DOWNLOADS, actions.onDownload) else null,
         if (!isJellyfinCatalogItem(episode.streamUrl)) {
-            Item(R.string.content_play_external_short, OwnTVIcon.EXTERNAL, onClick = actions.onExternal)
-        }
-        if (ui.metadataMode.enrich) Item(R.string.content_refetch_tmdb, OwnTVIcon.REFRESH, onClick = actions.onRefetch)
-        Item(R.string.content_check_theintrodb, OwnTVIcon.SKIP_NEXT, onClick = actions.onCheckIntros)
+            row("external", R.string.content_play_external_short, OwnTVIcon.EXTERNAL, actions.onExternal)
+        } else null,
+        if (ui.metadataMode.enrich) row("refetch", R.string.content_refetch_tmdb, OwnTVIcon.REFRESH, actions.onRefetch) else null,
+        row("intros", R.string.content_check_theintrodb, OwnTVIcon.SKIP_NEXT, actions.onCheckIntros),
         if (hasSubtitles) {
-            Item(R.string.content_delete_subtitles, OwnTVIcon.SUBTITLE, on(EpisodePanelRow.DELETE_SUBTITLES), actions.onDeleteSubtitles)
-        }
-    }
+            row(EpisodePanelRow.DELETE_SUBTITLES.name, R.string.content_delete_subtitles, OwnTVIcon.SUBTITLE, actions.onDeleteSubtitles)
+        } else null,
+    )
+    MonoOptionsPanel(
+        title = title,
+        pages = panelPages(first, listOf(more)),
+        onDismiss = actions.onDismiss,
+        startKey = focusOn.name,
+        header = { EpisodePanelHeader(series, ui, episodes, episode, title) },
+    )
 }
 
 @Composable
-private fun Item(label: Int, icon: OwnTVIcon, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    MonoSidePanelItem(text = stringResource(label), icon = icon, onClick = onClick, modifier = modifier)
-}
+private fun row(key: String, label: Int, icon: OwnTVIcon, onClick: () -> Unit) =
+    PanelAction(key, stringResource(label), icon, onClick = onClick)
 
 /** How many episodes "Mark watched up to here" would change. */
 internal fun SeriesEpisodesUi.unwatchedUpTo(episode: EpisodeEntity): Int =

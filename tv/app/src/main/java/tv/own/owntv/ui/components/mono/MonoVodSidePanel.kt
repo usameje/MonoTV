@@ -1,33 +1,43 @@
 package tv.own.owntv.ui.components.mono
 
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import tv.own.owntv.R
 import tv.own.owntv.core.model.ContentMenu
 import tv.own.owntv.ui.components.MenuAction
-import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.arranged
-import tv.own.owntv.ui.shared.components.MonoSidePanelDivider
-import tv.own.owntv.ui.shared.components.MonoSidePanelSection
 
-private val PRIMARY_KEYS = listOf("tmdb_details", "favourite", "remove_continue", "hide", "delete_subtitles")
+/** Always there when they apply, whatever the user's own menu order and hidden actions say. */
+private val FIXED_KEYS = setOf("tmdb_details", "favourite", "remove_continue", "hide", "delete_subtitles")
+
+/** The first page of a film or a series, and of its Continue watching card, which has no trailer row. */
+private val FIRST_PAGE = listOf("tmdb_details", "favourite", "mark_watched", "play_trailer")
+private val FIRST_PAGE_CONTINUE = listOf("tmdb_details", "favourite", "mark_watched", "remove_history", "remove_continue")
+
+/** The actions the user's own order arranges ([arranged]); the others have their fixed place. */
+internal fun arrangeable(actions: List<MenuAction>): List<MenuAction> = actions.filterNot { it.key in FIXED_KEYS }
 
 /**
- * The panel's two groups: the few actions up top, in their fixed order, and everything else under the
- * "More options" label. A disabled primary action is left out altogether.
+ * Which action is on which page. [arranged] is [arrangeable] in the user's order without the hidden ones; in the
+ * [shippedOrder] the second page keeps the menu's groups. Hide is always last. A trailer or the subtitles that are not there
+ * ([disabled]) have no row.
  */
-internal fun splitPanelActions(actions: List<MenuAction>, disabled: Set<String>): Pair<List<MenuAction>, List<MenuAction>> {
-    val primary = PRIMARY_KEYS.mapNotNull { key -> actions.firstOrNull { it.key == key && key !in disabled } }
-    return primary to actions.filterNot { it.key in PRIMARY_KEYS }
+internal fun vodPanelPages(
+    actions: List<MenuAction>,
+    arranged: List<MenuAction>,
+    shippedOrder: Boolean,
+    disabled: Set<String>,
+    continueCard: Boolean,
+): PanelPages<MenuAction> {
+    val shown = (actions.filter { it.key in FIXED_KEYS } + arranged)
+        .filterNot { it.key in disabled && (it.key in FIXED_KEYS || it.key == "play_trailer") }
+    val first = (if (continueCard) FIRST_PAGE_CONTINUE else FIRST_PAGE).mapNotNull { key -> shown.firstOrNull { it.key == key } }
+    val hide = shown.filter { it.key == "hide" }
+    val subtitles = shown.filter { it.key == "delete_subtitles" }
+    val rest = arranged.filter { it in shown && it !in first } + subtitles
+    val groups = if (shippedOrder) rest.groupBy { it.group }.values.toList() else listOf(rest)
+    return panelPages(first, groups + listOf(hide))
 }
 
-/** Hold-OK options of a movie or series: the shared side panel, one scrolling list, the few actions first and "More options" below. */
+/** Hold-OK options of a movie or series, in the one two-page panel. */
 @Composable
 fun MonoVodSidePanel(
     title: String,
@@ -35,39 +45,14 @@ fun MonoVodSidePanel(
     actions: List<MenuAction>,
     disabled: Set<String>,
     onDismiss: () -> Unit,
+    /** Held on a Continue watching card: removing it from there stands where the trailer is elsewhere. */
+    continueCard: Boolean = false,
 ) {
-    val (primary, rest) = splitPanelActions(actions, disabled)
-    val more = arranged(menu, rest).actions
-    val focus = remember { FocusRequester() }
-    val first = (primary + more).firstOrNull { it.key !in disabled }?.key
-    MonoSidePanelHost(
+    val own = arranged(menu, arrangeable(actions))
+    val pages = vodPanelPages(actions, own.actions, own.headings, disabled, continueCard)
+    MonoOptionsPanel(
         title = title,
-        titleMaxLines = 2,
-        onBack = onDismiss,
-        initialFocus = focus,
-    ) {
-        PanelActions(primary, disabled, first, focus)
-        if (more.isNotEmpty()) {
-            MonoSidePanelDivider()
-            MonoSidePanelSection(
-                text = stringResource(R.string.browse_more_options),
-                icon = { tint -> OwnTVIcon(OwnTVIcon.LIST, tint, Modifier.size(18.dp)) },
-            )
-            PanelActions(more, disabled, first, focus)
-        }
-    }
-}
-
-/** A run of actions; the first one that works in the whole list takes the focus. */
-@Composable
-private fun PanelActions(actions: List<MenuAction>, disabled: Set<String>, first: String?, focus: FocusRequester) {
-    actions.forEach { action ->
-        MonoSidePanelItem(
-            text = action.label,
-            icon = action.icon,
-            enabled = action.key !in disabled,
-            onClick = action.onClick,
-            modifier = if (action.key == first) Modifier.focusRequester(focus) else Modifier,
-        )
-    }
+        pages = pages.map { PanelAction(it.key, it.label, it.icon, enabled = it.key !in disabled, onClick = it.onClick) },
+        onDismiss = onDismiss,
+    )
 }

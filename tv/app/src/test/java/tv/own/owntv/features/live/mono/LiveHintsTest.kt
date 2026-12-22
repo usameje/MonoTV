@@ -7,7 +7,8 @@ import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
-import tv.own.owntv.features.vod.mono.hint
+import tv.own.owntv.features.vod.mono.canBeManaged
+import tv.own.owntv.features.vod.mono.categoryHint
 import tv.own.owntv.ui.components.mono.MonoHint
 
 class LiveHintsTest {
@@ -26,11 +27,12 @@ class LiveHintsTest {
 
     @Test
     fun onlyACategoryWithAMenuHasAHint() {
-        assertEquals(MonoHint.OPEN, LiveRailItem(LiveKey.Folder(1), title = "News").hint)
-        assertEquals(MonoHint.OPEN, LiveRailItem(LiveKey.Custom("1"), title = "Mine").hint)
-        for (key in listOf(LiveKey.All, LiveKey.Favorites, LiveKey.History, LiveKey.Catchup)) {
-            assertNull("$key", LiveRailItem(key, title = "").hint)
-        }
+        fun hints(key: LiveKey) = LiveRailItem(key, title = "").let { categoryHint(it.canBeManaged) to categoryHint(it.hasLiveMenu) }
+        val hold = MonoHint.OPEN
+        for (key in listOf(LiveKey.Folder(1), LiveKey.Custom("1"))) assertEquals("$key", hold to hold, hints(key))
+        // On Live the built-in lists that can be sorted have a menu too; films and series have none for them.
+        for (key in listOf(LiveKey.All, LiveKey.Catchup)) assertEquals("$key", null to hold, hints(key))
+        for (key in listOf(LiveKey.Favorites, LiveKey.History)) assertEquals("$key", null to null, hints(key))
     }
 
     @Test

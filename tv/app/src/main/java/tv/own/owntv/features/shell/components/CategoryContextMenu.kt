@@ -50,6 +50,9 @@ fun CategoryContextMenu(
     onReset: () -> Unit = {},
     locked: Boolean? = null,
     onToggleLock: () -> Unit = {},
+    /** Live's "Sort channels", with the order in use; null leaves it out. */
+    sortValue: String? = null,
+    onSort: () -> Unit = {},
 ) {
     val focus = remember { FocusRequester() }
     var confirmingReset by remember { mutableStateOf(false) }
@@ -58,12 +61,21 @@ fun CategoryContextMenu(
         LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
         MonoMenuPopupHost(width = 340.dp, onDismiss = onDismiss, alignment = Alignment.Center) {
             MonoMenuHeader(title = categoryName)
+            if (sortValue != null) {
+                MonoMenuItem(
+                    text = stringResource(R.string.live_sort_channels_title),
+                    icon = OwnTVIcon.SORT,
+                    value = sortValue,
+                    onClick = onSort,
+                    modifier = Modifier.focusRequester(focus),
+                )
+            }
             if (canMove) {
                 MonoMenuItem(
                     text = stringResource(R.string.content_move),
                     icon = OwnTVIcon.MOVE,
                     onClick = { gate.run(onMove) },
-                    modifier = Modifier.focusRequester(focus),
+                    modifier = if (sortValue == null) Modifier.focusRequester(focus) else Modifier,
                 )
             }
             if (canHide) {
@@ -71,7 +83,7 @@ fun CategoryContextMenu(
                     text = stringResource(R.string.common_hide),
                     icon = OwnTVIcon.EYE_OFF,
                     onClick = { gate.run(onHide) },
-                    modifier = if (!canMove) Modifier.focusRequester(focus) else Modifier,
+                    modifier = if (sortValue == null && !canMove) Modifier.focusRequester(focus) else Modifier,
                 )
             }
             if (locked != null) {
@@ -79,7 +91,7 @@ fun CategoryContextMenu(
                     text = stringResource(if (locked) R.string.settings_customize_remove_lock else R.string.content_category_lock),
                     icon = OwnTVIcon.LOCK,
                     onClick = { gate.run(onToggleLock) },
-                    modifier = if (!canMove && !canHide) Modifier.focusRequester(focus) else Modifier,
+                    modifier = if (sortValue == null && !canMove && !canHide) Modifier.focusRequester(focus) else Modifier,
                 )
             }
             if (resetLabel != null) {
@@ -87,14 +99,14 @@ fun CategoryContextMenu(
                     text = resetLabel,
                     icon = OwnTVIcon.REFRESH,
                     onClick = { gate.run { confirmingReset = true } },
-                    modifier = if (!canMove && !canHide && locked == null) Modifier.focusRequester(focus) else Modifier,
+                    modifier = if (sortValue == null && !canMove && !canHide && locked == null) Modifier.focusRequester(focus) else Modifier,
                 )
             }
             MonoMenuItem(
                 text = stringResource(R.string.common_cancel),
                 icon = OwnTVIcon.CLOSE,
                 onClick = onDismiss,
-                modifier = if (!canMove && !canHide && locked == null && resetLabel == null) Modifier.focusRequester(focus) else Modifier,
+                modifier = if (sortValue == null && !canMove && !canHide && locked == null && resetLabel == null) Modifier.focusRequester(focus) else Modifier,
             )
         }
     }

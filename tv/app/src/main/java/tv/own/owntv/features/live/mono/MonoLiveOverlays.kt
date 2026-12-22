@@ -20,6 +20,7 @@ import tv.own.owntv.features.live.ScheduleRecordingDialog
 import tv.own.owntv.features.shell.components.CategoryContextMenu
 import tv.own.owntv.features.vod.mono.MonoPickerEntry
 import tv.own.owntv.features.vod.mono.MonoVodCategoryPicker
+import tv.own.owntv.features.vod.mono.canBeManaged
 import tv.own.owntv.features.vod.mono.monoPickerItems
 import tv.own.owntv.ui.components.TextInputDialog
 import tv.own.owntv.features.live.LocalChannelNames
@@ -42,6 +43,8 @@ internal fun MonoLiveOverlaysHost(
     onOpenFullscreen: () -> Unit,
     onJumpTime: (Long) -> Unit,
     onPinClosed: (opened: Boolean) -> Unit,
+    /** Over the timetable, not over the cards. */
+    inGuide: Boolean,
 ) {
     overlay.optionsFor?.let { (ch, prog) ->
         MonoLiveOptionsMenu(
@@ -52,19 +55,21 @@ internal fun MonoLiveOverlaysHost(
             nowMs = nowMs,
             isFavorite = ch.id in favoriteIds,
             hasMultiplePlaylists = hasMultiplePlaylists,
-            onWatchChannel = { onWatchChannel(ch) },
-            onWatchFromStart = { p -> onWatchCatchup(ch, p) },
-            onOpenDaySheet = { overlay.daySheetFor = ch to (prog?.startMs ?: nowMs) },
-            onOpenCatchupJump = { overlay.catchupJumpFor = ch },
-            onOpenScheduleRecording = { overlay.scheduleRecordingFor = ch },
-            onOpenDayPicker = { overlay.dayPickerOpen = true },
-            onOpenSortPicker = { overlay.sortPickerOpen = true },
-            onOpenMatchEpg = { overlay.matchEpgFor = ch },
-            onOpenOffsetEpg = { overlay.offsetEpgFor = ch },
-            onOpenRename = { overlay.renameFor = ch },
-            onOpenPlaylistPicker = onOpenPlaylistPicker,
-            onAddToMultiview = { liveVm.addToMultiview(ch, DEFAULT_MULTIVIEW_TILES) },
-            onDismiss = { overlay.optionsFor = null },
+            inGuide = inGuide,
+            calls = LiveOptionsCalls(
+                onWatchChannel = { onWatchChannel(ch) },
+                onWatchFromStart = { p -> onWatchCatchup(ch, p) },
+                onOpenDaySheet = { overlay.daySheetFor = ch to (prog?.startMs ?: nowMs) },
+                onOpenCatchupJump = { overlay.catchupJumpFor = ch },
+                onOpenScheduleRecording = { overlay.scheduleRecordingFor = ch },
+                onOpenDayPicker = { overlay.dayPickerOpen = true },
+                onOpenMatchEpg = { overlay.matchEpgFor = ch },
+                onOpenOffsetEpg = { overlay.offsetEpgFor = ch },
+                onOpenRename = { overlay.renameFor = ch },
+                onOpenPlaylistPicker = onOpenPlaylistPicker,
+                onAddToMultiview = { liveVm.addToMultiview(ch, DEFAULT_MULTIVIEW_TILES) },
+                onDismiss = { overlay.optionsFor = null },
+            ),
         )
     }
     overlay.futurePromptFor?.let { (ch, prog) ->
@@ -162,7 +167,7 @@ private fun MonoLiveSecondaryDialogs(
     overlay.categoryMenuFor?.let { item ->
         CategoryContextMenu(
             categoryName = monoCategoryTitle(item),
-            canHide = true,
+            canHide = item.canBeManaged,
             canMove = false,
             onHide = {
                 SealedCategoryAction.HIDE.guarded(item.sealed, askPin = { lockVm.open(MediaType.LIVE, item.key, it) }) {
@@ -172,8 +177,13 @@ private fun MonoLiveSecondaryDialogs(
             },
             onMove = { overlay.categoryMenuFor = null },
             onDismiss = { overlay.categoryMenuFor = null },
-            locked = item.locked,
+            // A built-in list is in the menu for its order alone.
+            locked = item.locked.takeIf { item.canBeManaged },
             onToggleLock = { lockVm.toggleLock(MediaType.LIVE, item.key); overlay.categoryMenuFor = null },
+            sortValue = stringResource(
+                if (sortMode == SettingsRepository.SortMode.ALPHA) R.string.content_epg_sort_alpha else R.string.content_epg_sort_provider,
+            ),
+            onSort = { overlay.categoryMenuFor = null; overlay.sortPickerOpen = true },
         )
     }
     // Hide is the only action this menu has that asks for the PIN first.
@@ -202,7 +212,8 @@ private fun LiveCategoryPicker(state: LivePageState) {
         onSelect = overlay::pick,
         onLongPress = state::categoryMenu,
         onDismiss = { overlay.pickerOpen = false },
-        menuOpen = overlay.categoryMenuFor != null,
+        menuOpen = overlay.categoryMenuFor != null || overlay.sortPickerOpen,
+        hasMenu = { it.hasLiveMenu },
     )
 }
 
@@ -225,5 +236,6 @@ internal fun LivePageOverlays(state: LivePageState, host: MonoLiveHost, calls: L
         onOpenFullscreen = calls.onOpenFullscreen,
         onJumpTime = state::openGuideAt,
         onPinClosed = state::pinClosed,
+        inGuide = false,
     )
 }
