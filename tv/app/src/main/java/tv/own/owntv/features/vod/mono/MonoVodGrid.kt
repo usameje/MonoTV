@@ -45,6 +45,7 @@ import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.mono.EmptyState
 import tv.own.owntv.ui.components.mono.HomePosterSkeleton
 import tv.own.owntv.ui.components.mono.restoreFocusWhenPlaced
+import tv.own.owntv.ui.components.mono.softGridEdges
 import tv.own.owntv.ui.shared.components.RatingFilterEmptyState
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -200,6 +201,7 @@ private fun <T : Any> LoadedGrid(
         contentPadding = gridPadding(),
         modifier = Modifier
             .fillMaxSize()
+            .softGridEdges(ui.gridState, MonoThemeTokens.colors.background) { cursor.index.takeIf { cursor.gridFocused } }
             .onFocusChanged { cursor.gridFocused = it.hasFocus }
             .onGloballyPositioned { bounds.left = it.boundsInWindow().left; bounds.width = it.size.width.toFloat() }
             .channelPaging(ui, cursor),

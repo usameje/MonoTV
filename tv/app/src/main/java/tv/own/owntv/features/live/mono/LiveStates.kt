@@ -29,6 +29,9 @@ internal enum class LiveContent { CARDS, LOADING, LOCKED, NO_PLAYLIST, NOTHING_F
     /** Whether it has a button for focus to go to. */
     val hasButton: Boolean get() = this == LOCKED || this == NO_PLAYLIST || this == NOTHING_FOUND
 
+    /** The list has no channel to show, so the hero names the list and nothing plays. */
+    val hasNoChannel: Boolean get() = this == NOTHING_FOUND || this == EMPTY
+
     companion object {
         fun of(noPlaylist: Boolean, sealed: Boolean, cards: Int, loading: Boolean, searching: Boolean): LiveContent = when {
             noPlaylist -> NO_PLAYLIST
@@ -48,6 +51,13 @@ internal fun emptyListHint(list: LiveKey): Int? = when (list) {
     LiveKey.Favorites -> R.string.live_empty_favorites
     LiveKey.History -> R.string.live_empty_history
     else -> null
+}
+
+/** The picture of an empty [list]: its pill's own icon. */
+internal fun emptyListIcon(list: LiveKey): OwnTVIcon = when (list) {
+    LiveKey.Favorites -> OwnTVIcon.FAVORITE
+    LiveKey.History -> OwnTVIcon.HISTORY
+    else -> OwnTVIcon.LIVE_TV
 }
 
 /** The page's messages in the cards' place, with the one thing to do about them. */
@@ -93,7 +103,7 @@ internal fun LiveStateMessage(
             LiveContent.EMPTY -> EmptyState(
                 title = stringResource(R.string.content_no_channels_here),
                 message = emptyListHint(list)?.let { stringResource(it) }.orEmpty(),
-                icon = OwnTVIcon.LIVE_TV,
+                icon = emptyListIcon(list),
             )
             LiveContent.CARDS, LiveContent.LOADING -> Unit
         }

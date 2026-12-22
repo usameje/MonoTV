@@ -31,7 +31,11 @@ import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.edgeScrollSpec
 import tv.own.owntv.features.vod.mono.GridFit
 import tv.own.owntv.ui.components.chNavPaging
+import tv.own.owntv.ui.components.mono.softGridEdges
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+
+/** With the pill row's own 8dp, 12dp under the pills stay free of cards that are scrolled up. */
+private val CLEAR_UNDER_PILLS = 4.dp
 
 /** Where keys lead out of the grid: up from its first row, with the column, and to the start from the first card of a row. */
 internal class LiveGridExits(val above: (column: Int) -> Unit, val start: () -> Unit)
@@ -59,6 +63,10 @@ internal fun LiveChannelGrid(
             // Room for the focused card to grow under the pills.
             contentPadding = PaddingValues(top = 8.dp, bottom = MonoThemeTokens.spacing.xl),
             modifier = modifier
+                // `latest` is read so that a step without scrolling redraws the edges too.
+                .softGridEdges(focus.grid, MonoThemeTokens.colors.background, clearTop = CLEAR_UNDER_PILLS) {
+                    focus.index.takeIf { focus.latest != null && focus.inGrid }
+                }
                 .onFocusChanged { focus.inGrid = it.hasFocus }
                 .chNavPaging(
                     enabled = paging.enabled,

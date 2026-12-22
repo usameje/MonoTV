@@ -72,7 +72,7 @@ internal class LivePageState(
     /** Set anew on every composition of the page. */
     lateinit var host: MonoLiveHost
     lateinit var calls: LivePageCalls
-    var content = LiveContent.LOADING
+    var content by mutableStateOf(LiveContent.LOADING)
 
     /** The PIN was asked for from the message's button, not from a pill. */
     private var pinFromButton = false

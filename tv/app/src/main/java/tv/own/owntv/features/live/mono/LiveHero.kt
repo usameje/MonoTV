@@ -41,19 +41,25 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /**
  * The previewed channel over its picture: logo, name, quality, what is on now, else why there is no picture.
- * It takes no focus. Each line keeps its room, so nothing moves whatever arrives.
+ * With no channel in the list it says the list's name ([emptyList]). It takes no focus. Each line keeps its room, so nothing moves whatever arrives.
  */
 @Composable
-internal fun LiveHero(hero: LiveHeroState, liveVm: LiveViewModel, now: State<Long>, offline: Boolean, modifier: Modifier = Modifier) {
+internal fun LiveHero(hero: LiveHeroState, liveVm: LiveViewModel, now: State<Long>, offline: Boolean, emptyList: String?, modifier: Modifier = Modifier) {
     val spacing = MonoThemeTokens.spacing
-    val channel = hero.channel
+    // The channel of the list before is gone with the first frame of an empty one.
+    val channel = hero.channel.takeIf { emptyList == null }
     val note = rememberPreviewNote(liveVm, channel, offline)
     Column(modifier) {
         Row(
             Modifier.heightIn(min = NAME_ROW),
             horizontalArrangement = Arrangement.spacedBy(spacing.md),
             verticalAlignment = Alignment.CenterVertically,
-        ) { if (channel != null) HeroName(channel) }
+        ) {
+            if (channel != null) HeroName(channel)
+            if (emptyList != null) {
+                MonoText(emptyList.westernDigits(), style = MonoThemeTokens.typography.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
         Spacer(Modifier.height(spacing.sm))
         HeroNow(rememberHeroProgramme(channel, liveVm), now, note)
     }

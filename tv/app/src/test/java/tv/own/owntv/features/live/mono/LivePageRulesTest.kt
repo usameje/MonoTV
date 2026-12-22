@@ -22,6 +22,7 @@ import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.ListStart
 import tv.own.owntv.features.live.ShownCategory
 import tv.own.owntv.features.live.listStart
+import tv.own.owntv.ui.components.OwnTVIcon
 
 /** The page's small rules: what stands in the cards' place, the list's order, and how often the guide is read. */
 class LivePageRulesTest {
@@ -43,6 +44,20 @@ class LivePageRulesTest {
         assertEquals(LiveContent.NOTHING_FOUND, content(searching = true))
         assertEquals(LiveContent.EMPTY, content())
         assertFalse(LiveContent.EMPTY.hasButton)
+    }
+
+    @Test
+    fun `a list without channels stops the preview and names itself, and only then`() {
+        val none = LiveContent.entries.filter { it.hasNoChannel }
+        assertEquals(listOf(LiveContent.NOTHING_FOUND, LiveContent.EMPTY), none)
+        assertFalse("a list still being read keeps the preview", content(loading = true).hasNoChannel)
+    }
+
+    @Test
+    fun `an empty list has its pill's icon`() {
+        assertEquals(OwnTVIcon.FAVORITE, emptyListIcon(LiveKey.Favorites))
+        assertEquals(OwnTVIcon.HISTORY, emptyListIcon(LiveKey.History))
+        assertEquals(OwnTVIcon.LIVE_TV, emptyListIcon(LiveKey.Folder(1)))
     }
 
     @Test

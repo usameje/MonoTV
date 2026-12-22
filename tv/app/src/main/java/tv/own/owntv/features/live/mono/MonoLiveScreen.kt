@@ -99,7 +99,10 @@ private fun BoxScope.LiveFrame(
         Box(
             Modifier.fillMaxWidth(0.62f).height(top - spacing.lg).padding(start = spacing.tvSafeHorizontal),
             contentAlignment = Alignment.BottomStart,
-        ) { LiveHero(state.hero, state.liveVm, state.slot.now, monoLive.isOffline) }
+        ) {
+            val emptyList = if (state.content.hasNoChannel) monoCategoryText(selectedLabel(state)) else null
+            LiveHero(state.hero, state.liveVm, state.slot.now, monoLive.isOffline, emptyList)
+        }
     }
 
     val area = Modifier

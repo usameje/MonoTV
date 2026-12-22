@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -35,7 +36,8 @@ internal fun LivePageEffects(state: LivePageState) {
         EnterCardsEffect(state)
         AfterPlayerEffect(state)
         RevealEffect(state)
-        LivePreviewEffect(state, active = state.calls.previewEnabled && !modal)
+        EmptyListEffect(state)
+        LivePreviewEffect(state, active = state.calls.previewEnabled && !modal && !state.content.hasNoChannel)
         AfterModalEffect(state, modal)
     }
     BackHandler(enabled = cardsOnScreen && state.contentFocused && !modal) {
@@ -120,6 +122,21 @@ private fun ClosedCategoryEffect(state: LivePageState) {
     val sealed by state.liveVm.selectedSealed.collectAsStateWithLifecycle()
     LaunchedEffect(sealed, state.calls.previewEnabled) {
         if (sealed && state.calls.previewEnabled) {
+            state.liveVm.stopPreview()
+            state.hero.channel = null
+        }
+    }
+}
+
+/** A list without channels shows none: the preview of the list before stops, and the hero names this one. */
+@Composable
+private fun EmptyListEffect(state: LivePageState) {
+    val empty = state.content.hasNoChannel
+    LaunchedEffect(empty, state.calls.previewEnabled) {
+        if (!empty || !state.calls.previewEnabled) return@LaunchedEffect
+        // Back from the timetable the page may still hold the answer for the list it was left with.
+        withFrameNanos { }
+        if (state.content.hasNoChannel) {
             state.liveVm.stopPreview()
             state.hero.channel = null
         }

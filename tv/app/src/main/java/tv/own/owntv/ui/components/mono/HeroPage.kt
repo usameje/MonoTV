@@ -179,6 +179,7 @@ fun HeroPage(
     rows: HeroRows.() -> Unit,
 ) {
     val spacing = MonoThemeTokens.spacing
+    val colors = MonoThemeTokens.colors
     val mode by rememberUpdatedState(state.mode)
     val hints = remember { MonoHintState() }
     LaunchedEffect(listState, state.browsing, rowAreaKey, restore?.rowIndex) {
@@ -217,6 +218,8 @@ fun HeroPage(
                     .padding(top = rowTop)
                     .fillMaxWidth()
                     .height(maxHeight - rowTop - hintRoom)
+                    // The featured states go on to the screen's end: only over the hint bar's strip is there an edge.
+                    .softRowsEnd({ listState.layoutInfo }, colors.background) { state.browsing }
                     .onFocusChanged { state.browsing = it.hasFocus }
                     .focusProperties {
                         // Focus leaves the rows only when sent: not to the faded bar or buttons.
