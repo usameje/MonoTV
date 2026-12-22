@@ -172,11 +172,13 @@ One cleaning for all three, only for showing. A name the **user** typed is shown
 
 **"8K" is a brand, not a quality.** Real 8K channels practically do not exist, and providers write it in front of everything. As a tag it comes off and gives no badge and no detail. Inside a name it stays as text.
 
-**The quality** comes from the other tags: `4K`/`UHD`/`2160P`/`3840P` = 4K, `FHD`/`1080P` = FHD, `HD`/`720P` = HD, `SD` = no badge. Tags at the end win over any other. The same rank (`ChannelFacets.qualityRank`) decides the badge, the order of the player's Sources list and the Sports quality filter, on TV and mobile. Films and series have their own parser and are not changed.
+**The quality** comes from the other tags: `4K`/`UHD`/`2160P`/`3840P` = 4K, `FHD`/`1080P` = FHD, `HD`/`720P` = HD, `SD` = no badge; `RAW` and `HEVC` say nothing. Tags at the end win over any other. **A channel without a quality of its own takes its provider category's** (`Sports HD`, `North 3840P`), also in Favourites, Search and Recently watched, because many providers write it only there. An `SD` of its own is an answer: the category is not asked. `ChannelQuality` gives this one value to the badge and to the order of the player's Sources list, on TV and mobile; each category is read once, off the main thread. The Sports quality filter still reads the channel's own name (`ChannelFacets`). Films and series have their own parser and are not changed.
+
+**Letters the font cannot draw** (`PlainLetters`): small capitals, phonetic, boxed, circled and full-width letters become plain ones, `ᴹᴼⱽᶦᴱˢ` is `MOVIES`. Other scripts and the accents of real languages stay. A test reads the font file, so the table and the font cannot drift apart.
 
 | Provider name | Shown | Badge |
 | :-- | :-- | :-- |
-| `8K: ⚽ North Sports 1` | North Sports 1 | none |
+| `8K: ⚽ North Sports 1` | North Sports 1 | none, or its category's |
 | `8K: North 1 HD` | North 1 | HD |
 | `8K North 3840P` | North | 4K |
 | `4K: North 1 HD` | North 1 | HD |
@@ -282,6 +284,13 @@ The first time Live opens after an app start it shows **Home**. Later in the sam
 
 The setting is stored only when the user changes it, so an explicit "on" can be told apart from the old default. One exception: a restored backup may have written the value; this is checked in stage 3.
 
+### Start and Back in detail (`LiveSteps`, already used by the current page)
+
+- **Start** on the current or an earlier programme goes to the category list; from a later one it steps back to the current one first. The programme under the cursor decides, not the distance to the clock, so it also works when a programme ended while the user waited. Until the user moves it, the time cursor runs with the clock.
+- **Back:** another time → now; grid → category list, on the chosen category; list → tabs.
+- **Focus into the list** scrolls the chosen category into view, waits until its row is placed, then asks. If the row does not take focus, the search field above the list does.
+- **Focus into the grid** waits while the rows load. An empty or closed category sends it back to the list; walking on in the list ends the wait.
+
 ### Focus memory
 
 `LiveFocusMemory` keeps, per profile and per list, the channel id and its position; for Home also the row. It survives the player, panels, Back and tab changes. Restoring is event-driven, as on the hub: the pager starts at the stored position, and the card takes focus when placed. If the channel is gone, the nearest card gets focus. After zapping in the player, focus returns to the channel last watched when it is in the same list, else to the card that was left.
@@ -319,6 +328,17 @@ This file is public, so it lists what will be covered, not which paths are weake
 **Profile switch.** Each view model that remembers something of a profile clears it itself, through one shared helper (`onProfileSwitch`) that fires once per real change: Multiview choice and grid, preview and pane, zap list, previous channel, pending zap, catch-up target, opened films and series with their back stacks, Live selection, search text and focus memory. Anything still playing is stopped.
 
 The mobile app's copies of the check stay; it can move to the gate in its own task.
+
+---
+
+**A category lock lasts one visit (TV).** What the PIN opened stays open only while the user is inside the category (`CategoryVisit`):
+
+- Inside: the category itself, its options and dialogs, a Details page opened from it, and the player started from it, CH+/- in the same list included. Coming back from the player does not ask again.
+- Leaving: another category, tab or section, the hub of Movies or Series, opening another category with the PIN, or tuning to a channel that is not in the category. Moving focus over the list without choosing is not leaving.
+- After leaving, everything is as before the PIN. Its rows and its preview go at once: each choice of a category has a list of its own (`KeyedPages`), and a closed category has none.
+- Home, the hubs, Library, More, Downloads and Recordings never show what the PIN opened.
+- Leaving the app and a profile change work as before. The Settings PIN for long-press changes is a separate one and keeps its own time.
+- Mobile keeps a category open until the app is left or the profile changes. The same rule there needs `CategoryVisit` fed by its navigation, `perVisit = true` for its `CategoryLockFlow`, and lists that belong to one choice.
 
 ---
 
@@ -427,6 +447,25 @@ ROADMAP note in stage 8: an "On now" row under the live player, as Prime has, fo
 - The current page shows a heading as a title line in the guide list. The old interface (switch "New interface" off) still shows them as channels; its CH+/- skips them.
 - A profile switch also stops what plays when the profile changes without the profile picker.
 - `LiveCategoryMemory`'s default is a setting shared with mobile: stage 3 changes it for TV only, so mobile stays as it is.
+
+- **Fixes after the first TV test (2026-12-22):** the lock per visit (section 5), badges from the category and plain letters (3.2), Start and Back (section 4), and the slowness below. `prime-ux-spec.md` section 5 still says that Back in Live returns to the tabs; the owner decides when that line changes.
+
+### Measured on the Fire TV (2026-12-22)
+
+`LiveTimesTest` in `core/`, run through the test APK: 20,000 invented channels, 200 categories, database in memory, debug build. Medians.
+
+| Part | At `6cc8016` | After stage 2 | Now |
+| :-- | --: | --: | --: |
+| One row's guide judged (120 programmes) | not done | 12.5 ms | 4.5–5.8 ms |
+| One decorated name, first read | 0.19–0.23 ms | 1.56 ms | 1.03 ms |
+| One name with a tag, first read | 0.17 ms | not measured | 0.55 ms |
+| Heading query | not there | 0.24 s | 0.23–0.28 s, unchanged |
+| First page of a category | not measured | 13 ms | 12–17 ms, unchanged |
+| Category reads of one gate check (3) | not measured | 11 ms | 10–14 ms, unchanged |
+
+What counted most is where the first two ran: on the main thread, the guide of every visible row again on each focus step. They now run off it, once per read. Whole-page times (category chosen → first rows, focus step, preview start) are only in the log so far; the baseline in section 10 reads them.
+
+New log lines (`adb logcat -s OwnTVPerf`): `live_category`, `live_focus_step`, `live_preview`, `live_preview_playing`, `heading_query`.
 
 ### Core changes
 
