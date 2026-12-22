@@ -6,6 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tv.own.owntv.core.theme.UiZoom
 
 /** Zoom, text sizes and recent searches belong to each profile; sizes fall back to the shared value, searches do not. */
 class ProfileDisplaySettingsTest {
@@ -26,6 +27,23 @@ class ProfileDisplaySettingsTest {
         assertEquals(90, profileInt(prefs, zoom))
         prefs[active] = 3L
         assertEquals(140, profileInt(prefs, zoom))
+    }
+
+    @Test
+    fun `with no zoom saved the app's own default shows, a saved zoom is never changed`() {
+        for (tvOrMobile in listOf(100, UiZoom.DEFAULT)) {
+            assertEquals(tvOrMobile, uiZoomOf(mutablePreferencesOf(), tvOrMobile))
+            assertEquals(tvOrMobile, uiZoomOf(mutablePreferencesOf(active to 2L), tvOrMobile))
+            assertEquals(90, uiZoomOf(mutablePreferencesOf(active to 2L, profileIntKey(zoom, 2) to 90), tvOrMobile))
+            assertEquals(110, uiZoomOf(mutablePreferencesOf(active to 2L, zoom to 110), tvOrMobile))
+        }
+    }
+
+    @Test
+    fun `the default is 90 for an app that names none, as mobile does`() {
+        assertEquals(90, UiZoom.DEFAULT)
+        val mobile = File("../../mobile/app/src/main/java/tv/own/owntv/mobile/OwnTVMobileApp.kt").readText()
+        assertTrue(mobile.contains("coreModule(),"))
     }
 
     @Test

@@ -26,7 +26,10 @@ import tv.own.owntv.ui.theme.LocalMainFontFamily
 /** Baseline scale so Mono TV renders at its natural 90% design proportions when UI Zoom is 100%. */
 internal const val MONO_TV_BASE_SCALE = 0.90f
 
-/** Default UI Zoom percentage presented to Mono TV users (maps to [MONO_TV_BASE_SCALE]). */
+/**
+ * The TV's UI zoom while nothing is saved, and what Reset gives: 100% is the size every layout is designed
+ * for (drawn at [MONO_TV_BASE_SCALE]). The one source; core gets it through `coreModule`.
+ */
 internal const val MONO_TV_DEFAULT_ZOOM = 100
 
 /** Active resolved [MonoThemeId] provided once at the Activity root by [MonoShellTheme]. */

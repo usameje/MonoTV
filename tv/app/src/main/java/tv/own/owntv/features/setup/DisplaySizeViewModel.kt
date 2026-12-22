@@ -22,7 +22,7 @@ import tv.own.owntv.core.theme.UiZoom
 class DisplaySizeViewModel(private val settings: SettingsRepository) : ViewModel() {
 
     val uiZoomPercent: StateFlow<Int> = settings.uiZoomPercent
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiZoom.DEFAULT)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), settings.defaultUiZoom)
 
     val fontSizePercent: StateFlow<Int> = settings.fontCustomization
         .map { it.sizePercent }
@@ -44,12 +44,7 @@ class DisplaySizeViewModel(private val settings: SettingsRepository) : ViewModel
     }
 
     fun reset() = viewModelScope.launch {
-        val defaultZoom = if (settings.useNewUi.first()) {
-            tv.own.owntv.features.shell.mono.MONO_TV_DEFAULT_ZOOM
-        } else {
-            UiZoom.DEFAULT
-        }
-        settings.setUiZoomPercent(defaultZoom)
+        settings.setUiZoomPercent(settings.defaultUiZoom)
         val current = settings.fontCustomization.first()
         settings.setFontCustomization(current.copy(sizePercent = UiFontScale.DEFAULT))
     }

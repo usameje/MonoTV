@@ -29,7 +29,7 @@ class GalleryActivity : ComponentActivity() {
         )
         setContent {
             val settings: SettingsRepository = koinInject()
-            val zoom by settings.uiZoomPercent.collectAsStateWithLifecycle(initialValue = UiZoom.DEFAULT)
+            val zoom by settings.uiZoomPercent.collectAsStateWithLifecycle(initialValue = settings.defaultUiZoom)
             val font by settings.fontCustomization.collectAsStateWithLifecycle(initialValue = null)
             val animations by settings.animationLevel.collectAsStateWithLifecycle(initialValue = AnimationLevel.FULL)
             val base = LocalDensity.current

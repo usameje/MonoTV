@@ -161,7 +161,7 @@ class OwnTVMobileApp : Application(), androidx.work.Configuration.Provider {
             androidLogger(if (BuildConfig.DEBUG) Level.ERROR else Level.NONE)
             androidContext(this@OwnTVMobileApp)
             modules(
-                coreModule, databaseModule, dataModule, playerModule, shellModule,
+                coreModule(), databaseModule, dataModule, playerModule, shellModule,
                 liveModule, libraryModule, guideModule, homeModule, searchModule,
                 downloadsModule, settingsModule, sportsModule,
             )

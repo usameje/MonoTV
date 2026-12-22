@@ -154,7 +154,7 @@ class ShellViewModel(
     val monoTheme: StateFlow<MonoThemeId?> = observeMonoTheme(settings.monoTheme, viewModelScope)
 
     val uiZoomPercent: StateFlow<Int> = settings.uiZoomPercent
-        .stateIn(viewModelScope, SharingStarted.Eagerly, UiZoom.DEFAULT)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, settings.defaultUiZoom)
 
     val fontCustomization: StateFlow<FontCustomization> = settings.fontCustomization
         .stateIn(viewModelScope, SharingStarted.Eagerly, FontCustomization())

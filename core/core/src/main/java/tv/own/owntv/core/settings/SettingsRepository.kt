@@ -284,7 +284,12 @@ object SeekSteps {
  * Persists app-level preferences: global ones in the settings file, per-profile ones under keys that
  * carry the profile id.
  */
-class SettingsRepository(private val context: Context, private val localeStore: LocaleStore) :
+class SettingsRepository(
+    private val context: Context,
+    private val localeStore: LocaleStore,
+    /** The UI zoom while the user has chosen none; each app has its own. */
+    val defaultUiZoom: Int = UiZoom.DEFAULT,
+) :
     CustomizePinSettings by CustomizePinStore(context.dataStore) {
 
     /**
@@ -3091,9 +3096,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     // profile exists (the setup wizard) the shared key is what is written, so every profile starts there.
     // Both flows follow the active profile, so a profile switch re-sizes the app like any other change.
 
-    val uiZoomPercent: Flow<Int> = prefsFlow { prefs ->
-        UiZoom.clamp(profileInt(prefs, Keys.UI_ZOOM_PCT) ?: UiZoom.DEFAULT)
-    }
+    val uiZoomPercent: Flow<Int> = prefsFlow { prefs -> uiZoomOf(prefs, defaultUiZoom) }
 
     suspend fun setUiZoomPercent(percent: Int) {
         context.dataStore.edit { it[profileIntWriteKey(it, Keys.UI_ZOOM_PCT)] = UiZoom.clamp(percent) }
@@ -4236,6 +4239,10 @@ internal fun profileIntKey(shared: Preferences.Key<Int>, profileId: Long): Prefe
 /** The active profile's own value, else the shared one every profile used before sizes were per profile. */
 internal fun profileInt(prefs: Preferences, shared: Preferences.Key<Int>): Int? =
     activeProfileOf(prefs)?.let { prefs[profileIntKey(shared, it)] } ?: prefs[shared]
+
+/** The UI zoom to show: what is saved, else the app's [default]. */
+internal fun uiZoomOf(prefs: Preferences, default: Int): Int =
+    UiZoom.clamp(profileInt(prefs, SettingsRepository.Keys.UI_ZOOM_PCT) ?: default)
 
 /** Where a size is written: the active profile's own key, or the shared one before any profile exists. */
 internal fun profileIntWriteKey(prefs: Preferences, shared: Preferences.Key<Int>): Preferences.Key<Int> =
