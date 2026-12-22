@@ -152,6 +152,8 @@
     <string name="content_reorder_channel">إعادة ترتيب القناة</string>
     <string name="content_hide_channel">إخفاء القناة</string>
     <string name="content_remove_history">إزالة من سجل المشاهدة</string>
+    <string name="content_remove_continue">إزالة من متابعة المشاهدة</string>
+    <string name="content_title_gone">لم يعد هذا العنوان في قائمة التشغيل</string>
     <string name="content_no_channels_here">لا توجد قنوات هنا.</string>
     <string name="content_no_channels_found">لم يتم العثور على قنوات لـ «<xliff:g id="query">%1$s</xliff:g>»</string>
     <string name="content_match_epg">مطابقة دليل البرامج الإلكتروني</string>

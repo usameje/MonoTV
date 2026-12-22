@@ -70,7 +70,7 @@ private class SeriesBrowseModel(
     override val recent = hub.seriesRecent
     override val continueItems = hub.seriesContinue
     override val favorites = hub.seriesFavorites
-    override val continueProgress = hub.seriesContinueProgress
+    override val continueCards = hub.seriesContinueCards
     override val allCount = hub.seriesAllCount
     override val categoryCounts = hub.seriesCategoryCounts
     override val categoryPreviews = hub.seriesCatPreviews

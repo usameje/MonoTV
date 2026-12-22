@@ -116,6 +116,8 @@
     <string name="content_reorder_channel">Omarranger kanal</string>
     <string name="content_hide_channel">Skjul kanal</string>
     <string name="content_remove_history">Fjern fra historik</string>
+    <string name="content_remove_continue">Fjern fra Se videre</string>
+    <string name="content_title_gone">Denne titel er ikke længere på din playliste</string>
     <string name="content_no_channels_here">Ingen kanaler her.</string>
     <string name="content_no_channels_found">Der blev ikke fundet nogen kanaler for “<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_match_epg">Match EPG</string>

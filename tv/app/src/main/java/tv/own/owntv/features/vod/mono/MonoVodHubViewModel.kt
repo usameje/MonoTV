@@ -45,6 +45,8 @@ import tv.own.owntv.core.metadata.toCachedArtwork
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.features.home.ContinueCard
+import tv.own.owntv.features.home.toContinueCard
 
 /**
  * Shared Level 1 / Level 2 state & bounded lazy preview loader for Movies and Series in `MonoShell`.
@@ -143,29 +145,6 @@ internal class MonoVodHubViewModel(
         .flatMapLatest { s -> if (s.sourceIds.isEmpty()) flowOf(0) else seriesDao.countAll(s.sourceIds) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
-    /** Resume fraction (0..1) for the continue-watching row's 2:3 progress bars. */
-    val movieContinueProgress: StateFlow<Map<Long, Float>> = movieScope
-        .flatMapLatest { s ->
-            if (s.profileId < 0) flowOf(emptyMap())
-            else progressDao.observeMovieProgress(s.profileId).map { rows ->
-                rows.filter { it.durationMs > 0 && it.positionMs > 0L &&
-                    it.positionMs < (it.durationMs * 0.95f).toLong() }
-                    .associate { it.itemId to it.positionMs.toFloat() / it.durationMs }
-            }
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
-
-    val seriesContinueProgress: StateFlow<Map<Long, Float>> = seriesScope
-        .flatMapLatest { s ->
-            if (s.profileId < 0) flowOf(emptyMap())
-            else progressDao.observeLatestEpisodeProgressPerSeries(s.profileId).map { rows ->
-                rows.filter { it.durationMs > 0 && it.positionMs > 0L &&
-                    it.positionMs < (it.durationMs * 0.95f).toLong() }
-                    .associate { it.seriesId to it.positionMs.toFloat() / it.durationMs }
-            }
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
-
     /** Bumped when the hub is shown again: the Favorites grid can reorder the list without changing who is in it. */
     private val favoritesTick = MutableStateFlow(0)
 
@@ -217,6 +196,15 @@ internal class MonoVodHubViewModel(
     fun setContinueFeed(movies: List<LauncherContinuationItem>, series: List<LauncherContinuationItem>) {
         continueFeed.value = ContinueFeed(movies, series)
     }
+
+    /** What each Continue watching card plays and shows, by film id and by show id, from the same feed as the rows. */
+    val movieContinueCards: StateFlow<Map<Long, ContinueCard>> = continueFeed
+        .map { feed -> feed.movies.mapNotNull { it.toContinueCard() }.associateBy { it.playId } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    val seriesContinueCards: StateFlow<Map<Long, ContinueCard>> = continueFeed
+        .map { feed -> feed.series.mapNotNull { it.toContinueCard() }.associateBy { it.showId ?: it.playId } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     val movieContinue: StateFlow<List<MovieEntity>> = combine(movieScope, continueFeed.map { it.movies }.distinctUntilChanged()) { s, items -> s to items }
         .mapLatest { (s, items) -> continueMovies(s, items) }

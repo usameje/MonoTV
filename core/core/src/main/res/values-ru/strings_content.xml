@@ -134,6 +134,8 @@
     <string name="content_reorder_channel">Изменить порядок канала</string>
     <string name="content_hide_channel">Скрыть канал</string>
     <string name="content_remove_history">Удалить из истории</string>
+    <string name="content_remove_continue">Убрать из «Продолжить просмотр»</string>
+    <string name="content_title_gone">Этого названия больше нет в вашем плейлисте</string>
     <string name="content_no_channels_here">Здесь нет каналов.</string>
     <string name="content_no_channels_found">По запросу «<xliff:g id="query">%1$s</xliff:g>» каналы не найдены</string>
     <string name="content_match_epg">Сопоставить EPG</string>

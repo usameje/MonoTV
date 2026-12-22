@@ -84,7 +84,7 @@ private class MovieBrowseModel(
     override val recent = hub.movieRecent
     override val continueItems = hub.movieContinue
     override val favorites = hub.movieFavorites
-    override val continueProgress = hub.movieContinueProgress
+    override val continueCards = hub.movieContinueCards
     override val allCount = hub.movieAllCount
     override val categoryCounts = hub.movieCategoryCounts
     override val categoryPreviews = hub.movieCatPreviews

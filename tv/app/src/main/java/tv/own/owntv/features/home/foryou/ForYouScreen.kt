@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -47,8 +46,13 @@ import tv.own.owntv.ui.components.mono.LocalHeroLayout
 import tv.own.owntv.ui.components.mono.LocalHeroMode
 import tv.own.owntv.ui.components.mono.RowRestore
 import tv.own.owntv.ui.components.mono.SEE_ALL_FOCUS_KEY
-import tv.own.owntv.ui.components.mono.rowTop
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.components.rememberInAppToast
+import tv.own.owntv.ui.components.mono.MonoToast
+import tv.own.owntv.ui.components.mono.rememberFocusedBounds
+import tv.own.owntv.ui.components.mono.trackFocusedBounds
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.rememberUpdatedState
 
 private const val PANEL_REST_MS = 300L
 
@@ -64,7 +68,6 @@ internal fun ForYouScreen(
     monoHome: MonoHomeHost,
     trailerAllowed: Boolean = true,
     onPlayMovie: (movieId: Long, positionMs: Long) -> Unit,
-    onPlayEpisode: (seriesId: Long, episodeId: Long, positionMs: Long) -> Unit,
     onPlayChannel: (channelId: Long, zapChannels: List<ChannelEntity>) -> Unit,
     onOpenMovie: (MovieEntity) -> Unit,
     onOpenSeries: (SeriesEntity) -> Unit,
@@ -123,6 +126,16 @@ internal fun ForYouScreen(
         )
     }
 
+    val toast = rememberInAppToast()
+    val focusedBounds = rememberFocusedBounds()
+    val resources = LocalContext.current.resources
+    val openSeries by rememberUpdatedState(onOpenSeries)
+    val host by rememberUpdatedState(monoHome)
+    val continueWatching = remember { ForYouContinue({ host }, { openSeries(it) }, { toast.show(resources.getString(it)) }) }
+    continueWatching.rowFocus.OnRowGone(continueItems.isEmpty()) {
+        if (slides.isNotEmpty()) heroEntry() else runCatching { monoHome.heroState.firstRow.requestFocus() }
+    }
+
     var focusedCard by remember { mutableStateOf<FocusedCardTarget?>(null) }
     PanelRestEffect(focusedCard, forYouVm, monoHome, homeState.trendingExtras, cachedArtwork, panelMeta)
 
@@ -173,47 +186,51 @@ internal fun ForYouScreen(
         onEntryHook = onEntryHook,
     )
 
-    when {
-        initialLoading -> ForYouLoadingView(monoHome, modifier)
-        isEmpty -> ForYouEmptyView(monoHome, emptyActionFocus, onSeeAllLive, modifier)
-        else -> {
-            val guide = if (homeState.favoriteGuide.channels.isNotEmpty()) homeState.favoriteGuide else fallbackGuide
-            ForYouPopulatedView(
-                monoHome = monoHome,
-                homeVm = homeVm,
-                forYouVm = forYouVm,
-                homeState = homeState,
-                trailerAllowed = trailerAllowed,
-                slides = slides,
-                activeSlideIndex = activeSlideIndex,
-                onSlideChanged = { activeSlideIndex = it },
-                visibleRows = visibleRows,
-                continueItems = continueItems,
-                newMovies = newMoviesState.items,
-                newSeries = newSeriesState.items,
-                guide = guide,
-                cachedArtwork = cachedArtwork,
-                cachedPosters = cachedPosters,
-                panelMeta = panelMeta,
-                heroListState = heroListState,
-                rowListStates = rowListStates,
-                rowCardRequesters = rowCardRequesters,
-                restore = rowRestore,
-                scope = scope,
-                onPlayMovie = onPlayMovie,
-                onPlayEpisode = onPlayEpisode,
-                onPlayChannel = onPlayChannel,
-                onOpenMovie = onOpenMovie,
-                onOpenSeries = onOpenSeries,
-                onSeeAllMovies = onSeeAllMovies,
-                onSeeAllSeries = onSeeAllSeries,
-                onSeeAllLive = onSeeAllLive,
-                onChildFocused = onChildFocused,
-                onFocusedCardChanged = { focusedCard = it },
-                modifier = modifier,
-            )
+    Box(modifier.trackFocusedBounds(focusedBounds)) {
+        when {
+            initialLoading -> ForYouLoadingView(monoHome, Modifier)
+            isEmpty -> ForYouEmptyView(monoHome, emptyActionFocus, onSeeAllLive, Modifier)
+            else -> {
+                val guide = if (homeState.favoriteGuide.channels.isNotEmpty()) homeState.favoriteGuide else fallbackGuide
+                ForYouPopulatedView(
+                    monoHome = monoHome,
+                    homeVm = homeVm,
+                    forYouVm = forYouVm,
+                    homeState = homeState,
+                    trailerAllowed = trailerAllowed,
+                    slides = slides,
+                    activeSlideIndex = activeSlideIndex,
+                    onSlideChanged = { activeSlideIndex = it },
+                    visibleRows = visibleRows,
+                    continueItems = continueItems,
+                    newMovies = newMoviesState.items,
+                    newSeries = newSeriesState.items,
+                    guide = guide,
+                    cachedArtwork = cachedArtwork,
+                    cachedPosters = cachedPosters,
+                    panelMeta = panelMeta,
+                    heroListState = heroListState,
+                    rowListStates = rowListStates,
+                    rowCardRequesters = rowCardRequesters,
+                    restore = rowRestore,
+                    scope = scope,
+                    onPlayMovie = onPlayMovie,
+                    continueWatching = continueWatching,
+                    onPlayChannel = onPlayChannel,
+                    onOpenMovie = onOpenMovie,
+                    onOpenSeries = onOpenSeries,
+                    onSeeAllMovies = onSeeAllMovies,
+                    onSeeAllSeries = onSeeAllSeries,
+                    onSeeAllLive = onSeeAllLive,
+                    onChildFocused = onChildFocused,
+                    onFocusedCardChanged = { focusedCard = it },
+                    modifier = Modifier,
+                )
+            }
         }
+        MonoToast(toast, avoid = focusedBounds)
     }
+    continueWatching.Panel()
 }
 
 @Composable
@@ -346,7 +363,7 @@ private fun ForYouPopulatedView(
     restore: RowRestore?,
     scope: CoroutineScope,
     onPlayMovie: (Long, Long) -> Unit,
-    onPlayEpisode: (Long, Long, Long) -> Unit,
+    continueWatching: ForYouContinue,
     onPlayChannel: (Long, List<ChannelEntity>) -> Unit,
     onOpenMovie: (MovieEntity) -> Unit,
     onOpenSeries: (SeriesEntity) -> Unit,
@@ -413,7 +430,7 @@ private fun ForYouPopulatedView(
                     rowId, continueItems, newMovies, newSeries, homeState.trendingItems,
                     homeState.trendingExtras, homeState.favoriteLive, guide,
                     cachedArtwork, cachedPosters, panelMeta, rListState, initialKey, requester, onSeeAllFocus,
-                    onRowFocus, onPlayMovie, onPlayEpisode, onPlayChannel, onOpenMovie, onOpenSeries,
+                    onRowFocus, continueWatching, onPlayChannel, onOpenMovie, onOpenSeries,
                     onSeeAllMovies, onSeeAllSeries, onSeeAllLive,
                 )
             }
@@ -513,8 +530,7 @@ private fun ForYouRowContent(
     requester: FocusRequester,
     onSeeAllFocus: (Any) -> Unit,
     onRowFocus: (Any, HeroContent, ForYouResolveTarget?) -> Unit,
-    onPlayMovie: (Long, Long) -> Unit,
-    onPlayEpisode: (Long, Long, Long) -> Unit,
+    continueWatching: ForYouContinue,
     onPlayChannel: (Long, List<ChannelEntity>) -> Unit,
     onOpenMovie: (MovieEntity) -> Unit,
     onOpenSeries: (SeriesEntity) -> Unit,
@@ -525,7 +541,7 @@ private fun ForYouRowContent(
     when (rowId) {
         ForYouRowId.CONTINUE -> ContinueWatchingRow(
             continueItems, cachedArtwork, panelMeta, listState, initialKey, requester,
-            onSeeAllFocus, { k, h, t -> onRowFocus(k, h, t) }, onPlayMovie, onPlayEpisode,
+            onSeeAllFocus, { k, h, t -> onRowFocus(k, h, t) }, continueWatching,
         )
         ForYouRowId.NEW_MOVIES -> NewMoviesRow(
             newMovies, cachedArtwork, cachedPosters, panelMeta, listState, initialKey, requester,

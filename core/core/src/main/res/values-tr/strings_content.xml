@@ -116,6 +116,8 @@
     <string name="content_reorder_channel">Kanalı yeniden sırala</string>
     <string name="content_hide_channel">Kanalı gizle</string>
     <string name="content_remove_history">İzleme geçmişinden kaldır</string>
+    <string name="content_remove_continue">İzlemeye devam et listesinden kaldır</string>
+    <string name="content_title_gone">Bu yapım artık oynatma listenizde yok</string>
     <string name="content_no_channels_here">Burada kanal yok.</string>
     <string name="content_no_channels_found">“<xliff:g id="query">%1$s</xliff:g>” için kanal bulunamadı</string>
     <string name="content_match_epg">EPG\'yi eşleştir</string>

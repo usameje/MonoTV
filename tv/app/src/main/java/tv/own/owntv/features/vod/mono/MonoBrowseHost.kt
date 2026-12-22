@@ -11,6 +11,7 @@ import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.HeroPageState
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.components.TechBadge
+import tv.own.owntv.features.shell.ContinueActions
 
 /** Prime Video 2-level TV browse metrics for Movies & Series inside `MonoShell`. */
 internal object MonoBrowseMetrics {
@@ -31,6 +32,8 @@ internal data class MonoBrowseHost(
     val trailerAllowed: Boolean,
     val activeProfileId: Long?,
     val activePlaylistId: Long,
+    /** OK on a Continue watching card: plays it at once. */
+    val continueActions: ContinueActions,
 )
 
 /** The rail's own category name, provider tags stripped, `All` from [allLabelRes]. */

@@ -125,6 +125,8 @@
     <string name="content_reorder_channel">Réorganiser la chaîne</string>
     <string name="content_hide_channel">Masquer la chaîne</string>
     <string name="content_remove_history">Retirer de l’historique</string>
+    <string name="content_remove_continue">Retirer de Continuer à regarder</string>
+    <string name="content_title_gone">Ce titre n\'est plus dans votre playlist</string>
     <string name="content_no_channels_here">Aucune chaîne ici.</string>
     <string name="content_no_channels_found">Aucune chaîne trouvée pour « <xliff:g id="query">%1$s</xliff:g> »</string>
     <string name="content_match_epg">Associer l’EPG</string>

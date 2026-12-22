@@ -16,7 +16,7 @@ import tv.own.owntv.ui.components.arranged
 import tv.own.owntv.ui.shared.components.MonoSidePanelDivider
 import tv.own.owntv.ui.shared.components.MonoSidePanelSection
 
-private val PRIMARY_KEYS = listOf("tmdb_details", "favourite", "hide", "delete_subtitles")
+private val PRIMARY_KEYS = listOf("tmdb_details", "favourite", "remove_continue", "hide", "delete_subtitles")
 
 /**
  * The panel's two groups: the few actions up top, in their fixed order, and everything else under the

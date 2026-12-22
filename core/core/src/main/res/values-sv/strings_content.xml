@@ -116,6 +116,8 @@
     <string name="content_reorder_channel">Ändra kanalens ordning</string>
     <string name="content_hide_channel">Dölj kanal</string>
     <string name="content_remove_history">Ta bort från visningshistoriken</string>
+    <string name="content_remove_continue">Ta bort från Fortsätt titta</string>
+    <string name="content_title_gone">Den här titeln finns inte längre i din spellista</string>
     <string name="content_no_channels_here">Inga kanaler här.</string>
     <string name="content_no_channels_found">Inga kanaler hittades för ”<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_match_epg">Matcha EPG</string>

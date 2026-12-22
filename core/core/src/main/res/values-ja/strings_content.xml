@@ -107,6 +107,8 @@
     <string name="content_reorder_channel">チャンネルを並べ替え</string>
     <string name="content_hide_channel">チャンネルを非表示</string>
     <string name="content_remove_history">視聴履歴から削除</string>
+    <string name="content_remove_continue">「視聴を続ける」から削除</string>
+    <string name="content_title_gone">このタイトルはプレイリストにありません</string>
     <string name="content_no_channels_here">ここにチャンネルはありません。</string>
     <string name="content_no_channels_found">「<xliff:g id="query">%1$s</xliff:g>」に一致するチャンネルは見つかりませんでした</string>
     <string name="content_match_epg">EPGを照合</string>

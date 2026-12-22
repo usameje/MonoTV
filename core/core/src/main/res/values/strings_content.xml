@@ -205,6 +205,10 @@
     <string name="content_hide_channel">Hide channel</string>
     <!-- Translators: Context-menu option to remove content from watch history. -->
     <string name="content_remove_history">Remove from History</string>
+    <!-- Translators: Long-press action on a "Continue watching" card: takes the title out of that row (its resume position is cleared). -->
+    <string name="content_remove_continue">Remove from Continue watching</string>
+    <!-- Translators: Short message when a "Continue watching" title was removed by the provider. -->
+    <string name="content_title_gone">This title is no longer in your playlist</string>
     <!-- Translators: Empty-state message when a channel category has no channels. -->
     <string name="content_no_channels_here">No channels here.</string>
     <!-- Translators: Empty-state message when a channel search returns no results. "query" is the user\'s search text. -->

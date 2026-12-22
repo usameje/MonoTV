@@ -541,6 +541,7 @@ internal fun MonoShell(
                                                 onFocusBar = { selectAndFocusBar(MainSection.HOME) },
                                                 activeProfileId = activeProfileId,
                                                 activePlaylistId = activePlaylistId,
+                                                continueActions = content.continueActions,
                                             )
                                         } else {
                                             null
@@ -564,6 +565,7 @@ internal fun MonoShell(
                                                 trailerAllowed = playerMode == PlayerMode.NONE && !detailsFullBleed,
                                                 activeProfileId = activeProfileId,
                                                 activePlaylistId = activePlaylistId,
+                                                continueActions = content.continueActions,
                                             )
                                         } else {
                                             null

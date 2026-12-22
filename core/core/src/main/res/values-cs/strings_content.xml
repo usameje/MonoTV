@@ -134,6 +134,8 @@
     <string name="content_reorder_channel">Změnit pořadí kanálu</string>
     <string name="content_hide_channel">Skrýt kanál</string>
     <string name="content_remove_history">Odebrat z historie</string>
+    <string name="content_remove_continue">Odebrat z Pokračovat ve sledování</string>
+    <string name="content_title_gone">Tento titul už ve vašem playlistu není</string>
     <string name="content_no_channels_here">Nejsou zde žádné kanály.</string>
     <string name="content_no_channels_found">Pro „<xliff:g id="query">%1$s</xliff:g>“ nebyly nalezeny žádné kanály</string>
     <string name="content_match_epg">Spárovat EPG</string>

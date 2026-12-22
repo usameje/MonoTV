@@ -116,6 +116,8 @@
     <string name="content_reorder_channel">Endre rekkefølge for kanal</string>
     <string name="content_hide_channel">Skjul kanal</string>
     <string name="content_remove_history">Fjern fra seerhistorikken</string>
+    <string name="content_remove_continue">Fjern fra Fortsett å se</string>
+    <string name="content_title_gone">Denne tittelen er ikke lenger i spillelisten din</string>
     <string name="content_no_channels_here">Ingen kanaler her.</string>
     <string name="content_no_channels_found">Fant ingen kanaler for «<xliff:g id="query">%1$s</xliff:g>»</string>
     <string name="content_match_epg">Match EPG</string>

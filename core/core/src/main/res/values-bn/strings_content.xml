@@ -116,6 +116,8 @@
     <string name="content_reorder_channel">চ্যানেলের ক্রম বদলান</string>
     <string name="content_hide_channel">চ্যানেল লুকান</string>
     <string name="content_remove_history">দেখার ইতিহাস থেকে সরান</string>
+    <string name="content_remove_continue">দেখা চালিয়ে যান থেকে সরান</string>
+    <string name="content_title_gone">এই শিরোনামটি আর আপনার প্লেলিস্টে নেই</string>
     <string name="content_no_channels_here">এখানে কোনো চ্যানেল নেই।</string>
     <string name="content_no_channels_found">“<xliff:g id="query">%1$s</xliff:g>”-এর জন্য কোনো চ্যানেল পাওয়া যায়নি</string>
     <string name="content_match_epg">EPG মেলান</string>

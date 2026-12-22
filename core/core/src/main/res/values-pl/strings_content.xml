@@ -134,6 +134,8 @@
     <string name="content_reorder_channel">Zmień kolejność kanału</string>
     <string name="content_hide_channel">Ukryj kanał</string>
     <string name="content_remove_history">Usuń z historii</string>
+    <string name="content_remove_continue">Usuń z Oglądaj dalej</string>
+    <string name="content_title_gone">Tego tytułu nie ma już na Twojej playliście</string>
     <string name="content_no_channels_here">Nie ma tu żadnych kanałów.</string>
     <string name="content_no_channels_found">Nie znaleziono kanałów dla „<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_match_epg">Dopasuj EPG</string>

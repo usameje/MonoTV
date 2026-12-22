@@ -116,6 +116,8 @@
     <string name="content_reorder_channel">चैनल का क्रम बदलें</string>
     <string name="content_hide_channel">चैनल छिपाएँ</string>
     <string name="content_remove_history">देखने के इतिहास से हटाएँ</string>
+    <string name="content_remove_continue">देखना जारी रखें से हटाएँ</string>
+    <string name="content_title_gone">यह शीर्षक अब आपकी प्लेलिस्ट में नहीं है</string>
     <string name="content_no_channels_here">यहाँ कोई channels नहीं हैं।</string>
     <string name="content_no_channels_found">“<xliff:g id="query">%1$s</xliff:g>” के लिए कोई चैनल नहीं मिला</string>
     <string name="content_match_epg">EPG मिलाएँ</string>

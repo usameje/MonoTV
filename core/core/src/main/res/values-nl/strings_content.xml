@@ -116,6 +116,8 @@
     <string name="content_reorder_channel">Zender opnieuw ordenen</string>
     <string name="content_hide_channel">Zender verbergen</string>
     <string name="content_remove_history">Uit kijkgeschiedenis verwijderen</string>
+    <string name="content_remove_continue">Verwijderen uit Verder kijken</string>
+    <string name="content_title_gone">Deze titel staat niet meer in je afspeellijst</string>
     <string name="content_no_channels_here">Hier zijn geen zenders.</string>
     <string name="content_no_channels_found">Geen zenders gevonden voor “<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_match_epg">EPG koppelen</string>

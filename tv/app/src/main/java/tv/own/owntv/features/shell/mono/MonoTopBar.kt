@@ -29,6 +29,7 @@ import tv.own.owntv.ui.components.mono.WeatherOutlineIcon
 import tv.own.owntv.ui.shared.format.formatClock
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.features.shell.ContinueActions
 
 /**
  * Everything [ForYouScreen] needs from [MonoShell] when it hosts the top bar inside [HeroPage].
@@ -40,6 +41,8 @@ internal class MonoHomeHost(
     val onFocusBar: () -> Unit,
     val activeProfileId: Long?,
     val activePlaylistId: Long,
+    /** A Continue watching card's actions: OK, "More details" and "Remove from Continue watching". */
+    val continueActions: ContinueActions,
 )
 
 @Composable

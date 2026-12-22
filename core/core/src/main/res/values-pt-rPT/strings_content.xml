@@ -125,6 +125,8 @@
     <string name="content_reorder_channel">Reordenar canal</string>
     <string name="content_hide_channel">Ocultar canal</string>
     <string name="content_remove_history">Remover do histórico</string>
+    <string name="content_remove_continue">Remover de Continuar a ver</string>
+    <string name="content_title_gone">Este título já não está na sua lista</string>
     <string name="content_no_channels_here">Não há canais aqui.</string>
     <string name="content_no_channels_found">Não foram encontrados canais para “<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_match_epg">Associar EPG</string>

@@ -18,6 +18,7 @@ import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.components.RatingSource
+import tv.own.owntv.features.home.ContinueCard
 
 /** A title being reordered by hand. */
 internal class MonoItemMove(val names: List<String>, val activeIndex: Int)
@@ -80,7 +81,8 @@ internal interface MonoVodModel<T : Any> {
     val continueItems: StateFlow<List<T>>
     /** "My List": the favourites, in their own order. */
     val favorites: StateFlow<List<T>>
-    val continueProgress: StateFlow<Map<Long, Float>>
+    /** What each Continue watching card plays, by [id]. */
+    val continueCards: StateFlow<Map<Long, ContinueCard>>
     val allCount: StateFlow<Int>
     val categoryCounts: StateFlow<Map<Long, Int>>
     val categoryPreviews: StateFlow<Map<Long, List<T>>>

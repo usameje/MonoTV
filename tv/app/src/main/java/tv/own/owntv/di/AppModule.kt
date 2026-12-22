@@ -91,6 +91,9 @@ val appModule = module {
                 .createFlow("episodes", emitInitialState = false).map { },
         )
     }
+    single<tv.own.owntv.features.home.ContinueLookup> {
+        tv.own.owntv.features.home.DaoContinueLookup(get(), get(), get(), get(), get(), get())
+    }
     single { tv.own.owntv.features.vod.mono.MetadataLanguage(settings = get(), scope = get()) }
     viewModelOf(::HomeViewModel)
     viewModelOf(::ForYouViewModel)

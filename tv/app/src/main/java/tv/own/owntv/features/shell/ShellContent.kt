@@ -59,7 +59,10 @@ internal class ShellContentState(
     val searchVm: SearchViewModel,
     val liveVm: LiveViewModel,
     val epgVm: tv.own.owntv.features.epg.EpgViewModel,
+    continueLookup: tv.own.owntv.features.home.ContinueLookup,
 ) {
+    val continueActions = ContinueActions(this, continueLookup)
+
     /** The caller's latest; set on every composition by [rememberShellContentState]. */
     lateinit var onSelectSection: (MainSection) -> Unit
 
@@ -163,8 +166,9 @@ internal fun rememberShellContentState(host: ShellHostScope, onSelectSection: (M
     // there is exactly ONE zap path: liveVm's. The Guide keeps its own EpgViewModel only for the grid.
     val liveVm = org.koin.androidx.compose.koinViewModel<LiveViewModel>()
     val epgVm = org.koin.androidx.compose.koinViewModel<tv.own.owntv.features.epg.EpgViewModel>()
+    val continueLookup = koinInject<tv.own.owntv.features.home.ContinueLookup>()
     val state = remember(host) {
-        ShellContentState(host, scope, shellVm, homeVm, movieVm, seriesVm, searchVm, liveVm, epgVm)
+        ShellContentState(host, scope, shellVm, homeVm, movieVm, seriesVm, searchVm, liveVm, epgVm, continueLookup)
     }
     state.onSelectSection = onSelectSection
     return state
@@ -236,7 +240,7 @@ internal fun ShellContentEffects(
         if (!profileOk || playerMode != PlayerMode.NONE) return@LaunchedEffect
         if (selectedSection == MainSection.HOME || (hubTab && (playerClosed || feedLoad.loadedFor != key))) {
             feedLoad.loadedFor = key
-            homeVm.refresh(activeProfileId)
+            if (playerClosed) homeVm.refreshAfterPlayback(activeProfileId) else homeVm.refresh(activeProfileId)
         }
     }
 

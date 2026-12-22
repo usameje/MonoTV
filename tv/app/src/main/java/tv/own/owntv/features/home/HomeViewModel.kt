@@ -135,6 +135,9 @@ data class ContinueTarget(
     val positionMs: Long = 0L,
 )
 
+/** How long after the player closed a saved position may still arrive. */
+private const val LATE_SAVE_MS = 3_000L
+
 class HomeViewModel(
     private val feed: HomeFeedReader,
     private val movieDao: MovieDao,
@@ -466,6 +469,24 @@ class HomeViewModel(
      */
     fun refresh(profileId: Long? = null) {
         reloadRequests.tryEmit(profileId?.takeIf { it >= 0 })
+    }
+
+    /**
+     * [refresh] after the player closed. The last position is saved in the background while the player closes,
+     * so the feed is read again if it lands after the first read: the row never shows the position before it.
+     */
+    fun refreshAfterPlayback(profileId: Long) {
+        refresh(profileId)
+        viewModelScope.launch {
+            kotlinx.coroutines.withTimeoutOrNull(LATE_SAVE_MS) {
+                combine(
+                    progressDao.observeMovieProgress(profileId),
+                    progressDao.observeLatestEpisodeProgressPerSeries(profileId),
+                ) { films, shows -> films to shows }
+                    .distinctUntilChanged()
+                    .collect { refresh(profileId) }
+            }
+        }
     }
 
     /**

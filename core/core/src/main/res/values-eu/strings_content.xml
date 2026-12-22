@@ -96,6 +96,8 @@
     <string name="content_reorder_channel">Berrantolatu kanala</string>
     <string name="content_hide_channel">Ezkutatu kanala</string>
     <string name="content_remove_history">Kendu historiatik</string>
+    <string name="content_remove_continue">Kendu Jarraitu ikusten ataletik</string>
+    <string name="content_title_gone">Izenburu hau jada ez dago zure zerrendan</string>
     <string name="content_no_channels_here">Ez dago kanalik hemen.</string>
     <string name="content_no_channels_found">Ez da kanalik aurkitu “<xliff:g id="query">%1$s</xliff:g>” bilaketarako</string>
     <string name="content_match_epg">Parekatu EPGa</string>

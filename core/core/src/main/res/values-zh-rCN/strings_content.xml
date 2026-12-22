@@ -107,6 +107,8 @@
     <string name="content_reorder_channel">重新排列频道</string>
     <string name="content_hide_channel">隐藏频道</string>
     <string name="content_remove_history">从观看记录中移除</string>
+    <string name="content_remove_continue">从“继续观看”中移除</string>
+    <string name="content_title_gone">此内容已不在您的播放列表中</string>
     <string name="content_no_channels_here">这里没有频道。</string>
     <string name="content_no_channels_found">未找到与“<xliff:g id="query">%1$s</xliff:g>”相关的频道</string>
     <string name="content_match_epg">匹配电子节目指南（EPG）</string>

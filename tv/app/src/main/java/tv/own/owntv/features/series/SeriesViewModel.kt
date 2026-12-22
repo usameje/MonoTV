@@ -1087,6 +1087,20 @@ class SeriesViewModel(
         return true
     }
 
+    /**
+     * [episode] from a Continue watching card, at once: the stored episodes are the queue (the whole show, so
+     * the next season follows), with no wait for a refresh from the provider. The show's page is not opened, so
+     * Back from the player returns to the card. False when nothing could be played.
+     */
+    suspend fun resumeEpisode(show: SeriesEntity, episode: EpisodeEntity, startPositionMs: Long, onInternal: () -> Unit): Boolean {
+        val queue = seriesDao.episodesBySeries(show.id).first().sortedWith(tv.own.owntv.core.content.EpisodeOrder.episodes)
+        if (queue.none { it.id == episode.id }) return false
+        playEpisodeQueue(show, queue, episode, startPositionMs, openPage = false)
+        if (!settings.externalPlayerSeries.first() || episode.drmConfig != null ||
+            tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(episode.streamUrl)) onInternal()
+        return true
+    }
+
     fun hasStackedSeries(): Boolean = seriesStack.isNotEmpty()
 
     fun closeSeries(): Boolean {
@@ -1168,9 +1182,10 @@ class SeriesViewModel(
         playEpisodeQueue(show, seasonEpisodes, episode, startPositionMs)
     }
 
-    fun playEpisodeQueue(show: SeriesEntity, queue: List<EpisodeEntity>, episode: EpisodeEntity, startPositionMs: Long = 0) {
+    /** [openPage]: the show's page is what the player closes back to. */
+    fun playEpisodeQueue(show: SeriesEntity, queue: List<EpisodeEntity>, episode: EpisodeEntity, startPositionMs: Long = 0, openPage: Boolean = true) {
         val jellyfin = tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(episode.streamUrl)
-        _openedSeries.value = show
+        if (openPage) _openedSeries.value = show
         _playingSeries.value = show
         cursor.playing(episode, _openedSeries.value?.id)
         viewModelScope.launch {

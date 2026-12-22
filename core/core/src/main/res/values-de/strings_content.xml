@@ -116,6 +116,8 @@
     <string name="content_reorder_channel">Sender neu anordnen</string>
     <string name="content_hide_channel">Sender ausblenden</string>
     <string name="content_remove_history">Aus dem Wiedergabeverlauf entfernen</string>
+    <string name="content_remove_continue">Aus „Weiterschauen“ entfernen</string>
+    <string name="content_title_gone">Dieser Titel ist nicht mehr in deiner Playlist</string>
     <string name="content_no_channels_here">Hier sind keine Sender.</string>
     <string name="content_no_channels_found">Keine channels für „<xliff:g id="query">%1$s</xliff:g>“ gefunden</string>
     <string name="content_match_epg">EPG zuordnen</string>
