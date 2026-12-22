@@ -448,7 +448,7 @@ ROADMAP note in stage 8: an "On now" row under the live player, as Prime has, fo
 - A profile switch also stops what plays when the profile changes without the profile picker.
 - `LiveCategoryMemory`'s default is a setting shared with mobile: stage 3 changes it for TV only, so mobile stays as it is.
 
-- **Fixes after the first TV test (2026-12-22):** the lock per visit (section 5), badges from the category and plain letters (3.2), Start and Back (section 4), and the slowness below. `prime-ux-spec.md` section 5 still says that Back in Live returns to the tabs; the owner decides when that line changes.
+- **Fixes after the first TV test (2026-12-22):** the lock per visit (section 5), badges from the category and plain letters (3.2), Start and Back (section 4), and the slowness below. `prime-ux-spec.md` section 5 has the same Back rule.
 
 ### Measured on the Fire TV (2026-12-22)
 
