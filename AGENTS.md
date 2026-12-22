@@ -34,6 +34,7 @@ MonoTV is an IPTV player for Android TV / Fire TV (`tv/`) and phones (`mobile/`)
 
 ## Devices and machine
 - No emulator. Never navigate, open apps or take screenshots on the owner's TV.
+- One exception, for timing runs with `tools/timing/` only: after the owner says the TV is free, key events may be sent while MonoTV Debug is in front (checked before every step; stop at once if it is not). No screenshots, recordings, UI dumps or text; never a PIN, a locked category, Settings, delete, rename, record or download.
 - At the end of a task that changes the TV app, install MonoTV Debug on the TV once, without opening it (push install, 3 minute limit). The owner tests.
 - Laptop memory: one Gradle build at a time, `./gradlew --stop` at the end.
 

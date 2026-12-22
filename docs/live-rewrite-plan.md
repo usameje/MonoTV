@@ -513,16 +513,57 @@ The alternative without a migration is a list of playlist ids in the app setting
 | 9 | Headings: half-or-more rule, minimum of 8 entries, refresh after every change named in 3.1. If Customize does not list heading entries, stop and report |
 | 10 | Before stage 3: performance baseline of the current page, with a short list of steps for the owner |
 
-## 10. Baseline steps (before stage 3)
+## 10. Baseline (before stage 3)
 
-You do the steps on the TV; I start and stop the measurement over adb and read frame times and the `OwnTVPerf` lines. Same steps again after stage 8.
+**Every timing build needs `-Powntv.devTools=true`**, also for Movies and Series: `./gradlew assembleDebug -Powntv.devTools=true` in `tv/`. Without it the app writes no `OwnTVPerf` times and nothing says so. Debug builds only, never a release build.
 
-1. Start the app, open Live, wait 10 seconds.
-2. All channels: hold Down for 20 seconds, then hold Up for 10 seconds.
-3. Press CH- ten times, one press per second.
-4. Go to the category list, hold Down for 10 seconds, stop on a large category and press OK.
-5. In that category press Down 20 times, about two presses per second.
-6. On a channel with a guide press End (towards later) 10 times.
-7. Hold OK for the panel, Back. Three times.
-8. Play a channel, wait 5 seconds, Back. Three times.
-9. Open another category and go back to the first. Three times.
+### How it is measured
+
+`tools/timing/live_timing.py` sends fixed keys with fixed waits and 10 seconds of silence between steps, so every run is the same. The owner puts the focus on the start position and leaves the remote alone; the TV rule in `AGENTS.md` says what is allowed. Same steps again after stage 8.
+
+| Start position | Steps |
+| :-- | :-- |
+| App just started, focus on the For you tab (a fresh start for each run: end the app first) | 1. Open Live, wait 10 seconds |
+| Live, All channels chosen, focus on its first channel | 2. Hold Down for 20 seconds, then Up for 10. 3. CH- ten times, one a second. 4a. Category list: hold Down for 10 seconds |
+| All channels chosen, focus (no OK) on a large open category whose next one is open too and whose first channel plays and has a guide | 4b. OK. 5. Down 20 times, two a second. 9. Another category and back, three times. 8. Play, 5 seconds, Back, three times. 7. Panel and Back, three times. 6. Ten times towards later |
+
+- Keys are held for real, through the TV's own virtual keyboard. The panel is opened with Menu, not by holding OK, so that no release can choose something in it.
+- The log confirms steps 1, 2, 3, 4b, 5, 8 and 9. For 4a, 6 and 7 the app writes no line of its own; only the way back afterwards is confirmed.
+- Frame times come from `dumpsys gfxinfo`, reset before each step. A slow frame is one that missed its deadline.
+- App start itself is not measured: this TV drops those log lines.
+
+### Baseline of 2026-12-22
+
+`f677f8e`, debug build, Fire TV AFTANNA0, Arabic, three runs. Each cell: median of the runs (worst run).
+
+| Step | Frames | Slow frames | p50 | p95 | p99 |
+| :-- | --: | --: | --: | --: | --: |
+| 1 First opening of Live | 25 (24) | 92% (92%) | 42 ms (42) | 800 ms (2,450) | 2,800 ms (2,800) |
+| 2 Hold Down, then Up | 572 (565) | 98% (98%) | 65 ms (65) | 150 ms (150) | 200 ms (200) |
+| 3 CH- ten times | 140 (131) | 80% (85%) | 20 ms (23) | 150 ms (150) | 200 ms (250) |
+| 4a Scroll the category list | 522 (521) | 90% (90%) | 19 ms (19) | 24 ms (27) | 28 ms (32) |
+| 4b Open a category | 6 (6) | 83% (83%) | 65 ms (77) | 125 ms (150) | 125 ms (150) |
+| 5 Down 20 times | 203 (192) | 52% (57%) | 17 ms (17) | 85 ms (89) | 109 ms (125) |
+| 6 Ten times towards later | 29 (20) | 62% (62%) | 26 ms (28) | 48 ms (48) | 48 ms (53) |
+| 7 Panel and Back | 23 (23) | 96% (100%) | 113 ms (125) | 250 ms (250) | 250 ms (950) |
+| 8 Play and Back | 646 (610) | 25% (29%) | 13 ms (13) | 73 ms (73) | 500 ms (850) |
+| 9 Change category | 150 (134) | 42% (43%) | 12 ms (13) | 129 ms (133) | 150 ms (150) |
+
+| Time in the app | Step | Median (worst run) | Slowest single one |
+| :-- | :-: | --: | --: |
+| Category chosen → first rows (26 and 13 channels) | 4b | 245 ms (347) | 347 ms |
+| | 9 | 265 ms (275) | 334 ms |
+| Key press → the row has focus | 5 | 84 ms (85) | 136 ms |
+| while holding, completed steps only | 2 | 57 ms (59) | 327 ms |
+| a page further with CH- | 3 | 228 ms (239) | 373 ms |
+| Lock and profile checks before a preview | 1 | 28 ms (29) | 29 ms |
+| | 5 | 5 ms (6) | 11 ms |
+| Preview asked → playing | 1 | 2.07 s (2.15) | 2.15 s |
+| | 5 | 0.52 s (0.53) | 0.58 s |
+
+- **Weakest spots:** one freeze of about 2.6 to 2.8 seconds in each first opening, and about 19 frames a second while a key is held in the grid.
+- **Against the targets in section 7:** slow frames while scrolling are far above 5%; category → first rows is under 300 ms in the median, not in every single case. The measured categories were small (26 and 13 channels), so a really large one is not covered.
+- The first of the three runs of step 1 was the first opening in a process that was already some minutes old. An opening of Live that had been open before: p99 1.1 s, preview playing after 0.97 s (one run).
+- There is no such run of `6cc8016`, so these numbers do not say how much faster the page became.
+- Step 6 drew 20 frames without a slow one in its second run and 29 in the others; the cause is not known.
+- **Likely fault, not fixed:** in All channels, far down the list, choosing the same category again scrolls to the top, but focus stays in the category list. Probably the first rows were dropped from memory and are not back when focus asks for them. Seen once, from the log.
