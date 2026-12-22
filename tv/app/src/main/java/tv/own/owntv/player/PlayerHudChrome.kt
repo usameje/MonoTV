@@ -53,6 +53,7 @@ import coil3.compose.AsyncImage
 import tv.own.owntv.R
 import tv.own.owntv.core.player.PlayerControl
 import tv.own.owntv.core.player.ControlCluster
+import tv.own.owntv.features.shell.LocalShowChannelNumbers
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.OwnTVTheme
 import tv.own.owntv.ui.theme.animationsOn
@@ -76,10 +77,12 @@ internal fun TopBar(
     centre: (@Composable () -> Unit)? = null,
     // Live: one more line under the channel name (a Sports match's score).
     below: (@Composable () -> Unit)? = null,
+    // Live: the channel gone to, until its engine has started and its own details are the player's.
+    opening: DirectTuneChannelInfo? = null,
 ) {
     // Reactive meta so the title row updates instantly on a channel zap (the plain vars aren't observed).
     val meta by player.currentMeta.collectAsStateWithLifecycle()
-    val displayTitle = meta.title?.takeIf { it.isNotBlank() }
+    val displayTitle = opening?.name ?: meta.title?.takeIf { it.isNotBlank() }
         ?: meta.episodeNumber?.let { stringResource(R.string.player_episode_number, it) }
         ?: ""
     val localizedSubtitle = meta.localizedSubtitle()
@@ -91,6 +94,9 @@ internal fun TopBar(
     val episode = meta.seasonNumber != null || meta.episodeNumber != null
     val res by player.videoRes.collectAsStateWithLifecycle()
     val ultraHdBadge = !isLive && isUltraHd(res)
+    val liveNumber = if (opening == null) meta.subtitle else {
+        opening.number.takeIf { LocalShowChannelNumbers.current }?.let { stringResource(R.string.player_channel_number, it) }
+    }
     val vodSubtitle = if (isLive) {
         meta.subtitle
     } else {
@@ -108,7 +114,7 @@ internal fun TopBar(
         // Live: the channel logo sits with the channel NAME (identity), not with the programme — so the
         // whole "which channel am I on" group reads as one unit however wide the TV is.
         if (isLive) {
-            ChannelLogo(meta.logoUrl, displayTitle, size = 46)
+            ChannelLogo(if (opening != null) opening.logoUrl else meta.logoUrl, displayTitle, size = 46)
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {
@@ -148,7 +154,7 @@ internal fun TopBar(
                 // channel you arrived at by zapping. meta.subtitle carries it ("#123") only while the
                 // "Channel numbers" setting is on, so an off setting leaves the name alone.
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    meta.subtitle?.takeIf { it.isNotBlank() }?.let {
+                    liveNumber?.takeIf { it.isNotBlank() }?.let {
                         Text(
                             it,
                             style = tv.own.owntv.ui.theme.stageText(32, 600),

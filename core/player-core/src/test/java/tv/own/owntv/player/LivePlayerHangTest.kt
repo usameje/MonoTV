@@ -72,6 +72,7 @@ class LivePlayerHangTest {
     @Before
     fun setUp() {
         SharedClips.forgetAll()
+        LiveStreamQuirks.clearForTest()
         LiveDiagnosticsLog.event(mark)
         server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
             createContext("/", ::answer)
@@ -82,7 +83,7 @@ class LivePlayerHangTest {
         val settings = SettingsRepository(app, LocaleStore.from(app))
         engine = LivePreviewEngine(
             app, StreamingHttpClient(OkHttpClient()), PlayerDiagnostics(), settings,
-            ConnectivityObserver(app), PlaybackPrefsStore(inert(), settings, inert()),
+            ConnectivityObserver(app), PlaybackPrefsStore(inert(), settings, inert()), fastStart = true,
         )
         engine.playerFactory = { builder -> build(builder) }
         engine.stuckAfterMs = NEVER
@@ -328,6 +329,27 @@ class LivePlayerHangTest {
             runUntil { playing() }
             assertNull(engine.error.value)
         }
+    }
+
+    @Test
+    fun aChannelThatStalledEarlyStartsOnMoreAndOnTheSamePlayer() {
+        play("a.ts"); runUntil { playing() }
+        LiveStreamQuirks.rememberEarlyStall("1|LIVE|a.ts")
+        play("b.ts"); runUntil { playing() && asked.last() == "b.ts" }
+        play("a.ts"); runUntil { playing() && asked.last() == "a.ts" }
+        assertEquals(listOf("500ms", "500ms", "1000ms"), lines().filter { "start buffer" in it }.map { it.substringAfterLast(' ') })
+        assertEquals("never a new player for it", 1, players.size)
+        assertOneStreamAtATime()
+    }
+
+    @Test
+    fun theFirstPictureInFullScreenIsTimedFromOk() {
+        play("a.ts"); runUntil { playing() }
+        ZapTiming.okPress.markPress(android.os.SystemClock.elapsedRealtime())
+        engine.setSurface(null)
+        engine.setSurface(newSurface())
+        runUntil { lines().any { "full screen picture" in it } }
+        assertFalse("the refill for it is no stall of the channel", LiveStreamQuirks.stallsEarly("1|LIVE|a.ts"))
     }
 
     /** At the moment a stream was asked for, no other one was open. */

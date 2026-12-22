@@ -355,6 +355,7 @@ class LiveTuneController(
     fun startsInPreview(channel: ChannelEntity): Boolean {
         val held = current == null && previewedChannelId == channel.id && engines.exoUrl != null && !engines.exoFailed
         LiveDiagnosticsLog.event("ok pressed channel=#${channel.id} preview=${if (!held) "none" else if (engines.exoHasPicture) "picture" else "starting"}")
+        ZapTiming.okPress.markPress(host.nowMs())
         return held
     }
 

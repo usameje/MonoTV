@@ -1,5 +1,6 @@
 package tv.own.owntv.features.live.mono
 
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -16,6 +17,7 @@ import tv.own.owntv.core.categorylock.firstUnsealed
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LivePerf
+import tv.own.owntv.player.LiveDiagnosticsLog
 
 /** How long the search waits for the last letter before it reads, and a little more. */
 private const val SEARCH_SETTLE_MS = 450L
@@ -139,10 +141,14 @@ private fun LivePreviewEffect(state: LivePageState, active: Boolean) {
         if (!active || sealed) return@LaunchedEffect
         snapshotFlow { state.cards.latest ?: state.candidate()?.let { CardFocus(it, 0) } }.collectLatest { focus ->
             if (focus == null) return@collectLatest
+            val focusedAt = SystemClock.elapsedRealtime()
             delay(LivePreviewPolicy.REST_MS)
             state.hero.channel = focus.channel
             if (focus.turn > 0) liveVm.onChannelFocused(focus.channel)
-            if (previewOn && !onOk) liveVm.playPreview(focus.channel)
+            if (previewOn && !onOk) {
+                LiveDiagnosticsLog.event("preview rest ${SystemClock.elapsedRealtime() - focusedAt}ms channel=#${focus.channel.id}")
+                liveVm.playPreview(focus.channel)
+            }
         }
     }
 }

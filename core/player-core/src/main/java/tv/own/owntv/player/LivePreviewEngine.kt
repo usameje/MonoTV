@@ -11,7 +11,6 @@ import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.datasource.okhttp.OkHttpDataSource
-import androidx.media3.exoplayer.DefaultLoadControl
 import tv.own.owntv.core.player.PlayerBudget
 import tv.own.owntv.core.player.SurroundMode
 import tv.own.owntv.core.settings.LiveBuffer
@@ -74,7 +73,11 @@ class LivePreviewEngine(
     settings: tv.own.owntv.core.settings.SettingsRepository,
     connectivity: tv.own.owntv.core.network.ConnectivityObserver,
     private val playbackPrefs: tv.own.owntv.core.player.PlaybackPrefsStore,
+    /** Start a channel on half the default buffer ([LiveStartBuffer]). */
+    fastStart: Boolean = false,
 ) : PlaybackEngine {
+
+    private val startBuffer = LiveStartBuffer(fastStart)
 
     // Escape-hatch toggle (Settings → App → Diagnostics). When off, no live fps/bitrate
     // measuring runs on this engine — declared values only. Never affects the playback pipeline.
@@ -1037,7 +1040,7 @@ class LivePreviewEngine(
             val url = currentUrl
             if (p == null || url == null || tune.hasPlayed || tune.gaveUp || tune.prerollRetunePending) return
             val buffered = p.totalBufferedDuration
-            val startMs = builtLoadControl?.bufferForPlaybackMs?.toLong() ?: LiveBuffer.DEFAULT_START_MS.toLong()
+            val startMs = startBuffer.thresholdMs(builtLoadControl?.bufferForPlaybackMs ?: LiveBuffer.DEFAULT_START_MS).toLong()
             val waitedMs = android.os.SystemClock.elapsedRealtime() - openStartMs
             // (1) enough buffered to start, and it isn't starting.
             if (buffered >= startMs && buffered > 0L) {
@@ -1292,6 +1295,10 @@ class LivePreviewEngine(
             _audioDelayTunneled.value = tunneledNow
         }
 
+        override fun onTrackSelectionParametersChanged(parameters: androidx.media3.common.TrackSelectionParameters) {
+            startBuffer.onOwnChange(android.os.SystemClock.elapsedRealtime())
+        }
+
         override fun onPlaybackStateChanged(playbackState: Int) {
             logStateChange(playbackState)
             when (playbackState) {
@@ -1305,7 +1312,12 @@ class LivePreviewEngine(
                         mainHandler.removeCallbacks(stallWatchdog); mainHandler.postDelayed(stallWatchdog, STALL_MS)
                         // …and the watchdog above can only fire if this state LASTS. A stream that bounces
                         // straight back to READY re-arms it forever instead — see [noteRebufferFlap].
-                        if (!tune.reconnectPending) noteRebufferFlap()
+                        if (!tune.reconnectPending) {
+                            if (startBuffer.onStall(android.os.SystemClock.elapsedRealtime())) {
+                                LiveDiagnosticsLog.event("stalled early — this channel starts on ${LiveBuffer.DEFAULT_START_MS}ms for the rest of the session")
+                            }
+                            noteRebufferFlap()
+                        }
                     }
                 }
                 Player.STATE_READY -> {
@@ -1338,6 +1350,7 @@ class LivePreviewEngine(
                     // first frame well within the grace window; one that never does trips the watchdog).
                     frameCounter.set(0); tune.lastFrameCount = 0; tune.everRendered = false; tune.lastProgressPos = -1L; tune.lastProgressWallMs = 0L; tune.frozenChecks = 0
                     tune.readySinceMs = android.os.SystemClock.elapsedRealtime(); tune.noVideoTriggered = false
+                    startBuffer.onReady(tune.readySinceMs)
                     mainHandler.removeCallbacks(progressWatchdog); mainHandler.postDelayed(progressWatchdog, PROGRESS_CHECK_MS)
                     mainHandler.removeCallbacks(openWatchdog) // it opened — the pre-roll was satisfiable
                     ensureFpsMeasurement()
@@ -1395,6 +1408,10 @@ class LivePreviewEngine(
 
         override fun onRenderedFirstFrame() {
             tune.firstFrameRendered = true
+            fullScreenAskedMs?.let { at ->
+                fullScreenAskedMs = null
+                LiveDiagnosticsLog.event("full screen picture ${android.os.SystemClock.elapsedRealtime() - at}ms after OK")
+            }
             if (_pictureAt.value == null) _pictureAt.value = android.os.SystemClock.elapsedRealtime()
             // The plain-TS retry played: this channel is TS on a panel that redirects others, so the
             // panel-wide HLS lesson is wrong there. Proved once, then never re-learned this session.
@@ -1577,10 +1594,17 @@ class LivePreviewEngine(
         }
         surface = s
         if (s == null) { surfaceGone(); return }
+        android.os.SystemClock.elapsedRealtime().let { now ->
+            startBuffer.onOwnChange(now)
+            ZapTiming.okPress.claim(now)?.let { fullScreenAskedMs = it }
+        }
         player?.let { it.setVideoSurface(s); pulse.ask(it, "the new surface", report = true) }
         awaitingFreshSurface = false
         prepareOnSurface?.let { start -> mainHandler.removeCallbacks(start); start.run() }
     }
+
+    /** The OK that opened full screen, until its first picture there. Only for the log. */
+    private var fullScreenAskedMs: Long? = null
 
     /** When this tune's first picture was really shown; null before. */
     private val _pictureAt = MutableStateFlow<Long?>(null)
@@ -1833,7 +1857,9 @@ class LivePreviewEngine(
         // [TuneState], so forgetting it is one assignment that cannot be partially done.
         tune = TuneState(playStartedMs = android.os.SystemClock.elapsedRealtime())
         // The CH+/− press that caused this tune (if any) is claimed now, so only this tune is timed from it.
-        firstFrameGate.arm(tune.playStartedMs, ZapTiming.shared.claim(tune.playStartedMs))
+        val zapPress = ZapTiming.shared.claim(tune.playStartedMs)
+        if (zapPress != null) fullScreenAskedMs = null
+        firstFrameGate.arm(tune.playStartedMs, zapPress)
         deadlineMisses.set(0); deadlineArmed = false
         cancelPrepareOnSurface() // the previous channel's held prepare
         _stalledSinceMs.value = null
@@ -1927,6 +1953,8 @@ class LivePreviewEngine(
                 return
             }
             val p = player ?: build().also { player = it }
+            startBuffer.begin(meta.contentKey ?: url, preBuffer = (prerollOverrideSecs ?: livePrerollSecs) > 0)
+            LiveDiagnosticsLog.event("start buffer ${startBuffer.thresholdMs(wanted.bufferForPlaybackMs)}ms")
             // May be null right after a surface-generation bump — setSurface attaches it a frame later.
             surface?.let { p.setVideoSurface(it) }
             // Assume video until the tracks arrive, so a muted preview never leaks a frame of audio while
@@ -3657,15 +3685,9 @@ class LivePreviewEngine(
             "live_buffer preroll=${effectivePrerollSecs()}s start=${lc.bufferForPlaybackMs}ms " +
                 "min=${lc.minBufferMs}ms max=${lc.maxBufferMs}ms latency=${liveBufferSecs ?: -1}",
         )
-        val loadControl = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(
-                lc.minBufferMs,
-                lc.maxBufferMs,
-                lc.bufferForPlaybackMs,
-                lc.bufferForPlaybackAfterRebufferMs,
-            )
-            .setTargetBufferBytes(LiveBuffer.targetBufferBytes(effectiveLiveBufferSecs(), effectivePrerollSecs(), defaultBytes, lowSpec = budget.lowSpec))
-            .build()
+        val loadControl = startBuffer.loadControl(
+            lc, LiveBuffer.targetBufferBytes(effectiveLiveBufferSecs(), effectivePrerollSecs(), defaultBytes, lowSpec = budget.lowSpec),
+        )
         // Decode-path config is shared with the other ExoPlayer engines — see [ownTVRenderers].
         // The audio sink is pinned to stereo PCM when the user asked for "Stereo only" or when the
         // session latch has tripped. This is the half of the surround setting that never existed:

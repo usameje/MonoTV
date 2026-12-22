@@ -143,6 +143,7 @@ object LiveStreamQuirks {
     private val tolerantDemuxStreams = urlLessonSet()
     private val prerollDefeatedStreams = urlLessonSet()
     private val softwareArchiveChannels = urlLessonSet()
+    private val earlyStallChannels = urlLessonSet()
     private val uaBlockingHosts = ConcurrentHashMap.newKeySet<String>()
     private val untrustedCertificateHosts = ConcurrentHashMap.newKeySet<String>()
     private val providerMessages = ConcurrentHashMap<String, Pair<Int, String>>()
@@ -501,6 +502,15 @@ object LiveStreamQuirks {
     fun defeatsPreroll(url: String): Boolean = url in prerollDefeatedStreams
 
     /**
+     * Record that this channel ran out of data within seconds of starting on a small buffer: from now on it
+     * starts on the default one ([LiveStartBuffer]). Keyed by the channel, not its address, which a Stalker
+     * portal mints anew for every tune. Session-only.
+     */
+    fun rememberEarlyStall(channelKey: String) { earlyStallChannels += channelKey }
+
+    fun stallsEarly(channelKey: String): Boolean = channelKey in earlyStallChannels
+
+    /**
      * Record that this channel's catch-up archive needs a SOFTWARE video decoder.
      *
      * Some TV-class hardware decoders accept an archive and never emit a video frame (Realtek OMX:
@@ -586,7 +596,7 @@ object LiveStreamQuirks {
         dashRedirectHosts.clear()
         brokenTimestampStreams.clear(); softwareArchiveChannels.clear()
         noHlsVariantStreams.clear(); noHlsVariantMpvStreams.clear(); prerollDefeatedStreams.clear()
-        tolerantDemuxStreams.clear()
+        tolerantDemuxStreams.clear(); earlyStallChannels.clear()
         uaBlockingHosts.clear(); providerMessages.clear()
         untrustedCertificateHosts.clear(); learnedAt.clear()
         saveLessons = null

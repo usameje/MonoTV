@@ -31,11 +31,12 @@ fun Scope.ownTVPlayer(): OwnTVPlayer = OwnTVPlayer(
 }
 
 /** One ExoPlayer live engine: the preview pane / live engine, or a Multiview tile from the pool. */
-fun Scope.livePreviewEngine(): LivePreviewEngine = LivePreviewEngine(
+fun Scope.livePreviewEngine(fastStart: Boolean = false): LivePreviewEngine = LivePreviewEngine(
     context = androidContext(),
     streamingHttp = get(),
     diagnostics = get(),
     settings = get(),
     connectivity = get(),
     playbackPrefs = get(),
+    fastStart = fastStart,
 )

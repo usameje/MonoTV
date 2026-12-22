@@ -824,8 +824,12 @@ fun PlayerHud(
             // used to be drawn twice (here and in a floating card below), with the guide stranded on the
             // right edge — that space belongs to the history list now.
             TopBar(
-                player, isLive, listOfNotNull(engineChip) + streamChips.ifEmpty { listOfNotNull(videoRes) }, duration, onBack,
+                player, isLive,
+                // The details of the picture being left say nothing about the channel gone to.
+                listOfNotNull(engineChip) + if (openingChannel) emptyList() else streamChips.ifEmpty { listOfNotNull(videoRes) },
+                duration, onBack,
                 modifier = Modifier.align(Alignment.TopStart),
+                opening = (tuned ?: zapChannel).takeIf { openingChannel },
                 below = matchLine,
                 trailing = if (error == null) liveEpgCard else null,
                 // Hidden behind an error overlay along with the rest of the chrome: a clock ticking

@@ -69,6 +69,9 @@ object LiveBuffer {
     const val DEFAULT_START_MS = 1_000
     const val DEFAULT_RESTART_MS = 2_000
 
+    /** The first start of a live channel where the app asks for it (the television): see `LiveStartBuffer`. */
+    const val FAST_START_MS = 500
+
     /** The "Pre-buffer" choices, in seconds. 0 = Off (engine defaults). */
     val PREROLL_CHOICES = listOf(0, 2, 5, 10)
     const val PREROLL_OFF = 0

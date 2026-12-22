@@ -7845,6 +7845,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	frame hook send FAILED (${it.message}) — picture-freeze detection falls back to the no-progress backstop
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	frames dropped faster than shown
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	frames=$frames dropped=$dropped isPlaying=${p.isPlaying}
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	full screen picture ${android.os.SystemClock.elapsedRealtime() - at}ms after OK
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	hardware
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	hardware decoding is ON but '$decoderName' is a software decoder —
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	health posMs=$pos bufferMs=${p.totalBufferedDuration} liveOffsetMs=${liveOffset ?: -1}
@@ -7962,6 +7963,8 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	software decoder for ${format.height}p while software decoding above 1080p is off — failing the load
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	software decoding above 1080p is off
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stallWatchdog armed (${STALL_MS}ms)
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stalled early — this channel starts on ${LiveBuffer.DEFAULT_START_MS}ms for the rest of the session
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	start buffer ${startBuffer.thresholdMs(wanted.bufferForPlaybackMs)}ms
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	state_changed state=$name playWhenReady=${p?.playWhenReady} isPlaying=${p?.isPlaying}
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	still ${buffered}ms after ${waitedMs}ms
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stop() — intentional
