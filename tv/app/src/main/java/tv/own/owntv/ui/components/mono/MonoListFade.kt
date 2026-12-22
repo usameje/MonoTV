@@ -1,6 +1,7 @@
 package tv.own.owntv.ui.components.mono
 
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -96,6 +97,16 @@ internal fun Modifier.softRowsEnd(layout: () -> LazyListLayoutInfo, color: Color
         clipRect(bottom = cut) { this@onDrawWithContent.drawContent() }
         val peek = rows.lastOrNull()?.takeIf { rows.size > 1 && it.endInclusive > size.height } ?: return@onDrawWithContent
         if (cut > peek.start) fade.draw(this, bottomFade(cut, LIST_FADE.toPx(), left = 1f, fadeIn = 1f, focusedBottom = peek.start))
+    }
+}
+
+/** The lower end of a list of rows: what shows of the next one under [whole], the end of the last whole row, goes softly. */
+internal fun Modifier.softListFoot(state: LazyListState, color: Color, whole: () -> Float): Modifier = drawWithCache {
+    val fade = SoftEdge(color)
+    onDrawWithContent {
+        drawContent()
+        val left = if (state.canScrollForward) Float.MAX_VALUE else 0f
+        fade.draw(this, bottomFade(size.height, LIST_FADE.toPx(), left, FADE_IN.toPx(), focusedBottom = whole()))
     }
 }
 

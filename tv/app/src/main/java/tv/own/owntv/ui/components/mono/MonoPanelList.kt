@@ -69,16 +69,20 @@ internal fun MonoPanelList(
 @Composable
 internal fun OpenAtSelection(listState: LazyListState, selectedIndex: Int, focus: FocusRequester) {
     LaunchedEffect(Unit) {
-        if (selectedIndex > 0) runCatching { listState.scrollToItem(selectedIndex) }
-        withFrameNanos { }
-        val shown = listState.layoutInfo
-        shown.visibleItemsInfo.firstOrNull { it.index == selectedIndex }?.let { row ->
-            val room = shown.viewportEndOffset - shown.viewportStartOffset
-            // The list itself stops at its two ends, so there is no empty room near them.
-            listState.scrollBy(toCentre((row.offset - shown.viewportStartOffset).toFloat(), row.size.toFloat(), room.toFloat()))
-        }
+        listState.showCentred(selectedIndex)
         runCatching { focus.requestFocus() }
     }
+}
+
+/** Brings the row at [index] of a [MonoPanelList] to the middle. */
+internal suspend fun LazyListState.showCentred(index: Int) {
+    if (index > 0) runCatching { scrollToItem(index) }
+    withFrameNanos { }
+    val shown = layoutInfo
+    val row = shown.visibleItemsInfo.firstOrNull { it.index == index } ?: return
+    val room = shown.viewportEndOffset - shown.viewportStartOffset
+    // The list itself stops at its two ends, so there is no empty room near them.
+    scrollBy(toCentre((row.offset - shown.viewportStartOffset).toFloat(), row.size.toFloat(), room.toFloat()))
 }
 
 /** Only a sign: it takes no focus. */

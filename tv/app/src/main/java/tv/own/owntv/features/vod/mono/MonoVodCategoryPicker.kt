@@ -94,7 +94,9 @@ internal fun MonoVodCategoryPicker(
     val listState = rememberLazyListState(selectedIndex)
     val stopTyping = { keep: String -> query = keep; backToField = keep.isEmpty() || matching(entries, keep).isEmpty(); typing = null }
     val list: @Composable (Modifier, Modifier) -> Unit = { place, row ->
-        PickerList(filtered, selectedKey, listState, selectedIndex, firstFocus, hasMenu, onSelect, onLongPress, place, row)
+        MonoCategoryRows(filtered, selectedKey, listState, hasMenu, onSelect, onLongPress, place) { at ->
+            row.then(if (at == selectedIndex) Modifier.focusRequester(firstFocus) else Modifier)
+        }
     }
 
     MonoSidePanelHost(
@@ -178,19 +180,17 @@ internal fun matching(entries: List<MonoPickerEntry>, query: String): List<MonoP
     else entries.filter { it.name.contains(needle, ignoreCase = true) || it.detail?.contains(needle, ignoreCase = true) == true }
 }
 
-/** The categories, between the panel's two arrows. */
+/** The categories between two small arrows, in the picker and beside the timetable. [rowModifier] is given the row's place. */
 @Composable
-private fun PickerList(
+internal fun MonoCategoryRows(
     filtered: List<MonoPickerEntry>,
     selectedKey: LiveKey?,
     listState: LazyListState,
-    selectedIndex: Int,
-    selectedFocus: FocusRequester,
     hasMenu: (LiveRailItem) -> Boolean,
     onSelect: (LiveRailItem) -> Unit,
     onLongPress: (LiveRailItem) -> Unit,
     modifier: Modifier,
-    rowModifier: Modifier,
+    rowModifier: (Int) -> Modifier,
 ) {
     MonoPanelList(listState, modifier, rowCount = filtered.size) {
         itemsIndexed(
@@ -210,7 +210,7 @@ private fun PickerList(
                 onClick = { onSelect(item) },
                 onLongClick = { onLongPress(item) },
                 wrapText = true,
-                modifier = rowModifier.keyHint(categoryHint(hasMenu(item))).then(if (idx == selectedIndex) Modifier.focusRequester(selectedFocus) else Modifier),
+                modifier = rowModifier(idx).keyHint(categoryHint(hasMenu(item))),
             )
         }
     }
