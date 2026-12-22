@@ -32,7 +32,7 @@ import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.drawStageGlyph
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
-import tv.own.owntv.ui.shared.epg.formatTimeRangeLtr
+import tv.own.owntv.ui.shared.epg.formatTimeRange
 import tv.own.owntv.ui.shared.theme.MonoColors
 import tv.own.owntv.ui.shared.theme.MonoRadii
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -93,7 +93,7 @@ internal fun MonoProgrammeStripCanvas(
     val formatTime = rememberSystemTimeFormatter()
     val emptyText = stringResource(R.string.content_epg_no_programme)
     val timeLabels = remember(programmes, formatTime) {
-        programmes.map { formatTimeRangeLtr(formatTime(it.startMs), formatTime(it.stopMs)) }
+        programmes.map { formatTimeRange(formatTime(it.startMs), formatTime(it.stopMs)) }
     }
     val cfg = remember(density, colors, typography, rtl, ppm, emptyText) {
         with(density) {
@@ -113,7 +113,7 @@ internal fun MonoProgrammeStripCanvas(
                 channelStyle = typography.meta.copy(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, textDirection = TextDirection.Content, textAlign = TextAlign.Start),
                 titleStyle = typography.cardTitle.copy(fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium, textDirection = TextDirection.Content, textAlign = TextAlign.Start),
                 bodyStyle = typography.meta.copy(fontSize = 11.5.sp, lineHeight = 15.sp, textDirection = TextDirection.Content, textAlign = TextAlign.Start),
-                timeStyle = typography.meta.copy(fontSize = 11.sp, lineHeight = 14.sp, fontFeatureSettings = "tnum", textDirection = TextDirection.Ltr),
+                timeStyle = typography.meta.copy(fontSize = 11.sp, lineHeight = 14.sp, fontFeatureSettings = "tnum", textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr),
                 emptyText = emptyText,
             )
         }

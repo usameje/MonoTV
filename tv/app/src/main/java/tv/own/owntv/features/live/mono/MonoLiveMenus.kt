@@ -28,7 +28,7 @@ import tv.own.owntv.ui.components.mono.MonoMenuItem
 import tv.own.owntv.ui.components.mono.MonoMenuPopupHost
 import tv.own.owntv.ui.format.rememberBestDateFormatter
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
-import tv.own.owntv.ui.shared.epg.formatTimeRangeLtr
+import tv.own.owntv.ui.shared.epg.formatTimeRange
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.features.live.LocalChannelNames
 import tv.own.owntv.ui.shared.epg.isolated
@@ -77,7 +77,7 @@ internal fun MonoLiveOptionsMenu(
     val channelRecording = channel.id in recordingChannelIds
     val reminderSet = programme != null && reminderRows.any { it.channelId == channel.id && it.startMs == programme.startMs }
     val subtitle = programme?.let {
-        "${isolated(it.title)} · ${formatTimeRangeLtr(formatTime(it.startMs), formatTime(it.stopMs))}"
+        "${isolated(it.title)} · ${formatTimeRange(formatTime(it.startMs), formatTime(it.stopMs))}"
     }
     val offsetLabel = epgVm.currentEpgShift(channel)?.let { liveEpgShiftLabel(it).westernDigits() }
         ?: stringResource(R.string.content_epg_offset_global_short)
@@ -263,7 +263,7 @@ internal fun MonoFutureProgrammeMenu(
     val leadMinutes by epgVm.reminderLeadMinutes.collectAsStateWithLifecycle()
     val reminderSet = reminderRows.any { it.channelId == channel.id && it.startMs == programme.startMs }
     val recording = remember(recordingRows, channel.id, programme.startMs) { epgVm.recordingFor(channel, programme) }
-    val range = formatTimeRangeLtr(formatTime(programme.startMs), formatTime(programme.stopMs))
+    val range = formatTimeRange(formatTime(programme.startMs), formatTime(programme.stopMs))
 
     MonoMenuPopupHost(width = 340.dp, onDismiss = onDismiss, alignment = Alignment.Center) {
         MonoMenuHeader(title = programme.title, subtitle = range)

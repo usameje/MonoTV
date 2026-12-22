@@ -295,7 +295,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveEpgGrid.kt	mono_epg_row
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveEpgGrid.kt	mono_heading
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveEpgGrid.kt	tnum
-1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveMenus.kt	${isolated(it.title)} · ${formatTimeRangeLtr(formatTime(it.startMs), formatTime(it.stopMs))}
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveMenus.kt	${isolated(it.title)} · ${formatTimeRange(formatTime(it.startMs), formatTime(it.stopMs))}
 1	locale	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveMenus.kt	EEEMMMd
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveStripCanvas.kt	${isolated(detail.channelName)} · $metaBits
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveStripCanvas.kt	${isolated(detail.channelName)} · ${detail.liveBadge}

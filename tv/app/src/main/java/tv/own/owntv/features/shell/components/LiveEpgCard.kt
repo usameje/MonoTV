@@ -36,7 +36,7 @@ import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.ui.shared.components.MonoProgressBar
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
-import tv.own.owntv.ui.shared.epg.formatTimeRangeLtr
+import tv.own.owntv.ui.shared.epg.formatTimeRange
 import tv.own.owntv.ui.shared.epg.programmeProgress
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
@@ -177,12 +177,13 @@ private fun LiveEpgNextSlot(
             textAlign = TextAlign.Start,
         )
         MonoText(
-            text = formatTimeRangeLtr(formatTime(entry.startMs), formatTime(entry.stopMs)),
+            text = formatTimeRange(formatTime(entry.startMs), formatTime(entry.stopMs)),
             style = typography.meta.copy(fontSize = 11.5.sp, lineHeight = 15.sp, fontFeatureSettings = "tnum"),
             color = HudInk.copy(alpha = 0.60f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Ltr,
+            textDirection = TextDirection.Content,
+            textAlign = TextAlign.Start,
         )
     }
 }
@@ -213,14 +214,14 @@ fun ZapGuideLines(epg: EpgNowNext?, modifier: Modifier = Modifier) {
             Spacer(Modifier.height(8.dp))
             SlotLabel(stringResource(R.string.content_live_next), HudInk.copy(alpha = 0.62f))
             MonoText(entry.title, style = typography.meta.copy(fontWeight = FontWeight.SemiBold), color = HudInk.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis, textDirection = TextDirection.Content, textAlign = TextAlign.Start)
-            MonoText(formatTimeRangeLtr(formatTime(entry.startMs), formatTime(entry.stopMs)), style = typography.meta.copy(fontFeatureSettings = "tnum"), color = HudInk.copy(alpha = 0.60f), maxLines = 1, overflow = TextOverflow.Ellipsis, textDirection = TextDirection.Ltr)
+            MonoText(formatTimeRange(formatTime(entry.startMs), formatTime(entry.stopMs)), style = typography.meta.copy(fontFeatureSettings = "tnum"), color = HudInk.copy(alpha = 0.60f), maxLines = 1, overflow = TextOverflow.Ellipsis, textDirection = TextDirection.Content, textAlign = TextAlign.Start)
         }
     }
 }
 
 @Composable
 private fun remainingTimeText(entry: XtEpgEntry, nowMs: Long, formatTime: (Long) -> String): String {
-    val range = formatTimeRangeLtr(formatTime(entry.startMs), formatTime(entry.stopMs))
+    val range = formatTimeRange(formatTime(entry.startMs), formatTime(entry.stopMs))
     val remaining = ((entry.stopMs - nowMs) / 60_000L).toInt()
     return if (remaining in 1..600) {
         stringResource(R.string.content_live_time_remaining, range, remaining).westernDigits()

@@ -58,7 +58,7 @@ import tv.own.owntv.ui.components.mono.PillButton
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.format.rememberBestDateFormatter
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
-import tv.own.owntv.ui.shared.epg.formatTimeRangeLtr
+import tv.own.owntv.ui.shared.epg.formatTimeRange
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -203,7 +203,7 @@ private fun MonoDayProgrammeList(
             }
             LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 itemsIndexed(programmes, key = { i, p -> "${p.id}_${p.startMs}_$i" }, contentType = { _, _ -> "day_prog" }) { idx, p ->
-                    val range = formatTimeRangeLtr(formatTime(p.startMs), formatTime(p.stopMs))
+                    val range = formatTimeRange(formatTime(p.startMs), formatTime(p.stopMs))
                     val sub = listOfNotNull(range, ageText(p.rating), p.description?.takeIf { it.isNotBlank() }?.let(::isolated)).joinToString(" · ")
                     val isNow = nowMs in p.startMs until p.stopMs
                     val canReplay = p.stopMs <= nowMs && epgVm.canCatchup(channel, p, nowMs)

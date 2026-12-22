@@ -3,6 +3,7 @@ package tv.own.owntv.ui.shared.epg
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.text.Bidi
 
 class EpgFormattersTest {
 
@@ -42,9 +43,25 @@ class EpgFormattersTest {
     }
 
     @Test
-    fun `formatTimeRangeLtr converts Arabic digits and wraps in LTR isolate`() {
-        val formatted = formatTimeRangeLtr("٢٠:٠٥", "٢١:٤٠")
-        assertEquals("\u206620:05 – 21:40\u2069", formatted)
+    fun `formatTimeRange converts Arabic digits and keeps each time together`() {
+        assertEquals("\u206820:05\u2069 – \u206821:40\u2069", formatTimeRange("٢٠:٠٥", "٢١:٤٠"))
+    }
+
+    @Test
+    fun `a time range reads start, dash, end in the page's direction, each with its own mark`() {
+        assertEquals("4:45 PM – 6:30 PM", onScreen(formatTimeRange("4:45 PM", "6:30 PM"), rtl = false))
+        assertEquals("from the right", "م 6:30 – م 4:45", onScreen(formatTimeRange("4:45 م", "6:30 م"), rtl = true))
+        assertEquals("Latin marks in Arabic", "6:30 PM – 4:45 PM", onScreen(formatTimeRange("4:45 PM", "6:30 PM"), rtl = true))
+        assertEquals("24 hours", "18:30 – 16:45", onScreen(formatTimeRange("16:45", "18:30"), rtl = true))
+        assertEquals("after a title", "18:30 – 16:45 · News", onScreen("${isolated("News")} · ${formatTimeRange("16:45", "18:30")}", rtl = true))
+    }
+
+    /** [text] as it stands on the screen, from left to right. */
+    private fun onScreen(text: String, rtl: Boolean): String {
+        val bidi = Bidi(text, if (rtl) Bidi.DIRECTION_RIGHT_TO_LEFT else Bidi.DIRECTION_LEFT_TO_RIGHT)
+        val chars = text.map { it }.toTypedArray()
+        Bidi.reorderVisually(ByteArray(text.length) { bidi.getLevelAt(it).toByte() }, 0, chars, 0, chars.size)
+        return chars.filter { it !in '\u2066'..'\u2069' }.joinToString("")
     }
 
     @Test
