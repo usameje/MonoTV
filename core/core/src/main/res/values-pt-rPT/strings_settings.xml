@@ -200,8 +200,6 @@
     <string name="settings_backup_restore">Cópia de segurança e restauro</string>
     <string name="settings_clear_history">Limpar histórico de visualização</string>
     <string name="settings_appearance_group">Aspeto</string>
-    <string name="settings_theme">Tema</string>
-    <string name="settings_theme_description">Claro, escuro ou seguir o sistema</string>
     <string name="settings_accent">Cor de destaque</string>
     <string name="settings_accent_description">Aplicar uma tonalidade à interface — predefinições, paleta ou código hexadecimal</string>
     <string name="settings_focus_highlight">Destaque de foco</string>
@@ -315,9 +313,6 @@
     <string name="settings_browsing_description_full">O ponto a que TV em direto, Filmes e Séries regressam quando volta.</string>
     <string name="settings_catchup_timezone_description">Como são enviados os carimbos de data e hora dos programas em diferido. Automático utiliza o fuso horário indicado pelo servidor do fornecedor ou, se não indicar nenhum, o do dispositivo. Também pode escolher Dispositivo ou definir a diferença manualmente.</string>
     <string name="settings_manual">Manual</string>
-    <string name="settings_theme_dark">Escuro</string>
-    <string name="settings_theme_light">Claro</string>
-    <string name="settings_theme_system">Sistema</string>
     <string name="settings_accent_teal">Verde-petróleo</string>
     <string name="settings_accent_blue">Azul</string>
     <string name="settings_accent_violet">Violeta</string>
@@ -361,7 +356,6 @@
     <string name="settings_search_keywords_browsing">memorizar posição deslocar categoria último item direto filmes séries repor topo</string>
     <string name="settings_search_keywords_home">linhas principal reordenar filtrar</string>
     <string name="settings_search_keywords_metadata">cartazes sinopses elenco classificações</string>
-    <string name="settings_search_keywords_theme">claro escuro sistema</string>
     <string name="settings_search_keywords_glass">vidro transparência desfoque gelo translúcido fundo</string>
     <string name="settings_search_keywords_accent">tonalidade paleta hexadecimal predefinição</string>
     <string name="settings_search_keywords_focus">foco contorno borda seleção cursor</string>
@@ -594,7 +588,6 @@
     <string name="settings_catchup_player_external">Leitor externo</string>
     <string name="settings_download_folder_title">Escolher a pasta de transferências</string>
     <string name="settings_pick_background_title">Escolher uma imagem de fundo</string>
-    <string name="settings_theme_dialog">Tema</string>
     <string name="settings_app_startup_dialog">Arranque da aplicação</string>
     <string name="settings_animations_dialog">Animações</string>
     <string name="settings_close">Fechar</string>
@@ -1311,6 +1304,7 @@
     <string name="settings_card_profile">Espetadores, modo infantil, bloqueios por PIN</string>
     <string name="settings_card_sources">Listas, EPG, lembretes, catch-up</string>
     <string name="settings_card_appearance">Tema, destaque, vidro, texto</string>
+    <string name="settings_card_appearance_mobile">Destaque, vidro, texto</string>
     <string name="settings_card_layout">Navegação, painéis, Início, menus</string>
     <string name="settings_card_content">Categorias, TMDB, legendas</string>
     <string name="settings_card_player">Que leitor, streaming</string>
@@ -1535,7 +1529,6 @@
     <string name="settings_help_epg_sources">Adicione uma fonte de guia XMLTV pela ligação, atualize-a ou remova-a. As fontes preenchem o Guia TV e as linhas de programa da TV em direto.</string>
     <string name="settings_help_guide_days">Quantos dias de programas o guia guarda à frente. Menos dias tornam a atualização mais rápida e a base de dados mais pequena.</string>
     <string name="settings_help_catchup_timezone">O catch-up reproduz programas do arquivo do seu fornecedor. Automático utiliza o fuso horário indicado pelo fornecedor ou, se não indicar nenhum, o relógio da própria TV; escolha um desvio UTC fixo se o catch-up continuar a começar à hora errada. Aqui também escolhe o leitor que o catch-up usa.</string>
-    <string name="settings_help_theme">O MonoTV foi feito para o tema escuro. Sistema segue a definição da própria TV, quando existe; Claro adequa-se a uma sala iluminada.</string>
     <string name="settings_help_accent">Colore botões, o brilho do foco, as barras de progresso e os destaques em toda a app. Escolha uma predefinição ou prima OK para a paleta e qualquer código hexadecimal.</string>
     <string name="settings_help_focus">O anel à volta do que está em foco. Escolha a cor e a espessura para o seguir bem a partir do sofá.</string>
     <string name="settings_help_fonts">O tipo de letra usado em todo o MonoTV e o tamanho do texto. Os pop-ups usam o mesmo tipo de letra.</string>

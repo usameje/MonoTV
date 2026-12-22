@@ -24,7 +24,6 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.nav.MainSection
-import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.features.downloads.DownloadsScreen
 import tv.own.owntv.features.epg.EpgScreen
 import tv.own.owntv.features.home.HomeViewModel
@@ -261,7 +260,6 @@ internal fun ShellContent(
     selectedSection: MainSection,
     contentStart: Dp,
     onContentFocused: () -> Unit,
-    themeMode: ThemeMode,
     uiZoomPercent: Int,
     onSetZoom: (Int) -> Unit,
     fontCustomization: tv.own.owntv.core.theme.FontCustomization,
@@ -345,7 +343,6 @@ internal fun ShellContent(
             )
 
             selectedSection == MainSection.SETTINGS -> tv.own.owntv.features.settings.lock.SettingsPinGate(onDismiss = { settingsStart = null; openEpgAdd = false; openSourceAdd = false; restoreFocus = true; onSelectSection(shellVm.sectionToLeaveLockedSettings()) }) { SettingsScreen(
-                themeMode = themeMode,
                 uiZoomPercent = uiZoomPercent,
                 onSetZoom = onSetZoom,
                 fontCustomization = fontCustomization,

@@ -219,8 +219,6 @@
     <string name="settings_backup_restore">النسخ الاحتياطي والاستعادة</string>
     <string name="settings_clear_history">مسح سجل المشاهدة</string>
     <string name="settings_appearance_group">المظهر</string>
-    <string name="settings_theme">السمة</string>
-    <string name="settings_theme_description">فاتحة أو داكنة أو تتبع النظام</string>
     <string name="settings_accent">اللون المميّز</string>
     <string name="settings_accent_description">تلوين الواجهة — إعدادات مسبقة أو لوحة ألوان أو رمز سداسي عشري</string>
     <string name="settings_focus_highlight">إبراز التحديد</string>
@@ -337,9 +335,6 @@
     <string name="settings_browsing_description_full">الموضع الذي يعود إليه البث التلفزيوني المباشر والأفلام والمسلسلات عند الرجوع.</string>
     <string name="settings_catchup_timezone_description">كيفية إرسال الطوابع الزمنية لمشاهدة البث الفائت. يستخدم الوضع التلقائي المنطقة الزمنية التي يعلنها خادم المزوّد، أو منطقة جهازك إن لم يعلن عن أي منطقة. يمكنك أيضًا اختيار الجهاز، أو تعيين الإزاحة بنفسك.</string>
     <string name="settings_manual">يدوي</string>
-    <string name="settings_theme_dark">داكنة</string>
-    <string name="settings_theme_light">فاتحة</string>
-    <string name="settings_theme_system">النظام</string>
     <string name="settings_accent_teal">فيروزي</string>
     <string name="settings_accent_blue">أزرق</string>
     <string name="settings_accent_violet">بنفسجي</string>
@@ -383,7 +378,6 @@
     <string name="settings_search_keywords_browsing">تذكّر موضع تمرير فئة آخر عنصر مباشر أفلام مسلسلات إعادة ضبط أعلى</string>
     <string name="settings_search_keywords_home">صفوف بارز إعادة ترتيب تصفية</string>
     <string name="settings_search_keywords_metadata">ملصقات ملخصات طاقم تمثيل تقييمات</string>
-    <string name="settings_search_keywords_theme">فاتح داكن نظام</string>
     <string name="settings_search_keywords_glass">زجاج شفافية ضبابية صقيع شفاف خلفية</string>
     <string name="settings_search_keywords_accent">تلوين لوحة ألوان سداسي عشري إعداد مسبق</string>
     <string name="settings_search_keywords_focus">تركيز إطار حدود تحديد مؤشر مخطط</string>
@@ -622,7 +616,6 @@
     <string name="settings_catchup_player_external">مشغّل خارجي</string>
     <string name="settings_download_folder_title">اختيار مجلد التنزيل</string>
     <string name="settings_pick_background_title">اختيار صورة خلفية</string>
-    <string name="settings_theme_dialog">السمة</string>
     <string name="settings_app_startup_dialog">بدء تشغيل التطبيق</string>
     <string name="settings_animations_dialog">الحركات</string>
     <string name="settings_close">إغلاق</string>
@@ -1393,6 +1386,7 @@
     <string name="settings_card_profile">المشاهدون ووضع الأطفال وأقفال PIN</string>
     <string name="settings_card_sources">قوائم التشغيل وEPG والتذكيرات والإعادة</string>
     <string name="settings_card_appearance">السمة واللون المميز والزجاج والنص</string>
+    <string name="settings_card_appearance_mobile">اللون المميز والزجاج والنص</string>
     <string name="settings_card_layout">التنقل واللوحات والرئيسية والقوائم</string>
     <string name="settings_card_content">الفئات وTMDB والترجمة</string>
     <string name="settings_card_player">أي مشغل، والبث</string>
@@ -1638,7 +1632,6 @@
     <string name="settings_help_epg_sources">أضف مصدر دليل XMLTV عبر رابطه، أو حدّثه، أو احذفه. تملأ المصادر دليل التلفاز وسطور البرامج في البث المباشر.</string>
     <string name="settings_help_guide_days">عدد أيام البرامج التي يخزنها الدليل مسبقًا. أيام أقل تعني تحديثًا أسرع للدليل وقاعدة بيانات أصغر.</string>
     <string name="settings_help_catchup_timezone">تشغّل المشاهدة الاستدراكية البرامج من أرشيف مزوّدك. يستخدم الوضع التلقائي المنطقة الزمنية التي يعلنها مزوّدك، أو ساعة التلفاز نفسها إن لم يعلن عنها؛ اختر إزاحة UTC ثابتة إذا ظلت المشاهدة تبدأ في وقت خاطئ. ومن هنا أيضًا تختار المشغّل الذي تستخدمه.</string>
-    <string name="settings_help_theme">صُمّم MonoTV للوضع الداكن. يتبع خيار النظام إعداد التلفاز إن وُجد، ويناسب الوضع الفاتح الغرف المضيئة.</string>
     <string name="settings_help_accent">يلوّن الأزرار وتوهج التركيز وأشرطة التقدم والتمييزات في كل مكان. اختر لونًا جاهزًا، أو اضغط OK لفتح لوحة الألوان وإدخال أي رمز سداسي.</string>
     <string name="settings_help_focus">الحلقة المرسومة حول العنصر المحدد. اختر لونها وسُمكها لتبقى سهلة التتبع من الأريكة.</string>
     <string name="settings_help_fonts">الخط المستخدم في كل MonoTV وحجم النص. تستخدم النوافذ المنبثقة الخط نفسه.</string>

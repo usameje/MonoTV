@@ -25,7 +25,7 @@ import androidx.compose.ui.graphics.vector.PathParser
  */
 enum class OwnTVIcon {
     LIVE_TV, MOVIES, SERIES, DOWNLOADS, MENU, STAR, PLAY, SEARCH, HOME, HISTORY,
-    PERSON, ADD, SETTINGS, PALETTE, THEME, ZOOM, PLAYLIST, EPG, VIDEO, SHARE, CHEVRON, CHEVRON_UP, CHEVRON_DOWN, FAVORITE,
+    PERSON, ADD, SETTINGS, PALETTE, ZOOM, PLAYLIST, EPG, VIDEO, SHARE, CHEVRON, CHEVRON_UP, CHEVRON_DOWN, FAVORITE,
     PAUSE, REWIND, FORWARD, AUDIO, SUBTITLE, SKIP_NEXT, SKIP_PREVIOUS,
     BACK, VOLUME_HIGH, VOLUME_LOW, VOLUME_MUTE, ASPECT, PIP, CLOSE,
     SORT, SWAP, HEADPHONES, EXPAND,
@@ -160,15 +160,6 @@ fun OwnTVIcon(
             OwnTVIcon.ADD -> {
                 drawLineStroke(p(12f, 5f), p(12f, 19f), tint, stroke)
                 drawLineStroke(p(5f, 12f), p(19f, 12f), tint, stroke)
-            }
-            OwnTVIcon.THEME -> {
-                // half-filled circle — classic dark-mode glyph
-                drawCircleStroke(p(12f, 12f), 8f * s, tint, stroke)
-                drawArc(
-                    color = tint,
-                    startAngle = -90f, sweepAngle = 180f, useCenter = true,
-                    topLeft = p(4f, 4f), size = Size(16f * s, 16f * s), style = Fill,
-                )
             }
             OwnTVIcon.ZOOM -> {
                 // A frame with ⤢ inside — scale the whole picture. ASPECT keeps the corner marks, so

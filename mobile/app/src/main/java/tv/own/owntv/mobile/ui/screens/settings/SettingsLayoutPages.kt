@@ -28,7 +28,6 @@ import tv.own.owntv.core.menu.applyMenuOrder
 import tv.own.owntv.core.menu.phoneCatalogue
 import tv.own.owntv.core.model.ContentMenu
 import tv.own.owntv.core.theme.AccentColor
-import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.core.theme.parseAccentHex
 import tv.own.owntv.core.theme.roles
 import tv.own.owntv.mobile.R
@@ -50,11 +49,10 @@ import tv.own.owntv.mobile.ui.theme.labelRes
  */
 @Composable
 fun SettingsHighlightPage(modifier: Modifier = Modifier, vm: SettingsViewModel = koinViewModel()) {
-    val isDark = vm.settings.themeMode.pref(ThemeMode.DARK) != ThemeMode.LIGHT
     val current = vm.settings.focusHighlight.pref("")
     val width = vm.settings.focusHighlightWidth.pref(2)
     var picker by remember { mutableStateOf(false) }
-    val hexes = AccentColor.entries.map { "#%06X".format(it.roles(isDark).primary and 0xFFFFFF) }
+    val hexes = AccentColor.entries.map { "#%06X".format(it.roles(isDark = true).primary and 0xFFFFFF) }
     val accent = stageAccent.accent
     SettingsStagePage(modifier) {
         item(key = "width") {
@@ -77,7 +75,7 @@ fun SettingsHighlightPage(modifier: Modifier = Modifier, vm: SettingsViewModel =
         item(key = "accent") { ColourRow(stringResource(R.string.settings_accent), accent, current.isBlank()) { vm.edit { setFocusHighlight("") } } }
         AccentColor.entries.forEachIndexed { i, color ->
             item(key = color.name) {
-                ColourRow(stringResource(color.labelRes), Color(color.roles(isDark).primary), current.equals(hexes[i], true)) { vm.edit { setFocusHighlight(hexes[i]) } }
+                ColourRow(stringResource(color.labelRes), Color(color.roles(isDark = true).primary), current.equals(hexes[i], true)) { vm.edit { setFocusHighlight(hexes[i]) } }
             }
         }
         item(key = "picker") {

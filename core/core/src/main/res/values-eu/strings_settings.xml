@@ -247,8 +247,6 @@
     <string name="settings_backup_restore">Babeskopia eta leheneratzea</string>
     <string name="settings_clear_history">Garbitu ikusitakoen historia</string>
     <string name="settings_appearance_group">Itxura</string>
-    <string name="settings_theme">Gaia</string>
-    <string name="settings_theme_description">Gaia argia, iluna edo sistemarena jarraitzen du</string>
     <string name="settings_accent">Azentu-kolorea</string>
     <string name="settings_accent_description">Tindatu interfazea — aurrezarpenak, paleta edo hex kodea</string>
     <string name="settings_focus_highlight">Fokuaren nabarmentzea</string>
@@ -385,9 +383,6 @@
     <string name="settings_browsing_description_full">Zer ikusten duten berriro Zuzeneko telebistak, Filmek eta Telesailek itzultzen zarenean.</string>
     <string name="settings_catchup_timezone_description">Berrikusteko denbora-zigiluak nola bidaltzen diren. Automatikoak zure hornitzailearen zerbitzariak adierazten duen ordu-zona erabiltzen du, edo zure gailuarena, ez badu bat ere adierazten. Gailua ere aukera dezakezu, edo desplazamendua zuk zeuk ezarri.</string>
     <string name="settings_manual">Eskuzkoa</string>
-    <string name="settings_theme_dark">Iluna</string>
-    <string name="settings_theme_light">Argia</string>
-    <string name="settings_theme_system">Sistema</string>
     <string name="settings_accent_teal">Berde-urdinxka</string>
     <string name="settings_accent_blue">Urdina</string>
     <string name="settings_accent_violet">More</string>
@@ -431,7 +426,6 @@
     <string name="settings_search_keywords_browsing">gogoratu posizioa korritu kategoria azken elementua zuzena filmak telesailak berrezarri remember position scroll category last item live movies series reset</string>
     <string name="settings_search_keywords_home">errenkadak goiburua berrantolatu iragazi rows hero reorder filter</string>
     <string name="settings_search_keywords_metadata">posterrak sinopsiak aktoreak balorazioak posters plots cast ratings</string>
-    <string name="settings_search_keywords_theme">argia iluna sistema light dark system</string>
     <string name="settings_search_keywords_glass">beira gardentasuna lausotu izoztu zeharrargia atzealdea horma-papera glass transparency blur frost translucent background wallpaper</string>
     <string name="settings_search_keywords_accent">tindatu paleta hex aurrezarpena tint palette hex preset</string>
     <string name="settings_search_keywords_focus">fokua eraztuna ertza hautapena kurtsorea ingerada focus ring border selection cursor outline</string>
@@ -690,7 +684,6 @@
     <string name="settings_catchup_player_external">Kanpoko erreproduzigailua</string>
     <string name="settings_download_folder_title">Aukeratu deskarga-karpeta</string>
     <string name="settings_pick_background_title">Aukeratu atzealdeko irudi bat</string>
-    <string name="settings_theme_dialog">Gaia</string>
     <string name="settings_app_startup_dialog">Aplikazioaren abioa</string>
     <string name="settings_animations_dialog">Animazioak</string>
     <string name="settings_close">Itxi</string>
@@ -1464,6 +1457,7 @@
     <string name="settings_card_profile">Ikusleak, haurren modua, PIN blokeoak</string>
     <string name="settings_card_sources">Erreprodukzio-zerrendak, EPG, gogorarazpenak, berrikustea</string>
     <string name="settings_card_appearance">Gaia, azentua, beira, testua</string>
+    <string name="settings_card_appearance_mobile">Azentua, beira, testua</string>
     <string name="settings_card_layout">Nabigazioa, panelak, Hasiera, menuak</string>
     <string name="settings_card_content">Kategoriak, TMDB, azpitituluak</string>
     <string name="settings_card_player">Zein erreproduzigailu, streaminga</string>
@@ -1605,7 +1599,6 @@
     <string name="settings_line_glass_reset">Eszenaren koloreak, beira aktibatuta, <xliff:g id="percent" example="56%">%1$s</xliff:g></string>
     <string name="settings_bg_preview_note">Zuzeneko telebista atzealde honekin. Aldaketak mugitzen zarenean erakusten dira.</string>
     <string name="settings_help_catchup_timezone">Berrikusteak zure hornitzailearen artxiboko saioak erreproduzitzen ditu. Automatikoak hornitzaileak adierazten duen ordu-zona erabiltzen du, edo telebistaren erlojua, ez badu bat ere adierazten; aukeratu UTC desplazamendu finko bat berrikustea oraindik ordu okerrean hasten bada. Hemen aukeratzen duzu berrikusteak zein erreproduzitzaile erabiltzen duen ere.</string>
-    <string name="settings_help_theme">Iluna da MonoTV diseinatuta dagoen gaia. Sistemak telebistaren ezarpen propioa jarraitzen du dagoen tokian; Argiak gela argitsu batentzat balio du.</string>
     <string name="settings_help_accent">Botoiak, fokuaren distira, aurrerapen-barrak eta nabarmentzeak tindatzen ditu leku guztietan. Aukeratu aurrezarpen bat, edo sakatu Ados paletarako eta edozein hex koderako.</string>
     <string name="settings_help_focus">Fokua duen edozeinen inguruan marrazten den eraztuna. Aukeratu bere kolorea eta lodiera, sofatik jarraitzeko erraza izan dadin.</string>
     <string name="settings_help_fonts">MonoTV osoan erabiltzen den letra-tipoa, eta testua zein handi marrazten den. Leiho gainerakorrek letra-tipo bera erabiltzen dute.</string>

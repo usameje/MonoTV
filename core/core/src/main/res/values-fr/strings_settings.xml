@@ -200,8 +200,6 @@
     <string name="settings_backup_restore">Sauvegarde et restauration</string>
     <string name="settings_clear_history">Effacer l’historique de visionnage</string>
     <string name="settings_appearance_group">Apparence</string>
-    <string name="settings_theme">Thème</string>
-    <string name="settings_theme_description">Clair, sombre ou selon le système</string>
     <string name="settings_accent">Couleur d’accentuation</string>
     <string name="settings_accent_description">Teinter l’interface — préréglages, palette ou code hexadécimal</string>
     <string name="settings_focus_highlight">Surbrillance de sélection</string>
@@ -315,9 +313,6 @@
     <string name="settings_browsing_description_full">Éléments auxquels TV en direct, Films et Séries reviennent lorsque vous y retournez.</string>
     <string name="settings_catchup_timezone_description">Mode d’envoi des horodatages de rattrapage. Automatique utilise le fuseau horaire indiqué par le serveur de votre fournisseur, ou celui de votre appareil s’il n’en indique aucun. Vous pouvez aussi choisir Appareil ou définir le décalage vous-même.</string>
     <string name="settings_manual">Manuel</string>
-    <string name="settings_theme_dark">Sombre</string>
-    <string name="settings_theme_light">Clair</string>
-    <string name="settings_theme_system">Système</string>
     <string name="settings_accent_teal">Sarcelle</string>
     <string name="settings_accent_blue">Bleu</string>
     <string name="settings_accent_violet">Violet</string>
@@ -361,7 +356,6 @@
     <string name="settings_search_keywords_browsing">mémoriser position défilement catégorie dernier élément direct films séries réinitialiser haut</string>
     <string name="settings_search_keywords_home">rangées principale réorganiser filtrer</string>
     <string name="settings_search_keywords_metadata">affiches synopsis distribution notes</string>
-    <string name="settings_search_keywords_theme">clair sombre système</string>
     <string name="settings_search_keywords_glass">verre transparence flou givre translucide arrière-plan fond</string>
     <string name="settings_search_keywords_accent">teinte palette hexadécimal préréglage</string>
     <string name="settings_search_keywords_focus">focus cadre bordure sélection curseur contour</string>
@@ -594,7 +588,6 @@
     <string name="settings_catchup_player_external">Lecteur externe</string>
     <string name="settings_download_folder_title">Choisir le dossier de téléchargement</string>
     <string name="settings_pick_background_title">Choisir une image d’arrière-plan</string>
-    <string name="settings_theme_dialog">Thème</string>
     <string name="settings_app_startup_dialog">Démarrage de l’application</string>
     <string name="settings_animations_dialog">Animations</string>
     <string name="settings_close">Fermer</string>
@@ -1311,6 +1304,7 @@
     <string name="settings_card_profile">Spectateurs, mode enfant, codes PIN</string>
     <string name="settings_card_sources">Playlists, EPG, rappels, replay</string>
     <string name="settings_card_appearance">Thème, accent, verre, texte</string>
+    <string name="settings_card_appearance_mobile">Accent, verre, texte</string>
     <string name="settings_card_layout">Navigation, panneaux, Accueil, menus</string>
     <string name="settings_card_content">Catégories, TMDB, sous-titres</string>
     <string name="settings_card_player">Quel lecteur, streaming</string>
@@ -1535,7 +1529,6 @@
     <string name="settings_help_epg_sources">Ajoutez un flux de guide XMLTV par son lien, actualisez-le ou supprimez-le. Les flux remplissent le guide TV et les lignes de programme de TV en direct.</string>
     <string name="settings_help_guide_days">Combien de jours de programmes le guide conserve à l’avance. Moins de jours rendent les mises à jour plus rapides et la base de données plus petite.</string>
     <string name="settings_help_catchup_timezone">Le replay lit les programmes de l’archive de votre fournisseur. Automatique utilise le fuseau horaire indiqué par votre fournisseur, ou l’horloge du téléviseur s’il n’en indique aucun ; choisissez un décalage UTC fixe si le replay démarre encore au mauvais moment. C’est aussi ici que vous choisissez le lecteur du replay.</string>
-    <string name="settings_help_theme">MonoTV est conçu pour le thème sombre. Système suit le réglage du téléviseur s’il en a un ; Clair convient à une pièce lumineuse.</string>
     <string name="settings_help_accent">Teinte les boutons, le halo du focus, les barres de progression et les surbrillances partout. Choisissez une présélection, ou appuyez sur OK pour la palette et n’importe quel code hexadécimal.</string>
     <string name="settings_help_focus">L’anneau autour de l’élément sélectionné. Choisissez sa couleur et son épaisseur pour bien le suivre depuis le canapé.</string>
     <string name="settings_help_fonts">La police utilisée dans tout MonoTV et la taille du texte. Les fenêtres utilisent la même police.</string>

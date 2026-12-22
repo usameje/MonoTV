@@ -199,8 +199,6 @@
     <string name="settings_backup_restore">Yedekleme ve Geri Yükleme</string>
     <string name="settings_clear_history">İzleme geçmişini temizle</string>
     <string name="settings_appearance_group">Görünüm</string>
-    <string name="settings_theme">Tema</string>
-    <string name="settings_theme_description">Açık, koyu veya sistemi izle</string>
     <string name="settings_accent">Vurgu rengi</string>
     <string name="settings_accent_description">Arayüzü renklendirin — hazır ayarlar, palet veya onaltılık kod</string>
     <string name="settings_focus_highlight">Odak vurgusu</string>
@@ -313,9 +311,6 @@
     <string name="settings_browsing_description_full">Canlı TV, Filmler ve Diziler bölümlerine döndüğünüzde hangi konuma gidileceği.</string>
     <string name="settings_catchup_timezone_description">Geri izleme zaman damgalarının nasıl gönderileceği. Otomatik, sağlayıcınızın sunucusunun bildirdiği saat dilimini, bildirmiyorsa cihazınızın saat dilimini kullanır. Cihaz seçeneğini de seçebilir veya zaman farkını kendiniz ayarlayabilirsiniz.</string>
     <string name="settings_manual">Manuel</string>
-    <string name="settings_theme_dark">Koyu</string>
-    <string name="settings_theme_light">Açık</string>
-    <string name="settings_theme_system">Sistem</string>
     <string name="settings_accent_teal">Deniz mavisi</string>
     <string name="settings_accent_blue">Mavi</string>
     <string name="settings_accent_violet">Menekşe</string>
@@ -359,7 +354,6 @@
     <string name="settings_search_keywords_browsing">hatırla konum kaydır kategori son öge canlı filmler diziler sıfırla başa</string>
     <string name="settings_search_keywords_home">satırlar öne çıkan yeniden sırala filtrele</string>
     <string name="settings_search_keywords_metadata">afişler özetler oyuncu kadrosu puanlar</string>
-    <string name="settings_search_keywords_theme">açık koyu sistem</string>
     <string name="settings_search_keywords_glass">cam saydamlık bulanıklık buzlu yarı saydam arka plan duvar kağıdı</string>
     <string name="settings_search_keywords_accent">renk tonu palet onaltılık hazır ayar</string>
     <string name="settings_search_keywords_focus">odak çerçeve kenarlık seçim imleç dış hat</string>
@@ -591,7 +585,6 @@
     <string name="settings_catchup_player_external">Harici oynatıcı</string>
     <string name="settings_download_folder_title">İndirme klasörünü seçin</string>
     <string name="settings_pick_background_title">Bir arka plan görseli seçin</string>
-    <string name="settings_theme_dialog">Tema</string>
     <string name="settings_app_startup_dialog">Uygulama başlangıcı</string>
     <string name="settings_animations_dialog">Animasyonlar</string>
     <string name="settings_close">Kapat</string>
@@ -1290,6 +1283,7 @@
     <string name="settings_card_profile">İzleyiciler, çocuk modu, PIN kilitleri</string>
     <string name="settings_card_sources">Oynatma listeleri, EPG, hatırlatıcılar, geri izleme</string>
     <string name="settings_card_appearance">Tema, vurgu, cam, metin</string>
+    <string name="settings_card_appearance_mobile">Vurgu, cam, metin</string>
     <string name="settings_card_layout">Gezinme, paneller, Ana Sayfa, menüler</string>
     <string name="settings_card_content">Kategoriler, TMDB, altyazılar</string>
     <string name="settings_card_player">Hangi oynatıcı, akış</string>
@@ -1507,7 +1501,6 @@
     <string name="settings_help_epg_sources">Bir XMLTV rehber kaynağını bağlantısıyla ekleyin, yenileyin veya kaldırın. Kaynaklar TV Rehberi’ni ve Canlı TV’deki program satırlarını doldurur.</string>
     <string name="settings_help_guide_days">Rehberin ileriye dönük kaç günlük programı sakladığı. Daha az gün, daha hızlı yenileme ve daha küçük veritabanı demektir.</string>
     <string name="settings_help_catchup_timezone">Geriye dönük izleme, programları sağlayıcınızın arşivinden oynatır. Otomatik, sağlayıcınızın bildirdiği saat dilimini, bildirmiyorsa TV’nin kendi saatini kullanır; yine de yanlış saatte başlıyorsa sabit bir UTC farkı seçin. Hangi oynatıcının kullanılacağını da burada seçersiniz.</string>
-    <string name="settings_help_theme">MonoTV koyu tema için tasarlandı. Sistem, varsa TV’nin kendi ayarını izler; açık tema aydınlık bir oda için uygundur.</string>
     <string name="settings_help_accent">Düğmeleri, odak parıltısını, ilerleme çubuklarını ve vurguları her yerde renklendirir. Hazır bir renk seçin veya palet ve istediğiniz onaltılık kod için OK’ye basın.</string>
     <string name="settings_help_focus">Odaktaki öğenin çevresindeki halka. Kanepeden kolayca izlenebilmesi için rengini ve kalınlığını seçin.</string>
     <string name="settings_help_fonts">MonoTV’nin her yerinde kullanılan yazı tipi ve metin boyutu. Açılır pencereler de aynı yazı tipini kullanır.</string>

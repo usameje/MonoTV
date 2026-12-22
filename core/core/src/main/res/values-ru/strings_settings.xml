@@ -201,8 +201,6 @@
     <string name="settings_backup_restore">Резервная копия и восстановление</string>
     <string name="settings_clear_history">Очистить историю просмотров</string>
     <string name="settings_appearance_group">Внешний вид</string>
-    <string name="settings_theme">Тема</string>
-    <string name="settings_theme_description">Светлая, тёмная или как в системе</string>
     <string name="settings_accent">Акцентный цвет</string>
     <string name="settings_accent_description">Окраска интерфейса — готовые цвета, палитра или шестнадцатеричный код</string>
     <string name="settings_focus_highlight">Подсветка фокуса</string>
@@ -317,9 +315,6 @@
     <string name="settings_browsing_description_full">К чему возвращаются разделы прямого эфира, фильмов и сериалов, когда вы открываете их снова.</string>
     <string name="settings_catchup_timezone_description">Как отправляются временные метки архива. В автоматическом режиме используется часовой пояс, который сообщает сервер поставщика, а если он его не сообщает, часовой пояс устройства. Можно также выбрать Устройство или задать смещение вручную.</string>
     <string name="settings_manual">Вручную</string>
-    <string name="settings_theme_dark">Тёмная</string>
-    <string name="settings_theme_light">Светлая</string>
-    <string name="settings_theme_system">Как в системе</string>
     <string name="settings_accent_teal">Бирюзовый</string>
     <string name="settings_accent_blue">Синий</string>
     <string name="settings_accent_violet">Фиолетовый</string>
@@ -363,7 +358,6 @@
     <string name="settings_search_keywords_browsing">запомнить позиция прокрутка категория последний элемент прямой эфир фильмы сериалы сброс начало</string>
     <string name="settings_search_keywords_home">ряды главный порядок фильтр</string>
     <string name="settings_search_keywords_metadata">постеры описания актёры рейтинги</string>
-    <string name="settings_search_keywords_theme">светлая тёмная система</string>
     <string name="settings_search_keywords_glass">стекло прозрачность размытие иней полупрозрачный фон обои</string>
     <string name="settings_search_keywords_accent">оттенок палитра HEX готовый цвет</string>
     <string name="settings_search_keywords_focus">фокус рамка граница выделение курсор контур</string>
@@ -597,7 +591,6 @@
     <string name="settings_catchup_player_external">Внешний плеер</string>
     <string name="settings_download_folder_title">Выберите папку для загрузок</string>
     <string name="settings_pick_background_title">Выберите фоновое изображение</string>
-    <string name="settings_theme_dialog">Тема</string>
     <string name="settings_app_startup_dialog">Запуск приложения</string>
     <string name="settings_animations_dialog">Анимация</string>
     <string name="settings_close">Закрыть</string>
@@ -1332,6 +1325,7 @@
     <string name="settings_card_profile">Зрители, детский режим, PIN-коды</string>
     <string name="settings_card_sources">Плейлисты, EPG, напоминания, архив</string>
     <string name="settings_card_appearance">Тема, акцент, стекло, текст</string>
+    <string name="settings_card_appearance_mobile">Акцент, стекло, текст</string>
     <string name="settings_card_layout">Навигация, панели, Главная, меню</string>
     <string name="settings_card_content">Категории, TMDB, субтитры</string>
     <string name="settings_card_player">Какой плеер, потоки</string>
@@ -1563,7 +1557,6 @@
     <string name="settings_help_epg_sources">Добавьте источник телегида XMLTV по ссылке, обновите или удалите его. Источники заполняют телегид и строки передач в прямом эфире.</string>
     <string name="settings_help_guide_days">Сколько дней передач телегид хранит вперёд. Чем меньше дней, тем быстрее обновление и меньше база данных.</string>
     <string name="settings_help_catchup_timezone">Архив воспроизводит передачи из хранилища провайдера. В автоматическом режиме используется часовой пояс, который сообщает провайдер, а если он его не сообщает, часы телевизора; выберите фиксированное смещение UTC, если архив всё равно начинается не вовремя. Здесь же выбирается плеер для архива.</string>
-    <string name="settings_help_theme">MonoTV создан для тёмной темы. Системная следует настройке телевизора, если она есть; светлая подходит для яркой комнаты.</string>
     <string name="settings_help_accent">Окрашивает кнопки, свечение выделения, полосы прогресса и акценты везде. Выберите готовый цвет или нажмите OK, чтобы открыть палитру и ввести любой HEX-код.</string>
     <string name="settings_help_focus">Рамка вокруг выделенного элемента. Выберите её цвет и толщину, чтобы она была хорошо видна с дивана.</string>
     <string name="settings_help_fonts">Шрифт во всём MonoTV и размер текста. Всплывающие окна используют тот же шрифт.</string>

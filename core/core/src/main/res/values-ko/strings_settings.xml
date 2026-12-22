@@ -198,8 +198,6 @@
     <string name="settings_backup_restore">백업 및 복원</string>
     <string name="settings_clear_history">시청 기록 삭제</string>
     <string name="settings_appearance_group">화면 스타일</string>
-    <string name="settings_theme">테마</string>
-    <string name="settings_theme_description">밝게, 어둡게 또는 시스템 설정 따르기</string>
     <string name="settings_accent">강조 색상</string>
     <string name="settings_accent_description">프리셋, 팔레트 또는 16진수 코드로 인터페이스 색상 조정</string>
     <string name="settings_focus_highlight">포커스 강조</string>
@@ -311,9 +309,6 @@
     <string name="settings_browsing_description_full">실시간 TV, 영화 및 시리즈로 돌아올 때 표시할 위치입니다.</string>
     <string name="settings_catchup_timezone_description">다시보기 타임스탬프를 전송하는 방식입니다. 자동은 제공업체 서버가 알려 주는 시간대를 사용하고, 알려 주지 않으면 기기의 시간대를 사용합니다. 기기를 선택하거나 오프셋을 직접 설정할 수도 있습니다.</string>
     <string name="settings_manual">수동</string>
-    <string name="settings_theme_dark">어둡게</string>
-    <string name="settings_theme_light">밝게</string>
-    <string name="settings_theme_system">시스템</string>
     <string name="settings_accent_teal">청록색</string>
     <string name="settings_accent_blue">파란색</string>
     <string name="settings_accent_violet">보라색</string>
@@ -357,7 +352,6 @@
     <string name="settings_search_keywords_browsing">기억 위치 스크롤 카테고리 마지막 항목 실시간 영화 시리즈 초기화 맨 위</string>
     <string name="settings_search_keywords_home">행 히어로 순서 변경 필터</string>
     <string name="settings_search_keywords_metadata">포스터 줄거리 출연진 평점</string>
-    <string name="settings_search_keywords_theme">밝게 어둡게 시스템</string>
     <string name="settings_search_keywords_glass">유리 투명도 흐림 서리 반투명 배경 배경화면</string>
     <string name="settings_search_keywords_accent">색조 팔레트 16진수 프리셋</string>
     <string name="settings_search_keywords_focus">포커스 테두리 경계 선택 커서 윤곽</string>
@@ -588,7 +582,6 @@
     <string name="settings_catchup_player_external">외부 플레이어</string>
     <string name="settings_download_folder_title">다운로드 폴더 선택</string>
     <string name="settings_pick_background_title">배경 이미지 선택</string>
-    <string name="settings_theme_dialog">테마</string>
     <string name="settings_app_startup_dialog">앱 시작 화면</string>
     <string name="settings_animations_dialog">애니메이션</string>
     <string name="settings_close">닫기</string>
@@ -1269,6 +1262,7 @@
     <string name="settings_card_profile">시청자, 키즈 모드, PIN 잠금</string>
     <string name="settings_card_sources">재생목록, EPG, 알림, 다시보기</string>
     <string name="settings_card_appearance">테마, 강조색, 글래스, 텍스트</string>
+    <string name="settings_card_appearance_mobile">강조색, 글래스, 텍스트</string>
     <string name="settings_card_layout">탐색, 패널, 홈, 메뉴</string>
     <string name="settings_card_content">카테고리, TMDB, 자막</string>
     <string name="settings_card_player">플레이어, 스트리밍</string>
@@ -1479,7 +1473,6 @@
     <string name="settings_help_epg_sources">링크로 XMLTV 가이드 피드를 추가하고 새로 고치거나 삭제합니다. 피드는 TV 가이드와 실시간 TV의 프로그램 줄을 채웁니다.</string>
     <string name="settings_help_guide_days">가이드가 앞으로 며칠분의 프로그램을 보관할지 정합니다. 일수가 적을수록 가이드 새로 고침이 빠르고 데이터베이스가 작아집니다.</string>
     <string name="settings_help_catchup_timezone">다시보기는 제공자의 아카이브에서 프로그램을 재생합니다. 자동은 제공자가 알려 주는 시간대를 사용하고, 알려 주지 않으면 TV 자체 시계를 따릅니다. 그래도 다시보기가 잘못된 시간에 시작되면 고정 UTC 오프셋을 선택하세요. 다시보기에 쓸 플레이어도 여기서 고릅니다.</string>
-    <string name="settings_help_theme">MonoTV는 다크 테마에 맞춰 디자인되었습니다. 시스템은 TV 자체 설정이 있으면 그것을 따르고, 라이트는 밝은 방에 어울립니다.</string>
     <string name="settings_help_accent">버튼, 포커스 빛, 진행 표시줄, 강조 표시에 모두 적용됩니다. 프리셋을 고르거나 OK를 눌러 팔레트와 원하는 16진수 코드를 지정하세요.</string>
     <string name="settings_help_focus">포커스된 항목을 둘러싼 테두리입니다. 소파에서도 잘 보이도록 색상과 두께를 고르세요.</string>
     <string name="settings_help_fonts">MonoTV 전체에서 쓰는 글꼴과 글자 크기입니다. 팝업도 같은 글꼴을 씁니다.</string>

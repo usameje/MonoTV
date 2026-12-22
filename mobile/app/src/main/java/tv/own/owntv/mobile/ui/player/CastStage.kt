@@ -88,7 +88,7 @@ fun CastStage(
         ) {
             CtrlButton(MobileIcons.ArrowBack, stringResource(R.string.content_close), onBack)
             Box(Modifier.weight(1f))
-            CastRouteButton(light = true)
+            CastRouteButton()
         }
 
         Column(

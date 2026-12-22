@@ -48,7 +48,6 @@ import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.nav.MainSection
-import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.core.weather.WeatherInfo
 import tv.own.owntv.features.more.PlaylistSwitch
 import tv.own.owntv.features.more.TopTabsMore
@@ -110,7 +109,6 @@ internal fun MonoShell(
     selectedSection: MainSection,
     visibleSections: Set<MainSection>,
     onSelectSection: (MainSection) -> Unit,
-    themeMode: ThemeMode,
     uiZoomPercent: Int,
     onSetZoom: (Int) -> Unit,
     fontCustomization: tv.own.owntv.core.theme.FontCustomization,
@@ -518,7 +516,6 @@ internal fun MonoShell(
                                         selectedSection = selectedSection,
                                         contentStart = spacing.tvSafeHorizontal,
                                         onContentFocused = {},
-                                        themeMode = themeMode,
                                         uiZoomPercent = uiZoomPercent,
                                         onSetZoom = onSetZoom,
                                         fontCustomization = fontCustomization,

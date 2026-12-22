@@ -199,8 +199,6 @@
     <string name="settings_backup_restore">Sicherung und Wiederherstellen</string>
     <string name="settings_clear_history">Wiedergabeverlauf löschen</string>
     <string name="settings_appearance_group">Darstellung</string>
-    <string name="settings_theme">Design</string>
-    <string name="settings_theme_description">Hell, dunkel oder dem System folgen</string>
     <string name="settings_accent">Akzentfarbe</string>
     <string name="settings_accent_description">Oberfläche einfärben — Voreinstellungen, Palette oder Hexadezimalcode</string>
     <string name="settings_focus_highlight">Fokus-Hervorhebung</string>
@@ -313,9 +311,6 @@
     <string name="settings_browsing_description_full">Wohin Live-TV, Filme und Serien bei Ihrer Rückkehr zurückkehren.</string>
     <string name="settings_catchup_timezone_description">Wie Catch-up-Zeitstempel gesendet werden. Automatisch verwendet die Zeitzone, die der Server Ihres Anbieters meldet, sonst die Ihres Geräts. Sie können auch Gerät wählen oder den Versatz selbst festlegen.</string>
     <string name="settings_manual">Manuell</string>
-    <string name="settings_theme_dark">Dunkel</string>
-    <string name="settings_theme_light">Hell</string>
-    <string name="settings_theme_system">System</string>
     <string name="settings_accent_teal">Türkis</string>
     <string name="settings_accent_blue">Blau</string>
     <string name="settings_accent_violet">Violett</string>
@@ -359,7 +354,6 @@
     <string name="settings_search_keywords_browsing">merken Position scrollen Kategorie letztes Element Live Filme Serien zurücksetzen oben</string>
     <string name="settings_search_keywords_home">Zeilen hervorgehoben neu anordnen filtern</string>
     <string name="settings_search_keywords_metadata">Poster Handlungen Besetzung Bewertungen</string>
-    <string name="settings_search_keywords_theme">hell dunkel System</string>
     <string name="settings_search_keywords_glass">Glas Transparenz Unschärfe Frost transluzent Hintergrund Hintergrundbild</string>
     <string name="settings_search_keywords_accent">Farbton Palette Hex Voreinstellung</string>
     <string name="settings_search_keywords_focus">Fokus Rahmen Rand Auswahl Cursor Umriss</string>
@@ -591,7 +585,6 @@
     <string name="settings_catchup_player_external">Externer Player</string>
     <string name="settings_download_folder_title">Download-Ordner auswählen</string>
     <string name="settings_pick_background_title">Hintergrundbild auswählen</string>
-    <string name="settings_theme_dialog">Design</string>
     <string name="settings_app_startup_dialog">App-Start</string>
     <string name="settings_animations_dialog">Animationen</string>
     <string name="settings_close">Schließen</string>
@@ -1290,6 +1283,7 @@
     <string name="settings_card_profile">Zuschauer, Kindermodus, PIN-Sperren</string>
     <string name="settings_card_sources">Playlists, EPG, Erinnerungen, Catch-up</string>
     <string name="settings_card_appearance">Design, Akzent, Glas, Text</string>
+    <string name="settings_card_appearance_mobile">Akzent, Glas, Text</string>
     <string name="settings_card_layout">Navigation, Bereiche, Start, Menüs</string>
     <string name="settings_card_content">Kategorien, TMDB, Untertitel</string>
     <string name="settings_card_player">Welcher Player, Streaming</string>
@@ -1507,7 +1501,6 @@
     <string name="settings_help_epg_sources">Fügen Sie einen XMLTV-Guide per Link hinzu, aktualisieren oder entfernen Sie ihn. Die Quellen füllen den TV-Guide und die Sendungszeilen in Live-TV.</string>
     <string name="settings_help_guide_days">Wie viele Tage Sendungen der Guide im Voraus speichert. Weniger Tage machen Aktualisierungen schneller und die Datenbank kleiner.</string>
     <string name="settings_help_catchup_timezone">Catch-up spielt Sendungen aus dem Archiv Ihres Anbieters ab. Automatisch verwendet die Zeitzone, die Ihr Anbieter meldet, sonst die Uhr des Fernsehers; wählen Sie einen festen UTC-Versatz, wenn Catch-up trotzdem zur falschen Zeit beginnt. Hier wählen Sie auch den Player für Catch-up.</string>
-    <string name="settings_help_theme">MonoTV ist für Dunkel gestaltet. System folgt der Einstellung des Fernsehers, sofern vorhanden; Hell passt zu einem hellen Raum.</string>
     <string name="settings_help_accent">Färbt Schaltflächen, das Fokusleuchten, Fortschrittsbalken und Hervorhebungen überall. Wählen Sie eine Vorgabe oder drücken Sie OK für die Palette und einen beliebigen Hex-Code.</string>
     <string name="settings_help_focus">Der Ring um das, was den Fokus hat. Wählen Sie Farbe und Stärke, damit er vom Sofa aus gut zu verfolgen ist.</string>
     <string name="settings_help_fonts">Die Schrift in ganz MonoTV und wie groß Text erscheint. Pop-ups verwenden dieselbe Schrift.</string>

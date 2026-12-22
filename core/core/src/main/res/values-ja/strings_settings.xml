@@ -198,8 +198,6 @@
     <string name="settings_backup_restore">バックアップと復元</string>
     <string name="settings_clear_history">視聴履歴を消去</string>
     <string name="settings_appearance_group">外観</string>
-    <string name="settings_theme">テーマ</string>
-    <string name="settings_theme_description">ライト、ダーク、またはシステムに従う</string>
     <string name="settings_accent">アクセントカラー</string>
     <string name="settings_accent_description">プリセット、パレット、16進コードで画面の色調を変更</string>
     <string name="settings_focus_highlight">フォーカスの強調</string>
@@ -311,9 +309,6 @@
     <string name="settings_browsing_description_full">ライブTV、映画、シリーズに戻ったときに表示する位置を設定します。</string>
     <string name="settings_catchup_timezone_description">見逃し配信のタイムスタンプの送信方法です。自動では、プロバイダーのサーバーが通知するタイムゾーンを使い、通知がなければデバイスのタイムゾーンを使います。デバイスを選ぶか、オフセットを自分で設定することもできます。</string>
     <string name="settings_manual">手動</string>
-    <string name="settings_theme_dark">ダーク</string>
-    <string name="settings_theme_light">ライト</string>
-    <string name="settings_theme_system">システム</string>
     <string name="settings_accent_teal">ティール</string>
     <string name="settings_accent_blue">ブルー</string>
     <string name="settings_accent_violet">バイオレット</string>
@@ -357,7 +352,6 @@
     <string name="settings_search_keywords_browsing">記憶 位置 スクロール カテゴリ 最後 項目 ライブ 映画 シリーズ リセット 先頭</string>
     <string name="settings_search_keywords_home">行 メイン 並べ替え フィルター</string>
     <string name="settings_search_keywords_metadata">ポスター あらすじ 出演者 評価</string>
-    <string name="settings_search_keywords_theme">ライト ダーク システム</string>
     <string name="settings_search_keywords_glass">ガラス 透明度 ぼかし すりガラス 半透明 背景 壁紙</string>
     <string name="settings_search_keywords_accent">色調 パレット 16進数 プリセット</string>
     <string name="settings_search_keywords_focus">フォーカス 枠 境界線 選択 カーソル 輪郭</string>
@@ -588,7 +582,6 @@
     <string name="settings_catchup_player_external">外部プレーヤー</string>
     <string name="settings_download_folder_title">ダウンロードフォルダを選択</string>
     <string name="settings_pick_background_title">背景画像を選択</string>
-    <string name="settings_theme_dialog">テーマ</string>
     <string name="settings_app_startup_dialog">アプリ起動時</string>
     <string name="settings_animations_dialog">アニメーション</string>
     <string name="settings_close">閉じる</string>
@@ -1269,6 +1262,7 @@
     <string name="settings_card_profile">視聴者、キッズモード、PIN ロック</string>
     <string name="settings_card_sources">プレイリスト、EPG、リマインダー、見逃し</string>
     <string name="settings_card_appearance">テーマ、アクセント、ガラス、文字</string>
+    <string name="settings_card_appearance_mobile">アクセント、ガラス、文字</string>
     <string name="settings_card_layout">ナビゲーション、パネル、ホーム、メニュー</string>
     <string name="settings_card_content">カテゴリー、TMDB、字幕</string>
     <string name="settings_card_player">プレーヤー、ストリーミング</string>
@@ -1479,7 +1473,6 @@
     <string name="settings_help_epg_sources">XMLTV ガイドフィードをリンクで追加し、更新または削除します。フィードは番組表とライブ TV の番組行に使われます。</string>
     <string name="settings_help_guide_days">ガイドが先の何日分の番組を保存するか。日数を減らすとガイドの更新が速くなり、データベースも小さくなります。</string>
     <string name="settings_help_catchup_timezone">キャッチアップはプロバイダーのアーカイブから番組を再生します。自動では、プロバイダーが通知するタイムゾーンを使い、通知がなければテレビ本体の時計に従います。それでも開始時刻がずれる場合は固定の UTC オフセットを選んでください。キャッチアップで使うプレーヤーもここで選びます。</string>
-    <string name="settings_help_theme">MonoTV はダーク向けに設計されています。システムはテレビ本体の設定があればそれに従い、ライトは明るい部屋に向いています。</string>
     <string name="settings_help_accent">ボタン、フォーカスの光、進行バー、ハイライトをすべて色付けします。プリセットを選ぶか、OK でパレットを開いて任意の 16 進コードを入力できます。</string>
     <string name="settings_help_focus">フォーカス中の項目を囲むリング。ソファからでも追いやすいよう、色と太さを選べます。</string>
     <string name="settings_help_fonts">MonoTV 全体で使うフォントと文字の大きさです。ポップアップも同じフォントを使います。</string>

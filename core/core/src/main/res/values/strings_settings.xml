@@ -471,10 +471,6 @@
     <string name="settings_clear_history">Clear watch history</string>
     <!-- Translators: Settings navigation group label for Appearance settings. -->
     <string name="settings_appearance_group">Appearance</string>
-    <!-- Translators: Settings navigation label for the Theme setting. -->
-    <string name="settings_theme">Theme</string>
-    <!-- Translators: Description of the Theme setting. -->
-    <string name="settings_theme_description">Light, dark or follow the system</string>
     <!-- Translators: Settings navigation label for the Accent color setting. -->
     <string name="settings_accent">Accent color</string>
     <!-- Translators: Description of the Accent color setting. -->
@@ -736,12 +732,6 @@
     <string name="settings_catchup_timezone_description">How catch-up timestamps are sent. Automatic uses the time zone your provider\'s server reports, or your device\'s if it reports none. You can also choose Device, or set the offset yourself.</string>
     <!-- Translators: Option label for manual catch-up timestamp offset. -->
     <string name="settings_manual">Manual</string>
-    <!-- Translators: Theme option: dark mode. -->
-    <string name="settings_theme_dark">Dark</string>
-    <!-- Translators: Theme option: light mode. -->
-    <string name="settings_theme_light">Light</string>
-    <!-- Translators: Theme option: follow the system theme. -->
-    <string name="settings_theme_system">System</string>
     <!-- Translators: Accent color preset name. -->
     <string name="settings_accent_teal">Teal</string>
     <!-- Translators: Accent color preset name. -->
@@ -828,8 +818,6 @@
     <string name="settings_search_keywords_home">rows hero reorder filter</string>
     <!-- Translators: Hidden keyword bag for the Metadata (TMDB) settings. Translate as individual search terms. -->
     <string name="settings_search_keywords_metadata">posters plots cast ratings</string>
-    <!-- Translators: Hidden keyword bag for the Theme settings. Translate as individual search terms. -->
-    <string name="settings_search_keywords_theme">light dark system</string>
     <!-- Translators: Search keywords for the Glass & background page. Space-separated single words, not a sentence; they are matched against what the user types into settings search. -->
     <string name="settings_search_keywords_glass">glass transparency blur frost translucent background wallpaper</string>
     <!-- Translators: Hidden keyword bag for the Accent color settings. Translate as individual search terms. -->
@@ -1267,8 +1255,6 @@
     <string name="settings_download_folder_title">Choose the download folder</string>
     <!-- Translators: Dialog title for the background image picker. -->
     <string name="settings_pick_background_title">Pick a background image</string>
-    <!-- Translators: Dialog title for the theme picker. -->
-    <string name="settings_theme_dialog">Theme</string>
     <!-- Translators: Dialog title for the app startup picker. -->
     <string name="settings_app_startup_dialog">App startup</string>
     <!-- Translators: Dialog title for the animations toggle. -->
@@ -2491,6 +2477,8 @@
     <string name="settings_card_sources">Playlists, EPG, reminders, catch-up</string>
     <!-- Translators: More › Settings, card under "Appearance": what the group holds. -->
     <string name="settings_card_appearance">Theme, accent, glass, text</string>
+    <!-- Translators: Phone: one line under "Appearance" in Settings, naming what is inside. -->
+    <string name="settings_card_appearance_mobile">Accent, glass, text</string>
     <!-- Translators: More › Settings, card under "Layout": what the group holds. -->
     <string name="settings_card_layout">Navigation, panels, Home, menus</string>
     <!-- Translators: More › Settings, card under "Content & metadata": what the group holds. -->
@@ -2906,8 +2894,6 @@
     <string name="settings_help_guide_days">How many days of programs the guide stores ahead. Fewer days make guide refreshes faster and the database smaller.</string>
     <!-- Translators: Explanation shown in the panel beside the Settings rows while this setting has focus. -->
     <string name="settings_help_catchup_timezone">Catch-up plays programs from your provider’s archive. Automatic uses the time zone your provider reports, or your TV’s own clock if it reports none; choose a fixed UTC offset if catch-up still starts at the wrong time. This is also where you choose which player catch-up uses.</string>
-    <!-- Translators: Explanation shown in the panel beside the Settings rows while this setting has focus. -->
-    <string name="settings_help_theme">Dark is what MonoTV is designed for. System follows the TV’s own setting where it has one; Light suits a bright room.</string>
     <!-- Translators: Explanation shown in the panel beside the Settings rows while this setting has focus. -->
     <string name="settings_help_accent">Tints buttons, the focus glow, progress bars and highlights everywhere. Pick a preset, or press OK for the palette and any hex code.</string>
     <!-- Translators: Explanation shown in the panel beside the Settings rows while this setting has focus. -->

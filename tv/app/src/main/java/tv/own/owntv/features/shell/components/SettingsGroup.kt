@@ -5,7 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
-import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.features.autostart.AutoStart
 import tv.own.owntv.features.pip.PictureInPicture
 import tv.own.owntv.features.settings.PROFILE_WATCHING_ROW_COUNT
@@ -58,7 +57,7 @@ internal data class SettingsGroupCountInputs(
 /** Unconditional root-row counts owned by `SettingsScreen.kt` (guarded by `MonoSettingsUiTest`). */
 internal object SettingsRootRowCounts {
     const val SOURCES_BASE = 7
-    const val APPEARANCE_BASE = 11
+    const val APPEARANCE_BASE = 10
     const val LAYOUT = 10
     const val CONTENT = 8
     const val APP_BASE = 11
@@ -134,7 +133,6 @@ internal fun rememberSettingsGroupCounts(
     val pinned by settingsVm.quickPinnedKeys.collectAsStateWithLifecycle()
     val profiles = profileCount()
     val sources by settingsVm.sources.collectAsStateWithLifecycle()
-    val themeMode by settingsVm.themeMode.collectAsStateWithLifecycle()
     val glassConfig by settingsVm.glassConfig.collectAsStateWithLifecycle()
     val pinLock by pinVm.lock.collectAsStateWithLifecycle()
     val livePreview by settingsVm.livePreviewEnabled.collectAsStateWithLifecycle()
@@ -146,7 +144,7 @@ internal fun rememberSettingsGroupCounts(
             quickPinnedCount = pinned.size,
             profileCount = profiles,
             hasPlaylists = sources.isNotEmpty(),
-            showAmbientGlow = themeMode == ThemeMode.DARK && !glassConfig.enabled,
+            showAmbientGlow = !glassConfig.enabled,
             wakeOffered = AutoStart.isTelevision(context),
             settingsLockOn = pinLock.on,
             tunnelingSupported = settingsVm.tunnelingSupported,

@@ -353,7 +353,7 @@ private fun TopRow(
         // Always light: this one sits over the picture, and the picture is never a light surface.
         // It shows itself only when a receiver is actually within reach — the SDK's own behaviour,
         // and the reason the bar does not carry a permanently dead button.
-        CastRouteButton(light = true)
+        CastRouteButton()
     }
 }
 

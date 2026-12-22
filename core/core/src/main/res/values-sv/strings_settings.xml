@@ -199,8 +199,6 @@
     <string name="settings_backup_restore">Säkerhetskopia och återställning</string>
     <string name="settings_clear_history">Rensa visningshistorik</string>
     <string name="settings_appearance_group">Utseende</string>
-    <string name="settings_theme">Tema</string>
-    <string name="settings_theme_description">Ljust, mörkt eller följ systemet</string>
     <string name="settings_accent">Accentfärg</string>
     <string name="settings_accent_description">Färga gränssnittet — förval, palett eller hexkod</string>
     <string name="settings_focus_highlight">Fokusmarkering</string>
@@ -313,9 +311,6 @@
     <string name="settings_browsing_description_full">Vad live-tv, filmer och serier återgår till när du kommer tillbaka.</string>
     <string name="settings_catchup_timezone_description">Hur tidsstämplar för tv-arkiv skickas. Automatisk använder den tidszon som leverantörens server anger, eller enhetens om den inte anger någon. Du kan också välja Enhet eller ange förskjutningen själv.</string>
     <string name="settings_manual">Manuell</string>
-    <string name="settings_theme_dark">Mörkt</string>
-    <string name="settings_theme_light">Ljust</string>
-    <string name="settings_theme_system">System</string>
     <string name="settings_accent_teal">Blågrön</string>
     <string name="settings_accent_blue">Blå</string>
     <string name="settings_accent_violet">Violett</string>
@@ -359,7 +354,6 @@
     <string name="settings_search_keywords_browsing">kom ihåg position rulla kategori senaste objekt live filmer serier återställ början</string>
     <string name="settings_search_keywords_home">rader huvudrad ändra ordning filtrera</string>
     <string name="settings_search_keywords_metadata">omslagsbilder handlingar skådespelare betyg</string>
-    <string name="settings_search_keywords_theme">ljust mörkt system</string>
     <string name="settings_search_keywords_glass">glas transparens oskärpa frost genomskinlig bakgrund bakgrundsbild</string>
     <string name="settings_search_keywords_accent">färgton palett hex förval</string>
     <string name="settings_search_keywords_focus">fokus ram kant markering markör kontur</string>
@@ -591,7 +585,6 @@
     <string name="settings_catchup_player_external">Extern spelare</string>
     <string name="settings_download_folder_title">Välj nedladdningsmapp</string>
     <string name="settings_pick_background_title">Välj en bakgrundsbild</string>
-    <string name="settings_theme_dialog">Tema</string>
     <string name="settings_app_startup_dialog">Appstart</string>
     <string name="settings_animations_dialog">Animationer</string>
     <string name="settings_close">Stäng</string>
@@ -1290,6 +1283,7 @@
     <string name="settings_card_profile">Tittare, barnläge, PIN-lås</string>
     <string name="settings_card_sources">Spellistor, EPG, påminnelser, catch-up</string>
     <string name="settings_card_appearance">Tema, accent, glas, text</string>
+    <string name="settings_card_appearance_mobile">Accent, glas, text</string>
     <string name="settings_card_layout">Navigering, paneler, Hem, menyer</string>
     <string name="settings_card_content">Kategorier, TMDB, undertexter</string>
     <string name="settings_card_player">Vilken spelare, strömning</string>
@@ -1507,7 +1501,6 @@
     <string name="settings_help_epg_sources">Lägg till en XMLTV-guidekälla via länken, uppdatera den eller ta bort den. Källorna fyller tv-guiden och programraderna i Live-tv.</string>
     <string name="settings_help_guide_days">Hur många dagars program guiden sparar framåt. Färre dagar gör uppdateringen snabbare och databasen mindre.</string>
     <string name="settings_help_catchup_timezone">Catch-up spelar program från leverantörens arkiv. Automatisk använder den tidszon som leverantören anger, eller tv:ns egen klocka om den inte anger någon; välj en fast UTC-förskjutning om catch-up ändå börjar vid fel tid. Här väljer du också vilken spelare catch-up använder.</string>
-    <string name="settings_help_theme">MonoTV är gjord för mörkt tema. System följer tv:ns egen inställning om den finns; ljust passar ett ljust rum.</string>
     <string name="settings_help_accent">Färgar knappar, fokusskenet, förloppsfält och markeringar överallt. Välj en förinställning eller tryck på OK för paletten och valfri hexkod.</string>
     <string name="settings_help_focus">Ringen runt det som har fokus. Välj färg och tjocklek så att den är lätt att följa från soffan.</string>
     <string name="settings_help_fonts">Typsnittet i hela MonoTV och hur stor texten är. Popup-fönster använder samma typsnitt.</string>

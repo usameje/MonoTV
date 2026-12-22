@@ -52,7 +52,6 @@ import tv.own.owntv.core.theme.FontCustomization
 import tv.own.owntv.core.theme.GlassConfig
 import tv.own.owntv.core.theme.PictureLook
 import tv.own.owntv.core.theme.PopupSizeScale
-import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.core.theme.UiZoom
 import tv.own.owntv.core.theme.roles
 import tv.own.owntv.mobile.R
@@ -282,7 +281,6 @@ private fun CatchupSheet(vm: SettingsViewModel, onDismiss: () -> Unit) {
 private fun appearanceSections(vm: SettingsViewModel): List<SettingSection> {
     val g = SettingsGroup.APPEARANCE
     val s = vm.settings
-    val themeMode = s.themeMode.pref(ThemeMode.DARK)
     val glass = s.glassConfig.pref(GlassConfig())
     val background = s.backgroundConfig.pref(BackgroundConfig())
     val zoom = s.uiZoomPercent.pref(UiZoom.DEFAULT)
@@ -291,7 +289,6 @@ private fun appearanceSections(vm: SettingsViewModel): List<SettingSection> {
     val highlight = s.focusHighlight.pref("")
     val highlightWidth = s.focusHighlightWidth.pref(2)
     val accent = stageAccent.accent
-    val isDark = themeMode != ThemeMode.LIGHT
     val sep = stringResource(R.string.content_epg_bits_separator)
     val nav = LocalSettingsNav.current
 
@@ -314,21 +311,15 @@ private fun appearanceSections(vm: SettingsViewModel): List<SettingSection> {
     }
     val setPopup = { pct: Int -> vm.edit { setFontCustomization(fonts.copy(popupSizePercent = PopupSizeScale.clamp(pct))) } }
 
-    val themes = ThemeMode.entries
-    // The presets' own (dark) colours in both themes; only the colour in force follows the theme.
     val presets = AccentColor.entries.map { Color(it.roles(true).primary) }
     return listOf(
         SettingSection(
             null,
             listOfNotNull(
                 SettingItem(
-                    "theme", MobileIcons.WbSunny, stringResource(R.string.settings_theme), stringResource(R.string.settings_theme_description),
-                    SettingValue.Segmented(themes.map { stringResource(it.themeLabel()) }, themes.indexOf(themeMode)) { i -> vm.edit { setThemeMode(themes[i]) } },
-                ),
-                SettingItem(
                     "accent", MobileIcons.Palette, stringResource(R.string.settings_accent), stringResource(R.string.settings_line_accent_mobile),
                     SettingValue.Custom { AccentSwatches(presets, accent) },
-                    sheet = { dismiss -> AccentSheet(vm, isDark, dismiss) },
+                    sheet = { dismiss -> AccentSheet(vm, dismiss) },
                 ),
                 SettingItem(
                     "focus_highlight", MobileIcons.AutoAwesome, stringResource(R.string.settings_selection_highlight),
@@ -367,13 +358,13 @@ private fun appearanceSections(vm: SettingsViewModel): List<SettingSection> {
                         zoom > UiZoom.MIN, zoom < UiZoom.MAX,
                     ),
                 ),
-                // The glow is a light behind solid panels, so it only means anything on a dark theme that is not
-                // already showing a picture through them — the same condition the TV app uses.
-                if (themeMode == ThemeMode.DARK && !glass.enabled) switchItem(
+                // The glow is a light behind solid panels, so it means nothing while they show a picture through
+                // them — the same condition the TV app uses.
+                if (!glass.enabled) switchItem(
                     "ambient_glow", MobileIcons.AutoAwesome, stringResource(R.string.settings_ambient_glow),
                     stringResource(R.string.settings_ambient_glow_description), s.ambientGlowEnabled.pref(false),
                 ) { vm.edit { setAmbientGlowEnabled(it) } } else null,
-                if (themeMode == ThemeMode.DARK && !glass.enabled) switchItem(
+                if (!glass.enabled) switchItem(
                     "ambient_glow_pulse", MobileIcons.AutoAwesome, stringResource(R.string.settings_ambient_glow_pulse), null,
                     s.ambientGlowPulse.pref(false),
                 ) { vm.edit { setAmbientGlowPulse(it) } } else null,
@@ -402,10 +393,10 @@ private fun AccentSwatches(presets: List<Color>, current: Color) {
 
 /** The presets with their names and Yours, then the picker — Cancel or Use this colour. */
 @Composable
-private fun AccentSheet(vm: SettingsViewModel, isDark: Boolean, onDismiss: () -> Unit) {
+private fun AccentSheet(vm: SettingsViewModel, onDismiss: () -> Unit) {
     val custom = vm.settings.customAccent.pref("")
     val preset = vm.settings.accent.pref(AccentColor.TEAL)
-    val hexes = AccentColor.entries.map { "#%06X".format(it.roles(isDark).primary and 0xFFFFFF) }
+    val hexes = AccentColor.entries.map { "#%06X".format(it.roles(isDark = true).primary and 0xFFFFFF) }
     ColorPickerSheet(
         title = stringResource(R.string.settings_accent),
         eyebrow = stringResource(SettingsGroup.APPEARANCE.titleRes),
@@ -761,12 +752,6 @@ internal fun reminderModeLabel(mode: SettingsRepository.ReminderMode): Int = whe
     SettingsRepository.ReminderMode.ASK -> R.string.settings_reminder_ask
     SettingsRepository.ReminderMode.SWITCH -> R.string.settings_reminder_switch
     SettingsRepository.ReminderMode.NOTIFY -> R.string.settings_reminder_notify
-}
-
-private fun ThemeMode.themeLabel(): Int = when (this) {
-    ThemeMode.SYSTEM -> R.string.settings_theme_system
-    ThemeMode.DARK -> R.string.settings_theme_dark
-    ThemeMode.LIGHT -> R.string.settings_theme_light
 }
 
 /** The ring's width as a word, the way the TV app names it: Thin, Normal, Thick, Extra thick. */

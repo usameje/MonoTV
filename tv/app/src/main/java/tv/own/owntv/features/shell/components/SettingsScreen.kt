@@ -109,7 +109,6 @@ import tv.own.owntv.core.theme.GlassConfig
 import tv.own.owntv.core.theme.AppFontFamily
 import tv.own.owntv.core.theme.FontCustomization
 import tv.own.owntv.core.theme.PopupSizeScale
-import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.core.theme.UiZoom
 import kotlin.math.roundToInt
 import java.io.File
@@ -187,12 +186,11 @@ private fun imdbRatingsRefreshDescription(state: tv.own.owntv.features.settings.
 
 /**
  * The MD3 Settings screen (shown when [MainSection.SETTINGS] is active): grouped sections, each row
- * a tonal icon tile + title/description + a trailing chip or chevron. Theme / UI Zoom are live;
+ * a tonal icon tile + title/description + a trailing chip or chevron. UI Zoom is live;
  * unfinished features show a "Soon" chip.
  */
 @Composable
 fun SettingsScreen(
-    themeMode: ThemeMode,
     uiZoomPercent: Int,
     onSetZoom: (Int) -> Unit,
     fontCustomization: FontCustomization,
@@ -209,7 +207,6 @@ fun SettingsScreen(
     onOpenSportsTeam: (tv.own.owntv.core.sports.FollowedTeam) -> Unit = {},
 ) {
     SettingsScreenBody(
-        themeMode = themeMode,
         uiZoomPercent = uiZoomPercent,
         onSetZoom = onSetZoom,
         fontCustomization = fontCustomization,
@@ -229,7 +226,6 @@ fun SettingsScreen(
 
 @Composable
 private fun SettingsScreenBody(
-    themeMode: ThemeMode,
     uiZoomPercent: Int,
     onSetZoom: (Int) -> Unit,
     fontCustomization: FontCustomization,
@@ -262,7 +258,6 @@ private fun SettingsScreenBody(
     var consumeSourceAdd by remember { mutableStateOf(false) }
     var showZoom by remember { mutableStateOf(false) }
     var showPopupSize by remember { mutableStateOf(false) }
-    var showTheme by remember { mutableStateOf(false) }
     var showMonoTheme by remember { mutableStateOf(false) }
     var showAccent by remember { mutableStateOf(false) }
     var showFocusHighlight by remember { mutableStateOf(false) }
@@ -311,7 +306,6 @@ private fun SettingsScreenBody(
 
     // Dialog-close focus return: closing a dialog/picker refocuses the row that opened it (focus
     // would otherwise fall spatially back to the sidebar).
-    val themeRowFocus = remember { FocusRequester() }
     val monoThemeRowFocus = remember { FocusRequester() }
     val accentRowFocus = remember { FocusRequester() }
     val focusHighlightRowFocus = remember { FocusRequester() }
@@ -367,13 +361,13 @@ private fun SettingsScreenBody(
             },
         )
     }
-    val anyDialogOpen = showZoom || showPopupSize || showTheme || showMonoTheme || showAccent || showUpdate || showCatchupTime || showCatchupSources || showCatchupSourceValue || showEpgOffset || showGuideDays || showAnimations || showStartup || showStartupChannelPicker || showAfrWarning || showLivePreviewPanelWarning || showBgImageChooser || showBgPicker || showAmbientGlow || showFocusHighlight || showBgRemote || showVodLayout || showNavigation || showLiveLayout || stageSettings.open != null || settingsLock.open
+    val anyDialogOpen = showZoom || showPopupSize || showMonoTheme || showAccent || showUpdate || showCatchupTime || showCatchupSources || showCatchupSourceValue || showEpgOffset || showGuideDays || showAnimations || showStartup || showStartupChannelPicker || showAfrWarning || showLivePreviewPanelWarning || showBgImageChooser || showBgPicker || showAmbientGlow || showFocusHighlight || showBgRemote || showVodLayout || showNavigation || showLiveLayout || stageSettings.open != null || settingsLock.open
     // When a dialog closes, restore focus to the row that opened it. NOTE: this restore crosses
     // INTO the root focus group from outside (the dialog), but onEnter does NOT fire for programmatic
     // requestsFocus (only for directional entry) — so dialogReturn must be cleared HERE, not in onEnter.
     // If it's left set, the next directional entry (e.g. sidebar→here) would re-route to a stale row.
     var dialogReturn by remember { mutableStateOf<FocusRequester?>(null) }
-    LaunchedEffect(showZoom, showPopupSize, showTheme, showMonoTheme, showAccent, showUpdate, showCatchupTime, showCatchupSources, showCatchupSourceValue, showEpgOffset, showGuideDays, showAnimations, showStartup, showStartupChannelPicker, showAfrWarning, showLivePreviewPanelWarning, showBgImageChooser, showBgPicker, showAmbientGlow, showFocusHighlight, showBgRemote, showVodLayout, showNavigation, showLiveLayout, stageSettings.open, settingsLock.open) {
+    LaunchedEffect(showZoom, showPopupSize, showMonoTheme, showAccent, showUpdate, showCatchupTime, showCatchupSources, showCatchupSourceValue, showEpgOffset, showGuideDays, showAnimations, showStartup, showStartupChannelPicker, showAfrWarning, showLivePreviewPanelWarning, showBgImageChooser, showBgPicker, showAmbientGlow, showFocusHighlight, showBgRemote, showVodLayout, showNavigation, showLiveLayout, stageSettings.open, settingsLock.open) {
         // Only after a popup really closed: on first composition there is no opener, and holding a stale
         // offset for the settle frames bounced the page.
         if (!anyDialogOpen && dialogReturn != null) {
@@ -436,8 +430,8 @@ private fun SettingsScreenBody(
     val vodLayout by settingsVm.vodLayout.collectAsStateWithLifecycle()
     val ambientGlowEnabled by settingsVm.ambientGlowEnabled.collectAsStateWithLifecycle()
     val ambientGlowPulse by settingsVm.ambientGlowPulse.collectAsStateWithLifecycle()
-    LaunchedEffect(glassOn, themeMode) {
-        if (glassOn || themeMode != ThemeMode.DARK) showAmbientGlow = false
+    LaunchedEffect(glassOn) {
+        if (glassOn) showAmbientGlow = false
     }
     val weatherEnabled by settingsVm.weatherEnabled.collectAsStateWithLifecycle()
     val startupMode by settingsVm.startupMode.collectAsStateWithLifecycle()
@@ -701,13 +695,6 @@ private fun SettingsScreenBody(
             onClick = { saveScroll(); dialogReturn = monoThemeRowFocus; showMonoTheme = true },
         ),
         RootRow(
-            "theme", TileTone.PRIMARY, OwnTVIcon.THEME,
-            title = stringResource(R.string.settings_theme), desc = stringResource(R.string.settings_theme_description),
-            chip = themeLabel(themeMode), chipTone = TileTone.PRIMARY,
-            focus = themeRowFocus,
-            onClick = { saveScroll(); dialogReturn = themeRowFocus; showTheme = true },
-        ),
-        RootRow(
             "accent", TileTone.SECONDARY, OwnTVIcon.PALETTE,
             title = stringResource(R.string.settings_accent), desc = stringResource(R.string.settings_accent_description),
             chip = if (customAccent.isNotBlank()) customAccent.uppercase() else stringResource(accent.labelRes),
@@ -733,7 +720,7 @@ private fun SettingsScreenBody(
             focus = rowFocus.getValue(SettingsTab.GLASS_EFFECT),
             onClick = { open(SettingsTab.GLASS_EFFECT) },
         ),
-        if (themeMode == ThemeMode.DARK && !glassOn) RootRow(
+        if (!glassOn) RootRow(
             "ambient_glow", TileTone.PRIMARY, OwnTVIcon.GLOW,
             title = stringResource(R.string.settings_ambient_glow),
             desc = stringResource(R.string.settings_ambient_glow_description),
@@ -1205,13 +1192,11 @@ private fun SettingsScreenBody(
                 TileTone.PRIMARY,
                 chip = stringResource(monoThemeLabelRes(monoTheme)),
             ) { saveScroll(); dialogReturn = searchFieldFocus; showMonoTheme = true },
-            SettingsSearchEntry(stringResource(R.string.settings_group_appearance), stringResource(R.string.settings_theme), stringResource(R.string.settings_search_keywords_theme), OwnTVIcon.THEME, TileTone.PRIMARY,
-                chip = themeLabel(themeMode)) { saveScroll(); dialogReturn = searchFieldFocus; showTheme = true },
             SettingsSearchEntry(stringResource(R.string.settings_group_appearance), stringResource(R.string.settings_accent), stringResource(R.string.settings_search_keywords_accent), OwnTVIcon.PALETTE, TileTone.SECONDARY,
                 chip = if (customAccent.isNotBlank()) customAccent.uppercase() else stringResource(accent.labelRes), chipTone = TileTone.SECONDARY) { saveScroll(); dialogReturn = searchFieldFocus; showAccent = true },
             SettingsSearchEntry(stringResource(R.string.settings_group_appearance), stringResource(R.string.settings_focus_highlight), stringResource(R.string.settings_search_keywords_focus), OwnTVIcon.FOCUS_HIGHLIGHT, TileTone.SECONDARY,
                 chip = focusHighlightChip(focusHighlight, focusHighlightWidth), chipTone = TileTone.SECONDARY) { saveScroll(); dialogReturn = searchFieldFocus; showFocusHighlight = true },
-            if (themeMode == ThemeMode.DARK && !glassOn) SettingsSearchEntry(stringResource(R.string.settings_group_appearance), stringResource(R.string.settings_ambient_glow), stringResource(R.string.settings_ambient_glow_description), OwnTVIcon.GLOW, TileTone.PRIMARY,
+            if (!glassOn) SettingsSearchEntry(stringResource(R.string.settings_group_appearance), stringResource(R.string.settings_ambient_glow), stringResource(R.string.settings_ambient_glow_description), OwnTVIcon.GLOW, TileTone.PRIMARY,
                 chip = stringResource(if (ambientGlowEnabled) R.string.common_on else R.string.common_off), chipTone = if (ambientGlowEnabled) TileTone.PRIMARY else TileTone.SECONDARY) { saveScroll(); dialogReturn = searchFieldFocus; showAmbientGlow = true } else null,
         SettingsSearchEntry(
             stringResource(R.string.settings_group_appearance),
@@ -1397,7 +1382,7 @@ private fun SettingsScreenBody(
         }
     }
     val extras = stageRowExtras(
-        settingsVm, monoTheme, themeMode, uiZoomPercent, onSetZoom,
+        settingsVm, monoTheme, uiZoomPercent, onSetZoom,
         onOpenZoom = { saveScroll(); dialogReturn = zoomRowFocus; showZoom = true },
         fontCustomization, onSetFontCustomization, playlistSources,
     )
@@ -1531,7 +1516,6 @@ private fun SettingsScreenBody(
     }
     if (showEpgOffset) EpgOffsetRootDialog(settingsVm, epgOffset, onClose = { showEpgOffset = false })
     if (showGuideDays) GuideDaysDialog(settingsVm, guideDays, onClose = { showGuideDays = false })
-    if (showTheme) ThemeDialogHost(settingsVm, themeMode, onClose = { showTheme = false })
     if (showMonoTheme) {
         MonoThemePickerHost(
             selected = monoTheme,
@@ -1648,15 +1632,6 @@ private fun SettingsScreenBody(
     }
     }
 }
-
-@Composable
-private fun themeLabel(mode: ThemeMode): String = stringResource(
-    when (mode) {
-        ThemeMode.DARK -> R.string.settings_theme_dark
-        ThemeMode.LIGHT -> R.string.settings_theme_light
-        ThemeMode.SYSTEM -> R.string.settings_theme_system
-    },
-)
 
 
 /**
@@ -1786,18 +1761,6 @@ private fun LiveLayoutDialog(settingsVm: SettingsViewModel, onClose: () -> Unit)
             onClose()
         },
         onDismiss = onClose,
-    )
-}
-
-// Moved out of SettingsScreen unchanged: that function sits at the JVM's 64 KB method limit.
-@Composable
-private fun ThemeDialogHost(settingsVm: SettingsViewModel, themeMode: ThemeMode, onClose: () -> Unit) {
-    tv.own.owntv.features.settings.PickerDialog(
-        title = stringResource(R.string.settings_theme_dialog),
-        options = ThemeMode.entries.map { it.name to themeLabel(it) },
-        selected = themeMode.name,
-        onSelect = { settingsVm.setThemeMode(ThemeMode.valueOf(it)); onClose() },
-        onDismiss = { onClose() },
     )
 }
 
@@ -2810,7 +2773,6 @@ private class RowExtra(
 private fun stageRowExtras(
     vm: SettingsViewModel,
     monoTheme: MonoThemeId,
-    themeMode: ThemeMode,
     uiZoomPercent: Int,
     onSetZoom: (Int) -> Unit,
     onOpenZoom: () -> Unit,
@@ -2839,8 +2801,6 @@ private fun stageRowExtras(
     val sep = stringResource(R.string.content_epg_bits_separator)
     fun <T> cycle(all: List<T>, now: T, step: Int): T = all[(all.indexOf(now) + step).mod(all.size)]
 
-    val themes = ThemeMode.entries
-    val themeNames = themes.map { themeLabel(it) }
     val liveLayouts = tv.own.owntv.core.settings.SettingsRepository.LiveLayout.entries
     val liveViews = tv.own.owntv.core.settings.SettingsRepository.LiveView.entries
     // Cinematic first.
@@ -2875,11 +2835,6 @@ private fun stageRowExtras(
                 leading = { focused -> MonoThemePaletteDots(MonoThemePreviews.of(monoTheme), onFocusSurface = focused) },
             ),
             onStep = { step -> vm.setMonoTheme(MonoThemePreviews.step(monoTheme, step).slug) },
-        ),
-        "theme" to RowExtra(
-            SettingValue.Segmented(themeNames, themes.indexOf(themeMode)),
-            onStep = { vm.setThemeMode(cycle(themes, themeMode, it)) },
-            onClick = { vm.setThemeMode(cycle(themes, themeMode, 1)) },
         ),
         "accent" to RowExtra(
             SettingValue.Custom {

@@ -11,6 +11,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.Color
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
@@ -21,6 +22,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -44,6 +46,9 @@ import tv.own.owntv.mobile.ui.components.MobileSheetHost
 import tv.own.owntv.mobile.ui.shell.MobileShell
 import tv.own.owntv.mobile.ui.theme.GlassBackdropRoot
 import tv.own.owntv.mobile.ui.theme.MobileTheme
+
+/** What the platform puts behind a three-button navigation bar in dark mode (`enableEdgeToEdge`'s own value). */
+private val NAV_BAR_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
 
 /**
  * The single activity the whole app runs in.
@@ -129,7 +134,11 @@ open class MainActivity : FragmentActivity() {
         // The launch screen (the icon colour's flip card) must be installed before super.onCreate;
         // it then swaps the activity to Theme.OwnTVMobile via postSplashScreenTheme.
         installSplashScreen()
-        enableEdgeToEdge()
+        // The app is dark whatever the phone is set to: the bars take what they have in the phone's dark mode.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { true },
+            navigationBarStyle = SystemBarStyle.auto(NAV_BAR_SCRIM, NAV_BAR_SCRIM) { true },
+        )
         super.onCreate(savedInstanceState)
         askForNotifications()
         // Turning Sports goal alerts on asks here (core calls it; only an activity can ask).

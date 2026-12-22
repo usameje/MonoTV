@@ -201,8 +201,6 @@
     <string name="settings_backup_restore">Záloha a obnovení</string>
     <string name="settings_clear_history">Vymazat historii sledování</string>
     <string name="settings_appearance_group">Vzhled</string>
-    <string name="settings_theme">Motiv</string>
-    <string name="settings_theme_description">Světlý, tmavý nebo podle systému</string>
     <string name="settings_accent">Barva zvýraznění</string>
     <string name="settings_accent_description">Obarvení rozhraní — předvolby, paleta nebo hexadecimální kód</string>
     <string name="settings_focus_highlight">Zvýraznění zaměření</string>
@@ -317,9 +315,6 @@
     <string name="settings_browsing_description_full">Kam se po návratu vrátí živé vysílání, filmy a seriály.</string>
     <string name="settings_catchup_timezone_description">Jak se odesílají časové údaje TV archivu. Automaticky použije časové pásmo, které hlásí server poskytovatele, a když žádné nehlásí, pásmo zařízení. Můžete také zvolit Zařízení nebo nastavit posun sami.</string>
     <string name="settings_manual">Ručně</string>
-    <string name="settings_theme_dark">Tmavý</string>
-    <string name="settings_theme_light">Světlý</string>
-    <string name="settings_theme_system">Podle systému</string>
     <string name="settings_accent_teal">Tyrkysová</string>
     <string name="settings_accent_blue">Modrá</string>
     <string name="settings_accent_violet">Fialová</string>
@@ -363,7 +358,6 @@
     <string name="settings_search_keywords_browsing">pamatovat pozice posouvání kategorie poslední položka živé vysílání filmy seriály obnovit začátek</string>
     <string name="settings_search_keywords_home">řádky hlavní změnit pořadí filtr</string>
     <string name="settings_search_keywords_metadata">plakáty popisy děje obsazení hodnocení</string>
-    <string name="settings_search_keywords_theme">světlý tmavý systém</string>
     <string name="settings_search_keywords_glass">sklo průhlednost rozostření mráz průsvitné pozadí tapeta</string>
     <string name="settings_search_keywords_accent">odstín paleta hex předvolba</string>
     <string name="settings_search_keywords_focus">zaměření rámeček okraj výběr kurzor obrys</string>
@@ -597,7 +591,6 @@
     <string name="settings_catchup_player_external">Externí přehrávač</string>
     <string name="settings_download_folder_title">Vyberte složku pro stahování</string>
     <string name="settings_pick_background_title">Vyberte obrázek na pozadí</string>
-    <string name="settings_theme_dialog">Motiv</string>
     <string name="settings_app_startup_dialog">Spuštění aplikace</string>
     <string name="settings_animations_dialog">Animace</string>
     <string name="settings_close">Zavřít</string>
@@ -1332,6 +1325,7 @@
     <string name="settings_card_profile">Diváci, dětský režim, zámky PIN</string>
     <string name="settings_card_sources">Playlisty, EPG, připomínky, catch-up</string>
     <string name="settings_card_appearance">Motiv, akcent, sklo, text</string>
+    <string name="settings_card_appearance_mobile">Akcent, sklo, text</string>
     <string name="settings_card_layout">Navigace, panely, Domů, nabídky</string>
     <string name="settings_card_content">Kategorie, TMDB, titulky</string>
     <string name="settings_card_player">Který přehrávač, streamování</string>
@@ -1563,7 +1557,6 @@
     <string name="settings_help_epg_sources">Přidejte zdroj průvodce XMLTV podle odkazu, obnovte ho nebo ho odeberte. Zdroje plní TV průvodce a řádky pořadů v živé TV.</string>
     <string name="settings_help_guide_days">Kolik dní pořadů dopředu průvodce uchovává. Méně dní znamená rychlejší obnovu průvodce a menší databázi.</string>
     <string name="settings_help_catchup_timezone">Zpětné sledování přehrává pořady z archivu poskytovatele. Automaticky použije časové pásmo, které poskytovatel hlásí, a když žádné nehlásí, hodiny televize; pokud záznam přesto začíná ve špatný čas, zvolte pevný posun UTC. Zde také vyberete přehrávač pro zpětné sledování.</string>
-    <string name="settings_help_theme">MonoTV je navržen pro tmavý motiv. Systém se řídí nastavením televize, pokud ho má; světlý se hodí do světlé místnosti.</string>
     <string name="settings_help_accent">Obarví tlačítka, záři výběru, ukazatele průběhu a zvýraznění všude. Vyberte předvolbu, nebo stiskněte OK pro paletu a libovolný hex kód.</string>
     <string name="settings_help_focus">Rámeček kolem prvku, který je vybraný. Zvolte jeho barvu a tloušťku, aby byl z gauče dobře vidět.</string>
     <string name="settings_help_fonts">Písmo používané v celém MonoTV a velikost textu. Vyskakovací okna používají stejné písmo.</string>
