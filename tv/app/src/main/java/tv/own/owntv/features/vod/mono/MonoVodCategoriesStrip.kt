@@ -42,6 +42,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.restoreFocusWhenPlaced
 import tv.own.owntv.ui.components.mono.HomePosterSkeleton
 import tv.own.owntv.ui.shared.components.MonoCountBadge
+import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -141,8 +142,10 @@ internal fun MonoVodCategoriesStrip(
                         is LiveKey.Folder -> ui.categoryCounts[k.id]?.takeIf { it > 0 }
                         else -> null
                     }
+                    val category = monoVodCategory(item, ui.allLabelRes)
                     CategoryQuickTile(
-                        label = monoVodCategoryLabel(item, ui.allLabelRes),
+                        label = category.name,
+                        badge = category.detail,
                         icon = item.icon,
                         count = count,
                         onClick = { onOpenCategory(item.key, cardKey) },
@@ -161,6 +164,7 @@ private fun CategoryQuickTile(
     count: Int?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    badge: String? = null,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
@@ -188,6 +192,7 @@ private fun CategoryQuickTile(
             overflow = TextOverflow.Ellipsis,
             textDirection = TextDirection.Content,
         )
+        if (badge != null) MonoTechBadge(badge, onFocusFill = focused)
         if (count != null) {
             MonoCountBadge(count, focused)
         }

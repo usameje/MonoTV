@@ -21,7 +21,7 @@
     <string name="live_failure_account">Ce compte est déjà en lecture ailleurs. Arrêtez-le sur l\'autre appareil, puis réessayez.</string>
     <string name="live_failure_format">Ce téléviseur ne peut pas lire le format de cette chaîne. Choisissez une autre chaîne.</string>
     <string name="live_failure_protected">Cette chaîne est protégée contre la copie. Choisissez une autre chaîne.</string>
-    <string name="live_failure_decoder">Le décodeur vidéo du téléviseur est occupé. Réessayez dans un instant.</string>
+    <string name="live_failure_decoder">Le téléviseur est occupé à lire une autre vidéo. Réessayez dans un instant.</string>
     <string name="live_failure_failed">Elle n\'a pas démarré. Réessayez dans un instant.</string>
     <string name="live_failure_change_channel">Changer de chaîne</string>
     <string name="live_pill_guide">Guide TV</string>

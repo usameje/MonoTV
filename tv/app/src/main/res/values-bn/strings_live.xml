@@ -21,7 +21,7 @@
     <string name="live_failure_account">এই অ্যাকাউন্টটি এখন অন্য কোথাও চলছে। অন্য ডিভাইসে এটি বন্ধ করে আবার চেষ্টা করুন।</string>
     <string name="live_failure_format">এই টিভি এই চ্যানেলের ফরম্যাট চালাতে পারে না। অন্য একটি চ্যানেল বেছে নিন।</string>
     <string name="live_failure_protected">এই চ্যানেলটি কপি-সুরক্ষিত। অন্য একটি চ্যানেল বেছে নিন।</string>
-    <string name="live_failure_decoder">টিভির ভিডিও ডিকোডার ব্যস্ত। একটু পরে আবার চেষ্টা করুন।</string>
+    <string name="live_failure_decoder">টিভি অন্য একটি ভিডিও চালাতে ব্যস্ত। একটু পরে আবার চেষ্টা করুন।</string>
     <string name="live_failure_failed">এটি শুরু হয়নি। একটু পরে আবার চেষ্টা করুন।</string>
     <string name="live_failure_change_channel">চ্যানেল বদলান</string>
     <string name="live_pill_guide">টিভি গাইড</string>

@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -37,6 +38,8 @@ internal fun MonoLiveHeadingRow(title: String) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Start,
+                // A provider's text: it reads, and is cut, in its own direction.
+                textDirection = TextDirection.Content,
                 modifier = Modifier.weight(1f, fill = false).semantics { heading() },
             )
         }

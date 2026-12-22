@@ -55,6 +55,7 @@ import androidx.paging.compose.LazyPagingItems
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import tv.own.owntv.R
+import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.BackdropHero
 import tv.own.owntv.ui.components.mono.CardSizes
@@ -68,6 +69,7 @@ import tv.own.owntv.ui.components.mono.rememberHeroLines
 import tv.own.owntv.ui.components.mono.rememberRestedTitle
 import tv.own.owntv.ui.components.mono.rowTop
 import tv.own.owntv.ui.shared.components.MonoCountBadge
+import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.components.formatRatingThreshold
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -78,7 +80,7 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 /** What Level 2 shows. */
 internal class MonoGridUi<T : Any>(
     val series: Boolean,
-    val categoryLabel: String,
+    val categoryLabel: CategoryLabel,
     /** The list's size, shown in a badge by the section title; null hides it (a locked category). */
     val count: Int?,
     val sealed: Boolean,
@@ -303,7 +305,8 @@ private fun <T : Any> MonoVodGridToolbar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MonoVodToolbarPill(
-            label = ui.categoryLabel,
+            label = ui.categoryLabel.name,
+            badge = ui.categoryLabel.detail,
             icon = OwnTVIcon.LIST,
             trailingIcon = OwnTVIcon.CHEVRON_DOWN,
             count = ui.count,
@@ -375,6 +378,8 @@ internal fun MonoVodToolbarPill(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     trailingIcon: OwnTVIcon? = null,
+    /** What tells the category apart from an equal name, right after the label. */
+    badge: String? = null,
     /** The list's size in a `MonoCountBadge` after the label; it is never cut, the label ellipsizes first. */
     count: Int? = null,
     onLongClick: (() -> Unit)? = null,
@@ -405,6 +410,7 @@ internal fun MonoVodToolbarPill(
             overflow = TextOverflow.Ellipsis,
             textDirection = TextDirection.Content,
         )
+        if (badge != null) MonoTechBadge(badge, onFocusFill = focused)
         if (count != null) MonoCountBadge(count, focused)
         if (trailingIcon != null) OwnTVIcon(trailingIcon, fg, Modifier.size(13.dp))
     }

@@ -21,7 +21,7 @@
     <string name="live_failure_account">Bu hesap şu anda başka bir yerde oynatılıyor. Diğer cihazda durdurup tekrar deneyin.</string>
     <string name="live_failure_format">Bu TV, kanalın biçimini oynatamıyor. Başka bir kanal seçin.</string>
     <string name="live_failure_protected">Bu kanal kopyaya karşı korumalı. Başka bir kanal seçin.</string>
-    <string name="live_failure_decoder">TV\'nin video kod çözücüsü meşgul. Birazdan tekrar deneyin.</string>
+    <string name="live_failure_decoder">TV şu anda başka bir video oynatıyor. Birazdan tekrar deneyin.</string>
     <string name="live_failure_failed">Kanal başlamadı. Birazdan tekrar deneyin.</string>
     <string name="live_failure_change_channel">Kanal değiştir</string>
     <string name="live_pill_guide">TV rehberi</string>

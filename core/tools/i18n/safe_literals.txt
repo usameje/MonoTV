@@ -3140,7 +3140,7 @@
 1	empty	core/src/main/java/tv/own/owntv/core/live/ChannelHeadingIndex.kt	\0
 1	log	core/src/main/java/tv/own/owntv/core/live/ChannelHeadingIndex.kt	heading_query read=$nth rows=${rows.size}
 1	log	core/src/main/java/tv/own/owntv/core/live/ChannelHeadingIndex.kt	ms=${SystemClock.elapsedRealtime() - asked}
-2	empty	core/src/main/java/tv/own/owntv/core/live/ChannelHeadings.kt	\0
+1	empty	core/src/main/java/tv/own/owntv/core/live/ChannelHeadings.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelHeadings.kt	#=*_~+•●■◆★►◄─━═▬-
 1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelHeadings.kt	#=─━═▬
 1	technical	core/src/main/java/tv/own/owntv/core/live/ChannelQuality.kt	4K

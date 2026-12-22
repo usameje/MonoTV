@@ -3,7 +3,10 @@ package tv.own.owntv.features.vod.mono
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
+import tv.own.owntv.core.live.CategoryLabel
+import tv.own.owntv.core.live.CategoryLabels
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.LiveName
 import tv.own.owntv.core.live.PlainLetters
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.live.LiveRailItem
@@ -41,7 +44,24 @@ internal data class MonoBrowseHost(
 @Composable
 internal fun monoVodCategoryLabel(item: LiveRailItem, allLabelRes: Int): String {
     val raw = item.displayLabel(allLabelRes)
-    return remember(raw) { PlainLetters.flat(ProviderTags.parse(raw).name.ifBlank { raw }) }
+    return remember(raw) { readVodCategory(raw).name }
+}
+
+/** The same name with the badge that tells it apart from an equal one ([vodCategoryLabels]). */
+@Composable
+internal fun monoVodCategory(item: LiveRailItem, allLabelRes: Int): CategoryLabel =
+    item.label ?: CategoryLabel(monoVodCategoryLabel(item, allLabelRes))
+
+/** The categories' names as Movies and Series show them, equal ones told apart by the rule of the Live list ([CategoryLabels]). */
+internal fun vodCategoryLabels(names: List<String>, playlists: List<String?>): List<CategoryLabel> = CategoryLabels.of(
+    names.map(::readVodCategory),
+    playlists,
+)
+
+/** [ProviderTags] does not know the raised capital V (U+2C7D), so it gets the raised small one: a tag is upper case anyway. */
+private fun readVodCategory(raw: String): LiveName {
+    val read = ProviderTags.parse(raw.replace('\u2C7D', '\u1D5B'))
+    return LiveName(PlainLetters.flat(read.name.ifBlank { raw }), listOfNotNull(read.country), read.tags, 0)
 }
 
 /** Navigation level inside the Movies or Series tab (persisted across detached Details). */

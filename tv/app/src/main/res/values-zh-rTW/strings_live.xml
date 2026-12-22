@@ -21,7 +21,7 @@
     <string name="live_failure_account">此帳戶正在其他地方播放。請在另一台裝置上停止播放，然後重試。</string>
     <string name="live_failure_format">此電視無法播放該頻道的格式。請選擇其他頻道。</string>
     <string name="live_failure_protected">此頻道受版權保護。請選擇其他頻道。</string>
-    <string name="live_failure_decoder">電視的視訊解碼器忙碌中。請稍待片刻再試。</string>
+    <string name="live_failure_decoder">電視正在播放另一部影片。請稍待片刻再試。</string>
     <string name="live_failure_failed">頻道未能開始播放。請稍待片刻再試。</string>
     <string name="live_failure_change_channel">切換頻道</string>
     <string name="live_pill_guide">節目表</string>

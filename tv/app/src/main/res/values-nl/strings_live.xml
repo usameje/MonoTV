@@ -21,7 +21,7 @@
     <string name="live_failure_account">Dit account speelt al ergens anders af. Stop het op het andere apparaat en probeer het opnieuw.</string>
     <string name="live_failure_format">Deze tv kan het formaat van deze zender niet afspelen. Kies een andere zender.</string>
     <string name="live_failure_protected">Deze zender is beveiligd tegen kopiëren. Kies een andere zender.</string>
-    <string name="live_failure_decoder">De videodecoder van de tv is bezet. Probeer het zo opnieuw.</string>
+    <string name="live_failure_decoder">De tv is bezig met een andere video. Probeer het zo opnieuw.</string>
     <string name="live_failure_failed">De zender is niet gestart. Probeer het zo opnieuw.</string>
     <string name="live_failure_change_channel">Van zender wisselen</string>
     <string name="live_pill_guide">Tv-gids</string>

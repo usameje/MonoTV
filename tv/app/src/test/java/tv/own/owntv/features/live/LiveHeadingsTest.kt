@@ -28,6 +28,8 @@ class LiveHeadingsTest {
         val headings = mapOf(10L to ChannelHeading("NORTH SPORTS", 1), 11L to ChannelHeading("Tennis", 1), 12L to ChannelHeading("", 1), 13L to ChannelHeading("North Sports", 2))
         fun out(key: LiveKey, name: String?, sort: SortMode = SortMode.PLAYLIST) = headingsLeftOut(headings, key, "", sort, name)
         assertEquals(setOf(10L), out(LiveKey.Folder(1), "North-Sports"))
+        val whole = mapOf(10L to ChannelHeading("AR| North Sports HD", 1))
+        assertEquals("the heading keeps what the category's name lost", setOf(10L), headingsLeftOut(whole, LiveKey.Folder(1), "", SortMode.PLAYLIST, "North Sports"))
         assertEquals(emptySet<Long>(), out(LiveKey.Folder(1), "North"))
         assertEquals("a plain line stays", emptySet<Long>(), out(LiveKey.Folder(1), "★"))
         assertEquals(emptySet<Long>(), out(LiveKey.Folder(1), null))

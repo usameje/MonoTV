@@ -16,10 +16,15 @@ object CategoryLabels {
 
     fun of(categories: List<CategoryNameSource>): List<CategoryLabel> {
         val names = categories.map { if (it.typedByUser) LiveName(it.shown, emptyList(), emptyList(), 0) else LiveNames.read(it.shown) }
-        val details = arrayOfNulls<String>(categories.size)
-        for (same in categories.indices.groupBy { names[it].name.trim().lowercase().replace(SPACES, " ") }.values) {
+        return of(names, categories.map { it.playlist })
+    }
+
+    /** The same for names already read; [playlists] has one entry for each of them. */
+    fun of(names: List<LiveName>, playlists: List<String?>): List<CategoryLabel> {
+        val details = arrayOfNulls<String>(names.size)
+        for (same in names.indices.groupBy { names[it].name.trim().lowercase().replace(SPACES, " ") }.values) {
             if (same.size < 2) continue
-            val found = detailsOf(same.map { names[it] }, same.map { categories[it].playlist })
+            val found = detailsOf(same.map { names[it] }, same.map { playlists[it] })
             same.forEachIndexed { i, index -> details[index] = found[i] }
         }
         return names.mapIndexed { i, name -> CategoryLabel(name.name, details[i]) }

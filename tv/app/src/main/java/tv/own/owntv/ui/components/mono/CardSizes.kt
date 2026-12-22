@@ -18,14 +18,18 @@ object CardSizes {
     val channelLogoWidth = 96.dp
     val channelLogoHeight = 52.dp
 
-    /** The Live page's compact card: about 6 in a row, and two rows and a half under the hero. */
-    val liveChannelWidth = 144.dp
-    val liveChannelHeight = 96.dp
+    /** The Live page's compact card: 5 fill a row, and one row and most of the next show under the hero. */
+    val liveChannelWidth = 176.dp
+    val liveChannelHeight = 112.dp
     val liveLogoWidth = 88.dp
     val liveLogoHeight = 32.dp
 
     /** The logo beside a mark in a top corner: the widest quality badge fits next to it. */
-    val liveLogoWidthWithMark = 56.dp
+    val liveLogoWidthWithMark = 68.dp
+    val liveCardSidePadding = 12.dp
+
+    /** From the card's edges to a mark in a corner: clear of the rounding. */
+    val liveMarkEdge = 8.dp
 
     /** How much a focused card grows. The gap to its caption and its row's padding must cover it. */
     const val FOCUS_SCALE = 1.06f

@@ -2,6 +2,7 @@ package tv.own.owntv.features.live
 
 import tv.own.owntv.core.live.ChannelHeading
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.LiveNames
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
 
 /**
@@ -18,10 +19,13 @@ internal fun showsHeadings(key: LiveKey, query: String, sort: SortMode): Boolean
 internal fun headingsLeftOut(headings: Map<Long, ChannelHeading>, key: LiveKey, query: String, sort: SortMode, name: String? = null): Set<Long> = when {
     showsHeadings(key, query, sort) ->
         if (key !is LiveKey.Folder || name == null) emptySet()
-        else headings.filterValues { it.categoryId == key.id && it.title.saysTheSameAs(name) }.keys
+        else headings.filterValues { it.categoryId == key.id && it.repeats(name) }.keys
     key is LiveKey.Folder -> headings.filterValues { it.categoryId == key.id }.keys
     else -> headings.keys
 }
+
+/** The heading keeps the provider's whole text and the category's name is cleaned, so either form counts. */
+private fun ChannelHeading.repeats(name: String): Boolean = title.saysTheSameAs(name) || LiveNames.read(title).name.saysTheSameAs(name)
 
 /** Equal letters and digits, whatever stands between them and however they are written. */
 private fun String.saysTheSameAs(other: String): Boolean {

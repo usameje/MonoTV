@@ -21,7 +21,7 @@
     <string name="live_failure_account">ئەم هەژمارە ئێستا لە شوێنێکی تر کاردەکات. لە ئامێرەکەی تر بیوەستێنە، پاشان هەوڵ بدەرەوە.</string>
     <string name="live_failure_format">ئەم تەلەفزیۆنە ناتوانێت فۆرماتی ئەم کەناڵە لێبدات. کەناڵێکی تر هەڵبژێرە.</string>
     <string name="live_failure_protected">ئەم کەناڵە لە کۆپیکردن پارێزراوە. کەناڵێکی تر هەڵبژێرە.</string>
-    <string name="live_failure_decoder">دیکۆدەری ڤیدیۆی تەلەفزیۆنەکە سەرقاڵە. دوای کەمێک هەوڵ بدەرەوە.</string>
+    <string name="live_failure_decoder">تەلەفزیۆنەکە سەرقاڵی لێدانی ڤیدیۆیەکی ترە. دوای کەمێک هەوڵ بدەرەوە.</string>
     <string name="live_failure_failed">دەستی پێنەکرد. دوای کەمێک هەوڵ بدەرەوە.</string>
     <string name="live_failure_change_channel">گۆڕینی کەناڵ</string>
     <string name="live_pill_guide">ڕێبەری تیڤی</string>

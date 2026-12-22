@@ -21,7 +21,7 @@
     <string name="live_failure_account">Esta cuenta ya se está reproduciendo en otro lugar. Detenlo en el otro dispositivo e inténtalo de nuevo.</string>
     <string name="live_failure_format">Esta TV no puede reproducir el formato del canal. Elige otro canal.</string>
     <string name="live_failure_protected">Este canal está protegido contra copia. Elige otro canal.</string>
-    <string name="live_failure_decoder">El decodificador de video de la TV está ocupado. Inténtalo de nuevo en un momento.</string>
+    <string name="live_failure_decoder">La TV está ocupada reproduciendo otro video. Inténtalo de nuevo en un momento.</string>
     <string name="live_failure_failed">No se inició. Inténtalo de nuevo en un momento.</string>
     <string name="live_failure_change_channel">Cambiar de canal</string>
     <string name="live_pill_guide">Guía de TV</string>

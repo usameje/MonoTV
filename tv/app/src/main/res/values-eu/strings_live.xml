@@ -21,7 +21,7 @@
     <string name="live_failure_account">Kontu hau beste nonbait erreproduzitzen ari da. Gelditu beste gailuan eta saiatu berriro.</string>
     <string name="live_failure_format">Telebista honek ezin du kanalaren formatua erreproduzitu. Aukeratu beste kanal bat.</string>
     <string name="live_failure_protected">Kanal hau kopien aurka babestuta dago. Aukeratu beste kanal bat.</string>
-    <string name="live_failure_decoder">Telebistaren bideo-deskodetzailea lanpetuta dago. Saiatu berriro une batean.</string>
+    <string name="live_failure_decoder">Telebista beste bideo bat erreproduzitzen ari da. Saiatu berriro une batean.</string>
     <string name="live_failure_failed">Ez da abiarazi. Saiatu berriro une batean.</string>
     <string name="live_failure_change_channel">Aldatu kanala</string>
     <string name="live_pill_guide">TB gida</string>

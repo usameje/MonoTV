@@ -22,7 +22,6 @@ import tv.own.owntv.ui.components.SetTmdbNameDialog
 import tv.own.owntv.ui.components.TextInputDialog
 import tv.own.owntv.ui.components.ToastKind
 import tv.own.owntv.ui.components.mono.MonoTrailerScreen
-import tv.own.owntv.ui.shared.components.RatingFilterOption
 
 /** Which popup of the browse screen is open. */
 internal class MonoBrowseDialogs<T : Any> {
@@ -78,7 +77,8 @@ private fun <T : Any> BrowsePickers(context: MonoBrowseContext<T>) {
         val allCount by model.allCount.collectAsStateWithLifecycle()
         MonoVodCategoryPicker(
             entries = monoPickerItems(context.railItems).map { item ->
-                MonoPickerEntry(item, monoVodCategoryLabel(item, model.allLabelRes), count = pickerCount(item, counts, allCount))
+                val label = monoVodCategory(item, model.allLabelRes)
+                MonoPickerEntry(item, label.name, label.detail, pickerCount(item, counts, allCount))
             },
             selectedKey = (level as? MonoBrowseLevel.Grid)?.key ?: context.selectedKey,
             onSelect = context::pickCategory,

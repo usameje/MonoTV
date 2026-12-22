@@ -2,6 +2,8 @@
 
 package tv.own.owntv.features.series
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import tv.own.owntv.core.database.transaction
 import tv.own.owntv.features.vod.mono.effectiveSort
 import android.util.Log
@@ -95,6 +97,7 @@ import tv.own.owntv.core.database.entity.nameKeyOf
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.features.vod.mono.vodCategoryLabels
 import tv.own.owntv.player.MediaMeta
 import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.player.PlaylistItem
@@ -649,7 +652,11 @@ class SeriesViewModel(
                 )
                 val multiSourceNames = c.sourceNames.takeIf { it.size > 1 }.orEmpty()
                 val categoriesById = cats.associateBy { it.id }
-                defaultRail + folders.map { e ->
+                val labels = vodCategoryLabels(
+                    folders.map { it.displayName },
+                    folders.map { e -> e.categoryId?.let(categoriesById::get)?.sourceId?.let(multiSourceNames::get) },
+                )
+                defaultRail + folders.mapIndexed { i, e ->
                     LiveRailItem(
                         key = e.categoryId?.let { LiveKey.Folder(it) } ?: LiveKey.Custom(e.customId!!),
                         title = e.displayName, locked = e.locked, sealed = e.sealed,
@@ -658,10 +665,12 @@ class SeriesViewModel(
                             ?.sourceId
                             ?.let(multiSourceNames::get),
                         sourceId = e.categoryId?.let(categoriesById::get)?.sourceId,
+                        label = labels[i],
                     )
                 }
             }
         }
+        .flowOn(Dispatchers.Default) // naming hundreds of categories
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), defaultRail)
 
     /** Read ahead of any choice, so choosing a category waits for its titles only. */

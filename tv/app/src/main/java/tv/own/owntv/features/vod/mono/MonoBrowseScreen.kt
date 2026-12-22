@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.categorylock.CategoryLockViewModel
 import tv.own.owntv.features.live.LiveRailItem
@@ -334,10 +335,10 @@ private fun <T : Any> gridUi(
 }
 
 @Composable
-private fun <T : Any> categoryLabel(context: MonoBrowseContext<T>, key: LiveKey): String =
-    if (key == LiveKey.Favorites) stringResource(R.string.browse_row_my_list)
-    else context.selectedItem?.let { monoVodCategoryLabel(it, context.model.allLabelRes) }
-        ?: stringResource(context.model.allLabelRes)
+private fun <T : Any> categoryLabel(context: MonoBrowseContext<T>, key: LiveKey): CategoryLabel =
+    if (key == LiveKey.Favorites) CategoryLabel(stringResource(R.string.browse_row_my_list))
+    else context.selectedItem?.let { monoVodCategory(it, context.model.allLabelRes) }
+        ?: CategoryLabel(stringResource(context.model.allLabelRes))
 
 private fun <T : Any> gridActions(context: MonoBrowseContext<T>, grid: MonoBrowseLevel.Grid): MonoGridActions<T> {
     val model = context.model

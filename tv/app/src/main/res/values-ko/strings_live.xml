@@ -21,7 +21,7 @@
     <string name="live_failure_account">이 계정은 이미 다른 곳에서 재생 중입니다. 다른 기기에서 중지한 후 다시 시도하세요.</string>
     <string name="live_failure_format">이 TV는 이 채널의 형식을 재생할 수 없습니다. 다른 채널을 선택하세요.</string>
     <string name="live_failure_protected">이 채널은 복사 방지되어 있습니다. 다른 채널을 선택하세요.</string>
-    <string name="live_failure_decoder">TV의 비디오 디코더가 사용 중입니다. 잠시 후 다시 시도하세요.</string>
+    <string name="live_failure_decoder">TV에서 다른 동영상을 재생하고 있습니다. 잠시 후 다시 시도하세요.</string>
     <string name="live_failure_failed">재생이 시작되지 않았습니다. 잠시 후 다시 시도하세요.</string>
     <string name="live_failure_change_channel">채널 변경</string>
     <string name="live_pill_guide">편성표</string>

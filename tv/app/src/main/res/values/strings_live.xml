@@ -43,7 +43,7 @@
     <!-- Translators: The same line: the channel is copy-protected. -->
     <string name="live_failure_protected">This channel is copy-protected. Choose another channel.</string>
     <!-- Translators: The same line: the video decoder of the TV is in use. -->
-    <string name="live_failure_decoder">The TV\'s video decoder is busy. Try again in a moment.</string>
+    <string name="live_failure_decoder">The TV is busy playing another video. Try again in a moment.</string>
     <!-- Translators: The same line when the channel did not start and the reason is not known. -->
     <string name="live_failure_failed">It did not start. Try again in a moment.</string>
     <!-- Translators: Hint in the corner, after small pictures of the remote keys that do it. Short, no full stop. -->

@@ -21,7 +21,7 @@
     <string name="live_failure_account">Dieses Konto spielt bereits woanders. Auf dem anderen Gerät beenden, dann erneut versuchen.</string>
     <string name="live_failure_format">Dieser Fernseher kann das Format des Senders nicht abspielen. Einen anderen Sender wählen.</string>
     <string name="live_failure_protected">Dieser Sender ist kopiergeschützt. Einen anderen Sender wählen.</string>
-    <string name="live_failure_decoder">Der Videodecoder des Fernsehers ist belegt. Gleich noch einmal versuchen.</string>
+    <string name="live_failure_decoder">Der Fernseher spielt gerade ein anderes Video ab. Gleich noch einmal versuchen.</string>
     <string name="live_failure_failed">Er ist nicht gestartet. Gleich noch einmal versuchen.</string>
     <string name="live_failure_change_channel">Sender wechseln</string>
     <string name="live_pill_guide">TV-Guide</string>

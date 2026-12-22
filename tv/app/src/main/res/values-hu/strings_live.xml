@@ -21,7 +21,7 @@
     <string name="live_failure_account">Ez a fiók már máshol lejátszik. Állítsd le a másik eszközön, majd próbáld újra.</string>
     <string name="live_failure_format">Ez a tévé nem tudja lejátszani a csatorna formátumát. Válassz másik csatornát.</string>
     <string name="live_failure_protected">Ez a csatorna másolásvédett. Válassz másik csatornát.</string>
-    <string name="live_failure_decoder">A tévé videodekódere foglalt. Próbáld újra egy pillanat múlva.</string>
+    <string name="live_failure_decoder">A tévé éppen egy másik videót játszik le. Próbáld újra egy pillanat múlva.</string>
     <string name="live_failure_failed">Nem indult el. Próbáld újra egy pillanat múlva.</string>
     <string name="live_failure_change_channel">Csatornaváltás</string>
     <string name="live_pill_guide">Műsorújság</string>

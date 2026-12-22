@@ -31,7 +31,7 @@ import tv.own.owntv.ui.theme.ownTvTween
 private const val FADE_MS = 180
 
 /** Where the pills over the cards begin, and where the timetable does, as a share of the page. */
-private const val TOP_PILLS = 0.42f
+private const val TOP_PILLS = 0.475f
 private const val TOP_GUIDE = 0.25f
 
 /** What the shell gives the page and hears from it. */
@@ -87,7 +87,7 @@ private fun BoxScope.LiveFrame(
     val tabs = animateFloatAsState(if (state.contentFocused) 0f else 1f, ownTvTween(FADE_MS))
     if (!guideOpen) {
         Box(
-            Modifier.fillMaxWidth(0.62f).height(top - spacing.md).padding(start = spacing.tvSafeHorizontal),
+            Modifier.fillMaxWidth(0.62f).height(top - spacing.lg).padding(start = spacing.tvSafeHorizontal),
             contentAlignment = Alignment.BottomStart,
         ) { LiveHero(state.hero, state.liveVm, state.slot.now, monoLive.isOffline) }
     }

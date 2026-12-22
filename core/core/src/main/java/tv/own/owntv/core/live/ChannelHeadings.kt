@@ -11,7 +11,10 @@ data class HeadingCandidate(
     val isChannel: Boolean,
 )
 
-/** A divider entry shown as a section title; an empty [title] is a plain line. */
+/**
+ * A divider entry shown as a section title; an empty [title] is a plain line. The title is the provider's whole
+ * text between the frame: taking a quality off "NORTH 8K & 4K" as from a channel's name would leave "NORTH 8K &".
+ */
 data class ChannelHeading(val title: String, val categoryId: Long)
 
 /**
@@ -57,9 +60,6 @@ object ChannelHeadings {
         return start.next != null && start.count >= MIN_STRONG_FRAME && run(text.indices.reversed(), text, symbol).count >= MIN_STRONG_FRAME
     }
 
-    /** A title cleaned like every other live name; a plain line stays one. */
-    private fun shown(title: String): String = if (title.isEmpty()) "" else LiveNames.read(title).name
-
     /** How often [symbol] stands at that end of [text], spaces between ignored, and where the rest begins. */
     private fun run(indices: IntProgression, text: String, symbol: Char): Run {
         var count = 0
@@ -91,7 +91,7 @@ object ChannelHeadings {
             if (shaped.size * 2 >= size) continue
             for ((entry, title) in shaped) {
                 if (entry.isChannel || (size < MIN_CATEGORY_SIZE && !stronglyFramed(entry.name))) continue
-                found[entry.id] = ChannelHeading(shown(title), categoryId)
+                found[entry.id] = ChannelHeading(title, categoryId)
             }
         }
         return found

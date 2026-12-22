@@ -18,6 +18,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.shared.components.MonoPanelEdge
 import tv.own.owntv.ui.shared.components.MonoSidePanel
 import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.components.MonoSidePanelRow
@@ -56,6 +57,7 @@ fun MonoSidePanelHost(
     topFocus: FocusRequester? = null,
     /** Replaces the title line ([MonoSidePanel]). */
     header: (@Composable () -> Unit)? = null,
+    edge: MonoPanelEdge = MonoPanelEdge.END,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scrollState = rememberScrollState()
@@ -86,6 +88,7 @@ fun MonoSidePanelHost(
             modifier = (if (passKeys != null) Modifier.onPreviewKeyEvent(passKeys) else Modifier).trapAllFocusExit(),
             enterSpec = ownTvTween(MonoSidePanelDefaults.SlideMs),
             header = header,
+            edge = edge,
             content = content,
         )
     }
@@ -107,8 +110,10 @@ fun MonoSidePanelItem(
     danger: Boolean = false,
     locked: Boolean = false,
     onLongClick: (() -> Unit)? = null,
-    /** A long [text] takes the lines it needs instead of being cut. */
+    /** A long [text] takes a second line before it is cut. */
     wrapText: Boolean = false,
+    /** A badge right after [text]. */
+    label: String? = null,
     /** Replaces [icon] with other leading content, drawn in the icon column. */
     leadingContent: (@Composable (tint: Color, focused: Boolean) -> Unit)? = null,
 ) {
@@ -124,6 +129,7 @@ fun MonoSidePanelItem(
         danger = danger,
         onLongClick = onLongClick,
         wrapText = wrapText,
+        label = label,
         leading = leadingContent ?: icon?.let { { tint: Color, _: Boolean -> OwnTVIcon(it, tint, Modifier.size(18.dp), filled = iconFilled) } },
         trailing = if (locked) { { tint: Color -> OwnTVIcon(OwnTVIcon.LOCK, tint, Modifier.size(16.dp)) } } else null,
     )

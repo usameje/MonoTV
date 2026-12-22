@@ -32,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
+import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.features.vod.mono.MonoVodToolbarPill
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -98,8 +99,10 @@ private fun Pill(state: LivePageState, pill: LivePill, label: String, icon: OwnT
 private fun CategoryPill(state: LivePageState, marked: Boolean, searching: Boolean, modifier: Modifier) {
     val sealed by state.liveVm.selectedSealed.collectAsStateWithLifecycle()
     val count by state.liveVm.count.collectAsStateWithLifecycle()
+    val category = if (marked) selectedLabel(state) else CategoryLabel(stringResource(R.string.content_category_browser_title))
     MonoVodToolbarPill(
-        label = if (marked) monoCategoryText(selectedLabel(state)) else stringResource(R.string.content_category_browser_title),
+        label = category.name.westernDigits(),
+        badge = category.detail,
         icon = OwnTVIcon.LIST,
         trailingIcon = OwnTVIcon.CHEVRON_DOWN,
         // How many channels a closed category holds is the lock's business, and a search shows only some.

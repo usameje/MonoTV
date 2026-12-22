@@ -49,8 +49,9 @@ private const val FADE_MS = 180
 
 /**
  * The preview behind the whole page: one surface for the cards and the guide, so it never starts over. Until a
- * picture plays, and when none can, the channel's logo stands on the page's colour. [guide] is 1 while the
- * timetable is open, where the scrims are stronger.
+ * picture plays, and when none can, the page's colour is there; the hero names the channel with its logo, so a
+ * logo stands here only over the timetable, which has no hero. [guide] is 1 while the timetable is open, where
+ * the scrims are stronger.
  */
 @Composable
 internal fun LivePreviewLayer(hero: LiveHeroState, engine: LivePreviewEngine, showVideo: Boolean, guide: State<Float>, modifier: Modifier = Modifier) {
@@ -63,16 +64,18 @@ internal fun LivePreviewLayer(hero: LiveHeroState, engine: LivePreviewEngine, sh
         if (showVideo && state != LivePreviewEngine.State.IDLE && state != LivePreviewEngine.State.ERROR) {
             ExoPreviewSurface(engine = engine, centerCrop = true, modifier = Modifier.fillMaxSize())
         }
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = cover.value }.background(background)) { hero.channel?.let { PreviewLogo(it) } }
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = cover.value }.background(background)) {
+            hero.channel?.let { PreviewLogo(it, Modifier.graphicsLayer { alpha = guide.value }) }
+        }
         PreviewScrims(background, guide)
     }
 }
 
-/** Beside the hero's text, in the upper half. */
+/** At the end side, in the upper half. */
 @Composable
-private fun PreviewLogo(channel: ChannelEntity) {
+private fun PreviewLogo(channel: ChannelEntity, modifier: Modifier) {
     val colors = MonoThemeTokens.colors
-    Box(Modifier.fillMaxWidth().fillMaxHeight(LOGO_AREA), contentAlignment = Alignment.CenterEnd) {
+    Box(modifier.fillMaxWidth().fillMaxHeight(LOGO_AREA), contentAlignment = Alignment.CenterEnd) {
         Box(Modifier.fillMaxWidth(0.5f), contentAlignment = Alignment.Center) {
             ChannelLogoTile(
                 logoUrl = channel.displayLogoUrl,
@@ -97,7 +100,7 @@ private fun PreviewScrims(background: Color, guide: State<Float>) {
         Modifier.fillMaxSize().background(
             Brush.verticalGradient(
                 0f to background.copy(alpha = 0.72f), 0.16f to background.copy(alpha = 0.10f),
-                0.28f to background.copy(alpha = 0.20f), 0.46f to background.copy(alpha = 0.90f), 0.62f to background, 1f to background,
+                0.33f to background.copy(alpha = 0.20f), 0.515f to background.copy(alpha = 0.90f), 0.66f to background, 1f to background,
             ),
         ),
     )

@@ -21,7 +21,7 @@
     <string name="live_failure_account">To konto odtwarza już coś w innym miejscu. Zatrzymaj na drugim urządzeniu i spróbuj ponownie.</string>
     <string name="live_failure_format">Ten telewizor nie odtworzy formatu tego kanału. Wybierz inny kanał.</string>
     <string name="live_failure_protected">Ten kanał jest chroniony przed kopiowaniem. Wybierz inny kanał.</string>
-    <string name="live_failure_decoder">Dekoder wideo telewizora jest zajęty. Spróbuj ponownie za chwilę.</string>
+    <string name="live_failure_decoder">Telewizor odtwarza teraz inny film. Spróbuj ponownie za chwilę.</string>
     <string name="live_failure_failed">Kanał się nie uruchomił. Spróbuj ponownie za chwilę.</string>
     <string name="live_failure_change_channel">Zmień kanał</string>
     <string name="live_pill_guide">Program TV</string>

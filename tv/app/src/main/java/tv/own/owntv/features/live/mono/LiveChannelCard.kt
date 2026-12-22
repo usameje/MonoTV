@@ -43,6 +43,7 @@ import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.FocusableCard
 import tv.own.owntv.ui.shared.components.MonoProgressBar
 import tv.own.owntv.ui.shared.components.MonoTechBadge
+import tv.own.owntv.ui.shared.components.ratingLineHeight
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -84,20 +85,30 @@ internal fun LiveChannelCard(slot: LiveCardSlot, channel: ChannelEntity, index: 
             .onFocusChanged { if (it.isFocused) slot.focus.focused(index, channel) },
     ) { focused ->
         val logoWidth = if (favorite || shown.quality != null) CardSizes.liveLogoWidthWithMark else CardSizes.liveLogoWidth
-        CardBody(shown.name, channel.displayLogoUrl, logoWidth, programme, slot.now, focused)
+        CardBody(shown.name, channel.displayLogoUrl, logoWidth, marked = logoWidth != CardSizes.liveLogoWidth, programme, slot.now, focused)
         CardMarks(shown.quality, favorite)
     }
 }
 
 @Composable
-private fun CardBody(name: String, logo: String?, logoWidth: Dp, programme: XtEpgEntry?, now: State<Long>, focused: Boolean) {
+private fun CardBody(
+    name: String,
+    logo: String?,
+    logoWidth: Dp,
+    marked: Boolean,
+    programme: XtEpgEntry?,
+    now: State<Long>,
+    focused: Boolean,
+) {
     val colors = MonoThemeTokens.colors
     val typography = MonoThemeTokens.typography
     var logoFailed by remember(logo) { mutableStateOf(false) }
     val hasLogo = !logo.isNullOrBlank() && !logoFailed
     val progress = programme?.let { nowProgress(it, now.value) }
+    // A name in the logo's place is as wide as the card, so it begins under the marks.
+    val top = if (marked && !hasLogo) CardSizes.liveMarkEdge + ratingLineHeight() + MonoThemeTokens.spacing.xs else MonoThemeTokens.spacing.sm
     Column(
-        Modifier.fillMaxSize().padding(MonoThemeTokens.spacing.sm),
+        Modifier.fillMaxSize().padding(horizontal = CardSizes.liveCardSidePadding).padding(top = top, bottom = MonoThemeTokens.spacing.sm),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -114,7 +125,7 @@ private fun CardBody(name: String, logo: String?, logoWidth: Dp, programme: XtEp
         }
         MonoText(
             text = name.westernDigits(),
-            style = if (hasLogo) typography.cardTitle.copy(lineHeight = CARD_LINE) else typography.heading,
+            style = if (hasLogo) typography.cardTitle.copy(fontSize = CARD_NAME, lineHeight = CARD_LINE) else typography.heading,
             color = colors.onBackground,
             maxLines = if (progress == null) 2 else 1,
             overflow = TextOverflow.Ellipsis,
@@ -137,15 +148,21 @@ private fun CardBody(name: String, logo: String?, logoWidth: Dp, programme: XtEp
     }
 }
 
-/** The smallest text of the design in lines that leave room for two under the logo. */
-private val CARD_LINE = 18.sp
-private val LOGO_GAP = 6.dp
+/** One step under the design's smallest text, only here: channel names are long and the card is small. */
+private val CARD_NAME = 12.sp
+private val CARD_LINE = 17.sp
+private val LOGO_GAP = 9.dp
 
 /** The favourite mark and the quality, in the two top corners beside the logo. */
 @Composable
 private fun BoxScope.CardMarks(quality: String?, favorite: Boolean) {
-    val edge = MonoThemeTokens.spacing.xs
-    if (favorite) OwnTVIcon(OwnTVIcon.FAVORITE, MonoThemeTokens.colors.accent, Modifier.align(Alignment.TopStart).padding(edge + 2.dp).size(14.dp), filled = true)
+    val edge = CardSizes.liveMarkEdge
+    if (favorite) {
+        // As tall as the badge, so the two stand on one line.
+        Box(Modifier.align(Alignment.TopStart).padding(edge).height(ratingLineHeight()), contentAlignment = Alignment.Center) {
+            OwnTVIcon(OwnTVIcon.FAVORITE, MonoThemeTokens.colors.accent, Modifier.size(14.dp), filled = true)
+        }
+    }
     if (quality != null) MonoTechBadge(quality, Modifier.align(Alignment.TopEnd).padding(edge))
 }
 

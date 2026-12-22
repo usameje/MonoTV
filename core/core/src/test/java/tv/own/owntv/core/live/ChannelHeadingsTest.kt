@@ -110,8 +110,12 @@ class ChannelHeadingsTest {
     }
 
     @Test
-    fun aTitleIsCleanedLikeEveryOtherName() {
-        val candidates = entries(1, "##### NORTH SP⚽RTS ʰᵉᵛᶜ #####", "##### AR| 8K: Kids / #####", "━━━━━━━━")
-        assertEquals(listOf("NORTH SPORTS", "Kids", ""), candidates.map { ChannelHeadings.select(candidates, mapOf(1L to 40)).getValue(it.id).title })
+    fun aTitleIsTheProvidersWholeTextWithoutTheFrame() {
+        val candidates = entries(
+            1, "##### NORTH SPORT 8K & 4K #####", "##### NORTH SPORT 8K & UHD #####", "##### رياضة الشمال 8K & FHD #####",
+            "##### NORTH ʰᵉᵛᶜ #####", "━━━━━━━━",
+        )
+        val whole = listOf("NORTH SPORT 8K & 4K", "NORTH SPORT 8K & UHD", "رياضة الشمال 8K & FHD", "NORTH ʰᵉᵛᶜ", "")
+        assertEquals(whole, candidates.map { ChannelHeadings.select(candidates, mapOf(1L to 40)).getValue(it.id).title })
     }
 }

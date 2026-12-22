@@ -21,7 +21,7 @@
     <string name="live_failure_account">Kontoen spiller allerede et annet sted. Stopp den på den andre enheten, og prøv igjen.</string>
     <string name="live_failure_format">Denne TV-en kan ikke spille av kanalens format. Velg en annen kanal.</string>
     <string name="live_failure_protected">Denne kanalen er kopibeskyttet. Velg en annen kanal.</string>
-    <string name="live_failure_decoder">TV-ens videodekoder er opptatt. Prøv igjen om et øyeblikk.</string>
+    <string name="live_failure_decoder">TV-en er opptatt med å spille av en annen video. Prøv igjen om et øyeblikk.</string>
     <string name="live_failure_failed">Den startet ikke. Prøv igjen om et øyeblikk.</string>
     <string name="live_failure_change_channel">Bytt kanal</string>
     <string name="live_pill_guide">TV-guide</string>

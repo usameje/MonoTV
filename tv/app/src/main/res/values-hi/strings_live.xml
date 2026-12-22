@@ -21,7 +21,7 @@
     <string name="live_failure_account">यह खाता पहले से कहीं और चल रहा है। दूसरे डिवाइस पर इसे रोकें, फिर दोबारा कोशिश करें।</string>
     <string name="live_failure_format">यह टीवी इस चैनल का फ़ॉर्मैट नहीं चला सकता। कोई दूसरा चैनल चुनें।</string>
     <string name="live_failure_protected">यह चैनल कॉपी-सुरक्षित है। कोई दूसरा चैनल चुनें।</string>
-    <string name="live_failure_decoder">टीवी का वीडियो डिकोडर व्यस्त है। थोड़ी देर में फिर से कोशिश करें।</string>
+    <string name="live_failure_decoder">टीवी दूसरा वीडियो चलाने में व्यस्त है। थोड़ी देर में फिर से कोशिश करें।</string>
     <string name="live_failure_failed">यह शुरू नहीं हुआ। थोड़ी देर में फिर से कोशिश करें।</string>
     <string name="live_failure_change_channel">चैनल बदलें</string>
     <string name="live_pill_guide">टीवी गाइड</string>

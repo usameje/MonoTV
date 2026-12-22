@@ -21,7 +21,7 @@
     <string name="live_failure_account">このアカウントは別の場所で再生中です。他のデバイスで停止してから、もう一度お試しください。</string>
     <string name="live_failure_format">このテレビはこのチャンネルの形式を再生できません。別のチャンネルを選んでください。</string>
     <string name="live_failure_protected">このチャンネルはコピー保護されています。別のチャンネルを選んでください。</string>
-    <string name="live_failure_decoder">テレビの映像デコーダーが使用中です。少し待ってからもう一度お試しください。</string>
+    <string name="live_failure_decoder">テレビは別の動画を再生中です。少し待ってからもう一度お試しください。</string>
     <string name="live_failure_failed">再生を開始できませんでした。少し待ってからもう一度お試しください。</string>
     <string name="live_failure_change_channel">チャンネル切り替え</string>
     <string name="live_pill_guide">番組表</string>

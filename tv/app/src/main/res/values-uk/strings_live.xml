@@ -21,7 +21,7 @@
     <string name="live_failure_account">Цей обліковий запис уже використовується деінде. Зупиніть перегляд на іншому пристрої та спробуйте ще раз.</string>
     <string name="live_failure_format">Цей телевізор не підтримує формат каналу. Виберіть інший канал.</string>
     <string name="live_failure_protected">Цей канал захищено від копіювання. Виберіть інший канал.</string>
-    <string name="live_failure_decoder">Відеодекодер телевізора зайнятий. Спробуйте ще раз за мить.</string>
+    <string name="live_failure_decoder">Телевізор зайнятий відтворенням іншого відео. Спробуйте ще раз за мить.</string>
     <string name="live_failure_failed">Він не запустився. Спробуйте ще раз за мить.</string>
     <string name="live_failure_change_channel">Перемкнути канал</string>
     <string name="live_pill_guide">Телепрограма</string>

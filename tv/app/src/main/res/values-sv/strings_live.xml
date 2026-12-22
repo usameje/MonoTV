@@ -21,7 +21,7 @@
     <string name="live_failure_account">Kontot spelar redan någon annanstans. Stoppa den på den andra enheten och försök igen.</string>
     <string name="live_failure_format">Den här tv:n kan inte spela kanalens format. Välj en annan kanal.</string>
     <string name="live_failure_protected">Den här kanalen är kopieringsskyddad. Välj en annan kanal.</string>
-    <string name="live_failure_decoder">Tv:ns videoavkodare är upptagen. Försök igen om en stund.</string>
+    <string name="live_failure_decoder">Tv:n är upptagen med att spela upp en annan video. Försök igen om en stund.</string>
     <string name="live_failure_failed">Den startade inte. Försök igen om en stund.</string>
     <string name="live_failure_change_channel">Byt kanal</string>
     <string name="live_pill_guide">TV-guide</string>

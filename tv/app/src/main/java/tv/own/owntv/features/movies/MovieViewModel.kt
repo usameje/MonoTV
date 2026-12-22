@@ -2,6 +2,8 @@
 
 package tv.own.owntv.features.movies
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import tv.own.owntv.features.vod.mono.effectiveSort
 import android.util.Log
 import androidx.lifecycle.ViewModel
@@ -33,7 +35,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.isActive
@@ -90,6 +91,7 @@ import tv.own.owntv.core.storage.StorageAccess
 import tv.own.owntv.core.storage.MediaFolders
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.features.vod.mono.vodCategoryLabels
 import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.core.live.LiveKey
@@ -562,7 +564,11 @@ class MovieViewModel(
                 )
                 val multiSourceNames = c.sourceNames.takeIf { it.size > 1 }.orEmpty()
                 val categoriesById = cats.associateBy { it.id }
-                defaultRail + folders.map { e ->
+                val labels = vodCategoryLabels(
+                    folders.map { it.displayName },
+                    folders.map { e -> e.categoryId?.let(categoriesById::get)?.sourceId?.let(multiSourceNames::get) },
+                )
+                defaultRail + folders.mapIndexed { i, e ->
                     LiveRailItem(
                         key = e.categoryId?.let { LiveKey.Folder(it) } ?: LiveKey.Custom(e.customId!!),
                         title = e.displayName, locked = e.locked, sealed = e.sealed,
@@ -571,10 +577,12 @@ class MovieViewModel(
                             ?.sourceId
                             ?.let(multiSourceNames::get),
                         sourceId = e.categoryId?.let(categoriesById::get)?.sourceId,
+                        label = labels[i],
                     )
                 }
             }
         }
+        .flowOn(Dispatchers.Default) // naming hundreds of categories
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), defaultRail)
 
     /** Read ahead of any choice, so choosing a category waits for its titles only. */

@@ -21,7 +21,7 @@
     <string name="live_failure_account">Этот аккаунт уже используется на другом устройстве. Остановите просмотр на другом устройстве и повторите попытку.</string>
     <string name="live_failure_format">Этот телевизор не поддерживает формат канала. Выберите другой канал.</string>
     <string name="live_failure_protected">Этот канал защищён от копирования. Выберите другой канал.</string>
-    <string name="live_failure_decoder">Видеодекодер телевизора занят. Повторите попытку через минуту.</string>
+    <string name="live_failure_decoder">Телевизор занят воспроизведением другого видео. Повторите попытку через минуту.</string>
     <string name="live_failure_failed">Он не запустился. Повторите попытку через минуту.</string>
     <string name="live_failure_change_channel">Переключить канал</string>
     <string name="live_pill_guide">Телепрограмма</string>

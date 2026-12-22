@@ -46,16 +46,17 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoTextInputPanel
 import tv.own.owntv.ui.components.mono.MonoSidePanelHost
 import tv.own.owntv.ui.components.mono.MonoSidePanelItem
+import tv.own.owntv.ui.shared.components.MonoPanelEdge
 import tv.own.owntv.ui.shared.components.MonoSidePanelDivider
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-/** A category as the picker shows it; [detail] tells it apart from another of the same name. */
+/** A category as the picker shows it; [detail], a badge after the name, tells it apart from another of the same name. */
 internal data class MonoPickerEntry(val item: LiveRailItem, val name: String, val detail: String? = null, val count: Int? = null)
 
 /**
- * Category picker, in the shared side panel, of Live, Movies and Series, with a filter across 150+ provider
+ * Category picker, in the shared side panel at the start edge beside its pill, of Live, Movies and Series, with a filter across 150+ provider
  * categories. It opens on the shown category in the middle of the list, which stays the place of focus until
  * the list ends. Nothing opens or loads before OK ([onSelect]).
  */
@@ -83,6 +84,7 @@ internal fun MonoVodCategoryPicker(
         title = stringResource(R.string.browse_all_categories),
         count = filtered.size,
         scrollable = false,
+        edge = MonoPanelEdge.START,
         onBack = onDismiss,
     ) {
         PickerSearchRow(
@@ -150,7 +152,7 @@ private fun PickerList(
                     val item = entry.item
                     MonoSidePanelItem(
                         text = entry.name,
-                        subtitle = entry.detail,
+                        label = entry.detail,
                         icon = item.icon,
                         // How many titles a closed category holds is the lock's business.
                         count = entry.count.takeUnless { item.sealed },

@@ -99,12 +99,12 @@ internal fun LiveFailureMessage(
         Column(Modifier.align(Alignment.Center).fillMaxWidth(0.7f), horizontalAlignment = Alignment.CenterHorizontally) {
             FailedLogo(channel.logoUrl)
             channel.name?.let {
-                Spacer(Modifier.height(spacing.md))
+                Spacer(Modifier.height(spacing.ml))
                 FailedName(it)
             }
-            Spacer(Modifier.height(spacing.lg))
+            Spacer(Modifier.height(spacing.xl))
             Line(stringResource(LiveFailurePolicy.headline(failure.note)), typography.title.copy(fontWeight = FontWeight.Normal), colors.onBackground)
-            Spacer(Modifier.height(spacing.sm))
+            Spacer(Modifier.height(spacing.md))
             Line(stringResource(LiveFailurePolicy.line(failure.note, failure.conflict != null)), typography.body, colors.onSurfaceMuted)
             FailureButtons(failure, buttonFocus, onRetry, onClose)
         }
@@ -165,7 +165,7 @@ private fun FailedName(name: ChannelDisplayName) = Row(
 @Composable
 private fun FailureButtons(failure: LiveFailure, focus: FocusRequester, onRetry: () -> Unit, onClose: () -> Unit) {
     if (failure.button == FailureButton.NONE) return
-    Spacer(Modifier.height(MonoThemeTokens.spacing.ml))
+    Spacer(Modifier.height(MonoThemeTokens.spacing.xl))
     val conflict = failure.conflict
     if (conflict == null) {
         PillButton(stringResource(R.string.common_retry), onRetry, Modifier.focusRequester(focus))

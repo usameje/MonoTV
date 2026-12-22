@@ -21,7 +21,7 @@
     <string name="live_failure_account">Tento účet se už přehrává jinde. Zastavte ho na druhém zařízení a zkuste to znovu.</string>
     <string name="live_failure_format">Tato televize neumí přehrát formát tohoto kanálu. Vyberte jiný kanál.</string>
     <string name="live_failure_protected">Tento kanál je chráněn proti kopírování. Vyberte jiný kanál.</string>
-    <string name="live_failure_decoder">Videodekodér televize je zaneprázdněný. Zkuste to za chvíli znovu.</string>
+    <string name="live_failure_decoder">Televize právě přehrává jiné video. Zkuste to za chvíli znovu.</string>
     <string name="live_failure_failed">Kanál se nespustil. Zkuste to za chvíli znovu.</string>
     <string name="live_failure_change_channel">Změnit kanál</string>
     <string name="live_pill_guide">TV program</string>

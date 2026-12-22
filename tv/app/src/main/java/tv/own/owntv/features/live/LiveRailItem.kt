@@ -17,6 +17,6 @@ data class LiveRailItem(
     /** Behind the Customize PIN (it shows a lock); [sealed] while this session has not opened it. */
     val locked: Boolean = false,
     val sealed: Boolean = false,
-    /** The name to show, told apart from any equal one; null for the built-in lists, and in Movies and Series. */
+    /** The name to show, told apart from any equal one; null for the built-in lists. */
     val label: CategoryLabel? = null,
 )
