@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -36,6 +35,7 @@ import tv.own.owntv.ui.shared.details.formatSeasonEpisodeBadge
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.shared.components.PictureProgressBar
 
 internal const val EPISODE_STILL_STRIP_SIZE = "w780"
 internal const val EPISODE_STILL_LIST_SIZE = "w300"
@@ -174,10 +174,6 @@ private fun BoxScope.EpisodeStillOverlays(
             OwnTVIcon(OwnTVIcon.CHECK, colors.onAccent, Modifier.size(14.dp))
         }
     } else if (progress != null && progress > 0f) {
-        DetailsProgressBar(
-            progress = progress,
-            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                .padding(horizontal = spacing.sm, vertical = spacing.xs),
-        )
+        PictureProgressBar(progress)
     }
 }

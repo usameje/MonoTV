@@ -7,10 +7,8 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -20,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -35,6 +32,7 @@ import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.VideoChrome
+import tv.own.owntv.ui.shared.components.MonoProgressBar
 
 private const val POSITION_TICK_MS = 500L
 
@@ -72,10 +70,9 @@ private fun PlayerTime(text: String) {
     MonoText(text.westernDigits(), style = MonoThemeTokens.typography.meta, color = VideoChrome.Ink, maxLines = 1)
 }
 
-/** The track: buffered ahead in a soft tint, played in the accent; focused it thickens. Keys are the controls' ([SeekScrubber]). */
+/** The app's one progress bar, with a thin line for what is buffered ahead; focused it thickens. Keys are the controls' ([SeekScrubber]). */
 @Composable
 private fun PlayerSeekBar(positionMs: Long, durationMs: Long, bufferedMs: Long, seeking: Boolean, onFocused: (Boolean) -> Unit, modifier: Modifier) {
-    val colors = MonoThemeTokens.colors
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     LaunchedEffect(focused) { onFocused(focused) }
@@ -85,11 +82,8 @@ private fun PlayerSeekBar(positionMs: Long, durationMs: Long, bufferedMs: Long, 
         modifier.height(24.dp).focusable(interactionSource = interaction),
         contentAlignment = Alignment.CenterStart,
     ) {
-        val track = Modifier.fillMaxWidth().height(if (focused) 8.dp else 4.dp).clip(CircleShape)
-        Box(track.background(VideoChrome.Ink.copy(alpha = if (focused) 0.35f else 0.22f))) {
-            Box(Modifier.fillMaxWidth(buffered).fillMaxHeight().background(VideoChrome.Ink.copy(alpha = 0.25f)))
-            Box(Modifier.fillMaxWidth(played).fillMaxHeight().background(if (focused) colors.focusFill else colors.accent))
-        }
+        // Media time runs left to right in every language.
+        MonoProgressBar(played, Modifier.fillMaxWidth(), height = if (focused) 8.dp else 4.dp, alwaysLtr = true, buffered = buffered)
         if (seeking) SeekTargetLabel(formatTimestamp(positionMs).westernDigits(), played, Modifier.matchParentSize())
     }
 }

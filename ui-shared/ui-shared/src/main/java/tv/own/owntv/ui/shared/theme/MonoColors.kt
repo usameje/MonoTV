@@ -29,7 +29,27 @@ data class MonoColors(
     val ratingScale: RatingScale = if (isDark) RatingScale.Dark else RatingScale.Light,
     /** The same five bands tuned for [focusFill]: deeper shades on a dark theme's light fill, paler ones on a light theme's dark fill. */
     val ratingScaleOnFocus: RatingScale = if (isDark) RatingScale.OnLightFill else RatingScale.Dark,
+    /** The unfilled part of a progress bar: a shade of this palette's [accent], see [progressTrackOf]. */
+    val progressTrack: Color = progressTrackOf(accent, isDark),
+    /** Darkens a picture under what is drawn on it (a progress bar, a badge), the same in dark and light. */
+    val pictureShade: Color = Color.Black,
+    /** Text on a [pictureShade] badge over a picture. */
+    val onPicture: Color = Color(0xFFF2F2EE),
 )
+
+/**
+ * The accent dimmed on a dark theme, a light tint of it on a light one. A dark theme's accent is so bright that
+ * no lighter tint could reach 3:1 against it, and a brighter rest would look like the filled part.
+ */
+private fun progressTrackOf(accent: Color, isDark: Boolean): Color =
+    if (isDark) {
+        Color(accent.red * DIMMED, accent.green * DIMMED, accent.blue * DIMMED)
+    } else {
+        Color(accent.red + (1f - accent.red) * TINT, accent.green + (1f - accent.green) * TINT, accent.blue + (1f - accent.blue) * TINT)
+    }
+
+private const val DIMMED = 0.53f
+private const val TINT = 0.72f
 
 /** The five score colours, from a poor score to an excellent one. */
 @Immutable

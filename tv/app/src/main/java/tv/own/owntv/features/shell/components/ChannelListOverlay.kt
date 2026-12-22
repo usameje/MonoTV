@@ -70,7 +70,7 @@ import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.jumpLazyListTo
-import tv.own.owntv.ui.components.mono.MonoProgressBar
+import tv.own.owntv.ui.shared.components.MonoProgressBar
 import tv.own.owntv.ui.shared.epg.formatChannelNumber
 import tv.own.owntv.ui.shared.epg.programmeProgress
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -320,11 +320,9 @@ private fun MonoOverlayChannelRow(
             }
             if (nowEntry != null && nowEntry.stopMs > nowEntry.startMs) {
                 MonoProgressBar(
-                    fraction = programmeProgress(nowEntry.startMs, nowEntry.stopMs, nowMs),
+                    progress = programmeProgress(nowEntry.startMs, nowEntry.stopMs, nowMs),
                     modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
                     height = 2.dp,
-                    trackColor = mutedColor.copy(alpha = 0.25f),
-                    fillColor = accentColor,
                 )
             }
         }

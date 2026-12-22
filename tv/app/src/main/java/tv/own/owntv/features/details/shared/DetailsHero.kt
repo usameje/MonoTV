@@ -22,11 +22,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.input.key.Key
@@ -34,12 +32,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.features.shell.components.vodRuntime
@@ -52,6 +46,7 @@ import tv.own.owntv.ui.components.mono.HeroBodyText
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.details.DetailsFacts
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.shared.components.MonoProgressBar
 
 /** The focus targets a Details page has whatever it shows, so Back, overlays and rows can hand focus back. */
 @Stable
@@ -187,7 +182,7 @@ private fun HeroStartColumn(
         )
         ui.progress?.let {
             Spacer(Modifier.height(spacing.sm))
-            DetailsProgress(it, Modifier.fillMaxWidth())
+            MonoProgressBar(it, Modifier.fillMaxWidth())
         }
     }
 }
@@ -235,21 +230,6 @@ private fun HeroMiddleColumn(
             ratingFirst = true,
         )
     }
-}
-
-/** A thin progress track under Play; fills from the start edge in both directions. */
-@Composable
-internal fun DetailsProgress(progress: Float, modifier: Modifier = Modifier) {
-    val colors = MonoThemeTokens.colors
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Box(
-        modifier.height(4.dp).drawBehind {
-            val radius = CornerRadius(size.height / 2f)
-            drawRoundRect(colors.surfaceVariant, cornerRadius = radius)
-            val done = size.width * progress.coerceIn(0f, 1f)
-            drawRoundRect(colors.accent, Offset(if (rtl) size.width - done else 0f, 0f), Size(done, size.height), radius)
-        },
-    )
 }
 
 /** Puts [onFocused] on a layer's focus changes: true when focus enters it. */

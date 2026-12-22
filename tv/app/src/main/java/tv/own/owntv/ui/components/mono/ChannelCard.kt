@@ -12,16 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.shared.components.MonoProgressBar
 
 /** A live channel: its logo, its name, what is on now and how far along that is. */
 @Composable
@@ -70,25 +65,8 @@ fun ChannelCard(
                 centered = true,
             )
             Spacer(Modifier.height(spacing.sm))
-            ProgressBar(progress, colors.surfaceVariant, colors.accent)
+            // Takes its place even with nothing to show.
+            MonoProgressBar(progress, Modifier.fillMaxWidth())
         }
     }
-}
-
-/** Fills from the reading direction's start. Takes its place even with nothing to show. */
-@Composable
-private fun ProgressBar(progress: Float?, track: Color, fill: Color) {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(4.dp)
-            .drawBehind {
-                if (progress == null) return@drawBehind
-                val radius = CornerRadius(size.height / 2f)
-                drawRoundRect(track, cornerRadius = radius)
-                val done = size.width * progress.coerceIn(0f, 1f)
-                val left = if (layoutDirection == LayoutDirection.Rtl) size.width - done else 0f
-                drawRoundRect(fill, Offset(left, 0f), Size(done, size.height), radius)
-            },
-    )
 }

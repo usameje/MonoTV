@@ -34,7 +34,7 @@ import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.parser.XtEpgEntry
-import tv.own.owntv.ui.components.mono.MonoProgressBar
+import tv.own.owntv.ui.shared.components.MonoProgressBar
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.shared.epg.formatTimeRangeLtr
 import tv.own.owntv.ui.shared.epg.programmeProgress
@@ -149,11 +149,9 @@ private fun LiveEpgNowSlot(
         if (entry.stopMs > entry.startMs) {
             Spacer(Modifier.height(5.dp))
             MonoProgressBar(
-                fraction = programmeProgress(entry.startMs, entry.stopMs, nowMs),
+                progress = programmeProgress(entry.startMs, entry.stopMs, nowMs),
                 modifier = Modifier.fillMaxWidth(),
                 height = 3.dp,
-                trackColor = HudInk.copy(alpha = 0.22f),
-                fillColor = colors.accent,
             )
         }
     }
@@ -205,11 +203,9 @@ fun ZapGuideLines(epg: EpgNowNext?, modifier: Modifier = Modifier) {
             if (entry.stopMs > entry.startMs) {
                 Spacer(Modifier.height(5.dp))
                 MonoProgressBar(
-                    fraction = programmeProgress(entry.startMs, entry.stopMs, nowMs),
+                    progress = programmeProgress(entry.startMs, entry.stopMs, nowMs),
                     modifier = Modifier.fillMaxWidth(),
                     height = 3.dp,
-                    trackColor = HudInk.copy(alpha = 0.22f),
-                    fillColor = colors.accent,
                 )
             }
         }

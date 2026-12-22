@@ -19,24 +19,17 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalDensity
-import tv.own.owntv.ui.shared.format.westernDigits
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.coroutineScope
 import androidx.compose.ui.unit.min
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -60,7 +53,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -71,7 +63,6 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.size.Precision
 import kotlinx.coroutines.flow.first
-import tv.own.owntv.R
 import tv.own.owntv.ui.shared.components.AgeRatingBox
 import tv.own.owntv.ui.shared.components.ageTierOf
 import tv.own.owntv.ui.shared.components.ratingLineHeight
@@ -81,6 +72,7 @@ import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.animationsOn
 import tv.own.owntv.ui.theme.ownTvTween
+import tv.own.owntv.ui.shared.components.MonoProgressBar
 
 private const val IMAGE_FADE_MS = 250
 
@@ -391,7 +383,7 @@ private fun HeroText(
         }
         if (mode == HeroMode.Browse) {
             Spacer(Modifier.height(HERO_PROGRESS_TOP_GAP))
-            Box(Modifier.height(HERO_PROGRESS_HEIGHT)) { if (progress != null) HeroProgress(progress, Modifier) }
+            Box(Modifier.height(HERO_PROGRESS_HEIGHT)) { if (progress != null) MonoProgressBar(progress, Modifier.width(HERO_PROGRESS_WIDTH), HERO_PROGRESS_HEIGHT) }
         }
     }
 }
@@ -464,20 +456,6 @@ internal fun collapseWhitespace(raw: String?): String {
         }
     }
     return out.toString().trimEnd()
-}
-
-@Composable
-private fun HeroProgress(progress: Float, modifier: Modifier) {
-    val colors = MonoThemeTokens.colors
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Box(
-        modifier.width(HERO_PROGRESS_WIDTH).height(HERO_PROGRESS_HEIGHT).drawBehind {
-            val radius = CornerRadius(size.height / 2f)
-            drawRoundRect(colors.surfaceVariant, cornerRadius = radius)
-            val done = size.width * progress.coerceIn(0f, 1f)
-            drawRoundRect(colors.accent, Offset(if (rtl) size.width - done else 0f, 0f), Size(done, size.height), radius)
-        },
-    )
 }
 
 /** The static backdrop image (or TopCenter-cropped poster fallback), decoded at screen size. */
