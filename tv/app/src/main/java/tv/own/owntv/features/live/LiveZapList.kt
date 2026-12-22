@@ -189,6 +189,13 @@ class LiveZapList(
         _canZap.value = open.size > 1
     }
 
+    /** Nothing to step through: the list belonged to a profile that is no longer active. */
+    fun clear() {
+        loadJob?.cancel()
+        publish(emptyList(), categoryId = null, title = null, key = null)
+        armed = false
+    }
+
     fun contains(channelId: Long): Boolean = list.any { it.id == channelId }
 
     // ---- Stepping ----------------------------------------------------------------------------------

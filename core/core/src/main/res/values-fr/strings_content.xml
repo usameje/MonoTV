@@ -62,6 +62,7 @@
     <string name="content_category_restore_nothing">La catégorie est déjà conforme à la liste de lecture</string>
     <string name="content_category_lock">Verrouiller avec un PIN</string>
     <string name="content_category_locked_placeholder">Cette catégorie est verrouillée</string>
+    <string name="content_not_for_profile">Non disponible sur ce profil</string>
     <plurals name="content_category_pin_wait">
         <item quantity="one">Trop de PIN erronés. Réessayez dans <xliff:g id="count">%1$d</xliff:g> seconde</item>
         <item quantity="many">Trop de PIN erronés. Réessayez dans <xliff:g id="count">%1$d</xliff:g> secondes</item>

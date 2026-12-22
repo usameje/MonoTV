@@ -56,6 +56,7 @@
     <string name="content_category_restore_nothing">پۆلەکە پێشتر لەسەر بنەڕەتیی لیستی پەخشە</string>
     <string name="content_category_lock">قفڵکردن بە PIN</string>
     <string name="content_category_locked_placeholder">ئەم پۆلە قفڵکراوە</string>
+    <string name="content_not_for_profile">لەم پرۆفایلەدا بەردەست نییە</string>
     <plurals name="content_category_pin_wait">
         <item quantity="one">PINی هەڵەی زۆر. دوای <xliff:g id="count">%1$d</xliff:g> چرکە دووبارە هەوڵبدەرەوە</item>
         <item quantity="other">PINی هەڵەی زۆر. دوای <xliff:g id="count">%1$d</xliff:g> چرکە دووبارە هەوڵبدەرەوە</item>

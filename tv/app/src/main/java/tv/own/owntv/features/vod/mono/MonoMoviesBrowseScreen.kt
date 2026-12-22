@@ -104,7 +104,7 @@ private class MovieBrowseModel(
 
     override fun select(key: LiveKey) = vm.select(key)
     override fun focused(item: MovieEntity) = vm.onMovieFocused(item)
-    override fun open(item: MovieEntity) = vm.openMovie(item)
+    override fun open(item: MovieEntity) { vm.openMovie(item) }
     override fun setSort(mode: SortMode) = vm.setSort(mode)
     override fun showSort(temporary: SortMode?) = vm.showSort(temporary)
     override fun setSessionRatingFilter(option: RatingFilterOption?) = vm.setSessionRatingFilter(option)

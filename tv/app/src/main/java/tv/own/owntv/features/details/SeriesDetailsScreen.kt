@@ -126,8 +126,8 @@ internal fun SeriesDetailsScreen(
             val pos = vm.savedPositionMs(ep)
             when {
                 data.resumeMode == SettingsRepository.ResumeMode.ASK && pos >= 10_000L -> overlayState = overlayState.copy(resumePrompt = ep to pos)
-                data.resumeMode == SettingsRepository.ResumeMode.AUTO && pos > 0L -> { vm.playEpisode(ep, pos); goFullscreen(ep) }
-                else -> { vm.playEpisode(ep, 0L); goFullscreen(ep) }
+                data.resumeMode == SettingsRepository.ResumeMode.AUTO && pos > 0L -> vm.playEpisode(ep, pos) { goFullscreen(ep) }
+                else -> vm.playEpisode(ep, 0L) { goFullscreen(ep) }
             }
         }
     }

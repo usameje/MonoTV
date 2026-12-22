@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -18,13 +19,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tv.own.owntv.core.backup.UserDataWriter
 import tv.own.owntv.core.companion.CompanionServerState
+import tv.own.owntv.core.content.AdultCategoryClassifier
 import tv.own.owntv.core.customize.CustomizationStore
-import tv.own.owntv.core.customize.SectionCustomizations
-import tv.own.owntv.core.customize.sealsItemIn
+import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.ContentOrderDao
 import tv.own.owntv.core.database.dao.HistoryDao
 import tv.own.owntv.core.database.dao.MovieDao
+import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.ProgressDao
 import tv.own.owntv.core.database.dao.SeriesDao
 import tv.own.owntv.core.database.dao.SourceDao
@@ -108,6 +110,8 @@ class MoreCountsViewModel(
     private val settings: SettingsRepository,
     sourceDao: SourceDao,
     localSync: LocalSyncManager,
+    private val categoryDao: CategoryDao,
+    private val profileDao: ProfileDao,
 ) : ViewModel() {
 
     /** Local sync, read-only: the page's own view model owns hosting (see LocalSyncScreen). */
@@ -136,23 +140,32 @@ class MoreCountsViewModel(
     /** Bumped after a reorder, which changes no count, so the lists are read again. */
     private val reload = MutableStateFlow(0)
 
-    /** Each type's browse view; items in a category a lock still keeps shut stay off both pages. */
-    private val visible: Flow<Map<MediaType, SectionCustomizations>> = ctx.flatMapLatest { c ->
+    /** Each type's categories whose items stay off both pages. */
+    private val closed: Flow<Map<MediaType, Set<Long>>> = ctx.flatMapLatest { c ->
         if (c.profileId < 0) flowOf(emptyMap())
-        else combine(LISTED.map { t -> customize.observeVisible(c.profileId, t).map { t to it } }) { it.toMap() }
+        else combine(LISTED.map { t -> closedCategories(c, t).map { t to it } }) { it.toMap() }
     }
 
+    /** The categories a lock still keeps shut, and on a kids profile those not meant for it. */
+    private fun closedCategories(c: ActiveProfileSources, type: MediaType): Flow<Set<Long>> = combine(
+        customize.sealedCategoryIds(c.profileId, type),
+        profileDao.observeById(c.profileId).map { it?.isKids == true }.distinctUntilChanged(),
+        categoryDao.observe(ids(c, type), type),
+    ) { sealed, kids, categories ->
+        sealed + AdultCategoryClassifier.hiddenCategoryIds(categories, emptySet(), isKidsProfile = kids)
+    }.distinctUntilChanged()
+
     /** Rebuilt whenever the favourite counts change, so starring or removing shows at once. */
-    val favouriteLists: StateFlow<FavouriteLists> = combine(ctx, favorites, reload, visible) { c, _, _, v -> c to v }
+    val favouriteLists: StateFlow<FavouriteLists> = combine(ctx, favorites, reload, closed) { c, _, _, v -> c to v }
         .flatMapLatest { (c, v) -> flow { emit(loadFavourites(c, Sealed(v))) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FavouriteLists())
 
-    val historyLists: StateFlow<HistoryLists> = combine(ctx, history, visible) { c, _, v -> c to v }
+    val historyLists: StateFlow<HistoryLists> = combine(ctx, history, closed) { c, _, v -> c to v }
         .flatMapLatest { (c, v) -> flow { emit(loadHistory(c, Sealed(v))) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistoryLists())
 
-    private class Sealed(private val visible: Map<MediaType, SectionCustomizations>) {
-        fun holds(type: MediaType, categoryId: Long?) = visible[type]?.sealsItemIn(categoryId) == true
+    private class Sealed(private val closed: Map<MediaType, Set<Long>>) {
+        fun holds(type: MediaType, categoryId: Long?) = categoryId != null && closed[type]?.contains(categoryId) == true
     }
 
     private val _move = MutableStateFlow<FavouriteMove?>(null)
@@ -278,7 +291,7 @@ class MoreCountsViewModel(
             } else {
                 // What a locked category holds leaves the counts too, so they agree with the lists.
                 fun count(type: MediaType, all: (Long, List<Long>) -> Flow<Int>, excluding: (Long, List<Long>, List<Long>) -> Flow<Int>) =
-                    lockAwareCount(customize.sealedCategoryIds(c.profileId, type), { all(c.profileId, ids(c, type)) }) { excluding(c.profileId, ids(c, type), it) }
+                    lockAwareCount(closedCategories(c, type), { all(c.profileId, ids(c, type)) }) { excluding(c.profileId, ids(c, type), it) }
                 combine(
                     if (favorites) count(MediaType.LIVE, channelDao::countFavorites, channelDao::countFavoritesExcluding)
                     else count(MediaType.LIVE, channelDao::countHistory, channelDao::countHistoryExcluding),

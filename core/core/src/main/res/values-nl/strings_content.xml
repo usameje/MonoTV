@@ -56,6 +56,7 @@
     <string name="content_category_restore_nothing">De categorie staat al op de standaard van de afspeellijst</string>
     <string name="content_category_lock">Vergrendelen met PIN</string>
     <string name="content_category_locked_placeholder">Deze categorie is vergrendeld</string>
+    <string name="content_not_for_profile">Niet beschikbaar op dit profiel</string>
     <plurals name="content_category_pin_wait">
         <item quantity="one">Te vaak een onjuiste PIN. Probeer het over <xliff:g id="count">%1$d</xliff:g> seconde opnieuw</item>
         <item quantity="other">Te vaak een onjuiste PIN. Probeer het over <xliff:g id="count">%1$d</xliff:g> seconden opnieuw</item>

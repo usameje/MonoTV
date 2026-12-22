@@ -56,6 +56,7 @@
     <string name="content_category_restore_nothing">Kategorien har allerede spillelistens standard</string>
     <string name="content_category_lock">Lås med PIN</string>
     <string name="content_category_locked_placeholder">Denne kategorien er låst</string>
+    <string name="content_not_for_profile">Ikke tilgjengelig på denne profilen</string>
     <plurals name="content_category_pin_wait">
         <item quantity="one">For mange feil PIN-koder. Prøv igjen om <xliff:g id="count">%1$d</xliff:g> sekund</item>
         <item quantity="other">For mange feil PIN-koder. Prøv igjen om <xliff:g id="count">%1$d</xliff:g> sekunder</item>

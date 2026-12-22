@@ -369,7 +369,7 @@ fun DownloadsScreen(
                                 seriesRules = seriesRules,
                                 focusOf = ::focusOf,
                                 onFocused = rowFocused,
-                                onPlay = { r -> recVm.play(r); if (!recExternal) onFullscreen() else wentExternal() },
+                                onPlay = { r -> recVm.play(r) { if (!recExternal) onFullscreen() else wentExternal() } },
                                 onStop = { r -> recVm.stop(r) },
                                 onCancel = { r -> acted(r.id); recVm.cancel(r) },
                                 onRetry = { r -> recVm.retry(r) },
@@ -505,8 +505,7 @@ private fun DownloadItem(
         actions = actions,
         // OK plays a finished download; on any other row it steps to the row's first action.
         onClick = if (d.status == DownloadStatus.COMPLETED && !gone && !server) ({
-            vm.play(d)
-            if (!externalPlayerOn || tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(d.streamUrl)) onFullscreen() else wentExternal()
+            vm.play(d) { if (!externalPlayerOn || tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(d.streamUrl)) onFullscreen() else wentExternal() }
         }) else null,
         art = {
             if (!info?.artUrl.isNullOrBlank() || !d.posterUrl.isNullOrBlank()) {

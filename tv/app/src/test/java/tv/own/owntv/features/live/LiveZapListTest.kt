@@ -309,4 +309,19 @@ class LiveZapListTest {
         assertFalse(h.zap.canZap.value)
         h.stop()
     }
+
+    @Test
+    fun `a cleared list has nothing to step through and can be armed again`() {
+        val h = Harness(category = listOf(channel(1), channel(2)))
+        h.playing = 1
+        h.zap.armFromBrowse(listOf(channel(1), channel(2)), title = "Sports", key = null, categoryId = 10)
+        assertEquals(2L, h.zap.next(1)?.id)
+        h.zap.clear()
+        assertNull(h.zap.next(1))
+        assertFalse(h.zap.canZap.value)
+        assertNull(h.zap.title.value)
+        h.zap.armFor(channel(1))
+        h.await("the list is loaded again") { h.zap.canZap.value }
+        h.scope.cancel()
+    }
 }

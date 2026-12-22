@@ -92,7 +92,7 @@ val appModule = module {
         )
     }
     single<tv.own.owntv.features.home.ContinueLookup> {
-        tv.own.owntv.features.home.DaoContinueLookup(get(), get(), get(), get(), get(), get())
+        tv.own.owntv.features.home.DaoContinueLookup(get(), get(), get())
     }
     single { tv.own.owntv.features.vod.mono.MetadataLanguage(settings = get(), scope = get()) }
     viewModelOf(::HomeViewModel)
@@ -103,11 +103,12 @@ val appModule = module {
     // Takes a Context first; Koin resolves it from androidContext().
     //
     // Spelled out rather than `viewModelOf(::LiveViewModel)`: that reflective helper is generated for
-    // up to 22 constructor parameters and this class now has 25. The failure is a "none of the
+    // up to 22 constructor parameters and this class now has 26. The failure is a "none of the
     // following candidates is applicable" at the call above, which says nothing about arity — hence
     // this note. Every argument is resolved by type, so the order here does not matter.
     viewModel {
         LiveViewModel(
+            get(),
             get(),
             get(),
             get(),
@@ -161,6 +162,7 @@ val appModule = module {
             skip = get(),
             jellyfinProgress = get(),
             detailsEnricher = get(),
+            gate = get(),
         )
     }
     viewModelOf(::SportsViewModel)
@@ -176,7 +178,7 @@ val appModule = module {
             player = get(), downloadManager = get(), launcherIntegrationRepository = get(),
             contentOrderDao = get(), customCategoryDao = get(), seriesSortOrderDao = get(),
             metadata = get(), externalPlayerLauncher = get(), streamUrlResolver = get(),
-            subtitleController = get(), skip = get(), detailsEnricher = get(), database = get(),
+            subtitleController = get(), skip = get(), detailsEnricher = get(), database = get(), gate = get(),
         )
     }
     viewModelOf(::SearchViewModel)
@@ -236,9 +238,10 @@ val appModule = module {
     viewModelOf(::FolderSubtitleViewModel)
     viewModelOf(::DownloadsViewModel)
     viewModelOf(::RecordingsViewModel)
-    // 22 constructor parameters — spelled out like LiveViewModel, at the edge of what viewModelOf generates.
+    // 23 constructor parameters — spelled out like LiveViewModel, at the edge of what viewModelOf generates.
     viewModel {
         EpgViewModel(
+            get(),
             get(),
             get(),
             get(),

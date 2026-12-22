@@ -103,6 +103,9 @@ val dataModule = module {
     // Which locked category a downloaded or recorded file the player is on belongs to, for the relock.
     single { tv.own.owntv.core.categorylock.PlayingFileCategory() }
     single { CustomizationStore(androidContext(), get()) }
+    // The one check before anything plays, previews, records, downloads or opens (see PlaybackGate).
+    single { tv.own.owntv.core.categorylock.FileCategories(get(), get(), get(), get(), get()) }
+    single { tv.own.owntv.core.categorylock.PlaybackGate(tv.own.owntv.core.categorylock.StoredPlaybackGateRules(get(), get(), get(), get())) }
     single { tv.own.owntv.core.customize.LockedNotificationTitles(get(), get(), get(), get(), get(), get()) }
     single { tv.own.owntv.core.epg.EpgSourceStore(androidContext()) }
     single { tv.own.owntv.core.player.ForceMpvStore(androidContext(), get()) }

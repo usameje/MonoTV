@@ -43,7 +43,10 @@ import kotlinx.coroutines.launch
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.content.seriesCountFlow
+import tv.own.owntv.core.categorylock.GatedPicks
+import tv.own.owntv.core.categorylock.PlaybackGate
 import tv.own.owntv.core.categorylock.clearWhenSealed
+import tv.own.owntv.core.categorylock.onProfileSwitch
 import tv.own.owntv.core.categorylock.lockAwareCountsByContexts
 import tv.own.owntv.core.categorylock.visibleOnceRead
 import tv.own.owntv.core.customize.seals
@@ -131,6 +134,7 @@ class SeriesViewModel(
     private val skip: tv.own.owntv.player.SkipSegmentController,
     private val detailsEnricher: tv.own.owntv.core.home.mono.MonoDetailsEnricher,
     private val database: tv.own.owntv.core.database.OwnTVDatabase,
+    private val gate: PlaybackGate,
 ) : ViewModel() {
 
     /** The categories' search text, held here so it survives the player (see LiveViewModel). */
@@ -482,6 +486,13 @@ class SeriesViewModel(
 
     init {
         listOf(_selectedSeries, _openedSeries).forEach { viewModelScope.clearWhenSealed(it, sealedCategoryIds) { s -> s.categoryId } }
+        viewModelScope.onProfileSwitch(settings.activeProfileId) {
+            opening.cancel()
+            closeAllSeries()
+            _selectedSeries.value = null
+            _bulkDownloadAsk.value = null
+            _search.value = ""
+        }
         // Periodically persist the playing episode's resume position (same cadence as movies).
         // Episodes were previously *read* on play but never saved — resume never actually worked.
         // This is the crash backstop; the real saves are on pause and on leaving the player.
@@ -1025,7 +1036,11 @@ class SeriesViewModel(
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    fun openSeries(s: SeriesEntity, push: Boolean = false) {
+    private val opening = GatedPicks(viewModelScope, gate)
+
+    /** Opens the Details page if the gate allows [s]; [onAllowed] runs just before, for what the opener changes. */
+    fun openSeries(s: SeriesEntity, push: Boolean = false, onAllowed: () -> Unit = {}) = opening.pick(s.categoryId) {
+        onAllowed()
         if (push) {
             _openedSeries.value?.let { current ->
                 if (seriesStack.size >= 12) seriesStack.removeFirst()
@@ -1064,10 +1079,10 @@ class SeriesViewModel(
         }
     }
 
-    fun openSeriesById(seriesId: Long) {
+    fun openSeriesById(seriesId: Long, onAllowed: () -> Unit = {}) {
         viewModelScope.launch {
             val show = seriesDao.getSeriesById(seriesId) ?: return@launch
-            openSeries(show)
+            openSeries(show, push = false, onAllowed)
         }
     }
 
@@ -1076,15 +1091,12 @@ class SeriesViewModel(
         val showId = if (seriesId > 0) seriesId else episode.seriesId
         val show = seriesDao.getSeriesById(showId) ?: return false
         if (episode.seriesId != show.id) return false
-        val pid = currentProfileId() ?: return false
-        if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, show.categoryId, profileDao, categoryDao) || customize.sealsCategory(pid, show.categoryId)) return false
+        if (!gate.run(show.categoryId) {}) return false
         seriesRepository.loadEpisodes(show)
         val queue = seriesDao.episodesBySeries(show.id).first().sortedWith(tv.own.owntv.core.content.EpisodeOrder.episodes)
         if (queue.isEmpty()) return false
-        playEpisodeQueue(show, queue, episode, startPositionMs)
-        if (!settings.externalPlayerSeries.first() || episode.drmConfig != null ||
-            tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(episode.streamUrl)) onInternal()
-        return true
+        val internal = playsInternally(episode)
+        return playAllowed(show, queue, episode, startPositionMs) { if (internal) onInternal() }
     }
 
     /**
@@ -1095,11 +1107,13 @@ class SeriesViewModel(
     suspend fun resumeEpisode(show: SeriesEntity, episode: EpisodeEntity, startPositionMs: Long, onInternal: () -> Unit): Boolean {
         val queue = seriesDao.episodesBySeries(show.id).first().sortedWith(tv.own.owntv.core.content.EpisodeOrder.episodes)
         if (queue.none { it.id == episode.id }) return false
-        playEpisodeQueue(show, queue, episode, startPositionMs, openPage = false)
-        if (!settings.externalPlayerSeries.first() || episode.drmConfig != null ||
-            tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(episode.streamUrl)) onInternal()
-        return true
+        val internal = playsInternally(episode)
+        return playAllowed(show, queue, episode, startPositionMs, openPage = false) { if (internal) onInternal() }
     }
+
+    private suspend fun playsInternally(episode: EpisodeEntity): Boolean =
+        !settings.externalPlayerSeries.first() || episode.drmConfig != null ||
+            tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(episode.streamUrl)
 
     fun hasStackedSeries(): Boolean = seriesStack.isNotEmpty()
 
@@ -1147,11 +1161,10 @@ class SeriesViewModel(
     }
 
     fun playEpisodeExternal(episode: EpisodeEntity) {
-        cursor.playing(episode, _openedSeries.value?.id)
         viewModelScope.launch {
-            val pid = currentProfileId()
             val show = seriesDao.getSeriesById(episode.seriesId) ?: return@launch
-            if (pid != null && (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, show.categoryId, profileDao, categoryDao) || customize.sealsCategory(pid, show.categoryId))) return@launch
+            if (!gate.run(show.categoryId) { cursor.playing(episode, _openedSeries.value?.id) }) return@launch
+            val pid = currentProfileId()
             Log.d(TAG, "playEpisodeExternal episodeId=${episode.id}")
             val url = resolvedEpisodeUrlOrNull(episode) ?: return@launch
             val source = sourceDao.getById(show.sourceId)
@@ -1174,12 +1187,13 @@ class SeriesViewModel(
         }
     }
 
-    fun playEpisode(episode: EpisodeEntity, startPositionMs: Long = 0) {
+    /** [onAllowed] opens the player: it runs only when the gate allows the show, before the stream is asked for. */
+    fun playEpisode(episode: EpisodeEntity, startPositionMs: Long = 0, onAllowed: () -> Unit = {}) {
         val show = _openedSeries.value ?: return
         val seasonEpisodes = episodes.value
             .filter { it.seasonNumber == episode.seasonNumber }
             .sortedBy { it.episodeNumber }
-        playEpisodeQueue(show, seasonEpisodes, episode, startPositionMs)
+        playEpisodeQueue(show, seasonEpisodes, episode, startPositionMs, onAllowed = onAllowed)
     }
 
     /**
@@ -1198,14 +1212,26 @@ class SeriesViewModel(
     }
 
     /** [openPage]: the show's page is what the player closes back to. */
-    fun playEpisodeQueue(show: SeriesEntity, queue: List<EpisodeEntity>, episode: EpisodeEntity, startPositionMs: Long = 0, openPage: Boolean = true) {
+    fun playEpisodeQueue(show: SeriesEntity, queue: List<EpisodeEntity>, episode: EpisodeEntity, startPositionMs: Long = 0, openPage: Boolean = true, onAllowed: () -> Unit = {}) {
+        viewModelScope.launch { playAllowed(show, queue, episode, startPositionMs, openPage, onAllowed) }
+    }
+
+    /** Nothing about what is open or playing changes when the gate refuses the show. */
+    private suspend fun playAllowed(
+        show: SeriesEntity, queue: List<EpisodeEntity>, episode: EpisodeEntity, startPositionMs: Long,
+        openPage: Boolean = true, onAllowed: () -> Unit,
+    ): Boolean = gate.run(show.categoryId) {
+        onAllowed()
+        start(show, queue, episode, startPositionMs, openPage)
+    }
+
+    private fun start(show: SeriesEntity, queue: List<EpisodeEntity>, episode: EpisodeEntity, startPositionMs: Long, openPage: Boolean) {
         val jellyfin = tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(episode.streamUrl)
         if (openPage) _openedSeries.value = show
         _playingSeries.value = show
         cursor.playing(episode, _openedSeries.value?.id)
         viewModelScope.launch {
             val pid = currentProfileId()
-            if (pid != null && (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, show.categoryId, profileDao, categoryDao) || customize.sealsCategory(pid, show.categoryId))) return@launch
             // External player (global toggle): launch only the selected episode (external players are
             // single-item — no prev/next queue). History is still recorded; resume position and the
             // in-app HUD/progress tick are not, since OwnTV can't observe the external app.
@@ -1327,14 +1353,14 @@ class SeriesViewModel(
         .map { list -> list.filter { it.mediaType == MediaType.EPISODE }.associateBy { it.itemId } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    fun downloadEpisode(episode: EpisodeEntity) {
+    fun downloadEpisode(episode: EpisodeEntity, onAllowed: () -> Unit = {}) {
         val show = _openedSeries.value
         val showDir = StorageAccess.sanitize(show?.name ?: "Series")
         val ext = episode.containerExt ?: StorageAccess.extOf(episode.streamUrl)
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
             val actualShow = show ?: seriesDao.getSeriesById(episode.seriesId)
-            if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, actualShow?.categoryId, profileDao, categoryDao) || customize.sealsCategory(pid, actualShow?.categoryId)) return@launch
+            if (!gate.run(actualShow?.categoryId) { onAllowed() }) return@launch
             downloadManager.enqueue(
                 profileId = pid,
                 mediaType = MediaType.EPISODE,
@@ -1379,7 +1405,7 @@ class SeriesViewModel(
         val showDir = StorageAccess.sanitize(series.name)
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
-            if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, series.categoryId, profileDao, categoryDao) || customize.sealsCategory(pid, series.categoryId)) return@launch
+            if (!gate.run(series.categoryId) {}) return@launch
             seriesDao.episodesBySeries(series.id).first().filter { season == null || it.seasonNumber == season }.forEach { ep ->
                 val ext = ep.containerExt ?: StorageAccess.extOf(ep.streamUrl)
                 downloadManager.enqueue(

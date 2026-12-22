@@ -56,6 +56,7 @@
     <string name="content_category_restore_nothing">Kategori zaten oynatma listesi varsayılanında</string>
     <string name="content_category_lock">PIN ile kilitle</string>
     <string name="content_category_locked_placeholder">Bu kategori kilitli</string>
+    <string name="content_not_for_profile">Bu profilde kullanılamıyor</string>
     <plurals name="content_category_pin_wait">
         <item quantity="one">Çok fazla yanlış PIN. <xliff:g id="count">%1$d</xliff:g> saniye sonra tekrar deneyin</item>
         <item quantity="other">Çok fazla yanlış PIN. <xliff:g id="count">%1$d</xliff:g> saniye sonra tekrar deneyin</item>

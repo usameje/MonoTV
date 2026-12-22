@@ -1,11 +1,7 @@
 package tv.own.owntv.features.home
 
 import androidx.compose.runtime.Immutable
-import tv.own.owntv.core.content.AdultCategoryClassifier
-import tv.own.owntv.core.customize.CustomizationStore
-import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.MovieDao
-import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.SeriesDao
 import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.MovieEntity
@@ -14,6 +10,7 @@ import tv.own.owntv.core.launcher.LauncherContinuationItem
 import tv.own.owntv.core.launcher.LauncherContinuationKind
 import tv.own.owntv.core.launcher.LauncherDeepLink
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.core.categorylock.PlaybackGate
 
 /**
  * What one Continue watching card stands for, on For you and on the Movies and Series hubs: what OK plays, from
@@ -89,18 +86,12 @@ internal suspend fun continueOutcome(card: ContinueCard, lookup: ContinueLookup)
 internal class DaoContinueLookup(
     private val movieDao: MovieDao,
     private val seriesDao: SeriesDao,
-    private val categoryDao: CategoryDao,
-    private val profileDao: ProfileDao,
-    private val customize: CustomizationStore,
-    private val settings: SettingsRepository,
+    private val gate: PlaybackGate,
 ) : ContinueLookup {
     override suspend fun movie(id: Long) = movieDao.getById(id)
     override suspend fun episode(id: Long) = seriesDao.getEpisodeById(id)
     override suspend fun show(id: Long) = seriesDao.getSeriesById(id)
-    override suspend fun allowed(categoryId: Long?): Boolean {
-        val profile = settings.activeProfileIdNow()
-        return AdultCategoryClassifier.allows(profile, categoryId, profileDao, categoryDao) && !customize.sealsCategory(profile, categoryId)
-    }
+    override suspend fun allowed(categoryId: Long?): Boolean = gate.allows(categoryId)
 }
 
 /** The card a restore of focus lands on: the one left, or the row's first when that one is no longer there. */

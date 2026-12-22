@@ -38,6 +38,7 @@ import tv.own.owntv.core.theme.FontCustomization
 import tv.own.owntv.core.theme.UiFontScale
 import tv.own.owntv.core.theme.UiZoom
 import tv.own.owntv.core.categorylock.CategoryRelock
+import tv.own.owntv.core.categorylock.onProfileSwitch
 import tv.own.owntv.core.categorylock.SealedPlaybackGuard
 import tv.own.owntv.ui.shared.theme.MonoThemeId
 
@@ -64,6 +65,7 @@ class ShellViewModel(
     private val importFinalizer: tv.own.owntv.core.sync.ImportFinalizer,
     private val categoryUnlocks: CategoryUnlockSession,
     private val customize: CustomizationStore,
+    private val sports: tv.own.owntv.features.sports.SportsPlayback,
 ) : ViewModel() {
 
     companion object {
@@ -85,6 +87,12 @@ class ShellViewModel(
     init {
         // One-time: move any existing playlist EPG into the new standalone EPG sources (v2.2.0).
         viewModelScope.launch { runCatching { epgMigration.run() } }
+        // What plays was started by the previous profile. The profile picker stops it too, but a profile can
+        // also change without it (the active one deleted, a restore).
+        viewModelScope.onProfileSwitch(settings.activeProfileId) {
+            leavePlayback?.invoke()
+            sports.forgetProfile()
+        }
         // The one-shot settings migrations run from core at process start (PlaybackStartup).
         viewModelScope.launch {
             settings.activeProfileId

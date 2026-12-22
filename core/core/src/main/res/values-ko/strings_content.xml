@@ -50,6 +50,7 @@
     <string name="content_category_restore_nothing">이 카테고리는 이미 플레이리스트 기본값입니다</string>
     <string name="content_category_lock">PIN으로 잠금</string>
     <string name="content_category_locked_placeholder">이 카테고리는 잠겨 있습니다</string>
+    <string name="content_not_for_profile">이 프로필에서는 사용할 수 없습니다</string>
     <plurals name="content_category_pin_wait">
         <item quantity="other">잘못된 PIN 입력이 너무 많습니다. <xliff:g id="count">%1$d</xliff:g>초 후에 다시 시도하세요</item>
     </plurals>

@@ -45,4 +45,15 @@ class ChannelRecallTest {
         recall.onWatched(channel(2))
         assertEquals(1L, recall.previous.value?.id)
     }
+
+    @Test
+    fun `a cleared recall leads nowhere and starts afresh`() {
+        val recall = ChannelRecall()
+        recall.onWatched(channel(1))
+        recall.onWatched(channel(2))
+        recall.clear()
+        assertNull(recall.previous.value)
+        recall.onWatched(channel(3))
+        assertNull(recall.previous.value)
+    }
 }

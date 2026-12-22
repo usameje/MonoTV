@@ -86,8 +86,7 @@ internal fun MonoMovieDetailsScreen(
     BackHandler(enabled = page.overlay == DetailsOverlay.NONE) { if (page.collapsed) page.toHero() else onClose() }
     Box(modifier.fillMaxSize().onLayerFocus(onChildFocused).trackFocusedBounds(focused)) {
         MovieDetailsLayers(movie, vm, ui, page, toast, goFullscreen) { related ->
-            relatedOpened[movie.id] = related.movie.id
-            vm.openMovie(related.movie, push = true)
+            vm.openMovie(related.movie, push = true) { relatedOpened[movie.id] = related.movie.id }
         }
         MonoToast(toast, avoid = focused)
     }
@@ -97,8 +96,7 @@ internal fun MonoMovieDetailsScreen(
         onStartOver = {
             page.returnFocus = null
             page.overlay = DetailsOverlay.NONE
-            vm.play(movie, 0L)
-            goFullscreen()
+            vm.play(movie, 0L, goFullscreen)
         },
         onSubtitlesChanged = { remaining -> removedSubs = removedSubs + (ui.subtitles - remaining.toSet()).map { it.cacheId } },
     )
@@ -169,7 +167,7 @@ private fun movieHeroActions(
 ): DetailsHeroActions {
     val alreadyDownloaded = stringResource(R.string.content_already_downloaded)
     return DetailsHeroActions(
-        onPlay = { vm.play(movie, if (ui.resumable) ui.positionMs else 0L); goFullscreen() },
+        onPlay = { vm.play(movie, if (ui.resumable) ui.positionMs else 0L, goFullscreen) },
         onToggleFavorite = { vm.toggleFavorite(movie) },
         onTrailer = { page.open(DetailsOverlay.TRAILER, page.focus.trailer) },
         onDownload = { if (ui.alreadyDownloaded) toast.show(alreadyDownloaded) else vm.download(movie) },

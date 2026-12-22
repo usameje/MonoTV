@@ -36,6 +36,10 @@ interface RecordingDao {
     @Query("SELECT * FROM recordings WHERE profileId = :profileId ORDER BY startMs DESC")
     fun observeForProfile(profileId: Long): Flow<List<RecordingEntity>>
 
+    /** Every profile's rows that have a file, to tell which category a file on the drive belongs to. */
+    @Query("SELECT * FROM recordings WHERE filePath IS NOT NULL")
+    suspend fun withFile(): List<RecordingEntity>
+
     /** What the pill and the REC indicator watch. */
     @Query("SELECT * FROM recordings WHERE status = 'RECORDING' ORDER BY startMs ASC")
     fun observeRunning(): Flow<List<RecordingEntity>>

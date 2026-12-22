@@ -284,6 +284,8 @@ internal fun ShellContent(
     val context = androidx.compose.ui.platform.LocalContext.current
     val player = koinInject<OwnTVPlayer>()
     val remoteFiles = koinInject<tv.own.owntv.core.files.RemoteFiles>()
+    val gate = koinInject<tv.own.owntv.core.categorylock.PlaybackGate>()
+    val fileCategories = koinInject<tv.own.owntv.core.categorylock.FileCategories>()
     var playerMode by shellVm.playerMode
     // Which section armed the current fullscreen stream — picks whose channel list CH+/CH- step through.
     var zapSource by shellVm.zapSource
@@ -298,20 +300,22 @@ internal fun ShellContent(
     // starts a channel or an archive programme: through LiveViewModel, the one live path.
     val liveView by liveVm.liveView.collectAsStateWithLifecycle()
     val guidePlayChannel: (ChannelEntity, List<ChannelEntity>, tv.own.owntv.core.live.LiveKey) -> Unit = { ch, channels, key ->
-        restoreFocus = false
-        liveVm.watchFromGuide(ch, channels, key)
-        zapSource = MainSection.LIVE_TV
-        homeVm.stopPreview()
-        // Live TV set to play externally → the channel went to another app;
-        // don't mount the fullscreen player over it.
-        if (playerMode != PlayerMode.MINI && !liveVm.externalPlayerOn.value) playerMode = PlayerMode.FULLSCREEN
+        liveVm.watchFromGuide(ch, channels, key) {
+            restoreFocus = false
+            zapSource = MainSection.LIVE_TV
+            homeVm.stopPreview()
+            // Live TV set to play externally → the channel went to another app;
+            // don't mount the fullscreen player over it.
+            if (playerMode != PlayerMode.MINI && !liveVm.externalPlayerOn.value) playerMode = PlayerMode.FULLSCREEN
+        }
     }
     val guidePlayCatchup: (ChannelEntity, tv.own.owntv.core.database.entity.EpgProgrammeEntity) -> Unit = { ch, prog ->
-        restoreFocus = false
-        liveVm.playCatchupProgramme(ch, prog)
-        zapSource = MainSection.LIVE_TV
-        homeVm.stopPreview()
-        if (playerMode != PlayerMode.MINI) playerMode = PlayerMode.FULLSCREEN
+        liveVm.playCatchupProgramme(ch, prog) {
+            restoreFocus = false
+            zapSource = MainSection.LIVE_TV
+            homeVm.stopPreview()
+            if (playerMode != PlayerMode.MINI) playerMode = PlayerMode.FULLSCREEN
+        }
     }
 
         when {
@@ -530,13 +534,20 @@ internal fun ShellContent(
                 },
                 onAddPlaylist = { openSourceAdd = true; onSelectSection(MainSection.SETTINGS) },
                 onPlay = { listing, entries, file, position, profile ->
-                    filesLastPlayed = file.location
-                    openFullscreen(MainSection.FILES)
-                    liveVm.stopPreview()
-                    player.playLocalFiles(context, listing, entries, file, position, profile)
-                    if (file.kind == tv.own.owntv.core.files.LocalFileKind.AUDIO) {
-                        player.enterAudioOnly()
-                        playerMode = PlayerMode.AUDIO_HUD
+                    scope.launch {
+                        // A download or a recording keeps its category here too, as does one queued after this file.
+                        val categories = fileCategories.ofPaths(entries.map { it.location } + file.location)
+                        gate.run(categories[file.location] ?: tv.own.owntv.core.customize.ItemCategory.Found(null)) {
+                            val queue = entries.filter { e -> categories[e.location]?.let { gate.allows(it) } != false }
+                            filesLastPlayed = file.location
+                            openFullscreen(MainSection.FILES)
+                            liveVm.stopPreview()
+                            player.playLocalFiles(context, listing, queue, file, position, profile)
+                            if (file.kind == tv.own.owntv.core.files.LocalFileKind.AUDIO) {
+                                player.enterAudioOnly()
+                                playerMode = PlayerMode.AUDIO_HUD
+                            }
+                        }
                     }
                 },
             )

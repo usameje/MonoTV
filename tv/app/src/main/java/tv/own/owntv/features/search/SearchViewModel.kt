@@ -39,6 +39,7 @@ import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.repository.ActiveProfileSources
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.core.categorylock.onProfileSwitch
 
 private const val SEARCH_DEBOUNCE_MS = 300L
 private const val MIN_QUERY_LENGTH = 2
@@ -188,6 +189,12 @@ class SearchViewModel(
     val resolvedVodMeta: StateFlow<Map<String, MetadataCacheEntity>> = _resolvedVodMeta.asStateFlow()
 
     init {
+        viewModelScope.onProfileSwitch(settings.activeProfileId) {
+            setQuery("")
+            setIntent(null)
+            _kinds.value = emptySet()
+            lastFocusKey = null
+        }
         viewModelScope.launch {
             _focusedVod.collectLatest { item ->
                 val key = vodFocusKey(item) ?: return@collectLatest

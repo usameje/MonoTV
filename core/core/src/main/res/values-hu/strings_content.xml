@@ -56,6 +56,7 @@
     <string name="content_category_restore_nothing">A kategória már a lista alapértelmezésén áll</string>
     <string name="content_category_lock">Zárolás PIN-kóddal</string>
     <string name="content_category_locked_placeholder">Ez a kategória zárolva van</string>
+    <string name="content_not_for_profile">Ezen a profilon nem érhető el</string>
     <plurals name="content_category_pin_wait">
         <item quantity="one">Túl sok hibás PIN-kód. Próbáld újra <xliff:g id="count">%1$d</xliff:g> másodperc múlva</item>
         <item quantity="other">Túl sok hibás PIN-kód. Próbáld újra <xliff:g id="count">%1$d</xliff:g> másodperc múlva</item>

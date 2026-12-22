@@ -147,7 +147,7 @@ private fun episodePanelActions(
     val refetching = stringResource(R.string.content_refetching_tmdb)
     val close = { page.overlay = DetailsOverlay.NONE }
     return EpisodePanelActions(
-        onPlayFromStart = { page.returnFocus = null; close(); vm.playEpisode(episode, 0L); openPlayer(episode) },
+        onPlayFromStart = { page.returnFocus = null; close(); vm.playEpisode(episode, 0L) { openPlayer(episode) } },
         onToggleWatched = {
             close()
             if (episode.id in episodes.completed) vm.markEpisodeUnwatched(episode) else vm.markEpisodeWatched(episode)

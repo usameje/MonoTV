@@ -216,7 +216,7 @@ private fun rememberEpisodeMenuActions(
     val refetchingMsg = stringResource(R.string.content_refetching_tmdb)
     return buildList {
         add(MenuAction(DetailsMenuKeys.PLAY_START, stringResource(R.string.content_play_from_start), OwnTVIcon.PLAY, group = VodGroupWatch) {
-            onDismiss(); vm.playEpisode(ep, 0); onPlayFullscreen(ep)
+            onDismiss(); vm.playEpisode(ep, 0) { onPlayFullscreen(ep) }
         })
         if (!isJellyfinCatalogItem(ep.streamUrl)) {
             add(MenuAction(DetailsMenuKeys.PLAY_EXTERNAL, stringResource(R.string.content_play_external_short), OwnTVIcon.EXTERNAL, group = VodGroupWatch) {

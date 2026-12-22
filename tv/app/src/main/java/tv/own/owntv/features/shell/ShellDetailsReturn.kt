@@ -40,30 +40,22 @@ internal fun shouldFocusSearchOnDetailsClose(selectedSection: MainSection): Bool
 
 /** Opens [movie] above the active section without switching `selectedSection` or `_libraryPage`. */
 internal fun ShellContentState.openDetachedMovie(movie: MovieEntity) {
-    host.restoreFocus = false
-    seriesVm.closeAllSeries()
-    movieVm.openMovie(movie)
+    movieVm.openMovie(movie) { host.restoreFocus = false; seriesVm.closeAllSeries() }
 }
 
 /** Opens [series] above the active section without switching `selectedSection` or `_libraryPage`. */
 internal fun ShellContentState.openDetachedSeries(series: SeriesEntity) {
-    host.restoreFocus = false
-    movieVm.closeAllMovies()
-    seriesVm.openSeries(series)
+    seriesVm.openSeries(series) { host.restoreFocus = false; movieVm.closeAllMovies() }
 }
 
 /** Resolves and opens movie [id] above the active section without switching tabs. */
 internal fun ShellContentState.openDetachedMovieById(id: Long) {
-    host.restoreFocus = false
-    seriesVm.closeAllSeries()
-    movieVm.openMovieById(id)
+    movieVm.openMovieById(id) { host.restoreFocus = false; seriesVm.closeAllSeries() }
 }
 
 /** Resolves and opens series [id] above the active section without switching tabs. */
 internal fun ShellContentState.openDetachedSeriesById(id: Long) {
-    host.restoreFocus = false
-    movieVm.closeAllMovies()
-    seriesVm.openSeriesById(id)
+    seriesVm.openSeriesById(id) { host.restoreFocus = false; movieVm.closeAllMovies() }
 }
 
 /** Pops stacked movie details first, or prepares focus restore on the origin screen and closes. */

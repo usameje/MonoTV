@@ -57,6 +57,7 @@ import tv.own.owntv.core.network.ConnectivityObserver
 import tv.own.owntv.core.repository.activeSourceIds
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.settings.GuideWidthShares
+import tv.own.owntv.core.categorylock.onProfileSwitch
 
 sealed interface EpgMessage {
     data object CreateProfile : EpgMessage
@@ -120,6 +121,7 @@ class EpgViewModel(
     private val historyDao: tv.own.owntv.core.database.dao.HistoryDao,
     private val reminderManager: tv.own.owntv.core.reminder.ReminderManager,
     private val archiveGuide: tv.own.owntv.core.epg.ArchiveGuideFiller,
+    private val gate: tv.own.owntv.core.categorylock.PlaybackGate,
 ) : ViewModel() {
 
     /** The categories' search text, held here so it survives the player (see LiveViewModel). */
@@ -166,6 +168,7 @@ class EpgViewModel(
     fun record(channel: ChannelEntity, programme: EpgProgrammeEntity, onScheduled: (startMs: Long) -> Unit = {}) {
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
+            if (!gate.run(channel.categoryId) {}) return@launch
             val source = sourceDao.getById(channel.sourceId) ?: return@launch
             val now = System.currentTimeMillis()
             if (programme.stopMs <= now) {
@@ -228,7 +231,7 @@ class EpgViewModel(
     fun recordSeries(channel: ChannelEntity, programme: EpgProgrammeEntity) {
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
-            recordings.addSeriesRule(pid, channel, programme.title)
+            gate.run(channel.categoryId) { recordings.addSeriesRule(pid, channel, programme.title) }
         }
     }
 
@@ -495,6 +498,15 @@ class EpgViewModel(
         runCatching { epgDao.programmeById(programmeId) }.getOrNull()
 
     init {
+        viewModelScope.onProfileSwitch(settings.activeProfileId) {
+            _query.value = ""
+            _categoryQuery.value = ""
+            _categoryFilter.value = null
+            _review.value = emptyList()
+            _matchSummary.value = null
+            lastTunedChannelId = null
+            focusPlayingOnLoad = false
+        }
         // Re-filter the grid as the user types (DB-level, so it searches ALL guide channels, not
         // just the visible rows). drop(1): the screen triggers the initial load itself.
         _query
@@ -640,8 +652,7 @@ class EpgViewModel(
     /** Hand an archive programme to an external app (VLC, MX Player) instead of the in-app player. */
     fun playCatchupExternal(channel: ChannelEntity, programme: EpgProgrammeEntity) {
         viewModelScope.launch {
-            val profileId = settings.activeProfileId.first()
-            if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(profileId, channel.categoryId, profileDao, categoryDao) || customize.sealsCategory(profileId, channel.categoryId)) return@launch
+            if (!gate.run(channel.categoryId) {}) return@launch
             val url = withContext(kotlinx.coroutines.Dispatchers.IO) { catchupUrlFor(channel, programme) }
             if (url == null) {
                 _matchSummary.value = EpgMatchSummary.CatchupUnavailable

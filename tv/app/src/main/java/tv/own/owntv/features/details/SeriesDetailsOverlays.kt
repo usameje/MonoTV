@@ -242,8 +242,8 @@ private fun SeriesEpisodeExtraDialogs(
     state.resumePrompt?.let { (ep, pos) ->
         ResumeDialog(
             positionMs = pos,
-            onResume = { onStateChange(state.copy(resumePrompt = null)); vm.playEpisode(ep, pos); onPlayFullscreen(ep) },
-            onStartOver = { onStateChange(state.copy(resumePrompt = null)); vm.playEpisode(ep, 0); onPlayFullscreen(ep) },
+            onResume = { onStateChange(state.copy(resumePrompt = null)); vm.playEpisode(ep, pos) { onPlayFullscreen(ep) } },
+            onStartOver = { onStateChange(state.copy(resumePrompt = null)); vm.playEpisode(ep, 0) { onPlayFullscreen(ep) } },
             onDismiss = { onStateChange(state.copy(resumePrompt = null)) },
         )
     }

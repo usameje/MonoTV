@@ -143,8 +143,7 @@ internal fun ShellRemoteKeys(
             MainSection.MOVIES -> (if (full) playingMovie else movieVm.selectedMovie.value)?.let { m ->
                 scope.launch {
                     if (!resumeSettings.activeDownloadsAllowed.first()) return@launch
-                    movieVm.download(m)
-                    state.showToast(shortcutRes.getString(R.string.sync_status_download, m.name))
+                    movieVm.download(m) { state.showToast(shortcutRes.getString(R.string.sync_status_download, m.name)) }
                 }
             }
             // In the player, the episode on screen; in the list, the show — which asks first, saying how
@@ -153,8 +152,9 @@ internal fun ShellRemoteKeys(
                 if (!resumeSettings.activeDownloadsAllowed.first()) return@launch
                 if (full) {
                     seriesVm.playingEpisode()?.let { ep ->
-                        seriesVm.downloadEpisode(ep)
-                        state.showToast(shortcutRes.getString(R.string.sync_status_download, ep.name.ifBlank { playingSeries?.name.orEmpty() }))
+                        seriesVm.downloadEpisode(ep) {
+                            state.showToast(shortcutRes.getString(R.string.sync_status_download, ep.name.ifBlank { playingSeries?.name.orEmpty() }))
+                        }
                     }
                 } else {
                     seriesVm.selectedSeries.value?.let { seriesVm.askBulkDownload(it, null) }

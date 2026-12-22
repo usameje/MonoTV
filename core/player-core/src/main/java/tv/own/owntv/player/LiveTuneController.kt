@@ -138,6 +138,9 @@ class LiveTuneController(
      *  the receiver plays it. Without this, casting would leave "previous channel" pointing at the past. */
     fun noteWatched(channel: ChannelEntity) = recall.onWatched(channel)
 
+    /** Another profile is active: "previous channel" must not lead back to what the last one watched. */
+    fun forgetPrevious() = recall.clear()
+
     /** The channel this controller is tuning or playing full-screen; null when it is not driving one. */
     private var current: ChannelEntity? = null
 

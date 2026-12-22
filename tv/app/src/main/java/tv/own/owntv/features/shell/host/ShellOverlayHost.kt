@@ -218,6 +218,7 @@ internal fun ShellOverlayHost(
                 liveVm.catchupUnavailable.collect { state.showToast(catchupUnavailable) }
             }
             InAppToast(state.toast)
+            GateRefusalToast()
 
             // Interrupted restore: the marker outlives the process, so if it's still set at launch
             // the last restore didn't complete. Acknowledging clears it.

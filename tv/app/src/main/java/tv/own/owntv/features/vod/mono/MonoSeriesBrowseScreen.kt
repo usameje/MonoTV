@@ -90,7 +90,7 @@ private class SeriesBrowseModel(
 
     override fun select(key: LiveKey) = vm.select(key)
     override fun focused(item: SeriesEntity) = vm.onSeriesFocused(item)
-    override fun open(item: SeriesEntity) = vm.openSeries(item)
+    override fun open(item: SeriesEntity) { vm.openSeries(item) }
     override fun setSort(mode: SortMode) = vm.setSort(mode)
     override fun showSort(temporary: SortMode?) = vm.showSort(temporary)
     override fun setSessionRatingFilter(option: RatingFilterOption?) = vm.setSessionRatingFilter(option)

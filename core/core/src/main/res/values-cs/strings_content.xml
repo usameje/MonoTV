@@ -68,6 +68,7 @@
     <string name="content_category_restore_nothing">Kategorie už má výchozí stav playlistu</string>
     <string name="content_category_lock">Zamknout PINem</string>
     <string name="content_category_locked_placeholder">Tato kategorie je uzamčena</string>
+    <string name="content_not_for_profile">V tomto profilu není k dispozici</string>
     <plurals name="content_category_pin_wait">
         <item quantity="one">Příliš mnoho chybných PINů. Zkuste to znovu za <xliff:g id="count">%1$d</xliff:g> sekundu</item>
         <item quantity="few">Příliš mnoho chybných PINů. Zkuste to znovu za <xliff:g id="count">%1$d</xliff:g> sekundy</item>

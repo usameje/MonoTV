@@ -138,8 +138,8 @@ internal fun MovieDetailsScreen(
     MovieDetailsBody(
         movie = movie, state = state, listState = listState, handles = handles, toast = toast,
         onChildFocused = onChildFocused,
-        onPlay = { vm.play(movie, if (state.resumable) state.posMs else 0L); goFullscreen() },
-        onStartOver = { vm.play(movie, 0L); goFullscreen() },
+        onPlay = { vm.play(movie, if (state.resumable) state.posMs else 0L, goFullscreen) },
+        onStartOver = { vm.play(movie, 0L, goFullscreen) },
         onToggleFavorite = { vm.toggleFavorite(movie) },
         onTrailer = { key -> overlayState = overlayState.copy(trailerVideoKey = key, trailerFromMenu = false) },
         onDownload = { if (state.alreadyDownloaded) toast.show(alreadyDownloadedMsg) else vm.download(movie) },

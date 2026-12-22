@@ -237,6 +237,7 @@
     <string name="content_category_restore_nothing">Kategoria erreprodukzio-zerrendaren lehenespenean dago dagoeneko</string>
     <string name="content_category_lock">Blokeatu PINarekin</string>
     <string name="content_category_locked_placeholder">Kategoria hau blokeatuta dago</string>
+    <string name="content_not_for_profile">Ez dago erabilgarri profil honetan</string>
     <plurals name="content_category_pin_wait">
         <item quantity="one">PIN oker gehiegi. Saiatu berriro <xliff:g id="count">%1$d</xliff:g> segundo barru</item>
         <item quantity="other">PIN oker gehiegi. Saiatu berriro <xliff:g id="count">%1$d</xliff:g> segundo barru</item>

@@ -74,6 +74,7 @@
     <string name="content_category_restore_nothing">Категорія вже відповідає стандарту плейлиста</string>
     <string name="content_category_lock">Заблокувати PIN-кодом</string>
     <string name="content_category_locked_placeholder">Цю категорію заблоковано</string>
+    <string name="content_not_for_profile">Недоступно в цьому профілі</string>
     <plurals name="content_category_pin_wait">
         <item quantity="one">Забагато неправильних PIN-кодів. Спробуйте ще раз через <xliff:g id="count">%1$d</xliff:g> секунду</item>
         <item quantity="few">Забагато неправильних PIN-кодів. Спробуйте ще раз через <xliff:g id="count">%1$d</xliff:g> секунди</item>

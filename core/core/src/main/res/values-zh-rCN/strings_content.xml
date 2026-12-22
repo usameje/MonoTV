@@ -50,6 +50,7 @@
     <string name="content_category_restore_nothing">此分类已是播放列表默认设置</string>
     <string name="content_category_lock">用 PIN 锁定</string>
     <string name="content_category_locked_placeholder">此分类已锁定</string>
+    <string name="content_not_for_profile">此个人资料无法使用</string>
     <plurals name="content_category_pin_wait">
         <item quantity="other">PIN 错误次数过多。请在 <xliff:g id="count">%1$d</xliff:g> 秒后重试</item>
     </plurals>

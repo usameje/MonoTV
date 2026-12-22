@@ -869,8 +869,9 @@ fun LiveScreen(
                                         when (okAction(previewOnOk, effectivePreview && previewShown, paneChannel?.id, channel.id)) {
                                             OkAction.PREVIEW -> vm.playPreview(channel)
                                             OkAction.WATCH -> {
-                                                vm.watchFullscreen(channel, channels.itemSnapshotList.items.filterNotNull())
-                                                if (!externalPlayerOn) onFullscreen()
+                                                vm.watchFullscreen(channel, channels.itemSnapshotList.items.filterNotNull()) {
+                                                    if (!externalPlayerOn) onFullscreen()
+                                                }
                                             }
                                         }
                                     },
@@ -953,8 +954,8 @@ fun LiveScreen(
             showNumber = showChannelNumbers,
             focusStartMs = null,
             startDay = programmeDay,
-            onWatch = { vm.watchFullscreen(ch, emptyList()); if (!externalPlayerOn) onFullscreen() },
-            onPlayFromStart = { p -> vm.playCatchupProgramme(ch, p); if (!externalPlayerOn) onFullscreen() },
+            onWatch = { vm.watchFullscreen(ch, emptyList()) { if (!externalPlayerOn) onFullscreen() } },
+            onPlayFromStart = { p -> vm.playCatchupProgramme(ch, p) { if (!externalPlayerOn) onFullscreen() } },
             onDismiss = { programmeDetails = null; scope.launch { restoreToContextRow() } },
         )
     }
@@ -967,8 +968,7 @@ fun LiveScreen(
             jumpWindowSec = remember(ch.id) { vm.catchupWindowOf(ch) },
             onJump = { offset ->
                 catchupChannel = null
-                vm.playCatchupAt(ch, offset)
-                if (!externalPlayerOn) onFullscreen()
+                vm.playCatchupAt(ch, offset) { if (!externalPlayerOn) onFullscreen() }
             },
             onDismiss = { catchupChannel = null },
         )
@@ -984,8 +984,8 @@ fun LiveScreen(
             canCatchup = true, // only reachable from the catch-up picker, which already gated on this
             isFavorite = favoriteIds.contains(ch.id),
             onToggleFavorite = { vm.toggleFavorite(ch) },
-            onWatch = { catchupDetail = null; vm.watchFullscreen(ch, emptyList()); if (!externalPlayerOn) onFullscreen() },
-            onPlayCatchup = { catchupDetail = null; vm.playCatchupProgramme(ch, prog); onFullscreen() },
+            onWatch = { catchupDetail = null; vm.watchFullscreen(ch, emptyList()) { if (!externalPlayerOn) onFullscreen() } },
+            onPlayCatchup = { catchupDetail = null; vm.playCatchupProgramme(ch, prog, onFullscreen) },
             // External: the archive went to another app, so don't mount the fullscreen player over it.
             onPlayCatchupExternal = { catchupDetail = null; vm.playCatchupExternal(ch, prog) },
             catchupPlayer = catchupPlayer,
@@ -1059,14 +1059,9 @@ fun LiveScreen(
             // grid opens when the user plays a channel, which is the gesture that says "now".
             onAddToMultiview = if (multiviewEnabled) {
                 {
-                    vm.addToMultiview(ch, multiviewTiles)
-                    multiviewToast.show(
-                        multiviewRes.getString(
-                            R.string.multiview_added,
-                            vm.multiviewSelection.value.size,
-                            multiviewTiles,
-                        ),
-                    )
+                    vm.addToMultiview(ch, multiviewTiles) { kept ->
+                        multiviewToast.show(multiviewRes.getString(R.string.multiview_added, kept, multiviewTiles))
+                    }
                     contextChannel = null
                 }
             } else {

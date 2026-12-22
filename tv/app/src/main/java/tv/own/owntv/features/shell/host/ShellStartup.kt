@@ -55,11 +55,12 @@ internal fun ShellStartupEffects(
             tv.own.owntv.core.settings.StartupMode.LAST_CHANNEL -> {
                 val ch = liveVm.lastWatchedLiveChannel()
                 if (ch != null && playerMode == PlayerMode.NONE) {
-                    zapSource = MainSection.LIVE_TV
                     // There is no caller-owned browse rail here. Let LiveViewModel build the channel's
                     // provider context instead of permanently arming a one-item list that disables CH+/CH-.
-                    liveVm.watchFullscreen(ch, emptyList())
-                    playerMode = PlayerMode.FULLSCREEN
+                    liveVm.watchFullscreen(ch, emptyList()) {
+                        zapSource = MainSection.LIVE_TV
+                        playerMode = PlayerMode.FULLSCREEN
+                    }.join()
                 }
             }
             // The TV Guide or Live TV on the last channel's category, the channel focused and in the preview,
@@ -127,9 +128,10 @@ internal fun ShellStartupEffects(
                 }
                 val channel = (launch as? LauncherLaunch.Live)?.channel
                 if (channel != null && liveVm.isVisibleToActiveProfile(channel) && playerMode == PlayerMode.NONE) {
-                    zapSource = MainSection.LIVE_TV
-                    liveVm.watchFullscreen(channel, emptyList())
-                    playerMode = PlayerMode.FULLSCREEN
+                    liveVm.watchFullscreen(channel, emptyList()) {
+                        zapSource = MainSection.LIVE_TV
+                        playerMode = PlayerMode.FULLSCREEN
+                    }.join()
                 } else {
                     onSelectSection(MainSection.HOME)
                     state.showToast(startupChannelUnavailable)
@@ -155,22 +157,21 @@ internal fun ShellStartupEffects(
             else -> when (val launch = launcherIntegrationRepository.resolveLaunch(pid, deepLink)) {
                 is LauncherLaunch.Movie -> {
                     onSelectSection(MainSection.MOVIES)
-                    movieVm.play(launch.movie, launch.startPositionMs)
-                    state.playback.openFullscreen(MainSection.MOVIES)
+                    movieVm.play(launch.movie, launch.startPositionMs) { state.playback.openFullscreen(MainSection.MOVIES) }
                     onDeepLinkConsumed()
                 }
                 is LauncherLaunch.Episode -> {
                     onSelectSection(MainSection.SERIES)
-                    seriesVm.playEpisodeQueue(launch.show, launch.queue, launch.episode, launch.startPositionMs)
-                    state.playback.openFullscreen(MainSection.SERIES)
+                    seriesVm.playEpisodeQueue(launch.show, launch.queue, launch.episode, launch.startPositionMs) {
+                        state.playback.openFullscreen(MainSection.SERIES)
+                    }
                     onDeepLinkConsumed()
                 }
                 is LauncherLaunch.Live -> {
                     onSelectSection(MainSection.LIVE_TV)
                     // A launcher tile has no browse rail, so arm the channel's provider context before
                     // opening the player. A bare ensurePlaying() leaves CH+/CH- with no list to step through.
-                    liveVm.watchFullscreen(launch.channel, emptyList())
-                    state.playback.openFullscreen(MainSection.LIVE_TV)
+                    liveVm.watchFullscreen(launch.channel, emptyList()) { state.playback.openFullscreen(MainSection.LIVE_TV) }
                     onDeepLinkConsumed()
                 }
                 is LauncherLaunch.Series -> {

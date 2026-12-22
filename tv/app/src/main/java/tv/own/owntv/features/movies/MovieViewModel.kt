@@ -43,7 +43,10 @@ import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.CustomizeKeys
 import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.content.movieCountFlow
+import tv.own.owntv.core.categorylock.GatedPicks
+import tv.own.owntv.core.categorylock.PlaybackGate
 import tv.own.owntv.core.categorylock.clearWhenSealed
+import tv.own.owntv.core.categorylock.onProfileSwitch
 import tv.own.owntv.core.categorylock.lockAwareCountsByContexts
 import tv.own.owntv.core.categorylock.visibleOnceRead
 import tv.own.owntv.core.customize.seals
@@ -126,6 +129,7 @@ class MovieViewModel(
     private val jellyfinProgress: tv.own.owntv.core.jellyfin.JellyfinProgress,
     /** Background work a Details page starts when it opens (old trailer keys, the film's real size). */
     private val detailsEnricher: tv.own.owntv.core.home.mono.MonoDetailsEnricher,
+    private val gate: PlaybackGate,
 ) : ViewModel() {
 
     /** The categories' search text, held here so it survives the player (see LiveViewModel). */
@@ -484,6 +488,13 @@ class MovieViewModel(
         listOf(_selectedMovie, _openedMovie).forEach {
             viewModelScope.clearWhenSealed(it, sealedCategoryIds) { m -> m.categoryId }
         }
+        viewModelScope.onProfileSwitch(settings.activeProfileId) {
+            opening.cancel()
+            closeAllMovies()
+            _selectedMovie.value = null
+            _search.value = ""
+            _reveal.value = null
+        }
         // Periodically persist resume position for the movie currently playing. This is the crash
         // backstop; the real saves happen on pause (below) and on leaving the player.
         viewModelScope.launch {
@@ -687,7 +698,11 @@ class MovieViewModel(
     fun setSearchQuery(query: String) { _search.value = query }
     fun onMovieFocused(movie: MovieEntity) { _selectedMovie.value = movie }
 
-    fun openMovie(movie: MovieEntity, push: Boolean = false) {
+    private val opening = GatedPicks(viewModelScope, gate)
+
+    /** Opens the Details page if the gate allows [movie]; [onAllowed] runs just before, for what the opener changes. */
+    fun openMovie(movie: MovieEntity, push: Boolean = false, onAllowed: () -> Unit = {}) = opening.pick(movie.categoryId) {
+        onAllowed()
         if (push) {
             _openedMovie.value?.let { current ->
                 if (movieStack.size >= 12) movieStack.removeFirst()
@@ -711,10 +726,10 @@ class MovieViewModel(
         viewModelScope.launch { detailsEnricher.fetchMovieSize(movie.sourceId, movie.remoteId) }
     }
 
-    fun openMovieById(movieId: Long) {
+    fun openMovieById(movieId: Long, onAllowed: () -> Unit = {}) {
         viewModelScope.launch {
             val movie = movieDao.getById(movieId) ?: return@launch
-            openMovie(movie, push = false)
+            openMovie(movie, push = false, onAllowed)
         }
     }
 
@@ -844,8 +859,8 @@ class MovieViewModel(
     /** Long-press "Play with external player" — always external, regardless of the global toggle. */
     fun playExternal(movie: MovieEntity) {
         viewModelScope.launch {
+            if (!gate.run(movie.categoryId) {}) return@launch
             val pid = currentProfileId()
-            if (pid != null && (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, movie.categoryId, profileDao, categoryDao) || customize.sealsCategory(pid, movie.categoryId))) return@launch
             Log.d(TAG, "playExternal movieId=${movie.id}")
             val url = resolvedUrlOrNull(movie) ?: return@launch
             val source = sourceDao.getById(movie.sourceId)
@@ -864,10 +879,17 @@ class MovieViewModel(
         }
     }
 
-    fun play(movie: MovieEntity, startPositionMs: Long = 0) {
+    /** [onAllowed] opens the player: it runs only when the gate allows [movie], before the stream is asked for. */
+    fun play(movie: MovieEntity, startPositionMs: Long = 0, onAllowed: () -> Unit = {}) {
+        viewModelScope.launch { playAllowed(movie, startPositionMs, onAllowed) }
+    }
+
+    private suspend fun playAllowed(movie: MovieEntity, startPositionMs: Long, onAllowed: () -> Unit): Boolean =
+        gate.run(movie.categoryId) { onAllowed(); start(movie, startPositionMs) }
+
+    private fun start(movie: MovieEntity, startPositionMs: Long) {
         viewModelScope.launch {
             val pid = currentProfileId()
-            if (pid != null && (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, movie.categoryId, profileDao, categoryDao) || customize.sealsCategory(pid, movie.categoryId))) return@launch
             // External player (global toggle): hand the stream URL to an external app and skip the
             // in-app engine entirely. History is still recorded (recently-watched); resume position
             // and the playing-movie HUD/progress tick are intentionally not — the external app owns
@@ -947,10 +969,9 @@ class MovieViewModel(
 
     suspend fun playByIdAsync(movieId: Long, startPositionMs: Long = 0, onInternal: () -> Unit = {}): Boolean {
         val movie = movieDao.getById(movieId) ?: return false
-        play(movie, startPositionMs)
-        if (!settings.externalPlayerMovies.first() || movie.drmConfig != null ||
-            tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(movie.streamUrl)) onInternal()
-        return true
+        val internal = !settings.externalPlayerMovies.first() || movie.drmConfig != null ||
+            tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(movie.streamUrl)
+        return playAllowed(movie, startPositionMs) { if (internal) onInternal() }
     }
 
     /** Download states for the currently visible movies, keyed by movie id. */
@@ -959,10 +980,10 @@ class MovieViewModel(
         .map { list -> list.filter { it.mediaType == MediaType.MOVIE }.associateBy { it.itemId } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    fun download(movie: MovieEntity) {
+    fun download(movie: MovieEntity, onAllowed: () -> Unit = {}) {
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
-            if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, movie.categoryId, profileDao, categoryDao) || customize.sealsCategory(pid, movie.categoryId)) return@launch
+            if (!gate.run(movie.categoryId) { onAllowed() }) return@launch
             downloadManager.enqueue(
                 profileId = pid,
                 mediaType = MediaType.MOVIE,

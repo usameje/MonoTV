@@ -523,7 +523,7 @@ private fun MonoLiveSecondaryDialogs(
             title = ProviderTags.parse(ch.name).name.ifBlank { ch.name },
             offsetsSec = liveVm.catchupJumpOptions(ch),
             windowSec = liveVm.catchupWindowOf(ch),
-            onPick = { offset -> liveVm.playCatchupAt(ch, offset); overlay.catchupJumpFor = null; onOpenFullscreen() },
+            onPick = { offset -> overlay.catchupJumpFor = null; liveVm.playCatchupAt(ch, offset, onOpenFullscreen) },
             onDismiss = { overlay.catchupJumpFor = null },
         )
     }
