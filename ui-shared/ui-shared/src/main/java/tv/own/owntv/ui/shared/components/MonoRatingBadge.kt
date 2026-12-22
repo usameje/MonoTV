@@ -64,7 +64,7 @@ fun ratingLineHeight(): Dp = with(LocalDensity.current) { MonoThemeTokens.typogr
 /**
  * The one rating badge, text only (no logos). As a chip it is a small translucent rounded box, no
  * border: a score gauge (full track, then an arc from 12 o'clock to score/10 in the score's colour),
- * the bold score and the source in the secondary text colour. On a card it is a dot in the score's
+ * the bold score and the source, as bold but smaller, in the secondary text colour. On a card it is a dot in the score's
  * colour and the bold score. Draws nothing without a valid rating.
  */
 @Composable
@@ -119,7 +119,7 @@ fun MonoRatingBadge(
         MonoText(
             text = label,
             modifier = Modifier.testTag("rating_source"),
-            style = meta.copy(fontSize = meta.fontSize * 0.85f),
+            style = bold.copy(fontSize = meta.fontSize * 0.85f),
             color = colors.onSurfaceMuted,
             maxLines = 1,
             textDirection = TextDirection.Content,
