@@ -27,11 +27,12 @@ object ChannelHeadings {
     private const val STRONG = "#=─━═▬"
 
     private const val MIN_FRAME = 3
+    private const val MIN_STRONG_FRAME = 4
     private const val MIN_STRONG_START = 5
     private const val MIN_LINE = 5
     private const val MAX_TITLE = 40
 
-    /** A shorter category has no headings: they would help little, and one lost channel would hurt. */
+    /** In a shorter category only a [stronglyFramed] entry is a heading: one lost channel would hurt more there. */
     const val MIN_CATEGORY_SIZE = 8
 
     /** The title when [name] has the shape of a divider, "" for a plain line, null for anything else. */
@@ -46,6 +47,14 @@ object ChannelHeadings {
         if (!framed && !strongStart) return null
         val title = text.substring(start.next, (end.next ?: return null) + 1).trim()
         return title.takeIf { t -> t.length <= MAX_TITLE && t.any(Char::isLetterOrDigit) }
+    }
+
+    /** [name] stands between four or more of the same strong symbol on both sides; no channel is named like that. */
+    private fun stronglyFramed(name: String): Boolean {
+        val text = ProviderTags.withoutCountryPrefix(name.trim()).trim()
+        val symbol = text.firstOrNull()?.takeIf { it in STRONG } ?: return false
+        val start = run(text.indices, text, symbol)
+        return start.next != null && start.count >= MIN_STRONG_FRAME && run(text.indices.reversed(), text, symbol).count >= MIN_STRONG_FRAME
     }
 
     /** A title cleaned like every other live name; a plain line stays one. */
@@ -78,10 +87,12 @@ object ChannelHeadings {
         val found = HashMap<Long, ChannelHeading>()
         for ((categoryId, entries) in candidates.groupBy { it.categoryId }) {
             val size = categoryId?.let(categorySizes::get) ?: continue
-            if (size < MIN_CATEGORY_SIZE) continue
             val shaped = entries.mapNotNull { entry -> titleOf(entry.name)?.let { entry to it } }
             if (shaped.size * 2 >= size) continue
-            for ((entry, title) in shaped) if (!entry.isChannel) found[entry.id] = ChannelHeading(shown(title), categoryId)
+            for ((entry, title) in shaped) {
+                if (entry.isChannel || (size < MIN_CATEGORY_SIZE && !stronglyFramed(entry.name))) continue
+                found[entry.id] = ChannelHeading(shown(title), categoryId)
+            }
         }
         return found
     }

@@ -73,10 +73,28 @@ class ChannelHeadingsTest {
         assertEquals(emptyMap<Long, ChannelHeading>(), ChannelHeadings.select(candidates, mapOf(1L to 10)))
     }
 
+    private fun titlesIn(size: Int, vararg names: String) =
+        ChannelHeadings.select(entries(1, *names), mapOf(1L to size)).values.map { it.title }
+
     @Test
-    fun aShortCategoryHasNoHeadings() {
-        assertEquals(emptyMap<Long, ChannelHeading>(), ChannelHeadings.select(entries(1, "##### A #####"), mapOf(1L to ChannelHeadings.MIN_CATEGORY_SIZE - 1)))
-        assertEquals(1, ChannelHeadings.select(entries(1, "##### A #####"), mapOf(1L to ChannelHeadings.MIN_CATEGORY_SIZE)).size)
+    fun aShortCategoryHasOnlyHeadingsFramedStronglyOnBothSides() {
+        val short = ChannelHeadings.MIN_CATEGORY_SIZE - 1
+        listOf("#### A ####", "==== A ====", "━━━━ A ━━━━", "──── A ────", "# # # # A # # # #", "UK| ##### A #####").forEach {
+            assertEquals(it, listOf("A"), titlesIn(short, it))
+        }
+        listOf("### A ###", "#### A ###", "****** A ******", "---- A ----", "###### A", "━━━━━━━━").forEach {
+            assertEquals(it, emptyList<String>(), titlesIn(short, it))
+            // The full length changes nothing about what a long category takes.
+            if (it != "---- A ----") assertEquals(it, 1, titlesIn(ChannelHeadings.MIN_CATEGORY_SIZE, it).size)
+        }
+    }
+
+    @Test
+    fun aShortCategoryKeepsEveryOtherRule() {
+        assertEquals("half or more", emptyList<String>(), titlesIn(2, "#### A ####"))
+        assertEquals("half or more", emptyList<String>(), titlesIn(6, "#### A ####", "#### B ####", "*** C ***"))
+        assertEquals(listOf("A"), titlesIn(3, "#### A ####", "North 1", "North 2"))
+        assertEquals(emptyMap<Long, ChannelHeading>(), ChannelHeadings.select(entries(1, "#### A ####", isChannel = true), mapOf(1L to 5)))
     }
 
     @Test
