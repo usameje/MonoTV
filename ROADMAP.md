@@ -24,6 +24,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | Phase 5 — واجهة الموبايل الجديدة | `v0.6.x` |
 | Phase 6 — التحويل والإصدار | **`v1.0.0`** |
 
+- **Released so far:** `v0.1.0`, `v0.1.1`, `v0.1.2`, and `v0.2.0` (2026-12-23), which already holds the new TV interface, so the numbers in the table are behind the phases.
 - Fixes between phases bump the patch number (`v0.5.1`, `v0.5.2`, …).
 - Publish `0.x` versions as normal GitHub Releases, **not** pre-releases: the in-app updater skips pre-releases.
 - `versionCode = MAJOR*10000 + MINOR*100 + PATCH` keeps working (`v0.1.0` → `100`, `v1.0.0` → `10000`), so every update installs over the previous one.
@@ -144,7 +145,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | TV subtitles: Arabic subtitles clip at the bottom when using the Readex Pro subtitle font (dots under final `ي` missing; tails of `و`/`ل`/`ي` and drop shadow cut horizontally) because `readex_pro_variable.ttf` declares `hhea`/`sTypo` descent `-250` while Arabic glyphs reach `-473` (and `-787` with tashkeel), and `SubtitleOverlay` clips both at `androidx.tv.material3.Text`'s `CompositingStrategy.Offscreen` layout bounds and at its outer `.clip(RoundedCornerShape(8.dp))`. | ✅ منجز |
 | Check focus restore in today's Home rows. | ⬜ غير منجز |
 | `resolveForPlayback` is never called, so a remembered subtitle choice may not be restored. Needs a check. | ⬜ غير منجز |
-| Check before the next release: the release build has not been run on a device since Task 08b. | ⬜ غير منجز |
+| Check before the next release: the release build has not been run on a device since Task 08b. — Done: the owner tested the v0.2.0 release build on the TV. | ✅ منجز |
 | Check before the next release: the playback parts moved in Task 08b have no unit tests, except player Back. | ⬜ غير منجز |
 | Top-tab shell, space still wasted under the bar (left by 09b): Home with a hero and its "Loading your library" note; the full details page and the guide's day page. The long-press menus in Movies, Series and Live, and the guide's pop-up menus, still sit at their old heights. | ⬜ غير منجز |
 | TV: the logic of the 2-level Movies/Series browse lives in `tv/` (`MonoVodHubViewModel`), not in a shared place. Move it for mobile (Task 19). The dock shell's screens went with Task 16. | ⬜ غير منجز |
@@ -166,7 +167,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | البند | الحالة |
 | :--- | :-: |
 | Every 4–6 months: run the builds with `--warning-mode all`, write a short report of deprecations (Gradle 10 features, `allNetworks`, library warnings) and fix the worthwhile ones in small steps. | ⬜ غير منجز |
-| CI: skip `ci.yml` runs when only `docs/**` or `*.md` files change (`paths-ignore`). — Done, together with faster releases. Note: the first real release is the first test of the publish step. | ✅ منجز |
+| CI: skip `ci.yml` runs when only `docs/**` or `*.md` files change (`paths-ignore`). — Done, together with faster releases. The publish step worked for v0.2.0. | ✅ منجز |
 | Backup file: rename `owntv-backup.own` to a MonoTV name, while still reading old `owntv-backup` files. | ⬜ غير منجز |
 | EPG accuracy (from `docs/epg-logo-investigation`, details in the investigation report): (1) compare the owner's real feed with `/home/usameje/Work/tools/xtream_check.py epg --xmltv` first; (2) fix what the numbers show, smallest first: let an Xtream playlist use its own `xmltv.php` without the manual "Fill from playlist" step, turn guide auto-refresh on by default, make a feed without UTC offsets (and the short-EPG fallback) use the panel's `server_info.timezone` instead of assuming UTC, prefer the short EPG when the stored guide is older than a day, apply the guide shift to Sports and recording rules, and warn when two channels share one `epg_channel_id`. Needs a plan and tests in `core/`; the owner's playlists and matches must survive. | ⬜ غير منجز |
 | Channel logos (from `docs/epg-logo-investigation`): choose the logo automatically in one place (`displayLogoUrl`): the provider logo if it loads and is at least 150 px on its longer side, otherwise a better guide logo matched by the exact `epg_channel_id`, otherwise a clean tile with the channel name (not just the first letter). Cache the result per URL, so no list checks the size twice. Screens that still read `logoUrl` directly (Home live hero, Sports, GlassEffectPage, the player's tuned-channel info, recording and catch-up entries) switch to it. Decide on the numbers from `xtream_check.py logos` before building; no external logo library unless those numbers show many channels left without a usable logo. | ⬜ غير منجز |
