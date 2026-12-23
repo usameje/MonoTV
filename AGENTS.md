@@ -49,7 +49,7 @@ Check only as much as the change needs, and never repeat a check that passed on 
 - Follow [docs/design/prime-ux-spec.md](docs/design/prime-ux-spec.md) and [docs/ui-refactor-guide.md](docs/ui-refactor-guide.md). If something conflicts, say so before changing it. Borrow patterns from Prime Video and Netflix, never their colours, logos, fonts, icons or wording.
 - Dark only. One-colour icons in the app's line weight. No live blur. All sizes are made for 100% zoom. Everything works in Arabic (right to left) and English.
 - **Show Usame rendered pictures, in Arabic and English, BEFORE asking for a TV test.** Look at the whole screen, not only the detail you changed.
-- All user-visible text goes into string resources, at least in English and Arabic, and passes the i18n checks.
+- All user-visible text goes into string resources, in English and in every language the app is translated into, and passes the i18n checks.
 
 ## Product decisions
 - **One user, the owner.** No compatibility code for old settings or features, but Usame's data (playlists, favourites, resume positions) must survive.

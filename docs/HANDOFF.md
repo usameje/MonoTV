@@ -69,6 +69,7 @@ Longer reading, only when the task needs it: `docs/design/prime-ux-spec.md` (the
 - **Settings keys are shared with mobile.** Removing a row on TV must not remove the key in `core/`, and TV must ignore the stored value.
 - **The FFmpeg audio decoder uses libraries from the mpv package.** Removing mpv would break it, so that part must be kept or packaged separately first.
 - **Films start in mpv today, live channels in ExoPlayer** (`SettingsRepository`, the `VOD_ENGINE` and `LIVE_ENGINE` defaults).
+- **Some recent texts exist only in English and Arabic.** The rule is all translated languages (`AGENTS.md`); do not copy the shortcut.
 - `verifyI18nLiterals` keeps a record of technical literals per module; new SQL or keys can make it fail (see `AGENTS.md`).
 - Maven Central sometimes answers 429 in CI. One re-run is fine.
 - An earlier trial of Qwen as reviewer gave eight remarks on PR 13, all wrong. Do not rely on it for reviews.
@@ -83,8 +84,8 @@ Nothing here is started unless `git branch` or an open PR says so. Every page re
 3. **Player rewrite.** ExoPlayer first for live, films and series, with the FFmpeg audio decoder on for formats like DTS; mpv as a hidden fallback, each use logged with its reason. One player interface that does not know which engine runs. Split `OwnTVPlayer.kt`, `LivePreviewEngine.kt` and the HUD files. Then Usame tries it on real channels and films, 4K and DTS above all; only that result decides whether mpv goes. This replaces ROADMAP task 26.
 4. **First-run setup and profiles.** After adding a playlist, the user chooses which categories to load; the rest is never downloaded or stored. A clear Skip loads everything. Group by prefix (AR, DE, US) only when the provider's prefixes are clear and repeated, otherwise a plain list in the provider's order; categories without a prefix go under "Other categories"; no groups for a short list. Profiles get the 20 approved expression avatars in the theme's colour (`docs/design/avatars/`); an own picture stays possible.
 5. **Library**, including Files and Downloads. *Placing those two here is a proposal, not decided.*
-6. **Settings, from 114 rows to 31**, with one page for fixing problems and a service check page. The approved list: `docs/design/settings-31.md`. The service check page is not in that list; ask Usame what it should show. Player options go only after the new player has proved itself.
-7. **Performance measurements**, one round for all pages, only now and not before. Method: `docs/live-rewrite-plan.md`, "The one measuring round", and `docs/vod-performance.md`. An obvious slow spot in the code may be fixed earlier, without measuring.
+6. **Settings, from 114 rows to 31**, with one page for fixing problems and a service check page. The approved list: `docs/design/settings-31.md`. The service check page was agreed after that list and is described in the same file. Player options go only after the new player has proved itself.
+7. **Performance measurements**, one round for all pages, right after the last page rewrite and before the core move; not earlier. Method: `docs/live-rewrite-plan.md`, "The one measuring round", and `docs/vod-performance.md`. An obvious slow spot in the code may be fixed earlier, without measuring.
 8. **Core move, then filter, sort and versions.**
    - Move our own `core/` code into our own package, with no change in logic, tables or migrations. A report comes first.
    - One query builder for every filter and sort.
@@ -96,9 +97,7 @@ Nothing here is started unless `git branch` or an open PR says so. Every page re
 
 Ask Usame when a task reaches one of these; do not choose silently.
 
-- **Measurements:** the order given for this handoff puts them last, after the core move. `ROADMAP.md` and `docs/normalization-plan.md` start the filter and version work with a speed measurement, so they stand before it here.
 - **Series versions:** here they follow films in one block. `ROADMAP.md` has 24h as a separate, later row.
 - **Catch-up player choice:** ROADMAP's guide row still lists it. The approved settings list removes it.
-- **Languages of new text:** `docs/live-rewrite-plan.md` says English and all 27 translated languages. Recent work added English and Arabic only.
 - **Task 26** in `ROADMAP.md` changes only the player's look. The decision of 2026-12-22 is a full rewrite.
 - `ROADMAP.md` has no rows yet for the full player rewrite, the Library and Settings rewrites, external guide sources and the core move; and its version table is behind the real releases.

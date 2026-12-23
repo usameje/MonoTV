@@ -42,6 +42,15 @@ Approved by the owner on 2026-12-23. The count of 114 is from before the old int
 
 Version and updates move to About, on the Profile page. Search in settings stays and also finds a row by its old or technical name.
 
+## Service check
+
+Agreed on 2026-12-23, after the list of 31. It sits at the top of the "Fix problems" page and is not one of the 31 rows.
+
+- **Checks:** internet, each playlist (server, account, expiry), TV guide, TMDB, trailers, subtitles, TheIntroDB, storage.
+- **Green:** works. **Red:** a problem in plain words, with a button that fixes it. **Grey:** not set up. A word always stands beside the colour.
+- If the provider is at fault, it says so and shows no fix button.
+- It runs only when the page is opened or on "Check", never in the background, and never opens a stream.
+
 ## What happens to the rest
 
 - **Removed:** accent colour, focus highlight, glass and background picture, ambient glow, custom font, remote shortcuts, player button mapping, browsing and list options, Home screen options, long-press menu options, catch-up player, "OK previews first", own TheIntroDB key.
