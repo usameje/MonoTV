@@ -109,12 +109,6 @@
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt	jm
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt	primary
 1	empty	app/src/main/java/tv/own/owntv/features/downloads/DownloadsViewModel.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt	$p
-2	technical	app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt	·
-1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt	▲ ▼
-1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt	◀
-1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt	◀ ▶
 4	empty	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	$channelId|
 1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	${channel.id}|$shift
@@ -130,12 +124,7 @@
 1	log	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	stored=$stored sources=${ids.size}
 1	log	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	totalMs=${android.os.SystemClock.elapsedRealtime() - loadStartedAt}
 1	log	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	window-moved
-1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideCore.kt	tnum
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideDay.kt	EEEdMMM
-1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	tnum
-3	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	·
-1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	…
-1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	→
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideVideo.kt	· $nowTitle
 1	empty	app/src/main/java/tv/own/owntv/features/epg/ProgrammeDayPage.kt	\0
 1	log	app/src/main/java/tv/own/owntv/features/epg/ProgrammeDayPage.kt	Day read failed channelId=${channel.id}
@@ -208,35 +197,6 @@
 1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	live_focus_step row=$row ms=${now() - pressedAt}
 1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	live_preview channel=$channelId checksMs=${now() - previewAt}
 1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	live_preview_playing channel=$previewId ms=${now() - previewAt}
-2	empty	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	EEE
-1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	EEEMMMd
-1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	add_to_multiview
-2	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	catchup
-1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	channel
-2	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	epg_offset
-1	preference-key	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	favourite
-1	preference-key	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	hide
-2	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	match_epg
-1	preference-key	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	move
-1	preference-key	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	move_to_category
-1	preference-key	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	play_external
-1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	programme_details
-1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	record
-1	preference-key	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	remove_from_category
-1	preference-key	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	remove_history
-1	preference-key	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	rename
-1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	schedule_record
-2	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	·
-1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	▶
-1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	◀
-3	empty	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	Mbps
-1	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	__groups__
-1	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	__search__
-1	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	tnum
-2	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	·
-1	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	· $left
 9	empty	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	#$it
 1	log	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	LiveEngine
@@ -749,7 +709,6 @@
 5	empty	app/src/main/java/tv/own/owntv/features/setup/SetupWizard.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/setup/SetupWizard.kt	+
 1	technical	app/src/main/java/tv/own/owntv/features/shell/ShellContent.kt	\0
-1	performance	app/src/main/java/tv/own/owntv/features/shell/ShellContent.kt	epg-preload
 1	file-path	app/src/main/java/tv/own/owntv/features/shell/ShellContent.kt	webdav_subtitles
 1	technical	app/src/main/java/tv/own/owntv/features/shell/ShellDetailsReturn.kt	\0
 8	technical	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	\0

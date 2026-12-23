@@ -125,16 +125,6 @@ class ShellOverlayPolicyTest {
     }
 
     @Test
-    fun guideOnScreen() {
-        assertTrue(isGuideOnScreen(PlayerMode.NONE, false, MainSection.EPG, false))
-        assertTrue(isGuideOnScreen(PlayerMode.MINI, false, MainSection.LIVE_TV, true))
-        assertFalse(isGuideOnScreen(PlayerMode.NONE, false, MainSection.LIVE_TV, false))
-        assertFalse(isGuideOnScreen(PlayerMode.FULLSCREEN, false, MainSection.EPG, true))
-        assertFalse(isGuideOnScreen(PlayerMode.NONE, true, MainSection.EPG, true))
-        assertFalse(isGuideOnScreen(PlayerMode.NONE, false, MainSection.MOVIES, true))
-    }
-
-    @Test
     fun expandAndOpenModes() {
         assertEquals(PlayerMode.AUDIO_HUD, resolveExpandMode(MainSection.FILES, MediaKind.AUDIO))
         assertEquals(PlayerMode.FULLSCREEN, resolveExpandMode(MainSection.FILES, MediaKind.VIDEO))

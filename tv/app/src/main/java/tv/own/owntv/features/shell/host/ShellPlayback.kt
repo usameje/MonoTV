@@ -50,7 +50,6 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
     val movieVm = koinViewModel<MovieViewModel>()
     val seriesVm = koinViewModel<SeriesViewModel>()
     val homeVm = koinViewModel<HomeViewModel>()
-    val epgVm = koinViewModel<tv.own.owntv.features.epg.EpgViewModel>()
     val player = koinInject<OwnTVPlayer>()
     val playbackSession = koinInject<tv.own.owntv.player.PlaybackSession>()
     val subtitleController = koinInject<tv.own.owntv.core.subtitles.SubtitleController>()
@@ -160,9 +159,6 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
         player.stop()
         subtitleController.clear() // leaving the player drops the OpenSubtitles item context
         if (selectedSection != MainSection.LIVE_TV) liveVm.clearLiveOnExo()
-        // Closing back into a guide: it focuses the channel that was playing (zapped-to included).
-        epgVm.focusPlayingOnLoad = selectedSection == MainSection.EPG ||
-            (selectedSection == MainSection.LIVE_TV && liveVm.liveView.value == tv.own.owntv.core.settings.SettingsRepository.LiveView.GUIDE)
         restoreFocus = true
         if (selectedSection != MainSection.FILES) focusChrome()
         Unit

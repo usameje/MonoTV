@@ -239,15 +239,6 @@ internal fun shouldShowBrowseContent(playerMode: PlayerMode): Boolean =
 
 internal fun shouldShowSyncPill(playerMode: PlayerMode): Boolean = playerMode != PlayerMode.FULLSCREEN
 
-/** Whether a guide is what the user sees: the TV Guide, or Live TV in Guide view. */
-internal fun isGuideOnScreen(
-    playerMode: PlayerMode,
-    multiviewOpen: Boolean,
-    selectedSection: MainSection,
-    liveViewIsGuide: Boolean,
-): Boolean = playerMode != PlayerMode.FULLSCREEN && !multiviewOpen &&
-    (selectedSection == MainSection.EPG || (selectedSection == MainSection.LIVE_TV && liveViewIsGuide))
-
 /** Where the mini player's (or audio bar's) expand goes. */
 internal fun resolveExpandMode(zapSource: MainSection?, mediaKind: MediaKind): PlayerMode =
     if (zapSource == MainSection.FILES && mediaKind == MediaKind.AUDIO) PlayerMode.AUDIO_HUD else PlayerMode.FULLSCREEN

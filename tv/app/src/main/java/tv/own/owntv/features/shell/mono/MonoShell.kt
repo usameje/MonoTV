@@ -132,7 +132,7 @@ internal fun MonoShell(
     val openedMovie by content.movieVm.openedMovie.collectAsStateWithLifecycle()
     val openedSeries by content.seriesVm.openedSeries.collectAsStateWithLifecycle()
     val detailsFullBleed = isDetailsFullBleed(openedMovie != null, openedSeries != null)
-    ShellContentEffects(content, selectedSection, activeProfileId, activePlaylistId, detailsOpen = detailsFullBleed, preloadGuide = false)
+    ShellContentEffects(content, selectedSection, activeProfileId, activePlaylistId, detailsOpen = detailsFullBleed)
 
     val settingsRepo = koinInject<tv.own.owntv.core.settings.SettingsRepository>()
     val audioBackKeepsPlaying by settingsRepo.audioBackKeepsPlaying.collectAsStateWithLifecycle(initialValue = true)

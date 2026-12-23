@@ -209,7 +209,7 @@ internal fun ShellOverlayHost(
                 }
             }
 
-            ShellGuideMatchToast(state, selectedSection)
+            ShellGuideMatchToast(state)
             InAppToast(state.guideMatchToast)
 
             // The shell's own notices — subtitle loads, a refused recording, the remote's Favorite and Record
