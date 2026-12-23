@@ -10,9 +10,7 @@ import tv.own.owntv.core.theme.UiZoom
 import tv.own.owntv.features.shell.mono.TvPage
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.FOCUS_ROOM
-import tv.own.owntv.ui.components.mono.PanelRows
 import tv.own.owntv.ui.components.mono.hintRoom
-import tv.own.owntv.ui.components.mono.wholeRowsHeight
 import tv.own.owntv.ui.shared.theme.MonoPalettes
 import tv.own.owntv.ui.shared.theme.MonoSpacing
 import tv.own.owntv.ui.shared.theme.MonoThemeId
@@ -64,12 +62,24 @@ class LivePageMeasuresTest {
     }
 
     @Test
-    fun `at least six whole categories at the normal zoom`() {
-        val size = PanelRows.COMPACT
-        val room = underPills(100) - spacing.tvSafeVertical.value - 2 * size.arrowRoom.value
-        val height = wholeRowsHeight(room.toInt(), count = 100, size.height.value.toInt(), size.gap.value.toInt(), size.gap.value.toInt())
-        assertEquals(7 * 40, height)
-        assertTrue(size.height.value == 40f)
+    fun `as many categories as channels, and one more where it has room`() {
+        fun categories(zoom: Int): Pair<Int, Int> {
+            val under = underPills(zoom) - RULER - LiveGuideMetrics.RowGap.value
+            val table = (under - hintRoom(META)).toInt()
+            return categoryRowsFit(table, (under - spacing.tvSafeVertical.value).toInt(), row = 44, gap = 4, arrow = 12) to
+                WholeRows(table, row = 44, gap = 4, rows = 100, last = 0).fit
+        }
+        assertEquals("at the normal zoom", 6 to 6, categories(100))
+        // Room for 6 rows and 40 dp more: the 7th and its arrow would need 60.
+        assertEquals(6, categoryRowsFit(timetable = 300, list = 328, row = 44, gap = 4, arrow = 12))
+        assertEquals("clear room for one more", 7, categoryRowsFit(timetable = 322, list = 350, row = 44, gap = 4, arrow = 12))
+        for (zoom in UiZoom.MIN..UiZoom.MAX step UiZoom.STEP) categories(zoom).let { (list, table) -> assertTrue("$zoom: $list, $table", list - table in 0..1) }
+    }
+
+    @Test
+    fun `the focused category stands in the middle until the list ends`() {
+        assertEquals(listOf(0, 0, 0, 1, 2, 3, 4, 4, 4, 4), (0..9).map { firstCategoryFor(it, fit = 6, count = 10) })
+        assertEquals("a short list stands still", 0, firstCategoryFor(3, fit = 6, count = 4))
     }
 
     @Test

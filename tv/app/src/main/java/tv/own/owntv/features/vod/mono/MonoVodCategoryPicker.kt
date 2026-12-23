@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -42,7 +43,6 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.MonoHintState
 import tv.own.owntv.ui.components.mono.MonoPanelList
-import tv.own.owntv.ui.components.mono.PanelRows
 import tv.own.owntv.ui.components.mono.MonoSearchEntry
 import tv.own.owntv.ui.components.mono.MonoSidePanelHost
 import tv.own.owntv.ui.components.mono.MonoSidePanelItem
@@ -234,7 +234,7 @@ internal fun matching(entries: List<MonoPickerEntry>, query: String): List<MonoP
     else entries.filter { it.name.contains(needle, ignoreCase = true) || it.detail?.contains(needle, ignoreCase = true) == true }
 }
 
-/** The categories between two small arrows, in the picker and, [compact], beside the timetable: one low line each. [rowModifier] is given the row's place. */
+/** The picker's categories between two small arrows. [rowModifier] is given the row's place. */
 @Composable
 internal fun MonoCategoryRows(
     filtered: List<MonoPickerEntry>,
@@ -244,32 +244,42 @@ internal fun MonoCategoryRows(
     onSelect: (LiveRailItem) -> Unit,
     onLongPress: (LiveRailItem) -> Unit,
     modifier: Modifier,
-    compact: Boolean = false,
     rowModifier: (Int) -> Modifier,
 ) {
-    MonoPanelList(listState, modifier, rowCount = filtered.size, size = if (compact) PanelRows.COMPACT else PanelRows.PANEL) {
-        itemsIndexed(
-            items = filtered,
-            key = { _, entry -> entry.item.key.toString() },
-            contentType = { _, _ -> "mono_vod_picker_cat" },
-        ) { idx, entry ->
-            val item = entry.item
-            MonoSidePanelItem(
-                text = entry.name,
-                label = entry.detail,
-                icon = item.icon,
-                // How many titles a closed category holds is the lock's business.
-                count = entry.count.takeUnless { item.sealed },
-                locked = item.locked,
-                checked = item.key == selectedKey,
-                onClick = { onSelect(item) },
-                onLongClick = { onLongPress(item) },
-                wrapText = !compact,
-                compact = compact,
-                modifier = rowModifier(idx).keyHint(categoryHint(hasMenu(item))),
-            )
-        }
+    MonoPanelList(listState, modifier, rowCount = filtered.size) {
+        categoryRows(filtered, selectedKey, hasMenu, onSelect, onLongPress, compact = false, rowModifier)
     }
+}
+
+/** One row for each category, in the picker and, [compact], beside the timetable: one low line each. */
+internal fun LazyListScope.categoryRows(
+    entries: List<MonoPickerEntry>,
+    selectedKey: LiveKey?,
+    hasMenu: (LiveRailItem) -> Boolean,
+    onSelect: (LiveRailItem) -> Unit,
+    onLongPress: (LiveRailItem) -> Unit,
+    compact: Boolean,
+    rowModifier: (Int) -> Modifier,
+) = itemsIndexed(
+    items = entries,
+    key = { _, entry -> entry.item.key.toString() },
+    contentType = { _, _ -> "mono_vod_picker_cat" },
+) { idx, entry ->
+    val item = entry.item
+    MonoSidePanelItem(
+        text = entry.name,
+        label = entry.detail,
+        icon = item.icon,
+        // How many titles a closed category holds is the lock's business.
+        count = entry.count.takeUnless { item.sealed },
+        locked = item.locked,
+        checked = item.key == selectedKey,
+        onClick = { onSelect(item) },
+        onLongClick = { onLongPress(item) },
+        wrapText = !compact,
+        compact = compact,
+        modifier = rowModifier(idx).keyHint(categoryHint(hasMenu(item))),
+    )
 }
 
 /** The filter field, dressed like the Search screen's: medium corners, `surfaceVariant`, `focusFill` on focus. */
