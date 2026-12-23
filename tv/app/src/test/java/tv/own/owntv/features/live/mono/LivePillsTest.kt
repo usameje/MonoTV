@@ -7,6 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.settings.SettingsRepository.LiveView
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.ui.components.OwnTVIcon
 
@@ -79,6 +80,29 @@ class LivePillsTest {
         assertEquals(LivePill.CATEGORY, LivePills.nearest(LiveGuideMetrics.categoryShare(pane), centres))
         assertEquals(LivePill.SEARCH, LivePills.nearest(LiveGuideMetrics.stripShare(1f, pane), centres))
         assertEquals(LivePill.RECENT, LivePills.nearest(LiveGuideMetrics.stripShare(0.05f, pane), centres))
+    }
+
+    @Test
+    fun `Categories on Home opens the guide when the lists open there, else the picker`() {
+        val saved = { view: LiveView -> LiveViewChoice().apply { read(view); opened(guideAsked = false) }.guide }
+        assertTrue(LivePills.categoriesInGuide(atHome = true, saved(LiveView.GUIDE)))
+        assertFalse(LivePills.categoriesInGuide(atHome = true, saved(LiveView.LIST)))
+        for (view in LiveView.entries) assertFalse("only on Home", LivePills.categoriesInGuide(atHome = false, saved(view)))
+    }
+
+    @Test
+    fun `the way from Home to the guide's list goes to the list chosen last, else to the first category`() {
+        val rows = listOf(LiveKey.All, LiveKey.Folder(1), LiveKey.Folder(2))
+        assertEquals(LiveKey.Folder(2), LivePills.guideRow(LiveKey.Folder(2), rows))
+        for (key in listOf(LiveKey.Favorites, LiveKey.History, LiveKey.Folder(9))) assertEquals(LiveKey.All, LivePills.guideRow(key, rows))
+        assertNull("no category, no playlist", LivePills.guideRow(LiveKey.All, emptyList()))
+    }
+
+    @Test
+    fun `a hidden category used last leaves its row to the first, not to its neighbour`() {
+        val rows = listOf(LiveKey.All, LiveKey.Folder(1), LiveKey.Folder(3))
+        val focus = LiveCategoryFocus().apply { focused(LiveKey.Folder(2), 2) }
+        assertEquals(0, focus.placeOf(LivePills.guideRow(LiveKey.Folder(2), rows)!!, rows))
     }
 
     @Test

@@ -33,6 +33,12 @@ internal object LivePills {
     /** The way out of the timetable leads to the category list [rows] beside it, not to a pill: a hidden category's neighbour is there too. */
     fun ownRow(key: LiveKey, rows: List<LiveKey>): Boolean = key in rows || (rows.isNotEmpty() && of(key) == LivePill.CATEGORY)
 
+    /** The category pill opens the guide itself: on Home, when the lists open in the guide. */
+    fun categoriesInGuide(atHome: Boolean, guideView: Boolean): Boolean = atHome && guideView
+
+    /** The row of the guide's category list to go to for the list [chosen] last: its own, else the first; null without any. */
+    fun guideRow(chosen: LiveKey, rows: List<LiveKey>): LiveKey? = chosen.takeIf { it in rows } ?: rows.firstOrNull()
+
     /** One step along the row; null at its end. */
     fun beside(pill: LivePill, shown: List<LivePill>, towardsEnd: Boolean): LivePill? =
         shown.getOrNull(shown.indexOf(pill) + if (towardsEnd) 1 else -1)
