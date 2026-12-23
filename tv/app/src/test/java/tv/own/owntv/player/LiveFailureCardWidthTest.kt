@@ -44,6 +44,7 @@ class LiveFailureCardWidthTest {
     private data class Case(val zoom: Int, val font: Float, val note: PreviewNote, val channel: String?, val logo: String?)
 
     private var case by mutableStateOf(Case(100, 1f, PreviewNote.NO_ANSWER, null, null))
+    private val button = FocusRequester()
 
     private fun show(direction: LayoutDirection) = rule.setContent {
         MonoTheme(MonoFormFactor.TV) {
@@ -52,7 +53,7 @@ class LiveFailureCardWidthTest {
                     key(case) {
                         LiveFailureMessage(
                             LiveFailure(case.note, null), FailedChannel(case.channel?.let { ChannelDisplayName(it) }, case.logo),
-                            zapKeys = emptyList(), FocusRequester(), onRetry = {}, onClose = {},
+                            zapKeys = emptyList(), buttonFocus = button, onRetry = {}, onClose = {},
                         )
                     }
                 }
