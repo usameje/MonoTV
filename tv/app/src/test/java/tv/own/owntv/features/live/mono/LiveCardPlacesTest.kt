@@ -46,6 +46,8 @@ class LiveCardPlacesTest {
 
     private val programmes = mutableStateOf(emptyMap<Long, XtEpgEntry>())
     private val equal = mutableStateOf(emptyMap<Long, EqualName>())
+    private val favourites = mutableStateOf(emptySet<Long>())
+    private val clock = mutableStateOf(500L)
     private val programme = XtEpgEntry("Evening news", null, startMs = 0, stopMs = 1_000)
 
     private fun logo(): String = files.newFile().apply {
@@ -57,7 +59,7 @@ class LiveCardPlacesTest {
         rule.setContent {
             MonoTheme(MonoFormFactor.TV) {
                 val slot = LiveCardSlot(
-                    LiveCardsFocus(rememberLazyGridState(), rememberCoroutineScope()), programmes, mutableStateOf(emptySet()), mutableStateOf(500L), {}, {},
+                    LiveCardsFocus(rememberLazyGridState(), rememberCoroutineScope()), programmes, favourites, clock, {}, {},
                 )
                 CompositionLocalProvider(LocalEqualNames provides equal) {
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
