@@ -1507,7 +1507,7 @@
     <string name="settings_help_focus">Der Ring um das, was den Fokus hat. Wählen Sie Farbe und Stärke, damit er vom Sofa aus gut zu verfolgen ist.</string>
     <string name="settings_help_fonts">Die Schrift in ganz MonoTV und wie groß Text erscheint. Pop-ups verwenden dieselbe Schrift.</string>
     <string name="settings_help_popup_size">Macht Pop-ups, Menüs und Dialoge insgesamt größer oder kleiner. Nützlich, wenn sie beengt wirken oder zu viel vom Bild verdecken.</string>
-    <string name="settings_help_zoom">Skaliert alles auf dem Bildschirm. Größer liest sich aus der Ferne leichter, kleiner zeigt mehr. Unter 85 %% kann TV-Boxen mit wenig Speicher der Speicher ausgehen.</string>
+    <string name="settings_help_zoom">Skaliert alles auf dem Bildschirm. Größer liest sich aus der Ferne leichter, kleiner zeigt mehr. Unter <xliff:g id="zoom">%1$d</xliff:g> %% kann TV-Boxen mit wenig Speicher der Speicher ausgehen.</string>
     <string name="settings_help_animations">Eingeschaltet bewegen sich Leisten, Menüs und Fokus fließend. Aus macht jede Änderung sofort.</string>
     <string name="settings_help_navigation">Schwebend: Das Menü ruht als kleine Kapsel über dem Inhalt und gleitet auf, wenn Sie nach links gehen. Fest: Es nimmt immer eigenen Platz ein. Die Größe bestimmt, wie viel es zeigt — von nur Symbolen bis zu Anzahlen und Details.</string>
     <string name="settings_help_live_layout">Stage zeigt die Kategorien als Leiste, die mit ◀ hereingleitet, damit Senderliste und Vorschau den Platz bekommen. Getrennt behält die Kategorien neben der Liste im Bild.</string>

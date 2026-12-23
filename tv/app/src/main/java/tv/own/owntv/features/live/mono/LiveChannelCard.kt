@@ -86,7 +86,7 @@ internal fun LiveChannelCard(slot: LiveCardSlot, channel: ChannelEntity, index: 
             .focusRequester(place.requester(index))
             .onFocusChanged { if (it.isFocused) place.focused(index, channel) },
     ) { focused ->
-        CardBody(channel, shown.name, programme, slot.now, focused)
+        CardBody(channel, shown.name, programme, slot.now, focused, logoWidth(width))
         CardMarks(shown.qualityKey, favorite)
     }
 }
@@ -98,6 +98,7 @@ private fun CardBody(
     programme: XtEpgEntry?,
     now: State<Long>,
     focused: Boolean,
+    logoWidth: Dp,
 ) {
     val colors = MonoThemeTokens.colors
     val typography = MonoThemeTokens.typography
@@ -114,7 +115,7 @@ private fun CardBody(
         if (hasLogo) {
             ChannelLogoTile(
                 logoUrl = logo,
-                modifier = Modifier.size(CardSizes.liveLogoWidth, places.logo),
+                modifier = Modifier.size(logoWidth, places.logo),
                 fill = Color.Transparent,
                 surface = colors.surface,
             ) { SideEffect { logoFailed = true } }
@@ -148,6 +149,10 @@ private fun CardBody(
 private val CARD_NAME = 12.sp
 private val CARD_LINE = 17.sp
 private val LOGO_GAP = 9.dp
+
+/** The logo of a [card] this wide: narrower on a narrow card, so that the widest quality badge stays clear of it. */
+internal fun logoWidth(card: Dp): Dp =
+    (card - (CardSizes.liveMarkEdge + CardSizes.liveWidestBadge + 4.dp) * 2).coerceIn(0.dp, CardSizes.liveLogoWidth)
 
 /** Where things stand on every card, whatever it has to say. [nameTop] is for a name in the logo's place. */
 internal class CardPlaces(val logoTop: Dp, val logo: Dp, val nameTop: Dp)
@@ -203,7 +208,7 @@ internal fun LiveCardSkeleton(width: Dp) {
         Modifier.size(width, CardSizes.liveChannelHeight).background(colors.surface, MonoThemeTokens.shapes.medium).padding(top = places.logoTop),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(CardSizes.liveLogoWidth, places.logo).background(colors.surfaceVariant, MonoThemeTokens.shapes.small))
+        Box(Modifier.size(logoWidth(width), places.logo).background(colors.surfaceVariant, MonoThemeTokens.shapes.small))
         Spacer(Modifier.height(LOGO_GAP + 2.dp))
         Box(Modifier.size(width * 0.6f, 12.dp).background(colors.surfaceVariant, MonoThemeTokens.shapes.small))
     }

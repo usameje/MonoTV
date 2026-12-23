@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.theme.UiZoom
-import tv.own.owntv.features.shell.mono.MONO_TV_BASE_SCALE
+import tv.own.owntv.features.shell.mono.TvPage
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.FOCUS_ROOM
 import tv.own.owntv.ui.components.mono.PanelRows
@@ -17,11 +17,11 @@ import tv.own.owntv.ui.shared.theme.MonoPalettes
 import tv.own.owntv.ui.shared.theme.MonoSpacing
 import tv.own.owntv.ui.shared.theme.MonoThemeId
 
-/** What the Live page shows under its pills, and what its hero has room for, on a 960 x 540 dp screen. */
+/** What the Live page shows under its pills, and what its hero has room for, on a 1080p TV. */
 class LivePageMeasuresTest {
     private val spacing = MonoSpacing()
 
-    private fun page(zoom: Int) = 540f / (UiZoom.factor(zoom) * MONO_TV_BASE_SCALE)
+    private fun page(zoom: Int) = TvPage.height(zoom)
 
     /** From the pills' lower edge to the screen's. */
     private fun underPills(zoom: Int) = page(zoom) * (1 - TOP_PILLS) - PILLS - spacing.sm.value
@@ -36,7 +36,7 @@ class LivePageMeasuresTest {
     @Test
     fun `two whole rows of cards at the normal zoom`() {
         assertEquals(2, cards(100).whole)
-        assertEquals(2, cards(UiZoom.DEFAULT).whole)
+        assertEquals("one step larger", 2, cards(110).whole)
     }
 
     @Test
@@ -73,17 +73,16 @@ class LivePageMeasuresTest {
     }
 
     @Test
-    fun `five whole channels of the timetable at the normal zoom`() {
+    fun `six whole channels of the timetable at the normal zoom`() {
         val room = underPills(100) - hintRoom(META) - RULER - LiveGuideMetrics.RowGap.value
-        assertEquals(5, WholeRows(room.toInt(), row = 44, gap = 4, rows = 100, last = 0).fit)
+        assertEquals(6, WholeRows(room.toInt(), row = 44, gap = 4, rows = 100, last = 0).fit)
     }
 
     @Test
     fun `the hero stays under the tabs and gives up description lines first`() {
-        assertEquals(2, LiveHeroMeasures.aboutLines(hero(UiZoom.DEFAULT), BODY))
         assertEquals(2, LiveHeroMeasures.aboutLines(hero(100), BODY))
-        assertEquals(1, LiveHeroMeasures.aboutLines(hero(110), BODY))
-        assertEquals(0, LiveHeroMeasures.aboutLines(hero(120), BODY))
+        assertEquals(1, LiveHeroMeasures.aboutLines(hero(120), BODY))
+        assertEquals(0, LiveHeroMeasures.aboutLines(hero(135), BODY))
         assertEquals("never less than none", 0, LiveHeroMeasures.aboutLines(10f, BODY))
     }
 

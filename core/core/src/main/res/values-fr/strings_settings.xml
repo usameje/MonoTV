@@ -1535,7 +1535,7 @@
     <string name="settings_help_focus">L’anneau autour de l’élément sélectionné. Choisissez sa couleur et son épaisseur pour bien le suivre depuis le canapé.</string>
     <string name="settings_help_fonts">La police utilisée dans tout MonoTV et la taille du texte. Les fenêtres utilisent la même police.</string>
     <string name="settings_help_popup_size">Agrandit ou réduit les fenêtres, menus et dialogues dans leur ensemble. Utile quand ils semblent à l’étroit ou couvrent trop l’écran.</string>
-    <string name="settings_help_zoom">Met tout l’écran à l’échelle. Plus grand se lit mieux de loin ; plus petit affiche davantage. Sous 85 %%, les boîtiers à faible mémoire peuvent en manquer.</string>
+    <string name="settings_help_zoom">Met tout l’écran à l’échelle. Plus grand se lit mieux de loin ; plus petit affiche davantage. Sous <xliff:g id="zoom">%1$d</xliff:g> %%, les boîtiers à faible mémoire peuvent en manquer.</string>
     <string name="settings_help_animations">Activées, les volets, menus et le focus bougent en douceur. Désactivées, chaque changement est instantané.</string>
     <string name="settings_help_navigation">Flottant : le menu repose en petite capsule sur le contenu et s’ouvre quand vous allez à gauche. Fixe : il occupe toujours sa propre place. La taille règle ce qu’il affiche, des icônes seules aux nombres et détails.</string>
     <string name="settings_help_live_layout">Stage affiche les catégories dans un volet qui glisse avec ◀, pour laisser la place à la liste des chaînes et à l’aperçu. Séparé garde les catégories à l’écran à côté de la liste.</string>

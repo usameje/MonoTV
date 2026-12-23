@@ -1535,7 +1535,7 @@
     <string name="settings_help_focus">L’anello attorno all’elemento selezionato. Scegli colore e spessore perché si veda bene dal divano.</string>
     <string name="settings_help_fonts">Il carattere usato in tutto MonoTV e la dimensione del testo. Le finestre usano lo stesso carattere.</string>
     <string name="settings_help_popup_size">Ingrandisce o rimpicciolisce nel complesso finestre, menu e dialoghi. Utile quando sembrano stretti o coprono troppo lo schermo.</string>
-    <string name="settings_help_zoom">Ridimensiona tutto ciò che è sullo schermo. Più grande si legge meglio da lontano; più piccolo mostra di più. Sotto l’85%% i box TV con poca memoria possono esaurirla.</string>
+    <string name="settings_help_zoom">Ridimensiona tutto ciò che è sullo schermo. Più grande si legge meglio da lontano; più piccolo mostra di più. Sotto l’<xliff:g id="zoom">%1$d</xliff:g>%% i box TV con poca memoria possono esaurirla.</string>
     <string name="settings_help_animations">Attive, pannelli, menu e selezione si muovono in modo fluido. Disattivate, ogni cambiamento è immediato.</string>
     <string name="settings_help_navigation">Fluttuante: il menu resta come una piccola capsula sopra i contenuti e si apre quando vai a sinistra. Fisso: occupa sempre il suo spazio. La dimensione stabilisce quanto mostra, dalle sole icone a conteggi e dettagli.</string>
     <string name="settings_help_live_layout">Stage mostra le categorie in un pannello che entra con ◀, così l’elenco dei canali e l’anteprima hanno spazio. Separato lascia le categorie sullo schermo accanto all’elenco.</string>

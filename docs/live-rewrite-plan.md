@@ -46,7 +46,7 @@ The current `features/live/mono/` files that the new ones replace: 10 files, 3,1
 
 **Changed by the owner on 2026-12-22 (decisions 18–20):** no list at the start side, no hero buttons. One fixed layout; nothing moves with focus, only the tabs fade. The preview is one surface behind it, so it never restarts.
 
-At 100% zoom the page is about 1067 x 600 dp: the cards use the whole width, 5 per row (`gridFit`, 112 dp tall). The pills begin at 35% of the height in both views, and two full rows of cards show under them (`LivePageMeasures.kt`).
+At 100% zoom (since 2026-12-23 the size 90% was before) the page is about 1185 x 667 dp: the cards use the whole width, 6 per row (`gridFit`, 112 dp tall). The pills begin at 35% of the height in both views, and two whole rows of cards show under them (`LivePageMeasures.kt`).
 
 ### A category (LTR; mirrored in Arabic)
 
@@ -622,7 +622,7 @@ After the first TV test the owner changed the page: section 2 and the table in s
 
 - **Why the timetable was empty:** the stored guide had ended days before, and the new grouping looked only at stored programmes, while the old guide went on with each provider's short guide. Not a fault in reading the stored guide. Now such channels stand in the timetable (3.4) and fill as in section 7.
 - **Refresh:** opening the guide also looks whether a feed's stored guide has ended, and starts the usual refresh when the feed's own Auto refresh setting is due (`AutoRefresh.guideOpened`), once per feed and app start. `Off` and `At start` stay what they say. A feed nobody chose anything for refreshes every 24 hours, on TV and mobile (`EpgRefresh.DEFAULT`, stage 4); a stored choice, also `Off`, stays.
-- **More room under the pills:** they begin at 35% instead of 47.5%. At 100% zoom: 2 whole rows of cards, 7 categories, 5 rows of the timetable. The grid scrolls by whole rows (`CardRowsScrollSpec`), where focus used to stand in the middle with a part of a row above and below it. The hero's description has 2 lines, fewer when room is short, and the preview's gradient follows (`LiveScrim`, held to 4.5:1 by a test).
+- **More room under the pills:** they begin at 35% instead of 47.5%. At 100% zoom, with the size of 2026-12-23: 2 whole rows of cards, 7 categories, 6 rows of the timetable. The grid scrolls by whole rows (`CardRowsScrollSpec`), where focus used to stand in the middle with a part of a row above and below it. The hero's description has 2 lines, fewer when room is short, and the preview's gradient follows (`LiveScrim`, held to 4.5:1 by a test).
 - **Hint bar:** the caps are quieter and smaller, on one baseline with their words; `MonoKeyHint` moved to ui-shared, where it is drawn and measured in Arabic and English. A cap in a right-to-left language now reads that way.
 - **Message for a channel that does not play:** a filled circle with a large exclamation mark instead of the small triangle; name and quality badge share one centre line. Both parts are in ui-shared (`MonoFailureParts`) and drawn there in Arabic and English.
 - **Match window:** normal spacing under the title; `Current match:` and its value stand on a line of their own, the value as its own text (`MonoMatchSummary`).

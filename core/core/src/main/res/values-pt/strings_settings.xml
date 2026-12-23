@@ -1535,7 +1535,7 @@
     <string name="settings_help_focus">O anel em volta do que está em foco. Escolha a cor e a espessura para acompanhar bem do sofá.</string>
     <string name="settings_help_fonts">A fonte usada em todo o MonoTV e o tamanho do texto. Os pop-ups usam a mesma fonte.</string>
     <string name="settings_help_popup_size">Deixa pop-ups, menus e diálogos maiores ou menores como um todo. Use quando parecerem apertados ou cobrirem demais a tela.</string>
-    <string name="settings_help_zoom">Muda a escala de tudo na tela. Maior é mais fácil de ler de longe; menor cabe mais. Abaixo de 85%% TV boxes com pouca memória podem ficar sem memória.</string>
+    <string name="settings_help_zoom">Muda a escala de tudo na tela. Maior é mais fácil de ler de longe; menor cabe mais. Abaixo de <xliff:g id="zoom">%1$d</xliff:g>%% TV boxes com pouca memória podem ficar sem memória.</string>
     <string name="settings_help_animations">Ligadas, painéis, menus e o foco se movem suavemente. Desligadas, cada mudança é instantânea.</string>
     <string name="settings_help_navigation">Flutuante: o menu fica como uma pequena cápsula sobre o conteúdo e abre quando você vai para a esquerda. Fixo: sempre ocupa seu próprio espaço. O tamanho define o quanto mostra, de só ícones a contagens e detalhes.</string>
     <string name="settings_help_live_layout">O Stage mostra as categorias como um painel que entra com ◀, para que a lista de canais e a prévia tenham espaço. Separado mantém as categorias na tela ao lado da lista.</string>

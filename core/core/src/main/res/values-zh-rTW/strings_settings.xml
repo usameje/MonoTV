@@ -1479,7 +1479,7 @@
     <string name="settings_help_focus">焦點項目周圍的外框。選擇它的顏色和粗細，讓你坐在沙發上也能看清楚。</string>
     <string name="settings_help_fonts">MonoTV 全域使用的字型，以及文字顯示的大小。彈出視窗也使用同一字型。</string>
     <string name="settings_help_popup_size">整體放大或縮小彈出視窗、選單和對話框。彈出視窗顯得擁擠或遮住太多畫面時可以調整。</string>
-    <string name="settings_help_zoom">縮放畫面上的所有內容。放大後遠處更易閱讀；縮小後能顯示更多。低於 85%% 時，記憶體較小的電視盒可能記憶體不足。</string>
+    <string name="settings_help_zoom">縮放畫面上的所有內容。放大後遠處更易閱讀；縮小後能顯示更多。低於 <xliff:g id="zoom">%1$d</xliff:g>%% 時，記憶體較小的電視盒可能記憶體不足。</string>
     <string name="settings_help_animations">開啟時，面板、選單和焦點會平滑移動。關閉後所有變化都會立即完成。</string>
     <string name="settings_help_navigation">浮動：選單以小膠囊形式浮在內容上方，向左移動時滑出。固定：一律占用自己的空間。大小決定顯示多少內容，從僅圖示到數量和詳細資訊。</string>
     <string name="settings_help_live_layout">Stage 把分類放在按 ◀ 滑出的面板中，讓頻道清單和預覽獲得空間。分欄則把分類一律顯示在清單旁邊。</string>

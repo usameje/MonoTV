@@ -7,13 +7,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.theme.UiFontScale
 import tv.own.owntv.core.theme.UiZoom
+import tv.own.owntv.features.shell.mono.MONO_TV_DEFAULT_ZOOM
+import tv.own.owntv.features.shell.mono.TvPage
 import tv.own.owntv.features.vod.mono.gridBelowHeroDp
 import tv.own.owntv.features.vod.mono.gridFit
 import tv.own.owntv.ui.shared.theme.MonoSpacing
 import tv.own.owntv.ui.shared.theme.MonoType
 
 /**
- * The home page's heights at every UI Zoom and font size, on a 960 x 540 dp TV: the idle (compact)
+ * The home page's heights at every UI Zoom and font size, on a 1080p TV: the idle (compact)
  * hero, the expanded hero and the browse panel, none of them allowed to overlap the row or cut text.
  */
 class HeroLayoutTest {
@@ -21,10 +23,10 @@ class HeroLayoutTest {
     private val fonts = UiFontScale.MIN..UiFontScale.MAX step UiFontScale.STEP
     private val spacing = MonoSpacing()
 
-    private fun screen(zoom: Int) = 540f / UiZoom.factor(zoom)
+    private fun screen(zoom: Int) = TvPage.height(zoom)
 
     private fun lines(zoom: Int, font: Int): HeroLines {
-        val density = 2f * UiZoom.factor(zoom)
+        val density = 2f * TvPage.scale(zoom)
         fun line(sp: Float) = ceil(sp * UiFontScale.factor(font) * density) / density
         return HeroLines(
             heading = line(MonoType.Tv.heading.lineHeight.value),
@@ -71,7 +73,7 @@ class HeroLayoutTest {
 
     @Test
     fun theDefaultKeepsTwoOverviewLinesAtSeventyFivePercent() {
-        for (zoom in listOf(UiZoom.DEFAULT)) {
+        for (zoom in listOf(MONO_TV_DEFAULT_ZOOM)) {
             val screen = screen(zoom)
             val layout = heroLayout(screen, lines(zoom, UiFontScale.DEFAULT))
             assertTrue("zoom $zoom: hero within 62-75%", layout.rowTopExpanded / screen in 0.62f..0.75f + 0.001f)
@@ -113,9 +115,9 @@ class HeroLayoutTest {
         }
     }
 
-    /** The grid card height on this test's 960dp-wide TV at [zoom] (1067dp at the default), as the grid computes it. */
+    /** The grid card height at [zoom], as the grid computes it. */
     private fun gridCardHeight(zoom: Int): Float {
-        val width = 960f / UiZoom.factor(zoom)
+        val width = TvPage.width(zoom)
         return gridFit(width - spacing.tvSafeHorizontal.value * 2, CardSizes.homePosterWidth.value, spacing.lg.value).cardHeight
     }
 
@@ -142,14 +144,17 @@ class HeroLayoutTest {
                 }
             }
         }
-        val screen = screen(UiZoom.DEFAULT)
-        val lines = lines(UiZoom.DEFAULT, UiFontScale.DEFAULT)
-        val below = gridBelowHeroDp(lines, gridCardHeight(UiZoom.DEFAULT))
+        val screen = screen(MONO_TV_DEFAULT_ZOOM)
+        val lines = lines(MONO_TV_DEFAULT_ZOOM, UiFontScale.DEFAULT)
+        val below = gridBelowHeroDp(lines, gridCardHeight(MONO_TV_DEFAULT_ZOOM))
         val grid = heroLayoutUnderBar(screen, lines, below)
         assertEquals("default: the hub's 2-line overview", 2, grid.browseOverviewLines)
         assertTrue("default: one full card row", grid.rowTopBrowse + below <= screen)
-        // The hint bar's strip takes the rest of the slot; logo and title keep one full title line.
-        assertEquals("default: a one-line title slot", lines.title * HERO_TITLE_SCALE, grid.titleSlot, e)
+        assertEquals("default: the hub's whole title slot", HERO_TITLE_SLOT.value, grid.titleSlot, e)
+        // One step larger the hint bar's strip takes room from the slot; logo and title keep at least one full title line.
+        val larger = MONO_TV_DEFAULT_ZOOM + UiZoom.STEP * 2
+        val tight = heroLayoutUnderBar(screen(larger), lines(larger, UiFontScale.DEFAULT), gridBelowHeroDp(lines(larger, UiFontScale.DEFAULT), gridCardHeight(larger)))
+        assertEquals("$larger: a one-line title slot", lines(larger, UiFontScale.DEFAULT).title * HERO_TITLE_SCALE, tight.titleSlot, e)
     }
 
     @OptIn(ExperimentalFoundationApi::class)

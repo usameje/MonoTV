@@ -6,13 +6,12 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.theme.AnimationLevel
 import tv.own.owntv.core.theme.UiFontScale
-import tv.own.owntv.core.theme.UiZoom
+import tv.own.owntv.features.shell.mono.monoTvDensity
 import tv.own.owntv.ui.shared.theme.MonoThemeId
 import tv.own.owntv.ui.theme.LocalAnimationLevel
 
@@ -34,12 +33,12 @@ class GalleryActivity : ComponentActivity() {
             val animations by settings.animationLevel.collectAsStateWithLifecycle(initialValue = AnimationLevel.FULL)
             val base = LocalDensity.current
             CompositionLocalProvider(
-                LocalDensity provides Density(
-                    base.density * UiZoom.factor(zoom),
-                    base.fontScale * UiFontScale.factor(
-                        // "font" tries another size without changing the user's setting.
-                        intent.getIntExtra("font", font?.sizePercent ?: UiFontScale.DEFAULT),
-                    ),
+                LocalDensity provides monoTvDensity(
+                    base = base,
+                    uiZoomPercent = zoom,
+                    // "font" tries another size without changing the user's setting.
+                    fontSizePercent = intent.getIntExtra("font", font?.sizePercent ?: UiFontScale.DEFAULT),
+                    monoUi = true,
                 ),
                 // Still for adb: uiautomator cannot read a screen on which a title keeps scrolling.
                 LocalAnimationLevel provides

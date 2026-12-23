@@ -1563,7 +1563,7 @@
     <string name="settings_help_focus">Obwódka wokół zaznaczonego elementu. Wybierz jej kolor i grubość, aby łatwo było ją śledzić z kanapy.</string>
     <string name="settings_help_fonts">Czcionka używana w całym MonoTV i rozmiar tekstu. Okienka używają tej samej czcionki.</string>
     <string name="settings_help_popup_size">Powiększa lub pomniejsza okienka, menu i okna dialogowe w całości. Przydaje się, gdy wydają się ciasne lub zasłaniają za dużo ekranu.</string>
-    <string name="settings_help_zoom">Skaluje wszystko na ekranie. Większe łatwiej czytać z daleka, mniejsze mieści więcej. Poniżej 85%% przystawkom z małą pamięcią może jej zabraknąć.</string>
+    <string name="settings_help_zoom">Skaluje wszystko na ekranie. Większe łatwiej czytać z daleka, mniejsze mieści więcej. Poniżej <xliff:g id="zoom">%1$d</xliff:g>%% przystawkom z małą pamięcią może jej zabraknąć.</string>
     <string name="settings_help_animations">Włączone sprawiają, że panele, menu i zaznaczenie poruszają się płynnie. Wyłączone — każda zmiana jest natychmiastowa.</string>
     <string name="settings_help_navigation">Pływające: menu leży jako mała kapsuła nad treścią i wysuwa się, gdy przejdziesz w lewo. Zadokowane: zawsze zajmuje własne miejsce. Rozmiar decyduje, ile pokazuje — od samych ikon po liczby i szczegóły.</string>
     <string name="settings_help_live_layout">Stage pokazuje kategorie jako panel wysuwany przyciskiem ◀, dzięki czemu lista kanałów i podgląd mają miejsce. Osobne trzyma kategorie na ekranie obok listy.</string>

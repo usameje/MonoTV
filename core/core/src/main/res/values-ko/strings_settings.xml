@@ -1479,7 +1479,7 @@
     <string name="settings_help_focus">포커스된 항목을 둘러싼 테두리입니다. 소파에서도 잘 보이도록 색상과 두께를 고르세요.</string>
     <string name="settings_help_fonts">MonoTV 전체에서 쓰는 글꼴과 글자 크기입니다. 팝업도 같은 글꼴을 씁니다.</string>
     <string name="settings_help_popup_size">팝업, 메뉴, 대화상자 전체를 크게 또는 작게 합니다. 팝업이 비좁거나 화면을 너무 많이 가릴 때 사용하세요.</string>
-    <string name="settings_help_zoom">화면의 모든 것을 확대·축소합니다. 크게 하면 멀리서 읽기 쉽고, 작게 하면 더 많이 표시됩니다. 85%% 미만에서는 메모리가 적은 TV 박스의 메모리가 부족해질 수 있습니다.</string>
+    <string name="settings_help_zoom">화면의 모든 것을 확대·축소합니다. 크게 하면 멀리서 읽기 쉽고, 작게 하면 더 많이 표시됩니다. <xliff:g id="zoom">%1$d</xliff:g>%% 미만에서는 메모리가 적은 TV 박스의 메모리가 부족해질 수 있습니다.</string>
     <string name="settings_help_animations">켜면 시트, 메뉴, 포커스가 부드럽게 움직입니다. 끄면 모든 변화가 즉시 일어납니다.</string>
     <string name="settings_help_navigation">플로팅: 메뉴가 콘텐츠 위에 작은 캡슐로 있다가 왼쪽으로 이동하면 열립니다. 고정: 항상 자기 자리를 차지합니다. 크기는 아이콘만부터 개수와 세부 정보까지 얼마나 보여 줄지 정합니다.</string>
     <string name="settings_help_live_layout">Stage는 카테고리를 ◀로 나타나는 시트로 보여 줘 채널 목록과 미리보기에 공간을 줍니다. 분리형은 카테고리를 목록 옆에 계속 표시합니다.</string>

@@ -2303,17 +2303,18 @@ private fun PopupSizeDialog(current: Int, onSet: (Int) -> Unit, onDismiss: () ->
 /** A stepper for the global UI scale. Changes apply live (the whole UI re-scales as you adjust). */
 @Composable
 private fun ZoomDialog(current: Int, onSet: (Int) -> Unit, onDismiss: () -> Unit) {
-    // Zoom below LOW_RAM_WARN doubles the on-screen item count, which can OOM-crash 2 GB devices
+    val lowRamZoom = tv.own.owntv.features.shell.mono.LocalLowRamZoom.current
+    // Zoom below that line doubles the on-screen item count, which can OOM-crash 2 GB devices
     // the first step under it asks first (a Stage question, focus on Cancel). Accepting once
     // arms the rest of this session; if it was opened already below the line, don't nag.
-    var lowZoomAccepted by remember { mutableStateOf(current < UiZoom.LOW_RAM_WARN) }
+    var lowZoomAccepted by remember { mutableStateOf(current < lowRamZoom) }
     var pendingLowZoom by remember { mutableStateOf<Int?>(null) }
     val stepper: @Composable () -> Unit = {
         tv.own.owntv.features.settings.PanelStepper(
             value = stringResource(R.string.common_percent, current),
             onStep = { d ->
                 val next = UiZoom.clamp(current + d * UiZoom.STEP)
-                if (d < 0 && next < UiZoom.LOW_RAM_WARN && !lowZoomAccepted) pendingLowZoom = next else onSet(next)
+                if (d < 0 && next < lowRamZoom && !lowZoomAccepted) pendingLowZoom = next else onSet(next)
             },
             onReset = { onSet(tv.own.owntv.features.shell.mono.MONO_TV_DEFAULT_ZOOM) },
             onDone = onDismiss,
@@ -2326,7 +2327,7 @@ private fun ZoomDialog(current: Int, onSet: (Int) -> Unit, onDismiss: () -> Unit
     pendingLowZoom?.let { target ->
         tv.own.owntv.ui.stage.StageConfirm(
             title = stringResource(R.string.settings_low_zoom_warning_title),
-            body = stringResource(R.string.settings_low_zoom_warning, UiZoom.LOW_RAM_WARN, UiZoom.LOW_RAM_WARN),
+            body = stringResource(R.string.settings_low_zoom_warning, lowRamZoom, lowRamZoom),
             confirm = stringResource(R.string.settings_low_zoom_accept),
             onConfirm = { lowZoomAccepted = true; pendingLowZoom = null; onSet(target) },
             onCancel = { pendingLowZoom = null },
@@ -2813,10 +2814,11 @@ private fun stageRowExtras(
         vm.setCustomAccent("")
         vm.setAccent(if (customAccent.isNotBlank()) (if (step > 0) presets.first() else presets.last()) else cycle(presets, accent, step))
     }
+    val lowRamZoom = tv.own.owntv.features.shell.mono.LocalLowRamZoom.current
     val zoomStep: (Int) -> Unit = { step ->
         val next = tv.own.owntv.core.theme.UiZoom.clamp(uiZoomPercent + step * tv.own.owntv.core.theme.UiZoom.STEP)
         // Below the low-memory line the zoom popup asks first; the row never steps past it alone.
-        if (next < tv.own.owntv.core.theme.UiZoom.LOW_RAM_WARN && uiZoomPercent >= tv.own.owntv.core.theme.UiZoom.LOW_RAM_WARN) onOpenZoom() else onSetZoom(next)
+        if (next < lowRamZoom && uiZoomPercent >= lowRamZoom) onOpenZoom() else onSetZoom(next)
     }
     val popupStep: (Int) -> Unit = { step ->
         onSetFont(font.copy(popupSizePercent = tv.own.owntv.core.theme.PopupSizeScale.clamp(font.popupSizePercent + step * tv.own.owntv.core.theme.PopupSizeScale.STEP)))

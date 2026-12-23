@@ -53,7 +53,7 @@ class LivePillsTest {
     fun `in the guide the lists' pills stand over the category list, the other two over the timetable`() {
         assertEquals(listOf(LivePill.HOME, LivePill.CATEGORY, LivePill.FAVORITES, LivePill.RECENT), all.filter(LivePills::overCategories))
         val centres = mapOf(LivePill.CATEGORY to 0.12f, LivePill.FAVORITES to 0.28f, LivePill.RECENT to 0.42f, LivePill.GUIDE to 0.80f, LivePill.SEARCH to 0.91f)
-        val pane = 971.dp
+        val pane = 1089.dp
         assertEquals(LivePill.CATEGORY, LivePills.nearest(LiveGuideMetrics.categoryShare(pane), centres))
         assertEquals(LivePill.SEARCH, LivePills.nearest(LiveGuideMetrics.stripShare(1f, pane), centres))
         assertEquals(LivePill.RECENT, LivePills.nearest(LiveGuideMetrics.stripShare(0.05f, pane), centres))

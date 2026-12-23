@@ -1479,7 +1479,7 @@
     <string name="settings_help_focus">フォーカス中の項目を囲むリング。ソファからでも追いやすいよう、色と太さを選べます。</string>
     <string name="settings_help_fonts">MonoTV 全体で使うフォントと文字の大きさです。ポップアップも同じフォントを使います。</string>
     <string name="settings_help_popup_size">ポップアップ、メニュー、ダイアログ全体を大きく、または小さくします。窮屈に感じるときや画面を覆いすぎるときに使います。</string>
-    <string name="settings_help_zoom">画面のすべてを拡大・縮小します。大きいほど離れても読みやすく、小さいほど多く表示できます。85%% 未満ではメモリの少ない TV ボックスでメモリ不足になることがあります。</string>
+    <string name="settings_help_zoom">画面のすべてを拡大・縮小します。大きいほど離れても読みやすく、小さいほど多く表示できます。<xliff:g id="zoom">%1$d</xliff:g>%% 未満ではメモリの少ない TV ボックスでメモリ不足になることがあります。</string>
     <string name="settings_help_animations">オンのときはシート、メニュー、フォーカスがなめらかに動きます。オフにするとすべての変化が即座になります。</string>
     <string name="settings_help_navigation">フローティング：メニューは小さなカプセルとしてコンテンツの上に置かれ、左へ移動すると開きます。固定：常に専用の場所を使います。サイズでアイコンのみから件数・詳細まで表示量を決めます。</string>
     <string name="settings_help_live_layout">Stage はカテゴリを ◀ で現れるシートとして表示し、チャンネル一覧とプレビューに場所を譲ります。分割はカテゴリを一覧の横に常に表示します。</string>

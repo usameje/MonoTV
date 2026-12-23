@@ -23,14 +23,23 @@ import tv.own.owntv.ui.shared.theme.MonoType
 import tv.own.owntv.ui.shared.theme.MonoTypography
 import tv.own.owntv.ui.theme.LocalMainFontFamily
 
-/** Baseline scale so Mono TV renders at its natural 90% design proportions when UI Zoom is 100%. */
-internal const val MONO_TV_BASE_SCALE = 0.90f
+/** The size of the new TV UI at 100% UI zoom: a 1080p TV is then about 1185 x 667 dp. The owner chose it on the TV. */
+internal const val MONO_TV_BASE_SCALE = 0.81f
 
 /**
  * The TV's UI zoom while nothing is saved, and what Reset gives: 100% is the size every layout is designed
  * for (drawn at [MONO_TV_BASE_SCALE]). The one source; core gets it through `coreModule`.
  */
 internal const val MONO_TV_DEFAULT_ZOOM = 100
+
+/** [UiZoom.LOW_RAM_WARN] for the new TV UI: the zoom step at which things are as small as they were there at that one. */
+private const val MONO_TV_LOW_RAM_ZOOM = 95
+
+/** Below this UI zoom a TV with little memory is warned: the new UI draws smaller at the same zoom, so it warns earlier. */
+internal fun lowRamZoom(monoUi: Boolean): Int = if (monoUi) MONO_TV_LOW_RAM_ZOOM else UiZoom.LOW_RAM_WARN
+
+/** [lowRamZoom] of the UI on screen, provided at the Activity root beside its density. */
+internal val LocalLowRamZoom = staticCompositionLocalOf { UiZoom.LOW_RAM_WARN }
 
 /** Active resolved [MonoThemeId] provided once at the Activity root by [MonoShellTheme]. */
 internal val LocalMonoThemeId = staticCompositionLocalOf { MonoThemeId.MIDNIGHT }

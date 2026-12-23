@@ -3,8 +3,8 @@ package tv.own.owntv.ui.components.mono
 import androidx.compose.ui.unit.dp
 
 /**
- * Every card size in one place. At the default UI Zoom (90%) a 1080p TV is about 1067 dp wide, where a
- * row shows 6 grid posters, 7–8 home posters, 4 landscape cards or 5 channels, plus part of the next one.
+ * Every card size in one place. At 100% UI zoom a 1080p TV is about 1185 dp wide, where a row shows
+ * 9 posters, 5 landscape cards or 6 channels, some rows with only a part of the last one.
  */
 object CardSizes {
     val posterWidth = 144.dp
@@ -18,12 +18,15 @@ object CardSizes {
     val channelLogoWidth = 96.dp
     val channelLogoHeight = 52.dp
 
-    /** The Live page's compact card: 5 fill a row, and one row and most of the next show under the hero. */
+    /** The Live page's compact card: 6 fill a row, and two or more whole rows show under the hero. */
     val liveChannelWidth = 176.dp
     val liveChannelHeight = 112.dp
 
-    /** The widest quality badge fits beside it in a top corner, whenever it comes. */
+    /** At most; the widest quality badge fits beside it in a top corner, whenever it comes (`logoWidth`). */
     val liveLogoWidth = 68.dp
+
+    /** "FHD", measured in ui-shared's MonoLabelledNameTest. */
+    val liveWidestBadge = 44.dp
     val liveLogoHeight = 32.dp
     val liveCardSidePadding = 12.dp
 

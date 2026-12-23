@@ -206,11 +206,11 @@ class MonoBrowseLogicTest {
 
     @Test
     fun `the grid fills the width with the column count closest to the hub card`() {
-        // 1067dp TV minus 48dp either side: 971dp; hub cards are 112dp, 16dp apart.
-        val tv = gridFit(971f, 112f, 16f)
-        assertEquals(8, tv.columns)
+        // 1185dp TV minus 48dp either side: 1089dp; hub cards are 112dp, 16dp apart.
+        val tv = gridFit(1089f, 112f, 16f)
+        assertEquals(9, tv.columns)
         // Edge to edge: no strip left on the end side.
-        assertEquals(971f, tv.columns * tv.cardWidth + (tv.columns - 1) * 16f, 0.01f)
+        assertEquals(1089f, tv.columns * tv.cardWidth + (tv.columns - 1) * 16f, 0.01f)
         assertTrue(kotlin.math.abs(tv.cardWidth - 112f) < 112f * 0.05f)
         assertEquals(tv.cardWidth * 1.5f, tv.cardHeight, 0.01f)
         assertEquals(1, gridFit(50f, 112f, 16f).columns)

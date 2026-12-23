@@ -76,6 +76,6 @@ class LiveHomeRowPlaceTest {
         const val ROWS = 3
 
         /** What Home has under the pills at the normal zoom. */
-        const val ROOM = 283
+        const val ROOM = 326
     }
 }

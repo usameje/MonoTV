@@ -100,6 +100,11 @@ class SettingsPanelState {
 
 val LocalSettingsPanel = staticCompositionLocalOf<SettingsPanelState?> { null }
 
+/** Only the UI zoom's text names a number: the zoom below which it warns. */
+@Composable
+private fun settingHelpText(id: Int): String =
+    if (id == R.string.settings_help_zoom) stringResource(id, tv.own.owntv.features.shell.mono.LocalLowRamZoom.current) else stringResource(id, *NO_ARGS)
+
 /** Panel help text, choices, and remote hints for row [key]. */
 @Composable
 fun settingHelp(
@@ -112,7 +117,7 @@ fun settingHelp(
     recommended: Int = -1,
     pinnable: Boolean = true,
 ): SettingHelp {
-    val text = key?.let { SETTING_HELP[it] }?.let { stringResource(it, *NO_ARGS) } ?: desc.orEmpty()
+    val text = key?.let { SETTING_HELP[it] }?.let { settingHelpText(it) } ?: desc.orEmpty()
     if (value is SettingValue.Switch && choices.isEmpty()) {
         val rec = key?.let { SWITCH_RECOMMENDED[it] }?.let { if (it) 0 else 1 } ?: -1
         return SettingHelp(

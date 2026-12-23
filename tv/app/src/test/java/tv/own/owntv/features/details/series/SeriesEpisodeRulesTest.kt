@@ -5,6 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.database.entity.EpisodeEntity
+import tv.own.owntv.features.shell.mono.TvPage
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.HeroLines
 import tv.own.owntv.ui.components.mono.heroTextHeight
@@ -45,12 +46,11 @@ class SeriesEpisodeRulesTest {
     }
 
     /**
-     * The compact header, the season row and the whole strip must be on screen together. 1080p TV: 540 dp at
-     * scale 1, and the new interface draws at 0.9 × the UI zoom.
+     * The compact header, the season row and the whole strip must be on screen together.
      */
     @Test fun headerSeasonRowAndStripFitTogether() {
-        for (zoom in listOf(0.9f, 1f, 1.1f)) for (font in listOf(1f, 1.2f, 1.4f)) {
-            val screen = 540f / (zoom * 0.9f)
+        for (zoom in listOf(90, 100, 110, 125, 135)) for (font in listOf(1f, 1.2f, 1.4f)) {
+            val screen = TvPage.height(zoom)
             val needed = firstViewHeight(font)
             assertTrue("zoom=$zoom font=$font needs $needed of $screen", needed <= screen)
         }

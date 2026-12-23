@@ -326,16 +326,17 @@ private fun DisplaySizeStep(onNext: () -> Unit, onBack: () -> Unit) {
     val zoom by vm.uiZoomPercent.collectAsStateWithLifecycle()
     val fontSize by vm.fontSizePercent.collectAsStateWithLifecycle()
     val zoomFocus = rememberFirstFocus()
-    // Zoom below LOW_RAM_WARN can OOM a 2 GB device, so the first step under the line is gated
+    val lowRamZoom = tv.own.owntv.features.shell.mono.LocalLowRamZoom.current
+    // Zoom below that line can OOM a 2 GB device, so the first step under the line is gated
     // exactly as the Settings dialog gates it. Accepting once arms the rest of this visit; arriving
     // already below the line (a restored backup) must not nag.
-    var lowZoomAccepted by remember { mutableStateOf(zoom < UiZoom.LOW_RAM_WARN) }
+    var lowZoomAccepted by remember { mutableStateOf(zoom < lowRamZoom) }
     var pendingLowZoom by remember { mutableStateOf<Int?>(null) }
     val stepZoom: (Int) -> Unit = { dir ->
         if (dir > 0) vm.setZoom(zoom + UiZoom.STEP)
         else {
             val next = UiZoom.clamp(zoom - UiZoom.STEP)
-            if (next < UiZoom.LOW_RAM_WARN && !lowZoomAccepted) pendingLowZoom = next else vm.setZoom(next)
+            if (next < lowRamZoom && !lowZoomAccepted) pendingLowZoom = next else vm.setZoom(next)
         }
     }
     WizardFrame(
@@ -380,14 +381,14 @@ private fun DisplaySizeStep(onNext: () -> Unit, onBack: () -> Unit) {
         }
     }
 
-    // Accept-the-risk gate for zoom below LOW_RAM_WARN, the same prompt Settings shows. One
+    // Accept-the-risk gate for zoom below the low-memory line, the same prompt Settings shows. One
     // button, focus locked in every D-pad direction — OK accepts and applies the pending step, Back
     // cancels and leaves the zoom where it was.
     pendingLowZoom?.let { target ->
         // The same low-memory question Settings asks, as a Stage question with focus on Cancel.
         tv.own.owntv.ui.stage.StageConfirm(
             title = stringResource(R.string.settings_low_zoom_warning_title),
-            body = stringResource(R.string.settings_low_zoom_warning, UiZoom.LOW_RAM_WARN, UiZoom.LOW_RAM_WARN),
+            body = stringResource(R.string.settings_low_zoom_warning, lowRamZoom, lowRamZoom),
             confirm = stringResource(R.string.settings_low_zoom_accept),
             onConfirm = {
                 lowZoomAccepted = true

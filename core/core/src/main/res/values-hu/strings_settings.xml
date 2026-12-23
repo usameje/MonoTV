@@ -1507,7 +1507,7 @@
     <string name="settings_help_focus">A kijelölt elem körüli keret. Válassza ki a színét és vastagságát, hogy a kanapéról is könnyen követhető legyen.</string>
     <string name="settings_help_fonts">A MonoTV-ben mindenhol használt betűtípus és a szöveg mérete. Az ablakok is ugyanezt a betűtípust használják.</string>
     <string name="settings_help_popup_size">Egészében nagyobbra vagy kisebbre veszi az ablakokat, menüket és párbeszédablakokat. Akkor hasznos, ha zsúfoltnak tűnnek, vagy túl sokat takarnak a képernyőből.</string>
-    <string name="settings_help_zoom">Mindent átméretez a képernyőn. A nagyobb messziről jobban olvasható, a kisebben több fér el. 85%% alatt a kevés memóriájú tévéboxok kifuthatnak a memóriából.</string>
+    <string name="settings_help_zoom">Mindent átméretez a képernyőn. A nagyobb messziről jobban olvasható, a kisebben több fér el. <xliff:g id="zoom">%1$d</xliff:g>%% alatt a kevés memóriájú tévéboxok kifuthatnak a memóriából.</string>
     <string name="settings_help_animations">Bekapcsolva a panelek, menük és a kijelölés finoman mozognak. Kikapcsolva minden változás azonnali.</string>
     <string name="settings_help_navigation">Lebegő: a menü kis kapszulaként pihen a tartalom fölött, és balra lépve kinyílik. Rögzített: mindig saját helyet foglal. A méret szabja meg, mennyit mutat — csak ikonoktól a számokig és részletekig.</string>
     <string name="settings_help_live_layout">A Stage a kategóriákat a ◀ gombbal beúszó panelen mutatja, így a csatornalista és az előnézet kapja a helyet. A Külön a kategóriákat a lista mellett a képernyőn tartja.</string>
