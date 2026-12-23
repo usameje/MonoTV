@@ -188,6 +188,8 @@ One cleaning for all three, only for showing. A name the **user** typed is shown
 
 A heading keeps its shape test on the provider's name (3.1); only its title is cleaned. Nothing is written. The stored name, search key, guide matching and Customize stay as they are. Results are cached by name.
 
+**Two channels of one list with the same shown name** (owner, 2026-12-23): the provider's own quality word stands after the name as small, muted plain text (`North 1 · HD`), in the cards, the timetable and the row without a guide, until they are measured and their badges differ (`EqualNames`). It is worked out once per list from its ids and names, one light query away from the main thread; a list of more than 8,000 channels is left as it is. A name the user typed gets no word.
+
 ### 3.3 Labels of categories — `CategoryLabels`
 
 **Changed by the owner on 2026-12-23.** What the provider writes in front of a category and `LiveNames` takes off (`AR`, `US`, `VIP`, `4K`; never the brand `8K`) **always** shows as the label badge beside the name, not only when two names are equal. It keeps the provider's order. A name the user typed stays exactly as typed and never has a badge. Only categories: channel names and headings have none.

@@ -34,7 +34,9 @@ object ChannelQuality {
     }
 
     /** Where [channel]'s measured size is stored; null for a row without the provider's id. */
-    fun keyOf(channel: ChannelEntity): String? = enginePinKey(channel.sourceId, VideoContentKey.LIVE, channel.remoteId)
+    fun keyOf(channel: ChannelEntity): String? = keyOf(channel.sourceId, channel.remoteId)
+
+    fun keyOf(sourceId: Long, remoteId: String?): String? = enginePinKey(sourceId, VideoContentKey.LIVE, remoteId)
 
     /** A name's [tags] without those that promise a picture quality ("HD", "4K", "1080P"); "RAW" and the like stay. */
     fun withoutQuality(tags: List<String>): List<String> = tags.filter { it != "8K" && LiveNames.read(it).qualityRank == 0 }

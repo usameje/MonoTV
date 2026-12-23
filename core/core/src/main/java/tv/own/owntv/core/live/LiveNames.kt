@@ -34,6 +34,9 @@ object LiveNames {
 
     fun read(raw: String): LiveName = young[raw] ?: (old[raw] ?: parse(raw)).also { keep(raw, it) }
 
+    /** The word in [raw] that promises its picture quality, as a tag: "HD", "4K", "1080P". */
+    fun qualityWord(raw: String): String? = read(raw).tags.filter { it in RANKS }.maxByOrNull { RANKS.getValue(it) }
+
     private fun keep(raw: String, name: LiveName) {
         if (young.size >= CACHE_HALF) synchronized(this) {
             if (young.size >= CACHE_HALF) { old = young; young = ConcurrentHashMap() }

@@ -25,7 +25,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,8 +37,6 @@ import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.keyHint
-import tv.own.owntv.ui.shared.format.westernDigits
-import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** The recordings' and reminders' start times, by channel. */
@@ -126,12 +123,10 @@ private fun ChannelCell(channel: ChannelEntity?, focused: Boolean) {
         ) {
             OwnTVIcon(OwnTVIcon.LIVE_TV, colors.onSurfaceMuted, Modifier.size(18.dp))
         }
-        MonoText(
-            text = shown.name.westernDigits(),
+        LiveChannelNameText(
+            channel, shown.name,
             style = MonoThemeTokens.typography.cardTitle.copy(fontSize = 13.sp, lineHeight = STRIP_LINE, fontWeight = FontWeight.Medium),
-            color = colors.onBackground,
             maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
         ChannelQualityRoom(shown.qualityKey, Alignment.CenterEnd)

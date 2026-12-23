@@ -283,6 +283,7 @@
 1	log	app/src/main/java/tv/own/owntv/features/live/ZapTuneDelay.kt	rapid (previous press ${nowMs - (lastPressMs ?: nowMs)}ms ago)$panel
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveChannelGrid.kt	live_card
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveChannelGrid.kt	live_heading
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveEqualNames.kt	· $word
 1	empty	app/src/main/java/tv/own/owntv/features/live/mono/LiveGuideEffects.kt	\0
 1	regex	app/src/main/java/tv/own/owntv/features/live/mono/LiveGuideEffects.kt	\\s+
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveGuidePane.kt	no_guide_row

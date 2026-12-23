@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import tv.own.owntv.core.categorylock.onProfileSwitch
+import tv.own.owntv.core.database.dao.LiveRowDao
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.settings.SettingsRepository.LiveView
@@ -43,9 +44,10 @@ internal class LiveViewChoice {
 }
 
 /** What the Live page remembers while it is off screen: behind the player, and while another tab is open. */
-internal class LivePageViewModel(private val settings: SettingsRepository) : ViewModel() {
+internal class LivePageViewModel(private val settings: SettingsRepository, rows: LiveRowDao) : ViewModel() {
     val memory = LiveFocusMemory()
     val view = LiveViewChoice()
+    val equalNames = LiveEqualNames(rows)
 
     fun choose(view: LiveView) {
         this.view.chosen(view)

@@ -1,0 +1,98 @@
+package tv.own.owntv.features.live.mono
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LastBaseline
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.withContext
+import tv.own.owntv.core.database.dao.LiveRowDao
+import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.live.EqualName
+import tv.own.owntv.core.live.EqualNames
+import tv.own.owntv.core.live.LiveListAsk
+import tv.own.owntv.core.live.rows
+import tv.own.owntv.features.live.LocalMeasuredSizes
+import tv.own.owntv.ui.shared.format.westernDigits
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+
+/** The channels of the list on show that have another one's name, by id. A state, so only their cards are redrawn. */
+internal val LocalEqualNames = staticCompositionLocalOf<State<Map<Long, EqualName>>> { mutableStateOf(emptyMap()) }
+
+/** Looks up once per list which of its names are equal, away from the main thread and after the list itself is read. */
+@Stable
+internal class LiveEqualNames(private val dao: LiveRowDao) {
+    private val found = mutableStateOf<Map<Long, EqualName>>(emptyMap())
+    val names: State<Map<Long, EqualName>> get() = found
+
+    suspend fun follow(asks: Flow<LiveListAsk?>) = asks.collectLatest { ask ->
+        if (ask == null) { found.value = emptyMap(); return@collectLatest }
+        delay(LIST_FIRST_MS)
+        dao.rows(ask).conflate().collect { rows ->
+            found.value = withContext(Dispatchers.Default) { EqualNames.of(ask, rows) }
+            delay(REST_MS)
+        }
+    }
+
+    private companion object {
+        /** The cards are read and drawn first. */
+        const val LIST_FIRST_MS = 300L
+
+        /** A sync changes the list many times in a row. */
+        const val REST_MS = 1_000L
+    }
+}
+
+/** The word to say after the channel's name; null for nearly all of them. */
+@Composable
+private fun equalWord(channel: ChannelEntity): String? {
+    val equal = LocalEqualNames.current
+    val sizes = LocalMeasuredSizes.current
+    val word by remember(equal, sizes, channel.id) { derivedStateOf { equal.value[channel.id]?.wordWith(sizes.value) } }
+    return word
+}
+
+/** A channel's [name]; where the list has an equal one, the provider's quality word stands after it, small and muted. */
+@Composable
+internal fun LiveChannelNameText(
+    channel: ChannelEntity, name: String, style: TextStyle, maxLines: Int, modifier: Modifier = Modifier, textAlign: TextAlign = TextAlign.Unspecified,
+) {
+    val word = equalWord(channel)
+    val text = name.westernDigits()
+    val color = MonoThemeTokens.colors.onBackground
+    if (word == null) return MonoText(text, modifier, style, color, maxLines, overflow = TextOverflow.Ellipsis, textAlign = textAlign)
+    val centred = textAlign == TextAlign.Center
+    Row(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs, if (centred) Alignment.CenterHorizontally else Alignment.Start),
+    ) {
+        MonoText(
+            text, Modifier.weight(1f, fill = false).alignBy { it[LastBaseline] }, style, color, maxLines,
+            overflow = TextOverflow.Ellipsis, textAlign = textAlign,
+        )
+        MonoText(
+            "· $word", Modifier.alignBy { it[LastBaseline] },
+            MonoThemeTokens.typography.meta.copy(fontSize = WORD_SIZE), MonoThemeTokens.colors.onSurfaceMuted, maxLines = 1,
+        )
+    }
+}
+
+private val WORD_SIZE = 11.sp

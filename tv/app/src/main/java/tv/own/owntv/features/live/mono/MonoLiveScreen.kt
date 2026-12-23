@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -88,6 +89,7 @@ internal fun MonoLiveScreen(monoLive: MonoLiveHost, calls: LivePageCalls, modifi
         val sealed by liveVm.selectedSealed.collectAsStateWithLifecycle()
         val previewOn by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
         LivePreviewLayer(liveVm.previewEngine, calls.previewEnabled && previewOn && !sealed)
+        LaunchedEffect(liveVm, page) { page.equalNames.follow(liveVm.listAsk) }
         LiveFrame(state, monoLive, maxHeight)
         LivePageOverlays(state, monoLive, calls)
     }
@@ -118,7 +120,7 @@ private fun BoxScope.LiveFrame(state: LivePageState, monoLive: MonoLiveHost, hei
             .padding(horizontal = spacing.tvSafeHorizontal),
     ) {
         LivePillRow(state, Modifier.padding(bottom = spacing.sm))
-        CompositionLocalProvider(LocalMonoHint provides hints) {
+        CompositionLocalProvider(LocalMonoHint provides hints, LocalEqualNames provides state.page.equalNames.names) {
             val below = Modifier.fillMaxWidth().weight(1f)
             when {
                 !state.page.view.ready -> Unit

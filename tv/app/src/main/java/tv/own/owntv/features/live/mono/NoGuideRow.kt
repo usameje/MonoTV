@@ -107,11 +107,10 @@ private fun NoGuideCard(slot: TimetableSlot, id: Long, index: Int) {
                     fill = Color.Transparent, surface = MonoThemeTokens.colors.surface,
                 ) { SideEffect { noLogo = true } }
             }
-            MonoText(
-                text = name.westernDigits(),
+            LiveChannelNameText(
+                channel, name,
                 style = MonoThemeTokens.typography.cardTitle.copy(fontSize = 12.sp, lineHeight = 16.sp),
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )

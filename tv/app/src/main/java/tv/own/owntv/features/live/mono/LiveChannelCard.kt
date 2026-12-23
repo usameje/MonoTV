@@ -87,21 +87,22 @@ internal fun LiveChannelCard(slot: LiveCardSlot, channel: ChannelEntity, index: 
             .focusRequester(slot.focus.requester(index))
             .onFocusChanged { if (it.isFocused) slot.focus.focused(index, channel) },
     ) { focused ->
-        CardBody(shown.name, channel.displayLogoUrl, programme, slot.now, focused)
+        CardBody(channel, shown.name, programme, slot.now, focused)
         CardMarks(shown.qualityKey, favorite)
     }
 }
 
 @Composable
 private fun CardBody(
+    channel: ChannelEntity,
     name: String,
-    logo: String?,
     programme: XtEpgEntry?,
     now: State<Long>,
     focused: Boolean,
 ) {
     val colors = MonoThemeTokens.colors
     val typography = MonoThemeTokens.typography
+    val logo = channel.displayLogoUrl
     var logoFailed by remember(logo) { mutableStateOf(false) }
     val hasLogo = !logo.isNullOrBlank() && !logoFailed
     val progress = programme?.let { nowProgress(it, now.value) }
@@ -122,12 +123,10 @@ private fun CardBody(
             ) { SideEffect { logoFailed = true } }
             Spacer(Modifier.height(LOGO_GAP))
         }
-        MonoText(
-            text = name.westernDigits(),
+        LiveChannelNameText(
+            channel, name,
             style = if (hasLogo) typography.cardTitle.copy(fontSize = CARD_NAME, lineHeight = CARD_LINE) else typography.heading,
-            color = colors.onBackground,
             maxLines = if (progress == null) 2 else 1,
-            overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
