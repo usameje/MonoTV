@@ -236,6 +236,9 @@ interface MetadataProvider {
      */
     suspend fun trendingPage(type: MetadataType, page: Int): TrendingFeedPage?
 
+    /** One page of a hub row's [list] for the country [region], ranked as [trendingPage] is; null when it fails. */
+    suspend fun listPage(list: TmdbList, page: Int, region: String): TrendingFeedPage? = null
+
     /**
      * Search movies by cleaned [title] (+ optional [year]). Best matches first.
      * **Empty list = TMDB answered "no results"** (callers may negative-cache);

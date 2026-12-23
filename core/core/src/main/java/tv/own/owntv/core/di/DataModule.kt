@@ -165,6 +165,8 @@ val dataModule = module {
     // Gates the TMDB Trending download to once a day per playlist and holds the shared
     // candidate list; deliberately DataStore, not Room (derived state, no migration, no backup).
     single { tv.own.owntv.core.trending.TrendingScheduleStore(androidContext()) }
+    single { tv.own.owntv.core.trending.TmdbListStore(androidContext()) }
+    single { tv.own.owntv.core.trending.TmdbListRepository(get(), get(), get(), get(), get()) }
     single { tv.own.owntv.core.trending.TrendingRepository(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single<tv.own.owntv.core.catalog.ColonPrefixStore> { tv.own.owntv.core.catalog.PlaylistColonPrefixStore(androidContext()) }
     single { tv.own.owntv.core.database.CatalogNormStore(get()) }

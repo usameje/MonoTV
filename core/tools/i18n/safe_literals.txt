@@ -3332,6 +3332,37 @@
 1	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbImageSelector.kt	vote_average
 1	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbImageSelector.kt	width
 1	locale	core/src/main/java/tv/own/owntv/core/metadata/TmdbImageSelector.kt	xx
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	$field.gte
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	$field.lte
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	&
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	/3/
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	10763,10764,10766,10767
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	213
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	50
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	8
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	=
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	?
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	UTF-8
+2	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	air_date
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	api_key
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	discover/movie
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	discover/tv
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	first_air_date
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	flatrate
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	language
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	movie/now_playing
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	movie/popular
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	page
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	popularity.desc
+2	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	primary_release_date
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	region
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	sort_by
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	vote_count.gte
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	watch_region
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	with_networks
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	with_watch_monetization_types
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	with_watch_providers
+1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbList.kt	without_genres
 2	empty	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	\0
 1	log	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	$labelPrefix-details-$tmdbId
 6	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	&api_key=
@@ -3361,6 +3392,7 @@
 1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	?include_image_language=
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	?page=
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	?query=
+1	log	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	List ${list.name} page=$page
 1	log	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	TMDB $label failed: $reason
 1	log	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	TMDB $label failed: 404
 1	log	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	TMDB Trending parse failed type=$type page=$page
@@ -6785,6 +6817,12 @@
 1	mime	core/src/main/java/tv/own/owntv/core/timeshift/TimeshiftSession.kt	video/mp2t
 1	mime	core/src/main/java/tv/own/owntv/core/timeshift/TimeshiftSession.kt	video/mp4
 1	file-path	core/src/main/java/tv/own/owntv/core/timeshift/TimeshiftStorage.kt	timeshift
+1	log	core/src/main/java/tv/own/owntv/core/trending/TmdbListRepository.kt	TmdbLists
+1	uri	core/src/main/java/tv/own/owntv/core/trending/TmdbListRepository.kt	US
+2	json	core/src/main/java/tv/own/owntv/core/trending/TmdbListRepository.kt	at
+1	log	core/src/main/java/tv/own/owntv/core/trending/TmdbListRepository.kt	list ${list.name} failed
+1	uri	core/src/main/java/tv/own/owntv/core/trending/TmdbListRepository.kt	owntv_tmdb_lists
+2	json	core/src/main/java/tv/own/owntv/core/trending/TmdbListRepository.kt	titles
 1	protocol	core/src/main/java/tv/own/owntv/core/trending/TrendingAvailability.kt	no VOD content
 1	empty	core/src/main/java/tv/own/owntv/core/trending/TrendingMatcher.kt	\0
 1	sql	core/src/main/java/tv/own/owntv/core/trending/TrendingMatcher.kt	$it*

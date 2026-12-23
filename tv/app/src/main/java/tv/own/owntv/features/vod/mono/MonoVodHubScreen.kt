@@ -7,6 +7,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,6 +60,8 @@ internal class MonoHubUi<T : Any>(
     val favoriteItems: List<T>,
     val topRatedItems: List<T>,
     val recentItems: List<T>,
+    /** The rows of TMDB's lists, always all of them; one without titles does not show. */
+    val tmdbRows: List<MonoTmdbRow<T>>,
     val railItems: List<LiveRailItem>,
     val categoryCounts: Map<Long, Int>,
     /** What each Continue watching card plays, by its title's id. */
@@ -123,14 +126,13 @@ internal fun <T : Any> MonoVodHubScreen(
     val heroState = monoBrowse.heroState
     val focus = remember { HubFocus() }
     val context = HubRowContext(ui, cards, actions, heroState, focus)
-    val visibleRowKeys = remember(
-        ui.continueItems.isNotEmpty(), ui.favoriteItems.isNotEmpty(), ui.topRatedItems.isNotEmpty(), ui.recentItems.isNotEmpty(),
-    ) {
-        hubRowKeys(ui)
-    }
+    val visibleRowKeys = hubRowKeys(ui)
     HubEntryHook(context, onEntryHook)
     focus.row(HUB_ROW_CONTINUE).OnRowGone(ui.continueItems.isEmpty()) { context.toEntry() }
     focus.row(HUB_ROW_MY_LIST).OnRowGone(ui.favoriteItems.isEmpty()) { context.toEntry() }
+    ui.tmdbRows.forEach { tmdb ->
+        key(tmdb.key) { focus.row(tmdb.key).OnRowGone(tmdb.items.isEmpty()) { context.toEntry() } }
+    }
     focus.row(HUB_ROW_TOP_RATED).OnRowGone(ui.topRatedItems.isEmpty()) { context.toEntry() }
     focus.row(HUB_ROW_RECENT).OnRowGone(ui.recentItems.isEmpty()) { context.toEntry() }
 
@@ -148,6 +150,7 @@ internal fun <T : Any> MonoVodHubScreen(
         continueRow(context)
         myListRow(context)
         row(HUB_ROW_CATEGORIES, visible = true) { CategoriesRow(context) }
+        tmdbRows(context)
         highlightRows(context)
     }
 }
@@ -156,6 +159,7 @@ internal fun <T : Any> hubRowKeys(ui: MonoHubUi<T>): List<String> = buildList {
     if (ui.continueItems.isNotEmpty()) add(HUB_ROW_CONTINUE)
     if (ui.favoriteItems.isNotEmpty()) add(HUB_ROW_MY_LIST)
     add(HUB_ROW_CATEGORIES)
+    ui.tmdbRows.forEach { if (it.items.isNotEmpty()) add(it.key) }
     if (ui.topRatedItems.isNotEmpty()) add(HUB_ROW_TOP_RATED)
     if (ui.recentItems.isNotEmpty()) add(HUB_ROW_RECENT)
 }
@@ -307,6 +311,15 @@ private fun <T : Any> HeroRows.myListRow(context: HubRowContext<T>) {
             items = ui.favoriteItems,
             seeAll = seeAll(context, stringResource(R.string.home_see_all), LiveKey.Favorites, HUB_ROW_MY_LIST),
         )
+    }
+}
+
+/** No "See all": the row is all the playlists hold of the list, up to its limit. */
+private fun <T : Any> HeroRows.tmdbRows(context: HubRowContext<T>) {
+    context.ui.tmdbRows.forEach { tmdb ->
+        row(tmdb.key, visible = tmdb.items.isNotEmpty()) {
+            MonoVodPosterRow(context = context, title = stringResource(tmdb.titleRes), rowKey = tmdb.key, items = tmdb.items, seeAll = null)
+        }
     }
 }
 

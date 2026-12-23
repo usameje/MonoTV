@@ -58,6 +58,11 @@
 
     <!-- Movies & Series Browse (Mono) -->
     <string name="browse_row_top_rated">الأعلى تقييماً</string>
+    <string name="browse_row_popular">الأكثر شعبية</string>
+    <string name="browse_row_in_theatres">في السينما الآن</string>
+    <string name="browse_row_airing">يُعرض الآن</string>
+    <string name="browse_row_new_streaming">جديد على منصات البث</string>
+    <string name="browse_row_new_netflix">جديد على Netflix</string>
     <string name="browse_all_categories">جميع التصنيفات</string>
     <string name="browse_filter_sort">التصفية والترتيب</string>
     <string name="browse_filter_sort_active">التصفية والترتيب · %1$s+</string>

@@ -14,8 +14,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -49,6 +51,7 @@ import tv.own.owntv.core.metadata.toCachedArtwork
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.core.trending.TmdbListRepository
 import tv.own.owntv.features.home.ContinueCard
 import tv.own.owntv.features.home.toContinueCard
 
@@ -82,6 +85,7 @@ internal class MonoVodHubViewModel(
     private val metadata: MetadataRepository,
     database: OwnTVDatabase,
     val seasonCounts: StoredSeasonCounts,
+    private val tmdbLists: TmdbListRepository,
 ) : ViewModel() {
 
     private val ratingDao = database.effectiveRatingDao()
@@ -318,6 +322,33 @@ internal class MonoVodHubViewModel(
     private val _seriesArtwork = MutableStateFlow<Map<Long, CachedArtwork>>(emptyMap())
     val seriesArtwork: StateFlow<Map<Long, CachedArtwork>> = _seriesArtwork.asStateFlow()
 
+    /** The rows of TMDB's lists (see [tmdbRowsFlow]). */
+    val movieTmdbRows: StateFlow<List<MonoTmdbRow<MovieEntity>>> = tmdbRowsFlow(movieLists, MediaType.MOVIE) { (_, rules), ids ->
+        movieDao.getByIds(ids).filter { rules.shows(it) }.map { rules.named(it) }.associateBy { it.id }.also { warmMovieArtwork(it.values.toList()) }
+    }
+
+    val seriesTmdbRows: StateFlow<List<MonoTmdbRow<SeriesEntity>>> = tmdbRowsFlow(seriesLists, MediaType.SERIES) { (_, rules), ids ->
+        seriesDao.getSeriesByIds(ids).filter { rules.shows(it) }.map { rules.named(it) }.associateBy { it.id }.also { warmSeriesArtwork(it.values.toList()) }
+    }
+
+    /** Matched again when the hub is shown again or the trending titles change, both of which follow a sync; empty at once for a new scope. */
+    private fun <T> tmdbRowsFlow(lists: StateFlow<Lists>, type: MediaType, read: suspend (Lists, List<Long>) -> Map<Long, T>): StateFlow<List<MonoTmdbRow<T>>> {
+        val none = tmdbRows<T>(if (type == MediaType.SERIES) MetadataType.TV else MetadataType.MOVIE)
+        return lists.map { it.scope }.distinctUntilChanged().flatMapLatest { scope ->
+            flow {
+                emit(none)
+                if (!scope.isEmpty) emitAll(
+                    combine(lists, favoritesTick, trending) { now, _, _ -> now }.flatMapLatest { now ->
+                        tmdbLists.matches(type, scope.sourceIds, scope.blockedCategoryIds, MonoBrowseMetrics.RowPreviewLimit).map { found ->
+                            val titles = read(now, found.values.flatten().distinct())
+                            none.map { row -> row.copy(items = found[row.list].orEmpty().mapNotNull(titles::get)) }
+                        }
+                    },
+                )
+            }
+        }.flowOn(Dispatchers.IO).stateIn(viewModelScope, SharingStarted.Eagerly, none)
+    }
+
     /** Level 1 hero slides: what is trending on TMDB (see [loadMovieSlides]). */
     private val _movieSlides = MutableStateFlow<List<MovieEntity>>(emptyList())
     val movieSlides: StateFlow<List<MovieEntity>> = _movieSlides.asStateFlow()
@@ -542,10 +573,6 @@ internal class MonoVodHubViewModel(
         _seriesTrailerKeys.update { it + (seriesId to trailerKey) }
     }
 }
-
-/** The hero's slides: [trending] alone, however few, and [rated] only without any. */
-internal suspend fun <T> trendingSlides(trending: List<T>, count: Int, rated: suspend () -> List<T>): List<T> =
-    trending.ifEmpty { rated() }.take(count)
 
 internal suspend fun <T : Any> loadOneShotPage(
     limit: Int,

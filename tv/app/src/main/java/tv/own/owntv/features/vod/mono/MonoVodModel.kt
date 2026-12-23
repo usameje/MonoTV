@@ -87,6 +87,7 @@ internal interface MonoVodModel<T : Any> {
     val slides: StateFlow<List<T>>
     val topRated: StateFlow<List<T>>
     val recent: StateFlow<List<T>>
+    val tmdbRows: StateFlow<List<MonoTmdbRow<T>>>
     val continueItems: StateFlow<List<T>>
     /** "My List": the favourites, in their own order. */
     val favorites: StateFlow<List<T>>

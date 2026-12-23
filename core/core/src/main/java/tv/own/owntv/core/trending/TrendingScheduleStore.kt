@@ -139,7 +139,7 @@ class TrendingScheduleStore(private val context: Context) {
             seriesPagesLoaded = root.optInt("seriesPagesLoaded", 1),
         )
 
-        private fun TrendingCandidate.encode(): JSONObject = JSONObject()
+        internal fun TrendingCandidate.encode(): JSONObject = JSONObject()
             .put("id", tmdbId)
             .put("t", localizedTitle)
             .put("o", originalTitle)
@@ -151,7 +151,7 @@ class TrendingScheduleStore(private val context: Context) {
             .put("pop", popularity)
             .put("rank", trendingRank)
 
-        private fun JSONArray?.decode(type: MetadataType): List<TrendingCandidate> {
+        internal fun JSONArray?.decode(type: MetadataType): List<TrendingCandidate> {
             val array = this ?: return emptyList()
             val out = ArrayList<TrendingCandidate>(array.length())
             for (index in 0 until array.length()) {

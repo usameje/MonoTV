@@ -367,13 +367,14 @@ private fun <T : Any> MonoBrowseHub(context: MonoBrowseContext<T>, toast: (Int) 
     val slides by model.slides.collectAsStateWithLifecycle()
     val topRated by model.topRated.collectAsStateWithLifecycle()
     val recent by model.recent.collectAsStateWithLifecycle()
+    val tmdbRows by model.tmdbRows.collectAsStateWithLifecycle()
     val continueItems by model.continueItems.collectAsStateWithLifecycle()
     val favorites by model.favorites.collectAsStateWithLifecycle()
     val trailerKeys by model.trailerKeys.collectAsStateWithLifecycle()
     LaunchedEffect(slides.isNotEmpty()) { if (slides.isNotEmpty()) VodPerf.page(model.series, "slides", slides.size) }
     LaunchedEffect(topRated.isNotEmpty()) { if (topRated.isNotEmpty()) VodPerf.page(model.series, "highlights", topRated.size) }
-    LaunchedEffect(slides, continueItems, favorites, topRated, recent) {
-        model.requestSeasonCounts((slides + continueItems + favorites + topRated + recent).map(model::id).distinct())
+    LaunchedEffect(slides, continueItems, favorites, topRated, recent, tmdbRows) {
+        model.requestSeasonCounts((slides + continueItems + favorites + topRated + recent + tmdbRows.flatMap { it.items }).map(model::id).distinct())
     }
     LaunchedEffect(slides) { slides.forEach(model::requestFacts) }
     LaunchedEffect(slides.size) {
@@ -412,6 +413,7 @@ private fun <T : Any> hubUi(
     val model = context.model
     val topRated by model.topRated.collectAsStateWithLifecycle()
     val recent by model.recent.collectAsStateWithLifecycle()
+    val tmdbRows by model.tmdbRows.collectAsStateWithLifecycle()
     val continueItems by model.continueItems.collectAsStateWithLifecycle()
     val favorites by model.favorites.collectAsStateWithLifecycle()
     val continueCards by model.continueCards.collectAsStateWithLifecycle()
@@ -429,6 +431,7 @@ private fun <T : Any> hubUi(
         favoriteItems = favorites,
         topRatedItems = topRated,
         recentItems = recent,
+        tmdbRows = tmdbRows,
         railItems = context.railItems,
         categoryCounts = counts,
         continueCards = continueCards,

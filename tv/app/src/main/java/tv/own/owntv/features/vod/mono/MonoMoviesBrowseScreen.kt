@@ -85,6 +85,7 @@ private class MovieBrowseModel(
     override val slides = hub.movieSlides
     override val topRated = hub.movieTopRated
     override val recent = hub.movieRecent
+    override val tmdbRows = hub.movieTmdbRows
     override val continueItems = hub.movieContinue
     override val favorites = hub.movieFavorites
     override val continueCards = hub.movieContinueCards

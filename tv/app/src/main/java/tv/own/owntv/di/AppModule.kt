@@ -145,6 +145,7 @@ val appModule = module {
             metadata = get(),
             database = get(),
             seasonCounts = get(),
+            tmdbLists = get(),
         )
     }
     viewModelOf(::SetupViewModel)
