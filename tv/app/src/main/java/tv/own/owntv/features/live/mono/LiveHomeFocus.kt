@@ -43,7 +43,7 @@ internal sealed interface HomeStep {
     data object Stay : HomeStep
 }
 
-/** The last row focus was in, and the last card of each row: by channel, so a row that changed still has it. */
+/** The last row focus was in, and the last card of each row: by channel, so a row that changed still has it. Up and Down start a row anew. */
 internal class LiveHomeMemory {
     private var row: LiveKey? = null
     private var rowAt = 0
@@ -66,7 +66,7 @@ internal class LiveHomeMemory {
         if (at >= 0) note(rows, left.key, at)
     }
 
-    /** The card focus enters [row] on: the one used last, or the one now in its place. */
+    /** The card focus comes back to in [row]: the one used last, or the one now in its place. */
     fun cardIn(row: LiveHomeRow): Int {
         val spot = cards[row.key] ?: return 0
         if (spot.channelId == SEE_ALL_CARD) return row.channels.size
@@ -80,15 +80,16 @@ internal class LiveHomeMemory {
         return HomePlace(at, cardIn(rows[at]))
     }
 
-    /** One step from [from]. Up and down go to the card used last in the next row. */
+    /** Down into the rows: the row focus was in starts at its first card. */
+    fun restartRow() { row?.let(cards::remove) }
+
+    /** One step from [from]. Up and down go to the first card of the next row. */
     fun step(rows: List<LiveHomeRow>, from: HomePlace, move: GridMove): HomeStep = when (move) {
-        GridMove.UP -> if (from.row == 0) HomeStep.Above else into(rows, from.row - 1)
-        GridMove.DOWN -> if (from.row >= rows.lastIndex) HomeStep.Stay else into(rows, from.row + 1)
+        GridMove.UP -> if (from.row == 0) HomeStep.Above else HomeStep.To(HomePlace(from.row - 1, 0))
+        GridMove.DOWN -> if (from.row >= rows.lastIndex) HomeStep.Stay else HomeStep.To(HomePlace(from.row + 1, 0))
         GridMove.START -> if (from.card == 0) HomeStep.Start else HomeStep.To(from.copy(card = from.card - 1))
         GridMove.END -> if (from.card >= rows[from.row].channels.size) HomeStep.Stay else HomeStep.To(from.copy(card = from.card + 1))
     }
-
-    private fun into(rows: List<LiveHomeRow>, row: Int) = HomeStep.To(HomePlace(row, cardIn(rows[row])))
 
     fun clear() {
         row = null
@@ -205,7 +206,8 @@ internal class LiveHomeFocus(private val home: LiveHome, private val scope: Coro
         }
     }
 
-    fun toRow(index: Int) { rows.getOrNull(index)?.let { go(HomePlace(index, home.memory.cardIn(it))) } }
+    /** CH+ and CH-: as with Up and Down. */
+    fun toRow(index: Int) { if (index in rows.indices) go(HomePlace(index, 0)) }
 
     /** Focus goes elsewhere: nothing on its way may bring it back. */
     fun leave() {

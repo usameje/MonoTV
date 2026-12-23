@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
@@ -163,13 +164,19 @@ internal fun <T : Any> hubRowKeys(ui: MonoHubUi<T>): List<String> = buildList {
 private fun <T : Any> HubEntryHook(context: HubRowContext<T>, onEntryHook: (((() -> Boolean)?) -> Unit)?) {
     val hasHero = context.ui.heroSlides.isNotEmpty()
     DisposableEffect(onEntryHook, hasHero) {
-        onEntryHook?.invoke { context.toEntry() }
+        onEntryHook?.invoke { context.toEntry(FocusDirection.Down) }
         onDispose { onEntryHook?.invoke(null) }
     }
 }
 
-private fun <T : Any> HubRowContext<T>.toEntry(): Boolean = runCatching {
-    if (ui.heroSlides.isNotEmpty()) heroState.play.requestFocus() else heroState.firstRow.requestFocus()
+/** [direction] is Down for the key on the tabs; a row of cards then takes its first one. */
+private fun <T : Any> HubRowContext<T>.toEntry(direction: FocusDirection = FocusDirection.Enter): Boolean = runCatching {
+    val cardsFirst = ui.continueItems.isNotEmpty() || ui.favoriteItems.isNotEmpty()
+    when {
+        ui.heroSlides.isNotEmpty() -> heroState.play.requestFocus()
+        // The category chips find their place themselves.
+        else -> heroState.firstRow.requestFocus(if (cardsFirst) direction else FocusDirection.Enter)
+    }
 }.getOrDefault(false)
 
 /**

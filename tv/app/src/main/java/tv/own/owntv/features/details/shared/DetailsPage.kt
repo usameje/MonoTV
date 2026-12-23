@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import kotlinx.coroutines.CoroutineScope
@@ -55,7 +56,7 @@ internal class DetailsPageState(val focus: DetailsFocus, val rows: LazyListState
     }
 
     /** Down from the hero: the two fixed states swap (fades only), then [focusFirst] moves focus into the rows. */
-    fun toRows(focusFirst: () -> Unit = { runCatching { focus.firstRow.requestFocus() } }) {
+    fun toRows(focusFirst: () -> Unit = { runCatching { focus.firstRow.requestFocus(FocusDirection.Down) } }) {
         collapsed = true
         scope.launch {
             rows.scrollToItem(0)

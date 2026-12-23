@@ -172,6 +172,7 @@ internal class LivePageState(
 
     /** Down from the pills: in the guide the pills at the start stand over the category list, in a search over its categories. */
     fun belowPills() {
+        if (atHome) page.home.memory.restartRow()
         if (guide && content != LiveContent.NO_PLAYLIST && LivePills.overCategories(pills.last)) toCategories()
         else if (!atSearch || !chips.enter()) enterCards()
     }

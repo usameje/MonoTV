@@ -21,10 +21,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -36,6 +39,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.zIndex
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 import tv.own.owntv.ui.shared.components.MonoCountBadge
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -82,7 +88,8 @@ internal class StartAlignedBringIntoViewSpec(
 }
 
 /**
- * A titled row of cards that comes back to the card last focused. With a [seeAll] card, only the first
+ * A titled row of cards. Up and Down enter it on its first card, scrolled to the start; focus sent back to it any
+ * other way (a panel closed) returns to the card last focused. With a [seeAll] card, only the first
  * [MAX_ROW_ITEMS] items are shown.
  *
  * [key] must be stable and unique in the row, and of a type a Bundle can hold.
@@ -116,6 +123,8 @@ fun <T> ContentRow(
         StartAlignedBringIntoViewSpec(startPaddingPx, rtl)
     }
     val shown = if (seeAll != null) items.take(MAX_ROW_ITEMS) else items
+    val firstCard = remember { FirstCardEntry(listState) }.also { it.scope = rememberCoroutineScope() }
+    val firstKey = shown.firstOrNull()?.let(key) ?: SEE_ALL_FOCUS_KEY
     // The row keeps its own memory: focusRestorer() left focus on whichever card was nearest.
     var lastFocused by rememberSaveable { mutableStateOf(initialFocusedKey) }
     val restoreRequester = remember { FocusRequester() }
@@ -129,6 +138,7 @@ fun <T> ContentRow(
     fun Modifier.remembered(cardKey: Any) = this
         .restoreFocusWhenPlaced(restoreKey != null && cardKey == restoreKey, restoreRequester, onRestored)
         .zIndex(if (cardKey == lastFocused) 1f else 0f)
+        .then(if (cardKey == firstKey) Modifier.focusRequester(firstCard.requester) else Modifier)
         .then(if (cardKey == lastFocused) Modifier.focusRequester(focusedCardRequester) else Modifier)
         .onFocusChanged {
             if (it.hasFocus) {
@@ -149,9 +159,13 @@ fun <T> ContentRow(
                 state = listState,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .onFocusChanged { firstCard.inRow = it.hasFocus }
                     .focusProperties {
-                        // Does nothing until a card has had focus, or while that card is scrolled away.
-                        onEnter = { if (lastFocused != null) runCatching { focusedCardRequester.requestFocus() } }
+                        onEnter = {
+                            if (requestedFocusDirection == FocusDirection.Up || requestedFocusDirection == FocusDirection.Down) firstCard.enter()
+                            // Does nothing until a card has had focus, or while that card is scrolled away.
+                            else if (lastFocused != null) runCatching { focusedCardRequester.requestFocus() }
+                        }
                     }
                     .focusGroup(),
                 // Room around the cards for the focused one to grow into: a row clips at its edges.
@@ -174,6 +188,32 @@ fun <T> ContentRow(
                 }
             }
         }
+    }
+}
+
+/** Up or Down into a row: its first card, wherever the row was scrolled to. */
+private class FirstCardEntry(private val list: LazyListState) {
+    val requester = FocusRequester()
+    lateinit var scope: CoroutineScope
+
+    /** A card of the row has focus. */
+    var inRow = false
+
+    fun enter() {
+        var entering = true
+        // Runs on at once: a card that was scrolled away is there again before the focus asks for it.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val there = runCatching { list.scrollToItem(0) }.isSuccess
+            if (entering) return@launch
+            // It had to wait for a scroll that was running, or gave way to one: only while focus is still in the row.
+            if (!there) {
+                list.requestScrollToItem(0)
+                withFrameNanos { }
+            }
+            if (inRow) runCatching { requester.requestFocus() }
+        }
+        runCatching { requester.requestFocus() }
+        entering = false
     }
 }
 
