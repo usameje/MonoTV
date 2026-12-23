@@ -99,6 +99,23 @@ class PlaybackErrorLogTest {
         assertEquals("NETWORK", entry.persistedReasonValue())
     }
 
+    @Test
+    fun anErrorKeepsItsFailureAndTheEnginesWords() {
+        val codec = PlaybackFailure.HardwareFormat(resolution = "4K", codec = "HEVC")
+        assertEquals("$codec: MediaCodec: err 0x80001000", PlaybackErrorLog.errorText(codec, "MediaCodec: err 0x80001000"))
+        assertEquals("a failure without engine text is written too", "NotStreaming", PlaybackErrorLog.errorText(PlaybackFailure.NotStreaming, null))
+        assertEquals("HTTP error 403 refused", PlaybackErrorLog.errorText(PlaybackFailure.Raw("refused"), "HTTP error 403 refused"))
+    }
+
+    @Test
+    fun engineTextIsKeptWithoutAddressesAndCredentials() {
+        val text = PlaybackErrorLog.technicalText(
+            "stream: Failed to open http://north.invalid:8080/movie/someone/secret/12.mkv?token=abc. HTTP error 404",
+        )
+        listOf("north", "8080", "someone", "secret", "abc", "://").forEach { assertEquals(text, false, it in text) }
+        assertEquals(text, true, text.endsWith("HTTP error 404"))
+    }
+
     private fun entry(spec: String) = PlaybackErrorLog.Entry(
         atMs = 0L,
         engine = "mpv",

@@ -3119,8 +3119,9 @@ class OwnTVPlayer(
                     _errorInfo.value = if (it != null) {
                         val raw = diagnostics.recentError() ?: load.lastMpvError
                         val info = ErrorInfo(reason = raw?.let(PlayerErrors::reasonFor), spec = mediaSpec(), raw = raw)
-                        // Persist for More → "Error log" (users can't pull logcat after the fact).
-                        PlaybackErrorLog.log(context, if (exoActive) "exoplayer" else "mpv", isLiveContent, info)
+                        // Persist for More → "Error log" (users can't pull logcat after the fact). The TV's failure
+                        // card shows none of it, so the log also says which failure it was.
+                        PlaybackErrorLog.log(context, if (exoActive) "exoplayer" else "mpv", isLiveContent, info.copy(raw = PlaybackErrorLog.errorText(it, raw)))
                         info
                     } else null
                 }

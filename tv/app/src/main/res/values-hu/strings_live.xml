@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="live_preview_off">Az élő előnézet ki van kapcsolva a Beállításokban</string>
     <string name="live_preview_offline">Nincs internetkapcsolat</string>
     <string name="live_preview_account_busy">Ez a fiók már máshol lejátszik</string>
@@ -24,6 +24,16 @@
     <string name="live_failure_decoder">A tévé éppen egy másik videót játszik le. Próbáld újra egy pillanat múlva.</string>
     <string name="live_failure_failed">Nem indult el. Próbáld újra egy pillanat múlva.</string>
     <string name="live_failure_change_channel">Csatornaváltás</string>
+    <string name="vod_failure_title">Ez a videó most nem érhető el</string>
+    <string name="vod_failure_title_tv">Ez a videó nem játszható le ezen a tévén</string>
+    <string name="vod_failure_not_found">A szolgáltatónál ez a videó most nem érhető el. Próbáld újra később.</string>
+    <string name="vod_failure_refused">A szolgáltató elutasította ezt a videót. Kérdezz rá náluk.</string>
+    <string name="vod_failure_format">Ez a tévé nem tudja lejátszani a videó formátumát. Válassz másik videót.</string>
+    <string name="vod_failure_protected">Ez a videó másolásvédett. Válassz másik videót.</string>
+    <string name="vod_failure_failed">Nem indult el vagy leállt. Próbáld újra egy pillanat múlva.</string>
+    <string name="vod_failure_damaged">A fájl sérült vagy hiányos. Válassz másik videót.</string>
+    <string name="vod_failure_not_streaming">Betöltés közben nem nézhető. Előbb töltsd le, aztán nézd meg.</string>
+    <string name="vod_failure_hardware">Ehhez kell: „<xliff:g id="setting">%1$s</xliff:g>”. Kapcsold be a Beállításokban.</string>
     <string name="live_pill_guide">Műsorújság</string>
     <string name="live_pill_channels">Csatornák</string>
     <string name="live_without_guide">Műsorújság nélkül (%1$s)</string>

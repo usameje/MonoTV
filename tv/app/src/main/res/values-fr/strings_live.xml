@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="live_preview_off">L\'aperçu en direct est désactivé dans les Paramètres</string>
     <string name="live_preview_offline">Pas de connexion internet</string>
     <string name="live_preview_account_busy">Ce compte est déjà en lecture ailleurs</string>
@@ -24,6 +24,16 @@
     <string name="live_failure_decoder">Le téléviseur est occupé à lire une autre vidéo. Réessayez dans un instant.</string>
     <string name="live_failure_failed">Elle n\'a pas démarré. Réessayez dans un instant.</string>
     <string name="live_failure_change_channel">Changer de chaîne</string>
+    <string name="vod_failure_title">Cette vidéo est indisponible pour le moment</string>
+    <string name="vod_failure_title_tv">Cette vidéo ne peut pas être lue sur ce téléviseur</string>
+    <string name="vod_failure_not_found">Le fournisseur n\'a pas cette vidéo pour le moment. Réessayez plus tard.</string>
+    <string name="vod_failure_refused">Le fournisseur a refusé cette vidéo. Contactez-le à ce sujet.</string>
+    <string name="vod_failure_format">Ce téléviseur ne peut pas lire le format de cette vidéo. Choisissez une autre vidéo.</string>
+    <string name="vod_failure_protected">Cette vidéo est protégée contre la copie. Choisissez une autre vidéo.</string>
+    <string name="vod_failure_failed">Elle n\'a pas démarré ou s\'est arrêtée. Réessayez dans un instant.</string>
+    <string name="vod_failure_damaged">Le fichier est endommagé ou incomplet. Choisissez une autre vidéo.</string>
+    <string name="vod_failure_not_streaming">Elle ne peut pas être vue pendant son chargement. Téléchargez-la d\'abord, puis regardez-la.</string>
+    <string name="vod_failure_hardware">Elle a besoin de « <xliff:g id="setting">%1$s</xliff:g> ». Activez cette option dans les paramètres.</string>
     <string name="live_pill_guide">Guide TV</string>
     <string name="live_pill_channels">Chaînes</string>
     <string name="live_without_guide">Sans guide (%1$s)</string>

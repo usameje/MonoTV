@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="live_preview_off">L\'anteprima live è disattivata nelle Impostazioni</string>
     <string name="live_preview_offline">Nessuna connessione a Internet</string>
     <string name="live_preview_account_busy">Questo account è già in riproduzione altrove</string>
@@ -24,6 +24,16 @@
     <string name="live_failure_decoder">La TV è occupata a riprodurre un altro video. Riprova tra un momento.</string>
     <string name="live_failure_failed">Non si è avviato. Riprova tra un momento.</string>
     <string name="live_failure_change_channel">Cambia canale</string>
+    <string name="vod_failure_title">Questo video non è disponibile al momento</string>
+    <string name="vod_failure_title_tv">Questo video non si può vedere su questa TV</string>
+    <string name="vod_failure_not_found">Il provider non ha questo video al momento. Riprova più tardi.</string>
+    <string name="vod_failure_refused">Il provider ha rifiutato questo video. Chiedi informazioni al provider.</string>
+    <string name="vod_failure_format">Questa TV non può riprodurre il formato del video. Scegli un altro video.</string>
+    <string name="vod_failure_protected">Questo video è protetto da copia. Scegli un altro video.</string>
+    <string name="vod_failure_failed">Non si è avviato o si è fermato. Riprova tra un momento.</string>
+    <string name="vod_failure_damaged">Il file è danneggiato o incompleto. Scegli un altro video.</string>
+    <string name="vod_failure_not_streaming">Non si può vedere durante il caricamento. Prima scaricalo, poi guardalo.</string>
+    <string name="vod_failure_hardware">Richiede “<xliff:g id="setting">%1$s</xliff:g>”. Attivalo nelle impostazioni.</string>
     <string name="live_pill_guide">Guida TV</string>
     <string name="live_pill_channels">Canali</string>
     <string name="live_without_guide">Senza guida (%1$s)</string>

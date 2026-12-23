@@ -4,6 +4,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -90,33 +92,54 @@ internal fun LiveFailureMessage(
     onRetry: () -> Unit,
     onClose: () -> Unit,
 ) {
-    val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    val typography = MonoThemeTokens.typography
+    FailurePage(
+        corner = {
+            if (zapKeys.isNotEmpty()) {
+                MonoKeyHint(
+                    zapKeys, stringResource(R.string.live_failure_change_channel),
+                    Modifier.align(Alignment.BottomEnd).padding(horizontal = spacing.tvSafeHorizontal, vertical = spacing.tvSafeVertical),
+                )
+            }
+        },
+    ) {
+        FailedLogo(channel.logoUrl)
+        channel.name?.let {
+            Spacer(Modifier.height(spacing.ml))
+            MonoQuietChannelName(it.name, measuredQuality(it.qualityKey))
+        }
+        FailureText(
+            stringResource(LiveFailurePolicy.headline(failure.note)),
+            stringResource(LiveFailurePolicy.line(failure.note, failure.conflict != null)),
+        )
+        if (failure.button != FailureButton.NONE) FailureButtons(failure.conflict, buttonFocus, onRetry, onClose)
+    }
+}
+
+/** The page every failure in full screen stands on: one card in the middle that fades in once and never moves. */
+@Composable
+internal fun FailurePage(corner: @Composable BoxScope.() -> Unit = {}, card: @Composable ColumnScope.() -> Unit) {
+    val colors = MonoThemeTokens.colors
     val shown = remember { Animatable(0f) }
     val fade = ownTvTween<Float>(FADE_MS)
     LaunchedEffect(Unit) { shown.animateTo(1f, fade) }
     val page = remember(colors.background) { Brush.verticalGradient(listOf(colors.background, lerp(colors.background, Color.Black, 0.45f))) }
     Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown.value }.background(page)) {
-        MonoFailureCard(Modifier.align(Alignment.Center).failureCardWidth(least = FAILURE_CARD_MIN)) {
-            FailedLogo(channel.logoUrl)
-            channel.name?.let {
-                Spacer(Modifier.height(spacing.ml))
-                MonoQuietChannelName(it.name, measuredQuality(it.qualityKey))
-            }
-            Spacer(Modifier.height(spacing.xl))
-            Line(stringResource(LiveFailurePolicy.headline(failure.note)), typography.title.copy(fontWeight = FontWeight.Normal), colors.onBackground)
-            Spacer(Modifier.height(spacing.md))
-            Line(stringResource(LiveFailurePolicy.line(failure.note, failure.conflict != null)), typography.body, colors.onSurfaceMuted)
-            FailureButtons(failure, buttonFocus, onRetry, onClose)
-        }
-        if (zapKeys.isNotEmpty()) {
-            MonoKeyHint(
-                zapKeys, stringResource(R.string.live_failure_change_channel),
-                Modifier.align(Alignment.BottomEnd).padding(horizontal = spacing.tvSafeHorizontal, vertical = spacing.tvSafeVertical),
-            )
-        }
+        MonoFailureCard(Modifier.align(Alignment.Center).failureCardWidth(least = FAILURE_CARD_MIN), card)
+        corner()
     }
+}
+
+/** The headline and the line under it. */
+@Composable
+internal fun FailureText(headline: String, line: String) {
+    val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
+    val typography = MonoThemeTokens.typography
+    Spacer(Modifier.height(spacing.xl))
+    Line(headline, typography.title.copy(fontWeight = FontWeight.Normal), colors.onBackground)
+    Spacer(Modifier.height(spacing.md))
+    Line(line, typography.body, colors.onSurfaceMuted)
 }
 
 private const val FADE_MS = 180
@@ -140,11 +163,10 @@ private fun FailedLogo(logoUrl: String?) {
     }
 }
 
+/** Retry, or the two buttons of a recording that holds the only stream. */
 @Composable
-private fun FailureButtons(failure: LiveFailure, focus: FocusRequester, onRetry: () -> Unit, onClose: () -> Unit) {
-    if (failure.button == FailureButton.NONE) return
+internal fun FailureButtons(conflict: RecordingConflict?, focus: FocusRequester, onRetry: () -> Unit, onClose: () -> Unit) {
     Spacer(Modifier.height(MonoThemeTokens.spacing.xl))
-    val conflict = failure.conflict
     if (conflict == null) {
         PillButton(stringResource(R.string.common_retry), onRetry, Modifier.focusRequester(focus))
         return
