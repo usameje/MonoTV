@@ -215,7 +215,7 @@ class DownloadsViewModel(
             // External player (global toggle): share the downloaded file with an external app via its
             // FileProvider URI. Otherwise play it in the built-in player.
             val pid = settings.activeProfileId.first()
-            val startPositionMs = downloadPlayback.startPosition(pid, download.mediaType, download.itemId)
+            val startPositionMs = downloadPlayback.startPosition(pid, download.mediaType, download.itemId, useResumeSetting = false)
             if (settings.externalPlayerFor(download.mediaType).first()) {
                 externalPlayerLauncher.launch(path, download.title)
                 return@launch

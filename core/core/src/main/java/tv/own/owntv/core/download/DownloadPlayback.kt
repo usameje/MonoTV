@@ -14,11 +14,16 @@ class DownloadPlayback(
     private val progress: ProgressDao,
     private val settings: SettingsRepository,
 ) {
-    /** The position to start from, in milliseconds; 0 is the beginning. */
-    suspend fun startPosition(profileId: Long, mediaType: MediaType, itemId: Long): Long = withContext(Dispatchers.IO) {
+    /**
+     * The position to start from, in milliseconds; 0 is the beginning. [useResumeSetting] is false on TV,
+     * which has no "Resume playback" setting: a value stored by an older version must not count there.
+     */
+    suspend fun startPosition(
+        profileId: Long, mediaType: MediaType, itemId: Long, useResumeSetting: Boolean,
+    ): Long = withContext(Dispatchers.IO) {
         // A download has no resume question of its own: Ask resumes like Auto, Never starts at the top.
-        val saved = if (settings.resumeMode.first() == SettingsRepository.ResumeMode.NEVER) null
-            else progress.get(profileId, mediaType, itemId)
+        val never = useResumeSetting && settings.resumeMode.first() == SettingsRepository.ResumeMode.NEVER
+        val saved = if (never) null else progress.get(profileId, mediaType, itemId)
         resumePoint(saved?.positionMs, saved?.durationMs)
     }
 
