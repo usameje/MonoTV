@@ -28,22 +28,6 @@ import tv.own.owntv.ui.shared.components.MonoSidePanelSection
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-/** A question before something that cannot be undone: the title asks, [message] says what it covers. Cancel has focus. */
-@Composable
-internal fun DetailsConfirmPanel(
-    title: String,
-    confirmLabel: String,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-    message: @Composable () -> Unit,
-) {
-    val cancel = remember { FocusRequester() }
-    MonoSidePanelHost(title = title, titleMaxLines = 2, onBack = onDismiss, initialFocus = cancel) {
-        message()
-        PanelButtons(confirmLabel, onConfirm, onDismiss, cancelModifier = Modifier.focusRequester(cancel))
-    }
-}
-
 /** A plain text line of a panel, lined up with its title. */
 @Composable
 internal fun PanelText(text: String) {
@@ -61,15 +45,14 @@ private fun PanelButtons(
     confirmLabel: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    cancelModifier: Modifier = Modifier,
-    confirmModifier: Modifier = Modifier,
+    confirmModifier: Modifier,
 ) {
     val spacing = MonoThemeTokens.spacing
     Row(
         Modifier.fillMaxWidth().padding(start = spacing.xs, end = spacing.xs, top = MonoSidePanelDefaults.ButtonsGap),
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
-        PillButton(stringResource(R.string.common_cancel), onDismiss, cancelModifier.weight(1f), translucent = true)
+        PillButton(stringResource(R.string.common_cancel), onDismiss, Modifier.weight(1f), translucent = true)
         PillButton(confirmLabel, onConfirm, confirmModifier.weight(1f), translucent = true)
     }
 }

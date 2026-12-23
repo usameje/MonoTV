@@ -136,7 +136,10 @@ private fun MonoPopupHeading(title: String?, body: String?) {
     if (title != null || !body.isNullOrBlank()) Spacer(Modifier.height(MonoSidePanelDefaults.TitleGap))
 }
 
-/** Two-action Mono confirmation dialog using high-contrast [PillButton] actions. */
+/**
+ * Every question of the new pages: the title, one line ([body], or [line] when plain text cannot show it) and two buttons.
+ * [focusCancel] puts the focus on the safe button, for what deletes, hides or cannot be undone.
+ */
 @Composable
 fun MonoConfirmDialog(
     title: String,
@@ -149,6 +152,7 @@ fun MonoConfirmDialog(
     onBack: () -> Unit = onCancel,
     focusCancel: Boolean = false,
     width: Dp = 460.dp,
+    line: @Composable ColumnScope.() -> Unit = {},
 ) {
     val firstFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) {
@@ -175,6 +179,7 @@ fun MonoConfirmDialog(
                 modifier = if (focusCancel) Modifier else Modifier.focusRequester(firstFocus),
             )
         },
+        content = line,
     )
 }
 

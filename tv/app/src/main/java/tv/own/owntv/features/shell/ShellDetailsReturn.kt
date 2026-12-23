@@ -1,9 +1,8 @@
 package tv.own.owntv.features.shell
 
-import tv.own.owntv.features.details.series.SeriesDownloadPanel
+import tv.own.owntv.features.details.series.SeriesDownloadQuestion
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
@@ -16,7 +15,6 @@ import tv.own.owntv.features.details.movie.MonoMovieDetailsScreen
 import tv.own.owntv.features.details.series.MonoSeriesDetailsScreen
 import tv.own.owntv.features.details.series.seasonLabel
 import tv.own.owntv.features.series.SeriesViewModel
-import tv.own.owntv.features.settings.ConfirmDialog
 
 /**
  * True when an opened movie or series detail is hosted above a different section (Search, For You,
@@ -120,22 +118,8 @@ internal fun ShellDetailsHost(
                 onClose = { state.closeDetachedSeries(selectedSection) },
                 modifier = modifier,
             )
-            SeriesDownloadPanel(state.seriesVm)
+            SeriesDownloadQuestion(state.seriesVm)
         }
-    }
-}
-
-/** Hosts the season/series bulk-download confirmation dialog of the Series tab. */
-@Composable
-internal fun SeriesBulkDownloadConfirmHost(vm: SeriesViewModel) {
-    vm.bulkDownloadAsk.collectAsStateWithLifecycle().value?.let { ask ->
-        ConfirmDialog(
-            title = pluralStringResource(R.plurals.content_download_episodes_confirm, ask.episodes, ask.episodes),
-            message = bulkDownloadMessage(ask),
-            onConfirm = { vm.answerBulkDownload(true) },
-            onDismiss = { vm.answerBulkDownload(false) },
-            confirmLabel = R.string.content_download,
-        )
     }
 }
 

@@ -47,9 +47,9 @@ internal fun RailCategoryMenu(
         // The menu stays up until the move list is loaded, then hands over to it: the screen closes
         // it in the frame the list opens. A sealed category asks the PIN first, so that path closes.
         onMove = { if (item.sealed) guarded(SealedCategoryAction.MOVE, onMove) else onMove(item.key) },
-        // Always offered: the plan is read in the background and only fills in the confirmation.
+        // Joins the panel once the plan is read and there is something to undo.
         resetLabel = stringResource(if (item.key is LiveKey.Custom) R.string.content_category_restore_custom else R.string.content_category_restore_playlist),
-        resetLines = plan?.let { categoryRestoreSummary(it, LocalResources.current) },
+        resetLines = plan?.let { categoryRestoreSummary(it, LocalResources.current) }.orEmpty(),
         onReset = { guarded(SealedCategoryAction.RESTORE, onRestore) },
         onDismiss = onClose,
         locked = when (item.key) {

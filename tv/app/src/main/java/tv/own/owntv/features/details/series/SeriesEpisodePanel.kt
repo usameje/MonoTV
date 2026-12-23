@@ -30,11 +30,9 @@ import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.features.details.EPISODE_STILL_LIST_SIZE
 import tv.own.owntv.features.details.cleanEpisodeTitle
 import tv.own.owntv.features.details.rememberEpisodeAirDate
-import tv.own.owntv.features.details.shared.DetailsConfirmPanel
 import tv.own.owntv.features.details.shared.DetailsHeroFacts
 import tv.own.owntv.features.details.shared.DetailsMoreContent
 import tv.own.owntv.features.details.shared.EpisodeMenuRow
-import tv.own.owntv.features.details.shared.PanelText
 import tv.own.owntv.features.details.shared.episodeMenuPages
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.series.episodesUpTo
@@ -43,6 +41,7 @@ import tv.own.owntv.ui.format.vodRuntime
 import tv.own.owntv.features.vod.mono.currentMetadataLanguage
 import tv.own.owntv.features.vod.mono.rememberEpisodeQualityRank
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 import tv.own.owntv.ui.components.mono.MonoOptionsPanel
 import tv.own.owntv.ui.components.mono.PanelAction
 import tv.own.owntv.ui.shared.components.EpisodeTitleLine
@@ -147,32 +146,32 @@ private val STILL_HEIGHT = 81.dp
 
 /** Asks before "Mark watched up to here", with how many episodes it changes and up to which one. */
 @Composable
-internal fun WatchedUpToPanel(count: Int, episode: EpisodeEntity, title: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    val spacing = MonoThemeTokens.spacing
-    DetailsConfirmPanel(
+internal fun WatchedUpToQuestion(count: Int, episode: EpisodeEntity, title: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    MonoConfirmDialog(
         title = pluralStringResource(R.plurals.content_mark_watched_confirm, count, count),
+        body = null,
         confirmLabel = stringResource(R.string.content_mark_watched),
         onConfirm = onConfirm,
-        onDismiss = onDismiss,
-    ) {
-        EpisodeTitleLine(
-            episode.code, title, MonoThemeTokens.typography.meta, MonoThemeTokens.colors.onSurfaceMuted,
-            Modifier.padding(horizontal = spacing.sm),
-        )
-    }
+        cancelLabel = stringResource(R.string.common_cancel),
+        onCancel = onDismiss,
+        focusCancel = true,
+    ) { EpisodeTitleLine(episode.code, title, MonoThemeTokens.typography.body, MonoThemeTokens.colors.onSurfaceMuted) }
 }
 
 /** Asks before a season or the whole show is queued for download. */
 @Composable
-internal fun SeriesDownloadPanel(vm: SeriesViewModel) {
+internal fun SeriesDownloadQuestion(vm: SeriesViewModel) {
     val pending by vm.bulkDownloadAsk.collectAsStateWithLifecycle()
     val ask = pending ?: return
-    DetailsConfirmPanel(
+    MonoConfirmDialog(
         title = pluralStringResource(R.plurals.content_download_episodes_confirm, ask.episodes, ask.episodes),
+        body = bulkDownloadMessage(ask),
         confirmLabel = stringResource(R.string.content_download),
         onConfirm = { vm.answerBulkDownload(true) },
-        onDismiss = { vm.answerBulkDownload(false) },
-    ) { PanelText(bulkDownloadMessage(ask)) }
+        cancelLabel = stringResource(R.string.common_cancel),
+        onCancel = { vm.answerBulkDownload(false) },
+        focusCancel = true,
+    )
 }
 
 /** "Episode details": the shared "More" page with the episode's own data. */

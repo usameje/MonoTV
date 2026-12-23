@@ -23,7 +23,7 @@ import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
 import tv.own.owntv.features.details.displayRating
 import tv.own.owntv.features.series.SeriesViewModel
-import tv.own.owntv.features.shell.SeriesBulkDownloadConfirmHost
+import tv.own.owntv.features.details.series.SeriesDownloadQuestion
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.details.resolveDetailsTitle
@@ -144,7 +144,7 @@ private class SeriesBrowseModel(
         MonoSeriesOptionsHost(vm, item, callbacks)
 
     @Composable
-    override fun Extras() = SeriesBulkDownloadConfirmHost(vm)
+    override fun Extras() = SeriesDownloadQuestion(vm)
 }
 
 @Composable

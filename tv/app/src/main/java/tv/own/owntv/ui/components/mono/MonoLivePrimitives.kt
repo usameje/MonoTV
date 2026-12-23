@@ -1,28 +1,21 @@
 package tv.own.owntv.ui.components.mono
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -37,11 +30,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import tv.own.owntv.features.shell.belowShellTop
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.OwnTVPopup
-import tv.own.owntv.ui.components.longPressMenuGuard
-import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -180,44 +169,5 @@ fun MonoPopupOptionRow(
             }
         }
         if (checked) OwnTVIcon(OwnTVIcon.CHECK, if (focused) colors.onFocus else colors.accent, Modifier.size(18.dp))
-    }
-}
-
-/**
- * Near-opaque Mono popup menu host aligned cleanly inside the `MonoShell`
- * safe areas.
- */
-@Composable
-fun MonoMenuPopupHost(
-    width: Dp,
-    onDismiss: () -> Unit,
-    alignment: Alignment = Alignment.CenterEnd,
-    topPadding: Dp? = null,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    BackHandler { onDismiss() }
-    val spacing = MonoThemeTokens.spacing
-    val resolvedTop = topPadding ?: belowShellTop(spacing.tvSafeVertical, spacing.tvSafeVertical)
-    OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true, stageScaled = false) {
-        val colors = MonoThemeTokens.colors
-        Box(
-            Modifier.fillMaxSize().background(colors.scrim).longPressMenuGuard(),
-            contentAlignment = alignment,
-        ) {
-            MonoMenuPanel(
-                Modifier
-                    .padding(
-                        start = spacing.tvSafeHorizontal,
-                        end = spacing.tvSafeHorizontal,
-                        top = resolvedTop,
-                        bottom = spacing.tvSafeVertical,
-                    )
-                    .width(width)
-                    .verticalScroll(rememberScrollState())
-                    .trapAllFocusExit()
-                    .focusGroup(),
-                content = content,
-            )
-        }
     }
 }

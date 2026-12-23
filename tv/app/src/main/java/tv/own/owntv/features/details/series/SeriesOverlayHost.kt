@@ -107,7 +107,7 @@ private fun EpisodeOverlays(
     val close = { page.overlay = DetailsOverlay.NONE }
     val backToPanel = { page.overlay = DetailsOverlay.EPISODE }
     when (page.overlay) {
-        DetailsOverlay.WATCHED_UP_TO -> WatchedUpToPanel(
+        DetailsOverlay.WATCHED_UP_TO -> WatchedUpToQuestion(
             count = episodes.unwatchedUpTo(episode), episode = episode, title = episodeTitle(series, ui, episodes, episode),
             onConfirm = { close(); vm.markEpisodesWatched(episodes.marksUpTo(episode)) },
             onDismiss = backToPanel,
