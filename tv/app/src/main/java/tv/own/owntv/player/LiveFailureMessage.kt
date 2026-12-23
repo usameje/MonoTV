@@ -7,12 +7,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,12 +38,13 @@ import tv.own.owntv.features.live.mono.LivePreviewPolicy
 import tv.own.owntv.features.live.mono.PreviewNote
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.shared.components.FAILURE_CARD_MAX
+import tv.own.owntv.ui.shared.components.FAILURE_CARD_MIN
 import tv.own.owntv.ui.shared.components.FAILURE_MARK_SIZE
 import tv.own.owntv.ui.shared.components.MonoFailureCard
 import tv.own.owntv.ui.shared.components.MonoFailureMark
 import tv.own.owntv.ui.shared.components.MonoKeyHint
 import tv.own.owntv.ui.shared.components.MonoQuietChannelName
+import tv.own.owntv.ui.shared.components.failureCardWidth
 import tv.own.owntv.ui.components.mono.PillButton
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -99,7 +98,7 @@ internal fun LiveFailureMessage(
     LaunchedEffect(Unit) { shown.animateTo(1f, fade) }
     val page = remember(colors.background) { Brush.verticalGradient(listOf(colors.background, lerp(colors.background, Color.Black, 0.45f))) }
     Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown.value }.background(page)) {
-        MonoFailureCard(Modifier.align(Alignment.Center).fillMaxWidth(FAILURE_CARD_MAX).wrapContentWidth()) {
+        MonoFailureCard(Modifier.align(Alignment.Center).failureCardWidth(least = FAILURE_CARD_MIN)) {
             FailedLogo(channel.logoUrl)
             channel.name?.let {
                 Spacer(Modifier.height(spacing.ml))
