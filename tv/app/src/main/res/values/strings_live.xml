@@ -68,4 +68,8 @@
     <string name="browse_empty_my_list_series">Hold OK on a series to add it here</string>
     <!-- Translators: Under "No … found" when a search on the Live, Movies or Series page has no result. One short line, no full stop. -->
     <string name="search_empty_hint">Check the spelling or try a shorter word</string>
+    <!-- Translators: On the Live page's Home while it has no rows yet, under "No channels here.". One short line, no full stop. -->
+    <string name="live_home_empty">Your favorites and the channels you watch appear here</string>
+    <!-- Translators: In the menu of a channel held in Home's row "Recently watched": takes it out of that list. -->
+    <string name="live_remove_recent">Remove from recently watched</string>
 </resources>

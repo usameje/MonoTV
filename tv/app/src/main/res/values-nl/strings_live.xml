@@ -34,4 +34,6 @@
     <string name="browse_empty_my_list_movies">Houd OK ingedrukt op een film om die hier toe te voegen</string>
     <string name="browse_empty_my_list_series">Houd OK ingedrukt op een serie om die hier toe te voegen</string>
     <string name="search_empty_hint">Controleer de spelling of probeer een korter woord</string>
+    <string name="live_home_empty">Je favorieten en de zenders die je kijkt, verschijnen hier</string>
+    <string name="live_remove_recent">Verwijderen uit Onlangs bekeken</string>
 </resources>

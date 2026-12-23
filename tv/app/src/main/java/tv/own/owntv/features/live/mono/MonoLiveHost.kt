@@ -28,6 +28,8 @@ internal data class MonoLiveHost(
 @Stable
 internal class MonoLiveOverlayState {
     var optionsFor by mutableStateOf<Pair<ChannelEntity, EpgProgrammeEntity?>?>(null)
+    /** [optionsFor] was held in Home's row of Recently watched. */
+    var optionsInRecent = false
     var futurePromptFor by mutableStateOf<Pair<ChannelEntity, EpgProgrammeEntity>?>(null)
     var daySheetFor by mutableStateOf<Pair<ChannelEntity, Long>?>(null)
     var catchupJumpFor by mutableStateOf<ChannelEntity?>(null)

@@ -69,6 +69,7 @@ internal fun MonoLiveOptionsMenu(
     isFavorite: Boolean,
     hasMultiplePlaylists: Boolean,
     inGuide: Boolean,
+    inRecent: Boolean,
     calls: LiveOptionsCalls,
 ) {
     val target = LiveOptionsTarget(liveVm, epgVm, channel, programme, nowMs, isFavorite)
@@ -82,6 +83,7 @@ internal fun MonoLiveOptionsMenu(
             catchup = channel.catchup,
             inGuide = inGuide,
             severalPlaylists = hasMultiplePlaylists,
+            inRecent = inRecent,
         ),
     )
     val gate: MenuChangeGate = koinInject()
@@ -127,6 +129,10 @@ private fun liveAction(row: LiveMenuRow, target: LiveOptionsTarget, calls: LiveO
         )
         LiveMenuRow.RENAME -> action(row, R.string.content_rename, OwnTVIcon.PENCIL, closing(calls.onOpenRename))
         LiveMenuRow.PLAYLIST -> action(row, R.string.content_playlist_picker_title, OwnTVIcon.PLAYLIST, closing(calls.onOpenPlaylistPicker))
+        LiveMenuRow.REMOVE_RECENT -> action(
+            row, R.string.live_remove_recent, OwnTVIcon.HISTORY,
+            onClick = { target.liveVm.removeFromHistory(target.channel.id); calls.onDismiss() },
+        )
         LiveMenuRow.HIDE -> action(
             row, R.string.content_hide_channel, OwnTVIcon.EYE_OFF,
             onClick = { target.liveVm.hideChannel(target.channel); calls.onDismiss() }, danger = true,

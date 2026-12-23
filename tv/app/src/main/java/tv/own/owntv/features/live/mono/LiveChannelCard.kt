@@ -72,7 +72,7 @@ internal fun nowProgress(programme: XtEpgEntry, nowMs: Long): Float? =
  * nothing moves when a guide or a quality arrives.
  */
 @Composable
-internal fun LiveChannelCard(slot: LiveCardSlot, channel: ChannelEntity, index: Int, width: Dp) {
+internal fun LiveChannelCard(slot: LiveCardSlot, channel: ChannelEntity, index: Int, width: Dp, place: CardPlace = slot.focus) {
     val names = LocalChannelNames.current
     val shown = remember(channel, names) { names.of(channel) }
     val programme by remember(slot, channel.id) { derivedStateOf { slot.programmes.value[channel.id] } }
@@ -84,8 +84,8 @@ internal fun LiveChannelCard(slot: LiveCardSlot, channel: ChannelEntity, index: 
         onLongClick = { slot.onMenu(channel) },
         modifier = Modifier
             .keyHint(MonoHint.WATCH)
-            .focusRequester(slot.focus.requester(index))
-            .onFocusChanged { if (it.isFocused) slot.focus.focused(index, channel) },
+            .focusRequester(place.requester(index))
+            .onFocusChanged { if (it.isFocused) place.focused(index, channel) },
     ) { focused ->
         CardBody(channel, shown.name, programme, slot.now, focused)
         CardMarks(shown.qualityKey, favorite)

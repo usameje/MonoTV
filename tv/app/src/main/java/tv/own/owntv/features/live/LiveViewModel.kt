@@ -97,6 +97,7 @@ import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.core.live.LiveTimeshift
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.LiveAsks
 import tv.own.owntv.core.live.LiveListAsk
 import tv.own.owntv.core.live.LiveBuiltIns
 import tv.own.owntv.core.live.liveLandingKey
@@ -857,15 +858,14 @@ class LiveViewModel(
             }
         }
 
+    val asks: Flow<LiveAsks> = combine(listArgs.filterNotNull(), headings, folderContextKeys, orderedContexts) { args, h, folders, ordered ->
+        LiveAsks(args.ctx.profileId, args.ctx.sourceIds, args.sort, args.cs.cust, args.cs.hiddenCats, h.keys, folders, ordered)
+    }.distinctUntilChanged()
+
     /** What the chosen list is made of, for the timetable; null while it is closed. */
-    val listAsk: Flow<LiveListAsk?> =
-        combine(combine(_selected, selectedSealed, ::Pair), listArgs.filterNotNull(), headings, folderContextKeys, orderedContexts) { (key, sealed), args, h, folders, ordered ->
-            val folder = (key as? LiveKey.Folder)?.let { folders[it.id] }
-            if (sealed) null else LiveListAsk(
-                key, args.ctx.profileId, args.ctx.sourceIds, args.query, args.sort, args.cs.cust, args.cs.hiddenCats,
-                h.keys, showsHeadings(key, args.query, args.sort), folder, folder in ordered,
-            )
-        }.distinctUntilChanged()
+    val listAsk: Flow<LiveListAsk?> = combine(_selected, selectedSealed, asks, listArgs.filterNotNull()) { key, sealed, asks, args ->
+        if (sealed) null else asks.of(key, args.query, showsHeadings(key, args.query, asks.sort))
+    }.distinctUntilChanged()
 
     private data class Args(val ctx: Ctx, val query: String, val sort: SettingsRepository.SortMode, val cs: CustState, val leaveOut: Set<Long> = emptySet())
 

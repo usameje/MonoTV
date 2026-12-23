@@ -34,4 +34,6 @@
     <string name="browse_empty_my_list_movies">Podržením OK na filmu ho sem přidáte</string>
     <string name="browse_empty_my_list_series">Podržením OK na seriálu ho sem přidáte</string>
     <string name="search_empty_hint">Zkontrolujte pravopis nebo zkuste kratší slovo</string>
+    <string name="live_home_empty">Zde se objeví oblíbené a kanály, které sledujete</string>
+    <string name="live_remove_recent">Odebrat z nedávno sledovaných</string>
 </resources>

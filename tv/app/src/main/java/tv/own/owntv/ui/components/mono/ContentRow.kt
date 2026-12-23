@@ -178,7 +178,7 @@ fun <T> ContentRow(
 }
 
 @Composable
-private fun SeeAllCard(seeAll: SeeAll, modifier: Modifier) {
+internal fun SeeAllCard(seeAll: SeeAll, modifier: Modifier) {
     val spacing = MonoThemeTokens.spacing
     FocusableCard(
         onClick = seeAll.onClick,

@@ -15,12 +15,12 @@ class LivePillsTest {
     private val all = LivePill.entries.toList()
 
     @Test
-    fun `the lists stand first, then the guide and the search`() {
+    fun `Home stands first, then the lists, the guide and the search`() {
         assertEquals(
-            listOf(LivePill.CATEGORY, LivePill.FAVORITES, LivePill.RECENT, LivePill.GUIDE, LivePill.SEARCH),
+            listOf(LivePill.HOME, LivePill.CATEGORY, LivePill.FAVORITES, LivePill.RECENT, LivePill.GUIDE, LivePill.SEARCH),
             LivePills.shown(listOf(LiveKey.All, LiveKey.Favorites, LiveKey.History)),
         )
-        assertEquals(listOf(LivePill.CATEGORY, LivePill.GUIDE, LivePill.SEARCH), LivePills.shown(listOf(LiveKey.All)))
+        assertEquals("Home needs no list", listOf(LivePill.HOME, LivePill.CATEGORY, LivePill.GUIDE, LivePill.SEARCH), LivePills.shown(listOf(LiveKey.All)))
     }
 
     @Test
@@ -32,7 +32,8 @@ class LivePillsTest {
 
     @Test
     fun `sideways goes pill by pill and stops at both ends`() {
-        assertNull(LivePills.beside(LivePill.CATEGORY, all, towardsEnd = false))
+        assertNull(LivePills.beside(LivePill.HOME, all, towardsEnd = false))
+        assertEquals(LivePill.HOME, LivePills.beside(LivePill.CATEGORY, all, towardsEnd = false))
         assertEquals(LivePill.FAVORITES, LivePills.beside(LivePill.CATEGORY, all, towardsEnd = true))
         assertEquals(LivePill.RECENT, LivePills.beside(LivePill.GUIDE, all, towardsEnd = false))
         assertNull(LivePills.beside(LivePill.SEARCH, all, towardsEnd = true))
@@ -50,7 +51,7 @@ class LivePillsTest {
 
     @Test
     fun `in the guide the lists' pills stand over the category list, the other two over the timetable`() {
-        assertEquals(listOf(LivePill.CATEGORY, LivePill.FAVORITES, LivePill.RECENT), all.filter(LivePills::overCategories))
+        assertEquals(listOf(LivePill.HOME, LivePill.CATEGORY, LivePill.FAVORITES, LivePill.RECENT), all.filter(LivePills::overCategories))
         val centres = mapOf(LivePill.CATEGORY to 0.12f, LivePill.FAVORITES to 0.28f, LivePill.RECENT to 0.42f, LivePill.GUIDE to 0.80f, LivePill.SEARCH to 0.91f)
         val pane = 971.dp
         assertEquals(LivePill.CATEGORY, LivePills.nearest(LiveGuideMetrics.categoryShare(pane), centres))

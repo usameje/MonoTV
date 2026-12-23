@@ -42,8 +42,9 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 private val QUERY_MAX_WIDTH = 200.dp
 
 /**
- * The one row above the cards and the guide: at the start the category pill (it opens the picker, in the guide it
- * leads to the category list), Favourites and Recently watched, at the end the switch between the two views and `Search`. The pill of the list on show is marked, wherever focus is.
+ * The one row above the cards and the guide: at the start Home, the category pill (it opens the picker, in the
+ * guide it leads to the category list), Favourites and Recently watched, at the end the switch between the two views
+ * and `Search`. The pill of what is on show is marked, wherever focus is.
  */
 @Composable
 internal fun LivePillRow(state: LivePageState, modifier: Modifier = Modifier) {
@@ -52,7 +53,7 @@ internal fun LivePillRow(state: LivePageState, modifier: Modifier = Modifier) {
     val selectedKey by state.liveVm.selectedKey.collectAsStateWithLifecycle()
     val query by state.liveVm.searchQuery.collectAsStateWithLifecycle()
     val shown = remember(items) { LivePills.shown(items.map { it.key }) }
-    val marked = LivePills.of(selectedKey)
+    val marked = if (state.atHome) LivePill.HOME else LivePills.of(selectedKey)
     SideEffect { state.pills.shown = shown }
     Row(
         modifier
@@ -65,6 +66,7 @@ internal fun LivePillRow(state: LivePageState, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(Modifier.weight(1f).fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+            Pill(state, LivePill.HOME, stringResource(R.string.common_nav_home), OwnTVIcon.HOME, marked)
             // Measured after the others, so a long name gives way to them.
             CategoryPill(state, marked == LivePill.CATEGORY, searching = query.isNotBlank(), Modifier.weight(1f, fill = false).fillMaxHeight())
             if (LivePill.FAVORITES in shown) {
@@ -75,7 +77,8 @@ internal fun LivePillRow(state: LivePageState, modifier: Modifier = Modifier) {
             }
         }
         Row(Modifier.fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
-            val guide = state.guide
+            // On Home it leads to the other view than the one last used.
+            val guide = state.page.view.guide
             Pill(state, LivePill.GUIDE, stringResource(if (guide) R.string.live_pill_channels else R.string.live_pill_guide), if (guide) OwnTVIcon.GRID else OwnTVIcon.EPG, marked)
             Pill(
                 state, LivePill.SEARCH, query.trim().westernDigits().ifEmpty { stringResource(R.string.common_search) },
@@ -95,7 +98,7 @@ private fun Pill(state: LivePageState, pill: LivePill, label: String, icon: OwnT
         modifier = modifier.fillMaxHeight().pillFocus(state.pills, pill),
     )
 
-/** The category on show with its size; only `Categories` while Favourites or Recently watched is on show. */
+/** The category on show with its size; only `Categories` while Home, Favourites or Recently watched is on show. */
 @Composable
 private fun CategoryPill(state: LivePageState, marked: Boolean, searching: Boolean, modifier: Modifier) {
     val sealed by state.liveVm.selectedSealed.collectAsStateWithLifecycle()
@@ -109,7 +112,7 @@ private fun CategoryPill(state: LivePageState, marked: Boolean, searching: Boole
         // How many channels a closed category holds is the lock's business, and a search shows only some.
         count = count.takeIf { marked && !sealed && !searching && it > 0 },
         onClick = { state.press(LivePill.CATEGORY) },
-        onLongClick = { state.liveVm.railItems.value.firstOrNull { it.key == state.key }?.let(state::categoryMenu) },
+        onLongClick = { if (marked) state.liveVm.railItems.value.firstOrNull { it.key == state.key }?.let(state::categoryMenu) },
         marked = marked,
         modifier = modifier.pillFocus(state.pills, LivePill.CATEGORY),
     )

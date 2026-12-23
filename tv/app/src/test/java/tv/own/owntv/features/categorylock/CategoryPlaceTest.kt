@@ -7,6 +7,7 @@ import tv.own.owntv.core.categorylock.CategoryPlace
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.nav.MainSection
+import tv.own.owntv.features.live.mono.LivePlace
 import tv.own.owntv.features.vod.mono.MonoBrowseLevel
 
 /** Which category is on screen, by section. */
@@ -22,6 +23,15 @@ class CategoryPlaceTest {
         assertEquals(CategoryPlace(MediaType.LIVE, key), place(MainSection.EPG))
         assertEquals(CategoryPlace(MediaType.MOVIE, key), place(MainSection.MOVIES))
         assertEquals(CategoryPlace(MediaType.SERIES, key), place(MainSection.SERIES))
+    }
+
+    @Test
+    fun `the Live page's Home shows no category, so leaving a locked one for it closes it`() {
+        assertNull(liveKey(newUi = true, LivePlace.HOME, key))
+        assertNull(placeOf(MainSection.LIVE_TV, false, liveKey(newUi = true, LivePlace.HOME, key), null, null))
+        assertEquals(key, liveKey(newUi = true, LivePlace.LIST, key))
+        assertEquals("before the page was opened", key, liveKey(newUi = true, null, key))
+        assertEquals("the old page has no Home", key, liveKey(newUi = false, LivePlace.HOME, key))
     }
 
     @Test

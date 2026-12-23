@@ -8,7 +8,7 @@ import tv.own.owntv.ui.components.mono.panelPages
 /** What a channel's hold-OK panel can hold. */
 internal enum class LiveMenuRow {
     WATCH, WATCH_FROM_START, REMIND, DETAILS, FAVORITE, RECORD,
-    CATCHUP_JUMP, SCHEDULE, MULTIVIEW, GO_TO_DAY, MATCH_GUIDE, TIME_OFFSET, RENAME, PLAYLIST, HIDE,
+    CATCHUP_JUMP, SCHEDULE, MULTIVIEW, GO_TO_DAY, MATCH_GUIDE, TIME_OFFSET, RENAME, PLAYLIST, REMOVE_RECENT, HIDE,
 }
 
 /** When the held programme runs; [NONE] on a channel card and in a gap of the guide. */
@@ -26,6 +26,8 @@ internal data class LiveMenuFacts(
     /** Held in the timetable: it can go to another day. */
     val inGuide: Boolean = false,
     val severalPlaylists: Boolean = false,
+    /** Held in the row of Recently watched. */
+    val inRecent: Boolean = false,
 )
 
 /**
@@ -59,7 +61,7 @@ internal fun liveMenuPages(facts: LiveMenuFacts): PanelPages<LiveMenuRow> {
         LiveMenuRow.RENAME,
         LiveMenuRow.PLAYLIST.takeIf { facts.severalPlaylists },
     )
-    return panelPages(first, listOf(watching, setUp, listOf(LiveMenuRow.HIDE)))
+    return panelPages(first, listOf(watching, setUp, listOfNotNull(LiveMenuRow.REMOVE_RECENT.takeIf { facts.inRecent }, LiveMenuRow.HIDE)))
 }
 
 /** The lists whose order "Sort channels" changes have a menu; Favourites and Recently watched keep their own order. */

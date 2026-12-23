@@ -34,4 +34,6 @@
     <string name="browse_empty_my_list_movies">Eduki sakatuta OK film batean, hemen gehitzeko</string>
     <string name="browse_empty_my_list_series">Eduki sakatuta OK telesail batean, hemen gehitzeko</string>
     <string name="search_empty_hint">Egiaztatu idazkera edo probatu hitz laburrago batekin</string>
+    <string name="live_home_empty">Zure gogokoak eta ikusten dituzun kanalak hemen agertuko dira</string>
+    <string name="live_remove_recent">Kendu Duela gutxi ikusiak ataletik</string>
 </resources>

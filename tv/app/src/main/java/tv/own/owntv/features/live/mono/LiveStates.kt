@@ -24,13 +24,13 @@ import tv.own.owntv.ui.components.mono.EmptyState
 import tv.own.owntv.ui.shared.format.westernDigits
 
 /** What stands in the cards' place. */
-internal enum class LiveContent { CARDS, LOADING, LOCKED, NO_PLAYLIST, NOTHING_FOUND, EMPTY;
+internal enum class LiveContent { CARDS, LOADING, LOCKED, NO_PLAYLIST, NOTHING_FOUND, EMPTY, HOME_EMPTY;
 
     /** Whether it has a button for focus to go to. */
-    val hasButton: Boolean get() = this == LOCKED || this == NO_PLAYLIST || this == NOTHING_FOUND
+    val hasButton: Boolean get() = this == LOCKED || this == NO_PLAYLIST || this == NOTHING_FOUND || this == HOME_EMPTY
 
-    /** The list has no channel to show, so the hero names the list and nothing plays. */
-    val hasNoChannel: Boolean get() = this == NOTHING_FOUND || this == EMPTY
+    /** There is no channel to show, so the hero names the list, or Home, and nothing plays. */
+    val hasNoChannel: Boolean get() = this == NOTHING_FOUND || this == EMPTY || this == HOME_EMPTY
 
     companion object {
         fun of(noPlaylist: Boolean, sealed: Boolean, cards: Int, loading: Boolean, searching: Boolean): LiveContent = when {
@@ -41,6 +41,14 @@ internal enum class LiveContent { CARDS, LOADING, LOCKED, NO_PLAYLIST, NOTHING_F
             loading -> LOADING
             searching -> NOTHING_FOUND
             else -> EMPTY
+        }
+
+        /** Home with so many [rows]; null while they are read. */
+        fun ofHome(noPlaylist: Boolean, rows: Int?): LiveContent = when {
+            noPlaylist -> NO_PLAYLIST
+            rows == null -> LOADING
+            rows > 0 -> CARDS
+            else -> HOME_EMPTY
         }
     }
 }
@@ -75,6 +83,7 @@ internal fun LiveStateMessage(
     onEnterPin: () -> Unit,
     onSearch: () -> Unit,
     onAddPlaylist: () -> Unit,
+    onCategories: () -> Unit,
 ) {
     val keys = Modifier.focusRequester(button).stateKeys(exits)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -107,6 +116,14 @@ internal fun LiveStateMessage(
                 title = stringResource(R.string.content_no_channels_here),
                 message = emptyListHint(list)?.let { stringResource(it) }.orEmpty(),
                 icon = emptyListIcon(list),
+            )
+            LiveContent.HOME_EMPTY -> EmptyState(
+                title = stringResource(R.string.content_no_channels_here),
+                message = stringResource(R.string.live_home_empty),
+                icon = OwnTVIcon.HOME,
+                actionLabel = stringResource(R.string.content_category_browser_title),
+                onAction = onCategories,
+                buttonModifier = keys,
             )
             LiveContent.CARDS, LiveContent.LOADING -> Unit
         }

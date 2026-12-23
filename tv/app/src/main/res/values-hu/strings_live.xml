@@ -34,4 +34,6 @@
     <string name="browse_empty_my_list_movies">Tartsa nyomva az OK gombot egy filmen, hogy ide kerüljön</string>
     <string name="browse_empty_my_list_series">Tartsa nyomva az OK gombot egy sorozaton, hogy ide kerüljön</string>
     <string name="search_empty_hint">Ellenőrizze a helyesírást, vagy próbáljon rövidebb szót</string>
+    <string name="live_home_empty">A kedvencek és a megnézett csatornák itt jelennek meg</string>
+    <string name="live_remove_recent">Eltávolítás innen: Nemrég nézett</string>
 </resources>

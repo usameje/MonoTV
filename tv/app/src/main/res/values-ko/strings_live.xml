@@ -34,4 +34,6 @@
     <string name="browse_empty_my_list_movies">영화에서 OK를 길게 누르면 여기에 추가됩니다</string>
     <string name="browse_empty_my_list_series">시리즈에서 OK를 길게 누르면 여기에 추가됩니다</string>
     <string name="search_empty_hint">맞춤법을 확인하거나 더 짧은 단어로 검색해 보세요</string>
+    <string name="live_home_empty">즐겨찾기와 시청한 채널이 여기에 표시됩니다</string>
+    <string name="live_remove_recent">최근 시청에서 제거</string>
 </resources>

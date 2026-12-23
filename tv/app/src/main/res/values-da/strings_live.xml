@@ -34,4 +34,6 @@
     <string name="browse_empty_my_list_movies">Hold OK på en film for at tilføje den her</string>
     <string name="browse_empty_my_list_series">Hold OK på en serie for at tilføje den her</string>
     <string name="search_empty_hint">Tjek stavningen, eller prøv et kortere ord</string>
+    <string name="live_home_empty">Dine favoritter og de kanaler, du ser, vises her</string>
+    <string name="live_remove_recent">Fjern fra Set for nylig</string>
 </resources>

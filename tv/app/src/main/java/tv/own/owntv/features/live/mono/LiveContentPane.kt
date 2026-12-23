@@ -72,6 +72,7 @@ internal fun LivePageMessage(state: LivePageState, content: LiveContent, list: L
     onEnterPin = state::enterPin,
     onSearch = { state.overlay.filterDialogOpen = true },
     onAddPlaylist = { state.host.onAddPlaylist() },
+    onCategories = state::pickFromButton,
 )
 
 /** Another list starts at its own place, and the card focus is on is remembered for the way back. */

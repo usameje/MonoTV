@@ -71,12 +71,18 @@ internal class LivePageState(
     val table = TimetableFocus(timetable, scope)
     val categories = LiveCategoryFocus()
 
-    /** The timetable is on show, not the cards. */
-    val guide: Boolean get() = page.view.guide
+    val home = LiveHomeFocus(page.home, scope)
 
-    /** The channel focus came to last, in the view on show. */
+    /** Home is on show, not a list. */
+    val atHome: Boolean get() = page.places.now == LivePlace.HOME
+
+    /** The timetable is on show, not the cards. */
+    val guide: Boolean get() = page.places.now == LivePlace.LIST && page.view.guide
+
+    /** The channel focus came to last, in what is on show. */
     val latest: CardFocus?
-        get() = if (!guide) cards.latest else table.stop?.let { stop -> timetable.loader.row(stop.id).channel?.let { CardFocus(it, stop.turn) } }
+        // A channel that is on Home no more, because its category was locked or hidden, is not told of either.
+        get() = if (atHome) home.latest?.takeIf { home.rowOf(it.channel) != null } else if (!guide) cards.latest else table.stop?.let { stop -> timetable.loader.row(stop.id).channel?.let { CardFocus(it, stop.turn) } }
 
     /** The button of a message in the place of the cards or the timetable. */
     val stateButton = FocusRequester()
@@ -95,19 +101,28 @@ internal class LivePageState(
     /** The PIN was asked for from the message's button, not from a pill. */
     private var pinFromButton = false
 
+    /** The picker was opened from Home's message. */
+    private var pickedFromButton = false
+
     val key: LiveKey get() = liveVm.selectedKey.value
 
     val exits = LiveGridExits(above = { column -> toPill(pills.above(column, fit.columns)) }, start = { toPill() })
 
+    /** Out of Home's rows. */
+    val homeExits = LiveStateExits(above = { toPill(pills.nearest(home.share())) }, start = { toPill() })
+
+    /** The pill of what is on show, where Back and the way to the start lead. */
+    val ownPill: LivePill get() = if (atHome) LivePill.HOME else LivePill.CATEGORY
+
     /** From a message's button: in the guide the category list stands beside it. */
     val messageExits = LiveStateExits(
-        above = { toPill(if (guide) pills.nearest(LiveGuideMetrics.timetableShare(0.5f, paneWidth)) else LivePill.CATEGORY) },
+        above = { toPill(if (guide) pills.nearest(LiveGuideMetrics.timetableShare(0.5f, paneWidth)) else ownPill) },
         start = { if (guide && content != LiveContent.NO_PLAYLIST) toCategories() else toPill() },
     )
 
     fun ask(button: FocusRequester): Boolean = runCatching { button.requestFocus() }.getOrDefault(false)
 
-    fun toPill(pill: LivePill = LivePill.CATEGORY) {
+    fun toPill(pill: LivePill = ownPill) {
         leaveLists()
         pills.request(pill)
     }
@@ -115,6 +130,7 @@ internal class LivePageState(
     private fun leaveLists() {
         cards.leave()
         table.leave()
+        home.leave()
     }
 
     /** Into the category list beside the timetable: on [key], or on the category on show. */
@@ -131,7 +147,8 @@ internal class LivePageState(
     /** OK on a pill. */
     fun press(pill: LivePill) {
         when (pill) {
-            LivePill.CATEGORY -> if (!guide) overlay.openPicker() else if (content != LiveContent.NO_PLAYLIST) toCategories()
+            LivePill.HOME -> goHome()
+            LivePill.CATEGORY -> if (!guide) openPicker(fromButton = false) else if (content != LiveContent.NO_PLAYLIST) toCategories()
             LivePill.FAVORITES -> openList(LiveKey.Favorites)
             LivePill.RECENT -> openList(LiveKey.History)
             LivePill.GUIDE -> switchView()
@@ -139,7 +156,32 @@ internal class LivePageState(
         }
     }
 
-    private fun openList(key: LiveKey) { liveVm.railItems.value.firstOrNull { it.key == key }?.let(::open) }
+    /** Home's rows, on the card used last. The view the lists open in stays. */
+    private fun goHome() {
+        if (host.guideAsked) host.onGuideClosed()
+        // Out of a locked category: its channel leaves the hero with it.
+        if (!atHome && liveVm.railItems.value.any { it.key == key && it.locked }) {
+            hero.channel = null
+            liveVm.stopPreview()
+        }
+        leaveLists()
+        cards.reset()
+        page.places.toHome()
+        home.entering = true
+    }
+
+    private fun openPicker(fromButton: Boolean) {
+        pickedFromButton = fromButton
+        overlay.openPicker()
+    }
+
+    /** OK on the button of Home's message. */
+    fun pickFromButton() = openPicker(fromButton = true)
+
+    /** The picker closed and nothing was chosen. */
+    fun pickerCancelled() { if (!pickedFromButton || !ask(stateButton)) toPill(LivePill.CATEGORY) }
+
+    fun openList(key: LiveKey) { liveVm.railItems.value.firstOrNull { it.key == key }?.let(::open) }
 
     /** Hold OK on a category: its menu. */
     fun categoryMenu(item: LiveRailItem) {
@@ -151,7 +193,14 @@ internal class LivePageState(
 
     fun enter(target: GridTarget) {
         if (content.hasButton && ask(stateButton)) return
+        if (atHome) { home.entering = true; return }
         if (content == LiveContent.EMPTY) stayOutside() else await(LiveEntry(key, target))
+    }
+
+    /** To the first result of a search, which is always in the list. */
+    fun enterFound() {
+        page.places.toList()
+        enter(GridTarget())
     }
 
     /** Focus goes to [entry] as soon as its list is there. */
@@ -163,14 +212,17 @@ internal class LivePageState(
     }
 
     /** There is no card to go to: focus stays on its pill, or goes to the one of the list on show. */
-    fun stayInPills() { if (!pills.hasFocus) toPill(LivePills.of(key)) }
+    fun stayInPills() { if (!pills.hasFocus) toPill(if (atHome) LivePill.HOME else LivePills.of(key)) }
 
     /** A list was chosen with OK: its first card, also when it is the one already open. */
     fun open(item: LiveRailItem) {
         LivePerf.categoryChosen(item.key)
         page.memory.restart(item.key)
         forgetClosing(item)
+        // The list first: what follows the page never hears of the one left behind.
         liveVm.select(item.key)
+        page.places.toList()
+        home.leave()
         pinFromButton = false
         if (item.sealed) lockVm.open(MediaType.LIVE, item.key) else await(LiveEntry(item.key, GridTarget()))
     }
@@ -213,18 +265,23 @@ internal class LivePageState(
 
     fun watch(channel: ChannelEntity) {
         epgVm.noteChannelTuned(channel)
+        if (atHome) return home.rowOf(channel).let { row -> calls.onPlayChannel(channel, row?.channels ?: listOf(channel), row?.key ?: LiveKey.All) }
         val list = key
         if (!guide) return calls.onPlayChannel(channel, port.rows?.channels?.itemSnapshotList?.items.orEmpty(), list)
         scope.launch { calls.onPlayChannel(channel, timetable.around(channel.id).ifEmpty { listOf(channel) }, list) }
     }
 
-    fun menu(channel: ChannelEntity) { overlay.optionsFor = channel to null }
+    fun menu(channel: ChannelEntity) {
+        overlay.optionsInRecent = atHome && page.home.memory.list == LiveKey.History
+        overlay.optionsFor = channel to null
+    }
 
-    /** The switch between the two views: the other one of the same list, at the same channel. */
+    /** The switch between the two views: the other one of the same list, at the same channel. From Home, the last list. */
     fun switchView() {
         val spot = spot()
-        val toGuide = !guide
+        val toGuide = !page.view.guide
         leaveLists()
+        page.places.toList()
         page.choose(if (toGuide) LiveView.GUIDE else LiveView.LIST)
         if (toGuide) timetable.open(System.currentTimeMillis()) else host.onGuideClosed()
         await(LiveEntry(key, GridTarget.of(spot)))
@@ -237,6 +294,7 @@ internal class LivePageState(
         leaveLists()
         if (!guide) timetable.open(now)
         page.view.ask(LiveView.GUIDE)
+        page.places.toList()
         timeMs?.let { timetable.time.goTo(it, now) }
         await(LiveEntry(key, GridTarget.of(spot)))
     }
@@ -244,13 +302,14 @@ internal class LivePageState(
     /** To a channel someone asked for: [atStart] in the profile's own view, else among the cards, unless the guide was asked for. */
     fun reveal(entry: LiveEntry, atStart: Boolean) {
         leaveLists()
+        page.places.toList()
         if (!atStart) page.view.ask(if (host.guideAsked) LiveView.GUIDE else LiveView.LIST)
         entry.target.channelId?.let { page.memory.note(entry.key, it, entry.target.index) }
         await(entry)
     }
 
     /** The card or row focus is or was on, else the channel on show. */
-    private fun spot(): LiveSpot? = page.memory.at(key) ?: hero.channel?.let { shown -> placeOf(shown.id)?.let { LiveSpot(shown.id, it) } }
+    private fun spot(): LiveSpot? = page.memory.at(key) ?: hero.channel?.takeUnless { atHome }?.let { shown -> placeOf(shown.id)?.let { LiveSpot(shown.id, it) } }
 
     private fun placeOf(channelId: Long): Int? =
         if (guide) timetable.list?.takeIf { it.key == key }?.groups?.placeOf(channelId) else port.rows?.indexOf(channelId)

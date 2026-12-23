@@ -5,8 +5,8 @@ import androidx.compose.ui.focus.FocusRequester
 import kotlin.math.abs
 import tv.own.owntv.core.live.LiveKey
 
-/** The pills above the cards and the guide, from the start side: the lists, then what works on them. */
-internal enum class LivePill { CATEGORY, FAVORITES, RECENT, GUIDE, SEARCH }
+/** The pills above the cards and the guide, from the start side: Home, the lists, then what works on them. */
+internal enum class LivePill { HOME, CATEGORY, FAVORITES, RECENT, GUIDE, SEARCH }
 
 /** What the pill row shows and where its keys lead. */
 internal object LivePills {

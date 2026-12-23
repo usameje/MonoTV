@@ -19,12 +19,18 @@ import tv.own.owntv.features.live.LivePerf
 /** A channel took focus; [turn] tells two visits of the same one apart, so a failed preview is tried again. */
 internal data class CardFocus(val channel: ChannelEntity, val turn: Int)
 
+/** Where a channel card takes its focus, and whom it tells: the grid, or a row of Home. */
+internal interface CardPlace {
+    fun requester(index: Int): FocusRequester
+    fun focused(index: Int, channel: ChannelEntity)
+}
+
 /**
  * Where focus is in the card grid. No card and no part of the page reads it while drawing: a card knows its own
  * focus, and the hero waits for focus to rest. So a step redraws the two cards it touches.
  */
 @Stable
-internal class LiveCardsFocus(val grid: LazyGridState, private val scope: CoroutineScope) {
+internal class LiveCardsFocus(val grid: LazyGridState, private val scope: CoroutineScope) : CardPlace {
     /** The card focus is on, or was on last. */
     var index = 0
         private set
@@ -47,11 +53,11 @@ internal class LiveCardsFocus(val grid: LazyGridState, private val scope: Corout
     private var pending: Int? = null
     private var turn = 0
 
-    fun requester(index: Int): FocusRequester = cards.getOrPut(index) { FocusRequester() }
+    override fun requester(index: Int): FocusRequester = cards.getOrPut(index) { FocusRequester() }
 
     fun request(index: Int): Boolean = runCatching { requester(index).requestFocus() }.getOrDefault(false)
 
-    fun focused(index: Int, channel: ChannelEntity) {
+    override fun focused(index: Int, channel: ChannelEntity) {
         this.index = index
         latest = CardFocus(channel, ++turn)
     }

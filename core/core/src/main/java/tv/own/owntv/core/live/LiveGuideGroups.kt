@@ -33,6 +33,32 @@ data class LiveListAsk(
     val manualOrder: Boolean,
 )
 
+/** What decides the rows of every list of the Live page; [of] tells it for one of them. */
+data class LiveAsks(
+    val profileId: Long,
+    val sourceIds: List<Long>,
+    val sort: SettingsRepository.SortMode,
+    val cust: SectionCustomizations,
+    val hiddenCats: Set<Long>,
+    val headings: Set<Long>,
+    /** The folders' own customization keys, by category id. */
+    val folders: Map<Long, String>,
+    /** The lists the user moved channels in. */
+    val ordered: Set<String>,
+) {
+    fun of(key: LiveKey, query: String = "", headingsShown: Boolean = false): LiveListAsk {
+        val folder = (key as? LiveKey.Folder)?.let { folders[it.id] }
+        return LiveListAsk(key, profileId, sourceIds, query, sort, cust, hiddenCats, headings, headingsShown, folder, folder in ordered)
+    }
+
+    /** The same with every locked category closed, also one the PIN has opened: for what never shows anything of them. */
+    fun allClosed(): LiveAsks {
+        val locked = cust.lockedCategories.ifEmpty { return this }
+        val ids = folders.filterValues { it in locked }.keys
+        return copy(cust = cust.copy(sealedCategories = cust.sealedCategories + locked, sealedCategoryIds = cust.sealedCategoryIds + ids))
+    }
+}
+
 /** The rows of [ask] in the order [livePagingSource] has them, before the profile's customizations. */
 fun LiveRowDao.rows(ask: LiveListAsk): Flow<List<LiveRow>> {
     val sources = ask.sourceIds.ifEmpty { listOf(-1L) }

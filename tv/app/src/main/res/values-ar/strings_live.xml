@@ -34,4 +34,6 @@
     <string name="browse_empty_my_list_movies">اضغط مطولًا OK على فيلم لإضافته هنا</string>
     <string name="browse_empty_my_list_series">اضغط مطولًا OK على مسلسل لإضافته هنا</string>
     <string name="search_empty_hint">تحقق من الإملاء أو جرّب كلمة أقصر</string>
+    <string name="live_home_empty">المفضّلة والقنوات التي تشاهدها تظهر هنا</string>
+    <string name="live_remove_recent">إزالة من شوهدت مؤخرًا</string>
 </resources>

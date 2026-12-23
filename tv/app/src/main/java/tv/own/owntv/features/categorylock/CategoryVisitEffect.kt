@@ -14,6 +14,8 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.live.LiveViewModel
+import tv.own.owntv.features.live.mono.LivePageViewModel
+import tv.own.owntv.features.live.mono.LivePlace
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.shell.ShellViewModel
@@ -23,10 +25,13 @@ import tv.own.owntv.features.vod.mono.MonoVodHubViewModel
 /** One tab of the new Movies or Series: only its grid shows a category, the hub does not. */
 internal fun gridKey(level: MonoBrowseLevel): LiveKey? = (level as? MonoBrowseLevel.Grid)?.key
 
+/** The list of the Live page: its Home shows no category, not even the one chosen last. */
+internal fun liveKey(newUi: Boolean, place: LivePlace?, selected: LiveKey): LiveKey? = selected.takeUnless { newUi && place == LivePlace.HOME }
+
 /** The category on screen in [section]; [libraryOpen] while Favourites or History covers it. */
-internal fun placeOf(section: MainSection, libraryOpen: Boolean, live: LiveKey, movies: LiveKey?, series: LiveKey?): CategoryPlace? = when {
+internal fun placeOf(section: MainSection, libraryOpen: Boolean, live: LiveKey?, movies: LiveKey?, series: LiveKey?): CategoryPlace? = when {
     libraryOpen -> null
-    section == MainSection.LIVE_TV || section == MainSection.EPG -> CategoryPlace(MediaType.LIVE, live)
+    section == MainSection.LIVE_TV || section == MainSection.EPG -> live?.let { CategoryPlace(MediaType.LIVE, it) }
     section == MainSection.MOVIES -> movies?.let { CategoryPlace(MediaType.MOVIE, it) }
     section == MainSection.SERIES -> series?.let { CategoryPlace(MediaType.SERIES, it) }
     else -> null
@@ -40,12 +45,14 @@ internal fun placeOf(section: MainSection, libraryOpen: Boolean, live: LiveKey, 
 @Composable
 internal fun CategoryVisitEffect(shellVm: ShellViewModel, liveVm: LiveViewModel, movieVm: MovieViewModel, seriesVm: SeriesViewModel) {
     val hubVm = koinViewModel<MonoVodHubViewModel>()
-    DisposableEffect(shellVm, liveVm, movieVm, seriesVm, hubVm) {
+    val livePage = koinViewModel<LivePageViewModel>()
+    DisposableEffect(shellVm, liveVm, movieVm, seriesVm, hubVm, livePage) {
         val scope = CoroutineScope(Dispatchers.Main.immediate)
         val movies = combine(shellVm.useNewUi, hubVm.movies.level, movieVm.selectedKey) { newUi, level, old -> if (newUi == true) gridKey(level) else old }
         val series = combine(shellVm.useNewUi, hubVm.series.level, seriesVm.selectedKey) { newUi, level, old -> if (newUi == true) gridKey(level) else old }
+        val lists = combine(shellVm.useNewUi, livePage.places.changes, liveVm.selectedKey) { newUi, place, key -> liveKey(newUi == true, place, key) }
         scope.launch {
-            combine(shellVm.selectedSection, shellVm.libraryPage, liveVm.selectedKey, movies, series) { section, page, live, movie, show ->
+            combine(shellVm.selectedSection, shellVm.libraryPage, lists, movies, series) { section, page, live, movie, show ->
                 placeOf(section, page != null, live, movie, show)
             }.distinctUntilChanged().collect(shellVm.visit::at)
         }

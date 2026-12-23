@@ -9,6 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.customize.SectionCustomizations
+import tv.own.owntv.core.database.dao.CustomMember
 import tv.own.owntv.core.database.dao.GuideTitle
 import tv.own.owntv.core.database.dao.LiveRow
 import tv.own.owntv.core.database.dao.LiveRowDao
@@ -34,6 +35,8 @@ class LiveGuideGroupsTest {
         override fun inHistory(profileId: Long, sourceIds: List<Long>, key: String) = list("history key=$key")
         override fun inCustom(profileId: Long, contextKey: String, sourceIds: List<Long>, alpha: Boolean) = list("custom alpha=$alpha")
         override fun foundInCustom(key: String, profileId: Long, contextKey: String, sourceIds: List<Long>) = list("custom key=$key")
+        override fun watchedSince(profileId: Long, sourceIds: List<Long>, since: Long) = list("watched")
+        override fun watchedInCustom(profileId: Long, since: Long) = flowOf(emptyList<CustomMember>())
         override suspend fun channels(ids: List<Long>): List<ChannelEntity> = emptyList()
         override suspend fun anyGuide() = guide.isNotEmpty()
 

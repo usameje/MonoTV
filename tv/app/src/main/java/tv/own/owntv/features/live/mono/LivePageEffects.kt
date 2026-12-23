@@ -32,10 +32,13 @@ internal fun LivePageEffects(state: LivePageState) {
     GuideAskedEffect(state)
     ClosedCategoryEffect(state)
     EntryHookEffect(state)
-    // Which of the two views it is comes from the settings: until then there is none to send focus to.
-    if (!state.page.view.ready) return
+    // What it shows first comes from the settings: until then there is nothing to send focus to.
+    if (!state.page.ready) return
     val modal = state.overlay.hasAnyModal
-    if (state.guide) {
+    if (state.atHome) {
+        EnterHomeEffect(state)
+        HomeAfterPlayerEffect(state)
+    } else if (state.guide) {
         // Before the way in, so that a new list does not start over once focus is in it.
         GuideListEffect(state)
         EnterGuideEffect(state)
@@ -73,13 +76,13 @@ private fun GuideAskedEffect(state: LivePageState) {
     }
 }
 
-/** Down from the tabs lands on the category pill. */
+/** Down from the tabs lands on the category pill, or on Home's when that is on show. */
 @Composable
 private fun EntryHookEffect(state: LivePageState) {
     val register = state.calls.onEntryHook
     DisposableEffect(register, state) {
         register?.invoke {
-            if (state.content == LiveContent.NO_PLAYLIST) state.ask(state.stateButton) else state.pills.request(LivePill.CATEGORY)
+            if (state.content == LiveContent.NO_PLAYLIST) state.ask(state.stateButton) else state.pills.request(state.ownPill)
         }
         onDispose { register?.invoke(null) }
     }
@@ -131,8 +134,8 @@ private fun RevealEffect(state: LivePageState) {
 @Composable
 private fun ClosedCategoryEffect(state: LivePageState) {
     val sealed by state.liveVm.selectedSealed.collectAsStateWithLifecycle()
-    LaunchedEffect(sealed, state.calls.previewEnabled) {
-        if (sealed && state.calls.previewEnabled) {
+    LaunchedEffect(sealed, state.atHome, state.calls.previewEnabled) {
+        if (sealed && !state.atHome && state.calls.previewEnabled) {
             state.liveVm.stopPreview()
             state.hero.channel = null
         }
@@ -165,8 +168,10 @@ private fun LivePreviewEffect(state: LivePageState, active: Boolean) {
     val previewOn by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
     val onOk by liveVm.livePreviewOnOk.collectAsStateWithLifecycle()
     val sealed by liveVm.selectedSealed.collectAsStateWithLifecycle()
-    LaunchedEffect(state, active, previewOn, onOk, sealed) {
-        if (!active || sealed) return@LaunchedEffect
+    // Nothing of the chosen list is on Home.
+    val closed = sealed && !state.atHome
+    LaunchedEffect(state, active, previewOn, onOk, closed) {
+        if (!active || closed) return@LaunchedEffect
         snapshotFlow { state.latest ?: state.candidate()?.let { CardFocus(it, 0) } }.collectLatest { focus ->
             if (focus == null) return@collectLatest
             val focusedAt = SystemClock.elapsedRealtime()
@@ -183,6 +188,7 @@ private fun LivePreviewEffect(state: LivePageState, active: Boolean) {
 
 /** The channel focus will enter, before it was in the list. Never a channel whose category a relock has closed since. */
 private fun LivePageState.candidate(): ChannelEntity? {
+    if (atHome) return firstUnsealed(listOf(homeCandidate()), liveVm.sealedCategories.value) { it.categoryId }
     if (guide) return firstUnsealed(listOf(guideCandidate()), liveVm.sealedCategories.value) { it.categoryId }
     val rows = port.rows?.takeIf { it.key == key } ?: return null
     val spot = page.memory.next(rows.key, afterPlayer = calls.restoreFocus, liveVm.previewChannel.value?.id, rows::indexOf)
@@ -207,11 +213,11 @@ private fun AfterModalEffect(state: LivePageState, modal: Boolean) {
         when (origin) {
             ModalOrigin.PILL -> state.toPill(state.pills.last)
             // Only now is the panel's window gone, so nothing takes the focus back from the list.
-            ModalOrigin.PICKER -> state.overlay.takePicked()?.let(state::open) ?: state.toPill()
+            ModalOrigin.PICKER -> state.overlay.takePicked()?.let(state::open) ?: state.pickerCancelled()
             ModalOrigin.CATEGORIES -> state.toCategories(state.categories.last)
             ModalOrigin.LIST -> state.enter(GridTarget.of(state.page.memory.at(state.key)))
             // With a search on, its first result; without one, its pill.
-            ModalOrigin.SEARCH -> if (state.liveVm.searchQuery.value.isBlank()) state.toPill(LivePill.SEARCH) else state.enter(GridTarget())
+            ModalOrigin.SEARCH -> if (state.liveVm.searchQuery.value.isBlank()) state.toPill(LivePill.SEARCH) else state.enterFound()
         }
     }
 }

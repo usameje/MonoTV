@@ -34,4 +34,6 @@
     <string name="browse_empty_my_list_movies">यहाँ जोड़ने के लिए किसी फ़िल्म पर OK दबाए रखें</string>
     <string name="browse_empty_my_list_series">यहाँ जोड़ने के लिए किसी सीरीज़ पर OK दबाए रखें</string>
     <string name="search_empty_hint">वर्तनी जाँचें या कोई छोटा शब्द आज़माएँ</string>
+    <string name="live_home_empty">आपके पसंदीदा और देखे हुए चैनल यहाँ दिखेंगे</string>
+    <string name="live_remove_recent">हाल ही में देखे गए से हटाएँ</string>
 </resources>

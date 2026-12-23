@@ -34,4 +34,6 @@
     <string name="browse_empty_my_list_movies">Tieni premuto OK su un film per aggiungerlo qui</string>
     <string name="browse_empty_my_list_series">Tieni premuto OK su una serie per aggiungerla qui</string>
     <string name="search_empty_hint">Controlla l’ortografia o prova una parola più corta</string>
+    <string name="live_home_empty">I preferiti e i canali che guardi appaiono qui</string>
+    <string name="live_remove_recent">Rimuovi da Visti di recente</string>
 </resources>

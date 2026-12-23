@@ -54,6 +54,7 @@ internal fun MonoLiveOverlaysHost(
             isFavorite = ch.id in favoriteIds,
             hasMultiplePlaylists = hasMultiplePlaylists,
             inGuide = inGuide,
+            inRecent = overlay.optionsInRecent,
             calls = LiveOptionsCalls(
                 onWatchChannel = { onWatchChannel(ch) },
                 onWatchFromStart = { p -> onWatchCatchup(ch, p) },

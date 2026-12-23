@@ -34,4 +34,6 @@
     <string name="browse_empty_my_list_movies">لەسەر فیلمێک OK ڕابگرە بۆ زیادکردنی بۆ ئێرە</string>
     <string name="browse_empty_my_list_series">لەسەر زنجیرەیەک OK ڕابگرە بۆ زیادکردنی بۆ ئێرە</string>
     <string name="search_empty_hint">ڕێنووسەکە بپشکنە یان وشەیەکی کورتتر تاقی بکەرەوە</string>
+    <string name="live_home_empty">دڵخوازەکانت و ئەو کەناڵانەی سەیریان دەکەیت لێرە دەردەکەون</string>
+    <string name="live_remove_recent">لابردن لە تازە سەیرکراو</string>
 </resources>

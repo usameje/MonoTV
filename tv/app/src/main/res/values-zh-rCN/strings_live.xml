@@ -34,4 +34,6 @@
     <string name="browse_empty_my_list_movies">在电影上长按 OK 即可添加到这里</string>
     <string name="browse_empty_my_list_series">在剧集上长按 OK 即可添加到这里</string>
     <string name="search_empty_hint">请检查拼写，或换一个更短的词</string>
+    <string name="live_home_empty">您的收藏和观看的频道会显示在这里</string>
+    <string name="live_remove_recent">从“最近观看”中移除</string>
 </resources>

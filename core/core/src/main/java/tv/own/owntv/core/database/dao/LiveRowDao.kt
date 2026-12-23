@@ -22,6 +22,9 @@ data class LiveRow(
     val matchName: String get() = providerName ?: name
 }
 
+/** The channel [itemId] is in the user's own category [contextKey]. */
+data class CustomMember(val contextKey: String, val itemId: Long)
+
 /** A guide key and the title of a programme stored under it. */
 data class GuideTitle(val epgChannelId: String, val title: String)
 
@@ -97,6 +100,21 @@ interface LiveRowDao {
             "WHERE c.sourceId IN (:sourceIds) AND $FOUND ORDER BY m.position, c.sortOrder, c.name",
     )
     fun foundInCustom(key: String, profileId: Long, contextKey: String, sourceIds: List<Long>): Flow<List<LiveRow>>
+
+    /** The channels watched after [since], the last one first. */
+    @Query(
+        "SELECT $ROW FROM channels c INNER JOIN watch_history h ON h.itemId = c.id AND h.mediaType = 'LIVE' " +
+            "WHERE h.profileId = :profileId AND h.watchedAt > :since AND c.sourceId IN (:sourceIds) ORDER BY h.watchedAt DESC",
+    )
+    fun watchedSince(profileId: Long, sourceIds: List<Long>, since: Long): Flow<List<LiveRow>>
+
+    /** Which of the user's own categories the channels watched after [since] are in. */
+    @Query(
+        "SELECT m.contextKey AS contextKey, m.itemId AS itemId FROM custom_category_members m " +
+            "INNER JOIN watch_history h ON h.itemId = m.itemId AND h.mediaType = 'LIVE' AND h.profileId = m.profileId " +
+            "WHERE m.profileId = :profileId AND m.mediaType = 'LIVE' AND h.watchedAt > :since",
+    )
+    fun watchedInCustom(profileId: Long, since: Long): Flow<List<CustomMember>>
 
     /** The whole channels of [ids], in no order. Ask for a screenful, not for a list. */
     @Query("SELECT * FROM channels WHERE id IN (:ids)")

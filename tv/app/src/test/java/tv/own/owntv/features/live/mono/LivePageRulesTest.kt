@@ -49,8 +49,17 @@ class LivePageRulesTest {
     @Test
     fun `a list without channels stops the preview and names itself, and only then`() {
         val none = LiveContent.entries.filter { it.hasNoChannel }
-        assertEquals(listOf(LiveContent.NOTHING_FOUND, LiveContent.EMPTY), none)
+        assertEquals(listOf(LiveContent.NOTHING_FOUND, LiveContent.EMPTY, LiveContent.HOME_EMPTY), none)
         assertFalse("a list still being read keeps the preview", content(loading = true).hasNoChannel)
+    }
+
+    @Test
+    fun `Home shows its rows, or a way to the categories`() {
+        assertEquals(LiveContent.NO_PLAYLIST, LiveContent.ofHome(noPlaylist = true, rows = 2))
+        assertEquals(LiveContent.LOADING, LiveContent.ofHome(noPlaylist = false, rows = null))
+        assertEquals(LiveContent.CARDS, LiveContent.ofHome(noPlaylist = false, rows = 1))
+        assertEquals(LiveContent.HOME_EMPTY, LiveContent.ofHome(noPlaylist = false, rows = 0))
+        assertTrue(LiveContent.HOME_EMPTY.hasButton)
     }
 
     @Test

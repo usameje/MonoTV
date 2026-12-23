@@ -34,4 +34,6 @@
     <string name="browse_empty_my_list_movies">Удерживайте OK на фильме, чтобы добавить его сюда</string>
     <string name="browse_empty_my_list_series">Удерживайте OK на сериале, чтобы добавить его сюда</string>
     <string name="search_empty_hint">Проверьте написание или попробуйте слово покороче</string>
+    <string name="live_home_empty">Здесь появятся избранное и каналы, которые вы смотрите</string>
+    <string name="live_remove_recent">Убрать из «Недавно просмотренных»</string>
 </resources>

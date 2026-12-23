@@ -57,7 +57,7 @@ At 100% zoom the page is about 1067 x 600 dp: the cards use the whole width, 5 p
 │  (logo) North News  [HD]                 ← live preview,     │
 │  Evening Report · 25 min left               full-bleed       │
 │  ▓▓▓▓▓▓░░░░                                                  │
-│ [☰ Sports 84 ⌄] [♥ Favourites] [↺ Recently w.]  [Guide] [🔍] │
+│ [⌂ Home] [☰ Sports 84 ⌄] [♥ Fav.] [↺ Recent]    [Guide] [🔍] │
 │ ── North Sports ──────────────────────────────────────────── │
 │ ┏━━━━━━━┓ ┌───────┐ ┌───────┐ ┌───────┐ ┌───────┐ ┌───────┐ │
 │ ┃ (logo)┃ │ (logo)│ │ (logo)│ │ North │ │ (logo)│ │ (logo)│ │
@@ -67,7 +67,7 @@ At 100% zoom the page is about 1067 x 600 dp: the cards use the whole width, 5 p
 └──────────────────────────────────────────────────────────────┘
 ```
 
-The category pill opens the category picker, the same side panel as in Movies and Series. **Home (stage 4) becomes the first pill**, before the category pill, with its rows in the cards' place. **The guide (stage 6) keeps this hero and this pill row** at the same place; only the part under the pills changes.
+The category pill opens the category picker, the same side panel as in Movies and Series. **Home is the first pill**, before the category pill, with its rows in the cards' place. It belongs to neither view: hero, preview, pills and hint bar stay the same objects, and the guide's saved view does not change. **The guide (stage 6) keeps this hero and this pill row** at the same place; only the part under the pills changes.
 
 A card without a guide centres its logo and name in the whole card. A card without a logo shows its name as the picture. All cards have the same outer size, so nothing jumps when "now" info arrives.
 
@@ -335,10 +335,10 @@ One mark only: the 2 dp accent outline, with the card's small lift. No white blo
 
 | Where | OK | Up / Down | Start / End | Hold OK or Menu | CH+ / CH- | Back |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| Tabs | open tab | Down: the category pill | other tabs | – | – | For you, then exit question |
-| Pills | category: the picker; Favourites, Recently watched: that list; `TV guide`; `Search` | Up: tabs; Down: the card used last here, else the first | the next pill | on the category pill: category panel (hide, lock, reorder, restore, sort, playlist) | – | tabs |
+| Tabs | open tab | Down: the category pill; on Home its own pill | other tabs | – | – | For you, then exit question |
+| Pills | `Home`: its rows, on the card used last; category: the picker; Favourites, Recently watched: that list; `TV guide`; `Search` | Up: tabs; Down: the card used last here, else the first | the next pill | on the category pill: category panel (hide, lock, reorder, restore, sort, playlist) | – | tabs |
 | Category picker | open; a locked one asks the PIN | the next row; nothing opens or loads | – | category panel | – | close, back to its pill |
-| Home card (stage 4) | play | rows | card; Start on the first: first pill | channel panel | next / previous row | first pill |
+| Home card | play; `See all`: that list | the card used last in the next row; Up on row 1: the nearest pill | card; Start on the first: Home pill | channel panel, in Recently watched with `Remove from recently watched` | next / previous row | Home pill |
 | Grid card | play | next row, over headings; Up on row 1: the nearest pill | card; Start on the first: category pill | channel panel | page of rows | category pill |
 | Guide: category list | open; a locked one asks the PIN | the next row; Up on the first: the nearest pill | End: the row used last | category panel | – | category pill |
 | Guide: timetable cell | now or a gap: play; past with archive: catch-up; future: panel (remind, record) | channel; Up on the first: the nearest pill | programme; Start on now or earlier: the category list | channel and programme panel | page of rows | another time: now; then the category pill |
@@ -356,6 +356,7 @@ One mark only: the 2 dp accent outline, with the card's small lift. No white blo
 | :-- | :-- | :-- | :-- |
 | Loading | pills at once, card skeletons in the real size | stays on the pill; Down waits and enters when the first card is placed | Back works |
 | Empty category | short text, no button | stays on the pill | Down does nothing |
+| Home without a row | short text and `Categories` | `Categories` (opens the picker) | Back: Home pill |
 | Search without results | text and `Search again` | `Search again` | Back: category pill |
 | Locked | lock, category name, `Enter PIN`; no count, no picture from before | `Enter PIN`; after the PIN the first card | Back: category pill |
 | Offline | banner as today; cards from the database; the preview area shows the channel's logo and one short line saying why | unchanged | OK tries to play, the player shows its error |
@@ -366,7 +367,9 @@ One mark only: the 2 dp accent outline, with the card's small lift. No white blo
 
 ### Where Live opens
 
-The first time Live opens after an app start it shows **Home**. Later in the same session it returns to where the user was. "Remember last category" becomes **off** by default; when it is explicitly on, the saved category opens instead. "Go to channel" and the start-up channel always win. (Stage 3.)
+The first time Live opens after an app start it shows **Home** when the saved view is the channels, and the guide when the saved view is the guide. Later in the same session it returns to where the user was (`LivePlaces`). "Remember last category" is **off** by default; when it is explicitly on, the saved category opens instead. "Go to channel" and the start-up channel always win.
+
+A list chosen from Home, or `See all`, opens in the view used last. On Home the switch pill opens the last list in the other view.
 
 The setting is stored only when the user changes it, so an explicit "on" can be told apart from the old default. One exception: a restored backup may have written the value; this is checked in stage 3.
 
@@ -381,7 +384,7 @@ Decisions only, in `TimetableSteps`, `LiveSteps` and `categoryMove`, all with te
 
 ### Focus memory
 
-`LiveFocusMemory` keeps, per profile and per list, the channel id and its position; for Home also the row. It survives the player, panels, Back and tab changes. Restoring is event-driven, as on the hub: the pager starts at the stored position, and the card takes focus when placed. If the channel is gone, the nearest card gets focus. After zapping in the player, focus returns to the channel last watched when it is in the same list, else to the card that was left.
+`LiveFocusMemory` keeps, per profile and per list, the channel id and its position; for Home (`LiveHomeMemory`) also the row, and `See all` as a card of its own. It survives the player, panels, Back and tab changes. Restoring is event-driven, as on the hub: the pager starts at the stored position, and the card takes focus when placed. If the channel is gone, the nearest card gets focus. After zapping in the player, focus returns to the channel last watched when it is in the same list, else to the card that was left.
 
 ---
 
@@ -450,7 +453,7 @@ The mobile app's copies of the check stay; it can move to the gate in its own ta
 
 **Channel panel:** Watch · Add/Remove favourite · Record/Stop · Add to Multiview · More options. More options opens a second panel with the groups *Programme* (details, remind, from start, go back to, schedule), *Channel* (external player, rename, hide, reorder, move, remove) and *Guide* (match, auto-match, time offset). Sort and playlist move to the category panel, since they concern the list and not one channel.
 
-**Home rows:** Favourites, Recently watched, then up to 4 categories with at least 2 channels watched in the last 30 days, most first. Each row has up to 20 cards and `See all`; empty rows and locked categories are not shown. **Recently added is left out:** channels have no added date in the database.
+**Home rows:** Favourites, Recently watched, then up to 4 categories with at least 2 channels watched in the last 30 days, most first. Each row has up to 20 cards and `See all`; empty rows and locked categories are not shown, also while the PIN has a category open, and no row holds a channel of one. Each row reads only its own first 20 channels with the list's own query (`LiveHomeRows`, core). **Recently added is left out:** channels have no added date in the database.
 
 **Search** covers all channels the profile may see, plus categories. Categories come first as a row of chips, then channel cards. It also finds channels by the user's own rename, which today's search does not. Locked categories can be found, their channels cannot.
 
@@ -554,7 +557,6 @@ One round for all pages, not one per stage. Moved here from stage 3; numbers, me
 
 The page, the pills, the cards, the picker and the focus rules are in `prime-ux-spec.md` since 2026-12-22. Still to add there:
 
-> - **Home (stage 4):** the first pill; rows for Favourites, Recently watched and up to 4 categories really watched. Empty rows are not drawn. The first visit after an app start shows Home.
 > - **Names (stage 8):** cleaned when shown, never in storage; a user rename is shown exactly as typed.
 > - **Keys (stage 5):** hold OK or Menu opens a short `MonoSidePanel`: Watch, favourite, Record, Add to Multiview, More options.
 
@@ -588,7 +590,7 @@ The page, the pills, the cards, the picker and the focus rules are in `prime-ux-
 
 **Where it differs from the plan**
 
-- **No Home yet**: it is stage 4, so there is no `Home` pill, and the first opening after an app start shows All channels (or the first list there is). "Remember last category" is off by default on the TV already; a backup only carries it when the user had set it.
+- **Home** came with stage 4 (below). "Remember last category" is off by default on the TV already; a backup only carries it when the user had set it.
 - **Search** still filters the chosen list, in the old dialog. The new search is stage 4.
 - **Up to 2,000 rows in memory** instead of 400. When rows above are dropped, their headings and hidden channels are unknown again and every card below changes its column. A list entered up to about 1,400 rows down is therefore read from its top.
 - **The focus fault** was what section 8 suspected: rows dropped from memory. They are read again first and focus waits for them (`enterGrid`).
@@ -675,6 +677,13 @@ The alternative without a migration is a list of playlist ids in the app setting
 3. `AGENTS.md` says one TV install at the end of a task; your stages need one per stage. I follow your prompt.
 4. `AGENTS.md` wants new screen logic in a shared place, and mobile is out of scope: rules go to core, page state stays in `tv/`.
 
+### Stage 4 as built (2026-12-23; the owner's TV test is open)
+
+- **Home** (`LiveHomePane`, `LiveHomeFocus`, `LiveHomeEffects`): the focused row stands at the top with its title, so the next one shows a useful part or nothing. Nothing about it is stored: which lists were watched comes from the watch history, no table and no schema change.
+- **Zapping from Home** goes through the 20 channels of the row the channel was started from.
+- **A locked category closes** when Home is opened, as when any other category is.
+- **Down from the tabs** goes to the Home pill while Home is on show.
+
 ### Decisions (owner, 2026-12-22)
 
 | # | Decision |
@@ -685,7 +694,7 @@ The alternative without a migration is a list of playlist ids in the app setting
 | 4 | Switch off = only that playlist's own guide is hidden |
 | 5 | A programme longer than 8 hours is not believed |
 | 6 | Timetable: one shared row at the end for channels without a guide, loaded lazily |
-| 7 | Live opens on Home after an app start; "Remember last category" off by default (section 4) |
+| 7 | Live opens on Home after an app start, or in the guide when that is the saved view (2026-12-23); "Remember last category" off by default (section 4) |
 | 8 | No "Recently added" |
 | 9 | Headings: half-or-more rule, minimum of 8 entries (below it only a strong frame, 3.1), refresh after every change named in 3.1. If Customize does not list heading entries, stop and report |
 | 10 | Before stage 3: performance baseline of the current page, with a short list of steps for the owner |
@@ -698,7 +707,7 @@ The alternative without a migration is a list of playlist ids in the app setting
 | 17 | No performance measurements until all page rewrites are finished; then one round for everything, the comparison with a build that is not debuggable included. Until then the pages only keep their `OwnTVPerf` lines working |
 | 18 | Live has one row of pills and the shared category picker instead of a list at the start side; the hero has no buttons |
 | 19 | Only OK opens a category; moving never opens or loads one |
-| 20 | Home is the first pill (stage 4); the timetable uses the same pill row (stage 6) |
+| 20 | Home is the first pill; the timetable uses the same pill row. Home belongs to neither view and never changes the saved one (2026-12-23) |
 | 21 | The guide is a second view of the page with the same hero and pills, an always open category list and rows of one height; the pill `Channels` leads back |
 | 22 | The chosen view is saved per profile, channels at first; an explicit opening wins without changing it |
 | 23 | Back in the guide goes to now, then to the category pill, then to the tabs; it never switches the view |

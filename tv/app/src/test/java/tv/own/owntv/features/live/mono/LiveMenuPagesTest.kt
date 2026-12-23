@@ -20,6 +20,13 @@ class LiveMenuPagesTest {
     }
 
     @Test
+    fun aChannelInRecentlyWatched_canLeaveIt() {
+        val pages = liveMenuPages(LiveMenuFacts(LiveMenuTime.NONE, hasProgramme = true, inRecent = true))
+        assertEquals(listOf(REMOVE_RECENT, HIDE), pages.more.last())
+        assertEquals("only there", listOf(HIDE), liveMenuPages(LiveMenuFacts(LiveMenuTime.NONE, hasProgramme = true)).more.last())
+    }
+
+    @Test
     fun aChannelWithoutAProgrammeHasNoDetails() {
         assertEquals(listOf(WATCH, FAVORITE, RECORD), liveMenuPages(LiveMenuFacts(LiveMenuTime.NONE, hasProgramme = false)).first)
     }

@@ -6,10 +6,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import tv.own.owntv.core.categorylock.onProfileSwitch
+import tv.own.owntv.core.database.dao.ChannelDao
+import tv.own.owntv.core.database.dao.CustomCategoryDao
 import tv.own.owntv.core.database.dao.LiveRowDao
+import tv.own.owntv.core.live.LiveHomeRows
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.livePagingSource
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.settings.SettingsRepository.LiveView
 import tv.own.owntv.features.live.LiveRailItem
@@ -44,10 +49,27 @@ internal class LiveViewChoice {
 }
 
 /** What the Live page remembers while it is off screen: behind the player, and while another tab is open. */
-internal class LivePageViewModel(private val settings: SettingsRepository, rows: LiveRowDao) : ViewModel() {
+internal class LivePageViewModel(
+    private val settings: SettingsRepository,
+    rows: LiveRowDao,
+    channelDao: ChannelDao,
+    customCategoryDao: CustomCategoryDao,
+) : ViewModel() {
     val memory = LiveFocusMemory()
     val view = LiveViewChoice()
     val equalNames = LiveEqualNames(rows)
+    val places = LivePlaces()
+    val home = LiveHome(
+        LiveHomeRows(rows) { ask ->
+            livePagingSource(
+                ask.key, ask.profileId, ask.sourceIds, ask.query, ask.sort, channelDao, customCategoryDao,
+                contextKey = { ask.contextKey }, hasManualOrder = { ask.manualOrder },
+            )
+        },
+    )
+
+    /** It is known what the page shows. */
+    val ready: Boolean get() = view.ready && places.now != null
 
     fun choose(view: LiveView) {
         this.view.chosen(view)
@@ -59,7 +81,16 @@ internal class LivePageViewModel(private val settings: SettingsRepository, rows:
         viewModelScope.onProfileSwitch(settings.activeProfileId) {
             memory.clear()
             view.opened(guideAsked = false)
+            home.clear()
+            places.forget()
+            viewModelScope.launch { start() }
         }
+        viewModelScope.launch { start() }
+    }
+
+    private suspend fun start() {
+        settings.activeProfileId.first { it >= 0 }
+        places.start(guideSaved = settings.livePageView.first() == LiveView.GUIDE, rememberList = settings.rememberCategoryLiveTv.first())
     }
 }
 

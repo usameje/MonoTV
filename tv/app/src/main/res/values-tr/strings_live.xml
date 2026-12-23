@@ -34,4 +34,6 @@
     <string name="browse_empty_my_list_movies">Buraya eklemek için bir filmde OK tuşunu basılı tutun</string>
     <string name="browse_empty_my_list_series">Buraya eklemek için bir dizide OK tuşunu basılı tutun</string>
     <string name="search_empty_hint">Yazımı kontrol edin veya daha kısa bir kelime deneyin</string>
+    <string name="live_home_empty">Favorileriniz ve izlediğiniz kanallar burada görünür</string>
+    <string name="live_remove_recent">Son izlenenler listesinden kaldır</string>
 </resources>

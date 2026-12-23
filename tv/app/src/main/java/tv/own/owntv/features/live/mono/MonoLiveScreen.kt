@@ -19,10 +19,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
+import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.live.LiveKey
@@ -62,7 +64,7 @@ internal class LivePageCalls(
 /**
  * The Live page: a live preview behind everything, the focused channel's name and guide over it, one row of pills,
  * and below them one of two views of the same list. The cards ([LiveContentArea]) are complete without any guide;
- * the guide ([LiveGuidePane]) is the category list and a timetable.
+ * the guide ([LiveGuidePane]) is the category list and a timetable. Home ([LiveHomePane]) belongs to neither view.
  *
  * Nothing moves with focus or with the view: the hero and the pills stay where they are, only the tabs fade.
  */
@@ -73,6 +75,7 @@ internal fun MonoLiveScreen(monoLive: MonoLiveHost, calls: LivePageCalls, modifi
     val timetable: TimetableViewModel = koinViewModel()
     // Back from the player the page goes on as it was left; else this is a new visit.
     remember(page) {
+        page.places.opened(asked = (!calls.restoreFocus && monoLive.guideAsked) || liveVm.reveal.value != null, back = calls.restoreFocus)
         if (!calls.restoreFocus) {
             page.view.opened(monoLive.guideAsked)
             timetable.open(System.currentTimeMillis())
@@ -88,14 +91,14 @@ internal fun MonoLiveScreen(monoLive: MonoLiveHost, calls: LivePageCalls, modifi
         val state = rememberLivePageState(liveVm, page, hero, monoLive, calls, now, fit, gridWidth)
         val sealed by liveVm.selectedSealed.collectAsStateWithLifecycle()
         val previewOn by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
-        LivePreviewLayer(liveVm.previewEngine, calls.previewEnabled && previewOn && !sealed)
-        LaunchedEffect(liveVm, page) { page.equalNames.follow(liveVm.listAsk) }
+        LivePreviewLayer(liveVm.previewEngine, calls.previewEnabled && previewOn && (!sealed || state.atHome))
+        if (!state.atHome) LaunchedEffect(liveVm, page) { page.equalNames.follow(liveVm.listAsk) }
         LiveFrame(state, monoLive, maxHeight)
         LivePageOverlays(state, monoLive, calls)
     }
 }
 
-/** The hero, the tabs and the pills, the same for both views, and the view on show below them. */
+/** The hero, the tabs and the pills, always the same, and Home or the view on show below them. */
 @Composable
 private fun BoxScope.LiveFrame(state: LivePageState, monoLive: MonoLiveHost, height: Dp) {
     val spacing = MonoThemeTokens.spacing
@@ -108,7 +111,11 @@ private fun BoxScope.LiveFrame(state: LivePageState, monoLive: MonoLiveHost, hei
     ) {
         val line = with(LocalDensity.current) { MonoThemeTokens.typography.body.lineHeight.toDp() }
         val about = LiveHeroMeasures.aboutLines((top - spacing.lg - rememberTabsEnd()).value, line.value)
-        val emptyList = if (state.content.hasNoChannel) monoCategoryText(selectedLabel(state)) else null
+        val emptyList = when {
+            !state.content.hasNoChannel -> null
+            state.atHome -> stringResource(R.string.common_nav_home)
+            else -> monoCategoryText(selectedLabel(state))
+        }
         LiveHero(state.hero, state.liveVm, state.slot.now, monoLive.isOffline, emptyList, state.guide, about)
     }
     Column(
@@ -123,7 +130,8 @@ private fun BoxScope.LiveFrame(state: LivePageState, monoLive: MonoLiveHost, hei
         CompositionLocalProvider(LocalMonoHint provides hints, LocalEqualNames provides state.page.equalNames.names) {
             val below = Modifier.fillMaxWidth().weight(1f)
             when {
-                !state.page.view.ready -> Unit
+                !state.page.ready -> Unit
+                state.atHome -> LiveHomePane(state, below.padding(bottom = rememberHintRoom()))
                 state.guide -> LiveGuidePane(state, below)
                 else -> LiveContentArea(state, below.padding(bottom = rememberHintRoom()))
             }
@@ -148,7 +156,7 @@ private fun LiveHintBar(state: LivePageState, hints: MonoHintState, modifier: Mo
     val enabled by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
     val blocked by liveVm.previewBlockedSingleSession.collectAsStateWithLifecycle()
     val pane by liveVm.paneChannel.collectAsStateWithLifecycle()
-    val channel = state.cards.latest?.channel
+    val channel = state.latest?.channel
     val previews = channel != null && okAction(twoStep, enabled && !blocked, pane?.id, channel.id) == OkAction.PREVIEW
     MonoHintBar(if (previews) MonoHint.PREVIEW else hint, modifier)
 }
