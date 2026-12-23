@@ -234,7 +234,7 @@ private fun <T : Any> BrowseEffects(context: MonoBrowseContext<T>, level: MonoBr
             model.select(grid.key)
         }
     }
-    // The old screens can leave History selected; Movies and Series here have no History list.
+    // An earlier version can have left History selected; Movies and Series here have no History list.
     LaunchedEffect(context.selectedKey) {
         if (context.selectedKey == LiveKey.History) model.select(LiveKey.All)
     }

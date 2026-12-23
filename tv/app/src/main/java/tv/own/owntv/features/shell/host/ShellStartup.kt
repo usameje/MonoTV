@@ -77,7 +77,7 @@ internal fun ShellStartupEffects(
                 }
             }
             // Open straight to Live TV on the Favorites folder, with focus landing inside the channel list
-            // (restoreFocus drives LiveScreen to focus the first/last channel, not the nav panel). Favorites
+            // (restoreFocus drives the Live page to focus the first/last channel, not the nav panel). Favorites
             // is this startup's choice, not the user's pick: the remembered category stays as it was.
             tv.own.owntv.core.settings.StartupMode.FAVORITES -> {
                 onSelectSection(MainSection.LIVE_TV)

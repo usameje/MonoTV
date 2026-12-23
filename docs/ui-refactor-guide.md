@@ -10,14 +10,14 @@ Borrow **patterns**, never **branding**: no third-party logos, colours, fonts, i
 
 ## What already exists (from reading the code)
 - The TV app is large (~82k lines of Kotlin, ~90 ViewModels); mobile ~60k lines, ~70 ViewModels. ViewModels live in each app, not in `core/`.
-- TV Home already has a hero pager and rows (Continue movies/series, favourite channels/movies/series, recent channels, Now trending, On now) with per-profile row settings. Search already runs on SQLite FTS (`unicode61`) with per-profile recent searches. Navigation is a side dock (`OwnTVShell`).
+- TV Home already has a hero pager and rows (Continue movies/series, favourite channels/movies/series, recent channels, Now trending, On now) with per-profile row settings. Search already runs on SQLite FTS (`unicode61`) with per-profile recent searches. Navigation was a side dock (`OwnTVShell`) until Task 16 removed it.
 - So the refactor is mostly a **new look and a new navigation shell on top of screens that already have the right structure**, not new features.
 
 ## Architecture rules
 1. **`core/`:** see `AGENTS.md`.
 2. **Restyle in place, screen by screen.** Keep each existing screen's ViewModel and data flow; replace its composables with versions built on the new tokens and components. Do not build a second copy of a screen next to the old one. Safety comes from small commits, git and the `0.x` releases.
    - Exception (Task 10, owner decision 2026-12-17): the top-tab shell's For you is a new `ForYouScreen` next to the old `HomeScreen`, which stays for the dock shell and is deleted with it in Task 16.
-3. **Only the navigation shell is new.** The Google TV–style top-tab shell (Task 09 on TV, Task 18 on mobile) is new. On TV it was built next to the dock behind a `useNewUi` setting (DataStore, default `false`, "New interface" in Settings), because changing navigation touches every screen at once. The switch is TV only and goes with the old shell in Task 16 (`docs/old-ui-removal.md`); mobile gets no switch. Until then restyled TV screens must work inside both shells.
+3. **Only the navigation shell is new.** The Google TV–style top-tab shell (Task 09 on TV, Task 18 on mobile) is new. On TV it was built next to the dock behind a "New interface" switch; the switch and the old shell are removed (Task 16, `docs/old-ui-removal.md`), so `MonoShell` is the only TV shell. Mobile gets no switch.
 4. **Shared code:** logic for a new screen is written once in a shared place from the start; only the layout (remote or touch) is separate per app. Old duplicates are merged when we work on that screen.
 5. **Strings:** all new text goes into string resources; follow the repo's i18n rules (`tools/i18n`, `verifyI18nLiterals`) so the 26 languages keep building.
 6. Small commits, one screen per task. Both apps stay green; run the checks as `AGENTS.md` says.
@@ -60,7 +60,7 @@ Borrow **patterns**, never **branding**: no third-party logos, colours, fonts, i
 - Clock and weather are one block of two lines, both ending at the bar's end edge (matched by their ink), centred with the tabs, not focusable, 20dp from the profile icon's pill. Line 1: the time, the `clock` style (20sp semibold, tabular figures), `onBackground`. Line 2: the weather icon (17dp), 5dp, the temperature and city ("7° Essen"; no city: the temperature), meta size, `onSurfaceMuted`; at most 120dp, the city ending in an ellipsis. 7dp of visible space between the lines.
 - The weather icon is an outline with a 1.6dp line, a little thinner than the search and profile icons, one for every condition (`WeatherOutlineIcon`).
 - The bar is the same height with and without weather. Weather off shows the time alone, centred. When space is short, the city is hidden first, then the second line, then the logo. The tabs never shrink.
-- The bar shows the time only; the date is shown in the EPG guide. Clock and weather have no colour setting of their own (the old one is removed with the old shell, in the cutover task 16).
+- The bar shows the time only; the date is shown in the EPG guide. Clock and weather have no colour setting of their own (the old one went with the old shell).
 - **For you** is always there and cannot be hidden. Any other tab disappears only when all of its content is hidden. Library stays while Favourites is available. History is in Library.
 - There is no "Continue" or "Last channel" pill: Continue watching is a row in For you, and the remote shortcuts for it stay.
 - Multiview has no entry of its own in Live: it stays in the channel menu.

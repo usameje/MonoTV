@@ -7,7 +7,7 @@ Sections 1–4 are the locked rules. Section 5 maps each pattern to what ships a
 **All TV layouts are designed and checked at 100% zoom.** 100% is the default UI zoom on TV (nothing saved, and Reset). Since 2026-12-23 it is the size that 90% was before (`MONO_TV_BASE_SCALE` 0.81, the owner's choice on the TV): the page is about 1185 x 667 dp. The warning for TVs with little memory comes below 95% (`lowRamZoom`), the same real size as before.
 
 ## 1. Shell & Navigation
-- **Top-tab `MonoShell` only (`TabBar`).** Explicitly **no left vertical icon dock**.
+- **Top-tab `MonoShell` only (`TabBar`).** Explicitly **no left vertical icon dock**. It is the TV app's only interface: there is no switch back, and a switch stored by an earlier version is ignored.
 - Bar order (mirrored in RTL): `mono▸tv` logo, **For you · Live · Movies · Series · Sports · Library**, Search icon, Profile icon, then clock + weather aligned to the far end edge.
 - Selection follows focus after ~300ms rest (OK selects immediately); leaving the bar downward selects the focused tab; returning lands on the selected tab. Search and Profile open on OK only.
 - Back closes overlays first, then returns from rows to the selected tab, then previous tab, then For you (where Back confirms exit).
@@ -60,7 +60,7 @@ Sections 1–4 are the locked rules. Section 5 maps each pattern to what ships a
     - **Not here:** fields for addresses, passwords, names, places and codes keep the system keyboard.
   - **Back** closes the panel and returns focus to what opened it. Only the Hold-OK panel has a second page; every other panel is one scrolling list. A row may open its own panel (Subtitles → Subtitle style → Size), and Back from it returns to that row.
   - **The one full-screen exception: the Details "More" overlay.** It is a reading page, not a menu: drawn in the Details page's own window over the page's own backdrop (the page dims it further; no second picture is loaded), full screen, never a side panel. On a series it also shows one episode (`Episode details`). Its only focus target is OK; Up/Down scroll it, OK and Back close it and focus returns to `More`. No other full-screen overlay may be added.
-  - **Not migrated yet:** the old dock's series page (`MonoVodOptionsMenu`), the TheIntroDB check result (one app-wide window, shared with the old screens), the category menu, Live's sort, day and upcoming-programme (short OK) menus and Settings popups still use `MonoPopupMenu`; they move to `MonoSidePanel` when their screen is restyled, and no new overlay may be added in the old style.
+  - **Not migrated yet:** the TheIntroDB check result (one app-wide window), the category menu, Live's sort, day and upcoming-programme (short OK) menus and Settings popups still use `MonoPopupMenu`; they move to `MonoSidePanel` when their screen is restyled, and no new overlay may be added in the old style.
 - **PIN panel: `MonoPinPanel` (tv `ui/components/mono/MonoPinPanel.kt`), part of the new popup family.** The one place a PIN is typed: a locked category, a profile, Settings and its pages, long-press changes, Customize, a protected profile, and a new or repeated PIN. Beside the search window it is the only centred panel: a PIN is a short stop on the way in, not a menu. No other overlay may use it as an example.
   - **Card:** centred, `340dp` wide, `popupSurface` with a `1dp` `popupBorder`, `shapes.large`, over `colors.scrim`, at the app's own scale. From the top: title (`heading`), one line saying what the PIN opens (`meta`, muted), six digit boxes, the message line, the pad.
   - **Boxes:** a filled box shows a dot, never the digit; the last two are fainter, because a PIN has 4 to 6 digits.
@@ -172,7 +172,7 @@ Order: Continue watching, Top 10, My List, Because you watched, New movies, New 
 | Continue watching: 16:9, progress bar, newest first; series show the next episode; OK resumes at once (§4) | Both | Local | `features/home/foryou/ForYouRowBuilders.kt` | Done (10) |
 | Top 10: large rank number beside each poster | Netflix | TMDB trending matched to Provider (`trending_items.trendingRank`) | Trending row exists, unnumbered | 10c |
 | Because you watched *X*: titles close to the latest watched movie or series | Netflix | Local history + cached TMDB facts | Ranker exists (`features/details/Similar*Reader.kt`), no Home row | 10c |
-| My List: favourite movies and series in one row, newest first | Both ("My List" / "Watchlist") | Local (`FavoriteEntity`) | Movies and Series hubs: a `My List` row per tab (§4). For you has favourite channels only; dock Home has separate rows | Done (Movies, Series hubs), 10d (For you) |
+| My List: favourite movies and series in one row, newest first | Both ("My List" / "Watchlist") | Local (`FavoriteEntity`) | Movies and Series hubs: a `My List` row per tab (§4). For you has favourite channels only | Done (Movies, Series hubs), 10d (For you) |
 | New movies / New series | Both | Provider | Ships | Done (10) |
 
 - **Top 10** means "trending on TMDB, among titles you have". Never claim "most watched" or "in your country". Hide it below 5 matches (kids filtering can leave very few). Numbers are drawn text in western digits, mirrored in RTL.

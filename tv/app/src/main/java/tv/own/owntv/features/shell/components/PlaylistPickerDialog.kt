@@ -61,7 +61,7 @@ import tv.own.owntv.ui.stage.color
 import java.text.NumberFormat
 
 /**
- * Near-opaque Mono playlist switcher anchored beside the More sheet item or under the dock pill.
+ * Near-opaque Mono playlist switcher anchored beside the item that opened it.
  */
 @Composable
 fun StagePlaylistMenu(
