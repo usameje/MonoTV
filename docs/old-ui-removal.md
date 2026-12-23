@@ -9,7 +9,7 @@ Report of 2026-12-22 with the owner's decisions. Findings come from reading the 
 1. The gaps of section C that had to be closed before the deletion are closed, merged into main and tested on the TV (PR #10, 2026-12-23). Gaps 5 and 6 are decided for after v0.2.0 and do not hold it up. Gaps 7, 13 and 16 are dropped by the owner (2026-12-23).
 2. Lock items 1–3 (section D) and the reminder/recording bug are fixed on `feature/details-rewrite`, before its merge (done).
 3. Dropped for good: list view, Cinematic / Separate, panel widths, the saved rating filter, Home row order.
-4. The Resume row (Always / Ask / Never) goes on TV. The stored value stays: mobile, downloads and Jellyfin read it.
+4. The Resume row (Always / Ask / Never) goes on TV. The stored value stays: mobile and downloads read it.
 5. 100% is the default UI zoom on TV (done on `feature/details-rewrite`). Saved values and mobile are unchanged.
 6. Clock colours go.
 7. Recent channels on For you: later, with 10d.
@@ -157,7 +157,7 @@ Steps 3 to 6 and 8 to 10 of section F are done, one commit each. Step 7 (restyli
 
 - `PreviewOnOk` with its test, `WatchedProgress` and `SeriesBulkDownloadConfirmHost`: the new interface uses them.
 - "Remember last category" for Movies and Series: section C says it does nothing, but it does.
-- The stored Resume value: mobile, downloads and Jellyfin read it. Its settings row on TV is gone, because the new pages offer Resume and Start over themselves. A stored "Never" therefore still counts for downloads and Jellyfin music on TV.
+- The stored Resume value: mobile reads it. Its settings row on TV is gone, because the new pages offer Resume and Start over themselves, and a stored "Never" has no effect there any more.
 
 **Kept without a user, for gaps 5 and 6**
 

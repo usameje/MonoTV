@@ -69,7 +69,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 09a | 🎨 التبويبات العلوية فوق الشاشات الحالية، في نسخ الـ debug فقط خلف مفتاح | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 08b, 08c | ✅ منجز |
 | 09b | 🎨 إكمال هيكل التنقل: المفضلة والسجل في المكتبة، صفحة البروفايل، قواعد الإخفاء (إعداد «الواجهة الجديدة» للإصدار أُضيف في 10b، ولون الساعة يُحذف مع الهيكل القديم في المهمة 16، و«تذكّر آخر تبويب» أُلغي لأن إعداد بدء التشغيل يحدد أين يفتح التطبيق) | [09-navigation-shell.md](./docs/prompts/09-navigation-shell.md) | 09a | ✅ منجز |
 | — | مهمة تنظيف صغيرة | — | 09b | ✅ منجز |
-| — | حذف Jellyfin — مؤجّل بدون موعد (حذف Stalker أُلغي: Stalker يبقى مصدراً مدعوماً) | — | 09b | ⬜ مؤجّل |
+| — | حذف Jellyfin من التلفزيون والجوال و`core` والمشغّل (حذف Stalker أُلغي: Stalker يبقى مصدراً مدعوماً) | — | 09b | ✅ منجز |
 | 24a | Provider data normalization, first step: normalized fields stored next to the raw ones, rule version and background rebuild (migration 58→59, with test), rules unchanged, debug sample export. Replaces "Clean provider titles for display". | [normalization-plan.md](./docs/normalization-plan.md) | — | ✅ منجز |
 | 24b | Fix the title rules (years like `1917` and `Blade Runner 2049`, `NCIS:`-style titles, `IT`, Arabic/Turkish/German tags), one shared rule list, scorer fix, real tests | [normalization-plan.md](./docs/normalization-plan.md) | 24a | ✅ منجز |
 | 24c | Read provider fields safely: year, release date, TMDB id, backdrop, original name, container | [normalization-plan.md](./docs/normalization-plan.md) | 24a | ✅ منجز |
@@ -144,12 +144,12 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | Check before the next release: the release build has not been run on a device since Task 08b. | ⬜ غير منجز |
 | Check before the next release: the playback parts moved in Task 08b have no unit tests, except player Back. | ⬜ غير منجز |
 | Top-tab shell, space still wasted under the bar (left by 09b): Home with a hero and its "Loading your library" note; the full details page and the guide's day page. The long-press menus in Movies, Series and Live, and the guide's pop-up menus, still sit at their old heights. | ⬜ غير منجز |
-| TV: the 2-level Movies/Series browse exists only in the top-tab shell, and its logic lives in `tv/` (`MonoVodHubViewModel`), not in a shared place. Move it for mobile (Task 19); the dock shell's screens go in Task 16. | ⬜ غير منجز |
+| TV: the logic of the 2-level Movies/Series browse lives in `tv/` (`MonoVodHubViewModel`), not in a shared place. Move it for mobile (Task 19). The dock shell's screens went with Task 16. | ⬜ غير منجز |
 | `core/tools/i18n/check_number_locale.py` is not run by CI and fails: `XtreamCatalogReader.kt:98` formats the release date without `Locale.ROOT`, so an Arabic locale could store it in Arabic digits. | ⬜ غير منجز |
 | Some screens still format durations directly (Guide, Live, player HUD, Settings); fix in player/Live rewrites. | ⬜ غير منجز |
 | Old database upgrade tests from schema v2/v3/v7 fail (`no such column: nameKey`): `MIGRATION_7_8` creates `nameKey` indexes before the column exists. | ⬜ غير منجز |
 | Movies/Series: the Highest-rated count badge shows the total, not the count left after the vote floor. | ⬜ غير منجز |
-| Shared History DAO/ViewModel branches are still used by Live, mobile and legacy screens; delete them in Task 16 (`VodQueries.kt`, the History branches of `MovieViewModel`/`SeriesViewModel`). | ⬜ غير منجز |
+| Shared History code: checked after Task 16, and it stays. `VodQueries.kt` and the History queries serve the History list on mobile, and Live uses its own on both apps. On TV, Movies and Series no longer offer that list; their `MovieViewModel`/`SeriesViewModel` branches only answer a stored "History" choice until the page moves it to All. | ✅ منجز |
 | Movies/Series: a custom category's "Date added" sort lists A–Z (the custom-category query only knows A–Z and provider order). | ⬜ غير منجز |
 | Movies/Series: search inside a category sorts in provider order instead of the chosen sort (`searchInCategory`). | ⬜ غير منجز |
 | Live: the live programme page and the Guide still show raw age codes (`TV-MA`) instead of the age badge (`+18`); fix in the Live rewrite. | ⬜ غير منجز |

@@ -66,7 +66,7 @@ Real titles that must survive: `1917`, `2012`, `300`, `Se7en`, `Ocean's 8`, `Are
 
 | Field | Xtream may send | Today |
 | :-- | :-- | :-- |
-| TMDB id | `tmdb` / `tmdb_id` in vod and series lists, in `get_vod_info.info`, `get_series_info.info`, episode `info` | **Never read** for Xtream or M3U (only Jellyfin, `jellyfin/JellyfinClient.kt:675`, which is being removed). TMDB is always found by name search (`MetadataRepository.kt:73-125`) |
+| TMDB id | `tmdb` / `tmdb_id` in vod and series lists, in `get_vod_info.info`, `get_series_info.info`, episode `info` | **Never read** for Xtream or M3U (only Jellyfin did, removed since). TMDB is always found by name search (`MetadataRepository.kt:73-125`) |
 | Year, movies | `year` in some panels, else `releasedate` in `get_vod_info` | `readVodAs` ignores it (`XtreamClient.kt:1106-1150`); `syncMovies` never sets `MovieEntity.year`; only the title's year is used (`parsedYear`). `get_vod_info` is never called |
 | Year, series | `year` or `releaseDate`/`release_date` | `year` read with `nextIntOrNull` (:1190): a string like `"2019-05-01"` or `"2019/2020"` silently becomes null; `releaseDate` ignored |
 | Release date | `releasedate`/`releaseDate` | Only for episodes (`XtreamClient.kt:398,424`) |
@@ -257,7 +257,7 @@ Checks follow `AGENTS.md`: every task touches `core/`, so the core checks plus b
 
 ### 10. Decisions (answered by the owner)
 
-1. **Stalker stays; its removal was cancelled.** Jellyfin removal is postponed with no date. No Stalker-specific reader, but the generic layer must also work for Stalker sources (Stalker already supplies `name`/`o_name`, `year`, poster, rating, `added`; it sends no TMDB id, so it takes the title-and-year path). `AGENTS.md` and `ROADMAP.md` were corrected to say so. The "remove Stalker before 24c" idea is dropped.
+1. **Stalker stays; its removal was cancelled.** Jellyfin is removed. No Stalker-specific reader, but the generic layer must also work for Stalker sources (Stalker already supplies `name`/`o_name`, `year`, poster, rating, `added`; it sends no TMDB id, so it takes the title-and-year path). `AGENTS.md` and `ROADMAP.md` were corrected to say so. The "remove Stalker before 24c" idea is dropped.
 2. **`IT:` and similar colon tags** are part of the title. Colon tags are stripped only for known language/country codes; pipe tags (`IT|`) stay tags.
 3. **Provider TMDB id:** for metadata, accepted only if TMDB's title agrees; for grouping, syntactically valid ids (no network).
 4. **Version choice:** per profile.

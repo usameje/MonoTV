@@ -40,7 +40,7 @@ MonoTV is an IPTV player for Android TV / Fire TV (`tv/`) and phones (`mobile/`)
 
 ## Product decisions
 - **One user, the owner.** No compatibility code for old settings or features, but the owner's data (playlists, favourites, resume positions) must survive.
-- **Subscriptions:** Xtream, M3U and Stalker. Jellyfin removal is postponed (no date); do not add new Jellyfin work.
+- **Subscriptions:** Xtream, M3U and Stalker. Jellyfin is removed; its `SourceType` value stays, retired, so an old stored playlist can be read and deleted.
 - **TV first:** finish and test every screen on TV, then move it to mobile with the same design. Until then mobile only has to build and pass its checks, with no new design or features of its own.
 - **Shared code:** logic for a new screen is written once in a shared place from the start; only the layout (remote or touch) is per app.
 

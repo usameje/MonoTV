@@ -99,7 +99,6 @@ have numbers that can disagree.
 
 ### 🗄️ Data & sync (`:core`)
 
-- **Jellyfin 10.10+** sign-in with Quick Connect or a password, movie and series playback with two-way resume, and live music browsing. Movies and episodes can download to the device or a writable WebDAV or SMB folder.
 - **Network storage** supports read-only browsing, signed SMB sessions, optional mandatory SMB3 encryption and a shared download and recording location. Password-protected backups include saved server credentials. Playback can use the platform trust store plus the bundled certificate roots for mpv HTTPS checks.
 - **Room** database with the full migration chain, plus paging
 - Source parsing and sync for **M3U**, **Xtream Codes** and **Stalker/Ministra (MAC portal)** —
