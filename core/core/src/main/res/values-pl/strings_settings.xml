@@ -1509,7 +1509,6 @@
     <string name="settings_help_mini">Mały odtwarzacz, który podczas przeglądania odtwarza kanał w rogu. Wybierz jego rozmiar i róg.</string>
     <string name="settings_help_pip">Naciśnij przycisk ekranu głównego lub otwórz inną aplikację, gdy wideo gra na pełnym ekranie lub w miniodtwarzaczu, a będzie grać dalej w małym oknie nad resztą telewizora. Otwórz ponownie MonoTV, aby wrócić do pełnego ekranu; zamknij okno, aby zatrzymać odtwarzanie. Multiview zostaje w MonoTV.</string>
     <string name="settings_key_palette">Paleta</string>
-    <string name="settings_live_preview_note">Zmiany widać tutaj od razu, zanim opuścisz wiersz.</string>
     <string name="settings_synced_at">Zsynchronizowano: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">W użyciu</string>
     <string name="settings_profile_kids">Tryb dla dzieci</string>

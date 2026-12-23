@@ -1585,7 +1585,6 @@
     <string name="settings_help_mini">المشغّل الصغير الذي يُبقي القناة تعمل في زاوية أثناء التصفح. اختر حجمه والزاوية التي يظهر فيها.</string>
     <string name="settings_help_pip">اضغط على الرئيسية أو افتح تطبيقًا آخر أثناء تشغيل فيديو بملء الشاشة أو في المشغّل المصغّر، فيستمر تشغيله في نافذة صغيرة فوق باقي شاشة التلفزيون. افتح MonoTV مجددًا لإعادته إلى ملء الشاشة، وأغلق النافذة لإيقاف التشغيل. يبقى العرض المتعدد داخل MonoTV.</string>
     <string name="settings_key_palette">لوحة الألوان</string>
-    <string name="settings_live_preview_note">تظهر التغييرات هنا أثناء التنقل، قبل أن تغادر الصف.</string>
     <string name="settings_synced_at">المزامنة: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">قيد الاستخدام</string>
     <string name="settings_profile_kids">وضع الأطفال</string>

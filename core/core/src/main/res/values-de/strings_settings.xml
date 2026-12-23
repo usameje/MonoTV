@@ -1453,7 +1453,6 @@
     <string name="settings_help_mini">Der kleine Player, der einen Sender in einer Ecke weiterlaufen lässt, während Sie stöbern. Wählen Sie Größe und Ecke.</string>
     <string name="settings_help_pip">Drücken Sie Home oder öffnen Sie eine andere App, während ein Video im Vollbild oder im Mini-Player läuft, und es spielt in einem kleinen Fenster über dem Rest des Fernsehers weiter. Öffnen Sie MonoTV erneut, um es wieder im Vollbild zu sehen; schließen Sie das Fenster, um die Wiedergabe zu beenden. Multiview bleibt in MonoTV.</string>
     <string name="settings_key_palette">Palette</string>
-    <string name="settings_live_preview_note">Änderungen erscheinen hier schon beim Durchgehen, bevor Sie die Zeile verlassen.</string>
     <string name="settings_synced_at">Synchronisiert <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">In Verwendung</string>
     <string name="settings_profile_kids">Kindermodus</string>

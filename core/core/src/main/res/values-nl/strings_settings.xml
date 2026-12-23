@@ -1453,7 +1453,6 @@
     <string name="settings_help_mini">De kleine speler die een zender in een hoek laat doorlopen terwijl je bladert. Kies de grootte en de hoek.</string>
     <string name="settings_help_pip">Druk op Home of open een andere app terwijl een video schermvullend of in de minispeler speelt, en hij speelt verder in een klein venster boven de rest van de tv. Open MonoTV opnieuw om terug te gaan naar schermvullend; sluit het venster om het afspelen te stoppen. Multiview blijft in MonoTV.</string>
     <string name="settings_key_palette">Palet</string>
-    <string name="settings_live_preview_note">Wijzigingen verschijnen hier terwijl je beweegt, nog voor je de rij verlaat.</string>
     <string name="settings_synced_at">Gesynchroniseerd <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">In gebruik</string>
     <string name="settings_profile_kids">Kindermodus</string>

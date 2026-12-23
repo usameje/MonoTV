@@ -1453,7 +1453,6 @@
     <string name="settings_help_mini">ছোট প্লেয়ার, যা ব্রাউজ করার সময় কোণায় চ্যানেল চালু রাখে। এর আকার ও কোন কোণে থাকবে বেছে নিন।</string>
     <string name="settings_help_pip">পূর্ণ স্ক্রিনে বা মিনি-প্লেয়ারে ভিডিও চলার সময় হোম চাপুন বা অন্য অ্যাপ খুলুন, ভিডিওটি টিভির বাকি অংশের উপরে একটি ছোট উইন্ডোতে চলতে থাকবে। পূর্ণ স্ক্রিনে ফেরাতে আবার MonoTV খুলুন; প্লেব্যাক থামাতে উইন্ডোটি বন্ধ করুন। মাল্টিভিউ MonoTV-এর ভিতরেই থাকে।</string>
     <string name="settings_key_palette">প্যালেট</string>
-    <string name="settings_live_preview_note">আপনি সরাতেই পরিবর্তন এখানে দেখা যায়, সারি ছাড়ার আগেই।</string>
     <string name="settings_synced_at"><xliff:g id="when">%1$s</xliff:g> সিঙ্ক হয়েছে</string>
     <string name="settings_profile_in_use">ব্যবহৃত হচ্ছে</string>
     <string name="settings_profile_kids">কিডস মোড</string>

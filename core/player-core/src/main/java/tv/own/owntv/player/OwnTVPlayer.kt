@@ -1974,11 +1974,8 @@ class OwnTVPlayer(
     /** A video surface is attached right now; the host stops nudging its layout once this is true. */
     val hasAttachedSurface: Boolean get() = surfaceAttached
 
-    /** True while ExoPlayer (not mpv) owns playback for an image-subtitle VOD. */
-    val isExoActive: Boolean get() = exoActive
-
     private val _exoActiveState = MutableStateFlow(false)
-    /** Reactive form of [isExoActive]. The UI mounts the SubtitleView overlay ONLY while this is true,
+    /** True while ExoPlayer (not mpv) owns playback for an image-subtitle VOD. The UI mounts the SubtitleView overlay ONLY while this is true,
      *  so during normal mpv playback nothing is composited over the video SurfaceView — otherwise the
      *  SurfaceView loses its hardware-overlay / direct scan-out path and 4K stutters to a slideshow. */
     val exoActiveState: StateFlow<Boolean> = _exoActiveState.asStateFlow()

@@ -1481,7 +1481,6 @@
     <string name="settings_help_mini">Il lettore piccolo che tiene un canale in un angolo mentre navighi. Scegli la sua dimensione e l’angolo.</string>
     <string name="settings_help_pip">Premi Home o apri un’altra app mentre un video è a schermo intero o nel mini player e continuerà in una piccola finestra sopra il resto della TV. Riapri MonoTV per tornare a schermo intero; chiudi la finestra per interrompere la riproduzione. Multivista resta in MonoTV.</string>
     <string name="settings_key_palette">Tavolozza</string>
-    <string name="settings_live_preview_note">Le modifiche si vedono qui mentre ti sposti, prima di lasciare la riga.</string>
     <string name="settings_synced_at">Sincronizzata <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">In uso</string>
     <string name="settings_profile_kids">Modalità bambini</string>

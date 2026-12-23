@@ -156,9 +156,6 @@ interface MetadataDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertMatch(match: MetadataMatchEntity)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertMatches(matches: List<MetadataMatchEntity>)
-
     @Query("DELETE FROM metadata_match WHERE localKey = :localKey")
     suspend fun deleteMatch(localKey: String)
 

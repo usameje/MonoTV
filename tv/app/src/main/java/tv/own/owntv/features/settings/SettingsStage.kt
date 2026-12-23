@@ -165,51 +165,6 @@ fun settingHints(value: SettingValue?, pinnable: Boolean = true): List<Pair<Stri
 }
 
 @Composable
-fun StageSettingsPage(
-    group: String,
-    count: String,
-    searchQuery: String,
-    onSearchQuery: (String) -> Unit,
-    scroll: ScrollState,
-    modifier: Modifier = Modifier,
-    searchFocus: FocusRequester = remember { FocusRequester() },
-    rowsFocus: FocusRequester = remember { FocusRequester() },
-    panel: SettingsPanelState = remember { SettingsPanelState() },
-    crumb: Boolean = true,
-    panelTop: (@Composable ColumnScope.() -> Unit)? = null,
-    parents: List<String> = emptyList(),
-    tools: (@Composable RowScope.() -> Unit)? = null,
-    searchAutoEdit: Boolean = false,
-    onSearchActivate: (() -> Unit)? = null,
-    toolbar: (@Composable RowScope.() -> Unit)? = null,
-    list: (@Composable (Modifier) -> Unit)? = null,
-    settingsRoot: Boolean = true,
-    showSearch: Boolean = true,
-    rows: @Composable ColumnScope.() -> Unit = {},
-) = MonoSettingsPageScaffold(
-    group = group,
-    count = count,
-    searchQuery = searchQuery,
-    onSearchQuery = onSearchQuery,
-    scroll = scroll,
-    modifier = modifier,
-    searchFocus = searchFocus,
-    rowsFocus = rowsFocus,
-    panel = panel,
-    crumb = crumb,
-    panelTop = panelTop,
-    parents = parents,
-    tools = tools,
-    searchAutoEdit = searchAutoEdit,
-    onSearchActivate = onSearchActivate,
-    toolbar = toolbar,
-    list = list,
-    settingsRoot = settingsRoot,
-    showSearch = showSearch,
-    rows = rows,
-)
-
-@Composable
 fun SettingPanelHeading(text: String, modifier: Modifier = Modifier) =
     MonoSettingPanelHeading(text, modifier)
 

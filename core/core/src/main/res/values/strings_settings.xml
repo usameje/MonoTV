@@ -2828,7 +2828,6 @@
     <!-- Translators: Remote-key hint in the Settings explanation panel. OK opens the color palette. -->
     <string name="settings_key_palette">Palette</string>
     <!-- Translators: Note under the live preview in Settings › Appearance. -->
-    <string name="settings_live_preview_note">Changes show here as you move, before you leave the row.</string>
     <!-- Translators: When a playlist was last synced, e.g. “Synced today, 06:10”. “when” is a day and time. -->
     <string name="settings_synced_at">Synced <xliff:g id="when">%1$s</xliff:g></string>
     <!-- Translators: Line under the profile that is open now, in Settings › Profile; also its tag, shown in capitals. -->

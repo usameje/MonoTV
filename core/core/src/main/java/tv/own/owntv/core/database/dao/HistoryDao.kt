@@ -17,8 +17,6 @@ private const val STILL_EXISTS =
         "WHEN 'EPISODE' THEN EXISTS(SELECT 1 FROM episodes WHERE id = h.itemId) " +
         "ELSE 0 END"
 
-data class ItemTime(val itemId: Long, val at: Long)
-
 /** Write side of watch history; the recently-watched content rows live in the content DAOs (joins). */
 @Dao
 interface HistoryDao {
@@ -80,10 +78,6 @@ interface HistoryDao {
     @Query("SELECT COUNT(*) FROM watch_history WHERE profileId = :profileId AND mediaType = :type")
     fun count(profileId: Long, type: MediaType): Flow<Int>
 
-    /** When each item of one type was last watched, so a merge writes only what actually moved on. */
-    @Query("SELECT itemId, watchedAt AS at FROM watch_history WHERE profileId = :profileId AND mediaType = :type")
-    suspend fun watchedTimes(profileId: Long, type: MediaType): List<ItemTime>
-
     /**
      * The single most-recently-watched item (any type) — drives the top-bar Continue chip. Only items
      * that still exist: history rows outlive a deleted playlist (they are keyed by item, not by a
@@ -144,13 +138,4 @@ interface HistoryDao {
             ")",
     )
     suspend fun purgeSnapshotOrphan(profileId: Long, type: MediaType, itemId: Long)
-
-    /** Drops history rows orphaned by a re-sync (see FavoriteDao.purgeOrphans); episodes excluded. */
-    @Query(
-        "DELETE FROM watch_history WHERE " +
-            "(mediaType = 'LIVE'   AND itemId NOT IN (SELECT id FROM channels)) OR " +
-            "(mediaType = 'MOVIE'  AND itemId NOT IN (SELECT id FROM movies))   OR " +
-            "(mediaType = 'SERIES' AND itemId NOT IN (SELECT id FROM series))",
-    )
-    suspend fun purgeOrphans()
 }

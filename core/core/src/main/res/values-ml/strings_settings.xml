@@ -1453,7 +1453,6 @@
     <string name="settings_help_mini">ബ്രൗസ് ചെയ്യുമ്പോൾ ഒരു മൂലയിൽ ചാനൽ തുടരുന്ന ചെറിയ പ്ലെയർ. അതിന്റെ വലുപ്പവും മൂലയും തിരഞ്ഞെടുക്കുക.</string>
     <string name="settings_help_pip">ഫുൾ സ്ക്രീനിലോ മിനി പ്ലെയറിലോ വീഡിയോ പ്ലേ ചെയ്യുമ്പോൾ ഹോം അമർത്തുകയോ മറ്റൊരു ആപ്പ് തുറക്കുകയോ ചെയ്താൽ, ടിവിയുടെ ബാക്കി ഭാഗത്തിന് മുകളിൽ ഒരു ചെറിയ വിൻഡോയിൽ അത് പ്ലേ ചെയ്യുന്നത് തുടരും. ഫുൾ സ്ക്രീനിലേക്ക് തിരികെ കൊണ്ടുവരാൻ MonoTV വീണ്ടും തുറക്കുക; പ്ലേബാക്ക് നിർത്താൻ വിൻഡോ അടയ്ക്കുക. മൾട്ടിവ്യൂ MonoTV-യിൽ മാത്രം.</string>
     <string name="settings_key_palette">പാലറ്റ്</string>
-    <string name="settings_live_preview_note">നിര വിടും മുമ്പേ, നീങ്ങുമ്പോൾ തന്നെ മാറ്റങ്ങൾ ഇവിടെ കാണാം.</string>
     <string name="settings_synced_at"><xliff:g id="when">%1$s</xliff:g> സിങ്ക് ചെയ്തു</string>
     <string name="settings_profile_in_use">ഉപയോഗത്തിലുണ്ട്</string>
     <string name="settings_profile_kids">കിഡ്സ് മോഡ്</string>

@@ -55,7 +55,6 @@ data class StagePalette(
     val body: Color,
     /** Title and second line of a focused FX row (on the accent sweep). */
     val fxText: Color,
-    val fxLine: Color,
     /** `.scrim`: the wash behind a sheet or popup. */
     val scrim: Color,
     /** The tint of every drop shadow on the page; light shadows are a third as strong ([shadow]). */
@@ -95,7 +94,6 @@ data class StagePalette(
             danger = Color(0xFFFF8A7A),
             body = Color(0xFFC9D3CF),
             fxText = Color.White,
-            fxLine = Color(0xFFD9E6E1),
             scrim = Color(2, 5, 6).copy(alpha = 0.55f),
             shadowTint = Color.Black,
             shadowScale = 1f,
@@ -123,7 +121,6 @@ data class StagePalette(
             danger = Color(0xFFD23B2E),
             body = Color(0xFF2D3A35),
             fxText = Color(0xFF0F1A16),
-            fxLine = Color(0xFF2D3A35),
             scrim = Color(20, 32, 28).copy(alpha = 0.30f),
             // 0 24 60 rgb(20,40,32) 16% where dark has black 45%.
             shadowTint = Color(20, 40, 32),
@@ -160,7 +157,6 @@ object StageColors {
     val Danger: Color @Composable @ReadOnlyComposable get() = LocalStagePalette.current.danger
     val Body: Color @Composable @ReadOnlyComposable get() = LocalStagePalette.current.body
     val FxText: Color @Composable @ReadOnlyComposable get() = LocalStagePalette.current.fxText
-    val FxLine: Color @Composable @ReadOnlyComposable get() = LocalStagePalette.current.fxLine
     /** Flat surfaces: the dark theme's white, at the same alphas. */
     val Ink: Color @Composable @ReadOnlyComposable get() = LocalStagePalette.current.ink
     val Scrim: Color @Composable @ReadOnlyComposable get() = LocalStagePalette.current.scrim

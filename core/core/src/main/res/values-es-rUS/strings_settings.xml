@@ -1481,7 +1481,6 @@
     <string name="settings_help_mini">El reproductor pequeño que mantiene un canal en una esquina mientras navegas. Elige su tamaño y la esquina donde va.</string>
     <string name="settings_help_pip">Presiona Inicio o abre otra app mientras un video se reproduce en pantalla completa o en el minirreproductor y seguirá en una ventana pequeña sobre el resto de la TV. Abre MonoTV de nuevo para volver a pantalla completa; cierra la ventana para detener la reproducción. Multivista se queda en MonoTV.</string>
     <string name="settings_key_palette">Paleta</string>
-    <string name="settings_live_preview_note">Los cambios se ven aquí mientras te mueves, antes de salir de la fila.</string>
     <string name="settings_synced_at">Sincronizada <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">En uso</string>
     <string name="settings_profile_kids">Modo infantil</string>

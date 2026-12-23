@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -42,8 +41,6 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -626,74 +623,6 @@ fun StageMenuItem(
     }
 }
 
-/**
- * `.gsheet .gi` (More, Settings): 64 high, radius 18, a 23 px muted icon, 20/700 text, the [value] 16/700
- * dim on the right ([warn] = amber with a ⚠). Selected = accent text and icon with the 4 px bar (inset 18);
- * focused = FILLED.
- */
-@Composable
-fun StageGroupItem(
-    text: String,
-    icon: OwnTVIcon,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    value: String? = null,
-    selected: Boolean = false,
-    warn: Boolean = false,
-) {
-    val a = stageAccent
-    StageSurface(
-        onClick = onClick,
-        radius = 18.mpx,
-        modifier = modifier.fillMaxWidth().height(64.mpx),
-        idle = if (selected) Modifier.stageSelectedBar(a.accent, 18.mpx) else Modifier,
-    ) { focused ->
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.mpx),
-            horizontalArrangement = Arrangement.spacedBy(16.mpx),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val on = if (focused) a.onAccent else null
-            StageIcon(icon, on ?: if (selected) a.accent else StageColors.Muted, 23.mpx)
-            Text(text, style = stageText(20, 700), color = on ?: if (selected) a.accent else StageColors.ItemText,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            if (value != null) {
-                val c = on ?: if (warn) StageColors.Warn else StageColors.Dim
-                Row(horizontalArrangement = Arrangement.spacedBy(5.mpx), verticalAlignment = Alignment.CenterVertically) {
-                    if (warn) StageIcon(OwnTVIcon.WARNING, c, 18.mpx)
-                    Text(value, style = stageText(16, 700), color = c, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-        }
-    }
-}
-
-/**
- * `.tile2`: a card on white 5%, radius 26, padding 24 (More's pages, Settings' group cards). With [onClick]
- * it is focusable and focused = FX; without, a plain card. [focusedLook] draws FX for a card whose own
- * buttons hold the focus (Back up now).
- */
-@Composable
-fun StageTile(
-    modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null,
-    focusedLook: Boolean = false,
-    padding: Dp = 24.mpx,
-    content: @Composable ColumnScope.(focused: Boolean) -> Unit,
-) {
-    val r = 26.mpx
-    val idle = Modifier.background(StageColors.Ink.copy(alpha = 0.05f), RoundedCornerShape(r))
-    if (onClick == null) {
-        Column(
-            modifier.then(if (focusedLook) Modifier.stageFocusLook(StageFocus.FX, r) else idle).padding(padding),
-        ) { content(focusedLook) }
-    } else {
-        StageSurface(onClick = onClick, radius = r, modifier = modifier, focusStyle = StageFocus.FX, idle = idle, contentAlignment = Alignment.TopStart) { focused ->
-            Column(Modifier.padding(padding)) { content(focused) }
-        }
-    }
-}
-
 // ---------------------------------------------------------------------------------------------
 // Posters, stepper, switch
 // ---------------------------------------------------------------------------------------------
@@ -838,101 +767,6 @@ fun StageStill(
         if (line != null) {
             Spacer(Modifier.height((if (lineSize >= 16) 4 else 3).mpx))
             Text(line, style = stageText(lineSize, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}
-
-/** `.ep.w`: a watched episode's still at saturate(.55) brightness(.72). */
-private val WatchedFilter = ColorFilter.colorMatrix(
-    ColorMatrix().apply {
-        setToSaturation(0.55f)
-        timesAssign(ColorMatrix().apply { setToScale(0.72f, 0.72f, 0.72f, 1f) })
-    },
-)
-
-/**
- * `.ep`: the 16:9 still, radius 16, with the episode number in its corner, a ✓ for a watched
- * one (its still dimmed), the 6 px progress bar for one in progress; the title 19/700 and the muted
- * line ("Jan 21, 2024 · 24 min · 12 min left") under it. Focused: lifted 1.06 from 50% 30%, the POSTER
- * ring and glow round the still. [artwork] gets the watched filter to apply to its image.
- */
-@Composable
-fun StageEpisode(
-    title: String,
-    line: String?,
-    number: String,
-    watched: Boolean,
-    progress: Float?,
-    onClick: () -> Unit,
-    width: Dp,
-    height: Dp,
-    modifier: Modifier = Modifier,
-    onLongClick: (() -> Unit)? = null,
-    artwork: @Composable BoxScope.(ColorFilter?) -> Unit,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    val accent = stageAccent
-    val r = StageRadii.Poster
-    val badge = Color(8, 12, 14)
-    Column(
-        modifier
-            .width(width)
-            .stageLift(focused, StageFocus.POSTER, episode = true)
-            .stageClickable(interaction, true, onClick, onLongClick),
-    ) {
-        Box(
-            Modifier
-                .size(width, height)
-                .then(
-                    if (focused) {
-                        Modifier.stageFocusDecor(StageFocus.POSTER, r, accent, LocalStagePalette.current)
-                    } else {
-                        // `.mine.light .pc .img`: a soft green-grey shadow instead of black.
-                        val shadow = stageShadow(0.45f)
-                        Modifier.drawBehind {
-                            drawBoxShadow(shadow, 26.mpx.toPx(), r.toPx(), dy = 10.mpx.toPx())
-                        }
-                    },
-                )
-                .clip(RoundedCornerShape(r)),
-        ) {
-            artwork(if (watched) WatchedFilter else null)
-            Text(
-                number,
-                style = stageText(15, 800),
-                color = StageColors.Text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                modifier = Modifier
-                    .padding(10.mpx)
-                    .height(30.mpx)
-                    .defaultMinSize(minWidth = 30.mpx)
-                    .background(badge.copy(alpha = 0.92f), RoundedCornerShape(9.mpx))
-                    .padding(horizontal = 9.mpx)
-                    .wrapContentHeight(Alignment.CenterVertically),
-            )
-            if (watched) {
-                Box(
-                    Modifier.align(Alignment.TopEnd).padding(10.mpx).size(30.mpx).background(badge.copy(alpha = 0.9f), CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) { StageIcon(OwnTVIcon.CHECK, accent.accent, 18.mpx) }
-            }
-            if (progress != null && progress > 0f && !watched) {
-                Box(
-                    Modifier.align(Alignment.BottomStart).fillMaxWidth().height(6.mpx)
-                        .background(Color.Black.copy(alpha = 0.55f)),
-                ) {
-                    Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(6.mpx).background(accent.accent))
-                }
-            }
-        }
-        Spacer(Modifier.height(12.mpx))
-        Text(title, style = stageText(19, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (line != null) {
-            Spacer(Modifier.height(3.mpx))
-            Text(line, style = stageText(15.5f, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

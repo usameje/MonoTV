@@ -1453,7 +1453,6 @@
     <string name="settings_help_mini">छोटा प्लेयर, जो ब्राउज़ करते समय कोने में चैनल चलाता रहता है। उसका आकार और कोना चुनें।</string>
     <string name="settings_help_pip">फ़ुल स्क्रीन या मिनी-प्लेयर में वीडियो चलते समय होम दबाएँ या कोई दूसरा ऐप खोलें, तो वह टीवी के बाकी हिस्से के ऊपर एक छोटी विंडो में चलता रहेगा। फ़ुल स्क्रीन पर लौटाने के लिए MonoTV फिर से खोलें; प्लेबैक रोकने के लिए विंडो बंद करें। मल्टीव्यू MonoTV में ही रहता है।</string>
     <string name="settings_key_palette">पैलेट</string>
-    <string name="settings_live_preview_note">बदलाव यहीं दिखते हैं, पंक्ति छोड़ने से पहले ही।</string>
     <string name="settings_synced_at"><xliff:g id="when">%1$s</xliff:g> सिंक हुआ</string>
     <string name="settings_profile_in_use">उपयोग में</string>
     <string name="settings_profile_kids">किड्स मोड</string>

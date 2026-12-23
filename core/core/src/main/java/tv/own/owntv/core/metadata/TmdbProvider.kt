@@ -17,7 +17,6 @@ import java.net.URLEncoder
 class TmdbProvider(
     private val http: HttpClient,
     private val settings: SettingsRepository,
-    private val clientId: OwnTVClientId,
     private val backoff: TmdbBackoff,
 ) : MetadataProvider {
 

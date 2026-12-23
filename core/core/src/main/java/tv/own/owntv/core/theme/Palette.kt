@@ -14,9 +14,6 @@ package tv.own.owntv.core.theme
  */
 object OwnTVPalette {
 
-    /** Brand mark colour (the OwnTV play logo) — constant, and the default teal accent. */
-    const val AccentCyan = 0xFF52DBC8L
-
     // ---------------- DARK (M3 dark over near-black #040e0b) ----------------
     const val DarkBackground = 0xFF040E0BL
     const val DarkSurface = 0xFF0E1513L

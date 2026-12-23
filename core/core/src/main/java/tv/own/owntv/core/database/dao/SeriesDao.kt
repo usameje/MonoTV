@@ -37,7 +37,7 @@ interface SeriesDao {
         extraColonTags: Set<String> = emptySet(),
     ): List<Long> = upsertSeriesReturnIdsNormalized(series.map { it.withProviderCatalogMetadata(extraColonTags) })
 
-    /** Like [upsertSeasons] but returns the row ids — the M3U series import needs them for episodes. */
+    /** Returns the row ids — the M3U series import needs them for episodes. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertSeasonsReturnIds(seasons: List<SeasonEntity>): List<Long>
 
@@ -127,13 +127,6 @@ interface SeriesDao {
 
     @Query("SELECT * FROM episodes WHERE seriesId = :seriesId AND remoteId = :remoteId LIMIT 1")
     suspend fun findEpisodeByRemote(seriesId: Long, remoteId: String): EpisodeEntity?
-
-    @Query("SELECT e.* FROM episodes e JOIN series s ON s.id = e.seriesId WHERE s.sourceId = :sourceId AND e.remoteId = :remoteId LIMIT 1")
-    suspend fun findEpisodeBySourceRemote(sourceId: Long, remoteId: String): EpisodeEntity?
-
-    /** Episodes of [sourceId] with these provider ids, in one read — a media server's watched list. */
-    @Query("SELECT e.* FROM episodes e JOIN series s ON s.id = e.seriesId WHERE s.sourceId = :sourceId AND e.remoteId IN (:remoteIds)")
-    suspend fun findEpisodesBySourceRemoteIds(sourceId: Long, remoteIds: List<String>): List<EpisodeEntity>
 
     @Query("SELECT * FROM episodes WHERE seriesId = :seriesId AND seasonNumber = :season AND episodeNumber = :episode LIMIT 1")
     suspend fun findEpisodeByNumber(seriesId: Long, season: Int, episode: Int): EpisodeEntity?
@@ -328,13 +321,6 @@ interface SeriesDao {
     fun searchFavorites(key: String, profileId: Long, sourceIds: List<Long>): PagingSource<Int, SeriesEntity>
 
     @Query(
-        "SELECT s.* FROM series s " +
-            "INNER JOIN favorites f ON f.itemId = s.id AND f.mediaType = 'SERIES' " +
-            "WHERE f.profileId = :profileId ORDER BY f.addedAt DESC",
-    )
-    fun pagingFavorites(profileId: Long): PagingSource<Int, SeriesEntity>
-
-    @Query(
         "SELECT COUNT(*) FROM favorites f INNER JOIN series s ON s.id = f.itemId " +
             "WHERE f.profileId = :profileId AND f.mediaType = 'SERIES' AND s.sourceId IN (:sourceIds)",
     )
@@ -390,12 +376,6 @@ interface SeriesDao {
     suspend fun unwatchedFavorites(profileId: Long, sourceIds: List<Long>, limit: Int): List<SeriesEntity>
 
     // --- Seasons ---
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertSeasons(seasons: List<SeasonEntity>)
-
-    @Update
-    suspend fun updateSeasons(seasons: List<SeasonEntity>)
-
     @Query("SELECT * FROM seasons WHERE seriesId = :seriesId ORDER BY seasonNumber ASC")
     fun seasons(seriesId: Long): Flow<List<SeasonEntity>>
 
@@ -458,9 +438,6 @@ interface SeriesDao {
 
     @Query("DELETE FROM seasons WHERE seriesId = :seriesId")
     suspend fun deleteSeasons(seriesId: Long)
-
-    @Query("DELETE FROM seasons WHERE id IN (:ids)")
-    suspend fun deleteSeasonsByIds(ids: List<Long>)
 
     /** One-time cleanup of pre-stable-key M3U rows (remoteId was always NULL under clear-then-insert). */
     @Query("DELETE FROM series WHERE sourceId = :sourceId AND remoteId IS NULL")

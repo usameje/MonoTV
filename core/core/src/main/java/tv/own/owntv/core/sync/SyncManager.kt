@@ -77,10 +77,6 @@ class SyncManager(
     private val m3uSyncer = M3uSyncer(context, sourceDao, categoryDao, channelDao, movieDao, seriesDao, m3u, http, bulkInsertHelper, support, colonPrefixStore)
     private val stalkerSyncer = StalkerSyncer(stalkerClient, stalkerAuth, bulkInsertHelper, support, sourceDao, catalogBackfillDao, catalogPriority, PortalCeilingStore(context))
 
-    private val lastSyncStats = java.util.concurrent.ConcurrentHashMap<Long, SyncRunStats>()
-
-    fun getLastSyncStats(sourceId: Long): SyncRunStats? = lastSyncStats[sourceId]
-
     suspend fun sync(
         source: SourceEntity,
         onProgress: (ImportStage) -> Unit,
@@ -174,7 +170,6 @@ class SyncManager(
                 activityTracker.finished(source.id, source.name, result) // also on cancellation — never leave a stuck pill
             }
             val runStats = stats.build(result)
-            lastSyncStats[source.id] = runStats
             Log.i(TAG, "sync end sourceId=${source.id} totalElapsedMs=${SystemClock.elapsedRealtime() - syncStartedAt}")
             logStats(runStats)
             result to runStats

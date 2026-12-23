@@ -1453,7 +1453,6 @@
     <string name="settings_help_mini">A kis lejátszó, amely böngészés közben egy sarokban tovább viszi a csatornát. Válassza ki a méretét és a sarkot.</string>
     <string name="settings_help_pip">Nyomd meg a Kezdőlap gombot, vagy nyiss meg egy másik alkalmazást, miközben egy videó teljes képernyőn vagy a mini lejátszóban fut, és egy kis ablakban folytatódik a tévé többi része fölött. Nyisd meg újra a MonoTV-t, hogy visszakerüljön teljes képernyőre; zárd be az ablakot a lejátszás leállításához. A Többnézet a MonoTV-ben marad.</string>
     <string name="settings_key_palette">Paletta</string>
-    <string name="settings_live_preview_note">A változások itt látszanak, még mielőtt elhagyná a sort.</string>
     <string name="settings_synced_at">Szinkronizálva: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">Használatban</string>
     <string name="settings_profile_kids">Gyerekmód</string>

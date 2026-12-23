@@ -1425,7 +1425,6 @@
     <string name="settings_help_mini">瀏覽時在角落繼續播放頻道的小播放器。可選擇大小和所在角落。</string>
     <string name="settings_help_pip">影片以全螢幕或在迷你播放器中播放時，按首頁鍵或開啟其他應用程式，影片會在電視其他畫面上方的小視窗中繼續播放。再次開啟 MonoTV 即可回到全螢幕；關閉視窗即停止播放。多畫面只在 MonoTV 內使用。</string>
     <string name="settings_key_palette">調色盤</string>
-    <string name="settings_live_preview_note">移動時變更就會顯示在這裡，無需離開該列。</string>
     <string name="settings_synced_at"><xliff:g id="when">%1$s</xliff:g>同步</string>
     <string name="settings_profile_in_use">使用中</string>
     <string name="settings_profile_kids">兒童模式</string>

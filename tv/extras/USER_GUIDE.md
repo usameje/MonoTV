@@ -696,7 +696,7 @@ the top of the page.
 ### 🔑 Use your own key instead — recommended
 **Where:** Settings → Content & metadata → Metadata → TMDB → **Get advanced TMDB info**
 A free personal TMDB key removes the shared limit. It's 32 characters, so send it from your phone by
-QR + PIN rather than typing it. A self-hosted Cloudflare Worker also works (one is in the repo).
+QR + PIN rather than typing it.
 
 ### 🔎 Fix a wrong match
 **Where:** long-press a film or show

@@ -477,13 +477,6 @@ interface ChannelDao {
     @Query(
         "SELECT c.* FROM channels c " +
             "INNER JOIN favorites f ON f.itemId = c.id AND f.mediaType = 'LIVE' " +
-            "WHERE f.profileId = :profileId ORDER BY f.addedAt DESC",
-    )
-    fun pagingFavorites(profileId: Long): PagingSource<Int, ChannelEntity>
-
-    @Query(
-        "SELECT c.* FROM channels c " +
-            "INNER JOIN favorites f ON f.itemId = c.id AND f.mediaType = 'LIVE' " +
             "WHERE f.profileId = :profileId ORDER BY c.nameKey ASC, c.id ASC",
     )
     fun favoritesListAlpha(profileId: Long): Flow<List<ChannelEntity>>

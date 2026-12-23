@@ -23,7 +23,6 @@ internal object MonoBrowseMetrics {
     const val RowPreviewLimit: Int = 20
     const val HeroSlideCount: Int = 7
     const val HeroDebounceMs: Long = 260L
-    const val TopBarFadeMs: Int = 180
 }
 
 /** Host bridge passed from `MonoShell` so Movies & Series browse share the shell's `HeroPageState` and `TabBar`. */

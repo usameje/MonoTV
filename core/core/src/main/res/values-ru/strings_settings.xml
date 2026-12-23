@@ -1509,7 +1509,6 @@
     <string name="settings_help_mini">Маленький плеер, который продолжает показывать канал в углу, пока вы листаете. Выберите размер и угол.</string>
     <string name="settings_help_pip">Нажмите «Главная» или откройте другое приложение, пока видео идёт на весь экран или в мини-плеере, и оно продолжит играть в маленьком окне поверх остального экрана телевизора. Откройте MonoTV снова, чтобы вернуть его на весь экран; закройте окно, чтобы остановить воспроизведение. Мультиэкран остаётся в MonoTV.</string>
     <string name="settings_key_palette">Палитра</string>
-    <string name="settings_live_preview_note">Изменения видны здесь сразу, ещё до того, как вы уйдёте со строки.</string>
     <string name="settings_synced_at">Синхронизировано: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">Используется</string>
     <string name="settings_profile_kids">Детский режим</string>

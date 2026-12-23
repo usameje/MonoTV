@@ -1481,7 +1481,6 @@
     <string name="settings_help_mini">Le petit lecteur qui garde une chaîne dans un coin pendant que vous naviguez. Choisissez sa taille et son coin.</string>
     <string name="settings_help_pip">Appuyez sur Accueil ou ouvrez une autre app pendant qu’une vidéo est lue en plein écran ou dans le mini-lecteur : elle continue dans une petite fenêtre par-dessus le reste du téléviseur. Rouvrez MonoTV pour la retrouver en plein écran ; fermez la fenêtre pour arrêter la lecture. Multivue reste dans MonoTV.</string>
     <string name="settings_key_palette">Palette</string>
-    <string name="settings_live_preview_note">Les changements s’affichent ici au fil de vos déplacements, avant de quitter la ligne.</string>
     <string name="settings_synced_at">Synchronisée <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">Utilisé</string>
     <string name="settings_profile_kids">Mode enfants</string>

@@ -132,13 +132,10 @@ val dataModule = module {
     single { tv.own.owntv.core.live.ProbeChannelSource(get(), get(), get(), get(), get()) }
     single { tv.own.owntv.core.live.ConnectionLimits(get(), get(), get(), get()) }
     // TMDB metadata enrichment: one provider, three tiers resolved from SettingsRepository.
-    // Opaque per-install id sent to the default Worker only, so one abusive install can be capped
-    // without blocking the IP address a whole household/carrier NAT shares.
-    single { tv.own.owntv.core.metadata.OwnTVClientId(androidContext()) }
     // Pauses a TMDB key that TMDB refuses (401/403) or throttles (429).
     single { tv.own.owntv.core.metadata.TmdbBackoff() }
     single<tv.own.owntv.core.metadata.MetadataProvider> {
-        tv.own.owntv.core.metadata.TmdbProvider(get(), get(), get(), get())
+        tv.own.owntv.core.metadata.TmdbProvider(get(), get(), get())
     }
     // provider, metadataDao, settings, overrideStore — the on-demand resolve + cache orchestrator.
     single { tv.own.owntv.core.metadata.EffectiveRatingRebuilder(get<tv.own.owntv.core.database.OwnTVDatabase>().effectiveRatingDao(), get()) }
@@ -425,7 +422,7 @@ val dataModule = module {
     // context, sourceDao, channelDao, movieDao, seriesDao, progressDao, tvProviderProgramDao, customize, settings, localeStore
     single { TvHomeRepository(androidContext(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), LiveLogoPosterArt(androidContext(), get())) }
     // planner, resolver, tvHomeRepository
-    single { LauncherIntegrationRepository(get(), get(), get()) }
+    single { LauncherIntegrationRepository(get(), get()) }
     // Who currently holds a stream on which playlist. Multiview tiles and recordings spend the same
     // provider connections, so both count against one register.
     single { tv.own.owntv.core.live.OpenStreamRegistry() }

@@ -1453,7 +1453,6 @@
     <string name="settings_help_mini">Den lille spilleren som holder en kanal i gang i et hjørne mens du blar. Velg størrelse og hjørne.</string>
     <string name="settings_help_pip">Trykk på Hjem eller åpne en annen app mens en video spilles i fullskjerm eller i miniavspilleren, så fortsetter den i et lite vindu over resten av TV-en. Åpne MonoTV igjen for å få den tilbake i fullskjerm; lukk vinduet for å stoppe avspillingen. Multivisning blir i MonoTV.</string>
     <string name="settings_key_palette">Palett</string>
-    <string name="settings_live_preview_note">Endringer vises her mens du blar, før du forlater raden.</string>
     <string name="settings_synced_at">Synkronisert <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">I bruk</string>
     <string name="settings_profile_kids">Barnemodus</string>

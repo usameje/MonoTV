@@ -3,8 +3,6 @@ package tv.own.owntv.core.home
 import android.util.Log
 import java.util.Calendar
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.database.dao.CategoryDao
@@ -20,7 +18,7 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.util.Perf
 
 /**
- * Independent readers for the "For you" Home's New rows (New movies, New series, New Arabic).
+ * Independent readers for the "For you" Home's New rows (New movies, New series).
  * Each row is a separate suspend read over the latest [NEW_CANDIDATES_PER_SOURCE] entries per active
  * source via the `addedAt` index, applying the same hidden-item, hidden-category and kids-profile
  * rules as [HomeFeedReader].
@@ -66,40 +64,6 @@ class NewReleasesReader(
             .map { it.copy(name = hidden.series.displayName(it)) }
         logTiming("new-series", startMs, candidates.size, result.size)
         result
-    }
-
-    suspend fun loadNewArabic(
-        profileId: Long,
-        currentYear: Int = currentCalendarYear(),
-    ): List<NewArabicItem> = withContext(Dispatchers.IO) {
-        val startMs = System.currentTimeMillis()
-        coroutineScope {
-            val movieIdsAsync = async { activeSourceIds(settings, sourceDao, profileId, MediaType.MOVIE) }
-            val seriesIdsAsync = async { activeSourceIds(settings, sourceDao, profileId, MediaType.SERIES) }
-            val allIdsAsync = async { sourceDao.sourceIdsForProfile(profileId) }
-            val movieIds = movieIdsAsync.await()
-            val seriesIds = seriesIdsAsync.await()
-            if (movieIds.isEmpty() && seriesIds.isEmpty()) return@coroutineScope emptyList()
-            val hidden = readHomeHiddenState(customize, categoryDao, profileDao, profileId, allIdsAsync.await())
-            val moviesAsync = async {
-                movieIds.flatMap { movieDao.recentBySource(it, NEW_CANDIDATES_PER_SOURCE) }
-                    .filterNot { hidden.hides(it) }
-            }
-            val seriesAsync = async {
-                seriesIds.flatMap { seriesDao.recentBySource(it, NEW_CANDIDATES_PER_SOURCE) }
-                    .filterNot { hidden.hides(it) }
-            }
-            val movies = moviesAsync.await()
-            val series = seriesAsync.await()
-            val result = selectNewArabic(movies, series, currentYear).map { item ->
-                when (item) {
-                    is NewArabicItem.Movie -> item.copy(movie = item.movie.copy(name = hidden.movie.displayName(item.movie)))
-                    is NewArabicItem.Series -> item.copy(series = item.series.copy(name = hidden.series.displayName(item.series)))
-                }
-            }
-            logTiming("new-arabic", startMs, movies.size + series.size, result.size)
-            result
-        }
     }
 
     private fun logTiming(tag: String, startMs: Long, scanned: Int, selected: Int) {

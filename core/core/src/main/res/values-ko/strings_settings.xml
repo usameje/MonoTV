@@ -1425,7 +1425,6 @@
     <string name="settings_help_mini">둘러보는 동안 모서리에서 채널을 계속 재생하는 작은 플레이어입니다. 크기와 위치할 모서리를 고르세요.</string>
     <string name="settings_help_pip">전체 화면이나 미니 플레이어에서 동영상이 재생되는 동안 홈을 누르거나 다른 앱을 열면, TV의 다른 화면 위 작은 창에서 계속 재생됩니다. MonoTV를 다시 열면 전체 화면으로 돌아오고, 창을 닫으면 재생이 멈춥니다. 멀티뷰는 MonoTV 안에서만 됩니다.</string>
     <string name="settings_key_palette">팔레트</string>
-    <string name="settings_live_preview_note">행을 벗어나기 전에도 변경 사항이 여기에 바로 보입니다.</string>
     <string name="settings_synced_at"><xliff:g id="when">%1$s</xliff:g> 동기화됨</string>
     <string name="settings_profile_in_use">사용 중</string>
     <string name="settings_profile_kids">키즈 모드</string>

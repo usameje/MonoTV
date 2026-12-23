@@ -1481,7 +1481,6 @@
     <string name="settings_help_mini">O leitor pequeno que mantém um canal num canto enquanto navega. Escolha o tamanho e o canto.</string>
     <string name="settings_help_pip">Prima Início ou abra outra app enquanto um vídeo é reproduzido em ecrã inteiro ou no minileitor, e ele continua numa janela pequena sobre o resto da TV. Abra novamente o MonoTV para voltar ao ecrã inteiro; feche a janela para parar a reprodução. A Multivisão fica no MonoTV.</string>
     <string name="settings_key_palette">Paleta</string>
-    <string name="settings_live_preview_note">As alterações aparecem aqui à medida que se move, antes de sair da linha.</string>
     <string name="settings_synced_at">Sincronizada <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">Em utilização</string>
     <string name="settings_profile_kids">Modo infantil</string>

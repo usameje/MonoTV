@@ -1453,7 +1453,6 @@
     <string name="settings_help_mini">The small player that keeps a channel going in a corner while you browse. Choose its size and the corner it sits in.</string>
     <string name="settings_help_pip">Press Home or open another app while a video plays full screen or in the mini-player, and it keeps playing in a small window over the rest of the TV. Open MonoTV again to bring it back full screen; close the window to stop playback. Multiview stays in MonoTV.</string>
     <string name="settings_key_palette">Palette</string>
-    <string name="settings_live_preview_note">Changes show here as you move, before you leave the row.</string>
     <string name="settings_synced_at">Synced <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">In use</string>
     <string name="settings_profile_kids">Kids mode</string>

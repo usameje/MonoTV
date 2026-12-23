@@ -1550,7 +1550,6 @@
     <string name="settings_help_mini">Arakatzen ari zaren bitartean kanal bat izkina batean martxan mantentzen duen erreproduzigailu txikia. Aukeratu bere tamaina eta kokatzen den izkina.</string>
     <string name="settings_help_pip">Sakatu Hasiera edo ireki beste aplikazio bat bideo bat pantaila osoan edo mini erreproduzigailuan erreproduzitzen ari den bitartean, eta leiho txiki batean jarraituko du telebistaren gainerakoaren gainean. Ireki berriro MonoTV pantaila osora itzultzeko; itxi leihoa erreprodukzioa gelditzeko. Multiview MonoTV barruan geratzen da.</string>
     <string name="settings_key_palette">Paleta</string>
-    <string name="settings_live_preview_note">Aldaketak hemen erakusten dira mugitzen zarenean, errenkada utzi aurretik.</string>
     <string name="settings_synced_at">Sinkronizatuta: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">Erabilian</string>
     <string name="settings_profile_kids">Haurren modua</string>

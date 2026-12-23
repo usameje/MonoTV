@@ -1509,7 +1509,6 @@
     <string name="settings_help_mini">Malý přehrávač, který při procházení nechá kanál běžet v rohu. Zvolte jeho velikost a roh, ve kterém je.</string>
     <string name="settings_help_pip">Stiskněte Domů nebo otevřete jinou aplikaci, když video hraje na celou obrazovku nebo v minipřehrávači, a bude hrát dál v malém okně nad zbytkem televize. Znovu otevřete MonoTV a video se vrátí na celou obrazovku; zavřením okna přehrávání zastavíte. Multiview zůstává v MonoTV.</string>
     <string name="settings_key_palette">Paleta</string>
-    <string name="settings_live_preview_note">Změny se tu ukazují hned, ještě než řádek opustíte.</string>
     <string name="settings_synced_at">Synchronizováno <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">Používá se</string>
     <string name="settings_profile_kids">Dětský režim</string>

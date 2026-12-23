@@ -32,9 +32,6 @@ data class DownloadServerProfile(val id: String, val name: String, val root: Str
     override fun toString() = "DownloadServerProfile($id)"
     /** The name the user gave it, or the server's host. */
     val title: String get() = name.ifBlank { if (smb) root.substringAfter("://").substringBefore('/') else root.toHttpUrlOrNull()?.host ?: root }
-
-    /** A password sent over plain `http://` can be read by anything on the network path. */
-    val plainHttp: Boolean get() = root.startsWith("http://", ignoreCase = true)
 }
 
 /**
