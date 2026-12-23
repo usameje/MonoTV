@@ -33,6 +33,22 @@ class MonoListFadeTest {
     }
 
     @Test
+    fun aRowThatWouldRestWithItsTitleAloneOpensOnlyOnTheWay() {
+        fun shown(row: Float, scrolled: Float): Float {
+            val rows = rows(row, 230f).map { it.start - scrolled..it.endInclusive - scrolled }
+            val from = peekFrom(rows, viewport = 240f, lead = 0f, least = 72f, all = 96f)
+            return rowsCut(rows, viewport = 240f, least = from, all = from + 24f) - rows.last().start
+        }
+        assertEquals("80 dp are left at rest: nothing", 0f, shown(160f, 0f), 0.01f)
+        val opening = (0..40).map { shown(160f, it.toFloat()) }
+        assertEquals("step by step while it comes", opening.sorted(), opening)
+        assertTrue("never at once", opening.zipWithNext().all { (a, b) -> b - a < 12f })
+        assertEquals("then all there is room for", 104f, shown(160f, 24f), 0.01f)
+        assertEquals("96 dp are left at rest: all of them", 96f, shown(144f, 0f), 0.01f)
+        assertEquals("a page whose rows rest lower", 80f, peekFrom(rows(152f, 230f), 240f, lead = 8f, least = 72f, all = 96f), 0.01f)
+    }
+
+    @Test
     fun scrolledCardsLeaveRoomUnderThePills() {
         val fade = topFade(clear = 4f, fade = 24f, scrolled = 98f, fadeIn = 16f, focusedTop = 32f)
         assertEquals(EdgeFade(edge = 4f, end = 28f, alpha = 1f), fade)

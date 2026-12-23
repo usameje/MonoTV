@@ -212,11 +212,11 @@ internal fun <T : Any> MonoVodCategoryGridScreen(
     val noHero = ui.sealed || (items.itemCount == 0 && items.loadState.refresh !is LoadState.Loading)
     BoxWithConstraints(modifier.fillMaxSize()) {
         val lines = rememberHeroLines()
-        // Cards fill the width between the hub rows' start and end padding, at about the hub card's size.
+        // Cards fill the width between the hub rows' start and end padding, at about the grid's own card size.
         val fit = remember(maxWidth) {
             gridFit(
                 available = (maxWidth - spacing.tvSafeHorizontal * 2).value,
-                hubCard = CardSizes.homePosterWidth.value,
+                wanted = CardSizes.gridPosterWidth.value,
                 gap = spacing.lg.value,
             )
         }

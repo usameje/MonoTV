@@ -11,6 +11,10 @@ object CardSizes {
     val posterHeight = 216.dp
     val homePosterWidth = 112.dp
     val homePosterHeight = 168.dp
+
+    /** The Movies and Series grid fills its width with cards of about this size: 9 columns at 100% zoom. */
+    val gridPosterWidth = 112.dp
+    val gridPosterHeight = 168.dp
     val landscapeWidth = 224.dp
     val landscapeHeight = 126.dp
     val channelWidth = 176.dp

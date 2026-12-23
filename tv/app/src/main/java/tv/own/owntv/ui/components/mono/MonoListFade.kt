@@ -30,7 +30,7 @@ private val SIDE_ROOM = 16.dp
 
 /** The least of a next row that says what it is (its title and the top of its cards), and from where on all of it shows. */
 private val PEEK_LEAST = 72.dp
-private val PEEK_ALL = 96.dp
+internal val PEEK_ALL = 96.dp
 
 /** How much of a grid's next row must show to be of use ([least]), and from where on all there is room for shows ([all]). */
 internal class Peek(val least: Dp, val all: Dp)
@@ -62,6 +62,16 @@ internal fun rowsCut(rows: List<ClosedFloatingPointRange<Float>>, viewport: Floa
     if (rows.size < 2 || last.endInclusive <= viewport) return viewport
     val shown = viewport - last.start
     return last.start + shown * ((shown - least) / (all - least)).coerceIn(0f, 1f)
+}
+
+/**
+ * From where on a next row shows, in a page of [rows] whose focused row comes to rest [lead] under the top of a
+ * [viewport]: [least], or the part left of the last row then when that is not all of its title and card tops. A
+ * page at rest shows nothing of such a row rather than its title alone, and it still opens step by step.
+ */
+internal fun peekFrom(rows: List<ClosedFloatingPointRange<Float>>, viewport: Float, lead: Float, least: Float, all: Float): Float {
+    val last = rows.lastOrNull() ?: return least
+    return rows.dropLast(1).map { viewport - lead - (last.start - it.start) }.filter { it > least && it < all }.maxOrNull() ?: least
 }
 
 /**
@@ -108,15 +118,24 @@ internal fun Modifier.softGridEdges(
 
 /**
  * The lower end of a page of rows above the hint bar's strip: a next row shows a useful part, softly faded out,
- * or nothing at all. The row with the focus stands at the top and is never touched. Only while [active].
+ * or nothing at all. The row with the focus stands at the top and is never touched. Only while [active]. [rest] is
+ * the list's height once it stands still, when that is not its height now.
  */
-internal fun Modifier.softRowsEnd(layout: () -> LazyListLayoutInfo, color: Color, active: () -> Boolean): Modifier = drawWithCache {
+internal fun Modifier.softRowsEnd(
+    layout: () -> LazyListLayoutInfo,
+    color: Color,
+    rest: Dp = Dp.Unspecified,
+    active: () -> Boolean,
+): Modifier = drawWithCache {
     val fade = SoftEdge(color)
     onDrawWithContent {
         if (!active()) return@onDrawWithContent drawContent()
         val info = layout()
         val rows = info.visibleItemsInfo.map { (it.offset - info.viewportStartOffset).toFloat().let { top -> top..top + it.size } }
-        val cut = rowsCut(rows, size.height, PEEK_LEAST.toPx(), PEEK_ALL.toPx())
+        val still = if (rest == Dp.Unspecified) size.height else rest.toPx()
+        val all = PEEK_ALL.toPx()
+        val from = peekFrom(rows, still, info.beforeContentPadding.toFloat(), PEEK_LEAST.toPx(), all)
+        val cut = rowsCut(rows, size.height, from, from + all - PEEK_LEAST.toPx())
         endAt(cut) { this@onDrawWithContent.drawContent() }
         val peek = rows.lastOrNull()?.takeIf { rows.size > 1 && it.endInclusive > size.height } ?: return@onDrawWithContent
         if (cut > peek.start) fade.draw(this, bottomFade(cut, LIST_FADE.toPx(), left = 1f, fadeIn = 1f, focusedBottom = peek.start), SIDE_ROOM.toPx())

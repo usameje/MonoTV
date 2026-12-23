@@ -27,16 +27,16 @@ internal fun <T : Any> visibleLoadedItems(indices: List<Int>, itemCount: Int, pe
 /** The grid's columns and its card size, in dp. */
 internal data class GridFit(val columns: Int, val cardWidth: Float) {
     /** The hub card's 2:3 shape. */
-    val cardHeight: Float get() = cardWidth * CardSizes.homePosterHeight.value / CardSizes.homePosterWidth.value
+    val cardHeight: Float get() = cardWidth * CardSizes.gridPosterHeight.value / CardSizes.gridPosterWidth.value
 }
 
 /**
  * Cards that fill [available] (the width inside the start and end padding) edge to edge, [gap] apart:
- * the column count whose card comes closest to the hub's [hubCard] width, then the card width
+ * the column count whose card comes closest to the [wanted] width, then the card width
  * (available − gaps) / columns, so no strip is left on the end side.
  */
-internal fun gridFit(available: Float, hubCard: Float, gap: Float): GridFit {
-    val columns = ((available + gap) / (hubCard + gap)).roundToInt().coerceAtLeast(1)
+internal fun gridFit(available: Float, wanted: Float, gap: Float): GridFit {
+    val columns = ((available + gap) / (wanted + gap)).roundToInt().coerceAtLeast(1)
     return GridFit(columns, (available - gap * (columns - 1)) / columns)
 }
 

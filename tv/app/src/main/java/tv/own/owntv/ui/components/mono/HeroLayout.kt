@@ -93,8 +93,6 @@ internal data class HeroLayout(
     val overviewLines: Int,
     /** State 3's overview lines (2 at best). */
     val browseOverviewLines: Int,
-    /** The row's title and one focused card with what is under it, and the hint bar's strip. */
-    val rowBlockHeight: Float,
     /** The hero content's lower edge in states 1 and 2, and in state 3. */
     val contentBottomFeatured: Float,
     val contentBottomBrowse: Float,
@@ -104,14 +102,14 @@ internal data class HeroLayout(
     val titleSlot: Float = HERO_TITLE_SLOT.value,
 )
 
-/** A row's title and one focused card with what is under it. */
-internal fun focusedRowHeight(lines: HeroLines): Float {
+/** A row's title and one focused card with what is under it; the row's portrait cards are [poster] tall. */
+internal fun focusedRowHeight(lines: HeroLines, poster: Float = CardSizes.homePosterHeight.value): Float {
     val md = MonoSpacing().md.value
     val landscape = CardSizes.landscapeHeight.value + md + lines.cardTitle
     // Channel and home portrait poster cards carry no text below and grow past their edges in focus.
     val scaleGrowth = 1 + (CardSizes.FOCUS_SCALE - 1) / 2
     val channel = CardSizes.channelHeight.value * scaleGrowth
-    val homePoster = CardSizes.homePosterHeight.value * scaleGrowth
+    val homePoster = poster * scaleGrowth
     // Two dp for what rounding to pixels adds.
     return lines.heading + md + max(max(landscape, channel), homePoster) + 2f
 }
@@ -148,8 +146,30 @@ private fun browseMinRowTop(screen: Float, lines: HeroLines): Float =
 /** The progress zone and the gap to the row, under the card-focus text. */
 private fun browseUnder(): Float = HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_HEIGHT.value + HERO_BROWSE_ROW_GAP.value
 
-/** Browse mode row top target (~47% from top): breathing room above the row + clean next-row peek. */
+/** Card focus: the rows stand about 47% down the screen, higher where that makes room for the next row. */
 private const val BROWSE_ROW_TOP_FRACTION = 0.47f
+
+/**
+ * Where the rows stand in state 3 when nothing is made room for: the category grid's rows never start above it,
+ * so it counts with the grid's poster.
+ */
+internal fun browseRestTop(screen: Float, lines: HeroLines): Float = min(
+    max(screen * BROWSE_ROW_TOP_FRACTION, browseMinRowTop(screen, lines)),
+    screen - focusedRowHeight(lines, CardSizes.gridPosterHeight.value) - hintRoom(lines.meta),
+)
+
+/** The tallest row of a page as it takes its place: title, card, a landscape card's caption, and the gap under it. */
+internal fun fullRowHeight(lines: HeroLines): Float {
+    val spacing = MonoSpacing()
+    val landscape = CardSizes.landscapeHeight.value + spacing.md.value + lines.cardTitle
+    val card = maxOf(landscape, CardSizes.channelHeight.value, CardSizes.homePosterHeight.value)
+    // Two dp for what rounding to pixels adds.
+    return lines.heading + spacing.md.value + card + spacing.rowGap.value + 2f
+}
+
+/** The lowest row top that leaves [PEEK_ALL] of the next row over the hint bar's strip, under any row. */
+private fun peekRowTop(screen: Float, lines: HeroLines): Float =
+    screen - hintRoom(lines.meta) - fullRowHeight(lines) - PEEK_ALL.value
 
 /**
  * Non-overlapping geometry for the three states at one screen height and font size. State 2's overview
@@ -159,8 +179,6 @@ private const val BROWSE_ROW_TOP_FRACTION = 0.47f
 internal fun heroLayout(screen: Float, lines: HeroLines): HeroLayout {
     val spacing = MonoSpacing()
     val inset = HERO_CONTENT_BOTTOM_INSET.value
-    val rowBlock = focusedRowHeight(lines) + hintRoom(lines.meta)
-    val fullRowTop = screen - rowBlock
 
     val title = heroTitleBlock()
     val top = heroBarHeight(lines) + spacing.heroBarGap.value
@@ -170,10 +188,12 @@ internal fun heroLayout(screen: Float, lines: HeroLines): HeroLayout {
     // Past the cap (the largest zoom and font sizes) the image grows only as far as the lines left need.
     val rowTopFeatured = max(preferred, needed(overview))
 
-    val rowTopBrowse = min(max(screen * BROWSE_ROW_TOP_FRACTION, browseMinRowTop(screen, lines)), fullRowTop)
-    val browseOverview = (HERO_BROWSE_OVERVIEW_LINES downTo 0).firstOrNull {
-        spacing.tvSafeVertical.value + heroTextHeight(lines, title, it) + browseUnder() <= rowTopBrowse
-    } ?: 0
+    fun browseText(overview: Int) = spacing.tvSafeVertical.value + heroTextHeight(lines, title, overview) + browseUnder()
+    val restTop = browseRestTop(screen, lines)
+    val browseOverview = (HERO_BROWSE_OVERVIEW_LINES downTo 0).firstOrNull { browseText(it) <= restTop } ?: 0
+    // The text gives up nothing for the next row: without room for both, the rows stay where they are.
+    val peekTop = peekRowTop(screen, lines)
+    val rowTopBrowse = if (browseText(browseOverview) <= peekTop) min(restTop, peekTop) else restTop
 
     return HeroLayout(
         rowTopCompact = rowTopFeatured,
@@ -181,7 +201,6 @@ internal fun heroLayout(screen: Float, lines: HeroLines): HeroLayout {
         rowTopBrowse = rowTopBrowse,
         overviewLines = overview,
         browseOverviewLines = browseOverview,
-        rowBlockHeight = rowBlock,
         contentBottomFeatured = screen - rowTopFeatured + inset,
         contentBottomBrowse = screen - rowTopBrowse + HERO_BROWSE_ROW_GAP.value,
         dotsBottom = screen - rowTopFeatured + HERO_DOTS_BOTTOM_GAP.value,
@@ -216,17 +235,18 @@ internal fun rememberHeroLines(): HeroLines {
  * [MonoSpacing.rowGap] (the hub's gap before a row title) from the text block to the rows. When [below] (what the page puts under the text: the
  * heading, the toolbar, one focused card row) would not fit on the [screen], the hero gives way, never the
  * gaps: first the title slot shrinks to one text-title line (logos with it), then the overview gives up
- * lines (2, 1, none). The rows never start higher than the hub's.
+ * lines (2, 1, none). The rows never start higher than [browseRestTop].
  */
 internal fun heroLayoutUnderBar(screen: Float, lines: HeroLines, below: Float): HeroLayout {
     val base = heroLayout(screen, lines)
+    val restTop = browseRestTop(screen, lines)
     val spacing = MonoSpacing()
     val textTop = heroBarHeight(lines) + spacing.heroBarGap.value
     val toRows = spacing.rowGap.value
     val fullSlot = heroTitleBlock()
     val compactSlot = min(fullSlot, lines.title * HERO_TITLE_SCALE)
     fun rowTop(slot: Float, overview: Int) = max(
-        base.rowTopBrowse,
+        restTop,
         textTop + heroTextHeight(lines, slot, overview) + HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_HEIGHT.value + toRows,
     )
     val choices = listOf(fullSlot to HERO_BROWSE_OVERVIEW_LINES) +

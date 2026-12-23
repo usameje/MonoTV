@@ -203,13 +203,10 @@ fun HeroPage(
         CompositionLocalProvider(LocalHeroLayout provides heights, LocalHeroMode provides mode) {
             hero(Modifier.fillMaxSize())
         }
-        val browseBottomPad = if (mode == HeroMode.Browse) {
-            (maxHeight - rowTop - heights.rowBlockHeight.dp).coerceAtLeast(spacing.xl)
-        } else {
-            0.dp
-        }
         // Only cards have hints, so only browse mode gives up the bar's strip.
         val hintRoom = if (mode == HeroMode.Browse) rememberHintRoom() else 0.dp
+        // Room for the last row to stand at the top like any other, however low it is.
+        val browseBottomPad = if (mode == HeroMode.Browse) (maxHeight - rowTop - hintRoom).coerceAtLeast(spacing.xl) else 0.dp
         CompositionLocalProvider(LocalBringIntoViewSpec provides PinToTop, LocalMonoHint provides hints) {
             LazyColumn(
                 state = listState,
@@ -219,7 +216,7 @@ fun HeroPage(
                     .fillMaxWidth()
                     .height(maxHeight - rowTop - hintRoom)
                     // The featured states go on to the screen's end: only over the hint bar's strip is there an edge.
-                    .softRowsEnd({ listState.layoutInfo }, colors.background) { state.browsing }
+                    .softRowsEnd({ listState.layoutInfo }, colors.background, maxHeight - heights.rowTopBrowse.dp - hintRoom) { state.browsing }
                     .onFocusChanged { state.browsing = it.hasFocus }
                     .focusProperties {
                         // Focus leaves the rows only when sent: not to the faded bar or buttons.
