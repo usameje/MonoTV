@@ -1,6 +1,5 @@
 package tv.own.owntv.features.live.mono
 
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -9,11 +8,12 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
+import tv.own.owntv.features.shell.mono.MonoBarFade
 import java.util.Calendar
 
 /** Host bridge passed from `MonoShell` so `MonoLiveScreen` can auto-hide/restore the top `TabBar`. */
 internal data class MonoLiveHost(
-    val topBar: @Composable () -> Unit,
+    val barFade: MonoBarFade,
     val onFocusBar: () -> Unit,
     val isOffline: Boolean,
     val onAddPlaylist: () -> Unit,

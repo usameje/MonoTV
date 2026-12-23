@@ -151,15 +151,15 @@ private val PinToTop = object : BringIntoViewSpec {
  * describes the focused card; one row shows at a time, at the same place in both featured states.
  * The states switch discretely. Back from a row goes to the chosen tab.
  *
- * [topBar] must use [HeroPageState.selectedTab] and send Down to the hero.
+ * The shell lies its own bar over the page and gives no [topBar], which must use [HeroPageState.selectedTab] and send Down to the hero.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HeroPage(
     state: HeroPageState,
-    topBar: @Composable () -> Unit,
     hero: @Composable (Modifier) -> Unit,
     modifier: Modifier = Modifier,
+    topBar: @Composable () -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
     onBackFromRows: (() -> Unit)? = null,
     /**

@@ -44,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
@@ -79,26 +80,6 @@ private const val LOST_FOCUS_MS = 700L
 /** How long focus stays parked before the screen's first item takes it, when the screen asked for none. */
 private const val PARKED_MS = 1_500L
 
-/** Who has focus, as far as the bar's rules need to know. */
-private class MonoFocus {
-    /**
-     * True while the user is on the bar (or Library's pills) by intent: the screens may not take focus
-     * then, however late they load. Down, the icons and whatever opens a screen by itself let go.
-     */
-    var held = false
-    var bar = false
-    var pills = false
-
-    /** Focus was last held on a Library pill, not on the bar. */
-    var onPills = false
-    var browse = false
-
-    /** Up is down on the remote, so a focus move now is the user's way to the bar. */
-    var movingUp = false
-
-    fun barOpen(): Boolean = barMayTakeFocus(bar, held, movingUp)
-}
-
 /**
  * The top-tab shell: [TabBar] over the section screens, under the host of the overlays.
  * MainSection stays the only navigation state.
@@ -128,6 +109,7 @@ internal fun MonoShell(
     val scope = rememberCoroutineScope()
     val content = rememberShellContentState(host, onSelectSection)
     val shellVm = content.shellVm
+    val livePage = koinViewModel<tv.own.owntv.features.live.mono.LivePageViewModel>()
     val playerMode by shellVm.playerMode
     val openedMovie by content.movieVm.openedMovie.collectAsStateWithLifecycle()
     val openedSeries by content.seriesVm.openedSeries.collectAsStateWithLifecycle()
@@ -142,6 +124,7 @@ internal fun MonoShell(
 
     val focus = remember { MonoFocus() }
     val heroState = remember { HeroPageState() }
+    val barFade = remember { MonoBarFade() }
     val selectedTab = heroState.selectedTab
     val screen = remember { FocusRequester() }
     val libraryPill = remember { FocusRequester() }
@@ -189,6 +172,8 @@ internal fun MonoShell(
         if (chosen == MonoTab.LIBRARY) {
             chooseFromBar { shellVm.openLibrary(libraryPageFor(shellVm.lastLibraryPage, visibleSections)) }
         } else {
+            // From the tabs Live opens on its Home, whatever was on show there before.
+            if (chosen == MonoTab.LIVE) livePage.openHome(onShow = extraPage == null && monoTabOf(shellVm.selectedSection.value) == MonoTab.LIVE)
             selectFromBar(sectionForTab(chosen, visibleSections))
         }
     }
@@ -333,7 +318,12 @@ internal fun MonoShell(
                         val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
                         if (e.key != Key.DirectionUp && !move && !ok) return@onKeyEvent false
                         if (e.type == KeyEventType.KeyDown) {
-                            if (e.key == Key.DirectionUp) focusBar() else if (move) tryEnter()
+                            when (parkedKey(up = e.key == Key.DirectionUp, move = move, userOnBar = focus.held, onPills = focus.onPills)) {
+                                ParkedKey.BAR -> focusBar()
+                                ParkedKey.PILLS -> enterPills()
+                                ParkedKey.PAGE -> tryEnter()
+                                ParkedKey.NOTHING -> Unit
+                            }
                         }
                         true
                     }
@@ -354,8 +344,9 @@ internal fun MonoShell(
                 val extra = extraPage
                 val isMonoLive = (selectedSection == MainSection.LIVE_TV || selectedSection == MainSection.EPG) && extra == null
                 val isMonoBrowse = (selectedSection == MainSection.MOVIES || selectedSection == MainSection.SERIES) && extra == null
-                val barInsideScreen = (selectedSection == MainSection.HOME && extra == null) || isMonoLive || isMonoBrowse
-                val hideTopBar = barInsideScreen || detailsFullBleed
+                val barOverScreen = (selectedSection == MainSection.HOME && extra == null) || isMonoLive || isMonoBrowse
+                // The page has the whole screen, and the bar, when there is one, lies over it.
+                val hideTopBar = barOverScreen || detailsFullBleed
                 val topBarContent: @Composable () -> Unit = {
                     MonoTopBar(
                         tabs = tabs,
@@ -394,19 +385,23 @@ internal fun MonoShell(
                         },
                     )
                 }
-                if (!hideTopBar) {
-                    Box(Modifier.padding(top = spacing.tvSafeVertical, bottom = spacing.sm)) { topBarContent() }
-                }
-                host.audioBarContent?.let { audioBar ->
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = spacing.tvSafeHorizontal),
-                        horizontalArrangement = Arrangement.End,
-                    ) { audioBar() }
-                }
-                Column(
+                MonoShellFrame(
+                    barOver = hideTopBar,
+                    barShown = !detailsFullBleed,
+                    fade = barFade,
+                    bar = topBarContent,
+                    audioBar = {
+                        host.audioBarContent?.let { audioBar ->
+                            Row(
+                                Modifier.fillMaxWidth().padding(horizontal = spacing.tvSafeHorizontal),
+                                horizontalArrangement = Arrangement.End,
+                            ) { audioBar() }
+                        }
+                    },
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                ) { Column(
                     Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
+                        .fillMaxSize()
                         // Left and Right stop at the screen's edge; a wider search would jump to the bar.
                         .focusProperties {
                             onExit = {
@@ -526,7 +521,7 @@ internal fun MonoShell(
                                         monoHome = if (selectedSection == MainSection.HOME) {
                                             MonoHomeHost(
                                                 heroState = heroState,
-                                                topBar = topBarContent,
+                                                barFade = barFade,
                                                 onFocusBar = { selectAndFocusBar(MainSection.HOME) },
                                                 activeProfileId = activeProfileId,
                                                 activePlaylistId = activePlaylistId,
@@ -537,7 +532,7 @@ internal fun MonoShell(
                                         },
                                         monoLive = if (isMonoLive) {
                                             tv.own.owntv.features.live.mono.MonoLiveHost(
-                                                topBar = topBarContent,
+                                                barFade = barFade,
                                                 onFocusBar = focusBar,
                                                 isOffline = isOffline,
                                                 onAddPlaylist = {
@@ -559,7 +554,7 @@ internal fun MonoShell(
                                         monoBrowse = if (isMonoBrowse) {
                                             tv.own.owntv.features.vod.mono.MonoBrowseHost(
                                                 heroState = heroState,
-                                                topBar = topBarContent,
+                                                barFade = barFade,
                                                 onFocusBar = focusBar,
                                                 detailsFullBleed = detailsFullBleed,
                                                 trailerAllowed = playerMode == PlayerMode.NONE && !detailsFullBleed,
@@ -575,7 +570,7 @@ internal fun MonoShell(
                             }
                         }
                     }
-                }
+                } }
             }
             SolidAmbientBackdrop(
                 glowEnabled = ambientGlowEnabled,

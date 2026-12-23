@@ -14,6 +14,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import tv.own.owntv.core.categorylock.firstUnsealed
@@ -31,6 +32,7 @@ private const val ANSWER_MS = 1_000L
 @Composable
 internal fun LivePageEffects(state: LivePageState) {
     GuideAskedEffect(state)
+    HomeAskedEffect(state)
     ClosedCategoryEffect(state)
     EntryHookEffect(state)
     // What it shows first comes from the settings: until then there is nothing to send focus to.
@@ -78,6 +80,12 @@ private fun GuideAskedEffect(state: LivePageState) {
         // Back from the player, the page goes on as it was.
         else if (!state.calls.restoreFocus) state.openGuide()
     }
+}
+
+/** Live was pressed in the tabs while this page is on show. */
+@Composable
+private fun HomeAskedEffect(state: LivePageState) {
+    LaunchedEffect(state) { snapshotFlow { state.page.homeAsked }.drop(1).collect { state.homeFromTabs() } }
 }
 
 /** Down from the tabs lands on the category pill, or on that of Home or the search when they are on show; in the guide on that of the list, else on Home. */

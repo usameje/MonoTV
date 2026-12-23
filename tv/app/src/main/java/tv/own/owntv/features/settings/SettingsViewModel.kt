@@ -960,18 +960,11 @@ class SettingsViewModel(
     // Per-section "remember last item per category" (default OFF). OFF resets the browse list to the top
     // when switching category; ON keeps a separate scroll position per category. The Live toggle also
     // gates the last-focused-channel restore on re-entry.
-    val rememberCategoryLive: StateFlow<Boolean> =
-        settings.rememberCategoryLiveTv.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
-
     val rememberCategoryMovies: StateFlow<Boolean> =
         settings.rememberCategoryMovies.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     val rememberCategorySeries: StateFlow<Boolean> =
         settings.rememberCategorySeries.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
-
-    fun setRememberCategoryLive(enabled: Boolean) {
-        viewModelScope.launch { settings.setRememberCategoryLive(enabled) }
-    }
 
     val liveBuiltIns: StateFlow<tv.own.owntv.core.live.LiveBuiltIns> =
         settings.liveBuiltIns.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.live.LiveBuiltIns())

@@ -26,6 +26,7 @@ import tv.own.owntv.core.home.CardPicture
 import tv.own.owntv.core.home.chooseCardPicture
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
+import tv.own.owntv.features.shell.mono.BarAwayEffect
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.ContentRow
 import tv.own.owntv.ui.components.mono.HeroCarousel
@@ -133,9 +134,9 @@ internal fun <T : Any> MonoVodHubScreen(
     focus.row(HUB_ROW_TOP_RATED).OnRowGone(ui.topRatedItems.isEmpty()) { context.toEntry() }
     focus.row(HUB_ROW_RECENT).OnRowGone(ui.recentItems.isEmpty()) { context.toEntry() }
 
+    BarAwayEffect(monoBrowse.barFade) { heroState.browsing }
     HeroPage(
         state = heroState,
-        topBar = monoBrowse.topBar,
         listState = listState,
         rowAreaKey = visibleRowKeys.firstOrNull(),
         restore = hubRowRestore(context, visibleRowKeys),

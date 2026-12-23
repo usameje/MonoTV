@@ -15,14 +15,13 @@ import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 
 /**
- * Settings › Layout › Browsing lists as a Stage page (eight switches are not a popup): what
- * each section remembers — its last category, then its last item — one switch per section.
+ * Settings › Layout › Browsing lists as a Stage page (seven switches are not a popup): what
+ * each section remembers — its last category, then its last item. Live has no category to remember: it opens on its Home.
  * The last section shows or hides the built-in Live TV categories.
  */
 @Composable
 fun BrowsingListsSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val vm: SettingsViewModel = koinViewModel()
-    val catLive by vm.rememberCategoryLive.collectAsStateWithLifecycle()
     val catMovies by vm.rememberCategoryMovies.collectAsStateWithLifecycle()
     val catSeries by vm.rememberCategorySeries.collectAsStateWithLifecycle()
     val itemLive by vm.rememberLastLive.collectAsStateWithLifecycle()
@@ -36,7 +35,7 @@ fun BrowsingListsSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifie
     StageFullPage(
         parents = listOf(stringResource(R.string.settings_group_layout)),
         title = stringResource(R.string.settings_browsing_lists),
-        count = pluralStringResource(R.plurals.settings_setting_count, 8, 8),
+        count = pluralStringResource(R.plurals.settings_setting_count, 7, 7),
         onBack = onBack,
         modifier = modifier,
     ) {
@@ -45,9 +44,8 @@ fun BrowsingListsSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifie
         val series = stringResource(R.string.settings_history_series)
         val cat = stringResource(R.string.settings_browsing_last_category)
         val catHelp = stringResource(R.string.settings_browsing_last_category_description)
-        StageSettingsHeading(cat, 3, first = true)
-        BrowsingSwitch(OwnTVIcon.LIVE_TV, live, cat, catHelp, catLive, Modifier.focusRequester(first)) { vm.setRememberCategoryLive(!catLive) }
-        BrowsingSwitch(OwnTVIcon.MOVIES, movies, cat, catHelp, catMovies) { vm.setRememberCategoryMovies(!catMovies) }
+        StageSettingsHeading(cat, 2, first = true)
+        BrowsingSwitch(OwnTVIcon.MOVIES, movies, cat, catHelp, catMovies, Modifier.focusRequester(first)) { vm.setRememberCategoryMovies(!catMovies) }
         BrowsingSwitch(OwnTVIcon.SERIES, series, cat, catHelp, catSeries) { vm.setRememberCategorySeries(!catSeries) }
         val item = stringResource(R.string.settings_browsing_last_item)
         val itemHelp = stringResource(R.string.settings_browsing_last_item_description)

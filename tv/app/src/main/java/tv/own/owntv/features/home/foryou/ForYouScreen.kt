@@ -2,7 +2,6 @@ package tv.own.owntv.features.home.foryou
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -36,6 +35,7 @@ import tv.own.owntv.core.launcher.LauncherContinuationItem
 import tv.own.owntv.core.metadata.CachedArtwork
 import tv.own.owntv.features.home.HomeUiState
 import tv.own.owntv.features.home.HomeViewModel
+import tv.own.owntv.features.shell.mono.BarAwayEffect
 import tv.own.owntv.features.shell.mono.MonoHomeHost
 import tv.own.owntv.ui.components.mono.BackdropHero
 import tv.own.owntv.ui.components.mono.EmptyState
@@ -47,7 +47,6 @@ import tv.own.owntv.ui.components.mono.LocalHeroLayout
 import tv.own.owntv.ui.components.mono.LocalHeroMode
 import tv.own.owntv.ui.components.mono.RowRestore
 import tv.own.owntv.ui.components.mono.SEE_ALL_FOCUS_KEY
-import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.components.ToastKind
 import tv.own.owntv.ui.components.rememberInAppToast
 import androidx.compose.ui.platform.LocalContext
@@ -186,8 +185,8 @@ internal fun ForYouScreen(
 
     Box(modifier) {
         when {
-            initialLoading -> ForYouLoadingView(monoHome, Modifier)
-            isEmpty -> ForYouEmptyView(monoHome, emptyActionFocus, onSeeAllLive, Modifier)
+            initialLoading -> ForYouLoadingView(Modifier)
+            isEmpty -> ForYouEmptyView(emptyActionFocus, onSeeAllLive, Modifier)
             else -> {
                 val guide = if (homeState.favoriteGuide.channels.isNotEmpty()) homeState.favoriteGuide else fallbackGuide
                 ForYouPopulatedView(
@@ -309,16 +308,14 @@ private fun ForYouFocusEffects(
 }
 
 @Composable
-private fun ForYouLoadingView(monoHome: MonoHomeHost, modifier: Modifier) {
+private fun ForYouLoadingView(modifier: Modifier) {
     Box(modifier.fillMaxSize()) {
         HeroSkeleton()
-        Box(Modifier.padding(top = MonoThemeTokens.spacing.tvSafeVertical)) { monoHome.topBar() }
     }
 }
 
 @Composable
 private fun ForYouEmptyView(
-    monoHome: MonoHomeHost,
     emptyActionFocus: FocusRequester,
     onGoToLiveTv: () -> Unit,
     modifier: Modifier,
@@ -332,7 +329,6 @@ private fun ForYouEmptyView(
             buttonModifier = Modifier.focusRequester(emptyActionFocus),
             modifier = Modifier.align(Alignment.Center),
         )
-        Box(Modifier.padding(top = MonoThemeTokens.spacing.tvSafeVertical)) { monoHome.topBar() }
     }
 }
 
@@ -373,9 +369,9 @@ private fun ForYouPopulatedView(
 ) {
     val slideContents = slides.map { slideHeroContent(it, homeState.trendingExtras, cachedArtwork, panelMeta) }
     val rememberedCard = forYouVm.lastFocus as? ForYouFocusTarget.Card
+    BarAwayEffect(monoHome.barFade) { monoHome.heroState.browsing }
     HeroPage(
         state = monoHome.heroState,
-        topBar = monoHome.topBar,
         listState = heroListState,
         rowAreaKey = visibleRows.firstOrNull()?.name,
         restore = restore,

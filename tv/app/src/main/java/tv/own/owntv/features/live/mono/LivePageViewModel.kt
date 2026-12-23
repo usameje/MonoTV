@@ -2,6 +2,7 @@ package tv.own.owntv.features.live.mono
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
@@ -48,6 +49,12 @@ internal class LiveViewChoice {
     }
 }
 
+/** Chosen in the tabs Live is on Home, wherever it was left and whatever was asked for then. */
+internal fun openedFromTabs(view: LiveViewChoice, places: LivePlaces) {
+    view.opened(guideAsked = false)
+    places.toHome()
+}
+
 /** What the Live page remembers while it is off screen: behind the player, and while another tab is open. */
 internal class LivePageViewModel(
     private val settings: SettingsRepository,
@@ -73,6 +80,20 @@ internal class LivePageViewModel(
     /** It is known what the page shows. */
     val ready: Boolean get() = view.ready && places.now != null
 
+    /** How often Live was pressed while the page was on show: the page itself has to leave what it shows. */
+    var homeAsked by mutableIntStateOf(0)
+        private set
+
+    /** Live was chosen in the tabs: it opens on Home. The saved view still decides how the lists open. */
+    fun openHome(onShow: Boolean) {
+        if (onShow) {
+            homeAsked++
+            return
+        }
+        openedFromTabs(view, places)
+        search.end()
+    }
+
     fun choose(view: LiveView) {
         this.view.chosen(view)
         viewModelScope.launch { settings.setLivePageView(view) }
@@ -93,7 +114,7 @@ internal class LivePageViewModel(
 
     private suspend fun start() {
         settings.activeProfileId.first { it >= 0 }
-        places.start(guideSaved = settings.livePageView.first() == LiveView.GUIDE, rememberList = settings.rememberCategoryLiveTv.first())
+        places.start(guideSaved = settings.livePageView.first() == LiveView.GUIDE)
     }
 }
 

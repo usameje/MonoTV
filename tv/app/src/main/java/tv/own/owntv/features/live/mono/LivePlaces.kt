@@ -32,9 +32,9 @@ internal class LivePlaces {
     private val told = MutableStateFlow<LivePlace?>(null)
     val changes: StateFlow<LivePlace?> get() = told
 
-    /** The first visit after the app's start opens Home; with the guide as the saved view, or a list to remember, the list. */
-    fun start(guideSaved: Boolean, rememberList: Boolean) {
-        if (now == null) go(if (guideSaved || rememberList) LivePlace.LIST else LivePlace.HOME)
+    /** The first visit after the app's start opens Home; with the guide as the saved view, the list. */
+    fun start(guideSaved: Boolean) {
+        if (now == null) go(if (guideSaved) LivePlace.LIST else LivePlace.HOME)
     }
 
     /**

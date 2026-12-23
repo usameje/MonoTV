@@ -34,12 +34,12 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.features.shell.ContinueActions
 
 /**
- * Everything [ForYouScreen] needs from [MonoShell] when it hosts the top bar inside [HeroPage].
+ * Everything [ForYouScreen] needs from [MonoShell], whose top bar lies over its [HeroPage].
  */
 @Immutable
 internal class MonoHomeHost(
     val heroState: HeroPageState,
-    val topBar: @Composable () -> Unit,
+    val barFade: MonoBarFade,
     val onFocusBar: () -> Unit,
     val activeProfileId: Long?,
     val activePlaylistId: Long,
@@ -97,7 +97,7 @@ internal fun MonoTopBar(
         selected = selectedIndex,
         onSelect = { index ->
             val chosen = tabs.getOrNull(index)
-            if (chosen != null && chosen != monoTabOf(selectedSection)) onSelectTab(chosen)
+            if (chosen != null && tabOpens(chosen, monoTabOf(selectedSection))) onSelectTab(chosen)
         },
         searchLabel = stringResource(R.string.common_nav_search),
         onSearch = onSearch,

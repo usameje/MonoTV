@@ -12,6 +12,7 @@ import tv.own.owntv.core.live.PlainLetters
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.displayLabel
+import tv.own.owntv.features.shell.mono.MonoBarFade
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.HeroPageState
 import tv.own.owntv.ui.shared.components.RatingSource
@@ -28,7 +29,7 @@ internal object MonoBrowseMetrics {
 /** Host bridge passed from `MonoShell` so Movies & Series browse share the shell's `HeroPageState` and `TabBar`. */
 internal data class MonoBrowseHost(
     val heroState: HeroPageState,
-    val topBar: @Composable () -> Unit,
+    val barFade: MonoBarFade,
     val onFocusBar: () -> Unit,
     val detailsFullBleed: Boolean,
     val trailerAllowed: Boolean,

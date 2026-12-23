@@ -19,12 +19,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -48,13 +51,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.brand.MonoLogo
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-private const val SELECT_DELAY_MS = 300L
+/** Longer than the pause between two presses of someone on the way to a further tab. */
+private const val SELECT_DELAY_MS = 500L
 private val LOGO_WIDTH = 96.dp
 private val ICON_SIZE = 24.dp
 private val WEATHER_ICON_SIZE = 17.dp
@@ -88,8 +93,8 @@ enum class TabBarIcon { SEARCH, PROFILE }
  * The top bar: the logo and the [tabs], then search and profile, and at the far end the clock with the
  * weather under it.
  *
- * Selection follows focus: a tab is chosen once focus has rested on it for 300 ms, at once on OK, or when
- * focus leaves the bar downwards. While the bar has focus only the focused item has a pill; otherwise the
+ * Selection follows focus: a tab is chosen once focus has rested on it for half a second after the last
+ * key, at once on OK, or when focus leaves the bar downwards. While the bar has focus only the focused item has a pill; otherwise the
  * chosen tab keeps a quiet one. Focus coming into the bar from the page lands on the chosen tab.
  *
  * [clock] and [weather] are read only by their own lines, so a new value recomposes nothing else. The bar
@@ -126,6 +131,7 @@ fun TabBar(
     var barFocused by remember { mutableStateOf(false) }
     // The tab focus is resting on, until it has been chosen.
     var pending by remember { mutableStateOf<Int?>(null) }
+    var presses by remember { mutableIntStateOf(0) }
     var onAnIcon by remember { mutableStateOf(false) }
     val select by rememberUpdatedState(onSelect)
     val current by rememberUpdatedState(selected)
@@ -134,8 +140,10 @@ fun TabBar(
         pending = null
         if (tab != current) select(tab)
     }
-    LaunchedEffect(pending) {
-        if (pending != null) {
+    // Read in the flow and not in the bar, which is not drawn anew for a key.
+    LaunchedEffect(Unit) {
+        snapshotFlow { pending to presses }.collectLatest { (tab, _) ->
+            if (tab == null) return@collectLatest
             delay(SELECT_DELAY_MS)
             commit()
         }
@@ -153,13 +161,20 @@ fun TabBar(
     Layout(
         modifier = modifier
             .fillMaxWidth()
-            .focusProperties { onEnter = { runCatching { selectedTab.requestFocus() } } }
+            .focusProperties {
+                onEnter = { runCatching { selectedTab.requestFocus() } }
+                // At either end the bar stops: a wider search would find something in the page below.
+                onExit = {
+                    if (requestedFocusDirection == FocusDirection.Left || requestedFocusDirection == FocusDirection.Right) cancelFocusChange()
+                }
+            }
             .onFocusChanged {
                 if (barFocused && !it.hasFocus) commit()
                 barFocused = it.hasFocus
             }
             .focusGroup()
             .onPreviewKeyEvent { e ->
+                if (e.type == KeyEventType.KeyDown) presses++
                 val down = onDown ?: return@onPreviewKeyEvent false
                 if (e.key != Key.DirectionDown || e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 commit()
