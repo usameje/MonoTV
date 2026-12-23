@@ -196,7 +196,6 @@
     <string name="player_subtitles_working">Виконується…</string>
     <string name="player_subtitles_edit_search">Змінити пошук</string>
     <string name="player_subtitles_title_label">Назва</string>
-    <string name="player_subtitles_delete_title">Видалити субтитри OpenSub</string>
     <string name="player_subtitles_sign_in">Увійти</string>
     <string name="player_subtitles_sign_out">Вийти з OpenSubtitles</string>
     <string name="player_subtitles_account">Обліковий запис</string>
@@ -338,8 +337,6 @@
     <string name="multiview_audio_tile">Звук на цій плитці</string>
     <string name="multiview_add_to">Додати до мультиперегляду</string>
     <string name="multiview_added">Збережено для мультиперегляду · <xliff:g id="count">%1$d</xliff:g> з <xliff:g id="total">%2$d</xliff:g>. Увімкніть канал, щоб відкрити сітку.</string>
-    <string name="multiview_already_added">Цей канал уже збережено для мультиперегляду</string>
-    <string name="multiview_full">Мультиперегляд заповнено · <xliff:g id="count">%1$d</xliff:g> з <xliff:g id="total">%2$d</xliff:g></string>
     <string name="multiview_tile_sound_only">Лише звук</string>
     <string name="multiview_tile_show_picture">Показати зображення</string>
     <string name="multiview_sound_only_note">Лише звук — усе одно один із потоків вашого провайдера</string>

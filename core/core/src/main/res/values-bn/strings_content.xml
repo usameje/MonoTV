@@ -81,6 +81,7 @@
     <string name="content_play_trailer">ট্রেলার চালান</string>
     <string name="content_refetch_tmdb">TMDB-এর বিস্তারিত আবার আনুন</string>
     <string name="content_set_tmdb_name">TMDB নাম সেট করুন</string>
+    <string name="content_fix_info">তথ্য ঠিক করুন</string>
     <string name="content_close">বন্ধ করুন</string>
     <string name="content_rename_hint">শুধু এই প্রোফাইলের জন্য। আসল নাম পুনরুদ্ধার করতে ফাঁকা রাখুন।</string>
     <string name="content_no_movies_here">এখানে কোনো সিনেমা নেই।</string>
@@ -115,12 +116,14 @@
     <string name="content_rename_channel">চ্যানেলের নাম বদলান</string>
     <string name="content_reorder_channel">চ্যানেলের ক্রম বদলান</string>
     <string name="content_hide_channel">চ্যানেল লুকান</string>
+    <string name="content_hidden_note">লুকানো হয়েছে। আবার দেখাতে: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
     <string name="content_remove_history">দেখার ইতিহাস থেকে সরান</string>
     <string name="content_remove_continue">দেখা চালিয়ে যান থেকে সরান</string>
     <string name="content_title_gone">এই শিরোনামটি আর আপনার প্লেলিস্টে নেই</string>
     <string name="content_no_channels_here">এখানে কোনো চ্যানেল নেই।</string>
     <string name="content_no_channels_found">“<xliff:g id="query">%1$s</xliff:g>”-এর জন্য কোনো চ্যানেল পাওয়া যায়নি</string>
     <string name="content_match_epg">EPG মেলান</string>
+    <string name="content_fix_guide">গাইড ঠিক করুন</string>
     <string name="content_catchup_title">ক্যাচ-আপ · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">পেছনে যান · <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_catchup_empty">এই চ্যানেলের জন্য এখনো সাম্প্রতিক অনুষ্ঠান নির্দেশিকার ডেটা নেই — এর EPG মেলানো আছে কি না নিশ্চিত করুন (চ্যানেলটি চেপে ধরে রাখুন অথবা EPG মেলান ব্যবহার করুন)।</string>

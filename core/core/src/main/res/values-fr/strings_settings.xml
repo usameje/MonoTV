@@ -189,7 +189,6 @@
     <string name="settings_ch_paging_description">Attribuez des boutons de la télécommande en gardant la navigation de base protégée</string>
     <string name="settings_content_menus_title">Menus d’appui long</string>
     <string name="settings_content_menus_description">Réorganisez ou masquez les actions des menus chaînes, films, séries et épisodes</string>
-    <string name="settings_content_menus_hint">Appuyez sur OK sur une action pour l\'afficher ou la masquer. Maintenez OK pour la saisir, déplacez-la avec Haut et Bas, puis appuyez de nouveau sur OK pour la déposer.</string>
     <string name="settings_content_menus_note">Certaines actions n\'apparaissent que là où elles s\'appliquent.</string>
     <string name="settings_browsing_lists">Navigation et listes</string>
     <string name="settings_browsing_description">Mémoriser la dernière catégorie et le dernier élément dans TV en direct, Films et Séries</string>

@@ -199,7 +199,6 @@
     <string name="settings_ch_paging_description">عيّن أزرار جهاز التحكم الإضافية لإجراءات التنقل والتشغيل والتصفح. تظل أزرار التنقل الأساسية محمية.</string>
     <string name="settings_content_menus_title">قوائم الضغط المطوّل</string>
     <string name="settings_content_menus_description">أعد ترتيب الإجراءات أو أخفها في قوائم القنوات والأفلام والمسلسلات والحلقات</string>
-    <string name="settings_content_menus_hint">اضغط «موافق» على إجراء لإظهاره أو إخفائه. اضغط مطوّلًا على «موافق» لالتقاطه، ثم استخدم الأعلى والأسفل لتحريكه، واضغط «موافق» مرة أخرى لإفلاته.</string>
     <string name="settings_content_menus_note">تظهر بعض الإجراءات فقط حيث تنطبق.</string>
     <string name="settings_browsing_lists">التصفح والقوائم</string>
     <string name="settings_browsing_description">تذكّر آخر فئة وآخر عنصر في البث التلفزيوني المباشر والأفلام والمسلسلات</string>

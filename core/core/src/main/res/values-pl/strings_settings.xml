@@ -190,7 +190,6 @@
     <string name="settings_ch_paging_description">Przypisz wolne przyciski pilota do nawigacji, odtwarzania i przeglądania. Podstawowe przyciski pozostają chronione.</string>
     <string name="settings_content_menus_title">Menu długiego naciśnięcia</string>
     <string name="settings_content_menus_description">Zmień kolejność akcji w menu kanałów, filmów, seriali i odcinków lub je ukryj</string>
-    <string name="settings_content_menus_hint">Naciśnij OK na akcji, aby ją pokazać lub ukryć. Przytrzymaj OK, aby ją chwycić, przesuwaj w górę i w dół, a ponowne OK ją upuszcza.</string>
     <string name="settings_content_menus_note">Niektóre akcje pojawiają się tylko tam, gdzie mają zastosowanie.</string>
     <string name="settings_browsing_lists">Przeglądanie i listy</string>
     <string name="settings_browsing_description">Zapamiętuj ostatnią kategorię i ostatni element w telewizji na żywo, filmach i serialach</string>

@@ -190,7 +190,6 @@
     <string name="settings_ch_paging_description">Přiřaďte volná tlačítka ovladače k navigaci, přehrávání a procházení. Základní navigační tlačítka zůstanou chráněná.</string>
     <string name="settings_content_menus_title">Nabídky po dlouhém stisknutí</string>
     <string name="settings_content_menus_description">Změňte pořadí akcí v nabídkách kanálů, filmů, seriálů a dílů, nebo je skryjte</string>
-    <string name="settings_content_menus_hint">Stiskem OK akci zobrazíte nebo skryjete. Podržením OK ji uchopíte, pak ji posouvejte nahoru a dolů a dalším stiskem OK ji položíte.</string>
     <string name="settings_content_menus_note">Některé akce se zobrazují jen tam, kde dávají smysl.</string>
     <string name="settings_browsing_lists">Procházení a seznamy</string>
     <string name="settings_browsing_description">Pamatovat si poslední kategorii a poslední položku v živém vysílání, filmech a seriálech</string>

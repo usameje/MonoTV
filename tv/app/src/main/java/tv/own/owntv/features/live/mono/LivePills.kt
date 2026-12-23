@@ -6,14 +6,15 @@ import kotlin.math.abs
 import tv.own.owntv.core.live.LiveKey
 
 /** The pills above the cards and the guide, from the start side: Home, the lists, then what works on them. */
-internal enum class LivePill { HOME, CATEGORY, FAVORITES, RECENT, GUIDE, SEARCH }
+internal enum class LivePill { HOME, CATEGORY, FAVORITES, RECENT, DAY, GUIDE, SEARCH }
 
 /** What the pill row shows and where its keys lead. */
 internal object LivePills {
-    /** Favourites and Recently watched stand there only while [lists] has them, the category pill not in the [guide]: its list is always open there. */
+    /** Favourites and Recently watched stand there only while [lists] has them, the category pill not in the [guide]: its list is always open there. The day is the guide's alone. */
     fun shown(lists: Collection<LiveKey>, guide: Boolean): List<LivePill> = LivePill.entries.filter {
         when (it) {
             LivePill.CATEGORY -> !guide
+            LivePill.DAY -> guide
             LivePill.FAVORITES -> LiveKey.Favorites in lists
             LivePill.RECENT -> LiveKey.History in lists
             else -> true
@@ -54,8 +55,8 @@ internal object LivePills {
     fun nearest(at: Float, centres: Map<LivePill, Float>): LivePill =
         centres.minByOrNull { (_, centre) -> abs(centre - at) }?.key ?: LivePill.CATEGORY
 
-    /** Down in the guide: the pills of the lists stand over the category list, the other two over the timetable. */
-    fun overCategories(pill: LivePill): Boolean = pill != LivePill.GUIDE && pill != LivePill.SEARCH
+    /** Down in the guide: the pills of the lists stand over the category list, the others over the timetable. */
+    fun overCategories(pill: LivePill): Boolean = pill != LivePill.DAY && pill != LivePill.GUIDE && pill != LivePill.SEARCH
 }
 
 /** The pills' focus, and where each stands. */

@@ -712,12 +712,6 @@ class SeriesViewModel(
         .map { it.sourceNames }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
-    /** Whether "Remove from history" has anything to remove for [series]. */
-    suspend fun isInHistory(series: SeriesEntity): Boolean {
-        val pid = currentProfileId() ?: return false
-        return historyDao.exists(pid, MediaType.SERIES, series.id)
-    }
-
     val favoriteIds: StateFlow<Set<Long>> = ctx
         .flatMapLatest { favoriteDao.observeFavoriteIds(it.profileId, MediaType.SERIES) }
         .map { it.toSet() }
@@ -901,29 +895,14 @@ class SeriesViewModel(
     private val _selectedEpisode = MutableStateFlow<EpisodeEntity?>(null)
     fun onEpisodeFocused(ep: EpisodeEntity) { _selectedEpisode.value = ep }
 
-    /**
-     * Manual "Refetch TMDB details": clear this episode's cache AND its show's match (so an
-     * episode whose show was negative-cached also recovers), then re-trigger [metadata.resolveEpisode] for the
-     * focused episode via the episode meta tick.
-     */
-    fun refetchEpisodeMeta(series: SeriesEntity, episode: EpisodeEntity) {
-        viewModelScope.launch {
-            runCatching { metadata.clearEpisode(series, episode) }
-            _episodeMetaTick.value++
-        }
-    }
-
     /** TMDB metadata for the focused episode, tagged with its id to avoid stale meta during the debounce.
      *  Resolved lazily against the currently opened show. */
-    /** Bumped by [refetchEpisodeMeta] to force the focused episode's TMDB resolve to re-run after clearing its cache. */
-    private val _episodeMetaTick = MutableStateFlow(0L)
-
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    val selectedEpisodeMeta: StateFlow<EpisodeMeta?> = combine(_selectedEpisode, _episodeMetaTick) { ep, tick -> ep to tick }
-        .distinctUntilChanged { a, b -> a.first?.id == b.first?.id && a.second == b.second }
+    val selectedEpisodeMeta: StateFlow<EpisodeMeta?> = _selectedEpisode
+        .distinctUntilChanged { a, b -> a?.id == b?.id }
         // See MetadataRepository.FOCUS_DEBOUNCE_MS — episode lists are the fastest thing to scroll.
         .debounce(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
-        .mapLatest { (ep, _) ->
+        .mapLatest { ep ->
             val show = _openedSeries.value
             if (ep == null || show == null) null
             else EpisodeMeta(ep.id, runCatching { metadata.resolveEpisode(show, ep) }.getOrNull())
@@ -944,7 +923,7 @@ class SeriesViewModel(
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val seasonEpisodeMeta: StateFlow<Map<Long, tv.own.owntv.core.database.entity.MetadataCacheEntity>> =
         // Both layouts show each episode's still, date and plot, so both need the season's details.
-        combine(_openedSeries, cursor.season, episodes, _episodeMetaTick) { show, season, eps, _ ->
+        combine(_openedSeries, cursor.season, episodes) { show, season, eps ->
             if (show == null) {
                 null
             } else {
@@ -1269,17 +1248,6 @@ class SeriesViewModel(
                 }
             }
         }
-    }
-
-    /** Downloaded OpenSubtitles subtitles for an episode (long-press "Delete subtitles" popup).
-     *  Uses the currently open series as the parent show for the content key. */
-    suspend fun downloadedSubtitles(episode: EpisodeEntity): List<tv.own.owntv.core.database.dao.LinkedSubtitle> {
-        val show = _openedSeries.value ?: return emptyList()
-        return subtitleController.downloadsForEpisode(show, episode)
-    }
-
-    fun deleteSubtitle(cacheId: Long) {
-        viewModelScope.launch { subtitleController.deleteCached(cacheId) }
     }
 
     private suspend fun currentProfileId(): Long? {

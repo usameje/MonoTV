@@ -193,7 +193,6 @@
     <string name="player_subtitles_working">Przetwarzanie…</string>
     <string name="player_subtitles_edit_search">Edytuj wyszukiwanie</string>
     <string name="player_subtitles_title_label">Tytuł</string>
-    <string name="player_subtitles_delete_title">Usuń napisy z OpenSub</string>
     <string name="player_subtitles_sign_in">Zaloguj się</string>
     <string name="player_subtitles_sign_out">Wyloguj się</string>
     <string name="player_subtitles_account">Konto</string>
@@ -338,8 +337,6 @@
     <string name="multiview_audio_tile">Dźwięk jest na tym kafelku</string>
     <string name="multiview_add_to">Dodaj do Multiview</string>
     <string name="multiview_added">Zachowano dla Multiview · <xliff:g id="count">%1$d</xliff:g> z <xliff:g id="total">%2$d</xliff:g>. Włącz kanał, aby otworzyć siatkę.</string>
-    <string name="multiview_already_added">Ten kanał jest już zachowany dla Multiview</string>
-    <string name="multiview_full">Multiview jest pełny · <xliff:g id="count">%1$d</xliff:g> z <xliff:g id="total">%2$d</xliff:g></string>
     <string name="multiview_tile_sound_only">Tylko dźwięk</string>
     <string name="multiview_tile_show_picture">Pokaż obraz</string>
     <string name="multiview_sound_only_note">Tylko dźwięk — nadal zajmuje jeden strumień u dostawcy</string>

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -34,6 +35,8 @@ import tv.own.owntv.R
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
 import tv.own.owntv.core.live.CategoryLabel
+import tv.own.owntv.features.epg.guideDayLabel
+import tv.own.owntv.features.epg.localMidnight
 import tv.own.owntv.features.vod.mono.MonoVodToolbarPill
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -44,8 +47,8 @@ private val QUERY_MAX_WIDTH = 200.dp
 
 /**
  * The one row above the cards and the guide: at the start Home, the category pill (it opens the picker, or on Home the
- * guide when that is the view used last; not in the guide), Favourites and Recently watched, at the end the switch between the two views
- * and `Search`. The pill of what is on show is marked, wherever focus is.
+ * guide when that is the view used last; not in the guide), Favourites and Recently watched, at the end the day (in the guide),
+ * the switch between the two views and `Search`. The pill of what is on show is marked, wherever focus is.
  */
 @Composable
 internal fun LivePillRow(state: LivePageState, modifier: Modifier = Modifier) {
@@ -78,6 +81,7 @@ internal fun LivePillRow(state: LivePageState, modifier: Modifier = Modifier) {
             }
         }
         Row(Modifier.fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+            if (LivePill.DAY in shown) DayPill(state)
             // On Home and in a search it leads to the other view than the one last used.
             val guide = state.page.view.guide
             Pill(state, LivePill.GUIDE, stringResource(if (guide) R.string.live_pill_channels else R.string.live_pill_guide), if (guide) OwnTVIcon.GRID else OwnTVIcon.EPG, marked)
@@ -98,6 +102,20 @@ private fun Pill(state: LivePageState, pill: LivePill, label: String, icon: OwnT
         marked = pill == marked,
         modifier = modifier.fillMaxHeight().pillFocus(state.pills, pill),
     )
+
+/** The day the timetable shows; OK opens the days to go to. */
+@Composable
+private fun DayPill(state: LivePageState) {
+    val time = state.timetable.time
+    val day by remember(time) { derivedStateOf { localMidnight(time.cursorMs) } }
+    MonoVodToolbarPill(
+        label = guideDayLabel(day),
+        icon = OwnTVIcon.CALENDAR,
+        trailingIcon = OwnTVIcon.CHEVRON_DOWN,
+        onClick = { state.press(LivePill.DAY) },
+        modifier = Modifier.fillMaxHeight().pillFocus(state.pills, LivePill.DAY),
+    )
+}
 
 /** The category on show with its size; only `Categories` while anything else is on show. */
 @Composable

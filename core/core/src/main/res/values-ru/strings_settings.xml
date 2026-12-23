@@ -190,7 +190,6 @@
     <string name="settings_ch_paging_description">Назначьте свободным кнопкам навигацию, воспроизведение и просмотр списков. Основные кнопки навигации останутся защищёнными.</string>
     <string name="settings_content_menus_title">Меню долгого нажатия</string>
     <string name="settings_content_menus_description">Измените порядок действий в меню каналов, фильмов, сериалов и серий или скройте их</string>
-    <string name="settings_content_menus_hint">Нажмите OK на действии, чтобы показать или скрыть его. Удерживайте OK, чтобы взять его, перемещайте вверх и вниз, а повторное OK опускает его.</string>
     <string name="settings_content_menus_note">Некоторые действия появляются только там, где они применимы.</string>
     <string name="settings_browsing_lists">Просмотр и списки</string>
     <string name="settings_browsing_description">Запоминание последней категории и последнего элемента в прямом эфире, фильмах и сериалах</string>

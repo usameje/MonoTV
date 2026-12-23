@@ -189,7 +189,6 @@
     <string name="player_subtitles_working">Arbejder…</string>
     <string name="player_subtitles_edit_search">Rediger søgning</string>
     <string name="player_subtitles_title_label">Titel</string>
-    <string name="player_subtitles_delete_title">Slet OpenSub-undertekster</string>
     <string name="player_subtitles_sign_in">Log ind</string>
     <string name="player_subtitles_sign_out">Log ud</string>
     <string name="player_subtitles_account">Konto</string>
@@ -320,8 +319,6 @@
     <string name="multiview_audio_tile">Lyden er på denne flade</string>
     <string name="multiview_add_to">Føj til Multivisning</string>
     <string name="multiview_added">Gemt til Multivisning · <xliff:g id="count">%1$d</xliff:g> af <xliff:g id="total">%2$d</xliff:g>. Start en kanal for at åbne gitteret.</string>
-    <string name="multiview_already_added">Kanalen er allerede gemt til Multivisning</string>
-    <string name="multiview_full">Multivisning er fuld · <xliff:g id="count">%1$d</xliff:g> af <xliff:g id="total">%2$d</xliff:g></string>
     <string name="multiview_tile_sound_only">Kun lyd</string>
     <string name="multiview_tile_show_picture">Vis billedet</string>
     <string name="multiview_sound_only_note">Kun lyd — bruger stadig en af udbyderens streams</string>

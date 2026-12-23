@@ -31,12 +31,14 @@ internal fun LiveCategoryMenus(
     overlay: MonoLiveOverlayState,
     sortMode: SettingsRepository.SortMode,
     onPinClosed: (opened: Boolean) -> Unit,
+    onHidden: () -> Unit,
 ) {
     val move by liveVm.categoryMoveState.collectAsStateWithLifecycle()
     SideEffect { overlay.categoryListShown = move != null }
     // The menu stays until the move list is loaded, and is gone in the frame that opens.
     LaunchedEffect(move != null) { if (move != null) overlay.categoryMenuFor = null }
-    overlay.categoryMenuFor?.takeIf { move == null }?.let { LiveCategoryMenu(it, liveVm, lockVm, overlay, sortMode) }
+    val hide = { key: LiveKey -> liveVm.hideCategory(key); onHidden() }
+    overlay.categoryMenuFor?.takeIf { move == null }?.let { LiveCategoryMenu(it, liveVm, lockVm, overlay, sortMode, hide) }
     move?.let { shown ->
         MoveOrderOverlay(
             title = stringResource(R.string.content_move),
@@ -50,7 +52,7 @@ internal fun LiveCategoryMenus(
     CategoryLockPrompts(
         MediaType.LIVE,
         nameOf = { key -> liveVm.railItems.value.firstOrNull { it.key == key }?.label?.let(::monoCategoryText) },
-        onAction = { key, action -> action.run(key, liveVm::hideCategory, liveVm::enterCategoryMoveMode, liveVm::restoreCategory) },
+        onAction = { key, action -> action.run(key, hide, liveVm::enterCategoryMoveMode, liveVm::restoreCategory) },
     ) { key, opened ->
         if (key == liveVm.selectedKey.value) onPinClosed(opened)
     }
@@ -63,6 +65,7 @@ private fun LiveCategoryMenu(
     lockVm: CategoryLockViewModel,
     overlay: MonoLiveOverlayState,
     sortMode: SettingsRepository.SortMode,
+    onHide: (LiveKey) -> Unit,
 ) {
     val label = monoCategoryLabel(item)
     val close = { overlay.categoryMenuFor = null }
@@ -76,7 +79,7 @@ private fun LiveCategoryMenu(
         badge = label.detail,
         canHide = item.canBeManaged,
         canMove = item.canBeManaged,
-        onHide = { guarded(SealedCategoryAction.HIDE, liveVm::hideCategory) },
+        onHide = { guarded(SealedCategoryAction.HIDE, onHide) },
         // The PIN panel takes the menu's place; without one the menu waits for the list.
         onMove = { if (item.sealed) guarded(SealedCategoryAction.MOVE, liveVm::enterCategoryMoveMode) else liveVm.enterCategoryMoveMode(item.key) },
         onDismiss = close,

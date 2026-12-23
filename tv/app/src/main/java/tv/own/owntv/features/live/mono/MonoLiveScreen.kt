@@ -100,7 +100,7 @@ internal fun MonoLiveScreen(monoLive: MonoLiveHost, calls: LivePageCalls, modifi
         LivePreviewLayer(liveVm.previewEngine, calls.previewEnabled && previewOn && (!sealed || !state.atList))
         if (state.atList) LaunchedEffect(liveVm, page) { page.equalNames.follow(liveVm.listAsk) }
         LiveFrame(state, monoLive, maxHeight)
-        LivePageOverlays(state, monoLive, calls, focused)
+        LivePageOverlays(state, calls, focused)
     }
 }
 

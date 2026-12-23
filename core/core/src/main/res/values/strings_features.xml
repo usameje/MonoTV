@@ -355,6 +355,10 @@
     <string name="recording_group_series">Every showing</string>
     <!-- Translators: Button that starts recording a programme, or schedules it. -->
     <string name="recording_record">Record</string>
+    <!-- Translators: Menu row: records what is on the channel now. -->
+    <string name="recording_record_now">Record now</string>
+    <!-- Translators: Menu row: records the chosen upcoming programme. -->
+    <string name="recording_record_programme">Record this programme</string>
     <!-- Translators: Button that ends a recording that is currently running. Whatever was captured is kept. -->
     <string name="recording_stop">Stop recording</string>
     <!-- Translators: Body of the question before a recording of live TV is deleted from the device. A live programme usually cannot be recorded again. -->

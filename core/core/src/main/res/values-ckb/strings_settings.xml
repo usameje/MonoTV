@@ -213,7 +213,6 @@
     <string name="settings_ch_paging_description">دوگمە بەکارنەهاتووەکانی ڕیمۆت دیاری بکە لەکاتێکدا گەڕانی سەرەکی پارێزراو دەمێنێتەوە</string>
     <string name="settings_content_menus_title">مێنووەکانی درێژ-دابگرتن</string>
     <string name="settings_content_menus_description">کارەکانی مێنووی کەناڵ، فیلم، زنجیرە &amp; ئەڵقە ڕێک بخەرەوە یان بیانشارەوە</string>
-    <string name="settings_content_menus_hint">OK لەسەر کارێک دابگرە بۆ پیشاندان یان شاردنەوەی. OK ڕابگرە بۆ هەڵگرتنی، پاشان Up و Down بۆ گواستنەوەی؛ دووبارە OK دابگرە بۆ دانانی.</string>
     <string name="settings_content_menus_note">هەندێک کار تەنها لەو شوێنانەدا دەردەکەون کە پەیوەندییان پێیانەوە هەیە.</string>
     <string name="settings_browsing_lists">گەڕان &amp; لیستەکان</string>
     <string name="settings_browsing_description">دوایین پۆل و دوایین ئایتم لە تیڤیی ڕاستەوخۆ، فیلم &amp; زنجیرەکاندا لەبیر بکە</string>

@@ -188,7 +188,6 @@
     <string name="settings_ch_paging_description">Freie Fernbedienungstasten mit Navigation, Wiedergabe und Listenaktionen belegen. Wichtige Navigationstasten bleiben geschützt.</string>
     <string name="settings_content_menus_title">Menüs bei langem Druck</string>
     <string name="settings_content_menus_description">Ordne die Aktionen in den Menüs für Sender, Filme, Serien und Folgen neu an oder blende sie aus</string>
-    <string name="settings_content_menus_hint">Drücke OK auf einer Aktion, um sie ein- oder auszublenden. Halte OK gedrückt, um sie aufzunehmen, verschiebe sie mit Auf und Ab und lege sie mit erneutem OK ab.</string>
     <string name="settings_content_menus_note">Manche Aktionen erscheinen nur dort, wo sie passen.</string>
     <string name="settings_browsing_lists">Durchsuchen und Listen</string>
     <string name="settings_browsing_description">Letzte Kategorie und letztes Element in Live-TV, Filmen und Serien merken</string>

@@ -189,7 +189,6 @@
     <string name="settings_ch_paging_description">Assegna i tasti liberi a navigazione, riproduzione e consultazione. I tasti essenziali restano protetti.</string>
     <string name="settings_content_menus_title">Menu con pressione prolungata</string>
     <string name="settings_content_menus_description">Riordina o nascondi le azioni nei menu di canali, film, serie ed episodi</string>
-    <string name="settings_content_menus_hint">Premi OK su un\'azione per mostrarla o nasconderla. Tieni premuto OK per prenderla, spostala con Su e Giù e premi di nuovo OK per rilasciarla.</string>
     <string name="settings_content_menus_note">Alcune azioni compaiono solo dove servono.</string>
     <string name="settings_browsing_lists">Navigazione ed elenchi</string>
     <string name="settings_browsing_description">Ricorda l\'ultima categoria e l\'ultimo elemento in TV in diretta, Film e Serie</string>

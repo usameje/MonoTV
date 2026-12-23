@@ -7,14 +7,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
-import tv.own.owntv.core.model.ContentMenu
 import tv.own.owntv.features.home.ContinueCard
 import tv.own.owntv.features.home.ContinueRowFocus
 import tv.own.owntv.features.shell.ContinueCallbacks
 import tv.own.owntv.features.shell.mono.MonoHomeHost
-import tv.own.owntv.ui.components.MenuAction
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.mono.MonoVodSidePanel
+import tv.own.owntv.ui.components.mono.MonoOptionsPanel
+import tv.own.owntv.ui.components.mono.PanelAction
+import tv.own.owntv.ui.components.mono.PanelPages
 
 /** For you's Continue watching row: what OK and Hold OK do, and the card whose panel is open. */
 @Stable
@@ -35,25 +35,24 @@ internal class ForYouContinue(
 
     fun hold(card: ContinueCard, title: String) { held = card to title }
 
-    /** The hub's Hold-OK panel with this row's two actions (the rest is row 10e). */
+    /** The shared Hold-OK panel with this row's two actions. */
     @Composable
     fun Panel() {
         val (card, title) = held ?: return
         val close = { held = null }
-        MonoVodSidePanel(
+        MonoOptionsPanel(
             title = title,
-            menu = if (card.isEpisode) ContentMenu.SERIES else ContentMenu.MOVIE,
-            actions = listOf(
-                MenuAction("tmdb_details", stringResource(R.string.details_more_details), OwnTVIcon.INFO) {
-                    close(); host().continueActions.openDetails(card, message)
-                },
-                MenuAction("remove_continue", stringResource(R.string.content_remove_continue), OwnTVIcon.HISTORY) {
-                    close(); host().continueActions.remove(card)
-                },
+            pages = PanelPages(
+                listOf(
+                    PanelAction("tmdb_details", stringResource(R.string.details_more_details), OwnTVIcon.INFO) {
+                        close(); host().continueActions.openDetails(card, message)
+                    },
+                    PanelAction("remove_continue", stringResource(R.string.content_remove_continue), OwnTVIcon.HISTORY) {
+                        close(); host().continueActions.remove(card)
+                    },
+                ),
             ),
-            disabled = emptySet(),
             onDismiss = close,
-            continueCard = true,
         )
     }
 }

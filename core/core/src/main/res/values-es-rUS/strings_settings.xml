@@ -189,7 +189,6 @@
     <string name="settings_ch_paging_description">Asigna botones libres del control a navegación, reproducción y exploración. Los botones esenciales siguen protegidos.</string>
     <string name="settings_content_menus_title">Menús de pulsación larga</string>
     <string name="settings_content_menus_description">Reordená u ocultá las acciones de los menús de canales, películas, series y episodios</string>
-    <string name="settings_content_menus_hint">Presioná OK sobre una acción para mostrarla u ocultarla. Mantené OK para tomarla, movela con Arriba y Abajo y presioná OK otra vez para soltarla.</string>
     <string name="settings_content_menus_note">Algunas acciones aparecen solo donde corresponden.</string>
     <string name="settings_browsing_lists">Navegación y listas</string>
     <string name="settings_browsing_description">Recuerda la última categoría y el último elemento en TV en vivo, Películas y Series</string>

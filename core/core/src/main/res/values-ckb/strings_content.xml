@@ -81,6 +81,7 @@
     <string name="content_play_trailer">پەخشکردنی تریلەر</string>
     <string name="content_refetch_tmdb">نوێکردنەوەی وردەکارییەکان</string>
     <string name="content_set_tmdb_name">دانانی ناوی TMDB</string>
+    <string name="content_fix_info">ڕاستکردنەوەی زانیاری</string>
     <string name="content_close">داخستن</string>
     <string name="content_rename_hint">تەنها بۆ ئەم پرۆفایلە. بەتاڵی بهێڵەرەوە بۆ گەڕاندنەوەی ناوی ڕەسەن.</string>
     <string name="content_no_movies_here">هیچ فیلمێک لێرە نییە.</string>
@@ -115,12 +116,14 @@
     <string name="content_rename_channel">ناوگۆڕینی کەناڵ</string>
     <string name="content_reorder_channel">ڕیزکردنەوەی کەناڵ</string>
     <string name="content_hide_channel">شاردنەوەی کەناڵ</string>
+    <string name="content_hidden_note">شاردرایەوە. بۆ پیشاندانەوەی: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
     <string name="content_remove_history">لابردن لە مێژوو</string>
     <string name="content_remove_continue">لابردن لە بەردەوامبوونی سەیرکردن</string>
     <string name="content_title_gone">ئەم ناونیشانە چیتر لە پلەیلیستەکەتدا نییە</string>
     <string name="content_no_channels_here">هیچ کەناڵێک لێرە نییە.</string>
     <string name="content_no_channels_found">هیچ کەناڵێک نەدۆزرایەوە بۆ “<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_match_epg">هاوتاکردنی EPG</string>
+    <string name="content_fix_guide">ڕاستکردنەوەی ڕێبەر</string>
     <string name="content_catchup_title">Catch-up · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">گەڕانەوە · <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_catchup_empty">هێشتا داتای ڕێنمای تازە بۆ ئەم کەناڵە نییە — دڵنیابەرەوە EPGـەکەی هاوتا کراوە (درێژ دابگرە لەسەری، یان هاوتاکردنی EPG بەکاربهێنە).</string>

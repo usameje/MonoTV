@@ -35,7 +35,6 @@ import tv.own.owntv.features.downloads.DownloadDestinationDialogs
 import tv.own.owntv.features.downloads.DownloadWatchPrompt
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.profiles.ProfilePictureChooser
-import tv.own.owntv.features.settings.TheIntroDbCheckHost
 import tv.own.owntv.features.settings.lock.MenuChangeGateHost
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.features.shell.components.AvatarPickerDialog
@@ -166,8 +165,6 @@ internal fun ShellOverlayHost(
 
             // The Settings PIN before a long-press change, when the Settings lock asks for it.
             MenuChangeGateHost()
-            // "Check TheIntroDB" from any film, series or episode long-press menu.
-            TheIntroDbCheckHost()
             if (state.showExit) {
                 ExitDialog(onConfirm = onExitApp, onDismiss = { state.showExit = false })
             }

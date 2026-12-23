@@ -81,6 +81,7 @@
     <string name="content_play_trailer">Spela upp trailer</string>
     <string name="content_refetch_tmdb">Hämta TMDB-detaljer igen</string>
     <string name="content_set_tmdb_name">Ange TMDB-namn</string>
+    <string name="content_fix_info">Rätta informationen</string>
     <string name="content_close">Stäng</string>
     <string name="content_rename_hint">Gäller endast den här profilen. Lämna tomt för att återställa det ursprungliga namnet.</string>
     <string name="content_no_movies_here">Inga filmer här.</string>
@@ -115,12 +116,14 @@
     <string name="content_rename_channel">Byt namn på kanal</string>
     <string name="content_reorder_channel">Ändra kanalens ordning</string>
     <string name="content_hide_channel">Dölj kanal</string>
+    <string name="content_hidden_note">Dold. Visa igen: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
     <string name="content_remove_history">Ta bort från visningshistoriken</string>
     <string name="content_remove_continue">Ta bort från Fortsätt titta</string>
     <string name="content_title_gone">Den här titeln finns inte längre i din spellista</string>
     <string name="content_no_channels_here">Inga kanaler här.</string>
     <string name="content_no_channels_found">Inga kanaler hittades för ”<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_match_epg">Matcha EPG</string>
+    <string name="content_fix_guide">Rätta tv-guiden</string>
     <string name="content_catchup_title">Tv-arkiv · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">Spola tillbaka · <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_catchup_empty">Det finns ännu inga aktuella programguidedata för den här kanalen — kontrollera att dess EPG är matchad (håll ned på den eller använd Matcha EPG).</string>

@@ -539,8 +539,6 @@ internal fun MonoShell(
                                             tv.own.owntv.features.live.mono.MonoLiveHost(
                                                 topBar = topBarContent,
                                                 onFocusBar = focusBar,
-                                                hasMultiplePlaylists = playlists.size > 1,
-                                                onOpenPlaylistPicker = host::openPlaylistPicker,
                                                 isOffline = isOffline,
                                                 onAddPlaylist = {
                                                     content.openSourceAdd = true

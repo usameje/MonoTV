@@ -141,7 +141,7 @@ class MonoSettingsUiTest {
         assertEquals(8, allOn[SettingsGroup.SOURCES])
         assertEquals(9, allOff[SettingsGroup.APPEARANCE])
         assertEquals(10, allOn[SettingsGroup.APPEARANCE])
-        assertEquals(5, allOff[SettingsGroup.LAYOUT])
+        assertEquals(4, allOff[SettingsGroup.LAYOUT])
         assertEquals(8, allOff[SettingsGroup.CONTENT])
         assertEquals(13, allOff[SettingsGroup.APP])
         assertEquals(15, allOn[SettingsGroup.APP])

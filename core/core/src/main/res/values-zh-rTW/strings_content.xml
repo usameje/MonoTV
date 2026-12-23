@@ -73,6 +73,7 @@
     <string name="content_play_trailer">播放預告片</string>
     <string name="content_refetch_tmdb">重新擷取 TMDB 詳細資料</string>
     <string name="content_set_tmdb_name">設定 TMDB 名稱</string>
+    <string name="content_fix_info">修正資訊</string>
     <string name="content_close">關閉</string>
     <string name="content_rename_hint">僅適用於此使用者檔案。留白即可還原原始名稱。</string>
     <string name="content_no_movies_here">這裡沒有電影。</string>
@@ -106,12 +107,14 @@
     <string name="content_rename_channel">重新命名頻道</string>
     <string name="content_reorder_channel">重新排序頻道</string>
     <string name="content_hide_channel">隱藏頻道</string>
+    <string name="content_hidden_note">已隱藏。重新顯示：<xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
     <string name="content_remove_history">從觀看記錄中移除</string>
     <string name="content_remove_continue">從「繼續觀看」中移除</string>
     <string name="content_title_gone">此內容已不在您的播放清單中</string>
     <string name="content_no_channels_here">這裡沒有頻道。</string>
     <string name="content_no_channels_found">找不到與「<xliff:g id="query">%1$s</xliff:g>」相關的頻道</string>
     <string name="content_match_epg">配對電子節目表</string>
+    <string name="content_fix_guide">修正節目表</string>
     <string name="content_catchup_title">回看 · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">倒轉 · <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_catchup_empty">此頻道目前沒有最近的節目表資料——請確認其電子節目表已配對（長按該頻道，或使用「配對電子節目表」）。</string>

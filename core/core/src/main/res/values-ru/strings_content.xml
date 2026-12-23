@@ -97,6 +97,7 @@
     <string name="content_play_trailer">Воспроизвести трейлер</string>
     <string name="content_refetch_tmdb">Повторно загрузить сведения TMDB</string>
     <string name="content_set_tmdb_name">Задать название для TMDB</string>
+    <string name="content_fix_info">Исправить сведения</string>
     <string name="content_close">Закрыть</string>
     <string name="content_rename_hint">Только для этого профиля. Оставьте поле пустым, чтобы восстановить исходное название.</string>
     <string name="content_no_movies_here">Здесь нет фильмов.</string>
@@ -133,12 +134,14 @@
     <string name="content_rename_channel">Переименовать канал</string>
     <string name="content_reorder_channel">Изменить порядок канала</string>
     <string name="content_hide_channel">Скрыть канал</string>
+    <string name="content_hidden_note">Скрыто. Показать снова: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
     <string name="content_remove_history">Удалить из истории</string>
     <string name="content_remove_continue">Убрать из «Продолжить просмотр»</string>
     <string name="content_title_gone">Этого названия больше нет в вашем плейлисте</string>
     <string name="content_no_channels_here">Здесь нет каналов.</string>
     <string name="content_no_channels_found">По запросу «<xliff:g id="query">%1$s</xliff:g>» каналы не найдены</string>
     <string name="content_match_epg">Сопоставить EPG</string>
+    <string name="content_fix_guide">Исправить телепрограмму</string>
     <string name="content_catchup_title">Архив · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">Перемотка · <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_catchup_empty">Пока нет недавних данных программы передач для этого канала — убедитесь, что его EPG сопоставлен (нажмите и удерживайте канал или выберите «Сопоставить EPG»).</string>

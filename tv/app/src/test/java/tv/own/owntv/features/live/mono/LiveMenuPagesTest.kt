@@ -8,68 +8,98 @@ import tv.own.owntv.core.categorylock.GUARDED_MENU_ACTIONS
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.mono.LiveMenuRow.*
-import tv.own.owntv.ui.components.mono.PANEL_FIRST_PAGE_ROWS
+import tv.own.owntv.ui.components.mono.PANEL_PAGE_ROWS
 import tv.own.owntv.ui.components.mono.PanelPages
+import tv.own.owntv.ui.components.mono.PanelRow
+import tv.own.owntv.ui.components.mono.all
 
 class LiveMenuPagesTest {
-    private val setUp = listOf(MATCH_GUIDE, TIME_OFFSET, RENAME)
+    private fun row(row: LiveMenuRow, vararg parts: LiveMenuRow) = PanelRow(row, parts.toList())
+    private fun rows(vararg rows: LiveMenuRow) = rows.map { PanelRow(it) }
+
+    private val record = row(RECORD, RECORD_NOW, SCHEDULE)
+    private val fixGuide = row(FIX_GUIDE, MATCH_GUIDE, TIME_OFFSET)
+    private val card = LiveMenuFacts(LiveMenuTime.NONE, hasProgramme = true)
 
     @Test
     fun aChannelCard() {
         assertEquals(
-            PanelPages(listOf(WATCH, FAVORITE, DETAILS, RECORD), listOf(listOf(SCHEDULE, EXTERNAL), setUp, listOf(HIDE))),
-            liveMenuPages(LiveMenuFacts(LiveMenuTime.NONE, hasProgramme = true)),
+            PanelPages(rows(WATCH, FAVORITE, DETAILS) + record, listOf(rows(RENAME) + fixGuide, rows(HIDE))),
+            liveMenuPages(card),
         )
     }
 
     @Test
-    fun aChannelInRecentlyWatched_canLeaveIt() {
-        val pages = liveMenuPages(LiveMenuFacts(LiveMenuTime.NONE, hasProgramme = true, inRecent = true))
-        assertEquals(listOf(REMOVE_RECENT, HIDE), pages.more.last())
-        assertEquals("only there", listOf(HIDE), liveMenuPages(LiveMenuFacts(LiveMenuTime.NONE, hasProgramme = true)).more.last())
-    }
-
-    @Test
     fun aChannelWithoutAProgrammeHasNoDetails() {
-        assertEquals(listOf(WATCH, FAVORITE, RECORD), liveMenuPages(LiveMenuFacts(LiveMenuTime.NONE, hasProgramme = false)).first)
+        assertEquals(rows(WATCH, FAVORITE) + record, liveMenuPages(card.copy(hasProgramme = false)).first)
     }
 
     @Test
-    fun aChannelWithAnArchiveAndSeveralPlaylists() {
-        val pages = liveMenuPages(LiveMenuFacts(LiveMenuTime.NONE, hasProgramme = true, catchup = true, severalPlaylists = true))
-        assertEquals(listOf(listOf(CATCHUP_JUMP, SCHEDULE, EXTERNAL), setUp + PLAYLIST, listOf(HIDE)), pages.more)
+    fun aChannelWithAnArchive_goesBackInTimeOnTheSecondPage() {
+        assertEquals(rows(CATCHUP_JUMP), liveMenuPages(card.copy(catchup = true)).more.first())
+        assertFalse(CATCHUP_JUMP in liveMenuPages(card).all())
     }
 
     @Test
-    fun theProgrammeOnNow_isWatchedFromItsStartOnTheSecondPage() {
-        val pages = liveMenuPages(LiveMenuFacts(LiveMenuTime.NOW, hasProgramme = true, canReplay = true, catchup = true, inGuide = true))
-        assertEquals(listOf(WATCH, FAVORITE, DETAILS, RECORD), pages.first)
-        assertEquals(listOf(WATCH_FROM_START, CATCHUP_JUMP, SCHEDULE, EXTERNAL), pages.more[0])
-        assertEquals(listOf(GO_TO_DAY) + setUp, pages.more[1])
+    fun aProgrammesOwnAction_takesThePlaceOfWatch() {
+        fun lead(time: LiveMenuTime, replay: Boolean) = liveMenuPages(card.copy(time = time, canReplay = replay)).first.map { it.row }
+        assertEquals(listOf(REMIND, FAVORITE, DETAILS, RECORD), lead(LiveMenuTime.FUTURE, replay = false))
+        assertEquals(listOf(WATCH_FROM_START, FAVORITE, DETAILS, RECORD), lead(LiveMenuTime.PAST, replay = true))
+        assertEquals("nothing to play it from", WATCH, lead(LiveMenuTime.PAST, replay = false).first())
+        assertEquals(WATCH, lead(LiveMenuTime.NOW, replay = true).first())
+    }
+
+    @Test
+    fun aRecordingIsStoppedDirectly() {
+        assertEquals(rows(WATCH, FAVORITE, DETAILS, STOP_RECORDING), liveMenuPages(card.copy(recording = true)).first)
+    }
+
+    @Test
+    fun inRecentlyWatched_removeTakesThePlaceOfRecord() {
+        val pages = liveMenuPages(card.copy(inRecent = true, catchup = true))
+        assertEquals(rows(WATCH, FAVORITE, DETAILS, REMOVE_RECENT), pages.first)
+        assertEquals("recording is not lost", rows(CATCHUP_JUMP) + record, pages.more.first())
+        assertFalse("only there", REMOVE_RECENT in liveMenuPages(card).all())
+    }
+
+    @Test
+    fun aChannelIsMovedWhereTheListHasAnOrderOfItsOwn() {
+        assertEquals(row(MOVE, CHANGE_PLACE, MOVE_TO_CATEGORY), liveMenuPages(card.copy(canMove = true)).more[0][0])
+        val own = liveMenuPages(card.copy(canMove = true, inOwnCategory = true))
+        assertEquals(row(MOVE, CHANGE_PLACE, MOVE_TO_CATEGORY, REMOVE_FROM_CATEGORY), own.more[0][0])
+        assertFalse(MOVE in liveMenuPages(card).all())
+        val ordered = listOf(LiveKey.Folder(1), LiveKey.Custom("custom:a"), LiveKey.Favorites, LiveKey.All, LiveKey.History, LiveKey.Catchup)
+        assertEquals(listOf(true, true, true, false, false, false), ordered.map { it.hasOwnOrder })
     }
 
     @Test
     fun theRowsThatChangeAListAskFirst() {
         val keys = LiveMenuRow.entries.mapNotNull { row -> row.changeKey?.let { row to it } }.toMap()
-        assertEquals(setOf(RENAME, HIDE, REMOVE_RECENT, MOVE, MOVE_TO_CATEGORY, REMOVE_FROM_CATEGORY), keys.keys)
+        assertEquals(setOf(RENAME, HIDE, REMOVE_RECENT, CHANGE_PLACE, MOVE_TO_CATEGORY, REMOVE_FROM_CATEGORY), keys.keys)
         assertEquals(GUARDED_MENU_ACTIONS, keys.values.toSet())
     }
 
     @Test
-    fun multiviewIsThereOnlyWhenItIsOn() {
-        val on = liveMenuPages(LiveMenuFacts(LiveMenuTime.NONE, hasProgramme = true, multiviewOn = true))
-        assertEquals(listOf(SCHEDULE, EXTERNAL, MULTIVIEW), on.more[0])
-    }
-
-    @Test
-    fun aChannelIsMovedWhereTheListHasAnOrderOfItsOwn() {
-        val moving = liveMenuPages(LiveMenuFacts(LiveMenuTime.NONE, hasProgramme = true, canMove = true))
-        assertEquals(listOf(listOf(SCHEDULE, EXTERNAL), setUp, listOf(MOVE, MOVE_TO_CATEGORY), listOf(HIDE)), moving.more)
-        val own = liveMenuPages(LiveMenuFacts(LiveMenuTime.NONE, hasProgramme = true, canMove = true, inOwnCategory = true))
-        assertEquals(listOf(MOVE, MOVE_TO_CATEGORY, REMOVE_FROM_CATEGORY), own.more[2])
-        assertEquals("the first page is as it was", moving.first, own.first)
-        val ordered = listOf(LiveKey.Folder(1), LiveKey.Custom("custom:a"), LiveKey.Favorites, LiveKey.All, LiveKey.History, LiveKey.Catchup)
-        assertEquals(listOf(true, true, true, false, false, false), ordered.map { it.hasOwnOrder })
+    fun noPageHasMoreThanFiveRows_everyActionIsThereOnce_hideIsLast() {
+        for (time in LiveMenuTime.entries) for (bits in 0 until 128) {
+            fun bit(at: Int) = bits shr at and 1 == 1
+            // Recently watched has no order of its own, and only the user's own categories have a way out.
+            val recent = bit(0)
+            val move = bit(1) && !recent
+            val facts = LiveMenuFacts(
+                time, hasProgramme = bit(2), canReplay = bit(3), catchup = bit(4), recording = bit(5),
+                inRecent = recent, canMove = move, inOwnCategory = move && bit(6),
+            )
+            val pages = liveMenuPages(facts)
+            val all = pages.all()
+            assertEquals("no row twice", all.toSet().size, all.size)
+            assertTrue("$facts", pages.first.size + (if (pages.hasMore) 1 else 0) <= PANEL_PAGE_ROWS)
+            assertTrue("$facts", pages.more.flatten().size <= PANEL_PAGE_ROWS)
+            assertEquals(HIDE, all.last())
+            assertTrue(all.containsAll(listOf(FAVORITE, RENAME, MATCH_GUIDE, TIME_OFFSET)))
+            assertEquals(bit(5), STOP_RECORDING in all)
+            assertEquals(!bit(5), all.containsAll(listOf(RECORD_NOW, SCHEDULE)))
+        }
     }
 
     @Test
@@ -98,54 +128,5 @@ class LiveMenuPagesTest {
             assertFalse("Home's row $other", removable(LivePlace.HOME, LiveKey.History, homeRow = other))
         }
         assertFalse("a search started there", removable(LivePlace.SEARCH, LiveKey.History, homeRow = LiveKey.History))
-    }
-
-    @Test
-    fun removeFromRecentlyWatched_isInBothViews() {
-        for (guide in listOf(false, true)) for (time in LiveMenuTime.entries) {
-            val facts = LiveMenuFacts(time, hasProgramme = guide, inGuide = guide, inRecent = true)
-            assertEquals(listOf(REMOVE_RECENT, HIDE), liveMenuPages(facts).more.last())
-        }
-    }
-
-    @Test
-    fun addingToMultiviewSaysWhatCameOfIt() {
-        assertEquals(MultiviewAdd.ADDED, multiviewAdd(listOf(1, 2, 3), 4, tiles = 4))
-        assertEquals(MultiviewAdd.FULL, multiviewAdd(listOf(1, 2), 4, tiles = 2))
-        assertEquals("known before it is full", MultiviewAdd.ALREADY, multiviewAdd(listOf(1, 2), 2, tiles = 2))
-    }
-
-    @Test
-    fun anUpcomingProgramme_remindsFirst() {
-        val pages = liveMenuPages(LiveMenuFacts(LiveMenuTime.FUTURE, hasProgramme = true, inGuide = true))
-        assertEquals(listOf(REMIND, WATCH, DETAILS, RECORD), pages.first)
-        assertEquals("the favourite gives up its place", FAVORITE, pages.more[0][0])
-    }
-
-    @Test
-    fun aPastProgramme_playsFromItsStartFirst_whenItCan() {
-        val archived = LiveMenuFacts(LiveMenuTime.PAST, hasProgramme = true, canReplay = true, catchup = true, inGuide = true)
-        assertEquals(listOf(WATCH_FROM_START, WATCH, DETAILS, RECORD), liveMenuPages(archived).first)
-        val gone = liveMenuPages(archived.copy(canReplay = false, catchup = false))
-        assertEquals(listOf(WATCH, FAVORITE, DETAILS, RECORD), gone.first)
-    }
-
-    @Test
-    fun everyActionIsThereOnce_theFirstPageIsShort_hideIsLast() {
-        val yesNo = listOf(true, false)
-        for (time in LiveMenuTime.entries) for (replay in yesNo) for (guide in yesNo) for (programme in yesNo) {
-            val pages = liveMenuPages(
-                LiveMenuFacts(
-                    time, programme, replay, catchup = true, inGuide = guide, severalPlaylists = true,
-                    multiviewOn = true, canMove = true, inOwnCategory = true,
-                ),
-            )
-            val all = pages.first + pages.more.flatten()
-            assertEquals("no row twice", all.toSet().size, all.size)
-            assertTrue(pages.first.size + 1 <= PANEL_FIRST_PAGE_ROWS)
-            assertEquals(HIDE, all.last())
-            assertEquals(guide, GO_TO_DAY in all)
-            assertTrue(all.containsAll(listOf(WATCH, FAVORITE, RECORD, CATCHUP_JUMP, SCHEDULE, EXTERNAL, MULTIVIEW, PLAYLIST, MOVE, MOVE_TO_CATEGORY, REMOVE_FROM_CATEGORY) + setUp))
-        }
     }
 }

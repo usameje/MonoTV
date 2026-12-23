@@ -197,7 +197,6 @@
     <string name="player_subtitles_working">جارٍ العمل…</string>
     <string name="player_subtitles_edit_search">تعديل البحث</string>
     <string name="player_subtitles_title_label">العنوان</string>
-    <string name="player_subtitles_delete_title">حذف ترجمات OpenSub</string>
     <string name="player_subtitles_sign_in">تسجيل الدخول</string>
     <string name="player_subtitles_sign_out">تسجيل الخروج</string>
     <string name="player_subtitles_account">الحساب</string>
@@ -357,8 +356,6 @@
     <string name="multiview_audio_tile">الصوت من هذا المربع</string>
     <string name="multiview_add_to">إضافة إلى العرض المتعدد</string>
     <string name="multiview_added">محفوظة للعرض المتعدد · <xliff:g id="count">%1$d</xliff:g> من <xliff:g id="total">%2$d</xliff:g>. شغّل قناة لفتح الشبكة.</string>
-    <string name="multiview_already_added">هذه القناة محفوظة بالفعل للعرض المتعدد</string>
-    <string name="multiview_full">العرض المتعدد ممتلئ · <xliff:g id="count">%1$d</xliff:g> من <xliff:g id="total">%2$d</xliff:g></string>
     <string name="multiview_tile_sound_only">الصوت فقط</string>
     <string name="multiview_tile_show_picture">إظهار الصورة</string>
     <string name="multiview_sound_only_note">الصوت فقط — ومع ذلك يستخدم أحد بثوث مزوّدك</string>

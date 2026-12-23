@@ -17,6 +17,7 @@ import tv.own.owntv.features.vod.mono.MonoVodCategoryPicker
 import tv.own.owntv.ui.components.TextInputDialog
 import tv.own.owntv.ui.components.mono.FocusedBounds
 import tv.own.owntv.ui.components.mono.MonoToast
+import tv.own.owntv.ui.components.mono.rememberHiddenNote
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.features.live.LocalChannelNames
 
@@ -30,16 +31,13 @@ internal fun MonoLiveOverlaysHost(
     nowMs: Long,
     favoriteIds: Set<Long>,
     sortMode: SettingsRepository.SortMode,
-    hasMultiplePlaylists: Boolean,
-    onOpenPlaylistPicker: () -> Unit,
     onWatchChannel: (ChannelEntity) -> Unit,
     onWatchCatchup: (ChannelEntity, EpgProgrammeEntity) -> Unit,
     onOpenFullscreen: () -> Unit,
     onJumpTime: (Long) -> Unit,
     onPinClosed: (opened: Boolean) -> Unit,
-    onAddToMultiview: (ChannelEntity) -> Unit,
-    /** Over the timetable, not over the cards. */
-    inGuide: Boolean,
+    /** A channel or a category was hidden. */
+    onHidden: () -> Unit,
 ) {
     val move by liveVm.moveState.collectAsStateWithLifecycle()
     overlay.optionsFor?.takeIf { move == null }?.let { (ch, prog) ->
@@ -50,8 +48,6 @@ internal fun MonoLiveOverlaysHost(
             programme = prog,
             nowMs = nowMs,
             isFavorite = ch.id in favoriteIds,
-            hasMultiplePlaylists = hasMultiplePlaylists,
-            inGuide = inGuide,
             inRecent = overlay.optionsInRecent,
             list = overlay.optionsList,
             calls = LiveOptionsCalls(
@@ -60,14 +56,12 @@ internal fun MonoLiveOverlaysHost(
                 onOpenDaySheet = { overlay.daySheetFor = ch to (prog?.startMs ?: nowMs) },
                 onOpenCatchupJump = { overlay.catchupJumpFor = ch },
                 onOpenScheduleRecording = { overlay.scheduleRecordingFor = ch },
-                onOpenDayPicker = { overlay.dayPickerOpen = true },
                 onOpenMatchEpg = { overlay.matchEpgFor = ch },
                 onOpenOffsetEpg = { overlay.offsetEpgFor = ch },
                 onOpenRename = { overlay.renameFor = ch },
-                onOpenPlaylistPicker = onOpenPlaylistPicker,
-                onAddToMultiview = { onAddToMultiview(ch) },
                 onMove = { overlay.optionsList?.let { overlay.moves.start(liveVm, ch, it) } },
                 onMoveToCategory = { overlay.optionsList?.let { overlay.moves.toCategory = HeldChannel(ch, it) } },
+                onHidden = onHidden,
                 onDismiss = { overlay.optionsFor = null },
             ),
         )
@@ -94,7 +88,7 @@ internal fun MonoLiveOverlaysHost(
             onDismiss = { overlay.daySheetFor = null },
         )
     }
-    MonoLiveSecondaryDialogs(liveVm, epgVm, lockVm, overlay, nowMs, sortMode, onOpenFullscreen, onJumpTime, onPinClosed)
+    MonoLiveSecondaryDialogs(liveVm, epgVm, lockVm, overlay, nowMs, sortMode, onOpenFullscreen, onJumpTime, onPinClosed, onHidden)
 }
 
 @Composable
@@ -108,6 +102,7 @@ private fun MonoLiveSecondaryDialogs(
     onOpenFullscreen: () -> Unit,
     onJumpTime: (Long) -> Unit,
     onPinClosed: (opened: Boolean) -> Unit,
+    onHidden: () -> Unit,
 ) {
     if (overlay.dayPickerOpen) {
         MonoLiveDayMenu(nowMs, { onJumpTime(System.currentTimeMillis()) }, onJumpTime) { overlay.dayPickerOpen = false }
@@ -160,7 +155,7 @@ private fun MonoLiveSecondaryDialogs(
             onDismiss = { overlay.offsetEpgFor = null },
         )
     }
-    LiveCategoryMenus(liveVm, lockVm, overlay, sortMode, onPinClosed)
+    LiveCategoryMenus(liveVm, lockVm, overlay, sortMode, onPinClosed, onHidden)
 }
 
 /** The picker behind the category pill: the page stays as it is until OK. */
@@ -181,7 +176,7 @@ private fun LiveCategoryPicker(state: LivePageState) {
 
 /** The menus over both views. What needs the timetable opens it. */
 @Composable
-internal fun LivePageOverlays(state: LivePageState, host: MonoLiveHost, calls: LivePageCalls, focused: FocusedBounds) {
+internal fun LivePageOverlays(state: LivePageState, calls: LivePageCalls, focused: FocusedBounds) {
     val toast = rememberInAppToast()
     LiveChannelMoveOverlays(state)
     // Before the category menu, which opens over it.
@@ -193,16 +188,14 @@ internal fun LivePageOverlays(state: LivePageState, host: MonoLiveHost, calls: L
     val sortMode by state.liveVm.sortMode.collectAsStateWithLifecycle()
     MonoLiveOverlaysHost(
         state.liveVm, state.epgVm, state.lockVm, state.overlay, System.currentTimeMillis(), favorites, sortMode,
-        host.hasMultiplePlaylists, host.onOpenPlaylistPicker,
         onWatchChannel = state::watch,
         onWatchCatchup = { channel, programme ->
             calls.onPlayCatchup(channel, programme)
         },
         onOpenFullscreen = calls.onOpenFullscreen,
-        onJumpTime = state::openGuide,
+        onJumpTime = { state.overlay.dayPicked = true; state.openGuide(it) },
         onPinClosed = state::pinClosed,
-        onAddToMultiview = rememberMultiviewAdd(state.liveVm, toast),
-        inGuide = state.guide,
+        onHidden = rememberHiddenNote(toast),
     )
     MonoToast(toast, avoid = focused)
 }

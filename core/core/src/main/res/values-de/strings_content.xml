@@ -81,6 +81,7 @@
     <string name="content_play_trailer">Trailer abspielen</string>
     <string name="content_refetch_tmdb">TMDB-Details erneut abrufen</string>
     <string name="content_set_tmdb_name">TMDB-Namen festlegen</string>
+    <string name="content_fix_info">Infos korrigieren</string>
     <string name="content_close">Schließen</string>
     <string name="content_rename_hint">Nur für dieses Profil. Leer lassen, um den ursprünglichen Namen wiederherzustellen.</string>
     <string name="content_no_movies_here">Hier sind keine Filme.</string>
@@ -115,12 +116,14 @@
     <string name="content_rename_channel">Sender umbenennen</string>
     <string name="content_reorder_channel">Sender neu anordnen</string>
     <string name="content_hide_channel">Sender ausblenden</string>
+    <string name="content_hidden_note">Ausgeblendet. Wieder einblenden: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
     <string name="content_remove_history">Aus dem Wiedergabeverlauf entfernen</string>
     <string name="content_remove_continue">Aus „Weiterschauen“ entfernen</string>
     <string name="content_title_gone">Dieser Titel ist nicht mehr in deiner Playlist</string>
     <string name="content_no_channels_here">Hier sind keine Sender.</string>
     <string name="content_no_channels_found">Keine channels für „<xliff:g id="query">%1$s</xliff:g>“ gefunden</string>
     <string name="content_match_epg">EPG zuordnen</string>
+    <string name="content_fix_guide">Programmführer korrigieren</string>
     <string name="content_catchup_title">catch-up · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">Zurückspulen · <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_catchup_empty">Für diesen Sender sind noch keine aktuellen EPG-Daten verfügbar — stelle sicher, dass sein EPG zugeordnet ist (halte ihn gedrückt oder verwende EPG zuordnen).</string>

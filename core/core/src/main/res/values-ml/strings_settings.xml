@@ -188,7 +188,6 @@
     <string name="settings_ch_paging_description">നാവിഗേഷൻ, പ്ലേബാക്ക്, ബ്രൗസിംഗ് എന്നിവയ്ക്കായി റിമോട്ടിലെ അധിക ബട്ടണുകൾ നൽകുക. പ്രധാന നാവിഗേഷൻ ബട്ടണുകൾ സംരക്ഷിക്കപ്പെടും.</string>
     <string name="settings_content_menus_title">ലോങ്-പ്രസ് മെനുകൾ</string>
     <string name="settings_content_menus_description">ചാനൽ, സിനിമ, സീരീസ്, എപ്പിസോഡ് മെനുകളിലെ പ്രവർത്തനങ്ങൾ പുനഃക്രമീകരിക്കുക അല്ലെങ്കിൽ മറയ്ക്കുക</string>
-    <string name="settings_content_menus_hint">ഒരു പ്രവർത്തനം കാണിക്കാനോ മറയ്ക്കാനോ അതിൽ OK അമർത്തുക. എടുക്കാൻ OK അമർത്തിപ്പിടിക്കുക, മുകളിലേക്കും താഴേക്കും നീക്കുക, വീണ്ടും OK അമർത്തി വയ്ക്കുക.</string>
     <string name="settings_content_menus_note">ചില പ്രവർത്തനങ്ങൾ ബാധകമായ ഇടങ്ങളിൽ മാത്രമേ കാണൂ.</string>
     <string name="settings_browsing_lists">ബ്രൗസിംഗും പട്ടികകളും</string>
     <string name="settings_browsing_description">തത്സമയ ടിവി, സിനിമകൾ, സീരീസ് എന്നിവയിലെ അവസാന വിഭാഗവും അവസാന ഇനവും ഓർക്കുക</string>

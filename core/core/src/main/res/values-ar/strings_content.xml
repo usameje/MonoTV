@@ -113,6 +113,7 @@
     <string name="content_play_trailer">تشغيل الإعلان التشويقي</string>
     <string name="content_refetch_tmdb">إعادة جلب تفاصيل TMDB</string>
     <string name="content_set_tmdb_name">تعيين اسم TMDB</string>
+    <string name="content_fix_info">إصلاح المعلومات</string>
     <string name="content_close">إغلاق</string>
     <string name="content_rename_hint">لهذا الملف الشخصي فقط. اتركه فارغًا لاستعادة الاسم الأصلي.</string>
     <string name="content_no_movies_here">لا توجد أفلام هنا.</string>
@@ -151,12 +152,14 @@
     <string name="content_rename_channel">إعادة تسمية القناة</string>
     <string name="content_reorder_channel">إعادة ترتيب القناة</string>
     <string name="content_hide_channel">إخفاء القناة</string>
+    <string name="content_hidden_note">تم الإخفاء. لإظهاره من جديد: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
     <string name="content_remove_history">إزالة من سجل المشاهدة</string>
     <string name="content_remove_continue">إزالة من متابعة المشاهدة</string>
     <string name="content_title_gone">لم يعد هذا العنوان في قائمة التشغيل</string>
     <string name="content_no_channels_here">لا توجد قنوات هنا.</string>
     <string name="content_no_channels_found">لم يتم العثور على قنوات لـ «<xliff:g id="query">%1$s</xliff:g>»</string>
     <string name="content_match_epg">مطابقة دليل البرامج الإلكتروني</string>
+    <string name="content_fix_guide">إصلاح الدليل</string>
     <string name="content_catchup_title">مشاهدة البث الفائت · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">إرجاع · <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_catchup_empty">لا تتوفر حتى الآن بيانات حديثة من دليل البرامج لهذه القناة — تأكد من مطابقة دليل البرامج الإلكتروني الخاص بها (اضغط عليها مطولًا، أو استخدم «مطابقة دليل البرامج الإلكتروني»).</string>

@@ -187,7 +187,6 @@
     <string name="player_subtitles_working">처리 중…</string>
     <string name="player_subtitles_edit_search">검색 수정</string>
     <string name="player_subtitles_title_label">제목</string>
-    <string name="player_subtitles_delete_title">OpenSub 자막 삭제</string>
     <string name="player_subtitles_sign_in">로그인</string>
     <string name="player_subtitles_sign_out">로그아웃</string>
     <string name="player_subtitles_account">계정</string>
@@ -311,8 +310,6 @@
     <string name="multiview_audio_tile">이 타일에서 소리가 납니다</string>
     <string name="multiview_add_to">멀티뷰에 추가</string>
     <string name="multiview_added">멀티뷰용으로 저장됨 · <xliff:g id="count">%1$d</xliff:g> / <xliff:g id="total">%2$d</xliff:g>. 채널을 재생하면 격자가 열립니다.</string>
-    <string name="multiview_already_added">이 채널은 이미 멀티뷰용으로 저장되어 있습니다</string>
-    <string name="multiview_full">멀티뷰가 가득 찼습니다 · <xliff:g id="count">%1$d</xliff:g> / <xliff:g id="total">%2$d</xliff:g></string>
     <string name="multiview_tile_sound_only">소리만</string>
     <string name="multiview_tile_show_picture">화면 표시</string>
     <string name="multiview_sound_only_note">소리만 — 그래도 제공업체 스트림 하나를 사용합니다</string>

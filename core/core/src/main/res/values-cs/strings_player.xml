@@ -193,7 +193,6 @@
     <string name="player_subtitles_working">Probíhá zpracování…</string>
     <string name="player_subtitles_edit_search">Upravit vyhledávání</string>
     <string name="player_subtitles_title_label">Název</string>
-    <string name="player_subtitles_delete_title">Odstranit titulky OpenSub</string>
     <string name="player_subtitles_sign_in">Přihlásit se</string>
     <string name="player_subtitles_sign_out">Odhlásit se</string>
     <string name="player_subtitles_account">Účet</string>
@@ -338,8 +337,6 @@
     <string name="multiview_audio_tile">Zvuk je na této dlaždici</string>
     <string name="multiview_add_to">Přidat do Multiview</string>
     <string name="multiview_added">Uloženo pro Multiview · <xliff:g id="count">%1$d</xliff:g> ze <xliff:g id="total">%2$d</xliff:g>. Spusťte kanál a mřížka se otevře.</string>
-    <string name="multiview_already_added">Tento kanál už je pro Multiview uložený</string>
-    <string name="multiview_full">Multiview je plný · <xliff:g id="count">%1$d</xliff:g> ze <xliff:g id="total">%2$d</xliff:g></string>
     <string name="multiview_tile_sound_only">Jen zvuk</string>
     <string name="multiview_tile_show_picture">Zobrazit obraz</string>
     <string name="multiview_sound_only_note">Jen zvuk — stále zabírá jeden stream poskytovatele</string>

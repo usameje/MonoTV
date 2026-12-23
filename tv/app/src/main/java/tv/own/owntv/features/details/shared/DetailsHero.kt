@@ -89,7 +89,8 @@ internal class DetailsHeroActions(
     val onToggleFavorite: () -> Unit,
     val onTrailer: () -> Unit,
     val onDownload: () -> Unit,
-    val onOptions: () -> Unit,
+    /** Null: ⋯ would be empty, and is not there. */
+    val onOptions: (() -> Unit)?,
     val onMore: () -> Unit,
 )
 
@@ -165,10 +166,12 @@ private fun HeroStartColumn(
                 )
             }
             ui.downloadLabel?.let { DetailsIconButton(OwnTVIcon.DOWNLOADS, it, actions.onDownload) }
-            DetailsIconButton(
-                OwnTVIcon.MORE, stringResource(R.string.browse_more_options), actions.onOptions,
-                Modifier.focusRequester(focus.options),
-            )
+            actions.onOptions?.let {
+                DetailsIconButton(
+                    OwnTVIcon.MORE, stringResource(R.string.browse_more_options), it,
+                    Modifier.focusRequester(focus.options),
+                )
+            }
         }
         Spacer(Modifier.height(spacing.md))
         PillButton(

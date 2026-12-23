@@ -188,7 +188,6 @@
     <string name="settings_ch_paging_description">নেভিগেশন, প্লেব্যাক ও ব্রাউজিং কাজের জন্য রিমোটের অতিরিক্ত বোতাম নির্ধারণ করুন। জরুরি নেভিগেশন বোতাম সুরক্ষিত থাকবে।</string>
     <string name="settings_content_menus_title">লং-প্রেস মেনু</string>
     <string name="settings_content_menus_description">চ্যানেল, সিনেমা, সিরিজ ও পর্বের মেনুর অ্যাকশনগুলি সাজিয়ে নিন বা লুকিয়ে রাখুন</string>
-    <string name="settings_content_menus_hint">কোনও অ্যাকশন দেখাতে বা লুকাতে তাতে OK চাপুন। তুলে নিতে OK চেপে ধরুন, উপর-নিচ দিয়ে সরান, আর নামাতে আবার OK চাপুন।</string>
     <string name="settings_content_menus_note">কিছু অ্যাকশন শুধু প্রযোজ্য জায়গাতেই দেখা যায়।</string>
     <string name="settings_browsing_lists">ব্রাউজিং ও তালিকা</string>
     <string name="settings_browsing_description">লাইভ টিভি, সিনেমা ও সিরিজে সর্বশেষ বিভাগ ও সর্বশেষ আইটেম মনে রাখুন</string>

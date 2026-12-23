@@ -97,6 +97,7 @@
     <string name="content_play_trailer">Přehrát upoutávku</string>
     <string name="content_refetch_tmdb">Znovu načíst podrobnosti z TMDB</string>
     <string name="content_set_tmdb_name">Nastavit název pro TMDB</string>
+    <string name="content_fix_info">Opravit informace</string>
     <string name="content_close">Zavřít</string>
     <string name="content_rename_hint">Pouze pro tento profil. Ponecháte-li pole prázdné, obnoví se původní název.</string>
     <string name="content_no_movies_here">Nejsou zde žádné filmy.</string>
@@ -133,12 +134,14 @@
     <string name="content_rename_channel">Přejmenovat kanál</string>
     <string name="content_reorder_channel">Změnit pořadí kanálu</string>
     <string name="content_hide_channel">Skrýt kanál</string>
+    <string name="content_hidden_note">Skryto. Znovu zobrazit: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
     <string name="content_remove_history">Odebrat z historie</string>
     <string name="content_remove_continue">Odebrat z Pokračovat ve sledování</string>
     <string name="content_title_gone">Tento titul už ve vašem playlistu není</string>
     <string name="content_no_channels_here">Nejsou zde žádné kanály.</string>
     <string name="content_no_channels_found">Pro „<xliff:g id="query">%1$s</xliff:g>“ nebyly nalezeny žádné kanály</string>
     <string name="content_match_epg">Spárovat EPG</string>
+    <string name="content_fix_guide">Opravit program</string>
     <string name="content_catchup_title">TV archiv · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">Přetočit zpět · <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_catchup_empty">Pro tento kanál zatím nejsou k dispozici žádná nedávná data TV programu — zkontrolujte, že má správně spárované EPG (podržte jej nebo použijte Spárovat EPG).</string>

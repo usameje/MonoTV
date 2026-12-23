@@ -36,6 +36,21 @@ import tv.own.owntv.ui.components.mono.MonoMenuPopupHost
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
+/** What the hold-OK menu of a category can hold; Back closes it, so there is no "Cancel". */
+internal enum class CategoryMenuRow { SORT, MOVE, HIDE, LOCK, RESTORE }
+
+/** One page: [sorts] is Live's "Sort channels". */
+internal fun categoryMenuRows(sorts: Boolean, canMove: Boolean, canHide: Boolean, canLock: Boolean, restores: Boolean): List<CategoryMenuRow> =
+    CategoryMenuRow.entries.filter {
+        when (it) {
+            CategoryMenuRow.SORT -> sorts
+            CategoryMenuRow.MOVE -> canMove
+            CategoryMenuRow.HIDE -> canHide
+            CategoryMenuRow.LOCK -> canLock
+            CategoryMenuRow.RESTORE -> restores
+        }
+    }
+
 /** Long-press quick actions for a category (move / hide / lock / restore) in near-opaque Mono menu. */
 @Composable
 fun CategoryContextMenu(
@@ -63,53 +78,29 @@ fun CategoryContextMenu(
         LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
         MonoMenuPopupHost(width = 340.dp, onDismiss = onDismiss, alignment = Alignment.Center) {
             MonoMenuHeader(title = categoryName, badge = badge)
-            if (sortValue != null) {
-                MonoMenuItem(
-                    text = stringResource(R.string.live_sort_channels_title),
-                    icon = OwnTVIcon.SORT,
-                    value = sortValue,
-                    onClick = onSort,
-                    modifier = Modifier.focusRequester(focus),
-                )
-            }
-            if (canMove) {
-                MonoMenuItem(
-                    text = stringResource(R.string.content_move),
-                    icon = OwnTVIcon.MOVE,
-                    onClick = { gate.run(onMove) },
-                    modifier = if (sortValue == null) Modifier.focusRequester(focus) else Modifier,
-                )
-            }
-            if (canHide) {
-                MonoMenuItem(
-                    text = stringResource(R.string.common_hide),
-                    icon = OwnTVIcon.EYE_OFF,
-                    onClick = { gate.run(onHide) },
-                    modifier = if (sortValue == null && !canMove) Modifier.focusRequester(focus) else Modifier,
-                )
-            }
-            if (locked != null) {
-                MonoMenuItem(
-                    text = stringResource(if (locked) R.string.settings_customize_remove_lock else R.string.content_category_lock),
-                    icon = OwnTVIcon.LOCK,
-                    onClick = { gate.run(onToggleLock) },
-                    modifier = if (sortValue == null && !canMove && !canHide) Modifier.focusRequester(focus) else Modifier,
-                )
-            }
-            if (resetLabel != null) {
-                MonoMenuItem(
-                    text = resetLabel,
-                    icon = OwnTVIcon.REFRESH,
-                    onClick = { gate.run { confirmingReset = true } },
-                    modifier = if (sortValue == null && !canMove && !canHide && locked == null) Modifier.focusRequester(focus) else Modifier,
-                )
-            }
-            MonoMenuItem(
-                text = stringResource(R.string.common_cancel),
-                icon = OwnTVIcon.CLOSE,
-                onClick = onDismiss,
-                modifier = if (sortValue == null && !canMove && !canHide && locked == null && resetLabel == null) Modifier.focusRequester(focus) else Modifier,
-            )
+            categoryMenuRows(sorts = sortValue != null, canMove = canMove, canHide = canHide, canLock = locked != null, restores = resetLabel != null)
+                .forEachIndexed { index, row ->
+                    val modifier = if (index == 0) Modifier.focusRequester(focus) else Modifier
+                    when (row) {
+                        CategoryMenuRow.SORT -> MonoMenuItem(
+                            text = stringResource(R.string.live_sort_channels_title), icon = OwnTVIcon.SORT, value = sortValue,
+                            onClick = onSort, modifier = modifier,
+                        )
+                        CategoryMenuRow.MOVE -> MonoMenuItem(
+                            text = stringResource(R.string.content_move), icon = OwnTVIcon.MOVE, onClick = { gate.run(onMove) }, modifier = modifier,
+                        )
+                        CategoryMenuRow.HIDE -> MonoMenuItem(
+                            text = stringResource(R.string.common_hide), icon = OwnTVIcon.EYE_OFF, onClick = { gate.run(onHide) }, modifier = modifier,
+                        )
+                        CategoryMenuRow.LOCK -> MonoMenuItem(
+                            text = stringResource(if (locked == true) R.string.settings_customize_remove_lock else R.string.content_category_lock),
+                            icon = OwnTVIcon.LOCK, onClick = { gate.run(onToggleLock) }, modifier = modifier,
+                        )
+                        CategoryMenuRow.RESTORE -> MonoMenuItem(
+                            text = resetLabel.orEmpty(), icon = OwnTVIcon.REFRESH, onClick = { gate.run { confirmingReset = true } }, modifier = modifier,
+                        )
+                    }
+                }
         }
     }
     if (confirmingReset) {

@@ -187,7 +187,6 @@
     <string name="settings_ch_paging_description">리모컨의 여분 버튼에 탐색, 재생, 목록 작업을 지정합니다. 필수 탐색 버튼은 보호됩니다.</string>
     <string name="settings_content_menus_title">길게 누르기 메뉴</string>
     <string name="settings_content_menus_description">채널·영화·시리즈·에피소드 메뉴의 항목 순서를 바꾸거나 숨깁니다</string>
-    <string name="settings_content_menus_hint">항목에서 OK를 누르면 표시하거나 숨깁니다. OK를 길게 눌러 집은 뒤 위·아래로 옮기고, 다시 OK를 누르면 놓입니다.</string>
     <string name="settings_content_menus_note">일부 항목은 해당되는 곳에서만 표시됩니다.</string>
     <string name="settings_browsing_lists">탐색 및 목록</string>
     <string name="settings_browsing_description">실시간 TV, 영화 및 시리즈에서 마지막 카테고리와 항목 기억</string>

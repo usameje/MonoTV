@@ -191,7 +191,6 @@
     <string name="player_subtitles_working">Operazione in corso…</string>
     <string name="player_subtitles_edit_search">Modifica ricerca</string>
     <string name="player_subtitles_title_label">Titolo</string>
-    <string name="player_subtitles_delete_title">Elimina i sottotitoli OpenSub</string>
     <string name="player_subtitles_sign_in">Accedi</string>
     <string name="player_subtitles_sign_out">Esci</string>
     <string name="player_subtitles_account">Account</string>
@@ -329,8 +328,6 @@
     <string name="multiview_audio_tile">L\'audio è su questo riquadro</string>
     <string name="multiview_add_to">Aggiungi alla Multivista</string>
     <string name="multiview_added">Tenuto per la Multivista · <xliff:g id="count">%1$d</xliff:g> di <xliff:g id="total">%2$d</xliff:g>. Avvia un canale per aprire la griglia.</string>
-    <string name="multiview_already_added">Questo canale è già tenuto per la Multivista</string>
-    <string name="multiview_full">La Multivista è piena · <xliff:g id="count">%1$d</xliff:g> di <xliff:g id="total">%2$d</xliff:g></string>
     <string name="multiview_tile_sound_only">Solo audio</string>
     <string name="multiview_tile_show_picture">Mostra l’immagine</string>
     <string name="multiview_sound_only_note">Solo audio: occupa comunque un flusso del tuo fornitore</string>

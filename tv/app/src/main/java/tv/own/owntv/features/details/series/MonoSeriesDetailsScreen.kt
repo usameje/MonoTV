@@ -184,7 +184,7 @@ private fun SeriesDetailsLayers(
         onToggleFavorite = { vm.toggleFavorite(series) },
         onTrailer = { page.open(DetailsOverlay.TRAILER, focus.trailer) },
         onDownload = { vm.askBulkDownload(series, episodes.season) },
-        onOptions = { page.open(DetailsOverlay.OPTIONS, focus.options) },
+        onOptions = if (seriesMenuPages(ui, episodes).first.isEmpty()) null else ({ page.open(DetailsOverlay.OPTIONS, focus.options) }),
         onMore = { page.open(DetailsOverlay.MORE, focus.more) },
     )
     val rowActions = SeriesRowActions(

@@ -223,7 +223,6 @@
     <string name="settings_ch_paging_description">Призначайте вільні кнопки пульта, зберігаючи основну навігацію захищеною</string>
     <string name="settings_content_menus_title">Меню довгого натискання</string>
     <string name="settings_content_menus_description">Змінюйте порядок або приховуйте дії в меню каналів, фільмів, серіалів і епізодів</string>
-    <string name="settings_content_menus_hint">Натисніть OK на дії, щоб показати або приховати її. Утримуйте OK, щоб підняти її, потім «Вгору» й «Вниз», щоб перемістити; натисніть OK ще раз, щоб опустити.</string>
     <string name="settings_content_menus_note">Деякі дії з’являються лише там, де вони застосовні.</string>
     <string name="settings_browsing_lists">Перегляд і списки</string>
     <string name="settings_browsing_description">Запам’ятовувати останню категорію й останній елемент у ТБ наживо, фільмах і серіалах</string>

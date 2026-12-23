@@ -189,7 +189,6 @@
     <string name="player_subtitles_working">പ്രവർത്തിക്കുന്നു…</string>
     <string name="player_subtitles_edit_search">തിരയൽ തിരുത്തുക</string>
     <string name="player_subtitles_title_label">ശീർഷകം</string>
-    <string name="player_subtitles_delete_title">OpenSub സബ്‌ടൈറ്റിലുകൾ ഇല്ലാതാക്കുക</string>
     <string name="player_subtitles_sign_in">സൈൻ ഇൻ ചെയ്യുക</string>
     <string name="player_subtitles_sign_out">സൈൻ ഔട്ട് ചെയ്യുക</string>
     <string name="player_subtitles_account">അക്കൗണ്ട്</string>
@@ -320,8 +319,6 @@
     <string name="multiview_audio_tile">ശബ്ദം ഈ ടൈലിൽ നിന്നാണ്</string>
     <string name="multiview_add_to">മൾട്ടിവ്യൂവിൽ ചേർക്കുക</string>
     <string name="multiview_added">മൾട്ടിവ്യൂവിനായി സൂക്ഷിച്ചു · <xliff:g id="count">%1$d</xliff:g> / <xliff:g id="total">%2$d</xliff:g>. ഗ്രിഡ് തുറക്കാൻ ഒരു ചാനൽ പ്ലേ ചെയ്യുക.</string>
-    <string name="multiview_already_added">ഈ ചാനൽ ഇതിനകം മൾട്ടിവ്യൂവിനായി സൂക്ഷിച്ചിട്ടുണ്ട്</string>
-    <string name="multiview_full">മൾട്ടിവ്യൂ നിറഞ്ഞു · <xliff:g id="count">%1$d</xliff:g> / <xliff:g id="total">%2$d</xliff:g></string>
     <string name="multiview_tile_sound_only">ശബ്ദം മാത്രം</string>
     <string name="multiview_tile_show_picture">ചിത്രം കാണിക്കുക</string>
     <string name="multiview_sound_only_note">ശബ്ദം മാത്രം — എന്നാലും ദാതാവിന്റെ ഒരു സ്ട്രീം ഉപയോഗിക്കുന്നു</string>

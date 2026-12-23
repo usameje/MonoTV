@@ -8,19 +8,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
-import tv.own.owntv.core.database.dao.LinkedSubtitle
 import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.features.details.shared.DetailsOverlay
 import tv.own.owntv.features.details.shared.DetailsPageState
+import tv.own.owntv.features.details.shared.EpisodeMenuRow
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.ToastKind
 import tv.own.owntv.ui.components.mono.MonoTrailerScreen
 import tv.own.owntv.features.details.shared.TmdbNamePanel
 import tv.own.owntv.features.details.shared.TmdbName
-import tv.own.owntv.features.details.shared.DeleteSubtitlesPanel
-import tv.own.owntv.features.settings.TheIntroDbCheckRequests
 import tv.own.owntv.features.series.WatchedMark
 import tv.own.owntv.features.series.watchedUpTo
 
@@ -74,7 +72,7 @@ internal fun SeriesOverlayHost(
             val cantPlay = stringResource(R.string.player_trailer_blocked_title)
             MonoTrailerScreen(videoKey = key, title = ui.title, onFailed = { toast.show(cantPlay, kind = ToastKind.ERROR); close() }, onExit = close)
         } ?: LaunchedEffect(Unit) { close() }
-        DetailsOverlay.EPISODE, DetailsOverlay.WATCHED_UP_TO, DetailsOverlay.DELETE_SUBS ->
+        DetailsOverlay.EPISODE, DetailsOverlay.WATCHED_UP_TO ->
             episodes.all.firstOrNull { it.id == strip.focused }?.let { EpisodeOverlays(it, series, vm, ui, episodes, page, toast, openPlayer) }
                 ?: LaunchedEffect(Unit) { close() }
         // Drawn on the page itself (DetailsLayers).
@@ -93,7 +91,7 @@ private fun SeriesTmdbNamePanel(series: SeriesEntity, vm: SeriesViewModel, toast
     )
 }
 
-/** The Hold-OK panel of one episode and the two panels its rows open; Back from those returns to their row. */
+/** The Hold-OK panel of one episode and the question "Watched up to here" asks; Back from it returns to its row. */
 @Composable
 private fun EpisodeOverlays(
     episode: EpisodeEntity,
@@ -105,9 +103,7 @@ private fun EpisodeOverlays(
     toast: InAppToastState,
     openPlayer: (EpisodeEntity) -> Unit,
 ) {
-    var subs by remember(episode.id) { mutableStateOf<List<LinkedSubtitle>>(emptyList()) }
-    LaunchedEffect(episode.id) { subs = runCatching { vm.downloadedSubtitles(episode) }.getOrDefault(emptyList()) }
-    var focusOn by remember(episode.id) { mutableStateOf(EpisodePanelRow.FIRST) }
+    var focusOn by remember(episode.id) { mutableStateOf<EpisodeMenuRow?>(null) }
     val close = { page.overlay = DetailsOverlay.NONE }
     val backToPanel = { page.overlay = DetailsOverlay.EPISODE }
     when (page.overlay) {
@@ -116,51 +112,41 @@ private fun EpisodeOverlays(
             onConfirm = { close(); vm.markEpisodesWatched(episodes.marksUpTo(episode)) },
             onDismiss = backToPanel,
         )
-        DetailsOverlay.DELETE_SUBS -> DeleteSubtitlesPanel(
-            subs,
-            onDelete = { deleted ->
-                vm.deleteSubtitle(deleted.cacheId)
-                subs = subs.filterNot { it.cacheId == deleted.cacheId }
-                if (subs.isEmpty()) close()
-            },
-            onBack = backToPanel,
-        )
         else -> EpisodePanel(
-            series, ui, episodes, episode, hasSubtitles = subs.isNotEmpty(), focusOn = focusOn,
-            actions = episodePanelActions(episode, series, vm, episodes, page, toast, openPlayer) { focusOn = it },
+            series, ui, episodes, episode, focusOn,
+            onRow = episodeRowClicks(episode, vm, episodes, page, toast, openPlayer) { focusOn = it },
+            onDismiss = close,
         )
     }
 }
 
 @Composable
-private fun episodePanelActions(
+private fun episodeRowClicks(
     episode: EpisodeEntity,
-    series: SeriesEntity,
     vm: SeriesViewModel,
     episodes: SeriesEpisodesUi,
     page: DetailsPageState,
     toast: InAppToastState,
     openPlayer: (EpisodeEntity) -> Unit,
-    onOpenedFrom: (EpisodePanelRow) -> Unit,
-): EpisodePanelActions {
+    onOpenedFrom: (EpisodeMenuRow) -> Unit,
+): (EpisodeMenuRow) -> Unit {
     val alreadyDownloaded = stringResource(R.string.content_already_downloaded)
-    val refetching = stringResource(R.string.content_refetching_tmdb)
     val close = { page.overlay = DetailsOverlay.NONE }
-    return EpisodePanelActions(
-        onPlayFromStart = { page.returnFocus = null; close(); vm.playEpisode(episode, 0L) { openPlayer(episode) } },
-        onToggleWatched = {
-            close()
-            if (episode.id in episodes.completed) vm.markEpisodeUnwatched(episode) else vm.markEpisodeWatched(episode)
-        },
-        onWatchedUpTo = { onOpenedFrom(EpisodePanelRow.WATCHED_UP_TO); page.overlay = DetailsOverlay.WATCHED_UP_TO },
-        onDownload = { close(); if (episodes.downloads[episode.id] != null) toast.show(alreadyDownloaded) else vm.downloadEpisode(episode) },
-        onDetails = { page.overlay = DetailsOverlay.EPISODE_DETAILS },
-        onExternal = { close(); vm.playEpisodeExternal(episode) },
-        onRefetch = { close(); toast.show(refetching); vm.refetchEpisodeMeta(series, episode) },
-        onCheckIntros = { close(); TheIntroDbCheckRequests.series(series, episode) },
-        onDeleteSubtitles = { onOpenedFrom(EpisodePanelRow.DELETE_SUBTITLES); page.overlay = DetailsOverlay.DELETE_SUBS },
-        onDismiss = close,
-    )
+    return { row ->
+        when (row) {
+            EpisodeMenuRow.FROM_START -> { page.returnFocus = null; close(); vm.playEpisode(episode, 0L) { openPlayer(episode) } }
+            EpisodeMenuRow.WATCHED -> {
+                close()
+                if (episode.id in episodes.completed) vm.markEpisodeUnwatched(episode) else vm.markEpisodeWatched(episode)
+            }
+            EpisodeMenuRow.WATCHED_UP_TO -> { onOpenedFrom(row); page.overlay = DetailsOverlay.WATCHED_UP_TO }
+            EpisodeMenuRow.DETAILS -> page.overlay = DetailsOverlay.EPISODE_DETAILS
+            EpisodeMenuRow.DOWNLOAD -> {
+                close()
+                if (episodes.downloads[episode.id] != null) toast.show(alreadyDownloaded) else vm.downloadEpisode(episode)
+            }
+        }
+    }
 }
 
 /** The rows "Mark watched up to here" writes for [episode], from the state on screen. */

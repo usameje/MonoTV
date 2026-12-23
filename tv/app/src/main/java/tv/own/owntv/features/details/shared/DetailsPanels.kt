@@ -18,7 +18,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.LayoutDirection
 import tv.own.owntv.R
-import tv.own.owntv.core.database.dao.LinkedSubtitle
 import tv.own.owntv.features.search.MonoSearchField
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoSidePanelHost
@@ -72,26 +71,6 @@ private fun PanelButtons(
     ) {
         PillButton(stringResource(R.string.common_cancel), onDismiss, cancelModifier.weight(1f), translucent = true)
         PillButton(confirmLabel, onConfirm, confirmModifier.weight(1f), translucent = true)
-    }
-}
-
-/** Deletes downloaded subtitles one by one; OK on a row deletes it, and the first one left takes focus. */
-@Composable
-internal fun DeleteSubtitlesPanel(subtitles: List<LinkedSubtitle>, onDelete: (LinkedSubtitle) -> Unit, onBack: () -> Unit) {
-    val first = remember { FocusRequester() }
-    MonoSidePanelHost(
-        title = stringResource(R.string.player_subtitles_delete_title), titleMaxLines = 2, onBack = onBack,
-        initialFocus = first, focusKey = subtitles.size,
-    ) {
-        subtitles.forEachIndexed { index, subtitle ->
-            MonoSidePanelItem(
-                text = subtitle.languageName ?: subtitle.language ?: stringResource(R.string.player_subtitles_subtitle),
-                subtitle = subtitle.releaseName,
-                icon = OwnTVIcon.TRASH,
-                onClick = { onDelete(subtitle) },
-                modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
-            )
-        }
     }
 }
 
