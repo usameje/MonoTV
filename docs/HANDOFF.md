@@ -1,11 +1,11 @@
 # MonoTV handoff
 
-Written 2026-12-23 for the next coding agent. Read `AGENTS.md` first; its rules win. Points marked **[check]** could not be confirmed when this was written.
+Written 2026-12-23 for the next coding agent. Read `AGENTS.md` first; its rules win. A point marked **[check]** is not confirmed yet; there is none at the moment.
 
 ## 1. Where the project stands
 
 - **v0.2.0** is published (2026-12-23): the first release with only the new TV interface. The owner tested its release build on the TV.
-- **v0.2.1** is published (2026-12-23, [PR 15](https://github.com/usameje/MonoTV/pull/15)): TMDB trending in the big pictures of Movies and Series, a daily refresh, and hub rows from TMDB's lists (Popular; In theatres or On air now; New on streaming; New on Netflix) with only the titles the playlists hold. **[check]** with Usame whether these rows were looked at on the TV; the PR said not yet.
+- **v0.2.1** is published (2026-12-23, [PR 15](https://github.com/usameje/MonoTV/pull/15)): TMDB trending in the big pictures of Movies and Series, a daily refresh, and hub rows from TMDB's lists (Popular; In theatres or On air now; New on streaming; New on Netflix) with only the titles the playlists hold. Asked to look at the new rows on the TV, Usame answered that everything is fine (2026-12-23).
 - Database version: 64. v0.2.1 did not change it.
 
 | Part of the TV app | State |
