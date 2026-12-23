@@ -145,12 +145,6 @@ interface EffectiveRatingDao {
         updates.forEach { setSeriesRating(it.itemId, it.ratingX10, it.source) }
     }
 
-    @Query("SELECT COUNT(*) FROM movies WHERE sourceId = :sourceId AND effective_rating_x10 >= :minimum")
-    suspend fun countMoviesAtOrAbove(sourceId: Long, minimum: Int): Int
-
-    @Query("SELECT COUNT(*) FROM series WHERE sourceId = :sourceId AND effective_rating_x10 >= :minimum")
-    suspend fun countSeriesAtOrAbove(sourceId: Long, minimum: Int): Int
-
     @Query(
         "SELECT m.* FROM movies m INNER JOIN favorites f ON f.itemId = m.id AND f.mediaType = 'MOVIE' " +
             "LEFT JOIN content_order o ON o.itemId = m.id AND o.profileId = :profileId " +

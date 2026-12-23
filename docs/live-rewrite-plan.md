@@ -419,7 +419,7 @@ This file is public, so it lists what will be covered, not which paths are weake
 | **Series:** play, resume, next episode, queue, external, download one or all | the show's category |
 | Opening a Details page, Related titles | the title's category |
 | Downloads, recordings | the source item's category, or unknown |
-| Files, Jellyfin | the category when the file is a known download or recording, otherwise not lockable |
+| Files | the category when the file is a known download or recording, otherwise not lockable |
 
 **Profile switch.** Each view model that remembers something of a profile clears it itself, through one shared helper (`onProfileSwitch`) that fires once per real change: Multiview choice and grid, preview and pane, zap list, previous channel, pending zap, catch-up target, opened films and series with their back stacks, Live selection, search text and focus memory. Anything still playing is stopped.
 

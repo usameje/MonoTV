@@ -17,7 +17,6 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import tv.own.owntv.core.database.OwnTVDatabase
-import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.download.DownloadManager
 import tv.own.owntv.core.download.DownloadNotifications
 import tv.own.owntv.core.download.DownloadProgress
@@ -25,27 +24,21 @@ import tv.own.owntv.core.download.DownloadServer
 import tv.own.owntv.core.download.DownloadServerProfile
 import tv.own.owntv.core.download.DownloadServerProfileStore
 import tv.own.owntv.core.i18n.LocaleStore
-import tv.own.owntv.core.jellyfin.JellyfinClient
-import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.network.StreamHeaders
 import tv.own.owntv.core.settings.SettingsRepository
-import tv.own.owntv.core.storage.MediaFolders
 import tv.own.owntv.core.storage.MediaRoot
 import tv.own.owntv.core.storage.StorageAccess
 
 /**
- * "Download" on a Jellyfin or WebDAV file in Files. A Jellyfin film or episode that is in the
- * catalogue is queued like one from Movies or Series — listed in Downloads, played offline with its
- * reports sent later. Anything else (a home video, a track, any WebDAV file) is copied whole into the
- * download folder's `Files` folder, where Files' This device tab shows it. The copy runs in the
- * background with a notification; its sign-in is looked up when it runs and never stored with it.
+ * "Download" on a WebDAV file in Files: it is copied whole into the download folder's `Files` folder,
+ * where Files' This device tab shows it. The copy runs in the background with a notification; its
+ * sign-in is looked up when it runs and never stored with it.
  */
 class FilesDownload(
     private val context: Context,
     private val db: OwnTVDatabase,
     private val manager: DownloadManager,
     private val settings: SettingsRepository,
-    private val jellyfin: JellyfinClient,
     private val webdav: DownloadServer,
     private val servers: DownloadServerProfileStore,
     http: OkHttpClient,
@@ -57,27 +50,6 @@ class FilesDownload(
 
     /** Whether the active profile may download at all; the apps hide the action when not. */
     suspend fun allowed(): Boolean = settings.downloadsAllowed(settings.activeProfileIdNow()).first()
-
-    suspend fun jellyfin(source: SourceEntity, file: LocalFile) {
-        val profile = settings.activeProfileIdNow()
-        if (!settings.downloadsAllowed(profile).first()) return
-        val id = RemoteFiles.jellyfinId(file) ?: return
-        val movie = db.movieDao().findByRemote(source.id, id)
-        if (movie != null) {
-            manager.enqueue(profile, MediaType.MOVIE, movie.id, movie.name, movie.posterUrl, movie.streamUrl, MediaFolders.MOVIES,
-                "${StorageAccess.sanitize(movie.name)}.${movie.containerExt ?: StorageAccess.extOf(movie.streamUrl)}")
-            return
-        }
-        val episode = db.seriesDao().findEpisodeBySourceRemote(source.id, id)
-        if (episode != null) {
-            val show = db.seriesDao().getSeriesById(episode.seriesId)
-            manager.enqueue(profile, MediaType.EPISODE, episode.id, episode.name.ifBlank { show?.name.orEmpty() }, show?.posterUrl,
-                episode.streamUrl, MediaFolders.seasonDir(StorageAccess.sanitize(show?.name ?: file.title), episode.seasonNumber),
-                "${StorageAccess.sanitize(episode.name.ifBlank { file.title })}.${episode.containerExt ?: StorageAccess.extOf(episode.streamUrl)}")
-            return
-        }
-        copy(KIND_JELLYFIN, source.id.toString(), file)
-    }
 
     suspend fun webdav(server: DownloadServerProfile, file: LocalFile) {
         if (!allowed()) return
@@ -127,11 +99,6 @@ class FilesDownload(
         progress: (Long, Long) -> Unit, relay: RemoteFileRelay?) {
         val request = Request.Builder()
         when (kind) {
-            KIND_JELLYFIN -> {
-                val source = server.toLongOrNull()?.let { db.sourceDao().getById(it) } ?: throw IOException("Jellyfin playlist is gone")
-                request.url(jellyfin.downloadUrl(source, location))
-                StreamHeaders.decode(jellyfin.playbackHeaders(source)).forEach { (key, value) -> request.header(key, value) }
-            }
             KIND_WEBDAV -> {
                 val profile = servers.byId(server) ?: throw IOException("WebDAV server is gone")
                 request.url(relay?.url ?: location)
@@ -187,7 +154,6 @@ class FilesDownload(
         const val LOCATION = "location"
         const val NAME = "name"
         const val AUDIO = "audio"
-        const val KIND_JELLYFIN = "jellyfin"
         const val KIND_WEBDAV = "webdav"
         private const val WORK_PREFIX = "files-copy:"
         private const val COPY_FOLDER = "Files"
@@ -214,6 +180,8 @@ class FileCopyWorker(
     private val activity: tv.own.owntv.core.download.DownloadActivityTracker,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
+        // A copy an older version queued from a server the app no longer connects to ends here, unseen.
+        if (inputData.getString(FilesDownload.KIND) != FilesDownload.KIND_WEBDAV) return Result.failure()
         val name = inputData.getString(FilesDownload.NAME) ?: return Result.failure()
         // Negative, so it never matches a catalogue download's row id.
         val id = -1L - (inputData.getString(FilesDownload.LOCATION).orEmpty().hashCode().toLong() and 0x7fffffff)

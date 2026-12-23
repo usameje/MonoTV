@@ -374,7 +374,6 @@
     <string name="files_add_folder">Legg til mappe</string>
     <string name="files_add_this_folder">Legg til denne mappen</string>
     <string name="files_folder_added">Lagt til</string>
-    <string name="files_add_jellyfin">Legg til Jellyfin-server</string>
     <string name="files_no_subfolders">Ingen mapper her.</string>
     <string name="files_select_all">Velg alle</string>
     <string name="files_select_none">Fjern markering</string>

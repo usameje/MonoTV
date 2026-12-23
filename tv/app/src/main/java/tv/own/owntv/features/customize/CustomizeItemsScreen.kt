@@ -27,6 +27,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
@@ -247,7 +248,12 @@ fun CustomizeItemsScreen(
                         key = items.itemKey { it.key },
                         contentType = items.itemContentType(),
                     ) { index ->
-                        val row = items[index] ?: return@items
+                        val row = items[index]
+                        if (row == null) {
+                            // Not loaded: a row's height, or the whole category would fit on the screen and load.
+                            Spacer(Modifier.height(56.dp))
+                            return@items
+                        }
                         val inMoveRange = rangeAnchorKey != null && rangeMode == SpanSelector.Mode.MOVE
                         val inRenameRange = rangeAnchorKey != null && rangeMode == SpanSelector.Mode.RENAME
                         val isInSpan = row.key in rangeSelectedKeys || renaming?.key == row.key

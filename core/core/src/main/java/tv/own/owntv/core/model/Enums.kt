@@ -3,7 +3,12 @@ package tv.own.owntv.core.model
 /** What kind of media an item is. Used to scope favorites/history/progress generically. */
 enum class MediaType { LIVE, MOVIE, SERIES, EPISODE }
 
-/** How a source delivers its content. */
+/**
+ * How a source delivers its content.
+ *
+ * [JELLYFIN] is retired ([isRetired]): the app no longer connects to such a server. The value stays only
+ * so a row stored by an older version still reads back; such a playlist can only be deleted.
+ */
 enum class SourceType { M3U, XTREAM, LOCAL_BACKUP, STALKER, JELLYFIN }
 
 /**

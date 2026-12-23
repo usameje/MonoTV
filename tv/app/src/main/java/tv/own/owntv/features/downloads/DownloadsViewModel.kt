@@ -56,7 +56,7 @@ class DownloadsViewModel(
     private val metadata: tv.own.owntv.core.metadata.MetadataRepository,
     tracker: tv.own.owntv.core.download.DownloadActivityTracker,
     private val playingFiles: PlayingFileCategory,
-    /** Where a download resumes and which Jellyfin server it reports to: core's rule, as on the phone. */
+    /** Where a download resumes: core's rule, as on the phone. */
     private val downloadPlayback: tv.own.owntv.core.download.DownloadPlayback,
     private val gate: PlaybackGate,
     private val fileCategories: FileCategories,
@@ -215,15 +215,13 @@ class DownloadsViewModel(
             // External player (global toggle): share the downloaded file with an external app via its
             // FileProvider URI. Otherwise play it in the built-in player.
             val pid = settings.activeProfileId.first()
-            val start = downloadPlayback.start(pid, download.mediaType, download.itemId)
-            // A Jellyfin download plays here, where its watched state can be reported back to the server.
-            if (start.jellyfinSourceId == null && settings.externalPlayerFor(download.mediaType).first()) {
+            val startPositionMs = downloadPlayback.startPosition(pid, download.mediaType, download.itemId, useResumeSetting = false)
+            if (settings.externalPlayerFor(download.mediaType).first()) {
                 externalPlayerLauncher.launch(path, download.title)
                 return@launch
             }
             playingFiles.started(path, (fileCategories.of(download) as? ItemCategory.Found)?.id)
-            player.play(path, title = download.title, isLive = false, startPositionMs = start.startPositionMs,
-                jellyfinSourceId = start.jellyfinSourceId, jellyfinOfflineUri = start.jellyfinUri)
+            player.play(path, title = download.title, isLive = false, startPositionMs = startPositionMs)
             setSubtitleContext(download, path)
         }
     }

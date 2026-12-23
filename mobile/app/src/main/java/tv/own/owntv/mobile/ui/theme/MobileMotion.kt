@@ -10,13 +10,8 @@ import tv.own.owntv.core.theme.AnimationLevel
 /**
  * How things move in this app.
  *
- * Two families, and the distinction is the whole point:
- *
- * - **Spatial** — anything that changes position or size. Springs, with a little bounce, because a
- *   pane that overshoots by a hair and settles reads as a physical object arriving. This is a touch
- *   device: the user's finger threw it, and it should behave as though it has mass.
- * - **Effects** — anything that changes colour, alpha or elevation. No bounce, ever. A colour that
- *   overshoots is a flicker, not an object.
+ * These are effects: anything that changes colour, alpha or elevation. No bounce, ever. A colour that
+ * overshoots is a flicker, not an object.
  *
  * With animations off every spec is [snap], so nothing is merely *fast*: it is absent. That is what
  * the setting promises, and it means a caller reaching for one of these never has to check it.
@@ -29,9 +24,6 @@ import tv.own.owntv.core.theme.AnimationLevel
 class MobileMotion(level: AnimationLevel) {
 
     private val off = level == AnimationLevel.OFF
-
-    /** A pane arriving, a sheet settling, an element travelling from one screen to the next. */
-    fun <T> spatial(): FiniteAnimationSpec<T> = if (off) snap() else spring(0.85f, 380f)
 
     /** Something small and quick, and never bouncy: a press, a chip, a colour. */
     fun <T> fast(): FiniteAnimationSpec<T> =

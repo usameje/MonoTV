@@ -693,6 +693,7 @@
     <string name="settings_sources_resync">Opnieuw synchroniseren</string>
     <string name="settings_sources_delete_title">“<xliff:g id="name">%1$s</xliff:g>” verwijderen?</string>
     <string name="settings_sources_delete_message">Hiermee worden de bron en alle bijbehorende zenders, films en series uit elk profiel verwijderd.</string>
+    <string name="settings_sources_type_retired">Wordt niet meer ondersteund. Je kunt deze alleen verwijderen.</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
@@ -1419,7 +1420,7 @@
     <string name="settings_line_measured_stats">Live-fps, bitrate en verloren frames</string>
     <string name="settings_line_logging">Een volledig spoor voor foutmeldingen</string>
     <string name="settings_help_profiles">Elke kijker heeft eigen favorieten, kijkgeschiedenis, hervatpunten en rijen op Start. Kindermodus toont alleen de categorieën die je toestaat; een pincode voorkomt dat anderen het profiel openen.</string>
-    <string name="settings_help_playlists">Voeg een afspeellijst toe via een link, een Xtream-login, een Stalker-portaal, een Jellyfin-server of een bestand, synchroniseer hem opnieuw of verwijder hem.</string>
+    <string name="settings_help_playlists">Voeg een afspeellijst toe via een link, een Xtream-login, een Stalker-portaal of een bestand, synchroniseer hem opnieuw of verwijder hem.</string>
     <string name="settings_help_epg_sources">Voeg een XMLTV-gidsbron toe via de link, vernieuw hem of verwijder hem. Bronnen vullen de tv-gids en de programmaregels in Live tv.</string>
     <string name="settings_help_guide_days">Hoeveel dagen aan programma’s de gids vooruit bewaart. Minder dagen maken het vernieuwen sneller en de database kleiner.</string>
     <string name="settings_help_catchup_timezone">Terugkijken speelt programma’s af uit het archief van je aanbieder. Automatisch gebruikt de tijdzone die je aanbieder doorgeeft, of de klok van de tv als hij er geen doorgeeft; kies een vaste UTC-verschuiving als terugkijken nog steeds op het verkeerde moment begint.</string>
@@ -1452,7 +1453,6 @@
     <string name="settings_help_mini">De kleine speler die een zender in een hoek laat doorlopen terwijl je bladert. Kies de grootte en de hoek.</string>
     <string name="settings_help_pip">Druk op Home of open een andere app terwijl een video schermvullend of in de minispeler speelt, en hij speelt verder in een klein venster boven de rest van de tv. Open MonoTV opnieuw om terug te gaan naar schermvullend; sluit het venster om het afspelen te stoppen. Multiview blijft in MonoTV.</string>
     <string name="settings_key_palette">Palet</string>
-    <string name="settings_live_preview_note">Wijzigingen verschijnen hier terwijl je beweegt, nog voor je de rij verlaat.</string>
     <string name="settings_synced_at">Gesynchroniseerd <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">In gebruik</string>
     <string name="settings_profile_kids">Kindermodus</string>
@@ -1505,7 +1505,7 @@
     </plurals>
     <string name="settings_line_add_from_phone">Vul het formulier in een browser op een ander apparaat in</string>
     <string name="settings_add_type_here">Hier invoeren</string>
-    <string name="settings_line_add_type_here">Xtream, M3U, Stalker of Jellyfin met de afstandsbediening</string>
+    <string name="settings_line_add_type_here">Xtream, M3U of Stalker met de afstandsbediening</string>
     <string name="settings_help_add_from_phone">Open het adres of scan de code in een browser op een apparaat op hetzelfde wifi-netwerk — telefoon, computer of een andere tv — vul daar je playlist in en stuur hem hierheen. Veel sneller dan een URL typen met de afstandsbediening.</string>
     <string name="settings_remote_waiting">Wachten op het andere apparaat</string>
     <string name="settings_remote_nothing_yet">Nog niets ontvangen</string>
@@ -1518,7 +1518,7 @@
     <string name="settings_help_edit_from_phone">Opent deze playlist in een browser op een telefoon, tablet of computer op hetzelfde wifi-netwerk. Wachtwoorden, MAC-adressen en adressen van M3U-playlists worden daar nooit getoond: laat ze leeg om ze te houden. Wat je verzendt vult dit scherm, en er verandert niets tot je op Opslaan drukt.</string>
     <string name="settings_key_stop_back">Stoppen en terug</string>
     <string name="settings_source_type">Type</string>
-    <string name="settings_line_source_type">Xtream, M3U, Stalker-portaal, Jellyfin, WebDAV of SMB</string>
+    <string name="settings_line_source_type">Xtream, M3U, Stalker-portaal, WebDAV of SMB</string>
     <string name="settings_choose_local_file">Lokaal bestand kiezen…</string>
     <string name="settings_line_local_file">.m3u of .m3u8 op deze tv</string>
     <string name="settings_form_optional">Optioneel</string>
@@ -1602,7 +1602,7 @@
     </plurals>
     <string name="settings_customize_hold_note_mobile">Houd een rij ingedrukt: Naam wijzigen · Verplaatsen · Verbergen · of begin een reeks om er veel tegelijk te wijzigen.</string>
     <string name="settings_line_quick_channel_numbers_mobile">Typ een nummer om te zappen</string>
-    <string name="settings_line_playlists_mobile">M3U / Xtream / Stalker / Jellyfin toevoegen, opnieuw synchroniseren of verwijderen</string>
+    <string name="settings_line_playlists_mobile">M3U / Xtream / Stalker toevoegen, opnieuw synchroniseren of verwijderen</string>
     <string name="settings_line_accent_mobile">Kleurt knoppen, markeringen en balken overal</string>
     <string name="settings_line_glass_bg_mobile">Matglazen balken en panelen, achtergrondafbeelding</string>
     <string name="settings_line_popup_size_mobile">Panelen en menu’s schalen zonder hun tekst te veranderen</string>

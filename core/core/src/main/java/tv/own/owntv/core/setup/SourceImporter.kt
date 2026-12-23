@@ -40,6 +40,7 @@ import tv.own.owntv.core.util.FriendlySyncFailure
 import tv.own.owntv.core.util.Pin
 import tv.own.owntv.core.util.classifySyncFailure
 import java.io.File
+import tv.own.owntv.core.model.isRetired
 
 /**
  * Adding content to a profile, from the first-run wizard or from the settings screen: create the
@@ -138,18 +139,6 @@ class SourceImporter(
      */
     fun useProfile(id: Long) {
         createdProfileId = id
-    }
-
-    suspend fun jellyfin(
-        connection: tv.own.owntv.core.jellyfin.JellyfinClient.Connection,
-        name: String,
-    ) {
-        val scope = SyncContentTypes(live = false)
-        runImport(PlaylistRefresh.OFF, scope, enabledScope = scope, requiresNetwork = false) { profileId ->
-            sourceRepository.addJellyfinSource(
-                profileId, uniqueName(name.trim().ifBlank { connection.server.name }), connection.server, connection.session,
-            )
-        }
     }
 
     suspend fun xtream(
@@ -524,10 +513,10 @@ class SourceImporter(
      */
     private suspend fun syncRestoredSources(): List<String> {
         val needPassword = mutableListOf<String>()
-        sourceDao.getAllOnce().forEach { source ->
+        sourceDao.getAllOnce().filterNot { it.type.isRetired }.forEach { source ->
             val counts = importFinalizer.contentCounts(source.id)
             if (counts.channels + counts.movies + counts.series > 0) return@forEach
-            val needsLogin = source.type in setOf(SourceType.XTREAM, SourceType.JELLYFIN) ||
+            val needsLogin = source.type == SourceType.XTREAM ||
                 (source.type == SourceType.STALKER && !source.username.isNullOrBlank())
             if (needsLogin && source.password.isNullOrBlank()) {
                 needPassword += source.name

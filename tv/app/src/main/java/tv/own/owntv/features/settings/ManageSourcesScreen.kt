@@ -41,6 +41,7 @@ import tv.own.owntv.ui.theme.mpx
 import androidx.compose.ui.focus.onFocusChanged
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.SourceType
+import tv.own.owntv.core.model.isRetired
 import tv.own.owntv.core.sync.SyncCounts
 import tv.own.owntv.core.sync.SyncProgressCounts
 import tv.own.owntv.core.sync.importProgressDisplay
@@ -68,9 +69,7 @@ import tv.own.owntv.ui.components.OwnTVSpinner
 @Composable
 fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnAdd: Boolean = false) {
     val vm: SettingsViewModel = koinViewModel()
-    val allSources by vm.sources.collectAsStateWithLifecycle()
-    // Online playlists first, then the home servers: the order the page shows its two groups in.
-    val sources = remember(allSources) { allSources.sortedBy { it.type == SourceType.JELLYFIN } }
+    val sources by vm.sources.collectAsStateWithLifecycle()
     val destination = org.koin.compose.koinInject<tv.own.owntv.core.download.DownloadDestination>()
     val webdav by destination.servers.collectAsStateWithLifecycle()
     val locale = androidx.compose.ui.text.intl.Locale.current.platformLocale
@@ -180,8 +179,6 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
             val src = editingSource!!
             AddSourceScreen(
                 initial = src,
-                onStartJellyfin = { name, connection -> vm.editJellyfin(src.id, name, connection); editingSource = null },
-                onRenameJellyfin = { name -> vm.editJellyfin(src.id, name); editingSource = null },
                 initialAutoRefresh = playlistAutoRefresh[src.id] ?: PlaylistRefresh.OFF,
                 initialIsDefault = src.id == defaultId,
                 onStartXtream = { n, server, u, p, ua, ref, epg, autoRefresh, live, movies, series, isDefault, preferHls, catchupPreferHls ->
@@ -233,7 +230,6 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
                         modifier = Modifier,
                     )
                     AddMode.MANUAL -> AddSourceScreen(
-                        onStartJellyfin = vm::addJellyfin,
                         onServerSaved = { showAdd = false; addMode = null; vm.stopRemoteListener() },
                         onStartXtream = { n, server, u, p, ua, ref, epg, autoRefresh, live, movies, series, isDefault, preferHls, catchupPreferHls ->
                             vm.addXtream(n.ifBlank { defaultIptvName }, server, u, p, ua, epg, autoRefresh, live, movies, series, isDefault, preferHls, catchupPreferHls, httpReferer = ref)
@@ -325,11 +321,8 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
                 },
             ) {
                 if (sources.isEmpty() && webdav.isEmpty()) StageSettingsNote(stringResource(R.string.settings_sources_empty), null)
-                val homeLabel = stringResource(R.string.settings_sources_home).uppercase(locale)
                 sources.forEachIndexed { index, source ->
-                    val home = source.type == SourceType.JELLYFIN
-                    if (index == 0 && !home) tv.own.owntv.ui.stage.StageGroupLabel(stringResource(R.string.settings_sources_online).uppercase(locale))
-                    if (home && sources.getOrNull(index - 1)?.type != SourceType.JELLYFIN) tv.own.owntv.ui.stage.StageGroupLabel(homeLabel)
+                    if (index == 0) tv.own.owntv.ui.stage.StageGroupLabel(stringResource(R.string.settings_sources_online).uppercase(locale))
                     val isDefault = source.id == defaultId
                     val counts by remember(source.id) { vm.contentCounts(source.id) }.collectAsStateWithLifecycle(null)
                     val syncState by remember(source.id) { vm.syncState(source.id) }.collectAsStateWithLifecycle(CatalogSyncState.Idle)
@@ -354,13 +347,12 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
                         onTest = { contextId = source.id; contextIndex = index; vm.testSource(source) },
                         onResync = { contextId = source.id; contextIndex = index; resyncChoice = source },
                         onCleanNames = { contextId = source.id; contextIndex = index; nameCleanup = source },
-                        onSignOut = { vm.signOutJellyfin(source.id) },
                         onCancelSync = { contextId = source.id; contextIndex = index; vm.cancelResync(source) },
                         onDelete = { contextId = source.id; contextIndex = index; confirmDelete = source },
                     )
                 }
                 // WebDAV servers: the same list as Downloads › Download servers, edited in the same form.
-                if (webdav.isNotEmpty() && sources.none { it.type == SourceType.JELLYFIN }) tv.own.owntv.ui.stage.StageGroupLabel(homeLabel)
+                if (webdav.isNotEmpty()) tv.own.owntv.ui.stage.StageGroupLabel(stringResource(R.string.settings_sources_home).uppercase(locale))
                 webdav.forEach { server ->
                     StageSettingRow(
                         icon = OwnTVIcon.NETWORK,
@@ -442,7 +434,6 @@ private fun SourceRow(
     onTest: () -> Unit,
     onResync: () -> Unit,
     onCleanNames: () -> Unit,
-    onSignOut: () -> Unit,
     onCancelSync: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -453,7 +444,7 @@ private fun SourceRow(
             SourceType.XTREAM -> R.string.settings_sources_type_xtream
             SourceType.M3U -> R.string.settings_sources_type_m3u
             SourceType.STALKER -> R.string.settings_sources_type_stalker
-            SourceType.JELLYFIN -> R.string.setup_jellyfin
+            SourceType.JELLYFIN -> R.string.settings_sources_type_retired
             SourceType.LOCAL_BACKUP -> R.string.settings_sources_backup
         },
         source.url,
@@ -475,19 +466,19 @@ private fun SourceRow(
         else -> null
     }
     val back = rowFocus ?: remember { FocusRequester() }
-    val actions = if (isDeleting) emptyList() else listOfNotNull(
+    val delete = StageAction(OwnTVIcon.TRASH, stringResource(R.string.settings_sources_delete), onDelete, danger = true)
+    val actions = if (isDeleting) emptyList() else if (source.type.isRetired) listOf(delete) else listOf(
         // Re-sync first, the action used most, as on the phone. A stray press only opens its choice dialog.
         StageAction(
             OwnTVIcon.REFRESH,
             stringResource(if (syncState.isActive) R.string.settings_sources_cancel else R.string.settings_sources_resync),
             if (syncState.isActive) onCancelSync else onResync,
         ),
-        StageAction(OwnTVIcon.PENCIL, stringResource(if (source.type == SourceType.JELLYFIN && source.password == null) R.string.jellyfin_sign_in else R.string.settings_sources_edit), onEdit),
+        StageAction(OwnTVIcon.PENCIL, stringResource(R.string.settings_sources_edit), onEdit),
         // "Info", not "Test": the expensive measurement lives behind Re-test inside the popup.
         StageAction(OwnTVIcon.INFO, stringResource(R.string.settings_sources_info), onTest),
-        if (source.type != SourceType.JELLYFIN) StageAction(OwnTVIcon.SPARKLE, stringResource(R.string.settings_sources_clean_names), onCleanNames) else null,
-        if (source.type == SourceType.JELLYFIN && source.password != null) StageAction(OwnTVIcon.CLOSE, stringResource(R.string.jellyfin_sign_out), onSignOut) else null,
-        StageAction(OwnTVIcon.TRASH, stringResource(R.string.settings_sources_delete), onDelete, danger = true),
+        StageAction(OwnTVIcon.SPARKLE, stringResource(R.string.settings_sources_clean_names), onCleanNames),
+        delete,
     )
     StageSettingRow(
         icon = OwnTVIcon.PLAYLIST,
@@ -539,7 +530,7 @@ private fun CatalogSyncState.Syncing.countsLabel(sourceType: SourceType, stored:
             moviesActive = false,
             seriesActive = false,
         )
-        SourceType.XTREAM, SourceType.JELLYFIN -> SyncProgressCounts(
+        SourceType.XTREAM -> SyncProgressCounts(
             live = live,
             movies = movies,
             series = series,
@@ -547,7 +538,7 @@ private fun CatalogSyncState.Syncing.countsLabel(sourceType: SourceType, stored:
             moviesActive = moviesActive || movies > 0,
             seriesActive = seriesActive || series > 0,
         )
-        SourceType.LOCAL_BACKUP -> SyncProgressCounts(
+        SourceType.LOCAL_BACKUP, SourceType.JELLYFIN -> SyncProgressCounts(
             live = 0,
             movies = 0,
             series = 0,

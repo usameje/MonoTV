@@ -63,8 +63,7 @@ class DownloadWorker(
          * [wifiOnly] is the user's "download over Wi-Fi only" choice, enforced by WorkManager itself
          * rather than by a check here: an UNMETERED constraint also *stops* a running transfer the
          * moment the phone falls off Wi-Fi, which a check at start could never do. The network need
-         * not reach the internet: a Jellyfin server at home is downloaded from without it, and
-         * [DownloadEngine] holds everything else back until the internet is there.
+         * not be known to reach the internet: [DownloadEngine] holds the queue back until it does.
          */
         fun kick(context: Context, wifiOnly: Boolean = false, replace: Boolean = false) {
             val request = OneTimeWorkRequestBuilder<DownloadWorker>()

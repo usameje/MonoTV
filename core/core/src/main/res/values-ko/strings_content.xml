@@ -357,7 +357,6 @@
     <string name="files_add_folder">폴더 추가</string>
     <string name="files_add_this_folder">이 폴더 추가</string>
     <string name="files_folder_added">추가됨</string>
-    <string name="files_add_jellyfin">Jellyfin 서버 추가</string>
     <string name="files_no_subfolders">여기에는 폴더가 없습니다.</string>
     <string name="files_select_all">모두 선택</string>
     <string name="files_select_none">선택 해제</string>

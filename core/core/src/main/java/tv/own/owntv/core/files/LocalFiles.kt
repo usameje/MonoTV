@@ -22,20 +22,12 @@ data class LocalFile(
     val kind: LocalFileKind,
     val sizeBytes: Long? = null,
     val modifiedAt: Long? = null,
-    /** A server's picture for it (Jellyfin); device and WebDAV files have none. */
-    val artworkUrl: String? = null,
-    /** The length a server reports (Jellyfin); a device file's own is read from the file. */
-    val durationMs: Long? = null,
-    /** Where a server says the user stopped (Jellyfin). */
-    val resumeMs: Long? = null,
 ) {
-    val title: String get() = if (isJellyfin) name else name.substringBeforeLast('.')
-    val extension: String get() = if (isJellyfin) "" else name.substringAfterLast('.', "").lowercase()
+    val title: String get() = name.substringBeforeLast('.')
+    val extension: String get() = name.substringAfterLast('.', "").lowercase()
 
     /** On a server, not on this device: no thumbnails, tags or deleting here. */
-    val remote: Boolean get() = isJellyfin || location.startsWith("remote-file:") || location.startsWith("http://") || location.startsWith("https://")
-
-    val isJellyfin: Boolean get() = tv.own.owntv.core.jellyfin.jellyfinItemId(location) != null
+    val remote: Boolean get() = location.startsWith("remote-file:") || location.startsWith("http://") || location.startsWith("https://")
 }
 
 class FileListing internal constructor(private val entries: List<LocalFile>) {

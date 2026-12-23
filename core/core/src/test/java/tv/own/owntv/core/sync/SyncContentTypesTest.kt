@@ -33,6 +33,13 @@ class SyncContentTypesTest {
     }
 
     @Test
+    fun `a retired playlist has nothing to sync`() {
+        val source = SourceEntity(name = "old", type = SourceType.JELLYFIN, url = "http://x")
+        val effective = SyncContentTypes().effectiveFor(source)
+        assertEquals(SyncContentTypes(live = false, movies = false, series = false), effective)
+    }
+
+    @Test
     fun `remainderAfter is enabled-relative`() {
         val enabled = SyncContentTypes(live = true, movies = true, series = false)
         val priority = SyncContentTypes(live = true, movies = false, series = false)

@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -55,6 +56,20 @@ data class CustomizeItemRow(
     val hidden: Boolean,
     val renamed: Boolean,
 )
+
+/** Bounded: without maxSize a category of 100k items kept every visited page for as long as the
+ *  screen lived. Placeholders stay on, so a dropped or not yet loaded row keeps its place in the list. */
+internal val CUSTOMIZE_ITEMS_PAGING = PagingConfig(pageSize = 60, maxSize = 300)
+
+/** [loaded] together with the rows of [kept] before and after it; [loaded] alone when they do not meet. */
+internal fun <T> joinRows(kept: List<T>, loaded: List<T>, key: (T) -> String): List<T> {
+    if (kept.isEmpty() || loaded.isEmpty()) return loaded
+    val first = kept.indexOfFirst { key(it) == key(loaded.first()) }
+    val last = kept.indexOfFirst { key(it) == key(loaded.last()) }
+    val before = if (first > 0) kept.subList(0, first) else emptyList()
+    val after = if (last >= 0) kept.subList(last + 1, kept.size) else emptyList()
+    return before + loaded + after
+}
 
 /**
  * Drives the category-items screen (reached from Customize by pressing OK on a category name).
@@ -140,7 +155,7 @@ class CustomizeItemsViewModel(
     }.flatMapLatest { (ci, ordered, cust) ->
         if (ci == null) flowOf(PagingData.empty())
         else {
-            Pager(PagingConfig(pageSize = 60)) { pagingSource(ci.categoryId, ci, ordered) }
+            Pager(CUSTOMIZE_ITEMS_PAGING) { pagingSource(ci.categoryId, ci, ordered) }
                 .flow
                 .map { pagingData ->
                     pagingData.map { entity ->
@@ -159,13 +174,6 @@ class CustomizeItemsViewModel(
         span.cancel()
     }
 
-    /** Currently loaded rows (the paged list) — the span machinery computes anchors/ends against
-     *  it. The anchor and end of any span are always rows the user pressed on, hence loaded. */
-    private val loadedRows: StateFlow<List<CustomizeItemRow>> = items
-        .asItemSnapshotListFlow()
-        .map { it.items }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-
     // --- Span selection (shared machinery, see SpanSelector.kt) ---
 
     private val span = SpanSelector(
@@ -173,6 +181,18 @@ class CustomizeItemsViewModel(
         getKey = { it.key },
         scope = viewModelScope,
     )
+
+    /** Currently loaded rows (the paged list) — the span machinery computes anchors/ends against
+     *  it. The pager drops pages far from the focused row, so while a span is open the rows already
+     *  passed are kept: its anchor must still be found at the other end of a long span. */
+    private val loadedRows: StateFlow<List<CustomizeItemRow>> = items
+        .asItemSnapshotListFlow()
+        .map { it.items }
+        .runningFold(emptyList<CustomizeItemRow>()) { kept, loaded ->
+            if (span.anchorKey.value == null) loaded else joinRows(kept, loaded) { it.key }
+        }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     val rangeAnchorKey: StateFlow<String?> = span.anchorKey
     val rangeMode: StateFlow<SpanSelector.Mode> = span.mode
     val rangeEndKey: StateFlow<String?> = span.endKey

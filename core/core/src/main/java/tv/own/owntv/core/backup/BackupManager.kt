@@ -18,6 +18,7 @@ import tv.own.owntv.core.database.entity.ProfileSourceCrossRef
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.database.transaction
 import tv.own.owntv.core.model.SourceType
+import tv.own.owntv.core.model.isRetired
 import tv.own.owntv.core.stalker.StalkerClient
 import tv.own.owntv.core.settings.SettingsRepository
 
@@ -51,7 +52,6 @@ class BackupManager(
     /** Writes a restored profile picture into `filesDir/avatars`; the one thing that puts files there. */
     private val avatarStore: tv.own.owntv.core.profile.ProfileAvatarStore,
     private val downloadServerProfile: tv.own.owntv.core.download.DownloadServerProfileStore? = null,
-    private val jellyfinProgress: tv.own.owntv.core.jellyfin.JellyfinProgress? = null,
 ) {
     /** What a backup can contain; the user multi-selects these for export and restore. Profiles are
      *  NOT a section: every backup is inherently profile-based — the export flow's first step picks
@@ -175,8 +175,6 @@ class BackupManager(
                         if (e.optLong("p", -1) in pids) filtered.put(e)
                     }
                     put("userData", filtered)
-                    jellyfinProgress?.exportBackup(linkedSourceIds, Section.RESUME in sections, Section.HISTORY in sections)
-                        ?.takeIf { it.length() > 0 }?.let { put("jellyfinActivity", it) }
                     // The deletions that go with them (v21). A file carrying only the surviving rows
                     // is indistinguishable from one written before the user removed anything, so a
                     // merge — which is what both restore and local sync are — silently reinstates
@@ -735,11 +733,16 @@ class BackupManager(
 
             var newSources = 0
             val sourceIdByFileId = HashMap<Long, Long>()
+            val skippedSourceIds = HashSet<Long>()
             if (Section.SOURCES in sections) {
                 val candidates = sourceDao.getAllOnce().toMutableList()
                 val fileSources = root.optJSONArray("sources") ?: JSONArray()
                 for (i in 0 until fileSources.length()) {
-                    val incoming = sourceFrom(fileSources.getJSONObject(i), noSecrets) ?: continue
+                    val incoming = sourceFrom(fileSources.getJSONObject(i), noSecrets)
+                    if (incoming == null) {
+                        skippedSourceIds += fileSources.getJSONObject(i).optLong("id")
+                        continue
+                    }
                     val existing = matchSourceForRestore(candidates, incoming)
                     if (existing == null) {
                         newSources++
@@ -754,7 +757,11 @@ class BackupManager(
                 val candidates = sourceDao.getAllOnce().toMutableList()
                 val fileSources = root.optJSONArray("sources") ?: JSONArray()
                 for (i in 0 until fileSources.length()) {
-                    val incoming = sourceFrom(fileSources.getJSONObject(i), noSecrets) ?: continue
+                    val incoming = sourceFrom(fileSources.getJSONObject(i), noSecrets)
+                    if (incoming == null) {
+                        skippedSourceIds += fileSources.getJSONObject(i).optLong("id")
+                        continue
+                    }
                     matchSourceForRestore(candidates, incoming)?.let {
                         candidates.remove(it)
                         sourceIdByFileId[incoming.id] = it.id
@@ -774,6 +781,7 @@ class BackupManager(
                         if (kind !in kinds) continue
                         if (isOldListOrder(e, fileVersion)) continue
                         val pid = profileIdByFileId[e.optLong("p", -1)] ?: continue
+                        if (e.optLong("src", -1) in skippedSourceIds) continue
                         sourceIdByFileId[e.optLong("src", -1)]?.let { e.put("src", it) }
                         if (!userData.wouldAdd(pid, kind, e)) continue
                         counts[kind] = (counts[kind] ?: 0) + 1
@@ -784,6 +792,7 @@ class BackupManager(
                         val e = arr.getJSONObject(i)
                         if (e.optString("kind") !in kinds) continue
                         val pid = profileIdByFileId[e.optLong("p", -1)] ?: continue
+                        if (e.optLong("src", -1) in skippedSourceIds) continue
                         sourceIdByFileId[e.optLong("src", -1)]?.let { e.put("src", it) }
                         if (userData.wouldRemove(pid, e)) deletions++
                     }
@@ -918,6 +927,8 @@ class BackupManager(
             // Sources whose "type" this build can't parse: skipped rather than coerced, and
             // reported back so the restore message can say what was left out.
             var skippedSources = 0
+            // Their file ids. What belongs to them must not land on a playlist here with the same number.
+            val skippedSourceIds = HashSet<Long>()
             // Locale is deliberately deferred until every other restore operation and the marker
             // clear have completed. Publishing it earlier can recreate the Activity while the
             // database/DataStore merge is still in flight.
@@ -1041,6 +1052,7 @@ class BackupManager(
                     val incoming = sourceFrom(srcJson, unseal)
                     if (incoming == null) {
                         skippedSources++
+                        skippedSourceIds += srcJson.optLong("id")
                         continue
                     }
                     val existing = matchSourceForRestore(unclaimedSources, incoming)
@@ -1124,6 +1136,9 @@ class BackupManager(
                 }
             }
 
+            // For the keys that carry a playlist id: a skipped playlist's id becomes one no playlist has.
+            val contentIdMap = sourceIdMap + skippedSourceIds.associateWith { -it }
+
             if (applySources) {
                 // EPG sources merge by URL; the returned map remaps the auto-refresh keys below.
                 epgIdMap = epgSources.mergeJson(root.optString("epgSources").takeIf { it.isNotBlank() })
@@ -1151,7 +1166,7 @@ class BackupManager(
                 // Auto-refresh maps + default source, remapped to device ids; entries whose ids didn't
                 // survive the merge are dropped; the device's other choices are kept (merge).
                 val sourceIds = sourceDao.getAllOnce().map { it.id }.toSet()
-                root.optJSONObject("playlistAutoRefresh")?.let { settings.importPlaylistAutoRefresh(remapKeys(it, sourceIdMap), sourceIds) }
+                root.optJSONObject("playlistAutoRefresh")?.let { settings.importPlaylistAutoRefresh(remapKeys(it, contentIdMap), sourceIds) }
                 root.optJSONObject("epgAutoRefresh")?.let { settings.importEpgAutoRefresh(remapKeys(it, epgIdMap), epgSources.getAll().map { s -> s.id }.toSet()) }
                 root.optJSONObject("epgUseLogos")?.let { settings.importEpgUseLogos(remapKeys(it, epgIdMap), epgSources.getAll().map { s -> s.id }.toSet()) }
                 if (root.has("defaultSourceId")) {
@@ -1178,7 +1193,7 @@ class BackupManager(
                         // Unmapped = that person is not on this device. Falling back to the file's number
                         // handed their customizations (parental state included) to whoever has it here.
                         val pid = profileIdMap[filePid] ?: return@forEach
-                        cust["cust_${pid}_${body.substringAfter('_')}"] = remapCustomizationValue(o.getString(k), sourceIdMap)
+                        cust["cust_${pid}_${body.substringAfter('_')}"] = remapCustomizationValue(o.getString(k), contentIdMap)
                     }
                     customize.mergeAll(cust)
                     count += cust.size
@@ -1190,7 +1205,7 @@ class BackupManager(
                 // Keys embed the source id ("movie:<sourceId>:…") — remap before merging.
                 root.optString("tmdbOverrides").takeIf { it.isNotBlank() }?.let { raw ->
                     runCatching {
-                        val touched = tmdbOverrides.importJson(remapTmdbOverrideKeys(raw, sourceIdMap))
+                        val touched = tmdbOverrides.importJson(remapTmdbOverrideKeys(raw, contentIdMap))
                         // One transaction for the cache invalidation: these two deletes per key are
                         // a pair — a half-done pass would leave a stale details row keyed to a match
                         // that's already gone, which reads back as the old title's artwork.
@@ -1230,12 +1245,13 @@ class BackupManager(
                         if (p in holdBack) continue
                         e.put("p", p)
                         val src = e.optLong("src", -1)
+                        if (src in skippedSourceIds) continue
                         sourceIdMap[src]?.let { e.put("src", it) }
                         // Manual-order context keys for provider folders use the same
                         // "<sourceId>:<stable-category-id>" namespace as customization keys.
                         // Custom-category ids ("custom:<uuid>") naturally pass through.
                         if (e.has("ctx")) {
-                            e.put("ctx", remapContentContextKey(e.optString("ctx"), sourceIdMap))
+                            e.put("ctx", remapContentContextKey(e.optString("ctx"), contentIdMap))
                         }
                         filtered.put(e)
                     }
@@ -1261,11 +1277,6 @@ class BackupManager(
 
             if (intoProfile != null && Section.SETTINGS !in sections && fileVersion >= 17) {
                 importProfileSettings(root, profileIdMap, sourceIdMap, profileDao.getAllOnce().map { it.id }.toSet())
-            }
-            root.optJSONObject("jellyfinActivity")?.let { activity ->
-                val permittedSources = profileIdMap.values.flatMap { sourceDao.sourceIdsForProfile(it) }.toSet()
-                jellyfinProgress?.restoreBackup(activity, sourceIdMap, permittedSources,
-                    Section.RESUME in sections, Section.HISTORY in sections)
             }
             if (applySources && intoProfile == null && key != null && root.has("download_root")) {
                 if (Section.SETTINGS !in sections || !root.has("settings")) {
@@ -1338,7 +1349,7 @@ class BackupManager(
                 // Also device knowledge: a channel pinned to mpv because this box's decoder mangles it
                 // says nothing about a phone's. Held back with the other hardware settings.
                 root.optJSONObject("compatMode")?.takeIf { !keepDeviceSettings }?.let { c ->
-                    fun keys(name: String) = jsonStrings(c.optJSONArray(name)).mapNotNull { remapEnginePinKey(it, sourceIdMap) }
+                    fun keys(name: String) = jsonStrings(c.optJSONArray(name)).mapNotNull { remapEnginePinKey(it, contentIdMap) }
                     runCatching { forceMpvStore.importUrls(keys("liveMpvUrls"), keys("liveExoUrls")) }
                     runCatching { vodEngineStore.importUrls(keys("vodMpvUrls"), keys("vodExoUrls")) }
                 }
@@ -1357,7 +1368,7 @@ class BackupManager(
                         // Same [enginePinKey] shape as compatMode above — remap the source id, or the
                         // restored zoom/volume lands on the wrong item (or on nothing at all).
                         val key = e.optString("k").takeIf { it.isNotBlank() }
-                            ?.let { remapEnginePinKey(it, sourceIdMap) } ?: continue
+                            ?.let { remapEnginePinKey(it, contentIdMap) } ?: continue
                         val zoom = e.optString("z").takeIf { it.isNotBlank() }
                         val volume = if (e.has("v")) e.optInt("v").coerceIn(0, 150) else null
                         val audioLang = e.optString("al").takeIf { it.isNotBlank() }
@@ -1386,7 +1397,7 @@ class BackupManager(
                     for (i in 0 until arr.length()) {
                         val e = arr.optJSONObject(i) ?: continue
                         val key = e.optString("k").takeIf { it.isNotBlank() }
-                            ?.let { remapEnginePinKey(it, sourceIdMap) } ?: continue
+                            ?.let { remapEnginePinKey(it, contentIdMap) } ?: continue
                         val sourceId = tv.own.owntv.core.player.sourceIdOfPinKey(key)
                         val type = e.optString("t").takeIf { it.isNotBlank() } ?: tv.own.owntv.core.player.mediaTypeOfPinKey(key) ?: "LIVE"
                         runCatching {
@@ -1415,7 +1426,7 @@ class BackupManager(
                 // Subtitle files + the selection / timing / link rows that point at them.
                 root.optJSONObject("subtitles")?.let { block ->
                     count += runCatching {
-                        importSubtitles(block, payload.subtitles, profileIdMap, sourceIdMap)
+                        importSubtitles(block, payload.subtitles, profileIdMap, contentIdMap)
                     }.getOrDefault(0)
                 }
             }
@@ -1833,11 +1844,11 @@ class BackupManager(
 
         /**
          * The `sources[].type` rule, kept pure so it's testable: a name this build's [SourceType]
-         * knows, or null. Never a fallback — see [sourceFrom] for why coercing to M3U was worse
+         * knows and still supports, or null. Never a fallback — see [sourceFrom] for why coercing to M3U was worse
          * than skipping.
          */
         internal fun parseSourceType(raw: String?): SourceType? =
-            raw?.takeIf { it.isNotBlank() }?.let { name -> SourceType.entries.firstOrNull { it.name == name } }
+            raw?.takeIf { it.isNotBlank() }?.let { name -> SourceType.entries.firstOrNull { it.name == name && !it.isRetired } }
 
         /** What export writes since v4.2 — a [BackupContainer], not a bare JSON file. */
         const val BACKUP_FILENAME = "owntv-backup.own"

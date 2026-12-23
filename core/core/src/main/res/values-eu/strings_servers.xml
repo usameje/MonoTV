@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="download_server_offline_prompt">Deskarga-zerbitzaria lineaz kanpo dago. Deskargatzen jarraitu gailu honetan?</string>
+    <string name="download_server_continue_locally">Jarraitu lokalean</string>
+    <string name="download_server_stop">Gelditu</string>
+    <string name="download_to_title">Deskargatu hona</string>
+    <string name="download_to_device">Gailu hau</string>
+    <string name="download_to_device_summary">Zure deskargen karpeta</string>
+    <string name="download_servers">Deskarga-zerbitzariak</string>
+    <string name="download_server_add">Gehitu zerbitzaria</string>
+    <string name="download_server_name">Izena (aukerakoa)</string>
+    <string name="download_server_plain_http">Helbide hau http:// da hasieran; beraz, pasahitza zifratu gabe doa. Erabili https:// zerbitzariak onartzen badu.</string>
+    <string name="download_server_bad_address">Idatzi helbide osoa, adibidez https://server/dav.</string>
+    <string name="download_server_auth_failed">Zerbitzariak ez du onartu erabiltzaile-izen edo pasahitz hau.</string>
+    <string name="download_server_no_permission">Kontu honek ezin du idatzi zerbitzariko karpeta horretan.</string>
+    <string name="download_server_full">Zerbitzariak ez du leku librerik.</string>
+    <string name="download_server_no_folder">Karpeta hori ez dago erabilgarri zerbitzarian.</string>
+    <string name="download_server_none">Oraindik ez dago deskarga-zerbitzaririk.</string>
+    <string name="download_server_remove_confirm"><xliff:g id="server">%1$s</xliff:g> kendu? Hara doazen deskargak geldituko dira.</string>
+    <string name="download_server_top_folder">Goiko karpeta</string>
+    <string name="setup_webdav">WebDAV</string>
+    <string name="settings_sources_online">Lineako erreprodukzio-zerrendak</string>
+    <string name="settings_sources_home">Etxeko zerbitzariak</string>
+    <string name="settings_sources_webdav_use">Deskargak eta Fitxategiak</string>
+    <string name="server_read_only">Irakurtzeko soilik</string>
+    <string name="server_protection_failed">SMB babesa ez dago erabilgarri</string>
+    <string name="recording_staging">Grabazioek lekua hartzen dute gailuan kargatu aurretik.</string>
+    <string name="server_protocols">WebDAV · SMB · SMB3 🔒</string>
+    <string name="server_protocol_examples">https://server/dav · smb://host/share · smb3://host/share</string>
+    <string name="setup_smb">SMB</string>
+    <string name="setup_smb_help">Helbidea: smb://host/share, nahi izanez gero karpeta bat atzetik. smb:// konexioa sinatzen du; smb3:// zifratu ere egiten du. Domeinu-kontu baterako, idatzi DOMAIN\\user.</string>
+    <string name="server_read_only_help">Irakurtzeko soilik diren zerbitzariak arakatzeko eta erreproduzitzeko dira. Desaktibatu deskargak eta grabazioak jaso behar dituen zerbitzari baterako.</string>
+</resources>

@@ -12,8 +12,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -32,20 +30,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import tv.own.owntv.core.R
-import tv.own.owntv.core.database.dao.SourceDao
-import tv.own.owntv.core.database.entity.SourceEntity
-import tv.own.owntv.core.files.AudioLyrics
 import tv.own.owntv.core.files.LocalFile
 import tv.own.owntv.core.files.LocalFileProgress
 import tv.own.owntv.core.files.LocalFileProgressStore
 import tv.own.owntv.core.home.mono.LivePicture
-import tv.own.owntv.core.jellyfin.JellyfinClient
-import tv.own.owntv.core.jellyfin.JellyfinMusicItem
-import tv.own.owntv.core.jellyfin.JellyfinPlayback
-import tv.own.owntv.core.jellyfin.JellyfinProgress
-import tv.own.owntv.core.jellyfin.JellyfinProgressEvent
-import tv.own.owntv.core.jellyfin.JellyfinProgressKind
-import tv.own.owntv.core.skip.RawSkipSegment
 import tv.own.owntv.core.i18n.LocaleStore
 import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.network.StreamHeaders
@@ -127,7 +115,6 @@ data class MediaMeta(
     /** A server file's [audioLyricsFile] or [audioCoverFile] copied to this device, as a path; null for a device file. */
     val fetchSidecar: (suspend (String) -> String?)? = null,
     val localSubtitles: List<OwnTVPlayer.ExternalSub> = emptyList(),
-    val jellyfinTrack: JellyfinMusicItem? = null,
     /** An episode's wide pictures for the next-episode card, best first (its still, then the show's backdrop). */
     val pictureUrls: List<String> = emptyList(),
 ) {
@@ -155,7 +142,6 @@ data class PlaylistItem(
     val manifestType: String? = null,
     /** Copies external subtitle documents just before the queued local file is loaded. */
     val resolveLocalSubtitles: (suspend () -> List<OwnTVPlayer.ExternalSub>)? = null,
-    val jellyfinSourceId: Long? = null,
 )
 
 /** Whether prev/next are available in the current queue. */
@@ -217,12 +203,9 @@ class OwnTVPlayer(
     private val localeStore: LocaleStore,
     private val playbackPrefs: tv.own.owntv.core.player.PlaybackPrefsStore,
     private val originalLanguage: tv.own.owntv.core.metadata.OriginalLanguageLookup,
-    // Both apps pass all four (EngineBindings). They are optional only because the engine tests run
-    // on Robolectric with no database, which the progress stores and the source lookup need.
+    // Both apps pass it (EngineBindings). It is optional only because the engine tests run on
+    // Robolectric with no database, which the progress store needs.
     private val localProgress: LocalFileProgressStore? = null,
-    private val jellyfin: JellyfinClient? = null,
-    private val jellyfinSources: SourceDao? = null,
-    private val jellyfinProgress: JellyfinProgress? = null,
 ) : MPVLib.EventObserver, SleepTimer.ItemEnd {
     private val toastRenderer = PlayerToastRenderer(context, localeStore)
 
@@ -1991,11 +1974,8 @@ class OwnTVPlayer(
     /** A video surface is attached right now; the host stops nudging its layout once this is true. */
     val hasAttachedSurface: Boolean get() = surfaceAttached
 
-    /** True while ExoPlayer (not mpv) owns playback for an image-subtitle VOD. */
-    val isExoActive: Boolean get() = exoActive
-
     private val _exoActiveState = MutableStateFlow(false)
-    /** Reactive form of [isExoActive]. The UI mounts the SubtitleView overlay ONLY while this is true,
+    /** True while ExoPlayer (not mpv) owns playback for an image-subtitle VOD. The UI mounts the SubtitleView overlay ONLY while this is true,
      *  so during normal mpv playback nothing is composited over the video SurfaceView — otherwise the
      *  SurfaceView loses its hardware-overlay / direct scan-out path and 4K stutters to a slideshow. */
     val exoActiveState: StateFlow<Boolean> = _exoActiveState.asStateFlow()
@@ -2564,14 +2544,14 @@ class OwnTVPlayer(
         if (isLiveContent || exoActive || item.triedExoVodFallback) return false
         if (!itemEngine.allowsHandover) {
             android.util.Log.w(TAG, "VOD failed on mpv but the engine setting is mpv-only — no fallback")
-            return transcodeInsteadOfExo(mpvError)
+            return false
         }
         val url = currentUrl ?: return false
         val localAudio = currentMetaSnapshot().isAudioItem
         if (attachedSurface == null && !localAudio) return false
         if (!audioCodecSafeForExo()) {
             android.util.Log.w(TAG, "VOD failed on mpv but audio codec unsafe for ExoPlayer — no fallback")
-            return transcodeInsteadOfExo(mpvError)
+            return false
         }
         item.triedExoVodFallback = true
         item.exoVodFallback = true
@@ -2786,7 +2766,6 @@ class OwnTVPlayer(
 
     /** The engine fallback ALSO failed: stop ExoPlayer and surface one combined error. */
     private fun failBothEngines(exoError: PlaybackFailure) {
-        if (tryJellyfinTranscode { failBothEngines(exoError) }) return
         android.util.Log.w(TAG, "VOD failed on BOTH engines — mpv: '$mpvFailureBeforeFallback' / exo: '$exoError'")
         deactivateExo()
         _isPlaying.value = false
@@ -2817,7 +2796,6 @@ class OwnTVPlayer(
      */
     private fun advanceAfterNaturalEnd() {
         if (resolvingQueueGeneration == queueLoadGeneration) return
-        finishJellyfinPlayback(completed = true)
         val localFile = currentMetaSnapshot().localFile != null
         if (localFile) {
             _isPlaying.value = false
@@ -3191,18 +3169,7 @@ class OwnTVPlayer(
         trackKey: String? = null,
         /** A catch-up programme's length from the guide; see [MediaMeta.programmeLengthMs]. */
         programmeLengthMs: Long? = null,
-        jellyfinSourceId: Long? = null,
-        jellyfinOfflineUri: String? = null,
     ) {
-        finishJellyfinPlayback()
-        jellyfinAlternate = null
-        if (!isLive && jellyfinSourceId != null && jellyfinOfflineUri == null) {
-            val meta = MediaMeta(title, subtitle, year, logoUrl, contentKey, seasonNumber, episodeNumber,
-                trackKey = trackKey, programmeLengthMs = programmeLengthMs)
-            playEpisodes(listOf(PlaylistItem(url, meta, jellyfinSourceId = jellyfinSourceId)), 0, startPositionMs,
-                userAgent, startPaused = startPaused)
-            return
-        }
         this.vodEngineOverride = vodEngineOverride
         // The provider belongs to the load. A VOD load with none clears whatever the previous
         // item left behind; live keeps the field as-is when none is passed, because LiveViewModel
@@ -3235,15 +3202,6 @@ class OwnTVPlayer(
             isArchive = isArchive,
             startPaused = startPaused,
         )
-        if (!isLive && jellyfinSourceId != null && jellyfinOfflineUri != null) {
-            val generation = loadGeneration
-            scope.launch {
-                val source = jellyfinSources?.getById(jellyfinSourceId) ?: return@launch
-                val profile = settings.activeProfileIdNow()
-                if (loadGeneration == generation) trackJellyfinPlayback(source, jellyfinOfflineUri, null,
-                    transcode = false, profileId = profile)
-            }
-        }
     }
 
     /** Play a queue (a season's episodes) starting at [startIndex] — enables prev/next.
@@ -3301,202 +3259,15 @@ class OwnTVPlayer(
     }
 
     private var queueLoadGeneration = 0
-    /** The queue load whose URL is still being fetched (a Jellyfin PlaybackInfo, a Stalker link), or -1.
+    /** The queue load whose URL is still being fetched (a Stalker link), or -1.
      *  The previous track keeps playing meanwhile, and its end must not advance the queue a second time. */
     private var resolvingQueueGeneration = -1
-    private var jellyfinAlternate: (suspend () -> JellyfinPlayback)? = null
-    private var jellyfinPlayback: JellyfinPlaybackState? = null
-    private var jellyfinReportJob: Job? = null
-    /** Subtitle files fetched for the Jellyfin item now loaded; removed when another item or a stop replaces it. */
-    private val jellyfinSubtitleFiles = mutableListOf<String>()
-
-    private fun deleteJellyfinSubtitles() {
-        if (jellyfinSubtitleFiles.isEmpty()) return
-        val files = jellyfinSubtitleFiles.toList()
-        jellyfinSubtitleFiles.clear()
-        scope.launch(Dispatchers.IO) { files.forEach { java.io.File(it).delete() } }
-    }
-
-    /** The item now loaded came from a Jellyfin playlist (its playback session is open). */
-    val playingJellyfinItem: Boolean get() = jellyfinPlayback != null
-
-    suspend fun jellyfinSegments(): List<RawSkipSegment> {
-        val playback = jellyfinPlayback ?: return emptyList()
-        return jellyfin?.segments(playback.source, playback.uri).orEmpty()
-    }
-
-    internal suspend fun jellyfinLyrics(track: JellyfinMusicItem): AudioLyrics? {
-        val playback = jellyfinPlayback?.takeIf { it.uri == track.uri } ?: return null
-        return jellyfin?.lyrics(playback.source, track.uri)
-    }
-
-    internal suspend fun jellyfinAlbumArt(url: String): android.graphics.Bitmap? = jellyfin?.albumArt(url)
-
-    private class JellyfinPlaybackState(
-        val source: SourceEntity,
-        val uri: String,
-        val media: JellyfinPlayback?,
-        val transcode: Boolean,
-        val profileId: Long?,
-        var started: Boolean = false,
-    )
-
-    private fun trackJellyfinPlayback(
-        source: SourceEntity,
-        uri: String,
-        media: JellyfinPlayback?,
-        transcode: Boolean,
-        profileId: Long? = null,
-    ) {
-        val playback = JellyfinPlaybackState(source, uri, media, transcode, profileId)
-        jellyfinPlayback = playback
-        jellyfinReportJob = scope.launch {
-            _isPlaying.first { it }
-            if (jellyfinPlayback !== playback) return@launch
-            playback.started = true
-            if (media != null) reportJellyfin(playback, JellyfinProgressKind.START)
-            while (true) {
-                delay(10_000)
-                reportJellyfin(playback, JellyfinProgressKind.PROGRESS)
-            }
-        }
-    }
-
-    private fun reportJellyfin(
-        playback: JellyfinPlaybackState,
-        kind: JellyfinProgressKind,
-        completed: Boolean = false,
-    ) {
-        jellyfinProgress?.enqueue(playback.source, playback.uri, JellyfinProgressEvent(
-            kind = kind,
-            positionMs = if (completed) maxOf(_position.value, _duration.value) else _position.value.coerceAtLeast(0L),
-            playSessionId = playback.media?.playSessionId,
-            mediaSourceId = playback.media?.mediaSourceId,
-            transcode = playback.transcode,
-            paused = !_isPlaying.value,
-            watched = completed,
-            offline = playback.media == null,
-            audio = currentMetaSnapshot().kind == MediaKind.AUDIO,
-            profileId = playback.profileId,
-        ))
-    }
-
-    private fun finishJellyfinPlayback(completed: Boolean = false) {
-        jellyfinReportJob?.cancel()
-        jellyfinReportJob = null
-        val playback = jellyfinPlayback
-        jellyfinPlayback = null
-        if (playback?.started == true) reportJellyfin(playback, JellyfinProgressKind.STOP, completed)
-    }
-
-    /** A Jellyfin item mpv cannot play and ExoPlayer may not take (mpv-only setting, or audio
-     *  ExoPlayer would mangle) still has the server's transcode as its last rung. */
-    private fun transcodeInsteadOfExo(mpvError: PlaybackFailure): Boolean {
-        if (jellyfinAlternate == null) return false
-        loadGeneration++
-        errorCheckJob?.cancel(); videoCheckJob?.cancel()
-        load.expectingPlayback = false
-        return tryJellyfinTranscode {
-            _isPlaying.value = false
-            _buffering.value = false
-            _error.value = mpvError
-        }
-    }
-
-    private fun tryJellyfinTranscode(onFail: () -> Unit): Boolean {
-        val requestTranscode = jellyfinAlternate ?: return false
-        jellyfinAlternate = null
-        val gen = loadGeneration
-        val queueGen = queueLoadGeneration
-        val start = engineSwitchResumePos()
-        val paused = load.pendingStartPaused
-        deactivateExo()
-        _buffering.value = true
-        scope.launch {
-            val media = try { requestTranscode() } catch (_: java.io.IOException) { null }
-            if (gen != loadGeneration || queueGen != queueLoadGeneration) return@launch
-            val transcode = media?.transcodeUrl
-            if (media == null || transcode == null) {
-                onFail()
-                return@launch
-            }
-            val playback = jellyfinPlayback
-            if (playback != null) {
-                finishJellyfinPlayback()
-                trackJellyfinPlayback(playback.source, playback.uri, media, transcode = true)
-            }
-            vodEngineOverride = tv.own.owntv.core.player.EnginePreference.EXO_FIRST
-            loadUrl(transcode, currentMetaSnapshot(), isLive = false, startPositionMs = start, startPaused = paused)
-        }
-        return true
-    }
 
     /** Load a queue item. A plain item loads its stored URL synchronously (unchanged path); an item
      *  with [PlaylistItem.resolveUrl] awaits the fresh URL off-main first, aborting if a newer
      *  load/stop supersedes it meanwhile (same generation guard as the live reconnect resolve). */
     private fun loadItem(item: PlaylistItem, startPositionMs: Long, startPaused: Boolean = false) {
         val queueGeneration = ++queueLoadGeneration
-        finishJellyfinPlayback()
-        jellyfinAlternate = null
-        deleteJellyfinSubtitles()
-        val jellyfinSourceId = item.jellyfinSourceId
-        val jellyfinClient = jellyfin
-        if (jellyfinSourceId != null && jellyfinClient != null) {
-            val gen = loadGeneration
-            _buffering.value = true
-            resolvingQueueGeneration = queueGeneration
-            scope.launch {
-                try {
-                    val jellyfinSource = jellyfinSources?.getById(jellyfinSourceId)
-                        ?: throw java.io.IOException("Missing Jellyfin source")
-                    val media = jellyfinClient.playback(jellyfinSource, item.url, item.meta.kind == MediaKind.AUDIO)
-                    // Fetched side by side: a film with many external tracks would otherwise wait one
-                    // round trip per track before its first frame.
-                    val subs = kotlinx.coroutines.coroutineScope {
-                        media.subtitles.map { track ->
-                            async {
-                                try {
-                                    val file = jellyfinClient.downloadSubtitle(jellyfinSource, track)
-                                    ExternalSub(file.absolutePath, track.title, track.language, ExternalSubtitleSource.LOCAL)
-                                } catch (_: java.io.IOException) { null }
-                            }
-                        }.awaitAll().filterNotNull()
-                    }
-                    jellyfinSubtitleFiles += subs.map { it.path }
-                    if (gen != loadGeneration || queueGeneration != queueLoadGeneration) return@launch
-                    // A stream that redirects off the server plays from its target, without the token.
-                    val (url, ownServer) = media.directUrl?.let { jellyfinClient.directTarget(jellyfinSource, it) }
-                        ?: (requireNotNull(media.transcodeUrl) to true)
-                    if (gen != loadGeneration || queueGeneration != queueLoadGeneration) return@launch
-                    val authenticated = item.copy(httpHeaders = if (ownServer) jellyfinClient.playbackHeaders(jellyfinSource) else null)
-                    currentHeaders = StreamHeaders.decode(authenticated.httpHeaders)
-                    currentUserAgent = queueUserAgent
-                    tunedUserAgent = queueUserAgent
-                    tunedHttpHeaders = authenticated.httpHeaders
-                    currentDrm = null
-                    currentManifestType = null
-                    reconnectUrlProvider = null
-                    vodEngineOverride = if (media.directUrl == null) tv.own.owntv.core.player.EnginePreference.EXO_FIRST
-                        else tv.own.owntv.core.player.EnginePreference.MPV_FIRST
-                    if (media.directUrl != null) jellyfinAlternate = {
-                        jellyfinClient.playback(jellyfinSource, item.url,
-                            audio = item.meta.kind == MediaKind.AUDIO, transcode = true, mediaSourceId = media.mediaSourceId)
-                    }
-                    _isPlaying.value = false
-                    resolvingQueueGeneration = -1
-                    loadUrl(url, item.meta.copy(localSubtitles = item.meta.localSubtitles + subs),
-                        isLive = false, startPositionMs = startPositionMs, startPaused = startPaused)
-                    trackJellyfinPlayback(jellyfinSource, item.url, media, transcode = media.directUrl == null)
-                } catch (_: java.io.IOException) {
-                    if (gen == loadGeneration && queueGeneration == queueLoadGeneration) {
-                        resolvingQueueGeneration = -1
-                        _buffering.value = false
-                        _error.value = PlaybackFailure.StreamLink
-                    }
-                }
-            }
-            return
-        }
         val resolve = item.resolveUrl
         val resolveSubtitles = item.resolveLocalSubtitles
         // Per-item headers replace (never merge with) the previous item's, so a queue that mixes
@@ -4667,9 +4438,6 @@ class OwnTVPlayer(
     fun stop() {
         fileRelay?.close()
         fileRelay = null
-        finishJellyfinPlayback()
-        jellyfinAlternate = null
-        deleteJellyfinSubtitles()
         saveLocalPosition()
         localProgressJob?.cancel()
         _activeLocalFile.value = null
@@ -4977,10 +4745,6 @@ class OwnTVPlayer(
     fun release() {
         fileRelay?.close()
         fileRelay = null
-        // Before the scope dies: the stop report is queued in core and outlives the player.
-        finishJellyfinPlayback()
-        jellyfinSubtitleFiles.forEach { java.io.File(it).delete() }
-        jellyfinSubtitleFiles.clear()
         saveLocalPosition()
         _activeLocalFile.value = null
         clearToast()

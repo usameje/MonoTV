@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="download_server_offline_prompt">Nedlastingsserveren er frakoblet. Vil du fortsette nedlastingen til denne enheten?</string>
+    <string name="download_server_continue_locally">Fortsett lokalt</string>
+    <string name="download_server_stop">Stopp</string>
+    <string name="download_to_title">Last ned til</string>
+    <string name="download_to_device">Denne enheten</string>
+    <string name="download_to_device_summary">Nedlastingsmappen din</string>
+    <string name="download_servers">Nedlastingsservere</string>
+    <string name="download_server_add">Legg til server</string>
+    <string name="download_server_name">Navn (valgfritt)</string>
+    <string name="download_server_plain_http">Denne adressen starter med http://, så passordet sendes ukryptert. Bruk https:// hvis serveren støtter det.</string>
+    <string name="download_server_bad_address">Skriv inn en full adresse, for eksempel https://server/dav.</string>
+    <string name="download_server_auth_failed">Serveren godtok ikke dette brukernavnet eller passordet.</string>
+    <string name="download_server_no_permission">Denne kontoen kan ikke skrive til den mappen på serveren.</string>
+    <string name="download_server_full">Serveren har ikke mer ledig plass.</string>
+    <string name="download_server_no_folder">Den mappen er ikke tilgjengelig på serveren.</string>
+    <string name="download_server_none">Ingen nedlastingsservere ennå.</string>
+    <string name="download_server_remove_confirm">Fjerne <xliff:g id="server">%1$s</xliff:g>\? Nedlastinger som fortsatt går dit, stopper.</string>
+    <string name="download_server_top_folder">Øverste mappe</string>
+    <string name="setup_webdav">WebDAV</string>
+    <string name="settings_sources_online">Spillelister på nett</string>
+    <string name="settings_sources_home">Hjemmeservere</string>
+    <string name="settings_sources_webdav_use">Nedlastinger og Filer</string>
+    <string name="server_read_only">Skrivebeskyttet</string>
+    <string name="server_protection_failed">SMB-beskyttelse er ikke tilgjengelig</string>
+    <string name="recording_staging">Opptak bruker plass på enheten før opplasting.</string>
+    <string name="server_protocols">WebDAV · SMB · SMB3 🔒</string>
+    <string name="server_protocol_examples">https://server/dav · smb://host/share · smb3://host/share</string>
+    <string name="setup_smb">SMB</string>
+    <string name="setup_smb_help">Adresse: smb://host/share, eventuelt etterfulgt av en mappe. smb:// signerer tilkoblingen; smb3:// krypterer den også. For en domenekonto skriver du DOMAIN\\user.</string>
+    <string name="server_read_only_help">Skrivebeskyttede servere er for å bla og spille av. Slå det av for en server som skal motta nedlastinger og opptak.</string>
+</resources>

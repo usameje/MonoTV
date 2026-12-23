@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="download_server_offline_prompt">Сервер завантажень недоступний. Продовжити завантаження на цей пристрій?</string>
+    <string name="download_server_continue_locally">Продовжити на пристрої</string>
+    <string name="download_server_stop">Зупинити</string>
+    <string name="download_to_title">Завантажити до</string>
+    <string name="download_to_device">Цей пристрій</string>
+    <string name="download_to_device_summary">Ваша папка завантажень</string>
+    <string name="download_servers">Сервери завантажень</string>
+    <string name="download_server_add">Додати сервер</string>
+    <string name="download_server_name">Назва (необов’язково)</string>
+    <string name="download_server_plain_http">Ця адреса починається з http://, тому пароль передається без шифрування. Використовуйте https://, якщо сервер це підтримує.</string>
+    <string name="download_server_bad_address">Введіть повну адресу, наприклад https://server/dav.</string>
+    <string name="download_server_auth_failed">Сервер не прийняв це ім’я користувача або пароль.</string>
+    <string name="download_server_no_permission">Цей обліковий запис не може записувати в цю папку на сервері.</string>
+    <string name="download_server_full">На сервері не лишилося вільного місця.</string>
+    <string name="download_server_no_folder">Ця папка недоступна на сервері.</string>
+    <string name="download_server_none">Серверів завантажень поки немає.</string>
+    <string name="download_server_remove_confirm">Видалити <xliff:g id="server">%1$s</xliff:g>\? Завантаження, що ще йдуть на нього, зупиняться.</string>
+    <string name="download_server_top_folder">Верхня папка</string>
+    <string name="setup_webdav">WebDAV</string>
+    <string name="settings_sources_online">Онлайн-плейлисти</string>
+    <string name="settings_sources_home">Домашні сервери</string>
+    <string name="settings_sources_webdav_use">Завантаження і Файли</string>
+    <string name="server_read_only">Лише читання</string>
+    <string name="server_protection_failed">Захист SMB недоступний</string>
+    <string name="recording_staging">До надсилання записи займають місце на пристрої.</string>
+    <string name="server_protocols">WebDAV · SMB · SMB3 🔒</string>
+    <string name="server_protocol_examples">https://server/dav · smb://host/share · smb3://host/share</string>
+    <string name="setup_smb">SMB</string>
+    <string name="setup_smb_help">Адреса: smb://host/share, за потреби з папкою в кінці. smb:// підписує з’єднання, smb3:// також шифрує його. Для доменного облікового запису введіть DOMAIN\\user.</string>
+    <string name="server_read_only_help">Сервери лише для читання призначені для перегляду й відтворення. Вимкніть це для сервера, який має приймати завантаження та записи.</string>
+</resources>

@@ -698,6 +698,7 @@
     <string name="settings_sources_resync">Resynchroniser</string>
     <string name="settings_sources_delete_title">Supprimer « <xliff:g id="name">%1$s</xliff:g> » ?</string>
     <string name="settings_sources_delete_message">Cette opération supprime la source ainsi que toutes ses chaînes, tous ses films et toutes ses séries de chaque profil.</string>
+    <string name="settings_sources_type_retired">N\'est plus prise en charge. Vous pouvez seulement la supprimer.</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
@@ -1447,7 +1448,7 @@
     <string name="settings_line_measured_stats">IPS, débit et images perdues en direct</string>
     <string name="settings_line_logging">Une trace complète pour les rapports de bug</string>
     <string name="settings_help_profiles">Chaque spectateur a ses propres favoris, historique, points de reprise et rangées d’accueil. Le mode enfants n’affiche que les catégories autorisées ; un code PIN empêche les autres d’ouvrir le profil.</string>
-    <string name="settings_help_playlists">Ajoutez une playlist depuis un lien, un identifiant Xtream, un portail Stalker, un serveur Jellyfin ou un fichier, resynchronisez-la ou supprimez-la.</string>
+    <string name="settings_help_playlists">Ajoutez une playlist depuis un lien, un identifiant Xtream, un portail Stalker ou un fichier, resynchronisez-la ou supprimez-la.</string>
     <string name="settings_help_epg_sources">Ajoutez un flux de guide XMLTV par son lien, actualisez-le ou supprimez-le. Les flux remplissent le guide TV et les lignes de programme de TV en direct.</string>
     <string name="settings_help_guide_days">Combien de jours de programmes le guide conserve à l’avance. Moins de jours rendent les mises à jour plus rapides et la base de données plus petite.</string>
     <string name="settings_help_catchup_timezone">Le replay lit les programmes de l’archive de votre fournisseur. Automatique utilise le fuseau horaire indiqué par votre fournisseur, ou l’horloge du téléviseur s’il n’en indique aucun ; choisissez un décalage UTC fixe si le replay démarre encore au mauvais moment.</string>
@@ -1480,7 +1481,6 @@
     <string name="settings_help_mini">Le petit lecteur qui garde une chaîne dans un coin pendant que vous naviguez. Choisissez sa taille et son coin.</string>
     <string name="settings_help_pip">Appuyez sur Accueil ou ouvrez une autre app pendant qu’une vidéo est lue en plein écran ou dans le mini-lecteur : elle continue dans une petite fenêtre par-dessus le reste du téléviseur. Rouvrez MonoTV pour la retrouver en plein écran ; fermez la fenêtre pour arrêter la lecture. Multivue reste dans MonoTV.</string>
     <string name="settings_key_palette">Palette</string>
-    <string name="settings_live_preview_note">Les changements s’affichent ici au fil de vos déplacements, avant de quitter la ligne.</string>
     <string name="settings_synced_at">Synchronisée <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">Utilisé</string>
     <string name="settings_profile_kids">Mode enfants</string>
@@ -1539,7 +1539,7 @@
     </plurals>
     <string name="settings_line_add_from_phone">Remplir le formulaire dans le navigateur d’un autre appareil</string>
     <string name="settings_add_type_here">Saisir ici</string>
-    <string name="settings_line_add_type_here">Xtream, M3U, Stalker ou Jellyfin avec la télécommande</string>
+    <string name="settings_line_add_type_here">Xtream, M3U ou Stalker avec la télécommande</string>
     <string name="settings_help_add_from_phone">Ouvrez l’adresse ou scannez le code dans le navigateur de n’importe quel appareil sur le même Wi-Fi — téléphone, ordinateur ou autre téléviseur —, remplissez-y votre playlist et envoyez-la ici. Bien plus rapide que de taper une URL avec la télécommande.</string>
     <string name="settings_remote_waiting">En attente de l’autre appareil</string>
     <string name="settings_remote_nothing_yet">Rien reçu pour l’instant</string>
@@ -1552,7 +1552,7 @@
     <string name="settings_help_edit_from_phone">Ouvre cette playlist dans un navigateur sur un téléphone, une tablette ou un ordinateur du même réseau Wi-Fi. Les mots de passe, adresses MAC et adresses de playlist M3U n’y sont jamais affichés : laissez-les vides pour les garder. Ce que vous envoyez remplit cet écran, et rien ne change avant que vous appuyiez sur Enregistrer.</string>
     <string name="settings_key_stop_back">Arrêter et revenir</string>
     <string name="settings_source_type">Type</string>
-    <string name="settings_line_source_type">Xtream, M3U, portail Stalker, Jellyfin, WebDAV ou SMB</string>
+    <string name="settings_line_source_type">Xtream, M3U, portail Stalker, WebDAV ou SMB</string>
     <string name="settings_choose_local_file">Choisir un fichier local…</string>
     <string name="settings_line_local_file">.m3u ou .m3u8 sur ce téléviseur</string>
     <string name="settings_form_optional">Facultatif</string>
@@ -1640,7 +1640,7 @@
     </plurals>
     <string name="settings_customize_hold_note_mobile">Maintenez une ligne : Renommer · Déplacer · Masquer · ou commencez une plage pour en modifier plusieurs à la fois.</string>
     <string name="settings_line_quick_channel_numbers_mobile">Taper un numéro pour changer de chaîne</string>
-    <string name="settings_line_playlists_mobile">Ajouter, resynchroniser ou supprimer M3U / Xtream / Stalker / Jellyfin</string>
+    <string name="settings_line_playlists_mobile">Ajouter, resynchroniser ou supprimer M3U / Xtream / Stalker</string>
     <string name="settings_line_accent_mobile">Colore les boutons, les surlignages et les barres partout</string>
     <string name="settings_line_glass_bg_mobile">Barres et panneaux givrés, image de fond</string>
     <string name="settings_line_popup_size_mobile">Redimensionner panneaux et menus sans changer leur texte</string>

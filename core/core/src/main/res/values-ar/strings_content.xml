@@ -446,7 +446,6 @@
     <string name="files_add_folder">إضافة مجلد</string>
     <string name="files_add_this_folder">إضافة هذا المجلد</string>
     <string name="files_folder_added">تمت الإضافة</string>
-    <string name="files_add_jellyfin">إضافة خادم Jellyfin</string>
     <string name="files_no_subfolders">لا توجد مجلدات هنا.</string>
     <string name="files_select_all">تحديد الكل</string>
     <string name="files_select_none">إلغاء التحديد</string>

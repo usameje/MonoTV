@@ -7,7 +7,6 @@ data class LyricLine(val text: String, val timestampMs: Long? = null)
 enum class LyricsSource(val labelRes: Int) {
     FILE(R.string.audio_source_file),
     LRCLIB(R.string.audio_source_online),
-    JELLYFIN(R.string.setup_jellyfin),
 }
 
 data class AudioLyrics(val lines: List<LyricLine>, val source: LyricsSource) {

@@ -224,20 +224,6 @@ fun MonoMenuHeader(
     }
 }
 
-/** Compact section heading inside a [MonoMenuPanel]. */
-@Composable
-fun MonoMenuGroupLabel(text: String) {
-    val spacing = MonoThemeTokens.spacing
-    MonoText(
-        text = text,
-        style = MonoThemeTokens.typography.meta,
-        color = MonoThemeTokens.colors.onSurfaceMuted,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(start = spacing.md, end = spacing.md, top = spacing.sm, bottom = spacing.xs),
-    )
-}
-
 /** Subtle 1dp horizontal separator inside a [MonoMenuPanel]. */
 @Composable
 fun MonoMenuDivider() {

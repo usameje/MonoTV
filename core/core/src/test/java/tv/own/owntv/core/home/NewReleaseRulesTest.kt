@@ -77,32 +77,6 @@ class NewReleaseRulesTest {
         assertEquals(listOf(2L, 1L), selected.map { it.id })
     }
 
-    // --- Arabic rule ---
-
-    @Test
-    fun isArabicTitleMatchesProviderLanguageOrMainlyArabicLetters() {
-        assertTrue(isArabicTitle("AR", "The Movie"))
-        assertTrue(isArabicTitle("ar", "Title"))
-        assertTrue(isArabicTitle(null, "الهيبة"))
-        assertTrue(isArabicTitle(null, "", "مسلسل الاختيار"))
-        assertTrue(isArabicTitle(null, "الفيل الأزرق 2"))
-        assertFalse(isArabicTitle("EN", "Dune"))
-        assertFalse(isArabicTitle(null, "Mission Impossible مترجم"))
-        assertFalse(isArabicTitle(null, "2026"))
-    }
-
-    @Test
-    fun selectNewArabicCombinesAndSortsMoviesAndSeries() {
-        val mAr = movie(1, year = 2025, addedAt = 500L, canonicalTitle = "ولاد رزق", providerLanguage = null)
-        val sAr = series(2, year = 2026, addedAt = 100L, canonicalTitle = "Al Hayba", providerLanguage = "AR")
-        val mEn = movie(3, year = 2026, addedAt = 900L, canonicalTitle = "Dune", providerLanguage = "EN")
-        val sOld = series(4, year = 2024, addedAt = 999L, canonicalTitle = "باب الحارة", providerLanguage = "AR")
-
-        val selected = selectNewArabic(listOf(mAr, mEn), listOf(sAr, sOld), currentYear = 2026)
-
-        assertEquals(listOf("series:2", "movie:1"), selected.map { it.stableKey })
-    }
-
     // --- Hidden items, hidden categories, and kids rules ---
 
     @Test

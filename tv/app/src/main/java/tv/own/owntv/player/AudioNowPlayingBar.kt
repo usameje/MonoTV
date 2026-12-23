@@ -135,14 +135,13 @@ fun AudioNowPlayingBar(
     val meta by player.currentMeta.collectAsStateWithLifecycle()
     val volume by player.volume.collectAsStateWithLifecycle()
     val audioFile = meta.localFile?.takeIf { meta.kind == MediaKind.AUDIO }
-    val track = meta.jellyfinTrack
-    val localAudio = audioFile != null || track != null
+    val localAudio = audioFile != null
     val http = koinInject<okhttp3.OkHttpClient>()
     val onlineCovers by koinInject<SettingsRepository>().onlineCovers.collectAsStateWithLifecycle(null)
-    val details by produceState<AudioTags?>(null, audioFile, track) {
+    val details by produceState<AudioTags?>(null, audioFile) {
         value = tagSource?.audioTags(meta)
     }
-    val artwork by produceState<Bitmap?>(null, audioFile, track, details, onlineCovers) {
+    val artwork by produceState<Bitmap?>(null, audioFile, details, onlineCovers) {
         value = null
         value = tagSource?.audioArtwork(meta, details, onlineCovers == true, http)
     }

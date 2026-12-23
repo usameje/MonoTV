@@ -3,6 +3,7 @@ package tv.own.owntv.core.live
 import android.util.Log
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.model.isRetired
 
 /** What is known about one playlist's stream limit, and how it came to be known. */
 data class ConnectionLimit(
@@ -53,7 +54,7 @@ class ConnectionLimits(
 
     /** Does this playlist still need measuring? False once the provider has told us, or once we tried. */
     fun needsMeasuring(source: SourceEntity): Boolean =
-        source.maxConnections <= 0 && source.maxConnectionsProbedAt <= 0
+        !source.type.isRetired && source.maxConnections <= 0 && source.maxConnectionsProbedAt <= 0
 
     /**
      * Measure the limit and save it.

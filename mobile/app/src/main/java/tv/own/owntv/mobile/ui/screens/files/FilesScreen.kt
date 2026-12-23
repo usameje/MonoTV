@@ -105,8 +105,6 @@ private data class FolderContents(val listing: FileListing, val entries: List<Lo
 @Composable
 internal fun FilesScreen(
     onPlayerOpened: () -> Unit,
-    /** Adding a Jellyfin server from Manage folders: Settings' add-a-playlist page. */
-    onAddPlaylist: () -> Unit,
     settings: SettingsRepository = koinInject(),
     tuner: VodTuner = koinInject(),
 ) {
@@ -118,32 +116,19 @@ internal fun FilesScreen(
     val sort by settings.filesSort.collectAsStateWithLifecycle(FileSort.NAME to false)
     val view by settings.filesViewMode.collectAsStateWithLifecycle(FileViewMode.LIST)
     val profile by settings.activeProfileId.collectAsStateWithLifecycle(null)
-    val sources = koinInject<tv.own.owntv.core.database.dao.SourceDao>()
-    val musicSources by remember(profile) { sources.observeForProfile(profile ?: -1L) }.collectAsStateWithLifecycle(emptyList())
-    val jellyfinSources = musicSources.filter { it.type == tv.own.owntv.core.model.SourceType.JELLYFIN && !it.password.isNullOrBlank() }
-    var musicOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    if (musicOpen && jellyfinSources.isNotEmpty()) {
-        JellyfinMusicScreen(jellyfinSources, tuner.player, { musicOpen = false }, { source, tracks, selected, position ->
-            if (tuner.playJellyfinMusic(source, tracks, selected, position)) onPlayerOpened()
-        }, Modifier.fillMaxSize())
-        return
-    }
-    // Tabs: This device always; Jellyfin with a signed-in Jellyfin playlist; WebDAV with a saved server.
+    // Tabs: This device always; WebDAV with a saved server.
     val places by settings.activeFilePlaces.collectAsStateWithLifecycle(FilePlaces())
     val webdavServers by koinInject<DownloadServerProfileStore>().profiles.collectAsStateWithLifecycle()
     val picker = koinInject<FilePlacePicker>()
-    FilePlacesSheet(onAddJellyfin = onAddPlaylist, picker = picker)
-    val tabs = listOfNotNull(FilePlaceKind.DEVICE, FilePlaceKind.JELLYFIN.takeIf { jellyfinSources.isNotEmpty() },
-        FilePlaceKind.WEBDAV.takeIf { webdavServers.isNotEmpty() })
+    FilePlacesSheet(picker)
+    val tabs = listOfNotNull(FilePlaceKind.DEVICE, FilePlaceKind.WEBDAV.takeIf { webdavServers.isNotEmpty() })
     var tabName by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(FilePlaceKind.DEVICE.name) }
-    val tab = FilePlaceKind.valueOf(tabName).takeIf { it in tabs } ?: FilePlaceKind.DEVICE
+    val tab = tabs.firstOrNull { it.name == tabName } ?: FilePlaceKind.DEVICE
     val header: @Composable () -> Unit = { FilesTabs(tabs, tab, { tabName = it.name }, picker::open) }
     if (tab != FilePlaceKind.DEVICE) {
         RemoteFilesPane(
-            kind = tab,
-            roots = remoteRoots(tab, places, jellyfinSources, webdavServers),
+            roots = remoteRoots(places, webdavServers),
             header = header,
-            onOpenMusic = if (tab == FilePlaceKind.JELLYFIN) { { musicOpen = true } } else null,
             onPlayerOpened = onPlayerOpened,
         )
         return
@@ -464,14 +449,10 @@ internal fun FileTile(file: LocalFile, badge: String?, onClick: () -> Unit, onAc
     }
 }
 
-/** The kind's glyph; the server's picture over it when it has one (Jellyfin). */
+/** The kind's glyph. */
 @Composable
-private fun androidx.compose.foundation.layout.BoxScope.FileArt(file: LocalFile, glyph: androidx.compose.ui.unit.Dp) {
+private fun FileArt(file: LocalFile, glyph: androidx.compose.ui.unit.Dp) {
     StageIcon(file.icon(), glyph, LocalStagePalette.current.muted)
-    file.artworkUrl?.let {
-        coil3.compose.AsyncImage(model = it, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-            modifier = Modifier.matchParentSize())
-    }
 }
 
 private fun LocalFile.icon() = when (kind) {

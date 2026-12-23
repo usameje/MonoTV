@@ -31,8 +31,6 @@ import tv.own.owntv.features.shell.components.SettingsScreen
 import tv.own.owntv.features.shell.host.PlayerMode
 import tv.own.owntv.features.shell.host.ShellHostScope
 import tv.own.owntv.player.OwnTVPlayer
-import tv.own.owntv.player.playJellyfinFiles
-import tv.own.owntv.player.playJellyfinMusic
 import tv.own.owntv.player.playLocalFiles
 
 /**
@@ -59,7 +57,7 @@ internal class ShellContentState(
 
     // Deep-link: the Guide's "Add EPG" button switches to Settings and opens EPG Sources → add.
     var openEpgAdd by mutableStateOf(false)
-    // Files' "Add Jellyfin server": Settings opens on Sources with the add form up.
+    // "Add a playlist" on the start page: Settings opens on Sources with the add form up.
     var openSourceAdd by mutableStateOf(false)
     var searchReturn by mutableStateOf<MainSection?>(null)
     // More › Settings opens Settings at a group, or with its search open.
@@ -417,18 +415,6 @@ internal fun ShellContent(
                 onChildFocused = { onContentFocused() },
                 onEntryHook = { filesEntry = it },
                 player = player,
-                onMusicPlay = { source, tracks, selected, position ->
-                    openFullscreen(MainSection.FILES)
-                    liveVm.stopPreview()
-                    player.playJellyfinMusic(source, tracks, selected, position)
-                    playerMode = PlayerMode.AUDIO_HUD
-                },
-                onPlayJellyfin = { source, entries, file, position ->
-                    openFullscreen(MainSection.FILES)
-                    liveVm.stopPreview()
-                    player.playJellyfinFiles(source.id, entries, file, position)
-                    if (file.kind == tv.own.owntv.core.files.LocalFileKind.AUDIO) playerMode = PlayerMode.AUDIO_HUD
-                },
                 onPlayWebdav = { server, listing, entries, file, position, profile ->
                     scope.launch {
                         fileCategories.whenAllowed(gate, entries, file) { queue ->
@@ -445,7 +431,6 @@ internal fun ShellContent(
                         }
                     }
                 },
-                onAddPlaylist = { openSourceAdd = true; onSelectSection(MainSection.SETTINGS) },
                 onPlay = { listing, entries, file, position, profile ->
                     scope.launch {
                         fileCategories.whenAllowed(gate, entries, file) { queue ->

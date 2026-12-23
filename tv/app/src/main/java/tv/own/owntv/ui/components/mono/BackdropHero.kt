@@ -81,7 +81,6 @@ private val TEXT_MAX_WIDTH = 440.dp
 private const val TEXT_SCREEN_FRACTION = 0.45f
 private val DARK_CINEMATIC_SCRIM = Color(0xFF06070A)
 private val HERO_PROGRESS_WIDTH = 200.dp
-private val BROWSE_LOGO_MAX_HEIGHT = 56.dp
 private const val STATE_MS = 200
 
 /**

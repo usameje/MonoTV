@@ -408,7 +408,6 @@
     <string name="files_add_folder">Добавить папку</string>
     <string name="files_add_this_folder">Добавить эту папку</string>
     <string name="files_folder_added">Добавлено</string>
-    <string name="files_add_jellyfin">Добавить сервер Jellyfin</string>
     <string name="files_no_subfolders">Здесь нет папок.</string>
     <string name="files_select_all">Выбрать все</string>
     <string name="files_select_none">Снять выделение</string>

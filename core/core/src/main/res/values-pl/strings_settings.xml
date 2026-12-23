@@ -703,6 +703,7 @@
     <string name="settings_sources_resync">Synchronizuj ponownie</string>
     <string name="settings_sources_delete_title">Usunąć „<xliff:g id="name">%1$s</xliff:g>”?</string>
     <string name="settings_sources_delete_message">Spowoduje to usunięcie tego źródła oraz wszystkich jego kanałów, filmów i seriali ze wszystkich profili.</string>
+    <string name="settings_sources_type_retired">Nie jest już obsługiwana. Możesz ją tylko usunąć.</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
@@ -1475,7 +1476,7 @@
     <string name="settings_line_measured_stats">Bieżące FPS, przepływność i utracone klatki</string>
     <string name="settings_line_logging">Pełny ślad do zgłoszeń błędów</string>
     <string name="settings_help_profiles">Każdy widz ma własne ulubione, historię, miejsca wznowienia i rzędy na stronie głównej. Tryb dla dzieci pokazuje tylko dozwolone kategorie; PIN nie pozwala innym otworzyć profilu.</string>
-    <string name="settings_help_playlists">Dodaj playlistę z linku, logowania Xtream, portalu Stalker, serwera Jellyfin lub pliku, zsynchronizuj ją ponownie albo usuń.</string>
+    <string name="settings_help_playlists">Dodaj playlistę z linku, logowania Xtream, portalu Stalker lub pliku, zsynchronizuj ją ponownie albo usuń.</string>
     <string name="settings_help_epg_sources">Dodaj źródło przewodnika XMLTV przez link, odśwież je lub usuń. Źródła wypełniają przewodnik TV i wiersze programów w TV na żywo.</string>
     <string name="settings_help_guide_days">Ile dni programów przewodnik przechowuje do przodu. Mniej dni to szybsze odświeżanie i mniejsza baza danych.</string>
     <string name="settings_help_catchup_timezone">Catch-up odtwarza programy z archiwum dostawcy. Opcja Automatycznie używa strefy czasowej podanej przez dostawcę, a gdy jej nie podaje, zegara telewizora; wybierz stałe przesunięcie UTC, jeśli catch-up nadal zaczyna się o złej porze.</string>
@@ -1508,7 +1509,6 @@
     <string name="settings_help_mini">Mały odtwarzacz, który podczas przeglądania odtwarza kanał w rogu. Wybierz jego rozmiar i róg.</string>
     <string name="settings_help_pip">Naciśnij przycisk ekranu głównego lub otwórz inną aplikację, gdy wideo gra na pełnym ekranie lub w miniodtwarzaczu, a będzie grać dalej w małym oknie nad resztą telewizora. Otwórz ponownie MonoTV, aby wrócić do pełnego ekranu; zamknij okno, aby zatrzymać odtwarzanie. Multiview zostaje w MonoTV.</string>
     <string name="settings_key_palette">Paleta</string>
-    <string name="settings_live_preview_note">Zmiany widać tutaj od razu, zanim opuścisz wiersz.</string>
     <string name="settings_synced_at">Zsynchronizowano: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">W użyciu</string>
     <string name="settings_profile_kids">Tryb dla dzieci</string>
@@ -1573,7 +1573,7 @@
     </plurals>
     <string name="settings_line_add_from_phone">Wypełnij formularz w przeglądarce na innym urządzeniu</string>
     <string name="settings_add_type_here">Wpisz tutaj</string>
-    <string name="settings_line_add_type_here">Xtream, M3U, Stalker lub Jellyfin pilotem</string>
+    <string name="settings_line_add_type_here">Xtream, M3U lub Stalker pilotem</string>
     <string name="settings_help_add_from_phone">Otwórz adres lub zeskanuj kod w przeglądarce dowolnego urządzenia w tej samej sieci Wi-Fi — telefonu, komputera lub innego telewizora — wypełnij tam playlistę i wyślij ją tutaj. O wiele szybciej niż wpisywanie adresu pilotem.</string>
     <string name="settings_remote_waiting">Czekam na drugie urządzenie</string>
     <string name="settings_remote_nothing_yet">Jeszcze nic nie odebrano</string>
@@ -1586,7 +1586,7 @@
     <string name="settings_help_edit_from_phone">Otwiera tę playlistę w przeglądarce na telefonie, tablecie lub komputerze w tej samej sieci Wi-Fi. Hasła, adresy MAC i adresy playlist M3U nigdy nie są tam pokazywane: zostaw je puste, aby je zachować. To, co wyślesz, wypełni ten ekran, a nic się nie zmieni, dopóki nie naciśniesz Zapisz.</string>
     <string name="settings_key_stop_back">Zatrzymaj i wróć</string>
     <string name="settings_source_type">Typ</string>
-    <string name="settings_line_source_type">Xtream, M3U, portal Stalker, Jellyfin, WebDAV lub SMB</string>
+    <string name="settings_line_source_type">Xtream, M3U, portal Stalker, WebDAV lub SMB</string>
     <string name="settings_choose_local_file">Wybierz plik lokalny…</string>
     <string name="settings_line_local_file">.m3u lub .m3u8 na tym telewizorze</string>
     <string name="settings_form_optional">Opcjonalne</string>
@@ -1678,7 +1678,7 @@
     </plurals>
     <string name="settings_customize_hold_note_mobile">Przytrzymaj wiersz: Zmień nazwę · Przenieś · Ukryj · lub zacznij zakres, aby zmienić wiele naraz.</string>
     <string name="settings_line_quick_channel_numbers_mobile">Wpisz numer, aby przełączyć kanał</string>
-    <string name="settings_line_playlists_mobile">Dodaj, zsynchronizuj ponownie lub usuń M3U / Xtream / Stalker / Jellyfin</string>
+    <string name="settings_line_playlists_mobile">Dodaj, zsynchronizuj ponownie lub usuń M3U / Xtream / Stalker</string>
     <string name="settings_line_accent_mobile">Barwi przyciski, wyróżnienia i paski wszędzie</string>
     <string name="settings_line_glass_bg_mobile">Matowe paski i panele, obraz tła</string>
     <string name="settings_line_popup_size_mobile">Skaluj panele i menu bez zmiany tekstu</string>

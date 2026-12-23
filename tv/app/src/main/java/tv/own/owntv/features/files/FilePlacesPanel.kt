@@ -48,14 +48,12 @@ import tv.own.owntv.ui.theme.stageText
 internal fun FilePlaceKind.label(): String = stringResource(
     when (this) {
         FilePlaceKind.DEVICE -> R.string.download_to_device
-        FilePlaceKind.JELLYFIN -> R.string.setup_jellyfin
         FilePlaceKind.WEBDAV -> R.string.server_protocols
     },
 )
 
 private fun FilePlaceKind.icon(): OwnTVIcon = when (this) {
     FilePlaceKind.DEVICE -> OwnTVIcon.FOLDER
-    FilePlaceKind.JELLYFIN -> OwnTVIcon.PLAYLIST
     FilePlaceKind.WEBDAV -> OwnTVIcon.NETWORK
 }
 
@@ -88,11 +86,11 @@ internal fun FilesTabs(
 /**
  * Files' Manage panel, drawn from core's [FilePlacePicker]: the added folders with Remove, then Add →
  * kind → server → folders, "Add this folder" as often as the user likes. Back always goes one step back.
- * A new Jellyfin server is added in Settings ([onAddJellyfin]); a new WebDAV server in the shell's own
+ * A new WebDAV server is added in the shell's own
  * server form, opened on its own with this panel closed — a popup over a popup keeps the first one's focus trap.
  */
 @Composable
-internal fun FilePlacesPanel(onAddJellyfin: () -> Unit, picker: FilePlacePicker = koinInject()) {
+internal fun FilePlacesPanel(picker: FilePlacePicker = koinInject()) {
     val step by picker.step.collectAsStateWithLifecycle()
     val places by picker.places.collectAsStateWithLifecycle(FilePlaces())
     val current = step ?: return
@@ -124,7 +122,7 @@ internal fun FilePlacesPanel(onAddJellyfin: () -> Unit, picker: FilePlacePicker 
                     leading = { StagePopupIcon(kind.icon()) })
             }
         }
-        is Step.Servers -> ServersStep(current, picker, first, onAddJellyfin)
+        is Step.Servers -> ServersStep(current, picker, first)
         is Step.Browse -> BrowseStep(current, picker, places, first)
     }
 }
@@ -132,10 +130,8 @@ internal fun FilePlacesPanel(onAddJellyfin: () -> Unit, picker: FilePlacePicker 
 @Composable
 private fun PlaceRow(place: FilePlace, picker: FilePlacePicker) {
     val servers by picker.webdavServers.collectAsStateWithLifecycle()
-    val jellyfin by picker.jellyfinSources.collectAsStateWithLifecycle(emptyList())
     val where = when (place.kind) {
         FilePlaceKind.DEVICE -> place.location
-        FilePlaceKind.JELLYFIN -> jellyfin.firstOrNull { it.url == place.server && it.username == place.user }?.name ?: place.server
         FilePlaceKind.WEBDAV -> (listOfNotNull(servers.firstOrNull { it.id == place.server }?.title) + place.segments).joinToString(" / ")
     }
     StagePopupOption(place.name, { picker.remove(place) }, subtitle = where, value = stringResource(R.string.settings_customize_remove),
@@ -143,30 +139,18 @@ private fun PlaceRow(place: FilePlace, picker: FilePlacePicker) {
 }
 
 @Composable
-private fun ServersStep(step: Step.Servers, picker: FilePlacePicker, first: FocusRequester, onAddJellyfin: () -> Unit) {
+private fun ServersStep(step: Step.Servers, picker: FilePlacePicker, first: FocusRequester) {
     val destination = koinInject<DownloadDestination>()
     StagePopup(onDismiss = picker::back, title = step.kind.label(), eyebrow = stringResource(R.string.files_add_folder)) {
-        if (step.kind == FilePlaceKind.JELLYFIN) {
-            val sources by picker.jellyfinSources.collectAsStateWithLifecycle(emptyList())
-            sources.forEachIndexed { index, source ->
-                StagePopupOption(source.name, { picker.chooseJellyfin(source) }, subtitle = source.url,
-                    modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
-                    leading = { StagePopupIcon(OwnTVIcon.PLAYLIST) })
-            }
-            StagePopupOption(stringResource(R.string.files_add_jellyfin), { picker.close(); onAddJellyfin() },
-                modifier = if (sources.isEmpty()) Modifier.focusRequester(first) else Modifier,
-                leading = { StagePopupIcon(OwnTVIcon.ADD) })
-        } else {
-            val servers by picker.webdavServers.collectAsStateWithLifecycle()
-            servers.forEachIndexed { index, server ->
-                StagePopupOption(server.title, { picker.chooseWebdav(server) }, subtitle = server.root.substringAfter("://"),
-                    modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
-                    leading = { StagePopupIcon(OwnTVIcon.NETWORK) })
-            }
-            StagePopupOption(stringResource(R.string.download_server_add), { picker.close(); destination.addServer() },
-                modifier = if (servers.isEmpty()) Modifier.focusRequester(first) else Modifier,
-                leading = { StagePopupIcon(OwnTVIcon.ADD) })
+        val servers by picker.webdavServers.collectAsStateWithLifecycle()
+        servers.forEachIndexed { index, server ->
+            StagePopupOption(server.title, { picker.chooseWebdav(server) }, subtitle = server.root.substringAfter("://"),
+                modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
+                leading = { StagePopupIcon(OwnTVIcon.NETWORK) })
         }
+        StagePopupOption(stringResource(R.string.download_server_add), { picker.close(); destination.addServer() },
+            modifier = if (servers.isEmpty()) Modifier.focusRequester(first) else Modifier,
+            leading = { StagePopupIcon(OwnTVIcon.ADD) })
     }
 }
 

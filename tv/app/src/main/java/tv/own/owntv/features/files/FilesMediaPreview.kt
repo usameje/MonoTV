@@ -30,11 +30,7 @@ internal data class FilesMediaDetails(
 
 /** Thumbnail reads are limited to visible tiles and share the screen's bounded cache. */
 /** [http] is the app's shared client, so online cover lookups follow the user's proxy and DNS. */
-/** [serverArtwork] loads a server's picture of a remote entry (Jellyfin); a remote file is never opened for a thumbnail. */
-internal class FilesMediaPreview(
-    private val http: okhttp3.OkHttpClient,
-    private val serverArtwork: suspend (String) -> Bitmap? = { null },
-) {
+internal class FilesMediaPreview(private val http: okhttp3.OkHttpClient) {
     private class Thumbnail(val bitmap: Bitmap?)
 
     private val reader = Dispatchers.IO.limitedParallelism(2)
@@ -67,10 +63,7 @@ internal class FilesMediaPreview(
     }
 
     suspend fun thumbnail(file: LocalFile): Bitmap? {
-        file.artworkUrl?.let { url ->
-            thumbnails.get(file)?.let { return it.bitmap }
-            return serverArtwork(url).also { thumbnails.put(file, Thumbnail(it)) }
-        }
+        // A remote file is never opened for a thumbnail.
         if (file.remote || (file.kind != LocalFileKind.VIDEO && file.kind != LocalFileKind.AUDIO)) return null
         thumbnails.get(file)?.let { return it.bitmap }
         return withContext(reader) {
@@ -97,7 +90,7 @@ internal class FilesMediaPreview(
 
     suspend fun details(file: LocalFile): FilesMediaDetails? {
         if (file.kind != LocalFileKind.VIDEO && file.kind != LocalFileKind.AUDIO) return null
-        if (file.remote) return FilesMediaDetails(file.durationMs, null, null, false)
+        if (file.remote) return FilesMediaDetails(null, null, null, false)
         details.get(file)?.let { return it }
         return withContext(reader) {
             val result = readOrNull {

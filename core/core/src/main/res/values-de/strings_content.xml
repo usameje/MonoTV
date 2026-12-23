@@ -374,7 +374,6 @@
     <string name="files_add_folder">Ordner hinzufügen</string>
     <string name="files_add_this_folder">Diesen Ordner hinzufügen</string>
     <string name="files_folder_added">Hinzugefügt</string>
-    <string name="files_add_jellyfin">Jellyfin-Server hinzufügen</string>
     <string name="files_no_subfolders">Hier sind keine Ordner.</string>
     <string name="files_select_all">Alle auswählen</string>
     <string name="files_select_none">Auswahl aufheben</string>

@@ -374,7 +374,6 @@
     <string name="files_add_folder">ফোল্ডার যোগ করুন</string>
     <string name="files_add_this_folder">এই ফোল্ডারটি যোগ করুন</string>
     <string name="files_folder_added">যোগ করা হয়েছে</string>
-    <string name="files_add_jellyfin">Jellyfin সার্ভার যোগ করুন</string>
     <string name="files_no_subfolders">এখানে কোনো ফোল্ডার নেই।</string>
     <string name="files_select_all">সব নির্বাচন করুন</string>
     <string name="files_select_none">নির্বাচন মুছুন</string>

@@ -222,7 +222,6 @@ internal object CompanionHtml {
                 <button type="button" class="tab active" data-k="xtream">${c.xtream.h()}</button>
                 <button type="button" class="tab" data-k="m3u">${c.m3u.h()}</button>
                 <button type="button" class="tab" data-k="stalker">${c.stalker.h()}</button>
-                <button type="button" class="tab" data-k="jellyfin">${context.getString(R.string.setup_jellyfin).h()}</button>
                 <button type="button" class="tab" data-k="webdav">${context.getString(R.string.setup_webdav).h()}</button>
                 <button type="button" class="tab" data-k="smb">${context.getString(R.string.setup_smb).h()}</button>
               </div>
@@ -295,17 +294,6 @@ internal object CompanionHtml {
                 </div>
                 <input type="hidden" name="isDefault" value="false">
                 <label class="check"><input type="checkbox" name="isDefault" value="true"> ${c.defaultPlaylistLabel.h()}</label>
-                <button class="go" type="submit">${c.sendToTv.h()}</button>
-              </form>
-              <form class="panel" data-k="jellyfin" method="post" action="/jellyfin?pin=$pin">
-                <input type="hidden" name="type" value="jellyfin">
-                <label>${c.name.h()} <input name="name"></label>
-                <label>${c.serverUrl.h()} <input name="server" required></label>
-                <div class="grid">
-                  <label>${c.username.h()} <input name="user" autocomplete="username"></label>
-                  <label>${c.password.h()} <input name="pass" type="password" autocomplete="current-password"></label>
-                </div>
-                <p class="hint">${context.getString(R.string.companion_jellyfin_quick_connect_hint).h()}</p>
                 <button class="go" type="submit">${c.sendToTv.h()}</button>
               </form>
               ${serverForm(context, c, pin, "webdav", WEBDAV_EXAMPLE, null)}
@@ -394,10 +382,6 @@ internal object CompanionHtml {
         val path: String
         val fields: String
         when (prefill.type) {
-            SourceType.JELLYFIN -> {
-                path = "jellyfin"
-                fields = field(c.name, "name", prefill.name)
-            }
             SourceType.M3U -> {
                 path = "m3u"
                 fields = """
@@ -428,7 +412,7 @@ internal object CompanionHtml {
                     ${field(c.userAgent, "userAgent", prefill.userAgent, c.optional)}
                 """.trimIndent()
             }
-            SourceType.XTREAM, SourceType.LOCAL_BACKUP -> {
+            SourceType.XTREAM, SourceType.LOCAL_BACKUP, SourceType.JELLYFIN -> {
                 path = "xtream"
                 fields = """
                     ${field(c.name, "name", prefill.name, c.defaultIptv)}
@@ -482,7 +466,6 @@ internal object CompanionHtml {
                 payload.storage == CompanionPayload.Storage.WEBDAV -> context.getString(R.string.setup_webdav)
                 payload.storage == CompanionPayload.Storage.SMB -> context.getString(R.string.setup_smb)
                 payload.type == SourceType.STALKER -> c.defaultPortal
-                payload.type == SourceType.JELLYFIN -> context.getString(R.string.setup_jellyfin)
                 payload.type == SourceType.M3U -> c.defaultPlaylist
                 else -> c.defaultIptv
             }

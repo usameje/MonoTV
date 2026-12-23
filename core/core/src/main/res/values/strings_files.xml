@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Translators: Text of the question before a video or audio file is deleted in Files. -->
+    <string name="files_delete_message">The file is removed from its storage for good.</string>
+</resources>

@@ -199,24 +199,6 @@ the start or end of every name. Saving refreshes the playlist. Guide matching st
 provider's names, channels you renamed in Customize keep your name, and favourites and history stay
 put. Switch it off and the next refresh brings the original names back.
 
-### Jellyfin
-
-OwnTV connects to a Jellyfin 10.10 or later server you already run; setting up the server itself is
-done in Jellyfin.
-
-**Where:** Settings → Sources & guide → Playlists → Add Source → **Jellyfin**
-
-Enter the server's address, then sign in with your Jellyfin username and password, or tap
-**Quick Connect** and enter the code it shows in Jellyfin on a device that is already signed in. OwnTV then lists the server's libraries; tap **Start Import**. The server joins your playlists.
-
-Select the server in the playlist switcher to browse and search its movie and series libraries. The
-playlist menu lets you rename, re-sync or sign out. Movies and episodes play in OwnTV and resume where
-you left off, in OwnTV or in Jellyfin; recently watched titles and finished episodes sync with the server.
-
-The server also appears in **Files** under the **Jellyfin** tab. Open **Jellyfin music** there to browse
-artists, albums and songs, with **Recently added**, **Recently played** and search. The player queues the
-album and uses Jellyfin's lyrics and artwork when the server has them.
-
 ### WebDAV and SMB servers
 
 **Where:** Settings → Sources & guide → Playlists → Add Source → **Type it here** → **WebDAV** or
@@ -260,10 +242,10 @@ If a download server goes offline, OwnTV asks whether to continue the affected d
 phone. **Stop** leaves it as **Failed · Connection lost** with **Retry**. Either choice leaves your
 saved location unchanged.
 
-For an encrypted backup, set a password and select **Sources** to include Jellyfin sign-in
-and your saved SMB and WebDAV accounts, passwords and destination. **Settings** also includes
+For an encrypted backup, set a password and select **Sources** to include
+your saved SMB and WebDAV accounts, passwords and destination. **Settings** also includes
 the server list and folder choices. Select **History** and **Resume** for viewing activity.
-Jellyfin uses its session token. If the server invalidates it, sign in again. Android may
+Android may
 ask for access to a local folder again after a reinstall or on a different device.
 The backup stores locations and account details. Media files stay in their folders.
 
@@ -585,11 +567,11 @@ If your phone shows Previous and Next for a standalone film, those buttons also 
 In a queue they still change items. After a call, OwnTV resumes the same film unless you paused
 it yourself or changed titles.
 
-Files always has a **This device** tab; a **Jellyfin** tab appears once a Jellyfin server is added and a
-**WebDAV** tab once a WebDAV or SMB server is saved (see **Jellyfin** and **WebDAV and SMB servers**). Files returns to
+Files always has a **This device** tab; a **WebDAV** tab appears once a
+WebDAV or SMB server is saved (see **WebDAV and SMB servers**). Files returns to
 the same tab and folder after the player. **Manage folders** lists the folders you added to Files; until
 you add one, each server tab opens at the top of the server. Tap **Add folder** and pick **This device**
-(Android's folder picker opens), **Jellyfin** or **WebDAV** and the server; tick the folders you want —
+(Android's folder picker opens) or **WebDAV** and the server; tick the folders you want —
 **Select all** ticks every folder in the list — and tap **Add folders**, or open a folder and tap
 **Add this folder**.
 

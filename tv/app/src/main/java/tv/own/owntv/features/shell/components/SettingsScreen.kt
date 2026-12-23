@@ -237,7 +237,7 @@ private fun SettingsScreenBody(
     onBack: (() -> Unit)? = null,
     openEpgAdd: Boolean = false,
     onEpgAddConsumed: () -> Unit = {},
-    /** Open Sources with its add form up (Files' "Add Jellyfin server"). */
+    /** Open Sources with its add form up (the start page's "Add a playlist"). */
     openSourceAdd: Boolean = false,
     onSourceAddConsumed: () -> Unit = {},
     /** More › Settings: open at a root group, or with search open. */

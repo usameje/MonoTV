@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.MovieEntity
-import tv.own.owntv.core.jellyfin.isJellyfinCatalogItem
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.mono.MonoTrailerScreen
@@ -82,7 +81,7 @@ internal fun MonoMovieDetailsScreen(
         page.pendingRelated = null
         page.toHero()
     }
-    val goFullscreen = { if (!ui.externalPlayerOn || isJellyfinCatalogItem(movie.streamUrl)) onFullscreen() }
+    val goFullscreen = { if (!ui.externalPlayerOn) onFullscreen() }
     BackHandler(enabled = page.overlay == DetailsOverlay.NONE) { if (page.collapsed) page.toHero() else onClose() }
     Box(modifier.fillMaxSize().onLayerFocus(onChildFocused).trackFocusedBounds(focused)) {
         MovieDetailsLayers(movie, vm, ui, page, toast, goFullscreen) { related ->

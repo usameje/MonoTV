@@ -50,9 +50,6 @@ class SetupViewModel(
     val state = importer.state
     val progress = importer.progress
 
-    fun startJellyfin(name: String, connection: tv.own.owntv.core.jellyfin.JellyfinClient.Connection) =
-        runImport { importer.jellyfin(connection, name) }
-
     private var importJob: Job? = null
 
     fun startXtream(

@@ -27,7 +27,6 @@ import tv.own.owntv.R
 import tv.own.owntv.core.content.AirDate
 import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
-import tv.own.owntv.core.jellyfin.isJellyfinCatalogItem
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.features.details.EPISODE_STILL_LIST_SIZE
 import tv.own.owntv.features.details.cleanEpisodeTitle
@@ -112,9 +111,7 @@ internal fun EpisodePanel(
     )
     val more = listOfNotNull(
         if (ui.downloadsAllowed) row("download", R.string.content_download, OwnTVIcon.DOWNLOADS, actions.onDownload) else null,
-        if (!isJellyfinCatalogItem(episode.streamUrl)) {
-            row("external", R.string.content_play_external_short, OwnTVIcon.EXTERNAL, actions.onExternal)
-        } else null,
+        row("external", R.string.content_play_external_short, OwnTVIcon.EXTERNAL, actions.onExternal),
         if (ui.metadataMode.enrich) row("refetch", R.string.content_refetch_tmdb, OwnTVIcon.REFRESH, actions.onRefetch) else null,
         row("intros", R.string.content_check_theintrodb, OwnTVIcon.SKIP_NEXT, actions.onCheckIntros),
         if (hasSubtitles) {

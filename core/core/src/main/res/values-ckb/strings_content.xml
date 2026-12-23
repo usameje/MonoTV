@@ -374,7 +374,6 @@
     <string name="files_add_folder">زیادکردنی بوخچە</string>
     <string name="files_add_this_folder">زیادکردنی ئەم بوخچەیە</string>
     <string name="files_folder_added">زیادکرا</string>
-    <string name="files_add_jellyfin">زیادکردنی ڕاژەی Jellyfin</string>
     <string name="files_no_subfolders">هیچ بوخچەیەک لێرە نییە.</string>
     <string name="files_select_all">هەموو هەڵبژێرە</string>
     <string name="files_select_none">هەڵبژاردن پاک بکەرەوە</string>

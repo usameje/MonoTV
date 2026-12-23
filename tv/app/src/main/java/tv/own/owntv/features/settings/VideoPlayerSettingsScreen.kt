@@ -537,7 +537,7 @@ private fun liveLatencyLabelRes(mode: tv.own.owntv.core.settings.LiveLatency): I
 /**
  * The Video player rows of one Stage settings group: its parts, each under a sub-heading, drawn
  * inside the Settings page that hosts them. The rows' values, their popups and the Quick pins are
- * defined here; [StageSettingsPage] draws the frame around them.
+ * defined here; [MonoSettingsPageScaffold] draws the frame around them.
  */
 @Composable
 internal fun VideoPlayerGroupRows(

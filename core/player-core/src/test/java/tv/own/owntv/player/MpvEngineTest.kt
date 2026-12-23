@@ -156,6 +156,32 @@ class MpvEngineTest {
         assertEquals(null, h.player.nextUp.value)
     }
 
+    /** A portal's link is fetched as each episode loads; one it refuses is said, not skipped over. */
+    @Test
+    fun episodeLinksAreFetchedAsEachOneLoads() {
+        val asked = mutableListOf<String>()
+        fun episode(name: String, link: suspend () -> String) =
+            PlaylistItem("stored-$name", MediaMeta(title = name), resolveUrl = { asked += name; link() })
+        h.player.playEpisodes(listOf(
+            episode("one") { "http://example.test/one?token=1" },
+            episode("two") { "http://example.test/two?token=2" },
+            episode("three") { throw java.io.IOException("refused") },
+        ), startIndex = 0)
+        h.settle()
+        assertEquals(listOf("one"), asked)
+        assertEquals(listOf("http://example.test/one?token=1"), h.core.loads)
+
+        h.player.next()
+        h.settle()
+        assertEquals("http://example.test/two?token=2", h.core.loads.last())
+        assertEquals("two", h.player.currentMeta.value.title)
+
+        h.player.next()
+        h.settle()
+        assertTrue(h.player.errorInfo.value != null)
+        assertEquals(2, h.core.loads.size)
+    }
+
     /** An episode the playlist gives no title is still named, by its show and number. */
     @Test
     fun anUntitledNextEpisodeIsStillTheNextOne() {

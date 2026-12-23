@@ -408,7 +408,6 @@
     <string name="files_add_folder">Přidat složku</string>
     <string name="files_add_this_folder">Přidat tuto složku</string>
     <string name="files_folder_added">Přidáno</string>
-    <string name="files_add_jellyfin">Přidat server Jellyfin</string>
     <string name="files_no_subfolders">Nejsou zde žádné složky.</string>
     <string name="files_select_all">Vybrat vše</string>
     <string name="files_select_none">Zrušit výběr</string>

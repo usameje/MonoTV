@@ -122,7 +122,6 @@ internal class InMemoryMetadataDao : MetadataDao {
     override suspend fun getMatch(localKey: String): MetadataMatchEntity? = matches[localKey]
     override suspend fun getMatches(keys: List<String>): List<MetadataMatchEntity> = keys.mapNotNull { matches[it] }
     override suspend fun upsertMatch(match: MetadataMatchEntity) { matches[match.localKey] = match }
-    override suspend fun upsertMatches(matches: List<MetadataMatchEntity>) { matches.forEach { this.matches[it.localKey] = it } }
     override suspend fun deleteMatch(localKey: String) { matches.remove(localKey) }
     override suspend fun getCache(key: String): MetadataCacheEntity? = caches[key]
     override suspend fun getCaches(keys: List<String>): List<MetadataCacheEntity> = keys.mapNotNull { caches[it] }

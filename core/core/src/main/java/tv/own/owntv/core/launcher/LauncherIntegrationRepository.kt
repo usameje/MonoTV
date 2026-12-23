@@ -5,12 +5,9 @@ package tv.own.owntv.core.launcher
  * publisher remains the implementation detail for now.
  */
 class LauncherIntegrationRepository(
-    private val planner: LauncherRecommendationPlanner,
     private val resolver: LauncherLaunchResolver,
     private val tvHomeRepository: tv.own.owntv.core.tv.TvHomeRepository,
 ) {
-    suspend fun buildSnapshot(profileId: Long): LauncherSnapshot = planner.buildSnapshot(profileId)
-
     suspend fun refreshProfile(profileId: Long, allowBrowsableRequest: Boolean = false) =
         tvHomeRepository.refreshProfile(profileId, allowBrowsableRequest)
 

@@ -45,14 +45,12 @@ import tv.own.owntv.mobile.ui.stage.stageText
 internal fun FilePlaceKind.label(): String = stringResource(
     when (this) {
         FilePlaceKind.DEVICE -> R.string.download_to_device
-        FilePlaceKind.JELLYFIN -> R.string.setup_jellyfin
         FilePlaceKind.WEBDAV -> R.string.server_protocols
     },
 )
 
 internal fun FilePlaceKind.icon(): ImageVector = when (this) {
     FilePlaceKind.DEVICE -> MobileIcons.Phone
-    FilePlaceKind.JELLYFIN -> MobileIcons.PlaylistPlay
     FilePlaceKind.WEBDAV -> MobileIcons.Storage
 }
 
@@ -60,10 +58,10 @@ internal fun FilePlaceKind.icon(): ImageVector = when (this) {
  * Files' Manage sheet, drawn from core's [FilePlacePicker]: the added folders with Remove, then Add →
  * kind → server → folders, "Add this folder" as often as the user likes. A folder on this phone comes
  * from the system's folder picker, which grants the lasting access Files needs to read it. A new
- * Jellyfin server is added in Settings ([onAddJellyfin]); a new WebDAV server in the shared server sheet.
+ * WebDAV server is added in the shared server sheet.
  */
 @Composable
-internal fun FilePlacesSheet(onAddJellyfin: () -> Unit, picker: FilePlacePicker = koinInject()) {
+internal fun FilePlacesSheet(picker: FilePlacePicker = koinInject()) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val step by picker.step.collectAsStateWithLifecycle()
@@ -98,7 +96,7 @@ internal fun FilePlacesSheet(onAddJellyfin: () -> Unit, picker: FilePlacePicker 
                 }, icon = kind.icon(), chevron = true)
             }
         }
-        is Step.Servers -> ServersSheet(current, picker, onAddJellyfin)
+        is Step.Servers -> ServersSheet(current, picker)
         is Step.Browse -> BrowseSheet(current, picker, places)
     }
 }
@@ -113,10 +111,8 @@ private fun SheetNote(text: String, danger: Boolean = false) {
 @Composable
 private fun PlaceItem(place: FilePlace, picker: FilePlacePicker) {
     val servers by picker.webdavServers.collectAsStateWithLifecycle()
-    val jellyfin by picker.jellyfinSources.collectAsStateWithLifecycle(emptyList())
     val where = when (place.kind) {
         FilePlaceKind.DEVICE -> StorageAccess.folderLabel(place.location)
-        FilePlaceKind.JELLYFIN -> jellyfin.firstOrNull { it.url == place.server && it.username == place.user }?.name ?: place.server
         FilePlaceKind.WEBDAV -> (listOfNotNull(servers.firstOrNull { it.id == place.server }?.title) + place.segments).joinToString(" / ")
     }
     StageMenuItem(
@@ -129,23 +125,15 @@ private fun PlaceItem(place: FilePlace, picker: FilePlacePicker) {
 }
 
 @Composable
-private fun ServersSheet(step: Step.Servers, picker: FilePlacePicker, onAddJellyfin: () -> Unit) {
+private fun ServersSheet(step: Step.Servers, picker: FilePlacePicker) {
     val destination = koinInject<DownloadDestination>()
     MobileBottomSheet(onDismissRequest = picker::back, title = step.kind.label()) {
         StageSheetHeader(step.kind.label(), eyebrow = stringResource(R.string.files_add_folder))
-        if (step.kind == FilePlaceKind.JELLYFIN) {
-            val sources by picker.jellyfinSources.collectAsStateWithLifecycle(emptyList())
-            sources.forEach { source ->
-                StageMenuItem(source.name, onClick = { picker.chooseJellyfin(source) }, icon = MobileIcons.PlaylistPlay, chevron = true)
-            }
-            StageMenuItem(stringResource(R.string.files_add_jellyfin), onClick = { picker.close(); onAddJellyfin() }, icon = MobileIcons.Add)
-        } else {
-            val servers by picker.webdavServers.collectAsStateWithLifecycle()
-            servers.forEach { server ->
-                StageMenuItem(server.title, onClick = { picker.chooseWebdav(server) }, icon = MobileIcons.Storage, chevron = true)
-            }
-            StageMenuItem(stringResource(R.string.download_server_add), onClick = { picker.close(); destination.addServer() }, icon = MobileIcons.Add)
+        val servers by picker.webdavServers.collectAsStateWithLifecycle()
+        servers.forEach { server ->
+            StageMenuItem(server.title, onClick = { picker.chooseWebdav(server) }, icon = MobileIcons.Storage, chevron = true)
         }
+        StageMenuItem(stringResource(R.string.download_server_add), onClick = { picker.close(); destination.addServer() }, icon = MobileIcons.Add)
     }
 }
 

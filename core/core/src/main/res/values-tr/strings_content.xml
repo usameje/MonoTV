@@ -374,7 +374,6 @@
     <string name="files_add_folder">Klasör ekle</string>
     <string name="files_add_this_folder">Bu klasörü ekle</string>
     <string name="files_folder_added">Eklendi</string>
-    <string name="files_add_jellyfin">Jellyfin sunucusu ekle</string>
     <string name="files_no_subfolders">Burada klasör yok.</string>
     <string name="files_select_all">Tümünü seç</string>
     <string name="files_select_none">Seçimi temizle</string>

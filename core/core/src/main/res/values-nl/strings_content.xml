@@ -374,7 +374,6 @@
     <string name="files_add_folder">Map toevoegen</string>
     <string name="files_add_this_folder">Deze map toevoegen</string>
     <string name="files_folder_added">Toegevoegd</string>
-    <string name="files_add_jellyfin">Jellyfin-server toevoegen</string>
     <string name="files_no_subfolders">Geen mappen hier.</string>
     <string name="files_select_all">Alles selecteren</string>
     <string name="files_select_none">Selectie wissen</string>

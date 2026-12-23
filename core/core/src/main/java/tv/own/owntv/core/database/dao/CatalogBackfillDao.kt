@@ -27,17 +27,10 @@ interface CatalogBackfillDao {
     )
     suspend fun pending(sourceId: Long, mediaType: MediaType): List<CatalogBackfillEntity>
 
-    /** One category's plan — the read-through path, when the user opens a category directly. */
-    @Query(
-        "SELECT * FROM catalog_backfill WHERE sourceId = :sourceId AND mediaType = :mediaType " +
-            "AND categoryRemoteId = :categoryRemoteId",
-    )
-    suspend fun forCategory(sourceId: Long, mediaType: MediaType, categoryRemoteId: String): CatalogBackfillEntity?
-
     /**
      * One category's plan, found by the *local* row id.
      *
-     * [forCategory] keys on the portal's own id, which is what the drain works in. A browse screen
+     * The drain works in the portal's own category ids. A browse screen
      * only ever has the local `categories.id`, and making every caller translate first would mean a
      * second query for the common case where there is no plan at all.
      */

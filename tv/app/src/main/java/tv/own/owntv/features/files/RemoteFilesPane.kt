@@ -58,7 +58,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import tv.own.owntv.R
-import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.download.DownloadServerProfile
 import tv.own.owntv.core.files.FileListing
 import tv.own.owntv.core.files.FilePlaceKind
@@ -86,48 +85,38 @@ import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageText
 
-/** Where a server tab starts: an added folder, or a whole server when nothing was added for that kind. */
+/** Where the server tab starts: an added folder, or a whole server when nothing was added. */
 internal data class RemoteRoot(
     val name: String,
-    val jellyfin: SourceEntity? = null,
-    val webdav: DownloadServerProfile? = null,
-    /** The Jellyfin folder's item id; null = the account's libraries. */
-    val jellyfinFolder: String? = null,
+    val webdav: DownloadServerProfile,
     /** The WebDAV folder's path inside its server. */
     val webdavPath: List<String> = emptyList(),
 )
 
-/** The starting points of a server tab, from the profile's added folders on servers that are still there. */
-internal fun remoteRoots(kind: FilePlaceKind, places: FilePlaces, jellyfin: List<SourceEntity>, webdav: List<DownloadServerProfile>): List<RemoteRoot> =
-    if (kind == FilePlaceKind.JELLYFIN) {
-        val added = places.of(kind).mapNotNull { place ->
-            val source = jellyfin.firstOrNull { it.url == place.server && it.username == place.user } ?: return@mapNotNull null
-            RemoteRoot(place.name, jellyfin = source, jellyfinFolder = place.location)
-        }
-        added.ifEmpty { jellyfin.map { RemoteRoot(it.name, jellyfin = it) } }
-    } else {
-        val added = places.of(kind).mapNotNull { place ->
-            val server = webdav.firstOrNull { it.id == place.server } ?: return@mapNotNull null
-            RemoteRoot(place.name, webdav = server, webdavPath = place.segments)
-        }
-        added.ifEmpty { webdav.map { RemoteRoot(it.title, webdav = it) } }
+/** The starting points of the server tab, from the profile's added folders on servers that are still there. */
+internal fun remoteRoots(places: FilePlaces, webdav: List<DownloadServerProfile>): List<RemoteRoot> {
+    val added = places.of(FilePlaceKind.WEBDAV).mapNotNull { place ->
+        val server = webdav.firstOrNull { it.id == place.server } ?: return@mapNotNull null
+        RemoteRoot(place.name, webdav = server, webdavPath = place.segments)
     }
+    return added.ifEmpty { webdav.map { RemoteRoot(it.title, webdav = it) } }
+}
 
-/** Where a remote tab is. Files is dropped while a file plays, so this lives as long as the app, not the screen. */
+/** Where the server tab is. Files is dropped while a file plays, so this lives as long as the app, not the screen. */
 private class RemoteSpot {
     var rootIndex by mutableIntStateOf(-1)
-    var trail by mutableStateOf(listOf<Pair<String, String>>())
+    var trail by mutableStateOf(listOf<String>())
     var focusedPath by mutableStateOf<String?>(null)
 }
 
-private val remoteSpots = FilePlaceKind.entries.associateWith { RemoteSpot() }
+private val remoteSpot = RemoteSpot()
 
 private const val UP = "up:"
 
 /** A finished folder load: which starting point and folders it is for, and the listing (null for the starting points). */
 private data class RemoteLoaded(
     val rootIndex: Int,
-    val trail: List<Pair<String, String>>,
+    val trail: List<String>,
     val result: Result<Pair<FileListing, List<LocalFile>>>?,
 )
 
@@ -216,23 +205,18 @@ internal fun FolderPath(segments: List<String>, park: FocusPark, modifier: Modif
 }
 
 /**
- * Files' Jellyfin and WebDAV tabs: the starting points, then a server's folders laid out exactly like
- * a device folder — the same cards, details, sort and view. Jellyfin items play and report like films
- * from Movies; WebDAV files play with the server's sign-in and keep their place like device files.
+ * Files' WebDAV tab: the starting points, then a server's folders laid out exactly like a device
+ * folder — the same cards, details, sort and view. Its files play with the server's sign-in and keep
+ * their place like device files.
  */
 @Composable
 internal fun RemoteFilesPane(
-    kind: FilePlaceKind,
     roots: List<RemoteRoot>,
     header: @Composable () -> Unit,
     active: Boolean,
     restoreFocus: Boolean,
     onRestored: () -> Unit,
     onEntryHook: ((() -> Boolean)?) -> Unit,
-    onOpenMusic: (() -> Unit)?,
-    /** Put on the Jellyfin music button, so closing music lands back on it. */
-    musicFocus: FocusRequester,
-    onPlayJellyfin: (SourceEntity, List<LocalFile>, LocalFile, Long) -> Unit,
     onPlayWebdav: (DownloadServerProfile, FileListing, List<LocalFile>, LocalFile, Long, Long?) -> Unit,
     modifier: Modifier = Modifier,
     settings: SettingsRepository = koinInject(),
@@ -251,11 +235,10 @@ internal fun RemoteFilesPane(
     val progressFlow = remember(profile) { profile?.let(progressStore::observe) ?: flowOf(emptyMap()) }
     val progress by progressFlow.collectAsStateWithLifecycle(emptyMap())
     val http = koinInject<okhttp3.OkHttpClient>()
-    val jellyfinClient = koinInject<tv.own.owntv.core.jellyfin.JellyfinClient>()
-    val media = remember { FilesMediaPreview(http) { jellyfinClient.albumArt(it) } }
+    val media = remember { FilesMediaPreview(http) }
 
-    // Where the tab is: a starting point and the folders opened inside it (id, name), or the list of starting points.
-    val spot = remoteSpots.getValue(kind)
+    // Where the tab is: a starting point and the folders opened inside it, or the list of starting points.
+    val spot = remoteSpot
     var rootIndex by spot::rootIndex
     var trail by spot::trail
     val root = roots.getOrNull(rootIndex)
@@ -263,11 +246,7 @@ internal fun RemoteFilesPane(
     val (contents, contentsFresh) = rememberLoaded(listOf(root, trail, sort, refresh)) {
         val result = root?.let { at ->
             try {
-                val listing = when {
-                    at.jellyfin != null -> remote.jellyfin(at.jellyfin, trail.lastOrNull()?.first ?: at.jellyfinFolder)
-                    at.webdav != null -> remote.webdav(at.webdav, at.webdavPath + trail.map { it.first })
-                    else -> throw IOException("No server")
-                }
+                val listing = remote.webdav(at.webdav, at.webdavPath + trail)
                 Result.success(listing to listing.visible(sort.first, sort.second))
             } catch (e: IOException) {
                 Result.failure(e)
@@ -295,20 +274,20 @@ internal fun RemoteFilesPane(
     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
     // A folder being opened is focused only once its own list is on screen.
     val wanted = pendingFocus?.takeIf { contentsFresh } ?: focusedPath
-    // Leaving a folder focuses it in its parent; a remote folder is known there by its id, not its address.
-    val focusedIndex = entries.indexOfFirst { it.location == wanted || "$UP${RemoteFiles.jellyfinId(it) ?: it.name}" == wanted }
+    // Leaving a folder focuses it in its parent; a remote folder is known there by its name, not its address.
+    val focusedIndex = entries.indexOfFirst { it.location == wanted || "$UP${it.name}" == wanted }
         .takeIf { it >= 0 } ?: if (entries.isEmpty()) -1 else 0
     val selected = entries.getOrNull(focusedIndex)
     var selectedArtwork by remember(selected) { mutableStateOf<Bitmap?>(null) }
     val (listState, gridState) = rememberFolderScroll(
-        "${kind.name}:$shownIndex:${shownTrail.joinToString("/") { it.first }}",
+        "WEBDAV:$shownIndex:${shownTrail.joinToString("/")}",
         (focusedIndex - 2).coerceAtLeast(0),
     )
 
     fun goUp() {
         park.park()
         if (trail.isNotEmpty()) {
-            pendingFocus = UP + trail.last().first
+            pendingFocus = UP + trail.last()
             trail = trail.dropLast(1)
         } else {
             pendingFocus = "root:$rootIndex"
@@ -319,12 +298,11 @@ internal fun RemoteFilesPane(
     fun start(file: LocalFile, position: Long) {
         val at = root ?: return
         val shown = listing?.second ?: return
-        at.jellyfin?.let { onPlayJellyfin(it, shown, file, position) }
-        at.webdav?.let { onPlayWebdav(it, listing.first, shown, file, position, profile) }
+        onPlayWebdav(at.webdav, listing.first, shown, file, position, profile)
     }
 
     fun play(file: LocalFile) {
-        val position = file.resumeMs ?: progressStore.resumePosition(progress, file)
+        val position = progressStore.resumePosition(progress, file)
         if (position == null || position <= 0) start(file, 0) else resume = file to position
     }
 
@@ -332,10 +310,9 @@ internal fun RemoteFilesPane(
         when {
             shownRoot == null -> { park.park(); pendingFocus = ""; rootIndex = file.location.removePrefix("root:").toInt(); trail = emptyList() }
             file.kind == LocalFileKind.FOLDER -> {
-                val id = RemoteFiles.jellyfinId(file) ?: file.name
                 park.park()
                 pendingFocus = ""
-                trail = trail + (id to file.name)
+                trail = trail + file.name
             }
             else -> play(file)
         }
@@ -352,8 +329,6 @@ internal fun RemoteFilesPane(
         }
         onDispose { onEntryHook(null) }
     }
-    // Back from the player: Jellyfin's resume points may have moved, so the folder is read again.
-    LaunchedEffect(restoreFocus) { if (restoreFocus && root?.jellyfin != null) refresh++ }
     // A folder opened or left, or playback closed: focus lands on the remembered entry once the list is there.
     LaunchedEffect(active, restoreFocus, pendingFocus, contents, contentsFresh, rootIndex, view) {
         if (!active || !contentsFresh) return@LaunchedEffect
@@ -372,19 +347,15 @@ internal fun RemoteFilesPane(
             when {
                 shownRoot == null -> stringResource(R.string.files_title)
                 shownTrail.isEmpty() -> shownRoot.name
-                else -> shownTrail.last().second
+                else -> shownTrail.last()
             },
             modifier = Modifier.widthIn(max = 920.mpx), color = StageColors.Text, style = stageText(46, 800, (-1).mpxSp),
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         header()
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
-            if (shownRoot == null) {
-                if (onOpenMusic != null) StageButton(stringResource(R.string.jellyfin_music), onOpenMusic, Modifier.focusRequester(headerFocus).focusRequester(musicFocus),
-                    icon = OwnTVIcon.EQ, height = 50.mpx, textSize = 19)
-            }
             FolderPath(
-                if (shownRoot == null) emptyList() else listOf(shownRoot.name) + shownTrail.map { it.second },
+                if (shownRoot == null) emptyList() else listOf(shownRoot.name) + shownTrail,
                 park, Modifier.weight(1f).height(50.mpx),
             )
             if (shownRoot != null) StageSearchField(query, { query = it }, stringResource(R.string.common_search),
@@ -405,7 +376,7 @@ internal fun RemoteFilesPane(
                 val card: @Composable (Int, LocalFile) -> Unit = { index, file ->
                     val badge = when {
                         file.kind == LocalFileKind.FOLDER -> null
-                        (file.resumeMs ?: progressStore.resumePosition(progress, file)) != null -> stringResource(R.string.common_resume)
+                        progressStore.resumePosition(progress, file) != null -> stringResource(R.string.common_resume)
                         else -> null
                     }
                     FilesCard(
@@ -458,7 +429,6 @@ internal fun RemoteFilesPane(
                 menu = null
                 val at = root
                 scope.launch {
-                    at?.jellyfin?.let { downloads.jellyfin(it, file) }
                     at?.webdav?.let { server ->
                         val category = fileCategories.ofPaths(listOf(file.location))[file.location]
                         gate.run(category ?: ItemCategory.Found(null)) { downloads.webdav(server, file) }
@@ -486,8 +456,8 @@ internal fun RemoteFilesPane(
             width = 720.mpx,
             buttons = { StagePopupButton(stringResource(R.string.common_done), { info = null }) },
         ) {
-            // A Jellyfin entry has no address worth showing; a WebDAV file's has no sign-in in it.
-            if (!file.isJellyfin) Text(file.location, color = StageColors.Text, style = stageText(20, 500))
+            // The address has no sign-in in it.
+            Text(file.location, color = StageColors.Text, style = stageText(20, 500))
             file.sizeBytes?.let { Text(Formatter.formatFileSize(context, it), color = StageColors.Muted, style = stageText(20, 500)) }
         }
     }

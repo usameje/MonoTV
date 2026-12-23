@@ -203,25 +203,6 @@ the start or end of every name. Saving refreshes the playlist. Guide matching st
 provider's names, channels you renamed in Customize keep your name, and favourites and history stay
 put. Switch it off and the next refresh brings the original names back.
 
-### Jellyfin
-
-OwnTV connects to a Jellyfin 10.10 or later server you already run; setting up the server itself is
-done in Jellyfin.
-
-**Where:** Settings → Sources & guide → Playlists → Add Source → **Jellyfin**
-
-Enter the server's address, then sign in with your Jellyfin username and password, or choose
-**Quick Connect** and enter the code it shows in Jellyfin on a device that is already signed in. You can
-also send the address, username and password from the Companion page and confirm the sign-in on the TV. OwnTV then lists the server's libraries; choose **Start Import**. The server joins your playlists.
-
-Select the server in the playlist switcher to browse and search its movie and series libraries. The
-playlist menu lets you rename, re-sync or sign out. Movies and episodes play in OwnTV and resume where
-you left off, in OwnTV or in Jellyfin; recently watched titles and finished episodes sync with the server.
-
-The server also appears in **Files** under the **Jellyfin** tab. Open **Jellyfin music** there to browse
-artists, albums and songs, with **Recently added**, **Recently played** and search. The player queues the
-album and uses Jellyfin's lyrics and artwork when the server has them.
-
 ### WebDAV and SMB servers
 
 **Where:** Settings → Sources & guide → Playlists → Add Source → **WebDAV** or **SMB** ·
@@ -264,10 +245,10 @@ If a download server goes offline, OwnTV asks whether to continue the affected d
 TV. **Stop** leaves it as **Failed · Connection lost** with **Retry**. Either choice leaves your
 saved location unchanged.
 
-For an encrypted backup, set a password and select **Sources** to include Jellyfin sign-in
-and your saved SMB and WebDAV accounts, passwords and destination. **Settings** also includes
+For an encrypted backup, set a password and select **Sources** to include
+your saved SMB and WebDAV accounts, passwords and destination. **Settings** also includes
 the server list and folder choices. Select **History** and **Resume** for viewing activity.
-Jellyfin uses its session token. If the server invalidates it, sign in again. Android may
+Android may
 ask for access to a local folder again after a reinstall or on a different device.
 The backup stores locations and account details. Media files stay in their folders.
 
@@ -715,7 +696,7 @@ the top of the page.
 ### 🔑 Use your own key instead — recommended
 **Where:** Settings → Content & metadata → Metadata → TMDB → **Get advanced TMDB info**
 A free personal TMDB key removes the shared limit. It's 32 characters, so send it from your phone by
-QR + PIN rather than typing it. A self-hosted Cloudflare Worker also works (one is in the repo).
+QR + PIN rather than typing it.
 
 ### 🔎 Fix a wrong match
 **Where:** long-press a film or show
@@ -889,10 +870,10 @@ to jump to that line. **Shuffle** changes the queue order and **Repeat** cycles 
 and one. Press Back to keep playing from the top bar, then **Expand** to return. After a minute
 without remote input, the screen switches to ambient mode while music plays. Press any key to wake it.
 
-Files always has a **This device** tab; a **Jellyfin** tab appears once a Jellyfin server is added and a
-**WebDAV** tab once a WebDAV or SMB server is saved (see **Jellyfin** and **WebDAV and SMB servers** above). **Manage
+Files always has a **This device** tab; a **WebDAV** tab appears once a
+WebDAV or SMB server is saved (see **WebDAV and SMB servers** above). **Manage
 folders** lists the folders you added to Files; until you add one, each tab opens at the top of the
-storage or server. Choose **Add folder**, pick **This device**, **Jellyfin** or **WebDAV** and the
+storage or server. Choose **Add folder**, pick **This device** or **WebDAV** and the
 server, then tick the folders you want — **Select all** ticks every folder in the list — and choose
 **Add folders**, or open a folder and choose **Add this folder**.
 

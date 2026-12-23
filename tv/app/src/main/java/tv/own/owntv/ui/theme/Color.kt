@@ -16,9 +16,6 @@ import tv.own.owntv.core.theme.OwnTVPalette
  * Compose's [Color], which core cannot do — it carries the Compose runtime, not `compose-ui`.
  */
 
-// Brand mark color (the OwnTV play logo) — constant.
-val AccentCyan = Color(OwnTVPalette.AccentCyan)
-
 // ---------------- DARK (M3 dark over near-black #040e0b) ----------------
 val DarkBackground = Color(OwnTVPalette.DarkBackground) // Option A — nav + inter-panel gap surface
 val DarkSurface = Color(OwnTVPalette.DarkSurface)

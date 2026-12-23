@@ -732,6 +732,7 @@
     <string name="settings_sources_resync">إعادة المزامنة</string>
     <string name="settings_sources_delete_title">هل تريد حذف «<xliff:g id="name">%1$s</xliff:g>»؟</string>
     <string name="settings_sources_delete_message">يؤدي ذلك إلى إزالة المصدر وجميع قنواته وأفلامه ومسلسلاته من كل ملف شخصي.</string>
+    <string name="settings_sources_type_retired">لم يعد مدعومًا. يمكنك حذفه فقط.</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
@@ -1550,7 +1551,7 @@
     <string name="settings_line_measured_stats">معدل الإطارات ومعدل البت والإطارات المفقودة مباشرة</string>
     <string name="settings_line_logging">سجل كامل لتقارير الأخطاء</string>
     <string name="settings_help_profiles">لكل مشاهد مفضلاته وسجل مشاهدته ونقاط الاستئناف وصفوف الصفحة الرئيسية الخاصة به. يعرض وضع الأطفال الفئات التي تسمح بها فقط، ويمنع رمز PIN أي شخص آخر من فتح الملف الشخصي.</string>
-    <string name="settings_help_playlists">أضف قائمة تشغيل من رابط أو تسجيل دخول Xtream أو بوابة Stalker أو خادم Jellyfin أو ملف، أو أعد مزامنة إحداها، أو احذفها.</string>
+    <string name="settings_help_playlists">أضف قائمة تشغيل من رابط أو تسجيل دخول Xtream أو بوابة Stalker أو ملف، أو أعد مزامنة إحداها، أو احذفها.</string>
     <string name="settings_help_epg_sources">أضف مصدر دليل XMLTV عبر رابطه، أو حدّثه، أو احذفه. تملأ المصادر دليل التلفاز وسطور البرامج في البث المباشر.</string>
     <string name="settings_help_guide_days">عدد أيام البرامج التي يخزنها الدليل مسبقًا. أيام أقل تعني تحديثًا أسرع للدليل وقاعدة بيانات أصغر.</string>
     <string name="settings_help_catchup_timezone">تشغّل المشاهدة الاستدراكية البرامج من أرشيف مزوّدك. يستخدم الوضع التلقائي المنطقة الزمنية التي يعلنها مزوّدك، أو ساعة التلفاز نفسها إن لم يعلن عنها؛ اختر إزاحة UTC ثابتة إذا ظلت المشاهدة تبدأ في وقت خاطئ.</string>
@@ -1584,7 +1585,6 @@
     <string name="settings_help_mini">المشغّل الصغير الذي يُبقي القناة تعمل في زاوية أثناء التصفح. اختر حجمه والزاوية التي يظهر فيها.</string>
     <string name="settings_help_pip">اضغط على الرئيسية أو افتح تطبيقًا آخر أثناء تشغيل فيديو بملء الشاشة أو في المشغّل المصغّر، فيستمر تشغيله في نافذة صغيرة فوق باقي شاشة التلفزيون. افتح MonoTV مجددًا لإعادته إلى ملء الشاشة، وأغلق النافذة لإيقاف التشغيل. يبقى العرض المتعدد داخل MonoTV.</string>
     <string name="settings_key_palette">لوحة الألوان</string>
-    <string name="settings_live_preview_note">تظهر التغييرات هنا أثناء التنقل، قبل أن تغادر الصف.</string>
     <string name="settings_synced_at">المزامنة: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">قيد الاستخدام</string>
     <string name="settings_profile_kids">وضع الأطفال</string>
@@ -1663,7 +1663,7 @@
     </plurals>
     <string name="settings_line_add_from_phone">املأ النموذج في متصفح جهاز آخر</string>
     <string name="settings_add_type_here">اكتب هنا</string>
-    <string name="settings_line_add_type_here">Xtream أو M3U أو Stalker أو Jellyfin بجهاز التحكم</string>
+    <string name="settings_line_add_type_here">Xtream أو M3U أو Stalker بجهاز التحكم</string>
     <string name="settings_help_add_from_phone">افتح العنوان أو امسح الرمز في متصفح أي جهاز على شبكة Wi-Fi نفسها — هاتف أو حاسوب أو تلفاز آخر — واملأ قائمة التشغيل هناك ثم أرسلها إلى هنا. أسرع بكثير من كتابة عنوان URL بجهاز التحكم.</string>
     <string name="settings_remote_waiting">في انتظار الجهاز الآخر</string>
     <string name="settings_remote_nothing_yet">لم يصل شيء بعد</string>
@@ -1676,7 +1676,7 @@
     <string name="settings_help_edit_from_phone">يفتح قائمة التشغيل هذه في متصفح على هاتف أو جهاز لوحي أو كمبيوتر على شبكة Wi-Fi نفسها. لا تُعرض هناك أبدًا كلمات المرور وعناوين MAC وعناوين قوائم M3U: اتركها فارغة للاحتفاظ بها. ما ترسله يملأ هذه الشاشة، ولا يتغير شيء حتى تضغط حفظ.</string>
     <string name="settings_key_stop_back">إيقاف والرجوع</string>
     <string name="settings_source_type">النوع</string>
-    <string name="settings_line_source_type">Xtream أو M3U أو بوابة Stalker أو Jellyfin أو WebDAV أو SMB</string>
+    <string name="settings_line_source_type">Xtream أو M3U أو بوابة Stalker أو WebDAV أو SMB</string>
     <string name="settings_choose_local_file">اختيار ملف محلي…</string>
     <string name="settings_line_local_file">‏.m3u أو .m3u8 على هذا التلفاز</string>
     <string name="settings_form_optional">اختياري</string>
@@ -1776,7 +1776,7 @@
     </plurals>
     <string name="settings_customize_hold_note_mobile">اضغط مطولاً على صف: إعادة التسمية · النقل · الإخفاء · أو ابدأ نطاقًا لتغيير الكثير دفعة واحدة.</string>
     <string name="settings_line_quick_channel_numbers_mobile">اكتب رقمًا للتبديل إلى القناة</string>
-    <string name="settings_line_playlists_mobile">إضافة M3U / Xtream / Stalker / Jellyfin أو إعادة مزامنتها أو إزالتها</string>
+    <string name="settings_line_playlists_mobile">إضافة M3U / Xtream / Stalker أو إعادة مزامنتها أو إزالتها</string>
     <string name="settings_line_accent_mobile">يلوّن الأزرار والتمييزات والأشرطة في كل مكان</string>
     <string name="settings_line_glass_bg_mobile">أشرطة ولوحات زجاجية مصقولة، صورة الخلفية</string>
     <string name="settings_line_popup_size_mobile">تغيير حجم اللوحات والقوائم دون تغيير نصها</string>

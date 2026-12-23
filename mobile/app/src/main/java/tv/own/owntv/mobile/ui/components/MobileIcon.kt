@@ -158,7 +158,7 @@ object MobileIcons {
     /**
      * Share: three nodes and the two lines between them.
      *
-     * Drawn to match the television's `OwnTVIcon.SHARE`. Reporting a stream was a [BugReport]
+     * Drawn to match the television's `OwnTVIcon.SHARE`. Reporting a stream was a bug icon
      * here and this there; the television's is the reference, and "share this readout" is nearer to
      * what the button does than "file a bug" is.
      */
@@ -204,14 +204,6 @@ object MobileIcons {
     val Favorite: ImageVector by lazy { stage(StageGlyph.FAVORITE, filled = true) }
     val FavoriteBorder: ImageVector by lazy { stage(StageGlyph.FAVORITE) }
     val Info: ImageVector by lazy { stage(StageGlyph.INFO) }
-    val BugReport: ImageVector by lazy {
-        glyph() {
-            box(7.5f, 8f, 16.5f, 20f, 4.5f)
-            line(7.5f, 12f, 3.5f, 12f); line(16.5f, 12f, 20.5f, 12f)
-            line(7.5f, 17f, 4f, 19f); line(16.5f, 17f, 20f, 19f)
-            line(9.5f, 6.5f, 8f, 4f); line(14.5f, 6.5f, 16f, 4f)
-        }
-    }
     val Build: ImageVector by lazy {
         glyph() {
             outline {

@@ -37,10 +37,6 @@ class LauncherRecommendationPlanner(
         private const val WATCH_NEXT_COMPLETE_FRACTION = 0.95f
     }
 
-    suspend fun buildSnapshot(profileId: Long): LauncherSnapshot = withContext(Dispatchers.IO) {
-        LauncherSnapshot(profileId = profileId, continuationItems = buildContinuationItems(profileId))
-    }
-
     /** The launcher's Watch Next: the newest films and episodes together, capped. */
     suspend fun buildContinuationItems(profileId: Long): List<LauncherContinuationItem> =
         ContinueWatchingLimits.mixed(buildContinuationCandidates(profileId))

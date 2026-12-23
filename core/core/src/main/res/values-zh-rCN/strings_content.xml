@@ -357,7 +357,6 @@
     <string name="files_add_folder">添加文件夹</string>
     <string name="files_add_this_folder">添加此文件夹</string>
     <string name="files_folder_added">已添加</string>
-    <string name="files_add_jellyfin">添加 Jellyfin 服务器</string>
     <string name="files_no_subfolders">这里没有文件夹。</string>
     <string name="files_select_all">全选</string>
     <string name="files_select_none">清除选择</string>

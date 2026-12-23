@@ -900,12 +900,6 @@ class SettingsRepository(
         }
     }
 
-    // --- Startup: auto-open the last-watched live channel (default OFF) — legacy, now migrated to startupMode ---
-    val resumeLastChannel: Flow<Boolean> = prefsFlow { it[Keys.RESUME_LAST_CHANNEL] ?: false }
-    suspend fun setResumeLastChannel(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.RESUME_LAST_CHANNEL] = enabled }
-    }
-
     // --- Remember the last selected category so reopening a section lands where you left off — each
     //     profile its own. Written by each section's view model (debounced), read once on restore. ---
     val lastLiveCategory: Flow<String> = profilePositionFlow(Keys.LAST_LIVE_CATEGORY).map { it ?: "" }
@@ -1091,9 +1085,6 @@ class SettingsRepository(
 
     val openSubtitlesApiKey: Flow<String> = prefsFlow { it[Keys.OPEN_SUBTITLES_API_KEY] ?: "" }
     suspend fun setOpenSubtitlesApiKey(key: String) { context.dataStore.edit { it[Keys.OPEN_SUBTITLES_API_KEY] = key.trim() } }
-
-    val openSubtitlesServerUrl: Flow<String> = prefsFlow { it[Keys.OPEN_SUBTITLES_SERVER_URL] ?: "" }
-    suspend fun setOpenSubtitlesServerUrl(url: String) { context.dataStore.edit { it[Keys.OPEN_SUBTITLES_SERVER_URL] = url.trim() } }
 
     suspend fun currentOpenSubtitlesApiKey(): String = context.dataStore.data.first()[Keys.OPEN_SUBTITLES_API_KEY] ?: ""
 

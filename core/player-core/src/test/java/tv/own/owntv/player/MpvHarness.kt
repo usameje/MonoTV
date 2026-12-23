@@ -142,7 +142,7 @@ internal class MpvHarness(attachInitially: Boolean = true) {
         val localeStore = LocaleStore.from(app)
         settings = SettingsRepository(app, localeStore)
         val metadata = MetadataRepository(inert(), inert(), settings, MetadataOverrideStore(app), inert(), inert(),
-            tv.own.owntv.core.jellyfin.JellyfinClient(app, okhttp3.OkHttpClient()), inert(), inert(),
+            inert(), inert(),
             tv.own.owntv.core.metadata.EffectiveRatingScheduler(app))
         player = OwnTVPlayer(
             context = app,

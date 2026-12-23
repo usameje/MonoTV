@@ -31,8 +31,3 @@ data class LauncherContinuationItem(
     val episodeNumber: Int? = null,
     val year: Int? = null,
 )
-
-data class LauncherSnapshot(
-    val profileId: Long,
-    val continuationItems: List<LauncherContinuationItem>,
-)

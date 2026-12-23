@@ -69,7 +69,7 @@ class CompanionHttpServerTest {
         assertEquals("NAS", p.name)
         assertEquals("smb3://10.0.0.2/Media/Films", p.server)
         assertEquals("HOME\\me", p.user)
-        // A server password is sent as typed, like Jellyfin's.
+        // A server password is sent as typed.
         assertEquals(" p ", p.pass)
         assertTrue(p.readOnly)
     }

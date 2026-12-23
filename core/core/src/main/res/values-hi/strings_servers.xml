@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="download_server_offline_prompt">आपका डाउनलोड सर्वर ऑफ़लाइन है। इस डिवाइस पर डाउनलोड जारी रखें?</string>
+    <string name="download_server_continue_locally">इस डिवाइस पर जारी रखें</string>
+    <string name="download_server_stop">रोकें</string>
+    <string name="download_to_title">यहाँ डाउनलोड करें</string>
+    <string name="download_to_device">यह डिवाइस</string>
+    <string name="download_to_device_summary">आपका डाउनलोड फ़ोल्डर</string>
+    <string name="download_servers">डाउनलोड सर्वर</string>
+    <string name="download_server_add">सर्वर जोड़ें</string>
+    <string name="download_server_name">नाम (वैकल्पिक)</string>
+    <string name="download_server_plain_http">यह पता http:// से शुरू होता है, इसलिए पासवर्ड बिना एन्क्रिप्शन के जाता है। सर्वर समर्थन करे तो https:// इस्तेमाल करें।</string>
+    <string name="download_server_bad_address">पूरा पता दर्ज करें, जैसे https://server/dav.</string>
+    <string name="download_server_auth_failed">सर्वर ने यह उपयोगकर्ता नाम या पासवर्ड स्वीकार नहीं किया।</string>
+    <string name="download_server_no_permission">यह खाता सर्वर पर उस फ़ोल्डर में नहीं लिख सकता।</string>
+    <string name="download_server_full">सर्वर पर कोई खाली जगह नहीं बची है।</string>
+    <string name="download_server_no_folder">वह फ़ोल्डर सर्वर पर उपलब्ध नहीं है।</string>
+    <string name="download_server_none">अभी कोई डाउनलोड सर्वर नहीं है।</string>
+    <string name="download_server_remove_confirm"><xliff:g id="server">%1$s</xliff:g> हटाएँ? उस पर अभी जा रहे डाउनलोड रुक जाएँगे।</string>
+    <string name="download_server_top_folder">सबसे ऊपर का फ़ोल्डर</string>
+    <string name="setup_webdav">WebDAV</string>
+    <string name="settings_sources_online">ऑनलाइन प्लेलिस्ट</string>
+    <string name="settings_sources_home">होम सर्वर</string>
+    <string name="settings_sources_webdav_use">डाउनलोड और फ़ाइलें</string>
+    <string name="server_read_only">केवल पढ़ने के लिए</string>
+    <string name="server_protection_failed">SMB सुरक्षा उपलब्ध नहीं है</string>
+    <string name="recording_staging">अपलोड से पहले रिकॉर्डिंग डिवाइस पर जगह लेती हैं।</string>
+    <string name="server_protocols">WebDAV · SMB · SMB3 🔒</string>
+    <string name="server_protocol_examples">https://server/dav · smb://host/share · smb3://host/share</string>
+    <string name="setup_smb">SMB</string>
+    <string name="setup_smb_help">पता: smb://host/share, चाहें तो उसके बाद एक फ़ोल्डर। smb:// कनेक्शन पर हस्ताक्षर करता है; smb3:// उसे एन्क्रिप्ट भी करता है। डोमेन खाते के लिए DOMAIN\\user लिखें।</string>
+    <string name="server_read_only_help">केवल-पढ़ने वाले सर्वर ब्राउज़ करने और चलाने के लिए हैं। जिस सर्वर पर डाउनलोड और रिकॉर्डिंग जानी हों, उसके लिए इसे बंद करें।</string>
+</resources>

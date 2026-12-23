@@ -4,7 +4,6 @@ import android.content.Context
 import java.io.File
 import java.nio.file.Files
 import kotlinx.coroutines.test.runTest
-import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -14,7 +13,6 @@ import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.i18n.LocaleStore
-import tv.own.owntv.core.jellyfin.JellyfinClient
 import tv.own.owntv.core.settings.SettingsRepository
 
 /**
@@ -195,7 +193,6 @@ class MetadataDetailsCompletenessTest {
             overrideStore = MetadataOverrideStore(context),
             profileDao = if (kids) kidsProfiles() else nullProxy(ProfileDao::class.java),
             sourceDao = nullProxy(SourceDao::class.java),
-            jellyfin = JellyfinClient(context, OkHttpClient()),
             colonPrefixStore = NoOpColonPrefixStore(),
             normStore = NoOpNormStore(),
             effectiveRatingScheduler = RecordingEffectiveRatingScheduler(context),

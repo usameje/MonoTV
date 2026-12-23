@@ -221,12 +221,12 @@ fun MobileShell(
     val channel by tuner.channel.collectAsStateWithLifecycle()
     val nowNext by tuner.nowNext.collectAsStateWithLifecycle()
     val film by vodTuner.playing.collectAsStateWithLifecycle()
-    // A folder or an album plays as a queue that moves on by itself, so its title and artwork are the
-    // player's current item, not the one that was tapped.
+    // A folder plays as a queue that moves on by itself, so its title is the player's current item,
+    // not the one that was tapped.
     val meta by vodTuner.player.currentMeta.collectAsStateWithLifecycle()
-    val queued = meta.localFile != null || meta.jellyfinTrack != null
+    val queued = meta.localFile != null
     val filmTitle = film?.let { if (queued) meta.title ?: it.title else it.title }.orEmpty()
-    val filmArtwork = film?.let { if (queued) meta.jellyfinTrack?.artwork ?: meta.localFile?.artworkUrl else it.posterUrl }
+    val filmArtwork = film?.let { if (queued) null else it.posterUrl }
     // Only ever ONE view of the picture at a time: the engine renders into a single surface, and a
     // second one attaching would take it away from the first. So no mini player on a screen that is
     // already showing the stream.

@@ -170,18 +170,6 @@ interface ProgressDao {
      */
     @Query(FINISHED_SERIES_SQL)
     fun observeFinishedSeries(profileId: Long): Flow<List<Long>>
-
-    /**
-     * Drops resume positions orphaned by a re-sync (see FavoriteDao.purgeOrphans). Episodes are
-     * excluded — they load lazily, so episode progress is kept and re-attached when the show opens.
-     */
-    @Query(
-        "DELETE FROM playback_progress WHERE " +
-            "(mediaType = 'LIVE'   AND itemId NOT IN (SELECT id FROM channels)) OR " +
-            "(mediaType = 'MOVIE'  AND itemId NOT IN (SELECT id FROM movies))   OR " +
-            "(mediaType = 'SERIES' AND itemId NOT IN (SELECT id FROM series))",
-    )
-    suspend fun purgeOrphans()
 }
 
 internal const val FINISHED_SERIES_SQL =

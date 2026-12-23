@@ -120,7 +120,8 @@ data class SyncContentTypes(
     /** M3U/backup are single-stream (live-only) regardless of the persisted flags. */
     fun constrainedTo(type: SourceType) = when (type) {
         SourceType.M3U, SourceType.LOCAL_BACKUP -> copy(movies = false, series = false)
-        SourceType.JELLYFIN -> copy(live = false)
+        // Retired: nothing of it is ever fetched, so every sync of it is a clean no-op.
+        SourceType.JELLYFIN -> SyncContentTypes(live = false, movies = false, series = false)
         else -> this
     }
 

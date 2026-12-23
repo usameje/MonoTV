@@ -52,9 +52,6 @@ interface MovieDao {
     @Query("SELECT * FROM movies WHERE sourceId = :sourceId AND remoteId = :remoteId LIMIT 1")
     suspend fun findByRemote(sourceId: Long, remoteId: String): MovieEntity?
 
-    @Query("SELECT * FROM movies WHERE sourceId = :sourceId AND remoteId IN (:remoteIds)")
-    suspend fun findByRemoteIds(sourceId: Long, remoteIds: List<String>): List<MovieEntity>
-
     @Query("SELECT remoteId FROM movies WHERE sourceId = :sourceId AND remoteId IS NOT NULL")
     suspend fun remoteIdsForSource(sourceId: Long): List<String>
 
@@ -322,13 +319,6 @@ interface MovieDao {
             "WHERE h.profileId = :profileId AND m.sourceId IN (:sourceIds) AND m.nameKey LIKE '%' || :key || '%' ORDER BY h.watchedAt DESC",
     )
     fun searchHistory(key: String, profileId: Long, sourceIds: List<Long>): PagingSource<Int, MovieEntity>
-
-    @Query(
-        "SELECT m.* FROM movies m " +
-            "INNER JOIN favorites f ON f.itemId = m.id AND f.mediaType = 'MOVIE' " +
-            "WHERE f.profileId = :profileId ORDER BY f.addedAt DESC",
-    )
-    fun pagingFavorites(profileId: Long): PagingSource<Int, MovieEntity>
 
     @Query(
         "SELECT COUNT(*) FROM favorites f INNER JOIN movies m ON m.id = f.itemId " +

@@ -357,7 +357,6 @@
     <string name="files_add_folder">フォルダを追加</string>
     <string name="files_add_this_folder">このフォルダを追加</string>
     <string name="files_folder_added">追加済み</string>
-    <string name="files_add_jellyfin">Jellyfin サーバーを追加</string>
     <string name="files_no_subfolders">ここにはフォルダがありません。</string>
     <string name="files_select_all">すべて選択</string>
     <string name="files_select_none">選択を解除</string>

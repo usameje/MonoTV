@@ -22,9 +22,6 @@ fun Scope.ownTVPlayer(): OwnTVPlayer = OwnTVPlayer(
     playbackPrefs = get(),
     originalLanguage = get(),
     localProgress = get(),
-    jellyfin = get(),
-    jellyfinSources = get(),
-    jellyfinProgress = get(),
 ).also { player ->
     // Every film or episode it plays saves its real picture size, whichever engine decodes it.
     get<tv.own.owntv.core.home.mono.VideoResolutionRecorder>().attach(player.videoSize) { player.currentMediaContentKey }

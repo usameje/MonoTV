@@ -57,10 +57,6 @@ class ProviderTmdbIdResolverTest {
             matches[match.localKey] = match
         }
 
-        override suspend fun upsertMatches(matches: List<MetadataMatchEntity>) {
-            matches.forEach { this.matches[it.localKey] = it }
-        }
-
         override suspend fun deleteMatch(localKey: String) {
             matches.remove(localKey)
         }

@@ -628,10 +628,6 @@ class SettingsViewModel(
         viewModelScope.launch { settings.setMenuLayout(menu, layout) }
     }
 
-    val resumeLastChannel: StateFlow<Boolean> =
-        settings.resumeLastChannel.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
-    fun setResumeLastChannel(enabled: Boolean) { viewModelScope.launch { settings.setResumeLastChannel(enabled) } }
-
     // Per-profile startup landing (v4.0.0): Home / Last channel / Live·Favorites.
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val startupMode: StateFlow<tv.own.owntv.core.settings.StartupMode> =
@@ -1162,17 +1158,6 @@ class SettingsViewModel(
         )
     }
 
-    fun addJellyfin(name: String, connection: tv.own.owntv.core.jellyfin.JellyfinClient.Connection) =
-        runImport { importer.jellyfin(connection, name) }
-
-    fun editJellyfin(id: Long, name: String, connection: tv.own.owntv.core.jellyfin.JellyfinClient.Connection? = null) {
-        viewModelScope.launch { sourceEditor.editJellyfin(id, name, connection) }
-    }
-
-    fun signOutJellyfin(id: Long) {
-        viewModelScope.launch { sourceEditor.signOutJellyfin(id) }
-    }
-
     // ---- "Test" on a saved playlist row ----
 
     /** Null while no test is on screen; [SourceTestUi.Running] while the call is in flight. */
@@ -1354,9 +1339,6 @@ class SettingsViewModel(
         Log.d(TAG, "resync cancel sourceId=${source.id}")
         catalogSyncScheduler.cancelSync(source.id)
     }
-
-    fun getLastSyncStats(sourceId: Long): tv.own.owntv.core.sync.SyncRunStats? =
-        sourceRepository.getLastSyncStats(sourceId)
 
     // Deleting a huge source (hundreds of thousands of cascaded rows) takes a while — surface it
     // per-row so the user can see the removal is in progress instead of a silently frozen list.
@@ -1621,10 +1603,6 @@ class SettingsViewModel(
     val openSubtitlesApiKey: StateFlow<String> = settings.openSubtitlesApiKey
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
     fun setOpenSubtitlesApiKey(key: String) { viewModelScope.launch { settings.setOpenSubtitlesApiKey(key) } }
-
-    val openSubtitlesServerUrl: StateFlow<String> = settings.openSubtitlesServerUrl
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
-    fun setOpenSubtitlesServerUrl(url: String) { viewModelScope.launch { settings.setOpenSubtitlesServerUrl(url) } }
 
     /** TMDB content language ("" = TMDB default en-US, "auto" = device locale, else an ISO 639-1 code). */
     val metadataLanguage: StateFlow<String> =
