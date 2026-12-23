@@ -354,7 +354,8 @@ private fun <T : Any> gridActions(context: MonoBrowseContext<T>, grid: MonoBrows
         onLongClick = dialogs::showMenu,
         onConsumedRestore = { model.nav.setRestore(null) },
         onOpenCategoryPicker = { dialogs.pickerOpen = true },
-        onLongPressCategory = { dialogs.contextCategory = context.selectedItem },
+        // A built-in list has nothing to change, so holding it opens nothing.
+        onLongPressCategory = { dialogs.contextCategory = context.selectedItem?.takeIf { it.canBeManaged } },
         onOpenSearch = { dialogs.searchOpen = true },
         onOpenFilterSort = { dialogs.filterSortOpen = true },
         onUnlockSealed = { context.lockVm.open(model.mediaType, grid.key) },
