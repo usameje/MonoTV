@@ -84,7 +84,7 @@ class GuideFocusTest {
                                 AskedCategoryEffect(categories, rows, key)
                                 val height = LiveGuideMetrics.rowHeight()
                                 GuideCategoryRows(categories, Modifier.width(280.dp).fillMaxHeight().onFocusChanged { categories.hasFocus = it.hasFocus }) {
-                                    categoryRows(rows.map { MonoPickerEntry(LiveRailItem(it), "News", count = 12) }, key, { true }, {}, {}, compact = true) { at ->
+                                    categoryRows(rows.map { MonoPickerEntry(LiveRailItem(it), "News", count = 12) }, key, { true }, {}, {}, wrapText = false) { at ->
                                         Modifier.testTag("row $at").height(height).guideCategory(categories, rows[at], at)
                                     }
                                 }

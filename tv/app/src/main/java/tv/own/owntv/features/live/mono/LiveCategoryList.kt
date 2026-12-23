@@ -121,7 +121,7 @@ internal fun LiveCategoryList(state: LivePageState, modifier: Modifier) {
     }
     val rowHeight = LiveGuideMetrics.rowHeight()
     GuideCategoryRows(focus, modifier.onFocusChanged { focus.hasFocus = it.hasFocus }.categoryKeys(state).focusGroup()) {
-        categoryRows(entries, selectedKey, { it.hasLiveMenu }, state::open, state::categoryMenu, compact = true) { at ->
+        categoryRows(entries, selectedKey, { it.hasLiveMenu }, state::open, state::categoryMenu, wrapText = false) { at ->
             Modifier.height(rowHeight).guideCategory(focus, keys[at], at)
         }
     }
