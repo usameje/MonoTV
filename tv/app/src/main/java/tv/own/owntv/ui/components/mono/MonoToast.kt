@@ -180,7 +180,7 @@ private fun ToastCard(text: String, kind: ToastKind?, modifier: Modifier) {
     val shape = MonoThemeTokens.shapes.medium
     Row(
         modifier = modifier.widthIn(max = MAX_WIDTH)
-            .background(colors.popupSurface, shape)
+            .background(colors.popupSurfaceBare, shape)
             .border(1.dp, colors.popupBorder, shape)
             .padding(horizontal = spacing.lg, vertical = spacing.md),
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),

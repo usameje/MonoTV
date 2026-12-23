@@ -25,7 +25,10 @@ data class MonoColors(
     val buttonFill: Color = onBackground.copy(alpha = 0.20f),
     /** The resting fill of our keyboard's keys, many side by side and so softer than a button: the text colour at 10%. */
     val keyFill: Color = onBackground.copy(alpha = 0.10f),
-    val popupSurface: Color = surface.copy(alpha = 0.97f),
+    /** A popup over the [scrim]: the page shows through a little. */
+    val popupSurface: Color = surface.copy(alpha = 0.85f),
+    /** A popup or a message with no full scrim behind it, readable over a white picture. */
+    val popupSurfaceBare: Color = surface.copy(alpha = 0.97f),
     val popupBorder: Color = onBackground.copy(alpha = 0.16f),
     /** Muted score colours, red to green, tuned for the dark surfaces. */
     val ratingScale: RatingScale = RatingScale.Dark,
