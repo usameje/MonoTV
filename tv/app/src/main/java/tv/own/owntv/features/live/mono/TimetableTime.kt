@@ -59,11 +59,13 @@ internal class TimetableTime(nowMs: Long) {
 
     /** One step along the focused row [cells], [forward] or back; it never passes what is on now. */
     fun step(cells: List<TimetableCell>, forward: Boolean, nowMs: Long) {
-        val next = nextCursor(cells, cursorMs, forward, startMs, nowMs) ?: return
+        // At now the hand stands where the clock last ticked, a little behind the key.
+        val from = if (moved) cursorMs else nowMs
+        val next = nextCursor(cells, from, forward, startMs, nowMs) ?: return
         if (next == nowMs) return toNow(nowMs)
-        val inGap = cells.indexAt(next) == cells.indexAt(cursorMs)
+        val inGap = cells.indexAt(next) == cells.indexAt(from)
         moved = true
-        startMs = inWindow(if (inGap) startMs + (next - cursorMs) else cells.at(next)?.let { shown(it, next) } ?: startMs)
+        startMs = inWindow(if (inGap) startMs + (next - from) else cells.at(next)?.let { shown(it, next) } ?: startMs)
         cursorMs = next
     }
 
@@ -87,7 +89,8 @@ internal class TimetableTime(nowMs: Long) {
 
         /**
          * The time one step from [cursor]: the next cell, or half an hour on inside a gap that goes on past the
-         * view. Reaching or passing what is on now is now itself. Null at the end of the time there is.
+         * view. Reaching or passing what is on now is now itself, but the way on out of the cell now is in passes
+         * nothing. Null at the end of the time there is.
          */
         fun nextCursor(cells: List<TimetableCell>, cursor: Long, forward: Boolean, viewStart: Long, nowMs: Long): Long? {
             val at = cells.indexAt(cursor)
@@ -100,8 +103,9 @@ internal class TimetableTime(nowMs: Long) {
                 if (gap && cell.from < viewStart && cursor - GAP_STEP_MS > cell.from) cursor - GAP_STEP_MS
                 else cells.getOrNull(at - 1)?.let { if (it.programme == null) maxOf(it.from, it.to - GAP_STEP_MS) else it.from } ?: return null
             }
-            val onAir = cells.at(next)?.let { it.programme != null && nowMs in it.from until it.to } == true
-            val passed = if (forward) nowMs in cursor + 1..next else nowMs in next until cursor
+            // On the way back a gap at now is walked through; from earlier it is now like a programme.
+            val onAir = cells.at(next)?.let { it != cell && (it.programme != null || forward) && nowMs in it.from until it.to } == true
+            val passed = if (forward) nowMs in cell.to..next else nowMs in next until cursor
             return if (onAir || passed) nowMs else next
         }
     }

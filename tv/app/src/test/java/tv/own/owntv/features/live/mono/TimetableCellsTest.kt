@@ -124,4 +124,84 @@ class TimetableCellsTest {
         assertEquals("at now it runs with the clock", now + 40 * minute, time.cursorMs)
         assertTrue(time.cursorMs in time.startMs until time.startMs + TimetableTime.SPAN_MS)
     }
+
+    /** A few ms, half a minute and almost a whole one: a key press always comes later than the clock's last tick. */
+    private val sinceTick = listOf(3L, 30_000L, 59_000L)
+
+    /** Presses the forward key [times] times and tells the minutes from now each led to. */
+    private fun forward(time: TimetableTime, cells: List<TimetableCell>, times: Int, since: Long): List<Long> =
+        List(times) { time.step(cells, forward = true, now + since + it); (time.cursorMs - now) / minute }
+
+    @Test
+    fun `later steps on although the clock went on since its last tick`() {
+        val cells = cells(programme(-10, 30), programme(30, 60), programme(60, 120), programme(120, 150))
+        for (since in sinceTick) {
+            assertEquals("$since", listOf(30L, 60L, 120L), forward(TimetableTime(now), cells, 3, since))
+            assertEquals("a tick between: $since", listOf(30L, 60L, 120L), forward(TimetableTime(now - minute).apply { tick(now) }, cells, 3, since))
+        }
+    }
+
+    @Test
+    fun `later steps on through a gap at now that is longer than the view`() {
+        for (since in sinceTick) for (cells in listOf(cells(), cells(programme(-60, -20)), cells(programme(-60, -20), programme(600, 660)))) {
+            val time = TimetableTime(now)
+            assertEquals("$since", listOf(30L, 60L, 90L, 120L), forward(time, cells, 4, since))
+            assertTrue("in view", time.cursorMs in time.startMs until time.startMs + TimetableTime.SPAN_MS)
+        }
+    }
+
+    @Test
+    fun `a programme that ended since the tick is left for the one after what is on now`() {
+        // It ended with this very minute; the clock ticked just before.
+        val cells = cells(programme(-30, 0), programme(0, 30), programme(30, 60))
+        for (since in sinceTick) {
+            val time = TimetableTime(now - 1)
+            time.step(cells, forward = true, now + since)
+            assertEquals("$since", now + 30 * minute, time.cursorMs)
+            assertTrue(time.moved)
+        }
+    }
+
+    @Test
+    fun `later leads on from the start of the programme on now`() {
+        val cells = cells(programme(-60, -10), programme(-10, 30), programme(30, 60), programme(60, 90))
+        for (since in sinceTick) {
+            val time = TimetableTime(now).apply { goTo(now - 10 * minute, now) }
+            assertEquals("$since", listOf(30L, 60L), forward(time, cells, 2, since))
+        }
+    }
+
+    @Test
+    fun `later from an earlier programme stops at now first`() {
+        val cells = cells(programme(-90, -60), programme(-60, -10), programme(-10, 30), programme(30, 60))
+        for (since in sinceTick) {
+            val time = TimetableTime(now).apply { goTo(now - 90 * minute, now) }
+            assertEquals("$since", listOf(-60L, 0L), forward(time, cells, 2, since))
+            assertEquals("at now it runs with the clock", false, time.moved)
+            assertEquals("and goes on from there", listOf(30L), forward(time, cells, 1, since + 2))
+            val gap = cells(programme(-90, -60), programme(-60, -10), programme(600, 660))
+            val before = TimetableTime(now).apply { goTo(now - 60 * minute, now) }
+            assertEquals("nothing on now", listOf(0L, 30L), forward(before, gap, 2, since))
+        }
+    }
+
+    @Test
+    fun `the way back ends at now and then at the category list`() {
+        for (since in sinceTick) for (guide in listOf(cells(programme(-10, 30), programme(30, 60), programme(60, 120)), cells())) {
+            val time = TimetableTime(now)
+            forward(time, guide, 3, since)
+            val pressed = now + since + 10
+            val steps = TimetableSteps(1, 0, button = false)
+            var count = 0
+            while (true) {
+                val later = LiveSteps.placeOf(time.cursorMs, guide.at(time.cursorMs)?.programme, pressed) == CursorPlace.LATER
+                if (steps.step(TimetablePlace.Row(0), GridMove.START, later, 0) == TimetableStep.Start) break
+                time.step(guide, forward = false, pressed)
+                assertTrue("never before now", time.cursorMs >= pressed)
+                assertTrue("gets there", ++count < 10)
+            }
+            assertEquals("$since", pressed, time.cursorMs)
+            assertEquals(false, time.moved)
+        }
+    }
 }
