@@ -57,7 +57,6 @@
     <string name="live_clear_filter">مسح التصفية</string>
     <string name="live_day_picker_title">الانتقال إلى يوم</string>
     <string name="live_sort_channels_title">ترتيب القنوات</string>
-    <string name="live_future_programme_title">برنامج قادم</string>
 
     <!-- Movies & Series Browse (Mono) -->
     <string name="browse_row_top_rated">الأعلى تقييماً</string>

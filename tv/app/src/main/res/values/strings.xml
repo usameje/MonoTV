@@ -57,7 +57,6 @@
     <string name="live_clear_filter">Clear filter</string>
     <string name="live_day_picker_title">Jump to day</string>
     <string name="live_sort_channels_title">Sort channels</string>
-    <string name="live_future_programme_title">Upcoming program</string>
 
     <!-- Movies & Series Browse (Mono) -->
     <string name="browse_row_top_rated">Top rated</string>

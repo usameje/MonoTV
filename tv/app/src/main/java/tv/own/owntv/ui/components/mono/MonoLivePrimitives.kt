@@ -43,62 +43,7 @@ import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.text.MonoText
-import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-
-/** Compact toolbar pill button obeying strict `focusFill`/`onFocus` contrast without scaling or rings. */
-@Composable
-fun MonoToolPill(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    text: String? = null,
-    icon: OwnTVIcon? = null,
-    value: String? = null,
-    valueAccent: Boolean = false,
-    trailingIcon: OwnTVIcon? = null,
-    enabled: Boolean = true,
-) {
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    val bg = if (focused) colors.focusFill else colors.surfaceVariant
-    val fg = if (focused) colors.onFocus else colors.onBackground
-    val iconFg = if (focused) colors.onFocus else colors.onSurfaceMuted
-    val valFg = when {
-        focused -> colors.onFocus
-        valueAccent -> colors.accent
-        else -> colors.onBackground
-    }
-    Row(
-        modifier
-            .heightIn(min = 38.dp)
-            .alpha(if (enabled) 1f else 0.45f)
-            .background(bg, MonoThemeTokens.shapes.medium)
-            .combinedClickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick)
-            .padding(horizontal = spacing.md, vertical = spacing.xs),
-        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (icon != null) OwnTVIcon(icon, iconFg, Modifier.size(16.dp))
-        if (!text.isNullOrBlank()) {
-            MonoText(text, style = MonoThemeTokens.typography.button.control(), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        if (!value.isNullOrBlank()) {
-            MonoText(
-                value,
-                style = MonoThemeTokens.typography.button,
-                color = valFg,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textDirection = TextDirection.Content,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-        }
-        if (trailingIcon != null) OwnTVIcon(trailingIcon, iconFg, Modifier.size(14.dp))
-    }
-}
 
 /** Shows the query of a list; OK opens the search window. */
 @Composable
@@ -134,54 +79,6 @@ fun MonoInlineSearchField(
             overflow = TextOverflow.Ellipsis,
             textDirection = TextDirection.Content,
             modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-/** Compact high-contrast LIVE badge built on `MonoText` (respects TV 13sp minimum). */
-@Composable
-fun MonoLiveBadge(text: String, modifier: Modifier = Modifier) {
-    val colors = MonoThemeTokens.colors
-    Box(
-        modifier
-            .background(colors.accent, MonoThemeTokens.shapes.small)
-            .padding(horizontal = 8.dp, vertical = 2.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        MonoText(
-            text = text,
-            style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.SemiBold),
-            color = colors.onAccent,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-/** Compact quality/genre chip that adapts cleanly on both normal and `focusFill` surfaces. */
-@Composable
-fun MonoTagChip(
-    text: String,
-    modifier: Modifier = Modifier,
-    onFocusSurface: Boolean = false,
-) {
-    val colors = MonoThemeTokens.colors
-    val bg = if (onFocusSurface) colors.onFocus.copy(alpha = 0.14f) else colors.surfaceVariant
-    val fg = if (onFocusSurface) colors.onFocus else colors.onSurfaceMuted
-    Box(
-        modifier
-            .background(bg, MonoThemeTokens.shapes.small)
-            .padding(horizontal = 8.dp, vertical = 2.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        MonoText(
-            text = text,
-            style = MonoThemeTokens.typography.meta,
-            color = fg,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
-            textAlign = TextAlign.Start,
         )
     }
 }
@@ -283,37 +180,6 @@ fun MonoPopupOptionRow(
             }
         }
         if (checked) OwnTVIcon(OwnTVIcon.CHECK, if (focused) colors.onFocus else colors.accent, Modifier.size(18.dp))
-    }
-}
-
-/** Compact pill toggle track that maintains clear contrast on both idle and `focusFill` surfaces. */
-@Composable
-fun MonoSwitchTrack(
-    checked: Boolean,
-    modifier: Modifier = Modifier,
-    onFocusSurface: Boolean = false,
-) {
-    val colors = MonoThemeTokens.colors
-    val track = when {
-        checked && onFocusSurface -> colors.onFocus
-        checked -> colors.accent
-        onFocusSurface -> colors.onFocus.copy(alpha = 0.25f)
-        else -> colors.surfaceVariant
-    }
-    val thumb = when {
-        checked && onFocusSurface -> colors.focusFill
-        checked -> colors.onAccent
-        onFocusSurface -> colors.onFocus
-        else -> colors.onSurfaceMuted
-    }
-    Box(
-        modifier
-            .size(36.dp, 20.dp)
-            .background(track, MonoThemeTokens.shapes.circle)
-            .padding(3.dp),
-        contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
-    ) {
-        Box(Modifier.size(14.dp).background(thumb, MonoThemeTokens.shapes.circle))
     }
 }
 
