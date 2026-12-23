@@ -7707,9 +7707,6 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	stream
 1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	unknown
 1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	{
-1	technical	player-core/src/main/java/tv/own/owntv/player/JellyfinMusicPlayback.kt	AUDIO
-1	protocol	player-core/src/main/java/tv/own/owntv/player/JellyfinMusicPlayback.kt	Audio
-1	protocol	player-core/src/main/java/tv/own/owntv/player/JellyfinMusicPlayback.kt	MOVIE
 1	empty	player-core/src/main/java/tv/own/owntv/player/LiveConnections.kt	\0
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveConnections.kt	connection: closed $what count=${old.size} ms=${nowMs() - from}
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveConnections.kt	connection: request sent ms=${nowMs() - from} socket=${if (fresh) "new" else "reused"} open=${open.size}
@@ -8207,7 +8204,6 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	MONO
 2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	MPV
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	MediaBrowser Client=
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	Missing Jellyfin source
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	No playable data received before timeout
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	OFF
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	OMX.google
@@ -8748,7 +8744,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/SkipSegmentController.kt	${it.kind} ${it.startMs / 1000}-${it.endMs / 1000}s
 1	log	player-core/src/main/java/tv/own/owntv/player/SkipSegmentController.kt	OwnTV-Skip
 1	log	player-core/src/main/java/tv/own/owntv/player/SkipSegmentController.kt	none
-1	technical	player-core/src/main/java/tv/own/owntv/player/SkipSegmentController.kt	times for tmdb=$tmdbId s=${key?.season} e=${key?.episode}: ${segments.joinToString { "${it.kind} ${it.startMs / 1000}-${it.endMs / 1000}s" }.ifEmpty { "none" }}
+1	technical	player-core/src/main/java/tv/own/owntv/player/SkipSegmentController.kt	times for tmdb=$tmdbId s=${key.season} e=${key.episode}: ${segments.joinToString { "${it.kind} ${it.startMs / 1000}-${it.endMs / 1000}s" }.ifEmpty { "none" }}
 1	empty	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	${roundUpToMib(bytes) / MIB}MiB
 1	regex	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	(\\d+)\\s*([KkMmGg]i[Bb])?
