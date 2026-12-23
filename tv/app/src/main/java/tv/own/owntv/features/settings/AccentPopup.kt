@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -65,6 +66,7 @@ import tv.own.owntv.ui.theme.labelRes
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.parseAccentHex
 import tv.own.owntv.ui.theme.primary
+import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 
@@ -84,6 +86,8 @@ fun AccentPopup(
     // What to put back on Cancel.
     val startPreset = remember { accent }
     val startCustom = remember { customAccent }
+    // The preview shows the accent, which the popup itself does not use.
+    val page = LocalStagePalette.current
     StageColorPopup(
         eyebrow = stringResource(R.string.settings_group_appearance),
         title = stringResource(R.string.settings_accent),
@@ -97,23 +101,25 @@ fun AccentPopup(
         onDone = { hex -> if (hex != null) onPickCustom(hex) },
         onDismiss = onDismiss,
     ) {
-        // What the accent tints, drawn rather than focusable: the primary button, a progress bar, a tag.
-        Row(horizontalArrangement = Arrangement.spacedBy(14.mpx), verticalAlignment = Alignment.CenterVertically) {
-            val a = stageAccent
-            Row(
-                Modifier
-                    .height(54.mpx)
-                    .drawBehind { drawOuterRing(a.focus, 3.mpx.toPx(), 22.mpx.toPx()) }
-                    .background(a.accent, RoundedCornerShape(22.mpx))
-                    .padding(horizontal = 26.mpx),
-                horizontalArrangement = Arrangement.spacedBy(10.mpx),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OwnTVIcon(OwnTVIcon.PLAY, a.onAccent, Modifier.size(19.mpx), filled = true)
-                Text(stringResource(R.string.home_trending_play), style = stageText(19, 700), color = a.onAccent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        CompositionLocalProvider(LocalStagePalette provides page) {
+            // What the accent tints, drawn rather than focusable: the primary button, a progress bar, a tag.
+            Row(horizontalArrangement = Arrangement.spacedBy(14.mpx), verticalAlignment = Alignment.CenterVertically) {
+                val a = stageAccent
+                Row(
+                    Modifier
+                        .height(54.mpx)
+                        .drawBehind { drawOuterRing(a.focus, 3.mpx.toPx(), 22.mpx.toPx()) }
+                        .background(a.accent, RoundedCornerShape(22.mpx))
+                        .padding(horizontal = 26.mpx),
+                    horizontalArrangement = Arrangement.spacedBy(10.mpx),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OwnTVIcon(OwnTVIcon.PLAY, a.onAccent, Modifier.size(19.mpx), filled = true)
+                    Text(stringResource(R.string.home_trending_play), style = stageText(19, 700), color = a.onAccent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                StageProgress(0.6f, Modifier.width(190.mpx))
+                StageTag(stringResource(R.string.player_live), tint = a.accent)
             }
-            StageProgress(0.6f, Modifier.width(190.mpx))
-            StageTag(stringResource(R.string.player_live), tint = a.accent)
         }
     }
 }

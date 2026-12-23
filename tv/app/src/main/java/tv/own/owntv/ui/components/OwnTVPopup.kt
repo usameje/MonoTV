@@ -1,5 +1,7 @@
 package tv.own.owntv.ui.components
 
+import tv.own.owntv.ui.components.mono.LocalPopupButtons
+import tv.own.owntv.ui.theme.StagePopupLook
 import android.view.WindowManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -137,7 +139,14 @@ fun OwnTVPopup(
                     tv.own.owntv.ui.theme.LocalPopupFontScaleFactor.current,
             )
             CompositionLocalProvider(LocalDensity provides stageDensity, LocalTvImeWatcher provides watcher, LocalTvImeMetrics provides metrics, tv.own.owntv.features.settings.LocalSettingsPanel provides null) {
-                Box(Modifier.fillMaxSize()) { content() }
+                // A full-screen player or page keeps its own look; every popup has the one of the new popups.
+                Box(Modifier.fillMaxSize()) { 
+                    if (stageScaled) {
+                        StagePopupLook { CompositionLocalProvider(LocalPopupButtons provides true, content = content) }
+                    } else {
+                        content()
+                    }
+                 }
             }
             toastLayer()
             return@Dialog

@@ -24,6 +24,9 @@ import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
+/** Set for the buttons of a popup ([MonoPopupDialog], `OwnTVPopup`): all of them take the `translucent` look, so no popup has an accent button. */
+internal val LocalPopupButtons = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 /**
  * A pill-shaped button. At rest [primary] fills it with the accent and the others with the surface
  * variant; in focus either one turns into a solid fill of the text colour. Text controls take no ring and
@@ -50,6 +53,7 @@ fun PillButton(
      */
     translucent: Boolean = false,
 ) {
+    val plain = translucent || LocalPopupButtons.current
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val colors = MonoThemeTokens.colors
@@ -57,7 +61,7 @@ fun PillButton(
     val shape = MonoThemeTokens.shapes.medium
     val contentColor = when {
         focused -> colors.onFocus
-        translucent -> colors.onBackground
+        plain -> colors.onBackground
         primary -> colors.onAccent
         else -> colors.onBackground
     }
@@ -73,7 +77,7 @@ fun PillButton(
             .background(
                 when {
                     focused -> colors.focusFill
-                    translucent -> colors.buttonFill
+                    plain -> colors.buttonFill
                     primary -> colors.accent
                     outlined -> androidx.compose.ui.graphics.Color.Transparent
                     else -> colors.surfaceVariant
@@ -81,7 +85,7 @@ fun PillButton(
                 shape,
             )
             .then(
-                if (outlined && !translucent && !focused) {
+                if (outlined && !plain && !focused) {
                     Modifier.border(2.dp, colors.onBackground.copy(alpha = 0.7f), shape)
                 } else {
                     Modifier

@@ -1,5 +1,11 @@
 package tv.own.owntv.ui.stage
 
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.text.control
+import androidx.tv.material3.LocalContentColor
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.CompositionLocalProvider
 import tv.own.owntv.ui.theme.stageTone
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -82,6 +88,12 @@ fun Modifier.stageFocusLook(style: StageFocus, radius: Dp): Modifier =
 private fun Modifier.stageFocusDecor(style: StageFocus, radius: Dp, a: StageAccent, palette: StagePalette) = drawBehind {
     val r = radius.toPx()
     val px = 1.mpx.toPx()
+    palette.popup?.let { look ->
+        // A picture keeps a ring, everything else turns into the solid fill.
+        if (style == StageFocus.POSTER) drawOuterRing(look.focusFill, 3 * px, r)
+        else drawRoundRect(look.focusFill, cornerRadius = CornerRadius(r))
+        return@drawBehind
+    }
     if (palette.isLight) {
         // `.mine.light`: the accent is the ring, set off from the item by a page-coloured gap.
         when (style) {
@@ -165,7 +177,18 @@ fun StageSurface(
             .then(if (focused) Modifier.stageFocusDecor(focusStyle, radius, accent, palette) else idle)
             .stageClickable(interaction, enabled, onClick, onLongClick),
         contentAlignment = contentAlignment,
-    ) { content(focused) }
+    ) {
+        val inFocus = palette.popup?.focused
+        if (inFocus == null || focusStyle == StageFocus.POSTER) {
+            content(focused)
+        } else {
+            val box = this
+            CompositionLocalProvider(
+                LocalStagePalette provides if (focused) inFocus else palette,
+                LocalContentColor provides if (focused) inFocus.text else LocalContentColor.current,
+            ) { box.content(focused) }
+        }
+    }
 }
 
 /** The PRIMARY (1.04) and POSTER (1.08, from 50% 40%) lift; FX and FILLED stay put. An episode lifts 1.06 from 50% 30%. */
@@ -173,7 +196,7 @@ fun StageSurface(
 private fun Modifier.stageLift(focused: Boolean, style: StageFocus, episode: Boolean = false): Modifier {
     val lift = when {
         episode -> 1.06f
-        style == StageFocus.PRIMARY -> 1.04f
+        style == StageFocus.PRIMARY -> if (LocalStagePalette.current.popup != null) 1f else 1.04f
         style == StageFocus.POSTER -> 1.08f
         else -> 1f
     }
@@ -244,22 +267,28 @@ fun StageButton(
 ) {
     val a = stageAccent
     val r = StageRadii.Button
+    val inPopup = LocalStagePalette.current.popup != null
+    val labelStyle = if (inPopup) MonoThemeTokens.typography.button.control() else stageText(textSize, 700)
     StageSurface(
         onClick = onClick,
         radius = r,
-        modifier = modifier.height(height).then(if (round) Modifier.width(height) else Modifier),
+        modifier = modifier.height(if (inPopup && !round) POPUP_BUTTON_HEIGHT else height).then(if (round) Modifier.width(height) else Modifier),
         focusStyle = StageFocus.PRIMARY,
         idle = if (tinted) Modifier.background(a.accent.copy(alpha = 0.2f), RoundedCornerShape(r)) else Modifier.stageGlass(r),
         contentAlignment = Alignment.Center,
     ) { focused ->
         val color = if (focused) a.onAccent else if (tinted) a.accent else StageColors.Text
         Row(
-            Modifier.then(if (round) Modifier else Modifier.padding(horizontal = 30.mpx)),
+            Modifier.then(if (round) Modifier else Modifier.padding(horizontal = if (inPopup) MonoThemeTokens.spacing.xl else 30.mpx)),
             horizontalArrangement = Arrangement.spacedBy(12.mpx),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) StageIcon(icon, if (icon == OwnTVIcon.CHECK && !focused) StageColors.Ink else color, textSize.mpx, iconFilled)
-            if (text != null) Text(text, style = stageText(textSize, 700), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (text != null) {
+                // MonoText leaves room for the Arabic letters that go below the line.
+                if (inPopup) MonoText(text, style = labelStyle, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                else Text(text, style = labelStyle, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
             if (trailing != null) {
                 // On a tinted button the trailing part is the label's accent at 70% ("· 12 min left").
                 val idle = if (tinted) a.accent.copy(alpha = 0.7f) else StageColors.Muted
@@ -883,11 +912,20 @@ fun StageSwitch(on: Boolean) {
             Modifier
                 .offset(x = if (on) 28.mpx else 4.mpx, y = 4.mpx)
                 .size(24.mpx)
-                .background(if (on) Color.White else LocalStagePalette.current.knobOff, CircleShape),
+                .background(
+                    // In a popup the track itself is white.
+                    if (!on) LocalStagePalette.current.knobOff
+                    else if (LocalStagePalette.current.popup != null) LocalStagePalette.current.page
+                    else Color.White,
+                    CircleShape,
+                ),
         )
     }
 }
 
+
+/** As high as the new popups' buttons. */
+private val POPUP_BUTTON_HEIGHT = 37.dp
 
 /** The tile behind a channel logo or a missing picture (`#0f1518`); ink 6% on the light page. */
 val stageStillBack: Color

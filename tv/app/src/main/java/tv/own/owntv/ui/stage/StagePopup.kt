@@ -1,5 +1,11 @@
 package tv.own.owntv.ui.stage
 
+import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.theme.LocalStagePalette
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -31,14 +37,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import androidx.tv.material3.Text
 import tv.own.owntv.ui.components.LocalTvImeMetrics
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 
@@ -49,21 +53,20 @@ import tv.own.owntv.ui.theme.stageText
 val LocalPopupEyebrow = staticCompositionLocalOf<String?> { null }
 
 /**
- * The Stage popup: the wash over the screen, one glass panel (radius 30, padding
- * 30) with the eyebrow 15/800, the title 38/800 and a muted 18 px text, then [content], then [buttons]
- * at the bottom right. Drawn in design pixels; the host applies Popup size and popup font size. While the TV keyboard is up the panel moves to the top and is capped to the room above the
- * keys, so the field being typed in stays visible. Focus never leaves it; Back closes it.
+ * The popup of the pages that still draw Stage content, in the look of the new popups ([StagePopupLook], which the
+ * host provides): the scrim, one panel with a quiet eyebrow, the title and a muted text, then [content], then
+ * [buttons] at the end side. The host applies Popup size and popup font size. While the TV keyboard is up
+ * the panel moves to the top and is capped to the room above the keys, so the field being typed in stays visible. Focus never leaves it; Back closes it.
  *
  * [scroll] = false when [content] holds its own LazyColumn (give it `weight(1f, fill = false)`).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StagePopup(
     onDismiss: () -> Unit,
     title: String?,
     modifier: Modifier = Modifier,
     eyebrow: String? = LocalPopupEyebrow.current,
-    /** The eyebrow in accent ("✦ Auto-match EPG · 41 channels matched"), with an optional glyph. */
-    eyebrowAccent: Boolean = false,
     eyebrowIcon: OwnTVIcon? = null,
     body: String? = null,
     width: Dp = 880.mpx,
@@ -85,22 +88,23 @@ fun StagePopup(
             Column(
                 modifier
                     .padding(top = if (ime.visible) edge else 0.mpx)
-                    .width(width.coerceAtMost(maxWidth - edge * 2))
+                    .width((width * WIDER).coerceAtMost(maxWidth - edge * 2))
                     .heightIn(max = room.coerceAtLeast(120.mpx))
                     .stageGlass(30.mpx, overContent = true)
                     .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                    .padding(30.mpx),
+                    .padding(MonoSidePanelDefaults.EdgePadding),
             ) {
-                StagePopupHeading(title, eyebrow, eyebrowAccent, eyebrowIcon, body)
+                StagePopupHeading(title, eyebrow, eyebrowIcon, body)
                 // Text given no style of its own reads as the popup's body text.
-                androidx.tv.material3.ProvideTextStyle(stageText(19, 500)) { content() }
+                androidx.tv.material3.ProvideTextStyle(stageText(21, 500)) { content() }
                 if (buttons != null) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(top = 24.mpx),
-                        horizontalArrangement = Arrangement.spacedBy(14.mpx, Alignment.End),
-                        verticalAlignment = Alignment.CenterVertically,
-                        content = buttons,
-                    )
+                    val gap = MonoThemeTokens.spacing.sm
+                    // Long labels take a second line of buttons: none is ever cut off.
+                    FlowRow(
+                        Modifier.fillMaxWidth().padding(top = MonoSidePanelDefaults.ButtonsGap),
+                        horizontalArrangement = Arrangement.spacedBy(gap, Alignment.End),
+                        verticalArrangement = Arrangement.spacedBy(gap),
+                    ) { buttons() }
                 }
             }
         }
@@ -155,33 +159,25 @@ fun StageNotice(
 }
 
 @Composable
-private fun StagePopupHeading(title: String?, eyebrow: String?, accent: Boolean, icon: OwnTVIcon?, body: String?) {
-    val a = stageAccent
+private fun StagePopupHeading(title: String?, eyebrow: String?, icon: OwnTVIcon?, body: String?) {
+    val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
     if (eyebrow != null) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
-            if (icon != null) OwnTVIcon(icon, if (accent) a.accent else StageColors.Dim, Modifier.size(20.mpx))
-            Text(
-                eyebrow,
-                style = if (accent) stageText(19, 700) else stageText(15, 800, 0.12.em),
-                color = if (accent) a.accent else StageColors.Dim,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs), verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) OwnTVIcon(icon, colors.onSurfaceMuted, Modifier.size(16.dp))
+            MonoText(eyebrow, style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
     if (title != null) {
-        Text(
-            title, style = stageText(38, 800, (-0.5).mpxSp), color = StageColors.Text,
-            maxLines = 2, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = if (eyebrow != null) 6.mpx else 0.mpx),
+        MonoText(title, style = MonoThemeTokens.typography.title, color = colors.onBackground, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+    if (!body.isNullOrBlank()) {
+        MonoText(
+            body, style = MonoThemeTokens.typography.body, color = colors.onSurfaceMuted,
+            modifier = Modifier.padding(top = if (title != null) spacing.xs else 0.dp),
         )
     }
-    if (body != null) {
-        Text(
-            body, style = stageText(18, 400).copy(lineHeight = (18 * 1.45f).mpxSp), color = StageColors.Muted,
-            modifier = Modifier.padding(top = 10.mpx),
-        )
-    }
-    if (title != null || body != null || eyebrow != null) Box(Modifier.height(22.mpx))
+    if (title != null || !body.isNullOrBlank() || eyebrow != null) Box(Modifier.height(MonoSidePanelDefaults.TitleGap))
 }
 
 /**
@@ -204,11 +200,10 @@ fun StagePopupOption(
     leading: (@Composable RowScope.(focused: Boolean) -> Unit)? = null,
     trailing: (@Composable RowScope.(focused: Boolean) -> Unit)? = null,
 ) {
-    val a = stageAccent
     StageSurface(
         onClick = onClick,
         radius = 18.mpx,
-        modifier = modifier.fillMaxWidth().heightIn(min = if (subtitle != null) 76.mpx else 62.mpx).alpha(if (enabled) 1f else 0.45f),
+        modifier = modifier.fillMaxWidth().heightIn(min = 42.dp).alpha(if (enabled) 1f else 0.45f),
         focusStyle = StageFocus.FX,
         enabled = enabled,
         onLongClick = onLongClick,
@@ -220,46 +215,52 @@ fun StagePopupOption(
         ) {
             leading?.invoke(this, focused)
             Column(Modifier.weight(1f)) {
-                Text(
-                    title, style = stageText(21, 600),
+                MonoText(
+                    title, style = MonoThemeTokens.typography.label,
                     color = when {
                         danger -> StageColors.Danger
-                        chosen && !focused -> a.accent
+                        chosen && !focused -> stageAccent.accent
                         else -> StageColors.Text
                     },
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 if (subtitle != null) {
-                    Text(subtitle, style = stageText(15, 500), color = StageColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    MonoText(subtitle, style = MonoThemeTokens.typography.meta, color = StageColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
             if (value != null) {
-                Text("$value ›", style = stageText(18, 700), color = a.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                MonoText("$value ›", style = MonoThemeTokens.typography.meta, color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             trailing?.invoke(this, focused)
+            // One colour, so the chosen row of a plain list carries a check.
+            if (chosen && leading == null && trailing == null) OwnTVIcon(OwnTVIcon.CHECK, StageColors.Text, Modifier.size(20.dp))
         }
     }
 }
 
-/** `.radio`: 24 px, a 2 px dim ring; chosen = a 7 px accent ring (white on the focused row). */
+/** The new look's text is larger than the Stage popups' was, so they are a little wider. */
+private const val WIDER = 1.15f
+
+/** `.radio`: 24 px, a 2 px dim ring; chosen = a 7 px accent ring (outside a popup white on the focused row). */
 @Composable
 fun StagePopupRadio(on: Boolean, focused: Boolean) {
-    val a = stageAccent
+    val fill = if (focused && LocalStagePalette.current.popup == null) Color.White else stageAccent.accent
     val dim = StageColors.Dim
     Box(
         Modifier.size(24.mpx).drawBehind {
             val r = size.minDimension / 2f
-            if (on) drawInnerRing(if (focused) Color.White else a.accent, 7.mpx.toPx(), r)
+            if (on) drawInnerRing(fill, 7.mpx.toPx(), r)
             else drawInnerRing(dim, 2.mpx.toPx(), r)
         },
     )
 }
 
-/** A tick box for multi-select rows: 24 px, a 2 px dim ring; ticked = accent fill with a tick (white fill on the focused row). */
+/** A tick box for multi-select rows: 24 px, a 2 px dim ring; ticked = accent fill with a tick (outside a popup white on the focused row). */
 @Composable
 fun StagePopupCheck(on: Boolean, focused: Boolean) {
     val a = stageAccent
-    val fill = if (focused) Color.White else a.accent
+    val palette = LocalStagePalette.current
+    val fill = if (focused && palette.popup == null) Color.White else a.accent
     val dim = StageColors.Dim
     Box(
         Modifier.size(24.mpx).drawBehind {
@@ -269,7 +270,7 @@ fun StagePopupCheck(on: Boolean, focused: Boolean) {
         },
         contentAlignment = Alignment.Center,
     ) {
-        if (on) OwnTVIcon(OwnTVIcon.CHECK_BARE, if (focused) a.accent else a.onAccent, Modifier.size(17.mpx))
+        if (on) OwnTVIcon(OwnTVIcon.CHECK_BARE, if (palette.popup != null) palette.page else if (focused) a.accent else a.onAccent, Modifier.size(17.mpx))
     }
 }
 
@@ -288,7 +289,7 @@ fun StagePopupDivider() {
 /** A dim group label inside a popup ("PRESETS", "HEX CODE"). Passed in capitals; see [StageGroupLabel]. */
 @Composable
 fun StagePopupLabel(text: String, modifier: Modifier = Modifier) {
-    Text(
+    MonoText(
         text, style = stageText(14, 800, 0.12.em), color = StageColors.Dim,
         maxLines = 1, overflow = TextOverflow.Ellipsis,
         modifier = modifier.padding(top = 6.mpx, bottom = 10.mpx),
@@ -320,7 +321,7 @@ fun StagePopupButton(
         radius = 14.dp,
         enabled = enabled,
         modifier = modifier.then(if (enabled) Modifier else Modifier.alpha(0.45f)),
-        idle = Modifier.background(if (primary) a.accent.copy(alpha = 0.2f) else StageColors.Ink.copy(alpha = 0.08f), shape),
+        idle = Modifier.background(LocalStagePalette.current.popup?.button ?: a.accent.copy(alpha = 0.2f), shape),
         contentAlignment = Alignment.Center,
     ) { focused ->
         val content = when {
@@ -329,15 +330,14 @@ fun StagePopupButton(
             else -> StageColors.Text
         }
         Row(
-            modifier = Modifier.padding(horizontal = if (compact) 13.dp else 22.dp, vertical = if (compact) 6.dp else 12.dp),
+            modifier = Modifier.padding(horizontal = if (compact) 13.dp else 24.dp, vertical = if (compact) 6.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 10.dp),
         ) {
             if (icon != null) OwnTVIcon(icon = icon, tint = content, filled = true, modifier = Modifier.size(if (compact) 14.dp else 20.dp))
-            Text(
+            MonoText(
                 text = label,
-                style = (if (compact) tv.own.owntv.ui.theme.stageText(16, 700) else tv.own.owntv.ui.theme.stageText(19, 700))
-                    .copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+                style = (if (compact) tv.own.owntv.ui.theme.stageText(16, 700) else MonoThemeTokens.typography.button),
                 color = content,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
