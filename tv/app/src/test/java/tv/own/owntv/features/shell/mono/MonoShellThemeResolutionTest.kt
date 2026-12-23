@@ -1,6 +1,5 @@
 package tv.own.owntv.features.shell.mono
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -70,13 +69,5 @@ class MonoShellThemeResolutionTest {
             assertEquals(font, type.button.fontFamily)
             assertEquals(font, type.clock.fontFamily)
         }
-    }
-
-    @Test
-    fun `resolveMonoShellBackground picks Mono background only for Mono UI`() {
-        val monoBg = Color(0xFF0D1A15)
-        val stagePage = Color(0xFF05080A)
-        assertEquals(monoBg, resolveMonoShellBackground(monoUi = true, monoBg = monoBg, stagePage = stagePage))
-        assertEquals(stagePage, resolveMonoShellBackground(monoUi = false, monoBg = monoBg, stagePage = stagePage))
     }
 }

@@ -100,7 +100,7 @@ private class MonoFocus {
 }
 
 /**
- * The top-tab shell: [TabBar] over the same screens the dock shell shows, under the same overlay host.
+ * The top-tab shell: [TabBar] over the section screens, under the host of the overlays.
  * MainSection stays the only navigation state.
  */
 @Composable
@@ -284,7 +284,6 @@ internal fun MonoShell(
         ShellNavigationHooks(
             // Coming back from the player, the screen puts focus on what was played.
             onFocusChrome = { if (!host.restoreFocus) focusBar() },
-            onChromeKey = {},
             onShortcutSection = { section ->
                 focus.held = false
                 host.restoreFocus = false

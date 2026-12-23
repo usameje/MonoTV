@@ -551,16 +551,6 @@ class EpgViewModel(
                 _cacheRevision.value++
             }
             .launchIn(viewModelScope)
-        // Reload when a category lock closes or opens (the relock on leaving the app, a PIN entry), so
-        // the grid and the zap list armed from it follow. drop(1): the screen triggers the initial load.
-        settings.activeProfileId
-            .flatMapLatest { pid ->
-                if (pid < 0) flowOf(emptySet()) else customize.observeVisible(pid, MediaType.LIVE).map { it.sealedCategories }
-            }
-            .distinctUntilChanged()
-            .drop(1)
-            .onEach { if (!settings.useNewUi.first()) load() } // the new Live page has a list of its own
-            .launchIn(viewModelScope)
     }
 
     /** The Guide's current sort, for the header button. */

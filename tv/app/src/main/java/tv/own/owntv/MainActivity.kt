@@ -38,18 +38,15 @@ import tv.own.owntv.features.profiles.ProfileGate
 import tv.own.owntv.features.profiles.ProfileGateSessionViewModel
 import tv.own.owntv.features.profiles.ProfilesViewModel
 import tv.own.owntv.features.setup.Onboarding
-import tv.own.owntv.features.shell.OwnTVShell
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.features.shell.mono.MonoShell
 import tv.own.owntv.features.shell.mono.MonoShellTheme
-import tv.own.owntv.features.shell.mono.resolveMonoShellBackground
 import tv.own.owntv.ui.shared.theme.MonoThemeId
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.BlurredBackdrop
 import tv.own.owntv.ui.theme.LocalBackground
 import tv.own.owntv.ui.theme.LocalBlurredBackdrop
 import tv.own.owntv.ui.theme.LocalGlass
-import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.LocalUiFontScaleFactor
 import tv.own.owntv.ui.theme.OwnTVTheme
 import tv.own.owntv.core.theme.UiFontScale
@@ -275,9 +272,7 @@ open class MainActivity : ComponentActivity() {
             }
 
             val viewModel: ShellViewModel = koinViewModel()
-            val useNewUi by viewModel.useNewUi.collectAsStateWithLifecycle()
             val monoTheme by viewModel.monoTheme.collectAsStateWithLifecycle()
-            val newNavigation = useNewUi == true
             val accent by viewModel.accent.collectAsStateWithLifecycle()
             val customAccent by viewModel.customAccent.collectAsStateWithLifecycle()
             val focusHighlight by viewModel.focusHighlight.collectAsStateWithLifecycle()
@@ -360,7 +355,7 @@ open class MainActivity : ComponentActivity() {
             LaunchedEffect(profilesLoaded) {
                 if (profilesLoaded) Perf.stamp("profiles-loaded")
             }
-            val destinationReady = loadedProfileId != null && profilesLoaded && useNewUi != null && monoTheme != null
+            val destinationReady = loadedProfileId != null && profilesLoaded && monoTheme != null
             // A profile or PIN gate is the destination itself; the shell's start-up choice comes after it.
             LaunchedEffect(destinationReady, shellReady) {
                 if (destinationReady && !shellReady) startupSettled = true
@@ -418,9 +413,7 @@ open class MainActivity : ComponentActivity() {
                         base = base,
                         uiZoomPercent = uiZoomPercent,
                         fontSizePercent = fontCustomization.sizePercent,
-                        monoUi = newNavigation,
                     ),
-                    tv.own.owntv.features.shell.mono.LocalLowRamZoom provides tv.own.owntv.features.shell.mono.lowRamZoom(newNavigation),
                     LocalUiFontScaleFactor provides UiFontScale.factor(fontCustomization.sizePercent),
                     LocalGlass provides glassConfig,
                     LocalBlurredBackdrop provides blurred,
@@ -437,7 +430,7 @@ open class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize()
                             .watchHeldKey()
                             // Solid base color first (fallback if no image / image fails to load).
-                            .background(resolveMonoShellBackground(newNavigation, MonoThemeTokens.colors.background, LocalStagePalette.current.page))
+                            .background(MonoThemeTokens.colors.background)
                             .onGloballyPositioned {
                                 rootSizePx = Size(it.size.width.toFloat(), it.size.height.toFloat())
                             },
@@ -449,7 +442,7 @@ open class MainActivity : ComponentActivity() {
                         Box(modifier = Modifier.fillMaxSize()) {
                         val profile = activeProfileId
                         when {
-                            profile == null || !profilesLoaded || useNewUi == null || monoTheme == null -> Unit // active id / Room list / UI / theme loading
+                            profile == null || !profilesLoaded || monoTheme == null -> Unit // active id / Room list / theme loading
                             // Adding a profile from the gate → onboard the new profile.
                             addingProfile -> Onboarding(
                                 firstRun = false,
@@ -465,7 +458,7 @@ open class MainActivity : ComponentActivity() {
                                 modifier = Modifier.fillMaxSize(),
                             )
                             // A loaded list that does not contain the persisted active id is also
-                            // recovery/onboarding, never permission to enter OwnTVShell. This covers
+                            // recovery/onboarding, never permission to enter the shell. This covers
                             // both an empty restore window and a stale id left by an interrupted restore.
                             !activeProfileKnown -> Onboarding(
                                 firstRun = false,
@@ -511,52 +504,28 @@ open class MainActivity : ComponentActivity() {
                                 sourceSummary = sourceSummary,
                                 onSelectPlaylist = viewModel::setActivePlaylist,
                             ) {
-                            LaunchedEffect(newNavigation) { restoreFocus = false }
-                            if (newNavigation) {
-                                MonoShell(
-                                    host = this,
-                                    selectedSection = selectedSection,
-                                    visibleSections = visibleSections,
-                                    onSelectSection = viewModel::selectSection,
-                                    uiZoomPercent = uiZoomPercent,
-                                    onSetZoom = viewModel::setUiZoom,
-                                    fontCustomization = fontCustomization,
-                                    onSetFontCustomization = viewModel::setFontCustomization,
-                                    avatarId = avatarId,
-                                    avatarPath = avatarPath,
-                                    profileName = profileName,
-                                    playlists = playlists,
-                                    activePlaylistId = activePlaylistId,
-                                    weatherInfo = weather,
-                                    weatherFahrenheit = weatherFahrenheit,
-                                    activeProfileId = activeProfileId,
-                                    isOffline = !isOnline,
-                                    onSwitchProfile = switchProfile,
-                                    modifier = Modifier.fillMaxSize(),
-                                )
-                            } else {
-                                OwnTVShell(
-                                    host = this,
-                                    selectedSection = selectedSection,
-                                    visibleSections = visibleSections,
-                                    onSelectSection = viewModel::selectSection,
-                                    uiZoomPercent = uiZoomPercent,
-                                    onSetZoom = viewModel::setUiZoom,
-                                    fontCustomization = fontCustomization,
-                                    onSetFontCustomization = viewModel::setFontCustomization,
-                                    avatarId = avatarId,
-                                    avatarPath = avatarPath,
-                                    profileName = profileName,
-                                    playlists = playlists,
-                                    activePlaylistId = activePlaylistId,
-                                    weatherInfo = weather,
-                                    weatherFahrenheit = weatherFahrenheit,
-                                    activeProfileId = activeProfileId,
-                                    isOffline = !isOnline,
-                                    onSwitchProfile = switchProfile,
-                                    modifier = Modifier.fillMaxSize(),
-                                )
-                            }
+                            LaunchedEffect(Unit) { restoreFocus = false }
+                            MonoShell(
+                                host = this,
+                                selectedSection = selectedSection,
+                                visibleSections = visibleSections,
+                                onSelectSection = viewModel::selectSection,
+                                uiZoomPercent = uiZoomPercent,
+                                onSetZoom = viewModel::setUiZoom,
+                                fontCustomization = fontCustomization,
+                                onSetFontCustomization = viewModel::setFontCustomization,
+                                avatarId = avatarId,
+                                avatarPath = avatarPath,
+                                profileName = profileName,
+                                playlists = playlists,
+                                activePlaylistId = activePlaylistId,
+                                weatherInfo = weather,
+                                weatherFahrenheit = weatherFahrenheit,
+                                activeProfileId = activeProfileId,
+                                isOffline = !isOnline,
+                                onSwitchProfile = switchProfile,
+                                modifier = Modifier.fillMaxSize(),
+                            )
                             }
                             }
                             // No unexpected combination of asynchronous state may fall through to

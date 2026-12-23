@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.core.categorylock.CategoryPlace
@@ -26,8 +27,8 @@ import tv.own.owntv.features.vod.mono.MonoVodHubViewModel
 internal fun gridKey(level: MonoBrowseLevel): LiveKey? = (level as? MonoBrowseLevel.Grid)?.key
 
 /** The list of the Live page: its Home and a search show no category, not even the one chosen last. */
-internal fun liveKey(newUi: Boolean, place: LivePlace?, selected: LiveKey): LiveKey? =
-    selected.takeUnless { newUi && (place == LivePlace.HOME || place == LivePlace.SEARCH) }
+internal fun liveKey(place: LivePlace?, selected: LiveKey): LiveKey? =
+    selected.takeUnless { place == LivePlace.HOME || place == LivePlace.SEARCH }
 
 /** The category on screen in [section]; [libraryOpen] while Favourites or History covers it. */
 internal fun placeOf(section: MainSection, libraryOpen: Boolean, live: LiveKey?, movies: LiveKey?, series: LiveKey?): CategoryPlace? = when {
@@ -49,9 +50,9 @@ internal fun CategoryVisitEffect(shellVm: ShellViewModel, liveVm: LiveViewModel,
     val livePage = koinViewModel<LivePageViewModel>()
     DisposableEffect(shellVm, liveVm, movieVm, seriesVm, hubVm, livePage) {
         val scope = CoroutineScope(Dispatchers.Main.immediate)
-        val movies = combine(shellVm.useNewUi, hubVm.movies.level, movieVm.selectedKey) { newUi, level, old -> if (newUi == true) gridKey(level) else old }
-        val series = combine(shellVm.useNewUi, hubVm.series.level, seriesVm.selectedKey) { newUi, level, old -> if (newUi == true) gridKey(level) else old }
-        val lists = combine(shellVm.useNewUi, livePage.places.changes, liveVm.selectedKey) { newUi, place, key -> liveKey(newUi == true, place, key) }
+        val movies = hubVm.movies.level.map(::gridKey)
+        val series = hubVm.series.level.map(::gridKey)
+        val lists = combine(livePage.places.changes, liveVm.selectedKey, ::liveKey)
         scope.launch {
             combine(shellVm.selectedSection, shellVm.libraryPage, lists, movies, series) { section, page, live, movie, show ->
                 placeOf(section, page != null, live, movie, show)

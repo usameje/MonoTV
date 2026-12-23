@@ -666,8 +666,6 @@ class SettingsRepository(
         val NAV_WIDEN = stringPreferencesKey("nav_widen")
         // In-app logos: the play triangle in the user's accent instead of the icon's own colour.
         val BRAND_ACCENT_TRIANGLE = booleanPreferencesKey("brand_accent_triangle")
-        // Top-tab navigation shell and "For you" Home in place of the dock (default off, per device).
-        val USE_NEW_UI = booleanPreferencesKey("use_new_ui")
         // Mono design theme slug ("midnight", "graphite", "violet", "emerald", "amber", "rose").
         val MONO_THEME = stringPreferencesKey("mono_theme")
         // Phone bottom bar (not the TV rail keys — a different control): names under the icons, and
@@ -1506,13 +1504,6 @@ class SettingsRepository(
 
     suspend fun setBrandAccentTriangle(on: Boolean) {
         context.dataStore.edit { it[Keys.BRAND_ACCENT_TRIANGLE] = on }
-    }
-
-    /** Top-tab navigation shell and new "For you" Home in place of the dock (default off, per device). */
-    val useNewUi: Flow<Boolean> = prefsFlow { it[Keys.USE_NEW_UI] ?: false }
-
-    suspend fun setUseNewUi(on: Boolean) {
-        context.dataStore.edit { it[Keys.USE_NEW_UI] = on }
     }
 
     /** Selected Mono UI theme slug (default "midnight", safe fallback when unknown). */
@@ -3563,7 +3554,7 @@ class SettingsRepository(
             Keys.SUB_STYLE_ENABLED, Keys.SUB_SEARCH_FILTER,
                 Keys.PANEL_W_LIVE_ON, Keys.PANEL_W_MOVIES_ON, Keys.PANEL_W_SERIES_ON, Keys.GUIDE_WIDTH_ON,
             Keys.AMBIENT_GLOW_ENABLED, Keys.AMBIENT_GLOW_PULSE,
-            Keys.BG_ACCENT_LIGHT, Keys.BRAND_ACCENT_TRIANGLE, Keys.USE_NEW_UI,
+            Keys.BG_ACCENT_LIGHT, Keys.BRAND_ACCENT_TRIANGLE,
             // Touch-host settings. They travel even though a television has no row for them: a phone
             // restored from a phone must keep them, and a television simply ignores what it never reads.
             Keys.BACKGROUND_PLAYBACK, Keys.PIP_ENABLED, Keys.DATA_SAVER, Keys.DOWNLOADS_WIFI_ONLY, Keys.SWIPE_LEVELS,

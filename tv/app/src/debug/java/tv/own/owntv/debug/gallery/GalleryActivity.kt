@@ -38,7 +38,6 @@ class GalleryActivity : ComponentActivity() {
                     uiZoomPercent = zoom,
                     // "font" tries another size without changing the user's setting.
                     fontSizePercent = intent.getIntExtra("font", font?.sizePercent ?: UiFontScale.DEFAULT),
-                    monoUi = true,
                 ),
                 // Still for adb: uiautomator cannot read a screen on which a title keeps scrolling.
                 LocalAnimationLevel provides

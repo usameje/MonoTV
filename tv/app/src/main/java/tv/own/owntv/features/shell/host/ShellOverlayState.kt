@@ -8,7 +8,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.input.key.KeyEvent
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.multiview.MultiviewState
@@ -22,8 +21,6 @@ import tv.own.owntv.ui.components.InAppToastState
  */
 internal class ShellNavigationHooks(
     val onFocusChrome: () -> Unit,
-    /** Every key that passes the root, so the shell knows when its navigation is being used. */
-    val onChromeKey: (KeyEvent) -> Unit,
     /** A remote shortcut is about to open a section. */
     val onShortcutSection: (MainSection) -> Unit,
 )

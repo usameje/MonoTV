@@ -52,7 +52,6 @@ class PlaybackGateCoverageTest {
     @Test
     fun `no screen brings its own copy of the check`() {
         val copies = sources().filter { "AdultCategoryClassifier.allows(" in it.readText() }.map(::pathOf).toList()
-        // The old dock's Continue pill; it goes with the dock.
-        assertEquals(listOf("features/shell/RailCountsViewModel.kt"), copies)
+        assertEquals(emptyList<String>(), copies)
     }
 }

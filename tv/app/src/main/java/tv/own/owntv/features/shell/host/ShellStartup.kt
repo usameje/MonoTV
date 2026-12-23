@@ -38,7 +38,6 @@ internal fun ShellStartupEffects(
     val liveVm = koinViewModel<LiveViewModel>()
     val movieVm = koinViewModel<MovieViewModel>()
     val seriesVm = koinViewModel<SeriesViewModel>()
-    val epgVm = koinViewModel<tv.own.owntv.features.epg.EpgViewModel>()
     val launcherIntegrationRepository = koinInject<LauncherIntegrationRepository>()
     var restoreFocus by state::restoreFocus
     // Per-profile startup action runs once when the authenticated shell first appears. With one unlocked
@@ -73,26 +72,7 @@ internal fun ShellStartupEffects(
                 val toGuide = startupMode == tv.own.owntv.core.settings.StartupMode.LAST_CHANNEL_GUIDE
                 if (ch != null && playerMode == PlayerMode.NONE) {
                     // The new Live page finds the channel itself, in its cards and in its timetable.
-                    val newUi = resumeSettings.useNewUi.first()
-                    if (newUi || (!toGuide && resumeSettings.liveView.first() == tv.own.owntv.core.settings.SettingsRepository.LiveView.LIST)) {
-                        liveVm.revealChannel(ch, preferRemembered = true)
-                    } else {
-                        if (toGuide) {
-                            // The Guide's own remembered list — Live TV's when it follows it — and the
-                            // channel's folder only when there is nothing to restore.
-                            val placed = epgVm.placeOpeningCategory({ liveVm.guideOpeningKey() }, { liveVm.completeRail() })
-                            if (!placed) epgVm.placeCategoryFilter(liveVm.railKeyOf(ch))
-                        } else {
-                            liveVm.show(liveVm.startupKeyOf(ch))
-                        }
-                        epgVm.noteChannelTuned(ch)
-                        liveVm.onChannelFocused(ch)
-                        restoreFocus = true
-                        // The list just placed may be a remembered one that does not hold this channel;
-                        // the Guide then opens its own category and focuses it, exactly as on a return
-                        // from the player.
-                        if (toGuide) epgVm.focusPlayingOnLoad = true
-                    }
+                    liveVm.revealChannel(ch, preferRemembered = true)
                     onSelectSection(if (toGuide) MainSection.EPG else MainSection.LIVE_TV)
                 }
             }

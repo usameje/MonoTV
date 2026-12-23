@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,17 +14,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -40,80 +34,12 @@ import tv.own.owntv.core.weather.WeatherInfo
 import androidx.compose.runtime.staticCompositionLocalOf
 import tv.own.owntv.ui.theme.parseAccentHex
 import tv.own.owntv.ui.theme.stageAccent
-import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.stage.StagePill
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageText
 import java.util.Date
-
-/** The Continue pill's content: the icon, the small action label ("Resume") and the title. */
-data class ContinuePill(val icon: OwnTVIcon, val iconFilled: Boolean, val action: String, val title: String, val onClick: () -> Unit)
-
-/**
- * The top-right cluster on every screen: the Continue pill —
- * or, in Audio mode, the now-playing bar in its place — the playlist pill, then the clock with the date
- * and weather below it. Placed by the shell at the top right, 64 × 34 from the corner.
- *
- * [pillsFocusable] keeps the pills out of D-pad reach while focus is deep in a content list, so an
- * up-press at the top of a list never jumps here. [onPlaylistPillBounds] reports the playlist pill's
- * window bounds, where the playlist menu draws its copy of the pill above its scrim.
- */
-@Composable
-fun StageStatusCluster(
-    continuePill: ContinuePill?,
-    audioBar: (@Composable () -> Unit)?,
-    playlistLabel: String,
-    playlistInteractive: Boolean,
-    onPlaylistClick: () -> Unit,
-    pillsFocusable: Boolean,
-    weatherInfo: WeatherInfo?,
-    weatherFahrenheit: Boolean,
-    clockColors: ClockColors,
-    modifier: Modifier = Modifier,
-    playlistDownFocusRequester: FocusRequester? = null,
-    onPlaylistPillBounds: (Rect) -> Unit = {},
-) {
-    Row(
-        modifier.padding(end = 64.mpx, top = 34.mpx),
-        horizontalArrangement = Arrangement.spacedBy(22.mpx),
-        // The pills' top lines up with the top of the clock's digits, not with the block's middle.
-        verticalAlignment = Alignment.Top,
-    ) {
-        // Top, not centred: a taller audio bar (focused / open) must not push the playlist pill down.
-        Row(Modifier.padding(top = 6.mpx), horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.Top) {
-            when {
-                audioBar != null -> audioBar()
-                continuePill != null -> StagePill(
-                    text = continuePill.title,
-                    small = continuePill.action,
-                    icon = continuePill.icon,
-                    iconFilled = continuePill.iconFilled,
-                    onClick = continuePill.onClick,
-                    // Narrower than a pill's usual cap: "Last channel" and a long channel name, in a
-                    // long language, otherwise reach across the section's own header.
-                    modifier = Modifier.widthIn(max = 300.mpx).focusProperties { canFocus = pillsFocusable },
-                )
-            }
-            StagePill(
-                text = playlistLabel,
-                icon = OwnTVIcon.LAYERS,
-                trailingIcon = if (playlistInteractive) OwnTVIcon.CHEVRON_DOWN else null,
-                onClick = onPlaylistClick,
-                enabled = playlistInteractive,
-                modifier = Modifier
-                    .onGloballyPositioned { onPlaylistPillBounds(it.boundsInWindow()) }
-                    .focusProperties {
-                        canFocus = pillsFocusable
-                        if (playlistDownFocusRequester != null) down = playlistDownFocusRequester
-                    },
-            )
-        }
-        StageClock(weatherInfo, weatherFahrenheit, clockColors)
-    }
-}
 
 /** The shell's weather and °F choice, for the clock preview on Settings › Date, time & weather. */
 val LocalClockWeather = staticCompositionLocalOf<Pair<WeatherInfo?, Boolean>> { null to false }

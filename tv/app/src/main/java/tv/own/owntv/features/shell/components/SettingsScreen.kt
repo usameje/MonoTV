@@ -394,8 +394,6 @@ private fun SettingsScreenBody(
     val onlineCovers by audioSettings.onlineCovers.collectAsStateWithLifecycle(true)
     val audioBackKeepsPlaying by audioSettings.audioBackKeepsPlaying.collectAsStateWithLifecycle(true)
     val brandAccent by settingsVm.brandAccentTriangle.collectAsStateWithLifecycle()
-    val shellVm: tv.own.owntv.features.shell.ShellViewModel = koinViewModel()
-    val useNewUi = shellVm.useNewUi.collectAsStateWithLifecycle().value == true
     val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val languageVm: LanguageSettingsViewModel = koinViewModel()
     val currentLocaleTag by languageVm.currentTag.collectAsStateWithLifecycle()
@@ -678,14 +676,6 @@ private fun SettingsScreenBody(
             onClick = { saveScroll(); dialogReturn = catchupSourcesRowFocus; showCatchupSources = true },
         ) else null,
         RootGroup("group_appearance", stringResource(R.string.settings_appearance_group), OwnTVIcon.PALETTE, stringResource(R.string.settings_group_summary_appearance)),
-        RootRow(
-            "use_new_ui", TileTone.PRIMARY, OwnTVIcon.SPARKLE,
-            title = stringResource(R.string.settings_new_interface),
-            desc = stringResource(R.string.settings_new_interface_description),
-            chip = stringResource(if (useNewUi) R.string.common_on else R.string.common_off),
-            chipTone = if (useNewUi) TileTone.PRIMARY else TileTone.SECONDARY,
-            onClick = { shellVm.setUseNewUi(!useNewUi) },
-        ),
         RootRow(
             "mono_theme", TileTone.PRIMARY, OwnTVIcon.PALETTE,
             title = stringResource(R.string.settings_mono_theme),
@@ -1172,19 +1162,6 @@ private fun SettingsScreenBody(
             // No entries for the download folder, Backup, Local sync or Clear history. They
             // are not in Settings any more, and a result for something that is not here is a lie
             // about where it lives. The no-results state deliberately says nothing else either.
-            SettingsSearchEntry(
-                stringResource(R.string.settings_group_appearance),
-                stringResource(R.string.settings_new_interface),
-                stringResource(R.string.settings_new_interface_description),
-                OwnTVIcon.SPARKLE,
-                TileTone.PRIMARY,
-                chip = stringResource(if (useNewUi) R.string.common_on else R.string.common_off),
-                chipTone = if (useNewUi) TileTone.PRIMARY else TileTone.SECONDARY,
-                showChevron = false,
-            ) {
-                keyboardController?.hide()
-                shellVm.setUseNewUi(!useNewUi)
-            },
             SettingsSearchEntry(
                 stringResource(R.string.settings_group_appearance),
                 stringResource(R.string.settings_mono_theme),
@@ -2304,7 +2281,7 @@ private fun PopupSizeDialog(current: Int, onSet: (Int) -> Unit, onDismiss: () ->
 /** A stepper for the global UI scale. Changes apply live (the whole UI re-scales as you adjust). */
 @Composable
 private fun ZoomDialog(current: Int, onSet: (Int) -> Unit, onDismiss: () -> Unit) {
-    val lowRamZoom = tv.own.owntv.features.shell.mono.LocalLowRamZoom.current
+    val lowRamZoom = tv.own.owntv.features.shell.mono.MONO_TV_LOW_RAM_ZOOM
     // Zoom below that line doubles the on-screen item count, which can OOM-crash 2 GB devices
     // the first step under it asks first (a Stage question, focus on Cancel). Accepting once
     // arms the rest of this session; if it was opened already below the line, don't nag.
@@ -2815,7 +2792,7 @@ private fun stageRowExtras(
         vm.setCustomAccent("")
         vm.setAccent(if (customAccent.isNotBlank()) (if (step > 0) presets.first() else presets.last()) else cycle(presets, accent, step))
     }
-    val lowRamZoom = tv.own.owntv.features.shell.mono.LocalLowRamZoom.current
+    val lowRamZoom = tv.own.owntv.features.shell.mono.MONO_TV_LOW_RAM_ZOOM
     val zoomStep: (Int) -> Unit = { step ->
         val next = tv.own.owntv.core.theme.UiZoom.clamp(uiZoomPercent + step * tv.own.owntv.core.theme.UiZoom.STEP)
         // Below the low-memory line the zoom popup asks first; the row never steps past it alone.
