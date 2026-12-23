@@ -70,7 +70,7 @@ Decisions 3, 4 and 6 are carried out (section G).
 | Setup wizard, add source | first run | no task |
 | Settings sub-pages, pickers, Customize | Settings | 15b |
 | `MoveOrderOverlay`, `MoveToCategoryDialog`, `TextInputDialog`, `CategoryContextMenu` | Movies/Series, Live | 15b |
-| Stage components and theme, `OwnTVPopup`, `InAppToast` | all of the above | 15b, last |
+| Stage components and theme, `OwnTVPopup` | all of the above | 15b, last |
 
 ## C. What the new interface cannot do yet
 
@@ -151,7 +151,7 @@ Every commit builds; undo newest first.
 
 ## G. What was done, and where it differs from the plan
 
-Steps 3 to 6 and 8 to 10 of section F are done, one commit each. Step 7 (restyling the last old windows) was left out: the pop-ups get their own rewrite, in two parts. Part 1 (`feature/new-popups`): one spacing scale, short Hold-OK panels, the menus of the new pages as `MonoSidePanel`, the film and series error screen. Part 2, open: the toasts and the remaining `StagePopup` windows.
+Steps 3 to 6 and 8 to 10 of section F are done, one commit each. Step 7 (restyling the last old windows) was left out: the pop-ups get their own rewrite, in two parts. Part 1 (`feature/new-popups`): one spacing scale, short Hold-OK panels, the menus of the new pages as `MonoSidePanel`, the film and series error screen. The toasts are one toast now. Part 2, open: the remaining `StagePopup` windows.
 
 **Kept although section A or the plan named it**
 
