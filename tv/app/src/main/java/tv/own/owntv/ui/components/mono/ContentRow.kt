@@ -195,7 +195,7 @@ internal fun SeeAllCard(seeAll: SeeAll, modifier: Modifier) {
                 seeAll.label,
                 style = MonoThemeTokens.typography.cardTitle,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             // The card keeps its surface when focused (focus is the border), so the badge keeps its panel look.

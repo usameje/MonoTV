@@ -106,7 +106,7 @@ class HeroLayoutTest {
     @Test
     fun theNextRowShowsItsTitleAndCardsUnderBothKindsOfRow() {
         for (row in listOf(posterRow, landscapeRow)) {
-            for (zoom in listOf(50, 75, 90, MONO_TV_DEFAULT_ZOOM)) {
+            for (zoom in listOf(50, 75, 90, MONO_TV_DEFAULT_ZOOM, 105)) {
                 val left = nextRow(zoom, UiFontScale.DEFAULT, row)
                 assertTrue("zoom $zoom: $left dp of the next row", left >= PEEK_ALL.value)
             }
@@ -175,6 +175,14 @@ class HeroLayoutTest {
                 assertEquals("zoom $zoom, font $font", maxOf(hub, text), grid.rowTopBrowse, 0.01f)
             }
         }
+    }
+
+    @Test
+    fun ninePostersAndAClearPartOfTheTenthShow() {
+        val step = CardSizes.homePosterWidth.value + spacing.lg.value
+        val room = TvPage.width(MONO_TV_DEFAULT_ZOOM) - spacing.tvSafeHorizontal.value
+        assertTrue("the ninth ends clear of the edge", room - (9 * step - spacing.lg.value) >= 8f)
+        assertTrue("a clear part of the tenth", room - 9 * step in 40f..CardSizes.homePosterWidth.value - 8f)
     }
 
     @Test

@@ -4,13 +4,13 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Every card size in one place. At 100% UI zoom a 1080p TV is about 1185 dp wide, where a row shows
- * 9 posters, 5 landscape cards or 6 channels, some rows with only a part of the last one.
+ * 9 posters and a part of the 10th, 5 landscape cards (the last in part) or 6 channels.
  */
 object CardSizes {
     val posterWidth = 144.dp
     val posterHeight = 216.dp
-    val homePosterWidth = 112.dp
-    val homePosterHeight = 168.dp
+    val homePosterWidth = 104.dp
+    val homePosterHeight = 156.dp
 
     /** The Movies and Series grid fills its width with cards of about this size: 9 columns at 100% zoom. */
     val gridPosterWidth = 112.dp
