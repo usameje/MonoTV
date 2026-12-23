@@ -17,7 +17,9 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 internal object LiveGuideMetrics {
     val ListWidth = 280.dp
     val ListGap = 16.dp
-    val ChannelWidth = 208.dp
+
+    /** The channels are as wide as the categories beside them. */
+    val ChannelWidth = ListWidth
 
     /** The corners of a channel's logo, which is tiny here. */
     val LogoCorner = 4.dp
