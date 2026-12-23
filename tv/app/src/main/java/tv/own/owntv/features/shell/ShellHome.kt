@@ -3,106 +3,47 @@ package tv.own.owntv.features.shell
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.launch
-import tv.own.owntv.core.home.TrendingHomeItem
 import tv.own.owntv.core.nav.MainSection
-import tv.own.owntv.features.home.HomeScreen
 import tv.own.owntv.features.home.foryou.ForYouScreen
 import tv.own.owntv.features.shell.host.PlayerMode
 import tv.own.owntv.features.shell.mono.MonoHomeHost
 
-/**
- * Hosts `MainSection.HOME`: the new [ForYouScreen] when running inside [MonoShell], or the
- * legacy [HomeScreen] unchanged for the dock shell until Task 16 deletes it.
- */
+/** Hosts `MainSection.HOME`: the [ForYouScreen]. */
 @Composable
 internal fun ShellHome(
     state: ShellContentState,
-    monoHome: MonoHomeHost?,
-    contentStart: Dp,
+    monoHome: MonoHomeHost,
     onContentFocused: () -> Unit,
     openFullscreen: (MainSection) -> Unit,
     detailsFullBleed: Boolean = false,
 ) = with(state) {
-    val sportsMatchRequests = org.koin.compose.koinInject<tv.own.owntv.features.sports.SportsPlayback>()
     var restoreFocus by host::restoreFocus
     val playerMode = shellVm.playerMode.value
-    if (monoHome != null) {
-        ForYouScreen(
-            homeVm = homeVm,
-            monoHome = monoHome,
-            trailerAllowed = playerMode == PlayerMode.NONE && !detailsFullBleed,
-            onPlayMovie = { id, pos -> scope.launch { movieVm.playByIdAsync(id, pos) { openFullscreen(MainSection.MOVIES) } } },
-            onPlayChannel = { id, zap -> scope.launch { if (liveVm.ensurePlayingByIdAsync(id, zap)) openFullscreen(MainSection.LIVE_TV) } },
-            onOpenMovie = ::openDetachedMovie,
-            onOpenSeries = ::openDetachedSeries,
-            onSeeAllMovies = {
-                restoreFocus = false
-                onSelectSection(MainSection.MOVIES)
-            },
-            onSeeAllSeries = {
-                restoreFocus = false
-                onSelectSection(MainSection.SERIES)
-            },
-            onSeeAllLive = {
-                restoreFocus = false
-                onSelectSection(MainSection.LIVE_TV)
-            },
-            onChildFocused = onContentFocused,
-            restoreFocus = restoreFocus,
-            onRestored = { restoreFocus = false },
-            onEntryHook = { homeEntry = it },
-            modifier = Modifier.fillMaxSize(),
-        )
-        return@with
-    }
-    HomeScreen(
-        vm = homeVm,
-        movieVm = movieVm,
-        seriesVm = seriesVm,
-        // Skip the fullscreen player when the global external-player toggle is on
-        // (mounting it spins up mpv even though playback went to the external app).
+    ForYouScreen(
+        homeVm = homeVm,
+        monoHome = monoHome,
+        trailerAllowed = playerMode == PlayerMode.NONE && !detailsFullBleed,
         onPlayMovie = { id, pos -> scope.launch { movieVm.playByIdAsync(id, pos) { openFullscreen(MainSection.MOVIES) } } },
-        onPlayEpisode = { seriesId, epId, pos -> scope.launch { seriesVm.playFromHomeAsync(seriesId, epId, pos) { openFullscreen(MainSection.SERIES) } } },
         onPlayChannel = { id, zap -> scope.launch { if (liveVm.ensurePlayingByIdAsync(id, zap)) openFullscreen(MainSection.LIVE_TV) } },
-        onActivateTrending = { selected, onUnavailable ->
-            scope.launch {
-                when (val current = homeVm.revalidateTrendingItem(selected)) {
-                    is TrendingHomeItem.Movie -> {
-                        val played = movieVm.playByIdAsync(current.movie.id) { openFullscreen(MainSection.MOVIES) }
-                        if (!played) onUnavailable()
-                    }
-                    is TrendingHomeItem.Series -> openDetachedSeries(current.series)
-                    null -> onUnavailable()
-                }
-            }
-        },
         onOpenMovie = ::openDetachedMovie,
         onOpenSeries = ::openDetachedSeries,
-        onOpenTrendingSearch = { query ->
-            searchVm.setQuery(query)
-            trendingSearchActive = true
-            restoreTrendingSearchFocus = false
-            searchTakesFocus = true
-            onSelectSection(MainSection.SEARCH)
-        },
-        onChildFocused = { onContentFocused() },
-        restoreFocus = restoreFocus,
-        restoreTrendingSearchFocus = restoreTrendingSearchFocus,
-        onRestored = {
+        onSeeAllMovies = {
             restoreFocus = false
-            restoreTrendingSearchFocus = false
+            onSelectSection(MainSection.MOVIES)
         },
-        previewEnabled = playerMode == PlayerMode.NONE,
-        firstRowFocusRequester = homeFirstRowFocus,
-        // Beside the resting capsule; a docked rail already reserves its own width.
+        onSeeAllSeries = {
+            restoreFocus = false
+            onSelectSection(MainSection.SERIES)
+        },
+        onSeeAllLive = {
+            restoreFocus = false
+            onSelectSection(MainSection.LIVE_TV)
+        },
+        onChildFocused = onContentFocused,
+        restoreFocus = restoreFocus,
+        onRestored = { restoreFocus = false },
         onEntryHook = { homeEntry = it },
-        onOpenMatch = { m ->
-            sportsMatchRequests.pendingMatch.value = m to null
-            onSelectSection(MainSection.SPORTS)
-        },
-        contentStart = contentStart,
         modifier = Modifier.fillMaxSize(),
     )
 }

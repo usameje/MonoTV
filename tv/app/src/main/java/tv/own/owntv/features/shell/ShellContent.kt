@@ -11,7 +11,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -71,11 +70,8 @@ internal class ShellContentState(
     // Files' "Add Jellyfin server": Settings opens on Sources with the add form up.
     var openSourceAdd by mutableStateOf(false)
     var searchReturn by mutableStateOf<MainSection?>(null)
-    var restoreTrendingSearchFocus by mutableStateOf(false)
-    var trendingSearchActive by mutableStateOf(false)
     // More › Settings opens Settings at a group, or with its search open.
     var settingsStart by mutableStateOf<tv.own.owntv.features.shell.components.SettingsStart?>(null)
-    val homeFirstRowFocus = FocusRequester()
     var homeEntry by mutableStateOf<(() -> Boolean)?>(null)
     // The guide's entry hook: the TV Guide, or Live TV in Guide view (null while Live TV shows its list).
     var guideEntry by mutableStateOf<(() -> Boolean)?>(null)
@@ -84,9 +80,6 @@ internal class ShellContentState(
     var filesEntry by mutableStateOf<(() -> Boolean)?>(null)
     var filesLastPlayed by mutableStateOf<String?>(null)
     var searchEntry by mutableStateOf<(() -> Boolean)?>(null)
-    // Search opened from the rail leaves focus there, like every section; the remote's Search key,
-    // Home's trending search and the way back from a "Go to" go straight into it.
-    var searchTakesFocus by mutableStateOf(true)
     var moreEntry by mutableStateOf<(() -> Boolean)?>(null)
     var sportsEntry by mutableStateOf<(() -> Boolean)?>(null)
 
@@ -129,7 +122,6 @@ internal class ShellContentState(
 
     fun returnToSearch() {
         searchReturn = null
-        searchTakesFocus = true
         onSelectSection(MainSection.SEARCH)
     }
 
@@ -147,9 +139,6 @@ internal class ShellContentState(
         closeAllDetails()
         if (section == MainSection.SEARCH) {
             searchVm.setQuery("")
-            trendingSearchActive = false
-            restoreTrendingSearchFocus = false
-            searchTakesFocus = true
         }
     }
 }
@@ -379,10 +368,9 @@ internal fun ShellContent(
                     .focusGroup(),
             ) }
 
-            selectedSection == MainSection.HOME -> ShellHome(
+            selectedSection == MainSection.HOME && monoHome != null -> ShellHome(
                 state = state,
                 monoHome = monoHome,
-                contentStart = contentStart,
                 onContentFocused = onContentFocused,
                 openFullscreen = ::openFullscreen,
                 detailsFullBleed = detailsFullBleed,
@@ -405,14 +393,6 @@ internal fun ShellContent(
                 },
                 onGoToMovie = { movie -> openDetachedMovie(movie) },
                 onChildFocused = { onContentFocused() },
-                returnToHomeOnBack = trendingSearchActive,
-                onReturnToHome = {
-                    trendingSearchActive = false
-                    restoreTrendingSearchFocus = true
-                    restoreFocus = false
-                    onSelectSection(MainSection.HOME)
-                },
-                focusOnOpen = searchTakesFocus,
                 onEntryHook = { searchEntry = it },
                 modifier = Modifier.fillMaxSize(),
             )

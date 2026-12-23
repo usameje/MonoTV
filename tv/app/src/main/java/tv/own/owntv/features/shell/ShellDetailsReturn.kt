@@ -80,7 +80,6 @@ internal fun ShellContentState.closeDetachedSeries(selectedSection: MainSection)
 
 private fun ShellContentState.prepareOriginFocusRestore(selectedSection: MainSection) {
     if (shouldFocusSearchOnDetailsClose(selectedSection)) {
-        searchTakesFocus = true
         host.restoreFocus = false
     } else {
         host.restoreFocus = true

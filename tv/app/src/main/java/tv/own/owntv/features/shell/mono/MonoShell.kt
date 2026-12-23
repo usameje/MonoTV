@@ -176,13 +176,8 @@ internal fun MonoShell(
         focus.onPills = false
         runCatching { selectedTab.requestFocus() }
     }
-    // Chooses a place from the bar or a pill, which keeps focus. Leaving Search's trending result forgets it.
+    // Chooses a place from the bar or a pill, which keeps focus.
     val chooseFromBar: (() -> Unit) -> Unit = { choose ->
-        if (content.trendingSearchActive) {
-            content.searchVm.setQuery("")
-            content.trendingSearchActive = false
-            content.restoreTrendingSearchFocus = false
-        }
         entryJob?.cancel()
         focus.held = true
         host.restoreFocus = false
@@ -375,9 +370,6 @@ internal fun MonoShell(
                             focus.held = false
                             host.restoreFocus = false
                             content.searchVm.setQuery("")
-                            content.trendingSearchActive = false
-                            content.restoreTrendingSearchFocus = false
-                            content.searchTakesFocus = true
                             if (selectedSection == MainSection.SEARCH) enterScreen() else onSelectSection(MainSection.SEARCH)
                         },
                         onProfile = {
