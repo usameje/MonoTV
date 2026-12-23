@@ -22,9 +22,7 @@
     <string name="download_to_device_summary">Din nedladdningsmapp</string>
     <string name="download_servers">Nedladdningsservrar</string>
     <string name="download_server_add">Lägg till server</string>
-    <string name="download_server_address">WebDAV-adress</string>
     <string name="download_server_name">Namn (valfritt)</string>
-    <string name="download_server_help">Nedladdningar sparas i en WebDAV-mapp som ditt konto kan skriva till, till exempel rclone, Nextcloud eller en NAS. En Jellyfin-adress kan inte användas här: Jellyfin spelar bara upp.</string>
     <string name="download_server_plain_http">Den här adressen börjar med http://, så lösenordet skickas okrypterat. Använd https:// om servern stöder det.</string>
     <string name="download_server_bad_address">Ange en fullständig adress, till exempel https://server/dav.</string>
     <string name="download_server_auth_failed">Servern godtog inte det här användarnamnet eller lösenordet.</string>
@@ -42,7 +40,6 @@
     <string name="setup_webdav">WebDAV</string>
     <string name="settings_sources_online">Spellistor online</string>
     <string name="settings_sources_home">Hemservrar</string>
-    <string name="settings_sources_add_webdav">Lägg till WebDAV-server</string>
     <string name="settings_sources_webdav_use">Nedladdningar och Filer</string>
     <string name="server_read_only">Skrivskyddad</string>
     <string name="server_protection_failed">SMB-skydd saknas</string>

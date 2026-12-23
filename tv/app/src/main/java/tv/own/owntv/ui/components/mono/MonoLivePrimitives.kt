@@ -184,8 +184,8 @@ fun MonoPopupOptionRow(
 }
 
 /**
- * Near-opaque Mono popup menu host aligned cleanly inside both `MonoShell` and legacy `OwnTVShell`
- * safe areas (never sitting at legacy hardcoded dock heights).
+ * Near-opaque Mono popup menu host aligned cleanly inside the `MonoShell`
+ * safe areas.
  */
 @Composable
 fun MonoMenuPopupHost(

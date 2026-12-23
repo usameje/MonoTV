@@ -10,7 +10,7 @@ import tv.own.owntv.features.settings.mono.MonoTwoPaneSettingsScaffold
 import tv.own.owntv.features.settings.mono.monoThemeLabelRes
 import tv.own.owntv.features.shell.mono.LocalMonoThemeId
 import tv.own.owntv.features.settings.SettingValue
-import tv.own.owntv.features.settings.menuLabelsSummary
+import tv.own.owntv.features.settings.StageContentTop
 import tv.own.owntv.features.settings.NavigationPopupHost
 import tv.own.owntv.features.settings.AccentSwatches
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,7 +45,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -63,7 +61,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -89,7 +86,6 @@ import tv.own.owntv.core.i18n.SupportedLocales
 import tv.own.owntv.core.player.SurroundMode
 import tv.own.owntv.features.settings.LocalSyncScreen
 import tv.own.owntv.features.settings.HomeSettingsScreen
-import tv.own.owntv.features.settings.NO_ARGS
 import tv.own.owntv.features.settings.LanguageSettingsScreen
 import tv.own.owntv.features.settings.LanguageSettingsViewModel
 import tv.own.owntv.core.settings.SettingsRepository
@@ -98,6 +94,7 @@ import tv.own.owntv.features.settings.BackupScreen
 import tv.own.owntv.features.settings.ManageSourcesScreen
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.core.nav.MainSection
+import tv.own.owntv.core.settings.SettingsRepository.NavMenuMode
 import tv.own.owntv.ui.components.BrowseMode
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.StorageBrowser
@@ -119,7 +116,7 @@ import tv.own.owntv.ui.theme.primary
 
 internal enum class TileTone { PRIMARY, SECONDARY, TERTIARY }
 
-private enum class SettingsTab { ROOT, LANGUAGE, SOURCES, EPG, BACKUP, LOCAL_SYNC, CUSTOMIZE, HOME, NETWORK, DNS, METADATA, THEINTRODB, OPEN_SUBTITLES, WEATHER, CH_NAV, PANEL_WIDTH, GUIDE_WIDTH, GLASS_EFFECT, CONTENT_MENUS, FONTS, BROWSING, SUBTITLE_STYLE, SPORTS }
+private enum class SettingsTab { ROOT, LANGUAGE, SOURCES, EPG, BACKUP, LOCAL_SYNC, CUSTOMIZE, HOME, NETWORK, DNS, METADATA, THEINTRODB, OPEN_SUBTITLES, WEATHER, CH_NAV, GLASS_EFFECT, CONTENT_MENUS, FONTS, BROWSING, SUBTITLE_STYLE, SPORTS }
 
 @Composable
 private fun epgShiftLabel(minutes: Int): String {
@@ -270,10 +267,8 @@ private fun SettingsScreenBody(
     var showEpgOffset by remember { mutableStateOf(false) }
     var showGuideDays by remember { mutableStateOf(false) }
     var showAnimations by remember { mutableStateOf(false) }
-    var showVodLayout by remember { mutableStateOf(false) }
     var showNavigation by remember { mutableStateOf(false) }
-    var showLiveLayout by remember { mutableStateOf(false) }
-    // The three Stage pickers (Live TV opens in, Programme reminders, Reminder time): their state, rows,
+    // The two Stage pickers (Programme reminders, Reminder time): their state, rows,
     // search entries and dialogs live outside this function, which sits at the JVM's 64 KB method limit.
     val stageSettings = remember { StageSettingsState() }
     val settingsLock = tv.own.owntv.features.settings.lock.rememberSettingsLockState()
@@ -282,7 +277,6 @@ private fun SettingsScreenBody(
     var showAfrWarning by remember { mutableStateOf(false) }
     // Which switch the warning turns on: Live TV's, or films and series'.
     var afrWarningLive by remember { mutableStateOf(false) }
-    var showLivePreviewPanelWarning by remember { mutableStateOf(false) }
     var showBgImageChooser by remember { mutableStateOf(false) }
     var showBgPicker by remember { mutableStateOf(false) }
     var showBgRemote by remember { mutableStateOf(false) }
@@ -317,8 +311,6 @@ private fun SettingsScreenBody(
     val epgOffsetRowFocus = remember { FocusRequester() }
     val guideDaysRowFocus = remember { FocusRequester() }
     val animationsRowFocus = remember { FocusRequester() }
-    val vodLayoutRowFocus = remember { FocusRequester() }
-    val liveLayoutRowFocus = remember { FocusRequester() }
     val navigationRowFocus = remember { FocusRequester() }
     val startupRowFocus = remember { FocusRequester() }
     val livePreviewQuickFocus = remember { FocusRequester() }
@@ -361,13 +353,13 @@ private fun SettingsScreenBody(
             },
         )
     }
-    val anyDialogOpen = showZoom || showPopupSize || showMonoTheme || showAccent || showUpdate || showCatchupTime || showCatchupSources || showCatchupSourceValue || showEpgOffset || showGuideDays || showAnimations || showStartup || showStartupChannelPicker || showAfrWarning || showLivePreviewPanelWarning || showBgImageChooser || showBgPicker || showAmbientGlow || showFocusHighlight || showBgRemote || showVodLayout || showNavigation || showLiveLayout || stageSettings.open != null || settingsLock.open
+    val anyDialogOpen = showZoom || showPopupSize || showMonoTheme || showAccent || showUpdate || showCatchupTime || showCatchupSources || showCatchupSourceValue || showEpgOffset || showGuideDays || showAnimations || showStartup || showStartupChannelPicker || showAfrWarning || showBgImageChooser || showBgPicker || showAmbientGlow || showFocusHighlight || showBgRemote || showNavigation || stageSettings.open != null || settingsLock.open
     // When a dialog closes, restore focus to the row that opened it. NOTE: this restore crosses
     // INTO the root focus group from outside (the dialog), but onEnter does NOT fire for programmatic
     // requestsFocus (only for directional entry) — so dialogReturn must be cleared HERE, not in onEnter.
     // If it's left set, the next directional entry (e.g. sidebar→here) would re-route to a stale row.
     var dialogReturn by remember { mutableStateOf<FocusRequester?>(null) }
-    LaunchedEffect(showZoom, showPopupSize, showMonoTheme, showAccent, showUpdate, showCatchupTime, showCatchupSources, showCatchupSourceValue, showEpgOffset, showGuideDays, showAnimations, showStartup, showStartupChannelPicker, showAfrWarning, showLivePreviewPanelWarning, showBgImageChooser, showBgPicker, showAmbientGlow, showFocusHighlight, showBgRemote, showVodLayout, showNavigation, showLiveLayout, stageSettings.open, settingsLock.open) {
+    LaunchedEffect(showZoom, showPopupSize, showMonoTheme, showAccent, showUpdate, showCatchupTime, showCatchupSources, showCatchupSourceValue, showEpgOffset, showGuideDays, showAnimations, showStartup, showStartupChannelPicker, showAfrWarning, showBgImageChooser, showBgPicker, showAmbientGlow, showFocusHighlight, showBgRemote, showNavigation, stageSettings.open, settingsLock.open) {
         // Only after a popup really closed: on first composition there is no opener, and holding a stale
         // offset for the settle frames bounced the page.
         if (!anyDialogOpen && dialogReturn != null) {
@@ -393,14 +385,10 @@ private fun SettingsScreenBody(
     val onlineCovers by audioSettings.onlineCovers.collectAsStateWithLifecycle(true)
     val audioBackKeepsPlaying by audioSettings.audioBackKeepsPlaying.collectAsStateWithLifecycle(true)
     val brandAccent by settingsVm.brandAccentTriangle.collectAsStateWithLifecycle()
-    val shellVm: tv.own.owntv.features.shell.ShellViewModel = koinViewModel()
-    val useNewUi = shellVm.useNewUi.collectAsStateWithLifecycle().value == true
-    val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val languageVm: LanguageSettingsViewModel = koinViewModel()
     val currentLocaleTag by languageVm.currentTag.collectAsStateWithLifecycle()
     val languageChip = languageChipText(currentLocaleTag)
     val livePreview by settingsVm.livePreviewEnabled.collectAsStateWithLifecycle()
-    val livePreviewPanelActive by settingsVm.livePreviewPanelActive.collectAsStateWithLifecycle()
     val previewAudio by settingsVm.livePreviewAudio.collectAsStateWithLifecycle()
     val verifyMpv by settingsVm.verifyMpvCertificates.collectAsStateWithLifecycle()
     val hdr by settingsVm.preferSdr.collectAsStateWithLifecycle()
@@ -416,7 +404,6 @@ private fun SettingsScreenBody(
     val epgOffset by settingsVm.epgOffsetMinutes.collectAsStateWithLifecycle()
     val guideDays by settingsVm.guideDaysToKeep.collectAsStateWithLifecycle()
     val catchupChannels by settingsVm.catchupChannelCount.collectAsStateWithLifecycle()
-    val catchupPlayer by settingsVm.catchupPlayer.collectAsStateWithLifecycle()
     val playlistSources by settingsVm.sources.collectAsStateWithLifecycle()
     val catchupOverrides = playlistSources.count { it.catchupTimezone != null }
     val accent by settingsVm.accent.collectAsStateWithLifecycle()
@@ -427,7 +414,6 @@ private fun SettingsScreenBody(
     val glassConfig by settingsVm.glassConfig.collectAsStateWithLifecycle()
     val glassOn = glassConfig.enabled
     val animationLevel by settingsVm.animationLevel.collectAsStateWithLifecycle()
-    val vodLayout by settingsVm.vodLayout.collectAsStateWithLifecycle()
     val ambientGlowEnabled by settingsVm.ambientGlowEnabled.collectAsStateWithLifecycle()
     val ambientGlowPulse by settingsVm.ambientGlowPulse.collectAsStateWithLifecycle()
     LaunchedEffect(glassOn) {
@@ -442,12 +428,6 @@ private fun SettingsScreenBody(
     val rememberLastLive by settingsVm.rememberLastLive.collectAsStateWithLifecycle()
     val rememberLastMovies by settingsVm.rememberLastMovies.collectAsStateWithLifecycle()
     val rememberLastSeries by settingsVm.rememberLastSeries.collectAsStateWithLifecycle()
-    // "Custom" on the Panel Width row as soon as any one of the three sections is switched on.
-    val panelWidthLive by settingsVm.panelWidthEnabled.getValue(tv.own.owntv.core.settings.PanelSection.LIVE).collectAsStateWithLifecycle()
-    val panelWidthMovies by settingsVm.panelWidthEnabled.getValue(tv.own.owntv.core.settings.PanelSection.MOVIES).collectAsStateWithLifecycle()
-    val panelWidthSeries by settingsVm.panelWidthEnabled.getValue(tv.own.owntv.core.settings.PanelSection.SERIES).collectAsStateWithLifecycle()
-    val panelWidthCustom = panelWidthLive || panelWidthMovies || panelWidthSeries
-    val guideWidthCustom by settingsVm.guideWidthEnabled.collectAsStateWithLifecycle()
 
     // Auto frame rate is the one toggle that can make the picture visibly worse on the wrong hardware:
     // below Android 12 there is no way to ask the display which refresh rates it can reach without
@@ -462,17 +442,6 @@ private fun SettingsScreenBody(
             showAfrWarning = true
         } else {
             settingsVm.setAutoFrameRate(live, !on)
-        }
-    }
-    val toggleLivePreview: (FocusRequester) -> Unit = { returnFocus ->
-        if (livePreview) {
-            settingsVm.setLivePreviewEnabled(false)
-        } else if (!livePreviewPanelActive) {
-            saveScroll()
-            dialogReturn = returnFocus
-            showLivePreviewPanelWarning = true
-        } else {
-            settingsVm.setLivePreviewEnabled(true)
         }
     }
 
@@ -540,8 +509,6 @@ private fun SettingsScreenBody(
         SettingsTab.WEATHER -> { tv.own.owntv.features.settings.WeatherSettingsScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier) }
         SettingsTab.CH_NAV -> { tv.own.owntv.features.settings.ChNavSettingsScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier) }
         SettingsTab.CONTENT_MENUS -> { tv.own.owntv.features.settings.ContentMenuSettingsScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier) }
-            SettingsTab.PANEL_WIDTH -> { tv.own.owntv.features.settings.PanelWidthSettingsScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier) }
-            SettingsTab.GUIDE_WIDTH -> { tv.own.owntv.features.settings.GuideWidthSettingsScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier) }
             SettingsTab.GLASS_EFFECT -> { GlassEffectSettingsScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier) }
             SettingsTab.SUBTITLE_STYLE -> tv.own.owntv.features.settings.SubtitleStylePage(onBack = { tab = SettingsTab.ROOT }, modifier = modifier)
             SettingsTab.BROWSING -> tv.own.owntv.features.settings.BrowsingListsSettingsScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier)
@@ -575,7 +542,7 @@ private fun SettingsScreenBody(
             chip = stringResource(if (livePreview) R.string.common_on else R.string.common_off),
             chipTone = if (livePreview) TileTone.PRIMARY else TileTone.SECONDARY,
             focus = livePreviewQuickFocus,
-            onClick = { toggleLivePreview(livePreviewQuickFocus) },
+            onClick = { settingsVm.setLivePreviewEnabled(!livePreview) },
         ),
         RootRow(
             "quick_preview_sound", TileTone.SECONDARY, OwnTVIcon.AUDIO,
@@ -678,14 +645,6 @@ private fun SettingsScreenBody(
         ) else null,
         RootGroup("group_appearance", stringResource(R.string.settings_appearance_group), OwnTVIcon.PALETTE, stringResource(R.string.settings_group_summary_appearance)),
         RootRow(
-            "use_new_ui", TileTone.PRIMARY, OwnTVIcon.SPARKLE,
-            title = stringResource(R.string.settings_new_interface),
-            desc = stringResource(R.string.settings_new_interface_description),
-            chip = stringResource(if (useNewUi) R.string.common_on else R.string.common_off),
-            chipTone = if (useNewUi) TileTone.PRIMARY else TileTone.SECONDARY,
-            onClick = { shellVm.setUseNewUi(!useNewUi) },
-        ),
-        RootRow(
             "mono_theme", TileTone.PRIMARY, OwnTVIcon.PALETTE,
             title = stringResource(R.string.settings_mono_theme),
             desc = stringResource(R.string.settings_mono_theme_description),
@@ -772,35 +731,6 @@ private fun SettingsScreenBody(
         ),
         RootGroup("group_layout", stringResource(R.string.settings_group_layout), OwnTVIcon.LIST_GRID, stringResource(R.string.settings_group_summary_layout)),
         navigationRootRow(settingsVm, navigationRowFocus) { saveScroll(); dialogReturn = navigationRowFocus; showNavigation = true },
-        liveLayoutRootRow(settingsVm, liveLayoutRowFocus) { saveScroll(); dialogReturn = liveLayoutRowFocus; showLiveLayout = true },
-        *stageLayoutRows(settingsVm, stageSettings) { saveScroll(); dialogReturn = it }.toTypedArray(),
-        RootRow(
-            "vod_layout", TileTone.PRIMARY, OwnTVIcon.LIST_GRID,
-            title = stringResource(R.string.settings_vod_layout),
-            desc = stringResource(R.string.settings_vod_layout_description),
-            chip = stringResource(vodLayoutLabelRes(vodLayout)),
-            chipTone = if (vodLayout == tv.own.owntv.core.settings.SettingsRepository.VodLayout.CINEMATIC) TileTone.PRIMARY else TileTone.SECONDARY,
-            focus = vodLayoutRowFocus,
-            onClick = { saveScroll(); dialogReturn = vodLayoutRowFocus; showVodLayout = true },
-        ),
-        RootRow(
-            tabRowKey(SettingsTab.PANEL_WIDTH), TileTone.PRIMARY, OwnTVIcon.PANEL_WIDTH,
-            title = stringResource(R.string.settings_panel_width),
-            desc = stringResource(R.string.settings_panel_width_description),
-            chip = if (panelWidthCustom) stringResource(R.string.settings_live_latency_custom) else stringResource(R.string.settings_subtitle_default),
-            chipTone = if (panelWidthCustom) TileTone.PRIMARY else TileTone.SECONDARY,
-            focus = rowFocus.getValue(SettingsTab.PANEL_WIDTH),
-            onClick = { open(SettingsTab.PANEL_WIDTH) },
-        ),
-        RootRow(
-            tabRowKey(SettingsTab.GUIDE_WIDTH), TileTone.PRIMARY, OwnTVIcon.EPG,
-            title = stringResource(R.string.settings_guide_width),
-            desc = stringResource(R.string.settings_guide_width_description),
-            chip = if (guideWidthCustom) stringResource(R.string.settings_live_latency_custom) else stringResource(R.string.settings_subtitle_default),
-            chipTone = if (guideWidthCustom) TileTone.PRIMARY else TileTone.SECONDARY,
-            focus = rowFocus.getValue(SettingsTab.GUIDE_WIDTH),
-            onClick = { open(SettingsTab.GUIDE_WIDTH) },
-        ),
         RootRow(
             "browsing_lists", TileTone.PRIMARY, OwnTVIcon.LIST_GRID,
             title = stringResource(R.string.settings_browsing_lists), desc = stringResource(R.string.settings_browsing_description),
@@ -810,14 +740,14 @@ private fun SettingsScreenBody(
         ),
         RootRow(
             tabRowKey(SettingsTab.HOME), TileTone.SECONDARY, OwnTVIcon.HOME,
-            title = stringResource(R.string.settings_home_root), desc = stringResource(R.string.settings_home_root_description),
+            title = stringResource(R.string.settings_home_root), desc = stringResource(R.string.settings_help_home),
             focus = rowFocus.getValue(SettingsTab.HOME),
             onClick = { open(SettingsTab.HOME) },
         ),
         RootRow(
             tabRowKey(SettingsTab.CONTENT_MENUS), TileTone.PRIMARY, OwnTVIcon.MENU,
             title = stringResource(R.string.settings_content_menus_title),
-            desc = stringResource(R.string.settings_content_menus_description),
+            desc = stringResource(R.string.settings_line_content_menus),
             focus = rowFocus.getValue(SettingsTab.CONTENT_MENUS),
             onClick = { open(SettingsTab.CONTENT_MENUS) },
         ),
@@ -1148,18 +1078,9 @@ private fun SettingsScreenBody(
                 TileTone.PRIMARY,
             ) { settingsVm.refreshImdbRatings() },
             navigationSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; showNavigation = true },
-            menuLabelsSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; showNavigation = true },
-            liveLayoutSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; showLiveLayout = true },
-            SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_live_opens_in), stringResource(R.string.settings_search_keywords_live_opens_in), OwnTVIcon.LIVE_TV, TileTone.PRIMARY) { saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.LIVE_OPENS_IN },
             SettingsSearchEntry(stringResource(R.string.settings_group_sources), stringResource(R.string.settings_reminders), stringResource(R.string.settings_search_keywords_reminders), OwnTVIcon.BELL, TileTone.SECONDARY) { saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.REMINDERS },
             SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_ch_paging), stringResource(R.string.settings_search_keywords_ch), OwnTVIcon.CH_NAV, TileTone.PRIMARY,
                 chip = if (chNavEnabled) stringResource(R.string.common_on) else stringResource(R.string.common_off), chipTone = if (chNavEnabled) TileTone.PRIMARY else TileTone.SECONDARY) { open(SettingsTab.CH_NAV) },
-            SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_vod_layout), stringResource(R.string.settings_search_keywords_vod_layout), OwnTVIcon.LIST_GRID, TileTone.PRIMARY,
-                chip = stringResource(vodLayoutLabelRes(vodLayout)), chipTone = if (vodLayout == tv.own.owntv.core.settings.SettingsRepository.VodLayout.CINEMATIC) TileTone.PRIMARY else TileTone.SECONDARY) { saveScroll(); dialogReturn = searchFieldFocus; showVodLayout = true },
-            SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_panel_width), stringResource(R.string.settings_search_keywords_panel_width), OwnTVIcon.PANEL_WIDTH, TileTone.PRIMARY,
-                chip = if (panelWidthCustom) stringResource(R.string.settings_live_latency_custom) else stringResource(R.string.settings_subtitle_default), chipTone = if (panelWidthCustom) TileTone.PRIMARY else TileTone.SECONDARY) { open(SettingsTab.PANEL_WIDTH) },
-        SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_guide_width), stringResource(R.string.settings_search_keywords_guide_width), OwnTVIcon.EPG, TileTone.PRIMARY,
-            chip = if (guideWidthCustom) stringResource(R.string.settings_live_latency_custom) else stringResource(R.string.settings_subtitle_default), chipTone = if (guideWidthCustom) TileTone.PRIMARY else TileTone.SECONDARY) { open(SettingsTab.GUIDE_WIDTH) },
         SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_browsing_lists), stringResource(R.string.settings_search_keywords_browsing), OwnTVIcon.LIST_GRID, TileTone.PRIMARY) { open(SettingsTab.BROWSING) },
             SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_home_root), stringResource(R.string.settings_search_keywords_home), OwnTVIcon.HOME, TileTone.SECONDARY) { open(SettingsTab.HOME) },
             SettingsSearchEntry(stringResource(R.string.settings_group_content_metadata), stringResource(R.string.settings_metadata), stringResource(R.string.settings_search_keywords_metadata), OwnTVIcon.IMAGE, TileTone.PRIMARY) { open(SettingsTab.METADATA) },
@@ -1171,19 +1092,6 @@ private fun SettingsScreenBody(
             // No entries for the download folder, Backup, Local sync or Clear history. They
             // are not in Settings any more, and a result for something that is not here is a lie
             // about where it lives. The no-results state deliberately says nothing else either.
-            SettingsSearchEntry(
-                stringResource(R.string.settings_group_appearance),
-                stringResource(R.string.settings_new_interface),
-                stringResource(R.string.settings_new_interface_description),
-                OwnTVIcon.SPARKLE,
-                TileTone.PRIMARY,
-                chip = stringResource(if (useNewUi) R.string.common_on else R.string.common_off),
-                chipTone = if (useNewUi) TileTone.PRIMARY else TileTone.SECONDARY,
-                showChevron = false,
-            ) {
-                keyboardController?.hide()
-                shellVm.setUseNewUi(!useNewUi)
-            },
             SettingsSearchEntry(
                 stringResource(R.string.settings_group_appearance),
                 stringResource(R.string.settings_mono_theme),
@@ -1225,7 +1133,7 @@ private fun SettingsScreenBody(
             SettingsSearchEntry(stringResource(R.string.settings_group_appearance), stringResource(R.string.settings_weather), stringResource(R.string.settings_search_keywords_weather), OwnTVIcon.WEATHER, TileTone.SECONDARY,
                 chip = if (weatherEnabled) stringResource(R.string.common_on) else stringResource(R.string.common_off), chipTone = if (weatherEnabled) TileTone.PRIMARY else TileTone.SECONDARY) { open(SettingsTab.WEATHER) },
             SettingsSearchEntry(tv.own.owntv.features.settings.videoRowPath("vp_live_preview"), stringResource(R.string.settings_quick_live_preview), stringResource(R.string.settings_search_keywords_live_preview), OwnTVIcon.LIVE_TV, TileTone.TERTIARY,
-                chip = if (livePreview) stringResource(R.string.common_on) else stringResource(R.string.common_off), chipTone = if (livePreview) TileTone.PRIMARY else TileTone.SECONDARY, showChevron = false) { toggleLivePreview(searchFieldFocus) },
+                chip = if (livePreview) stringResource(R.string.common_on) else stringResource(R.string.common_off), chipTone = if (livePreview) TileTone.PRIMARY else TileTone.SECONDARY, showChevron = false) { settingsVm.setLivePreviewEnabled(!livePreview) },
             SettingsSearchEntry(tv.own.owntv.features.settings.videoRowPath("vp_preview_audio"), stringResource(R.string.settings_preview_audio), stringResource(R.string.settings_search_keywords_sound), OwnTVIcon.AUDIO, TileTone.SECONDARY,
                 chip = if (previewAudio) stringResource(R.string.common_on) else stringResource(R.string.common_off), chipTone = if (previewAudio) TileTone.PRIMARY else TileTone.SECONDARY, showChevron = false) { settingsVm.setLivePreviewAudio(!previewAudio) },
             SettingsSearchEntry(tv.own.owntv.features.settings.videoRowPath("vp_channel_numbers"), stringResource(R.string.settings_quick_channel_numbers), stringResource(R.string.settings_search_keywords_channel_numbers), OwnTVIcon.LIVE_TV, TileTone.PRIMARY,
@@ -1500,7 +1408,7 @@ private fun SettingsScreenBody(
     if (showUpdate) {
         UpdateDialog(onDismiss = { showUpdate = false }, checkOnOpen = true)
     }
-    if (showCatchupTime) CatchupTimeHost(settingsVm, catchupTz, catchupOffset, catchupPlayer) { showCatchupTime = false }
+    if (showCatchupTime) CatchupTimeHost(settingsVm, catchupTz, catchupOffset) { showCatchupTime = false }
     if (showCatchupSources) {
         CatchupSourcesHost(playlistSources, catchupSource, onPick = { picked ->
             catchupSource = picked
@@ -1529,8 +1437,6 @@ private fun SettingsScreenBody(
     if (showNavigation) {
         NavigationPopupHost(settingsVm, onDismiss = { showNavigation = false })
     }
-    if (showVodLayout) VodLayoutDialog(settingsVm, vodLayout, onClose = { showVodLayout = false })
-    if (showLiveLayout) LiveLayoutDialog(settingsVm, onClose = { showLiveLayout = false })
     StageSettingsDialogHost(settingsVm, stageSettings)
     tv.own.owntv.features.settings.lock.SettingsLockDialogHost(settingsLock, settingsLockVm)
     if (showFocusHighlight) {
@@ -1571,9 +1477,6 @@ private fun SettingsScreenBody(
             onEnable = { settingsVm.setAutoFrameRate(afrWarningLive, true); showAfrWarning = false },
             onDismiss = { showAfrWarning = false },
         )
-    }
-    if (showLivePreviewPanelWarning) {
-        LivePreviewPanelHiddenDialog(onDismiss = { showLivePreviewPanelWarning = false })
     }
     if (showBgImageChooser) {
         BackgroundImageChooserDialog(
@@ -1633,133 +1536,33 @@ private fun SettingsScreenBody(
 }
 
 
-/**
- * The Movies & Series layout picker. Moved out of [SettingsScreen] unchanged, because that function's
- * body had reached the JVM's 64 KB method-size limit and the Navigation row did not fit.
- */
-@Composable
-private fun VodLayoutDialog(
-    settingsVm: SettingsViewModel,
-    vodLayout: tv.own.owntv.core.settings.SettingsRepository.VodLayout,
-    onClose: () -> Unit,
-) {
-    val layouts = tv.own.owntv.core.settings.SettingsRepository.VodLayout.entries
-    tv.own.owntv.features.settings.PickerDialog(
-        title = stringResource(R.string.settings_vod_layout),
-        subtitle = stringResource(R.string.settings_vod_layout_screen_description),
-        options = layouts.map { it.name to stringResource(vodLayoutLabelRes(it)) },
-        descriptions = layouts.associate {
-            it.name to stringResource(
-                if (it == tv.own.owntv.core.settings.SettingsRepository.VodLayout.CINEMATIC) {
-                    R.string.settings_vod_layout_cinematic_description
-                } else {
-                    R.string.settings_vod_layout_separate_description
-                },
-            )
-        },
-        optionPreview = { value ->
-            VodLayoutPreviewBars(tv.own.owntv.core.settings.SettingsRepository.VodLayout.valueOf(value))
-        },
-        selected = vodLayout.name,
-        onSelect = {
-            settingsVm.setVodLayout(tv.own.owntv.core.settings.SettingsRepository.VodLayout.valueOf(it))
-            onClose()
-        },
-        onDismiss = onClose,
-    )
-}
-
 /** The Layout group's Navigation row, built here to keep [SettingsScreen] under the JVM method-size limit. */
 @Composable
 private fun navigationRootRow(settingsVm: SettingsViewModel, focus: FocusRequester, onClick: () -> Unit): RootRow {
-    val style by settingsVm.navStyle.collectAsStateWithLifecycle()
+    val mode by settingsVm.navMenuMode.collectAsStateWithLifecycle()
     return RootRow(
         "navigation", TileTone.PRIMARY, OwnTVIcon.MENU,
         title = stringResource(R.string.settings_navigation),
-        desc = stringResource(R.string.settings_navigation_description),
-        chip = navStyleLabel(style),
+        desc = stringResource(R.string.settings_nav_menu_items_desc),
+        chip = stringResource(menuModeLabelRes(mode)),
         chipTone = TileTone.PRIMARY,
         focus = focus,
         onClick = onClick,
     )
 }
+
+/** Dynamic (the menu follows what the playlist has) or Static (the user picks its items). */
+private fun menuModeLabelRes(mode: NavMenuMode): Int =
+    if (mode == NavMenuMode.STATIC) R.string.settings_static else R.string.settings_dynamic
 
 /** The Navigation row's settings-search entry (see [navigationRootRow]). */
 @Composable
 private fun navigationSearchEntry(settingsVm: SettingsViewModel, onClick: () -> Unit): SettingsSearchEntry {
-    val style by settingsVm.navStyle.collectAsStateWithLifecycle()
+    val mode by settingsVm.navMenuMode.collectAsStateWithLifecycle()
     return SettingsSearchEntry(
         stringResource(R.string.settings_group_layout), stringResource(R.string.settings_navigation),
-        stringResource(R.string.settings_search_keywords_navigation), OwnTVIcon.MENU, TileTone.PRIMARY,
-        chip = navStyleLabel(style), chipTone = TileTone.PRIMARY, onClick = onClick,
-    )
-}
-
-/** Menu labels lives in the Navigation popup; its own entry, so "labels" or "names" finds it by name. */
-@Composable
-private fun menuLabelsSearchEntry(settingsVm: SettingsViewModel, onClick: () -> Unit): SettingsSearchEntry {
-    val style by settingsVm.navStyle.collectAsStateWithLifecycle()
-    val size by settingsVm.navSize.collectAsStateWithLifecycle()
-    val widen by settingsVm.navWiden.collectAsStateWithLifecycle()
-    val labels = tv.own.owntv.features.settings.MenuLabels.of(style, size, widen)
-    return SettingsSearchEntry(
-        stringResource(R.string.settings_group_layout), stringResource(R.string.settings_nav_menu_labels),
-        stringResource(R.string.settings_search_keywords_menu_labels), OwnTVIcon.TEXT_SIZE, TileTone.PRIMARY,
-        chip = stringResource(labels.labelRes),
-        chipTone = if (labels == tv.own.owntv.features.settings.MenuLabels.OFF) TileTone.SECONDARY else TileTone.PRIMARY,
-        onClick = onClick,
-    )
-}
-
-/** The Layout group's Live TV layout row: Stage, or Separate panels. */
-@Composable
-private fun liveLayoutRootRow(settingsVm: SettingsViewModel, focus: FocusRequester, onClick: () -> Unit): RootRow {
-    val layout by settingsVm.liveLayout.collectAsStateWithLifecycle()
-    return RootRow(
-        "live_layout", TileTone.PRIMARY, OwnTVIcon.LIVE_TV,
-        title = stringResource(R.string.settings_live_layout),
-        desc = stringResource(R.string.settings_live_layout_description),
-        chip = stringResource(liveLayoutLabelRes(layout)),
-        chipTone = TileTone.PRIMARY,
-        focus = focus,
-        onClick = onClick,
-    )
-}
-
-@Composable
-private fun liveLayoutSearchEntry(settingsVm: SettingsViewModel, onClick: () -> Unit): SettingsSearchEntry {
-    val layout by settingsVm.liveLayout.collectAsStateWithLifecycle()
-    return SettingsSearchEntry(
-        stringResource(R.string.settings_group_layout), stringResource(R.string.settings_live_layout),
-        stringResource(R.string.settings_search_keywords_live_layout), OwnTVIcon.LIVE_TV, TileTone.PRIMARY,
-        chip = stringResource(liveLayoutLabelRes(layout)), chipTone = TileTone.PRIMARY, onClick = onClick,
-    )
-}
-
-private fun liveLayoutLabelRes(layout: tv.own.owntv.core.settings.SettingsRepository.LiveLayout): Int =
-    if (layout == tv.own.owntv.core.settings.SettingsRepository.LiveLayout.SEPARATE) R.string.settings_vod_layout_separate
-    else R.string.settings_live_layout_stage
-
-@Composable
-private fun LiveLayoutDialog(settingsVm: SettingsViewModel, onClose: () -> Unit) {
-    val current by settingsVm.liveLayout.collectAsStateWithLifecycle()
-    val layouts = tv.own.owntv.core.settings.SettingsRepository.LiveLayout.entries
-    tv.own.owntv.features.settings.PickerDialog(
-        title = stringResource(R.string.settings_live_layout),
-        subtitle = stringResource(R.string.settings_live_layout_description),
-        options = layouts.map { it.name to stringResource(liveLayoutLabelRes(it)) },
-        descriptions = layouts.associate {
-            it.name to stringResource(
-                if (it == tv.own.owntv.core.settings.SettingsRepository.LiveLayout.SEPARATE) R.string.settings_live_layout_separate_description
-                else R.string.settings_live_layout_stage_description,
-            )
-        },
-        selected = current.name,
-        onSelect = {
-            settingsVm.setLiveLayout(tv.own.owntv.core.settings.SettingsRepository.LiveLayout.valueOf(it))
-            onClose()
-        },
-        onDismiss = onClose,
+        stringResource(R.string.settings_nav_menu_items) + " " + stringResource(R.string.settings_nav_menu_items_desc), OwnTVIcon.MENU, TileTone.PRIMARY,
+        chip = stringResource(menuModeLabelRes(mode)), chipTone = TileTone.PRIMARY, onClick = onClick,
     )
 }
 
@@ -1814,20 +1617,13 @@ private fun GuideDaysDialog(settingsVm: SettingsViewModel, guideDays: Int, onClo
     )
 }
 
-private enum class StageSettingsDialog { LIVE_OPENS_IN, REMINDERS, REMINDER_LEAD }
+private enum class StageSettingsDialog { REMINDERS, REMINDER_LEAD }
 
 /** Which Stage picker is open, and each row's focus to come back to. */
 @androidx.compose.runtime.Stable
 private class StageSettingsState {
     var open by mutableStateOf<StageSettingsDialog?>(null)
     val focus = StageSettingsDialog.entries.associateWith { FocusRequester() }
-}
-
-/** Layout: Live TV opens in. [onOpen] saves the scroll and names the focus to return to. */
-@Composable
-private fun stageLayoutRows(settingsVm: SettingsViewModel, state: StageSettingsState, onOpen: (FocusRequester) -> Unit): List<RootRow> {
-    val f = state.focus.getValue(StageSettingsDialog.LIVE_OPENS_IN)
-    return listOf(liveOpensInRootRow(settingsVm, f) { onOpen(f); state.open = StageSettingsDialog.LIVE_OPENS_IN })
 }
 
 /** The guide block: Programme reminders, Reminder time. */
@@ -1845,42 +1641,10 @@ private fun stageGuideRows(settingsVm: SettingsViewModel, state: StageSettingsSt
 private fun StageSettingsDialogHost(settingsVm: SettingsViewModel, state: StageSettingsState) {
     val close = { state.open = null }
     when (state.open) {
-        StageSettingsDialog.LIVE_OPENS_IN -> LiveOpensInDialog(settingsVm, close)
         StageSettingsDialog.REMINDERS -> RemindersDialog(settingsVm, close)
         StageSettingsDialog.REMINDER_LEAD -> ReminderLeadDialog(settingsVm, close)
         null -> Unit
     }
-}
-
-/** Layout › Live TV opens in: List view or Guide view — the same value Live TV's toggle sets. */
-@Composable
-private fun liveOpensInRootRow(settingsVm: SettingsViewModel, focus: FocusRequester, onClick: () -> Unit): RootRow {
-    val view by settingsVm.liveView.collectAsStateWithLifecycle()
-    return RootRow(
-        "live_opens_in", TileTone.PRIMARY, OwnTVIcon.LIVE_TV,
-        title = stringResource(R.string.settings_live_opens_in),
-        desc = stringResource(R.string.settings_live_opens_in_description),
-        chip = stringResource(liveViewLabelRes(view)),
-        chipTone = TileTone.PRIMARY,
-        focus = focus,
-        onClick = onClick,
-    )
-}
-
-private fun liveViewLabelRes(view: tv.own.owntv.core.settings.SettingsRepository.LiveView): Int =
-    if (view == tv.own.owntv.core.settings.SettingsRepository.LiveView.GUIDE) R.string.content_live_guide_view else R.string.content_live_list_view
-
-@Composable
-private fun LiveOpensInDialog(settingsVm: SettingsViewModel, onClose: () -> Unit) {
-    val current by settingsVm.liveView.collectAsStateWithLifecycle()
-    tv.own.owntv.features.settings.PickerDialog(
-        title = stringResource(R.string.settings_live_opens_in),
-        subtitle = stringResource(R.string.settings_live_opens_in_description),
-        options = tv.own.owntv.core.settings.SettingsRepository.LiveView.entries.map { it.name to stringResource(liveViewLabelRes(it)) },
-        selected = current.name,
-        onSelect = { settingsVm.setLiveView(tv.own.owntv.core.settings.SettingsRepository.LiveView.valueOf(it)); onClose() },
-        onDismiss = onClose,
-    )
 }
 
 /** The guide block's Programme reminders: Ask to switch · Switch · Notify only. */
@@ -1943,60 +1707,6 @@ private fun ReminderLeadDialog(settingsVm: SettingsViewModel, onClose: () -> Uni
         onSelect = { settingsVm.setReminderLeadMinutes(it.toInt()); onClose() },
         onDismiss = onClose,
     )
-}
-
-/** Chip label for the Navigation row: the chosen rail style. */
-@Composable
-private fun navStyleLabel(style: tv.own.owntv.core.settings.SettingsRepository.NavStyle): String = stringResource(
-    when (style) {
-        tv.own.owntv.core.settings.SettingsRepository.NavStyle.FLOATING -> R.string.settings_nav_floating
-        tv.own.owntv.core.settings.SettingsRepository.NavStyle.DOCKED -> R.string.settings_nav_docked
-    },
-)
-
-/** Chip and option label for the Movies & Series layout choice. */
-private fun vodLayoutLabelRes(layout: tv.own.owntv.core.settings.SettingsRepository.VodLayout): Int =
-    if (layout == tv.own.owntv.core.settings.SettingsRepository.VodLayout.CINEMATIC) {
-        R.string.settings_vod_layout_cinematic
-    } else {
-        R.string.settings_vod_layout_separate
-    }
-
-/**
- * The little bar diagram under each layout option, so the choice is legible at TV distance without
- * reading the description.
- *
- * Separate panels is three plain bars — categories, the list, the preview. Cinematic is two: the
- * category rail, dimmed because it floats as glass, and one wide block carrying the artwork's own
- * colour, because in that layout the picture IS the background.
- */
-@Composable
-private fun VodLayoutPreviewBars(layout: tv.own.owntv.core.settings.SettingsRepository.VodLayout) {
-    val bar = MonoThemeTokens.colors.onBackground.copy(alpha = 0.13f)
-    val shape = RoundedCornerShape(4.dp)
-    Row(
-        modifier = Modifier.fillMaxWidth().height(30.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        if (layout == tv.own.owntv.core.settings.SettingsRepository.VodLayout.CINEMATIC) {
-            Box(Modifier.width(48.dp).fillMaxHeight().clip(shape).background(bar.copy(alpha = 0.07f)))
-            Box(
-                Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .clip(shape)
-                    .background(
-                        androidx.compose.ui.graphics.Brush.horizontalGradient(
-                            listOf(MonoThemeTokens.colors.accent.copy(alpha = 0.45f), MonoThemeTokens.colors.accent.copy(alpha = 0.28f)),
-                        ),
-                    ),
-            )
-        } else {
-            Box(Modifier.width(48.dp).fillMaxHeight().clip(shape).background(bar))
-            Box(Modifier.weight(1f).fillMaxHeight().clip(shape).background(bar))
-            Box(Modifier.width(64.dp).fillMaxHeight().clip(shape).background(bar))
-        }
-    }
 }
 
 /** Chip text for the Language settings row: system-default label, or the selected locale's endonym. */
@@ -2103,13 +1813,12 @@ private fun FocusHighlightDialog(
 }
 
 
-/** The global catch-up time and player dialog, moved out of [SettingsScreen] unchanged (its body is at the JVM method limit). */
+/** The global catch-up time dialog, moved out of [SettingsScreen] unchanged (its body is at the JVM method limit). */
 @Composable
 private fun CatchupTimeHost(
     settingsVm: SettingsViewModel,
     mode: SettingsRepository.CatchupTimezone,
     offsetMinutes: Int,
-    player: SettingsRepository.CatchupPlayer,
     onDismiss: () -> Unit,
 ) {
     CatchupTimeDialog(
@@ -2119,8 +1828,6 @@ private fun CatchupTimeHost(
             offsetStep = settingsVm.catchupOffsetStepMinutes,
             onSetMode = settingsVm::setCatchupTimezone,
             onAdjustOffset = settingsVm::adjustCatchupOffset,
-            player = player,
-            onSetPlayer = settingsVm::setCatchupPlayer,
             onDismiss = onDismiss,
         )
 }
@@ -2209,15 +1916,6 @@ internal fun AutoFrameRateWarningDialog(onEnable: () -> Unit, onDismiss: () -> U
     )
 }
 
-@Composable
-internal fun LivePreviewPanelHiddenDialog(onDismiss: () -> Unit) {
-    tv.own.owntv.ui.stage.StageNotice(
-        title = stringResource(R.string.settings_live_preview_panel_hidden_title),
-        body = stringResource(R.string.settings_live_preview_panel_hidden_description, *NO_ARGS),
-        onDismiss = onDismiss,
-    )
-}
-
 /** Stable, non-display choices for the history picker. */
 private enum class HistoryScope(val type: tv.own.owntv.core.model.MediaType?, val labelRes: Int) {
     LIVE(tv.own.owntv.core.model.MediaType.LIVE, R.string.settings_history_live),
@@ -2303,7 +2001,7 @@ private fun PopupSizeDialog(current: Int, onSet: (Int) -> Unit, onDismiss: () ->
 /** A stepper for the global UI scale. Changes apply live (the whole UI re-scales as you adjust). */
 @Composable
 private fun ZoomDialog(current: Int, onSet: (Int) -> Unit, onDismiss: () -> Unit) {
-    val lowRamZoom = tv.own.owntv.features.shell.mono.LocalLowRamZoom.current
+    val lowRamZoom = tv.own.owntv.features.shell.mono.MONO_TV_LOW_RAM_ZOOM
     // Zoom below that line doubles the on-screen item count, which can OOM-crash 2 GB devices
     // the first step under it asks first (a Stage question, focus on Cancel). Accepting once
     // arms the rest of this session; if it was opened already below the line, don't nag.
@@ -2486,8 +2184,6 @@ private fun CatchupTimeDialog(
     onAdjustOffset: (Int) -> Unit,
     /** One −/+ press, in minutes (a quarter hour). */
     offsetStep: Int,
-    player: SettingsRepository.CatchupPlayer,
-    onSetPlayer: (SettingsRepository.CatchupPlayer) -> Unit,
     onDismiss: () -> Unit,
 ) {
     // Three simple values: in the page's panel, a Stage popup elsewhere.
@@ -2530,27 +2226,6 @@ private fun CatchupTimeDialog(
                     }
                 }
             }
-            // Which player takes an archive programme — "Ask" puts the choice on "Watch from start" itself.
-            MonoText(
-                stringResource(R.string.settings_catchup_player).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]),
-                style = MonoThemeTokens.typography.meta,
-                color = MonoThemeTokens.colors.onSurfaceMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 4.dp),
-            )
-            val players = SettingsRepository.CatchupPlayer.entries
-            tv.own.owntv.ui.stage.StageMenuChoice(
-                options = players.map {
-                    when (it) {
-                        SettingsRepository.CatchupPlayer.ASK -> stringResource(R.string.settings_catchup_player_ask)
-                        SettingsRepository.CatchupPlayer.INTERNAL -> stringResource(R.string.settings_catchup_player_internal)
-                        SettingsRepository.CatchupPlayer.EXTERNAL -> stringResource(R.string.settings_catchup_player_external)
-                    }
-                },
-                selected = players.indexOf(player),
-                onSelect = { onSetPlayer(players[it]) },
-            )
             Row(Modifier.fillMaxWidth().padding(top = 16.mpx), horizontalArrangement = Arrangement.End) {
                 tv.own.owntv.ui.stage.StageButton(stringResource(R.string.settings_done), onClick = onDismiss, height = 52.mpx, textSize = 18, tinted = true)
             }
@@ -2649,11 +2324,6 @@ internal data class RootRow(
 private fun subScreenSearchEntries(open: (SettingsTab) -> Unit): List<SettingsSearchEntry> = listOf(
         SettingsSearchEntry(stringResource(R.string.settings_group_sources), stringResource(R.string.settings_epg_sources_auto_refresh_title), stringResource(R.string.settings_search_keywords_epg), OwnTVIcon.EPG, TileTone.SECONDARY) { open(SettingsTab.EPG) },
         SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.home_row_now_trending), stringResource(R.string.settings_search_keywords_home), OwnTVIcon.HOME, TileTone.SECONDARY) { open(SettingsTab.HOME) },
-        SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.home_trending_style), stringResource(R.string.settings_search_keywords_home), OwnTVIcon.HOME, TileTone.SECONDARY) { open(SettingsTab.HOME) },
-        SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_hero_preview), stringResource(R.string.settings_search_keywords_home), OwnTVIcon.HOME, TileTone.SECONDARY) { open(SettingsTab.HOME) },
-        SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_live_keep_watching), stringResource(R.string.settings_search_keywords_home), OwnTVIcon.HOME, TileTone.SECONDARY) { open(SettingsTab.HOME) },
-        SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_movies_keep_watching), stringResource(R.string.settings_search_keywords_home), OwnTVIcon.HOME, TileTone.SECONDARY) { open(SettingsTab.HOME) },
-        SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_series_keep_watching), stringResource(R.string.settings_search_keywords_home), OwnTVIcon.HOME, TileTone.SECONDARY) { open(SettingsTab.HOME) },
         SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_android_tv_home), stringResource(R.string.settings_search_keywords_home), OwnTVIcon.HOME, TileTone.SECONDARY) { open(SettingsTab.HOME) },
         SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_ch_nav_up), stringResource(R.string.settings_search_keywords_home), OwnTVIcon.CH_NAV, TileTone.SECONDARY) { open(SettingsTab.CH_NAV) },
         SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_ch_nav_down), stringResource(R.string.settings_search_keywords_home), OwnTVIcon.CH_NAV, TileTone.SECONDARY) { open(SettingsTab.CH_NAV) },
@@ -2789,22 +2459,13 @@ private fun stageRowExtras(
     val weatherPlace by vm.weatherLocation.collectAsStateWithLifecycle()
     val weatherAuto by vm.weatherAutoLocation.collectAsStateWithLifecycle()
     val fahrenheit by vm.weatherFahrenheit.collectAsStateWithLifecycle()
-    val navStyle by vm.navStyle.collectAsStateWithLifecycle()
-    val navSize by vm.navSize.collectAsStateWithLifecycle()
-    val navWiden by vm.navWiden.collectAsStateWithLifecycle()
-    val liveLayout by vm.liveLayout.collectAsStateWithLifecycle()
-    val liveView by vm.liveView.collectAsStateWithLifecycle()
-    val vodLayout by vm.vodLayout.collectAsStateWithLifecycle()
+    val menuMode by vm.navMenuMode.collectAsStateWithLifecycle()
     val brandAccent by vm.brandAccentTriangle.collectAsStateWithLifecycle()
     val focusHighlight by vm.focusHighlight.collectAsStateWithLifecycle()
     val focusWidth by vm.focusHighlightWidth.collectAsStateWithLifecycle()
     val sep = stringResource(R.string.content_epg_bits_separator)
     fun <T> cycle(all: List<T>, now: T, step: Int): T = all[(all.indexOf(now) + step).mod(all.size)]
 
-    val liveLayouts = tv.own.owntv.core.settings.SettingsRepository.LiveLayout.entries
-    val liveViews = tv.own.owntv.core.settings.SettingsRepository.LiveView.entries
-    // Cinematic first.
-    val vodLayouts = listOf(tv.own.owntv.core.settings.SettingsRepository.VodLayout.CINEMATIC, tv.own.owntv.core.settings.SettingsRepository.VodLayout.SEPARATE)
     val presets = tv.own.owntv.core.theme.AccentColor.entries
     val presetColors = presets.map { it.primary(true) }
     val current = tv.own.owntv.ui.theme.stageAccent.accent
@@ -2814,7 +2475,7 @@ private fun stageRowExtras(
         vm.setCustomAccent("")
         vm.setAccent(if (customAccent.isNotBlank()) (if (step > 0) presets.first() else presets.last()) else cycle(presets, accent, step))
     }
-    val lowRamZoom = tv.own.owntv.features.shell.mono.LocalLowRamZoom.current
+    val lowRamZoom = tv.own.owntv.features.shell.mono.MONO_TV_LOW_RAM_ZOOM
     val zoomStep: (Int) -> Unit = { step ->
         val next = tv.own.owntv.core.theme.UiZoom.clamp(uiZoomPercent + step * tv.own.owntv.core.theme.UiZoom.STEP)
         // Below the low-memory line the zoom popup asks first; the row never steps past it alone.
@@ -2882,25 +2543,9 @@ private fun stageRowExtras(
             ).joinToString(sep),
         )),
         "navigation" to RowExtra(
-            SettingValue.Opens(navStyleLabel(navStyle) + sep + menuLabelsSummary(navStyle, navSize, navWiden)),
-            choices = listOf(stringResource(R.string.settings_nav_floating), stringResource(R.string.settings_nav_docked)),
-            chosen = navStyle.ordinal,
-            recommended = 1,
-        ),
-        "live_layout" to RowExtra(
-            SettingValue.Segmented(liveLayouts.map { stringResource(if (it == tv.own.owntv.core.settings.SettingsRepository.LiveLayout.STAGE) R.string.settings_live_layout_stage else R.string.settings_seg_separate) }, liveLayouts.indexOf(liveLayout)),
-            onStep = { vm.setLiveLayout(cycle(liveLayouts, liveLayout, it)) },
-            onClick = { vm.setLiveLayout(cycle(liveLayouts, liveLayout, 1)) },
-        ),
-        "live_opens_in" to RowExtra(
-            SettingValue.Segmented(liveViews.map { stringResource(if (it == tv.own.owntv.core.settings.SettingsRepository.LiveView.LIST) R.string.settings_view_list else R.string.settings_seg_guide) }, liveViews.indexOf(liveView)),
-            onStep = { vm.setLiveView(cycle(liveViews, liveView, it)) },
-            onClick = { vm.setLiveView(cycle(liveViews, liveView, 1)) },
-        ),
-        "vod_layout" to RowExtra(
-            SettingValue.Segmented(vodLayouts.map { stringResource(if (it == tv.own.owntv.core.settings.SettingsRepository.VodLayout.CINEMATIC) R.string.settings_vod_layout_cinematic else R.string.settings_seg_separate) }, vodLayouts.indexOf(vodLayout)),
-            onStep = { vm.setVodLayout(cycle(vodLayouts, vodLayout, it)) },
-            onClick = { vm.setVodLayout(cycle(vodLayouts, vodLayout, 1)) },
+            SettingValue.Opens(stringResource(menuModeLabelRes(menuMode))),
+            choices = NavMenuMode.entries.map { stringResource(menuModeLabelRes(it)) },
+            chosen = menuMode.ordinal,
         ),
         "brand_accent" to RowExtra(SettingValue.Switch(brandAccent), onClick = { vm.setBrandAccentTriangle(!brandAccent) }),
         "check_updates" to RowExtra(SettingValue.Action(stringResource(R.string.settings_check_now))),

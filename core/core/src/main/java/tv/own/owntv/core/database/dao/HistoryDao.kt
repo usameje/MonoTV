@@ -93,13 +93,6 @@ interface HistoryDao {
     @Query("SELECT * FROM watch_history h WHERE h.profileId = :profileId AND $STILL_EXISTS ORDER BY h.watchedAt DESC LIMIT 1")
     fun observeMostRecent(profileId: Long): Flow<WatchHistoryEntity?>
 
-    /** The most-recently-watched item of one type that still exists — the TV rail's details line (Last channel, Resume …). */
-    @Query(
-        "SELECT * FROM watch_history h WHERE h.profileId = :profileId AND h.mediaType = :type AND $STILL_EXISTS " +
-            "ORDER BY h.watchedAt DESC LIMIT 1",
-    )
-    fun observeMostRecentOfType(profileId: Long, type: MediaType): Flow<WatchHistoryEntity?>
-
     /** One profile's history rows, so a "clear" can record each deletion before it happens. */
     @Query("SELECT * FROM watch_history WHERE profileId = :profileId")
     suspend fun getForProfile(profileId: Long): List<WatchHistoryEntity>

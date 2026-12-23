@@ -32,7 +32,7 @@ import kotlinx.coroutines.launch
  *
  * It is engine-agnostic on purpose. OwnTV plays through mpv *and* two ExoPlayer engines, and which one
  * owns the speaker changes with the content; all three already implement [PlaybackEngine], so this class
- * only ever talks to that interface. `OwnTVShell` is the one place that knows which engine is live, so it
+ * only ever talks to that interface. `ShellPlayback` is the one place that knows which engine is live, so it
  * [attach]es it and passes `null` when the player closes.
  *
  * ### Focus policy: duck, don't pause

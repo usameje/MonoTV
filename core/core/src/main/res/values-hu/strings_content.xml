@@ -28,7 +28,6 @@
     <string name="content_clock_current">Pontos idő</string>
     <string name="content_media_overview">Áttekintés</string>
     <string name="content_media_cast">Szereplők</string>
-    <string name="content_media_press_back">A bezáráshoz nyomd meg a Vissza gombot</string>
     <string name="content_add_favourite">Hozzáadás a kedvencekhez</string>
     <string name="content_remove_favourite">Eltávolítás a kedvencekből</string>
     <string name="content_favourite_added_named">Hozzáadva a kedvencekhez: <xliff:g id="title">%1$s</xliff:g></string>
@@ -109,7 +108,6 @@
     <string name="content_season_episode_title"><xliff:g id="season">%1$d</xliff:g>. évad · <xliff:g id="episode">%2$d</xliff:g>. rész <xliff:g id="title">%3$s</xliff:g></string>
     <string name="content_season"><xliff:g id="season">%1$d</xliff:g>. évad</string>
     <string name="content_no_epg">Nincs EPG</string>
-    <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>
     <string name="content_catchup">Visszanézés</string>
     <string name="content_channel_archive">Archívum</string>
     <string name="content_play_external_short">Lejátszás külső lejátszóban</string>
@@ -125,7 +123,6 @@
     <string name="content_match_epg">EPG párosítása</string>
     <string name="content_catchup_title">visszanézés · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">Visszatekerés · <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="content_catchup_prompt">Válassz egy nemrég sugárzott műsort, hogy elejétől nézhesd.</string>
     <string name="content_catchup_empty">Ehhez a csatornához még nincsenek friss EPG-adatok — győződj meg róla, hogy az EPG-je párosítva van (tartsd nyomva, vagy használd az EPG párosítása lehetőséget).</string>
     <string name="content_catchup_jump">Ugrás vissza…</string>
     <string name="content_catchup_jump_prompt">Válaszd ki, mikortól szeretnéd nézni. Műsorújság nem szükséges.</string>
@@ -154,9 +151,7 @@
     <string name="content_subtitle_load_failed">A feliratfájlt nem sikerült betölteni.</string>
     <string name="content_all_playlists">Összes lejátszási lista</string>
     <string name="content_search_categories">Kategóriák keresése…</string>
-    <string name="content_action_resume">Folytatás</string>
     <string name="content_action_play">Lejátszás</string>
-    <string name="content_action_last_channel">Előző csatorna</string>
     <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · még <xliff:g id="minutes">%2$d</xliff:g> p</string>
@@ -209,7 +204,6 @@
     <string name="content_download_watch_pause">Letöltés szüneteltetése</string>
     <string name="content_downloads_starts_after">Sorban áll · ez után indul: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/s</string>
-    <string name="content_epg_create_profile">Hozz létre egy profilt a műsorújság megjelenítéséhez.</string>
     <string name="content_epg_filter_hides_all">A jelenlegi szűrő minden csatornát elrejt. Módosítsa a rendezést a műsorújság megtekintéséhez.</string>
     <string name="content_epg_add_playlist">Adj hozzá egy lejátszási listát a műsorújság megjelenítéséhez.</string>
     <string name="content_epg_no_channels_query">Nincs műsorújság-csatorna erre: „<xliff:g id="query">%1$s</xliff:g>”.</string>
@@ -233,7 +227,6 @@
         <item quantity="one"><xliff:g id="applied">%1$d</xliff:g> csatorna automatikusan párosítva.</item>
         <item quantity="other"><xliff:g id="applied">%1$d</xliff:g> csatorna automatikusan párosítva.</item>
     </plurals>
-    <string name="content_epg_title">Műsorújság</string>
     <string name="content_epg_matching">Párosítás folyamatban…</string>
     <string name="content_epg_empty">Nincs hozzáadott EPG.</string>
     <string name="content_epg_no_guide">Nincsenek EPG-adatok.</string>
@@ -264,10 +257,6 @@
     <string name="content_epg_bits_separator">" · "</string>
     <string name="content_epg_watch_start">Megtekintés elejétől</string>
     <string name="content_epg_watch_channel">Csatorna megtekintése</string>
-    <string name="content_epg_favourite">Kedvenc</string>
-    <string name="content_epg_unfavourite">Eltávolítás a kedvencekből</string>
-    <string name="content_epg_player_choice_description">Állíts be állandó választást a Beállítások › Visszanézés menüben.</string>
-    <string name="content_epg_own_player">MonoTV-lejátszó</string>
     <string name="content_epg_external_player">Külső lejátszó</string>
     <string name="content_epg_time_offset">EPG-időeltolás</string>
     <string name="content_epg_shift_minutes"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="minutes">%2$s</xliff:g>p</string>
@@ -305,8 +294,6 @@
     <string name="content_epg_tomorrow">Holnap</string>
     <string name="content_epg_yesterday">Tegnap</string>
     <string name="content_epg_now_short">Most</string>
-    <string name="content_epg_sort_catchup_first">Visszanézés előre</string>
-    <string name="content_epg_sort_favorites_first">Kedvencek előre</string>
     <string name="content_epg_order_title">Csatornák sorrendje</string>
     <string name="content_epg_order_hint">Legközelebb is így nyílik meg</string>
     <string name="content_epg_category_hint">Ugyanaz a lista, mint az Élő TV-ben</string>
@@ -314,7 +301,6 @@
     <string name="content_menu_group_record">Felvétel</string>
     <string name="content_epg_after_time"><xliff:g id="time">%1$s</xliff:g> után</string>
     <string name="content_reminder_set">Emlékeztető beállítva</string>
-    <string name="content_live_list_view">Lista nézet</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> csatorna párosítva</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> csatorna párosítva</item>
@@ -324,13 +310,10 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> párosítás ellenőrzése</item>
     </plurals>
     <string name="content_key_browse">Böngészés</string>
-    <string name="content_key_channels">Csatornák</string>
     <string name="content_key_programmes">Műsorok</string>
     <string name="content_key_menu">Menü</string>
     <string name="content_key_enter">Belépés</string>
     <string name="content_key_select">Kiválasztás</string>
-    <string name="content_key_unselect">Kijelölés törlése</string>
-    <string name="content_key_page">Oldal</string>
     <string name="content_history_overlay_hint">A legutóbb nézett csatornák, a legújabb elöl</string>
     <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> megnézve</string>
     <string name="content_menu_group_show">Megjelenítés</string>

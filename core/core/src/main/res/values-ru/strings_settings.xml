@@ -195,7 +195,6 @@
     <string name="settings_browsing_lists">Просмотр и списки</string>
     <string name="settings_browsing_description">Запоминание последней категории и последнего элемента в прямом эфире, фильмах и сериалах</string>
     <string name="settings_home_root">Главный экран</string>
-    <string name="settings_home_root_description">Выбор, изменение порядка и фильтрация рядов на главном экране</string>
     <string name="settings_metadata_root_description">Постеры, описания, актёрский состав и рейтинги фильмов и сериалов</string>
     <string name="settings_download_folder">Папка загрузок</string>
     <string name="settings_backup_restore">Резервная копия и восстановление</string>
@@ -331,7 +330,7 @@
     <string name="settings_group_summary_profile">Профили и кому что можно смотреть</string>
     <string name="settings_group_summary_sources">Плейлисты, данные телепрограммы и их время</string>
     <string name="settings_group_summary_appearance">Тема, акцент, стекло, анимация и размер текста</string>
-    <string name="settings_group_summary_layout">Боковая панель, панели, списки и главный экран</string>
+    <string name="settings_group_summary_layout">Меню, списки и главный экран</string>
     <string name="settings_group_summary_content_metadata">Названия, обложки и сервисы субтитров</string>
     <string name="settings_vp_section_sound">Звук</string>
     <string name="settings_vp_cat_player">Плеер</string>
@@ -466,7 +465,6 @@
     <string name="settings_live_rewind_step">Шаг перемотки эфира</string>
     <string name="settings_live_rewind_step_description">На сколько перематывают назад и вперёд на канале в эфире: в его архиве или в копии, сохранённой функцией «Пауза и перемотка эфира».</string>
     <string name="settings_resume_playback">Продолжить воспроизведение</string>
-    <string name="settings_resume_playback_description">Что делать, если для фильма или серии сохранена позиция.</string>
     <string name="settings_subtitle_appearance">Внешний вид субтитров</string>
     <string name="settings_subtitle_appearance_description">Размер, цвет текста, положение на экране и прозрачность фона. Когда настройка отключена, субтитры сохраняют стандартный вид — в том числе оформление, встроенное вещателями в субтитры прямого эфира.</string>
     <string name="settings_subtitle_size">Размер субтитров</string>
@@ -605,7 +603,6 @@
     <string name="settings_browsing_last_category_description">Снова открывать раздел с той категорией, которую вы покинули, а не со «Все».</string>
     <string name="settings_guide_follows_live">Программа передач следует за прямым эфиром</string>
     <string name="settings_guide_follows_live_description">Открывать программу передач в категории прямого эфира.</string>
-    <string name="settings_help_guide_follows_live">Вкл.: программа передач открывается в категории, которую запомнил прямой эфир, а категория, выбранная в программе передач, становится и категорией прямого эфира. Выкл.: у программы передач своя категория.</string>
     <string name="settings_browsing_last_item">Запоминать последний элемент</string>
     <string name="settings_browsing_last_item_description">В каждой категории сохраняется собственная позиция прокрутки, поэтому она не открывается с самого начала. В прямом эфире также восстанавливается последний канал в фокусе.</string>
     <string name="settings_browsing_live_categories">Категории прямого эфира</string>
@@ -1082,21 +1079,7 @@
     <string name="settings_surround_stereo_description">Только стерео — всегда декодировать в приложении и передавать обычный звук 2.0. Используйте на встроенных динамиках телевизора или стерео-саундбаре, а также если звук отстаёт от картинки.</string>
     <string name="settings_surround_stereo_description_mobile">Только стерео — всегда декодировать в приложении и передавать обычный звук 2.0. Используйте со встроенным динамиком, наушниками или стерео-саундбаром, а также если звук отстаёт от картинки.</string>
     <string name="settings_surround_forced_description">Объёмный звук — передавать Dolby/DTS на настоящий ресивер 5.1/7.1. Если звук пропадает или прерывается, MonoTV всё равно переключится на стерео и сообщит вам.</string>
-    <string name="settings_panel_width">Настройка ширины панелей</string>
-    <string name="settings_panel_width_description">Изменение размера панелей категорий, списка и предпросмотра в разделах «Прямой эфир», «Фильмы» и «Сериалы».</string>
-    <string name="settings_vod_layout">Оформление Фильмов и Сериалов</string>
-    <string name="settings_vod_layout_description">Отдельные панели или единый кинематографичный вид с изображением на фоне</string>
-    <string name="settings_vod_layout_screen_description">Выберите, как показывать Фильмы и Сериалы. Прямой эфир и список серий не меняются.</string>
-    <string name="settings_vod_layout_separate">Отдельные панели</string>
-    <string name="settings_vod_layout_separate_description">Категории, список названий и предпросмотр рядом друг с другом. Включает виды «Список» и «Сетка».</string>
-    <string name="settings_vod_layout_cinematic">Кинематографичный</string>
-    <string name="settings_vod_layout_cinematic_description">Изображение выбранного фильма заполняет экран, а сведения о нём показаны над сеткой постеров. Только сетка.</string>
-    <string name="settings_search_keywords_vod_layout">оформление кинематографичный фон изображение панели фильмы сериалы постер вид сетка</string>
-    <string name="settings_panel_width_details_height">Высота сведений</string>
-    <string name="settings_panel_width_details_hint">Уменьшите высоту сведений, чтобы поместился ещё один ряд постеров; увеличьте — чтобы показать больше описания и актёров.</string>
-    <string name="settings_panel_width_content_area">Область содержимого</string>
     <string name="settings_search_keywords_epg_offset">epg программа передач время смещение сдвиг часовой пояс восток запад часы</string>
-    <string name="settings_search_keywords_panel_width">панель ширина размер изменить размер категория список предпросмотр постер колонка раскладка прямой эфир фильмы сериалы</string>
     <string name="settings_search_keywords_live_preroll">предбуферизация преролл пре-ролл буферизация буфер перед воспроизведением повторная буферизация прерывание зависание для плейлиста</string>
     <string name="settings_detailed_playback_logging">Подробный журнал воспроизведения</string>
     <string name="settings_search_keywords_detailed_logging">диагностика подробный трассировка logcat отладка отчёт об ошибке прямой эфир движок</string>
@@ -1110,18 +1093,7 @@
     <string name="settings_video_seconds"><xliff:g id="seconds">%1$d</xliff:g> сек. видео</string>
     <string name="settings_epg_offset_root_description">Сдвигает всю программу передач, если время в источнике не совпадает с тем, что реально идёт в эфире. Отдельный канал можно сдвинуть самостоятельно через меню долгого нажатия (в «Прямом эфире» или в «Программе передач») — это вариант для восточных/западных версий, использующих общую программу.</string>
     <string name="settings_epg_offset_dialog_description">Сдвигает каждую передачу в программе передач. Используйте, когда весь источник показывает не то время; для отдельного канала (восточной/западной версии, использующей общую программу) удерживайте канал в «Прямом эфире» или «Программе передач» и задайте ему собственное смещение там.</string>
-    <string name="settings_panel_width_summary">Категории <xliff:g id="category">%1$d</xliff:g>%% · Список <xliff:g id="list">%2$d</xliff:g>%% · <xliff:g id="preview_label">%3$s</xliff:g> <xliff:g id="preview">%4$d</xliff:g>%%</string>
-    <string name="settings_panel_width_help">• Три панели занимают один ряд, поэтому их проценты должны в сумме давать 100%%.\n• При расширении одной панели нужно убрать столько же с другой перед сохранением.\n• Сброс возвращает разделу стандартную ширину, с которой этот экран начинал работу.\n• Отключение раздела восстанавливает его стандартную раскладку без потери ваших значений.\n• Постеры фильмов и сериалов автоматически перестраиваются, поэтому в более узком списке просто отображается меньше постеров в ряду.</string>
     <string name="settings_panel_width_preview">Предпросмотр</string>
-    <string name="settings_panel_width_poster">Постер</string>
-    <string name="settings_panel_width_dialog_title"><xliff:g id="section">%1$s</xliff:g> — ширина панелей</string>
-    <string name="settings_panel_width_customize">Настроить панель</string>
-    <string name="settings_panel_width_category">Панель категорий</string>
-    <string name="settings_panel_width_list">Панель списка</string>
-    <string name="settings_panel_width_preview_panel">Панель <xliff:g id="label">%1$s</xliff:g></string>
-    <string name="settings_panel_width_total">Общий размер</string>
-    <string name="settings_panel_width_invalid_total">Общий размер составляет <xliff:g id="total">%1$d</xliff:g>%%. Он должен составлять 100%% — пожалуйста, измените значения.</string>
-    <string name="settings_language_help_translate">Помогите перевести MonoTV на ваш язык</string>
     <string name="settings_auto_frame_rate_warning_suffix">Не рекомендуется на этом телевизоре: на Android ниже 12 частота не может меняться плавно.</string>
     <string name="settings_auto_frame_rate_warning_title">Не рекомендуется на этом телевизоре</string>
     <string name="settings_auto_frame_rate_warning_title_mobile">Не рекомендуется на этом устройстве</string>
@@ -1129,10 +1101,6 @@
     <string name="settings_auto_frame_rate_warning_description_mobile">На этом устройстве установлен Android <xliff:g id="android_version">%1$s</xliff:g>. На Android ниже 12 устройство не может сообщить MonoTV, между какими частотами обновления оно может переключаться плавно, поэтому смена частоты может погасить экран на секунду-другую — иногда не один раз за время передачи.\n\nМы рекомендуем оставить автоподбор частоты кадров выключенным здесь. Если ваш экран переключается без проблем, включите его и проверьте: вы сможете вернуть всё обратно в любой момент.</string>
     <string name="settings_auto_frame_rate_keep_off">Оставить выключенным</string>
     <string name="settings_auto_frame_rate_turn_on_anyway">Включить всё равно</string>
-    <string name="settings_panel_width_disable_preview_title">Отключить видео предпросмотра прямого эфира?</string>
-    <string name="settings_panel_width_disable_preview_description">Сейчас видео предпросмотра прямого эфира включено. Если скрыть панель предпросмотра, видео отключится, и его нельзя будет включить снова, пока вы не зададите ширину панели предпросмотра в разделе «Настройка ширины панелей».</string>
-    <string name="settings_live_preview_panel_hidden_title">Видео предпросмотра прямого эфира недоступно</string>
-    <string name="settings_live_preview_panel_hidden_description">Панель предпросмотра прямого эфира скрыта. Прежде чем включать видео предпросмотра, задайте для неё ширину больше 0%% в разделе «Настройка ширины панелей».</string>
     <string name="settings_font_customization">Настройка шрифта</string>
     <string name="settings_font_customization_description">Размер текста и шрифты основного интерфейса и всплывающих окон</string>
     <string name="settings_font_size">Размер шрифта</string>
@@ -1175,12 +1143,6 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> совпадений</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> совпадений</item>
     </plurals>
-    <string name="settings_guide_width">Ширина столбцов телегида</string>
-    <string name="settings_guide_width_description">Измените ширину списка каналов и временной шкалы EPG в телегиде.</string>
-    <string name="settings_search_keywords_guide_width">телегид epg канал список временная шкала столбец панель ширина размер макет</string>
-    <string name="settings_guide_width_summary">Список каналов %1$d%% · Шкала EPG %2$d%%</string>
-    <string name="settings_guide_width_help">• Список каналов и шкала EPG занимают одну строку, поэтому их сумма должна быть 100%%.\n• При расширении списка каналов видно меньше шкалы; длительность передач и масштаб времени не меняются.\n• Оба столбца остаются не уже 10%%.\n• Сброс устанавливает 10%% для списка каналов и 90%% для шкалы EPG.\n• Отключение настройки возвращает стандартный вид без потери сохранённых значений.</string>
-    <string name="settings_guide_width_channels">Список каналов</string>
     <string name="settings_selection_highlight">Подсветка выбора</string>
     <string name="settings_selection_highlight_description">Цвет и толщина рамки вокруг выбранного элемента</string>
     <string name="settings_background_playback">Воспроизведение в фоне</string>
@@ -1391,21 +1353,6 @@
     <string name="app_icon_restart_title">Перезапустить MonoTV?</string>
     <string name="app_icon_restart_now">Перезапустить сейчас</string>
     <string name="settings_navigation">Навигация</string>
-    <string name="settings_navigation_description">Как ведёт себя меню слева</string>
-    <string name="settings_nav_floating">Плавающая</string>
-    <string name="settings_nav_floating_desc">Поверх содержимого; скрывается при просмотре, ◀ у края возвращает её</string>
-    <string name="settings_nav_docked">Закреплённая</string>
-    <string name="settings_nav_docked_desc">Всегда на экране; содержимое сдвигается</string>
-    <string name="settings_nav_hide_after">Скрывать через</string>
-    <string name="settings_nav_hide_after_desc">Только плавающая: сколько панель ждёт после ухода фокуса</string>
-    <string name="settings_nav_widen">Расширять при фокусе</string>
-    <string name="settings_nav_widen_desc">Закреплённая и компактная: показывает названия поверх контента, пока панель в фокусе</string>
-    <string name="settings_nav_menu_labels">Подписи меню</string>
-    <string name="settings_nav_menu_labels_desc">Названия разделов рядом со значками: никогда, когда панель в фокусе, или всегда</string>
-    <string name="settings_nav_menu_labels_focused">При фокусе</string>
-    <string name="settings_nav_menu_labels_always">Всегда</string>
-    <string name="settings_nav_menu_labels_summary">Подписи: <xliff:g id="choice">%1$s</xliff:g></string>
-    <string name="settings_search_keywords_menu_labels">подписи, названия, текст, только значки, панель, боковая панель, меню, расширять, широкая</string>
     <string name="settings_nav_menu_items">Пункты меню</string>
     <string name="settings_nav_menu_items_desc">Динамически: по содержимому плейлиста · Вручную: выбираете вы</string>
     <string name="settings_nav_bar">Панель</string>
@@ -1415,35 +1362,14 @@
     <string name="settings_nav_hide_scrolling_desc">Панель уезжает при прокрутке вниз и возвращается при прокрутке вверх</string>
     <string name="settings_sheet_counts">Показывать количество</string>
     <string name="settings_sheet_counts_desc">Количество каналов и названий в панелях</string>
-    <string name="settings_search_keywords_navigation">панель, боковая панель, меню, навигация, скрыть, плавающая, закреплённая, размер, компактная, широкая, длина, вся высота</string>
     <string name="settings_breadcrumb_eyebrow"><xliff:g id="section">%1$s</xliff:g> · <xliff:g id="group">%2$s</xliff:g></string>
-    <string name="settings_nav_size_desc">Компактная: значки · Обычная: названия · Широкая: названия и числа · Очень широкая: с подробностями</string>
-    <string name="settings_nav_size_compact">Компактная</string>
-    <string name="settings_nav_size_normal">Обычная</string>
-    <string name="settings_nav_size_wide">Широкая</string>
-    <string name="settings_nav_size_extra_wide">Очень широкая</string>
-    <string name="settings_nav_length">Длина</string>
-    <string name="settings_nav_length_desc">По пунктам или на всю высоту экрана</string>
-    <string name="settings_nav_length_fit">По пунктам</string>
-    <string name="settings_nav_length_full">Вся высота</string>
-    <string name="settings_nav_hide_after_half">0,5 секунды</string>
     <plurals name="settings_nav_hide_after_seconds">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> секунда</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> секунды</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> секунд</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> секунд</item>
     </plurals>
-    <string name="settings_live_layout">Оформление Прямого эфира</string>
-    <string name="settings_live_layout_description">Категории в выдвижной панели или всегда на экране</string>
-    <string name="settings_live_layout_stage">Сцена</string>
-    <string name="settings_live_layout_stage_description">Нажмите влево, чтобы открыть категории. Список каналов и предпросмотр занимают всю ширину.</string>
-    <string name="settings_live_layout_separate_description">Категории, список каналов и предпросмотр рядом.</string>
-    <string name="settings_search_keywords_live_layout">оформление прямой эфир каналы категории панель панели сцена</string>
-    <string name="settings_panel_width_live_sheet">Панель категорий</string>
-    <string name="settings_panel_width_live_sheet_hint">Насколько широко категории открываются поверх списка по кнопке влево. Не входит в 100%%.</string>
-    <string name="settings_panel_width_summary_stage">Панель категорий <xliff:g id="sheet">%1$d</xliff:g>%% · Список <xliff:g id="list">%2$d</xliff:g>%% · Предпросмотр <xliff:g id="preview">%3$d</xliff:g>%%</string>
     <string name="settings_live_opens_in">Прямой эфир открывается в виде</string>
-    <string name="settings_live_opens_in_description">Открывать Прямой эфир со списком каналов или с сеткой телегида. Кнопка «Вид телегида» тоже переключает это.</string>
     <string name="settings_reminders">Напоминания о передачах</string>
     <string name="settings_reminders_description">Что происходит, когда передача с напоминанием вот-вот начнётся.</string>
     <string name="settings_reminder_ask">Спрашивать о переключении</string>
@@ -1453,9 +1379,6 @@
     <string name="settings_reminder_lead_description">За сколько до начала передачи приходит напоминание.</string>
     <string name="settings_reminder_at_start">В начале</string>
     <string name="settings_search_keywords_reminders">напоминание уведомление передача начало переключить</string>
-    <string name="settings_search_keywords_live_opens_in">прямой эфир открыть запуск список телегид сетка вид</string>
-    <string name="settings_panel_width_summary_cinematic">Панель категорий <xliff:g id="sheet">%1$d</xliff:g>%% · Высота сведений <xliff:g id="height">%2$d</xliff:g>%%</string>
-    <string name="settings_panel_width_cinematic_sheet_hint">Ширина панели категорий, открываемой над названиями кнопкой влево.</string>
     <string name="settings_key_change">Изменить</string>
     <string name="settings_key_switch">Вкл./выкл.</string>
     <string name="settings_key_open">Открыть</string>
@@ -1479,9 +1402,6 @@
     <string name="settings_line_animations">Без анимации быстрее на слабых ТВ-приставках</string>
     <string name="settings_line_weather">Погода справа вверху: место и °C / °F</string>
     <string name="settings_line_live_opens_in">Список каналов или сетка телегида</string>
-    <string name="settings_line_vod_layout">Отдельные панели или кинорежим</string>
-    <string name="settings_line_panel_width">Ширина категорий, списка и превью</string>
-    <string name="settings_line_guide_width">Список каналов и шкала времени</string>
     <string name="settings_line_browsing">Запоминать последнюю категорию и элемент</string>
     <string name="settings_line_home">Выбор, порядок и фильтр строк</string>
     <string name="settings_line_content_menus">Порядок и видимость действий в каждом меню</string>
@@ -1558,17 +1478,14 @@
     <string name="settings_help_playlists">Добавьте плейлист по ссылке, входу Xtream, порталу Stalker, серверу Jellyfin или из файла, синхронизируйте заново или удалите.</string>
     <string name="settings_help_epg_sources">Добавьте источник телегида XMLTV по ссылке, обновите или удалите его. Источники заполняют телегид и строки передач в прямом эфире.</string>
     <string name="settings_help_guide_days">Сколько дней передач телегид хранит вперёд. Чем меньше дней, тем быстрее обновление и меньше база данных.</string>
-    <string name="settings_help_catchup_timezone">Архив воспроизводит передачи из хранилища провайдера. В автоматическом режиме используется часовой пояс, который сообщает провайдер, а если он его не сообщает, часы телевизора; выберите фиксированное смещение UTC, если архив всё равно начинается не вовремя. Здесь же выбирается плеер для архива.</string>
+    <string name="settings_help_catchup_timezone">Архив воспроизводит передачи из хранилища провайдера. В автоматическом режиме используется часовой пояс, который сообщает провайдер, а если он его не сообщает, часы телевизора; выберите фиксированное смещение UTC, если архив всё равно начинается не вовремя.</string>
     <string name="settings_help_accent">Окрашивает кнопки, свечение выделения, полосы прогресса и акценты везде. Выберите готовый цвет или нажмите OK, чтобы открыть палитру и ввести любой HEX-код.</string>
     <string name="settings_help_focus">Рамка вокруг выделенного элемента. Выберите её цвет и толщину, чтобы она была хорошо видна с дивана.</string>
     <string name="settings_help_fonts">Шрифт во всём MonoTV и размер текста. Всплывающие окна используют тот же шрифт.</string>
     <string name="settings_help_popup_size">Увеличивает или уменьшает окна, меню и диалоги целиком. Пригодится, если они тесные или закрывают слишком много экрана.</string>
     <string name="settings_help_zoom">Масштабирует всё на экране. Крупнее — легче читать издалека, мельче — больше помещается. Ниже <xliff:g id="zoom">%1$d</xliff:g> %% приставкам с малым объёмом памяти может её не хватить.</string>
     <string name="settings_help_animations">Когда включено, панели, меню и выделение движутся плавно. Если выключить, всё меняется мгновенно.</string>
-    <string name="settings_help_navigation">Плавающее: меню лежит маленькой капсулой поверх содержимого и выдвигается, когда вы идёте влево. Закреплённое: всегда занимает своё место. Размер определяет, сколько оно показывает — от одних значков до количества и подробностей.</string>
-    <string name="settings_help_live_layout">Stage показывает категории в выдвижной панели по кнопке ◀, освобождая место для списка каналов и превью. Раздельный держит категории на экране рядом со списком.</string>
-    <string name="settings_help_vod_layout">Кинорежим показывает изображение выбранного фильма за сеткой постеров. Раздельный показывает категории, названия и подробности рядом.</string>
-    <string name="settings_help_home">Выберите, какие строки показывать на главной и в каком порядке, и как выглядит строка «Сейчас в тренде».</string>
+    <string name="settings_help_home">Выберите, какие строки показывать на главной.</string>
     <string name="settings_help_customize">Скройте категории и элементы, которые вы не смотрите, дайте категориям свои названия и расставьте их по-своему. Скрытое возвращается отсюда и никогда не теряется.</string>
     <string name="settings_help_brand_accent">Логотип MonoTV в меню, разделе «О приложении» и настройке показывает треугольник воспроизведения в вашем цвете акцента. Значок на главном экране сохраняет свои цвета.</string>
     <string name="settings_help_startup">Что MonoTV показывает при запуске: главную, последний просмотренный канал, избранное или выбранный вами канал.</string>
@@ -1586,7 +1503,6 @@
     <string name="settings_help_sub_lang">Субтитры на этом языке включаются сами, если они есть в потоке. Иначе они остаются выключенными, пока вы не выберете дорожку в плеере.</string>
     <string name="settings_help_live_preview">Выбранный канал играет в превью рядом со списком эфира, чтобы вы видели, что идёт, до открытия. Нужен макет с местом для превью.</string>
     <string name="settings_help_preview_audio">Воспроизводит звук превью вместе с изображением. Если выключить, просмотр списка будет тихим.</string>
-    <string name="settings_help_preview_on_ok">Выберите, где OK на канале сначала включает его в превью, а повторное OK на том же канале открывает его на весь экран. В прямом эфире превью тогда остаётся на этом канале, пока вы листаете. Там, где это выключено, OK сразу открывает канал на весь экран, а превью следует за выделением.</string>
     <string name="settings_help_timeshift_window">Насколько далеко назад можно отмотать паузой и перемоткой эфира на канале без архива. Чем больше, тем больше канала хранится на этом устройстве.</string>
     <string name="settings_help_resume">«Спрашивать» предлагает «Продолжить» или «Сначала», если у фильма или серии есть сохранённая позиция. «Всегда продолжать» продолжает с места остановки; «Никогда не продолжать» начинает сначала.</string>
     <string name="settings_help_mini">Маленький плеер, который продолжает показывать канал в углу, пока вы листаете. Выберите размер и угол.</string>
@@ -1612,7 +1528,6 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> профилей</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> профилей</item>
     </plurals>
-    <string name="settings_seg_separate">Раздельно</string>
     <string name="settings_seg_guide">Телегид</string>
     <string name="settings_accent_yours">Ваш</string>
     <string name="settings_accent_picker_hint">OK на поле или на полосе оттенка, затем двигайте стрелками; OK или «Назад» — готово.</string>
@@ -1623,26 +1538,10 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> источников</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> источников</item>
     </plurals>
-    <string name="settings_title_date_time_weather">Дата, время и погода</string>
     <string name="settings_line_show_weather">Текущая погода в верхней панели</string>
     <string name="settings_line_temperature_unit">Цельсий или Фаренгейт</string>
-    <string name="settings_clock_colors">Цвета</string>
-    <string name="settings_clock_time_color">Цвет времени</string>
-    <string name="settings_line_clock_time">Часы</string>
-    <string name="settings_clock_date_color">Цвет даты</string>
-    <string name="settings_line_clock_date">Дата под часами</string>
-    <string name="settings_clock_weather_color">Цвет погоды</string>
-    <string name="settings_line_clock_weather">Температура и город</string>
     <string name="settings_clock_color_white">Белый</string>
-    <string name="settings_clock_color_grey">Серый</string>
-    <string name="settings_clock_color_accent">Акцент</string>
-    <string name="settings_clock_color_help">OK открывает выбор цвета (готовые цвета, палитра или hex-код), тот же, что для акцентного цвета. Предпросмотр меняется вместе с выбором.</string>
-    <string name="settings_key_pick_color">Выбрать цвет</string>
-    <string name="settings_line_trending_layout">Как выглядит строка трендов</string>
     <string name="settings_home_shown">Показана</string>
-    <string name="settings_home_hide_row">Скрыть эту строку</string>
-    <string name="settings_home_show_row">Показать эту строку</string>
-    <string name="settings_home_move_row">Переместить (▲ ▼, затем OK)</string>
     <string name="settings_line_remote_shortcuts_on">Выключение сохраняет назначения</string>
     <string name="settings_language_system_help">MonoTV использует язык телевизора (сейчас <xliff:g id="language">%1$s</xliff:g>). Выберите язык ниже, чтобы использовать его только в MonoTV.</string>
     <string name="settings_language_pick_help">Использовать <xliff:g id="language">%1$s</xliff:g> в MonoTV независимо от языка телевизора.</string>
@@ -1762,7 +1661,6 @@
     </plurals>
     <string name="settings_catchup_timezone_label">Часовой пояс</string>
     <string name="settings_help_add_from_phone_mobile">Откройте адрес или отсканируйте код в браузере любого устройства в той же сети Wi-Fi — компьютера, планшета или телевизора, — заполните там плейлист и отправьте его сюда. Гораздо быстрее, чем вводить URL на телефоне.</string>
-    <string name="settings_line_add_type_here_mobile">Xtream, M3U, Stalker или Jellyfin</string>
     <string name="setup_local_file_hint_mobile">.m3u или .m3u8 на этом телефоне</string>
     <plurals name="settings_sources_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> источник</item>

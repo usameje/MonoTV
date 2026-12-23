@@ -228,7 +228,6 @@
     <string name="settings_browsing_lists">Перегляд і списки</string>
     <string name="settings_browsing_description">Запам’ятовувати останню категорію й останній елемент у ТБ наживо, фільмах і серіалах</string>
     <string name="settings_home_root">Головний екран</string>
-    <string name="settings_home_root_description">Вибирайте, упорядковуйте й фільтруйте рядки на головній</string>
     <string name="settings_metadata_root_description">Постери, сюжети, актори, жанри, рейтинги й тла для фільмів і серіалів.</string>
     <string name="settings_download_folder">Папка завантажень</string>
     <string name="settings_backup_restore">Резервне копіювання й відновлення</string>
@@ -387,7 +386,7 @@
     <string name="settings_group_summary_profile">Профілі та хто що може дивитися</string>
     <string name="settings_group_summary_sources">Плейлисти, дані програми передач та їхні годинники</string>
     <string name="settings_group_summary_appearance">Тема, акцент, скло, рух і розмір тексту</string>
-    <string name="settings_group_summary_layout">Бічна панель, панелі, списки та головний екран</string>
+    <string name="settings_group_summary_layout">Меню, списки та головний екран</string>
     <string name="settings_group_summary_content_metadata">Назви, ілюстрації та служби субтитрів</string>
     <string name="settings_vp_section_sound">Звук</string>
     <string name="settings_vp_cat_player">Плеєр</string>
@@ -522,7 +521,6 @@
     <string name="settings_live_rewind_step">Крок перемотки наживо</string>
     <string name="settings_live_rewind_step_description">На скільки перемотка вперед і назад рухається на каналі наживо: в його архіві або в копії, збереженій функцією «Пауза й перемотка ТБ наживо».</string>
     <string name="settings_resume_playback">Продовження відтворення</string>
-    <string name="settings_resume_playback_description">Що робити, коли для фільму чи епізоду є збережена позиція.</string>
     <string name="settings_subtitle_appearance">Вигляд субтитрів</string>
     <string name="settings_subtitle_appearance_description">Розмір, колір тексту, позиція на екрані й прозорість фону. Поки вимкнено, субтитри зберігають стандартний вигляд — зокрема оформлення, яке мовники вбудовують у субтитри ТБ наживо.</string>
     <string name="settings_subtitle_size">Розмір субтитрів</string>
@@ -651,7 +649,6 @@
     <string name="settings_browsing_last_category_description">Повторно відкривати розділ на категорії, яку ви залишили, а не на «Усі».</string>
     <string name="settings_guide_follows_live">Програма передач слідує за ТБ наживо</string>
     <string name="settings_guide_follows_live_description">Відкривати програму передач на категорії ТБ наживо.</string>
-    <string name="settings_help_guide_follows_live">Увімкнено: програма передач відкривається на категорії, яку запам’ятовує ТБ наживо, а категорія, вибрана в програмі передач, стає і категорією ТБ наживо. Вимкнено: програма передач зберігає власну категорію.</string>
     <string name="settings_browsing_last_item">Запам’ятовувати останній елемент</string>
     <string name="settings_browsing_last_item_description">Кожна категорія зберігає власну позицію прокрутки замість початку зверху. ТБ наживо також відновлює останній канал у фокусі.</string>
     <string name="settings_browsing_live_categories">Категорії ТБ наживо</string>
@@ -1126,27 +1123,7 @@
     <string name="settings_surround_stereo_description">Лише стерео — завжди декодувати в застосунку й надсилати звичайний звук 2.0. Використовуйте це на динаміках телевізора чи стереосаундбарі або якщо звук відстає від зображення.</string>
     <string name="settings_surround_stereo_description_mobile">Лише стерео — завжди декодувати в застосунку й надсилати звичайний звук 2.0. Використовуйте це для вбудованого динаміка, навушників чи стереосаундбара або якщо звук відстає від зображення.</string>
     <string name="settings_surround_forced_description">Об’ємний — надсилати Dolby/DTS на справжній ресивер 5.1/7.1. Якщо звук зникає або гальмує, MonoTV усе одно повертається до стерео й повідомляє вам.</string>
-    <string name="settings_panel_width">Ширина панелей</string>
-    <string name="settings_panel_width_description">Змінюйте розмір панелей категорій, списку й попереднього перегляду в ТБ наживо, фільмах і серіалах.</string>
-    <string name="settings_vod_layout">Макет фільмів і серіалів</string>
-    <string name="settings_vod_layout_description">Окремі панелі або один кінематографічний вигляд з ілюстрацією на тлі</string>
-    <string name="settings_vod_layout_screen_description">Виберіть, як розташовано фільми й серіали. ТБ наживо та список епізодів не змінюються.</string>
-    <string name="settings_vod_layout_separate">Окремі панелі</string>
-    <string name="settings_vod_layout_separate_description">Категорії, список назв і попередній перегляд поруч. Включає вигляди «Список» і «Сітка».</string>
-    <string name="settings_vod_layout_cinematic">Кінематографічний</string>
-    <string name="settings_vod_layout_cinematic_description">Ілюстрація вибраної назви заповнює екран, а її подробиці розташовано над сіткою постерів. Лише сітка.</string>
-    <string name="settings_search_keywords_vod_layout">макет кінематографічний тло ілюстрація панелі фільми серіали постер вигляд сітка</string>
-    <string name="settings_panel_width_details_height">Висота подробиць</string>
-    <string name="settings_panel_width_details_hint">Зменште висоту подробиць, щоб помістився ще один рядок постерів; збільшіть для більшого сюжету й акторів.</string>
-    <string name="settings_panel_width_content_area">Область вмісту</string>
-    <string name="settings_guide_width">Ширина стовпців програми передач</string>
-    <string name="settings_guide_width_description">Змінюйте розмір списку каналів і часової шкали EPG у програмі передач.</string>
-    <string name="settings_search_keywords_guide_width">програма передач epg список каналів часова шкала стовпець панель ширина розмір макет</string>
-    <string name="settings_guide_width_summary">Список каналів <xliff:g id="channels">%1$d</xliff:g>%% · Часова шкала EPG <xliff:g id="epg">%2$d</xliff:g>%%</string>
-    <string name="settings_guide_width_help">• Список каналів і часова шкала EPG займають один рядок, тож їхні відсотки мають дорівнювати разом 100%%.\n• Розширення списку каналів показує менше шкали часу одночасно; тривалість передач і масштаб часу не змінюються.\n• Обидва стовпці залишаються на рівні 10%% або більше.\n• «Скинути» повертає 10%% для списку каналів і 90%% для часової шкали EPG.\n• Вимкнення налаштування повертає стандартний макет програми передач без втрати ваших значень.</string>
-    <string name="settings_guide_width_channels">Список каналів</string>
     <string name="settings_search_keywords_epg_offset">epg програма передач зсув часу часовий пояс схід захід години</string>
-    <string name="settings_search_keywords_panel_width">панель ширина розмір зміна категорія список перегляд постер стовпець макет наживо фільми серіали</string>
     <string name="settings_search_keywords_live_preroll">попередня буферизація перед відтворенням повторне підвантаження гальмування зависання для плейлиста</string>
     <string name="settings_detailed_playback_logging">Докладний журнал відтворення</string>
     <string name="settings_search_keywords_detailed_logging">діагностика докладний трасування logcat налагодження звіт помилка наживо рушій</string>
@@ -1160,22 +1137,7 @@
     <string name="settings_video_seconds"><xliff:g id="seconds">%1$d</xliff:g>с відео</string>
     <string name="settings_epg_offset_root_description">Зсувайте всю програму передач, коли час у стрічці не збігається з тим, що насправді в ефірі. Окремий канал можна зсунути окремо з меню довгого натискання (ТБ наживо чи програма передач) — це для східної/західної версій, що ділять одну програму.</string>
     <string name="settings_epg_offset_dialog_description">Зсуває кожну передачу в програмі передач. Використовуйте це, коли вся стрічка йде за хибним годинником; для окремого каналу (східна/західна версія з однією програмою) утримуйте канал у ТБ наживо чи програмі передач і задайте його власний зсув там.</string>
-    <string name="settings_panel_width_summary">Категорії <xliff:g id="category">%1$d</xliff:g>%% · Список <xliff:g id="list">%2$d</xliff:g>%% · <xliff:g id="preview_label">%3$s</xliff:g> <xliff:g id="preview">%4$d</xliff:g>%%</string>
-    <string name="settings_panel_width_help">• Панелі займають один рядок, тож їхні відсотки мають дорівнювати разом 100%%.\n• Задайте для панелі «Перегляд» чи «Постер» 0%%, щоб сховати її; «Категорії» та «Список» залишаються на рівні 10%% або більше.\n• Розширте одну панель, і перед збереженням потрібно забрати стільки ж в іншої.\n• «Скинути» повертає розділ до стандартної ширини, з якою починався цей екран.\n• Вимкнення розділу повертає його стандартний макет без втрати ваших значень.\n• Постери фільмів і серіалів перебудовуються автоматично, тож вужчий список просто показує менше в рядку.</string>
     <string name="settings_panel_width_preview">Перегляд</string>
-    <string name="settings_panel_width_poster">Постер</string>
-    <string name="settings_panel_width_dialog_title">Ширина панелей: <xliff:g id="section">%1$s</xliff:g></string>
-    <string name="settings_panel_width_customize">Налаштувати панель</string>
-    <string name="settings_panel_width_category">Панель категорій</string>
-    <string name="settings_panel_width_list">Панель списку</string>
-    <string name="settings_panel_width_preview_panel">Панель: <xliff:g id="label">%1$s</xliff:g></string>
-    <string name="settings_panel_width_total">Загальний розмір</string>
-    <string name="settings_panel_width_invalid_total">Загальний розмір — <xliff:g id="total">%1$d</xliff:g>%%. Він має бути 100%% — виправте.</string>
-    <string name="settings_panel_width_disable_preview_title">Вимкнути відео «Перегляд наживо»?</string>
-    <string name="settings_panel_width_disable_preview_description">Відео «Перегляд наживо» зараз увімкнено. Приховування панелі «Перегляд» вимкне відео, і його не можна буде ввімкнути знову, доки ви не задасте панелі «Перегляд» ширину в «Налаштуванні ширини панелей».</string>
-    <string name="settings_live_preview_panel_hidden_title">Відео «Перегляд наживо» недоступне</string>
-    <string name="settings_live_preview_panel_hidden_description">Панель «Перегляд» в ТБ наживо прихована. Задайте їй ширину понад 0%% у «Налаштуванні ширини панелей», перш ніж вмикати відео перегляду.</string>
-    <string name="settings_language_help_translate">Допоможіть перекласти MonoTV вашою мовою</string>
     <string name="settings_ambient_glow">Фонове сяйво</string>
     <string name="settings_ambient_glow_description">Додає сяйво в стилі початкового налаштування до суцільного інтерфейсу</string>
     <string name="settings_ambient_glow_dialog_description">Додає м’яку акцентну ауру до нескляного інтерфейсу. Повільна пульсація ледь помітно «дихає», коли анімацію ввімкнено.</string>
@@ -1391,21 +1353,6 @@
     <string name="app_icon_restart_title">Перезапустити MonoTV?</string>
     <string name="app_icon_restart_now">Перезапустити зараз</string>
     <string name="settings_navigation">Навігація</string>
-    <string name="settings_navigation_description">Як поводиться меню ліворуч</string>
-    <string name="settings_nav_floating">Плаваюча</string>
-    <string name="settings_nav_floating_desc">Над вмістом; ховається під час перегляду, ◀ на краю повертає її</string>
-    <string name="settings_nav_docked">Закріплена</string>
-    <string name="settings_nav_docked_desc">Завжди на екрані; вміст звільняє їй місце</string>
-    <string name="settings_nav_hide_after">Ховати через</string>
-    <string name="settings_nav_hide_after_desc">Лише плаваюча: як довго панель чекає після того, як фокус її залишив</string>
-    <string name="settings_nav_widen">Розширювати у фокусі</string>
-    <string name="settings_nav_widen_desc">Закріплена та компактна: показує назви над вмістом, поки панель у фокусі</string>
-    <string name="settings_nav_menu_labels">Підписи меню</string>
-    <string name="settings_nav_menu_labels_desc">Назви розділів поряд зі значками: вимкнено, поки панель у фокусі або завжди</string>
-    <string name="settings_nav_menu_labels_focused">У фокусі</string>
-    <string name="settings_nav_menu_labels_always">Завжди</string>
-    <string name="settings_nav_menu_labels_summary">Підписи: <xliff:g id="choice">%1$s</xliff:g></string>
-    <string name="settings_search_keywords_menu_labels">підписи, назви, текст, лише значки, панель, бічна панель, меню, розширити, широка</string>
     <string name="settings_nav_menu_items">Пункти меню</string>
     <string name="settings_nav_menu_items_desc">Динамічна: слідує за вмістом плейлиста · Статична: ви вибираєте їх самі</string>
     <string name="settings_nav_bar">Панель</string>
@@ -1415,35 +1362,14 @@
     <string name="settings_nav_hide_scrolling_desc">Панель з’їжджає геть, коли ви прокручуєте вниз, і повертається, коли вгору</string>
     <string name="settings_sheet_counts">Показувати кількості</string>
     <string name="settings_sheet_counts_desc">Кількості каналів і назв на аркушах</string>
-    <string name="settings_search_keywords_navigation">панель, бічна панель, меню, навігація, ховати, плаваюча, закріплена, розмір, компактна, широка, довжина, повна висота</string>
     <string name="settings_breadcrumb_eyebrow"><xliff:g id="section">%1$s</xliff:g> · <xliff:g id="group">%2$s</xliff:g></string>
-    <string name="settings_nav_size_desc">Компактна: значки · Звичайна: назви · Широка: назви й кількості · Дуже широка: з подробицями</string>
-    <string name="settings_nav_size_compact">Компактна</string>
-    <string name="settings_nav_size_normal">Звичайна</string>
-    <string name="settings_nav_size_wide">Широка</string>
-    <string name="settings_nav_size_extra_wide">Дуже широка</string>
-    <string name="settings_nav_length">Довжина</string>
-    <string name="settings_nav_length_desc">За розміром елементів або на всю висоту екрана</string>
-    <string name="settings_nav_length_fit">За елементами</string>
-    <string name="settings_nav_length_full">На всю висоту</string>
-    <string name="settings_nav_hide_after_half">0,5 секунди</string>
     <plurals name="settings_nav_hide_after_seconds">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> секунда</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> секунди</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> секунд</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> секунд</item>
     </plurals>
-    <string name="settings_live_layout">Макет ТБ наживо</string>
-    <string name="settings_live_layout_description">Категорії як аркуш або завжди на екрані</string>
-    <string name="settings_live_layout_stage">Сцена</string>
-    <string name="settings_live_layout_stage_description">Натисніть «Ліворуч», щоб відкрити категорії. Список каналів і перегляд займають усю ширину.</string>
-    <string name="settings_live_layout_separate_description">Категорії, список каналів і перегляд поруч.</string>
-    <string name="settings_search_keywords_live_layout">макет тб наживо канали категорії аркуш панелі сцена</string>
-    <string name="settings_panel_width_live_sheet">Аркуш категорій</string>
-    <string name="settings_panel_width_live_sheet_hint">Наскільки широко категорії відкриваються над списком після «Ліворуч». Не входить у 100%%.</string>
-    <string name="settings_panel_width_summary_stage">Аркуш категорій <xliff:g id="sheet">%1$d</xliff:g>%% · Список <xliff:g id="list">%2$d</xliff:g>%% · Перегляд <xliff:g id="preview">%3$d</xliff:g>%%</string>
     <string name="settings_live_opens_in">ТБ наживо відкривається в</string>
-    <string name="settings_live_opens_in_description">Відкривати ТБ наживо на списку каналів або на сітці програми передач. Кнопка вигляду програми передач у ТБ наживо теж перемикає це.</string>
     <string name="settings_reminders">Нагадування про передачі</string>
     <string name="settings_reminders_description">Що відбувається, коли ось-ось почнеться передача, для якої ви встановили нагадування.</string>
     <string name="settings_reminder_ask">Питати про перемикання</string>
@@ -1453,9 +1379,6 @@
     <string name="settings_reminder_lead_description">За скільки до початку передачі приходить нагадування.</string>
     <string name="settings_reminder_at_start">На початку</string>
     <string name="settings_search_keywords_reminders">нагадування нагадати сповіщення передача початок перемкнути</string>
-    <string name="settings_search_keywords_live_opens_in">тб наживо відкривається початок список програма передач сітка вигляд</string>
-    <string name="settings_panel_width_summary_cinematic">Аркуш категорій <xliff:g id="sheet">%1$d</xliff:g>%% · Висота подробиць <xliff:g id="height">%2$d</xliff:g>%%</string>
-    <string name="settings_panel_width_cinematic_sheet_hint">Наскільки широко категорії відкриваються над назвами після «Ліворуч».</string>
     <string name="settings_key_change">Змінити</string>
     <string name="settings_key_switch">Перемкнути</string>
     <string name="settings_key_open">Відкрити</string>
@@ -1479,9 +1402,6 @@
     <string name="settings_line_animations">Без анімації швидше на слабших ТВ-приставках</string>
     <string name="settings_line_weather">Погода вгорі праворуч: розташування й °C / °F</string>
     <string name="settings_line_live_opens_in">Список каналів або сітка програми передач</string>
-    <string name="settings_line_vod_layout">Окремі панелі або один кінематографічний вигляд</string>
-    <string name="settings_line_panel_width">Ширина категорій, списку й перегляду</string>
-    <string name="settings_line_guide_width">Список каналів і часова шкала</string>
     <string name="settings_line_browsing">Запам’ятовувати останню категорію й елемент</string>
     <string name="settings_line_home">Вибір, упорядкування й фільтрування рядків</string>
     <string name="settings_line_content_menus">Змінюйте порядок або ховайте дії в кожному меню</string>
@@ -1558,17 +1478,14 @@
     <string name="settings_help_playlists">Додайте плейлист із посилання, входу Xtream, порталу Stalker, сервера Jellyfin чи файлу, синхронізуйте його знову або видаліть.</string>
     <string name="settings_help_epg_sources">Додайте стрічку програми передач XMLTV за її посиланням, оновіть її або видаліть. Стрічки заповнюють програму передач і рядки передач у ТБ наживо.</string>
     <string name="settings_help_guide_days">На скільки днів уперед програма передач зберігає передачі. Менше днів прискорює оновлення програми й зменшує базу даних.</string>
-    <string name="settings_help_catchup_timezone">Архів відтворює передачі з архіву вашого провайдера. «Автоматично» використовує часовий пояс, який повідомляє провайдер, або власний годинник телевізора, якщо він його не повідомляє; виберіть фіксований зсув UTC, якщо архів і далі починається в хибний час. Тут також вибирають, який плеєр використовує архів.</string>
+    <string name="settings_help_catchup_timezone">Архів відтворює передачі з архіву вашого провайдера. «Автоматично» використовує часовий пояс, який повідомляє провайдер, або власний годинник телевізора, якщо він його не повідомляє; виберіть фіксований зсув UTC, якщо архів і далі починається в хибний час.</string>
     <string name="settings_help_accent">Тонує кнопки, сяйво фокуса, смуги перебігу й виділення всюди. Виберіть пресет або натисніть OK для палітри й будь-якого hex-коду.</string>
     <string name="settings_help_focus">Рамка навколо того, що в фокусі. Виберіть її колір і товщину, щоб її легко було простежити з дивана.</string>
     <string name="settings_help_fonts">Шрифт, що використовується в MonoTV, і наскільки великим малюється текст. Спливні вікна використовують той самий шрифт.</string>
     <string name="settings_help_popup_size">Робить спливні вікна, меню й діалоги більшими чи меншими загалом. Користуйтеся, коли вікна здаються тісними або закривають забагато екрана.</string>
     <string name="settings_help_zoom">Масштабує все на екрані. Більший легше читати здалеку; менший вміщує більше. Нижче <xliff:g id="zoom">%1$d</xliff:g>%% ТВ-приставкам з малою пам’яттю може не вистачати пам’яті.</string>
     <string name="settings_help_animations">Аркуші, меню й фокус рухаються плавно, поки це ввімкнено. Вимкнено: кожна зміна миттєва.</string>
-    <string name="settings_help_navigation">Плаваюча: меню лежить маленькою капсулою над вмістом і висувається, коли ви рухаєтеся ліворуч. Закріплена: завжди займає власне місце. Розмір задає, скільки вона показує — від самих значків до кількостей і подробиць.</string>
-    <string name="settings_help_live_layout">«Сцена» показує категорії як аркуш, що висувається за ◀, тож список каналів і перегляд отримують місце. «Окремо» тримає категорії на екрані поряд зі списком.</string>
-    <string name="settings_help_vod_layout">«Кінематографічний» показує ілюстрацію вибраної назви за сіткою постерів. «Окремо» показує категорії, назви й подробиці поруч.</string>
-    <string name="settings_help_home">Виберіть, які рядки показує головна й у якому порядку, і як виглядає рядок «Зараз популярне».</string>
+    <string name="settings_help_home">Виберіть, які рядки показує головна.</string>
     <string name="settings_help_customize">Ховайте категорії й елементи, які ніколи не дивитеся, давайте категоріям власні назви й розташовуйте їх у своєму порядку. Приховане повертається тут, ніколи не втрачається.</string>
     <string name="settings_help_brand_accent">Логотип MonoTV в меню, «Про застосунок» і початковому налаштуванні показує свій трикутник відтворення вашим акцентним кольором. Значок на головному екрані зберігає власні кольори.</string>
     <string name="settings_help_startup">Що MonoTV показує під час запуску: головну, канал, який ви дивилися останнім, ваше обране або вибраний вами канал.</string>
@@ -1586,7 +1503,6 @@
     <string name="settings_help_sub_lang">Субтитри цією мовою вмикаються самі, коли вони є в потоці. Інакше субтитри залишаються вимкненими, доки ви не виберете доріжку в плеєрі.</string>
     <string name="settings_help_live_preview">Канал у фокусі відтворюється в перегляді поряд зі списком ТБ наживо, тож ви бачите, що йде, перш ніж відкрити. Потрібен макет з місцем для перегляду.</string>
     <string name="settings_help_preview_audio">Відтворює звук перегляду разом із зображенням. Вимкнено: перегляд тихий.</string>
-    <string name="settings_help_preview_on_ok">Виберіть, де OK на каналі спершу відтворює його в перегляді, а повторне OK на тому ж каналі відкриває його на весь екран. У ТБ наживо перегляд тоді залишається на цьому каналі під час перегляду списку. Де вимкнено, OK одразу відкриває канал на весь екран, а перегляд слідує за виділенням.</string>
     <string name="settings_help_timeshift_window">Як далеко назад може перемотати «Пауза й перемотка ТБ наживо» на каналі без архіву. Довше зберігає більше каналу в пам’яті цього пристрою.</string>
     <string name="settings_help_resume">«Питати про продовження» пропонує «Продовжити» або «Почати спочатку», коли для фільму чи епізоду є збережена позиція. «Завжди продовжувати» продовжує з місця зупинки; «Ніколи не продовжувати» починає спочатку.</string>
     <string name="settings_help_mini">Невеликий плеєр, що тримає канал у куті під час перегляду. Виберіть його розмір і кут, у якому він розташований.</string>
@@ -1612,7 +1528,6 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> профілів</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> профілів</item>
     </plurals>
-    <string name="settings_seg_separate">Окремо</string>
     <string name="settings_seg_guide">Програма</string>
     <string name="settings_accent_yours">Ваш</string>
     <string name="settings_accent_picker_hint">OK на полі чи смузі відтінку, потім стрілки рухають його; OK або «Назад», щоб завершити.</string>
@@ -1623,26 +1538,10 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> стрічок</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> стрічок</item>
     </plurals>
-    <string name="settings_title_date_time_weather">Дата, час і погода</string>
     <string name="settings_line_show_weather">Поточна погода у верхній панелі</string>
     <string name="settings_line_temperature_unit">Цельсій або Фаренгейт</string>
-    <string name="settings_clock_colors">Кольори</string>
-    <string name="settings_clock_time_color">Колір часу</string>
-    <string name="settings_line_clock_time">Годинник</string>
-    <string name="settings_clock_date_color">Колір дати</string>
-    <string name="settings_line_clock_date">Дата під годинником</string>
-    <string name="settings_clock_weather_color">Колір погоди</string>
-    <string name="settings_line_clock_weather">Температура й місто</string>
     <string name="settings_clock_color_white">Білий</string>
-    <string name="settings_clock_color_grey">Сірий</string>
-    <string name="settings_clock_color_accent">Акцентний</string>
-    <string name="settings_clock_color_help">OK відкриває вибір кольору (пресети, палітра або hex-код), той самий, що й «Акцентний колір». Перегляд слідує, поки ви рухаєтеся.</string>
-    <string name="settings_key_pick_color">Вибрати колір</string>
-    <string name="settings_line_trending_layout">Як малюється рядок популярного</string>
     <string name="settings_home_shown">Показано</string>
-    <string name="settings_home_hide_row">Сховати цей рядок</string>
-    <string name="settings_home_show_row">Показати цей рядок</string>
-    <string name="settings_home_move_row">Перемістити (▲ ▼, потім OK)</string>
     <string name="settings_line_remote_shortcuts_on">Вимкнено зберігає ваші призначення</string>
     <string name="settings_language_system_help">MonoTV слідує за мовою телевізора (зараз <xliff:g id="language">%1$s</xliff:g>). Виберіть нижче, щоб використовувати її лише в MonoTV.</string>
     <string name="settings_language_pick_help">Використовувати <xliff:g id="language">%1$s</xliff:g> в MonoTV, яку б мову не було встановлено на телевізорі.</string>
@@ -1748,7 +1647,6 @@
     <string name="settings_line_guide_size_mobile">Скільки часу сітка показує одразу</string>
     <string name="settings_line_download_folder_mobile">Куди потрапляють фільми, епізоди й записи</string>
     <string name="settings_help_add_from_phone_mobile">Відкрийте адресу або відскануйте код у браузері на будь-якому пристрої в тій самій мережі Wi-Fi — комп’ютері, планшеті чи телевізорі — заповніть там свій плейлист і надішліть сюди. Набагато швидше, ніж вводити URL на телефоні.</string>
-    <string name="settings_line_add_type_here_mobile">Xtream, M3U, Stalker або Jellyfin</string>
     <string name="setup_local_file_hint_mobile">.m3u або .m3u8 на цьому телефоні</string>
     <plurals name="settings_sources_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> джерело</item>

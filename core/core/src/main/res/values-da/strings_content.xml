@@ -28,7 +28,6 @@
     <string name="content_clock_current">Aktuel tid</string>
     <string name="content_media_overview">Oversigt</string>
     <string name="content_media_cast">Medvirkende</string>
-    <string name="content_media_press_back">Tryk på Tilbage for at lukke</string>
     <string name="content_add_favourite">Føj til favoritter</string>
     <string name="content_remove_favourite">Fjern fra favoritter</string>
     <string name="content_favourite_added_named">Føjet til favoritter: <xliff:g id="title">%1$s</xliff:g></string>
@@ -109,7 +108,6 @@
     <string name="content_season_episode_title">S<xliff:g id="season">%1$d</xliff:g> · A<xliff:g id="episode">%2$d</xliff:g> <xliff:g id="title">%3$s</xliff:g></string>
     <string name="content_season">Sæson <xliff:g id="season">%1$d</xliff:g></string>
     <string name="content_no_epg">Ingen EPG</string>
-    <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>
     <string name="content_catchup">Arkiv</string>
     <string name="content_channel_archive">Arkiv</string>
     <string name="content_play_external_short">Afspil i ekstern afspiller</string>
@@ -125,7 +123,6 @@
     <string name="content_match_epg">Match EPG</string>
     <string name="content_catchup_title">Arkiv · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">Spol tilbage · <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="content_catchup_prompt">Vælg et nyligt program, som skal afspilles igen fra begyndelsen.</string>
     <string name="content_catchup_empty">Der er endnu ingen nyere programguidedata for denne kanal — sørg for, at dens EPG er matchet (hold den nede, eller brug Match EPG).</string>
     <string name="content_catchup_jump">Gå tilbage til…</string>
     <string name="content_catchup_jump_prompt">Vælg et tidspunkt at starte fra. Der kræves ingen programoversigt.</string>
@@ -154,9 +151,7 @@
     <string name="content_subtitle_load_failed">Undertekstfilen kunne ikke indlæses.</string>
     <string name="content_all_playlists">Alle afspilningslister</string>
     <string name="content_search_categories">Søg i kategorier…</string>
-    <string name="content_action_resume">Fortsæt</string>
     <string name="content_action_play">Afspil</string>
-    <string name="content_action_last_channel">Seneste kanal</string>
     <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · <xliff:g id="minutes">%2$d</xliff:g> min. tilbage</string>
@@ -209,7 +204,6 @@
     <string name="content_download_watch_pause">Sæt download på pause</string>
     <string name="content_downloads_starts_after">I kø · starter efter <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/s</string>
-    <string name="content_epg_create_profile">Opret en profil for at se programguiden.</string>
     <string name="content_epg_filter_hides_all">Alle kanaler er skjult af det aktuelle filter. Skift sortering for at se guiden.</string>
     <string name="content_epg_add_playlist">Tilføj en afspilningsliste for at se programguiden.</string>
     <string name="content_epg_no_channels_query">Der blev ikke fundet nogen kanaler i programguiden for “<xliff:g id="query">%1$s</xliff:g>”.</string>
@@ -233,7 +227,6 @@
         <item quantity="one"><xliff:g id="applied">%1$d</xliff:g> kanal blev matchet automatisk.</item>
         <item quantity="other"><xliff:g id="applied">%1$d</xliff:g> kanaler blev matchet automatisk.</item>
     </plurals>
-    <string name="content_epg_title">Tv-guide</string>
     <string name="content_epg_matching">Matcher…</string>
     <string name="content_epg_empty">Ingen EPG tilføjet.</string>
     <string name="content_epg_no_guide">Ingen programguide.</string>
@@ -264,10 +257,6 @@
     <string name="content_epg_bits_separator">" · "</string>
     <string name="content_epg_watch_start">Se fra begyndelsen</string>
     <string name="content_epg_watch_channel">Se kanal</string>
-    <string name="content_epg_favourite">Føj til favoritter</string>
-    <string name="content_epg_unfavourite">Fjern fra favoritter</string>
-    <string name="content_epg_player_choice_description">Angiv et permanent valg under Indstillinger › Arkiv.</string>
-    <string name="content_epg_own_player">MonoTV-afspiller</string>
     <string name="content_epg_external_player">Ekstern afspiller</string>
     <string name="content_epg_time_offset">EPG-tidsforskydning</string>
     <string name="content_epg_shift_minutes"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="minutes">%2$s</xliff:g> min</string>
@@ -305,8 +294,6 @@
     <string name="content_epg_tomorrow">I morgen</string>
     <string name="content_epg_yesterday">I går</string>
     <string name="content_epg_now_short">Nu</string>
-    <string name="content_epg_sort_catchup_first">Arkiv først</string>
-    <string name="content_epg_sort_favorites_first">Favoritter først</string>
     <string name="content_epg_order_title">Sortér kanaler efter</string>
     <string name="content_epg_order_hint">Åbner sådan næste gang</string>
     <string name="content_epg_category_hint">Samme liste som i Live-tv</string>
@@ -314,7 +301,6 @@
     <string name="content_menu_group_record">Optagelse</string>
     <string name="content_epg_after_time">efter <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_reminder_set">Påmindelse sat</string>
-    <string name="content_live_list_view">Listevisning</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> kanal matchet</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> kanaler matchet</item>
@@ -324,13 +310,10 @@
         <item quantity="other">Gennemgå <xliff:g id="count">%1$d</xliff:g> match</item>
     </plurals>
     <string name="content_key_browse">Gennemse</string>
-    <string name="content_key_channels">Kanaler</string>
     <string name="content_key_programmes">Programmer</string>
     <string name="content_key_menu">Menu</string>
     <string name="content_key_enter">Gå ind</string>
     <string name="content_key_select">Vælg</string>
-    <string name="content_key_unselect">Fravælg</string>
-    <string name="content_key_page">Side</string>
     <string name="content_history_overlay_hint">De kanaler, du sidst så, nyeste først</string>
     <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> set</string>
     <string name="content_menu_group_show">Vis</string>

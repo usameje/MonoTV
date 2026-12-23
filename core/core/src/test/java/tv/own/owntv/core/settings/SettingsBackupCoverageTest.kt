@@ -40,7 +40,7 @@ class SettingsBackupCoverageTest {
         // Backed up in their own BackupManager blocks, remapped to this device's playlists / EPG sources.
         "playlist_auto_refresh", "epg_auto_refresh", "epg_use_logos", "refresh_source_ids",
         // Exported only in their portable forms, per profile (the backup's "lastCategories" block).
-        "last_live_category", "last_movies_category", "last_series_category", "last_guide_category",
+        "last_live_category", "last_movies_category", "last_series_category",
         // Which view of the Live page this device showed last, per profile like the positions above.
         "live_page_view",
         // Secrets: sealed into the encrypted section, or never written in plain text.
@@ -113,13 +113,6 @@ class SettingsBackupCoverageTest {
             assertTrue(BackupKeys.exports(key, mutablePreferencesOf(key to false)))
             assertEquals(name, key.name)
         }
-    }
-
-    @Test
-    fun `use_new_ui is backed up`() {
-        assertTrue(Keys.USE_NEW_UI.name in BackupKeys.bools.map { it.name })
-        assertEquals("use_new_ui", Keys.USE_NEW_UI.name)
-        assertTrue(BackupKeys.exports(Keys.USE_NEW_UI, mutablePreferencesOf(Keys.USE_NEW_UI to true)))
     }
 
     @Test

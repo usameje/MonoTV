@@ -19,10 +19,6 @@ import tv.own.owntv.core.model.ContentMenu
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.settings.TheIntroDbCheckRequests
-import tv.own.owntv.features.shell.components.VodGroupDetails
-import tv.own.owntv.features.shell.components.VodGroupLibrary
-import tv.own.owntv.features.shell.components.VodGroupOrganise
-import tv.own.owntv.features.shell.components.VodGroupWatch
 import tv.own.owntv.features.subtitles.SubtitleDeletePopup
 import tv.own.owntv.ui.components.MenuAction
 import tv.own.owntv.ui.components.OwnTVIcon

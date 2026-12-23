@@ -118,17 +118,11 @@
     <string name="settings_help_focus">The ring drawn around whatever has focus. Pick its colour and thickness so it stays easy to follow from the sofa.</string>
     <string name="settings_help_epg_sources">Add an XMLTV guide feed by its link, refresh it, or remove it. Feeds fill the TV Guide and the programme lines in Live TV.</string>
     <string name="settings_help_guide_days">How many days of programmemes the guide stores ahead. Fewer days make guide refreshes faster and the database smaller.</string>
-    <string name="settings_help_catchup_timezone">Catch-up plays programmes from your provider’s archive. Automatic uses the time zone your provider reports, or your TV’s own clock if it reports none; choose a fixed UTC offset if catch-up still starts at the wrong time. This is also where you choose which player catch-up uses.</string>
+    <string name="settings_help_catchup_timezone">Catch-up plays programmes from your provider’s archive. Automatic uses the time zone your provider reports, or your TV’s own clock if it reports none; choose a fixed UTC offset if catch-up still starts at the wrong time.</string>
     <string name="settings_help_profiles">Each viewer keeps their own favourites, watch history, resume points and Home rows. Kids mode shows only the categories you allow; a PIN stops anyone else from opening the profile.</string>
     <string name="settings_profile_add_line">A viewer with their own favourites, history and settings</string>
     <string name="settings_help_startup">What MonoTV shows when it starts: Home, the channel you watched last, your favourites, or a channel you pick.</string>
     <string name="settings_help_check_updates">Looks on GitHub for a newer MonoTV now and offers to install it. Your playlists, favourites and settings stay as they are.</string>
-    <string name="settings_clock_colors">Colours</string>
-    <string name="settings_clock_time_color">Time colour</string>
-    <string name="settings_clock_date_color">Date colour</string>
-    <string name="settings_clock_weather_color">Weather colour</string>
-    <string name="settings_clock_color_help">OK opens the colour picker (presets, palette or a hex code), the same one as Accent colour. The preview follows as you move.</string>
-    <string name="settings_key_pick_color">Pick colour</string>
     <string name="settings_help_bg_background">Stage draws MonoTV’s own soft colours. Picture shows a picture of yours behind every screen. Plain is a flat dark fill.</string>
     <string name="settings_line_bg_accent_light">Your accent colour glows in the corner</string>
     <string name="settings_line_glass_reset">Stage colours, glass on, <xliff:g id="percent" example="56%">%1$s</xliff:g></string>

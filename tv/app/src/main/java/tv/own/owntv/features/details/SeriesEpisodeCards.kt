@@ -13,22 +13,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import tv.own.owntv.R
 import tv.own.owntv.core.content.AirDate
 import tv.own.owntv.core.content.EpisodeTitles
 import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.metadata.MetadataImages
-import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.FocusableCard
 import tv.own.owntv.ui.format.rememberAirDateFormatter
-import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.components.mono.EpisodeCodeBadge
 import tv.own.owntv.ui.components.mono.WatchedProgress
@@ -63,22 +59,6 @@ internal fun rememberEpisodeAirDate(ep: EpisodeEntity, meta: MetadataCacheEntity
     val formatter = rememberAirDateFormatter()
     val ms = AirDate.of(ep.airDateMs, meta?.airDate)
     return ms?.let(formatter)
-}
-
-@Composable
-internal fun episodeMetaLine(
-    aired: String?,
-    durationSecs: Int?,
-    secondsLeft: Int?,
-    watched: Boolean,
-): String {
-    val sep = stringResource(R.string.content_epg_bits_separator)
-    return listOfNotNull(
-        aired,
-        durationSecs?.let { vodRuntime(it) },
-        secondsLeft?.let { stringResource(R.string.home_time_left, vodRuntime(it)) },
-        if (watched) stringResource(R.string.content_episode_watched) else null,
-    ).joinToString(sep).westernDigits()
 }
 
 /**

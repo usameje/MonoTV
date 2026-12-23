@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,8 +24,6 @@ import coil3.compose.AsyncImage
 import tv.own.owntv.R
 import tv.own.owntv.core.metadata.CastMember
 import tv.own.owntv.core.metadata.MetadataImages
-import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.ContentRow
 import tv.own.owntv.ui.components.mono.FocusableCard
 import tv.own.owntv.ui.shared.details.actorInitials
@@ -85,65 +82,6 @@ internal fun DetailsCastRow(cast: List<CastMember>, modifier: Modifier = Modifie
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                }
-            }
-        }
-    }
-}
-
-/** Single-card 16:9 Trailers row placed below Cast when a title exposes a trailer key. */
-@Composable
-internal fun DetailsTrailerRow(
-    title: String,
-    backdropUrl: String?,
-    onPlayTrailer: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-    val shapes = MonoThemeTokens.shapes
-    val trailerLabel = stringResource(R.string.home_trending_trailer)
-    ContentRow(
-        title = stringResource(R.string.details_trailers),
-        items = listOf(0),
-        key = { it },
-        modifier = modifier,
-    ) {
-        var imgFailed by remember(backdropUrl) { mutableStateOf(false) }
-        FocusableCard(
-            onClick = onPlayTrailer,
-            width = CardSizes.landscapeWidth,
-            artworkHeight = CardSizes.landscapeHeight,
-            caption = { focused ->
-                Spacer(Modifier.height(spacing.sm))
-                MonoText(
-                    text = trailerLabel,
-                    style = MonoThemeTokens.typography.cardTitle,
-                    color = if (focused) colors.onBackground else colors.onSurfaceMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            },
-        ) { focused ->
-            Box(Modifier.fillMaxSize().clip(shapes.medium).background(colors.surfaceVariant)) {
-                if (!backdropUrl.isNullOrBlank() && !imgFailed) {
-                    AsyncImage(
-                        model = backdropUrl,
-                        contentDescription = title,
-                        contentScale = ContentScale.Crop,
-                        onError = { imgFailed = true },
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-                Box(Modifier.fillMaxSize().background(colors.scrim))
-                Box(
-                    Modifier
-                        .align(Alignment.Center)
-                        .size(44.dp)
-                        .background(if (focused) colors.focusFill else colors.accent, shapes.circle),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    OwnTVIcon(OwnTVIcon.PLAY, if (focused) colors.onFocus else colors.onAccent, Modifier.size(20.dp), filled = true)
                 }
             }
         }

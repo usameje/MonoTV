@@ -220,7 +220,6 @@ private fun <T : Any> BrowseEffects(context: MonoBrowseContext<T>, level: MonoBr
     // A rating filter lasts one visit to the grid: it starts empty and ends with the grid. The visit
     // survives Details opened from the grid, not the hub (nothing to keep there).
     DisposableEffect(model) {
-        model.beginRatingVisit()
         onDispose { if (model.nav.level.value is MonoBrowseLevel.Hub) model.setSessionRatingFilter(null) }
     }
     LaunchedEffect(level) {
@@ -235,7 +234,7 @@ private fun <T : Any> BrowseEffects(context: MonoBrowseContext<T>, level: MonoBr
             model.select(grid.key)
         }
     }
-    // The old screens can leave History selected; Movies and Series here have no History list.
+    // An earlier version can have left History selected; Movies and Series here have no History list.
     LaunchedEffect(context.selectedKey) {
         if (context.selectedKey == LiveKey.History) model.select(LiveKey.All)
     }

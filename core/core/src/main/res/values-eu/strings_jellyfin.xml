@@ -22,9 +22,7 @@
     <string name="download_to_device_summary">Zure deskargen karpeta</string>
     <string name="download_servers">Deskarga-zerbitzariak</string>
     <string name="download_server_add">Gehitu zerbitzaria</string>
-    <string name="download_server_address">WebDAV helbidea</string>
     <string name="download_server_name">Izena (aukerakoa)</string>
-    <string name="download_server_help">Deskargak zure kontuak idatz dezakeen WebDAV karpeta batean gordetzen dira, hala nola rclone, Nextcloud edo NAS bat. Jellyfin helbide bat ezin da hemen erabili: Jellyfin-ek erreproduzitu besterik ez du egiten.</string>
     <string name="download_server_plain_http">Helbide hau http:// da hasieran; beraz, pasahitza zifratu gabe doa. Erabili https:// zerbitzariak onartzen badu.</string>
     <string name="download_server_bad_address">Idatzi helbide osoa, adibidez https://server/dav.</string>
     <string name="download_server_auth_failed">Zerbitzariak ez du onartu erabiltzaile-izen edo pasahitz hau.</string>
@@ -42,7 +40,6 @@
     <string name="setup_webdav">WebDAV</string>
     <string name="settings_sources_online">Lineako erreprodukzio-zerrendak</string>
     <string name="settings_sources_home">Etxeko zerbitzariak</string>
-    <string name="settings_sources_add_webdav">Gehitu WebDAV zerbitzaria</string>
     <string name="settings_sources_webdav_use">Deskargak eta Fitxategiak</string>
     <string name="server_read_only">Irakurtzeko soilik</string>
     <string name="server_protection_failed">SMB babesa ez dago erabilgarri</string>

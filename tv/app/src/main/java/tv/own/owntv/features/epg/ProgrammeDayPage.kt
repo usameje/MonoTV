@@ -53,7 +53,7 @@ import tv.own.owntv.core.live.CatchupJumps
 import tv.own.owntv.core.live.DEFAULT_CATCHUP_DAYS
 import tv.own.owntv.core.live.MAX_CATCHUP_DAYS
 import tv.own.owntv.core.parser.EpgDetails
-import tv.own.owntv.features.live.LivePlate
+import tv.own.owntv.ui.components.LivePlate
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.features.home.durationText
 import tv.own.owntv.ui.components.chNavPaging
@@ -450,7 +450,6 @@ private fun OpenProgramme(
     val actions = guideProgrammeActions(
         vm, channel, p, now,
         onWatch = onWatch, onPlayFromStart = onPlayFromStart,
-        onPickEpg = {}, onEpgOffset = {}, autoMatch = false,
     )
     val buttons = pageActions(time).map { kind ->
         when (kind) {

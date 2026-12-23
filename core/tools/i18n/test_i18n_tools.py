@@ -1074,9 +1074,10 @@ val d = 'x'
         self.assertEqual(categories[("src/Main.kt", "Worker")], "log")
 
     def test_scanner_migration_policy_freezes_app_tree(self):
-        workflow = (ROOT / ".github/workflows/i18n.yml").read_text()
+        # CI runs the scanner through Gradle; the workflows live at the repository root, above core/.
+        workflow = (ROOT.parent / ".github/workflows/ci.yml").read_text()
         checker = (ROOT / "tools/i18n/check_hardcoded_strings.py").read_text()
-        self.assertIn("verify-ci --base-sha", workflow)
+        self.assertIn(":core:verifyI18nLiterals", workflow)
         self.assertIn('"diff", "--name-only", base_sha, "HEAD", "--", *MODULE_MAIN_DIRS', checker)
         self.assertIn("Scanner migrations may not change module source", checker)
 

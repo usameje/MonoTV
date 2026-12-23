@@ -59,7 +59,6 @@ koin = "4.2.2"
 # consumer R8 rules). Happy Eyeballs is on by default.
 okhttp = "5.5.1"
 smbj = "0.15.0"
-youtubePlayer = "13.0.0"
 # QR generation (core) and scanning (mobile) — pure Java, offline.
 zxing = "3.5.4"
 # Charset detection for local .srt files, which are often Windows-125x.
@@ -158,7 +157,6 @@ zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" 
 juniversalchardet = { group = "com.github.albfernandez", name = "juniversalchardet", version.ref = "juniversalchardet" }
 xz = { group = "org.tukaani", name = "xz", version.ref = "xz" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
-youtube-player = { group = "com.pierfrancescosoffritti.androidyoutubeplayer", name = "core", version.ref = "youtubePlayer" }
 
 # Media3 / ExoPlayer
 androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }

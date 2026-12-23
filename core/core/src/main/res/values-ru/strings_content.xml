@@ -34,7 +34,6 @@
     <string name="content_clock_current">Текущее время</string>
     <string name="content_media_overview">Описание</string>
     <string name="content_media_cast">В ролях</string>
-    <string name="content_media_press_back">Нажмите «Назад», чтобы закрыть</string>
     <string name="content_add_favourite">Добавить в избранное</string>
     <string name="content_remove_favourite">Удалить из избранного</string>
     <string name="content_favourite_added_named">Добавлено в избранное: <xliff:g id="title">%1$s</xliff:g></string>
@@ -127,7 +126,6 @@
     <string name="content_season_episode_title">Сезон <xliff:g id="season">%1$d</xliff:g> · Серия <xliff:g id="episode">%2$d</xliff:g> <xliff:g id="title">%3$s</xliff:g></string>
     <string name="content_season">Сезон <xliff:g id="season">%1$d</xliff:g></string>
     <string name="content_no_epg">Нет данных EPG</string>
-    <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>
     <string name="content_catchup">Архив</string>
     <string name="content_channel_archive">Архив</string>
     <string name="content_play_external_short">Воспроизвести во внешнем плеере</string>
@@ -143,7 +141,6 @@
     <string name="content_match_epg">Сопоставить EPG</string>
     <string name="content_catchup_title">Архив · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">Перемотка · <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="content_catchup_prompt">Выберите недавнюю телепередачу, чтобы посмотреть её с начала.</string>
     <string name="content_catchup_empty">Пока нет недавних данных программы передач для этого канала — убедитесь, что его EPG сопоставлен (нажмите и удерживайте канал или выберите «Сопоставить EPG»).</string>
     <string name="content_catchup_jump">Вернуться к…</string>
     <string name="content_catchup_jump_prompt">Выберите время, с которого начать просмотр. Телепрограмма не нужна.</string>
@@ -172,9 +169,7 @@
     <string name="content_subtitle_load_failed">Не удалось загрузить файл субтитров.</string>
     <string name="content_all_playlists">Все плейлисты</string>
     <string name="content_search_categories">Поиск категорий…</string>
-    <string name="content_action_resume">Продолжить</string>
     <string name="content_action_play">Воспроизвести</string>
-    <string name="content_action_last_channel">Последний канал</string>
     <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · осталось <xliff:g id="minutes">%2$d</xliff:g> мин</string>
@@ -227,7 +222,6 @@
     <string name="content_download_watch_pause">Приостановить загрузку</string>
     <string name="content_downloads_starts_after">В очереди · начнётся после «<xliff:g id="title">%1$s</xliff:g>»</string>
     <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> МБ/с</string>
-    <string name="content_epg_create_profile">Создайте профиль, чтобы увидеть программу передач.</string>
     <string name="content_epg_filter_hides_all">Текущий фильтр скрывает все каналы. Измените сортировку, чтобы увидеть телепрограмму.</string>
     <string name="content_epg_add_playlist">Добавьте плейлист, чтобы увидеть программу передач.</string>
     <string name="content_epg_no_channels_query">По запросу «<xliff:g id="query">%1$s</xliff:g>» каналы программы передач не найдены.</string>
@@ -257,7 +251,6 @@
         <item quantity="many">Автоматически сопоставлено <xliff:g id="applied">%1$d</xliff:g> каналов.</item>
         <item quantity="other">Автоматически сопоставлено <xliff:g id="applied">%1$d</xliff:g> каналов.</item>
     </plurals>
-    <string name="content_epg_title">Программа передач</string>
     <string name="content_epg_matching">Сопоставление…</string>
     <string name="content_epg_empty">EPG не добавлен.</string>
     <string name="content_epg_no_guide">Нет программы передач.</string>
@@ -288,10 +281,6 @@
     <string name="content_epg_bits_separator">" · "</string>
     <string name="content_epg_watch_start">Смотреть с начала</string>
     <string name="content_epg_watch_channel">Смотреть канал</string>
-    <string name="content_epg_favourite">В избранное</string>
-    <string name="content_epg_unfavourite">Удалить из избранного</string>
-    <string name="content_epg_player_choice_description">Выберите постоянный вариант в разделе «Настройки › Архив».</string>
-    <string name="content_epg_own_player">Плеер MonoTV</string>
     <string name="content_epg_external_player">Внешний плеер</string>
     <string name="content_epg_time_offset">Смещение времени EPG</string>
     <string name="content_epg_shift_minutes"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="minutes">%2$s</xliff:g>мин</string>
@@ -331,8 +320,6 @@
     <string name="content_epg_tomorrow">Завтра</string>
     <string name="content_epg_yesterday">Вчера</string>
     <string name="content_epg_now_short">Сейчас</string>
-    <string name="content_epg_sort_catchup_first">Сначала с архивом</string>
-    <string name="content_epg_sort_favorites_first">Сначала избранное</string>
     <string name="content_epg_order_title">Порядок каналов</string>
     <string name="content_epg_order_hint">В следующий раз откроется так же</string>
     <string name="content_epg_category_hint">Тот же список, что в Прямом эфире</string>
@@ -340,7 +327,6 @@
     <string name="content_menu_group_record">Запись</string>
     <string name="content_epg_after_time">после <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_reminder_set">Напоминание установлено</string>
-    <string name="content_live_list_view">Вид списка</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one">Сопоставлен <xliff:g id="count">%1$d</xliff:g> канал</item>
         <item quantity="few">Сопоставлено <xliff:g id="count">%1$d</xliff:g> канала</item>
@@ -354,13 +340,10 @@
         <item quantity="other">Проверить <xliff:g id="count">%1$d</xliff:g> сопоставлений</item>
     </plurals>
     <string name="content_key_browse">Обзор</string>
-    <string name="content_key_channels">Каналы</string>
     <string name="content_key_programmes">Передачи</string>
     <string name="content_key_menu">Меню</string>
     <string name="content_key_enter">Открыть</string>
     <string name="content_key_select">Выбрать</string>
-    <string name="content_key_unselect">Снять выбор</string>
-    <string name="content_key_page">Страница</string>
     <string name="content_history_overlay_hint">Недавно просмотренные каналы, сначала новые</string>
     <string name="content_watched_duration">просмотрено <xliff:g id="value">%1$s</xliff:g></string>
     <string name="content_menu_group_show">Показывать</string>

@@ -53,15 +53,11 @@ data class StagePalette(
     val danger: Color,
     /** `--body`: plots, descriptions and panel text. */
     val body: Color,
-    /** `--navtxt`: idle rail labels. */
-    val navText: Color,
     /** Title and second line of a focused FX row (on the accent sweep). */
     val fxText: Color,
     val fxLine: Color,
     /** `.scrim`: the wash behind a sheet or popup. */
     val scrim: Color,
-    /** `--wash-rgb`: what a backdrop photo fades into. */
-    val wash: Color,
     /** The tint of every drop shadow on the page; light shadows are a third as strong ([shadow]). */
     val shadowTint: Color,
     val shadowScale: Float,
@@ -98,11 +94,9 @@ data class StagePalette(
             warn = Color(0xFFFFB86B),
             danger = Color(0xFFFF8A7A),
             body = Color(0xFFC9D3CF),
-            navText = Color(0xFFC4CFCA),
             fxText = Color.White,
             fxLine = Color(0xFFD9E6E1),
             scrim = Color(2, 5, 6).copy(alpha = 0.55f),
-            wash = Color(5, 8, 10),
             shadowTint = Color.Black,
             shadowScale = 1f,
             segmentOn = Color.White.copy(alpha = 0.13f),
@@ -128,11 +122,9 @@ data class StagePalette(
             warn = Color(0xFF9A5A08),
             danger = Color(0xFFD23B2E),
             body = Color(0xFF2D3A35),
-            navText = Color(0xFF55635D),
             fxText = Color(0xFF0F1A16),
             fxLine = Color(0xFF2D3A35),
             scrim = Color(20, 32, 28).copy(alpha = 0.30f),
-            wash = Color(244, 247, 245),
             // 0 24 60 rgb(20,40,32) 16% where dark has black 45%.
             shadowTint = Color(20, 40, 32),
             shadowScale = 0.36f,
@@ -167,13 +159,11 @@ object StageColors {
     /** `.danger`: Clear watch history, Clear log. */
     val Danger: Color @Composable @ReadOnlyComposable get() = LocalStagePalette.current.danger
     val Body: Color @Composable @ReadOnlyComposable get() = LocalStagePalette.current.body
-    val NavText: Color @Composable @ReadOnlyComposable get() = LocalStagePalette.current.navText
     val FxText: Color @Composable @ReadOnlyComposable get() = LocalStagePalette.current.fxText
     val FxLine: Color @Composable @ReadOnlyComposable get() = LocalStagePalette.current.fxLine
     /** Flat surfaces: the dark theme's white, at the same alphas. */
     val Ink: Color @Composable @ReadOnlyComposable get() = LocalStagePalette.current.ink
     val Scrim: Color @Composable @ReadOnlyComposable get() = LocalStagePalette.current.scrim
-    val Wash: Color @Composable @ReadOnlyComposable get() = LocalStagePalette.current.wash
 }
 
 /*
@@ -229,7 +219,6 @@ object StageRadii {
     val Row = 20.mpx
     val Pill = 17.mpx
     val Poster = 16.mpx
-    val SheetItem = 16.mpx
     val Tool = 15.mpx
     val MenuItem = 14.mpx
     val Plate = 12.mpx

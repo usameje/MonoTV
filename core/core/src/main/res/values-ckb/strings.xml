@@ -166,17 +166,7 @@
     <string name="common_hide">شاردنەوە</string>
     <string name="common_show">پیشاندان</string>
     <string name="common_qr_code_companion_url">کۆدی QR بۆ URLی دوورەدەست</string>
-    <string name="shell_rail_profile_line"><xliff:g id="playlist">%1$s</xliff:g> · گۆڕین</string>
-    <string name="shell_rail_detail_last">دوایین: <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="shell_rail_detail_resume">بەردەوامبوون: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="shell_rail_detail_next">دواتر: <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="shell_rail_detail_episode"><xliff:g id="series">%1$s</xliff:g> <xliff:g id="episode">%2$s</xliff:g></string>
-    <string name="shell_rail_detail_more">ڕێکخستنەکان، دڵخوازەکان، پاشەکەوت</string>
-    <plurals name="shell_rail_detail_downloads">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> لە داگرتندایە · <xliff:g id="progress">%2$s</xliff:g></item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> لە داگرتندان · <xliff:g id="progress">%2$s</xliff:g></item>
-    </plurals>
-    <string name="shell_now_playing_audio">دەنگ</string>
     <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">داخستن</string>
     <string name="database_migration_title">گواستنەوەی بنکەدراوە ئەنجام دەدرێت</string>

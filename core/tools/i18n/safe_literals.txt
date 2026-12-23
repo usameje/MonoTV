@@ -1567,12 +1567,10 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	LEFT JOIN movies m ON h.mediaType = 'MOVIE' AND h.itemId = m.id
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	LEFT JOIN series episodeSeries ON e.seriesId = episodeSeries.id
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	LEFT JOIN series s ON h.mediaType = 'SERIES' AND h.itemId = s.id
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	ORDER BY h.watchedAt DESC LIMIT 1
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	SELECT * FROM watch_history
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	SELECT * FROM watch_history WHERE profileId = :profileId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	SELECT * FROM watch_history WHERE profileId = :profileId AND mediaType = :type
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	SELECT * FROM watch_history h WHERE h.profileId = :profileId AND $STILL_EXISTS ORDER BY h.watchedAt DESC LIMIT 1
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	SELECT * FROM watch_history h WHERE h.profileId = :profileId AND h.mediaType = :type AND $STILL_EXISTS
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	SELECT COUNT(*) FROM watch_history WHERE profileId = :profileId AND mediaType = :type
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	SELECT EXISTS(SELECT 1 FROM watch_history WHERE profileId = :profileId AND mediaType = :type AND itemId = :itemId)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	SELECT h.profileId AS profileId, h.mediaType AS mediaType, h.itemId AS itemId,
@@ -4524,14 +4522,10 @@
 1	log	core/src/main/java/tv/own/owntv/core/repository/SourceTester.kt	test sourceId=${source.id} type=${source.type} -> ${result::class.simpleName}
 1	technical	core/src/main/java/tv/own/owntv/core/settings/BrowseChoices.kt	${it}_
 1	technical	core/src/main/java/tv/own/owntv/core/settings/BrowseChoices.kt	${name}_
-2	technical	core/src/main/java/tv/own/owntv/core/settings/BrowseChoices.kt	${name}_$profileId
+1	technical	core/src/main/java/tv/own/owntv/core/settings/BrowseChoices.kt	${name}_$profileId
 1	technical	core/src/main/java/tv/own/owntv/core/settings/BrowseChoices.kt	active_profile_id
-1	technical	core/src/main/java/tv/own/owntv/core/settings/BrowseChoices.kt	rating_movies
-1	technical	core/src/main/java/tv/own/owntv/core/settings/BrowseChoices.kt	rating_series
 1	technical	core/src/main/java/tv/own/owntv/core/settings/BrowseChoices.kt	sort_movies
 1	technical	core/src/main/java/tv/own/owntv/core/settings/BrowseChoices.kt	sort_series
-3	empty	core/src/main/java/tv/own/owntv/core/settings/ClockColors.kt	\0
-1	technical	core/src/main/java/tv/own/owntv/core/settings/ClockColors.kt	accent
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/CustomizePinSettings.kt	$CUSTOMIZE_PREFIX$profileId
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/CustomizePinSettings.kt	$MENUS_PREFIX$profileId
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/CustomizePinSettings.kt	$SETTINGS_LOCK_PIN_PREFIX$profileId
@@ -4559,7 +4553,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsImportRules.kt	skip_intro
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsImportRules.kt	skip_preview
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsImportRules.kt	skip_recap
-36	empty	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	\0
+32	empty	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	\0
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	$DOWNLOADS_ALLOWED_PREFIX$profileId
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	$FILE_PLACES_PREFIX$profileId
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	$HISTORY_ENABLED_PREFIX${historySection(type)}_$profileId
@@ -4578,7 +4572,6 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	HIST
 1	protocol	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	HOURS_24
 1	protocol	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	HOURS_48
-1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	OFF
 1	log	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	OwnTV-Settings
 3	compiler	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	UNCHECKED_CAST
 2	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	_
@@ -4619,13 +4612,6 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	ch_nav_down_skip
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	ch_nav_enabled
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	ch_nav_up_skip
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	cinematic_details_movies
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	cinematic_details_series
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	cinematic_sheet_movies
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	cinematic_sheet_series
-1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	clock_date_color
-1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	clock_time_color
-1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	clock_weather_color
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	data_saver
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	default_source_id
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	default_volume
@@ -4663,12 +4649,8 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	guide_density_pct
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	guide_follows_live_category
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	guide_preview
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	guide_preview_on_ok
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	guide_show_empty
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	guide_view
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	guide_width_channels
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	guide_width_epg
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	guide_width_on
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	hero_preview
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	hide_new_categories_
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	hide_new_categories_$pid
@@ -4682,7 +4664,6 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	last_backup_bytes
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	last_backup_encrypted
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	last_backup_path
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	last_guide_category
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	last_live_category
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	last_live_channel
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	last_movies_category
@@ -4703,9 +4684,6 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	live_rewind_step_sec
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	live_show_all_rail
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	live_show_catchup_rail
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	live_stage_list
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	live_stage_preview
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	live_stage_sheet
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	live_tune_timeout_secs
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	live_view
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	m3u_vod_resort_checked
@@ -4728,13 +4706,8 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	multiview_tiles
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	multiview_warning_accepted
 2	json	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	name
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	nav_hide_after_ms
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	nav_length
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	nav_menu_hidden
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	nav_menu_mode
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	nav_size
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	nav_style
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	nav_widen
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	night_mode
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	online_covers
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	online_lyrics
@@ -4743,18 +4716,6 @@
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	owntv_positions
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	owntv_settings
 3	json	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	p
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	panel_w_live_cat
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	panel_w_live_list
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	panel_w_live_on
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	panel_w_live_preview
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	panel_w_movies_cat
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	panel_w_movies_list
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	panel_w_movies_on
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	panel_w_movies_preview
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	panel_w_series_cat
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	panel_w_series_list
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	panel_w_series_on
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	panel_w_series_preview
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	phone_nav_hide_on_scroll
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	phone_nav_labels
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	pip_enabled
@@ -4859,7 +4820,6 @@
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	ui_language
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	ui_zoom_percent
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	update_check_on_start
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	use_new_ui
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	verify_mpv_certificates
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	vod_buffer_secs
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	vod_engine
@@ -7721,11 +7681,6 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/ExoSubtitleEngine.kt	vtt
 1	technical	player-core/src/main/java/tv/own/owntv/player/ExoSubtitleEngine.kt	webvtt
 1	technical	player-core/src/main/java/tv/own/owntv/player/ExoSubtitleEngine.kt	x-vnd.on2.vp9
-1	log	player-core/src/main/java/tv/own/owntv/player/HeroPreviewEngine.kt	Hero preview error: ${error.errorCodeName}
-1	log	player-core/src/main/java/tv/own/owntv/player/HeroPreviewEngine.kt	Hero preview play failed for ${HttpClient.redactUrl(url)}
-1	log	player-core/src/main/java/tv/own/owntv/player/HeroPreviewEngine.kt	Hero preview produced no frame in ${NO_FRAME_TIMEOUT_MS}ms — falling back to the poster
-1	log	player-core/src/main/java/tv/own/owntv/player/HeroPreviewEngine.kt	HeroPreviewEngine
-1	technical	player-core/src/main/java/tv/own/owntv/player/HeroPreviewEngine.kt	User-Agent
 5	empty	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	#extm3u
 1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	(?i)/(?:live|movie|series|vod|timeshift)/([^/]+)/([^/]+)/

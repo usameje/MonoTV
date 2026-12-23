@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="details_more_like_this">أعمال مشابهة</string>
     <string name="details_read_more">المزيد</string>
-    <string name="details_close">إغلاق</string>
     <string name="details_more_details">مزيد من التفاصيل</string>
     <string name="hero_watch_now">شاهد الآن</string>
     <string name="home_row_trending">الأكثر رواجاً</string>
@@ -65,7 +63,6 @@
     <string name="browse_filter_sort_active">التصفية والترتيب · %1$s+</string>
     <string name="browse_row_my_list">قائمتي</string>
     <string name="browse_sort_alpha_hint">أبجديًا، من أ إلى ي</string>
-    <string name="browse_filter_label">التصفية:</string>
     <string name="browse_sort_label">الترتيب: %1$s</string>
     <string name="browse_more_options">خيارات أخرى</string>
     <string name="browse_filter_categories_hint">تصفية التصنيفات…</string>

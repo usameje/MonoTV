@@ -43,8 +43,8 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 private val QUERY_MAX_WIDTH = 200.dp
 
 /**
- * The one row above the cards and the guide: at the start Home, the category pill (it opens the picker; not in the
- * guide), Favourites and Recently watched, at the end the switch between the two views
+ * The one row above the cards and the guide: at the start Home, the category pill (it opens the picker, or on Home the
+ * guide when that is the view used last; not in the guide), Favourites and Recently watched, at the end the switch between the two views
  * and `Search`. The pill of what is on show is marked, wherever focus is.
  */
 @Composable
@@ -109,7 +109,8 @@ private fun CategoryPill(state: LivePageState, marked: Boolean, modifier: Modifi
         label = category.name.westernDigits(),
         badge = category.detail,
         icon = OwnTVIcon.LIST,
-        trailingIcon = OwnTVIcon.CHEVRON_DOWN,
+        // It opens nothing over the page when it leads to the guide.
+        trailingIcon = OwnTVIcon.CHEVRON_DOWN.takeUnless { state.categoriesInGuide },
         // How many channels a closed category holds is the lock's business.
         count = count.takeIf { marked && !sealed && it > 0 },
         onClick = { state.press(LivePill.CATEGORY) },

@@ -28,7 +28,6 @@
     <string name="content_clock_current">Geçerli saat</string>
     <string name="content_media_overview">Genel Bakış</string>
     <string name="content_media_cast">Oyuncular</string>
-    <string name="content_media_press_back">Kapatmak için Geri\'ye basın</string>
     <string name="content_add_favourite">Favorilere ekle</string>
     <string name="content_remove_favourite">Favorilerden kaldır</string>
     <string name="content_favourite_added_named">Favorilere eklendi: <xliff:g id="title">%1$s</xliff:g></string>
@@ -109,7 +108,6 @@
     <string name="content_season_episode_title">S<xliff:g id="season">%1$d</xliff:g> · B<xliff:g id="episode">%2$d</xliff:g> <xliff:g id="title">%3$s</xliff:g></string>
     <string name="content_season"><xliff:g id="season">%1$d</xliff:g>. Sezon</string>
     <string name="content_no_epg">EPG yok</string>
-    <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>
     <string name="content_catchup">Geri izleme</string>
     <string name="content_channel_archive">Arşiv</string>
     <string name="content_play_external_short">Harici oynatıcıda oynat</string>
@@ -125,7 +123,6 @@
     <string name="content_match_epg">EPG\'yi eşleştir</string>
     <string name="content_catchup_title">Geri izleme · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">Geri sar · <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="content_catchup_prompt">Baştan yeniden oynatmak için yakın tarihli bir program seçin.</string>
     <string name="content_catchup_empty">Bu kanal için henüz yakın tarihli rehber verisi yok — EPG\'sinin eşleştirildiğinden emin olun (kanalı basılı tutun veya EPG\'yi Eşleştir\'i kullanın).</string>
     <string name="content_catchup_jump">Şuraya dön…</string>
     <string name="content_catchup_jump_prompt">İzlemeye başlamak istediğiniz saati seçin. Yayın akışı gerekmez.</string>
@@ -154,9 +151,7 @@
     <string name="content_subtitle_load_failed">Altyazı dosyası yüklenemedi.</string>
     <string name="content_all_playlists">Tüm oynatma listeleri</string>
     <string name="content_search_categories">Kategorilerde ara…</string>
-    <string name="content_action_resume">Devam et</string>
     <string name="content_action_play">Oynat</string>
-    <string name="content_action_last_channel">Son kanal</string>
     <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · <xliff:g id="minutes">%2$d</xliff:g> dk kaldı</string>
@@ -209,7 +204,6 @@
     <string name="content_download_watch_pause">İndirmeyi duraklat</string>
     <string name="content_downloads_starts_after">Sırada · <xliff:g id="title">%1$s</xliff:g> bitince başlar</string>
     <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/sn</string>
-    <string name="content_epg_create_profile">Rehberi görmek için bir profil oluşturun.</string>
     <string name="content_epg_filter_hides_all">Geçerli filtre tüm kanalları gizliyor. Rehberi görmek için sıralamayı değiştirin.</string>
     <string name="content_epg_add_playlist">Rehberi görmek için bir oynatma listesi ekleyin.</string>
     <string name="content_epg_no_channels_query">“<xliff:g id="query">%1$s</xliff:g>” için rehber kanalı bulunamadı.</string>
@@ -233,7 +227,6 @@
         <item quantity="one"><xliff:g id="applied">%1$d</xliff:g> kanal otomatik eşleştirildi.</item>
         <item quantity="other"><xliff:g id="applied">%1$d</xliff:g> kanal otomatik eşleştirildi.</item>
     </plurals>
-    <string name="content_epg_title">TV Rehberi</string>
     <string name="content_epg_matching">Eşleştiriliyor…</string>
     <string name="content_epg_empty">EPG eklenmedi.</string>
     <string name="content_epg_no_guide">Rehber yok.</string>
@@ -264,10 +257,6 @@
     <string name="content_epg_bits_separator">" · "</string>
     <string name="content_epg_watch_start">Baştan izle</string>
     <string name="content_epg_watch_channel">Kanalı izle</string>
-    <string name="content_epg_favourite">Favoriye ekle</string>
-    <string name="content_epg_unfavourite">Favorilerden kaldır</string>
-    <string name="content_epg_player_choice_description">Ayarlar › Geri izleme bölümünden kalıcı bir seçim yapın.</string>
-    <string name="content_epg_own_player">MonoTV oynatıcısı</string>
     <string name="content_epg_external_player">Harici oynatıcı</string>
     <string name="content_epg_time_offset">EPG zaman farkı</string>
     <string name="content_epg_shift_minutes"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="minutes">%2$s</xliff:g> dk</string>
@@ -305,8 +294,6 @@
     <string name="content_epg_tomorrow">Yarın</string>
     <string name="content_epg_yesterday">Dün</string>
     <string name="content_epg_now_short">Şimdi</string>
-    <string name="content_epg_sort_catchup_first">Önce geri izleme</string>
-    <string name="content_epg_sort_favorites_first">Önce favoriler</string>
     <string name="content_epg_order_title">Kanal sıralaması</string>
     <string name="content_epg_order_hint">Bir dahaki sefere böyle açılır</string>
     <string name="content_epg_category_hint">Canlı TV ile aynı liste</string>
@@ -314,7 +301,6 @@
     <string name="content_menu_group_record">Kayıt</string>
     <string name="content_epg_after_time"><xliff:g id="time">%1$s</xliff:g> sonrası</string>
     <string name="content_reminder_set">Hatırlatıcı kuruldu</string>
-    <string name="content_live_list_view">Liste görünümü</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> kanal eşleştirildi</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> kanal eşleştirildi</item>
@@ -324,13 +310,10 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> eşleşmeyi gözden geçir</item>
     </plurals>
     <string name="content_key_browse">Gözat</string>
-    <string name="content_key_channels">Kanallar</string>
     <string name="content_key_programmes">Programlar</string>
     <string name="content_key_menu">Menü</string>
     <string name="content_key_enter">Gir</string>
     <string name="content_key_select">Seç</string>
-    <string name="content_key_unselect">Seçimi kaldır</string>
-    <string name="content_key_page">Sayfa</string>
     <string name="content_history_overlay_hint">En son izlediğiniz kanallar, en yeniler önce</string>
     <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> izlendi</string>
     <string name="content_menu_group_show">Göster</string>

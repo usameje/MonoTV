@@ -22,9 +22,7 @@
     <string name="download_to_device_summary">بوخچەی داگرتنەکانت</string>
     <string name="download_servers">ڕاژەکانی داگرتن</string>
     <string name="download_server_add">زیادکردنی ڕاژە</string>
-    <string name="download_server_address">ناونیشانی WebDAV</string>
     <string name="download_server_name">ناو (ئارەزوومەندانە)</string>
-    <string name="download_server_help">داگرتنەکان لە بوخچەیەکی WebDAV پاشەکەوت دەکرێن کە هەژمارەکەت دەتوانێت تێیدا بنووسێت، وەک rclone، Nextcloud یان NAS. ناونیشانی Jellyfin لێرەدا بەکارنایەت: Jellyfin تەنها لێدەدات.</string>
     <string name="download_server_plain_http">ئەم ناونیشانە بە http:// دەست پێدەکات، بۆیە تێپەڕەوشە بێ شفرە دەنێردرێت. ئەگەر ڕاژەکە پشتگیری بکات https:// بەکاربهێنە.</string>
     <string name="download_server_bad_address">ناونیشانێکی تەواو بنووسە، وەک https://server/dav.</string>
     <string name="download_server_auth_failed">ڕاژەکە ئەم ناوی بەکارهێنەر یان تێپەڕەوشەیەی قبووڵ نەکرد.</string>
@@ -42,7 +40,6 @@
     <string name="setup_webdav">WebDAV</string>
     <string name="settings_sources_online">لیستە پەخشە ئۆنلاینەکان</string>
     <string name="settings_sources_home">ڕاژەکانی ماڵەوە</string>
-    <string name="settings_sources_add_webdav">زیادکردنی ڕاژەی WebDAV</string>
     <string name="settings_sources_webdav_use">داگرتنەکان و فایلەکان</string>
     <string name="server_read_only">تەنها خوێندنەوە</string>
     <string name="server_protection_failed">پاراستنی SMB بەردەست نییە</string>

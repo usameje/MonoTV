@@ -54,7 +54,7 @@ import tv.own.owntv.features.more.TopTabsMore
 import tv.own.owntv.features.shell.LibraryPage
 import tv.own.owntv.features.shell.LocalShellTop
 import tv.own.owntv.features.shell.OfflineBanner
-import tv.own.owntv.features.shell.PlayerMode
+import tv.own.owntv.features.shell.host.PlayerMode
 import tv.own.owntv.features.shell.ShellContent
 import tv.own.owntv.features.shell.ShellContentEffects
 import tv.own.owntv.features.shell.ShellDetailsHost
@@ -100,7 +100,7 @@ private class MonoFocus {
 }
 
 /**
- * The top-tab shell: [TabBar] over the same screens the dock shell shows, under the same overlay host.
+ * The top-tab shell: [TabBar] over the section screens, under the host of the overlays.
  * MainSection stays the only navigation state.
  */
 @Composable
@@ -132,7 +132,7 @@ internal fun MonoShell(
     val openedMovie by content.movieVm.openedMovie.collectAsStateWithLifecycle()
     val openedSeries by content.seriesVm.openedSeries.collectAsStateWithLifecycle()
     val detailsFullBleed = isDetailsFullBleed(openedMovie != null, openedSeries != null)
-    ShellContentEffects(content, selectedSection, activeProfileId, activePlaylistId, detailsOpen = detailsFullBleed, preloadGuide = false)
+    ShellContentEffects(content, selectedSection, activeProfileId, activePlaylistId, detailsOpen = detailsFullBleed)
 
     val settingsRepo = koinInject<tv.own.owntv.core.settings.SettingsRepository>()
     val audioBackKeepsPlaying by settingsRepo.audioBackKeepsPlaying.collectAsStateWithLifecycle(initialValue = true)
@@ -176,13 +176,8 @@ internal fun MonoShell(
         focus.onPills = false
         runCatching { selectedTab.requestFocus() }
     }
-    // Chooses a place from the bar or a pill, which keeps focus. Leaving Search's trending result forgets it.
+    // Chooses a place from the bar or a pill, which keeps focus.
     val chooseFromBar: (() -> Unit) -> Unit = { choose ->
-        if (content.trendingSearchActive) {
-            content.searchVm.setQuery("")
-            content.trendingSearchActive = false
-            content.restoreTrendingSearchFocus = false
-        }
         entryJob?.cancel()
         focus.held = true
         host.restoreFocus = false
@@ -284,7 +279,6 @@ internal fun MonoShell(
         ShellNavigationHooks(
             // Coming back from the player, the screen puts focus on what was played.
             onFocusChrome = { if (!host.restoreFocus) focusBar() },
-            onChromeKey = {},
             onShortcutSection = { section ->
                 focus.held = false
                 host.restoreFocus = false
@@ -376,9 +370,6 @@ internal fun MonoShell(
                             focus.held = false
                             host.restoreFocus = false
                             content.searchVm.setQuery("")
-                            content.trendingSearchActive = false
-                            content.restoreTrendingSearchFocus = false
-                            content.searchTakesFocus = true
                             if (selectedSection == MainSection.SEARCH) enterScreen() else onSelectSection(MainSection.SEARCH)
                         },
                         onProfile = {
@@ -508,7 +499,6 @@ internal fun MonoShell(
                                         openedSeries = openedSeries,
                                         onChildFocused = {},
                                         modifier = Modifier.fillMaxSize(),
-                                        monoSeries = true,
                                     )
                                     extra != null -> pageState.SaveableStateProvider(extra.name) {
                                         LibraryExtraPage(content, extra, spacing.tvSafeHorizontal)
@@ -582,8 +572,6 @@ internal fun MonoShell(
                                         } else {
                                             null
                                         },
-                                        openedMovie = openedMovie,
-                                        openedSeries = openedSeries,
                                     )
                                 }
                             }

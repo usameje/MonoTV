@@ -28,7 +28,6 @@
     <string name="content_clock_current">Huidige tijd</string>
     <string name="content_media_overview">Overzicht</string>
     <string name="content_media_cast">Rolverdeling</string>
-    <string name="content_media_press_back">Druk op Terug om te sluiten</string>
     <string name="content_add_favourite">Toevoegen aan favorieten</string>
     <string name="content_remove_favourite">Uit favorieten verwijderen</string>
     <string name="content_favourite_added_named">Toegevoegd aan favorieten: <xliff:g id="title">%1$s</xliff:g></string>
@@ -109,7 +108,6 @@
     <string name="content_season_episode_title">S<xliff:g id="season">%1$d</xliff:g> · E<xliff:g id="episode">%2$d</xliff:g> <xliff:g id="title">%3$s</xliff:g></string>
     <string name="content_season">Seizoen <xliff:g id="season">%1$d</xliff:g></string>
     <string name="content_no_epg">Geen EPG</string>
-    <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>
     <string name="content_catchup">Terugkijken</string>
     <string name="content_channel_archive">Archief</string>
     <string name="content_play_external_short">Afspelen in externe speler</string>
@@ -125,7 +123,6 @@
     <string name="content_match_epg">EPG koppelen</string>
     <string name="content_catchup_title">Terugkijken · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">Terugspoelen · <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="content_catchup_prompt">Kies een recent programma om het vanaf het begin opnieuw af te spelen.</string>
     <string name="content_catchup_empty">Nog geen recente gidsgegevens voor deze zender — controleer of de EPG is gekoppeld (houd de zender ingedrukt of gebruik EPG koppelen).</string>
     <string name="content_catchup_jump">Terug naar…</string>
     <string name="content_catchup_jump_prompt">Kies een tijd om vanaf te kijken. Geen gids nodig.</string>
@@ -154,9 +151,7 @@
     <string name="content_subtitle_load_failed">Kan het ondertitelingsbestand niet laden.</string>
     <string name="content_all_playlists">Alle afspeellijsten</string>
     <string name="content_search_categories">Categorieën zoeken…</string>
-    <string name="content_action_resume">Hervatten</string>
     <string name="content_action_play">Afspelen</string>
-    <string name="content_action_last_channel">Laatste zender</string>
     <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · nog <xliff:g id="minutes">%2$d</xliff:g> min</string>
@@ -209,7 +204,6 @@
     <string name="content_download_watch_pause">Download pauzeren</string>
     <string name="content_downloads_starts_after">In de wachtrij · start na <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/s</string>
-    <string name="content_epg_create_profile">Maak een profiel aan om de programmagids te bekijken.</string>
     <string name="content_epg_filter_hides_all">Alle zenders worden verborgen door het huidige filter. Wijzig de sortering om de gids te zien.</string>
     <string name="content_epg_add_playlist">Voeg een afspeellijst toe om de programmagids te bekijken.</string>
     <string name="content_epg_no_channels_query">Geen gidszenders gevonden voor “<xliff:g id="query">%1$s</xliff:g>”.</string>
@@ -233,7 +227,6 @@
         <item quantity="one"><xliff:g id="applied">%1$d</xliff:g> zender automatisch gekoppeld.</item>
         <item quantity="other"><xliff:g id="applied">%1$d</xliff:g> zenders automatisch gekoppeld.</item>
     </plurals>
-    <string name="content_epg_title">Programmagids</string>
     <string name="content_epg_matching">Koppelen…</string>
     <string name="content_epg_empty">Geen EPG toegevoegd.</string>
     <string name="content_epg_no_guide">Geen gidsgegevens.</string>
@@ -264,10 +257,6 @@
     <string name="content_epg_bits_separator">" · "</string>
     <string name="content_epg_watch_start">Vanaf het begin kijken</string>
     <string name="content_epg_watch_channel">Zender kijken</string>
-    <string name="content_epg_favourite">Favoriet maken</string>
-    <string name="content_epg_unfavourite">Uit favorieten verwijderen</string>
-    <string name="content_epg_player_choice_description">Stel een permanente keuze in via Instellingen › Terugkijken.</string>
-    <string name="content_epg_own_player">MonoTV-speler</string>
     <string name="content_epg_external_player">Externe speler</string>
     <string name="content_epg_time_offset">EPG-tijdverschuiving</string>
     <string name="content_epg_shift_minutes"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="minutes">%2$s</xliff:g>m</string>
@@ -305,8 +294,6 @@
     <string name="content_epg_tomorrow">Morgen</string>
     <string name="content_epg_yesterday">Gisteren</string>
     <string name="content_epg_now_short">Nu</string>
-    <string name="content_epg_sort_catchup_first">Terugkijken eerst</string>
-    <string name="content_epg_sort_favorites_first">Favorieten eerst</string>
     <string name="content_epg_order_title">Zenders sorteren op</string>
     <string name="content_epg_order_hint">Opent de volgende keer zo</string>
     <string name="content_epg_category_hint">Dezelfde lijst als in Live-tv</string>
@@ -314,7 +301,6 @@
     <string name="content_menu_group_record">Opnemen</string>
     <string name="content_epg_after_time">na <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_reminder_set">Herinnering ingesteld</string>
-    <string name="content_live_list_view">Lijstweergave</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> zender gekoppeld</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> zenders gekoppeld</item>
@@ -324,13 +310,10 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> koppelingen beoordelen</item>
     </plurals>
     <string name="content_key_browse">Bladeren</string>
-    <string name="content_key_channels">Zenders</string>
     <string name="content_key_programmes">Programma’s</string>
     <string name="content_key_menu">Menu</string>
     <string name="content_key_enter">Openen</string>
     <string name="content_key_select">Selecteren</string>
-    <string name="content_key_unselect">Deselecteren</string>
-    <string name="content_key_page">Pagina</string>
     <string name="content_history_overlay_hint">De zenders die je het laatst keek, nieuwste eerst</string>
     <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> bekeken</string>
     <string name="content_menu_group_show">Tonen</string>

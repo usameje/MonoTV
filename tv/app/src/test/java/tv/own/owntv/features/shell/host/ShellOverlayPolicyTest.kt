@@ -6,7 +6,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.nav.MainSection
-import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.player.MediaKind
 
 class ShellOverlayPolicyTest {
@@ -123,16 +122,6 @@ class ShellOverlayPolicyTest {
             assertEquals("$mode", !covered, shouldShowBrowseContent(mode))
             assertEquals("$mode", mode != PlayerMode.FULLSCREEN, shouldShowSyncPill(mode))
         }
-    }
-
-    @Test
-    fun guideOnScreen() {
-        assertTrue(isGuideOnScreen(PlayerMode.NONE, false, MainSection.EPG, false))
-        assertTrue(isGuideOnScreen(PlayerMode.MINI, false, MainSection.LIVE_TV, true))
-        assertFalse(isGuideOnScreen(PlayerMode.NONE, false, MainSection.LIVE_TV, false))
-        assertFalse(isGuideOnScreen(PlayerMode.FULLSCREEN, false, MainSection.EPG, true))
-        assertFalse(isGuideOnScreen(PlayerMode.NONE, true, MainSection.EPG, true))
-        assertFalse(isGuideOnScreen(PlayerMode.NONE, false, MainSection.MOVIES, true))
     }
 
     @Test

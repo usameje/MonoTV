@@ -41,13 +41,10 @@
     <string name="search_nothing_in_list">Nog niets in <xliff:g id="list">%1$s</xliff:g>.</string>
     <string name="search_clear">Wissen</string>
     <string name="search_jump_to">Ga naar</string>
-    <string name="search_open_series">Serie openen</string>
     <string name="search_movie">Film</string>
     <string name="search_series">Series</string>
     <string name="search_channels">Zenders</string>
     <string name="search_on_tv">Tv-programma\'s</string>
-    <string name="search_go_to_channel">Naar zender</string>
-    <string name="search_go_to_movie">Naar film</string>
     <string name="search_clear_recent">Recente zoekopdrachten wissen</string>
     <string name="search_field_hint">Zenders, films en series</string>
     <string name="search_voice">Spraakzoeken</string>
@@ -75,7 +72,6 @@
         <item quantity="other">Je bibliotheek wordt geladen · tot nu toe <xliff:g id="count">%1$s</xliff:g> titels</item>
     </plurals>
     <string name="home_library_loading_trending">Nu populair verschijnt naarmate je bibliotheek zich vult.</string>
-    <string name="home_no_preview">Nog geen voorbeeld beschikbaar.</string>
     <string name="home_no_rows">Alle rijen op het startscherm zijn verborgen.</string>
     <string name="home_enable_rows">Schakel rijen weer in via Instellingen → Startscherm.</string>
     <string name="home_start_watching">Begin met kijken om je activiteit hier te zien.</string>
@@ -144,8 +140,6 @@
     <string name="home_trending_style_hero">Gedetailleerde kaart</string>
     <string name="home_trending_style_posters">Alleen posters</string>
     <string name="home_trending_rank">#<xliff:g id="rank">%1$d</xliff:g> in Trending · <xliff:g id="section">%2$s</xliff:g></string>
-    <string name="home_trending_in_playlist">IN JE PLAYLIST</string>
-    <string name="home_trending_style_full_bleed">Volledig beeld</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> u <xliff:g id="minutes">%2$02d</xliff:g> min</string>
     <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> u</string>
     <string name="home_time_left">nog <xliff:g id="duration">%1$s</xliff:g></string>
@@ -187,7 +181,6 @@
     <string name="home_trending_more_details">Meer details</string>
     <string name="home_trending_all_versions">Alle versies</string>
     <string name="home_trending_why_menu">Waarom deze titel hier staat</string>
-    <string name="home_trending_pause">Pauzeren</string>
     <string name="home_trending_unavailable">Deze versie is niet meer beschikbaar</string>
     <string name="recording_notification_title">Opnemen</string>
     <string name="auto_start_notification_channel">Automatisch starten bij ontwaken</string>

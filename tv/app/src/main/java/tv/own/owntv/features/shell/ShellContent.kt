@@ -11,31 +11,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
-import tv.own.owntv.core.database.entity.MovieEntity
-import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.downloads.DownloadsScreen
-import tv.own.owntv.features.epg.EpgScreen
 import tv.own.owntv.features.home.HomeViewModel
-import tv.own.owntv.features.live.LiveScreen
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.movies.MovieViewModel
-import tv.own.owntv.features.movies.MoviesScreen
 import tv.own.owntv.features.search.SearchScreen
 import tv.own.owntv.features.search.SearchViewModel
-import tv.own.owntv.features.series.SeriesScreen
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.shell.components.SettingsScreen
+import tv.own.owntv.features.shell.host.PlayerMode
 import tv.own.owntv.features.shell.host.ShellHostScope
 import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.player.playJellyfinFiles
@@ -57,7 +50,6 @@ internal class ShellContentState(
     val seriesVm: SeriesViewModel,
     val searchVm: SearchViewModel,
     val liveVm: LiveViewModel,
-    val epgVm: tv.own.owntv.features.epg.EpgViewModel,
     continueLookup: tv.own.owntv.features.home.ContinueLookup,
 ) {
     val continueActions = ContinueActions(this, continueLookup)
@@ -70,22 +62,16 @@ internal class ShellContentState(
     // Files' "Add Jellyfin server": Settings opens on Sources with the add form up.
     var openSourceAdd by mutableStateOf(false)
     var searchReturn by mutableStateOf<MainSection?>(null)
-    var restoreTrendingSearchFocus by mutableStateOf(false)
-    var trendingSearchActive by mutableStateOf(false)
     // More › Settings opens Settings at a group, or with its search open.
     var settingsStart by mutableStateOf<tv.own.owntv.features.shell.components.SettingsStart?>(null)
-    val homeFirstRowFocus = FocusRequester()
     var homeEntry by mutableStateOf<(() -> Boolean)?>(null)
-    // The guide's entry hook: the TV Guide, or Live TV in Guide view (null while Live TV shows its list).
+    // The Live page's entry hook, the guide's included.
     var guideEntry by mutableStateOf<(() -> Boolean)?>(null)
     var vodEntry by mutableStateOf<(() -> Boolean)?>(null)
     var downloadsEntry by mutableStateOf<(() -> Boolean)?>(null)
     var filesEntry by mutableStateOf<(() -> Boolean)?>(null)
     var filesLastPlayed by mutableStateOf<String?>(null)
     var searchEntry by mutableStateOf<(() -> Boolean)?>(null)
-    // Search opened from the rail leaves focus there, like every section; the remote's Search key,
-    // Home's trending search and the way back from a "Go to" go straight into it.
-    var searchTakesFocus by mutableStateOf(true)
     var moreEntry by mutableStateOf<(() -> Boolean)?>(null)
     var sportsEntry by mutableStateOf<(() -> Boolean)?>(null)
 
@@ -128,7 +114,6 @@ internal class ShellContentState(
 
     fun returnToSearch() {
         searchReturn = null
-        searchTakesFocus = true
         onSelectSection(MainSection.SEARCH)
     }
 
@@ -146,9 +131,6 @@ internal class ShellContentState(
         closeAllDetails()
         if (section == MainSection.SEARCH) {
             searchVm.setQuery("")
-            trendingSearchActive = false
-            restoreTrendingSearchFocus = false
-            searchTakesFocus = true
         }
     }
 }
@@ -165,12 +147,11 @@ internal fun rememberShellContentState(host: ShellHostScope, onSelectSection: (M
     val searchVm = org.koin.androidx.compose.koinViewModel<SearchViewModel>()
     // Same activity-scoped instances the Live/Guide screens use — lets the fullscreen HUD zap channels
     // up/down (CH+/CH-). Guide tunes start through LiveViewModel too (they set zapSource = LIVE_TV), so
-    // there is exactly ONE zap path: liveVm's. The Guide keeps its own EpgViewModel only for the grid.
+    // there is exactly ONE zap path: liveVm's.
     val liveVm = org.koin.androidx.compose.koinViewModel<LiveViewModel>()
-    val epgVm = org.koin.androidx.compose.koinViewModel<tv.own.owntv.features.epg.EpgViewModel>()
     val continueLookup = koinInject<tv.own.owntv.features.home.ContinueLookup>()
     val state = remember(host) {
-        ShellContentState(host, scope, shellVm, homeVm, movieVm, seriesVm, searchVm, liveVm, epgVm, continueLookup)
+        ShellContentState(host, scope, shellVm, homeVm, movieVm, seriesVm, searchVm, liveVm, continueLookup)
     }
     state.onSelectSection = onSelectSection
     return state
@@ -190,8 +171,6 @@ internal fun ShellContentEffects(
     activeProfileId: Long?,
     activePlaylistId: Long,
     detailsOpen: Boolean = false,
-    /** The old guide's list of every channel, read ahead; the new interface has no use for it. */
-    preloadGuide: Boolean = true,
 ) = with(state) {
     val playerMode by shellVm.playerMode
     // Setup's "Add a TV guide" lands on the same page once the shell is up.
@@ -212,25 +191,12 @@ internal fun ShellContentEffects(
     LaunchedEffect(Unit) {
         tv.own.owntv.core.epg.EpgLogoStore.start(logoScope, settingsRepo, epgDaoForLogos, customizeForLogos, guideFilterForLogos)
     }
-    // Movies/Series/Live load on first open via their reactive Paging flows — their indexed first page is
-    // cheap, so they need NO preloading (a Live-TV-only user pays nothing for them). The TV Guide is the ONE
-    // exception: load() pulls every guide channel + a programme window, which is heavy enough that doing it on
-    // open felt slow. So warm EPG in the background shortly after the shell renders — opening the Guide is then
-    // instant, matching how it behaved before. (EpgScreen also calls load() on mount, so this is a pure pre-warm
-    // and is skipped if the user is already on EPG.)
-    LaunchedEffect(Unit) {
-        if (!preloadGuide) return@LaunchedEffect
-        kotlinx.coroutines.delay(1_200)
-        if (selectedSection != MainSection.EPG) { tv.own.owntv.core.util.Perf.stamp("epg-preload"); epgVm.load() }
-    }
-
     // Stop a leftover live preview when you leave the Live section or the Guide, which previews through it
     // too (but never while fullscreen/mini plays).
     // The preview runs on the ExoPlayer live engine, not mpv: stopping only mpv here (as when the preview
     // was mpv) left it decoding and holding a provider connection after a shortcut or deep link out.
     LaunchedEffect(selectedSection, playerMode, detailsOpen) {
         if (selectedSection != MainSection.LIVE_TV && selectedSection != MainSection.EPG && playerMode == PlayerMode.NONE) liveVm.stopPreview()
-        if (selectedSection != MainSection.HOME || playerMode != PlayerMode.NONE || detailsOpen) homeVm.stopPreview()
     }
 
     // Movies and Series read their Continue watching row from this same feed, but do not reload it on
@@ -275,18 +241,16 @@ internal fun ShellContent(
     avatarId: Int,
     avatarPath: String,
     onSwitchProfile: () -> Unit,
-    /** More as the top-tab shell has it; null under the dock. */
+    /** What More needs of the top-tab shell. */
     topTabsMore: tv.own.owntv.features.more.TopTabsMore? = null,
-    /** Top-tab host when rendered inside [MonoShell]; null under the dock. */
+    /** Home's host; null in every other section. */
     monoHome: tv.own.owntv.features.shell.mono.MonoHomeHost? = null,
-    /** Unified Live TV + EPG host when rendered inside [MonoShell]; null under legacy [OwnTVShell]. */
+    /** Host of the Live page with its guide; null in every other section. */
     monoLive: tv.own.owntv.features.live.mono.MonoLiveHost? = null,
-    /** Redesigned Movies & Series browse host when rendered inside [MonoShell]; null under legacy [OwnTVShell]. */
+    /** Movies & Series browse host; null in every other section. */
     monoBrowse: tv.own.owntv.features.vod.mono.MonoBrowseHost? = null,
     /** A full-bleed details page sits over this screen: the hero's trailer must not run under it. */
     detailsFullBleed: Boolean = false,
-    openedMovie: MovieEntity? = null,
-    openedSeries: SeriesEntity? = null,
 ) = with(state) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val player = koinInject<OwnTVPlayer>()
@@ -303,14 +267,11 @@ internal fun ShellContent(
     val sportsMatchRequests = koinInject<tv.own.owntv.features.sports.SportsPlayback>()
     // Every change of the player's mode is the host's; these names are what the screens' wiring calls.
     fun openFullscreen(source: MainSection = selectedSection) = host.playback.openFullscreen(source)
-    // Live TV's view (List / Guide), and how a guide — the TV Guide or Live TV's Guide view —
-    // starts a channel or an archive programme: through LiveViewModel, the one live path.
-    val liveView by liveVm.liveView.collectAsStateWithLifecycle()
+    // How the guide starts a channel or an archive programme: through LiveViewModel, the one live path.
     val guidePlayChannel: (ChannelEntity, List<ChannelEntity>, tv.own.owntv.core.live.LiveKey) -> Unit = { ch, channels, key ->
         liveVm.watchFromGuide(ch, channels, key) {
             restoreFocus = false
             zapSource = MainSection.LIVE_TV
-            homeVm.stopPreview()
             // Live TV set to play externally → the channel went to another app;
             // don't mount the fullscreen player over it.
             if (playerMode != PlayerMode.MINI && !liveVm.externalPlayerOn.value) playerMode = PlayerMode.FULLSCREEN
@@ -320,7 +281,6 @@ internal fun ShellContent(
         liveVm.playCatchupProgramme(ch, prog) {
             restoreFocus = false
             zapSource = MainSection.LIVE_TV
-            homeVm.stopPreview()
             if (playerMode != PlayerMode.MINI) playerMode = PlayerMode.FULLSCREEN
         }
     }
@@ -378,10 +338,9 @@ internal fun ShellContent(
                     .focusGroup(),
             ) }
 
-            selectedSection == MainSection.HOME -> ShellHome(
+            selectedSection == MainSection.HOME && monoHome != null -> ShellHome(
                 state = state,
                 monoHome = monoHome,
-                contentStart = contentStart,
                 onContentFocused = onContentFocused,
                 openFullscreen = ::openFullscreen,
                 detailsFullBleed = detailsFullBleed,
@@ -395,23 +354,12 @@ internal fun ShellContent(
                 onOpenSeries = { series -> openDetachedSeries(series) },
                 onGoToChannel = { ch ->
                     restoreFocus = false
-                    if (liveView == tv.own.owntv.core.settings.SettingsRepository.LiveView.GUIDE) {
-                        liveVm.setLiveView(tv.own.owntv.core.settings.SettingsRepository.LiveView.LIST)
-                    }
                     liveVm.revealChannel(ch)
                     searchReturn = MainSection.LIVE_TV
                     onSelectSection(MainSection.LIVE_TV)
                 },
                 onGoToMovie = { movie -> openDetachedMovie(movie) },
                 onChildFocused = { onContentFocused() },
-                returnToHomeOnBack = trendingSearchActive,
-                onReturnToHome = {
-                    trendingSearchActive = false
-                    restoreTrendingSearchFocus = true
-                    restoreFocus = false
-                    onSelectSection(MainSection.HOME)
-                },
-                focusOnOpen = searchTakesFocus,
                 onEntryHook = { searchEntry = it },
                 modifier = Modifier.fillMaxSize(),
             )
@@ -433,32 +381,6 @@ internal fun ShellContent(
                     .focusGroup(),
             )
 
-            selectedSection == MainSection.LIVE_TV && liveView == tv.own.owntv.core.settings.SettingsRepository.LiveView.GUIDE -> EpgScreen(
-                onPlayChannel = guidePlayChannel,
-                onPlayCatchup = guidePlayCatchup,
-                onAddEpg = { openEpgAdd = true; onSelectSection(MainSection.SETTINGS) },
-                previewEnabled = playerMode == PlayerMode.NONE,
-                liveMode = true,
-                onEntryHook = { guideEntry = it },
-                onListView = { liveVm.setLiveView(tv.own.owntv.core.settings.SettingsRepository.LiveView.LIST) },
-                restoreFocus = restoreFocus,
-                onRestored = { restoreFocus = false },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .onFocusChanged { if (it.hasFocus) onContentFocused() }
-                    .focusGroup(),
-            )
-
-            selectedSection == MainSection.LIVE_TV -> LiveScreen(
-                onFullscreen = { openFullscreen() },
-                onOpenGuide = { liveVm.setLiveView(tv.own.owntv.core.settings.SettingsRepository.LiveView.GUIDE) },
-                onChildFocused = { onContentFocused() },
-                previewEnabled = playerMode == PlayerMode.NONE,
-                restoreFocus = restoreFocus,
-                onRestored = { restoreFocus = false },
-                modifier = Modifier.fillMaxSize(),
-            )
-
             selectedSection == MainSection.MOVIES && monoBrowse != null -> tv.own.owntv.features.vod.mono.MonoMoviesBrowseScreen(
                 monoBrowse = monoBrowse,
                 restoreFocus = restoreFocus,
@@ -467,31 +389,11 @@ internal fun ShellContent(
                 modifier = Modifier.fillMaxSize(),
             )
 
-            selectedSection == MainSection.MOVIES -> MoviesScreen(
-                onFullscreen = { openFullscreen() },
-                onChildFocused = { onContentFocused() },
-                restoreFocus = restoreFocus,
-                onRestored = { restoreFocus = false },
-                onEntryHook = { vodEntry = it },
-                openedMovie = openedMovie,
-                modifier = Modifier.fillMaxSize(),
-            )
-
             selectedSection == MainSection.SERIES && monoBrowse != null -> tv.own.owntv.features.vod.mono.MonoSeriesBrowseScreen(
                 monoBrowse = monoBrowse,
                 restoreFocus = restoreFocus,
                 onRestored = { restoreFocus = false },
                 onEntryHook = { vodEntry = it },
-                modifier = Modifier.fillMaxSize(),
-            )
-
-            selectedSection == MainSection.SERIES -> SeriesScreen(
-                onFullscreen = { openFullscreen() },
-                onChildFocused = { onContentFocused() },
-                restoreFocus = restoreFocus,
-                onRestored = { restoreFocus = false },
-                onEntryHook = { vodEntry = it },
-                openedSeries = openedSeries,
                 modifier = Modifier.fillMaxSize(),
             )
 
@@ -568,21 +470,6 @@ internal fun ShellContent(
                 active = playerMode == PlayerMode.NONE,
                 contentStart = contentStart,
                 modifier = Modifier.fillMaxSize(),
-            )
-
-            selectedSection == MainSection.EPG -> EpgScreen(
-                onFullscreen = { openFullscreen() },
-                onPlayChannel = guidePlayChannel,
-                onPlayCatchup = guidePlayCatchup,
-                previewEnabled = playerMode == PlayerMode.NONE,
-                onEntryHook = { guideEntry = it },
-                onAddEpg = { openEpgAdd = true; onSelectSection(MainSection.SETTINGS) },
-                restoreFocus = restoreFocus,
-                onRestored = { restoreFocus = false },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .onFocusChanged { if (it.hasFocus) onContentFocused() }
-                    .focusGroup(),
             )
         }
 }

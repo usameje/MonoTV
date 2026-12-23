@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -41,6 +40,7 @@ import tv.own.owntv.core.categorylock.CategoryRelock
 import tv.own.owntv.core.categorylock.CategoryVisit
 import tv.own.owntv.core.categorylock.onProfileSwitch
 import tv.own.owntv.core.categorylock.SealedPlaybackGuard
+import tv.own.owntv.features.shell.host.PlayerMode
 import tv.own.owntv.ui.shared.theme.MonoThemeId
 
 internal fun observeMonoTheme(
@@ -311,39 +311,18 @@ class ShellViewModel(
     val visibleSections: StateFlow<Set<MainSection>> = navVisibility.visibleSections()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MainSection.allBrowse)
 
-    /** The top-tab shell's For you cannot be hidden, so a hidden Home stays open under it. */
-    private val _pendingUseNewUi = MutableStateFlow<Boolean?>(null)
-
-    /** null = still loading; true = top-tab shell (MonoShell); false = dock shell (OwnTVShell). */
-    val useNewUi: StateFlow<Boolean?> = combine(settings.useNewUi, _pendingUseNewUi) { stored, pending ->
-        pending ?: stored
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
-    /** Switch between the top-tab shell and the dock, landing cleanly on For you / Home. */
-    fun setUseNewUi(enabled: Boolean) {
-        // Set section and pending UI choice together so the incoming shell mounts already on
-        // Home / For you without flashing the outgoing shell's Home or entering still on Settings.
-        selectSection(MainSection.HOME)
-        _pendingUseNewUi.value = enabled
-        viewModelScope.launch {
-            settings.setUseNewUi(enabled)
-            _pendingUseNewUi.value = null
-        }
-    }
-
     init {
         // v4.3.0 — if the section the user is viewing becomes hidden (in either mode), jump to the first
         // still-visible browse item; if every browse item is hidden, fall back to Settings (always pinned).
         // Search, Files and the pinned destinations can stay open when the menu changes.
-        combine(visibleSections, useNewUi.filterNotNull()) { visible, newUi -> visible to newUi }
-            .onEach { (visible, newUi) ->
+        // For you cannot be hidden, so a hidden Home stays open under it.
+        visibleSections
+            .onEach { visible ->
                 val current = _selectedSection.value
-                if (newUi) {
-                    libraryAfterHide(NavPlace(current, _libraryPage.value), visible)?.let { place ->
-                        _selectedSection.value = place.section
-                        _libraryPage.value = place.libraryPage
-                        return@onEach
-                    }
+                libraryAfterHide(NavPlace(current, _libraryPage.value), visible)?.let { place ->
+                    _selectedSection.value = place.section
+                    _libraryPage.value = place.libraryPage
+                    return@onEach
                 }
                 // MORE is exempt for the same reason SETTINGS is: it is a pinned rail item, not a
                 // browse section, so it is never in `visible` and would otherwise be redirected away
@@ -353,7 +332,7 @@ class ShellViewModel(
                     current == MainSection.SEARCH ||
                     current == MainSection.FILES ||
                     current == MainSection.MORE ||
-                    (current == MainSection.HOME && newUi)
+                    current == MainSection.HOME
                 ) {
                     return@onEach
                 }

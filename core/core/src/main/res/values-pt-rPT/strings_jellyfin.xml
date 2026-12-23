@@ -22,9 +22,7 @@
     <string name="download_to_device_summary">A sua pasta de transferências</string>
     <string name="download_servers">Servidores de transferência</string>
     <string name="download_server_add">Adicionar servidor</string>
-    <string name="download_server_address">Endereço WebDAV</string>
     <string name="download_server_name">Nome (opcional)</string>
-    <string name="download_server_help">As transferências são guardadas numa pasta WebDAV onde a sua conta pode escrever, como rclone, Nextcloud ou um NAS. Não é possível usar aqui um endereço Jellyfin: o Jellyfin apenas reproduz.</string>
     <string name="download_server_plain_http">Este endereço começa por http://, por isso a palavra-passe circula sem encriptação. Use https:// se o servidor o suportar.</string>
     <string name="download_server_bad_address">Introduza um endereço completo, como https://server/dav.</string>
     <string name="download_server_auth_failed">O servidor não aceitou este utilizador ou palavra-passe.</string>
@@ -42,7 +40,6 @@
     <string name="setup_webdav">WebDAV</string>
     <string name="settings_sources_online">Listas de reprodução online</string>
     <string name="settings_sources_home">Servidores domésticos</string>
-    <string name="settings_sources_add_webdav">Adicionar servidor WebDAV</string>
     <string name="settings_sources_webdav_use">Transferências e Ficheiros</string>
     <string name="server_read_only">Só de leitura</string>
     <string name="server_protection_failed">Proteção SMB indisponível</string>

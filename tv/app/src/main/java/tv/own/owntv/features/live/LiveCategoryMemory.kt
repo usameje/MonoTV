@@ -59,12 +59,5 @@ internal class LiveCategoryMemory(private val scope: CoroutineScope, private val
 
         fun restoreKey(stored: String, rail: List<LiveRailItem>): LiveKey? =
             liveRestoreKey(stored, rail, { it.key }, { it.sealed })
-
-        /**
-         * Where the TV Guide opens: with "TV Guide follows Live TV" on, Live TV's remembered category
-         * ([stored]), or All channels when there is none it can show; off (null), the Guide keeps its own.
-         */
-        fun guideOpening(follows: Boolean, stored: String?, rail: List<LiveRailItem>): LiveKey? =
-            if (!follows) null else stored?.let { restoreKey(it, rail) } ?: LiveKey.All
     }
 }

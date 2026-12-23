@@ -103,7 +103,7 @@ val LocalSettingsPanel = staticCompositionLocalOf<SettingsPanelState?> { null }
 /** Only the UI zoom's text names a number: the zoom below which it warns. */
 @Composable
 private fun settingHelpText(id: Int): String =
-    if (id == R.string.settings_help_zoom) stringResource(id, tv.own.owntv.features.shell.mono.LocalLowRamZoom.current) else stringResource(id, *NO_ARGS)
+    if (id == R.string.settings_help_zoom) stringResource(id, tv.own.owntv.features.shell.mono.MONO_TV_LOW_RAM_ZOOM) else stringResource(id, *NO_ARGS)
 
 /** Panel help text, choices, and remote hints for row [key]. */
 @Composable

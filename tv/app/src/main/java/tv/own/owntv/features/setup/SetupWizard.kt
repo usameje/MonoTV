@@ -326,7 +326,7 @@ private fun DisplaySizeStep(onNext: () -> Unit, onBack: () -> Unit) {
     val zoom by vm.uiZoomPercent.collectAsStateWithLifecycle()
     val fontSize by vm.fontSizePercent.collectAsStateWithLifecycle()
     val zoomFocus = rememberFirstFocus()
-    val lowRamZoom = tv.own.owntv.features.shell.mono.LocalLowRamZoom.current
+    val lowRamZoom = tv.own.owntv.features.shell.mono.MONO_TV_LOW_RAM_ZOOM
     // Zoom below that line can OOM a 2 GB device, so the first step under the line is gated
     // exactly as the Settings dialog gates it. Accepting once arms the rest of this visit; arriving
     // already below the line (a restored backup) must not nag.

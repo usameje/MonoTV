@@ -20,7 +20,6 @@ import tv.own.owntv.features.home.HomeViewModel
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.series.SeriesViewModel
-import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.features.shell.SealedPlaybackEffect
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.player.OwnTVPlayer
@@ -51,7 +50,6 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
     val movieVm = koinViewModel<MovieViewModel>()
     val seriesVm = koinViewModel<SeriesViewModel>()
     val homeVm = koinViewModel<HomeViewModel>()
-    val epgVm = koinViewModel<tv.own.owntv.features.epg.EpgViewModel>()
     val player = koinInject<OwnTVPlayer>()
     val playbackSession = koinInject<tv.own.owntv.player.PlaybackSession>()
     val subtitleController = koinInject<tv.own.owntv.core.subtitles.SubtitleController>()
@@ -111,7 +109,6 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
     fun openFullscreen(source: MainSection) {
         restoreFocus = false
         zapSource = source
-        homeVm.stopPreview()
         // Only Live TV promotes a channel to the ExoPlayer engine. Movies/Series/Search/EPG/Downloads all
         // play on mpv — clear any stale live-on-ExoPlayer flag so the shell renders mpv, not the old channel.
         if (source != MainSection.LIVE_TV) liveVm.clearLiveOnExo()
@@ -161,9 +158,6 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
         player.stop()
         subtitleController.clear() // leaving the player drops the OpenSubtitles item context
         if (selectedSection != MainSection.LIVE_TV) liveVm.clearLiveOnExo()
-        // Closing back into a guide: it focuses the channel that was playing (zapped-to included).
-        epgVm.focusPlayingOnLoad = selectedSection == MainSection.EPG ||
-            (selectedSection == MainSection.LIVE_TV && liveVm.liveView.value == tv.own.owntv.core.settings.SettingsRepository.LiveView.GUIDE)
         restoreFocus = true
         if (selectedSection != MainSection.FILES) focusChrome()
         Unit

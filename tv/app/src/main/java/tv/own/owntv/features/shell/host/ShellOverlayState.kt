@@ -8,11 +8,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.input.key.KeyEvent
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.multiview.MultiviewState
-import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.player.MediaKind
 import tv.own.owntv.player.MpvPlaybackEngine
 import tv.own.owntv.ui.components.InAppToastState
@@ -23,8 +21,6 @@ import tv.own.owntv.ui.components.InAppToastState
  */
 internal class ShellNavigationHooks(
     val onFocusChrome: () -> Unit,
-    /** Every key that passes the root, so the shell knows when its navigation is being used. */
-    val onChromeKey: (KeyEvent) -> Unit,
     /** A remote shortcut is about to open a section. */
     val onShortcutSection: (MainSection) -> Unit,
 )
@@ -242,15 +238,6 @@ internal fun shouldShowBrowseContent(playerMode: PlayerMode): Boolean =
     playerMode != PlayerMode.FULLSCREEN && playerMode != PlayerMode.AUDIO_HUD
 
 internal fun shouldShowSyncPill(playerMode: PlayerMode): Boolean = playerMode != PlayerMode.FULLSCREEN
-
-/** Whether a guide is what the user sees: the TV Guide, or Live TV in Guide view. */
-internal fun isGuideOnScreen(
-    playerMode: PlayerMode,
-    multiviewOpen: Boolean,
-    selectedSection: MainSection,
-    liveViewIsGuide: Boolean,
-): Boolean = playerMode != PlayerMode.FULLSCREEN && !multiviewOpen &&
-    (selectedSection == MainSection.EPG || (selectedSection == MainSection.LIVE_TV && liveViewIsGuide))
 
 /** Where the mini player's (or audio bar's) expand goes. */
 internal fun resolveExpandMode(zapSource: MainSection?, mediaKind: MediaKind): PlayerMode =

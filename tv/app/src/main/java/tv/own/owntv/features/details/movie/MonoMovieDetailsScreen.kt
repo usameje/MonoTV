@@ -29,7 +29,7 @@ import tv.own.owntv.ui.components.mono.rememberFocusedBounds
 import tv.own.owntv.ui.components.mono.trackFocusedBounds
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.components.mono.RestoreGiveUp
-import tv.own.owntv.features.shell.components.vodRuntime
+import tv.own.owntv.ui.format.vodRuntime
 import tv.own.owntv.features.details.shared.DetailsFocus
 import tv.own.owntv.features.details.shared.DetailsHero
 import tv.own.owntv.features.details.shared.DetailsHeroActions

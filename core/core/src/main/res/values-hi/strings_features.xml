@@ -41,13 +41,10 @@
     <string name="search_nothing_in_list"><xliff:g id="list">%1$s</xliff:g> में अभी कुछ नहीं है।</string>
     <string name="search_clear">साफ़ करें</string>
     <string name="search_jump_to">सीधे जाएँ</string>
-    <string name="search_open_series">सीरीज़ खोलें</string>
     <string name="search_movie">फ़िल्म</string>
     <string name="search_series">सीरीज़</string>
     <string name="search_channels">चैनल</string>
     <string name="search_on_tv">टीवी कार्यक्रम</string>
-    <string name="search_go_to_channel">चैनल पर जाएँ</string>
-    <string name="search_go_to_movie">फ़िल्म पर जाएँ</string>
     <string name="search_clear_recent">हाल की खोजें साफ़ करें</string>
     <string name="search_field_hint">चैनल, फ़िल्में और सीरीज़</string>
     <string name="search_voice">आवाज़ से खोज</string>
@@ -75,7 +72,6 @@
         <item quantity="other">आपकी लाइब्रेरी लोड हो रही है · अब तक <xliff:g id="count">%1$s</xliff:g> शीर्षक</item>
     </plurals>
     <string name="home_library_loading_trending">लाइब्रेरी भरने के साथ अभी लोकप्रिय सूची दिखाई देगी।</string>
-    <string name="home_no_preview">अभी पूर्वावलोकन के लिए कुछ नहीं है।</string>
     <string name="home_no_rows">होम स्क्रीन की सभी पंक्तियाँ छिपी हुई हैं।</string>
     <string name="home_enable_rows">सेटिंग → होम स्क्रीन में पंक्तियाँ फिर से चालू करें।</string>
     <string name="home_start_watching">अपनी गतिविधि यहाँ देखने के लिए देखना शुरू करें।</string>
@@ -144,8 +140,6 @@
     <string name="home_trending_style_hero">विस्तृत कार्ड</string>
     <string name="home_trending_style_posters">केवल पोस्टर</string>
     <string name="home_trending_rank">ट्रेंडिंग में #<xliff:g id="rank">%1$d</xliff:g> · <xliff:g id="section">%2$s</xliff:g></string>
-    <string name="home_trending_in_playlist">आपकी प्लेलिस्ट में</string>
-    <string name="home_trending_style_full_bleed">पूरी चौड़ाई</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> घं <xliff:g id="minutes">%2$02d</xliff:g> मि</string>
     <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> घं</string>
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> शेष</string>
@@ -187,7 +181,6 @@
     <string name="home_trending_more_details">अधिक जानकारी</string>
     <string name="home_trending_all_versions">सभी संस्करण</string>
     <string name="home_trending_why_menu">यह शीर्षक यहाँ क्यों है</string>
-    <string name="home_trending_pause">रोकें</string>
     <string name="home_trending_unavailable">यह संस्करण अब उपलब्ध नहीं है</string>
     <string name="recording_notification_title">रिकॉर्ड हो रहा है</string>
     <string name="auto_start_notification_channel">जागने पर अपने-आप शुरू करें</string>

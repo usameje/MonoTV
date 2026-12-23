@@ -28,7 +28,6 @@
     <string name="content_clock_current">کاتی ئێستا</string>
     <string name="content_media_overview">پوختە</string>
     <string name="content_media_cast">ئەکتەرەکان</string>
-    <string name="content_media_press_back">Back دابگرە بۆ داخستن</string>
     <string name="content_add_favourite">زیادکردن بۆ دڵخوازەکان</string>
     <string name="content_remove_favourite">لابردن لە دڵخوازەکان</string>
     <string name="content_favourite_added_named">زیادکرا بۆ دڵخوازەکان: <xliff:g id="title">%1$s</xliff:g></string>
@@ -109,7 +108,6 @@
     <string name="content_season_episode_title">S<xliff:g id="season">%1$d</xliff:g> · E<xliff:g id="episode">%2$d</xliff:g> <xliff:g id="title">%3$s</xliff:g></string>
     <string name="content_season">وەرزی <xliff:g id="season">%1$d</xliff:g></string>
     <string name="content_no_epg">EPG نییە</string>
-    <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>
     <string name="content_catchup">Catch-up</string>
     <string name="content_channel_archive">ئەرشیف</string>
     <string name="content_play_external_short">پەخشکردن لە لێدەری دەرەکی</string>
@@ -125,7 +123,6 @@
     <string name="content_match_epg">هاوتاکردنی EPG</string>
     <string name="content_catchup_title">Catch-up · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">گەڕانەوە · <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="content_catchup_prompt">بەرنامەیەکی تازە هەڵبژێرە بۆ دووبارە پەخشکردنەوە لە سەرەتاوە.</string>
     <string name="content_catchup_empty">هێشتا داتای ڕێنمای تازە بۆ ئەم کەناڵە نییە — دڵنیابەرەوە EPGـەکەی هاوتا کراوە (درێژ دابگرە لەسەری، یان هاوتاکردنی EPG بەکاربهێنە).</string>
     <string name="content_catchup_jump">بگەڕێوە بۆ…</string>
     <string name="content_catchup_jump_prompt">کاتێک هەڵبژێرە بۆ دەستپێکردنی سەیرکردن. پێویستی بە ڕێنما نییە.</string>
@@ -154,9 +151,7 @@
     <string name="content_subtitle_load_failed">نەتوانرا فایلی ژێرنووسەکە بار بکرێت.</string>
     <string name="content_all_playlists">هەموو لیستە پەخشەکان</string>
     <string name="content_search_categories">گەڕان لە پۆلەکان…</string>
-    <string name="content_action_resume">بەردەوامبوون</string>
     <string name="content_action_play">پەخشکردن</string>
-    <string name="content_action_last_channel">دوایین کەناڵ</string>
     <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · <xliff:g id="minutes">%2$d</xliff:g> خولەک ماوە</string>
@@ -209,7 +204,6 @@
     <string name="content_download_watch_pause">ڕاگرتنی داگرتن</string>
     <string name="content_downloads_starts_after">لە ڕیزدا · دوای <xliff:g id="title">%1$s</xliff:g> دەست پێدەکات</string>
     <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/s</string>
-    <string name="content_epg_create_profile">پرۆفایلێک دروست بکە بۆ بینینی ڕێنما.</string>
     <string name="content_epg_filter_hides_all">هەموو کەناڵەکان بەهۆی فلتەری ئێستاوە شاراونەتەوە. ڕیزبەندی بگۆڕە بۆ بینینی ڕێنما.</string>
     <string name="content_epg_add_playlist">لیستی پەخشێک زیاد بکە بۆ بینینی ڕێنما.</string>
     <string name="content_epg_no_channels_query">هیچ کەناڵێکی ڕێنما نەدۆزرایەوە بۆ “<xliff:g id="query">%1$s</xliff:g>”.</string>
@@ -233,7 +227,6 @@
         <item quantity="one"><xliff:g id="applied">%1$d</xliff:g> کەناڵ خۆکارانە هاوتا کرا.</item>
         <item quantity="other"><xliff:g id="applied">%1$d</xliff:g> کەناڵ خۆکارانە هاوتا کران.</item>
     </plurals>
-    <string name="content_epg_title">ڕێنمای تیڤی</string>
     <string name="content_epg_matching">هاوتاکردن…</string>
     <string name="content_epg_empty">هیچ EPGێک زیاد نەکراوە.</string>
     <string name="content_epg_no_guide">ڕێنما نییە.</string>
@@ -264,10 +257,6 @@
     <string name="content_epg_bits_separator">" · "</string>
     <string name="content_epg_watch_start">سەیرکردن لە سەرەتاوە</string>
     <string name="content_epg_watch_channel">سەیرکردنی کەناڵ</string>
-    <string name="content_epg_favourite">دڵخواز</string>
-    <string name="content_epg_unfavourite">لابردن لە دڵخواز</string>
-    <string name="content_epg_player_choice_description">لە ڕێکخستنەکان › Catch-up هەڵبژاردنێکی هەمیشەیی دابنێ.</string>
-    <string name="content_epg_own_player">لێدەری MonoTV</string>
     <string name="content_epg_external_player">لێدەری دەرەکی</string>
     <string name="content_epg_time_offset">جیاوازی کاتی EPG</string>
     <string name="content_epg_shift_minutes"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="minutes">%2$s</xliff:g> خولەک</string>
@@ -305,8 +294,6 @@
     <string name="content_epg_tomorrow">سبەینێ</string>
     <string name="content_epg_yesterday">دوێنێ</string>
     <string name="content_epg_now_short">ئێستا</string>
-    <string name="content_epg_sort_catchup_first">Catch-up یەکەم</string>
-    <string name="content_epg_sort_favorites_first">دڵخوازەکان یەکەم</string>
     <string name="content_epg_order_title">ڕیزکردنی کەناڵەکان بەپێی</string>
     <string name="content_epg_order_hint">جاری داهاتوو بەم شێوەیە دەکرێتەوە</string>
     <string name="content_epg_category_hint">هەمان لیستی تیڤیی ڕاستەوخۆ</string>
@@ -314,7 +301,6 @@
     <string name="content_menu_group_record">تۆمارکردن</string>
     <string name="content_epg_after_time">دوای <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_reminder_set">بیرخەرەوە دانرا</string>
-    <string name="content_live_list_view">دیمەنی لیست</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> کەناڵ هاوتا کرا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> کەناڵ هاوتا کران</item>
@@ -324,13 +310,10 @@
         <item quantity="other">پێداچوونەوەی <xliff:g id="count">%1$d</xliff:g> هاوتاکردن</item>
     </plurals>
     <string name="content_key_browse">گەڕان</string>
-    <string name="content_key_channels">کەناڵەکان</string>
     <string name="content_key_programmes">بەرنامەکان</string>
     <string name="content_key_menu">مێنوو</string>
     <string name="content_key_enter">چوونەژوورەوە</string>
     <string name="content_key_select">هەڵبژاردن</string>
-    <string name="content_key_unselect">هەڵنەبژاردن</string>
-    <string name="content_key_page">پەڕە</string>
     <string name="content_history_overlay_hint">ئەو کەناڵانەی دواتر سەیرت کردوون، نوێترین یەکەم</string>
     <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> سەیرکرا</string>
     <string name="content_menu_group_show">پیشاندان</string>

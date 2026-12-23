@@ -95,14 +95,12 @@ fun SearchScreen(
     @Suppress("unused") previewEnabled: Boolean,
     modifier: Modifier = Modifier,
     vm: SearchViewModel = koinViewModel(),
-    returnToHomeOnBack: Boolean = false,
-    onReturnToHome: () -> Unit = {},
     focusOnOpen: Boolean = true,
     onEntryHook: (((() -> Boolean)?) -> Unit)? = null,
 ) {
     SearchScreenContent(
         vm, liveVm, onGoToChannel, onGoToMovie, onOpenSeries, onChildFocused,
-        returnToHomeOnBack, onReturnToHome, focusOnOpen, onEntryHook, modifier,
+        focusOnOpen, onEntryHook, modifier,
     )
 }
 
@@ -146,8 +144,6 @@ private fun SearchScreenContent(
     onGoToMovie: (MovieEntity) -> Unit,
     onOpenSeries: (SeriesEntity) -> Unit,
     onChildFocused: () -> Unit,
-    returnToHomeOnBack: Boolean,
-    onReturnToHome: () -> Unit,
     focusOnOpen: Boolean,
     onEntryHook: (((() -> Boolean)?) -> Unit)?,
     modifier: Modifier = Modifier,
@@ -168,8 +164,8 @@ private fun SearchScreenContent(
         onPreviewKeyChanged = { previewKey = it },
     )
     SearchSideEffects(
-        vm, liveVm, state, targets, onEntryHook, returnToHomeOnBack,
-        onResetPreview = { rawFocusedKey = null; previewKey = null }, onReturnToHome = onReturnToHome,
+        vm, liveVm, state, targets, onEntryHook,
+        onResetPreview = { rawFocusedKey = null; previewKey = null },
     )
     val actions = rememberSearchActions(
         vm, targets, uiIsRtl, onGoToChannel, onGoToMovie, onOpenSeries,
@@ -216,9 +212,7 @@ private fun SearchSideEffects(
     state: SearchScreenState,
     targets: SearchFocusTargets,
     onEntryHook: (((() -> Boolean)?) -> Unit)?,
-    returnToHomeOnBack: Boolean,
     onResetPreview: () -> Unit,
-    onReturnToHome: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val shown = state.uiData.results
@@ -234,7 +228,7 @@ private fun SearchSideEffects(
         onDispose { onEntryHook?.invoke(null) }
     }
     val hasActiveState = state.kinds.isNotEmpty() || state.query.isNotBlank() || state.intent != null
-    BackHandler(enabled = returnToHomeOnBack || hasActiveState) {
+    BackHandler(enabled = hasActiveState) {
         if (state.showingResults && state.kinds.isNotEmpty()) {
             val previousKind = state.kinds.singleOrNull()
             vm.clearKinds()
@@ -244,7 +238,7 @@ private fun SearchSideEffects(
             }
         } else {
             vm.setQuery(""); vm.setIntent(null); vm.clearKinds(); vm.lastFocusKey = null; onResetPreview()
-            if (returnToHomeOnBack) onReturnToHome() else scope.launch {
+            scope.launch {
                 runCatching { targets.listState.scrollToItem(0) }
                 withFrameNanos { }
                 if (!runCatching { targets.firstKeyFocus.requestFocus() }.getOrDefault(false)) runCatching { targets.fieldFocus.requestFocus() }

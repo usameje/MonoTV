@@ -34,7 +34,6 @@
     <string name="content_clock_current">Aktualny czas</string>
     <string name="content_media_overview">Opis</string>
     <string name="content_media_cast">Obsada</string>
-    <string name="content_media_press_back">Naciśnij Wstecz, aby zamknąć</string>
     <string name="content_add_favourite">Dodaj do ulubionych</string>
     <string name="content_remove_favourite">Usuń z ulubionych</string>
     <string name="content_favourite_added_named">Dodano do ulubionych: <xliff:g id="title">%1$s</xliff:g></string>
@@ -127,7 +126,6 @@
     <string name="content_season_episode_title">S<xliff:g id="season">%1$d</xliff:g> · O<xliff:g id="episode">%2$d</xliff:g> <xliff:g id="title">%3$s</xliff:g></string>
     <string name="content_season">Sezon <xliff:g id="season">%1$d</xliff:g></string>
     <string name="content_no_epg">Brak EPG</string>
-    <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>
     <string name="content_catchup">Oglądanie wstecz</string>
     <string name="content_channel_archive">Archiwum</string>
     <string name="content_play_external_short">Odtwórz w odtwarzaczu zewnętrznym</string>
@@ -143,7 +141,6 @@
     <string name="content_match_epg">Dopasuj EPG</string>
     <string name="content_catchup_title">Oglądanie wstecz · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">Wstecz · <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="content_catchup_prompt">Wybierz ostatni program, aby odtworzyć go od początku.</string>
     <string name="content_catchup_empty">Nie ma jeszcze ostatnich danych przewodnika dla tego kanału — upewnij się, że jego EPG jest dopasowane (przytrzymaj kanał lub użyj opcji Dopasuj EPG).</string>
     <string name="content_catchup_jump">Wróć do…</string>
     <string name="content_catchup_jump_prompt">Wybierz godzinę, od której chcesz oglądać. Program telewizyjny nie jest potrzebny.</string>
@@ -172,9 +169,7 @@
     <string name="content_subtitle_load_failed">Nie udało się wczytać pliku napisów.</string>
     <string name="content_all_playlists">Wszystkie listy odtwarzania</string>
     <string name="content_search_categories">Wyszukaj kategorie…</string>
-    <string name="content_action_resume">Wznów</string>
     <string name="content_action_play">Odtwórz</string>
-    <string name="content_action_last_channel">Ostatni kanał</string>
     <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · pozostało <xliff:g id="minutes">%2$d</xliff:g> min</string>
@@ -227,7 +222,6 @@
     <string name="content_download_watch_pause">Wstrzymaj pobieranie</string>
     <string name="content_downloads_starts_after">W kolejce · zacznie się po: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/s</string>
-    <string name="content_epg_create_profile">Utwórz profil, aby zobaczyć przewodnik.</string>
     <string name="content_epg_filter_hides_all">Bieżący filtr ukrywa wszystkie kanały. Zmień sortowanie, aby zobaczyć program.</string>
     <string name="content_epg_add_playlist">Dodaj listę odtwarzania, aby zobaczyć przewodnik.</string>
     <string name="content_epg_no_channels_query">Nie znaleziono kanałów przewodnika dla „<xliff:g id="query">%1$s</xliff:g>”.</string>
@@ -257,7 +251,6 @@
         <item quantity="many">Automatycznie dopasowano <xliff:g id="applied">%1$d</xliff:g> kanałów.</item>
         <item quantity="other">Automatycznie dopasowano <xliff:g id="applied">%1$d</xliff:g> kanałów.</item>
     </plurals>
-    <string name="content_epg_title">Przewodnik TV</string>
     <string name="content_epg_matching">Dopasowywanie…</string>
     <string name="content_epg_empty">Nie dodano EPG.</string>
     <string name="content_epg_no_guide">Brak przewodnika.</string>
@@ -288,10 +281,6 @@
     <string name="content_epg_bits_separator">" · "</string>
     <string name="content_epg_watch_start">Oglądaj od początku</string>
     <string name="content_epg_watch_channel">Oglądaj kanał</string>
-    <string name="content_epg_favourite">Dodaj do ulubionych</string>
-    <string name="content_epg_unfavourite">Usuń z ulubionych</string>
-    <string name="content_epg_player_choice_description">Ustaw stały wybór w obszarze Ustawienia › Oglądanie wstecz.</string>
-    <string name="content_epg_own_player">Odtwarzacz MonoTV</string>
     <string name="content_epg_external_player">Odtwarzacz zewnętrzny</string>
     <string name="content_epg_time_offset">Przesunięcie czasu EPG</string>
     <string name="content_epg_shift_minutes"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="minutes">%2$s</xliff:g>m</string>
@@ -331,8 +320,6 @@
     <string name="content_epg_tomorrow">Jutro</string>
     <string name="content_epg_yesterday">Wczoraj</string>
     <string name="content_epg_now_short">Teraz</string>
-    <string name="content_epg_sort_catchup_first">Najpierw oglądanie wstecz</string>
-    <string name="content_epg_sort_favorites_first">Najpierw ulubione</string>
     <string name="content_epg_order_title">Sortuj kanały według</string>
     <string name="content_epg_order_hint">Następnym razem otworzy się tak samo</string>
     <string name="content_epg_category_hint">Ta sama lista co w Telewizji na żywo</string>
@@ -340,7 +327,6 @@
     <string name="content_menu_group_record">Nagrywanie</string>
     <string name="content_epg_after_time">po <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_reminder_set">Przypomnienie ustawione</string>
-    <string name="content_live_list_view">Widok listy</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> kanał dopasowany</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> kanały dopasowane</item>
@@ -354,13 +340,10 @@
         <item quantity="other">Przejrzyj <xliff:g id="count">%1$d</xliff:g> dopasowań</item>
     </plurals>
     <string name="content_key_browse">Przeglądaj</string>
-    <string name="content_key_channels">Kanały</string>
     <string name="content_key_programmes">Programy</string>
     <string name="content_key_menu">Menu</string>
     <string name="content_key_enter">Wejdź</string>
     <string name="content_key_select">Wybierz</string>
-    <string name="content_key_unselect">Odznacz</string>
-    <string name="content_key_page">Strona</string>
     <string name="content_history_overlay_hint">Ostatnio oglądane kanały, od najnowszych</string>
     <string name="content_watched_duration">obejrzano <xliff:g id="value">%1$s</xliff:g></string>
     <string name="content_menu_group_show">Pokaż</string>

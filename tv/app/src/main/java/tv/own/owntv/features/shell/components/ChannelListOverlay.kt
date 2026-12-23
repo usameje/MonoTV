@@ -62,8 +62,8 @@ import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
 import tv.own.owntv.core.parser.XtEpgEntry
-import tv.own.owntv.features.home.relativeLastWatchedLabel
-import tv.own.owntv.features.live.rememberMinuteClock
+import tv.own.owntv.ui.format.relativeLastWatchedLabel
+import tv.own.owntv.ui.format.rememberMinuteClock
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon

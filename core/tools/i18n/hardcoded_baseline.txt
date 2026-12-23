@@ -167,6 +167,8 @@
 1	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	sub_color
 1	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	sub_position
 1	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	sub_style_enabled
+1	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	tab_GUIDE_WIDTH
+1	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	tab_PANEL_WIDTH
 1	core/src/main/java/tv/own/owntv/core/settings/SubtitleStyle.kt	\0
 1	core/src/main/java/tv/own/owntv/core/settings/SubtitleStyle.kt	#
 2	core/src/main/java/tv/own/owntv/core/settings/SubtitleStyle.kt	#%08X

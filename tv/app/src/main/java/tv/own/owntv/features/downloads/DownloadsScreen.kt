@@ -76,11 +76,11 @@ import tv.own.owntv.core.storage.MediaFolders
 import tv.own.owntv.core.storage.StorageAccess
 import tv.own.owntv.features.epg.guideDayLabel
 import tv.own.owntv.features.epg.localMidnight
-import tv.own.owntv.features.live.edgeScrollSpec
+import tv.own.owntv.ui.components.edgeScrollSpec
 import tv.own.owntv.core.recording.SeriesRecording
 import tv.own.owntv.features.recordings.RecordingsViewModel
 import tv.own.owntv.features.recordings.recordingItems
-import tv.own.owntv.features.shell.components.vodRuntime
+import tv.own.owntv.ui.format.vodRuntime
 import tv.own.owntv.ui.components.BrowseMode
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.StorageBrowser
@@ -706,7 +706,7 @@ private fun RecordingsCard(recordings: List<RecordingEntity>, recorded: Int, onO
                 Text(stringResource(R.string.recording_group_scheduled), style = stageText(18, 700), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Row(Modifier.padding(top = 14.mpx), horizontalArrangement = Arrangement.spacedBy(16.mpx), verticalAlignment = Alignment.CenterVertically) {
-                tv.own.owntv.features.live.LivePlate(next.channelIconUrl, 70.mpx, 50.mpx)
+                tv.own.owntv.ui.components.LivePlate(next.channelIconUrl, 70.mpx, 50.mpx)
                 Column {
                     Text(next.title, style = stageText(20, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(

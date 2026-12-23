@@ -41,13 +41,10 @@
     <string name="search_nothing_in_list"><xliff:g id="list">%1$s</xliff:g> 目前還沒有任何內容。</string>
     <string name="search_clear">清除</string>
     <string name="search_jump_to">前往</string>
-    <string name="search_open_series">開啟影集</string>
     <string name="search_movie">電影</string>
     <string name="search_series">影集</string>
     <string name="search_channels">頻道</string>
     <string name="search_on_tv">電視節目</string>
-    <string name="search_go_to_channel">前往頻道</string>
-    <string name="search_go_to_movie">前往電影</string>
     <string name="search_clear_recent">清除最近搜尋</string>
     <string name="search_field_hint">頻道、電影和影集</string>
     <string name="search_voice">語音搜尋</string>
@@ -72,7 +69,6 @@
         <item quantity="other">正在載入你的媒體庫 · 目前已有 <xliff:g id="count">%1$s</xliff:g> 部作品</item>
     </plurals>
     <string name="home_library_loading_trending">「目前熱門」會隨著媒體庫載入逐步顯示。</string>
-    <string name="home_no_preview">目前還沒有可預覽的內容。</string>
     <string name="home_no_rows">所有主畫面列都已隱藏。</string>
     <string name="home_enable_rows">前往「設定」→「主畫面」重新開啟各列。</string>
     <string name="home_start_watching">開始觀看後，即可在這裡查看您的活動記錄。</string>
@@ -138,8 +134,6 @@
     <string name="home_trending_style_hero">詳細卡片</string>
     <string name="home_trending_style_posters">僅海報</string>
     <string name="home_trending_rank">熱門第 <xliff:g id="rank">%1$d</xliff:g> 名 · <xliff:g id="section">%2$s</xliff:g></string>
-    <string name="home_trending_in_playlist">在你的播放清單中</string>
-    <string name="home_trending_style_full_bleed">全幅</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> 小時 <xliff:g id="minutes">%2$02d</xliff:g> 分鐘</string>
     <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> 小時</string>
     <string name="home_time_left">剩餘 <xliff:g id="duration">%1$s</xliff:g></string>
@@ -177,7 +171,6 @@
     <string name="home_trending_more_details">更多詳細資料</string>
     <string name="home_trending_all_versions">所有版本</string>
     <string name="home_trending_why_menu">為什麼顯示此作品</string>
-    <string name="home_trending_pause">暫停</string>
     <string name="home_trending_unavailable">此版本已無法使用</string>
     <string name="recording_notification_title">錄製中</string>
     <string name="auto_start_notification_channel">喚醒時自動啟動</string>

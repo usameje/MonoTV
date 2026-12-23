@@ -40,7 +40,7 @@ class HiddenSelectionReconcilerTest {
     fun `hiding All moves to the first folder and unhiding does not jump back`() = runBlocking {
         val rail = MutableStateFlow<Pair<LiveBuiltIns, List<LiveRailItem>>?>(built(showAll = false))
         val selected = MutableStateFlow<LiveKey>(LiveKey.All)
-        val job = launch { reconcileHiddenSelection(rail, selected) { false } }
+        val job = launch { reconcileHiddenSelection(rail, selected) }
         await("folder") { selected.value == LiveKey.Folder(1) }
         rail.value = built(showAll = true)
         delay(40)
@@ -51,7 +51,7 @@ class HiddenSelectionReconcilerTest {
     @Test
     fun `hiding All with no folder falls back to Favorites`() = runBlocking {
         val selected = MutableStateFlow<LiveKey>(LiveKey.All)
-        val job = launch { reconcileHiddenSelection(MutableStateFlow(built(showAll = false, withFolder = false)), selected) { false } }
+        val job = launch { reconcileHiddenSelection(MutableStateFlow(built(showAll = false, withFolder = false)), selected) }
         await("favorites") { selected.value == LiveKey.Favorites }
         job.cancel()
     }
@@ -60,7 +60,7 @@ class HiddenSelectionReconcilerTest {
     fun `hiding Catch-up moves to All when All is shown`() = runBlocking {
         val rail = MutableStateFlow<Pair<LiveBuiltIns, List<LiveRailItem>>?>(built(showAll = true, hasCatchup = true))
         val selected = MutableStateFlow<LiveKey>(LiveKey.Catchup)
-        val job = launch { reconcileHiddenSelection(rail, selected) { false } }
+        val job = launch { reconcileHiddenSelection(rail, selected) }
         delay(40)
         assertEquals(LiveKey.Catchup, selected.value)
         rail.value = built(showAll = true, showCatchup = false, hasCatchup = true)
@@ -72,7 +72,7 @@ class HiddenSelectionReconcilerTest {
     fun `no rail built for the playlists in use yet is ignored until one arrives`() = runBlocking {
         val rail = MutableStateFlow<Pair<LiveBuiltIns, List<LiveRailItem>>?>(null)
         val selected = MutableStateFlow<LiveKey>(LiveKey.All)
-        val job = launch { reconcileHiddenSelection(rail, selected) { false } }
+        val job = launch { reconcileHiddenSelection(rail, selected) }
         delay(40)
         assertEquals(LiveKey.All, selected.value)
         rail.value = built(showAll = false)
@@ -85,7 +85,7 @@ class HiddenSelectionReconcilerTest {
         // All hidden on the old playlist; the new one keeps All because it has channels with no category.
         val rail = MutableStateFlow<Pair<LiveBuiltIns, List<LiveRailItem>>?>(built(showAll = false))
         val selected = MutableStateFlow<LiveKey>(LiveKey.Folder(1))
-        val job = launch { reconcileHiddenSelection(rail, selected) { false } }
+        val job = launch { reconcileHiddenSelection(rail, selected) }
         delay(40)
         // The switch: the old rail is no longer the current one, and the gone folder falls back to All.
         rail.value = null
@@ -99,19 +99,10 @@ class HiddenSelectionReconcilerTest {
     }
 
     @Test
-    fun `a lock leaves a hidden All selected`() = runBlocking {
-        val selected = MutableStateFlow<LiveKey>(LiveKey.All)
-        val job = launch { reconcileHiddenSelection(MutableStateFlow(built(showAll = false)), selected) { true } }
-        delay(40)
-        assertEquals(LiveKey.All, selected.value)
-        job.cancel()
-    }
-
-    @Test
     fun `a selected folder is never changed`() = runBlocking {
         val selected = MutableStateFlow<LiveKey>(LiveKey.Folder(1))
         val rail = MutableStateFlow<Pair<LiveBuiltIns, List<LiveRailItem>>?>(built(showAll = false, showCatchup = false))
-        val job = launch { reconcileHiddenSelection(rail, selected) { false } }
+        val job = launch { reconcileHiddenSelection(rail, selected) }
         delay(40)
         rail.value = built(showAll = true, showCatchup = false)
         delay(40)

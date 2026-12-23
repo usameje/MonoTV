@@ -34,7 +34,6 @@
     <string name="content_clock_current">Aktuální čas</string>
     <string name="content_media_overview">Přehled</string>
     <string name="content_media_cast">Obsazení</string>
-    <string name="content_media_press_back">Stisknutím tlačítka Zpět zavřete</string>
     <string name="content_add_favourite">Přidat k oblíbeným</string>
     <string name="content_remove_favourite">Odebrat z oblíbených</string>
     <string name="content_favourite_added_named">Přidáno k oblíbeným: <xliff:g id="title">%1$s</xliff:g></string>
@@ -127,7 +126,6 @@
     <string name="content_season_episode_title">S<xliff:g id="season">%1$d</xliff:g> · E<xliff:g id="episode">%2$d</xliff:g> <xliff:g id="title">%3$s</xliff:g></string>
     <string name="content_season">Řada <xliff:g id="season">%1$d</xliff:g></string>
     <string name="content_no_epg">Bez EPG</string>
-    <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>
     <string name="content_catchup">TV archiv</string>
     <string name="content_channel_archive">Archiv</string>
     <string name="content_play_external_short">Přehrát v externím přehrávači</string>
@@ -143,7 +141,6 @@
     <string name="content_match_epg">Spárovat EPG</string>
     <string name="content_catchup_title">TV archiv · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">Přetočit zpět · <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="content_catchup_prompt">Vyberte nedávný pořad a přehrajte ho od začátku.</string>
     <string name="content_catchup_empty">Pro tento kanál zatím nejsou k dispozici žádná nedávná data TV programu — zkontrolujte, že má správně spárované EPG (podržte jej nebo použijte Spárovat EPG).</string>
     <string name="content_catchup_jump">Přejít zpět na…</string>
     <string name="content_catchup_jump_prompt">Vyberte čas, od kterého chcete začít sledovat. Programý průvodce není potřeba.</string>
@@ -172,9 +169,7 @@
     <string name="content_subtitle_load_failed">Soubor s titulky se nepodařilo načíst.</string>
     <string name="content_all_playlists">Všechny playlisty</string>
     <string name="content_search_categories">Hledat kategorie…</string>
-    <string name="content_action_resume">Pokračovat</string>
     <string name="content_action_play">Přehrát</string>
-    <string name="content_action_last_channel">Poslední kanál</string>
     <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · zbývá <xliff:g id="minutes">%2$d</xliff:g> min</string>
@@ -227,7 +222,6 @@
     <string name="content_download_watch_pause">Pozastavit stahování</string>
     <string name="content_downloads_starts_after">Ve frontě · začne po <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/s</string>
-    <string name="content_epg_create_profile">Vytvořte profil, abyste mohli zobrazit TV program.</string>
     <string name="content_epg_filter_hides_all">Aktuální filtr skrývá všechny kanály. Změňte řazení, abyste zobrazili program.</string>
     <string name="content_epg_add_playlist">Přidejte playlist, abyste mohli zobrazit TV program.</string>
     <string name="content_epg_no_channels_query">Pro „<xliff:g id="query">%1$s</xliff:g>“ nebyly nalezeny žádné kanály EPG.</string>
@@ -257,7 +251,6 @@
         <item quantity="many">Automaticky spárováno <xliff:g id="applied">%1$d</xliff:g> kanálů.</item>
         <item quantity="other">Automaticky spárováno <xliff:g id="applied">%1$d</xliff:g> kanálů.</item>
     </plurals>
-    <string name="content_epg_title">TV program</string>
     <string name="content_epg_matching">Párování…</string>
     <string name="content_epg_empty">Nebylo přidáno žádné EPG.</string>
     <string name="content_epg_no_guide">TV program není k dispozici.</string>
@@ -288,10 +281,6 @@
     <string name="content_epg_bits_separator">" · "</string>
     <string name="content_epg_watch_start">Sledovat od začátku</string>
     <string name="content_epg_watch_channel">Sledovat kanál</string>
-    <string name="content_epg_favourite">Přidat k oblíbeným</string>
-    <string name="content_epg_unfavourite">Odebrat z oblíbených</string>
-    <string name="content_epg_player_choice_description">Trvalou volbu nastavíte v Nastavení › TV archiv.</string>
-    <string name="content_epg_own_player">Přehrávač MonoTV</string>
     <string name="content_epg_external_player">Externí přehrávač</string>
     <string name="content_epg_time_offset">Časový posun EPG</string>
     <string name="content_epg_shift_minutes"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="minutes">%2$s</xliff:g>min</string>
@@ -331,8 +320,6 @@
     <string name="content_epg_tomorrow">Zítra</string>
     <string name="content_epg_yesterday">Včera</string>
     <string name="content_epg_now_short">Nyní</string>
-    <string name="content_epg_sort_catchup_first">Nejdřív TV archiv</string>
-    <string name="content_epg_sort_favorites_first">Nejdřív oblíbené</string>
     <string name="content_epg_order_title">Řadit kanály podle</string>
     <string name="content_epg_order_hint">Příště se otevře stejně</string>
     <string name="content_epg_category_hint">Stejný seznam jako v Živém vysílání</string>
@@ -340,7 +327,6 @@
     <string name="content_menu_group_record">Nahrávání</string>
     <string name="content_epg_after_time">po <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_reminder_set">Připomenutí nastaveno</string>
-    <string name="content_live_list_view">Zobrazení seznamu</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> kanál spárován</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> kanály spárovány</item>
@@ -354,13 +340,10 @@
         <item quantity="other">Zkontrolovat <xliff:g id="count">%1$d</xliff:g> shod</item>
     </plurals>
     <string name="content_key_browse">Procházet</string>
-    <string name="content_key_channels">Kanály</string>
     <string name="content_key_programmes">Pořady</string>
     <string name="content_key_menu">Nabídka</string>
     <string name="content_key_enter">Vstoupit</string>
     <string name="content_key_select">Vybrat</string>
-    <string name="content_key_unselect">Zrušit výběr</string>
-    <string name="content_key_page">Stránka</string>
     <string name="content_history_overlay_hint">Naposledy sledované kanály, od nejnovějších</string>
     <string name="content_watched_duration">zhlédnuto <xliff:g id="value">%1$s</xliff:g></string>
     <string name="content_menu_group_show">Zobrazit</string>

@@ -15,11 +15,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import tv.own.owntv.core.model.HeroKind
 import tv.own.owntv.core.model.HomeConfig
-import tv.own.owntv.core.model.HomeLiveRowMode
 import tv.own.owntv.core.model.HomeRow
-import tv.own.owntv.core.model.HomeTrendingStyle
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.dao.TrendingDao
@@ -42,14 +39,6 @@ class HomeSettingsViewModel(
     val config: StateFlow<HomeConfig> = settings.activeProfileId
         .flatMapLatest { pid -> if (pid < 0) flowOf(HomeConfig()) else settings.homeConfig(pid) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeConfig())
-
-    /** Whether the expanded Home hero plays its video. Defaults off on low-RAM devices. */
-    val heroPreviewEnabled: StateFlow<Boolean> = settings.heroPreviewEnabled
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), settings.heroPreviewDefault)
-
-    fun setHeroPreviewEnabled(enabled: Boolean) {
-        viewModelScope.launch { settings.setHeroPreviewEnabled(enabled) }
-    }
 
     private data class TrendingSettingsData(
         val sourceIds: Set<Long> = emptySet(),
@@ -114,67 +103,6 @@ class HomeSettingsViewModel(
 
     fun setRowHidden(row: HomeRow, hidden: Boolean) {
         updateConfig { config -> config.copy(hidden = if (hidden) config.hidden + row else config.hidden - row) }
-    }
-
-    fun move(row: HomeRow, up: Boolean) {
-        updateConfig { config ->
-            val rows = config.settingsRows.toMutableList()
-            val from = rows.indexOf(row)
-            if (from < 0) {
-                config
-            } else {
-                val to = if (up) from - 1 else from + 1
-                if (to !in rows.indices) {
-                    config
-                } else {
-                    rows.add(to, rows.removeAt(from))
-                    config.copy(order = rows + config.order.filterNot { it.implemented })
-                }
-            }
-        }
-    }
-
-    fun moveToEdge(row: HomeRow, top: Boolean) {
-        updateConfig { config ->
-            val rows = config.settingsRows.toMutableList()
-            val from = rows.indexOf(row)
-            if (from < 0) {
-                config
-            } else {
-                val to = if (top) 0 else rows.lastIndex
-                if (to == from) {
-                    config
-                } else {
-                    rows.add(to, rows.removeAt(from))
-                    config.copy(order = rows + config.order.filterNot { it.implemented })
-                }
-            }
-        }
-    }
-
-    fun setHeroInclude(kind: HeroKind, included: Boolean) {
-        updateConfig { config ->
-            when (kind) {
-                HeroKind.LIVE -> config.copy(heroIncludeLive = included)
-                HeroKind.MOVIES -> config.copy(heroIncludeMovies = included)
-                HeroKind.SERIES -> config.copy(heroIncludeSeries = included)
-            }
-        }
-    }
-
-    /** How Now Trending is drawn: the full hero, or a row of posters. */
-    fun setTrendingStyle(style: HomeTrendingStyle) {
-        updateConfig { it.copy(trendingStyle = style) }
-    }
-
-    fun setLiveRowMode(row: HomeRow, mode: HomeLiveRowMode) {
-        updateConfig { config ->
-            when (row) {
-                HomeRow.RECENT_CHANNELS -> config.copy(recentLiveMode = mode)
-                HomeRow.FAVORITE_CHANNELS -> config.copy(favoriteLiveMode = mode)
-                else -> config
-            }
-        }
     }
 
     private fun updateConfig(transform: (HomeConfig) -> HomeConfig) {

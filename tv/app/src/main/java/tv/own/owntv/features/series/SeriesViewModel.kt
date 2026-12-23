@@ -144,11 +144,6 @@ class SeriesViewModel(
     private val gate: PlaybackGate,
 ) : ViewModel() {
 
-    /** The categories' search text, held here so it survives the player (see LiveViewModel). */
-    private val _categoryQuery = kotlinx.coroutines.flow.MutableStateFlow("")
-    val categoryQuery: kotlinx.coroutines.flow.StateFlow<String> = _categoryQuery
-    fun setCategoryQuery(query: String) { _categoryQuery.value = query }
-
     data class SeriesMoveState(val items: List<SeriesEntity>, val activeIndex: Int, val contextKey: String, val carried: Set<Long> = emptySet())
     private val _moveState = MutableStateFlow<SeriesMoveState?>(null)
     val moveState: StateFlow<SeriesMoveState?> = _moveState.asStateFlow()
@@ -295,43 +290,13 @@ class SeriesViewModel(
         viewModelScope.launch { settings.setSortSeries(mode) }
     }
 
-    /** Remembered per profile; see `BrowseChoices`. */
-    private val sessionRating = MutableStateFlow<RatingFilterOption?>(null)
-    val ratingFilter: StateFlow<RatingFilterOption> =
-        combine(settings.ratingFilterSeries.map { RatingFilterOption.fromMinimum(it) }, sessionRating) { saved, visit -> visit ?: saved }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, RatingFilterOption.ALL)
+    /** The minimum rating of this visit to the grid; it lasts one visit and is never saved. */
+    private val sessionRating = MutableStateFlow(RatingFilterOption.ALL)
+    val ratingFilter: StateFlow<RatingFilterOption> = sessionRating.asStateFlow()
 
-    /**
-     * A minimum rating that lasts one visit to the Mono grid: it never touches the saved value or the sort.
-     * Null ends the visit and the saved filter (the old screens') applies again.
-     */
+    /** Null ends the visit: no minimum. */
     fun setSessionRatingFilter(option: RatingFilterOption?) {
-        sessionRating.value = option
-    }
-
-    /** Starts a visit with no minimum, unless one is already running (returning from Details keeps it). */
-    fun beginRatingVisit() {
-        if (sessionRating.value == null) sessionRating.value = RatingFilterOption.ALL
-    }
-
-    fun setRatingFilter(option: RatingFilterOption) {
-        viewModelScope.launch { settings.setRatingFilterSeries(option.minimumRatingX10) }
-        val selected = _selected.value
-        if (option != RatingFilterOption.ALL && selected != LiveKey.Favorites && selected != LiveKey.History) {
-            setSort(SettingsRepository.SortMode.RATING)
-        }
-    }
-
-    val viewMode: StateFlow<SettingsRepository.VodViewMode> = settings.vodViewMode
-        .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsRepository.VodViewMode.GRID)
-
-    fun toggleViewMode() {
-        viewModelScope.launch {
-            settings.setVodViewMode(
-                if (viewMode.value == SettingsRepository.VodViewMode.GRID) SettingsRepository.VodViewMode.LIST
-                else SettingsRepository.VodViewMode.GRID,
-            )
-        }
+        sessionRating.value = option ?: RatingFilterOption.ALL
     }
 
     private val _selected = MutableStateFlow<LiveKey>(LiveKey.All)
@@ -758,16 +723,6 @@ class SeriesViewModel(
         .map { it.toSet() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
-    /** Per show, how far into its most recently watched episode this profile is — the bar on the
-     *  show's poster and list row. A finished latest episode has no entry: nothing left to resume. */
-    val seriesProgress: StateFlow<Map<Long, Float>> = ctx
-        .flatMapLatest { c -> if (c.profileId < 0) flowOf(emptyList()) else progressDao.observeLatestEpisodeProgressPerSeries(c.profileId) }
-        .map { rows ->
-            rows.filter { it.durationMs > 0 && it.positionMs < (it.durationMs * 0.95f).toLong() }
-                .associate { it.seriesId to it.positionMs.toFloat() / it.durationMs }
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
-
     val episodes: StateFlow<List<EpisodeEntity>> = _openedSeries
         .flatMapLatest { s -> if (s == null) flowOf(emptyList()) else seriesDao.episodesBySeries(s.id) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -849,39 +804,7 @@ class SeriesViewModel(
         }
     }
 
-    /**
-     * Set while this view model is serving More -> Favourites or More -> History rather than the
-     * browse section. Those screens are one folder each: the selection is theirs to fix, and it must
-     * not be persisted as the remembered category.
-     */
-    private var lockedKey: LiveKey? = null
-
-    /** What the browse section was showing before the pin, so [unlock] can put it back. */
-    private var previousKey: LiveKey? = null
-
-    fun lock(key: LiveKey) {
-        if (lockedKey == null) previousKey = _selected.value
-        lockedKey = key
-        _selected.value = key
-    }
-
-    /**
-     * Release the pin and put the browse section back where it was.
-     *
-     * **This is not optional bookkeeping.** On the television this view model is a single instance
-     * shared between the browse section and the More screens, so a pin that outlived the screen that
-     * took it froze the section's category rail — focusable, but every click a no-op. The screen that
-     * locks therefore unlocks on dispose.
-     */
-    fun unlock() {
-        val previous = previousKey ?: return
-        lockedKey = null
-        previousKey = null
-        _selected.value = previous
-    }
-
     fun select(key: LiveKey) {
-        if (lockedKey != null) return
         categoryMemory.picked(key)
         // Nothing of a locked category stays behind in the page's header.
         if (railItems.value.lockBetween(_selected.value, key)) _selectedSeries.value = null
@@ -976,7 +899,6 @@ class SeriesViewModel(
 
     // --- Episode enrichment: the focused episode's TMDB still/plot/rating for the right detail pane ---
     private val _selectedEpisode = MutableStateFlow<EpisodeEntity?>(null)
-    val selectedEpisode: StateFlow<EpisodeEntity?> = _selectedEpisode.asStateFlow()
     fun onEpisodeFocused(ep: EpisodeEntity) { _selectedEpisode.value = ep }
 
     /**
@@ -1009,14 +931,6 @@ class SeriesViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     data class EpisodeMeta(val episodeId: Long, val cache: tv.own.owntv.core.database.entity.MetadataCacheEntity?)
-
-    /** Whether the episode area draws as text rows or a wall of stills. Global, see SettingsRepository. */
-    val episodeViewMode: StateFlow<SettingsRepository.VodViewMode> = settings.episodeViewMode
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsRepository.VodViewMode.LIST)
-
-    fun setEpisodeViewMode(mode: SettingsRepository.VodViewMode) {
-        viewModelScope.launch { settings.setEpisodeViewMode(mode) }
-    }
 
     /**
      * TMDB rows for EVERY episode of the active season, keyed by local episode id — the grid and the
@@ -1164,10 +1078,6 @@ class SeriesViewModel(
         seriesStack.clear()
         _openedSeries.value = null
     }
-
-    /** The user's resume preference (Always / Ask / Never) — the screen drives the prompt. */
-    val resumeMode: StateFlow<SettingsRepository.ResumeMode> = settings.resumeMode
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsRepository.ResumeMode.ASK)
 
     /** Saved resume position for [episode] (0 when none) — used by the screen to decide the prompt. */
     suspend fun savedPositionMs(episode: EpisodeEntity): Long =
@@ -1716,7 +1626,7 @@ class SeriesViewModel(
                                 railItems.first { list -> wanted == null || list.any { it.key == wanted } }
                             } ?: railItems.value
                         },
-                        show = { key -> if (lockedKey != null) previousKey = key else _selected.value = key },
+                        show = { key -> _selected.value = key },
                     )
                 }
         }

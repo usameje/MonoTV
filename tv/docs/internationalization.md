@@ -1049,7 +1049,7 @@ Contracts to document at both ends: the English needles in `ErrorMessages.kt` ar
 
 ### Batch 3. `features/shell/`
 
-`Sidebar`, `TopBar`, `OwnTVShell`, and `components/SettingsScreen.kt` (1,997 lines, 68 literals, the single largest file), plus `ShellViewModel.MainSection` enum labels. Categories 1 and 3. `MainSection` is a UI-layer enum, so `@StringRes` display metadata on the enum is acceptable here.
+`Sidebar`, `TopBar`, `OwnTVShell` (all three removed since), and `components/SettingsScreen.kt` (1,997 lines, 68 literals, the single largest file), plus `ShellViewModel.MainSection` enum labels. Categories 1 and 3. `MainSection` is a UI-layer enum, so `@StringRes` display metadata on the enum is acceptable here.
 
 Include the `SettingsSearchEntry` block (`SettingsScreen.kt:591-647` ⟨verify⟩). Those are positional English literals in a data class, invisible to a pattern-based guard, and they are user-facing search terms: both the display title and the keyword list need resources, and the keyword list needs a translator comment explaining that it is a search keyword bag, not prose.
 
@@ -1157,7 +1157,7 @@ Must land **before** the first non-Latin locale ships, or the first Arabic user 
 
 **3d. RTL D-pad.** Governing rule: **media transport stays physical, navigation mirrors.**
 
-- Keep physical (do not touch): `PlayerHud.kt:714-715` and `:759-760` ⟨verify⟩ (seek), `TrailerPlayerScreen.kt:135-136` ⟨verify⟩.
+- Keep physical (do not touch): `PlayerHud.kt:714-715` and `:759-760` ⟨verify⟩ (seek).
 - Mirror: `PlayerHud.kt:221` ⟨verify⟩ (drawer open), `ChannelListOverlay.kt:76` ⟨verify⟩ (drawer dismiss), `EpgScreen.kt:686,687` ⟨verify⟩, `AddSourceScreen.kt:503-504` ⟨verify⟩, `SettingsScreen.kt:991-992,1045-1046` ⟨verify⟩, `AudioNowPlayingBar.kt:152-153` ⟨verify⟩.
 - `focusProperties { right = ... }` / `{ left = ... }` at `EpgScreen.kt:643` ⟨verify⟩ and `ProfileComponents.kt:114,119` ⟨verify⟩ switch to the layout-direction-aware `start` / `end` equivalents.
 - New `core/i18n/RtlKeys.kt` helper resolving `Key.DirectionLeft/Right` against `LocalLayoutDirection`.

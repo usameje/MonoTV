@@ -25,7 +25,6 @@
     <string name="content_clock_current">目前時間</string>
     <string name="content_media_overview">簡介</string>
     <string name="content_media_cast">演員陣容</string>
-    <string name="content_media_press_back">按下返回鍵以關閉</string>
     <string name="content_add_favourite">加入我的最愛</string>
     <string name="content_remove_favourite">從我的最愛中移除</string>
     <string name="content_favourite_added_named">已加入我的最愛：<xliff:g id="title">%1$s</xliff:g></string>
@@ -100,7 +99,6 @@
     <string name="content_season_episode_title">第<xliff:g id="season">%1$d</xliff:g>季 · 第<xliff:g id="episode">%2$d</xliff:g>集 <xliff:g id="title">%3$s</xliff:g></string>
     <string name="content_season">第 <xliff:g id="season">%1$d</xliff:g> 季</string>
     <string name="content_no_epg">無電子節目表</string>
-    <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>
     <string name="content_catchup">回看</string>
     <string name="content_channel_archive">存檔</string>
     <string name="content_play_external_short">以外部播放器播放</string>
@@ -116,7 +114,6 @@
     <string name="content_match_epg">配對電子節目表</string>
     <string name="content_catchup_title">回看 · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">倒轉 · <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="content_catchup_prompt">選擇最近的節目，從頭重播。</string>
     <string name="content_catchup_empty">此頻道目前沒有最近的節目表資料——請確認其電子節目表已配對（長按該頻道，或使用「配對電子節目表」）。</string>
     <string name="content_catchup_jump">回到…</string>
     <string name="content_catchup_jump_prompt">選擇開始觀看的時間。不需要節目表。</string>
@@ -145,9 +142,7 @@
     <string name="content_subtitle_load_failed">無法載入字幕檔案。</string>
     <string name="content_all_playlists">所有播放清單</string>
     <string name="content_search_categories">搜尋分類…</string>
-    <string name="content_action_resume">繼續</string>
     <string name="content_action_play">播放</string>
-    <string name="content_action_last_channel">上一個頻道</string>
     <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · 剩餘 <xliff:g id="minutes">%2$d</xliff:g> 分鐘</string>
@@ -200,7 +195,6 @@
     <string name="content_download_watch_pause">暫停下載</string>
     <string name="content_downloads_starts_after">排隊中 · 在<xliff:g id="title">%1$s</xliff:g>之後開始</string>
     <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/秒</string>
-    <string name="content_epg_create_profile">建立使用者檔案以查看節目表。</string>
     <string name="content_epg_filter_hides_all">目前的篩選條件隱藏了所有頻道。變更排序方式即可查看節目表。</string>
     <string name="content_epg_add_playlist">新增播放清單以查看節目表。</string>
     <string name="content_epg_no_channels_query">找不到與「<xliff:g id="query">%1$s</xliff:g>」相關的節目表頻道。</string>
@@ -221,7 +215,6 @@
     <plurals name="content_epg_auto_matched_no_review">
         <item quantity="other">已自動配對 <xliff:g id="applied">%1$d</xliff:g> 個頻道。</item>
     </plurals>
-    <string name="content_epg_title">電視節目表</string>
     <string name="content_epg_matching">配對中…</string>
     <string name="content_epg_empty">尚未新增電子節目表。</string>
     <string name="content_epg_no_guide">無節目表資料。</string>
@@ -252,10 +245,6 @@
     <string name="content_epg_bits_separator">" · "</string>
     <string name="content_epg_watch_start">從頭播放</string>
     <string name="content_epg_watch_channel">觀看頻道</string>
-    <string name="content_epg_favourite">加入最愛</string>
-    <string name="content_epg_unfavourite">從最愛中移除</string>
-    <string name="content_epg_player_choice_description">前往「設定 › 回看」設定永久選項。</string>
-    <string name="content_epg_own_player">MonoTV 播放器</string>
     <string name="content_epg_external_player">外部播放器</string>
     <string name="content_epg_time_offset">電子節目表時間偏移</string>
     <string name="content_epg_shift_minutes"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="minutes">%2$s</xliff:g>分</string>
@@ -292,8 +281,6 @@
     <string name="content_epg_tomorrow">明天</string>
     <string name="content_epg_yesterday">昨天</string>
     <string name="content_epg_now_short">現在</string>
-    <string name="content_epg_sort_catchup_first">回看優先</string>
-    <string name="content_epg_sort_favorites_first">我的最愛優先</string>
     <string name="content_epg_order_title">頻道排序方式</string>
     <string name="content_epg_order_hint">下次也以此方式開啟</string>
     <string name="content_epg_category_hint">與電視直播相同的清單</string>
@@ -301,7 +288,6 @@
     <string name="content_menu_group_record">錄影</string>
     <string name="content_epg_after_time"><xliff:g id="time">%1$s</xliff:g>之後</string>
     <string name="content_reminder_set">已設提醒</string>
-    <string name="content_live_list_view">清單檢視</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="other">已配對 <xliff:g id="count">%1$d</xliff:g> 個頻道</item>
     </plurals>
@@ -309,13 +295,10 @@
         <item quantity="other">檢視 <xliff:g id="count">%1$d</xliff:g> 個配對</item>
     </plurals>
     <string name="content_key_browse">瀏覽</string>
-    <string name="content_key_channels">頻道</string>
     <string name="content_key_programmes">節目</string>
     <string name="content_key_menu">選單</string>
     <string name="content_key_enter">進入</string>
     <string name="content_key_select">選擇</string>
-    <string name="content_key_unselect">取消選取</string>
-    <string name="content_key_page">翻頁</string>
     <string name="content_history_overlay_hint">最近觀看的頻道，最新的在前</string>
     <string name="content_watched_duration">已看 <xliff:g id="value">%1$s</xliff:g></string>
     <string name="content_menu_group_show">顯示</string>

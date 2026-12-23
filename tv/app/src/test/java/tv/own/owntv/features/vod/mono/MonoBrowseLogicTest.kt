@@ -9,7 +9,6 @@ import tv.own.owntv.core.settings.SettingsRepository.SortMode
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.CardSizes
-import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.components.RatingSource
 
 class MonoBrowseLogicTest {
@@ -168,15 +167,6 @@ class MonoBrowseLogicTest {
         assertEquals(6.0 to RatingSource.PROVIDER, monoCardRating(60, "PROVIDER", 6.0))
         assertEquals(6.0 to RatingSource.PROVIDER, monoCardRating(null, "NONE", 6.0))
         assertEquals(null to RatingSource.PROVIDER, monoCardRating(null, "IMDB", 0.0))
-    }
-
-    @Test
-    fun `a stored rating filter maps back to its option`() {
-        RatingFilterOption.entries.forEach {
-            assertEquals(it, RatingFilterOption.fromMinimum(it.minimumRatingX10))
-        }
-        assertEquals(RatingFilterOption.ALL, RatingFilterOption.fromMinimum(null))
-        assertEquals(RatingFilterOption.ALL, RatingFilterOption.fromMinimum(42))
     }
 
     @Test

@@ -31,7 +31,6 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.series.SeriesViewModel
-import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.player.OwnTVPlayer
 
@@ -225,8 +224,7 @@ internal fun ShellRemoteKeys(
     // Applied by the host's root Box, so they cover its overlays as well as the shell.
     val onRootPreviewKey: (androidx.compose.ui.input.key.KeyEvent) -> Boolean = preview@{ e ->
         // Nothing is taken before the shell has registered.
-        val hooks = state.hooks ?: return@preview false
-        hooks.onChromeKey(e)
+        if (state.hooks == null) return@preview false
         if (e.key != Key.Back) return@preview false
         when (e.type) {
             KeyEventType.KeyDown -> {

@@ -4,7 +4,6 @@ import tv.own.owntv.ui.shared.details.pickOverview
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.map
@@ -24,7 +23,7 @@ import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
 import tv.own.owntv.features.details.displayRating
 import tv.own.owntv.features.movies.MovieViewModel
-import tv.own.owntv.features.shell.components.vodRuntime
+import tv.own.owntv.ui.format.vodRuntime
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.details.resolveDetailsTitle
@@ -109,7 +108,6 @@ private class MovieBrowseModel(
     override fun setSort(mode: SortMode) = vm.setSort(mode)
     override fun showSort(temporary: SortMode?) = vm.showSort(temporary)
     override fun setSessionRatingFilter(option: RatingFilterOption?) = vm.setSessionRatingFilter(option)
-    override fun beginRatingVisit() = vm.beginRatingVisit()
     override fun refreshFavorites() = hub.refreshFavorites()
     override fun setSearchQuery(query: String) = vm.setSearchQuery(query)
     override fun posterlessVisible(items: List<MovieEntity>) = vm.onPosterlessVisible(items)

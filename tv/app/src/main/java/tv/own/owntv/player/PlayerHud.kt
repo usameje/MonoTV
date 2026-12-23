@@ -1,6 +1,6 @@
 package tv.own.owntv.player
 
-import tv.own.owntv.features.shell.LocalShowChannelNumbers
+import tv.own.owntv.features.shell.host.LocalShowChannelNumbers
 import tv.own.owntv.ui.theme.hudShade
 import tv.own.owntv.ui.theme.hudInk
 import androidx.activity.compose.BackHandler
@@ -576,7 +576,7 @@ fun PlayerHud(
             // Number keys are consumed globally here, HUD visible or not: on a TV remote a digit press
             // during live playback can only mean "tune to this channel", and swallowing both KeyDown and
             // KeyUp keeps a half-typed number from leaking into whatever else is focused underneath.
-            // onTuneToNumber is null outside fullscreen live (see OwnTVShell), so nothing else is affected.
+            // onTuneToNumber is null outside fullscreen live (see ShellPlayerOverlay), so nothing else is affected.
             if (onTuneToNumber != null && !inert && dialog == HudDialog.NONE) {
                 val digit = keyToDigit(e.key)
                 if (digit != null) {

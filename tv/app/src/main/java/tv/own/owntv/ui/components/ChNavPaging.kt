@@ -102,8 +102,7 @@ private const val PAGING_LONG_PRESS_MS = 600L
 
 /**
  * Helper for screens that hold a [LazyListState]: scroll instantly to [index] and (optionally) request
- * focus after a one-frame wait so the target row is composed. Mirrors the restore pattern already used
- * for player-return focus (e.g. LiveScreen.restoreToContextRow).
+ * focus after a one-frame wait so the target row is composed.
  */
 fun CoroutineScope.jumpLazyListTo(
     listState: LazyListState,

@@ -9,7 +9,6 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import tv.own.owntv.features.more.MoreCountsViewModel
-import tv.own.owntv.features.shell.RailCountsViewModel
 import org.koin.dsl.module
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.qualifier.named
@@ -121,18 +120,13 @@ val appModule = module {
             movieDao = get(),
             seriesDao = get(),
             channelDao = get(),
-            sourceDao = get(),
             settings = get(),
             profileDao = get(),
-            heroPreviewEngine = get(),
             historyDao = get(),
             progressDao = get(),
             metadata = get(),
             trendingDao = get(),
-            favoriteDao = get(),
-            userDataWriter = get(),
             customize = get(CLOSED_LOCKS),
-            libraryLoading = get(),
             gate = get(),
         )
     }
@@ -349,14 +343,6 @@ val appModule = module {
             get(),
             get(),
             get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
         )
     }
     viewModelOf(::CustomizeViewModel)
@@ -382,22 +368,6 @@ val appModule = module {
             localSync = get(),
             categoryDao = get(),
             profileDao = get(),
-        )
-    }
-    // The counts beside the sections in the open Stage rail.
-    viewModel {
-        RailCountsViewModel(
-            channelDao = get(),
-            movieDao = get(),
-            seriesDao = get(),
-            downloadDao = get(),
-            settings = get(),
-            sourceDao = get(),
-            historyDao = get(),
-            progressDao = get(),
-            profileDao = get(),
-            categoryDao = get(),
-            customize = get(CLOSED_LOCKS),
         )
     }
     viewModelOf(::CategoryLockViewModel)

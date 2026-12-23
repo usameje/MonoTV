@@ -22,9 +22,7 @@
     <string name="download_to_device_summary">Nedlastingsmappen din</string>
     <string name="download_servers">Nedlastingsservere</string>
     <string name="download_server_add">Legg til server</string>
-    <string name="download_server_address">WebDAV-adresse</string>
     <string name="download_server_name">Navn (valgfritt)</string>
-    <string name="download_server_help">Nedlastinger lagres i en WebDAV-mappe som kontoen din kan skrive til, for eksempel rclone, Nextcloud eller en NAS. En Jellyfin-adresse kan ikke brukes her: Jellyfin spiller bare av.</string>
     <string name="download_server_plain_http">Denne adressen starter med http://, så passordet sendes ukryptert. Bruk https:// hvis serveren støtter det.</string>
     <string name="download_server_bad_address">Skriv inn en full adresse, for eksempel https://server/dav.</string>
     <string name="download_server_auth_failed">Serveren godtok ikke dette brukernavnet eller passordet.</string>
@@ -42,7 +40,6 @@
     <string name="setup_webdav">WebDAV</string>
     <string name="settings_sources_online">Spillelister på nett</string>
     <string name="settings_sources_home">Hjemmeservere</string>
-    <string name="settings_sources_add_webdav">Legg til WebDAV-server</string>
     <string name="settings_sources_webdav_use">Nedlastinger og Filer</string>
     <string name="server_read_only">Skrivebeskyttet</string>
     <string name="server_protection_failed">SMB-beskyttelse er ikke tilgjengelig</string>

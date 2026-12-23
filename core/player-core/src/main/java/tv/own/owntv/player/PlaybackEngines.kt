@@ -31,7 +31,6 @@ class PlaybackEngines(
     private val player: OwnTVPlayer,
     private val livePreview: LivePreviewEngine,
     private val pool: LiveEnginePool,
-    private val heroPreview: HeroPreviewEngine? = null,
 ) {
 
     /** How hard the OS is squeezing, from an `onTrimMemory` level. */
@@ -102,7 +101,6 @@ class PlaybackEngines(
         // restore would open it a second time, bare.
         if (tunerReturns) livePreview.discardBackgroundRestore()
         pool.onAppBackgrounded()
-        heroPreview?.stop()
     }
 
     /** Television: back in front. Paired with [onAppBackgrounded]; a no-op on a fresh launch. */

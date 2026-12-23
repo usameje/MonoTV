@@ -40,7 +40,6 @@
     <string name="content_clock_current">الوقت الحالي</string>
     <string name="content_media_overview">نظرة عامة</string>
     <string name="content_media_cast">طاقم التمثيل</string>
-    <string name="content_media_press_back">اضغط على رجوع للإغلاق</string>
     <string name="content_add_favourite">إضافة إلى المفضّلة</string>
     <string name="content_remove_favourite">إزالة من المفضّلة</string>
     <string name="content_favourite_added_named">أُضيف إلى المفضّلة: <xliff:g id="title">%1$s</xliff:g></string>
@@ -145,7 +144,6 @@
     <string name="content_season_episode_title">م<xliff:g id="season">%1$d</xliff:g> · ح<xliff:g id="episode">%2$d</xliff:g> <xliff:g id="title">%3$s</xliff:g></string>
     <string name="content_season">الموسم <xliff:g id="season">%1$d</xliff:g></string>
     <string name="content_no_epg">لا يتوفر دليل البرامج الإلكتروني</string>
-    <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>
     <string name="content_catchup">مشاهدة البث الفائت</string>
     <string name="content_channel_archive">الأرشيف</string>
     <string name="content_play_external_short">تشغيل في مشغّل خارجي</string>
@@ -161,7 +159,6 @@
     <string name="content_match_epg">مطابقة دليل البرامج الإلكتروني</string>
     <string name="content_catchup_title">مشاهدة البث الفائت · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">إرجاع · <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="content_catchup_prompt">اختر برنامجًا حديثًا لإعادة تشغيله من البداية.</string>
     <string name="content_catchup_empty">لا تتوفر حتى الآن بيانات حديثة من دليل البرامج لهذه القناة — تأكد من مطابقة دليل البرامج الإلكتروني الخاص بها (اضغط عليها مطولًا، أو استخدم «مطابقة دليل البرامج الإلكتروني»).</string>
     <string name="content_catchup_jump">العودة إلى…</string>
     <string name="content_catchup_jump_prompt">اختر وقتًا لبدء المشاهدة منه. لا حاجة إلى دليل.</string>
@@ -190,9 +187,7 @@
     <string name="content_subtitle_load_failed">تعذر تحميل ملف الترجمة.</string>
     <string name="content_all_playlists">كل قوائم التشغيل</string>
     <string name="content_search_categories">بحث في الفئات…</string>
-    <string name="content_action_resume">استئناف</string>
     <string name="content_action_play">تشغيل</string>
-    <string name="content_action_last_channel">آخر قناة</string>
     <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · متبقٍ <xliff:g id="minutes">%2$d</xliff:g> د</string>
@@ -245,7 +240,6 @@
     <string name="content_download_watch_pause">إيقاف التنزيل مؤقتًا</string>
     <string name="content_downloads_starts_after">في الانتظار · يبدأ بعد <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> ميغابايت/ث</string>
-    <string name="content_epg_create_profile">أنشئ ملفًا شخصيًا لعرض دليل البرامج.</string>
     <string name="content_epg_filter_hides_all">كل القنوات مخفية بسبب عامل التصفية الحالي. غيّر الترتيب لعرض الدليل.</string>
     <string name="content_epg_add_playlist">أضف قائمة تشغيل لعرض دليل البرامج.</string>
     <string name="content_epg_no_channels_query">لم يتم العثور على قنوات في دليل البرامج لـ «<xliff:g id="query">%1$s</xliff:g>».</string>
@@ -281,7 +275,6 @@
         <item quantity="many">تمت المطابقة التلقائية لـ <xliff:g id="applied">%1$d</xliff:g> قناة.</item>
         <item quantity="other">تمت المطابقة التلقائية لـ <xliff:g id="applied">%1$d</xliff:g> قناة.</item>
     </plurals>
-    <string name="content_epg_title">دليل البرامج الإلكتروني</string>
     <string name="content_epg_matching">جارٍ إجراء المطابقة…</string>
     <string name="content_epg_empty">لم تتم إضافة دليل برامج إلكتروني.</string>
     <string name="content_epg_no_guide">لا يتوفر دليل برامج.</string>
@@ -312,10 +305,6 @@
     <string name="content_epg_bits_separator">" · "</string>
     <string name="content_epg_watch_start">المشاهدة من البداية</string>
     <string name="content_epg_watch_channel">مشاهدة القناة</string>
-    <string name="content_epg_favourite">إضافة إلى المفضّلة</string>
-    <string name="content_epg_unfavourite">إزالة من المفضّلة</string>
-    <string name="content_epg_player_choice_description">عيّن اختيارًا دائمًا من الإعدادات › مشاهدة البث الفائت.</string>
-    <string name="content_epg_own_player">مشغّل MonoTV</string>
     <string name="content_epg_external_player">مشغّل خارجي</string>
     <string name="content_epg_time_offset">إزاحة توقيت دليل البرامج الإلكتروني</string>
     <string name="content_epg_shift_minutes"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="minutes">%2$s</xliff:g>د</string>
@@ -357,8 +346,6 @@
     <string name="content_epg_tomorrow">غدًا</string>
     <string name="content_epg_yesterday">أمس</string>
     <string name="content_epg_now_short">الآن</string>
-    <string name="content_epg_sort_catchup_first">البث الفائت أولًا</string>
-    <string name="content_epg_sort_favorites_first">المفضّلة أولًا</string>
     <string name="content_epg_order_title">ترتيب القنوات حسب</string>
     <string name="content_epg_order_hint">يُفتح بهذا الترتيب في المرة القادمة</string>
     <string name="content_epg_category_hint">القائمة نفسها في البث التلفزيوني المباشر</string>
@@ -368,7 +355,6 @@
     <string name="content_reminder_set">تم ضبط التذكير</string>
     <string name="content_reminder_remove">إزالة التذكير</string>
     <string name="content_reminder_removed">تمت إزالة التذكير</string>
-    <string name="content_live_list_view">عرض القائمة</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> قناة مطابقة</item>
         <item quantity="one">قناة واحدة مطابقة: <xliff:g id="count">%1$d</xliff:g></item>
@@ -386,13 +372,10 @@
         <item quantity="other">مراجعة <xliff:g id="count">%1$d</xliff:g> مطابقة</item>
     </plurals>
     <string name="content_key_browse">تصفّح</string>
-    <string name="content_key_channels">القنوات</string>
     <string name="content_key_programmes">البرامج</string>
     <string name="content_key_menu">القائمة</string>
     <string name="content_key_enter">دخول</string>
     <string name="content_key_select">اختيار</string>
-    <string name="content_key_unselect">إلغاء الاختيار</string>
-    <string name="content_key_page">صفحة</string>
     <string name="content_history_overlay_hint">القنوات التي شاهدتها مؤخرًا، الأحدث أولًا</string>
     <string name="content_watched_duration">تمت مشاهدة <xliff:g id="value">%1$s</xliff:g></string>
     <string name="content_menu_group_show">العرض</string>

@@ -400,7 +400,6 @@ class SettingsRepository(
 
     // Glass is off until it is set (a fresh install's Stage defaults turn it on).
     private val GLASS_SCOPE_DEFAULT_BITS: Int = 0
-    private val NAV_WIDEN_OFF = "OFF"
 
     // Internal (not private) only so SettingsBackupCoverageTest can check every key has a backup decision.
     internal object Keys {
@@ -433,10 +432,8 @@ class SettingsRepository(
         val RESTORE_IN_PROGRESS = stringPreferencesKey("restore_in_progress")
         val LIVE_PREVIEW = booleanPreferencesKey("live_preview")
         val LIVE_PREVIEW_AUDIO = booleanPreferencesKey("live_preview_audio")
-        // OK on a channel first plays it in the preview pane; OK again goes full screen. One switch
-        // per screen: the TV Guide (on by default, its behaviour before the switch existed) and
-        // Live TV (off by default — focus auto-previews there instead).
-        val GUIDE_PREVIEW_ON_OK = booleanPreferencesKey("guide_preview_on_ok")
+        // Live TV: OK on a channel first plays it in the preview; OK again goes full screen. Off by
+        // default — focus auto-previews there instead.
         val LIVE_PREVIEW_ON_OK = booleanPreferencesKey("live_preview_on_ok")
         // Whether the expanded Home hero plays its video. Unset means "device default" — see
         // heroPreviewEnabled.
@@ -571,8 +568,6 @@ class SettingsRepository(
         val LAST_LIVE_CHANNEL = androidx.datastore.preferences.core.longPreferencesKey("last_live_channel")
         val VOD_GRID_COLUMNS = intPreferencesKey("vod_grid_columns")
         val VOD_VIEW_MODE = stringPreferencesKey("vod_view_mode")
-        val VOD_LAYOUT = stringPreferencesKey("vod_layout")
-        val LIVE_LAYOUT = stringPreferencesKey("live_layout")
         val LIVE_VIEW = stringPreferencesKey("live_view")
         val REMINDER_MODE = stringPreferencesKey("reminder_mode")
         val REMINDER_LEAD_MIN = intPreferencesKey("reminder_lead_min")
@@ -619,9 +614,6 @@ class SettingsRepository(
         val WEATHER_LOCATION = stringPreferencesKey("weather_location")
         val WEATHER_AUTO_LOCATION = booleanPreferencesKey("weather_auto_location")
         val WEATHER_FAHRENHEIT = booleanPreferencesKey("weather_fahrenheit")
-        val CLOCK_TIME_COLOR = stringPreferencesKey("clock_time_color")
-        val CLOCK_DATE_COLOR = stringPreferencesKey("clock_date_color")
-        val CLOCK_WEATHER_COLOR = stringPreferencesKey("clock_weather_color")
         // TMDB metadata enrichment. Master toggle + the two
         // advanced tiers (own key / self-host URL). Blank tier fields = use the default caching Worker.
         val METADATA_ENABLED = booleanPreferencesKey("metadata_enabled") // legacy; migrated to METADATA_MODE
@@ -656,18 +648,8 @@ class SettingsRepository(
         // user has hidden (STATIC mode only — DYNAMIC ignores it).
         val NAV_MENU_MODE = stringPreferencesKey("nav_menu_mode")
         val NAV_MENU_HIDDEN = stringSetPreferencesKey("nav_menu_hidden")
-        // Stage navigation (TV): where the rail sits (NavStyle.name), what it shows (NavSize.name), its
-        // length (NavLength.name), and how long the floating rail waits before hiding.
-        val NAV_STYLE = stringPreferencesKey("nav_style")
-        val NAV_SIZE = stringPreferencesKey("nav_size")
-        val NAV_LENGTH = stringPreferencesKey("nav_length")
-        val NAV_HIDE_AFTER_MS = intPreferencesKey("nav_hide_after_ms")
-        // Docked + Compact: the size the rail opens to while it holds focus (NavSize.name), or "OFF".
-        val NAV_WIDEN = stringPreferencesKey("nav_widen")
         // In-app logos: the play triangle in the user's accent instead of the icon's own colour.
         val BRAND_ACCENT_TRIANGLE = booleanPreferencesKey("brand_accent_triangle")
-        // Top-tab navigation shell and "For you" Home in place of the dock (default off, per device).
-        val USE_NEW_UI = booleanPreferencesKey("use_new_ui")
         // Mono design theme slug ("midnight", "graphite", "violet", "emerald", "amber", "rose").
         val MONO_THEME = stringPreferencesKey("mono_theme")
         // Phone bottom bar (not the TV rail keys — a different control): names under the icons, and
@@ -688,35 +670,6 @@ class SettingsRepository(
         val PLAYER_SWAP_CHANNEL_KEYS = booleanPreferencesKey("player_swap_channel_keys")
         val PLAYER_NUMBER_KEYS_TUNE = booleanPreferencesKey("player_number_keys_tune")
         val PLAYER_DPAD_UP_DOWN = stringPreferencesKey("player_dpad_up_down")
-        // Manual panel-width adjustment (v4.3.x): per section (Live/Movies/Series) a master toggle plus
-        // one percentage per panel (category rail · item list/grid · preview). 100 = stock width; the
-        // three are normalized across the row, so they always fill the screen. See PanelWidths.kt.
-        val PANEL_W_LIVE_ON = booleanPreferencesKey("panel_w_live_on")
-        val PANEL_W_LIVE_CAT = intPreferencesKey("panel_w_live_cat")
-        val PANEL_W_LIVE_LIST = intPreferencesKey("panel_w_live_list")
-        val PANEL_W_LIVE_PREVIEW = intPreferencesKey("panel_w_live_preview")
-        val LIVE_STAGE_SHEET = intPreferencesKey("live_stage_sheet")
-        val LIVE_STAGE_LIST = intPreferencesKey("live_stage_list")
-        val LIVE_STAGE_PREVIEW = intPreferencesKey("live_stage_preview")
-        val PANEL_W_MOVIES_ON = booleanPreferencesKey("panel_w_movies_on")
-        val PANEL_W_MOVIES_CAT = intPreferencesKey("panel_w_movies_cat")
-        val PANEL_W_MOVIES_LIST = intPreferencesKey("panel_w_movies_list")
-        val PANEL_W_MOVIES_PREVIEW = intPreferencesKey("panel_w_movies_preview")
-        val PANEL_W_SERIES_ON = booleanPreferencesKey("panel_w_series_on")
-        val PANEL_W_SERIES_CAT = intPreferencesKey("panel_w_series_cat")
-        val PANEL_W_SERIES_LIST = intPreferencesKey("panel_w_series_list")
-        val PANEL_W_SERIES_PREVIEW = intPreferencesKey("panel_w_series_preview")
-        // Cinematic only: how tall the detail block is, as a percentage of the screen. Deliberately
-        // NOT part of the three panel-width shares — those add up to 100 across one row, and a
-        // height has no business competing with two widths for the same budget.
-        val CINEMATIC_DETAILS_MOVIES = intPreferencesKey("cinematic_details_movies")
-        val CINEMATIC_DETAILS_SERIES = intPreferencesKey("cinematic_details_series")
-        val CINEMATIC_SHEET_MOVIES = intPreferencesKey("cinematic_sheet_movies")
-        val CINEMATIC_SHEET_SERIES = intPreferencesKey("cinematic_sheet_series")
-        // Guide's two-column split (pinned channels · scrollable EPG timeline).
-        val GUIDE_WIDTH_ON = booleanPreferencesKey("guide_width_on")
-        val GUIDE_WIDTH_CHANNELS = intPreferencesKey("guide_width_channels")
-        val GUIDE_WIDTH_EPG = intPreferencesKey("guide_width_epg")
         // "Browsing & lists" — two independent per-section toggles (Live TV / Movies / Series).
         //
         // REMEMBER_LAST_*  = remember last ITEM. OFF (default) = switching category resets the browse list
@@ -736,9 +689,6 @@ class SettingsRepository(
         val LIVE_SHOW_CATCHUP_RAIL = booleanPreferencesKey("live_show_catchup_rail")
         val LAST_MOVIES_CATEGORY = stringPreferencesKey("last_movies_category")
         val LAST_SERIES_CATEGORY = stringPreferencesKey("last_series_category")
-        // The TV Guide's own list. Separate from LAST_LIVE_CATEGORY: the Guide is a section of its own and
-        // keeps its own choice unless "TV Guide follows Live TV" is on.
-        val LAST_GUIDE_CATEGORY = stringPreferencesKey("last_guide_category")
         val GUIDE_FOLLOWS_LIVE_CATEGORY = booleanPreferencesKey("guide_follows_live_category")
         val LIVE_PAGE_VIEW = stringPreferencesKey("live_page_view")
 
@@ -748,7 +698,7 @@ class SettingsRepository(
          * (see profilePositionFlow), and these are read only by a profile that has none yet.
          */
         val POSITIONS: List<Preferences.Key<*>> = listOf(
-            LAST_LIVE_CHANNEL, LAST_LIVE_CATEGORY, LAST_MOVIES_CATEGORY, LAST_SERIES_CATEGORY, LAST_GUIDE_CATEGORY,
+            LAST_LIVE_CHANNEL, LAST_LIVE_CATEGORY, LAST_MOVIES_CATEGORY, LAST_SERIES_CATEGORY,
             LIVE_PAGE_VIEW,
         )
         // Background picture (Glass & background). bg_image_path holds the absolute path of the image we
@@ -964,10 +914,8 @@ class SettingsRepository(
     suspend fun setLastMoviesCategory(key: String) = setProfilePosition(Keys.LAST_MOVIES_CATEGORY, key)
     val lastSeriesCategory: Flow<String> = profilePositionFlow(Keys.LAST_SERIES_CATEGORY).map { it ?: "" }
     suspend fun setLastSeriesCategory(key: String) = setProfilePosition(Keys.LAST_SERIES_CATEGORY, key)
-    val lastGuideCategory: Flow<String> = profilePositionFlow(Keys.LAST_GUIDE_CATEGORY).map { it ?: "" }
-    suspend fun setLastGuideCategory(key: String) = setProfilePosition(Keys.LAST_GUIDE_CATEGORY, key)
 
-    /** The view of the Live page chosen last, each profile its own. [liveView] is the old interface's. */
+    /** The view of the Live page chosen last, each profile its own. [liveView] is the phone's. */
     val livePageView: Flow<LiveView> = profilePositionFlow(Keys.LIVE_PAGE_VIEW).map(::livePageViewOf)
     suspend fun setLivePageView(view: LiveView) = setProfilePosition(Keys.LIVE_PAGE_VIEW, view.name)
 
@@ -1102,23 +1050,6 @@ class SettingsRepository(
 
     suspend fun setWeatherFahrenheit(fahrenheit: Boolean) {
         context.dataStore.edit { it[Keys.WEATHER_FAHRENHEIT] = fahrenheit }
-    }
-
-    /**
-     * Colours of the top-right clock's three parts (TV Settings › Appearance › Date, time & weather).
-     * Each is blank (the shipped look), [ClockColors.ACCENT] (follows the accent) or a "#RRGGBB" hex.
-     */
-    val clockColors: Flow<ClockColors> = prefsFlow {
-        ClockColors(it[Keys.CLOCK_TIME_COLOR] ?: "", it[Keys.CLOCK_DATE_COLOR] ?: "", it[Keys.CLOCK_WEATHER_COLOR] ?: "")
-    }
-
-    suspend fun setClockColor(part: ClockPart, value: String) {
-        val key = when (part) {
-            ClockPart.TIME -> Keys.CLOCK_TIME_COLOR
-            ClockPart.DATE -> Keys.CLOCK_DATE_COLOR
-            ClockPart.WEATHER -> Keys.CLOCK_WEATHER_COLOR
-        }
-        context.dataStore.edit { it[key] = value.trim() }
     }
 
     // --- TMDB metadata enrichment ---
@@ -1433,53 +1364,6 @@ class SettingsRepository(
         }
     }
 
-    /**
-     * Where the navigation rail sits. FLOATING floats over the content and always hides itself; DOCKED
-     * (the default: Docked · Compact · Fit) stays on screen and the content makes room for it.
-     */
-    enum class NavStyle { FLOATING, DOCKED }
-
-    /** What the rail shows: icons only, + names, + counts, + a details line under each name. */
-    enum class NavSize { COMPACT, NORMAL, WIDE, EXTRA_WIDE }
-
-    /** Whether the rail fits its items or runs the full height of the screen. */
-    enum class NavLength { FIT, FULL }
-
-    /** The floating rail's hide delays, in milliseconds, as the Navigation popup offers them. */
-    object NavHideAfter {
-        val CHOICES_MS = listOf(500, 1000, 2000, 3000, 4000, 5000)
-        const val DEFAULT_MS = 2000
-    }
-
-    val navStyle: Flow<NavStyle> = prefsFlow { prefs ->
-        prefs[Keys.NAV_STYLE]?.let { runCatching { NavStyle.valueOf(it) }.getOrNull() } ?: NavStyle.DOCKED
-    }
-
-    suspend fun setNavStyle(style: NavStyle) {
-        context.dataStore.edit { it[Keys.NAV_STYLE] = style.name }
-    }
-
-    val navSize: Flow<NavSize> = prefsFlow { prefs ->
-        prefs[Keys.NAV_SIZE]?.let { runCatching { NavSize.valueOf(it) }.getOrNull() } ?: NavSize.COMPACT
-    }
-
-    suspend fun setNavSize(size: NavSize) {
-        context.dataStore.edit { it[Keys.NAV_SIZE] = size.name }
-    }
-
-    /**
-     * Docked + Compact only: the size the rail opens to over the content while it holds focus, so the
-     * names show without the content giving up room. null = Off (it stays icons only). Default Off
-     * (a fresh install or an update gets the plain Docked rail).
-     */
-    val navWiden: Flow<NavSize?> = prefsFlow { prefs ->
-        prefs[Keys.NAV_WIDEN]?.let { runCatching { NavSize.valueOf(it) }.getOrNull() }?.takeIf { it != NavSize.COMPACT }
-    }
-
-    suspend fun setNavWiden(size: NavSize?) {
-        context.dataStore.edit { it[Keys.NAV_WIDEN] = size?.name ?: NAV_WIDEN_OFF }
-    }
-
     /** Phone bottom bar: names under the icons (default) or icons only. */
     val phoneNavLabels: Flow<Boolean> = prefsFlow { it[Keys.PHONE_NAV_LABELS] ?: true }
 
@@ -1508,35 +1392,11 @@ class SettingsRepository(
         context.dataStore.edit { it[Keys.BRAND_ACCENT_TRIANGLE] = on }
     }
 
-    /** Top-tab navigation shell and new "For you" Home in place of the dock (default off, per device). */
-    val useNewUi: Flow<Boolean> = prefsFlow { it[Keys.USE_NEW_UI] ?: false }
-
-    suspend fun setUseNewUi(on: Boolean) {
-        context.dataStore.edit { it[Keys.USE_NEW_UI] = on }
-    }
-
     /** Selected Mono UI theme slug (default "midnight", safe fallback when unknown). */
     val monoTheme: Flow<String> = prefsFlow { readMonoTheme(it) }
 
     suspend fun setMonoTheme(slug: String) {
         context.dataStore.edit { writeMonoTheme(it, slug) }
-    }
-
-    val navLength: Flow<NavLength> = prefsFlow { prefs ->
-        prefs[Keys.NAV_LENGTH]?.let { runCatching { NavLength.valueOf(it) }.getOrNull() } ?: NavLength.FIT
-    }
-
-    suspend fun setNavLength(length: NavLength) {
-        context.dataStore.edit { it[Keys.NAV_LENGTH] = length.name }
-    }
-
-    /** How long the floating rail waits after focus leaves it before it hides; one of [NavHideAfter.CHOICES_MS]. */
-    val navHideAfterMs: Flow<Int> = prefsFlow { prefs ->
-        prefs[Keys.NAV_HIDE_AFTER_MS]?.takeIf { it in NavHideAfter.CHOICES_MS } ?: NavHideAfter.DEFAULT_MS
-    }
-
-    suspend fun setNavHideAfterMs(ms: Int) {
-        if (ms in NavHideAfter.CHOICES_MS) context.dataStore.edit { it[Keys.NAV_HIDE_AFTER_MS] = ms }
     }
 
     // --- List sorting (per browse section) ---
@@ -1548,11 +1408,9 @@ class SettingsRepository(
     /** All three browse sections (Live/Movies/Series) default to the playlist/provider's own order — the
      *  natural grouping a user expects right after a sync. A–Z is one tap away (toggleSort). */
     val sortLive: Flow<SortMode> = prefsFlow { parseSort(it[Keys.SORT_LIVE], SortMode.PLAYLIST) }
-    // Movies and Series keep their sort and rating filter per profile; see [BrowseChoices].
+    // Movies and Series keep their sort per profile; see [BrowseChoices].
     val sortMovies: Flow<SortMode> = prefsFlow { BrowseChoices.sort(it, BrowseChoices.SORT_MOVIES) }
     val sortSeries: Flow<SortMode> = prefsFlow { BrowseChoices.sort(it, BrowseChoices.SORT_SERIES) }
-    val ratingFilterMovies: Flow<Int?> = prefsFlow { BrowseChoices.rating(it, BrowseChoices.RATING_MOVIES) }
-    val ratingFilterSeries: Flow<Int?> = prefsFlow { BrowseChoices.rating(it, BrowseChoices.RATING_SERIES) }
 
     suspend fun setSortLive(mode: SortMode) {
         context.dataStore.edit { it[Keys.SORT_LIVE] = mode.name }
@@ -1564,14 +1422,6 @@ class SettingsRepository(
 
     suspend fun setSortSeries(mode: SortMode) {
         context.dataStore.edit { BrowseChoices.writeSort(it, BrowseChoices.SORT_SERIES, mode) }
-    }
-
-    suspend fun setRatingFilterMovies(minimumX10: Int?) {
-        context.dataStore.edit { BrowseChoices.writeRating(it, BrowseChoices.RATING_MOVIES, minimumX10) }
-    }
-
-    suspend fun setRatingFilterSeries(minimumX10: Int?) {
-        context.dataStore.edit { BrowseChoices.writeRating(it, BrowseChoices.RATING_SERIES, minimumX10) }
     }
 
     suspend fun exportBrowseChoices(): org.json.JSONObject = BrowseChoices.export(context.dataStore.data.first())
@@ -1619,34 +1469,6 @@ class SettingsRepository(
     }
     suspend fun setVodViewMode(mode: VodViewMode) {
         context.dataStore.edit { it[Keys.VOD_VIEW_MODE] = mode.name }
-    }
-
-    /**
-     * How the Movies & Series screens are framed. SEPARATE is the long-standing three-panel layout
-     * (categories, list/grid, preview). CINEMATIC is the default of a fresh install;
-     * an update keeps its layout, because [applyStageDefaults] writes SEPARATE where none was stored.
-     * CINEMATIC draws the focused title's backdrop behind everything and is grid-only — [vodViewMode]
-     * is left untouched while it is on, so switching back restores the user's List choice.
-     * One setting for both sections: a layout preference is about how the user likes to browse.
-     */
-    enum class VodLayout { SEPARATE, CINEMATIC }
-    val vodLayout: Flow<VodLayout> = prefsFlow { prefs ->
-        prefs[Keys.VOD_LAYOUT]?.let { runCatching { VodLayout.valueOf(it) }.getOrNull() } ?: VodLayout.CINEMATIC
-    }
-    suspend fun setVodLayout(layout: VodLayout) {
-        context.dataStore.edit { it[Keys.VOD_LAYOUT] = layout.name }
-    }
-
-    /**
-     * Live TV layout. STAGE (default for everyone, updates included) opens the categories as a sheet
-     * with Left; SEPARATE keeps a category column on screen beside the channel list and preview.
-     */
-    enum class LiveLayout { STAGE, SEPARATE }
-    val liveLayout: Flow<LiveLayout> = prefsFlow { prefs ->
-        prefs[Keys.LIVE_LAYOUT]?.let { runCatching { LiveLayout.valueOf(it) }.getOrNull() } ?: LiveLayout.STAGE
-    }
-    suspend fun setLiveLayout(layout: LiveLayout) {
-        context.dataStore.edit { it[Keys.LIVE_LAYOUT] = layout.name }
     }
 
     /** What Live TV opens in: the channel list, or the guide grid. Remembered from its toggle. */
@@ -2328,153 +2150,6 @@ class SettingsRepository(
         context.dataStore.edit { it.remove(Keys.REMOTE_SHORTCUT_BINDINGS) }
     }
 
-    // --- Manual panel widths: per browse section, a master toggle + one percentage per panel ---
-    // While the toggle is off the screens keep their stock layout code path entirely, so the feature
-    // can't affect anyone who never opens it. Percentages are clamped on both read and write.
-    private fun panelOnKey(s: PanelSection) = when (s) {
-        PanelSection.LIVE -> Keys.PANEL_W_LIVE_ON
-        PanelSection.MOVIES -> Keys.PANEL_W_MOVIES_ON
-        PanelSection.SERIES -> Keys.PANEL_W_SERIES_ON
-    }
-    private fun panelCategoryKey(s: PanelSection) = when (s) {
-        PanelSection.LIVE -> Keys.PANEL_W_LIVE_CAT
-        PanelSection.MOVIES -> Keys.PANEL_W_MOVIES_CAT
-        PanelSection.SERIES -> Keys.PANEL_W_SERIES_CAT
-    }
-    private fun panelListKey(s: PanelSection) = when (s) {
-        PanelSection.LIVE -> Keys.PANEL_W_LIVE_LIST
-        PanelSection.MOVIES -> Keys.PANEL_W_MOVIES_LIST
-        PanelSection.SERIES -> Keys.PANEL_W_SERIES_LIST
-    }
-    private fun panelPreviewKey(s: PanelSection) = when (s) {
-        PanelSection.LIVE -> Keys.PANEL_W_LIVE_PREVIEW
-        PanelSection.MOVIES -> Keys.PANEL_W_MOVIES_PREVIEW
-        PanelSection.SERIES -> Keys.PANEL_W_SERIES_PREVIEW
-    }
-
-    private fun livePreviewPanelHidden(p: Preferences): Boolean =
-        (p[Keys.PANEL_W_LIVE_ON] ?: false) &&
-            (p[Keys.PANEL_W_LIVE_CAT] ?: 0) > 0 &&
-            (p[Keys.PANEL_W_LIVE_LIST] ?: 0) > 0 &&
-            p[Keys.PANEL_W_LIVE_PREVIEW] == 0
-
-    fun panelWidthEnabled(s: PanelSection): Flow<Boolean> = prefsFlow { it[panelOnKey(s)] ?: false }
-
-    /**
-     * The section's three shares, or null when nothing has been saved yet (the dialog then seeds
-     * itself from the stock layout). Read back through [balanceToTotal] so a value written by a
-     * different build can never leave the row over- or under-filled.
-     */
-    fun panelShares(s: PanelSection): Flow<PanelShares?> = prefsFlow { p ->
-        val category = p[panelCategoryKey(s)]
-        val list = p[panelListKey(s)]
-        val preview = p[panelPreviewKey(s)]
-        if (category == null || list == null || preview == null || category <= 0 || list <= 0 || preview < 0) {
-            null
-        } else {
-            val snappedPreview = PanelWidthLimits.snapPreview(preview)
-            balanceToTotal(
-                PanelShares(
-                    PanelWidthLimits.snap(category),
-                    PanelWidthLimits.snap(list, PanelWidthLimits.listMax(snappedPreview)),
-                    snappedPreview,
-                ),
-            )
-        }
-    }
-
-    /** "Okay" in the panel-width dialog — the toggle and all three shares land in one write. */
-    suspend fun setPanelWidths(s: PanelSection, enabled: Boolean, shares: PanelShares) {
-        val safe = balanceToTotal(shares)
-        context.dataStore.edit {
-            it[panelOnKey(s)] = enabled
-            it[panelCategoryKey(s)] = safe.category
-            it[panelListKey(s)] = safe.list
-            it[panelPreviewKey(s)] = safe.preview
-            if (s == PanelSection.LIVE && enabled && safe.preview == 0) {
-                it[Keys.LIVE_PREVIEW] = false
-            }
-        }
-    }
-
-    /**
-     * How tall the Cinematic detail block is, as a percentage of the screen height, per section.
-     *
-     * Its own value, independent of [panelShares]: those three are one row's widths and must total
-     * 100, while this is a height. Sharing that budget meant a taller detail block could only be
-     * bought by narrowing the posters, and a stored 0 could never mean 0.
-     *
-     * Live TV is never Cinematic and never reads this.
-     */
-    fun cinematicDetailsHeight(s: PanelSection): Flow<Int> =
-        prefsFlow { it[cinematicDetailsKey(s)]?.coerceIn(0, CINEMATIC_DETAILS_MAX) ?: CINEMATIC_DETAILS_DEFAULT }
-
-    suspend fun setCinematicDetailsHeight(s: PanelSection, percent: Int) {
-        context.dataStore.edit { it[cinematicDetailsKey(s)] = percent.coerceIn(0, CINEMATIC_DETAILS_MAX) }
-    }
-
-    /**
-     * The Cinematic categories sheet's width, % of the screen — the sheet slides over the titles, so,
-     * like Live TV's Stage sheet, it is its own value on its own scale and leaves the Separate
-     * layout's [panelShares] untouched.
-     */
-    fun cinematicSheetWidth(s: PanelSection): Flow<Int> =
-        prefsFlow { it[cinematicSheetKey(s)]?.coerceIn(LiveStageWidths.LIVE_SHEET_MIN, LiveStageWidths.LIVE_SHEET_MAX) ?: LiveStageWidths.DEFAULT.sheet }
-
-    suspend fun setCinematicSheetWidth(s: PanelSection, percent: Int) {
-        context.dataStore.edit { it[cinematicSheetKey(s)] = percent.coerceIn(LiveStageWidths.LIVE_SHEET_MIN, LiveStageWidths.LIVE_SHEET_MAX) }
-    }
-
-    /**
-     * Live TV's Stage-layout widths ([LiveStageWidths]), or null when never saved. They share the
-     * section's on/off toggle with [panelShares], which stays the Separate-panels layout's row.
-     */
-    val liveStageWidths: Flow<LiveStageWidths?> = prefsFlow { p ->
-        val sheet = p[Keys.LIVE_STAGE_SHEET]
-        val list = p[Keys.LIVE_STAGE_LIST]
-        val preview = p[Keys.LIVE_STAGE_PREVIEW]
-        if (sheet == null || list == null || preview == null) null
-        else LiveStageWidths(sheet, list, preview).takeIf { it.isValid }
-    }
-
-    /** "Okay" in the Live TV panel-width dialog while the layout is Stage. An invalid set is ignored. */
-    suspend fun setLiveStageWidths(enabled: Boolean, widths: LiveStageWidths) {
-        if (!widths.isValid) return
-        context.dataStore.edit {
-            it[Keys.PANEL_W_LIVE_ON] = enabled
-            it[Keys.LIVE_STAGE_SHEET] = widths.sheet
-            it[Keys.LIVE_STAGE_LIST] = widths.list
-            it[Keys.LIVE_STAGE_PREVIEW] = widths.preview
-            // As for the Separate row: a hidden preview pane means no preview playback either.
-            if (enabled && widths.preview == 0) it[Keys.LIVE_PREVIEW] = false
-        }
-    }
-
-    private fun cinematicDetailsKey(s: PanelSection) =
-        if (s == PanelSection.MOVIES) Keys.CINEMATIC_DETAILS_MOVIES else Keys.CINEMATIC_DETAILS_SERIES
-
-    private fun cinematicSheetKey(s: PanelSection) =
-        if (s == PanelSection.MOVIES) Keys.CINEMATIC_SHEET_MOVIES else Keys.CINEMATIC_SHEET_SERIES
-
-    // --- Guide column widths: toggle + two percentages that must total exactly 100 ---
-    val guideWidthEnabled: Flow<Boolean> = prefsFlow { it[Keys.GUIDE_WIDTH_ON] ?: false }
-
-    val guideWidthShares: Flow<GuideWidthShares?> = prefsFlow { prefs ->
-        val channels = prefs[Keys.GUIDE_WIDTH_CHANNELS]
-        val epg = prefs[Keys.GUIDE_WIDTH_EPG]
-        if (channels == null || epg == null) null
-        else normalizeGuideWidths(GuideWidthShares(channels, epg))
-    }
-
-    suspend fun setGuideWidths(enabled: Boolean, shares: GuideWidthShares) {
-        if (!shares.isValid) return
-        context.dataStore.edit {
-            it[Keys.GUIDE_WIDTH_ON] = enabled
-            it[Keys.GUIDE_WIDTH_CHANNELS] = shares.channels
-            it[Keys.GUIDE_WIDTH_EPG] = shares.epg
-        }
-    }
-
     // Preferred languages are per profile: "pref_audio_lang_<id>" / "pref_sub_lang_<id>". A profile
     // that never chose one follows the old shared key, so nobody's language changed with the upgrade.
     // Both flows follow the active profile, so a profile switch reaches the engines like any other change.
@@ -2538,7 +2213,7 @@ class SettingsRepository(
      */
     val quickPinnedKeys: Flow<List<String>> = parsedFlow(Keys.QUICK_PINNED) { raw ->
         (raw ?: DEFAULT_QUICK_PINNED.joinToString(","))
-            .split(',').map { it.trim() }.filter { it.isNotEmpty() && it != REMOVED_THEME_ROW }
+            .split(',').map { it.trim() }.filter { it.isNotEmpty() && it !in REMOVED_ROWS }
     }
 
     suspend fun setQuickPinnedKeys(keys: List<String>) {
@@ -2745,12 +2420,9 @@ class SettingsRepository(
     /** Whether focusing a channel auto-plays it in the Live preview pane. */
     val livePreviewEnabled: Flow<Boolean> = prefsFlow { it[Keys.LIVE_PREVIEW] ?: true }
 
-    /** False only while a saved, enabled Live layout has intentionally hidden its preview panel. */
-    val livePreviewPanelActive: Flow<Boolean> = prefsFlow { !livePreviewPanelHidden(it) }
-
     suspend fun setLivePreviewEnabled(enabled: Boolean) {
         context.dataStore.edit {
-            if (!enabled || !livePreviewPanelHidden(it)) it[Keys.LIVE_PREVIEW] = enabled
+            it[Keys.LIVE_PREVIEW] = enabled
         }
     }
 
@@ -2777,13 +2449,6 @@ class SettingsRepository(
 
     suspend fun setLivePreviewAudio(enabled: Boolean) {
         context.dataStore.edit { it[Keys.LIVE_PREVIEW_AUDIO] = enabled }
-    }
-
-    /** TV Guide: OK on a channel first plays it in the preview, OK again goes full screen. */
-    val guidePreviewOnOk: Flow<Boolean> = prefsFlow { it[Keys.GUIDE_PREVIEW_ON_OK] ?: true }
-
-    suspend fun setGuidePreviewOnOk(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.GUIDE_PREVIEW_ON_OK] = enabled }
     }
 
     /** Live TV: focus no longer auto-previews; OK previews first, OK again goes full screen. */
@@ -3213,11 +2878,9 @@ class SettingsRepository(
     }
 
     /**
-     * The TV app's Stage UI starts everyone on its own defaults, once: the rail
-     * Docked · Compact · Fit (navigation choices stored by older versions do not apply), glass on
-     * every surface at 50%, and the Stage background — a stored picture is removed. Movies & Series keep
-     * the layout an update had (SEPARATE, the old default, where none was stored); a fresh install —
-     * no active profile yet — gets the CINEMATIC default. TV only: the phone has its own look.
+     * The TV app's Stage UI starts everyone on its own defaults, once: glass on
+     * every surface at 50%, and the Stage background — a stored picture is removed. TV only: the phone
+     * has its own look.
      */
     suspend fun applyStageDefaults() {
         var oldPicture: String? = null
@@ -3474,9 +3137,8 @@ class SettingsRepository(
             Keys.MAIN_FONT_FAMILY, Keys.POPUP_FONT_FAMILY,
             Keys.PREF_AUDIO_LANG, Keys.PREF_SUB_LANG, Keys.SUB_SEARCH_LANGS, Keys.SORT_LIVE, Keys.SORT_GUIDE, Keys.SORT_MOVIES,
             Keys.SORT_SERIES, Keys.RESUME_MODE, Keys.TIMESHIFT_RESUME_MODE, Keys.DOWNLOAD_WATCH_CHOICE, Keys.CATCHUP_TZ, Keys.CATCHUP_PLAYER, Keys.ANIMATION_LEVEL, Keys.VOD_VIEW_MODE, Keys.GUIDE_VIEW,
-            Keys.EPISODE_VIEW_MODE, Keys.VOD_LAYOUT, Keys.LIVE_LAYOUT, Keys.LIVE_VIEW, Keys.REMINDER_MODE, Keys.PLAYER_HOLD_OK, Keys.PLAYER_SHORT_OK,
+            Keys.EPISODE_VIEW_MODE, Keys.LIVE_VIEW, Keys.REMINDER_MODE, Keys.PLAYER_HOLD_OK, Keys.PLAYER_SHORT_OK,
             Keys.PLAYER_DPAD_UP_DOWN, Keys.WEATHER_LOCATION, Keys.RECENT_SEARCHES,
-            Keys.CLOCK_TIME_COLOR, Keys.CLOCK_DATE_COLOR, Keys.CLOCK_WEATHER_COLOR,
             // Global proxy — non-secret fields only. The proxy password (Keys.PROXY_PASS) is NEVER part of
             // this whitelist; it is handled separately by BackupManager (encrypted or omitted).
             Keys.PROXY_HOST, Keys.PROXY_USER,
@@ -3492,8 +3154,6 @@ class SettingsRepository(
             Keys.DOWNLOAD_ROOT,
             // Nav menu mode rides with settings backup so a reinstall keeps the user's DYNAMIC/STATIC choice.
             Keys.NAV_MENU_MODE,
-            // Stage navigation style, size and length (the hide delay is an int key).
-            Keys.NAV_STYLE, Keys.NAV_SIZE, Keys.NAV_LENGTH, Keys.NAV_WIDEN,
             // Docked mini-player position rides with settings backup (size is an int key, see backupIntKeys).
             Keys.MINI_PLAYER_POSITION,
             // Live TV latency preset (custom seconds is an int key, see backupIntKeys).
@@ -3530,16 +3190,9 @@ class SettingsRepository(
             Keys.REMOTE_SHORTCUT_BINDINGS,
         )
         val ints = listOf(Keys.GUIDE_DAYS_TO_KEEP, Keys.FOCUS_HIGHLIGHT_WIDTH, Keys.DEFAULT_VOLUME, Keys.SEEK_STEP_SEC, Keys.LIVE_REWIND_STEP_SEC, Keys.UI_ZOOM_PCT, Keys.FONT_SIZE_PCT, Keys.AUDIO_DELAY_MS, Keys.CATCHUP_OFFSET_MIN, Keys.EPG_OFFSET_MIN, Keys.PROXY_PORT, Keys.DNS_PORT, Keys.CH_NAV_UP_SKIP, Keys.CH_NAV_DOWN_SKIP, Keys.MINI_PLAYER_SIZE_PCT, Keys.LIVE_LATENCY_CUSTOM_SECS, Keys.LIVE_PREROLL_SECS, Keys.LIVE_TUNE_TIMEOUT_SECS, Keys.GLASS_SCOPE, Keys.GLASS_ALPHA, Keys.BG_DIM, Keys.BG_BLUR, Keys.SUB_BG_OPACITY,
-            Keys.PANEL_W_LIVE_CAT, Keys.PANEL_W_LIVE_LIST, Keys.PANEL_W_LIVE_PREVIEW,
-            Keys.LIVE_STAGE_SHEET, Keys.LIVE_STAGE_LIST, Keys.LIVE_STAGE_PREVIEW,
-            Keys.PANEL_W_MOVIES_CAT, Keys.PANEL_W_MOVIES_LIST, Keys.PANEL_W_MOVIES_PREVIEW,
-                Keys.PANEL_W_SERIES_CAT, Keys.PANEL_W_SERIES_LIST, Keys.PANEL_W_SERIES_PREVIEW,
-            Keys.CINEMATIC_DETAILS_MOVIES, Keys.CINEMATIC_DETAILS_SERIES,
-            Keys.CINEMATIC_SHEET_MOVIES, Keys.CINEMATIC_SHEET_SERIES,
-            Keys.GUIDE_WIDTH_CHANNELS, Keys.GUIDE_WIDTH_EPG,
             Keys.POPUP_FONT_SIZE_PCT, Keys.POPUP_SIZE_PCT, Keys.VOD_GRID_COLUMNS, Keys.GUIDE_DENSITY_PCT,
             Keys.GESTURE_SENSITIVITY_PCT,
-            Keys.NAV_HIDE_AFTER_MS, Keys.REMINDER_LEAD_MIN,
+            Keys.REMINDER_LEAD_MIN,
             // Multiview's tile count and recording's start-early / finish-late minutes (readers clamp them).
             Keys.MULTIVIEW_TILES, Keys.RECORDING_PRE_ROLL_MINUTES, Keys.RECORDING_POST_ROLL_MINUTES,
             // Auto frame rate's pause and films' buffer / timeout / reconnects; the readers
@@ -3552,7 +3205,7 @@ class SettingsRepository(
         val bools = listOf(
             Keys.ONLINE_LYRICS, Keys.ONLINE_COVERS, Keys.AUDIO_BACK_KEEPS_PLAYING,
             Keys.GUIDE_SHOW_EMPTY, Keys.GUIDE_PREVIEW,
-            Keys.LIVE_PREVIEW, Keys.LIVE_PREVIEW_AUDIO, Keys.GUIDE_PREVIEW_ON_OK, Keys.LIVE_PREVIEW_ON_OK, Keys.HERO_PREVIEW, Keys.VERIFY_MPV_CERTIFICATES, Keys.PREFER_SDR, Keys.AUTO_FRAME_RATE, Keys.AUTO_FRAME_RATE_LIVE, Keys.AFR_MATCH_RESOLUTION, Keys.AUTO_FRAME_RATE_PROMPTED, Keys.ANDROID_TV_HOME, Keys.HW_DECODING, Keys.SOFTWARE_DECODE_ABOVE_1080P,
+            Keys.LIVE_PREVIEW, Keys.LIVE_PREVIEW_AUDIO, Keys.LIVE_PREVIEW_ON_OK, Keys.HERO_PREVIEW, Keys.VERIFY_MPV_CERTIFICATES, Keys.PREFER_SDR, Keys.AUTO_FRAME_RATE, Keys.AUTO_FRAME_RATE_LIVE, Keys.AFR_MATCH_RESOLUTION, Keys.AUTO_FRAME_RATE_PROMPTED, Keys.ANDROID_TV_HOME, Keys.HW_DECODING, Keys.SOFTWARE_DECODE_ABOVE_1080P,
             Keys.VOD_PREFER_EXO, Keys.MEASURED_STREAM_STATS, Keys.DETAILED_DIAGNOSTICS, Keys.DIRECT_TUNE, Keys.LIVE_LEFT_RIGHT_REWINDS, Keys.EXTERNAL_PLAYER,
             Keys.EXTERNAL_PLAYER_LIVE, Keys.EXTERNAL_PLAYER_MOVIES, Keys.EXTERNAL_PLAYER_SERIES, Keys.UPDATE_CHECK_ON_START, Keys.SURROUND_SOUND, Keys.AUTO_PLAY_NEXT, Keys.PROXY_ENABLED,
             Keys.WEATHER_ENABLED, Keys.WEATHER_AUTO_LOCATION, Keys.WEATHER_FAHRENHEIT, Keys.RESUME_LAST_CHANNEL, Keys.METADATA_ENABLED, Keys.CH_NAV_ENABLED, Keys.PLAYER_SWAP_CHANNEL_KEYS, Keys.PLAYER_NUMBER_KEYS_TUNE,
@@ -3561,9 +3214,8 @@ class SettingsRepository(
             Keys.REMEMBER_CAT_LIVE, Keys.REMEMBER_CAT_MOVIES, Keys.REMEMBER_CAT_SERIES, Keys.GUIDE_FOLLOWS_LIVE_CATEGORY,
             Keys.LIVE_SHOW_ALL_RAIL, Keys.LIVE_SHOW_CATCHUP_RAIL,
             Keys.SUB_STYLE_ENABLED, Keys.SUB_SEARCH_FILTER,
-                Keys.PANEL_W_LIVE_ON, Keys.PANEL_W_MOVIES_ON, Keys.PANEL_W_SERIES_ON, Keys.GUIDE_WIDTH_ON,
             Keys.AMBIENT_GLOW_ENABLED, Keys.AMBIENT_GLOW_PULSE,
-            Keys.BG_ACCENT_LIGHT, Keys.BRAND_ACCENT_TRIANGLE, Keys.USE_NEW_UI,
+            Keys.BG_ACCENT_LIGHT, Keys.BRAND_ACCENT_TRIANGLE,
             // Touch-host settings. They travel even though a television has no row for them: a phone
             // restored from a phone must keep them, and a television simply ignores what it never reads.
             Keys.BACKGROUND_PLAYBACK, Keys.PIP_ENABLED, Keys.DATA_SAVER, Keys.DOWNLOADS_WIFI_ONLY, Keys.SWIPE_LEVELS,
@@ -3618,7 +3270,7 @@ class SettingsRepository(
      * it is a Room channel id, so there is nothing here worth carrying.
      */
     private val backupLastCategoryKeys = listOf(
-        Keys.LAST_LIVE_CATEGORY, Keys.LAST_MOVIES_CATEGORY, Keys.LAST_SERIES_CATEGORY, Keys.LAST_GUIDE_CATEGORY,
+        Keys.LAST_LIVE_CATEGORY, Keys.LAST_MOVIES_CATEGORY, Keys.LAST_SERIES_CATEGORY,
     )
 
     private fun isPortableCategoryKey(value: String): Boolean =
@@ -3694,9 +3346,6 @@ class SettingsRepository(
             backupIntKeys.forEach { k -> each(k) { SettingsImportRules.int(k.name, o.getInt(k.name))?.let { prefs[k] = it } } }
             backupBoolKeys.forEach { k -> each(k) { prefs[k] = o.getBoolean(k.name) } }
             backupFloatKeys.forEach { k -> each(k) { SettingsImportRules.float(o.getDouble(k.name))?.let { prefs[k] = it } } }
-            if (livePreviewPanelHidden(prefs)) {
-                prefs[Keys.LIVE_PREVIEW] = false
-            }
             // A restored latency / frame-rate choice is the user's own, exactly like one made in
             // Settings, so the v4.1.6 one-shot resets must neither hide it nor overwrite it later. The
             // pre-Android-12 AFR reset is deliberately left to run: it is a fact about this device.
@@ -3759,15 +3408,10 @@ class SettingsRepository(
 
         /** The writes of [applyStageDefaults] (except the picture file), apart so a unit test can check them. */
         internal fun stageDefaults(prefs: MutablePreferences) {
-            val update = prefs[Keys.ACTIVE_PROFILE] != null
-            prefs[Keys.NAV_STYLE] = NavStyle.DOCKED.name
-            prefs[Keys.NAV_SIZE] = NavSize.COMPACT.name
-            prefs[Keys.NAV_LENGTH] = NavLength.FIT.name
             prefs[Keys.GLASS_SCOPE] = tv.own.owntv.core.theme.GlassConfig.ON_BITS
             prefs[Keys.GLASS_ALPHA] = GLASS_ALPHA_DEFAULT_PCT
             prefs[Keys.BG_STYLE] = tv.own.owntv.core.theme.BackgroundStyle.STAGE.name
             prefs.remove(Keys.BG_LOOK); prefs.remove(Keys.BG_DIM); prefs.remove(Keys.BG_BLUR); prefs.remove(Keys.BG_ACCENT_LIGHT)
-            if (update && prefs[Keys.VOD_LAYOUT] == null) prefs[Keys.VOD_LAYOUT] = VodLayout.SEPARATE.name
             prefs[Keys.STAGE_DEFAULTS_APPLIED] = true
         }
 
@@ -3783,9 +3427,8 @@ class SettingsRepository(
         /** Backup payload field name for the UI locale tag (read from / written to [LocaleStore]). */
         private const val UI_LANGUAGE_KEY = "ui_language"
 
-
-        /** The row key of the Dark / Light / System choice, gone since both apps are dark only. */
-        private const val REMOVED_THEME_ROW = "theme"
+        /** Settings rows neither app has any more: Dark / Light / System, and the old TV interface's layouts. */
+        private val REMOVED_ROWS = setOf("theme", "live_layout", "vod_layout", "tab_PANEL_WIDTH", "tab_GUIDE_WIDTH")
 
         /** The six toggles Quick started life with, kept as the out-of-the-box pin list. */
         private val DEFAULT_QUICK_PINNED = listOf(

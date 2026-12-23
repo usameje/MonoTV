@@ -28,7 +28,6 @@
     <string name="content_clock_current">Uneko ordua</string>
     <string name="content_media_overview">Sinopsia</string>
     <string name="content_media_cast">Aktoreak</string>
-    <string name="content_media_press_back">Sakatu Atzera ixteko</string>
     <string name="content_add_favourite">Gehitu gogokoetara</string>
     <string name="content_remove_favourite">Kendu gogokoetatik</string>
     <string name="content_favourite_added_named">Gogokoetara gehituta: <xliff:g id="title">%1$s</xliff:g></string>
@@ -87,7 +86,6 @@
     <string name="content_season_episode_title"><xliff:g id="season">%1$d</xliff:g> D· <xliff:g id="episode">%2$d</xliff:g>.A <xliff:g id="title">%3$s</xliff:g></string>
     <string name="content_season"><xliff:g id="season">%1$d</xliff:g>. denboraldia</string>
     <string name="content_no_epg">EPG gabe</string>
-    <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>
     <string name="content_catchup">Berrikusi</string>
     <string name="content_channel_archive">Artxiboa</string>
     <string name="content_play_external_short">Erreproduzitu kanpoko erreproduzigailuan</string>
@@ -103,7 +101,6 @@
     <string name="content_match_epg">Parekatu EPGa</string>
     <string name="content_catchup_title">Berrikusi · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">Atzeratu · <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="content_catchup_prompt">Aukeratu azken programa bat hasieratik berriz erreproduzitzeko.</string>
     <string name="content_catchup_empty">Oraindik ez dago gida-daturik kanal honetarako — ziurtatu bere EPGa parekatuta dagoela (luze sakatu, edo erabili Parekatu EPGa).</string>
     <string name="content_catchup_jump">Itzuli hona…</string>
     <string name="content_catchup_jump_prompt">Aukeratu ikusten hasteko ordua. Ez da gidarik behar.</string>
@@ -132,9 +129,7 @@
     <string name="content_subtitle_load_failed">Ezin izan da azpititulu-fitxategia kargatu.</string>
     <string name="content_all_playlists">Erreprodukzio-zerrenda guztiak</string>
     <string name="content_search_categories">Bilatu kategoriak…</string>
-    <string name="content_action_resume">Jarraitu</string>
     <string name="content_action_play">Erreproduzitu</string>
-    <string name="content_action_last_channel">Azken kanala</string>
     <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · <xliff:g id="minutes">%2$d</xliff:g> min falta dira</string>
@@ -154,7 +149,6 @@
     <string name="content_downloads_play">Erreproduzitu</string>
     <string name="content_downloads_external">Kanpokoa</string>
     <string name="content_downloads_pause">Pausatu</string>
-    <string name="content_epg_create_profile">Sortu profil bat gida ikusteko.</string>
     <string name="content_epg_filter_hides_all">Kanal guztiak ezkutatuta daude uneko iragazkiaren ondorioz. Aldatu ordenatzea gida ikusteko.</string>
     <string name="content_epg_add_playlist">Gehitu erreprodukzio-zerrenda bat gida ikusteko.</string>
     <string name="content_epg_no_channels_query">Ez da gida-kanalik aurkitu “<xliff:g id="query">%1$s</xliff:g>” bilaketarako.</string>
@@ -178,7 +172,6 @@
         <item quantity="one"><xliff:g id="applied">%1$d</xliff:g> kanal automatikoki parekatu da.</item>
         <item quantity="other"><xliff:g id="applied">%1$d</xliff:g> kanal automatikoki parekatu dira.</item>
     </plurals>
-    <string name="content_epg_title">Telebista-gida</string>
     <string name="content_epg_matching">Parekatzen…</string>
     <string name="content_epg_empty">Ez da EPGrik gehitu.</string>
     <string name="content_epg_no_guide">Gidarik ez.</string>
@@ -209,10 +202,6 @@
     <string name="content_epg_bits_separator">" · "</string>
     <string name="content_epg_watch_start">Ikusi hasieratik</string>
     <string name="content_epg_watch_channel">Ikusi kanala</string>
-    <string name="content_epg_favourite">Gogokoa</string>
-    <string name="content_epg_unfavourite">Kendu gogokoetatik</string>
-    <string name="content_epg_player_choice_description">Ezarri aukera iraunkor bat Ezarpenak › Berrikusi atalean.</string>
-    <string name="content_epg_own_player">MonoTV erreproduzigailua</string>
     <string name="content_epg_external_player">Kanpoko erreproduzigailua</string>
     <string name="content_epg_time_offset">EPGaren ordu-desplazamendua</string>
     <string name="content_epg_shift_minutes"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="minutes">%2$s</xliff:g>m</string>
@@ -305,8 +294,6 @@
     <string name="content_epg_tomorrow">Bihar</string>
     <string name="content_epg_yesterday">Atzo</string>
     <string name="content_epg_now_short">Orain</string>
-    <string name="content_epg_sort_catchup_first">Berrikustea dutenak lehenik</string>
-    <string name="content_epg_sort_favorites_first">Gogokoak lehenik</string>
     <string name="content_epg_order_title">Ordenatu kanalak honen arabera</string>
     <string name="content_epg_order_hint">Hurrengoan modu honetan irekitzen da</string>
     <string name="content_epg_category_hint">Zuzeneko telebistaren zerrenda bera</string>
@@ -314,7 +301,6 @@
     <string name="content_menu_group_record">Grabatu</string>
     <string name="content_epg_after_time"><xliff:g id="time">%1$s</xliff:g> ondoren</string>
     <string name="content_reminder_set">Gogorarazpena ezarrita</string>
-    <string name="content_live_list_view">Zerrenda-ikuspegia</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> kanal parekatu da</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> kanal parekatu dira</item>
@@ -324,13 +310,10 @@
         <item quantity="other">Berrikusi <xliff:g id="count">%1$d</xliff:g> parekatze</item>
     </plurals>
     <string name="content_key_browse">Arakatu</string>
-    <string name="content_key_channels">Kanalak</string>
     <string name="content_key_programmes">Programak</string>
     <string name="content_key_menu">Menua</string>
     <string name="content_key_enter">Sartu</string>
     <string name="content_key_select">Hautatu</string>
-    <string name="content_key_unselect">Desautatu</string>
-    <string name="content_key_page">Orria</string>
     <string name="content_history_overlay_hint">Azkenekoz ikusi dituzun kanalak, berrienak lehenik</string>
     <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> ikusita</string>
     <string name="content_menu_group_show">Erakutsi</string>

@@ -360,10 +360,6 @@ dependencies {
     // Native YouTube stream extraction for the For You inline Hero trailer (tv-only).
     implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.27.1")
 
-    // In-app YouTube trailer playback — WebView-backed IFrame player; the only ToS-clean
-    // way to play YouTube trailers inside the app. Falls back to an "Open in YouTube" intent.
-    implementation(libs.youtube.player)
-
     // Image loading
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)

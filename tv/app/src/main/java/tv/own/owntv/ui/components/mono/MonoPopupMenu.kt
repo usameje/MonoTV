@@ -1,6 +1,5 @@
 package tv.own.owntv.ui.components.mono
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -32,26 +31,16 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
-import tv.own.owntv.R
-import tv.own.owntv.core.model.ContentMenu
 import tv.own.owntv.ui.components.LocalTvImeMetrics
-import tv.own.owntv.ui.components.MenuAction
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
-import tv.own.owntv.ui.components.arranged
-import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.components.MonoLabelledName
 import tv.own.owntv.ui.shared.text.MonoText
@@ -440,112 +429,5 @@ private fun MonoCheckIndicator(checked: Boolean, onFocusSurface: Boolean) {
                 modifier = Modifier.size(14.dp),
             )
         }
-    }
-}
-
-/** Side-anchored near-opaque Mono options menu for movie, series, and episode actions. */
-@Composable
-fun MonoVodOptionsMenu(
-    title: String,
-    subtitle: String?,
-    posterUrl: String?,
-    menu: ContentMenu,
-    actions: List<MenuAction>,
-    disabled: Set<String>,
-    onDismiss: () -> Unit,
-    values: Map<String, String> = emptyMap(),
-    artWidth: Dp = 44.dp,
-    artHeight: Dp = 66.dp,
-    firstFocusKey: String? = null,
-) {
-    val focus = remember { FocusRequester() }
-    val locale = LocalConfiguration.current.locales[0]
-    val labels = listOf(
-        R.string.content_menu_group_watch,
-        R.string.content_menu_group_library,
-        R.string.content_menu_group_organise,
-        R.string.content_menu_group_details,
-    ).map { stringResource(it).uppercase(locale) }
-    val arrangedMenu = arranged(menu, actions)
-    val ordered = arrangedMenu.actions
-    val focusKey = ordered.firstOrNull { it.key == firstFocusKey && it.key !in disabled }?.key
-        ?: ordered.firstOrNull { it.key !in disabled }?.key
-    LaunchedEffect(Unit) {
-        withFrameNanos { }
-        runCatching { focus.requestFocus() }
-    }
-    BackHandler { onDismiss() }
-    OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true, stageScaled = false) {
-        val colors = MonoThemeTokens.colors
-        val spacing = MonoThemeTokens.spacing
-        Box(
-            Modifier.fillMaxSize().background(colors.scrim).longPressMenuGuard(),
-            contentAlignment = Alignment.CenterEnd,
-        ) {
-            MonoMenuPanel(
-                Modifier
-                    .padding(end = spacing.tvSafeHorizontal, top = spacing.tvSafeVertical, bottom = spacing.tvSafeVertical)
-                    .width(360.dp)
-                    .verticalScroll(rememberScrollState())
-                    .trapAllFocusExit()
-                    .focusGroup(),
-            ) {
-                MonoVodMenuHeader(title, subtitle, posterUrl, artWidth, artHeight)
-                MonoVodMenuItems(ordered, arrangedMenu.headings, labels, values, disabled, focusKey, focus)
-            }
-        }
-    }
-}
-
-@Composable
-private fun MonoVodMenuHeader(
-    title: String,
-    subtitle: String?,
-    posterUrl: String?,
-    artWidth: Dp,
-    artHeight: Dp,
-) {
-    MonoMenuHeader(
-        title = title,
-        subtitle = subtitle,
-        leading = {
-            Box(
-                Modifier
-                    .size(artWidth, artHeight)
-                    .clip(MonoThemeTokens.shapes.medium)
-                    .background(MonoThemeTokens.colors.surfaceVariant),
-            ) {
-                if (!posterUrl.isNullOrBlank()) {
-                    AsyncImage(model = posterUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                }
-            }
-        },
-    )
-}
-
-@Composable
-private fun MonoVodMenuItems(
-    ordered: List<MenuAction>,
-    showHeadings: Boolean,
-    labels: List<String>,
-    values: Map<String, String>,
-    disabled: Set<String>,
-    focusKey: String?,
-    focus: FocusRequester,
-) {
-    var previousGroup: Int? = null
-    ordered.forEach { action ->
-        if (showHeadings && action.group != previousGroup) {
-            MonoMenuGroupLabel(labels[action.group])
-        }
-        previousGroup = action.group
-        MonoMenuItem(
-            text = action.label,
-            icon = action.icon,
-            value = values[action.key],
-            enabled = action.key !in disabled,
-            onClick = action.onClick,
-            modifier = if (action.key == focusKey) Modifier.focusRequester(focus) else Modifier,
-        )
     }
 }

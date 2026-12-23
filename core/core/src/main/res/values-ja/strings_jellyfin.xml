@@ -22,9 +22,7 @@
     <string name="download_to_device_summary">ダウンロードフォルダー</string>
     <string name="download_servers">ダウンロードサーバー</string>
     <string name="download_server_add">サーバーを追加</string>
-    <string name="download_server_address">WebDAV アドレス</string>
     <string name="download_server_name">名前（任意）</string>
-    <string name="download_server_help">ダウンロードは、アカウントで書き込める WebDAV フォルダ（rclone、Nextcloud、NAS など）に保存されます。ここでは Jellyfin のアドレスは使えません。Jellyfin は再生専用です。</string>
     <string name="download_server_plain_http">このアドレスは http:// で始まるため、パスワードは暗号化されずに送信されます。サーバーが対応していれば https:// を使ってください。</string>
     <string name="download_server_bad_address">https://server/dav のような完全なアドレスを入力してください。</string>
     <string name="download_server_auth_failed">サーバーがこのユーザー名またはパスワードを受け付けませんでした。</string>
@@ -42,7 +40,6 @@
     <string name="setup_webdav">WebDAV</string>
     <string name="settings_sources_online">オンラインプレイリスト</string>
     <string name="settings_sources_home">ホームサーバー</string>
-    <string name="settings_sources_add_webdav">WebDAV サーバーを追加</string>
     <string name="settings_sources_webdav_use">ダウンロードとファイル</string>
     <string name="server_read_only">読み取り専用</string>
     <string name="server_protection_failed">SMB 保護を利用できません</string>

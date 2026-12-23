@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="player_trailer_exit">退出</string>
-    <string name="player_trailer_progress"><xliff:g id="current">%1$s</xliff:g> / <xliff:g id="duration">%2$s</xliff:g></string>
     <string name="player_zoom_fit_screen">适应屏幕</string>
     <string name="player_zoom_fill_crop">填充并裁剪</string>
     <string name="player_zoom_stretch">拉伸</string>
@@ -318,10 +316,7 @@
     <string name="multiview_tile_sound_only">仅声音</string>
     <string name="multiview_tile_show_picture">显示画面</string>
     <string name="multiview_sound_only_note">仅声音 — 仍会占用供应商的一路流</string>
-    <string name="player_trailer_skip">跳过 10 秒</string>
     <string name="player_trailer_blocked_title">此预告片无法在 MonoTV 中播放</string>
-    <string name="player_trailer_blocked_body">所有者只允许在 YouTube 上播放。</string>
-    <string name="player_trailer_open_youtube">在 YouTube 中打开</string>
     <string name="player_lock_screen">锁定屏幕</string>
     <string name="player_hold_to_unlock">长按解锁</string>
     <string name="player_skip_intro">跳过片头</string>

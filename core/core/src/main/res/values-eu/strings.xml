@@ -166,17 +166,7 @@
     <string name="common_hide">Ezkutatu</string>
     <string name="common_show">Erakutsi</string>
     <string name="common_qr_code_companion_url">Laguntzaile-aplikazioaren URLaren QR kodea</string>
-    <string name="shell_rail_profile_line"><xliff:g id="playlist">%1$s</xliff:g> · aldatu</string>
-    <string name="shell_rail_detail_last">Azkena: <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="shell_rail_detail_resume">Jarraitu: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="shell_rail_detail_next">Hurrengoa: <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="shell_rail_detail_episode"><xliff:g id="series">%1$s</xliff:g> <xliff:g id="episode">%2$s</xliff:g></string>
-    <string name="shell_rail_detail_more">Ezarpenak, gogokoak, babeskopia</string>
-    <plurals name="shell_rail_detail_downloads">
-        <item quantity="one">Deskargatzen <xliff:g id="count">%1$d</xliff:g> · <xliff:g id="progress">%2$s</xliff:g></item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> deskargatzen · <xliff:g id="progress">%2$s</xliff:g></item>
-    </plurals>
-    <string name="shell_now_playing_audio">Audioa</string>
     <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">Baztertu</string>
     <string name="database_migration_title">Datu-basearen migrazioa egiten</string>

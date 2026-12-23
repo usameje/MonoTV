@@ -195,7 +195,6 @@
     <string name="settings_browsing_lists">Procházení a seznamy</string>
     <string name="settings_browsing_description">Pamatovat si poslední kategorii a poslední položku v živém vysílání, filmech a seriálech</string>
     <string name="settings_home_root">Domovská obrazovka</string>
-    <string name="settings_home_root_description">Vybírejte, řaďte a filtrujte řádky na domovské obrazovce</string>
     <string name="settings_metadata_root_description">Plakáty, popisy děje, obsazení a hodnocení filmů a seriálů</string>
     <string name="settings_download_folder">Složka pro stahování</string>
     <string name="settings_backup_restore">Záloha a obnovení</string>
@@ -331,7 +330,7 @@
     <string name="settings_group_summary_profile">Profily a kdo se smí dívat</string>
     <string name="settings_group_summary_sources">Playlisty, data programu a jejich hodiny</string>
     <string name="settings_group_summary_appearance">Motiv, zvýraznění, sklo, pohyb a velikost písma</string>
-    <string name="settings_group_summary_layout">Postranní panel, panely, seznamy a domovská obrazovka</string>
+    <string name="settings_group_summary_layout">Nabídka, seznamy a domovská obrazovka</string>
     <string name="settings_group_summary_content_metadata">Pojmenování, obrázky a titulkové služby</string>
     <string name="settings_vp_section_sound">Zvuk</string>
     <string name="settings_vp_cat_player">Přehrávač</string>
@@ -466,7 +465,6 @@
     <string name="settings_live_rewind_step">Krok převíjení živého vysílání</string>
     <string name="settings_live_rewind_step_description">Jak daleko se přetáčí zpět a vpřed na živém kanálu: v archivu zpětného sledování, nebo v kopii uložené funkcí Pozastavit a přetáčet živé vysílání.</string>
     <string name="settings_resume_playback">Pokračovat v přehrávání</string>
-    <string name="settings_resume_playback_description">Co udělat, když má film nebo epizoda uloženou pozici.</string>
     <string name="settings_subtitle_appearance">Vzhled titulků</string>
     <string name="settings_subtitle_appearance_description">Velikost, barva textu, umístění na obrazovce a průhlednost pozadí. Když je tato možnost vypnutá, titulky si zachovají výchozí vzhled — včetně stylů, které vysílatelé vkládají do titulků živého vysílání.</string>
     <string name="settings_subtitle_size">Velikost titulků</string>
@@ -605,7 +603,6 @@
     <string name="settings_browsing_last_category_description">Sekci znovu otevřít v kategorii, kterou jste opustili, nikoli v kategorii Vše.</string>
     <string name="settings_guide_follows_live">TV program sleduje Živé vysílání</string>
     <string name="settings_guide_follows_live_description">Otevřít TV program v kategorii Živého vysílání.</string>
-    <string name="settings_help_guide_follows_live">Zapnuto: TV program se otevře v kategorii, kterou si pamatuje Živé vysílání, a kategorie vybraná v TV programu se stane i jeho kategorií. Vypnuto: TV program si drží vlastní kategorii.</string>
     <string name="settings_browsing_last_item">Pamatovat si poslední položku</string>
     <string name="settings_browsing_last_item_description">Každá kategorie si zachová vlastní pozici posunu namísto návratu na začátek. Živé vysílání také obnoví poslední zaměřený kanál.</string>
     <string name="settings_browsing_live_categories">Kategorie živého vysílání</string>
@@ -1082,21 +1079,7 @@
     <string name="settings_surround_stereo_description">Pouze stereo – vždy dekódujte v aplikaci a posílejte čistý zvuk 2.0. Použijte to u reproduktorů televize nebo stereo soundbaru, případně pokud zvuk zaostává za obrazem.</string>
     <string name="settings_surround_stereo_description_mobile">Pouze stereo – vždy dekódujte v aplikaci a posílejte čistý zvuk 2.0. Použijte to u vestavěného reproduktoru, sluchátek nebo stereo soundbaru, případně pokud zvuk zaostává za obrazem.</string>
     <string name="settings_surround_forced_description">Prostorový zvuk – posílejte Dolby/DTS do skutečného přijímače 5.1/7.1. Pokud ztichne nebo se zadrhává, MonoTV se i tak vrátí ke stereu a dá vám vědět.</string>
-    <string name="settings_panel_width">Úprava šířky panelů</string>
-    <string name="settings_panel_width_description">Změňte velikost panelů kategorií, seznamu a náhledu v Živé TV, filmech a seriálech.</string>
-    <string name="settings_vod_layout">Rozvržení Filmů a Seriálů</string>
-    <string name="settings_vod_layout_description">Oddělené panely, nebo jeden filmový pohled s obrázkem na pozadí</string>
-    <string name="settings_vod_layout_screen_description">Zvolte, jak se zobrazují Filmy a Seriály. Živé vysílání ani seznam epizod se nemění.</string>
-    <string name="settings_vod_layout_separate">Oddělené panely</string>
-    <string name="settings_vod_layout_separate_description">Kategorie, seznam titulů a náhled vedle sebe. Včetně zobrazení v seznamu i v mřížce.</string>
-    <string name="settings_vod_layout_cinematic">Filmové</string>
-    <string name="settings_vod_layout_cinematic_description">Obrázek vybraného titulu vyplní obrazovku a jeho podrobnosti jsou nad mřížkou plakátů. Pouze mřížka.</string>
-    <string name="settings_search_keywords_vod_layout">rozvržení filmové pozadí obrázek panely filmy seriály plakát zobrazení mřížka</string>
-    <string name="settings_panel_width_details_height">Výška podrobností</string>
-    <string name="settings_panel_width_details_hint">Snižte výšku podrobností a získáte další řadu plakátů; zvyšte ji pro delší popis a více herců.</string>
-    <string name="settings_panel_width_content_area">Oblast obsahu</string>
     <string name="settings_search_keywords_epg_offset">epg průvodce časový posun posun časové pásmo východ západ hodiny</string>
-    <string name="settings_search_keywords_panel_width">panel šířka velikost změna velikosti kategorie seznam náhled plakát sloupcové rozložení živá filmy seriály</string>
     <string name="settings_search_keywords_live_preroll">přednačítání přednačíst načítání načítat před přehráváním opětovné načítání zadrhávání zamrznutí podle playlistu</string>
     <string name="settings_detailed_playback_logging">Podrobné protokolování přehrávání</string>
     <string name="settings_search_keywords_detailed_logging">diagnostika podrobný trasování logcat ladění hlášení chyba živé vysílání engine</string>
@@ -1110,18 +1093,7 @@
     <string name="settings_video_seconds"><xliff:g id="seconds">%1$d</xliff:g> s videa</string>
     <string name="settings_epg_offset_root_description">Posune celého průvodce, když časy zdroje neodpovídají tomu, co se skutečně vysílá. Jednotlivý kanál lze posunout samostatně z nabídky po dlouhém stisknutí (Živá TV nebo Průvodce) – to je určeno pro východní/západní verze sdílející jednoho průvodce.</string>
     <string name="settings_epg_offset_dialog_description">Posune každý pořad v průvodci. Použijte, když má celý zdroj špatně nastavený čas; pro jednotlivý kanál (východní/západní verze sdílející jednoho průvodce) podržte kanál v Živé TV nebo v Průvodci a nastavte mu tam vlastní posun.</string>
-    <string name="settings_panel_width_summary">Kategorie <xliff:g id="category">%1$d</xliff:g>%% · Seznam <xliff:g id="list">%2$d</xliff:g>%% · <xliff:g id="preview_label">%3$s</xliff:g> <xliff:g id="preview">%4$d</xliff:g>%%</string>
-    <string name="settings_panel_width_help">• Tři panely sdílejí jeden řádek, takže jejich procenta musí dohromady činit 100 %%.\n• Rozšíříte-li jeden panel, musíte před uložením stejnou část odebrat jinému panelu.\n• Reset vrátí sekci na standardní šířky, se kterými tato obrazovka začínala.\n• Vypnutí sekce obnoví její standardní rozložení, aniž byste přišli o své hodnoty.\n• Plakáty filmů a seriálů se automaticky přeskupí, takže užší seznam prostě zobrazí méně položek na řádek.</string>
     <string name="settings_panel_width_preview">Náhled</string>
-    <string name="settings_panel_width_poster">Plakát</string>
-    <string name="settings_panel_width_dialog_title">Šířky panelů – <xliff:g id="section">%1$s</xliff:g></string>
-    <string name="settings_panel_width_customize">Přizpůsobit panel</string>
-    <string name="settings_panel_width_category">Panel kategorií</string>
-    <string name="settings_panel_width_list">Panel seznamu</string>
-    <string name="settings_panel_width_preview_panel">Panel <xliff:g id="label">%1$s</xliff:g></string>
-    <string name="settings_panel_width_total">Celková velikost</string>
-    <string name="settings_panel_width_invalid_total">Celková velikost je <xliff:g id="total">%1$d</xliff:g>%%. Musí být 100 %% – upravte ji prosím.</string>
-    <string name="settings_language_help_translate">Pomozte přeložit MonoTV do vašeho jazyka</string>
     <string name="settings_auto_frame_rate_warning_suffix">Na tomto televizoru se nedoporučuje: na Androidu nižším než 12 nelze frekvenci měnit plynule.</string>
     <string name="settings_auto_frame_rate_warning_title">Na tomto televizoru se nedoporučuje</string>
     <string name="settings_auto_frame_rate_warning_title_mobile">Na tomto zařízení se nedoporučuje</string>
@@ -1129,10 +1101,6 @@
     <string name="settings_auto_frame_rate_warning_description_mobile">Toto zařízení běží na Androidu <xliff:g id="android_version">%1$s</xliff:g>. Na Androidu nižším než 12 zařízení nedokáže MonoTV sdělit, které obnovovací frekvence umí plynule přepínat, takže změna frekvence může na vteřinu nebo dvě zhasnout obrazovku – někdy i vícekrát během jednoho pořadu.\n\nDoporučujeme zde nechat automatickou snímkovou frekvenci vypnutou. Pokud vaše obrazovka přepíná bez problémů, zapněte ji a uvidíte: můžete to kdykoli změnit zpět.</string>
     <string name="settings_auto_frame_rate_keep_off">Ponechat vypnuté</string>
     <string name="settings_auto_frame_rate_turn_on_anyway">Přesto zapnout</string>
-    <string name="settings_panel_width_disable_preview_title">Vypnout video živého náhledu?</string>
-    <string name="settings_panel_width_disable_preview_description">Video živého náhledu je momentálně zapnuté. Skrytím panelu náhledu se video vypne a nebude možné je znovu zapnout, dokud panelu náhledu nenastavíte šířku v části Úprava šířky panelu.</string>
-    <string name="settings_live_preview_panel_hidden_title">Video živého náhledu není k dispozici</string>
-    <string name="settings_live_preview_panel_hidden_description">Panel náhledu živého vysílání je skrytý. Než zapnete video náhledu, nastavte mu v části Úprava šířky panelu šířku větší než 0 %%.</string>
     <string name="settings_font_customization">Přizpůsobení písma</string>
     <string name="settings_font_customization_description">Velikost textu a písma hlavního rozhraní a vyskakovacích oken</string>
     <string name="settings_font_size">Velikost písma</string>
@@ -1175,12 +1143,6 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> shod</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> shod</item>
     </plurals>
-    <string name="settings_guide_width">Šířky sloupců programu</string>
-    <string name="settings_guide_width_description">Změňte šířku seznamu kanálů a časové osy EPG v TV programu.</string>
-    <string name="settings_search_keywords_guide_width">program epg kanál seznam časová osa sloupec panel šířka velikost rozvržení</string>
-    <string name="settings_guide_width_summary">Seznam kanálů %1$d%% · Časová osa EPG %2$d%%</string>
-    <string name="settings_guide_width_help">• Seznam kanálů a časová osa EPG sdílejí jeden řádek, takže součet musí být 100%%.\n• Rozšířením seznamu kanálů uvidíte menší část časové osy; délky pořadů ani časové měřítko se nezmění.\n• Oba sloupce zůstávají široké alespoň 10%%.\n• Obnovení nastaví seznam kanálů na 10%% a časovou osu EPG na 90%%.\n• Vypnutí přizpůsobení obnoví standardní rozvržení bez ztráty vašich hodnot.</string>
-    <string name="settings_guide_width_channels">Seznam kanálů</string>
     <string name="settings_selection_highlight">Zvýraznění výběru</string>
     <string name="settings_selection_highlight_description">Barva a tloušťka rámečku kolem vybrané položky</string>
     <string name="settings_background_playback">Přehrávání na pozadí</string>
@@ -1391,21 +1353,6 @@
     <string name="app_icon_restart_title">Restartovat MonoTV?</string>
     <string name="app_icon_restart_now">Restartovat nyní</string>
     <string name="settings_navigation">Navigace</string>
-    <string name="settings_navigation_description">Jak se chová nabídka vlevo</string>
-    <string name="settings_nav_floating">Plovoucí</string>
-    <string name="settings_nav_floating_desc">Nad obsahem; při procházení se skryje, ◀ u okraje ji přivolá</string>
-    <string name="settings_nav_docked">Ukotvená</string>
-    <string name="settings_nav_docked_desc">Vždy na obrazovce; obsah jí uvolní místo</string>
-    <string name="settings_nav_hide_after">Skrýt po</string>
-    <string name="settings_nav_hide_after_desc">Jen plovoucí: jak dlouho lišta čeká, když ji fokus opustí</string>
-    <string name="settings_nav_widen">Rozšířit při výběru</string>
-    <string name="settings_nav_widen_desc">Ukotvená a kompaktní: při výběru lišty ukáže názvy přes obsah</string>
-    <string name="settings_nav_menu_labels">Popisky nabídky</string>
-    <string name="settings_nav_menu_labels_desc">Názvy sekcí vedle ikon: nikdy, když má lišta výběr, nebo vždy</string>
-    <string name="settings_nav_menu_labels_focused">Při výběru</string>
-    <string name="settings_nav_menu_labels_always">Vždy</string>
-    <string name="settings_nav_menu_labels_summary">Popisky: <xliff:g id="choice">%1$s</xliff:g></string>
-    <string name="settings_search_keywords_menu_labels">popisky, názvy, text, jen ikony, lišta, postranní panel, nabídka, rozšířit, široká</string>
     <string name="settings_nav_menu_items">Položky nabídky</string>
     <string name="settings_nav_menu_items_desc">Dynamické: podle obsahu playlistu · Pevné: vyberete si sami</string>
     <string name="settings_nav_bar">Lišta</string>
@@ -1415,35 +1362,14 @@
     <string name="settings_nav_hide_scrolling_desc">Lišta zmizí při posouvání dolů a vrátí se při posouvání nahoru</string>
     <string name="settings_sheet_counts">Zobrazit počty</string>
     <string name="settings_sheet_counts_desc">Počty kanálů a titulů v panelech</string>
-    <string name="settings_search_keywords_navigation">lišta, postranní panel, nabídka, navigace, skrýt, plovoucí, ukotvená, velikost, kompaktní, široká, délka, celá výška</string>
     <string name="settings_breadcrumb_eyebrow"><xliff:g id="section">%1$s</xliff:g> · <xliff:g id="group">%2$s</xliff:g></string>
-    <string name="settings_nav_size_desc">Kompaktní: ikony · Normální: názvy · Široká: názvy a počty · Extra široká: s podrobnostmi</string>
-    <string name="settings_nav_size_compact">Kompaktní</string>
-    <string name="settings_nav_size_normal">Normální</string>
-    <string name="settings_nav_size_wide">Široká</string>
-    <string name="settings_nav_size_extra_wide">Extra široká</string>
-    <string name="settings_nav_length">Délka</string>
-    <string name="settings_nav_length_desc">Podle položek, nebo celá výška obrazovky</string>
-    <string name="settings_nav_length_fit">Podle položek</string>
-    <string name="settings_nav_length_full">Celá výška</string>
-    <string name="settings_nav_hide_after_half">0,5 sekundy</string>
     <plurals name="settings_nav_hide_after_seconds">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> sekunda</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> sekundy</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> sekund</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> sekund</item>
     </plurals>
-    <string name="settings_live_layout">Rozvržení Živého vysílání</string>
-    <string name="settings_live_layout_description">Kategorie jako vysouvací panel, nebo stále na obrazovce</string>
-    <string name="settings_live_layout_stage">Pódium</string>
-    <string name="settings_live_layout_stage_description">Kategorie otevřete šipkou vlevo. Seznam kanálů a náhled mají celou šířku.</string>
-    <string name="settings_live_layout_separate_description">Kategorie, seznam kanálů a náhled vedle sebe.</string>
-    <string name="settings_search_keywords_live_layout">rozvržení živé vysílání kanály kategorie panel panely pódium</string>
-    <string name="settings_panel_width_live_sheet">Panel kategorií</string>
-    <string name="settings_panel_width_live_sheet_hint">Jak široce se kategorie otevřou přes seznam po stisku vlevo. Nepočítá se do 100 %%.</string>
-    <string name="settings_panel_width_summary_stage">Panel kategorií <xliff:g id="sheet">%1$d</xliff:g> %% · Seznam <xliff:g id="list">%2$d</xliff:g> %% · Náhled <xliff:g id="preview">%3$d</xliff:g> %%</string>
     <string name="settings_live_opens_in">Živé vysílání se otevře v</string>
-    <string name="settings_live_opens_in_description">Otevřít Živé vysílání se seznamem kanálů, nebo s mřížkou průvodce. Přepíná to i tlačítko Zobrazení průvodce.</string>
     <string name="settings_reminders">Připomenutí pořadů</string>
     <string name="settings_reminders_description">Co se stane, když má začít pořad, ke kterému máte připomenutí.</string>
     <string name="settings_reminder_ask">Zeptat se na přepnutí</string>
@@ -1453,9 +1379,6 @@
     <string name="settings_reminder_lead_description">Jak dlouho před začátkem pořadu přijde připomenutí.</string>
     <string name="settings_reminder_at_start">Při začátku</string>
     <string name="settings_search_keywords_reminders">připomenutí upozornění pořad začátek přepnout</string>
-    <string name="settings_search_keywords_live_opens_in">živé vysílání otevřít začátek seznam průvodce mřížka zobrazení</string>
-    <string name="settings_panel_width_summary_cinematic">Panel kategorií <xliff:g id="sheet">%1$d</xliff:g>%% · Výška podrobností <xliff:g id="height">%2$d</xliff:g>%%</string>
-    <string name="settings_panel_width_cinematic_sheet_hint">Jak široce se kategorie otevřou přes tituly tlačítkem vlevo.</string>
     <string name="settings_key_change">Změnit</string>
     <string name="settings_key_switch">Přepnout</string>
     <string name="settings_key_open">Otevřít</string>
@@ -1479,9 +1402,6 @@
     <string name="settings_line_animations">Vypnuto působí svižněji na slabších TV boxech</string>
     <string name="settings_line_weather">Počasí vpravo nahoře: místo a °C / °F</string>
     <string name="settings_line_live_opens_in">Seznam kanálů, nebo mřížka průvodce</string>
-    <string name="settings_line_vod_layout">Samostatné panely, nebo jeden filmový pohled</string>
-    <string name="settings_line_panel_width">Šířka kategorií, seznamu a náhledu</string>
-    <string name="settings_line_guide_width">Seznam kanálů a časová osa</string>
     <string name="settings_line_browsing">Pamatovat poslední kategorii a položku</string>
     <string name="settings_line_home">Vyberte, seřaďte a filtrujte řádky</string>
     <string name="settings_line_content_menus">Přeskupit nebo skrýt akce v každé nabídce</string>
@@ -1558,17 +1478,14 @@
     <string name="settings_help_playlists">Přidejte playlist z odkazu, přihlášení Xtream, portálu Stalker, serveru Jellyfin nebo souboru, znovu ho synchronizujte nebo ho odeberte.</string>
     <string name="settings_help_epg_sources">Přidejte zdroj průvodce XMLTV podle odkazu, obnovte ho nebo ho odeberte. Zdroje plní TV průvodce a řádky pořadů v živé TV.</string>
     <string name="settings_help_guide_days">Kolik dní pořadů dopředu průvodce uchovává. Méně dní znamená rychlejší obnovu průvodce a menší databázi.</string>
-    <string name="settings_help_catchup_timezone">Zpětné sledování přehrává pořady z archivu poskytovatele. Automaticky použije časové pásmo, které poskytovatel hlásí, a když žádné nehlásí, hodiny televize; pokud záznam přesto začíná ve špatný čas, zvolte pevný posun UTC. Zde také vyberete přehrávač pro zpětné sledování.</string>
+    <string name="settings_help_catchup_timezone">Zpětné sledování přehrává pořady z archivu poskytovatele. Automaticky použije časové pásmo, které poskytovatel hlásí, a když žádné nehlásí, hodiny televize; pokud záznam přesto začíná ve špatný čas, zvolte pevný posun UTC.</string>
     <string name="settings_help_accent">Obarví tlačítka, záři výběru, ukazatele průběhu a zvýraznění všude. Vyberte předvolbu, nebo stiskněte OK pro paletu a libovolný hex kód.</string>
     <string name="settings_help_focus">Rámeček kolem prvku, který je vybraný. Zvolte jeho barvu a tloušťku, aby byl z gauče dobře vidět.</string>
     <string name="settings_help_fonts">Písmo používané v celém MonoTV a velikost textu. Vyskakovací okna používají stejné písmo.</string>
     <string name="settings_help_popup_size">Zvětší nebo zmenší vyskakovací okna, nabídky a dialogy jako celek. Použijte, když jsou okna stísněná nebo zakrývají příliš mnoho obrazovky.</string>
     <string name="settings_help_zoom">Změní velikost všeho na obrazovce. Větší se lépe čte z dálky, menší pojme víc obsahu. Pod <xliff:g id="zoom">%1$d</xliff:g> %% může TV boxům s malou pamětí dojít paměť.</string>
     <string name="settings_help_animations">Když je zapnuto, panely, nabídky a výběr se pohybují plynule. Vypnuto znamená, že se vše změní okamžitě.</string>
-    <string name="settings_help_navigation">Plovoucí: nabídka leží jako malá kapsle nad obsahem a vysune se, když se posunete doleva. Ukotvená: vždy zabírá vlastní místo. Velikost určuje, co ukazuje — od samotných ikon po počty a podrobnosti.</string>
-    <string name="settings_help_live_layout">Stage ukazuje kategorie jako panel, který se vysune tlačítkem ◀, takže seznam kanálů a náhled mají místo. Samostatné nechá kategorie na obrazovce vedle seznamu.</string>
-    <string name="settings_help_vod_layout">Filmový zobrazí obrázek vybraného titulu za mřížkou plakátů. Samostatné ukáže kategorie, tituly a podrobnosti vedle sebe.</string>
-    <string name="settings_help_home">Vyberte, které řádky Domů zobrazí a v jakém pořadí, a jak bude vypadat řádek Právě populární.</string>
+    <string name="settings_help_home">Vyberte, které řádky Domů zobrazí.</string>
     <string name="settings_help_customize">Skryjte kategorie a položky, které nikdy nesledujete, pojmenujte kategorie po svém a seřaďte je podle sebe. Skryté věci se vrátí tady, nikdy se neztratí.</string>
     <string name="settings_help_brand_accent">Logo MonoTV v nabídce, v sekci O aplikaci a v nastavení ukazuje trojúhelník přehrávání ve vaší barvě zvýraznění. Ikona na domovské obrazovce si ponechá své barvy.</string>
     <string name="settings_help_startup">Co MonoTV zobrazí po spuštění: Domů, naposledy sledovaný kanál, oblíbené, nebo kanál, který vyberete.</string>
@@ -1586,7 +1503,6 @@
     <string name="settings_help_sub_lang">Titulky v tomto jazyce se zapnou samy, když je stream má. Jinak zůstanou vypnuté, dokud v přehrávači nevyberete stopu.</string>
     <string name="settings_help_live_preview">Vybraný kanál hraje v náhledu vedle seznamu živé TV, takže uvidíte, co běží, dřív než ho otevřete. Vyžaduje rozvržení s místem pro náhled.</string>
     <string name="settings_help_preview_audio">Přehraje zvuk náhledu i jeho obraz. Vypnuto nechá procházení v tichosti.</string>
-    <string name="settings_help_preview_on_ok">Vyberte, kde OK na kanálu nejdřív přehraje kanál v náhledu a další OK na stejném kanálu ho otevře na celou obrazovku. V živé TV pak náhled při procházení zůstane na tom kanálu. Kde je to vypnuté, OK otevře kanál hned na celou obrazovku a náhled sleduje výběr.</string>
     <string name="settings_help_timeshift_window">Jak daleko zpět může Pozastavit a přetočit živou TV jít u kanálu bez archivu. Delší uchová víc z kanálu v úložišti zařízení.</string>
     <string name="settings_help_resume">Zeptat se nabídne Pokračovat nebo Začít znovu, když má film nebo díl uloženou pozici. Vždy pokračovat naváže tam, kde jste skončili; Nikdy nepokračovat začne od začátku.</string>
     <string name="settings_help_mini">Malý přehrávač, který při procházení nechá kanál běžet v rohu. Zvolte jeho velikost a roh, ve kterém je.</string>
@@ -1612,7 +1528,6 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> profilů</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> profilů</item>
     </plurals>
-    <string name="settings_seg_separate">Samostatné</string>
     <string name="settings_seg_guide">Průvodce</string>
     <string name="settings_accent_yours">Vaše</string>
     <string name="settings_accent_picker_hint">OK na poli nebo na liště odstínu, pak je posouvají šipky; OK nebo Zpět ukončí.</string>
@@ -1623,26 +1538,10 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> zdrojů</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> zdrojů</item>
     </plurals>
-    <string name="settings_title_date_time_weather">Datum, čas a počasí</string>
     <string name="settings_line_show_weather">Aktuální počasí v horní liště</string>
     <string name="settings_line_temperature_unit">Celsius nebo Fahrenheit</string>
-    <string name="settings_clock_colors">Barvy</string>
-    <string name="settings_clock_time_color">Barva času</string>
-    <string name="settings_line_clock_time">Hodiny</string>
-    <string name="settings_clock_date_color">Barva data</string>
-    <string name="settings_line_clock_date">Datum pod hodinami</string>
-    <string name="settings_clock_weather_color">Barva počasí</string>
-    <string name="settings_line_clock_weather">Teplota a město</string>
     <string name="settings_clock_color_white">Bílá</string>
-    <string name="settings_clock_color_grey">Šedá</string>
-    <string name="settings_clock_color_accent">Zvýraznění</string>
-    <string name="settings_clock_color_help">OK otevře výběr barvy (předvolby, paleta nebo hex kód), stejný jako u barvy zvýraznění. Náhled sleduje každou změnu.</string>
-    <string name="settings_key_pick_color">Vybrat barvu</string>
-    <string name="settings_line_trending_layout">Jak se zobrazuje řádek trendů</string>
     <string name="settings_home_shown">Zobrazeno</string>
-    <string name="settings_home_hide_row">Skrýt tento řádek</string>
-    <string name="settings_home_show_row">Zobrazit tento řádek</string>
-    <string name="settings_home_move_row">Přesunout (▲ ▼, pak OK)</string>
     <string name="settings_line_remote_shortcuts_on">Vypnutí zachová vaše přiřazení</string>
     <string name="settings_language_system_help">MonoTV používá jazyk televize (nyní <xliff:g id="language">%1$s</xliff:g>). Vyberte níže jazyk, který chcete používat jen v MonoTV.</string>
     <string name="settings_language_pick_help">Používat <xliff:g id="language">%1$s</xliff:g> v MonoTV bez ohledu na jazyk televize.</string>
@@ -1762,7 +1661,6 @@
     </plurals>
     <string name="settings_catchup_timezone_label">Časové pásmo</string>
     <string name="settings_help_add_from_phone_mobile">Otevřete adresu nebo naskenujte kód v prohlížeči libovolného zařízení ve stejné Wi-Fi — počítače, tabletu nebo televize —, vyplňte tam svůj playlist a odešlete ho sem. Mnohem rychlejší než psát adresu URL na telefonu.</string>
-    <string name="settings_line_add_type_here_mobile">Xtream, M3U, Stalker nebo Jellyfin</string>
     <string name="setup_local_file_hint_mobile">.m3u nebo .m3u8 v tomto telefonu</string>
     <plurals name="settings_sources_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> zdroj</item>

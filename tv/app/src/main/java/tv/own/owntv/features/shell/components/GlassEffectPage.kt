@@ -46,7 +46,7 @@ import tv.own.owntv.core.theme.BackgroundConfig
 import tv.own.owntv.core.theme.BackgroundStyle
 import tv.own.owntv.core.theme.PictureLook
 import tv.own.owntv.features.home.HomeViewModel
-import tv.own.owntv.features.live.LivePlate
+import tv.own.owntv.ui.components.LivePlate
 import tv.own.owntv.features.settings.SettingHelp
 import tv.own.owntv.features.settings.SettingValue
 import tv.own.owntv.features.settings.StageFullPage
@@ -324,7 +324,7 @@ private fun GlassBackgroundPreview() {
                             horizontalArrangement = Arrangement.spacedBy(18.mpx),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            if (tv.own.owntv.features.shell.LocalShowChannelNumbers.current) {
+                            if (tv.own.owntv.features.shell.host.LocalShowChannelNumbers.current) {
                                 Text((ch.number ?: (i + 1)).toString(), style = stageText(21, 700), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(52.mpx))
                             }
                             LivePlate(ch.logoUrl, 78.mpx, 54.mpx)

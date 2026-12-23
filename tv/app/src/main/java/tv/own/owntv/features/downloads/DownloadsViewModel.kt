@@ -147,7 +147,7 @@ class DownloadsViewModel(
         MediaType.MOVIE -> movieDao.getById(d.itemId)?.let { m ->
             DownloadDetails(
                 title = m.name, artUrl = m.backdropUrl ?: m.posterUrl, year = m.year ?: m.parsedYear, runtimeSecs = m.durationSecs,
-                quality = tv.own.owntv.features.shell.components.cinematicQualityBadges(m.qualityRank, null).firstOrNull(),
+                quality = tv.own.owntv.ui.format.cinematicQualityBadges(m.qualityRank, null).firstOrNull(),
             )
         }
         MediaType.EPISODE -> seriesDao.getEpisodeById(d.itemId)?.let { ep ->

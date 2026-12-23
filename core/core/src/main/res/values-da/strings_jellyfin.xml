@@ -22,9 +22,7 @@
     <string name="download_to_device_summary">Din downloadmappe</string>
     <string name="download_servers">Downloadservere</string>
     <string name="download_server_add">Tilføj server</string>
-    <string name="download_server_address">WebDAV-adresse</string>
     <string name="download_server_name">Navn (valgfrit)</string>
-    <string name="download_server_help">Downloads gemmes i en WebDAV-mappe, som din konto kan skrive til, f.eks. rclone, Nextcloud eller en NAS. En Jellyfin-adresse kan ikke bruges her: Jellyfin afspiller kun.</string>
     <string name="download_server_plain_http">Denne adresse starter med http://, så adgangskoden sendes ukrypteret. Brug https://, hvis serveren understøtter det.</string>
     <string name="download_server_bad_address">Indtast en fuld adresse, f.eks. https://server/dav.</string>
     <string name="download_server_auth_failed">Serveren accepterede ikke dette brugernavn eller denne adgangskode.</string>
@@ -42,7 +40,6 @@
     <string name="setup_webdav">WebDAV</string>
     <string name="settings_sources_online">Online-afspilningslister</string>
     <string name="settings_sources_home">Hjemmeservere</string>
-    <string name="settings_sources_add_webdav">Tilføj WebDAV-server</string>
     <string name="settings_sources_webdav_use">Downloads og Filer</string>
     <string name="server_read_only">Skrivebeskyttet</string>
     <string name="server_protection_failed">SMB-beskyttelse er ikke tilgængelig</string>

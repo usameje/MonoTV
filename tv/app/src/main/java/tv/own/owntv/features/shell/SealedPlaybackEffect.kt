@@ -13,6 +13,7 @@ import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.multiview.MultiviewState
 import tv.own.owntv.features.series.SeriesViewModel
+import tv.own.owntv.features.shell.host.PlayerMode
 import tv.own.owntv.player.OwnTVPlayer
 
 /**

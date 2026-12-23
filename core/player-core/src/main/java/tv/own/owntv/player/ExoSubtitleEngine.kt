@@ -1302,7 +1302,7 @@ class ExoSubtitleEngine(
         /** TS packets searched for a timestamp in a film. */
         const val TS_TIMESTAMP_SEARCH_PACKETS = 1_500
         /** Armed at load, so it covers the open as well as the decode — see [NoFrameWatchdog] for why
-         *  this matches the hero preview's budget rather than the live engine's 8 s. */
+         *  this budget is larger than the live engine's 8 s. */
         const val NO_VIDEO_TIMEOUT_MS = 12_000L
         /** Mid-GOP + software decode needs a much longer first-frame budget — see [noVideoTimeoutMs]. */
         const val NO_VIDEO_TIMEOUT_SOFTWARE_MS = 25_000L

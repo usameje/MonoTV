@@ -35,6 +35,7 @@ import tv.own.owntv.features.live.OkAction
 import tv.own.owntv.features.live.lockBetween
 import tv.own.owntv.features.live.okAction
 import tv.own.owntv.features.vod.mono.GridFit
+import tv.own.owntv.features.vod.mono.monoPickerItems
 
 /** The clock by the minute. Only what shows a time reads it. */
 @Composable
@@ -184,7 +185,7 @@ internal class LivePageState(
     fun press(pill: LivePill) {
         when (pill) {
             LivePill.HOME -> goHome()
-            LivePill.CATEGORY -> if (!guide) openPicker(fromButton = false)
+            LivePill.CATEGORY -> if (categoriesInGuide) openGuideCategories() else if (!guide) openPicker(fromButton = false)
             LivePill.FAVORITES -> openList(LiveKey.Favorites)
             LivePill.RECENT -> openList(LiveKey.History)
             LivePill.GUIDE -> switchView()
@@ -256,8 +257,23 @@ internal class LivePageState(
         overlay.openPicker()
     }
 
-    /** OK on the button of Home's message. */
-    fun pickFromButton() = openPicker(fromButton = true)
+    /** OK on the button of Home's message: as on the category pill. */
+    fun pickFromButton() = if (categoriesInGuide) openGuideCategories() else openPicker(fromButton = true)
+
+    /** `Categories` on Home opens the guide, whose category list is always open, and not the picker. */
+    val categoriesInGuide: Boolean get() = LivePills.categoriesInGuide(atHome, page.view.guide)
+
+    /** From Home to the guide's category list, on the row of the list chosen last, else on the first. */
+    private fun openGuideCategories() {
+        val rows = if (liveVm.noPlaylist.value) emptyList() else monoPickerItems(liveListOrder(liveVm.railItems.value)).map { it.key }
+        // What was pressed goes with Home, and the list has no row to focus before it is drawn.
+        pills.hold()
+        leaveLists()
+        toList()
+        val row = LivePills.guideRow(key, rows)
+        // Without a category: to the message's button, or the pills keep the focus.
+        if (row != null) toCategories(row) else await(LiveEntry(key, GridTarget()))
+    }
 
     /** The picker closed and nothing was chosen. */
     fun pickerCancelled() { if (!pickedFromButton || !ask(stateButton)) toPill(LivePill.CATEGORY) }
@@ -340,7 +356,6 @@ internal class LivePageState(
     }
 
     fun watch(channel: ChannelEntity) {
-        epgVm.noteChannelTuned(channel)
         if (atHome) return home.rowOf(channel).let { row -> calls.onPlayChannel(channel, row?.channels ?: listOf(channel), row?.key ?: LiveKey.All) }
         val list = key
         if (!guide && !atSearch) return calls.onPlayChannel(channel, port.rows?.channels?.itemSnapshotList?.items.orEmpty(), list)

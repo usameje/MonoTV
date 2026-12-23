@@ -570,7 +570,7 @@ private fun CatalogSyncState.Syncing.countsLabel(sourceType: SourceType, stored:
 
 @Composable
 private fun CenterStatus(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    Box(Modifier.padding(top = belowShellTop(tv.own.owntv.features.shell.components.StageContentTop)).fillMaxSize(), contentAlignment = Alignment.Center) {
+    Box(Modifier.padding(top = belowShellTop(tv.own.owntv.features.settings.StageContentTop)).fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
             Modifier.widthIn(max = 1000.mpx).stageGlass(30.mpx).padding(horizontal = 60.mpx, vertical = 48.mpx),
             horizontalAlignment = Alignment.CenterHorizontally,

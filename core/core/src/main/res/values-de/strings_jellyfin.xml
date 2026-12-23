@@ -22,9 +22,7 @@
     <string name="download_to_device_summary">Dein Download-Ordner</string>
     <string name="download_servers">Downloadserver</string>
     <string name="download_server_add">Server hinzufügen</string>
-    <string name="download_server_address">WebDAV-Adresse</string>
     <string name="download_server_name">Name (optional)</string>
-    <string name="download_server_help">Downloads werden in einem WebDAV-Ordner gespeichert, in den dein Konto schreiben darf, etwa rclone, Nextcloud oder ein NAS. Eine Jellyfin-Adresse geht hier nicht: Jellyfin spielt nur ab.</string>
     <string name="download_server_plain_http">Diese Adresse beginnt mit http://, das Passwort wird also unverschlüsselt übertragen. Verwende https://, wenn der Server es unterstützt.</string>
     <string name="download_server_bad_address">Gib eine vollständige Adresse ein, z. B. https://server/dav.</string>
     <string name="download_server_auth_failed">Der Server hat diesen Benutzernamen oder dieses Passwort nicht akzeptiert.</string>
@@ -42,7 +40,6 @@
     <string name="setup_webdav">WebDAV</string>
     <string name="settings_sources_online">Online-Wiedergabelisten</string>
     <string name="settings_sources_home">Heimserver</string>
-    <string name="settings_sources_add_webdav">WebDAV-Server hinzufügen</string>
     <string name="settings_sources_webdav_use">Downloads und Dateien</string>
     <string name="server_read_only">Nur lesen</string>
     <string name="server_protection_failed">SMB-Schutz nicht verfügbar</string>

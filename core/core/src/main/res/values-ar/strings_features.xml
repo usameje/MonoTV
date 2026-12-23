@@ -41,13 +41,10 @@
     <string name="search_nothing_in_list">لا شيء في <xliff:g id="list">%1$s</xliff:g> حتى الآن.</string>
     <string name="search_clear">مسح</string>
     <string name="search_jump_to">الانتقال إلى</string>
-    <string name="search_open_series">فتح المسلسل</string>
     <string name="search_movie">فيلم</string>
     <string name="search_series">مسلسل</string>
     <string name="search_channels">قنوات</string>
     <string name="search_on_tv">برامج التلفزيون</string>
-    <string name="search_go_to_channel">الانتقال إلى القناة</string>
-    <string name="search_go_to_movie">الانتقال إلى الفيلم</string>
     <string name="search_clear_recent">مسح عمليات البحث الأخيرة</string>
     <string name="search_field_hint">القنوات والأفلام والمسلسلات</string>
     <string name="search_voice">البحث الصوتي</string>
@@ -87,7 +84,6 @@
         <item quantity="other">جارٍ تحميل مكتبتك · <xliff:g id="count">%1$s</xliff:g> عنوان حتى الآن</item>
     </plurals>
     <string name="home_library_loading_trending">سيظهر «الرائج الآن» مع امتلاء مكتبتك.</string>
-    <string name="home_no_preview">لا يوجد شيء لمعاينته حتى الآن.</string>
     <string name="home_no_rows">جميع صفوف الشاشة الرئيسية مخفية.</string>
     <string name="home_enable_rows">فعّل الصفوف مجددًا من الإعدادات ← الشاشة الرئيسية.</string>
     <string name="home_start_watching">ابدأ المشاهدة لترى نشاطك هنا.</string>
@@ -168,8 +164,6 @@
     <string name="home_trending_style_hero">بطاقة مفصّلة</string>
     <string name="home_trending_style_posters">ملصقات فقط</string>
     <string name="home_trending_rank">#<xliff:g id="rank">%1$d</xliff:g> في الرائج · <xliff:g id="section">%2$s</xliff:g></string>
-    <string name="home_trending_in_playlist">في قائمة التشغيل</string>
-    <string name="home_trending_style_full_bleed">ملء الشاشة</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> س <xliff:g id="minutes">%2$02d</xliff:g> د</string>
     <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> س</string>
     <string name="home_time_left">متبقٍ <xliff:g id="duration">%1$s</xliff:g></string>
@@ -228,7 +222,6 @@
     <string name="home_trending_more_details">مزيد من التفاصيل</string>
     <string name="home_trending_all_versions">جميع الإصدارات</string>
     <string name="home_trending_why_menu">لماذا يظهر هذا العنوان هنا</string>
-    <string name="home_trending_pause">إيقاف مؤقت</string>
     <string name="home_trending_unavailable">لم يعد هذا الإصدار متاحًا</string>
     <string name="recording_notification_title">جارٍ التسجيل</string>
     <string name="auto_start_notification_channel">التشغيل التلقائي عند الاستيقاظ</string>
@@ -655,7 +648,6 @@
     <string name="sports_move_instructions">▲/▼ للاختيار · OK للالتقاط أو الوضع · احفظ عند الانتهاء</string>
     <string name="home_row_new_movies">أفلام جديدة</string>
     <string name="home_row_new_series">مسلسلات جديدة</string>
-    <string name="home_row_new_arabic">جديد عربي</string>
     <string name="home_see_all">عرض الكل</string>
     <string name="home_empty_library_title">مكتبتك فارغة</string>
     <string name="home_empty_library_message">أضف أفلامًا أو مسلسلات، أو شاهد البث المباشر.</string>

@@ -7,7 +7,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 import tv.own.owntv.core.live.LiveKey
 
@@ -89,14 +88,5 @@ class LiveCategoryMemoryTest {
         again.complete(rail)
         delay(200)
         assertEquals(emptyList<LiveKey>(), shown)
-    }
-
-    @Test
-    fun `the TV Guide follows Live TV only while the switch is on`() {
-        assertNull(LiveCategoryMemory.guideOpening(false, "FOLDER:2", rail))
-        assertEquals(sport.key, LiveCategoryMemory.guideOpening(true, "FOLDER:2", rail))
-        // Nothing it can show (gone, or nothing remembered): All channels.
-        assertEquals(LiveKey.All, LiveCategoryMemory.guideOpening(true, "FOLDER:9", rail))
-        assertEquals(LiveKey.All, LiveCategoryMemory.guideOpening(true, null, rail))
     }
 }

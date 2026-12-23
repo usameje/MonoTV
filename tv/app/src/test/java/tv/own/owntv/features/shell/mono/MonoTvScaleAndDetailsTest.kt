@@ -14,14 +14,14 @@ class MonoTvScaleAndDetailsTest {
     @Test
     fun `monoTvDensity calibrates Mono TV 100 percent zoom to what 90 percent was before`() {
         val base = Density(density = 2f, fontScale = 1f)
-        val mono100 = monoTvDensity(base, uiZoomPercent = 100, fontSizePercent = 100, monoUi = true)
+        val mono100 = monoTvDensity(base, uiZoomPercent = 100, fontSizePercent = 100)
         assertEquals("90 percent of the 0.90 base before", 2f * 0.90f * 0.90f, mono100.density, 0.0001f)
         assertEquals(1.0f, mono100.fontScale, 0.0001f)
 
-        val mono80 = monoTvDensity(base, uiZoomPercent = 80, fontSizePercent = 100, monoUi = true)
+        val mono80 = monoTvDensity(base, uiZoomPercent = 80, fontSizePercent = 100)
         assertEquals(1.296f, mono80.density, 0.0001f)
 
-        val mono120 = monoTvDensity(base, uiZoomPercent = 120, fontSizePercent = 115, monoUi = true)
+        val mono120 = monoTvDensity(base, uiZoomPercent = 120, fontSizePercent = 115)
         assertEquals(1.944f, mono120.density, 0.0001f)
         assertEquals(1.15f, mono120.fontScale, 0.0001f)
     }
@@ -36,23 +36,11 @@ class MonoTvScaleAndDetailsTest {
     @Test
     fun `the low-memory warning comes at the same real size as before`() {
         val before = UiZoom.LOW_RAM_WARN - UiZoom.STEP..UiZoom.LOW_RAM_WARN step UiZoom.STEP
-        assertEquals("the old UI is as it was", UiZoom.LOW_RAM_WARN, lowRamZoom(monoUi = false))
-        val line = lowRamZoom(monoUi = true)
+        val line = MONO_TV_LOW_RAM_ZOOM
         // The last size without a warning and the first with one, each the nearest step to what it was.
         for ((then, now) in before.zip(line - UiZoom.STEP..line step UiZoom.STEP)) {
             assertEquals(then * 0.90f, now * MONO_TV_BASE_SCALE, UiZoom.STEP * MONO_TV_BASE_SCALE / 2)
         }
-    }
-
-    @Test
-    fun `monoTvDensity leaves legacy OwnTVShell unscaled`() {
-        val base = Density(density = 2f, fontScale = 1f)
-        val legacy100 = monoTvDensity(base, uiZoomPercent = 100, fontSizePercent = 100, monoUi = false)
-        assertEquals(2.0f, legacy100.density, 0.0001f)
-        assertEquals(1.0f, legacy100.fontScale, 0.0001f)
-
-        val legacy90 = monoTvDensity(base, uiZoomPercent = 90, fontSizePercent = 100, monoUi = false)
-        assertEquals(1.8f, legacy90.density, 0.0001f)
     }
 
     @Test
