@@ -147,7 +147,6 @@
     <string name="settings_metadata_language_description">TMDB-യിൽ നിന്നുള്ള കഥാസാരം, വിഭാഗം, ശീർഷകം എന്നിവയുടെ ഭാഷ. TMDB വിവർത്തനം ചെയ്യാത്ത ഫീൽഡുകൾ ഇംഗ്ലീഷിൽ തുടരും. വിശദാംശങ്ങൾ ഓരോ ഭാഷയ്ക്കും വെവ്വേറെ കാഷ് ചെയ്യുന്നു, അതിനാൽ തിരികെ മാറുന്നത് തൽക്ഷണമാണ്.</string>
     <string name="settings_metadata_key_from_phone">മറ്റൊരു ഉപകരണത്തിൽ നിന്ന് കീ നേടുക</string>
     <string name="settings_metadata_key_from_phone_desc">ഏത് ഉപകരണത്തിന്റെയും — ഫോൺ, കമ്പ്യൂട്ടർ അല്ലെങ്കിൽ മറ്റൊരു ടിവി — ബ്രൗസറിൽ വിലാസം തുറന്ന്, അവിടെ TMDB-യിൽ സൈൻ ഇൻ ചെയ്ത് കീ അയയ്ക്കുക. റിമോട്ടിൽ ഒന്നും ടൈപ്പ് ചെയ്യേണ്ട.</string>
-    <string name="settings_metadata_key_received">TMDB കീ ലഭിച്ചു</string>
     <string name="settings_tmdb_api_key">TMDB API കീ (v3)</string>
     <string name="settings_metadata_empty_title">തിരയാൻ ഒരു ശീർഷകം നൽകുക.</string>
     <string name="settings_metadata_server_unavailable">മെറ്റാഡാറ്റ സെർവറിൽ എത്തിച്ചേരാനായില്ല — നെറ്റ്‌വർക്ക് / കീ / URL പരിശോധിക്കുക.</string>
@@ -1656,7 +1655,6 @@
     <string name="settings_theintrodb_no_key">കീ ഇല്ല · ഈ നെറ്റ്‌വർക്കിന്റെ സൗജന്യ പരിധി</string>
     <string name="settings_theintrodb_invalid">കീ സ്വീകരിച്ചില്ല</string>
     <string name="settings_theintrodb_unreachable">TheIntroDB-ൽ എത്താനായില്ല</string>
-    <string name="settings_theintrodb_key_received">TheIntroDB കീ ലഭിച്ചു</string>
     <string name="settings_theintrodb_attribution">ഒഴിവാക്കൽ സമയങ്ങൾ TheIntroDB-ഉം അതിന്റെ കമ്മ്യൂണിറ്റിയും നൽകുന്നതാണ്. ഈ ഉൽപ്പന്നത്തിന് TheIntroDB-യുടെ അംഗീകാരമില്ല.</string>
     <string name="settings_heading_metadata">മെറ്റാഡാറ്റ</string>
     <string name="settings_tmdb">TMDB</string>

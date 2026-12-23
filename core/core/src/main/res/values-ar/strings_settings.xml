@@ -158,7 +158,6 @@
     <string name="settings_metadata_key_hint">أضف مفتاح TMDB API المجاني للحصول على الملصقات والخلفيات وطاقم التمثيل والتقييمات</string>
     <string name="settings_metadata_key_from_phone">احصل على المفتاح من جهاز آخر</string>
     <string name="settings_metadata_key_from_phone_desc">افتح العنوان في متصفح أي جهاز — هاتف أو حاسوب أو تلفاز آخر — وسجّل الدخول إلى TMDB هناك ثم أرسل المفتاح. لا شيء لتكتبه بجهاز التحكم.</string>
-    <string name="settings_metadata_key_received">تم استلام مفتاح TMDB</string>
     <string name="settings_tmdb_api_key">مفتاح TMDB API ‏(v3)</string>
     <string name="settings_metadata_empty_title">أدخل عنوانًا للبحث عنه.</string>
     <string name="settings_metadata_server_unavailable">تعذر الوصول إلى خادم البيانات الوصفية — تحقق من الشبكة / المفتاح / عنوان URL.</string>
@@ -1838,7 +1837,6 @@
     <string name="settings_theintrodb_no_key">بدون مفتاح · الحصة المجانية لهذه الشبكة</string>
     <string name="settings_theintrodb_invalid">لم يُقبل المفتاح</string>
     <string name="settings_theintrodb_unreachable">تعذّر الوصول إلى TheIntroDB</string>
-    <string name="settings_theintrodb_key_received">تم استلام مفتاح TheIntroDB</string>
     <string name="settings_theintrodb_attribution">توفّر TheIntroDB ومجتمعها أوقات التخطي. هذا المنتج غير معتمد من TheIntroDB.</string>
     <string name="settings_heading_metadata">البيانات الوصفية</string>
     <string name="settings_tmdb">TMDB</string>

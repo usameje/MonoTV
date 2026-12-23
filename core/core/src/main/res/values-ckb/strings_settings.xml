@@ -157,7 +157,6 @@
     <string name="settings_metadata_language_description">زمانی چیرۆک، ژانر &amp; ناونیشانەکان لە TMDB. ئەو خانانەی TMDB وەرینەگێڕاون بە ئینگلیزی دەمێننەوە. وردەکارییەکان بۆ هەر زمانێک کاش دەکرێن، بۆیە گەڕانەوە یەکسەرە.</string>
     <string name="settings_metadata_key_from_phone">کلیل لە ئامێرێکی ترەوە وەربگرە</string>
     <string name="settings_metadata_key_from_phone_desc">ناونیشانەکە لە وێبگەڕێکدا لەسەر هەر ئامێرێک بکەرەوە — تەلەفۆن، کۆمپیوتەر یان تیڤییەکی تر — لەوێ بچۆ ژوورەوە بۆ TMDB و کلیلەکە بنێرە. هیچ شتێک بە ڕیمۆت نانووسرێت.</string>
-    <string name="settings_metadata_key_received">کلیلی TMDB وەرگیرا</string>
     <string name="settings_tmdb_api_key">کلیلی API ی TMDB (v3)</string>
     <string name="settings_metadata_empty_title">ناونیشانێک بنووسە بۆ گەڕان.</string>
     <string name="settings_metadata_server_unavailable">نەتوانرا بە سێرڤەری مێتاداتا بگەیت — تۆڕ / کلیل / URL بپشکنە.</string>
@@ -1656,7 +1655,6 @@
     <string name="settings_theintrodb_no_key">کلیل نییە · بەشی بەخۆڕایی ئەم تۆڕە</string>
     <string name="settings_theintrodb_invalid">کلیلەکە پەسەند نەکرا</string>
     <string name="settings_theintrodb_unreachable">نەتوانرا بگاتە TheIntroDB</string>
-    <string name="settings_theintrodb_key_received">کلیلی TheIntroDB وەرگیرا</string>
     <string name="settings_theintrodb_attribution">کاتەکانی تێپەڕاندن لەلایەن TheIntroDB و کۆمەڵگاکەیەوە دابین دەکرێن. ئەم بەرهەمە لەلایەن TheIntroDB ـەوە پشتگیری نەکراوە.</string>
     <string name="settings_heading_metadata">مێتاداتا</string>
     <string name="settings_tmdb">TMDB</string>

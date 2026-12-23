@@ -149,7 +149,6 @@
     <string name="settings_metadata_language_description">Język opisów, gatunków i tytułów z TMDB. Pola, których TMDB nie przetłumaczyło, pozostają po angielsku. Szczegóły są zapisywane w pamięci podręcznej dla każdego języka, więc powrót jest natychmiastowy.</string>
     <string name="settings_metadata_key_from_phone">Pobierz klucz z innego urządzenia</string>
     <string name="settings_metadata_key_from_phone_desc">Otwórz adres w przeglądarce dowolnego urządzenia — telefonu, komputera lub innego telewizora — zaloguj się tam do TMDB i prześlij klucz. Nic do wpisywania pilotem.</string>
-    <string name="settings_metadata_key_received">Odebrano klucz TMDB</string>
     <string name="settings_tmdb_api_key">Klucz API TMDB (v3)</string>
     <string name="settings_metadata_empty_title">Wprowadź tytuł do wyszukania.</string>
     <string name="settings_metadata_server_unavailable">Nie udało się połączyć z serwerem metadanych — sprawdź sieć, klucz i adres URL.</string>
@@ -1736,7 +1735,6 @@
     <string name="settings_theintrodb_no_key">Brak klucza · darmowy limit tej sieci</string>
     <string name="settings_theintrodb_invalid">Klucz nie został przyjęty</string>
     <string name="settings_theintrodb_unreachable">Nie można połączyć się z TheIntroDB</string>
-    <string name="settings_theintrodb_key_received">Odebrano klucz TheIntroDB</string>
     <string name="settings_theintrodb_attribution">Czasy pomijania pochodzą z TheIntroDB i jego społeczności. Ten produkt nie jest wspierany przez TheIntroDB.</string>
     <string name="settings_heading_metadata">Metadane</string>
     <string name="settings_tmdb">TMDB</string>

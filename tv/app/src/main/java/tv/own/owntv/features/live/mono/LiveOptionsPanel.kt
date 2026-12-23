@@ -221,7 +221,7 @@ private fun recordAction(row: LiveMenuRow, target: LiveOptionsTarget, record: Li
         label = stringResource(
             when {
                 record.running -> R.string.recording_stop
-                record.scheduled -> R.string.common_cancel
+                record.scheduled -> R.string.recording_cancel
                 record.programme != null && target.time == LiveMenuTime.FUTURE -> R.string.recording_record_programme
                 else -> R.string.recording_record_now
             },

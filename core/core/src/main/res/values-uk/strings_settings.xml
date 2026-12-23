@@ -163,7 +163,6 @@
     <string name="settings_metadata_language_description">Мова сюжетів, жанрів і назв із TMDB. Поля, які TMDB не переклав, залишаються англійською. Подробиці кешуються для кожної мови, тож повернення назад миттєве.</string>
     <string name="settings_metadata_key_from_phone">Отримати ключ з іншого пристрою</string>
     <string name="settings_metadata_key_from_phone_desc">Відкрийте адресу в браузері на будь-якому пристрої — телефоні, комп’ютері чи іншому телевізорі, — увійдіть там у TMDB і надішліть ключ сюди. Нічого вводити пультом не потрібно.</string>
-    <string name="settings_metadata_key_received">Ключ TMDB отримано</string>
     <string name="settings_tmdb_api_key">Ключ API TMDB (v3)</string>
     <string name="settings_metadata_empty_title">Введіть назву для пошуку.</string>
     <string name="settings_metadata_server_unavailable">Не вдалося зв’язатися із сервером метаданих — перевірте мережу, ключ чи URL.</string>
@@ -1736,7 +1735,6 @@
     <string name="settings_theintrodb_no_key">Без ключа · безкоштовний ліміт цієї мережі</string>
     <string name="settings_theintrodb_invalid">Ключ не прийнято</string>
     <string name="settings_theintrodb_unreachable">Не вдалося зв’язатися з TheIntroDB</string>
-    <string name="settings_theintrodb_key_received">Ключ TheIntroDB отримано</string>
     <string name="settings_theintrodb_attribution">Час для пропуску надають TheIntroDB і його спільнота. Цей продукт не схвалено TheIntroDB.</string>
     <string name="settings_heading_metadata">Метадані</string>
     <string name="settings_tmdb">TMDB</string>

@@ -147,7 +147,6 @@
     <string name="settings_metadata_language_description">Sprache für Handlungen, Genres und Titel von TMDB. Felder, die TMDB nicht übersetzt hat, bleiben auf Englisch. Details werden pro Sprache zwischengespeichert, das Zurückwechseln erfolgt daher sofort.</string>
     <string name="settings_metadata_key_from_phone">Schlüssel von einem anderen Gerät holen</string>
     <string name="settings_metadata_key_from_phone_desc">Öffnen Sie die Adresse im Browser eines beliebigen Geräts – Smartphone, Computer oder ein anderer Fernseher –, melden Sie sich dort bei TMDB an und senden Sie den Schlüssel herüber. Nichts mit der Fernbedienung zu tippen.</string>
-    <string name="settings_metadata_key_received">TMDB-Schlüssel empfangen</string>
     <string name="settings_tmdb_api_key">TMDB-API-Schlüssel (v3)</string>
     <string name="settings_metadata_empty_title">Geben Sie einen Titel für die Suche ein.</string>
     <string name="settings_metadata_server_unavailable">Der Metadatenserver ist nicht erreichbar — Netzwerk / Schlüssel / URL überprüfen.</string>
@@ -1656,7 +1655,6 @@
     <string name="settings_theintrodb_no_key">Kein Schlüssel · das freie Kontingent dieses Netzwerks</string>
     <string name="settings_theintrodb_invalid">Schlüssel nicht akzeptiert</string>
     <string name="settings_theintrodb_unreachable">TheIntroDB ist nicht erreichbar</string>
-    <string name="settings_theintrodb_key_received">TheIntroDB-Schlüssel empfangen</string>
     <string name="settings_theintrodb_attribution">Die Zeiten zum Überspringen stammen von TheIntroDB und seiner Community. Dieses Produkt wird nicht von TheIntroDB unterstützt.</string>
     <string name="settings_heading_metadata">Metadaten</string>
     <string name="settings_tmdb">TMDB</string>

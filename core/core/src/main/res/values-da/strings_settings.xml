@@ -147,7 +147,6 @@
     <string name="settings_metadata_language_description">Sprog for handling, genrer og titler fra TMDB. Felter, som TMDB ikke har oversat, forbliver på engelsk. Detaljer caches pr. sprog, så det er øjeblikkeligt at skifte tilbage.</string>
     <string name="settings_metadata_key_from_phone">Hent nøglen fra en anden enhed</string>
     <string name="settings_metadata_key_from_phone_desc">Åbn adressen i en browser på en vilkårlig enhed – telefon, computer eller et andet tv – log ind på TMDB dér, og send nøglen over. Intet at skrive med fjernbetjeningen.</string>
-    <string name="settings_metadata_key_received">TMDB-nøgle modtaget</string>
     <string name="settings_tmdb_api_key">TMDB API-nøgle (v3)</string>
     <string name="settings_metadata_empty_title">Angiv en titel, der skal slås op.</string>
     <string name="settings_metadata_server_unavailable">Metadataserveren kunne ikke nås — kontrollér netværk / nøgle / URL.</string>
@@ -1656,7 +1655,6 @@
     <string name="settings_theintrodb_no_key">Ingen nøgle · den gratis kvote for dette netværk</string>
     <string name="settings_theintrodb_invalid">Nøglen blev ikke accepteret</string>
     <string name="settings_theintrodb_unreachable">TheIntroDB kunne ikke nås</string>
-    <string name="settings_theintrodb_key_received">TheIntroDB-nøgle modtaget</string>
     <string name="settings_theintrodb_attribution">Tiderne leveres af TheIntroDB og fællesskabet bag. Dette produkt er ikke godkendt af TheIntroDB.</string>
     <string name="settings_heading_metadata">Metadata</string>
     <string name="settings_tmdb">TMDB</string>

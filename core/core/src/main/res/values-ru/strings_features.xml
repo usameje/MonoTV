@@ -224,6 +224,7 @@
     <string name="recording_record_now">Записать сейчас</string>
     <string name="recording_record_programme">Записать эту передачу</string>
     <string name="recording_stop">Остановить запись</string>
+    <string name="recording_cancel">Отменить запись</string>
     <string name="recording_delete_message">Запись и её файл будут удалены с этого устройства. Это действие нельзя отменить.</string>
     <string name="recording_record_series">Записывать каждый показ</string>
     <string name="recording_stop_series">Больше не записывать каждый показ</string>

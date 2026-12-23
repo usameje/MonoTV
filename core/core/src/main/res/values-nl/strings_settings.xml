@@ -147,7 +147,6 @@
     <string name="settings_metadata_language_description">Taal voor plots, genres en titels van TMDB. Velden die TMDB niet heeft vertaald blijven in het Engels. Details worden per taal gecachet, dus terugschakelen gaat direct.</string>
     <string name="settings_metadata_key_from_phone">Sleutel ophalen via een ander apparaat</string>
     <string name="settings_metadata_key_from_phone_desc">Open het adres in een browser op een willekeurig apparaat — telefoon, computer of een andere tv — log daar in bij TMDB en stuur de sleutel door. Niets te typen met de afstandsbediening.</string>
-    <string name="settings_metadata_key_received">TMDB-sleutel ontvangen</string>
     <string name="settings_tmdb_api_key">TMDB-API-sleutel (v3)</string>
     <string name="settings_metadata_empty_title">Voer een titel in om op te zoeken.</string>
     <string name="settings_metadata_server_unavailable">Kan de server voor metagegevens niet bereiken — controleer netwerk / sleutel / URL.</string>
@@ -1656,7 +1655,6 @@
     <string name="settings_theintrodb_no_key">Geen sleutel · het gratis tegoed van dit netwerk</string>
     <string name="settings_theintrodb_invalid">Sleutel niet geaccepteerd</string>
     <string name="settings_theintrodb_unreachable">TheIntroDB is niet bereikbaar</string>
-    <string name="settings_theintrodb_key_received">TheIntroDB-sleutel ontvangen</string>
     <string name="settings_theintrodb_attribution">De tijden om over te slaan komen van TheIntroDB en zijn community. Dit product wordt niet onderschreven door TheIntroDB.</string>
     <string name="settings_heading_metadata">Metadata</string>
     <string name="settings_tmdb">TMDB</string>

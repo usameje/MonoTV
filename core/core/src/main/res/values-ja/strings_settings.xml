@@ -146,7 +146,6 @@
     <string name="settings_metadata_language_description">TMDBから取得するあらすじ・ジャンル・タイトルの言語です。TMDBが翻訳していない項目は英語のままです。詳細は言語ごとにキャッシュされるため、元に戻すのは瞬時です。</string>
     <string name="settings_metadata_key_from_phone">別の端末からキーを取得</string>
     <string name="settings_metadata_key_from_phone_desc">任意の機器（スマホ、パソコン、別のテレビ）のブラウザーでアドレスを開き、TMDB にサインインしてキーを送ります。リモコンでの入力は不要です。</string>
-    <string name="settings_metadata_key_received">TMDBキーを受信しました</string>
     <string name="settings_tmdb_api_key">TMDB APIキー（v3）</string>
     <string name="settings_metadata_empty_title">検索するタイトルを入力してください。</string>
     <string name="settings_metadata_server_unavailable">メタデータサーバーに接続できませんでした。ネットワーク／キー／URLを確認してください。</string>
@@ -1616,7 +1615,6 @@
     <string name="settings_theintrodb_no_key">キーなし · このネットワークの無料枠</string>
     <string name="settings_theintrodb_invalid">キーが受け付けられませんでした</string>
     <string name="settings_theintrodb_unreachable">TheIntroDB に接続できません</string>
-    <string name="settings_theintrodb_key_received">TheIntroDB キーを受信しました</string>
     <string name="settings_theintrodb_attribution">スキップの時間は TheIntroDB とそのコミュニティが提供しています。本製品は TheIntroDB の承認を受けていません。</string>
     <string name="settings_heading_metadata">メタデータ</string>
     <string name="settings_tmdb">TMDB</string>

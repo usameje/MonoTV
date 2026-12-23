@@ -147,7 +147,6 @@
     <string name="settings_metadata_language_description">Språk for handling, sjangere og titler fra TMDB. Felt som TMDB ikke har oversatt, forblir på engelsk. Detaljer bufres per språk, så det går umiddelbart å bytte tilbake.</string>
     <string name="settings_metadata_key_from_phone">Hent nøkkelen fra en annen enhet</string>
     <string name="settings_metadata_key_from_phone_desc">Åpne adressen i en nettleser på en hvilken som helst enhet – telefon, datamaskin eller en annen TV – logg inn på TMDB der og send nøkkelen over. Ingenting å skrive med fjernkontrollen.</string>
-    <string name="settings_metadata_key_received">TMDB-nøkkel mottatt</string>
     <string name="settings_tmdb_api_key">TMDB API-nøkkel (v3)</string>
     <string name="settings_metadata_empty_title">Angi en tittel som skal slås opp.</string>
     <string name="settings_metadata_server_unavailable">Kunne ikke nå metadataserveren — kontroller nettverk, nøkkel og URL.</string>
@@ -1656,7 +1655,6 @@
     <string name="settings_theintrodb_no_key">Ingen nøkkel · gratiskvoten for dette nettverket</string>
     <string name="settings_theintrodb_invalid">Nøkkelen ble ikke godtatt</string>
     <string name="settings_theintrodb_unreachable">Kunne ikke nå TheIntroDB</string>
-    <string name="settings_theintrodb_key_received">TheIntroDB-nøkkel mottatt</string>
     <string name="settings_theintrodb_attribution">Tidene leveres av TheIntroDB og fellesskapet. Dette produktet er ikke godkjent av TheIntroDB.</string>
     <string name="settings_heading_metadata">Metadata</string>
     <string name="settings_tmdb">TMDB</string>

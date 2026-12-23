@@ -157,7 +157,6 @@
     <string name="settings_metadata_language_description">TMDBren sinopsien, generoen eta izenburuen hizkuntza. TMDBk itzuli ez dituen eremuak ingelesez geratzen dira. Xehetasunak hizkuntzako gordetzen dira cachean, beraz atzera aldatzea berehalakoa da.</string>
     <string name="settings_metadata_key_from_phone">Lortu gakoa beste gailu batetik</string>
     <string name="settings_metadata_key_from_phone_desc">Eskaneatu kodea telefono, tableta edo ordenagailu batekin, hasi saioa TMDBn bertan eta bidali gakoa. Ez dago ezer idazterik urrutiko agintearekin.</string>
-    <string name="settings_metadata_key_received">TMDB gakoa jaso da</string>
     <string name="settings_tmdb_api_key">TMDB API gakoa (v3)</string>
     <string name="settings_metadata_empty_title">Idatzi bilatzeko izenburu bat.</string>
     <string name="settings_metadata_server_unavailable">Ezin izan da metadatuen zerbitzaria atzitu — egiaztatu sarea / gakoa / URLa.</string>
@@ -1656,7 +1655,6 @@
     <string name="settings_theintrodb_no_key">Gakorik ez · sare honen doako kuota</string>
     <string name="settings_theintrodb_invalid">Gakoa ez da onartu</string>
     <string name="settings_theintrodb_unreachable">Ezin izan da TheIntroDBra iritsi</string>
-    <string name="settings_theintrodb_key_received">TheIntroDB gakoa jaso da</string>
     <string name="settings_theintrodb_attribution">Saltatzeko denborak TheIntroDBk eta bere komunitateak ematen dituzte. Produktu hau ez du TheIntroDBk babesten.</string>
     <string name="settings_heading_metadata">Metadatuak</string>
     <string name="settings_tmdb">TMDB</string>

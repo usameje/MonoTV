@@ -46,7 +46,7 @@ internal fun MonoFutureProgrammeMenu(
     ) { epgVm.toggleReminder(channel, programme); onDismiss() }
     val record = PanelAction(
         key = "record",
-        label = stringResource(if (recording != null) R.string.common_cancel else R.string.recording_record),
+        label = stringResource(if (recording != null) R.string.recording_cancel else R.string.recording_record),
         icon = OwnTVIcon.REC,
     ) {
         if (recording != null) epgVm.cancelRecording(recording) else epgVm.record(channel, programme)

@@ -214,6 +214,7 @@
     <string name="recording_record_now">Enregistrer maintenant</string>
     <string name="recording_record_programme">Enregistrer ce programme</string>
     <string name="recording_stop">Arrêter l’enregistrement</string>
+    <string name="recording_cancel">Annuler l’enregistrement</string>
     <string name="recording_delete_message">Supprime l\'enregistrement et son fichier de cet appareil. Cette action est irréversible.</string>
     <string name="recording_record_series">Enregistrer chaque diffusion</string>
     <string name="recording_stop_series">Ne plus enregistrer chaque diffusion</string>

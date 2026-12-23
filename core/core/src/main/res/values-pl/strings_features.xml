@@ -224,6 +224,7 @@
     <string name="recording_record_now">Nagraj teraz</string>
     <string name="recording_record_programme">Nagraj ten program</string>
     <string name="recording_stop">Zatrzymaj nagrywanie</string>
+    <string name="recording_cancel">Anuluj nagrywanie</string>
     <string name="recording_delete_message">Usuwa nagranie i jego plik z tego urządzenia. Tej operacji nie można cofnąć.</string>
     <string name="recording_record_series">Nagrywaj każdą emisję</string>
     <string name="recording_stop_series">Przestań nagrywać każdą emisję</string>

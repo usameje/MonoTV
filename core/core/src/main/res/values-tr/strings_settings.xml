@@ -147,7 +147,6 @@
     <string name="settings_metadata_language_description">TMDB’den gelen konu, tür ve başlıkların dili. TMDB’nin çevirmediği alanlar İngilizce kalır. Ayrıntılar dile göre önbelleğe alınır, bu yüzden geri dönmek anlıktır.</string>
     <string name="settings_metadata_key_from_phone">Anahtarı başka bir cihazdan alın</string>
     <string name="settings_metadata_key_from_phone_desc">Adresi herhangi bir cihazın tarayıcısında açın — telefon, bilgisayar veya başka bir TV —, orada TMDB’ye giriş yapın ve anahtarı gönderin. Kumandayla yazacak bir şey yok.</string>
-    <string name="settings_metadata_key_received">TMDB anahtarı alındı</string>
     <string name="settings_tmdb_api_key">TMDB API anahtarı (v3)</string>
     <string name="settings_metadata_empty_title">Aramak için bir başlık girin.</string>
     <string name="settings_metadata_server_unavailable">Meta veri sunucusuna ulaşılamadı — ağı / anahtarı / URL\'yi kontrol edin.</string>
@@ -1656,7 +1655,6 @@
     <string name="settings_theintrodb_no_key">Anahtar yok · bu ağın ücretsiz kotası</string>
     <string name="settings_theintrodb_invalid">Anahtar kabul edilmedi</string>
     <string name="settings_theintrodb_unreachable">TheIntroDB’ye ulaşılamadı</string>
-    <string name="settings_theintrodb_key_received">TheIntroDB anahtarı alındı</string>
     <string name="settings_theintrodb_attribution">Atlama süreleri TheIntroDB ve topluluğu tarafından sağlanır. Bu ürün TheIntroDB tarafından onaylanmamıştır.</string>
     <string name="settings_heading_metadata">Meta veriler</string>
     <string name="settings_tmdb">TMDB</string>

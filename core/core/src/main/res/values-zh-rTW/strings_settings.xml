@@ -146,7 +146,6 @@
     <string name="settings_metadata_language_description">TMDB 提供的劇情、類型與標題的語言。TMDB 未翻譯的欄位會保持英文。詳細資料會依語言分別快取，因此切換回來是立即的。</string>
     <string name="settings_metadata_key_from_phone">用其他裝置取得金鑰</string>
     <string name="settings_metadata_key_from_phone_desc">在任何裝置（手機、電腦或另一台電視）的瀏覽器中開啟位址，登入 TMDB 並傳送金鑰。不必用遙控器輸入。</string>
-    <string name="settings_metadata_key_received">已接收 TMDB 金鑰</string>
     <string name="settings_tmdb_api_key">TMDB API 金鑰 (v3)</string>
     <string name="settings_metadata_empty_title">請輸入要查詢的標題。</string>
     <string name="settings_metadata_server_unavailable">無法連上中繼資料伺服器 — 請檢查網路／金鑰／URL。</string>
@@ -1616,7 +1615,6 @@
     <string name="settings_theintrodb_no_key">無金鑰 · 使用此網路的免費額度</string>
     <string name="settings_theintrodb_invalid">金鑰未被接受</string>
     <string name="settings_theintrodb_unreachable">無法連線至 TheIntroDB</string>
-    <string name="settings_theintrodb_key_received">已收到 TheIntroDB 金鑰</string>
     <string name="settings_theintrodb_attribution">略過時間由 TheIntroDB 及其社群提供。本產品未獲 TheIntroDB 認可。</string>
     <string name="settings_heading_metadata">中繼資料</string>
     <string name="settings_tmdb">TMDB</string>

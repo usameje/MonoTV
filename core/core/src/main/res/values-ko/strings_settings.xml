@@ -146,7 +146,6 @@
     <string name="settings_metadata_language_description">TMDB에서 가져오는 줄거리, 장르, 제목의 언어입니다. TMDB가 번역하지 않은 항목은 영어로 표시됩니다. 세부 정보는 언어별로 캐시되므로 되돌리면 바로 표시됩니다.</string>
     <string name="settings_metadata_key_from_phone">다른 기기에서 키 가져오기</string>
     <string name="settings_metadata_key_from_phone_desc">아무 기기(휴대폰, 컴퓨터 또는 다른 TV)의 브라우저에서 주소를 열고 TMDB에 로그인한 뒤 키를 보내세요. 리모컨으로 입력할 필요가 없습니다.</string>
-    <string name="settings_metadata_key_received">TMDB 키를 받았습니다</string>
     <string name="settings_tmdb_api_key">TMDB API 키(v3)</string>
     <string name="settings_metadata_empty_title">조회할 제목을 입력하세요.</string>
     <string name="settings_metadata_server_unavailable">메타데이터 서버에 연결하지 못했습니다. 네트워크/키/URL을 확인하세요.</string>
@@ -1616,7 +1615,6 @@
     <string name="settings_theintrodb_no_key">키 없음 · 이 네트워크의 무료 한도</string>
     <string name="settings_theintrodb_invalid">키가 거부되었습니다</string>
     <string name="settings_theintrodb_unreachable">TheIntroDB에 연결할 수 없습니다</string>
-    <string name="settings_theintrodb_key_received">TheIntroDB 키를 받았습니다</string>
     <string name="settings_theintrodb_attribution">건너뛰기 시간은 TheIntroDB와 커뮤니티가 제공합니다. 이 제품은 TheIntroDB의 보증을 받지 않았습니다.</string>
     <string name="settings_heading_metadata">메타데이터</string>
     <string name="settings_tmdb">TMDB</string>

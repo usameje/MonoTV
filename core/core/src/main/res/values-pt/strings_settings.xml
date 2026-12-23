@@ -148,7 +148,6 @@
     <string name="settings_metadata_language_description">Idioma das sinopses, gêneros e títulos do TMDB. Campos que o TMDB não traduziu permanecem em inglês. Os detalhes ficam em cache por idioma, então voltar é instantâneo.</string>
     <string name="settings_metadata_key_from_phone">Obter a chave por outro dispositivo</string>
     <string name="settings_metadata_key_from_phone_desc">Abra o endereço no navegador de qualquer aparelho — celular, computador ou outra TV —, entre no TMDB lá e envie a chave. Nada para digitar pelo controle.</string>
-    <string name="settings_metadata_key_received">Chave do TMDB recebida</string>
     <string name="settings_tmdb_api_key">Chave de API do TMDB (v3)</string>
     <string name="settings_metadata_empty_title">Insira um título para pesquisar.</string>
     <string name="settings_metadata_server_unavailable">Não foi possível acessar o servidor de metadados — verifique a rede/chave/URL.</string>
@@ -1696,7 +1695,6 @@
     <string name="settings_theintrodb_no_key">Sem chave · a cota gratuita desta rede</string>
     <string name="settings_theintrodb_invalid">Chave não aceita</string>
     <string name="settings_theintrodb_unreachable">Não foi possível acessar o TheIntroDB</string>
-    <string name="settings_theintrodb_key_received">Chave do TheIntroDB recebida</string>
     <string name="settings_theintrodb_attribution">Os tempos para pular são fornecidos pelo TheIntroDB e sua comunidade. Este produto não é endossado pelo TheIntroDB.</string>
     <string name="settings_heading_metadata">Metadados</string>
     <string name="settings_tmdb">TMDB</string>

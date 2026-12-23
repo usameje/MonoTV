@@ -157,7 +157,6 @@
     <string name="settings_metadata_language_description">A TMDB-ből érkező tartalomleírások, műfajok és címek nyelve. Amit a TMDB nem fordított le, angolul marad. A részletek nyelvenként gyorsítótárazódnak, így a visszaváltás azonnali.</string>
     <string name="settings_metadata_key_from_phone">Kulcs lekérése másik eszközről</string>
     <string name="settings_metadata_key_from_phone_desc">Nyisd meg a címet bármelyik eszköz böngészőjében – telefonon, számítógépen vagy egy másik tévén –, jelentkezz be ott a TMDB-be, és küldd át a kulcsot. Semmit sem kell a távirányítóval begépelni.</string>
-    <string name="settings_metadata_key_received">TMDB-kulcs megérkezett</string>
     <string name="settings_tmdb_api_key">TMDB API-kulcs (v3)</string>
     <string name="settings_metadata_empty_title">Adj meg egy címet a kereséshez.</string>
     <string name="settings_metadata_server_unavailable">A metaadat-kiszolgáló nem érhető el — ellenőrizd a hálózatot / kulcsot / URL-t.</string>
@@ -1656,7 +1655,6 @@
     <string name="settings_theintrodb_no_key">Nincs kulcs · a hálózat ingyenes kerete</string>
     <string name="settings_theintrodb_invalid">A kulcsot nem fogadta el</string>
     <string name="settings_theintrodb_unreachable">A TheIntroDB nem érhető el</string>
-    <string name="settings_theintrodb_key_received">TheIntroDB-kulcs megérkezett</string>
     <string name="settings_theintrodb_attribution">A kihagyási időpontokat a TheIntroDB és közössége biztosítja. Ezt a terméket a TheIntroDB nem támogatja.</string>
     <string name="settings_heading_metadata">Metaadatok</string>
     <string name="settings_tmdb">TMDB</string>

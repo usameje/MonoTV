@@ -147,7 +147,6 @@
     <string name="settings_metadata_language_description">TMDB से आने वाले कथानक, शैली और शीर्षक की भाषा। जिन फ़ील्ड का TMDB ने अनुवाद नहीं किया है वे अंग्रेज़ी में रहेंगे। विवरण हर भाषा के लिए अलग कैश होते हैं, इसलिए वापस बदलना तुरंत होता है।</string>
     <string name="settings_metadata_key_from_phone">दूसरे डिवाइस से कुंजी लें</string>
     <string name="settings_metadata_key_from_phone_desc">किसी भी डिवाइस — फ़ोन, कंप्यूटर या दूसरा टीवी — के ब्राउज़र में पता खोलें, वहाँ TMDB में साइन इन करें और कुंजी भेजें। रिमोट से कुछ टाइप नहीं करना।</string>
-    <string name="settings_metadata_key_received">TMDB कुंजी मिली</string>
     <string name="settings_tmdb_api_key">TMDB API कुंजी (v3)</string>
     <string name="settings_metadata_empty_title">खोजने के लिए कोई शीर्षक दर्ज करें।</string>
     <string name="settings_metadata_server_unavailable">मेटाडेटा सर्वर तक नहीं पहुँचा जा सका — नेटवर्क / कुंजी / URL जाँचें।</string>
@@ -1656,7 +1655,6 @@
     <string name="settings_theintrodb_no_key">कोई कुंजी नहीं · इस नेटवर्क का मुफ़्त कोटा</string>
     <string name="settings_theintrodb_invalid">कुंजी स्वीकार नहीं हुई</string>
     <string name="settings_theintrodb_unreachable">TheIntroDB तक नहीं पहुँच सके</string>
-    <string name="settings_theintrodb_key_received">TheIntroDB कुंजी मिली</string>
     <string name="settings_theintrodb_attribution">छोड़ने के समय TheIntroDB और उसके समुदाय द्वारा दिए जाते हैं। यह उत्पाद TheIntroDB द्वारा समर्थित नहीं है।</string>
     <string name="settings_heading_metadata">मेटाडेटा</string>
     <string name="settings_tmdb">TMDB</string>

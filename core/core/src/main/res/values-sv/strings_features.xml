@@ -204,6 +204,7 @@
     <string name="recording_record_now">Spela in nu</string>
     <string name="recording_record_programme">Spela in det här programmet</string>
     <string name="recording_stop">Stoppa inspelningen</string>
+    <string name="recording_cancel">Avbryt inspelningen</string>
     <string name="recording_delete_message">Tar bort inspelningen och dess fil från den här enheten. Det går inte att ångra.</string>
     <string name="recording_record_series">Spela in varje sändning</string>
     <string name="recording_stop_series">Sluta spela in varje sändning</string>
