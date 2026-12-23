@@ -94,7 +94,8 @@
     <string name="content_rename_channel">Aldatu kanalaren izena</string>
     <string name="content_reorder_channel">Berrantolatu kanala</string>
     <string name="content_hide_channel">Ezkutatu kanala</string>
-    <string name="content_hidden_note">Ezkutatuta. Berriz erakusteko: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
+    <string name="content_hidden_note">Ezkutatuta. Berriz erakusteko:</string>
+    <string name="content_shown_again">Berriz ikusgai</string>
     <string name="content_remove_history">Kendu historiatik</string>
     <string name="content_remove_continue">Kendu Jarraitu ikusten ataletik</string>
     <string name="content_title_gone">Izenburu hau jada ez dago zure zerrendan</string>

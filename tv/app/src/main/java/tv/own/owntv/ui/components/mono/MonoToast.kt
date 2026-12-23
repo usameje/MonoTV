@@ -5,6 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -17,8 +20,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -87,18 +94,44 @@ private fun ToastCard(message: ToastMessage, modifier: Modifier) {
     Row(
         modifier = modifier.widthIn(max = MAX_WIDTH)
             .background(colors.popupSurfaceBare, shape)
-            .border(1.dp, colors.popupBorder, shape)
+            .border(Dp.Hairline, colors.popupBorder, shape)
             .padding(horizontal = spacing.lg, vertical = spacing.md),
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OwnTVIcon(icon, tint, Modifier.size(20.dp))
-        MonoText(
-            text = message.text,
-            style = MonoThemeTokens.typography.label,
-            color = colors.onBackground,
-            maxLines = MAX_LINES,
-            overflow = TextOverflow.Ellipsis,
-        )
+        OwnTVIcon(icon, tint, Modifier.size(20.dp), strokeWidth = 1.25.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+            MonoText(
+                text = message.text,
+                style = textStyle(),
+                color = colors.onBackground,
+                maxLines = MAX_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (message.path.isNotEmpty()) ToastPath(message.path)
+        }
+    }
+}
+
+/** The menus' text size in a light weight: a message is read in passing. */
+@Composable
+private fun textStyle() = MonoThemeTokens.typography.label.copy(fontWeight = FontWeight.Normal)
+
+/** "Settings › Content › Customize", with arrows the way the page is read. A line ends after an arrow, never inside a name. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ToastPath(path: List<String>) {
+    val colors = MonoThemeTokens.colors
+    val gap = MonoThemeTokens.spacing.sm
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs)) {
+        path.forEachIndexed { i, name ->
+            Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
+                MonoText(text = name, style = textStyle(), color = colors.onSurfaceMuted)
+                if (i < path.lastIndex) {
+                    OwnTVIcon(OwnTVIcon.CHEVRON, colors.onSurfaceMuted, Modifier.size(12.dp).graphicsLayer { rotationZ = if (rtl) 180f else 0f }, strokeWidth = 1.25.dp)
+                }
+            }
+        }
     }
 }

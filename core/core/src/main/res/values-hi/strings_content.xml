@@ -116,7 +116,8 @@
     <string name="content_rename_channel">चैनल का नाम बदलें</string>
     <string name="content_reorder_channel">चैनल का क्रम बदलें</string>
     <string name="content_hide_channel">चैनल छिपाएँ</string>
-    <string name="content_hidden_note">छिपाया गया। फिर से दिखाने के लिए: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
+    <string name="content_hidden_note">छिपाया गया। फिर से दिखाने के लिए:</string>
+    <string name="content_shown_again">फिर से दिखाया गया</string>
     <string name="content_remove_history">देखने के इतिहास से हटाएँ</string>
     <string name="content_remove_continue">देखना जारी रखें से हटाएँ</string>
     <string name="content_title_gone">यह शीर्षक अब आपकी प्लेलिस्ट में नहीं है</string>

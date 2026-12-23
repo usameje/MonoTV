@@ -35,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import androidx.tv.material3.Text
 import tv.own.owntv.R
+import tv.own.owntv.ui.components.mono.rememberShownAgainNote
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.features.settings.StageFullPage
 import tv.own.owntv.features.settings.StageSettingRow
@@ -68,6 +69,7 @@ import tv.own.owntv.core.customize.SpanSelector
 @Composable
 fun CustomizeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val vm: CustomizeViewModel = koinViewModel()
+    val shownAgain = rememberShownAgainNote()
     val section by vm.section.collectAsStateWithLifecycle()
     val rows by vm.rows.collectAsStateWithLifecycle()
     val hiddenChannels by vm.hiddenChannels.collectAsStateWithLifecycle()
@@ -283,7 +285,7 @@ fun CustomizeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                                 title = label.ifBlank { key },
                                 desc = null,
                                 value = SettingValue.Action(unhide),
-                                onClick = { vm.unhideChannel(key) },
+                                onClick = { vm.unhideChannel(key); shownAgain() },
                                 help = SettingHelp(label.ifBlank { key }, stringResource(R.string.settings_customize_unhide_description), hints = settingHints(SettingValue.Action(unhide), pinnable = false)),
                                 modifier = if (hiddenIndex == 0) Modifier.upTo(firstFocus) else Modifier,
                             )
@@ -328,7 +330,7 @@ fun CustomizeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                                     if (vm.finishRenameRange(row) == null) renaming = row
                                 }
                             },
-                            onToggleHidden = { vm.setCategoryHidden(row, !row.hidden) },
+                            onToggleHidden = { vm.setCategoryHidden(row, !row.hidden); if (row.hidden) shownAgain() },
                             onHideLongPress = { dialogReturn = rowFocusers[row.key]; vm.beginRange(row) },
                             onPickRangeEnd = {
                                 if (row.key == rangeAnchorKey) vm.cancelRange()
@@ -488,7 +490,7 @@ fun CustomizeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         RangeHideDialog(
             count = count,
             onHide = { vm.applyRange(row, hidden = true); rangeEnd = null },
-            onShow = { vm.applyRange(row, hidden = false); rangeEnd = null },
+            onShow = { vm.applyRange(row, hidden = false); rangeEnd = null; shownAgain() },
             onDismiss = { vm.cancelRange(); rangeEnd = null },
         )
     }

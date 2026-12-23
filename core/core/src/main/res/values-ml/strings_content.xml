@@ -116,7 +116,8 @@
     <string name="content_rename_channel">ചാനലിന്റെ പേര് മാറ്റുക</string>
     <string name="content_reorder_channel">ചാനലിന്റെ ക്രമം മാറ്റുക</string>
     <string name="content_hide_channel">ചാനൽ മറയ്ക്കുക</string>
-    <string name="content_hidden_note">മറച്ചു. വീണ്ടും കാണിക്കാൻ: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
+    <string name="content_hidden_note">മറച്ചു. വീണ്ടും കാണിക്കാൻ:</string>
+    <string name="content_shown_again">വീണ്ടും കാണിക്കുന്നു</string>
     <string name="content_remove_history">കണ്ടവയുടെ ചരിത്രത്തിൽ നിന്ന് നീക്കുക</string>
     <string name="content_remove_continue">കാണുന്നത് തുടരുക എന്നതിൽ നിന്ന് നീക്കുക</string>
     <string name="content_title_gone">ഈ ശീർഷകം ഇപ്പോൾ നിങ്ങളുടെ പ്ലേലിസ്റ്റിൽ ഇല്ല</string>

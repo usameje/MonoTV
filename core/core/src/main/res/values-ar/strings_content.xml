@@ -152,7 +152,8 @@
     <string name="content_rename_channel">إعادة تسمية القناة</string>
     <string name="content_reorder_channel">إعادة ترتيب القناة</string>
     <string name="content_hide_channel">إخفاء القناة</string>
-    <string name="content_hidden_note">تم الإخفاء. لإظهاره من جديد: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
+    <string name="content_hidden_note">تم الإخفاء. لإظهاره من جديد:</string>
+    <string name="content_shown_again">عاد للظهور</string>
     <string name="content_remove_history">إزالة من سجل المشاهدة</string>
     <string name="content_remove_continue">إزالة من متابعة المشاهدة</string>
     <string name="content_title_gone">لم يعد هذا العنوان في قائمة التشغيل</string>

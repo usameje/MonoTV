@@ -116,7 +116,8 @@
     <string name="content_rename_channel">Csatorna átnevezése</string>
     <string name="content_reorder_channel">Csatorna átrendezése</string>
     <string name="content_hide_channel">Csatorna elrejtése</string>
-    <string name="content_hidden_note">Elrejtve. Újbóli megjelenítés: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
+    <string name="content_hidden_note">Elrejtve. Újbóli megjelenítés:</string>
+    <string name="content_shown_again">Újra látható</string>
     <string name="content_remove_history">Eltávolítás az előzményekből</string>
     <string name="content_remove_continue">Eltávolítás innen: Folytatás</string>
     <string name="content_title_gone">Ez a cím már nincs a lejátszási listádon</string>

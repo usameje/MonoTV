@@ -138,7 +138,8 @@
     <string name="content_rename_channel">Перейменувати канал</string>
     <string name="content_reorder_channel">Змінити порядок каналу</string>
     <string name="content_hide_channel">Сховати канал</string>
-    <string name="content_hidden_note">Приховано. Показати знову: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
+    <string name="content_hidden_note">Приховано. Показати знову:</string>
+    <string name="content_shown_again">Знову показується</string>
     <string name="content_remove_history">Прибрати з історії</string>
     <string name="content_remove_continue">Прибрати з «Продовжити перегляд»</string>
     <string name="content_title_gone">Цієї назви більше немає у вашому плейлисті</string>

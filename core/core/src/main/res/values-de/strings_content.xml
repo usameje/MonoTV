@@ -116,7 +116,8 @@
     <string name="content_rename_channel">Sender umbenennen</string>
     <string name="content_reorder_channel">Sender neu anordnen</string>
     <string name="content_hide_channel">Sender ausblenden</string>
-    <string name="content_hidden_note">Ausgeblendet. Wieder einblenden: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
+    <string name="content_hidden_note">Ausgeblendet. Wieder einblenden:</string>
+    <string name="content_shown_again">Wird wieder angezeigt</string>
     <string name="content_remove_history">Aus dem Wiedergabeverlauf entfernen</string>
     <string name="content_remove_continue">Aus „Weiterschauen“ entfernen</string>
     <string name="content_title_gone">Dieser Titel ist nicht mehr in deiner Playlist</string>

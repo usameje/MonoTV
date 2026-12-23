@@ -116,7 +116,8 @@
     <string name="content_rename_channel">চ্যানেলের নাম বদলান</string>
     <string name="content_reorder_channel">চ্যানেলের ক্রম বদলান</string>
     <string name="content_hide_channel">চ্যানেল লুকান</string>
-    <string name="content_hidden_note">লুকানো হয়েছে। আবার দেখাতে: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
+    <string name="content_hidden_note">লুকানো হয়েছে। আবার দেখাতে:</string>
+    <string name="content_shown_again">আবার দেখানো হচ্ছে</string>
     <string name="content_remove_history">দেখার ইতিহাস থেকে সরান</string>
     <string name="content_remove_continue">দেখা চালিয়ে যান থেকে সরান</string>
     <string name="content_title_gone">এই শিরোনামটি আর আপনার প্লেলিস্টে নেই</string>

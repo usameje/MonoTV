@@ -26,7 +26,13 @@ import kotlinx.coroutines.launch
 enum class ToastKind { INFO, ERROR, SUCCESS }
 
 /** One message handed to the toast. Compared by identity: the same words said twice are two messages. */
-class ToastMessage internal constructor(val text: String, val durationMs: Long, val kind: ToastKind)
+class ToastMessage internal constructor(
+    val text: String,
+    val durationMs: Long,
+    val kind: ToastKind,
+    /** The names of a place in the app, outermost first, on a line of their own under [text]. */
+    val path: List<String> = emptyList(),
+)
 
 /**
  * The app's one toast (`docs/design/prime-ux-spec.md`, §3 "Toast"). Every page sends to it through
@@ -52,8 +58,8 @@ class InAppToastState {
     /** The tab bar's height, once it was drawn. Kept on pages without the bar, so the toast has one place. */
     internal var tabBarHeightPx by mutableIntStateOf(0)
 
-    fun show(text: String, durationMs: Long? = null, kind: ToastKind = ToastKind.INFO): ToastMessage =
-        ToastMessage(text, durationMs ?: readingTimeMs(text), kind).also { requested = it }
+    fun show(text: String, durationMs: Long? = null, kind: ToastKind = ToastKind.INFO, path: List<String> = emptyList()): ToastMessage =
+        ToastMessage(text, durationMs ?: readingTimeMs(text), kind, path).also { requested = it }
 
     /** Takes [message] away early. Does nothing when another one has replaced it. */
     fun dismiss(message: ToastMessage) {

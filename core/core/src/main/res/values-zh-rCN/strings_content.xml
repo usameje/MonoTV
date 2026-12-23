@@ -107,7 +107,8 @@
     <string name="content_rename_channel">重命名频道</string>
     <string name="content_reorder_channel">重新排列频道</string>
     <string name="content_hide_channel">隐藏频道</string>
-    <string name="content_hidden_note">已隐藏。重新显示：<xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
+    <string name="content_hidden_note">已隐藏。重新显示：</string>
+    <string name="content_shown_again">已重新显示</string>
     <string name="content_remove_history">从观看记录中移除</string>
     <string name="content_remove_continue">从“继续观看”中移除</string>
     <string name="content_title_gone">此内容已不在您的播放列表中</string>

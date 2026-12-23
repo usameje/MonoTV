@@ -116,7 +116,8 @@
     <string name="content_rename_channel">Naam van zender wijzigen</string>
     <string name="content_reorder_channel">Zender opnieuw ordenen</string>
     <string name="content_hide_channel">Zender verbergen</string>
-    <string name="content_hidden_note">Verborgen. Weer tonen: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
+    <string name="content_hidden_note">Verborgen. Weer tonen:</string>
+    <string name="content_shown_again">Weer zichtbaar</string>
     <string name="content_remove_history">Uit kijkgeschiedenis verwijderen</string>
     <string name="content_remove_continue">Verwijderen uit Verder kijken</string>
     <string name="content_title_gone">Deze titel staat niet meer in je afspeellijst</string>

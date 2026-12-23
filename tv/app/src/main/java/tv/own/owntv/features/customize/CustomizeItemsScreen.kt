@@ -36,6 +36,7 @@ import org.koin.androidx.compose.koinViewModel
 import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.rememberShownAgainNote
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.features.settings.StageFullPage
 import tv.own.owntv.features.settings.StageSettingRow
@@ -67,6 +68,7 @@ fun CustomizeItemsScreen(
 ) {
     val parentVm: CustomizeViewModel = koinViewModel()
     val vm: CustomizeItemsViewModel = koinViewModel()
+    val shownAgain = rememberShownAgainNote()
     val selectedCategory by parentVm.selectedCategory.collectAsStateWithLifecycle()
     val section by parentVm.section.collectAsStateWithLifecycle()
     val isLive = section == MediaType.LIVE
@@ -288,7 +290,7 @@ fun CustomizeItemsScreen(
                             },
                             onMove = { dialogReturn = rowFocusers[row.key]; movingItem = row },
                             onRemoveFromCategory = if (catInfo?.isCustom == true) ({ vm.removeFromCategory(row) }) else null,
-                            onToggleHidden = { vm.setItemHidden(row, !row.hidden) },
+                            onToggleHidden = { vm.setItemHidden(row, !row.hidden); if (row.hidden) shownAgain() },
                             onHideLongPress = { dialogReturn = rowFocusers[row.key]; vm.beginRange(row) },
                             onPickRangeEnd = {
                                 if (row.key == rangeAnchorKey) vm.cancelRange()
@@ -338,7 +340,7 @@ fun CustomizeItemsScreen(
         ItemsRangeHideDialog(
             count = count,
             onHide = { vm.applyRange(row, hidden = true); rangeEnd = null },
-            onShow = { vm.applyRange(row, hidden = false); rangeEnd = null },
+            onShow = { vm.applyRange(row, hidden = false); rangeEnd = null; shownAgain() },
             onDismiss = { vm.cancelRange(); rangeEnd = null },
         )
     }

@@ -205,8 +205,10 @@
     <string name="content_reorder_channel">Reorder channel</string>
     <!-- Translators: Context-menu option to hide a channel from the list. -->
     <string name="content_hide_channel">Hide channel</string>
-    <!-- Translators: Short message after a channel, film, series or category was hidden. The first name is "Settings", the second the settings page that brings it back. -->
-    <string name="content_hidden_note">Hidden. To show it again: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
+    <!-- Translators: Short message after a channel, film, series or category was hidden. The path to the settings page that brings it back is drawn on the next line. -->
+    <string name="content_hidden_note">Hidden. To show it again:</string>
+    <!-- Translators: Short message after a hidden category, channel or title was set to show again. -->
+    <string name="content_shown_again">Shown again</string>
     <!-- Translators: Context-menu option to remove content from watch history. -->
     <string name="content_remove_history">Remove from History</string>
     <!-- Translators: Long-press action on a "Continue watching" card: takes the title out of that row (its resume position is cleared). -->

@@ -107,7 +107,8 @@
     <string name="content_rename_channel">チャンネル名を変更</string>
     <string name="content_reorder_channel">チャンネルを並べ替え</string>
     <string name="content_hide_channel">チャンネルを非表示</string>
-    <string name="content_hidden_note">非表示にしました。再表示: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
+    <string name="content_hidden_note">非表示にしました。再表示:</string>
+    <string name="content_shown_again">再表示しました</string>
     <string name="content_remove_history">視聴履歴から削除</string>
     <string name="content_remove_continue">「視聴を続ける」から削除</string>
     <string name="content_title_gone">このタイトルはプレイリストにありません</string>

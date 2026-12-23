@@ -134,7 +134,8 @@
     <string name="content_rename_channel">Přejmenovat kanál</string>
     <string name="content_reorder_channel">Změnit pořadí kanálu</string>
     <string name="content_hide_channel">Skrýt kanál</string>
-    <string name="content_hidden_note">Skryto. Znovu zobrazit: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
+    <string name="content_hidden_note">Skryto. Znovu zobrazit:</string>
+    <string name="content_shown_again">Znovu se zobrazuje</string>
     <string name="content_remove_history">Odebrat z historie</string>
     <string name="content_remove_continue">Odebrat z Pokračovat ve sledování</string>
     <string name="content_title_gone">Tento titul už ve vašem playlistu není</string>

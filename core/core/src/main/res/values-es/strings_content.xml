@@ -125,7 +125,8 @@
     <string name="content_rename_channel">Cambiar nombre del canal</string>
     <string name="content_reorder_channel">Reordenar canal</string>
     <string name="content_hide_channel">Ocultar canal</string>
-    <string name="content_hidden_note">Oculto. Para volver a mostrarlo: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
+    <string name="content_hidden_note">Oculto. Para volver a mostrarlo:</string>
+    <string name="content_shown_again">Se muestra de nuevo</string>
     <string name="content_remove_history">Eliminar del historial</string>
     <string name="content_remove_continue">Quitar de Seguir viendo</string>
     <string name="content_title_gone">Este título ya no está en tu lista</string>

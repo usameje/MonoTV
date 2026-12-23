@@ -116,7 +116,8 @@
     <string name="content_rename_channel">Gi kanalen nytt navn</string>
     <string name="content_reorder_channel">Endre rekkefølge for kanal</string>
     <string name="content_hide_channel">Skjul kanal</string>
-    <string name="content_hidden_note">Skjult. Vis igjen: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
+    <string name="content_hidden_note">Skjult. Vis igjen:</string>
+    <string name="content_shown_again">Vises igjen</string>
     <string name="content_remove_history">Fjern fra seerhistorikken</string>
     <string name="content_remove_continue">Fjern fra Fortsett å se</string>
     <string name="content_title_gone">Denne tittelen er ikke lenger i spillelisten din</string>

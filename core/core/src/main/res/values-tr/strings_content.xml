@@ -116,7 +116,8 @@
     <string name="content_rename_channel">Kanalı yeniden adlandır</string>
     <string name="content_reorder_channel">Kanalı yeniden sırala</string>
     <string name="content_hide_channel">Kanalı gizle</string>
-    <string name="content_hidden_note">Gizlendi. Yeniden göstermek için: <xliff:g id="settings">%1$s</xliff:g> › <xliff:g id="page">%2$s</xliff:g></string>
+    <string name="content_hidden_note">Gizlendi. Yeniden göstermek için:</string>
+    <string name="content_shown_again">Yeniden gösteriliyor</string>
     <string name="content_remove_history">İzleme geçmişinden kaldır</string>
     <string name="content_remove_continue">İzlemeye devam et listesinden kaldır</string>
     <string name="content_title_gone">Bu yapım artık oynatma listenizde yok</string>
