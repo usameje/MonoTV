@@ -11,30 +11,29 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.displayLabel
+import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.shared.epg.isolated
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
-import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** Country and tags always fit; only a playlist's very long name can reach this, and the name keeps room beside it. */
-private val DetailMaxWidth = 112.dp
+private val BadgeMaxWidth = 112.dp
 
 /**
- * A category's name with what tells it apart from another of the same name right after it, small and muted.
- * Both begin at the start side of the interface, whatever language the name is in. Where room is short the
- * name is cut, not the detail.
+ * A category's name in one line with its label badge right after it. Both begin at the start side of the
+ * interface, whatever language the name is in. Where room is short the name is cut, not the badge.
+ * [onFocusFill]: the row is focused, so the badge lies on the light fill.
  */
 @Composable
 internal fun MonoCategoryName(
     label: CategoryLabel,
     style: TextStyle,
     color: Color,
-    detailColor: Color,
     modifier: Modifier = Modifier,
+    onFocusFill: Boolean = false,
 ) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         MonoText(
@@ -46,17 +45,7 @@ internal fun MonoCategoryName(
             textAlign = TextAlign.Start,
             modifier = Modifier.weight(1f, fill = false),
         )
-        label.detail?.let { detail ->
-            MonoText(
-                text = detail.westernDigits(),
-                style = MonoThemeTokens.typography.meta.copy(fontSize = 13.sp, lineHeight = 18.sp),
-                color = detailColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.widthIn(max = DetailMaxWidth),
-            )
-        }
+        label.detail?.let { MonoTechBadge(it, Modifier.widthIn(max = BadgeMaxWidth), onFocusFill = onFocusFill) }
     }
 }
 
@@ -64,10 +53,6 @@ internal fun MonoCategoryName(
 @Composable
 internal fun monoCategoryLabel(item: LiveRailItem): CategoryLabel = item.label ?: CategoryLabel(item.displayLabel())
 
-/** Name and detail in one line, where a popup takes its title as a text. */
-@Composable
-internal fun monoCategoryTitle(item: LiveRailItem): String = monoCategoryText(monoCategoryLabel(item))
-
-/** [label] as one text, its two parts kept apart whatever direction they are written in. */
+/** [label] as one text, for a sentence that names a category: its two parts kept apart whatever direction they are written in. */
 internal fun monoCategoryText(label: CategoryLabel): String =
     listOfNotNull(label.name, label.detail).joinToString(" ") { isolated(it.westernDigits()) }

@@ -6,9 +6,16 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * A live channel's, category's or heading's name as a screen shows it, and what was taken off it: the
  * [countries] in front, the quality and codec [tags] in their order. [qualityRank] is the picture quality
- * the tags promise (0 unknown, 1 SD, 2 HD, 3 FHD, 4 4K).
+ * the tags promise (0 unknown, 1 SD, 2 HD, 3 FHD, 4 4K). [front] is all that stood before the name, in the
+ * provider's order: what a category's badge always shows ([CategoryLabels]).
  */
-data class LiveName(val name: String, val countries: List<String>, val tags: List<String>, val qualityRank: Int)
+data class LiveName(
+    val name: String,
+    val countries: List<String>,
+    val tags: List<String>,
+    val qualityRank: Int,
+    val front: List<String> = countries,
+)
 
 /**
  * The one cleaning of live names, for any provider. Only for showing: what is stored, searched and matched
@@ -38,7 +45,8 @@ object LiveNames {
         val text = RaisedLetters.mark(Pictographs.clean(PlainLetters.of(raw.filterNot(::isInvisible))))
         val countries = mutableListOf<String>()
         val front = mutableListOf<String>()
-        val afterFront = takeFront(trimEdges(text), countries, front)
+        val inOrder = mutableListOf<String>()
+        val afterFront = takeFront(trimEdges(text), countries, front, inOrder)
         val end = mutableListOf<String>()
         // "8K RAW": with nothing but tags before it, RAW is one more of them.
         val bare = if (front.isNotEmpty() && afterFront.equals(RAW, ignoreCase = true)) "".also { end += RAW } else takeEnd(afterFront, end)
@@ -47,7 +55,8 @@ object LiveNames {
         val name = tidy(if (anyInside) bare.replace(RAISED, " ") else bare)
         val rank = rankOf(end).takeIf { it > 0 } ?: rankOf(front + inside + words(text))
         val tags = (front + inside + end).map(::spelled).distinct()
-        if (name.any(Char::isLetterOrDigit)) return LiveName(name, countries.distinct(), tags - BRAND, rank)
+        val before = inOrder.map(::spelled).distinct() - BRAND
+        if (name.any(Char::isLetterOrDigit)) return LiveName(name, countries.distinct(), tags - BRAND, rank, before)
         // Nothing but tags. A brand is then the name; else the tags are, and a name of pure decoration stays.
         if (BRAND in tags) return LiveName(BRAND, countries.distinct(), tags - BRAND, rank)
         val rest = tidy(afterFront.replace(RAISED, " $1 ")).ifEmpty { front.joinToString(" ") }
@@ -56,13 +65,14 @@ object LiveNames {
     }
 
     /** Country prefixes and tags in front come in any order: "8K: DE| North", "DE| 8K: North". */
-    private fun takeFront(from: String, countries: MutableList<String>, tags: MutableList<String>): String {
+    private fun takeFront(from: String, countries: MutableList<String>, tags: MutableList<String>, inOrder: MutableList<String>): String {
         var text = from
         while (text.isNotEmpty()) {
             val tag = FRONT_TAG.matchAt(text, 0) ?: LOOSE_FRONT_TAG.matchAt(text, 0)
             val match = tag ?: COUNTRY.matchAt(text, 0)?.takeIf(::isCountry) ?: break
             val found = match.groupValues.drop(1).first { it.isNotEmpty() }.uppercase()
             if (tag != null) tags += found else countries += found
+            inOrder += found
             text = trimStart(text.substring(match.range.last + 1))
         }
         return text

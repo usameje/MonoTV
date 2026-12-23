@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.core.live.CategoryLabels
+import tv.own.owntv.core.live.CategoryNameSource
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.LiveName
 import tv.own.owntv.core.live.PlainLetters
@@ -40,27 +41,31 @@ internal data class MonoBrowseHost(
 
 /** The rail's own category name, provider tags stripped, `All` from [allLabelRes]. */
 @Composable
-internal fun monoVodCategoryLabel(item: LiveRailItem, allLabelRes: Int): String {
+private fun monoVodCategoryLabel(item: LiveRailItem, allLabelRes: Int): String {
     val raw = item.displayLabel(allLabelRes)
     return remember(raw) { readVodCategory(raw).name }
 }
 
-/** The same name with the badge that tells it apart from an equal one ([vodCategoryLabels]). */
+/** The same name with its badge ([vodCategoryLabels]). */
 @Composable
 internal fun monoVodCategory(item: LiveRailItem, allLabelRes: Int): CategoryLabel =
     item.label ?: CategoryLabel(monoVodCategoryLabel(item, allLabelRes))
 
-/** The categories' names as Movies and Series show them, equal ones told apart by the rule of the Live list ([CategoryLabels]). */
-internal fun vodCategoryLabels(names: List<String>, playlists: List<String?>): List<CategoryLabel> = CategoryLabels.of(
-    names.map(::readVodCategory),
-    playlists,
-)
+/** The categories' names as Movies and Series show them, with badges by the rule of the Live list ([CategoryLabels]). */
+internal fun vodCategoryLabels(categories: List<CategoryNameSource>): List<CategoryLabel> = CategoryLabels.of(categories, ::readVodCategory)
 
 /** [ProviderTags] does not know the raised capital V (U+2C7D), so it gets the raised small one: a tag is upper case anyway. */
 private fun readVodCategory(raw: String): LiveName {
     val read = ProviderTags.parse(raw.replace('\u2C7D', '\u1D5B'))
-    return LiveName(PlainLetters.flat(read.name.ifBlank { raw }), listOfNotNull(read.country), read.tags, 0)
+    val countries = listOfNotNull(read.country)
+    return LiveName(PlainLetters.flat(read.name.ifBlank { raw }), countries, read.tags, 0, countries + frontTags(raw).filter { it in read.tags })
 }
+
+/** The raised words [raw] begins with, after its country: tags that stand in front of the name. */
+private fun frontTags(raw: String): List<String> = ProviderTags.withoutCountryPrefix(raw.replace('\u2C7D', '\u1D5B')).trim().split(' ')
+    .map { ProviderTags.parse("x$it") }
+    .takeWhile { it.name == "x" }
+    .flatMap { it.tags }
 
 /** Navigation level inside the Movies or Series tab (persisted across detached Details). */
 internal sealed interface MonoBrowseLevel {

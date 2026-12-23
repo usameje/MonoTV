@@ -188,20 +188,27 @@ One cleaning for all three, only for showing. A name the **user** typed is shown
 
 A heading keeps its shape test on the provider's name (3.1); only its title is cleaned. Nothing is written. The stored name, search key, guide matching and Customize stay as they are. Results are cached by name.
 
-### 3.3 Categories with the same name — `CategoryLabels`
+### 3.3 Labels of categories — `CategoryLabels`
 
-Names are cleaned as in 3.2 and compared ignoring case and repeated spaces. If two or more are equal, each gets a **second, muted text** after the name, computed **after** cleaning and holding **only what differs**. A tag they all have is left out, and one with nothing left shows no detail. The first step that makes all of them different wins:
+**Changed by the owner on 2026-12-23.** What the provider writes in front of a category and `LiveNames` takes off (`AR`, `US`, `VIP`, `4K`; never the brand `8K`) **always** shows as the label badge beside the name, not only when two names are equal. It keeps the provider's order. A name the user typed stays exactly as typed and never has a badge. Only categories: channel names and headings have none.
 
-1. the country; 2. the tags; 3. both; 4. the playlist's name, when more than one is active; 5. all together; 6. a number in the provider's order for those still equal: `(1)`, `(2)`.
+Names are cleaned as in 3.2 and compared ignoring case and repeated spaces. If two or more are equal, each badge also gets **what differs**, without saying anything twice. A tag they all have is left out. The first step that makes all of them different wins:
+
+1. what stood in front; 2. that and the other tags; 3. that and the playlist's name, when more than one is active; 4. all together; 5. a number in the provider's order for those still equal: `(1)`, `(2)`.
 
 | Provider names | Shown |
 | :-- | :-- |
-| `DE\| Sports`, `UK\| Sports` | Sports · DE, Sports · UK |
-| `Sports`, `Sports ᴴᴰ` | Sports, Sports · HD |
-| `AR 8K HD`, `AR 8K HEVC`, `AR 8K RAW` | 8K · HD, 8K · HEVC, 8K · RAW |
-| `Films HD HEVC`, `Films HD` | Films · HEVC, Films |
-| `Sports` in two playlists | Sports · Home list, Sports · Travel list |
-| `Kids`, `Kids` in one playlist | Kids (1), Kids (2) |
+| `DE\| Sports`, `UK\| Kids` | Sports [DE], Kids [UK] |
+| `\|VIP\| Films` | Films [VIP] |
+| `VIP: Films` | VIP: Films (a label with a colon stays in the name, 3.2) |
+| `Sports`, `Sports ᴴᴰ` | Sports, Sports [HD] |
+| `Kids ᴴᴰ` alone | Kids (a tag at the end is only for equal names) |
+| `AR 8K HD`, `AR 8K HEVC`, `AR 8K RAW` | 8K [AR HD], 8K [AR HEVC], 8K [AR RAW] |
+| `Films HD HEVC`, `Films HD` | Films [HEVC], Films |
+| `DE\| Sports` in two playlists | Sports [DE · Home list], Sports [DE · Travel list] |
+| `Kids`, `Kids` in one playlist | Kids [(1)], Kids [(2)] |
+
+The badge stands in the picker, the category pill, the guide's list, the category menu, the player's lists, and the same in Movies and Series, whose names have their own cleaning (`vodCategoryLabels`). A sentence that names a category says the label as text.
 
 They are never merged. **Layout:** the name starts at the start side of the interface (right in Arabic) whatever language it is in; the detail stands directly after it. Where room is short the name is cut, not the detail (only a playlist's name longer than about half the row is). The list, the timetable title and the player's lists show the same name and detail.
 

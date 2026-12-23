@@ -14,7 +14,7 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.categorylock.CategoryLockPrompts
 import tv.own.owntv.features.customize.MoveToCategoryDialog
 import tv.own.owntv.features.live.LiveRailItem
-import tv.own.owntv.features.live.displayLabel
+import tv.own.owntv.features.live.mono.monoCategoryText
 import tv.own.owntv.features.shell.components.RailCategoryMenu
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.MoveOrderOverlay
@@ -22,6 +22,7 @@ import tv.own.owntv.ui.components.SetTmdbNameDialog
 import tv.own.owntv.ui.components.TextInputDialog
 import tv.own.owntv.ui.components.ToastKind
 import tv.own.owntv.ui.components.mono.MonoTrailerScreen
+import tv.own.owntv.ui.shared.format.westernDigits
 
 /** Which popup of the browse screen is open. */
 internal class MonoBrowseDialogs<T : Any> {
@@ -126,7 +127,7 @@ private fun <T : Any> BrowsePickers(context: MonoBrowseContext<T>) {
     }
     if (dialogs.searchOpen) {
         val query by model.searchQuery.collectAsStateWithLifecycle()
-        val label = context.selectedItem?.let { monoVodCategoryLabel(it, model.allLabelRes) }
+        val label = context.selectedItem?.let { monoCategoryText(monoVodCategory(it, model.allLabelRes)) }
             ?: stringResource(model.allLabelRes)
         MonoTextInputPanel(
             title = stringResource(R.string.content_search_in, label),
@@ -249,9 +250,11 @@ private fun <T : Any> CategoryMenuOverlays(context: MonoBrowseContext<T>) {
     val lockVm = context.lockVm
     val categoryMove by model.categoryMoveState.collectAsStateWithLifecycle()
     context.dialogs.contextCategory?.takeIf { categoryMove == null }?.let { item ->
+        val label = monoVodCategory(item, model.allLabelRes)
         RailCategoryMenu(
             item = item,
-            name = item.displayLabel(model.allLabelRes),
+            name = label.name.westernDigits(),
+            badge = label.detail,
             restorePlan = model::categoryRestorePlan,
             onHide = model::hideCategory,
             onMove = model::enterCategoryMoveMode,
@@ -263,7 +266,7 @@ private fun <T : Any> CategoryMenuOverlays(context: MonoBrowseContext<T>) {
     }
     CategoryLockPrompts(
         model.mediaType,
-        nameOf = { key -> context.railItems.firstOrNull { it.key == key }?.title },
+        nameOf = { key -> context.railItems.firstOrNull { it.key == key }?.label?.let(::monoCategoryText) },
         onAction = { key, action ->
             action.run(key, model::hideCategory, model::enterCategoryMoveMode, model::restoreCategory)
         },

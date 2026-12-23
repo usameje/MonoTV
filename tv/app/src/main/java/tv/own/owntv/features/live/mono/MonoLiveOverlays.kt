@@ -21,6 +21,7 @@ import tv.own.owntv.features.shell.components.CategoryContextMenu
 import tv.own.owntv.features.vod.mono.MonoVodCategoryPicker
 import tv.own.owntv.features.vod.mono.canBeManaged
 import tv.own.owntv.ui.components.TextInputDialog
+import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.features.live.LocalChannelNames
 
 /** The menus and dialogs of the Live page, for the cards and the guide alike. */
@@ -162,8 +163,10 @@ private fun MonoLiveSecondaryDialogs(
         )
     }
     overlay.categoryMenuFor?.let { item ->
+        val label = monoCategoryLabel(item)
         CategoryContextMenu(
-            categoryName = monoCategoryTitle(item),
+            categoryName = label.name.westernDigits(),
+            badge = label.detail,
             canHide = item.canBeManaged,
             canMove = false,
             onHide = {
@@ -186,7 +189,7 @@ private fun MonoLiveSecondaryDialogs(
     // Hide is the only action this menu has that asks for the PIN first.
     CategoryLockPrompts(
         MediaType.LIVE,
-        nameOf = { key -> liveVm.railItems.value.firstOrNull { it.key == key }?.label?.name },
+        nameOf = { key -> liveVm.railItems.value.firstOrNull { it.key == key }?.label?.let(::monoCategoryText) },
         onAction = { key, action -> action.run(key, liveVm::hideCategory, {}, {}) },
     ) { key, opened ->
         if (key == liveVm.selectedKey.value) onPinClosed(opened)

@@ -363,7 +363,6 @@ private fun ChannelListHeader(
             label = title ?: CategoryLabel(stringResource(R.string.content_channel_overlay_title)),
             style = typography.label.copy(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold),
             color = colors.onBackground,
-            detailColor = colors.onSurfaceMuted,
             modifier = Modifier.weight(1f, fill = false),
         )
         MonoText(

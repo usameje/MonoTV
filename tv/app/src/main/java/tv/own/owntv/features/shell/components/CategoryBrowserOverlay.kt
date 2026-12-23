@@ -252,8 +252,8 @@ private fun MonoOverlayCategoryRow(
                 fontWeight = if (focused || active) FontWeight.SemiBold else FontWeight.Normal,
             ),
             color = fg,
-            detailColor = sub,
             modifier = Modifier.weight(1f),
+            onFocusFill = focused,
         )
         if (locked) {
             OwnTVIcon(OwnTVIcon.LOCK, sub, Modifier.size(11.dp))

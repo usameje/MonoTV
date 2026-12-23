@@ -94,6 +94,7 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.vod.mono.vodCategoryLabels
 import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.core.live.CategoryNameSource
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.KeyedPages
 import tv.own.owntv.features.live.ShownCategory
@@ -565,8 +566,12 @@ class MovieViewModel(
                 val multiSourceNames = c.sourceNames.takeIf { it.size > 1 }.orEmpty()
                 val categoriesById = cats.associateBy { it.id }
                 val labels = vodCategoryLabels(
-                    folders.map { it.displayName },
-                    folders.map { e -> e.categoryId?.let(categoriesById::get)?.sourceId?.let(multiSourceNames::get) },
+                    folders.map { e ->
+                        CategoryNameSource(
+                            e.displayName, typedByUser = e.customId != null || e.key in cust.categoryNames,
+                            e.categoryId?.let(categoriesById::get)?.sourceId?.let(multiSourceNames::get),
+                        )
+                    },
                 )
                 defaultRail + folders.mapIndexed { i, e ->
                     LiveRailItem(

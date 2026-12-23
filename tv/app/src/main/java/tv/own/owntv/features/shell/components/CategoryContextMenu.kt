@@ -53,6 +53,8 @@ fun CategoryContextMenu(
     /** Live's "Sort channels", with the order in use; null leaves it out. */
     sortValue: String? = null,
     onSort: () -> Unit = {},
+    /** The category's label badge, beside its name. */
+    badge: String? = null,
 ) {
     val focus = remember { FocusRequester() }
     var confirmingReset by remember { mutableStateOf(false) }
@@ -60,7 +62,7 @@ fun CategoryContextMenu(
     if (!confirmingReset) {
         LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
         MonoMenuPopupHost(width = 340.dp, onDismiss = onDismiss, alignment = Alignment.Center) {
-            MonoMenuHeader(title = categoryName)
+            MonoMenuHeader(title = categoryName, badge = badge)
             if (sortValue != null) {
                 MonoMenuItem(
                     text = stringResource(R.string.live_sort_channels_title),
@@ -113,6 +115,7 @@ fun CategoryContextMenu(
     if (confirmingReset) {
         RestoreConfirmPopup(
             categoryName = categoryName,
+            badge = badge,
             restoreLabel = resetLabel,
             lines = resetLines,
             onRestore = onReset,
@@ -124,6 +127,7 @@ fun CategoryContextMenu(
 @Composable
 private fun RestoreConfirmPopup(
     categoryName: String,
+    badge: String?,
     restoreLabel: String?,
     lines: List<String>?,
     onRestore: () -> Unit,
@@ -141,7 +145,7 @@ private fun RestoreConfirmPopup(
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     MonoMenuPopupHost(width = 360.dp, onDismiss = onDismiss, alignment = Alignment.Center) {
-        MonoMenuHeader(title = categoryName)
+        MonoMenuHeader(title = categoryName, badge = badge)
         MonoText(
             text = stringResource(
                 if (nothing) R.string.content_category_restore_nothing
