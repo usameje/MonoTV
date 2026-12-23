@@ -98,7 +98,7 @@ class ProviderCatalogNormGoldenTest {
     }
 
     @Test
-    fun theRuleVersionIsFive_afterTask24bFix1() {
-        assertEquals(5, ProviderCatalogMetadataParser.NORM_VERSION)
+    fun theRuleVersionIsSix_afterTheBarLookalikes() {
+        assertEquals(6, ProviderCatalogMetadataParser.NORM_VERSION)
     }
 }

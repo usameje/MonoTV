@@ -41,8 +41,9 @@ object ProviderCatalogMetadataParser {
      * `audioKind` and `subtitleLang` are stored; a bare trailing year may be at most the current year + 2.
      * 4 = Task 24e: `titleSignature` is the [NameKey] without spaces (Arabic, Turkish and accent variants share one).
      * 5 = Task 24b-fix-1: per-playlist statistical colon prefixes (`NF:`, `AMZ:`, etc.).
+     * 6 = the look-alikes of "|" ([tv.own.owntv.core.metadata.BarLookalikes]) end a tag as "|" does.
      */
-    const val NORM_VERSION = 5
+    const val NORM_VERSION = 6
 
     fun parse(
         rawName: String,

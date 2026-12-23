@@ -1016,8 +1016,9 @@ class MetadataRepository(
          * 8 = Task 24b-fix-5b: pure algorithmic 2-stage Arabic TMDB fallback (anchor-token + orthographic substitution), so v7 misses retry.
          * 9 = Task 24d: validated providerTmdbId direct lookup, so prior misses carrying a valid providerTmdbId retry.
          * 10 = Task 24d-fix: TMDB translations titles + guarded head-title cross-validation fallback, so prior subtitle-mismatch misses retry.
+         * 11 = the look-alikes of "|" ([BarLookalikes]) end a tag, so misses searched with their prefix retry.
          */
-        internal const val MATCH_HEURISTICS_VERSION = 10
+        internal const val MATCH_HEURISTICS_VERSION = 11
         private const val LOGO_HEAL_VERSION = 1
 
         internal suspend fun resolveColonPrefixes(

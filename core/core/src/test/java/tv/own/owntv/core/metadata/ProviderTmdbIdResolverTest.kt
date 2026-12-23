@@ -603,7 +603,7 @@ class ProviderTmdbIdResolverTest {
     }
 
     @Test
-    fun matchHeuristicsVersion_bumpedToTen() {
-        assertEquals(10, MetadataRepository.MATCH_HEURISTICS_VERSION)
+    fun matchHeuristicsVersion_bumpedToEleven() {
+        assertEquals(11, MetadataRepository.MATCH_HEURISTICS_VERSION)
     }
 }

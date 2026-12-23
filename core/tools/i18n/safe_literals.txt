@@ -3361,6 +3361,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	schedule_record
 2	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	set_tmdb_name
 3	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	tmdb_details
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/BarLookalikes.kt	│┃｜ǀ❘❙❚¦∣⏐￨︱║╎╏┆┇┊┋╽╿
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/ColonPrefixDetector.kt	AEW
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/ColonPrefixDetector.kt	F1
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/ColonPrefixDetector.kt	LEGO
