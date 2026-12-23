@@ -108,7 +108,7 @@ internal fun RemoteFilesPane(
     val progressFlow = remember(profile) { profile?.let(progressStore::observe) ?: flowOf(emptyMap()) }
     val progress by progressFlow.collectAsStateWithLifecycle(emptyMap())
 
-    // Where the tab is: a starting point and the folders opened inside it , or the list of starting points.
+    // Where the tab is: a starting point and the folders opened inside it, or the list of starting points.
     var rootIndex by rememberSaveable { mutableIntStateOf(-1) }
     // Saved, so coming back from the player opens the folder that was playing, not the top of the server.
     var trail by rememberSaveable { mutableStateOf(listOf<String>()) }

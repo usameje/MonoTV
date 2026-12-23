@@ -360,7 +360,7 @@ class VodTuner(
                     httpHeaders = SourceOverrides.headersWithReferer(ep.httpHeaders, source),
                     drmConfig = ep.drmConfig,
                     manifestType = ep.manifestType,
-                    )
+                )
             },
             startIndex = startIndex,
             startPositionMs = startPositionMs,

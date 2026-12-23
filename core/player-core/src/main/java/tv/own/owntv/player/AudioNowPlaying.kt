@@ -8,8 +8,9 @@ import tv.own.owntv.core.files.AudioTags
 
 /*
  * What every audio screen (the TV's HUD and top-bar bar, the phone's player) shows for the track now
- * playing, in one lookup order: the file itself and the files beside it, then the free online services when their setting is on. [http] is the app's shared
- * client, so the online lookups follow the user's proxy and DNS.
+ * playing, in one lookup order: the file itself and the files beside it, then the free online
+ * services when their setting is on. [http] is the app's shared client, so the online lookups follow
+ * the user's proxy and DNS.
  */
 
 suspend fun OwnTVPlayer.audioTags(meta: MediaMeta): AudioTags? =
