@@ -103,7 +103,7 @@ class LivePlayerHangTest {
         val app = RuntimeEnvironment.getApplication()
         val settings = SettingsRepository(app, LocaleStore.from(app))
         engine = LivePreviewEngine(
-            app, StreamingHttpClient(OkHttpClient()), PlayerDiagnostics(), settings,
+            app, StreamingHttpClient(OkHttpClient()), quietDiagnostics(), settings,
             ConnectivityObserver(app), PlaybackPrefsStore(inert(), settings, inert()), fastStart = true,
             liveQuality = LiveQualityRecorder(VideoResolutionStore(sizes, scope)),
         )

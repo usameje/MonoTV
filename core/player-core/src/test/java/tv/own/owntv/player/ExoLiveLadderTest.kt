@@ -74,7 +74,7 @@ class ExoLiveLadderTest {
         val app = RuntimeEnvironment.getApplication()
         val settings = SettingsRepository(app, LocaleStore.from(app))
         engine = LivePreviewEngine(
-            app, StreamingHttpClient(OkHttpClient()), PlayerDiagnostics(), settings,
+            app, StreamingHttpClient(OkHttpClient()), quietDiagnostics(), settings,
             ConnectivityObserver(app), PlaybackPrefsStore(inert(), settings, inert()),
         )
         engine.playerFactory = { builder -> builds++; builder.build() }
