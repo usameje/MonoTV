@@ -1,5 +1,7 @@
 package tv.own.owntv.features.update
 
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.theme.StagePopupLook
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -62,9 +64,8 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
     }
 
     if (state !is UpdateManager.State.Available && state !is UpdateManager.State.Downloading) return
-    Column(
+    StagePopupLook { Column(
         modifier = modifier
-            // The Stage glass card, as the top-right pills.
             .padding(top = 40.mpx, end = 40.mpx)
             .keepsToastBelow()
             .widthIn(min = 460.mpx, max = 680.mpx)
@@ -75,11 +76,11 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
         when (val s = state) {
             is UpdateManager.State.Available -> {
                 BackHandler { onDone() } // Back = Later
-                Text(stringResource(R.string.update_available), style = stageText(21, 800), color = StageColors.Text)
+                Text(stringResource(R.string.update_available), style = MonoThemeTokens.typography.heading, color = StageColors.Text)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     stringResource(R.string.update_ready, s.info.version, manager.currentVersion),
-                    style = stageText(17, 500), color = StageColors.Muted,
+                    style = MonoThemeTokens.typography.meta, color = StageColors.Muted,
                 )
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -96,5 +97,5 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
             }
             else -> Unit
         }
-    }
+    } }
 }

@@ -3,7 +3,6 @@ package tv.own.owntv.features.customize
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.stageText
 import androidx.compose.foundation.layout.heightIn
-import tv.own.owntv.ui.components.OwnTVIcon
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.width
@@ -76,7 +75,6 @@ fun MoveToCategoryDialog(
                     title = stringResource(R.string.settings_move_category_new),
                     onClick = onNewCategory,
                     modifier = Modifier.focusRequester(newCatFocus),
-                    leading = { tv.own.owntv.ui.stage.StagePopupIcon(OwnTVIcon.ADD) },
                 )
             }
             items(moveTargets, key = { it.id }) { target ->
