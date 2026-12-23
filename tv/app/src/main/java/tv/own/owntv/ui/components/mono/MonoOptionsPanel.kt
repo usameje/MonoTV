@@ -1,10 +1,7 @@
 package tv.own.owntv.ui.components.mono
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +16,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.components.MonoSidePanelDivider
+import tv.own.owntv.ui.shared.components.monoPanelTitle
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -58,7 +56,6 @@ internal fun MonoOptionsPanel(
     MonoSidePanelHost(
         title = title,
         onBack = { PanelSteps.back(place.copy(onMore = onMore))?.let { place = it } ?: onDismiss() },
-        scrollable = !onMore,
         initialFocus = focus,
         focusKey = onMore,
         header = when {
@@ -85,17 +82,12 @@ internal fun MonoOptionsPanel(
     }
 }
 
-/** The second page: its groups with a rule between them, scrolling between the two arrows when it is long. */
+/** The second page: its groups with a rule between them. */
 @Composable
-private fun ColumnScope.MorePage(groups: List<List<PanelAction>>, focusOn: String?, focused: Modifier) {
-    val list = rememberLazyListState()
-    MonoPanelList(list, Modifier.fillMaxWidth().weight(1f, fill = false)) {
-        groups.forEachIndexed { at, group ->
-            if (at > 0) item(key = "rule_$at", contentType = "rule") { MonoSidePanelDivider() }
-            group.forEach { action ->
-                item(key = action.key, contentType = "action") { ActionRow(action, if (action.key == focusOn) focused else Modifier) }
-            }
-        }
+private fun MorePage(groups: List<List<PanelAction>>, focusOn: String?, focused: Modifier) {
+    groups.forEachIndexed { at, group ->
+        if (at > 0) MonoSidePanelDivider()
+        group.forEach { action -> ActionRow(action, if (action.key == focusOn) focused else Modifier) }
     }
 }
 
@@ -117,9 +109,8 @@ private fun ActionRow(action: PanelAction, modifier: Modifier) {
 /** The panel's title with one muted line under it. */
 @Composable
 private fun PanelHeading(title: String, subtitle: String?) {
-    val spacing = MonoThemeTokens.spacing
     val colors = MonoThemeTokens.colors
-    Column(Modifier.fillMaxWidth().padding(start = spacing.sm, end = spacing.sm, top = spacing.xs, bottom = spacing.md)) {
+    Column(Modifier.monoPanelTitle()) {
         MonoText(
             title, style = MonoThemeTokens.typography.heading, color = colors.onBackground,
             maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth(),

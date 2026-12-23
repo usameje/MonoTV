@@ -60,6 +60,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.text.control
@@ -158,9 +159,9 @@ private fun PinPanelCard(content: @Composable () -> Unit) {
             .background(colors.popupSurface, MonoThemeTokens.shapes.large)
             .border(1.dp, colors.popupBorder, MonoThemeTokens.shapes.large)
             .verticalScroll(rememberScrollState())
-            .padding(spacing.lg),
+            .padding(MonoSidePanelDefaults.EdgePadding),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(MonoSidePanelDefaults.TitleGap),
     ) { content() }
 }
 

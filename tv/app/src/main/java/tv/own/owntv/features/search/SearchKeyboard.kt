@@ -48,6 +48,7 @@ import tv.own.owntv.ui.components.mono.OpenAtSelection
 import tv.own.owntv.ui.components.sideRoom
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.components.MonoSidePanelRow
+import tv.own.owntv.ui.shared.components.monoPanelTitle
 import tv.own.owntv.ui.shared.search.SearchKey
 import tv.own.owntv.ui.shared.search.SearchKeyAction
 import tv.own.owntv.ui.shared.search.SearchKeyboardLayout
@@ -342,7 +343,7 @@ internal fun SearchKeyboardLayoutPickerPopup(
             MonoMenuPanel(Modifier.padding(vertical = MonoThemeTokens.spacing.tvSafeVertical).width(PICKER_WIDTH).heightIn(max = PICKER_MAX_HEIGHT)) {
                 LayoutPickerTitle()
                 OpenAtSelection(listState, current.ordinal, activeFocus)
-                MonoPanelList(listState, Modifier.fillMaxWidth().weight(1f, fill = false), rowCount = layouts.size) {
+                MonoPanelList(listState, layouts.size, Modifier.fillMaxWidth().weight(1f, fill = false)) {
                     items(layouts, key = { it.name }) { item ->
                         MonoSidePanelRow(
                             text = item.endonym,
@@ -367,7 +368,7 @@ private fun LayoutPickerTitle() {
     val color = MonoThemeTokens.colors.onBackground
     val iconSize = with(LocalDensity.current) { (style.fontSize * PICKER_ICON_EM).toDp() }
     Row(
-        Modifier.padding(start = spacing.sm, end = spacing.sm, top = spacing.xs, bottom = spacing.sm),
+        Modifier.monoPanelTitle(),
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {

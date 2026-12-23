@@ -52,6 +52,7 @@ import tv.own.owntv.ui.shared.details.DetailsFactsResolver
 import tv.own.owntv.ui.shared.details.DetailsSection
 import tv.own.owntv.ui.shared.details.formatSeasonEpisodeBadge
 import tv.own.owntv.ui.shared.details.pickOverview
+import tv.own.owntv.ui.shared.components.monoPanelTitle
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import java.time.Instant
@@ -147,7 +148,7 @@ private fun EpisodePanelHeader(series: SeriesEntity, ui: SeriesDetailsUi, episod
     ).filter { it.isNotBlank() }
     var failed by remember(pictures) { mutableIntStateOf(0) }
     Column(
-        Modifier.fillMaxWidth().padding(start = spacing.sm, end = spacing.sm, top = spacing.xs, bottom = spacing.md),
+        Modifier.monoPanelTitle(),
         verticalArrangement = Arrangement.spacedBy(spacing.xs),
     ) {
         Box(

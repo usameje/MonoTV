@@ -43,6 +43,8 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.components.MonoLabelledName
+import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
+import tv.own.owntv.ui.shared.components.monoPanelTitle
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -92,13 +94,13 @@ fun MonoPopupDialog(
                     .background(colors.popupSurface, shapes.large)
                     .border(1.dp, colors.popupBorder, shapes.large)
                     .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                    .padding(spacing.xl),
+                    .padding(MonoSidePanelDefaults.EdgePadding),
             ) {
                 MonoPopupHeading(title, body)
                 content()
                 if (buttons != null) {
                     Row(
-                        Modifier.fillMaxWidth().padding(top = spacing.lg),
+                        Modifier.fillMaxWidth().padding(top = MonoSidePanelDefaults.ButtonsGap),
                         horizontalArrangement = Arrangement.spacedBy(spacing.sm, Alignment.End),
                         verticalAlignment = Alignment.CenterVertically,
                         content = buttons,
@@ -131,7 +133,7 @@ private fun MonoPopupHeading(title: String?, body: String?) {
             modifier = Modifier.padding(top = if (title != null) spacing.xs else 0.dp),
         )
     }
-    if (title != null || !body.isNullOrBlank()) Spacer(Modifier.height(spacing.md))
+    if (title != null || !body.isNullOrBlank()) Spacer(Modifier.height(MonoSidePanelDefaults.TitleGap))
 }
 
 /** Two-action Mono confirmation dialog using high-contrast [PillButton] actions. */
@@ -188,7 +190,7 @@ fun MonoMenuPanel(
         modifier
             .background(colors.popupSurface, shapes.large)
             .border(1.dp, colors.popupBorder, shapes.large)
-            .padding(MonoThemeTokens.spacing.md),
+            .padding(MonoSidePanelDefaults.EdgePadding),
         content = content,
     )
 }
@@ -204,7 +206,7 @@ fun MonoMenuHeader(
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     Row(
-        Modifier.padding(start = spacing.sm, end = spacing.sm, top = spacing.xs, bottom = spacing.sm),
+        Modifier.monoPanelTitle(),
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -229,7 +231,7 @@ fun MonoMenuHeader(
 fun MonoMenuDivider() {
     Box(
         Modifier
-            .padding(vertical = MonoThemeTokens.spacing.sm)
+            .padding(vertical = MonoSidePanelDefaults.DividerGap)
             .fillMaxWidth()
             .height(1.dp)
             .background(MonoThemeTokens.colors.surfaceVariant),
@@ -269,7 +271,7 @@ fun MonoMenuItem(
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = 42.dp)
+            .heightIn(min = MonoSidePanelDefaults.RowHeight)
             .alpha(if (enabled) 1f else 0.45f)
             .background(if (focused) colors.focusFill else Color.Transparent, MonoThemeTokens.shapes.medium)
             .combinedClickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick)

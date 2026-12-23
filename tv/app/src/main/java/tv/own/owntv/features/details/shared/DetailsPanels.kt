@@ -24,6 +24,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoSidePanelHost
 import tv.own.owntv.ui.components.mono.MonoSidePanelItem
 import tv.own.owntv.ui.components.mono.PillButton
+import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.components.MonoSidePanelSection
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -47,10 +48,9 @@ internal fun DetailsConfirmPanel(
 /** A plain text line of a panel, lined up with its title. */
 @Composable
 internal fun PanelText(text: String) {
-    val spacing = MonoThemeTokens.spacing
     MonoText(
         text,
-        Modifier.fillMaxWidth().padding(horizontal = spacing.sm),
+        Modifier.fillMaxWidth().padding(horizontal = MonoSidePanelDefaults.TextInset),
         style = MonoThemeTokens.typography.meta,
         color = MonoThemeTokens.colors.onSurfaceMuted,
     )
@@ -67,7 +67,7 @@ private fun PanelButtons(
 ) {
     val spacing = MonoThemeTokens.spacing
     Row(
-        Modifier.fillMaxWidth().padding(start = spacing.xs, end = spacing.xs, top = spacing.lg),
+        Modifier.fillMaxWidth().padding(start = spacing.xs, end = spacing.xs, top = MonoSidePanelDefaults.ButtonsGap),
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
         PillButton(stringResource(R.string.common_cancel), onDismiss, cancelModifier.weight(1f), translucent = true)

@@ -1103,9 +1103,6 @@
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/ContentRow.kt	__see_all__
 1	assertion	app/src/main/java/tv/own/owntv/ui/components/mono/HeroLayout.kt	Only inside a HeroPage
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoHintBar.kt	OK
-1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoOptionsPanel.kt	action
-1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoOptionsPanel.kt	rule
-1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoOptionsPanel.kt	rule_$at
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoPinPanel.kt	0
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoPinPanel.kt	123
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoPinPanel.kt	456

@@ -66,11 +66,36 @@ object MonoSidePanelDefaults {
     /** Every panel is this wide; a name that does not fit ellipsizes. */
     val Width: Dp = 380.dp
 
-    /** Every row is at least this tall: the same target in the category list, the sort list and the options. */
-    val RowHeight: Dp = 48.dp
+    /** The room between a popup's border and what is in it, the same on all four sides. */
+    val EdgePadding: Dp = 16.dp
 
-    /** A row of a list that stands on a page of its own accord and has little height. */
+    /** From a popup's title to what is under it. */
+    val TitleGap: Dp = 8.dp
+
+    /** Every row is at least this tall: the same target in the sort list and the options. */
+    val RowHeight: Dp = 42.dp
+
+    /** A row of a category list. */
     val CompactRowHeight: Dp = 40.dp
+
+    /** Between two rows. */
+    val RowGap: Dp = 2.dp
+
+    /** From a row's edge to its words; titles and section labels start on the same line. */
+    val TextInset: Dp = 12.dp
+    val RowPadding: Dp = 6.dp
+
+    /** Above and below a dividing line. */
+    val DividerGap: Dp = 6.dp
+
+    /** Above a section's label, so its words stand as far from a line over it as a row's do. */
+    val SectionGap: Dp = 10.dp
+
+    /** Above a popup's buttons. */
+    val ButtonsGap: Dp = 12.dp
+
+    /** The room of an arrow above or below a list that scrolls. */
+    val ArrowRoom: Dp = 14.dp
 
     const val SlideMs: Int = 220
 }
@@ -137,12 +162,12 @@ fun MonoSidePanel(
                 }
                 .background(colors.popupSurface, shape)
                 .border(1.dp, colors.popupBorder, shape)
-                .padding(spacing.md)
+                .padding(MonoSidePanelDefaults.EdgePadding)
                 .focusGroup(),
         ) {
             if (header != null) header() else MonoSidePanelHeader(title, count, titleMaxLines)
             if (scrollable) {
-                Column(Modifier.weight(1f, fill = false).verticalScroll(scrollState), content = content)
+                Column(Modifier.weight(1f, fill = false).verticalScroll(scrollState), Arrangement.spacedBy(MonoSidePanelDefaults.RowGap), content = content)
             } else {
                 content()
             }
@@ -150,11 +175,15 @@ fun MonoSidePanel(
     }
 }
 
+/** The place of a panel's title, or of what replaces it. */
+fun Modifier.monoPanelTitle(): Modifier =
+    fillMaxWidth().padding(start = MonoSidePanelDefaults.TextInset, end = MonoSidePanelDefaults.TextInset, bottom = MonoSidePanelDefaults.TitleGap)
+
 @Composable
 private fun MonoSidePanelHeader(title: String, count: Int?, maxLines: Int) {
     val spacing = MonoThemeTokens.spacing
     Row(
-        Modifier.fillMaxWidth().padding(start = spacing.sm, end = spacing.sm, top = spacing.xs, bottom = spacing.md),
+        Modifier.monoPanelTitle(),
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -181,7 +210,7 @@ private fun MonoSidePanelHeader(title: String, count: Int?, maxLines: Int) {
 fun MonoSidePanelSection(text: String, hint: String? = null, icon: (@Composable (tint: Color) -> Unit)? = null) {
     val spacing = MonoThemeTokens.spacing
     val colors = MonoThemeTokens.colors
-    Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = spacing.md, bottom = spacing.xs)) {
+    Column(Modifier.fillMaxWidth().padding(start = MonoSidePanelDefaults.TextInset, end = MonoSidePanelDefaults.TextInset, top = MonoSidePanelDefaults.SectionGap, bottom = spacing.xs)) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             icon?.let { Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) { it(colors.onBackground) } }
             MonoText(
@@ -213,7 +242,7 @@ fun MonoSidePanelSection(text: String, hint: String? = null, icon: (@Composable 
 fun MonoSidePanelDivider() {
     Box(
         Modifier
-            .padding(vertical = MonoThemeTokens.spacing.sm)
+            .padding(vertical = MonoSidePanelDefaults.DividerGap)
             .fillMaxWidth()
             .height(1.dp)
             .background(MonoThemeTokens.colors.surfaceVariant),
@@ -284,7 +313,7 @@ fun MonoSidePanelRow(
                 onClick = onClick,
                 onLongClick = onLongClick,
             )
-            .padding(horizontal = if (compact) 10.dp else 14.dp, vertical = if (compact) spacing.xs else spacing.sm),
+            .padding(horizontal = if (compact) 10.dp else MonoSidePanelDefaults.TextInset, vertical = if (compact) spacing.xs else MonoSidePanelDefaults.RowPadding),
         horizontalArrangement = Arrangement.spacedBy(if (compact) spacing.sm else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

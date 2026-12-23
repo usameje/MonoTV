@@ -246,7 +246,7 @@ internal fun MonoCategoryRows(
     modifier: Modifier,
     rowModifier: (Int) -> Modifier,
 ) {
-    MonoPanelList(listState, modifier, rowCount = filtered.size) {
+    MonoPanelList(listState, rowCount = filtered.size, modifier) {
         categoryRows(filtered, selectedKey, hasMenu, onSelect, onLongPress, compact = false, rowModifier)
     }
 }
