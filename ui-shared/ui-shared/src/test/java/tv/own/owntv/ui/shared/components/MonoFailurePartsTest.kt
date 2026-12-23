@@ -2,6 +2,7 @@ package tv.own.owntv.ui.shared.components
 
 import android.graphics.Bitmap
 import tv.own.owntv.ui.shared.text.MonoText
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.Alignment
 import androidx.compose.runtime.mutableStateOf
@@ -153,10 +154,27 @@ class MonoFailurePartsTest {
     }
 
     @Test
+    fun theCardIsHardlyThereAndHasAHairline() {
+        val colors = MonoPalettes.of(MonoThemeId.EMERALD)
+        rule.setContent {
+            MonoTheme(MonoFormFactor.TV, MonoThemeId.EMERALD) {
+                Box(Modifier.background(Color.Black)) { MonoFailureCard(Modifier.testTag("card")) { MonoText("Short") } }
+            }
+        }
+        val picture = rule.onNodeWithTag("card").captureToImage().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)
+        // On black, a see-through colour is as bright as it is strong.
+        fun strength(y: Int) = Color(picture.getPixel(picture.width / 2, y)).green / colors.onBackground.green
+        assertEquals("the fill", 0.06f, strength(12), 0.01f)
+        assertEquals("the hairline over it", 0.06f + 0.94f * 0.12f, strength(0), 0.015f)
+        assertEquals("one dp of it", 0.06f, strength(3), 0.01f)
+        assertEquals("the badges keep theirs", 0.16f, colors.badgeFill.alpha, 0.005f)
+    }
+
+    @Test
     fun theTextsOnTheCardAreReadableInEveryPalette() {
         for (theme in MonoThemeId.entries) {
             val colors = MonoPalettes.of(theme)
-            val card = colors.badgeFill.compositeOver(colors.background)
+            val card = colors.failureFill.compositeOver(colors.background)
             for (ink in listOf(colors.onBackground, colors.onSurfaceMuted)) {
                 val ratio = (ink.luminance() + 0.05f) / (card.luminance() + 0.05f)
                 assertTrue("$theme: $ratio", ratio >= 4.5f)

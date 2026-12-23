@@ -32,6 +32,14 @@ class FittedPictureTest {
     }
 
     @Test
+    fun `from the start edge its corners follow it in both directions`() {
+        val shape = FittedPictureShape(Size(300f, 300f), ContentScale.Fit, CornerSize(6.dp), atStart = true)
+        fun bounds(direction: LayoutDirection) = (shape.createOutline(tile, direction, Density(1f)) as Outline.Rounded).bounds
+        assertEquals(Rect(0f, 0f, 32f, 32f), bounds(LayoutDirection.Ltr))
+        assertEquals(Rect(36f, 0f, 68f, 32f), bounds(LayoutDirection.Rtl))
+    }
+
+    @Test
     fun `a picture that fills or has no size takes the whole tile`() {
         assertEquals(Rect(0f, 0f, 68f, 32f), fittedPicture(Size(300f, 300f), tile, ContentScale.Crop))
         assertEquals(Rect(0f, 0f, 68f, 32f), fittedPicture(Size.Zero, tile))

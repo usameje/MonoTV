@@ -112,6 +112,7 @@ private fun NoGuideCard(slot: TimetableSlot, id: Long, index: Int) {
                 style = MonoThemeTokens.typography.cardTitle.copy(fontSize = 12.sp, lineHeight = 16.sp),
                 maxLines = 2,
                 textAlign = TextAlign.Center,
+                wordBelow = true,
                 modifier = Modifier.fillMaxWidth(),
             )
         }

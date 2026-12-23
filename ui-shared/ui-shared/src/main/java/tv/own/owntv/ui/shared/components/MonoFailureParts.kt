@@ -2,6 +2,7 @@ package tv.own.owntv.ui.shared.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -50,15 +51,16 @@ fun MonoFailureMark(modifier: Modifier = Modifier) {
 const val FAILURE_CARD_MAX = 0.6f
 
 /**
- * The one card a failure stands in: the badges' see-through fill without a border, the corners of our cards, the
- * same padding on all sides. As wide as its content needs, up to the width it is given. It never gets smaller
+ * The one card a failure stands in: a fill of its own that is hardly there, a hairline around it, the corners of our
+ * cards, the same padding on all sides. As wide as its content needs, up to the width it is given. It never gets smaller
  * while it is shown: what arrives late or goes away moves nothing around it.
  */
 @Composable
 fun MonoFailureCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Column(
     modifier
         .keepSize()
-        .background(MonoThemeTokens.colors.badgeFill, MonoThemeTokens.shapes.medium)
+        .background(MonoThemeTokens.colors.failureFill, MonoThemeTokens.shapes.medium)
+        .border(1.dp, MonoThemeTokens.colors.failureBorder, MonoThemeTokens.shapes.medium)
         .padding(MonoThemeTokens.spacing.xl),
     verticalArrangement = Arrangement.Center,
     horizontalAlignment = Alignment.CenterHorizontally,

@@ -99,6 +99,8 @@ private fun HeroName(channel: ChannelEntity) {
                 modifier = Modifier.size(72.dp, NAME_ROW),
                 fill = Color.Transparent,
                 surface = MonoThemeTokens.colors.background,
+                // In line with the pills; its room stays, so the name does not follow the logo's width.
+                atStart = true,
             ) {}
         }
         MonoText(

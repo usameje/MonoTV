@@ -1,7 +1,9 @@
 package tv.own.owntv.features.live.mono
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
@@ -70,16 +72,26 @@ private fun equalWord(channel: ChannelEntity): String? {
     return word
 }
 
-/** A channel's [name]; where the list has an equal one, the provider's quality word stands after it, small and muted. */
+/**
+ * A channel's [name]; where the list has an equal one, the provider's quality word goes with it, small and muted:
+ * right behind it after a dot, or with [wordBelow] on a line of its own under it, so a long name keeps its middle.
+ */
 @Composable
 internal fun LiveChannelNameText(
-    channel: ChannelEntity, name: String, style: TextStyle, maxLines: Int, modifier: Modifier = Modifier, textAlign: TextAlign = TextAlign.Unspecified,
+    channel: ChannelEntity, name: String, style: TextStyle, maxLines: Int, modifier: Modifier = Modifier,
+    textAlign: TextAlign = TextAlign.Unspecified, wordBelow: Boolean = false,
 ) {
     val word = equalWord(channel)
     val text = name.westernDigits()
     val color = MonoThemeTokens.colors.onBackground
     if (word == null) return MonoText(text, modifier, style, color, maxLines, overflow = TextOverflow.Ellipsis, textAlign = textAlign)
+    val small = MonoThemeTokens.typography.meta.copy(fontSize = WORD_SIZE)
+    val muted = MonoThemeTokens.colors.onSurfaceMuted
     val centred = textAlign == TextAlign.Center
+    if (wordBelow) return Column(modifier) {
+        MonoText(text, Modifier.fillMaxWidth(), style, color, maxLines, overflow = TextOverflow.Ellipsis, textAlign = textAlign)
+        MonoText(word, Modifier.fillMaxWidth(), small.copy(lineHeight = LIVE_WORD_LINE), muted, maxLines = 1, textAlign = textAlign)
+    }
     Row(
         modifier,
         horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs, if (centred) Alignment.CenterHorizontally else Alignment.Start),
@@ -88,11 +100,12 @@ internal fun LiveChannelNameText(
             text, Modifier.weight(1f, fill = false).alignBy { it[LastBaseline] }, style, color, maxLines,
             overflow = TextOverflow.Ellipsis, textAlign = textAlign,
         )
-        MonoText(
-            "· $word", Modifier.alignBy { it[LastBaseline] },
-            MonoThemeTokens.typography.meta.copy(fontSize = WORD_SIZE), MonoThemeTokens.colors.onSurfaceMuted, maxLines = 1,
-        )
+        // On a card its line is the lower one, so what stands under the pair is as high as without the word.
+        MonoText("· $word", Modifier.alignBy { it[LastBaseline] }, if (centred) small.copy(lineHeight = LIVE_WORD_LINE) else small, muted, maxLines = 1)
     }
 }
 
 private val WORD_SIZE = 11.sp
+
+/** The height of the word's own line under a name. */
+internal val LIVE_WORD_LINE = 14.sp

@@ -62,6 +62,8 @@ fun ChannelLogoTile(
     surface: Color = tv.own.owntv.ui.theme.StageColors.GlassOff,
     /** How round the picture and its plate are. */
     corner: Dp = MonoRadii.small,
+    /** A picture narrower than the tile stands at its start edge, not in its middle. */
+    atStart: Boolean = false,
     fallback: @Composable () -> Unit,
 ) {
     // null = still loading, true = loaded, false = failed. Keyed on the URL so a recycled row
@@ -94,8 +96,8 @@ fun ChannelLogoTile(
     val drawn = picture
     val finish = when {
         drawn == null -> Modifier
-        ink == LOGO_OPAQUE -> Modifier.clip(remember(drawn, contentScale, corner) { FittedPictureShape(drawn, contentScale, CornerSize(corner)) })
-        needsPlate -> Modifier.logoPlate(if (surfaceLuminance < 0.5f) LightPlate else DarkPlate, drawn, contentScale, corner)
+        ink == LOGO_OPAQUE -> Modifier.clip(remember(drawn, contentScale, corner, atStart) { FittedPictureShape(drawn, contentScale, CornerSize(corner), atStart) })
+        needsPlate -> Modifier.logoPlate(if (surfaceLuminance < 0.5f) LightPlate else DarkPlate, drawn, contentScale, corner, atStart)
         else -> Modifier
     }
 
@@ -112,6 +114,7 @@ fun ChannelLogoTile(
                 model = request,
                 contentDescription = null,
                 contentScale = contentScale,
+                alignment = if (atStart) Alignment.CenterStart else Alignment.Center,
                 modifier = imageModifier.then(finish),
                 onState = { state ->
                     when (state) {
@@ -135,8 +138,8 @@ fun ChannelLogoTile(
 }
 
 /** The plate behind a transparent logo: the picture's own rectangle with round corners, a little larger so they cut nothing. */
-private fun Modifier.logoPlate(color: Color, picture: Size, scale: ContentScale, corner: Dp): Modifier = drawBehind {
-    val at = fittedPicture(picture, size, scale)
+private fun Modifier.logoPlate(color: Color, picture: Size, scale: ContentScale, corner: Dp, atStart: Boolean): Modifier = drawBehind {
+    val at = fittedPicture(picture, size, scale, PictureSide.of(atStart, layoutDirection))
     val radius = pictureCorner(at.size, corner.toPx())
     val plate = at.inflate(plateOverhang(radius))
     drawRoundRect(color, plate.topLeft, plate.size, CornerRadius(radius))

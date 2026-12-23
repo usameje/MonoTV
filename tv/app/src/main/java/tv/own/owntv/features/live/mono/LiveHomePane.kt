@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -64,15 +66,27 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private const val WAITING_ROWS = 2
 
-/** One height for every row, so that the page can stand on a whole one. */
-private class HomeMeasures(val title: Dp, val row: Dp)
+/**
+ * One height for every row, so that the page can stand on a whole one. The focused row's [title] stands [HOME_TOP]
+ * under the page's top, clear of the pills, and its cards [cards] under it.
+ */
+internal class HomeMeasures(val title: Dp, titleGap: Dp, rowGap: Dp) {
+    val row: Dp = title + titleGap + CardSizes.liveChannelHeight + rowGap
+    val cards: Dp = HOME_TOP + title + titleGap
+
+    /** The room under the last row, so that it can stand at the top too. */
+    fun foot(room: Dp): Dp = (room - HOME_TOP - row).coerceAtLeast(0.dp)
+}
+
+/** With the pill row's own 8dp, a title is as far from the pills as the cards of a list are. */
+internal val HOME_TOP = GRID_TOP
 
 @Composable
-private fun rememberHomeMeasures(): HomeMeasures {
+internal fun rememberHomeMeasures(): HomeMeasures {
     val spacing = MonoThemeTokens.spacing
     val line = with(LocalDensity.current) { MonoThemeTokens.typography.heading.lineHeight.toDp() }
     val title = maxOf(line, ratingLineHeight())
-    return remember(title, spacing) { HomeMeasures(title, title + spacing.md + CardSizes.liveChannelHeight + spacing.rowGap) }
+    return remember(title, spacing) { HomeMeasures(title, spacing.md, spacing.rowGap) }
 }
 
 /** Home: a few rows of channel cards, each ending with the way to its whole list. */
@@ -94,46 +108,50 @@ internal fun LiveHomePane(state: LivePageState, modifier: Modifier) {
     BoxWithConstraints(modifier) {
         val measures = rememberHomeMeasures()
         when (content) {
-            LiveContent.CARDS -> HomeRows(state, rows.orEmpty(), measures, foot = (maxHeight - measures.row).coerceAtLeast(0.dp))
+            LiveContent.CARDS -> HomeRows(state, rows.orEmpty(), measures, maxHeight)
             LiveContent.LOADING -> HomeSkeleton(state.fit.cardWidth.dp, measures)
             else -> LivePageMessage(state, content, LiveKey.Favorites)
         }
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun HomeRows(state: LivePageState, rows: List<LiveHomeRow>, measures: HomeMeasures, foot: Dp) {
+private fun HomeRows(state: LivePageState, rows: List<LiveHomeRow>, measures: HomeMeasures, room: Dp) {
     val focus = state.home
     val edge = MonoThemeTokens.spacing.tvSafeHorizontal
     val names by state.liveVm.railItems.collectAsStateWithLifecycle()
     val paging = rememberChPaging()
-    val above = with(LocalDensity.current) { (measures.title + MonoThemeTokens.spacing.md).toPx() }
-    CompositionLocalProvider(LocalBringIntoViewSpec provides remember(above) { RowAtTopSpec(above) }) {
-        LazyColumn(
-            state = focus.list,
-            contentPadding = PaddingValues(bottom = foot),
-            modifier = Modifier
-                .fillMaxSize()
-                .overEdges(edge)
-                .softRowsEnd({ focus.list.layoutInfo }, MonoThemeTokens.colors.background) { true }
-                .onFocusChanged { focus.inRows = it.hasFocus }
-                .chNavPaging(
-                    enabled = paging.enabled,
-                    upSkip = 1,
-                    downSkip = 1,
-                    isFocused = { focus.inRows },
-                    lastIndex = { state.page.home.rows.orEmpty().lastIndex },
-                    currentTargetIndex = focus::rowAt,
-                    onJumpToIndex = focus::toRow,
-                )
-                .homeKeys(state)
-                .focusGroup(),
-        ) {
-            items(rows, key = { it.key.serialize() }) { row ->
-                HomeRow(state, row, names.firstOrNull { it.key == row.key }, measures, edge)
-            }
+    HomeRowList(
+        focus.list, measures, room,
+        Modifier
+            .overEdges(edge)
+            .softRowsEnd({ focus.list.layoutInfo }, MonoThemeTokens.colors.background) { true }
+            .onFocusChanged { focus.inRows = it.hasFocus }
+            .chNavPaging(
+                enabled = paging.enabled,
+                upSkip = 1,
+                downSkip = 1,
+                isFocused = { focus.inRows },
+                lastIndex = { state.page.home.rows.orEmpty().lastIndex },
+                currentTargetIndex = focus::rowAt,
+                onJumpToIndex = focus::toRow,
+            )
+            .homeKeys(state)
+            .focusGroup(),
+    ) {
+        items(rows, key = { it.key.serialize() }) { row ->
+            HomeRow(state, row, names.firstOrNull { it.key == row.key }, measures, edge)
         }
+    }
+}
+
+/** The rows in a page [room] tall: whichever has the focus stands at the same height, its title whole over its cards. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun HomeRowList(list: LazyListState, measures: HomeMeasures, room: Dp, modifier: Modifier = Modifier, rows: LazyListScope.() -> Unit) {
+    val above = with(LocalDensity.current) { measures.cards.toPx() }
+    CompositionLocalProvider(LocalBringIntoViewSpec provides remember(above) { RowAtTopSpec(above) }) {
+        LazyColumn(modifier.fillMaxSize(), list, PaddingValues(top = HOME_TOP, bottom = measures.foot(room)), content = rows)
     }
 }
 
@@ -184,7 +202,7 @@ private enum class HomeCard { CHANNEL, SEE_ALL }
 private fun HomeSkeleton(width: Dp, measures: HomeMeasures) {
     val spacing = MonoThemeTokens.spacing
     val colors = MonoThemeTokens.colors
-    LazyColumn(userScrollEnabled = false, modifier = Modifier.fillMaxSize()) {
+    LazyColumn(userScrollEnabled = false, contentPadding = PaddingValues(top = HOME_TOP), modifier = Modifier.fillMaxSize()) {
         items(WAITING_ROWS) {
             Column(Modifier.height(measures.row)) {
                 Box(Modifier.height(measures.title), contentAlignment = Alignment.CenterStart) {
@@ -202,7 +220,7 @@ private fun HomeSkeleton(width: Dp, measures: HomeMeasures) {
 
 private const val LIVE_HOME_WAITING = 6
 
-/** The focused row stands at the top of the page with its title, [above] high, over the cards. */
+/** The focused row stands at the top of the page with its title: its cards [above] under the page's top. */
 @OptIn(ExperimentalFoundationApi::class)
 private class RowAtTopSpec(private val above: Float) : BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = offset - above

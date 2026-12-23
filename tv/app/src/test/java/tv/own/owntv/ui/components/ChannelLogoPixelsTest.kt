@@ -12,10 +12,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -67,13 +70,32 @@ class ChannelLogoPixelsTest {
         assertEquals("the plate is as wide as the logo, not as the tile", PAGE, at(5f, 45f))
     }
 
-    private fun show(art: Canvas.() -> Unit) {
+    @Test
+    fun fromTheStartEdgeTheCornersAreThePicturesOwn() {
+        show(atStart = true) { drawColor(Color.Red.toArgb()) }
+        await("it stands at the left edge, its corner cut") { at(0.5f, 0.5f) == PAGE && at(1f, 45f) == Color.Red }
+        assertEquals("it ends where the picture does", PAGE, at(92f, 45f))
+        assertEquals("round there too", PAGE, at(89f, 0.5f))
+    }
+
+    @Test
+    fun inArabicTheStartEdgeIsTheRightOne() {
+        val paint = Paint().apply { color = Color.Black.toArgb() }
+        show(atStart = true, LayoutDirection.Rtl) { drawRect(0f, 0f, 60f, 60f, paint) }
+        await("the plate goes with it") { at(130f, 60f).luminance() > 0.7f }
+        assertEquals("the logo's corner lies on it", Color.Black, at(70.5f, 0.5f))
+        assertEquals("nothing in the middle's left", PAGE, at(LEFT + 5f, 45f))
+    }
+
+    private fun show(atStart: Boolean = false, direction: LayoutDirection = LayoutDirection.Ltr, art: Canvas.() -> Unit) {
         val picture = Bitmap.createBitmap(180, 180, Bitmap.Config.ARGB_8888).apply { Canvas(this).art() }
         val file = files.newFile("logo.png").apply { outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) } }
         rule.setContent {
             MonoTheme(MonoFormFactor.TV) {
-                Box(Modifier.testTag("tile").background(PAGE)) {
-                    ChannelLogoTile(file.toURI().toString(), Modifier.size(160.dp, 90.dp), surface = PAGE) {}
+                CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                    Box(Modifier.testTag("tile").background(PAGE)) {
+                        ChannelLogoTile(file.toURI().toString(), Modifier.size(160.dp, 90.dp), surface = PAGE, atStart = atStart) {}
+                    }
                 }
             }
         }

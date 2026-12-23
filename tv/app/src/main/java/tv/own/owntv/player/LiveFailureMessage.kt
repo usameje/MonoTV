@@ -135,7 +135,7 @@ private fun FailedLogo(logoUrl: String?) {
             // The fade cuts at the tile's edge: room for a plate, which is a little larger than its logo.
             imageModifier = Modifier.fillMaxSize().padding(2.dp),
             fill = Color.Transparent,
-            surface = colors.badgeFill.compositeOver(colors.background),
+            surface = colors.failureFill.compositeOver(colors.background),
         ) { OwnTVIcon(OwnTVIcon.LIVE_TV, colors.onSurfaceMuted, Modifier.size(48.dp)) }
         MonoFailureMark(Modifier.align(Alignment.BottomEnd).offset(x = FAILURE_MARK_SIZE / 3, y = FAILURE_MARK_SIZE / 3))
     }
