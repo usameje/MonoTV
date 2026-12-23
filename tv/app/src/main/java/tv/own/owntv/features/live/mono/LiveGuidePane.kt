@@ -242,7 +242,7 @@ private fun LivePageState.cellOk() {
     }
 }
 
-private fun LivePageState.cellMenu() { table.channel()?.let { overlay.optionsFor = it to table.cell()?.programme } }
+private fun LivePageState.cellMenu() { table.channel()?.let { openOptions(it, table.cell()?.programme) } }
 
 private fun LivePageState.cellDetails() {
     table.channel()?.let { overlay.daySheetFor = it to (table.cell()?.programme?.startMs ?: System.currentTimeMillis()) }

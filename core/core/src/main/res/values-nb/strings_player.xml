@@ -322,6 +322,8 @@
     <string name="multiview_audio_tile">Lyden er på denne ruten</string>
     <string name="multiview_add_to">Legg til i Multivisning</string>
     <string name="multiview_added">Lagret til Multivisning · <xliff:g id="count">%1$d</xliff:g> av <xliff:g id="total">%2$d</xliff:g>. Start en kanal for å åpne rutenettet.</string>
+    <string name="multiview_already_added">Kanalen er allerede lagret til Multivisning</string>
+    <string name="multiview_full">Multivisning er full · <xliff:g id="count">%1$d</xliff:g> av <xliff:g id="total">%2$d</xliff:g></string>
     <string name="multiview_tile_sound_only">Bare lyd</string>
     <string name="multiview_tile_show_picture">Vis bildet</string>
     <string name="multiview_sound_only_note">Bare lyd — bruker fortsatt en av leverandørens strømmer</string>

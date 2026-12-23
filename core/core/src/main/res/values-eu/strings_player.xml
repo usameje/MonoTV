@@ -319,6 +319,8 @@
     <string name="multiview_audio_tile">Soinua lauki honetan dago</string>
     <string name="multiview_add_to">Gehitu Multiview-ra</string>
     <string name="multiview_added">Multiview-rako gordeta · <xliff:g id="count">%1$d</xliff:g> <xliff:g id="total">%2$d</xliff:g>tik. Erreproduzitu kanal bat sareta irekitzeko.</string>
+    <string name="multiview_already_added">Kanal hau dagoeneko gordeta dago Multiview-rako</string>
+    <string name="multiview_full">Multiview beteta dago · <xliff:g id="count">%1$d</xliff:g> <xliff:g id="total">%2$d</xliff:g>tik</string>
     <string name="multiview_tile_sound_only">Soinua soilik</string>
     <string name="multiview_tile_show_picture">Erakutsi irudia</string>
     <string name="multiview_sound_only_note">Soinua soilik — zure hornitzailearen jarioetako bat da oraindik</string>

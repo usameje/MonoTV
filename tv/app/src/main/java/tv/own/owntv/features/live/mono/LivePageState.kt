@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository.LiveView
@@ -51,6 +52,9 @@ internal fun rememberLiveMinute(): State<Long> {
 @Stable
 internal class LiveDeck(val cards: LiveCardsFocus, val slot: LiveCardSlot, reopen: (LiveRows?, Int) -> Unit) {
     val port: LiveGridPort = LiveGridPort(cards.grid, { cards.request(it) }, reopen)
+
+    /** Where the user just moved a channel, until the list shows it. */
+    var moved: LiveSpot? = null
 }
 
 /** The Live page while it is on screen, in both views: where focus is, what is open, and what the keys do. */
@@ -342,9 +346,16 @@ internal class LivePageState(
         }
     }
 
-    fun menu(channel: ChannelEntity) {
-        overlay.optionsInRecent = atHome && page.home.memory.list == LiveKey.History
-        overlay.optionsFor = channel to null
+    fun menu(channel: ChannelEntity) = openOptions(channel, null)
+
+    fun openOptions(channel: ChannelEntity, programme: EpgProgrammeEntity?) =
+        overlay.openOptions(channel, programme, if (atHome) page.home.memory.list else key.takeIf { atList }, onHome = atHome)
+
+    /** The held channel stands at [place] of [list] now, which may be far from where the cards are read. */
+    fun channelMoved(list: LiveKey, channelId: Long, place: Int) {
+        if (atHome || list != key) return
+        page.memory.note(list, channelId, place)
+        listed.moved = LiveSpot(channelId, place)
     }
 
     /** The switch between the two views: the other one of the same list, at the same channel. From Home and a search, the last list. */

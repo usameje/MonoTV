@@ -8,7 +8,8 @@ import tv.own.owntv.ui.components.mono.panelPages
 /** What a channel's hold-OK panel can hold. */
 internal enum class LiveMenuRow {
     WATCH, WATCH_FROM_START, REMIND, DETAILS, FAVORITE, RECORD,
-    CATCHUP_JUMP, SCHEDULE, MULTIVIEW, GO_TO_DAY, MATCH_GUIDE, TIME_OFFSET, RENAME, PLAYLIST, REMOVE_RECENT, HIDE,
+    CATCHUP_JUMP, SCHEDULE, EXTERNAL, MULTIVIEW, GO_TO_DAY, MATCH_GUIDE, TIME_OFFSET, RENAME, PLAYLIST,
+    MOVE, MOVE_TO_CATEGORY, REMOVE_FROM_CATEGORY, REMOVE_RECENT, HIDE,
 }
 
 /** When the held programme runs; [NONE] on a channel card and in a gap of the guide. */
@@ -28,7 +29,16 @@ internal data class LiveMenuFacts(
     val severalPlaylists: Boolean = false,
     /** Held in the row of Recently watched. */
     val inRecent: Boolean = false,
+    /** Multiview is on in the settings. */
+    val multiviewOn: Boolean = false,
+    /** Held in a list with an order of its own ([hasOwnOrder]): the channel can be moved in it, and out of it. */
+    val canMove: Boolean = false,
+    /** Held in one of the user's own categories. */
+    val inOwnCategory: Boolean = false,
 )
+
+/** The provider's categories, the user's own and Favourites; the other lists are worked out and cannot be put in order. */
+internal val LiveKey.hasOwnOrder: Boolean get() = this is LiveKey.Folder || this is LiveKey.Custom || this == LiveKey.Favorites
 
 /**
  * The two pages of a channel's panel. A programme that is over or still to come has its own action first; the
@@ -52,7 +62,8 @@ internal fun liveMenuPages(facts: LiveMenuFacts): PanelPages<LiveMenuRow> {
         LiveMenuRow.WATCH_FROM_START.takeIf { facts.canReplay && own == null },
         LiveMenuRow.CATCHUP_JUMP.takeIf { facts.catchup },
         LiveMenuRow.SCHEDULE,
-        LiveMenuRow.MULTIVIEW,
+        LiveMenuRow.EXTERNAL,
+        LiveMenuRow.MULTIVIEW.takeIf { facts.multiviewOn },
     )
     val setUp = listOfNotNull(
         LiveMenuRow.GO_TO_DAY.takeIf { facts.inGuide },
@@ -61,7 +72,12 @@ internal fun liveMenuPages(facts: LiveMenuFacts): PanelPages<LiveMenuRow> {
         LiveMenuRow.RENAME,
         LiveMenuRow.PLAYLIST.takeIf { facts.severalPlaylists },
     )
-    return panelPages(first, listOf(watching, setUp, listOfNotNull(LiveMenuRow.REMOVE_RECENT.takeIf { facts.inRecent }, LiveMenuRow.HIDE)))
+    val organise = listOfNotNull(
+        LiveMenuRow.MOVE.takeIf { facts.canMove },
+        LiveMenuRow.MOVE_TO_CATEGORY.takeIf { facts.canMove },
+        LiveMenuRow.REMOVE_FROM_CATEGORY.takeIf { facts.inOwnCategory },
+    )
+    return panelPages(first, listOf(watching, setUp, organise, listOfNotNull(LiveMenuRow.REMOVE_RECENT.takeIf { facts.inRecent }, LiveMenuRow.HIDE)))
 }
 
 /** The lists whose order "Sort channels" changes have a menu; Favourites and Recently watched keep their own order. */

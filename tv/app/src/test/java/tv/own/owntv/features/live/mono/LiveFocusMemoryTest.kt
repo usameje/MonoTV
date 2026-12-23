@@ -109,4 +109,25 @@ class LiveFocusMemoryTest {
     fun `an empty or closed list takes no focus`() = runBlocking {
         assertFalse(enterGrid(Grid(emptyList(), IntRange.EMPTY), GridTarget()))
     }
+
+    /** Focus on [spot] in a list that now holds [ids], with only [loaded] in memory. */
+    private fun follow(spot: LiveSpot, ids: List<Long>, loaded: IntRange = ids.indices, moved: LiveSpot? = null) =
+        followInGrid(spot, moved, ids.size, { ids[it].takeIf { _ -> it in loaded } }) { id -> ids.indexOf(id).takeIf { it in loaded } }
+
+    @Test
+    fun `focus follows its channel in a list that changed`() {
+        assertNull("it still stands there", follow(LiveSpot(2, 1), listOf(1, 2, 3)))
+        assertEquals("moved", GridTarget(2, 2), follow(LiveSpot(2, 1), listOf(1, 3, 2)))
+        assertEquals("gone: the card now in its place", GridTarget(1, 2), follow(LiveSpot(2, 1), listOf(1, 3)))
+        assertEquals("the last one gone", GridTarget(2, 3), follow(LiveSpot(3, 2), listOf(1, 2)))
+        assertNull(follow(LiveSpot(3, 2), emptyList()))
+    }
+
+    @Test
+    fun `a channel moved far away is followed to where it was put`() {
+        val ids = (1L..500L).toList() + 1000L
+        assertEquals(GridTarget(500, 1000), follow(LiveSpot(1000, 3), ids, 0..100, moved = LiveSpot(1000, 500)))
+        assertEquals("another channel's move", GridTarget(3, 1000), follow(LiveSpot(1000, 3), ids, 0..100, moved = LiveSpot(7, 500)))
+        assertNull("its row is only not in memory", follow(LiveSpot(1000, 300), ids, 0..100))
+    }
 }

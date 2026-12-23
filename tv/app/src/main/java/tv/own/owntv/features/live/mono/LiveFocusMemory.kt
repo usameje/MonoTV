@@ -41,6 +41,22 @@ internal data class GridTarget(val index: Int = 0, val channelId: Long? = null) 
     }
 }
 
+/**
+ * Where focus goes when the list changed under it; null when its channel ([spot]) still stands there. A channel
+ * that is not among the loaded rows went where the user [moved] it, else it left, and the card now in its place is next.
+ * [at] is the channel of a row, null when that row is not in memory.
+ */
+internal fun followInGrid(spot: LiveSpot, moved: LiveSpot?, count: Int, at: (Int) -> Long?, indexOf: (Long) -> Int?): GridTarget? {
+    val here = if (spot.index < count) at(spot.index) else null
+    if (count == 0 || here == spot.channelId) return null
+    val index = indexOf(spot.channelId) ?: moved?.takeIf { it.channelId == spot.channelId }?.index
+    return when {
+        index != null -> GridTarget(index, spot.channelId)
+        spot.index < count && here == null -> null
+        else -> GridTarget(spot.index, spot.channelId)
+    }
+}
+
 /** What is known of the row focus wants. */
 internal enum class RowState {
     /** The list is being read. */

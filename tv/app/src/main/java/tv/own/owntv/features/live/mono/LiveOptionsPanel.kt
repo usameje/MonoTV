@@ -10,7 +10,9 @@ import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
+import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.model.RecordingStatus
+import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.LocalChannelNames
@@ -38,6 +40,9 @@ internal class LiveOptionsCalls(
     val onOpenRename: () -> Unit,
     val onOpenPlaylistPicker: () -> Unit,
     val onAddToMultiview: () -> Unit,
+    /** The panel stays until the move list is there, so focus is never on the page in between. */
+    val onMove: () -> Unit,
+    val onMoveToCategory: () -> Unit,
     val onDismiss: () -> Unit,
 )
 
@@ -70,11 +75,15 @@ internal fun MonoLiveOptionsMenu(
     hasMultiplePlaylists: Boolean,
     inGuide: Boolean,
     inRecent: Boolean,
+    /** The list the channel was held in; null in a search. */
+    list: LiveKey?,
     calls: LiveOptionsCalls,
 ) {
     val target = LiveOptionsTarget(liveVm, epgVm, channel, programme, nowMs, isFavorite)
     val onNow by liveVm.nowProgrammes.collectAsStateWithLifecycle()
     val formatTime = rememberSystemTimeFormatter()
+    val settings: SettingsRepository = koinInject()
+    val multiviewOn by settings.multiviewEnabled.collectAsStateWithLifecycle(false)
     val pages = liveMenuPages(
         LiveMenuFacts(
             time = target.time,
@@ -84,11 +93,14 @@ internal fun MonoLiveOptionsMenu(
             inGuide = inGuide,
             severalPlaylists = hasMultiplePlaylists,
             inRecent = inRecent,
+            multiviewOn = multiviewOn,
+            canMove = list?.hasOwnOrder == true,
+            inOwnCategory = list is LiveKey.Custom,
         ),
     )
     val gate: MenuChangeGate = koinInject()
     val rows = (pages.first + pages.more.flatten()).associateWith { row ->
-        liveAction(row, target, calls).let { it.copy(onClick = gate.guarding(row.changeKey, it.onClick)) }
+        liveAction(row, target, list, calls).let { it.copy(onClick = gate.guarding(row.changeKey, it.onClick)) }
     }
     MonoOptionsPanel(
         title = LocalChannelNames.current.of(channel).name,
@@ -103,11 +115,15 @@ internal val LiveMenuRow.changeKey: String?
     get() = when (this) {
         LiveMenuRow.RENAME -> "rename"
         LiveMenuRow.HIDE -> "hide"
+        LiveMenuRow.REMOVE_RECENT -> "remove_history"
+        LiveMenuRow.MOVE -> "move"
+        LiveMenuRow.MOVE_TO_CATEGORY -> "move_to_category"
+        LiveMenuRow.REMOVE_FROM_CATEGORY -> "remove_from_category"
         else -> null
     }
 
 @Composable
-private fun liveAction(row: LiveMenuRow, target: LiveOptionsTarget, calls: LiveOptionsCalls): PanelAction {
+private fun liveAction(row: LiveMenuRow, target: LiveOptionsTarget, list: LiveKey?, calls: LiveOptionsCalls): PanelAction {
     fun closing(then: () -> Unit): () -> Unit = { calls.onDismiss(); then() }
     return when (row) {
         LiveMenuRow.WATCH -> action(row, R.string.content_epg_watch_channel, OwnTVIcon.PLAY, closing(calls.onWatchChannel))
@@ -119,6 +135,8 @@ private fun liveAction(row: LiveMenuRow, target: LiveOptionsTarget, calls: LiveO
         LiveMenuRow.RECORD -> recordAction(target, calls.onDismiss)
         LiveMenuRow.CATCHUP_JUMP -> action(row, R.string.content_catchup_jump, OwnTVIcon.CATCHUP, closing(calls.onOpenCatchupJump))
         LiveMenuRow.SCHEDULE -> action(row, R.string.recording_schedule, OwnTVIcon.CALENDAR, closing(calls.onOpenScheduleRecording))
+        LiveMenuRow.EXTERNAL ->
+            action(row, R.string.content_play_external_short, OwnTVIcon.EXTERNAL, closing { target.liveVm.playExternal(target.channel) })
         LiveMenuRow.MULTIVIEW -> action(row, R.string.multiview_add_to, OwnTVIcon.MULTIVIEW, closing(calls.onAddToMultiview))
         LiveMenuRow.GO_TO_DAY -> action(row, R.string.live_day_picker_title, OwnTVIcon.CALENDAR, closing(calls.onOpenDayPicker))
         LiveMenuRow.MATCH_GUIDE -> action(row, R.string.content_match_epg, OwnTVIcon.SPARKLE, closing(calls.onOpenMatchEpg))
@@ -129,6 +147,12 @@ private fun liveAction(row: LiveMenuRow, target: LiveOptionsTarget, calls: LiveO
         )
         LiveMenuRow.RENAME -> action(row, R.string.content_rename, OwnTVIcon.PENCIL, closing(calls.onOpenRename))
         LiveMenuRow.PLAYLIST -> action(row, R.string.content_playlist_picker_title, OwnTVIcon.PLAYLIST, closing(calls.onOpenPlaylistPicker))
+        LiveMenuRow.MOVE -> action(row, R.string.content_move, OwnTVIcon.MOVE, calls.onMove)
+        LiveMenuRow.MOVE_TO_CATEGORY -> action(row, R.string.content_move_to_category, OwnTVIcon.FOLDER, closing(calls.onMoveToCategory))
+        LiveMenuRow.REMOVE_FROM_CATEGORY -> action(
+            row, R.string.content_remove_from_category, OwnTVIcon.CLOSE,
+            closing { (list as? LiveKey.Custom)?.let { target.liveVm.removeFromCustomCategory(target.channel, it) } },
+        )
         LiveMenuRow.REMOVE_RECENT -> action(
             row, R.string.live_remove_recent, OwnTVIcon.HISTORY,
             onClick = { target.liveVm.removeFromHistory(target.channel.id); calls.onDismiss() },

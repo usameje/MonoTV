@@ -168,7 +168,7 @@ internal class TimetableFocus(private val vm: TimetableViewModel, private val sc
 
     /**
      * The list on screen is [list] now. Another one starts at its beginning and at now. In the same one focus
-     * stays with its channel, and is sent after it when it changed sides or is gone.
+     * stays with its channel, and is sent after it when that stands elsewhere now or is gone.
      */
     fun follow(list: TimetableList, nowMs: Long) {
         if (list.key != shownKey) {
@@ -187,7 +187,7 @@ internal class TimetableFocus(private val vm: TimetableViewModel, private val sc
         val left = stop ?: return
         val target = GridTarget(left.listed, left.id)
         val next = list.groups.placeFor(target) ?: return
-        val stays = list.groups.placeOf(left.id) != null && next::class == place::class
+        val stays = list.groups.placeOf(left.id) != null && next == place
         place = next
         if (active && !stays) entering = LiveEntry(list.key, target)
     }

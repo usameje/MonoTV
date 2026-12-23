@@ -292,6 +292,10 @@
 1	empty	app/src/main/java/tv/own/owntv/features/live/mono/LiveHomePane.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveOptionsPanel.kt	${isolated(it.title)} · ${formatTimeRange(formatTime(it.startMs), formatTime(it.stopMs))}
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveOptionsPanel.kt	hide
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveOptionsPanel.kt	move
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveOptionsPanel.kt	move_to_category
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveOptionsPanel.kt	remove_from_category
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveOptionsPanel.kt	remove_history
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveOptionsPanel.kt	rename
 1	log	app/src/main/java/tv/own/owntv/features/live/mono/LivePageEffects.kt	preview rest ${SystemClock.elapsedRealtime() - focusedAt}ms channel=#${focus.channel.id}
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveSearch.kt	\\s+

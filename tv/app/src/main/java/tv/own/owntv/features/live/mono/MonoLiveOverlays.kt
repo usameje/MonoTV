@@ -8,7 +8,6 @@ import tv.own.owntv.R
 import tv.own.owntv.core.categorylock.SealedCategoryAction
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
-import tv.own.owntv.core.live.DEFAULT_MULTIVIEW_TILES
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.categorylock.CategoryLockPrompts
@@ -21,6 +20,9 @@ import tv.own.owntv.features.shell.components.CategoryContextMenu
 import tv.own.owntv.features.vod.mono.MonoVodCategoryPicker
 import tv.own.owntv.features.vod.mono.canBeManaged
 import tv.own.owntv.ui.components.TextInputDialog
+import tv.own.owntv.ui.components.mono.FocusedBounds
+import tv.own.owntv.ui.components.mono.MonoToast
+import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.features.live.LocalChannelNames
 
@@ -41,10 +43,12 @@ internal fun MonoLiveOverlaysHost(
     onOpenFullscreen: () -> Unit,
     onJumpTime: (Long) -> Unit,
     onPinClosed: (opened: Boolean) -> Unit,
+    onAddToMultiview: (ChannelEntity) -> Unit,
     /** Over the timetable, not over the cards. */
     inGuide: Boolean,
 ) {
-    overlay.optionsFor?.let { (ch, prog) ->
+    val move by liveVm.moveState.collectAsStateWithLifecycle()
+    overlay.optionsFor?.takeIf { move == null }?.let { (ch, prog) ->
         MonoLiveOptionsMenu(
             liveVm = liveVm,
             epgVm = epgVm,
@@ -55,6 +59,7 @@ internal fun MonoLiveOverlaysHost(
             hasMultiplePlaylists = hasMultiplePlaylists,
             inGuide = inGuide,
             inRecent = overlay.optionsInRecent,
+            list = overlay.optionsList,
             calls = LiveOptionsCalls(
                 onWatchChannel = { onWatchChannel(ch) },
                 onWatchFromStart = { p -> onWatchCatchup(ch, p) },
@@ -66,7 +71,9 @@ internal fun MonoLiveOverlaysHost(
                 onOpenOffsetEpg = { overlay.offsetEpgFor = ch },
                 onOpenRename = { overlay.renameFor = ch },
                 onOpenPlaylistPicker = onOpenPlaylistPicker,
-                onAddToMultiview = { liveVm.addToMultiview(ch, DEFAULT_MULTIVIEW_TILES) },
+                onAddToMultiview = { onAddToMultiview(ch) },
+                onMove = { overlay.optionsList?.let { overlay.moves.start(liveVm, ch, it) } },
+                onMoveToCategory = { overlay.optionsList?.let { overlay.moves.toCategory = HeldChannel(ch, it) } },
                 onDismiss = { overlay.optionsFor = null },
             ),
         )
@@ -211,7 +218,9 @@ private fun LiveCategoryPicker(state: LivePageState) {
 
 /** The menus over both views. What needs the timetable opens it. */
 @Composable
-internal fun LivePageOverlays(state: LivePageState, host: MonoLiveHost, calls: LivePageCalls) {
+internal fun LivePageOverlays(state: LivePageState, host: MonoLiveHost, calls: LivePageCalls, focused: FocusedBounds) {
+    val toast = rememberInAppToast()
+    LiveChannelMoveOverlays(state)
     // Before the category menu, which opens over it.
     if (state.overlay.pickerOpen && !state.guide) LiveCategoryPicker(state)
     if (state.overlay.searchOpen) {
@@ -230,6 +239,8 @@ internal fun LivePageOverlays(state: LivePageState, host: MonoLiveHost, calls: L
         onOpenFullscreen = calls.onOpenFullscreen,
         onJumpTime = state::openGuide,
         onPinClosed = state::pinClosed,
+        onAddToMultiview = rememberMultiviewAdd(state.liveVm, toast),
         inGuide = state.guide,
     )
+    MonoToast(toast, avoid = focused)
 }

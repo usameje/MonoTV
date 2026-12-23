@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.first
 import tv.own.owntv.R
 import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.core.live.LiveKey
@@ -54,6 +55,7 @@ internal fun LiveCards(state: LivePageState, deck: LiveDeck, rows: LiveRows, con
     // Off screen nothing waits for these rows: on the way back focus asks for those drawn then.
     DisposableEffect(deck, rows) { onDispose { if (deck.port.rows === rows) deck.port.rows = null } }
     ListChangeEffect(state, deck, rows)
+    ListFollowEffect(state, deck, rows)
     LiveNowInfoEffect(state.liveVm, rows, deck.slot)
     BoxWithConstraints(modifier) {
         val gap = MonoThemeTokens.spacing.lg
@@ -101,4 +103,34 @@ private fun ListChangeEffect(state: LivePageState, deck: LiveDeck, rows: LiveRow
         }
     }
     LaunchedEffect(rows.key, rows.count > 0) { if (rows.count > 0) LivePerf.rowsShown(rows.key, rows.count) }
+}
+
+/**
+ * The same list changed, by a move, a hidden channel or a sync: focus stays with its channel, and goes to the card
+ * now in its place when the channel is gone.
+ */
+@Composable
+private fun ListFollowEffect(state: LivePageState, deck: LiveDeck, rows: LiveRows) {
+    val loaded = rows.channels.itemSnapshotList
+    val cards = deck.cards
+    // Asked before the new cards are drawn: one that is gone takes the focus with it.
+    val had = remember(deck, loaded) { cards.inGrid }
+    LaunchedEffect(state, deck, loaded) {
+        val left = cards.latest?.channel?.id ?: return@LaunchedEffect
+        if (state.page.memory.at(rows.key)?.channelId != left) return@LaunchedEffect
+        if (rows.count == 0) {
+            if (!had || cards.entering != null) return@LaunchedEffect
+            // The last channel went: only the whole answer tells where focus can go.
+            if (snapshotFlow { state.content }.first { it != LiveContent.LOADING }.hasNoChannel) {
+                cards.inGrid = false
+                state.enterCards()
+            }
+            return@LaunchedEffect
+        }
+        val to = followInGrid(LiveSpot(left, cards.index), deck.moved, rows.count, { rows.at(it)?.id }, rows::indexOf) ?: return@LaunchedEffect
+        deck.moved = null
+        if (to.channelId != null && rows.at(to.index)?.id == to.channelId) cards.movedTo(to.index)
+        state.page.memory.note(rows.key, left, to.index)
+        if (had && cards.entering == null && !state.overlay.hasAnyModal) state.enter(to)
+    }
 }

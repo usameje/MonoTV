@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
+import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
 import java.util.Calendar
 
@@ -28,8 +29,17 @@ internal data class MonoLiveHost(
 @Stable
 internal class MonoLiveOverlayState {
     var optionsFor by mutableStateOf<Pair<ChannelEntity, EpgProgrammeEntity?>?>(null)
+
+    /** The list [optionsFor] was held in, on Home that of its row; null in a search. */
+    var optionsList: LiveKey? = null
+        private set
+
     /** [optionsFor] was held in Home's row of Recently watched. */
     var optionsInRecent = false
+        private set
+
+    /** The move of a channel and into another category. */
+    val moves = LiveChannelMoves()
     var futurePromptFor by mutableStateOf<Pair<ChannelEntity, EpgProgrammeEntity>?>(null)
     var daySheetFor by mutableStateOf<Pair<ChannelEntity, Long>?>(null)
     var catchupJumpFor by mutableStateOf<ChannelEntity?>(null)
@@ -42,6 +52,12 @@ internal class MonoLiveOverlayState {
     var sortPickerOpen by mutableStateOf(false)
     var searchOpen by mutableStateOf(false)
     var pickerOpen by mutableStateOf(false)
+
+    fun openOptions(channel: ChannelEntity, programme: EpgProgrammeEntity?, list: LiveKey?, onHome: Boolean) {
+        optionsList = list
+        optionsInRecent = onHome && list == LiveKey.History
+        optionsFor = channel to programme
+    }
 
     /** Chosen in the picker with OK, and opened once the panel is gone. */
     private var picked: LiveRailItem? = null
@@ -58,7 +74,7 @@ internal class MonoLiveOverlayState {
         get() = optionsFor != null || futurePromptFor != null || daySheetFor != null ||
             catchupJumpFor != null || scheduleRecordingFor != null || renameFor != null ||
             matchEpgFor != null || offsetEpgFor != null || categoryMenuFor != null ||
-            dayPickerOpen || sortPickerOpen || searchOpen || pickerOpen
+            dayPickerOpen || sortPickerOpen || searchOpen || pickerOpen || moves.open
 }
 
 /** Midnight timestamp in local timezone for `today + dayOffset`. */
