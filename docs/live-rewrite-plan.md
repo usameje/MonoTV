@@ -442,21 +442,21 @@ The mobile app's copies of the check stay; it can move to the gate in its own ta
 
 | # | Gap | Solution |
 | :-: | :-- | :-- |
-| 1 | Reorder, move to a category, remove from a custom one | Channel panel → More options → *Channel*. Uses the existing `enterMoveMode`, `moveToCategory`, `removeFromCustomCategory`. Reorder: the card moves in the grid with the D-pad, OK saves, Back cancels. Target choice is a `MonoSidePanel` with `New category` |
-| 2 | Categories: reorder and restore | Category panel, with the existing view-model functions; a sealed one asks the PIN first |
-| 3 | One channel in an external player | More options → *Channel*, `playExternal`, through the gate |
+| 1 | Reorder, move to a category, remove from a custom one | Channel panel → More options → *Channel*. Uses the existing `enterMoveMode`, `moveToCategory`, `removeFromCustomCategory`. **Done.** Reorder uses the window Movies and Series have (`MoveOrderOverlay`) instead of moving the card inside the grid; OK saves, Back cancels. The target is chosen in their `MoveToCategoryDialog`, with `New category` and "keep in origin". The windows get their new look in a later task |
+| 2 | Categories: reorder and restore | **Done.** Category panel, with the steps and the confirmation of Movies and Series; a sealed one asks the PIN first. Restore shows only when there is something to restore |
+| 3 | One channel in an external player | **Done.** More options → *Channel*, `playExternal`, through the gate |
 | 4 | Remove from history | In Recently watched (Home row and list): `Remove from recently watched` |
-| 5 | Auto-match EPG with review | Timetable button `Match guide` (all), channel panel → *Guide* (one). Review is a side panel: accept, skip, accept all. Logic in `EpgViewModel` exists |
-| 6 | Older catch-up | Day sheet offers every day of the channel's archive (`oldestDay`), and asks the provider's archive guide once |
-| 7 | "Catch-up player" setting | One `CatchupLauncher` reads it: in app, external, or ask in a small panel. Used by timetable, day sheet and channel panel |
+| 5 | Auto-match EPG with review | **After v0.2.0.** Timetable button `Match guide` (all), channel panel → *Guide* (one). Review is a side panel: accept, skip, accept all. Logic in `EpgViewModel` exists |
+| 6 | Older catch-up | **After v0.2.0.** Day sheet offers every day of the channel's archive (`oldestDay`), and asks the provider's archive guide once |
+| 7 | "Catch-up player" setting | **After v0.2.0.** One `CatchupLauncher` reads it: in app, external, or ask in a small panel. Used by timetable, day sheet and channel panel |
 | 8 | "Go to channel" and start-up focus | `reveal` gives list and position; the pager starts there and the card takes focus when placed. Start on TV Guide opens the timetable on that channel |
 | 9 | Locked category shows "no channels" | The locked state in section 4 |
 | 10 | No `Add EPG` button | In the empty timetable only. The card page never asks for a guide |
-| 11 | Multiview ignores its settings | `Add to Multiview` shows only when Multiview is on, respects the tile limit, and a `MonoToast` says `2 of 4` or that it is full |
+| 11 | Multiview ignores its settings | **Done.** `Add to Multiview` shows only when Multiview is on, respects the tile limit, and a `MonoToast` says `2 of 4` or that it is full |
 
 **Also:** the day sheet offers `Cancel recording` for a scheduled one and `Stop recording` for a running one, with a toast. Today it only offers Record.
 
-**Channel panel:** Watch · Add/Remove favourite · Record/Stop · Add to Multiview · More options. More options opens a second panel with the groups *Programme* (details, remind, from start, go back to, schedule), *Channel* (external player, rename, hide, reorder, move, remove) and *Guide* (match, auto-match, time offset). Sort and playlist move to the category panel, since they concern the list and not one channel.
+**Channel panel:** Watch · Add/Remove favourite · Record/Stop · More options (Add to Multiview is on the second page). More options opens a second panel with the groups *Programme* (details, remind, from start, go back to, schedule), *Channel* (external player, rename, hide, reorder, move, remove) and *Guide* (match, auto-match, time offset). Sort and playlist move to the category panel, since they concern the list and not one channel.
 
 **Home rows:** Favourites, Recently watched, then up to 4 categories with at least 2 channels watched in the last 30 days, most first. Each row has up to 20 cards and `See all`; empty rows and locked categories are not shown, also while the PIN has a category open, and no row holds a channel of one. Each row reads only its own first 20 channels with the list's own query (`LiveHomeRows`, core). **Recently added is left out:** channels have no added date in the database.
 
@@ -705,8 +705,8 @@ The alternative without a migration is a list of playlist ids in the app setting
 
 ### What is left
 
-- **Stage 5:** reorder and move channels, reorder and restore categories, external player for one channel, Multiview's tile setting (`old-ui-removal.md`, section C).
-- **Stage 6, part 2:** after v0.2.0, see ROADMAP.
+- **Stage 5:** built on 2026-12-23 (gaps 1, 2, 3 and 11), not yet tested on the TV by the owner.
+- **Stage 6, part 2:** gaps 5, 6 and 7, after v0.2.0, see ROADMAP.
 
 ### Decisions (owner, 2026-12-22)
 
