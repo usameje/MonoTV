@@ -90,6 +90,7 @@ private class MovieBrowseModel(
     override val categoryCounts = hub.movieCategoryCounts
     override val artwork = hub.movieArtwork
     override val trailerKeys = hub.movieTrailerKeys
+    override val marks = hub.movieMarks
 
     override val moveState = vm.moveState.map { state -> state?.let { s -> MonoItemMove(s.items.map { it.name }, s.activeIndex) } }
     override val categoryMoveState = vm.categoryMoveState
@@ -97,7 +98,7 @@ private class MovieBrowseModel(
 
     override fun id(item: MovieEntity) = item.id
     override fun name(item: MovieEntity) = item.name
-    override fun title(item: MovieEntity) = TitleNormalizer.cleanTitle(item.canonicalTitle, item.name).ifBlank { item.name }
+    override fun title(item: MovieEntity) = item.cardTitle()
     override fun providerPoster(item: MovieEntity) = item.posterUrl
     override fun year(item: MovieEntity) = item.year
     override fun rating(item: MovieEntity) = monoCardRating(item.effectiveRatingX10, item.ratingSource, item.rating)
@@ -171,7 +172,7 @@ internal fun buildMovieHeroInfo(
 ): MonoVodHeroInfo {
     val cache = facts ?: meta?.cache
     val tmdbWins = metadataMode == tv.own.owntv.core.metadata.MetadataMode.TMDB_ONLY
-    val title = tv.own.owntv.ui.shared.details.resolveDetailsTitle(
+    val title = movie.ownName ?: tv.own.owntv.ui.shared.details.resolveDetailsTitle(
         tmdbTitle = cache?.title,
         cleanedProviderTitle = TitleNormalizer.cleanTitle(movie.canonicalTitle, movie.name),
         rawName = movie.name,
@@ -188,7 +189,8 @@ internal fun buildMovieHeroInfo(
         backdropUrl = MetadataImages.backdrop(cache?.backdropPath, size = "w1280")
             ?: movie.backdropUrl?.takeIf { it.isNotBlank() },
         posterFallbackUrl = posterUrl ?: MetadataImages.poster(cache?.posterPath),
-        logoUrl = MetadataImages.logo(cache?.logoPath),
+        // The logo is the title drawn: not over a name the user gave.
+        logoUrl = if (movie.ownName == null) MetadataImages.logo(cache?.logoPath) else null,
         year = null,
         rating = rating?.takeIf { it > 0.0 && it <= 10.0 },
         ratingSource = ratingSource,
@@ -226,14 +228,14 @@ internal fun movieHubHeroContent(
     val plot = movie.plot?.takeIf { it.isNotBlank() }
     val year = if (tmdbWins) facts?.year ?: movie.year else movie.year ?: facts?.year
     return HeroContent(
-        title = TitleNormalizer.cleanTitle(movie.canonicalTitle, movie.name).ifBlank { movie.name },
+        title = movie.cardTitle(),
         backdrop = art?.heroBackdropUrl ?: art?.backdropUrl ?: movie.backdropUrl?.takeIf { it.isNotBlank() },
         description = pickOverview(plot, facts?.overview?.takeIf { mode.enrich }, language, tmdbWins),
         rating = rating,
         ratingSource = ratingSource,
         details = monoHeroFacts(parseJsonArray(facts?.genresJson), lengthLabel, year?.toString(), listSeparator),
         ageRating = facts?.certification,
-        logo = art?.logoUrl,
+        logo = art?.logoUrl.takeIf { movie.ownName == null },
         posterFallback = movie.posterUrl?.takeIf { it.isNotBlank() } ?: art?.posterUrl,
         badges = monoHeroBadges(movie.name, facts?.certification, qualityRank, movie.advertisedCapabilities, movie.subtitleLang),
         genresIndex = monoHeroGenresIndex(parseJsonArray(facts?.genresJson)),

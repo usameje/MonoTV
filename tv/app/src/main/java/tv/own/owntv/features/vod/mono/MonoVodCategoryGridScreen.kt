@@ -130,6 +130,12 @@ internal class MonoGridFocus {
     /** The place whose card takes focus back as soon as it is on screen (Back from Details or the player). */
     var returnTo by mutableStateOf<Int?>(null)
 
+    /** The card with focus. It outlives a card that left the list, which is how the grid knows it lost it. */
+    var card: MonoVodRestore.Grid? = null
+
+    /** A focused card that left the list or moved out of view: focus goes to it, or to the one nearest its place. */
+    var lost by mutableStateOf<MonoVodRestore.Grid?>(null)
+
     /** The focused pill's centre, in window pixels. */
     var pillCenterX: Float? = null
 
@@ -268,9 +274,10 @@ private fun <T : Any> GridFocusEffects(
     // Back from Details or the player: scroll the card into the grid; it takes focus itself when it is placed
     // (restoreFocusWhenPlaced in the grid). If it is gone (unfavourited, filtered out) the one now nearest to
     // its place does. A place not loaded yet is scrolled to, which reads it. One timer ends the wait.
-    LaunchedEffect(ui.restore, items) {
+    val pending = ui.restore ?: focus.lost
+    LaunchedEffect(pending, items) {
         focus.returnTo = null
-        val target = ui.restore ?: return@LaunchedEffect
+        val target = pending ?: return@LaunchedEffect
         snapshotFlow { items.itemSnapshotList.run { gridPlace(target, this.items.map(cards.id), placeholdersBefore, size) } }
             .filterNotNull()
             .distinctUntilChanged()
@@ -279,7 +286,10 @@ private fun <T : Any> GridFocusEffects(
                 focus.returnTo = place.index.takeIf { place.loaded }
             }
     }
-    RestoreGiveUp(pending = ui.restore != null) {
+    FollowFocusedCard(ui, cards, focus)
+    RestoreGiveUp(pending = pending != null) {
+        focus.lost = null
+        focus.card = null
         if (focus.cardUnder?.invoke(0f) != true) runCatching { focus.firstItem.requestFocus() }
         actions.onConsumedRestore()
     }

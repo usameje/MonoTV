@@ -153,8 +153,9 @@ internal fun <T : Any> MonoBrowseScreen(
 private fun <T : Any> monoCardTraits(model: MonoVodModel<T>): MonoCardTraits<T> {
     val cachedPosters = model.cachedPosters.collectAsStateWithLifecycle()
     val artwork = model.artwork.collectAsStateWithLifecycle()
+    val marks = model.marks.collectAsStateWithLifecycle()
     // Kept, with the maps read inside: a picture that arrives redraws its own card, not every card.
-    return remember(model, cachedPosters, artwork) {
+    return remember(model, cachedPosters, artwork, marks) {
         fun images(item: T) = monoCardImages(
             model.providerPoster(item),
             artwork.value[model.id(item)]?.posterUrl ?: cachedPosters.value[model.id(item)],
@@ -169,6 +170,7 @@ private fun <T : Any> monoCardTraits(model: MonoVodModel<T>): MonoCardTraits<T> 
             providerBackdrop = model::providerBackdrop,
             art = { artwork.value[model.id(it)] },
             requestArtwork = model::requestFacts,
+            mark = { marks.value[model.id(it)] },
         )
     }
 }

@@ -1,7 +1,6 @@
 package tv.own.owntv.features.vod.mono
 
 import androidx.compose.runtime.Composable
-import tv.own.owntv.core.metadata.TitleNormalizer
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,7 +53,7 @@ internal fun MonoMovieOptionsHost(vm: MovieViewModel, movie: MovieEntity, callba
         movieDetailActions(vm, movie, callbacks, metadataMode, subs.isNotEmpty()) { deletingSubs = true }
 
     MonoVodSidePanel(
-        title = TitleNormalizer.cleanTitle(movie.canonicalTitle, movie.name).ifBlank { movie.name },
+        title = movie.cardTitle(),
         menu = ContentMenu.MOVIE,
         actions = actions,
         disabled = setOfNotNull(

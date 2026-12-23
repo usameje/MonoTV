@@ -55,6 +55,8 @@ fun PosterCard(
     /** Shown when [image] does not load. */
     fallbackImage: Any? = null,
     onImageError: (() -> Unit)? = null,
+    /** Drawn over the picture, inside its corners. */
+    mark: (@Composable () -> Unit)? = null,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
@@ -96,6 +98,7 @@ fun PosterCard(
                 fallbackFailed = true
             }
         })
+        if (mark != null) Box(Modifier.fillMaxSize().clip(shape)) { mark() }
     }
 }
 

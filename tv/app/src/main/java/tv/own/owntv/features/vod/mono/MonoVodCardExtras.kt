@@ -12,6 +12,7 @@ import kotlinx.coroutines.delay
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.PosterCard
+import tv.own.owntv.ui.components.mono.WatchedProgress
 import tv.own.owntv.ui.components.mono.keyHint
 import tv.own.owntv.ui.shared.components.RatingSource
 
@@ -50,6 +51,8 @@ internal fun <T : Any> MonoVodPosterCard(
     /** The hub's size; the grid stretches it to fill its columns, same 2:3 shape. */
     width: Dp = CardSizes.homePosterWidth,
     height: Dp = CardSizes.homePosterHeight,
+    /** The bar of a started or finished title, on the grid's posters. */
+    showMark: Boolean = false,
 ) {
     val facts = VodPerf.card { remember(cards, item) { CardFacts(cards.title(item), cards.year(item), cards.rating(item)) } }
     val (rating, ratingSource) = facts.rating
@@ -71,5 +74,13 @@ internal fun <T : Any> MonoVodPosterCard(
         onClick = onClick,
         onLongClick = onLongClick,
         modifier = modifier.keyHint(MonoHint.DETAILS),
+        mark = if (showMark) ({ PosterBar(cards, item) }) else null,
     )
+}
+
+/** Apart from the card: a position that is saved redraws this bar alone. */
+@Composable
+private fun <T : Any> PosterBar(cards: MonoCardTraits<T>, item: T) {
+    val mark by remember(cards, item) { derivedStateOf { cards.mark(item) } }
+    mark?.let { WatchedProgress(it.finished, it.progress) }
 }
