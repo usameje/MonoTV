@@ -1,6 +1,6 @@
 # Removing the old TV interface (ROADMAP Task 16, brought forward)
 
-**Carried out on `feature/remove-old-tv-ui` (2026-12-23), see section G.** Sections A to F are the plan as it was written before the deletion.
+**Done: merged into main and tested on the TV (PR #11, 2026-12-23), see section G.** Sections A to F are the plan as it was written before the deletion.
 
 Report of 2026-12-22 with the owner's decisions. Findings come from reading the code (callers, not names); the compiler has the last word. Line numbers are from commit `eff1ae8` and move. Checked again on 2026-12-23, after the Live rewrite: the files in section A were all still there and still built.
 
