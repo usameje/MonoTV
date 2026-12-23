@@ -13,10 +13,10 @@ import tv.own.owntv.core.R
 /** "12K channels · 4.1K movies" — the parts a caller wants, joined. Empty when nothing arrived. */
 fun SyncCounts.breakdownText(res: Resources, includeEpg: Boolean = false): String {
     val parts = buildList {
-        if (channels > 0) add(res.getQuantityString(R.plurals.sync_count_channels, channels, compactCount(res, channels)))
-        if (movies > 0) add(res.getQuantityString(R.plurals.sync_count_movies, movies, compactCount(res, movies)))
-        if (series > 0) add(res.getQuantityString(R.plurals.sync_count_series, series, compactCount(res, series)))
-        if (includeEpg && epg > 0) add(res.getQuantityString(R.plurals.sync_count_epg, epg, compactCount(res, epg)))
+        if (channels > 0) add(res.getQuantityString(R.plurals.sync_count_channels, pluralOf(channels), compactCount(res, channels)))
+        if (movies > 0) add(res.getQuantityString(R.plurals.sync_count_movies, pluralOf(movies), compactCount(res, movies)))
+        if (series > 0) add(res.getQuantityString(R.plurals.sync_count_series, pluralOf(series), compactCount(res, series)))
+        if (includeEpg && epg > 0) add(res.getQuantityString(R.plurals.sync_count_epg, pluralOf(epg), compactCount(res, epg)))
     }
     return parts.joinToString(res.getString(R.string.sync_counts_separator))
 }
@@ -34,12 +34,15 @@ fun SyncCounts.summaryText(res: Resources, includeEpg: Boolean = false): String 
 /** The live tally while the import runs — only the phases that are actually running. */
 fun SyncProgressCounts.displayText(res: Resources): String {
     val parts = buildList {
-        if (liveActive && live > 0) add(res.getQuantityString(R.plurals.sync_count_channels, live, compactCount(res, live)))
-        if (moviesActive && movies > 0) add(res.getQuantityString(R.plurals.sync_count_movies, movies, compactCount(res, movies)))
-        if (seriesActive && series > 0) add(res.getQuantityString(R.plurals.sync_count_series, series, compactCount(res, series)))
+        if (liveActive && live > 0) add(res.getQuantityString(R.plurals.sync_count_channels, pluralOf(live), compactCount(res, live)))
+        if (moviesActive && movies > 0) add(res.getQuantityString(R.plurals.sync_count_movies, pluralOf(movies), compactCount(res, movies)))
+        if (seriesActive && series > 0) add(res.getQuantityString(R.plurals.sync_count_series, pluralOf(series), compactCount(res, series)))
     }
     return parts.joinToString(res.getString(R.string.sync_counts_separator))
 }
+
+/** "12.3K" is read as a round thousand, so the noun follows that and not the exact number's last digits. */
+private fun pluralOf(value: Int): Int = if (value < 1_000) value else 1_000
 
 /** Android ICU compact notation keeps the pill readable without losing the raw plural quantity. */
 fun compactCount(res: Resources, value: Int): String {

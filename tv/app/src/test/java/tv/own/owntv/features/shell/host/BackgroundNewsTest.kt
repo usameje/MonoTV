@@ -62,6 +62,23 @@ class BackgroundNewsTest {
     }
 
     @Test
+    fun `a playlist is done only when its work in the background has ended too`() = runBlocking {
+        val active = MutableStateFlow(mapOf(1L to "A"))
+        val working = MutableStateFlow(setOf(1L, 2L))
+        val seen = mutableListOf<List<Long>>()
+        val watch = launch { syncingUntilDone(active, working).collect { all -> seen += all.map { it.first } } }
+        delay(20)
+        active.value = emptyMap()
+        delay(20)
+        assertEquals(listOf(1L), seen.last())
+        // Another playlist's job, which has not begun to sync, holds nothing back.
+        working.value = setOf(2L)
+        delay(20)
+        assertEquals(emptyList<Long>(), seen.last())
+        watch.cancel()
+    }
+
+    @Test
     fun `playlists that sync together or one after another share one start and one end`() {
         assertEquals(
             listOf("start [A, B]", "end [A, B, C]"),

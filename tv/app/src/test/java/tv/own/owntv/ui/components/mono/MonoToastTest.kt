@@ -196,4 +196,14 @@ class MonoToastTest {
         assertTrue("$first $message", first.top >= message.bottom)
         assertTrue("${left("One")} ${left("Two")} ${left("Three")}", left("One") > left("Two") && left("Two") > left("Three"))
     }
+
+    @Test
+    fun `a detail stands under the message`() {
+        open()
+        toast.show("Done", details = listOf("3 channels", "2 movies"))
+        advance(500)
+        val message = rule.onNodeWithText("Done", substring = true).fetchSemanticsNode().boundsInRoot
+        val detail = rule.onNodeWithText("3 channels", substring = true).fetchSemanticsNode().boundsInRoot
+        assertTrue("$detail $message", detail.top >= message.bottom)
+    }
 }

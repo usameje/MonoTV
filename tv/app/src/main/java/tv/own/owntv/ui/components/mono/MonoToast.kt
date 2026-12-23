@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.ToastKind
@@ -37,7 +38,10 @@ import tv.own.owntv.ui.theme.StageColors
 
 internal const val MONO_TOAST_TAG = "monoToast"
 private val SLIDE = 12.dp
-private val MAX_WIDTH = 380.dp
+private val MAX_WIDTH = 480.dp
+private val ICON_SIZE = 24.dp
+private val ARROW_SIZE = 16.dp
+private val ARROW_LINE = 2.dp
 
 /** Messages are one or two lines; a failure the player explains in full may take more, and is never cut. */
 private const val MAX_LINES = 12
@@ -93,14 +97,16 @@ private fun ToastCard(message: ToastMessage, modifier: Modifier) {
     }
     Row(
         modifier = modifier.widthIn(max = MAX_WIDTH)
-            .background(colors.popupSurfaceBare, shape)
+            // Solid: it stands over buttons and text, which must not show through its own.
+            .background(colors.surface, shape)
             .border(Dp.Hairline, colors.popupBorder, shape)
             .padding(horizontal = spacing.lg, vertical = spacing.md),
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        OwnTVIcon(icon, tint, Modifier.size(20.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+        // Beside the first line, however many follow.
+        val firstLine = with(LocalDensity.current) { textStyle().lineHeight.toDp() }
+        OwnTVIcon(icon, tint, Modifier.size(ICON_SIZE))
+        Column(Modifier.padding(top = ((ICON_SIZE - firstLine) / 2).coerceAtLeast(0.dp)), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
             MonoText(
                 text = message.text,
                 style = textStyle(),
@@ -108,7 +114,10 @@ private fun ToastCard(message: ToastMessage, modifier: Modifier) {
                 maxLines = MAX_LINES,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (message.path.isNotEmpty()) ToastPath(message.path)
+            if (message.details.isNotEmpty()) {
+                SmallLine(message.details) { MonoText(text = "·", style = smallStyle(), color = colors.onSurfaceMuted) }
+            }
+            if (message.path.isNotEmpty()) SmallLine(message.path) { PathArrow() }
         }
     }
 }
@@ -117,21 +126,33 @@ private fun ToastCard(message: ToastMessage, modifier: Modifier) {
 @Composable
 private fun textStyle() = MonoThemeTokens.typography.label.copy(fontWeight = FontWeight.Normal)
 
-/** "Settings › Content › Customize", with arrows the way the page is read. A line ends after an arrow, never inside a name. */
+/** The path and the details under the message: smaller than it in every language. */
+@Composable
+private fun smallStyle() = MonoThemeTokens.typography.meta.copy(fontSize = 12.sp, lineHeight = 18.sp)
+
+/** [parts] with a [mark] between them. A new line starts with its mark, and no part is broken. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ToastPath(path: List<String>) {
-    val colors = MonoThemeTokens.colors
-    val gap = MonoThemeTokens.spacing.sm
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs)) {
-        path.forEachIndexed { i, name ->
+private fun SmallLine(parts: List<String>, mark: @Composable () -> Unit) {
+    val gap = MonoThemeTokens.spacing.xs
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(gap)) {
+        parts.forEachIndexed { i, part ->
             Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
-                MonoText(text = name, style = textStyle(), color = colors.onSurfaceMuted)
-                if (i < path.lastIndex) {
-                    OwnTVIcon(OwnTVIcon.CHEVRON, colors.onSurfaceMuted, Modifier.size(12.dp).graphicsLayer { rotationZ = if (rtl) 180f else 0f })
-                }
+                if (i > 0) mark()
+                // The no-break space in "8.1 ألف" is measured narrower than it is drawn, and would break the line.
+                MonoText(text = part.replace('\u00A0', ' '), style = smallStyle(), color = MonoThemeTokens.colors.onSurfaceMuted)
             }
         }
     }
+}
+
+/** "Settings › Content › Customize": points the way the page is read. */
+@Composable
+private fun PathArrow() {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    OwnTVIcon(
+        OwnTVIcon.CHEVRON, MonoThemeTokens.colors.onBackground,
+        Modifier.size(ARROW_SIZE).graphicsLayer { rotationZ = if (rtl) 180f else 0f },
+        strokeWidth = ARROW_LINE,
+    )
 }

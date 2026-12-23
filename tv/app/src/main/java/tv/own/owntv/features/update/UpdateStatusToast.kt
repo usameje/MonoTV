@@ -21,9 +21,11 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 import androidx.tv.material3.Text
+import tv.own.owntv.ui.components.ToastKind
+import tv.own.owntv.ui.components.rememberInAppToast
+import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.R
 import tv.own.owntv.ui.stage.stageGlass
 import tv.own.owntv.ui.theme.StageColors
@@ -34,10 +36,9 @@ import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.components.keepsToastBelow
 
 /**
- * Small semi-transparent status card (top-right corner) for the automatic startup update check:
- * "Checking…" → "You're up to date" (auto-hides after ~2s) — or, when an update exists, it stays
- * with Update now / Later. Update now downloads with progress and hands off to the system installer.
- * Only the Available state takes D-pad focus; the transient states never interrupt browsing.
+ * The automatic startup update check. "You're up to date" and a failure are said in the app's toast; the
+ * check itself is quiet. When an update exists, a card in the same corner asks What's new / Later, and
+ * takes the D-pad focus.
  */
 @Composable
 fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier: Modifier = Modifier) {
@@ -45,17 +46,22 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
     val state by manager.state.collectAsStateWithLifecycle()
     val focus = remember { FocusRequester() }
 
-    // Transient outcomes hide themselves; an available update keeps the card up.
+    val toast = rememberInAppToast()
+    val latest = stringResource(R.string.update_latest, manager.currentVersion)
+    val failure = (state as? UpdateManager.State.Failed)?.let { updateFailureText(it.failure).westernDigits() }
+
+    // An outcome with nothing to decide is a toast; an available update keeps the card up.
     LaunchedEffect(state) {
         when (state) {
-            UpdateManager.State.UpToDate -> { delay(2_000); manager.reset(); onDone() }
-            is UpdateManager.State.Failed -> { delay(2_500); manager.reset(); onDone() }
+            UpdateManager.State.UpToDate -> { toast.show(latest, kind = ToastKind.SUCCESS); onDone() }
+            is UpdateManager.State.Failed -> { toast.show(failure.orEmpty(), kind = ToastKind.ERROR); onDone() }
             is UpdateManager.State.Available -> runCatching { focus.requestFocus() }
             UpdateManager.State.Idle -> onDone()
             else -> Unit
         }
     }
 
+    if (state !is UpdateManager.State.Available && state !is UpdateManager.State.Downloading) return
     Column(
         modifier = modifier
             // The Stage glass card, as the top-right pills.
@@ -67,19 +73,6 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
             .focusGroup(),
     ) {
         when (val s = state) {
-            UpdateManager.State.Idle, UpdateManager.State.Checking -> Row(verticalAlignment = Alignment.CenterVertically) {
-                OwnTVSpinner(sizeDp = 18)
-                Spacer(Modifier.width(14.mpx))
-                Text(stringResource(R.string.update_checking), style = stageText(17, 500), color = StageColors.Muted)
-            }
-            UpdateManager.State.UpToDate -> Text(
-                stringResource(R.string.update_latest, manager.currentVersion),
-                style = stageText(17, 500), color = StageColors.Muted,
-            )
-            is UpdateManager.State.Failed -> Text(
-                updateFailureText(s.failure),
-                style = stageText(17, 500), color = StageColors.Muted,
-            )
             is UpdateManager.State.Available -> {
                 BackHandler { onDone() } // Back = Later
                 Text(stringResource(R.string.update_available), style = stageText(21, 800), color = StageColors.Text)
@@ -101,6 +94,7 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
                 Spacer(Modifier.width(14.mpx))
                 Text(stringResource(R.string.update_downloading, s.percent), style = stageText(17, 500), color = StageColors.Muted)
             }
+            else -> Unit
         }
     }
 }

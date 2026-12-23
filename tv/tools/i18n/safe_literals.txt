@@ -1094,6 +1094,7 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoPinPanel.kt	789
 1	empty	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTextInputPanel.kt	\0
 1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoToast.kt	monoToast
+1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoToast.kt	·
 1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	MonoTrailer
 1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	trailer key $it (picked language) failed; back to the one before
 1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	trailer key $it failed to play (${keyIndex + 1} of ${keys.size})

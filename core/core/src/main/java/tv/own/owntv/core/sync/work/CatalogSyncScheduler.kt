@@ -241,7 +241,12 @@ class CatalogSyncScheduler(private val context: Context) {
 
     companion object {
         const val TAG_CATALOG_SYNC = "catalog-sync"
+        private const val SOURCE_TAG = "source-"
         fun workName(sourceId: Long) = "catalog-sync-source-$sourceId"
+
+        /** The playlist a job tagged [TAG_CATALOG_SYNC] works for. */
+        fun sourceIdOf(tags: Set<String>): Long? =
+            tags.firstNotNullOfOrNull { tag -> tag.takeIf { it.startsWith(SOURCE_TAG) }?.removePrefix(SOURCE_TAG)?.toLongOrNull() }
     }
 }
 

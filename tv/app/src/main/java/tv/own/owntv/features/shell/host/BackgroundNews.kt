@@ -5,7 +5,10 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -17,6 +20,7 @@ import tv.own.owntv.ui.components.ToastKind
  *
  * @param job what the message is about: once its end is known, a start still waiting its turn is not said.
  * @param overVideo said over a full-screen player too. Failures always are.
+ * @param details a smaller second line, such as how much a sync brought.
  * @param unlessSaid texts that already told the user this, such as the answer to the remote's Record key.
  */
 internal class BackgroundNews(
@@ -26,6 +30,7 @@ internal class BackgroundNews(
     val start: Boolean = false,
     val overVideo: Boolean = false,
     val unlessSaid: List<String> = emptyList(),
+    val details: List<String> = emptyList(),
 )
 
 /** Says [BackgroundNews] in the app's toast one after another, and never over a message that is showing. */
@@ -65,7 +70,7 @@ internal class BackgroundNewsQueue(
             // Good news about a job is not worth a film, and is old by the time the player closes.
             if (videoCoversScreen() && !news.overVideo && news.kind != ToastKind.ERROR) continue
             if ((news.unlessSaid + news.text).any { text -> said[text]?.let { clock() - it <= REPEAT_MS } == true }) continue
-            toast.show(news.text, kind = news.kind)
+            toast.show(news.text, kind = news.kind, details = news.details)
             withTimeoutOrNull(APPEAR_MS) { snapshotFlow { toast.shown }.first { it != null } }
         }
     }
@@ -101,6 +106,15 @@ internal suspend fun <T> Flow<Set<T>>.stretches(
         onEnd(seen.toList())
     }
 }
+
+/**
+ * The playlists that sync now, as id and name. One whose own job is over stays until its work in the background
+ * ([working], ids) has ended too: that is when its row in Settings stops counting.
+ */
+internal fun syncingUntilDone(active: Flow<Map<Long, String>>, working: Flow<Set<Long>>): Flow<Set<Pair<Long, String>>> =
+    combine(active, working) { now, work -> now to work }
+        .runningFold(emptyMap<Long, String>()) { before, (now, work) -> before.filterKeys { it in work } + now }
+        .map { all -> all.map { it.toPair() }.toSet() }
 
 /** "A", "A, B" or "A, B +3": the toast has two lines. */
 internal fun shortList(names: List<String>, separator: String): String {

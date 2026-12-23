@@ -37,11 +37,16 @@ import tv.own.owntv.core.setup.displayText
 import tv.own.owntv.core.sports.RebuildState
 import tv.own.owntv.core.sports.SportsActivityTracker
 import tv.own.owntv.core.sync.EpgActivityTracker
+import tv.own.owntv.core.sync.ImportFinalizer
 import tv.own.owntv.core.sync.SyncActivityTracker
+import tv.own.owntv.core.sync.SyncCounts
 import tv.own.owntv.core.sync.SyncResult
 import tv.own.owntv.core.sync.TrendingActivityTracker
+import tv.own.owntv.core.sync.breakdownText
+import tv.own.owntv.core.sync.work.CatalogSyncScheduler
 import tv.own.owntv.core.util.classifySyncFailure
 import tv.own.owntv.ui.components.ToastKind
+import tv.own.owntv.ui.shared.format.westernDigits
 
 /**
  * Work in the background tells its start and its end (or failure) in the app's toast, whatever page is open:
@@ -84,6 +89,7 @@ private class BackgroundWatch(
 
     private suspend fun playlists(): Unit = coroutineScope {
         val tracker: SyncActivityTracker by inject()
+        val finalizer: ImportFinalizer by inject()
         val results = mutableListOf<SyncActivityTracker.CompletedSync>()
         launch {
             tracker.lastCompleted.filterNotNull().collect {
@@ -91,7 +97,9 @@ private class BackgroundWatch(
                 tracker.consumeCompleted(it.timestamp)
             }
         }
-        tracker.active.map { active -> active.values.map { it.sourceId to it.sourceName }.toSet() }.stretches(
+        val working = WorkManager.getInstance(context).getWorkInfosByTagFlow(CatalogSyncScheduler.TAG_CATALOG_SYNC)
+            .map { all -> all.filter { it.state == WorkInfo.State.RUNNING }.mapNotNull { CatalogSyncScheduler.sourceIdOf(it.tags) }.toSet() }
+        syncingUntilDone(tracker.active.map { active -> active.mapValues { it.value.sourceName } }, working).stretches(
             onStart = { say(BackgroundNews(Job.SYNC, text(R.string.sync_status_catalog, names(it.map { s -> s.second })), start = true)) },
             onEnd = {
                 val ended = results.toList().also { results.clear() }
@@ -104,10 +112,14 @@ private class BackgroundWatch(
                 last.filter { it.result is SyncResult.Success }.takeIf { it.isNotEmpty() }?.let { done ->
                     val changes = done.singleOrNull()?.let { changes(it.result as SyncResult.Success) }.orEmpty()
                     val who = names(done.map { it.sourceName })
+                    // What the playlists hold now, as on their rows in Settings. Several: all of them together.
+                    val held = done.map { finalizer.contentCounts(it.sourceId) }
+                    val counts = SyncCounts(held.sumOf { it.channels }, held.sumOf { it.movies }, held.sumOf { it.series })
                     say(BackgroundNews(
                         Job.SYNC,
                         if (changes.isEmpty()) text(R.string.sync_status_complete, who) else text(R.string.sync_status_complete_with_changes, who, changes),
                         ToastKind.SUCCESS,
+                        details = counts.breakdownText(resources()).westernDigits().split(text(R.string.sync_counts_separator)).filter { it.isNotBlank() },
                     ))
                 }
                 last.filter { it.result == SyncResult.Cancelled }.takeIf { it.isNotEmpty() }?.let { stopped ->
@@ -121,7 +133,7 @@ private class BackgroundWatch(
         R.plurals.sync_categories_added to result.categoriesAdded,
         R.plurals.sync_categories_removed to result.categoriesRemoved,
     ).filter { it.second > 0 }
-        .joinToString(text(R.string.sync_counts_separator)) { (id, n) -> resources().getQuantityString(id, n, n) }
+        .joinToString(text(R.string.sync_counts_separator)) { (id, n) -> count(id, n) }
 
     private suspend fun guides() {
         val tracker: EpgActivityTracker by inject()
@@ -164,7 +176,7 @@ private class BackgroundWatch(
         )
     }
 
-    private fun count(id: Int, n: Int): String = resources().getQuantityString(id, n, n)
+    private fun count(id: Int, n: Int): String = resources().getQuantityString(id, n, n).westernDigits()
 
     private suspend fun sports() {
         val tracker: SportsActivityTracker by inject()

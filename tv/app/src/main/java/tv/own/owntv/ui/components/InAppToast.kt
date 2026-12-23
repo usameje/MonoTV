@@ -32,6 +32,8 @@ class ToastMessage internal constructor(
     val kind: ToastKind,
     /** The names of a place in the app, outermost first, on a line of their own under [text]. */
     val path: List<String> = emptyList(),
+    /** What a finished job brought, on a smaller line under [text]. */
+    val details: List<String> = emptyList(),
 )
 
 /**
@@ -58,8 +60,14 @@ class InAppToastState {
     /** The tab bar's height, once it was drawn. Kept on pages without the bar, so the toast has one place. */
     internal var tabBarHeightPx by mutableIntStateOf(0)
 
-    fun show(text: String, durationMs: Long? = null, kind: ToastKind = ToastKind.INFO, path: List<String> = emptyList()): ToastMessage =
-        ToastMessage(text, durationMs ?: readingTimeMs(text), kind, path).also { requested = it }
+    fun show(
+        text: String,
+        durationMs: Long? = null,
+        kind: ToastKind = ToastKind.INFO,
+        path: List<String> = emptyList(),
+        details: List<String> = emptyList(),
+    ): ToastMessage =
+        ToastMessage(text, durationMs ?: readingTimeMs(text, *details.toTypedArray()), kind, path, details).also { requested = it }
 
     /** Takes [message] away early. Does nothing when another one has replaced it. */
     fun dismiss(message: ToastMessage) {
@@ -112,8 +120,9 @@ class InAppToastState {
         private const val SHORT_CHARS = 90
         private const val LONG_MS_PER_CHAR = 35L
 
-        internal fun readingTimeMs(text: String): Long =
-            if (text.length <= SHORT_CHARS) DEFAULT_DURATION_MS else text.length * LONG_MS_PER_CHAR
+        internal fun readingTimeMs(vararg lines: String): Long = lines.sumOf { it.length }.let { chars ->
+            if (chars <= SHORT_CHARS) DEFAULT_DURATION_MS else chars * LONG_MS_PER_CHAR
+        }
     }
 }
 
