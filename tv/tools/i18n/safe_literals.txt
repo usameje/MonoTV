@@ -75,19 +75,7 @@
 2	technical	app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt	SHOW
 1	technical	app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt	▶
 1	empty	app/src/main/java/tv/own/owntv/features/customize/CustomizeViewModel.kt	\0
-1	preference-key	app/src/main/java/tv/own/owntv/features/details/DetailsComponents.kt	delete_subtitles
-1	preference-key	app/src/main/java/tv/own/owntv/features/details/DetailsComponents.kt	favourite
-1	preference-key	app/src/main/java/tv/own/owntv/features/details/DetailsComponents.kt	mark_watched
-1	preference-key	app/src/main/java/tv/own/owntv/features/details/DetailsComponents.kt	play_external
-1	preference-key	app/src/main/java/tv/own/owntv/features/details/DetailsComponents.kt	play_start
-1	preference-key	app/src/main/java/tv/own/owntv/features/details/DetailsComponents.kt	play_trailer
-1	preference-key	app/src/main/java/tv/own/owntv/features/details/DetailsComponents.kt	refetch_tmdb
-1	preference-key	app/src/main/java/tv/own/owntv/features/details/DetailsComponents.kt	remove_history
-1	preference-key	app/src/main/java/tv/own/owntv/features/details/DetailsComponents.kt	set_tmdb_name
-1	preference-key	app/src/main/java/tv/own/owntv/features/details/DetailsComponents.kt	tmdb_details
 1	technical	app/src/main/java/tv/own/owntv/features/details/DetailsSecondaryRows.kt	${member.name}_${member.profilePath.orEmpty()}
-1	url	app/src/main/java/tv/own/owntv/features/details/MovieDetailsScreen.kt	w1280
-1	url	app/src/main/java/tv/own/owntv/features/details/SeriesDetailsScreen.kt	w1280
 1	url	app/src/main/java/tv/own/owntv/features/details/SeriesEpisodeCards.kt	w300
 1	url	app/src/main/java/tv/own/owntv/features/details/SeriesEpisodeCards.kt	w780
 1	empty	app/src/main/java/tv/own/owntv/features/details/SimilarMoviesReader.kt	\0
@@ -323,23 +311,6 @@
 1	log	app/src/main/java/tv/own/owntv/features/movies/MovieViewModel.kt	saveProgressNow progress save failed movieId=${m.id} profile=$pid
 1	log	app/src/main/java/tv/own/owntv/features/movies/MovieViewModel.kt	stalker VOD reconnect resolve failed movieId=${movie.id}
 1	log	app/src/main/java/tv/own/owntv/features/movies/MovieViewModel.kt	stalker resolve failed movieId=${movie.id}
-2	technical	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	delete_subtitles
-1	preference-key	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	download
-1	preference-key	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	favourite
-1	preference-key	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	hide
-1	preference-key	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	mark_watched
-1	preference-key	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	move
-1	preference-key	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	move_to_category
-3	technical	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	movie
-1	preference-key	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	play_external
-2	technical	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	play_trailer
-1	preference-key	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	refetch_tmdb
-2	technical	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	remove_history
-1	preference-key	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	set_tmdb_name
-1	technical	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	tmdb_details
-1	url	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	w1280
-1	technical	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	·
-1	technical	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	◀
 1	preference-key	app/src/main/java/tv/own/owntv/features/pip/PictureInPicture.kt	on_leave
 1	preference-key	app/src/main/java/tv/own/owntv/features/pip/PictureInPicture.kt	owntv_pip
 4	empty	app/src/main/java/tv/own/owntv/features/profiles/ProfileComponents.kt	\0
@@ -389,20 +360,6 @@
 1	technical	app/src/main/java/tv/own/owntv/features/search/VoiceSearch.kt	\0
 1	regex	app/src/main/java/tv/own/owntv/features/search/VoiceSearch.kt	\\s+
 1	preference-key	app/src/main/java/tv/own/owntv/features/search/VoiceSearch.kt	voice_recognition_service
-1	preference-key	app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt	download
-1	preference-key	app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt	favourite
-1	preference-key	app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt	hide
-1	preference-key	app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt	move
-1	preference-key	app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt	move_to_category
-2	preference-key	app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt	play_trailer
-1	preference-key	app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt	refetch_tmdb
-2	preference-key	app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt	remove_history
-3	technical	app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt	series
-1	preference-key	app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt	set_tmdb_name
-2	preference-key	app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt	tmdb_details
-1	url	app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt	w1280
-1	technical	app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt	·
-1	technical	app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt	◀
 4	empty	app/src/main/java/tv/own/owntv/features/series/SeriesViewModel.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/series/SeriesViewModel.kt	${StorageAccess.sanitize(ep.name.ifBlank { "episode-${ep.episodeNumber}" })}.$ext
 1	technical	app/src/main/java/tv/own/owntv/features/series/SeriesViewModel.kt	${StorageAccess.sanitize(episode.name.ifBlank { "episode-${episode.episodeNumber}" })}.$ext
@@ -811,7 +768,6 @@
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/GlassEffectPage.kt	—
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/GlassEffectPage.kt	◀ ▶
 4	technical	app/src/main/java/tv/own/owntv/features/shell/components/LiveEpgCard.kt	tnum
-1	empty	app/src/main/java/tv/own/owntv/features/shell/components/MediaDetailsScreen.kt	\0
 21	empty	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	\0
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	#%06X
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	#F5B400
@@ -924,15 +880,6 @@
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/StageStatus.kt	tnum
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/StageStatus.kt	·
 1	empty	app/src/main/java/tv/own/owntv/features/shell/components/StartupSettingsDialogs.kt	\0
-3	empty	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	%.1f
-1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	,
-1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	favourite
-1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	vodBackdrop
-2	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	·
-1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	· $count
-1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	•
-4	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	★
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/WeatherConditionIcon.kt	clearNight
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/WeatherConditionIcon.kt	cloudy
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/WeatherConditionIcon.kt	drizzle
@@ -1245,13 +1192,6 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TimeWheel.kt	▲
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TimeWheel.kt	▼
 1	locale	app/src/main/java/tv/own/owntv/ui/components/TrackOptionText.kt	und
-1	log	app/src/main/java/tv/own/owntv/ui/components/TrailerPlayerScreen.kt	TrailerPlayer
-1	uri	app/src/main/java/tv/own/owntv/ui/components/TrailerPlayerScreen.kt	https://www.youtube.com/watch?v=$videoKey
-1	technical	app/src/main/java/tv/own/owntv/ui/components/TrailerPlayerScreen.kt	tnum
-1	log	app/src/main/java/tv/own/owntv/ui/components/TrailerPlayerScreen.kt	trailer error key=${keys[keyIndex]} error=$error
-1	log	app/src/main/java/tv/own/owntv/ui/components/TrailerPlayerScreen.kt	trailerHud
-1	uri	app/src/main/java/tv/own/owntv/ui/components/TrailerPlayerScreen.kt	vnd.youtube:$videoKey
-1	technical	app/src/main/java/tv/own/owntv/ui/components/TrailerPlayerScreen.kt	◀ ▶
 1	log	app/src/main/java/tv/own/owntv/ui/components/TvImeMetrics.kt	frame=$rect imeBottom=$imeBottom
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/ContentRow.kt	__see_all__
 1	assertion	app/src/main/java/tv/own/owntv/ui/components/mono/HeroLayout.kt	Only inside a HeroPage

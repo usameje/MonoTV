@@ -499,7 +499,6 @@ internal fun MonoShell(
                                         openedSeries = openedSeries,
                                         onChildFocused = {},
                                         modifier = Modifier.fillMaxSize(),
-                                        monoSeries = true,
                                     )
                                     extra != null -> pageState.SaveableStateProvider(extra.name) {
                                         LibraryExtraPage(content, extra, spacing.tvSafeHorizontal)
@@ -573,8 +572,6 @@ internal fun MonoShell(
                                         } else {
                                             null
                                         },
-                                        openedMovie = openedMovie,
-                                        openedSeries = openedSeries,
                                     )
                                 }
                             }

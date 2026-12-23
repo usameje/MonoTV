@@ -20,8 +20,6 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
-import tv.own.owntv.core.database.entity.MovieEntity
-import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.downloads.DownloadsScreen
 import tv.own.owntv.features.epg.EpgScreen
@@ -29,10 +27,8 @@ import tv.own.owntv.features.home.HomeViewModel
 import tv.own.owntv.features.live.LiveScreen
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.movies.MovieViewModel
-import tv.own.owntv.features.movies.MoviesScreen
 import tv.own.owntv.features.search.SearchScreen
 import tv.own.owntv.features.search.SearchViewModel
-import tv.own.owntv.features.series.SeriesScreen
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.shell.components.SettingsScreen
 import tv.own.owntv.features.shell.host.PlayerMode
@@ -271,12 +267,10 @@ internal fun ShellContent(
     monoHome: tv.own.owntv.features.shell.mono.MonoHomeHost? = null,
     /** Unified Live TV + EPG host when rendered inside [MonoShell]; null under legacy [OwnTVShell]. */
     monoLive: tv.own.owntv.features.live.mono.MonoLiveHost? = null,
-    /** Redesigned Movies & Series browse host when rendered inside [MonoShell]; null under legacy [OwnTVShell]. */
+    /** Movies & Series browse host; null in every other section. */
     monoBrowse: tv.own.owntv.features.vod.mono.MonoBrowseHost? = null,
     /** A full-bleed details page sits over this screen: the hero's trailer must not run under it. */
     detailsFullBleed: Boolean = false,
-    openedMovie: MovieEntity? = null,
-    openedSeries: SeriesEntity? = null,
 ) = with(state) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val player = koinInject<OwnTVPlayer>()
@@ -448,31 +442,11 @@ internal fun ShellContent(
                 modifier = Modifier.fillMaxSize(),
             )
 
-            selectedSection == MainSection.MOVIES -> MoviesScreen(
-                onFullscreen = { openFullscreen() },
-                onChildFocused = { onContentFocused() },
-                restoreFocus = restoreFocus,
-                onRestored = { restoreFocus = false },
-                onEntryHook = { vodEntry = it },
-                openedMovie = openedMovie,
-                modifier = Modifier.fillMaxSize(),
-            )
-
             selectedSection == MainSection.SERIES && monoBrowse != null -> tv.own.owntv.features.vod.mono.MonoSeriesBrowseScreen(
                 monoBrowse = monoBrowse,
                 restoreFocus = restoreFocus,
                 onRestored = { restoreFocus = false },
                 onEntryHook = { vodEntry = it },
-                modifier = Modifier.fillMaxSize(),
-            )
-
-            selectedSection == MainSection.SERIES -> SeriesScreen(
-                onFullscreen = { openFullscreen() },
-                onChildFocused = { onContentFocused() },
-                restoreFocus = restoreFocus,
-                onRestored = { restoreFocus = false },
-                onEntryHook = { vodEntry = it },
-                openedSeries = openedSeries,
                 modifier = Modifier.fillMaxSize(),
             )
 

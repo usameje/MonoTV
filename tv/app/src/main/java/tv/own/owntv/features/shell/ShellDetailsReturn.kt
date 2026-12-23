@@ -15,7 +15,6 @@ import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.details.movie.MonoMovieDetailsScreen
 import tv.own.owntv.features.details.series.MonoSeriesDetailsScreen
 import tv.own.owntv.features.details.series.seasonLabel
-import tv.own.owntv.features.details.SeriesDetailsScreen
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.settings.ConfirmDialog
 
@@ -98,8 +97,6 @@ internal fun ShellDetailsHost(
     openedSeries: SeriesEntity?,
     onChildFocused: () -> Unit,
     modifier: Modifier = Modifier,
-    /** The new series page; the old dock keeps the old one until it is removed (Task 16). */
-    monoSeries: Boolean = false,
 ) {
     when {
         openedMovie != null -> MonoMovieDetailsScreen(
@@ -113,21 +110,22 @@ internal fun ShellDetailsHost(
             modifier = modifier,
         )
         openedSeries != null -> {
-            val onFullscreen = { state.host.playback.openFullscreen(MainSection.SERIES) }
-            val onRestored = { state.host.restoreFocus = false }
-            val onClose = { state.closeDetachedSeries(selectedSection) }
-            val restore = state.host.restoreFocus
-            if (monoSeries) {
-                MonoSeriesDetailsScreen(openedSeries, state.seriesVm, onFullscreen, onChildFocused, restore, onRestored, onClose, modifier)
-            } else {
-                SeriesDetailsScreen(openedSeries, state.seriesVm, onFullscreen, onChildFocused, restore, onRestored, onClose, modifier)
-            }
-            if (monoSeries) SeriesDownloadPanel(state.seriesVm) else SeriesBulkDownloadConfirmHost(state.seriesVm)
+            MonoSeriesDetailsScreen(
+                openedSeries,
+                state.seriesVm,
+                onFullscreen = { state.host.playback.openFullscreen(MainSection.SERIES) },
+                onChildFocused = onChildFocused,
+                restoreFocus = state.host.restoreFocus,
+                onRestored = { state.host.restoreFocus = false },
+                onClose = { state.closeDetachedSeries(selectedSection) },
+                modifier = modifier,
+            )
+            SeriesDownloadPanel(state.seriesVm)
         }
     }
 }
 
-/** Hosts the season/series bulk-download confirmation dialog for both [SeriesScreen] and [ShellDetailsHost]. */
+/** Hosts the season/series bulk-download confirmation dialog of the Series tab. */
 @Composable
 internal fun SeriesBulkDownloadConfirmHost(vm: SeriesViewModel) {
     vm.bulkDownloadAsk.collectAsStateWithLifecycle().value?.let { ask ->
