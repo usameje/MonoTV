@@ -145,10 +145,12 @@ internal fun Modifier.guideCategory(focus: LiveCategoryFocus, key: LiveKey, at: 
     }
 
 /** Waits for the list's first measure, then stands at the category at [at] and has its row drawn. */
-private suspend fun LiveCategoryFocus.arriveAt(at: Int) {
+internal suspend fun LiveCategoryFocus.arriveAt(at: Int) {
     snapshotFlow { fit }.first { it > 0 }
+    val key = shown.getOrNull(at)?.toString() ?: return
     show(at)
     withFrameNanos { }
+    snapshotFlow { list.layoutInfo.visibleItemsInfo.any { it.key == key } }.first { it }
 }
 
 @Composable

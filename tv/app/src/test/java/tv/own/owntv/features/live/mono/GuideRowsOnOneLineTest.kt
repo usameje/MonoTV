@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,12 +62,13 @@ class GuideRowsOnOneLineTest {
     private lateinit var input: InputModeManager
     private val keys = List(CATEGORIES) { LiveKey.Folder(it.toLong()) }
 
-    private fun show(direction: LayoutDirection, name: String) {
+    private fun show(direction: LayoutDirection, name: String, atFirst: @Composable () -> Unit = {}) {
         val entries = keys.mapIndexed { i, key -> MonoPickerEntry(LiveRailItem(key, locked = i % 3 == 0), "$name $i", detail = "4K".takeIf { i % 2 == 0 }, count = 1000 + i) }
         categories.shown = keys
         rule.setContent {
             MonoTheme(MonoFormFactor.TV) {
                 input = LocalInputModeManager.current
+                atFirst()
                 CompositionLocalProvider(LocalLayoutDirection provides direction, LocalDensity provides Density(2f * TvPage.scale(case.zoom), case.font)) {
                     val height = TvPage.height(case.zoom) * (1 - TOP_PILLS) - ABOVE
                     Row(Modifier.size(TvPage.width(case.zoom).dp, height.dp).testTag("pane"), horizontalArrangement = Arrangement.spacedBy(LiveGuideMetrics.ListGap)) {
@@ -157,6 +160,22 @@ class GuideRowsOnOneLineTest {
                 assertEquals("$at", firstCategoryFor(at, categories.fit, CATEGORIES), categories.list.firstVisibleItemIndex)
                 assertEquals(0, categories.list.firstVisibleItemScrollOffset)
             }
+        }
+    }
+
+    @Test
+    fun `focus sent to a category far down while the list is only being built gets there`() {
+        var took: Boolean? = null
+        show(LayoutDirection.Ltr, "News") {
+            LaunchedEffect(Unit) {
+                input.requestInputMode(InputMode.Keyboard)
+                categories.arriveAt(30)
+                took = runCatching { categories.row(keys[30]).requestFocus() }.getOrDefault(false)
+            }
+        }
+        rule.runOnIdle {
+            assertEquals(true, took)
+            assertEquals(keys[30], categories.last)
         }
     }
 
