@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
+import androidx.room.Ignore
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import java.util.Locale
@@ -241,6 +242,10 @@ data class MovieEntity(
     /** [name] folded for A–Z and search — see [nameKeyOf] (v56). Recomputed by every `copy(name = …)`. */
     @ColumnInfo(defaultValue = "''")
     var nameKey: String = nameKeyOf(name)
+
+    /** The name the user gave this title, once a list has put it on; not stored here, and gone after a `copy`. */
+    @Ignore
+    var ownName: String? = null
 }
 
 @Entity(
@@ -320,6 +325,10 @@ data class SeriesEntity(
     /** [name] folded for A–Z and search — see [nameKeyOf] (v56). Recomputed by every `copy(name = …)`. */
     @ColumnInfo(defaultValue = "''")
     var nameKey: String = nameKeyOf(name)
+
+    /** The name the user gave this title, once a list has put it on; not stored here, and gone after a `copy`. */
+    @Ignore
+    var ownName: String? = null
 }
 
 @Entity(

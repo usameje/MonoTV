@@ -2907,7 +2907,7 @@
     <!-- Translators: Explanation shown in the panel beside the Settings rows while this setting has focus. -->
     <string name="settings_help_popup_size">Makes popups, menus and dialogs larger or smaller as a whole. Use it when popups feel cramped or cover too much of the screen.</string>
     <!-- Translators: Explanation shown in the panel beside the Settings rows while this setting has focus. -->
-    <string name="settings_help_zoom">Scales everything on screen. Larger is easier to read from a distance; smaller fits more on screen. Below 85%% low-memory TV boxes can run out of memory.</string>
+    <string name="settings_help_zoom">Scales everything on screen. Larger is easier to read from a distance; smaller fits more on screen. Below <xliff:g id="zoom">%1$d</xliff:g>%% low-memory TV boxes can run out of memory.</string>
     <!-- Translators: Explanation shown in the panel beside the Settings rows while this setting has focus. -->
     <string name="settings_help_animations">Sheets, menus and focus move smoothly while this is on. Off makes every change instant.</string>
     <!-- Translators: Explanation shown in the panel beside the Weather row when manual location is the default and IP lookup is opt-in. -->

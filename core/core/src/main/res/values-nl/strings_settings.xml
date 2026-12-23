@@ -1507,7 +1507,7 @@
     <string name="settings_help_focus">De rand rond wat de focus heeft. Kies kleur en dikte zodat je hem vanaf de bank goed kunt volgen.</string>
     <string name="settings_help_fonts">Het lettertype in heel MonoTV en hoe groot tekst is. Pop-ups gebruiken hetzelfde lettertype.</string>
     <string name="settings_help_popup_size">Maakt pop-ups, menu’s en dialogen als geheel groter of kleiner. Handig als ze krap aanvoelen of te veel van het scherm bedekken.</string>
-    <string name="settings_help_zoom">Schaalt alles op het scherm. Groter leest makkelijker op afstand; kleiner past meer. Onder 85%% kunnen tv-boxen met weinig geheugen zonder geheugen raken.</string>
+    <string name="settings_help_zoom">Schaalt alles op het scherm. Groter leest makkelijker op afstand; kleiner past meer. Onder <xliff:g id="zoom">%1$d</xliff:g>%% kunnen tv-boxen met weinig geheugen zonder geheugen raken.</string>
     <string name="settings_help_animations">Aan laat panelen, menu’s en focus soepel bewegen. Uit maakt elke wijziging direct.</string>
     <string name="settings_help_navigation">Zwevend: het menu ligt als een kleine capsule over de inhoud en schuift open als je naar links gaat. Vast: het neemt altijd zijn eigen ruimte in. Grootte bepaalt hoeveel het toont, van alleen pictogrammen tot aantallen en details.</string>
     <string name="settings_help_live_layout">Stage toont de categorieën als een paneel dat met ◀ inschuift, zodat de zenderlijst en het voorbeeld de ruimte krijgen. Apart houdt de categorieën in beeld naast de lijst.</string>

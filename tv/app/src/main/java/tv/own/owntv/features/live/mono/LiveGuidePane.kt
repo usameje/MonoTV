@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -62,9 +64,8 @@ internal fun LiveGuidePane(state: LivePageState, modifier: Modifier) {
     TimetableEffects(state)
     val slot = rememberTimetableSlot(state)
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(LiveGuideMetrics.ListGap)) {
-        // The hint bar is at the other side, so the list goes down to the TV's safe edge.
         if (content != LiveContent.NO_PLAYLIST) {
-            LiveCategoryList(state, Modifier.width(LiveGuideMetrics.ListWidth).fillMaxHeight().padding(bottom = MonoThemeTokens.spacing.tvSafeVertical))
+            LiveCategoryList(state, Modifier.width(LiveGuideMetrics.ListWidth).fillMaxHeight())
         }
         Box(Modifier.weight(1f).fillMaxHeight().padding(bottom = rememberHintRoom()).timetableKeys(state)) {
             when {
@@ -101,31 +102,44 @@ private fun rememberTimetableSlot(state: LivePageState): TimetableSlot {
 private fun Timetable(state: LivePageState, slot: TimetableSlot, list: TimetableList) {
     val style = rememberStripStyle()
     val stripFrom = LiveGuideMetrics.ChannelWidth + LiveGuideMetrics.CellGap
-    val rulerHeight = LiveGuideMetrics.rulerHeight()
-    Column {
-        TimetableRuler(slot.time, { slot.now.value }, style, Modifier.fillMaxWidth().padding(start = stripFrom).height(rulerHeight))
-        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(top = LiveGuideMetrics.RowGap)) {
-            val rowHeight = LiveGuideMetrics.rowHeight()
-            val cardsHeight = LiveGuideMetrics.noGuideHeight()
-            val groups = list.groups
-            val whole = with(LocalDensity.current) {
-                WholeRows(
-                    constraints.maxHeight, rowHeight.roundToPx(), LiveGuideMetrics.RowGap.roundToPx(), groups.withGuide.size,
-                    last = if (groups.withoutGuide.isEmpty()) 0 else cardsHeight.roundToPx(),
-                )
+    val withGuide = list.groups.withGuide
+    val withoutGuide = remember(list.groups) { list.groups.withoutGuide.asList() }
+    TimetableFrame(
+        rows = withGuide.size,
+        last = if (withoutGuide.isEmpty()) null else LiveGuideMetrics.noGuideHeight(),
+        ruler = { TimetableRuler(slot.time, { slot.now.value }, style, it.padding(start = stripFrom)) },
+    ) { whole ->
+        SideEffect { state.table.whole = whole }
+        val rowHeight = LiveGuideMetrics.rowHeight()
+        val rows = slot.focus.rows
+        TimetableRows(rows, whole, Modifier.nowLine(slot.time, { slot.now.value }, rows, withGuide.size, stripFrom, style.accent, style.rtl)) {
+            items(count = withGuide.size, key = { withGuide[it] }, contentType = { "timetable_row" }) { index ->
+                TimetableRowView(slot, withGuide[index], index, rowHeight, style)
             }
-            SideEffect { state.table.whole = whole }
-            TimetableRows(slot, list, whole, rowHeight, style, stripFrom)
+            if (withoutGuide.isNotEmpty()) item(key = NO_GUIDE, contentType = NO_GUIDE) { NoGuideRow(slot, withoutGuide) }
+        }
+    }
+}
+
+/** Where the ruler and the rows stand, which the category list beside them follows: [rows] of them, then what is [last] tall. */
+@Composable
+internal fun TimetableFrame(rows: Int, last: Dp?, ruler: @Composable (Modifier) -> Unit, content: @Composable (WholeRows) -> Unit) {
+    val rowHeight = LiveGuideMetrics.rowHeight()
+    Column {
+        ruler(Modifier.fillMaxWidth().height(LiveGuideMetrics.rulerHeight()))
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(top = LiveGuideMetrics.RowGap)) {
+            content(
+                with(LocalDensity.current) {
+                    WholeRows(constraints.maxHeight, rowHeight.roundToPx(), LiveGuideMetrics.RowGap.roundToPx(), rows, last = last?.roundToPx() ?: 0)
+                },
+            )
         }
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TimetableRows(slot: TimetableSlot, list: TimetableList, whole: WholeRows, rowHeight: Dp, style: StripStyle, stripFrom: Dp) {
-    val rows = slot.focus.rows
-    val withGuide = list.groups.withGuide
-    val withoutGuide = remember(list.groups) { list.groups.withoutGuide.asList() }
+internal fun TimetableRows(rows: LazyListState, whole: WholeRows, modifier: Modifier, content: LazyListScope.() -> Unit) {
     val foot = with(LocalDensity.current) { whole.foot.toDp() }
     CompositionLocalProvider(LocalBringIntoViewSpec provides StandStill) {
         LazyColumn(
@@ -136,21 +150,17 @@ private fun TimetableRows(slot: TimetableSlot, list: TimetableList, whole: Whole
             modifier = Modifier
                 .fillMaxSize()
                 .softListFoot(rows, MonoThemeTokens.colors.background) { (whole.fit * (whole.row + whole.gap) - whole.gap).toFloat() }
-                .nowLine(slot.time, { slot.now.value }, rows, withGuide.size, stripFrom, style.accent, style.rtl),
-        ) {
-            items(count = withGuide.size, key = { withGuide[it] }, contentType = { "timetable_row" }) { index ->
-                TimetableRowView(slot, withGuide[index], index, rowHeight, style)
-            }
-            if (withoutGuide.isNotEmpty()) item(key = NO_GUIDE, contentType = NO_GUIDE) { NoGuideRow(slot, withoutGuide) }
-        }
+                .then(modifier),
+            content = content,
+        )
     }
 }
 
 private const val NO_GUIDE = "no_guide_row"
 
-/** [TimetableFocus] alone moves the rows, whole ones at a time. */
+/** Only the focus of the list itself ([TimetableFocus], [LiveCategoryFocus]) moves the rows, whole ones at a time. */
 @OptIn(ExperimentalFoundationApi::class)
-private object StandStill : BringIntoViewSpec {
+internal object StandStill : BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = 0f
 }
 
@@ -159,7 +169,7 @@ private object StandStill : BringIntoViewSpec {
 private fun TimetableSkeleton() {
     val height = LiveGuideMetrics.rowHeight()
     val fill = MonoThemeTokens.colors.surface
-    BoxWithConstraints(Modifier.fillMaxSize().padding(top = LiveGuideMetrics.rulerHeight() + LiveGuideMetrics.RowGap)) {
+    BoxWithConstraints(Modifier.fillMaxSize().padding(top = LiveGuideMetrics.rulerHeight()).padding(top = LiveGuideMetrics.RowGap)) {
         val fit = ((maxHeight + LiveGuideMetrics.RowGap) / (height + LiveGuideMetrics.RowGap)).toInt()
         Column(Modifier.graphicsLayer { alpha = 0.5f }, verticalArrangement = Arrangement.spacedBy(LiveGuideMetrics.RowGap), horizontalAlignment = Alignment.Start) {
             repeat(fit) {
@@ -242,7 +252,7 @@ private fun LivePageState.cellOk() {
     }
 }
 
-private fun LivePageState.cellMenu() { table.channel()?.let { overlay.optionsFor = it to table.cell()?.programme } }
+private fun LivePageState.cellMenu() { table.channel()?.let { openOptions(it, table.cell()?.programme) } }
 
 private fun LivePageState.cellDetails() {
     table.channel()?.let { overlay.daySheetFor = it to (table.cell()?.programme?.startMs ?: System.currentTimeMillis()) }

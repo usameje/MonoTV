@@ -1507,7 +1507,7 @@
     <string name="settings_help_focus">The ring drawn around whatever has focus. Pick its color and thickness so it stays easy to follow from the sofa.</string>
     <string name="settings_help_fonts">The font used across MonoTV, and how large text is drawn. Popups use the same font.</string>
     <string name="settings_help_popup_size">Makes popups, menus and dialogs larger or smaller as a whole. Use it when popups feel cramped or cover too much of the screen.</string>
-    <string name="settings_help_zoom">Scales everything on screen. Larger is easier to read from a distance; smaller fits more on screen. Below 85%% low-memory TV boxes can run out of memory.</string>
+    <string name="settings_help_zoom">Scales everything on screen. Larger is easier to read from a distance; smaller fits more on screen. Below <xliff:g id="zoom">%1$d</xliff:g>%% low-memory TV boxes can run out of memory.</string>
     <string name="settings_help_animations">Sheets, menus and focus move smoothly while this is on. Off makes every change instant.</string>
     <string name="settings_help_navigation">Floating: the menu rests as a small capsule over the content and slides open when you move left. Docked: it always takes its own room. Size sets how much it shows, from icons only to counts and details.</string>
     <string name="settings_help_live_layout">Stage shows the categories as a sheet that slides in with ◀, so the channel list and preview get the room. Separate keeps the categories on screen beside the list.</string>

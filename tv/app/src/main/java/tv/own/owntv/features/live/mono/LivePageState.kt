@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository.LiveView
@@ -51,6 +52,9 @@ internal fun rememberLiveMinute(): State<Long> {
 @Stable
 internal class LiveDeck(val cards: LiveCardsFocus, val slot: LiveCardSlot, reopen: (LiveRows?, Int) -> Unit) {
     val port: LiveGridPort = LiveGridPort(cards.grid, { cards.request(it) }, reopen)
+
+    /** Where the user just moved a channel, until the list shows it. */
+    var moved: LiveSpot? = null
 }
 
 /** The Live page while it is on screen, in both views: where focus is, what is open, and what the keys do. */
@@ -138,7 +142,10 @@ internal class LivePageState(
     val homeExits = LiveStateExits(above = { toPill(pills.nearest(home.share())) }, start = { toPill() })
 
     /** The pill of what is on show, where Back and the way to the start lead. */
-    val ownPill: LivePill get() = if (atHome) LivePill.HOME else if (atSearch) LivePill.SEARCH else LivePill.CATEGORY
+    val ownPill: LivePill get() = if (atHome) LivePill.HOME else if (atSearch) LivePill.SEARCH else if (guide) LivePills.inGuide(key) else LivePill.CATEGORY
+
+    /** In the guide, the way out of the timetable leads to the category list and not to a pill. */
+    val ownRow: Boolean get() = guide && LivePills.ownRow(key, if (content == LiveContent.NO_PLAYLIST) emptyList() else categories.shown)
 
     /** From a message's button: in the guide the category list stands beside it. */
     val messageExits = LiveStateExits(
@@ -168,6 +175,7 @@ internal class LivePageState(
 
     /** Down from the pills: in the guide the pills at the start stand over the category list, in a search over its categories. */
     fun belowPills() {
+        if (atHome) page.home.memory.restartRow()
         if (guide && content != LiveContent.NO_PLAYLIST && LivePills.overCategories(pills.last)) toCategories()
         else if (!atSearch || !chips.enter()) enterCards()
     }
@@ -176,7 +184,7 @@ internal class LivePageState(
     fun press(pill: LivePill) {
         when (pill) {
             LivePill.HOME -> goHome()
-            LivePill.CATEGORY -> if (!guide) openPicker(fromButton = false) else if (content != LiveContent.NO_PLAYLIST) toCategories()
+            LivePill.CATEGORY -> if (!guide) openPicker(fromButton = false)
             LivePill.FAVORITES -> openList(LiveKey.Favorites)
             LivePill.RECENT -> openList(LiveKey.History)
             LivePill.GUIDE -> switchView()
@@ -275,11 +283,12 @@ internal class LivePageState(
 
     /** There is no channel to go to. */
     fun stayOutside() {
-        if (!guide) stayInPills() else if (!pills.hasFocus && !categories.hasFocus) toCategories()
+        if (guide && categories.hasFocus) return
+        if (ownRow) { if (!pills.settled) toCategories() } else stayInPills()
     }
 
     /** There is no card to go to: focus stays on its pill, or goes to the one of the list on show. */
-    fun stayInPills() { if (!pills.hasFocus) toPill(if (atList) LivePills.of(key) else ownPill) }
+    fun stayInPills() { if (!pills.settled) toPill(if (atList) LivePills.of(key) else ownPill) }
 
     /** A list was chosen with OK: its first card, also when it is the one already open. */
     fun open(item: LiveRailItem) {
@@ -342,9 +351,16 @@ internal class LivePageState(
         }
     }
 
-    fun menu(channel: ChannelEntity) {
-        overlay.optionsInRecent = atHome && page.home.memory.list == LiveKey.History
-        overlay.optionsFor = channel to null
+    fun menu(channel: ChannelEntity) = openOptions(channel, null)
+
+    fun openOptions(channel: ChannelEntity, programme: EpgProgrammeEntity?) =
+        overlay.openOptions(channel, programme, page.places.now?.let { heldIn(it, key, page.home.memory.list) })
+
+    /** The held channel stands at [place] of [list] now, which may be far from where the cards are read. */
+    fun channelMoved(list: LiveKey, channelId: Long, place: Int) {
+        if (atHome || list != key) return
+        page.memory.note(list, channelId, place)
+        listed.moved = LiveSpot(channelId, place)
     }
 
     /** The switch between the two views: the other one of the same list, at the same channel. From Home and a search, the last list. */

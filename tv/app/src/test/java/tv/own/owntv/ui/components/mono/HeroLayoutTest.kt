@@ -7,13 +7,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.theme.UiFontScale
 import tv.own.owntv.core.theme.UiZoom
+import tv.own.owntv.features.shell.mono.MONO_TV_DEFAULT_ZOOM
+import tv.own.owntv.features.shell.mono.TvPage
 import tv.own.owntv.features.vod.mono.gridBelowHeroDp
 import tv.own.owntv.features.vod.mono.gridFit
 import tv.own.owntv.ui.shared.theme.MonoSpacing
 import tv.own.owntv.ui.shared.theme.MonoType
 
 /**
- * The home page's heights at every UI Zoom and font size, on a 960 x 540 dp TV: the idle (compact)
+ * The home page's heights at every UI Zoom and font size, on a 1080p TV: the idle (compact)
  * hero, the expanded hero and the browse panel, none of them allowed to overlap the row or cut text.
  */
 class HeroLayoutTest {
@@ -21,10 +23,10 @@ class HeroLayoutTest {
     private val fonts = UiFontScale.MIN..UiFontScale.MAX step UiFontScale.STEP
     private val spacing = MonoSpacing()
 
-    private fun screen(zoom: Int) = 540f / UiZoom.factor(zoom)
+    private fun screen(zoom: Int) = TvPage.height(zoom)
 
     private fun lines(zoom: Int, font: Int): HeroLines {
-        val density = 2f * UiZoom.factor(zoom)
+        val density = 2f * TvPage.scale(zoom)
         fun line(sp: Float) = ceil(sp * UiFontScale.factor(font) * density) / density
         return HeroLines(
             heading = line(MonoType.Tv.heading.lineHeight.value),
@@ -56,12 +58,13 @@ class HeroLayoutTest {
                 assertEquals("$at: content ends above the dots", layout.rowTopExpanded - HERO_CONTENT_BOTTOM_INSET.value, screen - layout.contentBottomFeatured, e)
                 assertTrue("$at: dots sit on the image's lower edge", layout.dotsBottom + HERO_DOTS_SIZE.value <= screen - layout.rowTopExpanded + HERO_CONTENT_BOTTOM_INSET.value)
                 // State 3.
-                assertTrue("$at: focused card fits at browse row top", layout.rowTopBrowse + layout.rowBlockHeight <= screen + e)
+                val rowBlock = focusedRowHeight(lines) + hintRoom(lines.meta)
+                assertTrue("$at: focused card fits at browse row top", layout.rowTopBrowse + rowBlock <= screen + e)
                 assertTrue("$at: browse row top <= featured", layout.rowTopBrowse <= layout.rowTopExpanded + e)
                 val browseText = heroTextHeight(lines, heroTitleBlock(), layout.browseOverviewLines) + HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_HEIGHT.value
                 val browseTop = screen - layout.contentBottomBrowse - browseText
                 // At the largest zoom and font the focused card wins over the text's top margin.
-                if (layout.rowTopBrowse < screen - layout.rowBlockHeight - e) {
+                if (browseTextFits(screen, lines)) {
                     assertTrue("$at: browse text under the top margin", browseTop >= spacing.tvSafeVertical.value - e)
                 }
                 assertEquals("$at: browse text to row", HERO_BROWSE_ROW_GAP.value, layout.rowTopBrowse - (screen - layout.contentBottomBrowse), e)
@@ -71,15 +74,115 @@ class HeroLayoutTest {
 
     @Test
     fun theDefaultKeepsTwoOverviewLinesAtSeventyFivePercent() {
-        for (zoom in listOf(UiZoom.DEFAULT)) {
+        for (zoom in listOf(MONO_TV_DEFAULT_ZOOM)) {
             val screen = screen(zoom)
             val layout = heroLayout(screen, lines(zoom, UiFontScale.DEFAULT))
             assertTrue("zoom $zoom: hero within 62-75%", layout.rowTopExpanded / screen in 0.62f..0.75f + 0.001f)
             assertTrue("zoom $zoom: state 2 overview", layout.overviewLines >= 2)
             assertEquals("zoom $zoom: state 3 overview", 2, layout.browseOverviewLines)
             val browseFrac = layout.rowTopBrowse / screen
-            assertTrue("zoom $zoom browseFrac=$browseFrac", browseFrac in 0.45f..0.49f)
+            assertTrue("zoom $zoom browseFrac=$browseFrac", browseFrac in 0.42f..0.47f)
         }
+    }
+
+    /** Whether a title without an overview has room over the rows; past that the focused card wins. */
+    private fun browseTextFits(screen: Float, lines: HeroLines) =
+        browseRestTop(screen, lines) >= spacing.tvSafeVertical.value + heroTextHeight(lines, heroTitleBlock(), 0) +
+            HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_HEIGHT.value + HERO_BROWSE_ROW_GAP.value - 0.01f
+
+    /** What is left of the next row, title first, under a row that takes [row] dp with its own bottom gap. */
+    private fun nextRow(zoom: Int, font: Int, row: (HeroLines) -> Float): Float {
+        val lines = lines(zoom, font)
+        return screen(zoom) - hintRoom(lines.meta) - layout(zoom, font).rowTopBrowse - row(lines)
+    }
+
+    private val posterRow = { lines: HeroLines ->
+        lines.heading + spacing.md.value + CardSizes.homePosterHeight.value + spacing.rowGap.value
+    }
+    private val landscapeRow = { lines: HeroLines ->
+        lines.heading + spacing.md.value + CardSizes.landscapeHeight.value + spacing.md.value + lines.cardTitle + spacing.rowGap.value
+    }
+
+    @Test
+    fun theNextRowShowsItsTitleAndCardsUnderBothKindsOfRow() {
+        for (row in listOf(posterRow, landscapeRow)) {
+            for (zoom in listOf(50, 75, 90, MONO_TV_DEFAULT_ZOOM, 105)) {
+                val left = nextRow(zoom, UiFontScale.DEFAULT, row)
+                assertTrue("zoom $zoom: $left dp of the next row", left >= PEEK_ALL.value)
+            }
+        }
+    }
+
+    @Test
+    fun theRowRisesOnlyAsFarAsTheNextRowNeedsAndNeverForLessText() {
+        var lifted = 0
+        for (zoom in zooms) {
+            for (font in fonts) {
+                val at = "zoom $zoom, font $font"
+                val screen = screen(zoom)
+                val lines = lines(zoom, font)
+                val layout = heroLayout(screen, lines)
+                val rest = browseRestTop(screen, lines)
+                assertTrue("$at: never lower than the resting place", layout.rowTopBrowse <= rest + 0.01f)
+                val text = spacing.tvSafeVertical.value + heroTextHeight(lines, heroTitleBlock(), layout.browseOverviewLines) +
+                    HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_HEIGHT.value + HERO_BROWSE_ROW_GAP.value
+                val oneMore = text + lines.body + if (layout.browseOverviewLines == 0) spacing.heroFactsToOverview.value else 0f
+                assertTrue("$at: no overview line given up", layout.browseOverviewLines == 2 || oneMore > rest)
+                if (layout.rowTopBrowse < rest - 0.01f) {
+                    lifted++
+                    assertTrue("$at: the text fits over the row", text <= layout.rowTopBrowse + 0.01f)
+                    val least = minOf(nextRow(zoom, font, posterRow), nextRow(zoom, font, landscapeRow))
+                    assertTrue("$at: raised for a useful part ($least dp)", least >= PEEK_ALL.value)
+                    assertTrue("$at: and no further ($least dp)", least < PEEK_ALL.value + 3f)
+                }
+            }
+        }
+        assertTrue("some settings need it", lifted > 0)
+    }
+
+    /** At any setting a page at rest shows a next row with its cards, or nothing of it. */
+    @Test
+    fun aTitleIsNeverAloneAtAnySetting() {
+        for (zoom in zooms) {
+            for (font in fonts) {
+                for (row in listOf(posterRow, landscapeRow)) {
+                    val lines = lines(zoom, font)
+                    val height = row(lines)
+                    val viewport = screen(zoom) - hintRoom(lines.meta) - layout(zoom, font).rowTopBrowse
+                    val rows = listOf(0f..height, height..height * 2)
+                    val from = peekFrom(rows, viewport, lead = 0f, least = 72f, all = PEEK_ALL.value)
+                    val shown = rowsCut(rows, viewport, from, from + 24f) - height
+                    assertTrue("zoom $zoom, font $font: $shown dp shown", shown <= 0.01f || shown >= PEEK_ALL.value)
+                }
+            }
+        }
+    }
+
+    /** The category grid's place at every setting, as it was when its rows and the hub's shared one card size. */
+    @Test
+    fun theGridStandsWhereItAlwaysDid() {
+        for (zoom in zooms) {
+            for (font in fonts) {
+                val screen = screen(zoom)
+                val lines = lines(zoom, font)
+                val least = spacing.tvSafeVertical.value + heroTextHeight(lines, 80f, 0) + 32f
+                val row = lines.heading + 12f + maxOf(126f + 12f + lines.cardTitle, 156f * 1.03f, 168f * 1.03f) + 2f
+                val hub = minOf(maxOf(screen * 0.47f, least), screen - row - hintRoom(lines.meta))
+                val below = gridBelowHeroDp(lines, gridCardHeight(zoom))
+                val grid = heroLayoutUnderBar(screen, lines, below)
+                val text = heroBarHeight(lines) + spacing.heroBarGap.value +
+                    heroTextHeight(lines, grid.titleSlot, grid.browseOverviewLines) + 16f + spacing.rowGap.value
+                assertEquals("zoom $zoom, font $font", maxOf(hub, text), grid.rowTopBrowse, 0.01f)
+            }
+        }
+    }
+
+    @Test
+    fun ninePostersAndAClearPartOfTheTenthShow() {
+        val step = CardSizes.homePosterWidth.value + spacing.lg.value
+        val room = TvPage.width(MONO_TV_DEFAULT_ZOOM) - spacing.tvSafeHorizontal.value
+        assertTrue("the ninth ends clear of the edge", room - (9 * step - spacing.lg.value) >= 8f)
+        assertTrue("a clear part of the tenth", room - 9 * step in 40f..CardSizes.homePosterWidth.value - 8f)
     }
 
     @Test
@@ -113,10 +216,10 @@ class HeroLayoutTest {
         }
     }
 
-    /** The grid card height on this test's 960dp-wide TV at [zoom] (1067dp at the default), as the grid computes it. */
+    /** The grid card height at [zoom], as the grid computes it. */
     private fun gridCardHeight(zoom: Int): Float {
-        val width = 960f / UiZoom.factor(zoom)
-        return gridFit(width - spacing.tvSafeHorizontal.value * 2, CardSizes.homePosterWidth.value, spacing.lg.value).cardHeight
+        val width = TvPage.width(zoom)
+        return gridFit(width - spacing.tvSafeHorizontal.value * 2, CardSizes.gridPosterWidth.value, spacing.lg.value).cardHeight
     }
 
     @Test
@@ -142,14 +245,17 @@ class HeroLayoutTest {
                 }
             }
         }
-        val screen = screen(UiZoom.DEFAULT)
-        val lines = lines(UiZoom.DEFAULT, UiFontScale.DEFAULT)
-        val below = gridBelowHeroDp(lines, gridCardHeight(UiZoom.DEFAULT))
+        val screen = screen(MONO_TV_DEFAULT_ZOOM)
+        val lines = lines(MONO_TV_DEFAULT_ZOOM, UiFontScale.DEFAULT)
+        val below = gridBelowHeroDp(lines, gridCardHeight(MONO_TV_DEFAULT_ZOOM))
         val grid = heroLayoutUnderBar(screen, lines, below)
         assertEquals("default: the hub's 2-line overview", 2, grid.browseOverviewLines)
         assertTrue("default: one full card row", grid.rowTopBrowse + below <= screen)
-        // The hint bar's strip takes the rest of the slot; logo and title keep one full title line.
-        assertEquals("default: a one-line title slot", lines.title * HERO_TITLE_SCALE, grid.titleSlot, e)
+        assertEquals("default: the hub's whole title slot", HERO_TITLE_SLOT.value, grid.titleSlot, e)
+        // One step larger the hint bar's strip takes room from the slot; logo and title keep at least one full title line.
+        val larger = MONO_TV_DEFAULT_ZOOM + UiZoom.STEP * 2
+        val tight = heroLayoutUnderBar(screen(larger), lines(larger, UiFontScale.DEFAULT), gridBelowHeroDp(lines(larger, UiFontScale.DEFAULT), gridCardHeight(larger)))
+        assertEquals("$larger: a one-line title slot", lines(larger, UiFontScale.DEFAULT).title * HERO_TITLE_SCALE, tight.titleSlot, e)
     }
 
     @OptIn(ExperimentalFoundationApi::class)

@@ -28,6 +28,12 @@ class VodCategoryLabelsTest {
     )
 
     @Test
+    fun `a look-alike of the bar ends the country as the bar does`() = assertEquals(
+        listOf("Drama" to "DE", "Drama" to "FR", "Kids" to "UK"),
+        labels("DE│ Drama", "FR ｜ Drama", "UK¦Kids"),
+    )
+
+    @Test
     fun `else by the playlist`() =
         assertEquals(listOf("Drama" to "Home", "Drama" to "Travel"), labels("Drama", "Drama", playlists = listOf("Home", "Travel")))
 }

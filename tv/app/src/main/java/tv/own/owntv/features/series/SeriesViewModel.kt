@@ -51,7 +51,7 @@ import tv.own.owntv.core.categorylock.onProfileSwitch
 import tv.own.owntv.core.categorylock.lockAwareCountsByContexts
 import tv.own.owntv.core.categorylock.visibleOnceRead
 import tv.own.owntv.core.customize.seals
-import tv.own.owntv.core.customize.sealsItemIn
+import tv.own.owntv.core.customize.titleRules
 import tv.own.owntv.core.customize.CategoryMove
 import tv.own.owntv.core.customize.CategoryRailEditor
 import tv.own.owntv.core.customize.railCategories
@@ -698,22 +698,14 @@ class SeriesViewModel(
         .flatMapLatest { (args, cs) ->
             // Hidden items/categories are filtered on each fresh PagingData inside the pager chain —
             // a customization change re-creates the pager (same pattern as Live TV).
+            val rules = cs.cust.titleRules(cs.hiddenCats)
             Pager(PagingConfig(pageSize = 60, prefetchDistance = 30, initialLoadSize = 90, maxSize = 300)) {
                 pagingSource(args.key, args.ctx, args.query, args.sort, args.ratingFilter)
             }.flow.map { paging ->
-                val cust = cs.cust
-                val movedFrom = cust.movedFromOrigin
-                if (cust.hiddenItems.isEmpty() && cust.itemNames.isEmpty() && cs.hiddenCats.isEmpty() && movedFrom.isEmpty() && cust.sealedCategories.isEmpty()) paging
-                else paging.filter { s ->
-                    CustomizeKeys.series(s) !in cust.hiddenItems && !cust.seals(args.key) && !cust.sealsItemIn(s.categoryId) &&
-                        (s.categoryId == null || s.categoryId !in cs.hiddenCats) &&
-                        // Moved-out items leave ONLY their origin folder (they stay in All/search).
-                        (movedFrom[CustomizeKeys.series(s)]?.let { origin ->
-                            args.key !is LiveKey.Folder || origin != folderContextKeys.value[args.key.id]
-                        } ?: true)
-                }.map { s ->
-                    // Bulk-renamed titles (Customize items screen) show here like Live TV does.
-                    cust.itemNames[CustomizeKeys.series(s)]?.let { s.copy(name = it) } ?: s
+                when {
+                    cs.cust.seals(args.key) -> paging.filter { false }
+                    rules.changeNothing -> paging
+                    else -> paging.filter { rules.shows(it, (args.key as? LiveKey.Folder)?.let { f -> folderContextKeys.value[f.id] }) }.map { rules.named(it) }
                 }
             }
         }

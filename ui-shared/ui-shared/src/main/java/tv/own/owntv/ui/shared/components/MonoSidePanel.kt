@@ -46,6 +46,8 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -224,6 +226,7 @@ fun MonoSidePanelDivider() {
  * to draw an icon with. Order at the end: [value], [trailing], the check, then the count badge.
  * [wrapText] gives a long [text] a second line instead of cutting it after one; the row grows with it. [label]
  * is a badge right after the text's last line ([MonoLabelledName]). [compact] is a low row with less room around it.
+ * [lit] marks the chosen row of a list that stays open: a soft fill in place of a check, until the row is focused.
  */
 @Composable
 fun MonoSidePanelRow(
@@ -239,6 +242,7 @@ fun MonoSidePanelRow(
     onLongClick: (() -> Unit)? = null,
     wrapText: Boolean = false,
     compact: Boolean = false,
+    lit: Boolean = false,
     label: String? = null,
     leading: (@Composable (tint: Color, focused: Boolean) -> Unit)? = null,
     trailing: (@Composable (tint: Color) -> Unit)? = null,
@@ -255,14 +259,17 @@ fun MonoSidePanelRow(
     val muted = when {
         focused -> colors.onFocusMuted
         danger -> colors.error
+        // Muted ink would be too faint on the fill.
+        lit -> colors.onBackground
         else -> colors.onSurfaceMuted
     }
     Row(
         modifier
             .fillMaxWidth()
+            .then(if (lit) Modifier.semantics { selected = true } else Modifier)
             .heightIn(min = if (compact) MonoSidePanelDefaults.CompactRowHeight else MonoSidePanelDefaults.RowHeight)
             .alpha(if (enabled) 1f else 0.45f)
-            .background(if (focused) colors.focusFill else Color.Transparent, MonoThemeTokens.shapes.medium)
+            .background(if (focused) colors.focusFill else if (lit) colors.buttonFill else Color.Transparent, MonoThemeTokens.shapes.medium)
             .onPreviewKeyEvent { e ->
                 if (onLongClick != null && enabled && e.type == KeyEventType.KeyDown && e.key == Key.Menu) {
                     onLongClick(); true
@@ -286,7 +293,7 @@ fun MonoSidePanelRow(
         // left-to-right app (or the reverse) never drifts toward the count.
         Column(Modifier.weight(1f)) {
             val style = MonoThemeTokens.typography.label.copy(
-                fontWeight = if (focused || checked) FontWeight.SemiBold else FontWeight.Medium,
+                fontWeight = if (focused || checked || lit) FontWeight.SemiBold else FontWeight.Medium,
             ).control()
             if (wrapText || label != null) {
                 CompositionLocalProvider(LocalOnFocusFill provides focused) {
@@ -325,7 +332,7 @@ fun MonoSidePanelRow(
         }
         CompositionLocalProvider(LocalOnFocusFill provides focused) { trailing?.invoke(muted) }
         if (checked) MonoCheckMark(if (focused) colors.onFocus else colors.accent, Modifier.size(16.dp))
-        if (count != null && count > 0) MonoCountBadge(count, focused)
+        if (count != null && count > 0) MonoCountBadge(count, focused, lit = lit)
     }
 }
 
@@ -349,10 +356,10 @@ fun MonoCheckMark(tint: Color, modifier: Modifier = Modifier) {
  * ink-coloured fill on a focused (light) row or chip.
  */
 @Composable
-fun MonoCountBadge(count: Int, focused: Boolean, modifier: Modifier = Modifier) {
+fun MonoCountBadge(count: Int, focused: Boolean, modifier: Modifier = Modifier, lit: Boolean = false) {
     val colors = MonoThemeTokens.colors
     val fill = if (focused) colors.onFocus.copy(alpha = 0.12f) else colors.onBackground.copy(alpha = 0.14f)
-    val ink = if (focused) colors.onFocus else colors.onSurfaceMuted
+    val ink = if (focused) colors.onFocus else if (lit) colors.onBackground else colors.onSurfaceMuted
     MonoText(
         text = count.toString().westernDigits(),
         style = MonoThemeTokens.typography.meta.merge(TextStyle(fontFeatureSettings = "tnum")).control(),

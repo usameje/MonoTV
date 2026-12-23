@@ -46,6 +46,8 @@ internal class MonoCardTraits<T>(
     val providerBackdrop: (T) -> String?,
     val art: (T) -> CachedArtwork?,
     val requestArtwork: (T) -> Unit,
+    /** How far the title is watched; null when it was not started. */
+    val mark: (T) -> PosterMark?,
 )
 
 /** The options menu's way back into the screen. */
@@ -94,6 +96,8 @@ internal interface MonoVodModel<T : Any> {
     val categoryCounts: StateFlow<Map<Long, Int>>
     val artwork: StateFlow<Map<Long, CachedArtwork>>
     val trailerKeys: StateFlow<Map<Long, String>>
+    /** How far each started title is, by [id]. */
+    val marks: StateFlow<Map<Long, PosterMark>>
 
     val moveState: Flow<MonoItemMove?>
     val categoryMoveState: StateFlow<CategoryMove?>

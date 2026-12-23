@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
@@ -285,7 +286,7 @@ private fun ForYouFocusEffects(
         onEntryHook {
             when {
                 slides.isNotEmpty() -> heroEntry()
-                visibleRows.isNotEmpty() -> runCatching { monoHome.heroState.firstRow.requestFocus() }.getOrDefault(false)
+                visibleRows.isNotEmpty() -> runCatching { monoHome.heroState.firstRow.requestFocus(FocusDirection.Down) }.getOrDefault(false)
                 isEmpty -> runCatching { emptyActionFocus.requestFocus() }.getOrDefault(false)
                 else -> false
             }

@@ -63,8 +63,8 @@ class SearchStateHelpersTest {
         assertNull(computeProgrammeProgress(2100L, 1000L, 2000L))
         assertNull(computeProgrammeProgress(1500L, 2000L, 2000L))
 
-        // At 1067dp - 96dp padding = 971dp, 144dp posters + 16dp gap fit 6 columns.
-        assertEquals(6, gridColumnsForWidth(availableWidthDp = 971f, cardWidthDp = 144f, gapDp = 16f))
+        // At 1185dp - 96dp padding = 1089dp, 144dp posters + 16dp gap fit 6 columns.
+        assertEquals(6, gridColumnsForWidth(availableWidthDp = 1089f, cardWidthDp = 144f, gapDp = 16f))
         assertEquals(1, gridColumnsForWidth(availableWidthDp = 100f, cardWidthDp = 144f, gapDp = 16f))
     }
 

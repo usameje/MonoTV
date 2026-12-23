@@ -67,8 +67,9 @@ object ColonPrefixDetector {
      * Extracts the first leading `TAG:` candidate not already handled by [TitleTags.isColonTag],
      * matching [TitleNormalizer]'s `COLON_TAG` grammar after peeling any leading pipe or known colon tags.
      */
-    internal fun extractCandidate(raw: String): String? {
-        if (':' !in raw) return null
+    internal fun extractCandidate(rawTitle: String): String? {
+        if (':' !in rawTitle) return null
+        val raw = BarLookalikes.fold(rawTitle)
         var i = skipSpaces(raw, 0)
         while (i < raw.length) {
             val afterPipe = skipPipeTag(raw, i)

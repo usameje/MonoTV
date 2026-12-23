@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -42,8 +43,8 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 private val QUERY_MAX_WIDTH = 200.dp
 
 /**
- * The one row above the cards and the guide: at the start Home, the category pill (it opens the picker, in the
- * guide it leads to the category list), Favourites and Recently watched, at the end the switch between the two views
+ * The one row above the cards and the guide: at the start Home, the category pill (it opens the picker; not in the
+ * guide), Favourites and Recently watched, at the end the switch between the two views
  * and `Search`. The pill of what is on show is marked, wherever focus is.
  */
 @Composable
@@ -52,9 +53,9 @@ internal fun LivePillRow(state: LivePageState, modifier: Modifier = Modifier) {
     val items by state.liveVm.railItems.collectAsStateWithLifecycle()
     val selectedKey by state.liveVm.selectedKey.collectAsStateWithLifecycle()
     val query = state.page.search.query.takeIf { state.atSearch }.orEmpty()
-    val shown = remember(items) { LivePills.shown(items.map { it.key }) }
+    val shown = remember(items, state.guide) { LivePills.shown(items.map { it.key }, state.guide) }
     val marked = if (state.atList) LivePills.of(selectedKey) else state.ownPill
-    SideEffect { state.pills.shown = shown }
+    ShownPillsEffect(state.pills, shown)
     Row(
         modifier
             .fillMaxWidth()
@@ -68,7 +69,7 @@ internal fun LivePillRow(state: LivePageState, modifier: Modifier = Modifier) {
         Row(Modifier.weight(1f).fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
             Pill(state, LivePill.HOME, stringResource(R.string.common_nav_home), OwnTVIcon.HOME, marked)
             // Measured after the others, so a long name gives way to them.
-            CategoryPill(state, marked == LivePill.CATEGORY, Modifier.weight(1f, fill = false).fillMaxHeight())
+            if (LivePill.CATEGORY in shown) CategoryPill(state, marked == LivePill.CATEGORY, Modifier.weight(1f, fill = false).fillMaxHeight())
             if (LivePill.FAVORITES in shown) {
                 Pill(state, LivePill.FAVORITES, stringResource(R.string.content_category_favorites), OwnTVIcon.FAVORITE, marked)
             }
@@ -118,16 +119,26 @@ private fun CategoryPill(state: LivePageState, marked: Boolean, modifier: Modifi
     )
 }
 
+/** Tells [pills] which are [shown]. One that goes with the focus on it leaves it to Home. */
+@Composable
+internal fun ShownPillsEffect(pills: LivePillFocus, shown: List<LivePill>) {
+    // Asked before the row is drawn anew: a pill that is gone takes the focus with it.
+    val left = remember(shown) { pills.hasFocus && pills.last !in shown }
+    SideEffect { pills.shown = shown }
+    // In the same frame, so before the way into the guide, which waits for its rows.
+    LaunchedEffect(shown) { if (left) pills.hold() }
+}
+
 /** Notes where [pill] stands, for the way up from the cards, and that focus is on it. */
 @Composable
-private fun Modifier.pillFocus(focus: LivePillFocus, pill: LivePill): Modifier {
+internal fun Modifier.pillFocus(focus: LivePillFocus, pill: LivePill): Modifier {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     return focusRequester(focus.requester(pill))
         .onGloballyPositioned {
             val centre = it.boundsInRoot().center.x / it.findRootCoordinates().size.width.coerceAtLeast(1)
             focus.placed(pill, if (rtl) 1f - centre else centre)
         }
-        .onFocusChanged { if (it.isFocused) focus.last = pill }
+        .onFocusChanged { if (it.isFocused) focus.focused(pill) }
 }
 
 /** Up to the tabs, down into the cards or the guide, and along the row; past its ends a key does nothing. */

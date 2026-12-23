@@ -1807,9 +1807,12 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	DELETE FROM playback_progress WHERE profileId = :profileId AND mediaType = :type AND itemId = :itemId AND updatedAt <= :at
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	FROM playback_progress p
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	FROM playback_progress p JOIN episodes e ON e.id = p.itemId
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	GROUP BY e.seriesId
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	HAVING SUM(CASE WHEN p.durationMs > 0 AND p.positionMs >= CAST(p.durationMs * 0.95 AS INTEGER) THEN 0 ELSE 1 END) = 0
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	LEFT JOIN channels c ON p.mediaType = 'LIVE' AND p.itemId = c.id
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	LEFT JOIN episodes e ON p.mediaType = 'EPISODE' AND p.itemId = e.id
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	LEFT JOIN movies m ON p.mediaType = 'MOVIE' AND p.itemId = m.id
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	LEFT JOIN playback_progress p ON p.itemId = e.id AND p.mediaType = 'EPISODE' AND p.profileId = :profileId
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	LEFT JOIN series episodeSeries ON e.seriesId = episodeSeries.id
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	LEFT JOIN series s ON p.mediaType = 'SERIES' AND p.itemId = s.id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	MAX(p.updatedAt) AS updatedAt
@@ -1821,14 +1824,18 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	SELECT * FROM playback_progress WHERE profileId = :profileId AND mediaType = :type
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	SELECT * FROM playback_progress WHERE profileId = :profileId AND mediaType = :type AND itemId = :itemId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	SELECT e.seriesId AS seriesId, p.positionMs AS positionMs, p.durationMs AS durationMs,
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	SELECT e.seriesId FROM episodes e
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	SELECT itemId FROM playback_progress
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	SELECT itemId FROM playback_progress WHERE profileId = :profileId AND mediaType = 'EPISODE'
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	SELECT p.profileId AS profileId, p.mediaType AS mediaType, p.itemId AS itemId,
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	SELECT w.seriesId FROM playback_progress q JOIN episodes w ON w.id = q.itemId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	UPDATE playback_progress SET positionMs = :positionMs, durationMs = :durationMs, updatedAt = :at
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	WHERE c.sourceId = :sourceId OR m.sourceId = :sourceId OR s.sourceId = :sourceId OR episodeSeries.sourceId = :sourceId
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	WHERE e.seasonNumber > 0 AND e.seriesId IN (
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	WHERE p.profileId = :profileId AND p.mediaType = 'EPISODE' GROUP BY e.seriesId
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	WHERE profileId = :profileId AND mediaType = 'EPISODE'
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	WHERE profileId = :profileId AND mediaType = :type AND itemId = :itemId AND updatedAt < :at
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	WHERE q.profileId = :profileId AND q.mediaType = 'EPISODE')
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	e.seasonNumber AS seasonNumber, e.episodeNumber AS episodeNumber,
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	episodeSeries.remoteId AS seriesRemoteId, episodeSeries.name AS seriesName,
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	p.updatedAt AS at, p.positionMs AS positionMs, p.durationMs AS durationMs
@@ -3361,6 +3368,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	schedule_record
 2	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	set_tmdb_name
 3	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	tmdb_details
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/BarLookalikes.kt	│┃｜ǀ❘❙❚¦∣⏐￨︱║╎╏┆┇┊┋╽╿
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/ColonPrefixDetector.kt	AEW
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/ColonPrefixDetector.kt	F1
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/ColonPrefixDetector.kt	LEGO

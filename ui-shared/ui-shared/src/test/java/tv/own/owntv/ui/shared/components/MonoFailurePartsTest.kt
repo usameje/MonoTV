@@ -6,8 +6,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.Alignment
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
@@ -113,10 +111,10 @@ class MonoFailurePartsTest {
         }
     }
 
-    private fun card(line: () -> String) = rule.setContent {
+    private fun card(least: Float = 0f, line: () -> String) = rule.setContent {
         MonoTheme(MonoFormFactor.TV) {
             Box(Modifier.fillMaxSize()) {
-                MonoFailureCard(Modifier.align(Alignment.Center).fillMaxWidth(FAILURE_CARD_MAX).wrapContentWidth().testTag("card")) {
+                MonoFailureCard(Modifier.align(Alignment.Center).failureCardWidth(least).testTag("card")) {
                     MonoText(line(), Modifier.testTag("line"))
                 }
             }
@@ -138,9 +136,31 @@ class MonoFailurePartsTest {
     }
 
     @Test
+    fun onTvAShortCardTakesFortyFivePercentAndItsContentIsInTheMiddle() {
+        card(FAILURE_CARD_MIN) { "Short" }
+        val card = box("card")
+        val line = box("line")
+        assertEquals(960 * 2 * 0.45f, card.width, 1f)
+        assertEquals("the card in the middle", 960f, card.center.x, 1f)
+        assertEquals("the line too", 960f, line.center.x, 1f)
+        assertEquals("the padding above and below stays", 24f * 2, line.top - card.top, 1f)
+        assertEquals(24f * 2, card.bottom - line.bottom, 1f)
+    }
+
+    @Test
     fun aLongLineStopsAtSixtyPercent() {
-        card { "A long line that needs a lot more room than there is on this screen ".repeat(4) }
+        card(FAILURE_CARD_MIN) { "A long line that needs a lot more room than there is on this screen ".repeat(4) }
         assertEquals(960 * 2 * FAILURE_CARD_MAX, box("card").width, 2f)
+    }
+
+    @Test
+    fun aWideCardStaysWideWhenItsTextGetsShort() {
+        val text = mutableStateOf("A long line that needs a lot more room than there is on this screen ".repeat(4))
+        card(FAILURE_CARD_MIN) { text.value }
+        val before = box("card")
+        text.value = "Short"
+        rule.waitForIdle()
+        assertEquals(before, box("card"))
     }
 
     @Test

@@ -36,14 +36,22 @@ class LiveHomeMemoryTest {
     }
 
     @Test
-    fun `up and down go to the card used last in the next row`() {
+    fun `up and down go to the first card of the next row, whatever was used there last`() {
         assertEquals(HomeStep.To(HomePlace(1, 0)), step(0, 2, GridMove.DOWN))
         memory.note(rows, folder, 3)
-        assertEquals(HomeStep.To(HomePlace(2, 3)), step(1, 0, GridMove.DOWN))
+        assertEquals(HomeStep.To(HomePlace(2, 0)), step(1, 0, GridMove.DOWN))
         assertEquals(HomeStep.Stay, step(2, 3, GridMove.DOWN))
         assertEquals(HomeStep.Above, step(0, 2, GridMove.UP))
         memory.note(rows, LiveKey.History, 2)
-        assertEquals("also See all", HomeStep.To(HomePlace(1, 2)), step(2, 3, GridMove.UP))
+        assertEquals("also after See all", HomeStep.To(HomePlace(1, 0)), step(2, 3, GridMove.UP))
+    }
+
+    @Test
+    fun `down from the pills starts the row that was left at its first card`() {
+        memory.note(rows, folder, 3)
+        assertEquals("back from the player: the card that was left", HomePlace(2, 3), memory.place(rows))
+        memory.restartRow()
+        assertEquals(HomePlace(2, 0), memory.place(rows))
     }
 
     @Test

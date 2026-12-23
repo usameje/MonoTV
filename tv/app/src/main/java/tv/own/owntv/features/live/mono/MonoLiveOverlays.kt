@@ -5,23 +5,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
-import tv.own.owntv.core.categorylock.SealedCategoryAction
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
-import tv.own.owntv.core.live.DEFAULT_MULTIVIEW_TILES
-import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository
-import tv.own.owntv.features.categorylock.CategoryLockPrompts
 import tv.own.owntv.features.categorylock.CategoryLockViewModel
 import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.features.live.CatchupJumpDialog
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.ScheduleRecordingDialog
-import tv.own.owntv.features.shell.components.CategoryContextMenu
 import tv.own.owntv.features.vod.mono.MonoVodCategoryPicker
-import tv.own.owntv.features.vod.mono.canBeManaged
 import tv.own.owntv.ui.components.TextInputDialog
-import tv.own.owntv.ui.shared.format.westernDigits
+import tv.own.owntv.ui.components.mono.FocusedBounds
+import tv.own.owntv.ui.components.mono.MonoToast
+import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.features.live.LocalChannelNames
 
 /** The menus and dialogs of the Live page, for the cards and the guide alike. */
@@ -41,10 +37,12 @@ internal fun MonoLiveOverlaysHost(
     onOpenFullscreen: () -> Unit,
     onJumpTime: (Long) -> Unit,
     onPinClosed: (opened: Boolean) -> Unit,
+    onAddToMultiview: (ChannelEntity) -> Unit,
     /** Over the timetable, not over the cards. */
     inGuide: Boolean,
 ) {
-    overlay.optionsFor?.let { (ch, prog) ->
+    val move by liveVm.moveState.collectAsStateWithLifecycle()
+    overlay.optionsFor?.takeIf { move == null }?.let { (ch, prog) ->
         MonoLiveOptionsMenu(
             liveVm = liveVm,
             epgVm = epgVm,
@@ -55,6 +53,7 @@ internal fun MonoLiveOverlaysHost(
             hasMultiplePlaylists = hasMultiplePlaylists,
             inGuide = inGuide,
             inRecent = overlay.optionsInRecent,
+            list = overlay.optionsList,
             calls = LiveOptionsCalls(
                 onWatchChannel = { onWatchChannel(ch) },
                 onWatchFromStart = { p -> onWatchCatchup(ch, p) },
@@ -66,7 +65,9 @@ internal fun MonoLiveOverlaysHost(
                 onOpenOffsetEpg = { overlay.offsetEpgFor = ch },
                 onOpenRename = { overlay.renameFor = ch },
                 onOpenPlaylistPicker = onOpenPlaylistPicker,
-                onAddToMultiview = { liveVm.addToMultiview(ch, DEFAULT_MULTIVIEW_TILES) },
+                onAddToMultiview = { onAddToMultiview(ch) },
+                onMove = { overlay.optionsList?.let { overlay.moves.start(liveVm, ch, it) } },
+                onMoveToCategory = { overlay.optionsList?.let { overlay.moves.toCategory = HeldChannel(ch, it) } },
                 onDismiss = { overlay.optionsFor = null },
             ),
         )
@@ -159,38 +160,7 @@ private fun MonoLiveSecondaryDialogs(
             onDismiss = { overlay.offsetEpgFor = null },
         )
     }
-    overlay.categoryMenuFor?.let { item ->
-        val label = monoCategoryLabel(item)
-        CategoryContextMenu(
-            categoryName = label.name.westernDigits(),
-            badge = label.detail,
-            canHide = item.canBeManaged,
-            canMove = false,
-            onHide = {
-                SealedCategoryAction.HIDE.guarded(item.sealed, askPin = { lockVm.open(MediaType.LIVE, item.key, it) }) {
-                    liveVm.hideCategory(item.key)
-                }
-                overlay.categoryMenuFor = null
-            },
-            onMove = { overlay.categoryMenuFor = null },
-            onDismiss = { overlay.categoryMenuFor = null },
-            // A built-in list is in the menu for its order alone.
-            locked = item.locked.takeIf { item.canBeManaged },
-            onToggleLock = { lockVm.toggleLock(MediaType.LIVE, item.key); overlay.categoryMenuFor = null },
-            sortValue = stringResource(
-                if (sortMode == SettingsRepository.SortMode.ALPHA) R.string.content_epg_sort_alpha else R.string.content_epg_sort_provider,
-            ),
-            onSort = { overlay.categoryMenuFor = null; overlay.sortPickerOpen = true },
-        )
-    }
-    // Hide is the only action this menu has that asks for the PIN first.
-    CategoryLockPrompts(
-        MediaType.LIVE,
-        nameOf = { key -> liveVm.railItems.value.firstOrNull { it.key == key }?.label?.let(::monoCategoryText) },
-        onAction = { key, action -> action.run(key, liveVm::hideCategory, {}, {}) },
-    ) { key, opened ->
-        if (key == liveVm.selectedKey.value) onPinClosed(opened)
-    }
+    LiveCategoryMenus(liveVm, lockVm, overlay, sortMode, onPinClosed)
 }
 
 /** The picker behind the category pill: the page stays as it is until OK. */
@@ -204,14 +174,16 @@ private fun LiveCategoryPicker(state: LivePageState) {
         onSelect = overlay::pick,
         onLongPress = state::categoryMenu,
         onDismiss = { overlay.pickerOpen = false },
-        menuOpen = overlay.categoryMenuFor != null || overlay.sortPickerOpen,
+        menuOpen = overlay.categoryMenuFor != null || overlay.sortPickerOpen || overlay.categoryListShown,
         hasMenu = { it.hasLiveMenu },
     )
 }
 
 /** The menus over both views. What needs the timetable opens it. */
 @Composable
-internal fun LivePageOverlays(state: LivePageState, host: MonoLiveHost, calls: LivePageCalls) {
+internal fun LivePageOverlays(state: LivePageState, host: MonoLiveHost, calls: LivePageCalls, focused: FocusedBounds) {
+    val toast = rememberInAppToast()
+    LiveChannelMoveOverlays(state)
     // Before the category menu, which opens over it.
     if (state.overlay.pickerOpen && !state.guide) LiveCategoryPicker(state)
     if (state.overlay.searchOpen) {
@@ -230,6 +202,8 @@ internal fun LivePageOverlays(state: LivePageState, host: MonoLiveHost, calls: L
         onOpenFullscreen = calls.onOpenFullscreen,
         onJumpTime = state::openGuide,
         onPinClosed = state::pinClosed,
+        onAddToMultiview = rememberMultiviewAdd(state.liveVm, toast),
         inGuide = state.guide,
     )
+    MonoToast(toast, avoid = focused)
 }

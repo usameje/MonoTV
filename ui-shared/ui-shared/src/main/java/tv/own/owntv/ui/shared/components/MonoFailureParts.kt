@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -49,6 +50,16 @@ fun MonoFailureMark(modifier: Modifier = Modifier) {
 
 /** The most of the screen's width a [MonoFailureCard] takes. */
 const val FAILURE_CARD_MAX = 0.6f
+
+/** The least of it on TV, so that a card with short lines is not a square. */
+const val FAILURE_CARD_MIN = 0.45f
+
+/** For a [MonoFailureCard]: as wide as its content needs, from [least] to [most] of the width there is. */
+fun Modifier.failureCardWidth(least: Float, most: Float = FAILURE_CARD_MAX): Modifier = layout { measurable, constraints ->
+    val room = constraints.maxWidth
+    val placeable = measurable.measure(constraints.copy(minWidth = (room * least).roundToInt(), maxWidth = (room * most).roundToInt()))
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+}
 
 /**
  * The one card a failure stands in: a fill of its own that is hardly there, a hairline around it, the corners of our

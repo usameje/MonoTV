@@ -322,6 +322,8 @@
     <string name="multiview_audio_tile">دەنگ لەم خانەیە چالاکە</string>
     <string name="multiview_add_to">زیاد بکە بۆ فرەبینین</string>
     <string name="multiview_added">بۆ فرەبینین هێڵرایەوە · <xliff:g id="count">%1$d</xliff:g> لە <xliff:g id="total">%2$d</xliff:g>. کەناڵێک پەخش بکە بۆ کردنەوەی تۆڕی خانەکان.</string>
+    <string name="multiview_already_added">ئەم کەناڵە پێشتر بۆ فرەبینین هێڵراوەتەوە</string>
+    <string name="multiview_full">فرەبینین پڕە · <xliff:g id="count">%1$d</xliff:g> لە <xliff:g id="total">%2$d</xliff:g></string>
     <string name="multiview_tile_sound_only">تەنها دەنگ</string>
     <string name="multiview_tile_show_picture">وێنەکە پیشان بدە</string>
     <string name="multiview_sound_only_note">تەنها دەنگ — هێشتا یەکێکە لە ستریمەکانی دابینکەرەکەت\'</string>

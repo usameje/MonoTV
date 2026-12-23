@@ -46,7 +46,7 @@ The current `features/live/mono/` files that the new ones replace: 10 files, 3,1
 
 **Changed by the owner on 2026-12-22 (decisions 18–20):** no list at the start side, no hero buttons. One fixed layout; nothing moves with focus, only the tabs fade. The preview is one surface behind it, so it never restarts.
 
-At 100% zoom the page is about 1067 x 600 dp: the cards use the whole width, 5 per row (`gridFit`, 112 dp tall). The pills begin at 35% of the height in both views, and two full rows of cards show under them (`LivePageMeasures.kt`).
+At 100% zoom (since 2026-12-23 the size 90% was before) the page is about 1185 x 667 dp: the cards use the whole width, 6 per row (`gridFit`, 112 dp tall). The pills begin at 35% of the height in both views, and two whole rows of cards show under them (`LivePageMeasures.kt`).
 
 ### A category (LTR; mirrored in Arabic)
 
@@ -91,7 +91,7 @@ A card without a guide centres its logo and name in the whole card. A card witho
 ```
 
 - **One frame, two views.** The hero, the pills and the hint bar are the same objects in both, so a switch moves none of them. The switch pill reads `TV guide` over the cards and `Channels` in the guide.
-- **The category list** (280 dp, first built as 236; the channel column gave 12 dp and is 208, the timetable the rest) is the picker's own list (`MonoCategoryRows`) with 40 dp rows, always open, down to the TV's safe edge. The timetable beside it has a fixed width.
+- **The category list** (280 dp, first built as 236; the channel column is as wide, the programmes have the rest) is the picker's own list (`MonoCategoryRows`), its rows on the lines of the channel rows, always open, down to the TV's safe edge. The timetable beside it has a fixed width.
 - **Every row has the same height** (44 dp, more only with a larger font). What is about the focused programme stands in the hero.
 - **A gap** in a channel's guide is a quiet empty cell without a sentence.
 - **A row whose guide comes from its provider** shows quiet empty cells first and fills when the answer is there.
@@ -337,19 +337,19 @@ One mark only: the 2 dp accent outline, with the card's small lift. No white blo
 
 | Where | OK | Up / Down | Start / End | Hold OK or Menu | CH+ / CH- | Back |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| Tabs | open tab | Down: the category pill; on Home and in a search their own pill | other tabs | – | – | For you, then exit question |
+| Tabs | open tab | Down: the category pill; on Home and in a search their own pill; in the guide that of Favourites or Recently watched on show, else Home | other tabs | – | – | For you, then exit question |
 | Pills | `Home`: its rows, on the card used last; category: the picker; Favourites, Recently watched: that list; `TV guide`; `Search` | Up: tabs; Down: the card used last here, else the first; in a search its categories first | the next pill | on the category pill: category panel (hide, lock, reorder, restore, sort, playlist) | – | tabs; in a search first its end: the list or Home it was started from, on the same card |
 | Category picker | open; a locked one asks the PIN | the next row; nothing opens or loads | – | category panel | – | close, back to its pill |
 | Home card | play; `See all`: that list | the card used last in the next row; Up on row 1: the nearest pill | card; Start on the first: Home pill | channel panel, in Recently watched with `Remove from recently watched` | next / previous row | Home pill |
 | Search: category chip | open; a locked one asks the PIN | Up: the nearest pill; Down: the channel used last here, else the first | chip; Start on the first: Search pill | – | – | Search pill |
 | Search: channel card | play | next row; Up on row 1: the nearest chip, without any the nearest pill | card; Start on the first: Search pill | channel panel | page of rows | Search pill |
 | Grid card | play | next row, over headings; Up on row 1: the nearest pill | card; Start on the first: category pill | channel panel | page of rows | category pill |
-| Guide: category list | open; a locked one asks the PIN | the next row; Up on the first: the nearest pill | End: the row used last | category panel | – | category pill |
-| Guide: timetable cell | now or a gap: play; past with archive: catch-up; future: panel (remind, record) | channel; Up on the first: the nearest pill | programme; Start on now or earlier: the category list | channel and programme panel | page of rows | another time: now; then the category pill |
-| Guide: "without a guide" row | play | Up: last channel | card; Start on the first: the category list | channel panel | page of rows | category pill |
+| Guide: category list | open; a locked one asks the PIN | the next row; Up on the first: the nearest pill | End: the row used last | category panel | – | tabs |
+| Guide: timetable cell | now or a gap: play; past with archive: catch-up; future: panel (remind, record) | channel; Up on the first: the nearest pill | programme; Start on now or earlier: the category list | channel and programme panel | page of rows | another time: now; then the chosen category in the list, for Favourites and Recently watched their pill |
+| Guide: "without a guide" row | play | Up: last channel | card; Start on the first: the category list | channel panel | page of rows | as from a timetable cell |
 | Side panel | row | rows | – | – | – | close, or the parent panel |
 
-- **In the guide** the category pill leads into the list instead of opening the picker. Down from the pills at the start side goes to the list too, from `Channels` and `Search` to the timetable. Back never switches the view; only the pill does.
+- **In the guide** there is no category pill: the list is always open, its chosen row lit. Down from the pills at the start side goes to the list too, from `Channels` and `Search` to the timetable. Back never switches the view; only the pill does.
 - Walking through the picker or the list changes nothing: page, hero and preview stay as they are until OK.
 - If the user turned on the existing "Preview on OK" setting (off by default), the first OK previews and the second plays.
 - Up/Down in the grid is computed by `LiveGridSteps`, not by the focus search, so a heading or a short last row never swallows a press.
@@ -363,12 +363,12 @@ One mark only: the 2 dp accent outline, with the card's small lift. No white blo
 | Home without a row | short text and `Categories` | `Categories` (opens the picker) | Back: Home pill |
 | Search without results | text and `Search again` | `Search again` | Back: Search pill |
 | Search with categories only | the chips, and a text without a button | the first chip | Back: Search pill |
-| Locked | lock, category name, `Enter PIN`; no count, no picture from before | `Enter PIN`; after the PIN the first card | Back: category pill |
+| Locked | lock, category name, `Enter PIN`; no count, no picture from before | `Enter PIN`; after the PIN the first card | Back: category pill; in the guide the category's row |
 | Offline | banner as today; cards from the database; the preview area shows the channel's logo and one short line saying why | unchanged | OK tries to play, the player shows its error |
 | Preview cannot play | the channel's logo and, in the hero, one short line saying why (never a URL or a playlist name) | unchanged | focusing the channel again tries again; OK tries to play as always |
 | No playlist | `Add a playlist` | that button | OK: settings; Back: tabs |
 | Preview off, or connection in use | logo on the page colour, one line saying why | unchanged | unchanged |
-| Guide off or missing | page complete; the timetable shows `Add EPG` or `Match guide` | the first channel's card; Up: that button | Back: category pill |
+| Guide off or missing | page complete; the timetable shows `Add EPG` or `Match guide` | the first channel's card; Up: that button | Back: the category's row in the list |
 
 ### Where Live opens
 
@@ -383,7 +383,7 @@ The setting is stored only when the user changes it, so an explicit "on" can be 
 Decisions only, in `TimetableSteps`, `LiveSteps` and `categoryMove`, all with tests.
 
 - **Start** on the current or an earlier programme goes to the category list; from a later one it steps back to the current one first. The programme under the cursor decides, not the distance to the clock, so it also works when a programme ended while the user waited. Until the user moves it, the time cursor runs with the clock.
-- **Back:** another time → now; timetable or list → category pill → tabs.
+- **Back:** another time → now; timetable → the chosen category in the list → tabs; Favourites and Recently watched → their pill → tabs.
 - **Focus into the list** scrolls the category on show to the middle first, then asks.
 - **Focus into the cards or the timetable** waits while they are read. An empty category leaves it where it was: on the pill, or in the guide's list.
 
@@ -442,21 +442,21 @@ The mobile app's copies of the check stay; it can move to the gate in its own ta
 
 | # | Gap | Solution |
 | :-: | :-- | :-- |
-| 1 | Reorder, move to a category, remove from a custom one | Channel panel → More options → *Channel*. Uses the existing `enterMoveMode`, `moveToCategory`, `removeFromCustomCategory`. Reorder: the card moves in the grid with the D-pad, OK saves, Back cancels. Target choice is a `MonoSidePanel` with `New category` |
-| 2 | Categories: reorder and restore | Category panel, with the existing view-model functions; a sealed one asks the PIN first |
-| 3 | One channel in an external player | More options → *Channel*, `playExternal`, through the gate |
+| 1 | Reorder, move to a category, remove from a custom one | Channel panel → More options → *Channel*. Uses the existing `enterMoveMode`, `moveToCategory`, `removeFromCustomCategory`. **Done.** Reorder uses the window Movies and Series have (`MoveOrderOverlay`) instead of moving the card inside the grid; OK saves, Back cancels. The target is chosen in their `MoveToCategoryDialog`, with `New category` and "keep in origin". The windows get their new look in a later task |
+| 2 | Categories: reorder and restore | **Done.** Category panel, with the steps and the confirmation of Movies and Series; a sealed one asks the PIN first. Restore shows only when there is something to restore |
+| 3 | One channel in an external player | **Done.** More options → *Channel*, `playExternal`, through the gate |
 | 4 | Remove from history | In Recently watched (Home row and list): `Remove from recently watched` |
-| 5 | Auto-match EPG with review | Timetable button `Match guide` (all), channel panel → *Guide* (one). Review is a side panel: accept, skip, accept all. Logic in `EpgViewModel` exists |
-| 6 | Older catch-up | Day sheet offers every day of the channel's archive (`oldestDay`), and asks the provider's archive guide once |
-| 7 | "Catch-up player" setting | One `CatchupLauncher` reads it: in app, external, or ask in a small panel. Used by timetable, day sheet and channel panel |
+| 5 | Auto-match EPG with review | **After v0.2.0.** Timetable button `Match guide` (all), channel panel → *Guide* (one). Review is a side panel: accept, skip, accept all. Logic in `EpgViewModel` exists |
+| 6 | Older catch-up | **After v0.2.0.** Day sheet offers every day of the channel's archive (`oldestDay`), and asks the provider's archive guide once |
+| 7 | "Catch-up player" setting | **After v0.2.0.** One `CatchupLauncher` reads it: in app, external, or ask in a small panel. Used by timetable, day sheet and channel panel |
 | 8 | "Go to channel" and start-up focus | `reveal` gives list and position; the pager starts there and the card takes focus when placed. Start on TV Guide opens the timetable on that channel |
 | 9 | Locked category shows "no channels" | The locked state in section 4 |
 | 10 | No `Add EPG` button | In the empty timetable only. The card page never asks for a guide |
-| 11 | Multiview ignores its settings | `Add to Multiview` shows only when Multiview is on, respects the tile limit, and a `MonoToast` says `2 of 4` or that it is full |
+| 11 | Multiview ignores its settings | **Done.** `Add to Multiview` shows only when Multiview is on, respects the tile limit, and a `MonoToast` says `2 of 4` or that it is full |
 
 **Also:** the day sheet offers `Cancel recording` for a scheduled one and `Stop recording` for a running one, with a toast. Today it only offers Record.
 
-**Channel panel:** Watch · Add/Remove favourite · Record/Stop · Add to Multiview · More options. More options opens a second panel with the groups *Programme* (details, remind, from start, go back to, schedule), *Channel* (external player, rename, hide, reorder, move, remove) and *Guide* (match, auto-match, time offset). Sort and playlist move to the category panel, since they concern the list and not one channel.
+**Channel panel:** Watch · Add/Remove favourite · Record/Stop · More options (Add to Multiview is on the second page). More options opens a second panel with the groups *Programme* (details, remind, from start, go back to, schedule), *Channel* (external player, rename, hide, reorder, move, remove) and *Guide* (match, auto-match, time offset). Sort and playlist move to the category panel, since they concern the list and not one channel.
 
 **Home rows:** Favourites, Recently watched, then up to 4 categories with at least 2 channels watched in the last 30 days, most first. Each row has up to 20 cards and `See all`; empty rows and locked categories are not shown, also while the PIN has a category open, and no row holds a channel of one. Each row reads only its own first 20 channels with the list's own query (`LiveHomeRows`, core). **Recently added is left out:** channels have no added date in the database.
 
@@ -622,7 +622,7 @@ After the first TV test the owner changed the page: section 2 and the table in s
 
 - **Why the timetable was empty:** the stored guide had ended days before, and the new grouping looked only at stored programmes, while the old guide went on with each provider's short guide. Not a fault in reading the stored guide. Now such channels stand in the timetable (3.4) and fill as in section 7.
 - **Refresh:** opening the guide also looks whether a feed's stored guide has ended, and starts the usual refresh when the feed's own Auto refresh setting is due (`AutoRefresh.guideOpened`), once per feed and app start. `Off` and `At start` stay what they say. A feed nobody chose anything for refreshes every 24 hours, on TV and mobile (`EpgRefresh.DEFAULT`, stage 4); a stored choice, also `Off`, stays.
-- **More room under the pills:** they begin at 35% instead of 47.5%. At 100% zoom: 2 whole rows of cards, 7 categories, 5 rows of the timetable. The grid scrolls by whole rows (`CardRowsScrollSpec`), where focus used to stand in the middle with a part of a row above and below it. The hero's description has 2 lines, fewer when room is short, and the preview's gradient follows (`LiveScrim`, held to 4.5:1 by a test).
+- **More room under the pills:** they begin at 35% instead of 47.5%. At 100% zoom, with the size of 2026-12-23: 2 whole rows of cards, 6 rows of the timetable and 6 categories on the same lines. The grid scrolls by whole rows (`CardRowsScrollSpec`), where focus used to stand in the middle with a part of a row above and below it. The hero's description has 2 lines, fewer when room is short, and the preview's gradient follows (`LiveScrim`, held to 4.5:1 by a test).
 - **Hint bar:** the caps are quieter and smaller, on one baseline with their words; `MonoKeyHint` moved to ui-shared, where it is drawn and measured in Arabic and English. A cap in a right-to-left language now reads that way.
 - **Message for a channel that does not play:** a filled circle with a large exclamation mark instead of the small triangle; name and quality badge share one centre line. Both parts are in ui-shared (`MonoFailureParts`) and drawn there in Arabic and English.
 - **Match window:** normal spacing under the title; `Current match:` and its value stand on a line of their own, the value as its own text (`MonoMatchSummary`).
@@ -705,8 +705,8 @@ The alternative without a migration is a list of playlist ids in the app setting
 
 ### What is left
 
-- **Stage 5:** reorder and move channels, reorder and restore categories, external player for one channel, Multiview's tile setting (`old-ui-removal.md`, section C).
-- **Stage 6, part 2:** after v0.2.0, see ROADMAP.
+- **Stage 5:** built on 2026-12-23 (gaps 1, 2, 3 and 11), not yet tested on the TV by the owner.
+- **Stage 6, part 2:** gaps 5, 6 and 7, after v0.2.0, see ROADMAP.
 
 ### Decisions (owner, 2026-12-22)
 
@@ -734,7 +734,7 @@ The alternative without a migration is a list of playlist ids in the app setting
 | 20 | Home is the first pill; the timetable uses the same pill row. Home belongs to neither view and never changes the saved one (2026-12-23) |
 | 21 | The guide is a second view of the page with the same hero and pills, an always open category list and rows of one height; the pill `Channels` leads back |
 | 22 | The chosen view is saved per profile, channels at first; an explicit opening wins without changing it |
-| 23 | Back in the guide goes to now, then to the category pill, then to the tabs; it never switches the view |
+| 23 | Back in the guide goes to now, then to the chosen category in the list (or the pill of Favourites or Recently watched), then to the tabs; it never switches the view |
 | 24 | Search covers all channels and the categories, not only the chosen list; its results stand in the cards' place in both views (2026-12-23) |
 
 ## 10. Baseline (before stage 3)

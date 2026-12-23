@@ -33,6 +33,15 @@ internal fun LiveGuideGroups.placeFor(target: GridTarget): TimetablePlace? {
     return if (row >= 0) TimetablePlace.Row(row) else TimetablePlace.Card(withoutGuide.indexOf(id))
 }
 
+/** Where focus is after its list changed: [place], null when no channel is left, and whether it has to be [sent] on. */
+internal data class GuideFollow(val place: TimetablePlace?, val sent: Boolean)
+
+/** The list that focus was [left] in, at [place], has these channels now. */
+internal fun LiveGuideGroups.followed(left: TimetableStop, place: TimetablePlace): GuideFollow {
+    val next = placeFor(GridTarget(left.listed, left.id))
+    return GuideFollow(next, sent = next != place || placeOf(left.id) == null)
+}
+
 /**
  * Where focus is in the timetable. A row knows its own focus and only the hero reads [stop], so a step redraws
  * the two rows it touches.
@@ -168,7 +177,7 @@ internal class TimetableFocus(private val vm: TimetableViewModel, private val sc
 
     /**
      * The list on screen is [list] now. Another one starts at its beginning and at now. In the same one focus
-     * stays with its channel, and is sent after it when it changed sides or is gone.
+     * stays with its channel, and is sent after it when that stands elsewhere now or is gone.
      */
     fun follow(list: TimetableList, nowMs: Long) {
         if (list.key != shownKey) {
@@ -185,11 +194,10 @@ internal class TimetableFocus(private val vm: TimetableViewModel, private val sc
             return
         }
         val left = stop ?: return
-        val target = GridTarget(left.listed, left.id)
-        val next = list.groups.placeFor(target) ?: return
-        val stays = list.groups.placeOf(left.id) != null && next::class == place::class
-        place = next
-        if (active && !stays) entering = LiveEntry(list.key, target)
+        val now = list.groups.followed(left, place)
+        now.place?.let { place = it }
+        // Also when the last channel went: the way in then leads to the pills or the category list.
+        if (active && now.sent) entering = LiveEntry(list.key, GridTarget(left.listed, left.id))
     }
 
     private fun drawn(target: TimetablePlace): Boolean = when (target) {

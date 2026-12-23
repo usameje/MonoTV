@@ -6,7 +6,7 @@ import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 internal enum class CursorPlace { EARLIER, NOW, LATER }
 
 /** Where Back leads. */
-internal enum class LiveExit { NOW, PILLS, END_SEARCH, TABS }
+internal enum class LiveExit { NOW, CATEGORIES, PILLS, END_SEARCH, TABS }
 
 /** Where time stands and where Back leads on the Live page. Decisions only, so any layout of the page can use them. */
 internal object LiveSteps {
@@ -23,11 +23,15 @@ internal object LiveSteps {
         else -> CursorPlace.NOW
     }
 
-    /** Back: another time returns to now, then everything to the pills, then a search ends, then the pills to the tabs. */
-    fun onBack(inPills: Boolean, place: CursorPlace, searching: Boolean = false): LiveExit = when {
+    /**
+     * Back: another time returns to now, then everything to the pills, then a search ends, then the pills to the tabs.
+     * Beside the timetable the category list takes the pills' part when the list on show has a row there ([ownRow]).
+     */
+    fun onBack(inPills: Boolean, place: CursorPlace, searching: Boolean = false, inCategories: Boolean = false, ownRow: Boolean = false): LiveExit = when {
         inPills && searching -> LiveExit.END_SEARCH
-        inPills -> LiveExit.TABS
+        inPills || inCategories -> LiveExit.TABS
         place != CursorPlace.NOW -> LiveExit.NOW
+        ownRow -> LiveExit.CATEGORIES
         else -> LiveExit.PILLS
     }
 }

@@ -253,11 +253,12 @@ object TitleNormalizer {
     }
 
     fun parse(
-        raw: String,
+        providedTitle: String,
         providerYear: Int? = null,
         extraColonTags: Set<String> = emptySet(),
     ): Parsed {
-        if (raw.isBlank()) return Parsed("", null, null, null, null)
+        if (providedTitle.isBlank()) return Parsed("", null, null, null, null)
+        val raw = BarLookalikes.fold(providedTitle)
         val found = Found()
         // "Dune.Part.Two.2024.1080p" is a release name: its dots are spaces. "Dr. No" is a title.
         val releaseStyle = '.' in raw && RELEASE_STYLE.matches(raw.trim())

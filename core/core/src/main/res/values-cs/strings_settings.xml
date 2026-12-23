@@ -1563,7 +1563,7 @@
     <string name="settings_help_focus">Rámeček kolem prvku, který je vybraný. Zvolte jeho barvu a tloušťku, aby byl z gauče dobře vidět.</string>
     <string name="settings_help_fonts">Písmo používané v celém MonoTV a velikost textu. Vyskakovací okna používají stejné písmo.</string>
     <string name="settings_help_popup_size">Zvětší nebo zmenší vyskakovací okna, nabídky a dialogy jako celek. Použijte, když jsou okna stísněná nebo zakrývají příliš mnoho obrazovky.</string>
-    <string name="settings_help_zoom">Změní velikost všeho na obrazovce. Větší se lépe čte z dálky, menší pojme víc obsahu. Pod 85 %% může TV boxům s malou pamětí dojít paměť.</string>
+    <string name="settings_help_zoom">Změní velikost všeho na obrazovce. Větší se lépe čte z dálky, menší pojme víc obsahu. Pod <xliff:g id="zoom">%1$d</xliff:g> %% může TV boxům s malou pamětí dojít paměť.</string>
     <string name="settings_help_animations">Když je zapnuto, panely, nabídky a výběr se pohybují plynule. Vypnuto znamená, že se vše změní okamžitě.</string>
     <string name="settings_help_navigation">Plovoucí: nabídka leží jako malá kapsle nad obsahem a vysune se, když se posunete doleva. Ukotvená: vždy zabírá vlastní místo. Velikost určuje, co ukazuje — od samotných ikon po počty a podrobnosti.</string>
     <string name="settings_help_live_layout">Stage ukazuje kategorie jako panel, který se vysune tlačítkem ◀, takže seznam kanálů a náhled mají místo. Samostatné nechá kategorie na obrazovce vedle seznamu.</string>

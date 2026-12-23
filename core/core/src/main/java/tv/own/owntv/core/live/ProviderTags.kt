@@ -1,6 +1,7 @@
 package tv.own.owntv.core.live
 
 import java.text.Normalizer
+import tv.own.owntv.core.metadata.BarLookalikes
 
 /**
  * A provider name split the way Stage shows it: "DE| Sky Cinema Premieren ᴴᴰ" becomes the name
@@ -20,8 +21,9 @@ object ProviderTags {
     private val colonCountries: Set<String> =
         java.util.Locale.getISOCountries().toSet() + "UK" - "TV"
 
+    /** Its places are those in [raw] itself: [BarLookalikes] changes no lengths. */
     private fun prefixOf(raw: String): MatchResult? =
-        countryPrefix.find(raw) ?: colonPrefix.find(raw)?.takeIf { it.groupValues[1] in colonCountries }
+        countryPrefix.find(BarLookalikes.fold(raw)) ?: colonPrefix.find(raw)?.takeIf { it.groupValues[1] in colonCountries }
 
     /** [raw] without the country prefix [parse] takes off ("DE| ", "UK: "); [raw] when it has none. */
     fun withoutCountryPrefix(raw: String): String =

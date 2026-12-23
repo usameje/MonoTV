@@ -213,7 +213,10 @@ private fun <T : Any> LoadedGrid(
                 .softGridEdges(ui.gridState, MonoThemeTokens.colors.background, clearTop = MonoThemeTokens.spacing.md) {
                     cursor.index.takeIf { cursor.gridFocused }
                 }
-                .onFocusChanged { cursor.gridFocused = it.hasFocus }
+                .onFocusChanged {
+                    cursor.gridFocused = it.hasFocus
+                    if (!it.hasFocus) focus.onGridLeft { id -> items.itemSnapshotList.items.any { item -> cards.id(item) == id } }
+                }
                 .onGloballyPositioned { bounds.left = it.boundsInWindow().left; bounds.width = it.size.width.toFloat() }
                 .channelPaging(ui, cursor),
         ) {
@@ -285,13 +288,15 @@ private fun <T : Any> GridCard(slot: GridSlot<T>, item: T, index: Int) {
         onLongClick = { actions.onLongClick(item) },
         width = cursor.fit.cardWidth.dp,
         height = cursor.fit.cardHeight.dp,
+        showMark = true,
         modifier = Modifier
             .then(if (index == 0) Modifier.focusRequester(focus.firstItem) else Modifier)
-            .restoreFocusWhenPlaced(isRestore, focus.restore, actions.onConsumedRestore)
+            .restoreFocusWhenPlaced(isRestore, focus.restore) { focus.lost = null; actions.onConsumedRestore() }
             .focusRequester(cursor.requesterAt(index))
             .onFocusChanged {
                 if (it.isFocused) {
                     cursor.index = index
+                    focus.card = MonoVodRestore.Grid(cards.id(item), index)
                     actions.onFocused(item)
                     VodPerf.focused("grid", index, cards.id(item))
                 }

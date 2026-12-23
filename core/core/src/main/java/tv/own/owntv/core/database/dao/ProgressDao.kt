@@ -165,6 +165,13 @@ interface ProgressDao {
     fun observeLatestEpisodeProgressPerSeries(profileId: Long): Flow<List<SeriesProgressRow>>
 
     /**
+     * The series this profile has finished, reactively: every stored episode was watched to at least 95%.
+     * Specials (season 0) are not waited for. Only series with a started episode are looked at.
+     */
+    @Query(FINISHED_SERIES_SQL)
+    fun observeFinishedSeries(profileId: Long): Flow<List<Long>>
+
+    /**
      * Drops resume positions orphaned by a re-sync (see FavoriteDao.purgeOrphans). Episodes are
      * excluded — they load lazily, so episode progress is kept and re-attached when the show opens.
      */
@@ -176,6 +183,15 @@ interface ProgressDao {
     )
     suspend fun purgeOrphans()
 }
+
+internal const val FINISHED_SERIES_SQL =
+    "SELECT e.seriesId FROM episodes e " +
+        "LEFT JOIN playback_progress p ON p.itemId = e.id AND p.mediaType = 'EPISODE' AND p.profileId = :profileId " +
+        "WHERE e.seasonNumber > 0 AND e.seriesId IN (" +
+        "SELECT w.seriesId FROM playback_progress q JOIN episodes w ON w.id = q.itemId " +
+        "WHERE q.profileId = :profileId AND q.mediaType = 'EPISODE') " +
+        "GROUP BY e.seriesId " +
+        "HAVING SUM(CASE WHEN p.durationMs > 0 AND p.positionMs >= CAST(p.durationMs * 0.95 AS INTEGER) THEN 0 ELSE 1 END) = 0"
 
 /** One row of [ProgressDao.observeLatestEpisodeProgressPerSeries]. */
 data class SeriesProgressRow(

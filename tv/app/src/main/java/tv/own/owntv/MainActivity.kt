@@ -420,6 +420,7 @@ open class MainActivity : ComponentActivity() {
                         fontSizePercent = fontCustomization.sizePercent,
                         monoUi = newNavigation,
                     ),
+                    tv.own.owntv.features.shell.mono.LocalLowRamZoom provides tv.own.owntv.features.shell.mono.lowRamZoom(newNavigation),
                     LocalUiFontScaleFactor provides UiFontScale.factor(fontCustomization.sizePercent),
                     LocalGlass provides glassConfig,
                     LocalBlurredBackdrop provides blurred,

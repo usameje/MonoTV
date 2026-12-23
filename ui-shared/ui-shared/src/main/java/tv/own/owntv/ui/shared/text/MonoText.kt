@@ -67,7 +67,28 @@ fun TextStyle.singleLineInput(): TextStyle = merge(
 
 // Bidi isolate marks: what is between them keeps its own order inside the line.
 private const val ISOLATE = '\u2068'
+private const val RTL_ISOLATE = '\u2067'
 private const val END_ISOLATE = '\u2069'
+
+/**
+ * [text] as one piece in its own direction. One made only of isolated parts, like a time range, has none: the
+ * first-strong mark looks past them and would run it from left to right, so in a right-to-left layout ([rtl])
+ * it is told to run with the page.
+ */
+private fun inOnePiece(text: String, rtl: Boolean): String =
+    "${if (rtl && text.isOnlyIsolatedParts()) RTL_ISOLATE else ISOLATE}$text$END_ISOLATE"
+
+/** There are isolated parts, and no letter outside of them. */
+private fun String.isOnlyIsolatedParts(): Boolean {
+    var depth = 0
+    var parts = false
+    for (c in this) when {
+        c in '\u2066'..'\u2068' -> { depth++; parts = true }
+        c == END_ISOLATE -> if (depth > 0) depth--
+        depth == 0 && c.isLetter() -> return false
+    }
+    return parts
+}
 
 /**
  * The text of MonoTV's new UI. It is [BasicText], not tv-material's `Text`, which draws through an
@@ -106,7 +127,7 @@ fun MonoText(
         ),
     )
     BasicText(
-        text = if (resolvedDirection == TextDirection.Content) text else "$ISOLATE$text$END_ISOLATE",
+        text = if (resolvedDirection == TextDirection.Content) text else inOnePiece(text, resolvedDirection == TextDirection.Rtl),
         // BasicText treats color as draw-only and skips onTextLayout when only color changes (e.g.
         // on D-pad focus), so pass merged.color/brush explicitly when painting the unclipped paragraph.
         modifier = if (!unclipped) {

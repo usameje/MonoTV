@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
@@ -86,9 +87,10 @@ internal class MonoHubActions<T>(
 private class HubFocus {
     /** The hero slide on show; kept here so it outlives the hero leaving the page in browse mode. */
     var activeSlide by mutableIntStateOf(0)
-    val continueRow = ContinueRowFocus()
+    private val rows = HashMap<String, ContinueRowFocus>()
     private val requesters = HashMap<String, FocusRequester>()
     private val listStates = HashMap<String, LazyListState>()
+    fun row(key: String): ContinueRowFocus = rows.getOrPut(key) { ContinueRowFocus(toNeighbour = true) }
     fun requester(key: String): FocusRequester = requesters.getOrPut(key) { FocusRequester() }
     fun listState(key: String): LazyListState = listStates.getOrPut(key) { LazyListState() }
 }
@@ -126,7 +128,10 @@ internal fun <T : Any> MonoVodHubScreen(
         hubRowKeys(ui)
     }
     HubEntryHook(context, onEntryHook)
-    focus.continueRow.OnRowGone(ui.continueItems.isEmpty()) { context.toEntry() }
+    focus.row(HUB_ROW_CONTINUE).OnRowGone(ui.continueItems.isEmpty()) { context.toEntry() }
+    focus.row(HUB_ROW_MY_LIST).OnRowGone(ui.favoriteItems.isEmpty()) { context.toEntry() }
+    focus.row(HUB_ROW_TOP_RATED).OnRowGone(ui.topRatedItems.isEmpty()) { context.toEntry() }
+    focus.row(HUB_ROW_RECENT).OnRowGone(ui.recentItems.isEmpty()) { context.toEntry() }
 
     HeroPage(
         state = heroState,
@@ -159,13 +164,19 @@ internal fun <T : Any> hubRowKeys(ui: MonoHubUi<T>): List<String> = buildList {
 private fun <T : Any> HubEntryHook(context: HubRowContext<T>, onEntryHook: (((() -> Boolean)?) -> Unit)?) {
     val hasHero = context.ui.heroSlides.isNotEmpty()
     DisposableEffect(onEntryHook, hasHero) {
-        onEntryHook?.invoke { context.toEntry() }
+        onEntryHook?.invoke { context.toEntry(FocusDirection.Down) }
         onDispose { onEntryHook?.invoke(null) }
     }
 }
 
-private fun <T : Any> HubRowContext<T>.toEntry(): Boolean = runCatching {
-    if (ui.heroSlides.isNotEmpty()) heroState.play.requestFocus() else heroState.firstRow.requestFocus()
+/** [direction] is Down for the key on the tabs; a row of cards then takes its first one. */
+private fun <T : Any> HubRowContext<T>.toEntry(direction: FocusDirection = FocusDirection.Enter): Boolean = runCatching {
+    val cardsFirst = ui.continueItems.isNotEmpty() || ui.favoriteItems.isNotEmpty()
+    when {
+        ui.heroSlides.isNotEmpty() -> heroState.play.requestFocus()
+        // The category chips find their place themselves.
+        else -> heroState.firstRow.requestFocus(if (cardsFirst) direction else FocusDirection.Enter)
+    }
 }.getOrDefault(false)
 
 /**
@@ -222,7 +233,7 @@ private fun <T : Any> HeroRows.continueRow(context: HubRowContext<T>) {
 private fun <T : Any> ContinueRow(context: HubRowContext<T>) {
     val ui = context.ui
     val listState = context.focus.listState(HUB_ROW_CONTINUE)
-    val rowFocus = context.focus.continueRow
+    val rowFocus = context.focus.row(HUB_ROW_CONTINUE)
     val (restoreKey, onRestored) = rowFocus.track(ui.continueItems.map { context.cards.id(it) }, listState)
     ContentRow(
         title = stringResource(R.string.search_continue),
@@ -362,13 +373,20 @@ private fun <T : Any> MonoVodPosterRow(
     seeAll: SeeAll?,
 ) {
     val cards = context.cards
+    val listState = context.focus.listState(rowKey)
+    val rowFocus = context.focus.row(rowKey)
+    val (restoreKey, onRestored) = rowFocus.track(items.map { cards.id(it) }, listState)
     ContentRow(
         title = title,
         items = items,
         key = { cards.id(it) },
+        modifier = rowFocus.rowModifier,
         seeAll = seeAll,
         focusedCardRequester = context.focus.requester(rowKey),
-        listState = context.focus.listState(rowKey),
+        listState = listState,
+        onItemFocused = rowFocus::onCardFocused,
+        restoreKey = restoreKey,
+        onRestored = onRestored,
         initialFocusedKey = context.ui.restoreCardKey.takeIf { context.ui.restoreRowKey == rowKey },
     ) { item -> HubCard(context, rowKey, item) }
 }

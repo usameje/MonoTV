@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
+import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
 import java.util.Calendar
 
@@ -28,8 +29,16 @@ internal data class MonoLiveHost(
 @Stable
 internal class MonoLiveOverlayState {
     var optionsFor by mutableStateOf<Pair<ChannelEntity, EpgProgrammeEntity?>?>(null)
-    /** [optionsFor] was held in Home's row of Recently watched. */
-    var optionsInRecent = false
+
+    /** The list [optionsFor] was held in, on Home that of its row; null in a search. */
+    var optionsList: LiveKey? = null
+        private set
+
+    /** [optionsFor] was held in Recently watched: in Home's row, among the cards or in the guide. */
+    val optionsInRecent: Boolean get() = optionsList == LiveKey.History
+
+    /** The move of a channel and into another category. */
+    val moves = LiveChannelMoves()
     var futurePromptFor by mutableStateOf<Pair<ChannelEntity, EpgProgrammeEntity>?>(null)
     var daySheetFor by mutableStateOf<Pair<ChannelEntity, Long>?>(null)
     var catchupJumpFor by mutableStateOf<ChannelEntity?>(null)
@@ -38,10 +47,18 @@ internal class MonoLiveOverlayState {
     var matchEpgFor by mutableStateOf<ChannelEntity?>(null)
     var offsetEpgFor by mutableStateOf<ChannelEntity?>(null)
     var categoryMenuFor by mutableStateOf<LiveRailItem?>(null)
+
+    /** The list a category is moved in is on screen. */
+    var categoryListShown by mutableStateOf(false)
     var dayPickerOpen by mutableStateOf(false)
     var sortPickerOpen by mutableStateOf(false)
     var searchOpen by mutableStateOf(false)
     var pickerOpen by mutableStateOf(false)
+
+    fun openOptions(channel: ChannelEntity, programme: EpgProgrammeEntity?, list: LiveKey?) {
+        optionsList = list
+        optionsFor = channel to programme
+    }
 
     /** Chosen in the picker with OK, and opened once the panel is gone. */
     private var picked: LiveRailItem? = null
@@ -58,7 +75,7 @@ internal class MonoLiveOverlayState {
         get() = optionsFor != null || futurePromptFor != null || daySheetFor != null ||
             catchupJumpFor != null || scheduleRecordingFor != null || renameFor != null ||
             matchEpgFor != null || offsetEpgFor != null || categoryMenuFor != null ||
-            dayPickerOpen || sortPickerOpen || searchOpen || pickerOpen
+            dayPickerOpen || sortPickerOpen || searchOpen || pickerOpen || categoryListShown || moves.open
 }
 
 /** Midnight timestamp in local timezone for `today + dayOffset`. */

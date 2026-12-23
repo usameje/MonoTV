@@ -106,7 +106,7 @@ internal fun TimetableRowView(slot: TimetableSlot, id: Long, index: Int, height:
 
 /** Logo, name in up to two lines, and room for the measured quality. Only a little lighter while its row has focus. */
 @Composable
-private fun ChannelCell(channel: ChannelEntity?, focused: Boolean) {
+internal fun ChannelCell(channel: ChannelEntity?, focused: Boolean) {
     val colors = MonoThemeTokens.colors
     val fill = if (focused) colors.surfaceVariant else colors.surface
     Row(

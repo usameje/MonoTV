@@ -34,13 +34,11 @@ import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** The rows of a [MonoPanelList]: their height, the gap between them and at both ends, and the arrows' room and size. */
-internal class PanelRows(val height: Dp, val gap: Dp, val arrowRoom: Dp, val arrow: Dp) {
-    companion object {
-        val PANEL = PanelRows(MonoSidePanelDefaults.RowHeight, gap = 4.dp, arrowRoom = 14.dp, arrow = 14.dp)
-
-        /** For a list that stands on the page and has little height. */
-        val COMPACT = PanelRows(MonoSidePanelDefaults.CompactRowHeight, gap = 0.dp, arrowRoom = 10.dp, arrow = 12.dp)
-    }
+private object PanelRows {
+    val height = MonoSidePanelDefaults.RowHeight
+    val gap = 4.dp
+    val arrowRoom = 14.dp
+    val arrow = 14.dp
 }
 
 /**
@@ -55,22 +53,21 @@ internal fun MonoPanelList(
     state: LazyListState,
     modifier: Modifier = Modifier,
     rowCount: Int? = null,
-    size: PanelRows = PanelRows.PANEL,
     rows: LazyListScope.() -> Unit,
 ) {
     val more by remember(state) { derivedStateOf { state.layoutInfo.pickerMore() } }
     Column(modifier) {
-        MoreArrow(OwnTVIcon.CHEVRON_UP, size) { more.above }
+        MoreArrow(OwnTVIcon.CHEVRON_UP, PanelRows.arrowRoom, PanelRows.arrow) { more.above }
         CompositionLocalProvider(LocalBringIntoViewSpec provides centreScrollSpec) {
             LazyColumn(
                 state = state,
-                contentPadding = PaddingValues(vertical = size.gap),
-                verticalArrangement = Arrangement.spacedBy(size.gap),
-                modifier = Modifier.weight(1f, fill = false).wholeRowsTall(rowCount, size).wholeRowsOnly(state, size),
+                contentPadding = PaddingValues(vertical = PanelRows.gap),
+                verticalArrangement = Arrangement.spacedBy(PanelRows.gap),
+                modifier = Modifier.weight(1f, fill = false).wholeRowsTall(rowCount).wholeRowsOnly(state),
                 content = rows,
             )
         }
-        MoreArrow(OwnTVIcon.CHEVRON_DOWN, size) { more.below }
+        MoreArrow(OwnTVIcon.CHEVRON_DOWN, PanelRows.arrowRoom, PanelRows.arrow) { more.below }
     }
 }
 
@@ -94,27 +91,27 @@ internal suspend fun LazyListState.showCentred(index: Int) {
     scrollBy(toCentre((row.offset - shown.viewportStartOffset).toFloat(), row.size.toFloat(), room.toFloat()))
 }
 
-/** Only a sign: it takes no focus. */
+/** Only a sign, in the middle of its [room], which it has also while it is not [shown]: it takes no focus. */
 @Composable
-private fun MoreArrow(icon: OwnTVIcon, size: PanelRows, shown: () -> Boolean) {
-    Box(Modifier.fillMaxWidth().height(size.arrowRoom), contentAlignment = Alignment.Center) {
-        OwnTVIcon(icon, MonoThemeTokens.colors.onSurfaceMuted, Modifier.requiredSize(size.arrow).graphicsLayer { alpha = if (shown()) 1f else 0f })
+internal fun MoreArrow(icon: OwnTVIcon, room: Dp, size: Dp, modifier: Modifier = Modifier, shown: () -> Boolean) {
+    Box(modifier.fillMaxWidth().height(room), contentAlignment = Alignment.Center) {
+        OwnTVIcon(icon, MonoThemeTokens.colors.onSurfaceMuted, Modifier.requiredSize(size).graphicsLayer { alpha = if (shown()) 1f else 0f })
     }
 }
 
-private fun Modifier.wholeRowsTall(count: Int?, size: PanelRows): Modifier = if (count == null) this else layout { measurable, constraints ->
+private fun Modifier.wholeRowsTall(count: Int?): Modifier = if (count == null) this else layout { measurable, constraints ->
     val room = constraints.maxHeight
     val height = if (!constraints.hasBoundedHeight) room else {
-        wholeRowsHeight(room, count, size.height.roundToPx(), size.gap.roundToPx(), size.gap.roundToPx())
+        wholeRowsHeight(room, count, PanelRows.height.roundToPx(), PanelRows.gap.roundToPx(), PanelRows.gap.roundToPx())
     }
     val list = measurable.measure(constraints.copy(minHeight = constraints.minHeight.coerceAtMost(height), maxHeight = height))
     layout(list.width, list.height) { list.place(0, 0) }
 }
 
 /** One clip over the whole list, read while drawing. */
-private fun Modifier.wholeRowsOnly(state: LazyListState, rows: PanelRows): Modifier = drawWithContent {
+private fun Modifier.wholeRowsOnly(state: LazyListState): Modifier = drawWithContent {
     val info = state.layoutInfo
     val edges = info.visibleItemsInfo.map { (it.offset - info.viewportStartOffset).let { top -> top..top + it.size } }
-    val whole = wholeRows(edges, size.height.toInt(), rows.gap.roundToPx())
+    val whole = wholeRows(edges, size.height.toInt(), PanelRows.gap.roundToPx())
     clipRect(top = whole.first.toFloat(), bottom = whole.last.toFloat()) { this@drawWithContent.drawContent() }
 }

@@ -62,6 +62,9 @@ internal class LiveCardsFocus(val grid: LazyGridState, private val scope: Corout
         latest = CardFocus(channel, ++turn)
     }
 
+    /** The focused channel stands at [index] now; its card kept the focus. */
+    fun movedTo(index: Int) { this.index = index }
+
     /** Another list is on screen. */
     fun reset() {
         leave()

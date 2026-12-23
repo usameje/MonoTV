@@ -2449,7 +2449,6 @@ class LiveViewModel(
         }
     }
 
-    /** Takes the item being moved out and puts it back at [target]; the rest close up around it. */
     /** Takes the item at [from] out and puts it back at [to]; the rest close up around it. */
     fun move(from: Int, to: Int) {
         val s = _moveState.value ?: return
@@ -2458,13 +2457,12 @@ class LiveViewModel(
         _moveState.value = s.copy(items = list, activeIndex = to, carried = s.carried + s.items[from].id)
     }
 
-    fun commitMove() {
-        val s = _moveState.value ?: return
+    /** Saves the order; the job is done once it is stored. */
+    fun commitMove(): Job = viewModelScope.launch {
+        val s = _moveState.value ?: return@launch
         _moveState.value = null
-        viewModelScope.launch {
-            val pid = currentProfileId() ?: return@launch
-            contentOrderDao.saveMove(pid, MediaType.LIVE, s.contextKey, s.items.map { it.id }, s.carried)
-        }
+        val pid = currentProfileId() ?: return@launch
+        contentOrderDao.saveMove(pid, MediaType.LIVE, s.contextKey, s.items.map { it.id }, s.carried)
     }
 
     fun cancelMove() {

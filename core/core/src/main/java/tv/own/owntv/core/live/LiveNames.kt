@@ -2,6 +2,7 @@ package tv.own.owntv.core.live
 
 import java.text.Normalizer
 import java.util.concurrent.ConcurrentHashMap
+import tv.own.owntv.core.metadata.BarLookalikes
 
 /**
  * A live channel's, category's or heading's name as a screen shows it, and what was taken off it: the
@@ -45,7 +46,7 @@ object LiveNames {
     }
 
     private fun parse(raw: String): LiveName {
-        val text = RaisedLetters.mark(Pictographs.clean(PlainLetters.of(raw.filterNot(::isInvisible))))
+        val text = RaisedLetters.mark(Pictographs.clean(PlainLetters.of(BarLookalikes.fold(raw).filterNot(::isInvisible))))
         val countries = mutableListOf<String>()
         val front = mutableListOf<String>()
         val inOrder = mutableListOf<String>()

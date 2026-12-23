@@ -8,6 +8,7 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.components.RatingSource
 
@@ -205,14 +206,17 @@ class MonoBrowseLogicTest {
     }
 
     @Test
-    fun `the grid fills the width with the column count closest to the hub card`() {
-        // 1067dp TV minus 48dp either side: 971dp; hub cards are 112dp, 16dp apart.
-        val tv = gridFit(971f, 112f, 16f)
-        assertEquals(8, tv.columns)
+    fun `the grid fills the width with the column count closest to its own card`() {
+        // 1185dp TV minus 48dp either side: 1089dp; its cards are 112dp, 16dp apart.
+        val tv = gridFit(1089f, 112f, 16f)
+        assertEquals(9, tv.columns)
         // Edge to edge: no strip left on the end side.
-        assertEquals(971f, tv.columns * tv.cardWidth + (tv.columns - 1) * 16f, 0.01f)
+        assertEquals(1089f, tv.columns * tv.cardWidth + (tv.columns - 1) * 16f, 0.01f)
         assertTrue(kotlin.math.abs(tv.cardWidth - 112f) < 112f * 0.05f)
         assertEquals(tv.cardWidth * 1.5f, tv.cardHeight, 0.01f)
+        // The home posters are smaller; the grid keeps its own size.
+        assertEquals(112f, CardSizes.gridPosterWidth.value, 0f)
+        assertEquals(168f, CardSizes.gridPosterHeight.value, 0f)
         assertEquals(1, gridFit(50f, 112f, 16f).columns)
         assertEquals(2, gridFit(240f, 112f, 16f).columns)
     }

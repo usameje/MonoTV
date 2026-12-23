@@ -1507,7 +1507,7 @@
     <string name="settings_help_focus">Ringen om det, der har fokus. Vælg farve og tykkelse, så den er nem at følge fra sofaen.</string>
     <string name="settings_help_fonts">Skrifttypen i hele MonoTV og tekstens størrelse. Pop op-vinduer bruger samme skrifttype.</string>
     <string name="settings_help_popup_size">Gør pop op-vinduer, menuer og dialoger større eller mindre som helhed. Brug det, når de føles trange eller dækker for meget af skærmen.</string>
-    <string name="settings_help_zoom">Skalerer alt på skærmen. Større er nemmere at læse på afstand; mindre får mere med. Under 85 %% kan tv-bokse med lidt hukommelse løbe tør.</string>
+    <string name="settings_help_zoom">Skalerer alt på skærmen. Større er nemmere at læse på afstand; mindre får mere med. Under <xliff:g id="zoom">%1$d</xliff:g> %% kan tv-bokse med lidt hukommelse løbe tør.</string>
     <string name="settings_help_animations">Når den er slået til, bevæger ark, menuer og fokus sig blødt. Fra gør hver ændring øjeblikkelig.</string>
     <string name="settings_help_navigation">Svævende: menuen ligger som en lille kapsel over indholdet og glider frem, når du går til venstre. Fast: den tager altid sin egen plads. Størrelse bestemmer, hvor meget den viser — fra kun ikoner til antal og detaljer.</string>
     <string name="settings_help_live_layout">Stage viser kategorierne som et ark, der glider ind med ◀, så kanallisten og forhåndsvisningen får pladsen. Separat holder kategorierne på skærmen ved siden af listen.</string>

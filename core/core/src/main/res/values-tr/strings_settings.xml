@@ -1507,7 +1507,7 @@
     <string name="settings_help_focus">Odaktaki öğenin çevresindeki halka. Kanepeden kolayca izlenebilmesi için rengini ve kalınlığını seçin.</string>
     <string name="settings_help_fonts">MonoTV’nin her yerinde kullanılan yazı tipi ve metin boyutu. Açılır pencereler de aynı yazı tipini kullanır.</string>
     <string name="settings_help_popup_size">Açılır pencereleri, menüleri ve iletişim kutularını bir bütün olarak büyütür veya küçültür. Sıkışık göründüklerinde ya da ekranın çok fazlasını kapladıklarında kullanın.</string>
-    <string name="settings_help_zoom">Ekrandaki her şeyi ölçekler. Büyük boyut uzaktan daha kolay okunur, küçük boyut daha fazlasını sığdırır. %%85’in altında az belleğe sahip TV kutularında bellek tükenebilir.</string>
+    <string name="settings_help_zoom">Ekrandaki her şeyi ölçekler. Büyük boyut uzaktan daha kolay okunur, küçük boyut daha fazlasını sığdırır. %%<xliff:g id="zoom">%1$d</xliff:g>’in altında az belleğe sahip TV kutularında bellek tükenebilir.</string>
     <string name="settings_help_animations">Açıkken paneller, menüler ve odak akıcı biçimde hareket eder. Kapalıyken her değişiklik anında olur.</string>
     <string name="settings_help_navigation">Yüzen: menü içeriğin üzerinde küçük bir kapsül olarak durur ve sola gittiğinizde açılır. Sabit: her zaman kendi yerini kaplar. Boyut, yalnızca simgelerden sayılara ve ayrıntılara kadar ne kadar göstereceğini belirler.</string>
     <string name="settings_help_live_layout">Stage, kategorileri ◀ ile kayarak gelen bir panelde gösterir; böylece kanal listesi ve önizleme yer kazanır. Ayrı, kategorileri listenin yanında ekranda tutar.</string>

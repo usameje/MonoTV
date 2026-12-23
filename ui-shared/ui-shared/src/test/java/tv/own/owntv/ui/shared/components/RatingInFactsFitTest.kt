@@ -72,8 +72,8 @@ class RatingInFactsFitTest {
 
     private companion object {
         /**
-         * The Details hero's middle column on a TV: 960dp at the app's 0.90 base scale is 1066dp, less the safe
-         * area (2 x 48dp) and two gaps (24dp), of which the column has 40%.
+         * The Details hero's middle column on a TV at 110% UI zoom, a narrow case: the page is about 1066dp wide,
+         * less the safe area (2 x 48dp) and two gaps (24dp), of which the column has 40%. At 100% it has 416dp.
          */
         val DETAILS_COLUMN = 368.dp
     }

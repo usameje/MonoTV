@@ -138,6 +138,8 @@ fun MonoSidePanelItem(
     wrapText: Boolean = false,
     /** A low row ([MonoSidePanelDefaults.CompactRowHeight]). */
     compact: Boolean = false,
+    /** The chosen row of a list that stays open: a soft fill instead of the check. */
+    lit: Boolean = false,
     /** A badge right after [text]. */
     label: String? = null,
     /** The row opens more rows: a small arrow at its end, in reading direction. */
@@ -158,6 +160,7 @@ fun MonoSidePanelItem(
         onLongClick = onLongClick,
         wrapText = wrapText,
         compact = compact,
+        lit = lit,
         label = label,
         leading = leadingContent ?: icon?.let { { tint: Color, _: Boolean -> OwnTVIcon(it, tint, Modifier.size(18.dp), filled = iconFilled) } },
         trailing = when {
