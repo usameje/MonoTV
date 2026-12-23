@@ -23,6 +23,7 @@ import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.shell.SealedPlaybackEffect
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.ui.components.ToastKind
 
 /** The player's mode changes, as callbacks. */
 internal class ShellPlayback(
@@ -221,7 +222,7 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
     LaunchedEffect(movieVm) {
         movieVm.openFailed.collect {
             if (playerMode == PlayerMode.FULLSCREEN) exitPlayer()
-            state.showToast(filmOpenFailed)
+            state.showToast(filmOpenFailed, ToastKind.ERROR)
         }
     }
 

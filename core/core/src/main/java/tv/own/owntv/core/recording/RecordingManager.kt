@@ -438,7 +438,8 @@ class RecordingManager(
     }
 
     private suspend fun notify(message: Int) = withContext(Dispatchers.Main) {
-        android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
+        tv.own.owntv.core.ui.UserNotice.show(context, context.getString(message))
+        Unit
     }
 
     /** Remove the row **and** the file. The only thing in the app that deletes a recording. */

@@ -24,7 +24,7 @@ import tv.own.owntv.ui.theme.ownTvTween
 
 /** Which overlay of a Details page is open; at most one at a time. The second line is the series page's. */
 internal enum class DetailsOverlay {
-    NONE, OPTIONS, MORE, TRAILER, TMDB_NAME, DELETE_SUBS,
+    NONE, OPTIONS, MORE, TRAILER, TMDB_NAME,
     SEASONS, SORT, EPISODE, EPISODE_DETAILS, WATCHED_UP_TO,
 }
 

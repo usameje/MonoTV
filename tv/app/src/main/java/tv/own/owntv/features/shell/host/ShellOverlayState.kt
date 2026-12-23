@@ -14,6 +14,7 @@ import tv.own.owntv.features.multiview.MultiviewState
 import tv.own.owntv.player.MediaKind
 import tv.own.owntv.player.MpvPlaybackEngine
 import tv.own.owntv.ui.components.InAppToastState
+import tv.own.owntv.ui.components.ToastKind
 
 /**
  * What the shell under [ShellOverlayHost] lends the host: what the host's key handlers and playback
@@ -72,6 +73,7 @@ internal class ShellOverlayState(
     private val playlistLabelState: State<String>,
     private val audioBackKeepsPlaying: State<Boolean>,
     override val mpvEngine: MpvPlaybackEngine,
+    val toast: InAppToastState,
 ) : ShellHostScope {
     val playerMode: PlayerMode get() = playerModeState.value
     val audioEntryFocus = FocusRequester()
@@ -110,10 +112,9 @@ internal class ShellOverlayState(
         playlistPillBounds = bounds
     }
 
-    val toast = InAppToastState()
-    val guideMatchToast = InAppToastState()
-
-    fun showToast(message: String) = toast.show(message)
+    fun showToast(message: String, kind: ToastKind = ToastKind.INFO) {
+        toast.show(message, kind = kind)
+    }
 
     var multiview by mutableStateOf<MultiviewState?>(null)
     var multiviewPickFor by mutableStateOf<Int?>(null)
@@ -236,8 +237,6 @@ internal fun resolveWatchingSourceId(
 /** The browse UI leaves composition while a player covers the screen. */
 internal fun shouldShowBrowseContent(playerMode: PlayerMode): Boolean =
     playerMode != PlayerMode.FULLSCREEN && playerMode != PlayerMode.AUDIO_HUD
-
-internal fun shouldShowSyncPill(playerMode: PlayerMode): Boolean = playerMode != PlayerMode.FULLSCREEN
 
 /** Where the mini player's (or audio bar's) expand goes. */
 internal fun resolveExpandMode(zapSource: MainSection?, mediaKind: MediaKind): PlayerMode =

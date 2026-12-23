@@ -2,12 +2,9 @@ package tv.own.owntv.player
 
 import tv.own.owntv.features.shell.host.LocalShowChannelNumbers
 import tv.own.owntv.ui.theme.hudShade
-import tv.own.owntv.ui.theme.hudInk
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -15,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -31,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -44,7 +39,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,13 +54,11 @@ import tv.own.owntv.core.settings.PlayerRemoteOptions
 import tv.own.owntv.core.settings.RemoteShortcutAction
 import tv.own.owntv.core.settings.RemoteShortcutPress
 import tv.own.owntv.ui.components.LocalRemoteShortcuts
-import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.components.mono.player.MonoNextEpisodeCard
 import tv.own.owntv.ui.components.mono.player.MonoNextEpisodeNotice
 import tv.own.owntv.ui.components.mono.player.nextEpisodeContent
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-import tv.own.owntv.ui.components.displayText // PlayerFailureReason.displayText, for the error overlay
 import tv.own.owntv.ui.theme.gradientWash
 
 /**
@@ -75,15 +67,6 @@ import tv.own.owntv.ui.theme.gradientWash
  * sibling files: [PlayerHudChrome] (top bar, OSD cards, transport, bottom bar), [PlayerHudControls]
  * (buttons, seek bars, shared formatters) and [PlayerHudDialogs] (every dialog the HUD opens).
  */
-
-@Composable
-private fun PlaybackFailure.displayText(): String {
-    // Resolved through the same [describe] mapping the toast renderer uses. LocalConfiguration is read
-    // so a language change still recomposes this, exactly as stringResource would.
-    androidx.compose.ui.platform.LocalConfiguration.current
-    val resources = androidx.compose.ui.platform.LocalResources.current
-    return describe { id, args -> resources.getString(id, *args.toTypedArray()) }
-}
 
 internal const val DIRECT_TUNE_TIMEOUT_MS = 2_000L
 private const val DIRECT_TUNE_FEEDBACK_MS = 1_500L
@@ -275,8 +258,6 @@ fun PlayerHud(
     // A live channel that does not play: a message over the hidden controls, so every channel key goes on
     // working. mpv may not call itself live yet when it was given nothing to open; compatMode knows better.
     val liveFailure = rememberLiveFailure(isLive || compatMode != null, error, errorInfo?.reason)
-    val switchedToExo = stringResource(R.string.player_switch_exo)
-    val switchedToMpv = stringResource(R.string.player_switch_mpv)
     val tuneNotFound = stringResource(R.string.player_channel_not_found)
     val multipleChannels = stringResource(R.string.player_multiple_channels)
     val tuneFailed = stringResource(R.string.player_tune_failed)
@@ -343,24 +324,7 @@ fun PlayerHud(
     var showFlash by remember { mutableStateOf(false) }
     LaunchedEffect(channelFlash) { if (channelFlash > 0) { showFlash = true; delay(3000); showFlash = false } }
 
-    // Engine-switch confirmation toast: a brief "Switched to MPV/ExoPlayer" at the bottom-center when the
-    // user flips the engine via the HUD toggle. Mirrors the channel-flash pattern above.
-    var engineMsg by remember { mutableStateOf<String?>(null) }
-    var engineFlash by remember { mutableIntStateOf(0) }
-    LaunchedEffect(engineFlash) { if (engineFlash > 0) { delay(1800); engineMsg = null } }
-    var pendingCompatMode by remember { mutableStateOf<Boolean?>(null) }
-    LaunchedEffect(compatMode, pendingCompatMode) {
-        val target = pendingCompatMode ?: return@LaunchedEffect
-        if (compatMode == target) {
-            engineMsg = if (target) switchedToMpv else switchedToExo
-            engineFlash++
-            pendingCompatMode = null
-        } else {
-            delay(2_500)
-            if (pendingCompatMode == target) pendingCompatMode = null
-        }
-    }
-
+    val toast = tv.own.owntv.ui.components.rememberInAppToast()
     // The skip button: for its first seconds (and whenever the controls are up), or the whole part.
     val skipWindowOpen by remember(activeSkip, skipButtonShow) {
         derivedStateOf {
@@ -369,35 +333,16 @@ fun PlayerHud(
         }
     }
     val showSkipPill = activeSkip != null && !isLive && error == null && !showNextCard && !showNextNotice &&
-        (skipWindowOpen || controlsVisible)    // An automatic skip says so, in the same short toast the engine switch uses.
-    val skippedTexts = mapOf(
-        tv.own.owntv.core.skip.SkipKind.INTRO to stringResource(R.string.player_skipped_intro),
-        tv.own.owntv.core.skip.SkipKind.RECAP to stringResource(R.string.player_skipped_recap),
-        tv.own.owntv.core.skip.SkipKind.CREDITS to stringResource(R.string.player_skipped_credits),
-        tv.own.owntv.core.skip.SkipKind.PREVIEW to stringResource(R.string.player_skipped_preview),
-    )
-    LaunchedEffect(skip) {
-        skip.skipped.collect { kind -> engineMsg = skippedTexts[kind]; engineFlash++ }
-    }
+        (skipWindowOpen || controlsVisible)
     // A channel juddering on ExoPlayer: say once that the other engine may play it smoothly. Longer than
-    // the switch confirmation — this one has to be read.
+    // usual: it has to be read.
     val smoothnessHint by player.smoothnessHint.collectAsStateWithLifecycle()
     val smoothnessHintText = stringResource(R.string.player_smoothness_hint)
     LaunchedEffect(smoothnessHint) {
         if (smoothnessHint) {
-            engineMsg = smoothnessHintText
-            delay(6_000)
-            if (engineMsg == smoothnessHintText) engineMsg = null
+            toast.show(smoothnessHintText, durationMs = 6_000)
         }
     }
-    // Confirm the live-engine switch only after compatMode reports the new active engine.
-    val toggleCompat: (() -> Unit)? = onToggleCompatMode?.let { cb -> {
-        pendingCompatMode = compatMode?.not()
-        cb()
-    } }
-    val toggleVod: (() -> Unit)? = onToggleVodEngine?.let { cb -> {
-        engineMsg = if (vodOnExo == true) switchedToMpv else switchedToExo; engineFlash++; cb()
-    } }
 
     // ---- Direct tune (channel-number entry) ----
     var digitBuffer by remember { mutableStateOf("") }
@@ -520,7 +465,7 @@ fun PlayerHud(
     val skipPillTakesFocus = showSkipPill && !controlsVisible
     var hudHasFocus by remember { mutableStateOf(false) }
     // A failure message must hear every key: focus that was lost while it is up comes back.
-    val focusLost = liveFailure != null && !hudHasFocus
+    val focusLost = (liveFailure != null || error != null) && !hudHasFocus
     LaunchedEffect(controlsVisible, error, dialog, inert, showNextCard, skipPillTakesFocus, liveFailure?.button, focusLost) {
         // Never steal focus while a dialog is open (its rows own it) or while a shell overlay is up
         // (inert — the overlay owns the D-pad); when either closes this re-runs and hands focus back.
@@ -769,6 +714,8 @@ fun PlayerHud(
                 liveFailure, rememberFailedChannel(player, named), LiveFailurePolicy.zapKeys(remoteOptions, canZap), retryFocus,
                 onRetry = onRetry, onClose = onBack,
             )
+        } else if (error != null) {
+            VodFailureMessage(player, error, errorInfo?.reason, retryFocus, onRetry = onRetry, onClose = onBack)
         }
         Column(
             modifier = Modifier.align(Alignment.TopStart)
@@ -795,14 +742,15 @@ fun PlayerHud(
 
         // The REC badge, and it is deliberately OUTSIDE `if (controlsVisible)`.
         //
-        // The shell hides the status pill during fullscreen playback, so without this a recording
+        // A toast only says that a recording started, so without this one
         // running behind the picture would be completely invisible — which is the one thing that
         // must not happen. It is drawn whenever anything is recording, HUD up or down, and it is not
         // focusable and not interactive: stopping a recording is the Recordings screen's job, and a
         // stop button one stray D-pad press from the middle of a programme is not a kindness.
         RecordingBadge(modifier = Modifier.align(Alignment.TopEnd))
 
-        if (controlsVisible && liveFailure == null) {
+        // A failure message has the whole screen: no title strip, no clock and no transport behind it.
+        if (controlsVisible && error == null) {
             // Scrims: a FLAT semi-transparent panel behind the controls, feathered to transparent only at
             // the inner edge. A pure gradient faded out exactly where the chips and the Now/Next text sit,
             // so those washed out on bright scenes; a hard-edged band would instead draw a visible seam
@@ -834,68 +782,59 @@ fun PlayerHud(
                 modifier = Modifier.align(Alignment.TopStart),
                 opening = (tuned ?: zapChannel).takeIf { openingChannel },
                 below = matchLine,
-                trailing = if (error == null) liveEpgCard else null,
-                // Hidden behind an error overlay along with the rest of the chrome: a clock ticking
-                // over a failure message just draws the eye to the wrong thing.
-                centre = if (error == null) {
-                    { PlayerClock(watchingMs = watchingWallMs?.invoke()) }
-                } else null,
+                trailing = liveEpgCard,
+                centre = { PlayerClock(watchingMs = watchingWallMs?.invoke()) },
             )
 
-            // Hide the transport (play/seek/prev/next) and bottom bar while an error is up — the error
-            // overlay owns the screen with its own Retry, so the play/rewind/forward must not show behind it.
-            if (error == null) {
-                CenterControls(player, nav, isPlaying, isLive, onRewindLive, onForwardLive, timeshiftOffset, playFocus, modifier = Modifier.align(Alignment.Center))
+            CenterControls(player, nav, isPlaying, isLive, onRewindLive, onForwardLive, timeshiftOffset, playFocus, modifier = Modifier.align(Alignment.Center))
 
-                val reportDuration = duration.takeIf { it > 0 }?.let { formatTime(it) }
-                val reportSavedMessage = stringResource(R.string.player_report_saved)
+            val reportDuration = duration.takeIf { it > 0 }?.let { formatTime(it) }
+            val reportSavedMessage = stringResource(R.string.player_report_saved)
 
-                BottomBar(
-                    seekFocus = seekFocus,
-                    seekUpFocus = if (showSkipPill) skipFocus else null,
-                    player = player, isLive = isLive, position = { position.value }, duration = duration,
-                    volume = volume, audioCount = audioCount, subCount = subCount, zoomMode = zoomMode,
-                    speedLabel = formatSpeed(speed),
-                    onScrubLive = onScrubLive, timeshiftOffset = timeshiftOffset, onGoToLive = onGoToLive,
-                    liveProgrammes = liveProgrammes,
-                    liveGaps = liveGaps,
-                    onOpenJumpBack = if (onJumpBack != null || onOpenArchive != null) { { hudScope.launch { if (onOpenArchive?.invoke() != true) dialog = HudDialog.JUMP_BACK } } } else null,
-                    jumpBackIsArchive = catchupOpensArchive,
-                    onPreviousChannel = onPreviousChannel,
-                    onOtherChannels = onOtherChannels, otherChannelsCount = otherChannelsCount,
-                    hasSources = sources != null,
-                    compatMode = compatMode, onToggleCompatMode = toggleCompat,
-                    vodOnExo = vodOnExo, onToggleVodEngine = toggleVod,
-                    onInfo = { showInfo = !showInfo }, infoOn = showInfo,
-                    onReport = {
-                        val meta = player.currentMeta.value
-                        // The readout is gathered on the player's own thread now, so the report is
-                        // written from a coroutine. The confirmation still flashes immediately — the user
-                        // pressed a button and must see it acknowledged.
-                        // Read at the press, not per tick.
-                        val reportPosition = tv.own.owntv.ui.components.formatTimestamp(reportResources, position.value)
-                        hudScope.launch {
-                            val snapshot = buildString {
-                                appendLine(player.streamInfo().joinToString("\n") { (k, v) -> "  $k: $v" })
-                                appendLine("  position: $reportPosition${reportDuration?.let { " / $it" }.orEmpty()}")
-                            }
-                            PlaybackErrorLog.report(
-                                context = reportContext,
-                                engine = engineChip ?: "?",
-                                live = isLive,
-                                title = meta.title,
-                                snapshot = snapshot,
-                            )
+            BottomBar(
+                seekFocus = seekFocus,
+                seekUpFocus = if (showSkipPill) skipFocus else null,
+                player = player, isLive = isLive, position = { position.value }, duration = duration,
+                volume = volume, audioCount = audioCount, subCount = subCount, zoomMode = zoomMode,
+                speedLabel = formatSpeed(speed),
+                onScrubLive = onScrubLive, timeshiftOffset = timeshiftOffset, onGoToLive = onGoToLive,
+                liveProgrammes = liveProgrammes,
+                liveGaps = liveGaps,
+                onOpenJumpBack = if (onJumpBack != null || onOpenArchive != null) { { hudScope.launch { if (onOpenArchive?.invoke() != true) dialog = HudDialog.JUMP_BACK } } } else null,
+                jumpBackIsArchive = catchupOpensArchive,
+                onPreviousChannel = onPreviousChannel,
+                onOtherChannels = onOtherChannels, otherChannelsCount = otherChannelsCount,
+                hasSources = sources != null,
+                compatMode = compatMode, onToggleCompatMode = onToggleCompatMode,
+                vodOnExo = vodOnExo, onToggleVodEngine = onToggleVodEngine,
+                onInfo = { showInfo = !showInfo }, infoOn = showInfo,
+                onReport = {
+                    val meta = player.currentMeta.value
+                    // The readout is gathered on the player's own thread now, so the report is
+                    // written from a coroutine. The confirmation still flashes immediately — the user
+                    // pressed a button and must see it acknowledged.
+                    // Read at the press, not per tick.
+                    val reportPosition = tv.own.owntv.ui.components.formatTimestamp(reportResources, position.value)
+                    hudScope.launch {
+                        val snapshot = buildString {
+                            appendLine(player.streamInfo().joinToString("\n") { (k, v) -> "  $k: $v" })
+                            appendLine("  position: $reportPosition${reportDuration?.let { " / $it" }.orEmpty()}")
                         }
-                        engineMsg = reportSavedMessage
-                        engineFlash++
-                    },
-                    favorite = favorite, onToggleFavorite = onToggleFavorite,
-                    onOpenDialog = { dialog = it }, onPip = onPip, onAudioMode = onAudioMode,
-                    onMultiview = onMultiview, onRecordThis = onRecordThis, recordingThis = recordingThis, onBack = onBack,
-                    modifier = Modifier.align(Alignment.BottomStart),
-                )
-            }
+                        PlaybackErrorLog.report(
+                            context = reportContext,
+                            engine = engineChip ?: "?",
+                            live = isLive,
+                            title = meta.title,
+                            snapshot = snapshot,
+                        )
+                    }
+                    toast.show(reportSavedMessage, kind = tv.own.owntv.ui.components.ToastKind.SUCCESS)
+                },
+                favorite = favorite, onToggleFavorite = onToggleFavorite,
+                onOpenDialog = { dialog = it }, onPip = onPip, onAudioMode = onAudioMode,
+                onMultiview = onMultiview, onRecordThis = onRecordThis, recordingThis = recordingThis, onBack = onBack,
+                modifier = Modifier.align(Alignment.BottomStart),
+            )
         }
 
         // Next-episode countdown card (VOD queue only) — surfaces the automatic advance with Next up /
@@ -940,86 +879,9 @@ fun PlayerHud(
             }
         }
 
-        // Engine-switch confirmation toast (bottom-center, semi-transparent) — shown briefly after the
-        // user flips the engine via the HUD's MPV/EXO toggle.
-        engineMsg?.let { msg ->
-            Box(
-                Modifier.align(Alignment.BottomCenter).padding(bottom = 104.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    msg,
-                    style = tv.own.owntv.ui.theme.stageText(25, 600),
-                    color = hudInk,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(hudShade(0.55f))
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-            }
-        }
-
         // Status overlay (always shown).
         when {
-            liveFailure != null -> Unit // its message is drawn above
-            error != null -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(stringResource(R.string.player_playback_error), style = tv.own.owntv.ui.theme.stageText(40, 600), color = Color.White)
-                Spacer(Modifier.height(8.dp))
-                error?.let {
-                    Text(it.displayText(), style = tv.own.owntv.ui.theme.stageText(25, 400), color = Color.White.copy(alpha = 0.7f), textAlign = TextAlign.Center)
-                }
-                // Structured technical detail so a user can report the real cause without adb/logcat:
-                // plain reason → media spec (codec • resolution • decoder) → raw engine/codec line.
-                errorInfo?.let { info ->
-                    info.reason?.let {
-                        Spacer(Modifier.height(8.dp))
-                        Text(it.displayText(), style = tv.own.owntv.ui.theme.stageText(25, 400), color = Color.White.copy(alpha = 0.92f), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(0.8f))
-                    }
-                    info.spec?.let {
-                        Spacer(Modifier.height(4.dp))
-                        Text(it.displayText(), style = tv.own.owntv.ui.theme.stageText(22, 700), color = Color.White.copy(alpha = 0.55f), textAlign = TextAlign.Center)
-                    }
-                    info.raw?.takeIf { it.isNotBlank() }?.let {
-                        Spacer(Modifier.height(4.dp))
-                        Text(stringResource(R.string.player_raw_error, it), style = tv.own.owntv.ui.theme.stageText(22, 400), color = Color.White.copy(alpha = 0.6f), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(0.8f))
-                    }
-                }
-                // While a recording is what took the picture away, this screen has TWO buttons
-                // instead of a lone Retry, because Retry alone cannot work: the provider's only
-                // stream is busy and trying again just fails again.
-                //
-                // The default protects the recording — a live programme is gone forever, a rewatch
-                // is not — and the user can overrule it in one press. The parenthetical on the first
-                // button is the whole point: nobody should stop a recording without being told.
-                val recordingConflict = rememberRecordingConflict(error)
-                Spacer(Modifier.height(18.dp))
-                if (recordingConflict != null) {
-                    Text(
-                        stringResource(R.string.player_recording_conflict),
-                        style = tv.own.owntv.ui.theme.stageText(25, 400),
-                        color = Color.White.copy(alpha = 0.92f),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(0.8f),
-                    )
-                    Spacer(Modifier.height(14.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        tv.own.owntv.ui.stage.StageButton(
-                            stringResource(R.string.player_keep_watching_stop_recording),
-                            onClick = { recordingConflict.stopAndRetry() },
-                            modifier = Modifier.focusRequester(retryFocus),
-                            icon = OwnTVIcon.PLAY,
-                            tinted = true,
-                        )
-                        tv.own.owntv.ui.stage.StageButton(
-                            stringResource(R.string.settings_close),
-                            onClick = onBack,
-                        )
-                    }
-                } else {
-                    tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_retry), onClick = onRetry, modifier = Modifier.focusRequester(retryFocus), icon = OwnTVIcon.PLAY, tinted = true)
-                }
-            }
+            error != null -> Unit // its message is drawn above
             // A provider wait looks like loading, because that is what it is: the channel is queued behind
             // the panel's own countdown and the engine re-asks by itself. The line under the spinner says
             // why nothing is happening yet, so nobody reaches for Retry (or thinks the channel is dead).

@@ -70,7 +70,7 @@ Decisions 3, 4 and 6 are carried out (section G).
 | Setup wizard, add source | first run | no task |
 | Settings sub-pages, pickers, Customize | Settings | 15b |
 | `MoveOrderOverlay`, `MoveToCategoryDialog`, `TextInputDialog`, `CategoryContextMenu` | Movies/Series, Live | 15b |
-| Stage components and theme, `OwnTVPopup`, `InAppToast` | all of the above | 15b, last |
+| Stage components and theme, `OwnTVPopup` | all of the above | 15b, last |
 
 ## C. What the new interface cannot do yet
 
@@ -80,7 +80,7 @@ Sizes: S small, M medium, L large. Old lines are in `LiveScreen.kt` unless named
 | :-: | :-- | :-- | :-: | :-- |
 | 1 | Reorder a channel, move it to a category, remove it from a custom one | 1075–1088 | M | **Done** (windows shared with Movies/Series) |
 | 2 | Live categories: reorder and restore | 1169 | S | **Done** (same steps as Movies/Series) |
-| 3 | Play one channel in an external player | 1057 | S | **Done** (More options) |
+| 3 | Play one channel in an external player | 1057 | S | **Done**, then changed by the owner: the row left the short Hold-OK panel, the external player is a setting |
 | 4 | Remove a channel from history | 1087 | S | **Done** (Recently watched on Home, in the list, the cards and the guide) |
 | 5 | Auto-match EPG, one channel or all, with the review list | EpgScreen 612, 825 | M–L | After v0.2.0 |
 | 6 | Catch-up older than yesterday (the new sheet shows yesterday to +2 days) | new: MonoLiveDialogs | M | After v0.2.0 |
@@ -88,7 +88,7 @@ Sizes: S small, M medium, L large. Old lines are in `LiveScreen.kt` unless named
 | 8 | Search "Go to channel" and start-up do not focus the channel | 464 | M | **Done** (Live stage 3) |
 | 9 | A locked category shows "no channels", without Enter PIN | new: MonoLiveEpgGrid 150 | S | **Done** in the card page (Live stage 3) |
 | 10 | No guide: no "Add EPG" button | EpgScreen 626 | S | **Done** (Live stage 6) |
-| 11 | Multiview ignores its on/off and tile settings; no confirmation | new: MonoLiveOverlays 69 | S | **Done** (More options, with a toast) |
+| 11 | Multiview ignores its on/off and tile settings; no confirmation | new: MonoLiveOverlays 69 | S | **Done**, then changed by the owner: channels are added in the player only |
 | 12 | Record every showing from the guide (only from the player now) | GuideStage 390 | S | Later |
 | 13 | "Preview on OK" and the one-stream notice | 149, 916 | S | **Dropped by the owner** |
 | 14 | Channel numbers | 836 | S | Later |
@@ -151,11 +151,11 @@ Every commit builds; undo newest first.
 
 ## G. What was done, and where it differs from the plan
 
-Steps 3 to 6 and 8 to 10 of section F are done, one commit each. Step 7 (restyling the last old windows) is left out: the pop-ups get their own rewrite.
+Steps 3 to 6 and 8 to 10 of section F are done, one commit each. Step 7 (restyling the last old windows) was left out: the pop-ups get their own rewrite, in two parts. Part 1 (`feature/new-popups`): one spacing scale, short Hold-OK panels, the menus of the new pages as `MonoSidePanel`, the film and series error screen. The toasts are one toast now. Part 2, open: the remaining `StagePopup` windows.
 
 **Kept although section A or the plan named it**
 
-- `PreviewOnOk` with its test, `WatchedProgress` and `SeriesBulkDownloadConfirmHost`: the new interface uses them.
+- `PreviewOnOk` with its test and `WatchedProgress`: the new interface uses them.
 - "Remember last category" for Movies and Series: section C says it does nothing, but it does.
 - The stored Resume value: mobile reads it. Its settings row on TV is gone, because the new pages offer Resume and Start over themselves, and a stored "Never" has no effect there any more.
 
@@ -168,6 +168,7 @@ Steps 3 to 6 and 8 to 10 of section F are done, one commit each. Step 7 (restyli
 
 - New interface, rail style, size, length, widen and hide delay, menu labels, Movies/Series layout, Live layout, "Live opens in", "TV Guide follows Live", panel and guide widths, clock colours, catch-up player, Resume playback.
 - Home rows: order, trending layout, hero preview, Recent channels, Favourite movies, Favourite series, Live sports, Keep watching.
-- The Live and episode menus on the "Long-press menus" page: nothing reads their order any more.
+- The "Long-press menus" page, with its search entry: the Hold-OK panels have a fixed, short list of rows. The stored keys stay in `core/` for mobile; TV never reads them, also after a backup is restored.
+- The TheIntroDB check with its window. Skipping intros itself stays.
 
 A value stored for one of them is not read, and restoring an old backup skips it (`RemovedOldInterfaceSettingsTest`). "Menu items" stays under Navigation.

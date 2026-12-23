@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="live_preview_off">सेटिंग में लाइव प्रीव्यू बंद है</string>
     <string name="live_preview_offline">इंटरनेट कनेक्शन नहीं है</string>
     <string name="live_preview_account_busy">यह खाता पहले से कहीं और चल रहा है</string>
@@ -24,6 +24,16 @@
     <string name="live_failure_decoder">टीवी दूसरा वीडियो चलाने में व्यस्त है। थोड़ी देर में फिर से कोशिश करें।</string>
     <string name="live_failure_failed">यह शुरू नहीं हुआ। थोड़ी देर में फिर से कोशिश करें।</string>
     <string name="live_failure_change_channel">चैनल बदलें</string>
+    <string name="vod_failure_title">यह वीडियो अभी उपलब्ध नहीं है</string>
+    <string name="vod_failure_title_tv">यह वीडियो इस टीवी पर नहीं चल सकता</string>
+    <string name="vod_failure_not_found">प्रदाता के पास यह वीडियो अभी नहीं है। बाद में फिर से कोशिश करें।</string>
+    <string name="vod_failure_refused">प्रदाता ने इस वीडियो को मना कर दिया। इसके बारे में उनसे पूछें।</string>
+    <string name="vod_failure_format">यह टीवी इस वीडियो का फ़ॉर्मैट नहीं चला सकता। कोई दूसरा वीडियो चुनें।</string>
+    <string name="vod_failure_protected">यह वीडियो कॉपी-सुरक्षित है। कोई दूसरा वीडियो चुनें।</string>
+    <string name="vod_failure_failed">यह शुरू नहीं हुआ या रुक गया। थोड़ी देर में फिर से कोशिश करें।</string>
+    <string name="vod_failure_damaged">फ़ाइल खराब या अधूरी है। कोई दूसरा वीडियो चुनें।</string>
+    <string name="vod_failure_not_streaming">लोड होते समय इसे नहीं देखा जा सकता। पहले डाउनलोड करें, फिर देखें।</string>
+    <string name="vod_failure_hardware">इसके लिए “<xliff:g id="setting">%1$s</xliff:g>” चाहिए। इसे सेटिंग में चालू करें।</string>
     <string name="live_pill_guide">टीवी गाइड</string>
     <string name="live_pill_channels">चैनल</string>
     <string name="live_without_guide">बिना गाइड (%1$s)</string>

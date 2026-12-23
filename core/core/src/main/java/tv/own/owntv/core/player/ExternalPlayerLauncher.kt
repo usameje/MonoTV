@@ -4,13 +4,13 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.widget.Toast
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import tv.own.owntv.core.network.StreamHeaders
 import java.io.File
 import tv.own.owntv.core.i18n.AppLocale
 import tv.own.owntv.core.i18n.LocaleStore
+import tv.own.owntv.core.ui.UserNotice
 
 // Hands a stream URL (or a downloaded file path) to an external video player (VLC, MX Player, etc.)
 // via ACTION_VIEW. When it fires, the in-app player is bypassed entirely (the fullscreen player
@@ -162,7 +162,7 @@ class ExternalPlayerLauncher(private val context: Context) {
         AppLocale.wrap(context, LocaleStore.from(context).readBlocking())
 
     private fun toast(message: String) {
-        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        UserNotice.show(context, message)
     }
 
     private companion object {

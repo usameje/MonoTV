@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- Translators: Why the Live page's preview is empty: the user turned Live preview off in Settings. One short line. -->
     <string name="live_preview_off">Live preview is turned off in Settings</string>
     <!-- Translators: Why the Live page's preview is empty: the TV has no internet. One short line. -->
@@ -48,6 +48,26 @@
     <string name="live_failure_failed">It did not start. Try again in a moment.</string>
     <!-- Translators: Hint in the corner, after small pictures of the remote keys that do it. Short, no full stop. -->
     <string name="live_failure_change_channel">Change channel</string>
+    <!-- Translators: Headline when a film or an episode doesn't play in full screen; its name stands above. -->
+    <string name="vod_failure_title">This video is unavailable right now</string>
+    <!-- Translators: Headline when a film or an episode can't play on this TV itself. -->
+    <string name="vod_failure_title_tv">This video can\'t play on this TV</string>
+    <!-- Translators: Under the headline: the provider doesn't have this film or episode. -->
+    <string name="vod_failure_not_found">Your provider doesn\'t have it right now. Try again later.</string>
+    <!-- Translators: Under the headline: the provider didn't allow this film or episode. -->
+    <string name="vod_failure_refused">Your provider refused it. Ask them about this video.</string>
+    <!-- Translators: Under the headline: the TV can't play this kind of video. -->
+    <string name="vod_failure_format">This TV can\'t play this video\'s format. Choose another video.</string>
+    <!-- Translators: Under the headline: copy protection keeps the video from playing. -->
+    <string name="vod_failure_protected">This video is copy-protected. Choose another video.</string>
+    <!-- Translators: Under the headline when no better reason is known: it did not start, or stopped while playing. -->
+    <string name="vod_failure_failed">It did not start or it stopped. Try again in a moment.</string>
+    <!-- Translators: Under the headline: the video file is broken. -->
+    <string name="vod_failure_damaged">The file is damaged or incomplete. Choose another video.</string>
+    <!-- Translators: Under the headline: this file can only be watched after it was downloaded. -->
+    <string name="vod_failure_not_streaming">It can\'t be watched while it loads. Download it first, then watch it.</string>
+    <!-- Translators: Under the headline: a setting is off that this video needs. The name is the setting's own. -->
+    <string name="vod_failure_hardware">It needs “<xliff:g id="setting">%1$s</xliff:g>”. Turn that on in Settings.</string>
     <!-- Translators: Button above the channel cards that opens the TV programme schedule. Keep it to one or two short words. -->
     <string name="live_pill_guide">TV guide</string>
     <!-- Translators: The same button while the TV guide is open: it goes back to the channel cards. One short word. -->

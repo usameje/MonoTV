@@ -44,4 +44,41 @@ class MonoPanelPagesTest {
         assertEquals("a row that is gone", PanelPlace(false, "a"), PanelSteps.open(pages, "x") { it })
         assertTrue(pages.hasMore)
     }
+
+    @Test
+    fun aJoinedRowNeedsTwoParts() {
+        assertNull(joined("move", emptyList<String>()))
+        assertEquals("one is done directly", PanelRow("place"), joined("move", listOf("place")))
+        val move = joined("move", listOf("place", "category"))!!
+        assertEquals(PanelRow("move", listOf("place", "category")), move)
+        assertEquals(listOf("a", "move", "place", "category", "b"), PanelPages(listOf(PanelRow("a"), move), listOf(listOf(PanelRow("b")))).all())
+    }
+
+    @Test
+    fun okOnAJoinedRowOpensItsParts_backReturnsToThatRow_onBothPages() {
+        for (onMore in listOf(false, true)) {
+            val open = PanelSteps.join(PanelPlace(onMore, "move"), "move", listOf("place", "category"))
+            assertEquals(PanelPlace(onMore, "place", joined = "move"), open)
+            assertEquals(PanelPlace(onMore, "move"), PanelSteps.back(open))
+        }
+    }
+
+    @Test
+    fun thePanelAlwaysHasARowToFocus() {
+        val rows = listOf("a", "b")
+        assertEquals("b", PanelSteps.focusOf("b", rows, hasMoreRow = true))
+        assertNull("More options", PanelSteps.focusOf(null, rows, hasMoreRow = true))
+        assertEquals("the wanted row is gone, and there is no More options", "a", PanelSteps.focusOf("x", rows, hasMoreRow = false))
+        assertEquals("a", PanelSteps.focusOf(null, rows, hasMoreRow = false))
+    }
+
+    @Test
+    fun `a stored own order or hidden row is never read on TV`() {
+        val main = java.io.File("src/main/java")
+        assertTrue(main.isDirectory)
+        val readers = main.walkTopDown().filter { it.extension == "kt" }
+            .filter { file -> Regex("""\b(menuLayout|setMenuLayout|ContentMenu)\b""").containsMatchIn(file.readText()) }
+            .map { it.name }.toList()
+        assertEquals(emptyList<String>(), readers)
+    }
 }

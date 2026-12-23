@@ -81,6 +81,7 @@
     <string name="content_play_trailer">Trailer afspelen</string>
     <string name="content_refetch_tmdb">TMDB-details opnieuw ophalen</string>
     <string name="content_set_tmdb_name">TMDB-naam instellen</string>
+    <string name="content_fix_info">Info corrigeren</string>
     <string name="content_close">Sluiten</string>
     <string name="content_rename_hint">Alleen voor dit profiel. Laat dit leeg om de oorspronkelijke naam te herstellen.</string>
     <string name="content_no_movies_here">Hier zijn geen films.</string>
@@ -115,12 +116,15 @@
     <string name="content_rename_channel">Naam van zender wijzigen</string>
     <string name="content_reorder_channel">Zender opnieuw ordenen</string>
     <string name="content_hide_channel">Zender verbergen</string>
+    <string name="content_hidden_note">Verborgen. Weer tonen:</string>
+    <string name="content_shown_again">Weer zichtbaar</string>
     <string name="content_remove_history">Uit kijkgeschiedenis verwijderen</string>
     <string name="content_remove_continue">Verwijderen uit Verder kijken</string>
     <string name="content_title_gone">Deze titel staat niet meer in je afspeellijst</string>
     <string name="content_no_channels_here">Hier zijn geen zenders.</string>
     <string name="content_no_channels_found">Geen zenders gevonden voor “<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_match_epg">EPG koppelen</string>
+    <string name="content_fix_guide">Tv-gids corrigeren</string>
     <string name="content_catchup_title">Terugkijken · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">Terugspoelen · <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_catchup_empty">Nog geen recente gidsgegevens voor deze zender — controleer of de EPG is gekoppeld (houd de zender ingedrukt of gebruik EPG koppelen).</string>

@@ -221,7 +221,10 @@
     <string name="recording_group_missed">Пропущено</string>
     <string name="recording_group_series">Кожен показ</string>
     <string name="recording_record">Записати</string>
+    <string name="recording_record_now">Записати зараз</string>
+    <string name="recording_record_programme">Записати цю передачу</string>
     <string name="recording_stop">Зупинити запис</string>
+    <string name="recording_cancel">Скасувати запис</string>
     <string name="recording_delete_message">Видаляє запис і його файл із цього пристрою. Це не можна скасувати.</string>
     <string name="recording_record_series">Записувати кожен показ</string>
     <string name="recording_stop_series">Припинити запис кожного показу</string>

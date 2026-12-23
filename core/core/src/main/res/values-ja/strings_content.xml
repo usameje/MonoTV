@@ -73,6 +73,7 @@
     <string name="content_play_trailer">予告編を再生</string>
     <string name="content_refetch_tmdb">TMDBの詳細を再取得</string>
     <string name="content_set_tmdb_name">TMDB名を設定</string>
+    <string name="content_fix_info">情報を修正</string>
     <string name="content_close">閉じる</string>
     <string name="content_rename_hint">このプロフィールにのみ適用されます。空欄にすると元の名前に戻ります。</string>
     <string name="content_no_movies_here">ここに映画はありません。</string>
@@ -106,12 +107,15 @@
     <string name="content_rename_channel">チャンネル名を変更</string>
     <string name="content_reorder_channel">チャンネルを並べ替え</string>
     <string name="content_hide_channel">チャンネルを非表示</string>
+    <string name="content_hidden_note">非表示にしました。再表示:</string>
+    <string name="content_shown_again">再表示しました</string>
     <string name="content_remove_history">視聴履歴から削除</string>
     <string name="content_remove_continue">「視聴を続ける」から削除</string>
     <string name="content_title_gone">このタイトルはプレイリストにありません</string>
     <string name="content_no_channels_here">ここにチャンネルはありません。</string>
     <string name="content_no_channels_found">「<xliff:g id="query">%1$s</xliff:g>」に一致するチャンネルは見つかりませんでした</string>
     <string name="content_match_epg">EPGを照合</string>
+    <string name="content_fix_guide">番組表を修正</string>
     <string name="content_catchup_title">見逃し配信 · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">巻き戻し · <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_catchup_empty">このチャンネルには最近の番組表データがまだありません — EPGが照合されていることを確認してください（チャンネルを長押しするか、「EPGを照合」を使用してください）。</string>

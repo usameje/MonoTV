@@ -189,7 +189,6 @@
     <string name="player_subtitles_working">काम जारी है…</string>
     <string name="player_subtitles_edit_search">खोज संपादित करें</string>
     <string name="player_subtitles_title_label">शीर्षक</string>
-    <string name="player_subtitles_delete_title">OpenSub सबटाइटल हटाएँ</string>
     <string name="player_subtitles_sign_in">साइन इन करें</string>
     <string name="player_subtitles_sign_out">साइन आउट करें</string>
     <string name="player_subtitles_account">खाता</string>
@@ -320,8 +319,6 @@
     <string name="multiview_audio_tile">आवाज़ इसी टाइल की है</string>
     <string name="multiview_add_to">मल्टीव्यू में जोड़ें</string>
     <string name="multiview_added">मल्टीव्यू के लिए रखा · <xliff:g id="count">%1$d</xliff:g> / <xliff:g id="total">%2$d</xliff:g>। ग्रिड खोलने के लिए कोई चैनल चलाएँ।</string>
-    <string name="multiview_already_added">यह चैनल मल्टीव्यू के लिए पहले से रखा है</string>
-    <string name="multiview_full">मल्टीव्यू भरा हुआ है · <xliff:g id="count">%1$d</xliff:g> / <xliff:g id="total">%2$d</xliff:g></string>
     <string name="multiview_tile_sound_only">सिर्फ़ आवाज़</string>
     <string name="multiview_tile_show_picture">तस्वीर दिखाएँ</string>
     <string name="multiview_sound_only_note">सिर्फ़ आवाज़ — फिर भी प्रोवाइडर की एक स्ट्रीम लेती है</string>

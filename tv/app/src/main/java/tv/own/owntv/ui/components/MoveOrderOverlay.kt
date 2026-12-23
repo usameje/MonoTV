@@ -38,7 +38,6 @@ import tv.own.owntv.ui.stage.StagePopupIcon
 import tv.own.owntv.ui.stage.StagePopupOption
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.theme.stageAccent
 
 /**
  * The Move window, as Sports and leagues has it: ▲ ▼ choose a row, OK picks it up and puts it down, so
@@ -130,7 +129,6 @@ fun MoveOrderOverlay(
             StageButton(stringResource(R.string.common_save), onClick = onCommit, modifier = Modifier.focusRequester(saveFocus), height = 56.mpx, textSize = 19, tinted = true)
         },
     ) {
-        val accent = stageAccent.accent
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f, fill = false).fillMaxWidth().padding(top = 18.mpx)
@@ -145,7 +143,11 @@ fun MoveOrderOverlay(
                     onClick = { picked = if (carried) null else idx },
                     modifier = (if (idx == focusPos) Modifier.focusRequester(rowFocus) else Modifier)
                         .onFocusChanged { if (it.isFocused && opened) focusPos = idx },
-                    leading = { _ -> StagePopupIcon(OwnTVIcon.MOVE, if (carried) accent else StageColors.Dim) },
+                    leading = { _ -> StagePopupIcon(OwnTVIcon.MOVE, if (carried) StageColors.Text else StageColors.Dim) },
+                    // The carried row shows where it can go.
+                    trailing = if (carried) {
+                        { StagePopupIcon(OwnTVIcon.CHEVRON_UP, StageColors.Text); StagePopupIcon(OwnTVIcon.CHEVRON_DOWN, StageColors.Text) }
+                    } else null,
                 )
             }
         }

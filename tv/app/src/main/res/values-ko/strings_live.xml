@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="live_preview_off">설정에서 라이브 미리보기가 꺼져 있습니다</string>
     <string name="live_preview_offline">인터넷에 연결되어 있지 않습니다</string>
     <string name="live_preview_account_busy">이 계정은 이미 다른 곳에서 재생 중입니다</string>
@@ -24,6 +24,16 @@
     <string name="live_failure_decoder">TV에서 다른 동영상을 재생하고 있습니다. 잠시 후 다시 시도하세요.</string>
     <string name="live_failure_failed">재생이 시작되지 않았습니다. 잠시 후 다시 시도하세요.</string>
     <string name="live_failure_change_channel">채널 변경</string>
+    <string name="vod_failure_title">지금은 이 동영상을 이용할 수 없습니다</string>
+    <string name="vod_failure_title_tv">이 TV에서는 이 동영상을 재생할 수 없습니다</string>
+    <string name="vod_failure_not_found">지금은 제공업체에 이 동영상이 없습니다. 나중에 다시 시도하세요.</string>
+    <string name="vod_failure_refused">제공업체가 이 동영상을 거부했습니다. 제공업체에 문의하세요.</string>
+    <string name="vod_failure_format">이 TV는 이 동영상의 형식을 재생할 수 없습니다. 다른 동영상을 선택하세요.</string>
+    <string name="vod_failure_protected">이 동영상은 복사 방지되어 있습니다. 다른 동영상을 선택하세요.</string>
+    <string name="vod_failure_failed">재생이 시작되지 않았거나 중단되었습니다. 잠시 후 다시 시도하세요.</string>
+    <string name="vod_failure_damaged">파일이 손상되었거나 불완전합니다. 다른 동영상을 선택하세요.</string>
+    <string name="vod_failure_not_streaming">불러오는 동안에는 볼 수 없습니다. 먼저 다운로드한 후 시청하세요.</string>
+    <string name="vod_failure_hardware">‘<xliff:g id="setting">%1$s</xliff:g>’이(가) 필요합니다. 설정에서 켜세요.</string>
     <string name="live_pill_guide">편성표</string>
     <string name="live_pill_channels">채널</string>
     <string name="live_without_guide">편성표 없음 (%1$s)</string>

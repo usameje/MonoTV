@@ -139,6 +139,8 @@
     <string name="content_refetch_tmdb">Update details</string>
     <!-- Translators: Context-menu option to set a custom TMDB search title. -->
     <string name="content_set_tmdb_name">Set TMDB name</string>
+    <!-- Translators: Menu row for a film or series; opens "Update details" and "Set TMDB name". -->
+    <string name="content_fix_info">Fix info</string>
     <!-- Translators: Button to close a dialog or overlay. -->
     <string name="content_close">Close</string>
     <!-- Translators: Hint text in the rename dialog explaining the rename is local to this profile only. -->
@@ -203,6 +205,10 @@
     <string name="content_reorder_channel">Reorder channel</string>
     <!-- Translators: Context-menu option to hide a channel from the list. -->
     <string name="content_hide_channel">Hide channel</string>
+    <!-- Translators: Short message after a channel, film, series or category was hidden. The path to the settings page that brings it back is drawn on the next line. -->
+    <string name="content_hidden_note">Hidden. To show it again:</string>
+    <!-- Translators: Short message after a hidden category, channel or title was set to show again. -->
+    <string name="content_shown_again">Shown again</string>
     <!-- Translators: Context-menu option to remove content from watch history. -->
     <string name="content_remove_history">Remove from History</string>
     <!-- Translators: Long-press action on a "Continue watching" card: takes the title out of that row (its resume position is cleared). -->
@@ -215,6 +221,8 @@
     <string name="content_no_channels_found">No channels found for \u201c<xliff:g id="query">%1$s</xliff:g>\u201d</string>
     <!-- Translators: Opens and labels the channel EPG matching flow. -->
     <string name="content_match_epg">Match EPG</string>
+    <!-- Translators: Menu row for a channel; opens "Match EPG" and "EPG time offset". The guide is the TV programme guide. -->
+    <string name="content_fix_guide">Fix guide</string>
     <!-- Translators: Catch-up playback title showing which channel. "channel" is the channel name. -->
     <string name="content_catchup_title">Catch-up \u00b7 <xliff:g id="channel">%1$s</xliff:g></string>
     <!-- Translators: Localized player metadata subtitle for catch-up playback. "time" is formatted for the active UI locale. Keep this as one complete label. -->

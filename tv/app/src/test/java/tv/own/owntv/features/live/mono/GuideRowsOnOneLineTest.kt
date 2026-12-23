@@ -74,7 +74,7 @@ class GuideRowsOnOneLineTest {
                     Row(Modifier.size(TvPage.width(case.zoom).dp, height.dp).testTag("pane"), horizontalArrangement = Arrangement.spacedBy(LiveGuideMetrics.ListGap)) {
                         val rowHeight = LiveGuideMetrics.rowHeight()
                         GuideCategoryRows(categories, Modifier.width(LiveGuideMetrics.ListWidth).fillMaxHeight()) {
-                            categoryRows(entries, keys[4], { true }, {}, {}, compact = true) { at ->
+                            categoryRows(entries, keys[4], { true }, {}, {}, wrapText = false) { at ->
                                 Modifier.testTag("category").height(rowHeight).guideCategory(categories, keys[at], at)
                             }
                         }

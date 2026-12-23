@@ -189,7 +189,6 @@
     <string name="player_subtitles_working">Feldolgozás…</string>
     <string name="player_subtitles_edit_search">Keresés szerkesztése</string>
     <string name="player_subtitles_title_label">Cím</string>
-    <string name="player_subtitles_delete_title">OpenSub-feliratok törlése</string>
     <string name="player_subtitles_sign_in">Bejelentkezés</string>
     <string name="player_subtitles_sign_out">Kijelentkezés</string>
     <string name="player_subtitles_account">Fiók</string>
@@ -320,8 +319,6 @@
     <string name="multiview_audio_tile">A hang ezen a csempén szól</string>
     <string name="multiview_add_to">Hozzáadás a Többnézethez</string>
     <string name="multiview_added">Eltéve a Többnézethez · <xliff:g id="count">%1$d</xliff:g> / <xliff:g id="total">%2$d</xliff:g>. Indíts el egy csatornát a rács megnyitásához.</string>
-    <string name="multiview_already_added">Ez a csatorna már el van téve a Többnézethez</string>
-    <string name="multiview_full">A Többnézet megtelt · <xliff:g id="count">%1$d</xliff:g> / <xliff:g id="total">%2$d</xliff:g></string>
     <string name="multiview_tile_sound_only">Csak hang</string>
     <string name="multiview_tile_show_picture">Kép megjelenítése</string>
     <string name="multiview_sound_only_note">Csak hang — ettől még egy szolgáltatói adást használ</string>

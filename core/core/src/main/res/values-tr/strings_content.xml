@@ -81,6 +81,7 @@
     <string name="content_play_trailer">Fragmanı oynat</string>
     <string name="content_refetch_tmdb">Ayrıntıları güncelle</string>
     <string name="content_set_tmdb_name">TMDB adını belirle</string>
+    <string name="content_fix_info">Bilgileri düzelt</string>
     <string name="content_close">Kapat</string>
     <string name="content_rename_hint">Yalnızca bu profil için geçerlidir. Özgün adı geri yüklemek için boş bırakın.</string>
     <string name="content_no_movies_here">Burada film yok.</string>
@@ -115,12 +116,15 @@
     <string name="content_rename_channel">Kanalı yeniden adlandır</string>
     <string name="content_reorder_channel">Kanalı yeniden sırala</string>
     <string name="content_hide_channel">Kanalı gizle</string>
+    <string name="content_hidden_note">Gizlendi. Yeniden göstermek için:</string>
+    <string name="content_shown_again">Yeniden gösteriliyor</string>
     <string name="content_remove_history">İzleme geçmişinden kaldır</string>
     <string name="content_remove_continue">İzlemeye devam et listesinden kaldır</string>
     <string name="content_title_gone">Bu yapım artık oynatma listenizde yok</string>
     <string name="content_no_channels_here">Burada kanal yok.</string>
     <string name="content_no_channels_found">“<xliff:g id="query">%1$s</xliff:g>” için kanal bulunamadı</string>
     <string name="content_match_epg">EPG\'yi eşleştir</string>
+    <string name="content_fix_guide">Rehberi düzelt</string>
     <string name="content_catchup_title">Geri izleme · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">Geri sar · <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_catchup_empty">Bu kanal için henüz yakın tarihli rehber verisi yok — EPG\'sinin eşleştirildiğinden emin olun (kanalı basılı tutun veya EPG\'yi Eşleştir\'i kullanın).</string>

@@ -33,6 +33,7 @@ import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.ui.components.ToastKind
 
 /** The host's root key handlers and the action behind a remote shortcut. */
 internal class ShellKeys(
@@ -119,7 +120,7 @@ internal fun ShellRemoteKeys(
         target?.let { (name, wasFavorite, toggle) ->
             toggle()
             val said = if (wasFavorite) R.string.content_favourite_removed_named else R.string.content_favourite_added_named
-            state.showToast(shortcutRes.getString(said, name))
+            state.showToast(shortcutRes.getString(said, name), ToastKind.SUCCESS)
         }
     }
     val recordOrDownloadByShortcut: () -> Unit = {
@@ -130,11 +131,11 @@ internal fun ShellRemoteKeys(
                     val name = liveVm.channelNames.value.of(ch).name
                     when (val r = liveVm.toggleRecordingNow(ch)) {
                         tv.own.owntv.features.live.LiveViewModel.RecordToggle.Started ->
-                            state.showToast(shortcutRes.getString(R.string.recording_pill_line, name))
+                            state.showToast(shortcutRes.getString(R.string.recording_pill_line, name), ToastKind.SUCCESS)
                         tv.own.owntv.features.live.LiveViewModel.RecordToggle.Stopped ->
-                            state.showToast(shortcutRes.getString(R.string.recording_stopped_named, name))
+                            state.showToast(shortcutRes.getString(R.string.recording_stopped_named, name), ToastKind.SUCCESS)
                         is tv.own.owntv.features.live.LiveViewModel.RecordToggle.Refused ->
-                            state.showToast(r.grant.displayText(shortcutRes))
+                            state.showToast(r.grant.displayText(shortcutRes), ToastKind.ERROR)
                         tv.own.owntv.features.live.LiveViewModel.RecordToggle.Failed -> Unit
                     }
                 }

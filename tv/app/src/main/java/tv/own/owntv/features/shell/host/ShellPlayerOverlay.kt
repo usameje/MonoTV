@@ -49,6 +49,8 @@ import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.player.PlayerHud
 import tv.own.owntv.player.alignment
 import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.components.ToastKind
+import tv.own.owntv.ui.components.keepsToastBelow
 
 /**
  * The player surface with everything drawn on it: the HUD and its overlays when full screen, the mini
@@ -464,7 +466,7 @@ internal fun BoxScope.ShellPlayerOverlay(
                     modifier = Modifier.fillMaxSize(),
                 )
                 goalToast?.let { a ->
-                    tv.own.owntv.features.sports.GoalToast(a, Modifier.align(androidx.compose.ui.Alignment.TopEnd).padding(top = 45.mpx, end = 60.mpx))
+                    tv.own.owntv.features.sports.GoalToast(a, Modifier.align(androidx.compose.ui.Alignment.TopEnd).padding(top = 45.mpx, end = 60.mpx).keepsToastBelow())
                 }
                 archiveFor?.let { ch ->
                     tv.own.owntv.features.epg.ProgrammeDayPage(
@@ -509,7 +511,7 @@ internal fun BoxScope.ShellPlayerOverlay(
                             scope.launch {
                                 runCatching { subtitleController.applyLocal(file) }
                                     .onFailure { e ->
-                                        state.showToast(e.message ?: subtitleLoadFailed)
+                                        state.showToast(e.message ?: subtitleLoadFailed, ToastKind.ERROR)
                                     }
                             }
                         },
@@ -519,7 +521,7 @@ internal fun BoxScope.ShellPlayerOverlay(
                 if (showFolderSubs) {
                     tv.own.owntv.features.subtitles.FolderSubtitleScreen(
                         onChangeFolder = { showFolderSubs = false; showSubFolderPicker = true },
-                        onFailed = { state.showToast(subtitleLoadFailed) },
+                        onFailed = { state.showToast(subtitleLoadFailed, ToastKind.ERROR) },
                         onDismiss = { showFolderSubs = false },
                     )
                 }
@@ -554,7 +556,7 @@ internal fun BoxScope.ShellPlayerOverlay(
                     when (reminderMode) {
                         tv.own.owntv.core.settings.SettingsRepository.ReminderMode.SWITCH -> watchReminder(r)
                         tv.own.owntv.core.settings.SettingsRepository.ReminderMode.NOTIFY -> {
-                            reminderText?.let(state::showToast)
+                            reminderText?.let { state.showToast(it) }
                             reminderManager.dismiss(r.id)
                         }
                         tv.own.owntv.core.settings.SettingsRepository.ReminderMode.ASK -> Unit

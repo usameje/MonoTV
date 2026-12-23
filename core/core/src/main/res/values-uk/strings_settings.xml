@@ -29,7 +29,7 @@
     <string name="settings_refresh_now">Оновити зараз</string>
     <string name="settings_refresh_description">Перебудувати картки «Продовжити перегляд» і нещодавні на головному екрані Android TV.</string>
     <string name="settings_rebuilding">Перебудова…</string>
-    <string name="settings_done_check">Готово ✓</string>
+    <string name="settings_done_check">Готово</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Приховано</string>
     <string name="settings_static">Статична</string>
@@ -163,7 +163,6 @@
     <string name="settings_metadata_language_description">Мова сюжетів, жанрів і назв із TMDB. Поля, які TMDB не переклав, залишаються англійською. Подробиці кешуються для кожної мови, тож повернення назад миттєве.</string>
     <string name="settings_metadata_key_from_phone">Отримати ключ з іншого пристрою</string>
     <string name="settings_metadata_key_from_phone_desc">Відкрийте адресу в браузері на будь-якому пристрої — телефоні, комп’ютері чи іншому телевізорі, — увійдіть там у TMDB і надішліть ключ сюди. Нічого вводити пультом не потрібно.</string>
-    <string name="settings_metadata_key_received">Ключ TMDB отримано</string>
     <string name="settings_tmdb_api_key">Ключ API TMDB (v3)</string>
     <string name="settings_metadata_empty_title">Введіть назву для пошуку.</string>
     <string name="settings_metadata_server_unavailable">Не вдалося зв’язатися із сервером метаданих — перевірте мережу, ключ чи URL.</string>
@@ -223,7 +222,6 @@
     <string name="settings_ch_paging_description">Призначайте вільні кнопки пульта, зберігаючи основну навігацію захищеною</string>
     <string name="settings_content_menus_title">Меню довгого натискання</string>
     <string name="settings_content_menus_description">Змінюйте порядок або приховуйте дії в меню каналів, фільмів, серіалів і епізодів</string>
-    <string name="settings_content_menus_hint">Натисніть OK на дії, щоб показати або приховати її. Утримуйте OK, щоб підняти її, потім «Вгору» й «Вниз», щоб перемістити; натисніть OK ще раз, щоб опустити.</string>
     <string name="settings_content_menus_note">Деякі дії з’являються лише там, де вони застосовні.</string>
     <string name="settings_browsing_lists">Перегляд і списки</string>
     <string name="settings_browsing_description">Запам’ятовувати останню категорію й останній елемент у ТБ наживо, фільмах і серіалах</string>
@@ -1061,7 +1059,7 @@
     <string name="settings_dns_test">Перевірити DNS</string>
     <string name="settings_dns_explanation">Власний DNS може допомогти обійти блокування доменів на рівні провайдера інтернету або забезпечити георозблокування через служби SmartDNS. Рекомендується DNS-over-HTTPS (DoH) — він шифрує ваші запити.</string>
     <string name="settings_dns_limitations">Це налаштування впливає лише на трафік на основі OkHttp (синхронізація плейлистів, EPG, виклики API, зображення, потоки ExoPlayer). mpv використовує системний розв’язувач і не зачіпається.</string>
-    <string name="settings_dns_resolved">Перевірка пройдена ✓ (<xliff:g id="millis">%1$d</xliff:g> мс)</string>
+    <string name="settings_dns_resolved">Перевірка пройдена (<xliff:g id="millis">%1$d</xliff:g> мс)</string>
     <string name="settings_dns_enter_server">Введіть хост DNS-сервера або URL DoH.</string>
     <string name="settings_dns_not_reachable">DNS-сервер недоступний.</string>
     <string name="settings_dns_timed_out">Час очікування DNS-запиту минув.</string>
@@ -1737,7 +1735,6 @@
     <string name="settings_theintrodb_no_key">Без ключа · безкоштовний ліміт цієї мережі</string>
     <string name="settings_theintrodb_invalid">Ключ не прийнято</string>
     <string name="settings_theintrodb_unreachable">Не вдалося зв’язатися з TheIntroDB</string>
-    <string name="settings_theintrodb_key_received">Ключ TheIntroDB отримано</string>
     <string name="settings_theintrodb_attribution">Час для пропуску надають TheIntroDB і його спільнота. Цей продукт не схвалено TheIntroDB.</string>
     <string name="settings_heading_metadata">Метадані</string>
     <string name="settings_tmdb">TMDB</string>
@@ -1745,4 +1742,5 @@
     <string name="settings_theintrodb_root_description">Пропуск заставки, переказу й титрів</string>
     <string name="settings_theintrodb_contribute">У TheIntroDB є не всі фільми й серіали: час додають глядачі. Якщо чогось бракує, ви можете додати самі — увійдіть на theintrodb.org і надішліть час, і кнопка пропуску з’явиться в усіх.</string>
     <string name="settings_verify_mpv_certificates">Перевіряти сертифікати в mpv</string>
+    <string name="settings_tier_built_in">Вбудований ключ</string>
 </resources>

@@ -17,12 +17,12 @@ fun ExitDialog(
 ) {
     StageConfirm(
         title = stringResource(R.string.content_exit_owntv),
-        body = stringResource(R.string.content_exit_confirmation),
+        body = null,
         confirm = stringResource(R.string.common_exit),
         onConfirm = onConfirm,
         onCancel = onDismiss,
         focusCancel = true,
         eyebrow = null,
-        width = 560.mpx,
+        width = 640.mpx,
     )
 }

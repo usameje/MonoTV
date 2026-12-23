@@ -26,7 +26,6 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -309,7 +308,8 @@ internal fun SleepTimerDialog(
  */
 @Composable
 private fun ScreenOffRow(screenOff: ScreenOff = koinInject()) {
-    val context = LocalContext.current
+    val toast = tv.own.owntv.ui.components.rememberInAppToast()
+    val unavailable = stringResource(R.string.player_sleep_timer_screen_off_unavailable)
     var allowed by remember { mutableStateOf(screenOff.isAllowed()) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { allowed = screenOff.isAllowed() }
     tv.own.owntv.ui.stage.StagePopupOption(
@@ -321,7 +321,7 @@ private fun ScreenOffRow(screenOff: ScreenOff = koinInject()) {
                 allowed = false
             } else {
                 runCatching { tv.own.owntv.features.pip.startAsHandOff(screenOff.requestIntent()) { ask.launch(it) } }.onFailure {
-                    android.widget.Toast.makeText(context, R.string.player_sleep_timer_screen_off_unavailable, android.widget.Toast.LENGTH_LONG).show()
+                    toast.show(unavailable, kind = tv.own.owntv.ui.components.ToastKind.ERROR)
                 }
             }
         },

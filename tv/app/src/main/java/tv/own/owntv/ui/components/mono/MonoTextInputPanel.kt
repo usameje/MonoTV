@@ -27,13 +27,14 @@ import tv.own.owntv.features.search.SearchKeyboardFocus
 import tv.own.owntv.features.search.SearchOnScreenKeyboard
 import tv.own.owntv.features.search.rememberSearchLayoutChoice
 import tv.own.owntv.ui.shared.components.MonoPanelEdge
+import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.search.SearchKey
 import tv.own.owntv.ui.shared.search.SearchQueryEditor
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** Wide enough for twelve keys in a row; the field, the keyboard and the buttons share it. */
 internal val SearchEntryWidth = 440.dp
-private val PANEL_WIDTH = 464.dp
+private val PANEL_WIDTH = SearchEntryWidth + MonoSidePanelDefaults.EdgePadding * 2
 
 /** The text of an open search window: our keys, the system keyboard and the voice button all write here. */
 @Stable
@@ -153,7 +154,7 @@ private fun SearchEntryButtons(
 ) {
     val spacing = MonoThemeTokens.spacing
     Row(
-        Modifier.fillMaxWidth().padding(top = spacing.lg),
+        Modifier.fillMaxWidth().padding(top = MonoSidePanelDefaults.ButtonsGap),
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
         PillButton(

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -31,10 +30,10 @@ import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.features.details.EPISODE_STILL_LIST_SIZE
 import tv.own.owntv.features.details.cleanEpisodeTitle
 import tv.own.owntv.features.details.rememberEpisodeAirDate
-import tv.own.owntv.features.details.shared.DetailsConfirmPanel
 import tv.own.owntv.features.details.shared.DetailsHeroFacts
 import tv.own.owntv.features.details.shared.DetailsMoreContent
-import tv.own.owntv.features.details.shared.PanelText
+import tv.own.owntv.features.details.shared.EpisodeMenuRow
+import tv.own.owntv.features.details.shared.episodeMenuPages
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.series.episodesUpTo
 import tv.own.owntv.features.shell.bulkDownloadMessage
@@ -42,9 +41,9 @@ import tv.own.owntv.ui.format.vodRuntime
 import tv.own.owntv.features.vod.mono.currentMetadataLanguage
 import tv.own.owntv.features.vod.mono.rememberEpisodeQualityRank
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 import tv.own.owntv.ui.components.mono.MonoOptionsPanel
 import tv.own.owntv.ui.components.mono.PanelAction
-import tv.own.owntv.ui.components.mono.panelPages
 import tv.own.owntv.ui.shared.components.EpisodeTitleLine
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.components.TechBadge
@@ -52,6 +51,7 @@ import tv.own.owntv.ui.shared.details.DetailsFactsResolver
 import tv.own.owntv.ui.shared.details.DetailsSection
 import tv.own.owntv.ui.shared.details.formatSeasonEpisodeBadge
 import tv.own.owntv.ui.shared.details.pickOverview
+import tv.own.owntv.ui.shared.components.monoPanelTitle
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import java.time.Instant
@@ -71,65 +71,40 @@ internal fun episodeOverview(ui: SeriesDetailsUi, episodes: SeriesEpisodesUi, ep
 
 internal val EpisodeEntity.code: String get() = formatSeasonEpisodeBadge(seasonNumber, episodeNumber)
 
-/** The panel's rows that open a panel of their own; Back from there returns to the row. */
-internal enum class EpisodePanelRow { FIRST, WATCHED_UP_TO, DELETE_SUBTITLES }
-
-/** What the panel asks the page to do; each one closes the panel or opens another over it. */
-internal class EpisodePanelActions(
-    val onPlayFromStart: () -> Unit,
-    val onToggleWatched: () -> Unit,
-    val onWatchedUpTo: () -> Unit,
-    val onDownload: () -> Unit,
-    val onDetails: () -> Unit,
-    val onExternal: () -> Unit,
-    val onRefetch: () -> Unit,
-    val onCheckIntros: () -> Unit,
-    val onDeleteSubtitles: () -> Unit,
-    val onDismiss: () -> Unit,
-)
-
-/** Hold OK on an episode: the few everyday actions first, the rest behind "More options", as on the hub's panel. */
+/** Hold OK on an episode: one page. [focusOn] is the row Back from its own panel returns to. */
 @Composable
 internal fun EpisodePanel(
     series: SeriesEntity,
     ui: SeriesDetailsUi,
     episodes: SeriesEpisodesUi,
     episode: EpisodeEntity,
-    hasSubtitles: Boolean,
-    focusOn: EpisodePanelRow,
-    actions: EpisodePanelActions,
+    focusOn: EpisodeMenuRow?,
+    onRow: (EpisodeMenuRow) -> Unit,
+    onDismiss: () -> Unit,
 ) {
     val watched = episode.id in episodes.completed
     val title = episodeTitle(series, ui, episodes, episode)
-    val first = listOfNotNull(
-        row(EpisodePanelRow.FIRST.name, R.string.content_play_from_start, OwnTVIcon.PLAY, actions.onPlayFromStart),
-        row("watched", if (watched) R.string.content_mark_unwatched else R.string.content_mark_watched, OwnTVIcon.CHECK, actions.onToggleWatched),
-        if (episodes.unwatchedUpTo(episode) > 0) {
-            row(EpisodePanelRow.WATCHED_UP_TO.name, R.string.content_mark_watched_up_to, OwnTVIcon.CHECK, actions.onWatchedUpTo)
-        } else null,
-        row("details", R.string.content_episode_details, OwnTVIcon.INFO, actions.onDetails),
-    )
-    val more = listOfNotNull(
-        if (ui.downloadsAllowed) row("download", R.string.content_download, OwnTVIcon.DOWNLOADS, actions.onDownload) else null,
-        row("external", R.string.content_play_external_short, OwnTVIcon.EXTERNAL, actions.onExternal),
-        if (ui.metadataMode.enrich) row("refetch", R.string.content_refetch_tmdb, OwnTVIcon.REFRESH, actions.onRefetch) else null,
-        row("intros", R.string.content_check_theintrodb, OwnTVIcon.SKIP_NEXT, actions.onCheckIntros),
-        if (hasSubtitles) {
-            row(EpisodePanelRow.DELETE_SUBTITLES.name, R.string.content_delete_subtitles, OwnTVIcon.SUBTITLE, actions.onDeleteSubtitles)
-        } else null,
-    )
+    val pages = episodeMenuPages(episodes.unwatchedUpTo(episode), ui.downloadsAllowed)
+    val actions = pages.first.associateWith { row ->
+        val (label, icon) = row.look(watched)
+        PanelAction(row.name, stringResource(label), icon, onClick = { onRow(row) })
+    }
     MonoOptionsPanel(
         title = title,
-        pages = panelPages(first, listOf(more)),
-        onDismiss = actions.onDismiss,
-        startKey = focusOn.name,
+        pages = pages.map(actions::getValue),
+        onDismiss = onDismiss,
+        startKey = focusOn?.name,
         header = { EpisodePanelHeader(series, ui, episodes, episode, title) },
     )
 }
 
-@Composable
-private fun row(key: String, label: Int, icon: OwnTVIcon, onClick: () -> Unit) =
-    PanelAction(key, stringResource(label), icon, onClick = onClick)
+private fun EpisodeMenuRow.look(watched: Boolean): Pair<Int, OwnTVIcon> = when (this) {
+    EpisodeMenuRow.FROM_START -> R.string.content_play_from_start to OwnTVIcon.PLAY
+    EpisodeMenuRow.WATCHED -> (if (watched) R.string.content_mark_unwatched else R.string.content_mark_watched) to OwnTVIcon.CHECK
+    EpisodeMenuRow.WATCHED_UP_TO -> R.string.content_mark_watched_up_to to OwnTVIcon.CHECK
+    EpisodeMenuRow.DETAILS -> R.string.content_episode_details to OwnTVIcon.INFO
+    EpisodeMenuRow.DOWNLOAD -> R.string.content_download to OwnTVIcon.DOWNLOADS
+}
 
 /** How many episodes "Mark watched up to here" would change. */
 internal fun SeriesEpisodesUi.unwatchedUpTo(episode: EpisodeEntity): Int =
@@ -147,7 +122,7 @@ private fun EpisodePanelHeader(series: SeriesEntity, ui: SeriesDetailsUi, episod
     ).filter { it.isNotBlank() }
     var failed by remember(pictures) { mutableIntStateOf(0) }
     Column(
-        Modifier.fillMaxWidth().padding(start = spacing.sm, end = spacing.sm, top = spacing.xs, bottom = spacing.md),
+        Modifier.monoPanelTitle(),
         verticalArrangement = Arrangement.spacedBy(spacing.xs),
     ) {
         Box(
@@ -171,32 +146,32 @@ private val STILL_HEIGHT = 81.dp
 
 /** Asks before "Mark watched up to here", with how many episodes it changes and up to which one. */
 @Composable
-internal fun WatchedUpToPanel(count: Int, episode: EpisodeEntity, title: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    val spacing = MonoThemeTokens.spacing
-    DetailsConfirmPanel(
+internal fun WatchedUpToQuestion(count: Int, episode: EpisodeEntity, title: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    MonoConfirmDialog(
         title = pluralStringResource(R.plurals.content_mark_watched_confirm, count, count),
+        body = null,
         confirmLabel = stringResource(R.string.content_mark_watched),
         onConfirm = onConfirm,
-        onDismiss = onDismiss,
-    ) {
-        EpisodeTitleLine(
-            episode.code, title, MonoThemeTokens.typography.meta, MonoThemeTokens.colors.onSurfaceMuted,
-            Modifier.padding(horizontal = spacing.sm),
-        )
-    }
+        cancelLabel = stringResource(R.string.common_cancel),
+        onCancel = onDismiss,
+        focusCancel = true,
+    ) { EpisodeTitleLine(episode.code, title, MonoThemeTokens.typography.body, MonoThemeTokens.colors.onSurfaceMuted) }
 }
 
 /** Asks before a season or the whole show is queued for download. */
 @Composable
-internal fun SeriesDownloadPanel(vm: SeriesViewModel) {
+internal fun SeriesDownloadQuestion(vm: SeriesViewModel) {
     val pending by vm.bulkDownloadAsk.collectAsStateWithLifecycle()
     val ask = pending ?: return
-    DetailsConfirmPanel(
+    MonoConfirmDialog(
         title = pluralStringResource(R.plurals.content_download_episodes_confirm, ask.episodes, ask.episodes),
+        body = bulkDownloadMessage(ask),
         confirmLabel = stringResource(R.string.content_download),
         onConfirm = { vm.answerBulkDownload(true) },
-        onDismiss = { vm.answerBulkDownload(false) },
-    ) { PanelText(bulkDownloadMessage(ask)) }
+        cancelLabel = stringResource(R.string.common_cancel),
+        onCancel = { vm.answerBulkDownload(false) },
+        focusCancel = true,
+    )
 }
 
 /** "Episode details": the shared "More" page with the episode's own data. */

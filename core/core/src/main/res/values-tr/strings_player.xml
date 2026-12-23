@@ -189,7 +189,6 @@
     <string name="player_subtitles_working">İşleniyor…</string>
     <string name="player_subtitles_edit_search">Aramayı düzenle</string>
     <string name="player_subtitles_title_label">Başlık</string>
-    <string name="player_subtitles_delete_title">OpenSub altyazılarını sil</string>
     <string name="player_subtitles_sign_in">Oturum aç</string>
     <string name="player_subtitles_sign_out">Oturumu kapat</string>
     <string name="player_subtitles_account">Hesap</string>
@@ -320,8 +319,6 @@
     <string name="multiview_audio_tile">Ses bu karoda</string>
     <string name="multiview_add_to">Çoklu görünüme ekle</string>
     <string name="multiview_added">Çoklu görünüm için tutuldu · <xliff:g id="count">%1$d</xliff:g> / <xliff:g id="total">%2$d</xliff:g>. Izgarayı açmak için bir kanal başlatın.</string>
-    <string name="multiview_already_added">Bu kanal zaten çoklu görünüm için tutuluyor</string>
-    <string name="multiview_full">Çoklu görünüm dolu · <xliff:g id="count">%1$d</xliff:g> / <xliff:g id="total">%2$d</xliff:g></string>
     <string name="multiview_tile_sound_only">Yalnızca ses</string>
     <string name="multiview_tile_show_picture">Görüntüyü göster</string>
     <string name="multiview_sound_only_note">Yalnızca ses — yine de sağlayıcınızın bir yayınını kullanır</string>

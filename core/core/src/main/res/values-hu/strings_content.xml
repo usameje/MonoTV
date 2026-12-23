@@ -81,6 +81,7 @@
     <string name="content_play_trailer">Előzetes lejátszása</string>
     <string name="content_refetch_tmdb">TMDB-adatok újbóli lekérése</string>
     <string name="content_set_tmdb_name">TMDB-név megadása</string>
+    <string name="content_fix_info">Adatok javítása</string>
     <string name="content_close">Bezárás</string>
     <string name="content_rename_hint">Csak ehhez a profilhoz. Hagyd üresen az eredeti név visszaállításához.</string>
     <string name="content_no_movies_here">Itt nincsenek filmek.</string>
@@ -115,12 +116,15 @@
     <string name="content_rename_channel">Csatorna átnevezése</string>
     <string name="content_reorder_channel">Csatorna átrendezése</string>
     <string name="content_hide_channel">Csatorna elrejtése</string>
+    <string name="content_hidden_note">Elrejtve. Újbóli megjelenítés:</string>
+    <string name="content_shown_again">Újra látható</string>
     <string name="content_remove_history">Eltávolítás az előzményekből</string>
     <string name="content_remove_continue">Eltávolítás innen: Folytatás</string>
     <string name="content_title_gone">Ez a cím már nincs a lejátszási listádon</string>
     <string name="content_no_channels_here">Itt nincsenek csatornák.</string>
     <string name="content_no_channels_found">Nincs csatorna erre: „<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_match_epg">EPG párosítása</string>
+    <string name="content_fix_guide">Műsorújság javítása</string>
     <string name="content_catchup_title">visszanézés · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">Visszatekerés · <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_catchup_empty">Ehhez a csatornához még nincsenek friss EPG-adatok — győződj meg róla, hogy az EPG-je párosítva van (tartsd nyomva, vagy használd az EPG párosítása lehetőséget).</string>

@@ -14,7 +14,6 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import tv.own.owntv.core.database.entity.ChannelEntity
-import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.features.live.LiveViewModel
@@ -22,8 +21,8 @@ import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.player.OwnTVPlayer
 
 /**
- * The Multiview grid, its tile pickers, and the two ways it opens: from the player HUD
- * ([ShellOverlayState.openMultiview]) and from channels kept in the Live list. Always composed, so its
+ * The Multiview grid, its tile pickers, and the way it opens: from the player HUD
+ * ([ShellOverlayState.openMultiview]). Always composed, so its
  * flows and effects live as long as the shell does.
  */
 @Composable
@@ -32,11 +31,9 @@ internal fun ShellMultiview(state: ShellOverlayState, directTuneEnabled: Boolean
     var multiviewPickFor by state::multiviewPickFor
     val shellVm = koinViewModel<ShellViewModel>()
     var playerMode by shellVm.playerMode
-    val zapSource by shellVm.zapSource
     val liveVm = koinViewModel<LiveViewModel>()
     val player = koinInject<OwnTVPlayer>()
     val settingsRepo = koinInject<SettingsRepository>()
-    val multiviewEnabled by settingsRepo.multiviewEnabled.collectAsStateWithLifecycle(false)
     val multiviewTileCount by settingsRepo.multiviewTiles.collectAsStateWithLifecycle(
         tv.own.owntv.core.live.DEFAULT_MULTIVIEW_TILES,
     )
@@ -51,10 +48,6 @@ internal fun ShellMultiview(state: ShellOverlayState, directTuneEnabled: Boolean
     DisposableEffect(Unit) {
         onDispose { currentMultiview?.releaseAll() }
     }
-    // Channels kept from the Live list (the second way into the grid). Pressing play on any channel is
-    // what says "now": the grid opens with them already in it, and the selection is spent.
-    val multiviewSelection by liveVm.multiviewSelection.collectAsStateWithLifecycle()
-    val previewChannel by liveVm.previewChannel.collectAsStateWithLifecycle()
     val zapChannels by liveVm.zapChannels.collectAsStateWithLifecycle()
     val zapListTitle by liveVm.zapListTitle.collectAsStateWithLifecycle()
     val zapListKey by liveVm.zapListKey.collectAsStateWithLifecycle()
@@ -68,16 +61,15 @@ internal fun ShellMultiview(state: ShellOverlayState, directTuneEnabled: Boolean
     val overlayPlaylistMarks by liveVm.playlistMarks.collectAsStateWithLifecycle()
 
     /**
-     * Turn the channel on screen into tile 1 of the grid, with [extra] filling the tiles after it.
+     * Turn the channel on screen into tile 1 of the grid.
      *
      * The fullscreen stream is stopped first, always: tile 1 opens an engine of its own, and a
      * playlist that allows two streams would otherwise be asked for three. The live tune goes with
      * it — a tune still opening, or a ladder that sees its engine stop, would start one behind the grid.
-     * Channels the gate does not allow (kept before their category was locked, say) get no tile.
+     * A channel the gate does not allow gets no tile.
      */
-    val openMultiview: suspend (ChannelEntity?, List<ChannelEntity>) -> Unit = open@{ screen, kept ->
+    val openMultiview: suspend (ChannelEntity?) -> Unit = open@{ screen ->
         val first = screen?.takeIf { gate.allows(it.categoryId) }
-        val extra = kept.filter { gate.allows(it.categoryId) }
         if (multiview != null) return@open
         liveVm.clearLiveOnExo()
         liveVm.previewEngine.stop()
@@ -88,31 +80,10 @@ internal fun ShellMultiview(state: ShellOverlayState, directTuneEnabled: Boolean
             live = liveVm,
             maxTiles = multiviewTileCount,
         )
-        var tile = 0
-        first?.let { grid.fill(tile++, it) }
-        // Channels kept with "Add to Multiview" grow the grid as they are placed, up to the ceiling —
-        // the user asked for these by name, so they are the one case that sizes the grid itself.
-        extra.filter { it.id != first?.id }.forEach { channel ->
-            if (tile >= grid.tiles.size) grid.addTile()
-            if (tile < grid.tiles.size) grid.fill(tile++, channel)
-        }
-        liveVm.clearMultiviewSelection()
+        first?.let { grid.fill(0, it) }
         multiview = grid
     }
-    state.newGrid = { first -> scope.launch { openMultiview(first, emptyList()) } }
-    // The kept selection is spent the moment a channel actually starts playing full screen: that
-    // press is the "and now open it" the plan describes, and nothing else in the app claims it.
-    LaunchedEffect(playerMode, previewChannel?.id, multiviewSelection.size) {
-        if (multiviewEnabled &&
-            multiview == null &&
-            multiviewSelection.isNotEmpty() &&
-            playerMode == PlayerMode.FULLSCREEN &&
-            zapSource == MainSection.LIVE_TV &&
-            previewChannel != null
-        ) {
-            openMultiview(previewChannel, multiviewSelection)
-        }
-    }
+    state.newGrid = { first -> scope.launch { openMultiview(first) } }
 
     multiview?.let { grid ->
         val zapOverlayTitle = browserRailItems.titleOf(zapListKey) ?: CategoryLabel(zapListTitle ?: builtInListTitle(zapListKey))

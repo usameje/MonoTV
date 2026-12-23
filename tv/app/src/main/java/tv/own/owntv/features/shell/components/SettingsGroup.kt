@@ -58,7 +58,7 @@ internal data class SettingsGroupCountInputs(
 internal object SettingsRootRowCounts {
     const val SOURCES_BASE = 7
     const val APPEARANCE_BASE = 9
-    const val LAYOUT = 5
+    const val LAYOUT = 4
     const val CONTENT = 8
     const val APP_BASE = 11
 }

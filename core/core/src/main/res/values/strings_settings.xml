@@ -52,7 +52,7 @@
     <!-- Translators: Loading status shown while rebuilding Android TV home cards. -->
     <string name="settings_rebuilding">Rebuilding…</string>
     <!-- Translators: Completion indicator after a successful action. -->
-    <string name="settings_done_check">Done ✓</string>
+    <string name="settings_done_check">Done</string>
     <!-- Translators: Wrapper that passes a mode value through unchanged. -->
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <!-- Translators: Status label for a hidden item. This is a state, not a command. -->
@@ -324,7 +324,6 @@
     <!-- Translators: Description of that row. -->
     <string name="settings_metadata_key_from_phone_desc">Open the address in a browser on any device — a phone, a computer or another TV — sign in to TMDB there, and send the key across. Nothing to type with the remote.</string>
     <!-- Translators: Toast shown on the TV when a key arrives from the remote device. -->
-    <string name="settings_metadata_key_received">TMDB key received</string>
     <string name="settings_tmdb_api_key">TMDB API key (v3)</string>
     <!-- Translators: Error when no title is entered for TMDB lookup. -->
     <string name="settings_metadata_empty_title">Enter a title to look up.</string>
@@ -440,8 +439,6 @@
     <string name="settings_content_menus_title">Long-press menus</string>
     <!-- Translators: Description of the long-press content menus settings. -->
     <string name="settings_content_menus_description">Rearrange or hide the actions in the channel, movie, series &amp; episode menus</string>
-    <!-- Translators: Hint shown above the list when arranging a long-press menu with the remote: OK shows or hides an action, a held OK picks it up to move it. -->
-    <string name="settings_content_menus_hint">Press OK on an action to show or hide it. Hold OK to pick it up, then Up and Down to move it; press OK again to drop it.</string>
     <!-- Translators: Note on the long-press menus settings: some actions in the list are only offered in some places (Catch-up only on catch-up channels, Remove from history only in History). -->
     <string name="settings_content_menus_note">Some actions appear only where they apply.</string>
     <!-- Translators: Settings navigation label for Browsing & lists. -->
@@ -2015,7 +2012,7 @@
     <!-- Translators: Technical limitation of custom DNS. Keep OkHttp, EPG, API, ExoPlayer and mpv unchanged. -->
     <string name="settings_dns_limitations">This setting only affects OkHttp-based traffic (playlist sync, EPG, API calls, images, ExoPlayer streams). mpv uses the system resolver and is not affected.</string>
     <!-- Translators: DNS test success result. 'millis' is latency in milliseconds. -->
-    <string name="settings_dns_resolved">Test passed ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">Test passed (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <!-- Translators: Validation error when custom DNS has no server host or DoH URL. DoH stays unchanged. -->
     <string name="settings_dns_enter_server">Enter a DNS server host or a DoH URL.</string>
     <!-- Translators: Friendly DNS-test failure when the server cannot be reached. -->
@@ -3205,7 +3202,6 @@
     <!-- Translators: Status when the key check could not reach TheIntroDB. -->
     <string name="settings_theintrodb_unreachable">TheIntroDB could not be reached</string>
     <!-- Translators: Toast on the TV when a TheIntroDB key arrives from another device. -->
-    <string name="settings_theintrodb_key_received">TheIntroDB key received</string>
     <!-- Translators: Credit line under the TheIntroDB logo on the Metadata screen. TheIntroDB is a service name. -->
     <string name="settings_theintrodb_attribution">Skip times are provided by TheIntroDB and its community. This product is not endorsed by TheIntroDB.</string>
     <!-- Translators: Heading in Settings > Content & metadata above the TMDB and TheIntroDB rows. -->

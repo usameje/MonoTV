@@ -622,12 +622,6 @@ class SettingsViewModel(
         settings.quickPinnedKeys.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     fun setQuickPinnedKeys(keys: List<String>) { viewModelScope.launch { settings.setQuickPinnedKeys(keys) } }
 
-    /** How one long-press content menu is arranged: its order and the actions hidden from it. */
-    fun menuLayout(menu: tv.own.owntv.core.model.ContentMenu) = settings.menuLayout(menu)
-    fun setMenuLayout(menu: tv.own.owntv.core.model.ContentMenu, layout: tv.own.owntv.core.menu.MenuLayout) {
-        viewModelScope.launch { settings.setMenuLayout(menu, layout) }
-    }
-
     // Per-profile startup landing (v4.0.0): Home / Last channel / Live·Favorites.
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val startupMode: StateFlow<tv.own.owntv.core.settings.StartupMode> =

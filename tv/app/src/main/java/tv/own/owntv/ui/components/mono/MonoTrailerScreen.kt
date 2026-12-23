@@ -299,7 +299,7 @@ fun MonoTrailerScreen(videoKey: String, title: String?, onFailed: () -> Unit, on
             tracks = tracks,
             callbacks = trailerCallbacks(session, player),
             hud = hud,
-        ) { clearance -> MonoToast(toast, bottomClearance = clearance) }
+        )
     }
 }
 

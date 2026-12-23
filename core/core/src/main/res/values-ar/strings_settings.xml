@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">التحديث الآن</string>
     <string name="settings_refresh_description">إعادة إنشاء بطاقات متابعة المشاهدة / البطاقات الحديثة على الشاشة الرئيسية لـ Android TV.</string>
     <string name="settings_rebuilding">جارٍ إعادة الإنشاء…</string>
-    <string name="settings_done_check">تم ✓</string>
+    <string name="settings_done_check">تم</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">مخفي</string>
     <string name="settings_static">ثابت</string>
@@ -158,7 +158,6 @@
     <string name="settings_metadata_key_hint">أضف مفتاح TMDB API المجاني للحصول على الملصقات والخلفيات وطاقم التمثيل والتقييمات</string>
     <string name="settings_metadata_key_from_phone">احصل على المفتاح من جهاز آخر</string>
     <string name="settings_metadata_key_from_phone_desc">افتح العنوان في متصفح أي جهاز — هاتف أو حاسوب أو تلفاز آخر — وسجّل الدخول إلى TMDB هناك ثم أرسل المفتاح. لا شيء لتكتبه بجهاز التحكم.</string>
-    <string name="settings_metadata_key_received">تم استلام مفتاح TMDB</string>
     <string name="settings_tmdb_api_key">مفتاح TMDB API ‏(v3)</string>
     <string name="settings_metadata_empty_title">أدخل عنوانًا للبحث عنه.</string>
     <string name="settings_metadata_server_unavailable">تعذر الوصول إلى خادم البيانات الوصفية — تحقق من الشبكة / المفتاح / عنوان URL.</string>
@@ -199,7 +198,6 @@
     <string name="settings_ch_paging_description">عيّن أزرار جهاز التحكم الإضافية لإجراءات التنقل والتشغيل والتصفح. تظل أزرار التنقل الأساسية محمية.</string>
     <string name="settings_content_menus_title">قوائم الضغط المطوّل</string>
     <string name="settings_content_menus_description">أعد ترتيب الإجراءات أو أخفها في قوائم القنوات والأفلام والمسلسلات والحلقات</string>
-    <string name="settings_content_menus_hint">اضغط «موافق» على إجراء لإظهاره أو إخفائه. اضغط مطوّلًا على «موافق» لالتقاطه، ثم استخدم الأعلى والأسفل لتحريكه، واضغط «موافق» مرة أخرى لإفلاته.</string>
     <string name="settings_content_menus_note">تظهر بعض الإجراءات فقط حيث تنطبق.</string>
     <string name="settings_browsing_lists">التصفح والقوائم</string>
     <string name="settings_browsing_description">تذكّر آخر فئة وآخر عنصر في البث التلفزيوني المباشر والأفلام والمسلسلات</string>
@@ -1072,7 +1070,7 @@
     <string name="settings_dns_test">اختبار DNS</string>
     <string name="settings_dns_explanation">يمكن أن يساعد DNS المخصص في تجاوز حظر النطاقات على مستوى مزوّد خدمة الإنترنت أو تمكين إلغاء الحظر الجغرافي عبر خدمات SmartDNS. يوصى باستخدام DNS-over-HTTPS (DoH) — فهو يشفّر استعلاماتك.</string>
     <string name="settings_dns_limitations">لا يؤثر هذا الإعداد إلا في حركة البيانات المستندة إلى OkHttp (مزامنة قائمة التشغيل، ودليل البرامج الإلكتروني، واستدعاءات API، والصور، وعمليات بث ExoPlayer). يستخدم mpv محلل النظام ولا يتأثر بهذا الإعداد.</string>
-    <string name="settings_dns_resolved">تم الحلّ ✓ (<xliff:g id="millis">%1$d</xliff:g> مللي ثانية)</string>
+    <string name="settings_dns_resolved">تم الحلّ (<xliff:g id="millis">%1$d</xliff:g> مللي ثانية)</string>
     <string name="settings_dns_enter_server">أدخل مضيف خادم DNS أو عنوان URL لـ DoH.</string>
     <string name="settings_dns_not_reachable">يتعذّر الوصول إلى خادم DNS.</string>
     <string name="settings_dns_timed_out">انتهت مهلة طلب DNS.</string>
@@ -1839,7 +1837,6 @@
     <string name="settings_theintrodb_no_key">بدون مفتاح · الحصة المجانية لهذه الشبكة</string>
     <string name="settings_theintrodb_invalid">لم يُقبل المفتاح</string>
     <string name="settings_theintrodb_unreachable">تعذّر الوصول إلى TheIntroDB</string>
-    <string name="settings_theintrodb_key_received">تم استلام مفتاح TheIntroDB</string>
     <string name="settings_theintrodb_attribution">توفّر TheIntroDB ومجتمعها أوقات التخطي. هذا المنتج غير معتمد من TheIntroDB.</string>
     <string name="settings_heading_metadata">البيانات الوصفية</string>
     <string name="settings_tmdb">TMDB</string>
@@ -1847,4 +1844,5 @@
     <string name="settings_theintrodb_root_description">تخطي المقدمة والملخص والشارة</string>
     <string name="settings_theintrodb_contribute">لا يضم TheIntroDB كل الأفلام والمسلسلات: يضيف المشاهدون الأوقات. إن كان أحدها ناقصًا فيمكنك إضافته بنفسك — سجّل الدخول إلى theintrodb.org وأرسل الأوقات، ليحصل الجميع على زر التخطي.</string>
     <string name="settings_verify_mpv_certificates">التحقق من الشهادات في mpv</string>
+    <string name="settings_tier_built_in">مفتاح مدمج</string>
 </resources>

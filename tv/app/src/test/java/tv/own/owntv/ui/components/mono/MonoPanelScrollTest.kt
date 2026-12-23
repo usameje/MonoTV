@@ -69,4 +69,13 @@ class MonoPanelScrollTest {
         val drawn = (47..53).map { val top = it * 52 - centred; top..top + 48 }
         assertEquals(5 * 48 + 4 * 4, wholeRows(drawn, room, edge = 4).run { last - first })
     }
+
+    @Test
+    fun `the arrows have room only while the list scrolls`() {
+        assertEquals("all in view and fitting", false, listScrolls(shown = 5, count = 5, tall = 220, room = 220))
+        assertEquals("names that wrap make it too tall", true, listScrolls(shown = 5, count = 5, tall = 221, room = 220))
+        assertEquals("rows out of view", true, listScrolls(shown = 4, count = 5, tall = 180, room = 220))
+        assertEquals("nothing found", false, listScrolls(shown = 0, count = 0, tall = 0, room = 220))
+        assertEquals(3 * 42 + 2 * 2 + 2 * 2, rowsTall(rows = 3, row = 42, gap = 2, edge = 2))
+    }
 }

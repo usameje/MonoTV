@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">Frissítés most</string>
     <string name="settings_refresh_description">A Folytatás / nemrég nézett kártyák újraépítése az Android TV kezdőképernyőjén.</string>
     <string name="settings_rebuilding">Újraépítés…</string>
-    <string name="settings_done_check">Kész ✓</string>
+    <string name="settings_done_check">Kész</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Rejtett</string>
     <string name="settings_static">Rögzített</string>
@@ -157,7 +157,6 @@
     <string name="settings_metadata_language_description">A TMDB-ből érkező tartalomleírások, műfajok és címek nyelve. Amit a TMDB nem fordított le, angolul marad. A részletek nyelvenként gyorsítótárazódnak, így a visszaváltás azonnali.</string>
     <string name="settings_metadata_key_from_phone">Kulcs lekérése másik eszközről</string>
     <string name="settings_metadata_key_from_phone_desc">Nyisd meg a címet bármelyik eszköz böngészőjében – telefonon, számítógépen vagy egy másik tévén –, jelentkezz be ott a TMDB-be, és küldd át a kulcsot. Semmit sem kell a távirányítóval begépelni.</string>
-    <string name="settings_metadata_key_received">TMDB-kulcs megérkezett</string>
     <string name="settings_tmdb_api_key">TMDB API-kulcs (v3)</string>
     <string name="settings_metadata_empty_title">Adj meg egy címet a kereséshez.</string>
     <string name="settings_metadata_server_unavailable">A metaadat-kiszolgáló nem érhető el — ellenőrizd a hálózatot / kulcsot / URL-t.</string>
@@ -213,7 +212,6 @@
     <string name="settings_ch_paging_description">Rendelj műveleteket a szabad távirányítógombokhoz, miközben a fontos navigáció védett marad</string>
     <string name="settings_content_menus_title">Hosszú nyomásos menük</string>
     <string name="settings_content_menus_description">Rendezd át vagy rejtsd el a műveleteket a csatorna-, film-, sorozat- és epizódmenükben</string>
-    <string name="settings_content_menus_hint">Egy műveleten az OK megnyomásával megjelenítheted vagy elrejtheted. Az OK lenyomva tartásával felveszed, a Fel és Le gombokkal mozgatod, az OK ismételt megnyomásával leteszed.</string>
     <string name="settings_content_menus_note">Egyes műveletek csak ott jelennek meg, ahol értelmük van.</string>
     <string name="settings_browsing_lists">Böngészés és listák</string>
     <string name="settings_browsing_description">Az utolsó kategória és az utolsó elem megjegyzése az Élő TV-ben, a Filmekben és a Sorozatokban</string>
@@ -1020,7 +1018,7 @@
     <string name="settings_dns_test">DNS tesztelése</string>
     <string name="settings_dns_explanation">Az egyéni DNS segíthet megkerülni a szolgáltatói domaintiltást, vagy SmartDNS-szolgáltatásokkal földrajzi feloldást tenni lehetővé. A DNS-over-HTTPS (DoH) ajánlott — titkosítja a lekérdezéseidet.</string>
     <string name="settings_dns_limitations">Ez a beállítás csak az OkHttp-alapú forgalmat érinti (lejátszásilista-szinkron, EPG, API-hívások, képek, ExoPlayer-adatfolyamok). Az mpv a rendszer feloldóját használja, és nem érintett.</string>
-    <string name="settings_dns_resolved">A teszt sikerült ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">A teszt sikerült (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Adj meg egy DNS-kiszolgálót vagy egy DoH URL-t.</string>
     <string name="settings_dns_not_reachable">A DNS-kiszolgáló nem érhető el.</string>
     <string name="settings_dns_timed_out">A DNS-kérés időtúllépéssel leállt.</string>
@@ -1657,7 +1655,6 @@
     <string name="settings_theintrodb_no_key">Nincs kulcs · a hálózat ingyenes kerete</string>
     <string name="settings_theintrodb_invalid">A kulcsot nem fogadta el</string>
     <string name="settings_theintrodb_unreachable">A TheIntroDB nem érhető el</string>
-    <string name="settings_theintrodb_key_received">TheIntroDB-kulcs megérkezett</string>
     <string name="settings_theintrodb_attribution">A kihagyási időpontokat a TheIntroDB és közössége biztosítja. Ezt a terméket a TheIntroDB nem támogatja.</string>
     <string name="settings_heading_metadata">Metaadatok</string>
     <string name="settings_tmdb">TMDB</string>
@@ -1665,4 +1662,5 @@
     <string name="settings_theintrodb_root_description">Intró, összefoglaló és stáblista kihagyása</string>
     <string name="settings_theintrodb_contribute">A TheIntroDB nem tartalmaz minden filmet és sorozatot: az időpontokat nézők adják hozzá. Ha valami hiányzik, te is hozzáadhatod – jelentkezz be a theintrodb.org oldalon és küldd be az időpontokat, így mindenki megkapja a kihagyás gombot.</string>
     <string name="settings_verify_mpv_certificates">Tanúsítványok ellenőrzése az mpv-ben</string>
+    <string name="settings_tier_built_in">Beépített kulcs</string>
 </resources>

@@ -641,7 +641,7 @@ internal fun ChannelRow(o: WatchOption, m: Match, onClick: () -> Unit, onHold: (
                 Text(text, style = stageText(17, 600), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        if (playing) OwnTVIcon(OwnTVIcon.CHECK, stageAccent.accent, Modifier.size(22.mpx))
+        if (playing) OwnTVIcon(OwnTVIcon.CHECK, StageColors.Ink, Modifier.size(22.mpx))
         else o.facets.country?.let { StageTag(it) }
     }
 }

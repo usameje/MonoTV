@@ -9,26 +9,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.customize.CustomizeKeys
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.ContentOrderEntity
 import tv.own.owntv.core.live.LiveKey
-import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.customize.MoveToCategoryDialog
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.LocalChannelNames
-import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.MoveOrderOverlay
 import tv.own.owntv.ui.components.TextInputDialog
-import tv.own.owntv.ui.components.ToastKind
-import tv.own.owntv.ui.shared.format.westernDigits
 
 /** A channel and the list it was held in. */
 internal class HeldChannel(val channel: ChannelEntity, val list: LiveKey)
@@ -128,37 +121,4 @@ private fun MoveToCategoryWindows(state: LivePageState, held: HeldChannel) {
         },
         onDismiss = { moves.toCategory = null },
     )
-}
-
-/** What "Add to Multiview" came to. */
-internal enum class MultiviewAdd { ADDED, ALREADY, FULL }
-
-/** Adding [channelId] to those [kept] before, in a grid of [tiles]. */
-internal fun multiviewAdd(kept: List<Long>, channelId: Long, tiles: Int): MultiviewAdd = when {
-    channelId in kept -> MultiviewAdd.ALREADY
-    kept.size >= tiles -> MultiviewAdd.FULL
-    else -> MultiviewAdd.ADDED
-}
-
-/** "Add to Multiview", with as many tiles as the settings say; [toast] tells what came of it. */
-@Composable
-internal fun rememberMultiviewAdd(liveVm: LiveViewModel, toast: InAppToastState): (ChannelEntity) -> Unit {
-    val settings: SettingsRepository = koinInject()
-    val scope = rememberCoroutineScope()
-    val resources = LocalResources.current
-    return { channel ->
-        scope.launch {
-            val tiles = settings.multiviewTiles.first()
-            val before = liveVm.multiviewSelection.value.map { it.id }
-            liveVm.addToMultiview(channel, tiles) { kept ->
-                val result = multiviewAdd(before, channel.id, tiles)
-                val text = when (result) {
-                    MultiviewAdd.ADDED -> resources.getString(R.string.multiview_added, kept, tiles)
-                    MultiviewAdd.ALREADY -> resources.getString(R.string.multiview_already_added)
-                    MultiviewAdd.FULL -> resources.getString(R.string.multiview_full, tiles, tiles)
-                }
-                toast.show(text.westernDigits(), kind = if (result == MultiviewAdd.ADDED) ToastKind.SUCCESS else ToastKind.INFO)
-            }
-        }
-    }
 }

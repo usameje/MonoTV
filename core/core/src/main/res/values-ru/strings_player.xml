@@ -193,7 +193,6 @@
     <string name="player_subtitles_working">Обработка…</string>
     <string name="player_subtitles_edit_search">Изменить запрос</string>
     <string name="player_subtitles_title_label">Название</string>
-    <string name="player_subtitles_delete_title">Удалить субтитры OpenSub</string>
     <string name="player_subtitles_sign_in">Войти</string>
     <string name="player_subtitles_sign_out">Выйти</string>
     <string name="player_subtitles_account">Учётная запись</string>
@@ -338,8 +337,6 @@
     <string name="multiview_audio_tile">Звук идёт с этой плитки</string>
     <string name="multiview_add_to">Добавить в мультиэкран</string>
     <string name="multiview_added">Сохранено для мультиэкрана · <xliff:g id="count">%1$d</xliff:g> из <xliff:g id="total">%2$d</xliff:g>. Включите канал, чтобы открыть сетку.</string>
-    <string name="multiview_already_added">Этот канал уже сохранён для мультиэкрана</string>
-    <string name="multiview_full">Мультиэкран заполнен · <xliff:g id="count">%1$d</xliff:g> из <xliff:g id="total">%2$d</xliff:g></string>
     <string name="multiview_tile_sound_only">Только звук</string>
     <string name="multiview_tile_show_picture">Показать изображение</string>
     <string name="multiview_sound_only_note">Только звук — всё равно занимает один поток провайдера</string>

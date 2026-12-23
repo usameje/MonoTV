@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">ئێستا نوێی بکەرەوە</string>
     <string name="settings_refresh_description">کارتەکانی بەردەوامبوون لە سەیرکردن / تازەکان لەسەر شاشەی سەرەکی Android TV دووبارە دروست بکەرەوە.</string>
     <string name="settings_rebuilding">دووبارە دروستکردنەوە…</string>
-    <string name="settings_done_check">تەواو ✓</string>
+    <string name="settings_done_check">تەواو</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">شاراوە</string>
     <string name="settings_static">جێگیر</string>
@@ -157,7 +157,6 @@
     <string name="settings_metadata_language_description">زمانی چیرۆک، ژانر &amp; ناونیشانەکان لە TMDB. ئەو خانانەی TMDB وەرینەگێڕاون بە ئینگلیزی دەمێننەوە. وردەکارییەکان بۆ هەر زمانێک کاش دەکرێن، بۆیە گەڕانەوە یەکسەرە.</string>
     <string name="settings_metadata_key_from_phone">کلیل لە ئامێرێکی ترەوە وەربگرە</string>
     <string name="settings_metadata_key_from_phone_desc">ناونیشانەکە لە وێبگەڕێکدا لەسەر هەر ئامێرێک بکەرەوە — تەلەفۆن، کۆمپیوتەر یان تیڤییەکی تر — لەوێ بچۆ ژوورەوە بۆ TMDB و کلیلەکە بنێرە. هیچ شتێک بە ڕیمۆت نانووسرێت.</string>
-    <string name="settings_metadata_key_received">کلیلی TMDB وەرگیرا</string>
     <string name="settings_tmdb_api_key">کلیلی API ی TMDB (v3)</string>
     <string name="settings_metadata_empty_title">ناونیشانێک بنووسە بۆ گەڕان.</string>
     <string name="settings_metadata_server_unavailable">نەتوانرا بە سێرڤەری مێتاداتا بگەیت — تۆڕ / کلیل / URL بپشکنە.</string>
@@ -213,7 +212,6 @@
     <string name="settings_ch_paging_description">دوگمە بەکارنەهاتووەکانی ڕیمۆت دیاری بکە لەکاتێکدا گەڕانی سەرەکی پارێزراو دەمێنێتەوە</string>
     <string name="settings_content_menus_title">مێنووەکانی درێژ-دابگرتن</string>
     <string name="settings_content_menus_description">کارەکانی مێنووی کەناڵ، فیلم، زنجیرە &amp; ئەڵقە ڕێک بخەرەوە یان بیانشارەوە</string>
-    <string name="settings_content_menus_hint">OK لەسەر کارێک دابگرە بۆ پیشاندان یان شاردنەوەی. OK ڕابگرە بۆ هەڵگرتنی، پاشان Up و Down بۆ گواستنەوەی؛ دووبارە OK دابگرە بۆ دانانی.</string>
     <string name="settings_content_menus_note">هەندێک کار تەنها لەو شوێنانەدا دەردەکەون کە پەیوەندییان پێیانەوە هەیە.</string>
     <string name="settings_browsing_lists">گەڕان &amp; لیستەکان</string>
     <string name="settings_browsing_description">دوایین پۆل و دوایین ئایتم لە تیڤیی ڕاستەوخۆ، فیلم &amp; زنجیرەکاندا لەبیر بکە</string>
@@ -1020,7 +1018,7 @@
     <string name="settings_dns_test">Test DNS</string>
     <string name="settings_dns_explanation">DNSی تایبەت دەتوانێت یارمەتیت بدات لە تێپەڕاندنی بەربەستی دۆمەین لەلایەن دابینکەری ئینتەرنێتەوە یان بە SmartDNS سنووری جوگرافی تێپەڕێنیت. DNS-over-HTTPS (DoH) پێشنیار دەکرێت چونکە داواکارییەکانت کۆد دەکات.</string>
     <string name="settings_dns_limitations">ئەم ڕێکخستنە تەنها کاریگەری لەسەر هاتوچۆی OkHttp هەیە (هاوکاتکردنی لیستی پەخش، EPG، بانگکردنی API، وێنەکان و پەخشەکانی ExoPlayer). mpv DNSی سیستەم بەکاردەهێنێت و ئەم ڕێکخستنە کاریگەری لەسەری نییە.</string>
-    <string name="settings_dns_resolved">Test passed ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">Test passed (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Enter a DNS server host or a DoH URL.</string>
     <string name="settings_dns_not_reachable">DNS server not reachable.</string>
     <string name="settings_dns_timed_out">DNS request timed out.</string>
@@ -1657,7 +1655,6 @@
     <string name="settings_theintrodb_no_key">کلیل نییە · بەشی بەخۆڕایی ئەم تۆڕە</string>
     <string name="settings_theintrodb_invalid">کلیلەکە پەسەند نەکرا</string>
     <string name="settings_theintrodb_unreachable">نەتوانرا بگاتە TheIntroDB</string>
-    <string name="settings_theintrodb_key_received">کلیلی TheIntroDB وەرگیرا</string>
     <string name="settings_theintrodb_attribution">کاتەکانی تێپەڕاندن لەلایەن TheIntroDB و کۆمەڵگاکەیەوە دابین دەکرێن. ئەم بەرهەمە لەلایەن TheIntroDB ـەوە پشتگیری نەکراوە.</string>
     <string name="settings_heading_metadata">مێتاداتا</string>
     <string name="settings_tmdb">TMDB</string>
@@ -1665,4 +1662,5 @@
     <string name="settings_theintrodb_root_description">تێپەڕاندنی پێشەکی، کورتە و ناوی بەشداران</string>
     <string name="settings_theintrodb_contribute">TheIntroDB هەموو فیلم و زنجیرەیەکی تێدا نییە: کاتەکان بینەران زیادیان دەکەن. ئەگەر یەکێک نەبوو، دەتوانیت خۆت زیادی بکەیت — لە theintrodb.org بچۆ ژوورەوە و کاتەکان بنێرە، ئیتر هەمووان دوگمەی تێپەڕاندن وەردەگرن.</string>
     <string name="settings_verify_mpv_certificates">پشکنینی بڕوانامەکان لە mpv</string>
+    <string name="settings_tier_built_in">کلیلی ناوەکی</string>
 </resources>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="live_preview_off">Zuzeneko aurrebista itzalita dago Ezarpenetan</string>
     <string name="live_preview_offline">Ez dago Interneteko konexiorik</string>
     <string name="live_preview_account_busy">Kontu hau beste nonbait erreproduzitzen ari da</string>
@@ -24,6 +24,16 @@
     <string name="live_failure_decoder">Telebista beste bideo bat erreproduzitzen ari da. Saiatu berriro une batean.</string>
     <string name="live_failure_failed">Ez da abiarazi. Saiatu berriro une batean.</string>
     <string name="live_failure_change_channel">Aldatu kanala</string>
+    <string name="vod_failure_title">Bideo hau ez dago erabilgarri orain</string>
+    <string name="vod_failure_title_tv">Bideo hau ezin da telebista honetan ikusi</string>
+    <string name="vod_failure_not_found">Hornitzaileak ez du bideo hau orain. Saiatu geroago.</string>
+    <string name="vod_failure_refused">Hornitzaileak bideo hau ukatu du. Galdetu hari.</string>
+    <string name="vod_failure_format">Telebista honek ezin du bideoaren formatua erreproduzitu. Aukeratu beste bideo bat.</string>
+    <string name="vod_failure_protected">Bideo hau kopien aurka babestuta dago. Aukeratu beste bideo bat.</string>
+    <string name="vod_failure_failed">Ez da abiarazi edo gelditu egin da. Saiatu berriro une batean.</string>
+    <string name="vod_failure_damaged">Fitxategia hondatuta edo osatu gabe dago. Aukeratu beste bideo bat.</string>
+    <string name="vod_failure_not_streaming">Ezin da ikusi kargatzen den bitartean. Deskargatu lehenik, eta gero ikusi.</string>
+    <string name="vod_failure_hardware">“<xliff:g id="setting">%1$s</xliff:g>” behar du. Aktibatu ezarpenetan.</string>
     <string name="live_pill_guide">TB gida</string>
     <string name="live_pill_channels">Kanalak</string>
     <string name="live_without_guide">Gidarik gabe (%1$s)</string>

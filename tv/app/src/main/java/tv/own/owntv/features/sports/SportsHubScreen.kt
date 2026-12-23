@@ -402,7 +402,7 @@ internal fun SportsChipRows(
         if (!showAllSports && followedSports.size > SPORT_CHIPS) {
             item { SportsChip("+${followedSports.size - SPORT_CHIPS}", false, dim = true) { showAllSports = true } }
         }
-        // ⟳: build the whole board again; its progress shows in the bottom status pill.
+        // ⟳: build the whole board again; its start and end are said in the toast.
         item { SportsChip("", false, icon = OwnTVIcon.REFRESH) { vm.rebuild() } }
     }
     if (sportLeagues.size > 1) {

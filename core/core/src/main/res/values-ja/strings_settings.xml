@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">今すぐ更新</string>
     <string name="settings_refresh_description">Android TVのホームにある「視聴を続ける」／最近視聴したコンテンツのカードを再構築します。</string>
     <string name="settings_rebuilding">再構築中…</string>
-    <string name="settings_done_check">完了 ✓</string>
+    <string name="settings_done_check">完了</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">非表示</string>
     <string name="settings_static">静的</string>
@@ -146,7 +146,6 @@
     <string name="settings_metadata_language_description">TMDBから取得するあらすじ・ジャンル・タイトルの言語です。TMDBが翻訳していない項目は英語のままです。詳細は言語ごとにキャッシュされるため、元に戻すのは瞬時です。</string>
     <string name="settings_metadata_key_from_phone">別の端末からキーを取得</string>
     <string name="settings_metadata_key_from_phone_desc">任意の機器（スマホ、パソコン、別のテレビ）のブラウザーでアドレスを開き、TMDB にサインインしてキーを送ります。リモコンでの入力は不要です。</string>
-    <string name="settings_metadata_key_received">TMDBキーを受信しました</string>
     <string name="settings_tmdb_api_key">TMDB APIキー（v3）</string>
     <string name="settings_metadata_empty_title">検索するタイトルを入力してください。</string>
     <string name="settings_metadata_server_unavailable">メタデータサーバーに接続できませんでした。ネットワーク／キー／URLを確認してください。</string>
@@ -187,7 +186,6 @@
     <string name="settings_ch_paging_description">リモコンの空きボタンにナビゲーション、再生、一覧操作を割り当てます。重要な操作ボタンは保護されます。</string>
     <string name="settings_content_menus_title">長押しメニュー</string>
     <string name="settings_content_menus_description">チャンネル・映画・シリーズ・エピソードのメニューの項目を並べ替えたり非表示にしたりします</string>
-    <string name="settings_content_menus_hint">項目で OK を押すと表示と非表示を切り替えます。OK を長押しするとつかめます。上下で移動し、もう一度 OK で置きます。</string>
     <string name="settings_content_menus_note">一部の項目は、使える場面でのみ表示されます。</string>
     <string name="settings_browsing_lists">ブラウズと一覧</string>
     <string name="settings_browsing_description">ライブTV、映画、シリーズで最後のカテゴリと項目を記憶</string>
@@ -963,7 +961,7 @@
     <string name="settings_dns_test">DNSをテスト</string>
     <string name="settings_dns_explanation">カスタムDNSを使用すると、ISPレベルのドメインブロックを回避したり、SmartDNSサービスを介して地域制限を解除したりできます。DNS-over-HTTPS (DoH)を推奨します — 名前解決が暗号化されます。</string>
     <string name="settings_dns_limitations">この設定が影響するのは、OkHttpベースの通信（プレイリストの同期、EPG、API呼び出し、画像、ExoPlayerストリーム）のみです。mpvはシステムのリゾルバーを使用するため、影響を受けません。</string>
-    <string name="settings_dns_resolved">名前解決済み ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">名前解決済み (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">DNSサーバーのホストまたはDoH URLを入力してください。</string>
     <string name="settings_dns_not_reachable">DNSサーバーに到達できません。</string>
     <string name="settings_dns_timed_out">DNSリクエストがタイムアウトしました。</string>
@@ -1617,7 +1615,6 @@
     <string name="settings_theintrodb_no_key">キーなし · このネットワークの無料枠</string>
     <string name="settings_theintrodb_invalid">キーが受け付けられませんでした</string>
     <string name="settings_theintrodb_unreachable">TheIntroDB に接続できません</string>
-    <string name="settings_theintrodb_key_received">TheIntroDB キーを受信しました</string>
     <string name="settings_theintrodb_attribution">スキップの時間は TheIntroDB とそのコミュニティが提供しています。本製品は TheIntroDB の承認を受けていません。</string>
     <string name="settings_heading_metadata">メタデータ</string>
     <string name="settings_tmdb">TMDB</string>
@@ -1625,4 +1622,5 @@
     <string name="settings_theintrodb_root_description">イントロ、あらすじ、クレジットをスキップ</string>
     <string name="settings_theintrodb_contribute">TheIntroDB にはすべての映画やシリーズがあるわけではありません。時間は視聴者が追加しています。足りない作品は自分で追加できます。theintrodb.org にサインインして時間を送信すると、みんながスキップボタンを使えるようになります。</string>
     <string name="settings_verify_mpv_certificates">mpv で証明書を検証</string>
+    <string name="settings_tier_built_in">内蔵キー</string>
 </resources>

@@ -103,6 +103,7 @@
     <string name="content_play_trailer">Відтворити трейлер</string>
     <string name="content_refetch_tmdb">Оновити подробиці</string>
     <string name="content_set_tmdb_name">Задати назву TMDB</string>
+    <string name="content_fix_info">Виправити відомості</string>
     <string name="content_close">Закрити</string>
     <string name="content_rename_hint">Лише для цього профілю. Залиште порожнім, щоб повернути оригінальну назву.</string>
     <string name="content_no_movies_here">Тут немає фільмів.</string>
@@ -137,12 +138,15 @@
     <string name="content_rename_channel">Перейменувати канал</string>
     <string name="content_reorder_channel">Змінити порядок каналу</string>
     <string name="content_hide_channel">Сховати канал</string>
+    <string name="content_hidden_note">Приховано. Показати знову:</string>
+    <string name="content_shown_again">Знову показується</string>
     <string name="content_remove_history">Прибрати з історії</string>
     <string name="content_remove_continue">Прибрати з «Продовжити перегляд»</string>
     <string name="content_title_gone">Цієї назви більше немає у вашому плейлисті</string>
     <string name="content_no_channels_here">Тут немає каналів.</string>
     <string name="content_no_channels_found">Каналів за запитом «<xliff:g id="query">%1$s</xliff:g>» не знайдено</string>
     <string name="content_match_epg">Зіставити EPG</string>
+    <string name="content_fix_guide">Виправити телепрограму</string>
     <string name="content_rewind_at">Перемотка · <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_catchup_empty">Для цього каналу ще немає свіжих даних програми передач — переконайтеся, що його EPG зіставлено (утримуйте канал або скористайтеся «Зіставити EPG»).</string>
     <string name="content_catchup_jump">Повернутися до…</string>

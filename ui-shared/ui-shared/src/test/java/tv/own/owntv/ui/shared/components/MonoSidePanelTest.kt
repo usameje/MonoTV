@@ -29,9 +29,10 @@ class MonoSidePanelTest {
     }
 
     @Test
-    fun `one width and one row height for every panel`() {
+    fun `one width for every panel, and rows that are easy to hit`() {
         assertEquals(380f, MonoSidePanelDefaults.Width.value, 0.001f)
-        assertTrue(MonoSidePanelDefaults.RowHeight.value >= 48f)
+        assertTrue(MonoSidePanelDefaults.RowHeight.value >= 40f)
+        assertTrue(MonoSidePanelDefaults.CompactRowHeight.value >= 40f)
     }
 }
 

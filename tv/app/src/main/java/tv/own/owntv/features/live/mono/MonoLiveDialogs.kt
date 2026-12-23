@@ -50,7 +50,6 @@ import tv.own.owntv.ui.components.mono.MonoMenuChoiceRow
 import tv.own.owntv.ui.components.mono.MonoPopupDialog
 import tv.own.owntv.ui.components.mono.MonoPopupOptionRow
 import tv.own.owntv.ui.components.mono.MonoTextInputPanel
-import tv.own.owntv.ui.components.mono.MonoToast
 import tv.own.owntv.ui.components.mono.PillButton
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.format.rememberBestDateFormatter
@@ -95,7 +94,6 @@ internal fun MonoProgrammeDaySheet(
     onWatchFromStart: (EpgProgrammeEntity) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    // The sheet is a window of its own, so its messages show in it.
     val toast = rememberInAppToast()
     val actions = rememberDayActions(epgVm, channel, toast)
     var asking by remember { mutableStateOf<EpgProgrammeEntity?>(null) }
@@ -128,7 +126,6 @@ internal fun MonoProgrammeDaySheet(
         body = stringResource(R.string.content_programme_details),
         width = 620.dp,
         scroll = false,
-        overlay = { MonoToast(toast) },
         buttons = {
             PillButton(stringResource(R.string.content_epg_watch_channel), onClick = { onDismiss(); onWatchChannel() }, primary = true)
             PillButton(stringResource(R.string.content_close), onClick = onDismiss, primary = false)

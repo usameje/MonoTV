@@ -81,6 +81,7 @@
     <string name="content_play_trailer">Spill av trailer</string>
     <string name="content_refetch_tmdb">Hent TMDB-detaljer på nytt</string>
     <string name="content_set_tmdb_name">Angi TMDB-navn</string>
+    <string name="content_fix_info">Rett informasjonen</string>
     <string name="content_close">Lukk</string>
     <string name="content_rename_hint">Bare for denne profilen. La feltet stå tomt for å gjenopprette det opprinnelige navnet.</string>
     <string name="content_no_movies_here">Ingen filmer her.</string>
@@ -115,12 +116,15 @@
     <string name="content_rename_channel">Gi kanalen nytt navn</string>
     <string name="content_reorder_channel">Endre rekkefølge for kanal</string>
     <string name="content_hide_channel">Skjul kanal</string>
+    <string name="content_hidden_note">Skjult. Vis igjen:</string>
+    <string name="content_shown_again">Vises igjen</string>
     <string name="content_remove_history">Fjern fra seerhistorikken</string>
     <string name="content_remove_continue">Fjern fra Fortsett å se</string>
     <string name="content_title_gone">Denne tittelen er ikke lenger i spillelisten din</string>
     <string name="content_no_channels_here">Ingen kanaler her.</string>
     <string name="content_no_channels_found">Fant ingen kanaler for «<xliff:g id="query">%1$s</xliff:g>»</string>
     <string name="content_match_epg">Match EPG</string>
+    <string name="content_fix_guide">Rett TV-guiden</string>
     <string name="content_catchup_title">Arkiv · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">Spol tilbake · <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_catchup_empty">Det finnes foreløpig ingen nyere programoversiktsdata for denne kanalen — kontroller at EPG-en er matchet (hold den inne, eller bruk Match EPG).</string>

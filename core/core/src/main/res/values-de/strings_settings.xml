@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">Jetzt aktualisieren</string>
     <string name="settings_refresh_description">Die Karten „Weiterschauen“ und „Kürzlich angesehen“ auf dem Android TV-Startbildschirm neu erstellen.</string>
     <string name="settings_rebuilding">Wird neu erstellt…</string>
-    <string name="settings_done_check">Fertig ✓</string>
+    <string name="settings_done_check">Fertig</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Ausgeblendet</string>
     <string name="settings_static">Statisch</string>
@@ -147,7 +147,6 @@
     <string name="settings_metadata_language_description">Sprache für Handlungen, Genres und Titel von TMDB. Felder, die TMDB nicht übersetzt hat, bleiben auf Englisch. Details werden pro Sprache zwischengespeichert, das Zurückwechseln erfolgt daher sofort.</string>
     <string name="settings_metadata_key_from_phone">Schlüssel von einem anderen Gerät holen</string>
     <string name="settings_metadata_key_from_phone_desc">Öffnen Sie die Adresse im Browser eines beliebigen Geräts – Smartphone, Computer oder ein anderer Fernseher –, melden Sie sich dort bei TMDB an und senden Sie den Schlüssel herüber. Nichts mit der Fernbedienung zu tippen.</string>
-    <string name="settings_metadata_key_received">TMDB-Schlüssel empfangen</string>
     <string name="settings_tmdb_api_key">TMDB-API-Schlüssel (v3)</string>
     <string name="settings_metadata_empty_title">Geben Sie einen Titel für die Suche ein.</string>
     <string name="settings_metadata_server_unavailable">Der Metadatenserver ist nicht erreichbar — Netzwerk / Schlüssel / URL überprüfen.</string>
@@ -188,7 +187,6 @@
     <string name="settings_ch_paging_description">Freie Fernbedienungstasten mit Navigation, Wiedergabe und Listenaktionen belegen. Wichtige Navigationstasten bleiben geschützt.</string>
     <string name="settings_content_menus_title">Menüs bei langem Druck</string>
     <string name="settings_content_menus_description">Ordne die Aktionen in den Menüs für Sender, Filme, Serien und Folgen neu an oder blende sie aus</string>
-    <string name="settings_content_menus_hint">Drücke OK auf einer Aktion, um sie ein- oder auszublenden. Halte OK gedrückt, um sie aufzunehmen, verschiebe sie mit Auf und Ab und lege sie mit erneutem OK ab.</string>
     <string name="settings_content_menus_note">Manche Aktionen erscheinen nur dort, wo sie passen.</string>
     <string name="settings_browsing_lists">Durchsuchen und Listen</string>
     <string name="settings_browsing_description">Letzte Kategorie und letztes Element in Live-TV, Filmen und Serien merken</string>
@@ -981,7 +979,7 @@
     <string name="settings_dns_test">DNS testen</string>
     <string name="settings_dns_explanation">Benutzerdefiniertes DNS kann dabei helfen, Domain-Sperren durch den Internetanbieter oder Geoblocking mithilfe von SmartDNS-Diensten zu umgehen. DNS-over-HTTPS (DoH) wird empfohlen – dabei werden Ihre Abfragen verschlüsselt.</string>
     <string name="settings_dns_limitations">Diese Einstellung betrifft nur OkHttp-basierten Datenverkehr (Synchronisieren von Wiedergabelisten, EPG, API-Aufrufe, Bilder, ExoPlayer-Streams). mpv verwendet den Systemresolver und ist nicht betroffen.</string>
-    <string name="settings_dns_resolved">Aufgelöst ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">Aufgelöst (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Geben Sie den Host eines DNS-Servers oder eine DoH-URL ein.</string>
     <string name="settings_dns_not_reachable">DNS-Server nicht erreichbar.</string>
     <string name="settings_dns_timed_out">Zeitüberschreitung bei der DNS-Anfrage.</string>
@@ -1657,7 +1655,6 @@
     <string name="settings_theintrodb_no_key">Kein Schlüssel · das freie Kontingent dieses Netzwerks</string>
     <string name="settings_theintrodb_invalid">Schlüssel nicht akzeptiert</string>
     <string name="settings_theintrodb_unreachable">TheIntroDB ist nicht erreichbar</string>
-    <string name="settings_theintrodb_key_received">TheIntroDB-Schlüssel empfangen</string>
     <string name="settings_theintrodb_attribution">Die Zeiten zum Überspringen stammen von TheIntroDB und seiner Community. Dieses Produkt wird nicht von TheIntroDB unterstützt.</string>
     <string name="settings_heading_metadata">Metadaten</string>
     <string name="settings_tmdb">TMDB</string>
@@ -1665,4 +1662,5 @@
     <string name="settings_theintrodb_root_description">Intro, Rückblick und Abspann überspringen</string>
     <string name="settings_theintrodb_contribute">TheIntroDB hat nicht jeden Film und jede Serie: Die Zeiten tragen Zuschauer ein. Fehlt einer, kannst du ihn selbst ergänzen – melde dich auf theintrodb.org an und trage die Zeiten ein, dann bekommt jeder die Überspringen-Schaltfläche.</string>
     <string name="settings_verify_mpv_certificates">Zertifikate in mpv prüfen</string>
+    <string name="settings_tier_built_in">Integrierter Schlüssel</string>
 </resources>

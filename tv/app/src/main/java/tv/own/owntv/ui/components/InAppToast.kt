@@ -1,89 +1,142 @@
 package tv.own.owntv.ui.components
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
-import tv.own.owntv.ui.stage.stageGlass
-import tv.own.owntv.ui.theme.mpx
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.tv.material3.Text
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+
+/** What a toast says, shown by its leading icon. */
+enum class ToastKind { INFO, ERROR, SUCCESS }
+
+/** One message handed to the toast. Compared by identity: the same words said twice are two messages. */
+class ToastMessage internal constructor(
+    val text: String,
+    val durationMs: Long,
+    val kind: ToastKind,
+    /** The names of a place in the app, outermost first, on a line of their own under [text]. */
+    val path: List<String> = emptyList(),
+    /** What a finished job brought, on a smaller line under [text]. */
+    val details: List<String> = emptyList(),
+)
 
 /**
- * A small in-app toast: a transient, themed message pinned to the bottom-center of the screen — nicer than a
- * system [android.widget.Toast] on a TV (legible app font, OwnTV colors). Auto-dismisses after ~2.2s, or
- * after the duration [InAppToastState.show] was given for a message too long to read in that time.
- *
- * Usage: `val toast = rememberInAppToast()` near the top of a screen; call `toast.show("…")` from a click
- * lambda; render [InAppToast] once as a sibling overlay (it stacks like the long-press menus). Emits nothing
- * while idle, so it costs nothing and never intercepts D-pad focus when there's no message.
+ * The app's one toast (`docs/design/prime-ux-spec.md`, §3 "Toast"). Every page sends to it through
+ * [rememberInAppToast]; [MonoToastLayer][tv.own.owntv.ui.components.mono.MonoToastLayer] draws it. A new
+ * message replaces the shown one, wherever either came from.
  */
 @Stable
 class InAppToastState {
-    internal var message by mutableStateOf<String?>(null)
-        private set
-    internal var tick by mutableLongStateOf(0L)
-        private set
-    /** The duration [show] was given; null takes the renderer's own default. */
-    internal var durationMs by mutableStateOf<Long?>(null)
-        private set
+    /** What was asked for last; null once its time is over. */
+    private var requested by mutableStateOf<ToastMessage?>(null)
 
-    /** The leading icon [MonoToast][tv.own.owntv.ui.components.mono.MonoToast] draws; null draws none. */
-    internal var kind by mutableStateOf<ToastKind?>(null)
+    /** What is drawn: stays through the fade out. */
+    internal var shown by mutableStateOf<ToastMessage?>(null)
         private set
+    internal val progress = Animatable(0f)
 
-    fun show(text: String, durationMs: Long? = null, kind: ToastKind? = null) {
-        message = text
-        this.durationMs = durationMs
-        this.kind = kind
-        tick++
+    /** The open popups, the topmost last. Each is a window over the page, so the topmost one draws the toast. */
+    private val popups = mutableStateListOf<Any>()
+
+    /** The bottom edges, in window pixels, of what else stands in the toast's corner (see [keepsToastBelow]). */
+    private val edges = mutableStateMapOf<Any, Float>()
+
+    /** The tab bar's height, once it was drawn. Kept on pages without the bar, so the toast has one place. */
+    internal var tabBarHeightPx by mutableIntStateOf(0)
+
+    fun show(
+        text: String,
+        durationMs: Long? = null,
+        kind: ToastKind = ToastKind.INFO,
+        path: List<String> = emptyList(),
+        details: List<String> = emptyList(),
+    ): ToastMessage =
+        ToastMessage(text, durationMs ?: readingTimeMs(text, *details.toTypedArray()), kind, path, details).also { requested = it }
+
+    /** Takes [message] away early. Does nothing when another one has replaced it. */
+    fun dismiss(message: ToastMessage) {
+        if (requested === message) requested = null
     }
 
-    internal fun clear() {
-        message = null
+    /** Shows each message for its time. Runs once, at the top of the app, whichever window draws. */
+    internal suspend fun run() {
+        snapshotFlow { requested }.collectLatest { message ->
+            if (message == null) {
+                progress.animateTo(0f, tween(FADE_MS))
+                shown = null
+            } else {
+                shown = message
+                coroutineScope {
+                    launch { progress.animateTo(1f, tween(FADE_MS)) }
+                    delay(message.durationMs)
+                }
+                dismiss(message)
+            }
+        }
     }
+
+    internal fun openPopup(popup: Any) {
+        popups += popup
+    }
+
+    internal fun closePopup(popup: Any) {
+        popups -= popup
+    }
+
+    /** Whether [popup] draws the toast; null is the page itself. */
+    internal fun drawsIn(popup: Any?): Boolean = popups.lastOrNull() === popup
+
+    internal fun setEdge(owner: Any, bottom: Float) {
+        edges[owner] = bottom
+    }
+
+    internal fun clearEdge(owner: Any) {
+        edges.remove(owner)
+    }
+
+    internal fun lowestEdge(): Float = edges.values.maxOrNull() ?: 0f
 
     companion object {
-        const val DEFAULT_DURATION_MS = 2_200L
+        const val DEFAULT_DURATION_MS = 3_000L
+        internal const val FADE_MS = 200
+
+        /** Two lines, roughly. Only a few failures the player explains in full are longer. */
+        private const val SHORT_CHARS = 90
+        private const val LONG_MS_PER_CHAR = 35L
+
+        internal fun readingTimeMs(vararg lines: String): Long = lines.sumOf { it.length }.let { chars ->
+            if (chars <= SHORT_CHARS) DEFAULT_DURATION_MS else chars * LONG_MS_PER_CHAR
+        }
     }
 }
 
-/** What a toast says, shown by its leading icon in [MonoToast][tv.own.owntv.ui.components.mono.MonoToast]. */
-enum class ToastKind { INFO, ERROR, SUCCESS }
+/** The app's one [InAppToastState], provided by the activity. */
+val LocalInAppToast = staticCompositionLocalOf { InAppToastState() }
 
 @Composable
-fun rememberInAppToast(): InAppToastState = remember { InAppToastState() }
+fun rememberInAppToast(): InAppToastState = LocalInAppToast.current
 
+/** For what shares the toast's corner (a card, a player's top bar): while it is on screen the toast stands under it. */
 @Composable
-fun InAppToast(state: InAppToastState) {
-    val msg = state.message ?: return
-    // Re-run the timer every time show() bumps the tick (so repeated identical messages re-trigger).
-    LaunchedEffect(state.tick) {
-        delay(state.durationMs ?: InAppToastState.DEFAULT_DURATION_MS)
-        state.clear()
-    }
-    // A Stage glass pill at the bottom centre, as the sync status pill.
-    Box(
-        modifier = Modifier.fillMaxSize().wrapContentSize(Alignment.BottomCenter).padding(bottom = 90.mpx),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            msg,
-            modifier = Modifier
-                .stageGlass(30.mpx, overContent = true)
-                .padding(horizontal = 30.mpx, vertical = 16.mpx),
-            style = tv.own.owntv.ui.theme.stageText(19, 700),
-            color = tv.own.owntv.ui.theme.StageColors.Text,
-        )
-    }
+fun Modifier.keepsToastBelow(): Modifier {
+    val toast = LocalInAppToast.current
+    val owner = remember { Any() }
+    DisposableEffect(toast, owner) { onDispose { toast.clearEdge(owner) } }
+    return onGloballyPositioned { toast.setEdge(owner, it.boundsInWindow().bottom) }
 }

@@ -81,6 +81,7 @@
     <string name="content_play_trailer">ट्रेलर चलाएँ</string>
     <string name="content_refetch_tmdb">TMDB विवरण फिर से प्राप्त करें</string>
     <string name="content_set_tmdb_name">TMDB नाम सेट करें</string>
+    <string name="content_fix_info">जानकारी ठीक करें</string>
     <string name="content_close">बंद करें</string>
     <string name="content_rename_hint">केवल इस प्रोफ़ाइल के लिए। मूल नाम रीस्टोर करने के लिए खाली छोड़ें।</string>
     <string name="content_no_movies_here">यहाँ कोई फ़िल्म नहीं है।</string>
@@ -115,12 +116,15 @@
     <string name="content_rename_channel">चैनल का नाम बदलें</string>
     <string name="content_reorder_channel">चैनल का क्रम बदलें</string>
     <string name="content_hide_channel">चैनल छिपाएँ</string>
+    <string name="content_hidden_note">छिपाया गया। फिर से दिखाने के लिए:</string>
+    <string name="content_shown_again">फिर से दिखाया गया</string>
     <string name="content_remove_history">देखने के इतिहास से हटाएँ</string>
     <string name="content_remove_continue">देखना जारी रखें से हटाएँ</string>
     <string name="content_title_gone">यह शीर्षक अब आपकी प्लेलिस्ट में नहीं है</string>
     <string name="content_no_channels_here">यहाँ कोई channels नहीं हैं।</string>
     <string name="content_no_channels_found">“<xliff:g id="query">%1$s</xliff:g>” के लिए कोई चैनल नहीं मिला</string>
     <string name="content_match_epg">EPG मिलाएँ</string>
+    <string name="content_fix_guide">गाइड ठीक करें</string>
     <string name="content_catchup_title">कैच-अप · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">पीछे जाएँ · <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_catchup_empty">इस चैनल के लिए अभी हाल का कार्यक्रम गाइड डेटा नहीं है — सुनिश्चित करें कि उसके EPG का मिलान किया गया है (उस पर देर तक दबाएँ या EPG का मिलान करें विकल्प इस्तेमाल करें)।</string>

@@ -33,12 +33,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -66,11 +65,36 @@ object MonoSidePanelDefaults {
     /** Every panel is this wide; a name that does not fit ellipsizes. */
     val Width: Dp = 380.dp
 
-    /** Every row is at least this tall: the same target in the category list, the sort list and the options. */
-    val RowHeight: Dp = 48.dp
+    /** The room between a popup's border and what is in it, the same on all four sides. */
+    val EdgePadding: Dp = 16.dp
 
-    /** A row of a list that stands on a page of its own accord and has little height. */
+    /** From a popup's title to what is under it. */
+    val TitleGap: Dp = 8.dp
+
+    /** Every row is at least this tall: the same target in the sort list and the options. */
+    val RowHeight: Dp = 42.dp
+
+    /** A row of a category list. */
     val CompactRowHeight: Dp = 40.dp
+
+    /** Between two rows. */
+    val RowGap: Dp = 2.dp
+
+    /** From a row's edge to its words; titles and section labels start on the same line. */
+    val TextInset: Dp = 12.dp
+    val RowPadding: Dp = 6.dp
+
+    /** Above and below a dividing line. */
+    val DividerGap: Dp = 6.dp
+
+    /** Above a section's label, so its words stand as far from a line over it as a row's do. */
+    val SectionGap: Dp = 10.dp
+
+    /** Above a popup's buttons. */
+    val ButtonsGap: Dp = 12.dp
+
+    /** The room of an arrow above or below a list that scrolls. */
+    val ArrowRoom: Dp = 14.dp
 
     const val SlideMs: Int = 220
 }
@@ -137,12 +161,12 @@ fun MonoSidePanel(
                 }
                 .background(colors.popupSurface, shape)
                 .border(1.dp, colors.popupBorder, shape)
-                .padding(spacing.md)
+                .padding(MonoSidePanelDefaults.EdgePadding)
                 .focusGroup(),
         ) {
             if (header != null) header() else MonoSidePanelHeader(title, count, titleMaxLines)
             if (scrollable) {
-                Column(Modifier.weight(1f, fill = false).verticalScroll(scrollState), content = content)
+                Column(Modifier.weight(1f, fill = false).verticalScroll(scrollState), Arrangement.spacedBy(MonoSidePanelDefaults.RowGap), content = content)
             } else {
                 content()
             }
@@ -150,11 +174,15 @@ fun MonoSidePanel(
     }
 }
 
+/** The place of a panel's title, or of what replaces it. */
+fun Modifier.monoPanelTitle(): Modifier =
+    fillMaxWidth().padding(start = MonoSidePanelDefaults.TextInset, end = MonoSidePanelDefaults.TextInset, bottom = MonoSidePanelDefaults.TitleGap)
+
 @Composable
 private fun MonoSidePanelHeader(title: String, count: Int?, maxLines: Int) {
     val spacing = MonoThemeTokens.spacing
     Row(
-        Modifier.fillMaxWidth().padding(start = spacing.sm, end = spacing.sm, top = spacing.xs, bottom = spacing.md),
+        Modifier.monoPanelTitle(),
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -172,40 +200,25 @@ private fun MonoSidePanelHeader(title: String, count: Int?, maxLines: Int) {
 }
 
 /**
- * A section heading inside a panel, with an optional one-line [hint] under it. The label is primary text
- * (SemiBold) with an optional [icon] in the same column as the rows' icons, so label and rows line up.
- * Everything starts on the panel's start edge (right in RTL, left in LTR) whatever script the words are
- * in; the direction is the layout's, never the text's. The hint stays muted and sits under the label text.
+ * A section heading inside a panel: small and muted, so it never reads as one of the rows under it. It starts
+ * on the panel's start edge (right in RTL, left in LTR), on the rows' line, whatever script the words are in.
  */
 @Composable
-fun MonoSidePanelSection(text: String, hint: String? = null, icon: (@Composable (tint: Color) -> Unit)? = null) {
-    val spacing = MonoThemeTokens.spacing
-    val colors = MonoThemeTokens.colors
-    Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = spacing.md, bottom = spacing.xs)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            icon?.let { Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) { it(colors.onBackground) } }
-            MonoText(
-                text = text,
-                style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.SemiBold),
-                color = colors.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.weight(1f),
-            )
-        }
-        if (!hint.isNullOrBlank()) {
-            MonoText(
-                text = hint,
-                style = MonoThemeTokens.typography.meta,
-                color = colors.onSurfaceMuted,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth().padding(start = if (icon != null) 28.dp else 0.dp),
-            )
-        }
-    }
+fun MonoSidePanelSection(text: String) {
+    MonoText(
+        text = text,
+        style = MonoThemeTokens.typography.meta,
+        color = MonoThemeTokens.colors.onSurfaceMuted,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        textAlign = TextAlign.Start,
+        modifier = Modifier.fillMaxWidth().padding(
+            start = MonoSidePanelDefaults.TextInset,
+            end = MonoSidePanelDefaults.TextInset,
+            top = MonoSidePanelDefaults.SectionGap,
+            bottom = MonoThemeTokens.spacing.xs,
+        ),
+    )
 }
 
 /** A thin rule between the parts of a panel. */
@@ -213,7 +226,7 @@ fun MonoSidePanelSection(text: String, hint: String? = null, icon: (@Composable 
 fun MonoSidePanelDivider() {
     Box(
         Modifier
-            .padding(vertical = MonoThemeTokens.spacing.sm)
+            .padding(vertical = MonoSidePanelDefaults.DividerGap)
             .fillMaxWidth()
             .height(1.dp)
             .background(MonoThemeTokens.colors.surfaceVariant),
@@ -222,7 +235,7 @@ fun MonoSidePanelDivider() {
 
 /**
  * One row. Focused it takes `focusFill` and every ink on it switches to `onFocus` / `onFocusMuted` (§3);
- * the check is the accent on the panel and `onFocus` on the fill. [leading] and [trailing] get the tint
+ * the check is a white disc on the panel and `onFocus` on the fill. [leading] and [trailing] get the tint
  * to draw an icon with. Order at the end: [value], [trailing], the check, then the count badge.
  * [wrapText] gives a long [text] a second line instead of cutting it after one; the row grows with it. [label]
  * is a badge right after the text's last line ([MonoLabelledName]). [compact] is a low row with less room around it.
@@ -284,7 +297,7 @@ fun MonoSidePanelRow(
                 onClick = onClick,
                 onLongClick = onLongClick,
             )
-            .padding(horizontal = if (compact) 10.dp else 14.dp, vertical = if (compact) spacing.xs else spacing.sm),
+            .padding(horizontal = if (compact) 10.dp else MonoSidePanelDefaults.TextInset, vertical = if (compact) spacing.xs else MonoSidePanelDefaults.RowPadding),
         horizontalArrangement = Arrangement.spacedBy(if (compact) spacing.sm else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -331,22 +344,21 @@ fun MonoSidePanelRow(
             )
         }
         CompositionLocalProvider(LocalOnFocusFill provides focused) { trailing?.invoke(muted) }
-        if (checked) MonoCheckMark(if (focused) colors.onFocus else colors.accent, Modifier.size(16.dp))
+        if (checked) MonoCheckMark(if (focused) colors.onFocus else Color.White, Modifier.size(18.dp))
         if (count != null && count > 0) MonoCountBadge(count, focused, lit = lit)
     }
 }
 
-/** The check that marks the chosen row, in every panel. */
+/** A solid disc with the check cut out of it, on a 24-unit grid. The app's one check mark: it reads over anything. */
+const val MONO_CHECK_DISC = "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM8.37 11.6L10.63 13.79L15.56 8.175L17.44 9.825L10.77 17.41L6.63 13.4Z"
+
+/** The check that marks the chosen row, in every panel. White in every theme, `onFocus` on the light fill. */
 @Composable
 fun MonoCheckMark(tint: Color, modifier: Modifier = Modifier) {
+    val disc = remember { PathParser().parsePathString(MONO_CHECK_DISC).toPath() }
     Canvas(modifier) {
         val s = size.minDimension / 24f
-        val path = Path().apply {
-            moveTo(5f * s, 12.5f * s)
-            lineTo(10f * s, 17.5f * s)
-            lineTo(19f * s, 7f * s)
-        }
-        drawPath(path, tint, style = Stroke(width = 2.4f * s, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        scale(s, s, pivot = Offset.Zero) { drawPath(disc, tint) }
     }
 }
 

@@ -89,6 +89,7 @@
     <string name="content_play_trailer">Reproduzir trailer</string>
     <string name="content_refetch_tmdb">Buscar novamente os detalhes do TMDB</string>
     <string name="content_set_tmdb_name">Definir nome no TMDB</string>
+    <string name="content_fix_info">Corrigir as informações</string>
     <string name="content_close">Fechar</string>
     <string name="content_rename_hint">Somente para este perfil. Deixe em branco para restaurar o nome original.</string>
     <string name="content_no_movies_here">Não há filmes aqui.</string>
@@ -124,12 +125,15 @@
     <string name="content_rename_channel">Renomear canal</string>
     <string name="content_reorder_channel">Reordenar canal</string>
     <string name="content_hide_channel">Ocultar canal</string>
+    <string name="content_hidden_note">Oculto. Para mostrar de novo:</string>
+    <string name="content_shown_again">Visível novamente</string>
     <string name="content_remove_history">Remover do histórico</string>
     <string name="content_remove_continue">Remover de Continuar assistindo</string>
     <string name="content_title_gone">Este título não está mais na sua lista</string>
     <string name="content_no_channels_here">Não há canais aqui.</string>
     <string name="content_no_channels_found">Nenhum canal encontrado para “<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_match_epg">Associar EPG</string>
+    <string name="content_fix_guide">Corrigir o guia</string>
     <string name="content_catchup_title">Programação retroativa · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">Retroceder · <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_catchup_empty">Ainda não há dados recentes do guia para este canal — verifique se o EPG dele está associado (mantenha-o pressionado ou use Associar EPG).</string>

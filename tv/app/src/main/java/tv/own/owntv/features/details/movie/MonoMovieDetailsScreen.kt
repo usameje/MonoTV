@@ -11,9 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -23,9 +21,6 @@ import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.mono.MonoTrailerScreen
 import tv.own.owntv.ui.components.ToastKind
-import tv.own.owntv.ui.components.mono.MonoToast
-import tv.own.owntv.ui.components.mono.rememberFocusedBounds
-import tv.own.owntv.ui.components.mono.trackFocusedBounds
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.components.mono.RestoreGiveUp
 import tv.own.owntv.ui.format.vodRuntime
@@ -43,7 +38,6 @@ import tv.own.owntv.features.details.shared.onLayerFocus
 import tv.own.owntv.features.details.shared.resumeLabel
 import tv.own.owntv.features.details.shared.TmdbNamePanel
 import tv.own.owntv.features.details.shared.TmdbName
-import tv.own.owntv.features.details.shared.DeleteSubtitlesPanel
 
 /**
  * The movie Details page (`docs/design/prime-ux-spec.md`, "Movie & Series Details"): the page's backdrop (a
@@ -61,10 +55,8 @@ internal fun MonoMovieDetailsScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var removedSubs by remember(movie.id) { mutableStateOf(emptySet<Long>()) }
-    val ui = rememberMovieDetailsUi(movie, vm, removedSubs)
+    val ui = rememberMovieDetailsUi(movie, vm)
     val toast = rememberInAppToast()
-    val focused = rememberFocusedBounds()
     val scope = rememberCoroutineScope()
     val rows = rememberLazyListState()
     // Not keyed: it outlives the pages of a Related stack (A -> B -> Back -> A), so A can restore its card.
@@ -83,11 +75,10 @@ internal fun MonoMovieDetailsScreen(
     }
     val goFullscreen = { if (!ui.externalPlayerOn) onFullscreen() }
     BackHandler(enabled = page.overlay == DetailsOverlay.NONE) { if (page.collapsed) page.toHero() else onClose() }
-    Box(modifier.fillMaxSize().onLayerFocus(onChildFocused).trackFocusedBounds(focused)) {
+    Box(modifier.fillMaxSize().onLayerFocus(onChildFocused)) {
         MovieDetailsLayers(movie, vm, ui, page, toast, goFullscreen) { related ->
             vm.openMovie(related.movie, push = true) { relatedOpened[movie.id] = related.movie.id }
         }
-        MonoToast(toast, avoid = focused)
     }
     MovieDetailsOverlayHost(
         movie, vm, ui, page.overlay, toast,
@@ -97,7 +88,6 @@ internal fun MonoMovieDetailsScreen(
             page.overlay = DetailsOverlay.NONE
             vm.play(movie, 0L, goFullscreen)
         },
-        onSubtitlesChanged = { remaining -> removedSubs = removedSubs + (ui.subtitles - remaining.toSet()).map { it.cacheId } },
     )
 }
 
@@ -194,22 +184,16 @@ private fun MovieDetailsOverlayHost(
     toast: InAppToastState,
     onSwitch: (DetailsOverlay) -> Unit,
     onStartOver: () -> Unit,
-    onSubtitlesChanged: (List<tv.own.owntv.core.database.dao.LinkedSubtitle>) -> Unit,
 ) {
     val close = { onSwitch(DetailsOverlay.NONE) }
-    // Back from the subtitles' panel returns to the row that opened it.
-    var fromSubtitles by remember { mutableStateOf(false) }
-    LaunchedEffect(overlay) { if (overlay == DetailsOverlay.NONE) fromSubtitles = false }
     when (overlay) {
         DetailsOverlay.OPTIONS -> MovieOptionsPanel(
             movie, ui, vm, toast,
             MovieOptionsCallbacks(
                 onStartOver = onStartOver,
                 onSetTmdbName = { onSwitch(DetailsOverlay.TMDB_NAME) },
-                onDeleteSubtitles = { onSwitch(DetailsOverlay.DELETE_SUBS) },
                 onDismiss = close,
             ),
-            focusSubtitles = fromSubtitles,
         )
         DetailsOverlay.TMDB_NAME -> {
             val researching = stringResource(R.string.content_researching_tmdb)
@@ -220,16 +204,6 @@ private fun MovieDetailsOverlayHost(
                 onDismiss = close,
             )
         }
-        DetailsOverlay.DELETE_SUBS -> DeleteSubtitlesPanel(
-            ui.subtitles,
-            onDelete = { deleted ->
-                vm.deleteSubtitle(deleted.cacheId)
-                val remaining = ui.subtitles.filterNot { it.cacheId == deleted.cacheId }
-                onSubtitlesChanged(remaining)
-                if (remaining.isEmpty()) close()
-            },
-            onBack = { fromSubtitles = true; onSwitch(DetailsOverlay.OPTIONS) },
-        )
         // The keys it opened with: a background refresh of old keys must not restart a playing trailer.
         DetailsOverlay.TRAILER -> remember { ui.trailerKey }?.let { key ->
             val cantPlay = stringResource(R.string.player_trailer_blocked_title)

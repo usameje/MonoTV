@@ -81,6 +81,7 @@
     <string name="content_play_trailer">ട്രെയിലർ പ്ലേ ചെയ്യുക</string>
     <string name="content_refetch_tmdb">TMDB വിശദാംശങ്ങൾ വീണ്ടും ലഭ്യമാക്കുക</string>
     <string name="content_set_tmdb_name">TMDB പേര് സജ്ജമാക്കുക</string>
+    <string name="content_fix_info">വിവരങ്ങൾ ശരിയാക്കുക</string>
     <string name="content_close">അടയ്ക്കുക</string>
     <string name="content_rename_hint">ഈ പ്രൊഫൈലിന് മാത്രം. യഥാർഥ പേര് പുനഃസ്ഥാപിക്കാൻ ശൂന്യമായി വിടുക.</string>
     <string name="content_no_movies_here">ഇവിടെ സിനിമകളൊന്നുമില്ല.</string>
@@ -115,12 +116,15 @@
     <string name="content_rename_channel">ചാനലിന്റെ പേര് മാറ്റുക</string>
     <string name="content_reorder_channel">ചാനലിന്റെ ക്രമം മാറ്റുക</string>
     <string name="content_hide_channel">ചാനൽ മറയ്ക്കുക</string>
+    <string name="content_hidden_note">മറച്ചു. വീണ്ടും കാണിക്കാൻ:</string>
+    <string name="content_shown_again">വീണ്ടും കാണിക്കുന്നു</string>
     <string name="content_remove_history">കണ്ടവയുടെ ചരിത്രത്തിൽ നിന്ന് നീക്കുക</string>
     <string name="content_remove_continue">കാണുന്നത് തുടരുക എന്നതിൽ നിന്ന് നീക്കുക</string>
     <string name="content_title_gone">ഈ ശീർഷകം ഇപ്പോൾ നിങ്ങളുടെ പ്ലേലിസ്റ്റിൽ ഇല്ല</string>
     <string name="content_no_channels_here">ഇവിടെ ചാനലുകളൊന്നുമില്ല.</string>
     <string name="content_no_channels_found">“<xliff:g id="query">%1$s</xliff:g>” എന്നതിനായി ചാനലുകളൊന്നും കണ്ടെത്തിയില്ല</string>
     <string name="content_match_epg">EPG പൊരുത്തപ്പെടുത്തുക</string>
+    <string name="content_fix_guide">ഗൈഡ് ശരിയാക്കുക</string>
     <string name="content_catchup_title">ക്യാച്ച്-അപ്പ് · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">പിന്നോട്ട് · <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_catchup_empty">ഈ ചാനലിനായി അടുത്തിടെയുള്ള ഗൈഡ് ഡാറ്റ ഇതുവരെ ലഭ്യമല്ല — ഇതിന്റെ EPG പൊരുത്തപ്പെടുത്തിയിട്ടുണ്ടെന്ന് ഉറപ്പാക്കുക (അതിൽ ദീർഘമായി അമർത്തുക, അല്ലെങ്കിൽ EPG പൊരുത്തപ്പെടുത്തുക ഉപയോഗിക്കുക).</string>

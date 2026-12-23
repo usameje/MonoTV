@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">立即刷新</string>
     <string name="settings_refresh_description">重新生成 Android TV 主屏幕上的“继续观看”/最近观看卡片。</string>
     <string name="settings_rebuilding">正在重新生成…</string>
-    <string name="settings_done_check">完成 ✓</string>
+    <string name="settings_done_check">完成</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">已隐藏</string>
     <string name="settings_static">静态</string>
@@ -146,7 +146,6 @@
     <string name="settings_metadata_language_description">TMDB 提供的剧情、类型和标题的语言。TMDB 未翻译的字段将保持英文。详细信息按语言分别缓存，因此切换回来是即时的。</string>
     <string name="settings_metadata_key_from_phone">用其他设备获取密钥</string>
     <string name="settings_metadata_key_from_phone_desc">在任意设备（手机、电脑或另一台电视）的浏览器中打开地址，登录 TMDB 并发送密钥。无需用遥控器输入。</string>
-    <string name="settings_metadata_key_received">已接收 TMDB 密钥</string>
     <string name="settings_tmdb_api_key">TMDB API 密钥（v3）</string>
     <string name="settings_metadata_empty_title">请输入要查询的标题。</string>
     <string name="settings_metadata_server_unavailable">无法访问元数据服务器 — 请检查网络/密钥/URL。</string>
@@ -187,7 +186,6 @@
     <string name="settings_ch_paging_description">将遥控器的空闲按键分配给导航、播放和浏览操作。必要的导航按键会保持受保护。</string>
     <string name="settings_content_menus_title">长按菜单</string>
     <string name="settings_content_menus_description">重新排列或隐藏频道、电影、剧集和分集菜单中的操作</string>
-    <string name="settings_content_menus_hint">在某个操作上按“确定”可显示或隐藏它。长按“确定”拿起它，用上下键移动，再次按“确定”放下。</string>
     <string name="settings_content_menus_note">部分操作只在适用的地方出现。</string>
     <string name="settings_browsing_lists">浏览和列表</string>
     <string name="settings_browsing_description">记住直播电视、电影和剧集中的上次分类及上次项目</string>
@@ -963,7 +961,7 @@
     <string name="settings_dns_test">测试 DNS</string>
     <string name="settings_dns_explanation">自定义 DNS 可帮助绕过 ISP 级域名封锁，也可通过 SmartDNS 服务启用地理解锁。建议使用 DNS-over-HTTPS (DoH)——它会加密您的查询。</string>
     <string name="settings_dns_limitations">此设置仅影响基于 OkHttp 的流量（播放列表同步、EPG、API 调用、图像和 ExoPlayer 流）。mpv 使用系统解析器，不受此设置影响。</string>
-    <string name="settings_dns_resolved">已解析 ✓（<xliff:g id="millis">%1$d</xliff:g> 毫秒）</string>
+    <string name="settings_dns_resolved">已解析（<xliff:g id="millis">%1$d</xliff:g> 毫秒）</string>
     <string name="settings_dns_enter_server">请输入 DNS 服务器主机或 DoH URL。</string>
     <string name="settings_dns_not_reachable">无法访问 DNS 服务器。</string>
     <string name="settings_dns_timed_out">DNS 请求超时。</string>
@@ -1617,7 +1615,6 @@
     <string name="settings_theintrodb_no_key">无密钥 · 使用此网络的免费额度</string>
     <string name="settings_theintrodb_invalid">密钥未被接受</string>
     <string name="settings_theintrodb_unreachable">无法连接 TheIntroDB</string>
-    <string name="settings_theintrodb_key_received">已收到 TheIntroDB 密钥</string>
     <string name="settings_theintrodb_attribution">跳过时间由 TheIntroDB 及其社区提供。本产品未获得 TheIntroDB 的认可。</string>
     <string name="settings_heading_metadata">元数据</string>
     <string name="settings_tmdb">TMDB</string>
@@ -1625,4 +1622,5 @@
     <string name="settings_theintrodb_root_description">跳过片头、前情提要和片尾</string>
     <string name="settings_theintrodb_contribute">TheIntroDB 并未收录所有电影和剧集：时间由观众添加。如有缺失，你也可以自己添加——登录 theintrodb.org 并提交时间，所有人都能用上跳过按钮。</string>
     <string name="settings_verify_mpv_certificates">在 mpv 中验证证书</string>
+    <string name="settings_tier_built_in">内置密钥</string>
 </resources>

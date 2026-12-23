@@ -18,6 +18,7 @@ import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.shell.ShellViewModel
+import tv.own.owntv.ui.components.ToastKind
 
 /**
  * The profile's start-up choice and launcher deep links. Both wait until the shell has registered its
@@ -115,7 +116,7 @@ internal fun ShellStartupEffects(
                     }.join()
                 } else {
                     onSelectSection(MainSection.HOME)
-                    state.showToast(startupChannelUnavailable)
+                    state.showToast(startupChannelUnavailable, ToastKind.ERROR)
                 }
             }
             tv.own.owntv.core.settings.StartupMode.HOME -> Unit

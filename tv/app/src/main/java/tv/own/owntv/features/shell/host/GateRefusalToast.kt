@@ -8,7 +8,6 @@ import tv.own.owntv.R
 import tv.own.owntv.core.categorylock.PlaybackAccess
 import tv.own.owntv.core.categorylock.PlaybackGate
 import tv.own.owntv.ui.components.ToastKind
-import tv.own.owntv.ui.components.mono.MonoToast
 import tv.own.owntv.ui.components.rememberInAppToast
 
 /** Says why nothing opened when the [PlaybackGate] refused, over every screen and the player. */
@@ -22,5 +21,4 @@ internal fun GateRefusalToast(gate: PlaybackGate = koinInject()) {
             toast.show(resources.getString(text), kind = ToastKind.ERROR)
         }
     }
-    MonoToast(toast)
 }

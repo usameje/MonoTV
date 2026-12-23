@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -56,6 +57,7 @@ import tv.own.owntv.core.parser.EpgDetails
 import tv.own.owntv.ui.components.LivePlate
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.features.home.durationText
+import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.format.rememberBestDateFormatter
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
@@ -508,14 +510,21 @@ private fun OpenProgramme(
             FlowRow(Modifier.padding(top = 16.mpx), horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalArrangement = Arrangement.spacedBy(10.mpx)) {
                 buttons.forEachIndexed { i, (label, enabled, _) ->
                     val on = inActions && i == action
-                    Text(
-                        (if (checked[i]) "✓ " else "") + label,
-                        style = stageText(16, 700), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        color = when { on -> a.onAccent; enabled -> StageColors.Text; else -> StageColors.Dim },
-                        modifier = Modifier
+                    Row(
+                        Modifier
                             .background(if (on) a.accent else Color(0xFF1A2427), RoundedCornerShape(12.mpx))
                             .padding(horizontal = 18.mpx, vertical = 10.mpx),
-                    )
+                        horizontalArrangement = Arrangement.spacedBy(8.mpx),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        // White in both themes: the pill itself is dark in both.
+                        if (checked[i]) OwnTVIcon(OwnTVIcon.CHECK, if (on) a.onAccent else Color.White, Modifier.size(18.mpx))
+                        Text(
+                            label,
+                            style = stageText(16, 700), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            color = when { on -> a.onAccent; enabled -> StageColors.Text; else -> StageColors.Dim },
+                        )
+                    }
                 }
             }
         }

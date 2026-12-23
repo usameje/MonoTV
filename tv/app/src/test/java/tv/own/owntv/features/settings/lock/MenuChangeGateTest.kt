@@ -6,8 +6,6 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import tv.own.owntv.core.categorylock.GUARDED_MENU_ACTIONS
 import tv.own.owntv.core.categorylock.MenuChangeGuard
-import tv.own.owntv.ui.components.MenuAction
-import tv.own.owntv.ui.components.guardedBy
 
 class MenuChangeGateTest {
     private var ask: MenuChangeGuard.Ask? = MenuChangeGuard.Ask(profileId = 1, pin = "stored", epoch = 0)
@@ -15,7 +13,7 @@ class MenuChangeGateTest {
     private var runs = 0
     private val gate = MenuChangeGate({ ask }, { stillValid })
 
-    private fun click(key: String) = MenuAction(key, key) { runs++ }.guardedBy(gate).onClick()
+    private fun click(key: String) = gate.guarding(key) { runs++ }()
 
     @Test
     fun nothingToConfirm_runsAtOnce() {

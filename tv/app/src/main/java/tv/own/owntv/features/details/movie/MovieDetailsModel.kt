@@ -64,7 +64,6 @@ internal data class MovieDetailsUi(
     val progress: Float?,
     val externalPlayerOn: Boolean,
     val similar: List<SimilarMovieItem>,
-    val subtitles: List<LinkedSubtitle>,
 )
 
 /** What the provider and TMDB know before the merge, read straight from the entities. */
@@ -82,7 +81,7 @@ private data class MovieSources(
 )
 
 @Composable
-internal fun rememberMovieDetailsUi(movie: MovieEntity, vm: MovieViewModel, removedSubs: Set<Long>): MovieDetailsUi {
+internal fun rememberMovieDetailsUi(movie: MovieEntity, vm: MovieViewModel): MovieDetailsUi {
     val selectedMovieMeta by vm.selectedMovieMeta.collectAsStateWithLifecycle()
     val selectedMovie by vm.selectedMovie.collectAsStateWithLifecycle()
     val movieProgress by vm.movieProgress.collectAsStateWithLifecycle()
@@ -100,10 +99,8 @@ internal fun rememberMovieDetailsUi(movie: MovieEntity, vm: MovieViewModel, remo
     }
     val categoryName = movie.categoryId?.let { id -> railItems.firstOrNull { it.key == LiveKey.Folder(id) } }
         ?.let { ProviderTags.parse(it.displayLabel(R.string.content_category_all_movies)).name }
-    var loadedSubs by remember(movie.id) { mutableStateOf<List<LinkedSubtitle>>(emptyList()) }
-    LaunchedEffect(movie.id) { loadedSubs = runCatching { vm.downloadedSubtitles(movie) }.getOrDefault(emptyList()) }
-    // A deletion is written in the background: the page drops it at once instead of reading again.
-    val subtitles = remember(loadedSubs, removedSubs) { loadedSubs.filterNot { it.cacheId in removedSubs } }
+    var subtitles by remember(movie.id) { mutableStateOf<List<LinkedSubtitle>>(emptyList()) }
+    LaunchedEffect(movie.id) { subtitles = runCatching { vm.downloadedSubtitles(movie) }.getOrDefault(emptyList()) }
     // The real size once it is stored (playback or get_vod_info): the badge changes in place, nothing moves.
     val qualityRank = tv.own.owntv.features.vod.mono.rememberMovieQualityRank(movie)
     val language = currentMetadataLanguage()
@@ -129,7 +126,7 @@ internal fun rememberMovieDetailsUi(movie: MovieEntity, vm: MovieViewModel, remo
         completed = completed, resumable = resumable, positionMs = pos,
         remainingSecs = remainingSeconds(pos, dur, completed),
         progress = progressFraction(pos, dur, completed)?.takeIf { resumable },
-        externalPlayerOn = externalPlayerOn, similar = similar, subtitles = subtitles,
+        externalPlayerOn = externalPlayerOn, similar = similar,
     )
 }
 

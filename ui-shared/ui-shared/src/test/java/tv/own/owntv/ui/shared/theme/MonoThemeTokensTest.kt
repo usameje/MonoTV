@@ -121,10 +121,22 @@ class MonoThemeTokensTest {
                 assertTrue("$label: rating band $i on focusFill contrast %.2f < 4.5".format(ratio), ratio >= 4.5)
             }
 
-            assertTrue(
-                "$label: popupSurface alpha %.2f < 0.96".format(p.popupSurface.alpha),
-                p.popupSurface.alpha >= 0.96f,
-            )
+            assertTrue("$label: popupSurface alpha %.2f < 0.85".format(p.popupSurface.alpha), p.popupSurface.alpha >= 0.85f)
+            // The worst that can be behind a popup is a white picture.
+            val dimmed = compositeOver(p.scrim, Color.White)
+            for ((name, popup) in listOf(
+                "over the scrim" to compositeOver(p.popupSurface, dimmed),
+                "without a scrim" to compositeOver(p.popupSurfaceBare, Color.White),
+            )) {
+                val text = contrastRatio(p.onBackground, popup)
+                assertTrue("$label: text on a popup $name %.2f < 7.0".format(text), text >= 7.0)
+                for ((ink, color) in listOf("muted" to p.onSurfaceMuted, "accent" to p.accent, "error" to p.error)) {
+                    val ratio = contrastRatio(color, popup)
+                    assertTrue("$label: $ink on a popup $name %.2f < 4.5".format(ratio), ratio >= 4.5)
+                }
+                val lit = contrastRatio(p.onBackground, compositeOver(p.buttonFill, popup))
+                assertTrue("$label: the chosen row of a popup $name %.2f < 4.5".format(lit), lit >= 4.5)
+            }
             assertTrue(
                 "$label: popupBorder alpha must be > 0",
                 p.popupBorder.alpha > 0f,

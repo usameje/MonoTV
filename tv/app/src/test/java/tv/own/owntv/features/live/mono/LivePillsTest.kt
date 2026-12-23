@@ -25,10 +25,10 @@ class LivePillsTest {
     }
 
     @Test
-    fun `the guide has no category pill, the others keep their order`() {
+    fun `the guide has the day and no category pill, the others keep their order`() {
         val lists = listOf(LiveKey.All, LiveKey.Favorites, LiveKey.History)
-        assertEquals(listOf(LivePill.HOME, LivePill.FAVORITES, LivePill.RECENT, LivePill.GUIDE, LivePill.SEARCH), LivePills.shown(lists, guide = true))
-        assertEquals(listOf(LivePill.HOME, LivePill.GUIDE, LivePill.SEARCH), LivePills.shown(listOf(LiveKey.All), guide = true))
+        assertEquals(listOf(LivePill.HOME, LivePill.FAVORITES, LivePill.RECENT, LivePill.DAY, LivePill.GUIDE, LivePill.SEARCH), LivePills.shown(lists, guide = true))
+        assertEquals(listOf(LivePill.HOME, LivePill.DAY, LivePill.GUIDE, LivePill.SEARCH), LivePills.shown(listOf(LiveKey.All), guide = true))
     }
 
     @Test
@@ -58,7 +58,7 @@ class LivePillsTest {
         assertNull(LivePills.beside(LivePill.HOME, all, towardsEnd = false))
         assertEquals(LivePill.HOME, LivePills.beside(LivePill.CATEGORY, all, towardsEnd = false))
         assertEquals(LivePill.FAVORITES, LivePills.beside(LivePill.CATEGORY, all, towardsEnd = true))
-        assertEquals(LivePill.RECENT, LivePills.beside(LivePill.GUIDE, all, towardsEnd = false))
+        assertEquals(LivePill.DAY, LivePills.beside(LivePill.GUIDE, all, towardsEnd = false))
         assertNull(LivePills.beside(LivePill.SEARCH, all, towardsEnd = true))
         val short = listOf(LivePill.CATEGORY, LivePill.GUIDE, LivePill.SEARCH)
         assertEquals("over the ones that are not there", LivePill.GUIDE, LivePills.beside(LivePill.CATEGORY, short, towardsEnd = true))
@@ -73,7 +73,7 @@ class LivePillsTest {
     }
 
     @Test
-    fun `in the guide the lists' pills stand over the category list, the other two over the timetable`() {
+    fun `in the guide the lists' pills stand over the category list, the others over the timetable`() {
         assertEquals(listOf(LivePill.HOME, LivePill.CATEGORY, LivePill.FAVORITES, LivePill.RECENT), all.filter(LivePills::overCategories))
         val centres = mapOf(LivePill.CATEGORY to 0.12f, LivePill.FAVORITES to 0.28f, LivePill.RECENT to 0.42f, LivePill.GUIDE to 0.80f, LivePill.SEARCH to 0.91f)
         val pane = 1089.dp

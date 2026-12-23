@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">Freskatu orain</string>
     <string name="settings_refresh_description">Berreraiki Android TV hasierako Jarraitu ikusten / azken txartelak.</string>
     <string name="settings_rebuilding">Berreraikitzen…</string>
-    <string name="settings_done_check">Eginda ✓</string>
+    <string name="settings_done_check">Eginda</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Ezkutatuta</string>
     <string name="settings_static">Estatikoa</string>
@@ -157,7 +157,6 @@
     <string name="settings_metadata_language_description">TMDBren sinopsien, generoen eta izenburuen hizkuntza. TMDBk itzuli ez dituen eremuak ingelesez geratzen dira. Xehetasunak hizkuntzako gordetzen dira cachean, beraz atzera aldatzea berehalakoa da.</string>
     <string name="settings_metadata_key_from_phone">Lortu gakoa beste gailu batetik</string>
     <string name="settings_metadata_key_from_phone_desc">Eskaneatu kodea telefono, tableta edo ordenagailu batekin, hasi saioa TMDBn bertan eta bidali gakoa. Ez dago ezer idazterik urrutiko agintearekin.</string>
-    <string name="settings_metadata_key_received">TMDB gakoa jaso da</string>
     <string name="settings_tmdb_api_key">TMDB API gakoa (v3)</string>
     <string name="settings_metadata_empty_title">Idatzi bilatzeko izenburu bat.</string>
     <string name="settings_metadata_server_unavailable">Ezin izan da metadatuen zerbitzaria atzitu — egiaztatu sarea / gakoa / URLa.</string>
@@ -236,7 +235,6 @@
     <string name="settings_ch_paging_description">Esleitu urrutiko aginteko botoi libreak nabigazio funtsezkoa babestuta mantenduz</string>
     <string name="settings_content_menus_title">Luze sakatzeko menuak</string>
     <string name="settings_content_menus_description">Berrantolatu edo ezkutatu kanal-, film-, telesail- eta atal-menuetako ekintzak</string>
-    <string name="settings_content_menus_hint">Sakatu Ados ekintza batean hura erakusteko edo ezkutatzeko. Eutsi Ados hartzeko, mugitu Gora eta Behera, eta sakatu Ados berriro uzteko.</string>
     <string name="settings_content_menus_note">Ekintza batzuk dagozkien lekuetan bakarrik agertzen dira.</string>
     <string name="settings_browsing_lists">Arakatzea eta zerrendak</string>
     <string name="settings_browsing_description">Gogoratu azken kategoria eta azken elementua Zuzeneko telebistan, Filmetan eta Telesailetan</string>
@@ -1080,7 +1078,7 @@
     <string name="settings_dns_test">Probatu DNSa</string>
     <string name="settings_dns_explanation">DNS pertsonalizatuak ISPren mailako domeinu-blokeoak saihesten edo geo-desblokeoa ahalbidetzen lagun dezake SmartDNS zerbitzuen bidez. DNS-over-HTTPS (DoH) gomendatzen da — zure bilaketak enkriptatzen ditu.</string>
     <string name="settings_dns_limitations">Ezarpen honek OkHttp oinarritutako trafikoari soilik eragiten dio (erreprodukzio-zerrenden sinkronizazioa, EPG, API deiak, irudiak, ExoPlayer jarioak). mpv-k sistemaren ebazlea erabiltzen du eta ez du eraginik jasotzen.</string>
-    <string name="settings_dns_resolved">Proba gainditu da ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">Proba gainditu da (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Idatzi DNS zerbitzari baten ostalaria edo DoH URL bat.</string>
     <string name="settings_dns_not_reachable">DNS zerbitzaria ez dago eskuragarri.</string>
     <string name="settings_dns_timed_out">DNS eskaerak denbora-muga gainditu du.</string>
@@ -1657,7 +1655,6 @@
     <string name="settings_theintrodb_no_key">Gakorik ez · sare honen doako kuota</string>
     <string name="settings_theintrodb_invalid">Gakoa ez da onartu</string>
     <string name="settings_theintrodb_unreachable">Ezin izan da TheIntroDBra iritsi</string>
-    <string name="settings_theintrodb_key_received">TheIntroDB gakoa jaso da</string>
     <string name="settings_theintrodb_attribution">Saltatzeko denborak TheIntroDBk eta bere komunitateak ematen dituzte. Produktu hau ez du TheIntroDBk babesten.</string>
     <string name="settings_heading_metadata">Metadatuak</string>
     <string name="settings_tmdb">TMDB</string>
@@ -1665,4 +1662,5 @@
     <string name="settings_theintrodb_root_description">Saltatu sarrera, laburpena eta kredituak</string>
     <string name="settings_theintrodb_contribute">TheIntroDBk ez ditu film eta serie guztiak: ikusleek gehitzen dituzte denborak. Bat falta bada, zuk zeuk gehi dezakezu: hasi saioa theintrodb.org gunean eta bidali denborak, eta denek izango dute saltatzeko botoia.</string>
     <string name="settings_verify_mpv_certificates">Egiaztatu ziurtagiriak mpv-n</string>
+    <string name="settings_tier_built_in">Gako integratua</string>
 </resources>

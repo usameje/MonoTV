@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">Nu vernieuwen</string>
     <string name="settings_refresh_description">Bouw de kaarten voor Verder kijken en recent bekeken opnieuw op het startscherm van Android TV op.</string>
     <string name="settings_rebuilding">Opnieuw opbouwen…</string>
-    <string name="settings_done_check">Gereed ✓</string>
+    <string name="settings_done_check">Gereed</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Verborgen</string>
     <string name="settings_static">Statisch</string>
@@ -147,7 +147,6 @@
     <string name="settings_metadata_language_description">Taal voor plots, genres en titels van TMDB. Velden die TMDB niet heeft vertaald blijven in het Engels. Details worden per taal gecachet, dus terugschakelen gaat direct.</string>
     <string name="settings_metadata_key_from_phone">Sleutel ophalen via een ander apparaat</string>
     <string name="settings_metadata_key_from_phone_desc">Open het adres in een browser op een willekeurig apparaat — telefoon, computer of een andere tv — log daar in bij TMDB en stuur de sleutel door. Niets te typen met de afstandsbediening.</string>
-    <string name="settings_metadata_key_received">TMDB-sleutel ontvangen</string>
     <string name="settings_tmdb_api_key">TMDB-API-sleutel (v3)</string>
     <string name="settings_metadata_empty_title">Voer een titel in om op te zoeken.</string>
     <string name="settings_metadata_server_unavailable">Kan de server voor metagegevens niet bereiken — controleer netwerk / sleutel / URL.</string>
@@ -188,7 +187,6 @@
     <string name="settings_ch_paging_description">Wijs vrije knoppen toe aan navigatie, afspelen en bladeren. Essentiële navigatieknoppen blijven beveiligd.</string>
     <string name="settings_content_menus_title">Menu’s bij lang indrukken</string>
     <string name="settings_content_menus_description">Wijzig de volgorde van de acties in de menu’s voor zenders, films, series en afleveringen, of verberg ze</string>
-    <string name="settings_content_menus_hint">Druk op OK op een actie om hem te tonen of te verbergen. Houd OK ingedrukt om hem op te pakken, verplaats hem met Omhoog en Omlaag en druk nogmaals op OK om hem neer te zetten.</string>
     <string name="settings_content_menus_note">Sommige acties verschijnen alleen waar ze van toepassing zijn.</string>
     <string name="settings_browsing_lists">Bladeren en lijsten</string>
     <string name="settings_browsing_description">Onthoud de laatste categorie en het laatste item in live-tv, Films en Series</string>
@@ -981,7 +979,7 @@
     <string name="settings_dns_test">DNS testen</string>
     <string name="settings_dns_explanation">Aangepaste DNS kan helpen om domeinblokkades door je internetprovider te omzeilen of geografische blokkades via SmartDNS-services op te heffen. DNS-over-HTTPS (DoH) wordt aanbevolen — hiermee worden je zoekopdrachten versleuteld.</string>
     <string name="settings_dns_limitations">Deze instelling is alleen van invloed op verkeer op basis van OkHttp (afspeellijsten synchroniseren, EPG, API-aanroepen, afbeeldingen en ExoPlayer-streams). mpv gebruikt de systeemresolver en wordt niet beïnvloed.</string>
-    <string name="settings_dns_resolved">Omgezet ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">Omgezet (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Voer de host van een DNS-server of een DoH-URL in.</string>
     <string name="settings_dns_not_reachable">DNS-server is niet bereikbaar.</string>
     <string name="settings_dns_timed_out">Er is een time-out opgetreden bij het DNS-verzoek.</string>
@@ -1657,7 +1655,6 @@
     <string name="settings_theintrodb_no_key">Geen sleutel · het gratis tegoed van dit netwerk</string>
     <string name="settings_theintrodb_invalid">Sleutel niet geaccepteerd</string>
     <string name="settings_theintrodb_unreachable">TheIntroDB is niet bereikbaar</string>
-    <string name="settings_theintrodb_key_received">TheIntroDB-sleutel ontvangen</string>
     <string name="settings_theintrodb_attribution">De tijden om over te slaan komen van TheIntroDB en zijn community. Dit product wordt niet onderschreven door TheIntroDB.</string>
     <string name="settings_heading_metadata">Metadata</string>
     <string name="settings_tmdb">TMDB</string>
@@ -1665,4 +1662,5 @@
     <string name="settings_theintrodb_root_description">Intro, terugblik en aftiteling overslaan</string>
     <string name="settings_theintrodb_contribute">TheIntroDB heeft niet elke film en serie: de tijden worden door kijkers toegevoegd. Mist er een, dan kun je die zelf toevoegen: log in op theintrodb.org en stuur de tijden in, dan krijgt iedereen de overslaanknop.</string>
     <string name="settings_verify_mpv_certificates">Certificaten controleren in mpv</string>
+    <string name="settings_tier_built_in">Ingebouwde sleutel</string>
 </resources>

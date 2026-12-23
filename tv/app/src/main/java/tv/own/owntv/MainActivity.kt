@@ -50,6 +50,10 @@ import tv.own.owntv.ui.theme.LocalGlass
 import tv.own.owntv.ui.theme.LocalUiFontScaleFactor
 import tv.own.owntv.ui.theme.OwnTVTheme
 import tv.own.owntv.core.theme.UiFontScale
+import tv.own.owntv.ui.components.InAppToastState
+import tv.own.owntv.ui.components.LocalInAppToast
+import tv.own.owntv.ui.components.ToastKind
+import tv.own.owntv.ui.components.mono.MonoToastHost
 
 open class MainActivity : ComponentActivity() {
     companion object {
@@ -105,6 +109,14 @@ open class MainActivity : ComponentActivity() {
     private val localeStore: tv.own.owntv.core.i18n.LocaleStore by inject()
     private var pendingDeepLink by mutableStateOf<LauncherDeepLink?>(null)
 
+    /** The app's one toast. Also takes what the player and recordings say while this activity is on screen. */
+    private val toast = InAppToastState()
+    private val noticeSink = tv.own.owntv.core.ui.UserNotice.Sink { text ->
+        if (isInPictureInPictureMode) return@Sink null
+        val message = toast.show(text, kind = ToastKind.ERROR)
+        return@Sink { toast.dismiss(message) }
+    }
+
     /**
      * Wrap the Activity base with the selected locale so its own `Resources` resolve correctly —
      * Application wrapping alone leaves the Activity wrong, because
@@ -144,6 +156,7 @@ open class MainActivity : ComponentActivity() {
         // A picture-in-picture window only pauses the activity, so playback there never reaches this.
         if (!isChangingConfigurations) visibility.activityStopped()
         handOff.onActivityStopped()
+        if (tv.own.owntv.core.ui.UserNotice.sink === noticeSink) tv.own.owntv.core.ui.UserNotice.sink = null
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
@@ -166,6 +179,7 @@ open class MainActivity : ComponentActivity() {
         super.onStart()
         // Paired with onStop (see [onVisibility]); notably the TV screensaver, which kicks in during a long pause.
         visibility.activityStarted()
+        tv.own.owntv.core.ui.UserNotice.sink = noticeSink
         // Staleness-based auto refresh on resume (interval modes only — STARTUP is cold-start only). The
         // ViewModel throttles this internally so a quick toggle doesn't re-run the check.
         shellViewModel.checkAutoRefresh(includeStartup = false)
@@ -418,6 +432,7 @@ open class MainActivity : ComponentActivity() {
                     LocalGlass provides glassConfig,
                     LocalBlurredBackdrop provides blurred,
                     LocalBackground provides background,
+                    LocalInAppToast provides toast,
                 ) {
                     // Wrap the shell in the locale locals (LocalResources/LocalContext/
                     // LocalConfiguration/LocalLayoutDirection) for the currently selected locale, and
@@ -532,6 +547,7 @@ open class MainActivity : ComponentActivity() {
                             else -> Unit
                         }
                         } // end foreground Box (above the background layer)
+                        MonoToastHost(toast)
                     }
                     } // end MonoShellTheme
                     } // end LocalizedContent

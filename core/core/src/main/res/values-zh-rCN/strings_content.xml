@@ -73,6 +73,7 @@
     <string name="content_play_trailer">播放预告片</string>
     <string name="content_refetch_tmdb">重新获取 TMDB 详情</string>
     <string name="content_set_tmdb_name">设置 TMDB 名称</string>
+    <string name="content_fix_info">修正信息</string>
     <string name="content_close">关闭</string>
     <string name="content_rename_hint">仅对此用户档案生效。留空可恢复原始名称。</string>
     <string name="content_no_movies_here">这里没有电影。</string>
@@ -106,12 +107,15 @@
     <string name="content_rename_channel">重命名频道</string>
     <string name="content_reorder_channel">重新排列频道</string>
     <string name="content_hide_channel">隐藏频道</string>
+    <string name="content_hidden_note">已隐藏。重新显示：</string>
+    <string name="content_shown_again">已重新显示</string>
     <string name="content_remove_history">从观看记录中移除</string>
     <string name="content_remove_continue">从“继续观看”中移除</string>
     <string name="content_title_gone">此内容已不在您的播放列表中</string>
     <string name="content_no_channels_here">这里没有频道。</string>
     <string name="content_no_channels_found">未找到与“<xliff:g id="query">%1$s</xliff:g>”相关的频道</string>
     <string name="content_match_epg">匹配电子节目指南（EPG）</string>
+    <string name="content_fix_guide">修正节目指南</string>
     <string name="content_catchup_title">回看 · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">回退 · <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_catchup_empty">此频道暂时没有近期节目指南数据——请确保其电子节目指南（EPG）已匹配（长按该频道，或使用“匹配电子节目指南（EPG）”）。</string>

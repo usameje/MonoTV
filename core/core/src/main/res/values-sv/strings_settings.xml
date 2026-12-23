@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">Uppdatera nu</string>
     <string name="settings_refresh_description">Skapa om korten för Fortsätt titta och senaste innehåll på Android TV-startskärmen.</string>
     <string name="settings_rebuilding">Skapar om…</string>
-    <string name="settings_done_check">Klart ✓</string>
+    <string name="settings_done_check">Klart</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Dold</string>
     <string name="settings_static">Statisk</string>
@@ -147,7 +147,6 @@
     <string name="settings_metadata_language_description">Språk för handling, genrer och titlar från TMDB. Fält som TMDB inte har översatt förblir på engelska. Detaljer cachas per språk, så att byta tillbaka går direkt.</string>
     <string name="settings_metadata_key_from_phone">Hämta nyckeln från en annan enhet</string>
     <string name="settings_metadata_key_from_phone_desc">Öppna adressen i en webbläsare på valfri enhet – telefon, dator eller en annan tv – logga in på TMDB där och skicka över nyckeln. Inget att skriva med fjärrkontrollen.</string>
-    <string name="settings_metadata_key_received">TMDB-nyckel mottagen</string>
     <string name="settings_tmdb_api_key">TMDB API-nyckel (v3)</string>
     <string name="settings_metadata_empty_title">Ange en titel att söka efter.</string>
     <string name="settings_metadata_server_unavailable">Det gick inte att nå metadataservern — kontrollera nätverket / nyckeln / webbadressen.</string>
@@ -188,7 +187,6 @@
     <string name="settings_ch_paging_description">Tilldela lediga knappar till navigering, uppspelning och bläddring. Viktiga navigeringsknappar förblir skyddade.</string>
     <string name="settings_content_menus_title">Menyer vid långt tryck</string>
     <string name="settings_content_menus_description">Ändra ordningen på eller dölj åtgärderna i menyerna för kanaler, filmer, serier och avsnitt</string>
-    <string name="settings_content_menus_hint">Tryck på OK på en åtgärd för att visa eller dölja den. Håll in OK för att plocka upp den, flytta den upp och ner och tryck på OK igen för att släppa den.</string>
     <string name="settings_content_menus_note">Vissa åtgärder visas bara där de passar.</string>
     <string name="settings_browsing_lists">Bläddring och listor</string>
     <string name="settings_browsing_description">Kom ihåg den senaste kategorin och det senaste objektet i live-tv, filmer och serier</string>
@@ -981,7 +979,7 @@
     <string name="settings_dns_test">Testa DNS</string>
     <string name="settings_dns_explanation">Anpassad DNS kan hjälpa till att kringgå domänblockering på internetleverantörsnivå eller möjliggöra geografisk avblockering via SmartDNS-tjänster. DNS-over-HTTPS (DoH) rekommenderas – det krypterar dina uppslagningar.</string>
     <string name="settings_dns_limitations">Den här inställningen påverkar endast OkHttp-baserad trafik (synkronisering av spellistor, EPG, API-anrop, bilder, ExoPlayer-strömmar). mpv använder systemets resolver och påverkas inte.</string>
-    <string name="settings_dns_resolved">Uppslagning klar ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">Uppslagning klar (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Ange ett värdnamn för en DNS-server eller en DoH-URL.</string>
     <string name="settings_dns_not_reachable">Det går inte att nå DNS-servern.</string>
     <string name="settings_dns_timed_out">Tidsgränsen för DNS-begäran överskreds.</string>
@@ -1657,7 +1655,6 @@
     <string name="settings_theintrodb_no_key">Ingen nyckel · den fria kvoten för det här nätverket</string>
     <string name="settings_theintrodb_invalid">Nyckeln godtogs inte</string>
     <string name="settings_theintrodb_unreachable">Det gick inte att nå TheIntroDB</string>
-    <string name="settings_theintrodb_key_received">TheIntroDB-nyckel mottagen</string>
     <string name="settings_theintrodb_attribution">Tiderna kommer från TheIntroDB och dess gemenskap. Den här produkten stöds inte av TheIntroDB.</string>
     <string name="settings_heading_metadata">Metadata</string>
     <string name="settings_tmdb">TMDB</string>
@@ -1665,4 +1662,5 @@
     <string name="settings_theintrodb_root_description">Hoppa över intro, sammanfattning och eftertexter</string>
     <string name="settings_theintrodb_contribute">TheIntroDB har inte alla filmer och serier: tiderna läggs till av tittare. Saknas en kan du lägga till den själv – logga in på theintrodb.org och skicka in tiderna, så får alla hoppa över-knappen.</string>
     <string name="settings_verify_mpv_certificates">Verifiera certifikat i mpv</string>
+    <string name="settings_tier_built_in">Inbyggd nyckel</string>
 </resources>

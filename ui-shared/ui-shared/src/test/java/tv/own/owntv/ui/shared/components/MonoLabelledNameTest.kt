@@ -51,7 +51,7 @@ class MonoLabelledNameTest {
         val gap = if (rtl) name.left - badge.right else badge.left - name.right
         assertTrue("right after the name: $gap", gap in 8f..40f)
         assertTrue("on the same line", badge.center.y in name.top..name.bottom)
-        assertEquals("the row keeps its height", 48f * DENSITY, row.height, 1f)
+        assertEquals("the row keeps its height", MonoSidePanelDefaults.RowHeight.value * DENSITY, row.height, 1f)
     }
 
     @Test fun oneWordLtr() = place("North Sports", "4K", rtl = false).checkOneLine(rtl = false)
@@ -62,12 +62,12 @@ class MonoLabelledNameTest {
 
     @Test fun aLatinNameInArabicHasItOnItsLeft() = place("North Sports", "M RAW", rtl = true).checkOneLine(rtl = true)
 
-    @Test fun aRowWithoutALabelIsAsTall() = assertEquals(48f * DENSITY, place("North Sports", null, rtl = false).row.height, 1f)
+    @Test fun aRowWithoutALabelIsAsTall() = assertEquals(MonoSidePanelDefaults.RowHeight.value * DENSITY, place("North Sports", null, rtl = false).row.height, 1f)
 
     private fun compact(rtl: Boolean) {
         val placed = place("A category with a very long name that needs a second line", "RAW", rtl, width = 236, compact = true)
         val badge = placed.badge!!
-        assertEquals("the low row keeps its height", 40f * DENSITY, placed.row.height, 1f)
+        assertEquals("the low row keeps its height", MonoSidePanelDefaults.CompactRowHeight.value * DENSITY, placed.row.height, 1f)
         assertTrue("one line", placed.name.height < 30f * DENSITY)
         assertTrue("room for the name: ${placed.name.width}", placed.name.width >= 90f * DENSITY)
         assertTrue("beside it, whole", if (rtl) badge.right <= placed.name.left else badge.left >= placed.name.right)

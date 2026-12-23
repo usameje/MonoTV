@@ -54,7 +54,7 @@ internal fun guideProgrammeActions(
         recordLabel = stringResource(
             when (status) {
                 tv.own.owntv.core.model.RecordingStatus.RECORDING -> R.string.recording_stop
-                tv.own.owntv.core.model.RecordingStatus.SCHEDULED -> R.string.common_cancel
+                tv.own.owntv.core.model.RecordingStatus.SCHEDULED -> R.string.recording_cancel
                 else -> R.string.recording_record
             },
         ),

@@ -115,6 +115,16 @@ object PlaybackErrorLog {
 
     private fun file(context: Context) = File(context.filesDir, FILE_NAME)
 
+    /** Engine text as it is kept: no credentials, no address, no host. */
+    internal fun technicalText(text: String): String = HttpClient.redactUrl(LogScrub.clean(text))
+
+    /** What an error entry says: the [failure] the player settled on, then the engine's own [raw] words. */
+    internal fun errorText(failure: PlaybackFailure, raw: String?): String = when {
+        raw == null -> failure.toString()
+        failure is PlaybackFailure.Raw && failure.message in raw -> raw
+        else -> "$failure: $raw"
+    }
+
     /** Append an error (fire-and-forget; trims to the newest [MAX]). */
     fun log(context: Context, engine: String, live: Boolean, info: ErrorInfo) {
         if (info.reason == null && info.raw == null) return // nothing useful to keep
@@ -126,7 +136,7 @@ object PlaybackErrorLog {
                 live = live,
                 reason = info.reason,
                 spec = null,
-                raw = info.raw?.let(HttpClient::redactUrl),
+                raw = info.raw?.let(::technicalText),
                 model = deviceModel(),
                 android = androidVersion(),
                 codec = info.spec?.codec,
@@ -156,7 +166,7 @@ object PlaybackErrorLog {
                 live = live,
                 reason = reason,
                 spec = null,
-                raw = detail?.let(HttpClient::redactUrl),
+                raw = detail?.let(::technicalText),
                 model = deviceModel(),
                 android = androidVersion(),
                 kind = Kind.EVENT,
@@ -174,7 +184,7 @@ object PlaybackErrorLog {
                 live = live,
                 reason = PlayerFailureReason.STREAM_REPORT,
                 spec = title?.let(HttpClient::redactUrl),
-                raw = snapshot.let(HttpClient::redactUrl),
+                raw = technicalText(snapshot),
                 model = deviceModel(),
                 android = androidVersion(),
                 kind = Kind.REPORT,
@@ -241,7 +251,7 @@ object PlaybackErrorLog {
                 reason = persistedReason.semantic,
                 legacyReason = persistedReason.legacyText,
                 spec = o.optString("spec").takeIf { it.isNotEmpty() }?.let(HttpClient::redactUrl),
-                raw = o.optString("raw").takeIf { it.isNotEmpty() }?.let(HttpClient::redactUrl),
+                raw = o.optString("raw").takeIf { it.isNotEmpty() }?.let(::technicalText),
                 model = o.optString("model"),
                 android = o.optString("android"),
                 codec = o.optString("codec").takeIf { it.isNotEmpty() },

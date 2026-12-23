@@ -614,12 +614,6 @@ class MovieViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    /** Whether "Remove from history" has anything to remove for [movie]. */
-    suspend fun isInHistory(movie: MovieEntity): Boolean {
-        val pid = currentProfileId() ?: return false
-        return historyDao.exists(pid, MediaType.MOVIE, movie.id)
-    }
-
     val favoriteIds: StateFlow<Set<Long>> = ctx
         .flatMapLatest { favoriteDao.observeFavoriteIds(it.profileId, MediaType.MOVIE) }
         .map { it.toSet() }
@@ -920,13 +914,9 @@ class MovieViewModel(
         }
     }
 
-    /** Downloaded OpenSubtitles subtitles for this movie (long-press "Delete subtitles" popup). */
+    /** Downloaded OpenSubtitles subtitles for this movie, for its details page. */
     suspend fun downloadedSubtitles(movie: MovieEntity): List<tv.own.owntv.core.database.dao.LinkedSubtitle> =
         subtitleController.downloadsForMovie(movie)
-
-    fun deleteSubtitle(cacheId: Long) {
-        viewModelScope.launch { subtitleController.deleteCached(cacheId) }
-    }
 
     fun toggleFavorite(movie: MovieEntity) {
         viewModelScope.launch {

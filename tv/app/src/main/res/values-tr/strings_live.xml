@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="live_preview_off">Canlı önizleme Ayarlar\'da kapalı</string>
     <string name="live_preview_offline">İnternet bağlantısı yok</string>
     <string name="live_preview_account_busy">Bu hesap şu anda başka bir yerde oynatılıyor</string>
@@ -24,6 +24,16 @@
     <string name="live_failure_decoder">TV şu anda başka bir video oynatıyor. Birazdan tekrar deneyin.</string>
     <string name="live_failure_failed">Kanal başlamadı. Birazdan tekrar deneyin.</string>
     <string name="live_failure_change_channel">Kanal değiştir</string>
+    <string name="vod_failure_title">Bu video şu anda kullanılamıyor</string>
+    <string name="vod_failure_title_tv">Bu video bu TV\'de oynatılamıyor</string>
+    <string name="vod_failure_not_found">Sağlayıcıda bu video şu anda yok. Daha sonra tekrar deneyin.</string>
+    <string name="vod_failure_refused">Sağlayıcı bu videoyu reddetti. Nedenini sağlayıcınıza sorun.</string>
+    <string name="vod_failure_format">Bu TV, videonun biçimini oynatamıyor. Başka bir video seçin.</string>
+    <string name="vod_failure_protected">Bu video kopyaya karşı korumalı. Başka bir video seçin.</string>
+    <string name="vod_failure_failed">Video başlamadı veya durdu. Birazdan tekrar deneyin.</string>
+    <string name="vod_failure_damaged">Dosya bozuk veya eksik. Başka bir video seçin.</string>
+    <string name="vod_failure_not_streaming">Yüklenirken izlenemez. Önce indirin, sonra izleyin.</string>
+    <string name="vod_failure_hardware">Bunun için “<xliff:g id="setting">%1$s</xliff:g>” gerekiyor. Ayarlar\'dan açın.</string>
     <string name="live_pill_guide">TV rehberi</string>
     <string name="live_pill_channels">Kanallar</string>
     <string name="live_without_guide">Rehbersiz (%1$s)</string>

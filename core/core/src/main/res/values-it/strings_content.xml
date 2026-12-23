@@ -89,6 +89,7 @@
     <string name="content_play_trailer">Riproduci il trailer</string>
     <string name="content_refetch_tmdb">Recupera di nuovo i dettagli TMDB</string>
     <string name="content_set_tmdb_name">Imposta nome TMDB</string>
+    <string name="content_fix_info">Correggi le informazioni</string>
     <string name="content_close">Chiudi</string>
     <string name="content_rename_hint">Solo per questo profilo. Lascia vuoto per ripristinare il nome originale.</string>
     <string name="content_no_movies_here">Nessun film qui.</string>
@@ -124,12 +125,15 @@
     <string name="content_rename_channel">Rinomina canale</string>
     <string name="content_reorder_channel">Riordina canale</string>
     <string name="content_hide_channel">Nascondi canale</string>
+    <string name="content_hidden_note">Nascosto. Per mostrarlo di nuovo:</string>
+    <string name="content_shown_again">Di nuovo visibile</string>
     <string name="content_remove_history">Rimuovi dalla cronologia</string>
     <string name="content_remove_continue">Rimuovi da Continua a guardare</string>
     <string name="content_title_gone">Questo titolo non è più nella tua playlist</string>
     <string name="content_no_channels_here">Nessun canale qui.</string>
     <string name="content_no_channels_found">Nessun canale trovato per “<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_match_epg">Associa EPG</string>
+    <string name="content_fix_guide">Correggi la guida</string>
     <string name="content_catchup_title">Visione in differita · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">Riavvolgi · <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_catchup_empty">Non sono ancora disponibili dati recenti della guida per questo canale — assicurati che l\'EPG del canale sia associata (tieni premuto il canale oppure usa Associa EPG).</string>

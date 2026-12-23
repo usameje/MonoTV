@@ -54,15 +54,12 @@ fun TheIntroDbSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) 
     var keyDraft by remember { mutableStateOf("") }
 
     // A key handed over from another device lands in the field; Check key still saves it deliberately.
-    val keyReceived = stringResource(R.string.settings_theintrodb_key_received)
-    val toast = tv.own.owntv.ui.components.rememberInAppToast()
     LaunchedEffect(showHandover) {
         if (!showHandover) return@LaunchedEffect
         vm.remoteTheIntroDbConfigs.collect { received ->
             keyDraft = received.apiKey
             showHandover = false
             showAccount = true
-            toast.show(keyReceived)
         }
     }
 
@@ -199,7 +196,6 @@ fun TheIntroDbSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) 
             onDismiss = { showHandover = false },
         )
     }
-    tv.own.owntv.ui.components.InAppToast(toast)
 }
 
 /** TheIntroDB's full logo is drawn at its own proportions (850 × 1450), never stretched. */

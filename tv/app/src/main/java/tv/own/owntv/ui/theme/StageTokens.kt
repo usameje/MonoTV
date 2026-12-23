@@ -1,5 +1,9 @@
 package tv.own.owntv.ui.theme
 
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import androidx.tv.material3.LocalContentColor
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -69,6 +73,8 @@ data class StagePalette(
     /** The amber "score" chip (auto-match). */
     val chipWarnText: Color,
     val chipWarnFill: Color,
+    /** Set inside a popup ([StagePopupLook]): the panel, the controls and the focus are the new popups' own. */
+    val popup: StagePopupColors? = null,
 ) {
     /** The one "idle control fill" everywhere: tools, search fields, segmented. */
     val controlFill: Color get() = ink.copy(alpha = 0.06f)
@@ -132,6 +138,46 @@ data class StagePalette(
             chipWarnFill = Color(184, 100, 10).copy(alpha = 0.12f),
         )
     }
+}
+
+/** The new popups' look for Stage content: one colour, plain fills, no glow. */
+@Immutable
+data class StagePopupColors(
+    val panel: Color,
+    val border: Color,
+    /** A button at rest. */
+    val button: Color,
+    /** Accents at rest; inside a focused control its ink. */
+    val accent: Color,
+    /** The fill of the focused control, and the ink on it. */
+    val focusFill: Color,
+    val onFocus: Color,
+    /** What the content of the focused control reads as its palette, so that all of it turns dark on the light fill. */
+    val focused: StagePalette? = null,
+)
+
+/**
+ * Everything of the Stage set drawn in [content] takes the look of the new popups (`MonoSidePanel`): its colours,
+ * a solid focus fill instead of the glow, one border. In one place, so that no popup draws its own.
+ */
+@Composable
+fun StagePopupLook(content: @Composable () -> Unit) {
+    val c = MonoThemeTokens.colors
+    val palette = remember(c) {
+        val popup = StagePopupColors(c.popupSurface, c.popupBorder, c.buttonFill, c.onBackground, c.focusFill, c.onFocus)
+        val focused = StagePalette.Dark.copy(
+            text = c.onFocus, muted = c.onFocusMuted, dim = c.onFocusMuted, itemText = c.onFocus, menuItemText = c.onFocus,
+            tagText = c.onFocus, ink = c.onFocus, page = c.focusFill, ok = c.onFocus, warn = c.onFocus, danger = c.onFocus,
+            body = c.onFocus, fxText = c.onFocus, segmentOn = c.onFocus.copy(alpha = 0.13f), knobOff = c.focusFill,
+            popup = popup.copy(accent = c.onFocus),
+        )
+        StagePalette.Dark.copy(
+            text = c.onBackground, muted = c.onSurfaceMuted, dim = c.onSurfaceMuted, itemText = c.onBackground,
+            menuItemText = c.onBackground, tagText = c.onBackground, ink = c.onBackground, page = c.surface, danger = c.error,
+            body = c.onBackground, fxText = c.onBackground, scrim = c.scrim, popup = popup.copy(focused = focused),
+        )
+    }
+    CompositionLocalProvider(LocalStagePalette provides palette, LocalContentColor provides c.onBackground, content = content)
 }
 
 /** The palette of the resolved Theme, provided by [OwnTVTheme]. */
@@ -228,7 +274,7 @@ val stageAccent: StageAccent
     @Composable
     @ReadOnlyComposable
     // In light the pale focus colour vanishes on white, so every ring is the accent itself.
-    get() = OwnTVTheme.colors.let {
+    get() = LocalStagePalette.current.popup?.let { StageAccent(it.accent, it.onFocus, it.accent) } ?: OwnTVTheme.colors.let {
         StageAccent(it.primary, it.onPrimary, if (LocalStagePalette.current.isLight) it.primary else it.focusBorder)
     }
 

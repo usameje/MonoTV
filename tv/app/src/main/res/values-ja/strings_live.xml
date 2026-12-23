@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="live_preview_off">ライブプレビューは設定でオフになっています</string>
     <string name="live_preview_offline">インターネットに接続されていません</string>
     <string name="live_preview_account_busy">このアカウントは別の場所で再生中です</string>
@@ -24,6 +24,16 @@
     <string name="live_failure_decoder">テレビは別の動画を再生中です。少し待ってからもう一度お試しください。</string>
     <string name="live_failure_failed">再生を開始できませんでした。少し待ってからもう一度お試しください。</string>
     <string name="live_failure_change_channel">チャンネル切り替え</string>
+    <string name="vod_failure_title">この動画は現在ご利用いただけません</string>
+    <string name="vod_failure_title_tv">この動画はこのテレビでは再生できません</string>
+    <string name="vod_failure_not_found">この動画は現在プロバイダーにありません。後でもう一度お試しください。</string>
+    <string name="vod_failure_refused">プロバイダーがこの動画を拒否しました。プロバイダーにお問い合わせください。</string>
+    <string name="vod_failure_format">このテレビはこの動画の形式を再生できません。別の動画を選んでください。</string>
+    <string name="vod_failure_protected">この動画はコピー保護されています。別の動画を選んでください。</string>
+    <string name="vod_failure_failed">再生を開始できなかったか、途中で止まりました。少し待ってからもう一度お試しください。</string>
+    <string name="vod_failure_damaged">ファイルが壊れているか、不完全です。別の動画を選んでください。</string>
+    <string name="vod_failure_not_streaming">読み込みながらの視聴はできません。先にダウンロードしてからご覧ください。</string>
+    <string name="vod_failure_hardware">「<xliff:g id="setting">%1$s</xliff:g>」が必要です。設定でオンにしてください。</string>
     <string name="live_pill_guide">番組表</string>
     <string name="live_pill_channels">チャンネル</string>
     <string name="live_without_guide">番組表なし (%1$s)</string>

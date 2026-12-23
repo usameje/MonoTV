@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">Oppdater nå</string>
     <string name="settings_refresh_description">Bygg opp kortene for Fortsett å se og nylig innhold på Android TV-startskjermen på nytt.</string>
     <string name="settings_rebuilding">Bygger opp på nytt…</string>
-    <string name="settings_done_check">Ferdig ✓</string>
+    <string name="settings_done_check">Ferdig</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Skjult</string>
     <string name="settings_static">Statisk</string>
@@ -147,7 +147,6 @@
     <string name="settings_metadata_language_description">Språk for handling, sjangere og titler fra TMDB. Felt som TMDB ikke har oversatt, forblir på engelsk. Detaljer bufres per språk, så det går umiddelbart å bytte tilbake.</string>
     <string name="settings_metadata_key_from_phone">Hent nøkkelen fra en annen enhet</string>
     <string name="settings_metadata_key_from_phone_desc">Åpne adressen i en nettleser på en hvilken som helst enhet – telefon, datamaskin eller en annen TV – logg inn på TMDB der og send nøkkelen over. Ingenting å skrive med fjernkontrollen.</string>
-    <string name="settings_metadata_key_received">TMDB-nøkkel mottatt</string>
     <string name="settings_tmdb_api_key">TMDB API-nøkkel (v3)</string>
     <string name="settings_metadata_empty_title">Angi en tittel som skal slås opp.</string>
     <string name="settings_metadata_server_unavailable">Kunne ikke nå metadataserveren — kontroller nettverk, nøkkel og URL.</string>
@@ -188,7 +187,6 @@
     <string name="settings_ch_paging_description">Tilordne ledige knapper til navigasjon, avspilling og blaing. Viktige navigasjonsknapper forblir beskyttet.</string>
     <string name="settings_content_menus_title">Menyer ved langt trykk</string>
     <string name="settings_content_menus_description">Endre rekkefølgen på eller skjul handlingene i menyene for kanaler, filmer, serier og episoder</string>
-    <string name="settings_content_menus_hint">Trykk OK på en handling for å vise eller skjule den. Hold inne OK for å plukke den opp, flytt den opp og ned, og trykk OK igjen for å slippe den.</string>
     <string name="settings_content_menus_note">Noen handlinger vises bare der de passer.</string>
     <string name="settings_browsing_lists">Blaing og lister</string>
     <string name="settings_browsing_description">Husk den siste kategorien og det siste elementet i Direkte-TV, filmer og serier</string>
@@ -981,7 +979,7 @@
     <string name="settings_dns_test">Test DNS</string>
     <string name="settings_dns_explanation">Egendefinert DNS kan bidra til å omgå blokkering av domener hos internettleverandøren eller oppheve geografisk blokkering via SmartDNS-tjenester. DNS-over-HTTPS (DoH) anbefales – det krypterer oppslagene dine.</string>
     <string name="settings_dns_limitations">Denne innstillingen påvirker bare OkHttp-basert trafikk (synkronisering av spillelister, EPG, API-kall, bilder og ExoPlayer-strømmer). mpv bruker systemets navneoppløser og påvirkes ikke.</string>
-    <string name="settings_dns_resolved">Slått opp ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">Slått opp (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Angi et vertsnavn for en DNS-server eller en DoH-URL.</string>
     <string name="settings_dns_not_reachable">DNS-serveren kan ikke nås.</string>
     <string name="settings_dns_timed_out">DNS-forespørselen fikk tidsavbrudd.</string>
@@ -1657,7 +1655,6 @@
     <string name="settings_theintrodb_no_key">Ingen nøkkel · gratiskvoten for dette nettverket</string>
     <string name="settings_theintrodb_invalid">Nøkkelen ble ikke godtatt</string>
     <string name="settings_theintrodb_unreachable">Kunne ikke nå TheIntroDB</string>
-    <string name="settings_theintrodb_key_received">TheIntroDB-nøkkel mottatt</string>
     <string name="settings_theintrodb_attribution">Tidene leveres av TheIntroDB og fellesskapet. Dette produktet er ikke godkjent av TheIntroDB.</string>
     <string name="settings_heading_metadata">Metadata</string>
     <string name="settings_tmdb">TMDB</string>
@@ -1665,4 +1662,5 @@
     <string name="settings_theintrodb_root_description">Hopp over intro, sammendrag og rulletekst</string>
     <string name="settings_theintrodb_contribute">TheIntroDB har ikke alle filmer og serier: tidene legges inn av seere. Mangler en, kan du legge den inn selv – logg inn på theintrodb.org og send inn tidene, så får alle hopp over-knappen.</string>
     <string name="settings_verify_mpv_certificates">Kontroller sertifikater i mpv</string>
+    <string name="settings_tier_built_in">Innebygd nøkkel</string>
 </resources>

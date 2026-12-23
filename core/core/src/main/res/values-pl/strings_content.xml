@@ -97,6 +97,7 @@
     <string name="content_play_trailer">Odtwórz zwiastun</string>
     <string name="content_refetch_tmdb">Pobierz ponownie szczegóły TMDB</string>
     <string name="content_set_tmdb_name">Ustaw nazwę TMDB</string>
+    <string name="content_fix_info">Popraw informacje</string>
     <string name="content_close">Zamknij</string>
     <string name="content_rename_hint">Tylko dla tego profilu. Pozostaw puste, aby przywrócić oryginalną nazwę.</string>
     <string name="content_no_movies_here">Nie ma tu żadnych filmów.</string>
@@ -133,12 +134,15 @@
     <string name="content_rename_channel">Zmień nazwę kanału</string>
     <string name="content_reorder_channel">Zmień kolejność kanału</string>
     <string name="content_hide_channel">Ukryj kanał</string>
+    <string name="content_hidden_note">Ukryto. Aby pokazać ponownie:</string>
+    <string name="content_shown_again">Znów widoczne</string>
     <string name="content_remove_history">Usuń z historii</string>
     <string name="content_remove_continue">Usuń z Oglądaj dalej</string>
     <string name="content_title_gone">Tego tytułu nie ma już na Twojej playliście</string>
     <string name="content_no_channels_here">Nie ma tu żadnych kanałów.</string>
     <string name="content_no_channels_found">Nie znaleziono kanałów dla „<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_match_epg">Dopasuj EPG</string>
+    <string name="content_fix_guide">Popraw program TV</string>
     <string name="content_catchup_title">Oglądanie wstecz · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">Wstecz · <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_catchup_empty">Nie ma jeszcze ostatnich danych przewodnika dla tego kanału — upewnij się, że jego EPG jest dopasowane (przytrzymaj kanał lub użyj opcji Dopasuj EPG).</string>

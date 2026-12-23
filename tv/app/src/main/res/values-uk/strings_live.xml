@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="live_preview_off">Попередній перегляд ефіру вимкнено в налаштуваннях</string>
     <string name="live_preview_offline">Немає підключення до інтернету</string>
     <string name="live_preview_account_busy">Цей обліковий запис уже використовується деінде</string>
@@ -24,6 +24,16 @@
     <string name="live_failure_decoder">Телевізор зайнятий відтворенням іншого відео. Спробуйте ще раз за мить.</string>
     <string name="live_failure_failed">Він не запустився. Спробуйте ще раз за мить.</string>
     <string name="live_failure_change_channel">Перемкнути канал</string>
+    <string name="vod_failure_title">Відео зараз недоступне</string>
+    <string name="vod_failure_title_tv">Це відео не можна відтворити на цьому телевізорі</string>
+    <string name="vod_failure_not_found">У провайдера зараз немає цього відео. Спробуйте пізніше.</string>
+    <string name="vod_failure_refused">Провайдер відхилив це відео. Запитайте в нього про причину.</string>
+    <string name="vod_failure_format">Цей телевізор не підтримує формат відео. Виберіть інше відео.</string>
+    <string name="vod_failure_protected">Це відео захищено від копіювання. Виберіть інше відео.</string>
+    <string name="vod_failure_failed">Воно не запустилося або зупинилося. Спробуйте ще раз за мить.</string>
+    <string name="vod_failure_damaged">Файл пошкоджений або неповний. Виберіть інше відео.</string>
+    <string name="vod_failure_not_streaming">Його не можна дивитися під час завантаження. Спершу збережіть його на пристрій, а потім дивіться.</string>
+    <string name="vod_failure_hardware">Для нього потрібен параметр «<xliff:g id="setting">%1$s</xliff:g>». Увімкніть його в налаштуваннях.</string>
     <string name="live_pill_guide">Телепрограма</string>
     <string name="live_pill_channels">Канали</string>
     <string name="live_without_guide">Без програми (%1$s)</string>

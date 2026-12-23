@@ -1,5 +1,7 @@
 package tv.own.owntv.ui.components
 
+import tv.own.owntv.ui.components.mono.LocalPopupButtons
+import tv.own.owntv.ui.theme.StagePopupLook
 import android.view.WindowManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import tv.own.owntv.ui.components.mono.MonoToastLayer
 import tv.own.owntv.ui.theme.PopupFontTheme
 
 /**
@@ -56,6 +59,16 @@ fun OwnTVPopup(
     // The app's own density (2.0 × UI Zoom). A dialog window starts again from the display's density,
     // so Stage menus, drawn in design pixels, would come out at 100% zoom whatever the user chose.
     val appDensity = LocalDensity.current
+    // The topmost popup draws the app's toast, at the app's own scale: a toast of the page would be behind it.
+    val toast = LocalInAppToast.current
+    val popup = remember { Any() }
+    DisposableEffect(toast, popup) {
+        toast.openPopup(popup)
+        onDispose { toast.closePopup(popup) }
+    }
+    val toastLayer: @Composable () -> Unit = {
+        CompositionLocalProvider(LocalDensity provides appDensity) { MonoToastLayer(toast, popup) }
+    }
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(
@@ -126,8 +139,16 @@ fun OwnTVPopup(
                     tv.own.owntv.ui.theme.LocalPopupFontScaleFactor.current,
             )
             CompositionLocalProvider(LocalDensity provides stageDensity, LocalTvImeWatcher provides watcher, LocalTvImeMetrics provides metrics, tv.own.owntv.features.settings.LocalSettingsPanel provides null) {
-                Box(Modifier.fillMaxSize()) { content() }
+                // A full-screen player or page keeps its own look; every popup has the one of the new popups.
+                Box(Modifier.fillMaxSize()) { 
+                    if (stageScaled) {
+                        StagePopupLook { CompositionLocalProvider(LocalPopupButtons provides true, content = content) }
+                    } else {
+                        content()
+                    }
+                 }
             }
+            toastLayer()
             return@Dialog
         }
 
@@ -163,5 +184,6 @@ fun OwnTVPopup(
                 }
             }
         }
+        toastLayer()
     }
 }

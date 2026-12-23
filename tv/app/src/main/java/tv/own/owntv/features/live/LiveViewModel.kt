@@ -1141,7 +1141,6 @@ class LiveViewModel(
         live.forgetPrevious()
         zapList.clear()
         peek.start(emptyList(), null)
-        clearMultiviewSelection()
         _playerRecording.value = null
         _moveState.value = null
         _categoryMoveState.value = null
@@ -1258,28 +1257,6 @@ class LiveViewModel(
         // reloading, mints a Stalker link, and holds back on a one-session panel while mpv plays.
         live.preview(channel, muted = !livePreviewAudio.value)
         return !live.isTuned
-    }
-
-    // --- Multiview: channels kept from the browse screen ------------------------------------------
-    // The plan's second entry point: pick two to four channels from the Live list, then press play and
-    // the grid opens already filled. Held here rather than in the shell because the context menu that
-    // fills it and the player that empties it are two different screens.
-    private val _multiviewSelection = MutableStateFlow<List<ChannelEntity>>(emptyList())
-    val multiviewSelection: StateFlow<List<ChannelEntity>> = _multiviewSelection.asStateFlow()
-
-    /** Keep [channel] for the grid, up to [limit] tiles. Adding one twice does nothing. [onAdded] gets how many are kept. */
-    fun addToMultiview(channel: ChannelEntity, limit: Int, onAdded: (Int) -> Unit = {}) {
-        viewModelScope.launch {
-            gate.run(channel.categoryId) {
-                val current = _multiviewSelection.value
-                if (current.none { it.id == channel.id } && current.size < limit) _multiviewSelection.value = current + channel
-                onAdded(_multiviewSelection.value.size)
-            }
-        }
-    }
-
-    fun clearMultiviewSelection() {
-        _multiviewSelection.value = emptyList()
     }
 
     /** The playlist a channel came from, so a caller can ask what it allows (Multiview's tile budget). */

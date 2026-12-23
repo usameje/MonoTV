@@ -15,8 +15,6 @@ import java.util.Calendar
 internal data class MonoLiveHost(
     val topBar: @Composable () -> Unit,
     val onFocusBar: () -> Unit,
-    val hasMultiplePlaylists: Boolean,
-    val onOpenPlaylistPicker: () -> Unit,
     val isOffline: Boolean,
     val onAddPlaylist: () -> Unit,
     val onAddEpg: () -> Unit,
@@ -51,6 +49,9 @@ internal class MonoLiveOverlayState {
     /** The list a category is moved in is on screen. */
     var categoryListShown by mutableStateOf(false)
     var dayPickerOpen by mutableStateOf(false)
+
+    /** The day menu closed with a day: focus goes to it, not back to the pill. */
+    var dayPicked = false
     var sortPickerOpen by mutableStateOf(false)
     var searchOpen by mutableStateOf(false)
     var pickerOpen by mutableStateOf(false)

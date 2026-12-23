@@ -22,6 +22,7 @@ import tv.own.owntv.ui.components.SetTmdbNameDialog
 import tv.own.owntv.ui.components.TextInputDialog
 import tv.own.owntv.ui.components.ToastKind
 import tv.own.owntv.ui.components.mono.MonoTrailerScreen
+import tv.own.owntv.ui.components.mono.rememberHiddenNote
 import tv.own.owntv.ui.shared.format.westernDigits
 
 /** Which popup of the browse screen is open. */
@@ -79,7 +80,7 @@ internal fun <T : Any> MonoBrowseOverlays(context: MonoBrowseContext<T>, toast: 
         )
     }
     ReorderOverlays(context)
-    CategoryMenuOverlays(context)
+    CategoryMenuOverlays(context, toast)
 }
 
 @Composable
@@ -245,8 +246,10 @@ private fun <T : Any> ReorderOverlays(context: MonoBrowseContext<T>) {
 }
 
 @Composable
-private fun <T : Any> CategoryMenuOverlays(context: MonoBrowseContext<T>) {
+private fun <T : Any> CategoryMenuOverlays(context: MonoBrowseContext<T>, toast: InAppToastState) {
     val model = context.model
+    val hiddenNote = rememberHiddenNote(toast)
+    val hide = { key: LiveKey -> model.hideCategory(key); hiddenNote() }
     val lockVm = context.lockVm
     val categoryMove by model.categoryMoveState.collectAsStateWithLifecycle()
     context.dialogs.contextCategory?.takeIf { categoryMove == null }?.let { item ->
@@ -256,7 +259,7 @@ private fun <T : Any> CategoryMenuOverlays(context: MonoBrowseContext<T>) {
             name = label.name.westernDigits(),
             badge = label.detail,
             restorePlan = model::categoryRestorePlan,
-            onHide = model::hideCategory,
+            onHide = hide,
             onMove = model::enterCategoryMoveMode,
             onRestore = model::restoreCategory,
             onToggleLock = { lockVm.toggleLock(model.mediaType, it) },
@@ -268,7 +271,7 @@ private fun <T : Any> CategoryMenuOverlays(context: MonoBrowseContext<T>) {
         model.mediaType,
         nameOf = { key -> context.railItems.firstOrNull { it.key == key }?.label?.let(::monoCategoryText) },
         onAction = { key, action ->
-            action.run(key, model::hideCategory, model::enterCategoryMoveMode, model::restoreCategory)
+            action.run(key, hide, model::enterCategoryMoveMode, model::restoreCategory)
         },
     ) { _, _ -> }
 }

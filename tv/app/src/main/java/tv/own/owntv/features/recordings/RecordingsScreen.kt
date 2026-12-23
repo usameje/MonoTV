@@ -112,7 +112,7 @@ internal fun LazyListScope.recordingItems(
                 actions = when (r.status) {
                     RecordingStatus.RECORDING -> listOf(StageAction(stringResource(R.string.recording_stop), OwnTVIcon.CLOSE) { onStop(r) }, delete)
                     // Nothing to delete while it is only scheduled: there is no file yet, and Cancel means "do not do this".
-                    RecordingStatus.SCHEDULED -> listOf(StageAction(stringResource(R.string.common_cancel), OwnTVIcon.CLOSE) { onCancel(r) })
+                    RecordingStatus.SCHEDULED -> listOf(StageAction(stringResource(R.string.recording_cancel), OwnTVIcon.CLOSE) { onCancel(r) })
                     RecordingStatus.COMPLETED -> listOf(delete)
                     RecordingStatus.FAILED, RecordingStatus.MISSED -> listOf(StageAction(stringResource(R.string.common_retry), OwnTVIcon.REFRESH) { onRetry(r) }, delete)
                     RecordingStatus.CANCELLED -> emptyList()

@@ -10,9 +10,9 @@ import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
+import tv.own.owntv.core.database.entity.RecordingEntity
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.model.RecordingStatus
-import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.LocalChannelNames
@@ -22,6 +22,8 @@ import tv.own.owntv.features.settings.lock.MenuChangeGate
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoOptionsPanel
 import tv.own.owntv.ui.components.mono.PanelAction
+import tv.own.owntv.ui.components.mono.all
+import tv.own.owntv.ui.components.mono.withActions
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.shared.epg.formatTimeRange
 import tv.own.owntv.ui.shared.epg.isolated
@@ -34,17 +36,21 @@ internal class LiveOptionsCalls(
     val onOpenDaySheet: () -> Unit,
     val onOpenCatchupJump: () -> Unit,
     val onOpenScheduleRecording: () -> Unit,
-    val onOpenDayPicker: () -> Unit,
     val onOpenMatchEpg: () -> Unit,
     val onOpenOffsetEpg: () -> Unit,
     val onOpenRename: () -> Unit,
-    val onOpenPlaylistPicker: () -> Unit,
-    val onAddToMultiview: () -> Unit,
     /** The panel stays until the move list is there, so focus is never on the page in between. */
     val onMove: () -> Unit,
     val onMoveToCategory: () -> Unit,
+    /** The channel was hidden. */
+    val onHidden: () -> Unit,
     val onDismiss: () -> Unit,
 )
+
+/** What is recorded or planned: of [programme], or, without one that can be recorded, of the channel from now on. */
+private class LiveRecordState(val programme: EpgProgrammeEntity?, val recording: RecordingEntity?, val running: Boolean) {
+    val scheduled: Boolean get() = !running && recording?.status == RecordingStatus.SCHEDULED
+}
 
 /** The held channel, and the programme of the timetable it was held on. */
 private class LiveOptionsTarget(
@@ -63,7 +69,7 @@ private class LiveOptionsTarget(
     }
 }
 
-/** Hold OK on a channel card or in the timetable: the two-page panel, rows as [liveMenuPages] has them. */
+/** Hold OK on a channel card or in the timetable: the panel, rows as [liveMenuPages] has them. */
 @Composable
 internal fun MonoLiveOptionsMenu(
     liveVm: LiveViewModel,
@@ -72,8 +78,6 @@ internal fun MonoLiveOptionsMenu(
     programme: EpgProgrammeEntity?,
     nowMs: Long,
     isFavorite: Boolean,
-    hasMultiplePlaylists: Boolean,
-    inGuide: Boolean,
     inRecent: Boolean,
     /** The list the channel was held in; null in a search. */
     list: LiveKey?,
@@ -82,30 +86,27 @@ internal fun MonoLiveOptionsMenu(
     val target = LiveOptionsTarget(liveVm, epgVm, channel, programme, nowMs, isFavorite)
     val onNow by liveVm.nowProgrammes.collectAsStateWithLifecycle()
     val formatTime = rememberSystemTimeFormatter()
-    val settings: SettingsRepository = koinInject()
-    val multiviewOn by settings.multiviewEnabled.collectAsStateWithLifecycle(false)
+    val record = rememberRecordState(target)
     val pages = liveMenuPages(
         LiveMenuFacts(
             time = target.time,
             hasProgramme = programme != null || channel.id in onNow,
             canReplay = programme != null && epgVm.canCatchup(channel, programme, nowMs),
             catchup = channel.catchup,
-            inGuide = inGuide,
-            severalPlaylists = hasMultiplePlaylists,
+            recording = record.running || record.scheduled,
             inRecent = inRecent,
-            multiviewOn = multiviewOn,
             canMove = list?.hasOwnOrder == true,
             inOwnCategory = list is LiveKey.Custom,
         ),
     )
     val gate: MenuChangeGate = koinInject()
-    val rows = (pages.first + pages.more.flatten()).associateWith { row ->
-        liveAction(row, target, list, calls).let { it.copy(onClick = gate.guarding(row.changeKey, it.onClick)) }
+    val actions = pages.all().associateWith { row ->
+        liveAction(row, target, record, list, calls).let { it.copy(onClick = gate.guarding(row.changeKey, it.onClick)) }
     }
     MonoOptionsPanel(
         title = LocalChannelNames.current.of(channel).name,
         subtitle = programme?.let { "${isolated(it.title)} · ${formatTimeRange(formatTime(it.startMs), formatTime(it.stopMs))}" },
-        pages = pages.map(rows::getValue),
+        pages = pages.withActions(actions),
         onDismiss = calls.onDismiss,
     )
 }
@@ -116,14 +117,14 @@ internal val LiveMenuRow.changeKey: String?
         LiveMenuRow.RENAME -> "rename"
         LiveMenuRow.HIDE -> "hide"
         LiveMenuRow.REMOVE_RECENT -> "remove_history"
-        LiveMenuRow.MOVE -> "move"
+        LiveMenuRow.CHANGE_PLACE -> "move"
         LiveMenuRow.MOVE_TO_CATEGORY -> "move_to_category"
         LiveMenuRow.REMOVE_FROM_CATEGORY -> "remove_from_category"
         else -> null
     }
 
 @Composable
-private fun liveAction(row: LiveMenuRow, target: LiveOptionsTarget, list: LiveKey?, calls: LiveOptionsCalls): PanelAction {
+private fun liveAction(row: LiveMenuRow, target: LiveOptionsTarget, record: LiveRecordState, list: LiveKey?, calls: LiveOptionsCalls): PanelAction {
     fun closing(then: () -> Unit): () -> Unit = { calls.onDismiss(); then() }
     return when (row) {
         LiveMenuRow.WATCH -> action(row, R.string.content_epg_watch_channel, OwnTVIcon.PLAY, closing(calls.onWatchChannel))
@@ -132,13 +133,11 @@ private fun liveAction(row: LiveMenuRow, target: LiveOptionsTarget, list: LiveKe
         LiveMenuRow.REMIND -> remindAction(target, calls.onDismiss)
         LiveMenuRow.DETAILS -> action(row, R.string.content_programme_details, OwnTVIcon.INFO, closing(calls.onOpenDaySheet))
         LiveMenuRow.FAVORITE -> favoriteAction(target, calls.onDismiss)
-        LiveMenuRow.RECORD -> recordAction(target, calls.onDismiss)
-        LiveMenuRow.CATCHUP_JUMP -> action(row, R.string.content_catchup_jump, OwnTVIcon.CATCHUP, closing(calls.onOpenCatchupJump))
+        LiveMenuRow.RECORD -> joinedRow(row, R.string.recording_record, OwnTVIcon.REC)
+        LiveMenuRow.RECORD_NOW, LiveMenuRow.STOP_RECORDING -> recordAction(row, target, record, calls.onDismiss)
         LiveMenuRow.SCHEDULE -> action(row, R.string.recording_schedule, OwnTVIcon.CALENDAR, closing(calls.onOpenScheduleRecording))
-        LiveMenuRow.EXTERNAL ->
-            action(row, R.string.content_play_external_short, OwnTVIcon.EXTERNAL, closing { target.liveVm.playExternal(target.channel) })
-        LiveMenuRow.MULTIVIEW -> action(row, R.string.multiview_add_to, OwnTVIcon.MULTIVIEW, closing(calls.onAddToMultiview))
-        LiveMenuRow.GO_TO_DAY -> action(row, R.string.live_day_picker_title, OwnTVIcon.CALENDAR, closing(calls.onOpenDayPicker))
+        LiveMenuRow.CATCHUP_JUMP -> action(row, R.string.content_catchup_jump, OwnTVIcon.CATCHUP, closing(calls.onOpenCatchupJump))
+        LiveMenuRow.FIX_GUIDE -> joinedRow(row, R.string.content_fix_guide, OwnTVIcon.EPG)
         LiveMenuRow.MATCH_GUIDE -> action(row, R.string.content_match_epg, OwnTVIcon.SPARKLE, closing(calls.onOpenMatchEpg))
         LiveMenuRow.TIME_OFFSET -> action(
             row, R.string.content_epg_time_offset, OwnTVIcon.CLOCK, closing(calls.onOpenOffsetEpg),
@@ -146,8 +145,8 @@ private fun liveAction(row: LiveMenuRow, target: LiveOptionsTarget, list: LiveKe
                 ?: stringResource(R.string.content_epg_offset_global_short),
         )
         LiveMenuRow.RENAME -> action(row, R.string.content_rename, OwnTVIcon.PENCIL, closing(calls.onOpenRename))
-        LiveMenuRow.PLAYLIST -> action(row, R.string.content_playlist_picker_title, OwnTVIcon.PLAYLIST, closing(calls.onOpenPlaylistPicker))
-        LiveMenuRow.MOVE -> action(row, R.string.content_move, OwnTVIcon.MOVE, calls.onMove)
+        LiveMenuRow.MOVE -> joinedRow(row, R.string.content_move, OwnTVIcon.MOVE)
+        LiveMenuRow.CHANGE_PLACE -> action(row, R.string.content_reorder_channel, OwnTVIcon.MOVE, calls.onMove)
         LiveMenuRow.MOVE_TO_CATEGORY -> action(row, R.string.content_move_to_category, OwnTVIcon.FOLDER, closing(calls.onMoveToCategory))
         LiveMenuRow.REMOVE_FROM_CATEGORY -> action(
             row, R.string.content_remove_from_category, OwnTVIcon.CLOSE,
@@ -159,7 +158,7 @@ private fun liveAction(row: LiveMenuRow, target: LiveOptionsTarget, list: LiveKe
         )
         LiveMenuRow.HIDE -> action(
             row, R.string.content_hide_channel, OwnTVIcon.EYE_OFF,
-            onClick = { target.liveVm.hideChannel(target.channel); calls.onDismiss() }, danger = true,
+            onClick = { target.liveVm.hideChannel(target.channel); calls.onDismiss(); calls.onHidden() }, danger = true,
         )
     }
 }
@@ -173,6 +172,10 @@ private fun action(
     value: String? = null,
     danger: Boolean = false,
 ) = PanelAction(row.name, stringResource(label), icon, value = value, danger = danger, onClick = onClick)
+
+/** A row that opens the ones joined under it. */
+@Composable
+private fun joinedRow(row: LiveMenuRow, @StringRes label: Int, icon: OwnTVIcon) = action(row, label, icon, onClick = {})
 
 @Composable
 private fun favoriteAction(target: LiveOptionsTarget, onDismiss: () -> Unit) = PanelAction(
@@ -198,32 +201,39 @@ private fun remindAction(target: LiveOptionsTarget, onDismiss: () -> Unit): Pane
     )
 }
 
-/** Records the held programme while it can be, else the channel from now on. */
 @Composable
-private fun recordAction(target: LiveOptionsTarget, onDismiss: () -> Unit): PanelAction {
+private fun rememberRecordState(target: LiveOptionsTarget): LiveRecordState {
     val channel = target.channel
     val rows by target.epgVm.recordingRows.collectAsStateWithLifecycle()
     val recordingChannels by target.liveVm.recordingChannelIds.collectAsStateWithLifecycle()
     val programme = target.programme?.takeIf { target.epgVm.canRecord(channel, it, target.nowMs) }
     val recording = remember(rows, channel.id, programme?.startMs) { programme?.let { target.epgVm.recordingFor(channel, it) } }
     val running = if (programme != null) recording?.status == RecordingStatus.RECORDING else channel.id in recordingChannels
+    return LiveRecordState(programme, recording, running)
+}
+
+/** Records the held programme while it can be, else the channel from now on; or stops or cancels that. */
+@Composable
+private fun recordAction(row: LiveMenuRow, target: LiveOptionsTarget, record: LiveRecordState, onDismiss: () -> Unit): PanelAction {
+    val channel = target.channel
     return PanelAction(
-        key = LiveMenuRow.RECORD.name,
+        key = row.name,
         label = stringResource(
             when {
-                running -> R.string.recording_stop
-                recording?.status == RecordingStatus.SCHEDULED -> R.string.common_cancel
-                else -> R.string.recording_record
+                record.running -> R.string.recording_stop
+                record.scheduled -> R.string.recording_cancel
+                record.programme != null && target.time == LiveMenuTime.FUTURE -> R.string.recording_record_programme
+                else -> R.string.recording_record_now
             },
         ),
-        icon = OwnTVIcon.REC,
-        iconFilled = running,
+        icon = if (record.running) OwnTVIcon.REC_STOP else OwnTVIcon.REC,
         onClick = {
+            val programme = record.programme
             when {
-                programme == null -> if (running) target.liveVm.stopRecordingOn(channel) else target.liveVm.recordNow(channel)
-                recording == null -> target.epgVm.record(channel, programme)
-                running -> target.epgVm.stopRecording(recording)
-                else -> target.epgVm.cancelRecording(recording)
+                programme == null -> if (record.running) target.liveVm.stopRecordingOn(channel) else target.liveVm.recordNow(channel)
+                record.recording == null -> target.epgVm.record(channel, programme)
+                record.running -> target.epgVm.stopRecording(record.recording)
+                else -> target.epgVm.cancelRecording(record.recording)
             }
             onDismiss()
         },

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
+import tv.own.owntv.features.live.mono.LiveGuideMetrics
 import tv.own.owntv.features.search.SearchKeyboardFocus
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoHint
@@ -246,19 +247,20 @@ internal fun MonoCategoryRows(
     modifier: Modifier,
     rowModifier: (Int) -> Modifier,
 ) {
-    MonoPanelList(listState, modifier, rowCount = filtered.size) {
-        categoryRows(filtered, selectedKey, hasMenu, onSelect, onLongPress, compact = false, rowModifier)
+    val rowHeight = LiveGuideMetrics.rowHeight()
+    MonoPanelList(listState, rowCount = filtered.size, modifier, rowHeight, LiveGuideMetrics.RowGap) {
+        categoryRows(filtered, selectedKey, hasMenu, onSelect, onLongPress, wrapText = true) { at -> rowModifier(at).heightIn(min = rowHeight) }
     }
 }
 
-/** One row for each category, in the picker and, [compact], beside the timetable: one low line each, the chosen one lit instead of checked. */
+/** One low row for each category, in the picker and beside the timetable; the chosen one is lit. [wrapText] gives a long name a second line. */
 internal fun LazyListScope.categoryRows(
     entries: List<MonoPickerEntry>,
     selectedKey: LiveKey?,
     hasMenu: (LiveRailItem) -> Boolean,
     onSelect: (LiveRailItem) -> Unit,
     onLongPress: (LiveRailItem) -> Unit,
-    compact: Boolean,
+    wrapText: Boolean,
     rowModifier: (Int) -> Modifier,
 ) = itemsIndexed(
     items = entries,
@@ -273,12 +275,11 @@ internal fun LazyListScope.categoryRows(
         // How many titles a closed category holds is the lock's business.
         count = entry.count.takeUnless { item.sealed },
         locked = item.locked,
-        checked = !compact && item.key == selectedKey,
-        lit = compact && item.key == selectedKey,
+        lit = item.key == selectedKey,
         onClick = { onSelect(item) },
         onLongClick = { onLongPress(item) },
-        wrapText = !compact,
-        compact = compact,
+        wrapText = wrapText,
+        compact = true,
         modifier = rowModifier(idx).keyHint(categoryHint(hasMenu(item))),
     )
 }

@@ -211,7 +211,10 @@
     <string name="recording_group_missed">Perdida</string>
     <string name="recording_group_series">Todas as emissões</string>
     <string name="recording_record">Gravar</string>
+    <string name="recording_record_now">Gravar agora</string>
+    <string name="recording_record_programme">Gravar este programa</string>
     <string name="recording_stop">Parar a gravação</string>
+    <string name="recording_cancel">Cancelar a gravação</string>
     <string name="recording_delete_message">Remove a gravação e o respetivo ficheiro deste dispositivo. Não é possível anular.</string>
     <string name="recording_record_series">Gravar todas as emissões</string>
     <string name="recording_stop_series">Parar de gravar todas as emissões</string>

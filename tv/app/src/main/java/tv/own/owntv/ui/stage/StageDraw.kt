@@ -1,5 +1,10 @@
 package tv.own.owntv.ui.stage
 
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -180,6 +185,11 @@ fun Modifier.stageGlass(radius: Dp, overContent: Boolean = false): Modifier {
     // the floor made every setting below 80% look the same; the scale keeps text
     // readable and still answers each step (50% -> 78%).
     val palette = LocalStagePalette.current
+    palette.popup?.let { look ->
+        if (!overContent) return background(look.button, RoundedCornerShape(radius))
+        val shape = MonoThemeTokens.shapes.large
+        return background(look.panel, shape).border(1.dp, look.border, shape)
+    }
     // Light glass is white 74% at the 56% default, so the flat opacity is lifted (0.3 + 0.8 x).
     val flat = if (palette.isLight) (0.3f + 0.8f * config.alpha).coerceIn(0f, 1f) else config.alpha
     val fill = if (on) palette.glassTint.copy(alpha = if (overContent) 0.55f + 0.45f * config.alpha.coerceIn(0f, 1f) else flat) else palette.glassOff

@@ -54,12 +54,25 @@ internal fun wholeRows(rows: List<IntRange>, viewport: Int, edge: Int): IntRange
     return whole.first().first..whole.last().last
 }
 
+/** [rows] equal rows with the [gap] between them and [edge] at both ends. */
+internal fun rowsTall(rows: Int, row: Int, gap: Int, edge: Int): Int = rows * row + (rows - 1).coerceAtLeast(0) * gap + edge * 2
+
+/** Whether the rows do not fit into [room]. One that is not all in view counts as such: it has the arrows, or needs them. */
+internal fun LazyListLayoutInfo.needsMoreThan(room: Int): Boolean {
+    val first = visibleItemsInfo.firstOrNull() ?: return false
+    val last = visibleItemsInfo.last()
+    return listScrolls(visibleItemsInfo.size, totalItemsCount, last.offset + last.size - first.offset + beforeContentPadding + afterContentPadding, room)
+}
+
+/** [shown] of [count] rows are in view, [tall] with the room at both ends, in a list that may be [room] tall. */
+internal fun listScrolls(shown: Int, count: Int, tall: Int, room: Int): Boolean = shown < count || tall > room
+
 /**
  * The height for a list of [count] equal rows in [room]: all of them when they fit, else an odd number of whole
  * rows, so that the row in the middle has whole rows on both sides.
  */
 internal fun wholeRowsHeight(room: Int, count: Int, row: Int, gap: Int, edge: Int): Int {
-    fun height(rows: Int) = rows * row + (rows - 1) * gap + edge * 2
+    fun height(rows: Int) = rowsTall(rows, row, gap, edge)
     if (height(count) <= room) return room
     val fitting = (room - edge * 2 + gap) / (row + gap)
     if (fitting < 1) return room

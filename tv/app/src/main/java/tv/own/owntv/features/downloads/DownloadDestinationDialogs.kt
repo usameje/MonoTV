@@ -80,7 +80,7 @@ private fun ChooseStep(destination: DownloadDestination) {
         StagePopupOption(
             stringResource(R.string.download_to_device), { if (!busy) destination.chooseDevice() },
             subtitle = stringResource(R.string.download_to_device_summary),
-            chosen = onDevice, value = if (onDevice) CHOSEN else null,
+            chosen = onDevice, trailing = { if (onDevice) ChosenMark() },
             modifier = if (onDevice) Modifier.focusRequester(first) else Modifier,
             leading = { StagePopupIcon(OwnTVIcon.DOWNLOADS, if (onDevice) stageAccent.accent else StageColors.Text) },
         )
@@ -92,7 +92,7 @@ private fun ChooseStep(destination: DownloadDestination) {
         servers.forEach { server ->
             val chosen = server.id == last
             ServerRow(server, chosen = chosen, modifier = if (chosen) Modifier.focusRequester(first) else Modifier,
-                value = if (chosen) CHOSEN else null) { if (!busy) destination.chooseServer(server) }
+                marked = chosen) { if (!busy) destination.chooseServer(server) }
         }
         StagePopupOption(stringResource(R.string.download_server_add), destination::addServer,
             leading = { StagePopupIcon(OwnTVIcon.ADD) })
@@ -228,11 +228,11 @@ private fun NewFolder(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun ServerRow(server: DownloadServerProfile, chosen: Boolean, modifier: Modifier = Modifier, value: String? = null, click: () -> Unit) {
+private fun ServerRow(server: DownloadServerProfile, chosen: Boolean, modifier: Modifier = Modifier, value: String? = null, marked: Boolean = false, click: () -> Unit) {
     val host = server.root.substringAfter("://")
     val kind = stringResource(if (server.smb) R.string.setup_smb else R.string.setup_webdav)
     StagePopupOption(
-        server.title, click, modifier = modifier, chosen = chosen, value = value,
+        server.title, click, modifier = modifier, chosen = chosen, value = value, trailing = { if (marked) ChosenMark() },
         subtitle = listOfNotNull(kind, host.takeIf { it != server.title }, server.username.takeIf { it.isNotBlank() }).joinToString(" · "),
         leading = { StagePopupIcon(OwnTVIcon.NETWORK, if (chosen) stageAccent.accent else StageColors.Text) },
     )
@@ -242,7 +242,8 @@ private fun ServerRow(server: DownloadServerProfile, chosen: Boolean, modifier: 
 private const val SAVED_PASSWORD = "••••••••"
 
 /** The mark beside the destination in use. */
-private const val CHOSEN = "✓"
+@Composable
+private fun ChosenMark() = OwnTVIcon(OwnTVIcon.CHECK, StageColors.Ink, Modifier.size(22.mpx))
 
 /** The panel's last answer: an error in the danger colour, a success in accent. */
 @Composable

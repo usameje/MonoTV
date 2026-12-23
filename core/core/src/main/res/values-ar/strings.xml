@@ -90,6 +90,15 @@
     <string name="sync_status_complete_with_changes">اكتملت المزامنة · <xliff:g id="source">%1$s</xliff:g> · <xliff:g id="changes">%2$s</xliff:g></string>
     <string name="sync_status_failed">فشلت المزامنة · <xliff:g id="source">%1$s</xliff:g>: <xliff:g id="reason">%2$s</xliff:g></string>
     <string name="sync_status_cancelled">أُلغيت المزامنة · <xliff:g id="source">%1$s</xliff:g></string>
+    <string name="sync_status_trending_rebuilding">جارٍ إعادة بناء «الرائج الآن»…</string>
+    <string name="sync_status_epg_complete">تم تحديث دليل البرامج · <xliff:g id="source">%1$s</xliff:g></string>
+    <string name="sync_status_epg_failed">فشل تحديث دليل البرامج · <xliff:g id="source">%1$s</xliff:g></string>
+    <string name="sports_rebuild_complete">تم تحديث الرياضة</string>
+    <string name="settings_imdb_ratings_complete">تم تحديث تقييمات IMDb</string>
+    <string name="sync_status_download_complete">اكتمل التنزيل</string>
+    <string name="sync_status_download_failed">فشل التنزيل</string>
+    <string name="recording_status_saved">تم حفظ التسجيل</string>
+    <string name="recording_status_failed">فشل التسجيل</string>
     <string name="sync_status_download">جارٍ تنزيل <xliff:g id="title">%1$s</xliff:g></string>
     <string name="sync_status_download_with_progress">جارٍ تنزيل <xliff:g id="title">%1$s</xliff:g> · <xliff:g id="percent">%2$d</xliff:g>%%</string>
     <string name="sync_status_download_locked">جارٍ التنزيل من فئة مقفلة</string>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="live_preview_off">Live-voorbeeld staat uit in Instellingen</string>
     <string name="live_preview_offline">Geen internetverbinding</string>
     <string name="live_preview_account_busy">Dit account speelt al ergens anders af</string>
@@ -24,6 +24,16 @@
     <string name="live_failure_decoder">De tv is bezig met een andere video. Probeer het zo opnieuw.</string>
     <string name="live_failure_failed">De zender is niet gestart. Probeer het zo opnieuw.</string>
     <string name="live_failure_change_channel">Van zender wisselen</string>
+    <string name="vod_failure_title">Deze video is nu niet beschikbaar</string>
+    <string name="vod_failure_title_tv">Deze video kan niet op deze tv worden afgespeeld</string>
+    <string name="vod_failure_not_found">De aanbieder heeft deze video nu niet. Probeer het later opnieuw.</string>
+    <string name="vod_failure_refused">De aanbieder heeft deze video geweigerd. Vraag het daar na.</string>
+    <string name="vod_failure_format">Deze tv kan het formaat van deze video niet afspelen. Kies een andere video.</string>
+    <string name="vod_failure_protected">Deze video is beveiligd tegen kopiëren. Kies een andere video.</string>
+    <string name="vod_failure_failed">De video is niet gestart of is gestopt. Probeer het zo opnieuw.</string>
+    <string name="vod_failure_damaged">Het bestand is beschadigd of onvolledig. Kies een andere video.</string>
+    <string name="vod_failure_not_streaming">Je kunt hem niet bekijken tijdens het laden. Download hem eerst en kijk dan.</string>
+    <string name="vod_failure_hardware">Hiervoor is ‘<xliff:g id="setting">%1$s</xliff:g>’ nodig. Zet dat aan in Instellingen.</string>
     <string name="live_pill_guide">Tv-gids</string>
     <string name="live_pill_channels">Zenders</string>
     <string name="live_without_guide">Zonder gids (%1$s)</string>

@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">Actualiser maintenant</string>
     <string name="settings_refresh_description">Reconstruire les cartes Continuer à regarder et Récentes sur l’accueil Android TV.</string>
     <string name="settings_rebuilding">Reconstruction…</string>
-    <string name="settings_done_check">Terminé ✓</string>
+    <string name="settings_done_check">Terminé</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Masqué</string>
     <string name="settings_static">Statique</string>
@@ -148,7 +148,6 @@
     <string name="settings_metadata_language_description">Langue des synopsis, genres et titres provenant de TMDB. Les champs que TMDB n’a pas traduits restent en anglais. Les détails sont mis en cache par langue, le retour en arrière est donc immédiat.</string>
     <string name="settings_metadata_key_from_phone">Récupérer la clé depuis un autre appareil</string>
     <string name="settings_metadata_key_from_phone_desc">Ouvrez l’adresse dans le navigateur de n’importe quel appareil — téléphone, ordinateur ou autre téléviseur —, connectez-vous à TMDB et envoyez la clé. Rien à taper avec la télécommande.</string>
-    <string name="settings_metadata_key_received">Clé TMDB reçue</string>
     <string name="settings_tmdb_api_key">Clé API TMDB (v3)</string>
     <string name="settings_metadata_empty_title">Saisissez un titre à rechercher.</string>
     <string name="settings_metadata_server_unavailable">Impossible d’atteindre le serveur de métadonnées — vérifiez le réseau, la clé et l’URL.</string>
@@ -189,7 +188,6 @@
     <string name="settings_ch_paging_description">Attribuez des boutons de la télécommande en gardant la navigation de base protégée</string>
     <string name="settings_content_menus_title">Menus d’appui long</string>
     <string name="settings_content_menus_description">Réorganisez ou masquez les actions des menus chaînes, films, séries et épisodes</string>
-    <string name="settings_content_menus_hint">Appuyez sur OK sur une action pour l\'afficher ou la masquer. Maintenez OK pour la saisir, déplacez-la avec Haut et Bas, puis appuyez de nouveau sur OK pour la déposer.</string>
     <string name="settings_content_menus_note">Certaines actions n\'apparaissent que là où elles s\'appliquent.</string>
     <string name="settings_browsing_lists">Navigation et listes</string>
     <string name="settings_browsing_description">Mémoriser la dernière catégorie et le dernier élément dans TV en direct, Films et Séries</string>
@@ -999,7 +997,7 @@
     <string name="settings_dns_test">Tester le DNS</string>
     <string name="settings_dns_explanation">Un DNS personnalisé peut aider à contourner le blocage de domaines par le FAI ou permettre le déblocage géographique via des services SmartDNS. DNS-over-HTTPS (DoH) est recommandé — il chiffre vos requêtes DNS.</string>
     <string name="settings_dns_limitations">Ce paramètre concerne uniquement le trafic basé sur OkHttp (synchronisation des listes de lecture, EPG, appels d’API, images, flux ExoPlayer). mpv utilise le résolveur système et n’est pas concerné.</string>
-    <string name="settings_dns_resolved">Résolu ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">Résolu (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Saisissez l’hôte d’un serveur DNS ou une URL DoH.</string>
     <string name="settings_dns_not_reachable">Serveur DNS inaccessible.</string>
     <string name="settings_dns_timed_out">La requête DNS a expiré.</string>
@@ -1697,7 +1695,6 @@
     <string name="settings_theintrodb_no_key">Pas de clé · le quota gratuit de ce réseau</string>
     <string name="settings_theintrodb_invalid">Clé refusée</string>
     <string name="settings_theintrodb_unreachable">TheIntroDB est injoignable</string>
-    <string name="settings_theintrodb_key_received">Clé TheIntroDB reçue</string>
     <string name="settings_theintrodb_attribution">Les temps à passer sont fournis par TheIntroDB et sa communauté. Ce produit n’est pas approuvé par TheIntroDB.</string>
     <string name="settings_heading_metadata">Métadonnées</string>
     <string name="settings_tmdb">TMDB</string>
@@ -1705,4 +1702,5 @@
     <string name="settings_theintrodb_root_description">Passer l’intro, le récap et le générique</string>
     <string name="settings_theintrodb_contribute">TheIntroDB n’a pas tous les films et séries : les temps sont ajoutés par les spectateurs. S’il en manque un, vous pouvez l’ajouter vous-même : connectez-vous sur theintrodb.org et envoyez les temps, et tout le monde aura le bouton Passer.</string>
     <string name="settings_verify_mpv_certificates">Vérifier les certificats dans mpv</string>
+    <string name="settings_tier_built_in">Clé intégrée</string>
 </resources>

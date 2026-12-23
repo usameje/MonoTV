@@ -40,7 +40,6 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -55,6 +54,7 @@ import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.VideoChrome
+import tv.own.owntv.ui.components.keepsToastBelow
 
 private const val HUD_HIDE_MS = 4_000L
 private val PLAY_BUTTON = 56.dp
@@ -88,7 +88,6 @@ fun MonoPlayerControls(
     tracks: MonoPlayerTracks,
     callbacks: MonoPlayerCallbacks,
     hud: MonoPlayerHud = remember { MonoPlayerHud() },
-    overlay: @Composable (bottomClearance: Dp) -> Unit = {},
 ) {
     val focus = remember { PlayerFocus() }
     val scrubber = remember { SeekScrubber() }
@@ -114,7 +113,6 @@ fun MonoPlayerControls(
     }
     LaunchedEffect(Unit) { runCatching { focus.play.requestFocus() } }
     val hudAlpha by animateFloatAsState(if (hud.visible) 1f else 0f)
-    var controlsHeight by remember { mutableIntStateOf(0) }
     Box(
         Modifier.fillMaxSize()
             .onPreviewKeyEvent { e ->
@@ -132,6 +130,7 @@ fun MonoPlayerControls(
         val spacing = MonoThemeTokens.spacing
         Box(
             Modifier.align(Alignment.TopStart).fillMaxWidth().graphicsLayer { alpha = hudAlpha }
+                .then(if (hud.visible) Modifier.keepsToastBelow() else Modifier)
                 .background(Brush.verticalGradient(listOf(scrim.copy(alpha = 0.85f), scrim.copy(alpha = 0f)))),
         ) {
             PlayerTitle(eyebrow, title, Modifier.padding(horizontal = spacing.tvSafeHorizontal, vertical = spacing.xxl))
@@ -139,7 +138,6 @@ fun MonoPlayerControls(
         Column(
             Modifier.align(Alignment.BottomStart).fillMaxWidth().graphicsLayer { alpha = hudAlpha }
                 .background(Brush.verticalGradient(listOf(scrim.copy(alpha = 0f), scrim.copy(alpha = 0.9f))))
-                .onSizeChanged { controlsHeight = it.height }
                 .padding(start = spacing.tvSafeHorizontal, end = spacing.tvSafeHorizontal, top = spacing.xxl, bottom = spacing.xl),
             verticalArrangement = Arrangement.spacedBy(spacing.lg),
         ) {
@@ -147,7 +145,6 @@ fun MonoPlayerControls(
             PlayerButtonRow(playing, loading, features, tracks, focus, playback::togglePlay, callbacks.onStartOver) { hud.panel = it }
         }
     }
-    overlay(if (hud.visible) with(LocalDensity.current) { controlsHeight.toDp() } else 0.dp)
     // An open panel is its own window: the media keys reach the player through it, the panel staying open.
     CompositionLocalProvider(LocalSidePanelKeys provides { e -> keys.onKeyEvent(e, PlayerKeyArea.SIDE_PANEL, playback, reveal) }) {
         PlayerPanels(hud.panel, tracks, features, callbacks, onPanel = { hud.panel = it }) { closed ->

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="live_preview_off">即時預覽已在設定中關閉</string>
     <string name="live_preview_offline">沒有網際網路連線</string>
     <string name="live_preview_account_busy">此帳戶正在其他地方播放</string>
@@ -24,6 +24,16 @@
     <string name="live_failure_decoder">電視正在播放另一部影片。請稍待片刻再試。</string>
     <string name="live_failure_failed">頻道未能開始播放。請稍待片刻再試。</string>
     <string name="live_failure_change_channel">切換頻道</string>
+    <string name="vod_failure_title">此影片目前無法使用</string>
+    <string name="vod_failure_title_tv">此影片無法在此電視上播放</string>
+    <string name="vod_failure_not_found">服務商目前沒有此影片。請稍後再試。</string>
+    <string name="vod_failure_refused">服務商拒絕了此影片。請向服務商詢問。</string>
+    <string name="vod_failure_format">此電視無法播放該影片的格式。請選擇其他影片。</string>
+    <string name="vod_failure_protected">此影片受版權保護。請選擇其他影片。</string>
+    <string name="vod_failure_failed">影片未能開始播放或已中斷。請稍待片刻再試。</string>
+    <string name="vod_failure_damaged">檔案已損毀或不完整。請選擇其他影片。</string>
+    <string name="vod_failure_not_streaming">無法邊載入邊觀看。請先下載，然後再觀看。</string>
+    <string name="vod_failure_hardware">需要「<xliff:g id="setting">%1$s</xliff:g>」。請在設定中開啟。</string>
     <string name="live_pill_guide">節目表</string>
     <string name="live_pill_channels">頻道</string>
     <string name="live_without_guide">無節目表 (%1$s)</string>

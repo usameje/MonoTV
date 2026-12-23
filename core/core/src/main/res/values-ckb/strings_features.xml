@@ -200,7 +200,10 @@
     <string name="recording_group_missed">لەدەستچوو</string>
     <string name="recording_group_series">هەموو پیشاندانێک</string>
     <string name="recording_record">تۆمار بکە</string>
+    <string name="recording_record_now">ئێستا تۆمار بکە</string>
+    <string name="recording_record_programme">ئەم بەرنامەیە تۆمار بکە</string>
     <string name="recording_stop">تۆمارکردن بوەستێنە</string>
+    <string name="recording_cancel">تۆمارکردن هەڵبوەشێنەوە</string>
     <string name="recording_delete_message">تۆمارەکە و فایلەکەی لەم ئامێرە دەسڕێتەوە. ئەمە ناگەڕێتەوە.</string>
     <string name="recording_record_series">هەموو جارێکی پەخش تۆمار بکە</string>
     <string name="recording_stop_series">تۆمارکردنی هەموو جارێکی پەخش بوەستێنە</string>

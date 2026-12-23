@@ -53,9 +53,9 @@ fun NumberInputDialog(
             onDone = onDismiss,
             preview = if (showWarn || suffix.isNotBlank()) ({
                 androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {
-                    if (suffix.isNotBlank()) Text(suffix, style = tv.own.owntv.ui.theme.stageText(15, 600), color = tv.own.owntv.ui.theme.StageColors.Muted)
+                    if (suffix.isNotBlank()) Text(suffix, style = tv.own.owntv.ui.shared.theme.MonoThemeTokens.typography.meta, color = tv.own.owntv.ui.theme.StageColors.Muted)
                     if (showWarn) Text(
-                        warningText.orEmpty(), style = tv.own.owntv.ui.theme.stageText(15, 600), color = tv.own.owntv.ui.theme.StageColors.Warn,
+                        warningText.orEmpty(), style = tv.own.owntv.ui.shared.theme.MonoThemeTokens.typography.meta, color = tv.own.owntv.ui.theme.StageColors.Warn,
                         modifier = Modifier.padding(top = 8.mpx).fillMaxWidth().background(tv.own.owntv.ui.theme.StageColors.Warn.copy(alpha = 0.12f), RoundedCornerShape(14.mpx)).padding(horizontal = 16.mpx, vertical = 10.mpx),
                     )
                 }

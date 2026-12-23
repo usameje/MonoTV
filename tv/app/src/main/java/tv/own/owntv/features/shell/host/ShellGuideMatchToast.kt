@@ -7,10 +7,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
+
 
 /**
- * A guide auto-match keeps running wherever the user goes, so its result is said here:
- * this layer is on screen everywhere, the player included.
+ * A guide auto-match keeps running wherever the user goes, so its result is said here, on whatever page
+ * is open by then.
  */
 @Composable
 internal fun ShellGuideMatchToast(state: ShellOverlayState) {
@@ -22,7 +25,9 @@ internal fun ShellGuideMatchToast(state: ShellOverlayState) {
     finishedMatch?.let { summary ->
         val text = tv.own.owntv.features.epg.epgMatchSummaryText(summary)
         LaunchedEffect(summary) {
-            state.guideMatchToast.show(text, EPG_MATCH_TOAST_MS)
+            // Not over a film or a channel: it can wait until the player closes.
+            snapshotFlow { state.playerMode }.first { it != PlayerMode.FULLSCREEN }
+            state.toast.show(text, EPG_MATCH_TOAST_MS)
             finishedMatch = null
         }
     }

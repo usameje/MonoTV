@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">Aktualizovat nyní</string>
     <string name="settings_refresh_description">Znovu vytvořit karty Pokračovat ve sledování a nedávných položek na domovské obrazovce Android TV.</string>
     <string name="settings_rebuilding">Opětovné vytváření…</string>
-    <string name="settings_done_check">Hotovo ✓</string>
+    <string name="settings_done_check">Hotovo</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Skryté</string>
     <string name="settings_static">Statické</string>
@@ -149,7 +149,6 @@
     <string name="settings_metadata_language_description">Jazyk popisů, žánrů a názvů z TMDB. Pole, která TMDB nepřeložilo, zůstanou anglicky. Podrobnosti se ukládají do mezipaměti pro každý jazyk, takže přepnutí zpět je okamžité.</string>
     <string name="settings_metadata_key_from_phone">Získat klíč z jiného zařízení</string>
     <string name="settings_metadata_key_from_phone_desc">Otevřete adresu v prohlížeči libovolného zařízení — telefonu, počítače nebo jiné televize —, přihlaste se tam k TMDB a pošlete klíč. Nic se nepíše ovladačem.</string>
-    <string name="settings_metadata_key_received">Klíč TMDB přijat</string>
     <string name="settings_tmdb_api_key">Klíč API TMDB (v3)</string>
     <string name="settings_metadata_empty_title">Zadejte název, který chcete vyhledat.</string>
     <string name="settings_metadata_server_unavailable">K serveru metadat se nepodařilo připojit — zkontrolujte síť, klíč a URL.</string>
@@ -190,7 +189,6 @@
     <string name="settings_ch_paging_description">Přiřaďte volná tlačítka ovladače k navigaci, přehrávání a procházení. Základní navigační tlačítka zůstanou chráněná.</string>
     <string name="settings_content_menus_title">Nabídky po dlouhém stisknutí</string>
     <string name="settings_content_menus_description">Změňte pořadí akcí v nabídkách kanálů, filmů, seriálů a dílů, nebo je skryjte</string>
-    <string name="settings_content_menus_hint">Stiskem OK akci zobrazíte nebo skryjete. Podržením OK ji uchopíte, pak ji posouvejte nahoru a dolů a dalším stiskem OK ji položíte.</string>
     <string name="settings_content_menus_note">Některé akce se zobrazují jen tam, kde dávají smysl.</string>
     <string name="settings_browsing_lists">Procházení a seznamy</string>
     <string name="settings_browsing_description">Pamatovat si poslední kategorii a poslední položku v živém vysílání, filmech a seriálech</string>
@@ -1017,7 +1015,7 @@
     <string name="settings_dns_test">Otestovat DNS</string>
     <string name="settings_dns_explanation">Vlastní DNS může pomoci obejít blokování domén poskytovatelem internetového připojení nebo zpřístupnit obsah omezený podle polohy pomocí služeb SmartDNS. Doporučujeme DNS-over-HTTPS (DoH) – šifruje vaše dotazy.</string>
     <string name="settings_dns_limitations">Toto nastavení má vliv pouze na provoz využívající OkHttp (synchronizaci playlistu, EPG, volání API, obrázky a streamy ExoPlayer). mpv používá systémový resolver a toto nastavení se ho netýká.</string>
-    <string name="settings_dns_resolved">Přeloženo ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">Přeloženo (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Zadejte název hostitele serveru DNS nebo adresu URL DoH.</string>
     <string name="settings_dns_not_reachable">Server DNS není dostupný.</string>
     <string name="settings_dns_timed_out">Vypršel časový limit požadavku DNS.</string>
@@ -1737,7 +1735,6 @@
     <string name="settings_theintrodb_no_key">Bez klíče · bezplatný limit této sítě</string>
     <string name="settings_theintrodb_invalid">Klíč nebyl přijat</string>
     <string name="settings_theintrodb_unreachable">TheIntroDB není dostupná</string>
-    <string name="settings_theintrodb_key_received">Klíč TheIntroDB přijat</string>
     <string name="settings_theintrodb_attribution">Časy přeskakování poskytuje TheIntroDB a jeho komunita. Tento produkt není schválen TheIntroDB.</string>
     <string name="settings_heading_metadata">Metadata</string>
     <string name="settings_tmdb">TMDB</string>
@@ -1745,4 +1742,5 @@
     <string name="settings_theintrodb_root_description">Přeskakování úvodu, shrnutí a titulků</string>
     <string name="settings_theintrodb_contribute">TheIntroDB nemá všechny filmy a seriály: časy přidávají diváci. Pokud nějaký chybí, můžete ho přidat sami – přihlaste se na theintrodb.org a odešlete časy, a všichni dostanou tlačítko přeskočení.</string>
     <string name="settings_verify_mpv_certificates">Ověřovat certifikáty v mpv</string>
+    <string name="settings_tier_built_in">Vestavěný klíč</string>
 </resources>

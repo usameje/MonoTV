@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">Actualizar ahora</string>
     <string name="settings_refresh_description">Vuelve a crear las tarjetas de Seguir viendo y recientes en el inicio de Android TV.</string>
     <string name="settings_rebuilding">Volviendo a crear…</string>
-    <string name="settings_done_check">Listo ✓</string>
+    <string name="settings_done_check">Listo</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Oculto</string>
     <string name="settings_static">Estático</string>
@@ -148,7 +148,6 @@
     <string name="settings_metadata_language_description">Idioma de las sinopsis, los géneros y los títulos de TMDB. Los campos que TMDB no ha traducido se quedan en inglés. Los detalles se guardan en caché por idioma, así que volver atrás es instantáneo.</string>
     <string name="settings_metadata_key_from_phone">Obtener la clave desde otro dispositivo</string>
     <string name="settings_metadata_key_from_phone_desc">Abre la dirección en el navegador de cualquier dispositivo —un celular, una computadora u otra TV—, inicia sesión en TMDB y envía la clave. Nada que escribir con el control.</string>
-    <string name="settings_metadata_key_received">Clave de TMDB recibida</string>
     <string name="settings_tmdb_api_key">Clave de API de TMDB (v3)</string>
     <string name="settings_metadata_empty_title">Ingresa un título para buscarlo.</string>
     <string name="settings_metadata_server_unavailable">No se pudo acceder al servidor de metadatos; verifica la red, la clave o la URL.</string>
@@ -189,7 +188,6 @@
     <string name="settings_ch_paging_description">Asigna botones libres del control a navegación, reproducción y exploración. Los botones esenciales siguen protegidos.</string>
     <string name="settings_content_menus_title">Menús de pulsación larga</string>
     <string name="settings_content_menus_description">Reordená u ocultá las acciones de los menús de canales, películas, series y episodios</string>
-    <string name="settings_content_menus_hint">Presioná OK sobre una acción para mostrarla u ocultarla. Mantené OK para tomarla, movela con Arriba y Abajo y presioná OK otra vez para soltarla.</string>
     <string name="settings_content_menus_note">Algunas acciones aparecen solo donde corresponden.</string>
     <string name="settings_browsing_lists">Navegación y listas</string>
     <string name="settings_browsing_description">Recuerda la última categoría y el último elemento en TV en vivo, Películas y Series</string>
@@ -999,7 +997,7 @@
     <string name="settings_dns_test">Probar DNS</string>
     <string name="settings_dns_explanation">El DNS personalizado puede ayudar a evitar el bloqueo de dominios por parte del proveedor de internet o permitir el desbloqueo geográfico mediante servicios SmartDNS. Se recomienda DNS-over-HTTPS (DoH) — cifra tus consultas.</string>
     <string name="settings_dns_limitations">Esta configuración solo afecta al tráfico basado en OkHttp (sincronización de listas de reproducción, EPG, llamadas a la API, imágenes y transmisiones de ExoPlayer). mpv usa el servicio de resolución del sistema y no se ve afectado.</string>
-    <string name="settings_dns_resolved">Resuelto ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">Resuelto (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Ingresa el host de un servidor DNS o una URL de DoH.</string>
     <string name="settings_dns_not_reachable">No se puede acceder al servidor DNS.</string>
     <string name="settings_dns_timed_out">Se agotó el tiempo de espera de la solicitud DNS.</string>
@@ -1697,7 +1695,6 @@
     <string name="settings_theintrodb_no_key">Sin clave · la cuota gratuita de esta red</string>
     <string name="settings_theintrodb_invalid">Clave no aceptada</string>
     <string name="settings_theintrodb_unreachable">No se pudo conectar con TheIntroDB</string>
-    <string name="settings_theintrodb_key_received">Clave de TheIntroDB recibida</string>
     <string name="settings_theintrodb_attribution">Los tiempos para omitir los proporcionan TheIntroDB y su comunidad. Este producto no está respaldado por TheIntroDB.</string>
     <string name="settings_heading_metadata">Metadatos</string>
     <string name="settings_tmdb">TMDB</string>
@@ -1705,4 +1702,5 @@
     <string name="settings_theintrodb_root_description">Omitir intro, resumen y créditos</string>
     <string name="settings_theintrodb_contribute">TheIntroDB no tiene todas las películas y series: los tiempos los agregan los espectadores. Si falta alguno, puedes agregarlo tú: inicia sesión en theintrodb.org y envía los tiempos, y todos tendrán el botón Omitir.</string>
     <string name="settings_verify_mpv_certificates">Verificar certificados en mpv</string>
+    <string name="settings_tier_built_in">Clave integrada</string>
 </resources>

@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">अभी रीफ़्रेश करें</string>
     <string name="settings_refresh_description">Android TV होम पर ‘देखना जारी रखें’ / हाल के कार्ड फिर से बनाएँ।</string>
     <string name="settings_rebuilding">फिर से बनाया जा रहा है…</string>
-    <string name="settings_done_check">हो गया ✓</string>
+    <string name="settings_done_check">हो गया</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">छिपा हुआ</string>
     <string name="settings_static">स्थिर</string>
@@ -147,7 +147,6 @@
     <string name="settings_metadata_language_description">TMDB से आने वाले कथानक, शैली और शीर्षक की भाषा। जिन फ़ील्ड का TMDB ने अनुवाद नहीं किया है वे अंग्रेज़ी में रहेंगे। विवरण हर भाषा के लिए अलग कैश होते हैं, इसलिए वापस बदलना तुरंत होता है।</string>
     <string name="settings_metadata_key_from_phone">दूसरे डिवाइस से कुंजी लें</string>
     <string name="settings_metadata_key_from_phone_desc">किसी भी डिवाइस — फ़ोन, कंप्यूटर या दूसरा टीवी — के ब्राउज़र में पता खोलें, वहाँ TMDB में साइन इन करें और कुंजी भेजें। रिमोट से कुछ टाइप नहीं करना।</string>
-    <string name="settings_metadata_key_received">TMDB कुंजी मिली</string>
     <string name="settings_tmdb_api_key">TMDB API कुंजी (v3)</string>
     <string name="settings_metadata_empty_title">खोजने के लिए कोई शीर्षक दर्ज करें।</string>
     <string name="settings_metadata_server_unavailable">मेटाडेटा सर्वर तक नहीं पहुँचा जा सका — नेटवर्क / कुंजी / URL जाँचें।</string>
@@ -188,7 +187,6 @@
     <string name="settings_ch_paging_description">नेविगेशन, प्लेबैक और ब्राउज़िंग के लिए रिमोट के अतिरिक्त बटन तय करें। ज़रूरी नेविगेशन बटन सुरक्षित रहेंगे।</string>
     <string name="settings_content_menus_title">लॉन्ग-प्रेस मेन्यू</string>
     <string name="settings_content_menus_description">चैनल, मूवी, सीरीज़ और एपिसोड मेन्यू की क्रियाओं का क्रम बदलें या उन्हें छिपाएँ</string>
-    <string name="settings_content_menus_hint">किसी क्रिया को दिखाने या छिपाने के लिए उस पर OK दबाएँ। उठाने के लिए OK दबाए रखें, ऊपर-नीचे से हिलाएँ और छोड़ने के लिए फिर से OK दबाएँ।</string>
     <string name="settings_content_menus_note">कुछ क्रियाएँ सिर्फ़ वहीं दिखती हैं जहाँ वे लागू होती हैं।</string>
     <string name="settings_browsing_lists">ब्राउज़िंग और सूचियाँ</string>
     <string name="settings_browsing_description">लाइव टीवी, फ़िल्मों और सीरीज़ में पिछली श्रेणी और पिछला आइटम याद रखें</string>
@@ -981,7 +979,7 @@
     <string name="settings_dns_test">DNS जाँचें</string>
     <string name="settings_dns_explanation">कस्टम DNS, ISP-स्तर पर डोमेन ब्लॉकिंग को बायपास करने या SmartDNS सेवाओं के माध्यम से भौगोलिक प्रतिबंध हटाने में मदद कर सकता है। DNS-over-HTTPS (DoH) का सुझाव दिया जाता है — यह आपके लुकअप एन्क्रिप्ट करता है।</string>
     <string name="settings_dns_limitations">यह सेटिंग केवल OkHttp-आधारित ट्रैफ़िक (प्लेलिस्ट सिंक, EPG, API कॉल, चित्र, ExoPlayer स्ट्रीम) को प्रभावित करती है। mpv सिस्टम रिज़ॉल्वर का इस्तेमाल करता है और इससे प्रभावित नहीं होता।</string>
-    <string name="settings_dns_resolved">रिज़ॉल्व हुआ ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">रिज़ॉल्व हुआ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">DNS सर्वर होस्ट या DoH URL दर्ज करें।</string>
     <string name="settings_dns_not_reachable">DNS सर्वर तक नहीं पहुँचा जा सका।</string>
     <string name="settings_dns_timed_out">DNS अनुरोध टाइमआउट हो गया।</string>
@@ -1657,7 +1655,6 @@
     <string name="settings_theintrodb_no_key">कोई कुंजी नहीं · इस नेटवर्क का मुफ़्त कोटा</string>
     <string name="settings_theintrodb_invalid">कुंजी स्वीकार नहीं हुई</string>
     <string name="settings_theintrodb_unreachable">TheIntroDB तक नहीं पहुँच सके</string>
-    <string name="settings_theintrodb_key_received">TheIntroDB कुंजी मिली</string>
     <string name="settings_theintrodb_attribution">छोड़ने के समय TheIntroDB और उसके समुदाय द्वारा दिए जाते हैं। यह उत्पाद TheIntroDB द्वारा समर्थित नहीं है।</string>
     <string name="settings_heading_metadata">मेटाडेटा</string>
     <string name="settings_tmdb">TMDB</string>
@@ -1665,4 +1662,5 @@
     <string name="settings_theintrodb_root_description">इंट्रो, रीकैप और क्रेडिट छोड़ें</string>
     <string name="settings_theintrodb_contribute">TheIntroDB में हर फ़िल्म और सीरीज़ नहीं है: समय दर्शक जोड़ते हैं। कोई छूटा हो तो आप खुद जोड़ सकते हैं — theintrodb.org पर साइन इन करके समय भेजें, और सबको छोड़ें बटन मिलेगा।</string>
     <string name="settings_verify_mpv_certificates">mpv में प्रमाणपत्र जाँचें</string>
+    <string name="settings_tier_built_in">अंतर्निहित कुंजी</string>
 </resources>
