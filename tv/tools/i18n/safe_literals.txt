@@ -178,7 +178,6 @@
 1	log	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	zap: tune wait ${delayMs}ms — ${zapWaitReason(lastZapPressMs, now, singleConnection)}
 1	log	app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt	LiveZapList
 1	log	app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt	direct tune: zap rebuild failed
-1	technical	app/src/main/java/tv/own/owntv/features/live/ScheduleRecordingDialog.kt	$channelName · ${stringResource(R.string.recording_schedule_hint)}
 1	technical	app/src/main/java/tv/own/owntv/features/live/ScheduleRecordingDialog.kt	:
 1	technical	app/src/main/java/tv/own/owntv/features/live/ScheduleRecordingDialog.kt	EEEMMMd
 1	log	app/src/main/java/tv/own/owntv/features/live/ZapTuneDelay.kt	(single-connection)
@@ -1078,7 +1077,6 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M7 6.7Q7 4.5 8.89 5.63L17.27 10.66Q19.5 12 17.27 13.34L8.89 18.37Q7 19.5 7 17.3Z
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M9 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9L3.6 12.7Q3 12 3.6 11.3ZM12.5 10l4 4M16.5 10l-4 4
 1	empty	app/src/main/java/tv/own/owntv/ui/components/SetTmdbNameDialog.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/ui/components/SetTmdbNameDialog.kt	TMDB
 1	empty	app/src/main/java/tv/own/owntv/ui/components/StorageBrowser.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TimeWheel.kt	tnum
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TimeWheel.kt	▲

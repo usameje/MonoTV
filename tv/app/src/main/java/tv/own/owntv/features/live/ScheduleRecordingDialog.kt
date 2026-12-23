@@ -79,8 +79,8 @@ internal fun ScheduleRecordingDialog(
     MonoPopupDialog(
         onDismiss = onDismiss,
         title = stringResource(R.string.recording_schedule),
-        body = "$channelName · ${stringResource(R.string.recording_schedule_hint)}",
-        width = 640.dp,
+        body = channelName,
+        width = 680.dp,
         buttons = {
             PillButton(stringResource(R.string.common_cancel), onClick = onDismiss)
             PillButton(
@@ -93,6 +93,12 @@ internal fun ScheduleRecordingDialog(
     ) {
         val colors = MonoThemeTokens.colors
         val spacing = MonoThemeTokens.spacing
+        MonoText(
+            text = stringResource(R.string.recording_schedule_hint),
+            style = MonoThemeTokens.typography.meta,
+            color = colors.onSurfaceMuted,
+            modifier = Modifier.padding(bottom = spacing.md),
+        )
         Row(
             Modifier.fillMaxWidth().focusGroup(),
             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
@@ -102,7 +108,7 @@ internal fun ScheduleRecordingDialog(
                 value = formatDay(instantOf(day, 0)).westernDigits(),
                 onUp = { day = (day - 1).coerceAtLeast(0) },
                 onDown = { day = (day + 1).coerceAtMost(DAYS_AHEAD) },
-                modifier = Modifier.weight(1.5f).focusRequester(dayFocus),
+                modifier = Modifier.weight(2.4f).focusRequester(dayFocus),
             )
             ClockGroup(stringResource(R.string.recording_schedule_start), startMin, ::nudgeStart, Modifier.weight(2f))
             ClockGroup(stringResource(R.string.recording_schedule_end), endMin, ::nudgeEnd, Modifier.weight(2f))
