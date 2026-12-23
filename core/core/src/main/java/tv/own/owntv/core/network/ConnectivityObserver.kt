@@ -95,9 +95,9 @@ class ConnectivityObserver(private val context: Context) {
     companion object {
         /**
          * A work constraint met by any connected network, also one the system has not validated
-         * against the internet: a home network whose internet is down still reaches a Jellyfin server
-         * on it. WorkManager's `CONNECTED` alone waits for a validated network, so a sync or a
-         * watched report for that server would never run. Not tied to a VPN-free network either,
+         * against the internet: a home network whose internet is down still reaches a WebDAV server on
+         * it. WorkManager's `CONNECTED` alone waits for a validated network, so a copy from that
+         * server would never run. Not tied to a VPN-free network either,
          * so a VPN as the default network does not hold it back. [unmetered] limits it to Wi-Fi or
          * Ethernet, and a running job stops when that network goes.
          */

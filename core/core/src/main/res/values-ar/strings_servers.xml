@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="download_server_offline_prompt">خادم التنزيل غير متصل. هل تريد متابعة التنزيل إلى هذا الجهاز؟</string>
+    <string name="download_server_continue_locally">المتابعة محليًا</string>
+    <string name="download_server_stop">إيقاف</string>
+    <string name="download_to_title">التنزيل إلى</string>
+    <string name="download_to_device">هذا الجهاز</string>
+    <string name="download_to_device_summary">مجلد التنزيلات</string>
+    <string name="download_servers">خوادم التنزيل</string>
+    <string name="download_server_add">إضافة خادم</string>
+    <string name="download_server_name">الاسم (اختياري)</string>
+    <string name="download_server_plain_http">يبدأ هذا العنوان بـ http://، لذا تُرسل كلمة المرور دون تشفير. استخدم https:// إن كان الخادم يدعمه.</string>
+    <string name="download_server_bad_address">أدخل عنوانًا كاملًا، مثل https://server/dav.</string>
+    <string name="download_server_auth_failed">لم يقبل الخادم اسم المستخدم أو كلمة المرور هذه.</string>
+    <string name="download_server_no_permission">لا يمكن لهذا الحساب الكتابة في ذلك المجلد على الخادم.</string>
+    <string name="download_server_full">لم تعد هناك مساحة فارغة على الخادم.</string>
+    <string name="download_server_no_folder">ذلك المجلد غير متاح على الخادم.</string>
+    <string name="download_server_none">لا توجد خوادم تنزيل بعد.</string>
+    <string name="download_server_remove_confirm">إزالة <xliff:g id="server">%1$s</xliff:g>؟ ستتوقف التنزيلات التي ما زالت تذهب إليه.</string>
+    <string name="download_server_top_folder">المجلد الرئيسي</string>
+    <string name="setup_webdav">WebDAV</string>
+    <string name="settings_sources_online">قوائم التشغيل عبر الإنترنت</string>
+    <string name="settings_sources_home">الخوادم المنزلية</string>
+    <string name="settings_sources_webdav_use">التنزيلات والملفات</string>
+    <string name="server_read_only">للقراءة فقط</string>
+    <string name="server_protection_failed">حماية SMB غير متاحة</string>
+    <string name="recording_staging">تستخدم التسجيلات مساحة على الجهاز قبل الرفع.</string>
+    <string name="server_protocols">WebDAV · SMB · SMB3 🔒</string>
+    <string name="server_protocol_examples">https://server/dav · smb://host/share · smb3://host/share</string>
+    <string name="setup_smb">SMB</string>
+    <string name="setup_smb_help">العنوان: smb://host/share، ويمكن أن يليه مجلد. يوقّع smb:// الاتصال، ويشفّره smb3:// أيضًا. لحساب نطاق، اكتب DOMAIN\\user.</string>
+    <string name="server_read_only_help">الخوادم للقراءة فقط مخصّصة للتصفّح والتشغيل. أوقفه لخادم يجب أن يستقبل التنزيلات والتسجيلات.</string>
+</resources>

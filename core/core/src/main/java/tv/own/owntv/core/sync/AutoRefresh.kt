@@ -10,6 +10,7 @@ import tv.own.owntv.core.database.dao.resolveExistingProfileId
 import tv.own.owntv.core.epg.EpgSource
 import tv.own.owntv.core.epg.EpgSourceStore
 import tv.own.owntv.core.epg.GuideSourceFilter
+import tv.own.owntv.core.model.isRetired
 import tv.own.owntv.core.repository.SourceRepository
 import tv.own.owntv.core.settings.EpgAutoRefresh
 import tv.own.owntv.core.settings.EpgRefresh
@@ -73,7 +74,7 @@ class AutoRefresh(
         // --- Playlist sources ---
         val playlistModes = settings.playlistAutoRefresh.first()
         if (playlistModes.isNotEmpty()) {
-            sourceRepository.observeSources(pid).first().forEach { source ->
+            sourceRepository.observeSources(pid).first().filterNot { it.type.isRetired }.forEach { source ->
                 val mode = playlistModes[source.id] ?: PlaylistRefresh.OFF
                 if (shouldRefresh(mode, source.lastSyncAt, nowMs, includeStartup)) {
                     val counts = importFinalizer.contentCounts(source.id)

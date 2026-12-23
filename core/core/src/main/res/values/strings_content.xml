@@ -693,14 +693,12 @@
     <string name="files_manage">Manage folders</string>
     <!-- Translators: Shown in Manage folders when no folder has been added yet. -->
     <string name="files_places_none">No folders added yet. Files shows this device’s storage and the top of each server.</string>
-    <!-- Translators: Action in Manage folders that starts adding a folder (from this device, Jellyfin or WebDAV). -->
+    <!-- Translators: Action in Manage folders that starts adding a folder (from this device or WebDAV). -->
     <string name="files_add_folder">Add folder</string>
     <!-- Translators: Button while browsing: add the folder that is open to Files. -->
     <string name="files_add_this_folder">Add this folder</string>
     <!-- Translators: Shown in place of “Add this folder” when the open folder is already in Files. -->
     <string name="files_folder_added">Added</string>
-    <!-- Translators: Action that goes to Settings to add a Jellyfin server. Jellyfin is a product name; keep it as is. -->
-    <string name="files_add_jellyfin">Add Jellyfin server</string>
     <!-- Translators: Shown while browsing for a folder to add when the open folder has no folders inside. -->
     <string name="files_no_subfolders">No folders in here.</string>
     <!-- Translators: Button while browsing for folders to add: tick every folder in the list. -->

@@ -132,6 +132,9 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
+    // RetiredPlaylistTest runs core's own graph on an in-memory database and hands an old job to its factory.
+    testImplementation(libs.androidx.room.runtime)
+    testImplementation(libs.androidx.work.runtime)
     testImplementation(libs.androidx.media3.test.utils)
     testImplementation(libs.androidx.media3.test.utils.robolectric)
 }

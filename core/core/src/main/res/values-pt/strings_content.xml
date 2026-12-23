@@ -391,7 +391,6 @@
     <string name="files_add_folder">Adicionar pasta</string>
     <string name="files_add_this_folder">Adicionar esta pasta</string>
     <string name="files_folder_added">Adicionada</string>
-    <string name="files_add_jellyfin">Adicionar servidor Jellyfin</string>
     <string name="files_no_subfolders">Nenhuma pasta aqui.</string>
     <string name="files_select_all">Selecionar tudo</string>
     <string name="files_select_none">Limpar seleção</string>

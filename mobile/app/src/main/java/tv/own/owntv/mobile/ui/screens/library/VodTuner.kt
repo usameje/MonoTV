@@ -437,7 +437,7 @@ class VodTuner(
         val category = downloadCategory(mediaType, itemId)
         if (!downloadAllowed(category, pid)) return false
         if (tv.own.owntv.core.download.isServerDownload(filePath)) return false
-        val start = downloadPlayback.start(pid, mediaType, itemId)
+        val startPositionMs = downloadPlayback.startPosition(pid, mediaType, itemId)
         if (settings.externalPlayerFor(mediaType).first()) {
             externalPlayerLauncher.launch(filePath, title)
             return false
@@ -452,7 +452,7 @@ class VodTuner(
             url = filePath,
             title = title,
             isLive = false,
-            startPositionMs = start.startPositionMs,
+            startPositionMs = startPositionMs,
         )
         began(pid, VodPlayback(mediaType, itemId, title, posterUrl = posterUrl, categoryId = (category as? ItemCategory.Found)?.id))
         playingQueue = null

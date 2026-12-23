@@ -31,6 +31,7 @@ import tv.own.owntv.core.live.WatchSession
 import tv.own.owntv.core.model.DownloadReason
 import tv.own.owntv.core.model.DownloadStatus
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.model.isRetiredItem
 import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.stalker.StalkerClient
@@ -70,11 +71,9 @@ class DownloadEngine(
     private val watchSession: WatchSession,
     private val openStreams: OpenStreamRegistry,
     private val settings: SettingsRepository,
-    private val jellyfin: tv.own.owntv.core.jellyfin.JellyfinClient,
     private val downloadServer: DownloadServer,
     private val connectivity: tv.own.owntv.core.network.ConnectivityObserver,
 ) {
-    private val jellyfinDownloadClient = client.newBuilder().followRedirects(false).followSslRedirects(false).build()
     private val _serverUnavailable = kotlinx.coroutines.flow.MutableSharedFlow<DownloadEntity>(extraBufferCapacity = 8)
     internal val serverUnavailable = _serverUnavailable.asSharedFlow()
     /** Jobs of transfers currently running, so pause/delete/retry can stop one precisely. */
@@ -115,15 +114,13 @@ class DownloadEngine(
         while (currentCoroutineContext().isActive) {
             queueDirty = false
             val waiting = downloadDao.pending().filter { it.id !in suppressed && it.id !in seen }
-            // Without the internet only a Jellyfin server at home can still be reached: its downloads
-            // go first, the rest wait here (looking again now and then for a newly queued one).
-            val online = connectivity.isOnlineNow()
-            val next = if (online) waiting.firstOrNull() else waiting.firstOrNull { fromJellyfin(it) }
+            // Without the internet the queue waits here, looking at itself again now and then.
+            if (waiting.isNotEmpty() && !connectivity.isOnlineNow()) {
+                withTimeoutOrNull(OFFLINE_RECHECK_MS) { connectivity.isOnline.first { it } }
+                continue
+            }
+            val next = waiting.firstOrNull()
             if (next == null) {
-                if (!online && waiting.isNotEmpty()) {
-                    withTimeoutOrNull(OFFLINE_RECHECK_MS) { connectivity.isOnline.first { it } }
-                    continue
-                }
                 // Something was queued between the read above and now: look again rather than exit,
                 // otherwise the kick that follows it would be dropped by ExistingWorkPolicy.KEEP.
                 if (queueDirty) continue else return@coroutineScope
@@ -169,9 +166,6 @@ class DownloadEngine(
         else -> movieDao.getById(d.itemId)?.sourceId
     }
 
-    private suspend fun fromJellyfin(d: DownloadEntity): Boolean =
-        sourceIdOf(d)?.let { sourceDao.getById(it) }?.type == tv.own.owntv.core.model.SourceType.JELLYFIN
-
     private suspend fun waitsForWatching(d: DownloadEntity): Boolean {
         val sourceId = sourceIdOf(d) ?: return false
         if (!watchSession.isWatching(sourceId)) return false
@@ -181,6 +175,8 @@ class DownloadEngine(
 
     private suspend fun runDownload(id: Long, onProgress: (DownloadProgress) -> Unit) {
         val d = downloadDao.getById(id) ?: return
+        // Left over from a playlist type the app no longer connects to: nothing to retry.
+        if (isRetiredItem(d.streamUrl)) return markFailed(id, d.downloadedBytes, d.totalBytes, DownloadFailure(DownloadReason.NOT_FOUND))
         if (isServerDownload(d.filePath)) return runServerDownload(id, d, onProgress)
         val target = MediaTarget.of(context, d.filePath)
         // A download folder on removable storage can simply be gone (card pulled, USB unplugged),
@@ -290,7 +286,7 @@ class DownloadEngine(
         val busyKey = resolved.sourceId?.takeIf { resolved.maxConnections == 1 }
         busyKey?.let { _singleStreamBusy.value = _singleStreamBusy.value + it }
         try {
-            transferClient(resolved).newCall(request(resolved, 0, null)).execute().use { response ->
+            client.newCall(request(resolved, 0, null)).execute().use { response ->
                 if (!response.isSuccessful) throw DownloadFailure(DownloadReasons.ofHttp(response.code), response.code)
                 val total = response.body.contentLength().takeIf { it >= 0 }
                 val sent = java.util.concurrent.atomic.AtomicLong()
@@ -354,7 +350,7 @@ class DownloadEngine(
             val existing = DownloadResume.resumeOffset(target)
             // Asking for `bytes=0-` even for a fresh file is what tells us whether the server can
             // serve pieces: a 206 with the full size says yes.
-            val first = transferClient(resolved).newCall(request(resolved, existing, null)).execute()
+            val first = client.newCall(request(resolved, existing, null)).execute()
             try {
                 // 416 on a resume = our Range starts at/after the end of the resource — the file already
                 // holds every byte the server has (a completed download whose COMPLETED write was lost to
@@ -533,7 +529,7 @@ class DownloadEngine(
 
     /** One block `[start, end)` into memory; anything but exactly those bytes is a failure. */
     private fun fetchBlock(resolved: Resolved, start: Long, end: Long): ByteArray {
-        transferClient(resolved).newCall(request(resolved, start, end - 1)).execute().use { resp ->
+        client.newCall(request(resolved, start, end - 1)).execute().use { resp ->
             if (!resp.isSuccessful) throw DownloadFailure(DownloadReasons.ofHttp(resp.code), resp.code)
             // A 200, or a range starting elsewhere, would put the wrong bytes in this block.
             val from = resp.header("Content-Range")?.substringAfter("bytes", "")?.trim()?.substringBefore('-')?.toLongOrNull()
@@ -571,13 +567,9 @@ class DownloadEngine(
     private fun request(resolved: Resolved, from: Long, to: Long?): Request =
         Request.Builder().url(resolved.url).header("User-Agent", resolved.userAgent)
             .header("Range", "bytes=$from-${to ?: ""}")
-            .apply { resolved.headers.forEach { (name, value) -> header(name, value) } }
             .build()
 
-    private fun transferClient(resolved: Resolved): OkHttpClient = if (resolved.headers.isEmpty()) client else jellyfinDownloadClient
-
-    private class Resolved(val url: String, val userAgent: String, val sourceId: Long?, val maxConnections: Int,
-                           val headers: Map<String, String> = emptyMap())
+    private class Resolved(val url: String, val userAgent: String, val sourceId: Long?, val maxConnections: Int)
 
     /**
      * The URL + User-Agent this download should fetch. Non-Stalker rows return their stored
@@ -600,11 +592,6 @@ class DownloadEngine(
         }
         val source = sourceId?.let { sourceDao.getById(it) }
         val max = source?.maxConnections ?: 0
-        if (source?.type == tv.own.owntv.core.model.SourceType.JELLYFIN) {
-            val headers = tv.own.owntv.core.network.StreamHeaders.decode(jellyfin.playbackHeaders(source))
-            if (headers.isEmpty()) throw DownloadFailure(DownloadReason.HTTP_ERROR, 401)
-            return Resolved(jellyfin.downloadUrl(source, d.streamUrl), HttpClient.DEFAULT_USER_AGENT, sourceId, 0, headers)
-        }
         if (source == null || !streamUrlResolver.needsResolve(source)) {
             return Resolved(d.streamUrl, HttpClient.DEFAULT_USER_AGENT, sourceId, max)
         }
@@ -632,7 +619,7 @@ class DownloadEngine(
         /** Per attempt, after "account busy": 10 s, then 20 s. */
         const val BUSY_RETRY_DELAY_MS = 10_000L
 
-        /** How often a queue held back by a missing internet looks for a newly queued Jellyfin download. */
+        /** How often a queue held back by a missing internet looks at itself again. */
         const val OFFLINE_RECHECK_MS = 30_000L
 
         const val BUFFER_BYTES = 128 * 1024

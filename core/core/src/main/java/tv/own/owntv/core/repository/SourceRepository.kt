@@ -9,6 +9,7 @@ import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.ProfileSourceCrossRef
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.SourceType
+import tv.own.owntv.core.model.isRetired
 import tv.own.owntv.core.sync.ImportStage
 import tv.own.owntv.core.sync.SyncContentTypes
 import tv.own.owntv.core.sync.SyncManager
@@ -61,20 +62,6 @@ class SourceRepository(
         SourceEntity(
             name = name, type = SourceType.M3U, url = url, userAgent = userAgent, epgUrl = epgUrl, httpReferer = httpReferer,
             catchupPreferHls = catchupPreferHls,
-        ),
-    )
-
-    suspend fun addJellyfinSource(
-        profileId: Long,
-        name: String,
-        server: tv.own.owntv.core.jellyfin.JellyfinClient.Server,
-        session: tv.own.owntv.core.jellyfin.JellyfinClient.Session,
-    ): SourceEntity = addAndLink(
-        profileId,
-        SourceEntity(
-            name = name, type = SourceType.JELLYFIN, url = server.url,
-            username = session.userId, password = session.token, stalkerDeviceId = session.deviceId,
-            syncLive = false, importPortalEpg = false,
         ),
     )
 
@@ -147,6 +134,7 @@ class SourceRepository(
         forcePrune: Boolean = false,
         onProgress: (ImportStage) -> Unit,
     ): SyncResult {
+        if (source.type.isRetired) return SyncResult.Success()
         val startedAt = SystemClock.elapsedRealtime()
         Log.i(TAG, "sync wrapper start sourceId=${source.id} type=${source.type} contentTypes=$contentTypes")
         // Snapshot favorites/history/resume with stable keys BEFORE the sync clears content (their ids

@@ -119,9 +119,6 @@ val dataModule = module {
     single { tv.own.owntv.core.epg.EpgMigration(get(), get(), get()) }
     single { M3uParser() }
     single { XtreamClient(get()) }
-    single { tv.own.owntv.core.jellyfin.JellyfinClient(androidContext(), get()) }
-    single { tv.own.owntv.core.jellyfin.JellyfinProgress(androidContext(), get(), get(), get(), get()) }
-    single { tv.own.owntv.core.jellyfin.JellyfinEpisodes(get(), get(), get()) }
     // Stalker portal: protocol client on the shared OkHttpClient + in-memory sessions.
     single { tv.own.owntv.core.stalker.StalkerClient(get()) }
     single { tv.own.owntv.core.stalker.StalkerAuthManager(get()) }
@@ -129,7 +126,7 @@ val dataModule = module {
     // The portal's own guide — the only EPG a Stalker portal that publishes no XMLTV has.
     single { tv.own.owntv.core.stalker.StalkerEpgLoader(get(), get()) }
     // http, xtreamClient, stalkerAuth — the Test button behind each saved playlist row.
-    single { tv.own.owntv.core.repository.SourceTester(get(), get(), get(), get()) }
+    single { tv.own.owntv.core.repository.SourceTester(get(), get(), get()) }
     // Measuring how many streams a provider really allows, for the ones that never say.
     single { tv.own.owntv.core.live.ConnectionProbe(get()) }
     single { tv.own.owntv.core.live.ProbeChannelSource(get(), get(), get(), get(), get()) }
@@ -146,7 +143,7 @@ val dataModule = module {
     // provider, metadataDao, settings, overrideStore — the on-demand resolve + cache orchestrator.
     single { tv.own.owntv.core.metadata.EffectiveRatingRebuilder(get<tv.own.owntv.core.database.OwnTVDatabase>().effectiveRatingDao(), get()) }
     single { tv.own.owntv.core.metadata.EffectiveRatingScheduler(androidContext()) }
-    single { tv.own.owntv.core.metadata.MetadataRepository(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { tv.own.owntv.core.metadata.MetadataRepository(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { tv.own.owntv.core.metadata.ImdbRatingsImporter(get(), get(), get()) }
     single {
         tv.own.owntv.core.home.mono.VideoResolutionStore(
@@ -338,7 +335,7 @@ val dataModule = module {
     // sourceDao, syncManager, userDataResolver, channelDao, movieDao, seriesDao, categoryDao
     single { SourceRepository(get(), get(), get(), get(), get(), get(), get(), playbackQuirkDao = get(), playbackPrefsDao = get(), colonPrefixStore = get(), videoResolutionDao = get()) }
     // sourceDao, stalkerAuthManager, catalogSyncScheduler, importFinalizer
-    single { tv.own.owntv.core.repository.SourceEditor(get(), get(), get(), get(), get()) }
+    single { tv.own.owntv.core.repository.SourceEditor(get(), get(), get(), get()) }
     // settings, sourceRepository, channelDao, movieDao, seriesDao
     single { tv.own.owntv.core.nav.NavVisibility(get(), get(), get(), get(), get()) }
     single {
@@ -362,9 +359,6 @@ val dataModule = module {
             catalogBackfillDao = get(),
             catalogSyncScheduler = get(),
             catalogPriority = get(),
-            jellyfin = get(),
-            jellyfinEpisodes = get(),
-            jellyfinProgress = get(),
             metadataDao = get(),
             colonPrefixStore = get(),
         )
@@ -423,7 +417,7 @@ val dataModule = module {
     // channelDao, categoryDao, sourceDao, profileDao, customize, settings
     single { tv.own.owntv.core.live.ChannelVersions(get(), get(), get(), get(), get(), get(), get()) }
     // seriesDao, sourceDao, xtreamClient, userDataResolver, stalkerClient, stalkerAuthManager
-    single { SeriesRepository(get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { SeriesRepository(get(), get(), get(), get(), get(), get()) }
     // sourceDao, movieDao, seriesDao, progressDao
     single { LauncherRecommendationPlanner(get(), get(), get(), get(), get(), get(), get(), get()) }
     // sourceDao, channelDao, movieDao, seriesDao, progressDao
@@ -447,11 +441,11 @@ val dataModule = module {
     single { tv.own.owntv.core.download.DownloadServerProfileStore(androidContext()) }
     single { tv.own.owntv.core.download.DownloadServer(get(), get()) }
     single { tv.own.owntv.core.download.DownloadDestination(get(), get(), get()) }
-    single { tv.own.owntv.core.files.RemoteFiles(get(), get()) }
+    single { tv.own.owntv.core.files.RemoteFiles(get()) }
     single { tv.own.owntv.core.files.FilePlacePicker(androidContext(), get(), get(), get()) }
-    single { tv.own.owntv.core.files.FilesDownload(androidContext(), get(), get(), get(), get(), get(), get(), get()) }
-    single { tv.own.owntv.core.download.DownloadPlayback(get(), get(), get(), get()) }
-    single { DownloadEngine(androidContext(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { tv.own.owntv.core.files.FilesDownload(androidContext(), get(), get(), get(), get(), get(), get()) }
+    single { tv.own.owntv.core.download.DownloadPlayback(get(), get()) }
+    single { DownloadEngine(androidContext(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     // context, downloadDao, settings, engine, watchSession
     single { DownloadManager(androidContext(), get(), get(), get(), get(), get(), get()) }
     // Watching vs downloading on a one-stream playlist. createdAtStart: it has to be listening before
@@ -500,7 +494,6 @@ val dataModule = module {
             get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
             java.io.File(androidContext().filesDir, "backgrounds"),
             java.io.File(androidContext().filesDir, "subtitles"),
-            get(),
             get(),
             get(),
         )

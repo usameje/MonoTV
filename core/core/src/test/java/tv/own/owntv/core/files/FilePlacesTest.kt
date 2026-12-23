@@ -1,11 +1,7 @@
 package tv.own.owntv.core.files
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
-import tv.own.owntv.core.jellyfin.JellyfinItem
-import tv.own.owntv.core.jellyfin.JellyfinUserData
 
 class FilePlacesTest {
     private val device = FilePlace(FilePlaceKind.DEVICE, "/storage/emulated/0/Movies", "Movies")
@@ -62,30 +58,5 @@ class FilePlacesTest {
     @Test
     fun `webdav segments skip empty parts`() {
         assertEquals(listOf("Media", "Films"), webdav.segments)
-    }
-
-    @Test
-    fun `jellyfin items map to folders and media, with numbers kept in order`() {
-        fun item(id: String, type: String, folder: Boolean = false, media: String? = null, index: Int? = null) = JellyfinItem(
-            id = id, name = "Name $id", type = type, collectionType = null, overview = null, year = null, rating = null,
-            durationSecs = 90, addedAt = 5L, airDateMs = null, index = index, parentIndex = null, seriesId = null,
-            primaryTag = "tag", backdropTag = null, tmdbId = null, isFolder = folder, mediaType = media,
-            userData = JellyfinUserData(30_000, played = false, lastPlayedAt = 1L),
-        )
-        val image = { id: String, tag: String? -> tag?.let { "art/$id" } }
-        val season = RemoteFiles.jellyfinEntry(item("s1", "Season", folder = true, index = 1), image)!!
-        assertEquals(LocalFileKind.FOLDER, season.kind)
-        assertEquals("Name s1", season.name)
-        val episode = RemoteFiles.jellyfinEntry(item("e3", "Episode", media = "Video", index = 3), image)!!
-        assertEquals("03. Name e3", episode.name)
-        assertEquals(LocalFileKind.VIDEO, episode.kind)
-        assertEquals("art/e3", episode.artworkUrl)
-        assertEquals(90_000L, episode.durationMs)
-        assertEquals(30_000L, episode.resumeMs)
-        assertEquals("e3", RemoteFiles.jellyfinId(episode))
-        assertTrue(episode.remote && episode.isJellyfin)
-        assertEquals("03. Name e3", episode.title)
-        assertEquals(LocalFileKind.AUDIO, RemoteFiles.jellyfinEntry(item("t", "Audio", media = "Audio"), image)!!.kind)
-        assertNull(RemoteFiles.jellyfinEntry(item("b", "Book", media = "Book"), image))
     }
 }

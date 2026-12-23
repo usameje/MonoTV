@@ -1420,7 +1420,7 @@
     <string name="settings_line_measured_stats">Live fps, bitrate and dropped frames</string>
     <string name="settings_line_logging">A full trace for bug reports</string>
     <string name="settings_help_profiles">Each viewer keeps their own favorites, watch history, resume points and Home rows. Kids mode shows only the categories you allow; a PIN stops anyone else from opening the profile.</string>
-    <string name="settings_help_playlists">پلەیلیستێک زیاد بکە لە بەستەرێک، چوونەژوورەوەی Xtream، دەروازەی Stalker، ڕاژەی Jellyfin یان فایلێک، دووبارە هاوکاتی بکەرەوە یان لایبە.</string>
+    <string name="settings_help_playlists">پلەیلیستێک زیاد بکە لە بەستەرێک، چوونەژوورەوەی Xtream، دەروازەی Stalker یان فایلێک، دووبارە هاوکاتی بکەرەوە یان لایبە.</string>
     <string name="settings_help_epg_sources">Add an XMLTV guide feed by its link, refresh it, or remove it. Feeds fill the TV Guide and the program lines in Live TV.</string>
     <string name="settings_help_guide_days">How many days of programs the guide stores ahead. Fewer days make guide refreshes faster and the database smaller.</string>
     <string name="settings_help_catchup_timezone">Catch-up plays programs from your provider’s archive. Automatic uses the time zone your provider reports, or your TV’s own clock if it reports none; choose a fixed UTC offset if catch-up still starts at the wrong time.</string>
@@ -1506,7 +1506,7 @@
     </plurals>
     <string name="settings_line_add_from_phone">Fill the form in a browser on another device</string>
     <string name="settings_add_type_here">Type it here</string>
-    <string name="settings_line_add_type_here">Xtream، M3U، Stalker یان Jellyfin بە ڕیمۆت</string>
+    <string name="settings_line_add_type_here">Xtream، M3U یان Stalker بە ڕیمۆت</string>
     <string name="settings_help_add_from_phone">Open the address or scan the code in a browser on any device on the same Wi-Fi — a phone, a computer or another TV — fill in your playlist there and send it here. Much faster than typing a URL with the remote.</string>
     <string name="settings_remote_waiting">Waiting for the other device</string>
     <string name="settings_remote_nothing_yet">Nothing received yet</string>
@@ -1519,7 +1519,7 @@
     <string name="settings_help_edit_from_phone">Opens this playlist in a browser on a phone, tablet or computer on the same Wi-Fi. Passwords, MAC addresses and M3U playlist addresses are never shown there: leave them empty to keep them. What you send fills this screen, and nothing changes until you press Save.</string>
     <string name="settings_key_stop_back">Stop and go back</string>
     <string name="settings_source_type">Type</string>
-    <string name="settings_line_source_type">Xtream، M3U، دەروازەی Stalker، Jellyfin، WebDAV یان SMB</string>
+    <string name="settings_line_source_type">Xtream، M3U، دەروازەی Stalker، WebDAV یان SMB</string>
     <string name="settings_choose_local_file">Choose a local file…</string>
     <string name="settings_line_local_file">.m3u or .m3u8 on this TV</string>
     <string name="settings_form_optional">Optional</string>
@@ -1603,7 +1603,7 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> hidden</item>
     </plurals>
     <string name="settings_line_quick_channel_numbers_mobile">Type a number to tune</string>
-    <string name="settings_line_playlists_mobile">زیادکردن، دووبارە هاوکاتکردن یان لابردنی M3U / Xtream / Stalker / Jellyfin</string>
+    <string name="settings_line_playlists_mobile">زیادکردن، دووبارە هاوکاتکردن یان لابردنی M3U / Xtream / Stalker</string>
     <string name="settings_line_accent_mobile">Tints buttons, highlights and bars everywhere</string>
     <string name="settings_line_glass_bg_mobile">Frosted bars and sheets, background picture</string>
     <string name="settings_line_popup_size_mobile">Scale sheets and menus without changing their text</string>

@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import tv.own.owntv.core.model.SourceType
+import tv.own.owntv.core.model.isRetired
 
 /**
  * A backup written by a newer build can name a source type this build has never heard of.
@@ -13,10 +14,15 @@ import tv.own.owntv.core.model.SourceType
 class BackupSourceTypeTest {
 
     @Test
-    fun `every known type round-trips through its name`() {
-        SourceType.entries.forEach { type ->
+    fun `every type in use round-trips through its name`() {
+        SourceType.entries.filterNot { it.isRetired }.forEach { type ->
             assertEquals(type, BackupManager.parseSourceType(type.name))
         }
+    }
+
+    @Test
+    fun `a retired type is skipped`() {
+        assertNull(BackupManager.parseSourceType("JELLYFIN"))
     }
 
     @Test

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="download_server_offline_prompt">Dein Downloadserver ist offline. Den Download auf dieses Gerät fortsetzen?</string>
+    <string name="download_server_continue_locally">Lokal fortsetzen</string>
+    <string name="download_server_stop">Stoppen</string>
+    <string name="download_to_title">Herunterladen nach</string>
+    <string name="download_to_device">Dieses Gerät</string>
+    <string name="download_to_device_summary">Dein Download-Ordner</string>
+    <string name="download_servers">Downloadserver</string>
+    <string name="download_server_add">Server hinzufügen</string>
+    <string name="download_server_name">Name (optional)</string>
+    <string name="download_server_plain_http">Diese Adresse beginnt mit http://, das Passwort wird also unverschlüsselt übertragen. Verwende https://, wenn der Server es unterstützt.</string>
+    <string name="download_server_bad_address">Gib eine vollständige Adresse ein, z. B. https://server/dav.</string>
+    <string name="download_server_auth_failed">Der Server hat diesen Benutzernamen oder dieses Passwort nicht akzeptiert.</string>
+    <string name="download_server_no_permission">Dieses Konto darf in diesen Ordner auf dem Server nicht schreiben.</string>
+    <string name="download_server_full">Auf dem Server ist kein Speicherplatz mehr frei.</string>
+    <string name="download_server_no_folder">Dieser Ordner ist auf dem Server nicht verfügbar.</string>
+    <string name="download_server_none">Noch keine Downloadserver.</string>
+    <string name="download_server_remove_confirm"><xliff:g id="server">%1$s</xliff:g> entfernen? Downloads, die noch dorthin laufen, werden gestoppt.</string>
+    <string name="download_server_top_folder">Oberster Ordner</string>
+    <string name="setup_webdav">WebDAV</string>
+    <string name="settings_sources_online">Online-Wiedergabelisten</string>
+    <string name="settings_sources_home">Heimserver</string>
+    <string name="settings_sources_webdav_use">Downloads und Dateien</string>
+    <string name="server_read_only">Nur lesen</string>
+    <string name="server_protection_failed">SMB-Schutz nicht verfügbar</string>
+    <string name="recording_staging">Aufnahmen belegen vor dem Hochladen Speicherplatz auf dem Gerät.</string>
+    <string name="server_protocols">WebDAV · SMB · SMB3 🔒</string>
+    <string name="server_protocol_examples">https://server/dav · smb://host/share · smb3://host/share</string>
+    <string name="setup_smb">SMB</string>
+    <string name="setup_smb_help">Adresse: smb://host/share, optional gefolgt von einem Ordner. smb:// signiert die Verbindung, smb3:// verschlüsselt sie zusätzlich. Für ein Domänenkonto gib DOMAIN\\user ein.</string>
+    <string name="server_read_only_help">Server mit „Nur lesen“ sind zum Durchsuchen und Abspielen. Schalte es für einen Server aus, der Downloads und Aufnahmen erhalten soll.</string>
+</resources>

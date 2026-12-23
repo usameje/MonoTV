@@ -49,7 +49,7 @@ object AudioDetails {
 
     suspend fun tags(context: Context, file: LocalFile): AudioTags = withContext(Dispatchers.IO) {
         // A server file is not opened just to show a row: that is a network read per tile.
-        if (file.remote) return@withContext AudioTags(null, null, null, file.durationMs, null)
+        if (file.remote) return@withContext AudioTags(null, null, null, null, null)
         local.get(file)?.let { return@withContext it }
         val tags = runCatching {
             val reader = MediaMetadataRetriever()

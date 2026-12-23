@@ -19,6 +19,7 @@ import tv.own.owntv.core.sync.SyncContentTypes
 import tv.own.owntv.core.sync.SyncResult
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.model.HomeRow
+import tv.own.owntv.core.model.isRetired
 
 class CatalogSyncWorker(
     context: Context,
@@ -58,9 +59,10 @@ class CatalogSyncWorker(
             Log.w(TAG, "Source $sourceId not found — skipping ($reason)")
             return Result.failure()
         }
-        // A playlist on the internet waits for it; a Jellyfin server may be on the home network and
-        // syncs on any network (WorkManager restarts this later if the wait outlives the job's limit).
-        if (source.type != tv.own.owntv.core.model.SourceType.JELLYFIN && !connectivity.isOnlineNow()) {
+        if (source.type.isRetired) return Result.success()
+        // A playlist waits for the internet (WorkManager restarts this later if the wait outlives the
+        // job's limit).
+        if (!connectivity.isOnlineNow()) {
             Log.i(TAG, "sync waiting for the internet sourceId=$sourceId")
             connectivity.isOnline.first { it }
         }

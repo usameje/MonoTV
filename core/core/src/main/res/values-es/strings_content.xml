@@ -391,7 +391,6 @@
     <string name="files_add_folder">Añadir carpeta</string>
     <string name="files_add_this_folder">Añadir esta carpeta</string>
     <string name="files_folder_added">Añadida</string>
-    <string name="files_add_jellyfin">Añadir servidor Jellyfin</string>
     <string name="files_no_subfolders">No hay carpetas aquí.</string>
     <string name="files_select_all">Seleccionar todo</string>
     <string name="files_select_none">Borrar selección</string>

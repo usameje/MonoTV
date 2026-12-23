@@ -374,7 +374,6 @@
     <string name="files_add_folder">Mappa hozzáadása</string>
     <string name="files_add_this_folder">E mappa hozzáadása</string>
     <string name="files_folder_added">Hozzáadva</string>
-    <string name="files_add_jellyfin">Jellyfin-szerver hozzáadása</string>
     <string name="files_no_subfolders">Itt nincsenek mappák.</string>
     <string name="files_select_all">Összes kijelölése</string>
     <string name="files_select_none">Kijelölés törlése</string>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Translators: Question when the download server is unreachable. -->
+    <string name="download_server_offline_prompt">Your download server is offline. Continue downloading to this device?</string>
+    <!-- Translators: Download the file to this device instead of the server. -->
+    <string name="download_server_continue_locally">Continue locally</string>
+    <!-- Translators: Decline local download when the server is offline. -->
+    <string name="download_server_stop">Stop</string>
+    <!-- Translators: Title of the panel that asks where a download should be saved. -->
+    <string name="download_to_title">Download to</string>
+    <!-- Translators: Option: save the download on this TV or phone. -->
+    <string name="download_to_device">This device</string>
+    <!-- Translators: Line under “This device”: the download folder set in Settings. -->
+    <string name="download_to_device_summary">Your download folder</string>
+    <!-- Translators: Title of the list of saved download servers (network folders downloads can be saved to). -->
+    <string name="download_servers">Download servers</string>
+    <!-- Translators: Button that adds a new download server. -->
+    <string name="download_server_add">Add server</string>
+    <!-- Translators: Field label: an optional name for the download server. -->
+    <string name="download_server_name">Name (optional)</string>
+    <!-- Translators: Warning under the address field when it starts with http:// and a username is set. -->
+    <string name="download_server_plain_http">This address starts with http://, so the password travels unencrypted. Use https:// if the server supports it.</string>
+    <!-- Translators: Shown when the server address cannot be used. -->
+    <string name="download_server_bad_address">Enter a full address, such as https://server/dav.</string>
+    <!-- Translators: Shown when the download server rejects the username or password. -->
+    <string name="download_server_auth_failed">The server didn’t accept this username or password.</string>
+    <!-- Translators: Shown when the account may not write to the chosen folder on the download server. -->
+    <string name="download_server_no_permission">This account can’t write to that folder on the server.</string>
+    <!-- Translators: Shown when the download server has no free space. -->
+    <string name="download_server_full">The server has no space left.</string>
+    <!-- Translators: Shown when the folder on the download server is missing or cannot be used. -->
+    <string name="download_server_no_folder">That folder isn’t available on the server.</string>
+    <!-- Translators: Shown in the list of download servers when none has been added. -->
+    <string name="download_server_none">No download servers yet.</string>
+    <!-- Translators: Confirmation before a download server is removed. %1$s is its name. -->
+    <string name="download_server_remove_confirm">Remove <xliff:g id="server">%1$s</xliff:g>? Downloads still going to it will stop.</string>
+    <!-- Translators: Name shown for the top folder of a download server while browsing its folders. -->
+    <string name="download_server_top_folder">Top folder</string>
+    <!-- Translators: Name of the WebDAV server type in Settings › Sources (a network folder used for downloads and Files). WebDAV is a protocol name; keep it as is. -->
+    <string name="setup_webdav">WebDAV</string>
+    <!-- Translators: Group heading in Settings › Sources above Xtream, M3U and Stalker playlists. -->
+    <string name="settings_sources_online">Online playlists</string>
+    <!-- Translators: Group heading in Settings › Sources above WebDAV and SMB servers (servers the user runs, usually at home). -->
+    <string name="settings_sources_home">Home servers</string>
+    <!-- Translators: Line under a WebDAV server in Settings › Sources: what it is used for. -->
+    <string name="settings_sources_webdav_use">Downloads and Files</string>
+    <!-- Translators: Switch on a WebDAV or SMB server: it is only browsed and played, never written to. -->
+    <string name="server_read_only">Read only</string>
+    <!-- Translators: Error when an SMB server cannot sign or encrypt the connection as its address (smb:// or smb3://) requires. -->
+    <string name="server_protection_failed">SMB protection unavailable</string>
+    <!-- Translators: Note in the download folder picker: a recording to a server is first written on the device, then uploaded. -->
+    <string name="recording_staging">Recordings use device space before upload.</string>
+    <!-- Translators: Row in the server form that switches the address between WebDAV, SMB and encrypted SMB (the lock). Protocol names; keep them as is. -->
+    <string name="server_protocols">WebDAV · SMB · SMB3 🔒</string>
+    <!-- Translators: Example addresses under the protocol row. Keep them exactly as written. -->
+    <string name="server_protocol_examples">https://server/dav · smb://host/share · smb3://host/share</string>
+    <!-- Translators: Name of the SMB server type in Add source (Windows file sharing). SMB is a protocol name; keep it as is. -->
+    <string name="setup_smb">SMB</string>
+    <!-- Translators: Help under the address of an SMB server in Add source. Keep smb://host/share, smb://, smb3:// and DOMAIN\\user exactly as written. -->
+    <string name="setup_smb_help">Address: smb://host/share, optionally followed by a folder. smb:// signs the connection; smb3:// also encrypts it. For a domain account, type DOMAIN\\user.</string>
+    <!-- Translators: Help under the Read only switch of a WebDAV or SMB server in Add source. -->
+    <string name="server_read_only_help">Read-only servers are for browsing and playing. Switch it off for a server that should receive downloads and recordings.</string>
+</resources>

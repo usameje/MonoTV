@@ -1476,7 +1476,7 @@
     <string name="settings_line_measured_stats">Aktuální fps, datový tok a zahozené snímky</string>
     <string name="settings_line_logging">Úplný záznam pro hlášení chyb</string>
     <string name="settings_help_profiles">Každý divák má vlastní oblíbené, historii sledování, místa pro pokračování a řádky na Domů. Dětský režim zobrazí jen povolené kategorie; PIN zabrání ostatním profil otevřít.</string>
-    <string name="settings_help_playlists">Přidejte playlist z odkazu, přihlášení Xtream, portálu Stalker, serveru Jellyfin nebo souboru, znovu ho synchronizujte nebo ho odeberte.</string>
+    <string name="settings_help_playlists">Přidejte playlist z odkazu, přihlášení Xtream, portálu Stalker nebo souboru, znovu ho synchronizujte nebo ho odeberte.</string>
     <string name="settings_help_epg_sources">Přidejte zdroj průvodce XMLTV podle odkazu, obnovte ho nebo ho odeberte. Zdroje plní TV průvodce a řádky pořadů v živé TV.</string>
     <string name="settings_help_guide_days">Kolik dní pořadů dopředu průvodce uchovává. Méně dní znamená rychlejší obnovu průvodce a menší databázi.</string>
     <string name="settings_help_catchup_timezone">Zpětné sledování přehrává pořady z archivu poskytovatele. Automaticky použije časové pásmo, které poskytovatel hlásí, a když žádné nehlásí, hodiny televize; pokud záznam přesto začíná ve špatný čas, zvolte pevný posun UTC.</string>
@@ -1574,7 +1574,7 @@
     </plurals>
     <string name="settings_line_add_from_phone">Vyplňte formulář v prohlížeči na jiném zařízení</string>
     <string name="settings_add_type_here">Zadat zde</string>
-    <string name="settings_line_add_type_here">Xtream, M3U, Stalker nebo Jellyfin ovladačem</string>
+    <string name="settings_line_add_type_here">Xtream, M3U nebo Stalker ovladačem</string>
     <string name="settings_help_add_from_phone">Otevřete adresu nebo naskenujte kód v prohlížeči libovolného zařízení ve stejné Wi-Fi — telefonu, počítače nebo jiné televize —, vyplňte tam svůj playlist a odešlete ho sem. Mnohem rychlejší než psát adresu ovladačem.</string>
     <string name="settings_remote_waiting">Čekám na druhé zařízení</string>
     <string name="settings_remote_nothing_yet">Zatím nic nepřišlo</string>
@@ -1587,7 +1587,7 @@
     <string name="settings_help_edit_from_phone">Otevře tento playlist v prohlížeči na telefonu, tabletu nebo počítači ve stejné síti Wi-Fi. Hesla, adresy MAC a adresy playlistů M3U se tam nikdy nezobrazují: nechte je prázdné, aby zůstaly. Co odešlete, vyplní tuto obrazovku, a nic se nezmění, dokud nestisknete Uložit.</string>
     <string name="settings_key_stop_back">Zastavit a zpět</string>
     <string name="settings_source_type">Typ</string>
-    <string name="settings_line_source_type">Xtream, M3U, portál Stalker, Jellyfin, WebDAV nebo SMB</string>
+    <string name="settings_line_source_type">Xtream, M3U, portál Stalker, WebDAV nebo SMB</string>
     <string name="settings_choose_local_file">Vybrat místní soubor…</string>
     <string name="settings_line_local_file">.m3u nebo .m3u8 v této televizi</string>
     <string name="settings_form_optional">Volitelné</string>
@@ -1679,7 +1679,7 @@
     </plurals>
     <string name="settings_customize_hold_note_mobile">Podržte řádek: Přejmenovat · Přesunout · Skrýt · nebo začněte rozsah a změňte jich víc najednou.</string>
     <string name="settings_line_quick_channel_numbers_mobile">Zadejte číslo pro přepnutí kanálu</string>
-    <string name="settings_line_playlists_mobile">Přidat, znovu synchronizovat nebo odebrat M3U / Xtream / Stalker / Jellyfin</string>
+    <string name="settings_line_playlists_mobile">Přidat, znovu synchronizovat nebo odebrat M3U / Xtream / Stalker</string>
     <string name="settings_line_accent_mobile">Obarví tlačítka, zvýraznění a lišty všude</string>
     <string name="settings_line_glass_bg_mobile">Matné lišty a panely, obrázek pozadí</string>
     <string name="settings_line_popup_size_mobile">Změní velikost panelů a nabídek bez změny textu</string>

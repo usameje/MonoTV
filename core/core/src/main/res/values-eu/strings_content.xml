@@ -374,7 +374,6 @@
     <string name="files_add_folder">Gehitu karpeta</string>
     <string name="files_add_this_folder">Gehitu karpeta hau</string>
     <string name="files_folder_added">Gehituta</string>
-    <string name="files_add_jellyfin">Gehitu Jellyfin zerbitzaria</string>
     <string name="files_no_subfolders">Ez dago karpetarik hemen.</string>
     <string name="files_select_all">Hautatu denak</string>
     <string name="files_select_none">Garbitu hautapena</string>

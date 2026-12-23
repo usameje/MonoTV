@@ -121,11 +121,10 @@
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	hlsSupported
 3	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	homeConfigs
 3	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	httpReferer
-9	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	id
+12	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	id
 3	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	ignoreConnectionLimit
 3	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	importPortalEpg
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	isKids
-2	technical	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	jellyfinActivity
 1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	json
 8	technical	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	k
 5	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	kind
@@ -188,7 +187,7 @@
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	sourceId
 7	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	sources
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	sportsConfigs
-6	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	src
+8	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	src
 4	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	stalkerDeviceId
 4	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	stalkerDeviceId2
 4	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	stalkerSerialNumber
@@ -2712,8 +2711,6 @@
 1	json	core/src/main/java/tv/own/owntv/core/files/FilePlaces.kt	webdav
 2	empty	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	$WORK_PREFIX${file.location.hashCode()}
-1	technical	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	${StorageAccess.sanitize(episode.name.ifBlank { file.title })}.${episode.containerExt ?: StorageAccess.extOf(episode.streamUrl)}
-1	technical	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	${StorageAccess.sanitize(movie.name)}.${movie.containerExt ?: StorageAccess.extOf(movie.streamUrl)}
 1	file-path	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	${fileName.take(dot)} ($n)${fileName.drop(dot)}
 1	file-path	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	.mp3
 1	file-path	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	.mp4
@@ -2721,7 +2718,6 @@
 1	technical	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	Download folder unavailable
 1	file-path	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	Files
 1	technical	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	HTTP ${response.code}
-1	technical	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	Jellyfin playlist is gone
 1	technical	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	No free name
 1	protocol	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	UTF-8
 1	technical	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	Unknown copy
@@ -2730,7 +2726,6 @@
 1	regex	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	filename\\*?=(?:UTF-8'')?"?([^";]+)"?
 1	technical	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	files-copy:
 1	preference-key	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	files_copy
-1	json	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	jellyfin
 1	json	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	kind
 1	json	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	location
 1	json	core/src/main/java/tv/own/owntv/core/files/FilesDownload.kt	name
@@ -2745,7 +2740,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/files/LocalFileProgress.kt	local_file_progress
 1	room-schema	core/src/main/java/tv/own/owntv/core/files/LocalFileProgress.kt	path
 2	room-schema	core/src/main/java/tv/own/owntv/core/files/LocalFileProgress.kt	profileId
-3	empty	core/src/main/java/tv/own/owntv/core/files/LocalFiles.kt	\0
+2	empty	core/src/main/java/tv/own/owntv/core/files/LocalFiles.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/files/LocalFiles.kt	3gp
 1	technical	core/src/main/java/tv/own/owntv/core/files/LocalFiles.kt	aac
 1	technical	core/src/main/java/tv/own/owntv/core/files/LocalFiles.kt	ac3
@@ -2793,13 +2788,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/files/LocalFiles.kt	wma
 1	technical	core/src/main/java/tv/own/owntv/core/files/LocalFiles.kt	wmv
 1	technical	core/src/main/java/tv/own/owntv/core/files/LocalFiles.kt	wv
-1	uri	core/src/main/java/tv/own/owntv/core/files/RemoteFiles.kt	$it&maxWidth=480
 1	technical	core/src/main/java/tv/own/owntv/core/files/RemoteFiles.kt	${subtitle.location.hashCode()}_${subtitle.modifiedAt}_${subtitle.sizeBytes}.${subtitle.extension}
-1	file-path	core/src/main/java/tv/own/owntv/core/files/RemoteFiles.kt	.
-2	protocol	core/src/main/java/tv/own/owntv/core/files/RemoteFiles.kt	Audio
-1	protocol	core/src/main/java/tv/own/owntv/core/files/RemoteFiles.kt	Episode
-1	protocol	core/src/main/java/tv/own/owntv/core/files/RemoteFiles.kt	Primary
-1	protocol	core/src/main/java/tv/own/owntv/core/files/RemoteFiles.kt	Video
 1	protocol	core/src/main/java/tv/own/owntv/core/home/HomeFeed.kt	${snapshot.mediaType.name}:${snapshot.tmdbId}
 1	protocol	core/src/main/java/tv/own/owntv/core/home/HomeFeed.kt	1080p FHD
 1	protocol	core/src/main/java/tv/own/owntv/core/home/HomeFeed.kt	4K
@@ -2862,296 +2851,6 @@
 1	compiler	core/src/main/java/tv/own/owntv/core/i18n/LocaleStore.kt	UseKtx
 1	technical	core/src/main/java/tv/own/owntv/core/i18n/LocaleStore.kt	owntv_locale
 1	preference-key	core/src/main/java/tv/own/owntv/core/i18n/LocaleStore.kt	ui_language
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	%20
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	+
-2	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	,
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	, Token="${encode(token)}"
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	.$suffix
-2	file-path	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	/
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	1.0
-1	uri	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	://
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	AccessToken
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Album
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	AlbumArtist
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	AlbumId
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	AlbumPrimaryImageTag
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	AllowAudioStreamCopy
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	AllowVideoStreamCopy
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Audio
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Audio/$item/Lyrics
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Authenticated
-3	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Authorization
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	AutoOpenLiveStream
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	BackdropImageTags
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Code
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	CollectionType
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	CommunityRating
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Date
-3	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	DateCreated
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	DatePlayed
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Descending
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	DeviceProfile
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	DirectPlay
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	EnableDirectPlay
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	EnableDirectStream
-2	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	EnableTotalRecordCount
-6	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	EnableUserData
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Episode
-4	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Fields
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Filters
-2	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Id
-2	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Ids
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	ImageTags
-9	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	IncludeItemTypes
-1	log	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Incomplete Jellyfin catalog
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	IndexNumber
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Invalid Jellyfin item
-1	log	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Invalid Jellyfin response
-2	log	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Invalid Jellyfin server address
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Invalid Jellyfin subtitle URL
-1	json	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	IsFolder
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	IsPaused
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	IsPlayback
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	IsPlayed
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	ItemId
-8	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Items
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Items/$item/Download
-1	uri	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Items/$itemId/Images/$kind
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Items/$itemId/PlaybackInfo
-1	log	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Jellyfin 10.10 or later is required
-1	log	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Jellyfin HTTP $status
-1	assertion	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Jellyfin connection failed: ${e.javaClass.simpleName}: ${e.message}
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Jellyfin subtitle is too large
-1	assertion	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Jellyfin subtitle on another host
-3	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	LastPlayedDate
-3	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Limit
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Location
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	MediaBrowser Client="MonoTV", Device="${encode(device)}", DeviceId="${encode(id)}", Version="${encode(version)}"
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	MediaSegments/$item
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	MediaSourceId
-1	json	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	MediaType
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	MinDateLastSaved
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	MusicAlbum
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	MusicArtist
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	MusicArtist,MusicAlbum,Audio
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Name
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Overview
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Overview,ProviderIds
-2	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Overview,ProviderIds,DateCreated
-5	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	ParentId
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	ParentIndexNumber
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	ParentIndexNumber,IndexNumber,SortName
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	PlayMethod
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	PlaySessionId
-3	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	PlaybackPositionTicks
-3	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Played
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	PositionTicks
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	PremiereDate
-3	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Primary
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	ProductionYear
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	ProviderIds
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Pw
-1	uri	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	QuickConnect/Connect
-1	uri	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	QuickConnect/Initiate
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Range
-4	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Recursive
-1	log	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Repeated Jellyfin catalog entries
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	RunTimeTicks
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	SearchTerm
-2	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Secret
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	SeriesId
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	ServerName
-1	uri	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Sessions/Logout
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Sessions/Playing
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Sessions/Playing/Progress
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Sessions/Playing/Stopped
-1	uri	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Shows/$seriesId/Episodes
-1	uri	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Shows/$seriesId/Seasons
-4	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	SortBy
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	SortName,Id
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	SortOrder
-2	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	StartIndex
-3	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	System/Info/Public
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Tmdb
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	TotalRecordCount
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Transcode
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Type
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	UTF-8
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	User
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	UserData
-5	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	UserId
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	UserItems/$itemId/UserData
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	UserPlayedItems/$remoteId
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	UserViews
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Username
-1	uri	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Users/AuthenticateByName
-1	uri	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Users/AuthenticateWithQuickConnect
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	Version
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	aac
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	ac3
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	alac
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	ape
-1	uri	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	application/json
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	av1
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	bytes=0-0
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	dts
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	eac3
-5	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	false
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	flac
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	h264
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	hevc
-1	uri	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	http://$trimmed
-2	preference-key	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	id
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	jellyfin-sub-
-1	preference-key	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	jellyfin_device
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	mp2
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	mp3
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	mpeg2video
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	mpeg4
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	opus
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	pcm_s16be
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	pcm_s16le
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	pcm_s24le
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	secret
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	srt
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	subrip
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	tag
-13	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	true
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	truehd
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	video/av01
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	video/avc
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	video/hevc
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	video/mp4v-es
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	video/mpeg2
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	video/x-vnd.on2.vp8
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	video/x-vnd.on2.vp9
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	vorbis
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	vp8
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	vp9
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	vtt
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	wavpack
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	webvtt
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	wmapro
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinClient.kt	wmav2
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinEpisodes.kt	Episode
-2	log	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinEpisodes.kt	Jellyfin sign-in is required
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinEpisodes.kt	Primary
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinEpisodes.kt	Season
-2	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinEpisodes.kt	Season,Episode
-1	uri	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinEpisodes.kt	jellyfin://item/
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinExtras.kt	EndTicks
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinExtras.kt	Intro
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinExtras.kt	Items
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinExtras.kt	Lines
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinExtras.kt	Lyrics
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinExtras.kt	Main
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinExtras.kt	Outro
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinExtras.kt	Preview
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinExtras.kt	Recap
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinExtras.kt	Start
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinExtras.kt	StartTicks
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinExtras.kt	Text
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinExtras.kt	Tracks
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinExtras.kt	Type
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinMusic.kt	MusicAlbum
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinMusic.kt	MusicArtist
-3	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	$prefix/
-3	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	,
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	/
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	//
-3	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	Audio
-4	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	AudioCodec
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	Codec
-4	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	Container
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	Context
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	DeliveryUrl
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	DirectPlayProfiles
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	DisplayTitle
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	Embed
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	External
-2	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	Format
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	Id
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	Index
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	Invalid Jellyfin media URL
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	IsExternal
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	IsTextSubtitleStream
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	Jellyfin returned no playable URL
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	Jellyfin returned no playable media source
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	Language
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	MaxStaticBitrate
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	MaxStreamingBitrate
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	MediaSourceId
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	MediaSources
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	MediaStreams
-2	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	Method
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	PlaySessionId
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	Protocol
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	RequiresOpening
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	Static
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	Streaming
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	Subtitle
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	SubtitleProfiles
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	SupportsDirectPlay
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	SupportsDirectStream
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	SupportsTranscoding
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	TranscodingProfiles
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	TranscodingUrl
-5	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	Type
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	Video
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	VideoCodec
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	Videos
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	aac
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	access_token
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	api_key
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	apikey
-3	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	ass
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	dvbsub
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	dvdsub
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	h264
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	hls
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	http
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	mkv,mp4,m4v,mov,ts,mpegts,m2ts,mpg,mpeg,vob,webm,avi,wmv,asf,flv,3gp,ogv
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	mov_text
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	mp3
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	mp3,m4a,m4b,aac,flac,ogg,oga,opus,wav,aiff,wma,mka,ape,wv
-1	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	pgssub
-3	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	srt
-3	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	ssa
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	stream
-2	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	subrip
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	token
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	true
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	ts
-3	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	vtt
-2	protocol	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinPlayback.kt	webvtt
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	${r.sourceId}:${r.userId}:${r.item}
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	${source.id}:${source.username}:${track.id}
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	,
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	Episode
-1	sql	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	INSERT INTO playback_progress (profileId, mediaType, itemId, positionMs, durationMs, updatedAt)
-1	sql	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	INSERT INTO watch_history (profileId, mediaType, itemId, watchedAt) VALUES (?, ?, ?, ?)
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	IsPlayed
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	IsResumable
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	Movie
-1	sql	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	ON CONFLICT(profileId, mediaType, itemId) DO UPDATE SET watchedAt = excluded.watchedAt
-1	sql	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(profileId, mediaType, itemId) DO UPDATE SET
-1	sql	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	WHERE excluded.updatedAt > playback_progress.updatedAt
-1	sql	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	WHERE excluded.watchedAt > watch_history.watchedAt
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	at
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	audio
-2	json	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	his
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	item
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	jellyfin-progress
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	jellyfin_music_progress
-1	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	jellyfin_pending_progress
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	music
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	pending
-3	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	position
-1	sql	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	positionMs = excluded.positionMs, durationMs = excluded.durationMs, updatedAt = excluded.updatedAt
-1	json	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	prog
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	source
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	user
-2	technical	core/src/main/java/tv/own/owntv/core/jellyfin/JellyfinProgress.kt	watched
 3	uri	core/src/main/java/tv/own/owntv/core/launcher/LauncherDeepLink.kt	episode
 2	uri	core/src/main/java/tv/own/owntv/core/launcher/LauncherDeepLink.kt	episodeRemoteId
 6	uri	core/src/main/java/tv/own/owntv/core/launcher/LauncherDeepLink.kt	itemId
@@ -4490,7 +4189,6 @@
 1	log	core/src/main/java/tv/own/owntv/core/repository/SeriesRepository.kt	stalker vod tree failed remoteId=$remoteId (${e.message})
 1	log	core/src/main/java/tv/own/owntv/core/repository/SeriesRepository.kt	updated=${plan.updates.size} removed=${plan.deleteIds.size}
 1	technical	core/src/main/java/tv/own/owntv/core/repository/SeriesRepository.kt	vod
-1	assertion	core/src/main/java/tv/own/owntv/core/repository/SourceEditor.kt	Jellyfin sign-in is for another server or account
 1	log	core/src/main/java/tv/own/owntv/core/repository/SourceEditor.kt	playlist_edit
 1	technical	core/src/main/java/tv/own/owntv/core/repository/SourceRepository.kt	Cancelled
 1	technical	core/src/main/java/tv/own/owntv/core/repository/SourceRepository.kt	Failed
@@ -6510,21 +6208,6 @@
 1	log	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	ensureContentIndexes start
 2	technical	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	movies
 2	technical	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	series
-1	empty	core/src/main/java/tv/own/owntv/core/sync/JellyfinSyncer.kt	\0
-2	protocol	core/src/main/java/tv/own/owntv/core/sync/JellyfinSyncer.kt	Backdrop
-3	protocol	core/src/main/java/tv/own/owntv/core/sync/JellyfinSyncer.kt	Episode
-3	log	core/src/main/java/tv/own/owntv/core/sync/JellyfinSyncer.kt	Jellyfin $kind
-1	protocol	core/src/main/java/tv/own/owntv/core/sync/JellyfinSyncer.kt	Movie
-2	protocol	core/src/main/java/tv/own/owntv/core/sync/JellyfinSyncer.kt	Primary
-1	protocol	core/src/main/java/tv/own/owntv/core/sync/JellyfinSyncer.kt	Season
-2	protocol	core/src/main/java/tv/own/owntv/core/sync/JellyfinSyncer.kt	Season,Episode
-1	protocol	core/src/main/java/tv/own/owntv/core/sync/JellyfinSyncer.kt	Series
-1	protocol	core/src/main/java/tv/own/owntv/core/sync/JellyfinSyncer.kt	mixed
-1	protocol	core/src/main/java/tv/own/owntv/core/sync/JellyfinSyncer.kt	movie
-1	protocol	core/src/main/java/tv/own/owntv/core/sync/JellyfinSyncer.kt	movies
-1	protocol	core/src/main/java/tv/own/owntv/core/sync/JellyfinSyncer.kt	tv
-1	protocol	core/src/main/java/tv/own/owntv/core/sync/JellyfinSyncer.kt	tvshows
-1	protocol	core/src/main/java/tv/own/owntv/core/sync/JellyfinSyncer.kt	unknown
 2	technical	core/src/main/java/tv/own/owntv/core/sync/LocalPlaylistFile.kt	/
 2	url	core/src/main/java/tv/own/owntv/core/sync/LocalPlaylistFile.kt	content://
 2	url	core/src/main/java/tv/own/owntv/core/sync/LocalPlaylistFile.kt	file://
@@ -7021,6 +6704,7 @@
 1	log	core/src/main/java/tv/own/owntv/core/sync/work/LocalAutoSyncStarter.kt	foreground
 1	log	core/src/main/java/tv/own/owntv/core/sync/work/LocalAutoSyncStarter.kt	network
 1	log	core/src/main/java/tv/own/owntv/core/sync/work/LocalAutoSyncWorker.kt	hourly
+1	technical	core/src/main/java/tv/own/owntv/core/sync/work/RetiredWorker.kt	tv.own.owntv.core.jellyfin.JellyfinProgressWorker
 1	log	core/src/main/java/tv/own/owntv/core/sync/work/TrendingRefreshWorker.kt	Finished sourceId=$sourceId outcome=${outcome.diagnosticName()}
 1	log	core/src/main/java/tv/own/owntv/core/sync/work/TrendingRefreshWorker.kt	TrendingRefreshWorker
 1	log	core/src/main/java/tv/own/owntv/core/sync/work/TrendingRefreshWorker.kt	Unexpected refresh failure sourceId=$sourceId; preserving snapshot

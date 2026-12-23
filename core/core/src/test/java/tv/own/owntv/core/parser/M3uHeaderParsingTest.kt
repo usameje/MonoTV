@@ -169,7 +169,7 @@ class M3uHeaderParsingTest {
     }
 
     @Test
-    fun jellyfinAuthorizationIsOneMpvHeader() {
+    fun aHeaderWithACommaIsOneMpvHeader() {
         val headers = mapOf("Authorization" to "MediaBrowser Client=\"OwnTV\", Token=\"test\"", "Referer" to "https://example.test/")
         assertEquals("Authorization: MediaBrowser Client=\"OwnTV\"\\, Token=\"test\",Referer: https://example.test/",
             StreamHeaders.toMpvHeaderFields(headers))

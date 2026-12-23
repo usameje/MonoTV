@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="download_server_offline_prompt">Je downloadserver is offline. Doorgaan met downloaden naar dit apparaat?</string>
+    <string name="download_server_continue_locally">Lokaal doorgaan</string>
+    <string name="download_server_stop">Stoppen</string>
+    <string name="download_to_title">Downloaden naar</string>
+    <string name="download_to_device">Dit apparaat</string>
+    <string name="download_to_device_summary">Je downloadmap</string>
+    <string name="download_servers">Downloadservers</string>
+    <string name="download_server_add">Server toevoegen</string>
+    <string name="download_server_name">Naam (optioneel)</string>
+    <string name="download_server_plain_http">Dit adres begint met http://, dus het wachtwoord gaat onversleuteld over het netwerk. Gebruik https:// als de server dat ondersteunt.</string>
+    <string name="download_server_bad_address">Voer een volledig adres in, zoals https://server/dav.</string>
+    <string name="download_server_auth_failed">De server heeft deze gebruikersnaam of dit wachtwoord niet geaccepteerd.</string>
+    <string name="download_server_no_permission">Dit account mag niet schrijven in die map op de server.</string>
+    <string name="download_server_full">De server heeft geen vrije ruimte meer.</string>
+    <string name="download_server_no_folder">Die map is niet beschikbaar op de server.</string>
+    <string name="download_server_none">Nog geen downloadservers.</string>
+    <string name="download_server_remove_confirm"><xliff:g id="server">%1$s</xliff:g> verwijderen? Downloads die er nog naartoe gaan, stoppen.</string>
+    <string name="download_server_top_folder">Bovenste map</string>
+    <string name="setup_webdav">WebDAV</string>
+    <string name="settings_sources_online">Online afspeellijsten</string>
+    <string name="settings_sources_home">Thuisservers</string>
+    <string name="settings_sources_webdav_use">Downloads en Bestanden</string>
+    <string name="server_read_only">Alleen-lezen</string>
+    <string name="server_protection_failed">SMB-beveiliging niet beschikbaar</string>
+    <string name="recording_staging">Opnamen nemen vóór het uploaden ruimte op het apparaat in.</string>
+    <string name="server_protocols">WebDAV · SMB · SMB3 🔒</string>
+    <string name="server_protocol_examples">https://server/dav · smb://host/share · smb3://host/share</string>
+    <string name="setup_smb">SMB</string>
+    <string name="setup_smb_help">Adres: smb://host/share, eventueel gevolgd door een map. smb:// ondertekent de verbinding; smb3:// versleutelt hem ook. Typ voor een domeinaccount DOMAIN\\user.</string>
+    <string name="server_read_only_help">Alleen-lezen-servers zijn om te bladeren en af te spelen. Zet het uit voor een server die downloads en opnamen moet ontvangen.</string>
+</resources>

@@ -374,7 +374,6 @@
     <string name="files_add_folder">Lägg till mapp</string>
     <string name="files_add_this_folder">Lägg till den här mappen</string>
     <string name="files_folder_added">Tillagd</string>
-    <string name="files_add_jellyfin">Lägg till Jellyfin-server</string>
     <string name="files_no_subfolders">Inga mappar här.</string>
     <string name="files_select_all">Markera alla</string>
     <string name="files_select_none">Rensa markering</string>
