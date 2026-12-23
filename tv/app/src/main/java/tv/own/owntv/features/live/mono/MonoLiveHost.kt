@@ -48,6 +48,9 @@ internal class MonoLiveOverlayState {
     var matchEpgFor by mutableStateOf<ChannelEntity?>(null)
     var offsetEpgFor by mutableStateOf<ChannelEntity?>(null)
     var categoryMenuFor by mutableStateOf<LiveRailItem?>(null)
+
+    /** The list a category is moved in is on screen. */
+    var categoryListShown by mutableStateOf(false)
     var dayPickerOpen by mutableStateOf(false)
     var sortPickerOpen by mutableStateOf(false)
     var searchOpen by mutableStateOf(false)
@@ -74,7 +77,7 @@ internal class MonoLiveOverlayState {
         get() = optionsFor != null || futurePromptFor != null || daySheetFor != null ||
             catchupJumpFor != null || scheduleRecordingFor != null || renameFor != null ||
             matchEpgFor != null || offsetEpgFor != null || categoryMenuFor != null ||
-            dayPickerOpen || sortPickerOpen || searchOpen || pickerOpen || moves.open
+            dayPickerOpen || sortPickerOpen || searchOpen || pickerOpen || categoryListShown || moves.open
 }
 
 /** Midnight timestamp in local timezone for `today + dayOffset`. */

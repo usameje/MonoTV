@@ -233,6 +233,8 @@ private enum class ModalOrigin {
         fun of(state: LivePageState, search: Boolean): ModalOrigin = when {
             search -> SEARCH
             state.overlay.pickerOpen -> PICKER
+            // After a PIN this list opens with the focus still on its way back.
+            state.guide && state.overlay.categoryListShown -> CATEGORIES
             state.pills.hasFocus -> PILL
             state.guide && state.categories.hasFocus -> CATEGORIES
             else -> LIST

@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,6 +50,7 @@ import tv.own.owntv.ui.components.mono.OpenAtSelection
 import tv.own.owntv.ui.components.mono.SearchEntry
 import tv.own.owntv.ui.components.mono.SearchEntryWidth
 import tv.own.owntv.ui.components.mono.keyHint
+import tv.own.owntv.ui.components.mono.showCentred
 import tv.own.owntv.ui.shared.components.MonoPanelEdge
 import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.components.MonoSidePanelDivider
@@ -93,10 +95,16 @@ internal fun MonoVodCategoryPicker(
     }
 
     val listState = rememberLazyListState(selectedIndex)
-    val stopTyping = { keep: String -> query = keep; backToField = keep.isEmpty() || matching(entries, keep).isEmpty(); typing = null }
+    val focus = remember { PickerFocus() }
+    // Typing ends at the selection or the field, not at the row that had focus.
+    val stopTyping = { keep: String -> query = keep; backToField = keep.isEmpty() || matching(entries, keep).isEmpty(); focus.forget(); typing = null }
+    PickerFollowEffect(focus, filtered, listState, still = menuOpen || typing != null)
     val list: @Composable (Modifier, Modifier) -> Unit = { place, row ->
         MonoCategoryRows(filtered, selectedKey, listState, hasMenu, onSelect, onLongPress, place) { at ->
+            val key = filtered[at].item.key
             row.then(if (at == selectedIndex) Modifier.focusRequester(firstFocus) else Modifier)
+                .focusRequester(focus.row(key))
+                .onFocusChanged { if (it.hasFocus) focus.focused(key, at) }
         }
     }
 
@@ -105,7 +113,7 @@ internal fun MonoVodCategoryPicker(
         count = filtered.size,
         scrollable = false,
         edge = MonoPanelEdge.START,
-        onBack = { if (typing == null) onDismiss() else { backToField = true; typing = null } },
+        onBack = { if (typing == null) onDismiss() else { backToField = true; focus.forget(); typing = null } },
         hints = hints,
         hintHidden = menuOpen || typing != null,
         width = if (typing == null) MonoSidePanelDefaults.Width else FILTER_WIDTH,
@@ -114,14 +122,59 @@ internal fun MonoVodCategoryPicker(
         if (entry == null) {
             val fieldFocus = remember { FocusRequester() }
             OpenAtSelection(listState, selectedIndex, if (backToField || filtered.isEmpty()) fieldFocus else firstFocus)
-            PickerSearchRow(query, onClick = { typing = SearchEntry(query) }, modifier = Modifier.focusRequester(fieldFocus))
+            PickerSearchRow(query, onClick = { typing = SearchEntry(query) }, modifier = Modifier.focusRequester(fieldFocus).onFocusChanged { if (it.hasFocus) focus.forget() })
             MonoSidePanelDivider()
             list(Modifier.fillMaxWidth().weight(1f, fill = false), Modifier)
         } else {
-            FilterWindow(entry, listState, filtered.isEmpty(), { stopTyping(entry.result) }, { backToField = true; typing = null }, list, Modifier.weight(1f))
+            FilterWindow(entry, listState, filtered.isEmpty(), { stopTyping(entry.result) }, { backToField = true; focus.forget(); typing = null }, list, Modifier.weight(1f))
         }
     }
 }
+
+/** The category the picker's focus is on, and its place. */
+private class PickerFocus {
+    private val rows = HashMap<LiveKey, FocusRequester>()
+    private var key: LiveKey? = null
+    private var at = 0
+
+    /** Moved or gone with the focus on it; once. */
+    private var displaced: LiveKey? = null
+
+    fun row(key: LiveKey): FocusRequester = rows.getOrPut(key) { FocusRequester() }
+
+    fun focused(key: LiveKey, at: Int) {
+        this.key = key
+        this.at = at
+    }
+
+    fun forget() { key = null; displaced = null }
+
+    /** The category under the focus when it stands elsewhere in [keys] than before, or left. */
+    fun displacedIn(keys: List<LiveKey>): LiveKey? = key?.takeIf { keys.getOrNull(at) != it }
+
+    fun changed(displaced: LiveKey?) { this.displaced = displaced }
+
+    /** Where focus belongs in [keys] now; null when it stands right. */
+    fun takePlace(keys: List<LiveKey>): Int? = displaced?.takeIf { keys.isNotEmpty() }?.let { keys.placeAfterChange(it, at) }.also { displaced = null }
+}
+
+/** A category that was moved keeps the focus, and one that was hidden leaves it to its neighbour. */
+@Composable
+private fun PickerFollowEffect(focus: PickerFocus, entries: List<MonoPickerEntry>, listState: LazyListState, still: Boolean) {
+    // Asked before the new rows are drawn: one that is gone takes the focus with it.
+    val displaced = remember(entries) { focus.displacedIn(entries.map { it.item.key }) }
+    LaunchedEffect(entries) { focus.changed(displaced) }
+    LaunchedEffect(entries, still) {
+        if (still) return@LaunchedEffect
+        val keys = entries.map { it.item.key }
+        val to = focus.takePlace(keys) ?: return@LaunchedEffect
+        listState.showCentred(to)
+        if (runCatching { focus.row(keys[to]).requestFocus() }.getOrDefault(false)) focus.focused(keys[to], to)
+    }
+}
+
+/** Where [key] stands in a list that changed; what is now in its place [at] when it left. */
+internal fun <K> List<K>.placeAfterChange(key: K, at: Int): Int = indexOf(key).takeIf { it >= 0 } ?: at.coerceIn(0, lastIndex.coerceAtLeast(0))
 
 /**
  * The picker while its filter is typed: the keyboard at the start, the narrowing list beside it. The way from

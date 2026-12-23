@@ -5,25 +5,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
-import tv.own.owntv.core.categorylock.SealedCategoryAction
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
-import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository
-import tv.own.owntv.features.categorylock.CategoryLockPrompts
 import tv.own.owntv.features.categorylock.CategoryLockViewModel
 import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.features.live.CatchupJumpDialog
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.ScheduleRecordingDialog
-import tv.own.owntv.features.shell.components.CategoryContextMenu
 import tv.own.owntv.features.vod.mono.MonoVodCategoryPicker
-import tv.own.owntv.features.vod.mono.canBeManaged
 import tv.own.owntv.ui.components.TextInputDialog
 import tv.own.owntv.ui.components.mono.FocusedBounds
 import tv.own.owntv.ui.components.mono.MonoToast
 import tv.own.owntv.ui.components.rememberInAppToast
-import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.features.live.LocalChannelNames
 
 /** The menus and dialogs of the Live page, for the cards and the guide alike. */
@@ -166,38 +160,7 @@ private fun MonoLiveSecondaryDialogs(
             onDismiss = { overlay.offsetEpgFor = null },
         )
     }
-    overlay.categoryMenuFor?.let { item ->
-        val label = monoCategoryLabel(item)
-        CategoryContextMenu(
-            categoryName = label.name.westernDigits(),
-            badge = label.detail,
-            canHide = item.canBeManaged,
-            canMove = false,
-            onHide = {
-                SealedCategoryAction.HIDE.guarded(item.sealed, askPin = { lockVm.open(MediaType.LIVE, item.key, it) }) {
-                    liveVm.hideCategory(item.key)
-                }
-                overlay.categoryMenuFor = null
-            },
-            onMove = { overlay.categoryMenuFor = null },
-            onDismiss = { overlay.categoryMenuFor = null },
-            // A built-in list is in the menu for its order alone.
-            locked = item.locked.takeIf { item.canBeManaged },
-            onToggleLock = { lockVm.toggleLock(MediaType.LIVE, item.key); overlay.categoryMenuFor = null },
-            sortValue = stringResource(
-                if (sortMode == SettingsRepository.SortMode.ALPHA) R.string.content_epg_sort_alpha else R.string.content_epg_sort_provider,
-            ),
-            onSort = { overlay.categoryMenuFor = null; overlay.sortPickerOpen = true },
-        )
-    }
-    // Hide is the only action this menu has that asks for the PIN first.
-    CategoryLockPrompts(
-        MediaType.LIVE,
-        nameOf = { key -> liveVm.railItems.value.firstOrNull { it.key == key }?.label?.let(::monoCategoryText) },
-        onAction = { key, action -> action.run(key, liveVm::hideCategory, {}, {}) },
-    ) { key, opened ->
-        if (key == liveVm.selectedKey.value) onPinClosed(opened)
-    }
+    LiveCategoryMenus(liveVm, lockVm, overlay, sortMode, onPinClosed)
 }
 
 /** The picker behind the category pill: the page stays as it is until OK. */
@@ -211,7 +174,7 @@ private fun LiveCategoryPicker(state: LivePageState) {
         onSelect = overlay::pick,
         onLongPress = state::categoryMenu,
         onDismiss = { overlay.pickerOpen = false },
-        menuOpen = overlay.categoryMenuFor != null || overlay.sortPickerOpen,
+        menuOpen = overlay.categoryMenuFor != null || overlay.sortPickerOpen || overlay.categoryListShown,
         hasMenu = { it.hasLiveMenu },
     )
 }

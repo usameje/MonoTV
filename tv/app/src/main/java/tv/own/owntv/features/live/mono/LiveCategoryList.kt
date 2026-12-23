@@ -28,6 +28,7 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.vod.mono.MonoCategoryRows
 import tv.own.owntv.features.vod.mono.MonoPickerEntry
 import tv.own.owntv.features.vod.mono.monoPickerItems
+import tv.own.owntv.features.vod.mono.placeAfterChange
 import tv.own.owntv.ui.components.mono.showCentred
 import tv.own.owntv.ui.shared.format.westernDigits
 
@@ -56,11 +57,26 @@ internal class LiveCategoryFocus {
 
     /** The category focus was on last: its menu gives focus back to it. */
     var last: LiveKey? = null
+        private set
+
+    /** Its place then, for when it is gone. */
+    private var lastAt = 0
     var shown: List<LiveKey> = emptyList()
 
     fun row(key: LiveKey): FocusRequester = rows.getOrPut(key) { FocusRequester() }
 
     fun request(key: LiveKey? = null) { asked = Asked(key) }
+
+    fun focused(key: LiveKey, at: Int) {
+        last = key
+        lastAt = at
+    }
+
+    /** Where [key] stands in [keys], or what is now in its place. */
+    fun placeOf(key: LiveKey, keys: List<LiveKey>): Int = keys.placeAfterChange(key, if (key == last) lastAt else 0)
+
+    /** The category under the focus when it stands elsewhere in [keys] than before, or left. */
+    fun displaced(keys: List<LiveKey>): LiveKey? = last?.takeIf { hasFocus && keys.getOrNull(lastAt) != it }
 
     /** One wish for focus; each is new, also for the same category. */
     class Asked(val key: LiveKey?)
@@ -88,11 +104,15 @@ internal fun LiveCategoryList(state: LivePageState, modifier: Modifier) {
     LaunchedEffect(focus.asked, keys.isEmpty()) {
         val asked = focus.asked ?: return@LaunchedEffect
         if (keys.isEmpty()) return@LaunchedEffect
-        val at = keys.indexOf(asked.key ?: selectedKey).coerceAtLeast(0)
+        val at = focus.placeOf(asked.key ?: selectedKey, keys)
         focus.list.showCentred(at)
-        runCatching { focus.row(keys[at]).requestFocus() }
+        // A row that moved with the focus on it does not tell again.
+        if (runCatching { focus.row(keys[at]).requestFocus() }.getOrDefault(false)) focus.focused(keys[at], at)
         focus.asked = null
     }
+    // Moved or gone with the focus on it. Asked before the new rows are drawn: one that is gone takes the focus with it.
+    val displaced = remember(keys) { focus.displaced(keys) }
+    LaunchedEffect(keys) { if (displaced != null && focus.asked == null && !state.overlay.hasAnyModal) focus.request(displaced) }
     // Before focus was in it, the list stands at the category on show.
     LaunchedEffect(selectedKey, keys.isEmpty()) {
         if (!focus.hasFocus && focus.asked == null && keys.isNotEmpty()) focus.list.showCentred(keys.indexOf(selectedKey).coerceAtLeast(0))
@@ -108,7 +128,7 @@ internal fun LiveCategoryList(state: LivePageState, modifier: Modifier) {
         modifier = modifier.onFocusChanged { focus.hasFocus = it.hasFocus }.categoryKeys(state).focusGroup(),
     ) { at ->
         val key = keys[at]
-        Modifier.focusRequester(focus.row(key)).onFocusChanged { if (it.hasFocus) focus.last = key }
+        Modifier.focusRequester(focus.row(key)).onFocusChanged { if (it.hasFocus) focus.focused(key, at) }
     }
 }
 
