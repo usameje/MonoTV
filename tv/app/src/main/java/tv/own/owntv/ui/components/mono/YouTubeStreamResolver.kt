@@ -9,7 +9,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.koin.core.context.GlobalContext
 import org.schabi.newpipe.extractor.MediaFormat
 import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.ServiceList
@@ -280,22 +282,19 @@ private val VIDEO_QUALITY_ORDER = compareBy<VideoCandidate>(
 )
 
 /**
- * Resolves YouTube trailer IDs to native Media3-playable URLs via NewPipeExtractor on IO threads.
- * Shares one [OkHttpClient] with Media3's `OkHttpDataSource.Factory` so User-Agent and timeouts
- * match between extraction and streaming.
+ * The trailers' client, built from the app's shared one so it follows the user's proxy and DNS settings,
+ * with its own timeouts and User-Agent. The User-Agent goes in first: the shared client would otherwise
+ * fill in the player's. Retries and HTTP/2 stay on, which the shared client turns off for playlists.
  */
-internal object YouTubeStreamResolver {
-    @Volatile
-    private var initialized = false
-
-    val trailerHttpClient: OkHttpClient by lazy {
-        OkHttpClient.Builder()
-            .connectTimeout(HTTP_CONNECT_TIMEOUT_SECS, TimeUnit.SECONDS)
-            .readTimeout(HTTP_READ_TIMEOUT_SECS, TimeUnit.SECONDS)
-            .writeTimeout(HTTP_CONNECT_TIMEOUT_SECS, TimeUnit.SECONDS)
-            .followRedirects(true)
-            .followSslRedirects(true)
-            .addInterceptor { chain ->
+internal fun trailerHttpClient(shared: OkHttpClient): OkHttpClient =
+    shared.newBuilder()
+        .connectTimeout(HTTP_CONNECT_TIMEOUT_SECS, TimeUnit.SECONDS)
+        .readTimeout(HTTP_READ_TIMEOUT_SECS, TimeUnit.SECONDS)
+        .writeTimeout(HTTP_CONNECT_TIMEOUT_SECS, TimeUnit.SECONDS)
+        .retryOnConnectionFailure(true)
+        .protocols(listOf(Protocol.HTTP_2, Protocol.HTTP_1_1))
+        .apply {
+            interceptors().add(0) { chain ->
                 val req = chain.request()
                 val withUa = if (req.header("User-Agent") == null) {
                     req.newBuilder().header("User-Agent", TRAILER_USER_AGENT).build()
@@ -304,8 +303,19 @@ internal object YouTubeStreamResolver {
                 }
                 chain.proceed(withUa)
             }
-            .build()
-    }
+        }
+        .build()
+
+/**
+ * Resolves YouTube trailer IDs to native Media3-playable URLs via NewPipeExtractor on IO threads.
+ * Shares one [OkHttpClient] with Media3's `OkHttpDataSource.Factory` so User-Agent and timeouts
+ * match between extraction and streaming.
+ */
+internal object YouTubeStreamResolver {
+    @Volatile
+    private var initialized = false
+
+    val trailerHttpClient: OkHttpClient by lazy { trailerHttpClient(GlobalContext.get().get()) }
 
     private val cache = TrailerStreamCache()
 
