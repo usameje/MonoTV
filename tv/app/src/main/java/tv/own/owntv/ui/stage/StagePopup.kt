@@ -269,7 +269,7 @@ fun StagePopupCheck(on: Boolean, focused: Boolean) {
         },
         contentAlignment = Alignment.Center,
     ) {
-        if (on) OwnTVIcon(OwnTVIcon.CHECK, if (focused) a.accent else a.onAccent, Modifier.size(17.mpx))
+        if (on) OwnTVIcon(OwnTVIcon.CHECK_BARE, if (focused) a.accent else a.onAccent, Modifier.size(17.mpx))
     }
 }
 

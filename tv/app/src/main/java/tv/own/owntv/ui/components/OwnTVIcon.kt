@@ -46,7 +46,7 @@ enum class OwnTVIcon {
     // The sleep timer: a crescent moon, the phone's mark for the same button.
     BEDTIME,
     // Stage marks with no older counterpart (see StageGlyphs.kt). TILES is the More destination.
-    PLAY_CIRCLE, BELL, REC, REC_STOP, CHEVRON_LEFT, GRID, LIST, CHECK, CLOCK, SUN, TREND, LAYERS, PENCIL,
+    PLAY_CIRCLE, BELL, REC, REC_STOP, CHEVRON_LEFT, GRID, LIST, CHECK, CHECK_BARE, CLOCK, SUN, TREND, LAYERS, PENCIL,
     EYE_OFF, MOVE, EXTERNAL, TRASH, LOCK, MULTIVIEW, NOW, CALENDAR, TILES,
     // Audio mode's equaliser mark (the bar at rest, the rail's Now playing item).
     EQ,
@@ -101,6 +101,10 @@ internal val TvGlyphPaths: Map<OwnTVIcon, String> = mapOf(
     OwnTVIcon.REC to "M5 4H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 20.5h8M10.1 10.5a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0zM12 10.5h.01",
     // The same screen with a solid square: stop the running recording.
     OwnTVIcon.REC_STOP to "M5 4H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 20.5h8M10.3 8.8h3.4v3.4h-3.4zM12 10.5h.01",
+    // A solid disc with the check cut out of it, so it reads over anything. White on dark themes: tint it StageColors.Ink.
+    OwnTVIcon.CHECK to "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM8.37 11.6L10.63 13.79L15.56 8.175L17.44 9.825L10.77 17.41L6.63 13.4Z",
+    // The check alone, only for a tick box or badge that already draws the shape around it.
+    OwnTVIcon.CHECK_BARE to "M4.5 12.5l5 5 10-11",
     OwnTVIcon.LANGUAGE to "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM3 12h18M12 3c2.2 2.5 3.4 5.5 3.4 9s-1.2 6.5-3.4 9c-2.2-2.5-3.4-5.5-3.4-9S9.8 5.5 12 3z",
 )
 
@@ -115,8 +119,10 @@ internal fun OwnTVIcon.sideRoom(): Float {
     return (minOf(ink.left, 24f - ink.right) - 1f).coerceAtLeast(0f) / 24f
 }
 
-/** Only these are drawn solid; every other glyph ignores [filled]. */
+/** Only these can be drawn solid; every other glyph ignores [filled]. */
 private val StageFillable = setOf(OwnTVIcon.PLAY, OwnTVIcon.STAR, OwnTVIcon.FAVORITE)
+
+private fun OwnTVIcon.isSolid(filled: Boolean) = this == OwnTVIcon.CHECK || (filled && this in StageFillable)
 
 /** A Stage glyph drawn straight into a Canvas (the guide's programme cells), [sizePx] square at [topLeft]. */
 internal fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStageGlyph(
@@ -130,7 +136,7 @@ internal fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStageGlyph(
     val s = sizePx / 24f
     translate(topLeft.x, topLeft.y) {
         scale(s, s, pivot = Offset.Zero) {
-            drawPath(path, tint, style = if (filled && icon in StageFillable) Fill else Stroke(2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(path, tint, style = if (icon.isSolid(filled)) Fill else Stroke(2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
 }
@@ -155,7 +161,7 @@ fun OwnTVIcon(
                 drawPath(
                     stagePath,
                     tint,
-                    style = if (filled && icon in StageFillable) {
+                    style = if (icon.isSolid(filled)) {
                         Fill
                     } else {
                         Stroke(strokeWidth?.let { it.toPx() / s } ?: 2f, cap = StrokeCap.Round, join = StrokeJoin.Round)

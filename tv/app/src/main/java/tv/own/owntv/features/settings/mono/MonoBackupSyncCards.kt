@@ -47,6 +47,7 @@ import tv.own.owntv.ui.components.mono.monoFocusScale
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.theme.StageColors
 
 internal data class MonoRowAction(
     val text: String,
@@ -185,7 +186,7 @@ internal fun MonoBackupStatusCard(
     val bg = if (warning) colors.error.copy(alpha = 0.14f) else colors.surface
     val borderMod = if (warning) Modifier.border(1.dp, colors.error.copy(alpha = 0.45f), shapes.medium) else Modifier
     val icon = if (warning) OwnTVIcon.WARNING else OwnTVIcon.CHECK
-    val iconTint = if (warning) colors.error else colors.accent
+    val iconTint = if (warning) colors.error else StageColors.Ink
     Row(
         modifier
             .fillMaxWidth()
@@ -243,7 +244,7 @@ internal fun MonoBackupIncludedChips(labels: List<String>, modifier: Modifier = 
                 horizontalArrangement = Arrangement.spacedBy(spacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                OwnTVIcon(OwnTVIcon.CHECK, colors.accent, Modifier.size(16.dp))
+                OwnTVIcon(OwnTVIcon.CHECK, StageColors.Ink, Modifier.size(16.dp))
                 MonoText(label, style = MonoThemeTokens.typography.label, color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

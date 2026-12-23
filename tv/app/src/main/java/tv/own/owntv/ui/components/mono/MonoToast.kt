@@ -26,6 +26,7 @@ import tv.own.owntv.ui.components.ToastKind
 import tv.own.owntv.ui.components.ToastMessage
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.theme.StageColors
 
 internal const val MONO_TOAST_TAG = "monoToast"
 private val SLIDE = 12.dp
@@ -81,7 +82,7 @@ private fun ToastCard(message: ToastMessage, modifier: Modifier) {
     val (icon, tint) = when (message.kind) {
         ToastKind.INFO -> OwnTVIcon.INFO to colors.onBackground
         ToastKind.ERROR -> OwnTVIcon.WARNING to colors.error
-        ToastKind.SUCCESS -> OwnTVIcon.CHECK to colors.accent
+        ToastKind.SUCCESS -> OwnTVIcon.CHECK to StageColors.Ink
     }
     Row(
         modifier = modifier.widthIn(max = MAX_WIDTH)

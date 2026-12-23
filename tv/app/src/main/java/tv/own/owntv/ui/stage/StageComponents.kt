@@ -258,7 +258,7 @@ fun StageButton(
             horizontalArrangement = Arrangement.spacedBy(12.mpx),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (icon != null) StageIcon(icon, color, textSize.mpx, iconFilled)
+            if (icon != null) StageIcon(icon, if (icon == OwnTVIcon.CHECK && !focused) StageColors.Ink else color, textSize.mpx, iconFilled)
             if (text != null) Text(text, style = stageText(textSize, 700), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (trailing != null) {
                 // On a tinted button the trailing part is the label's accent at 70% ("· 12 min left").
@@ -314,7 +314,7 @@ fun StagePill(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
-            if (trailingIcon != null) StageIcon(trailingIcon, on ?: a.accent, 20.mpx)
+            if (trailingIcon != null) StageIcon(trailingIcon, on ?: if (trailingIcon == OwnTVIcon.CHECK) StageColors.Ink else a.accent, 20.mpx)
         }
     }
 }
@@ -585,7 +585,7 @@ fun StageGroupLabel(text: String, sheet: Boolean = false) {
 
 /**
  * `.menu .mi`: 50 high, 19/600, a 21 px muted icon, an optional dim value on the right ("7 days") or
- * an accent ✓ when [checked]. [enabled] = false dims it to 45% ("Record from catch-up").
+ * a white ✓ disc when [checked]. [enabled] = false dims it to 45% ("Record from catch-up").
  */
 @Composable
 fun StageMenuItem(
@@ -618,7 +618,7 @@ fun StageMenuItem(
             Text(text, style = stageText(19, 600), color = on ?: StageColors.MenuItemText, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             if (value != null) Text(value, style = stageText(15, 700), color = on ?: StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (checked) StageIcon(OwnTVIcon.CHECK, on ?: a.accent, 22.mpx)
+            if (checked) StageIcon(OwnTVIcon.CHECK, on ?: StageColors.Ink, 22.mpx)
         }
     }
 }
@@ -683,9 +683,9 @@ fun StagePoster(
             if (watched) {
                 Box(
                     Modifier.align(Alignment.TopEnd).padding(8.mpx).size(if (compact) 26.mpx else 30.mpx)
-                        .background(badge.copy(alpha = 0.9f), CircleShape),
+                        .background(Color.White, CircleShape),
                     contentAlignment = Alignment.Center,
-                ) { StageIcon(OwnTVIcon.CHECK, accent.accent, if (compact) 16.mpx else 18.mpx) }
+                ) { StageIcon(OwnTVIcon.CHECK_BARE, badge, if (compact) 16.mpx else 18.mpx) }
             } else if (progress != null && progress > 0f) {
                 Box(
                     Modifier.align(Alignment.BottomStart).fillMaxWidth().height(6.mpx)

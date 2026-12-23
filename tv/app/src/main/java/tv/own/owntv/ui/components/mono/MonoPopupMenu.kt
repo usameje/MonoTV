@@ -47,6 +47,7 @@ import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.components.monoPanelTitle
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.theme.StageColors
 
 /**
  * Near-opaque bordered Mono modal dialog host with IME-aware positioning and focus trapping.
@@ -310,7 +311,7 @@ fun MonoMenuItem(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        if (checked) OwnTVIcon(OwnTVIcon.CHECK, if (focused) colors.onFocus else colors.accent, Modifier.size(18.dp))
+        if (checked) OwnTVIcon(OwnTVIcon.CHECK, if (focused) colors.onFocus else StageColors.Ink, Modifier.size(18.dp))
     }
 }
 
@@ -414,7 +415,7 @@ private fun MonoCheckIndicator(checked: Boolean, onFocusSurface: Boolean) {
     Box(Modifier.size(20.dp).then(boxModifier), contentAlignment = Alignment.Center) {
         if (checked) {
             OwnTVIcon(
-                icon = OwnTVIcon.CHECK,
+                icon = OwnTVIcon.CHECK_BARE,
                 tint = if (onFocusSurface) colors.focusFill else colors.onAccent,
                 modifier = Modifier.size(14.dp),
             )

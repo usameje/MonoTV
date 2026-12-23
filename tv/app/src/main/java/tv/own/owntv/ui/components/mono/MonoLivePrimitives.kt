@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.theme.StageColors
 
 /** Shows the query of a list; OK opens the search window. */
 @Composable
@@ -168,6 +169,6 @@ fun MonoPopupOptionRow(
                 )
             }
         }
-        if (checked) OwnTVIcon(OwnTVIcon.CHECK, if (focused) colors.onFocus else colors.accent, Modifier.size(18.dp))
+        if (checked) OwnTVIcon(OwnTVIcon.CHECK, if (focused) colors.onFocus else StageColors.Ink, Modifier.size(18.dp))
     }
 }
