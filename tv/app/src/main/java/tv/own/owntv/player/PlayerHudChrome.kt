@@ -558,7 +558,7 @@ internal fun BottomBar(
                         // loses an hour of somebody's evening.
                         PlayerControl.RECORD -> if (onRecordThis != null) {
                             CtrlButton(
-                                OwnTVIcon.LIVE_TV,
+                                if (recordingThis) OwnTVIcon.REC_STOP else OwnTVIcon.REC,
                                 active = recordingThis,
                                 activeTint = androidx.compose.ui.graphics.Color(0xFFEF4444),
                                 label = stringResource(

@@ -1068,6 +1068,8 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M3.5 17.5L7.5 6.5L11.5 17.5M5 13.5H10M17.5 5V19M14.5 16L17.5 19L20.5 16
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M4 5H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 12h.01M12 12h.01M16 12h.01M8 15.2h8
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M4 5h3.2v3.2H4zM4 10.4h3.2v3.2H4zM4 15.8h3.2V19H4zM10.5 6.6H21M10.5 12H21M10.5 17.4H21
+1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M5 4H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 20.5h8M10.1 10.5a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0zM12 10.5h.01
+1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M5 4H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 20.5h8M10.3 8.8h3.4v3.4h-3.4zM12 10.5h.01
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M5 5l14 14M19 5L5 19
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M5.5 4H18.5Q20 4 20 5.5Q20 6.4 19.4 7L14 12.8V19Q14 20 13 20H11Q10 20 10 19V12.8L4.6 7Q4 6.4 4 5.5Q4 4 5.5 4Z
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M7 6.7Q7 4.5 8.89 5.63L17.27 10.66Q19.5 12 17.27 13.34L8.89 18.37Q7 19.5 7 17.3Z

@@ -172,7 +172,7 @@ private fun DrawScope.drawCellText(cell: TimetableCell, times: String, place: Ce
     var used = 0f
     for ((icon, color) in marks.of(cell, style)) {
         if (used + style.glyph > room) return
-        drawStageGlyph(icon, color.copy(alpha = fade), Offset(x(used, style.glyph), second + (title.size.height - style.glyph) / 2), style.glyph, filled = icon == OwnTVIcon.REC)
+        drawStageGlyph(icon, color.copy(alpha = fade), Offset(x(used, style.glyph), second + (title.size.height - style.glyph) / 2), style.glyph)
         used += style.glyph + style.between
     }
     val time = measurer.measure(times, style.time, softWrap = false, maxLines = 1)

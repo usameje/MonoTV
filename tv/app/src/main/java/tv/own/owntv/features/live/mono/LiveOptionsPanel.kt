@@ -226,8 +226,7 @@ private fun recordAction(row: LiveMenuRow, target: LiveOptionsTarget, record: Li
                 else -> R.string.recording_record_now
             },
         ),
-        icon = OwnTVIcon.REC,
-        iconFilled = record.running,
+        icon = if (record.running) OwnTVIcon.REC_STOP else OwnTVIcon.REC,
         onClick = {
             val programme = record.programme
             when {

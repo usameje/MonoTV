@@ -46,7 +46,7 @@ enum class OwnTVIcon {
     // The sleep timer: a crescent moon, the phone's mark for the same button.
     BEDTIME,
     // Stage marks with no older counterpart (see StageGlyphs.kt). TILES is the More destination.
-    PLAY_CIRCLE, BELL, REC, CHEVRON_LEFT, GRID, LIST, CHECK, CLOCK, SUN, TREND, LAYERS, PENCIL,
+    PLAY_CIRCLE, BELL, REC, REC_STOP, CHEVRON_LEFT, GRID, LIST, CHECK, CLOCK, SUN, TREND, LAYERS, PENCIL,
     EYE_OFF, MOVE, EXTERNAL, TRASH, LOCK, MULTIVIEW, NOW, CALENDAR, TILES,
     // Audio mode's equaliser mark (the bar at rest, the rail's Now playing item).
     EQ,
@@ -97,6 +97,10 @@ internal val TvGlyphPaths: Map<OwnTVIcon, String> = mapOf(
     OwnTVIcon.FAVORITE to "M12 20Q4 15.5 4 9A4.2 4.2 0 0 1 12 7.3A4.2 4.2 0 0 1 20 9Q20 15.5 12 20Z",
     // Circle r8.5 open at the upper left, an arrowhead with a rounded corner, and clock hands.
     OwnTVIcon.HISTORY to "M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5M3.5 3.8v4.7H8.2M12 7.8V12l3.2 2",
+    // Recording: a TV screen (18 by 13, 2-unit corners) on a short stand, with a solid record dot in it.
+    OwnTVIcon.REC to "M5 4H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 20.5h8M10.1 10.5a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0zM12 10.5h.01",
+    // The same screen with a solid square: stop the running recording.
+    OwnTVIcon.REC_STOP to "M5 4H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 20.5h8M10.3 8.8h3.4v3.4h-3.4zM12 10.5h.01",
     OwnTVIcon.LANGUAGE to "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM3 12h18M12 3c2.2 2.5 3.4 5.5 3.4 9s-1.2 6.5-3.4 9c-2.2-2.5-3.4-5.5-3.4-9S9.8 5.5 12 3z",
 )
 
@@ -112,7 +116,7 @@ internal fun OwnTVIcon.sideRoom(): Float {
 }
 
 /** Only these are drawn solid; every other glyph ignores [filled]. */
-private val StageFillable = setOf(OwnTVIcon.PLAY, OwnTVIcon.STAR, OwnTVIcon.FAVORITE, OwnTVIcon.REC)
+private val StageFillable = setOf(OwnTVIcon.PLAY, OwnTVIcon.STAR, OwnTVIcon.FAVORITE)
 
 /** A Stage glyph drawn straight into a Canvas (the guide's programme cells), [sizePx] square at [topLeft]. */
 internal fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStageGlyph(
