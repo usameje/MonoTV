@@ -251,7 +251,7 @@ internal fun MonoCategoryRows(
     }
 }
 
-/** One row for each category, in the picker and, [compact], beside the timetable: one low line each. */
+/** One row for each category, in the picker and, [compact], beside the timetable: one low line each, the chosen one lit instead of checked. */
 internal fun LazyListScope.categoryRows(
     entries: List<MonoPickerEntry>,
     selectedKey: LiveKey?,
@@ -273,7 +273,8 @@ internal fun LazyListScope.categoryRows(
         // How many titles a closed category holds is the lock's business.
         count = entry.count.takeUnless { item.sealed },
         locked = item.locked,
-        checked = item.key == selectedKey,
+        checked = !compact && item.key == selectedKey,
+        lit = compact && item.key == selectedKey,
         onClick = { onSelect(item) },
         onLongClick = { onLongPress(item) },
         wrapText = !compact,

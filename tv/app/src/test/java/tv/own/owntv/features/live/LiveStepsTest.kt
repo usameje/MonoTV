@@ -42,6 +42,18 @@ class LiveStepsTest {
     }
 
     @Test
+    fun `Back in the guide goes to now, then to the chosen category's row, then to the tabs`() {
+        fun back(place: CursorPlace, inCategories: Boolean = false) = LiveSteps.onBack(inPills = false, place, inCategories = inCategories, ownRow = true)
+        assertEquals(LiveExit.NOW, back(CursorPlace.LATER))
+        assertEquals(LiveExit.NOW, back(CursorPlace.EARLIER))
+        assertEquals(LiveExit.CATEGORIES, back(CursorPlace.NOW))
+        assertEquals(LiveExit.TABS, back(CursorPlace.NOW, inCategories = true))
+        assertEquals("from a pill", LiveExit.TABS, LiveSteps.onBack(inPills = true, CursorPlace.NOW, ownRow = true))
+        assertEquals("a list without a row there", LiveExit.PILLS, LiveSteps.onBack(inPills = false, CursorPlace.NOW, ownRow = false))
+        assertEquals("the list beside it all the same", LiveExit.TABS, LiveSteps.onBack(inPills = false, CursorPlace.NOW, inCategories = true, ownRow = false))
+    }
+
+    @Test
     fun `Back from a search goes to its pill, ends it, and only then goes to the tabs`() {
         assertEquals(LiveExit.PILLS, LiveSteps.onBack(inPills = false, CursorPlace.NOW, searching = true))
         assertEquals(LiveExit.END_SEARCH, LiveSteps.onBack(inPills = true, CursorPlace.NOW, searching = true))

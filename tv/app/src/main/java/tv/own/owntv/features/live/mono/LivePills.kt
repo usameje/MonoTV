@@ -10,9 +10,10 @@ internal enum class LivePill { HOME, CATEGORY, FAVORITES, RECENT, GUIDE, SEARCH 
 
 /** What the pill row shows and where its keys lead. */
 internal object LivePills {
-    /** Favourites and Recently watched stand there only while [lists] has them. */
-    fun shown(lists: Collection<LiveKey>): List<LivePill> = LivePill.entries.filter {
+    /** Favourites and Recently watched stand there only while [lists] has them, the category pill not in the [guide]: its list is always open there. */
+    fun shown(lists: Collection<LiveKey>, guide: Boolean): List<LivePill> = LivePill.entries.filter {
         when (it) {
+            LivePill.CATEGORY -> !guide
             LivePill.FAVORITES -> LiveKey.Favorites in lists
             LivePill.RECENT -> LiveKey.History in lists
             else -> true
@@ -26,11 +27,11 @@ internal object LivePills {
         else -> LivePill.CATEGORY
     }
 
-    /**
-     * Where focus goes when the list [key] has no channel: its own pill. Beside the timetable ([guide]) that is only
-     * for the lists the category list does not have; null: to that list.
-     */
-    fun ofEmpty(key: LiveKey, guide: Boolean): LivePill? = of(key).takeIf { !guide || it != LivePill.CATEGORY }
+    /** The pill to go to in the guide while the list [key] is on show: its own one, else Home. */
+    fun inGuide(key: LiveKey): LivePill = of(key).takeIf { it != LivePill.CATEGORY } ?: LivePill.HOME
+
+    /** The way out of the timetable leads to the category list [rows] beside it, not to a pill: a hidden category's neighbour is there too. */
+    fun ownRow(key: LiveKey, rows: List<LiveKey>): Boolean = key in rows || (rows.isNotEmpty() && of(key) == LivePill.CATEGORY)
 
     /** One step along the row; null at its end. */
     fun beside(pill: LivePill, shown: List<LivePill>, towardsEnd: Boolean): LivePill? =
@@ -59,17 +60,29 @@ internal class LivePillFocus {
 
     /** Focus is in the row. */
     var hasFocus = false
+        set(value) { field = value; if (!value) held = false }
 
     /** The pill focus is on, or was on last. */
     var last = LivePill.CATEGORY
+        private set
+
+    /** The pill under the focus went away, and Home has it only until the page has a place for it. */
+    private var held = false
+
+    /** Focus is in the row because the user put it there. */
+    val settled: Boolean get() = hasFocus && !held
+
+    fun focused(pill: LivePill) { last = pill; held = false }
+
+    fun hold() { held = request(LivePill.HOME) }
 
     var shown: List<LivePill> = LivePill.entries
         set(value) { field = value; centres.keys.retainAll(value.toSet()) }
 
     fun requester(pill: LivePill): FocusRequester = requesters.getValue(pill)
 
-    /** Focus to [pill], or to the category pill when that one is not there. */
-    fun request(pill: LivePill): Boolean = ask(pill) || (pill != LivePill.CATEGORY && ask(LivePill.CATEGORY))
+    /** Focus to [pill], or to the category pill when that one is not there; in the guide, which has none, to Home. */
+    fun request(pill: LivePill): Boolean = ask(pill) || (pill != LivePill.CATEGORY && ask(LivePill.CATEGORY)) || ask(LivePill.HOME)
 
     fun placed(pill: LivePill, centre: Float) { centres[pill] = centre }
 

@@ -18,9 +18,31 @@ class LivePillsTest {
     fun `Home stands first, then the lists, the guide and the search`() {
         assertEquals(
             listOf(LivePill.HOME, LivePill.CATEGORY, LivePill.FAVORITES, LivePill.RECENT, LivePill.GUIDE, LivePill.SEARCH),
-            LivePills.shown(listOf(LiveKey.All, LiveKey.Favorites, LiveKey.History)),
+            LivePills.shown(listOf(LiveKey.All, LiveKey.Favorites, LiveKey.History), guide = false),
         )
-        assertEquals("Home needs no list", listOf(LivePill.HOME, LivePill.CATEGORY, LivePill.GUIDE, LivePill.SEARCH), LivePills.shown(listOf(LiveKey.All)))
+        assertEquals("Home needs no list", listOf(LivePill.HOME, LivePill.CATEGORY, LivePill.GUIDE, LivePill.SEARCH), LivePills.shown(listOf(LiveKey.All), guide = false))
+    }
+
+    @Test
+    fun `the guide has no category pill, the others keep their order`() {
+        val lists = listOf(LiveKey.All, LiveKey.Favorites, LiveKey.History)
+        assertEquals(listOf(LivePill.HOME, LivePill.FAVORITES, LivePill.RECENT, LivePill.GUIDE, LivePill.SEARCH), LivePills.shown(lists, guide = true))
+        assertEquals(listOf(LivePill.HOME, LivePill.GUIDE, LivePill.SEARCH), LivePills.shown(listOf(LiveKey.All), guide = true))
+    }
+
+    @Test
+    fun `in the guide a list leads to its pill or to its row, never to a pill that is not there`() {
+        val rows = listOf(LiveKey.All, LiveKey.Folder(3))
+        assertEquals(LivePill.FAVORITES, LivePills.inGuide(LiveKey.Favorites))
+        assertEquals(LivePill.RECENT, LivePills.inGuide(LiveKey.History))
+        for (key in rows) {
+            assertEquals(LivePill.HOME, LivePills.inGuide(key))
+            assertTrue(LivePills.ownRow(key, rows))
+        }
+        assertTrue("a hidden one: the row in its place", LivePills.ownRow(LiveKey.Folder(9), rows))
+        for (key in listOf(LiveKey.Favorites, LiveKey.History)) assertFalse(LivePills.ownRow(key, rows))
+        assertTrue("with a row of its own", LivePills.ownRow(LiveKey.Favorites, rows + LiveKey.Favorites))
+        assertFalse("no playlist, no list", LivePills.ownRow(LiveKey.All, emptyList()))
     }
 
     @Test

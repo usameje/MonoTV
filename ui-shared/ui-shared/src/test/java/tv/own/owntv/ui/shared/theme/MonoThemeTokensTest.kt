@@ -98,6 +98,12 @@ class MonoThemeTokensTest {
                 restingRatio >= 7.0,
             )
 
+            // The lit row of an open list: apart from the page and from the focused row, and its count, on the badge's own fill, reads.
+            assertTrue("$label: lit row on the page", contrastRatio(restingFill, p.background) >= 1.5)
+            assertTrue("$label: focused row beside the lit one", contrastRatio(p.focusFill, restingFill) >= 4.5)
+            val countFill = compositeOver(p.onBackground.copy(alpha = 0.14f), restingFill)
+            assertTrue("$label: count on the lit row", contrastRatio(p.onBackground, countFill) >= 4.5)
+
             // A key of our keyboard at rest: soft (10%), but its shape still shows on the window and on the page, and its
             // letter reads on it. The letter, not the shape, carries the key, so the shape needs less than a button.
             for (under in listOf(p.surface, p.background)) {

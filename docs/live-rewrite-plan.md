@@ -337,19 +337,19 @@ One mark only: the 2 dp accent outline, with the card's small lift. No white blo
 
 | Where | OK | Up / Down | Start / End | Hold OK or Menu | CH+ / CH- | Back |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| Tabs | open tab | Down: the category pill; on Home and in a search their own pill | other tabs | – | – | For you, then exit question |
+| Tabs | open tab | Down: the category pill; on Home and in a search their own pill; in the guide that of Favourites or Recently watched on show, else Home | other tabs | – | – | For you, then exit question |
 | Pills | `Home`: its rows, on the card used last; category: the picker; Favourites, Recently watched: that list; `TV guide`; `Search` | Up: tabs; Down: the card used last here, else the first; in a search its categories first | the next pill | on the category pill: category panel (hide, lock, reorder, restore, sort, playlist) | – | tabs; in a search first its end: the list or Home it was started from, on the same card |
 | Category picker | open; a locked one asks the PIN | the next row; nothing opens or loads | – | category panel | – | close, back to its pill |
 | Home card | play; `See all`: that list | the card used last in the next row; Up on row 1: the nearest pill | card; Start on the first: Home pill | channel panel, in Recently watched with `Remove from recently watched` | next / previous row | Home pill |
 | Search: category chip | open; a locked one asks the PIN | Up: the nearest pill; Down: the channel used last here, else the first | chip; Start on the first: Search pill | – | – | Search pill |
 | Search: channel card | play | next row; Up on row 1: the nearest chip, without any the nearest pill | card; Start on the first: Search pill | channel panel | page of rows | Search pill |
 | Grid card | play | next row, over headings; Up on row 1: the nearest pill | card; Start on the first: category pill | channel panel | page of rows | category pill |
-| Guide: category list | open; a locked one asks the PIN | the next row; Up on the first: the nearest pill | End: the row used last | category panel | – | category pill |
-| Guide: timetable cell | now or a gap: play; past with archive: catch-up; future: panel (remind, record) | channel; Up on the first: the nearest pill | programme; Start on now or earlier: the category list | channel and programme panel | page of rows | another time: now; then the category pill |
-| Guide: "without a guide" row | play | Up: last channel | card; Start on the first: the category list | channel panel | page of rows | category pill |
+| Guide: category list | open; a locked one asks the PIN | the next row; Up on the first: the nearest pill | End: the row used last | category panel | – | tabs |
+| Guide: timetable cell | now or a gap: play; past with archive: catch-up; future: panel (remind, record) | channel; Up on the first: the nearest pill | programme; Start on now or earlier: the category list | channel and programme panel | page of rows | another time: now; then the chosen category in the list, for Favourites and Recently watched their pill |
+| Guide: "without a guide" row | play | Up: last channel | card; Start on the first: the category list | channel panel | page of rows | as from a timetable cell |
 | Side panel | row | rows | – | – | – | close, or the parent panel |
 
-- **In the guide** the category pill leads into the list instead of opening the picker. Down from the pills at the start side goes to the list too, from `Channels` and `Search` to the timetable. Back never switches the view; only the pill does.
+- **In the guide** there is no category pill: the list is always open, its chosen row lit. Down from the pills at the start side goes to the list too, from `Channels` and `Search` to the timetable. Back never switches the view; only the pill does.
 - Walking through the picker or the list changes nothing: page, hero and preview stay as they are until OK.
 - If the user turned on the existing "Preview on OK" setting (off by default), the first OK previews and the second plays.
 - Up/Down in the grid is computed by `LiveGridSteps`, not by the focus search, so a heading or a short last row never swallows a press.
@@ -363,12 +363,12 @@ One mark only: the 2 dp accent outline, with the card's small lift. No white blo
 | Home without a row | short text and `Categories` | `Categories` (opens the picker) | Back: Home pill |
 | Search without results | text and `Search again` | `Search again` | Back: Search pill |
 | Search with categories only | the chips, and a text without a button | the first chip | Back: Search pill |
-| Locked | lock, category name, `Enter PIN`; no count, no picture from before | `Enter PIN`; after the PIN the first card | Back: category pill |
+| Locked | lock, category name, `Enter PIN`; no count, no picture from before | `Enter PIN`; after the PIN the first card | Back: category pill; in the guide the category's row |
 | Offline | banner as today; cards from the database; the preview area shows the channel's logo and one short line saying why | unchanged | OK tries to play, the player shows its error |
 | Preview cannot play | the channel's logo and, in the hero, one short line saying why (never a URL or a playlist name) | unchanged | focusing the channel again tries again; OK tries to play as always |
 | No playlist | `Add a playlist` | that button | OK: settings; Back: tabs |
 | Preview off, or connection in use | logo on the page colour, one line saying why | unchanged | unchanged |
-| Guide off or missing | page complete; the timetable shows `Add EPG` or `Match guide` | the first channel's card; Up: that button | Back: category pill |
+| Guide off or missing | page complete; the timetable shows `Add EPG` or `Match guide` | the first channel's card; Up: that button | Back: the category's row in the list |
 
 ### Where Live opens
 
@@ -383,7 +383,7 @@ The setting is stored only when the user changes it, so an explicit "on" can be 
 Decisions only, in `TimetableSteps`, `LiveSteps` and `categoryMove`, all with tests.
 
 - **Start** on the current or an earlier programme goes to the category list; from a later one it steps back to the current one first. The programme under the cursor decides, not the distance to the clock, so it also works when a programme ended while the user waited. Until the user moves it, the time cursor runs with the clock.
-- **Back:** another time → now; timetable or list → category pill → tabs.
+- **Back:** another time → now; timetable → the chosen category in the list → tabs; Favourites and Recently watched → their pill → tabs.
 - **Focus into the list** scrolls the category on show to the middle first, then asks.
 - **Focus into the cards or the timetable** waits while they are read. An empty category leaves it where it was: on the pill, or in the guide's list.
 
@@ -734,7 +734,7 @@ The alternative without a migration is a list of playlist ids in the app setting
 | 20 | Home is the first pill; the timetable uses the same pill row. Home belongs to neither view and never changes the saved one (2026-12-23) |
 | 21 | The guide is a second view of the page with the same hero and pills, an always open category list and rows of one height; the pill `Channels` leads back |
 | 22 | The chosen view is saved per profile, channels at first; an explicit opening wins without changing it |
-| 23 | Back in the guide goes to now, then to the category pill, then to the tabs; it never switches the view |
+| 23 | Back in the guide goes to now, then to the chosen category in the list (or the pill of Favourites or Recently watched), then to the tabs; it never switches the view |
 | 24 | Search covers all channels and the categories, not only the chosen list; its results stand in the cards' place in both views (2026-12-23) |
 
 ## 10. Baseline (before stage 3)

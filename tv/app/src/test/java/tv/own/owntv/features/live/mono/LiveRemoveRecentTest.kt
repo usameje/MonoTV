@@ -63,12 +63,14 @@ class LiveRemoveRecentTest {
 
     @Test
     fun `an empty list with a pill of its own leads there in both views`() {
-        for (guide in listOf(false, true)) {
-            assertEquals(LivePill.RECENT, LivePills.ofEmpty(LiveKey.History, guide))
-            assertEquals(LivePill.FAVORITES, LivePills.ofEmpty(LiveKey.Favorites, guide))
+        val rows = listOf(LiveKey.All, LiveKey.Folder(1))
+        for ((key, pill) in listOf(LiveKey.History to LivePill.RECENT, LiveKey.Favorites to LivePill.FAVORITES)) {
+            assertEquals(pill, LivePills.of(key))
+            assertEquals("not to the category list beside the timetable", false, LivePills.ownRow(key, rows))
+            assertEquals(pill, LivePills.inGuide(key))
         }
-        assertEquals(LivePill.CATEGORY, LivePills.ofEmpty(LiveKey.Folder(1), guide = false))
-        assertNull("the category list beside the timetable has it", LivePills.ofEmpty(LiveKey.Folder(1), guide = true))
+        assertEquals(LivePill.CATEGORY, LivePills.of(LiveKey.Folder(1)))
+        assertEquals("the category list beside the timetable has it", true, LivePills.ownRow(LiveKey.Folder(1), rows))
     }
 
     private fun row(key: LiveKey, ids: List<Long>) = LiveHomeRow(key, ids.map { ChannelEntity(id = it, sourceId = 1, name = "North $it", streamUrl = "") })

@@ -55,8 +55,10 @@ internal fun LivePageEffects(state: LivePageState) {
     AfterModalEffect(state, modal)
     BackHandler(enabled = state.contentFocused && !modal) {
         val now = System.currentTimeMillis()
-        when (LiveSteps.onBack(state.pills.hasFocus, state.timePlace(now), state.atSearch)) {
+        val inCategories = state.guide && state.categories.hasFocus
+        when (LiveSteps.onBack(state.pills.hasFocus, state.timePlace(now), state.atSearch, inCategories, state.ownRow)) {
             LiveExit.NOW -> state.timetable.time.toNow(now)
+            LiveExit.CATEGORIES -> state.toCategories()
             LiveExit.PILLS -> state.toPill()
             LiveExit.END_SEARCH -> state.endSearch()
             LiveExit.TABS -> state.host.onFocusBar()
@@ -78,7 +80,7 @@ private fun GuideAskedEffect(state: LivePageState) {
     }
 }
 
-/** Down from the tabs lands on the category pill, or on that of Home or the search when they are on show. */
+/** Down from the tabs lands on the category pill, or on that of Home or the search when they are on show; in the guide on that of the list, else on Home. */
 @Composable
 private fun EntryHookEffect(state: LivePageState) {
     val register = state.calls.onEntryHook

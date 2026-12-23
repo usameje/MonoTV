@@ -142,7 +142,10 @@ internal class LivePageState(
     val homeExits = LiveStateExits(above = { toPill(pills.nearest(home.share())) }, start = { toPill() })
 
     /** The pill of what is on show, where Back and the way to the start lead. */
-    val ownPill: LivePill get() = if (atHome) LivePill.HOME else if (atSearch) LivePill.SEARCH else LivePill.CATEGORY
+    val ownPill: LivePill get() = if (atHome) LivePill.HOME else if (atSearch) LivePill.SEARCH else if (guide) LivePills.inGuide(key) else LivePill.CATEGORY
+
+    /** In the guide, the way out of the timetable leads to the category list and not to a pill. */
+    val ownRow: Boolean get() = guide && LivePills.ownRow(key, if (content == LiveContent.NO_PLAYLIST) emptyList() else categories.shown)
 
     /** From a message's button: in the guide the category list stands beside it. */
     val messageExits = LiveStateExits(
@@ -181,7 +184,7 @@ internal class LivePageState(
     fun press(pill: LivePill) {
         when (pill) {
             LivePill.HOME -> goHome()
-            LivePill.CATEGORY -> if (!guide) openPicker(fromButton = false) else if (content != LiveContent.NO_PLAYLIST) toCategories()
+            LivePill.CATEGORY -> if (!guide) openPicker(fromButton = false)
             LivePill.FAVORITES -> openList(LiveKey.Favorites)
             LivePill.RECENT -> openList(LiveKey.History)
             LivePill.GUIDE -> switchView()
@@ -281,11 +284,11 @@ internal class LivePageState(
     /** There is no channel to go to. */
     fun stayOutside() {
         if (guide && categories.hasFocus) return
-        if (guide && LivePills.ofEmpty(key, guide = true) == null) { if (!pills.hasFocus) toCategories() } else stayInPills()
+        if (ownRow) { if (!pills.settled) toCategories() } else stayInPills()
     }
 
     /** There is no card to go to: focus stays on its pill, or goes to the one of the list on show. */
-    fun stayInPills() { if (!pills.hasFocus) toPill(if (atList) LivePills.of(key) else ownPill) }
+    fun stayInPills() { if (!pills.settled) toPill(if (atList) LivePills.of(key) else ownPill) }
 
     /** A list was chosen with OK: its first card, also when it is the one already open. */
     fun open(item: LiveRailItem) {

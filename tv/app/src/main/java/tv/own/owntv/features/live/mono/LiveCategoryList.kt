@@ -111,15 +111,7 @@ internal fun LiveCategoryList(state: LivePageState, modifier: Modifier) {
     val focus = state.categories
     val keys = remember(entries) { entries.map { it.item.key } }
     SideEffect { focus.shown = keys }
-    LaunchedEffect(focus.asked, keys.isEmpty()) {
-        val asked = focus.asked ?: return@LaunchedEffect
-        if (keys.isEmpty()) return@LaunchedEffect
-        val at = focus.placeOf(asked.key ?: selectedKey, keys)
-        focus.arriveAt(at)
-        // A row that moved with the focus on it does not tell again.
-        if (runCatching { focus.row(keys[at]).requestFocus() }.getOrDefault(false)) focus.focused(keys[at], at)
-        focus.asked = null
-    }
+    AskedCategoryEffect(focus, keys, selectedKey)
     // Moved or gone with the focus on it. Asked before the new rows are drawn: one that is gone takes the focus with it.
     val displaced = remember(keys) { focus.displaced(keys) }
     LaunchedEffect(keys) { if (displaced != null && focus.asked == null && !state.overlay.hasAnyModal) focus.request(displaced) }
@@ -132,6 +124,20 @@ internal fun LiveCategoryList(state: LivePageState, modifier: Modifier) {
         categoryRows(entries, selectedKey, { it.hasLiveMenu }, state::open, state::categoryMenu, compact = true) { at ->
             Modifier.height(rowHeight).guideCategory(focus, keys[at], at)
         }
+    }
+}
+
+/** Answers [LiveCategoryFocus.asked] once the list is there: its row is scrolled into view and takes the focus. */
+@Composable
+internal fun AskedCategoryEffect(focus: LiveCategoryFocus, keys: List<LiveKey>, selectedKey: LiveKey) {
+    LaunchedEffect(focus.asked, keys.isEmpty()) {
+        val asked = focus.asked ?: return@LaunchedEffect
+        if (keys.isEmpty()) return@LaunchedEffect
+        val at = focus.placeOf(asked.key ?: selectedKey, keys)
+        focus.arriveAt(at)
+        // A row that moved with the focus on it does not tell again.
+        if (runCatching { focus.row(keys[at]).requestFocus() }.getOrDefault(false)) focus.focused(keys[at], at)
+        focus.asked = null
     }
 }
 
