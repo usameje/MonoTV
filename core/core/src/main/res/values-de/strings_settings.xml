@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">Jetzt aktualisieren</string>
     <string name="settings_refresh_description">Die Karten „Weiterschauen“ und „Kürzlich angesehen“ auf dem Android TV-Startbildschirm neu erstellen.</string>
     <string name="settings_rebuilding">Wird neu erstellt…</string>
-    <string name="settings_done_check">Fertig ✓</string>
+    <string name="settings_done_check">Fertig</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Ausgeblendet</string>
     <string name="settings_static">Statisch</string>
@@ -979,7 +979,7 @@
     <string name="settings_dns_test">DNS testen</string>
     <string name="settings_dns_explanation">Benutzerdefiniertes DNS kann dabei helfen, Domain-Sperren durch den Internetanbieter oder Geoblocking mithilfe von SmartDNS-Diensten zu umgehen. DNS-over-HTTPS (DoH) wird empfohlen – dabei werden Ihre Abfragen verschlüsselt.</string>
     <string name="settings_dns_limitations">Diese Einstellung betrifft nur OkHttp-basierten Datenverkehr (Synchronisieren von Wiedergabelisten, EPG, API-Aufrufe, Bilder, ExoPlayer-Streams). mpv verwendet den Systemresolver und ist nicht betroffen.</string>
-    <string name="settings_dns_resolved">Aufgelöst ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">Aufgelöst (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Geben Sie den Host eines DNS-Servers oder eine DoH-URL ein.</string>
     <string name="settings_dns_not_reachable">DNS-Server nicht erreichbar.</string>
     <string name="settings_dns_timed_out">Zeitüberschreitung bei der DNS-Anfrage.</string>

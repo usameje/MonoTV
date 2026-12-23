@@ -29,7 +29,7 @@
     <string name="settings_refresh_now">Оновити зараз</string>
     <string name="settings_refresh_description">Перебудувати картки «Продовжити перегляд» і нещодавні на головному екрані Android TV.</string>
     <string name="settings_rebuilding">Перебудова…</string>
-    <string name="settings_done_check">Готово ✓</string>
+    <string name="settings_done_check">Готово</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Приховано</string>
     <string name="settings_static">Статична</string>
@@ -1059,7 +1059,7 @@
     <string name="settings_dns_test">Перевірити DNS</string>
     <string name="settings_dns_explanation">Власний DNS може допомогти обійти блокування доменів на рівні провайдера інтернету або забезпечити георозблокування через служби SmartDNS. Рекомендується DNS-over-HTTPS (DoH) — він шифрує ваші запити.</string>
     <string name="settings_dns_limitations">Це налаштування впливає лише на трафік на основі OkHttp (синхронізація плейлистів, EPG, виклики API, зображення, потоки ExoPlayer). mpv використовує системний розв’язувач і не зачіпається.</string>
-    <string name="settings_dns_resolved">Перевірка пройдена ✓ (<xliff:g id="millis">%1$d</xliff:g> мс)</string>
+    <string name="settings_dns_resolved">Перевірка пройдена (<xliff:g id="millis">%1$d</xliff:g> мс)</string>
     <string name="settings_dns_enter_server">Введіть хост DNS-сервера або URL DoH.</string>
     <string name="settings_dns_not_reachable">DNS-сервер недоступний.</string>
     <string name="settings_dns_timed_out">Час очікування DNS-запиту минув.</string>

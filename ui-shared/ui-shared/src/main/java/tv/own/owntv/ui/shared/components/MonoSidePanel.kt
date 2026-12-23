@@ -33,12 +33,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -251,7 +250,7 @@ fun MonoSidePanelDivider() {
 
 /**
  * One row. Focused it takes `focusFill` and every ink on it switches to `onFocus` / `onFocusMuted` (§3);
- * the check is the accent on the panel and `onFocus` on the fill. [leading] and [trailing] get the tint
+ * the check is a white disc on the panel and `onFocus` on the fill. [leading] and [trailing] get the tint
  * to draw an icon with. Order at the end: [value], [trailing], the check, then the count badge.
  * [wrapText] gives a long [text] a second line instead of cutting it after one; the row grows with it. [label]
  * is a badge right after the text's last line ([MonoLabelledName]). [compact] is a low row with less room around it.
@@ -360,22 +359,21 @@ fun MonoSidePanelRow(
             )
         }
         CompositionLocalProvider(LocalOnFocusFill provides focused) { trailing?.invoke(muted) }
-        if (checked) MonoCheckMark(if (focused) colors.onFocus else colors.accent, Modifier.size(16.dp))
+        if (checked) MonoCheckMark(if (focused) colors.onFocus else Color.White, Modifier.size(18.dp))
         if (count != null && count > 0) MonoCountBadge(count, focused, lit = lit)
     }
 }
 
-/** The check that marks the chosen row, in every panel. */
+/** A solid disc with the check cut out of it, on a 24-unit grid. The app's one check mark: it reads over anything. */
+const val MONO_CHECK_DISC = "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM8.37 11.6L10.63 13.79L15.56 8.175L17.44 9.825L10.77 17.41L6.63 13.4Z"
+
+/** The check that marks the chosen row, in every panel. White in every theme, `onFocus` on the light fill. */
 @Composable
 fun MonoCheckMark(tint: Color, modifier: Modifier = Modifier) {
+    val disc = remember { PathParser().parsePathString(MONO_CHECK_DISC).toPath() }
     Canvas(modifier) {
         val s = size.minDimension / 24f
-        val path = Path().apply {
-            moveTo(5f * s, 12.5f * s)
-            lineTo(10f * s, 17.5f * s)
-            lineTo(19f * s, 7f * s)
-        }
-        drawPath(path, tint, style = Stroke(width = 2.4f * s, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        scale(s, s, pivot = Offset.Zero) { drawPath(disc, tint) }
     }
 }
 

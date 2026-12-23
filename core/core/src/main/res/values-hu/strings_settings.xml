@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">Frissítés most</string>
     <string name="settings_refresh_description">A Folytatás / nemrég nézett kártyák újraépítése az Android TV kezdőképernyőjén.</string>
     <string name="settings_rebuilding">Újraépítés…</string>
-    <string name="settings_done_check">Kész ✓</string>
+    <string name="settings_done_check">Kész</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Rejtett</string>
     <string name="settings_static">Rögzített</string>
@@ -1018,7 +1018,7 @@
     <string name="settings_dns_test">DNS tesztelése</string>
     <string name="settings_dns_explanation">Az egyéni DNS segíthet megkerülni a szolgáltatói domaintiltást, vagy SmartDNS-szolgáltatásokkal földrajzi feloldást tenni lehetővé. A DNS-over-HTTPS (DoH) ajánlott — titkosítja a lekérdezéseidet.</string>
     <string name="settings_dns_limitations">Ez a beállítás csak az OkHttp-alapú forgalmat érinti (lejátszásilista-szinkron, EPG, API-hívások, képek, ExoPlayer-adatfolyamok). Az mpv a rendszer feloldóját használja, és nem érintett.</string>
-    <string name="settings_dns_resolved">A teszt sikerült ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">A teszt sikerült (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Adj meg egy DNS-kiszolgálót vagy egy DoH URL-t.</string>
     <string name="settings_dns_not_reachable">A DNS-kiszolgáló nem érhető el.</string>
     <string name="settings_dns_timed_out">A DNS-kérés időtúllépéssel leállt.</string>

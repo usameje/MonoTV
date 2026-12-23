@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">Aggiorna ora</string>
     <string name="settings_refresh_description">Ricrea le schede Continua a guardare/Recenti nella schermata Home di Android TV.</string>
     <string name="settings_rebuilding">Ricreazione in corso…</string>
-    <string name="settings_done_check">Fatto ✓</string>
+    <string name="settings_done_check">Fatto</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Nascosto</string>
     <string name="settings_static">Statico</string>
@@ -997,7 +997,7 @@
     <string name="settings_dns_test">Testa DNS</string>
     <string name="settings_dns_explanation">Un DNS personalizzato può aiutare ad aggirare il blocco dei domini imposto dall\'ISP o ad abilitare lo sblocco geografico tramite servizi SmartDNS. DNS-over-HTTPS (DoH) è consigliato — crittografa le ricerche.</string>
     <string name="settings_dns_limitations">Questa impostazione influisce solo sul traffico basato su OkHttp (sincronizzazione delle playlist, EPG, chiamate API, immagini, flussi ExoPlayer). mpv usa il resolver di sistema e non è interessato.</string>
-    <string name="settings_dns_resolved">Risolto ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">Risolto (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Inserisci l\'host di un server DNS o un URL DoH.</string>
     <string name="settings_dns_not_reachable">Server DNS non raggiungibile.</string>
     <string name="settings_dns_timed_out">La richiesta DNS ha superato il timeout.</string>

@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">Freskatu orain</string>
     <string name="settings_refresh_description">Berreraiki Android TV hasierako Jarraitu ikusten / azken txartelak.</string>
     <string name="settings_rebuilding">Berreraikitzen…</string>
-    <string name="settings_done_check">Eginda ✓</string>
+    <string name="settings_done_check">Eginda</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Ezkutatuta</string>
     <string name="settings_static">Estatikoa</string>
@@ -1078,7 +1078,7 @@
     <string name="settings_dns_test">Probatu DNSa</string>
     <string name="settings_dns_explanation">DNS pertsonalizatuak ISPren mailako domeinu-blokeoak saihesten edo geo-desblokeoa ahalbidetzen lagun dezake SmartDNS zerbitzuen bidez. DNS-over-HTTPS (DoH) gomendatzen da — zure bilaketak enkriptatzen ditu.</string>
     <string name="settings_dns_limitations">Ezarpen honek OkHttp oinarritutako trafikoari soilik eragiten dio (erreprodukzio-zerrenden sinkronizazioa, EPG, API deiak, irudiak, ExoPlayer jarioak). mpv-k sistemaren ebazlea erabiltzen du eta ez du eraginik jasotzen.</string>
-    <string name="settings_dns_resolved">Proba gainditu da ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">Proba gainditu da (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Idatzi DNS zerbitzari baten ostalaria edo DoH URL bat.</string>
     <string name="settings_dns_not_reachable">DNS zerbitzaria ez dago eskuragarri.</string>
     <string name="settings_dns_timed_out">DNS eskaerak denbora-muga gainditu du.</string>

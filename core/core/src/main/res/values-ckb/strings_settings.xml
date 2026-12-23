@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">ئێستا نوێی بکەرەوە</string>
     <string name="settings_refresh_description">کارتەکانی بەردەوامبوون لە سەیرکردن / تازەکان لەسەر شاشەی سەرەکی Android TV دووبارە دروست بکەرەوە.</string>
     <string name="settings_rebuilding">دووبارە دروستکردنەوە…</string>
-    <string name="settings_done_check">تەواو ✓</string>
+    <string name="settings_done_check">تەواو</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">شاراوە</string>
     <string name="settings_static">جێگیر</string>
@@ -1018,7 +1018,7 @@
     <string name="settings_dns_test">Test DNS</string>
     <string name="settings_dns_explanation">DNSی تایبەت دەتوانێت یارمەتیت بدات لە تێپەڕاندنی بەربەستی دۆمەین لەلایەن دابینکەری ئینتەرنێتەوە یان بە SmartDNS سنووری جوگرافی تێپەڕێنیت. DNS-over-HTTPS (DoH) پێشنیار دەکرێت چونکە داواکارییەکانت کۆد دەکات.</string>
     <string name="settings_dns_limitations">ئەم ڕێکخستنە تەنها کاریگەری لەسەر هاتوچۆی OkHttp هەیە (هاوکاتکردنی لیستی پەخش، EPG، بانگکردنی API، وێنەکان و پەخشەکانی ExoPlayer). mpv DNSی سیستەم بەکاردەهێنێت و ئەم ڕێکخستنە کاریگەری لەسەری نییە.</string>
-    <string name="settings_dns_resolved">Test passed ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">Test passed (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Enter a DNS server host or a DoH URL.</string>
     <string name="settings_dns_not_reachable">DNS server not reachable.</string>
     <string name="settings_dns_timed_out">DNS request timed out.</string>

@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">Şimdi yenile</string>
     <string name="settings_refresh_description">Android TV ana ekranındaki İzlemeye Devam Et / son izlenenler kartlarını yeniden oluşturun.</string>
     <string name="settings_rebuilding">Yeniden oluşturuluyor…</string>
-    <string name="settings_done_check">Tamamlandı ✓</string>
+    <string name="settings_done_check">Tamamlandı</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Gizli</string>
     <string name="settings_static">Statik</string>
@@ -979,7 +979,7 @@
     <string name="settings_dns_test">DNS’yi test et</string>
     <string name="settings_dns_explanation">Özel DNS, internet servis sağlayıcısı düzeyindeki alan adı engellemelerini aşmaya veya SmartDNS hizmetleri aracılığıyla coğrafi engelleri kaldırmaya yardımcı olabilir. DNS-over-HTTPS (DoH) önerilir — sorgularınızı şifreler.</string>
     <string name="settings_dns_limitations">Bu ayar yalnızca OkHttp tabanlı trafiği etkiler (oynatma listesi eşitlemesi, EPG, API çağrıları, görseller, ExoPlayer akışları). mpv sistem çözümleyicisini kullanır ve bu ayardan etkilenmez.</string>
-    <string name="settings_dns_resolved">Çözümlendi ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">Çözümlendi (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Bir DNS sunucusu ana bilgisayar adı veya DoH URL’si girin.</string>
     <string name="settings_dns_not_reachable">DNS sunucusuna ulaşılamıyor.</string>
     <string name="settings_dns_timed_out">DNS isteği zaman aşımına uğradı.</string>

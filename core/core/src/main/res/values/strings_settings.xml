@@ -52,7 +52,7 @@
     <!-- Translators: Loading status shown while rebuilding Android TV home cards. -->
     <string name="settings_rebuilding">Rebuilding…</string>
     <!-- Translators: Completion indicator after a successful action. -->
-    <string name="settings_done_check">Done ✓</string>
+    <string name="settings_done_check">Done</string>
     <!-- Translators: Wrapper that passes a mode value through unchanged. -->
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <!-- Translators: Status label for a hidden item. This is a state, not a command. -->
@@ -2012,7 +2012,7 @@
     <!-- Translators: Technical limitation of custom DNS. Keep OkHttp, EPG, API, ExoPlayer and mpv unchanged. -->
     <string name="settings_dns_limitations">This setting only affects OkHttp-based traffic (playlist sync, EPG, API calls, images, ExoPlayer streams). mpv uses the system resolver and is not affected.</string>
     <!-- Translators: DNS test success result. 'millis' is latency in milliseconds. -->
-    <string name="settings_dns_resolved">Test passed ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">Test passed (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <!-- Translators: Validation error when custom DNS has no server host or DoH URL. DoH stays unchanged. -->
     <string name="settings_dns_enter_server">Enter a DNS server host or a DoH URL.</string>
     <!-- Translators: Friendly DNS-test failure when the server cannot be reached. -->

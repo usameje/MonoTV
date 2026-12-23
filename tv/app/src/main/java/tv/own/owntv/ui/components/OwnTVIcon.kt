@@ -101,8 +101,8 @@ internal val TvGlyphPaths: Map<OwnTVIcon, String> = mapOf(
     OwnTVIcon.REC to "M5 4H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 20.5h8M10.1 10.5a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0zM12 10.5h.01",
     // The same screen with a solid square: stop the running recording.
     OwnTVIcon.REC_STOP to "M5 4H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 20.5h8M10.3 8.8h3.4v3.4h-3.4zM12 10.5h.01",
-    // A solid disc with the check cut out of it, so it reads over anything. White on dark themes: tint it StageColors.Ink.
-    OwnTVIcon.CHECK to "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM8.37 11.6L10.63 13.79L15.56 8.175L17.44 9.825L10.77 17.41L6.63 13.4Z",
+    // The panels' check disc, white in every theme: tint it StageColors.Ink.
+    OwnTVIcon.CHECK to tv.own.owntv.ui.shared.components.MONO_CHECK_DISC,
     // The check alone, only for a tick box or badge that already draws the shape around it.
     OwnTVIcon.CHECK_BARE to "M4.5 12.5l5 5 10-11",
     OwnTVIcon.LANGUAGE to "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM3 12h18M12 3c2.2 2.5 3.4 5.5 3.4 9s-1.2 6.5-3.4 9c-2.2-2.5-3.4-5.5-3.4-9S9.8 5.5 12 3z",

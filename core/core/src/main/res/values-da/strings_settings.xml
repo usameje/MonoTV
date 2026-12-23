@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">Opdater nu</string>
     <string name="settings_refresh_description">Genopbyg kortene for Fortsæt med at se og seneste kanaler på Android TV-startskærmen.</string>
     <string name="settings_rebuilding">Genopbygger…</string>
-    <string name="settings_done_check">Færdig ✓</string>
+    <string name="settings_done_check">Færdig</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Skjult</string>
     <string name="settings_static">Statisk</string>
@@ -979,7 +979,7 @@
     <string name="settings_dns_test">Test DNS</string>
     <string name="settings_dns_explanation">Brugerdefineret DNS kan hjælpe med at omgå domæneblokering hos internetudbyderen eller aktivere geografisk afblokering via SmartDNS-tjenester. DNS-over-HTTPS (DoH) anbefales – det krypterer dine opslag.</string>
     <string name="settings_dns_limitations">Denne indstilling påvirker kun OkHttp-baseret trafik (synkronisering af afspilningslister, EPG, API-kald, billeder og ExoPlayer-streams). mpv bruger systemets resolver og påvirkes ikke.</string>
-    <string name="settings_dns_resolved">Slået op ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">Slået op (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Indtast værtsnavnet på en DNS-server eller en DoH-URL.</string>
     <string name="settings_dns_not_reachable">DNS-serveren kan ikke nås.</string>
     <string name="settings_dns_timed_out">DNS-anmodningen fik timeout.</string>

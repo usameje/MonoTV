@@ -25,7 +25,7 @@
     <string name="settings_refresh_now">Nu vernieuwen</string>
     <string name="settings_refresh_description">Bouw de kaarten voor Verder kijken en recent bekeken opnieuw op het startscherm van Android TV op.</string>
     <string name="settings_rebuilding">Opnieuw opbouwen…</string>
-    <string name="settings_done_check">Gereed ✓</string>
+    <string name="settings_done_check">Gereed</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Verborgen</string>
     <string name="settings_static">Statisch</string>
@@ -979,7 +979,7 @@
     <string name="settings_dns_test">DNS testen</string>
     <string name="settings_dns_explanation">Aangepaste DNS kan helpen om domeinblokkades door je internetprovider te omzeilen of geografische blokkades via SmartDNS-services op te heffen. DNS-over-HTTPS (DoH) wordt aanbevolen — hiermee worden je zoekopdrachten versleuteld.</string>
     <string name="settings_dns_limitations">Deze instelling is alleen van invloed op verkeer op basis van OkHttp (afspeellijsten synchroniseren, EPG, API-aanroepen, afbeeldingen en ExoPlayer-streams). mpv gebruikt de systeemresolver en wordt niet beïnvloed.</string>
-    <string name="settings_dns_resolved">Omgezet ✓ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
+    <string name="settings_dns_resolved">Omgezet (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Voer de host van een DNS-server of een DoH-URL in.</string>
     <string name="settings_dns_not_reachable">DNS-server is niet bereikbaar.</string>
     <string name="settings_dns_timed_out">Er is een time-out opgetreden bij het DNS-verzoek.</string>
