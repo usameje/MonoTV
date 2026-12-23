@@ -1470,6 +1470,8 @@
     <!-- Translators: Description of what deleting a source does. -->
     <string name="settings_sources_delete_message">This removes the source and all its channels, movies and series from every profile.</string>
     <!-- Translators: Source type display for M3U sources. 'url' is the playlist URL. -->
+    <!-- The type line of a leftover playlist whose kind the app no longer supports. -->
+    <string name="settings_sources_type_retired">No longer supported. You can only delete it.</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <!-- Translators: Source type display for Xtream sources. 'url' is the server URL. -->
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>

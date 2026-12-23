@@ -313,14 +313,6 @@ class SettingsViewModel(
         }
     }
 
-    fun editJellyfin(id: Long, name: String, connection: tv.own.owntv.core.jellyfin.JellyfinClient.Connection? = null) {
-        viewModelScope.launch { sourceEditor.editJellyfin(id, name, connection) }
-    }
-
-    fun signOutJellyfin(id: Long) {
-        viewModelScope.launch { sourceEditor.signOutJellyfin(id) }
-    }
-
     /** Null while no test is on screen; [SourceTestState.Running] while the request is in flight. */
     sealed interface SourceTestState {
         val sourceName: String

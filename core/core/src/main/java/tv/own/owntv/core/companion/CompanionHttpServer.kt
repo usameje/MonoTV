@@ -405,7 +405,6 @@ class CompanionHttpServer(
                 if (!requirePin(queryPin.ifBlank { headerPin })) return sendText(socket, 401, localized(R.string.companion_error_unauthorized))
                 val fallback = when (path) {
                     "/stalker" -> SourceType.STALKER
-                    "/jellyfin" -> SourceType.JELLYFIN
                     "/m3u" -> SourceType.M3U
                     else -> SourceType.XTREAM
                 }
@@ -604,8 +603,8 @@ class CompanionHttpServer(
     companion object {
         private const val TAG = "CompanionServer"
 
-        /** Where the add-source page posts: the four playlist kinds and the two home servers. */
-        private val SOURCE_PATHS = setOf("/xtream", "/m3u", "/stalker", "/jellyfin", "/webdav", "/smb")
+        /** Where the add-source page posts: the three playlist kinds and the two home servers. */
+        private val SOURCE_PATHS = setOf("/xtream", "/m3u", "/stalker", "/webdav", "/smb")
 
         /** Kept as compatibility aliases; protocol-only tests use [CompanionHttpProtocol] directly. */
         internal const val UPLOAD_BODY_LIMIT = CompanionHttpProtocol.UPLOAD_BODY_LIMIT

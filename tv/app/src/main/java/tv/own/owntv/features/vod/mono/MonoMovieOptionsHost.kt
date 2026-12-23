@@ -12,7 +12,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ContentOrderEntity
 import tv.own.owntv.core.database.entity.MovieEntity
-import tv.own.owntv.core.jellyfin.isJellyfinCatalogItem
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.menu.CHECK_THEINTRODB_ACTION
 import tv.own.owntv.core.model.ContentMenu
@@ -86,11 +85,9 @@ private fun movieWatchActions(
     add(MenuAction("play_trailer", stringResource(R.string.content_play_trailer), OwnTVIcon.PLAY_CIRCLE, group = VodGroupWatch) {
         trailerKey?.let { callbacks.dismiss(); callbacks.playTrailer(movie.name, it) }
     })
-    if (!isJellyfinCatalogItem(movie.streamUrl)) {
-        add(MenuAction("play_external", stringResource(R.string.content_play_external_short), OwnTVIcon.EXTERNAL, group = VodGroupWatch) {
-            callbacks.dismiss(); vm.playExternal(movie)
-        })
-    }
+    add(MenuAction("play_external", stringResource(R.string.content_play_external_short), OwnTVIcon.EXTERNAL, group = VodGroupWatch) {
+        callbacks.dismiss(); vm.playExternal(movie)
+    })
 }
 
 @Composable

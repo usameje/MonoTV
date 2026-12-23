@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.SourceType
+import tv.own.owntv.core.model.isRetired
 import tv.own.owntv.core.repository.SourceTestResult
 import tv.own.owntv.core.setup.detailLines
 import tv.own.owntv.core.setup.headline
@@ -72,9 +73,7 @@ fun SettingsPlaylistsPage(
     modifier: Modifier = Modifier,
     vm: SettingsViewModel = koinViewModel(),
 ) {
-    val allSources by vm.sources.collectAsStateWithLifecycle()
-    // Online playlists first, then the home servers: the order the page shows its two groups in.
-    val sources = remember(allSources) { allSources.sortedBy { it.type == SourceType.JELLYFIN } }
+    val sources by vm.sources.collectAsStateWithLifecycle()
     val destination = org.koin.compose.koinInject<tv.own.owntv.core.download.DownloadDestination>()
     val webdav by destination.servers.collectAsStateWithLifecycle()
     val defaultId by vm.defaultSourceId.collectAsStateWithLifecycle()
@@ -101,11 +100,7 @@ fun SettingsPlaylistsPage(
         }
         if (sources.isEmpty() && webdav.isEmpty()) item(key = "empty") { PageNote(stringResource(R.string.settings_sources_empty)) }
         sources.forEachIndexed { index, source ->
-            val home = source.type == SourceType.JELLYFIN
-            if (index == 0 && !home) item(key = "online") { tv.own.owntv.mobile.ui.stage.StageGroupLabel(stringResource(R.string.settings_sources_online)) }
-            if (home && sources.getOrNull(index - 1)?.type != SourceType.JELLYFIN) {
-                item(key = "home") { tv.own.owntv.mobile.ui.stage.StageGroupLabel(stringResource(R.string.settings_sources_home)) }
-            }
+            if (index == 0) item(key = "online") { tv.own.owntv.mobile.ui.stage.StageGroupLabel(stringResource(R.string.settings_sources_online)) }
             item(key = source.id) {
                 PlaylistRow(
                     source = source,
@@ -120,7 +115,7 @@ fun SettingsPlaylistsPage(
             }
         }
         // WebDAV servers: the same list as Downloads › Download servers, edited in the same sheet.
-        if (webdav.isNotEmpty() && sources.none { it.type == SourceType.JELLYFIN }) {
+        if (webdav.isNotEmpty()) {
             item(key = "home") { tv.own.owntv.mobile.ui.stage.StageGroupLabel(stringResource(R.string.settings_sources_home)) }
         }
         webdav.forEach { server ->
@@ -146,21 +141,19 @@ fun SettingsPlaylistsPage(
                 subtitle = typeLine(source, counts?.breakdownText(LocalResources.current)),
                 leading = { StagePlaylistMark(PlaylistMark.of(source.displayName(), sources.indexOf(source))) },
             )
+            // A retired playlist can only be deleted.
+            if (source.type.isRetired) {
+                StageMenuItem(stringResource(R.string.settings_sources_delete), onClick = { confirmDelete = source; close() }, icon = MobileIcons.Delete, danger = true)
+                return@MobileBottomSheet
+            }
             if (syncing) {
                 StageMenuItem(stringResource(R.string.settings_sources_cancel), onClick = { vm.cancelResync(source); close() }, icon = MobileIcons.Close)
             } else {
                 StageMenuItem(stringResource(R.string.settings_sources_resync_now_full), onClick = { vm.resync(source); close() }, icon = MobileIcons.Refresh)
                 StageMenuItem(stringResource(R.string.settings_sources_resync_remove_full), onClick = { vm.resync(source, removeMissing = true); close() }, icon = MobileIcons.Refresh)
             }
-            val jellyfin = source.type == SourceType.JELLYFIN
-            val editLabel = if (jellyfin && source.password == null) R.string.jellyfin_sign_in else R.string.settings_sources_edit
-            StageMenuItem(stringResource(editLabel), onClick = { editSource = source; close() }, icon = MobileIcons.Edit)
-            if (jellyfin && source.password != null) {
-                StageMenuItem(stringResource(R.string.jellyfin_sign_out), onClick = { vm.signOutJellyfin(source.id); close() }, icon = MobileIcons.Close)
-            }
-            if (!jellyfin) {
-                StageMenuItem(stringResource(R.string.settings_sources_clean_names), onClick = { namesFor = source; close() }, icon = MobileIcons.AutoAwesome)
-            }
+            StageMenuItem(stringResource(R.string.settings_sources_edit), onClick = { editSource = source; close() }, icon = MobileIcons.Edit)
+            StageMenuItem(stringResource(R.string.settings_sources_clean_names), onClick = { namesFor = source; close() }, icon = MobileIcons.AutoAwesome)
             // "Info", not "Test": the expensive measurement lives behind Re-test inside the sheet.
             StageMenuItem(stringResource(R.string.settings_sources_info), onClick = { vm.testSource(source); close() }, icon = MobileIcons.Info)
             StageMenuItem(
@@ -180,18 +173,6 @@ fun SettingsPlaylistsPage(
     }
 
     editSource?.let { source ->
-        if (source.type == SourceType.JELLYFIN) {
-            var name by remember(source.id) { mutableStateOf(source.name) }
-            MobileBottomSheet(onDismissRequest = { editSource = null }) {
-                StageSheetHeader(stringResource(R.string.setup_jellyfin))
-                tv.own.owntv.mobile.ui.setup.JellyfinSourceFields(
-                    name, { name = it }, source.url, {}, existing = source,
-                    onAdd = { label, connection -> vm.editJellyfin(source.id, label, connection); editSource = null },
-                    onRename = { label -> vm.editJellyfin(source.id, label); editSource = null },
-                )
-            }
-            return@let
-        }
         EditPlaylistDialog(
             source = source,
             onDismiss = { editSource = null },
@@ -322,7 +303,7 @@ private fun typeLine(source: SourceEntity, counts: String?): String {
         when (source.type) {
             SourceType.XTREAM -> R.string.setup_xtream
             SourceType.STALKER -> R.string.setup_stalker_mac
-            SourceType.JELLYFIN -> R.string.setup_jellyfin
+            SourceType.JELLYFIN -> R.string.settings_sources_type_retired
             SourceType.M3U -> R.string.setup_m3u
             SourceType.LOCAL_BACKUP -> R.string.settings_sources_backup
         },
@@ -448,7 +429,6 @@ private fun SourceEntity.toFormValues(): SourceFormValues {
         kind = when (type) {
             SourceType.XTREAM -> SourceKind.XTREAM
             SourceType.STALKER -> SourceKind.STALKER
-            SourceType.JELLYFIN -> SourceKind.JELLYFIN
             else -> SourceKind.M3U
         },
         name = name,
@@ -510,6 +490,6 @@ internal fun SourceType.labelRes(): Int = when (this) {
     SourceType.M3U -> R.string.settings_sources_type_m3u
     SourceType.XTREAM -> R.string.settings_sources_type_xtream
     SourceType.STALKER -> R.string.settings_sources_type_stalker
-    SourceType.JELLYFIN -> R.string.setup_jellyfin
+    SourceType.JELLYFIN -> R.string.settings_sources_type_retired
     SourceType.LOCAL_BACKUP -> R.string.settings_sources_backup
 }

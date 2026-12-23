@@ -1060,8 +1060,7 @@ class SeriesViewModel(
     }
 
     private suspend fun playsInternally(episode: EpisodeEntity): Boolean =
-        !settings.externalPlayerSeries.first() || episode.drmConfig != null ||
-            tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(episode.streamUrl)
+        !settings.externalPlayerSeries.first() || episode.drmConfig != null
 
     fun hasStackedSeries(): Boolean = seriesStack.isNotEmpty()
 
@@ -1092,7 +1091,6 @@ class SeriesViewModel(
     /** Stalker episodes resolve to a real URL at play time (create_link, series=<ep>); anything else
      *  returns streamUrl as-is. Null = resolve failed — the caller should not start playback. */
     private suspend fun resolvedEpisodeUrlOrNull(episode: EpisodeEntity): String? {
-        if (tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(episode.streamUrl)) return null
         val show = seriesDao.getSeriesById(episode.seriesId)
         val source = show?.let { sourceDao.getById(it.sourceId) }
         if (!streamUrlResolver.needsResolve(source)) return episode.streamUrl
@@ -1170,7 +1168,6 @@ class SeriesViewModel(
     }
 
     private fun start(show: SeriesEntity, queue: List<EpisodeEntity>, episode: EpisodeEntity, startPositionMs: Long, openPage: Boolean) {
-        val jellyfin = tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(episode.streamUrl)
         if (openPage) _openedSeries.value = show
         _playingSeries.value = show
         cursor.playing(episode, _openedSeries.value?.id)
@@ -1182,7 +1179,7 @@ class SeriesViewModel(
             // A protected item cannot go to an external player: no standard intent extra
             // carries a licence URL, so the other app would open it and fail on the first segment.
             // Play it here instead, where the licence request can actually be made.
-            if (!jellyfin && settings.externalPlayerSeries.first() && episode.drmConfig == null) {
+            if (settings.externalPlayerSeries.first() && episode.drmConfig == null) {
                 Log.d(TAG, "playEpisodeQueue seriesId=${show.id} episodeId=${episode.id} -> external player")
                 val url = resolvedEpisodeUrlOrNull(episode) ?: return@launch
                 val source = sourceDao.getById(show.sourceId)
@@ -1241,7 +1238,6 @@ class SeriesViewModel(
                         httpHeaders = tv.own.owntv.core.settings.SourceOverrides.headersWithReferer(ep.httpHeaders, source),
                         drmConfig = ep.drmConfig,
                         manifestType = ep.manifestType,
-                        jellyfinSourceId = source?.id?.takeIf { jellyfin },
                     )
                 },
                 startIndex = startIndex,

@@ -4,6 +4,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.database.entity.SourceEntity
@@ -29,6 +30,15 @@ class StreamUrlResolverTest {
         assertFalse(r.needsResolve(m3uSource))
         assertFalse(r.needsResolve(xtreamSource))
         assertFalse(r.needsResolve(null))
+    }
+
+    // --- a retired playlist's titles never play, whichever screen, queue or download asks ---
+
+    @Test fun resolve_refusesARetiredPlaylist() {
+        val r = resolver()
+        val retired = SourceEntity(name = "old", type = SourceType.JELLYFIN, url = "http://h", username = "u", password = "p")
+        assertTrue(r.needsResolve(retired))
+        assertThrows(java.io.IOException::class.java) { runBlocking { r.resolve(retired, "jellyfin://item/1") } }
     }
 
     // --- pass-through (M3U/Xtream are never touched) ---

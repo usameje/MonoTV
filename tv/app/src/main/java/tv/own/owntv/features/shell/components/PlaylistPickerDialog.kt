@@ -33,7 +33,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -42,13 +41,9 @@ import androidx.compose.ui.unit.dp
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.database.dao.ChannelDao
-import tv.own.owntv.core.database.dao.MovieDao
-import tv.own.owntv.core.database.dao.SeriesDao
 import tv.own.owntv.core.database.entity.SourceEntity
-import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoMenuDivider
-import tv.own.owntv.ui.components.mono.MonoMenuGroupLabel
 import tv.own.owntv.ui.components.mono.MonoMenuHeader
 import tv.own.owntv.ui.components.mono.MonoMenuItem
 import tv.own.owntv.ui.components.mono.MonoMenuPanel
@@ -74,19 +69,8 @@ fun StagePlaylistMenu(
     onDismiss: () -> Unit,
 ) {
     val channelDao = koinInject<ChannelDao>()
-    val movieDao = koinInject<MovieDao>()
-    val seriesDao = koinInject<SeriesDao>()
-    val (servers, lists) = remember(playlists) { playlists.partition { it.type == SourceType.JELLYFIN } }
-    val counts by produceState(emptyMap<Long, Int>(), lists) {
-        value = lists.associate { it.id to runCatching { channelDao.countForSourceOnce(it.id) }.getOrDefault(0) }
-    }
-    val libraryCounts by produceState(emptyMap<Long, Pair<Int, Int>>(), servers) {
-        value = servers.associate {
-            it.id to (
-                runCatching { movieDao.countForSourceOnce(it.id) }.getOrDefault(0) to
-                    runCatching { seriesDao.countForSourceOnce(it.id) }.getOrDefault(0)
-                )
-        }
+    val counts by produceState(emptyMap<Long, Int>(), playlists) {
+        value = playlists.associate { it.id to runCatching { channelDao.countForSourceOnce(it.id) }.getOrDefault(0) }
     }
     val selectedFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) {
@@ -97,10 +81,7 @@ fun StagePlaylistMenu(
 
     PlaylistPickerOverlay(
         playlists = playlists,
-        lists = lists,
-        servers = servers,
         counts = counts,
-        libraryCounts = libraryCounts,
         activeId = activeId,
         pillLabel = pillLabel,
         pillBounds = pillBounds,
@@ -114,10 +95,7 @@ fun StagePlaylistMenu(
 @Composable
 private fun PlaylistPickerOverlay(
     playlists: List<SourceEntity>,
-    lists: List<SourceEntity>,
-    servers: List<SourceEntity>,
     counts: Map<Long, Int>,
-    libraryCounts: Map<Long, Pair<Int, Int>>,
     activeId: Long,
     pillLabel: String,
     pillBounds: Rect?,
@@ -155,7 +133,7 @@ private fun PlaylistPickerOverlay(
                 title = stringResource(R.string.content_playlist_picker_title),
                 subtitle = stringResource(R.string.content_playlist_picker_subtitle),
             )
-            PlaylistMenuList(playlists, lists, servers, counts, libraryCounts, activeId, selectedFocus, onSelect, onDismiss, Modifier.weight(1f, fill = false))
+            PlaylistMenuList(playlists, counts, activeId, selectedFocus, onSelect, onDismiss, Modifier.weight(1f, fill = false))
             MonoMenuDivider()
             MonoMenuItem(
                 text = stringResource(R.string.settings_sources_resync_now_full),
@@ -170,10 +148,7 @@ private fun PlaylistPickerOverlay(
 @Composable
 private fun PlaylistMenuList(
     playlists: List<SourceEntity>,
-    lists: List<SourceEntity>,
-    servers: List<SourceEntity>,
     counts: Map<Long, Int>,
-    libraryCounts: Map<Long, Pair<Int, Int>>,
     activeId: Long,
     selectedFocus: FocusRequester,
     onSelect: (Long) -> Unit,
@@ -190,11 +165,8 @@ private fun PlaylistMenuList(
             onClick = { onSelect(-1L); onDismiss() },
             modifier = if (activeId <= 0) Modifier.focusRequester(selectedFocus) else Modifier,
         )
-        if (lists.isNotEmpty()) {
-            MonoMenuDivider()
-            if (servers.isNotEmpty()) MonoMenuGroupLabel(stringResource(R.string.settings_playlists).uppercase(locale))
-        }
-        lists.forEach { source ->
+        if (playlists.isNotEmpty()) MonoMenuDivider()
+        playlists.forEach { source ->
             val current = source.id == activeId
             val mark = PlaylistMark.of(source.name, playlists.indexOf(source))
             MonoMenuItem(
@@ -206,41 +178,6 @@ private fun PlaylistMenuList(
                 modifier = if (current) Modifier.focusRequester(selectedFocus) else Modifier,
             )
         }
-        PlaylistServerItems(servers, libraryCounts, activeId, numbers, selectedFocus, onSelect, onDismiss)
-    }
-}
-
-@Composable
-private fun PlaylistServerItems(
-    servers: List<SourceEntity>,
-    libraryCounts: Map<Long, Pair<Int, Int>>,
-    activeId: Long,
-    numbers: NumberFormat,
-    selectedFocus: FocusRequester,
-    onSelect: (Long) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    if (servers.isEmpty()) return
-    val locale = LocalConfiguration.current.locales[0]
-    val sep = stringResource(R.string.content_epg_bits_separator)
-    MonoMenuDivider()
-    MonoMenuGroupLabel(stringResource(R.string.content_media_servers).uppercase(locale))
-    servers.forEach { source ->
-        val current = source.id == activeId
-        val value = libraryCounts[source.id]?.takeUnless { current }?.let { (films, shows) ->
-            listOfNotNull(
-                films.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.sync_count_movies, it, numbers.format(it)) },
-                shows.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.sync_count_series, it, numbers.format(it)) },
-            ).joinToString(sep).westernDigits().ifBlank { null }
-        }
-        MonoMenuItem(
-            text = source.name,
-            icon = OwnTVIcon.NETWORK,
-            value = value,
-            checked = current,
-            onClick = { onSelect(source.id); onDismiss() },
-            modifier = if (current) Modifier.focusRequester(selectedFocus) else Modifier,
-        )
     }
 }
 

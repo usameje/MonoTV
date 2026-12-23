@@ -162,7 +162,6 @@ fun MobileNavHost(
                     )
                     MobileDestination.FILES -> tv.own.owntv.mobile.ui.screens.files.FilesScreen(
                         onPlayerOpened = { navController.navigate(PLAYER_ROUTE) },
-                        onAddPlaylist = { navController.navigate(SettingsLeaf.ADD_SOURCE.route) },
                     )
                     MobileDestination.SPORTS -> SportsScreen(
                         scrollToTop = scrollToTop,
@@ -339,14 +338,12 @@ fun MobileNavHost(
             val vod = koinInject<tv.own.owntv.mobile.ui.screens.library.VodTuner>()
             val audioMeta by vod.player.currentMeta.collectAsStateWithLifecycle()
             val activeLocalAudio by vod.player.activeLocalFile.collectAsStateWithLifecycle()
-            val audioQueue by vod.player.audioQueue.collectAsStateWithLifecycle()
             val minimize = {
                 miniRequested.value = true
                 navController.popBackStack()
                 Unit
             }
-            if ((activeLocalAudio != null && audioMeta.kind == tv.own.owntv.player.MediaKind.AUDIO) ||
-                audioQueue.items.getOrNull(audioQueue.index)?.jellyfinTrack != null) {
+            if (activeLocalAudio != null && audioMeta.kind == tv.own.owntv.player.MediaKind.AUDIO) {
                 tv.own.owntv.mobile.ui.player.AudioPlayerScreen(
                     player = vod.player,
                     onMinimize = minimize,

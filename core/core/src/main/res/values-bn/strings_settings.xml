@@ -693,6 +693,7 @@
     <string name="settings_sources_resync">পুনরায় সিঙ্ক করুন</string>
     <string name="settings_sources_delete_title">“<xliff:g id="name">%1$s</xliff:g>” মুছবেন?</string>
     <string name="settings_sources_delete_message">এতে উৎসটি এবং এর সব চ্যানেল, সিনেমা ও সিরিজ প্রতিটি প্রোফাইল থেকে সরানো হবে।</string>
+    <string name="settings_sources_type_retired">আর সমর্থিত নয়। আপনি শুধু এটি মুছতে পারেন।</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>

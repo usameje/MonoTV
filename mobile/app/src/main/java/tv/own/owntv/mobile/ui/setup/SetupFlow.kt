@@ -245,11 +245,6 @@ fun SetupFlow(
                 // "Type it here", from the wizard or Settings' Add a source: the page's own title and the way back.
                 FormHeader(firstRun = firstRun, onBack = backFromForm)
                 AddSourceForm(
-                    onStartJellyfin = { name, connection ->
-                        importName = name.ifBlank { connection.server.name }
-                        vm.startJellyfin(importName!!, connection)
-                        step = Step.IMPORTING
-                    },
                     // Remote's submission fills the form; the user still presses Start import.
                     initial = remoteInitial,
                     // Settings' Add a source only: a saved server needs no import, so the page closes.
@@ -564,7 +559,6 @@ private fun tv.own.owntv.core.companion.CompanionPayload.toFormValues(): SourceF
         storage == tv.own.owntv.core.companion.CompanionPayload.Storage.SMB -> SourceKind.SMB
         type == tv.own.owntv.core.model.SourceType.M3U -> SourceKind.M3U
         type == tv.own.owntv.core.model.SourceType.STALKER -> SourceKind.STALKER
-        type == tv.own.owntv.core.model.SourceType.JELLYFIN -> SourceKind.JELLYFIN
         else -> SourceKind.XTREAM
     },
     name = name,

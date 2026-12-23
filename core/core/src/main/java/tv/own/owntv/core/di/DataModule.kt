@@ -448,7 +448,7 @@ val dataModule = module {
     single { tv.own.owntv.core.download.DownloadServer(get(), get()) }
     single { tv.own.owntv.core.download.DownloadDestination(get(), get(), get()) }
     single { tv.own.owntv.core.files.RemoteFiles(get(), get()) }
-    single { tv.own.owntv.core.files.FilePlacePicker(androidContext(), get(), get(), get(), get(), get()) }
+    single { tv.own.owntv.core.files.FilePlacePicker(androidContext(), get(), get(), get()) }
     single { tv.own.owntv.core.files.FilesDownload(androidContext(), get(), get(), get(), get(), get(), get(), get()) }
     single { tv.own.owntv.core.download.DownloadPlayback(get(), get(), get(), get()) }
     single { DownloadEngine(androidContext(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }

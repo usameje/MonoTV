@@ -505,7 +505,7 @@ private fun DownloadItem(
         actions = actions,
         // OK plays a finished download; on any other row it steps to the row's first action.
         onClick = if (d.status == DownloadStatus.COMPLETED && !gone && !server) ({
-            vm.play(d) { if (!externalPlayerOn || tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(d.streamUrl)) onFullscreen() else wentExternal() }
+            vm.play(d) { if (!externalPlayerOn) onFullscreen() else wentExternal() }
         }) else null,
         art = {
             if (!info?.artUrl.isNullOrBlank() || !d.posterUrl.isNullOrBlank()) {

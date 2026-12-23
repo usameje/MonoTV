@@ -21,7 +21,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
-import tv.own.owntv.core.jellyfin.isJellyfinCatalogItem
 import tv.own.owntv.features.details.SimilarSeriesItem
 import tv.own.owntv.features.details.shared.DetailsFocus
 import tv.own.owntv.features.details.shared.DetailsHero
@@ -86,9 +85,7 @@ internal fun MonoSeriesDetailsScreen(
         page.toHero()
     }
     // An external player takes the episode away from the app: no player screen opens then.
-    val openPlayer = { episode: EpisodeEntity ->
-        if (!ui.externalPlayerOn || isJellyfinCatalogItem(episode.streamUrl)) onFullscreen()
-    }
+    val openPlayer = { _: EpisodeEntity -> if (!ui.externalPlayerOn) onFullscreen() }
     val play = { episode: EpisodeEntity, from: Long -> vm.playEpisode(episode, from) { openPlayer(episode) } }
     BackHandler(enabled = page.overlay == DetailsOverlay.NONE) { if (page.collapsed) page.toHero() else onClose() }
     Box(modifier.fillMaxSize().onLayerFocus(onChildFocused).trackFocusedBounds(focused)) {

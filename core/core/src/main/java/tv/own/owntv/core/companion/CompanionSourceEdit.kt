@@ -17,7 +17,6 @@ internal object CompanionSourceEdit {
 
     /** What the edit page shows for [source]. */
     fun prefill(source: SourceEntity): CompanionPayload = when (source.type) {
-        SourceType.JELLYFIN -> CompanionPayload(type = source.type, name = source.name, server = source.url)
         SourceType.M3U -> CompanionPayload(
             type = SourceType.M3U,
             name = source.name,
@@ -31,7 +30,7 @@ internal object CompanionSourceEdit {
             user = source.username.orEmpty(),
             userAgent = source.userAgent.orEmpty(),
         )
-        SourceType.XTREAM, SourceType.LOCAL_BACKUP -> CompanionPayload(
+        SourceType.XTREAM, SourceType.LOCAL_BACKUP, SourceType.JELLYFIN -> CompanionPayload(
             type = SourceType.XTREAM,
             name = source.name,
             server = source.url,
@@ -50,7 +49,6 @@ internal object CompanionSourceEdit {
         fun keep(value: String, current: String?) = value.ifBlank { current.orEmpty() }
         val name = keep(sent.name, source.name)
         return when (source.type) {
-            SourceType.JELLYFIN -> CompanionPayload(type = source.type, name = name, server = source.url)
             SourceType.M3U -> CompanionPayload(
                 type = SourceType.M3U,
                 name = name,
@@ -71,7 +69,7 @@ internal object CompanionSourceEdit {
                 signature = keep(sent.signature, source.stalkerSignature),
                 userAgent = sent.userAgent,
             )
-            SourceType.XTREAM, SourceType.LOCAL_BACKUP -> CompanionPayload(
+            SourceType.XTREAM, SourceType.LOCAL_BACKUP, SourceType.JELLYFIN -> CompanionPayload(
                 type = SourceType.XTREAM,
                 name = name,
                 server = keep(sent.server, source.url),

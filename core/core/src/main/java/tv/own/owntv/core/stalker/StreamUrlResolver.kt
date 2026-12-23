@@ -1,7 +1,9 @@
 package tv.own.owntv.core.stalker
 
+import java.io.IOException
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.SourceType
+import tv.own.owntv.core.model.isRetired
 
 /**
  * Turns a stored item URL into a playable URL at play time. M3U/Xtream already store a
@@ -21,8 +23,11 @@ class StreamUrlResolver(
     /** Waits between the retries of a throttled call ([retryThrottled]); a test passes its own. */
     private val throttleWait: suspend (Long) -> Unit = { kotlinx.coroutines.delay(it) },
 ) {
-    /** True when this source needs play-time resolution (so callers can skip the work entirely). */
-    fun needsResolve(source: SourceEntity?): Boolean = source?.type == SourceType.STALKER
+    /**
+     * True when this source needs play-time resolution (so callers can skip the work entirely). A
+     * retired playlist's titles count too: they must pass through [resolve], which refuses them.
+     */
+    fun needsResolve(source: SourceEntity?): Boolean = source?.type == SourceType.STALKER || source?.type?.isRetired == true
 
     /**
      * Resolve [storedUrl] to a playable URL. For Stalker this is a fresh `create_link`; for anything
@@ -41,6 +46,7 @@ class StreamUrlResolver(
         /** A film's portal id: its file is looked up first, as a MAG box does (see [filmFileCmd]). */
         movieId: String? = null,
     ): String {
+        if (source.type.isRetired) throw IOException("A retired playlist does not play")
         if (source.type != SourceType.STALKER) return storedUrl
         StalkerClient.parseVodEpisodeRef(storedUrl)?.let { return resolveVodEpisode(source, it, episode) }
         // Many portals embed the full playable URL right in the channel cmd — play it as-is. Only a

@@ -9,14 +9,13 @@ import tv.own.owntv.core.jellyfin.JellyfinUserData
 
 class FilePlacesTest {
     private val device = FilePlace(FilePlaceKind.DEVICE, "/storage/emulated/0/Movies", "Movies")
-    private val jellyfin = FilePlace(FilePlaceKind.JELLYFIN, "abc123", "Films", "http://192.168.1.2:8096", "user-1")
     private val webdav = FilePlace(FilePlaceKind.WEBDAV, "Media/Films", "Films", "server-1")
 
     @Test
     fun `places survive a round trip in order`() {
-        val places = FilePlaces().plus(device).plus(jellyfin).plus(webdav)
+        val places = FilePlaces().plus(device).plus(webdav)
         assertEquals(places, FilePlaces.fromJson(places.toJson().toString()))
-        assertEquals(listOf(jellyfin), places.of(FilePlaceKind.JELLYFIN))
+        assertEquals(listOf(webdav), places.of(FilePlaceKind.WEBDAV))
     }
 
     @Test
@@ -31,7 +30,6 @@ class FilePlacesTest {
         val raw = """{"places":[
             {"k":"cloud","l":"x","n":"Unknown kind"},
             {"k":"device","l":"","n":"No folder"},
-            {"k":"jellyfin","l":"abc","n":"No server"},
             {"k":"webdav","l":"Media/../etc","n":"Escapes","s":"server-1"},
             {"k":"webdav","l":"","n":"","s":"server-1"}
         ]}"""
@@ -40,6 +38,16 @@ class FilePlacesTest {
         assertEquals(emptyList<String>(), places.single().segments)
         assertEquals(FilePlaces(), FilePlaces.fromJson("not json"))
         assertEquals(FilePlaces(), FilePlaces.fromJson(null))
+    }
+
+    @Test
+    fun `a Jellyfin place from an older version or backup is skipped, the others stay`() {
+        val raw = """{"places":[
+            {"k":"device","l":"/storage/emulated/0/Movies","n":"Movies"},
+            {"k":"jellyfin","l":"abc123","n":"Films","s":"http://192.168.1.2:8096","u":"user-1"},
+            {"k":"webdav","l":"Media/Films","n":"Films","s":"server-1"}
+        ]}"""
+        assertEquals(listOf(device, webdav), FilePlaces.fromJson(raw).places)
     }
 
     @Test

@@ -210,7 +210,6 @@ val appModule = module {
             streamUrlResolver = get(),
             subtitleController = get(),
             skip = get(),
-            jellyfinProgress = get(),
             detailsEnricher = get(),
             gate = get(),
         )

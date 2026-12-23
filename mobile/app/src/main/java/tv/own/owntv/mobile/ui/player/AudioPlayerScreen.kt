@@ -90,17 +90,16 @@ internal fun AudioPlayerScreen(player: OwnTVPlayer, onMinimize: () -> Unit, onCl
     val onlineLyrics by settings.onlineLyrics.collectAsStateWithLifecycle(null)
     val onlineCovers by settings.onlineCovers.collectAsStateWithLifecycle(null)
     val file = meta.localFile
-    val track = meta.jellyfinTrack
     val http = koinInject<okhttp3.OkHttpClient>()
-    val tags by produceState<AudioTags?>(null, file, track) {
+    val tags by produceState<AudioTags?>(null, file) {
         value = null
         value = player.audioTags(meta)
     }
-    val artwork by produceState<Bitmap?>(null, file, track, tags, onlineCovers) {
+    val artwork by produceState<Bitmap?>(null, file, tags, onlineCovers) {
         value = null
         value = player.audioArtwork(meta, tags, onlineCovers == true, http)
     }
-    val lyrics by produceState<AudioLyrics?>(null, file, track, tags, onlineLyrics) {
+    val lyrics by produceState<AudioLyrics?>(null, file, tags, onlineLyrics) {
         value = null
         value = player.audioLyrics(meta, tags, onlineLyrics == true, http)
     }

@@ -49,7 +49,7 @@ import tv.own.owntv.mobile.ui.stage.StageChevron
 import androidx.compose.ui.semantics.Role
 
 /** Which kind of provider the form is asking about. */
-enum class SourceKind { XTREAM, M3U, STALKER, JELLYFIN, WEBDAV, SMB }
+enum class SourceKind { XTREAM, M3U, STALKER, WEBDAV, SMB }
 
 /**
  * Everything the form holds, so editing an existing playlist can fill it and take it back whole.
@@ -106,7 +106,6 @@ fun AddSourceForm(
     modifier: Modifier = Modifier,
     initial: SourceFormValues? = null,
     onSave: ((SourceFormValues) -> Unit)? = null,
-    onStartJellyfin: ((String, tv.own.owntv.core.jellyfin.JellyfinClient.Connection) -> Unit)? = null,
     // Adding from Settings only: WebDAV and SMB servers are offered beside the playlists; called once one is saved.
     onServerSaved: (() -> Unit)? = null,
 ) {
@@ -114,7 +113,7 @@ fun AddSourceForm(
     var kind by rememberSaveable { mutableStateOf(initial?.kind ?: SourceKind.XTREAM) }
     var name by rememberSaveable { mutableStateOf(initial?.name.orEmpty()) }
     var server by rememberSaveable {
-        mutableStateOf(if (initial?.kind in setOf(SourceKind.XTREAM, SourceKind.JELLYFIN)) initial?.urlOrServer.orEmpty() else "")
+        mutableStateOf(if (initial?.kind == SourceKind.XTREAM) initial.urlOrServer else "")
     }
     var username by rememberSaveable { mutableStateOf(initial?.username.orEmpty()) }
     var password by rememberSaveable { mutableStateOf(initial?.password.orEmpty()) }
@@ -166,13 +165,13 @@ fun AddSourceForm(
             server.isNotBlank() && username.isNotBlank() && (password.isNotBlank() || editing) && hasAnySection
         SourceKind.M3U -> m3uUrl.isNotBlank()
         SourceKind.STALKER -> StalkerClient.isValidPortalUrl(portalUrl) && macValid && hasAnySection
-        SourceKind.JELLYFIN, SourceKind.WEBDAV, SourceKind.SMB -> false
+        SourceKind.WEBDAV, SourceKind.SMB -> false
     }
     fun values() = SourceFormValues(
         kind = kind,
         name = name,
         urlOrServer = when (kind) {
-            SourceKind.XTREAM, SourceKind.JELLYFIN, SourceKind.WEBDAV, SourceKind.SMB -> server
+            SourceKind.XTREAM, SourceKind.WEBDAV, SourceKind.SMB -> server
             SourceKind.M3U -> m3uUrl
             SourceKind.STALKER -> portalUrl
         },
@@ -196,7 +195,7 @@ fun AddSourceForm(
     // The type as a segmented control, the fields as rows (a tap opens the field), OPTIONAL, Start import.
     val palette = LocalStagePalette.current
     val kinds = listOfNotNull(
-        SourceKind.XTREAM, SourceKind.M3U, SourceKind.STALKER, SourceKind.JELLYFIN.takeIf { onStartJellyfin != null },
+        SourceKind.XTREAM, SourceKind.M3U, SourceKind.STALKER,
         SourceKind.WEBDAV.takeIf { onServerSaved != null }, SourceKind.SMB.takeIf { onServerSaved != null },
     )
     // A server sent from another device while servers are not offered here (the first-run wizard).
@@ -214,7 +213,7 @@ fun AddSourceForm(
             item(key = "kind") {
                 // Stalker portals answer one item at a time, so a full film catalogue on the spot is an hour of
                 // requests; the television makes the same choice for the same reason.
-                // Two rows of at most three: six options in one row cut every label short on a phone.
+                // Two rows of at most three: five options in one row cut every label short on a phone.
                 val rows = kinds.partition { it == SourceKind.XTREAM || it == SourceKind.M3U || it == SourceKind.STALKER }
                     .toList().filter { it.isNotEmpty() }
                 Column(Modifier.padding(start = 6.dp, end = 6.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -226,7 +225,6 @@ fun AddSourceForm(
                                         SourceKind.XTREAM -> R.string.setup_xtream
                                         SourceKind.M3U -> R.string.setup_m3u
                                         SourceKind.STALKER -> R.string.setup_stalker_mac
-                                        SourceKind.JELLYFIN -> R.string.setup_jellyfin
                                         SourceKind.WEBDAV -> R.string.setup_webdav
                                         SourceKind.SMB -> R.string.setup_smb
                                     },
@@ -247,13 +245,6 @@ fun AddSourceForm(
                 }
             }
         }
-        if (kind == SourceKind.JELLYFIN && onStartJellyfin != null) {
-            item(key = "jellyfin") {
-                JellyfinSourceFields(name, { name = it }, server, { server = it }, onAdd = onStartJellyfin,
-                    initialUser = initial?.username.orEmpty(), initialPassword = initial?.password.orEmpty())
-            }
-            return@LazyColumn
-        }
         if ((kind == SourceKind.WEBDAV || kind == SourceKind.SMB) && onServerSaved != null) {
             item(key = "server:$kind") {
                 ServerSourceFields(
@@ -269,7 +260,7 @@ fun AddSourceForm(
             StageTextRow(MobileIcons.Edit, stringResource(R.string.setup_source_name_optional), name, { name = it }, placeholder = stringResource(R.string.setup_default_iptv))
         }
         when (kind) {
-            SourceKind.JELLYFIN, SourceKind.WEBDAV, SourceKind.SMB -> Unit
+            SourceKind.WEBDAV, SourceKind.SMB -> Unit
             SourceKind.XTREAM -> {
                 item(key = "server") {
                     StageTextRow(
@@ -396,7 +387,7 @@ fun AddSourceForm(
                 onClick = {
                     onSave?.let { save -> save(values()); return@StageButton }
                     when (kind) {
-                        SourceKind.JELLYFIN, SourceKind.WEBDAV, SourceKind.SMB -> Unit
+                        SourceKind.WEBDAV, SourceKind.SMB -> Unit
                         SourceKind.XTREAM -> onStartXtream(
                             name, server, username, password, userAgent, httpReferer, autoRefresh,
                             syncLive, syncMovies, syncSeries, preferHls, catchupPreferHls,

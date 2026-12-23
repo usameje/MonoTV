@@ -12,7 +12,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.MovieEntity
-import tv.own.owntv.core.jellyfin.isJellyfinCatalogItem
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.settings.TheIntroDbCheckRequests
 import tv.own.owntv.ui.components.InAppToastState
@@ -62,9 +61,7 @@ internal fun MovieOptionsPanel(
             dismiss()
         }
         if (inHistory) Item(R.string.content_remove_history, OwnTVIcon.HISTORY) { vm.removeFromHistory(movie.id); dismiss() }
-        if (!isJellyfinCatalogItem(movie.streamUrl)) {
-            Item(R.string.content_play_external_short, OwnTVIcon.EXTERNAL) { dismiss(); vm.playExternal(movie) }
-        }
+        Item(R.string.content_play_external_short, OwnTVIcon.EXTERNAL) { dismiss(); vm.playExternal(movie) }
         MonoSidePanelDivider()
         MonoSidePanelSection(
             text = stringResource(R.string.browse_more_options),

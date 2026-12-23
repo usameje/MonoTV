@@ -114,45 +114,17 @@ internal fun FilesScreen(
     onEntryHook: ((() -> Boolean)?) -> Unit,
     player: OwnTVPlayer,
     onPlay: (FileListing, List<LocalFile>, LocalFile, Long, Long?) -> Unit,
-    onMusicPlay: suspend (Long, List<tv.own.owntv.core.jellyfin.JellyfinMusicItem>, tv.own.owntv.core.jellyfin.JellyfinMusicItem, Long) -> Unit,
-    onPlayJellyfin: (tv.own.owntv.core.database.entity.SourceEntity, List<LocalFile>, LocalFile, Long) -> Unit,
     onPlayWebdav: (tv.own.owntv.core.download.DownloadServerProfile, FileListing, List<LocalFile>, LocalFile, Long, Long?) -> Unit,
-    onAddPlaylist: () -> Unit,
     settings: SettingsRepository = koinInject(),
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val musicProfile by settings.activeProfileId.collectAsStateWithLifecycle(-1L)
-    val sources = koinInject<tv.own.owntv.core.database.dao.SourceDao>()
-    val musicSources by remember(musicProfile) { sources.observeForProfile(musicProfile) }.collectAsStateWithLifecycle(emptyList())
-    val jellyfinSources = musicSources.filter { it.type == tv.own.owntv.core.model.SourceType.JELLYFIN && !it.password.isNullOrBlank() }
-    var musicOpen by rememberSaveable { mutableStateOf(false) }
-    // Held above the early return, so it survives while the music browser is shown in place of the files.
-    val musicFocus = remember { FocusRequester() }
-    var musicClosed by remember { mutableStateOf(false) }
-    if (musicOpen && jellyfinSources.isNotEmpty()) {
-        JellyfinMusicScreen(
-            jellyfinSources, active, player,
-            onClose = { musicOpen = false; musicClosed = true },
-            onPlay = onMusicPlay,
-            onEntryHook = onEntryHook,
-            modifier = Modifier.padding(start = contentStart).onFocusChanged { if (it.hasFocus) onChildFocused() }.focusGroup(),
-        )
-        return
-    }
-    LaunchedEffect(musicClosed) {
-        if (!musicClosed) return@LaunchedEffect
-        withFrameNanos { }
-        runCatching { musicFocus.requestFocus() }
-        musicClosed = false
-    }
-    // Tabs: This device always; Jellyfin with a signed-in Jellyfin playlist; WebDAV with a saved server.
+    // Tabs: This device always; WebDAV with a saved server.
     val places by settings.activeFilePlaces.collectAsStateWithLifecycle(FilePlaces())
     val webdavServers by koinInject<tv.own.owntv.core.download.DownloadServerProfileStore>().profiles.collectAsStateWithLifecycle()
     val picker = koinInject<FilePlacePicker>()
-    FilePlacesPanel(onAddJellyfin = onAddPlaylist, picker = picker)
-    val tabs = listOfNotNull(FilePlaceKind.DEVICE, FilePlaceKind.JELLYFIN.takeIf { jellyfinSources.isNotEmpty() },
-        FilePlaceKind.WEBDAV.takeIf { webdavServers.isNotEmpty() })
+    FilePlacesPanel(picker)
+    val tabs = listOfNotNull(FilePlaceKind.DEVICE, FilePlaceKind.WEBDAV.takeIf { webdavServers.isNotEmpty() })
     var tabName by filesTab
     val tab = FilePlaceKind.valueOf(tabName).takeIf { it in tabs } ?: FilePlaceKind.DEVICE
     val tabFocus = remember { FilePlaceKind.entries.associateWith { FocusRequester() } }
@@ -169,16 +141,12 @@ internal fun FilesScreen(
     val header: @Composable () -> Unit = { FilesTabs(tabs, tab, { tabName = it.name; tabChosen = true }, picker::open, tabFocus) }
     if (tab != FilePlaceKind.DEVICE) {
         RemoteFilesPane(
-            kind = tab,
-            roots = remoteRoots(tab, places, jellyfinSources, webdavServers),
+            roots = remoteRoots(places, webdavServers),
             header = header,
             active = active,
             restoreFocus = restoreFocus,
             onRestored = onRestored,
             onEntryHook = onEntryHook,
-            onOpenMusic = if (tab == FilePlaceKind.JELLYFIN) { { musicOpen = true } } else null,
-            musicFocus = musicFocus,
-            onPlayJellyfin = onPlayJellyfin,
             onPlayWebdav = onPlayWebdav,
             modifier = Modifier.padding(start = contentStart + 20.mpx, end = 44.mpx, top = belowShellTop(52.mpx, 52.mpx))
                 .onFocusChanged { if (it.hasFocus) onChildFocused() }.focusGroup(),

@@ -688,6 +688,7 @@
     <string name="settings_sources_resync">重新同步</string>
     <string name="settings_sources_delete_title">删除“<xliff:g id="name">%1$s</xliff:g>”？</string>
     <string name="settings_sources_delete_message">这将从所有用户档案中移除此源及其所有频道、电影和剧集。</string>
+    <string name="settings_sources_type_retired">已不再支持，只能将其删除。</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
