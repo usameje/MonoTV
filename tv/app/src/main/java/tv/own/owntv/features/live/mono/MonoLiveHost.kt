@@ -34,9 +34,8 @@ internal class MonoLiveOverlayState {
     var optionsList: LiveKey? = null
         private set
 
-    /** [optionsFor] was held in Home's row of Recently watched. */
-    var optionsInRecent = false
-        private set
+    /** [optionsFor] was held in Recently watched: in Home's row, among the cards or in the guide. */
+    val optionsInRecent: Boolean get() = optionsList == LiveKey.History
 
     /** The move of a channel and into another category. */
     val moves = LiveChannelMoves()
@@ -56,9 +55,8 @@ internal class MonoLiveOverlayState {
     var searchOpen by mutableStateOf(false)
     var pickerOpen by mutableStateOf(false)
 
-    fun openOptions(channel: ChannelEntity, programme: EpgProgrammeEntity?, list: LiveKey?, onHome: Boolean) {
+    fun openOptions(channel: ChannelEntity, programme: EpgProgrammeEntity?, list: LiveKey?) {
         optionsList = list
-        optionsInRecent = onHome && list == LiveKey.History
         optionsFor = channel to programme
     }
 

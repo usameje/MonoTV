@@ -1,6 +1,7 @@
 package tv.own.owntv.features.live.mono
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.categorylock.GUARDED_MENU_ACTIONS
@@ -75,10 +76,36 @@ class LiveMenuPagesTest {
     fun thePanelKnowsTheListItWasHeldIn() {
         val overlay = MonoLiveOverlayState()
         val channel = ChannelEntity(id = 1, sourceId = 1, remoteId = "1", name = "One", streamUrl = "")
-        overlay.openOptions(channel, null, LiveKey.History, onHome = true)
+        overlay.openOptions(channel, null, LiveKey.History)
         assertTrue(overlay.optionsInRecent)
-        overlay.openOptions(channel, null, LiveKey.Favorites, onHome = false)
-        assertEquals("nothing of the row before", false to LiveKey.Favorites, overlay.optionsInRecent to overlay.optionsList)
+        overlay.openOptions(channel, null, LiveKey.Favorites)
+        assertEquals("nothing of the list before", false to LiveKey.Favorites, overlay.optionsInRecent to overlay.optionsList)
+    }
+
+    @Test
+    fun removeFromRecentlyWatched_isOnlyInThatList() {
+        val overlay = MonoLiveOverlayState()
+        val channel = ChannelEntity(id = 1, sourceId = 1, remoteId = "1", name = "One", streamUrl = "")
+        fun removable(place: LivePlace, chosen: LiveKey, homeRow: LiveKey? = null): Boolean {
+            overlay.openOptions(channel, null, heldIn(place, chosen, homeRow))
+            return overlay.optionsInRecent
+        }
+        // The cards and the guide are two views of the same place.
+        assertTrue("in the list", removable(LivePlace.LIST, LiveKey.History))
+        assertTrue("in Home's row", removable(LivePlace.HOME, LiveKey.All, homeRow = LiveKey.History))
+        for (other in listOf(LiveKey.All, LiveKey.Favorites, LiveKey.Catchup, LiveKey.Folder(1), LiveKey.Custom("custom:a"))) {
+            assertFalse("$other", removable(LivePlace.LIST, other))
+            assertFalse("Home's row $other", removable(LivePlace.HOME, LiveKey.History, homeRow = other))
+        }
+        assertFalse("a search started there", removable(LivePlace.SEARCH, LiveKey.History, homeRow = LiveKey.History))
+    }
+
+    @Test
+    fun removeFromRecentlyWatched_isInBothViews() {
+        for (guide in listOf(false, true)) for (time in LiveMenuTime.entries) {
+            val facts = LiveMenuFacts(time, hasProgramme = guide, inGuide = guide, inRecent = true)
+            assertEquals(listOf(REMOVE_RECENT, HIDE), liveMenuPages(facts).more.last())
+        }
     }
 
     @Test

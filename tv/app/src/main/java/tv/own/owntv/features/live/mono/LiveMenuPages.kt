@@ -27,7 +27,7 @@ internal data class LiveMenuFacts(
     /** Held in the timetable: it can go to another day. */
     val inGuide: Boolean = false,
     val severalPlaylists: Boolean = false,
-    /** Held in the row of Recently watched. */
+    /** Held in Recently watched. */
     val inRecent: Boolean = false,
     /** Multiview is on in the settings. */
     val multiviewOn: Boolean = false,

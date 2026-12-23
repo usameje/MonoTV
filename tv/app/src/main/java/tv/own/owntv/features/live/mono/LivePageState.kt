@@ -279,7 +279,8 @@ internal class LivePageState(
 
     /** There is no channel to go to. */
     fun stayOutside() {
-        if (!guide) stayInPills() else if (!pills.hasFocus && !categories.hasFocus) toCategories()
+        if (guide && categories.hasFocus) return
+        if (guide && LivePills.ofEmpty(key, guide = true) == null) { if (!pills.hasFocus) toCategories() } else stayInPills()
     }
 
     /** There is no card to go to: focus stays on its pill, or goes to the one of the list on show. */
@@ -349,7 +350,7 @@ internal class LivePageState(
     fun menu(channel: ChannelEntity) = openOptions(channel, null)
 
     fun openOptions(channel: ChannelEntity, programme: EpgProgrammeEntity?) =
-        overlay.openOptions(channel, programme, if (atHome) page.home.memory.list else key.takeIf { atList }, onHome = atHome)
+        overlay.openOptions(channel, programme, page.places.now?.let { heldIn(it, key, page.home.memory.list) })
 
     /** The held channel stands at [place] of [list] now, which may be far from where the cards are read. */
     fun channelMoved(list: LiveKey, channelId: Long, place: Int) {

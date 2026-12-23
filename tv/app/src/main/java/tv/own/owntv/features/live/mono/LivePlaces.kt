@@ -6,9 +6,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import tv.own.owntv.core.live.LiveKey
 
 /** What the Live page shows under its pills: the chosen list in one of the two views, the rows of Home, or what a search found. */
 internal enum class LivePlace { LIST, HOME, SEARCH }
+
+/** The list a channel is held in at [place]: the [chosen] one, or the one of Home's row; none in a search. */
+internal fun heldIn(place: LivePlace, chosen: LiveKey, homeRow: LiveKey?): LiveKey? = when (place) {
+    LivePlace.LIST -> chosen
+    LivePlace.HOME -> homeRow
+    LivePlace.SEARCH -> null
+}
 
 /** Which [LivePlace] the page is at. It outlives the page, so the player and another tab come back to it. */
 @Stable

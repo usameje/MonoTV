@@ -26,6 +26,12 @@ internal object LivePills {
         else -> LivePill.CATEGORY
     }
 
+    /**
+     * Where focus goes when the list [key] has no channel: its own pill. Beside the timetable ([guide]) that is only
+     * for the lists the category list does not have; null: to that list.
+     */
+    fun ofEmpty(key: LiveKey, guide: Boolean): LivePill? = of(key).takeIf { !guide || it != LivePill.CATEGORY }
+
     /** One step along the row; null at its end. */
     fun beside(pill: LivePill, shown: List<LivePill>, towardsEnd: Boolean): LivePill? =
         shown.getOrNull(shown.indexOf(pill) + if (towardsEnd) 1 else -1)
