@@ -205,13 +205,19 @@ data class EpgRefresh(
 
         val OFF = EpgRefresh(EpgAutoRefresh.OFF)
 
+        /** A source nobody chose anything for: once a day. */
+        val DEFAULT = EpgRefresh(EpgAutoRefresh.HOURS_24)
+
+        /** What counts for source [id] in the [stored] choices: its own, also OFF, else [DEFAULT]. */
+        fun of(stored: Map<Long, EpgRefresh>, id: Long): EpgRefresh = stored[id] ?: DEFAULT
+
         /**
          * Reads a stored value.
          *
          * The old format was a bare enum name and the new one is a superset of it, so every existing
          * selection parses to exactly what it meant before and **nothing is ever rewritten**. An
-         * unrecognised value falls back to OFF, which is also what a source that has never been
-         * configured gets — new sources do not auto-refresh until the user asks them to.
+         * unrecognised value falls back to OFF. A source without a stored value is not read here: it has
+         * [DEFAULT] ([of]).
          */
         fun parse(raw: String?): EpgRefresh {
             val value = raw?.trim().orEmpty()
@@ -2580,7 +2586,7 @@ class SettingsRepository(
             }.toMap()
         }
 
-    /** Per-source EPG auto-refresh selection. Missing ids default to [EpgAutoRefresh.OFF]. */
+    /** Per-source EPG auto-refresh selection, only what was chosen: read it with [EpgRefresh.of]. */
     val epgAutoRefresh: Flow<Map<Long, EpgRefresh>> =
         prefsFlow { prefs ->
             readRefreshMap(prefs[Keys.EPG_AUTO_REFRESH]).entries.mapNotNull { (key, value) ->

@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.first
 import tv.own.owntv.core.database.dao.EpgDao
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.resolveExistingProfileId
+import tv.own.owntv.core.epg.EpgSource
 import tv.own.owntv.core.epg.EpgSourceStore
 import tv.own.owntv.core.repository.SourceRepository
 import tv.own.owntv.core.settings.EpgAutoRefresh
@@ -85,12 +86,7 @@ class AutoRefresh(
         }
         // --- EPG sources ---
         val epgModes = settings.epgAutoRefresh.first()
-        if (epgModes.isNotEmpty()) {
-            epgSourceStore.getAll().forEach { src ->
-                val mode = epgModes[src.id] ?: EpgRefresh.OFF
-                if (shouldRefreshEpg(mode, src.lastSyncAt, nowMs, includeStartup)) enqueueEpg(src.id, mode)
-            }
-        }
+        dueGuides(epgSourceStore.getAll(), epgModes, nowMs, includeStartup).forEach { enqueueEpg(it.id, EpgRefresh.of(epgModes, it.id)) }
         if (includeStartup) {
             refillGuideEmptiedByMigration()
             vodResort.runOnce()
@@ -106,7 +102,7 @@ class AutoRefresh(
         val nowMs = System.currentTimeMillis()
         val modes = settings.epgAutoRefresh.first()
         for (src in epgSourceStore.getAll()) {
-            val mode = modes[src.id] ?: EpgRefresh.OFF
+            val mode = EpgRefresh.of(modes, src.id)
             if (!shouldRefreshForGuide(mode, src.lastSyncAt, nowMs) { epgDao.hasGuideAfter(src.id, nowMs) }) continue
             if (synchronized(this) { refreshedForGuide.add(src.id) }) enqueueEpg(src.id, mode)
         }
@@ -178,6 +174,10 @@ class AutoRefresh(
         private const val RESUME_THROTTLE_MS = 60_000L
     }
 }
+
+/** The guide feeds of [sources] to refresh now, by what was chosen for each ([stored]) or the default. */
+internal fun dueGuides(sources: List<EpgSource>, stored: Map<Long, EpgRefresh>, now: Long, includeStartup: Boolean): List<EpgSource> =
+    sources.filter { shouldRefreshEpg(EpgRefresh.of(stored, it.id), it.lastSyncAt, now, includeStartup) }
 
 /** EPG equivalent of [AutoRefresh.shouldRefresh]. */
 internal fun shouldRefreshEpg(
