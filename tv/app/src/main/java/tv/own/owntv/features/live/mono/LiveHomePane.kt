@@ -79,9 +79,8 @@ private fun rememberHomeMeasures(): HomeMeasures {
 @Composable
 internal fun LiveHomePane(state: LivePageState, modifier: Modifier) {
     val liveVm = state.liveVm
-    val home = state.page.home
-    // Before the first frame shows them.
-    remember(state) { home.close(liveVm.railItems.value, liveVm.sealedCategories.value) }
+    // Closed before the first frame shows them.
+    val home = remember(state) { state.page.home.also { it.close(liveVm.railItems.value, liveVm.sealedCategories.value) } }
     val rows = home.rows
     val noPlaylist by liveVm.noPlaylist.collectAsStateWithLifecycle()
     val content = LiveContent.ofHome(noPlaylist, rows?.size)

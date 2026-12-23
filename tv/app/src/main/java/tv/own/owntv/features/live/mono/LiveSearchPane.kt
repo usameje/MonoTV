@@ -49,9 +49,9 @@ private val CHIP_MAX_WIDTH = 320.dp
 @Composable
 internal fun LiveSearchPane(state: LivePageState, modifier: Modifier) {
     val liveVm = state.liveVm
-    // Before the first frame shows them.
-    remember(state) { state.page.search.check(liveVm.railItems.value) }
-    val results = state.page.search.results ?: return
+    // Checked before the first frame shows them.
+    val search = remember(state) { state.page.search.also { it.check(liveVm.railItems.value) } }
+    val results = search.results ?: return
     LaunchedEffect(results) { results.follow(liveVm.asks, liveVm.railItems) }
     val noPlaylist by liveVm.noPlaylist.collectAsStateWithLifecycle()
     val channels = results.pages.collectAsLazyPagingItems()
