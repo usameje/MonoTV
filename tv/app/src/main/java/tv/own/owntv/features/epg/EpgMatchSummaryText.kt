@@ -5,10 +5,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 
-/** The one line an auto-match outcome reads as — beside the Guide's button, and in the shell's toast off it. */
+/** The one line an auto-match outcome reads as, in the shell's toast. */
 @Composable
 internal fun epgMatchSummaryText(summary: EpgMatchSummary): String = when (summary) {
-    EpgMatchSummary.CatchupUnavailable -> stringResource(R.string.content_epg_catchup_unavailable)
     EpgMatchSummary.MatchedNoProgrammes -> stringResource(R.string.content_epg_matched_no_programmes)
     EpgMatchSummary.AddPlaylist -> stringResource(R.string.content_epg_add_playlist_first)
     EpgMatchSummary.NoData -> stringResource(R.string.content_epg_no_match_data)

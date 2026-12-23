@@ -31,44 +31,29 @@ import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.MovieDao
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.SeriesDao
-import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.dao.TrendingDao
 import tv.own.owntv.core.database.dao.resolveExistingProfileId
 import tv.own.owntv.core.database.entity.ChannelEntity
-import tv.own.owntv.core.database.entity.MovieEntity
-import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.home.GuideSliceState
-import tv.own.owntv.core.home.HeroItem
 import tv.own.owntv.core.home.HomeFeedReader
 import tv.own.owntv.core.home.TrendingHomeItem
-import tv.own.owntv.core.home.homeKey
 import tv.own.owntv.core.launcher.LauncherContinuationItem
+import tv.own.owntv.core.launcher.LauncherContinuationKind
 import tv.own.owntv.core.model.HomeConfig
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.categorylock.sealedCategoryKeys
-import tv.own.owntv.core.sync.LibraryLoading
-import tv.own.owntv.player.HeroPreviewEngine
-
-@Immutable
-data class HomeHeroMetadata(
-    val backdropUrl: String? = null,
-    val logoUrl: String? = null,
-    val plot: String? = null,
-)
 
 /**
  * What the Trending hero's info line and buttons need beyond the snapshot: TMDB genres (empty until the
- * cached details are read, or when TMDB has none) and how many entries of the same title the active
- * playlists hold ("All versions 3").
+ * cached details are read, or when TMDB has none), its title art and its age rating.
  */
 @Immutable
 data class TrendingExtras(
     val genres: List<String> = emptyList(),
-    val versions: Int = 1,
     /** TMDB title art, shown instead of the text title when there is one (as the films/series hero). */
     val logoUrl: String? = null,
     /** The age rating from the cached TMDB details, for the hero's corner box. */
@@ -85,26 +70,17 @@ data class TrendingDetailsMetadata(
 data class HomeUiState(
     val trendingItems: List<TrendingHomeItem> = emptyList(),
     val activeTrendingIndex: Int = 0,
-    val trendingPreferredLanguage: String = "EN",
-    val trendingSeasonCounts: Map<Long, Int> = emptyMap(),
     /** Keyed by [TrendingHomeItem.stableKey]; filled for the title on screen. */
     val trendingExtras: Map<String, TrendingExtras> = emptyMap(),
-    val heroItems: List<HeroItem> = emptyList(),
-    val activeHeroIndex: Int = 0,
     val continueMovies: List<LauncherContinuationItem> = emptyList(),
     val continueSeries: List<LauncherContinuationItem> = emptyList(),
     /** Movies' and Series' own longer Continue watching rows (core's per-type limit). */
     val hubContinueMovies: List<LauncherContinuationItem> = emptyList(),
     val hubContinueSeries: List<LauncherContinuationItem> = emptyList(),
-    val heroMetadata: Map<String, HomeHeroMetadata> = emptyMap(),
     val recentLive: List<ChannelEntity> = emptyList(),
     val favoriteLive: List<ChannelEntity> = emptyList(),
-    val favoriteMovies: List<MovieEntity> = emptyList(),
-    val favoriteSeries: List<SeriesEntity> = emptyList(),
     val config: HomeConfig = HomeConfig(),
-    val recentGuide: GuideSliceState = GuideSliceState(),
     val favoriteGuide: GuideSliceState = GuideSliceState(),
-    val metadataEnabled: Boolean = false,
     /**
      * True until the first [HomeViewModel.loadHomeData] completes. Home's queries are profile-scoped and
      * already indexed, but on a cold boot their first reads come off slow eMMC (pages not yet in the OS
@@ -137,23 +113,21 @@ data class ContinueTarget(
 /** How long after the player closed a saved position may still arrive. */
 private const val LATE_SAVE_MS = 3_000L
 
+/** How many Continue watching titles are looked up ahead of their focus. */
+private const val MAX_WARMED_TITLES = 10
+
 class HomeViewModel(
     private val feed: HomeFeedReader,
     private val movieDao: MovieDao,
     private val seriesDao: SeriesDao,
     private val channelDao: ChannelDao,
-    private val sourceDao: SourceDao,
     private val settings: SettingsRepository,
     private val profileDao: ProfileDao,
-    private val heroPreviewEngine: HeroPreviewEngine,
     private val historyDao: tv.own.owntv.core.database.dao.HistoryDao,
     private val progressDao: tv.own.owntv.core.database.dao.ProgressDao,
     private val metadata: MetadataRepository,
     private val trendingDao: TrendingDao,
-    private val favoriteDao: tv.own.owntv.core.database.dao.FavoriteDao,
-    private val userDataWriter: tv.own.owntv.core.backup.UserDataWriter,
     private val customize: CustomizationStore,
-    private val libraryLoading: LibraryLoading,
     private val gate: PlaybackGate,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -265,32 +239,6 @@ class HomeViewModel(
         else -> null
     }
 
-    private val _heroFocused = MutableStateFlow(false)
-    private val _previewEnabled = MutableStateFlow(true)
-    private val _lastHeroInteractionMs = MutableStateFlow(0L)
-    private val resolvingHeroKeys = mutableSetOf<String>()
-
-    val lastHeroInteractionMs: StateFlow<Long> = _lastHeroInteractionMs.asStateFlow()
-
-    val isPreviewActive: StateFlow<Boolean> =
-        combine(_heroFocused, _previewEnabled, settings.heroPreviewEnabled, _uiState) { focused, enabled, setting, state ->
-            focused && enabled && setting && state.heroItems.isNotEmpty()
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
-
-    fun setPreviewEnabled(enabled: Boolean) {
-        _previewEnabled.value = enabled
-    }
-
-    fun setHeroFocused(focused: Boolean) {
-        _heroFocused.value = focused
-    }
-
-    fun navigateHero(index: Int) {
-        val items = _uiState.value.heroItems
-        if (index !in items.indices) return
-        _uiState.value = _uiState.value.copy(activeHeroIndex = index)
-    }
-
     fun navigateTrending(index: Int) {
         val items = _uiState.value.trendingItems
         if (index !in items.indices) return
@@ -298,73 +246,9 @@ class HomeViewModel(
         resolveTrendingExtras(items[index])
     }
 
-    /** Titles stored so far while one of this profile's playlists still loads after setup; 0 once none does. */
-    val libraryLoadingTitles: StateFlow<Int> = libraryLoading.titles
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
-
-    /** Favourite ids per type, for the hero's ♥ (the same favourites Movies and Series show). */
-    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    private fun favoriteIds(type: MediaType): StateFlow<Set<Long>> = settings.activeProfileId
-        .flatMapLatest { pid -> if (pid < 0) flowOf(emptyList()) else favoriteDao.observeFavoriteIds(pid, type) }
-        .map { it.toSet() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
-
-    val favoriteMovieIds: StateFlow<Set<Long>> = favoriteIds(MediaType.MOVIE)
-    val favoriteSeriesIds: StateFlow<Set<Long>> = favoriteIds(MediaType.SERIES)
-
-    fun toggleTrendingFavorite(item: TrendingHomeItem) {
-        viewModelScope.launch {
-            val pid = currentProfileId() ?: return@launch
-            val (type, id, favs) = when (item) {
-                is TrendingHomeItem.Movie -> Triple(MediaType.MOVIE, item.movie.id, favoriteMovieIds.value)
-                is TrendingHomeItem.Series -> Triple(MediaType.SERIES, item.series.id, favoriteSeriesIds.value)
-            }
-            if (id in favs) {
-                userDataWriter.removeFavorite(pid, type, id)
-            } else {
-                favoriteDao.add(tv.own.owntv.core.database.entity.FavoriteEntity(profileId = pid, mediaType = type, itemId = id))
-            }
-        }
-    }
-
-    fun observeTrendingLocalImdbRatings(items: List<TrendingHomeItem>): kotlinx.coroutines.flow.Flow<Map<String, Double>> {
-        val queries = buildList {
-            items.filterIsInstance<TrendingHomeItem.Movie>().groupBy { it.movie.sourceId }.forEach { (sourceId, grouped) ->
-                val streams = grouped.associate {
-                    (it.movie.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(it.movie)) to it.stableKey
-                }
-                val aliases = grouped.associate {
-                    MetadataRepository.movieLocalKey(it.movie) to
-                        (it.movie.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.movieLocalKey(it.movie))
-                }
-                add(streams to metadata.localImdbRatingsFlow(sourceId, MediaType.MOVIE.name, streams.keys.toList(), aliases))
-            }
-            items.filterIsInstance<TrendingHomeItem.Series>().groupBy { it.series.sourceId }.forEach { (sourceId, grouped) ->
-                val streams = grouped.associate {
-                    (it.series.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(it.series)) to it.stableKey
-                }
-                val aliases = grouped.associate {
-                    MetadataRepository.seriesLocalKey(it.series) to
-                        (it.series.remoteId?.takeIf(String::isNotBlank) ?: MetadataRepository.seriesLocalKey(it.series))
-                }
-                add(streams to metadata.localImdbRatingsFlow(sourceId, MediaType.SERIES.name, streams.keys.toList(), aliases))
-            }
-        }
-        if (queries.isEmpty()) return flowOf(emptyMap())
-        return combine(queries.map { it.second }) { resultBatches ->
-            buildMap {
-                resultBatches.forEachIndexed { index, ratings ->
-                    queries[index].first.forEach { (streamId, stableKey) ->
-                        ratings[streamId]?.let { put(stableKey, it) }
-                    }
-                }
-            }
-        }
-    }
-
     private val resolvingTrendingKeys = mutableSetOf<String>()
 
-    /** Genres and title art from the cached TMDB details, and the count of same-title entries in the active playlists. */
+    /** Genres, title art and age rating from the cached TMDB details. */
     private fun resolveTrendingExtras(item: TrendingHomeItem) {
         val key = item.stableKey
         if (_uiState.value.trendingExtras.containsKey(key) || !resolvingTrendingKeys.add(key)) return
@@ -378,7 +262,6 @@ class HomeViewModel(
                         .orEmpty()
                     TrendingExtras(
                         genres = genres,
-                        versions = runCatching { versionCount(item) }.getOrDefault(1),
                         logoUrl = MetadataImages.logo(cache?.logoPath),
                         certification = cache?.certification?.takeIf { it.isNotBlank() },
                     )
@@ -388,28 +271,6 @@ class HomeViewModel(
                 resolvingTrendingKeys.remove(key)
             }
         }
-    }
-
-    /**
-     * Entries of the same title (same title signature, the year within one where both have one) across
-     * the playlists the section is showing — what "All versions" then lists.
-     */
-    private suspend fun versionCount(item: TrendingHomeItem): Int {
-        val pid = currentProfileId() ?: return 1
-        val (type, signature, year) = when (item) {
-            is TrendingHomeItem.Movie -> Triple(MediaType.MOVIE, item.movie.titleSignature, item.movie.parsedYear)
-            is TrendingHomeItem.Series -> Triple(MediaType.SERIES, item.series.titleSignature, item.series.parsedYear)
-        }
-        if (signature.isBlank()) return 1
-        val sources = tv.own.owntv.core.repository.activeSourceIds(settings, sourceDao, pid, type)
-        val rows = sources.flatMap { sid ->
-            when (type) {
-                MediaType.MOVIE -> movieDao.trendingExact(sid, listOf(signature))
-                else -> seriesDao.trendingExact(sid, listOf(signature))
-            }
-        }
-        return rows.count { row -> year == null || row.parsedYear == null || kotlin.math.abs(row.parsedYear!! - year) <= 1 }
-            .coerceAtLeast(1)
     }
 
     /** Re-resolve the exact saved provider row immediately before an action in case a sync replaced it. */
@@ -432,37 +293,6 @@ class HomeViewModel(
             is TrendingHomeItem.Series -> metadata.resolveKnownSeries(item.series, item.snapshot.tmdbId)
         }
         TrendingDetailsMetadata(cache = cache, tmdbWins = config.mode.tmdbWins)
-    }
-
-    fun onHeroUserNavigate(index: Int) {
-        _lastHeroInteractionMs.value = System.currentTimeMillis()
-        navigateHero(index)
-        resolveHeroMetadata(index)
-    }
-
-    fun stopPreview() {
-        heroPreviewEngine.stop()
-    }
-
-    /**
-     * Start the hero preview for [hero] with the SAME request identity the player would use: the
-     * playlist's User-Agent plus the item's own headers. Without them a source that needs a custom UA or
-     * a Referer had a home screen that 403'd on every preview while the item itself played fine.
-     */
-    suspend fun startPreview(hero: HeroItem) {
-        val categoryId = when (hero) {
-            is HeroItem.MovieHero -> hero.movie.categoryId
-            is HeroItem.SeriesHero -> hero.series.categoryId
-            is HeroItem.LiveHero -> hero.channel.categoryId
-        }
-        if (!gate.allows(categoryId)) return
-        val source = withContext(Dispatchers.IO) {
-            runCatching { sourceDao.getById(hero.sourceId) }.getOrNull()
-        }
-        heroPreviewEngine.play(
-            hero.streamUrl, hero.seekToMs, source?.userAgent,
-            tv.own.owntv.core.settings.SourceOverrides.headersWithReferer(hero.httpHeaders, source),
-        )
     }
 
     /**
@@ -496,8 +326,7 @@ class HomeViewModel(
 
     /**
      * The rails themselves are core's — the phone app builds the same feed from the same reader. What
-     * stays here is what only a television does with it: the caches keyed to the previous pass, and the
-     * hero carousel's position.
+     * stays here is what only a television does with it: the caches keyed to the previous pass.
      */
     private suspend fun loadHomeData(profileId: Long) {
         val previous = _uiState.value
@@ -506,78 +335,61 @@ class HomeViewModel(
             trendingItems = data.trendingItems,
             activeTrendingIndex = previous.activeTrendingIndex
                 .coerceIn(0, (data.trendingItems.size - 1).coerceAtLeast(0)),
-            trendingPreferredLanguage = data.trendingPreferredLanguage,
-            trendingSeasonCounts = data.trendingSeasonCounts,
             trendingExtras = previous.trendingExtras.filterKeys { key -> data.trendingItems.any { it.stableKey == key } },
-            heroItems = data.heroItems,
-            activeHeroIndex = 0,
             continueMovies = data.continueMovies,
             continueSeries = data.continueSeries,
             hubContinueMovies = data.hubContinueMovies,
             hubContinueSeries = data.hubContinueSeries,
-            heroMetadata = previous.heroMetadata.filterKeys { key -> data.heroItems.any { it.homeKey == key } },
             recentLive = data.recentLive,
             favoriteLive = data.favoriteLive,
-            favoriteMovies = data.favoriteMovies,
-            favoriteSeries = data.favoriteSeries,
             config = data.config,
-            recentGuide = data.recentGuide,
             favoriteGuide = data.favoriteGuide,
-            metadataEnabled = data.metadataEnabled,
             isLoading = false,
         )
         tv.own.owntv.core.util.Perf.stamp("home-data")
         _uiState.value.trendingItems.getOrNull(_uiState.value.activeTrendingIndex)?.let(::resolveTrendingExtras)
-        // Keep watching shows every card as a still, so each needs its artwork up front, not on focus.
-        _uiState.value.heroItems.indices.forEach { resolveHeroMetadata(it) }
+        warmContinueArtwork(data.continueMovies + data.continueSeries)
     }
 
-    private fun resolveHeroMetadata(index: Int) {
-        val item = _uiState.value.heroItems.getOrNull(index) ?: return
-        if (item is HeroItem.LiveHero) return
+    private val warmedTitles = mutableSetOf<String>()
 
-        val key = item.homeKey
-        if (_uiState.value.heroMetadata.containsKey(key)) return
-        if (!resolvingHeroKeys.add(key)) return
-
-        viewModelScope.launch {
-            try {
-                // Off the cold-start path: the rails paint first, the stills fill in after.
-                delay(250)
-                if (_uiState.value.heroItems.none { it.homeKey == key }) return@launch
-
-                val resolved = withContext(Dispatchers.IO) { heroMetadata(item) } ?: return@launch
-                _uiState.value = _uiState.value.copy(
-                    heroMetadata = _uiState.value.heroMetadata + (key to resolved),
-                )
-            } finally {
-                resolvingHeroKeys.remove(key)
+    /**
+     * Looks up the newest Continue watching titles, so their stills are in the metadata cache: the row's
+     * cards only read that cache.
+     */
+    private fun warmContinueArtwork(items: List<LauncherContinuationItem>) {
+        val newest = items.sortedByDescending { it.lastEngagementAt }.take(MAX_WARMED_TITLES)
+        newest.forEach { item ->
+            val key = "${item.kind}:${item.targetItemId}"
+            if (!warmedTitles.add(key)) return@forEach
+            viewModelScope.launch {
+                var found = false
+                try {
+                    // Off the cold-start path: the rails paint first, the stills fill in after.
+                    delay(250)
+                    found = withContext(Dispatchers.IO) { lookUpMetadata(item) }
+                } finally {
+                    // Nothing found: the next load asks again.
+                    if (!found) warmedTitles.remove(key)
+                }
             }
         }
     }
 
-    private suspend fun heroMetadata(item: HeroItem): HomeHeroMetadata? = when (item) {
-        is HeroItem.MovieHero -> metadata.resolveMovie(item.movie)?.let { cache ->
-            HomeHeroMetadata(
-                backdropUrl = MetadataImages.backdrop(cache.backdropPath, size = "w1280"),
-                logoUrl = MetadataImages.logo(cache.logoPath),
-                plot = cache.overview?.takeIf { it.isNotBlank() },
-            )
-        }
-        is HeroItem.SeriesHero -> {
-            val show = metadata.resolveSeries(item.series)
-            val episode = if (show?.overview.isNullOrBlank()) metadata.resolveEpisode(item.series, item.episode) else null
-            when {
-                show != null || episode != null -> HomeHeroMetadata(
-                    backdropUrl = MetadataImages.backdrop(show?.backdropPath, size = "w1280")
-                        ?: MetadataImages.backdrop(episode?.backdropPath ?: episode?.posterPath, size = "w1280"),
-                    logoUrl = MetadataImages.logo(show?.logoPath),
-                    plot = show?.overview?.takeIf { it.isNotBlank() } ?: episode?.overview?.takeIf { it.isNotBlank() },
-                )
-                else -> null
+    private suspend fun lookUpMetadata(item: LauncherContinuationItem): Boolean = when (item.kind) {
+        LauncherContinuationKind.MOVIE -> movieDao.getById(item.sourceItemId)?.let { metadata.resolveMovie(it) } != null
+        LauncherContinuationKind.EPISODE -> {
+            val episode = seriesDao.getEpisodeById(item.targetItemId)
+            val series = episode?.let { seriesDao.getSeriesById(it.seriesId) }
+            if (episode == null || series == null) {
+                false
+            } else {
+                val show = metadata.resolveSeries(series)
+                val still = if (show?.overview.isNullOrBlank()) metadata.resolveEpisode(series, episode) else null
+                show != null || still != null
             }
         }
-        is HeroItem.LiveHero -> null
+        LauncherContinuationKind.LIVE -> true
     }
 
     private suspend fun currentProfileId(): Long? {

@@ -343,10 +343,7 @@ class LiveViewModel(
     private val livePreviewAudio: StateFlow<Boolean> = settings.livePreviewAudio
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    /** Settings → "Channel numbers": shows the provider number in the lists and the player, and enables
-     *  typing one to tune. Off hides every number without touching the stored data. Eager so a playback
-     *  path can read [StateFlow.value] synchronously when building its [tv.own.owntv.player.MediaMeta]. */
-    val showChannelNumbers: StateFlow<Boolean> = settings.directTune
+    private val showChannelNumbers: StateFlow<Boolean> = settings.directTune
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     /** The "#123" the player shows under the channel name, in the top bar and on the channel card.
@@ -384,14 +381,9 @@ class LiveViewModel(
     val noPlaylist: StateFlow<Boolean> = ctx.map { it.profileId >= 0 && it.sourceIds.isEmpty() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    /** Empty for zero/one active Live source so single-playlist layouts stay unchanged. */
-    val providerNames: StateFlow<Map<Long, String>> = ctx
-        .map { c -> c.sourceNames.takeIf { it.size > 1 } ?: emptyMap() }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
-
     /**
      * The Stage playlist mark per source, coloured by the playlist's position in the
-     * profile's list — the order the playlist switcher uses. Empty with one playlist, like [providerNames].
+     * profile's list — the order the playlist switcher uses. Empty with one playlist.
      */
     val playlistMarks: StateFlow<Map<Long, tv.own.owntv.ui.stage.PlaylistMark>> = activeProfileSources(settings, sourceDao)
         .map { aps ->
@@ -600,19 +592,6 @@ class LiveViewModel(
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /**
-     * The focused channel's REAL category name — resolved from its `categoryId`, NOT from whatever rail
-     * item the user is currently browsing (Favorites / History / All are browse contexts, not the
-     * channel's actual category). Null when the channel has no category or it can't be resolved.
-     * Drives the category chip + genre-dot in the preview pane's metadata row.
-     */
-    val previewCategoryName: StateFlow<String?> = _previewChannel
-        .mapLatest { ch ->
-            val id = ch?.categoryId ?: return@mapLatest null
-            delay(150) // a quick scroll cancels this before the lookup runs
-            categoryDao.getById(id)?.name
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     /** This profile's customizations for Live TV, null until read: the item lists wait for them. */
     private val customOnceRead: StateFlow<SectionCustomizations?> = ctx
         .flatMapLatest { c -> customize.visibleOnceRead(c.profileId, MediaType.LIVE) }
@@ -992,27 +971,12 @@ class LiveViewModel(
     /** The global guide shift, shown as the per-channel dialog's "follow global" default. */
     fun globalEpgShift(): Int = epgOffset.value
 
-    /** The playlist's name, for the channel menu's "category · playlist" line. */
-    fun sourceNameOf(sourceId: Long): String? = sourceById[sourceId]?.name
-
     /** Distinct EPG channels for the "Match EPG" picker (across the profile's playlists + EPG feeds),
      *  ranked so guide channels resembling [channelName] come first instead of a plain A-Z list. */
     suspend fun availableEpgChannels(channelName: String, query: String): List<tv.own.owntv.core.epg.GuideCandidate> {
         if (currentProfileId() == null) return emptyList()
         return guideCandidates.forPicker(channelName, query)
     }
-
-    /** List view or Guide view: what Live TV shows, and so what it opens in next time. */
-    val liveView: StateFlow<SettingsRepository.LiveView> = settings.liveView
-        .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsRepository.LiveView.LIST)
-
-    fun setLiveView(view: SettingsRepository.LiveView) {
-        viewModelScope.launch { settings.setLiveView(view) }
-    }
-
-    /** Live TV layout: the categories as a sheet on Left (Stage), or a column always on screen. */
-    val liveLayout: StateFlow<SettingsRepository.LiveLayout> = settings.liveLayout
-        .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsRepository.LiveLayout.STAGE)
 
     /**
      * The channel count beside every category in the sheet or column: each fixed entry and custom
@@ -1054,40 +1018,8 @@ class LiveViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /**
-     * Set while this view model is serving More -> Favourites or More -> History rather than the
-     * browse section. Those screens are one folder each: the selection is theirs to fix, and it must
-     * not be persisted as the remembered category.
-     */
-    private var lockedKey: LiveKey? = null
-
-    /** What the browse section was showing before the pin, so [unlock] can put it back. */
-    private var previousKey: LiveKey? = null
-
-    fun lock(key: LiveKey) {
-        if (lockedKey == null) previousKey = _selected.value
-        lockedKey = key
-        _selected.value = key
-    }
-
-    /**
-     * Release the pin and put the browse section back where it was.
-     *
-     * **This is not optional bookkeeping.** On the television this view model is a single instance
-     * shared between the browse section and the More screens, so a pin that outlived the screen that
-     * took it froze the section's category rail — focusable, but every click a no-op. The screen that
-     * locks therefore unlocks on dispose.
-     */
-    fun unlock() {
-        val previous = previousKey ?: return
-        lockedKey = null
-        previousKey = null
-        _selected.value = previous
-    }
-
-    /** The user picks [key]: it is shown from its first row and remembered (see [LiveCategoryMemory]). Ignored under a pin. */
+    /** The user picks [key]: it is shown from its first row and remembered (see [LiveCategoryMemory]). */
     fun select(key: LiveKey) {
-        if (lockedKey != null) return
         if (key != _selected.value) listFrom = null
         categoryMemory.picked(key)
         // Nothing of a locked category stays behind, and nothing plays behind its PIN.
@@ -1097,8 +1029,7 @@ class LiveViewModel(
 
     /**
      * Shows [key] for the app rather than the user — a startup choice, the playing channel's category:
-     * not remembered, and it wins over a restore still waiting. Under a More-screen pin it becomes what
-     * [unlock] goes back to.
+     * not remembered, and it wins over a restore still waiting.
      */
     fun show(key: LiveKey) {
         categoryMemory.placed()
@@ -1106,7 +1037,7 @@ class LiveViewModel(
     }
 
     private fun place(key: LiveKey) {
-        if (lockedKey != null) previousKey = key else _selected.value = key
+        _selected.value = key
     }
 
     private val categoryMemory = LiveCategoryMemory(viewModelScope) { settings.setLastLiveCategory(it.serialize()) }
@@ -1138,18 +1069,6 @@ class LiveViewModel(
      */
     suspend fun completeRail(): List<LiveRailItem> = completeRail(ctx.first { it.profileId >= 0 })
 
-    /** "TV Guide follows Live TV" on: whether the TV Guide shares this screen's remembered category. */
-    val guideFollowsLive: StateFlow<Boolean> = settings.guideFollowsLiveCategory
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
-
-    /** The category the TV Guide opens on, or null to keep its own (see [LiveCategoryMemory.guideOpening]). */
-    suspend fun guideOpeningKey(): LiveKey? {
-        if (!settings.guideFollowsLiveCategory.first()) return null
-        // No profile yet: the guide shows its own message, and must not wait here for one.
-        val c = ctx.value.takeIf { it.profileId >= 0 } ?: return null
-        return LiveCategoryMemory.guideOpening(true, rememberedCategory(), completeRail(c))
-    }
-
     init {
         // Bring the remembered category back at startup and after each profile or playlist switch, as this
         // view model outlives them: each profile has its own. Gated by "Remember last category — Live TV"
@@ -1162,19 +1081,18 @@ class LiveViewModel(
         // A hidden All / Catch-up — at a cold start, from a remembered key, after a playlist switch or
         // when switched off in Settings — is never left selected: it moves to fallbackKey.
         viewModelScope.launch {
-            reconcileHiddenSelection(currentRail, _selected) { lockedKey != null }
+            reconcileHiddenSelection(currentRail, _selected)
         }
         // Another playlist or profile can leave the selection on a folder the new playlists do not have:
         // its channels stayed listed under a wrong name. Such a folder falls back to All channels, or with All hidden to the new list's first category.
         viewModelScope.launch {
             ctx.filter { it.profileId >= 0 }.map { it.sourceIds }.distinctUntilChanged().drop(1).collect { ids ->
                 suspend fun gone(key: LiveKey?) = key is LiveKey.Folder && categoryDao.getById(key.id)?.sourceId !in ids
-                if (gone(previousKey)) previousKey = LiveKey.All
                 val stale = _selected.value
-                if (lockedKey == null && gone(stale)) {
+                if (gone(stale)) {
                     val next = fallbackAfterSwitch(railItems, defaultRail, stale)
                     // Don't overwrite a pick the user made while the new rail was loading.
-                    if (lockedKey == null && _selected.value == stale) _selected.value = next
+                    if (_selected.value == stale) _selected.value = next
                 }
             }
         }
@@ -1204,7 +1122,6 @@ class LiveViewModel(
                 if (first) {
                     if (saved != null && _previewChannel.value == null) _previewChannel.value = saved
                 } else {
-                    _previewArmed.value = false
                     _previewChannel.value = saved
                     _paneChannel.value = null // the previous profile's pick; its folder may be locked here
                 }
@@ -1229,9 +1146,8 @@ class LiveViewModel(
         _moveState.value = null
         _categoryMoveState.value = null
         _search.value = ""
-        _categoryQuery.value = ""
         _reveal.value = null
-        if (lockedKey == null) _selected.value = LiveKey.All else previousKey = LiveKey.All
+        _selected.value = LiveKey.All
     }
 
     fun setSearchQuery(query: String) {
@@ -1239,7 +1155,6 @@ class LiveViewModel(
     }
 
     fun onChannelFocused(channel: ChannelEntity) {
-        _previewArmed.value = true // a real user focus — the in-pane preview may now play
         browseTo(channel)
     }
 
@@ -1260,7 +1175,6 @@ class LiveViewModel(
      */
     fun revealChannel(channel: ChannelEntity, preferRemembered: Boolean = false) {
         _search.value = ""
-        _previewArmed.value = true
         browseTo(channel)
         viewModelScope.launch {
             val c = ctx.first { it.profileId >= 0 }
@@ -1283,36 +1197,6 @@ class LiveViewModel(
     }
 
     fun revealDone() { _reveal.value = null }
-
-    /** The rail entry [channel] lives in: its own category, or the landing list when that category is
-     *  not in the rail — never a hidden All, which would only be moved off again a moment later. */
-    suspend fun railKeyOf(channel: ChannelEntity): LiveKey {
-        val folder = channel.categoryId?.let { LiveKey.Folder(it) } ?: return fallbackKey(railItems.value)
-        val inRail = kotlinx.coroutines.withTimeoutOrNull(2_000) { railItems.first { list -> list.any { it.key == folder } } } != null
-        return if (inRail) folder else fallbackKey(railItems.value)
-    }
-
-    /**
-     * The list a channel the app opened by itself belongs in: the category the user last chose when it
-     * still holds the channel, otherwise the channel's own provider folder. Startup modes used this
-     * path's absence to replace Favorites with the channel's folder on every launch, which looked like
-     * the remembered category had been forgotten after a restart.
-     *
-     * All channels needs no check — every channel is in it — so a huge playlist is not scanned at boot.
-     */
-    suspend fun startupKeyOf(channel: ChannelEntity): LiveKey {
-        val c = ctx.first { it.profileId >= 0 }
-        val remembered = rememberedKey(c) ?: return railKeyOf(channel)
-        if (remembered == LiveKey.All) return remembered
-        val sort = settings.sortLive.first()
-        return if (pagingSource(remembered, c, "", sort).positionOf(channel.id, { it.id }) != null) remembered
-        else railKeyOf(channel)
-    }
-
-    // The in-pane preview only plays once the user has actually focused a channel — so restoring the last
-    // focused channel on startup positions focus & the details pane WITHOUT auto-previewing on launch (#6).
-    private val _previewArmed = MutableStateFlow(false)
-    val previewArmed: StateFlow<Boolean> = _previewArmed.asStateFlow()
 
 
     /**
@@ -1440,14 +1324,6 @@ class LiveViewModel(
     val zapChannels: StateFlow<List<ChannelEntity>> = zapList.channels
     val zapListTitle: StateFlow<String?> = zapList.title
     val zapListKey: StateFlow<LiveKey?> = zapList.key
-
-    // --- Category browser (second Left press shows all categories) ---
-    /** The categories' search text. Here, not in the list, so it survives the player: the browse UI
-     *  is removed while a channel plays full screen, and a search lost on return meant pressing Up
-     *  through dozens of categories to reach the field again. */
-    private val _categoryQuery = MutableStateFlow("")
-    val categoryQuery: StateFlow<String> = _categoryQuery.asStateFlow()
-    fun setCategoryQuery(query: String) { _categoryQuery.value = query }
 
     private val _showCategoryBrowser = MutableStateFlow(false)
     val showCategoryBrowser: StateFlow<Boolean> = _showCategoryBrowser.asStateFlow()
@@ -1675,7 +1551,7 @@ class LiveViewModel(
     }
 
     /** Open a channel fullscreen, preserving the browse context it was launched from. The channel's
-     *  provider category is metadata (used by [previewCategoryName]); it must not replace Favorites,
+     *  provider category is metadata; it must not replace Favorites,
      *  History, All, a custom category, or the provider folder the user is actually browsing. [onOpen]
      *  opens the player; like everything here it runs only when the gate allows the channel. */
     fun watchFullscreen(channel: ChannelEntity, list: List<ChannelEntity>, onOpen: () -> Unit) = picks.pick(channel.categoryId) {
@@ -2056,10 +1932,6 @@ class LiveViewModel(
     suspend fun catchupProgrammes(ch: ChannelEntity): List<tv.own.owntv.core.database.entity.EpgProgrammeEntity> =
         epgReader.catchupProgrammes(ch, custom.value, epgOffset.value, ctx.value.sourceIds)
 
-    /** Full description for a programme picked in the catch-up dialog. The list query drops it to stay
-     *  under the CursorWindow limit, so the detail popup fetches it on demand (same as the Guide). */
-    suspend fun programmeDescription(programmeId: Long): String? = epgReader.programmeDescription(programmeId)
-
     /** True while a catch-up **archive programme** is what's on screen, rather than the live stream.
      *  The HUD keys off this: an archive is VOD-style playback, so it must offer the mpv/ExoPlayer VOD
      *  engine toggle (which reloads the SAME archive URL at the same position) instead of Live TV's
@@ -2068,10 +1940,6 @@ class LiveViewModel(
      *  catch-up: that one is still the live channel and keeps the live controls. */
     private val _catchupActive = MutableStateFlow(false)
     val catchupActive: StateFlow<Boolean> = _catchupActive.asStateFlow()
-
-    /** Which player takes a catch-up archive — read by the UI so "Watch from start" can route itself. */
-    val catchupPlayer: StateFlow<SettingsRepository.CatchupPlayer> = settings.catchupPlayer
-        .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsRepository.CatchupPlayer.INTERNAL)
 
     /**
      * No archive URL could be built for what the user just picked.
@@ -2083,27 +1951,6 @@ class LiveViewModel(
      */
     private val _catchupUnavailable = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val catchupUnavailable: SharedFlow<Unit> = _catchupUnavailable.asSharedFlow()
-
-    /** Hand an archive programme to an external app (VLC, MX Player). No HUD, resume or engine toggle
-     *  once it leaves, but external players cope with mid-GOP archive segments some providers serve. */
-    fun playCatchupExternal(ch: ChannelEntity, programme: tv.own.owntv.core.database.entity.EpgProgrammeEntity) {
-        viewModelScope.launch {
-            if (!gate.run(ch.categoryId) {}) return@launch
-            val url = archiveUrls.forProgramme(ch, programme) ?: run {
-                _catchupUnavailable.tryEmit(Unit)
-                return@launch
-            }
-            Log.i(ENGINE_TAG, "catch-up external '${ch.name}' prog='${programme.title}'")
-            // The same identity the in-app catch-up opens with: playlist User-Agent, the channel's own
-            // headers and the playlist's Referer — a provider that checks them checks the archive too.
-            externalPlayerLauncher.launch(
-                url, ch.name, programme.title,
-                userAgent = sourceById[ch.sourceId]?.userAgent,
-                httpHeaders = headersFor(ch),
-            )
-            recordLiveHistory(ch, immediate = true)
-        }
-    }
 
     /** The archive programme on screen, for [continueAfterCatchup] to find the one after it. Null
      *  whenever the picture is not a fixed catch-up programme. */

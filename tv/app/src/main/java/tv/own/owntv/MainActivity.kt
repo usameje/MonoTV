@@ -491,8 +491,6 @@ open class MainActivity : ComponentActivity() {
                                 onDeepLinkConsumed = { pendingDeepLink = null },
                                 onStartupSettled = { startupSettled = true },
                                 onSwitchProfile = switchProfile,
-                                weatherInfo = weather,
-                                weatherFahrenheit = weatherFahrenheit,
                                 onExitApp = { finish() },
                                 avatarId = avatarId,
                                 avatarPath = avatarPath,

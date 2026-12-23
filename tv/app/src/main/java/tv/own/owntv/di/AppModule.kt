@@ -120,18 +120,13 @@ val appModule = module {
             movieDao = get(),
             seriesDao = get(),
             channelDao = get(),
-            sourceDao = get(),
             settings = get(),
             profileDao = get(),
-            heroPreviewEngine = get(),
             historyDao = get(),
             progressDao = get(),
             metadata = get(),
             trendingDao = get(),
-            favoriteDao = get(),
-            userDataWriter = get(),
             customize = get(CLOSED_LOCKS),
-            libraryLoading = get(),
             gate = get(),
         )
     }
@@ -332,14 +327,6 @@ val appModule = module {
     // 24 constructor parameters — spelled out like LiveViewModel, past what viewModelOf generates.
     viewModel {
         EpgViewModel(
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
             get(),
             get(),
             get(),

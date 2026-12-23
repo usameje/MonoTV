@@ -53,7 +53,7 @@ class MonoSettingsUiTest {
             .groupingBy { it.groupValues[1] }
             .eachCount()
         val expectedAllOn = sectionOrder.map { countsFromCatalogue[it] ?: 0 }
-        assertEquals(58, expectedAllOn.sum())
+        assertEquals(57, expectedAllOn.sum())
 
         val allOn = computeVideoSectionCounts(
             hasPlaylists = true, tunnelingSupported = true, livePreview = true,
@@ -108,8 +108,6 @@ class MonoSettingsUiTest {
             var helpers = 0
             if ("stageGuideRows(" in body) helpers += 2
             if ("navigationRootRow(" in body) helpers += 1
-            if ("liveLayoutRootRow(" in body) helpers += 1
-            if ("stageLayoutRows(" in body) helpers += 1
             if ("autoStartRootRows(" in body) helpers += if (includeConditional) 2 else 1
             if ("settingsLockRootRows(" in body) helpers += if (includeConditional) 2 else 1
             return unconditional + helpers + if (includeConditional) conditional else 0
@@ -141,9 +139,9 @@ class MonoSettingsUiTest {
         assertEquals(countRows("group_app", false) + 2, allOff[SettingsGroup.APP])
         assertEquals(countRows("group_app", true) + 2, allOn[SettingsGroup.APP])
         assertEquals(8, allOn[SettingsGroup.SOURCES])
-        assertEquals(10, allOff[SettingsGroup.APPEARANCE])
-        assertEquals(11, allOn[SettingsGroup.APPEARANCE])
-        assertEquals(10, allOff[SettingsGroup.LAYOUT])
+        assertEquals(9, allOff[SettingsGroup.APPEARANCE])
+        assertEquals(10, allOn[SettingsGroup.APPEARANCE])
+        assertEquals(5, allOff[SettingsGroup.LAYOUT])
         assertEquals(8, allOff[SettingsGroup.CONTENT])
         assertEquals(13, allOff[SettingsGroup.APP])
         assertEquals(15, allOn[SettingsGroup.APP])

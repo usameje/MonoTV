@@ -19,14 +19,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -203,20 +201,6 @@ private fun Modifier.stageClickable(
     combinedClickable(interaction, null, enabled, onLongClick = onLongClick, onClick = onClick)
 } else {
     clickable(interaction, null, enabled, onClick = onClick)
-}
-
-/** The glowing 7 px dot that marks the selected item in a sheet (`.ci.sel::before`). */
-@Composable
-fun StageSelectedDot() {
-    val accent = stageAccent.accent
-    Box(
-        Modifier
-            .size(7.mpx)
-            .drawBehind {
-                drawBoxShadow(accent, 8.mpx.toPx(), size.minDimension / 2f)
-                drawCircle(accent)
-            },
-    )
 }
 
 /**
@@ -638,73 +622,6 @@ fun StageMenuItem(
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             if (value != null) Text(value, style = stageText(15, 700), color = on ?: StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (checked) StageIcon(OwnTVIcon.CHECK, on ?: a.accent, 22.mpx)
-        }
-    }
-}
-
-/**
- * `.sheet .ci`: 56 high, 20/600. Selected = accent text with the glowing dot before it; focused =
- * FILLED. [tags] follow the name; [count] and then [trailing] (the playlist mark) sit on the right.
- */
-@Composable
-fun StageSheetItem(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    icon: OwnTVIcon? = null,
-    count: String? = null,
-    selected: Boolean = false,
-    onLongClick: (() -> Unit)? = null,
-    /** 2 lets a long name wrap instead of being cut; the row then grows past 56. */
-    maxLines: Int = 1,
-    tags: (@Composable RowScope.(focused: Boolean) -> Unit)? = null,
-    trailing: (@Composable RowScope.(focused: Boolean) -> Unit)? = null,
-) {
-    val a = stageAccent
-    StageSurface(
-        onClick = onClick,
-        onLongClick = onLongClick,
-        radius = StageRadii.SheetItem,
-        modifier = modifier.fillMaxWidth().then(if (maxLines > 1) Modifier.heightIn(min = 56.mpx) else Modifier.height(56.mpx)),
-    ) { focused ->
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.mpx, vertical = if (maxLines > 1) 8.mpx else 0.mpx),
-            horizontalArrangement = Arrangement.spacedBy(14.mpx),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val on = if (focused) a.onAccent else null
-            // The dot has `margin-right: -4px`: a 3 px slot it overflows, so it sits 10 px from the text.
-            if (selected && !focused) {
-                Box(Modifier.width(3.mpx).wrapContentWidth(Alignment.Start, unbounded = true)) { StageSelectedDot() }
-            }
-            if (icon != null) StageIcon(icon, on ?: if (selected) a.accent else StageColors.Muted, 22.mpx)
-            val label = @Composable { m: Modifier ->
-                Text(
-                    text,
-                    style = stageText(20, 600),
-                    color = on ?: if (selected) a.accent else StageColors.ItemText,
-                    maxLines = maxLines, overflow = TextOverflow.Ellipsis,
-                    modifier = m,
-                )
-            }
-            if (maxLines > 1) {
-                // Wrapping names get the full width: the tags move to their own line underneath.
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.mpx)) {
-                    label(Modifier)
-                    if (tags != null) Row(horizontalArrangement = Arrangement.spacedBy(8.mpx)) { tags(this, focused) }
-                }
-            } else {
-                Row(
-                    Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(14.mpx),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    label(Modifier.weight(1f, fill = false))
-                    tags?.invoke(this, focused)
-                }
-            }
-            if (count != null) Text(count, style = stageText(16, 600), color = on ?: StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            trailing?.invoke(this, focused)
         }
     }
 }

@@ -196,7 +196,6 @@ internal fun LivePageOverlays(state: LivePageState, host: MonoLiveHost, calls: L
         host.hasMultiplePlaylists, host.onOpenPlaylistPicker,
         onWatchChannel = state::watch,
         onWatchCatchup = { channel, programme ->
-            state.epgVm.noteChannelTuned(channel)
             calls.onPlayCatchup(channel, programme)
         },
         onOpenFullscreen = calls.onOpenFullscreen,

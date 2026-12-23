@@ -40,10 +40,6 @@ enum class HomeTrendingStyle {
     POSTERS,
 }
 
-enum class HeroKind {
-    LIVE, MOVIES, SERIES,
-}
-
 @Immutable
 data class HomeConfig(
     val order: List<HomeRow> = HomeRow.entries.toList(),

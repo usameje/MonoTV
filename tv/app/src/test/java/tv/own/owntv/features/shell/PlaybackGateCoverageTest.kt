@@ -14,13 +14,11 @@ class PlaybackGateCoverageTest {
     private val main = File("src/main/java/tv/own/owntv")
 
     private val start = Regex(
-        """\bplayer\.(play|playEpisodes|playLocalFiles)\((?!\))|\blive\.(start|preview|playTile)\(|[eE]xternalPlayerLauncher\.launch\(|heroPreviewEngine\.play\(""",
+        """\bplayer\.(play|playEpisodes|playLocalFiles)\((?!\))|\blive\.(start|preview|playTile)\(|[eE]xternalPlayerLauncher\.launch\(""",
     )
 
     private val starters = setOf(
         "features/downloads/DownloadsViewModel.kt",
-        "features/epg/EpgViewModel.kt",
-        "features/home/HomeViewModel.kt",
         "features/live/LiveViewModel.kt",
         "features/movies/MovieViewModel.kt",
         "features/recordings/RecordingsViewModel.kt",

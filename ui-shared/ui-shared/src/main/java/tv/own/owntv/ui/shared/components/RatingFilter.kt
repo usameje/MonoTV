@@ -7,7 +7,6 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,43 +31,6 @@ enum class RatingFilterOption(val minimumRatingX10: Int?) {
     SEVEN(70),
     SEVEN_AND_HALF(75),
     EIGHT(80),
-    ;
-
-    companion object {
-        /** The option stored as [minimumRatingX10]; anything unknown is [ALL]. */
-        fun fromMinimum(minimumRatingX10: Int?): RatingFilterOption =
-            entries.firstOrNull { it.minimumRatingX10 == minimumRatingX10 } ?: ALL
-    }
-}
-
-@Composable
-fun RatingFilterRow(
-    selected: RatingFilterOption,
-    onSelected: (RatingFilterOption) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-    Row(
-        modifier,
-        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        MonoText(
-            stringResource(R.string.rating_filter_imdb),
-            style = MonoThemeTokens.typography.meta,
-            color = colors.onSurfaceMuted,
-            maxLines = 1,
-            textDirection = TextDirection.Content,
-        )
-        RatingFilterOption.values().forEach { option ->
-            RatingFilterChoice(
-                option = option,
-                selected = option == selected,
-                onClick = { onSelected(option) },
-            )
-        }
-    }
 }
 
 @Composable

@@ -21,11 +21,10 @@ import tv.own.owntv.core.live.LiveKey
 internal suspend fun reconcileHiddenSelection(
     rail: Flow<Pair<LiveBuiltIns, List<LiveRailItem>>?>,
     selected: MutableStateFlow<LiveKey>,
-    isLocked: () -> Boolean,
 ) = combine(rail, selected) { built, current ->
     built?.let { (shown, items) -> if (shown.shows(current)) null else LiveViewModel.fallbackKey(items) }
 }.collect { next ->
-    if (!isLocked() && next != null) selected.value = next
+    if (next != null) selected.value = next
 }
 
 /**

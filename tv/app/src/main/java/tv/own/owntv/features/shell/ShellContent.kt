@@ -197,7 +197,6 @@ internal fun ShellContentEffects(
     // was mpv) left it decoding and holding a provider connection after a shortcut or deep link out.
     LaunchedEffect(selectedSection, playerMode, detailsOpen) {
         if (selectedSection != MainSection.LIVE_TV && selectedSection != MainSection.EPG && playerMode == PlayerMode.NONE) liveVm.stopPreview()
-        if (selectedSection != MainSection.HOME || playerMode != PlayerMode.NONE || detailsOpen) homeVm.stopPreview()
     }
 
     // Movies and Series read their Continue watching row from this same feed, but do not reload it on
@@ -273,7 +272,6 @@ internal fun ShellContent(
         liveVm.watchFromGuide(ch, channels, key) {
             restoreFocus = false
             zapSource = MainSection.LIVE_TV
-            homeVm.stopPreview()
             // Live TV set to play externally → the channel went to another app;
             // don't mount the fullscreen player over it.
             if (playerMode != PlayerMode.MINI && !liveVm.externalPlayerOn.value) playerMode = PlayerMode.FULLSCREEN
@@ -283,7 +281,6 @@ internal fun ShellContent(
         liveVm.playCatchupProgramme(ch, prog) {
             restoreFocus = false
             zapSource = MainSection.LIVE_TV
-            homeVm.stopPreview()
             if (playerMode != PlayerMode.MINI) playerMode = PlayerMode.FULLSCREEN
         }
     }

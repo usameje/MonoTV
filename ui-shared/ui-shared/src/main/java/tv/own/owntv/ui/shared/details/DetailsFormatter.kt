@@ -112,15 +112,6 @@ fun positiveRatingOrNull(rating: Double?): Double? =
 fun formatSeasonEpisodeBadge(season: Int, episode: Int): String =
     "\u2066S${season} E${episode}\u2069".westernDigits()
 
-/** Joins up to [maxNames] distinct, non-blank cast names for the details summary column. */
-fun formatCastSummary(names: List<String>, maxNames: Int = 4): String =
-    names.asSequence()
-        .map { it.trim() }
-        .filter { it.isNotEmpty() }
-        .distinct()
-        .take(maxNames.coerceAtLeast(0))
-        .joinToString(", ")
-
 /** Lightweight metadata candidate used by [rankSimilarCandidates] to rank local "More like this" items. */
 data class SimilarCandidate(
     val id: Long,

@@ -100,7 +100,6 @@ import tv.own.owntv.features.live.KeyedPages
 import tv.own.owntv.features.live.ShownCategory
 import tv.own.owntv.features.live.keyedPages
 import tv.own.owntv.features.live.lockBetween
-import tv.own.owntv.features.search.positionOf
 import tv.own.owntv.core.live.parseLiveKey
 import tv.own.owntv.core.live.serialize
 import tv.own.owntv.core.settings.SourceOverrides
@@ -137,11 +136,6 @@ class MovieViewModel(
     private val detailsEnricher: tv.own.owntv.core.home.mono.MonoDetailsEnricher,
     private val gate: PlaybackGate,
 ) : ViewModel() {
-
-    /** The categories' search text, held here so it survives the player (see LiveViewModel). */
-    private val _categoryQuery = kotlinx.coroutines.flow.MutableStateFlow("")
-    val categoryQuery: kotlinx.coroutines.flow.StateFlow<String> = _categoryQuery
-    fun setCategoryQuery(query: String) { _categoryQuery.value = query }
 
     data class MovieMoveState(val items: List<MovieEntity>, val activeIndex: Int, val contextKey: String, val carried: Set<Long> = emptySet())
     private val _moveState = MutableStateFlow<MovieMoveState?>(null)
@@ -294,43 +288,13 @@ class MovieViewModel(
         viewModelScope.launch { settings.setSortMovies(mode) }
     }
 
-    /** Remembered per profile; see `BrowseChoices`. */
-    private val sessionRating = MutableStateFlow<RatingFilterOption?>(null)
-    val ratingFilter: StateFlow<RatingFilterOption> =
-        combine(settings.ratingFilterMovies.map { RatingFilterOption.fromMinimum(it) }, sessionRating) { saved, visit -> visit ?: saved }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, RatingFilterOption.ALL)
+    /** The minimum rating of this visit to the grid; it lasts one visit and is never saved. */
+    private val sessionRating = MutableStateFlow(RatingFilterOption.ALL)
+    val ratingFilter: StateFlow<RatingFilterOption> = sessionRating.asStateFlow()
 
-    /**
-     * A minimum rating that lasts one visit to the Mono grid: it never touches the saved value or the sort.
-     * Null ends the visit and the saved filter (the old screens') applies again.
-     */
+    /** Null ends the visit: no minimum. */
     fun setSessionRatingFilter(option: RatingFilterOption?) {
-        sessionRating.value = option
-    }
-
-    /** Starts a visit with no minimum, unless one is already running (returning from Details keeps it). */
-    fun beginRatingVisit() {
-        if (sessionRating.value == null) sessionRating.value = RatingFilterOption.ALL
-    }
-
-    fun setRatingFilter(option: RatingFilterOption) {
-        viewModelScope.launch { settings.setRatingFilterMovies(option.minimumRatingX10) }
-        val selected = _selected.value
-        if (option != RatingFilterOption.ALL && selected != LiveKey.Favorites && selected != LiveKey.History) {
-            setSort(SettingsRepository.SortMode.RATING)
-        }
-    }
-
-    val viewMode: StateFlow<SettingsRepository.VodViewMode> = settings.vodViewMode
-        .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsRepository.VodViewMode.GRID)
-
-    fun toggleViewMode() {
-        viewModelScope.launch {
-            settings.setVodViewMode(
-                if (viewMode.value == SettingsRepository.VodViewMode.GRID) SettingsRepository.VodViewMode.LIST
-                else SettingsRepository.VodViewMode.GRID,
-            )
-        }
+        sessionRating.value = option ?: RatingFilterOption.ALL
     }
 
     private val _selected = MutableStateFlow<LiveKey>(LiveKey.All)
@@ -509,7 +473,6 @@ class MovieViewModel(
             closeAllMovies()
             _selectedMovie.value = null
             _search.value = ""
-            _reveal.value = null
         }
         // Periodically persist resume position for the movie currently playing. This is the crash
         // backstop; the real saves happen on pause (below) and on leaving the player.
@@ -678,41 +641,9 @@ class MovieViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /**
-     * Set while this view model is serving More -> Favourites or More -> History rather than the
-     * browse section. Those screens are one folder each: the selection is theirs to fix, and it must
-     * not be persisted as the remembered category.
-     */
-    private var lockedKey: LiveKey? = null
-
-    /** What the browse section was showing before the pin, so [unlock] can put it back. */
-    private var previousKey: LiveKey? = null
-
-    fun lock(key: LiveKey) {
-        if (lockedKey == null) previousKey = _selected.value
-        lockedKey = key
-        _selected.value = key
-    }
-
-    /**
-     * Release the pin and put the browse section back where it was.
-     *
-     * **This is not optional bookkeeping.** On the television this view model is a single instance
-     * shared between the browse section and the More screens, so a pin that outlived the screen that
-     * took it froze the section's category rail — focusable, but every click a no-op. The screen that
-     * locks therefore unlocks on dispose.
-     */
-    fun unlock() {
-        val previous = previousKey ?: return
-        lockedKey = null
-        previousKey = null
-        _selected.value = previous
-    }
-
-    /** The user picks [key] ([remember]); a jump to an item's own category passes false. */
-    fun select(key: LiveKey, remember: Boolean = true) {
-        if (lockedKey != null) return
-        if (remember) categoryMemory.picked(key)
+    /** The user picks [key]. */
+    fun select(key: LiveKey) {
+        categoryMemory.picked(key)
         // Nothing of a locked category stays behind in the page's header.
         if (railItems.value.lockBetween(_selected.value, key)) _selectedMovie.value = null
         _selected.value = key
@@ -781,33 +712,6 @@ class MovieViewModel(
         _openedMovie.value = null
     }
 
-    /** Search's "Go to movie": the titles scroll to [reveal] and focus it, then call [revealDone]. */
-    private val _reveal = MutableStateFlow<tv.own.owntv.features.search.Reveal?>(null)
-    val reveal: StateFlow<tv.own.owntv.features.search.Reveal?> = _reveal.asStateFlow()
-
-    /** Open [movie] where it lives: its own category, or All movies when that category is not in the
-     *  rail or the movie is not in it. It becomes the selected title (Cinematic's top shows it). */
-    fun revealMovie(movie: MovieEntity) {
-        _search.value = ""
-        _selectedMovie.value = movie
-        viewModelScope.launch {
-            val c = ctx.first { it.profileId >= 0 }
-            val sort = effectiveSort(settings.sortMovies.first(), temporarySort.value)
-            val folder = movie.categoryId?.let { LiveKey.Folder(it) }
-            val inRail = folder != null &&
-                kotlinx.coroutines.withTimeoutOrNull(2_000) { railItems.first { list -> list.any { it.key == folder } } } != null
-            for (key in listOfNotNull(folder.takeIf { inRail }, LiveKey.All)) {
-                val position = pagingSource(key, c, "", sort, RatingFilterOption.fromMinimum(settings.ratingFilterMovies.first()))
-                    .positionOf(movie.id, { it.id }) ?: continue
-                if (lockedKey == null) select(key, remember = false) // the title was chosen, not the category
-                _reveal.value = tv.own.owntv.features.search.Reveal(key, movie.id, position)
-                return@launch
-            }
-        }
-    }
-
-    fun revealDone() { _reveal.value = null }
-
     /**
      * Manual "Refetch TMDB details": clear this movie's cached match/details (incl. a 7-day
      * negative cache) and re-trigger [resolveMovie] for the focused movie via the meta-refresh tick.
@@ -851,10 +755,6 @@ class MovieViewModel(
             _metaRefreshTick.value++
         }
     }
-
-    /** The user's resume preference (Always / Ask / Never) — the screen drives the prompt. */
-    val resumeMode: StateFlow<SettingsRepository.ResumeMode> = settings.resumeMode
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsRepository.ResumeMode.ASK)
 
     /** Saved resume position for [movie] (0 when none) — used by the screen to decide the prompt. */
     suspend fun savedPositionMs(movie: MovieEntity): Long =
@@ -1358,7 +1258,7 @@ class MovieViewModel(
                                 railItems.first { list -> wanted == null || list.any { it.key == wanted } }
                             } ?: railItems.value
                         },
-                        show = { key -> if (lockedKey != null) previousKey = key else _selected.value = key },
+                        show = { key -> _selected.value = key },
                     )
                 }
         }

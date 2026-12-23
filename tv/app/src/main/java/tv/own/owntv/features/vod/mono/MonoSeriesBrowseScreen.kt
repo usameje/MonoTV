@@ -4,7 +4,6 @@ import tv.own.owntv.ui.shared.details.pickOverview
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.map
@@ -95,7 +94,6 @@ private class SeriesBrowseModel(
     override fun setSort(mode: SortMode) = vm.setSort(mode)
     override fun showSort(temporary: SortMode?) = vm.showSort(temporary)
     override fun setSessionRatingFilter(option: RatingFilterOption?) = vm.setSessionRatingFilter(option)
-    override fun beginRatingVisit() = vm.beginRatingVisit()
     override fun refreshFavorites() = hub.refreshFavorites()
     override fun setSearchQuery(query: String) = vm.setSearchQuery(query)
     override fun posterlessVisible(items: List<SeriesEntity>) = vm.onPosterlessVisible(items)

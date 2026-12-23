@@ -61,11 +61,14 @@ private fun menuIcon(menu: ContentMenu) = when (menu) {
     ContentMenu.EPISODE -> OwnTVIcon.LIST_GRID
 }
 
+/** The menus that follow the saved order: the long-press menus of a movie and a series. */
+private val ArrangeableMenus = listOf(ContentMenu.MOVIE, ContentMenu.SERIES)
+
 /**
- * Long-press menus — the order of the actions in each of the four content menus, and which of them
+ * Long-press menus — the order of the actions in the movie and the series menu, and which of them
  * are shown at all.
  *
- * Four rows, one per menu. Opening one shows that menu's actions in the Move overlay, where OK shows
+ * One row per menu. Opening one shows that menu's actions in the Move overlay, where OK shows
  * or hides an action, holding OK picks it up and Up/Down carries it. Nothing is written until Save,
  * so Cancel and Back always leave the menu exactly as it was. "Close" is not listed because it is
  * pinned to the bottom of every menu, outside the arrangeable part.
@@ -74,20 +77,20 @@ private fun menuIcon(menu: ContentMenu) = when (menu) {
 fun ContentMenuSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val vm: SettingsViewModel = koinViewModel()
     val scrollState = rememberScrollState()
-    val rowFocus = remember { ContentMenu.entries.associateWith { FocusRequester() } }
+    val rowFocus = remember { ArrangeableMenus.associateWith { FocusRequester() } }
     var openMenu by remember { mutableStateOf<ContentMenu?>(null) }
-    LaunchedEffect(Unit) { runCatching { rowFocus.getValue(ContentMenu.LIVE).requestFocus() } }
-    // Four menu rows and Reset; the panel lists the focused menu's actions in their order.
-    val about = stringResource(R.string.settings_content_menus_description)
+    LaunchedEffect(Unit) { runCatching { rowFocus.getValue(ArrangeableMenus.first()).requestFocus() } }
+    // The menu rows and Reset; the panel lists the focused menu's actions in their order.
+    val about = stringResource(R.string.settings_line_content_menus)
     StageFullPage(
         parents = listOf(stringResource(R.string.settings_group_layout)),
         title = stringResource(R.string.settings_content_menus_title),
-        count = pluralStringResource(R.plurals.settings_setting_count, ContentMenu.entries.size, ContentMenu.entries.size),
+        count = pluralStringResource(R.plurals.settings_setting_count, ArrangeableMenus.size, ArrangeableMenus.size),
         onBack = onBack,
         modifier = modifier,
         scroll = scrollState,
     ) {
-        ContentMenu.entries.forEach { menu ->
+        ArrangeableMenus.forEach { menu ->
             val layout by remember(menu) { vm.menuLayout(menu) }.collectAsStateWithLifecycle(MenuLayout())
             val refs = catalogue(menu)
             val order = applyMenuOrder(refs.map { it.key }, layout.order) { it }
@@ -128,7 +131,7 @@ fun ContentMenuSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier)
             title = reset,
             desc = null,
             value = null,
-            onClick = { ContentMenu.entries.forEach { vm.setMenuLayout(it, MenuLayout()) } },
+            onClick = { ArrangeableMenus.forEach { vm.setMenuLayout(it, MenuLayout()) } },
             help = SettingHelp(reset, about, hints = settingHints(null, pinnable = false)),
         )
         // Arranged in the page's panel.

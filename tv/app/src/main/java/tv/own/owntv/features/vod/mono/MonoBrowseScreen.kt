@@ -220,7 +220,6 @@ private fun <T : Any> BrowseEffects(context: MonoBrowseContext<T>, level: MonoBr
     // A rating filter lasts one visit to the grid: it starts empty and ends with the grid. The visit
     // survives Details opened from the grid, not the hub (nothing to keep there).
     DisposableEffect(model) {
-        model.beginRatingVisit()
         onDispose { if (model.nav.level.value is MonoBrowseLevel.Hub) model.setSessionRatingFilter(null) }
     }
     LaunchedEffect(level) {

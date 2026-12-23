@@ -109,7 +109,6 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
     fun openFullscreen(source: MainSection) {
         restoreFocus = false
         zapSource = source
-        homeVm.stopPreview()
         // Only Live TV promotes a channel to the ExoPlayer engine. Movies/Series/Search/EPG/Downloads all
         // play on mpv — clear any stale live-on-ExoPlayer flag so the shell renders mpv, not the old channel.
         if (source != MainSection.LIVE_TV) liveVm.clearLiveOnExo()

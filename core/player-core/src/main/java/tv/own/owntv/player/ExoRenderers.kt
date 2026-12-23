@@ -8,9 +8,8 @@ import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 /**
  * The one place every in-app ExoPlayer's renderers are configured.
  *
- * Three engines build an ExoPlayer — [LivePreviewEngine] (Live TV's default engine),
- * [ExoSubtitleEngine] (VOD / image-subtitle handoff / mpv fallback) and [HeroPreviewEngine] (the
- * home hero). Each used to configure its own, so a decode-path setting could land on one and not the
+ * Two engines build an ExoPlayer — [LivePreviewEngine] (Live TV's default engine) and
+ * [ExoSubtitleEngine] (VOD / image-subtitle handoff / mpv fallback). Each used to configure its own, so a decode-path setting could land on one and not the
  * others: the async-queueing workaround below was live-only, and decoder fallback was on none of
  * them. Anything about *how the device decodes* belongs here so it cannot go missing on one engine
  * again. Per-engine concerns (data source, load control, track selector, listeners) stay at the

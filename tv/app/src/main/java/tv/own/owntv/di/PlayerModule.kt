@@ -2,7 +2,6 @@ package tv.own.owntv.di
 
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
-import tv.own.owntv.player.HeroPreviewEngine
 import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.player.livePreviewEngine
 import tv.own.owntv.player.ownTVPlayer
@@ -19,10 +18,6 @@ val playerModule = module {
     // behind the Live preview pane and promoted fullscreen playback. The pool builds its own, one per
     // tile, and is the only thing that owns more than one at a time.
     single { tv.own.owntv.player.LiveEnginePool { livePreviewEngine(fastStart = true) } }
-    // Muted ExoPlayer engine for the Home hero preview. The last argument lets it ask whether mpv is
-    // already streaming, so a one-session provider isn't locked out by the hero preview.
-    // Resolved lazily inside the lambda to keep this free of a construction-order dependency.
-    single { HeroPreviewEngine(androidContext(), get(), get(), streamInUse = { get<OwnTVPlayer>().hasActiveStream }) }
     // Every engine above, so Home / the screensaver / memory pressure reach all of them in one call —
     // the Multiview pool included, which the hand-kept list in MainActivity used to miss.
     single {
@@ -30,7 +25,6 @@ val playerModule = module {
             player = get(),
             livePreview = get(),
             pool = get(),
-            heroPreview = get(),
         )
     }
     // Whether the app can be seen and heard: the activity started and the television still connected.

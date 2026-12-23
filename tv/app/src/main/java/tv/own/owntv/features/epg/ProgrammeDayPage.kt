@@ -450,7 +450,6 @@ private fun OpenProgramme(
     val actions = guideProgrammeActions(
         vm, channel, p, now,
         onWatch = onWatch, onPlayFromStart = onPlayFromStart,
-        onPickEpg = {}, onEpgOffset = {}, autoMatch = false,
     )
     val buttons = pageActions(time).map { kind ->
         when (kind) {

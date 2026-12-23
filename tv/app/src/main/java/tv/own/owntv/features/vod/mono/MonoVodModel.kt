@@ -117,7 +117,6 @@ internal interface MonoVodModel<T : Any> {
     fun showSort(temporary: SortMode?)
     /** The minimum rating of one visit to the grid; null ends the visit. Never saved, never changes the sort. */
     fun setSessionRatingFilter(option: RatingFilterOption?)
-    fun beginRatingVisit()
     fun refreshFavorites()
     fun setSearchQuery(query: String)
     fun posterlessVisible(items: List<T>)

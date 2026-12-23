@@ -213,16 +213,3 @@ fun Modifier.stageGlass(radius: Dp, overContent: Boolean = false): Modifier {
         }
     }
 }
-
-
-/**
- * The left wash a backdrop photo fades into the page with, at the dark theme's [darkStops] (position to
- * alpha). Light fades into the paper sooner (`.mine.light .fadeimg`: 0 → 25% at 30% → 100% at 62%), so a
- * dark title never sits on the middle of a photo.
- */
-@Composable
-fun Modifier.backdropLeftWash(vararg darkStops: Pair<Float, Float>): Modifier {
-    val palette = LocalStagePalette.current
-    val stops = if (palette.isLight) arrayOf(0f to 1f, 0.30f to 0.75f, 0.62f to 0f, 1f to 0f) else darkStops
-    return gradientWash(false, *stops.map { (x, alpha) -> x to palette.wash.copy(alpha = alpha) }.toTypedArray())
-}

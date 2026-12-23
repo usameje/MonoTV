@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -124,18 +123,6 @@ fun StageLiveBadge(text: String) {
         Box(Modifier.size(9.mpx).drawBehind { drawBoxShadow(red, 10.mpx.toPx(), size.minDimension / 2f); drawCircle(red) })
         Text(text, style = stageText(15, 800, 0.08.em), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
-}
-
-/** `.spec span`: one stream fact on a video ("FHD", "50 FPS"), 13/800 on black 50%. */
-@Composable
-fun StageSpecChip(text: String) {
-    Text(
-        text,
-        style = stageText(13, 800, 0.05.em),
-        color = Color(0xFFE7EFEC),
-        maxLines = 1, overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(8.mpx)).padding(horizontal = 9.mpx, vertical = 5.mpx),
-    )
 }
 
 /**

@@ -141,7 +141,7 @@ class SettingsSearchCoverageTest {
         "settings_remote_shortcuts_add", "settings_remote_shortcuts_choose_action", "settings_remote_shortcuts_enabled",
         "settings_remote_shortcuts_reset", "common_reset", "settings_delete_all_subtitles", "settings_delete_subtitle",
         "settings_epg_sources_delete_title", "settings_sources_refresh_days_title", "content_epg_title",
-        "settings_panel_width_customize", "settings_refresh_now", "profiles_delete_title",
+        "settings_refresh_now", "profiles_delete_title",
         "settings_sources_delete_title", "settings_sources_probe_title", "settings_metadata_clear_advanced_title",
         "settings_metadata_key_from_phone", "settings_metadata_remote_advanced", "settings_behavior",
         "player_subtitles_connected_user", "player_subtitles_delete_action", "player_subtitles_sign_in",
@@ -149,11 +149,10 @@ class SettingsSearchCoverageTest {
         "settings_open_subtitles_setup_remote",
         // Stage: a full page's own heading — the screen, which has its own entry — and the
         // titles and options of its popups and confirmations.
-        "settings_epg_sources_title", "settings_home_screen", "settings_title_date_time_weather",
+        "settings_epg_sources_title", "settings_home_screen",
         "settings_delete_subtitles", "settings_remote_shortcuts_capture_title", "settings_epg_sources_fill_playlist",
         "settings_sources_resync_title_full", "settings_sources_resync_now_full", "settings_sources_resync_remove_full",
         "settings_sources_test_title", "player_subtitles_sign_in_title", "settings_open_subtitles_setup_title",
-        "settings_panel_width_dialog_title", "settings_panel_width_disable_preview_title",
         "settings_record_watching_warning_title",
     )
 

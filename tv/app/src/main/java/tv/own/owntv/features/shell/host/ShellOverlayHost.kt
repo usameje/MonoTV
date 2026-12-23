@@ -31,7 +31,6 @@ import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.settings.RemoteShortcutBindings
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.update.UpdateManager
-import tv.own.owntv.core.weather.WeatherInfo
 import tv.own.owntv.features.downloads.DownloadDestinationDialogs
 import tv.own.owntv.features.downloads.DownloadWatchPrompt
 import tv.own.owntv.features.live.LiveViewModel
@@ -42,7 +41,6 @@ import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.features.shell.components.AvatarPickerDialog
 import tv.own.owntv.features.shell.components.ExitDialog
 import tv.own.owntv.features.shell.components.IncompleteRestoreDialog
-import tv.own.owntv.features.shell.components.LocalClockWeather
 import tv.own.owntv.features.shell.components.StagePlaylistMenu
 import tv.own.owntv.features.update.UpdateDialog
 import tv.own.owntv.features.update.UpdateStatusToast
@@ -69,7 +67,6 @@ import tv.own.owntv.features.live.LocalMeasuredSizes
  * profile's picture, for the avatar dialogs; a blank path means no picture of its own.
  * [playlists], [activePlaylistId] (0 or less = all), [sourceSummary] (the label with one playlist),
  * [onSelectPlaylist]: the playlist menu.
- * [weatherInfo], [weatherFahrenheit]: the weather shown by the shell's clock cluster and by Settings.
  */
 @Composable
 internal fun ShellOverlayHost(
@@ -80,8 +77,6 @@ internal fun ShellOverlayHost(
     onDeepLinkConsumed: () -> Unit,
     onStartupSettled: () -> Unit,
     onSwitchProfile: () -> Unit,
-    weatherInfo: WeatherInfo?,
-    weatherFahrenheit: Boolean,
     onExitApp: () -> Unit,
     avatarId: Int,
     avatarPath: String,
@@ -146,7 +141,6 @@ internal fun ShellOverlayHost(
         LocalMeasuredSizes provides measuredSizes,
         LocalRemoteShortcuts provides remoteShortcutEnvironment,
         LocalShowChannelNumbers provides directTuneEnabled,
-        LocalClockWeather provides (weatherInfo to weatherFahrenheit),
     ) {
         Box(
             modifier = Modifier.fillMaxSize()

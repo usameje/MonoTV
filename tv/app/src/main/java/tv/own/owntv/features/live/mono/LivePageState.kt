@@ -356,7 +356,6 @@ internal class LivePageState(
     }
 
     fun watch(channel: ChannelEntity) {
-        epgVm.noteChannelTuned(channel)
         if (atHome) return home.rowOf(channel).let { row -> calls.onPlayChannel(channel, row?.channels ?: listOf(channel), row?.key ?: LiveKey.All) }
         val list = key
         if (!guide && !atSearch) return calls.onPlayChannel(channel, port.rows?.channels?.itemSnapshotList?.items.orEmpty(), list)

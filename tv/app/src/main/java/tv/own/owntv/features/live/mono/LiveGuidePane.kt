@@ -246,7 +246,6 @@ private fun LivePageState.cellOk() {
         programme == null || action == CellOk.PLAY -> watch(channel)
         action == CellOk.ASK -> overlay.futurePromptFor = channel to programme
         else -> {
-            epgVm.noteChannelTuned(channel)
             calls.onPlayCatchup(channel, programme)
         }
     }
