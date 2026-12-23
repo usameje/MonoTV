@@ -31,6 +31,9 @@ internal const val MONO_TOAST_TAG = "monoToast"
 private val SLIDE = 12.dp
 private val MAX_WIDTH = 380.dp
 
+/** Messages are one or two lines; a failure the player explains in full may take more, and is never cut. */
+private const val MAX_LINES = 12
+
 /** Stands in for the tab bar's height until the bar was drawn once (a start in the player, the profile gate). */
 private val TAB_BAR_HEIGHT = 40.dp
 
@@ -93,7 +96,7 @@ private fun ToastCard(message: ToastMessage, modifier: Modifier) {
             text = message.text,
             style = MonoThemeTokens.typography.label,
             color = colors.onBackground,
-            maxLines = 2,
+            maxLines = MAX_LINES,
             overflow = TextOverflow.Ellipsis,
         )
     }

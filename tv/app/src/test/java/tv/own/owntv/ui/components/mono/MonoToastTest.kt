@@ -26,6 +26,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.LocalInAppToast
 import tv.own.owntv.ui.components.OwnTVPopup
@@ -35,6 +36,7 @@ import tv.own.owntv.ui.shared.theme.MonoTheme
 
 /** The app's one toast: which message shows, for how long, on which side, and over which window. */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w960dp-h540dp-xhdpi", application = Application::class)
 class MonoToastTest {
     @get:Rule val rule = createComposeRule()
@@ -159,6 +161,27 @@ class MonoToastTest {
         advance(2_000)
         assertEquals(alone, bounds().top, 1f)
     }
+
+    @Test
+    fun `the longest failure is shown whole, long enough to read`() {
+        val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<Application>()
+        for (tag in listOf("en", "ar", "de", "ru")) {
+            val config = android.content.res.Configuration(app.resources.configuration).apply { setLocale(java.util.Locale(tag)) }
+            longest += app.createConfigurationContext(config).getString(tv.own.owntv.core.R.string.player_error_hardware_fallback, "3840x2160")
+        }
+        open()
+        for (text in longest) {
+            toast.show(text)
+            advance(6_000)
+            val results = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            rule.onNodeWithText(text, substring = true).fetchSemanticsNode()
+                .config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!(results)
+            assertTrue(text, results.single().lineCount > 2)
+            results.single().let { r -> assertTrue("${r.lineCount} lines: $text", !r.isLineEllipsized(r.lineCount - 1) && !r.didOverflowHeight) }
+        }
+    }
+
+    private val longest = mutableListOf<String>()
 
     private fun inPopup() = androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.isDialog())
 }

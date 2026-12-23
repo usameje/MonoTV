@@ -53,7 +53,7 @@ class InAppToastState {
     internal var tabBarHeightPx by mutableIntStateOf(0)
 
     fun show(text: String, durationMs: Long? = null, kind: ToastKind = ToastKind.INFO): ToastMessage =
-        ToastMessage(text, durationMs ?: DEFAULT_DURATION_MS, kind).also { requested = it }
+        ToastMessage(text, durationMs ?: readingTimeMs(text), kind).also { requested = it }
 
     /** Takes [message] away early. Does nothing when another one has replaced it. */
     fun dismiss(message: ToastMessage) {
@@ -101,6 +101,13 @@ class InAppToastState {
     companion object {
         const val DEFAULT_DURATION_MS = 3_000L
         internal const val FADE_MS = 200
+
+        /** Two lines, roughly. Only a few failures the player explains in full are longer. */
+        private const val SHORT_CHARS = 90
+        private const val LONG_MS_PER_CHAR = 35L
+
+        internal fun readingTimeMs(text: String): Long =
+            if (text.length <= SHORT_CHARS) DEFAULT_DURATION_MS else text.length * LONG_MS_PER_CHAR
     }
 }
 
