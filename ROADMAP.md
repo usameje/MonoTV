@@ -3,7 +3,7 @@
 > **Status Legend:** `⬜ غير منجز` | `🟡 قيد التنفيذ` | `✅ منجز`
 >
 > **Agent Workflow Rules:**
-> 1. Follow `AGENTS.md`.
+> 1. Follow `AGENTS.md`. Current state and the order of the next work: [docs/HANDOFF.md](./docs/HANDOFF.md).
 > 2. MonoTV keeps the OwnTV engine (`core/`) and changes the apps on top of it (rules for `core/` in `AGENTS.md`).
 >    MonoTV (`tv/`) and MonoTV Mobile (`mobile/`) are **one product**: same screens, same look, same behaviour, adapted to each screen size. Shared UI code lives in `ui-shared/` (created in Task 08).
 > 3. For every task in Phases 4, 5 and 6, read [docs/ui-refactor-guide.md](./docs/ui-refactor-guide.md) first. Its rules win over anything you would otherwise do.
@@ -12,7 +12,7 @@
 
 ## Versioning
 
-The code is not on GitHub yet, so MonoTV starts fresh: everything before the new interface is a `0.x` release, and **`v1.0.0` is the first stable release with the new UI on TV and mobile**.
+Everything before the new interface is a `0.x` release, and **`v1.0.0` is the first stable release with the new UI on TV and mobile**.
 
 | بعد المرحلة | الإصدار |
 | :-- | :-: |
@@ -107,6 +107,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | — | Live, the rest of the guide after v0.2.0: day sheet, matching with review, older catch-up, catch-up player choice, cancel recording. | [live-rewrite-plan.md](./docs/live-rewrite-plan.md) | v0.2.0 release | ⬜ غير منجز |
 | — | First-run setup: choose which categories to load, with Skip. | — | — | ⬜ غير منجز |
 | — | 20 own profile avatars, together with the profiles rewrite. | — | profiles rewrite | ⬜ غير منجز |
+| — | 🎨 Later: hub rows with the newest films and series of Apple TV+, Prime Video and HBO Max, built like "New on Netflix" (PR #15), only titles the playlists hold. To check then: differences by country, and the JustWatch credit TMDB asks for with streaming data. The owner chooses the services (proposal, not decided). | — | PR #15 | ⬜ غير منجز |
 | — | Hidden list in Library: one list of hidden movies, series and channels per profile, with Show again in one press (today only via Settings → Customize → type → category → filter Hidden). | — | — | ⬜ غير منجز |
 
 ## Phase 5 — Mobile App (same experience on phone sizes)

@@ -1,0 +1,71 @@
+# TV settings: from 114 rows to 31
+
+Approved by the owner on 2026-12-23. The count of 114 is from before the old interface was removed, so part of it is already gone (`docs/old-ui-removal.md`, section G). There is no separate task: each part goes in with the rewrite of its page.
+
+**Rule for any setting:** it stays only if people really differ on it and the app cannot know the answer, or if it solves a device or provider problem the app cannot detect. Everything else gets a fixed, good value. A choice about one channel, film or playlist lives with that channel, film or playlist.
+
+## The list
+
+| # | Section | Row | Holds |
+| :-: | :-- | :-- | :-- |
+| 1 | Profile | Profiles | name, picture, PIN, kids mode, keep history, allow downloads |
+| 2 | Profile | Settings lock | one PIN for settings and for changes made with Hold OK |
+| 3 | Playlists and guide | Playlists | each playlist and its own page |
+| 4 | Playlists and guide | Guide sources | add an address, correct the guide's time |
+| 5 | Playlists and guide | Categories and hidden | new category, rename, order, hide, show again, what happens to the provider's new categories |
+| 6 | Look | Theme | the six themes |
+| 7 | Look | Display size | one control instead of three |
+| 8 | Look | Weather | off, or a city |
+| 9 | Watching | Next episode automatically | on / off |
+| 10 | Watching | Skip intro and credits | off / button / automatic |
+| 11 | Watching | Channel preview | off / muted / with sound |
+| 12 | Watching | Pause and rewind live TV | off, or the length |
+| 13 | Watching | Audio language | preferred language |
+| 14 | Watching | Subtitle language | preferred language |
+| 15 | Watching | Subtitle style | like the TV, or own: size, colour, place, background |
+| 16 | Watching | Reminders | what happens, and how many minutes before |
+| 17 | App | Language | app language, and language of film information |
+| 18 | App | On start | what opens, and whether the app opens with the TV |
+| 19 | App | Visible tabs | Sports, Downloads and others |
+| 20 | App | Sports | the Sports page (its about 18 options get their own small study) |
+| 21 | App | OpenSubtitles account | sign in |
+| 22 | Fix problems | Motion is not smooth | match the screen's frame rate, one switch |
+| 23 | Fix problems | HDR colours look pale | prefer SDR |
+| 24 | Fix problems | Maximum quality | for slow internet |
+| 25 | Fix problems | Surround sound | automatic / stereo / surround |
+| 26 | Fix problems | Sound is late | audio delay per output device |
+| 27 | Fix problems | External player | off / live / films / series |
+| 28 | Fix problems | Proxy and DNS | for restricted networks |
+| 29 | Fix problems | Clear saved player choices | one button instead of five |
+| 30 | Fix problems | Error log | with detailed logging |
+| 31 | Fix problems | Own TMDB key | optional |
+
+Version and updates move to About, on the Profile page. Search in settings stays and also finds a row by its old or technical name.
+
+## What happens to the rest
+
+- **Removed:** accent colour, focus highlight, glass and background picture, ambient glow, custom font, remote shortcuts, player button mapping, browsing and list options, Home screen options, long-press menu options, catch-up player, "OK previews first", own TheIntroDB key.
+- **Fixed value:** guide kept 7 days, TMDB first with the provider filling gaps, picture fills the screen without cropping, volume 100%, channel numbers shown, seek 10 seconds for films and 30 for live, mini-player and picture-in-picture on, recording starts 1 minute early and ends 3 late.
+- **Automatic:** animations (lighter on weak devices or when the system turns them off), IMDb refresh, buffers, timeouts and reconnects, number of Multiview tiles, update check.
+- **Moved:** catch-up time correction and "this playlist stutters" (replaces latency, pre-buffer and give-up options) to the playlist's page; night mode and volume levelling to the player's audio panel.
+- **Only with the player rewrite:** engine choice, hardware decoding, tunnelled playback, FFmpeg audio. Do not remove these before the new player has proved itself on the owner's channels.
+
+## Hold-OK panels
+
+At most five rows on the first page and at most five under "More options", which disappears when it is not needed.
+
+| Panel | First page | More options |
+| :-- | :-- | :-- |
+| Channel | watch, favourite, programme details, record | go back in time, move, rename, fix guide, hide |
+| Film | details, favourite, watched, trailer | download, move, fix information, hide |
+| Series | details, favourite, trailer | download all episodes, move, fix information, hide |
+| Episode | from the start, watched, mark up to here, details, download | — |
+| Category | move, hide, lock | — |
+
+After hiding something, a short message says where to show it again.
+
+## Traps
+
+- **A stored value of a removed row must be ignored on TV**, also after a backup is restored or a local sync. Otherwise the user is stuck with a value they cannot change. `RemovedOldInterfaceSettingsTest` shows the pattern.
+- Mobile reads the same keys. Remove the row on TV only; the key stays in `core/`.
+- Before removing: check that Display size alone makes text large enough, and that the focus frame is clear in all six themes.

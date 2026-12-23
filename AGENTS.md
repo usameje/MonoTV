@@ -1,64 +1,67 @@
 # AGENTS.md — MonoTV
 
-MonoTV is an IPTV player for Android TV / Fire TV (`tv/`) and phones (`mobile/`), built on the OwnTV engine (`core/`). The plan lives in `ROADMAP.md` and `docs/prompts/`.
+MonoTV is an IPTV player for Android TV / Fire TV (`tv/`) and phones (`mobile/`), built on the OwnTV engine (`core/`). Shared UI parts live in `ui-shared/`.
 
-**These rules win over any workflow text in `ROADMAP.md` or a prompt file** (for example "one task per session" or "update the badge before finishing").
+**Start of every session:** read this file and [docs/HANDOFF.md](docs/HANDOFF.md) (where things stand, traps, next work), then run `git status`. The task list is `ROADMAP.md`. These rules win over any workflow text in `ROADMAP.md` or a prompt file.
 
-## How every session works
-1. **Do what the prompt names, nothing else.** Note other problems you see in the final report instead of fixing them.
-2. **Read-only reports:** do one, and wait for the owner's OK, only when the prompt asks for it.
-3. **Plan, then implement.** For a clear task, give a plan of at most 10 lines and implement without waiting.
-4. **Wait for the owner's OK** before deletions, dependency changes, and anything risky to the owner's data.
-5. **Check only as much as the change needs:**
-   - Docs only: no build.
-   - Looks only (text, colours, spacing, sizes): one assembleDebug at the end of the task.
-   - Logic, focus, navigation: assembleDebug plus the related unit tests, once per finished part, not after every commit.
-   - core/, database, sync, player, backup: the full checks of every module that uses the change. Database migrations always need their test.
-   - Several small commits in a row: check once after the last one, unless a later commit depends on an uncertain one.
-   - Before a merge into main: once, on the last commit, assembleDebug, testDebugUnitTest and lintDebug for the touched modules. Add the release build and release lint when the change touches dependencies, build files, ProGuard/R8, the player or app startup.
-   - Never repeat a check that already passed on the same code.
-   - If a check fails twice for the same reason, stop and report.
-   - Never pipe or filter Gradle output (no tail, grep, sed, -q), not even to drop UP-TO-DATE lines.
-   - If `verifyI18nLiterals` fails ONLY because of technical literals (symbols, SQL, keys, never user-visible text) or stale records, fix it with `classify-safe` / `prune-safe`, check the record diff, continue, and mention it in the report. Any other failure: stop and report.
-   A prompt may ask for more or less. Then the prompt wins.
+## Working with Usame (the owner)
+- Usame knows web development, not Kotlin. Explain briefly, in Levantine Arabic, with web comparisons. Write code, commits and docs in plain English.
+- Reports are short: what changed, check results, problems, decisions needed, and a TV checklist of at most five points.
+- If the task, the code and these rules disagree, stop and ask. Do not guess.
 
-   The check commands per module:
-   - `core/`: `./gradlew :core:testDebugUnitTest :player-core:testDebugUnitTest :core:verifyI18nLiterals` (inside `core/`)
-   - `ui-shared/`: `./gradlew :ui-shared:testDebugUnitTest :ui-shared:lintDebug` (inside `ui-shared/`)
-   - `tv/`: `./gradlew assembleDebug testDebugUnitTest lintDebug` (inside `tv/`; `assembleDebug` already runs its `verifyI18nLiterals`)
-   - `mobile/`: `./gradlew assembleDebug testDebugUnitTest lintDebug` (inside `mobile/`; same)
-   - A change in `core/` or `ui-shared/` must pass that module's checks **and** both apps'.
-   - Mobile checks: run `mobile assembleDebug` only when the change touches core/ or ui-shared/ (or Gradle/build files shared by both apps). Changes only under tv/ skip mobile checks. CI still builds mobile, so it catches anything missed.
-6. **Commit on the local branch as you go.** Push and merge only when the owner asks.
-7. **Report and stop.** End with: what changed, `git diff --stat`, check results, what the owner should test on the TV, and the commits.
+## How to work
+1. **Do what the task names, nothing else.** Put other problems you see in the report.
+2. **Plan of at most 10 lines, then implement.** Do a read-only report first only when the task asks for it.
+3. **Ask before anything that cannot be undone:** deleting files or features, dependency changes, anything risky to Usame's data. **Merge, tag or release only when Usame says so.**
+4. **One branch and one pull request per task, squash merge.** After a merge, wait for green CI on `main` (`gh run watch --exit-status`, without printing its log). Changes to only `docs/**` or `*.md` run no CI.
+5. **Only one agent works in this folder at a time.** Commit before handing over. Never reset, force-push, overwrite or delete work that is not yours; if `git status` shows changes you did not make, stop and ask.
+6. **No regressions.** Before changing a shared part, check everything that uses it. A bug fix gets a test that fails without the fix. Review the whole diff once at the end.
+7. Read only the files the task needs. Search first; read line ranges of large files. No subagents unless Usame asks.
+8. Update a task's status in `ROADMAP.md` only when Usame says the whole task is done.
 
-## Devices and machine
-- No emulator. Never navigate, open apps or take screenshots on the owner's TV.
-- One exception, for timing runs with `tools/timing/` only: after the owner says the TV is free, key events may be sent while MonoTV Debug is in front (checked before every step; stop at once if it is not). No screenshots, recordings, UI dumps or text; never a PIN, a locked category, Settings, delete, rename, record or download.
-- At the end of a task that changes the TV app, install MonoTV Debug on the TV once, without opening it (push install, 3 minute limit). The owner tests.
-- Laptop memory: one Gradle build at a time, `./gradlew --stop` at the end.
+## Checks
+**Gradle:** one task at a time with `--no-parallel`. Send the full output to a log file outside the repo by plain redirect (`> file 2>&1`), never through a pipe or filter, and check Gradle's own exit code. Run `./gradlew --stop` at the end. If `JAVA_HOME` or `ANDROID_HOME` is missing: `eval "$(mise env)"`.
+
+Check only as much as the change needs, and never repeat a check that passed on the same code:
+- Docs only: no build.
+- Looks only (text, colours, spacing, sizes): one `assembleDebug` at the end.
+- Logic, focus, navigation: `assembleDebug` plus the related unit tests, once per finished part.
+- `core/`, database, sync, player, backup: the full checks of every module that uses the change. A database migration always needs its test.
+- Before a merge, once, on the last commit: `assembleDebug`, `testDebugUnitTest` and `lintDebug` for the touched modules. Add the release build and release lint when dependencies, build files, R8 rules, the player or app startup changed.
+
+| Module | Command, run inside its folder |
+| :-- | :-- |
+| `core/` | `./gradlew :core:testDebugUnitTest :player-core:testDebugUnitTest :core:verifyI18nLiterals` |
+| `ui-shared/` | `./gradlew :ui-shared:testDebugUnitTest :ui-shared:lintDebug` |
+| `tv/`, `mobile/` | `./gradlew assembleDebug testDebugUnitTest lintDebug` (`assembleDebug` includes `verifyI18nLiterals`) |
+
+- A change in `core/` or `ui-shared/` must pass that module's checks and both apps'. Build mobile only when `core/`, `ui-shared/` or shared build files change; CI builds it anyway.
+- If a Gradle task fails, stop and report before installing or pushing. If a check fails twice for the same reason, stop.
+- Only exception: when `verifyI18nLiterals` fails just because of technical literals (never user-visible text) or stale records, fix it with `classify-safe` / `prune-safe`, check the record diff, and mention it.
+
+## The TV
+- **Never run `connectedAndroidTest`, never uninstall the app or clear its data.** They wipe Usame's data. A test that needs a device (database migrations): with Usame's OK, install the test APK alone, run it with `adb shell am instrument`, then remove only the test package, never the app.
+- No emulator. Never open apps, navigate or take screenshots on the TV.
+- When a TV change is finished, install the debug build once, without opening it (push install: `adb install --no-streaming -r`, 3 minute limit). Usame tests by hand.
+- One exception: timing runs with `tools/timing/`, only after Usame says the TV is free. Send keys only while MonoTV Debug is in front (check before every step). No screenshots, recordings or text; never a PIN, a locked category, Settings, delete, rename, record or download.
+
+## UI work
+- Follow [docs/design/prime-ux-spec.md](docs/design/prime-ux-spec.md) and [docs/ui-refactor-guide.md](docs/ui-refactor-guide.md). If something conflicts, say so before changing it. Borrow patterns from Prime Video and Netflix, never their colours, logos, fonts, icons or wording.
+- Dark only. One-colour icons in the app's line weight. No live blur. All sizes are made for 100% zoom. Everything works in Arabic (right to left) and English.
+- **Show Usame rendered pictures, in Arabic and English, BEFORE asking for a TV test.** Look at the whole screen, not only the detail you changed.
+- All user-visible text goes into string resources, at least in English and Arabic, and passes the i18n checks.
 
 ## Product decisions
-- **One user, the owner.** No compatibility code for old settings or features, but the owner's data (playlists, favourites, resume positions) must survive.
-- **Subscriptions:** Xtream, M3U and Stalker. Jellyfin is removed; its `SourceType` value stays, retired, so an old stored playlist can be read and deleted.
-- **TV first:** finish and test every screen on TV, then move it to mobile with the same design. Until then mobile only has to build and pass its checks, with no new design or features of its own.
-- **Shared code:** logic for a new screen is written once in a shared place from the start; only the layout (remote or touch) is per app.
+- **One user, the owner.** No compatibility code for old settings or features, but Usame's data (playlists, favourites, resume positions) must survive.
+- **Sources:** Xtream, M3U and Stalker. Jellyfin is removed; its `SourceType` value stays, so an old stored playlist can be read and deleted.
+- **TV first:** finish and test a screen on TV, then move it to mobile. Until then mobile only has to build and pass its checks.
+- **Shared code:** logic for a new screen is written once in a shared place; only the layout is per app.
 
 ## Hard rules
-- `core/` is our code. Change it when the prompt covers it, always with a plan and tests, because both apps use it. Never rewrite it from scratch.
-- Never rename Kotlin packages (`tv.own.owntv.*`), never change `applicationId`.
-- Never upgrade Gradle, AGP, Kotlin, Compose or any library unless the step says so.
-- Never reformat, reorder imports or "clean up" code you were not asked to touch. Keep diffs as small as possible.
-- Never delete files or features unless the step says so.
-- **Size limits** (detekt's defaults; don't add detekt): new or rewritten files and classes stay under 600 lines, functions under 60 (Compose screens may split into smaller composables). Split an existing big file only when a task edits it, and only the part it touches.
-- No secrets in the repo: API keys, worker keys, keystore passwords and keystores only go in `local.properties`, `worker/.dev.vars` or environment variables. Worker URLs also stay out of the repo.
-- Never print, `cat` or echo the contents of `local.properties`, `worker/.dev.vars`, keystores or environment secrets in the chat or in logs.
-- Never read or print local.properties again. To find the SDK path use only: grep '^sdk.dir=' local.properties.
-- All user-visible text goes into string resources and must pass the i18n checks.
-- Do not add analytics, crash reporting or ads, and no new network service unless the current prompt asks for it (for example Task 05's IMDb datasets).
-- If the prompt, the code and these rules disagree, stop and ask. Do not guess.
-
-## Where things are
-- Roadmap and task status: `ROADMAP.md`. Task prompts: `docs/prompts/`. UI rules for Phases 4–6: `docs/ui-refactor-guide.md`.
-- Logo and icons: `brand/` (read `brand/README.md`).
-- Update a task's status in `ROADMAP.md` only when the owner says the whole task is done.
+- **Secrets and privacy:** never read or print `local.properties`, keystores, `worker/.dev.vars`, environment secrets, playlist URLs, playlist names or credentials, in chat, logs, commits or docs. For the SDK path use only `grep '^sdk.dir=' local.properties`. This repo is public: commits and docs never describe how a lock could be bypassed, and hold no provider, network address or device detail.
+- `core/` is our code. Change it when the task covers it, with a plan and tests, because both apps use it. Never rewrite it from scratch.
+- Never change `applicationId`. Never rename Kotlin packages (`tv.own.owntv.*`), except in the planned core move.
+- Never upgrade Gradle, AGP, Kotlin, Compose or a library unless the task says so.
+- Never reformat, reorder imports or clean up code you were not asked to touch. Keep diffs small.
+- New or rewritten files and classes stay under 600 lines, functions under 60. Split a big old file only when a task edits it, and only the part it touches.
+- No analytics, crash reporting, ads or new network service unless the task asks for it.
