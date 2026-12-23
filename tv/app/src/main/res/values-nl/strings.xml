@@ -12,4 +12,10 @@
     <string name="browse_filter_sort_active">Filteren en sorteren · %1$s+</string>
     <string name="browse_row_my_list">Mijn lijst</string>
     <string name="browse_more_options">Meer opties</string>
+    <string name="browse_row_popular">Populair</string>
+    <string name="browse_row_in_theatres">In de bioscoop</string>
+    <string name="browse_row_airing">Nu op tv</string>
+    <string name="browse_row_new_streaming">Nieuw op streaming</string>
+    <string name="browse_row_new_netflix">Nieuw op Netflix</string>
+    <string name="about_justwatch_credit">Gegevens over streamingbeschikbaarheid van JustWatch.</string>
 </resources>

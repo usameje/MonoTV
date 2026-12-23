@@ -63,6 +63,7 @@
     <string name="browse_row_airing">On air now</string>
     <string name="browse_row_new_streaming">New on streaming</string>
     <string name="browse_row_new_netflix">New on Netflix</string>
+    <string name="about_justwatch_credit">Streaming availability data provided by JustWatch.</string>
     <string name="browse_all_categories">All categories</string>
     <string name="browse_filter_sort">Filter &amp; sort</string>
     <string name="browse_filter_sort_active">Filter &amp; sort · %1$s+</string>

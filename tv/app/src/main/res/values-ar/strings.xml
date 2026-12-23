@@ -63,6 +63,7 @@
     <string name="browse_row_airing">يُعرض الآن</string>
     <string name="browse_row_new_streaming">جديد على منصات البث</string>
     <string name="browse_row_new_netflix">جديد على Netflix</string>
+    <string name="about_justwatch_credit">بيانات التوفّر على منصات البث مقدّمة من JustWatch.</string>
     <string name="browse_all_categories">جميع التصنيفات</string>
     <string name="browse_filter_sort">التصفية والترتيب</string>
     <string name="browse_filter_sort_active">التصفية والترتيب · %1$s+</string>

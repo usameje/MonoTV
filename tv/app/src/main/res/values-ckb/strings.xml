@@ -13,4 +13,10 @@
     <string name="browse_row_my_list">لیستی من</string>
     <string name="browse_more_options">هەڵبژاردنی زیاتر</string>
     <string name="details_list_separator">"، "</string>
+    <string name="browse_row_popular">بەناوبانگ</string>
+    <string name="browse_row_in_theatres">ئێستا لە سینەما</string>
+    <string name="browse_row_airing">ئێستا پەخش دەکرێت</string>
+    <string name="browse_row_new_streaming">نوێ لە ستریمینگ</string>
+    <string name="browse_row_new_netflix">نوێ لە Netflix</string>
+    <string name="about_justwatch_credit">زانیاری بەردەستبوونی ستریمینگ لەلایەن JustWatch.</string>
 </resources>

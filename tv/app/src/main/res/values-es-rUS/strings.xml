@@ -12,4 +12,10 @@
     <string name="browse_filter_sort_active">Filtrar y ordenar · %1$s+</string>
     <string name="browse_row_my_list">Mi lista</string>
     <string name="browse_more_options">Más opciones</string>
+    <string name="browse_row_popular">Populares</string>
+    <string name="browse_row_in_theatres">En cines</string>
+    <string name="browse_row_airing">En emisión</string>
+    <string name="browse_row_new_streaming">Nuevo en streaming</string>
+    <string name="browse_row_new_netflix">Nuevo en Netflix</string>
+    <string name="about_justwatch_credit">Datos de disponibilidad en streaming de JustWatch.</string>
 </resources>

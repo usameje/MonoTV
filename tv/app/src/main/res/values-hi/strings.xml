@@ -12,4 +12,10 @@
     <string name="browse_filter_sort_active">फ़िल्टर और क्रम · %1$s+</string>
     <string name="browse_row_my_list">मेरी सूची</string>
     <string name="browse_more_options">और विकल्प</string>
+    <string name="browse_row_popular">लोकप्रिय</string>
+    <string name="browse_row_in_theatres">सिनेमाघरों में</string>
+    <string name="browse_row_airing">अभी प्रसारित</string>
+    <string name="browse_row_new_streaming">स्ट्रीमिंग पर नया</string>
+    <string name="browse_row_new_netflix">Netflix पर नया</string>
+    <string name="about_justwatch_credit">स्ट्रीमिंग उपलब्धता का डेटा JustWatch से।</string>
 </resources>

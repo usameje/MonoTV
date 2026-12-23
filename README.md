@@ -16,7 +16,7 @@ Independent nested monorepo for **MonoTV** (`dev.usameje.monotv` for Android TV 
 
 **MonoTV** and **MonoTV Mobile** are custom forks based on **OwnTV** and **OwnTV Mobile** by `ahXN00`, licensed under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE).
 
-**TMDB:** This product uses the TMDB API but is not endorsed or certified by TMDB.
+**TMDB:** This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data is provided by JustWatch.
 
 ### Upstream Base Commits
 This repository was initialized cleanly from the following synchronized upstream `main` commits:

@@ -12,4 +12,10 @@
     <string name="browse_filter_sort_active">Filtrele ve sırala · %1$s+</string>
     <string name="browse_row_my_list">Listem</string>
     <string name="browse_more_options">Diğer seçenekler</string>
+    <string name="browse_row_popular">Popüler</string>
+    <string name="browse_row_in_theatres">Sinemalarda</string>
+    <string name="browse_row_airing">Şu an yayında</string>
+    <string name="browse_row_new_streaming">Dijitalde yeni</string>
+    <string name="browse_row_new_netflix">Netflix’te yeni</string>
+    <string name="about_justwatch_credit">Yayın platformu verileri JustWatch tarafından sağlanır.</string>
 </resources>

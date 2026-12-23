@@ -12,4 +12,10 @@
     <string name="browse_filter_sort_active">Фільтр і сортування · %1$s+</string>
     <string name="browse_row_my_list">Мій список</string>
     <string name="browse_more_options">Інші параметри</string>
+    <string name="browse_row_popular">Популярне</string>
+    <string name="browse_row_in_theatres">У кінотеатрах</string>
+    <string name="browse_row_airing">Зараз в ефірі</string>
+    <string name="browse_row_new_streaming">Нове у стримінгу</string>
+    <string name="browse_row_new_netflix">Нове на Netflix</string>
+    <string name="about_justwatch_credit">Дані про доступність у стримінгу надає JustWatch.</string>
 </resources>

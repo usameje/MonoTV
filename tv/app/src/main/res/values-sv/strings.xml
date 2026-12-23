@@ -12,4 +12,10 @@
     <string name="browse_filter_sort_active">Filtrera och sortera · %1$s+</string>
     <string name="browse_row_my_list">Min lista</string>
     <string name="browse_more_options">Fler alternativ</string>
+    <string name="browse_row_popular">Populärt</string>
+    <string name="browse_row_in_theatres">På bio</string>
+    <string name="browse_row_airing">Sänds nu</string>
+    <string name="browse_row_new_streaming">Nytt på streaming</string>
+    <string name="browse_row_new_netflix">Nytt på Netflix</string>
+    <string name="about_justwatch_credit">Uppgifter om streamingtillgänglighet från JustWatch.</string>
 </resources>
