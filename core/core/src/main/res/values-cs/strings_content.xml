@@ -68,12 +68,14 @@
     <string name="content_category_restore_nothing">Kategorie už má výchozí stav playlistu</string>
     <string name="content_category_lock">Zamknout PINem</string>
     <string name="content_category_locked_placeholder">Tato kategorie je uzamčena</string>
+    <string name="content_not_for_profile">V tomto profilu není k dispozici</string>
     <plurals name="content_category_pin_wait">
         <item quantity="one">Příliš mnoho chybných PINů. Zkuste to znovu za <xliff:g id="count">%1$d</xliff:g> sekundu</item>
         <item quantity="few">Příliš mnoho chybných PINů. Zkuste to znovu za <xliff:g id="count">%1$d</xliff:g> sekundy</item>
         <item quantity="many">Příliš mnoho chybných PINů. Zkuste to znovu za <xliff:g id="count">%1$d</xliff:g> sekund</item>
         <item quantity="other">Příliš mnoho chybných PINů. Zkuste to znovu za <xliff:g id="count">%1$d</xliff:g> sekund</item>
     </plurals>
+    <string name="content_pin_unlocks">Odemkne: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">Přesunout do kategorie…</string>
     <string name="content_remove_from_category">Odebrat z této kategorie</string>
     <string name="content_download">Stáhnout</string>
@@ -152,6 +154,7 @@
     <string name="content_catchup_jump_programme_start_at">Začalo v <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_epg_match_prompt">Vyberte kanál EPG pro „<xliff:g id="channel">%1$s</xliff:g>“.</string>
     <string name="content_epg_match_prompt_current">Vyberte kanál EPG pro „<xliff:g id="channel">%1$s</xliff:g>“. Aktuální: <xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">Aktuální spárování:</string>
     <string name="content_search_guide_channels">Hledat kanály EPG…</string>
     <string name="content_no_epg_data">Zatím nejsou k dispozici žádná data EPG — přidejte zdroj EPG v Nastavení.</string>
     <string name="content_no_guide_channels">Žádné kanály EPG neodpovídají „<xliff:g id="query">%1$s</xliff:g>“.</string>

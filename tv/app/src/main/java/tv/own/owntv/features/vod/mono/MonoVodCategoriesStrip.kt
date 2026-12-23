@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -39,8 +39,8 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.restoreFocusWhenPlaced
-import tv.own.owntv.ui.components.mono.HomePosterSkeleton
 import tv.own.owntv.ui.shared.components.MonoCountBadge
+import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -130,7 +130,7 @@ internal fun MonoVodCategoriesStrip(
                         icon = OwnTVIcon.LIST,
                         count = null,
                         onClick = onOpenAllCategories,
-                        modifier = returning(CARD_ALL_CATEGORIES),
+                        modifier = returning(CARD_ALL_CATEGORIES).onFocusChanged { if (it.isFocused) VodPerf.tileFocused(CARD_ALL_CATEGORIES) },
                     )
                 }
                 items(quickItems, key = { it.key.toString() }, contentType = { "mono_cat_tile" }) { item ->
@@ -140,12 +140,14 @@ internal fun MonoVodCategoriesStrip(
                         is LiveKey.Folder -> ui.categoryCounts[k.id]?.takeIf { it > 0 }
                         else -> null
                     }
+                    val category = monoVodCategory(item, ui.allLabelRes)
                     CategoryQuickTile(
-                        label = monoVodCategoryLabel(item, ui.allLabelRes),
+                        label = category.name,
+                        badge = category.detail,
                         icon = item.icon,
                         count = count,
                         onClick = { onOpenCategory(item.key, cardKey) },
-                        modifier = returning(cardKey),
+                        modifier = returning(cardKey).onFocusChanged { if (it.isFocused) VodPerf.tileFocused(VodPerf.tileKey(item.key)) },
                     )
                 }
             }
@@ -160,6 +162,7 @@ private fun CategoryQuickTile(
     count: Int?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    badge: String? = null,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
@@ -187,32 +190,9 @@ private fun CategoryQuickTile(
             overflow = TextOverflow.Ellipsis,
             textDirection = TextDirection.Content,
         )
+        if (badge != null) MonoTechBadge(badge, onFocusFill = focused)
         if (count != null) {
             MonoCountBadge(count, focused)
-        }
-    }
-}
-
-@Composable
-internal fun MonoVodSkeletonRow(title: String) {
-    val spacing = MonoThemeTokens.spacing
-    Column(Modifier.fillMaxWidth().padding(bottom = spacing.rowGap)) {
-        MonoText(
-            text = title,
-            style = MonoThemeTokens.typography.heading,
-            color = MonoThemeTokens.colors.onBackground,
-            maxLines = 1,
-            modifier = Modifier.padding(horizontal = spacing.tvSafeHorizontal),
-        )
-        Spacer(Modifier.height(spacing.md))
-        // As ContentRow lays out the hub's home posters; more than fit run off the end.
-        Row(
-            Modifier
-                .wrapContentWidth(Alignment.Start, unbounded = true)
-                .padding(start = spacing.tvSafeHorizontal),
-            horizontalArrangement = Arrangement.spacedBy(spacing.lg),
-        ) {
-            repeat(10) { HomePosterSkeleton() }
         }
     }
 }

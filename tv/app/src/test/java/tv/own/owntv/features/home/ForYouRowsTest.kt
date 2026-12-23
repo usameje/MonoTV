@@ -22,9 +22,7 @@ import tv.own.owntv.features.home.foryou.forYouDisplayTitle
 import tv.own.owntv.features.home.foryou.heroTrendingEnabled
 import tv.own.owntv.features.home.foryou.mergeContinueEntries
 import tv.own.owntv.features.home.foryou.movieMetaKey
-import tv.own.owntv.features.home.foryou.resolveForYouRating
 import tv.own.owntv.features.home.foryou.visibleForYouRows
-import tv.own.owntv.ui.shared.components.RatingSource
 
 class ForYouRowsTest {
 
@@ -176,17 +174,6 @@ class ForYouRowsTest {
         assertEquals("Dune: Part Two", forYouDisplayTitle("Dune: Part Two", "TOP: Dune 2", "AR-MA: Dune 2"))
         assertEquals("NCIS: Los Angeles", forYouDisplayTitle(null, "NCIS: Los Angeles", "EN| NCIS: Los Angeles"))
         assertEquals("CSI: Miami", forYouDisplayTitle(null, null, "CSI: Miami"))
-    }
-
-    @Test
-    fun resolveForYouRatingPrefersLocalImdbAndDoesNotMislabelProviderRatings() {
-        assertEquals(null to RatingSource.PROVIDER, resolveForYouRating(null, null, 0.0, true))
-        assertEquals(null to RatingSource.PROVIDER, resolveForYouRating(0.0, 0.0, 0.0, false))
-        assertEquals(null to RatingSource.PROVIDER, resolveForYouRating(-1.0, Double.NaN, Double.NaN, true))
-        assertEquals(7.8 to RatingSource.PROVIDER, resolveForYouRating(null, null, 7.8, true))
-        assertEquals(8.4 to RatingSource.TMDB, resolveForYouRating(null, 8.4, 7.8, true))
-        assertEquals(8.4 to RatingSource.TMDB, resolveForYouRating(null, 8.4, 7.8, false))
-        assertEquals(9.1 to RatingSource.IMDB, resolveForYouRating(9.1, 8.4, 7.8, false))
     }
 
     private fun movie(id: Long, backdrop: String?) = MovieEntity(

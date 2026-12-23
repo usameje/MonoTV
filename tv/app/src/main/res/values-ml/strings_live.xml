@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">ക്രമീകരണങ്ങളിൽ ലൈവ് പ്രിവ്യൂ ഓഫാണ്</string>
+    <string name="live_preview_offline">ഇന്റർനെറ്റ് കണക്ഷൻ ഇല്ല</string>
+    <string name="live_preview_account_busy">ഈ അക്കൗണ്ട് ഇപ്പോൾ മറ്റെവിടെയോ പ്ലേ ചെയ്യുന്നു</string>
+    <string name="live_preview_refused">ദാതാവ് ഈ ചാനൽ നിരസിച്ചു</string>
+    <string name="live_preview_not_found">ദാതാവിന്റെ പക്കൽ ഈ ചാനൽ ഇപ്പോൾ ഇല്ല</string>
+    <string name="live_preview_no_answer">ദാതാവ് പ്രതികരിക്കുന്നില്ല</string>
+    <string name="live_preview_format">ഈ ചാനലിന്റെ ഫോർമാറ്റ് ഈ ടിവിക്ക് പ്ലേ ചെയ്യാനാവില്ല</string>
+    <string name="live_preview_protected">ഈ ചാനൽ പകർപ്പ്-സംരക്ഷിതമാണ്</string>
+    <string name="live_preview_decoder_busy">ടിവിയുടെ വീഡിയോ ഡീകോഡർ തിരക്കിലാണ്</string>
+    <string name="live_preview_failed">ഈ ചാനൽ ഇപ്പോൾ പ്ലേ ആകുന്നില്ല</string>
+    <string name="live_search_again">വീണ്ടും തിരയുക</string>
+    <string name="live_failure_title">ഈ ചാനൽ ഇപ്പോൾ ലഭ്യമല്ല</string>
+    <string name="live_failure_title_tv">ഈ ചാനൽ ഈ ടിവിയിൽ പ്ലേ ചെയ്യാനാവില്ല</string>
+    <string name="live_failure_not_sent">ദാതാവ് ഇപ്പോൾ ഈ ചാനൽ അയയ്ക്കുന്നില്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="live_failure_not_found">ദാതാവിന്റെ പക്കൽ ഈ ചാനൽ ഇപ്പോൾ ഇല്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="live_failure_no_answer">ദാതാവ് പ്രതികരിക്കുന്നില്ല. അൽപ്പസമയത്തിനുശേഷം വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="live_failure_refused">ദാതാവ് ഈ ചാനൽ നിരസിച്ചു. ഇതിനെക്കുറിച്ച് അവരോട് ചോദിക്കുക.</string>
+    <string name="live_failure_connection">ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിക്കുക.</string>
+    <string name="live_failure_account">ഈ അക്കൗണ്ട് ഇപ്പോൾ മറ്റെവിടെയോ പ്ലേ ചെയ്യുന്നു. മറ്റേ ഉപകരണത്തിൽ ഇത് നിർത്തി വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="live_failure_format">ഈ ചാനലിന്റെ ഫോർമാറ്റ് ഈ ടിവിക്ക് പ്ലേ ചെയ്യാനാവില്ല. മറ്റൊരു ചാനൽ തിരഞ്ഞെടുക്കുക.</string>
+    <string name="live_failure_protected">ഈ ചാനൽ പകർപ്പ്-സംരക്ഷിതമാണ്. മറ്റൊരു ചാനൽ തിരഞ്ഞെടുക്കുക.</string>
+    <string name="live_failure_decoder">ടിവി മറ്റൊരു വീഡിയോ പ്ലേ ചെയ്യുന്ന തിരക്കിലാണ്. അൽപ്പസമയത്തിനുശേഷം വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="live_failure_failed">ഇത് ആരംഭിച്ചില്ല. അൽപ്പസമയത്തിനുശേഷം വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="live_failure_change_channel">ചാനൽ മാറ്റുക</string>
+    <string name="live_pill_guide">ടിവി ഗൈഡ്</string>
+    <string name="live_pill_channels">ചാനലുകൾ</string>
+    <string name="live_without_guide">ഗൈഡ് ഇല്ലാത്തവ (%1$s)</string>
+    <string name="live_no_guide_in_list">ഈ ചാനലുകൾക്ക് ടിവി ഗൈഡ് ഇല്ല</string>
+    <string name="live_match_guide">ഗൈഡ് ചേർക്കുക</string>
+    <string name="live_empty_favorites">ഇവിടെ ചേർക്കാൻ ഒരു ചാനലിൽ OK അമർത്തിപ്പിടിക്കുക</string>
+    <string name="live_empty_history">നിങ്ങൾ കാണുന്ന ചാനലുകൾ ഇവിടെ ദൃശ്യമാകും</string>
+    <string name="browse_empty_my_list_movies">ഇവിടെ ചേർക്കാൻ ഒരു സിനിമയിൽ OK അമർത്തിപ്പിടിക്കുക</string>
+    <string name="browse_empty_my_list_series">ഇവിടെ ചേർക്കാൻ ഒരു സീരീസിൽ OK അമർത്തിപ്പിടിക്കുക</string>
+    <string name="search_empty_hint">അക്ഷരവിന്യാസം പരിശോധിക്കുക അല്ലെങ്കിൽ ചെറിയൊരു വാക്ക് പരീക്ഷിക്കുക</string>
+    <string name="live_home_empty">നിങ്ങളുടെ പ്രിയപ്പെട്ടവയും കാണുന്ന ചാനലുകളും ഇവിടെ ദൃശ്യമാകും</string>
+    <string name="live_remove_recent">അടുത്തിടെ കണ്ടത് എന്നതിൽ നിന്ന് നീക്കുക</string>
+    <string name="live_search_hint">ചാനലുകളും വിഭാഗങ്ങളും…</string>
+</resources>

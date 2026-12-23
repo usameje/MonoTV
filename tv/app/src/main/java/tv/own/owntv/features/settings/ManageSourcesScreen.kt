@@ -397,6 +397,8 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
                 onSkip = { vm.skipConnectionMeasurement() },
                 ignoreLimit = src?.ignoreConnectionLimit,
                 onToggleIgnoreLimit = { src?.let { vm.setIgnoreConnectionLimit(it, !it.ignoreConnectionLimit) } },
+                providerGuide = src?.useProviderGuide,
+                onToggleProviderGuide = { src?.let { vm.setUseProviderGuide(it, !it.useProviderGuide) } },
             )
         }
 
@@ -619,6 +621,9 @@ internal fun SourceTestDialog(
     /** The playlist's "Ignore connection limit"; null hides the button (no saved playlist). */
     ignoreLimit: Boolean? = null,
     onToggleIgnoreLimit: () -> Unit = {},
+    /** The playlist's "Use the provider's guide"; null hides the button (no saved playlist). */
+    providerGuide: Boolean? = null,
+    onToggleProviderGuide: () -> Unit = {},
 ) {
     val focus = remember { FocusRequester() }
     // Keyed on *which* button carries the requester, not on first composition: while measuring it is
@@ -649,6 +654,14 @@ internal fun SourceTestDialog(
                     height = 56.mpx, textSize = 19,
                 )
             }
+            if (providerGuide != null && state is SourceTestUi.Done) {
+                tv.own.owntv.ui.stage.StageButton(
+                    stringResource(R.string.settings_sources_provider_guide),
+                    onClick = onToggleProviderGuide,
+                    trailing = stringResource(if (providerGuide) R.string.common_on else R.string.common_off),
+                    height = 56.mpx, textSize = 19,
+                )
+            }
             // While measuring, the only honest button abandons it: OK would suggest the answer is in.
             if (state is SourceTestUi.Measuring) {
                 tv.own.owntv.ui.stage.StageButton(stringResource(R.string.settings_sources_probe_skip), onClick = onSkip ?: onDismiss, height = 56.mpx, textSize = 19, tinted = true, modifier = Modifier.focusRequester(focus))
@@ -674,6 +687,9 @@ internal fun SourceTestDialog(
                 SourceTestReport(state.result, state.limit)
                 if (ignoreLimit == true) {
                     Text(stringResource(R.string.settings_sources_ignore_limit_on), style = tv.own.owntv.ui.theme.stageText(17, 500), color = tv.own.owntv.ui.theme.StageColors.Muted)
+                }
+                if (providerGuide != null) {
+                    Text(stringResource(R.string.settings_sources_provider_guide_info), style = tv.own.owntv.ui.theme.stageText(17, 500), color = tv.own.owntv.ui.theme.StageColors.Muted)
                 }
             }
         }

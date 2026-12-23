@@ -62,11 +62,13 @@
     <string name="content_category_restore_nothing">La catégorie est déjà conforme à la liste de lecture</string>
     <string name="content_category_lock">Verrouiller avec un PIN</string>
     <string name="content_category_locked_placeholder">Cette catégorie est verrouillée</string>
+    <string name="content_not_for_profile">Non disponible sur ce profil</string>
     <plurals name="content_category_pin_wait">
         <item quantity="one">Trop de PIN erronés. Réessayez dans <xliff:g id="count">%1$d</xliff:g> seconde</item>
         <item quantity="many">Trop de PIN erronés. Réessayez dans <xliff:g id="count">%1$d</xliff:g> secondes</item>
         <item quantity="other">Trop de PIN erronés. Réessayez dans <xliff:g id="count">%1$d</xliff:g> secondes</item>
     </plurals>
+    <string name="content_pin_unlocks">Déverrouille : <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">Déplacer vers une catégorie…</string>
     <string name="content_remove_from_category">Retirer de cette catégorie</string>
     <string name="content_download">Télécharger</string>
@@ -143,6 +145,7 @@
     <string name="content_catchup_jump_programme_start_at">A commencé à <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_epg_match_prompt">Choisissez la chaîne du guide pour « <xliff:g id="channel">%1$s</xliff:g> ».</string>
     <string name="content_epg_match_prompt_current">Choisissez la chaîne du guide pour « <xliff:g id="channel">%1$s</xliff:g> ». Association actuelle : <xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">Association actuelle\u00a0:</string>
     <string name="content_search_guide_channels">Rechercher des chaînes du guide…</string>
     <string name="content_no_epg_data">Aucune donnée EPG pour le moment — ajoutez une source EPG dans les paramètres.</string>
     <string name="content_no_guide_channels">Aucune chaîne du guide ne correspond à « <xliff:g id="query">%1$s</xliff:g> ».</string>

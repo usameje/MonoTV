@@ -68,12 +68,14 @@
     <string name="content_category_restore_nothing">Kategoria ma już ustawienia listy</string>
     <string name="content_category_lock">Zablokuj PIN-em</string>
     <string name="content_category_locked_placeholder">Ta kategoria jest zablokowana</string>
+    <string name="content_not_for_profile">Niedostępne na tym profilu</string>
     <plurals name="content_category_pin_wait">
         <item quantity="one">Zbyt wiele błędnych PIN-ów. Spróbuj ponownie za <xliff:g id="count">%1$d</xliff:g> sekundę</item>
         <item quantity="few">Zbyt wiele błędnych PIN-ów. Spróbuj ponownie za <xliff:g id="count">%1$d</xliff:g> sekundy</item>
         <item quantity="many">Zbyt wiele błędnych PIN-ów. Spróbuj ponownie za <xliff:g id="count">%1$d</xliff:g> sekund</item>
         <item quantity="other">Zbyt wiele błędnych PIN-ów. Spróbuj ponownie za <xliff:g id="count">%1$d</xliff:g> sekund</item>
     </plurals>
+    <string name="content_pin_unlocks">Odblokowuje: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">Przenieś do kategorii…</string>
     <string name="content_remove_from_category">Usuń z tej kategorii</string>
     <string name="content_download">Pobierz</string>
@@ -152,6 +154,7 @@
     <string name="content_catchup_jump_programme_start_at">Rozpoczęto o <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_epg_match_prompt">Wybierz kanał przewodnika dla „<xliff:g id="channel">%1$s</xliff:g>”.</string>
     <string name="content_epg_match_prompt_current">Wybierz kanał przewodnika dla „<xliff:g id="channel">%1$s</xliff:g>”. Bieżące dopasowanie: <xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">Bieżące dopasowanie:</string>
     <string name="content_search_guide_channels">Wyszukaj kanały przewodnika…</string>
     <string name="content_no_epg_data">Nie ma jeszcze danych EPG — dodaj źródło EPG w Ustawieniach.</string>
     <string name="content_no_guide_channels">Żaden kanał przewodnika nie pasuje do „<xliff:g id="query">%1$s</xliff:g>”.</string>

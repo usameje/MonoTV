@@ -44,7 +44,6 @@ import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.ContentOrderDao
 import tv.own.owntv.core.database.dao.CustomCategoryDao
-import tv.own.owntv.core.database.dao.EpgDao
 import tv.own.owntv.core.database.dao.FavoriteDao
 import tv.own.owntv.core.database.dao.HistoryDao
 import tv.own.owntv.core.database.dao.ProfileDao
@@ -118,14 +117,12 @@ class LiveViewModel(
     private val streamUrlResolver: StreamUrlResolver,
     private val syncScheduler: CatalogSyncScheduler,
     private val startupSelection: StartupLiveSelection,
-    epgDao: EpgDao,
+    /** The same candidate set the Guide's picker uses — filtered by no source. */
+    private val guideCandidates: tv.own.owntv.core.epg.GuideCandidates,
     /** The app-wide reader the Guide uses too — one now/next cache, not two. */
     private val epgReader: LiveEpgReader,
 ) : ViewModel() {
 
-
-    /** The same candidate set the Guide's picker uses — filtered by no source. */
-    private val guideCandidates = tv.own.owntv.core.epg.GuideCandidates(epgDao)
 
     private val ctx: StateFlow<ActiveProfileSources> = activeProfileSources(settings, sourceDao)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ActiveProfileSources(-1L, emptyList()))
@@ -602,6 +599,9 @@ class LiveViewModel(
         _query.value = ""
         viewModelScope.launch { settings.setLastLiveCategory(key.serialize()) }
     }
+
+    // A playlist's guide was turned on or off (by a restore or a sync): what was read of it is let go.
+    init { viewModelScope.launch { epgReader.guideChanges.collect { _nowPlaying.value = emptyMap() } } }
 
     /**
      * Read the guide for the rows the user can see, in one query.

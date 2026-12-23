@@ -40,6 +40,10 @@ interface CustomCategoryDao {
     @Query("SELECT DISTINCT contextKey FROM custom_category_members WHERE profileId = :profileId AND mediaType = :type")
     fun observeContextKeys(profileId: Long, type: MediaType): Flow<List<String>>
 
+    /** Every item this profile put in any custom category of the section. */
+    @Query("SELECT DISTINCT itemId FROM custom_category_members WHERE profileId = :profileId AND mediaType = :type")
+    fun observeItemIds(profileId: Long, type: MediaType): Flow<List<Long>>
+
     /** Replaces a context's entire membership in one transaction (commit point of a Move). */
     @Transaction
     suspend fun replaceContext(profileId: Long, type: MediaType, contextKey: String, rows: List<CustomCategoryMemberEntity>) {

@@ -35,6 +35,9 @@ import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.R
+import tv.own.owntv.core.database.entity.matchName
+import tv.own.owntv.core.live.LiveNames
+import tv.own.owntv.features.live.LocalChannelNames
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 import tv.own.owntv.ui.theme.stageAccent
@@ -348,8 +351,8 @@ internal fun ZoomDialog(current: ZoomMode, onSelect: (ZoomMode) -> Unit, onDismi
 /** Auto (Settings → Maximum video quality), then every height this stream offers, highest first. */
 /**
  * "Sources": the playing channel and its other versions, best picture first, the one on screen ringed.
- * Each row names the version, then its category and playlist, with the provider's quality marks at the
- * end. Opens once the list is read (a quick indexed lookup, then cached for the channel).
+ * Each row names the version, then its category and playlist, with the provider's own quality words as
+ * plain text and the measured quality as a badge at the end. Opens once the list is read (a quick indexed lookup, then cached for the channel).
  */
 @Composable
 internal fun SourcesDialog(sources: HudSources, onDismiss: () -> Unit) {
@@ -360,17 +363,19 @@ internal fun SourcesDialog(sources: HudSources, onDismiss: () -> Unit) {
     BackHandler { onDismiss() }
     val separator = stringResource(R.string.content_epg_bits_separator)
     val focusIndex = list.indexOfFirst { it.channel.id == sources.playingId }.coerceAtLeast(0)
+    val names = LocalChannelNames.current
     DialogScaffold(title = stringResource(R.string.player_tool_sources), onDismiss = onDismiss) {
         items(list.size) { index ->
             val v = list[index]
             val playing = v.channel.id == sources.playingId
             tv.own.owntv.ui.stage.StagePopupOption(
-                title = v.name,
-                subtitle = listOfNotNull(v.categoryName, v.playlistName).filter { it.isNotBlank() }.distinct().joinToString(separator).ifEmpty { null },
-                value = v.tags.joinToString(" ").ifEmpty { null },
+                title = names.of(v.channel).name,
+                subtitle = listOfNotNull(v.categoryName?.let { LiveNames.read(it).name }, v.playlistName).filter { it.isNotBlank() }.distinct().joinToString(separator).ifEmpty { null },
+                value = LiveNames.read(v.channel.matchName).tags.joinToString(" ").ifEmpty { null },
                 chosen = playing,
                 modifier = if (index == focusIndex) Modifier.focusRequester(focus) else Modifier,
                 leading = { f -> tv.own.owntv.ui.stage.StagePopupRadio(playing, f) },
+                trailing = v.measured?.let { badge -> { tv.own.owntv.ui.stage.StageTag(badge) } },
                 onClick = { onDismiss(); if (!playing) sources.onPick(v.channel) },
             )
         }

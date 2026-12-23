@@ -1,30 +1,35 @@
 package tv.own.owntv.features.vod.mono
 
 import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
+import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.categorylock.CategoryLockViewModel
 import tv.own.owntv.features.live.LiveRailItem
-import tv.own.owntv.features.settings.SettingsViewModel
+import tv.own.owntv.features.live.collectRowsOf
 import tv.own.owntv.R
+import tv.own.owntv.features.vod.mono.VodPerf.vodKeyTimes
 import tv.own.owntv.ui.components.mono.MonoToast
 import tv.own.owntv.ui.components.mono.rememberFocusedBounds
 import tv.own.owntv.ui.components.mono.trackFocusedBounds
@@ -51,8 +56,14 @@ internal class MonoBrowseContext<T : Any>(
 
     fun openDetails(item: T, rowKey: String, cardKey: Any) {
         val inGrid = model.nav.level.value is MonoBrowseLevel.Grid
-        model.nav.setRestore(detailsRestore(rowKey, inGrid, model.id(item), cardKey))
+        VodPerf.detailsAsked(model.id(item))
+        model.nav.setRestore(detailsRestore(rowKey, inGrid, model.id(item), cardKey, indexInGrid(item)))
         model.open(item)
+    }
+
+    /** Where [item] is in the grid's whole list, not only in the loaded part. */
+    private fun indexInGrid(item: T): Int = pager.itemSnapshotList.run {
+        placeholdersBefore + items.indexOfFirst { model.id(it) == model.id(item) }.coerceAtLeast(0)
     }
 
     /** OK on a Continue watching card: the player, then back to this card; Details when only the show is left. */
@@ -83,7 +94,8 @@ internal class MonoBrowseContext<T : Any>(
             model.nav.moveTo(item.key)
             model.select(item.key)
         } else {
-            openGrid(item.key, HUB_ROW_CATEGORIES, item.key.toString())
+            // Back returns to the chip that opened the picker: most categories have none of their own.
+            openGrid(item.key, HUB_ROW_CATEGORIES, CARD_ALL_CATEGORIES)
         }
     }
 }
@@ -104,6 +116,7 @@ internal fun <T : Any> MonoBrowseScreen(
     onEntryHook: (((() -> Boolean)?) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    remember(model) { VodPerf.pageEntered(model.series, back = model.nav.restore.value != null) }
     val railItems by model.railItems.collectAsStateWithLifecycle()
     val selectedKey by model.selectedKey.collectAsStateWithLifecycle()
     val level by model.nav.level.collectAsStateWithLifecycle()
@@ -114,21 +127,21 @@ internal fun <T : Any> MonoBrowseScreen(
         host = host,
         dialogs = remember(model.series) { MonoBrowseDialogs() },
         lockVm = koinViewModel(),
-        pager = model.pager.collectAsLazyPagingItems(),
+        pager = model.pager.collectRowsOf((level as? MonoBrowseLevel.Grid)?.key ?: selectedKey),
         railItems = railItems,
         selectedKey = selectedKey,
         cards = monoCardTraits(model),
         onEntryHook = onEntryHook,
     )
-    val gridState = rememberBrowseGridState(model.series, selectedKey)
+    val gridState = rememberBrowseGridState(model, selectedKey, (level as? MonoBrowseLevel.Grid)?.visit)
 
     RestoreHeroFocus(context, restoreFocus, onRestored)
     BrowseEffects(context, level, gridState)
     when (val current = level) {
-        is MonoBrowseLevel.Grid -> MonoBrowseGrid(context, current, gridState, modifier.trackFocusedBounds(focused))
+        is MonoBrowseLevel.Grid -> MonoBrowseGrid(context, current, gridState, modifier.trackFocusedBounds(focused).vodKeyTimes())
         MonoBrowseLevel.Hub -> {
             val resources = LocalContext.current.resources
-            MonoBrowseHub(context, { toast.show(resources.getString(it)) }, modifier.trackFocusedBounds(focused))
+            MonoBrowseHub(context, { toast.show(resources.getString(it)) }, modifier.trackFocusedBounds(focused).vodKeyTimes())
         }
     }
     MonoBrowseOverlays(context, toast)
@@ -138,35 +151,41 @@ internal fun <T : Any> MonoBrowseScreen(
 
 @Composable
 private fun <T : Any> monoCardTraits(model: MonoVodModel<T>): MonoCardTraits<T> {
-    val cachedPosters by model.cachedPosters.collectAsStateWithLifecycle()
-    val artwork by model.artwork.collectAsStateWithLifecycle()
-    fun images(item: T) = monoCardImages(
-        model.providerPoster(item),
-        artwork[model.id(item)]?.posterUrl ?: cachedPosters[model.id(item)],
-    )
-    return MonoCardTraits(
-        id = model::id,
-        title = model::title,
-        poster = { images(it).first },
-        year = { model.year(it)?.toString() },
-        rating = model::rating,
-        posterFallback = { images(it).second },
-        providerBackdrop = model::providerBackdrop,
-        art = { artwork[model.id(it)] },
-        requestArtwork = model::requestFacts,
-        claimHint = model::claimHoldHint,
-    )
+    val cachedPosters = model.cachedPosters.collectAsStateWithLifecycle()
+    val artwork = model.artwork.collectAsStateWithLifecycle()
+    // Kept, with the maps read inside: a picture that arrives redraws its own card, not every card.
+    return remember(model, cachedPosters, artwork) {
+        fun images(item: T) = monoCardImages(
+            model.providerPoster(item),
+            artwork.value[model.id(item)]?.posterUrl ?: cachedPosters.value[model.id(item)],
+        )
+        MonoCardTraits(
+            id = model::id,
+            title = model::title,
+            poster = { images(it).first },
+            year = { model.year(it)?.toString() },
+            rating = model::rating,
+            posterFallback = { images(it).second },
+            providerBackdrop = model::providerBackdrop,
+            art = { artwork.value[model.id(it)] },
+            requestArtwork = model::requestFacts,
+        )
+    }
 }
 
 @Composable
-private fun rememberBrowseGridState(series: Boolean, selectedKey: LiveKey): LazyGridState {
-    val settings: SettingsViewModel = koinViewModel()
+private fun rememberBrowseGridState(model: MonoVodModel<*>, selectedKey: LiveKey, visit: Int?): LazyGridState {
+    val settings = koinInject<MonoBrowseSettings>()
     val remembersMovies by settings.rememberLastMovies.collectAsStateWithLifecycle()
     val remembersSeries by settings.rememberLastSeries.collectAsStateWithLifecycle()
-    val shared = rememberLazyGridState()
+    // Back from Details the grid starts at the card left: started at the top, it would read the first titles
+    // and drop the ones around that card from memory.
+    val start = remember(visit) { (model.nav.restore.value as? MonoVodRestore.Grid)?.index ?: 0 }
+    // One for each visit, so that a newly chosen category never opens at the last one's place.
+    val shared = rememberSaveable(visit, saver = LazyGridState.Saver) { LazyGridState(firstVisibleItemIndex = start) }
     val perCategory = remember { mutableStateMapOf<LiveKey, LazyGridState>() }
-    val remembers = if (series) remembersSeries else remembersMovies
-    return if (remembers) perCategory.getOrPut(selectedKey) { LazyGridState() } else shared
+    val remembers = if (model.series) remembersSeries else remembersMovies
+    return if (remembers) perCategory.getOrPut(selectedKey) { LazyGridState(firstVisibleItemIndex = if (perCategory.isEmpty()) start else 0) } else shared
 }
 
 /** Returning from Details or the player: a hero restore lands on Play; rows and grid restore themselves. */
@@ -203,12 +222,14 @@ private fun <T : Any> BrowseEffects(context: MonoBrowseContext<T>, level: MonoBr
         onDispose { if (model.nav.level.value is MonoBrowseLevel.Hub) model.setSessionRatingFilter(null) }
     }
     LaunchedEffect(level) {
+        HeldKey.reset()
         val grid = level as? MonoBrowseLevel.Grid
         if (grid == null) {
             model.showSort(null)
             model.setSessionRatingFilter(RatingFilterOption.ALL)
             model.refreshFavorites()
         } else {
+            VodPerf.gridAsked(grid.key)
             model.select(grid.key)
         }
     }
@@ -226,16 +247,20 @@ private fun <T : Any> MonoBrowseGrid(
     modifier: Modifier,
 ) {
     val model = context.model
-    val selected by model.selected.collectAsStateWithLifecycle()
-    // The focused title's trailer key, from the cache, after the usual focus rest.
-    LaunchedEffect(selected) {
-        val item = selected ?: return@LaunchedEffect
-        delay(MonoBrowseMetrics.HeroDebounceMs)
-        model.noteTrailer(item)
+    // The focused title's trailer key, from the cache, after the usual focus rest. The focused title is
+    // never read here: a focus step must not rebuild the page and its cards.
+    LaunchedEffect(model) {
+        model.selected.collectLatest { item ->
+            if (item == null) return@collectLatest
+            delay(MonoBrowseMetrics.HeroDebounceMs)
+            model.noteTrailer(item)
+        }
     }
+    GridLoads(context, grid)
     MonoVodCategoryGridScreen(
         monoBrowse = context.host,
-        ui = gridUi(context, grid, gridState, selected),
+        ui = gridUi(context, grid, gridState),
+        hero = { gridHero(context) },
         cards = context.cards,
         actions = gridActions(context, grid),
         onEntryHook = context.onEntryHook,
@@ -243,38 +268,65 @@ private fun <T : Any> MonoBrowseGrid(
     )
 }
 
+/** What follows the loaded titles; apart, so that a loaded page of titles redraws nothing here. */
+@Composable
+private fun <T : Any> GridLoads(context: MonoBrowseContext<T>, grid: MonoBrowseLevel.Grid) {
+    val pager = context.pager
+    LaunchedEffect(grid.key, pager.itemCount > 0) { if (pager.itemCount > 0) VodPerf.gridShown(grid.key, pager.itemCount) }
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.loadState.run { refresh is LoadState.Loading || append is LoadState.Loading || prepend is LoadState.Loading } }
+            .distinctUntilChanged().collect { VodPerf.gridReads(it, pager.itemCount) }
+    }
+    // A page of titles at a time, in one query.
+    LaunchedEffect(pager.itemCount) { context.model.requestSeasonCounts(pager.itemSnapshotList.items.map(context.model::id)) }
+}
+
+/** The focused title's header (the first title's before any had focus). Only the hero reads it. */
+@Composable
+private fun <T : Any> gridHero(context: MonoBrowseContext<T>): MonoVodHeroInfo? {
+    val model = context.model
+    val selected by model.selected.collectAsStateWithLifecycle()
+    val item = selected ?: context.pager.itemSnapshotList.items.firstOrNull() ?: return null
+    val texts = headerTexts(model, item)
+    return VodPerf.hero { model.heroInfo(item, context.cards.poster(item), texts) }
+}
+
+@Composable
+private fun <T : Any> headerTexts(model: MonoVodModel<T>, item: T): MonoHeaderTexts {
+    val mode by model.metadataMode.collectAsStateWithLifecycle()
+    val counts = model.seasonCounts.collectAsStateWithLifecycle()
+    val seasons by remember(counts, model.id(item)) { derivedStateOf { counts.value[model.id(item)] } }
+    val ratings = model.imdbRatings.collectAsStateWithLifecycle()
+    val imdb by remember(ratings, model.id(item)) { derivedStateOf { ratings.value[model.id(item)] } }
+    return MonoHeaderTexts(mode, currentMetadataLanguage(), seasons, imdb)
+}
+
 @Composable
 private fun <T : Any> gridUi(
     context: MonoBrowseContext<T>,
     grid: MonoBrowseLevel.Grid,
     gridState: LazyGridState,
-    selected: T?,
 ): MonoGridUi<T> {
     val model = context.model
-    val settings: SettingsViewModel = koinViewModel()
+    val settings = koinInject<MonoBrowseSettings>()
     val chNavEnabled by settings.chNavEnabled.collectAsStateWithLifecycle()
     val upSkip by settings.chNavUpSkip.collectAsStateWithLifecycle()
     val downSkip by settings.chNavDownSkip.collectAsStateWithLifecycle()
     val count by model.count.collectAsStateWithLifecycle()
     val searchQuery by model.searchQuery.collectAsStateWithLifecycle()
     val ratingFilter by model.ratingFilter.collectAsStateWithLifecycle()
-    val metadataMode by model.metadataMode.collectAsStateWithLifecycle()
-    val seasonCounts by model.seasonCounts.collectAsStateWithLifecycle()
-    // A page of titles at a time, in one query.
-    LaunchedEffect(context.pager.itemCount) { model.requestSeasonCounts(context.pager.itemSnapshotList.items.map(model::id)) }
     val restore by model.nav.restore.collectAsStateWithLifecycle()
     val sealed = context.selectedItem?.sealed == true
-    val focused = selected ?: context.pager.itemSnapshotList.items.firstOrNull()
     return MonoGridUi(
         series = model.series,
+        myList = grid.key == LiveKey.Favorites,
         categoryLabel = categoryLabel(context, grid.key),
         count = if (sealed) null else count,
         sealed = sealed,
         searchQuery = searchQuery,
         ratingFilter = ratingFilter,
-        hero = focused?.let { model.heroInfo(it, context.cards.poster(it), MonoHeaderTexts(metadataMode, currentMetadataLanguage(), seasonCounts)) },
         gridState = gridState,
-        restoreCardId = (restore as? MonoVodRestore.Grid)?.cardId,
+        restore = restore as? MonoVodRestore.Grid,
         hasAnyModal = context.dialogs.anyOpen,
         chNavEnabled = chNavEnabled,
         chNavUpSkip = upSkip,
@@ -284,10 +336,10 @@ private fun <T : Any> gridUi(
 }
 
 @Composable
-private fun <T : Any> categoryLabel(context: MonoBrowseContext<T>, key: LiveKey): String =
-    if (key == LiveKey.Favorites) stringResource(R.string.browse_row_my_list)
-    else context.selectedItem?.let { monoVodCategoryLabel(it, context.model.allLabelRes) }
-        ?: stringResource(context.model.allLabelRes)
+private fun <T : Any> categoryLabel(context: MonoBrowseContext<T>, key: LiveKey): CategoryLabel =
+    if (key == LiveKey.Favorites) CategoryLabel(stringResource(R.string.browse_row_my_list))
+    else context.selectedItem?.let { monoVodCategory(it, context.model.allLabelRes) }
+        ?: CategoryLabel(stringResource(context.model.allLabelRes))
 
 private fun <T : Any> gridActions(context: MonoBrowseContext<T>, grid: MonoBrowseLevel.Grid): MonoGridActions<T> {
     val model = context.model
@@ -319,39 +371,44 @@ private fun <T : Any> MonoBrowseHub(context: MonoBrowseContext<T>, toast: (Int) 
     val recent by model.recent.collectAsStateWithLifecycle()
     val continueItems by model.continueItems.collectAsStateWithLifecycle()
     val favorites by model.favorites.collectAsStateWithLifecycle()
-    val previews by model.categoryPreviews.collectAsStateWithLifecycle()
-    val artwork by model.artwork.collectAsStateWithLifecycle()
-    val facts by model.facts.collectAsStateWithLifecycle()
-    val metadataMode by model.metadataMode.collectAsStateWithLifecycle()
     val trailerKeys by model.trailerKeys.collectAsStateWithLifecycle()
-    val seasonCounts by model.seasonCounts.collectAsStateWithLifecycle()
-    val texts = MonoHeaderTexts(metadataMode, currentMetadataLanguage(), seasonCounts)
-    val content = HashMap<Long, HeroContent>()
-    for (item in slides + continueItems + favorites + topRated + recent + previews.values.flatten()) {
-        content[model.id(item)] = model.hubContent(item, artwork[model.id(item)], facts[model.id(item)], texts)
+    LaunchedEffect(slides.isNotEmpty()) { if (slides.isNotEmpty()) VodPerf.page(model.series, "slides", slides.size) }
+    LaunchedEffect(topRated.isNotEmpty()) { if (topRated.isNotEmpty()) VodPerf.page(model.series, "highlights", topRated.size) }
+    LaunchedEffect(slides, continueItems, favorites, topRated, recent) {
+        model.requestSeasonCounts((slides + continueItems + favorites + topRated + recent).map(model::id).distinct())
     }
-    LaunchedEffect(content.keys.toSet()) { model.requestSeasonCounts(content.keys.toList()) }
-    val heroSlides = slides.mapNotNull { item -> content[model.id(item)]?.let { item to it } }
     LaunchedEffect(slides) { slides.forEach(model::requestFacts) }
-    LaunchedEffect(heroSlides.size) {
-        val first = heroSlides.firstOrNull()?.first ?: return@LaunchedEffect
+    LaunchedEffect(slides.size) {
+        val first = slides.firstOrNull() ?: return@LaunchedEffect
         delay(MonoBrowseMetrics.HeroDebounceMs)
         model.noteTrailer(first)
     }
     MonoVodHubScreen(
         monoBrowse = context.host,
-        ui = hubUi(context, heroSlides, slides.map { trailerKeys[model.id(it)] }),
+        ui = hubUi(context, slides, slides.map { trailerKeys[model.id(it)] }),
         cards = context.cards,
-        actions = hubActions(context, toast) { item -> content[model.id(item)] },
+        actions = hubActions(context, toast),
         onEntryHook = context.onEntryHook,
         modifier = modifier,
     )
 }
 
+/** One title's hub hero text. It follows that title's own artwork and facts, and only the titles shown in the hero ask for it. */
+@Composable
+private fun <T : Any> hubHeroContent(model: MonoVodModel<T>, item: T): HeroContent {
+    val id = model.id(item)
+    val artwork = model.artwork.collectAsStateWithLifecycle()
+    val known = model.facts.collectAsStateWithLifecycle()
+    val art by remember(artwork, id) { derivedStateOf { artwork.value[id] } }
+    val facts by remember(known, id) { derivedStateOf { known.value[id] } }
+    val texts = headerTexts(model, item)
+    return VodPerf.hero { model.hubContent(item, art, facts, texts) }
+}
+
 @Composable
 private fun <T : Any> hubUi(
     context: MonoBrowseContext<T>,
-    heroSlides: List<Pair<T, HeroContent>>,
+    heroSlides: List<T>,
     trailerKeys: List<String?>,
 ): MonoHubUi<T> {
     val model = context.model
@@ -362,7 +419,6 @@ private fun <T : Any> hubUi(
     val continueCards by model.continueCards.collectAsStateWithLifecycle()
     val allCount by model.allCount.collectAsStateWithLifecycle()
     val counts by model.categoryCounts.collectAsStateWithLifecycle()
-    val previews by model.categoryPreviews.collectAsStateWithLifecycle()
     val restore by model.nav.restore.collectAsStateWithLifecycle()
     val target = restore as? MonoVodRestore.Hub
     return MonoHubUi(
@@ -377,17 +433,17 @@ private fun <T : Any> hubUi(
         recentItems = recent,
         railItems = context.railItems,
         categoryCounts = counts,
-        categoryPreviews = previews,
         continueCards = continueCards,
+        hasAnyModal = context.dialogs.anyOpen,
         restoreRowKey = target?.rowKey,
         restoreCardKey = target?.cardKey,
     )
 }
 
-private fun <T : Any> hubActions(context: MonoBrowseContext<T>, toast: (Int) -> Unit, contentOf: (T) -> HeroContent?): MonoHubActions<T> {
+private fun <T : Any> hubActions(context: MonoBrowseContext<T>, toast: (Int) -> Unit): MonoHubActions<T> {
     val model = context.model
     return MonoHubActions(
-        toHeroContent = { contentOf(it) ?: HeroContent(title = model.name(it), backdrop = null) },
+        heroContent = { hubHeroContent(model, it) },
         onItemFocused = {
             model.focused(it)
             model.focusFacts(it)
@@ -399,7 +455,7 @@ private fun <T : Any> hubActions(context: MonoBrowseContext<T>, toast: (Int) -> 
         onOpenDetails = context::openDetails,
         onContinue = { context.resume(it, toast) },
         onLongPressItem = context.dialogs::showMenu,
-        onRequestCategoryPreview = model::requestCategoryPreview,
+        onLongPressContinue = context.dialogs::showContinueMenu,
         onOpenCategoryPicker = { rowKey, cardKey ->
             model.nav.setRestore(MonoVodRestore.Hub(rowKey, cardKey))
             context.dialogs.pickerOpen = true

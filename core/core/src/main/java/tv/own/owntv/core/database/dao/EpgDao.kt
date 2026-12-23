@@ -60,21 +60,25 @@ interface EpgDao {
     suspend fun clearChannelForSources(epgChannelId: String, sourceIds: List<Long>)
 
     /** The most recently FINISHED programme on a channel (the "Before" slot in the player overlay). */
-    @Query("SELECT * FROM epg_programmes WHERE epgChannelId = :epgChannelId AND stopMs <= :now ORDER BY stopMs DESC LIMIT 1")
-    suspend fun previousProgramme(epgChannelId: String, now: Long): EpgProgrammeEntity?
+    @Query("SELECT * FROM epg_programmes WHERE epgChannelId = :epgChannelId AND stopMs <= :now AND sourceId NOT IN (:hidden) ORDER BY stopMs DESC LIMIT 1")
+    suspend fun previousProgramme(epgChannelId: String, now: Long, hidden: Collection<Long>): EpgProgrammeEntity?
 
     /** Now + upcoming programmes for a channel (now/next and a short guide); Now is read from these too. */
-    @Query("SELECT * FROM epg_programmes WHERE epgChannelId = :epgChannelId AND stopMs > :now ORDER BY startMs ASC LIMIT :limit")
-    fun upcoming(epgChannelId: String, now: Long, limit: Int): Flow<List<EpgProgrammeEntity>>
+    @Query("SELECT * FROM epg_programmes WHERE epgChannelId = :epgChannelId AND stopMs > :now AND sourceId NOT IN (:hidden) ORDER BY startMs ASC LIMIT :limit")
+    fun upcoming(epgChannelId: String, now: Long, limit: Int, hidden: Collection<Long>): Flow<List<EpgProgrammeEntity>>
 
     /** Total guide coverage for a channel, in whole days (latest stop − earliest start). Null when there
      *  is no stored guide for the channel. Used for the "EPG · Nd" hint in the Live preview metadata. */
-    @Query("SELECT (MAX(stopMs) - MIN(startMs)) / 86400000 FROM epg_programmes WHERE epgChannelId = :epgChannelId")
-    suspend fun coverageDays(epgChannelId: String): Int?
+    @Query("SELECT (MAX(stopMs) - MIN(startMs)) / 86400000 FROM epg_programmes WHERE epgChannelId = :epgChannelId AND sourceId NOT IN (:hidden)")
+    suspend fun coverageDays(epgChannelId: String, hidden: Collection<Long>): Int?
 
     /** Whether any programme of [epgChannelId] (normalized) is on between [from] and [to]. */
-    @Query("SELECT EXISTS(SELECT 1 FROM epg_programmes WHERE epgChannelId = :epgChannelId AND stopMs > :from AND startMs < :to)")
-    suspend fun hasProgrammesBetween(epgChannelId: String, from: Long, to: Long): Boolean
+    @Query("SELECT EXISTS(SELECT 1 FROM epg_programmes WHERE epgChannelId = :epgChannelId AND stopMs > :from AND startMs < :to AND sourceId NOT IN (:hidden))")
+    suspend fun hasProgrammesBetween(epgChannelId: String, from: Long, to: Long, hidden: Collection<Long>): Boolean
+
+    // Every read that shows a guide takes `hidden`, the stores [tv.own.owntv.core.epg.GuideSourceFilter] leaves
+    // out. It has no default, so a new caller has to say which. While every playlist uses its guide the set is
+    // empty, and SQLite drops `NOT IN ()` before it plans the query: the indexes serve as if it were not there.
 
     // --- Guide reads: keyed by epgChannelId ALONE ------------------------------------------------
     //
@@ -119,26 +123,26 @@ interface EpgDao {
      * (epgChannelId, startMs) index and stays instant even with 100k+ stored programmes.
      */
     @Query("SELECT * FROM epg_programmes WHERE epgChannelId = :epgKey " +
-            "AND startMs > :from - 86400000 AND stopMs > :from AND startMs < :to ORDER BY startMs ASC")
-    suspend fun programmesForChannel(epgKey: String, from: Long, to: Long): List<EpgProgrammeEntity>
+            "AND startMs > :from - 86400000 AND stopMs > :from AND startMs < :to AND sourceId NOT IN (:hidden) ORDER BY startMs ASC")
+    suspend fun programmesForChannel(epgKey: String, from: Long, to: Long, hidden: Collection<Long>): List<EpgProgrammeEntity>
 
     /** Lightweight version for Guide row rendering; avoids CursorWindow pressure from descriptions. */
     @Query(
         "SELECT id, sourceId, epgChannelId, startMs, stopMs, title, NULL AS description, 0 AS contentHash, " +
             "NULL AS categories, NULL AS year, NULL AS rating, NULL AS lengthMin, NULL AS episode " +
             "FROM epg_programmes WHERE epgChannelId = :epgKey " +
-            "AND startMs > :from - 86400000 AND stopMs > :from AND startMs < :to ORDER BY startMs ASC",
+            "AND startMs > :from - 86400000 AND stopMs > :from AND startMs < :to AND sourceId NOT IN (:hidden) ORDER BY startMs ASC",
     )
-    suspend fun programmeSummariesForChannel(epgKey: String, from: Long, to: Long): List<EpgProgrammeEntity>
+    suspend fun programmeSummariesForChannel(epgKey: String, from: Long, to: Long, hidden: Collection<Long>): List<EpgProgrammeEntity>
 
     /** Lightweight rows for several Home On Now channels at once. */
     @Query(
         "SELECT id, sourceId, epgChannelId, startMs, stopMs, title, NULL AS description, 0 AS contentHash, " +
             "NULL AS categories, NULL AS year, NULL AS rating, NULL AS lengthMin, NULL AS episode " +
             "FROM epg_programmes WHERE epgChannelId IN (:epgKeys) " +
-            "AND startMs > :from - 86400000 AND stopMs > :from AND startMs < :to ORDER BY epgChannelId ASC, startMs ASC",
+            "AND startMs > :from - 86400000 AND stopMs > :from AND startMs < :to AND sourceId NOT IN (:hidden) ORDER BY epgChannelId ASC, startMs ASC",
     )
-    suspend fun programmeSummariesForChannels(epgKeys: List<String>, from: Long, to: Long): List<EpgProgrammeEntity>
+    suspend fun programmeSummariesForChannels(epgKeys: List<String>, from: Long, to: Long, hidden: Collection<Long>): List<EpgProgrammeEntity>
 
     /**
      * Programmes whose title contains [query], in any letter case, and that are on between [from] and
@@ -150,11 +154,11 @@ interface EpgDao {
      * Unicode lowercase form. The guide keeps no lowercased copy of every title — that would be one
      * more column written for each of its rows on every guide sync.
      */
-    suspend fun searchTitles(query: String, from: Long, to: Long, limit: Int): List<EpgProgrammeEntity> {
-        if (query.all { it.code < 128 }) return searchTitlesAscii(query, from, to, limit)
+    suspend fun searchTitles(query: String, from: Long, to: Long, limit: Int, hidden: Collection<Long>): List<EpgProgrammeEntity> {
+        if (query.all { it.code < 128 }) return searchTitlesAscii(query, from, to, limit, hidden)
         val key = NameKey.of(query)
         if (key.isEmpty()) return emptyList()
-        val ids = titlesInWindow(from, to).asSequence()
+        val ids = titlesInWindow(from, to, hidden).asSequence()
             .filter { matchesFoldedEpgTitle(it.title, key) }
             .map { it.id }
             .take(limit)
@@ -166,16 +170,16 @@ interface EpgDao {
         "SELECT id, sourceId, epgChannelId, startMs, stopMs, title, NULL AS description, 0 AS contentHash, " +
             "NULL AS categories, NULL AS year, NULL AS rating, NULL AS lengthMin, NULL AS episode " +
             "FROM epg_programmes WHERE startMs > :from - 86400000 AND startMs < :to AND stopMs > :from " +
-            "AND title LIKE '%' || :query || '%' ORDER BY startMs ASC LIMIT :limit",
+            "AND title LIKE '%' || :query || '%' AND sourceId NOT IN (:hidden) ORDER BY startMs ASC LIMIT :limit",
     )
-    suspend fun searchTitlesAscii(query: String, from: Long, to: Long, limit: Int): List<EpgProgrammeEntity>
+    suspend fun searchTitlesAscii(query: String, from: Long, to: Long, limit: Int, hidden: Collection<Long>): List<EpgProgrammeEntity>
 
     /** Every title on between [from] and [to], in start order — [searchTitles]' case-folded pass. */
     @Query(
         "SELECT id, title FROM epg_programmes WHERE startMs > :from - 86400000 AND startMs < :to " +
-            "AND stopMs > :from ORDER BY startMs ASC",
+            "AND stopMs > :from AND sourceId NOT IN (:hidden) ORDER BY startMs ASC",
     )
-    suspend fun titlesInWindow(from: Long, to: Long): List<EpgProgrammeTitle>
+    suspend fun titlesInWindow(from: Long, to: Long, hidden: Collection<Long>): List<EpgProgrammeTitle>
 
     @Query(
         "SELECT id, sourceId, epgChannelId, startMs, stopMs, title, NULL AS description, 0 AS contentHash, " +
@@ -195,9 +199,9 @@ interface EpgDao {
      */
     @Query(
         "SELECT id, epgChannelId, startMs, stopMs, title, categories FROM epg_programmes " +
-            "WHERE startMs >= :from AND startMs < :to AND +stopMs > :minStop LIMIT :limit",
+            "WHERE startMs >= :from AND startMs < :to AND +stopMs > :minStop AND sourceId NOT IN (:hidden) LIMIT :limit",
     )
-    suspend fun sportsProgrammes(from: Long, to: Long, minStop: Long, limit: Int): List<EpgProgrammeLite>
+    suspend fun sportsProgrammes(from: Long, to: Long, minStop: Long, limit: Int, hidden: Collection<Long>): List<EpgProgrammeLite>
 
     /**
      * The newest programme row id — one primary-key lookup. Every guide write (an EPG sync, a re-fill
@@ -211,18 +215,22 @@ interface EpgDao {
     @Query("SELECT id, description FROM epg_programmes WHERE id IN (:ids) AND description IS NOT NULL")
     suspend fun programmeDescriptions(ids: List<Long>): List<EpgProgrammeText>
 
+    /** Whether this source's stored guide says anything after [now]; false when it has ended or was never loaded. */
+    @Query("SELECT EXISTS(SELECT 1 FROM epg_programmes WHERE stopMs > :now AND sourceId = :sourceId)")
+    suspend fun hasGuideAfter(sourceId: Long, now: Long): Boolean
+
     /** How many programmes are stored for these sources (to tell "no guide yet" from "empty window"). */
     @Query("SELECT COUNT(*) FROM epg_programmes WHERE sourceId IN (:sourceIds)")
     suspend fun countForSources(sourceIds: List<Long>): Int
 
     /** Current/upcoming programmes for one (normalized) EPG channel id — 0 means the feed has nothing
      *  scheduled from now on, so a freshly-matched channel would show an empty guide row. */
-    @Query("SELECT COUNT(*) FROM epg_programmes WHERE epgChannelId = :epgChannelId AND stopMs > :now")
-    suspend fun countUpcomingForChannel(epgChannelId: String, now: Long): Int
+    @Query("SELECT COUNT(*) FROM epg_programmes WHERE epgChannelId = :epgChannelId AND stopMs > :now AND sourceId NOT IN (:hidden)")
+    suspend fun countUpcomingForChannel(epgChannelId: String, now: Long, hidden: Collection<Long>): Int
 
     /** Which of these (normalized) guide ids have any programme stored. */
-    @Query("SELECT DISTINCT epgChannelId FROM epg_programmes WHERE epgChannelId IN (:epgChannelIds)")
-    suspend fun epgIdsWithProgrammes(epgChannelIds: List<String>): List<String>
+    @Query("SELECT DISTINCT epgChannelId FROM epg_programmes WHERE epgChannelId IN (:epgChannelIds) AND sourceId NOT IN (:hidden)")
+    suspend fun epgIdsWithProgrammes(epgChannelIds: List<String>, hidden: Collection<Long>): List<String>
 
     /** The guide feeds whose channel list names any of these (normalized) guide ids. */
     @Query("SELECT DISTINCT sourceId FROM epg_channels WHERE epgChannelId IN (:epgChannelIds)")
@@ -253,8 +261,8 @@ interface EpgDao {
     // losing every candidate from some letter onwards.
 
     /** Every named guide channel across every feed. Duplicates are expected: two feeds, one channel. */
-    @Query("SELECT epgChannelId, displayName, normName, normId FROM epg_channels LIMIT :limit")
-    suspend fun guideChannelNames(limit: Int): List<EpgChannelName>
+    @Query("SELECT epgChannelId, displayName, normName, normId FROM epg_channels WHERE sourceId NOT IN (:hidden) LIMIT :limit")
+    suspend fun guideChannelNames(limit: Int, hidden: Collection<Long>): List<EpgChannelName>
 
     /** Next [limit] guide channels after [afterId], for the background rebuild of the stored normalized names. */
     @Query("SELECT id, epgChannelId, displayName, normName, normId FROM epg_channels WHERE id > :afterId ORDER BY id LIMIT :limit")
@@ -264,8 +272,8 @@ interface EpgDao {
     suspend fun updateNorm(id: Long, normName: String?, normId: String?)
 
     /** Every guide id that actually has programmes stored — including ids no `<channel>` entry names. */
-    @Query("SELECT DISTINCT epgChannelId FROM epg_programmes LIMIT :limit")
-    suspend fun guideProgrammeChannelIds(limit: Int): List<String>
+    @Query("SELECT DISTINCT epgChannelId FROM epg_programmes WHERE sourceId NOT IN (:hidden) LIMIT :limit")
+    suspend fun guideProgrammeChannelIds(limit: Int, hidden: Collection<Long>): List<String>
 
     /**
      * Channel `<icon src>` logos from the EPG sources the user enabled "Use this guide's logos" on.

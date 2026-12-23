@@ -62,11 +62,13 @@
     <string name="content_category_restore_nothing">La categoria è già ai valori predefiniti della playlist</string>
     <string name="content_category_lock">Blocca con PIN</string>
     <string name="content_category_locked_placeholder">Questa categoria è bloccata</string>
+    <string name="content_not_for_profile">Non disponibile su questo profilo</string>
     <plurals name="content_category_pin_wait">
         <item quantity="one">Troppi PIN errati. Riprova tra <xliff:g id="count">%1$d</xliff:g> secondo</item>
         <item quantity="many">Troppi PIN errati. Riprova tra <xliff:g id="count">%1$d</xliff:g> secondi</item>
         <item quantity="other">Troppi PIN errati. Riprova tra <xliff:g id="count">%1$d</xliff:g> secondi</item>
     </plurals>
+    <string name="content_pin_unlocks">Sblocca: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">Sposta nella categoria…</string>
     <string name="content_remove_from_category">Rimuovi da questa categoria</string>
     <string name="content_download">Scarica</string>
@@ -143,6 +145,7 @@
     <string name="content_catchup_jump_programme_start_at">Iniziato alle <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_epg_match_prompt">Scegli il canale della guida per “<xliff:g id="channel">%1$s</xliff:g>”.</string>
     <string name="content_epg_match_prompt_current">Scegli il canale della guida per “<xliff:g id="channel">%1$s</xliff:g>”. Attuale: <xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">Associazione attuale:</string>
     <string name="content_search_guide_channels">Cerca canali della guida…</string>
     <string name="content_no_epg_data">Non sono ancora disponibili dati EPG — aggiungi una fonte EPG nelle Impostazioni.</string>
     <string name="content_no_guide_channels">Nessun canale della guida corrisponde a “<xliff:g id="query">%1$s</xliff:g>”.</string>

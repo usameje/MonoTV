@@ -5,6 +5,8 @@ import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.home.TrendingHomeItem
 import tv.own.owntv.core.launcher.LauncherContinuationItem
+import tv.own.owntv.core.metadata.EffectiveRatingSource
+import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.ui.shared.components.RatingSource
 
 /** Resolved metadata shown in the browse info panel (and cached hero fallback). */
@@ -21,7 +23,10 @@ data class PanelMetadata(
     val providerRating: Double? = null,
     val localImdbRating: Double? = null,
     val ratingSource: RatingSource = RatingSource.TMDB,
-    val tmdbWins: Boolean = true,
+    val mode: MetadataMode = MetadataMode.TMDB_ONLY,
+    /** The title's stored rating, when the panel is the only place that knows the title (Continue watching). */
+    val storedRatingX10: Int? = null,
+    val storedRatingSource: String = EffectiveRatingSource.NONE.name,
     val durationSecs: Int? = null,
     val genres: List<String> = emptyList(),
     /** The age rating (TMDB release dates / content ratings), from the metadata cache. */
@@ -29,7 +34,9 @@ data class PanelMetadata(
     /** The slide's YouTube trailer key ("trailer" button data), best key first when several. */
     val trailerKey: String? = null,
     val metadataResolved: Boolean = false,
-)
+) {
+    val tmdbWins: Boolean get() = mode.tmdbWins
+}
 
 internal fun needsFullPanelMetadata(
     panelMeta: Map<String, PanelMetadata>,

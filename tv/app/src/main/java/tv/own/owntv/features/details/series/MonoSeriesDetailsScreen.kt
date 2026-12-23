@@ -89,12 +89,11 @@ internal fun MonoSeriesDetailsScreen(
     val openPlayer = { episode: EpisodeEntity ->
         if (!ui.externalPlayerOn || isJellyfinCatalogItem(episode.streamUrl)) onFullscreen()
     }
-    val play = { episode: EpisodeEntity, from: Long -> vm.playEpisode(episode, from); openPlayer(episode) }
+    val play = { episode: EpisodeEntity, from: Long -> vm.playEpisode(episode, from) { openPlayer(episode) } }
     BackHandler(enabled = page.overlay == DetailsOverlay.NONE) { if (page.collapsed) page.toHero() else onClose() }
     Box(modifier.fillMaxSize().onLayerFocus(onChildFocused).trackFocusedBounds(focused)) {
         SeriesDetailsLayers(series, vm, ui, episodes, page, strip, play) { related ->
-            relatedOpened[series.id] = related.series.id
-            vm.openSeries(related.series, push = true)
+            vm.openSeries(related.series, push = true) { relatedOpened[series.id] = related.series.id }
         }
         MonoToast(toast, avoid = focused)
     }

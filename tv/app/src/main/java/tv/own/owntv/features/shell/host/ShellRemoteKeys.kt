@@ -110,17 +110,17 @@ internal fun ShellRemoteKeys(
     val favoriteByShortcut: () -> Unit = {
         val full = playerMode == PlayerMode.FULLSCREEN
         val target: Triple<String, Boolean, () -> Unit>? = when (shortcutSection) {
-            MainSection.LIVE_TV -> previewChannel?.let { ch -> Triple(ch.name, ch.id in liveFavoriteIds) { liveVm.toggleFavorite(ch) } }
+            MainSection.LIVE_TV -> previewChannel?.let { ch -> Triple(liveVm.channelNames.value.of(ch).name, ch.id in liveFavoriteIds) { liveVm.toggleFavorite(ch) } }
             MainSection.MOVIES -> (if (full) playingMovie else movieVm.selectedMovie.value)
-                ?.let { m -> Triple(m.name, m.id in movieFavoriteIds) { movieVm.toggleFavorite(m) } }
+                ?.let { m -> Triple(tv.own.owntv.core.live.ProviderTags.parse(m.name).name, m.id in movieFavoriteIds) { movieVm.toggleFavorite(m) } }
             MainSection.SERIES -> (if (full) playingSeries else seriesVm.selectedSeries.value)
-                ?.let { s -> Triple(s.name, s.id in seriesFavoriteIds) { seriesVm.toggleFavorite(s) } }
+                ?.let { s -> Triple(tv.own.owntv.core.live.ProviderTags.parse(s.name).name, s.id in seriesFavoriteIds) { seriesVm.toggleFavorite(s) } }
             else -> null
         }
         target?.let { (name, wasFavorite, toggle) ->
             toggle()
             val said = if (wasFavorite) R.string.content_favourite_removed_named else R.string.content_favourite_added_named
-            state.showToast(shortcutRes.getString(said, tv.own.owntv.core.live.ProviderTags.parse(name).name))
+            state.showToast(shortcutRes.getString(said, name))
         }
     }
     val recordOrDownloadByShortcut: () -> Unit = {
@@ -128,7 +128,7 @@ internal fun ShellRemoteKeys(
         when (shortcutSection) {
             MainSection.LIVE_TV -> previewChannel?.let { ch ->
                 scope.launch {
-                    val name = tv.own.owntv.core.live.ProviderTags.parse(ch.name).name
+                    val name = liveVm.channelNames.value.of(ch).name
                     when (val r = liveVm.toggleRecordingNow(ch)) {
                         tv.own.owntv.features.live.LiveViewModel.RecordToggle.Started ->
                             state.showToast(shortcutRes.getString(R.string.recording_pill_line, name))
@@ -143,8 +143,7 @@ internal fun ShellRemoteKeys(
             MainSection.MOVIES -> (if (full) playingMovie else movieVm.selectedMovie.value)?.let { m ->
                 scope.launch {
                     if (!resumeSettings.activeDownloadsAllowed.first()) return@launch
-                    movieVm.download(m)
-                    state.showToast(shortcutRes.getString(R.string.sync_status_download, m.name))
+                    movieVm.download(m) { state.showToast(shortcutRes.getString(R.string.sync_status_download, m.name)) }
                 }
             }
             // In the player, the episode on screen; in the list, the show — which asks first, saying how
@@ -153,8 +152,9 @@ internal fun ShellRemoteKeys(
                 if (!resumeSettings.activeDownloadsAllowed.first()) return@launch
                 if (full) {
                     seriesVm.playingEpisode()?.let { ep ->
-                        seriesVm.downloadEpisode(ep)
-                        state.showToast(shortcutRes.getString(R.string.sync_status_download, ep.name.ifBlank { playingSeries?.name.orEmpty() }))
+                        seriesVm.downloadEpisode(ep) {
+                            state.showToast(shortcutRes.getString(R.string.sync_status_download, ep.name.ifBlank { playingSeries?.name.orEmpty() }))
+                        }
                     }
                 } else {
                     seriesVm.selectedSeries.value?.let { seriesVm.askBulkDownload(it, null) }

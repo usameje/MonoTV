@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">Direkte forhåndsvisning er slått av i Innstillinger</string>
+    <string name="live_preview_offline">Ingen internettforbindelse</string>
+    <string name="live_preview_account_busy">Kontoen spiller allerede et annet sted</string>
+    <string name="live_preview_refused">Leverandøren avviste denne kanalen</string>
+    <string name="live_preview_not_found">Leverandøren har ikke denne kanalen nå</string>
+    <string name="live_preview_no_answer">Leverandøren svarer ikke</string>
+    <string name="live_preview_format">Denne TV-en kan ikke spille av kanalens format</string>
+    <string name="live_preview_protected">Denne kanalen er kopibeskyttet</string>
+    <string name="live_preview_decoder_busy">TV-ens videodekoder er opptatt</string>
+    <string name="live_preview_failed">Denne kanalen spiller ikke nå</string>
+    <string name="live_search_again">Søk igjen</string>
+    <string name="live_failure_title">Kanalen er ikke tilgjengelig akkurat nå</string>
+    <string name="live_failure_title_tv">Kanalen kan ikke spilles av på denne TV-en</string>
+    <string name="live_failure_not_sent">Leverandøren sender ikke denne kanalen nå. Prøv igjen senere.</string>
+    <string name="live_failure_not_found">Leverandøren har ikke denne kanalen nå. Prøv igjen senere.</string>
+    <string name="live_failure_no_answer">Leverandøren svarer ikke. Prøv igjen om et øyeblikk.</string>
+    <string name="live_failure_refused">Leverandøren avviste denne kanalen. Spør dem om den.</string>
+    <string name="live_failure_connection">Sjekk internettforbindelsen.</string>
+    <string name="live_failure_account">Kontoen spiller allerede et annet sted. Stopp den på den andre enheten, og prøv igjen.</string>
+    <string name="live_failure_format">Denne TV-en kan ikke spille av kanalens format. Velg en annen kanal.</string>
+    <string name="live_failure_protected">Denne kanalen er kopibeskyttet. Velg en annen kanal.</string>
+    <string name="live_failure_decoder">TV-en er opptatt med å spille av en annen video. Prøv igjen om et øyeblikk.</string>
+    <string name="live_failure_failed">Den startet ikke. Prøv igjen om et øyeblikk.</string>
+    <string name="live_failure_change_channel">Bytt kanal</string>
+    <string name="live_pill_guide">TV-guide</string>
+    <string name="live_pill_channels">Kanaler</string>
+    <string name="live_without_guide">Uten guide (%1$s)</string>
+    <string name="live_no_guide_in_list">Ingen TV-guide for disse kanalene</string>
+    <string name="live_match_guide">Koble guide</string>
+    <string name="live_empty_favorites">Hold OK på en kanal for å legge den til her</string>
+    <string name="live_empty_history">Kanaler du ser på, vises her</string>
+    <string name="browse_empty_my_list_movies">Hold OK på en film for å legge den til her</string>
+    <string name="browse_empty_my_list_series">Hold OK på en serie for å legge den til her</string>
+    <string name="search_empty_hint">Sjekk stavemåten eller prøv et kortere ord</string>
+    <string name="live_home_empty">Favorittene dine og kanaler du ser på, vises her</string>
+    <string name="live_remove_recent">Fjern fra Nylig sett</string>
+    <string name="live_search_hint">Kanaler og kategorier…</string>
+</resources>

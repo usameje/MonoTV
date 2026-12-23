@@ -158,7 +158,7 @@ class SetupViewModel(
             block()
             val done = importer.state.value as? SourceImporter.ImportState.Success ?: return@launch
             val source = done.source ?: return@launch
-            if (!importer.backgroundHandoff && epgRepository.guideUrl(source) != null) {
+            if (!importer.backgroundHandoff && source.useProviderGuide && epgRepository.guideUrl(source) != null) {
                 pendingEpgSource = source
                 _epgSync.value = tv.own.owntv.features.settings.EpgSyncUi.Ask(source.name)
             }

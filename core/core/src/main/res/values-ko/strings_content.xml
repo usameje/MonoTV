@@ -50,9 +50,11 @@
     <string name="content_category_restore_nothing">이 카테고리는 이미 플레이리스트 기본값입니다</string>
     <string name="content_category_lock">PIN으로 잠금</string>
     <string name="content_category_locked_placeholder">이 카테고리는 잠겨 있습니다</string>
+    <string name="content_not_for_profile">이 프로필에서는 사용할 수 없습니다</string>
     <plurals name="content_category_pin_wait">
         <item quantity="other">잘못된 PIN 입력이 너무 많습니다. <xliff:g id="count">%1$d</xliff:g>초 후에 다시 시도하세요</item>
     </plurals>
+    <string name="content_pin_unlocks">잠금 해제: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">카테고리로 이동…</string>
     <string name="content_remove_from_category">이 카테고리에서 삭제</string>
     <string name="content_download">다운로드</string>
@@ -125,6 +127,7 @@
     <string name="content_catchup_jump_programme_start_at"><xliff:g id="time">%1$s</xliff:g>에 시작</string>
     <string name="content_epg_match_prompt">“<xliff:g id="channel">%1$s</xliff:g>”에 연결할 편성표 채널을 선택하세요.</string>
     <string name="content_epg_match_prompt_current">“<xliff:g id="channel">%1$s</xliff:g>”에 연결할 편성표 채널을 선택하세요. 현재: <xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">현재 연결:</string>
     <string name="content_search_guide_channels">편성표 채널 검색…</string>
     <string name="content_no_epg_data">아직 EPG 데이터가 없습니다. 설정에서 EPG 소스를 추가하세요.</string>
     <string name="content_no_guide_channels">“<xliff:g id="query">%1$s</xliff:g>”과 일치하는 편성표 채널이 없습니다.</string>

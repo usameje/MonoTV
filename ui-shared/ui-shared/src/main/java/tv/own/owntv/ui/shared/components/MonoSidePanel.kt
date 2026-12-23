@@ -33,7 +33,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -68,18 +67,28 @@ object MonoSidePanelDefaults {
     /** Every row is at least this tall: the same target in the category list, the sort list and the options. */
     val RowHeight: Dp = 48.dp
 
+    /** A row of a list that stands on a page of its own accord and has little height. */
+    val CompactRowHeight: Dp = 40.dp
+
     const val SlideMs: Int = 220
 }
 
 /**
- * The offset in px of a panel [slide] of the way off its end edge: 1 is fully out, 0 is in place. The end
- * edge is the right one in left-to-right and the left one in right-to-left, so the sign follows [rtl].
+ * The side a panel stands on, in reading direction. [END] is the rule; [START] is for the category picker, beside its
+ * pill; [CENTER] is for the search window, which fades in instead of sliding.
  */
-fun sidePanelOffsetPx(slide: Float, panelWidthPx: Float, edgeGapPx: Float, rtl: Boolean): Float =
-    (panelWidthPx + edgeGapPx) * slide * if (rtl) -1f else 1f
+enum class MonoPanelEdge { START, CENTER, END }
 
 /**
- * A floating rounded card on the end edge over a dimmed page: the shape every menu, picker and options
+ * The offset in px of a panel [slide] of the way off its [edge]: 1 is fully out, 0 is in place. The end
+ * edge is the right one in left-to-right and the left one in right-to-left, so the sign follows [rtl]. A centred
+ * panel never moves.
+ */
+fun sidePanelOffsetPx(slide: Float, panelWidthPx: Float, edgeGapPx: Float, rtl: Boolean, edge: MonoPanelEdge = MonoPanelEdge.END): Float =
+    if (edge == MonoPanelEdge.CENTER) 0f else (panelWidthPx + edgeGapPx) * slide * if (rtl == (edge == MonoPanelEdge.END)) -1f else 1f
+
+/**
+ * A floating rounded card on the end edge ([edge]) over a dimmed page: the shape every menu, picker and options
  * panel of the TV shares. Title (with an optional count badge) on top, then the [content], sections and
  * rows from [MonoSidePanelSection] and [MonoSidePanelRow]. The window, Back and focus are the host's.
  *
@@ -98,6 +107,7 @@ fun MonoSidePanel(
     enterSpec: AnimationSpec<Float> = tween(MonoSidePanelDefaults.SlideMs),
     /** Replaces the title line, for a panel about one thing with a picture (an episode). */
     header: (@Composable () -> Unit)? = null,
+    edge: MonoPanelEdge = MonoPanelEdge.END,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = MonoThemeTokens.colors
@@ -109,13 +119,20 @@ fun MonoSidePanel(
     val edgeGapPx = with(LocalDensity.current) { spacing.tvSafeHorizontal.toPx() }
     Box(
         scrimModifier.fillMaxSize().background(colors.scrim),
-        contentAlignment = Alignment.CenterEnd,
+        contentAlignment = when (edge) {
+            MonoPanelEdge.START -> Alignment.CenterStart
+            MonoPanelEdge.CENTER -> Alignment.Center
+            MonoPanelEdge.END -> Alignment.CenterEnd
+        },
     ) {
         Column(
             modifier
-                .padding(end = spacing.tvSafeHorizontal, top = spacing.tvSafeVertical, bottom = spacing.tvSafeVertical)
+                .padding(horizontal = spacing.tvSafeHorizontal, vertical = spacing.tvSafeVertical)
                 .width(MonoSidePanelDefaults.Width)
-                .graphicsLayer { translationX = sidePanelOffsetPx(slide.value, size.width, edgeGapPx, rtl) }
+                .graphicsLayer {
+                    translationX = sidePanelOffsetPx(slide.value, size.width, edgeGapPx, rtl, edge)
+                    if (edge == MonoPanelEdge.CENTER) alpha = 1f - slide.value
+                }
                 .background(colors.popupSurface, shape)
                 .border(1.dp, colors.popupBorder, shape)
                 .padding(spacing.md)
@@ -205,6 +222,8 @@ fun MonoSidePanelDivider() {
  * One row. Focused it takes `focusFill` and every ink on it switches to `onFocus` / `onFocusMuted` (§3);
  * the check is the accent on the panel and `onFocus` on the fill. [leading] and [trailing] get the tint
  * to draw an icon with. Order at the end: [value], [trailing], the check, then the count badge.
+ * [wrapText] gives a long [text] a second line instead of cutting it after one; the row grows with it. [label]
+ * is a badge right after the text's last line ([MonoLabelledName]). [compact] is a low row with less room around it.
  */
 @Composable
 fun MonoSidePanelRow(
@@ -218,6 +237,9 @@ fun MonoSidePanelRow(
     enabled: Boolean = true,
     danger: Boolean = false,
     onLongClick: (() -> Unit)? = null,
+    wrapText: Boolean = false,
+    compact: Boolean = false,
+    label: String? = null,
     leading: (@Composable (tint: Color, focused: Boolean) -> Unit)? = null,
     trailing: (@Composable (tint: Color) -> Unit)? = null,
 ) {
@@ -238,7 +260,7 @@ fun MonoSidePanelRow(
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = MonoSidePanelDefaults.RowHeight)
+            .heightIn(min = if (compact) MonoSidePanelDefaults.CompactRowHeight else MonoSidePanelDefaults.RowHeight)
             .alpha(if (enabled) 1f else 0.45f)
             .background(if (focused) colors.focusFill else Color.Transparent, MonoThemeTokens.shapes.medium)
             .onPreviewKeyEvent { e ->
@@ -255,24 +277,31 @@ fun MonoSidePanelRow(
                 onClick = onClick,
                 onLongClick = onLongClick,
             )
-            .padding(horizontal = 14.dp, vertical = spacing.sm),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(horizontal = if (compact) 10.dp else 14.dp, vertical = if (compact) spacing.xs else spacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(if (compact) spacing.sm else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CompositionLocalProvider(LocalOnFocusFill provides focused) { leading?.invoke(muted, focused) }
         // The name keeps to the row's start edge and reads in its own direction, so an Arabic name in a
         // left-to-right app (or the reverse) never drifts toward the count.
         Column(Modifier.weight(1f)) {
-            MonoText(
-                text = text,
-                style = MonoThemeTokens.typography.label.copy(
-                    fontWeight = if (focused || checked) FontWeight.SemiBold else FontWeight.Medium,
-                ).control(),
-                color = ink,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textDirection = TextDirection.Content,
-            )
+            val style = MonoThemeTokens.typography.label.copy(
+                fontWeight = if (focused || checked) FontWeight.SemiBold else FontWeight.Medium,
+            ).control()
+            if (wrapText || label != null) {
+                CompositionLocalProvider(LocalOnFocusFill provides focused) {
+                    MonoLabelledName(text, label, style, ink, maxLines = if (wrapText) 2 else 1)
+                }
+            } else {
+                MonoText(
+                    text = text,
+                    style = style,
+                    color = ink,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textDirection = TextDirection.Content,
+                )
+            }
             if (!subtitle.isNullOrBlank()) {
                 MonoText(
                     text = subtitle,

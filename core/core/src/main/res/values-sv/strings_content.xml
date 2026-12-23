@@ -56,10 +56,12 @@
     <string name="content_category_restore_nothing">Kategorin har redan spellistans standard</string>
     <string name="content_category_lock">Lås med PIN</string>
     <string name="content_category_locked_placeholder">Den här kategorin är låst</string>
+    <string name="content_not_for_profile">Inte tillgängligt på den här profilen</string>
     <plurals name="content_category_pin_wait">
         <item quantity="one">För många felaktiga PIN-koder. Försök igen om <xliff:g id="count">%1$d</xliff:g> sekund</item>
         <item quantity="other">För många felaktiga PIN-koder. Försök igen om <xliff:g id="count">%1$d</xliff:g> sekunder</item>
     </plurals>
+    <string name="content_pin_unlocks">Låser upp: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">Flytta till kategori…</string>
     <string name="content_remove_from_category">Ta bort från den här kategorin</string>
     <string name="content_download">Ladda ned</string>
@@ -134,6 +136,7 @@
     <string name="content_catchup_jump_programme_start_at">Började kl. <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_epg_match_prompt">Välj kanalen i programguiden för ”<xliff:g id="channel">%1$s</xliff:g>”.</string>
     <string name="content_epg_match_prompt_current">Välj kanalen i programguiden för ”<xliff:g id="channel">%1$s</xliff:g>”. Nuvarande: <xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">Nuvarande matchning:</string>
     <string name="content_search_guide_channels">Sök bland kanaler i programguiden…</string>
     <string name="content_no_epg_data">Inga EPG-data ännu — lägg till en EPG-källa i Inställningar.</string>
     <string name="content_no_guide_channels">Inga kanaler i programguiden matchar ”<xliff:g id="query">%1$s</xliff:g>”.</string>

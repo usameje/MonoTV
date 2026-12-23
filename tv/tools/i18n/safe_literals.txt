@@ -41,6 +41,7 @@
 1	performance	app/src/main/java/tv/own/owntv/OwnTVApp.kt	koin-started
 1	technical	app/src/main/java/tv/own/owntv/OwnTVApp.kt	usameje/MonoTV
 3	empty	app/src/main/java/tv/own/owntv/core/i18n/LocalizedContent.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/di/AppModule.kt	closed_locks
 1	sql	app/src/main/java/tv/own/owntv/di/AppModule.kt	episodes
 1	empty	app/src/main/java/tv/own/owntv/features/autostart/AutoStart.kt	\0
 1	file-path	app/src/main/java/tv/own/owntv/features/autostart/AutoStart.kt	/proc/self/cmdline
@@ -72,8 +73,6 @@
 1	technical	app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt	PIN_REMOVE
 1	technical	app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt	PIN_SET
 2	technical	app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt	SHOW
-1	technical	app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt	confirm
-1	technical	app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt	first
 1	technical	app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt	▶
 1	empty	app/src/main/java/tv/own/owntv/features/customize/CustomizeViewModel.kt	\0
 1	preference-key	app/src/main/java/tv/own/owntv/features/details/DetailsComponents.kt	delete_subtitles
@@ -101,6 +100,12 @@
 1	url	app/src/main/java/tv/own/owntv/features/details/movie/MovieDetailsRows.kt	w1280
 1	url	app/src/main/java/tv/own/owntv/features/details/series/SeriesDetailsModel.kt	w1280
 1	url	app/src/main/java/tv/own/owntv/features/details/series/SeriesDetailsRows.kt	w1280
+1	technical	app/src/main/java/tv/own/owntv/features/details/series/SeriesEpisodePanel.kt	details
+1	technical	app/src/main/java/tv/own/owntv/features/details/series/SeriesEpisodePanel.kt	download
+1	technical	app/src/main/java/tv/own/owntv/features/details/series/SeriesEpisodePanel.kt	external
+1	technical	app/src/main/java/tv/own/owntv/features/details/series/SeriesEpisodePanel.kt	intros
+1	technical	app/src/main/java/tv/own/owntv/features/details/series/SeriesEpisodePanel.kt	refetch
+1	technical	app/src/main/java/tv/own/owntv/features/details/series/SeriesEpisodePanel.kt	watched
 4	empty	app/src/main/java/tv/own/owntv/features/downloads/DownloadDestinationDialogs.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadDestinationDialogs.kt	/
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadDestinationDialogs.kt	://
@@ -122,11 +127,9 @@
 1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt	▲ ▼
 1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt	◀
 1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt	◀ ▶
-2	empty	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	\0
+4	empty	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	$channelId|
 1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	${channel.id}|$shift
-1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	${channel.id}|$shift|$from|$to
-1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	${channel.id}|${shiftFor(channel)}|$from|$to
 1	log	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	EpgViewModel
 1	log	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	Stalker catch-up resolve failed channelId=${channel.id}
 1	log	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	cache-reused
@@ -218,6 +221,16 @@
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupJumpDialog.kt	programme-start
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupManualTimeDialog.kt	:
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupManualTimeDialog.kt	EEEMMMd
+1	technical	app/src/main/java/tv/own/owntv/features/live/ChannelQualityBadge.kt	FHD
+1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	all
+1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	catchup
+1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	custom
+1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	favorites
+1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	history
+1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	live_category key=${idOf(key)} rows=$rows ms=${now() - chosenAt}
+1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	live_focus_step row=$row ms=${now() - pressedAt}
+1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	live_preview channel=$channelId checksMs=${now() - previewAt}
+1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	live_preview_playing channel=$previewId ms=${now() - previewAt}
 2	empty	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	+
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	EEE
@@ -249,7 +262,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	tnum
 2	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	·
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	· $left
-7	empty	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	\0
+9	empty	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	#$it
 1	log	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	LiveEngine
 1	log	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	OwnTVHome
@@ -268,24 +281,35 @@
 1	log	app/src/main/java/tv/own/owntv/features/live/ZapTuneDelay.kt	(single-connection)
 1	log	app/src/main/java/tv/own/owntv/features/live/ZapTuneDelay.kt	isolated$panel
 1	log	app/src/main/java/tv/own/owntv/features/live/ZapTuneDelay.kt	rapid (previous press ${nowMs - (lastPressMs ?: nowMs)}ms ago)$panel
-1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveCategoryRail.kt	mono_live_cat
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveChannelGrid.kt	live_card
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveChannelGrid.kt	live_heading
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveEqualNames.kt	· $word
+1	empty	app/src/main/java/tv/own/owntv/features/live/mono/LiveGuideEffects.kt	\0
+1	regex	app/src/main/java/tv/own/owntv/features/live/mono/LiveGuideEffects.kt	\\s+
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveGuidePane.kt	no_guide_row
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveGuidePane.kt	timetable_row
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveHero.kt	·
+1	empty	app/src/main/java/tv/own/owntv/features/live/mono/LiveHomePane.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveOptionsPanel.kt	${isolated(it.title)} · ${formatTimeRange(formatTime(it.startMs), formatTime(it.stopMs))}
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveOptionsPanel.kt	hide
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveOptionsPanel.kt	rename
+1	log	app/src/main/java/tv/own/owntv/features/live/mono/LivePageEffects.kt	preview rest ${SystemClock.elapsedRealtime() - focusedAt}ms channel=#${focus.channel.id}
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveSearch.kt	\\s+
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveSearch.kt	live-search
+2	empty	app/src/main/java/tv/own/owntv/features/live/mono/LiveStates.kt	\0
+1	empty	app/src/main/java/tv/own/owntv/features/live/mono/MonoCategoryName.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDayActions.kt	\0
 1	locale	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDayActions.kt	EEEMMMd
-2	empty	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDialogs.kt	\0
+1	empty	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDialogs.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDialogs.kt	${p.id}_${p.startMs}_$i
 1	locale	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDialogs.kt	EEEd
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDialogs.kt	day_prog
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDialogs.kt	epg_cand
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveDialogs.kt	·
-1	empty	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveEpgGrid.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveEpgGrid.kt	mono_epg_row
-1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveEpgGrid.kt	tnum
-1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveMenus.kt	${it.title} · ${formatTimeRangeLtr(formatTime(it.startMs), formatTime(it.stopMs))}
 1	locale	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveMenus.kt	EEEMMMd
-1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveStripCanvas.kt	${detail.channelName} · $metaBits
-1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveStripCanvas.kt	${detail.channelName} · ${detail.liveBadge}
-1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveStripCanvas.kt	tnum
-1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveStripCanvas.kt	·
+1	empty	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveScreen.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/NoGuideRow.kt	no_guide_card
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/TimetableStrip.kt	tnum
 1	technical	app/src/main/java/tv/own/owntv/features/more/MonoErrorLogPane.kt	${i}_${e.atMs}
 1	technical	app/src/main/java/tv/own/owntv/features/more/MonoErrorLogPane.kt	dMMM
 1	technical	app/src/main/java/tv/own/owntv/features/more/MonoErrorLogPane.kt	error_log_entry
@@ -295,7 +319,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/more/MoreScreen.kt	DEV
 1	technical	app/src/main/java/tv/own/owntv/features/more/MoreScreen.kt	Developer
 1	technical	app/src/main/java/tv/own/owntv/features/more/MoreScreen.kt	▶
-5	empty	app/src/main/java/tv/own/owntv/features/movies/MovieViewModel.kt	\0
+6	empty	app/src/main/java/tv/own/owntv/features/movies/MovieViewModel.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/movies/MovieViewModel.kt	${StorageAccess.sanitize(movie.name)}.${movie.containerExt ?: StorageAccess.extOf(movie.streamUrl)}
 1	technical	app/src/main/java/tv/own/owntv/features/movies/MovieViewModel.kt	MOVIE
 1	log	app/src/main/java/tv/own/owntv/features/movies/MovieViewModel.kt	OwnTVHome
@@ -327,7 +351,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	◀
 1	preference-key	app/src/main/java/tv/own/owntv/features/pip/PictureInPicture.kt	on_leave
 1	preference-key	app/src/main/java/tv/own/owntv/features/pip/PictureInPicture.kt	owntv_pip
-5	empty	app/src/main/java/tv/own/owntv/features/profiles/ProfileComponents.kt	\0
+4	empty	app/src/main/java/tv/own/owntv/features/profiles/ProfileComponents.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfileComponents.kt	profile_avatar
 2	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfileGate.kt	add_profile
 1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfileGate.kt	profile_tile
@@ -336,11 +360,13 @@
 1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfilePictureChooser.kt	jpg
 1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfilePictureChooser.kt	png
 1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfilePictureChooser.kt	webp
-3	empty	app/src/main/java/tv/own/owntv/features/profiles/ProtectedProfilePin.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/recordings/RecordingsScreen.kt	r_${it.id}
 1	technical	app/src/main/java/tv/own/owntv/features/recordings/RecordingsScreen.kt	rhdr_$labelRes
 1	technical	app/src/main/java/tv/own/owntv/features/recordings/RecordingsScreen.kt	rhdr_series
 1	technical	app/src/main/java/tv/own/owntv/features/recordings/RecordingsScreen.kt	rs_${it.rule.id}
+1	preference-key	app/src/main/java/tv/own/owntv/features/search/SearchKeyboardState.kt	language
+1	preference-key	app/src/main/java/tv/own/owntv/features/search/SearchKeyboardState.kt	layout
+1	preference-key	app/src/main/java/tv/own/owntv/features/search/SearchKeyboardState.kt	mono_search_keyboard
 1	technical	app/src/main/java/tv/own/owntv/features/search/SearchLauncher.kt	clear-recent
 1	technical	app/src/main/java/tv/own/owntv/features/search/SearchLauncher.kt	launcher-hint
 2	technical	app/src/main/java/tv/own/owntv/features/search/SearchLauncher.kt	launcher-jump
@@ -363,7 +389,7 @@
 1	protocol	app/src/main/java/tv/own/owntv/features/search/SearchResultSections.kt	s${show.id}
 3	empty	app/src/main/java/tv/own/owntv/features/search/SearchScreen.kt	\0
 1	compiler	app/src/main/java/tv/own/owntv/features/search/SearchScreen.kt	unused
-2	empty	app/src/main/java/tv/own/owntv/features/search/SearchViewModel.kt	\0
+3	empty	app/src/main/java/tv/own/owntv/features/search/SearchViewModel.kt	\0
 1	protocol	app/src/main/java/tv/own/owntv/features/search/SearchViewModel.kt	m${it.id}
 1	technical	app/src/main/java/tv/own/owntv/features/search/SearchViewModel.kt	m${item.id}
 1	protocol	app/src/main/java/tv/own/owntv/features/search/SearchViewModel.kt	s${it.id}
@@ -386,7 +412,7 @@
 1	url	app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt	w1280
 1	technical	app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt	·
 1	technical	app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt	◀
-3	empty	app/src/main/java/tv/own/owntv/features/series/SeriesViewModel.kt	\0
+4	empty	app/src/main/java/tv/own/owntv/features/series/SeriesViewModel.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/series/SeriesViewModel.kt	${StorageAccess.sanitize(ep.name.ifBlank { "episode-${ep.episodeNumber}" })}.$ext
 1	technical	app/src/main/java/tv/own/owntv/features/series/SeriesViewModel.kt	${StorageAccess.sanitize(episode.name.ifBlank { "episode-${episode.episodeNumber}" })}.$ext
 3	technical	app/src/main/java/tv/own/owntv/features/series/SeriesViewModel.kt	EPISODE
@@ -743,8 +769,6 @@
 3	technical	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	vp_volume_leveling
 4	preference-key	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	vp_zoom
 1	technical	app/src/main/java/tv/own/owntv/features/settings/WeatherSettingsScreen.kt	#%06X
-1	technical	app/src/main/java/tv/own/owntv/features/settings/lock/SettingsLockRows.kt	confirm
-1	technical	app/src/main/java/tv/own/owntv/features/settings/lock/SettingsLockRows.kt	first
 1	technical	app/src/main/java/tv/own/owntv/features/settings/lock/SettingsLockRows.kt	settings_lock
 1	technical	app/src/main/java/tv/own/owntv/features/settings/lock/SettingsLockRows.kt	settings_lock_menus
 1	compiler	app/src/main/java/tv/own/owntv/features/settings/mono/MonoAppearanceThemePicker.kt	UNCHECKED_CAST
@@ -1010,10 +1034,6 @@
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	${scoreText(m.sport, home?.score)} – ${scoreText(m.sport, away?.score)}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	(${names.joinToString(", ")})
 3	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	,
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	4K
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	8K
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	FHD
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	HD
 1	json	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	L
 1	json	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	W
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	·
@@ -1116,10 +1136,14 @@
 2	technical	app/src/main/java/tv/own/owntv/features/update/UpdateDialog.kt	-
 2	technical	app/src/main/java/tv/own/owntv/features/update/UpdateDialog.kt	•
 1	empty	app/src/main/java/tv/own/owntv/features/vod/mono/MetadataLanguage.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseHost.kt	x
+1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseHost.kt	x$it
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseLogic.kt	hero
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseOverlays.kt	__menu__
 1	empty	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseScreen.kt	__grid__
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseScreen.kt	highlights
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseScreen.kt	slides
 2	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoMovieOptionsHost.kt	delete_subtitles
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoMovieOptionsHost.kt	download
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoMovieOptionsHost.kt	favourite
@@ -1147,19 +1171,37 @@
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoSeriesOptionsHost.kt	tmdb_details
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodCategoriesStrip.kt	all_categories
 2	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodCategoriesStrip.kt	mono_cat_tile
-1	empty	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodCategoryPicker.kt	\0
+2	empty	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodCategoryPicker.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodCategoryPicker.kt	mono_vod_picker_cat
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodFacts.kt	${cleanTitle.ifBlank { name }.lowercase()}|$year
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodGrid.kt	grid
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodGrid.kt	mono_vod_poster
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodGrid.kt	mono_vod_skeleton
 1	protocol	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubScreen.kt	__see_all__
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubScreen.kt	hero
-1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubScreen.kt	hub_cat_$categoryId
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubScreen.kt	hub_categories
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubScreen.kt	hub_continue
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubScreen.kt	hub_my_list
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubScreen.kt	hub_recent
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubScreen.kt	hub_top_rated
+2	log	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubViewModel.kt	favorites
+2	log	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubViewModel.kt	ranked
+2	log	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodHubViewModel.kt	recent
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	all
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	favorites
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	first_frame
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	heroes=$heroes heroUs=${heroNs / 1_000} hubBuilds=$hubBuilds
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	image_decode w=${image.width} h=${image.height} ms=${SystemClock.elapsedRealtime() - from}
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	other
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_details id=$id
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_focus row=$where index=$index id=$id ms=${now() - from} cards=$cards cardUs=${cardNs / 1_000}
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_grid key=${tileKey(key)} rows=$rows ms=${now() - gridAskedAt}
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_grid_read titles=$titles ms=${now() - from}
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_hub_build titles=${titles()} us=${ns / 1_000}
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_page series=$series stage=$stage count=$count ms=${now() - pageAt}
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_read kind=$kind rows=${it.size} ms=${SystemClock.elapsedRealtime() - from}
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_return row=$where index=$index id=$id ms=${now() - pageAt}
+1	log	app/src/main/java/tv/own/owntv/features/vod/mono/VodPerf.kt	vod_tile key=$key
 1	empty	app/src/main/java/tv/own/owntv/player/AudioNowPlayingBar.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/player/AudioNowPlayingBar.kt	eq
 1	technical	app/src/main/java/tv/own/owntv/player/AudioNowPlayingBar.kt	eqBar$i
@@ -1174,6 +1216,10 @@
 1	log	app/src/main/java/tv/own/owntv/player/FrameRateController.kt	AFR: video ${fps}fps matches no mode -> display default
 1	compiler	app/src/main/java/tv/own/owntv/player/FrameRateController.kt	DEPRECATION
 1	log	app/src/main/java/tv/own/owntv/player/FrameRateController.kt	FrameRate
+1	technical	app/src/main/java/tv/own/owntv/player/LiveFailurePolicy.kt	CH+
+1	technical	app/src/main/java/tv/own/owntv/player/LiveFailurePolicy.kt	CH−
+1	technical	app/src/main/java/tv/own/owntv/player/LiveFailurePolicy.kt	▲
+1	technical	app/src/main/java/tv/own/owntv/player/LiveFailurePolicy.kt	▼
 1	protocol	app/src/main/java/tv/own/owntv/player/MediaSpecDisplayText.kt	exoplayer
 1	protocol	app/src/main/java/tv/own/owntv/player/MediaSpecDisplayText.kt	mpv
 1	empty	app/src/main/java/tv/own/owntv/player/MiniPlayer.kt	\0
@@ -1208,6 +1254,7 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM3 12h18M12 3c2.2 2.5 3.4 5.5 3.4 9s-1.2 6.5-3.4 9c-2.2-2.5-3.4-5.5-3.4-9S9.8 5.5 12 3z
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5M3.5 3.8v4.7H8.2M12 7.8V12l3.2 2
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M3.5 17.5L7.5 6.5L11.5 17.5M5 13.5H10M17.5 5V19M14.5 16L17.5 19L20.5 16
+1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M4 5H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 12h.01M12 12h.01M16 12h.01M8 15.2h8
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M4 5h3.2v3.2H4zM4 10.4h3.2v3.2H4zM4 15.8h3.2V19H4zM10.5 6.6H21M10.5 12H21M10.5 17.4H21
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M5 5l14 14M19 5L5 19
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M5.5 4H18.5Q20 4 20 5.5Q20 6.4 19.4 7L14 12.8V19Q14 20 13 20H11Q10 20 10 19V12.8L4.6 7Q4 6.4 4 5.5Q4 4 5.5 4Z
@@ -1230,6 +1277,14 @@
 1	log	app/src/main/java/tv/own/owntv/ui/components/TvImeMetrics.kt	frame=$rect imeBottom=$imeBottom
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/ContentRow.kt	__see_all__
 1	assertion	app/src/main/java/tv/own/owntv/ui/components/mono/HeroLayout.kt	Only inside a HeroPage
+1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoHintBar.kt	OK
+1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoOptionsPanel.kt	action
+1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoOptionsPanel.kt	rule
+1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoOptionsPanel.kt	rule_$at
+1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoPinPanel.kt	0
+1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoPinPanel.kt	123
+1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoPinPanel.kt	456
+1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoPinPanel.kt	789
 1	empty	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTextInputPanel.kt	\0
 1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoToast.kt	monoToast
 1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	MonoTrailer
@@ -1237,11 +1292,14 @@
 1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	trailer key $it failed to play (${keyIndex + 1} of ${keys.size})
 1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	trailer key ${keys[keyIndex]}: no playable stream
 1	log	app/src/main/java/tv/own/owntv/ui/components/mono/MonoTrailerScreen.kt	trailer playback failed: ${error.errorCodeName}: ${error.cause?.javaClass?.simpleName}
-1	preference-key	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	delete_subtitles
-1	preference-key	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	favourite
-1	preference-key	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	hide
-1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	remove_continue
-1	preference-key	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	tmdb_details
+2	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	delete_subtitles
+3	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	favourite
+2	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	hide
+2	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	mark_watched
+2	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	play_trailer
+2	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	remove_continue
+1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	remove_history
+3	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoVodSidePanel.kt	tmdb_details
 2	technical	app/src/main/java/tv/own/owntv/ui/components/mono/TabBar.kt	0
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/TabBar.kt	0 صم
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/TabBar.kt	0°Ågأي

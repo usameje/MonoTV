@@ -352,6 +352,7 @@ fun StageFieldRow(
     onDone: () -> Unit = {},
     backLabel: String? = null,
     submitHint: Pair<String, String>? = null,
+    onActivate: (() -> Unit)? = null,
 ) = MonoFieldRow(
     icon = icon,
     label = label,
@@ -365,6 +366,27 @@ fun StageFieldRow(
     onDone = onDone,
     backLabel = backLabel,
     submitHint = submitHint,
+    onActivate = onActivate,
+)
+
+/** A [StageFieldRow] that searches: OK opens the search window with our own keyboard. */
+@Composable
+fun StageSearchFieldRow(
+    label: String,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    help: SettingHelp? = null,
+) = StageFieldRow(
+    icon = OwnTVIcon.SEARCH,
+    label = label,
+    value = query,
+    onValueChange = onQueryChange,
+    modifier = modifier,
+    help = help,
+    placeholder = placeholder,
+    onActivate = tv.own.owntv.ui.components.mono.searchWindow(label, query, onQueryChange),
 )
 
 /** One action of a list page's focused item, drawn in the panel. */

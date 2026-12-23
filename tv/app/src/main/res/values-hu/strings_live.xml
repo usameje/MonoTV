@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">Az élő előnézet ki van kapcsolva a Beállításokban</string>
+    <string name="live_preview_offline">Nincs internetkapcsolat</string>
+    <string name="live_preview_account_busy">Ez a fiók már máshol lejátszik</string>
+    <string name="live_preview_refused">A szolgáltató elutasította ezt a csatornát</string>
+    <string name="live_preview_not_found">A szolgáltatónál ez a csatorna most nem érhető el</string>
+    <string name="live_preview_no_answer">A szolgáltató nem válaszol</string>
+    <string name="live_preview_format">Ez a tévé nem tudja lejátszani a csatorna formátumát</string>
+    <string name="live_preview_protected">Ez a csatorna másolásvédett</string>
+    <string name="live_preview_decoder_busy">A tévé videodekódere foglalt</string>
+    <string name="live_preview_failed">Ez a csatorna most nem működik</string>
+    <string name="live_search_again">Keresés újra</string>
+    <string name="live_failure_title">Ez a csatorna most nem érhető el</string>
+    <string name="live_failure_title_tv">Ez a csatorna nem játszható le ezen a tévén</string>
+    <string name="live_failure_not_sent">A szolgáltató most nem küldi ezt a csatornát. Próbáld újra később.</string>
+    <string name="live_failure_not_found">A szolgáltatónál ez a csatorna most nem érhető el. Próbáld újra később.</string>
+    <string name="live_failure_no_answer">A szolgáltató nem válaszol. Próbáld újra egy pillanat múlva.</string>
+    <string name="live_failure_refused">A szolgáltató elutasította ezt a csatornát. Kérdezz rá náluk.</string>
+    <string name="live_failure_connection">Ellenőrizd az internetkapcsolatot.</string>
+    <string name="live_failure_account">Ez a fiók már máshol lejátszik. Állítsd le a másik eszközön, majd próbáld újra.</string>
+    <string name="live_failure_format">Ez a tévé nem tudja lejátszani a csatorna formátumát. Válassz másik csatornát.</string>
+    <string name="live_failure_protected">Ez a csatorna másolásvédett. Válassz másik csatornát.</string>
+    <string name="live_failure_decoder">A tévé éppen egy másik videót játszik le. Próbáld újra egy pillanat múlva.</string>
+    <string name="live_failure_failed">Nem indult el. Próbáld újra egy pillanat múlva.</string>
+    <string name="live_failure_change_channel">Csatornaváltás</string>
+    <string name="live_pill_guide">Műsorújság</string>
+    <string name="live_pill_channels">Csatornák</string>
+    <string name="live_without_guide">Műsorújság nélkül (%1$s)</string>
+    <string name="live_no_guide_in_list">Ezekhez a csatornákhoz nincs műsorújság</string>
+    <string name="live_match_guide">Műsorújság párosítása</string>
+    <string name="live_empty_favorites">Tartsa nyomva az OK gombot egy csatornán, hogy ide kerüljön</string>
+    <string name="live_empty_history">A megnézett csatornák itt jelennek meg</string>
+    <string name="browse_empty_my_list_movies">Tartsa nyomva az OK gombot egy filmen, hogy ide kerüljön</string>
+    <string name="browse_empty_my_list_series">Tartsa nyomva az OK gombot egy sorozaton, hogy ide kerüljön</string>
+    <string name="search_empty_hint">Ellenőrizze a helyesírást, vagy próbáljon rövidebb szót</string>
+    <string name="live_home_empty">A kedvencek és a megnézett csatornák itt jelennek meg</string>
+    <string name="live_remove_recent">Eltávolítás innen: Nemrég nézett</string>
+    <string name="live_search_hint">Csatornák és kategóriák…</string>
+</resources>

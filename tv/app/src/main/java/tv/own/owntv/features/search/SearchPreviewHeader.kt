@@ -41,7 +41,6 @@ import tv.own.owntv.core.database.dao.ChannelSearchResult
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.epg.displayLogoUrl
-import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.features.shell.components.vodRuntime
@@ -58,6 +57,8 @@ import tv.own.owntv.ui.shared.search.searchResultKey
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.shared.components.MonoProgressBar
+import tv.own.owntv.features.details.displayRating
+import tv.own.owntv.features.live.LocalChannelNames
 
 private val PREVIEW_HEIGHT = 176.dp
 private val PREVIEW_POSTER_WIDTH = 70.dp
@@ -80,6 +81,8 @@ internal data class SearchPreviewModel(
     val metaDetails: List<String>,
     val synopsis: String?,
     val progress: Float?,
+    /** A film or show, whose details can arrive after it took focus. */
+    val vod: Boolean = false,
 )
 
 @Composable
@@ -124,7 +127,7 @@ private fun seriesPreviewModel(
         ?: data.cachedSeriesPosters[series.id]
         ?: series.posterUrl?.takeIf { it.isNotBlank() }
     val year = (meta?.year ?: series.parsedYear ?: series.year)?.takeIf { it > 0 }?.toString()?.westernDigits()
-    val (rating, source) = resolveVodRating(data.localImdbRatings["s${series.id}"], meta?.rating, series.rating, data.tmdbWins)
+    val (rating, source) = series.displayRating(data.localImdbRatings["s${series.id}"], meta?.rating, data.mode)
     val genre = remember(meta?.genresJson) { parseJsonStringList(meta?.genresJson).firstOrNull() }
     val details = listOfNotNull(stringResource(R.string.search_series), genre)
     val synopsis = pickOverview(series.plot, meta?.overview, currentMetadataLanguage(), data.tmdbWins)
@@ -141,6 +144,7 @@ private fun seriesPreviewModel(
         metaDetails = details,
         synopsis = synopsis,
         progress = null,
+        vod = true,
     )
 }
 
@@ -166,7 +170,7 @@ private fun moviePreviewModel(
         ?: data.cachedMoviePosters[movie.id]
         ?: movie.posterUrl?.takeIf { it.isNotBlank() }
     val year = (meta?.year ?: movie.parsedYear ?: movie.year)?.takeIf { it > 0 }?.toString()?.westernDigits()
-    val (rating, source) = resolveVodRating(data.localImdbRatings["m${movie.id}"], meta?.rating, movie.rating, data.tmdbWins)
+    val (rating, source) = movie.displayRating(data.localImdbRatings["m${movie.id}"], meta?.rating, data.mode)
     val runtime = movie.durationSecs?.takeIf { it > 0 }?.let { vodRuntime(it) }
     val genre = remember(meta?.genresJson) { parseJsonStringList(meta?.genresJson).firstOrNull() }
     val details = listOfNotNull(genre, runtime).ifEmpty { listOf(stringResource(R.string.search_movie)) }
@@ -184,6 +188,7 @@ private fun moviePreviewModel(
         metaDetails = details,
         synopsis = synopsis,
         progress = null,
+        vod = true,
     )
 }
 
@@ -202,7 +207,7 @@ private fun channelPreviewModel(
 ): SearchPreviewModel {
     val context = LocalContext.current
     val ch = row.channel
-    val channelName = ProviderTags.parse(ch.name).name
+    val channelName = LocalChannelNames.current.of(ch).name
     val nowProg = data.nowProgrammes[ch.id]
     val programmeTitle = nowProg?.title ?: data.nowPlaying[ch.id]
     val timeRange = nowProg?.let {
@@ -242,7 +247,7 @@ private fun programmePreviewModel(
     nowMs: Long,
 ): SearchPreviewModel {
     val context = LocalContext.current
-    val channelName = ProviderTags.parse(found.channel.name).name
+    val channelName = LocalChannelNames.current.of(found.channel).name
     val prog = found.programme
     val timeRange = stringResource(
         R.string.content_live_time_range_plain,
@@ -420,6 +425,8 @@ private fun PreviewMetaRow(model: SearchPreviewModel) {
         ratingSource = model.ratingSource,
         facts = model.metaDetails + listOfNotNull(model.year),
         modifier = Modifier.fillMaxWidth(),
+        // The text is centred: a rating that arrives late must not move it.
+        holdRatingRoom = model.vod,
     )
 }
 

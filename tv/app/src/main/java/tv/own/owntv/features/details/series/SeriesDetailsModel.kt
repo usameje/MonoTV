@@ -29,7 +29,7 @@ import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.features.details.SimilarSeriesItem
 import tv.own.owntv.features.details.SimilarSeriesReader
-import tv.own.owntv.features.details.resolveRatingForDisplay
+import tv.own.owntv.features.details.displayRating
 import tv.own.owntv.features.live.displayLabel
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.vod.mono.rememberEpisodeQualityRank
@@ -159,7 +159,7 @@ internal fun rememberSeriesDetailsUi(series: SeriesEntity, episodes: SeriesEpiso
         DetailsFactsResolver.resolve(factsInput(series, meta, mode, title, cast, sourceNames[series.sourceId], categoryName, qualityRank, language))
     }
     val genres = remember(meta?.genresJson) { parseJsonStringList(meta?.genresJson) }
-    val (rating, ratingSource) = resolveRatingForDisplay(mine?.localImdbRating, series.rating, meta?.rating, mode)
+    val (rating, ratingSource) = series.displayRating(mine?.localImdbRating, meta?.rating, mode)
     return SeriesDetailsUi(
         title = title,
         logoUrl = MetadataImages.logo(meta?.logoPath),

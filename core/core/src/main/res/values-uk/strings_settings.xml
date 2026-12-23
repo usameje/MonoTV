@@ -777,6 +777,8 @@
     <string name="settings_sources_retest">Перевірити знову</string>
     <string name="settings_sources_ignore_limit">Ігнорувати ліміт підключень</string>
     <string name="settings_sources_ignore_limit_on">Ліміт підключень ігнорується: мультиперегляд і записи можуть відкривати більше потоків, ніж повідомляє цей плейлист. Потік, який провайдер відхиляє, все одно повідомить про це.</string>
+    <string name="settings_sources_provider_guide">Використовувати програму провайдера</string>
+    <string name="settings_sources_provider_guide_info">Якщо вимкнено, телепрограму цього плейлиста приховано. Програма, яку ви додали самі, і далі працює для його каналів.</string>
     <string name="settings_sources_probe_title">Перевірити цей плейлист?</string>
     <string name="settings_sources_probe_warning">Багато провайдерів ніколи не повідомляють, скільки каналів можна дивитися одночасно, тож MonoTV з’ясовує це, відкриваючи кілька й дивлячись, які витримають. Усе, що зараз відтворюється, зупиниться, і це може тривати до двох хвилин.</string>
     <string name="settings_sources_probe_running">Перевірка, скільки каналів дозволяє цей провайдер… (<xliff:g id="current">%1$d</xliff:g> із <xliff:g id="total">%2$d</xliff:g>)</string>

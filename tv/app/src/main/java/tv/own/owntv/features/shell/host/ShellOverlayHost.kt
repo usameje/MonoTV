@@ -25,6 +25,7 @@ import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.home.mono.VideoResolutionStore
 import tv.own.owntv.core.launcher.LauncherDeepLink
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.settings.RemoteShortcutBindings
@@ -53,6 +54,8 @@ import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.LocalRemoteShortcuts
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.RemoteShortcutEnvironment
+import tv.own.owntv.features.live.LocalChannelNames
+import tv.own.owntv.features.live.LocalMeasuredSizes
 
 /**
  * Holds what sits over any shell, so a second shell can run under the same overlays. [content] is the
@@ -138,7 +141,11 @@ internal fun ShellOverlayHost(
     // A one-stream playlist that a download was using: core paused the download; this asks what next.
     DownloadWatchPrompt(onClosePlayer = { if (shellVm.playerMode.value != PlayerMode.NONE) state.playback.exitPlayer() })
 
+    val channelNames by koinViewModel<LiveViewModel>().channelNames.collectAsStateWithLifecycle()
+    val measuredSizes = koinInject<VideoResolutionStore>().all.collectAsStateWithLifecycle()
     CompositionLocalProvider(
+        LocalChannelNames provides channelNames,
+        LocalMeasuredSizes provides measuredSizes,
         LocalRemoteShortcuts provides remoteShortcutEnvironment,
         LocalShowChannelNumbers provides directTuneEnabled,
         LocalClockWeather provides (weatherInfo to weatherFahrenheit),
@@ -218,6 +225,7 @@ internal fun ShellOverlayHost(
                 liveVm.catchupUnavailable.collect { state.showToast(catchupUnavailable) }
             }
             InAppToast(state.toast)
+            GateRefusalToast()
 
             // Interrupted restore: the marker outlives the process, so if it's still set at launch
             // the last restore didn't complete. Acknowledging clears it.

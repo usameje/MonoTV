@@ -53,6 +53,7 @@ import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.arranged
 import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.shared.components.MonoLabelledName
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -209,6 +210,7 @@ fun MonoMenuHeader(
     title: String,
     subtitle: String? = null,
     leading: (@Composable () -> Unit)? = null,
+    badge: String? = null,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
@@ -219,13 +221,7 @@ fun MonoMenuHeader(
     ) {
         leading?.invoke()
         Column(Modifier.weight(1f, fill = false)) {
-            MonoText(
-                text = title,
-                style = MonoThemeTokens.typography.heading,
-                color = colors.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            MonoLabelledName(title, badge, MonoThemeTokens.typography.heading, colors.onBackground, maxLines = 1)
             if (!subtitle.isNullOrBlank()) {
                 MonoText(
                     text = subtitle,

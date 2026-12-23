@@ -83,10 +83,11 @@ class VideoResolutionTest {
     }
 
     @Test
-    fun contentKeysParseOnlyFilmsAndEpisodes() {
+    fun contentKeysParseFilmsEpisodesAndLiveChannels() {
         assertEquals(key, VideoContentKey.parse("1:MOVIE:42"))
         assertEquals(VideoContentKey(3L, "EPISODE", "a:b"), VideoContentKey.parse("3:EPISODE:a:b"))
-        assertNull(VideoContentKey.parse("1:LIVE:42"))
+        assertEquals(VideoContentKey(1L, "LIVE", "42"), VideoContentKey.parse("1:LIVE:42"))
+        assertNull(VideoContentKey.parse("1:CATCHUP:42"))
         assertNull(VideoContentKey.parse("http://host/movie/u/p/42.mkv"))
         assertNull(VideoContentKey.parse(null))
         assertEquals("1:MOVIE:42", key.text)

@@ -24,6 +24,8 @@ data class DirectTuneChannelInfo(
     /** False when the tuned channel was already playing and no stream was restarted — the HUD then has no
      *  playback start to wait for before it retires the OSD. */
     val restarted: Boolean = true,
+    /** The name as every screen shows it; null = clean [name]. */
+    val shown: tv.own.owntv.core.live.ChannelDisplayName? = null,
 )
 
 /** Resolve a list of candidate channel IDs (same provider number, same source) to a single one.

@@ -7,10 +7,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import tv.own.owntv.core.live.LiveKey
-import tv.own.owntv.core.metadata.EffectiveRatingSource
+import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
+import tv.own.owntv.features.details.titleRating
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.HeroLines
+import tv.own.owntv.ui.components.mono.hintRoom
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.theme.MonoSpacing
 
@@ -61,13 +63,13 @@ internal fun cardBelowIndex(firstVisibleIndex: Int, column: Int, columns: Int, i
  * What Level 2 puts under the hero text, in dp: the one pill row (as tall as its tallest pill, the
  * category pill with its count badge: a meta line with [MonoSpacing.xs] above and below, in [MonoSpacing.sm]
  * padding), [MonoSpacing.xl] to the cards, one row of [cardHeight] cards with the focused one's growth under
- * it, and [MonoSpacing.sm] to the screen's edge.
+ * it, and the hint bar's strip ([hintRoom]) down to the screen's edge.
  */
 internal fun gridBelowHeroDp(lines: HeroLines, cardHeight: Float): Float {
     val spacing = MonoSpacing()
     val pills = max(lines.button, lines.meta + 2 * spacing.xs.value) + 2 * spacing.sm.value
     val card = cardHeight * (1 + (CardSizes.FOCUS_SCALE - 1) / 2)
-    return pills + spacing.xl.value + card + spacing.sm.value
+    return pills + spacing.xl.value + card + hintRoom(lines.meta)
 }
 
 /** The sort the grid runs with: a "See all" visit borrows one without saving it (the view model holds the borrowed one). */
@@ -84,22 +86,30 @@ internal fun seeAllSort(rowKey: String?): SortMode? = when (rowKey) {
  * A card's score and where it came from: the effective rating under the source stored with it,
  * else the provider's own.
  */
-internal fun monoCardRating(effectiveRatingX10: Int?, storedSource: String, rawRating: Double?): Pair<Double?, RatingSource> {
-    val effective = monoValidRating(effectiveRatingX10, null)
-        ?: return monoValidRating(null, rawRating) to RatingSource.PROVIDER
-    val source = when (storedSource) {
-        EffectiveRatingSource.IMDB.name -> RatingSource.IMDB
-        EffectiveRatingSource.TMDB.name -> RatingSource.TMDB
-        else -> RatingSource.PROVIDER
-    }
-    return effective to source
-}
+internal fun monoCardRating(effectiveRatingX10: Int?, storedSource: String, rawRating: Double?): Pair<Double?, RatingSource> =
+    titleRating(effectiveRatingX10, storedSource, localImdbRating = null, rawRating, tmdbRating = null, MetadataMode.PROVIDER)
 
 /** Where focus goes back to after Details or the player, by where the title was opened from. */
-internal fun detailsRestore(rowKey: String, inGrid: Boolean, id: Long, cardKey: Any): MonoVodRestore = when {
+internal fun detailsRestore(rowKey: String, inGrid: Boolean, id: Long, cardKey: Any, gridIndex: Int): MonoVodRestore = when {
     rowKey == "hero" -> MonoVodRestore.Hero
-    inGrid -> MonoVodRestore.Grid(id)
+    inGrid -> MonoVodRestore.Grid(id, gridIndex)
     else -> MonoVodRestore.Hub(rowKey, cardKey)
+}
+
+/** A place in the grid's whole list; [loaded] when the title there is loaded, so that its card can take focus. */
+internal data class GridPlace(val index: Int, val loaded: Boolean)
+
+/**
+ * Where [target] is now. A long list holds only a part in memory: [loadedIds], with [before] titles ahead of it
+ * and [total] in all. When the title is not among them the place it had counts: with a title loaded there it is
+ * gone, and that one is the nearest; with none it still has to be read. Null while the list is empty.
+ */
+internal fun gridPlace(target: MonoVodRestore.Grid, loadedIds: List<Long>, before: Int, total: Int): GridPlace? {
+    if (total <= 0) return null
+    val at = loadedIds.indexOf(target.cardId)
+    if (at >= 0) return GridPlace(before + at, loaded = true)
+    val near = target.index.coerceIn(0, total - 1)
+    return GridPlace(near, loaded = near - before in loadedIds.indices)
 }
 
 /**
@@ -113,19 +123,22 @@ internal class MonoBrowseNav {
     private val _restore = MutableStateFlow<MonoVodRestore?>(null)
     val restore: StateFlow<MonoVodRestore?> = _restore.asStateFlow()
 
+    private var visits = 0
+
     fun setRestore(target: MonoVodRestore?) {
         _restore.value = target
     }
 
     fun open(key: LiveKey, rowKey: String, cardKey: Any) {
         _restore.value = MonoVodRestore.Hub(rowKey, cardKey)
-        _level.value = MonoBrowseLevel.Grid(key, rowKey, cardKey)
+        _level.value = MonoBrowseLevel.Grid(key, rowKey, cardKey, ++visits)
     }
 
     /** Another category picked inside the grid. */
     fun moveTo(key: LiveKey) {
         _restore.value = null
-        _level.update { if (it is MonoBrowseLevel.Grid) it.copy(key = key) else it }
+        val visit = ++visits
+        _level.update { if (it is MonoBrowseLevel.Grid) it.copy(key = key, visit = visit) else it }
     }
 
     fun close() {

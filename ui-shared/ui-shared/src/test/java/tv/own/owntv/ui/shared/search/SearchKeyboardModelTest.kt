@@ -15,7 +15,6 @@ class SearchKeyboardModelTest {
         val isoRegex = Regex("^[A-Z]{2}$")
         val isoCodes = mutableSetOf<String>()
         for (layout in SearchKeyboardLayout.entries) {
-            assertTrue("blank badge for $layout", layout.badge.isNotBlank())
             assertTrue("invalid isoCode '${layout.isoCode}' for $layout", isoRegex.matches(layout.isoCode))
             assertTrue("duplicate isoCode '${layout.isoCode}' for $layout", isoCodes.add(layout.isoCode))
             assertTrue("blank endonym for $layout", layout.endonym.isNotBlank())
@@ -54,6 +53,18 @@ class SearchKeyboardModelTest {
         assertEquals(SearchKeyboardLayout.entries.size, expected.size)
         for ((layout, code) in expected) {
             assertEquals("isoCode for $layout", code, layout.isoCode)
+        }
+    }
+
+    @Test
+    fun codesNameEveryLanguageOfALayoutInLatinCapitals() {
+        assertEquals("DA / NO", SearchKeyboardLayout.NORDIC.codes)
+        assertEquals("CS / HU", SearchKeyboardLayout.QWERTZ.codes)
+        for (layout in SearchKeyboardLayout.entries) {
+            val codes = layout.codes.split(" / ")
+            assertTrue("codes '${layout.codes}' for $layout", codes.all { Regex("^[A-Z]{2}$").matches(it) })
+            assertTrue("the language key's code is one of them for $layout", layout.isoCode in codes)
+            assertEquals("one code per name for $layout", layout.endonym.split(" / ").size, codes.size)
         }
     }
 

@@ -8,48 +8,28 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.em
 import androidx.tv.material3.Text
-import tv.own.owntv.ui.components.LocalTvImeMetrics
-import tv.own.owntv.ui.components.LocalTvImeWatcher
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.searchWindow
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.LocalStagePalette
 import androidx.compose.foundation.border
@@ -59,8 +39,8 @@ import tv.own.owntv.ui.theme.stageText
 
 /**
  * `.srchf` (tool rows, 48 high, radius 15) and `.sheet .srch` (54, radius 16): a quiet white-6% field,
- * the search glyph and a dim placeholder. The field takes D-pad focus like a button, OK opens the
- * keyboard, Back returns to the field. Focused = the 2 px focus ring.
+ * the search glyph and a dim placeholder. The field takes D-pad focus like a button and shows the query;
+ * OK opens the search window. Focused = the 2 px focus ring.
  */
 @Composable
 fun StageSearchField(
@@ -71,95 +51,32 @@ fun StageSearchField(
     height: Dp = 48.mpx,
     radius: Dp = 15.mpx,
     horizontalPadding: Dp = 18.mpx,
-    /** Open the keyboard as soon as the field appears (Settings search reached from a full page). */
-    autoEdit: Boolean = false,
-    /** Set = OK calls this instead of editing here (a full page's search hands over to Settings search). */
-    onActivate: (() -> Unit)? = null,
-    /** Typing started (true) or ended (false) — so a host can leave ◀/▶ to the text cursor meanwhile. */
+    /** The window opened (true) or closed (false). */
     onEditingChange: (Boolean) -> Unit = {},
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val pillFocused by interaction.collectIsFocusedAsState()
-    var editing by remember { mutableStateOf(false) }
-    // After the page's own focus restore has run, so it cannot take the field straight back.
-    LaunchedEffect(autoEdit) { if (autoEdit) { kotlinx.coroutines.delay(250); editing = true } }
-    val pillFocus = remember { FocusRequester() }
-    val fieldFocus = remember { FocusRequester() }
-    val bringIntoView = remember { BringIntoViewRequester() }
-    val keyboard = LocalSoftwareKeyboardController.current
-    val imeWatcher = LocalTvImeWatcher.current
-    val imeMetrics = LocalTvImeMetrics.current
+    val focused by interaction.collectIsFocusedAsState()
     val focus = stageAccent.focus
-    LaunchedEffect(editing) {
-        onEditingChange(editing)
-        if (editing) {
-            imeWatcher?.onImeRequested()
-            runCatching { fieldFocus.requestFocus() }
-            keyboard?.show()
-            kotlinx.coroutines.delay(120)
-            runCatching { bringIntoView.bringIntoView() }
-        } else {
-            imeWatcher?.onImeDismissed()
-        }
-    }
-    LaunchedEffect(editing, imeMetrics.keyboardTopPx, imeMetrics.visible) {
-        if (editing && imeMetrics.visible) {
-            kotlinx.coroutines.delay(32)
-            runCatching { bringIntoView.bringIntoView() }
-        }
-    }
-    Box(
+    val openWindow = searchWindow(placeholder, query, onQueryChange, onEditingChange)
+    Row(
         modifier
             .height(height)
             .background(StageColors.ControlFill, RoundedCornerShape(radius))
-            .then(if (pillFocused || editing) Modifier.drawBehind { drawOuterRing(focus, 2.mpx.toPx(), radius.toPx()) } else Modifier)
-            .focusRequester(pillFocus)
-            .clickable(interaction, null) { if (onActivate != null) onActivate() else editing = true },
-        contentAlignment = Alignment.CenterStart,
+            .then(if (focused) Modifier.drawBehind { drawOuterRing(focus, 2.mpx.toPx(), radius.toPx()) } else Modifier)
+            .clickable(interaction, null, onClick = openWindow)
+            .padding(horizontal = horizontalPadding),
+        horizontalArrangement = Arrangement.spacedBy(12.mpx),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = horizontalPadding),
-            horizontalArrangement = Arrangement.spacedBy(12.mpx),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OwnTVIcon(OwnTVIcon.SEARCH, if (pillFocused || editing) StageColors.Text else StageColors.Dim, Modifier.size(18.mpx))
-            Box(Modifier.weight(1f)) {
-                if (query.isEmpty()) {
-                    Text(placeholder, style = stageText(18, 400), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                BasicTextField(
-                    value = query,
-                    onValueChange = onQueryChange,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .bringIntoViewRequester(bringIntoView)
-                        .focusRequester(fieldFocus)
-                        .focusProperties { canFocus = editing }
-                        .onFocusChanged { if (editing && !it.isFocused) editing = false }
-                        .onPreviewKeyEvent {
-                            if (it.key == Key.Back) {
-                                if (it.type == KeyEventType.KeyUp) {
-                                    editing = false
-                                    keyboard?.hide()
-                                    runCatching { pillFocus.requestFocus() }
-                                }
-                                true
-                            } else {
-                                false
-                            }
-                        },
-                    textStyle = stageText(18, 500).copy(color = StageColors.Text),
-                    singleLine = true,
-                    cursorBrush = SolidColor(stageAccent.accent),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = {
-                        editing = false
-                        keyboard?.hide()
-                        runCatching { pillFocus.requestFocus() }
-                    }),
-                )
-            }
-        }
+        OwnTVIcon(OwnTVIcon.SEARCH, if (focused) StageColors.Text else StageColors.Dim, Modifier.size(18.mpx))
+        Text(
+            query.ifEmpty { placeholder },
+            style = stageText(18, if (query.isEmpty()) 400 else 500),
+            color = if (query.isEmpty()) StageColors.Dim else StageColors.Text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 

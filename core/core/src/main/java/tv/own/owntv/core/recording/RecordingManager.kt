@@ -55,6 +55,7 @@ class RecordingManager(
     private val scheduler: RecordingScheduler,
     private val channelDao: ChannelDao,
     private val epgDao: EpgDao,
+    private val guideFilter: tv.own.owntv.core.epg.GuideSourceFilter,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -353,6 +354,7 @@ class RecordingManager(
                 epgKey = epgKey,
                 from = now,
                 to = now + RULE_HORIZON_MS,
+                hidden = guideFilter.hidden(),
             )
             val showings = RecordingRuleMatcher.showingsToSchedule(
                 titleKey = rule.titleKey,

@@ -138,8 +138,8 @@ internal fun MovieDetailsScreen(
     MovieDetailsBody(
         movie = movie, state = state, listState = listState, handles = handles, toast = toast,
         onChildFocused = onChildFocused,
-        onPlay = { vm.play(movie, if (state.resumable) state.posMs else 0L); goFullscreen() },
-        onStartOver = { vm.play(movie, 0L); goFullscreen() },
+        onPlay = { vm.play(movie, if (state.resumable) state.posMs else 0L, goFullscreen) },
+        onStartOver = { vm.play(movie, 0L, goFullscreen) },
         onToggleFavorite = { vm.toggleFavorite(movie) },
         onTrailer = { key -> overlayState = overlayState.copy(trailerVideoKey = key, trailerFromMenu = false) },
         onDownload = { if (state.alreadyDownloaded) toast.show(alreadyDownloadedMsg) else vm.download(movie) },
@@ -354,7 +354,7 @@ private fun resolveMovieFields(
     val year = (if (tmdbWins) meta?.year else null)
         ?: effectiveReleaseYear(movie.year, movie.releaseDate, movie.parsedYear)
         ?: meta?.year
-    val (rating, source) = resolveRatingForDisplay(localImdbRating, movie.rating, meta?.rating, mode)
+    val (rating, source) = movie.displayRating(localImdbRating, meta?.rating, mode)
     val tmdbPlot = meta?.overview?.takeIf { it.isNotBlank() }
     val provPlot = movie.plot?.takeIf { it.isNotBlank() }
     val plot = if (tmdbWins) tmdbPlot ?: provPlot else provPlot ?: tmdbPlot

@@ -41,6 +41,8 @@ class SettingsBackupCoverageTest {
         "playlist_auto_refresh", "epg_auto_refresh", "epg_use_logos", "refresh_source_ids",
         // Exported only in their portable forms, per profile (the backup's "lastCategories" block).
         "last_live_category", "last_movies_category", "last_series_category", "last_guide_category",
+        // Which view of the Live page this device showed last, per profile like the positions above.
+        "live_page_view",
         // Secrets: sealed into the encrypted section, or never written in plain text.
         "proxy_pass", "tmdb_api_key", "open_subtitles_api_key", "theintrodb_api_key",
     )

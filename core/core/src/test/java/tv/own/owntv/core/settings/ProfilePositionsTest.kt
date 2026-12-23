@@ -52,4 +52,14 @@ class ProfilePositionsTest {
         val o = JSONObject("""{"1":{"last_live_category":"FOLDER:3","last_series_category":"FAV"},"2":"ALL","x":{}}""")
         assertEquals(mapOf("last_series_category_1" to "FAV"), ProfilePositions.import(o, shared, setOf(1L, 2L), portable))
     }
+
+    @Test
+    fun `the Live page shows the channels until a profile chooses the guide, and keeps the choice`() {
+        fun viewOf(profile: Long, stored: Map<String, Any?>) = livePageViewOf(ProfilePositions.read(stored, "live_page_view", profile) as String?)
+        assertEquals(SettingsRepository.LiveView.LIST, viewOf(1, emptyMap()))
+        val stored = mapOf("live_page_view_1" to SettingsRepository.LiveView.GUIDE.name, "live_page_view_3" to "gone")
+        assertEquals(SettingsRepository.LiveView.GUIDE, viewOf(1, stored))
+        assertEquals(SettingsRepository.LiveView.LIST, viewOf(2, stored))
+        assertEquals(SettingsRepository.LiveView.LIST, viewOf(3, stored))
+    }
 }

@@ -29,7 +29,7 @@ import tv.own.owntv.core.model.DownloadReason
  * only once complete, with an overwrite-protected `MOVE`, so a media library never indexes half a
  * film and a finished file is never replaced.
  */
-class DownloadServer(http: OkHttpClient, private val profiles: DownloadServerProfileStore) {
+class DownloadServer(http: OkHttpClient, private val profiles: DownloadServerProfileStore) : tv.own.owntv.core.categorylock.ServerPlaces {
     private val client = http.newBuilder().followRedirects(false).followSslRedirects(false).build()
 
     /** Uploads and renames run as long as the film takes; a server may also take minutes to answer after the last byte. */
@@ -40,6 +40,23 @@ class DownloadServer(http: OkHttpClient, private val profiles: DownloadServerPro
 
     internal fun store(target: ServerDownloadTarget) = profiles.encodeTarget(target)
     internal fun target(value: String?) = profiles.decodeTarget(value)
+
+    /** The folders and the name a stored download or recording was sent to, under its server's root; null for a file on this device. */
+    override fun savedPlace(stored: String): List<String>? = when {
+        isServerDownload(stored) -> target(stored)?.let { it.folders + it.fileName }
+        RemoteFileRelay.isRemote(stored) -> profiles.placeOf(stored)?.second
+        else -> null
+    }
+
+    /** The folders, its server's root included, and the name of a file listed by a server; null for any other file. */
+    override fun listedPlace(location: String): List<String>? =
+        if (RemoteFileRelay.isRemote(location)) {
+            profiles.placeOf(location)?.let { (server, parts) ->
+                server?.root.orEmpty().substringAfter("://", "").split('/').drop(1).filter { it.isNotEmpty() } + parts
+            }
+        } else {
+            location.toHttpUrlOrNull()?.pathSegments?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() }
+        }
 
     internal fun canWrite(target: ServerDownloadTarget) = profiles.matches(target)
 

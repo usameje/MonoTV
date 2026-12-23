@@ -24,8 +24,14 @@ class CategoryLockView(
     private val categoryDao: CategoryDao,
 ) {
     fun visible(profileId: Long, type: MediaType, raw: Flow<SectionCustomizations>): Flow<SectionCustomizations> =
-        combine(raw, hasPin(profileId), session.unlocked(profileId, type)) { c, pin, open -> c.withLocks(pin, open) }
-            .flatMapLatest { c -> withSealedIds(type, c) }
+        combine(raw, hasPin(profileId), ::Pair)
+            .flatMapLatest { (c, pin) ->
+                if (c.lockedCategories.isEmpty() || !pin) flowOf(c.withLocks(pin, emptySet()))
+                // The ids of all locked folders stay at hand, so closing a category waits for no query.
+                else combine(lockedIds(type, c.lockedCategories), session.unlocked(profileId, type)) { ids, open ->
+                    c.withLocks(true, open).let { v -> v.copy(sealedCategoryIds = v.sealedCategories.flatMapTo(HashSet()) { ids[it].orEmpty() }) }
+                }
+            }
             .distinctUntilChanged()
 
     /**
@@ -75,13 +81,13 @@ class CategoryLockView(
 
     private fun hasPin(profileId: Long): Flow<Boolean> = settings.customizePin(profileId).map { it != null }
 
-    /** Resolves the sealed provider folders to DB ids; custom ids have no row and stay key-only. */
-    private fun withSealedIds(type: MediaType, c: SectionCustomizations): Flow<SectionCustomizations> {
-        val sourceIds = c.sealedCategories.mapNotNull { it.substringBefore(':').toLongOrNull() }.distinct()
-        if (sourceIds.isEmpty()) return flowOf(c)
-        return categoryDao.observe(sourceIds, type).map { cats ->
-            c.copy(sealedCategoryIds = cats.filter { CustomizeKeys.category(it) in c.sealedCategories }.mapTo(HashSet()) { it.id })
-        }
+    /** The DB ids of the locked provider folders by key; custom ids have no row and stay key-only. */
+    private fun lockedIds(type: MediaType, locked: Set<String>): Flow<Map<String, List<Long>>> {
+        val sourceIds = locked.mapNotNull { it.substringBefore(':').toLongOrNull() }.distinct()
+        if (sourceIds.isEmpty()) return flowOf(emptyMap())
+        return categoryDao.observe(sourceIds, type)
+            .map { cats -> cats.filter { CustomizeKeys.category(it) in locked }.groupBy({ CustomizeKeys.category(it) }, { it.id }) }
+            .distinctUntilChanged()
     }
 
     private companion object {

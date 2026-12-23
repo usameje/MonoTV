@@ -16,6 +16,8 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -172,10 +174,14 @@ fun HeroPage(
      * the reset to the first row would leave the row, and so the card, never composed.
      */
     restore: RowRestore? = null,
+    /** A menu or panel is open over the page: the hint bar is away. */
+    hintHidden: Boolean = false,
     rows: HeroRows.() -> Unit,
 ) {
     val spacing = MonoThemeTokens.spacing
+    val colors = MonoThemeTokens.colors
     val mode by rememberUpdatedState(state.mode)
+    val hints = remember { MonoHintState() }
     LaunchedEffect(listState, state.browsing, rowAreaKey, restore?.rowIndex) {
         val restoreRow = restore?.rowIndex
         if (restoreRow != null) {
@@ -202,14 +208,18 @@ fun HeroPage(
         } else {
             0.dp
         }
-        CompositionLocalProvider(LocalBringIntoViewSpec provides PinToTop) {
+        // Only cards have hints, so only browse mode gives up the bar's strip.
+        val hintRoom = if (mode == HeroMode.Browse) rememberHintRoom() else 0.dp
+        CompositionLocalProvider(LocalBringIntoViewSpec provides PinToTop, LocalMonoHint provides hints) {
             LazyColumn(
                 state = listState,
                 contentPadding = PaddingValues(bottom = browseBottomPad),
                 modifier = Modifier
                     .padding(top = rowTop)
                     .fillMaxWidth()
-                    .height(maxHeight - rowTop)
+                    .height(maxHeight - rowTop - hintRoom)
+                    // The featured states go on to the screen's end: only over the hint bar's strip is there an edge.
+                    .softRowsEnd({ listState.layoutInfo }, colors.background) { state.browsing }
                     .onFocusChanged { state.browsing = it.hasFocus }
                     .focusProperties {
                         // Focus leaves the rows only when sent: not to the faded bar or buttons.
@@ -233,6 +243,7 @@ fun HeroPage(
         BrowseFade(state) {
             Box(Modifier.padding(top = spacing.tvSafeVertical)) { topBar() }
         }
+        MonoHintBar(hints.hint.takeUnless { hintHidden }, Modifier.align(Alignment.BottomEnd).hintBarPlace())
     }
 }
 

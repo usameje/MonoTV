@@ -35,6 +35,8 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.categorylock.PlayingFileCategory
 import tv.own.owntv.core.categorylock.anyLockSealed
 import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.core.categorylock.FileCategories
+import tv.own.owntv.core.categorylock.PlaybackGate
 
 /** Lists the active profile's downloads and plays completed ones from local storage. */
 class DownloadsViewModel(
@@ -56,6 +58,8 @@ class DownloadsViewModel(
     private val playingFiles: PlayingFileCategory,
     /** Where a download resumes and which Jellyfin server it reports to: core's rule, as on the phone. */
     private val downloadPlayback: tv.own.owntv.core.download.DownloadPlayback,
+    private val gate: PlaybackGate,
+    private val fileCategories: FileCategories,
 ) : ViewModel() {
 
     /** What playing does to a running download on a one-stream playlist (the Downloads screen's tool). */
@@ -196,29 +200,28 @@ class DownloadsViewModel(
     fun playExternal(download: DownloadEntity) {
         val path = download.filePath ?: return
         viewModelScope.launch {
-            val pid = settings.activeProfileId.first()
-            if (!isDownloadAllowed(download, pid)) return@launch
-            _lastPlayedId.value = download.id
-            externalPlayerLauncher.launch(path, download.title)
+            gate.run(fileCategories.of(download)) {
+                _lastPlayedId.value = download.id
+                externalPlayerLauncher.launch(path, download.title)
+            }
         }
     }
 
-    /** Play a completed download from its local file. */
-    fun play(download: DownloadEntity) {
+    /** Play a completed download from its local file. [onAllowed] opens the player, only when the gate allows it. */
+    fun play(download: DownloadEntity, onAllowed: () -> Unit) {
         val path = download.filePath?.takeUnless { tv.own.owntv.core.download.isServerDownload(it) } ?: return
-        _lastPlayedId.value = download.id
         viewModelScope.launch {
+            if (!gate.run(fileCategories.of(download)) { _lastPlayedId.value = download.id; onAllowed() }) return@launch
             // External player (global toggle): share the downloaded file with an external app via its
             // FileProvider URI. Otherwise play it in the built-in player.
             val pid = settings.activeProfileId.first()
-            if (!isDownloadAllowed(download, pid)) return@launch
             val start = downloadPlayback.start(pid, download.mediaType, download.itemId)
             // A Jellyfin download plays here, where its watched state can be reported back to the server.
             if (start.jellyfinSourceId == null && settings.externalPlayerFor(download.mediaType).first()) {
                 externalPlayerLauncher.launch(path, download.title)
                 return@launch
             }
-            playingFiles.started(path, categoryOf(download))
+            playingFiles.started(path, (fileCategories.of(download) as? ItemCategory.Found)?.id)
             player.play(path, title = download.title, isLive = false, startPositionMs = start.startPositionMs,
                 jellyfinSourceId = start.jellyfinSourceId, jellyfinOfflineUri = start.jellyfinUri)
             setSubtitleContext(download, path)
@@ -231,28 +234,6 @@ class DownloadsViewModel(
      * when online — carries the optional moviehash enhancer via [localPath]. Best-effort: a download
      * whose source item was deleted just plays without a subtitle context, as before.
      */
-    private suspend fun isDownloadAllowed(download: DownloadEntity, profileId: Long): Boolean = when (download.mediaType) {
-        MediaType.MOVIE -> movieDao.getById(download.itemId)?.let {
-            AdultCategoryClassifier.allows(profileId, it.categoryId, profileDao, categoryDao) && !customize.sealsCategory(profileId, it.categoryId)
-        } ?: allowsUnresolved(profileId)
-        MediaType.EPISODE -> seriesDao.getEpisodeById(download.itemId)
-            ?.let { seriesDao.getSeriesById(it.seriesId) }
-            ?.let { AdultCategoryClassifier.allows(profileId, it.categoryId, profileDao, categoryDao) && !customize.sealsCategory(profileId, it.categoryId) }
-            ?: allowsUnresolved(profileId)
-        else -> true
-    }
-
-    /** A download whose film or show is gone: not on a kids profile, nor while a lock is closed (its category is unknown). */
-    private suspend fun allowsUnresolved(profileId: Long): Boolean =
-        profileDao.getById(profileId)?.isKids == false && !customize.sealsItem(profileId, ItemCategory.Unresolved)
-
-    /** The category of [download]'s film or show; null when its playlist no longer has it. */
-    private suspend fun categoryOf(download: DownloadEntity): Long? = when (download.mediaType) {
-        MediaType.MOVIE -> movieDao.getById(download.itemId)?.categoryId
-        MediaType.EPISODE -> seriesDao.getEpisodeById(download.itemId)?.let { seriesDao.getSeriesById(it.seriesId) }?.categoryId
-        else -> null
-    }
-
     private suspend fun setSubtitleContext(download: DownloadEntity, localPath: String) {
         val pid = settings.activeProfileId.first()
         runCatching {

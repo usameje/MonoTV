@@ -293,14 +293,14 @@ class ForYouViewModel(
         if (cache != null) {
             publishCache(key, cache, durationSecs, providerRating, localRating)
         } else {
-            val tmdbWins = settings.metadataConfig().mode.tmdbWins
+            val mode = settings.metadataConfig().mode
             publishResolvedPanel(
                 key,
                 PanelMetadata(
                     rating = positiveRatingOrNull(item.snapshot.rating),
                     providerRating = positiveRatingOrNull(providerRating),
                     localImdbRating = localRating,
-                    tmdbWins = tmdbWins,
+                    mode = mode,
                 ),
             )
         }
@@ -310,14 +310,14 @@ class ForYouViewModel(
         val initialLocalRating = localImdbRating(movie)
         val cache = runCatching { metadata.resolveMovie(movie) }.getOrNull()
         val localRating = localImdbRating(movie) ?: initialLocalRating
-        val tmdbWins = settings.metadataConfig().mode.tmdbWins
+        val mode = settings.metadataConfig().mode
         if (cache != null) publishCache(key, cache, movie.durationSecs, movie.rating, localRating)
         else publishResolvedPanel(
             key,
             PanelMetadata(
                 providerRating = positiveRatingOrNull(movie.rating),
                 localImdbRating = localRating,
-                tmdbWins = tmdbWins,
+                mode = mode,
                 ratingSource = RatingSource.PROVIDER,
             ),
         )
@@ -327,14 +327,14 @@ class ForYouViewModel(
         val initialLocalRating = localImdbRating(series)
         val cache = runCatching { metadata.resolveSeries(series) }.getOrNull()
         val localRating = localImdbRating(series) ?: initialLocalRating
-        val tmdbWins = settings.metadataConfig().mode.tmdbWins
+        val mode = settings.metadataConfig().mode
         if (cache != null) publishCache(key, cache, durationSecs = null, providerRating = series.rating, localRating = localRating)
         else publishResolvedPanel(
             key,
             PanelMetadata(
                 providerRating = positiveRatingOrNull(series.rating),
                 localImdbRating = localRating,
-                tmdbWins = tmdbWins,
+                mode = mode,
                 ratingSource = RatingSource.PROVIDER,
             ),
         )
@@ -353,9 +353,9 @@ class ForYouViewModel(
         val initialLocalRating = localImdbRating(movie)
         val cache = runCatching { metadata.resolveMovie(movie) }.getOrNull()
         val localRating = localImdbRating(movie) ?: initialLocalRating
-        val tmdbWins = settings.metadataConfig().mode.tmdbWins
+        val mode = settings.metadataConfig().mode
         if (cache != null) {
-            publishCache(key, cache, movie.durationSecs, movie.rating, localRating, providerPlot = movie.plot)
+            publishCache(key, cache, movie.durationSecs, movie.rating, localRating, providerPlot = movie.plot, stored = movie.effectiveRatingX10 to movie.ratingSource)
         } else {
             publishResolvedPanel(
                 key,
@@ -367,7 +367,9 @@ class ForYouViewModel(
                     providerRating = positiveRatingOrNull(movie.rating),
                     localImdbRating = localRating,
                     ratingSource = RatingSource.PROVIDER,
-                    tmdbWins = tmdbWins,
+                    mode = mode,
+                    storedRatingX10 = movie.effectiveRatingX10,
+                    storedRatingSource = movie.ratingSource,
                     durationSecs = movie.durationSecs,
                 ),
             )
@@ -404,7 +406,9 @@ class ForYouViewModel(
             providerRating = providerRating,
             localImdbRating = localRating,
             ratingSource = if (tmdbRating != null) RatingSource.TMDB else RatingSource.PROVIDER,
-            tmdbWins = config.mode.tmdbWins,
+            mode = config.mode,
+            storedRatingX10 = series.effectiveRatingX10,
+            storedRatingSource = series.ratingSource,
             durationSecs = episode.durationSecs,
             genres = parseGenres(showCache?.genresJson),
             trailerKey = showCache?.trailerKey,
@@ -509,6 +513,8 @@ class ForYouViewModel(
         localRating: Double? = null,
         /** The provider's text, when the panel is the only place that shows the title (Continue watching). */
         providerPlot: String? = null,
+        /** The stored rating and its source, for the same case. */
+        stored: Pair<Int?, String>? = null,
     ) {
         val config = settings.metadataConfig()
         val backdrop = MetadataImages.backdrop(cache.backdropPath)
@@ -527,7 +533,9 @@ class ForYouViewModel(
             providerRating = positiveRatingOrNull(providerRating),
             localImdbRating = localRating,
             ratingSource = RatingSource.TMDB,
-            tmdbWins = config.mode.tmdbWins,
+            mode = config.mode,
+            storedRatingX10 = stored?.first,
+            storedRatingSource = stored?.second ?: tv.own.owntv.core.metadata.EffectiveRatingSource.NONE.name,
             durationSecs = durationSecs,
             genres = parseGenres(cache.genresJson),
             certification = cache.certification?.takeIf { it.isNotBlank() },

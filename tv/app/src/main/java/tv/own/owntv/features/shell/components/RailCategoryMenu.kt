@@ -31,6 +31,7 @@ internal fun RailCategoryMenu(
     onToggleLock: (LiveKey) -> Unit,
     onSealedAction: (LiveKey, SealedCategoryAction) -> Unit,
     onClose: () -> Unit,
+    badge: String? = null,
 ) {
     val real = item.key is LiveKey.Folder || item.key is LiveKey.Custom
     val plan by produceState<CategoryRestorePlan?>(null, item.key) { value = restorePlan(item.key) }
@@ -57,5 +58,6 @@ internal fun RailCategoryMenu(
             else -> null
         },
         onToggleLock = { onToggleLock(item.key); onClose() },
+        badge = badge,
     )
 }

@@ -1,5 +1,8 @@
 package tv.own.owntv.features.vod.mono
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.composed
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,6 +12,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -41,9 +45,12 @@ import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.chNavPaging
+import tv.own.owntv.ui.components.mono.CardRoomScrollSpec
 import tv.own.owntv.ui.components.mono.EmptyState
+import tv.own.owntv.ui.components.mono.FOCUS_ROOM
 import tv.own.owntv.ui.components.mono.HomePosterSkeleton
 import tv.own.owntv.ui.components.mono.restoreFocusWhenPlaced
+import tv.own.owntv.ui.components.mono.softGridEdges
 import tv.own.owntv.ui.shared.components.RatingFilterEmptyState
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -71,7 +78,7 @@ internal fun <T : Any> MonoVodPosterGrid(
             isInitialLoading -> SkeletonGrid(fit)
             items.itemCount == 0 && ui.ratingFilter != RatingFilterOption.ALL && ui.searchQuery.isBlank() ->
                 NoRatingMatchState(ui.series, actions, focus)
-            items.itemCount == 0 -> NoItemsState(ui.series, ui.searchQuery, actions, focus)
+            items.itemCount == 0 -> NoItemsState(ui, actions, focus)
             else -> LoadedGrid(ui, cards, actions, focus, fit)
         }
     }
@@ -141,20 +148,26 @@ private fun <T> NoRatingMatchState(series: Boolean, actions: MonoGridActions<T>,
     }
 }
 
+/** Nothing to show, and what to do about it: how My List is filled, or how to search better. */
 @Composable
-private fun <T> NoItemsState(series: Boolean, searchQuery: String, actions: MonoGridActions<T>, focus: MonoGridFocus) {
+private fun <T : Any> NoItemsState(ui: MonoGridUi<T>, actions: MonoGridActions<T>, focus: MonoGridFocus) {
+    val series = ui.series
+    val query = ui.searchQuery.trim()
+    val none = stringResource(if (series) R.string.content_no_series_here else R.string.content_no_movies_here)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val hasSearch = searchQuery.isNotBlank()
         EmptyState(
-            title = stringResource(if (series) R.string.common_nav_series else R.string.common_nav_movies),
+            title = when {
+                query.isNotEmpty() -> stringResource(if (series) R.string.content_no_series_found else R.string.content_no_movies_found, query)
+                ui.myList -> none
+                else -> stringResource(if (series) R.string.common_nav_series else R.string.common_nav_movies)
+            },
             message = when {
-                hasSearch && series -> stringResource(R.string.content_no_series_found, searchQuery.trim())
-                hasSearch -> stringResource(R.string.content_no_movies_found, searchQuery.trim())
-                series -> stringResource(R.string.content_no_series_here)
-                else -> stringResource(R.string.content_no_movies_here)
+                query.isNotEmpty() -> stringResource(R.string.search_empty_hint)
+                ui.myList -> stringResource(if (series) R.string.browse_empty_my_list_series else R.string.browse_empty_my_list_movies)
+                else -> none
             },
             icon = if (series) OwnTVIcon.SERIES else OwnTVIcon.MOVIES,
-            actionLabel = if (hasSearch) stringResource(R.string.live_clear_filter) else null,
+            actionLabel = if (query.isNotEmpty()) stringResource(R.string.live_clear_filter) else null,
             onAction = actions.onClearSearch,
             buttonModifier = Modifier.focusRequester(focus.firstItem).toolbarExit(focus),
         )
@@ -170,6 +183,7 @@ private class GridCursor(val fit: GridFit) {
     fun requesterAt(at: Int): FocusRequester = requesters.getOrPut(at) { FocusRequester() }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun <T : Any> LoadedGrid(
     ui: MonoGridUi<T>,
@@ -183,28 +197,37 @@ private fun <T : Any> LoadedGrid(
     val gap = MonoThemeTokens.spacing.lg
     val bounds = remember { GridBounds() }
     CardUnderPill(ui, focus, cursor, bounds)
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(fit.columns),
-        state = ui.gridState,
-        horizontalArrangement = Arrangement.spacedBy(gap),
-        verticalArrangement = Arrangement.spacedBy(gap),
-        contentPadding = gridPadding(),
-        modifier = Modifier
-            .fillMaxSize()
-            .onFocusChanged { cursor.gridFocused = it.hasFocus }
-            .onGloballyPositioned { bounds.left = it.boundsInWindow().left; bounds.width = it.size.width.toFloat() }
-            .channelPaging(ui, cursor),
-    ) {
-        items(
-            count = items.itemCount,
-            key = items.itemKey { cards.id(it) },
-            contentType = items.itemContentType { "mono_vod_poster" },
-        ) { index ->
-            val item = items[index]
-            if (item == null) {
-                HomePosterSkeleton(width = fit.cardWidth.dp, height = fit.cardHeight.dp)
-            } else {
-                GridCard(GridSlot(ui, cards, actions, focus, cursor), item, index)
+    // One for all cards and kept: a new one would redraw every card.
+    val slot = remember(cards, actions, focus, cursor) { GridSlot(cards, actions, focus, cursor) }
+    val roomPx = with(LocalDensity.current) { FOCUS_ROOM.toPx() }
+    val scrollSpec = remember(roomPx) { CardRoomScrollSpec(roomPx) }
+    CompositionLocalProvider(LocalBringIntoViewSpec provides scrollSpec) {
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(fit.columns),
+            state = ui.gridState,
+            horizontalArrangement = Arrangement.spacedBy(gap),
+            verticalArrangement = Arrangement.spacedBy(gap),
+            contentPadding = gridPadding(),
+            modifier = Modifier
+                .fillMaxSize()
+                .softGridEdges(ui.gridState, MonoThemeTokens.colors.background, clearTop = MonoThemeTokens.spacing.md) {
+                    cursor.index.takeIf { cursor.gridFocused }
+                }
+                .onFocusChanged { cursor.gridFocused = it.hasFocus }
+                .onGloballyPositioned { bounds.left = it.boundsInWindow().left; bounds.width = it.size.width.toFloat() }
+                .channelPaging(ui, cursor),
+        ) {
+            items(
+                count = items.itemCount,
+                key = items.itemKey { cards.id(it) },
+                contentType = items.itemContentType { "mono_vod_poster" },
+            ) { index ->
+                val item = items[index]
+                if (item == null) {
+                    HomePosterSkeleton(width = fit.cardWidth.dp, height = fit.cardHeight.dp)
+                } else {
+                    GridCard(slot, item, index)
+                }
             }
         }
     }
@@ -241,7 +264,6 @@ private fun <T : Any> CardUnderPill(ui: MonoGridUi<T>, focus: MonoGridFocus, cur
 
 /** What every card of the grid needs. */
 private class GridSlot<T : Any>(
-    val ui: MonoGridUi<T>,
     val cards: MonoCardTraits<T>,
     val actions: MonoGridActions<T>,
     val focus: MonoGridFocus,
@@ -250,18 +272,15 @@ private class GridSlot<T : Any>(
 
 @Composable
 private fun <T : Any> GridCard(slot: GridSlot<T>, item: T, index: Int) {
-    val ui = slot.ui
     val cards = slot.cards
     val actions = slot.actions
     val focus = slot.focus
     val cursor = slot.cursor
     val layoutDirection = LocalLayoutDirection.current
-    val isRestore = ui.restoreCardId != null && cards.id(item) == ui.restoreCardId
-    var focused by remember { mutableStateOf(false) }
+    val isRestore by remember(focus, index) { derivedStateOf { focus.returnTo == index } }
     MonoVodPosterCard(
         cards = cards,
         item = item,
-        focused = focused,
         onClick = { actions.onClick(item) },
         onLongClick = { actions.onLongClick(item) },
         width = cursor.fit.cardWidth.dp,
@@ -271,10 +290,10 @@ private fun <T : Any> GridCard(slot: GridSlot<T>, item: T, index: Int) {
             .restoreFocusWhenPlaced(isRestore, focus.restore, actions.onConsumedRestore)
             .focusRequester(cursor.requesterAt(index))
             .onFocusChanged {
-                focused = it.isFocused
                 if (it.isFocused) {
                     cursor.index = index
                     actions.onFocused(item)
+                    VodPerf.focused("grid", index, cards.id(item))
                 }
             }
             .cardKeys(index, cursor.columns, layoutDirection, focus) { actions.onLongClick(item) },

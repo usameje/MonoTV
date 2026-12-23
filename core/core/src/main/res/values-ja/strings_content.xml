@@ -50,9 +50,11 @@
     <string name="content_category_restore_nothing">このカテゴリはすでにプレイリストの初期状態です</string>
     <string name="content_category_lock">PINでロック</string>
     <string name="content_category_locked_placeholder">このカテゴリはロックされています</string>
+    <string name="content_not_for_profile">このプロフィールでは利用できません</string>
     <plurals name="content_category_pin_wait">
         <item quantity="other">PINの入力ミスが多すぎます。<xliff:g id="count">%1$d</xliff:g> 秒後にもう一度お試しください</item>
     </plurals>
+    <string name="content_pin_unlocks">ロック解除: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">カテゴリに移動…</string>
     <string name="content_remove_from_category">このカテゴリから削除</string>
     <string name="content_download">ダウンロード</string>
@@ -125,6 +127,7 @@
     <string name="content_catchup_jump_programme_start_at"><xliff:g id="time">%1$s</xliff:g> に開始</string>
     <string name="content_epg_match_prompt">「<xliff:g id="channel">%1$s</xliff:g>」に対応する番組表チャンネルを選択してください。</string>
     <string name="content_epg_match_prompt_current">「<xliff:g id="channel">%1$s</xliff:g>」に対応する番組表チャンネルを選択してください。現在：<xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">現在の照合先：</string>
     <string name="content_search_guide_channels">番組表チャンネルを検索…</string>
     <string name="content_no_epg_data">EPGデータがまだありません — 設定でEPGソースを追加してください。</string>
     <string name="content_no_guide_channels">「<xliff:g id="query">%1$s</xliff:g>」に一致する番組表チャンネルはありません。</string>

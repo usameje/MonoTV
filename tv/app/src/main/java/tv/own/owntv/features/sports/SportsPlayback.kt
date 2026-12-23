@@ -63,6 +63,17 @@ class SportsPlayback(
     /** The channel last played from a match page, so its row takes focus again on return. */
     var lastPlayedChannelId: Long? = null
 
+    /** Another profile is active: the match and the channels found for it belong to the previous one. */
+    fun forgetProfile() {
+        _session.value = null
+        pendingMatch.value = null
+        pendingTeam.value = null
+        returnToMatch = null
+        lastPlayedChannelId = null
+        hubChip = emptySet()
+        hubLeague = emptySet()
+    }
+
     fun start(match: Match, options: List<WatchOption>) { _session.value = SportsSession(match, options) }
 
     /** [match] as it stands now, refreshed while collected (`Demand.PlayerScore`: that one league, 30 s live). */

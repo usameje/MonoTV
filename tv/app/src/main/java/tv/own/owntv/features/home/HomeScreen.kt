@@ -1,5 +1,6 @@
 package tv.own.owntv.features.home
 
+import tv.own.owntv.features.details.displayRating
 import tv.own.owntv.features.shell.belowShellTop
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.stage.backdropLeftWash
@@ -1512,7 +1513,12 @@ private fun TrendingHomeItem.toDetailsUi(meta: MetadataCacheEntity?, tmdbWins: B
 }
 
 private fun TrendingHomeItem.withLocalRating(rating: Double?): TrendingHomeItem {
-    val snapshot = snapshot.copy(rating = rating ?: snapshot.rating)
+    val mode = tv.own.owntv.core.metadata.MetadataMode.TMDB_ONLY
+    val shown = when (this) {
+        is TrendingHomeItem.Movie -> movie.displayRating(rating, snapshot.rating, mode)
+        is TrendingHomeItem.Series -> series.displayRating(rating, snapshot.rating, mode)
+    }.first
+    val snapshot = snapshot.copy(rating = shown)
     return when (this) {
         is TrendingHomeItem.Movie -> copy(snapshot = snapshot)
         is TrendingHomeItem.Series -> copy(snapshot = snapshot)

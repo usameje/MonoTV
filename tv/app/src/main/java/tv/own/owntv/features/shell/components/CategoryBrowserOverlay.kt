@@ -45,8 +45,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -56,6 +54,7 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
+import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.mono.monoCategoryLabel
@@ -66,6 +65,7 @@ import tv.own.owntv.ui.components.jumpLazyListTo
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.features.live.mono.MonoCategoryName
 
 private const val FIRST_SCREEN_ROWS = 10
 private val CategoryScrimColor = Color(0xFF050709)
@@ -209,7 +209,7 @@ internal fun MonoOverlayCategoryPanel(
 
 @Composable
 private fun MonoOverlayCategoryRow(
-    label: String,
+    label: CategoryLabel,
     icon: OwnTVIcon?,
     count: Int?,
     locked: Boolean,
@@ -244,19 +244,16 @@ private fun MonoOverlayCategoryRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) OwnTVIcon(icon, if (focused) colors.onFocus else colors.accent, Modifier.size(13.dp))
-        MonoText(
-            text = label,
+        MonoCategoryName(
+            label = label,
             style = MonoThemeTokens.typography.meta.copy(
                 fontSize = 13.sp,
                 lineHeight = 18.sp,
                 fontWeight = if (focused || active) FontWeight.SemiBold else FontWeight.Normal,
             ),
             color = fg,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
-            textAlign = TextAlign.Start,
             modifier = Modifier.weight(1f),
+            onFocusFill = focused,
         )
         if (locked) {
             OwnTVIcon(OwnTVIcon.LOCK, sub, Modifier.size(11.dp))

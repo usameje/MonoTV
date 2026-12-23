@@ -68,7 +68,7 @@ class Migration62To63Test {
         try {
             runBlocking { db.useWriterConnection { } }
             BundledSQLiteDriver().open(context.getDatabasePath(DB_NAME).absolutePath).use { sqlite ->
-                assertEquals(63L, sqlite.scalar("PRAGMA user_version"))
+                assertEquals(64L, sqlite.scalar("PRAGMA user_version"))
                 assertEquals(1L, sqlite.scalar("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'video_resolution'"))
                 assertEquals(0L, sqlite.scalar("SELECT COUNT(*) FROM video_resolution"))
                 assertEquals(1L, sqlite.scalar("SELECT COUNT(*) FROM profiles WHERE id = 1"))

@@ -242,8 +242,8 @@ private fun SeriesEpisodeExtraDialogs(
     state.resumePrompt?.let { (ep, pos) ->
         ResumeDialog(
             positionMs = pos,
-            onResume = { onStateChange(state.copy(resumePrompt = null)); vm.playEpisode(ep, pos); onPlayFullscreen(ep) },
-            onStartOver = { onStateChange(state.copy(resumePrompt = null)); vm.playEpisode(ep, 0); onPlayFullscreen(ep) },
+            onResume = { onStateChange(state.copy(resumePrompt = null)); vm.playEpisode(ep, pos) { onPlayFullscreen(ep) } },
+            onStartOver = { onStateChange(state.copy(resumePrompt = null)); vm.playEpisode(ep, 0) { onPlayFullscreen(ep) } },
             onDismiss = { onStateChange(state.copy(resumePrompt = null)) },
         )
     }
@@ -346,7 +346,7 @@ private fun EpisodeDeleteSubtitlesOverlay(
 @Composable
 private fun buildSeriesReadingDetails(resolved: ResolvedSeriesHeader, series: SeriesEntity, meta: MetadataCacheEntity?): MediaDetailsUi {
     val sep = stringResource(R.string.content_metadata_separator)
-    val rating = positiveRatingOrNull(resolved.rating) ?: positiveRatingOrNull(meta?.rating) ?: positiveRatingOrNull(series.rating)
+    val rating = positiveRatingOrNull(resolved.rating)
     val metaLine = listOfNotNull(resolved.year, rating?.let { stringResource(R.string.content_rating, it).westernDigits() }).joinToString(sep)
     return MediaDetailsUi(
         title = resolved.displayTitle, backdropUrl = resolved.backdropUrl,

@@ -249,23 +249,6 @@ class LiveStreamQuirksTest {
         assertTrue(LiveStreamQuirks.REFUSALS_BEFORE_HANDOFF > 1)
     }
 
-    @Test
-    fun `a panel caught refusing segments is remembered for every one of its channels`() {
-        val taught = "http://off20.example:2086/live/u/p/136875.m3u8"
-        val sibling = "http://off20.example:2086/live/u/p/999.m3u8"
-        assertFalse(LiveStreamQuirks.refusesSegments(sibling))
-        LiveStreamQuirks.rememberSegmentRefusal(taught)
-        assertTrue(LiveStreamQuirks.refusesSegments(sibling))
-    }
-
-    @Test
-    fun `a refusing panel does not condemn a different provider`() {
-        LiveStreamQuirks.rememberSegmentRefusal("http://off20.example:2086/live/u/p/1.m3u8")
-        assertFalse(LiveStreamQuirks.refusesSegments("http://good.example:2086/live/u/p/1.m3u8"))
-        // Nor does it make that panel's URLs look like HLS — the two quirks are independent.
-        assertFalse(LiveStreamQuirks.isKnownHls("http://off20.example:2086/live/u/p/1.ts"))
-    }
-
     // --- the HLS lesson never leaves the channel it was learned on ---------------------------------
 
     @Test
@@ -326,8 +309,8 @@ class LiveStreamQuirksTest {
         LiveStreamQuirks.rememberSessionLimit(taught)
         assertTrue(LiveStreamQuirks.isSingleSession(sibling))
         assertFalse(LiveStreamQuirks.isSingleSession("http://other.example:80/live/u/p/1.ts"))
-        // Independent of the other two quirks.
-        assertFalse(LiveStreamQuirks.refusesSegments(sibling))
+        // Independent of the other quirks.
+        assertFalse(SegmentLessons.refuses(sibling))
         assertFalse(LiveStreamQuirks.isKnownHls(sibling))
     }
 
@@ -385,7 +368,7 @@ class LiveStreamQuirksTest {
         val archive = "http://panel.example:80/timeshift/u/p/60/2026-08-03:10-00/12.ts"
         LiveStreamQuirks.rememberArchiveNeedsSoftware(archive)
         assertFalse(LiveStreamQuirks.isSingleSession(archive))
-        assertFalse(LiveStreamQuirks.refusesSegments(archive))
+        assertFalse(SegmentLessons.refuses(archive))
         assertFalse(LiveStreamQuirks.isKnownHls(archive))
     }
 

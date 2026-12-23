@@ -61,7 +61,6 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
-import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.home.relativeLastWatchedLabel
 import tv.own.owntv.features.live.rememberMinuteClock
@@ -77,6 +76,10 @@ import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.stage.PlaylistMark
+import tv.own.owntv.core.live.CategoryLabel
+import tv.own.owntv.features.live.LocalChannelNames
+import tv.own.owntv.features.live.mono.MonoCategoryName
+import tv.own.owntv.ui.shared.epg.isolated
 
 private val VideoScrimColor = Color(0xFF050709)
 
@@ -95,7 +98,7 @@ fun ChannelListOverlay(
     nowPlaying: Map<Long, String> = emptyMap(),
     favoriteIds: Set<Long> = emptySet(),
     playlistMarks: Map<Long, PlaylistMark> = emptyMap(),
-    title: String? = null,
+    title: CategoryLabel? = null,
     alignEnd: Boolean = false,
     showNumbers: Boolean = true,
     watchedAt: Map<Long, Long>? = null,
@@ -154,7 +157,7 @@ internal fun ChannelListPanel(
     nowProgrammes: Map<Long, XtEpgEntry> = emptyMap(),
     nowPlaying: Map<Long, String> = emptyMap(),
     favoriteIds: Set<Long> = emptySet(),
-    title: String? = null,
+    title: CategoryLabel? = null,
     showNumbers: Boolean = true,
     watchedAt: Map<Long, Long>? = null,
     focusTarget: FocusRequester = remember { FocusRequester() },
@@ -263,7 +266,7 @@ private fun MonoOverlayChannelRow(
     val colors = MonoThemeTokens.colors
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val cleanName = remember(channel.name) { ProviderTags.parse(channel.name).name.ifBlank { channel.name } }
+    val cleanName = LocalChannelNames.current.of(channel).name
     val subTitle = nowEntry?.title ?: nowTitle
     val bg = when {
         focused -> colors.focusFill
@@ -304,7 +307,6 @@ private fun MonoOverlayChannelRow(
                 color = titleColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                textDirection = TextDirection.Content,
                 textAlign = TextAlign.Start,
             )
             if (!subTitle.isNullOrBlank()) {
@@ -344,7 +346,7 @@ private fun MonoOverlayChannelRow(
 
 @Composable
 private fun ChannelListHeader(
-    title: String?,
+    title: CategoryLabel?,
     count: Int,
     playing: ChannelEntity?,
     history: Boolean,
@@ -357,14 +359,10 @@ private fun ChannelListHeader(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MonoText(
-            text = title ?: stringResource(R.string.content_channel_overlay_title),
+        MonoCategoryName(
+            label = title ?: CategoryLabel(stringResource(R.string.content_channel_overlay_title)),
             style = typography.label.copy(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold),
             color = colors.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
-            textAlign = TextAlign.Start,
             modifier = Modifier.weight(1f, fill = false),
         )
         MonoText(
@@ -380,7 +378,7 @@ private fun ChannelListHeader(
         playing != null -> listOfNotNull(
             stringResource(R.string.shell_now_playing),
             playing.number?.takeIf { showNumbers }?.let { formatChannelNumber(it) },
-            ProviderTags.parse(playing.name).name,
+            isolated(LocalChannelNames.current.of(playing).name),
         ).joinToString(" · ")
         else -> null
     }
@@ -391,7 +389,6 @@ private fun ChannelListHeader(
             color = colors.onSurfaceMuted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
             textAlign = TextAlign.Start,
             modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 6.dp),
         )

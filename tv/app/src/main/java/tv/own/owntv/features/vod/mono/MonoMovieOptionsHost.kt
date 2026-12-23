@@ -63,6 +63,7 @@ internal fun MonoMovieOptionsHost(vm: MovieViewModel, movie: MovieEntity, callba
             "delete_subtitles".takeIf { subs.isEmpty() },
         ),
         onDismiss = callbacks.dismiss,
+        continueCard = callbacks.continueCard,
     )
 
     if (deletingSubs && subs.isNotEmpty()) {

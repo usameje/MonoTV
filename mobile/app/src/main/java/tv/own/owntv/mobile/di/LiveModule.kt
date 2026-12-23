@@ -17,7 +17,7 @@ import tv.own.owntv.mobile.ui.screens.live.LiveViewModel
  * assembled here rather than reached for by type.
  */
 val liveModule = module {
-    single { LiveEpgReader(get(), get(), get(), get(), get()) }
+    single { LiveEpgReader(get(), get(), get(), get(), get(), get()) }
     single { LiveArchiveUrls(get(), get(), get(), get()) }
     single {
         LiveTuner(

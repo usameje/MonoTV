@@ -136,10 +136,10 @@ internal class ShellOverlayState(
     override lateinit var playback: ShellPlayback
 
     /** Set by [ShellMultiview], which holds what building a grid needs. */
-    var newGrid: ((ChannelEntity?, List<ChannelEntity>) -> MultiviewState)? = null
+    var newGrid: ((ChannelEntity?) -> Unit)? = null
 
     fun openMultiview(first: ChannelEntity?) {
-        multiview = newGrid?.invoke(first, emptyList()) ?: return
+        newGrid?.invoke(first)
     }
 
     /** Set by [ShellRemoteKeys], composed before anything that reads it. */

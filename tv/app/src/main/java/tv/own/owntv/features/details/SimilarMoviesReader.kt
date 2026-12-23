@@ -20,6 +20,7 @@ import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.home.effectiveReleaseYear
 import tv.own.owntv.core.metadata.MetadataImages
+import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.core.model.MediaType
@@ -53,7 +54,7 @@ private data class SimilarMovieSnapshot(
     val candidates: List<MovieEntity>,
     val customizations: SectionCustomizations,
     val cacheById: Map<Long, MetadataCacheEntity>,
-    val tmdbWins: Boolean,
+    val mode: MetadataMode,
     val rankedIds: List<Long>,
 )
 
@@ -92,7 +93,7 @@ class SimilarMoviesReader(
             if (candidates.isEmpty()) return@withContext null
             val cfg = settings.metadataConfig()
             val cache = if (cfg.enabled) readCachedMetadata(candidates, !isKids, cfg.resolvedLanguage) else emptyMap()
-            SimilarMovieSnapshot(candidates, cust, cache, cfg.mode.tmdbWins, rankIds(movie, targetGenres, candidates, cache, limit))
+            SimilarMovieSnapshot(candidates, cust, cache, cfg.mode, rankIds(movie, targetGenres, candidates, cache, limit))
         } ?: run {
             emit(emptyList())
             return@flow
@@ -101,7 +102,7 @@ class SimilarMoviesReader(
             val byId = snapshot.candidates.associateBy { it.id }
             emit(snapshot.rankedIds.mapNotNull { id ->
                 val candidate = byId[id] ?: return@mapNotNull null
-                toSimilarItem(candidate, snapshot.customizations, snapshot.cacheById[id], snapshot.tmdbWins, ratings[id])
+                toSimilarItem(candidate, snapshot.customizations, snapshot.cacheById[id], snapshot.mode, ratings[id])
             })
         }
     }
@@ -218,9 +219,10 @@ class SimilarMoviesReader(
         movie: MovieEntity,
         cust: SectionCustomizations,
         cache: MetadataCacheEntity?,
-        tmdbWins: Boolean,
+        mode: MetadataMode,
         localImdbRating: Double?,
     ): SimilarMovieItem {
+        val tmdbWins = mode.tmdbWins
         val customName = cust.displayName(movie)
         val cleaned = TitleNormalizer.cleanTitle(movie.canonicalTitle, customName)
         val title = resolveDetailsTitle(cache?.title, cleaned, customName, tmdbWins)
@@ -230,7 +232,7 @@ class SimilarMoviesReader(
         val year = (if (tmdbWins) cache?.year else null)
             ?: effectiveReleaseYear(movie.year, movie.releaseDate, movie.parsedYear)
             ?: cache?.year
-        val (rating, source) = resolveRatingForDisplay(localImdbRating, movie.rating, cache?.rating, tmdbWins)
+        val (rating, source) = movie.displayRating(localImdbRating, cache?.rating, mode)
         return SimilarMovieItem(
             movie = movie.copy(name = customName),
             displayTitle = title,

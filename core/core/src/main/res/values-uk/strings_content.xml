@@ -74,12 +74,14 @@
     <string name="content_category_restore_nothing">Категорія вже відповідає стандарту плейлиста</string>
     <string name="content_category_lock">Заблокувати PIN-кодом</string>
     <string name="content_category_locked_placeholder">Цю категорію заблоковано</string>
+    <string name="content_not_for_profile">Недоступно в цьому профілі</string>
     <plurals name="content_category_pin_wait">
         <item quantity="one">Забагато неправильних PIN-кодів. Спробуйте ще раз через <xliff:g id="count">%1$d</xliff:g> секунду</item>
         <item quantity="few">Забагато неправильних PIN-кодів. Спробуйте ще раз через <xliff:g id="count">%1$d</xliff:g> секунди</item>
         <item quantity="many">Забагато неправильних PIN-кодів. Спробуйте ще раз через <xliff:g id="count">%1$d</xliff:g> секунд</item>
         <item quantity="other">Забагато неправильних PIN-кодів. Спробуйте ще раз через <xliff:g id="count">%1$d</xliff:g> секунд</item>
     </plurals>
+    <string name="content_pin_unlocks">Розблоковує: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">Перемістити до категорії…</string>
     <string name="content_remove_from_category">Прибрати з цієї категорії</string>
     <string name="content_download">Завантажити</string>
@@ -155,6 +157,7 @@
     <string name="content_catchup_jump_programme_start_at">Почалося о <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_epg_match_prompt">Виберіть канал програми передач для «<xliff:g id="channel">%1$s</xliff:g>».</string>
     <string name="content_epg_match_prompt_current">Виберіть канал програми передач для «<xliff:g id="channel">%1$s</xliff:g>». Зараз: <xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">Поточна відповідність:</string>
     <string name="content_search_guide_channels">Пошук каналів програми передач…</string>
     <string name="content_no_epg_data">Даних EPG ще немає — додайте джерело EPG у «Налаштуваннях».</string>
     <string name="content_no_guide_channels">Жоден канал програми передач не відповідає «<xliff:g id="query">%1$s</xliff:g>».</string>

@@ -2,7 +2,9 @@ package tv.own.owntv.player
 
 import android.content.Context
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.core.context.GlobalContext
 import tv.own.owntv.core.CoreBuildInfo
 import tv.own.owntv.core.database.dao.ContentOrderDao
@@ -24,6 +26,13 @@ object PlaybackStartup {
         // What earlier runs learned about providers' panels. First, so a tune at launch finds it loading.
         val lessons = tv.own.owntv.core.player.ProviderLessonStore(context)
         LiveStreamQuirks.startPersisting(scope, read = lessons::read, write = lessons::write)
+        // The files providers send in place of channels they do not have.
+        val clips = context.getSharedPreferences("owntv_shared_clips", Context.MODE_PRIVATE)
+        SharedClips.startPersisting(
+            scope,
+            read = { withContext(Dispatchers.IO) { clips.getString("clips", "").orEmpty() } },
+            write = { clips.edit().putString("clips", it).apply() },
+        )
         // Start reading the engines' settings now, so an engine built later is born with them.
         val snapshot = PlaybackSettings.of(settings)
         // Night mode / volume levelling are read by every ExoPlayer audio processor on every buffer.

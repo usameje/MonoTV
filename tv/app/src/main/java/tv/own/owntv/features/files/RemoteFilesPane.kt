@@ -65,6 +65,9 @@ import tv.own.owntv.core.files.FilePlaceKind
 import tv.own.owntv.core.files.FilePlaces
 import tv.own.owntv.core.files.FileSort
 import tv.own.owntv.core.files.FileViewMode
+import tv.own.owntv.core.categorylock.FileCategories
+import tv.own.owntv.core.categorylock.PlaybackGate
+import tv.own.owntv.core.customize.ItemCategory
 import tv.own.owntv.core.files.FilesDownload
 import tv.own.owntv.core.files.LocalFile
 import tv.own.owntv.core.files.LocalFileKind
@@ -238,6 +241,8 @@ internal fun RemoteFilesPane(
     val scope = rememberCoroutineScope()
     val remote = koinInject<RemoteFiles>()
     val downloads = koinInject<FilesDownload>()
+    val gate = koinInject<PlaybackGate>()
+    val fileCategories = koinInject<FileCategories>()
     val downloadsAllowed by settings.activeDownloadsAllowed.collectAsStateWithLifecycle(true)
     val sort by settings.filesSort.collectAsStateWithLifecycle(FileSort.NAME to false)
     val view by settings.filesViewMode.collectAsStateWithLifecycle(FileViewMode.LIST)
@@ -454,7 +459,10 @@ internal fun RemoteFilesPane(
                 val at = root
                 scope.launch {
                     at?.jellyfin?.let { downloads.jellyfin(it, file) }
-                    at?.webdav?.let { downloads.webdav(it, file) }
+                    at?.webdav?.let { server ->
+                        val category = fileCategories.ofPaths(listOf(file.location))[file.location]
+                        gate.run(category ?: ItemCategory.Found(null)) { downloads.webdav(server, file) }
+                    }
                 }
             }, leading = { StagePopupIcon(OwnTVIcon.DOWNLOADS) })
             StagePopupOption(stringResource(R.string.player_tool_info), { menu = null; info = file }, leading = { StagePopupIcon(OwnTVIcon.INFO) })

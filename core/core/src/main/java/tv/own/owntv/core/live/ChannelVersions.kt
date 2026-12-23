@@ -13,6 +13,9 @@ import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.matchName
+import tv.own.owntv.core.home.mono.VideoResolutionEntity
+import tv.own.owntv.core.home.mono.VideoResolutionRules
+import tv.own.owntv.core.home.mono.VideoResolutionStore
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
@@ -20,7 +23,9 @@ import tv.own.owntv.core.sports.ChannelFacets
 
 /**
  * One version of a live channel: the same channel in another quality, category or playlist. [name] is
- * the name the user sees (a rename in Customize applied), [tags] the provider's quality marks.
+ * the name the user sees (a rename in Customize applied), [tags] the provider's quality marks
+ * without the "8K" brand, [qualityRank] their order ([ChannelQuality.rank]), [measured] the badge of the size
+ * really measured.
  */
 data class ChannelVersion(
     val channel: ChannelEntity,
@@ -29,6 +34,7 @@ data class ChannelVersion(
     val qualityRank: Int,
     val categoryName: String?,
     val playlistName: String?,
+    val measured: String? = null,
 )
 
 /**
@@ -79,11 +85,17 @@ object ChannelVersionRules {
     }
 }
 
+/** Whether these versions still carry what is measured now: a new size makes a kept list old. */
+internal fun List<ChannelVersion>.measuredAs(sizeOf: (ChannelEntity) -> VideoResolutionEntity?): Boolean = all { v ->
+    val stored = sizeOf(v.channel)
+    v.measured == ChannelQuality.badge(stored) && VideoResolutionRules.storedRank(stored).let { it == null || it == v.qualityRank }
+}
+
 /**
  * The versions of a channel among everything the active profile can see — the same reach as the
  * channel list: hidden channels, hidden and locked categories, and a Kids profile's adult categories
  * are left out. Read only when the user asks (the Sources button), and kept per channel until the
- * playlists or the profile's customizations change, so asking again costs nothing.
+ * playlists, the profile's customizations or a version's measured size change, so asking again costs nothing.
  */
 class ChannelVersions(
     private val channelDao: ChannelDao,
@@ -92,6 +104,7 @@ class ChannelVersions(
     private val profileDao: ProfileDao,
     private val customize: CustomizationStore,
     private val settings: SettingsRepository,
+    private val sizes: VideoResolutionStore,
 ) {
     private class Cached(val fingerprint: String, val versions: List<ChannelVersion>)
 
@@ -110,13 +123,18 @@ class ChannelVersions(
             sources.sources.filter { it.syncLive }.joinToString(",") { "${it.id}@${it.lastSyncAt}" },
             cust.hiddenItems.keys.hashCode(), cust.hiddenCategories.hashCode(), cust.itemNames.hashCode(), cust.epgMatches.hashCode(),
         ).joinToString("|")
-        synchronized(cache) { cache[channel.id]?.takeIf { it.fingerprint == fingerprint }?.let { return@withContext it.versions } }
+        val measured = sizes.all.value
+        fun sizeOf(ch: ChannelEntity) = ChannelQuality.keyOf(ch)?.let(measured::get)
+        synchronized(cache) {
+            cache[channel.id]?.takeIf { it.fingerprint == fingerprint && it.versions.measuredAs(::sizeOf) }?.let { return@withContext it.versions }
+        }
         if (ids.isEmpty()) return@withContext emptyList()
 
         val isKids = profileDao.getById(sources.profileId)?.isKids == true
         val categories = categoryDao.observe(ids, MediaType.LIVE).first()
         val hiddenCats = AdultCategoryClassifier.hiddenCategoryIds(categories, cust.hiddenCategories, isKids)
         val categoryNames = categories.associate { it.id to it.name }
+        val categoryRanks = ChannelQuality.ofCategories(categories)
         val playlistNames = sources.sources.associate { it.id to it.name }
         fun visible(ch: ChannelEntity) =
             CustomizeKeys.channel(ch) !in cust.hiddenItems && (ch.categoryId == null || ch.categoryId !in hiddenCats)
@@ -138,10 +156,11 @@ class ChannelVersions(
                 ChannelVersion(
                     channel = ch,
                     name = ProviderTags.parse(shown).name,
-                    tags = parsed.tags,
-                    qualityRank = ChannelFacets.of(ch.matchName).qualityRank,
+                    tags = parsed.tags - "8K",
+                    qualityRank = ChannelQuality.rank(ch, sizeOf(ch), categoryRanks),
                     categoryName = ch.categoryId?.let { categoryNames[it] }?.let { ProviderTags.parse(it).name },
                     playlistName = playlistNames[ch.sourceId],
+                    measured = ChannelQuality.badge(sizeOf(ch)),
                 )
             }
         val ordered = ChannelVersionRules.ordered(versions, ids, channel.id)

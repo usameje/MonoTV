@@ -24,7 +24,7 @@ import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.features.details.SimilarMovieItem
 import tv.own.owntv.features.details.SimilarMoviesReader
-import tv.own.owntv.features.details.resolveRatingForDisplay
+import tv.own.owntv.features.details.displayRating
 import tv.own.owntv.features.live.displayLabel
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.ui.shared.components.RatingSource
@@ -175,7 +175,7 @@ private fun readSources(movie: MovieEntity, meta: MetadataCacheEntity?, mode: Me
     val year = (if (tmdbWins) meta?.year else null)
         ?: effectiveReleaseYear(movie.year, movie.releaseDate, movie.parsedYear)
         ?: meta?.year
-    val (rating, source) = resolveRatingForDisplay(localImdb, movie.rating, meta?.rating, mode)
+    val (rating, source) = movie.displayRating(localImdb, meta?.rating, mode)
     return MovieSources(
         title = resolveDetailsTitle(meta?.title, cleaned, movie.name, tmdbWins),
         logoUrl = MetadataImages.logo(meta?.logoPath),

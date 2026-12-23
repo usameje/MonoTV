@@ -74,10 +74,11 @@ class ExoLiveLadderTest {
         val app = RuntimeEnvironment.getApplication()
         val settings = SettingsRepository(app, LocaleStore.from(app))
         engine = LivePreviewEngine(
-            app, StreamingHttpClient(OkHttpClient()), PlayerDiagnostics(), settings,
+            app, StreamingHttpClient(OkHttpClient()), quietDiagnostics(), settings,
             ConnectivityObserver(app), PlaybackPrefsStore(inert(), settings, inert()),
         )
         engine.playerFactory = { builder -> builds++; builder.build() }
+        engine.stuckAfterMs = 60 * 60_000L // the test clock runs far ahead of the player's thread
         engine.setSurface(Surface(SurfaceTexture(0)))
         idle()
     }

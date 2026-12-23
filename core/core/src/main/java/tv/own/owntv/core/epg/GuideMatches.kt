@@ -31,6 +31,7 @@ class GuideMatches(
     private val epgDao: EpgDao,
     private val feeds: EpgSourceStore,
     private val scheduler: EpgSyncScheduler,
+    private val guideFilter: GuideSourceFilter,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val pendingFeeds = HashSet<Long>()
@@ -49,11 +50,12 @@ class GuideMatches(
         customize.update(profileId, MediaType.LIVE) { it.copy(epgMatches = it.epgMatches + clean) }
         return runCatching {
             val ids = clean.values.toSet()
+            val hidden = guideFilter.hidden()
             val filled = epgRepository.fillFromCache(ids)
             val unfilled = (ids - filled).toList()
-            val withProgrammes = unfilled.chunked(QUERY_CHUNK).flatMapTo(HashSet()) { epgDao.epgIdsWithProgrammes(it) }
+            val withProgrammes = unfilled.chunked(QUERY_CHUNK).flatMapTo(HashSet()) { epgDao.epgIdsWithProgrammes(it, hidden) }
             val fetch = GuideResync.idsToFetch(ids, filled, withProgrammes, keptBefore, epgRepository.catchupGuideIds())
-            val known = if (fetch.isEmpty()) emptySet() else feeds.getAll().mapTo(HashSet()) { it.id }
+            val known = if (fetch.isEmpty()) emptySet() else feeds.getAll().mapTo(HashSet()) { it.id } - hidden
             val carrying = fetch.toList().chunked(QUERY_CHUNK).flatMapTo(HashSet()) { epgDao.feedsCarrying(it) }.filterTo(HashSet()) { it in known }
             Log.i(TAG, "guide match ids=${ids.size} fromCache=${filled.size} toFetch=${fetch.size} feeds=$carrying")
             requestResync(carrying)

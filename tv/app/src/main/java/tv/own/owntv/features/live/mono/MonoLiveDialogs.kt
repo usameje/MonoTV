@@ -2,12 +2,10 @@ package tv.own.owntv.features.live.mono
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,9 +33,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -45,7 +41,6 @@ import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.epg.GuideCandidate
-import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.features.live.liveEpgShiftLabel
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -54,45 +49,39 @@ import tv.own.owntv.ui.components.mono.MonoInlineSearchField
 import tv.own.owntv.ui.components.mono.MonoMenuChoiceRow
 import tv.own.owntv.ui.components.mono.MonoPopupDialog
 import tv.own.owntv.ui.components.mono.MonoPopupOptionRow
+import tv.own.owntv.ui.components.mono.MonoTextInputPanel
 import tv.own.owntv.ui.components.mono.MonoToast
 import tv.own.owntv.ui.components.mono.PillButton
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.format.rememberBestDateFormatter
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
-import tv.own.owntv.ui.shared.epg.formatTimeRangeLtr
+import tv.own.owntv.ui.shared.epg.formatTimeRange
+import tv.own.owntv.ui.shared.components.MonoMatchSummary
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.features.live.LocalChannelNames
+import tv.own.owntv.core.live.GuidePlausibility
+import tv.own.owntv.ui.shared.epg.ageText
+import tv.own.owntv.ui.shared.epg.isolated
 
 private const val DAY_MS = 24L * 60L * 60_000L
 
-/** Compact near-opaque channel filter dialog triggered by the rail's top search button. */
+/** The search of the Live page, over all channels and categories. It searches on Search only. */
 @Composable
-internal fun MonoLiveFilterDialog(
+internal fun MonoLiveSearchDialog(
     query: String,
-    onQueryChange: (String) -> Unit,
+    onSearch: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val fieldFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { delay(60); runCatching { fieldFocus.requestFocus() } }
-    MonoPopupDialog(
-        onDismiss = onDismiss,
+    MonoTextInputPanel(
         title = stringResource(R.string.common_search),
-        width = 480.dp,
-        buttons = {
-            if (query.isNotEmpty()) {
-                PillButton(stringResource(R.string.live_clear_filter), onClick = { onQueryChange(""); onDismiss() }, primary = false)
-            }
-            PillButton(stringResource(R.string.common_done), onClick = onDismiss, primary = true)
-        },
-    ) {
-        MonoInlineSearchField(
-            query = query,
-            onQueryChange = onQueryChange,
-            placeholder = stringResource(R.string.live_filter_channels),
-            modifier = Modifier.fillMaxWidth().focusRequester(fieldFocus),
-        )
-    }
+        initial = query,
+        confirmLabel = stringResource(R.string.common_search),
+        onConfirm = { onSearch(it); onDismiss() },
+        onDismiss = onDismiss,
+        placeholder = stringResource(R.string.live_search_hint),
+    )
 }
 
 /** Compact full-day programme schedule + details sheet for one channel. */
@@ -110,7 +99,7 @@ internal fun MonoProgrammeDaySheet(
     val toast = rememberInAppToast()
     val actions = rememberDayActions(epgVm, channel, toast)
     var asking by remember { mutableStateOf<EpgProgrammeEntity?>(null) }
-    val cleanName = remember(channel.name) { ProviderTags.parse(channel.name).name.ifBlank { channel.name } }
+    val cleanName = LocalChannelNames.current.of(channel).name
     val dayOffsets = remember { listOf(-1, 0, 1, 2) }
     val todayStart = remember(nowMs) { monoDayStartMs(nowMs, 0) }
     var selectedOffset by remember(initialDayMs) {
@@ -119,7 +108,7 @@ internal fun MonoProgrammeDaySheet(
     }
     val dayStart = monoDayStartMs(nowMs, dayOffsets[selectedOffset])
     val programmes by produceState<List<EpgProgrammeEntity>?>(null, channel.id, dayStart) {
-        value = runCatching { epgVm.dayProgrammes(channel, dayStart, dayStart + DAY_MS) }.getOrDefault(emptyList())
+        value = runCatching { epgVm.dayProgrammes(channel, dayStart, dayStart + DAY_MS).filter(GuidePlausibility::believable) }.getOrDefault(emptyList())
     }
     val formatDay = rememberBestDateFormatter("EEEd")
     val dayLabels = dayOffsets.map { off ->
@@ -200,8 +189,8 @@ private fun MonoDayProgrammeList(
             }
             LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 itemsIndexed(programmes, key = { i, p -> "${p.id}_${p.startMs}_$i" }, contentType = { _, _ -> "day_prog" }) { idx, p ->
-                    val range = formatTimeRangeLtr(formatTime(p.startMs), formatTime(p.stopMs))
-                    val sub = listOfNotNull(range, p.description?.takeIf { it.isNotBlank() }).joinToString(" · ")
+                    val range = formatTimeRange(formatTime(p.startMs), formatTime(p.stopMs))
+                    val sub = listOfNotNull(range, ageText(p.rating), p.description?.takeIf { it.isNotBlank() }?.let(::isolated)).joinToString(" · ")
                     val isNow = nowMs in p.startMs until p.stopMs
                     val canReplay = p.stopMs <= nowMs && epgVm.canCatchup(channel, p, nowMs)
                     val icon = when {
@@ -256,15 +245,9 @@ internal fun MonoEpgMatchDialog(
         if (results!!.isNotEmpty()) runCatching { firstFocus.requestFocus() }
         else runCatching { searchFocus.requestFocus() }
     }
-    val prompt = if (currentMatch != null) {
-        stringResource(R.string.content_epg_match_prompt_current, channelName, currentMatch)
-    } else {
-        stringResource(R.string.content_epg_match_prompt, channelName)
-    }
     MonoPopupDialog(
         onDismiss = onDismiss,
         title = stringResource(R.string.content_match_epg),
-        body = prompt,
         width = 560.dp,
         scroll = false,
         buttons = {
@@ -274,6 +257,11 @@ internal fun MonoEpgMatchDialog(
             PillButton(stringResource(R.string.content_close), onClick = onDismiss, primary = true)
         },
     ) {
+        MonoMatchSummary(
+            explanation = stringResource(R.string.content_epg_match_prompt, channelName),
+            label = stringResource(R.string.content_epg_match_current_label),
+            value = currentMatch,
+        )
         MonoInlineSearchField(
             query = query,
             onQueryChange = { query = it },

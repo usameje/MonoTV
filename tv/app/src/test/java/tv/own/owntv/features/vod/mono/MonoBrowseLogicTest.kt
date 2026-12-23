@@ -64,22 +64,34 @@ class MonoBrowseLogicTest {
     }
 
     @Test
-    fun `My List sits right after Continue watching and only when it has titles`() {
+    fun `the category filter narrows with every letter and an empty one shows everything`() {
+        val entries = rail(LiveKey.All, LiveKey.Folder(1), LiveKey.Folder(2)).zip(listOf("All", "News", "أخبار"))
+            .map { (item, name) -> MonoPickerEntry(item, name, detail = "VIP".takeIf { name == "News" }) }
+        fun names(query: String) = matching(entries, query).map { it.name }
+        assertEquals(listOf("All", "News", "أخبار"), names(" "))
+        assertEquals(listOf("News"), names("n"))
+        assertEquals(listOf("News"), names("vip"))
+        assertEquals(listOf("أخبار"), names("أخ"))
+        assertEquals(emptyList<String>(), names("newsx"))
+    }
+
+    @Test
+    fun `the hub has five rows at most, whatever categories there are, and none without titles`() {
         fun ui(cont: List<Int>, fav: List<Int>) = MonoHubUi<Int>(
             allLabelRes = 0, allCount = 0, heroSlides = emptyList(), heroTrailerKeys = emptyList(), trailerAllowed = false,
             continueItems = cont, favoriteItems = fav, topRatedItems = listOf(1), recentItems = listOf(1),
-            railItems = emptyList(), categoryCounts = emptyMap(), categoryPreviews = emptyMap(),
-            continueCards = emptyMap(), restoreRowKey = null, restoreCardKey = null,
+            railItems = rail(LiveKey.All, LiveKey.Folder(1), LiveKey.Folder(2)), categoryCounts = mapOf(1L to 9, 2L to 9),
+            continueCards = emptyMap(), hasAnyModal = false, restoreRowKey = null, restoreCardKey = null,
         )
         assertEquals(
             listOf(HUB_ROW_CONTINUE, HUB_ROW_MY_LIST, HUB_ROW_CATEGORIES, HUB_ROW_TOP_RATED, HUB_ROW_RECENT),
-            hubRowKeys(ui(listOf(1), listOf(1)), emptyList()),
+            hubRowKeys(ui(listOf(1), listOf(1))),
         )
         assertEquals(
             listOf(HUB_ROW_CATEGORIES, HUB_ROW_TOP_RATED, HUB_ROW_RECENT),
-            hubRowKeys(ui(emptyList(), emptyList()), emptyList()),
+            hubRowKeys(ui(emptyList(), emptyList())),
         )
-        assertEquals(HUB_ROW_MY_LIST, hubRowKeys(ui(emptyList(), listOf(1)), emptyList()).first())
+        assertEquals(HUB_ROW_MY_LIST, hubRowKeys(ui(emptyList(), listOf(1))).first())
     }
 
     @Test
@@ -92,10 +104,60 @@ class MonoBrowseLogicTest {
     }
 
     @Test
+    fun `back from a category returns to its chip`() {
+        val nav = MonoBrowseNav()
+        nav.open(LiveKey.Folder(2), HUB_ROW_CATEGORIES, LiveKey.Folder(2).toString())
+        nav.close()
+        assertEquals(MonoVodRestore.Hub(HUB_ROW_CATEGORIES, LiveKey.Folder(2).toString()), nav.restore.value)
+    }
+
+    @Test
     fun `details return focus to where the title was opened`() {
-        assertEquals(MonoVodRestore.Hero, detailsRestore("hero", inGrid = false, id = 1, cardKey = 1L))
-        assertEquals(MonoVodRestore.Grid(2), detailsRestore("__grid__", inGrid = true, id = 2, cardKey = 2L))
-        assertEquals(MonoVodRestore.Hub("row", 3L), detailsRestore("row", inGrid = false, id = 3, cardKey = 3L))
+        assertEquals(MonoVodRestore.Hero, detailsRestore("hero", inGrid = false, id = 1, cardKey = 1L, gridIndex = 0))
+        assertEquals(MonoVodRestore.Grid(2, 403), detailsRestore("__grid__", inGrid = true, id = 2, cardKey = 2L, gridIndex = 403))
+        assertEquals(MonoVodRestore.Hub("row", 3L), detailsRestore("row", inGrid = false, id = 3, cardKey = 3L, gridIndex = 0))
+    }
+
+    @Test
+    fun `every choice of a category is a new visit, Details and Back are not`() {
+        val nav = MonoBrowseNav()
+        nav.open(LiveKey.All, HUB_ROW_CATEGORIES, "all")
+        val all = nav.grid().visit
+        // Details far down the list and back: the same visit, so the grid keeps its place.
+        nav.setRestore(MonoVodRestore.Grid(5403, 403))
+        nav.setRestore(null)
+        assertEquals(all, nav.grid().visit)
+        // Another category from the picker, then the same one again from the hub: each starts at its top.
+        nav.moveTo(LiveKey.Folder(7))
+        val folder = nav.grid().visit
+        assertTrue(folder != all)
+        assertNull(nav.restore.value)
+        nav.close()
+        nav.open(LiveKey.Folder(7), HUB_ROW_CATEGORIES, "folder")
+        assertTrue(nav.grid().visit !in listOf(all, folder))
+    }
+
+    @Test
+    fun `back far down the grid finds the title by its place in the whole list`() {
+        // 69,000 titles, 300 of them in memory from number 200 on: id 5403 sits at 403.
+        val loaded = (5200L..5499L).toList()
+        assertEquals(GridPlace(403, loaded = true), gridPlace(MonoVodRestore.Grid(5403, 403), loaded, before = 200, total = 69_000))
+        // Another one was taken out before it: the title counts, not its old number.
+        assertEquals(GridPlace(402, loaded = true), gridPlace(MonoVodRestore.Grid(5403, 403), loaded, before = 199, total = 68_999))
+    }
+
+    @Test
+    fun `back to a title that is gone lands on the nearest one, not on the first`() {
+        val loaded = (5200L..5499L).toList() - 5403L
+        assertEquals(GridPlace(403, loaded = true), gridPlace(MonoVodRestore.Grid(5403, 403), loaded, before = 200, total = 68_999))
+        // The last title of a list: the new last one.
+        assertEquals(GridPlace(1, loaded = true), gridPlace(MonoVodRestore.Grid(9, 2), listOf(7L, 8L), before = 0, total = 2))
+    }
+
+    @Test
+    fun `back to a place that is not in memory waits for it, an empty list for its titles`() {
+        assertEquals(GridPlace(403, loaded = false), gridPlace(MonoVodRestore.Grid(5403, 403), (1L..90L).toList(), before = 0, total = 69_000))
+        assertNull(gridPlace(MonoVodRestore.Grid(5403, 403), emptyList(), before = 0, total = 0))
     }
 
     @Test

@@ -23,6 +23,8 @@ data class MonoColors(
     val onFocusMuted: Color = background.copy(alpha = 0.78f),
     /** The resting fill of the hero's buttons: the text colour at 20%. */
     val buttonFill: Color = onBackground.copy(alpha = 0.20f),
+    /** The resting fill of our keyboard's keys, many side by side and so softer than a button: the text colour at 10%. */
+    val keyFill: Color = onBackground.copy(alpha = 0.10f),
     val popupSurface: Color = surface.copy(alpha = 0.97f),
     val popupBorder: Color = onBackground.copy(alpha = 0.16f),
     /** Muted score colours, red to green, tuned for the dark surfaces. */
@@ -35,6 +37,11 @@ data class MonoColors(
     val progressTrack: Color = onBackground.copy(alpha = PROGRESS_TRACK_ALPHA),
     /** A badge on a picture: the plain badge's fill over this palette's page, and the picture shows through it. */
     val badgeOnPicture: Color = onBackground.copy(alpha = BADGE_FILL_ALPHA).compositeOver(background).copy(alpha = 0.70f),
+    /** The plain badge's see-through fill. */
+    val badgeFill: Color = onBackground.copy(alpha = BADGE_FILL_ALPHA),
+    /** The card of a channel that does not play: a large area, so far lighter than a badge, with a hairline around it. */
+    val failureFill: Color = onBackground.copy(alpha = 0.06f),
+    val failureBorder: Color = onBackground.copy(alpha = 0.12f),
 )
 
 private const val PROGRESS_TRACK_ALPHA = 0.35f

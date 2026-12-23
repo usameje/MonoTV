@@ -3,7 +3,6 @@ package tv.own.owntv.features.vod.mono
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,13 +28,18 @@ private const val FACTS_CONCURRENCY = 2
 internal class MonoVodFacts<T : Any>(
     private val scope: CoroutineScope,
     private val idOf: (T) -> Long,
+    /** The title's details from this device only, or null when they would have to be asked for. */
+    private val stored: suspend (T) -> MetadataCacheEntity?,
     private val fetch: suspend (T) -> MetadataCacheEntity?,
+    private val lookup: FocusedLookup = FocusedLookup(),
     private val onFound: (Long, MetadataCacheEntity) -> Unit,
 ) {
     private val gate = Semaphore(FACTS_CONCURRENCY)
     /** The focused title never waits behind the cards' posters. */
     private val focusGate = Semaphore(1)
     private val asked = HashSet<Long>()
+    /** Titles whose details are complete: nothing more to ask. */
+    private val complete = HashSet<Long>()
     private var focusJob: Job? = null
     private val _facts = MutableStateFlow<Map<Long, MetadataCacheEntity>>(emptyMap())
     val facts: StateFlow<Map<Long, MetadataCacheEntity>> = _facts.asStateFlow()
@@ -44,16 +48,34 @@ internal class MonoVodFacts<T : Any>(
         if (asked.add(idOf(item))) scope.launch { load(item, gate) }
     }
 
-    /** [request] for the focused title, once focus has rested on it. */
+    /** The focused title: what is stored of it shortly after focus, [request] once focus has rested on it. */
     fun requestFocused(item: T) {
         focusJob?.cancel()
         focusJob = scope.launch {
-            delay(MetadataRepository.FOCUS_DEBOUNCE_MS)
             val id = idOf(item)
+            if (id in complete) return@launch
+            lookup.beforeStored()
+            val row = readStored(item)
+            if (row != null) {
+                keep(id, row)
+                if (!MetadataRepository.needsDetailsFetch(row, withTrailers = false)) {
+                    complete.add(id)
+                    return@launch
+                }
+            }
+            lookup.beforeNetwork()
             asked.add(id)
             // Its own job: moving on must not cancel a lookup that has started.
-            if (id !in _facts.value) scope.launch { load(item, focusGate) }
+            if (id !in complete) scope.launch { load(item, focusGate) }
         }
+    }
+
+    private suspend fun readStored(item: T): MetadataCacheEntity? = try {
+        stored(item)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null // the later lookup answers
     }
 
     private suspend fun load(item: T, permits: Semaphore) {
@@ -66,9 +88,15 @@ internal class MonoVodFacts<T : Any>(
             asked.remove(id) // offline: ask again the next time the title is shown
             null
         } ?: return
+        keep(id, row)
+        complete.add(id)
+    }
+
+    private fun keep(id: Long, row: MetadataCacheEntity) {
         if (_facts.value.size > MAX_FACTS) {
             _facts.value = emptyMap()
             asked.clear() // dropped titles must be able to come back
+            complete.clear()
             asked.add(id)
         }
         _facts.update { it + (id to row) }
@@ -78,6 +106,7 @@ internal class MonoVodFacts<T : Any>(
     fun clear() {
         focusJob?.cancel()
         asked.clear()
+        complete.clear()
         _facts.value = emptyMap()
     }
 

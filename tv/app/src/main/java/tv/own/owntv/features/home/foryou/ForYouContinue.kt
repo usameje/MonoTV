@@ -29,6 +29,8 @@ internal class ForYouContinue(
     /** The held card and its title. */
     private var held by mutableStateOf<Pair<ContinueCard, String>?>(null)
 
+    val panelOpen: Boolean get() = held != null
+
     fun resume(card: ContinueCard) = host().continueActions.resume(card, ContinueCallbacks(beforePlayer = {}, openShow = openSeries, message = message))
 
     fun hold(card: ContinueCard, title: String) { held = card to title }
@@ -51,6 +53,7 @@ internal class ForYouContinue(
             ),
             disabled = emptySet(),
             onDismiss = close,
+            continueCard = true,
         )
     }
 }

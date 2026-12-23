@@ -1093,7 +1093,7 @@ class SettingsViewModel(
     // when switching category; ON keeps a separate scroll position per category. The Live toggle also
     // gates the last-focused-channel restore on re-entry.
     val rememberCategoryLive: StateFlow<Boolean> =
-        settings.rememberCategoryLive.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+        settings.rememberCategoryLiveTv.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     val rememberCategoryMovies: StateFlow<Boolean> =
         settings.rememberCategoryMovies.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
@@ -1339,6 +1339,11 @@ class SettingsViewModel(
         viewModelScope.launch { sourceDao.updateIgnoreConnectionLimit(source.id, ignore) }
     }
 
+    /** Per-playlist "Use the provider's guide": off leaves its guide out everywhere (GuideSourceFilter). */
+    fun setUseProviderGuide(source: SourceEntity, use: Boolean) {
+        viewModelScope.launch { sourceDao.updateUseProviderGuide(source.id, use) }
+    }
+
     fun retestSource(source: SourceEntity) {
         measureJob?.cancel()
         measureJob = viewModelScope.launch {
@@ -1439,7 +1444,7 @@ class SettingsViewModel(
             val done = importer.state.value as? SourceImporter.ImportState.Success ?: return@launch
             Log.d(TAG, "runImport sync success sourceId=${done.source?.id} profile=$pid")
             done.source?.let { synced ->
-                if (epgRepository.guideUrl(synced) != null) {
+                if (synced.useProviderGuide && epgRepository.guideUrl(synced) != null) {
                     pendingEpgSource = synced
                     _epgSync.value = EpgSyncUi.Ask(synced.name)
                 }

@@ -1,26 +1,37 @@
 package tv.own.owntv.ui.components.mono
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.shared.components.MonoPanelEdge
 import tv.own.owntv.ui.shared.components.MonoSidePanel
 import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.components.MonoSidePanelRow
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.ownTvTween
 
 /**
@@ -56,6 +67,12 @@ fun MonoSidePanelHost(
     topFocus: FocusRequester? = null,
     /** Replaces the title line ([MonoSidePanel]). */
     header: (@Composable () -> Unit)? = null,
+    edge: MonoPanelEdge = MonoPanelEdge.END,
+    /** For a panel whose rows can be held: their hints, shown in the page's own lower end corner beside a panel at the start. */
+    hints: MonoHintState? = null,
+    hintHidden: Boolean = false,
+    /** For a panel that holds a keyboard; every other panel keeps the shared width. */
+    width: Dp = MonoSidePanelDefaults.Width,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scrollState = rememberScrollState()
@@ -76,18 +93,28 @@ fun MonoSidePanelHost(
     BackHandler { onBack() }
     val passKeys = LocalSidePanelKeys.current
     OwnTVPopup(onDismissRequest = onBack, stageLayout = true, stageScaled = false) {
-        MonoSidePanel(
-            title = title,
-            count = count,
-            titleMaxLines = titleMaxLines,
-            scrollable = scrollable,
-            scrollState = scrollState,
-            scrimModifier = Modifier.longPressMenuGuard(),
-            modifier = (if (passKeys != null) Modifier.onPreviewKeyEvent(passKeys) else Modifier).trapAllFocusExit(),
-            enterSpec = ownTvTween(MonoSidePanelDefaults.SlideMs),
-            header = header,
-            content = content,
-        )
+        CompositionLocalProvider(LocalMonoHint provides hints) {
+            MonoSidePanel(
+                title = title,
+                count = count,
+                titleMaxLines = titleMaxLines,
+                scrollable = scrollable,
+                scrollState = scrollState,
+                scrimModifier = Modifier.longPressMenuGuard(),
+                modifier = (if (passKeys != null) Modifier.onPreviewKeyEvent(passKeys) else Modifier).trapAllFocusExit()
+                    // The panel sets its own width inside the safe margins; fixing the outer width overrules it.
+                    .width(width + MonoThemeTokens.spacing.tvSafeHorizontal * 2),
+                enterSpec = ownTvTween(MonoSidePanelDefaults.SlideMs),
+                header = header,
+                edge = edge,
+                content = content,
+            )
+        }
+        if (hints != null) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
+                MonoHintBar(hints.hint.takeUnless { hintHidden }, Modifier.hintBarPlace())
+            }
+        }
     }
 }
 
@@ -107,6 +134,14 @@ fun MonoSidePanelItem(
     danger: Boolean = false,
     locked: Boolean = false,
     onLongClick: (() -> Unit)? = null,
+    /** A long [text] takes a second line before it is cut. */
+    wrapText: Boolean = false,
+    /** A low row ([MonoSidePanelDefaults.CompactRowHeight]). */
+    compact: Boolean = false,
+    /** A badge right after [text]. */
+    label: String? = null,
+    /** The row opens more rows: a small arrow at its end, in reading direction. */
+    opens: Boolean = false,
     /** Replaces [icon] with other leading content, drawn in the icon column. */
     leadingContent: (@Composable (tint: Color, focused: Boolean) -> Unit)? = null,
 ) {
@@ -121,7 +156,21 @@ fun MonoSidePanelItem(
         enabled = enabled,
         danger = danger,
         onLongClick = onLongClick,
+        wrapText = wrapText,
+        compact = compact,
+        label = label,
         leading = leadingContent ?: icon?.let { { tint: Color, _: Boolean -> OwnTVIcon(it, tint, Modifier.size(18.dp), filled = iconFilled) } },
-        trailing = if (locked) { { tint: Color -> OwnTVIcon(OwnTVIcon.LOCK, tint, Modifier.size(16.dp)) } } else null,
+        trailing = when {
+            locked -> ({ tint: Color -> OwnTVIcon(OwnTVIcon.LOCK, tint, Modifier.size(16.dp)) })
+            opens -> ({ tint: Color -> OpensArrow(tint) })
+            else -> null
+        },
     )
+}
+
+/** Points the way the page is read: right in English, left in Arabic. */
+@Composable
+private fun OpensArrow(tint: Color) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    OwnTVIcon(OwnTVIcon.CHEVRON, tint, Modifier.size(16.dp).graphicsLayer { rotationZ = if (rtl) 180f else 0f })
 }

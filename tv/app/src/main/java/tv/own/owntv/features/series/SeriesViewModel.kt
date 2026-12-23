@@ -2,6 +2,8 @@
 
 package tv.own.owntv.features.series
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import tv.own.owntv.core.database.transaction
 import tv.own.owntv.features.vod.mono.effectiveSort
 import android.util.Log
@@ -11,7 +13,6 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.PagingSource
-import androidx.paging.cachedIn
 import androidx.paging.filter
 import androidx.paging.map
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -43,7 +44,10 @@ import kotlinx.coroutines.launch
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.content.seriesCountFlow
+import tv.own.owntv.core.categorylock.GatedPicks
+import tv.own.owntv.core.categorylock.PlaybackGate
 import tv.own.owntv.core.categorylock.clearWhenSealed
+import tv.own.owntv.core.categorylock.onProfileSwitch
 import tv.own.owntv.core.categorylock.lockAwareCountsByContexts
 import tv.own.owntv.core.categorylock.visibleOnceRead
 import tv.own.owntv.core.customize.seals
@@ -93,11 +97,17 @@ import tv.own.owntv.core.database.entity.nameKeyOf
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.features.vod.mono.vodCategoryLabels
 import tv.own.owntv.player.MediaMeta
 import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.player.PlaylistItem
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.core.live.CategoryNameSource
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.features.live.KeyedPages
+import tv.own.owntv.features.live.ShownCategory
+import tv.own.owntv.features.live.keyedPages
+import tv.own.owntv.features.live.lockBetween
 import tv.own.owntv.core.live.parseLiveKey
 import tv.own.owntv.core.live.serialize
 import tv.own.owntv.ui.shared.components.RatingFilterOption
@@ -131,6 +141,7 @@ class SeriesViewModel(
     private val skip: tv.own.owntv.player.SkipSegmentController,
     private val detailsEnricher: tv.own.owntv.core.home.mono.MonoDetailsEnricher,
     private val database: tv.own.owntv.core.database.OwnTVDatabase,
+    private val gate: PlaybackGate,
 ) : ViewModel() {
 
     /** The categories' search text, held here so it survives the player (see LiveViewModel). */
@@ -383,18 +394,25 @@ class SeriesViewModel(
         }
     }
 
+    private val focusedLookup = tv.own.owntv.features.vod.mono.FocusedLookup()
+
     val selectedSeriesMeta: StateFlow<SeriesMeta?> = combine(_selectedSeries, _seriesMetaTick) { s, tick -> s to tick }
         .distinctUntilChanged { a, b -> a.first?.id == b.first?.id && a.second == b.second }
-        // See MetadataRepository.FOCUS_DEBOUNCE_MS — 700 ms so scrolling past cards costs nothing.
-        // A title resolved once this session shows at once; only an unseen one waits the focus debounce
-        // (FOCUS_DEBOUNCE_MS: scrolling past cards must cost nothing), then reads the DB cache or TMDB.
+        // A title resolved once this session shows at once, a stored one with the hero; only one TMDB has to
+        // be asked for waits the full debounce (FocusedLookup). Scrolling past cards costs nothing.
         .transformLatest { (s, _) ->
             if (s == null) { emit(null); return@transformLatest }
             val streamId = s.remoteId?.takeIf(String::isNotBlank)
                 ?: tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(s)
             val localKey = tv.own.owntv.core.metadata.MetadataRepository.seriesLocalKey(s)
             val ratings = metadata.localImdbRatingsFlow(s.sourceId, MediaType.SERIES.name, listOf(streamId), mapOf(localKey to streamId))
-            emitAll(combine(metaRows(s), ratings) { cache, r -> SeriesMeta(s.id, cache, r[streamId]) })
+            val opened = s.id == _openedSeries.value?.id
+            if (!opened) {
+                resolvedMeta[s.id]?.let { emit(SeriesMeta(s.id, it)) }
+                // Not even the stored rating is read for a card that is only passed.
+                focusedLookup.beforeStored()
+            }
+            emitAll(combine(metaRows(s, opened), ratings) { cache, r -> SeriesMeta(s.id, cache, r[streamId]) })
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -403,14 +421,20 @@ class SeriesViewModel(
      * is newer; on the open series page an incomplete row (no age rating or vote count, or trailer keys
      * without languages) is fetched once more, in one request, and the page updates in place.
      */
-    private fun metaRows(s: SeriesEntity): Flow<tv.own.owntv.core.database.entity.MetadataCacheEntity?> = flow {
-        val opened = s.id == _openedSeries.value?.id
+    private fun metaRows(s: SeriesEntity, opened: Boolean): Flow<tv.own.owntv.core.database.entity.MetadataCacheEntity?> = flow {
         val memory = resolvedMeta[s.id]
-        if (memory != null) emit(memory)
-        if (!opened) delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
-        val stored = runCatching { metadata.resolveSeries(s) }.getOrNull()
-        var row = tv.own.owntv.core.home.mono.newerMetadataRow(memory, stored)
-        if (memory == null || row !== memory) emit(row)
+        var row = memory
+        if (opened) {
+            if (memory != null) emit(memory)
+        } else {
+            // What is stored shows with the hero; only what has to be asked for waits the full debounce.
+            row = tv.own.owntv.core.home.mono.newerMetadataRow(memory, runCatching { metadata.storedDetails(s) }.getOrNull())
+            emit(row)
+            focusedLookup.beforeNetwork()
+        }
+        val resolved = tv.own.owntv.core.home.mono.newerMetadataRow(row, runCatching { metadata.resolveSeries(s) }.getOrNull())
+        if (resolved == null || resolved != row) emit(resolved)
+        row = resolved
         if (opened) detailsEnricher.completeDetails(row)?.let { row = it; emit(it) }
         row?.let {
             if (resolvedMeta.size > 500) resolvedMeta.clear()
@@ -420,7 +444,7 @@ class SeriesViewModel(
 
     /** Related titles on the Details page, completed the hub's way when one is focused (its focus header). */
     internal val relatedFacts = tv.own.owntv.features.vod.mono.MonoVodFacts<SeriesEntity>(
-        viewModelScope, { it.id }, metadata::browseDetails,
+        viewModelScope, { it.id }, { metadata.storedDetails(it) }, metadata::browseDetails,
     ) { _, _ -> }
 
     data class SeriesMeta(
@@ -482,6 +506,13 @@ class SeriesViewModel(
 
     init {
         listOf(_selectedSeries, _openedSeries).forEach { viewModelScope.clearWhenSealed(it, sealedCategoryIds) { s -> s.categoryId } }
+        viewModelScope.onProfileSwitch(settings.activeProfileId) {
+            opening.cancel()
+            closeAllSeries()
+            _selectedSeries.value = null
+            _bulkDownloadAsk.value = null
+            _search.value = ""
+        }
         // Periodically persist the playing episode's resume position (same cadence as movies).
         // Episodes were previously *read* on play but never saved — resume never actually worked.
         // This is the crash backstop; the real saves are on pause and on leaving the player.
@@ -622,7 +653,15 @@ class SeriesViewModel(
                 )
                 val multiSourceNames = c.sourceNames.takeIf { it.size > 1 }.orEmpty()
                 val categoriesById = cats.associateBy { it.id }
-                defaultRail + folders.map { e ->
+                val labels = vodCategoryLabels(
+                    folders.map { e ->
+                        CategoryNameSource(
+                            e.displayName, typedByUser = e.customId != null || e.key in cust.categoryNames,
+                            e.categoryId?.let(categoriesById::get)?.sourceId?.let(multiSourceNames::get),
+                        )
+                    },
+                )
+                defaultRail + folders.mapIndexed { i, e ->
                     LiveRailItem(
                         key = e.categoryId?.let { LiveKey.Folder(it) } ?: LiveKey.Custom(e.customId!!),
                         title = e.displayName, locked = e.locked, sealed = e.sealed,
@@ -631,17 +670,28 @@ class SeriesViewModel(
                             ?.sourceId
                             ?.let(multiSourceNames::get),
                         sourceId = e.categoryId?.let(categoriesById::get)?.sourceId,
+                        label = labels[i],
                     )
                 }
             }
         }
+        .flowOn(Dispatchers.Default) // naming hundreds of categories
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), defaultRail)
 
-    val series: Flow<PagingData<SeriesEntity>> = combine(
-        _selected, ctx, _search.map { it.trim() }.debounce(300).distinctUntilChanged(), sortMode, _listRefresh,
-    ) { key, c, query, sort, _ -> Args(key, c, query, sort) }
+    /** Read ahead of any choice, so choosing a category waits for its titles only. */
+    private val listArgs: StateFlow<Pair<Args, CustState>?> = combine(
+        ctx, _search.map { it.trim() }.debounce(300).distinctUntilChanged(), sortMode, _listRefresh,
+    ) { c, query, sort, tick -> Args(LiveKey.All, c, query, sort, tick) }
         .combine(ratingFilter) { args, filter -> args.copy(ratingFilter = filter) }
         .combine(custResolved.filterNotNull()) { args, cs -> args to cs }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** The titles of the category chosen now; none while it is closed behind the PIN. */
+    val series: StateFlow<KeyedPages<SeriesEntity>> = combine(_selected, custom) { key, c -> ShownCategory(key, c.seals(key)) }
+        .keyedPages(viewModelScope, ::pagesOf)
+
+    private fun pagesOf(key: LiveKey): Flow<PagingData<SeriesEntity>> = listArgs.filterNotNull()
+        .map { (args, cs) -> args.copy(key = key) to cs }
         // Rebuild the pager when a folder gains/loses manual order: the fast-path plain
         // PagingSource doesn't observe content_order, so the switch must recreate it.
         .combine(orderedContexts) { p, _ -> p }
@@ -667,13 +717,14 @@ class SeriesViewModel(
                 }
             }
         }
-        .cachedIn(viewModelScope)
 
     private data class Args(
         val key: LiveKey,
         val ctx: Ctx,
         val query: String,
         val sort: SettingsRepository.SortMode,
+        /** Counts the changes the query itself does not see ([_listRefresh]). */
+        val refresh: Int = 0,
         val ratingFilter: RatingFilterOption = RatingFilterOption.ALL,
     )
 
@@ -840,6 +891,8 @@ class SeriesViewModel(
     fun select(key: LiveKey) {
         if (lockedKey != null) return
         categoryMemory.picked(key)
+        // Nothing of a locked category stays behind in the page's header.
+        if (railItems.value.lockBetween(_selected.value, key)) _selectedSeries.value = null
         _selected.value = key
         // Core's lazy-catalogue drain fills categories in the provider's order; tell it the user is
         // here so this one is served next. A no-op for every playlist that was not
@@ -1025,7 +1078,11 @@ class SeriesViewModel(
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    fun openSeries(s: SeriesEntity, push: Boolean = false) {
+    private val opening = GatedPicks(viewModelScope, gate)
+
+    /** Opens the Details page if the gate allows [s]; [onAllowed] runs just before, for what the opener changes. */
+    fun openSeries(s: SeriesEntity, push: Boolean = false, onAllowed: () -> Unit = {}) = opening.pick(s.categoryId) {
+        onAllowed()
         if (push) {
             _openedSeries.value?.let { current ->
                 if (seriesStack.size >= 12) seriesStack.removeFirst()
@@ -1064,10 +1121,10 @@ class SeriesViewModel(
         }
     }
 
-    fun openSeriesById(seriesId: Long) {
+    fun openSeriesById(seriesId: Long, onAllowed: () -> Unit = {}) {
         viewModelScope.launch {
             val show = seriesDao.getSeriesById(seriesId) ?: return@launch
-            openSeries(show)
+            openSeries(show, push = false, onAllowed)
         }
     }
 
@@ -1076,15 +1133,12 @@ class SeriesViewModel(
         val showId = if (seriesId > 0) seriesId else episode.seriesId
         val show = seriesDao.getSeriesById(showId) ?: return false
         if (episode.seriesId != show.id) return false
-        val pid = currentProfileId() ?: return false
-        if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, show.categoryId, profileDao, categoryDao) || customize.sealsCategory(pid, show.categoryId)) return false
+        if (!gate.run(show.categoryId) {}) return false
         seriesRepository.loadEpisodes(show)
         val queue = seriesDao.episodesBySeries(show.id).first().sortedWith(tv.own.owntv.core.content.EpisodeOrder.episodes)
         if (queue.isEmpty()) return false
-        playEpisodeQueue(show, queue, episode, startPositionMs)
-        if (!settings.externalPlayerSeries.first() || episode.drmConfig != null ||
-            tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(episode.streamUrl)) onInternal()
-        return true
+        val internal = playsInternally(episode)
+        return playAllowed(show, queue, episode, startPositionMs) { if (internal) onInternal() }
     }
 
     /**
@@ -1095,11 +1149,13 @@ class SeriesViewModel(
     suspend fun resumeEpisode(show: SeriesEntity, episode: EpisodeEntity, startPositionMs: Long, onInternal: () -> Unit): Boolean {
         val queue = seriesDao.episodesBySeries(show.id).first().sortedWith(tv.own.owntv.core.content.EpisodeOrder.episodes)
         if (queue.none { it.id == episode.id }) return false
-        playEpisodeQueue(show, queue, episode, startPositionMs, openPage = false)
-        if (!settings.externalPlayerSeries.first() || episode.drmConfig != null ||
-            tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(episode.streamUrl)) onInternal()
-        return true
+        val internal = playsInternally(episode)
+        return playAllowed(show, queue, episode, startPositionMs, openPage = false) { if (internal) onInternal() }
     }
+
+    private suspend fun playsInternally(episode: EpisodeEntity): Boolean =
+        !settings.externalPlayerSeries.first() || episode.drmConfig != null ||
+            tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(episode.streamUrl)
 
     fun hasStackedSeries(): Boolean = seriesStack.isNotEmpty()
 
@@ -1147,11 +1203,10 @@ class SeriesViewModel(
     }
 
     fun playEpisodeExternal(episode: EpisodeEntity) {
-        cursor.playing(episode, _openedSeries.value?.id)
         viewModelScope.launch {
-            val pid = currentProfileId()
             val show = seriesDao.getSeriesById(episode.seriesId) ?: return@launch
-            if (pid != null && (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, show.categoryId, profileDao, categoryDao) || customize.sealsCategory(pid, show.categoryId))) return@launch
+            if (!gate.run(show.categoryId) { cursor.playing(episode, _openedSeries.value?.id) }) return@launch
+            val pid = currentProfileId()
             Log.d(TAG, "playEpisodeExternal episodeId=${episode.id}")
             val url = resolvedEpisodeUrlOrNull(episode) ?: return@launch
             val source = sourceDao.getById(show.sourceId)
@@ -1174,12 +1229,13 @@ class SeriesViewModel(
         }
     }
 
-    fun playEpisode(episode: EpisodeEntity, startPositionMs: Long = 0) {
+    /** [onAllowed] opens the player: it runs only when the gate allows the show, before the stream is asked for. */
+    fun playEpisode(episode: EpisodeEntity, startPositionMs: Long = 0, onAllowed: () -> Unit = {}) {
         val show = _openedSeries.value ?: return
         val seasonEpisodes = episodes.value
             .filter { it.seasonNumber == episode.seasonNumber }
             .sortedBy { it.episodeNumber }
-        playEpisodeQueue(show, seasonEpisodes, episode, startPositionMs)
+        playEpisodeQueue(show, seasonEpisodes, episode, startPositionMs, onAllowed = onAllowed)
     }
 
     /**
@@ -1198,14 +1254,26 @@ class SeriesViewModel(
     }
 
     /** [openPage]: the show's page is what the player closes back to. */
-    fun playEpisodeQueue(show: SeriesEntity, queue: List<EpisodeEntity>, episode: EpisodeEntity, startPositionMs: Long = 0, openPage: Boolean = true) {
+    fun playEpisodeQueue(show: SeriesEntity, queue: List<EpisodeEntity>, episode: EpisodeEntity, startPositionMs: Long = 0, openPage: Boolean = true, onAllowed: () -> Unit = {}) {
+        viewModelScope.launch { playAllowed(show, queue, episode, startPositionMs, openPage, onAllowed) }
+    }
+
+    /** Nothing about what is open or playing changes when the gate refuses the show. */
+    private suspend fun playAllowed(
+        show: SeriesEntity, queue: List<EpisodeEntity>, episode: EpisodeEntity, startPositionMs: Long,
+        openPage: Boolean = true, onAllowed: () -> Unit,
+    ): Boolean = gate.run(show.categoryId) {
+        onAllowed()
+        start(show, queue, episode, startPositionMs, openPage)
+    }
+
+    private fun start(show: SeriesEntity, queue: List<EpisodeEntity>, episode: EpisodeEntity, startPositionMs: Long, openPage: Boolean) {
         val jellyfin = tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(episode.streamUrl)
         if (openPage) _openedSeries.value = show
         _playingSeries.value = show
         cursor.playing(episode, _openedSeries.value?.id)
         viewModelScope.launch {
             val pid = currentProfileId()
-            if (pid != null && (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, show.categoryId, profileDao, categoryDao) || customize.sealsCategory(pid, show.categoryId))) return@launch
             // External player (global toggle): launch only the selected episode (external players are
             // single-item — no prev/next queue). History is still recorded; resume position and the
             // in-app HUD/progress tick are not, since OwnTV can't observe the external app.
@@ -1327,14 +1395,14 @@ class SeriesViewModel(
         .map { list -> list.filter { it.mediaType == MediaType.EPISODE }.associateBy { it.itemId } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    fun downloadEpisode(episode: EpisodeEntity) {
+    fun downloadEpisode(episode: EpisodeEntity, onAllowed: () -> Unit = {}) {
         val show = _openedSeries.value
         val showDir = StorageAccess.sanitize(show?.name ?: "Series")
         val ext = episode.containerExt ?: StorageAccess.extOf(episode.streamUrl)
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
             val actualShow = show ?: seriesDao.getSeriesById(episode.seriesId)
-            if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, actualShow?.categoryId, profileDao, categoryDao) || customize.sealsCategory(pid, actualShow?.categoryId)) return@launch
+            if (!gate.run(actualShow?.categoryId) { onAllowed() }) return@launch
             downloadManager.enqueue(
                 profileId = pid,
                 mediaType = MediaType.EPISODE,
@@ -1379,7 +1447,7 @@ class SeriesViewModel(
         val showDir = StorageAccess.sanitize(series.name)
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
-            if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, series.categoryId, profileDao, categoryDao) || customize.sealsCategory(pid, series.categoryId)) return@launch
+            if (!gate.run(series.categoryId) {}) return@launch
             seriesDao.episodesBySeries(series.id).first().filter { season == null || it.seasonNumber == season }.forEach { ep ->
                 val ext = ep.containerExt ?: StorageAccess.extOf(ep.streamUrl)
                 downloadManager.enqueue(

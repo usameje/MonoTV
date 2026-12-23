@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
+import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.live.LiveRailItem
@@ -49,7 +50,7 @@ fun ChannelBrowserOverlay(
     railCounts: Map<LiveKey, Int>,
     shownKey: LiveKey?,
     channels: List<ChannelEntity>,
-    channelsTitle: String,
+    channelsTitle: CategoryLabel,
     playingId: Long?,
     entryChannelId: () -> Long?,
     onPickCategory: (LiveKey) -> Unit,

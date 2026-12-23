@@ -148,7 +148,8 @@ class HeroLayoutTest {
         val grid = heroLayoutUnderBar(screen, lines, below)
         assertEquals("default: the hub's 2-line overview", 2, grid.browseOverviewLines)
         assertTrue("default: one full card row", grid.rowTopBrowse + below <= screen)
-        assertEquals("default: the hub's full title slot", HERO_TITLE_SLOT.value, grid.titleSlot, e)
+        // The hint bar's strip takes the rest of the slot; logo and title keep one full title line.
+        assertEquals("default: a one-line title slot", lines.title * HERO_TITLE_SCALE, grid.titleSlot, e)
     }
 
     @OptIn(ExperimentalFoundationApi::class)

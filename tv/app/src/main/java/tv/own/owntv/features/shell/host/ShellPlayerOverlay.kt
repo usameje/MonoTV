@@ -38,6 +38,7 @@ import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.categorylock.rememberDueReminder
+import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.series.SeriesViewModel
@@ -90,6 +91,7 @@ internal fun BoxScope.ShellPlayerOverlay(
     val liveCanZap by liveVm.canZap.collectAsStateWithLifecycle()
     // Full-screen is running on the ExoPlayer engine (a promoted Live preview) rather than mpv.
     val liveOnExo by liveVm.liveOnExo.collectAsStateWithLifecycle()
+    val openingChannel by liveVm.openingChannel.collectAsStateWithLifecycle()
     // Whichever engine is on the speaker right now.
     val dockedEngine = if (liveOnExo) liveVm.previewEngine else mpvEngine
     // Leaving the app while video plays can keep it going in a picture-in-picture window, which shows
@@ -142,14 +144,14 @@ internal fun BoxScope.ShellPlayerOverlay(
     // Favorites and History have no provider name to show — their labels are UI strings, so the overlay
     // used to head both of them "All channels".
     val builtInListTitle = builtInListTitles()
-    val zapOverlayTitle = zapListTitle ?: builtInListTitle(zapListKey)
     val showCategoryBrowser by liveVm.showCategoryBrowser.collectAsStateWithLifecycle()
     val browserRailItems = liveVm.railItems.collectAsStateWithLifecycle().value.let { all -> remember(all) { all.filterNot { it.sealed } } }
+    val zapOverlayTitle = browserRailItems.titleOf(zapListKey) ?: CategoryLabel(zapListTitle ?: builtInListTitle(zapListKey))
     // The channel browser's right-hand list (◀◀ in the player) and its heading.
     val peekChannels by liveVm.peekChannels.collectAsStateWithLifecycle()
     val peekKey by liveVm.peekKey.collectAsStateWithLifecycle()
-    val peekTitle = browserRailItems.firstOrNull { it.key == peekKey }?.title?.takeIf { it.isNotBlank() }
-        ?: if (peekChannels == zapChannels) zapOverlayTitle else builtInListTitle(peekKey)
+    val peekTitle = browserRailItems.titleOf(peekKey)
+        ?: if (peekChannels == zapChannels) zapOverlayTitle else CategoryLabel(builtInListTitle(peekKey))
     val browserRailCounts by liveVm.railCounts.collectAsStateWithLifecycle()
     val previewChannel by liveVm.previewChannel.collectAsStateWithLifecycle()
     val playerRecording by liveVm.playerRecording.collectAsStateWithLifecycle()
@@ -386,6 +388,10 @@ internal fun BoxScope.ShellPlayerOverlay(
                     // A copy saved on this device is the exception: the other engine re-opens the same copy
                     // at the same moment, so the rewind survives the switch.
                     onToggleCompatMode = if (isTunedLive && (!timeshifted || onLocalCopy) && previewChannel?.drmConfig == null) liveVm::toggleForceMpv else null,
+                    // A channel that failed on mpv is tuned afresh, ExoPlayer first; anything else retries its own engine.
+                    onRetry = {
+                        if (!isTunedLive || !liveVm.retryAfterMpv()) (if (liveOnExo) liveVm.previewEngine else mpvEngine).retry()
+                    },
                     // VOD engine toggle (movies/series only — live and catch-up channels keep their own
                     // engine handling above): flip the current item between mpv and ExoPlayer.
                     vodOnExo = if (!isLiveStream && !isTunedLive) vodExoActive else null,
@@ -414,8 +420,10 @@ internal fun BoxScope.ShellPlayerOverlay(
                         }
                     } else null,
                     zapChannel = if (isLiveChannel) {
-                        previewChannel?.let { tv.own.owntv.player.DirectTuneChannelInfo(it.number, it.name, it.logoUrl) }
+                        val names = tv.own.owntv.features.live.LocalChannelNames.current
+                        previewChannel?.let { tv.own.owntv.player.DirectTuneChannelInfo(it.number, it.name, it.logoUrl, shown = names.of(it)) }
                     } else null,
+                    openingChannel = isTunedLive && openingChannel != null,
                     // Guide card for the playing channel (nowNext follows previewChannel = what's playing).
                     liveEpgCard = if (isLiveChannel) {
                         {
@@ -624,7 +632,7 @@ internal fun BoxScope.ShellPlayerOverlay(
                         favoriteIds = overlayFavoriteIds,
                         playlistMarks = overlayPlaylistMarks,
                         watchedAt = historyWatchedAt,
-                        title = stringResource(R.string.content_category_recently_watched),
+                        title = CategoryLabel(stringResource(R.string.content_category_recently_watched)),
                         showNumbers = directTuneEnabled,
                         alignEnd = true,
                         onSelect = { liveVm.ensurePlaying(it); showHistoryList = false },

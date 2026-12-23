@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">Živý náhled je vypnutý v Nastavení</string>
+    <string name="live_preview_offline">Žádné připojení k internetu</string>
+    <string name="live_preview_account_busy">Tento účet se už přehrává jinde</string>
+    <string name="live_preview_refused">Poskytovatel tento kanál odmítl</string>
+    <string name="live_preview_not_found">Poskytovatel teď tento kanál nemá</string>
+    <string name="live_preview_no_answer">Poskytovatel neodpovídá</string>
+    <string name="live_preview_format">Tato televize neumí přehrát formát tohoto kanálu</string>
+    <string name="live_preview_protected">Tento kanál je chráněn proti kopírování</string>
+    <string name="live_preview_decoder_busy">Videodekodér televize je zaneprázdněný</string>
+    <string name="live_preview_failed">Tento kanál teď nehraje</string>
+    <string name="live_search_again">Hledat znovu</string>
+    <string name="live_failure_title">Tento kanál teď není dostupný</string>
+    <string name="live_failure_title_tv">Tento kanál na této televizi nelze přehrát</string>
+    <string name="live_failure_not_sent">Poskytovatel teď tento kanál nevysílá. Zkuste to později.</string>
+    <string name="live_failure_not_found">Poskytovatel teď tento kanál nemá. Zkuste to později.</string>
+    <string name="live_failure_no_answer">Poskytovatel neodpovídá. Zkuste to za chvíli znovu.</string>
+    <string name="live_failure_refused">Poskytovatel tento kanál odmítl. Zeptejte se ho na něj.</string>
+    <string name="live_failure_connection">Zkontrolujte připojení k internetu.</string>
+    <string name="live_failure_account">Tento účet se už přehrává jinde. Zastavte ho na druhém zařízení a zkuste to znovu.</string>
+    <string name="live_failure_format">Tato televize neumí přehrát formát tohoto kanálu. Vyberte jiný kanál.</string>
+    <string name="live_failure_protected">Tento kanál je chráněn proti kopírování. Vyberte jiný kanál.</string>
+    <string name="live_failure_decoder">Televize právě přehrává jiné video. Zkuste to za chvíli znovu.</string>
+    <string name="live_failure_failed">Kanál se nespustil. Zkuste to za chvíli znovu.</string>
+    <string name="live_failure_change_channel">Změnit kanál</string>
+    <string name="live_pill_guide">TV program</string>
+    <string name="live_pill_channels">Kanály</string>
+    <string name="live_without_guide">Bez programu (%1$s)</string>
+    <string name="live_no_guide_in_list">Pro tyto kanály není TV program</string>
+    <string name="live_match_guide">Přiřadit program</string>
+    <string name="live_empty_favorites">Podržením OK na kanálu ho sem přidáte</string>
+    <string name="live_empty_history">Zde se objeví kanály, které sledujete</string>
+    <string name="browse_empty_my_list_movies">Podržením OK na filmu ho sem přidáte</string>
+    <string name="browse_empty_my_list_series">Podržením OK na seriálu ho sem přidáte</string>
+    <string name="search_empty_hint">Zkontrolujte pravopis nebo zkuste kratší slovo</string>
+    <string name="live_home_empty">Zde se objeví oblíbené a kanály, které sledujete</string>
+    <string name="live_remove_recent">Odebrat z nedávno sledovaných</string>
+    <string name="live_search_hint">Kanály a kategorie…</string>
+</resources>

@@ -2,6 +2,7 @@ package tv.own.owntv.features.vod.mono
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -22,12 +23,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -43,25 +46,36 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import tv.own.owntv.R
+import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.BackdropHero
 import tv.own.owntv.ui.components.mono.CardSizes
-import tv.own.owntv.ui.components.mono.HERO_FOCUS_REST_MS
 import tv.own.owntv.ui.components.mono.HeroContent
+import tv.own.owntv.ui.components.mono.HeroLayout
 import tv.own.owntv.ui.components.mono.HeroMode
+import tv.own.owntv.ui.components.mono.LocalMonoHint
+import tv.own.owntv.ui.components.mono.MonoHintBar
+import tv.own.owntv.ui.components.mono.MonoHintState
 import tv.own.owntv.ui.components.mono.RestoreGiveUp
 import tv.own.owntv.ui.components.mono.heroBarHeight
 import tv.own.owntv.ui.components.mono.heroLayoutUnderBar
+import tv.own.owntv.ui.components.mono.hintBarPlace
 import tv.own.owntv.ui.components.mono.rememberHeroLines
+import tv.own.owntv.ui.components.mono.rememberHintRoom
+import tv.own.owntv.ui.components.mono.rememberRestedTitle
 import tv.own.owntv.ui.components.mono.rowTop
 import tv.own.owntv.ui.shared.components.MonoCountBadge
+import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.components.formatRatingThreshold
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -72,15 +86,16 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 /** What Level 2 shows. */
 internal class MonoGridUi<T : Any>(
     val series: Boolean,
-    val categoryLabel: String,
+    /** The list is My List: empty, it says how to fill it. */
+    val myList: Boolean,
+    val categoryLabel: CategoryLabel,
     /** The list's size, shown in a badge by the section title; null hides it (a locked category). */
     val count: Int?,
     val sealed: Boolean,
     val searchQuery: String,
     val ratingFilter: RatingFilterOption,
-    val hero: MonoVodHeroInfo?,
     val gridState: LazyGridState,
-    val restoreCardId: Long?,
+    val restore: MonoVodRestore.Grid?,
     val hasAnyModal: Boolean,
     val chNavEnabled: Boolean,
     val chNavUpSkip: Int,
@@ -111,6 +126,9 @@ internal class MonoGridFocus {
     val search = FocusRequester()
     val firstItem = FocusRequester()
     val restore = FocusRequester()
+
+    /** The place whose card takes focus back as soon as it is on screen (Back from Details or the player). */
+    var returnTo by mutableStateOf<Int?>(null)
 
     /** The focused pill's centre, in window pixels. */
     var pillCenterX: Float? = null
@@ -166,6 +184,8 @@ internal class MonoGridFocus {
 internal fun <T : Any> MonoVodCategoryGridScreen(
     monoBrowse: MonoBrowseHost,
     ui: MonoGridUi<T>,
+    /** The focused title's header; read by the hero alone, so a focus step redraws no card. */
+    hero: @Composable () -> MonoVodHeroInfo?,
     cards: MonoCardTraits<T>,
     actions: MonoGridActions<T>,
     onEntryHook: (((() -> Boolean)?) -> Unit)?,
@@ -173,6 +193,7 @@ internal fun <T : Any> MonoVodCategoryGridScreen(
 ) {
     var contentFocused by remember { mutableStateOf(false) }
     val focus = remember { MonoGridFocus() }
+    val hints = remember { MonoHintState() }
     GridFocusEffects(ui, cards, actions, focus, onEntryHook)
 
     // Back unwinds: modal -> grid -> hub (the modals close themselves first through their own handlers).
@@ -183,9 +204,6 @@ internal fun <T : Any> MonoVodCategoryGridScreen(
     val hasTitles = items.itemCount > 0 && !ui.sealed
     // Empty, locked or failed: no hero, so the empty state gets the room under the bar.
     val noHero = ui.sealed || (items.itemCount == 0 && items.loadState.refresh !is LoadState.Loading)
-    // The focused title's picture and text follow the card after the hub's rest.
-    val shown = rememberRestedHero(if (hasTitles) ui.hero else null)
-    val content = remember(shown) { shown?.toHeroContent() ?: NO_HERO }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val lines = rememberHeroLines()
         // Cards fill the width between the hub rows' start and end padding, at about the hub card's size.
@@ -200,42 +218,38 @@ internal fun <T : Any> MonoVodCategoryGridScreen(
             heroLayoutUnderBar(maxHeight.value, lines, gridBelowHeroDp(lines, fit.cardHeight))
         }
         val contentTop = if (noHero) heroBarHeight(lines) + spacing.sm.value else layout.rowTop(HeroMode.Browse)
-        BackdropHero(content = content, layout = layout, mode = HeroMode.Browse, modifier = Modifier.fillMaxSize())
+        GridHero(hero, hasTitles, layout)
         // Always visible on this page (the hub keeps its auto-hiding bar).
         Box(Modifier.fillMaxWidth().padding(top = spacing.tvSafeVertical)) { monoBrowse.topBar() }
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(top = contentTop.dp)
+                .padding(top = contentTop.dp, bottom = rememberHintRoom())
                 .onFocusChanged { contentFocused = it.hasFocus },
         ) {
             // One row: the category pill is the page title, Filter & sort and Search at the end.
             MonoVodGridToolbar(ui, actions, focus, onUpToTopBar = monoBrowse.onFocusBar)
             // The grid's own top padding (xl) is the gap from the pills to the cards.
-            MonoVodPosterGrid(ui, cards, actions, focus, fit, Modifier.weight(1f))
+            CompositionLocalProvider(LocalMonoHint provides hints) {
+                MonoVodPosterGrid(ui, cards, actions, focus, fit, Modifier.weight(1f))
+            }
         }
+        MonoHintBar(hints.hint.takeUnless { ui.hasAnyModal }, Modifier.align(Alignment.BottomEnd).hintBarPlace())
     }
+}
+
+/** The focused title's picture and text follow the card after the hub's rest. */
+@Composable
+private fun GridHero(hero: @Composable () -> MonoVodHeroInfo?, hasTitles: Boolean, layout: HeroLayout) {
+    // The first title, a cleared one and new facts of the title shown at once.
+    val info = if (hasTitles) hero() else null
+    val shown = rememberRestedTitle(info?.id, info, firstAtOnce = true)
+    val content = remember(shown) { shown?.toHeroContent() ?: NO_HERO }
+    BackdropHero(content = content, layout = layout, mode = HeroMode.Browse, modifier = Modifier.fillMaxSize())
 }
 
 /** No title to describe: the page colour only, never the last category's picture. */
 private val NO_HERO = HeroContent(title = String(), backdrop = null)
-
-/** [hero] after it has rested on one title for the hub's rest (the first one, a cleared one and new facts at once). */
-@Composable
-private fun rememberRestedHero(hero: MonoVodHeroInfo?): MonoVodHeroInfo? {
-    var shown by remember { mutableStateOf(hero) }
-    LaunchedEffect(hero) {
-        if (hero == null) {
-            shown = null
-        } else if (shown == null || shown?.id == hero.id) {
-            shown = hero
-        } else {
-            delay(HERO_FOCUS_REST_MS)
-            shown = hero
-        }
-    }
-    return shown
-}
 
 /** The tab-bar entry hook, and focus back on the card Details or the player was opened from. */
 @Composable
@@ -251,17 +265,22 @@ private fun <T : Any> GridFocusEffects(
         onEntryHook?.invoke { focus.toGridOrToolbar() }
         onDispose { onEntryHook?.invoke(null) }
     }
-    // Back from Details or the player: scroll the card into the grid once; it takes focus itself when it is
-    // placed (restoreFocusWhenPlaced in the grid). If it is gone (unfavourited, filtered out) one timer
-    // hands focus to the first card.
-    LaunchedEffect(ui.restoreCardId, items.itemCount) {
-        val targetId = ui.restoreCardId ?: return@LaunchedEffect
-        if (items.itemCount == 0) return@LaunchedEffect
-        val idx = items.itemSnapshotList.items.indexOfFirst { cards.id(it) == targetId }
-        if (idx >= 0) runCatching { ui.gridState.scrollToItem(idx) }
+    // Back from Details or the player: scroll the card into the grid; it takes focus itself when it is placed
+    // (restoreFocusWhenPlaced in the grid). If it is gone (unfavourited, filtered out) the one now nearest to
+    // its place does. A place not loaded yet is scrolled to, which reads it. One timer ends the wait.
+    LaunchedEffect(ui.restore, items) {
+        focus.returnTo = null
+        val target = ui.restore ?: return@LaunchedEffect
+        snapshotFlow { items.itemSnapshotList.run { gridPlace(target, this.items.map(cards.id), placeholdersBefore, size) } }
+            .filterNotNull()
+            .distinctUntilChanged()
+            .collect { place ->
+                runCatching { ui.gridState.scrollToItem(place.index) }
+                focus.returnTo = place.index.takeIf { place.loaded }
+            }
     }
-    RestoreGiveUp(pending = ui.restoreCardId != null) {
-        runCatching { focus.firstItem.requestFocus() }
+    RestoreGiveUp(pending = ui.restore != null) {
+        if (focus.cardUnder?.invoke(0f) != true) runCatching { focus.firstItem.requestFocus() }
         actions.onConsumedRestore()
     }
 }
@@ -298,7 +317,8 @@ private fun <T : Any> MonoVodGridToolbar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MonoVodToolbarPill(
-            label = ui.categoryLabel,
+            label = ui.categoryLabel.name,
+            badge = ui.categoryLabel.detail,
             icon = OwnTVIcon.LIST,
             trailingIcon = OwnTVIcon.CHEVRON_DOWN,
             count = ui.count,
@@ -358,7 +378,11 @@ private fun filterSortLabel(rating: RatingFilterOption): String {
     return stringResource(R.string.browse_filter_sort_active, formatRatingThreshold(minimum).westernDigits())
 }
 
-/** The pill of a page's toolbar row: the grid's, and the series page's season and sort pickers. */
+/**
+ * The pill of a page's toolbar row: the grid's, the Live page's, and the series page's season and sort pickers.
+ * [marked] is the one whose list is on show: outlined in the accent, with and without focus, so it is never
+ * taken for the focused one, which is filled.
+ */
 @Composable
 internal fun MonoVodToolbarPill(
     label: String,
@@ -366,9 +390,12 @@ internal fun MonoVodToolbarPill(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     trailingIcon: OwnTVIcon? = null,
+    /** What tells the category apart from an equal name, right after the label. */
+    badge: String? = null,
     /** The list's size in a `MonoCountBadge` after the label; it is never cut, the label ellipsizes first. */
     count: Int? = null,
     onLongClick: (() -> Unit)? = null,
+    marked: Boolean = false,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
@@ -379,12 +406,13 @@ internal fun MonoVodToolbarPill(
     Row(
         modifier
             .background(bg, MonoThemeTokens.shapes.medium)
+            .then(if (marked) Modifier.border(1.5.dp, colors.accent, MonoThemeTokens.shapes.medium).semantics { selected = true } else Modifier)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = spacing.lg, vertical = spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) OwnTVIcon(icon, fg, Modifier.size(15.dp))
+        if (icon != null) OwnTVIcon(icon, if (marked && !focused) colors.accent else fg, Modifier.size(15.dp))
         MonoText(
             text = label,
             style = MonoThemeTokens.typography.button.control(),
@@ -394,6 +422,7 @@ internal fun MonoVodToolbarPill(
             overflow = TextOverflow.Ellipsis,
             textDirection = TextDirection.Content,
         )
+        if (badge != null) MonoTechBadge(badge, onFocusFill = focused)
         if (count != null) MonoCountBadge(count, focused)
         if (trailingIcon != null) OwnTVIcon(trailingIcon, fg, Modifier.size(13.dp))
     }

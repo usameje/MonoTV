@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">सेटिंग में लाइव प्रीव्यू बंद है</string>
+    <string name="live_preview_offline">इंटरनेट कनेक्शन नहीं है</string>
+    <string name="live_preview_account_busy">यह खाता पहले से कहीं और चल रहा है</string>
+    <string name="live_preview_refused">प्रदाता ने इस चैनल को मना कर दिया</string>
+    <string name="live_preview_not_found">प्रदाता के पास यह चैनल अभी नहीं है</string>
+    <string name="live_preview_no_answer">प्रदाता जवाब नहीं दे रहा</string>
+    <string name="live_preview_format">यह टीवी इस चैनल का फ़ॉर्मैट नहीं चला सकता</string>
+    <string name="live_preview_protected">यह चैनल कॉपी-सुरक्षित है</string>
+    <string name="live_preview_decoder_busy">टीवी का वीडियो डिकोडर व्यस्त है</string>
+    <string name="live_preview_failed">यह चैनल अभी नहीं चल रहा</string>
+    <string name="live_search_again">फिर से खोजें</string>
+    <string name="live_failure_title">यह चैनल अभी उपलब्ध नहीं है</string>
+    <string name="live_failure_title_tv">यह चैनल इस टीवी पर नहीं चल सकता</string>
+    <string name="live_failure_not_sent">प्रदाता अभी यह चैनल नहीं भेज रहा है। बाद में फिर से कोशिश करें।</string>
+    <string name="live_failure_not_found">प्रदाता के पास यह चैनल अभी नहीं है। बाद में फिर से कोशिश करें।</string>
+    <string name="live_failure_no_answer">प्रदाता जवाब नहीं दे रहा। थोड़ी देर में फिर से कोशिश करें।</string>
+    <string name="live_failure_refused">प्रदाता ने इस चैनल को मना कर दिया। इसके बारे में उनसे पूछें।</string>
+    <string name="live_failure_connection">अपना इंटरनेट कनेक्शन जाँचें।</string>
+    <string name="live_failure_account">यह खाता पहले से कहीं और चल रहा है। दूसरे डिवाइस पर इसे रोकें, फिर दोबारा कोशिश करें।</string>
+    <string name="live_failure_format">यह टीवी इस चैनल का फ़ॉर्मैट नहीं चला सकता। कोई दूसरा चैनल चुनें।</string>
+    <string name="live_failure_protected">यह चैनल कॉपी-सुरक्षित है। कोई दूसरा चैनल चुनें।</string>
+    <string name="live_failure_decoder">टीवी दूसरा वीडियो चलाने में व्यस्त है। थोड़ी देर में फिर से कोशिश करें।</string>
+    <string name="live_failure_failed">यह शुरू नहीं हुआ। थोड़ी देर में फिर से कोशिश करें।</string>
+    <string name="live_failure_change_channel">चैनल बदलें</string>
+    <string name="live_pill_guide">टीवी गाइड</string>
+    <string name="live_pill_channels">चैनल</string>
+    <string name="live_without_guide">बिना गाइड (%1$s)</string>
+    <string name="live_no_guide_in_list">इन चैनलों के लिए कोई टीवी गाइड नहीं है</string>
+    <string name="live_match_guide">गाइड मिलाएँ</string>
+    <string name="live_empty_favorites">यहाँ जोड़ने के लिए किसी चैनल पर OK दबाए रखें</string>
+    <string name="live_empty_history">आपके देखे हुए चैनल यहाँ दिखेंगे</string>
+    <string name="browse_empty_my_list_movies">यहाँ जोड़ने के लिए किसी फ़िल्म पर OK दबाए रखें</string>
+    <string name="browse_empty_my_list_series">यहाँ जोड़ने के लिए किसी सीरीज़ पर OK दबाए रखें</string>
+    <string name="search_empty_hint">वर्तनी जाँचें या कोई छोटा शब्द आज़माएँ</string>
+    <string name="live_home_empty">आपके पसंदीदा और देखे हुए चैनल यहाँ दिखेंगे</string>
+    <string name="live_remove_recent">हाल ही में देखे गए से हटाएँ</string>
+    <string name="live_search_hint">चैनल और श्रेणियाँ…</string>
+</resources>

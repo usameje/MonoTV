@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.first
  *
  * - **A picture that never arrives while the audio plays.** ExoPlayer never errors, so nothing times
  *   out — the user simply watches a black screen with sound.
- * - **Signed segment URLs the provider refuses.** Media3 can only re-issue the URL it already
+ * - **Signed segment URLs the provider refuses, every one.** Media3 can only re-issue the URL it already
  *   resolved, so retrying cannot recover it; mpv re-reads the playlist with a fresh token.
  * - **A stream that opens its playlist and then delivers nothing.** No frame, no error. The engine's
  *   own stall watchdog is armed only *after* the first successful play, so nothing fires and the
@@ -74,7 +74,7 @@ class LiveExoWatchdog(
         }
         launch {
             engine.segmentsRefused.first { it }
-            if (stillOurs()) handOver(HandOver("provider refuses ExoPlayer's signed segment URLs"))
+            if (stillOurs()) handOver(HandOver("provider refuses ExoPlayer every segment (403)", segmentsRefused = true))
         }
         watchUntilSettled(channelName)
         // The two listeners above never finish on a healthy channel. Left running they keep this watch
@@ -136,7 +136,11 @@ class LiveExoWatchdog(
         // Give the track list a moment to settle, then route silent streams to the other engine.
         delay(TRACK_SETTLE_MS)
         if (!stillOurs()) return
-        if (engine.audioUnsupported.value) {
+        val silent = ExoAudioGate.noPlayableAudio(
+            engine.audioUnsupported.value, engine.audioBeyondLimitsOnly, engine.audioRuns, SOUND_PROOF_MS,
+        )
+        if (!stillOurs()) return
+        if (silent && engine.audioUnsupported.value) {
             handOver(HandOver("no decodable audio track"))
             return
         }
@@ -254,6 +258,10 @@ class LiveExoWatchdog(
 
         /** Let the track list settle after the first frame before judging the audio. */
         private const val TRACK_SETTLE_MS = 300L
+
+        /** How long sound beyond the decoder's advertised limits gets to run before mpv has the channel. The
+         *  picture plays meanwhile. Measured: the decoder is up 0.1 s after the channel is unmuted. */
+        private const val SOUND_PROOF_MS = 1_500L
 
         /** A flapping stream must not fill the log with the same line. */
         private const val STALL_LOG_THROTTLE_MS = 5_000L

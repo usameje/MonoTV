@@ -1,7 +1,6 @@
 package tv.own.owntv.features.vod.mono
 
 import androidx.compose.runtime.Composable
-import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import tv.own.owntv.core.customize.CategoryMove
@@ -12,6 +11,7 @@ import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
 import tv.own.owntv.core.customize.CategoryRestorePlan
+import tv.own.owntv.features.live.KeyedPages
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.customize.MoveTarget
 import tv.own.owntv.ui.components.InAppToastState
@@ -25,8 +25,14 @@ internal class MonoItemMove(val names: List<String>, val activeIndex: Int)
 
 internal class MonoTmdbName(val title: String, val year: Int?, val hasOverride: Boolean)
 
-/** What decides the words of a header: the metadata mode and language, and the shows' season counts. */
-internal class MonoHeaderTexts(val mode: MetadataMode, val language: String, val seasonCounts: Map<Long, Int>)
+/** What decides the words of one title's header: the metadata mode and language, and the show's season count. */
+internal class MonoHeaderTexts(
+    val mode: MetadataMode,
+    val language: String,
+    val storedSeasons: Int?,
+    /** The title's IMDb score, known only when it has no stored rating ([MonoVodModel.imdbRatings]). */
+    val localImdbRating: Double?,
+)
 
 /** How one title shows on a card, whichever the type. */
 internal class MonoCardTraits<T>(
@@ -40,7 +46,6 @@ internal class MonoCardTraits<T>(
     val providerBackdrop: (T) -> String?,
     val art: (T) -> CachedArtwork?,
     val requestArtwork: (T) -> Unit,
-    val claimHint: () -> Boolean,
 )
 
 /** The options menu's way back into the screen. */
@@ -51,6 +56,8 @@ internal class MonoMenuCallbacks(
     val moveToCategory: (String?, String?) -> Unit,
     val setTmdbName: () -> Unit,
     val dismiss: () -> Unit,
+    /** Held on a Continue watching card. */
+    val continueCard: Boolean = false,
 )
 
 /**
@@ -64,7 +71,7 @@ internal interface MonoVodModel<T : Any> {
     val moveTitleRes: Int
     val nav: MonoBrowseNav
 
-    val pager: Flow<PagingData<T>>
+    val pager: StateFlow<KeyedPages<T>>
     val railItems: StateFlow<List<LiveRailItem>>
     val selectedKey: StateFlow<LiveKey>
     val count: StateFlow<Int>
@@ -85,7 +92,6 @@ internal interface MonoVodModel<T : Any> {
     val continueCards: StateFlow<Map<Long, ContinueCard>>
     val allCount: StateFlow<Int>
     val categoryCounts: StateFlow<Map<Long, Int>>
-    val categoryPreviews: StateFlow<Map<Long, List<T>>>
     val artwork: StateFlow<Map<Long, CachedArtwork>>
     val trailerKeys: StateFlow<Map<Long, String>>
 
@@ -113,15 +119,15 @@ internal interface MonoVodModel<T : Any> {
     fun posterlessVisible(items: List<T>)
     /** TMDB details asked for on demand, by local id. */
     val facts: StateFlow<Map<Long, MetadataCacheEntity>>
+    /** IMDb scores of titles without a stored rating, by local id; there before their [facts]. */
+    val imdbRatings: StateFlow<Map<Long, Double>>
     fun requestFacts(item: T)
 
     /** The seasons the playlist has of each show ([StoredSeasonCounts]); empty for films. */
     val seasonCounts: StateFlow<Map<Long, Int>>
     fun requestSeasonCounts(ids: List<Long>)
     fun focusFacts(item: T)
-    fun claimHoldHint(): Boolean
     fun providerBackdrop(item: T): String?
-    fun requestCategoryPreview(categoryId: Long)
 
     /** Cache-only trailer lookup for a focused title. */
     suspend fun noteTrailer(item: T)

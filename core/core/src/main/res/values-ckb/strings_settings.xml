@@ -760,6 +760,8 @@
     <string name="settings_sources_retest">Re-test</string>
     <string name="settings_sources_ignore_limit">Ignore connection limit</string>
     <string name="settings_sources_ignore_limit_on">Connection limit ignored: Multiview and recordings may open more streams than this playlist reports. A stream the provider refuses still says so.</string>
+    <string name="settings_sources_provider_guide">بەکارهێنانی ڕێبەری دابینکەر</string>
+    <string name="settings_sources_provider_guide_info">کاتێک ناچالاکە، ئەو ڕێبەرەی لەگەڵ ئەم لیستە دێت دەشاردرێتەوە. ئەو ڕێبەرەی خۆت زیادت کردووە بۆ کەناڵەکانی هەر کار دەکات.</string>
     <string name="settings_sources_probe_title">Test this playlist?</string>
     <string name="settings_sources_probe_warning">Many providers never say how many channels you may watch at the same time, so MonoTV finds out by opening a few and seeing which ones survive. Anything playing now will stop, and this can take up to two minutes.</string>
     <string name="settings_sources_probe_running">Checking how many channels this provider allows… (<xliff:g id="current">%1$d</xliff:g> of <xliff:g id="total">%2$d</xliff:g>)</string>

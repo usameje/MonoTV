@@ -2,16 +2,18 @@ package tv.own.owntv.features.vod.mono
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -25,6 +27,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDirection
@@ -33,134 +36,186 @@ import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
+import tv.own.owntv.features.search.SearchKeyboardFocus
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.mono.MonoTextInputPanel
+import tv.own.owntv.ui.components.mono.MonoHint
+import tv.own.owntv.ui.components.mono.MonoHintState
+import tv.own.owntv.ui.components.mono.MonoPanelList
+import tv.own.owntv.ui.components.mono.PanelRows
+import tv.own.owntv.ui.components.mono.MonoSearchEntry
 import tv.own.owntv.ui.components.mono.MonoSidePanelHost
 import tv.own.owntv.ui.components.mono.MonoSidePanelItem
+import tv.own.owntv.ui.components.mono.OpenAtSelection
+import tv.own.owntv.ui.components.mono.SearchEntry
+import tv.own.owntv.ui.components.mono.SearchEntryWidth
+import tv.own.owntv.ui.components.mono.keyHint
+import tv.own.owntv.ui.shared.components.MonoPanelEdge
+import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.components.MonoSidePanelDivider
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
+/** The keyboard, the list beside it, the gap between them and the panel's own margins. */
+private val FILTER_WIDTH = 840.dp
+
+/** A category as the picker shows it; [detail], a badge after the name, tells it apart from another of the same name. */
+internal data class MonoPickerEntry(val item: LiveRailItem, val name: String, val detail: String? = null, val count: Int? = null)
+
 /**
- * Category picker, in the shared side panel, shared by Level 1 (`All categories ☰`) and
- * Level 2 (`☰ [Current category] ⌄`), with instant filter across 150+ provider categories.
+ * Category picker, in the shared side panel at the start edge beside its pill, of Live, Movies and Series, with a filter across 150+ provider
+ * categories. It opens on the shown category in the middle of the list, which stays the place of focus until
+ * the list ends. Nothing opens or loads before OK ([onSelect]).
  */
 @Composable
 internal fun MonoVodCategoryPicker(
-    railItems: List<LiveRailItem>,
+    entries: List<MonoPickerEntry>,
     selectedKey: LiveKey?,
-    allLabelRes: Int,
-    categoryCounts: Map<Long, Int>,
     onSelect: (LiveRailItem) -> Unit,
     onLongPress: (LiveRailItem) -> Unit,
     onDismiss: () -> Unit,
-    allCount: Int = 0,
+    /** A category's menu is open over the picker. */
+    menuOpen: Boolean = false,
+    /** Which categories have a menu to hold OK for. */
+    hasMenu: (LiveRailItem) -> Boolean = { it.canBeManaged },
 ) {
+    val hints = remember { MonoHintState() }
     var query by remember { mutableStateOf("") }
-    var searchOpen by remember { mutableStateOf(false) }
+    // The filter being typed. The list narrows with it; only Search keeps it.
+    var typing by remember { mutableStateOf<SearchEntry?>(null) }
+    var backToField by remember { mutableStateOf(false) }
     val firstFocus = remember { FocusRequester() }
-    val listState = rememberLazyListState()
 
-    val filtered = filteredCategories(railItems, allLabelRes, query)
+    val shownQuery = typing?.text ?: query
+    val filtered = remember(entries, shownQuery) { matching(entries, shownQuery) }
     val selectedIndex = remember(filtered, selectedKey) {
-        if (selectedKey == null) 0 else filtered.indexOfFirst { it.first.key == selectedKey }.coerceAtLeast(0)
+        if (selectedKey == null) 0 else filtered.indexOfFirst { it.item.key == selectedKey }.coerceAtLeast(0)
     }
 
-    OpenAtSelection(listState, selectedIndex, firstFocus)
+    val listState = rememberLazyListState(selectedIndex)
+    val stopTyping = { keep: String -> query = keep; backToField = keep.isEmpty() || matching(entries, keep).isEmpty(); typing = null }
+    val list: @Composable (Modifier, Modifier) -> Unit = { place, row ->
+        MonoCategoryRows(filtered, selectedKey, listState, hasMenu, onSelect, onLongPress, place) { at ->
+            row.then(if (at == selectedIndex) Modifier.focusRequester(firstFocus) else Modifier)
+        }
+    }
 
     MonoSidePanelHost(
-        title = stringResource(R.string.browse_all_categories),
+        title = stringResource(if (typing == null) R.string.browse_all_categories else R.string.browse_filter_categories_hint).trimEnd('…'),
         count = filtered.size,
         scrollable = false,
-        onBack = onDismiss,
+        edge = MonoPanelEdge.START,
+        onBack = { if (typing == null) onDismiss() else { backToField = true; typing = null } },
+        hints = hints,
+        hintHidden = menuOpen || typing != null,
+        width = if (typing == null) MonoSidePanelDefaults.Width else FILTER_WIDTH,
     ) {
-        PickerSearchRow(
-            query = query,
-            onClick = { searchOpen = true },
-            modifier = if (filtered.isEmpty()) Modifier.focusRequester(firstFocus) else Modifier,
-        )
-        MonoSidePanelDivider()
-        PickerList(
-            filtered, selectedKey, categoryCounts, allCount, listState, selectedIndex, firstFocus, onSelect, onLongPress,
-            Modifier.fillMaxWidth().weight(1f, fill = false),
-        )
-    }
-
-    if (searchOpen) {
-        MonoTextInputPanel(
-            title = stringResource(R.string.browse_filter_categories_hint),
-            initial = query,
-            confirmLabel = stringResource(R.string.common_search),
-            onConfirm = { query = it; searchOpen = false },
-            onDismiss = { searchOpen = false },
-        )
+        val entry = typing
+        if (entry == null) {
+            val fieldFocus = remember { FocusRequester() }
+            OpenAtSelection(listState, selectedIndex, if (backToField || filtered.isEmpty()) fieldFocus else firstFocus)
+            PickerSearchRow(query, onClick = { typing = SearchEntry(query) }, modifier = Modifier.focusRequester(fieldFocus))
+            MonoSidePanelDivider()
+            list(Modifier.fillMaxWidth().weight(1f, fill = false), Modifier)
+        } else {
+            FilterWindow(entry, listState, filtered.isEmpty(), { stopTyping(entry.result) }, { backToField = true; typing = null }, list, Modifier.weight(1f))
+        }
     }
 }
+
+/**
+ * The picker while its filter is typed: the keyboard at the start, the narrowing list beside it. The way from
+ * the keyboard's last column to the list and back is one direction key.
+ */
+@Composable
+private fun FilterWindow(
+    entry: SearchEntry,
+    listState: LazyListState,
+    empty: Boolean,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit,
+    list: @Composable (Modifier, Modifier) -> Unit,
+    modifier: Modifier,
+) {
+    val keys = remember { SearchKeyboardFocus() }
+    val listFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { withFrameNanos { }; runCatching { keys.firstKeyFocus.requestFocus() } }
+    LaunchedEffect(entry.text) { runCatching { listState.scrollToItem(0) } }
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.lg)) {
+        MonoSearchEntry(
+            entry, keys, "", stringResource(R.string.common_search), onConfirm, onCancel,
+            Modifier.width(SearchEntryWidth), results = if (empty) FocusRequester.Cancel else listFocus,
+        )
+        // As tall as the panel at all times, so the keyboard stays in its place while the list gets shorter.
+        Box(Modifier.weight(1f).fillMaxHeight()) {
+            if (empty) {
+                MonoText(
+                    stringResource(R.string.search_nothing_found, entry.result),
+                    style = MonoThemeTokens.typography.body, color = MonoThemeTokens.colors.onSurfaceMuted,
+                    maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(MonoThemeTokens.spacing.md),
+                )
+            } else {
+                list(
+                    Modifier.fillMaxWidth().focusRequester(listFocus).focusGroup(),
+                    Modifier.focusProperties { start = keys.keyboardGroupFocus },
+                )
+            }
+        }
+    }
+}
+
+/** Only the provider's and the custom categories can be hidden, moved and locked; the built-in lists cannot. */
+internal val LiveRailItem.canBeManaged: Boolean get() = key is LiveKey.Folder || key is LiveKey.Custom
+
+/** What the hint bar says on a category: nothing where holding OK does nothing. */
+internal fun categoryHint(hasMenu: Boolean): MonoHint? = MonoHint.OPEN.takeIf { hasMenu }
 
 /** What the picker lists: All, the provider's and the custom categories. Favorites are My List, History is in Library. */
 internal fun monoPickerItems(railItems: List<LiveRailItem>): List<LiveRailItem> =
     railItems.filter { it.key != LiveKey.Favorites && it.key != LiveKey.History }
 
-/** Each category with its shown name, narrowed to [query]. */
-@Composable
-private fun filteredCategories(railItems: List<LiveRailItem>, allLabelRes: Int, query: String): List<Pair<LiveRailItem, String>> {
-    val labeled = railItems.map { item -> item to monoVodCategoryLabel(item, allLabelRes) }
-    return remember(labeled, query) {
-        val needle = query.trim()
-        if (needle.isEmpty()) labeled
-        else labeled.filter { (_, label) -> label.contains(needle, ignoreCase = true) }
-    }
+/** The categories whose name or detail holds [query]. */
+internal fun matching(entries: List<MonoPickerEntry>, query: String): List<MonoPickerEntry> {
+    val needle = query.trim()
+    return if (needle.isEmpty()) entries
+    else entries.filter { it.name.contains(needle, ignoreCase = true) || it.detail?.contains(needle, ignoreCase = true) == true }
 }
 
+/** The categories between two small arrows, in the picker and, [compact], beside the timetable: one low line each. [rowModifier] is given the row's place. */
 @Composable
-private fun PickerList(
-    filtered: List<Pair<LiveRailItem, String>>,
+internal fun MonoCategoryRows(
+    filtered: List<MonoPickerEntry>,
     selectedKey: LiveKey?,
-    categoryCounts: Map<Long, Int>,
-    allCount: Int,
     listState: LazyListState,
-    selectedIndex: Int,
-    selectedFocus: FocusRequester,
+    hasMenu: (LiveRailItem) -> Boolean,
     onSelect: (LiveRailItem) -> Unit,
     onLongPress: (LiveRailItem) -> Unit,
     modifier: Modifier,
+    compact: Boolean = false,
+    rowModifier: (Int) -> Modifier,
 ) {
-    LazyColumn(
-        state = listState,
-        contentPadding = PaddingValues(vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = modifier,
-    ) {
+    MonoPanelList(listState, modifier, rowCount = filtered.size, size = if (compact) PanelRows.COMPACT else PanelRows.PANEL) {
         itemsIndexed(
             items = filtered,
-            key = { _, (item, _) -> item.key.toString() },
+            key = { _, entry -> entry.item.key.toString() },
             contentType = { _, _ -> "mono_vod_picker_cat" },
-        ) { idx, (item, label) ->
+        ) { idx, entry ->
+            val item = entry.item
             MonoSidePanelItem(
-                text = label,
+                text = entry.name,
+                label = entry.detail,
                 icon = item.icon,
-                count = when (val k = item.key) {
-                    LiveKey.All -> allCount
-                    is LiveKey.Folder -> categoryCounts[k.id]
-                    else -> null
-                },
+                // How many titles a closed category holds is the lock's business.
+                count = entry.count.takeUnless { item.sealed },
                 locked = item.locked,
                 checked = item.key == selectedKey,
                 onClick = { onSelect(item) },
                 onLongClick = { onLongPress(item) },
-                modifier = if (idx == selectedIndex) Modifier.focusRequester(selectedFocus) else Modifier,
+                wrapText = !compact,
+                compact = compact,
+                modifier = rowModifier(idx).keyHint(categoryHint(hasMenu(item))),
             )
         }
-    }
-}
-
-@Composable
-private fun OpenAtSelection(listState: LazyListState, selectedIndex: Int, focus: FocusRequester) {
-    LaunchedEffect(Unit) {
-        if (selectedIndex > 0) runCatching { listState.scrollToItem(selectedIndex) }
-        withFrameNanos { }
-        runCatching { focus.requestFocus() }
     }
 }
 

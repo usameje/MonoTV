@@ -93,7 +93,7 @@ internal data class HeroLayout(
     val overviewLines: Int,
     /** State 3's overview lines (2 at best). */
     val browseOverviewLines: Int,
-    /** The row's title and one focused card with what is under it. */
+    /** The row's title and one focused card with what is under it, and the hint bar's strip. */
     val rowBlockHeight: Float,
     /** The hero content's lower edge in states 1 and 2, and in state 3. */
     val contentBottomFeatured: Float,
@@ -159,7 +159,7 @@ private const val BROWSE_ROW_TOP_FRACTION = 0.47f
 internal fun heroLayout(screen: Float, lines: HeroLines): HeroLayout {
     val spacing = MonoSpacing()
     val inset = HERO_CONTENT_BOTTOM_INSET.value
-    val rowBlock = focusedRowHeight(lines) + spacing.xl.value
+    val rowBlock = focusedRowHeight(lines) + hintRoom(lines.meta)
     val fullRowTop = screen - rowBlock
 
     val title = heroTitleBlock()

@@ -276,12 +276,3 @@ internal fun qualityLabel(q: MinQuality): String = stringResource(
         MinQuality.UHD -> R.string.sports_quality_uhd
     },
 )
-
-/** A quality rank as its usual tag. */
-internal fun qualityTag(rank: Int): String? = when (rank) {
-    2 -> "HD"
-    3 -> "FHD"
-    4 -> "4K"
-    5 -> "8K"
-    else -> null
-}

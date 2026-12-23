@@ -25,6 +25,7 @@ class EpgSyncWorker(
     private val recordings: tv.own.owntv.core.recording.RecordingManager,
     private val localeStore: LocaleStore,
     private val watchSession: tv.own.owntv.core.live.WatchSession,
+    private val guideFilter: tv.own.owntv.core.epg.GuideSourceFilter,
 ) : CoroutineWorker(context, params) {
 
     /**
@@ -57,6 +58,8 @@ class EpgSyncWorker(
             Log.i(TAG, "auto refresh waiting for playback to stop sourceId=$sourceId")
             watchSession.awaitIdle()
         }
+        // Its playlist's guide was turned off after this was queued. "Sync now" still loads it.
+        if (reason == tv.own.owntv.core.sync.AutoRefresh.REASON && sourceId in guideFilter.hidden()) return Result.success()
         val baseProgrammes = inputData.getInt(KEY_BASE_PROGRAMMES, 0)
         val progress = ProgressPublisher(baseProgrammes, source.id, source.name) { channels, programmes ->
             activityTracker.progress(source.id, channels, programmes)

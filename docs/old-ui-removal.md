@@ -1,6 +1,6 @@
 # Removing the old TV interface (ROADMAP Task 16, brought forward)
 
-Report of 2026-12-22 with the owner's decisions. Nothing is deleted yet: the deletion happens on its own branch after `feature/details-rewrite` is merged. Findings come from reading the code (callers, not names); the compiler has the last word. Line numbers are from commit `eff1ae8` and move.
+Report of 2026-12-22 with the owner's decisions. Nothing is deleted yet: the deletion happens on its own branch after `feature/details-rewrite` is merged. Findings come from reading the code (callers, not names); the compiler has the last word. Line numbers are from commit `eff1ae8` and move. Checked again on 2026-12-23, after the Live rewrite: the files in section A are all still there and still build.
 
 ## Owner's decisions
 
@@ -79,20 +79,20 @@ Sizes: S small, M medium, L large. Old lines are in `LiveScreen.kt` unless named
 | 1 | Reorder a channel, move it to a category, remove it from a custom one | 1075–1088 | M | **Before** |
 | 2 | Live categories: reorder and restore | 1169 | S | **Before** |
 | 3 | Play one channel in an external player | 1057 | S | **Before** |
-| 4 | Remove a channel from history | 1087 | S | **Before** |
+| 4 | Remove a channel from history | 1087 | S | **Done** (Home's Recently watched row) |
 | 5 | Auto-match EPG, one channel or all, with the review list | EpgScreen 612, 825 | M–L | **Before** |
-| 6 | Catch-up older than yesterday (the new sheet shows yesterday to +2 days) | new: MonoLiveDialogs 110 | M | **Before** |
+| 6 | Catch-up older than yesterday (the new sheet shows yesterday to +2 days) | new: MonoLiveDialogs | M | **Before** |
 | 7 | "Catch-up player" setting (Ask / External) is ignored | EpgScreen 437 | S | **Before** |
-| 8 | Search "Go to channel" and start-up do not focus the channel | 464 | M | **Before** |
-| 9 | A locked category shows "no channels", without Enter PIN | new: MonoLiveEpgGrid 150 | S | **Before** |
-| 10 | No guide: no "Add EPG" button | EpgScreen 626 | S | **Before** |
-| 11 | Multiview ignores its on/off and tile settings; no confirmation | new: MonoLiveScreen 464 | S | **Before** |
+| 8 | Search "Go to channel" and start-up do not focus the channel | 464 | M | **Done** (Live stage 3) |
+| 9 | A locked category shows "no channels", without Enter PIN | new: MonoLiveEpgGrid 150 | S | **Done** in the card page (Live stage 3) |
+| 10 | No guide: no "Add EPG" button | EpgScreen 626 | S | **Done** (Live stage 6) |
+| 11 | Multiview ignores its on/off and tile settings; no confirmation | new: MonoLiveOverlays 69 | S | **Before** |
 | 12 | Record every showing from the guide (only from the player now) | GuideStage 390 | S | Later |
 | 13 | "Preview on OK" and the one-stream notice | 149, 916 | S | Later |
 | 14 | Channel numbers | 836 | S | Later |
 | 15 | Guide order: favourites or catch-up first; hide empty channels | EpgScreen 809 | M | Later |
 | 16 | The user's own order of the Live long-press menu | 1293 | S | Later |
-| 17 | Search categories by name (the new field filters channels) | 517 | S | Later |
+| 17 | Search categories by name | 517 | S | **Done** (Live stage 4) |
 | 18 | "Recording scheduled" message for a manual recording | 1103 | S | Later |
 | 19 | Movies/Series hub rows ignore hidden, renamed and moved titles | new: MonoVodHubViewModel 418 | M | **Before** |
 | 20 | Watched tick and progress bar on grid posters | MoviesScreen 690 | S | **Before** |
@@ -117,10 +117,10 @@ Playing a film, an episode or a channel, Continue watching, launcher links and t
 | 1 | Live preview | **fixed** on `feature/details-rewrite` |
 | 2 | Sports channel lists | **fixed** on `feature/details-rewrite` |
 | 3 | Live category menu | **fixed** on `feature/details-rewrite` |
-| 4 | Series page state after a refused play | open, new branch |
-| 5 | Player state after a refused play | open, new branch |
-| 6 | Library lists and Details pages | open, new branch |
-| 7 | Catch-up jump and Multiview | open, new branch |
+| 4 | Series page state after a refused play | **fixed** on `feature/live-rewrite` |
+| 5 | Player state after a refused play | **fixed** on `feature/live-rewrite` |
+| 6 | Library lists and Details pages | **fixed** on `feature/live-rewrite` |
+| 7 | Catch-up jump and Multiview | **fixed** on `feature/live-rewrite` |
 
 **One shared check, `PlaybackGate` in `core/`:** asked by every play, preview, tile and Details entry before any state changes; a refusal shows one `MonoToast`. It replaces about 15 copies of the same condition.
 
@@ -129,7 +129,7 @@ Playing a film, an episode or a channel, Continue watching, launcher links and t
 - `useNewUi` stored as off is ignored: they land in the new interface. Old rail, width and layout values stay unread in storage.
 - Restoring an old backup reads only the keys the app knows; removed keys are skipped. Playlists, favourites, history and locks are not touched.
 - Hidden Movies, Series, Live or Sports stay hidden as tabs.
-- Start on the TV Guide opens Live, but may not land on the last channel (gap 8).
+- Start on the TV Guide opens the timetable on the last channel (gap 8, done).
 - No database change is needed.
 
 ## F. Commit plan for the new branch

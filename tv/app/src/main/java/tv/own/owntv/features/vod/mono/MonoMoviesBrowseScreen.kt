@@ -18,10 +18,11 @@ import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.metadata.CachedArtwork
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.MetadataMode
+import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
-import tv.own.owntv.features.details.resolveRatingForDisplay
+import tv.own.owntv.features.details.displayRating
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.ui.components.mono.HeroContent
@@ -87,7 +88,6 @@ private class MovieBrowseModel(
     override val continueCards = hub.movieContinueCards
     override val allCount = hub.movieAllCount
     override val categoryCounts = hub.movieCategoryCounts
-    override val categoryPreviews = hub.movieCatPreviews
     override val artwork = hub.movieArtwork
     override val trailerKeys = hub.movieTrailerKeys
 
@@ -104,7 +104,7 @@ private class MovieBrowseModel(
 
     override fun select(key: LiveKey) = vm.select(key)
     override fun focused(item: MovieEntity) = vm.onMovieFocused(item)
-    override fun open(item: MovieEntity) = vm.openMovie(item)
+    override fun open(item: MovieEntity) { vm.openMovie(item) }
     override fun setSort(mode: SortMode) = vm.setSort(mode)
     override fun showSort(temporary: SortMode?) = vm.showSort(temporary)
     override fun setSessionRatingFilter(option: RatingFilterOption?) = vm.setSessionRatingFilter(option)
@@ -113,13 +113,12 @@ private class MovieBrowseModel(
     override fun setSearchQuery(query: String) = vm.setSearchQuery(query)
     override fun posterlessVisible(items: List<MovieEntity>) = vm.onPosterlessVisible(items)
     override val facts = hub.movieFacts.facts
+    override val imdbRatings = hub.movieImdbRatings
     override fun requestFacts(item: MovieEntity) = hub.movieFacts.request(item)
     override fun focusFacts(item: MovieEntity) = hub.movieFacts.requestFocused(item)
     override val seasonCounts = kotlinx.coroutines.flow.MutableStateFlow(emptyMap<Long, Int>())
     override fun requestSeasonCounts(ids: List<Long>) = Unit
-    override fun claimHoldHint() = hub.claimHoldHint()
     override fun providerBackdrop(item: MovieEntity) = item.backdropUrl
-    override fun requestCategoryPreview(categoryId: Long) = hub.requestMovieCategoryPreview(categoryId)
     override suspend fun noteTrailer(item: MovieEntity) = hub.noteMovieTrailer(item.id, hub.movieDetailCache(item)?.trailerKey)
 
     override fun createCustomCategory(name: String) = vm.createCustomCategory(name)
@@ -145,13 +144,13 @@ private class MovieBrowseModel(
     override fun heroInfo(item: MovieEntity, posterUrl: String?, texts: MonoHeaderTexts): MonoVodHeroInfo {
         val meta by vm.selectedMovieMeta.collectAsStateWithLifecycle()
         val facts by hub.movieFacts.facts.collectAsStateWithLifecycle()
-        return buildMovieHeroInfo(item, meta?.takeIf { it.movieId == item.id }, facts[item.id], posterUrl, texts.mode, texts.language)
+        return buildMovieHeroInfo(item, meta?.takeIf { it.movieId == item.id }, facts[item.id], posterUrl, texts.mode, texts.localImdbRating, texts.language)
     }
 
     @Composable
     override fun hubContent(item: MovieEntity, art: CachedArtwork?, facts: MetadataCacheEntity?, texts: MonoHeaderTexts) =
         movieHubHeroContent(
-            item, art, facts, texts.mode, texts.language, movieLength(item, facts), stringResource(R.string.details_list_separator),
+            item, art, facts, texts.mode, texts.localImdbRating, texts.language, movieLength(item, facts), stringResource(R.string.details_list_separator),
             qualityRank = rememberMovieQualityRank(item),
         )
 
@@ -167,6 +166,7 @@ internal fun buildMovieHeroInfo(
     facts: MetadataCacheEntity?,
     posterUrl: String?,
     metadataMode: tv.own.owntv.core.metadata.MetadataMode,
+    localImdbRating: Double?,
     language: String,
 ): MonoVodHeroInfo {
     val cache = facts ?: meta?.cache
@@ -177,12 +177,7 @@ internal fun buildMovieHeroInfo(
         rawName = movie.name,
         tmdbWins = tmdbWins,
     )
-    val (rating, ratingSource) = resolveRatingForDisplay(
-        localImdbRating = meta?.localImdbRating,
-        providerRating = movie.rating,
-        tmdbRating = cache?.rating,
-        mode = metadataMode,
-    )
+    val (rating, ratingSource) = movie.displayRating(meta?.localImdbRating ?: localImdbRating, cache?.rating, metadataMode)
     val year = (if (tmdbWins) cache?.year ?: movie.year else movie.year ?: cache?.year)?.toString()
     val duration = movieLength(movie, cache)
     val genres = remember(cache?.genresJson) { parseJsonArray(cache?.genresJson) }
@@ -219,13 +214,14 @@ internal fun movieHubHeroContent(
     art: CachedArtwork?,
     facts: MetadataCacheEntity?,
     mode: MetadataMode,
+    localImdbRating: Double?,
     language: String,
     lengthLabel: String?,
     listSeparator: String,
     /** The badge's rank: the stored real size over the title's ([rememberMovieQualityRank]). */
     qualityRank: Int = movie.qualityRank,
 ): HeroContent {
-    val (rating, ratingSource) = monoCardRating(movie.effectiveRatingX10, movie.ratingSource, movie.rating)
+    val (rating, ratingSource) = movie.displayRating(localImdbRating, facts?.rating, mode)
     val tmdbWins = mode == MetadataMode.TMDB_ONLY
     val plot = movie.plot?.takeIf { it.isNotBlank() }
     val year = if (tmdbWins) facts?.year ?: movie.year else movie.year ?: facts?.year
@@ -241,6 +237,8 @@ internal fun movieHubHeroContent(
         posterFallback = movie.posterUrl?.takeIf { it.isNotBlank() } ?: art?.posterUrl,
         badges = monoHeroBadges(movie.name, facts?.certification, qualityRank, movie.advertisedCapabilities, movie.subtitleLang),
         genresIndex = monoHeroGenresIndex(parseJsonArray(facts?.genresJson)),
+        id = MetadataRepository.movieLocalKey(movie),
+        holdRoom = true,
     )
 }
 

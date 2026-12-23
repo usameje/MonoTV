@@ -152,6 +152,8 @@ class BackupV17ScopingTest {
             "ignoreConnectionLimit",
             // v55: the playlist's "Prefer HLS for catch-up" choice.
             "catchupPreferHls",
+            // v64: the playlist's "Use the provider's guide" choice.
+            "useProviderGuide",
         )
         // v49 `serverTimeZone`: the Xtream panel's own report, re-read at EVERY sync (unlike a measured
         // `maxConnections`, nothing expensive is lost) and only ever set for Xtream. A restored row

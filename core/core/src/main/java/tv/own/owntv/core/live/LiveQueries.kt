@@ -105,8 +105,12 @@ fun liveCountFlow(
  * locked category is stricter: its channels stay out of every list until the PIN opens it.
  */
 fun isChannelVisible(ch: ChannelEntity, cust: SectionCustomizations, hiddenCats: Set<Long>, key: LiveKey? = null): Boolean =
-    CustomizeKeys.channel(ch) !in cust.hiddenItems && !cust.sealsItemIn(ch.categoryId) && !cust.seals(key) &&
-        (!hiddenCategoryApplies(key) || ch.categoryId == null || ch.categoryId !in hiddenCats)
+    isRowVisible(CustomizeKeys.channel(ch), ch.categoryId, cust, hiddenCats, key)
+
+/** [isChannelVisible] for a channel known by its customization key [itemKey] alone. */
+internal fun isRowVisible(itemKey: String, categoryId: Long?, cust: SectionCustomizations, hiddenCats: Set<Long>, key: LiveKey?): Boolean =
+    itemKey !in cust.hiddenItems && !cust.sealsItemIn(categoryId) && !cust.seals(key) &&
+        (!hiddenCategoryApplies(key) || categoryId == null || categoryId !in hiddenCats)
 
 /** Whether a hidden provider category filters the list shown for [key] (see [isChannelVisible]). */
 fun hiddenCategoryApplies(key: LiveKey?): Boolean =

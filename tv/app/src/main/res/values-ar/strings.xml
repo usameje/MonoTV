@@ -30,8 +30,6 @@
     <!-- Search -->
     <string name="search_keyboard_space">مسافة</string>
     <string name="search_keyboard_delete">حذف</string>
-    <string name="search_keyboard_arabic">عربي</string>
-    <string name="search_keyboard_english">EN</string>
     <string name="search_filter_all">الكل</string>
     <string name="search_filter_with_count">%1$s · %2$s</string>
     <string name="search_programmes_on_now">البرامج المعروضة الآن</string>
@@ -56,13 +54,9 @@
     <string name="settings_search_keywords_mono_theme">مظهر لون لوحة أيقونة بانر منتصف الليل جرافيت بنفسجي زمردي كهرماني وردي</string>
 
     <!-- Live TV & EPG (Mono) -->
-    <string name="live_hold_ok_hint">اضغط مطولاً على موافق للخيارات</string>
-    <string name="live_minutes_left">متبقي %1$d د</string>
-    <string name="live_filter_channels">تصفية القنوات…</string>
     <string name="live_clear_filter">مسح التصفية</string>
     <string name="live_day_picker_title">الانتقال إلى يوم</string>
     <string name="live_sort_channels_title">ترتيب القنوات</string>
-    <string name="live_future_programme_title">برنامج قادم</string>
 
     <!-- Movies & Series Browse (Mono) -->
     <string name="browse_row_top_rated">الأعلى تقييماً</string>
@@ -74,7 +68,6 @@
     <string name="browse_filter_label">التصفية:</string>
     <string name="browse_sort_label">الترتيب: %1$s</string>
     <string name="browse_more_options">خيارات أخرى</string>
-    <string name="browse_hold_ok_hint">اضغط OK مطولاً لمزيد من الخيارات</string>
     <string name="browse_filter_categories_hint">تصفية التصنيفات…</string>
     <string name="rating_filter_minimum_title">الحد الأدنى لتقييم IMDb</string>
     <string name="rating_filter_minimum_hint">يخفي الأعمال الأقل من هذا التقييم</string>

@@ -30,6 +30,8 @@ import tv.own.owntv.core.categorylock.PlayingFileCategory
 import tv.own.owntv.core.categorylock.anyLockSealed
 import tv.own.owntv.core.categorylock.withoutSealed
 import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.core.categorylock.FileCategories
+import tv.own.owntv.core.categorylock.PlaybackGate
 
 /**
  * What has been recorded, what is being recorded, and what never was.
@@ -52,6 +54,8 @@ class RecordingsViewModel(
     private val channelDao: ChannelDao,
     private val customize: CustomizationStore,
     private val playingFiles: PlayingFileCategory,
+    private val gate: PlaybackGate,
+    private val fileCategories: FileCategories,
 ) : ViewModel() {
 
     val rows: StateFlow<List<RecordingEntity>> = settings.activeProfileId
@@ -110,14 +114,15 @@ class RecordingsViewModel(
      * A recording that is still running is deliberately not playable here. A `.ts` can be played
      * while it is being written, and offering that from this screen would mean two readers on one
      * growing file and a picture that stops at whatever byte it started from.
+     *
+     * [onAllowed] opens the player, only when the gate allows the recording.
      */
-    fun play(recording: RecordingEntity) {
+    fun play(recording: RecordingEntity, onAllowed: () -> Unit) {
         if (recording.status != RecordingStatus.COMPLETED) return
         val path = recording.filePath ?: return
-        _lastPlayedId.value = recording.id
         viewModelScope.launch {
-            val category = channelCategory(recording.channelId)
-            if (customize.sealsItem(settings.activeProfileId.first(), category)) return@launch
+            val category = fileCategories.of(recording)
+            if (!gate.run(category) { _lastPlayedId.value = recording.id; onAllowed() }) return@launch
             val categoryId = (category as? ItemCategory.Found)?.id
             if (!tv.own.owntv.core.download.RemoteFileRelay.isRemote(path) && settings.externalPlayerFor(MediaType.LIVE).first()) {
                 externalPlayerLauncher.launch(path, recording.title)

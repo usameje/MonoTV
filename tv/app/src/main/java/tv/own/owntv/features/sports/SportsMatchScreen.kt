@@ -1,5 +1,7 @@
 package tv.own.owntv.features.sports
 
+import tv.own.owntv.core.live.ChannelQuality
+import tv.own.owntv.features.live.measuredQuality
 import tv.own.owntv.features.shell.belowShellTop
 import tv.own.owntv.features.shell.LocalShowChannelNumbers
 import androidx.compose.foundation.background
@@ -50,7 +52,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
-import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.sports.WatchFilter
 import tv.own.owntv.core.sports.WatchOption
 import tv.own.owntv.core.sports.WatchTier
@@ -78,6 +79,7 @@ import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 import java.util.Locale
+import tv.own.owntv.features.live.LocalChannelNames
 
 /**
  * The match page's tabs. ESPN's summary carries no meetings, so in Head to head's place is
@@ -246,7 +248,7 @@ fun SportsMatchScreen(
                 val video = focused ?: shown.firstOrNull()
                 GuideVideo(
                     channel = video?.channel,
-                    channelLine = video?.channel?.let { listOfNotNull(it.number?.takeIf { showNumbers }?.toString(), ProviderTags.parse(it.name).name).joinToString(sep) },
+                    channelLine = video?.channel?.let { listOfNotNull(it.number?.takeIf { showNumbers }?.toString(), LocalChannelNames.current.of(it).name).joinToString(sep) },
                     nowTitle = video?.guideTitle,
                     previewEngine = liveVm.previewEngine,
                     showVideo = previewOn && focused != null,
@@ -610,17 +612,8 @@ internal fun qualityLabel(q: tv.own.owntv.core.sports.MinQuality): String = stri
     },
 )
 
-/** A quality rank as its usual tag. */
-internal fun qualityTag(rank: Int): String? = when (rank) {
-    2 -> "HD"
-    3 -> "FHD"
-    4 -> "4K"
-    5 -> "8K"
-    else -> null
-}
-
 /**
- * One channel under Watch live: logo, name with its quality tag, why it is listed (in the tier's colour),
+ * One channel under Watch live: logo, name with its measured quality, why it is listed (in the tier's colour),
  * and its country.
  */
 @Composable
@@ -634,7 +627,7 @@ internal fun ChannelRow(o: WatchOption, m: Match, onClick: () -> Unit, onHold: (
         Column(Modifier.weight(1f)) {
             Row(horizontalArrangement = Arrangement.spacedBy(9.mpx), verticalAlignment = Alignment.CenterVertically) {
                 Text(o.facets.name, style = stageText(20, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                qualityTag(o.facets.qualityRank)?.let { StageTag(it) }
+                measuredQuality(ChannelQuality.keyOf(o.channel))?.let { StageTag(it) }
             }
             val (color, icon, text) = when {
                 playing -> Triple(StageColors.Muted, null, stringResource(R.string.sports_playing_now))

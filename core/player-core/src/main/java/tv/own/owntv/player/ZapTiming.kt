@@ -49,6 +49,9 @@ class ZapTiming(private val claimWindowMs: Long = CLAIM_WINDOW_MS) {
         /** The one instance both engines and the app share. */
         val shared = ZapTiming()
 
+        /** The same for the OK that opens a channel in full screen, claimed by the surface it brings. */
+        val okPress = ZapTiming()
+
         /** Milliseconds from a claimed press at [pressAtMs] to [nowMs]; null without a press. */
         fun sincePress(pressAtMs: Long?, nowMs: Long): Long? = pressAtMs?.let { (nowMs - it).coerceAtLeast(0L) }
 

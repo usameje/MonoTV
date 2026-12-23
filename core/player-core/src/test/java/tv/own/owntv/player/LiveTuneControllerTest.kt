@@ -25,20 +25,29 @@ import tv.own.owntv.core.stalker.ReconnectUrlProvider
 @OptIn(ExperimentalCoroutinesApi::class)
 class LiveTuneControllerTest {
 
-    private class FakeEngines : LiveEngines {
+    internal class FakeEngines : LiveEngines {
         val log = mutableListOf<String>()
         /** Stream opens and mpv releases in the order they happened, for the session-ordering tests. */
         val order = mutableListOf<String>()
         override var exoUrl: String? = null
         override var exoIsHls = false
         override var exoFailed = false
+        override var exoTerminal = false
+        var pictureWaits = 0
+        override suspend fun awaitExoPicture(limitMs: Long) { pictureWaits++ }
         override var exoStillReconnecting = false
         override var exoContentBroken = false
         override var mpvHasStream = false
+        override var mpvReleasing = false
 
         /** Complete with a reason to fail the ExoPlayer watch, or with null for "opened". */
         var exoWatch: CompletableDeferred<String?>? = null
         var mpvWatch: CompletableDeferred<MpvOutcome>? = null
+        /** The next ExoPlayer failure is the provider refusing every segment. */
+        var segmentsRefused = false
+        /** Complete once mpv shows a picture. */
+        var mpvPicture = CompletableDeferred<Unit>()
+        override suspend fun awaitMpvPicture() = mpvPicture.await()
         /** Set before the watch opens to fail the channel later, after it has played. */
         var exoLaterFailure: CompletableDeferred<String>? = null
         /** mpv's release wait runs out with the stream still held (a core stuck in a network read). */
@@ -65,7 +74,7 @@ class LiveTuneControllerTest {
         ) {
             val d = CompletableDeferred<String?>().also { exoWatch = it }
             val reason = d.await()
-            if (reason == null) onOpened() else if (stillOurs()) handOver(HandOver(reason))
+            if (reason == null) onOpened() else if (stillOurs()) handOver(HandOver(reason, segmentsRefused = segmentsRefused))
             if (reason == null) exoLaterFailure?.let { val r = it.await(); if (stillOurs()) handOver(HandOver(r)) }
         }
 
@@ -79,8 +88,9 @@ class LiveTuneControllerTest {
         }
         override suspend fun mpvStopAndAwaitRelease() {
             if (mpvReleaseTimesOut) { delay(1_500); return }
-            if (mpvHasStream) order += "mpv-released"
+            if (mpvHasStream || mpvReleasing) order += "mpv-released"
             mpvHasStream = false
+            mpvReleasing = false
         }
         override fun mpvAbandon(reason: String) { log += "mpv-abandon" }
         override suspend fun awaitMpvOutcome(timeoutMs: Long): MpvOutcome? {
@@ -94,7 +104,7 @@ class LiveTuneControllerTest {
         override fun setReconnectProvider(provider: ReconnectUrlProvider?) {}
     }
 
-    private class FakeHost(private val scope: TestScope) : LiveTuneController.Host {
+    internal class FakeHost(private val scope: TestScope) : LiveTuneController.Host {
         var preference = EnginePreference.EXO_FIRST
         var budgetSecs = 30
         var sourceDelayMs = 0L
@@ -116,7 +126,9 @@ class LiveTuneControllerTest {
             return links.removeFirstOrNull()
         }
         override fun downloadHoldsOnlyStream(sourceId: Long) = downloadHolds
-        override suspend fun enginePin(channel: ChannelEntity): Boolean? = null
+        /** What the user pinned: true for mpv. */
+        var savedPin: Boolean? = null
+        override suspend fun enginePin(channel: ChannelEntity): Boolean? = savedPin
         override suspend fun pin(channel: ChannelEntity, onMpv: Boolean) { pins += onMpv }
         override suspend fun globalPreference() = preference
         override suspend fun globalBudgetSecs() = budgetSecs
@@ -666,6 +678,59 @@ class LiveTuneControllerTest {
     }
 
     @Test
+    fun `a preview without a link says so and asks again the next time`() = runTest {
+        val engines = FakeEngines()
+        val host = FakeHost(this).apply { stalker = true; links += null; links += "http://minted.invalid/56" }
+        val c = controller(engines, host)
+        c.preview(channel(56), muted = true)
+        runCurrent()
+        assertTrue(c.previewNoLink.value)
+        c.preview(channel(56), muted = true)
+        runCurrent()
+        assertFalse(c.previewNoLink.value)
+        assertEquals("exo:http://minted.invalid/56", engines.log.last())
+    }
+
+    @Test
+    fun `OK waits for a starting preview only`() = runTest {
+        val engines = FakeEngines()
+        val c = controller(engines, FakeHost(this))
+        c.preview(channel(57), muted = true)
+        runCurrent()
+        c.awaitPreviewPicture(channel(58))
+        assertEquals("another channel opens at once", 0, engines.pictureWaits)
+        c.awaitPreviewPicture(channel(57))
+        assertEquals(1, engines.pictureWaits)
+        engines.exoFailed = true
+        c.awaitPreviewPicture(channel(57))
+        assertEquals("nothing to wait for in a failed preview", 1, engines.pictureWaits)
+    }
+
+    @Test
+    fun `a final error tries no other engine, and OK asks ExoPlayer afresh`() = runTest {
+        val engines = FakeEngines()
+        val c = controller(engines, FakeHost(this))
+        c.tune(channel(59))
+        runCurrent()
+        engines.exoFailed = true
+        engines.exoTerminal = true
+        engines.exoWatch!!.complete("the provider sends a clip in place of this channel")
+        runCurrent()
+        advanceTimeBy(120_000)
+        assertEquals("one opening, no mpv, no give-up over it", listOf("exo"), engines.log.map { it.substringBefore(':') }.filter { it != "exo-unmute" })
+
+        c.stop()
+        engines.exoFailed = false; engines.exoTerminal = false; engines.log.clear()
+        c.preview(channel(60), muted = true)
+        runCurrent()
+        engines.exoFailed = true; engines.exoTerminal = true
+        c.tune(channel(60))
+        runCurrent()
+        assertEquals("asked again on the same engine", 2, engines.log.count { it.startsWith("exo:") })
+        assertFalse(engines.log.any { it.startsWith("mpv:") })
+    }
+
+    @Test
     fun `a zap during the playlist lookup never lets the old tune's alarm fire`() = runTest {
         val engines = FakeEngines()
         val host = FakeHost(this).apply { budgetSecs = 10 }
@@ -716,5 +781,47 @@ class LiveTuneControllerTest {
         c.tune(channel(21))
         runCurrent()
         assertEquals(listOf("mpv-stop", "exo-open"), engines.order)
+    }
+
+    @Test
+    fun `an announced channel is opening until an engine has it`() = runTest {
+        val c = controller(FakeEngines(), FakeHost(this).apply { sourceDelayMs = 200 })
+        c.announce(channel(2))
+        advanceTimeBy(500) // a zap's wait
+        assertEquals(2L, c.opening.value)
+        c.tune(channel(2))
+        advanceTimeBy(100) // still looking up its playlist
+        assertEquals(2L, c.opening.value)
+        advanceTimeBy(200)
+        assertEquals(null, c.opening.value)
+    }
+
+    @Test
+    fun `an earlier channel reaching its engine does not end the wait of the one after it`() = runTest {
+        val c = controller(FakeEngines(), FakeHost(this).apply { sourceDelayMs = 200 })
+        c.announce(channel(1))
+        c.tune(channel(1))
+        c.announce(channel(2))
+        advanceTimeBy(300) // channel 1 is on its engine now
+        assertEquals(2L, c.opening.value)
+        c.tune(channel(2))
+        advanceTimeBy(300)
+        assertEquals(null, c.opening.value)
+    }
+
+    @Test
+    fun `a channel that is refused, given up or left is no longer opening`() = runTest {
+        val c = controller(FakeEngines(), FakeHost(this).apply { stalker = true; links += null; links += null })
+        c.announce(channel(1))
+        c.launch { }
+        runCurrent()
+        assertEquals("refused", null, c.opening.value)
+        c.announce(channel(2))
+        c.tune(channel(2))
+        advanceTimeBy(5_000)
+        assertEquals("no link on any engine", null, c.opening.value)
+        c.announce(channel(3))
+        c.stop()
+        assertEquals("left", null, c.opening.value)
     }
 }

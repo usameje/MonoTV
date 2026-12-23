@@ -18,10 +18,11 @@ import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.metadata.CachedArtwork
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.MetadataMode
+import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
-import tv.own.owntv.features.details.resolveRatingForDisplay
+import tv.own.owntv.features.details.displayRating
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.shell.SeriesBulkDownloadConfirmHost
 import tv.own.owntv.ui.components.mono.HeroContent
@@ -73,7 +74,6 @@ private class SeriesBrowseModel(
     override val continueCards = hub.seriesContinueCards
     override val allCount = hub.seriesAllCount
     override val categoryCounts = hub.seriesCategoryCounts
-    override val categoryPreviews = hub.seriesCatPreviews
     override val artwork = hub.seriesArtwork
     override val trailerKeys = hub.seriesTrailerKeys
 
@@ -90,7 +90,7 @@ private class SeriesBrowseModel(
 
     override fun select(key: LiveKey) = vm.select(key)
     override fun focused(item: SeriesEntity) = vm.onSeriesFocused(item)
-    override fun open(item: SeriesEntity) = vm.openSeries(item)
+    override fun open(item: SeriesEntity) { vm.openSeries(item) }
     override fun setSort(mode: SortMode) = vm.setSort(mode)
     override fun showSort(temporary: SortMode?) = vm.showSort(temporary)
     override fun setSessionRatingFilter(option: RatingFilterOption?) = vm.setSessionRatingFilter(option)
@@ -99,13 +99,12 @@ private class SeriesBrowseModel(
     override fun setSearchQuery(query: String) = vm.setSearchQuery(query)
     override fun posterlessVisible(items: List<SeriesEntity>) = vm.onPosterlessVisible(items)
     override val facts = hub.seriesFacts.facts
+    override val imdbRatings = hub.seriesImdbRatings
     override fun requestFacts(item: SeriesEntity) = hub.seriesFacts.request(item)
     override val seasonCounts = hub.seasonCounts.counts
     override fun requestSeasonCounts(ids: List<Long>) = hub.seasonCounts.request(ids)
     override fun focusFacts(item: SeriesEntity) = hub.seriesFacts.requestFocused(item)
-    override fun claimHoldHint() = hub.claimHoldHint()
     override fun providerBackdrop(item: SeriesEntity) = item.backdropUrl
-    override fun requestCategoryPreview(categoryId: Long) = hub.requestSeriesCategoryPreview(categoryId)
     override suspend fun noteTrailer(item: SeriesEntity) = hub.noteSeriesTrailer(item.id, hub.seriesDetailCache(item)?.trailerKey)
 
     override fun createCustomCategory(name: String) = vm.createCustomCategory(name)
@@ -131,13 +130,13 @@ private class SeriesBrowseModel(
     override fun heroInfo(item: SeriesEntity, posterUrl: String?, texts: MonoHeaderTexts): MonoVodHeroInfo {
         val meta by vm.selectedSeriesMeta.collectAsStateWithLifecycle()
         val facts by hub.seriesFacts.facts.collectAsStateWithLifecycle()
-        return buildSeriesHeroInfo(item, meta?.takeIf { it.seriesId == item.id }, facts[item.id], posterUrl, texts.mode, texts.language, texts.seasonCounts[item.id])
+        return buildSeriesHeroInfo(item, meta?.takeIf { it.seriesId == item.id }, facts[item.id], posterUrl, texts.mode, texts.localImdbRating, texts.language, texts.storedSeasons)
     }
 
     @Composable
     override fun hubContent(item: SeriesEntity, art: CachedArtwork?, facts: MetadataCacheEntity?, texts: MonoHeaderTexts) =
         seriesHubHeroContent(
-            item, art, facts, texts.mode, texts.language, seasonCountLabel(texts.seasonCounts[item.id]),
+            item, art, facts, texts.mode, texts.localImdbRating, texts.language, seasonCountLabel(texts.storedSeasons),
             stringResource(R.string.details_list_separator),
         )
 
@@ -156,6 +155,7 @@ internal fun buildSeriesHeroInfo(
     facts: MetadataCacheEntity?,
     posterUrl: String?,
     metadataMode: tv.own.owntv.core.metadata.MetadataMode,
+    localImdbRating: Double?,
     language: String,
     storedSeasons: Int?,
 ): MonoVodHeroInfo {
@@ -167,12 +167,7 @@ internal fun buildSeriesHeroInfo(
         rawName = series.name,
         tmdbWins = tmdbWins,
     )
-    val (rating, ratingSource) = resolveRatingForDisplay(
-        localImdbRating = meta?.localImdbRating,
-        providerRating = series.rating,
-        tmdbRating = cache?.rating,
-        mode = metadataMode,
-    )
+    val (rating, ratingSource) = series.displayRating(meta?.localImdbRating ?: localImdbRating, cache?.rating, metadataMode)
     val year = (if (tmdbWins) cache?.year ?: series.year else series.year ?: cache?.year)?.toString()
     val genres = remember(cache?.genresJson) { parseJsonArray(cache?.genresJson) }
     val providerPlot = series.plot?.takeIf { it.isNotBlank() }
@@ -200,11 +195,12 @@ internal fun seriesHubHeroContent(
     art: CachedArtwork?,
     facts: MetadataCacheEntity?,
     mode: MetadataMode,
+    localImdbRating: Double?,
     language: String,
     seasonsLabel: String?,
     listSeparator: String,
 ): HeroContent {
-    val (rating, ratingSource) = monoCardRating(series.effectiveRatingX10, series.ratingSource, series.rating)
+    val (rating, ratingSource) = series.displayRating(localImdbRating, facts?.rating, mode)
     val tmdbWins = mode == MetadataMode.TMDB_ONLY
     val plot = series.plot?.takeIf { it.isNotBlank() }
     val year = if (tmdbWins) facts?.year ?: series.year else series.year ?: facts?.year
@@ -220,5 +216,7 @@ internal fun seriesHubHeroContent(
         posterFallback = series.posterUrl?.takeIf { it.isNotBlank() } ?: art?.posterUrl,
         badges = monoHeroBadges(series.name, facts?.certification, series.qualityRank, series.advertisedCapabilities, series.subtitleLang),
         genresIndex = monoHeroGenresIndex(parseJsonArray(facts?.genresJson)),
+        id = MetadataRepository.seriesLocalKey(series),
+        holdRoom = true,
     )
 }

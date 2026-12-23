@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,14 +22,14 @@ import tv.own.owntv.core.categorylock.PinAttempt
 import tv.own.owntv.core.categorylock.PinAttemptLimiters
 import tv.own.owntv.core.categorylock.PinDoor
 import tv.own.owntv.core.util.Pin
-import tv.own.owntv.features.categorylock.pinEntryTitle
 import tv.own.owntv.features.shell.belowShellTop
+import tv.own.owntv.ui.components.mono.MonoPinPanel
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /**
  * Stands in for a PIN-locked screen until the PIN is entered: the screen's [title], a "PIN-locked"
- * note, and the PIN prompt over them (see [PinPrompt]); Back or Cancel calls [onDismiss]. [pin] is the
+ * note, and the PIN prompt over them (see [PinPrompt]); Back calls [onDismiss]. [pin] is the
  * stored value — a salted hash, or a PIN saved before hashing — of the lock on [door].
  */
 @Composable
@@ -65,38 +64,37 @@ internal fun PinLockedScreen(
             modifier = Modifier.padding(top = spacing.sm),
         )
     }
-    PinPrompt(pin = pin, door = door, onUnlock = onUnlock, onDismiss = onDismiss)
+    PinPrompt(pin = pin, door = door, line = stringResource(R.string.content_pin_unlocks, title), onUnlock = onUnlock, onDismiss = onDismiss)
 }
 
 /**
- * The PIN prompt on its own, for a door that stays on screen behind it. A wrong PIN keeps the prompt
- * up and says so; Back or Cancel calls [onDismiss]. Wrong entries count only against [door]'s own
- * limit, so guessing at one lock never makes another wait.
+ * The PIN prompt on its own, for a door that stays on screen behind it; [line] says what the PIN is for.
+ * A wrong PIN keeps the prompt up and says so; Back calls [onDismiss]. Wrong entries count only against
+ * [door]'s own limit, so guessing at one lock never makes another wait.
  */
 @Composable
-internal fun PinPrompt(pin: String, door: PinDoor, onUnlock: () -> Unit, onDismiss: () -> Unit) {
+internal fun PinPrompt(pin: String, door: PinDoor, line: String, onUnlock: () -> Unit, onDismiss: () -> Unit) {
     val limiter = koinInject<PinAttemptLimiters>().of(door)
     var wrong by remember { mutableStateOf(false) }
     var waitSeconds by remember { mutableIntStateOf(limiter.waitSeconds()) }
-    var attempt by remember { mutableIntStateOf(0) }
     LaunchedEffect(waitSeconds > 0) {
         while (waitSeconds > 0) {
             delay(1_000)
             waitSeconds = limiter.waitSeconds()
         }
     }
-    key(attempt) {
-        PinDialog(
-            title = pinEntryTitle(wrong = wrong, waitSeconds = waitSeconds),
-            onSubmit = { entered ->
-                when (val result = limiter.attempt { Pin.verifyCustomize(entered, pin) }) {
-                    PinAttempt.Accepted -> onUnlock()
-                    PinAttempt.Wrong -> { wrong = true; attempt++ }
-                    is PinAttempt.Wait -> { wrong = false; waitSeconds = result.seconds; attempt++ }
-                }
-            },
-            onDismiss = onDismiss,
-            compact = true,
-        )
-    }
+    MonoPinPanel(
+        title = stringResource(R.string.settings_customize_enter_pin),
+        line = line,
+        error = if (wrong) stringResource(R.string.settings_customize_wrong_pin) else null,
+        waitSeconds = waitSeconds,
+        onSubmit = { entered ->
+            when (val result = limiter.attempt { Pin.verifyCustomize(entered, pin) }) {
+                PinAttempt.Accepted -> onUnlock()
+                PinAttempt.Wrong -> wrong = true
+                is PinAttempt.Wait -> { wrong = false; waitSeconds = result.seconds }
+            }
+        },
+        onDismiss = onDismiss,
+    )
 }

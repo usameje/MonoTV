@@ -2,6 +2,8 @@
 
 package tv.own.owntv.features.movies
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import tv.own.owntv.features.vod.mono.effectiveSort
 import android.util.Log
 import androidx.lifecycle.ViewModel
@@ -10,7 +12,6 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.PagingSource
-import androidx.paging.cachedIn
 import androidx.paging.filter
 import androidx.paging.map
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -34,7 +35,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.isActive
@@ -43,7 +43,10 @@ import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.CustomizeKeys
 import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.content.movieCountFlow
+import tv.own.owntv.core.categorylock.GatedPicks
+import tv.own.owntv.core.categorylock.PlaybackGate
 import tv.own.owntv.core.categorylock.clearWhenSealed
+import tv.own.owntv.core.categorylock.onProfileSwitch
 import tv.own.owntv.core.categorylock.lockAwareCountsByContexts
 import tv.own.owntv.core.categorylock.visibleOnceRead
 import tv.own.owntv.core.customize.seals
@@ -88,9 +91,15 @@ import tv.own.owntv.core.storage.StorageAccess
 import tv.own.owntv.core.storage.MediaFolders
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.features.vod.mono.vodCategoryLabels
 import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.core.live.CategoryNameSource
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.features.live.KeyedPages
+import tv.own.owntv.features.live.ShownCategory
+import tv.own.owntv.features.live.keyedPages
+import tv.own.owntv.features.live.lockBetween
 import tv.own.owntv.features.search.positionOf
 import tv.own.owntv.core.live.parseLiveKey
 import tv.own.owntv.core.live.serialize
@@ -126,6 +135,7 @@ class MovieViewModel(
     private val jellyfinProgress: tv.own.owntv.core.jellyfin.JellyfinProgress,
     /** Background work a Details page starts when it opens (old trailer keys, the film's real size). */
     private val detailsEnricher: tv.own.owntv.core.home.mono.MonoDetailsEnricher,
+    private val gate: PlaybackGate,
 ) : ViewModel() {
 
     /** The categories' search text, held here so it survives the player (see LiveViewModel). */
@@ -387,40 +397,50 @@ class MovieViewModel(
         }
     }
 
+    private val focusedLookup = tv.own.owntv.features.vod.mono.FocusedLookup()
+
     val selectedMovieMeta: StateFlow<MovieMeta?> = combine(_selectedMovie, _metaRefreshTick) { m, tick -> m to tick }
         .distinctUntilChanged { a, b -> a.first?.id == b.first?.id && a.second == b.second }
-        // 700 ms, not 350: sustained D-pad scrolling was firing a lookup per card it passed over, which
-        // made browsing the single biggest source of metadata traffic. At 700 ms a scroll produces one
-        // lookup when the user actually settles on something.
-        // A title resolved once this session shows at once; only an unseen one waits the focus debounce
-        // (FOCUS_DEBOUNCE_MS: scrolling past cards must cost nothing), then reads the DB cache or TMDB.
+        // A title resolved once this session shows at once, a stored one with the hero; only one TMDB has to
+        // be asked for waits the full debounce (FocusedLookup). Scrolling past cards costs nothing.
         .transformLatest { (m, _) ->
             if (m == null) { emit(null); return@transformLatest }
             val streamId = m.remoteId?.takeIf(String::isNotBlank)
                 ?: tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(m)
             val localKey = tv.own.owntv.core.metadata.MetadataRepository.movieLocalKey(m)
             val ratings = metadata.localImdbRatingsFlow(m.sourceId, MediaType.MOVIE.name, listOf(streamId), mapOf(localKey to streamId))
-            emitAll(combine(metaRows(m), ratings) { cache, r -> MovieMeta(m.id, cache, r[streamId]) })
+            val opened = m.id == _openedMovie.value?.id
+            if (!opened) {
+                resolvedMeta[m.id]?.let { emit(MovieMeta(m.id, it)) }
+                // Not even the stored rating is read for a card that is only passed.
+                focusedLookup.beforeStored()
+            }
+            emitAll(combine(metaRows(m, opened), ratings) { cache, r -> MovieMeta(m.id, cache, r[streamId]) })
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /**
      * [m]'s TMDB row, as often as it gets better: the copy resolved earlier this session at once, then the
-     * stored row when it is newer (a hub, grid or earlier page may have completed it since); an unseen title
-     * waits the focus debounce first. On the open Details page an incomplete row (no runtime, age rating or
+     * stored row when it is newer (a hub, grid or earlier page may have completed it since); TMDB is asked
+     * only after the full focus debounce. On the open Details page an incomplete row (no runtime, age rating or
      * vote count, or trailer keys without languages) is then fetched once more, in one request, and the page
      * updates in place.
      */
-    private fun metaRows(m: MovieEntity): Flow<tv.own.owntv.core.database.entity.MetadataCacheEntity?> = flow {
-        val opened = m.id == _openedMovie.value?.id
+    private fun metaRows(m: MovieEntity, opened: Boolean): Flow<tv.own.owntv.core.database.entity.MetadataCacheEntity?> = flow {
         val memory = resolvedMeta[m.id]
-        if (memory != null) emit(memory)
-        // Scrolling past cards costs nothing: even the stored-row check waits until focus rests.
-        if (!opened) delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
+        var row = memory
+        if (opened) {
+            if (memory != null) emit(memory)
+        } else {
+            // What is stored shows with the hero; only what has to be asked for waits the full debounce.
+            row = tv.own.owntv.core.home.mono.newerMetadataRow(memory, runCatching { metadata.storedDetails(m) }.getOrNull())
+            emit(row)
+            focusedLookup.beforeNetwork()
+        }
         if (memory == null) jellyfinProgress.refreshTitle(MediaType.MOVIE, m.id)
-        val stored = runCatching { metadata.resolveMovie(m) }.getOrNull()
-        var row = tv.own.owntv.core.home.mono.newerMetadataRow(memory, stored)
-        if (memory == null || row !== memory) emit(row)
+        val resolved = tv.own.owntv.core.home.mono.newerMetadataRow(row, runCatching { metadata.resolveMovie(m) }.getOrNull())
+        if (resolved == null || resolved != row) emit(resolved)
+        row = resolved
         if (opened) detailsEnricher.completeDetails(row)?.let { row = it; emit(it) }
         row?.let {
             if (resolvedMeta.size > 500) resolvedMeta.clear()
@@ -430,7 +450,7 @@ class MovieViewModel(
 
     /** Related titles on the Details page, completed the hub's way when one is focused (its focus header). */
     internal val relatedFacts = tv.own.owntv.features.vod.mono.MonoVodFacts<MovieEntity>(
-        viewModelScope, { it.id }, metadata::browseDetails,
+        viewModelScope, { it.id }, { metadata.storedDetails(it) }, metadata::browseDetails,
     ) { _, _ -> }
 
     /** TMDB metadata tagged with the movie id it was resolved for, so the UI never shows stale meta on a
@@ -483,6 +503,13 @@ class MovieViewModel(
     init {
         listOf(_selectedMovie, _openedMovie).forEach {
             viewModelScope.clearWhenSealed(it, sealedCategoryIds) { m -> m.categoryId }
+        }
+        viewModelScope.onProfileSwitch(settings.activeProfileId) {
+            opening.cancel()
+            closeAllMovies()
+            _selectedMovie.value = null
+            _search.value = ""
+            _reveal.value = null
         }
         // Periodically persist resume position for the movie currently playing. This is the crash
         // backstop; the real saves happen on pause (below) and on leaving the player.
@@ -538,7 +565,15 @@ class MovieViewModel(
                 )
                 val multiSourceNames = c.sourceNames.takeIf { it.size > 1 }.orEmpty()
                 val categoriesById = cats.associateBy { it.id }
-                defaultRail + folders.map { e ->
+                val labels = vodCategoryLabels(
+                    folders.map { e ->
+                        CategoryNameSource(
+                            e.displayName, typedByUser = e.customId != null || e.key in cust.categoryNames,
+                            e.categoryId?.let(categoriesById::get)?.sourceId?.let(multiSourceNames::get),
+                        )
+                    },
+                )
+                defaultRail + folders.mapIndexed { i, e ->
                     LiveRailItem(
                         key = e.categoryId?.let { LiveKey.Folder(it) } ?: LiveKey.Custom(e.customId!!),
                         title = e.displayName, locked = e.locked, sealed = e.sealed,
@@ -547,17 +582,28 @@ class MovieViewModel(
                             ?.sourceId
                             ?.let(multiSourceNames::get),
                         sourceId = e.categoryId?.let(categoriesById::get)?.sourceId,
+                        label = labels[i],
                     )
                 }
             }
         }
+        .flowOn(Dispatchers.Default) // naming hundreds of categories
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), defaultRail)
 
-    val movies: Flow<PagingData<MovieEntity>> = combine(
-        _selected, ctx, _search.map { it.trim() }.debounce(300).distinctUntilChanged(), sortMode, _listRefresh,
-    ) { key, c, query, sort, _ -> Args(key, c, query, sort) }
+    /** Read ahead of any choice, so choosing a category waits for its titles only. */
+    private val listArgs: StateFlow<Pair<Args, CustState>?> = combine(
+        ctx, _search.map { it.trim() }.debounce(300).distinctUntilChanged(), sortMode, _listRefresh,
+    ) { c, query, sort, tick -> Args(LiveKey.All, c, query, sort, tick) }
         .combine(ratingFilter) { args, filter -> args.copy(ratingFilter = filter) }
         .combine(custResolved.filterNotNull()) { args, cs -> args to cs }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** The titles of the category chosen now; none while it is closed behind the PIN. */
+    val movies: StateFlow<KeyedPages<MovieEntity>> = combine(_selected, custom) { key, c -> ShownCategory(key, c.seals(key)) }
+        .keyedPages(viewModelScope, ::pagesOf)
+
+    private fun pagesOf(key: LiveKey): Flow<PagingData<MovieEntity>> = listArgs.filterNotNull()
+        .map { (args, cs) -> args.copy(key = key) to cs }
         // Rebuild the pager when a folder gains/loses manual order: the fast-path plain
         // PagingSource doesn't observe content_order, so the switch must recreate it.
         .combine(orderedContexts) { p, _ -> p }
@@ -583,13 +629,14 @@ class MovieViewModel(
                 }
             }
         }
-        .cachedIn(viewModelScope)
 
     private data class Args(
         val key: LiveKey,
         val ctx: Ctx,
         val query: String,
         val sort: SettingsRepository.SortMode,
+        /** Counts the changes the query itself does not see ([_listRefresh]). */
+        val refresh: Int = 0,
         val ratingFilter: RatingFilterOption = RatingFilterOption.ALL,
     )
 
@@ -674,6 +721,8 @@ class MovieViewModel(
     fun select(key: LiveKey, remember: Boolean = true) {
         if (lockedKey != null) return
         if (remember) categoryMemory.picked(key)
+        // Nothing of a locked category stays behind in the page's header.
+        if (railItems.value.lockBetween(_selected.value, key)) _selectedMovie.value = null
         _selected.value = key
         // Core's lazy-catalogue drain fills categories in the provider's order; tell it the user is
         // here so this one is served next. A no-op for every playlist that was not
@@ -687,7 +736,11 @@ class MovieViewModel(
     fun setSearchQuery(query: String) { _search.value = query }
     fun onMovieFocused(movie: MovieEntity) { _selectedMovie.value = movie }
 
-    fun openMovie(movie: MovieEntity, push: Boolean = false) {
+    private val opening = GatedPicks(viewModelScope, gate)
+
+    /** Opens the Details page if the gate allows [movie]; [onAllowed] runs just before, for what the opener changes. */
+    fun openMovie(movie: MovieEntity, push: Boolean = false, onAllowed: () -> Unit = {}) = opening.pick(movie.categoryId) {
+        onAllowed()
         if (push) {
             _openedMovie.value?.let { current ->
                 if (movieStack.size >= 12) movieStack.removeFirst()
@@ -711,10 +764,10 @@ class MovieViewModel(
         viewModelScope.launch { detailsEnricher.fetchMovieSize(movie.sourceId, movie.remoteId) }
     }
 
-    fun openMovieById(movieId: Long) {
+    fun openMovieById(movieId: Long, onAllowed: () -> Unit = {}) {
         viewModelScope.launch {
             val movie = movieDao.getById(movieId) ?: return@launch
-            openMovie(movie, push = false)
+            openMovie(movie, push = false, onAllowed)
         }
     }
 
@@ -844,8 +897,8 @@ class MovieViewModel(
     /** Long-press "Play with external player" — always external, regardless of the global toggle. */
     fun playExternal(movie: MovieEntity) {
         viewModelScope.launch {
+            if (!gate.run(movie.categoryId) {}) return@launch
             val pid = currentProfileId()
-            if (pid != null && (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, movie.categoryId, profileDao, categoryDao) || customize.sealsCategory(pid, movie.categoryId))) return@launch
             Log.d(TAG, "playExternal movieId=${movie.id}")
             val url = resolvedUrlOrNull(movie) ?: return@launch
             val source = sourceDao.getById(movie.sourceId)
@@ -864,10 +917,17 @@ class MovieViewModel(
         }
     }
 
-    fun play(movie: MovieEntity, startPositionMs: Long = 0) {
+    /** [onAllowed] opens the player: it runs only when the gate allows [movie], before the stream is asked for. */
+    fun play(movie: MovieEntity, startPositionMs: Long = 0, onAllowed: () -> Unit = {}) {
+        viewModelScope.launch { playAllowed(movie, startPositionMs, onAllowed) }
+    }
+
+    private suspend fun playAllowed(movie: MovieEntity, startPositionMs: Long, onAllowed: () -> Unit): Boolean =
+        gate.run(movie.categoryId) { onAllowed(); start(movie, startPositionMs) }
+
+    private fun start(movie: MovieEntity, startPositionMs: Long) {
         viewModelScope.launch {
             val pid = currentProfileId()
-            if (pid != null && (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, movie.categoryId, profileDao, categoryDao) || customize.sealsCategory(pid, movie.categoryId))) return@launch
             // External player (global toggle): hand the stream URL to an external app and skip the
             // in-app engine entirely. History is still recorded (recently-watched); resume position
             // and the playing-movie HUD/progress tick are intentionally not — the external app owns
@@ -947,10 +1007,9 @@ class MovieViewModel(
 
     suspend fun playByIdAsync(movieId: Long, startPositionMs: Long = 0, onInternal: () -> Unit = {}): Boolean {
         val movie = movieDao.getById(movieId) ?: return false
-        play(movie, startPositionMs)
-        if (!settings.externalPlayerMovies.first() || movie.drmConfig != null ||
-            tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(movie.streamUrl)) onInternal()
-        return true
+        val internal = !settings.externalPlayerMovies.first() || movie.drmConfig != null ||
+            tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(movie.streamUrl)
+        return playAllowed(movie, startPositionMs) { if (internal) onInternal() }
     }
 
     /** Download states for the currently visible movies, keyed by movie id. */
@@ -959,10 +1018,10 @@ class MovieViewModel(
         .map { list -> list.filter { it.mediaType == MediaType.MOVIE }.associateBy { it.itemId } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    fun download(movie: MovieEntity) {
+    fun download(movie: MovieEntity, onAllowed: () -> Unit = {}) {
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
-            if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, movie.categoryId, profileDao, categoryDao) || customize.sealsCategory(pid, movie.categoryId)) return@launch
+            if (!gate.run(movie.categoryId) { onAllowed() }) return@launch
             downloadManager.enqueue(
                 profileId = pid,
                 mediaType = MediaType.MOVIE,

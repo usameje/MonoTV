@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -55,7 +56,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import tv.own.owntv.R
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
-import tv.own.owntv.core.settings.PlayerDpadUpDownAction
 import tv.own.owntv.core.settings.PlayerRemoteOptions
 import tv.own.owntv.core.settings.RemoteShortcutAction
 import tv.own.owntv.core.settings.RemoteShortcutPress
@@ -196,6 +196,7 @@ fun PlayerHud(
     // streams ExoPlayer can't handle). null = not a live channel; true = currently pinned to mpv.
     compatMode: Boolean? = null,
     onToggleCompatMode: (() -> Unit)? = null,
+    onRetry: () -> Unit = { player.retry() },
     // VOD engine toggle: switch THIS movie/episode between mpv and ExoPlayer (e.g. to reach tracks only
     // one engine exposes, or to try the other engine on a problem file). null = not a VOD;
     // true = currently playing on ExoPlayer.
@@ -221,6 +222,8 @@ fun PlayerHud(
     // The channel a CH+/- step moved to. The banner names it at once; the engine's metadata still
     // names the previous channel until the new stream opens, next to [zapGuide]'s new programme.
     zapChannel: DirectTuneChannelInfo? = null,
+    // Live: the channel gone to has no engine yet, so an engine's error is still about the one being left.
+    openingChannel: Boolean = false,
     // The archive's own wall-clock instant while catch-up/rewind is playing; null means the picture is
     // the present, and only the real clock shows. Drives the second, framed clock at top centre.
     // Lambda for the same reason as [timeshiftOffsetSec]: this instant advances every second too.
@@ -251,7 +254,8 @@ fun PlayerHud(
     val position = player.position.collectAsStateWithLifecycle()
     val duration by player.duration.collectAsStateWithLifecycle()
     val buffering by player.buffering.collectAsStateWithLifecycle()
-    val error by player.error.collectAsStateWithLifecycle()
+    val engineError by player.error.collectAsStateWithLifecycle()
+    val error = engineError.takeUnless { openingChannel }
     val errorInfo by player.errorInfo.collectAsStateWithLifecycle()
     val providerBackOff by player.providerBackOff.collectAsStateWithLifecycle()
     val stalledSinceMs by player.stalledSinceMs.collectAsStateWithLifecycle()
@@ -268,6 +272,9 @@ fun PlayerHud(
     val zoomMode by player.zoomMode.collectAsStateWithLifecycle()
     val speed by player.speed.collectAsStateWithLifecycle()
     val isLive = player.isLiveContent
+    // A live channel that does not play: a message over the hidden controls, so every channel key goes on
+    // working. mpv may not call itself live yet when it was given nothing to open; compatMode knows better.
+    val liveFailure = rememberLiveFailure(isLive || compatMode != null, error, errorInfo?.reason)
     val switchedToExo = stringResource(R.string.player_switch_exo)
     val switchedToMpv = stringResource(R.string.player_switch_mpv)
     val tuneNotFound = stringResource(R.string.player_channel_not_found)
@@ -325,11 +332,11 @@ fun PlayerHud(
     val reportContext = androidx.compose.ui.platform.LocalContext.current
     val reportResources = androidx.compose.ui.platform.LocalResources.current
     var wakeTick by remember { mutableIntStateOf(0) }
-    val forceShow = error != null || dialog != HudDialog.NONE
+    val forceShow = (error != null && liveFailure == null) || dialog != HudDialog.NONE
     // First Back hides the controls (instead of leaving the channel); with the controls already hidden
     // this handler is disabled, so Back falls through to the shell, which exits the player. Also disabled
     // while an error/dialog is up (a dialog handles its own Back; an error should exit).
-    BackHandler(enabled = controlsVisible && !forceShow) { controlsVisible = false }
+    BackHandler(enabled = controlsVisible && !forceShow && liveFailure == null) { controlsVisible = false }
     // Channel zap (live only): a brief "now watching" card on up/down without revealing the full HUD.
     val canZap = onChannelUp != null && onChannelDown != null
     var channelFlash by remember { mutableIntStateOf(0) }
@@ -495,7 +502,9 @@ fun PlayerHud(
     // Only for the "report this stream" button, whose readout is now gathered off the main thread.
     val hudScope = androidx.compose.runtime.rememberCoroutineScope()
 
-    LaunchedEffect(forceShow) { if (forceShow) controlsVisible = true }
+    LaunchedEffect(forceShow, liveFailure != null) {
+        if (forceShow) controlsVisible = true else if (liveFailure != null) controlsVisible = false
+    }
     LaunchedEffect(controlsVisible, player) { if (controlsVisible) player.refreshStreamChips() }
     DisposableEffect(showInfo, player) {
         if (showInfo) player.refreshStreamChips()
@@ -509,12 +518,20 @@ fun PlayerHud(
     // Keyed on the button only while the controls are hidden: with them up, the button appearing or going
     // must not move focus — it would pull a scrub on the timeline back to Play.
     val skipPillTakesFocus = showSkipPill && !controlsVisible
-    LaunchedEffect(controlsVisible, error, dialog, inert, showNextCard, skipPillTakesFocus) {
+    var hudHasFocus by remember { mutableStateOf(false) }
+    // A failure message must hear every key: focus that was lost while it is up comes back.
+    val focusLost = liveFailure != null && !hudHasFocus
+    LaunchedEffect(controlsVisible, error, dialog, inert, showNextCard, skipPillTakesFocus, liveFailure?.button, focusLost) {
         // Never steal focus while a dialog is open (its rows own it) or while a shell overlay is up
         // (inert — the overlay owns the D-pad); when either closes this re-runs and hands focus back.
         if (dialog != HudDialog.NONE || inert) return@LaunchedEffect
         // The next-episode countdown card owns focus while it's up so Play now / Cancel are reachable.
         if (showNextCard) { runCatching { nextFocus.requestFocus() }; return@LaunchedEffect }
+        if (liveFailure != null) {
+            val target = if (liveFailure.button == FailureButton.NONE) catchFocus else retryFocus
+            runCatching { target.requestFocus() }
+            return@LaunchedEffect
+        }
         if (controlsVisible) {
             val toSeek = focusSeekOnShow
             focusSeekOnShow = false
@@ -536,6 +553,7 @@ fun PlayerHud(
     var shortcutKeyCode by remember { mutableIntStateOf(android.view.KeyEvent.KEYCODE_UNKNOWN) }
     var shortcutPressedAt by remember { mutableLongStateOf(0L) }
     val okPress = remember { PlayerOkPressTracker() }
+    val failureButton = liveFailure != null && liveFailure.button != FailureButton.NONE
     val dispatchPlayerShortcut: (RemoteShortcutAction) -> Unit = { action ->
         when (action) {
             RemoteShortcutAction.OPEN_SUBTITLE_CONTROLS -> { controlsVisible = true; dialog = HudDialog.SUBS }
@@ -547,6 +565,7 @@ fun PlayerHud(
     }
     Box(
         modifier = modifier.fillMaxSize()
+            .onFocusChanged { hudHasFocus = it.hasFocus }
             .onPreviewKeyEvent { e ->
             // The 3-second "Next episode" notice at the end credits: any key stays on the credits.
             if (showNextNotice && !inert && dialog == HudDialog.NONE) {
@@ -638,11 +657,11 @@ fun PlayerHud(
             }
             // Player buttons: OK with the controls hidden. No plan (the default) leaves OK to the code below.
             if (isPlayerOkKey(e.key) && e.type != KeyEventType.Unknown) {
-                val okPlan = if (controlsVisible || showNextCard || showSkipPill || inert || dialog != HudDialog.NONE || digitsActive || onToastOk != null) null
+                val okPlan = if (controlsVisible || showNextCard || showSkipPill || inert || dialog != HudDialog.NONE || digitsActive || onToastOk != null || failureButton) null
                     else playerOkPlan(remoteOptions, PlayerOkTargets(channelList = onOpenChannelList != null, guide = isLive, programmeInfo = isLive))
                 val ok = okPress.onKey(e.type == KeyEventType.KeyDown, e.nativeKeyEvent.repeatCount, e.nativeKeyEvent.eventTime, okPlan)
                 if (ok is PlayerOkResult.Fire) when (ok.outcome) {
-                    PlayerOkOutcome.SHOW_CONTROLS -> controlsVisible = true
+                    PlayerOkOutcome.SHOW_CONTROLS -> controlsVisible = liveFailure == null
                     PlayerOkOutcome.CHANNEL_LIST -> onOpenChannelList?.invoke()
                     PlayerOkOutcome.GUIDE -> dispatchPlayerShortcut(RemoteShortcutAction.OPEN_GUIDE)
                     PlayerOkOutcome.PROGRAMME_INFO -> channelFlash++
@@ -668,16 +687,27 @@ fun PlayerHud(
                 // Player buttons can give D-pad Up/Down another job instead: Down shows the controls and
                 // Up opens the recently watched channels (the controls when there is no such list), or
                 // nothing at all. The CH keys above zap whatever the choice.
-                !controlsVisible && isLive && (e.key == Key.DirectionUp || e.key == Key.DirectionDown) -> {
-                    val up = e.key == Key.DirectionUp
-                    when (remoteOptions.dpadUpDown) {
-                        PlayerDpadUpDownAction.ZAP -> { if (canZap) zap(zapDirection(up, remoteOptions)); canZap }
-                        PlayerDpadUpDownAction.CONTROLS_AND_HISTORY -> {
-                            if (up && onOpenHistoryList != null) onOpenHistoryList() else controlsVisible = true
-                            true
-                        }
-                        PlayerDpadUpDownAction.DISABLED -> true
+                (liveFailure != null || (!controlsVisible && isLive)) && (e.key == Key.DirectionUp || e.key == Key.DirectionDown) -> {
+                    val action = LiveFailurePolicy.upDown(e.key == Key.DirectionUp, remoteOptions, canZap, onOpenHistoryList != null)
+                    when (action) {
+                        UpDownAction.NEXT -> zap(1)
+                        UpDownAction.PREVIOUS -> zap(-1)
+                        UpDownAction.HISTORY -> onOpenHistoryList?.invoke()
+                        // A failure has no controls to show.
+                        UpDownAction.CONTROLS -> controlsVisible = liveFailure == null
+                        UpDownAction.NOTHING, UpDownAction.PASS -> Unit
                     }
+                    action != UpDownAction.PASS
+                }
+                liveFailure != null && (e.key == Key.DirectionLeft || e.key == Key.DirectionRight) -> {
+                    val direction = e.key.horizontalDirection(layoutDirection) ?: HorizontalDirection.START
+                    val action = LiveFailurePolicy.side(direction, liveFailure.button, onOpenChannelList != null, onOpenHistoryList != null)
+                    when (action) {
+                        SideAction.CHANNEL_LIST -> onOpenChannelList?.invoke()
+                        SideAction.HISTORY -> onOpenHistoryList?.invoke()
+                        SideAction.BUTTONS, SideAction.NOTHING -> Unit
+                    }
+                    action != SideAction.BUTTONS
                 }
                 // Left/Right with the controls hidden: reveal them on the timeline and take the first
                 // step, so the jump is seen and holding the key goes on scrubbing the bar itself. Physical
@@ -704,7 +734,7 @@ fun PlayerHud(
                     e.key.horizontalDirection(layoutDirection) == HorizontalDirection.START -> { onOpenChannelList(); true }
                 onOpenHistoryList != null && !controlsVisible &&
                     e.key.horizontalDirection(layoutDirection) == HorizontalDirection.END -> { onOpenHistoryList(); true }
-                onToastOk != null && !controlsVisible &&
+                onToastOk != null && !controlsVisible && !failureButton &&
                     (e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter) -> { onToastOk(); true }
                 controlsVisible -> { wakeTick++; false }
                 else -> false
@@ -713,8 +743,8 @@ fun PlayerHud(
     ) {
         if (!controlsVisible && !showNextCard) {
             Box(
-                Modifier.fillMaxSize().focusRequester(catchFocus).focusable()
-                    .onKeyEvent { e -> if (e.type == KeyEventType.KeyDown && e.key != Key.Back) { controlsVisible = true; true } else false },
+                Modifier.fillMaxSize().focusRequester(catchFocus).focusable(enabled = !failureButton)
+                    .onKeyEvent { e -> if (e.type == KeyEventType.KeyDown && e.key != Key.Back) { controlsVisible = liveFailure == null; true } else false },
             )
         }
 
@@ -731,12 +761,21 @@ fun PlayerHud(
         // strip already names the channel, so only a direct tune — whose card names the channel the stream
         // is still switching to — draws here.
         val tuned = (tuneOsd as? TuneOsd.Tuned)?.info
+        // It names the channel itself, so the channel's card is away while it is up.
+        if (liveFailure != null) {
+            // The tuned channel, while the shell still names the one before.
+            val named = tuned?.takeIf { it.name != zapChannel?.name } ?: zapChannel
+            LiveFailureMessage(
+                liveFailure, rememberFailedChannel(player, named), LiveFailurePolicy.zapKeys(remoteOptions, canZap), retryFocus,
+                onRetry = onRetry, onClose = onBack,
+            )
+        }
         Column(
             modifier = Modifier.align(Alignment.TopStart)
                 .padding(start = 28.dp, top = if (controlsVisible) 92.dp else 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (isLive && (tuned != null || (showFlash && !controlsVisible))) {
+            if (liveFailure == null && isLive && (tuned != null || (showFlash && !controlsVisible))) {
                 // A fresh tune drives the card from the lookup result, not player metadata: the Stalker and
                 // mpv paths publish their metadata after an async resolve, which would show the old channel.
                 val named = tuned ?: zapChannel
@@ -763,7 +802,7 @@ fun PlayerHud(
         // stop button one stray D-pad press from the middle of a programme is not a kindness.
         RecordingBadge(modifier = Modifier.align(Alignment.TopEnd))
 
-        if (controlsVisible) {
+        if (controlsVisible && liveFailure == null) {
             // Scrims: a FLAT semi-transparent panel behind the controls, feathered to transparent only at
             // the inner edge. A pure gradient faded out exactly where the chips and the Now/Next text sit,
             // so those washed out on bright scenes; a hard-edged band would instead draw a visible seam
@@ -788,8 +827,12 @@ fun PlayerHud(
             // used to be drawn twice (here and in a floating card below), with the guide stranded on the
             // right edge — that space belongs to the history list now.
             TopBar(
-                player, isLive, listOfNotNull(engineChip) + streamChips.ifEmpty { listOfNotNull(videoRes) }, duration, onBack,
+                player, isLive,
+                // The details of the picture being left say nothing about the channel gone to.
+                listOfNotNull(engineChip) + if (openingChannel) emptyList() else streamChips.ifEmpty { listOfNotNull(videoRes) },
+                duration, onBack,
                 modifier = Modifier.align(Alignment.TopStart),
+                opening = (tuned ?: zapChannel).takeIf { openingChannel },
                 below = matchLine,
                 trailing = if (error == null) liveEpgCard else null,
                 // Hidden behind an error overlay along with the rest of the chrome: a clock ticking
@@ -919,6 +962,7 @@ fun PlayerHud(
 
         // Status overlay (always shown).
         when {
+            liveFailure != null -> Unit // its message is drawn above
             error != null -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(stringResource(R.string.player_playback_error), style = tv.own.owntv.ui.theme.stageText(40, 600), color = Color.White)
                 Spacer(Modifier.height(8.dp))
@@ -973,7 +1017,7 @@ fun PlayerHud(
                         )
                     }
                 } else {
-                    tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_retry), onClick = { player.retry() }, modifier = Modifier.focusRequester(retryFocus), icon = OwnTVIcon.PLAY, tinted = true)
+                    tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_retry), onClick = onRetry, modifier = Modifier.focusRequester(retryFocus), icon = OwnTVIcon.PLAY, tinted = true)
                 }
             }
             // A provider wait looks like loading, because that is what it is: the channel is queued behind

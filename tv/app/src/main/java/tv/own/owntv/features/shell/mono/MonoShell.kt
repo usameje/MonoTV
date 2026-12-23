@@ -132,7 +132,7 @@ internal fun MonoShell(
     val openedMovie by content.movieVm.openedMovie.collectAsStateWithLifecycle()
     val openedSeries by content.seriesVm.openedSeries.collectAsStateWithLifecycle()
     val detailsFullBleed = isDetailsFullBleed(openedMovie != null, openedSeries != null)
-    ShellContentEffects(content, selectedSection, activeProfileId, activePlaylistId, detailsOpen = detailsFullBleed)
+    ShellContentEffects(content, selectedSection, activeProfileId, activePlaylistId, detailsOpen = detailsFullBleed, preloadGuide = false)
 
     val settingsRepo = koinInject<tv.own.owntv.core.settings.SettingsRepository>()
     val audioBackKeepsPlaying by settingsRepo.audioBackKeepsPlaying.collectAsStateWithLifecycle(initialValue = true)
@@ -162,6 +162,8 @@ internal fun MonoShell(
     LaunchedEffect(selectedSection, detailsFullBleed) {
         if (shouldUpdateLastSection(tab, detailsFullBleed)) lastSection = selectedSection
     }
+    // Another page: a key held on the last one no longer counts.
+    LaunchedEffect(selectedSection, extraPage, openedMovie?.id, openedSeries?.id, playerMode) { tv.own.owntv.features.vod.mono.HeldKey.reset() }
     LaunchedEffect(detailsFullBleed) {
         if (detailsFullBleed) focus.held = false
     }
@@ -549,6 +551,19 @@ internal fun MonoShell(
                                                 onFocusBar = focusBar,
                                                 hasMultiplePlaylists = playlists.size > 1,
                                                 onOpenPlaylistPicker = host::openPlaylistPicker,
+                                                isOffline = isOffline,
+                                                onAddPlaylist = {
+                                                    content.openSourceAdd = true
+                                                    onSelectSection(MainSection.SETTINGS)
+                                                },
+                                                onAddEpg = {
+                                                    content.openEpgAdd = true
+                                                    onSelectSection(MainSection.SETTINGS)
+                                                },
+                                                guideAsked = selectedSection == MainSection.EPG,
+                                                onGuideClosed = {
+                                                    if (selectedSection == MainSection.EPG && MainSection.LIVE_TV in visibleSections) onSelectSection(MainSection.LIVE_TV)
+                                                },
                                             )
                                         } else {
                                             null

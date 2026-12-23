@@ -95,11 +95,15 @@
     <string name="content_category_lock">Lock with PIN</string>
     <!-- Translators: Shown instead of a locked category's channels, movies or series until the PIN is entered. -->
     <string name="content_category_locked_placeholder">This category is locked</string>
+    <!-- Translators: Short message when a kids profile tries to open or play something that is not meant for it. -->
+    <string name="content_not_for_profile">Not available on this profile</string>
     <!-- Translators: PIN prompt title after too many wrong PINs. "count" is how many seconds are left before the next try. -->
     <plurals name="content_category_pin_wait">
         <item quantity="one">Too many wrong PINs. Try again in <xliff:g id="count">%1$d</xliff:g> second</item>
         <item quantity="other">Too many wrong PINs. Try again in <xliff:g id="count">%1$d</xliff:g> seconds</item>
     </plurals>
+    <!-- Translators: One line in the PIN panel, saying what the PIN opens. %1$s is a category, a profile or a screen, for example "Unlocks: Settings". -->
+    <string name="content_pin_unlocks">Unlocks: <xliff:g id="target">%1$s</xliff:g></string>
     <!-- Translators: Context-menu option that opens the picker for moving an item into a combined category. -->
     <string name="content_move_to_category">Move to category…</string>
     <!-- Translators: Context-menu option on a channel inside a category the user created: take it out of that category only. The channel itself and its own provider category are unaffected. -->
@@ -241,6 +245,8 @@
     <string name="content_epg_match_prompt">Pick the guide channel for \u201c<xliff:g id="channel">%1$s</xliff:g>\u201d.</string>
     <!-- Translators: Prompt in the EPG match dialog showing the current match. "match" is the current guide channel name. -->
     <string name="content_epg_match_prompt_current">Pick the guide channel for \u201c<xliff:g id="channel">%1$s</xliff:g>\u201d. Current: <xliff:g id="match">%2$s</xliff:g></string>
+    <!-- Translators: Label in the EPG match dialog; the name of the guide channel matched now follows on the same line. -->
+    <string name="content_epg_match_current_label">Current match:</string>
     <!-- Translators: Search hint text in the EPG channel matcher. -->
     <string name="content_search_guide_channels">Search guide channels\u2026</string>
     <!-- Translators: Empty-state message when no EPG source is configured. Directs to Settings. -->

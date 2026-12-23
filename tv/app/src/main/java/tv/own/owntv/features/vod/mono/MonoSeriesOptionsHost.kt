@@ -50,6 +50,7 @@ internal fun MonoSeriesOptionsHost(vm: SeriesViewModel, series: SeriesEntity, ca
             "remove_history".takeIf { !inHistory },
         ),
         onDismiss = callbacks.dismiss,
+        continueCard = callbacks.continueCard,
     )
 }
 

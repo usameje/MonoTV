@@ -45,10 +45,10 @@ data class GuideCandidate(
  * every one of those invisible to the picker while their programmes sat in the database being drawn
  * by the guide.
  *
- * Takes only an [EpgDao] — no source store, no profile — because after the two points above there is
- * nothing else to take. That is also what makes it constructible from either app without ceremony.
+ * Only the guides a playlist's "Use the provider's guide" turned off are left out ([GuideSourceFilter]):
+ * what no read shows is nothing to match a channel to.
  */
-class GuideCandidates(private val epgDao: EpgDao) {
+class GuideCandidates(private val epgDao: EpgDao, private val guideFilter: GuideSourceFilter) {
 
     /**
      * Every guide channel, at most [limit] of each underlying table.
@@ -62,8 +62,9 @@ class GuideCandidates(private val epgDao: EpgDao) {
      */
     suspend fun all(limit: Int = MAX_CANDIDATES): List<GuideCandidate> = withContext(Dispatchers.IO) {
         val startedAt = SystemClock.elapsedRealtime()
-        val named = epgDao.guideChannelNames(limit)
-        val withProgrammes = epgDao.guideProgrammeChannelIds(limit)
+        val hidden = guideFilter.hidden()
+        val named = epgDao.guideChannelNames(limit, hidden)
+        val withProgrammes = epgDao.guideProgrammeChannelIds(limit, hidden)
         val queriedAt = SystemClock.elapsedRealtime()
         val candidates = merge(named, withProgrammes)
         CorePerf.log {

@@ -16,8 +16,8 @@ import tv.own.owntv.core.player.PlayerBudget
  * time, and this device's vendor PQ/AI logging floods logcat fast enough that OwnTV's own lines don't survive
  * to a bugreport — so this keeps its own bounded record independent of Logcat.
  *
- * Enabled by default in debug builds, disabled by default in release. Callers must redact URLs/credentials
- * before passing text in — this class does not inspect or strip anything itself.
+ * Enabled by default in debug builds, disabled by default in release. No address or host is ever written
+ * ([LogScrub]); callers must still redact credentials and leave out names, which this class cannot tell.
  */
 object LiveDiagnosticsLog {
     const val TAG = "OwnTV-LivePreviewEngine"
@@ -68,15 +68,16 @@ object LiveDiagnosticsLog {
     }
 
     /** Record one diagnostic line. Always kept in the in-memory ring; also written to Logcat + the rolling
-     *  file when [enabled]. [message] must already be redacted of URLs/credentials by the caller. */
+     *  file when [enabled]. [message] must already be redacted of credentials by the caller. */
     fun event(message: String) {
-        val line = "${timeFmt.format(LocalDateTime.now())} $message"
+        val clean = LogScrub.clean(message)
+        val line = "${timeFmt.format(LocalDateTime.now())} $clean"
         synchronized(lock) {
             ring.addLast(line)
             while (ring.size > MAX_EVENTS) ring.pollFirst()
         }
         if (enabled) {
-            android.util.Log.i(TAG, message)
+            android.util.Log.i(TAG, clean)
             writeLine(line)
         }
     }

@@ -58,7 +58,9 @@ import tv.own.owntv.features.pip.startAsHandOff
 import tv.own.owntv.ui.components.LocalTvImeMetrics
 import tv.own.owntv.ui.components.LocalTvImeWatcher
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.TvImeMetrics
 import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.text.singleLineInput
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private val FIELD_MIN_HEIGHT = 44.dp
@@ -66,6 +68,7 @@ private val ICON_SIZE = 18.dp
 private val EDIT_BORDER = 2.dp
 private const val IME_BRING_INTO_VIEW_DELAY_MS = 120L
 private const val IME_METRICS_DELAY_MS = 32L
+private const val IME_GONE_MS = 250L
 
 /**
  * Mono search input pill with optional conditional speech-recogniser microphone button.
@@ -82,6 +85,9 @@ internal fun SearchFieldRow(
     focusToResults: FocusRequester,
     uiIsRtl: Boolean,
     modifier: Modifier = Modifier,
+    placeholder: String = stringResource(R.string.search_field_hint),
+    onSubmit: (() -> Unit)? = null,
+    endsWithIme: Boolean = false,
 ) {
     val spacing = MonoThemeTokens.spacing
     val voiceAvailable = VoiceSearch.isAvailable(LocalContext.current)
@@ -93,12 +99,14 @@ internal fun SearchFieldRow(
         MonoSearchField(
             query = query,
             onQueryChange = onQueryChange,
-            placeholder = stringResource(R.string.search_field_hint),
+            placeholder = placeholder,
             pillFocus = fieldFocus,
             focusDown = focusDown,
             focusToResults = if (voiceAvailable) null else focusToResults,
             uiIsRtl = uiIsRtl,
             modifier = Modifier.weight(1f),
+            onSubmit = onSubmit,
+            endsWithIme = endsWithIme,
         )
         if (voiceAvailable) {
             VoiceSearchButton(
@@ -112,7 +120,10 @@ internal fun SearchFieldRow(
     }
 }
 
-/** The Search screen's input pill; also the field of `MonoTextInputPanel`. [onSubmit] runs on the keyboard's Search key. */
+/**
+ * The Search screen's input pill; also the field of `MonoTextInputPanel`. [onSubmit] runs on the system keyboard's
+ * Search key. With [endsWithIme] typing ends, and the pill takes the focus, once the system keyboard closes itself.
+ */
 @Composable
 internal fun MonoSearchField(
     query: String,
@@ -126,6 +137,7 @@ internal fun MonoSearchField(
     onSubmit: (() -> Unit)? = null,
     icon: OwnTVIcon = OwnTVIcon.SEARCH,
     keyboardType: KeyboardType = KeyboardType.Unspecified,
+    endsWithIme: Boolean = false,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
@@ -148,6 +160,7 @@ internal fun MonoSearchField(
     val contentColor = if (pillFocused && !editing) colors.onFocus else colors.onBackground
     val secondaryColor = if (pillFocused && !editing) colors.onFocusMuted else colors.onSurfaceMuted
     val finishEdit = { editing = false; keyboard?.hide(); runCatching { pillFocus.requestFocus() }; Unit }
+    if (endsWithIme) EndWithImeEffect(editing, finishEdit)
     Row(
         modifier
             .heightIn(min = FIELD_MIN_HEIGHT)
@@ -162,7 +175,8 @@ internal fun MonoSearchField(
             }
             .semantics { contentDescription = editCd }
             .clickable(interaction, null) { editing = true }
-            .padding(horizontal = spacing.lg, vertical = spacing.sm),
+            // No room of its own above and below: the text's line box brings it ([singleLineInput]).
+            .padding(horizontal = spacing.lg),
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -202,6 +216,26 @@ private fun SearchFieldImeEffects(
     }
 }
 
+@Composable
+private fun EndWithImeEffect(editing: Boolean, onEnd: () -> Unit) {
+    val source = LocalTvImeMetrics.current.source
+    var seen by remember(editing) { mutableStateOf(false) }
+    LaunchedEffect(editing, source) {
+        if (!editing) return@LaunchedEffect
+        if (imeOnScreen(source)) {
+            seen = true
+        } else if (seen) {
+            // A keyboard that only changes its shape is back at once.
+            delay(IME_GONE_MS)
+            onEnd()
+        }
+    }
+}
+
+/** An estimate only says a keyboard was asked for, not that one is there. */
+internal fun imeOnScreen(source: TvImeMetrics.Source): Boolean =
+    source == TvImeMetrics.Source.IME_INSET || source == TvImeMetrics.Source.VISIBLE_FRAME
+
 private fun Modifier.editingAccentBorder(
     editing: Boolean,
     shape: androidx.compose.ui.graphics.Shape,
@@ -236,15 +270,13 @@ private fun SearchBasicInput(
     keyboardType: KeyboardType = KeyboardType.Unspecified,
 ) {
     val colors = MonoThemeTokens.colors
-    val textStyle = MonoThemeTokens.typography.body.copy(
-        color = textColor,
-        textDirection = TextDirection.Content,
-    )
+    val inputStyle = MonoThemeTokens.typography.body.singleLineInput()
+    val textStyle = inputStyle.copy(color = textColor, textDirection = TextDirection.Content)
     Box(modifier, contentAlignment = Alignment.CenterStart) {
         if (query.isEmpty()) {
             MonoText(
                 placeholder,
-                style = MonoThemeTokens.typography.body,
+                style = inputStyle,
                 color = hintColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

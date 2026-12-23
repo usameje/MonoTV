@@ -23,6 +23,7 @@ internal fun HeroBodyText(
     text: String?,
     modifier: Modifier = Modifier,
     maxLines: Int = Int.MAX_VALUE,
+    minLines: Int = 1,
     style: TextStyle = MonoThemeTokens.typography.body,
     color: Color = MonoThemeTokens.colors.onSurfaceMuted,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
@@ -34,6 +35,7 @@ internal fun HeroBodyText(
         style = style,
         color = color,
         maxLines = maxLines,
+        minLines = minLines,
         overflow = if (maxLines == Int.MAX_VALUE) TextOverflow.Visible else TextOverflow.Ellipsis,
         onTextLayout = onTextLayout,
     )

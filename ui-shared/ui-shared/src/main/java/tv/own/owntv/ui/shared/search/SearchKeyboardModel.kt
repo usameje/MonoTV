@@ -2,22 +2,25 @@ package tv.own.owntv.ui.shared.search
 
 import kotlin.math.roundToInt
 
-/** On-screen keyboard layouts covering every language shipped by MonoTV. */
-enum class SearchKeyboardLayout(val badge: String, val isoCode: String, val endonym: String) {
-    ENGLISH("EN", "EN", "English"),
-    ARABIC("عربي", "AR", "العربية"),
-    KURDISH("کوردی", "KU", "کوردیی ناوەندی"),
-    GERMAN("DE", "DE", "Deutsch"),
-    FRENCH("FR", "FR", "Français"),
-    SPANISH("ES", "ES", "Español"),
-    PORTUGUESE("PT", "PT", "Português"),
-    TURKISH("TR", "TR", "Türkçe"),
-    NORDIC("NO", "NO", "Dansk / Norsk"),
-    SWEDISH("SV", "SV", "Svenska"),
-    POLISH("PL", "PL", "Polski"),
-    QWERTZ("CZ", "CS", "Čeština / Magyar"),
-    RUSSIAN("РУ", "RU", "Русский"),
-    UKRAINIAN("УК", "UK", "Українська"),
+/**
+ * On-screen keyboard layouts covering every language shipped by MonoTV. [isoCode] is the language key's single
+ * code; [codes] names every language the layout serves, in the order of [endonym]. Codes are never translated.
+ */
+enum class SearchKeyboardLayout(val isoCode: String, val endonym: String, val codes: String = isoCode) {
+    ENGLISH("EN", "English"),
+    ARABIC("AR", "العربية"),
+    KURDISH("KU", "کوردیی ناوەندی"),
+    GERMAN("DE", "Deutsch"),
+    FRENCH("FR", "Français"),
+    SPANISH("ES", "Español"),
+    PORTUGUESE("PT", "Português"),
+    TURKISH("TR", "Türkçe"),
+    NORDIC("NO", "Dansk / Norsk", "DA / NO"),
+    SWEDISH("SV", "Svenska"),
+    POLISH("PL", "Polski"),
+    QWERTZ("CS", "Čeština / Magyar", "CS / HU"),
+    RUSSIAN("RU", "Русский"),
+    UKRAINIAN("UK", "Українська"),
 }
 
 /** Non-character action buttons shown alongside the search keyboard character grid. */

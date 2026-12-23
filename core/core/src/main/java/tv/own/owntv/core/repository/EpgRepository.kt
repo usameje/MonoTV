@@ -54,6 +54,7 @@ class EpgRepository(
     private val bulkInsertHelper: BulkInsertHelper,
     private val sourceDao: tv.own.owntv.core.database.dao.SourceDao,
     private val stalkerEpg: tv.own.owntv.core.stalker.StalkerEpgLoader,
+    private val guideFilter: tv.own.owntv.core.epg.GuideSourceFilter,
 ) {
 
     /** Where a source's downloaded XMLTV is cached, so a later smart-match can top up programmes from it
@@ -805,12 +806,14 @@ class EpgRepository(
             }.onFailure { Log.w("EpgRepository", "cacheFill parse failed storeId=$storeId (other sources unaffected)", it) }
         }
 
+        val hidden = guideFilter.hidden()
         val filled = HashSet<String>()
         for ((key, rows) in collected) {
             if (rows.isEmpty()) continue
             epgDao.clearChannelForSources(key, storeIds)
             rows.chunked(QUERY_CHUNK).forEach { epgDao.upsertProgrammes(it) }
-            filled += key
+            // A guide that is left out fills nothing the user sees: another feed may still have to be fetched.
+            if (rows.any { it.sourceId !in hidden }) filled += key
         }
         // Only the ids the cache actually yielded programmes for count as handled. A fresh cache that
         // contains none of them (stale file, or a channel whose programmes weren't in the earlier tee'd
@@ -899,7 +902,8 @@ class EpgRepository(
      * catch-up Xtream channel, or asked too recently), so a caller pacing its requests can skip ahead.
      */
     internal suspend fun fillArchiveGuide(channel: ChannelEntity, cust: SectionCustomizations): Int? = withContext(Dispatchers.IO) {
-        if (!channel.catchup) return@withContext null
+        val hidden = guideFilter.hidden()
+        if (!channel.catchup || channel.sourceId in hidden) return@withContext null
         val streamId = channel.remoteId?.takeIf { it.isNotBlank() } ?: return@withContext null
         // Trimmed and lower-cased, the way the guide stores and reads its ids.
         val key = epgKeyOf(channel, cust) ?: return@withContext null
@@ -914,7 +918,7 @@ class EpgRepository(
             val listings = xtream.getArchiveSchedule(source, streamId)
             val from = ArchiveGuidePlan.windowStart(now, channel.catchupDays, WINDOW_BACK_MS)
             val store = ArchiveGuidePlan.storeId(channel.sourceId)
-            val (own, feeds) = epgDao.programmeSummariesForChannel(key, from, Long.MAX_VALUE)
+            val (own, feeds) = epgDao.programmeSummariesForChannel(key, from, Long.MAX_VALUE, hidden)
                 .partition { it.sourceId == store }
             val keep = ArchiveGuidePlan.toStore(
                 listings,

@@ -21,8 +21,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import tv.own.owntv.core.content.AdultCategoryClassifier
 import tv.own.owntv.core.customize.CustomizationStore
@@ -49,12 +47,11 @@ import tv.own.owntv.features.home.ContinueCard
 import tv.own.owntv.features.home.toContinueCard
 
 /**
- * Shared Level 1 / Level 2 state & bounded lazy preview loader for Movies and Series in `MonoShell`.
+ * Shared Level 1 / Level 2 state and the rows of the Movies and Series hubs in `MonoShell`.
  *
  * Guardrails:
- * - One-shot `PagingSource.load(Refresh(null, 20, false))` on `Dispatchers.IO` with bounded concurrency
- *   (`Semaphore(3)`) and zero retained `PagingSource` instances.
- * - Bounded LRU cache (max 40 categories) cleared immediately on profile/source/hidden/sealed changes.
+ * - One-shot `PagingSource.load(Refresh(...))` on `Dispatchers.IO` and zero retained `PagingSource` instances.
+ * - Artwork and facts are cleared immediately on profile/source/hidden/sealed changes.
  * - Strictly excludes hidden and PIN-locked/sealed categories from all Level 1 rows.
  * - Rows warm TMDB artwork from the cache (zero bulk network calls); a focused title, or a visible
  *   card without a picture, is resolved on demand (see [MonoVodFacts]).
@@ -90,24 +87,43 @@ internal class MonoVodHubViewModel(
         val blockedCategoryIds: Set<Long>,
     )
 
-    private val previewGate = Semaphore(MonoBrowseMetrics.PreviewConcurrency)
+    private val _movieImdbRatings = MutableStateFlow<Map<Long, Double>>(emptyMap())
+    val movieImdbRatings: StateFlow<Map<Long, Double>> = _movieImdbRatings.asStateFlow()
 
-    val movieFacts = MonoVodFacts<MovieEntity>(viewModelScope, { it.id }, metadata::browseDetails) { id, row ->
+    val movieFacts = MonoVodFacts<MovieEntity>(
+        viewModelScope, { it.id },
+        stored = { metadata.storedDetails(it).also { _ -> noteImdb(it) } },
+        fetch = { metadata.browseDetails(it).also { _ -> noteImdb(it) } },
+    ) { id, row ->
         row.toCachedArtwork()?.let { art -> _movieArtwork.update { it + (id to art) } }
     }
-    val seriesFacts = MonoVodFacts<SeriesEntity>(viewModelScope, { it.id }, metadata::browseDetails) { id, row ->
+    private val _seriesImdbRatings = MutableStateFlow<Map<Long, Double>>(emptyMap())
+    val seriesImdbRatings: StateFlow<Map<Long, Double>> = _seriesImdbRatings.asStateFlow()
+
+    val seriesFacts = MonoVodFacts<SeriesEntity>(
+        viewModelScope, { it.id },
+        stored = { metadata.storedDetails(it).also { _ -> noteImdb(it) } },
+        fetch = { metadata.browseDetails(it).also { _ -> noteImdb(it) } },
+    ) { id, row ->
         row.toCachedArtwork()?.let { art -> _seriesArtwork.update { it + (id to art) } }
     }
 
-    private val holdHintSeen = settings.browseHoldHintSeen.stateIn(viewModelScope, SharingStarted.Eagerly, true)
-    private var holdHintClaimed = false
+    /** The IMDb score of a title without a stored rating, before its facts show: the hero never names TMDB's first. */
+    private suspend fun noteImdb(movie: MovieEntity) {
+        if (movie.effectiveRatingX10 != null) return
+        val localKey = MetadataRepository.movieLocalKey(movie)
+        val streamId = movie.remoteId?.takeIf(String::isNotBlank) ?: localKey
+        val found = metadata.localImdbRatings(movie.sourceId, MediaType.MOVIE.name, listOf(streamId), mapOf(localKey to streamId))[streamId] ?: return
+        _movieImdbRatings.update { (if (it.size > 400) emptyMap() else it) + (movie.id to found) }
+    }
 
-    /** True once ever: the caller shows the "Hold OK" hint. */
-    fun claimHoldHint(): Boolean {
-        if (holdHintSeen.value || holdHintClaimed) return false
-        holdHintClaimed = true
-        viewModelScope.launch { settings.markBrowseHoldHintSeen() }
-        return true
+    /** The IMDb score of a title without a stored rating, before its facts show: the hero never names TMDB's first. */
+    private suspend fun noteImdb(series: SeriesEntity) {
+        if (series.effectiveRatingX10 != null) return
+        val localKey = MetadataRepository.seriesLocalKey(series)
+        val streamId = series.remoteId?.takeIf(String::isNotBlank) ?: localKey
+        val found = metadata.localImdbRatings(series.sourceId, MediaType.SERIES.name, listOf(streamId), mapOf(localKey to streamId))[streamId] ?: return
+        _seriesImdbRatings.update { (if (it.size > 400) emptyMap() else it) + (series.id to found) }
     }
 
     val movies = MonoBrowseNav()
@@ -160,7 +176,7 @@ internal class MonoVodHubViewModel(
             } else {
                 combine(favoriteDao.observeFavoriteIds(s.profileId, MediaType.MOVIE), favoritesTick) { _, _ -> }
                     .map {
-                        movieDao.snapshotFavoritesManual(s.profileId, ContentOrderEntity.FAV_CONTEXT, s.sourceIds, FAVORITE_CANDIDATES)
+                        VodPerf.read("favorites") { movieDao.snapshotFavoritesManual(s.profileId, ContentOrderEntity.FAV_CONTEXT, s.sourceIds, FAVORITE_CANDIDATES) }
                             .filterNot { it.categoryId != null && it.categoryId in s.blockedCategoryIds }
                             .take(MonoBrowseMetrics.RowPreviewLimit)
                     }
@@ -176,7 +192,7 @@ internal class MonoVodHubViewModel(
             } else {
                 combine(favoriteDao.observeFavoriteIds(s.profileId, MediaType.SERIES), favoritesTick) { _, _ -> }
                     .map {
-                        seriesDao.snapshotFavoritesManual(s.profileId, ContentOrderEntity.FAV_CONTEXT, s.sourceIds, FAVORITE_CANDIDATES)
+                        VodPerf.read("favorites") { seriesDao.snapshotFavoritesManual(s.profileId, ContentOrderEntity.FAV_CONTEXT, s.sourceIds, FAVORITE_CANDIDATES) }
                             .filterNot { it.categoryId != null && it.categoryId in s.blockedCategoryIds }
                             .take(MonoBrowseMetrics.RowPreviewLimit)
                     }
@@ -216,10 +232,6 @@ internal class MonoVodHubViewModel(
     private val _movieRecent = MutableStateFlow<List<MovieEntity>>(emptyList())
     val movieRecent: StateFlow<List<MovieEntity>> = _movieRecent.asStateFlow()
 
-    private val _movieCatPreviews = MutableStateFlow<Map<Long, List<MovieEntity>>>(emptyMap())
-    val movieCatPreviews: StateFlow<Map<Long, List<MovieEntity>>> = _movieCatPreviews.asStateFlow()
-    private val movieLoadingCats = HashSet<Long>()
-
     val seriesContinue: StateFlow<List<SeriesEntity>> = combine(seriesScope, continueFeed.map { it.series }.distinctUntilChanged()) { s, items -> s to items }
         .mapLatest { (s, items) -> continueSeries(s, items) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -256,10 +268,6 @@ internal class MonoVodHubViewModel(
     private val _seriesRecent = MutableStateFlow<List<SeriesEntity>>(emptyList())
     val seriesRecent: StateFlow<List<SeriesEntity>> = _seriesRecent.asStateFlow()
 
-    private val _seriesCatPreviews = MutableStateFlow<Map<Long, List<SeriesEntity>>>(emptyMap())
-    val seriesCatPreviews: StateFlow<Map<Long, List<SeriesEntity>>> = _seriesCatPreviews.asStateFlow()
-    private val seriesLoadingCats = HashSet<Long>()
-
     private val _movieArtwork = MutableStateFlow<Map<Long, CachedArtwork>>(emptyMap())
     val movieArtwork: StateFlow<Map<Long, CachedArtwork>> = _movieArtwork.asStateFlow()
 
@@ -283,68 +291,30 @@ internal class MonoVodHubViewModel(
     init {
         viewModelScope.launch {
             movieScope.collect { scope ->
-                movieLoadingCats.clear()
-                _movieCatPreviews.value = emptyMap()
                 _movieArtwork.value = emptyMap()
                 _movieSlides.value = emptyList()
                 _movieTrailerKeys.value = emptyMap()
                 movieFacts.clear()
+                _movieImdbRatings.value = emptyMap()
                 loadMovieHighlights(scope)
                 loadMovieSlides(scope)
             }
         }
         viewModelScope.launch {
             seriesScope.collect { scope ->
-                seriesLoadingCats.clear()
-                _seriesCatPreviews.value = emptyMap()
                 _seriesArtwork.value = emptyMap()
                 _seriesSlides.value = emptyList()
                 _seriesTrailerKeys.value = emptyMap()
                 seriesFacts.clear()
+                _seriesImdbRatings.value = emptyMap()
                 loadSeriesHighlights(scope)
                 loadSeriesSlides(scope)
             }
         }
     }
 
-    fun requestMovieCategoryPreview(categoryId: Long) {
-        val scope = movieScope.value
-        if (scope.profileId < 0 || categoryId in scope.blockedCategoryIds) return
-        if (categoryId in _movieCatPreviews.value || !movieLoadingCats.add(categoryId)) return
-        viewModelScope.launch {
-            try {
-                val items = previewGate.withPermit {
-                    loadOneShotPage(MonoBrowseMetrics.RowPreviewLimit) { movieDao.pagingByCategory(categoryId) }
-                }
-                if (movieScope.value != scope) return@launch
-                _movieCatPreviews.update { trimCache(it + (categoryId to items)) }
-                warmMovieArtwork(items)
-            } finally {
-                movieLoadingCats.remove(categoryId)
-            }
-        }
-    }
-
-    fun requestSeriesCategoryPreview(categoryId: Long) {
-        val scope = seriesScope.value
-        if (scope.profileId < 0 || categoryId in scope.blockedCategoryIds) return
-        if (categoryId in _seriesCatPreviews.value || !seriesLoadingCats.add(categoryId)) return
-        viewModelScope.launch {
-            try {
-                val items = previewGate.withPermit {
-                    loadOneShotPage(MonoBrowseMetrics.RowPreviewLimit) { seriesDao.pagingByCategory(categoryId) }
-                }
-                if (seriesScope.value != scope) return@launch
-                _seriesCatPreviews.update { trimCache(it + (categoryId to items)) }
-                warmSeriesArtwork(items)
-            } finally {
-                seriesLoadingCats.remove(categoryId)
-            }
-        }
-    }
-
     private suspend fun rankedMovie(scope: ScopeKey, limit: Int): List<MovieEntity> = withContext(Dispatchers.IO) {
-        ratingDao.topRankedMovies(scope.sourceIds, limit * RANKED_COPIES)
+        VodPerf.read("ranked") { ratingDao.topRankedMovies(scope.sourceIds, limit * RANKED_COPIES) }
             .filterNot { it.categoryId != null && it.categoryId in scope.blockedCategoryIds }
             .oncePerTitle { monoTitleKey(it.providerTmdbId, it.canonicalTitle, it.parsedYear, it.name) }
             .take(limit)
@@ -359,7 +329,7 @@ internal class MonoVodHubViewModel(
         val blocked = scope.blockedCategoryIds
         val limit = MonoBrowseMetrics.RowPreviewLimit
         val top = rankedMovie(scope, limit)
-        val recent = loadOneShotPage(limit * 2) { movieDao.pagingAllDateAdded(scope.sourceIds) }
+        val recent = VodPerf.read("recent") { loadOneShotPage(limit * 2) { movieDao.pagingAllDateAdded(scope.sourceIds) } }
             .filterNot { it.categoryId != null && it.categoryId in blocked }
             .take(limit)
         if (movieScope.value != scope) return
@@ -369,7 +339,7 @@ internal class MonoVodHubViewModel(
     }
 
     private suspend fun rankedSeries(scope: ScopeKey, limit: Int): List<SeriesEntity> = withContext(Dispatchers.IO) {
-        ratingDao.topRankedSeries(scope.sourceIds, limit * RANKED_COPIES)
+        VodPerf.read("ranked") { ratingDao.topRankedSeries(scope.sourceIds, limit * RANKED_COPIES) }
             .filterNot { it.categoryId != null && it.categoryId in scope.blockedCategoryIds }
             .oncePerTitle { monoTitleKey(it.providerTmdbId, it.canonicalTitle, it.parsedYear, it.name) }
             .take(limit)
@@ -384,7 +354,7 @@ internal class MonoVodHubViewModel(
         val blocked = scope.blockedCategoryIds
         val limit = MonoBrowseMetrics.RowPreviewLimit
         val top = rankedSeries(scope, limit)
-        val recent = loadOneShotPage(limit * 2) { seriesDao.pagingAllDateAdded(scope.sourceIds) }
+        val recent = VodPerf.read("recent") { loadOneShotPage(limit * 2) { seriesDao.pagingAllDateAdded(scope.sourceIds) } }
             .filterNot { it.categoryId != null && it.categoryId in blocked }
             .take(limit)
         if (seriesScope.value != scope) return
@@ -497,29 +467,15 @@ internal suspend fun <T : Any> loadOneShotPage(
     (result as? PagingSource.LoadResult.Page)?.data.orEmpty().take(limit)
 }
 
-internal fun <K, V> trimCache(
-    map: Map<K, V>,
-    maxEntries: Int = MonoBrowseMetrics.MaxCachedCategoryPreviews,
-): Map<K, V> {
-    if (map.size <= maxEntries) return map
-    val dropCount = map.size - maxEntries
-    val out = LinkedHashMap<K, V>(maxEntries)
-    var skipped = 0
-    for ((k, v) in map) {
-        if (skipped < dropCount) skipped++ else out[k] = v
-    }
-    return out
-}
-
 /** Where focus returns after Details or the player closes over the 2-level Movies or Series browse. */
 internal sealed interface MonoVodRestore {
     /** The hero's Play (expanded hero) takes the focus back. */
     data object Hero : MonoVodRestore
 
-    /** A hub row: [rowKey] is a `HUB_ROW_*`/category-row key, [cardKey] the item id (or a marker). */
+    /** A hub row: [rowKey] is a `HUB_ROW_*` key, [cardKey] the item id (or a marker). */
     data class Hub(val rowKey: String, val cardKey: Any?) : MonoVodRestore
 
-    /** A Level 2 grid card. */
-    data class Grid(val cardId: Long) : MonoVodRestore
+    /** A Level 2 grid card, and where it was in the whole list ([index]) in case it is gone by then. */
+    data class Grid(val cardId: Long, val index: Int) : MonoVodRestore
 }
 

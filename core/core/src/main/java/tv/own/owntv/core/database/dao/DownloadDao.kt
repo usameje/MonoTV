@@ -28,6 +28,10 @@ interface DownloadDao {
     @Query("SELECT * FROM downloads WHERE profileId = :profileId ORDER BY createdAt DESC")
     fun observeForProfile(profileId: Long): Flow<List<DownloadEntity>>
 
+    /** Every profile's rows that have a file, to tell which category a file on the drive belongs to. */
+    @Query("SELECT * FROM downloads WHERE filePath IS NOT NULL")
+    suspend fun withFile(): List<DownloadEntity>
+
     /** Episode downloads belonging to one series (for the series poster-panel aggregate status strip). */
     @Query(
         "SELECT d.* FROM downloads d INNER JOIN episodes e ON e.id = d.itemId " +

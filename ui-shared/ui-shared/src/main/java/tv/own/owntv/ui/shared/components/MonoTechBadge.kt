@@ -15,7 +15,6 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
-import tv.own.owntv.ui.shared.theme.BADGE_FILL_ALPHA
 import tv.own.owntv.ui.shared.theme.MonoColors
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -79,7 +78,7 @@ internal fun techBadgeColors(
         warning -> colors.error.copy(alpha = 0.22f)
         onPicture -> colors.badgeOnPicture
         onFocusFill -> colors.onFocus.copy(alpha = FOCUSED_FILL_ALPHA)
-        else -> colors.onBackground.copy(alpha = BADGE_FILL_ALPHA)
+        else -> colors.badgeFill
     }
     val textInk = when {
         warning -> colors.error

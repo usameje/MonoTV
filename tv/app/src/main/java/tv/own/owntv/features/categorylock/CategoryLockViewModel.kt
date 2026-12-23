@@ -31,7 +31,7 @@ class CategoryLockViewModel(
     private val launcher: LauncherIntegrationRepository,
 ) : ViewModel() {
     private val flow = CategoryLockFlow(
-        viewModelScope, settings, profileDao, categoryDao, customize, session, limiters.of(PinDoor.CATEGORY), onLocksChanged = ::refreshHomeRows,
+        viewModelScope, settings, profileDao, categoryDao, customize, session, limiters.of(PinDoor.CATEGORY), perVisit = true, onLocksChanged = ::refreshHomeRows,
     )
 
     val ui: StateFlow<CategoryLockUi> = flow.ui

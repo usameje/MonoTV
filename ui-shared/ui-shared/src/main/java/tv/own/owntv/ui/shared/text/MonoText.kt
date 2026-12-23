@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.em
 import tv.own.owntv.ui.shared.theme.MonoFormFactor
 import tv.own.owntv.ui.shared.theme.MonoTheme
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -49,6 +50,18 @@ fun TextStyle.control(): TextStyle = merge(
         platformStyle = PlatformTextStyle(includeFontPadding = false),
         lineHeightStyle = ControlLineHeight,
         baselineShift = ControlBaselineShift,
+    ),
+)
+
+/**
+ * The style of the text in a single-line input. A text field cuts at its line box, which Compose trims to the
+ * font's own ascent and descent; Arabic tails reach lower. This box has the same room above and below the
+ * letters, so they stay centred and nothing is cut (SingleLineInputTest).
+ */
+fun TextStyle.singleLineInput(): TextStyle = merge(
+    TextStyle(
+        lineHeight = 1.8.em,
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
     ),
 )
 

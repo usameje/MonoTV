@@ -22,7 +22,12 @@ data class LiveRequest(
  * Why a live engine let a channel go. [text] is for the log only; the ladder reads [httpStatus], so a
  * reworded sentence cannot change what it learns.
  */
-data class HandOver(val text: String, val httpStatus: Int? = null) {
+data class HandOver(
+    val text: String,
+    val httpStatus: Int? = null,
+    /** The provider refused every media segment to ExoPlayer (see [SegmentRefusals]). */
+    val segmentsRefused: Boolean = false,
+) {
     /** The panel refused the *request* (busy, forbidden, rate-limited): nothing about the format. */
     val refused: Boolean get() = httpStatus?.let { LiveStreamQuirks.isRequestRefusal(it) } == true
 
@@ -64,8 +69,18 @@ interface LiveEngines {
     val exoStillReconnecting: Boolean get() = false
     /** ExoPlayer cannot play this stream's content (see [LivePreviewEngine.contentBroken]). */
     val exoContentBroken: Boolean get() = false
+    /** ExoPlayer's error is the last word: no format and no other engine can change it (see [LivePreviewEngine.terminal]). */
+    val exoTerminal: Boolean get() = false
+    /** ExoPlayer has shown a picture of what it holds; for the log only. */
+    val exoHasPicture: Boolean get() = false
+
+    /** Wait until ExoPlayer's first picture is on screen, at most [limitMs] (see [LivePreviewEngine.awaitPicture]). */
+    suspend fun awaitExoPicture(limitMs: Long) {}
+
     /** Whether mpv holds a stream (full-screen live, a film, a catch-up). */
     val mpvHasStream: Boolean
+    /** mpv was told to stop and has not finished yet: it may still hold the provider's connection. */
+    val mpvReleasing: Boolean get() = false
 
     fun exoPlay(url: String, muted: Boolean, request: LiveRequest)
     fun exoSetMuted(muted: Boolean)
@@ -103,6 +118,9 @@ interface LiveEngines {
      */
     suspend fun awaitMpvFailure(): String
 
+    /** Wait until mpv really shows a picture; for sound alone, for ever. */
+    suspend fun awaitMpvPicture() { kotlinx.coroutines.awaitCancellation() }
+
     /** The Stalker re-resolve hook, installed on both engines, or cleared with null. */
     fun setReconnectProvider(provider: ReconnectUrlProvider?)
 
@@ -131,7 +149,11 @@ class EnginePair(private val exo: LivePreviewEngine, private val mpv: OwnTVPlaye
     override val exoFailed: Boolean get() = exo.state.value == LivePreviewEngine.State.ERROR
     override val exoStillReconnecting: Boolean get() = exo.stillReconnecting
     override val exoContentBroken: Boolean get() = exo.contentBroken
+    override val exoTerminal: Boolean get() = exo.terminal
+    override val exoHasPicture: Boolean get() = exo.hasPicture
+    override suspend fun awaitExoPicture(limitMs: Long) = exo.awaitPicture(limitMs)
     override val mpvHasStream: Boolean get() = mpv.hasActiveStream
+    override val mpvReleasing: Boolean get() = mpv.releasing
 
     override fun exoPlay(url: String, muted: Boolean, request: LiveRequest) = exo.play(url, muted, request)
 
@@ -177,6 +199,10 @@ class EnginePair(private val exo: LivePreviewEngine, private val mpv: OwnTVPlaye
 
     override suspend fun awaitMpvFailure(): String =
         mpv.error.first { it != null && it != PlaybackFailure.NoInternet }.toString()
+
+    override suspend fun awaitMpvPicture() {
+        combine(mpv.playbackStarted, mpv.videoSize) { started, size -> started && size != null }.first { it }
+    }
 
     override fun setReconnectProvider(provider: ReconnectUrlProvider?) {
         exo.reconnectUrlProvider = provider

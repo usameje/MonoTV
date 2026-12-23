@@ -56,6 +56,7 @@ import tv.own.owntv.core.sports.model.StandingsRow
 import tv.own.owntv.core.sports.model.StandingsTable
 import tv.own.owntv.mobile.R
 import tv.own.owntv.mobile.ui.components.ChannelLogoImage
+import tv.own.owntv.mobile.ui.components.MeasuredQualityTag
 import tv.own.owntv.mobile.ui.components.MobileBottomSheet
 import tv.own.owntv.mobile.ui.components.MobileIcons
 import tv.own.owntv.mobile.ui.stage.LocalStagePalette
@@ -385,7 +386,7 @@ private fun Side(team: tv.own.owntv.core.sports.model.Team?, m: Match, onOpenTea
 }
 
 /**
- * One channel under Watch live: logo, name with its quality tag, why it is listed (in the tier's colour),
+ * One channel under Watch live: logo, name with its measured quality, why it is listed (in the tier's colour),
  * and its country. [playing] marks the one on screen (the player's Other channels).
  */
 @Composable
@@ -398,7 +399,7 @@ internal fun ChannelRow(o: WatchOption, m: Match, onClick: () -> Unit, onHold: (
         Column(Modifier.weight(1f)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(o.facets.name, style = stageText(13.5f, 700), color = palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                qualityTag(o.facets.qualityRank)?.let { StageTag(it) }
+                MeasuredQualityTag(o.channel)
             }
             val (color, text) = when {
                 playing -> palette.muted to stringResource(R.string.sports_playing_now)

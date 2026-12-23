@@ -37,6 +37,11 @@ class CategoryLockFlow(
     private val customize: CustomizationStore,
     private val session: CategoryUnlockSession,
     private val limiter: PinAttemptLimiter,
+    /**
+     * The PIN opens a category for one visit: every other one closes, a long-press action runs without
+     * opening its category, and Back on the popup drops a check still running.
+     */
+    private val perVisit: Boolean = false,
     private val onLocksChanged: suspend (profileId: Long) -> Unit = {},
 ) {
     private val keys = CategoryRailEditor(customize, categoryDao, profileDao)
@@ -48,6 +53,7 @@ class CategoryLockFlow(
     val closed: SharedFlow<CategoryLockClosed> = _closed.asSharedFlow()
 
     private var countdown: Job? = null
+    private var pinCheck: Job? = null
 
     /** A PIN popup is up: the category sheet behind it must not close when it loses focus. */
     val prompting: Boolean get() = _ui.value.prompt != null
@@ -82,6 +88,7 @@ class CategoryLockFlow(
     /** Back or Cancel: a locked category stays locked. */
     fun dismiss() {
         val prompt = _ui.value.prompt ?: return
+        if (perVisit) pinCheck?.cancel()
         close(prompt, opened = false)
     }
 
@@ -102,10 +109,11 @@ class CategoryLockFlow(
     }
 
     private fun checkPin(prompt: CategoryLockPrompt, pin: String) {
-        scope.launch {
+        pinCheck = scope.launch {
             val pid = profileId() ?: return@launch
             // Read before the check: a relock while it runs (the app left the screen) voids this entry.
             val relocks = session.epoch()
+            val visit = session.visit()
             val stored = settings.customizePin(pid).first()
             // No stored PIN means nothing to check against: Pin.verifyCustomize would let any entry through.
             when (val result = limiter.attempt { stored != null && Pin.verifyCustomize(pin, stored) }) {
@@ -114,7 +122,12 @@ class CategoryLockFlow(
                     // The PIN was the profile's that was active when it was typed; another one may be now.
                     if (profileId() != pid) return@launch close(prompt, opened = false)
                     if (prompt is CategoryLockPrompt.Open) {
-                        if (!session.unlock(pid, prompt.type, catKey, since = relocks)) return@launch close(prompt, opened = false)
+                        val opened = when {
+                            !perVisit -> session.unlock(pid, prompt.type, catKey, since = relocks)
+                            prompt.then != null -> session.visit() == visit
+                            else -> session.unlockOnly(pid, prompt.type, catKey, visit)
+                        }
+                        if (!opened) return@launch close(prompt, opened = false)
                     } else {
                         customize.setCategoryLocked(pid, prompt.type, catKey, false)
                         onLocksChanged(pid)

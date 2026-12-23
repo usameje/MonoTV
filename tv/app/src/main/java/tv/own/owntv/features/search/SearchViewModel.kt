@@ -39,6 +39,9 @@ import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.repository.ActiveProfileSources
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.core.categorylock.onProfileSwitch
+import tv.own.owntv.core.live.ChannelHeading
+import tv.own.owntv.core.live.ChannelHeadingIndex
 
 private const val SEARCH_DEBOUNCE_MS = 300L
 private const val MIN_QUERY_LENGTH = 2
@@ -60,11 +63,13 @@ class SearchViewModel(
     private val settings: SettingsRepository,
     private val searchReader: SearchReader,
     private val metadata: MetadataRepository,
+    private val headingIndex: ChannelHeadingIndex,
 ) : ViewModel() {
 
     private data class CachedQueryResults(
         val sources: ActiveProfileSources,
         val query: String,
+        val hiddenGuides: Set<Long>,
         val results: SearchResults,
     )
 
@@ -77,6 +82,10 @@ class SearchViewModel(
     private val ctx: StateFlow<ActiveProfileSources> = activeProfileSources(settings, sourceDao)
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, ActiveProfileSources(-1L, emptyList()))
+
+    private val headings: StateFlow<Map<Long, ChannelHeading>> = ctx
+        .flatMapLatest { headingIndex.observe(it.profileId, it.liveSourceIds) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(FLOW_KEEP_ALIVE_MS), emptyMap())
 
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
@@ -96,15 +105,17 @@ class SearchViewModel(
     val results: StateFlow<SearchResults> = combine(
         _query.map { it.trim() }.distinctUntilChanged(),
         ctx,
-    ) { q, sources -> q to sources }
-        .transformLatest { (q, sources) ->
+        searchReader.hiddenGuides,
+        ::Triple,
+    )
+        .transformLatest { (q, sources, hidden) ->
             if (q.length < MIN_QUERY_LENGTH) {
                 cachedQuery = null
                 _isSearching.value = false
                 emit(SearchResults())
                 return@transformLatest
             }
-            val hit = cachedQuery?.takeIf { it.sources == sources && it.query == q }
+            val hit = cachedQuery?.takeIf { it.sources == sources && it.query == q && it.hiddenGuides == hidden }
             if (hit != null) {
                 _isSearching.value = false
                 emit(hit.results)
@@ -113,10 +124,12 @@ class SearchViewModel(
             _isSearching.value = true
             delay(SEARCH_DEBOUNCE_MS)
             val found = search(q, sources)
-            cachedQuery = CachedQueryResults(sources, q, found)
+            cachedQuery = CachedQueryResults(sources, q, hidden, found)
             emit(found)
             _isSearching.value = false
         }
+        // A playlist's divider rows are no channels to find.
+        .combine(headings) { found, h -> if (h.isEmpty()) found else found.copy(channels = found.channels.filterNot { it.channel.id in h }) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(FLOW_KEEP_ALIVE_MS), SearchResults())
 
     val recentSearches: StateFlow<List<String>> = settings.recentSearches
@@ -183,11 +196,18 @@ class SearchViewModel(
     ) { catalog, focused -> catalog + focused }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(FLOW_KEEP_ALIVE_MS), emptyMap())
 
+    private val focusedLookup = tv.own.owntv.features.vod.mono.FocusedLookup()
     private val _focusedVod = MutableStateFlow<Any?>(null)
     private val _resolvedVodMeta = MutableStateFlow<Map<String, MetadataCacheEntity>>(emptyMap())
     val resolvedVodMeta: StateFlow<Map<String, MetadataCacheEntity>> = _resolvedVodMeta.asStateFlow()
 
     init {
+        viewModelScope.onProfileSwitch(settings.activeProfileId) {
+            setQuery("")
+            setIntent(null)
+            _kinds.value = emptySet()
+            lastFocusKey = null
+        }
         viewModelScope.launch {
             _focusedVod.collectLatest { item ->
                 val key = vodFocusKey(item) ?: return@collectLatest
@@ -195,8 +215,11 @@ class SearchViewModel(
                     observeFocusedLocalRating(key, item)
                     return@collectLatest
                 }
-                delay(MetadataRepository.FOCUS_DEBOUNCE_MS)
-                val cache = resolveVodMetadata(item)
+                focusedLookup.beforeStored()
+                val cache = storedVodMetadata(item) ?: run {
+                    focusedLookup.beforeNetwork()
+                    resolveVodMetadata(item)
+                }
                 if (cache != null) {
                     _resolvedVodMeta.update { current ->
                         val next = if (current.size >= META_CACHE_LIMIT) {
@@ -330,6 +353,15 @@ class SearchViewModel(
         val preferred = settings.activeProfileId.first()
         return if (preferred >= 0) profileDao.resolveExistingProfileId(preferred) else null
     }
+
+    /** From this device only; null when TMDB would have to be asked. */
+    private suspend fun storedVodMetadata(item: Any?): MetadataCacheEntity? = runCatching {
+        when (item) {
+            is MovieEntity -> metadata.storedDetails(item)
+            is SeriesEntity -> metadata.storedDetails(item)
+            else -> null
+        }
+    }.getOrNull()
 
     private suspend fun resolveVodMetadata(item: Any?): MetadataCacheEntity? = runCatching {
         when (item) {

@@ -132,6 +132,9 @@ internal class ShellContentState(
         onSelectSection(MainSection.SEARCH)
     }
 
+    /** One function for as long as the shell lives, so the Live page registers its way in once. */
+    val liveEntryHook: ((() -> Boolean)?) -> Unit = { guideEntry = it }
+
     /** Closes any open Movie or Series details stack. */
     fun closeAllDetails() {
         movieVm.closeAllMovies()
@@ -187,6 +190,8 @@ internal fun ShellContentEffects(
     activeProfileId: Long?,
     activePlaylistId: Long,
     detailsOpen: Boolean = false,
+    /** The old guide's list of every channel, read ahead; the new interface has no use for it. */
+    preloadGuide: Boolean = true,
 ) = with(state) {
     val playerMode by shellVm.playerMode
     // Setup's "Add a TV guide" lands on the same page once the shell is up.
@@ -202,9 +207,10 @@ internal fun ShellContentEffects(
     val settingsRepo = koinInject<tv.own.owntv.core.settings.SettingsRepository>()
     val epgDaoForLogos = koinInject<tv.own.owntv.core.database.dao.EpgDao>()
     val customizeForLogos = koinInject<tv.own.owntv.core.customize.CustomizationStore>()
+    val guideFilterForLogos = koinInject<tv.own.owntv.core.epg.GuideSourceFilter>()
     val logoScope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
-        tv.own.owntv.core.epg.EpgLogoStore.start(logoScope, settingsRepo, epgDaoForLogos, customizeForLogos)
+        tv.own.owntv.core.epg.EpgLogoStore.start(logoScope, settingsRepo, epgDaoForLogos, customizeForLogos, guideFilterForLogos)
     }
     // Movies/Series/Live load on first open via their reactive Paging flows — their indexed first page is
     // cheap, so they need NO preloading (a Live-TV-only user pays nothing for them). The TV Guide is the ONE
@@ -213,6 +219,7 @@ internal fun ShellContentEffects(
     // instant, matching how it behaved before. (EpgScreen also calls load() on mount, so this is a pure pre-warm
     // and is skipped if the user is already on EPG.)
     LaunchedEffect(Unit) {
+        if (!preloadGuide) return@LaunchedEffect
         kotlinx.coroutines.delay(1_200)
         if (selectedSection != MainSection.EPG) { tv.own.owntv.core.util.Perf.stamp("epg-preload"); epgVm.load() }
     }
@@ -284,6 +291,8 @@ internal fun ShellContent(
     val context = androidx.compose.ui.platform.LocalContext.current
     val player = koinInject<OwnTVPlayer>()
     val remoteFiles = koinInject<tv.own.owntv.core.files.RemoteFiles>()
+    val gate = koinInject<tv.own.owntv.core.categorylock.PlaybackGate>()
+    val fileCategories = koinInject<tv.own.owntv.core.categorylock.FileCategories>()
     var playerMode by shellVm.playerMode
     // Which section armed the current fullscreen stream — picks whose channel list CH+/CH- step through.
     var zapSource by shellVm.zapSource
@@ -298,20 +307,22 @@ internal fun ShellContent(
     // starts a channel or an archive programme: through LiveViewModel, the one live path.
     val liveView by liveVm.liveView.collectAsStateWithLifecycle()
     val guidePlayChannel: (ChannelEntity, List<ChannelEntity>, tv.own.owntv.core.live.LiveKey) -> Unit = { ch, channels, key ->
-        restoreFocus = false
-        liveVm.watchFromGuide(ch, channels, key)
-        zapSource = MainSection.LIVE_TV
-        homeVm.stopPreview()
-        // Live TV set to play externally → the channel went to another app;
-        // don't mount the fullscreen player over it.
-        if (playerMode != PlayerMode.MINI && !liveVm.externalPlayerOn.value) playerMode = PlayerMode.FULLSCREEN
+        liveVm.watchFromGuide(ch, channels, key) {
+            restoreFocus = false
+            zapSource = MainSection.LIVE_TV
+            homeVm.stopPreview()
+            // Live TV set to play externally → the channel went to another app;
+            // don't mount the fullscreen player over it.
+            if (playerMode != PlayerMode.MINI && !liveVm.externalPlayerOn.value) playerMode = PlayerMode.FULLSCREEN
+        }
     }
     val guidePlayCatchup: (ChannelEntity, tv.own.owntv.core.database.entity.EpgProgrammeEntity) -> Unit = { ch, prog ->
-        restoreFocus = false
-        liveVm.playCatchupProgramme(ch, prog)
-        zapSource = MainSection.LIVE_TV
-        homeVm.stopPreview()
-        if (playerMode != PlayerMode.MINI) playerMode = PlayerMode.FULLSCREEN
+        liveVm.playCatchupProgramme(ch, prog) {
+            restoreFocus = false
+            zapSource = MainSection.LIVE_TV
+            homeVm.stopPreview()
+            if (playerMode != PlayerMode.MINI) playerMode = PlayerMode.FULLSCREEN
+        }
     }
 
         when {
@@ -407,13 +418,15 @@ internal fun ShellContent(
 
             (selectedSection == MainSection.LIVE_TV || selectedSection == MainSection.EPG) && monoLive != null -> tv.own.owntv.features.live.mono.MonoLiveScreen(
                 monoLive = monoLive,
-                previewEnabled = playerMode == PlayerMode.NONE,
-                restoreFocus = restoreFocus,
-                onRestored = { restoreFocus = false },
-                onPlayChannel = guidePlayChannel,
-                onPlayCatchup = guidePlayCatchup,
-                onOpenFullscreen = { openFullscreen(MainSection.LIVE_TV) },
-                onEntryHook = { guideEntry = it },
+                calls = tv.own.owntv.features.live.mono.LivePageCalls(
+                    previewEnabled = playerMode == PlayerMode.NONE,
+                    restoreFocus = restoreFocus,
+                    onRestored = { restoreFocus = false },
+                    onPlayChannel = guidePlayChannel,
+                    onPlayCatchup = guidePlayCatchup,
+                    onOpenFullscreen = { openFullscreen(MainSection.LIVE_TV) },
+                    onEntryHook = liveEntryHook,
+                ),
                 modifier = Modifier
                     .fillMaxSize()
                     .onFocusChanged { if (it.hasFocus) onContentFocused() }
@@ -516,27 +529,33 @@ internal fun ShellContent(
                 },
                 onPlayWebdav = { server, listing, entries, file, position, profile ->
                     scope.launch {
-                        val headers = remoteFiles.webdavHeaders(server)
-                        openFullscreen(MainSection.FILES)
-                        liveVm.stopPreview()
-                        player.playLocalFiles(context, listing, entries, file, position, profile, headers) { subtitle ->
-                            remoteFiles.webdavSidecar(server, subtitle, java.io.File(context.cacheDir, "webdav_subtitles"))
-                        }
-                        if (file.kind == tv.own.owntv.core.files.LocalFileKind.AUDIO) {
-                            player.enterAudioOnly()
-                            playerMode = PlayerMode.AUDIO_HUD
+                        fileCategories.whenAllowed(gate, entries, file) { queue ->
+                            val headers = remoteFiles.webdavHeaders(server)
+                            openFullscreen(MainSection.FILES)
+                            liveVm.stopPreview()
+                            player.playLocalFiles(context, listing, queue, file, position, profile, headers) { subtitle ->
+                                remoteFiles.webdavSidecar(server, subtitle, java.io.File(context.cacheDir, "webdav_subtitles"))
+                            }
+                            if (file.kind == tv.own.owntv.core.files.LocalFileKind.AUDIO) {
+                                player.enterAudioOnly()
+                                playerMode = PlayerMode.AUDIO_HUD
+                            }
                         }
                     }
                 },
                 onAddPlaylist = { openSourceAdd = true; onSelectSection(MainSection.SETTINGS) },
                 onPlay = { listing, entries, file, position, profile ->
-                    filesLastPlayed = file.location
-                    openFullscreen(MainSection.FILES)
-                    liveVm.stopPreview()
-                    player.playLocalFiles(context, listing, entries, file, position, profile)
-                    if (file.kind == tv.own.owntv.core.files.LocalFileKind.AUDIO) {
-                        player.enterAudioOnly()
-                        playerMode = PlayerMode.AUDIO_HUD
+                    scope.launch {
+                        fileCategories.whenAllowed(gate, entries, file) { queue ->
+                            filesLastPlayed = file.location
+                            openFullscreen(MainSection.FILES)
+                            liveVm.stopPreview()
+                            player.playLocalFiles(context, listing, queue, file, position, profile)
+                            if (file.kind == tv.own.owntv.core.files.LocalFileKind.AUDIO) {
+                                player.enterAudioOnly()
+                                playerMode = PlayerMode.AUDIO_HUD
+                            }
+                        }
                     }
                 },
             )
@@ -566,4 +585,17 @@ internal fun ShellContent(
                     .focusGroup(),
             )
         }
+}
+
+/** Runs [play] when the category lock and the profile allow [file], with those of [entries] they allow too: a download or a recording keeps its category in Files. */
+private suspend fun tv.own.owntv.core.categorylock.FileCategories.whenAllowed(
+    gate: tv.own.owntv.core.categorylock.PlaybackGate,
+    entries: List<tv.own.owntv.core.files.LocalFile>,
+    file: tv.own.owntv.core.files.LocalFile,
+    play: suspend (queue: List<tv.own.owntv.core.files.LocalFile>) -> Unit,
+) {
+    val categories = ofPaths(entries.map { it.location } + file.location)
+    gate.run(categories[file.location] ?: tv.own.owntv.core.customize.ItemCategory.Found(null)) {
+        play(entries.filter { e -> categories[e.location]?.let { gate.allows(it) } != false })
+    }
 }

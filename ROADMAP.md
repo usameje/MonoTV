@@ -85,7 +85,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 15 | 🎨 الإعدادات والبروفايلات وشاشة About بالشكل الجديد | [15-settings-profiles.md](./docs/prompts/15-settings-profiles.md) | 09b | ✅ منجز |
 | — | 🎨 Category UI and Movies/Series hub redesign: category strip and All categories with count badges, shared MonoSidePanel (All categories, Filter & sort, Hold-OK, grid Search), vote floor on every Highest-rated sort, History in Library only, My List row on the hubs, session-only IMDb filter, Level 2 grid on the hub's hero/card components, shared Back/focus restore (PR #5) | — | 12 | ✅ منجز |
 | — | 🎨 Details page rewrite (Prime skeleton, MonoTV identity: hero with actions, More overlay, tech badges, episode/related/cast rows). Spec §5.5 | [prime-ux-spec.md](./docs/design/prime-ux-spec.md) | 12 | ✅ منجز |
-| — | Filter & sort rewrite from scratch: one query builder for every sort and filter (IMDb minimum, category, custom, search, favorites); fixes the two known sort issues. Done together with 24f and 24g, after the core package move, starting with a speed measurement. | — | Details page rewrite, v0.2.0 release, core package move | ⬜ غير منجز |
+| — | Filter & sort rewrite from scratch (why "All" is slow: `docs/vod-performance.md`): one query builder for every sort and filter (IMDb minimum, category, custom, search, favorites); fixes the two known sort issues. Done together with 24f and 24g, after the core package move, starting with a speed measurement. | — | Details page rewrite, v0.2.0 release, core package move | ⬜ غير منجز |
 | 24f | Movie versions: grouping layer, version choice and "Separate" (user data in backup and local sync), title-level favourites/history/resume (migration 60→61, with test). Done together with 24g and the filter & sort rewrite, after the core package move; starts with a speed measurement. | [normalization-plan.md](./docs/normalization-plan.md) | 24b, 24d, core package move | ⬜ غير منجز |
 | 24g | Movie versions on the movie page: version list, Play rules, Versions button (TV first) | [normalization-plan.md](./docs/normalization-plan.md) | 24f, together with the filter & sort rewrite | ⬜ غير منجز |
 | 10e | 🎨 Hold-OK side panel on For you and Search cards, with "Remove from Continue watching" (one panel, same action order as Movies/Series). Spec §5.4 | [prime-ux-spec.md](./docs/design/prime-ux-spec.md) | 12, 14 | ⬜ غير منجز |
@@ -96,6 +96,11 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 25 | Later: "Collections" row on movie details (TMDB `belongs_to_collection`; needs a `core/` metadata and database change, with test). Spec §5.5 | [prime-ux-spec.md](./docs/design/prime-ux-spec.md) | 24d, 26 | ⬜ غير منجز |
 | 04a | تقرير أداء للأجهزة الضعيفة (بدون تعديل) | [04a-performance-audit.md](./docs/prompts/04a-performance-audit.md) | 15 | ⬜ غير منجز |
 | 04b | تنفيذ أهم تحسينات الأداء من التقرير | [04b-performance-fixes.md](./docs/prompts/04b-performance-fixes.md) | 04a | ⬜ غير منجز |
+| — | Later: typing from the Fire TV phone app while our own search keyboard is open, as Prime Video does (Latin letters only there). Spec §3, "Search window". | [prime-ux-spec.md](./docs/design/prime-ux-spec.md) | — | ⬜ غير منجز |
+| — | Live, player rewrite: an "On now" row under the live player, as Prime has. | [live-rewrite-plan.md](./docs/live-rewrite-plan.md) | player rewrite | ⬜ غير منجز |
+| — | Live, the rest of the guide after v0.2.0: day sheet, matching with review, older catch-up, catch-up player choice, cancel recording. | [live-rewrite-plan.md](./docs/live-rewrite-plan.md) | v0.2.0 release | ⬜ غير منجز |
+| — | First-run setup: choose which categories to load, with Skip. | — | — | ⬜ غير منجز |
+| — | 20 own profile avatars, together with the profiles rewrite. | — | profiles rewrite | ⬜ غير منجز |
 | — | Hidden list in Library: one list of hidden movies, series and channels per profile, with Show again in one press (today only via Settings → Customize → type → category → filter Hidden). | — | — | ⬜ غير منجز |
 
 ## Phase 5 — Mobile App (same experience on phone sizes)
@@ -147,6 +152,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | Movies/Series: search inside a category sorts in provider order instead of the chosen sort (`searchInCategory`). | ⬜ غير منجز |
 | Live: the live programme page and the Guide still show raw age codes (`TV-MA`) instead of the age badge (`+18`); fix in the Live rewrite. | ⬜ غير منجز |
 | Stalker: auto-next into the next season probably never starts. `SeriesViewModel.continueToNextSeason` finds the finished episode by its stored stream URL, but a Stalker URL is minted per play and never matches; match on the content key instead. Seen in the code, not on the TV. | ⬜ غير منجز |
+| mpv does not recognise the provider's filler clip yet (ExoPlayer only): it plays the clip instead of saying that the provider is not sending the channel. Fix in the player rewrite. | ⬜ غير منجز |
 | Both apps are dark only; the remaining light code goes with the old screens. | ⬜ غير منجز |
 | Mobile's next-episode card still counts down when auto-play next is off; fix when mobile moves to the new player. | ⬜ غير منجز |
 

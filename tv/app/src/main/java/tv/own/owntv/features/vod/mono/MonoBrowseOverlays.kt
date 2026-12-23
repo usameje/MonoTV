@@ -14,7 +14,7 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.categorylock.CategoryLockPrompts
 import tv.own.owntv.features.customize.MoveToCategoryDialog
 import tv.own.owntv.features.live.LiveRailItem
-import tv.own.owntv.features.live.displayLabel
+import tv.own.owntv.features.live.mono.monoCategoryText
 import tv.own.owntv.features.shell.components.RailCategoryMenu
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.MoveOrderOverlay
@@ -22,7 +22,7 @@ import tv.own.owntv.ui.components.SetTmdbNameDialog
 import tv.own.owntv.ui.components.TextInputDialog
 import tv.own.owntv.ui.components.ToastKind
 import tv.own.owntv.ui.components.mono.MonoTrailerScreen
-import tv.own.owntv.ui.shared.components.RatingFilterOption
+import tv.own.owntv.ui.shared.format.westernDigits
 
 /** Which popup of the browse screen is open. */
 internal class MonoBrowseDialogs<T : Any> {
@@ -31,6 +31,11 @@ internal class MonoBrowseDialogs<T : Any> {
     var searchOpen by mutableStateOf(false)
     var pickerOpen by mutableStateOf(false)
     var menuItem by mutableStateOf<T?>(null)
+        private set
+
+    /** [menuItem] was held on its Continue watching card. */
+    var menuOnContinue = false
+        private set
     var contextCategory by mutableStateOf<LiveRailItem?>(null)
     var moveItem by mutableStateOf<T?>(null)
     var moveOriginKey by mutableStateOf<String?>(null)
@@ -43,7 +48,16 @@ internal class MonoBrowseDialogs<T : Any> {
         get() = filterSortOpen || searchOpen || pickerOpen || menuItem != null || contextCategory != null ||
             moveItem != null || creatingCategory || tmdbNameItem != null || trailer != null
 
-    fun showMenu(item: T) {
+    fun showMenu(item: T) = show(item, onContinue = false)
+
+    fun showContinueMenu(item: T) = show(item, onContinue = true)
+
+    fun closeMenu() {
+        menuItem = null
+    }
+
+    private fun show(item: T, onContinue: Boolean) {
+        menuOnContinue = onContinue
         menuItem = item
     }
 }
@@ -77,14 +91,15 @@ private fun <T : Any> BrowsePickers(context: MonoBrowseContext<T>) {
         val counts by model.categoryCounts.collectAsStateWithLifecycle()
         val allCount by model.allCount.collectAsStateWithLifecycle()
         MonoVodCategoryPicker(
-            railItems = monoPickerItems(context.railItems),
+            entries = monoPickerItems(context.railItems).map { item ->
+                val label = monoVodCategory(item, model.allLabelRes)
+                MonoPickerEntry(item, label.name, label.detail, pickerCount(item, counts, allCount))
+            },
             selectedKey = (level as? MonoBrowseLevel.Grid)?.key ?: context.selectedKey,
-            allLabelRes = model.allLabelRes,
-            categoryCounts = counts,
-            allCount = allCount,
             onSelect = context::pickCategory,
             onLongPress = { item -> if (item.canBeManaged) dialogs.contextCategory = item },
             onDismiss = { dialogs.pickerOpen = false },
+            menuOpen = dialogs.contextCategory != null,
         )
     }
     if (dialogs.filterSortOpen) {
@@ -112,7 +127,7 @@ private fun <T : Any> BrowsePickers(context: MonoBrowseContext<T>) {
     }
     if (dialogs.searchOpen) {
         val query by model.searchQuery.collectAsStateWithLifecycle()
-        val label = context.selectedItem?.let { monoVodCategoryLabel(it, model.allLabelRes) }
+        val label = context.selectedItem?.let { monoCategoryText(monoVodCategory(it, model.allLabelRes)) }
             ?: stringResource(model.allLabelRes)
         MonoTextInputPanel(
             title = stringResource(R.string.content_search_in, label),
@@ -124,8 +139,11 @@ private fun <T : Any> BrowsePickers(context: MonoBrowseContext<T>) {
     }
 }
 
-private val LiveRailItem.canBeManaged: Boolean
-    get() = key is tv.own.owntv.core.live.LiveKey.Folder || key is tv.own.owntv.core.live.LiveKey.Custom
+private fun pickerCount(item: LiveRailItem, folders: Map<Long, Int>, all: Int): Int? = when (val key = item.key) {
+    LiveKey.All -> all
+    is LiveKey.Folder -> folders[key.id]
+    else -> null
+}
 
 @Composable
 private fun <T : Any> BrowseItemMenu(context: MonoBrowseContext<T>, toast: InAppToastState) {
@@ -143,7 +161,8 @@ private fun <T : Any> BrowseItemMenu(context: MonoBrowseContext<T>, toast: InApp
                 dialogs.moveItem = item
             },
             setTmdbName = { dialogs.tmdbNameItem = item },
-            dismiss = { dialogs.menuItem = null },
+            dismiss = dialogs::closeMenu,
+            continueCard = dialogs.menuOnContinue,
         ),
     )
 }
@@ -231,9 +250,11 @@ private fun <T : Any> CategoryMenuOverlays(context: MonoBrowseContext<T>) {
     val lockVm = context.lockVm
     val categoryMove by model.categoryMoveState.collectAsStateWithLifecycle()
     context.dialogs.contextCategory?.takeIf { categoryMove == null }?.let { item ->
+        val label = monoVodCategory(item, model.allLabelRes)
         RailCategoryMenu(
             item = item,
-            name = item.displayLabel(model.allLabelRes),
+            name = label.name.westernDigits(),
+            badge = label.detail,
             restorePlan = model::categoryRestorePlan,
             onHide = model::hideCategory,
             onMove = model::enterCategoryMoveMode,
@@ -245,6 +266,7 @@ private fun <T : Any> CategoryMenuOverlays(context: MonoBrowseContext<T>) {
     }
     CategoryLockPrompts(
         model.mediaType,
+        nameOf = { key -> context.railItems.firstOrNull { it.key == key }?.label?.let(::monoCategoryText) },
         onAction = { key, action ->
             action.run(key, model::hideCategory, model::enterCategoryMoveMode, model::restoreCategory)
         },

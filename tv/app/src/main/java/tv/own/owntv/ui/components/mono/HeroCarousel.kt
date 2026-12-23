@@ -103,15 +103,8 @@ fun HeroCarousel(
         }
     }
     // The card focus has rested on: moving quickly along a row changes nothing.
-    var rested by remember { mutableStateOf<HeroContent?>(null) }
-    LaunchedEffect(state.card, state.browsing) {
-        if (!state.browsing) {
-            rested = null
-        } else {
-            delay(HERO_FOCUS_REST_MS)
-            rested = state.card
-        }
-    }
+    val card = state.card.takeIf { state.browsing }
+    val rested = rememberRestedTitle(card?.let { it.id ?: it }, card, firstAtOnce = false)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     // The buttons are stacked, so Left and Right from either one turn the slide: towards the
     // carousel's end advances, mirrored in RTL. Focus stays on Play.

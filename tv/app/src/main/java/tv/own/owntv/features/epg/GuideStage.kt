@@ -92,6 +92,7 @@ import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
+import tv.own.owntv.ui.shared.epg.ageText
 
 /*
  * The TV Guide in the Stage design: the preview and the focused programme on top, the
@@ -160,16 +161,16 @@ internal fun programmeEyebrow(p: EpgProgrammeEntity, channelName: String, now: L
         p.stopMs > now -> stringResource(R.string.content_live_now)
         else -> null
     }
-    val length = ((p.stopMs - p.startMs) / 60_000L).toInt().takeIf { it > 0 }?.let { stringResource(R.string.player_duration_minutes, it) }
+    val length = ((p.stopMs - p.startMs) / 60_000L).toInt().takeIf { it > 0 }?.let { durationText(it.toLong()) }
     return listOfNotNull(lead, range, length, channelName).joinToString(" · ")
 }
 
-/** The details line: "Animation · Family · 2023 · FSK 0 · 95 min" — only what the feed provides. */
+/** The details line: "Animation · Family · 2023 · +0 · 95 min" — only what the feed provides. */
 @Composable
 internal fun programmeDetailsLine(p: EpgProgrammeEntity): String? {
     val d = p.details
-    val length = d.lengthMin?.let { stringResource(R.string.player_duration_minutes, it) }
-    return (d.categoryList + listOfNotNull(d.episode, d.year?.toString(), d.rating, length))
+    val length = d.lengthMin?.let { durationText(it.toLong()) }
+    return (d.categoryList + listOfNotNull(d.episode, d.year?.toString(), ageText(d.rating), length))
         .takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }
 

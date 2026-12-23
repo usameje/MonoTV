@@ -52,6 +52,13 @@ object RenameRules {
     /** Country/provider tags in the agreed tagged forms only: XX|, |XX|, [XX], (XX). */
     internal const val COUNTRY_TAG_PATTERN = "^(?:\\|?[A-Za-z]{2,4}\\s*\\||\\[[A-Za-z]{2,4}]|\\([A-Za-z]{2,4}\\))"
 
+    // Emoji and pictographic symbols (arrows, dingbats, misc symbols, misc symbols + arrows,
+    // variation selector, the large emoji blocks U+1F000–U+1FAFF, and regional indicators for
+    // flags U+1F1E6–U+1F1FF). `+` so a multi-codepoint emoji (a flag is two regional
+    // indicators) is consumed as one unit.
+    internal const val EMOJI_PATTERN = "(?:[\\x{2190}-\\x{21FF}\\x{2300}-\\x{23FF}\\x{25A0}-\\x{25FF}\\x{2600}-\\x{27BF}" +
+        "\\x{2B00}-\\x{2BFF}\\x{FE0F}\\x{1F000}-\\x{1FAFF}\\x{1F1E6}-\\x{1F1FF}])+"
+
     private val SPACE_RUNS = Regex(" {2,}")
     private val LEADING_LEFTOVERS = Regex("^$EDGE_SEPARATORS")
     private val TRAILING_LEFTOVERS = Regex("${EDGE_SEPARATORS}\\z")
@@ -125,12 +132,6 @@ object RenameRules {
         // them anywhere as standalone tokens, including their optional []/() wrappers.
         val quality =
             "(?:\\[|\\()?\\b(?:4K|8K|UHD|FHD|HD|SD|RAW|VIP|HEVC|H265|H264|DOLBY|MULTI|QHD|2K|HDR|DV|2160P|2160|1080P|1080|720P|720|480P|480)\\b(?:\\]|\\))?"
-        // Emoji and pictographic symbols (arrows, dingbats, misc symbols, misc symbols + arrows,
-        // variation selector, the large emoji blocks U+1F000–U+1FAFF, and regional indicators for
-        // flags U+1F1E6–U+1F1FF). `+` so a multi-codepoint emoji (a flag is two regional
-        // indicators) is consumed as one unit.
-        val emoji = "(?:[\\x{2190}-\\x{21FF}\\x{2300}-\\x{23FF}\\x{25A0}-\\x{25FF}\\x{2600}-\\x{27BF}" +
-            "\\x{2B00}-\\x{2BFF}\\x{FE0F}\\x{1F000}-\\x{1FAFF}\\x{1F1E6}-\\x{1F1FF}])+"
         return listOf(
             Rule(
                 Action.REMOVE,
@@ -147,7 +148,7 @@ object RenameRules {
             Rule(
                 Action.REMOVE,
                 Placement.PREFIX,
-                pattern = emoji,
+                pattern = EMOJI_PATTERN,
                 autoLabel = AutoLabel.EMOJI_SYMBOLS,
             ),
         )

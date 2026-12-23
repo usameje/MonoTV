@@ -126,8 +126,8 @@ internal fun SeriesDetailsScreen(
             val pos = vm.savedPositionMs(ep)
             when {
                 data.resumeMode == SettingsRepository.ResumeMode.ASK && pos >= 10_000L -> overlayState = overlayState.copy(resumePrompt = ep to pos)
-                data.resumeMode == SettingsRepository.ResumeMode.AUTO && pos > 0L -> { vm.playEpisode(ep, pos); goFullscreen(ep) }
-                else -> { vm.playEpisode(ep, 0L); goFullscreen(ep) }
+                data.resumeMode == SettingsRepository.ResumeMode.AUTO && pos > 0L -> vm.playEpisode(ep, pos) { goFullscreen(ep) }
+                else -> vm.playEpisode(ep, 0L) { goFullscreen(ep) }
             }
         }
     }
@@ -568,7 +568,7 @@ private fun resolveSeriesFields(
     val tmdbPoster = MetadataImages.poster(meta?.posterPath)
     val provPoster = series.posterUrl?.takeIf { it.isNotBlank() }
     val year = (if (tmdbWins) meta?.year else null) ?: effectiveReleaseYear(series.year, series.releaseDate, series.parsedYear) ?: meta?.year
-    val (rating, source) = resolveRatingForDisplay(localImdbRating, series.rating, meta?.rating, mode)
+    val (rating, source) = series.displayRating(localImdbRating, meta?.rating, mode)
     val tmdbPlot = meta?.overview?.takeIf { it.isNotBlank() }
     val provPlot = series.plot?.takeIf { it.isNotBlank() }
     return ResolvedSeriesHeader(

@@ -25,4 +25,9 @@ class ChannelRecall {
         current = channel
         if (was != null && was.id != channel.id) _previous.value = was
     }
+
+    fun clear() {
+        current = null
+        _previous.value = null
+    }
 }

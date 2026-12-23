@@ -277,6 +277,12 @@ class DownloadServerProfileStore(context: Context) {
         return profile to parts
     }
 
+    /** The server and the place under its root that [key] stands for, without marking a listed file as used. */
+    internal fun placeOf(key: String): Pair<DownloadServerProfile?, List<String>>? = runCatching {
+        val row = JSONObject(prefs.getString(key, null) ?: synchronized(listedRefs) { listedRefs[key] } ?: return null)
+        byId(row.optString(ID)) to folderSegments(row.getJSONArray(FOLDER))
+    }.getOrNull()?.takeIf { it.second.isNotEmpty() }
+
     internal fun encodeTarget(target: ServerDownloadTarget): String {
         val profile = byId(target.serverId)
         val snapshot = if (target.endpoint != null || profile == null) target else

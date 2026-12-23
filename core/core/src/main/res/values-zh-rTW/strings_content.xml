@@ -50,9 +50,11 @@
     <string name="content_category_restore_nothing">此分類已是播放清單預設值</string>
     <string name="content_category_lock">以 PIN 鎖定</string>
     <string name="content_category_locked_placeholder">此分類已鎖定</string>
+    <string name="content_not_for_profile">此設定檔無法使用</string>
     <plurals name="content_category_pin_wait">
         <item quantity="other">PIN 錯誤次數過多。請在 <xliff:g id="count">%1$d</xliff:g> 秒後再試一次</item>
     </plurals>
+    <string name="content_pin_unlocks">解鎖：<xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">移至分類…</string>
     <string name="content_remove_from_category">從此分類中移除</string>
     <string name="content_download">下載</string>
@@ -125,6 +127,7 @@
     <string name="content_catchup_jump_programme_start_at">開始於 <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_epg_match_prompt">選擇「<xliff:g id="channel">%1$s</xliff:g>」對應的節目表頻道。</string>
     <string name="content_epg_match_prompt_current">選擇「<xliff:g id="channel">%1$s</xliff:g>」對應的節目表頻道。目前：<xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">目前配對：</string>
     <string name="content_search_guide_channels">搜尋節目表頻道…</string>
     <string name="content_no_epg_data">尚無電子節目表資料——請在設定中新增電子節目表來源。</string>
     <string name="content_no_guide_channels">沒有符合「<xliff:g id="query">%1$s</xliff:g>」的節目表頻道。</string>

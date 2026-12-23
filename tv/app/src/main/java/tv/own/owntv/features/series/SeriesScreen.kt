@@ -106,14 +106,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.compose.collectAsLazyPagingItems
+import tv.own.owntv.features.live.collectRowsOf
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import tv.own.owntv.features.live.LiveRailItem
-import tv.own.owntv.features.details.resolveRatingForDisplay
+import tv.own.owntv.features.details.displayRating
 import tv.own.owntv.features.live.displayLabel
 import org.koin.androidx.compose.koinViewModel
 import androidx.tv.material3.Text
@@ -247,7 +247,7 @@ private fun SeriesGrid(
     val metadataMode by vm.metadataMode.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
     val toast = rememberInAppToast()
-    val series = vm.series.collectAsLazyPagingItems()
+    val series = vm.series.collectRowsOf(selectedKey)
     val moveState by vm.moveState.collectAsStateWithLifecycle()
     val categoryMoveState by vm.categoryMoveState.collectAsStateWithLifecycle()
     var contextCategory by remember { mutableStateOf<LiveRailItem?>(null) }
@@ -489,7 +489,7 @@ private fun SeriesGrid(
     val selectedSeriesMetaForTitle = selectedSeriesMeta?.takeIf { it.seriesId == selectedSeries?.id }
     val selectedMeta = selectedSeriesMetaForTitle?.cache
     val titleInfo = selectedSeries?.takeUnless { selectedItem?.sealed == true || series.itemCount == 0 }?.let {
-        seriesTitleInfo(it, selectedMeta, metadataMode.tmdbWins, selectedSeriesMetaForTitle?.localImdbRating)
+        seriesTitleInfo(it, selectedMeta, metadataMode, selectedSeriesMetaForTitle?.localImdbRating)
     }
     val (categoryEntries, groupsHeading) = vodCategoryEntries(railItems, railCounts, playlistMarks, series = true)
     val headerLabel = if (selectedItem?.key is LiveKey.Folder || selectedItem?.key is LiveKey.Custom) ProviderTags.parse(selectedLabel).name else selectedLabel
@@ -1048,9 +1048,9 @@ private fun SeriesGrid(
         }
     }
     detailsSeries?.let { s ->
-        val cache = selectedSeriesMeta?.takeIf { it.seriesId == s.id }?.cache
+        val mine = selectedSeriesMeta?.takeIf { it.seriesId == s.id }
         tv.own.owntv.features.shell.components.MediaDetailsScreen(
-            details = buildSeriesDetails(s, cache, metadataMode.tmdbWins),
+            details = buildSeriesDetails(s, mine?.cache, metadataMode, mine?.localImdbRating),
             onExit = { detailsSeries = null },
         )
     }
@@ -1133,6 +1133,7 @@ private fun SeriesGrid(
     }
     tv.own.owntv.features.categorylock.CategoryLockPrompts(
         tv.own.owntv.core.model.MediaType.SERIES,
+        nameOf = { key -> railItems.firstOrNull { it.key == key }?.title },
         onAction = { key, action -> action.run(key, vm::hideCategory, vm::enterCategoryMoveMode, vm::restoreCategory) },
     ) { key, opened ->
         if (listPin.takeClose(opened)) Unit
@@ -1184,8 +1185,10 @@ private fun jsonStringList(json: String?): List<String> {
 private fun buildSeriesDetails(
     s: SeriesEntity,
     meta: tv.own.owntv.core.database.entity.MetadataCacheEntity?,
-    tmdbWins: Boolean,
+    mode: tv.own.owntv.core.metadata.MetadataMode,
+    localImdbRating: Double?,
 ): tv.own.owntv.features.shell.components.MediaDetailsUi {
+    val tmdbWins = mode.tmdbWins
     val providerPoster = s.posterUrl?.takeIf { it.isNotBlank() }
     val tmdbPoster = tv.own.owntv.core.metadata.MetadataImages.poster(meta?.posterPath)
     val poster = if (tmdbWins) tmdbPoster ?: providerPoster else providerPoster ?: tmdbPoster
@@ -1193,8 +1196,7 @@ private fun buildSeriesDetails(
         ?: s.backdropUrl?.takeIf { it.isNotBlank() }
     val plot = if (tmdbWins) meta?.overview ?: s.plot else s.plot?.takeIf { it.isNotBlank() } ?: meta?.overview
     val year = if (tmdbWins) meta?.year ?: s.year else s.year ?: meta?.year
-    val rating = if (tmdbWins) validVodRating(meta?.rating) ?: validVodRating(s.rating)
-        else validVodRating(s.rating) ?: validVodRating(meta?.rating)
+    val rating = validVodRating(s.displayRating(localImdbRating, meta?.rating, mode).first)
     val metaLine = listOfNotNull(year?.let { localizedInteger(it, grouping = false) }, rating?.let { stringResource(R.string.content_rating, it) }).joinToString(stringResource(R.string.content_metadata_separator))
     val displayTitle = tv.own.owntv.ui.shared.details.resolveDetailsTitle(
         meta?.title,
@@ -1221,9 +1223,10 @@ private fun buildSeriesDetails(
 internal fun seriesTitleInfo(
     series: tv.own.owntv.core.database.entity.SeriesEntity,
     meta: tv.own.owntv.core.database.entity.MetadataCacheEntity?,
-    tmdbWins: Boolean,
+    mode: tv.own.owntv.core.metadata.MetadataMode,
     localImdbRating: Double? = null,
 ): VodTitleInfo {
+    val tmdbWins = mode.tmdbWins
     val providerPlot = series.plot?.takeIf { it.isNotBlank() }
     val providerPoster = series.posterUrl?.takeIf { it.isNotBlank() }
     val tmdbPoster = tv.own.owntv.core.metadata.MetadataImages.poster(meta?.posterPath)
@@ -1236,7 +1239,7 @@ internal fun seriesTitleInfo(
         year = if (tmdbWins) meta?.year ?: series.year else series.year ?: meta?.year,
         genres = jsonStringList(meta?.genresJson),
         runtimeSecs = null,
-        rating = validVodRating(resolveRatingForDisplay(localImdbRating, series.rating, meta?.rating, tmdbWins).first),
+        rating = validVodRating(series.displayRating(localImdbRating, meta?.rating, mode).first),
         tags = cinematicQualityBadges(series.qualityRank, series.advertisedCapabilities),
         plot = if (tmdbWins) meta?.overview ?: providerPlot else providerPlot ?: meta?.overview,
         cast = tv.own.owntv.core.metadata.MetadataCast.parse(meta?.castJson),

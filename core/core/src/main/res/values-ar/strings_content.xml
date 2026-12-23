@@ -80,6 +80,7 @@
     <string name="content_category_restore_nothing">الفئة في الوضع الافتراضي لقائمة التشغيل بالفعل</string>
     <string name="content_category_lock">قفل برمز PIN</string>
     <string name="content_category_locked_placeholder">هذه الفئة مقفلة</string>
+    <string name="content_not_for_profile">غير متاح في هذا الملف الشخصي</string>
     <plurals name="content_category_pin_wait">
         <item quantity="zero">محاولات PIN خاطئة كثيرة. حاول مرة أخرى بعد <xliff:g id="count">%1$d</xliff:g> ثانية</item>
         <item quantity="one">محاولات PIN خاطئة كثيرة. حاول مرة أخرى بعد <xliff:g id="count">%1$d</xliff:g> ثانية</item>
@@ -88,6 +89,7 @@
         <item quantity="many">محاولات PIN خاطئة كثيرة. حاول مرة أخرى بعد <xliff:g id="count">%1$d</xliff:g> ثانية</item>
         <item quantity="other">محاولات PIN خاطئة كثيرة. حاول مرة أخرى بعد <xliff:g id="count">%1$d</xliff:g> ثانية</item>
     </plurals>
+    <string name="content_pin_unlocks">لفتح: <xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">نقل إلى فئة…</string>
     <string name="content_remove_from_category">إزالة من هذه الفئة</string>
     <string name="content_download">تنزيل</string>
@@ -170,6 +172,7 @@
     <string name="content_catchup_jump_programme_start_at">بدأ الساعة <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_epg_match_prompt">اختر قناة دليل البرامج المطابقة لـ «<xliff:g id="channel">%1$s</xliff:g>».</string>
     <string name="content_epg_match_prompt_current">اختر قناة دليل البرامج المطابقة لـ «<xliff:g id="channel">%1$s</xliff:g>». المطابقة الحالية: <xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">المطابقة الحالية:</string>
     <string name="content_search_guide_channels">بحث في قنوات دليل البرامج…</string>
     <string name="content_no_epg_data">لا تتوفر بيانات دليل البرامج الإلكتروني بعد — أضف مصدر دليل برامج إلكتروني من الإعدادات.</string>
     <string name="content_no_guide_channels">لا توجد قنوات في دليل البرامج تطابق «<xliff:g id="query">%1$s</xliff:g>».</string>

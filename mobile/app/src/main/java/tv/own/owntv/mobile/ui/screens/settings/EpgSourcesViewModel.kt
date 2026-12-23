@@ -62,7 +62,7 @@ class EpgSourcesViewModel(
         name: String,
         url: String,
         userAgent: String? = null,
-        autoRefresh: EpgRefresh = EpgRefresh.OFF,
+        autoRefresh: EpgRefresh = EpgRefresh.DEFAULT,
         useLogos: Boolean = false,
     ) {
         viewModelScope.launch {

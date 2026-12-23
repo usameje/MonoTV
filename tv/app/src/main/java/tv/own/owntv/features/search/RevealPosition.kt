@@ -22,5 +22,8 @@ suspend fun <T : Any> PagingSource<Int, T>.positionOf(id: Long, idOf: (T) -> Lon
 
 private const val REVEAL_PAGE = 1000
 
-/** A pending "Go to": the category to show, the item, and its raw position in that category's list. */
-data class Reveal(val key: tv.own.owntv.core.live.LiveKey, val id: Long, val position: Int)
+/**
+ * A pending "Go to": the category to show, the item, and its raw position in that category's list. [atStart]: the
+ * app goes there by itself when it opens; nobody asked for it.
+ */
+data class Reveal(val key: tv.own.owntv.core.live.LiveKey, val id: Long, val position: Int, val atStart: Boolean = false)

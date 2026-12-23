@@ -16,6 +16,7 @@ import tv.own.owntv.mobile.ui.components.MobileIcons
 import tv.own.owntv.mobile.ui.components.sheetListHeight
 import tv.own.owntv.mobile.ui.stage.StageMenuItem
 import tv.own.owntv.mobile.ui.stage.StageSheetHeader
+import tv.own.owntv.mobile.ui.stage.StageTag
 
 /**
  * "Sources": the live channel playing and its other versions — the same channel in another quality,
@@ -43,6 +44,7 @@ fun SourcesSheet(
                     onClick = { onDismiss(); if (!playing) onPick(v.channel) },
                     icon = MobileIcons.LiveTv,
                     value = v.tags.joinToString(" ").ifEmpty { null },
+                    tags = v.measured?.let { badge -> { StageTag(badge) } },
                     checked = playing,
                 )
             }

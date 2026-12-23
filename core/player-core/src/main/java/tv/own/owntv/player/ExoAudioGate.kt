@@ -5,6 +5,9 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import tv.own.owntv.core.player.FfmpegAudioSetting
 import tv.own.owntv.player.ffmpeg.FfmpegLibrary
 
@@ -121,4 +124,13 @@ object ExoAudioGate {
     fun anyPlayableAudio(tracks: Tracks, exceedingCounts: Boolean): Boolean = tracks.groups.any { g ->
         g.type == C.TRACK_TYPE_AUDIO && (0 until g.length).any { g.isTrackSupported(it, exceedingCounts) }
     }
+
+    /**
+     * The last word on "no decodable audio" for a live channel ExoPlayer has opened. [unsupported] is what the
+     * decoders advertise, and some devices advertise too little: on the owner's TV an MP2 channel was sent to
+     * mpv 0.2 s after the device's MP2 decoder had started on it. When a decoder for the format exists and only
+     * its limits are exceeded ([beyondLimitsOnly]), the sound gets up to [waitMs] to really run ([soundRuns]).
+     */
+    suspend fun noPlayableAudio(unsupported: Boolean, beyondLimitsOnly: Boolean, soundRuns: Flow<Boolean>, waitMs: Long): Boolean =
+        unsupported && !(beyondLimitsOnly && withTimeoutOrNull(waitMs) { soundRuns.first { it } } == true)
 }

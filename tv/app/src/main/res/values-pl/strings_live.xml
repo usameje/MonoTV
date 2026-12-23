@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">Podgląd na żywo jest wyłączony w Ustawieniach</string>
+    <string name="live_preview_offline">Brak połączenia z internetem</string>
+    <string name="live_preview_account_busy">To konto odtwarza już coś w innym miejscu</string>
+    <string name="live_preview_refused">Dostawca odrzucił ten kanał</string>
+    <string name="live_preview_not_found">Dostawca nie ma teraz tego kanału</string>
+    <string name="live_preview_no_answer">Dostawca nie odpowiada</string>
+    <string name="live_preview_format">Ten telewizor nie odtworzy formatu tego kanału</string>
+    <string name="live_preview_protected">Ten kanał jest chroniony przed kopiowaniem</string>
+    <string name="live_preview_decoder_busy">Dekoder wideo telewizora jest zajęty</string>
+    <string name="live_preview_failed">Ten kanał teraz nie działa</string>
+    <string name="live_search_again">Szukaj ponownie</string>
+    <string name="live_failure_title">Ten kanał jest teraz niedostępny</string>
+    <string name="live_failure_title_tv">Tego kanału nie można odtworzyć na tym telewizorze</string>
+    <string name="live_failure_not_sent">Dostawca nie nadaje teraz tego kanału. Spróbuj ponownie później.</string>
+    <string name="live_failure_not_found">Dostawca nie ma teraz tego kanału. Spróbuj ponownie później.</string>
+    <string name="live_failure_no_answer">Dostawca nie odpowiada. Spróbuj ponownie za chwilę.</string>
+    <string name="live_failure_refused">Dostawca odrzucił ten kanał. Zapytaj go o to.</string>
+    <string name="live_failure_connection">Sprawdź połączenie z internetem.</string>
+    <string name="live_failure_account">To konto odtwarza już coś w innym miejscu. Zatrzymaj na drugim urządzeniu i spróbuj ponownie.</string>
+    <string name="live_failure_format">Ten telewizor nie odtworzy formatu tego kanału. Wybierz inny kanał.</string>
+    <string name="live_failure_protected">Ten kanał jest chroniony przed kopiowaniem. Wybierz inny kanał.</string>
+    <string name="live_failure_decoder">Telewizor odtwarza teraz inny film. Spróbuj ponownie za chwilę.</string>
+    <string name="live_failure_failed">Kanał się nie uruchomił. Spróbuj ponownie za chwilę.</string>
+    <string name="live_failure_change_channel">Zmień kanał</string>
+    <string name="live_pill_guide">Program TV</string>
+    <string name="live_pill_channels">Kanały</string>
+    <string name="live_without_guide">Bez programu (%1$s)</string>
+    <string name="live_no_guide_in_list">Brak programu TV dla tych kanałów</string>
+    <string name="live_match_guide">Dopasuj program</string>
+    <string name="live_empty_favorites">Przytrzymaj OK na kanale, aby dodać go tutaj</string>
+    <string name="live_empty_history">Tutaj pojawią się oglądane kanały</string>
+    <string name="browse_empty_my_list_movies">Przytrzymaj OK na filmie, aby dodać go tutaj</string>
+    <string name="browse_empty_my_list_series">Przytrzymaj OK na serialu, aby dodać go tutaj</string>
+    <string name="search_empty_hint">Sprawdź pisownię lub spróbuj krótszego słowa</string>
+    <string name="live_home_empty">Tutaj pojawią się ulubione i oglądane kanały</string>
+    <string name="live_remove_recent">Usuń z ostatnio oglądanych</string>
+    <string name="live_search_hint">Kanały i kategorie…</string>
+</resources>

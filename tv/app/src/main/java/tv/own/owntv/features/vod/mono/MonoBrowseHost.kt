@@ -3,7 +3,12 @@ package tv.own.owntv.features.vod.mono
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
+import tv.own.owntv.core.live.CategoryLabel
+import tv.own.owntv.core.live.CategoryLabels
+import tv.own.owntv.core.live.CategoryNameSource
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.LiveName
+import tv.own.owntv.core.live.PlainLetters
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.displayLabel
@@ -17,8 +22,6 @@ import tv.own.owntv.features.shell.ContinueActions
 internal object MonoBrowseMetrics {
     const val RowPreviewLimit: Int = 20
     const val HeroSlideCount: Int = 7
-    const val MaxCachedCategoryPreviews: Int = 40
-    const val PreviewConcurrency: Int = 3
     const val HeroDebounceMs: Long = 260L
     const val TopBarFadeMs: Int = 180
 }
@@ -38,10 +41,31 @@ internal data class MonoBrowseHost(
 
 /** The rail's own category name, provider tags stripped, `All` from [allLabelRes]. */
 @Composable
-internal fun monoVodCategoryLabel(item: LiveRailItem, allLabelRes: Int): String {
+private fun monoVodCategoryLabel(item: LiveRailItem, allLabelRes: Int): String {
     val raw = item.displayLabel(allLabelRes)
-    return remember(raw) { ProviderTags.parse(raw).name.ifBlank { raw } }
+    return remember(raw) { readVodCategory(raw).name }
 }
+
+/** The same name with its badge ([vodCategoryLabels]). */
+@Composable
+internal fun monoVodCategory(item: LiveRailItem, allLabelRes: Int): CategoryLabel =
+    item.label ?: CategoryLabel(monoVodCategoryLabel(item, allLabelRes))
+
+/** The categories' names as Movies and Series show them, with badges by the rule of the Live list ([CategoryLabels]). */
+internal fun vodCategoryLabels(categories: List<CategoryNameSource>): List<CategoryLabel> = CategoryLabels.of(categories, ::readVodCategory)
+
+/** [ProviderTags] does not know the raised capital V (U+2C7D), so it gets the raised small one: a tag is upper case anyway. */
+private fun readVodCategory(raw: String): LiveName {
+    val read = ProviderTags.parse(raw.replace('\u2C7D', '\u1D5B'))
+    val countries = listOfNotNull(read.country)
+    return LiveName(PlainLetters.flat(read.name.ifBlank { raw }), countries, read.tags, 0, countries + frontTags(raw).filter { it in read.tags })
+}
+
+/** The raised words [raw] begins with, after its country: tags that stand in front of the name. */
+private fun frontTags(raw: String): List<String> = ProviderTags.withoutCountryPrefix(raw.replace('\u2C7D', '\u1D5B')).trim().split(' ')
+    .map { ProviderTags.parse("x$it") }
+    .takeWhile { it.name == "x" }
+    .flatMap { it.tags }
 
 /** Navigation level inside the Movies or Series tab (persisted across detached Details). */
 internal sealed interface MonoBrowseLevel {
@@ -50,6 +74,8 @@ internal sealed interface MonoBrowseLevel {
         val key: LiveKey,
         val returnRowKey: String? = null,
         val returnCardKey: Any? = null,
+        /** Counts every choice of a category: each starts at its first title. Details and Back stay in one visit. */
+        val visit: Int = 0,
     ) : MonoBrowseLevel
 }
 
@@ -89,11 +115,6 @@ internal fun MonoVodHeroInfo.toHeroContent(): HeroContent = HeroContent(
     posterFallback = posterFallbackUrl?.takeIf { it.isNotBlank() },
     badges = badges,
     genresIndex = genresIndex,
+    id = id,
+    holdRoom = true,
 )
-
-/** Validates a rating strictly within `(0.0, 10.0]` from either `effectiveRatingX10` or raw rating. */
-internal fun monoValidRating(effectiveRatingX10: Int?, rawRating: Double?): Double? {
-    val eff = effectiveRatingX10?.takeIf { it in 1..100 }?.div(10.0)
-    if (eff != null) return eff
-    return rawRating?.takeIf { it > 0.0 && it <= 10.0 }
-}

@@ -205,13 +205,19 @@ data class EpgRefresh(
 
         val OFF = EpgRefresh(EpgAutoRefresh.OFF)
 
+        /** A source nobody chose anything for: once a day. */
+        val DEFAULT = EpgRefresh(EpgAutoRefresh.HOURS_24)
+
+        /** What counts for source [id] in the [stored] choices: its own, also OFF, else [DEFAULT]. */
+        fun of(stored: Map<Long, EpgRefresh>, id: Long): EpgRefresh = stored[id] ?: DEFAULT
+
         /**
          * Reads a stored value.
          *
          * The old format was a bare enum name and the new one is a superset of it, so every existing
          * selection parses to exactly what it meant before and **nothing is ever rewritten**. An
-         * unrecognised value falls back to OFF, which is also what a source that has never been
-         * configured gets — new sources do not auto-refresh until the user asks them to.
+         * unrecognised value falls back to OFF. A source without a stored value is not read here: it has
+         * [DEFAULT] ([of]).
          */
         fun parse(raw: String?): EpgRefresh {
             val value = raw?.trim().orEmpty()
@@ -397,14 +403,6 @@ class SettingsRepository(
     private val NAV_WIDEN_OFF = "OFF"
 
     // Internal (not private) only so SettingsBackupCoverageTest can check every key has a backup decision.
-    /** Whether the Movies/Series "Hold OK for more options" hint has been shown (once, ever). */
-    val browseHoldHintSeen: Flow<Boolean> =
-        context.dataStore.data.map { it[booleanPreferencesKey("browse_hold_hint_seen")] == true }.distinctUntilChanged()
-
-    suspend fun markBrowseHoldHintSeen() {
-        context.dataStore.edit { it[booleanPreferencesKey("browse_hold_hint_seen")] = true }
-    }
-
     internal object Keys {
         val UI_ZOOM_PCT = intPreferencesKey("ui_zoom_percent")
         val FONT_SIZE_PCT = intPreferencesKey("font_size_percent")
@@ -742,14 +740,16 @@ class SettingsRepository(
         // keeps its own choice unless "TV Guide follows Live TV" is on.
         val LAST_GUIDE_CATEGORY = stringPreferencesKey("last_guide_category")
         val GUIDE_FOLLOWS_LIVE_CATEGORY = booleanPreferencesKey("guide_follows_live_category")
+        val LIVE_PAGE_VIEW = stringPreferencesKey("live_page_view")
 
         /**
-         * Written while browsing, so kept in their own store rather than the settings file. These five
+         * Written while browsing, so kept in their own store rather than the settings file. These
          * are the values the whole device shared; each profile now keeps its own copy beside them
          * (see profilePositionFlow), and these are read only by a profile that has none yet.
          */
         val POSITIONS: List<Preferences.Key<*>> = listOf(
             LAST_LIVE_CHANNEL, LAST_LIVE_CATEGORY, LAST_MOVIES_CATEGORY, LAST_SERIES_CATEGORY, LAST_GUIDE_CATEGORY,
+            LIVE_PAGE_VIEW,
         )
         // Background picture (Glass & background). bg_image_path holds the absolute path of the image we
         // COPIED into app-private storage (so a USB unplug or source-folder delete never blanks it);
@@ -967,6 +967,10 @@ class SettingsRepository(
     val lastGuideCategory: Flow<String> = profilePositionFlow(Keys.LAST_GUIDE_CATEGORY).map { it ?: "" }
     suspend fun setLastGuideCategory(key: String) = setProfilePosition(Keys.LAST_GUIDE_CATEGORY, key)
 
+    /** The view of the Live page chosen last, each profile its own. [liveView] is the old interface's. */
+    val livePageView: Flow<LiveView> = profilePositionFlow(Keys.LIVE_PAGE_VIEW).map(::livePageViewOf)
+    suspend fun setLivePageView(view: LiveView) = setProfilePosition(Keys.LIVE_PAGE_VIEW, view.name)
+
     // --- "TV Guide follows Live TV's category" (default off: the Guide keeps a category of its own,
     //     remembered per profile like Live TV's). On, the Guide opens on Live TV's remembered category
     //     and a category picked there becomes it, so the two screens always share one list. ---
@@ -978,6 +982,8 @@ class SettingsRepository(
     // --- Per-section "remember last CATEGORY" (default ON each — Live TV's long-standing behaviour,
     //     now also available for Movies/Series). OFF = the section always opens on All. ---
     val rememberCategoryLive: Flow<Boolean> = prefsFlow { it[Keys.REMEMBER_CAT_LIVE] ?: true }
+    /** [rememberCategoryLive] as the television reads it: off until the user turns it on, so Live opens fresh. */
+    val rememberCategoryLiveTv: Flow<Boolean> = prefsFlow { it[Keys.REMEMBER_CAT_LIVE] ?: false }
     suspend fun setRememberCategoryLive(enabled: Boolean) {
         context.dataStore.edit { it[Keys.REMEMBER_CAT_LIVE] = enabled }
     }
@@ -2580,7 +2586,7 @@ class SettingsRepository(
             }.toMap()
         }
 
-    /** Per-source EPG auto-refresh selection. Missing ids default to [EpgAutoRefresh.OFF]. */
+    /** Per-source EPG auto-refresh selection, only what was chosen: read it with [EpgRefresh.of]. */
     val epgAutoRefresh: Flow<Map<Long, EpgRefresh>> =
         prefsFlow { prefs ->
             readRefreshMap(prefs[Keys.EPG_AUTO_REFRESH]).entries.mapNotNull { (key, value) ->

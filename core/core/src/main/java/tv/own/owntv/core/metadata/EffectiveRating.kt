@@ -34,5 +34,25 @@ fun resolveEffectiveRating(
     }
 }
 
+/**
+ * The rating every screen shows for a title: the stored one (what [resolveEffectiveRating] gave when it was
+ * last calculated, and what lists are sorted by), so that a title never shows two scores in two places or
+ * changes under the eyes. Only a title without a stored one is worked out from what is known now, by the
+ * same rule. [storedSource] is an [EffectiveRatingSource] name.
+ */
+fun displayedRating(
+    storedRatingX10: Int?,
+    storedSource: String,
+    localImdbRating: Double?,
+    providerRating: Double?,
+    tmdbRating: Double?,
+    mode: MetadataMode,
+): EffectiveRating {
+    val stored = storedRatingX10?.takeIf { it in 1..100 }
+        ?: return resolveEffectiveRating(localImdbRating, providerRating, tmdbRating, mode)
+    val source = EffectiveRatingSource.entries.firstOrNull { it.name == storedSource && it != EffectiveRatingSource.NONE }
+    return EffectiveRating(stored, source ?: EffectiveRatingSource.PROVIDER)
+}
+
 private fun Double?.toRatingX10(): Int? =
     this?.takeIf { it.isFinite() && it > 0.0 && it <= 10.0 }?.times(10.0)?.roundToInt()

@@ -58,7 +58,6 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.ui.focus.FocusRequester as RowFocus
 import tv.own.owntv.ui.theme.mpx
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import org.koin.androidx.compose.koinViewModel
@@ -148,7 +147,7 @@ fun LiveScreen(
     val livePreviewSetting by vm.livePreviewEnabled.collectAsStateWithLifecycle()
     val previewOnOk by vm.livePreviewOnOk.collectAsStateWithLifecycle()
     val paneChannel by vm.paneChannel.collectAsStateWithLifecycle()
-    val channels = vm.channels.collectAsLazyPagingItems()
+    val channels = vm.list.collectRowsOf(selectedKey)
     val moveState by vm.moveState.collectAsStateWithLifecycle()
     val categoryMoveState by vm.categoryMoveState.collectAsStateWithLifecycle()
 
@@ -869,8 +868,9 @@ fun LiveScreen(
                                         when (okAction(previewOnOk, effectivePreview && previewShown, paneChannel?.id, channel.id)) {
                                             OkAction.PREVIEW -> vm.playPreview(channel)
                                             OkAction.WATCH -> {
-                                                vm.watchFullscreen(channel, channels.itemSnapshotList.items.filterNotNull())
-                                                if (!externalPlayerOn) onFullscreen()
+                                                vm.watchFullscreen(channel, channels.itemSnapshotList.items.filterNotNull()) {
+                                                    if (!externalPlayerOn) onFullscreen()
+                                                }
                                             }
                                         }
                                     },
@@ -953,8 +953,8 @@ fun LiveScreen(
             showNumber = showChannelNumbers,
             focusStartMs = null,
             startDay = programmeDay,
-            onWatch = { vm.watchFullscreen(ch, emptyList()); if (!externalPlayerOn) onFullscreen() },
-            onPlayFromStart = { p -> vm.playCatchupProgramme(ch, p); if (!externalPlayerOn) onFullscreen() },
+            onWatch = { vm.watchFullscreen(ch, emptyList()) { if (!externalPlayerOn) onFullscreen() } },
+            onPlayFromStart = { p -> vm.playCatchupProgramme(ch, p) { if (!externalPlayerOn) onFullscreen() } },
             onDismiss = { programmeDetails = null; scope.launch { restoreToContextRow() } },
         )
     }
@@ -967,8 +967,7 @@ fun LiveScreen(
             jumpWindowSec = remember(ch.id) { vm.catchupWindowOf(ch) },
             onJump = { offset ->
                 catchupChannel = null
-                vm.playCatchupAt(ch, offset)
-                if (!externalPlayerOn) onFullscreen()
+                vm.playCatchupAt(ch, offset) { if (!externalPlayerOn) onFullscreen() }
             },
             onDismiss = { catchupChannel = null },
         )
@@ -984,8 +983,8 @@ fun LiveScreen(
             canCatchup = true, // only reachable from the catch-up picker, which already gated on this
             isFavorite = favoriteIds.contains(ch.id),
             onToggleFavorite = { vm.toggleFavorite(ch) },
-            onWatch = { catchupDetail = null; vm.watchFullscreen(ch, emptyList()); if (!externalPlayerOn) onFullscreen() },
-            onPlayCatchup = { catchupDetail = null; vm.playCatchupProgramme(ch, prog); onFullscreen() },
+            onWatch = { catchupDetail = null; vm.watchFullscreen(ch, emptyList()) { if (!externalPlayerOn) onFullscreen() } },
+            onPlayCatchup = { catchupDetail = null; vm.playCatchupProgramme(ch, prog, onFullscreen) },
             // External: the archive went to another app, so don't mount the fullscreen player over it.
             onPlayCatchupExternal = { catchupDetail = null; vm.playCatchupExternal(ch, prog) },
             catchupPlayer = catchupPlayer,
@@ -1059,14 +1058,9 @@ fun LiveScreen(
             // grid opens when the user plays a channel, which is the gesture that says "now".
             onAddToMultiview = if (multiviewEnabled) {
                 {
-                    vm.addToMultiview(ch, multiviewTiles)
-                    multiviewToast.show(
-                        multiviewRes.getString(
-                            R.string.multiview_added,
-                            vm.multiviewSelection.value.size,
-                            multiviewTiles,
-                        ),
-                    )
+                    vm.addToMultiview(ch, multiviewTiles) { kept ->
+                        multiviewToast.show(multiviewRes.getString(R.string.multiview_added, kept, multiviewTiles))
+                    }
                     contextChannel = null
                 }
             } else {
@@ -1174,6 +1168,7 @@ fun LiveScreen(
     }
     tv.own.owntv.features.categorylock.CategoryLockPrompts(
         tv.own.owntv.core.model.MediaType.LIVE,
+        nameOf = { key -> railItems.firstOrNull { it.key == key }?.title },
         onAction = { key, action -> action.run(key, vm::hideCategory, vm::enterCategoryMoveMode, vm::restoreCategory) },
     ) { key, opened ->
         if (listPin.takeClose(opened)) Unit

@@ -30,8 +30,6 @@
     <!-- Search -->
     <string name="search_keyboard_space">Space</string>
     <string name="search_keyboard_delete">Delete</string>
-    <string name="search_keyboard_arabic">عربي</string>
-    <string name="search_keyboard_english">EN</string>
     <string name="search_filter_all">All</string>
     <string name="search_filter_with_count">%1$s · %2$s</string>
     <string name="search_programmes_on_now">Programmes on now</string>
@@ -56,13 +54,9 @@
     <string name="settings_search_keywords_mono_theme">mono theme palette midnight graphite violet emerald amber rose banner icon</string>
 
     <!-- Live TV & EPG (Mono) -->
-    <string name="live_hold_ok_hint">Hold OK for options</string>
-    <string name="live_minutes_left">%1$d min left</string>
-    <string name="live_filter_channels">Filter channels…</string>
     <string name="live_clear_filter">Clear filter</string>
     <string name="live_day_picker_title">Jump to day</string>
     <string name="live_sort_channels_title">Sort channels</string>
-    <string name="live_future_programme_title">Upcoming program</string>
 
     <!-- Movies & Series Browse (Mono) -->
     <string name="browse_row_top_rated">Top rated</string>
@@ -74,7 +68,6 @@
     <string name="browse_sort_label">Sort: %1$s</string>
     <string name="browse_more_options">More options</string>
     <string name="browse_sort_alpha_hint">Alphabetical, A to Z</string>
-    <string name="browse_hold_ok_hint">Hold OK for more options</string>
     <string name="browse_filter_categories_hint">Filter categories…</string>
     <string name="rating_filter_minimum_title">Minimum IMDb rating</string>
     <string name="rating_filter_minimum_hint">Hides titles rated below this</string>

@@ -50,9 +50,11 @@
     <string name="content_category_restore_nothing">此分类已是播放列表默认设置</string>
     <string name="content_category_lock">用 PIN 锁定</string>
     <string name="content_category_locked_placeholder">此分类已锁定</string>
+    <string name="content_not_for_profile">此个人资料无法使用</string>
     <plurals name="content_category_pin_wait">
         <item quantity="other">PIN 错误次数过多。请在 <xliff:g id="count">%1$d</xliff:g> 秒后重试</item>
     </plurals>
+    <string name="content_pin_unlocks">解锁：<xliff:g id="target">%1$s</xliff:g></string>
     <string name="content_move_to_category">移动到分类…</string>
     <string name="content_remove_from_category">从此分类中移除</string>
     <string name="content_download">下载</string>
@@ -125,6 +127,7 @@
     <string name="content_catchup_jump_programme_start_at">开始于 <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_epg_match_prompt">为“<xliff:g id="channel">%1$s</xliff:g>”选择节目指南频道。</string>
     <string name="content_epg_match_prompt_current">为“<xliff:g id="channel">%1$s</xliff:g>”选择节目指南频道。当前：<xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_epg_match_current_label">当前匹配：</string>
     <string name="content_search_guide_channels">搜索节目指南频道…</string>
     <string name="content_no_epg_data">暂时没有电子节目指南（EPG）数据——请在设置中添加电子节目指南（EPG）源。</string>
     <string name="content_no_guide_channels">没有节目指南频道与“<xliff:g id="query">%1$s</xliff:g>”匹配。</string>

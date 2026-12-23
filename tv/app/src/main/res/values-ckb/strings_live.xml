@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_preview_off">پێشبینینی ڕاستەوخۆ لە ڕێکخستنەکان کوژاوەتەوە</string>
+    <string name="live_preview_offline">پەیوەندی ئینتەرنێت نییە</string>
+    <string name="live_preview_account_busy">ئەم هەژمارە ئێستا لە شوێنێکی تر کاردەکات</string>
+    <string name="live_preview_refused">دابینکەر ئەم کەناڵەی ڕەتکردەوە</string>
+    <string name="live_preview_not_found">دابینکەر ئێستا ئەم کەناڵەی نییە</string>
+    <string name="live_preview_no_answer">دابینکەر وەڵام ناداتەوە</string>
+    <string name="live_preview_format">ئەم تەلەفزیۆنە ناتوانێت فۆرماتی ئەم کەناڵە لێبدات</string>
+    <string name="live_preview_protected">ئەم کەناڵە لە کۆپیکردن پارێزراوە</string>
+    <string name="live_preview_decoder_busy">دیکۆدەری ڤیدیۆی تەلەفزیۆنەکە سەرقاڵە</string>
+    <string name="live_preview_failed">ئەم کەناڵە ئێستا کارناکات</string>
+    <string name="live_search_again">دووبارە بگەڕێ</string>
+    <string name="live_failure_title">ئەم کەناڵە ئێستا بەردەست نییە</string>
+    <string name="live_failure_title_tv">ئەم کەناڵە لەسەر ئەم تەلەفزیۆنە کارناکات</string>
+    <string name="live_failure_not_sent">دابینکەر ئێستا ئەم کەناڵە نانێرێت. دواتر هەوڵ بدەرەوە.</string>
+    <string name="live_failure_not_found">دابینکەر ئێستا ئەم کەناڵەی نییە. دواتر هەوڵ بدەرەوە.</string>
+    <string name="live_failure_no_answer">دابینکەر وەڵام ناداتەوە. دوای کەمێک هەوڵ بدەرەوە.</string>
+    <string name="live_failure_refused">دابینکەر ئەم کەناڵەی ڕەتکردەوە. لەبارەیەوە لێی بپرسە.</string>
+    <string name="live_failure_connection">پەیوەندیی ئینتەرنێتەکەت بپشکنە.</string>
+    <string name="live_failure_account">ئەم هەژمارە ئێستا لە شوێنێکی تر کاردەکات. لە ئامێرەکەی تر بیوەستێنە، پاشان هەوڵ بدەرەوە.</string>
+    <string name="live_failure_format">ئەم تەلەفزیۆنە ناتوانێت فۆرماتی ئەم کەناڵە لێبدات. کەناڵێکی تر هەڵبژێرە.</string>
+    <string name="live_failure_protected">ئەم کەناڵە لە کۆپیکردن پارێزراوە. کەناڵێکی تر هەڵبژێرە.</string>
+    <string name="live_failure_decoder">تەلەفزیۆنەکە سەرقاڵی لێدانی ڤیدیۆیەکی ترە. دوای کەمێک هەوڵ بدەرەوە.</string>
+    <string name="live_failure_failed">دەستی پێنەکرد. دوای کەمێک هەوڵ بدەرەوە.</string>
+    <string name="live_failure_change_channel">گۆڕینی کەناڵ</string>
+    <string name="live_pill_guide">ڕێبەری تیڤی</string>
+    <string name="live_pill_channels">کەناڵەکان</string>
+    <string name="live_without_guide">بێ ڕێبەر (%1$s)</string>
+    <string name="live_no_guide_in_list">ئەم کەناڵانە ڕێبەری تیڤییان نییە</string>
+    <string name="live_match_guide">گونجاندنی ڕێبەر</string>
+    <string name="live_empty_favorites">لەسەر کەناڵێک OK ڕابگرە بۆ زیادکردنی بۆ ئێرە</string>
+    <string name="live_empty_history">ئەو کەناڵانەی سەیریان دەکەیت لێرە دەردەکەون</string>
+    <string name="browse_empty_my_list_movies">لەسەر فیلمێک OK ڕابگرە بۆ زیادکردنی بۆ ئێرە</string>
+    <string name="browse_empty_my_list_series">لەسەر زنجیرەیەک OK ڕابگرە بۆ زیادکردنی بۆ ئێرە</string>
+    <string name="search_empty_hint">ڕێنووسەکە بپشکنە یان وشەیەکی کورتتر تاقی بکەرەوە</string>
+    <string name="live_home_empty">دڵخوازەکانت و ئەو کەناڵانەی سەیریان دەکەیت لێرە دەردەکەون</string>
+    <string name="live_remove_recent">لابردن لە تازە سەیرکراو</string>
+    <string name="live_search_hint">کەناڵ و پۆلەکان…</string>
+</resources>

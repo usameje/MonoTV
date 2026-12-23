@@ -6,6 +6,8 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import tv.own.owntv.core.customize.CustomizationStore
@@ -42,9 +44,9 @@ object EpgLogoStore {
 
     /** Follow the enabled EPG sources; while any is enabled, follow their stored feed icons and the matches. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun start(scope: CoroutineScope, settings: SettingsRepository, epgDao: EpgDao, customize: CustomizationStore) {
+    fun start(scope: CoroutineScope, settings: SettingsRepository, epgDao: EpgDao, customize: CustomizationStore, guideFilter: GuideSourceFilter) {
         scope.launch {
-            settings.epgUseLogos.collectLatest { sourceIds ->
+            combine(settings.epgUseLogos, guideFilter.hidden) { chosen, hidden -> chosen - hidden }.distinctUntilChanged().collectLatest { sourceIds ->
                 if (sourceIds.isEmpty()) {
                     icons = emptyMap()
                     return@collectLatest
@@ -68,11 +70,11 @@ object EpgLogoStore {
      * icon for one of [epgChannelIds], so each of those matched channels shows its guide logo. Never turns
      * anything off.
      */
-    suspend fun includeLogosFor(settings: SettingsRepository, epgDao: EpgDao, epgChannelIds: Collection<String>) {
+    suspend fun includeLogosFor(settings: SettingsRepository, epgDao: EpgDao, guideFilter: GuideSourceFilter, epgChannelIds: Collection<String>) {
         val ids = epgChannelIds.mapNotNull { it.trim().lowercase().takeIf(String::isNotEmpty) }.distinct()
         if (ids.isEmpty()) return
         // SQLite caps bound parameters; a bulk run can match thousands of channels.
-        val sources = ids.chunked(500).flatMap { epgDao.sourcesWithIconsFor(it) }.toSet()
+        val sources = ids.chunked(500).flatMap { epgDao.sourcesWithIconsFor(it) }.toSet() - guideFilter.hidden()
         sources.forEach { settings.setEpgUseLogos(it, true) }
     }
 

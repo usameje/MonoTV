@@ -188,6 +188,7 @@ class RoomWatchData(
     private val profileDao: ProfileDao,
     private val customize: CustomizationStore,
     private val settings: SettingsRepository,
+    private val guideFilter: tv.own.owntv.core.epg.GuideSourceFilter,
 ) : WatchData {
 
     private class Scope(val sourceIds: List<Long>, val visible: (ChannelEntity) -> Boolean, val cust: tv.own.owntv.core.customize.SectionCustomizations)
@@ -212,12 +213,13 @@ class RoomWatchData(
             sources.profileId,
             sources.sources.filter { it.syncLive }.joinToString(",") { "${it.id}@${it.lastSyncAt}" },
             epgDao.newestProgrammeId(),
+            guideFilter.hidden().hashCode(),
             cust.epgMatches.hashCode(), cust.hiddenItems.keys.hashCode(), cust.hiddenCategories.hashCode(),
         ).joinToString("|")
     }
 
     override suspend fun programmes(from: Long, to: Long, minStop: Long): List<EpgProgrammeLite> =
-        withContext(Dispatchers.IO) { epgDao.sportsProgrammes(from, to, minStop, MAX_PROGRAMMES) }
+        withContext(Dispatchers.IO) { epgDao.sportsProgrammes(from, to, minStop, MAX_PROGRAMMES, guideFilter.hidden()) }
 
     override suspend fun descriptions(ids: List<Long>): Map<Long, String> = withContext(Dispatchers.IO) {
         epgDao.programmeDescriptions(ids).mapNotNull { r -> r.description?.let { r.id to it } }.toMap()
