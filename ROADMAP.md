@@ -97,6 +97,10 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | 04a | تقرير أداء للأجهزة الضعيفة (بدون تعديل) | [04a-performance-audit.md](./docs/prompts/04a-performance-audit.md) | 15 | ⬜ غير منجز |
 | 04b | تنفيذ أهم تحسينات الأداء من التقرير | [04b-performance-fixes.md](./docs/prompts/04b-performance-fixes.md) | 04a | ⬜ غير منجز |
 | — | Later: typing from the Fire TV phone app while our own search keyboard is open, as Prime Video does (Latin letters only there). Spec §3, "Search window". | [prime-ux-spec.md](./docs/design/prime-ux-spec.md) | — | ⬜ غير منجز |
+| — | Live, player rewrite: an "On now" row under the live player, as Prime has. | [live-rewrite-plan.md](./docs/live-rewrite-plan.md) | player rewrite | ⬜ غير منجز |
+| — | Live, the rest of the guide after v0.2.0: day sheet, matching with review, older catch-up, catch-up player choice, cancel recording. | [live-rewrite-plan.md](./docs/live-rewrite-plan.md) | v0.2.0 release | ⬜ غير منجز |
+| — | First-run setup: choose which categories to load, with Skip. | — | — | ⬜ غير منجز |
+| — | 20 own profile avatars, together with the profiles rewrite. | — | profiles rewrite | ⬜ غير منجز |
 | — | Hidden list in Library: one list of hidden movies, series and channels per profile, with Show again in one press (today only via Settings → Customize → type → category → filter Hidden). | — | — | ⬜ غير منجز |
 
 ## Phase 5 — Mobile App (same experience on phone sizes)
@@ -148,6 +152,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | Movies/Series: search inside a category sorts in provider order instead of the chosen sort (`searchInCategory`). | ⬜ غير منجز |
 | Live: the live programme page and the Guide still show raw age codes (`TV-MA`) instead of the age badge (`+18`); fix in the Live rewrite. | ⬜ غير منجز |
 | Stalker: auto-next into the next season probably never starts. `SeriesViewModel.continueToNextSeason` finds the finished episode by its stored stream URL, but a Stalker URL is minted per play and never matches; match on the content key instead. Seen in the code, not on the TV. | ⬜ غير منجز |
+| mpv does not recognise the provider's filler clip yet (ExoPlayer only): it plays the clip instead of saying that the provider is not sending the channel. Fix in the player rewrite. | ⬜ غير منجز |
 | Both apps are dark only; the remaining light code goes with the old screens. | ⬜ غير منجز |
 | Mobile's next-episode card still counts down when auto-play next is off; fix when mobile moves to the new player. | ⬜ غير منجز |
 

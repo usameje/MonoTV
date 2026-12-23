@@ -1,6 +1,6 @@
 # Live page rewrite, channel-first: plan
 
-Branch `feature/live-rewrite`, from `6cc8016`. **Approved on 2026-12-22 with the owner's changes, which are worked in below.** Stages 1 and 2 come first; stage 3 waits for the owner's OK. All names in the examples are invented. Findings come from reading the code; nothing was run or measured for this plan. Sizes are estimates.
+Branch `feature/live-rewrite`, from `6cc8016`. **Approved on 2026-12-22 with the owner's changes, which are worked in below.** Built: stages 1 to 4, 6 part 1, 7 and 8. Not built: what is left of stage 5 and stage 6 part 2 (section 9, "What is left"). All names in the examples are invented. Findings come from reading the code; nothing was run or measured for this plan. Sizes are estimates.
 
 Words used here: **list** = one category, Favourites, Recently watched or All channels, **content** = Home, the card grid or search results under the pills, **heading** = a separator entry shown as a section title.
 
@@ -325,7 +325,7 @@ Some providers answer a channel they do not have with a file of fixed length, th
 - `LiveQualityRecorder` (core) follows every engine through one small value, `LivePicture`. ExoPlayer and mpv say what they can play (`VideoQuality.bestSize`), the recorder decides when it counts. `VideoResolutionRecorder` (films, episodes) leaves live items alone and is otherwise unchanged. No schema change.
 - "Can play" is the Quality menu's rule. It also accepts a picture that is larger than what the decoder promises, so a stream with 4K counts as FHD only on a TV whose decoder really refuses the 4K track.
 - Copies of a live channel in the timeshift buffer are not measured, only the channel itself.
-- The old Live and guide screens of the TV, which the new page replaced, still read the name; they go in stage 8.
+- The old Live and guide screens of the TV, which the new page replaced, still read the name; they go in Task 16.
 
 ---
 
@@ -558,14 +558,9 @@ One round for all pages, not one per stage. Moved here from stage 3; numbers, me
 3. **Measure a really large category too** (thousands of channels). The baseline covers only 26 and 13; All channels was only scrolled, not timed from the choice to the first rows.
 4. **Repeat the steps of section 10** on the new page and compare with the baseline and the targets in section 7.
 
-### New text for the spec's "Live TV" section
+### The spec's "Live TV" section
 
-The page, the pills, the cards, the picker and the focus rules are in `prime-ux-spec.md` since 2026-12-22. Still to add there:
-
-> - **Names (stage 8):** cleaned when shown, never in storage; a user rename is shown exactly as typed.
-> - **Keys (stage 5):** hold OK or Menu opens a short `MonoSidePanel`: Watch, favourite, Record, Add to Multiview, More options.
-
-§3's "Not migrated yet" note then no longer names the Live menus.
+Complete in `prime-ux-spec.md` since 2026-12-23. §3's "Not migrated yet" note still names Live's sort, day and upcoming-programme menus, because they are old popups.
 
 ---
 
@@ -692,6 +687,26 @@ The alternative without a migration is a list of playlist ids in the app setting
 - **A search closes a category the PIN had opened**, as Home does: Back then shows its lock.
 - **CH+ and CH-** from the results go through up to 100 of them to each side.
 - The old page's filter is cleared when this page opens, because here nothing would show it.
+
+### Stage 7 as built (2026-12-23; the owner's TV test is open)
+
+- **`GuideSourceFilter`** gives the ids of the guide stores that are left out: a switched-off playlist's own store, its archive store, and each feed whose address belongs only to switched-off playlists. Every guide query takes that list and has no default for it, so a new reader cannot forget it.
+- **Readers:** now and next, the timetable and its groups, Home and search on Live, the old guide, player, details, global search, Sports, guide logos, matching (suggestions and automatic), filling a short or past guide, automatic refresh, recording rules, and the same places on mobile.
+- **Left out on purpose:** what keeps the stored rows (they must be there when the switch goes back on), the EPG sources pages with their counts and `Sync now` (the user asks for that feed), reminders and recordings already made, backup.
+- **A guide added by hand with the same address as the playlist's own** cannot be told apart from it and counts as the playlist's.
+- **Changing the switch** empties the now/next caches and an open page reads again.
+- **A sync wrote the whole playlist row back** and so could undo a switch changed while it ran. It now writes only the guide address it found.
+- Backup format 31 carries the switch. An old file means on, or the present value for a playlist that is already there.
+
+### Stage 8 as built (2026-12-23)
+
+- Deleted: `MonoToolPill`, `MonoLiveBadge`, `MonoTagChip`, `MonoSwitchTrack`, the text `live_future_programme_title`, unused imports. The rest of the old page's files went with stages 3 to 6.
+- `LivePerf` stays for the measuring round. The old screens and all they use stay until Task 16.
+
+### What is left
+
+- **Stage 5:** reorder and move channels, reorder and restore categories, external player for one channel, Multiview's tile setting (`old-ui-removal.md`, section C).
+- **Stage 6, part 2:** after v0.2.0, see ROADMAP.
 
 ### Decisions (owner, 2026-12-22)
 
