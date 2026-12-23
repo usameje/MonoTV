@@ -23,7 +23,7 @@ import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.metadata.MetadataImages
-import tv.own.owntv.features.shell.components.vodRuntime
+import tv.own.owntv.ui.format.vodRuntime
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.FocusableCard

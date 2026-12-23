@@ -5,7 +5,7 @@ import org.junit.Test
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.shell.LibraryPage
 import tv.own.owntv.features.shell.NavPlace
-import tv.own.owntv.features.shell.PlayerMode
+import tv.own.owntv.features.shell.host.PlayerMode
 import tv.own.owntv.features.shell.libraryAfterHide
 import tv.own.owntv.features.shell.restoreIndex
 import tv.own.owntv.features.shell.host.BackAction

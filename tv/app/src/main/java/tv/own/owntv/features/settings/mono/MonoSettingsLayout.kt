@@ -62,7 +62,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import tv.own.owntv.R
-import tv.own.owntv.features.live.edgeScrollSpec
+import tv.own.owntv.ui.components.edgeScrollSpec
 import tv.own.owntv.features.settings.LocalSettingsPanel
 import tv.own.owntv.features.settings.SettingsPanelState
 import tv.own.owntv.features.shell.belowShellTop

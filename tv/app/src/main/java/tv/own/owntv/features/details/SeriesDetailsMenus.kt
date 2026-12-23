@@ -35,9 +35,9 @@ import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.core.model.ContentMenu
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.settings.TheIntroDbCheckRequests
-import tv.own.owntv.features.shell.components.VodGroupDetails
-import tv.own.owntv.features.shell.components.VodGroupLibrary
-import tv.own.owntv.features.shell.components.VodGroupWatch
+import tv.own.owntv.features.vod.mono.VodGroupDetails
+import tv.own.owntv.features.vod.mono.VodGroupLibrary
+import tv.own.owntv.features.vod.mono.VodGroupWatch
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.MenuAction
 import tv.own.owntv.ui.components.OwnTVIcon

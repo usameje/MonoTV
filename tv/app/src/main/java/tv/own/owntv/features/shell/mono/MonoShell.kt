@@ -54,7 +54,7 @@ import tv.own.owntv.features.more.TopTabsMore
 import tv.own.owntv.features.shell.LibraryPage
 import tv.own.owntv.features.shell.LocalShellTop
 import tv.own.owntv.features.shell.OfflineBanner
-import tv.own.owntv.features.shell.PlayerMode
+import tv.own.owntv.features.shell.host.PlayerMode
 import tv.own.owntv.features.shell.ShellContent
 import tv.own.owntv.features.shell.ShellContentEffects
 import tv.own.owntv.features.shell.ShellDetailsHost

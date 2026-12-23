@@ -38,8 +38,6 @@ import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.profiles.ProfilePictureChooser
 import tv.own.owntv.features.settings.TheIntroDbCheckHost
 import tv.own.owntv.features.settings.lock.MenuChangeGateHost
-import tv.own.owntv.features.shell.LocalShowChannelNumbers
-import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.features.shell.components.AvatarPickerDialog
 import tv.own.owntv.features.shell.components.ExitDialog

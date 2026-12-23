@@ -1,6 +1,6 @@
 package tv.own.owntv.features.home
 
-import tv.own.owntv.features.shell.LocalShowChannelNumbers
+import tv.own.owntv.features.shell.host.LocalShowChannelNumbers
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement

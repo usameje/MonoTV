@@ -114,12 +114,6 @@ fun railDockedReserve(size: NavSize) =
     if (size == NavSize.COMPACT) (28 + 84 + 16).mpx else (24 + size.openWidth + 16).mpx
 
 /**
- * Where content starts below the top-right cluster (34 + its 68 height + a gap) on screens that have not
- * been redrawn for Stage yet. Each screen's own phase takes this away as it gets the full canvas.
- */
-val StageContentTop = 110.mpx
-
-/**
  * The Stage navigation rail: a floating glass capsule, the rail at its
  * [size] over a scrim or docked, or only the accent glow at the edge. [count] is the number beside an
  * item (Wide and up) and [detail] the line under its name (Extra wide), null for none. [length] Full

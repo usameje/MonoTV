@@ -3,7 +3,7 @@ package tv.own.owntv.features.shell.mono
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.shell.LIBRARY_STAND_IN
 import tv.own.owntv.features.shell.LibraryPage
-import tv.own.owntv.features.shell.PlayerMode
+import tv.own.owntv.features.shell.host.PlayerMode
 import tv.own.owntv.features.shell.host.BackAction
 import tv.own.owntv.features.shell.host.resolveBackAction
 

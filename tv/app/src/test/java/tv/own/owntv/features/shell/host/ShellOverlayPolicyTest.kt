@@ -6,7 +6,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.nav.MainSection
-import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.player.MediaKind
 
 class ShellOverlayPolicyTest {

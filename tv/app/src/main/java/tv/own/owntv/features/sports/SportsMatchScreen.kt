@@ -3,7 +3,7 @@ package tv.own.owntv.features.sports
 import tv.own.owntv.core.live.ChannelQuality
 import tv.own.owntv.features.live.measuredQuality
 import tv.own.owntv.features.shell.belowShellTop
-import tv.own.owntv.features.shell.LocalShowChannelNumbers
+import tv.own.owntv.features.shell.host.LocalShowChannelNumbers
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement

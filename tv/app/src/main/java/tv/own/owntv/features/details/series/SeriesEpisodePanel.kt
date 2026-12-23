@@ -39,7 +39,7 @@ import tv.own.owntv.features.details.shared.PanelText
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.series.episodesUpTo
 import tv.own.owntv.features.shell.bulkDownloadMessage
-import tv.own.owntv.features.shell.components.vodRuntime
+import tv.own.owntv.ui.format.vodRuntime
 import tv.own.owntv.features.vod.mono.currentMetadataLanguage
 import tv.own.owntv.features.vod.mono.rememberEpisodeQualityRank
 import tv.own.owntv.ui.components.OwnTVIcon

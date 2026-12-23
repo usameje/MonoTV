@@ -19,13 +19,13 @@ import tv.own.owntv.features.categorylock.focusListAfterSheet
 import tv.own.owntv.features.live.LiveCategories
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.live.hasFixedOrder
-import tv.own.owntv.features.live.edgeScrollSpec
+import tv.own.owntv.ui.components.edgeScrollSpec
 import tv.own.owntv.features.shell.components.VodCinematicBackdrop
 import tv.own.owntv.features.shell.components.VodDetailsCard
-import tv.own.owntv.features.shell.components.VodGroupDetails
-import tv.own.owntv.features.shell.components.VodGroupLibrary
-import tv.own.owntv.features.shell.components.VodGroupOrganise
-import tv.own.owntv.features.shell.components.VodGroupWatch
+import tv.own.owntv.features.vod.mono.VodGroupDetails
+import tv.own.owntv.features.vod.mono.VodGroupLibrary
+import tv.own.owntv.features.vod.mono.VodGroupOrganise
+import tv.own.owntv.features.vod.mono.VodGroupWatch
 import tv.own.owntv.features.shell.components.VodHeader
 import tv.own.owntv.features.shell.components.VodHero
 import tv.own.owntv.features.shell.components.VodListRow
@@ -36,7 +36,7 @@ import tv.own.owntv.features.shell.components.VodSortTool
 import tv.own.owntv.features.shell.components.VodFixedSortTool
 import tv.own.owntv.features.shell.components.VodStepper
 import tv.own.owntv.features.shell.components.VodTitleInfo
-import tv.own.owntv.features.shell.components.cinematicQualityBadges
+import tv.own.owntv.ui.format.cinematicQualityBadges
 import tv.own.owntv.features.shell.components.vodCategoryEntries
 import tv.own.owntv.features.shell.components.vodCount
 import tv.own.owntv.features.shell.components.vodLine

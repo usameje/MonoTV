@@ -36,6 +36,7 @@ import tv.own.owntv.features.search.SearchViewModel
 import tv.own.owntv.features.series.SeriesScreen
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.shell.components.SettingsScreen
+import tv.own.owntv.features.shell.host.PlayerMode
 import tv.own.owntv.features.shell.host.ShellHostScope
 import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.player.playJellyfinFiles

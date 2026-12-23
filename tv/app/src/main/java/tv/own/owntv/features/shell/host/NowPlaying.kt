@@ -7,7 +7,6 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.live.LiveViewModel
-import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.features.shell.components.NowPlayingRail
 

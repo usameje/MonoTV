@@ -15,7 +15,7 @@ import tv.own.owntv.ui.shared.details.DetailsFacts
 import tv.own.owntv.ui.shared.details.DetailsFactsInput
 import tv.own.owntv.ui.shared.details.DetailsFactsResolver
 import tv.own.owntv.ui.shared.details.parseJsonStringList
-import tv.own.owntv.features.shell.components.vodRuntime
+import tv.own.owntv.ui.format.vodRuntime
 import tv.own.owntv.features.details.shared.DetailsRow
 import tv.own.owntv.features.details.shared.DetailsRelatedCard
 import tv.own.owntv.features.details.shared.DetailsRelatedRow

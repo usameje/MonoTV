@@ -73,7 +73,7 @@ import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.OkAction
 import tv.own.owntv.features.live.okAction
 import tv.own.owntv.core.live.ProviderTags
-import tv.own.owntv.features.live.edgeScrollSpec
+import tv.own.owntv.ui.components.edgeScrollSpec
 import tv.own.owntv.features.live.liveCategoryEntries
 import tv.own.owntv.features.live.liveEpgShiftLabel
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -94,26 +94,6 @@ private fun epgMessageText(message: EpgMessage): String = when (message) {
     EpgMessage.AddPlaylist -> stringResource(R.string.content_epg_add_playlist)
     is EpgMessage.NoChannelsForQuery -> stringResource(R.string.content_epg_no_channels_query, message.query)
     EpgMessage.MismatchedIds -> stringResource(R.string.content_epg_mismatched_ids)
-}
-
-/** The one line an auto-match outcome reads as — beside the Guide's button, and in the shell's toast off it. */
-@Composable
-internal fun epgMatchSummaryText(summary: EpgMatchSummary): String = when (summary) {
-    EpgMatchSummary.CatchupUnavailable -> stringResource(R.string.content_epg_catchup_unavailable)
-    EpgMatchSummary.MatchedNoProgrammes -> stringResource(R.string.content_epg_matched_no_programmes)
-    EpgMatchSummary.AddPlaylist -> stringResource(R.string.content_epg_add_playlist_first)
-    EpgMatchSummary.NoData -> stringResource(R.string.content_epg_no_match_data)
-    EpgMatchSummary.AllMatched -> stringResource(R.string.content_epg_all_matched)
-    is EpgMatchSummary.NoMatch -> stringResource(R.string.content_epg_no_match, summary.channelName)
-    is EpgMatchSummary.AutoMatched -> if (summary.review > 0) {
-        stringResource(
-            R.string.content_epg_auto_matched,
-            pluralStringResource(R.plurals.content_epg_auto_matched_applied, summary.applied, summary.applied),
-            pluralStringResource(R.plurals.content_epg_auto_matched_review, summary.review, summary.review),
-        )
-    } else {
-        pluralStringResource(R.plurals.content_epg_auto_matched_no_review, summary.applied, summary.applied)
-    }
 }
 
 /** The programme on at [time] in a row, or null in a stretch with nothing on. */

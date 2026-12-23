@@ -36,7 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
-import tv.own.owntv.features.shell.components.vodRuntime
+import tv.own.owntv.ui.format.vodRuntime
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.HERO_LOGO_WIDTH_FRACTION
 import tv.own.owntv.ui.components.mono.HERO_TITLE_SLOT

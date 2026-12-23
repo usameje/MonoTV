@@ -1,6 +1,9 @@
 package tv.own.owntv.features.live
 
 import tv.own.owntv.features.home.durationText
+import tv.own.owntv.ui.components.LivePlate
+import tv.own.owntv.ui.components.edgeScrollSpec
+import tv.own.owntv.ui.format.rememberMinuteClock
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.theme.stageShadow
 import androidx.compose.foundation.background
@@ -196,48 +199,12 @@ internal fun LiveStageRow(
     }
 }
 
-/**
- * `.plate`: the logo, radius 12 (the guide's 10). Transparent logos keep their transparency; only one
- * that would be unreadable on the dark UI gets a plate ([ChannelLogoTile]). A white plate under every
- * logo made white-ink logos (Sky) vanish.
- */
-@Composable
-internal fun LivePlate(
-    logoUrl: String?,
-    width: androidx.compose.ui.unit.Dp,
-    height: androidx.compose.ui.unit.Dp,
-    radius: androidx.compose.ui.unit.Dp = StageRadii.Plate,
-) {
-    Box(Modifier.size(width, height).clip(RoundedCornerShape(radius))) {
-        ChannelLogoTile(logoUrl = logoUrl, modifier = Modifier.fillMaxSize(), fill = StageColors.ControlFill) {
-            OwnTVIcon(OwnTVIcon.LIVE_TV, tint = StageColors.Dim, modifier = Modifier.align(Alignment.Center).size(height * 0.5f))
-        }
-    }
-}
-
 internal fun minutesLeft(p: XtEpgEntry, nowMs: Long = System.currentTimeMillis()): Long =
     ((p.stopMs - nowMs).coerceAtLeast(0) + 59_999) / 60_000
 
 internal fun progressOf(p: XtEpgEntry, nowMs: Long = System.currentTimeMillis()): Float {
     val span = (p.stopMs - p.startMs).coerceAtLeast(1)
     return ((nowMs - p.startMs).toFloat() / span).coerceIn(0f, 1f)
-}
-
-/**
- * The wall clock, ticking on each minute boundary. A row's time left and progress read the clock only
- * when it recomposes, and a row whose programme has not changed is skipped — so without a ticking
- * input they freeze at the moment the list was drawn.
- */
-@Composable
-internal fun rememberMinuteClock(): Long {
-    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            kotlinx.coroutines.delay(60_000 - (System.currentTimeMillis() % 60_000))
-            nowMs = System.currentTimeMillis()
-        }
-    }
-    return nowMs
 }
 
 /** "18:45 – 20:30 · Horror · 2026 · +16": the time range, then only the details the feed carries. */
@@ -386,23 +353,6 @@ private fun LiveScheduleItem(p: XtEpgEntry, accentTime: Boolean) {
         maxLines = 1, overflow = TextOverflow.Ellipsis,
         modifier = Modifier.padding(horizontal = 12.mpx, vertical = 6.mpx),
     )
-}
-
-/** Scroll only as far as the focused item, plus one row of room, needs (the TV default pins it a third down). */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-internal val edgeScrollSpec = object : androidx.compose.foundation.gestures.BringIntoViewSpec {
-    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
-        // One row of room kept ahead of the highlight, so the next row is already laid out: a held
-        // ▲/▼ otherwise outran the list at the edge and stopped.
-        val room = size.coerceAtMost((containerSize - size).coerceAtLeast(0f) / 2f)
-        val lead = offset - room
-        val trailing = offset + size + room - containerSize
-        return when {
-            lead >= 0f && trailing <= 0f -> 0f
-            lead < 0f || size > containerSize -> lead
-            else -> trailing
-        }
-    }
 }
 
 /** A category as the Stage sheet / column shows it: the rail item, its parsed name and its count. */

@@ -16,7 +16,7 @@ import tv.own.owntv.ui.theme.stageText
 import tv.own.owntv.R
 import tv.own.owntv.core.model.HomeLiveRowMode
 import tv.own.owntv.core.model.HomeRow
-import tv.own.owntv.features.shell.components.vodRuntime
+import tv.own.owntv.ui.format.vodRuntime
 
 @Composable
 fun HomeRow.displayTitle(): String = stringResource(

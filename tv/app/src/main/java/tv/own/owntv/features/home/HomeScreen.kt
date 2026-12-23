@@ -2,6 +2,7 @@ package tv.own.owntv.features.home
 
 import tv.own.owntv.features.details.displayRating
 import tv.own.owntv.features.shell.belowShellTop
+import tv.own.owntv.ui.format.relativeLastWatchedLabel
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.stage.backdropLeftWash
 import android.graphics.SurfaceTexture
@@ -95,9 +96,9 @@ import tv.own.owntv.core.trending.ProviderVariantParser
 import tv.own.owntv.features.shell.components.MediaDetailsScreen
 import tv.own.owntv.features.shell.components.MediaDetailsUi
 import tv.own.owntv.features.shell.components.VodOptionsMenu
-import tv.own.owntv.features.shell.components.VodGroupWatch
-import tv.own.owntv.features.shell.components.VodGroupLibrary
-import tv.own.owntv.features.shell.components.VodGroupDetails
+import tv.own.owntv.features.vod.mono.VodGroupWatch
+import tv.own.owntv.features.vod.mono.VodGroupLibrary
+import tv.own.owntv.features.vod.mono.VodGroupDetails
 import tv.own.owntv.core.model.ContentMenu
 import tv.own.owntv.ui.components.MenuAction
 import tv.own.owntv.features.movies.MovieViewModel
@@ -1311,25 +1312,6 @@ private fun PreviewTexture(engine: HeroPreviewEngine, modifier: Modifier = Modif
             }
         },
     )
-}
-
-@Composable
-internal fun relativeLastWatchedLabel(lastEngagementAt: Long, nowMs: Long): String {
-    val elapsedMs = nowMs - lastEngagementAt
-    if (elapsedMs < 60_000L) return stringResource(R.string.home_last_watched_now)
-
-    val elapsedMinutes = elapsedMs / 60_000L
-    if (elapsedMinutes < 60L) {
-        return pluralStringResource(R.plurals.home_last_watched_minutes, elapsedMinutes.toInt(), elapsedMinutes.toInt())
-    }
-
-    val elapsedHours = elapsedMinutes / 60L
-    if (elapsedHours < 24L) {
-        return pluralStringResource(R.plurals.home_last_watched_hours, elapsedHours.toInt(), elapsedHours.toInt())
-    }
-
-    val elapsedDays = elapsedHours / 24L
-    return pluralStringResource(R.plurals.home_last_watched_days, elapsedDays.toInt(), elapsedDays.toInt())
 }
 
 /** Continue watching movies / series: 196 × 294 posters (`.pc`), as the series row draws them. */

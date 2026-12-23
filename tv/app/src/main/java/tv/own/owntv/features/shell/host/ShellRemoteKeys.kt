@@ -31,7 +31,6 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.series.SeriesViewModel
-import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.player.OwnTVPlayer
 

@@ -1,6 +1,5 @@
 package tv.own.owntv.features.shell
 
-
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
@@ -51,14 +50,8 @@ import tv.own.owntv.ui.theme.LocalGlass
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
-/** Number visibility for channel captions, including logo fallbacks shared by several pages. */
-internal val LocalShowChannelNumbers = androidx.compose.runtime.compositionLocalOf { true }
-
 /** Which layer currently holds focus (drives Back navigation). */
 private enum class ShellLayer { SIDEBAR, CONTENT }
-
-/** Player presentation: hidden, fullscreen, docked mini-player, or audio-only now-playing bar. */
-internal enum class PlayerMode { NONE, FULLSCREEN, MINI, AUDIO, AUDIO_HUD }
 
 /**
  * The MD3 shell: a fixed navigation panel (Layer 1) plus the active destination. Settings is a

@@ -9,6 +9,7 @@ import tv.own.owntv.core.home.TrendingHomeItem
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.home.HomeScreen
 import tv.own.owntv.features.home.foryou.ForYouScreen
+import tv.own.owntv.features.shell.host.PlayerMode
 import tv.own.owntv.features.shell.mono.MonoHomeHost
 
 /**

@@ -34,7 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import tv.own.owntv.R
-import tv.own.owntv.features.live.edgeScrollSpec
+import tv.own.owntv.ui.components.edgeScrollSpec
 import tv.own.owntv.features.shell.components.SettingsGroup
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.monoFocusBorder

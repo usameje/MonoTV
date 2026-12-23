@@ -50,7 +50,7 @@ import tv.own.owntv.features.details.shared.DetailsRowsLayer
 import tv.own.owntv.features.details.shared.DetailsTitleSlot
 import tv.own.owntv.features.details.shared.DetailsTrailersRow
 import tv.own.owntv.features.details.shared.detailsFocusContent
-import tv.own.owntv.features.shell.components.vodRuntime
+import tv.own.owntv.ui.format.vodRuntime
 import tv.own.owntv.features.vod.mono.MonoVodToolbarPill
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.HeroBodyText

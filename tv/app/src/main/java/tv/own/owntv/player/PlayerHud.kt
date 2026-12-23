@@ -1,6 +1,6 @@
 package tv.own.owntv.player
 
-import tv.own.owntv.features.shell.LocalShowChannelNumbers
+import tv.own.owntv.features.shell.host.LocalShowChannelNumbers
 import tv.own.owntv.ui.theme.hudShade
 import tv.own.owntv.ui.theme.hudInk
 import androidx.activity.compose.BackHandler

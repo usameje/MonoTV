@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.sp
 import tv.own.owntv.R
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.features.live.LocalChannelNames
-import tv.own.owntv.features.live.edgeScrollSpec
+import tv.own.owntv.ui.components.edgeScrollSpec
 import tv.own.owntv.features.vod.mono.MonoVodToolbarPill
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon

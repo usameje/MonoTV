@@ -12,7 +12,6 @@ import androidx.compose.ui.input.key.KeyEvent
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.multiview.MultiviewState
-import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.player.MediaKind
 import tv.own.owntv.player.MpvPlaybackEngine
 import tv.own.owntv.ui.components.InAppToastState

@@ -65,7 +65,7 @@ import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.home.durationText
-import tv.own.owntv.features.live.LivePlate
+import tv.own.owntv.ui.components.LivePlate
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
@@ -101,69 +101,6 @@ import tv.own.owntv.ui.shared.epg.ageText
  */
 
 private const val Tabular = "tnum"
-
-/**
- * The top-left video (640×360, radius 28): the focused channel through Live TV's preview player — no
- * second decoder — with the LIVE badge and "259 · Sky Cinema Family · Toy Story 4" along the bottom.
- */
-@Composable
-internal fun GuideVideo(
-    channel: ChannelEntity?,
-    channelLine: String?,
-    nowTitle: String?,
-    previewEngine: tv.own.owntv.player.LivePreviewEngine,
-    showVideo: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val previewState by previewEngine.state.collectAsStateWithLifecycle()
-    val playing = showVideo && previewState != tv.own.owntv.player.LivePreviewEngine.State.ERROR &&
-        previewState != tv.own.owntv.player.LivePreviewEngine.State.IDLE
-    val r = 28.mpx
-    val videoShadow = tv.own.owntv.ui.theme.stageShadow(0.55f)
-    Box(
-        modifier
-            .aspectRatio(16f / 9f)
-            .drawBehind { drawBoxShadow(videoShadow, 80.mpx.toPx(), r.toPx(), dy = 30.mpx.toPx()) }
-            .clip(RoundedCornerShape(r))
-            .background(Color.Black),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (channel != null) {
-            ChannelLogoTile(logoUrl = channel.displayLogoUrl, modifier = Modifier.size(200.mpx), fill = Color.Transparent) {
-                OwnTVIcon(OwnTVIcon.LIVE_TV, tint = StageColors.Dim, modifier = Modifier.size(48.mpx))
-            }
-        }
-        if (playing) tv.own.owntv.player.ExoPreviewSurface(engine = previewEngine, modifier = Modifier.fillMaxSize())
-        if (showVideo && previewState == tv.own.owntv.player.LivePreviewEngine.State.LOADING) OwnTVSpinner(sizeDp = 24)
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.58f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.72f))))
-        Box(Modifier.fillMaxSize().drawBehind { drawInnerRing(Color.White.copy(alpha = 0.08f), 1.mpx.toPx(), r.toPx()) })
-        if (channel != null) {
-            Box(Modifier.align(Alignment.TopStart).padding(start = 20.mpx, top = 18.mpx)) { StageLiveBadge(stringResource(R.string.player_live)) }
-            Text(
-                buildAnnotatedString {
-                    append(channelLine.orEmpty())
-                    if (!nowTitle.isNullOrBlank()) withStyle(SpanStyle(color = StageColors.Muted, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)) { append(" · $nowTitle") }
-                },
-                style = stageText(19, 700), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.align(Alignment.BottomStart).padding(start = 22.mpx, end = 22.mpx, bottom = 18.mpx),
-            )
-        }
-    }
-}
-
-/** "Starts in 58 min · 20:05 – 21:40 · 95 min · Sky Cinema Family" — or "Live now · …", or just the times once it has been on. */
-@Composable
-internal fun programmeEyebrow(p: EpgProgrammeEntity, channelName: String, now: Long): String {
-    val formatTime = rememberSystemTimeFormatter()
-    val range = stringResource(R.string.content_live_time_range_plain, formatTime(p.startMs), formatTime(p.stopMs))
-    val lead = when {
-        p.startMs > now -> stringResource(R.string.content_epg_starts_in, durationText(((p.startMs - now) + 59_999) / 60_000))
-        p.stopMs > now -> stringResource(R.string.content_live_now)
-        else -> null
-    }
-    val length = ((p.stopMs - p.startMs) / 60_000L).toInt().takeIf { it > 0 }?.let { durationText(it.toLong()) }
-    return listOfNotNull(lead, range, length, channelName).joinToString(" · ")
-}
 
 /** The details line: "Animation · Family · 2023 · +0 · 95 min" — only what the feed provides. */
 @Composable
@@ -312,92 +249,6 @@ internal fun GuideMenuHost(x: Float, top: Dp, width: Dp, onDismiss: () -> Unit, 
             )
         }
     }
-}
-
-/** What a programme can do right now, worked out by the screen; null actions are shown disabled. */
-internal class GuideProgrammeActions(
-    val reminderSet: Boolean,
-    val onReminder: (() -> Unit)?,
-    val onWatchChannel: () -> Unit,
-    val onWatchFromStart: (() -> Unit)?,
-    val startsAt: Long,
-    val catchupPlayer: SettingsRepository.CatchupPlayer,
-    val onCatchupPlayer: (SettingsRepository.CatchupPlayer) -> Unit,
-    val recordLabel: String,
-    val onRecord: (() -> Unit)?,
-    val seriesActive: Boolean,
-    val onSeries: (() -> Unit)?,
-    val onRecordFromCatchup: (() -> Unit)?,
-    val isFavorite: Boolean,
-    val onFavorite: () -> Unit,
-    val onPickEpg: (() -> Unit)?,
-    /** Auto-match this one channel by name; its result opens in the review popup. */
-    val onAutoMatch: (() -> Unit)?,
-    val epgOffsetValue: String?,
-    val onEpgOffset: (() -> Unit)?,
-)
-
-/**
- * What [p] on [ch] can do at [now], through the guide's view model: Remind me until it starts, Watch
- * from start once the archive has it, Record / Stop / Cancel by the recording already there, Record
- * every showing while it is still to come, Record from catch-up after it. The TV Guide and Live TV's
- * schedule both build their menu from this, so the two never disagree.
- */
-@Composable
-internal fun guideProgrammeActions(
-    vm: EpgViewModel,
-    ch: ChannelEntity,
-    p: EpgProgrammeEntity,
-    now: Long,
-    onWatch: () -> Unit,
-    onPlayFromStart: () -> Unit,
-    onPickEpg: () -> Unit,
-    onEpgOffset: () -> Unit,
-    /** Only where the review popup is on screen to show the result (the guide, not Live TV's list). */
-    autoMatch: Boolean = true,
-): GuideProgrammeActions {
-    val recordingRows by vm.recordingRows.collectAsStateWithLifecycle()
-    val reminderRows by vm.reminderRows.collectAsStateWithLifecycle()
-    val favoriteIds by vm.favoriteChannelIds.collectAsStateWithLifecycle()
-    val catchupPlayer by vm.catchupPlayer.collectAsStateWithLifecycle()
-    val recording = remember(recordingRows, ch.id, p.startMs) { vm.recordingFor(ch, p) }
-    val seriesRule by androidx.compose.runtime.produceState<tv.own.owntv.core.database.entity.RecordingRuleEntity?>(null, ch.id, p.title, recordingRows) {
-        value = vm.seriesRuleFor(ch, p)
-    }
-    val canCatchup = vm.canCatchup(ch, p, now)
-    val upcoming = p.stopMs > now
-    val status = recording?.status
-    return GuideProgrammeActions(
-        reminderSet = reminderRows.any { it.channelId == ch.id && it.startMs == p.startMs },
-        onReminder = if (p.startMs > now) ({ vm.toggleReminder(ch, p) }) else null,
-        onWatchChannel = onWatch,
-        onWatchFromStart = if (canCatchup) onPlayFromStart else null,
-        startsAt = p.startMs,
-        catchupPlayer = catchupPlayer,
-        onCatchupPlayer = vm::setCatchupPlayer,
-        recordLabel = stringResource(
-            when (status) {
-                tv.own.owntv.core.model.RecordingStatus.RECORDING -> R.string.recording_stop
-                tv.own.owntv.core.model.RecordingStatus.SCHEDULED -> R.string.common_cancel
-                else -> R.string.recording_record
-            },
-        ),
-        onRecord = when (status) {
-            tv.own.owntv.core.model.RecordingStatus.RECORDING -> ({ vm.stopRecording(recording) })
-            tv.own.owntv.core.model.RecordingStatus.SCHEDULED -> ({ vm.cancelRecording(recording) })
-            else -> if (upcoming) ({ vm.record(ch, p) }) else null
-        },
-        seriesActive = seriesRule != null,
-        onSeries = if (upcoming) ({ seriesRule?.let { vm.stopSeries(it) } ?: vm.recordSeries(ch, p) }) else null,
-        onRecordFromCatchup = if (!upcoming && canCatchup && recording == null) ({ vm.record(ch, p) }) else null,
-        isFavorite = ch.id in favoriteIds,
-        onFavorite = { vm.toggleFavoriteChannel(ch) },
-        onPickEpg = onPickEpg,
-        onAutoMatch = if (autoMatch) ({ vm.autoMatchOne(ch) }) else null,
-        epgOffsetValue = vm.currentEpgShift(ch)?.let { tv.own.owntv.features.live.liveEpgShiftLabel(it) }
-            ?: stringResource(R.string.content_epg_offset_global_short),
-        onEpgOffset = onEpgOffset,
-    )
 }
 
 /**
@@ -629,34 +480,6 @@ internal fun GuideDayMenu(days: List<Long>, currentDay: Long, onPick: (Long) -> 
     }
 }
 
-/**
- * "Today", "Tomorrow", "Yesterday", else the weekday and date ("Thu 2 Oct"). [day] is local midnight.
- * [dateToday] adds the date to today, for the top-tab shell, whose bar has none.
- */
-@Composable
-internal fun guideDayLabel(day: Long, dateToday: Boolean = false): String {
-    val today = localMidnight(System.currentTimeMillis())
-    val formatDay = tv.own.owntv.ui.format.rememberBestDateFormatter("EEEdMMM")
-    return when ((day - today) / DAY_MS_APPROX) {
-        0L -> {
-            val name = stringResource(R.string.content_epg_today)
-            if (dateToday) name + stringResource(R.string.content_epg_bits_separator) + formatDay(day) else name
-        }
-        1L -> stringResource(R.string.content_epg_tomorrow)
-        -1L -> stringResource(R.string.content_epg_yesterday)
-        else -> formatDay(day)
-    }
-}
-
-private const val DAY_MS_APPROX = 24L * 60 * 60 * 1000
-
-/** Local midnight of [ms], so days are counted as the viewer lives them (DST included). */
-internal fun localMidnight(ms: Long): Long = java.util.Calendar.getInstance().apply {
-    timeInMillis = ms
-    set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
-    set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
-}.timeInMillis
-
 /** OK on a programme that has been on, with Play catch-up in = Ask: which player takes the archive. */
 @Composable
 internal fun GuideCatchupChooser(onInternal: () -> Unit, onExternal: () -> Unit, onDismiss: () -> Unit) {
@@ -831,55 +654,3 @@ private fun GuideReviewRow(
     }
 }
 
-/** A reminder's line: "Starts in 5 min · 20:05 – 21:40 · Sky Cinema Family" (the prompt, and Notify only's message). */
-@Composable
-internal fun reminderEyebrow(reminder: tv.own.owntv.core.database.entity.ReminderEntity): String = programmeEyebrow(
-    EpgProgrammeEntity(sourceId = 0, epgChannelId = "", startMs = reminder.startMs, stopMs = reminder.stopMs, title = reminder.title),
-    reminder.channelName,
-    System.currentTimeMillis(),
-)
-
-/**
- * The reminder prompt (Programme reminders = Ask to switch): the programme about to start, with
- * Watch channel and Dismiss. It opens over whatever is on screen, the player included.
- */
-@Composable
-internal fun ReminderPrompt(
-    reminder: tv.own.owntv.core.database.entity.ReminderEntity,
-    onWatch: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val a = stageAccent
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(reminder.id) { kotlinx.coroutines.delay(60); runCatching { focus.requestFocus() } }
-    BackHandler { onDismiss() }
-    val eyebrow = reminderEyebrow(reminder)
-    OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
-        Box(Modifier.fillMaxSize().background(StageColors.Scrim), contentAlignment = Alignment.Center) {
-            Column(
-                Modifier
-                    .width(760.mpx)
-                    .stageGlass(30.mpx, overContent = true)
-                    .padding(30.mpx)
-                    .trapAllFocusExit()
-                    .focusGroup(),
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
-                    OwnTVIcon(OwnTVIcon.BELL, a.accent, Modifier.size(18.mpx))
-                    Text(eyebrow, style = stageText(18, 700, 0.02.em), color = a.accent, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
-                Text(
-                    reminder.title, style = stageText(38, 800), color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 8.mpx, bottom = 24.mpx),
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.mpx)) {
-                    StageButton(
-                        stringResource(R.string.content_epg_watch_channel), onClick = onWatch, icon = OwnTVIcon.LIVE_TV,
-                        height = 56.mpx, textSize = 19, modifier = Modifier.focusRequester(focus),
-                    )
-                    StageButton(stringResource(R.string.common_dismiss), onClick = onDismiss, height = 56.mpx, textSize = 19)
-                }
-            }
-        }
-    }
-}

@@ -22,7 +22,7 @@ import tv.own.owntv.features.home.timeLeftText
 import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.features.details.displayRating
 import tv.own.owntv.features.details.titleRating
-import tv.own.owntv.features.shell.components.vodRuntime
+import tv.own.owntv.ui.format.vodRuntime
 import tv.own.owntv.features.vod.mono.monoHeroGenresIndex
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.shared.components.RatingSource

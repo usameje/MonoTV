@@ -143,13 +143,12 @@
 1	log	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	totalMs=${android.os.SystemClock.elapsedRealtime() - loadStartedAt}
 1	log	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	window-moved
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideCore.kt	tnum
-1	empty	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	EEEdMMM
+1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideDay.kt	EEEdMMM
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	tnum
-4	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	·
-1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	· $nowTitle
+3	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	·
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	…
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	→
+1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideVideo.kt	· $nowTitle
 1	empty	app/src/main/java/tv/own/owntv/features/epg/ProgrammeDayPage.kt	\0
 1	log	app/src/main/java/tv/own/owntv/features/epg/ProgrammeDayPage.kt	Day read failed channelId=${channel.id}
 1	technical	app/src/main/java/tv/own/owntv/features/epg/ProgrammeDayPage.kt	EEEd
@@ -161,6 +160,8 @@
 2	technical	app/src/main/java/tv/own/owntv/features/epg/ProgrammeDayPage.kt	▶
 1	technical	app/src/main/java/tv/own/owntv/features/epg/ProgrammeDayPage.kt	◀ ▶
 1	technical	app/src/main/java/tv/own/owntv/features/epg/ProgrammeDayPage.kt	✓
+1	empty	app/src/main/java/tv/own/owntv/features/epg/ReminderPrompt.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/features/epg/ReminderPrompt.kt	·
 1	empty	app/src/main/java/tv/own/owntv/features/files/FilePlacesPanel.kt	\0
 2	file-path	app/src/main/java/tv/own/owntv/features/files/FilePlacesPanel.kt	/
 1	url	app/src/main/java/tv/own/owntv/features/files/FilePlacesPanel.kt	://
@@ -222,6 +223,8 @@
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupManualTimeDialog.kt	:
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupManualTimeDialog.kt	EEEMMMd
 1	technical	app/src/main/java/tv/own/owntv/features/live/ChannelQualityBadge.kt	FHD
+1	technical	app/src/main/java/tv/own/owntv/features/live/LiveLabels.kt	+
+1	technical	app/src/main/java/tv/own/owntv/features/live/LiveLabels.kt	−
 1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	all
 1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	catchup
 1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	custom
@@ -232,7 +235,6 @@
 1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	live_preview channel=$channelId checksMs=${now() - previewAt}
 1	log	app/src/main/java/tv/own/owntv/features/live/LivePerf.kt	live_preview_playing channel=$previewId ms=${now() - previewAt}
 2	empty	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	+
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	EEE
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	EEEMMMd
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	add_to_multiview
@@ -252,7 +254,6 @@
 1	preference-key	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	rename
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	schedule_record
 2	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	·
-1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	−
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	▶
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	◀
 3	empty	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	\0
@@ -946,16 +947,11 @@
 3	empty	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	%.1f
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	,
-1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	1080p
-1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	4K
-1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	720p
-1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	8K
-1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	SD
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	favourite
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	vodBackdrop
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	·
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	· $count
-2	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	•
+1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	•
 4	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	★
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/WeatherConditionIcon.kt	clearNight
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/WeatherConditionIcon.kt	cloudy
@@ -1368,6 +1364,12 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/format/TimeFormat.kt	hHkKjJCmsabB
 1	technical	app/src/main/java/tv/own/owntv/ui/format/TimeFormat.kt	hm
 1	technical	app/src/main/java/tv/own/owntv/ui/format/TimeFormat.kt	yMMMd
+1	technical	app/src/main/java/tv/own/owntv/ui/format/VodFormat.kt	1080p
+1	technical	app/src/main/java/tv/own/owntv/ui/format/VodFormat.kt	4K
+1	technical	app/src/main/java/tv/own/owntv/ui/format/VodFormat.kt	720p
+1	technical	app/src/main/java/tv/own/owntv/ui/format/VodFormat.kt	8K
+1	technical	app/src/main/java/tv/own/owntv/ui/format/VodFormat.kt	SD
+1	technical	app/src/main/java/tv/own/owntv/ui/format/VodFormat.kt	•
 1	technical	app/src/main/java/tv/own/owntv/ui/stage/StageComponents.kt	+
 1	technical	app/src/main/java/tv/own/owntv/ui/stage/StageComponents.kt	stageLift
 1	technical	app/src/main/java/tv/own/owntv/ui/stage/StageComponents.kt	−

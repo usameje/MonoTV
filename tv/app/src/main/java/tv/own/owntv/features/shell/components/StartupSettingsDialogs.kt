@@ -1,6 +1,6 @@
 package tv.own.owntv.features.shell.components
 
-import tv.own.owntv.features.shell.LocalShowChannelNumbers
+import tv.own.owntv.features.shell.host.LocalShowChannelNumbers
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth

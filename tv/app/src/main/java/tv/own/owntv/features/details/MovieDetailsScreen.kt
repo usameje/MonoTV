@@ -47,8 +47,8 @@ import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.features.live.displayLabel
 import tv.own.owntv.features.movies.MovieViewModel
-import tv.own.owntv.features.shell.components.cinematicQualityBadges
-import tv.own.owntv.features.shell.components.vodRuntime
+import tv.own.owntv.ui.format.cinematicQualityBadges
+import tv.own.owntv.ui.format.vodRuntime
 import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.OwnTVIcon

@@ -41,6 +41,7 @@ import tv.own.owntv.core.categorylock.CategoryRelock
 import tv.own.owntv.core.categorylock.CategoryVisit
 import tv.own.owntv.core.categorylock.onProfileSwitch
 import tv.own.owntv.core.categorylock.SealedPlaybackGuard
+import tv.own.owntv.features.shell.host.PlayerMode
 import tv.own.owntv.ui.shared.theme.MonoThemeId
 
 internal fun observeMonoTheme(
