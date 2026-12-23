@@ -193,7 +193,6 @@
     <string name="settings_browsing_lists">ब्राउज़िंग और सूचियाँ</string>
     <string name="settings_browsing_description">लाइव टीवी, फ़िल्मों और सीरीज़ में पिछली श्रेणी और पिछला आइटम याद रखें</string>
     <string name="settings_home_root">होम स्क्रीन</string>
-    <string name="settings_home_root_description">होम पर पंक्तियाँ चुनें, उनका क्रम बदलें और उन्हें फ़िल्टर करें</string>
     <string name="settings_metadata_root_description">फ़िल्मों और सीरीज़ के पोस्टर, कथानक, कलाकार और रेटिंग</string>
     <string name="settings_download_folder">डाउनलोड फ़ोल्डर</string>
     <string name="settings_backup_restore">बैकअप और रीस्टोर</string>
@@ -327,7 +326,7 @@
     <string name="settings_group_summary_profile">प्रोफ़ाइल और कौन क्या देख सकता है</string>
     <string name="settings_group_summary_sources">प्लेलिस्ट, गाइड डेटा और उनकी घड़ियाँ</string>
     <string name="settings_group_summary_appearance">थीम, एक्सेंट, ग्लास, एनिमेशन और टेक्स्ट आकार</string>
-    <string name="settings_group_summary_layout">साइडबार, पैनल, सूचियाँ और होम स्क्रीन</string>
+    <string name="settings_group_summary_layout">मेन्यू, सूचियाँ और होम स्क्रीन</string>
     <string name="settings_group_summary_content_metadata">नाम, तस्वीरें और सबटाइटल सेवाएँ</string>
     <string name="settings_vp_section_sound">ध्वनि</string>
     <string name="settings_vp_cat_player">प्लेयर</string>
@@ -462,7 +461,6 @@
     <string name="settings_live_rewind_step">लाइव रिवाइंड स्टेप</string>
     <string name="settings_live_rewind_step_description">लाइव चैनल पर पीछे और आगे करना कितना चलता है: उसके कैच-अप आर्काइव में, या लाइव टीवी रोकें और पीछे करें से सहेजी गई कॉपी में।</string>
     <string name="settings_resume_playback">प्लेबैक जारी रखें</string>
-    <string name="settings_resume_playback_description">किसी फ़िल्म या एपिसोड की स्थिति सहेजी हुई होने पर क्या करना है।</string>
     <string name="settings_subtitle_appearance">सबटाइटल की दिखावट</string>
     <string name="settings_subtitle_appearance_description">आकार, टेक्स्ट का रंग, स्क्रीन पर स्थिति और पृष्ठभूमि की पारदर्शिता। बंद होने पर सबटाइटल अपना मूल रूप बनाए रखते हैं—इसमें लाइव टीवी के सबटाइटल में प्रसारकों द्वारा जोड़ी गई शैली भी शामिल है।</string>
     <string name="settings_subtitle_size">सबटाइटल का आकार</string>
@@ -599,7 +597,6 @@
     <string name="settings_browsing_last_category_description">अनुभाग को सभी के बजाय उसी श्रेणी पर दोबारा खोलें जहाँ आपने उसे छोड़ा था।</string>
     <string name="settings_guide_follows_live">कार्यक्रम गाइड लाइव टीवी का अनुसरण करे</string>
     <string name="settings_guide_follows_live_description">कार्यक्रम गाइड को लाइव टीवी की श्रेणी पर खोलें।</string>
-    <string name="settings_help_guide_follows_live">चालू: कार्यक्रम गाइड उसी श्रेणी पर खुलती है जो लाइव टीवी याद रखता है, और कार्यक्रम गाइड में चुनी गई श्रेणी लाइव टीवी की भी श्रेणी बन जाती है। बंद: कार्यक्रम गाइड अपनी अलग श्रेणी रखती है।</string>
     <string name="settings_browsing_last_item">पिछला आइटम याद रखें</string>
     <string name="settings_browsing_last_item_description">हर श्रेणी ऊपर से शुरू होने के बजाय अपनी स्क्रॉल स्थिति बनाए रखती है। लाइव टीवी पिछली बार फ़ोकस में रहा चैनल भी वापस लाता है।</string>
     <string name="settings_browsing_live_categories">लाइव टीवी श्रेणियाँ</string>
@@ -1044,21 +1041,7 @@
     <string name="settings_surround_stereo_description">केवल स्टीरियो — हमेशा ऐप में डिकोड करता है और सादा 2.0 ऑडियो भेजता है। इसे टीवी स्पीकर या स्टीरियो साउंडबार पर इस्तेमाल करें, या अगर ऑडियो वीडियो से पीछे रह जाता है।</string>
     <string name="settings_surround_stereo_description_mobile">केवल स्टीरियो — हमेशा ऐप में डिकोड करता है और सादा 2.0 ऑडियो भेजता है। इसे बिल्ट-इन स्पीकर, हेडफ़ोन या स्टीरियो साउंडबार के लिए इस्तेमाल करें, या अगर ऑडियो वीडियो से पीछे रह जाता है।</string>
     <string name="settings_surround_forced_description">सराउंड — Dolby/DTS को असली 5.1/7.1 रिसीवर पर भेजता है। अगर आवाज़ बंद हो जाए या अटक जाए, तो MonoTV फिर भी स्टीरियो पर लौट आता है और आपको बता देता है।</string>
-    <string name="settings_panel_width">पैनल चौड़ाई समायोजन</string>
-    <string name="settings_panel_width_description">लाइव टीवी, फ़िल्मों और सीरीज़ में श्रेणी, सूची और पूर्वावलोकन पैनल का आकार बदलें।</string>
-    <string name="settings_vod_layout">फ़िल्में और सीरीज़ का लेआउट</string>
-    <string name="settings_vod_layout_description">अलग-अलग पैनल, या पीछे तस्वीर के साथ एक सिनेमैटिक दृश्य</string>
-    <string name="settings_vod_layout_screen_description">चुनें कि फ़िल्में और सीरीज़ कैसे दिखें। लाइव टीवी और एपिसोड सूची नहीं बदलती।</string>
-    <string name="settings_vod_layout_separate">अलग-अलग पैनल</string>
-    <string name="settings_vod_layout_separate_description">श्रेणियाँ, शीर्षक सूची और झलक साथ-साथ। सूची और ग्रिड, दोनों दृश्य शामिल हैं।</string>
-    <string name="settings_vod_layout_cinematic">सिनेमैटिक</string>
-    <string name="settings_vod_layout_cinematic_description">चुने हुए शीर्षक की तस्वीर पूरी स्क्रीन पर फैलती है और उसका विवरण पोस्टर ग्रिड के ऊपर दिखता है। सिर्फ़ ग्रिड।</string>
-    <string name="settings_search_keywords_vod_layout">लेआउट सिनेमैटिक पृष्ठभूमि तस्वीर पैनल फ़िल्में सीरीज़ पोस्टर दृश्य ग्रिड</string>
-    <string name="settings_panel_width_details_height">विवरण की ऊँचाई</string>
-    <string name="settings_panel_width_details_hint">विवरण की ऊँचाई घटाएँ तो पोस्टर की एक और पंक्ति मिलेगी; बढ़ाएँ तो ज़्यादा कहानी और कलाकार दिखेंगे।</string>
-    <string name="settings_panel_width_content_area">कॉन्टेंट क्षेत्र</string>
     <string name="settings_search_keywords_epg_offset">EPG गाइड समय ऑफ़सेट शिफ़्ट टाइमज़ोन ईस्ट पश्चिम घंटे</string>
-    <string name="settings_search_keywords_panel_width">पैनल चौड़ाई आकार साइज़ रीसाइज़ श्रेणी सूची पूर्वावलोकन पोस्टर कॉलम लेआउट लाइव फ़िल्में सीरीज़</string>
     <string name="settings_search_keywords_live_preroll">प्रीबफ़र प्रीरोल प्री-रोल बफ़रिंग बफ़र चलाने से पहले फिर से बफ़र अटकना फ़्रीज़ प्रति प्लेलिस्ट</string>
     <string name="settings_detailed_playback_logging">विस्तृत प्लेबैक लॉगिंग</string>
     <string name="settings_search_keywords_detailed_logging">डायग्नोस्टिक्स वर्बोज़ ट्रेस लॉगकैट डीबग रिपोर्ट बग लाइव इंजन</string>
@@ -1072,18 +1055,7 @@
     <string name="settings_video_seconds"><xliff:g id="seconds">%1$d</xliff:g> सेकंड का वीडियो</string>
     <string name="settings_epg_offset_root_description">जब किसी फ़ीड का समय वास्तविक प्रसारण से मेल नहीं खाता, तो पूरी कार्यक्रम सूची को शिफ़्ट करें। किसी एक चैनल को उसके लॉन्ग-प्रेस मेनू (लाइव टीवी या कार्यक्रम सूची) से अलग से शिफ़्ट किया जा सकता है — यह विकल्प उन ईस्ट/वेस्ट वर्शन के लिए है जो एक ही कार्यक्रम सूची साझा करते हैं।</string>
     <string name="settings_epg_offset_dialog_description">कार्यक्रम सूची में हर कार्यक्रम के समय को आगे-पीछे करता है। इसका उपयोग तब करें जब पूरी फ़ीड का समय गलत हो; किसी एक चैनल (एक ही कार्यक्रम सूची साझा करने वाला ईस्ट/वेस्ट वर्शन) के लिए, लाइव टीवी या कार्यक्रम सूची में चैनल को लॉन्ग-प्रेस करें और वहाँ उसका अपना ऑफ़सेट सेट करें।</string>
-    <string name="settings_panel_width_summary">श्रेणी <xliff:g id="category">%1$d</xliff:g>%% · सूची <xliff:g id="list">%2$d</xliff:g>%% · <xliff:g id="preview_label">%3$s</xliff:g> <xliff:g id="preview">%4$d</xliff:g>%%</string>
-    <string name="settings_panel_width_help">• तीनों पैनल एक ही पंक्ति साझा करते हैं, इसलिए उनके प्रतिशतों का योग 100%% होना चाहिए।\n• किसी एक पैनल को चौड़ा करने पर आपको सहेजने से पहले उतनी ही मात्रा किसी दूसरे पैनल से घटानी होगी।\n• रीसेट किसी सेक्शन को उन मानक चौड़ाइयों पर वापस ले जाता है जिनके साथ यह स्क्रीन शुरू हुई थी।\n• किसी सेक्शन को बंद करने से उसका मानक लेआउट बहाल हो जाता है, आपके मान खोए बिना।\n• फ़िल्म और सीरीज़ पोस्टर अपने आप फिर से व्यवस्थित हो जाते हैं, इसलिए संकरी सूची में प्रति पंक्ति कम पोस्टर दिखते हैं।</string>
     <string name="settings_panel_width_preview">पूर्वावलोकन</string>
-    <string name="settings_panel_width_poster">पोस्टर</string>
-    <string name="settings_panel_width_dialog_title"><xliff:g id="section">%1$s</xliff:g> पैनल चौड़ाइयाँ</string>
-    <string name="settings_panel_width_customize">पैनल अनुकूलित करें</string>
-    <string name="settings_panel_width_category">श्रेणी पैनल</string>
-    <string name="settings_panel_width_list">सूची पैनल</string>
-    <string name="settings_panel_width_preview_panel"><xliff:g id="label">%1$s</xliff:g> पैनल</string>
-    <string name="settings_panel_width_total">कुल आकार</string>
-    <string name="settings_panel_width_invalid_total">कुल आकार <xliff:g id="total">%1$d</xliff:g>%% है। इसे 100%% होना चाहिए — कृपया समायोजित करें।</string>
-    <string name="settings_language_help_translate">MonoTV को अपनी भाषा में अनुवाद करने में मदद करें</string>
     <string name="settings_auto_frame_rate_warning_suffix">इस टीवी पर अनुशंसित नहीं: Android 12 से नीचे रेट सुचारू रूप से नहीं बदला जा सकता।</string>
     <string name="settings_auto_frame_rate_warning_title">इस टीवी पर अनुशंसित नहीं</string>
     <string name="settings_auto_frame_rate_warning_title_mobile">इस डिवाइस पर अनुशंसित नहीं</string>
@@ -1091,10 +1063,6 @@
     <string name="settings_auto_frame_rate_warning_description_mobile">यह डिवाइस Android <xliff:g id="android_version">%1$s</xliff:g> पर चलता है। Android 12 से नीचे डिवाइस MonoTV को यह नहीं बता सकता कि वह किन रिफ़्रेश रेटों पर सुचारू रूप से स्विच कर सकता है, इसलिए रेट बदलने पर स्क्रीन एक-दो सेकंड के लिए काली हो सकती है — कभी-कभी कार्यक्रम के दौरान एक से अधिक बार।\n\nहम यहाँ Auto frame rate बंद रखने की अनुशंसा करते हैं। अगर आपकी स्क्रीन बिना किसी समस्या के स्विच करती है, तो इसे चालू करके देखें: आप इसे कभी भी वापस बदल सकते हैं।</string>
     <string name="settings_auto_frame_rate_keep_off">बंद रखें</string>
     <string name="settings_auto_frame_rate_turn_on_anyway">फिर भी चालू करें</string>
-    <string name="settings_panel_width_disable_preview_title">लाइव प्रीव्यू वीडियो बंद करें?</string>
-    <string name="settings_panel_width_disable_preview_description">लाइव प्रीव्यू वीडियो अभी चालू है। प्रीव्यू पैनल छिपाने से वीडियो बंद हो जाएगा, और पैनल की चौड़ाई का समायोजन में प्रीव्यू पैनल को चौड़ाई दिए जाने तक इसे फिर से चालू नहीं किया जा सकेगा।</string>
-    <string name="settings_live_preview_panel_hidden_title">लाइव प्रीव्यू वीडियो उपलब्ध नहीं है</string>
-    <string name="settings_live_preview_panel_hidden_description">लाइव टीवी प्रीव्यू पैनल छिपा हुआ है। प्रीव्यू वीडियो चालू करने से पहले पैनल की चौड़ाई का समायोजन में इसे 0%% से अधिक चौड़ाई दें।</string>
     <string name="settings_font_customization">फ़ॉन्ट अनुकूलन</string>
     <string name="settings_font_customization_description">मुख्य इंटरफ़ेस और पॉपअप के लिए टेक्स्ट का आकार और फ़ॉन्ट</string>
     <string name="settings_font_size">फ़ॉन्ट का आकार</string>
@@ -1133,12 +1101,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> मिलान</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> मिलान</item>
     </plurals>
-    <string name="settings_guide_width">गाइड कॉलम की चौड़ाई</string>
-    <string name="settings_guide_width_description">टीवी गाइड में चैनल सूची और EPG टाइमलाइन की चौड़ाई बदलें।</string>
-    <string name="settings_search_keywords_guide_width">गाइड epg चैनल सूची टाइमलाइन कॉलम पैनल चौड़ाई आकार लेआउट</string>
-    <string name="settings_guide_width_summary">चैनल सूची %1$d%% · EPG टाइमलाइन %2$d%%</string>
-    <string name="settings_guide_width_help">• चैनल सूची और EPG टाइमलाइन एक पंक्ति साझा करते हैं, इसलिए कुल 100%% होना चाहिए।\n• चैनल सूची चौड़ी करने पर टाइमलाइन का कम हिस्सा दिखता है; कार्यक्रम की अवधि और समय पैमाना नहीं बदलते।\n• दोनों कॉलम कम से कम 10%% रहते हैं।\n• रीसेट चैनल सूची को 10%% और EPG टाइमलाइन को 90%% पर लौटाता है।\n• अनुकूलन बंद करने पर आपके मान खोए बिना मानक गाइड लेआउट लौट आता है।</string>
-    <string name="settings_guide_width_channels">चैनल सूची</string>
     <string name="settings_selection_highlight">चयन की हाइलाइट</string>
     <string name="settings_selection_highlight_description">चुने हुए आइटम के चारों ओर के किनारे का रंग और मोटाई</string>
     <string name="settings_background_playback">बैकग्राउंड में चलाना</string>
@@ -1337,21 +1299,6 @@
     <string name="app_icon_restart_title">MonoTV रीस्टार्ट करें?</string>
     <string name="app_icon_restart_now">अभी रीस्टार्ट करें</string>
     <string name="settings_navigation">नेविगेशन</string>
-    <string name="settings_navigation_description">बाईं ओर का मेनू कैसे व्यवहार करे</string>
-    <string name="settings_nav_floating">फ़्लोटिंग</string>
-    <string name="settings_nav_floating_desc">सामग्री के ऊपर; ब्राउज़ करते समय छिप जाती है, वापस लाने के लिए किनारे पर ◀ दबाएँ</string>
-    <string name="settings_nav_docked">डॉक की हुई</string>
-    <string name="settings_nav_docked_desc">हमेशा स्क्रीन पर; सामग्री जगह बना देती है</string>
-    <string name="settings_nav_hide_after">इसके बाद छिपाएँ</string>
-    <string name="settings_nav_hide_after_desc">केवल फ़्लोटिंग: फ़ोकस हटने के बाद रेल कितनी देर रुके</string>
-    <string name="settings_nav_widen">फ़ोकस पर चौड़ा करें</string>
-    <string name="settings_nav_widen_desc">डॉक और कॉम्पैक्ट: रेल पर फ़ोकस रहते समय सामग्री के ऊपर नाम दिखाता है</string>
-    <string name="settings_nav_menu_labels">मेनू लेबल</string>
-    <string name="settings_nav_menu_labels_desc">आइकन के पास अनुभागों के नाम: कभी नहीं, रेल पर फ़ोकस रहते हुए, या हमेशा</string>
-    <string name="settings_nav_menu_labels_focused">फ़ोकस पर</string>
-    <string name="settings_nav_menu_labels_always">हमेशा</string>
-    <string name="settings_nav_menu_labels_summary">लेबल: <xliff:g id="choice">%1$s</xliff:g></string>
-    <string name="settings_search_keywords_menu_labels">लेबल, नाम, टेक्स्ट, केवल आइकन, रेल, साइडबार, मेनू, चौड़ा करें, चौड़ा</string>
     <string name="settings_nav_menu_items">मेनू आइटम</string>
     <string name="settings_nav_menu_items_desc">डायनेमिक: प्लेलिस्ट की सामग्री के अनुसार · स्टैटिक: आप खुद चुनें</string>
     <string name="settings_nav_bar">बार</string>
@@ -1361,33 +1308,12 @@
     <string name="settings_nav_hide_scrolling_desc">नीचे स्क्रॉल करने पर बार हट जाता है और ऊपर स्क्रॉल करने पर लौट आता है</string>
     <string name="settings_sheet_counts">गिनती दिखाएँ</string>
     <string name="settings_sheet_counts_desc">पैनलों में चैनलों और शीर्षकों की गिनती</string>
-    <string name="settings_search_keywords_navigation">रेल, साइडबार, मेनू, नेविगेशन, छिपाएँ, फ़्लोटिंग, डॉक, आकार, कॉम्पैक्ट, चौड़ी, लंबाई, पूरी ऊँचाई</string>
     <string name="settings_breadcrumb_eyebrow"><xliff:g id="section">%1$s</xliff:g> · <xliff:g id="group">%2$s</xliff:g></string>
-    <string name="settings_nav_size_desc">कॉम्पैक्ट: आइकन · सामान्य: नाम · चौड़ी: नाम और गिनती · अतिरिक्त चौड़ी: विवरण सहित</string>
-    <string name="settings_nav_size_compact">कॉम्पैक्ट</string>
-    <string name="settings_nav_size_normal">सामान्य</string>
-    <string name="settings_nav_size_wide">चौड़ी</string>
-    <string name="settings_nav_size_extra_wide">अतिरिक्त चौड़ी</string>
-    <string name="settings_nav_length">लंबाई</string>
-    <string name="settings_nav_length_desc">आइटम के अनुसार, या स्क्रीन की पूरी ऊँचाई</string>
-    <string name="settings_nav_length_fit">आइटम के अनुसार</string>
-    <string name="settings_nav_length_full">पूरी ऊँचाई</string>
-    <string name="settings_nav_hide_after_half">0.5 सेकंड</string>
     <plurals name="settings_nav_hide_after_seconds">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> सेकंड</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> सेकंड</item>
     </plurals>
-    <string name="settings_live_layout">लाइव टीवी का लेआउट</string>
-    <string name="settings_live_layout_description">श्रेणियाँ एक शीट में, या हमेशा स्क्रीन पर</string>
-    <string name="settings_live_layout_stage">स्टेज</string>
-    <string name="settings_live_layout_stage_description">श्रेणियाँ खोलने के लिए बायाँ दबाएँ। चैनल सूची और प्रीव्यू को पूरी चौड़ाई मिलती है।</string>
-    <string name="settings_live_layout_separate_description">श्रेणियाँ, चैनल सूची और प्रीव्यू साथ-साथ।</string>
-    <string name="settings_search_keywords_live_layout">लेआउट लाइव टीवी चैनल श्रेणियाँ शीट पैनल स्टेज</string>
-    <string name="settings_panel_width_live_sheet">श्रेणियों की शीट</string>
-    <string name="settings_panel_width_live_sheet_hint">बायाँ दबाने पर सूची के ऊपर श्रेणियाँ कितनी चौड़ी खुलती हैं। 100%% में शामिल नहीं।</string>
-    <string name="settings_panel_width_summary_stage">श्रेणियों की शीट <xliff:g id="sheet">%1$d</xliff:g>%% · सूची <xliff:g id="list">%2$d</xliff:g>%% · प्रीव्यू <xliff:g id="preview">%3$d</xliff:g>%%</string>
     <string name="settings_live_opens_in">लाइव टीवी इसमें खुलता है</string>
-    <string name="settings_live_opens_in_description">लाइव टीवी को चैनल सूची या गाइड ग्रिड पर खोलें। लाइव टीवी का गाइड व्यू बटन भी इसे बदलता है।</string>
     <string name="settings_reminders">कार्यक्रम रिमाइंडर</string>
     <string name="settings_reminders_description">जिस कार्यक्रम का रिमाइंडर लगाया है, उसके शुरू होने पर क्या हो।</string>
     <string name="settings_reminder_ask">बदलने से पहले पूछें</string>
@@ -1397,9 +1323,6 @@
     <string name="settings_reminder_lead_description">कार्यक्रम शुरू होने से कितना पहले रिमाइंडर आए।</string>
     <string name="settings_reminder_at_start">शुरू होते ही</string>
     <string name="settings_search_keywords_reminders">रिमाइंडर याद सूचना कार्यक्रम शुरू बदलें</string>
-    <string name="settings_search_keywords_live_opens_in">लाइव टीवी खुलना शुरू सूची गाइड ग्रिड व्यू</string>
-    <string name="settings_panel_width_summary_cinematic">श्रेणी शीट <xliff:g id="sheet">%1$d</xliff:g>%% · विवरण की ऊँचाई <xliff:g id="height">%2$d</xliff:g>%%</string>
-    <string name="settings_panel_width_cinematic_sheet_hint">बायाँ दबाने पर श्रेणियाँ शीर्षकों के ऊपर कितनी चौड़ी खुलती हैं।</string>
     <string name="settings_key_change">बदलें</string>
     <string name="settings_key_switch">चालू/बंद</string>
     <string name="settings_key_open">खोलें</string>
@@ -1423,9 +1346,6 @@
     <string name="settings_line_animations">बंद करने पर कमज़ोर टीवी बॉक्स पर तेज़ लगता है</string>
     <string name="settings_line_weather">ऊपर दाईं ओर मौसम: स्थान और °C / °F</string>
     <string name="settings_line_live_opens_in">चैनल सूची, या गाइड ग्रिड</string>
-    <string name="settings_line_vod_layout">अलग पैनल, या एक सिनेमैटिक दृश्य</string>
-    <string name="settings_line_panel_width">श्रेणी, सूची और प्रीव्यू की चौड़ाई</string>
-    <string name="settings_line_guide_width">चैनल सूची और टाइमलाइन</string>
     <string name="settings_line_browsing">आखिरी श्रेणी और आइटम याद रखें</string>
     <string name="settings_line_home">पंक्तियाँ चुनें, क्रम बदलें और फ़िल्टर करें</string>
     <string name="settings_line_content_menus">हर मेनू की क्रियाएँ फिर से व्यवस्थित करें या छिपाएँ</string>
@@ -1502,17 +1422,14 @@
     <string name="settings_help_playlists">लिंक, Xtream लॉगिन, Stalker पोर्टल, Jellyfin सर्वर या फ़ाइल से प्लेलिस्ट जोड़ें, उसे फिर से सिंक करें या हटाएँ।</string>
     <string name="settings_help_epg_sources">लिंक से XMLTV गाइड फ़ीड जोड़ें, रीफ़्रेश करें या हटाएँ। फ़ीड से टीवी गाइड और लाइव टीवी की कार्यक्रम पंक्तियाँ भरती हैं।</string>
     <string name="settings_help_guide_days">गाइड कितने दिनों के कार्यक्रम आगे तक रखे। कम दिन रखने से गाइड जल्दी रीफ़्रेश होती है और डेटाबेस छोटा रहता है।</string>
-    <string name="settings_help_catchup_timezone">कैच-अप आपके प्रोवाइडर के आर्काइव से कार्यक्रम चलाता है। अपने-आप विकल्प प्रोवाइडर द्वारा बताए गए समय क्षेत्र का उपयोग करता है, और अगर वह कुछ नहीं बताता तो टीवी की अपनी घड़ी का; अगर कैच-अप फिर भी गलत समय पर शुरू हो, तो एक तय UTC ऑफ़सेट चुनें। कैच-अप कौन-सा प्लेयर इस्तेमाल करे, यह भी यहीं चुनें।</string>
+    <string name="settings_help_catchup_timezone">कैच-अप आपके प्रोवाइडर के आर्काइव से कार्यक्रम चलाता है। अपने-आप विकल्प प्रोवाइडर द्वारा बताए गए समय क्षेत्र का उपयोग करता है, और अगर वह कुछ नहीं बताता तो टीवी की अपनी घड़ी का; अगर कैच-अप फिर भी गलत समय पर शुरू हो, तो एक तय UTC ऑफ़सेट चुनें।</string>
     <string name="settings_help_accent">हर जगह बटन, फ़ोकस की चमक, प्रोग्रेस बार और हाइलाइट रंगता है। कोई प्रीसेट चुनें, या पैलेट और कोई भी हेक्स कोड पाने के लिए OK दबाएँ।</string>
     <string name="settings_help_focus">फ़ोकस वाली चीज़ के चारों ओर का घेरा। उसका रंग और मोटाई चुनें ताकि सोफ़े से आसानी से दिखे।</string>
     <string name="settings_help_fonts">पूरे MonoTV में इस्तेमाल होने वाला फ़ॉन्ट और टेक्स्ट का आकार। पॉपअप भी यही फ़ॉन्ट इस्तेमाल करते हैं।</string>
     <string name="settings_help_popup_size">पॉपअप, मेनू और डायलॉग को पूरा बड़ा या छोटा करता है। जब पॉपअप तंग लगें या स्क्रीन का बहुत हिस्सा ढक दें, तब इस्तेमाल करें।</string>
     <string name="settings_help_zoom">स्क्रीन पर हर चीज़ का आकार बदलता है। बड़ा दूर से पढ़ने में आसान है; छोटा ज़्यादा जगह देता है। <xliff:g id="zoom">%1$d</xliff:g>%% से नीचे कम मेमोरी वाले टीवी बॉक्स की मेमोरी खत्म हो सकती है।</string>
     <string name="settings_help_animations">चालू होने पर शीट, मेनू और फ़ोकस आराम से चलते हैं। बंद होने पर हर बदलाव तुरंत होता है।</string>
-    <string name="settings_help_navigation">तैरता: मेनू कंटेंट के ऊपर छोटे कैप्सूल की तरह रहता है और बाईं ओर जाने पर खुलता है। स्थिर: यह हमेशा अपनी जगह लेता है। आकार तय करता है कि यह कितना दिखाए — सिर्फ़ आइकन से लेकर गिनती और विवरण तक।</string>
-    <string name="settings_help_live_layout">Stage श्रेणियों को एक शीट की तरह दिखाता है जो ◀ से खिसककर आती है, ताकि चैनल सूची और प्रीव्यू को जगह मिले। अलग श्रेणियों को सूची के पास स्क्रीन पर बनाए रखता है।</string>
-    <string name="settings_help_vod_layout">सिनेमैटिक फ़ोकस किए टाइटल की तस्वीर पोस्टरों की ग्रिड के पीछे दिखाता है। अलग श्रेणियाँ, टाइटल और विवरण साथ-साथ दिखाता है।</string>
-    <string name="settings_help_home">चुनें कि होम कौन-सी पंक्तियाँ किस क्रम में दिखाए, और अभी ट्रेंडिंग पंक्ति कैसी दिखे।</string>
+    <string name="settings_help_home">चुनें कि होम कौन-सी पंक्तियाँ दिखाए।</string>
     <string name="settings_help_customize">जो श्रेणियाँ और आइटम आप कभी नहीं देखते उन्हें छिपाएँ, श्रेणियों को अपने नाम दें और अपने क्रम में रखें। छिपी चीज़ें यहीं से वापस आती हैं, कभी खोती नहीं।</string>
     <string name="settings_help_brand_accent">मेन्यू, About और सेटअप में MonoTV लोगो का प्ले त्रिकोण आपके एक्सेंट रंग में दिखता है। होम स्क्रीन का आइकन अपने रंग रखता है।</string>
     <string name="settings_help_startup">शुरू होने पर MonoTV क्या दिखाए: होम, आखिरी देखा चैनल, आपके पसंदीदा, या आपका चुना चैनल।</string>
@@ -1530,7 +1447,6 @@
     <string name="settings_help_sub_lang">स्ट्रीम में हों तो इस भाषा के सबटाइटल अपने आप चालू हो जाते हैं। नहीं तो प्लेयर में ट्रैक चुनने तक सबटाइटल बंद रहते हैं।</string>
     <string name="settings_help_live_preview">फ़ोकस किया चैनल लाइव टीवी सूची के पास प्रीव्यू में चलता है, ताकि खोलने से पहले देख सकें क्या चल रहा है। प्रीव्यू के लिए जगह वाला लेआउट चाहिए।</string>
     <string name="settings_help_preview_audio">प्रीव्यू की तस्वीर के साथ उसकी आवाज़ भी चलाता है। बंद होने पर ब्राउज़ करना शांत रहता है।</string>
-    <string name="settings_help_preview_on_ok">चुनें कि कहाँ किसी चैनल पर OK उसे पहले प्रीव्यू में चलाए और उसी चैनल पर दोबारा OK उसे फ़ुल स्क्रीन में खोले। लाइव टीवी में तब ब्राउज़ करते समय प्रीव्यू उसी चैनल पर रहता है। जहाँ यह बंद है, वहाँ OK चैनल को तुरंत फ़ुल स्क्रीन में खोलता है और प्रीव्यू चुने गए चैनल के साथ चलता है।</string>
     <string name="settings_help_timeshift_window">बिना कैच-अप वाले चैनल पर लाइव टीवी रोकें और पीछे करें कितना पीछे जा सकता है। ज़्यादा रखने पर चैनल का ज़्यादा हिस्सा इस डिवाइस के स्टोरेज में रहता है।</string>
     <string name="settings_help_resume">पूछें, फ़िल्म या एपिसोड की सहेजी स्थिति होने पर फिर से शुरू या शुरुआत से चलाने का विकल्प देता है। हमेशा फिर से शुरू वहीं से चलाता है जहाँ रुके थे; कभी नहीं शुरू से चलाता है।</string>
     <string name="settings_help_mini">छोटा प्लेयर, जो ब्राउज़ करते समय कोने में चैनल चलाता रहता है। उसका आकार और कोना चुनें।</string>
@@ -1552,7 +1468,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> प्रोफ़ाइल</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> प्रोफ़ाइल</item>
     </plurals>
-    <string name="settings_seg_separate">अलग</string>
     <string name="settings_seg_guide">गाइड</string>
     <string name="settings_accent_yours">आपका</string>
     <string name="settings_accent_picker_hint">फ़ील्ड या रंगत पट्टी पर OK दबाएँ, फिर तीर से खिसकाएँ; खत्म करने के लिए OK या Back।</string>
@@ -1561,26 +1476,10 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> फ़ीड</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> फ़ीड</item>
     </plurals>
-    <string name="settings_title_date_time_weather">तारीख़, समय और मौसम</string>
     <string name="settings_line_show_weather">ऊपर की पट्टी में मौजूदा मौसम</string>
     <string name="settings_line_temperature_unit">सेल्सियस या फ़ारेनहाइट</string>
-    <string name="settings_clock_colors">रंग</string>
-    <string name="settings_clock_time_color">समय का रंग</string>
-    <string name="settings_line_clock_time">घड़ी</string>
-    <string name="settings_clock_date_color">तारीख़ का रंग</string>
-    <string name="settings_line_clock_date">घड़ी के नीचे की तारीख़</string>
-    <string name="settings_clock_weather_color">मौसम का रंग</string>
-    <string name="settings_line_clock_weather">तापमान और शहर</string>
     <string name="settings_clock_color_white">सफ़ेद</string>
-    <string name="settings_clock_color_grey">धूसर</string>
-    <string name="settings_clock_color_accent">एक्सेंट</string>
-    <string name="settings_clock_color_help">OK रंग चुनने वाला खोलता है (प्रीसेट, पैलेट या हेक्स कोड), वही जो एक्सेंट रंग के लिए है। पूर्वावलोकन हर बदलाव के साथ बदलता है।</string>
-    <string name="settings_key_pick_color">रंग चुनें</string>
-    <string name="settings_line_trending_layout">ट्रेंडिंग पंक्ति कैसे दिखती है</string>
     <string name="settings_home_shown">दिख रही है</string>
-    <string name="settings_home_hide_row">यह पंक्ति छिपाएँ</string>
-    <string name="settings_home_show_row">यह पंक्ति दिखाएँ</string>
-    <string name="settings_home_move_row">खिसकाएँ (▲ ▼, फिर OK)</string>
     <string name="settings_line_remote_shortcuts_on">बंद करने पर आपके असाइनमेंट बने रहते हैं</string>
     <string name="settings_language_system_help">MonoTV टीवी की भाषा का पालन करता है (अभी <xliff:g id="language">%1$s</xliff:g>)। सिर्फ़ MonoTV में इस्तेमाल करने के लिए नीचे कोई भाषा चुनें।</string>
     <string name="settings_language_pick_help">टीवी की भाषा जो भी हो, MonoTV में <xliff:g id="language">%1$s</xliff:g> इस्तेमाल करें।</string>
@@ -1690,7 +1589,6 @@
     </plurals>
     <string name="settings_catchup_timezone_label">समय क्षेत्र</string>
     <string name="settings_help_add_from_phone_mobile">उसी वाई-फ़ाई पर किसी भी डिवाइस — कंप्यूटर, टैबलेट या टीवी — के ब्राउज़र में पता खोलें या कोड स्कैन करें, वहीं अपनी प्लेलिस्ट भरें और यहाँ भेजें। फ़ोन पर URL टाइप करने से कहीं तेज़।</string>
-    <string name="settings_line_add_type_here_mobile">Xtream, M3U, Stalker या Jellyfin</string>
     <string name="setup_local_file_hint_mobile">इस फ़ोन पर .m3u या .m3u8</string>
     <plurals name="settings_sources_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> स्रोत</item>

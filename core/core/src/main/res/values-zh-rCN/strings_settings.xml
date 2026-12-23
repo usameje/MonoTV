@@ -192,7 +192,6 @@
     <string name="settings_browsing_lists">浏览和列表</string>
     <string name="settings_browsing_description">记住直播电视、电影和剧集中的上次分类及上次项目</string>
     <string name="settings_home_root">主屏幕</string>
-    <string name="settings_home_root_description">选择、重新排序和筛选主屏幕上的内容行</string>
     <string name="settings_metadata_root_description">电影和剧集的海报、剧情简介、演职人员和评分</string>
     <string name="settings_download_folder">下载文件夹</string>
     <string name="settings_backup_restore">备份和恢复</string>
@@ -325,7 +324,7 @@
     <string name="settings_group_summary_profile">资料和谁可以观看什么</string>
     <string name="settings_group_summary_sources">播放列表、节目单数据及其时间</string>
     <string name="settings_group_summary_appearance">主题、强调色、玻璃、动效和字号</string>
-    <string name="settings_group_summary_layout">侧边栏、面板、列表和主屏幕</string>
+    <string name="settings_group_summary_layout">菜单、列表和主屏幕</string>
     <string name="settings_group_summary_content_metadata">名称、图片和字幕服务</string>
     <string name="settings_vp_section_sound">声音</string>
     <string name="settings_vp_cat_player">播放器</string>
@@ -460,7 +459,6 @@
     <string name="settings_live_rewind_step">直播回看步长</string>
     <string name="settings_live_rewind_step_description">直播频道上快退和快进的幅度：在回看存档中，或在“暂停和倒回直播”保存的副本中。</string>
     <string name="settings_resume_playback">继续播放</string>
-    <string name="settings_resume_playback_description">电影或剧集存在已保存的播放位置时要执行的操作。</string>
     <string name="settings_subtitle_appearance">字幕外观</string>
     <string name="settings_subtitle_appearance_description">大小、文字颜色、屏幕位置和背景透明度。关闭后，字幕将保留其原始外观，包括服务提供商嵌入直播电视字幕中的样式。</string>
     <string name="settings_subtitle_size">字幕大小</string>
@@ -596,7 +594,6 @@
     <string name="settings_browsing_last_category_description">重新打开此内容板块时，显示您离开时所在的分类，而不是“全部”。</string>
     <string name="settings_guide_follows_live">节目指南跟随直播电视</string>
     <string name="settings_guide_follows_live_description">在直播电视的分类上打开节目指南。</string>
-    <string name="settings_help_guide_follows_live">开启：节目指南会打开直播电视记住的分类，在节目指南中选择的分类也会成为直播电视的分类。关闭：节目指南保留自己的分类。</string>
     <string name="settings_browsing_last_item">记住上次浏览的项目</string>
     <string name="settings_browsing_last_item_description">每个分类都会保留各自的滚动位置，而不是从顶部开始。直播电视还会恢复上次聚焦的频道。</string>
     <string name="settings_browsing_live_categories">直播电视分类</string>
@@ -1025,21 +1022,7 @@
     <string name="settings_surround_stereo_description">仅立体声 — 始终在应用内解码并输出普通 2.0 声音。适用于电视扬声器或立体声条形音箱，或音频落后于画面时使用。</string>
     <string name="settings_surround_stereo_description_mobile">仅立体声 — 始终在应用内解码并输出普通 2.0 声音。适用于内置扬声器、耳机或立体声条形音箱，或音频落后于画面时使用。</string>
     <string name="settings_surround_forced_description">环绕声 — 将 Dolby/DTS 发送到真正的 5.1/7.1 接收器。如果声音消失或出现卡顿，MonoTV 仍会回退到立体声并通知你。</string>
-    <string name="settings_panel_width">面板宽度调整</string>
-    <string name="settings_panel_width_description">调整电视直播、电影和剧集中的分类、列表和预览面板大小。</string>
-    <string name="settings_vod_layout">影片与剧集布局</string>
-    <string name="settings_vod_layout_description">分栏布局，或以剧照铺满背景的影院式布局</string>
-    <string name="settings_vod_layout_screen_description">选择影片和剧集的布局方式。直播电视和剧集列表不受影响。</string>
-    <string name="settings_vod_layout_separate">分栏布局</string>
-    <string name="settings_vod_layout_separate_description">分类、标题列表和预览并排显示，包含列表视图和网格视图。</string>
-    <string name="settings_vod_layout_cinematic">影院式</string>
-    <string name="settings_vod_layout_cinematic_description">选中标题的剧照铺满屏幕，详情显示在海报网格上方。仅支持网格。</string>
-    <string name="settings_search_keywords_vod_layout">布局 影院 背景 剧照 分栏 影片 剧集 海报 视图 网格</string>
-    <string name="settings_panel_width_details_height">详情高度</string>
-    <string name="settings_panel_width_details_hint">调低详情高度可多显示一行海报，调高则能看到更多剧情和演员。</string>
-    <string name="settings_panel_width_content_area">内容区域</string>
     <string name="settings_search_keywords_epg_offset">EPG 电子节目指南 节目指南 时间 偏移 平移 时区 东 西 小时</string>
-    <string name="settings_search_keywords_panel_width">面板 宽度 大小 尺寸 调整 分类 列表 预览 海报 列 布局 直播 电影 剧集</string>
     <string name="settings_search_keywords_live_preroll">预缓冲 预加载 缓冲 缓冲区 播放前 重新缓冲 卡顿 冻结 按播放列表</string>
     <string name="settings_detailed_playback_logging">详细播放日志</string>
     <string name="settings_search_keywords_detailed_logging">诊断 详细 跟踪 Logcat 调试 报告 错误 直播引擎</string>
@@ -1053,18 +1036,7 @@
     <string name="settings_video_seconds"><xliff:g id="seconds">%1$d</xliff:g>秒的视频</string>
     <string name="settings_epg_offset_root_description">当数据源的时间与实际播出内容不符时，整体平移节目指南。单个频道可在电视直播或节目指南中通过长按菜单单独平移——这适用于共享同一节目指南的东/西版本频道。</string>
     <string name="settings_epg_offset_dialog_description">移动节目指南中的每一个节目。当整个数据源的时间都不对时使用；对于单个频道（共享同一指南的东/西版本），请在电视直播或节目指南中长按该频道，并在那里设置其自身的偏移。</string>
-    <string name="settings_panel_width_summary">分类 <xliff:g id="category">%1$d</xliff:g>%% · 列表 <xliff:g id="list">%2$d</xliff:g>%% · <xliff:g id="preview_label">%3$s</xliff:g> <xliff:g id="preview">%4$d</xliff:g>%%</string>
-    <string name="settings_panel_width_help">• 三个面板共用一行，因此它们的百分比加起来必须等于 100%%。\n• 加宽一个面板时，必须先从另一个面板减去相同的量，才能保存。\n• 重置会将某个分区恢复到本屏幕最初的标准宽度。\n• 关闭某个分区会恢复其标准布局，但不会丢失你的数值。\n• 电影和剧集海报会自动重新排列，因此更窄的列表只是每行显示更少。</string>
     <string name="settings_panel_width_preview">预览</string>
-    <string name="settings_panel_width_poster">海报</string>
-    <string name="settings_panel_width_dialog_title"><xliff:g id="section">%1$s</xliff:g>面板宽度</string>
-    <string name="settings_panel_width_customize">自定义面板</string>
-    <string name="settings_panel_width_category">分类面板</string>
-    <string name="settings_panel_width_list">列表面板</string>
-    <string name="settings_panel_width_preview_panel"><xliff:g id="label">%1$s</xliff:g>面板</string>
-    <string name="settings_panel_width_total">总大小</string>
-    <string name="settings_panel_width_invalid_total">总大小为 <xliff:g id="total">%1$d</xliff:g>%%。必须为 100%%，请调整。</string>
-    <string name="settings_language_help_translate">帮助将 MonoTV 翻译成你的语言</string>
     <string name="settings_auto_frame_rate_warning_suffix">不建议在此电视上使用：低于 Android 12 时无法平滑更改刷新率。</string>
     <string name="settings_auto_frame_rate_warning_title">不建议在此电视上使用</string>
     <string name="settings_auto_frame_rate_warning_title_mobile">不建议在此设备上使用</string>
@@ -1072,10 +1044,6 @@
     <string name="settings_auto_frame_rate_warning_description_mobile">此设备运行的是 Android <xliff:g id="android_version">%1$s</xliff:g>。低于 Android 12 时，设备无法告知 MonoTV 它能平滑切换哪些刷新率，因此更改刷新率可能会导致屏幕黑屏一两秒——有时在播放一个节目期间还不止一次。\n\n我们建议在此设备上保持自动帧率关闭。如果您的屏幕切换得很顺畅，可以打开试试：您随时都可以改回来。</string>
     <string name="settings_auto_frame_rate_keep_off">保持关闭</string>
     <string name="settings_auto_frame_rate_turn_on_anyway">仍然开启</string>
-    <string name="settings_panel_width_disable_preview_title">要关闭实时预览视频吗？</string>
-    <string name="settings_panel_width_disable_preview_description">实时预览视频目前已开启。隐藏预览面板将关闭视频，而且在“面板宽度调整”中为预览面板设置宽度之前，无法再次开启视频。</string>
-    <string name="settings_live_preview_panel_hidden_title">实时预览视频不可用</string>
-    <string name="settings_live_preview_panel_hidden_description">直播电视预览面板已隐藏。请先在“面板宽度调整”中将其宽度设置为大于 0%%，然后再开启预览视频。</string>
     <string name="settings_font_customization">字体自定义</string>
     <string name="settings_font_customization_description">主界面和弹窗的文字大小与字体</string>
     <string name="settings_font_size">字体大小</string>
@@ -1112,12 +1080,6 @@
     <plurals name="settings_match_count">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 项匹配</item>
     </plurals>
-    <string name="settings_guide_width">节目指南列宽</string>
-    <string name="settings_guide_width_description">调整电视节目指南中频道列表和 EPG 时间轴的宽度。</string>
-    <string name="settings_search_keywords_guide_width">指南 epg 频道 列表 时间轴 列 面板 宽度 大小 布局</string>
-    <string name="settings_guide_width_summary">频道列表 %1$d%% · EPG 时间轴 %2$d%%</string>
-    <string name="settings_guide_width_help">• 频道列表和 EPG 时间轴共用一行，因此总计必须为 100%%。\n• 加宽频道列表后，一次显示的时间轴范围会减少；节目时长和时间比例保持不变。\n• 两列的宽度都不会低于 10%%。\n• 重置会将频道列表设为 10%%，EPG 时间轴设为 90%%。\n• 关闭自定义会恢复标准布局，但不会丢失已保存的值。</string>
-    <string name="settings_guide_width_channels">频道列表</string>
     <string name="settings_selection_highlight">选中高亮</string>
     <string name="settings_selection_highlight_description">选中项目周围边框的颜色和粗细</string>
     <string name="settings_background_playback">后台播放</string>
@@ -1310,21 +1272,6 @@
     <string name="app_icon_restart_title">重启 MonoTV？</string>
     <string name="app_icon_restart_now">立即重启</string>
     <string name="settings_navigation">导航</string>
-    <string name="settings_navigation_description">左侧菜单的行为方式</string>
-    <string name="settings_nav_floating">悬浮</string>
-    <string name="settings_nav_floating_desc">显示在内容上方；浏览时自动隐藏，在边缘按 ◀ 唤出</string>
-    <string name="settings_nav_docked">停靠</string>
-    <string name="settings_nav_docked_desc">始终显示；内容为其让出空间</string>
-    <string name="settings_nav_hide_after">隐藏时间</string>
-    <string name="settings_nav_hide_after_desc">仅悬浮：焦点离开后导航栏等待多久再隐藏</string>
-    <string name="settings_nav_widen">获得焦点时展开</string>
-    <string name="settings_nav_widen_desc">固定且紧凑：导航栏获得焦点时在内容上方显示名称</string>
-    <string name="settings_nav_menu_labels">菜单标签</string>
-    <string name="settings_nav_menu_labels_desc">图标旁的版块名称:不显示、侧栏获得焦点时、始终显示</string>
-    <string name="settings_nav_menu_labels_focused">获得焦点时</string>
-    <string name="settings_nav_menu_labels_always">始终</string>
-    <string name="settings_nav_menu_labels_summary">标签:<xliff:g id="choice">%1$s</xliff:g></string>
-    <string name="settings_search_keywords_menu_labels">标签, 名称, 文字, 仅图标, 侧栏, 侧边栏, 菜单, 展开, 宽</string>
     <string name="settings_nav_menu_items">菜单项</string>
     <string name="settings_nav_menu_items_desc">动态：跟随播放列表内容 · 静态：自行选择</string>
     <string name="settings_nav_bar">导航栏</string>
@@ -1334,32 +1281,11 @@
     <string name="settings_nav_hide_scrolling_desc">向下滚动时导航栏收起，向上滚动时恢复</string>
     <string name="settings_sheet_counts">显示数量</string>
     <string name="settings_sheet_counts_desc">在面板中显示频道和影片数量</string>
-    <string name="settings_search_keywords_navigation">导航栏, 侧边栏, 菜单, 导航, 隐藏, 悬浮, 停靠, 大小, 紧凑, 宽, 长度, 全高</string>
     <string name="settings_breadcrumb_eyebrow"><xliff:g id="section">%1$s</xliff:g> · <xliff:g id="group">%2$s</xliff:g></string>
-    <string name="settings_nav_size_desc">紧凑：图标 · 标准：名称 · 宽：名称和数量 · 超宽：含详情</string>
-    <string name="settings_nav_size_compact">紧凑</string>
-    <string name="settings_nav_size_normal">标准</string>
-    <string name="settings_nav_size_wide">宽</string>
-    <string name="settings_nav_size_extra_wide">超宽</string>
-    <string name="settings_nav_length">长度</string>
-    <string name="settings_nav_length_desc">适应项目，或占满屏幕高度</string>
-    <string name="settings_nav_length_fit">适应项目</string>
-    <string name="settings_nav_length_full">全高</string>
-    <string name="settings_nav_hide_after_half">0.5 秒</string>
     <plurals name="settings_nav_hide_after_seconds">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 秒</item>
     </plurals>
-    <string name="settings_live_layout">直播电视布局</string>
-    <string name="settings_live_layout_description">分类以侧栏打开，或始终显示</string>
-    <string name="settings_live_layout_stage">舞台</string>
-    <string name="settings_live_layout_stage_description">按左键打开分类。频道列表和预览占满整个宽度。</string>
-    <string name="settings_live_layout_separate_description">分类、频道列表和预览并排显示。</string>
-    <string name="settings_search_keywords_live_layout">布局 直播 电视 频道 分类 侧栏 面板 舞台</string>
-    <string name="settings_panel_width_live_sheet">分类侧栏</string>
-    <string name="settings_panel_width_live_sheet_hint">按左键时分类在列表上方展开的宽度，不计入 100%%。</string>
-    <string name="settings_panel_width_summary_stage">分类侧栏 <xliff:g id="sheet">%1$d</xliff:g>%% · 列表 <xliff:g id="list">%2$d</xliff:g>%% · 预览 <xliff:g id="preview">%3$d</xliff:g>%%</string>
     <string name="settings_live_opens_in">直播电视打开方式</string>
-    <string name="settings_live_opens_in_description">打开直播电视时显示频道列表或节目指南网格。直播电视里的节目指南视图按钮也会切换。</string>
     <string name="settings_reminders">节目提醒</string>
     <string name="settings_reminders_description">设了提醒的节目即将开始时如何处理。</string>
     <string name="settings_reminder_ask">询问是否切换</string>
@@ -1369,9 +1295,6 @@
     <string name="settings_reminder_lead_description">在节目开始前多久提醒。</string>
     <string name="settings_reminder_at_start">开始时</string>
     <string name="settings_search_keywords_reminders">提醒 通知 节目 开始 切换</string>
-    <string name="settings_search_keywords_live_opens_in">直播 电视 打开 启动 列表 节目指南 网格 视图</string>
-    <string name="settings_panel_width_summary_cinematic">分类面板 <xliff:g id="sheet">%1$d</xliff:g>%% · 详情高度 <xliff:g id="height">%2$d</xliff:g>%%</string>
-    <string name="settings_panel_width_cinematic_sheet_hint">按左键时分类在作品上方展开的宽度。</string>
     <string name="settings_key_change">更改</string>
     <string name="settings_key_switch">开/关</string>
     <string name="settings_key_open">打开</string>
@@ -1395,9 +1318,6 @@
     <string name="settings_line_animations">关闭后在低端电视盒上更流畅</string>
     <string name="settings_line_weather">右上角天气：位置和 °C / °F</string>
     <string name="settings_line_live_opens_in">频道列表或节目表网格</string>
-    <string name="settings_line_vod_layout">分栏面板，或一个影院式视图</string>
-    <string name="settings_line_panel_width">分类、列表和预览的宽度</string>
-    <string name="settings_line_guide_width">频道列表和时间轴</string>
     <string name="settings_line_browsing">记住上次的分类和条目</string>
     <string name="settings_line_home">选择、排序和筛选各行</string>
     <string name="settings_line_content_menus">调整或隐藏每个菜单里的操作</string>
@@ -1474,17 +1394,14 @@
     <string name="settings_help_playlists">通过链接、Xtream 登录、Stalker 门户、Jellyfin 服务器或文件添加播放列表，也可重新同步或删除。</string>
     <string name="settings_help_epg_sources">通过链接添加 XMLTV 节目指南源，或刷新、删除它。这些源会填充节目指南和直播电视中的节目信息。</string>
     <string name="settings_help_guide_days">节目指南预先保存多少天的节目。天数越少，指南刷新越快，数据库也越小。</string>
-    <string name="settings_help_catchup_timezone">回看会播放提供商存档中的节目。自动模式使用提供商报告的时区，如未报告则按电视自身的时钟运行；如果回看开始时间仍然不对，请选择固定的 UTC 偏移。回看使用哪个播放器也在这里选择。</string>
+    <string name="settings_help_catchup_timezone">回看会播放提供商存档中的节目。自动模式使用提供商报告的时区，如未报告则按电视自身的时钟运行；如果回看开始时间仍然不对，请选择固定的 UTC 偏移。</string>
     <string name="settings_help_accent">为按钮、焦点光晕、进度条和高亮统一着色。选择一个预设，或按 OK 打开调色板并输入任意十六进制代码。</string>
     <string name="settings_help_focus">焦点项目周围的边框。选择它的颜色和粗细，让你坐在沙发上也能看清。</string>
     <string name="settings_help_fonts">MonoTV 全局使用的字体，以及文字显示的大小。弹出窗口也使用同一字体。</string>
     <string name="settings_help_popup_size">整体放大或缩小弹出窗口、菜单和对话框。弹窗显得拥挤或遮住太多屏幕时可以调整。</string>
     <string name="settings_help_zoom">缩放屏幕上的所有内容。放大后远处更易阅读；缩小后能显示更多。低于 <xliff:g id="zoom">%1$d</xliff:g>%% 时，内存较小的电视盒可能内存不足。</string>
     <string name="settings_help_animations">开启时，面板、菜单和焦点会平滑移动。关闭后所有变化都会立即完成。</string>
-    <string name="settings_help_navigation">悬浮：菜单以小胶囊形式浮在内容上方，向左移动时滑出。固定：始终占用自己的空间。大小决定显示多少内容，从仅图标到数量和详情。</string>
-    <string name="settings_help_live_layout">Stage 把分类放在按 ◀ 滑出的面板中，让频道列表和预览获得空间。分栏则把分类一直显示在列表旁边。</string>
-    <string name="settings_help_vod_layout">影院式在海报网格后方显示焦点作品的图片。分栏则把分类、作品和详情并排显示。</string>
-    <string name="settings_help_home">选择主页显示哪些行、按什么顺序，以及“正在热门”行的样式。</string>
+    <string name="settings_help_home">选择主页显示哪些行。</string>
     <string name="settings_help_customize">隐藏你从不看的分类和条目，给分类起自己的名字并按你的顺序排列。隐藏的内容可在这里恢复，不会丢失。</string>
     <string name="settings_help_brand_accent">菜单、关于和设置向导中的 MonoTV 徽标会以你的强调色显示播放三角形。主屏幕上的图标保持原有颜色。</string>
     <string name="settings_help_startup">MonoTV 启动时显示的内容：主页、上次观看的频道、你的收藏，或你指定的频道。</string>
@@ -1502,7 +1419,6 @@
     <string name="settings_help_sub_lang">流中有此语言的字幕时会自动开启；否则字幕保持关闭，直到你在播放器中选择字幕轨。</string>
     <string name="settings_help_live_preview">焦点频道会在直播电视列表旁的预览中播放，打开前就能看到正在播什么。需要有预览空间的布局。</string>
     <string name="settings_help_preview_audio">预览时同时播放声音和画面。关闭后浏览时保持安静。</string>
-    <string name="settings_help_preview_on_ok">选择在哪里按频道上的 OK 会先在预览中播放，在同一频道上再按一次 OK 才全屏打开。在直播电视中，浏览时预览会停留在该频道。关闭时，按 OK 会立即全屏打开频道，预览跟随所选项。</string>
     <string name="settings_help_timeshift_window">在没有回看的频道上，“暂停和倒回直播电视”最多能倒回多久。越长，此设备存储中保留的频道内容越多。</string>
     <string name="settings_help_resume">“询问是否继续”会在电影或剧集有已保存位置时提供“继续”或“从头开始”。“总是继续”从上次停止处播放；“从不继续”从头开始。</string>
     <string name="settings_help_mini">浏览时在角落继续播放频道的小播放器。可选择大小和所在角落。</string>
@@ -1522,7 +1438,6 @@
     <plurals name="settings_profile_count">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 个配置文件</item>
     </plurals>
-    <string name="settings_seg_separate">分栏</string>
     <string name="settings_seg_guide">指南</string>
     <string name="settings_accent_yours">你的</string>
     <string name="settings_accent_picker_hint">在色域或色相条上按 OK，然后用方向键移动；按 OK 或返回结束。</string>
@@ -1530,26 +1445,10 @@
     <plurals name="settings_epg_feed_count">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 个来源</item>
     </plurals>
-    <string name="settings_title_date_time_weather">日期、时间和天气</string>
     <string name="settings_line_show_weather">在顶栏显示当前天气</string>
     <string name="settings_line_temperature_unit">摄氏或华氏</string>
-    <string name="settings_clock_colors">颜色</string>
-    <string name="settings_clock_time_color">时间颜色</string>
-    <string name="settings_line_clock_time">时钟</string>
-    <string name="settings_clock_date_color">日期颜色</string>
-    <string name="settings_line_clock_date">时钟下方的日期</string>
-    <string name="settings_clock_weather_color">天气颜色</string>
-    <string name="settings_line_clock_weather">温度和城市</string>
     <string name="settings_clock_color_white">白色</string>
-    <string name="settings_clock_color_grey">灰色</string>
-    <string name="settings_clock_color_accent">强调色</string>
-    <string name="settings_clock_color_help">按 OK 打开颜色选择器（预设、调色板或十六进制代码），与强调色使用的相同。预览会随之变化。</string>
-    <string name="settings_key_pick_color">选择颜色</string>
-    <string name="settings_line_trending_layout">热门行的显示方式</string>
     <string name="settings_home_shown">显示</string>
-    <string name="settings_home_hide_row">隐藏此行</string>
-    <string name="settings_home_show_row">显示此行</string>
-    <string name="settings_home_move_row">移动（▲ ▼，然后按 OK）</string>
     <string name="settings_line_remote_shortcuts_on">关闭后保留按键分配</string>
     <string name="settings_language_system_help">MonoTV 跟随电视语言（当前为 <xliff:g id="language">%1$s</xliff:g>）。在下方选择一种语言，仅在 MonoTV 中使用。</string>
     <string name="settings_language_pick_help">在 MonoTV 中使用 <xliff:g id="language">%1$s</xliff:g>，不受电视语言影响。</string>
@@ -1654,7 +1553,6 @@
     </plurals>
     <string name="settings_catchup_timezone_label">时区</string>
     <string name="settings_help_add_from_phone_mobile">在同一 Wi-Fi 下任意设备（电脑、平板或电视）的浏览器中打开地址或扫描二维码，在那里填写播放列表并发送到这里。比在手机上输入网址快得多。</string>
-    <string name="settings_line_add_type_here_mobile">Xtream、M3U、Stalker 或 Jellyfin</string>
     <string name="setup_local_file_hint_mobile">此手机上的 .m3u 或 .m3u8</string>
     <plurals name="settings_sources_count">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 个来源</item>

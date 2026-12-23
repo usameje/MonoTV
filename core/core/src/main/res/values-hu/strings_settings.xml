@@ -218,7 +218,6 @@
     <string name="settings_browsing_lists">Böngészés és listák</string>
     <string name="settings_browsing_description">Az utolsó kategória és az utolsó elem megjegyzése az Élő TV-ben, a Filmekben és a Sorozatokban</string>
     <string name="settings_home_root">Kezdőképernyő</string>
-    <string name="settings_home_root_description">A kezdőképernyő sorainak kiválasztása, átrendezése és szűrése</string>
     <string name="settings_metadata_root_description">Poszterek, tartalomleírások, szereplők, műfajok, értékelések és háttérképek a Filmekhez és Sorozatokhoz.</string>
     <string name="settings_download_folder">Letöltési mappa</string>
     <string name="settings_backup_restore">Mentés és visszaállítás</string>
@@ -376,7 +375,7 @@
     <string name="settings_group_summary_profile">Profilok, és hogy ki mit nézhet</string>
     <string name="settings_group_summary_sources">Lejátszási listák, műsoradatok és azok órái</string>
     <string name="settings_group_summary_appearance">Téma, kiemelőszín, üveg, mozgás és szövegméret</string>
-    <string name="settings_group_summary_layout">Oldalsáv, panelek, listák és a kezdőképernyő</string>
+    <string name="settings_group_summary_layout">Menü, listák és a kezdőképernyő</string>
     <string name="settings_group_summary_content_metadata">Elnevezés, borítók és feliratszolgáltatások</string>
     <string name="settings_vp_section_sound">Hang</string>
     <string name="settings_vp_cat_player">Lejátszó</string>
@@ -511,7 +510,6 @@
     <string name="settings_live_rewind_step">Élő visszatekerés lépésköze</string>
     <string name="settings_live_rewind_step_description">Mennyit tekernek vissza és előre az élő csatornán: a visszanézési archívumban, vagy az Élő adás szüneteltetése és visszatekerése által mentett másolatban.</string>
     <string name="settings_resume_playback">Lejátszás folytatása</string>
-    <string name="settings_resume_playback_description">Mi történjen, ha egy filmhez vagy epizódhoz mentett pozíció tartozik.</string>
     <string name="settings_subtitle_appearance">Feliratok megjelenése</string>
     <string name="settings_subtitle_appearance_description">Méret, szövegszín, képernyőn elfoglalt hely és háttér átlátszósága. Kikapcsolva a feliratok megtartják a gyári megjelenésüket — beleértve azt a stílust is, amit a műsorszolgáltatók az élő TV feliratokba ágyaznak.</string>
     <string name="settings_subtitle_size">Felirat mérete</string>
@@ -638,7 +636,6 @@
     <string name="settings_browsing_last_category_description">A szakasz azon a kategórián nyíljon meg, ahol elhagytad, ne az Összesen.</string>
     <string name="settings_guide_follows_live">A Műsorújság követi az Élő TV-t</string>
     <string name="settings_guide_follows_live_description">A Műsorújság az Élő TV kategóriájában nyíljon meg.</string>
-    <string name="settings_help_guide_follows_live">Be: a Műsorújság az Élő TV által megjegyzett kategóriában nyílik meg, és a Műsorújságban választott kategória az Élő TV kategóriája is lesz. Ki: a Műsorújság saját kategóriát tart meg.</string>
     <string name="settings_browsing_last_item">Utolsó elem megjegyzése</string>
     <string name="settings_browsing_last_item_description">Minden kategória megőrzi a saját görgetési pozícióját ahelyett, hogy a tetejéről indulna. Az Élő TV az utoljára fókuszált csatornát is visszaállítja.</string>
     <string name="settings_browsing_live_categories">Élő TV-kategóriák</string>
@@ -1083,27 +1080,7 @@
     <string name="settings_surround_stereo_description">Csak sztereó — mindig az alkalmazásban dekódoljon, és sima 2.0 hangot küldjön. Ezt használd TV-hangszórón vagy sztereó hangprojektoron, illetve ha a hang lemarad a képhez képest.</string>
     <string name="settings_surround_stereo_description_mobile">Csak sztereó — mindig az alkalmazásban dekódoljon, és sima 2.0 hangot küldjön. Ezt használd a beépített hangszóróhoz, fejhallgatóhoz vagy sztereó hangprojektorhoz, illetve ha a hang lemarad a képhez képest.</string>
     <string name="settings_surround_forced_description">Térhangzás — Dolby/DTS küldése valódi 5.1/7.1 erősítőnek. Ha elnémul vagy akadozik, a MonoTV akkor is sztereóra vált, és szól róla.</string>
-    <string name="settings_panel_width">Panelszélesség beállítása</string>
-    <string name="settings_panel_width_description">A kategória-, lista- és előnézeti panelek átméretezése az Élő TV-ben, a Filmekben és a Sorozatokban.</string>
-    <string name="settings_vod_layout">Filmek és Sorozatok elrendezése</string>
-    <string name="settings_vod_layout_description">Külön panelek, vagy egyetlen filmes nézet a háttérben a képpel</string>
-    <string name="settings_vod_layout_screen_description">Válaszd ki, hogyan jelenjenek meg a Filmek és a Sorozatok. Az élő TV és az epizódlista nem változik.</string>
-    <string name="settings_vod_layout_separate">Külön panelek</string>
-    <string name="settings_vod_layout_separate_description">A kategóriák, a címlista és egy előnézet egymás mellett. Tartalmazza a lista- és a rácsnézetet.</string>
-    <string name="settings_vod_layout_cinematic">Filmes</string>
-    <string name="settings_vod_layout_cinematic_description">A kijelölt cím képe kitölti a képernyőt, a részletei pedig a plakátrács fölött jelennek meg. Csak rács.</string>
-    <string name="settings_search_keywords_vod_layout">elrendezés filmes háttér kép panelek filmek sorozatok plakát nézet rács</string>
-    <string name="settings_panel_width_details_height">Részletek magassága</string>
-    <string name="settings_panel_width_details_hint">Csökkentsd a részletek magasságát még egy sor plakátért, vagy növeld a hosszabb leírásért és több szereplőért.</string>
-    <string name="settings_panel_width_content_area">Tartalom területe</string>
-    <string name="settings_guide_width">Műsorújság oszlopszélességei</string>
-    <string name="settings_guide_width_description">A csatornalista és az EPG-idővonal átméretezése a műsorújságban.</string>
-    <string name="settings_search_keywords_guide_width">műsorújság epg csatornalista idővonal oszlop panel szélesség méret átméretezés elrendezés</string>
-    <string name="settings_guide_width_summary">Csatornalista <xliff:g id="channels">%1$d</xliff:g>%% · EPG-idővonal <xliff:g id="epg">%2$d</xliff:g>%%</string>
-    <string name="settings_guide_width_help">• A csatornalista és az EPG-idővonal egy sorban osztozik, ezért a százalékaiknak 100%%-ot kell kiadniuk.\n• A csatornalista szélesítésével kevesebb látszik egyszerre az idővonalból; a műsorhosszak és az időskála változatlan marad.\n• Mindkét oszlop legalább 10%% marad.\n• A Visszaállítás 10%% csatornalistára és 90%% EPG-idővonalra állít vissza.\n• A testreszabás kikapcsolása visszaadja a szokásos műsorújság-elrendezést az értékeid elvesztése nélkül.</string>
-    <string name="settings_guide_width_channels">Csatornalista</string>
     <string name="settings_search_keywords_epg_offset">epg műsorújság idő eltolás eltolás időzóna kelet nyugat óra</string>
-    <string name="settings_search_keywords_panel_width">panel szélesség méret átméretezés kategória lista előnézet poszter oszlop elrendezés élő filmek sorozatok</string>
     <string name="settings_search_keywords_live_preroll">előpuffer preroll pufferelés puffer lejátszás előtt újrapufferelés akadozás fagyás lejátszási listánként</string>
     <string name="settings_detailed_playback_logging">Részletes lejátszásnaplózás</string>
     <string name="settings_search_keywords_detailed_logging">diagnosztika bőbeszédű nyomkövetés logcat hibakeresés jelentés hiba élő motor</string>
@@ -1117,22 +1094,7 @@
     <string name="settings_video_seconds"><xliff:g id="seconds">%1$d</xliff:g> mp videó</string>
     <string name="settings_epg_offset_root_description">Az egész műsorújság eltolása, ha egy hírcsatorna időpontjai nem egyeznek azzal, ami valójában megy. Egyetlen csatorna külön is eltolható a hosszú nyomás menüjéből (Élő TV vagy Műsorújság) — az való a közös műsorújságon osztozó keleti/nyugati változatokhoz.</string>
     <string name="settings_epg_offset_dialog_description">A műsorújság minden műsorát elmozdítja. Akkor használd, ha az egész hírcsatorna rossz órán jár; egyetlen csatornához (közös műsorújságon osztozó keleti/nyugati változathoz) nyomd hosszan a csatornát az Élő TV-ben vagy a Műsorújságban, és ott állítsd be a saját eltolását.</string>
-    <string name="settings_panel_width_summary">Kategória <xliff:g id="category">%1$d</xliff:g>%% · Lista <xliff:g id="list">%2$d</xliff:g>%% · <xliff:g id="preview_label">%3$s</xliff:g> <xliff:g id="preview">%4$d</xliff:g>%%</string>
-    <string name="settings_panel_width_help">• A panelek egy sorban osztoznak, ezért a százalékaiknak 100%%-ot kell kiadniuk.\n• Állítsd az Előnézeti vagy Poszter panelt 0%%-ra az elrejtéséhez; a Kategória és a Lista legalább 10%% marad.\n• Ha az egyik panelt szélesíted, ugyanannyit el kell venned egy másiktól a mentés előtt.\n• A Visszaállítás egy szakaszt visszatesz arra a szokásos szélességre, amivel ez a képernyő indult.\n• Egy szakasz kikapcsolása visszaadja a szokásos elrendezését az értékeid elvesztése nélkül.\n• A film- és sorozatposzterek automatikusan újratördelődnek, így egy keskenyebb lista egyszerűen kevesebbet mutat soronként.</string>
     <string name="settings_panel_width_preview">Előnézet</string>
-    <string name="settings_panel_width_poster">Poszter</string>
-    <string name="settings_panel_width_dialog_title"><xliff:g id="section">%1$s</xliff:g> panelszélességei</string>
-    <string name="settings_panel_width_customize">Panel testreszabása</string>
-    <string name="settings_panel_width_category">Kategóriapanel</string>
-    <string name="settings_panel_width_list">Listapanel</string>
-    <string name="settings_panel_width_preview_panel"><xliff:g id="label">%1$s</xliff:g> panel</string>
-    <string name="settings_panel_width_total">Teljes méret</string>
-    <string name="settings_panel_width_invalid_total">A teljes méret <xliff:g id="total">%1$d</xliff:g>%%. 100%%-nak kell lennie — módosítsd.</string>
-    <string name="settings_panel_width_disable_preview_title">Kikapcsolod az élő előnézeti videót?</string>
-    <string name="settings_panel_width_disable_preview_description">Az élő előnézeti videó jelenleg be van kapcsolva. Az Előnézeti panel elrejtése kikapcsolja a videót, és nem lehet újra bekapcsolni, amíg nem adsz az Előnézeti panelnek szélességet a Panelszélesség beállításánál.</string>
-    <string name="settings_live_preview_panel_hidden_title">Az élő előnézeti videó nem érhető el</string>
-    <string name="settings_live_preview_panel_hidden_description">Az Élő TV előnézeti panelje rejtve van. Adj neki 0%% feletti szélességet a Panelszélesség beállításánál, mielőtt bekapcsolod az előnézeti videót.</string>
-    <string name="settings_language_help_translate">Segíts lefordítani a MonoTV-t a nyelvedre</string>
     <string name="settings_ambient_glow">Környezeti fény</string>
     <string name="settings_ambient_glow_description">Beállítás-stílusú ragyogást ad a tömör felülethez</string>
     <string name="settings_ambient_glow_dialog_description">Lágy kiemelőszín-aurát ad a nem üveges felülethez. A lassú pulzálás finoman lélegzik, ha az animációk be vannak kapcsolva.</string>
@@ -1337,21 +1299,6 @@
     <string name="app_icon_restart_title">Újraindítja a MonoTV-t?</string>
     <string name="app_icon_restart_now">Újraindítás most</string>
     <string name="settings_navigation">Navigáció</string>
-    <string name="settings_navigation_description">Hogyan viselkedjen a bal oldali menü</string>
-    <string name="settings_nav_floating">Lebegő</string>
-    <string name="settings_nav_floating_desc">A tartalom fölött; böngészés közben elrejtőzik, a szélén a ◀ visszahozza</string>
-    <string name="settings_nav_docked">Rögzített</string>
-    <string name="settings_nav_docked_desc">Mindig a képernyőn; a tartalom helyet ad neki</string>
-    <string name="settings_nav_hide_after">Elrejtés ennyi idő után</string>
-    <string name="settings_nav_hide_after_desc">Csak lebegő: mennyit vár a sáv, miután a fókusz elhagyta</string>
-    <string name="settings_nav_widen">Szélesítés fókuszkor</string>
-    <string name="settings_nav_widen_desc">Rögzített és kompakt: fókuszkor a nevek a tartalom fölött jelennek meg</string>
-    <string name="settings_nav_menu_labels">Menüfeliratok</string>
-    <string name="settings_nav_menu_labels_desc">A szakaszok nevei az ikonok mellett: soha, amíg a sáv fókuszban van, vagy mindig</string>
-    <string name="settings_nav_menu_labels_focused">Fókuszkor</string>
-    <string name="settings_nav_menu_labels_always">Mindig</string>
-    <string name="settings_nav_menu_labels_summary">Feliratok: <xliff:g id="choice">%1$s</xliff:g></string>
-    <string name="settings_search_keywords_menu_labels">feliratok, nevek, szöveg, csak ikonok, sáv, oldalsáv, menü, szélesítés, széles</string>
     <string name="settings_nav_menu_items">Menüelemek</string>
     <string name="settings_nav_menu_items_desc">Dinamikus: a lejátszási lista tartalmát követi · Statikus: te választod ki</string>
     <string name="settings_nav_bar">Sáv</string>
@@ -1361,33 +1308,12 @@
     <string name="settings_nav_hide_scrolling_desc">A sáv lefelé görgetéskor eltűnik, felfelé görgetéskor visszatér</string>
     <string name="settings_sheet_counts">Számok mutatása</string>
     <string name="settings_sheet_counts_desc">Csatornák és címek száma a panelekben</string>
-    <string name="settings_search_keywords_navigation">sáv, oldalsáv, menü, navigáció, elrejtés, lebegő, rögzített, méret, kompakt, széles, hossz, teljes magasság</string>
     <string name="settings_breadcrumb_eyebrow"><xliff:g id="section">%1$s</xliff:g> · <xliff:g id="group">%2$s</xliff:g></string>
-    <string name="settings_nav_size_desc">Kompakt: ikonok · Normál: nevek · Széles: nevek és számok · Extra széles: részletekkel</string>
-    <string name="settings_nav_size_compact">Kompakt</string>
-    <string name="settings_nav_size_normal">Normál</string>
-    <string name="settings_nav_size_wide">Széles</string>
-    <string name="settings_nav_size_extra_wide">Extra széles</string>
-    <string name="settings_nav_length">Hossz</string>
-    <string name="settings_nav_length_desc">Az elemekhez igazítva vagy a képernyő teljes magasságában</string>
-    <string name="settings_nav_length_fit">Elemekhez igazítva</string>
-    <string name="settings_nav_length_full">Teljes magasság</string>
-    <string name="settings_nav_hide_after_half">0,5 másodperc</string>
     <plurals name="settings_nav_hide_after_seconds">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> másodperc</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> másodperc</item>
     </plurals>
-    <string name="settings_live_layout">Élő TV elrendezése</string>
-    <string name="settings_live_layout_description">Kategóriák lenyíló panelen vagy mindig a képernyőn</string>
-    <string name="settings_live_layout_stage">Színpad</string>
-    <string name="settings_live_layout_stage_description">A kategóriákat a Balra gomb nyitja meg. A csatornalista és az előnézet a teljes szélességet kapja.</string>
-    <string name="settings_live_layout_separate_description">Kategóriák, csatornalista és előnézet egymás mellett.</string>
-    <string name="settings_search_keywords_live_layout">elrendezés élő tv csatornák kategóriák panel panelek színpad</string>
-    <string name="settings_panel_width_live_sheet">Kategóriapanel</string>
-    <string name="settings_panel_width_live_sheet_hint">Milyen szélesen nyílnak meg a kategóriák a lista fölött a Balra gombbal. Nem számít bele a 100%%-ba.</string>
-    <string name="settings_panel_width_summary_stage">Kategóriapanel <xliff:g id="sheet">%1$d</xliff:g>%% · Lista <xliff:g id="list">%2$d</xliff:g>%% · Előnézet <xliff:g id="preview">%3$d</xliff:g>%%</string>
     <string name="settings_live_opens_in">Élő TV nyitó nézete</string>
-    <string name="settings_live_opens_in_description">Az Élő TV a csatornalistával vagy a műsorrács nézettel nyíljon meg. A Műsorújság nézet gomb is átváltja.</string>
     <string name="settings_reminders">Műsor-emlékeztetők</string>
     <string name="settings_reminders_description">Mi történjen, amikor egy emlékeztetővel ellátott műsor hamarosan kezdődik.</string>
     <string name="settings_reminder_ask">Kérdezzen váltás előtt</string>
@@ -1397,9 +1323,6 @@
     <string name="settings_reminder_lead_description">Mennyivel a műsor kezdete előtt jöjjön az emlékeztető.</string>
     <string name="settings_reminder_at_start">Kezdéskor</string>
     <string name="settings_search_keywords_reminders">emlékeztető értesítés műsor kezdés váltás</string>
-    <string name="settings_search_keywords_live_opens_in">élő tv megnyitás indulás lista műsorújság rács nézet</string>
-    <string name="settings_panel_width_summary_cinematic">Kategóriapanel <xliff:g id="sheet">%1$d</xliff:g>%% · Részletek magassága <xliff:g id="height">%2$d</xliff:g>%%</string>
-    <string name="settings_panel_width_cinematic_sheet_hint">Milyen szélesen nyílnak meg a kategóriák a címek fölött a Balra gombbal.</string>
     <string name="settings_key_change">Módosítás</string>
     <string name="settings_key_switch">Be/ki</string>
     <string name="settings_key_open">Megnyitás</string>
@@ -1423,9 +1346,6 @@
     <string name="settings_line_animations">Kikapcsolva gyengébb tévéboxokon fürgébb</string>
     <string name="settings_line_weather">Időjárás jobbra fent: hely és °C / °F</string>
     <string name="settings_line_live_opens_in">A csatornalista vagy a műsorrács</string>
-    <string name="settings_line_vod_layout">Külön panelek vagy egy filmes nézet</string>
-    <string name="settings_line_panel_width">A kategóriák, a lista és az előnézet szélessége</string>
-    <string name="settings_line_guide_width">Csatornalista és idővonal</string>
     <string name="settings_line_browsing">Az utolsó kategória és elem megjegyzése</string>
     <string name="settings_line_home">Sorok kiválasztása, sorrendje és szűrése</string>
     <string name="settings_line_content_menus">Az egyes menük műveleteinek átrendezése vagy elrejtése</string>
@@ -1502,17 +1422,14 @@
     <string name="settings_help_playlists">Adjon hozzá lejátszási listát hivatkozásból, Xtream-bejelentkezésből, Stalker-portálról, Jellyfin-szerverről vagy fájlból, szinkronizálja újra, vagy távolítsa el.</string>
     <string name="settings_help_epg_sources">Adjon hozzá XMLTV-műsorforrást a hivatkozásával, frissítse vagy távolítsa el. A források töltik meg a tévéműsort és az élő tévé műsorsorait.</string>
     <string name="settings_help_guide_days">Hány nap műsorát tárolja előre a műsorújság. Kevesebb nap gyorsabb frissítést és kisebb adatbázist jelent.</string>
-    <string name="settings_help_catchup_timezone">A visszanézés a szolgáltató archívumából játssza le a műsorokat. Az Automatikus a szolgáltató által jelzett időzónát használja, ha pedig az nem jelez semmit, a tévé saját óráját; ha a visszanézés így is rossz időben indul, válasszon rögzített UTC-eltolást. Itt választhatja ki azt is, melyik lejátszót használja.</string>
+    <string name="settings_help_catchup_timezone">A visszanézés a szolgáltató archívumából játssza le a műsorokat. Az Automatikus a szolgáltató által jelzett időzónát használja, ha pedig az nem jelez semmit, a tévé saját óráját; ha a visszanézés így is rossz időben indul, válasszon rögzített UTC-eltolást.</string>
     <string name="settings_help_accent">Mindenhol színezi a gombokat, a kijelölés fényét, a folyamatjelzőket és a kiemeléseket. Válasszon előre beállított színt, vagy nyomja meg az OK gombot a palettához és bármilyen hexakódhoz.</string>
     <string name="settings_help_focus">A kijelölt elem körüli keret. Válassza ki a színét és vastagságát, hogy a kanapéról is könnyen követhető legyen.</string>
     <string name="settings_help_fonts">A MonoTV-ben mindenhol használt betűtípus és a szöveg mérete. Az ablakok is ugyanezt a betűtípust használják.</string>
     <string name="settings_help_popup_size">Egészében nagyobbra vagy kisebbre veszi az ablakokat, menüket és párbeszédablakokat. Akkor hasznos, ha zsúfoltnak tűnnek, vagy túl sokat takarnak a képernyőből.</string>
     <string name="settings_help_zoom">Mindent átméretez a képernyőn. A nagyobb messziről jobban olvasható, a kisebben több fér el. <xliff:g id="zoom">%1$d</xliff:g>%% alatt a kevés memóriájú tévéboxok kifuthatnak a memóriából.</string>
     <string name="settings_help_animations">Bekapcsolva a panelek, menük és a kijelölés finoman mozognak. Kikapcsolva minden változás azonnali.</string>
-    <string name="settings_help_navigation">Lebegő: a menü kis kapszulaként pihen a tartalom fölött, és balra lépve kinyílik. Rögzített: mindig saját helyet foglal. A méret szabja meg, mennyit mutat — csak ikonoktól a számokig és részletekig.</string>
-    <string name="settings_help_live_layout">A Stage a kategóriákat a ◀ gombbal beúszó panelen mutatja, így a csatornalista és az előnézet kapja a helyet. A Külön a kategóriákat a lista mellett a képernyőn tartja.</string>
-    <string name="settings_help_vod_layout">A Filmes nézet a kijelölt cím képét plakátrács mögött mutatja. A Külön egymás mellett mutatja a kategóriákat, címeket és részleteket.</string>
-    <string name="settings_help_home">Válassza ki, mely sorokat mutassa a kezdőlap és milyen sorrendben, és hogyan nézzen ki a Most felkapott sor.</string>
+    <string name="settings_help_home">Válassza ki, mely sorokat mutassa a kezdőlap.</string>
     <string name="settings_help_customize">Rejtse el a soha nem nézett kategóriákat és elemeket, adjon saját nevet a kategóriáknak, és rendezze őket a saját sorrendjébe. Az elrejtett dolgok innen visszahozhatók, sosem vesznek el.</string>
     <string name="settings_help_brand_accent">A MonoTV logó a menüben, a Névjegyben és a beállításban a kiemelőszínedben mutatja a lejátszás-háromszöget. A kezdőképernyő ikonja megtartja a saját színeit.</string>
     <string name="settings_help_startup">Amit a MonoTV induláskor mutat: a kezdőlap, a legutóbb nézett csatorna, a kedvencek vagy egy választott csatorna.</string>
@@ -1530,7 +1447,6 @@
     <string name="settings_help_sub_lang">Az ezen a nyelven elérhető feliratok maguktól bekapcsolnak, ha az adásban vannak. Ellenkező esetben kikapcsolva maradnak, amíg nem választ sávot a lejátszóban.</string>
     <string name="settings_help_live_preview">A kijelölt csatorna az élő tévé listája melletti előnézetben megy, így megnyitás előtt látja, mi megy rajta. Olyan elrendezés kell hozzá, amelyben van hely az előnézetnek.</string>
     <string name="settings_help_preview_audio">Az előnézet képe mellett a hangját is lejátssza. Kikapcsolva csendes marad a böngészés.</string>
-    <string name="settings_help_preview_on_ok">Válassza ki, hol játssza le az OK a csatornát először az előnézetben, és hol nyitja meg ugyanazon a csatornán egy újabb OK teljes képernyőn. Az élő tévében az előnézet ekkor ezen a csatornán marad, amíg böngészik. Ahol ki van kapcsolva, az OK azonnal teljes képernyőn nyitja meg a csatornát, és az előnézet követi a kijelölést.</string>
     <string name="settings_help_timeshift_window">Mennyit tud visszamenni az Élő tévé szüneteltetése és visszatekerése visszanézés nélküli csatornán. A hosszabb több tartalmat tárol a készüléken.</string>
     <string name="settings_help_resume">A Kérdezzen felajánlja a Folytatást vagy az Elölről kezdést, ha a filmnek vagy résznek van mentett pozíciója. A Mindig folytassa ott folytatja, ahol abbahagyta; a Soha ne folytassa az elejéről indít.</string>
     <string name="settings_help_mini">A kis lejátszó, amely böngészés közben egy sarokban tovább viszi a csatornát. Válassza ki a méretét és a sarkot.</string>
@@ -1552,7 +1468,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> profil</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> profil</item>
     </plurals>
-    <string name="settings_seg_separate">Külön</string>
     <string name="settings_seg_guide">Műsor</string>
     <string name="settings_accent_yours">Saját</string>
     <string name="settings_accent_picker_hint">OK a mezőn vagy a színárnyalat-sávon, majd a nyilak mozgatják; OK vagy Vissza a befejezéshez.</string>
@@ -1561,26 +1476,10 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> forrás</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> forrás</item>
     </plurals>
-    <string name="settings_title_date_time_weather">Dátum, idő és időjárás</string>
     <string name="settings_line_show_weather">Aktuális időjárás a felső sávban</string>
     <string name="settings_line_temperature_unit">Celsius vagy Fahrenheit</string>
-    <string name="settings_clock_colors">Színek</string>
-    <string name="settings_clock_time_color">Az idő színe</string>
-    <string name="settings_line_clock_time">Az óra</string>
-    <string name="settings_clock_date_color">A dátum színe</string>
-    <string name="settings_line_clock_date">A dátum az óra alatt</string>
-    <string name="settings_clock_weather_color">Az időjárás színe</string>
-    <string name="settings_line_clock_weather">Hőmérséklet és város</string>
     <string name="settings_clock_color_white">Fehér</string>
-    <string name="settings_clock_color_grey">Szürke</string>
-    <string name="settings_clock_color_accent">Kiemelés</string>
-    <string name="settings_clock_color_help">Az OK megnyitja a színválasztót (előre beállított színek, paletta vagy hexakód), ugyanazt, mint a kiemelőszínnél. Az előnézet követi a változtatásokat.</string>
-    <string name="settings_key_pick_color">Szín választása</string>
-    <string name="settings_line_trending_layout">Hogyan jelenik meg a felkapottak sora</string>
     <string name="settings_home_shown">Látható</string>
-    <string name="settings_home_hide_row">Sor elrejtése</string>
-    <string name="settings_home_show_row">Sor megjelenítése</string>
-    <string name="settings_home_move_row">Áthelyezés (▲ ▼, majd OK)</string>
     <string name="settings_line_remote_shortcuts_on">Kikapcsolva a hozzárendelések megmaradnak</string>
     <string name="settings_language_system_help">A MonoTV a tévé nyelvét használja (most: <xliff:g id="language">%1$s</xliff:g>). Válassz lent egy nyelvet, ha csak a MonoTV-ben szeretnéd használni.</string>
     <string name="settings_language_pick_help"><xliff:g id="language">%1$s</xliff:g> használata a MonoTV-ben, a tévé nyelvétől függetlenül.</string>
@@ -1690,7 +1589,6 @@
     </plurals>
     <string name="settings_catchup_timezone_label">Időzóna</string>
     <string name="settings_help_add_from_phone_mobile">Nyisd meg a címet vagy olvasd be a kódot bármelyik eszköz böngészőjében ugyanazon a Wi-Fin – számítógépen, táblagépen vagy tévén –, töltsd ki ott a lejátszási listát, és küldd ide. Sokkal gyorsabb, mint telefonon URL-t gépelni.</string>
-    <string name="settings_line_add_type_here_mobile">Xtream, M3U, Stalker vagy Jellyfin</string>
     <string name="setup_local_file_hint_mobile">.m3u vagy .m3u8 ezen a telefonon</string>
     <plurals name="settings_sources_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> forrás</item>

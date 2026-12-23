@@ -28,7 +28,6 @@
     <string name="content_clock_current">বর্তমান সময়</string>
     <string name="content_media_overview">সংক্ষিপ্ত বিবরণ</string>
     <string name="content_media_cast">অভিনয়শিল্পী</string>
-    <string name="content_media_press_back">বন্ধ করতে Back চাপুন</string>
     <string name="content_add_favourite">পছন্দেরগুলোতে যোগ করুন</string>
     <string name="content_remove_favourite">পছন্দেরগুলো থেকে সরান</string>
     <string name="content_favourite_added_named">পছন্দেরগুলোতে যোগ হয়েছে: <xliff:g id="title">%1$s</xliff:g></string>
@@ -109,7 +108,6 @@
     <string name="content_season_episode_title">S<xliff:g id="season">%1$d</xliff:g> · E<xliff:g id="episode">%2$d</xliff:g> <xliff:g id="title">%3$s</xliff:g></string>
     <string name="content_season">সিজন <xliff:g id="season">%1$d</xliff:g></string>
     <string name="content_no_epg">EPG নেই</string>
-    <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>
     <string name="content_catchup">ক্যাচ-আপ</string>
     <string name="content_channel_archive">আর্কাইভ</string>
     <string name="content_play_external_short">বাহ্যিক প্লেয়ারে চালান</string>
@@ -125,7 +123,6 @@
     <string name="content_match_epg">EPG মেলান</string>
     <string name="content_catchup_title">ক্যাচ-আপ · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">পেছনে যান · <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="content_catchup_prompt">শুরু থেকে আবার চালাতে সাম্প্রতিক একটি অনুষ্ঠান বেছে নিন।</string>
     <string name="content_catchup_empty">এই চ্যানেলের জন্য এখনো সাম্প্রতিক অনুষ্ঠান নির্দেশিকার ডেটা নেই — এর EPG মেলানো আছে কি না নিশ্চিত করুন (চ্যানেলটি চেপে ধরে রাখুন অথবা EPG মেলান ব্যবহার করুন)।</string>
     <string name="content_catchup_jump">ফিরে যান…</string>
     <string name="content_catchup_jump_prompt">কোন সময় থেকে দেখতে চান তা বেছে নিন। গাইড লাগবে না।</string>
@@ -154,9 +151,7 @@
     <string name="content_subtitle_load_failed">সাবটাইটেল ফাইলটি লোড করা যায়নি।</string>
     <string name="content_all_playlists">সব প্লেলিস্ট</string>
     <string name="content_search_categories">বিভাগ অনুসন্ধান করুন…</string>
-    <string name="content_action_resume">চালিয়ে যান</string>
     <string name="content_action_play">চালান</string>
-    <string name="content_action_last_channel">সর্বশেষ চ্যানেল</string>
     <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · <xliff:g id="minutes">%2$d</xliff:g> মিনিট বাকি</string>
@@ -209,7 +204,6 @@
     <string name="content_download_watch_pause">ডাউনলোড বিরতি দিন</string>
     <string name="content_downloads_starts_after">অপেক্ষায় · <xliff:g id="title">%1$s</xliff:g>-এর পরে শুরু হবে</string>
     <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/s</string>
-    <string name="content_epg_create_profile">অনুষ্ঠান নির্দেশিকা দেখতে একটি প্রোফাইল তৈরি করুন।</string>
     <string name="content_epg_filter_hides_all">বর্তমান ফিল্টার সব চ্যানেল লুকিয়ে রাখছে। গাইড দেখতে সাজানোর ধরন বদলান।</string>
     <string name="content_epg_add_playlist">অনুষ্ঠান নির্দেশিকা দেখতে একটি প্লেলিস্ট যোগ করুন।</string>
     <string name="content_epg_no_channels_query">“<xliff:g id="query">%1$s</xliff:g>”-এর জন্য অনুষ্ঠান নির্দেশিকার কোনো চ্যানেল পাওয়া যায়নি।</string>
@@ -233,7 +227,6 @@
         <item quantity="one"><xliff:g id="applied">%1$d</xliff:g>টি চ্যানেল স্বয়ংক্রিয়ভাবে মেলানো হয়েছে।</item>
         <item quantity="other"><xliff:g id="applied">%1$d</xliff:g>টি চ্যানেল স্বয়ংক্রিয়ভাবে মেলানো হয়েছে।</item>
     </plurals>
-    <string name="content_epg_title">টিভি অনুষ্ঠান নির্দেশিকা</string>
     <string name="content_epg_matching">মেলানো হচ্ছে…</string>
     <string name="content_epg_empty">কোনো EPG যোগ করা হয়নি।</string>
     <string name="content_epg_no_guide">কোনো অনুষ্ঠান নির্দেশিকা নেই।</string>
@@ -264,10 +257,6 @@
     <string name="content_epg_bits_separator">" · "</string>
     <string name="content_epg_watch_start">শুরু থেকে দেখুন</string>
     <string name="content_epg_watch_channel">চ্যানেল দেখুন</string>
-    <string name="content_epg_favourite">পছন্দের করুন</string>
-    <string name="content_epg_unfavourite">পছন্দেরগুলো থেকে সরান</string>
-    <string name="content_epg_player_choice_description">সেটিংস › ক্যাচ-আপ-এ একটি স্থায়ী পছন্দ সেট করুন।</string>
-    <string name="content_epg_own_player">MonoTV প্লেয়ার</string>
     <string name="content_epg_external_player">বাহ্যিক প্লেয়ার</string>
     <string name="content_epg_time_offset">ইপিজি সময় অফসেট</string>
     <string name="content_epg_shift_minutes"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="minutes">%2$s</xliff:g>মি.</string>
@@ -305,8 +294,6 @@
     <string name="content_epg_tomorrow">আগামীকাল</string>
     <string name="content_epg_yesterday">গতকাল</string>
     <string name="content_epg_now_short">এখন</string>
-    <string name="content_epg_sort_catchup_first">ক্যাচ-আপ আগে</string>
-    <string name="content_epg_sort_favorites_first">পছন্দেরগুলো আগে</string>
     <string name="content_epg_order_title">চ্যানেল সাজানোর ক্রম</string>
     <string name="content_epg_order_hint">পরের বারও এভাবেই খুলবে</string>
     <string name="content_epg_category_hint">লাইভ টিভির মতো একই তালিকা</string>
@@ -314,7 +301,6 @@
     <string name="content_menu_group_record">রেকর্ডিং</string>
     <string name="content_epg_after_time"><xliff:g id="time">%1$s</xliff:g>-এর পরে</string>
     <string name="content_reminder_set">রিমাইন্ডার সেট</string>
-    <string name="content_live_list_view">তালিকা ভিউ</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> টি চ্যানেল মিলেছে</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> টি চ্যানেল মিলেছে</item>
@@ -324,13 +310,10 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> টি মিল পর্যালোচনা করুন</item>
     </plurals>
     <string name="content_key_browse">ব্রাউজ</string>
-    <string name="content_key_channels">চ্যানেল</string>
     <string name="content_key_programmes">অনুষ্ঠান</string>
     <string name="content_key_menu">মেনু</string>
     <string name="content_key_enter">প্রবেশ</string>
     <string name="content_key_select">বেছে নিন</string>
-    <string name="content_key_unselect">বাদ দিন</string>
-    <string name="content_key_page">পৃষ্ঠা</string>
     <string name="content_history_overlay_hint">আপনার সম্প্রতি দেখা চ্যানেল, নতুনগুলো আগে</string>
     <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> দেখা হয়েছে</string>
     <string name="content_menu_group_show">দেখান</string>

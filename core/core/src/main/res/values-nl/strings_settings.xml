@@ -193,7 +193,6 @@
     <string name="settings_browsing_lists">Bladeren en lijsten</string>
     <string name="settings_browsing_description">Onthoud de laatste categorie en het laatste item in live-tv, Films en Series</string>
     <string name="settings_home_root">Startscherm</string>
-    <string name="settings_home_root_description">Kies, herschik en filter de rijen op het startscherm</string>
     <string name="settings_metadata_root_description">Posters, samenvattingen, cast en beoordelingen voor films en series</string>
     <string name="settings_download_folder">Downloadmap</string>
     <string name="settings_backup_restore">Back-up en herstellen</string>
@@ -327,7 +326,7 @@
     <string name="settings_group_summary_profile">Profielen en wie wat mag kijken</string>
     <string name="settings_group_summary_sources">Afspeellijsten, gidsgegevens en hun klokken</string>
     <string name="settings_group_summary_appearance">Thema, accent, glas, beweging en tekstgrootte</string>
-    <string name="settings_group_summary_layout">Zijbalk, panelen, lijsten en het startscherm</string>
+    <string name="settings_group_summary_layout">Menu, lijsten en het startscherm</string>
     <string name="settings_group_summary_content_metadata">Namen, afbeeldingen en ondertitelingsdiensten</string>
     <string name="settings_vp_section_sound">Geluid</string>
     <string name="settings_vp_cat_player">Speler</string>
@@ -462,7 +461,6 @@
     <string name="settings_live_rewind_step">Live-terugspoelstap</string>
     <string name="settings_live_rewind_step_description">Hoe ver terug- en vooruitspoelen gaan op een live-zender: in het terugkijkarchief, of in de kopie opgeslagen door Live-tv pauzeren en terugspoelen.</string>
     <string name="settings_resume_playback">Afspelen hervatten</string>
-    <string name="settings_resume_playback_description">Wat er moet gebeuren wanneer een film of aflevering een opgeslagen positie heeft.</string>
     <string name="settings_subtitle_appearance">Weergave van ondertiteling</string>
     <string name="settings_subtitle_appearance_description">Grootte, tekstkleur, positie op het scherm en transparantie van de achtergrond. Wanneer dit uitstaat, behoudt ondertiteling de standaardweergave — inclusief de opmaak die omroepen in ondertiteling voor live-tv opnemen.</string>
     <string name="settings_subtitle_size">Grootte van ondertiteling</string>
@@ -599,7 +597,6 @@
     <string name="settings_browsing_last_category_description">Open het onderdeel opnieuw in de categorie die u hebt verlaten, niet in Alles.</string>
     <string name="settings_guide_follows_live">Tv-gids volgt Live-tv</string>
     <string name="settings_guide_follows_live_description">Open de tv-gids in de categorie van Live-tv.</string>
-    <string name="settings_help_guide_follows_live">Aan: de tv-gids opent in de categorie die Live-tv onthoudt, en een categorie die u in de tv-gids kiest, wordt ook die van Live-tv. Uit: de tv-gids houdt een eigen categorie.</string>
     <string name="settings_browsing_last_item">Laatste item onthouden</string>
     <string name="settings_browsing_last_item_description">Elke categorie behoudt zijn eigen scrollpositie in plaats van bovenaan te beginnen. Live-tv herstelt ook de laatst gefocuste zender.</string>
     <string name="settings_browsing_live_categories">Live-tv-categorieën</string>
@@ -1044,21 +1041,7 @@
     <string name="settings_surround_stereo_description">Alleen stereo — decodeer altijd in de app en stuur gewoon 2.0-geluid. Gebruik dit op tv-luidsprekers of een stereo-soundbar, of als audio achterloopt op het beeld.</string>
     <string name="settings_surround_stereo_description_mobile">Alleen stereo — decodeer altijd in de app en stuur gewoon 2.0-geluid. Gebruik dit voor de ingebouwde luidspreker, een koptelefoon of een stereo-soundbar, of als audio achterloopt op het beeld.</string>
     <string name="settings_surround_forced_description">Surround — stuur Dolby/DTS naar een echte 5.1/7.1-receiver. Als het stil wordt of hapert, valt MonoTV alsnog terug op stereo en meldt je dat.</string>
-    <string name="settings_panel_width">Paneelbreedte aanpassen</string>
-    <string name="settings_panel_width_description">Pas de categorie-, lijst- en voorbeeldpanelen aan in Live-tv, films en series.</string>
-    <string name="settings_vod_layout">Indeling van Films en Series</string>
-    <string name="settings_vod_layout_description">Aparte panelen, of één filmische weergave met de afbeelding erachter</string>
-    <string name="settings_vod_layout_screen_description">Kies hoe Films en Series worden weergegeven. Live-tv en de afleveringenlijst veranderen niet.</string>
-    <string name="settings_vod_layout_separate">Aparte panelen</string>
-    <string name="settings_vod_layout_separate_description">Categorieën, de titellijst en een voorbeeld naast elkaar. Inclusief de lijst- en rasterweergave.</string>
-    <string name="settings_vod_layout_cinematic">Filmisch</string>
-    <string name="settings_vod_layout_cinematic_description">De afbeelding van de geselecteerde titel vult het scherm, met de details boven een raster met posters. Alleen raster.</string>
-    <string name="settings_search_keywords_vod_layout">indeling filmisch achtergrond afbeelding panelen films series poster weergave raster</string>
-    <string name="settings_panel_width_details_height">Hoogte van details</string>
-    <string name="settings_panel_width_details_hint">Verlaag de hoogte van de details voor nog een rij posters; verhoog hem voor meer verhaal en cast.</string>
-    <string name="settings_panel_width_content_area">Inhoudsgebied</string>
     <string name="settings_search_keywords_epg_offset">epg gids tijd offset verschuiving tijdzone oost west uren</string>
-    <string name="settings_search_keywords_panel_width">paneel breedte grootte aanpassen categorie lijst voorbeeld poster kolom indeling live films series</string>
     <string name="settings_search_keywords_live_preroll">prebuffer preroll pre-roll bufferen buffer voor het afspelen opnieuw bufferen hapering vastlopen per afspeellijst</string>
     <string name="settings_detailed_playback_logging">Gedetailleerde weergavelogging</string>
     <string name="settings_search_keywords_detailed_logging">diagnostiek uitgebreid trace logcat debug rapport bug live engine</string>
@@ -1072,18 +1055,7 @@
     <string name="settings_video_seconds"><xliff:g id="seconds">%1$d</xliff:g>s video</string>
     <string name="settings_epg_offset_root_description">Verschuif de hele gids wanneer de tijden van een feed niet overeenkomen met wat er werkelijk wordt uitgezonden. Een enkele zender kan afzonderlijk worden verschoven via het lang-druk-menu (Live-tv of Gids) — dat is de optie voor Oost/West-versies die één gids delen.</string>
     <string name="settings_epg_offset_dialog_description">Verplaatst elk programma in de gids. Gebruik het wanneer de hele feed op de verkeerde klok staat; houd voor een enkele zender (een Oost/West-versie die één gids deelt) de zender lang ingedrukt in Live-tv of de Gids en stel daar de eigen offset in.</string>
-    <string name="settings_panel_width_summary">Categorie <xliff:g id="category">%1$d</xliff:g>%% · Lijst <xliff:g id="list">%2$d</xliff:g>%% · <xliff:g id="preview_label">%3$s</xliff:g> <xliff:g id="preview">%4$d</xliff:g>%%</string>
-    <string name="settings_panel_width_help">• De drie panelen delen één rij, dus hun percentages moeten bij elkaar 100%% zijn.\n• Als je een paneel breder maakt, moet je dezelfde hoeveelheid van een ander afhalen voordat je opslaat.\n• Reset zet een sectie terug naar de standaardbreedtes waarmee dit scherm begon.\n• Als je een sectie uitschakelt, wordt de standaardindeling hersteld zonder dat je waarden verloren gaan.\n• Film- en serieposters worden automatisch opnieuw ingedeeld, dus een smallere lijst toont gewoon minder per rij.</string>
     <string name="settings_panel_width_preview">Voorbeeld</string>
-    <string name="settings_panel_width_poster">Poster</string>
-    <string name="settings_panel_width_dialog_title"><xliff:g id="section">%1$s</xliff:g> paneelbreedtes</string>
-    <string name="settings_panel_width_customize">Paneel aanpassen</string>
-    <string name="settings_panel_width_category">Categoriepaneel</string>
-    <string name="settings_panel_width_list">Lijstpaneel</string>
-    <string name="settings_panel_width_preview_panel"><xliff:g id="label">%1$s</xliff:g> paneel</string>
-    <string name="settings_panel_width_total">Totale grootte</string>
-    <string name="settings_panel_width_invalid_total">De totale grootte is <xliff:g id="total">%1$d</xliff:g>%%. Die moet 100%% zijn — pas het aan.</string>
-    <string name="settings_language_help_translate">Help MonoTV in jouw taal te vertalen</string>
     <string name="settings_auto_frame_rate_warning_suffix">Niet aanbevolen op deze tv: onder Android 12 kan de framesnelheid niet soepel worden gewijzigd.</string>
     <string name="settings_auto_frame_rate_warning_title">Niet aanbevolen op deze tv</string>
     <string name="settings_auto_frame_rate_warning_title_mobile">Niet aanbevolen op dit apparaat</string>
@@ -1091,10 +1063,6 @@
     <string name="settings_auto_frame_rate_warning_description_mobile">Dit apparaat draait op Android <xliff:g id="android_version">%1$s</xliff:g>. Onder Android 12 kan het apparaat MonoTV niet vertellen naar welke verversingsfrequenties het soepel kan overschakelen, dus het wijzigen van de frequentie kan het scherm een seconde of twee zwart maken — soms meerdere keren tijdens een programma.\n\nWe raden aan om Automatische framesnelheid hier uit te laten staan. Als je scherm probleemloos overschakelt, zet je hem aan en kijk je: je kunt hem op elk moment weer uitzetten.</string>
     <string name="settings_auto_frame_rate_keep_off">Uit laten staan</string>
     <string name="settings_auto_frame_rate_turn_on_anyway">Toch inschakelen</string>
-    <string name="settings_panel_width_disable_preview_title">Live Preview-video uitschakelen?</string>
-    <string name="settings_panel_width_disable_preview_description">Live Preview-video staat momenteel aan. Als u het Preview-paneel verbergt, wordt de video uitgeschakeld. U kunt deze pas weer inschakelen nadat u het Preview-paneel een breedte hebt gegeven bij Paneelbreedte aanpassen.</string>
-    <string name="settings_live_preview_panel_hidden_title">Live Preview-video is niet beschikbaar</string>
-    <string name="settings_live_preview_panel_hidden_description">Het Live-tv Preview-paneel is verborgen. Geef het bij Paneelbreedte aanpassen een breedte van meer dan 0%% voordat u Preview-video inschakelt.</string>
     <string name="settings_font_customization">Lettertype aanpassen</string>
     <string name="settings_font_customization_description">Tekstgrootte en lettertypen voor de hoofdinterface en pop-ups</string>
     <string name="settings_font_size">Lettergrootte</string>
@@ -1133,12 +1101,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> treffer</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> treffers</item>
     </plurals>
-    <string name="settings_guide_width">Kolombreedtes van de gids</string>
-    <string name="settings_guide_width_description">Pas de breedte van de zenderlijst en EPG-tijdlijn in de tv-gids aan.</string>
-    <string name="settings_search_keywords_guide_width">gids epg zender lijst tijdlijn kolom paneel breedte grootte indeling</string>
-    <string name="settings_guide_width_summary">Zenderlijst %1$d%% · EPG-tijdlijn %2$d%%</string>
-    <string name="settings_guide_width_help">• De zenderlijst en EPG-tijdlijn delen één rij en moeten daarom samen 100%% zijn.\n• Een bredere zenderlijst toont minder van de tijdlijn; programmaduur en tijdschaal blijven gelijk.\n• Beide kolommen blijven minimaal 10%% breed.\n• Herstellen zet de zenderlijst op 10%% en de EPG-tijdlijn op 90%%.\n• Aanpassing uitschakelen herstelt de standaardindeling zonder je waarden te verwijderen.</string>
-    <string name="settings_guide_width_channels">Zenderlijst</string>
     <string name="settings_selection_highlight">Selectiemarkering</string>
     <string name="settings_selection_highlight_description">Kleur en dikte van de rand rond het geselecteerde item</string>
     <string name="settings_background_playback">Afspelen op de achtergrond</string>
@@ -1337,21 +1299,6 @@
     <string name="app_icon_restart_title">MonoTV opnieuw starten?</string>
     <string name="app_icon_restart_now">Nu opnieuw starten</string>
     <string name="settings_navigation">Navigatie</string>
-    <string name="settings_navigation_description">Hoe het menu links zich gedraagt</string>
-    <string name="settings_nav_floating">Zwevend</string>
-    <string name="settings_nav_floating_desc">Boven de inhoud; verbergt zich tijdens het bladeren, ◀ aan de rand haalt hem terug</string>
-    <string name="settings_nav_docked">Vast</string>
-    <string name="settings_nav_docked_desc">Altijd in beeld; de inhoud maakt plaats</string>
-    <string name="settings_nav_hide_after">Verbergen na</string>
-    <string name="settings_nav_hide_after_desc">Alleen zwevend: hoelang de balk wacht nadat de focus hem verlaat</string>
-    <string name="settings_nav_widen">Verbreden bij focus</string>
-    <string name="settings_nav_widen_desc">Vastgezet en compact: toont de namen over de inhoud zolang de balk focus heeft</string>
-    <string name="settings_nav_menu_labels">Menulabels</string>
-    <string name="settings_nav_menu_labels_desc">De sectienamen naast de pictogrammen: nooit, terwijl de balk focus heeft, of altijd</string>
-    <string name="settings_nav_menu_labels_focused">Bij focus</string>
-    <string name="settings_nav_menu_labels_always">Altijd</string>
-    <string name="settings_nav_menu_labels_summary">Labels: <xliff:g id="choice">%1$s</xliff:g></string>
-    <string name="settings_search_keywords_menu_labels">labels, namen, tekst, alleen pictogrammen, balk, zijbalk, menu, verbreden, breed</string>
     <string name="settings_nav_menu_items">Menu-items</string>
     <string name="settings_nav_menu_items_desc">Dynamisch: volgt de inhoud van de playlist · Statisch: je kiest zelf</string>
     <string name="settings_nav_bar">Balk</string>
@@ -1361,33 +1308,12 @@
     <string name="settings_nav_hide_scrolling_desc">De balk verdwijnt als je omlaag scrolt en komt terug als je omhoog scrolt</string>
     <string name="settings_sheet_counts">Aantallen tonen</string>
     <string name="settings_sheet_counts_desc">Aantal zenders en titels in de panelen</string>
-    <string name="settings_search_keywords_navigation">balk, zijbalk, menu, navigatie, verbergen, zwevend, vast, grootte, compact, breed, lengte, volle hoogte</string>
     <string name="settings_breadcrumb_eyebrow"><xliff:g id="section">%1$s</xliff:g> · <xliff:g id="group">%2$s</xliff:g></string>
-    <string name="settings_nav_size_desc">Compact: pictogrammen · Normaal: namen · Breed: namen en aantallen · Extra breed: met details</string>
-    <string name="settings_nav_size_compact">Compact</string>
-    <string name="settings_nav_size_normal">Normaal</string>
-    <string name="settings_nav_size_wide">Breed</string>
-    <string name="settings_nav_size_extra_wide">Extra breed</string>
-    <string name="settings_nav_length">Lengte</string>
-    <string name="settings_nav_length_desc">Passend bij de items, of de volle schermhoogte</string>
-    <string name="settings_nav_length_fit">Passend</string>
-    <string name="settings_nav_length_full">Volle hoogte</string>
-    <string name="settings_nav_hide_after_half">0,5 seconde</string>
     <plurals name="settings_nav_hide_after_seconds">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> seconde</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> seconden</item>
     </plurals>
-    <string name="settings_live_layout">Indeling van Live-tv</string>
-    <string name="settings_live_layout_description">Categorieën in een paneel of altijd in beeld</string>
-    <string name="settings_live_layout_stage">Podium</string>
-    <string name="settings_live_layout_stage_description">Druk op links om de categorieën te openen. De zenderlijst en het voorbeeld krijgen de volle breedte.</string>
-    <string name="settings_live_layout_separate_description">Categorieën, de zenderlijst en het voorbeeld naast elkaar.</string>
-    <string name="settings_search_keywords_live_layout">indeling live tv zenders categorieën paneel panelen podium</string>
-    <string name="settings_panel_width_live_sheet">Categoriepaneel</string>
-    <string name="settings_panel_width_live_sheet_hint">Hoe breed de categorieën over de lijst openen met links. Telt niet mee in de 100%%.</string>
-    <string name="settings_panel_width_summary_stage">Categoriepaneel <xliff:g id="sheet">%1$d</xliff:g>%% · Lijst <xliff:g id="list">%2$d</xliff:g>%% · Voorbeeld <xliff:g id="preview">%3$d</xliff:g>%%</string>
     <string name="settings_live_opens_in">Live-tv opent in</string>
-    <string name="settings_live_opens_in_description">Open Live-tv met de zenderlijst of het gidsraster. De knop Gidsweergave in Live-tv wisselt het ook.</string>
     <string name="settings_reminders">Programmaherinneringen</string>
     <string name="settings_reminders_description">Wat er gebeurt als een programma met een herinnering bijna begint.</string>
     <string name="settings_reminder_ask">Vragen om over te schakelen</string>
@@ -1397,9 +1323,6 @@
     <string name="settings_reminder_lead_description">Hoe lang voor het begin van het programma de herinnering komt.</string>
     <string name="settings_reminder_at_start">Bij de start</string>
     <string name="settings_search_keywords_reminders">herinnering melding programma begin overschakelen</string>
-    <string name="settings_search_keywords_live_opens_in">live tv openen start lijst gids raster weergave</string>
-    <string name="settings_panel_width_summary_cinematic">Categorievenster <xliff:g id="sheet">%1$d</xliff:g>%% · Hoogte van details <xliff:g id="height">%2$d</xliff:g>%%</string>
-    <string name="settings_panel_width_cinematic_sheet_hint">Hoe breed de categorieën over de titels openen met Links.</string>
     <string name="settings_key_change">Wijzigen</string>
     <string name="settings_key_switch">Aan/uit</string>
     <string name="settings_key_open">Openen</string>
@@ -1423,9 +1346,6 @@
     <string name="settings_line_animations">Uit voelt vlotter op eenvoudigere tv-boxen</string>
     <string name="settings_line_weather">Weer rechtsboven: locatie en °C / °F</string>
     <string name="settings_line_live_opens_in">De zenderlijst of het gidsraster</string>
-    <string name="settings_line_vod_layout">Losse panelen of één bioscoopweergave</string>
-    <string name="settings_line_panel_width">Breedte van categorieën, lijst en voorbeeld</string>
-    <string name="settings_line_guide_width">Zenderlijst en tijdlijn</string>
     <string name="settings_line_browsing">De laatste categorie en het laatste item onthouden</string>
     <string name="settings_line_home">Rijen kiezen, ordenen en filteren</string>
     <string name="settings_line_content_menus">De acties in elk menu herschikken of verbergen</string>
@@ -1502,17 +1422,14 @@
     <string name="settings_help_playlists">Voeg een afspeellijst toe via een link, een Xtream-login, een Stalker-portaal, een Jellyfin-server of een bestand, synchroniseer hem opnieuw of verwijder hem.</string>
     <string name="settings_help_epg_sources">Voeg een XMLTV-gidsbron toe via de link, vernieuw hem of verwijder hem. Bronnen vullen de tv-gids en de programmaregels in Live tv.</string>
     <string name="settings_help_guide_days">Hoeveel dagen aan programma’s de gids vooruit bewaart. Minder dagen maken het vernieuwen sneller en de database kleiner.</string>
-    <string name="settings_help_catchup_timezone">Terugkijken speelt programma’s af uit het archief van je aanbieder. Automatisch gebruikt de tijdzone die je aanbieder doorgeeft, of de klok van de tv als hij er geen doorgeeft; kies een vaste UTC-verschuiving als terugkijken nog steeds op het verkeerde moment begint. Hier kies je ook welke speler terugkijken gebruikt.</string>
+    <string name="settings_help_catchup_timezone">Terugkijken speelt programma’s af uit het archief van je aanbieder. Automatisch gebruikt de tijdzone die je aanbieder doorgeeft, of de klok van de tv als hij er geen doorgeeft; kies een vaste UTC-verschuiving als terugkijken nog steeds op het verkeerde moment begint.</string>
     <string name="settings_help_accent">Kleurt knoppen, de focusgloed, voortgangsbalken en accenten overal. Kies een voorinstelling of druk op OK voor het palet en elke hexcode.</string>
     <string name="settings_help_focus">De rand rond wat de focus heeft. Kies kleur en dikte zodat je hem vanaf de bank goed kunt volgen.</string>
     <string name="settings_help_fonts">Het lettertype in heel MonoTV en hoe groot tekst is. Pop-ups gebruiken hetzelfde lettertype.</string>
     <string name="settings_help_popup_size">Maakt pop-ups, menu’s en dialogen als geheel groter of kleiner. Handig als ze krap aanvoelen of te veel van het scherm bedekken.</string>
     <string name="settings_help_zoom">Schaalt alles op het scherm. Groter leest makkelijker op afstand; kleiner past meer. Onder <xliff:g id="zoom">%1$d</xliff:g>%% kunnen tv-boxen met weinig geheugen zonder geheugen raken.</string>
     <string name="settings_help_animations">Aan laat panelen, menu’s en focus soepel bewegen. Uit maakt elke wijziging direct.</string>
-    <string name="settings_help_navigation">Zwevend: het menu ligt als een kleine capsule over de inhoud en schuift open als je naar links gaat. Vast: het neemt altijd zijn eigen ruimte in. Grootte bepaalt hoeveel het toont, van alleen pictogrammen tot aantallen en details.</string>
-    <string name="settings_help_live_layout">Stage toont de categorieën als een paneel dat met ◀ inschuift, zodat de zenderlijst en het voorbeeld de ruimte krijgen. Apart houdt de categorieën in beeld naast de lijst.</string>
-    <string name="settings_help_vod_layout">Bioscoop toont de afbeelding van de geselecteerde titel achter een raster van posters. Apart toont categorieën, titels en details naast elkaar.</string>
-    <string name="settings_help_home">Kies welke rijen Start toont en in welke volgorde, en hoe de rij Nu populair eruitziet.</string>
+    <string name="settings_help_home">Kies welke rijen Start toont.</string>
     <string name="settings_help_customize">Verberg categorieën en items die je nooit bekijkt, geef categorieën je eigen namen en zet ze in jouw volgorde. Verborgen dingen komen hier terug, nooit kwijt.</string>
     <string name="settings_help_brand_accent">Het MonoTV-logo in het menu, Over en de installatie toont de afspeeldriehoek in je accentkleur. Het pictogram op het startscherm houdt zijn eigen kleuren.</string>
     <string name="settings_help_startup">Wat MonoTV toont bij het starten: Start, het laatst bekeken kanaal, je favorieten of een kanaal naar keuze.</string>
@@ -1530,7 +1447,6 @@
     <string name="settings_help_sub_lang">Ondertitels in deze taal gaan vanzelf aan als de stream ze heeft. Anders blijven ze uit tot je in de speler een spoor kiest.</string>
     <string name="settings_help_live_preview">Het geselecteerde kanaal speelt in het voorbeeld naast de Live tv-lijst, zodat je ziet wat er op is voordat je het opent. Vereist een indeling met ruimte voor het voorbeeld.</string>
     <string name="settings_help_preview_audio">Speelt het geluid van het voorbeeld af naast het beeld. Uit houdt bladeren stil.</string>
-    <string name="settings_help_preview_on_ok">Kies waar OK op een kanaal het eerst in het voorbeeld afspeelt en nog een keer OK op hetzelfde kanaal het schermvullend opent. In Live tv blijft het voorbeeld dan op dat kanaal terwijl je bladert. Waar het uit staat, opent OK het kanaal meteen schermvullend en volgt het voorbeeld de selectie.</string>
     <string name="settings_help_timeshift_window">Hoe ver Live tv pauzeren en terugspoelen terug kan op een zender zonder terugkijken. Langer bewaart meer van de zender in de opslag van dit apparaat.</string>
     <string name="settings_help_resume">Vragen biedt Hervatten of Opnieuw beginnen als een film of aflevering een opgeslagen positie heeft. Altijd hervatten gaat verder waar je was; Nooit hervatten begint vooraan.</string>
     <string name="settings_help_mini">De kleine speler die een zender in een hoek laat doorlopen terwijl je bladert. Kies de grootte en de hoek.</string>
@@ -1552,7 +1468,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> profiel</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> profielen</item>
     </plurals>
-    <string name="settings_seg_separate">Apart</string>
     <string name="settings_seg_guide">Gids</string>
     <string name="settings_accent_yours">Jouw kleur</string>
     <string name="settings_accent_picker_hint">OK op het veld of de tintbalk, daarna verplaatsen de pijlen het; OK of Terug om te stoppen.</string>
@@ -1561,26 +1476,10 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> bron</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> bronnen</item>
     </plurals>
-    <string name="settings_title_date_time_weather">Datum, tijd &amp; weer</string>
     <string name="settings_line_show_weather">Actueel weer in de bovenbalk</string>
     <string name="settings_line_temperature_unit">Celsius of Fahrenheit</string>
-    <string name="settings_clock_colors">Kleuren</string>
-    <string name="settings_clock_time_color">Kleur van de tijd</string>
-    <string name="settings_line_clock_time">De klok</string>
-    <string name="settings_clock_date_color">Kleur van de datum</string>
-    <string name="settings_line_clock_date">De datum onder de klok</string>
-    <string name="settings_clock_weather_color">Kleur van het weer</string>
-    <string name="settings_line_clock_weather">Temperatuur en plaats</string>
     <string name="settings_clock_color_white">Wit</string>
-    <string name="settings_clock_color_grey">Grijs</string>
-    <string name="settings_clock_color_accent">Accent</string>
-    <string name="settings_clock_color_help">OK opent de kleurkiezer (voorinstellingen, palet of een hexcode), dezelfde als bij de accentkleur. Het voorbeeld volgt elke wijziging.</string>
-    <string name="settings_key_pick_color">Kleur kiezen</string>
-    <string name="settings_line_trending_layout">Hoe de trendingrij wordt getoond</string>
     <string name="settings_home_shown">Getoond</string>
-    <string name="settings_home_hide_row">Deze rij verbergen</string>
-    <string name="settings_home_show_row">Deze rij tonen</string>
-    <string name="settings_home_move_row">Verplaatsen (▲ ▼, dan OK)</string>
     <string name="settings_line_remote_shortcuts_on">Uit behoudt je toewijzingen</string>
     <string name="settings_language_system_help">MonoTV volgt de taal van de tv (nu <xliff:g id="language">%1$s</xliff:g>). Kies hieronder een taal om die alleen in MonoTV te gebruiken.</string>
     <string name="settings_language_pick_help"><xliff:g id="language">%1$s</xliff:g> gebruiken in MonoTV, ongeacht de taal van de tv.</string>
@@ -1690,7 +1589,6 @@
     </plurals>
     <string name="settings_catchup_timezone_label">Tijdzone</string>
     <string name="settings_help_add_from_phone_mobile">Open het adres of scan de code in een browser op een willekeurig apparaat op hetzelfde wifi-netwerk — een computer, tablet of tv —, vul daar je playlist in en stuur hem hierheen. Veel sneller dan een URL typen op een telefoon.</string>
-    <string name="settings_line_add_type_here_mobile">Xtream, M3U, Stalker of Jellyfin</string>
     <string name="setup_local_file_hint_mobile">.m3u of .m3u8 op deze telefoon</string>
     <plurals name="settings_sources_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> bron</item>

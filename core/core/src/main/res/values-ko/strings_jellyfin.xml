@@ -22,9 +22,7 @@
     <string name="download_to_device_summary">다운로드 폴더</string>
     <string name="download_servers">다운로드 서버</string>
     <string name="download_server_add">서버 추가</string>
-    <string name="download_server_address">WebDAV 주소</string>
     <string name="download_server_name">이름(선택 사항)</string>
-    <string name="download_server_help">다운로드는 계정이 쓸 수 있는 WebDAV 폴더(rclone, Nextcloud, NAS 등)에 저장됩니다. 여기서는 Jellyfin 주소를 사용할 수 없습니다. Jellyfin은 재생만 합니다.</string>
     <string name="download_server_plain_http">이 주소는 http://로 시작하므로 비밀번호가 암호화되지 않은 채 전송됩니다. 서버가 지원하면 https://를 사용하세요.</string>
     <string name="download_server_bad_address">https://server/dav와 같은 전체 주소를 입력하세요.</string>
     <string name="download_server_auth_failed">서버가 이 사용자 이름 또는 비밀번호를 받아들이지 않았습니다.</string>
@@ -42,7 +40,6 @@
     <string name="setup_webdav">WebDAV</string>
     <string name="settings_sources_online">온라인 플레이리스트</string>
     <string name="settings_sources_home">홈 서버</string>
-    <string name="settings_sources_add_webdav">WebDAV 서버 추가</string>
     <string name="settings_sources_webdav_use">다운로드 및 파일</string>
     <string name="server_read_only">읽기 전용</string>
     <string name="server_protection_failed">SMB 보호를 사용할 수 없음</string>

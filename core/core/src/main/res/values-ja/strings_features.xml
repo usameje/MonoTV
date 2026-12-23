@@ -41,13 +41,10 @@
     <string name="search_nothing_in_list"><xliff:g id="list">%1$s</xliff:g>にはまだ何もありません。</string>
     <string name="search_clear">クリア</string>
     <string name="search_jump_to">移動先</string>
-    <string name="search_open_series">シリーズを開く</string>
     <string name="search_movie">映画</string>
     <string name="search_series">シリーズ</string>
     <string name="search_channels">チャンネル</string>
     <string name="search_on_tv">テレビ番組</string>
-    <string name="search_go_to_channel">チャンネルへ移動</string>
-    <string name="search_go_to_movie">映画へ移動</string>
     <string name="search_clear_recent">最近の検索を消去</string>
     <string name="search_field_hint">チャンネル、映画、シリーズ</string>
     <string name="search_voice">音声検索</string>
@@ -72,7 +69,6 @@
         <item quantity="other">ライブラリを読み込み中 · これまでに <xliff:g id="count">%1$s</xliff:g> 件</item>
     </plurals>
     <string name="home_library_loading_trending">「現在のトレンド」はライブラリの読み込みが進むと表示されます。</string>
-    <string name="home_no_preview">プレビューできるコンテンツはまだありません。</string>
     <string name="home_no_rows">ホーム画面の行はすべて非表示です。</string>
     <string name="home_enable_rows">設定 → ホーム画面で行を再度オンにしてください。</string>
     <string name="home_start_watching">視聴を開始すると、ここにアクティビティが表示されます。</string>
@@ -138,8 +134,6 @@
     <string name="home_trending_style_hero">詳細カード</string>
     <string name="home_trending_style_posters">ポスターのみ</string>
     <string name="home_trending_rank">トレンド #<xliff:g id="rank">%1$d</xliff:g> · <xliff:g id="section">%2$s</xliff:g></string>
-    <string name="home_trending_in_playlist">プレイリストにあり</string>
-    <string name="home_trending_style_full_bleed">全面表示</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g>時間<xliff:g id="minutes">%2$02d</xliff:g>分</string>
     <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g>時間</string>
     <string name="home_time_left">残り<xliff:g id="duration">%1$s</xliff:g></string>
@@ -177,7 +171,6 @@
     <string name="home_trending_more_details">詳細を見る</string>
     <string name="home_trending_all_versions">すべてのバージョン</string>
     <string name="home_trending_why_menu">このタイトルが表示される理由</string>
-    <string name="home_trending_pause">一時停止</string>
     <string name="home_trending_unavailable">このバージョンは利用できなくなりました</string>
     <string name="recording_notification_title">録画中</string>
     <string name="auto_start_notification_channel">スリープ解除時に自動で開く</string>

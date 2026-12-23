@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="details_more_like_this">More like this</string>
     <string name="details_read_more">More</string>
-    <string name="details_close">Close</string>
     <string name="details_more_details">More details</string>
     <string name="hero_watch_now">Watch now</string>
     <string name="home_row_trending">Trending</string>
@@ -64,7 +62,6 @@
     <string name="browse_filter_sort">Filter &amp; sort</string>
     <string name="browse_filter_sort_active">Filter &amp; sort · %1$s+</string>
     <string name="browse_row_my_list">My List</string>
-    <string name="browse_filter_label">Filter:</string>
     <string name="browse_sort_label">Sort: %1$s</string>
     <string name="browse_more_options">More options</string>
     <string name="browse_sort_alpha_hint">Alphabetical, A to Z</string>

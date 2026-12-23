@@ -193,7 +193,6 @@
     <string name="settings_browsing_lists">Bläddring och listor</string>
     <string name="settings_browsing_description">Kom ihåg den senaste kategorin och det senaste objektet i live-tv, filmer och serier</string>
     <string name="settings_home_root">Startskärm</string>
-    <string name="settings_home_root_description">Välj, ändra ordning på och filtrera raderna på startskärmen</string>
     <string name="settings_metadata_root_description">Omslagsbilder, handlingar, skådespelare och betyg för filmer och serier</string>
     <string name="settings_download_folder">Nedladdningsmapp</string>
     <string name="settings_backup_restore">Säkerhetskopia och återställning</string>
@@ -327,7 +326,7 @@
     <string name="settings_group_summary_profile">Profiler och vem som får se vad</string>
     <string name="settings_group_summary_sources">Spellistor, tablådata och deras klockor</string>
     <string name="settings_group_summary_appearance">Tema, accent, glas, rörelse och textstorlek</string>
-    <string name="settings_group_summary_layout">Sidopanel, paneler, listor och startskärmen</string>
+    <string name="settings_group_summary_layout">Meny, listor och startskärmen</string>
     <string name="settings_group_summary_content_metadata">Namn, bilder och undertexttjänster</string>
     <string name="settings_vp_section_sound">Ljud</string>
     <string name="settings_vp_cat_player">Spelare</string>
@@ -462,7 +461,6 @@
     <string name="settings_live_rewind_step">Spolsteg för direktsändning</string>
     <string name="settings_live_rewind_step_description">Hur långt bakåt- och framåtspolning flyttar på en livekanal: i dess catch-up-arkiv, eller i kopian som sparats av Pausa och spola tillbaka live-tv.</string>
     <string name="settings_resume_playback">Återuppta uppspelningen</string>
-    <string name="settings_resume_playback_description">Vad som ska göras när en film eller ett avsnitt har en sparad position.</string>
     <string name="settings_subtitle_appearance">Undertexternas utseende</string>
     <string name="settings_subtitle_appearance_description">Storlek, textfärg, placering på skärmen och bakgrundens genomskinlighet. När detta är av behåller undertexterna sitt standardutseende – inklusive formateringen som tv-bolagen bäddar in i undertexter för live-tv.</string>
     <string name="settings_subtitle_size">Undertextstorlek</string>
@@ -599,7 +597,6 @@
     <string name="settings_browsing_last_category_description">Öppna avsnittet igen i den kategori du lämnade i stället för Alla.</string>
     <string name="settings_guide_follows_live">Programguiden följer Live-tv</string>
     <string name="settings_guide_follows_live_description">Öppna programguiden i samma kategori som Live-tv.</string>
-    <string name="settings_help_guide_follows_live">På: Programguiden öppnas i den kategori som Live-tv kommer ihåg, och en kategori du väljer i programguiden blir även Live-tv-kategorin. Av: Programguiden har en egen kategori.</string>
     <string name="settings_browsing_last_item">Kom ihåg senaste objektet</string>
     <string name="settings_browsing_last_item_description">Varje kategori behåller sin egen rullningsposition i stället för att börja högst upp. Live-tv återställer även den senast fokuserade kanalen.</string>
     <string name="settings_browsing_live_categories">Live-tv-kategorier</string>
@@ -1044,21 +1041,7 @@
     <string name="settings_surround_stereo_description">Endast stereo – avkoda alltid i appen och skicka vanligt 2.0-ljud. Använd detta på TV-högtalare eller en stereo-soundbar, eller om ljudet ligger efter bilden.</string>
     <string name="settings_surround_stereo_description_mobile">Endast stereo – avkoda alltid i appen och skicka vanligt 2.0-ljud. Använd detta för den inbyggda högtalaren, hörlurar eller en stereo-soundbar, eller om ljudet ligger efter bilden.</string>
     <string name="settings_surround_forced_description">Surround – skicka Dolby/DTS till en riktig 5.1/7.1-mottagare. Om det blir tyst eller hackar faller MonoTV ändå tillbaka till stereo och meddelar dig.</string>
-    <string name="settings_panel_width">Panelbreddsjustering</string>
-    <string name="settings_panel_width_description">Ändra storlek på panelerna för kategori, lista och förhandsvisning i Live-TV, Filmer och Serier.</string>
-    <string name="settings_vod_layout">Layout för Filmer och Serier</string>
-    <string name="settings_vod_layout_description">Separata paneler, eller en filmisk vy med bilden bakom</string>
-    <string name="settings_vod_layout_screen_description">Välj hur Filmer och Serier visas. Live-TV och avsnittslistan ändras inte.</string>
-    <string name="settings_vod_layout_separate">Separata paneler</string>
-    <string name="settings_vod_layout_separate_description">Kategorier, titellistan och en förhandsvisning sida vid sida. Innehåller list- och rutnätsvyn.</string>
-    <string name="settings_vod_layout_cinematic">Filmisk</string>
-    <string name="settings_vod_layout_cinematic_description">Bilden för den valda titeln fyller skärmen och detaljerna visas ovanför ett rutnät med affischer. Endast rutnät.</string>
-    <string name="settings_search_keywords_vod_layout">layout filmisk bakgrund bild paneler filmer serier affisch vy rutnät</string>
-    <string name="settings_panel_width_details_height">Höjd på detaljer</string>
-    <string name="settings_panel_width_details_hint">Minska höjden på detaljerna för ytterligare en rad affischer; öka den för mer handling och fler skådespelare.</string>
-    <string name="settings_panel_width_content_area">Innehållsyta</string>
     <string name="settings_search_keywords_epg_offset">epg programguide tid tidsförskjutning skifta förskjuta tidszon öster väster timmar</string>
-    <string name="settings_search_keywords_panel_width">panel bredd storlek ändra storlek kategori lista förhandsvisning affisch kolumn layout live filmer serier</string>
     <string name="settings_search_keywords_live_preroll">förbuffra pre-roll buffring buffert innan uppspelning buffra om hack frys per spellista</string>
     <string name="settings_detailed_playback_logging">Detaljerad uppspelningsloggning</string>
     <string name="settings_search_keywords_detailed_logging">diagnostik utförlig spårning logcat felsökning rapport bugg livemotor</string>
@@ -1072,18 +1055,7 @@
     <string name="settings_video_seconds"><xliff:g id="seconds">%1$d</xliff:g> s video</string>
     <string name="settings_epg_offset_root_description">Förskjut hela guiden när ett flödes tider inte stämmer med det som faktiskt sänds. En enskild kanal kan förskjutas för sig själv från dess långtrycksmeny (Live-TV eller guiden) – det är den för East/West-versioner som delar en guide.</string>
     <string name="settings_epg_offset_dialog_description">Flyttar varje program i guiden. Använd det när hela flödet har fel tid; för en enskild kanal (en East/West-version som delar en guide) långtrycker du kanalen i Live-TV eller guiden och ställer in dess egen förskjutning där.</string>
-    <string name="settings_panel_width_summary">Kategori <xliff:g id="category">%1$d</xliff:g>%% · Lista <xliff:g id="list">%2$d</xliff:g>%% · <xliff:g id="preview_label">%3$s</xliff:g> <xliff:g id="preview">%4$d</xliff:g>%%</string>
-    <string name="settings_panel_width_help">• De tre panelerna delar en rad, så deras procentsatser måste bli 100 %% tillsammans.\n• Gör du en panel bredare måste du ta bort lika mycket från en annan innan du sparar.\n• Återställning sätter tillbaka en sektion till standardbredderna som den här skärmen startade med.\n• Att stänga av en sektion återställer dess standardlayout utan att dina värden går förlorade.\n• Film- och serieaffischer flödar om automatiskt, så en smalare lista visar bara färre per rad.</string>
     <string name="settings_panel_width_preview">Förhandsvisning</string>
-    <string name="settings_panel_width_poster">Affisch</string>
-    <string name="settings_panel_width_dialog_title"><xliff:g id="section">%1$s</xliff:g> panelbredder</string>
-    <string name="settings_panel_width_customize">Anpassa panel</string>
-    <string name="settings_panel_width_category">Kategoripanel</string>
-    <string name="settings_panel_width_list">Listpanel</string>
-    <string name="settings_panel_width_preview_panel">Panel för <xliff:g id="label">%1$s</xliff:g></string>
-    <string name="settings_panel_width_total">Totalstorlek</string>
-    <string name="settings_panel_width_invalid_total">Totalstorleken är <xliff:g id="total">%1$d</xliff:g>%%. Den måste vara 100 %% – justera.</string>
-    <string name="settings_language_help_translate">Hjälp till att översätta MonoTV till ditt språk</string>
     <string name="settings_auto_frame_rate_warning_suffix">Rekommenderas inte på den här TV:n: på Android-versioner lägre än 12 kan bildfrekvensen inte ändras smidigt.</string>
     <string name="settings_auto_frame_rate_warning_title">Rekommenderas inte på den här TV:n</string>
     <string name="settings_auto_frame_rate_warning_title_mobile">Rekommenderas inte på den här enheten</string>
@@ -1091,10 +1063,6 @@
     <string name="settings_auto_frame_rate_warning_description_mobile">Den här enheten kör Android <xliff:g id="android_version">%1$s</xliff:g>. På Android-versioner lägre än 12 kan enheten inte tala om för MonoTV vilka uppdateringsfrekvenser den kan växla till smidigt, så kan en ändring av bildfrekvensen göra att skärmen blir svart i en eller två sekunder — ibland mer än en gång under ett program.\n\nVi rekommenderar att du låter automatisk bildfrekvens vara av här. Om din skärm växlar utan problem kan du slå på den och se: du kan när som helst ändra tillbaka.</string>
     <string name="settings_auto_frame_rate_keep_off">Behåll av</string>
     <string name="settings_auto_frame_rate_turn_on_anyway">Slå på ändå</string>
-    <string name="settings_panel_width_disable_preview_title">Stäng av videon i förhandsvisningen av direktsänd TV?</string>
-    <string name="settings_panel_width_disable_preview_description">Videon i förhandsvisningen av direktsänd TV är på för närvarande. Om du döljer förhandsvisningspanelen stängs videon av, och den kan inte slås på igen förrän du ger förhandsvisningspanelen en bredd under Justering av panelbredd.</string>
-    <string name="settings_live_preview_panel_hidden_title">Videon i förhandsvisningen av direktsänd TV är inte tillgänglig</string>
-    <string name="settings_live_preview_panel_hidden_description">Förhandsvisningspanelen för direktsänd TV är dold. Ge den en bredd över 0%% under Justering av panelbredd innan du slår på förhandsvisningsvideon.</string>
     <string name="settings_font_customization">Anpassa teckensnitt</string>
     <string name="settings_font_customization_description">Textstorlek och teckensnitt för huvudgränssnittet och popupfönster</string>
     <string name="settings_font_size">Teckenstorlek</string>
@@ -1133,12 +1101,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> träff</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> träffar</item>
     </plurals>
-    <string name="settings_guide_width">Kolumnbredder i guiden</string>
-    <string name="settings_guide_width_description">Ändra bredden på kanallistan och EPG-tidslinjen i TV-guiden.</string>
-    <string name="settings_search_keywords_guide_width">guide epg kanal lista tidslinje kolumn panel bredd storlek layout</string>
-    <string name="settings_guide_width_summary">Kanallista %1$d%% · EPG-tidslinje %2$d%%</string>
-    <string name="settings_guide_width_help">• Kanallistan och EPG-tidslinjen delar en rad, så summan måste vara 100%%.\n• En bredare kanallista visar mindre av tidslinjen åt gången; programlängder och tidsskala ändras inte.\n• Båda kolumnerna är minst 10%% breda.\n• Återställ sätter kanallistan till 10%% och EPG-tidslinjen till 90%%.\n• Om anpassning stängs av återställs standardlayouten utan att dina värden tas bort.</string>
-    <string name="settings_guide_width_channels">Kanallista</string>
     <string name="settings_selection_highlight">Markering av val</string>
     <string name="settings_selection_highlight_description">Färg och tjocklek på ramen runt det valda objektet</string>
     <string name="settings_background_playback">Uppspelning i bakgrunden</string>
@@ -1337,21 +1299,6 @@
     <string name="app_icon_restart_title">Starta om MonoTV?</string>
     <string name="app_icon_restart_now">Starta om nu</string>
     <string name="settings_navigation">Navigering</string>
-    <string name="settings_navigation_description">Hur menyn till vänster beter sig</string>
-    <string name="settings_nav_floating">Flytande</string>
-    <string name="settings_nav_floating_desc">Över innehållet; döljs medan du bläddrar, ◀ vid kanten tar fram den</string>
-    <string name="settings_nav_docked">Fast</string>
-    <string name="settings_nav_docked_desc">Alltid på skärmen; innehållet gör plats</string>
-    <string name="settings_nav_hide_after">Dölj efter</string>
-    <string name="settings_nav_hide_after_desc">Bara flytande: hur länge listen väntar när fokus har lämnat den</string>
-    <string name="settings_nav_widen">Bredda vid fokus</string>
-    <string name="settings_nav_widen_desc">Dockad och kompakt: visar namnen över innehållet medan menyn har fokus</string>
-    <string name="settings_nav_menu_labels">Menyetiketter</string>
-    <string name="settings_nav_menu_labels_desc">Avsnittsnamnen bredvid ikonerna: aldrig, medan listen har fokus, eller alltid</string>
-    <string name="settings_nav_menu_labels_focused">Vid fokus</string>
-    <string name="settings_nav_menu_labels_always">Alltid</string>
-    <string name="settings_nav_menu_labels_summary">Etiketter: <xliff:g id="choice">%1$s</xliff:g></string>
-    <string name="settings_search_keywords_menu_labels">etiketter, namn, text, bara ikoner, list, sidofält, meny, bredda, bred</string>
     <string name="settings_nav_menu_items">Menyobjekt</string>
     <string name="settings_nav_menu_items_desc">Dynamisk: följer spellistans innehåll · Fast: du väljer själv</string>
     <string name="settings_nav_bar">Fält</string>
@@ -1361,33 +1308,12 @@
     <string name="settings_nav_hide_scrolling_desc">Fältet glider undan när du rullar nedåt och kommer tillbaka när du rullar uppåt</string>
     <string name="settings_sheet_counts">Visa antal</string>
     <string name="settings_sheet_counts_desc">Antal kanaler och titlar i panelerna</string>
-    <string name="settings_search_keywords_navigation">list, sidolist, meny, navigering, dölj, flytande, fast, storlek, kompakt, bred, längd, full höjd</string>
     <string name="settings_breadcrumb_eyebrow"><xliff:g id="section">%1$s</xliff:g> · <xliff:g id="group">%2$s</xliff:g></string>
-    <string name="settings_nav_size_desc">Kompakt: ikoner · Normal: namn · Bred: namn och antal · Extra bred: med detaljer</string>
-    <string name="settings_nav_size_compact">Kompakt</string>
-    <string name="settings_nav_size_normal">Normal</string>
-    <string name="settings_nav_size_wide">Bred</string>
-    <string name="settings_nav_size_extra_wide">Extra bred</string>
-    <string name="settings_nav_length">Längd</string>
-    <string name="settings_nav_length_desc">Anpassad efter objekten eller hela skärmhöjden</string>
-    <string name="settings_nav_length_fit">Anpassad</string>
-    <string name="settings_nav_length_full">Full höjd</string>
-    <string name="settings_nav_hide_after_half">0,5 sekund</string>
     <plurals name="settings_nav_hide_after_seconds">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> sekund</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> sekunder</item>
     </plurals>
-    <string name="settings_live_layout">Layout för Live-tv</string>
-    <string name="settings_live_layout_description">Kategorier i ett ark eller alltid på skärmen</string>
-    <string name="settings_live_layout_stage">Scen</string>
-    <string name="settings_live_layout_stage_description">Tryck vänster för att öppna kategorierna. Kanallistan och förhandsvisningen får hela bredden.</string>
-    <string name="settings_live_layout_separate_description">Kategorier, kanallistan och förhandsvisningen sida vid sida.</string>
-    <string name="settings_search_keywords_live_layout">layout live tv kanaler kategorier ark paneler scen</string>
-    <string name="settings_panel_width_live_sheet">Kategoriark</string>
-    <string name="settings_panel_width_live_sheet_hint">Hur brett kategorierna öppnas över listan när du trycker vänster. Räknas inte in i 100 %%.</string>
-    <string name="settings_panel_width_summary_stage">Kategoriark <xliff:g id="sheet">%1$d</xliff:g> %% · Lista <xliff:g id="list">%2$d</xliff:g> %% · Förhandsvisning <xliff:g id="preview">%3$d</xliff:g> %%</string>
     <string name="settings_live_opens_in">Live-tv öppnas i</string>
-    <string name="settings_live_opens_in_description">Öppna Live-tv med kanallistan eller guiderutnätet. Knappen Guidevy byter också.</string>
     <string name="settings_reminders">Programpåminnelser</string>
     <string name="settings_reminders_description">Vad som händer när ett program med påminnelse snart börjar.</string>
     <string name="settings_reminder_ask">Fråga om byte</string>
@@ -1397,9 +1323,6 @@
     <string name="settings_reminder_lead_description">Hur långt innan programmet börjar påminnelsen kommer.</string>
     <string name="settings_reminder_at_start">Vid start</string>
     <string name="settings_search_keywords_reminders">påminnelse avisering program start byt</string>
-    <string name="settings_search_keywords_live_opens_in">live tv öppna start lista guide rutnät vy</string>
-    <string name="settings_panel_width_summary_cinematic">Kategoripanel <xliff:g id="sheet">%1$d</xliff:g>%% · Höjd på detaljer <xliff:g id="height">%2$d</xliff:g>%%</string>
-    <string name="settings_panel_width_cinematic_sheet_hint">Hur brett kategorierna öppnas över titlarna med Vänster.</string>
     <string name="settings_key_change">Ändra</string>
     <string name="settings_key_switch">Slå på/av</string>
     <string name="settings_key_open">Öppna</string>
@@ -1423,9 +1346,6 @@
     <string name="settings_line_animations">Av känns kvickare på enklare tv-boxar</string>
     <string name="settings_line_weather">Väder uppe till höger: plats och °C / °F</string>
     <string name="settings_line_live_opens_in">Kanallistan eller guiderutnätet</string>
-    <string name="settings_line_vod_layout">Separata paneler eller en filmvy</string>
-    <string name="settings_line_panel_width">Bredd på kategorier, lista och förhandsvisning</string>
-    <string name="settings_line_guide_width">Kanallista och tidslinje</string>
     <string name="settings_line_browsing">Kom ihåg senaste kategorin och objektet</string>
     <string name="settings_line_home">Välj, sortera och filtrera raderna</string>
     <string name="settings_line_content_menus">Ordna om eller dölj åtgärderna i varje meny</string>
@@ -1502,17 +1422,14 @@
     <string name="settings_help_playlists">Lägg till en spellista från en länk, en Xtream-inloggning, en Stalker-portal, en Jellyfin-server eller en fil, synka om den eller ta bort den.</string>
     <string name="settings_help_epg_sources">Lägg till en XMLTV-guidekälla via länken, uppdatera den eller ta bort den. Källorna fyller tv-guiden och programraderna i Live-tv.</string>
     <string name="settings_help_guide_days">Hur många dagars program guiden sparar framåt. Färre dagar gör uppdateringen snabbare och databasen mindre.</string>
-    <string name="settings_help_catchup_timezone">Catch-up spelar program från leverantörens arkiv. Automatisk använder den tidszon som leverantören anger, eller tv:ns egen klocka om den inte anger någon; välj en fast UTC-förskjutning om catch-up ändå börjar vid fel tid. Här väljer du också vilken spelare catch-up använder.</string>
+    <string name="settings_help_catchup_timezone">Catch-up spelar program från leverantörens arkiv. Automatisk använder den tidszon som leverantören anger, eller tv:ns egen klocka om den inte anger någon; välj en fast UTC-förskjutning om catch-up ändå börjar vid fel tid.</string>
     <string name="settings_help_accent">Färgar knappar, fokusskenet, förloppsfält och markeringar överallt. Välj en förinställning eller tryck på OK för paletten och valfri hexkod.</string>
     <string name="settings_help_focus">Ringen runt det som har fokus. Välj färg och tjocklek så att den är lätt att följa från soffan.</string>
     <string name="settings_help_fonts">Typsnittet i hela MonoTV och hur stor texten är. Popup-fönster använder samma typsnitt.</string>
     <string name="settings_help_popup_size">Gör popup-fönster, menyer och dialogrutor större eller mindre som helhet. Använd det när de känns trånga eller täcker för mycket av skärmen.</string>
     <string name="settings_help_zoom">Skalar allt på skärmen. Större är lättare att läsa på avstånd; mindre får plats med mer. Under <xliff:g id="zoom">%1$d</xliff:g> %% kan tv-boxar med lite minne få slut på minne.</string>
     <string name="settings_help_animations">När det är på rör sig paneler, menyer och fokus mjukt. Av gör varje ändring omedelbar.</string>
-    <string name="settings_help_navigation">Flytande: menyn vilar som en liten kapsel över innehållet och glider fram när du går åt vänster. Fast: den tar alltid sin egen plats. Storlek avgör hur mycket den visar, från bara ikoner till antal och detaljer.</string>
-    <string name="settings_help_live_layout">Stage visar kategorierna som en panel som glider in med ◀, så att kanallistan och förhandsvisningen får platsen. Separat behåller kategorierna på skärmen bredvid listan.</string>
-    <string name="settings_help_vod_layout">Film visar bilden för titeln i fokus bakom ett rutnät av affischer. Separat visar kategorier, titlar och detaljer sida vid sida.</string>
-    <string name="settings_help_home">Välj vilka rader Hem visar och i vilken ordning, och hur raden Populärt just nu ser ut.</string>
+    <string name="settings_help_home">Välj vilka rader Hem visar.</string>
     <string name="settings_help_customize">Dölj kategorier och objekt du aldrig tittar på, ge kategorierna egna namn och ställ dem i din ordning. Det dolda kommer tillbaka här, inget går förlorat.</string>
     <string name="settings_help_brand_accent">MonoTV-loggan i menyn, Om och konfigurationen visar spelatriangeln i din accentfärg. Ikonen på startskärmen behåller sina egna färger.</string>
     <string name="settings_help_startup">Vad MonoTV visar vid start: Hem, kanalen du såg senast, dina favoriter eller en kanal du väljer.</string>
@@ -1530,7 +1447,6 @@
     <string name="settings_help_sub_lang">Undertexter på det här språket slås på av sig själva när strömmen har dem. Annars förblir de av tills du väljer ett spår i spelaren.</string>
     <string name="settings_help_live_preview">Kanalen i fokus spelas i förhandsvisningen bredvid Live-tv-listan, så att du ser vad som visas innan du öppnar den. Kräver en layout med plats för förhandsvisningen.</string>
     <string name="settings_help_preview_audio">Spelar förhandsvisningens ljud förutom bilden. Av håller bläddrandet tyst.</string>
-    <string name="settings_help_preview_on_ok">Välj var OK på en kanal först spelar upp den i förhandsvisningen och ett OK till på samma kanal öppnar den i helskärm. I Live-tv stannar förhandsvisningen då på den kanalen medan du bläddrar. Där det är av öppnar OK kanalen i helskärm direkt och förhandsvisningen följer markeringen.</string>
     <string name="settings_help_timeshift_window">Hur långt bakåt Pausa och spola tillbaka live-tv kan gå på en kanal utan catch-up. Längre sparar mer av kanalen på enhetens lagring.</string>
     <string name="settings_help_resume">Fråga erbjuder Fortsätt eller Börja om när en film eller ett avsnitt har en sparad position. Fortsätt alltid fortsätter där du slutade; Fortsätt aldrig börjar från början.</string>
     <string name="settings_help_mini">Den lilla spelaren som håller en kanal igång i ett hörn medan du bläddrar. Välj storlek och hörn.</string>
@@ -1552,7 +1468,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> profil</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> profiler</item>
     </plurals>
-    <string name="settings_seg_separate">Separat</string>
     <string name="settings_seg_guide">Guide</string>
     <string name="settings_accent_yours">Din</string>
     <string name="settings_accent_picker_hint">OK på fältet eller nyansfältet, sedan flyttar pilarna det; OK eller Tillbaka avslutar.</string>
@@ -1561,26 +1476,10 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> källa</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> källor</item>
     </plurals>
-    <string name="settings_title_date_time_weather">Datum, tid och väder</string>
     <string name="settings_line_show_weather">Aktuellt väder i det övre fältet</string>
     <string name="settings_line_temperature_unit">Celsius eller Fahrenheit</string>
-    <string name="settings_clock_colors">Färger</string>
-    <string name="settings_clock_time_color">Tidens färg</string>
-    <string name="settings_line_clock_time">Klockan</string>
-    <string name="settings_clock_date_color">Datumets färg</string>
-    <string name="settings_line_clock_date">Datumet under klockan</string>
-    <string name="settings_clock_weather_color">Vädrets färg</string>
-    <string name="settings_line_clock_weather">Temperatur och ort</string>
     <string name="settings_clock_color_white">Vit</string>
-    <string name="settings_clock_color_grey">Grå</string>
-    <string name="settings_clock_color_accent">Accent</string>
-    <string name="settings_clock_color_help">OK öppnar färgväljaren (förval, palett eller en hexkod), samma som för accentfärgen. Förhandsvisningen följer varje ändring.</string>
-    <string name="settings_key_pick_color">Välj färg</string>
-    <string name="settings_line_trending_layout">Hur trendraden visas</string>
     <string name="settings_home_shown">Visas</string>
-    <string name="settings_home_hide_row">Dölj den här raden</string>
-    <string name="settings_home_show_row">Visa den här raden</string>
-    <string name="settings_home_move_row">Flytta (▲ ▼, sedan OK)</string>
     <string name="settings_line_remote_shortcuts_on">Av behåller dina tilldelningar</string>
     <string name="settings_language_system_help">MonoTV följer tv:ns språk (nu <xliff:g id="language">%1$s</xliff:g>). Välj ett nedan för att bara använda det i MonoTV.</string>
     <string name="settings_language_pick_help">Använd <xliff:g id="language">%1$s</xliff:g> i MonoTV, oavsett tv:ns språk.</string>
@@ -1690,7 +1589,6 @@
     </plurals>
     <string name="settings_catchup_timezone_label">Tidszon</string>
     <string name="settings_help_add_from_phone_mobile">Öppna adressen eller skanna koden i en webbläsare på valfri enhet i samma wifi – dator, surfplatta eller tv – fyll i din spellista där och skicka hit den. Mycket snabbare än att skriva en URL på en telefon.</string>
-    <string name="settings_line_add_type_here_mobile">Xtream, M3U, Stalker eller Jellyfin</string>
     <string name="setup_local_file_hint_mobile">.m3u eller .m3u8 på den här telefonen</string>
     <plurals name="settings_sources_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> källa</item>

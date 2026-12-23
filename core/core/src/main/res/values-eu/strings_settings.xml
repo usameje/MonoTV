@@ -241,7 +241,6 @@
     <string name="settings_browsing_lists">Arakatzea eta zerrendak</string>
     <string name="settings_browsing_description">Gogoratu azken kategoria eta azken elementua Zuzeneko telebistan, Filmetan eta Telesailetan</string>
     <string name="settings_home_root">Hasierako pantaila</string>
-    <string name="settings_home_root_description">Aukeratu, berrantolatu eta iragazi Hasierako errenkadak</string>
     <string name="settings_metadata_root_description">Posterrak, sinopsiak, aktoreak, generoak, balorazioak eta atzealdeak Filmetarako eta Telesailetarako.</string>
     <string name="settings_download_folder">Deskarga-karpeta</string>
     <string name="settings_backup_restore">Babeskopia eta leheneratzea</string>
@@ -399,7 +398,7 @@
     <string name="settings_group_summary_profile">Profilak eta nork ikus dezakeen zer</string>
     <string name="settings_group_summary_sources">Erreprodukzio-zerrendak, gida-datuak eta haien erlojuak</string>
     <string name="settings_group_summary_appearance">Gaia, azentua, beira, mugimendua eta testu-tamaina</string>
-    <string name="settings_group_summary_layout">Alboko barra, panelak, zerrendak eta Hasierako pantaila</string>
+    <string name="settings_group_summary_layout">Menua, zerrendak eta Hasierako pantaila</string>
     <string name="settings_group_summary_content_metadata">Izenak, azalak eta azpititulu-zerbitzuak</string>
     <string name="settings_vp_section_sound">Soinua</string>
     <string name="settings_vp_cat_player">Erreproduzigailua</string>
@@ -534,7 +533,6 @@
     <string name="settings_live_rewind_step">Zuzeneko atzeratze-urratsa</string>
     <string name="settings_live_rewind_step_description">Zuzeneko kanal batean atzeratzeak eta aurreratzeak zenbat mugitzen duen: bere berrikusteko artxiboan, edo Pausatu eta atzeratu zuzeneko telebista aukerak gordetako kopian.</string>
     <string name="settings_resume_playback">Jarraitu erreprodukzioa</string>
-    <string name="settings_resume_playback_description">Zer egin film edo atal batek gordetako posizioa duenean.</string>
     <string name="settings_subtitle_appearance">Azpitituluen itxura</string>
     <string name="settings_subtitle_appearance_description">Tamaina, testu-kolorea, pantailako kokalekua eta atzealdeko gardentasuna. Desaktibatuta dagoen bitartean, azpitituluek lehengo itxura mantentzen dute — baita emisoreek Zuzeneko telebistako azpitituluetan txertatutako estiloa ere.</string>
     <string name="settings_subtitle_size">Azpitituluen tamaina</string>
@@ -698,7 +696,6 @@
     <string name="settings_browsing_last_category_description">Berrireki atala utzi zenuen kategorian, ez Denak atalean.</string>
     <string name="settings_guide_follows_live">Gidak zuzeneko telebista jarraitzen du</string>
     <string name="settings_guide_follows_live_description">Ireki Gida zuzeneko telebistaren kategorian.</string>
-    <string name="settings_help_guide_follows_live">Aktibatuta: Gida zuzeneko telebistak gogoratzen duen kategorian irekitzen da, eta Gidan aukeratzen duzun kategoria zuzeneko telebistarena ere bihurtzen da. Desaktibatuta: Gidak bere kategoria propioa du.</string>
     <string name="settings_browsing_last_item">Gogoratu azken elementua</string>
     <string name="settings_browsing_last_item_description">Kategoria bakoitzak bere korritze-posizioa mantentzen du goian hasi beharrean. Zuzeneko telebistak fokuan egon zen azken kanala ere leheneratzen du.</string>
     <string name="settings_browsing_live_categories">Zuzeneko telebistaren kategoriak</string>
@@ -1143,27 +1140,7 @@
     <string name="settings_surround_stereo_description">Estereo soilik — deskodetu beti aplikazioan eta bidali 2.0 soinu arrunta. Erabili hau telebistaren bozgorailuetan edo soinu-barra estereo batean, edo audioa irudiaren atzetik badoa.</string>
     <string name="settings_surround_stereo_description_mobile">Estereo soilik — deskodetu beti aplikazioan eta bidali 2.0 soinu arrunta. Erabili hau barneko bozgorailurako, aurikularretarako edo soinu-barra estereo baterako, edo audioa irudiaren atzetik badoa.</string>
     <string name="settings_surround_forced_description">Surround — bidali Dolby/DTS benetako 5.1/7.1 hartzaile bati. Isildu edo eten-etenka egiten badu, MonoTVk estereora itzultzen da eta jakinarazten dizu.</string>
-    <string name="settings_panel_width">Panelen zabaleraren doikuntza</string>
-    <string name="settings_panel_width_description">Aldatu Zuzeneko telebistako, Filmetako eta Telesailetako kategoria-, zerrenda- eta aurrebista-panelen tamaina.</string>
-    <string name="settings_vod_layout">Filmen eta Telesailen diseinua</string>
-    <string name="settings_vod_layout_description">Panel bereiziak, edo ikuspegi zinematografiko bat atzean azalekin</string>
-    <string name="settings_vod_layout_screen_description">Aukeratu Filmak eta Telesailak nola antolatzen diren. Zuzeneko telebista eta atal-zerrenda ez dira aldatzen.</string>
-    <string name="settings_vod_layout_separate">Panel bereiziak</string>
-    <string name="settings_vod_layout_separate_description">Kategoriak, izenburu-zerrenda eta aurrebista alboz albo. Zerrenda eta Sareta ikuspegiak barne.</string>
-    <string name="settings_vod_layout_cinematic">Zinematografikoa</string>
-    <string name="settings_vod_layout_cinematic_description">Fokuan dagoen izenburuaren azala pantaila betetzen du, bere xehetasunak poster-saretaren gainean. Sareta soilik.</string>
-    <string name="settings_search_keywords_vod_layout">diseinua zinematografikoa atzealdea azala panelak filmak telesailak posterra ikuspegia sareta layout cinematic backdrop artwork panels movies series poster view grid</string>
-    <string name="settings_panel_width_details_height">Xehetasunen altuera</string>
-    <string name="settings_panel_width_details_hint">Jaitsi xehetasunen altuera poster-errenkada gehiagorako; igo sinopsi eta aktore gehiagorako.</string>
-    <string name="settings_panel_width_content_area">Eduki-eremua</string>
-    <string name="settings_guide_width">Gida-zutabeen zabalerak</string>
-    <string name="settings_guide_width_description">Aldatu kanal-zerrendaren eta EPG kronologiaren tamaina Telebista-gidan.</string>
-    <string name="settings_search_keywords_guide_width">gida epg kanal-zerrenda kronologia zutabea panelaren zabalera tamaina diseinua guide channel list timeline column panel width size resize layout</string>
-    <string name="settings_guide_width_summary">Kanal-zerrenda <xliff:g id="channels">%1$d</xliff:g>%% · EPG kronologia <xliff:g id="epg">%2$d</xliff:g>%%</string>
-    <string name="settings_guide_width_help">• Kanal-zerrenda eta EPG kronologia errenkada bera partekatzen dute, beraz haien ehunekoek 100%% batu behar dute.\n• Kanal-zerrenda zabaltzeak kronologiaren zati txikiagoa erakusten du aldi berean; programen luzerak eta denbora-eskala aldatu gabe geratzen dira.\n• Bi zutabeek 10%% edo gehiago mantentzen dute.\n• Berrezartzeak 10%%eko kanal-zerrendara eta 90%%eko EPG kronologiara itzultzen du.\n• Pertsonalizazioa desaktibatzeak Gidaren ohiko diseinua leheneratzen du zure balioak galdu gabe.</string>
-    <string name="settings_guide_width_channels">Kanal-zerrenda</string>
     <string name="settings_search_keywords_epg_offset">epg gida ordu desplazamendua aldaketa ordu-zona ekialdea mendebaldea orduak offset shift timezone east west hours</string>
-    <string name="settings_search_keywords_panel_width">panelaren zabalera tamaina kategoria zerrenda aurrebista posterra zutabea diseinua zuzena filmak telesailak panel width size resize category list preview poster column layout live movies series</string>
     <string name="settings_search_keywords_live_preroll">aurrebufferra prebuffer preroll buffering eten izoztu erreprodukzio-zerrendaka stutter freeze per playlist</string>
     <string name="settings_detailed_playback_logging">Erreprodukzio-erregistro xehatua</string>
     <string name="settings_search_keywords_detailed_logging">diagnostikoak xehatua trazua logcat arazketa txostena akatsa zuzeneko motorra diagnostics verbose trace debug report bug live engine</string>
@@ -1177,22 +1154,7 @@
     <string name="settings_video_seconds"><xliff:g id="seconds">%1$d</xliff:g>s bideo</string>
     <string name="settings_epg_offset_root_description">Aldatu gida osoa jario baten orduak benetan emititzen denarekin bat ez datozenean. Kanal bakarra bere kabuz alda daiteke bere luze sakatzeko menutik (Zuzeneko telebista edo Gida) — hori da gida partekatzen duten ekialdeko/mendebaldeko bertsioentzako aukera.</string>
     <string name="settings_epg_offset_dialog_description">Gidako programa guztiak mugitzen ditu. Erabili jario osoa erloju okerrean dagoenean; kanal bakarrerako (gida bat partekatzen duen ekialdeko/mendebaldeko bertsioa), luze sakatu kanala Zuzeneko telebistan edo Gidan eta ezarri bere desplazamendu propioa bertan.</string>
-    <string name="settings_panel_width_summary">Kategoria <xliff:g id="category">%1$d</xliff:g>%% · Zerrenda <xliff:g id="list">%2$d</xliff:g>%% · <xliff:g id="preview_label">%3$s</xliff:g> <xliff:g id="preview">%4$d</xliff:g>%%</string>
-    <string name="settings_panel_width_help">• Panelek errenkada bera partekatzen dute, beraz haien ehunekoek 100%% batu behar dute.\n• Ezarri Aurrebista edo Poster panela 0%%an ezkutatzeko; Kategoria eta Zerrenda 10%% edo gehiagotan geratzen dira.\n• Panel bat zabaltzen baduzu, gorde aurretik beste batetik kopuru bera kendu behar duzu.\n• Berrezartzeak atal bat pantaila hau hasi zeneko zabalera estandarretara itzultzen du.\n• Atal bat desaktibatzeak bere diseinu estandarra leheneratzen du zure balioak galdu gabe.\n• Film- eta telesail-posterrak automatikoki birbanatzen dira, beraz zerrenda estuago batek errenkada bakoitzean gutxiago erakusten ditu.</string>
     <string name="settings_panel_width_preview">Aurrebista</string>
-    <string name="settings_panel_width_poster">Posterra</string>
-    <string name="settings_panel_width_dialog_title"><xliff:g id="section">%1$s</xliff:g> panelen zabalerak</string>
-    <string name="settings_panel_width_customize">Pertsonalizatu panela</string>
-    <string name="settings_panel_width_category">Kategoria-panela</string>
-    <string name="settings_panel_width_list">Zerrenda-panela</string>
-    <string name="settings_panel_width_preview_panel"><xliff:g id="label">%1$s</xliff:g> panela</string>
-    <string name="settings_panel_width_total">Guztizko tamaina</string>
-    <string name="settings_panel_width_invalid_total">Guztizko tamaina <xliff:g id="total">%1$d</xliff:g>%% da. 100%% izan behar du — doitu, mesedez.</string>
-    <string name="settings_panel_width_disable_preview_title">Zuzeneko aurrebistaren bideoa desaktibatu?</string>
-    <string name="settings_panel_width_disable_preview_description">Zuzeneko aurrebistaren bideoa aktibatuta dago une honetan. Aurrebista-panela ezkutatzeak bideoa desaktibatuko du, eta ezin da berriro aktibatu Aurrebista-panelari zabalera bat eman arte Panelen zabaleraren doikuntzan.</string>
-    <string name="settings_live_preview_panel_hidden_title">Zuzeneko aurrebistaren bideoa ez dago erabilgarri</string>
-    <string name="settings_live_preview_panel_hidden_description">Zuzeneko telebistaren Aurrebista-panela ezkutatuta dago. Eman 0%% baino zabalera handiagoa Panelen zabaleraren doikuntzan Aurrebistaren bideoa aktibatu aurretik.</string>
-    <string name="settings_language_help_translate">Lagundu MonoTV zure hizkuntzara itzultzen</string>
     <string name="settings_ambient_glow">Inguruko distira</string>
     <string name="settings_ambient_glow_description">Konfigurazio-pantailen antzeko distira gehitzen dio interfaze solidoari</string>
     <string name="settings_ambient_glow_dialog_description">Azentu-aura leun bat gehitzen dio beirarik gabeko interfazeari. Pultsu motelak astiro arnasten du animazioak gaituta daudenean.</string>
@@ -1338,21 +1300,6 @@
     <string name="app_icon_restart_title">MonoTV berrabiarazi?</string>
     <string name="app_icon_restart_now">Berrabiarazi orain</string>
     <string name="settings_navigation">Nabigazioa</string>
-    <string name="settings_navigation_description">Ezkerreko menuak nola jokatzen duen</string>
-    <string name="settings_nav_floating">Flotatzailea</string>
-    <string name="settings_nav_floating_desc">Edukiaren gainean; arakatzen ari zaren bitartean ezkutatzen da, ertzeko ◀ botoiak berriro ekartzen du</string>
-    <string name="settings_nav_docked">Ainguratua</string>
-    <string name="settings_nav_docked_desc">Beti pantailan; edukiak lekua egiten du</string>
-    <string name="settings_nav_hide_after">Ezkutatu ondoren</string>
-    <string name="settings_nav_hide_after_desc">Flotatzailea soilik: fokua uzten duenetik barra zenbat denbora itxaroten duen</string>
-    <string name="settings_nav_widen">Zabaldu fokuan</string>
-    <string name="settings_nav_widen_desc">Ainguratua eta Trinkoa: izenak edukiaren gainean erakusten ditu barrak fokua duen bitartean</string>
-    <string name="settings_nav_menu_labels">Menuko etiketak</string>
-    <string name="settings_nav_menu_labels_desc">Atalen izenak ikonoen ondoan: inoiz ez, barrak fokua duen bitartean, edo beti</string>
-    <string name="settings_nav_menu_labels_focused">Fokuan</string>
-    <string name="settings_nav_menu_labels_always">Beti</string>
-    <string name="settings_nav_menu_labels_summary">Etiketak: <xliff:g id="choice">%1$s</xliff:g></string>
-    <string name="settings_search_keywords_menu_labels">etiketak, izenak, testua, ikonoak soilik, barra, alboko barra, menua, zabaldu, zabala</string>
     <string name="settings_nav_menu_items">Menu-elementuak</string>
     <string name="settings_nav_menu_items_desc">Dinamikoa: erreprodukzio-zerrendak duenari jarraitzen dio · Estatikoa: zuk aukeratzen dituzu</string>
     <string name="settings_nav_bar">Barra</string>
@@ -1362,33 +1309,12 @@
     <string name="settings_nav_hide_scrolling_desc">Barra irristatzen da behera korritzean, eta atzera igotzean</string>
     <string name="settings_sheet_counts">Erakutsi kopuruak</string>
     <string name="settings_sheet_counts_desc">Kanal- eta izenburu-kopuruak orrietan</string>
-    <string name="settings_search_keywords_navigation">barra, alboko barra, menua, nabigazioa, ezkutatu, flotatzailea, ainguratua, tamaina, trinkoa, zabala, luzera, altuera osoa, rail, sidebar, menu, navigation, hide, floating, docked, size, compact, wide, length, full height</string>
     <string name="settings_breadcrumb_eyebrow"><xliff:g id="section">%1$s</xliff:g> · <xliff:g id="group">%2$s</xliff:g></string>
-    <string name="settings_nav_size_desc">Trinkoa: ikonoak · Normala: izenak · Zabala: izenak eta kopuruak · Oso zabala: xehetasunekin</string>
-    <string name="settings_nav_size_compact">Trinkoa</string>
-    <string name="settings_nav_size_normal">Normala</string>
-    <string name="settings_nav_size_wide">Zabala</string>
-    <string name="settings_nav_size_extra_wide">Oso zabala</string>
-    <string name="settings_nav_length">Luzera</string>
-    <string name="settings_nav_length_desc">Egokitu bere elementuetara, edo pantailaren altuera osora</string>
-    <string name="settings_nav_length_fit">Egokitu elementuetara</string>
-    <string name="settings_nav_length_full">Altuera osoa</string>
-    <string name="settings_nav_hide_after_half">0,5 segundo</string>
     <plurals name="settings_nav_hide_after_seconds">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> segundo</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> segundo</item>
     </plurals>
-    <string name="settings_live_layout">Zuzeneko telebistaren diseinua</string>
-    <string name="settings_live_layout_description">Kategoriak orri gisa, edo beti pantailan</string>
-    <string name="settings_live_layout_stage">Eszena</string>
-    <string name="settings_live_layout_stage_description">Sakatu Ezkerra kategoriak irekitzeko. Kanal-zerrendak eta aurrebistak zabalera osoa hartzen dute.</string>
-    <string name="settings_live_layout_separate_description">Kategoriak, kanal-zerrenda eta aurrebista alboz albo.</string>
-    <string name="settings_search_keywords_live_layout">diseinua zuzeneko telebista kanalak kategoriak orria panelak eszena layout live tv channels categories sheet panels stage</string>
-    <string name="settings_panel_width_live_sheet">Kategoria-orria</string>
-    <string name="settings_panel_width_live_sheet_hint">Zein zabal irekitzen diren kategoriak zerrendaren gainean Ezkerra sakatzean. Ez da 100%%ren parte.</string>
-    <string name="settings_panel_width_summary_stage">Kategoria-orria <xliff:g id="sheet">%1$d</xliff:g>%% · Zerrenda <xliff:g id="list">%2$d</xliff:g>%% · Aurrebista <xliff:g id="preview">%3$d</xliff:g>%%</string>
     <string name="settings_live_opens_in">Zuzeneko telebista hemen irekitzen da</string>
-    <string name="settings_live_opens_in_description">Ireki Zuzeneko telebista kanal-zerrendan edo gida-saretan. Zuzeneko telebistako Gida-ikuspegia botoiak ere aldatzen du.</string>
     <string name="settings_reminders">Programen gogorarazpenak</string>
     <string name="settings_reminders_description">Zer gertatzen den gogorarazpena ezarri duzun programa hasteko dagoenean.</string>
     <string name="settings_reminder_ask">Galdetu aldatzeko</string>
@@ -1398,9 +1324,6 @@
     <string name="settings_reminder_lead_description">Zenbat lehenago iristen den gogorarazpena programa hasi baino.</string>
     <string name="settings_reminder_at_start">Hasieran</string>
     <string name="settings_search_keywords_reminders">gogorarazpena gogorarazi alerta jakinarazi programa hasiera aldatu reminder remind alert notify program programme start switch</string>
-    <string name="settings_search_keywords_live_opens_in">zuzeneko telebista irekitzen hasiera zerrenda gida sarea ikuspegia live tv opens start list guide grid view</string>
-    <string name="settings_panel_width_summary_cinematic">Kategoria-orria <xliff:g id="sheet">%1$d</xliff:g>%% · Xehetasunen altuera <xliff:g id="height">%2$d</xliff:g>%%</string>
-    <string name="settings_panel_width_cinematic_sheet_hint">Zein zabal irekitzen diren kategoriak izenburuen gainean Ezkerra sakatzean.</string>
     <string name="settings_key_change">Aldatu</string>
     <string name="settings_key_switch">Aldatu</string>
     <string name="settings_key_open">Ireki</string>
@@ -1424,9 +1347,6 @@
     <string name="settings_line_animations">Desaktibatuta arinagoa sentitzen da gama baxuko telebista-kutxetan</string>
     <string name="settings_line_weather">Goiko eskuineko eguraldia: kokalekua eta °C / °F</string>
     <string name="settings_line_live_opens_in">Kanal-zerrenda, edo gida-sareta</string>
-    <string name="settings_line_vod_layout">Panel bereiziak, edo ikuspegi zinematografiko bat</string>
-    <string name="settings_line_panel_width">Kategoria-, zerrenda- eta aurrebista-panelen zabalerak</string>
-    <string name="settings_line_guide_width">Kanal-zerrenda eta kronologia</string>
     <string name="settings_line_browsing">Gogoratu azken kategoria eta elementua</string>
     <string name="settings_line_home">Aukeratu, berrantolatu eta iragazi errenkadak</string>
     <string name="settings_line_content_menus">Berrantolatu edo ezkutatu ekintzak menu bakoitzean</string>
@@ -1526,7 +1446,6 @@
     </plurals>
     <string name="settings_catchup_timezone_label">Ordu-zona</string>
     <string name="settings_help_add_from_phone_mobile">Ireki helbidea edo eskaneatu kodea Wi-Fi bereko edozein gailuren arakatzailean —ordenagailua, tableta edo telebista—, bete han zure erreprodukzio-zerrenda eta bidali hona. Telefonoan URL bat idaztea baino askoz azkarragoa.</string>
-    <string name="settings_line_add_type_here_mobile">Xtream, M3U, Stalker edo Jellyfin</string>
     <string name="setup_local_file_hint_mobile">.m3u edo .m3u8 telefono honetan</string>
     <plurals name="settings_sources_count">
         <item quantity="one">Iturburu <xliff:g id="count">%1$d</xliff:g></item>
@@ -1600,17 +1519,14 @@
     <string name="settings_line_glass_opacity">Baxuagoak atzealdea gehiago erakusten du</string>
     <string name="settings_line_glass_reset">Eszenaren koloreak, beira aktibatuta, <xliff:g id="percent" example="56%">%1$s</xliff:g></string>
     <string name="settings_bg_preview_note">Zuzeneko telebista atzealde honekin. Aldaketak mugitzen zarenean erakusten dira.</string>
-    <string name="settings_help_catchup_timezone">Berrikusteak zure hornitzailearen artxiboko saioak erreproduzitzen ditu. Automatikoak hornitzaileak adierazten duen ordu-zona erabiltzen du, edo telebistaren erlojua, ez badu bat ere adierazten; aukeratu UTC desplazamendu finko bat berrikustea oraindik ordu okerrean hasten bada. Hemen aukeratzen duzu berrikusteak zein erreproduzitzaile erabiltzen duen ere.</string>
+    <string name="settings_help_catchup_timezone">Berrikusteak zure hornitzailearen artxiboko saioak erreproduzitzen ditu. Automatikoak hornitzaileak adierazten duen ordu-zona erabiltzen du, edo telebistaren erlojua, ez badu bat ere adierazten; aukeratu UTC desplazamendu finko bat berrikustea oraindik ordu okerrean hasten bada.</string>
     <string name="settings_help_accent">Botoiak, fokuaren distira, aurrerapen-barrak eta nabarmentzeak tindatzen ditu leku guztietan. Aukeratu aurrezarpen bat, edo sakatu Ados paletarako eta edozein hex koderako.</string>
     <string name="settings_help_focus">Fokua duen edozeinen inguruan marrazten den eraztuna. Aukeratu bere kolorea eta lodiera, sofatik jarraitzeko erraza izan dadin.</string>
     <string name="settings_help_fonts">MonoTV osoan erabiltzen den letra-tipoa, eta testua zein handi marrazten den. Leiho gainerakorrek letra-tipo bera erabiltzen dute.</string>
     <string name="settings_help_popup_size">Leiho gainerakorrak, menuak eta elkarrizketa-koadroak osotasunean handiago edo txikiago egiten ditu. Erabili leiho gainerakorrak estuak sentitzen direnean edo pantaila gehiegi estaltzen dutenean.</string>
     <string name="settings_help_zoom">Pantailako dena eskalatzen du. Handiagoa errazagoa da urrunetik irakurtzeko; txikiagoak elementu gehiago sartzen ditu pantailan. <xliff:g id="zoom">%1$d</xliff:g>%% azpitik, memoria gutxiko telebista-kutxek memoria agor dezakete.</string>
     <string name="settings_help_animations">Orriak, menuak eta fokua leunki mugitzen dira hau aktibatuta dagoen bitartean. Desaktibatuta, aldaketa guztiak berehalakoak dira.</string>
-    <string name="settings_help_navigation">Flotatzailea: menua kapsula txiki gisa geratzen da edukiaren gainean eta irekitzen da ezkerrera mugitzean. Ainguratua: bere lekua hartzen du beti. Tamainak zenbat erakusten duen ezartzen du, ikonoetatik kopuru eta xehetasunetara.</string>
-    <string name="settings_help_live_layout">Eszenak kategoriak ◀ botoiarekin irristatzen den orri gisa erakusten ditu, kanal-zerrendak eta aurrebistak lekua izan dezaten. Bereiziak kategoriak pantailan mantentzen ditu zerrendaren ondoan.</string>
-    <string name="settings_help_vod_layout">Zinematografikoak fokuan dagoen izenburuaren azala erakusten du poster-sareta baten atzean. Bereiziak kategoriak, izenburuak eta xehetasunak alboz albo erakusten ditu.</string>
-    <string name="settings_help_home">Aukeratu Hasierak zein errenkada erakusten dituen eta zer ordenatan, eta Orain joeran errenkadak nolako itxura duen.</string>
+    <string name="settings_help_home">Aukeratu Hasierak zein errenkada erakusten dituen.</string>
     <string name="settings_help_customize">Ezkutatu inoiz ikusten ez dituzun kategoriak eta elementuak, eman kategoriei zure izenak eta jarri zure ordenan. Ezkutatutakoak hemen itzultzen dira, inoiz ez galduta.</string>
     <string name="settings_help_brand_accent">Menuko, Honi buruz ataleko eta konfigurazioko MonoTV logotipoak bere play triangelua zure azentu-koloreaz erakusten du. Hasierako pantailako ikonoak bere koloreak mantentzen ditu.</string>
     <string name="settings_help_startup">MonoTVk abiatzean zer erakusten duen: Hasiera, azkenekoz ikusi duzun kanala, zure gogokoak, edo zuk aukeratutako kanal bat.</string>
@@ -1628,7 +1544,6 @@
     <string name="settings_help_sub_lang">Hizkuntza honetako azpitituluak bere kabuz aktibatzen dira jarioak dituenean. Bestela azpitituluak desaktibatuta geratzen dira erreproduzigailuan pista bat aukeratu arte.</string>
     <string name="settings_help_live_preview">Fokuan dagoen kanala Zuzeneko telebistaren zerrendaren ondoko aurrebistan erreproduzitzen da, zer dagoen ikus dezazun ireki aurretik. Aurrebistarentzat lekua duen diseinu bat behar du.</string>
     <string name="settings_help_preview_audio">Aurrebistaren soinua ere erreproduzitzen du, ez irudia bakarrik. Desaktibatuta arakatzea isilik mantentzen du.</string>
-    <string name="settings_help_preview_on_ok">Aukeratu non erreproduzitzen den kanal bat lehenik aurrebistan OK sakatzean, eta kanal berean berriro OK sakatzean pantaila osoan irekitzen den. Zuzeneko telebistan, aurrebista kanal horretan geratzen da nabigatzen duzun bitartean. Desaktibatuta dagoen tokietan, OK sakatzean kanala berehala irekitzen da pantaila osoan, eta aurrebistak hautapenari jarraitzen dio.</string>
     <string name="settings_help_timeshift_window">Berrikusterik gabeko kanal batean Pausatu eta atzeratu zuzeneko telebistak zenbat atzera egin dezakeen. Luzeagoak kanalaren zati handiago bat mantentzen du gailu honen biltegiratzean.</string>
     <string name="settings_help_resume">Galdetu jarraitzeko aukerak Jarraitu edo Hasi berriro eskaintzen du film edo atal batek gordetako posizioa duenean. Jarraitu beti gelditu zinen tokian jarraitzen du; Ez jarraitu inoiz hasieratik hasten da.</string>
     <string name="settings_help_mini">Arakatzen ari zaren bitartean kanal bat izkina batean martxan mantentzen duen erreproduzigailu txikia. Aukeratu bere tamaina eta kokatzen den izkina.</string>
@@ -1650,7 +1565,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> profil</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> profil</item>
     </plurals>
-    <string name="settings_seg_separate">Bereiziak</string>
     <string name="settings_seg_guide">Gida</string>
     <string name="settings_accent_yours">Zurea</string>
     <string name="settings_accent_picker_hint">Ados eremuan edo ñabardura-barran, gero geziek mugitzen dute; Ados edo Atzera amaitzeko.</string>
@@ -1659,26 +1573,10 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> jario</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> jario</item>
     </plurals>
-    <string name="settings_title_date_time_weather">Data, ordua &amp; eguraldia</string>
     <string name="settings_line_show_weather">Uneko eguraldia goiko barran</string>
     <string name="settings_line_temperature_unit">Celsius edo Fahrenheit</string>
-    <string name="settings_clock_colors">Koloreak</string>
-    <string name="settings_clock_time_color">Orduaren kolorea</string>
-    <string name="settings_line_clock_time">Erlojua</string>
-    <string name="settings_clock_date_color">Datuaren kolorea</string>
-    <string name="settings_line_clock_date">Erlojuaren azpiko data</string>
-    <string name="settings_clock_weather_color">Eguraldiaren kolorea</string>
-    <string name="settings_line_clock_weather">Tenperatura eta hiria</string>
     <string name="settings_clock_color_white">Zuria</string>
-    <string name="settings_clock_color_grey">Grisa</string>
-    <string name="settings_clock_color_accent">Azentua</string>
-    <string name="settings_clock_color_help">Ados-ek kolore-hautatzailea irekitzen du (aurrezarpenak, paleta edo hex kodea), Azentu-koloreak erabiltzen duen bera. Aurrebista mugitzen zarenean jarraitzen du.</string>
-    <string name="settings_key_pick_color">Aukeratu kolorea</string>
-    <string name="settings_line_trending_layout">Joeren errenkada nola marrazten den</string>
     <string name="settings_home_shown">Erakusten da</string>
-    <string name="settings_home_hide_row">Ezkutatu errenkada hau</string>
-    <string name="settings_home_show_row">Erakutsi errenkada hau</string>
-    <string name="settings_home_move_row">Mugitu (▲ ▼, gero Ados)</string>
     <string name="settings_line_remote_shortcuts_on">Desaktibatuta zure esleipenak mantentzen ditu</string>
     <string name="settings_language_system_help">MonoTVk telebistaren hizkuntza jarraitzen du (orain <xliff:g id="language">%1$s</xliff:g>). Aukeratu bat behean MonoTVn soilik erabiltzeko.</string>
     <string name="settings_language_pick_help">Erabili <xliff:g id="language">%1$s</xliff:g> MonoTVn, telebista zein hizkuntzatan dagoen ere.</string>

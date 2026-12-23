@@ -218,7 +218,6 @@
     <string name="settings_browsing_lists">گەڕان &amp; لیستەکان</string>
     <string name="settings_browsing_description">دوایین پۆل و دوایین ئایتم لە تیڤیی ڕاستەوخۆ، فیلم &amp; زنجیرەکاندا لەبیر بکە</string>
     <string name="settings_home_root">شاشەی سەرەکی</string>
-    <string name="settings_home_root_description">ڕیزەکانی شاشەی سەرەکی هەڵبژێرە، ڕیزیان بکەرەوە &amp; فلتەریان بکە</string>
     <string name="settings_metadata_root_description">پۆستەر، چیرۆک، ئەکتەر، ژانر، هەڵسەنگاندن و پاشبنەما بۆ فیلم و زنجیرەکان.</string>
     <string name="settings_download_folder">بوخچەی داگرتن</string>
     <string name="settings_backup_restore">پاشەکەوت &amp; گەڕاندنەوە</string>
@@ -376,7 +375,7 @@
     <string name="settings_group_summary_profile">پرۆفایلەکان و کێ چی سەیر دەکات</string>
     <string name="settings_group_summary_sources">لیستە پەخشەکان، داتای ڕێنما و کاتەکانیان</string>
     <string name="settings_group_summary_appearance">ڕووکار، ڕەنگی تەوەر، شووشە، جووڵە و قەبارەی دەق</string>
-    <string name="settings_group_summary_layout">لاتەنیشت، پانێڵەکان، لیستەکان و شاشەی سەرەکی</string>
+    <string name="settings_group_summary_layout">مێنو، لیستەکان و شاشەی سەرەکی</string>
     <string name="settings_group_summary_content_metadata">ناونان، وێنەکان و خزمەتگوزارییەکانی ژێرنووس</string>
     <string name="settings_vp_section_sound">دەنگ</string>
     <string name="settings_vp_cat_player">لێدەر</string>
@@ -511,7 +510,6 @@
     <string name="settings_live_rewind_step">هەنگاوی گەڕانەوەی ڕاستەوخۆ</string>
     <string name="settings_live_rewind_step_description">گەڕانەوە و پێشخستن لەسەر کەناڵێکی ڕاستەوخۆ چەند دەجووڵێت: لە ئارشیڤی Catch-upـەکەی، یان لەو کۆپییەی بە Pause and rewind live TV پاشەکەوت کراوە.</string>
     <string name="settings_resume_playback">بەردەوامبوون لە پەخش</string>
-    <string name="settings_resume_playback_description">کاتێک فیلم یان ئەڵقەیەک شوێنێکی پاشەکەوتکراوی هەیە چی بکرێت.</string>
     <string name="settings_subtitle_appearance">ڕووکاری ژێرنووس</string>
     <string name="settings_subtitle_appearance_description">قەبارە، ڕەنگی دەق، شوێن لەسەر شاشە و شەفافیی پاشبنەما. لە کاتی کوژاوەییدا ژێرنووسەکان ڕووکاری ئەسڵی خۆیان دەهێڵنەوە — بەلەخۆگرتنی ستایلی ئەوانەی پەخشکەرەکان لە ژێرنووسی تیڤیی ڕاستەوخۆدا دایدەنێن.</string>
     <string name="settings_subtitle_size">قەبارەی ژێرنووس</string>
@@ -638,7 +636,6 @@
     <string name="settings_browsing_last_category_description">Reopen the section on the category you left, not All.</string>
     <string name="settings_guide_follows_live">TV Guide follows Live TV</string>
     <string name="settings_guide_follows_live_description">Open the TV Guide on Live TV\'s category.</string>
-    <string name="settings_help_guide_follows_live">On: the TV Guide opens on the category Live TV remembers, and a category you pick in the TV Guide becomes Live TV\'s too. Off: the TV Guide keeps a category of its own.</string>
     <string name="settings_browsing_last_item">Remember last item</string>
     <string name="settings_browsing_last_item_description">Each category keeps its own scroll position instead of starting at the top. Live TV also restores the last focused channel.</string>
     <string name="settings_browsing_live_categories">Live TV categories</string>
@@ -1083,27 +1080,7 @@
     <string name="settings_surround_stereo_description">Stereo only — always decode in the app and send plain 2.0 sound. Use this on TV speakers or a stereo soundbar, or if audio lags behind the picture.</string>
     <string name="settings_surround_stereo_description_mobile">Stereo only — always decode in the app and send plain 2.0 sound. Use this for the built-in speaker, headphones or a stereo soundbar, or if audio lags behind the picture.</string>
     <string name="settings_surround_forced_description">Surround — send Dolby/DTS to a real 5.1/7.1 receiver. If it goes silent or stutters, MonoTV still falls back to stereo and tells you.</string>
-    <string name="settings_panel_width">Panel widths</string>
-    <string name="settings_panel_width_description">Resize the category, list and preview panels in Live TV, Movies &amp; Series.</string>
-    <string name="settings_vod_layout">Movies &amp; Series layout</string>
-    <string name="settings_vod_layout_description">Separate panels, or one cinematic view with the artwork behind</string>
-    <string name="settings_vod_layout_screen_description">Choose how Movies and Series are laid out. Live TV and the episode list are unchanged.</string>
-    <string name="settings_vod_layout_separate">Separate panels</string>
-    <string name="settings_vod_layout_separate_description">Categories, the title list and a preview side by side. Includes the List and Grid views.</string>
-    <string name="settings_vod_layout_cinematic">Cinematic</string>
-    <string name="settings_vod_layout_cinematic_description">The focused title’s artwork fills the screen, with its details above a poster grid. Grid only.</string>
-    <string name="settings_search_keywords_vod_layout">layout cinematic backdrop artwork panels movies series poster view grid</string>
-    <string name="settings_panel_width_details_height">Details height</string>
-    <string name="settings_panel_width_details_hint">Lower the details height for another row of posters; raise it for more plot and cast.</string>
-    <string name="settings_panel_width_content_area">Content area</string>
-    <string name="settings_guide_width">Guide column widths</string>
-    <string name="settings_guide_width_description">Resize the channel list and EPG timeline in the TV Guide.</string>
-    <string name="settings_search_keywords_guide_width">guide epg channel list timeline column panel width size resize layout</string>
-    <string name="settings_guide_width_summary">Channel list <xliff:g id="channels">%1$d</xliff:g>%% · EPG timeline <xliff:g id="epg">%2$d</xliff:g>%%</string>
-    <string name="settings_guide_width_help">• The channel list and EPG timeline share one row, so their percentages must add up to 100%%.\n• Widening the channel list shows less of the timeline at once; programme lengths and the time scale stay unchanged.\n• Both columns stay at 10%% or more.\n• Reset returns to 10%% channel list and 90%% EPG timeline.\n• Turning customization off restores the standard Guide layout without losing your values.</string>
-    <string name="settings_guide_width_channels">Channel list</string>
     <string name="settings_search_keywords_epg_offset">epg guide time offset shift timezone east west hours</string>
-    <string name="settings_search_keywords_panel_width">panel width size resize category list preview poster column layout live movies series</string>
     <string name="settings_search_keywords_live_preroll">prebuffer preroll pre-roll buffering buffer before playing rebuffer stutter freeze per playlist</string>
     <string name="settings_detailed_playback_logging">Detailed playback logging</string>
     <string name="settings_search_keywords_detailed_logging">diagnostics verbose trace logcat debug report bug live engine</string>
@@ -1117,22 +1094,7 @@
     <string name="settings_video_seconds"><xliff:g id="seconds">%1$d</xliff:g>s of video</string>
     <string name="settings_epg_offset_root_description">Shift the whole guide when a feed’s times don’t match what’s actually on. A single channel can be shifted on its own from its long-press menu (Live TV or Guide) — that’s the one for East/West versions sharing a guide.</string>
     <string name="settings_epg_offset_dialog_description">Moves every programme in the guide. Use it when the whole feed is on the wrong clock; for a single channel (an East/West version sharing one guide), long-press the channel in Live TV or the Guide and set its own offset there.</string>
-    <string name="settings_panel_width_summary">Category <xliff:g id="category">%1$d</xliff:g>%% · List <xliff:g id="list">%2$d</xliff:g>%% · <xliff:g id="preview_label">%3$s</xliff:g> <xliff:g id="preview">%4$d</xliff:g>%%</string>
-    <string name="settings_panel_width_help">• The panels share one row, so their percentages must add up to 100%%.\n• Set the Preview or Poster panel to 0%% to hide it; Category and List stay at 10%% or more.\n• Widen one panel and you have to take the same amount off another before saving.\n• Reset puts a section back to the standard widths this screen started with.\n• Turning a section off restores its standard layout without losing your values.\n• Movie and series posters re-flow automatically, so a narrower list just shows fewer per row.</string>
     <string name="settings_panel_width_preview">Preview</string>
-    <string name="settings_panel_width_poster">Poster</string>
-    <string name="settings_panel_width_dialog_title"><xliff:g id="section">%1$s</xliff:g> panel widths</string>
-    <string name="settings_panel_width_customize">Customize panel</string>
-    <string name="settings_panel_width_category">Category panel</string>
-    <string name="settings_panel_width_list">List panel</string>
-    <string name="settings_panel_width_preview_panel"><xliff:g id="label">%1$s</xliff:g> panel</string>
-    <string name="settings_panel_width_total">Total size</string>
-    <string name="settings_panel_width_invalid_total">Total size is <xliff:g id="total">%1$d</xliff:g>%%. It has to be 100%% — please adjust.</string>
-    <string name="settings_panel_width_disable_preview_title">Turn off Live Preview video?</string>
-    <string name="settings_panel_width_disable_preview_description">Live Preview video is currently on. Hiding the Preview panel will turn the video off, and it cannot be turned on again until you give the Preview panel a width in Panel Width Adjustment.</string>
-    <string name="settings_live_preview_panel_hidden_title">Live Preview video is unavailable</string>
-    <string name="settings_live_preview_panel_hidden_description">The Live TV Preview panel is hidden. Give it a width above 0%% in Panel Width Adjustment before turning Preview video on.</string>
-    <string name="settings_language_help_translate">Help translate MonoTV into your language</string>
     <string name="settings_ambient_glow">Ambient glow</string>
     <string name="settings_ambient_glow_description">Adds setup-style radiance to the solid interface</string>
     <string name="settings_ambient_glow_dialog_description">Adds a soft accent aura to the non-glass interface. Slow pulse gently breathes when animations are enabled.</string>
@@ -1337,21 +1299,6 @@
     <string name="app_icon_restart_title">Restart MonoTV?</string>
     <string name="app_icon_restart_now">Restart now</string>
     <string name="settings_navigation">Navigation</string>
-    <string name="settings_navigation_description">How the menu on the left behaves</string>
-    <string name="settings_nav_floating">Floating</string>
-    <string name="settings_nav_floating_desc">Over the content; hides itself while you browse, ◀ at the edge calls it back</string>
-    <string name="settings_nav_docked">Docked</string>
-    <string name="settings_nav_docked_desc">Always on screen; the content makes room</string>
-    <string name="settings_nav_hide_after">Hide after</string>
-    <string name="settings_nav_hide_after_desc">Floating only: how long the rail waits once focus leaves it</string>
-    <string name="settings_nav_widen">Widen on focus</string>
-    <string name="settings_nav_widen_desc">Docked and Compact: shows the names over the content while the rail has focus</string>
-    <string name="settings_nav_menu_labels">Menu labels</string>
-    <string name="settings_nav_menu_labels_desc">The section names beside the icons: off, while the rail has focus, or all the time</string>
-    <string name="settings_nav_menu_labels_focused">When focused</string>
-    <string name="settings_nav_menu_labels_always">Always</string>
-    <string name="settings_nav_menu_labels_summary">Labels: <xliff:g id="choice">%1$s</xliff:g></string>
-    <string name="settings_search_keywords_menu_labels">labels, names, text, icons only, rail, sidebar, menu, widen, wide</string>
     <string name="settings_nav_menu_items">Menu items</string>
     <string name="settings_nav_menu_items_desc">Dynamic: follows what the playlist has · Static: you pick them</string>
     <string name="settings_nav_bar">Bar</string>
@@ -1361,33 +1308,12 @@
     <string name="settings_nav_hide_scrolling_desc">The bar slides away as you scroll down, back on the way up</string>
     <string name="settings_sheet_counts">Show counts</string>
     <string name="settings_sheet_counts_desc">Channel and title counts in the sheets</string>
-    <string name="settings_search_keywords_navigation">rail, sidebar, menu, navigation, hide, floating, docked, size, compact, wide, length, full height</string>
     <string name="settings_breadcrumb_eyebrow"><xliff:g id="section">%1$s</xliff:g> · <xliff:g id="group">%2$s</xliff:g></string>
-    <string name="settings_nav_size_desc">Compact: icons · Normal: names · Wide: names and counts · Extra wide: with details</string>
-    <string name="settings_nav_size_compact">Compact</string>
-    <string name="settings_nav_size_normal">Normal</string>
-    <string name="settings_nav_size_wide">Wide</string>
-    <string name="settings_nav_size_extra_wide">Extra wide</string>
-    <string name="settings_nav_length">Length</string>
-    <string name="settings_nav_length_desc">Fit to its items, or the full height of the screen</string>
-    <string name="settings_nav_length_fit">Fit to items</string>
-    <string name="settings_nav_length_full">Full height</string>
-    <string name="settings_nav_hide_after_half">0.5 seconds</string>
     <plurals name="settings_nav_hide_after_seconds">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> second</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> seconds</item>
     </plurals>
-    <string name="settings_live_layout">Live TV layout</string>
-    <string name="settings_live_layout_description">Categories as a sheet, or always on screen</string>
-    <string name="settings_live_layout_stage">Stage</string>
-    <string name="settings_live_layout_stage_description">Press Left to open the categories. The channel list and preview get the full width.</string>
-    <string name="settings_live_layout_separate_description">Categories, the channel list and the preview side by side.</string>
-    <string name="settings_search_keywords_live_layout">layout live tv channels categories sheet panels stage</string>
-    <string name="settings_panel_width_live_sheet">Categories sheet</string>
-    <string name="settings_panel_width_live_sheet_hint">How wide the categories open over the list with Left. Not part of the 100%%.</string>
-    <string name="settings_panel_width_summary_stage">Categories sheet <xliff:g id="sheet">%1$d</xliff:g>%% · List <xliff:g id="list">%2$d</xliff:g>%% · Preview <xliff:g id="preview">%3$d</xliff:g>%%</string>
     <string name="settings_live_opens_in">Live TV opens in</string>
-    <string name="settings_live_opens_in_description">Open Live TV on the channel list or on the guide grid. The Guide view button in Live TV switches it too.</string>
     <string name="settings_reminders">Program reminders</string>
     <string name="settings_reminders_description">What happens when a program you set a reminder for is about to start.</string>
     <string name="settings_reminder_ask">Ask to switch</string>
@@ -1397,9 +1323,6 @@
     <string name="settings_reminder_lead_description">How long before the program starts the reminder comes.</string>
     <string name="settings_reminder_at_start">At the start</string>
     <string name="settings_search_keywords_reminders">reminder remind alert notify program programme start switch</string>
-    <string name="settings_search_keywords_live_opens_in">live tv opens start list guide grid view</string>
-    <string name="settings_panel_width_summary_cinematic">Categories sheet <xliff:g id="sheet">%1$d</xliff:g>%% · Details height <xliff:g id="height">%2$d</xliff:g>%%</string>
-    <string name="settings_panel_width_cinematic_sheet_hint">How wide the categories open over the titles with Left.</string>
     <string name="settings_key_change">Change</string>
     <string name="settings_key_switch">Switch</string>
     <string name="settings_key_open">Open</string>
@@ -1423,9 +1346,6 @@
     <string name="settings_line_animations">Off feels snappier on lower-end TV boxes</string>
     <string name="settings_line_weather">Top-right weather: location and °C / °F</string>
     <string name="settings_line_live_opens_in">The channel list, or the guide grid</string>
-    <string name="settings_line_vod_layout">Separate panels, or one cinematic view</string>
-    <string name="settings_line_panel_width">Category, list and preview widths</string>
-    <string name="settings_line_guide_width">Channel list and timeline</string>
     <string name="settings_line_browsing">Remember the last category and item</string>
     <string name="settings_line_home">Choose, reorder and filter the rows</string>
     <string name="settings_line_content_menus">Rearrange or hide the actions in each menu</string>
@@ -1502,17 +1422,14 @@
     <string name="settings_help_playlists">پلەیلیستێک زیاد بکە لە بەستەرێک، چوونەژوورەوەی Xtream، دەروازەی Stalker، ڕاژەی Jellyfin یان فایلێک، دووبارە هاوکاتی بکەرەوە یان لایبە.</string>
     <string name="settings_help_epg_sources">Add an XMLTV guide feed by its link, refresh it, or remove it. Feeds fill the TV Guide and the program lines in Live TV.</string>
     <string name="settings_help_guide_days">How many days of programs the guide stores ahead. Fewer days make guide refreshes faster and the database smaller.</string>
-    <string name="settings_help_catchup_timezone">Catch-up plays programs from your provider’s archive. Automatic uses the time zone your provider reports, or your TV’s own clock if it reports none; choose a fixed UTC offset if catch-up still starts at the wrong time. This is also where you choose which player catch-up uses.</string>
+    <string name="settings_help_catchup_timezone">Catch-up plays programs from your provider’s archive. Automatic uses the time zone your provider reports, or your TV’s own clock if it reports none; choose a fixed UTC offset if catch-up still starts at the wrong time.</string>
     <string name="settings_help_accent">Tints buttons, the focus glow, progress bars and highlights everywhere. Pick a preset, or press OK for the palette and any hex code.</string>
     <string name="settings_help_focus">The ring drawn around whatever has focus. Pick its color and thickness so it stays easy to follow from the sofa.</string>
     <string name="settings_help_fonts">The font used across MonoTV, and how large text is drawn. Popups use the same font.</string>
     <string name="settings_help_popup_size">Makes popups, menus and dialogs larger or smaller as a whole. Use it when popups feel cramped or cover too much of the screen.</string>
     <string name="settings_help_zoom">Scales everything on screen. Larger is easier to read from a distance; smaller fits more on screen. Below <xliff:g id="zoom">%1$d</xliff:g>%% low-memory TV boxes can run out of memory.</string>
     <string name="settings_help_animations">Sheets, menus and focus move smoothly while this is on. Off makes every change instant.</string>
-    <string name="settings_help_navigation">Floating: the menu rests as a small capsule over the content and slides open when you move left. Docked: it always takes its own room. Size sets how much it shows, from icons only to counts and details.</string>
-    <string name="settings_help_live_layout">Stage shows the categories as a sheet that slides in with ◀, so the channel list and preview get the room. Separate keeps the categories on screen beside the list.</string>
-    <string name="settings_help_vod_layout">Cinematic shows the focused title’s artwork behind a grid of posters. Separate shows categories, titles and details side by side.</string>
-    <string name="settings_help_home">Pick which rows Home shows and in what order, and how the Now trending row looks.</string>
+    <string name="settings_help_home">Pick which rows Home shows.</string>
     <string name="settings_help_customize">Hide categories and items you never watch, give categories your own names and put them in your order. Hidden things come back here, never lost.</string>
     <string name="settings_help_brand_accent">The MonoTV logo in the menu, About and setup shows its play triangle in your accent color. The icon on the home screen keeps its own colors.</string>
     <string name="settings_help_startup">What MonoTV shows when it starts: Home, the channel you watched last, your favorites, or a channel you pick.</string>
@@ -1530,7 +1447,6 @@
     <string name="settings_help_sub_lang">Subtitles in this language are switched on by themselves when a stream has them. Otherwise subtitles stay off until you pick a track in the player.</string>
     <string name="settings_help_live_preview">The focused channel plays in the preview beside the Live TV list, so you see what is on before you open it. Needs a layout with room for the preview.</string>
     <string name="settings_help_preview_audio">Plays the preview’s sound as well as its picture. Off keeps browsing quiet.</string>
-    <string name="settings_help_preview_on_ok">Pick where OK on a channel first plays it in the preview, and OK on the same channel again opens it full screen. In Live TV the preview then stays on that channel while you browse. Where it is off, OK opens the channel full screen at once and the preview follows the highlight.</string>
     <string name="settings_help_timeshift_window">How far back Pause and rewind live TV can go on a channel without catch-up. Longer keeps more of the channel in this device’s storage.</string>
     <string name="settings_help_resume">Ask to resume offers Resume or Start over when a film or episode has a saved position. Always resume carries on where you stopped; Never resume starts from the beginning.</string>
     <string name="settings_help_mini">The small player that keeps a channel going in a corner while you browse. Choose its size and the corner it sits in.</string>
@@ -1552,7 +1468,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> profile</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> profiles</item>
     </plurals>
-    <string name="settings_seg_separate">Separate</string>
     <string name="settings_seg_guide">Guide</string>
     <string name="settings_accent_yours">Yours</string>
     <string name="settings_accent_picker_hint">OK on the field or the hue bar, then the arrows move it; OK or Back to finish.</string>
@@ -1561,26 +1476,10 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> feed</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> feeds</item>
     </plurals>
-    <string name="settings_title_date_time_weather">Date, time &amp; weather</string>
     <string name="settings_line_show_weather">Current weather in the top bar</string>
     <string name="settings_line_temperature_unit">Celsius or Fahrenheit</string>
-    <string name="settings_clock_colors">Colors</string>
-    <string name="settings_clock_time_color">Time color</string>
-    <string name="settings_line_clock_time">The clock</string>
-    <string name="settings_clock_date_color">Date color</string>
-    <string name="settings_line_clock_date">The date under the clock</string>
-    <string name="settings_clock_weather_color">Weather color</string>
-    <string name="settings_line_clock_weather">Temperature and city</string>
     <string name="settings_clock_color_white">White</string>
-    <string name="settings_clock_color_grey">Grey</string>
-    <string name="settings_clock_color_accent">Accent</string>
-    <string name="settings_clock_color_help">OK opens the color picker (presets, palette or a hex code), the same one as Accent color. The preview follows as you move.</string>
-    <string name="settings_key_pick_color">Pick color</string>
-    <string name="settings_line_trending_layout">How the trending row is drawn</string>
     <string name="settings_home_shown">Shown</string>
-    <string name="settings_home_hide_row">Hide this row</string>
-    <string name="settings_home_show_row">Show this row</string>
-    <string name="settings_home_move_row">Move (▲ ▼, then OK)</string>
     <string name="settings_line_remote_shortcuts_on">Off keeps your assignments</string>
     <string name="settings_language_system_help">MonoTV follows the language of the TV (now <xliff:g id="language">%1$s</xliff:g>). Pick one below to use it in MonoTV only.</string>
     <string name="settings_language_pick_help">Use <xliff:g id="language">%1$s</xliff:g> in MonoTV, whatever language the TV is set to.</string>
@@ -1680,7 +1579,6 @@
     <string name="settings_line_guide_size_mobile">How much time the grid shows at once</string>
     <string name="settings_line_download_folder_mobile">Where films, episodes and recordings go</string>
     <string name="settings_help_add_from_phone_mobile">Open the address or scan the code in a browser on any device on the same Wi-Fi — a computer, a tablet or a TV — fill in your playlist there and send it here. Much faster than typing a URL on a phone.</string>
-    <string name="settings_line_add_type_here_mobile">Xtream، M3U، Stalker یان Jellyfin</string>
     <string name="setup_local_file_hint_mobile">.m3u or .m3u8 on this phone</string>
     <plurals name="settings_sources_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> source</item>

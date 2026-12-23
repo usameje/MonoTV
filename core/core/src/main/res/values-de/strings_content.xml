@@ -28,7 +28,6 @@
     <string name="content_clock_current">Aktuelle Zeit</string>
     <string name="content_media_overview">Übersicht</string>
     <string name="content_media_cast">Besetzung</string>
-    <string name="content_media_press_back">Zum Schließen Zurück drücken</string>
     <string name="content_add_favourite">Zu Favoriten hinzufügen</string>
     <string name="content_remove_favourite">Aus Favoriten entfernen</string>
     <string name="content_favourite_added_named">Zu Favoriten hinzugefügt: <xliff:g id="title">%1$s</xliff:g></string>
@@ -109,7 +108,6 @@
     <string name="content_season_episode_title">S<xliff:g id="season">%1$d</xliff:g> · E<xliff:g id="episode">%2$d</xliff:g> <xliff:g id="title">%3$s</xliff:g></string>
     <string name="content_season">Staffel <xliff:g id="season">%1$d</xliff:g></string>
     <string name="content_no_epg">Kein EPG</string>
-    <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>
     <string name="content_catchup">Catch-up</string>
     <string name="content_channel_archive">Archiv</string>
     <string name="content_play_external_short">In externem Player abspielen</string>
@@ -125,7 +123,6 @@
     <string name="content_match_epg">EPG zuordnen</string>
     <string name="content_catchup_title">catch-up · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">Zurückspulen · <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="content_catchup_prompt">Wähle eine kürzlich ausgestrahlte Sendung, um sie von vorn abzuspielen.</string>
     <string name="content_catchup_empty">Für diesen Sender sind noch keine aktuellen EPG-Daten verfügbar — stelle sicher, dass sein EPG zugeordnet ist (halte ihn gedrückt oder verwende EPG zuordnen).</string>
     <string name="content_catchup_jump">Zurück zu…</string>
     <string name="content_catchup_jump_prompt">Wähle eine Uhrzeit, ab der du sehen willst. Kein Programmführer nötig.</string>
@@ -154,9 +151,7 @@
     <string name="content_subtitle_load_failed">Die Untertiteldatei konnte nicht geladen werden.</string>
     <string name="content_all_playlists">Alle Wiedergabelisten</string>
     <string name="content_search_categories">Kategorien suchen…</string>
-    <string name="content_action_resume">Fortsetzen</string>
     <string name="content_action_play">Abspielen</string>
-    <string name="content_action_last_channel">Letzter Sender</string>
     <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · noch <xliff:g id="minutes">%2$d</xliff:g> Min.</string>
@@ -209,7 +204,6 @@
     <string name="content_download_watch_pause">Download pausieren</string>
     <string name="content_downloads_starts_after">Wartet · startet nach <xliff:g id="title">%1$s</xliff:g></string>
     <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/s</string>
-    <string name="content_epg_create_profile">Erstelle ein Profil, um die Programmübersicht anzuzeigen.</string>
     <string name="content_epg_filter_hides_all">Der aktuelle Filter blendet alle Sender aus. Ändere die Sortierung, um das Programm zu sehen.</string>
     <string name="content_epg_add_playlist">Füge eine Wiedergabeliste hinzu, um die Programmübersicht anzuzeigen.</string>
     <string name="content_epg_no_channels_query">Keine Sender der Programmübersicht für „<xliff:g id="query">%1$s</xliff:g>“ gefunden.</string>
@@ -233,7 +227,6 @@
         <item quantity="one"><xliff:g id="applied">%1$d</xliff:g> Sender wurde automatisch zugeordnet.</item>
         <item quantity="other"><xliff:g id="applied">%1$d</xliff:g> Sender wurden automatisch zugeordnet.</item>
     </plurals>
-    <string name="content_epg_title">Programmübersicht</string>
     <string name="content_epg_matching">Wird zugeordnet…</string>
     <string name="content_epg_empty">Kein EPG hinzugefügt.</string>
     <string name="content_epg_no_guide">Keine EPG-Daten.</string>
@@ -264,10 +257,6 @@
     <string name="content_epg_bits_separator">" · "</string>
     <string name="content_epg_watch_start">Von vorn ansehen</string>
     <string name="content_epg_watch_channel">Sender ansehen</string>
-    <string name="content_epg_favourite">Favorit</string>
-    <string name="content_epg_unfavourite">Aus Favoriten entfernen</string>
-    <string name="content_epg_player_choice_description">Lege unter Einstellungen › Catch-up eine dauerhafte Auswahl fest.</string>
-    <string name="content_epg_own_player">MonoTV-Player</string>
     <string name="content_epg_external_player">Externer Player</string>
     <string name="content_epg_time_offset">EPG-Zeitversatz</string>
     <string name="content_epg_shift_minutes"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="minutes">%2$s</xliff:g>m</string>
@@ -305,8 +294,6 @@
     <string name="content_epg_tomorrow">Morgen</string>
     <string name="content_epg_yesterday">Gestern</string>
     <string name="content_epg_now_short">Jetzt</string>
-    <string name="content_epg_sort_catchup_first">Catch-up zuerst</string>
-    <string name="content_epg_sort_favorites_first">Favoriten zuerst</string>
     <string name="content_epg_order_title">Sender sortieren nach</string>
     <string name="content_epg_order_hint">Öffnet beim nächsten Mal so</string>
     <string name="content_epg_category_hint">Dieselbe Liste wie in Live-TV</string>
@@ -314,7 +301,6 @@
     <string name="content_menu_group_record">Aufnahme</string>
     <string name="content_epg_after_time">ab <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_reminder_set">Erinnerung gesetzt</string>
-    <string name="content_live_list_view">Listenansicht</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> Sender zugeordnet</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> Sender zugeordnet</item>
@@ -324,13 +310,10 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> Zuordnungen prüfen</item>
     </plurals>
     <string name="content_key_browse">Durchsehen</string>
-    <string name="content_key_channels">Sender</string>
     <string name="content_key_programmes">Sendungen</string>
     <string name="content_key_menu">Menü</string>
     <string name="content_key_enter">Öffnen</string>
     <string name="content_key_select">Auswählen</string>
-    <string name="content_key_unselect">Abwählen</string>
-    <string name="content_key_page">Seite</string>
     <string name="content_history_overlay_hint">Die zuletzt gesehenen Sender, neueste zuerst</string>
     <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> gesehen</string>
     <string name="content_menu_group_show">Anzeigen</string>

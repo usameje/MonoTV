@@ -22,9 +22,7 @@
     <string name="download_to_device_summary">Je downloadmap</string>
     <string name="download_servers">Downloadservers</string>
     <string name="download_server_add">Server toevoegen</string>
-    <string name="download_server_address">WebDAV-adres</string>
     <string name="download_server_name">Naam (optioneel)</string>
-    <string name="download_server_help">Downloads worden opgeslagen in een WebDAV-map waarin je account mag schrijven, zoals rclone, Nextcloud of een NAS. Een Jellyfin-adres werkt hier niet: Jellyfin speelt alleen af.</string>
     <string name="download_server_plain_http">Dit adres begint met http://, dus het wachtwoord gaat onversleuteld over het netwerk. Gebruik https:// als de server dat ondersteunt.</string>
     <string name="download_server_bad_address">Voer een volledig adres in, zoals https://server/dav.</string>
     <string name="download_server_auth_failed">De server heeft deze gebruikersnaam of dit wachtwoord niet geaccepteerd.</string>
@@ -42,7 +40,6 @@
     <string name="setup_webdav">WebDAV</string>
     <string name="settings_sources_online">Online afspeellijsten</string>
     <string name="settings_sources_home">Thuisservers</string>
-    <string name="settings_sources_add_webdav">WebDAV-server toevoegen</string>
     <string name="settings_sources_webdav_use">Downloads en Bestanden</string>
     <string name="server_read_only">Alleen-lezen</string>
     <string name="server_protection_failed">SMB-beveiliging niet beschikbaar</string>

@@ -22,9 +22,7 @@
     <string name="download_to_device_summary">مجلد التنزيلات</string>
     <string name="download_servers">خوادم التنزيل</string>
     <string name="download_server_add">إضافة خادم</string>
-    <string name="download_server_address">عنوان WebDAV</string>
     <string name="download_server_name">الاسم (اختياري)</string>
-    <string name="download_server_help">تُحفظ التنزيلات في مجلد WebDAV يمكن لحسابك الكتابة فيه، مثل rclone أو Nextcloud أو جهاز NAS. لا يمكن استخدام عنوان Jellyfin هنا: Jellyfin للتشغيل فقط.</string>
     <string name="download_server_plain_http">يبدأ هذا العنوان بـ http://، لذا تُرسل كلمة المرور دون تشفير. استخدم https:// إن كان الخادم يدعمه.</string>
     <string name="download_server_bad_address">أدخل عنوانًا كاملًا، مثل https://server/dav.</string>
     <string name="download_server_auth_failed">لم يقبل الخادم اسم المستخدم أو كلمة المرور هذه.</string>
@@ -42,7 +40,6 @@
     <string name="setup_webdav">WebDAV</string>
     <string name="settings_sources_online">قوائم التشغيل عبر الإنترنت</string>
     <string name="settings_sources_home">الخوادم المنزلية</string>
-    <string name="settings_sources_add_webdav">إضافة خادم WebDAV</string>
     <string name="settings_sources_webdav_use">التنزيلات والملفات</string>
     <string name="server_read_only">للقراءة فقط</string>
     <string name="server_protection_failed">حماية SMB غير متاحة</string>

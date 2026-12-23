@@ -22,9 +22,7 @@
     <string name="download_to_device_summary">你的下載資料夾</string>
     <string name="download_servers">下載伺服器</string>
     <string name="download_server_add">新增伺服器</string>
-    <string name="download_server_address">WebDAV 位址</string>
     <string name="download_server_name">名稱（選填）</string>
-    <string name="download_server_help">下載內容會儲存在你的帳戶可寫入的 WebDAV 資料夾中，例如 rclone、Nextcloud 或 NAS。這裡不能使用 Jellyfin 位址：Jellyfin 只能播放。</string>
     <string name="download_server_plain_http">此位址以 http:// 開頭，密碼會以未加密方式傳送。如果伺服器支援，請使用 https://。</string>
     <string name="download_server_bad_address">請輸入完整位址，例如 https://server/dav。</string>
     <string name="download_server_auth_failed">伺服器不接受此使用者名稱或密碼。</string>
@@ -42,7 +40,6 @@
     <string name="setup_webdav">WebDAV</string>
     <string name="settings_sources_online">線上播放清單</string>
     <string name="settings_sources_home">家用伺服器</string>
-    <string name="settings_sources_add_webdav">新增 WebDAV 伺服器</string>
     <string name="settings_sources_webdav_use">下載內容和檔案</string>
     <string name="server_read_only">唯讀</string>
     <string name="server_protection_failed">無法使用 SMB 保護</string>

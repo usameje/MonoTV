@@ -61,7 +61,7 @@ class SettingsSearchCoverageTest {
         val notSettings = setOf(
             "setup_from_phone", "settings_delete_all", "settings_delete_subtitle",
             "settings_epg_sources_delete_title", "settings_sources_refresh_days_title", "settings_glass_section",
-            "settings_mode", "settings_language_help_translate", "settings_metadata_active_source",
+            "settings_mode", "settings_metadata_active_source",
             "settings_metadata_clear_advanced_title", "player_subtitles_connected_as", "player_subtitles_delete_action",
             "player_subtitles_downloads", "player_subtitles_resets", "player_subtitles_sign_in", "player_subtitles_sign_out",
             "player_subtitles_stay_signed_in", "settings_sources_delete_title", "settings_sources_probe_title",

@@ -41,13 +41,10 @@
     <string name="search_nothing_in_list">Még nincs semmi itt: <xliff:g id="list">%1$s</xliff:g>.</string>
     <string name="search_clear">Törlés</string>
     <string name="search_jump_to">Ugrás ide</string>
-    <string name="search_open_series">Sorozat megnyitása</string>
     <string name="search_movie">Film</string>
     <string name="search_series">Sorozatok</string>
     <string name="search_channels">Csatornák</string>
     <string name="search_on_tv">Tévéműsorok</string>
-    <string name="search_go_to_channel">Ugrás a csatornára</string>
-    <string name="search_go_to_movie">Ugrás a filmre</string>
     <string name="search_clear_recent">Legutóbbi keresések törlése</string>
     <string name="search_field_hint">Csatornák, filmek és sorozatok</string>
     <string name="search_voice">Hangalapú keresés</string>
@@ -75,7 +72,6 @@
         <item quantity="other">A könyvtár betöltése · eddig <xliff:g id="count">%1$s</xliff:g> cím</item>
     </plurals>
     <string name="home_library_loading_trending">A Most felkapott sor a könyvtár betöltése közben jelenik meg.</string>
-    <string name="home_no_preview">Még nincs mit előnézetben megjeleníteni.</string>
     <string name="home_no_rows">Minden kezdőlapi sor el van rejtve.</string>
     <string name="home_enable_rows">A sorokat a Beállítások → Kezdőképernyő menüben kapcsolhatod vissza.</string>
     <string name="home_start_watching">Nézz meg valamit, hogy itt megjelenjen a tevékenységed.</string>
@@ -144,8 +140,6 @@
     <string name="home_trending_style_hero">Részletes kártya</string>
     <string name="home_trending_style_posters">Csak plakátok</string>
     <string name="home_trending_rank">#<xliff:g id="rank">%1$d</xliff:g> a trendekben · <xliff:g id="section">%2$s</xliff:g></string>
-    <string name="home_trending_in_playlist">A LEJÁTSZÁSI LISTÁDBAN</string>
-    <string name="home_trending_style_full_bleed">Teljes szélességű</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> ó <xliff:g id="minutes">%2$02d</xliff:g> p</string>
     <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> ó</string>
     <string name="home_time_left">még <xliff:g id="duration">%1$s</xliff:g></string>
@@ -187,7 +181,6 @@
     <string name="home_trending_more_details">További részletek</string>
     <string name="home_trending_all_versions">Összes változat</string>
     <string name="home_trending_why_menu">Miért van itt ez a cím</string>
-    <string name="home_trending_pause">Szünet</string>
     <string name="home_trending_unavailable">Ez a változat már nem érhető el</string>
     <string name="recording_notification_title">Felvétel</string>
     <string name="auto_start_notification_channel">Automatikus indítás ébredéskor</string>

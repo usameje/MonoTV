@@ -22,9 +22,7 @@
     <string name="download_to_device_summary">İndirme klasörünüz</string>
     <string name="download_servers">İndirme sunucuları</string>
     <string name="download_server_add">Sunucu ekle</string>
-    <string name="download_server_address">WebDAV adresi</string>
     <string name="download_server_name">Ad (isteğe bağlı)</string>
-    <string name="download_server_help">İndirilenler, hesabınızın yazabildiği bir WebDAV klasörüne kaydedilir; örneğin rclone, Nextcloud veya bir NAS. Burada Jellyfin adresi kullanılamaz: Jellyfin yalnızca oynatır.</string>
     <string name="download_server_plain_http">Bu adres http:// ile başlıyor, bu nedenle parola şifrelenmeden gider. Sunucu destekliyorsa https:// kullanın.</string>
     <string name="download_server_bad_address">https://server/dav gibi tam bir adres girin.</string>
     <string name="download_server_auth_failed">Sunucu bu kullanıcı adını veya parolayı kabul etmedi.</string>
@@ -42,7 +40,6 @@
     <string name="setup_webdav">WebDAV</string>
     <string name="settings_sources_online">Çevrimiçi oynatma listeleri</string>
     <string name="settings_sources_home">Ev sunucuları</string>
-    <string name="settings_sources_add_webdav">WebDAV sunucusu ekle</string>
     <string name="settings_sources_webdav_use">İndirilenler ve Dosyalar</string>
     <string name="server_read_only">Salt okunur</string>
     <string name="server_protection_failed">SMB koruması kullanılamıyor</string>

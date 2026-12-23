@@ -204,7 +204,6 @@
     <string name="settings_browsing_lists">التصفح والقوائم</string>
     <string name="settings_browsing_description">تذكّر آخر فئة وآخر عنصر في البث التلفزيوني المباشر والأفلام والمسلسلات</string>
     <string name="settings_home_root">الشاشة الرئيسية</string>
-    <string name="settings_home_root_description">اختيار صفوف الشاشة الرئيسية وإعادة ترتيبها وتصفيتها</string>
     <string name="settings_metadata_root_description">الملصقات والملخصات وطاقم التمثيل والتقييمات للأفلام والمسلسلات</string>
     <string name="settings_imdb_ratings_refresh">تحديث تقييمات IMDb</string>
     <string name="settings_imdb_ratings_refresh_description">تنزيل أحدث بيانات التقييمات المحلية الآن باستخدام أي اتصال بالشبكة.</string>
@@ -351,7 +350,7 @@
     <string name="settings_group_summary_profile">الملفات الشخصية ومن يمكنه المشاهدة</string>
     <string name="settings_group_summary_sources">قوائم التشغيل وبيانات الدليل وساعاتها</string>
     <string name="settings_group_summary_appearance">السمة واللون المميز والزجاج والحركة وحجم النص</string>
-    <string name="settings_group_summary_layout">الشريط الجانبي واللوحات والقوائم وشاشة البداية</string>
+    <string name="settings_group_summary_layout">القائمة والقوائم وشاشة البداية</string>
     <string name="settings_group_summary_content_metadata">التسمية والصور وخدمات الترجمة</string>
     <string name="settings_vp_section_sound">الصوت</string>
     <string name="settings_vp_cat_player">المشغّل</string>
@@ -486,7 +485,6 @@
     <string name="settings_live_rewind_step">خطوة الإرجاع المباشر</string>
     <string name="settings_live_rewind_step_description">مقدار تحريك الإرجاع والتقديم في قناة مباشرة: في أرشيف الإعادة، أو في النسخة المحفوظة عبر إيقاف البث المباشر مؤقتًا وإرجاعه.</string>
     <string name="settings_resume_playback">استئناف التشغيل</string>
-    <string name="settings_resume_playback_description">ما يجب فعله عندما يكون لفيلم أو حلقة موضع محفوظ.</string>
     <string name="settings_subtitle_appearance">مظهر الترجمة</string>
     <string name="settings_subtitle_appearance_description">الحجم ولون النص والموضع على الشاشة وشفافية الخلفية. عند تعطيل هذا الخيار، تحتفظ الترجمات بمظهرها الأصلي — بما في ذلك التنسيق الذي تضمّنه جهات البث في ترجمات البث التلفزيوني المباشر.</string>
     <string name="settings_subtitle_size">حجم الترجمة</string>
@@ -630,7 +628,6 @@
     <string name="settings_browsing_last_category_description">أعد فتح القسم على الفئة التي غادرتها، وليس على «الكل».</string>
     <string name="settings_guide_follows_live">دليل البرامج يتبع البث التلفزيوني المباشر</string>
     <string name="settings_guide_follows_live_description">افتح دليل البرامج على فئة البث التلفزيوني المباشر.</string>
-    <string name="settings_help_guide_follows_live">تشغيل: يفتح دليل البرامج على الفئة التي يتذكرها البث التلفزيوني المباشر، وتصبح الفئة التي تختارها في دليل البرامج فئته أيضًا. إيقاف: يحتفظ دليل البرامج بفئة خاصة به.</string>
     <string name="settings_browsing_last_item">تذكّر آخر عنصر</string>
     <string name="settings_browsing_last_item_description">تحتفظ كل فئة بموضع التمرير الخاص بها بدلًا من البدء من الأعلى. ويستعيد البث التلفزيوني المباشر أيضًا آخر قناة كانت قيد التركيز.</string>
     <string name="settings_browsing_live_categories">فئات البث التلفزيوني المباشر</string>
@@ -1139,21 +1136,7 @@
     <string name="settings_surround_stereo_description">ستيريو فقط — فكّ الترميز دائمًا داخل التطبيق وأرسل صوت 2.0 عاديًا. استخدم هذا مع مكبرات صوت التلفزيون أو شريط ستيريو، أو إذا تأخر الصوت خلف الصورة.</string>
     <string name="settings_surround_stereo_description_mobile">ستيريو فقط — فكّ الترميز دائمًا داخل التطبيق وأرسل صوت 2.0 عاديًا. استخدم هذا مع السماعة المدمجة أو سماعات الرأس أو شريط ستيريو، أو إذا تأخر الصوت خلف الصورة.</string>
     <string name="settings_surround_forced_description">صوت محيطي — أرسل Dolby/DTS إلى مستقبل 5.1/7.1 حقيقي. إذا انقطع الصوت أو تذبذب، يعود MonoTV إلى الستيريو ويخبرك.</string>
-    <string name="settings_panel_width">ضبط عرض اللوحة</string>
-    <string name="settings_panel_width_description">غيّر حجم لوحات الفئة والقائمة والمعاينة في تلفزيون مباشر والأفلام والمسلسلات.</string>
-    <string name="settings_vod_layout">تخطيط الأفلام والمسلسلات</string>
-    <string name="settings_vod_layout_description">لوحات منفصلة، أو عرض سينمائي بصورة العمل في الخلفية</string>
-    <string name="settings_vod_layout_screen_description">اختر طريقة عرض الأفلام والمسلسلات. لا يتغيّر البث المباشر ولا قائمة الحلقات.</string>
-    <string name="settings_vod_layout_separate">لوحات منفصلة</string>
-    <string name="settings_vod_layout_separate_description">التصنيفات وقائمة العناوين والمعاينة جنبًا إلى جنب. تشمل عرض القائمة وعرض الشبكة.</string>
-    <string name="settings_vod_layout_cinematic">سينمائي</string>
-    <string name="settings_vod_layout_cinematic_description">تملأ صورة العنوان المحدَّد الشاشة، وتظهر تفاصيله فوق شبكة الملصقات. الشبكة فقط.</string>
-    <string name="settings_search_keywords_vod_layout">تخطيط سينمائي خلفية صورة لوحات أفلام مسلسلات ملصق عرض شبكة</string>
-    <string name="settings_panel_width_details_height">ارتفاع التفاصيل</string>
-    <string name="settings_panel_width_details_hint">قلّل ارتفاع التفاصيل للحصول على صف إضافي من الملصقات، أو زِده لعرض المزيد من القصة وطاقم التمثيل.</string>
-    <string name="settings_panel_width_content_area">منطقة المحتوى</string>
     <string name="settings_search_keywords_epg_offset">دليل البرامج الإلكتروني دليل البرامج إزاحة الوقت تحويل المنطقة الزمنية شرق غرب ساعات</string>
-    <string name="settings_search_keywords_panel_width">عرض اللوحة الحجم تغيير الحجم الفئة القائمة المعاينة الملصق العمود التخطيط مباشر أفلام مسلسلات</string>
     <string name="settings_search_keywords_live_preroll">تخزين مسبق تمهيد مسبق تخزين مؤقت قبل التشغيل إعادة التخزين المؤقت توقف تجمد لكل قائمة تشغيل</string>
     <string name="settings_detailed_playback_logging">تسجيل مفصّل للتشغيل</string>
     <string name="settings_search_keywords_detailed_logging">تشخيصات مطوّل تتبع سجل النظام تصحيح أخطاء تقرير خطأ محرك البث المباشر</string>
@@ -1167,18 +1150,7 @@
     <string name="settings_video_seconds"><xliff:g id="seconds">%1$d</xliff:g> ث من الفيديو</string>
     <string name="settings_epg_offset_root_description">انقل الدليل بأكمله عندما لا تتطابق أوقات التغذية مع ما يُعرض فعليًا. يمكن إزاحة قناة واحدة بمفردها من قائمة الضغط المطوّل عليها (في تلفزيون مباشر أو الدليل) — وهذا هو الخيار المناسب للنسخ الشرقية/الغربية التي تشترك في دليل واحد.</string>
     <string name="settings_epg_offset_dialog_description">ينقل كل برنامج في الدليل. استخدمه عندما تكون التغذية كلها على توقيت خاطئ؛ أما لقناة واحدة (نسخة شرقية/غربية تشترك في دليل واحد)، فاضغط مطوّلًا على القناة في تلفزيون مباشر أو الدليل وحدّد إزاحتها الخاصة هناك.</string>
-    <string name="settings_panel_width_summary">الفئة <xliff:g id="category">%1$d</xliff:g>%% · القائمة <xliff:g id="list">%2$d</xliff:g>%% · <xliff:g id="preview_label">%3$s</xliff:g> <xliff:g id="preview">%4$d</xliff:g>%%</string>
-    <string name="settings_panel_width_help">• اللوحات الثلاث تشترك في صف واحد، لذا يجب أن يكون مجموع نسبها 100%%.\n• إذا وسّعت لوحة، يجب أن تخصم المقدار نفسه من أخرى قبل الحفظ.\n• إعادة الضبط تعيد القسم إلى العروض القياسية التي بدأت بها هذه الشاشة.\n• إيقاف قسم يعيد تخطيطه القياسي دون فقدان قيمك.\n• تُعاد توزيع ملصقات الأفلام والمسلسلات تلقائيًا، لذا تعرض القائمة الأضيق عددًا أقل في كل صف.</string>
     <string name="settings_panel_width_preview">معاينة</string>
-    <string name="settings_panel_width_poster">ملصق</string>
-    <string name="settings_panel_width_dialog_title"><xliff:g id="section">%1$s</xliff:g> عروض اللوحات</string>
-    <string name="settings_panel_width_customize">تخصيص اللوحة</string>
-    <string name="settings_panel_width_category">لوحة الفئة</string>
-    <string name="settings_panel_width_list">لوحة القائمة</string>
-    <string name="settings_panel_width_preview_panel"><xliff:g id="label">%1$s</xliff:g> لوحة</string>
-    <string name="settings_panel_width_total">الحجم الإجمالي</string>
-    <string name="settings_panel_width_invalid_total">الحجم الإجمالي هو <xliff:g id="total">%1$d</xliff:g>%%. يجب أن يكون 100%% — يرجى التعديل.</string>
-    <string name="settings_language_help_translate">ساعد في ترجمة MonoTV إلى لغتك</string>
     <string name="settings_auto_frame_rate_warning_suffix">غير موصى به على هذا التلفزيون: لا يمكن تغيير معدل الإطارات بسلاسة على الإصدارات الأقدم من Android 12.</string>
     <string name="settings_auto_frame_rate_warning_title">غير موصى به على هذا التلفزيون</string>
     <string name="settings_auto_frame_rate_warning_title_mobile">غير موصى به على هذا الجهاز</string>
@@ -1186,10 +1158,6 @@
     <string name="settings_auto_frame_rate_warning_description_mobile">يعمل هذا الجهاز بنظام Android <xliff:g id="android_version">%1$s</xliff:g>. على الإصدارات الأقدم من Android 12، لا يستطيع الجهاز إخبار MonoTV بمعدلات التحديث التي يمكنه التبديل إليها بسلاسة، لذا قد يؤدي تغيير معدل الإطارات إلى اسوداد الشاشة لثانية أو ثانيتين — وأحيانًا أكثر من مرة أثناء البرنامج.\n\nنوصي بترك معدل الإطارات التلقائي معطّلًا هنا. إذا كانت شاشتك تنتقل بين معدلات التحديث بسلاسة، فعّله وجرّب: يمكنك تغييره مرة أخرى في أي وقت.</string>
     <string name="settings_auto_frame_rate_keep_off">إبقاؤه معطّلًا</string>
     <string name="settings_auto_frame_rate_turn_on_anyway">تفعيله على أي حال</string>
-    <string name="settings_panel_width_disable_preview_title">هل تريد إيقاف فيديو المعاينة المباشرة؟</string>
-    <string name="settings_panel_width_disable_preview_description">فيديو المعاينة المباشرة قيد التشغيل حاليًا. سيؤدي إخفاء لوحة المعاينة إلى إيقاف الفيديو، ولن يمكن تشغيله مرة أخرى حتى تحدد عرضًا للوحة المعاينة في ضبط عرض اللوحة.</string>
-    <string name="settings_live_preview_panel_hidden_title">فيديو المعاينة المباشرة غير متاح</string>
-    <string name="settings_live_preview_panel_hidden_description">لوحة معاينة البث التلفزيوني المباشر مخفية. حدّد لها عرضًا أكبر من 0%% في ضبط عرض اللوحة قبل تشغيل فيديو المعاينة.</string>
     <string name="settings_font_customization">تخصيص الخط</string>
     <string name="settings_font_customization_description">حجم النص وخطوط الواجهة الرئيسية والنوافذ المنبثقة</string>
     <string name="settings_font_size">حجم الخط</string>
@@ -1236,12 +1204,6 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> تطابقًا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> تطابق</item>
     </plurals>
-    <string name="settings_guide_width">عرض أعمدة الدليل</string>
-    <string name="settings_guide_width_description">غيّر عرض قائمة القنوات والخط الزمني لـ EPG في دليل التلفزيون.</string>
-    <string name="settings_search_keywords_guide_width">دليل epg قناة قائمة خط زمني عمود لوحة عرض حجم تغيير تخطيط</string>
-    <string name="settings_guide_width_summary">قائمة القنوات %1$d%% · الخط الزمني لـ EPG %2$d%%</string>
-    <string name="settings_guide_width_help">• تتشارك قائمة القنوات والخط الزمني لـ EPG صفًا واحدًا، لذلك يجب أن يكون المجموع 100%%.\n• يعرض توسيع قائمة القنوات جزءًا أقل من الخط الزمني؛ وتبقى مدد البرامج ومقياس الوقت بلا تغيير.\n• يبقى عرض كل عمود 10%% على الأقل.\n• تعيد إعادة الضبط قائمة القنوات إلى 10%% والخط الزمني إلى 90%%.\n• يؤدي إيقاف التخصيص إلى استعادة التخطيط القياسي دون فقدان قيمك.</string>
-    <string name="settings_guide_width_channels">قائمة القنوات</string>
     <string name="settings_selection_highlight">إبراز التحديد</string>
     <string name="settings_selection_highlight_description">لون وسُمك الإطار حول العنصر المحدد</string>
     <string name="settings_background_playback">التشغيل في الخلفية</string>
@@ -1464,21 +1426,6 @@
     <string name="app_icon_restart_title">إعادة تشغيل MonoTV؟</string>
     <string name="app_icon_restart_now">إعادة التشغيل الآن</string>
     <string name="settings_navigation">التنقل</string>
-    <string name="settings_navigation_description">كيف تتصرف القائمة الجانبية</string>
-    <string name="settings_nav_floating">عائم</string>
-    <string name="settings_nav_floating_desc">فوق المحتوى؛ يختفي أثناء التصفح، واضغط ▶ عند الحافة لإعادته</string>
-    <string name="settings_nav_docked">مثبّت</string>
-    <string name="settings_nav_docked_desc">ظاهر دائمًا؛ ويُفسح المحتوى له مكانًا</string>
-    <string name="settings_nav_hide_after">الإخفاء بعد</string>
-    <string name="settings_nav_hide_after_desc">للعائم فقط: مدة انتظار الشريط بعد مغادرة التركيز له</string>
-    <string name="settings_nav_widen">التوسيع عند التركيز</string>
-    <string name="settings_nav_widen_desc">مثبتة ومضغوطة: تعرض الأسماء فوق المحتوى أثناء تركيز الشريط</string>
-    <string name="settings_nav_menu_labels">تسميات القائمة</string>
-    <string name="settings_nav_menu_labels_desc">أسماء الأقسام بجانب الأيقونات: أبدًا، أو أثناء تركيز الشريط، أو دائمًا</string>
-    <string name="settings_nav_menu_labels_focused">عند التركيز</string>
-    <string name="settings_nav_menu_labels_always">دائمًا</string>
-    <string name="settings_nav_menu_labels_summary">التسميات: <xliff:g id="choice">%1$s</xliff:g></string>
-    <string name="settings_search_keywords_menu_labels">تسميات، أسماء، نص، أيقونات فقط، شريط، شريط جانبي، قائمة، توسيع، عريض</string>
     <string name="settings_nav_menu_items">عناصر القائمة</string>
     <string name="settings_nav_menu_items_desc">ديناميكي: يتبع محتوى قائمة التشغيل · ثابت: تختارها بنفسك</string>
     <string name="settings_nav_bar">الشريط</string>
@@ -1488,18 +1435,7 @@
     <string name="settings_nav_hide_scrolling_desc">يختفي الشريط عند التمرير لأسفل ويعود عند التمرير لأعلى</string>
     <string name="settings_sheet_counts">إظهار الأعداد</string>
     <string name="settings_sheet_counts_desc">عدد القنوات والعناوين في اللوحات</string>
-    <string name="settings_search_keywords_navigation">شريط، شريط جانبي، قائمة، تنقل، إخفاء، عائم، مثبّت، حجم، مضغوط، عريض، طول، كامل الارتفاع</string>
     <string name="settings_breadcrumb_eyebrow"><xliff:g id="section">%1$s</xliff:g> · <xliff:g id="group">%2$s</xliff:g></string>
-    <string name="settings_nav_size_desc">مضغوط: أيقونات · عادي: أسماء · عريض: أسماء وأعداد · عريض جدًا: مع التفاصيل</string>
-    <string name="settings_nav_size_compact">مضغوط</string>
-    <string name="settings_nav_size_normal">عادي</string>
-    <string name="settings_nav_size_wide">عريض</string>
-    <string name="settings_nav_size_extra_wide">عريض جدًا</string>
-    <string name="settings_nav_length">الطول</string>
-    <string name="settings_nav_length_desc">بحسب العناصر، أو بكامل ارتفاع الشاشة</string>
-    <string name="settings_nav_length_fit">بحسب العناصر</string>
-    <string name="settings_nav_length_full">كامل الارتفاع</string>
-    <string name="settings_nav_hide_after_half">0.5 ثانية</string>
     <plurals name="settings_nav_hide_after_seconds">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> ثانية</item>
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ثانية</item>
@@ -1508,17 +1444,7 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> ثانية</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ثانية</item>
     </plurals>
-    <string name="settings_live_layout">تخطيط البث التلفزيوني المباشر</string>
-    <string name="settings_live_layout_description">الفئات كلوحة منبثقة أو ظاهرة دائمًا</string>
-    <string name="settings_live_layout_stage">المسرح</string>
-    <string name="settings_live_layout_stage_description">اضغط يسارًا لفتح الفئات. تحصل قائمة القنوات والمعاينة على العرض الكامل.</string>
-    <string name="settings_live_layout_separate_description">الفئات وقائمة القنوات والمعاينة جنبًا إلى جنب.</string>
-    <string name="settings_search_keywords_live_layout">تخطيط بث مباشر قنوات فئات لوحة لوحات مسرح</string>
-    <string name="settings_panel_width_live_sheet">لوحة الفئات</string>
-    <string name="settings_panel_width_live_sheet_hint">مدى اتساع الفئات عند فتحها فوق القائمة بالضغط يسارًا. لا يدخل ضمن نسبة ‎100%%‎.</string>
-    <string name="settings_panel_width_summary_stage">لوحة الفئات <xliff:g id="sheet">%1$d</xliff:g>%% · القائمة <xliff:g id="list">%2$d</xliff:g>%% · المعاينة <xliff:g id="preview">%3$d</xliff:g>%%</string>
     <string name="settings_live_opens_in">يفتح البث التلفزيوني المباشر على</string>
-    <string name="settings_live_opens_in_description">افتح البث التلفزيوني المباشر على قائمة القنوات أو على شبكة الدليل. يغيّر زر عرض الدليل ذلك أيضًا.</string>
     <string name="settings_reminders">تذكيرات البرامج</string>
     <string name="settings_reminders_description">ما يحدث عندما يوشك برنامج طلبت تذكيرك به على البدء.</string>
     <string name="settings_reminder_ask">السؤال قبل التبديل</string>
@@ -1528,9 +1454,6 @@
     <string name="settings_reminder_lead_description">كم قبل بدء البرنامج يصل التذكير.</string>
     <string name="settings_reminder_at_start">عند البدء</string>
     <string name="settings_search_keywords_reminders">تذكير تنبيه إشعار برنامج بدء تبديل</string>
-    <string name="settings_search_keywords_live_opens_in">بث مباشر فتح بدء قائمة دليل شبكة عرض</string>
-    <string name="settings_panel_width_summary_cinematic">لوحة الفئات <xliff:g id="sheet">%1$d</xliff:g>%% · ارتفاع التفاصيل <xliff:g id="height">%2$d</xliff:g>%%</string>
-    <string name="settings_panel_width_cinematic_sheet_hint">مدى اتساع الفئات عند فتحها فوق العناوين بزر اليسار.</string>
     <string name="settings_key_change">تغيير</string>
     <string name="settings_key_switch">تبديل</string>
     <string name="settings_key_open">فتح</string>
@@ -1554,9 +1477,6 @@
     <string name="settings_line_animations">الإيقاف يجعل أجهزة التلفاز الضعيفة أسرع استجابة</string>
     <string name="settings_line_weather">الطقس أعلى اليمين: الموقع و°م / °ف</string>
     <string name="settings_line_live_opens_in">قائمة القنوات أو شبكة الدليل</string>
-    <string name="settings_line_vod_layout">لوحات منفصلة أو عرض سينمائي واحد</string>
-    <string name="settings_line_panel_width">عرض الفئات والقائمة والمعاينة</string>
-    <string name="settings_line_guide_width">قائمة القنوات والخط الزمني</string>
     <string name="settings_line_browsing">تذكُّر آخر فئة وآخر عنصر</string>
     <string name="settings_line_home">اختيار الصفوف وترتيبها وتصفيتها</string>
     <string name="settings_line_content_menus">أعد ترتيب الإجراءات أو أخفها في كل قائمة</string>
@@ -1633,7 +1553,7 @@
     <string name="settings_help_playlists">أضف قائمة تشغيل من رابط أو تسجيل دخول Xtream أو بوابة Stalker أو خادم Jellyfin أو ملف، أو أعد مزامنة إحداها، أو احذفها.</string>
     <string name="settings_help_epg_sources">أضف مصدر دليل XMLTV عبر رابطه، أو حدّثه، أو احذفه. تملأ المصادر دليل التلفاز وسطور البرامج في البث المباشر.</string>
     <string name="settings_help_guide_days">عدد أيام البرامج التي يخزنها الدليل مسبقًا. أيام أقل تعني تحديثًا أسرع للدليل وقاعدة بيانات أصغر.</string>
-    <string name="settings_help_catchup_timezone">تشغّل المشاهدة الاستدراكية البرامج من أرشيف مزوّدك. يستخدم الوضع التلقائي المنطقة الزمنية التي يعلنها مزوّدك، أو ساعة التلفاز نفسها إن لم يعلن عنها؛ اختر إزاحة UTC ثابتة إذا ظلت المشاهدة تبدأ في وقت خاطئ. ومن هنا أيضًا تختار المشغّل الذي تستخدمه.</string>
+    <string name="settings_help_catchup_timezone">تشغّل المشاهدة الاستدراكية البرامج من أرشيف مزوّدك. يستخدم الوضع التلقائي المنطقة الزمنية التي يعلنها مزوّدك، أو ساعة التلفاز نفسها إن لم يعلن عنها؛ اختر إزاحة UTC ثابتة إذا ظلت المشاهدة تبدأ في وقت خاطئ.</string>
     <string name="settings_help_accent">يلوّن الأزرار وتوهج التركيز وأشرطة التقدم والتمييزات في كل مكان. اختر لونًا جاهزًا، أو اضغط OK لفتح لوحة الألوان وإدخال أي رمز سداسي.</string>
     <string name="settings_help_focus">الحلقة المرسومة حول العنصر المحدد. اختر لونها وسُمكها لتبقى سهلة التتبع من الأريكة.</string>
     <string name="settings_help_fonts">الخط المستخدم في كل MonoTV وحجم النص. تستخدم النوافذ المنبثقة الخط نفسه.</string>
@@ -1641,10 +1561,7 @@
     <string name="settings_help_zoom">يغيّر حجم كل شيء على الشاشة. الأكبر أسهل للقراءة من بعيد، والأصغر يعرض محتوى أكثر. تحت ‎<xliff:g id="zoom">%1$d</xliff:g>%%‎ قد تنفد ذاكرة أجهزة التلفاز ذات الذاكرة القليلة.</string>
     <string name="settings_help_animations">عند التشغيل تتحرك الألواح والقوائم والتركيز بسلاسة. عند الإيقاف يصبح كل تغيير فوريًا.</string>
     <string name="settings_help_weather_manual">يعرض درجة الحرارة ومدينتك بجانب الساعة. أدخل مدينة يدويًا، أو فعّل اكتشاف الموقع عبر عنوان IP اختياريًا، واختر مئوية أو فهرنهايت.</string>
-    <string name="settings_help_navigation">عائم: تستقر القائمة ككبسولة صغيرة فوق المحتوى وتنفتح عند التحرك يسارًا. مثبَّت: تأخذ دائمًا مساحتها الخاصة. يحدد الحجم ما تعرضه، من الأيقونات فقط إلى الأعداد والتفاصيل.</string>
-    <string name="settings_help_live_layout">يعرض Stage الفئات كلوح ينزلق بالضغط على ◀، لتحصل قائمة القنوات والمعاينة على المساحة. أما المنفصل فيُبقي الفئات ظاهرة بجانب القائمة.</string>
-    <string name="settings_help_vod_layout">يعرض السينمائي صورة العنوان المحدد خلف شبكة من الملصقات. أما المنفصل فيعرض الفئات والعناوين والتفاصيل جنبًا إلى جنب.</string>
-    <string name="settings_help_home">اختر الصفوف التي تعرضها الصفحة الرئيسية وترتيبها، وشكل صف الأكثر رواجًا الآن.</string>
+    <string name="settings_help_home">اختر الصفوف التي تعرضها الصفحة الرئيسية.</string>
     <string name="settings_help_customize">أخفِ الفئات والعناصر التي لا تشاهدها أبدًا، وامنح الفئات أسماءك الخاصة ورتّبها كما تريد. ما تخفيه يعود من هنا، ولا يضيع أبدًا.</string>
     <string name="settings_help_brand_accent">يعرض شعار MonoTV في القائمة وصفحة «حول» والإعداد مثلث التشغيل بلون التمييز الذي اخترته. أما الأيقونة على الشاشة الرئيسية فتحتفظ بألوانها.</string>
     <string name="settings_help_startup">ما يعرضه MonoTV عند بدء تشغيله: الصفحة الرئيسية، أو آخر قناة شاهدتها، أو مفضلاتك، أو قناة تختارها.</string>
@@ -1662,7 +1579,6 @@
     <string name="settings_help_sub_lang">تُشغَّل الترجمة بهذه اللغة تلقائيًا عندما يحتويها البث. وإلا تبقى الترجمة متوقفة حتى تختار مسارًا في المشغّل.</string>
     <string name="settings_help_live_preview">تُشغَّل القناة المحددة في المعاينة بجانب قائمة البث المباشر، فترى ما يُعرض قبل فتحها. يحتاج إلى تخطيط فيه مساحة للمعاينة.</string>
     <string name="settings_help_preview_audio">يشغّل صوت المعاينة مع صورتها. عند الإيقاف يبقى التصفح صامتًا.</string>
-    <string name="settings_help_preview_on_ok">اختر أين يشغّل OK القناة في المعاينة أولًا، ثم يفتحها OK آخر على القناة نفسها بملء الشاشة. في البث المباشر تبقى المعاينة حينها على تلك القناة أثناء التصفح. حيث يكون معطّلًا، يفتح OK القناة بملء الشاشة فورًا وتتبع المعاينة التحديد.</string>
     <string name="settings_help_timeshift_window">إلى أي مدى يمكن لميزة الإيقاف المؤقت والترجيع الرجوع في قناة بلا مشاهدة استدراكية. المدة الأطول تحفظ جزءًا أكبر من القناة في تخزين هذا الجهاز.</string>
     <string name="settings_help_resume">يعرض السؤال عن الاستئناف خيارَي استئناف أو البدء من جديد عندما يكون للفيلم أو الحلقة موضع محفوظ. الاستئناف دائمًا يكمل من حيث توقفت، وعدم الاستئناف يبدأ من البداية.</string>
     <string name="settings_help_mini">المشغّل الصغير الذي يُبقي القناة تعمل في زاوية أثناء التصفح. اختر حجمه والزاوية التي يظهر فيها.</string>
@@ -1692,7 +1608,6 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> ملفًا شخصيًا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ملف شخصي</item>
     </plurals>
-    <string name="settings_seg_separate">منفصل</string>
     <string name="settings_seg_guide">الدليل</string>
     <string name="settings_accent_yours">لونك</string>
     <string name="settings_accent_picker_hint">‏اضغط OK على المربع أو شريط درجة اللون، ثم تحرّكه الأسهم؛ OK أو رجوع للإنهاء.</string>
@@ -1705,28 +1620,12 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> مصدرًا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> مصدر</item>
     </plurals>
-    <string name="settings_title_date_time_weather">التاريخ والوقت والطقس</string>
     <string name="settings_line_show_weather">الطقس الحالي في الشريط العلوي</string>
     <string name="settings_line_weather_location">اسم المدينة أو lat,lon</string>
     <string name="settings_line_weather_auto_location">يستخدم ipapi.co عندما يكون الموقع فارغًا</string>
     <string name="settings_line_temperature_unit">مئوية أو فهرنهايت</string>
-    <string name="settings_clock_colors">الألوان</string>
-    <string name="settings_clock_time_color">لون الوقت</string>
-    <string name="settings_line_clock_time">الساعة</string>
-    <string name="settings_clock_date_color">لون التاريخ</string>
-    <string name="settings_line_clock_date">التاريخ أسفل الساعة</string>
-    <string name="settings_clock_weather_color">لون الطقس</string>
-    <string name="settings_line_clock_weather">درجة الحرارة والمدينة</string>
     <string name="settings_clock_color_white">أبيض</string>
-    <string name="settings_clock_color_grey">رمادي</string>
-    <string name="settings_clock_color_accent">اللون المميّز</string>
-    <string name="settings_clock_color_help">يفتح OK منتقي الألوان (ألوان جاهزة أو لوحة أو رمز سداسي عشري)، وهو نفسه المستخدم للون المميّز. تتبع المعاينة كل تغيير.</string>
-    <string name="settings_key_pick_color">اختيار اللون</string>
-    <string name="settings_line_trending_layout">طريقة عرض صف الرائج</string>
     <string name="settings_home_shown">ظاهر</string>
-    <string name="settings_home_hide_row">إخفاء هذا الصف</string>
-    <string name="settings_home_show_row">إظهار هذا الصف</string>
-    <string name="settings_home_move_row">نقل (▲ ▼ ثم OK)</string>
     <string name="settings_line_remote_shortcuts_on">الإيقاف يحتفظ بتعييناتك</string>
     <string name="settings_language_system_help">يتبع MonoTV لغة التلفاز (حاليًا <xliff:g id="language">%1$s</xliff:g>). اختر لغة أدناه لاستخدامها في MonoTV فقط.</string>
     <string name="settings_language_pick_help">استخدام <xliff:g id="language">%1$s</xliff:g> في MonoTV بغض النظر عن لغة التلفاز.</string>
@@ -1856,7 +1755,6 @@
     </plurals>
     <string name="settings_catchup_timezone_label">المنطقة الزمنية</string>
     <string name="settings_help_add_from_phone_mobile">افتح العنوان أو امسح الرمز في متصفح أي جهاز على شبكة Wi-Fi نفسها — حاسوب أو جهاز لوحي أو تلفاز — واملأ قائمة التشغيل هناك ثم أرسلها إلى هنا. أسرع بكثير من كتابة عنوان URL على الهاتف.</string>
-    <string name="settings_line_add_type_here_mobile">Xtream أو M3U أو Stalker أو Jellyfin</string>
     <string name="setup_local_file_hint_mobile">‏.m3u أو .m3u8 على هذا الهاتف</string>
     <plurals name="settings_sources_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> مصدر</item>
@@ -1949,6 +1847,4 @@
     <string name="settings_theintrodb_root_description">تخطي المقدمة والملخص والشارة</string>
     <string name="settings_theintrodb_contribute">لا يضم TheIntroDB كل الأفلام والمسلسلات: يضيف المشاهدون الأوقات. إن كان أحدها ناقصًا فيمكنك إضافته بنفسك — سجّل الدخول إلى theintrodb.org وأرسل الأوقات، ليحصل الجميع على زر التخطي.</string>
     <string name="settings_verify_mpv_certificates">التحقق من الشهادات في mpv</string>
-    <string name="settings_new_interface">الواجهة الجديدة</string>
-    <string name="settings_new_interface_description">التبويبات العلوية والشاشة الرئيسية الجديدة «لك»</string>
 </resources>

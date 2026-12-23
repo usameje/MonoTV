@@ -193,7 +193,6 @@
     <string name="settings_browsing_lists">Durchsuchen und Listen</string>
     <string name="settings_browsing_description">Letzte Kategorie und letztes Element in Live-TV, Filmen und Serien merken</string>
     <string name="settings_home_root">Startbildschirm</string>
-    <string name="settings_home_root_description">Zeilen auf der Startseite auswählen, neu anordnen und filtern</string>
     <string name="settings_metadata_root_description">Poster, Handlungen, Besetzung und Bewertungen für Filme und Serien</string>
     <string name="settings_download_folder">Download-Ordner</string>
     <string name="settings_backup_restore">Sicherung und Wiederherstellen</string>
@@ -327,7 +326,7 @@
     <string name="settings_group_summary_profile">Profile und wer was sehen darf</string>
     <string name="settings_group_summary_sources">Playlists, Programmdaten und deren Uhrzeiten</string>
     <string name="settings_group_summary_appearance">Design, Akzent, Glas, Bewegung und Textgröße</string>
-    <string name="settings_group_summary_layout">Seitenleiste, Bereiche, Listen und Startbildschirm</string>
+    <string name="settings_group_summary_layout">Menü, Listen und Startbildschirm</string>
     <string name="settings_group_summary_content_metadata">Benennung, Bildmaterial und Untertiteldienste</string>
     <string name="settings_vp_section_sound">Ton</string>
     <string name="settings_vp_cat_player">Player</string>
@@ -462,7 +461,6 @@
     <string name="settings_live_rewind_step">Live-Rücklaufschritt</string>
     <string name="settings_live_rewind_step_description">Wie weit Zurück- und Vorspulen auf einem Live-Sender springen: in seinem Catch-up-Archiv oder in der von Live-TV anhalten und zurückspulen gespeicherten Kopie.</string>
     <string name="settings_resume_playback">Wiedergabe fortsetzen</string>
-    <string name="settings_resume_playback_description">Legt fest, was geschieht, wenn für einen Film oder eine Folge eine Position gespeichert ist.</string>
     <string name="settings_subtitle_appearance">Untertiteldarstellung</string>
     <string name="settings_subtitle_appearance_description">Größe, Textfarbe, Bildschirmposition und Hintergrundtransparenz. Wenn diese Option ausgeschaltet ist, behalten Untertitel ihre ursprüngliche Darstellung – einschließlich der von Sendern in Live-TV-Untertitel eingebetteten Formatierung.</string>
     <string name="settings_subtitle_size">Untertitelgröße</string>
@@ -599,7 +597,6 @@
     <string name="settings_browsing_last_category_description">Den Bereich wieder mit der zuletzt geöffneten Kategorie statt mit „Alle“ öffnen.</string>
     <string name="settings_guide_follows_live">Programmübersicht folgt Live-TV</string>
     <string name="settings_guide_follows_live_description">Die Programmübersicht mit der Kategorie von Live-TV öffnen.</string>
-    <string name="settings_help_guide_follows_live">An: Die Programmübersicht öffnet sich mit der Kategorie, die sich Live-TV merkt, und eine in der Programmübersicht gewählte Kategorie wird auch die von Live-TV. Aus: Die Programmübersicht behält eine eigene Kategorie.</string>
     <string name="settings_browsing_last_item">Letztes Element merken</string>
     <string name="settings_browsing_last_item_description">Jede Kategorie behält ihre eigene Scrollposition, statt wieder ganz oben zu beginnen. Live-TV stellt außerdem den zuletzt fokussierten Sender wieder her.</string>
     <string name="settings_browsing_live_categories">Live-TV-Kategorien</string>
@@ -1044,21 +1041,7 @@
     <string name="settings_surround_stereo_description">Nur Stereo — immer in der App dekodieren und reinen 2.0-Ton ausgeben. Verwende diese Option bei TV-Lautsprechern oder einer Stereo-Soundbar oder wenn der Ton dem Bild hinterherhinkt.</string>
     <string name="settings_surround_stereo_description_mobile">Nur Stereo — immer in der App dekodieren und reinen 2.0-Ton ausgeben. Verwende diese Option beim eingebauten Lautsprecher, bei Kopfhörern oder einer Stereo-Soundbar oder wenn der Ton dem Bild hinterherhinkt.</string>
     <string name="settings_surround_forced_description">Surround — Dolby/DTS an einen echten 5.1/7.1-Receiver ausgeben. Wenn der Ton ausfällt oder ruckelt, wechselt MonoTV trotzdem zu Stereo und informiert dich.</string>
-    <string name="settings_panel_width">Panelbreite anpassen</string>
-    <string name="settings_panel_width_description">Die Kategorie-, Listen- und Vorschau-Panels für Live-TV sowie Filme &amp; Serien in der Größe ändern.</string>
-    <string name="settings_vod_layout">Layout für Filme und Serien</string>
-    <string name="settings_vod_layout_description">Getrennte Panels oder eine filmische Ansicht mit dem Bild im Hintergrund</string>
-    <string name="settings_vod_layout_screen_description">Festlegen, wie Filme und Serien dargestellt werden. Live-TV und die Episodenliste bleiben unverändert.</string>
-    <string name="settings_vod_layout_separate">Getrennte Panels</string>
-    <string name="settings_vod_layout_separate_description">Kategorien, die Titelliste und eine Vorschau nebeneinander. Enthält die Listen- und die Rasteransicht.</string>
-    <string name="settings_vod_layout_cinematic">Filmisch</string>
-    <string name="settings_vod_layout_cinematic_description">Das Bild des ausgewählten Titels füllt den Bildschirm, die Details stehen über einem Raster aus Postern. Nur Raster.</string>
-    <string name="settings_search_keywords_vod_layout">layout filmisch hintergrund bild panels filme serien poster ansicht raster</string>
-    <string name="settings_panel_width_details_height">Höhe der Details</string>
-    <string name="settings_panel_width_details_hint">Eine geringere Höhe der Details bringt eine weitere Reihe Poster, eine größere mehr Handlung und Besetzung.</string>
-    <string name="settings_panel_width_content_area">Inhaltsbereich</string>
     <string name="settings_search_keywords_epg_offset">epg programmführer zeitversatz verschieben zeitzone ost west stunden</string>
-    <string name="settings_search_keywords_panel_width">panelbreite größe ändern anpassen kategorie liste vorschau poster spalte layout live-tv filme serien</string>
     <string name="settings_search_keywords_live_preroll">vorpuffern vorpuffer vorabpuffer pufferung puffer vor der wiedergabe nachpuffern ruckler einfrieren pro playlist</string>
     <string name="settings_detailed_playback_logging">Detaillierte Wiedergabeprotokollierung</string>
     <string name="settings_search_keywords_detailed_logging">diagnose ausführlich trace logcat debug bericht fehler live-engine</string>
@@ -1072,18 +1055,7 @@
     <string name="settings_video_seconds"><xliff:g id="seconds">%1$d</xliff:g> s Videomaterial</string>
     <string name="settings_epg_offset_root_description">Den gesamten Programmführer verschieben, wenn die Zeiten eines Feeds nicht mit dem tatsächlich laufenden Programm übereinstimmen. Ein einzelner Sender kann über sein Menü, das sich durch langes Drücken öffnet (Live-TV oder Programmführer), separat verschoben werden – das ist die Einstellung für Ost-/West-Versionen, die einen Programmführer gemeinsam nutzen.</string>
     <string name="settings_epg_offset_dialog_description">Verschiebt jede Sendung im Programmführer. Verwende die Option, wenn der gesamte Feed eine falsche Uhrzeit verwendet; bei einem einzelnen Sender (einer Ost-/West-Version mit gemeinsamem Programmführer) halte den Sender in Live-TV oder im Programmführer lange gedrückt und stelle dort seinen eigenen Zeitversatz ein.</string>
-    <string name="settings_panel_width_summary">Kategorie <xliff:g id="category">%1$d</xliff:g> %% · Liste <xliff:g id="list">%2$d</xliff:g> %% · <xliff:g id="preview_label">%3$s</xliff:g> <xliff:g id="preview">%4$d</xliff:g> %%</string>
-    <string name="settings_panel_width_help">• Die drei Panels teilen sich eine Zeile, daher müssen ihre Prozentwerte zusammen 100 %% ergeben.\n• Wenn du ein Panel verbreiterst, musst du vor dem Speichern denselben Betrag von einem anderen Panel abziehen.\n• Mit „Zurücksetzen“ wird ein Bereich auf die ursprünglichen Standardbreiten dieses Bildschirms zurückgesetzt.\n• Wenn du einen Bereich deaktivierst, wird das Standardlayout wiederhergestellt, ohne dass deine Werte verloren gehen.\n• Die Poster von Filmen und Serien werden automatisch neu angeordnet, sodass eine schmalere Liste einfach weniger Poster pro Zeile anzeigt.</string>
     <string name="settings_panel_width_preview">Vorschau</string>
-    <string name="settings_panel_width_poster">Poster</string>
-    <string name="settings_panel_width_dialog_title"><xliff:g id="section">%1$s</xliff:g> Panelbreiten</string>
-    <string name="settings_panel_width_customize">Panel anpassen</string>
-    <string name="settings_panel_width_category">Kategorie-Panel</string>
-    <string name="settings_panel_width_list">Listen-Panel</string>
-    <string name="settings_panel_width_preview_panel"><xliff:g id="label">%1$s</xliff:g> Panel</string>
-    <string name="settings_panel_width_total">Gesamtgröße</string>
-    <string name="settings_panel_width_invalid_total">Die Gesamtgröße beträgt <xliff:g id="total">%1$d</xliff:g> %%. Sie muss 100 %% betragen – bitte anpassen.</string>
-    <string name="settings_language_help_translate">Hilf mit, MonoTV in deine Sprache zu übersetzen</string>
     <string name="settings_auto_frame_rate_warning_suffix">Auf diesem Fernseher nicht empfohlen: Vor Android 12 lässt sich die Bildwiederholrate nicht fließend ändern.</string>
     <string name="settings_auto_frame_rate_warning_title">Auf diesem Fernseher nicht empfohlen</string>
     <string name="settings_auto_frame_rate_warning_title_mobile">Auf diesem Gerät nicht empfohlen</string>
@@ -1091,10 +1063,6 @@
     <string name="settings_auto_frame_rate_warning_description_mobile">Auf diesem Gerät läuft Android <xliff:g id="android_version">%1$s</xliff:g>. Vor Android 12 kann das Gerät MonoTV nicht mitteilen, zu welchen Bildwiederholraten es fließend wechseln kann. Daher kann der Bildschirm beim Wechsel der Bildwiederholrate für ein oder zwei Sekunden schwarz werden – manchmal mehr als einmal während einer Sendung.\n\nWir empfehlen, die automatische Bildwiederholrate hier deaktiviert zu lassen. Wenn Ihr Bildschirm sauber umschaltet, aktivieren Sie sie und sehen Sie selbst: Sie können die Einstellung jederzeit wieder ändern.</string>
     <string name="settings_auto_frame_rate_keep_off">Deaktiviert lassen</string>
     <string name="settings_auto_frame_rate_turn_on_anyway">Trotzdem aktivieren</string>
-    <string name="settings_panel_width_disable_preview_title">Video der Live-Vorschau ausschalten?</string>
-    <string name="settings_panel_width_disable_preview_description">Das Video der Live-Vorschau ist derzeit eingeschaltet. Wenn Sie das Vorschau-Panel ausblenden, wird das Video ausgeschaltet. Es kann erst wieder eingeschaltet werden, nachdem Sie dem Vorschau-Panel unter „Anpassung der Panelbreite“ eine Breite zugewiesen haben.</string>
-    <string name="settings_live_preview_panel_hidden_title">Video der Live-Vorschau ist nicht verfügbar</string>
-    <string name="settings_live_preview_panel_hidden_description">Das Vorschau-Panel für Live-TV ist ausgeblendet. Weisen Sie ihm unter „Anpassung der Panelbreite“ eine Breite von mehr als 0%% zu, bevor Sie das Vorschauvideo einschalten.</string>
     <string name="settings_font_customization">Schrift anpassen</string>
     <string name="settings_font_customization_description">Textgröße und Schriften für Hauptoberfläche und Pop-ups</string>
     <string name="settings_font_size">Schriftgröße</string>
@@ -1133,12 +1101,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> Treffer</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> Treffer</item>
     </plurals>
-    <string name="settings_guide_width">Spaltenbreiten im TV-Programm</string>
-    <string name="settings_guide_width_description">Passe die Breite der Senderliste und der EPG-Zeitleiste im TV-Programm an.</string>
-    <string name="settings_search_keywords_guide_width">programm epg sender liste zeitleiste spalte panel breite größe layout</string>
-    <string name="settings_guide_width_summary">Senderliste %1$d%% · EPG-Zeitleiste %2$d%%</string>
-    <string name="settings_guide_width_help">• Senderliste und EPG-Zeitleiste teilen sich eine Zeile, daher muss die Summe 100%% betragen.\n• Eine breitere Senderliste zeigt weniger von der Zeitleiste; Programmdauer und Zeitskala bleiben unverändert.\n• Beide Spalten bleiben mindestens 10%% breit.\n• Zurücksetzen stellt 10%% für die Senderliste und 90%% für die EPG-Zeitleiste ein.\n• Beim Ausschalten der Anpassung wird das Standardlayout wiederhergestellt, ohne deine Werte zu löschen.</string>
-    <string name="settings_guide_width_channels">Senderliste</string>
     <string name="settings_selection_highlight">Auswahlhervorhebung</string>
     <string name="settings_selection_highlight_description">Farbe und Stärke des Rahmens um das ausgewählte Element</string>
     <string name="settings_background_playback">Wiedergabe im Hintergrund</string>
@@ -1337,21 +1299,6 @@
     <string name="app_icon_restart_title">MonoTV neu starten?</string>
     <string name="app_icon_restart_now">Jetzt neu starten</string>
     <string name="settings_navigation">Navigation</string>
-    <string name="settings_navigation_description">Wie sich das Menü links verhält</string>
-    <string name="settings_nav_floating">Schwebend</string>
-    <string name="settings_nav_floating_desc">Über dem Inhalt; blendet sich beim Stöbern aus, ◀ am Rand holt sie zurück</string>
-    <string name="settings_nav_docked">Angedockt</string>
-    <string name="settings_nav_docked_desc">Immer sichtbar; der Inhalt macht Platz</string>
-    <string name="settings_nav_hide_after">Ausblenden nach</string>
-    <string name="settings_nav_hide_after_desc">Nur schwebend: wie lange die Leiste wartet, nachdem der Fokus sie verlassen hat</string>
-    <string name="settings_nav_widen">Bei Fokus verbreitern</string>
-    <string name="settings_nav_widen_desc">Angedockt und Kompakt: zeigt die Namen über dem Inhalt, solange die Leiste den Fokus hat</string>
-    <string name="settings_nav_menu_labels">Menübeschriftungen</string>
-    <string name="settings_nav_menu_labels_desc">Die Bereichsnamen neben den Symbolen: aus, solange die Leiste den Fokus hat, oder immer</string>
-    <string name="settings_nav_menu_labels_focused">Bei Fokus</string>
-    <string name="settings_nav_menu_labels_always">Immer</string>
-    <string name="settings_nav_menu_labels_summary">Beschriftungen: <xliff:g id="choice">%1$s</xliff:g></string>
-    <string name="settings_search_keywords_menu_labels">Beschriftungen, Namen, Text, nur Symbole, Leiste, Seitenleiste, Menü, verbreitern, breit</string>
     <string name="settings_nav_menu_items">Menüeinträge</string>
     <string name="settings_nav_menu_items_desc">Dynamisch: folgt dem Inhalt der Playlist · Statisch: selbst auswählen</string>
     <string name="settings_nav_bar">Leiste</string>
@@ -1361,33 +1308,12 @@
     <string name="settings_nav_hide_scrolling_desc">Die Leiste verschwindet beim Herunterscrollen und kommt beim Hochscrollen zurück</string>
     <string name="settings_sheet_counts">Anzahl anzeigen</string>
     <string name="settings_sheet_counts_desc">Anzahl der Sender und Titel in den Auswahllisten</string>
-    <string name="settings_search_keywords_navigation">Leiste, Seitenleiste, Menü, Navigation, ausblenden, schwebend, angedockt, Größe, kompakt, breit, Länge, volle Höhe</string>
     <string name="settings_breadcrumb_eyebrow"><xliff:g id="section">%1$s</xliff:g> · <xliff:g id="group">%2$s</xliff:g></string>
-    <string name="settings_nav_size_desc">Kompakt: Symbole · Normal: Namen · Breit: Namen und Anzahl · Extrabreit: mit Details</string>
-    <string name="settings_nav_size_compact">Kompakt</string>
-    <string name="settings_nav_size_normal">Normal</string>
-    <string name="settings_nav_size_wide">Breit</string>
-    <string name="settings_nav_size_extra_wide">Extrabreit</string>
-    <string name="settings_nav_length">Länge</string>
-    <string name="settings_nav_length_desc">Passend zu den Einträgen oder die volle Bildschirmhöhe</string>
-    <string name="settings_nav_length_fit">Passend</string>
-    <string name="settings_nav_length_full">Volle Höhe</string>
-    <string name="settings_nav_hide_after_half">0,5 Sekunden</string>
     <plurals name="settings_nav_hide_after_seconds">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> Sekunde</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> Sekunden</item>
     </plurals>
-    <string name="settings_live_layout">Layout für Live-TV</string>
-    <string name="settings_live_layout_description">Kategorien als Seitenleiste oder immer sichtbar</string>
-    <string name="settings_live_layout_stage">Bühne</string>
-    <string name="settings_live_layout_stage_description">Links öffnet die Kategorien. Senderliste und Vorschau nutzen die ganze Breite.</string>
-    <string name="settings_live_layout_separate_description">Kategorien, Senderliste und Vorschau nebeneinander.</string>
-    <string name="settings_search_keywords_live_layout">layout live tv sender kategorien seitenleiste panels bühne</string>
-    <string name="settings_panel_width_live_sheet">Kategorien-Leiste</string>
-    <string name="settings_panel_width_live_sheet_hint">Wie breit sich die Kategorien mit Links über der Liste öffnen. Zählt nicht zu den 100 %%.</string>
-    <string name="settings_panel_width_summary_stage">Kategorien-Leiste <xliff:g id="sheet">%1$d</xliff:g> %% · Liste <xliff:g id="list">%2$d</xliff:g> %% · Vorschau <xliff:g id="preview">%3$d</xliff:g> %%</string>
     <string name="settings_live_opens_in">Live-TV öffnet in</string>
-    <string name="settings_live_opens_in_description">Live-TV mit der Senderliste oder dem Programmraster öffnen. Die Schaltfläche Guide-Ansicht in Live-TV wechselt ebenfalls.</string>
     <string name="settings_reminders">Sendungserinnerungen</string>
     <string name="settings_reminders_description">Was passiert, wenn eine Sendung mit Erinnerung gleich beginnt.</string>
     <string name="settings_reminder_ask">Vor dem Umschalten fragen</string>
@@ -1397,9 +1323,6 @@
     <string name="settings_reminder_lead_description">Wie lange vor Sendungsbeginn die Erinnerung kommt.</string>
     <string name="settings_reminder_at_start">Bei Beginn</string>
     <string name="settings_search_keywords_reminders">erinnerung erinnern hinweis sendung beginn umschalten</string>
-    <string name="settings_search_keywords_live_opens_in">live tv öffnen start liste guide raster ansicht</string>
-    <string name="settings_panel_width_summary_cinematic">Kategorien-Leiste <xliff:g id="sheet">%1$d</xliff:g> %% · Höhe der Details <xliff:g id="height">%2$d</xliff:g> %%</string>
-    <string name="settings_panel_width_cinematic_sheet_hint">Wie breit sich die Kategorien mit Links über den Titeln öffnen.</string>
     <string name="settings_key_change">Ändern</string>
     <string name="settings_key_switch">Umschalten</string>
     <string name="settings_key_open">Öffnen</string>
@@ -1423,9 +1346,6 @@
     <string name="settings_line_animations">Aus wirkt auf schwächeren TV-Boxen flotter</string>
     <string name="settings_line_weather">Wetter oben rechts: Ort und °C / °F</string>
     <string name="settings_line_live_opens_in">Die Senderliste oder das Guide-Raster</string>
-    <string name="settings_line_vod_layout">Getrennte Bereiche oder eine Kinoansicht</string>
-    <string name="settings_line_panel_width">Breite von Kategorien, Liste und Vorschau</string>
-    <string name="settings_line_guide_width">Senderliste und Zeitleiste</string>
     <string name="settings_line_browsing">Letzte Kategorie und letzten Eintrag merken</string>
     <string name="settings_line_home">Zeilen auswählen, sortieren und filtern</string>
     <string name="settings_line_content_menus">Aktionen in jedem Menü neu anordnen oder ausblenden</string>
@@ -1502,17 +1422,14 @@
     <string name="settings_help_playlists">Fügen Sie eine Playlist per Link, Xtream-Login, Stalker-Portal, Jellyfin-Server oder Datei hinzu, synchronisieren Sie sie neu oder entfernen Sie sie.</string>
     <string name="settings_help_epg_sources">Fügen Sie einen XMLTV-Guide per Link hinzu, aktualisieren oder entfernen Sie ihn. Die Quellen füllen den TV-Guide und die Sendungszeilen in Live-TV.</string>
     <string name="settings_help_guide_days">Wie viele Tage Sendungen der Guide im Voraus speichert. Weniger Tage machen Aktualisierungen schneller und die Datenbank kleiner.</string>
-    <string name="settings_help_catchup_timezone">Catch-up spielt Sendungen aus dem Archiv Ihres Anbieters ab. Automatisch verwendet die Zeitzone, die Ihr Anbieter meldet, sonst die Uhr des Fernsehers; wählen Sie einen festen UTC-Versatz, wenn Catch-up trotzdem zur falschen Zeit beginnt. Hier wählen Sie auch den Player für Catch-up.</string>
+    <string name="settings_help_catchup_timezone">Catch-up spielt Sendungen aus dem Archiv Ihres Anbieters ab. Automatisch verwendet die Zeitzone, die Ihr Anbieter meldet, sonst die Uhr des Fernsehers; wählen Sie einen festen UTC-Versatz, wenn Catch-up trotzdem zur falschen Zeit beginnt.</string>
     <string name="settings_help_accent">Färbt Schaltflächen, das Fokusleuchten, Fortschrittsbalken und Hervorhebungen überall. Wählen Sie eine Vorgabe oder drücken Sie OK für die Palette und einen beliebigen Hex-Code.</string>
     <string name="settings_help_focus">Der Ring um das, was den Fokus hat. Wählen Sie Farbe und Stärke, damit er vom Sofa aus gut zu verfolgen ist.</string>
     <string name="settings_help_fonts">Die Schrift in ganz MonoTV und wie groß Text erscheint. Pop-ups verwenden dieselbe Schrift.</string>
     <string name="settings_help_popup_size">Macht Pop-ups, Menüs und Dialoge insgesamt größer oder kleiner. Nützlich, wenn sie beengt wirken oder zu viel vom Bild verdecken.</string>
     <string name="settings_help_zoom">Skaliert alles auf dem Bildschirm. Größer liest sich aus der Ferne leichter, kleiner zeigt mehr. Unter <xliff:g id="zoom">%1$d</xliff:g> %% kann TV-Boxen mit wenig Speicher der Speicher ausgehen.</string>
     <string name="settings_help_animations">Eingeschaltet bewegen sich Leisten, Menüs und Fokus fließend. Aus macht jede Änderung sofort.</string>
-    <string name="settings_help_navigation">Schwebend: Das Menü ruht als kleine Kapsel über dem Inhalt und gleitet auf, wenn Sie nach links gehen. Fest: Es nimmt immer eigenen Platz ein. Die Größe bestimmt, wie viel es zeigt — von nur Symbolen bis zu Anzahlen und Details.</string>
-    <string name="settings_help_live_layout">Stage zeigt die Kategorien als Leiste, die mit ◀ hereingleitet, damit Senderliste und Vorschau den Platz bekommen. Getrennt behält die Kategorien neben der Liste im Bild.</string>
-    <string name="settings_help_vod_layout">Kino zeigt das Bild des fokussierten Titels hinter einem Posterraster. Getrennt zeigt Kategorien, Titel und Details nebeneinander.</string>
-    <string name="settings_help_home">Wählen Sie, welche Zeilen die Startseite in welcher Reihenfolge zeigt und wie die Zeile „Gerade angesagt“ aussieht.</string>
+    <string name="settings_help_home">Wählen Sie, welche Zeilen die Startseite zeigt.</string>
     <string name="settings_help_customize">Blenden Sie Kategorien und Einträge aus, die Sie nie ansehen, geben Sie Kategorien eigene Namen und bringen Sie sie in Ihre Reihenfolge. Ausgeblendetes holen Sie hier zurück — nichts geht verloren.</string>
     <string name="settings_help_brand_accent">Das MonoTV-Logo im Menü, unter „Über“ und in der Einrichtung zeigt sein Play-Dreieck in deiner Akzentfarbe. Das Symbol auf dem Startbildschirm behält seine eigenen Farben.</string>
     <string name="settings_help_startup">Was MonoTV beim Start zeigt: die Startseite, den zuletzt gesehenen Sender, Ihre Favoriten oder einen Sender Ihrer Wahl.</string>
@@ -1530,7 +1447,6 @@
     <string name="settings_help_sub_lang">Untertitel in dieser Sprache werden von selbst eingeschaltet, wenn der Stream sie hat. Sonst bleiben sie aus, bis Sie im Player eine Spur wählen.</string>
     <string name="settings_help_live_preview">Der fokussierte Sender läuft in der Vorschau neben der Live-TV-Liste, damit Sie sehen, was läuft, bevor Sie ihn öffnen. Braucht ein Layout mit Platz für die Vorschau.</string>
     <string name="settings_help_preview_audio">Spielt neben dem Bild auch den Ton der Vorschau. Aus lässt das Stöbern leise.</string>
-    <string name="settings_help_preview_on_ok">Wählen Sie, wo OK einen Sender zuerst in der Vorschau abspielt und ein weiteres OK auf demselben Sender ihn im Vollbild öffnet. In Live-TV bleibt die Vorschau dann beim Blättern auf diesem Sender. Wo es aus ist, öffnet OK den Sender sofort im Vollbild, und die Vorschau folgt der Auswahl.</string>
     <string name="settings_help_timeshift_window">Wie weit „Live-TV pausieren und zurückspulen“ bei einem Sender ohne Catch-up zurückgehen kann. Länger hält mehr vom Sender im Speicher dieses Geräts.</string>
     <string name="settings_help_resume">Fragen bietet Fortsetzen oder Von vorn an, wenn ein Film oder eine Folge eine gespeicherte Position hat. Immer fortsetzen macht dort weiter, wo Sie aufgehört haben; Nie fortsetzen beginnt von vorn.</string>
     <string name="settings_help_mini">Der kleine Player, der einen Sender in einer Ecke weiterlaufen lässt, während Sie stöbern. Wählen Sie Größe und Ecke.</string>
@@ -1552,7 +1468,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> Profil</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> Profile</item>
     </plurals>
-    <string name="settings_seg_separate">Getrennt</string>
     <string name="settings_seg_guide">Guide</string>
     <string name="settings_accent_yours">Ihre</string>
     <string name="settings_accent_picker_hint">OK auf dem Feld oder der Farbtonleiste, dann bewegen die Pfeile; OK oder Zurück beendet.</string>
@@ -1561,26 +1476,10 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> Quelle</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> Quellen</item>
     </plurals>
-    <string name="settings_title_date_time_weather">Datum, Uhrzeit &amp; Wetter</string>
     <string name="settings_line_show_weather">Aktuelles Wetter in der oberen Leiste</string>
     <string name="settings_line_temperature_unit">Celsius oder Fahrenheit</string>
-    <string name="settings_clock_colors">Farben</string>
-    <string name="settings_clock_time_color">Farbe der Uhrzeit</string>
-    <string name="settings_line_clock_time">Die Uhr</string>
-    <string name="settings_clock_date_color">Farbe des Datums</string>
-    <string name="settings_line_clock_date">Das Datum unter der Uhr</string>
-    <string name="settings_clock_weather_color">Farbe des Wetters</string>
-    <string name="settings_line_clock_weather">Temperatur und Ort</string>
     <string name="settings_clock_color_white">Weiß</string>
-    <string name="settings_clock_color_grey">Grau</string>
-    <string name="settings_clock_color_accent">Akzent</string>
-    <string name="settings_clock_color_help">OK öffnet die Farbauswahl (Vorlagen, Palette oder Hex-Code), dieselbe wie bei der Akzentfarbe. Die Vorschau folgt jeder Änderung.</string>
-    <string name="settings_key_pick_color">Farbe wählen</string>
-    <string name="settings_line_trending_layout">Wie die Trend-Zeile aussieht</string>
     <string name="settings_home_shown">Angezeigt</string>
-    <string name="settings_home_hide_row">Diese Zeile ausblenden</string>
-    <string name="settings_home_show_row">Diese Zeile einblenden</string>
-    <string name="settings_home_move_row">Verschieben (▲ ▼, dann OK)</string>
     <string name="settings_line_remote_shortcuts_on">Aus behält Ihre Belegungen</string>
     <string name="settings_language_system_help">MonoTV folgt der Sprache des Fernsehers (derzeit <xliff:g id="language">%1$s</xliff:g>). Wählen Sie unten eine Sprache, um sie nur in MonoTV zu verwenden.</string>
     <string name="settings_language_pick_help"><xliff:g id="language">%1$s</xliff:g> in MonoTV verwenden, unabhängig von der Sprache des Fernsehers.</string>
@@ -1690,7 +1589,6 @@
     </plurals>
     <string name="settings_catchup_timezone_label">Zeitzone</string>
     <string name="settings_help_add_from_phone_mobile">Öffnen Sie die Adresse oder scannen Sie den Code im Browser eines beliebigen Geräts im selben WLAN – Computer, Tablet oder Fernseher –, füllen Sie dort Ihre Playlist aus und senden Sie sie hierher. Viel schneller, als eine URL auf dem Telefon zu tippen.</string>
-    <string name="settings_line_add_type_here_mobile">Xtream, M3U, Stalker oder Jellyfin</string>
     <string name="setup_local_file_hint_mobile">.m3u oder .m3u8 auf diesem Telefon</string>
     <plurals name="settings_sources_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> Quelle</item>

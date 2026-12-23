@@ -41,13 +41,10 @@
     <string name="search_nothing_in_list"><xliff:g id="list">%1$s</xliff:g>中暂时没有内容。</string>
     <string name="search_clear">清除</string>
     <string name="search_jump_to">前往</string>
-    <string name="search_open_series">打开剧集</string>
     <string name="search_movie">电影</string>
     <string name="search_series">剧集</string>
     <string name="search_channels">频道</string>
     <string name="search_on_tv">电视节目</string>
-    <string name="search_go_to_channel">前往频道</string>
-    <string name="search_go_to_movie">前往电影</string>
     <string name="search_clear_recent">清除最近搜索</string>
     <string name="search_field_hint">频道、电影和剧集</string>
     <string name="search_voice">语音搜索</string>
@@ -72,7 +69,6 @@
         <item quantity="other">正在加载你的媒体库 · 目前已有 <xliff:g id="count">%1$s</xliff:g> 部作品</item>
     </plurals>
     <string name="home_library_loading_trending">“当下热门”会随着媒体库加载逐步显示。</string>
-    <string name="home_no_preview">暂时没有可预览的内容。</string>
     <string name="home_no_rows">所有主屏幕内容行均已隐藏。</string>
     <string name="home_enable_rows">请前往设置 → 主屏幕，重新开启内容行。</string>
     <string name="home_start_watching">开始观看后，您的活动会显示在此处。</string>
@@ -138,8 +134,6 @@
     <string name="home_trending_style_hero">详细卡片</string>
     <string name="home_trending_style_posters">仅海报</string>
     <string name="home_trending_rank">热门第 <xliff:g id="rank">%1$d</xliff:g> 名 · <xliff:g id="section">%2$s</xliff:g></string>
-    <string name="home_trending_in_playlist">在你的播放列表中</string>
-    <string name="home_trending_style_full_bleed">全幅</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> 小时 <xliff:g id="minutes">%2$02d</xliff:g> 分钟</string>
     <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> 小时</string>
     <string name="home_time_left">剩余 <xliff:g id="duration">%1$s</xliff:g></string>
@@ -177,7 +171,6 @@
     <string name="home_trending_more_details">更多详情</string>
     <string name="home_trending_all_versions">全部版本</string>
     <string name="home_trending_why_menu">为什么显示此作品</string>
-    <string name="home_trending_pause">暂停</string>
     <string name="home_trending_unavailable">此版本已不可用</string>
     <string name="recording_notification_title">正在录制</string>
     <string name="auto_start_notification_channel">唤醒时自动启动</string>

@@ -22,9 +22,7 @@
     <string name="download_to_device_summary">Twój folder pobranych</string>
     <string name="download_servers">Serwery pobierania</string>
     <string name="download_server_add">Dodaj serwer</string>
-    <string name="download_server_address">Adres WebDAV</string>
     <string name="download_server_name">Nazwa (opcjonalnie)</string>
-    <string name="download_server_help">Pobrane pliki są zapisywane w folderze WebDAV, do którego Twoje konto może zapisywać, np. rclone, Nextcloud lub NAS. Nie można tu użyć adresu Jellyfin: Jellyfin służy tylko do odtwarzania.</string>
     <string name="download_server_plain_http">Ten adres zaczyna się od http://, więc hasło jest przesyłane bez szyfrowania. Użyj https://, jeśli serwer to obsługuje.</string>
     <string name="download_server_bad_address">Wpisz pełny adres, np. https://server/dav.</string>
     <string name="download_server_auth_failed">Serwer nie przyjął tej nazwy użytkownika lub hasła.</string>
@@ -42,7 +40,6 @@
     <string name="setup_webdav">WebDAV</string>
     <string name="settings_sources_online">Listy odtwarzania online</string>
     <string name="settings_sources_home">Serwery domowe</string>
-    <string name="settings_sources_add_webdav">Dodaj serwer WebDAV</string>
     <string name="settings_sources_webdav_use">Pobrane i Pliki</string>
     <string name="server_read_only">Tylko do odczytu</string>
     <string name="server_protection_failed">Ochrona SMB niedostępna</string>

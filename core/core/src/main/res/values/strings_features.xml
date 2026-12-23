@@ -85,8 +85,6 @@
     <string name="search_clear">Clear</string>
     <!-- Translators: Search-results section heading for jumping to a result in its native screen. -->
     <string name="search_jump_to">Jump to</string>
-    <!-- Translators: Action button in search results to open a series detail screen. -->
-    <string name="search_open_series">Open series</string>
     <!-- Translators: Content type label in search results. -->
     <string name="search_movie">Movie</string>
     <!-- Translators: Content type label in search results. -->
@@ -95,10 +93,6 @@
     <string name="search_channels">Channels</string>
     <!-- Translators: Search filter button and results heading for TV guide programmes (on now or later today) whose title matches, with the channel showing them. Not films or series from the catalogue. -->
     <string name="search_on_tv">TV Shows</string>
-    <!-- Translators: Key hint on a channel search result: OK takes you to the channel in Live TV (it does not play it). -->
-    <string name="search_go_to_channel">Go to channel</string>
-    <!-- Translators: Key hint on a movie search result: OK takes you to the movie in Movies (it does not play it). -->
-    <string name="search_go_to_movie">Go to movie</string>
     <!-- Translators: Button under the recent searches list that deletes them all. -->
     <string name="search_clear_recent">Clear recent searches</string>
     <!-- Translators: Placeholder in the empty search field. -->
@@ -146,8 +140,6 @@
     </plurals>
     <!-- Translators: Second line of the Home loading note, shown only while the Now Trending row is switched on but not showing yet. Use the same name for the row as elsewhere in the app. -->
     <string name="home_library_loading_trending">Now Trending appears as your library fills in.</string>
-    <!-- Translators: Empty-state message on the Home screen when nothing is available to preview. -->
-    <string name="home_no_preview">Nothing to preview yet.</string>
     <!-- Translators: Empty-state message when all Home rows are hidden. -->
     <string name="home_no_rows">All Home rows are hidden.</string>
     <!-- Translators: Instructional text when Home rows are hidden. Directs to Settings. -->
@@ -203,10 +195,6 @@
     <string name="home_trending_style_posters">Posters only</string>
     <!-- Translators: Eyebrow above the Trending title on Home. "rank" is its trending position; "section" is Movies or Series. -->
     <string name="home_trending_rank">#<xliff:g id="rank">%1$d</xliff:g> in Trending · <xliff:g id="section">%2$s</xliff:g></string>
-    <!-- Translators: Small tag beside that eyebrow: this trending title exists in the user's own playlist. Written in capitals. -->
-    <string name="home_trending_in_playlist">IN YOUR PLAYLIST</string>
-    <!-- Translators: Settings choice for the Trending layout on Home: artwork across the whole screen behind the title. -->
-    <string name="home_trending_style_full_bleed">Full-bleed</string>
     <!-- Translators: A running time or time left in hours and minutes, abbreviated, e.g. "1 h 05 min". -->
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> h <xliff:g id="minutes">%2$02d</xliff:g> min</string>
     <!-- Translators: A running time or time left of whole hours, abbreviated, with no minutes, e.g. "2 h". -->
@@ -253,7 +241,6 @@
     <string name="home_trending_all_versions">All versions</string>
     <!-- Translators: Menu item on a Home Trending title's long-press menu; opens the sheet explaining why the title is on Home. -->
     <string name="home_trending_why_menu">Why this title is here</string>
-    <string name="home_trending_pause">Pause</string>
     <string name="home_trending_unavailable">This version is no longer available</string>
     <!-- Translators: Home row description in Settings for "Continue Watching Movies". -->
     <string name="home_row_continue_movies_description">Movies with a saved position</string>
@@ -1032,8 +1019,6 @@
     <string name="home_row_new_movies">New movies</string>
     <!-- Translators: Home "For you" row title for recently released series. -->
     <string name="home_row_new_series">New series</string>
-    <!-- Translators: Home "For you" row title for recently released Arabic movies and series. -->
-    <string name="home_row_new_arabic">New Arabic</string>
     <!-- Translators: Card at the end of a Home row that opens the full Movies, Series, or Live section. -->
     <string name="home_see_all">See all</string>
     <!-- Translators: Empty-state title on the "For you" screen when no movies, series, or channels are available. -->

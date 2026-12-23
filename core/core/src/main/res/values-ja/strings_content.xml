@@ -25,7 +25,6 @@
     <string name="content_clock_current">現在時刻</string>
     <string name="content_media_overview">概要</string>
     <string name="content_media_cast">出演者</string>
-    <string name="content_media_press_back">戻るボタンを押すと閉じます</string>
     <string name="content_add_favourite">お気に入りに追加</string>
     <string name="content_remove_favourite">お気に入りから削除</string>
     <string name="content_favourite_added_named">お気に入りに追加しました: <xliff:g id="title">%1$s</xliff:g></string>
@@ -100,7 +99,6 @@
     <string name="content_season_episode_title">S<xliff:g id="season">%1$d</xliff:g> · E<xliff:g id="episode">%2$d</xliff:g> <xliff:g id="title">%3$s</xliff:g></string>
     <string name="content_season">シーズン<xliff:g id="season">%1$d</xliff:g></string>
     <string name="content_no_epg">EPGなし</string>
-    <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>
     <string name="content_catchup">見逃し配信</string>
     <string name="content_channel_archive">アーカイブ</string>
     <string name="content_play_external_short">外部プレーヤーで再生</string>
@@ -116,7 +114,6 @@
     <string name="content_match_epg">EPGを照合</string>
     <string name="content_catchup_title">見逃し配信 · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">巻き戻し · <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="content_catchup_prompt">最近の番組を選択して最初から再生してください。</string>
     <string name="content_catchup_empty">このチャンネルには最近の番組表データがまだありません — EPGが照合されていることを確認してください（チャンネルを長押しするか、「EPGを照合」を使用してください）。</string>
     <string name="content_catchup_jump">戻る位置…</string>
     <string name="content_catchup_jump_prompt">視聴を開始する時刻を選んでください。番組表は不要です。</string>
@@ -145,9 +142,7 @@
     <string name="content_subtitle_load_failed">字幕ファイルを読み込めませんでした。</string>
     <string name="content_all_playlists">すべてのプレイリスト</string>
     <string name="content_search_categories">カテゴリを検索…</string>
-    <string name="content_action_resume">再開</string>
     <string name="content_action_play">再生</string>
-    <string name="content_action_last_channel">前回のチャンネル</string>
     <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · 残り<xliff:g id="minutes">%2$d</xliff:g>分</string>
@@ -200,7 +195,6 @@
     <string name="content_download_watch_pause">ダウンロードを一時停止</string>
     <string name="content_downloads_starts_after">待機中 · <xliff:g id="title">%1$s</xliff:g>の後に開始</string>
     <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/秒</string>
-    <string name="content_epg_create_profile">番組表を表示するにはプロフィールを作成してください。</string>
     <string name="content_epg_filter_hides_all">現在のフィルターですべてのチャンネルが非表示です。並べ替えを変更すると番組表が表示されます。</string>
     <string name="content_epg_add_playlist">番組表を表示するにはプレイリストを追加してください。</string>
     <string name="content_epg_no_channels_query">「<xliff:g id="query">%1$s</xliff:g>」に一致する番組表チャンネルは見つかりませんでした。</string>
@@ -221,7 +215,6 @@
     <plurals name="content_epg_auto_matched_no_review">
         <item quantity="other"><xliff:g id="applied">%1$d</xliff:g>チャンネルを自動照合しました。</item>
     </plurals>
-    <string name="content_epg_title">番組表</string>
     <string name="content_epg_matching">照合中…</string>
     <string name="content_epg_empty">EPGが追加されていません。</string>
     <string name="content_epg_no_guide">番組表がありません。</string>
@@ -252,10 +245,6 @@
     <string name="content_epg_bits_separator">" · "</string>
     <string name="content_epg_watch_start">最初から再生</string>
     <string name="content_epg_watch_channel">チャンネルを視聴</string>
-    <string name="content_epg_favourite">お気に入りに追加</string>
-    <string name="content_epg_unfavourite">お気に入りから削除</string>
-    <string name="content_epg_player_choice_description">設定 › 見逃し配信で常に使用するプレーヤーを設定できます。</string>
-    <string name="content_epg_own_player">MonoTVプレーヤー</string>
     <string name="content_epg_external_player">外部プレーヤー</string>
     <string name="content_epg_time_offset">EPG時間オフセット</string>
     <string name="content_epg_shift_minutes"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="minutes">%2$s</xliff:g>分</string>
@@ -292,8 +281,6 @@
     <string name="content_epg_tomorrow">明日</string>
     <string name="content_epg_yesterday">昨日</string>
     <string name="content_epg_now_short">現在</string>
-    <string name="content_epg_sort_catchup_first">見逃し配信を先に</string>
-    <string name="content_epg_sort_favorites_first">お気に入りを先に</string>
     <string name="content_epg_order_title">チャンネルの並び順</string>
     <string name="content_epg_order_hint">次回もこの順で開きます</string>
     <string name="content_epg_category_hint">ライブTVと同じリスト</string>
@@ -301,7 +288,6 @@
     <string name="content_menu_group_record">録画</string>
     <string name="content_epg_after_time"><xliff:g id="time">%1$s</xliff:g>以降</string>
     <string name="content_reminder_set">リマインド設定済み</string>
-    <string name="content_live_list_view">リストビュー</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> チャンネルを照合</item>
     </plurals>
@@ -309,13 +295,10 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 件の照合を確認</item>
     </plurals>
     <string name="content_key_browse">閲覧</string>
-    <string name="content_key_channels">チャンネル</string>
     <string name="content_key_programmes">番組</string>
     <string name="content_key_menu">メニュー</string>
     <string name="content_key_enter">開く</string>
     <string name="content_key_select">選択</string>
-    <string name="content_key_unselect">選択解除</string>
-    <string name="content_key_page">ページ</string>
     <string name="content_history_overlay_hint">最近見たチャンネル（新しい順）</string>
     <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> 視聴済み</string>
     <string name="content_menu_group_show">表示</string>

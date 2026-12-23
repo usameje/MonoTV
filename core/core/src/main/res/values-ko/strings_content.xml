@@ -25,7 +25,6 @@
     <string name="content_clock_current">현재 시간</string>
     <string name="content_media_overview">개요</string>
     <string name="content_media_cast">출연진</string>
-    <string name="content_media_press_back">닫으려면 뒤로 버튼을 누르세요</string>
     <string name="content_add_favourite">즐겨찾기에 추가</string>
     <string name="content_remove_favourite">즐겨찾기에서 삭제</string>
     <string name="content_favourite_added_named">즐겨찾기에 추가됨: <xliff:g id="title">%1$s</xliff:g></string>
@@ -100,7 +99,6 @@
     <string name="content_season_episode_title">시즌 <xliff:g id="season">%1$d</xliff:g> · 에피소드 <xliff:g id="episode">%2$d</xliff:g> <xliff:g id="title">%3$s</xliff:g></string>
     <string name="content_season">시즌 <xliff:g id="season">%1$d</xliff:g></string>
     <string name="content_no_epg">EPG 없음</string>
-    <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>
     <string name="content_catchup">다시보기</string>
     <string name="content_channel_archive">아카이브</string>
     <string name="content_play_external_short">외부 플레이어에서 재생</string>
@@ -116,7 +114,6 @@
     <string name="content_match_epg">EPG 연결</string>
     <string name="content_catchup_title">다시보기 · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">되감기 · <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="content_catchup_prompt">최근 프로그램을 선택하여 처음부터 다시 재생하세요.</string>
     <string name="content_catchup_empty">이 채널의 최근 편성표 데이터가 아직 없습니다. EPG가 연결되어 있는지 확인하세요. 채널을 길게 누르거나 EPG 연결을 사용하면 됩니다.</string>
     <string name="content_catchup_jump">되돌아가기…</string>
     <string name="content_catchup_jump_prompt">시청을 시작할 시간을 선택하세요. 편성표가 필요 없습니다.</string>
@@ -145,9 +142,7 @@
     <string name="content_subtitle_load_failed">자막 파일을 불러오지 못했습니다.</string>
     <string name="content_all_playlists">모든 플레이리스트</string>
     <string name="content_search_categories">카테고리 검색…</string>
-    <string name="content_action_resume">이어보기</string>
     <string name="content_action_play">재생</string>
-    <string name="content_action_last_channel">마지막 채널</string>
     <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · <xliff:g id="minutes">%2$d</xliff:g>분 남음</string>
@@ -200,7 +195,6 @@
     <string name="content_download_watch_pause">다운로드 일시 중지</string>
     <string name="content_downloads_starts_after">대기 중 · <xliff:g id="title">%1$s</xliff:g> 다음에 시작</string>
     <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g>MB/s</string>
-    <string name="content_epg_create_profile">편성표를 보려면 프로필을 만드세요.</string>
     <string name="content_epg_filter_hides_all">현재 필터가 모든 채널을 숨기고 있습니다. 정렬을 바꾸면 편성표가 표시됩니다.</string>
     <string name="content_epg_add_playlist">편성표를 보려면 플레이리스트를 추가하세요.</string>
     <string name="content_epg_no_channels_query">“<xliff:g id="query">%1$s</xliff:g>”에 대한 편성표 채널을 찾지 못했습니다.</string>
@@ -221,7 +215,6 @@
     <plurals name="content_epg_auto_matched_no_review">
         <item quantity="other">채널 <xliff:g id="applied">%1$d</xliff:g>개를 자동으로 연결했습니다.</item>
     </plurals>
-    <string name="content_epg_title">TV 편성표</string>
     <string name="content_epg_matching">연결 중…</string>
     <string name="content_epg_empty">추가된 EPG가 없습니다.</string>
     <string name="content_epg_no_guide">편성표가 없습니다.</string>
@@ -252,10 +245,6 @@
     <string name="content_epg_bits_separator">" · "</string>
     <string name="content_epg_watch_start">처음부터 보기</string>
     <string name="content_epg_watch_channel">채널 시청</string>
-    <string name="content_epg_favourite">즐겨찾기에 추가</string>
-    <string name="content_epg_unfavourite">즐겨찾기에서 삭제</string>
-    <string name="content_epg_player_choice_description">설정 › 다시보기에서 항상 사용할 플레이어를 선택할 수 있습니다.</string>
-    <string name="content_epg_own_player">MonoTV 플레이어</string>
     <string name="content_epg_external_player">외부 플레이어</string>
     <string name="content_epg_time_offset">EPG 시간 오프셋</string>
     <string name="content_epg_shift_minutes"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="minutes">%2$s</xliff:g>분</string>
@@ -292,8 +281,6 @@
     <string name="content_epg_tomorrow">내일</string>
     <string name="content_epg_yesterday">어제</string>
     <string name="content_epg_now_short">지금</string>
-    <string name="content_epg_sort_catchup_first">다시보기 먼저</string>
-    <string name="content_epg_sort_favorites_first">즐겨찾기 먼저</string>
     <string name="content_epg_order_title">채널 정렬 기준</string>
     <string name="content_epg_order_hint">다음에도 이 순서로 열립니다</string>
     <string name="content_epg_category_hint">실시간 TV와 같은 목록</string>
@@ -301,7 +288,6 @@
     <string name="content_menu_group_record">녹화</string>
     <string name="content_epg_after_time"><xliff:g id="time">%1$s</xliff:g> 이후</string>
     <string name="content_reminder_set">알림 설정됨</string>
-    <string name="content_live_list_view">목록 보기</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="other">채널 <xliff:g id="count">%1$d</xliff:g>개 연결됨</item>
     </plurals>
@@ -309,13 +295,10 @@
         <item quantity="other">연결 <xliff:g id="count">%1$d</xliff:g>개 검토</item>
     </plurals>
     <string name="content_key_browse">탐색</string>
-    <string name="content_key_channels">채널</string>
     <string name="content_key_programmes">프로그램</string>
     <string name="content_key_menu">메뉴</string>
     <string name="content_key_enter">들어가기</string>
     <string name="content_key_select">선택</string>
-    <string name="content_key_unselect">선택 해제</string>
-    <string name="content_key_page">페이지</string>
     <string name="content_history_overlay_hint">최근에 본 채널, 최신순</string>
     <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> 시청함</string>
     <string name="content_menu_group_show">표시</string>

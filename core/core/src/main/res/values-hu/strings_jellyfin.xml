@@ -22,9 +22,7 @@
     <string name="download_to_device_summary">A letöltési mappád</string>
     <string name="download_servers">Letöltési szerverek</string>
     <string name="download_server_add">Szerver hozzáadása</string>
-    <string name="download_server_address">WebDAV-cím</string>
     <string name="download_server_name">Név (nem kötelező)</string>
-    <string name="download_server_help">A letöltések egy olyan WebDAV-mappába kerülnek, amelybe a fiókod írhat, például rclone, Nextcloud vagy egy NAS. Jellyfin-cím itt nem használható: a Jellyfin csak lejátszik.</string>
     <string name="download_server_plain_http">Ez a cím http://-vel kezdődik, így a jelszó titkosítatlanul utazik. Használj https://-t, ha a szerver támogatja.</string>
     <string name="download_server_bad_address">Adj meg egy teljes címet, például https://server/dav.</string>
     <string name="download_server_auth_failed">A szerver nem fogadta el ezt a felhasználónevet vagy jelszót.</string>
@@ -42,7 +40,6 @@
     <string name="setup_webdav">WebDAV</string>
     <string name="settings_sources_online">Online lejátszási listák</string>
     <string name="settings_sources_home">Otthoni szerverek</string>
-    <string name="settings_sources_add_webdav">WebDAV-szerver hozzáadása</string>
     <string name="settings_sources_webdav_use">Letöltések és Fájlok</string>
     <string name="server_read_only">Csak olvasható</string>
     <string name="server_protection_failed">Az SMB-védelem nem érhető el</string>

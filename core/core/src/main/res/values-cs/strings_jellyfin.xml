@@ -22,9 +22,7 @@
     <string name="download_to_device_summary">Vaše složka stahování</string>
     <string name="download_servers">Servery pro stahování</string>
     <string name="download_server_add">Přidat server</string>
-    <string name="download_server_address">Adresa WebDAV</string>
     <string name="download_server_name">Název (volitelné)</string>
-    <string name="download_server_help">Stahování se ukládá do složky WebDAV, do které může váš účet zapisovat, například rclone, Nextcloud nebo NAS. Adresu Jellyfin zde použít nelze: Jellyfin slouží jen k přehrávání.</string>
     <string name="download_server_plain_http">Tato adresa začíná http://, takže heslo putuje nešifrované. Použijte https://, pokud to server podporuje.</string>
     <string name="download_server_bad_address">Zadejte úplnou adresu, například https://server/dav.</string>
     <string name="download_server_auth_failed">Server nepřijal toto uživatelské jméno nebo heslo.</string>
@@ -42,7 +40,6 @@
     <string name="setup_webdav">WebDAV</string>
     <string name="settings_sources_online">Online playlisty</string>
     <string name="settings_sources_home">Domácí servery</string>
-    <string name="settings_sources_add_webdav">Přidat server WebDAV</string>
     <string name="settings_sources_webdav_use">Stahování a Soubory</string>
     <string name="server_read_only">Pouze pro čtení</string>
     <string name="server_protection_failed">Ochrana SMB není dostupná</string>

@@ -28,7 +28,6 @@
     <string name="content_clock_current">നിലവിലെ സമയം</string>
     <string name="content_media_overview">അവലോകനം</string>
     <string name="content_media_cast">അഭിനേതാക്കൾ</string>
-    <string name="content_media_press_back">അടയ്ക്കാൻ Back അമർത്തുക</string>
     <string name="content_add_favourite">പ്രിയപ്പെട്ടവയിലേക്ക് ചേർക്കുക</string>
     <string name="content_remove_favourite">പ്രിയപ്പെട്ടവയിൽ നിന്ന് നീക്കുക</string>
     <string name="content_favourite_added_named">പ്രിയപ്പെട്ടവയിലേക്ക് ചേർത്തു: <xliff:g id="title">%1$s</xliff:g></string>
@@ -109,7 +108,6 @@
     <string name="content_season_episode_title">S<xliff:g id="season">%1$d</xliff:g> · E<xliff:g id="episode">%2$d</xliff:g> <xliff:g id="title">%3$s</xliff:g></string>
     <string name="content_season">സീസൺ <xliff:g id="season">%1$d</xliff:g></string>
     <string name="content_no_epg">EPG ഇല്ല</string>
-    <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>
     <string name="content_catchup">ക്യാച്ച്-അപ്പ്</string>
     <string name="content_channel_archive">ആർക്കൈവ്</string>
     <string name="content_play_external_short">ബാഹ്യ പ്ലെയറിൽ പ്ലേ ചെയ്യുക</string>
@@ -125,7 +123,6 @@
     <string name="content_match_epg">EPG പൊരുത്തപ്പെടുത്തുക</string>
     <string name="content_catchup_title">ക്യാച്ച്-അപ്പ് · <xliff:g id="channel">%1$s</xliff:g></string>
     <string name="content_rewind_at">പിന്നോട്ട് · <xliff:g id="time">%1$s</xliff:g></string>
-    <string name="content_catchup_prompt">ആദ്യം മുതൽ വീണ്ടും പ്ലേ ചെയ്യാൻ അടുത്തിടെയുള്ള ഒരു പരിപാടി തിരഞ്ഞെടുക്കുക.</string>
     <string name="content_catchup_empty">ഈ ചാനലിനായി അടുത്തിടെയുള്ള ഗൈഡ് ഡാറ്റ ഇതുവരെ ലഭ്യമല്ല — ഇതിന്റെ EPG പൊരുത്തപ്പെടുത്തിയിട്ടുണ്ടെന്ന് ഉറപ്പാക്കുക (അതിൽ ദീർഘമായി അമർത്തുക, അല്ലെങ്കിൽ EPG പൊരുത്തപ്പെടുത്തുക ഉപയോഗിക്കുക).</string>
     <string name="content_catchup_jump">തിരികെ പോകുക…</string>
     <string name="content_catchup_jump_prompt">കാണാൻ തുടങ്ങേണ്ട സമയം തിരഞ്ഞെടുക്കുക. ഗൈഡ് ആവശ്യമില്ല.</string>
@@ -154,9 +151,7 @@
     <string name="content_subtitle_load_failed">സബ്‌ടൈറ്റിൽ ഫയൽ ലോഡ് ചെയ്യാനായില്ല.</string>
     <string name="content_all_playlists">എല്ലാ പ്ലേലിസ്റ്റുകളും</string>
     <string name="content_search_categories">വിഭാഗങ്ങൾ തിരയുക…</string>
-    <string name="content_action_resume">തുടരുക</string>
     <string name="content_action_play">പ്ലേ ചെയ്യുക</string>
-    <string name="content_action_last_channel">അവസാന ചാനൽ</string>
     <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · <xliff:g id="minutes">%2$d</xliff:g> മിനിറ്റ് ശേഷിക്കുന്നു</string>
@@ -209,7 +204,6 @@
     <string name="content_download_watch_pause">ഡൗൺലോഡ് താൽക്കാലികമായി നിർത്തുക</string>
     <string name="content_downloads_starts_after">ക്യൂവിൽ · <xliff:g id="title">%1$s</xliff:g> കഴിഞ്ഞ് ആരംഭിക്കും</string>
     <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/s</string>
-    <string name="content_epg_create_profile">ഗൈഡ് കാണാൻ ഒരു പ്രൊഫൈൽ സൃഷ്ടിക്കുക.</string>
     <string name="content_epg_filter_hides_all">നിലവിലെ ഫിൽട്ടർ എല്ലാ ചാനലുകളും മറയ്ക്കുന്നു. ഗൈഡ് കാണാൻ ക്രമം മാറ്റുക.</string>
     <string name="content_epg_add_playlist">ഗൈഡ് കാണാൻ ഒരു പ്ലേലിസ്റ്റ് ചേർക്കുക.</string>
     <string name="content_epg_no_channels_query">“<xliff:g id="query">%1$s</xliff:g>” എന്നതിനായി പരിപാടികളുടെ ഗൈഡിലെ ചാനലുകളൊന്നും കണ്ടെത്തിയില്ല.</string>
@@ -233,7 +227,6 @@
         <item quantity="one"><xliff:g id="applied">%1$d</xliff:g> ചാനൽ സ്വയമേവ പൊരുത്തപ്പെടുത്തി.</item>
         <item quantity="other"><xliff:g id="applied">%1$d</xliff:g> ചാനലുകൾ സ്വയമേവ പൊരുത്തപ്പെടുത്തി.</item>
     </plurals>
-    <string name="content_epg_title">ടിവി ഗൈഡ്</string>
     <string name="content_epg_matching">പൊരുത്തപ്പെടുത്തുന്നു…</string>
     <string name="content_epg_empty">EPG ചേർത്തിട്ടില്ല.</string>
     <string name="content_epg_no_guide">ഗൈഡ് ലഭ്യമല്ല.</string>
@@ -264,10 +257,6 @@
     <string name="content_epg_bits_separator">" · "</string>
     <string name="content_epg_watch_start">ആദ്യം മുതൽ കാണുക</string>
     <string name="content_epg_watch_channel">ചാനൽ കാണുക</string>
-    <string name="content_epg_favourite">പ്രിയപ്പെട്ടതാക്കുക</string>
-    <string name="content_epg_unfavourite">പ്രിയപ്പെട്ടവയിൽ നിന്ന് നീക്കുക</string>
-    <string name="content_epg_player_choice_description">ക്രമീകരണങ്ങൾ › ക്യാച്ച്-അപ്പ് എന്നതിൽ സ്ഥിരമായൊരു തിരഞ്ഞെടുപ്പ് സജ്ജമാക്കുക.</string>
-    <string name="content_epg_own_player">MonoTV പ്ലെയർ</string>
     <string name="content_epg_external_player">ബാഹ്യ പ്ലെയർ</string>
     <string name="content_epg_time_offset">ഇപിജി സമയ ഓഫ്സെറ്റ്</string>
     <string name="content_epg_shift_minutes"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="minutes">%2$s</xliff:g>മി</string>
@@ -305,8 +294,6 @@
     <string name="content_epg_tomorrow">നാളെ</string>
     <string name="content_epg_yesterday">ഇന്നലെ</string>
     <string name="content_epg_now_short">ഇപ്പോൾ</string>
-    <string name="content_epg_sort_catchup_first">ക്യാച്ച്-അപ്പ് ആദ്യം</string>
-    <string name="content_epg_sort_favorites_first">പ്രിയപ്പെട്ടവ ആദ്യം</string>
     <string name="content_epg_order_title">ചാനലുകളുടെ ക്രമം</string>
     <string name="content_epg_order_hint">അടുത്ത തവണയും ഇങ്ങനെ തുറക്കും</string>
     <string name="content_epg_category_hint">തത്സമയ ടിവിയിലെ അതേ ലിസ്റ്റ്</string>
@@ -314,7 +301,6 @@
     <string name="content_menu_group_record">റെക്കോർഡിംഗ്</string>
     <string name="content_epg_after_time"><xliff:g id="time">%1$s</xliff:g>-ന് ശേഷം</string>
     <string name="content_reminder_set">ഓർമ്മപ്പെടുത്തൽ സജ്ജമാക്കി</string>
-    <string name="content_live_list_view">ലിസ്റ്റ് കാഴ്ച</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ചാനൽ പൊരുത്തപ്പെടുത്തി</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ചാനലുകൾ പൊരുത്തപ്പെടുത്തി</item>
@@ -324,13 +310,10 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> പൊരുത്തങ്ങൾ അവലോകനം ചെയ്യുക</item>
     </plurals>
     <string name="content_key_browse">ബ്രൗസ്</string>
-    <string name="content_key_channels">ചാനലുകൾ</string>
     <string name="content_key_programmes">പരിപാടികൾ</string>
     <string name="content_key_menu">മെനു</string>
     <string name="content_key_enter">തുറക്കുക</string>
     <string name="content_key_select">തിരഞ്ഞെടുക്കുക</string>
-    <string name="content_key_unselect">ഒഴിവാക്കുക</string>
-    <string name="content_key_page">പേജ്</string>
     <string name="content_history_overlay_hint">നിങ്ങൾ അടുത്തിടെ കണ്ട ചാനലുകൾ, പുതിയത് ആദ്യം</string>
     <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> കണ്ടു</string>
     <string name="content_menu_group_show">കാണിക്കുക</string>

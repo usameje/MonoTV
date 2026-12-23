@@ -41,13 +41,10 @@
     <string name="search_nothing_in_list">Henüz <xliff:g id="list">%1$s</xliff:g> listesinde hiçbir şey yok.</string>
     <string name="search_clear">Temizle</string>
     <string name="search_jump_to">Şuraya git</string>
-    <string name="search_open_series">Diziyi aç</string>
     <string name="search_movie">Film</string>
     <string name="search_series">Dizi</string>
     <string name="search_channels">Kanallar</string>
     <string name="search_on_tv">TV Programları</string>
-    <string name="search_go_to_channel">Kanala git</string>
-    <string name="search_go_to_movie">Filme git</string>
     <string name="search_clear_recent">Son aramaları temizle</string>
     <string name="search_field_hint">Kanallar, filmler ve diziler</string>
     <string name="search_voice">Sesli arama</string>
@@ -75,7 +72,6 @@
         <item quantity="other">Kitaplığınız yükleniyor · şimdiye kadar <xliff:g id="count">%1$s</xliff:g> içerik</item>
     </plurals>
     <string name="home_library_loading_trending">Şu Anda Trend Olanlar, kitaplığınız doldukça görünür.</string>
-    <string name="home_no_preview">Henüz önizlenecek bir şey yok.</string>
     <string name="home_no_rows">Tüm ana ekran satırları gizli.</string>
     <string name="home_enable_rows">Ayarlar → Ana ekran bölümünden satırları yeniden açın.</string>
     <string name="home_start_watching">Etkinliğinizi burada görmek için izlemeye başlayın.</string>
@@ -144,8 +140,6 @@
     <string name="home_trending_style_hero">Ayrıntılı kart</string>
     <string name="home_trending_style_posters">Yalnızca posterler</string>
     <string name="home_trending_rank">Trendlerde #<xliff:g id="rank">%1$d</xliff:g> · <xliff:g id="section">%2$s</xliff:g></string>
-    <string name="home_trending_in_playlist">OYNATMA LİSTENDE</string>
-    <string name="home_trending_style_full_bleed">Tam ekran</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> sa <xliff:g id="minutes">%2$02d</xliff:g> dk</string>
     <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> sa</string>
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> kaldı</string>
@@ -187,7 +181,6 @@
     <string name="home_trending_more_details">Daha Fazla Ayrıntı</string>
     <string name="home_trending_all_versions">Tüm sürümler</string>
     <string name="home_trending_why_menu">Bu başlık neden burada</string>
-    <string name="home_trending_pause">Duraklat</string>
     <string name="home_trending_unavailable">Bu sürüm artık kullanılamıyor</string>
     <string name="recording_notification_title">Kaydediliyor</string>
     <string name="auto_start_notification_channel">Uyanınca otomatik başlat</string>

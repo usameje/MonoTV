@@ -22,9 +22,7 @@
     <string name="download_to_device_summary">Ваша папка завантажень</string>
     <string name="download_servers">Сервери завантажень</string>
     <string name="download_server_add">Додати сервер</string>
-    <string name="download_server_address">Адреса WebDAV</string>
     <string name="download_server_name">Назва (необов’язково)</string>
-    <string name="download_server_help">Завантаження зберігаються в папку WebDAV, до якої може записувати ваш обліковий запис, наприклад rclone, Nextcloud або NAS. Адреса Jellyfin тут не підійде: Jellyfin лише відтворює.</string>
     <string name="download_server_plain_http">Ця адреса починається з http://, тому пароль передається без шифрування. Використовуйте https://, якщо сервер це підтримує.</string>
     <string name="download_server_bad_address">Введіть повну адресу, наприклад https://server/dav.</string>
     <string name="download_server_auth_failed">Сервер не прийняв це ім’я користувача або пароль.</string>
@@ -42,7 +40,6 @@
     <string name="setup_webdav">WebDAV</string>
     <string name="settings_sources_online">Онлайн-плейлисти</string>
     <string name="settings_sources_home">Домашні сервери</string>
-    <string name="settings_sources_add_webdav">Додати сервер WebDAV</string>
     <string name="settings_sources_webdav_use">Завантаження і Файли</string>
     <string name="server_read_only">Лише читання</string>
     <string name="server_protection_failed">Захист SMB недоступний</string>

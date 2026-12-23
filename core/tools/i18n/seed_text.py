@@ -90,7 +90,8 @@ class SeedValidationError(SeedTextError):
 
 # --- tokenize / detokenize -----------------------------------------------------
 
-_XLIFF_RE = re.compile(r"<xliff:g\b[^>]*>.*?</xliff:g>", re.DOTALL)
+# An indexed placeholder that is not wrapped in one (a bare ``%1$s``) is protected the same way.
+_XLIFF_RE = re.compile(r"<xliff:g\b[^>]*>.*?</xliff:g>|(?<!%)%[1-9]\d*\$[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z]", re.DOTALL)
 # A Unicode Private Use Area character brackets each token. Real translator or model
 # text should never contain it; if it does, tokenize() raises rather than trusting it.
 _TOKEN_MARKER = ""
@@ -98,10 +99,10 @@ _TOKEN_RE = re.compile(_TOKEN_MARKER + r"XLF(\d+)" + _TOKEN_MARKER)
 
 
 def tokenize(raw: str) -> tuple[str, list[str]]:
-    """Replace every ``<xliff:g>`` element with an opaque token.
+    """Replace every ``<xliff:g>`` element and bare indexed placeholder with an opaque token.
 
     Returns (tokenized_text, originals) where originals[i] is the exact source XML of
-    the i-th xliff element in document order. Raises if the token marker already
+    the i-th one in document order. Raises if the token marker already
     appears in the source text (a naturally colliding token must never be trusted).
     """
     if _TOKEN_MARKER in raw:

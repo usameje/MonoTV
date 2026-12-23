@@ -41,13 +41,10 @@
     <string name="search_nothing_in_list">Todavía no hay nada en <xliff:g id="list">%1$s</xliff:g>.</string>
     <string name="search_clear">Borrar</string>
     <string name="search_jump_to">Ir a</string>
-    <string name="search_open_series">Abrir serie</string>
     <string name="search_movie">Película</string>
     <string name="search_series">Serie</string>
     <string name="search_channels">Canales</string>
     <string name="search_on_tv">Programas de TV</string>
-    <string name="search_go_to_channel">Ir al canal</string>
-    <string name="search_go_to_movie">Ir a la película</string>
     <string name="search_clear_recent">Borrar búsquedas recientes</string>
     <string name="search_field_hint">Canales, películas y series</string>
     <string name="search_voice">Búsqueda por voz</string>
@@ -78,7 +75,6 @@
         <item quantity="other">Cargando tu biblioteca · <xliff:g id="count">%1$s</xliff:g> títulos hasta ahora</item>
     </plurals>
     <string name="home_library_loading_trending">Tendencias del momento aparecerá a medida que se cargue tu biblioteca.</string>
-    <string name="home_no_preview">Todavía no hay nada para previsualizar.</string>
     <string name="home_no_rows">Todas las filas de la pantalla de inicio están ocultas.</string>
     <string name="home_enable_rows">Vuelve a activar las filas en Configuración → Pantalla de inicio.</string>
     <string name="home_start_watching">Comienza a ver contenido para que tu actividad aparezca aquí.</string>
@@ -150,8 +146,6 @@
     <string name="home_trending_style_hero">Tarjeta detallada</string>
     <string name="home_trending_style_posters">Solo pósteres</string>
     <string name="home_trending_rank">N.º <xliff:g id="rank">%1$d</xliff:g> en Tendencias · <xliff:g id="section">%2$s</xliff:g></string>
-    <string name="home_trending_in_playlist">EN TU LISTA</string>
-    <string name="home_trending_style_full_bleed">Pantalla completa</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> h <xliff:g id="minutes">%2$02d</xliff:g> min</string>
     <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> h</string>
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> restantes</string>
@@ -197,7 +191,6 @@
     <string name="home_trending_more_details">Más detalles</string>
     <string name="home_trending_all_versions">Todas las versiones</string>
     <string name="home_trending_why_menu">Por qué está aquí este título</string>
-    <string name="home_trending_pause">Pausar</string>
     <string name="home_trending_unavailable">Esta versión ya no está disponible</string>
     <string name="recording_notification_title">Grabando</string>
     <string name="auto_start_notification_channel">Inicio automático al reactivar</string>

@@ -41,13 +41,10 @@
     <string name="search_nothing_in_list">Oraindik ez dago ezer <xliff:g id="list">%1$s</xliff:g> zerrendan.</string>
     <string name="search_clear">Garbitu</string>
     <string name="search_jump_to">Joan hona</string>
-    <string name="search_open_series">Ireki telesaila</string>
     <string name="search_movie">Filma</string>
     <string name="search_series">Telesaila</string>
     <string name="search_channels">Kanalak</string>
     <string name="search_on_tv">Telebista-programak</string>
-    <string name="search_go_to_channel">Joan kanalera</string>
-    <string name="search_go_to_movie">Joan filmera</string>
     <string name="search_clear_recent">Garbitu azken bilaketak</string>
     <string name="search_field_hint">Kanalak, filmak eta telesailak</string>
     <string name="search_voice">Ahots bidezko bilaketa</string>
@@ -75,7 +72,6 @@
         <item quantity="other">Liburutegia kargatzen · <xliff:g id="count">%1$s</xliff:g> titulu orain arte</item>
     </plurals>
     <string name="home_library_loading_trending">Orain joeran dagoena liburutegia bete ahala agertuko da.</string>
-    <string name="home_no_preview">Oraindik ez dago aurreikusteko ezer.</string>
     <string name="home_no_rows">Hasierako errenkada guztiak ezkutatuta daude.</string>
     <string name="home_enable_rows">Aktibatu errenkadak berriro Ezarpenak → Hasierako pantaila atalean.</string>
     <string name="home_start_watching">Hasi ikusten zure jarduera hemen ikusteko.</string>
@@ -109,8 +105,6 @@
     <string name="home_trending_style_hero">Txartel zehatza</string>
     <string name="home_trending_style_posters">Posterrak soilik</string>
     <string name="home_trending_rank"><xliff:g id="rank">%1$d</xliff:g>. postua Joeretan · <xliff:g id="section">%2$s</xliff:g></string>
-    <string name="home_trending_in_playlist">ZURE ERREPRODUKZIO-ZERRENDAN</string>
-    <string name="home_trending_style_full_bleed">Pantaila osoa</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> h <xliff:g id="minutes">%2$02d</xliff:g> min</string>
     <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> h</string>
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> falta dira</string>
@@ -152,7 +146,6 @@
     <string name="home_trending_more_details">Xehetasun gehiago</string>
     <string name="home_trending_all_versions">Bertsio guztiak</string>
     <string name="home_trending_why_menu">Zergatik dagoen izenburu hau hemen</string>
-    <string name="home_trending_pause">Pausatu</string>
     <string name="home_trending_unavailable">Bertsio hau ez dago eskuragarri jada</string>
     <string name="home_row_continue_movies_description">Posizioa gordeta duten filmak</string>
     <string name="home_row_continue_series_description">Jarraitzeko edo hurrengo erreproduzitzeko atalak</string>

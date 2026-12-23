@@ -193,7 +193,6 @@
     <string name="settings_browsing_lists">Gezinme ve listeler</string>
     <string name="settings_browsing_description">Canlı TV, Filmler ve Diziler bölümlerindeki son kategoriyi ve son ögeyi hatırlayın</string>
     <string name="settings_home_root">Ana ekran</string>
-    <string name="settings_home_root_description">Ana ekrandaki satırları seçin, yeniden sıralayın ve filtreleyin</string>
     <string name="settings_metadata_root_description">Filmler ve Diziler için afişler, özetler, oyuncu kadroları ve puanlar</string>
     <string name="settings_download_folder">İndirme klasörü</string>
     <string name="settings_backup_restore">Yedekleme ve Geri Yükleme</string>
@@ -327,7 +326,7 @@
     <string name="settings_group_summary_profile">Profiller ve kimin neyi izleyebileceği</string>
     <string name="settings_group_summary_sources">Oynatma listeleri, rehber verileri ve saatleri</string>
     <string name="settings_group_summary_appearance">Tema, vurgu, cam, hareket ve yazı boyutu</string>
-    <string name="settings_group_summary_layout">Kenar çubuğu, paneller, listeler ve Ana ekran</string>
+    <string name="settings_group_summary_layout">Menü, listeler ve Ana ekran</string>
     <string name="settings_group_summary_content_metadata">Adlandırma, görseller ve altyazı hizmetleri</string>
     <string name="settings_vp_section_sound">Ses</string>
     <string name="settings_vp_cat_player">Oynatıcı</string>
@@ -462,7 +461,6 @@
     <string name="settings_live_rewind_step">Canlı geri sarma adımı</string>
     <string name="settings_live_rewind_step_description">Canlı bir kanalda geri ve ileri sarmanın ne kadar ilerlediği: geri izleme arşivinde veya Canlı TV’yi duraklat ve geri sar ile kaydedilen kopyada.</string>
     <string name="settings_resume_playback">Oynatmaya devam et</string>
-    <string name="settings_resume_playback_description">Bir filmin veya bölümün kayıtlı oynatma konumu olduğunda ne yapılacağı.</string>
     <string name="settings_subtitle_appearance">Altyazı görünümü</string>
     <string name="settings_subtitle_appearance_description">Boyut, metin rengi, ekrandaki konum ve arka plan saydamlığı. Kapalıyken altyazılar varsayılan görünümlerini korur — buna yayıncıların Canlı TV altyazılarına eklediği biçimlendirme de dahildir.</string>
     <string name="settings_subtitle_size">Altyazı boyutu</string>
@@ -599,7 +597,6 @@
     <string name="settings_browsing_last_category_description">Bölümü Tümü yerine bıraktığınız kategoride yeniden açın.</string>
     <string name="settings_guide_follows_live">TV Rehberi Canlı TV’yi izlesin</string>
     <string name="settings_guide_follows_live_description">TV Rehberi’ni Canlı TV’nin kategorisinde aç.</string>
-    <string name="settings_help_guide_follows_live">Açık: TV Rehberi, Canlı TV’nin hatırladığı kategoride açılır ve TV Rehberi’nde seçtiğiniz kategori Canlı TV’nin de kategorisi olur. Kapalı: TV Rehberi kendi kategorisini korur.</string>
     <string name="settings_browsing_last_item">Son öğeyi hatırla</string>
     <string name="settings_browsing_last_item_description">Her kategori, en baştan başlamak yerine kendi kaydırma konumunu korur. Canlı TV ayrıca son odaklanılan kanalı geri getirir.</string>
     <string name="settings_browsing_live_categories">Canlı TV kategorileri</string>
@@ -1044,21 +1041,7 @@
     <string name="settings_surround_stereo_description">Yalnızca stereo — her zaman uygulamada kod çözün ve düz 2.0 ses gönderin. Bunu TV hoparlörlerinde veya stereo soundbar\'da, ya da ses görüntünün gerisinde kalıyorsa kullanın.</string>
     <string name="settings_surround_stereo_description_mobile">Yalnızca stereo — her zaman uygulamada kod çözün ve düz 2.0 ses gönderin. Bunu dahili hoparlör, kulaklık veya stereo soundbar için, ya da ses görüntünün gerisinde kalıyorsa kullanın.</string>
     <string name="settings_surround_forced_description">Surround — Dolby/DTS\'yi gerçek bir 5.1/7.1 alıcıya gönderin. Ses kesilirse veya takılırsa MonoTV yine de stereoya geri döner ve size bildirir.</string>
-    <string name="settings_panel_width">Panel genişliği ayarı</string>
-    <string name="settings_panel_width_description">Canlı TV, Filmler ve Diziler bölümlerindeki kategori, liste ve önizleme panellerini yeniden boyutlandırın.</string>
-    <string name="settings_vod_layout">Filmler ve Diziler düzeni</string>
-    <string name="settings_vod_layout_description">Ayrı paneller ya da görselin arka planı kapladığı sinematik bir görünüm</string>
-    <string name="settings_vod_layout_screen_description">Filmler ve Dizilerin nasıl görüneceğini seçin. Canlı TV ve bölüm listesi değişmez.</string>
-    <string name="settings_vod_layout_separate">Ayrı paneller</string>
-    <string name="settings_vod_layout_separate_description">Kategoriler, başlık listesi ve önizleme yan yana. Liste ve ızgara görünümlerini içerir.</string>
-    <string name="settings_vod_layout_cinematic">Sinematik</string>
-    <string name="settings_vod_layout_cinematic_description">Seçili başlığın görseli ekranı kaplar, ayrıntıları ise afiş ızgarasının üstünde görünür. Yalnızca ızgara.</string>
-    <string name="settings_search_keywords_vod_layout">düzen sinematik arka plan görsel paneller filmler diziler afiş görünüm ızgara</string>
-    <string name="settings_panel_width_details_height">Ayrıntı yüksekliği</string>
-    <string name="settings_panel_width_details_hint">Ayrıntı yüksekliğini azaltırsanız bir sıra afiş daha sığar; artırırsanız daha fazla konu ve oyuncu görünür.</string>
-    <string name="settings_panel_width_content_area">İçerik alanı</string>
     <string name="settings_search_keywords_epg_offset">epg program rehberi zaman farkı kaydırma saat dilimi doğu batı saatler</string>
-    <string name="settings_search_keywords_panel_width">panel genişliği boyut yeniden boyutlandır kategori liste önizleme afiş sütun düzen canlı tv filmler diziler</string>
     <string name="settings_search_keywords_live_preroll">ön arabellek ön kayıt ön yükleme arabelleğe alma arabellek oynatmadan önce yeniden arabelleğe alma takılma donma yayın listesi başına</string>
     <string name="settings_detailed_playback_logging">Ayrıntılı oynatma günlüğü</string>
     <string name="settings_search_keywords_detailed_logging">tanılama ayrıntılı iz logcat hata ayıklama rapor hata canlı yayın motoru</string>
@@ -1072,18 +1055,7 @@
     <string name="settings_video_seconds"><xliff:g id="seconds">%1$d</xliff:g> saniyelik video</string>
     <string name="settings_epg_offset_root_description">Bir yayının saatleri gerçekte yayınlananla uyuşmadığında tüm rehberi kaydırır. Tek bir kanal, kendi uzun basma menüsünden (Canlı TV veya Rehber) ayrıca kaydırılabilir — ortak bir rehber kullanan Doğu/Batı sürümleri için olan budur.</string>
     <string name="settings_epg_offset_dialog_description">Rehberdeki her programı taşır. Tüm akış yanlış saatteyse bunu kullanın; tek bir kanal için (ortak bir rehber kullanan Doğu/Batı sürümü) Canlı TV veya Rehber\'de kanala uzun basın ve kendi kaydırma değerini orada ayarlayın.</string>
-    <string name="settings_panel_width_summary">Kategori <xliff:g id="category">%1$d</xliff:g>%% · Liste <xliff:g id="list">%2$d</xliff:g>%% · <xliff:g id="preview_label">%3$s</xliff:g> <xliff:g id="preview">%4$d</xliff:g>%%</string>
-    <string name="settings_panel_width_help">• Üç panel tek bir satırı paylaşır, bu yüzden yüzdelerinin toplamı %%100 olmalıdır.\n• Bir paneli genişletirseniz kaydetmeden önce aynı miktarı başka bir panelden kısmanız gerekir.\n• Sıfırla, bir bölümü bu ekranın başladığı standart genişliklere döndürür.\n• Bir bölümü kapatmak, değerlerinizi kaybetmeden standart düzenine döndürür.\n• Film ve dizi afişleri otomatik olarak yeniden yerleşir; bu nedenle daha dar bir liste satır başına daha az afiş gösterir.</string>
     <string name="settings_panel_width_preview">Önizleme</string>
-    <string name="settings_panel_width_poster">Afiş</string>
-    <string name="settings_panel_width_dialog_title"><xliff:g id="section">%1$s</xliff:g> panel genişlikleri</string>
-    <string name="settings_panel_width_customize">Paneli kişiselleştir</string>
-    <string name="settings_panel_width_category">Kategori paneli</string>
-    <string name="settings_panel_width_list">Liste paneli</string>
-    <string name="settings_panel_width_preview_panel"><xliff:g id="label">%1$s</xliff:g> paneli</string>
-    <string name="settings_panel_width_total">Toplam boyut</string>
-    <string name="settings_panel_width_invalid_total">Toplam boyut <xliff:g id="total">%1$d</xliff:g>%%. %%100 olması gerekiyor — lütfen ayarlayın.</string>
-    <string name="settings_language_help_translate">MonoTV\'yi kendi dilinize çevirmeye yardım edin</string>
     <string name="settings_auto_frame_rate_warning_suffix">Bu TV\'de önerilmez: Android 12 altında hız sorunsuz değiştirilemez.</string>
     <string name="settings_auto_frame_rate_warning_title">Bu TV\'de önerilmez</string>
     <string name="settings_auto_frame_rate_warning_title_mobile">Bu cihazda önerilmez</string>
@@ -1091,10 +1063,6 @@
     <string name="settings_auto_frame_rate_warning_description_mobile">Bu cihaz Android <xliff:g id="android_version">%1$s</xliff:g> sürümüyle çalışıyor. Android 12\'den önceki sürümlerde cihaz, MonoTV\'ye hangi yenileme hızlarına sorunsuz geçebileceğini bildiremez; bu yüzden hızı değiştirmek ekranın bir iki saniyeliğine kararmasına neden olabilir — bazen bir program sırasında birden fazla kez.\n\nBurada otomatik yenileme hızını kapalı bırakmanızı öneririz. Ekranınız sorunsuz geçiş yapıyorsa açıp deneyin: istediğiniz zaman geri değiştirebilirsiniz.</string>
     <string name="settings_auto_frame_rate_keep_off">Kapalı bırak</string>
     <string name="settings_auto_frame_rate_turn_on_anyway">Yine de aç</string>
-    <string name="settings_panel_width_disable_preview_title">Canlı Önizleme videosu kapatılsın mı?</string>
-    <string name="settings_panel_width_disable_preview_description">Canlı Önizleme videosu şu anda açık. Önizleme panelini gizlemek videoyu kapatır ve Panel Genişliği Ayarı\'nda Önizleme paneline bir genişlik verene kadar video yeniden açılamaz.</string>
-    <string name="settings_live_preview_panel_hidden_title">Canlı Önizleme videosu kullanılamıyor</string>
-    <string name="settings_live_preview_panel_hidden_description">Canlı TV Önizleme paneli gizli. Önizleme videosunu açmadan önce Panel Genişliği Ayarı\'nda bu panele %%0\'ın üzerinde bir genişlik verin.</string>
     <string name="settings_font_customization">Yazı tipi özelleştirme</string>
     <string name="settings_font_customization_description">Ana arayüz ve açılır pencereler için metin boyutu ve yazı tipleri</string>
     <string name="settings_font_size">Yazı tipi boyutu</string>
@@ -1133,12 +1101,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> eşleşme</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> eşleşme</item>
     </plurals>
-    <string name="settings_guide_width">Rehber sütun genişlikleri</string>
-    <string name="settings_guide_width_description">TV rehberindeki kanal listesi ve EPG zaman çizelgesinin genişliğini değiştirin.</string>
-    <string name="settings_search_keywords_guide_width">rehber epg kanal liste zaman çizelgesi sütun panel genişlik boyut düzen</string>
-    <string name="settings_guide_width_summary">Kanal listesi %1$d%% · EPG zaman çizelgesi %2$d%%</string>
-    <string name="settings_guide_width_help">• Kanal listesi ve EPG zaman çizelgesi aynı satırı paylaşır; toplamları 100%% olmalıdır.\n• Kanal listesini genişletmek zaman çizelgesinin daha azını gösterir; program süreleri ve zaman ölçeği değişmez.\n• Her iki sütun da en az 10%% genişliğinde kalır.\n• Sıfırla, kanal listesini 10%% ve EPG zaman çizelgesini 90%% yapar.\n• Özelleştirmeyi kapatmak, değerlerinizi silmeden standart düzeni geri yükler.</string>
-    <string name="settings_guide_width_channels">Kanal listesi</string>
     <string name="settings_selection_highlight">Seçim vurgusu</string>
     <string name="settings_selection_highlight_description">Seçili öğenin çevresindeki çerçevenin rengi ve kalınlığı</string>
     <string name="settings_background_playback">Arka planda oynatma</string>
@@ -1337,21 +1299,6 @@
     <string name="app_icon_restart_title">MonoTV yeniden başlatılsın mı?</string>
     <string name="app_icon_restart_now">Şimdi yeniden başlat</string>
     <string name="settings_navigation">Gezinme</string>
-    <string name="settings_navigation_description">Soldaki menünün nasıl davranacağı</string>
-    <string name="settings_nav_floating">Yüzen</string>
-    <string name="settings_nav_floating_desc">İçeriğin üstünde; gezinirken gizlenir, kenarda ◀ geri getirir</string>
-    <string name="settings_nav_docked">Sabit</string>
-    <string name="settings_nav_docked_desc">Her zaman ekranda; içerik yer açar</string>
-    <string name="settings_nav_hide_after">Şu süreden sonra gizle</string>
-    <string name="settings_nav_hide_after_desc">Yalnızca yüzen: odak ayrıldıktan sonra çubuğun ne kadar bekleyeceği</string>
-    <string name="settings_nav_widen">Odakta genişlet</string>
-    <string name="settings_nav_widen_desc">Sabit ve kompakt: menü odaktayken adları içeriğin üzerinde gösterir</string>
-    <string name="settings_nav_menu_labels">Menü etiketleri</string>
-    <string name="settings_nav_menu_labels_desc">Simgelerin yanındaki bölüm adları: hiçbir zaman, çubuk odaktayken veya her zaman</string>
-    <string name="settings_nav_menu_labels_focused">Odaktayken</string>
-    <string name="settings_nav_menu_labels_always">Her zaman</string>
-    <string name="settings_nav_menu_labels_summary">Etiketler: <xliff:g id="choice">%1$s</xliff:g></string>
-    <string name="settings_search_keywords_menu_labels">etiketler, adlar, metin, yalnızca simgeler, çubuk, kenar çubuğu, menü, genişlet, geniş</string>
     <string name="settings_nav_menu_items">Menü öğeleri</string>
     <string name="settings_nav_menu_items_desc">Dinamik: çalma listesinin içeriğine göre · Sabit: kendiniz seçin</string>
     <string name="settings_nav_bar">Çubuk</string>
@@ -1361,33 +1308,12 @@
     <string name="settings_nav_hide_scrolling_desc">Aşağı kaydırınca çubuk kaybolur, yukarı kaydırınca geri gelir</string>
     <string name="settings_sheet_counts">Sayıları göster</string>
     <string name="settings_sheet_counts_desc">Panellerde kanal ve başlık sayıları</string>
-    <string name="settings_search_keywords_navigation">çubuk, kenar çubuğu, menü, gezinme, gizle, yüzen, sabit, boyut, kompakt, geniş, uzunluk, tam yükseklik</string>
     <string name="settings_breadcrumb_eyebrow"><xliff:g id="section">%1$s</xliff:g> · <xliff:g id="group">%2$s</xliff:g></string>
-    <string name="settings_nav_size_desc">Kompakt: simgeler · Normal: adlar · Geniş: adlar ve sayılar · Çok geniş: ayrıntılarla</string>
-    <string name="settings_nav_size_compact">Kompakt</string>
-    <string name="settings_nav_size_normal">Normal</string>
-    <string name="settings_nav_size_wide">Geniş</string>
-    <string name="settings_nav_size_extra_wide">Çok geniş</string>
-    <string name="settings_nav_length">Uzunluk</string>
-    <string name="settings_nav_length_desc">Öğelere göre ya da ekranın tam yüksekliği</string>
-    <string name="settings_nav_length_fit">Öğelere göre</string>
-    <string name="settings_nav_length_full">Tam yükseklik</string>
-    <string name="settings_nav_hide_after_half">0,5 saniye</string>
     <plurals name="settings_nav_hide_after_seconds">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> saniye</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> saniye</item>
     </plurals>
-    <string name="settings_live_layout">Canlı TV düzeni</string>
-    <string name="settings_live_layout_description">Kategoriler bir panelde veya her zaman ekranda</string>
-    <string name="settings_live_layout_stage">Sahne</string>
-    <string name="settings_live_layout_stage_description">Kategorileri açmak için sola basın. Kanal listesi ve önizleme tüm genişliği kullanır.</string>
-    <string name="settings_live_layout_separate_description">Kategoriler, kanal listesi ve önizleme yan yana.</string>
-    <string name="settings_search_keywords_live_layout">düzen canlı tv kanallar kategoriler panel paneller sahne</string>
-    <string name="settings_panel_width_live_sheet">Kategori paneli</string>
-    <string name="settings_panel_width_live_sheet_hint">Sola basınca kategorilerin listenin üzerinde ne kadar geniş açılacağı. %%100’e dahil değildir.</string>
-    <string name="settings_panel_width_summary_stage">Kategori paneli %%<xliff:g id="sheet">%1$d</xliff:g> · Liste %%<xliff:g id="list">%2$d</xliff:g> · Önizleme %%<xliff:g id="preview">%3$d</xliff:g></string>
     <string name="settings_live_opens_in">Canlı TV açılış görünümü</string>
-    <string name="settings_live_opens_in_description">Canlı TV kanal listesiyle ya da rehber ızgarasıyla açılsın. Rehber görünümü düğmesi de bunu değiştirir.</string>
     <string name="settings_reminders">Program hatırlatıcıları</string>
     <string name="settings_reminders_description">Hatırlatıcı kurduğunuz bir program başlamak üzereyken ne olacağı.</string>
     <string name="settings_reminder_ask">Geçmeden önce sor</string>
@@ -1397,9 +1323,6 @@
     <string name="settings_reminder_lead_description">Hatırlatmanın program başlamadan ne kadar önce geleceği.</string>
     <string name="settings_reminder_at_start">Başlarken</string>
     <string name="settings_search_keywords_reminders">hatırlatıcı bildirim program başlangıç geç</string>
-    <string name="settings_search_keywords_live_opens_in">canlı tv açılış başlangıç liste rehber ızgara görünüm</string>
-    <string name="settings_panel_width_summary_cinematic">Kategori paneli <xliff:g id="sheet">%1$d</xliff:g>%% · Ayrıntı yüksekliği <xliff:g id="height">%2$d</xliff:g>%%</string>
-    <string name="settings_panel_width_cinematic_sheet_hint">Sol tuşla başlıkların üzerinde açılan kategorilerin genişliği.</string>
     <string name="settings_key_change">Değiştir</string>
     <string name="settings_key_switch">Aç/kapat</string>
     <string name="settings_key_open">Aç</string>
@@ -1423,9 +1346,6 @@
     <string name="settings_line_animations">Kapalıyken düşük güçlü TV kutularında daha akıcı</string>
     <string name="settings_line_weather">Sağ üstte hava durumu: konum ve °C / °F</string>
     <string name="settings_line_live_opens_in">Kanal listesi veya rehber tablosu</string>
-    <string name="settings_line_vod_layout">Ayrı paneller veya tek sinematik görünüm</string>
-    <string name="settings_line_panel_width">Kategori, liste ve önizleme genişlikleri</string>
-    <string name="settings_line_guide_width">Kanal listesi ve zaman çizelgesi</string>
     <string name="settings_line_browsing">Son kategoriyi ve öğeyi hatırlayın</string>
     <string name="settings_line_home">Satırları seçin, sıralayın ve süzün</string>
     <string name="settings_line_content_menus">Her menüdeki işlemleri yeniden düzenleyin veya gizleyin</string>
@@ -1502,17 +1422,14 @@
     <string name="settings_help_playlists">Bir bağlantıdan, Xtream girişinden, Stalker portalından, Jellyfin sunucusundan veya dosyadan oynatma listesi ekleyin, yeniden eşitleyin ya da kaldırın.</string>
     <string name="settings_help_epg_sources">Bir XMLTV rehber kaynağını bağlantısıyla ekleyin, yenileyin veya kaldırın. Kaynaklar TV Rehberi’ni ve Canlı TV’deki program satırlarını doldurur.</string>
     <string name="settings_help_guide_days">Rehberin ileriye dönük kaç günlük programı sakladığı. Daha az gün, daha hızlı yenileme ve daha küçük veritabanı demektir.</string>
-    <string name="settings_help_catchup_timezone">Geriye dönük izleme, programları sağlayıcınızın arşivinden oynatır. Otomatik, sağlayıcınızın bildirdiği saat dilimini, bildirmiyorsa TV’nin kendi saatini kullanır; yine de yanlış saatte başlıyorsa sabit bir UTC farkı seçin. Hangi oynatıcının kullanılacağını da burada seçersiniz.</string>
+    <string name="settings_help_catchup_timezone">Geriye dönük izleme, programları sağlayıcınızın arşivinden oynatır. Otomatik, sağlayıcınızın bildirdiği saat dilimini, bildirmiyorsa TV’nin kendi saatini kullanır; yine de yanlış saatte başlıyorsa sabit bir UTC farkı seçin.</string>
     <string name="settings_help_accent">Düğmeleri, odak parıltısını, ilerleme çubuklarını ve vurguları her yerde renklendirir. Hazır bir renk seçin veya palet ve istediğiniz onaltılık kod için OK’ye basın.</string>
     <string name="settings_help_focus">Odaktaki öğenin çevresindeki halka. Kanepeden kolayca izlenebilmesi için rengini ve kalınlığını seçin.</string>
     <string name="settings_help_fonts">MonoTV’nin her yerinde kullanılan yazı tipi ve metin boyutu. Açılır pencereler de aynı yazı tipini kullanır.</string>
     <string name="settings_help_popup_size">Açılır pencereleri, menüleri ve iletişim kutularını bir bütün olarak büyütür veya küçültür. Sıkışık göründüklerinde ya da ekranın çok fazlasını kapladıklarında kullanın.</string>
     <string name="settings_help_zoom">Ekrandaki her şeyi ölçekler. Büyük boyut uzaktan daha kolay okunur, küçük boyut daha fazlasını sığdırır. %%<xliff:g id="zoom">%1$d</xliff:g>’in altında az belleğe sahip TV kutularında bellek tükenebilir.</string>
     <string name="settings_help_animations">Açıkken paneller, menüler ve odak akıcı biçimde hareket eder. Kapalıyken her değişiklik anında olur.</string>
-    <string name="settings_help_navigation">Yüzen: menü içeriğin üzerinde küçük bir kapsül olarak durur ve sola gittiğinizde açılır. Sabit: her zaman kendi yerini kaplar. Boyut, yalnızca simgelerden sayılara ve ayrıntılara kadar ne kadar göstereceğini belirler.</string>
-    <string name="settings_help_live_layout">Stage, kategorileri ◀ ile kayarak gelen bir panelde gösterir; böylece kanal listesi ve önizleme yer kazanır. Ayrı, kategorileri listenin yanında ekranda tutar.</string>
-    <string name="settings_help_vod_layout">Sinematik, odaktaki başlığın görselini afiş ızgarasının arkasında gösterir. Ayrı, kategorileri, başlıkları ve ayrıntıları yan yana gösterir.</string>
-    <string name="settings_help_home">Ana sayfanın hangi satırları hangi sırayla göstereceğini ve Şu an trend satırının nasıl görüneceğini seçin.</string>
+    <string name="settings_help_home">Ana sayfanın hangi satırları göstereceğini seçin.</string>
     <string name="settings_help_customize">Hiç izlemediğiniz kategorileri ve öğeleri gizleyin, kategorilere kendi adlarınızı verin ve kendi sıranıza koyun. Gizlenenler buradan geri gelir, asla kaybolmaz.</string>
     <string name="settings_help_brand_accent">Menüdeki, Hakkında bölümündeki ve kurulumdaki MonoTV logosu oynat üçgenini vurgu renginizde gösterir. Ana ekrandaki simge kendi renklerini korur.</string>
     <string name="settings_help_startup">MonoTV başlarken ne gösterecek: Ana sayfa, en son izlediğiniz kanal, favorileriniz veya seçtiğiniz bir kanal.</string>
@@ -1530,7 +1447,6 @@
     <string name="settings_help_sub_lang">Yayında varsa bu dildeki altyazılar kendiliğinden açılır. Yoksa oynatıcıda bir parça seçene kadar altyazılar kapalı kalır.</string>
     <string name="settings_help_live_preview">Odaktaki kanal Canlı TV listesinin yanındaki önizlemede oynar; açmadan önce ne yayınlandığını görürsünüz. Önizleme için yeri olan bir düzen gerekir.</string>
     <string name="settings_help_preview_audio">Önizlemenin görüntüsüyle birlikte sesini de oynatır. Kapalıyken gezinme sessiz kalır.</string>
-    <string name="settings_help_preview_on_ok">Bir kanalda OK’nin onu önce önizlemede oynatacağı, aynı kanalda ikinci OK’nin ise tam ekranda açacağı yerleri seçin. Canlı TV’de önizleme siz gezinirken o kanalda kalır. Kapalı olduğu yerlerde OK kanalı hemen tam ekranda açar ve önizleme seçimi izler.</string>
     <string name="settings_help_timeshift_window">Canlı TV’yi duraklat ve geri sar özelliğinin geriye dönük izlemesi olmayan bir kanalda ne kadar geri gidebileceği. Daha uzun süre, kanalın daha fazlasını cihaz depolamasında tutar.</string>
     <string name="settings_help_resume">Sor seçeneği, film veya bölümün kaydedilmiş konumu varsa Devam et ya da Baştan başlat sunar. Her zaman devam et kaldığınız yerden sürdürür; Asla devam etme baştan başlatır.</string>
     <string name="settings_help_mini">Gezinirken bir köşede kanalı oynatmaya devam eden küçük oynatıcı. Boyutunu ve köşesini seçin.</string>
@@ -1552,7 +1468,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> profil</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> profil</item>
     </plurals>
-    <string name="settings_seg_separate">Ayrı</string>
     <string name="settings_seg_guide">Rehber</string>
     <string name="settings_accent_yours">Sizinki</string>
     <string name="settings_accent_picker_hint">Alanda veya ton çubuğunda OK’e basın, sonra oklarla taşıyın; bitirmek için OK veya Geri.</string>
@@ -1561,26 +1476,10 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> kaynak</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> kaynak</item>
     </plurals>
-    <string name="settings_title_date_time_weather">Tarih, saat ve hava durumu</string>
     <string name="settings_line_show_weather">Üst çubukta güncel hava durumu</string>
     <string name="settings_line_temperature_unit">Celsius veya Fahrenheit</string>
-    <string name="settings_clock_colors">Renkler</string>
-    <string name="settings_clock_time_color">Saat rengi</string>
-    <string name="settings_line_clock_time">Saat</string>
-    <string name="settings_clock_date_color">Tarih rengi</string>
-    <string name="settings_line_clock_date">Saatin altındaki tarih</string>
-    <string name="settings_clock_weather_color">Hava durumu rengi</string>
-    <string name="settings_line_clock_weather">Sıcaklık ve şehir</string>
     <string name="settings_clock_color_white">Beyaz</string>
-    <string name="settings_clock_color_grey">Gri</string>
-    <string name="settings_clock_color_accent">Vurgu</string>
-    <string name="settings_clock_color_help">OK renk seçiciyi açar (hazır renkler, palet veya hex kodu); vurgu rengiyle aynı seçicidir. Önizleme her değişikliği izler.</string>
-    <string name="settings_key_pick_color">Renk seç</string>
-    <string name="settings_line_trending_layout">Trend satırının nasıl gösterileceği</string>
     <string name="settings_home_shown">Gösteriliyor</string>
-    <string name="settings_home_hide_row">Bu satırı gizle</string>
-    <string name="settings_home_show_row">Bu satırı göster</string>
-    <string name="settings_home_move_row">Taşı (▲ ▼, sonra OK)</string>
     <string name="settings_line_remote_shortcuts_on">Kapalıyken atamalarınız korunur</string>
     <string name="settings_language_system_help">MonoTV televizyonun dilini kullanır (şu an <xliff:g id="language">%1$s</xliff:g>). Yalnızca MonoTV’de kullanmak için aşağıdan bir dil seçin.</string>
     <string name="settings_language_pick_help">Televizyonun dili ne olursa olsun MonoTV’de <xliff:g id="language">%1$s</xliff:g> kullan.</string>
@@ -1690,7 +1589,6 @@
     </plurals>
     <string name="settings_catchup_timezone_label">Saat dilimi</string>
     <string name="settings_help_add_from_phone_mobile">Aynı Wi-Fi’daki herhangi bir cihazın — bilgisayar, tablet veya TV — tarayıcısında adresi açın ya da kodu tarayın, oynatma listenizi orada doldurup buraya gönderin. Telefonda URL yazmaktan çok daha hızlı.</string>
-    <string name="settings_line_add_type_here_mobile">Xtream, M3U, Stalker veya Jellyfin</string>
     <string name="setup_local_file_hint_mobile">Bu telefondaki .m3u veya .m3u8</string>
     <plurals name="settings_sources_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> kaynak</item>

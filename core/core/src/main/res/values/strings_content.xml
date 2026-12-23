@@ -48,8 +48,6 @@
     <string name="content_media_overview">Overview</string>
     <!-- Translators: Section heading in media details for the cast. -->
     <string name="content_media_cast">Cast</string>
-    <!-- Translators: Instructional text on the media detail screen telling the user how to close it. -->
-    <string name="content_media_press_back">Press Back to close</string>
     <!-- Translators: Context-menu option to add a movie/series/channel to Favorites. -->
     <string name="content_add_favourite">Add to Favorites</string>
     <!-- Translators: Context-menu option to remove a movie/series/channel from Favorites. -->
@@ -191,8 +189,6 @@
     <string name="content_season">Season <xliff:g id="season">%1$d</xliff:g></string>
     <!-- Translators: Status chip when no EPG data is available for a channel. "EPG" is Electronic Program Guide. -->
     <string name="content_no_epg">No EPG</string>
-    <!-- Translators: EPG programme time range display. "day" is the day name, "start" and "stop" are times. The en-dash is a range indicator. -->
-    <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> \u2013 <xliff:g id="stop">%3$s</xliff:g></string>
     <!-- Translators: Label for catch-up (time-shifted) playback feature. -->
     <string name="content_catchup">Catch-up</string>
     <!-- Translators: Label of a channel's archive: the days of past programmes a catch-up channel keeps, each playable from its start. Entry in a channel's menu and button on the player controls; keep it short. -->
@@ -223,8 +219,6 @@
     <string name="content_catchup_title">Catch-up \u00b7 <xliff:g id="channel">%1$s</xliff:g></string>
     <!-- Translators: Localized player metadata subtitle for catch-up playback. "time" is formatted for the active UI locale. Keep this as one complete label. -->
     <string name="content_rewind_at">Rewind \u00b7 <xliff:g id="time">%1$s</xliff:g></string>
-    <!-- Translators: Instructional text in the catch-up playback screen. -->
-    <string name="content_catchup_prompt">Pick a recent program to replay from the start.</string>
     <!-- Translators: Empty-state message in the catch-up screen when no EPG data is available. Directs the user to match EPG. -->
     <string name="content_catchup_empty">No recent guide data for this channel yet \u2014 make sure its EPG is matched (long-press it, or use Match EPG).</string>
     <!-- Translators: Title of the list that jumps a live channel back to a chosen time in its catch-up archive. Also the label of the player button that opens it. Keep it short: it is a button label on a TV remote UI. -->
@@ -281,12 +275,8 @@
     <string name="content_all_playlists">All playlists</string>
     <!-- Translators: Search hint text in the category browser. -->
     <string name="content_search_categories">Search categories\u2026</string>
-    <!-- Translators: Imperative action in the clickable top-bar Continue chip. -->
-    <string name="content_action_resume">Resume</string>
     <!-- Translators: Action button to play content from the beginning. -->
     <string name="content_action_play">Play</string>
-    <!-- Translators: Action label for the "Last channel" item in the continue-watching row. -->
-    <string name="content_action_last_channel">Last channel</string>
     <!-- Translators: Progress percentage display. The double percent (%%) is an Android XML escape for a literal %. -->
     <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <!-- Translators: Time range display in the EPG programme info. "start" and "end" are times. The en-dash is a range indicator. -->
@@ -394,8 +384,6 @@
     <!-- Translators: Downloads screen: the current download speed in megabytes per second, e.g. "12.4 MB/s". -->
     <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/s</string>
 
-    <!-- Translators: Empty-state message on the EPG screen when no profile exists. Directs the user to create one. -->
-    <string name="content_epg_create_profile">Create a profile to see the guide.</string>
     <!-- Translators: Shown in the TV Guide when every channel is hidden by the chosen sort/filter (e.g. Favourites) rather than because there is no guide data. -->
     <string name="content_epg_filter_hides_all">Every channel is hidden by the current filter. Change the sort to see the guide.</string>
     <!-- Translators: Empty-state message on the EPG screen when no playlist is configured. Directs the user to add one. -->
@@ -433,8 +421,6 @@
         <item quantity="one">Auto-matched <xliff:g id="applied">%1$d</xliff:g> channel.</item>
         <item quantity="other">Auto-matched <xliff:g id="applied">%1$d</xliff:g> channels.</item>
     </plurals>
-    <!-- Translators: Screen title for the TV Guide / EPG screen. -->
-    <string name="content_epg_title">TV Guide</string>
     <!-- Translators: Loading status shown while EPG matching is in progress. -->
     <string name="content_epg_matching">Matching\u2026</string>
     <!-- Translators: Empty-state message when no EPG source has been added. -->
@@ -495,14 +481,6 @@
     <string name="content_epg_watch_start">Watch from start</string>
     <!-- Translators: Context-menu option in the EPG to tune to a live channel. -->
     <string name="content_epg_watch_channel">Watch channel</string>
-    <!-- Translators: Context-menu option in the EPG to add a channel to favorites. -->
-    <string name="content_epg_favourite">Favorite</string>
-    <!-- Translators: Context-menu option in the EPG to remove a channel from favorites. -->
-    <string name="content_epg_unfavourite">Unfavorite</string>
-    <!-- Translators: Description in the catch-up player-choice dialog. Directs to Settings path. -->
-    <string name="content_epg_player_choice_description">Set a permanent choice in Settings \u203a Catch-up.</string>
-    <!-- Translators: Player choice option for catch-up playback using the built-in OwnTV player. "OwnTV" is a brand name. -->
-    <string name="content_epg_own_player">MonoTV player</string>
     <!-- Translators: Player choice option for catch-up playback using an external player app. -->
     <string name="content_epg_external_player">External player</string>
     <!-- Translators: Opens the per-channel adjustment that shifts guide programme times. -->
@@ -567,10 +545,6 @@
     <string name="content_epg_yesterday">Yesterday</string>
     <!-- Translators: TV Guide button that scrolls the grid back to the current time. One short word. -->
     <string name="content_epg_now_short">Now</string>
-    <!-- Translators: TV Guide channel order: channels with catch-up at the top. -->
-    <string name="content_epg_sort_catchup_first">Catch-up first</string>
-    <!-- Translators: TV Guide channel order: favourite channels at the top. -->
-    <string name="content_epg_sort_favorites_first">Favorites first</string>
     <!-- Translators: Title of the TV Guide menu that picks the channel order. -->
     <string name="content_epg_order_title">Order channels by</string>
     <!-- Translators: Line under the channel-order menu title: the choice is remembered. -->
@@ -589,8 +563,6 @@
     <string name="content_reminder_remove">Remove reminder</string>
     <!-- Translators: Short message after the reminder for a programme was taken away. -->
     <string name="content_reminder_removed">Reminder removed</string>
-    <!-- Translators: Live TV button that switches from the guide grid back to the channel list. -->
-    <string name="content_live_list_view">List view</string>
     <!-- Translators: After Auto-match EPG: how many channels were matched on their own. Shown after "Auto-match EPG ·". -->
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> channel matched</item>
@@ -603,8 +575,6 @@
     </plurals>
     <!-- Translators: Remote-key hint in the TV Guide: OK steps into a channel row to go through its programmes. Short verb. -->
     <string name="content_key_browse">Browse</string>
-    <!-- Translators: Remote-key hint in the TV Guide: the key moves between channels. Short noun. -->
-    <string name="content_key_channels">Channels</string>
     <!-- Translators: Remote-key hint in the TV Guide: the key moves between programmes in a row. Short noun. -->
     <string name="content_key_programmes">Programs</string>
     <!-- Translators: Remote-key hint: the key opens the app menu (the navigation rail). Short noun. -->
@@ -613,10 +583,6 @@
     <string name="content_key_enter">Enter</string>
     <!-- Translators: Remote-key hint: pressing OK selects the focused item. Short verb. -->
     <string name="content_key_select">Select</string>
-    <!-- Translators: Remote-key hint: pressing OK again switches off the focused filter button that is on. Short verb, the opposite of "Select". -->
-    <string name="content_key_unselect">Unselect</string>
-    <!-- Translators: Remote-key hint: CH+/CH− jump a page up or down the list. Short noun. -->
-    <string name="content_key_page">Page</string>
     <!-- Translators: Line under "Recently watched" in the history list shown over the playing video. -->
     <string name="content_history_overlay_hint">The channels you watched last, newest first</string>
     <!-- Translators: History row: how much of a film was watched, e.g. "14 min watched". "value" is a duration. -->

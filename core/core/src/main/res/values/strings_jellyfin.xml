@@ -44,12 +44,8 @@
     <string name="download_servers">Download servers</string>
     <!-- Translators: Button that adds a new download server. -->
     <string name="download_server_add">Add server</string>
-    <!-- Translators: Field label: the address of the network folder (a WebDAV address, such as https://server/dav). -->
-    <string name="download_server_address">WebDAV address</string>
     <!-- Translators: Field label: an optional name for the download server. -->
     <string name="download_server_name">Name (optional)</string>
-    <!-- Translators: Help line at the top of the form for adding a download server. WebDAV, rclone, Nextcloud and Jellyfin are product or protocol names; keep them as they are. -->
-    <string name="download_server_help">Downloads are saved into a WebDAV folder your account can write to, such as rclone, Nextcloud or a NAS. A Jellyfin address can’t be used here: Jellyfin only plays.</string>
     <!-- Translators: Warning under the address field when it starts with http:// and a username is set. -->
     <string name="download_server_plain_http">This address starts with http://, so the password travels unencrypted. Use https:// if the server supports it.</string>
     <!-- Translators: Shown when the server address cannot be used. -->
@@ -84,8 +80,6 @@
     <string name="settings_sources_online">Online playlists</string>
     <!-- Translators: Group heading in Settings › Sources above Jellyfin and WebDAV servers (servers the user runs, usually at home). -->
     <string name="settings_sources_home">Home servers</string>
-    <!-- Translators: Button that adds a WebDAV server in Settings › Sources. WebDAV is a protocol name; keep it as is. -->
-    <string name="settings_sources_add_webdav">Add WebDAV server</string>
     <!-- Translators: Line under a WebDAV server in Settings › Sources: what it is used for. -->
     <string name="settings_sources_webdav_use">Downloads and Files</string>
     <!-- Translators: Switch on a WebDAV or SMB server: it is only browsed and played, never written to. -->

@@ -41,13 +41,10 @@
     <string name="search_nothing_in_list">Inget i <xliff:g id="list">%1$s</xliff:g> än.</string>
     <string name="search_clear">Rensa</string>
     <string name="search_jump_to">Gå till</string>
-    <string name="search_open_series">Öppna serie</string>
     <string name="search_movie">Film</string>
     <string name="search_series">Serier</string>
     <string name="search_channels">Kanaler</string>
     <string name="search_on_tv">Tv-program</string>
-    <string name="search_go_to_channel">Gå till kanal</string>
-    <string name="search_go_to_movie">Gå till film</string>
     <string name="search_clear_recent">Rensa senaste sökningar</string>
     <string name="search_field_hint">Kanaler, filmer och serier</string>
     <string name="search_voice">Röstsökning</string>
@@ -75,7 +72,6 @@
         <item quantity="other">Biblioteket läses in · <xliff:g id="count">%1$s</xliff:g> titlar hittills</item>
     </plurals>
     <string name="home_library_loading_trending">Trendigt just nu visas allteftersom biblioteket fylls på.</string>
-    <string name="home_no_preview">Det finns inget att förhandsvisa än.</string>
     <string name="home_no_rows">Alla rader på startskärmen är dolda.</string>
     <string name="home_enable_rows">Aktivera raderna igen under Inställningar → Startskärm.</string>
     <string name="home_start_watching">Börja titta för att se din aktivitet här.</string>
@@ -144,8 +140,6 @@
     <string name="home_trending_style_hero">Detaljerat kort</string>
     <string name="home_trending_style_posters">Endast affischer</string>
     <string name="home_trending_rank">#<xliff:g id="rank">%1$d</xliff:g> i Trendar · <xliff:g id="section">%2$s</xliff:g></string>
-    <string name="home_trending_in_playlist">I DIN SPELLISTA</string>
-    <string name="home_trending_style_full_bleed">Helbild</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> tim <xliff:g id="minutes">%2$02d</xliff:g> min</string>
     <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> tim</string>
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> kvar</string>
@@ -187,7 +181,6 @@
     <string name="home_trending_more_details">Mer information</string>
     <string name="home_trending_all_versions">Alla versioner</string>
     <string name="home_trending_why_menu">Varför den här titeln finns här</string>
-    <string name="home_trending_pause">Pausa</string>
     <string name="home_trending_unavailable">Den här versionen är inte längre tillgänglig</string>
     <string name="recording_notification_title">Spelar in</string>
     <string name="auto_start_notification_channel">Starta automatiskt vid väckning</string>

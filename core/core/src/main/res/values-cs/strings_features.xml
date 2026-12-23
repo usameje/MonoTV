@@ -41,13 +41,10 @@
     <string name="search_nothing_in_list">V <xliff:g id="list">%1$s</xliff:g> zatím nic není.</string>
     <string name="search_clear">Vymazat</string>
     <string name="search_jump_to">Přejít na</string>
-    <string name="search_open_series">Otevřít seriál</string>
     <string name="search_movie">Film</string>
     <string name="search_series">Seriál</string>
     <string name="search_channels">Kanály</string>
     <string name="search_on_tv">Pořady</string>
-    <string name="search_go_to_channel">Přejít na kanál</string>
-    <string name="search_go_to_movie">Přejít na film</string>
     <string name="search_clear_recent">Vymazat nedávná hledání</string>
     <string name="search_field_hint">Kanály, filmy a seriály</string>
     <string name="search_voice">Hlasové vyhledávání</string>
@@ -81,7 +78,6 @@
         <item quantity="other">Načítání knihovny · zatím <xliff:g id="count">%1$s</xliff:g> titulů</item>
     </plurals>
     <string name="home_library_loading_trending">Sekce Právě populární se zobrazí, jak se bude knihovna plnit.</string>
-    <string name="home_no_preview">Zatím není k dispozici žádný náhled.</string>
     <string name="home_no_rows">Všechny řádky na domovské obrazovce jsou skryté.</string>
     <string name="home_enable_rows">Řádky znovu zapnete v Nastavení → Domovská obrazovka.</string>
     <string name="home_start_watching">Začněte něco sledovat a zde se zobrazí vaše aktivita.</string>
@@ -156,8 +152,6 @@
     <string name="home_trending_style_hero">Podrobná karta</string>
     <string name="home_trending_style_posters">Pouze plakáty</string>
     <string name="home_trending_rank">#<xliff:g id="rank">%1$d</xliff:g> v trendech · <xliff:g id="section">%2$s</xliff:g></string>
-    <string name="home_trending_in_playlist">VE VAŠEM PLAYLISTU</string>
-    <string name="home_trending_style_full_bleed">Přes celou plochu</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> h <xliff:g id="minutes">%2$02d</xliff:g> min</string>
     <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> h</string>
     <string name="home_time_left">zbývá <xliff:g id="duration">%1$s</xliff:g></string>
@@ -207,7 +201,6 @@
     <string name="home_trending_more_details">Další podrobnosti</string>
     <string name="home_trending_all_versions">Všechny verze</string>
     <string name="home_trending_why_menu">Proč je tento titul tady</string>
-    <string name="home_trending_pause">Pozastavit</string>
     <string name="home_trending_unavailable">Tato verze již není dostupná</string>
     <string name="recording_notification_title">Nahrávání</string>
     <string name="auto_start_notification_channel">Automaticky spustit po probuzení</string>

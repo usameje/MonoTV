@@ -41,13 +41,10 @@
     <string name="search_nothing_in_list">Ancora niente in <xliff:g id="list">%1$s</xliff:g>.</string>
     <string name="search_clear">Cancella</string>
     <string name="search_jump_to">Vai a</string>
-    <string name="search_open_series">Apri la serie</string>
     <string name="search_movie">Film</string>
     <string name="search_series">Serie</string>
     <string name="search_channels">Canali</string>
     <string name="search_on_tv">Programmi TV</string>
-    <string name="search_go_to_channel">Vai al canale</string>
-    <string name="search_go_to_movie">Vai al film</string>
     <string name="search_clear_recent">Cancella ricerche recenti</string>
     <string name="search_field_hint">Canali, film e serie</string>
     <string name="search_voice">Ricerca vocale</string>
@@ -78,7 +75,6 @@
         <item quantity="other">Caricamento della libreria · <xliff:g id="count">%1$s</xliff:g> titoli finora</item>
     </plurals>
     <string name="home_library_loading_trending">Di tendenza ora comparirà man mano che la libreria si riempie.</string>
-    <string name="home_no_preview">Ancora niente da visualizzare in anteprima.</string>
     <string name="home_no_rows">Tutte le righe della schermata Home sono nascoste.</string>
     <string name="home_enable_rows">Riattiva le righe in Impostazioni → schermata Home.</string>
     <string name="home_start_watching">Inizia a guardare per vedere qui la tua attività.</string>
@@ -150,8 +146,6 @@
     <string name="home_trending_style_hero">Scheda dettagliata</string>
     <string name="home_trending_style_posters">Solo locandine</string>
     <string name="home_trending_rank">N. <xliff:g id="rank">%1$d</xliff:g> di tendenza · <xliff:g id="section">%2$s</xliff:g></string>
-    <string name="home_trending_in_playlist">NELLA TUA PLAYLIST</string>
-    <string name="home_trending_style_full_bleed">A tutto schermo</string>
     <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> h <xliff:g id="minutes">%2$02d</xliff:g> min</string>
     <string name="home_duration_hours"><xliff:g id="hours">%1$d</xliff:g> h</string>
     <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> rimanenti</string>
@@ -197,7 +191,6 @@
     <string name="home_trending_more_details">Altri dettagli</string>
     <string name="home_trending_all_versions">Tutte le versioni</string>
     <string name="home_trending_why_menu">Perché questo titolo è qui</string>
-    <string name="home_trending_pause">Pausa</string>
     <string name="home_trending_unavailable">Questa versione non è più disponibile</string>
     <string name="recording_notification_title">Registrazione in corso</string>
     <string name="auto_start_notification_channel">Avvio automatico al risveglio</string>

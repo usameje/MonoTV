@@ -22,9 +22,7 @@
     <string name="download_to_device_summary">आपका डाउनलोड फ़ोल्डर</string>
     <string name="download_servers">डाउनलोड सर्वर</string>
     <string name="download_server_add">सर्वर जोड़ें</string>
-    <string name="download_server_address">WebDAV पता</string>
     <string name="download_server_name">नाम (वैकल्पिक)</string>
-    <string name="download_server_help">डाउनलोड ऐसे WebDAV फ़ोल्डर में सहेजे जाते हैं जिसमें आपका खाता लिख सकता है, जैसे rclone, Nextcloud या कोई NAS। यहाँ Jellyfin पता इस्तेमाल नहीं किया जा सकता: Jellyfin सिर्फ़ चलाता है।</string>
     <string name="download_server_plain_http">यह पता http:// से शुरू होता है, इसलिए पासवर्ड बिना एन्क्रिप्शन के जाता है। सर्वर समर्थन करे तो https:// इस्तेमाल करें।</string>
     <string name="download_server_bad_address">पूरा पता दर्ज करें, जैसे https://server/dav.</string>
     <string name="download_server_auth_failed">सर्वर ने यह उपयोगकर्ता नाम या पासवर्ड स्वीकार नहीं किया।</string>
@@ -42,7 +40,6 @@
     <string name="setup_webdav">WebDAV</string>
     <string name="settings_sources_online">ऑनलाइन प्लेलिस्ट</string>
     <string name="settings_sources_home">होम सर्वर</string>
-    <string name="settings_sources_add_webdav">WebDAV सर्वर जोड़ें</string>
     <string name="settings_sources_webdav_use">डाउनलोड और फ़ाइलें</string>
     <string name="server_read_only">केवल पढ़ने के लिए</string>
     <string name="server_protection_failed">SMB सुरक्षा उपलब्ध नहीं है</string>
