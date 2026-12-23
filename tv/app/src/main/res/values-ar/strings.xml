@@ -54,7 +54,6 @@
     <string name="settings_search_keywords_mono_theme">مظهر لون لوحة أيقونة بانر منتصف الليل جرافيت بنفسجي زمردي كهرماني وردي</string>
 
     <!-- Live TV & EPG (Mono) -->
-    <string name="live_filter_channels">تصفية القنوات…</string>
     <string name="live_clear_filter">مسح التصفية</string>
     <string name="live_day_picker_title">الانتقال إلى يوم</string>
     <string name="live_sort_channels_title">ترتيب القنوات</string>

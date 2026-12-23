@@ -6,7 +6,7 @@ import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 internal enum class CursorPlace { EARLIER, NOW, LATER }
 
 /** Where Back leads. */
-internal enum class LiveExit { NOW, PILLS, TABS }
+internal enum class LiveExit { NOW, PILLS, END_SEARCH, TABS }
 
 /** Where time stands and where Back leads on the Live page. Decisions only, so any layout of the page can use them. */
 internal object LiveSteps {
@@ -23,8 +23,9 @@ internal object LiveSteps {
         else -> CursorPlace.NOW
     }
 
-    /** Back: another time returns to now, then everything to the pills, then the pills to the tabs. */
-    fun onBack(inPills: Boolean, place: CursorPlace): LiveExit = when {
+    /** Back: another time returns to now, then everything to the pills, then a search ends, then the pills to the tabs. */
+    fun onBack(inPills: Boolean, place: CursorPlace, searching: Boolean = false): LiveExit = when {
+        inPills && searching -> LiveExit.END_SEARCH
         inPills -> LiveExit.TABS
         place != CursorPlace.NOW -> LiveExit.NOW
         else -> LiveExit.PILLS

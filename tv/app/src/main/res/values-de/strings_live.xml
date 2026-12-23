@@ -36,4 +36,5 @@
     <string name="search_empty_hint">Prüfen Sie die Schreibweise oder versuchen Sie ein kürzeres Wort</string>
     <string name="live_home_empty">Ihre Favoriten und die Sender, die Sie ansehen, erscheinen hier</string>
     <string name="live_remove_recent">Aus „Zuletzt gesehen“ entfernen</string>
+    <string name="live_search_hint">Sender und Kategorien…</string>
 </resources>

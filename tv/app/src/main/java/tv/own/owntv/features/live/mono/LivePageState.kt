@@ -47,6 +47,12 @@ internal fun rememberLiveMinute(): State<Long> {
     }
 }
 
+/** A grid of cards: where focus is in it, what its cards need, and the way in. [reopen] reads a card's row again. */
+@Stable
+internal class LiveDeck(val cards: LiveCardsFocus, val slot: LiveCardSlot, reopen: (LiveRows?, Int) -> Unit) {
+    val port: LiveGridPort = LiveGridPort(cards.grid, { cards.request(it) }, reopen)
+}
+
 /** The Live page while it is on screen, in both views: where focus is, what is open, and what the keys do. */
 @Stable
 internal class LivePageState(
@@ -55,17 +61,24 @@ internal class LivePageState(
     val lockVm: CategoryLockViewModel,
     val page: LivePageViewModel,
     val hero: LiveHeroState,
-    val cards: LiveCardsFocus,
+    listCards: LiveCardsFocus,
+    foundCards: LiveCardsFocus,
     val timetable: TimetableViewModel,
-    val slotOf: (LivePageState) -> LiveCardSlot,
+    slotOf: (LivePageState, LiveCardsFocus) -> LiveCardSlot,
     val fit: GridFit,
     /** The page's width inside the safe edges. */
     val paneWidth: Dp,
     private val scope: CoroutineScope,
 ) {
     val overlay = MonoLiveOverlayState()
-    val slot = slotOf(this)
-    val port = LiveGridPort(cards.grid, { cards.request(it) }, liveVm::reopen)
+
+    /** The chosen list's cards, and a search's: each keeps its place while the other is on show. */
+    val listed = LiveDeck(listCards, slotOf(this, listCards)) { _, index -> liveVm.reopen(index) }
+    val found = LiveDeck(foundCards, slotOf(this, foundCards)) { rows, index -> rows?.read(index) }
+    private val deck: LiveDeck get() = if (atSearch) found else listed
+    val cards: LiveCardsFocus get() = deck.cards
+    val slot: LiveCardSlot get() = deck.slot
+    val port: LiveGridPort get() = deck.port
 
     val pills = LivePillFocus()
     val table = TimetableFocus(timetable, scope)
@@ -73,8 +86,14 @@ internal class LivePageState(
 
     val home = LiveHomeFocus(page.home, scope)
 
-    /** Home is on show, not a list. */
+    /** The categories a search found. */
+    val chips = LiveChipFocus(scope)
+
     val atHome: Boolean get() = page.places.now == LivePlace.HOME
+    val atSearch: Boolean get() = page.places.now == LivePlace.SEARCH
+
+    /** The chosen list is on show, in one of the two views. */
+    val atList: Boolean get() = !atHome && !atSearch
 
     /** The timetable is on show, not the cards. */
     val guide: Boolean get() = page.places.now == LivePlace.LIST && page.view.guide
@@ -104,15 +123,22 @@ internal class LivePageState(
     /** The picker was opened from Home's message. */
     private var pickedFromButton = false
 
-    val key: LiveKey get() = liveVm.selectedKey.value
+    /** The search window was closed with a new search. */
+    private var searched = false
 
-    val exits = LiveGridExits(above = { column -> toPill(pills.above(column, fit.columns)) }, start = { toPill() })
+    /** The list on show; the one chosen last while Home is. */
+    val key: LiveKey get() = if (atSearch) LIVE_SEARCH else liveVm.selectedKey.value
+
+    val exits = LiveGridExits(
+        above = { column -> if (!atSearch || !chips.enterAbove(column, fit.columns)) toPill(pills.above(column, fit.columns)) },
+        start = { toPill() },
+    )
 
     /** Out of Home's rows. */
     val homeExits = LiveStateExits(above = { toPill(pills.nearest(home.share())) }, start = { toPill() })
 
     /** The pill of what is on show, where Back and the way to the start lead. */
-    val ownPill: LivePill get() = if (atHome) LivePill.HOME else LivePill.CATEGORY
+    val ownPill: LivePill get() = if (atHome) LivePill.HOME else if (atSearch) LivePill.SEARCH else LivePill.CATEGORY
 
     /** From a message's button: in the guide the category list stands beside it. */
     val messageExits = LiveStateExits(
@@ -131,6 +157,7 @@ internal class LivePageState(
         cards.leave()
         table.leave()
         home.leave()
+        chips.leave()
     }
 
     /** Into the category list beside the timetable: on [key], or on the category on show. */
@@ -139,9 +166,10 @@ internal class LivePageState(
         categories.request(key)
     }
 
-    /** Down from the pills: in the guide the pills at the start stand over the category list. */
+    /** Down from the pills: in the guide the pills at the start stand over the category list, in a search over its categories. */
     fun belowPills() {
-        if (guide && content != LiveContent.NO_PLAYLIST && LivePills.overCategories(pills.last)) toCategories() else enterCards()
+        if (guide && content != LiveContent.NO_PLAYLIST && LivePills.overCategories(pills.last)) toCategories()
+        else if (!atSearch || !chips.enter()) enterCards()
     }
 
     /** OK on a pill. */
@@ -152,22 +180,67 @@ internal class LivePageState(
             LivePill.FAVORITES -> openList(LiveKey.Favorites)
             LivePill.RECENT -> openList(LiveKey.History)
             LivePill.GUIDE -> switchView()
-            LivePill.SEARCH -> overlay.filterDialogOpen = true
+            LivePill.SEARCH -> overlay.searchOpen = true
         }
     }
 
     /** Home's rows, on the card used last. The view the lists open in stays. */
     private fun goHome() {
         if (host.guideAsked) host.onGuideClosed()
-        // Out of a locked category: its channel leaves the hero with it.
-        if (!atHome && liveVm.railItems.value.any { it.key == key && it.locked }) {
-            hero.channel = null
-            liveVm.stopPreview()
-        }
+        leaveLocked()
         leaveLists()
-        cards.reset()
+        listed.cards.reset()
         page.places.toHome()
+        page.search.end()
         home.entering = true
+    }
+
+    /** Out of a locked category: its channel leaves the hero with it. */
+    private fun leaveLocked() {
+        if (!atList || liveVm.railItems.value.none { it.key == key && it.locked }) return
+        hero.channel = null
+        liveVm.stopPreview()
+    }
+
+    /** `Search` in the window. Without words a search there was is over. */
+    fun search(words: String) {
+        if (words.isBlank()) return backToBefore()
+        leaveLocked()
+        leaveLists()
+        page.memory.restart(LIVE_SEARCH)
+        found.cards.reset()
+        chips.reset()
+        page.search.start(words.trim())
+        page.places.toSearch()
+        searched = true
+    }
+
+    /** The search window is gone: to the first result once there is one, else to its pill. */
+    fun searchClosed() {
+        if (searched) await(LiveEntry(LIVE_SEARCH, GridTarget())) else toPill(LivePill.SEARCH)
+        searched = false
+    }
+
+    /** Back to the list or Home the search was started from, on the card used last. */
+    fun endSearch() {
+        backToBefore()
+        if (atHome) home.entering = true else await(LiveEntry(key, GridTarget.of(page.memory.at(key))))
+    }
+
+    private fun backToBefore() {
+        leaveLists()
+        page.places.endSearch()
+        page.search.end()
+    }
+
+    /** To the chosen list. A search is over with it, and the cards behind it begin anew. */
+    private fun toList() {
+        if (atSearch) {
+            leaveLists()
+            listed.cards.reset()
+        }
+        page.places.toList()
+        page.search.end()
     }
 
     private fun openPicker(fromButton: Boolean) {
@@ -197,12 +270,6 @@ internal class LivePageState(
         if (content == LiveContent.EMPTY) stayOutside() else await(LiveEntry(key, target))
     }
 
-    /** To the first result of a search, which is always in the list. */
-    fun enterFound() {
-        page.places.toList()
-        enter(GridTarget())
-    }
-
     /** Focus goes to [entry] as soon as its list is there. */
     fun await(entry: LiveEntry) { if (guide) table.entering = entry else cards.entering = entry }
 
@@ -212,7 +279,7 @@ internal class LivePageState(
     }
 
     /** There is no card to go to: focus stays on its pill, or goes to the one of the list on show. */
-    fun stayInPills() { if (!pills.hasFocus) toPill(if (atHome) LivePill.HOME else LivePills.of(key)) }
+    fun stayInPills() { if (!pills.hasFocus) toPill(if (atList) LivePills.of(key) else ownPill) }
 
     /** A list was chosen with OK: its first card, also when it is the one already open. */
     fun open(item: LiveRailItem) {
@@ -221,7 +288,7 @@ internal class LivePageState(
         forgetClosing(item)
         // The list first: what follows the page never hears of the one left behind.
         liveVm.select(item.key)
-        page.places.toList()
+        toList()
         home.leave()
         pinFromButton = false
         if (item.sealed) lockVm.open(MediaType.LIVE, item.key) else await(LiveEntry(item.key, GridTarget()))
@@ -267,8 +334,12 @@ internal class LivePageState(
         epgVm.noteChannelTuned(channel)
         if (atHome) return home.rowOf(channel).let { row -> calls.onPlayChannel(channel, row?.channels ?: listOf(channel), row?.key ?: LiveKey.All) }
         val list = key
-        if (!guide) return calls.onPlayChannel(channel, port.rows?.channels?.itemSnapshotList?.items.orEmpty(), list)
-        scope.launch { calls.onPlayChannel(channel, timetable.around(channel.id).ifEmpty { listOf(channel) }, list) }
+        if (!guide && !atSearch) return calls.onPlayChannel(channel, port.rows?.channels?.itemSnapshotList?.items.orEmpty(), list)
+        val search = page.search.takeIf { atSearch }
+        scope.launch {
+            val around = search?.around(channel.id) ?: timetable.around(channel.id)
+            calls.onPlayChannel(channel, around.ifEmpty { listOf(channel) }, list)
+        }
     }
 
     fun menu(channel: ChannelEntity) {
@@ -276,12 +347,12 @@ internal class LivePageState(
         overlay.optionsFor = channel to null
     }
 
-    /** The switch between the two views: the other one of the same list, at the same channel. From Home, the last list. */
+    /** The switch between the two views: the other one of the same list, at the same channel. From Home and a search, the last list. */
     fun switchView() {
         val spot = spot()
         val toGuide = !page.view.guide
         leaveLists()
-        page.places.toList()
+        toList()
         page.choose(if (toGuide) LiveView.GUIDE else LiveView.LIST)
         if (toGuide) timetable.open(System.currentTimeMillis()) else host.onGuideClosed()
         await(LiveEntry(key, GridTarget.of(spot)))
@@ -294,7 +365,7 @@ internal class LivePageState(
         leaveLists()
         if (!guide) timetable.open(now)
         page.view.ask(LiveView.GUIDE)
-        page.places.toList()
+        toList()
         timeMs?.let { timetable.time.goTo(it, now) }
         await(LiveEntry(key, GridTarget.of(spot)))
     }
@@ -302,14 +373,14 @@ internal class LivePageState(
     /** To a channel someone asked for: [atStart] in the profile's own view, else among the cards, unless the guide was asked for. */
     fun reveal(entry: LiveEntry, atStart: Boolean) {
         leaveLists()
-        page.places.toList()
+        toList()
         if (!atStart) page.view.ask(if (host.guideAsked) LiveView.GUIDE else LiveView.LIST)
         entry.target.channelId?.let { page.memory.note(entry.key, it, entry.target.index) }
         await(entry)
     }
 
-    /** The card or row focus is or was on, else the channel on show. */
-    private fun spot(): LiveSpot? = page.memory.at(key) ?: hero.channel?.takeUnless { atHome }?.let { shown -> placeOf(shown.id)?.let { LiveSpot(shown.id, it) } }
+    /** The card or row of the chosen list focus is or was on, else the channel on show. */
+    private fun spot(): LiveSpot? = page.memory.at(liveVm.selectedKey.value) ?: hero.channel?.takeIf { atList }?.let { shown -> placeOf(shown.id)?.let { LiveSpot(shown.id, it) } }
 
     private fun placeOf(channelId: Long): Int? =
         if (guide) timetable.list?.takeIf { it.key == key }?.groups?.placeOf(channelId) else port.rows?.indexOf(channelId)
@@ -346,14 +417,14 @@ internal fun rememberLivePageState(
     val scope = rememberCoroutineScope()
     // Back on the tab, the cards stand where they were left.
     val grid = rememberLazyGridState(remember { page.memory.at(liveVm.selectedKey.value)?.index ?: 0 })
+    val foundGrid = rememberLazyGridState(remember { page.memory.at(LIVE_SEARCH)?.index ?: 0 })
     // Handed on unread: a new programme or favourite redraws the cards it belongs to.
     val programmes = liveVm.nowProgrammes.collectAsStateWithLifecycle()
     val favorites = liveVm.favoriteIds.collectAsStateWithLifecycle()
     val state = remember(liveVm, page, hero, fit, paneWidth) {
-        val cards = LiveCardsFocus(grid, scope)
         LivePageState(
-            liveVm, epgVm, lockVm, page, hero, cards, timetable,
-            slotOf = { LiveCardSlot(cards, programmes, favorites, now, it::play, it::menu) },
+            liveVm, epgVm, lockVm, page, hero, LiveCardsFocus(grid, scope), LiveCardsFocus(foundGrid, scope), timetable,
+            slotOf = { state, cards -> LiveCardSlot(cards, programmes, favorites, now, state::play, state::menu) },
             fit = fit, paneWidth = paneWidth, scope = scope,
         )
     }

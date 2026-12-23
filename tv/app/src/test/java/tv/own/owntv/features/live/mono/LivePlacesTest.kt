@@ -50,4 +50,32 @@ class LivePlacesTest {
         places.start(guideSaved = false, rememberList = false)
         assertEquals(LivePlace.HOME, places.now)
     }
+
+    @Test
+    fun `the end of a search leads back to where it was started`() {
+        val places = LivePlaces().apply { opened(asked = false, back = false); start(guideSaved = false, rememberList = false) }
+        places.toSearch()
+        assertEquals(LivePlace.SEARCH, places.now)
+        places.toSearch()
+        places.endSearch()
+        assertEquals("a second search started from the results", LivePlace.HOME, places.now)
+        places.toList()
+        places.toSearch()
+        places.opened(asked = false, back = true)
+        assertEquals("back from the player", LivePlace.SEARCH, places.now)
+        places.endSearch()
+        assertEquals(LivePlace.LIST, places.now)
+    }
+
+    @Test
+    fun `Go to channel and a chosen list end a search`() {
+        val places = LivePlaces().apply { opened(asked = false, back = false); start(guideSaved = false, rememberList = false) }
+        places.toSearch()
+        places.opened(asked = true, back = false)
+        assertEquals(LivePlace.LIST, places.now)
+        places.toSearch()
+        places.toList()
+        places.endSearch()
+        assertEquals("nothing is left to end", LivePlace.LIST, places.now)
+    }
 }

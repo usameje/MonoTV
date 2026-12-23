@@ -1602,6 +1602,7 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT $ROW FROM channels c INNER JOIN slots sl ON sl.id = c.id ORDER BY sl.slot, sl.grp, sl.tie
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT $ROW FROM channels c INNER JOIN watch_history h ON h.itemId = c.id AND h.mediaType = 'LIVE'
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT $ROW FROM channels c WHERE c.categoryId = :categoryId AND $FOUND
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT $ROW FROM channels c WHERE c.sourceId = :sourceId AND (c.remoteId IN (:parts) OR (c.remoteId IS NULL AND c.name IN (:parts)))
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT $ROW FROM channels c WHERE c.sourceId IN (:sourceIds) AND (NOT :catchupOnly OR c.catchup = 1) AND $FOUND
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT * FROM channels WHERE id IN (:ids)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT DISTINCT p.epgChannelId AS epgChannelId, p.title AS title FROM epg_programmes p WHERE p.epgChannelId IN (:keys) AND $IN_WINDOW

@@ -36,4 +36,5 @@
     <string name="search_empty_hint">Ellenőrizze a helyesírást, vagy próbáljon rövidebb szót</string>
     <string name="live_home_empty">A kedvencek és a megnézett csatornák itt jelennek meg</string>
     <string name="live_remove_recent">Eltávolítás innen: Nemrég nézett</string>
+    <string name="live_search_hint">Csatornák és kategóriák…</string>
 </resources>

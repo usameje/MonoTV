@@ -108,10 +108,6 @@ private fun MonoLiveSecondaryDialogs(
     onJumpTime: (Long) -> Unit,
     onPinClosed: (opened: Boolean) -> Unit,
 ) {
-    if (overlay.filterDialogOpen) {
-        val query by liveVm.searchQuery.collectAsStateWithLifecycle()
-        MonoLiveFilterDialog(query, liveVm::setSearchQuery) { overlay.filterDialogOpen = false }
-    }
     if (overlay.dayPickerOpen) {
         MonoLiveDayMenu(nowMs, { onJumpTime(System.currentTimeMillis()) }, onJumpTime) { overlay.dayPickerOpen = false }
     }
@@ -218,6 +214,9 @@ private fun LiveCategoryPicker(state: LivePageState) {
 internal fun LivePageOverlays(state: LivePageState, host: MonoLiveHost, calls: LivePageCalls) {
     // Before the category menu, which opens over it.
     if (state.overlay.pickerOpen && !state.guide) LiveCategoryPicker(state)
+    if (state.overlay.searchOpen) {
+        MonoLiveSearchDialog(state.page.search.query.takeIf { state.atSearch }.orEmpty(), state::search) { state.overlay.searchOpen = false }
+    }
     val favorites by state.liveVm.favoriteIds.collectAsStateWithLifecycle()
     val sortMode by state.liveVm.sortMode.collectAsStateWithLifecycle()
     MonoLiveOverlaysHost(

@@ -36,4 +36,5 @@
     <string name="search_empty_hint">つづりを確認するか、短い言葉でお試しください</string>
     <string name="live_home_empty">お気に入りと視聴したチャンネルがここに表示されます</string>
     <string name="live_remove_recent">「最近視聴」から削除</string>
+    <string name="live_search_hint">チャンネルとカテゴリ…</string>
 </resources>

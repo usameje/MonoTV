@@ -37,6 +37,7 @@ class LiveGuideGroupsTest {
         override fun foundInCustom(key: String, profileId: Long, contextKey: String, sourceIds: List<Long>) = list("custom key=$key")
         override fun watchedSince(profileId: Long, sourceIds: List<Long>, since: Long) = list("watched")
         override fun watchedInCustom(profileId: Long, since: Long) = flowOf(emptyList<CustomMember>())
+        override suspend fun byKey(sourceId: Long, parts: List<String>): List<LiveRow> = emptyList()
         override suspend fun channels(ids: List<Long>): List<ChannelEntity> = emptyList()
         override suspend fun anyGuide() = guide.isNotEmpty()
 

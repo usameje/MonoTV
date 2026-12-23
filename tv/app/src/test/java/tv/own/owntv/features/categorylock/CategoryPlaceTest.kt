@@ -29,6 +29,7 @@ class CategoryPlaceTest {
     fun `the Live page's Home shows no category, so leaving a locked one for it closes it`() {
         assertNull(liveKey(newUi = true, LivePlace.HOME, key))
         assertNull(placeOf(MainSection.LIVE_TV, false, liveKey(newUi = true, LivePlace.HOME, key), null, null))
+        assertNull("nor does a search", liveKey(newUi = true, LivePlace.SEARCH, key))
         assertEquals(key, liveKey(newUi = true, LivePlace.LIST, key))
         assertEquals("before the page was opened", key, liveKey(newUi = true, null, key))
         assertEquals("the old page has no Home", key, liveKey(newUi = false, LivePlace.HOME, key))

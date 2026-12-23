@@ -36,4 +36,5 @@
     <string name="search_empty_hint">Проверьте написание или попробуйте слово покороче</string>
     <string name="live_home_empty">Здесь появятся избранное и каналы, которые вы смотрите</string>
     <string name="live_remove_recent">Убрать из «Недавно просмотренных»</string>
+    <string name="live_search_hint">Каналы и категории…</string>
 </resources>

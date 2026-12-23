@@ -36,4 +36,5 @@
     <string name="search_empty_hint">تحقق من الإملاء أو جرّب كلمة أقصر</string>
     <string name="live_home_empty">المفضّلة والقنوات التي تشاهدها تظهر هنا</string>
     <string name="live_remove_recent">إزالة من شوهدت مؤخرًا</string>
+    <string name="live_search_hint">القنوات والفئات…</string>
 </resources>

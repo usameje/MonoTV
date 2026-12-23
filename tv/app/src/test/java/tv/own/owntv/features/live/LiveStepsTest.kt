@@ -40,4 +40,11 @@ class LiveStepsTest {
         assertEquals(LiveExit.PILLS, LiveSteps.onBack(inPills = false, CursorPlace.NOW))
         CursorPlace.entries.forEach { assertEquals(LiveExit.TABS, LiveSteps.onBack(inPills = true, it)) }
     }
+
+    @Test
+    fun `Back from a search goes to its pill, ends it, and only then goes to the tabs`() {
+        assertEquals(LiveExit.PILLS, LiveSteps.onBack(inPills = false, CursorPlace.NOW, searching = true))
+        assertEquals(LiveExit.END_SEARCH, LiveSteps.onBack(inPills = true, CursorPlace.NOW, searching = true))
+        assertEquals(LiveExit.TABS, LiveSteps.onBack(inPills = true, CursorPlace.NOW, searching = false))
+    }
 }

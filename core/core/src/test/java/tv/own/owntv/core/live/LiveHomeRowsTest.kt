@@ -67,6 +67,7 @@ class LiveHomeRowsTest {
             override fun inHistory(profileId: Long, sourceIds: List<Long>, key: String) = none
             override fun inCustom(profileId: Long, contextKey: String, sourceIds: List<Long>, alpha: Boolean) = none
             override fun foundInCustom(key: String, profileId: Long, contextKey: String, sourceIds: List<Long>) = none
+            override suspend fun byKey(sourceId: Long, parts: List<String>): List<LiveRow> = emptyList()
             override suspend fun channels(ids: List<Long>): List<ChannelEntity> = emptyList()
             override suspend fun anyGuide() = false
             override suspend fun oneTitleEach(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long): List<GuideTitle> = emptyList()

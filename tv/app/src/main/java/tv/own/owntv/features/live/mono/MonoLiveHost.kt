@@ -40,7 +40,7 @@ internal class MonoLiveOverlayState {
     var categoryMenuFor by mutableStateOf<LiveRailItem?>(null)
     var dayPickerOpen by mutableStateOf(false)
     var sortPickerOpen by mutableStateOf(false)
-    var filterDialogOpen by mutableStateOf(false)
+    var searchOpen by mutableStateOf(false)
     var pickerOpen by mutableStateOf(false)
 
     /** Chosen in the picker with OK, and opened once the panel is gone. */
@@ -58,7 +58,7 @@ internal class MonoLiveOverlayState {
         get() = optionsFor != null || futurePromptFor != null || daySheetFor != null ||
             catchupJumpFor != null || scheduleRecordingFor != null || renameFor != null ||
             matchEpgFor != null || offsetEpgFor != null || categoryMenuFor != null ||
-            dayPickerOpen || sortPickerOpen || filterDialogOpen || pickerOpen
+            dayPickerOpen || sortPickerOpen || searchOpen || pickerOpen
 }
 
 /** Midnight timestamp in local timezone for `today + dayOffset`. */

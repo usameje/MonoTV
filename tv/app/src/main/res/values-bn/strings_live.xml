@@ -36,4 +36,5 @@
     <string name="search_empty_hint">বানান দেখে নিন বা ছোট কোনো শব্দ দিয়ে চেষ্টা করুন</string>
     <string name="live_home_empty">আপনার পছন্দের ও দেখা চ্যানেলগুলো এখানে দেখা যাবে</string>
     <string name="live_remove_recent">সম্প্রতি দেখা থেকে সরান</string>
+    <string name="live_search_hint">চ্যানেল ও বিভাগ…</string>
 </resources>

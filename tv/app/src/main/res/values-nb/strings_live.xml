@@ -36,4 +36,5 @@
     <string name="search_empty_hint">Sjekk stavemåten eller prøv et kortere ord</string>
     <string name="live_home_empty">Favorittene dine og kanaler du ser på, vises her</string>
     <string name="live_remove_recent">Fjern fra Nylig sett</string>
+    <string name="live_search_hint">Kanaler og kategorier…</string>
 </resources>

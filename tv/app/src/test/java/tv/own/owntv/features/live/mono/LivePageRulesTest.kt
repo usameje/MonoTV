@@ -15,6 +15,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.live.LiveFound
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.live.LiveNowPlaying
@@ -26,8 +27,8 @@ import tv.own.owntv.ui.components.OwnTVIcon
 
 /** The page's small rules: what stands in the cards' place, the list's order, and how often the guide is read. */
 class LivePageRulesTest {
-    private fun content(noPlaylist: Boolean = false, sealed: Boolean = false, cards: Int = 0, loading: Boolean = false, searching: Boolean = false) =
-        LiveContent.of(noPlaylist, sealed, cards, loading, searching)
+    private fun content(noPlaylist: Boolean = false, sealed: Boolean = false, cards: Int = 0, loading: Boolean = false) =
+        LiveContent.of(noPlaylist, sealed, cards, loading)
 
     @Test
     fun `a closed category shows its lock and nothing about its channels`() {
@@ -40,8 +41,7 @@ class LivePageRulesTest {
     fun `every other state`() {
         assertEquals(LiveContent.NO_PLAYLIST, content(noPlaylist = true, sealed = true))
         assertEquals(LiveContent.CARDS, content(cards = 1, loading = true))
-        assertEquals(LiveContent.LOADING, content(loading = true, searching = true))
-        assertEquals(LiveContent.NOTHING_FOUND, content(searching = true))
+        assertEquals(LiveContent.LOADING, content(loading = true))
         assertEquals(LiveContent.EMPTY, content())
         assertFalse(LiveContent.EMPTY.hasButton)
     }
@@ -49,7 +49,7 @@ class LivePageRulesTest {
     @Test
     fun `a list without channels stops the preview and names itself, and only then`() {
         val none = LiveContent.entries.filter { it.hasNoChannel }
-        assertEquals(listOf(LiveContent.NOTHING_FOUND, LiveContent.EMPTY, LiveContent.HOME_EMPTY), none)
+        assertEquals(listOf(LiveContent.NOTHING_FOUND, LiveContent.ONLY_CATEGORIES, LiveContent.EMPTY, LiveContent.HOME_EMPTY), none)
         assertFalse("a list still being read keeps the preview", content(loading = true).hasNoChannel)
     }
 
@@ -60,6 +60,20 @@ class LivePageRulesTest {
         assertEquals(LiveContent.CARDS, LiveContent.ofHome(noPlaylist = false, rows = 1))
         assertEquals(LiveContent.HOME_EMPTY, LiveContent.ofHome(noPlaylist = false, rows = 0))
         assertTrue(LiveContent.HOME_EMPTY.hasButton)
+    }
+
+    @Test
+    fun `a search shows its channels, says that only categories were found, or offers another search`() {
+        fun answer(categories: Int, vararg ids: Long) =
+            LiveAnswer(List(categories) { LiveRailItem(LiveKey.Folder(it.toLong())) }, LiveFound(ids.toList()))
+        assertEquals(LiveContent.NO_PLAYLIST, LiveContent.ofSearch(noPlaylist = true, answer(1, 1L), cards = 1))
+        assertEquals(LiveContent.LOADING, LiveContent.ofSearch(noPlaylist = false, answer = null, cards = 0))
+        assertEquals("found, not drawn yet", LiveContent.LOADING, LiveContent.ofSearch(noPlaylist = false, answer(0, 1L), cards = 0))
+        assertEquals(LiveContent.CARDS, LiveContent.ofSearch(noPlaylist = false, answer(2, 1L), cards = 1))
+        assertEquals(LiveContent.ONLY_CATEGORIES, LiveContent.ofSearch(noPlaylist = false, answer(1), cards = 0))
+        assertEquals(LiveContent.NOTHING_FOUND, LiveContent.ofSearch(noPlaylist = false, answer(0), cards = 0))
+        assertTrue(LiveContent.NOTHING_FOUND.hasButton)
+        assertFalse("the categories above it take the focus", LiveContent.ONLY_CATEGORIES.hasButton)
     }
 
     @Test

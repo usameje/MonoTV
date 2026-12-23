@@ -36,4 +36,5 @@
     <string name="search_empty_hint">Yazımı kontrol edin veya daha kısa bir kelime deneyin</string>
     <string name="live_home_empty">Favorileriniz ve izlediğiniz kanallar burada görünür</string>
     <string name="live_remove_recent">Son izlenenler listesinden kaldır</string>
+    <string name="live_search_hint">Kanallar ve kategoriler…</string>
 </resources>

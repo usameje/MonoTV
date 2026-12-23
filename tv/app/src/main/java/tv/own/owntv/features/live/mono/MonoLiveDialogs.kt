@@ -71,20 +71,20 @@ import tv.own.owntv.ui.shared.epg.isolated
 
 private const val DAY_MS = 24L * 60L * 60_000L
 
-/** The channel search of the Live page and the guide. The list changes on Search only. */
+/** The search of the Live page, over all channels and categories. It searches on Search only. */
 @Composable
-internal fun MonoLiveFilterDialog(
+internal fun MonoLiveSearchDialog(
     query: String,
-    onQueryChange: (String) -> Unit,
+    onSearch: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     MonoTextInputPanel(
         title = stringResource(R.string.common_search),
         initial = query,
         confirmLabel = stringResource(R.string.common_search),
-        onConfirm = { onQueryChange(it); onDismiss() },
+        onConfirm = { onSearch(it); onDismiss() },
         onDismiss = onDismiss,
-        placeholder = stringResource(R.string.live_filter_channels),
+        placeholder = stringResource(R.string.live_search_hint),
     )
 }
 

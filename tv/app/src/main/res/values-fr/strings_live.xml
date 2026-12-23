@@ -36,4 +36,5 @@
     <string name="search_empty_hint">Vérifiez l’orthographe ou essayez un mot plus court</string>
     <string name="live_home_empty">Vos favoris et les chaînes que vous regardez apparaissent ici</string>
     <string name="live_remove_recent">Retirer de Regardées récemment</string>
+    <string name="live_search_hint">Chaînes et catégories…</string>
 </resources>

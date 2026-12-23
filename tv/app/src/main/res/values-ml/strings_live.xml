@@ -36,4 +36,5 @@
     <string name="search_empty_hint">അക്ഷരവിന്യാസം പരിശോധിക്കുക അല്ലെങ്കിൽ ചെറിയൊരു വാക്ക് പരീക്ഷിക്കുക</string>
     <string name="live_home_empty">നിങ്ങളുടെ പ്രിയപ്പെട്ടവയും കാണുന്ന ചാനലുകളും ഇവിടെ ദൃശ്യമാകും</string>
     <string name="live_remove_recent">അടുത്തിടെ കണ്ടത് എന്നതിൽ നിന്ന് നീക്കുക</string>
+    <string name="live_search_hint">ചാനലുകളും വിഭാഗങ്ങളും…</string>
 </resources>

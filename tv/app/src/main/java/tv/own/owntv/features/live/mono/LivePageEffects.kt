@@ -14,6 +14,8 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import tv.own.owntv.core.categorylock.firstUnsealed
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.live.LiveKey
@@ -22,9 +24,8 @@ import tv.own.owntv.features.live.LivePerf
 import tv.own.owntv.features.live.LiveSteps
 import tv.own.owntv.player.LiveDiagnosticsLog
 
-/** How long the search waits for the last letter before it reads, and a little more. */
-private const val SEARCH_SETTLE_MS = 450L
 private const val MODAL_CLOSED_MS = 60L
+private const val ANSWER_MS = 1_000L
 
 /** What runs beside the drawing: focus in and out, the preview, and what the shell asks for. */
 @Composable
@@ -54,9 +55,10 @@ internal fun LivePageEffects(state: LivePageState) {
     AfterModalEffect(state, modal)
     BackHandler(enabled = state.contentFocused && !modal) {
         val now = System.currentTimeMillis()
-        when (LiveSteps.onBack(state.pills.hasFocus, state.timePlace(now))) {
+        when (LiveSteps.onBack(state.pills.hasFocus, state.timePlace(now), state.atSearch)) {
             LiveExit.NOW -> state.timetable.time.toNow(now)
             LiveExit.PILLS -> state.toPill()
+            LiveExit.END_SEARCH -> state.endSearch()
             LiveExit.TABS -> state.host.onFocusBar()
         }
     }
@@ -76,7 +78,7 @@ private fun GuideAskedEffect(state: LivePageState) {
     }
 }
 
-/** Down from the tabs lands on the category pill, or on Home's when that is on show. */
+/** Down from the tabs lands on the category pill, or on that of Home or the search when they are on show. */
 @Composable
 private fun EntryHookEffect(state: LivePageState) {
     val register = state.calls.onEntryHook
@@ -92,14 +94,17 @@ private fun EntryHookEffect(state: LivePageState) {
 @Composable
 private fun EnterCardsEffect(state: LivePageState) {
     val cards = state.cards
-    LaunchedEffect(state, cards.entering) {
+    LaunchedEffect(state, cards, cards.entering) {
         val entry = cards.entering ?: return@LaunchedEffect
         state.port.wanted = entry.key
         val entered = enterGrid(state.port, entry.target)
         cards.entering = null
         val rows = state.port.rows
         if (entered && rows != null) LivePerf.rowsShown(entry.key, rows.count)
-        if (!entered && !(state.content.hasButton && state.ask(state.stateButton))) state.stayInPills()
+        // A search without channels: only its whole answer tells where focus can go.
+        if (!entered && state.atSearch) withTimeoutOrNull(ANSWER_MS) { snapshotFlow { state.content }.first { it != LiveContent.LOADING } }
+        if (!entered && state.atSearch && state.chips.enter()) Unit
+        else if (!entered && !(state.content.hasButton && state.ask(state.stateButton))) state.stayInPills()
         if (state.calls.restoreFocus) state.calls.onRestored()
     }
 }
@@ -134,8 +139,8 @@ private fun RevealEffect(state: LivePageState) {
 @Composable
 private fun ClosedCategoryEffect(state: LivePageState) {
     val sealed by state.liveVm.selectedSealed.collectAsStateWithLifecycle()
-    LaunchedEffect(sealed, state.atHome, state.calls.previewEnabled) {
-        if (sealed && !state.atHome && state.calls.previewEnabled) {
+    LaunchedEffect(sealed, state.atList, state.calls.previewEnabled) {
+        if (sealed && state.atList && state.calls.previewEnabled) {
             state.liveVm.stopPreview()
             state.hero.channel = null
         }
@@ -168,8 +173,8 @@ private fun LivePreviewEffect(state: LivePageState, active: Boolean) {
     val previewOn by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
     val onOk by liveVm.livePreviewOnOk.collectAsStateWithLifecycle()
     val sealed by liveVm.selectedSealed.collectAsStateWithLifecycle()
-    // Nothing of the chosen list is on Home.
-    val closed = sealed && !state.atHome
+    // Nothing of the chosen list is on Home or in a search.
+    val closed = sealed && state.atList
     LaunchedEffect(state, active, previewOn, onOk, closed) {
         if (!active || closed) return@LaunchedEffect
         snapshotFlow { state.latest ?: state.candidate()?.let { CardFocus(it, 0) } }.collectLatest { focus ->
@@ -200,7 +205,7 @@ private fun LivePageState.candidate(): ChannelEntity? {
 @Composable
 private fun AfterModalEffect(state: LivePageState, modal: Boolean) {
     var back by remember(state) { mutableStateOf<ModalOrigin?>(null) }
-    val search = state.overlay.filterDialogOpen
+    val search = state.overlay.searchOpen
     LaunchedEffect(modal, search) {
         if (modal) {
             // A menu may open a second one: where the first was opened counts.
@@ -209,15 +214,14 @@ private fun AfterModalEffect(state: LivePageState, modal: Boolean) {
         }
         val origin = back ?: return@LaunchedEffect
         back = null
-        delay(if (origin == ModalOrigin.SEARCH) SEARCH_SETTLE_MS else MODAL_CLOSED_MS)
+        delay(MODAL_CLOSED_MS)
         when (origin) {
             ModalOrigin.PILL -> state.toPill(state.pills.last)
             // Only now is the panel's window gone, so nothing takes the focus back from the list.
             ModalOrigin.PICKER -> state.overlay.takePicked()?.let(state::open) ?: state.pickerCancelled()
             ModalOrigin.CATEGORIES -> state.toCategories(state.categories.last)
             ModalOrigin.LIST -> state.enter(GridTarget.of(state.page.memory.at(state.key)))
-            // With a search on, its first result; without one, its pill.
-            ModalOrigin.SEARCH -> if (state.liveVm.searchQuery.value.isBlank()) state.toPill(LivePill.SEARCH) else state.enterFound()
+            ModalOrigin.SEARCH -> state.searchClosed()
         }
     }
 }
@@ -237,7 +241,7 @@ private enum class ModalOrigin {
 }
 
 /** Whether the list on screen changed to another one: focus and the grid start over. */
-internal fun LivePageState.listChanged(key: LiveKey) {
+internal fun LiveDeck.listChanged(key: LiveKey) {
     val waiting = cards.entering
     cards.reset()
     cards.entering = waiting?.takeIf { it.key == key }

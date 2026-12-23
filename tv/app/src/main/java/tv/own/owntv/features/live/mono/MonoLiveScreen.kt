@@ -64,7 +64,8 @@ internal class LivePageCalls(
 /**
  * The Live page: a live preview behind everything, the focused channel's name and guide over it, one row of pills,
  * and below them one of two views of the same list. The cards ([LiveContentArea]) are complete without any guide;
- * the guide ([LiveGuidePane]) is the category list and a timetable. Home ([LiveHomePane]) belongs to neither view.
+ * the guide ([LiveGuidePane]) is the category list and a timetable. Home ([LiveHomePane]) and a search
+ * ([LiveSearchPane]) belong to neither view.
  *
  * Nothing moves with focus or with the view: the hero and the pills stay where they are, only the tabs fade.
  */
@@ -80,6 +81,8 @@ internal fun MonoLiveScreen(monoLive: MonoLiveHost, calls: LivePageCalls, modifi
             page.view.opened(monoLive.guideAsked)
             timetable.open(System.currentTimeMillis())
         }
+        // A filter left in the old page: here it would shorten the lists unseen.
+        if (liveVm.searchQuery.value.isNotEmpty()) liveVm.setSearchQuery("")
         page
     }
     val hero = remember { LiveHeroState() }
@@ -91,14 +94,14 @@ internal fun MonoLiveScreen(monoLive: MonoLiveHost, calls: LivePageCalls, modifi
         val state = rememberLivePageState(liveVm, page, hero, monoLive, calls, now, fit, gridWidth)
         val sealed by liveVm.selectedSealed.collectAsStateWithLifecycle()
         val previewOn by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
-        LivePreviewLayer(liveVm.previewEngine, calls.previewEnabled && previewOn && (!sealed || state.atHome))
-        if (!state.atHome) LaunchedEffect(liveVm, page) { page.equalNames.follow(liveVm.listAsk) }
+        LivePreviewLayer(liveVm.previewEngine, calls.previewEnabled && previewOn && (!sealed || !state.atList))
+        if (state.atList) LaunchedEffect(liveVm, page) { page.equalNames.follow(liveVm.listAsk) }
         LiveFrame(state, monoLive, maxHeight)
         LivePageOverlays(state, monoLive, calls)
     }
 }
 
-/** The hero, the tabs and the pills, always the same, and Home or the view on show below them. */
+/** The hero, the tabs and the pills, always the same, and Home, a search or the view on show below them. */
 @Composable
 private fun BoxScope.LiveFrame(state: LivePageState, monoLive: MonoLiveHost, height: Dp) {
     val spacing = MonoThemeTokens.spacing
@@ -114,6 +117,7 @@ private fun BoxScope.LiveFrame(state: LivePageState, monoLive: MonoLiveHost, hei
         val emptyList = when {
             !state.content.hasNoChannel -> null
             state.atHome -> stringResource(R.string.common_nav_home)
+            state.atSearch -> stringResource(R.string.common_search)
             else -> monoCategoryText(selectedLabel(state))
         }
         LiveHero(state.hero, state.liveVm, state.slot.now, monoLive.isOffline, emptyList, state.guide, about)
@@ -132,6 +136,7 @@ private fun BoxScope.LiveFrame(state: LivePageState, monoLive: MonoLiveHost, hei
             when {
                 !state.page.ready -> Unit
                 state.atHome -> LiveHomePane(state, below.padding(bottom = rememberHintRoom()))
+                state.atSearch -> LiveSearchPane(state, below.padding(bottom = rememberHintRoom()))
                 state.guide -> LiveGuidePane(state, below)
                 else -> LiveContentArea(state, below.padding(bottom = rememberHintRoom()))
             }

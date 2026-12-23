@@ -36,4 +36,5 @@
     <string name="search_empty_hint">Controleer de spelling of probeer een korter woord</string>
     <string name="live_home_empty">Je favorieten en de zenders die je kijkt, verschijnen hier</string>
     <string name="live_remove_recent">Verwijderen uit Onlangs bekeken</string>
+    <string name="live_search_hint">Zenders en categorieën…</string>
 </resources>

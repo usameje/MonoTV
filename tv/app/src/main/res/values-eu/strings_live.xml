@@ -36,4 +36,5 @@
     <string name="search_empty_hint">Egiaztatu idazkera edo probatu hitz laburrago batekin</string>
     <string name="live_home_empty">Zure gogokoak eta ikusten dituzun kanalak hemen agertuko dira</string>
     <string name="live_remove_recent">Kendu Duela gutxi ikusiak ataletik</string>
+    <string name="live_search_hint">Kanalak eta kategoriak…</string>
 </resources>

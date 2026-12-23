@@ -24,22 +24,21 @@ import tv.own.owntv.ui.components.mono.EmptyState
 import tv.own.owntv.ui.shared.format.westernDigits
 
 /** What stands in the cards' place. */
-internal enum class LiveContent { CARDS, LOADING, LOCKED, NO_PLAYLIST, NOTHING_FOUND, EMPTY, HOME_EMPTY;
+internal enum class LiveContent { CARDS, LOADING, LOCKED, NO_PLAYLIST, NOTHING_FOUND, ONLY_CATEGORIES, EMPTY, HOME_EMPTY;
 
     /** Whether it has a button for focus to go to. */
     val hasButton: Boolean get() = this == LOCKED || this == NO_PLAYLIST || this == NOTHING_FOUND || this == HOME_EMPTY
 
-    /** There is no channel to show, so the hero names the list, or Home, and nothing plays. */
-    val hasNoChannel: Boolean get() = this == NOTHING_FOUND || this == EMPTY || this == HOME_EMPTY
+    /** There is no channel to show, so the hero names the list, Home or the search, and nothing plays. */
+    val hasNoChannel: Boolean get() = this == NOTHING_FOUND || this == ONLY_CATEGORIES || this == EMPTY || this == HOME_EMPTY
 
     companion object {
-        fun of(noPlaylist: Boolean, sealed: Boolean, cards: Int, loading: Boolean, searching: Boolean): LiveContent = when {
+        fun of(noPlaylist: Boolean, sealed: Boolean, cards: Int, loading: Boolean): LiveContent = when {
             noPlaylist -> NO_PLAYLIST
             // Before everything about its rows: a closed category does not even tell whether it has any.
             sealed -> LOCKED
             cards > 0 -> CARDS
             loading -> LOADING
-            searching -> NOTHING_FOUND
             else -> EMPTY
         }
 
@@ -49,6 +48,15 @@ internal enum class LiveContent { CARDS, LOADING, LOCKED, NO_PLAYLIST, NOTHING_F
             rows == null -> LOADING
             rows > 0 -> CARDS
             else -> HOME_EMPTY
+        }
+
+        /** A search with its [answer], null while it is read, and so many [cards] drawn of it. */
+        fun ofSearch(noPlaylist: Boolean, answer: LiveAnswer?, cards: Int): LiveContent = when {
+            noPlaylist -> NO_PLAYLIST
+            answer == null -> LOADING
+            answer.channels.ids.isNotEmpty() -> if (cards > 0) CARDS else LOADING
+            answer.categories.isNotEmpty() -> ONLY_CATEGORIES
+            else -> NOTHING_FOUND
         }
     }
 }
@@ -111,6 +119,12 @@ internal fun LiveStateMessage(
                 actionLabel = stringResource(R.string.live_search_again),
                 onAction = onSearch,
                 buttonModifier = keys,
+            )
+            // The categories stand above it, so there is something to do.
+            LiveContent.ONLY_CATEGORIES -> EmptyState(
+                title = stringResource(R.string.content_no_channels_found, query.trim().westernDigits()),
+                message = "",
+                icon = OwnTVIcon.SEARCH,
             )
             LiveContent.EMPTY -> EmptyState(
                 title = stringResource(R.string.content_no_channels_here),

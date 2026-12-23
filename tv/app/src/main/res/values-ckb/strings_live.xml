@@ -36,4 +36,5 @@
     <string name="search_empty_hint">ڕێنووسەکە بپشکنە یان وشەیەکی کورتتر تاقی بکەرەوە</string>
     <string name="live_home_empty">دڵخوازەکانت و ئەو کەناڵانەی سەیریان دەکەیت لێرە دەردەکەون</string>
     <string name="live_remove_recent">لابردن لە تازە سەیرکراو</string>
+    <string name="live_search_hint">کەناڵ و پۆلەکان…</string>
 </resources>

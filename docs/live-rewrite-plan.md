@@ -69,6 +69,8 @@ At 100% zoom the page is about 1067 x 600 dp: the cards use the whole width, 5 p
 
 The category pill opens the category picker, the same side panel as in Movies and Series. **Home is the first pill**, before the category pill, with its rows in the cards' place. It belongs to neither view: hero, preview, pills and hint bar stay the same objects, and the guide's saved view does not change. **The guide (stage 6) keeps this hero and this pill row** at the same place; only the part under the pills changes.
 
+**A search** stands in the cards' place too, in both views: the matching categories as one row of chips, then the channel cards.
+
 A card without a guide centres its logo and name in the whole card. A card without a logo shows its name as the picture. All cards have the same outer size, so nothing jumps when "now" info arrives.
 
 ### The guide, the second view of the page (stage 6, part 1; owner, 2026-12-22)
@@ -335,10 +337,12 @@ One mark only: the 2 dp accent outline, with the card's small lift. No white blo
 
 | Where | OK | Up / Down | Start / End | Hold OK or Menu | CH+ / CH- | Back |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| Tabs | open tab | Down: the category pill; on Home its own pill | other tabs | – | – | For you, then exit question |
-| Pills | `Home`: its rows, on the card used last; category: the picker; Favourites, Recently watched: that list; `TV guide`; `Search` | Up: tabs; Down: the card used last here, else the first | the next pill | on the category pill: category panel (hide, lock, reorder, restore, sort, playlist) | – | tabs |
+| Tabs | open tab | Down: the category pill; on Home and in a search their own pill | other tabs | – | – | For you, then exit question |
+| Pills | `Home`: its rows, on the card used last; category: the picker; Favourites, Recently watched: that list; `TV guide`; `Search` | Up: tabs; Down: the card used last here, else the first; in a search its categories first | the next pill | on the category pill: category panel (hide, lock, reorder, restore, sort, playlist) | – | tabs; in a search first its end: the list or Home it was started from, on the same card |
 | Category picker | open; a locked one asks the PIN | the next row; nothing opens or loads | – | category panel | – | close, back to its pill |
 | Home card | play; `See all`: that list | the card used last in the next row; Up on row 1: the nearest pill | card; Start on the first: Home pill | channel panel, in Recently watched with `Remove from recently watched` | next / previous row | Home pill |
+| Search: category chip | open; a locked one asks the PIN | Up: the nearest pill; Down: the channel used last here, else the first | chip; Start on the first: Search pill | – | – | Search pill |
+| Search: channel card | play | next row; Up on row 1: the nearest chip, without any the nearest pill | card; Start on the first: Search pill | channel panel | page of rows | Search pill |
 | Grid card | play | next row, over headings; Up on row 1: the nearest pill | card; Start on the first: category pill | channel panel | page of rows | category pill |
 | Guide: category list | open; a locked one asks the PIN | the next row; Up on the first: the nearest pill | End: the row used last | category panel | – | category pill |
 | Guide: timetable cell | now or a gap: play; past with archive: catch-up; future: panel (remind, record) | channel; Up on the first: the nearest pill | programme; Start on now or earlier: the category list | channel and programme panel | page of rows | another time: now; then the category pill |
@@ -357,7 +361,8 @@ One mark only: the 2 dp accent outline, with the card's small lift. No white blo
 | Loading | pills at once, card skeletons in the real size | stays on the pill; Down waits and enters when the first card is placed | Back works |
 | Empty category | short text, no button | stays on the pill | Down does nothing |
 | Home without a row | short text and `Categories` | `Categories` (opens the picker) | Back: Home pill |
-| Search without results | text and `Search again` | `Search again` | Back: category pill |
+| Search without results | text and `Search again` | `Search again` | Back: Search pill |
+| Search with categories only | the chips, and a text without a button | the first chip | Back: Search pill |
 | Locked | lock, category name, `Enter PIN`; no count, no picture from before | `Enter PIN`; after the PIN the first card | Back: category pill |
 | Offline | banner as today; cards from the database; the preview area shows the channel's logo and one short line saying why | unchanged | OK tries to play, the player shows its error |
 | Preview cannot play | the channel's logo and, in the hero, one short line saying why (never a URL or a playlist name) | unchanged | focusing the channel again tries again; OK tries to play as always |
@@ -455,7 +460,7 @@ The mobile app's copies of the check stay; it can move to the gate in its own ta
 
 **Home rows:** Favourites, Recently watched, then up to 4 categories with at least 2 channels watched in the last 30 days, most first. Each row has up to 20 cards and `See all`; empty rows and locked categories are not shown, also while the PIN has a category open, and no row holds a channel of one. Each row reads only its own first 20 channels with the list's own query (`LiveHomeRows`, core). **Recently added is left out:** channels have no added date in the database.
 
-**Search** covers all channels the profile may see, plus categories. Categories come first as a row of chips, then channel cards. It also finds channels by the user's own rename, which today's search does not. Locked categories can be found, their channels cannot.
+**Search** covers all channels the profile may see, plus categories. Categories come first as a row of chips, then channel cards. It also finds channels by the user's own rename, which today's search does not. Locked categories can be found, their channels cannot, also while the PIN has one open. It searches when `Search` is pressed. The Search pill shows the words; a chosen list ends the search, and so does Back from the pill. CH+ and CH- in the player go through the results.
 
 ---
 
@@ -591,7 +596,7 @@ The page, the pills, the cards, the picker and the focus rules are in `prime-ux-
 **Where it differs from the plan**
 
 - **Home** came with stage 4 (below). "Remember last category" is off by default on the TV already; a backup only carries it when the user had set it.
-- **Search** still filters the chosen list, in the old dialog. The new search is stage 4.
+- **Search** came with stage 4 (below).
 - **Up to 2,000 rows in memory** instead of 400. When rows above are dropped, their headings and hidden channels are unknown again and every card below changes its column. A list entered up to about 1,400 rows down is therefore read from its top.
 - **The focus fault** was what section 8 suspected: rows dropped from memory. They are read again first and focus waits for them (`enterGrid`).
 - **`TV guide`** opens the old grid with its own category list; Back closes it to the card of the same channel.
@@ -682,7 +687,11 @@ The alternative without a migration is a list of playlist ids in the app setting
 - **Home** (`LiveHomePane`, `LiveHomeFocus`, `LiveHomeEffects`): the focused row stands at the top with its title, so the next one shows a useful part or nothing. Nothing about it is stored: which lists were watched comes from the watch history, no table and no schema change.
 - **Zapping from Home** goes through the 20 channels of the row the channel was started from.
 - **A locked category closes** when Home is opened, as when any other category is.
-- **Down from the tabs** goes to the Home pill while Home is on show.
+- **Down from the tabs** goes to the Home pill while Home is on show, and to the Search pill in a search.
+- **Search** (`LiveSearch`, `LiveSearchPane`, `LiveChipFocus`; `LiveSearchRows` in core): the ids of all results are read once, the channels page by page. Channels found by the user's own name stand first. Hidden categories are not searched, as in All channels. A category is found by its shown name and by its label (`AR`).
+- **A search closes a category the PIN had opened**, as Home does: Back then shows its lock.
+- **CH+ and CH-** from the results go through up to 100 of them to each side.
+- The old page's filter is cleared when this page opens, because here nothing would show it.
 
 ### Decisions (owner, 2026-12-22)
 
@@ -711,6 +720,7 @@ The alternative without a migration is a list of playlist ids in the app setting
 | 21 | The guide is a second view of the page with the same hero and pills, an always open category list and rows of one height; the pill `Channels` leads back |
 | 22 | The chosen view is saved per profile, channels at first; an explicit opening wins without changing it |
 | 23 | Back in the guide goes to now, then to the category pill, then to the tabs; it never switches the view |
+| 24 | Search covers all channels and the categories, not only the chosen list; its results stand in the cards' place in both views (2026-12-23) |
 
 ## 10. Baseline (before stage 3)
 

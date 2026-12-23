@@ -36,4 +36,5 @@
     <string name="search_empty_hint">请检查拼写，或换一个更短的词</string>
     <string name="live_home_empty">您的收藏和观看的频道会显示在这里</string>
     <string name="live_remove_recent">从“最近观看”中移除</string>
+    <string name="live_search_hint">频道和分类…</string>
 </resources>

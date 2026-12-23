@@ -36,4 +36,5 @@
     <string name="search_empty_hint">Controlla l’ortografia o prova una parola più corta</string>
     <string name="live_home_empty">I preferiti e i canali che guardi appaiono qui</string>
     <string name="live_remove_recent">Rimuovi da Visti di recente</string>
+    <string name="live_search_hint">Canali e categorie…</string>
 </resources>

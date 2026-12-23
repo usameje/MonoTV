@@ -3,6 +3,7 @@ package tv.own.owntv.features.live.mono
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -37,58 +38,65 @@ internal fun LiveContentArea(state: LivePageState, modifier: Modifier) {
     val selectedKey by liveVm.selectedKey.collectAsStateWithLifecycle()
     val sealed by liveVm.selectedSealed.collectAsStateWithLifecycle()
     val noPlaylist by liveVm.noPlaylist.collectAsStateWithLifecycle()
-    val query by liveVm.searchQuery.collectAsStateWithLifecycle()
     val rows = rememberLiveRows(liveVm, selectedKey, state.fit.columns)
-    val content = LiveContent.of(noPlaylist, sealed, rows.count, rows.loading, query.isNotBlank())
+    val content = LiveContent.of(noPlaylist, sealed, rows.count, rows.loading)
     SideEffect {
-        state.port.rows = rows
         state.content = content
         state.contentKey = selectedKey
     }
-    ListChangeEffect(state, rows)
-    LiveNowInfoEffect(liveVm, rows, state.slot)
+    LiveCards(state, state.listed, rows, content, modifier) { LivePageMessage(state, content, selectedKey) }
+}
+
+/** The grid of [deck] with [rows], or the [message] in its place. */
+@Composable
+internal fun LiveCards(state: LivePageState, deck: LiveDeck, rows: LiveRows, content: LiveContent, modifier: Modifier, message: @Composable () -> Unit) {
+    SideEffect { deck.port.rows = rows }
+    // Off screen nothing waits for these rows: on the way back focus asks for those drawn then.
+    DisposableEffect(deck, rows) { onDispose { if (deck.port.rows === rows) deck.port.rows = null } }
+    ListChangeEffect(state, deck, rows)
+    LiveNowInfoEffect(state.liveVm, rows, deck.slot)
     BoxWithConstraints(modifier) {
         val gap = MonoThemeTokens.spacing.lg
         val measures = with(LocalDensity.current) {
             CardRows(constraints.maxHeight.toFloat(), CardSizes.liveChannelHeight.toPx(), gap.toPx(), GRID_TOP.toPx(), FOCUS_ROOM.toPx())
         }
         when (content) {
-            LiveContent.CARDS -> LiveChannelGrid(rows, state.slot, state.fit, measures, rememberChPaging(), state.exits, Modifier.fillMaxSize())
+            LiveContent.CARDS -> LiveChannelGrid(rows, deck.slot, state.fit, measures, rememberChPaging(), state.exits, Modifier.fillMaxSize())
             LiveContent.LOADING -> LiveGridSkeleton(state.fit, measures.whole)
-            else -> LivePageMessage(state, content, selectedKey, query)
+            else -> message()
         }
     }
 }
 
 /** What stands in the place of the cards or the timetable. */
 @Composable
-internal fun LivePageMessage(state: LivePageState, content: LiveContent, list: LiveKey, query: String) = LiveStateMessage(
+internal fun LivePageMessage(state: LivePageState, content: LiveContent, list: LiveKey) = LiveStateMessage(
     content = content,
     list = list,
     category = monoCategoryText(selectedLabel(state)),
-    query = query,
+    query = state.page.search.query,
     button = state.stateButton,
     exits = state.messageExits,
     onEnterPin = state::enterPin,
-    onSearch = { state.overlay.filterDialogOpen = true },
+    onSearch = { state.overlay.searchOpen = true },
     onAddPlaylist = { state.host.onAddPlaylist() },
     onCategories = state::pickFromButton,
 )
 
 /** Another list starts at its own place, and the card focus is on is remembered for the way back. */
 @Composable
-private fun ListChangeEffect(state: LivePageState, rows: LiveRows) {
+private fun ListChangeEffect(state: LivePageState, deck: LiveDeck, rows: LiveRows) {
     var shown by remember(state) { mutableStateOf(rows.key) }
     LaunchedEffect(rows.key) {
         if (rows.key == shown) return@LaunchedEffect
         shown = rows.key
-        state.listChanged(rows.key)
-        runCatching { state.cards.grid.scrollToItem(state.page.memory.at(rows.key)?.index ?: 0) }
+        deck.listChanged(rows.key)
+        runCatching { deck.cards.grid.scrollToItem(state.page.memory.at(rows.key)?.index ?: 0) }
     }
-    LaunchedEffect(rows, state) {
-        snapshotFlow { state.cards.latest }.collect { focus ->
-            if (focus != null && rows.at(state.cards.index)?.id == focus.channel.id) {
-                state.page.memory.note(rows.key, focus.channel.id, state.cards.index)
+    LaunchedEffect(rows, deck) {
+        snapshotFlow { deck.cards.latest }.collect { focus ->
+            if (focus != null && rows.at(deck.cards.index)?.id == focus.channel.id) {
+                state.page.memory.note(rows.key, focus.channel.id, deck.cards.index)
             }
         }
     }

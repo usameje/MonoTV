@@ -116,6 +116,10 @@ interface LiveRowDao {
     )
     fun watchedInCustom(profileId: Long, since: Long): Flow<List<CustomMember>>
 
+    /** The channels of a playlist by the second part of [LiveRow.key], in no order: for the few the user gave a name. */
+    @Query("SELECT $ROW FROM channels c WHERE c.sourceId = :sourceId AND (c.remoteId IN (:parts) OR (c.remoteId IS NULL AND c.name IN (:parts)))")
+    suspend fun byKey(sourceId: Long, parts: List<String>): List<LiveRow>
+
     /** The whole channels of [ids], in no order. Ask for a screenful, not for a list. */
     @Query("SELECT * FROM channels WHERE id IN (:ids)")
     suspend fun channels(ids: List<Long>): List<ChannelEntity>

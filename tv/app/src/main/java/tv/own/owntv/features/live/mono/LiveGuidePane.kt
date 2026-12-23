@@ -52,10 +52,9 @@ internal fun LiveGuidePane(state: LivePageState, modifier: Modifier) {
     val selectedKey by state.liveVm.selectedKey.collectAsStateWithLifecycle()
     val sealed by state.liveVm.selectedSealed.collectAsStateWithLifecycle()
     val noPlaylist by state.liveVm.noPlaylist.collectAsStateWithLifecycle()
-    val query by state.liveVm.searchQuery.collectAsStateWithLifecycle()
     // The list before is not shown under another category's name.
     val list = state.timetable.list?.takeIf { it.key == selectedKey }
-    val content = LiveContent.of(noPlaylist, sealed, list?.groups?.ids?.size ?: 0, loading = list == null, query.isNotBlank())
+    val content = LiveContent.of(noPlaylist, sealed, list?.groups?.ids?.size ?: 0, loading = list == null)
     SideEffect {
         state.content = content
         state.contentKey = selectedKey
@@ -70,7 +69,7 @@ internal fun LiveGuidePane(state: LivePageState, modifier: Modifier) {
         Box(Modifier.weight(1f).fillMaxHeight().padding(bottom = rememberHintRoom()).timetableKeys(state)) {
             when {
                 content == LiveContent.LOADING -> TimetableSkeleton()
-                content != LiveContent.CARDS || list == null -> LivePageMessage(state, content, selectedKey, query)
+                content != LiveContent.CARDS || list == null -> LivePageMessage(state, content, selectedKey)
                 list.groups.withGuide.isEmpty() -> NoGuideAtAll(slot, list, onAddGuide = { state.host.onAddEpg() }, onMatchGuide = state::matchGuide)
                 else -> Timetable(state, slot, list)
             }

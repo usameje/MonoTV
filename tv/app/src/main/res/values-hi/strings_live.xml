@@ -36,4 +36,5 @@
     <string name="search_empty_hint">वर्तनी जाँचें या कोई छोटा शब्द आज़माएँ</string>
     <string name="live_home_empty">आपके पसंदीदा और देखे हुए चैनल यहाँ दिखेंगे</string>
     <string name="live_remove_recent">हाल ही में देखे गए से हटाएँ</string>
+    <string name="live_search_hint">चैनल और श्रेणियाँ…</string>
 </resources>

@@ -36,4 +36,5 @@
     <string name="search_empty_hint">請檢查拼字，或換一個更短的詞</string>
     <string name="live_home_empty">您的最愛和觀看的頻道會顯示在這裡</string>
     <string name="live_remove_recent">從「最近觀看」中移除</string>
+    <string name="live_search_hint">頻道和分類…</string>
 </resources>

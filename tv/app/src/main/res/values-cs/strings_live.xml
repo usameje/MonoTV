@@ -36,4 +36,5 @@
     <string name="search_empty_hint">Zkontrolujte pravopis nebo zkuste kratší slovo</string>
     <string name="live_home_empty">Zde se objeví oblíbené a kanály, které sledujete</string>
     <string name="live_remove_recent">Odebrat z nedávno sledovaných</string>
+    <string name="live_search_hint">Kanály a kategorie…</string>
 </resources>

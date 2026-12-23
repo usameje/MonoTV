@@ -25,8 +25,9 @@ import tv.own.owntv.features.vod.mono.MonoVodHubViewModel
 /** One tab of the new Movies or Series: only its grid shows a category, the hub does not. */
 internal fun gridKey(level: MonoBrowseLevel): LiveKey? = (level as? MonoBrowseLevel.Grid)?.key
 
-/** The list of the Live page: its Home shows no category, not even the one chosen last. */
-internal fun liveKey(newUi: Boolean, place: LivePlace?, selected: LiveKey): LiveKey? = selected.takeUnless { newUi && place == LivePlace.HOME }
+/** The list of the Live page: its Home and a search show no category, not even the one chosen last. */
+internal fun liveKey(newUi: Boolean, place: LivePlace?, selected: LiveKey): LiveKey? =
+    selected.takeUnless { newUi && (place == LivePlace.HOME || place == LivePlace.SEARCH) }
 
 /** The category on screen in [section]; [libraryOpen] while Favourites or History covers it. */
 internal fun placeOf(section: MainSection, libraryOpen: Boolean, live: LiveKey?, movies: LiveKey?, series: LiveKey?): CategoryPlace? = when {

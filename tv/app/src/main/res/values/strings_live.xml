@@ -72,4 +72,6 @@
     <string name="live_home_empty">Your favorites and the channels you watch appear here</string>
     <!-- Translators: In the menu of a channel held in Home's row "Recently watched": takes it out of that list. -->
     <string name="live_remove_recent">Remove from recently watched</string>
+    <!-- Translators: Grey text in the empty field of the Live page's search window: what can be searched there. -->
+    <string name="live_search_hint">Channels and categories…</string>
 </resources>

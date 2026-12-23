@@ -43,6 +43,9 @@ internal class LiveRows(
 
     fun at(index: Int): ChannelEntity? = if (index in 0 until count) channels.peek(index) else null
 
+    /** Has the row at [index] read, however far down it is. */
+    fun read(index: Int) { if (count > 0) channels[index.coerceIn(0, count - 1)] }
+
     fun indexOf(channelId: Long): Int? = channels.itemSnapshotList.indexOfFirst { it?.id == channelId }.takeIf { it >= 0 }
 
     private fun headingRows(loaded: ItemSnapshotList<ChannelEntity>): IntArray {
@@ -72,7 +75,7 @@ internal data class LiveEntry(val key: LiveKey, val target: GridTarget)
 
 /** The grid on screen as [enterGrid] sees it. A list other than the [wanted] one still counts as loading. */
 @Stable
-internal class LiveGridPort(private val grid: LazyGridState, private val focusCard: (Int) -> Boolean, private val reopen: (Int) -> Unit) : GridPort {
+internal class LiveGridPort(private val grid: LazyGridState, private val focusCard: (Int) -> Boolean, private val reopen: (LiveRows?, Int) -> Unit) : GridPort {
     /** The rows composed last. */
     var rows by mutableStateOf<LiveRows?>(null)
     var wanted: LiveKey? = null
@@ -87,7 +90,7 @@ internal class LiveGridPort(private val grid: LazyGridState, private val focusCa
         }
     }
 
-    override fun reload(index: Int) = reopen(index)
+    override fun reload(index: Int) = reopen(rows, index)
 
     override suspend fun awaitChange(index: Int, old: RowState) {
         snapshotFlow { state(index) }.first { it != old }

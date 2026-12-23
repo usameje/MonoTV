@@ -97,7 +97,7 @@ internal fun LiveHomePane(state: LivePageState, modifier: Modifier) {
         when (content) {
             LiveContent.CARDS -> HomeRows(state, rows.orEmpty(), measures, foot = (maxHeight - measures.row).coerceAtLeast(0.dp))
             LiveContent.LOADING -> HomeSkeleton(state.fit.cardWidth.dp, measures)
-            else -> LivePageMessage(state, content, LiveKey.Favorites, query = "")
+            else -> LivePageMessage(state, content, LiveKey.Favorites)
         }
     }
 }
@@ -210,7 +210,7 @@ private class RowAtTopSpec(private val above: Float) : BringIntoViewSpec {
 }
 
 /** As wide as the page: the rows run on to its edges, and their own padding keeps the first card inside. */
-private fun Modifier.overEdges(edge: Dp): Modifier = layout { measurable, constraints ->
+internal fun Modifier.overEdges(edge: Dp): Modifier = layout { measurable, constraints ->
     val more = edge.roundToPx()
     val width = constraints.maxWidth + more * 2
     val placed = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))

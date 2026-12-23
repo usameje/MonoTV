@@ -68,6 +68,8 @@ internal class LivePageViewModel(
         },
     )
 
+    val search = LiveSearch(rows, viewModelScope, startAt = { memory.at(LIVE_SEARCH)?.index ?: 0 })
+
     /** It is known what the page shows. */
     val ready: Boolean get() = view.ready && places.now != null
 
@@ -82,6 +84,7 @@ internal class LivePageViewModel(
             memory.clear()
             view.opened(guideAsked = false)
             home.clear()
+            search.end()
             places.forget()
             viewModelScope.launch { start() }
         }
