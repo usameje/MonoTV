@@ -12,4 +12,10 @@
     <string name="browse_filter_sort_active">Iragazi eta ordenatu · %1$s+</string>
     <string name="browse_row_my_list">Nire zerrenda</string>
     <string name="browse_more_options">Aukera gehiago</string>
+    <string name="browse_row_popular">Ezagunak</string>
+    <string name="browse_row_in_theatres">Zinemetan</string>
+    <string name="browse_row_airing">Orain emititzen</string>
+    <string name="browse_row_new_streaming">Berria streamingean</string>
+    <string name="browse_row_new_netflix">Berria Netflixen</string>
+    <string name="about_justwatch_credit">Streaming bidezko eskuragarritasunaren datuak: JustWatch.</string>
 </resources>

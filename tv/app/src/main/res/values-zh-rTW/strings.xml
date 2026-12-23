@@ -12,4 +12,10 @@
     <string name="browse_filter_sort_active">篩選與排序 · %1$s+</string>
     <string name="browse_row_my_list">我的片單</string>
     <string name="browse_more_options">更多選項</string>
+    <string name="browse_row_popular">熱門</string>
+    <string name="browse_row_in_theatres">現正熱映</string>
+    <string name="browse_row_airing">現正播出</string>
+    <string name="browse_row_new_streaming">串流新上架</string>
+    <string name="browse_row_new_netflix">Netflix 新上架</string>
+    <string name="about_justwatch_credit">串流上架資料由 JustWatch 提供。</string>
 </resources>

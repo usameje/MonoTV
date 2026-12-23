@@ -65,13 +65,13 @@ class TrendingMatcherTest {
     }
 
     @Test
-    fun assemblerUsesMovieReserveAfterSeriesShortage() {
-        val movies = (1..10).map { selection(it, MetadataType.MOVIE, MediaType.MOVIE) }
+    fun assemblerKeepsTenOfEachType() {
+        val movies = (1..12).map { selection(it, MetadataType.MOVIE, MediaType.MOVIE) }
         val series = (101..102).map { selection(it, MetadataType.TV, MediaType.SERIES) }
         val result = TrendingMatcher.assemble(movies, series)
-        assertEquals(8, result.count { it.candidate.type == MetadataType.MOVIE })
+        assertEquals(10, result.count { it.candidate.type == MetadataType.MOVIE })
         assertEquals(2, result.count { it.candidate.type == MetadataType.TV })
-        assertEquals(10, result.size)
+        assertEquals(listOf(1, 101, 2, 102, 3), result.take(5).map { it.candidate.tmdbId })
     }
 
     @Test

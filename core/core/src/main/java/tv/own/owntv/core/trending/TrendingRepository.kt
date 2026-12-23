@@ -56,7 +56,7 @@ class TrendingRepository(
      *
      * Runs after every catalog sync, but only the *matching* stage runs every time — the TMDB fetch is
      * gated by [TrendingScheduleStore]. Adding 500 films therefore shows up in the row the same day,
-     * while the trending list itself is re-downloaded once every few days. [force] is the
+     * while the trending list itself is re-downloaded once a day. [force] is the
      * maintainer-only override behind `BuildConfig.DEV_TOOLS`.
      */
     suspend fun refresh(
@@ -271,17 +271,12 @@ class TrendingRepository(
             movieResult = matchMovies(movieCandidates)
         }
 
-        val seriesTarget = if (movieResult.selections.size >= BALANCED_TARGET) {
-            BALANCED_TARGET
-        } else {
-            TrendingMatcher.MAX_TOTAL - movieResult.selections.size
-        }
-        var seriesResult = if (enabled.series && seriesTarget > 0) {
+        val seriesTarget = TrendingMatcher.MAX_PER_MEDIA_TYPE
+        var seriesResult = if (enabled.series) {
             matchSeries(seriesCandidates, seriesTarget)
         } else TrendingMatchResult(emptyList(), 0, 0, 0)
         if (
             enabled.series &&
-            seriesTarget > 0 &&
             seriesResult.selections.size < seriesTarget &&
             seriesFeed.hasUnloadedPage
         ) {
@@ -369,10 +364,10 @@ class TrendingRepository(
         // hand the next resync a fresh round of detail downloads through the back door.
         //
         // When the gate is OPEN these can reach the network, and up to MAX_TOTAL of them fired
-        // three-at-a-time lands ~10 requests inside a couple of seconds — enough to trip the edge
+        // three-at-a-time lands ~20 requests inside a couple of seconds — enough to trip the edge
         // rate-limit rule, which counts per IP over a 10 s window. So a network-allowed run is paced
-        // one call at a time with a gap between them; the whole step then spreads over ~12 s instead
-        // of ~2 s. This runs in a background worker once every 5-8 days, so the extra seconds are
+        // one call at a time with a gap between them; the whole step then spreads over ~24 s instead
+        // of ~2 s. This runs in a background worker once a day, so the extra seconds are
         // invisible, and staying under the edge limit is worth far more than finishing sooner.
         //
         // A gate-shut run touches only the cache, so it keeps the original fast concurrent path.
@@ -525,14 +520,13 @@ class TrendingRepository(
 
     companion object {
         private const val TAG = "TrendingRepository"
-        private const val BALANCED_TARGET = 5
         private const val BACKFILL_BATCH = 1_000
         private const val ENRICHMENT_CONCURRENCY = 3
 
         /**
          * Gap between network-allowed detail calls in the enrichment step, so a Trending rebuild
          * cannot burst past the edge rate-limit rule (counted per IP over a 10 s window). At
-         * MAX_TOTAL = 10 items this spreads the step across roughly 12 seconds.
+         * MAX_TOTAL = 20 items this spreads the step across roughly 24 seconds.
          */
         private const val ENRICHMENT_PACING_MS = 1_200L
         /** How long a below-threshold playlist waits before trying a fresh trending list. */

@@ -12,4 +12,10 @@
     <string name="browse_filter_sort_active">ഫിൽട്ടറും ക്രമവും · %1$s+</string>
     <string name="browse_row_my_list">എന്റെ ലിസ്റ്റ്</string>
     <string name="browse_more_options">കൂടുതൽ ഓപ്ഷനുകൾ</string>
+    <string name="browse_row_popular">ജനപ്രിയം</string>
+    <string name="browse_row_in_theatres">തിയേറ്ററുകളിൽ</string>
+    <string name="browse_row_airing">ഇപ്പോൾ സംപ്രേഷണത്തിൽ</string>
+    <string name="browse_row_new_streaming">സ്ട്രീമിംഗിൽ പുതിയത്</string>
+    <string name="browse_row_new_netflix">Netflix-ൽ പുതിയത്</string>
+    <string name="about_justwatch_credit">സ്ട്രീമിംഗ് ലഭ്യതാ വിവരങ്ങൾ JustWatch നൽകുന്നത്.</string>
 </resources>

@@ -47,7 +47,7 @@ internal fun MonoMoviesBrowseScreen(
 /**
  * Hands For you's Continue watching (the activity's `HomeViewModel`, read from core's `HomeFeedReader`)
  * to the hub: the same resume points and filters, refreshed with it, but up to 20 of each type
- * where For you keeps 10 mixed.
+ * where For you keeps 10 mixed. The trending titles of the heroes come the same way.
  */
 @Composable
 internal fun ContinueFeedFromHome(hubVm: MonoVodHubViewModel) {
@@ -55,6 +55,9 @@ internal fun ContinueFeedFromHome(hubVm: MonoVodHubViewModel) {
     val home by homeVm.uiState.collectAsStateWithLifecycle()
     androidx.compose.runtime.LaunchedEffect(home.hubContinueMovies, home.hubContinueSeries) {
         hubVm.setContinueFeed(home.hubContinueMovies, home.hubContinueSeries)
+    }
+    androidx.compose.runtime.LaunchedEffect(home.isLoading, home.hubTrendingMovies, home.hubTrendingSeries) {
+        if (!home.isLoading) hubVm.setTrending(home.hubTrendingMovies, home.hubTrendingSeries)
     }
 }
 
@@ -82,6 +85,7 @@ private class MovieBrowseModel(
     override val slides = hub.movieSlides
     override val topRated = hub.movieTopRated
     override val recent = hub.movieRecent
+    override val tmdbRows = hub.movieTmdbRows
     override val continueItems = hub.movieContinue
     override val favorites = hub.movieFavorites
     override val continueCards = hub.movieContinueCards

@@ -12,4 +12,10 @@
     <string name="browse_filter_sort_active">絞り込みと並べ替え · %1$s+</string>
     <string name="browse_row_my_list">マイリスト</string>
     <string name="browse_more_options">その他のオプション</string>
+    <string name="browse_row_popular">人気</string>
+    <string name="browse_row_in_theatres">劇場公開中</string>
+    <string name="browse_row_airing">放送中</string>
+    <string name="browse_row_new_streaming">配信の新着</string>
+    <string name="browse_row_new_netflix">Netflixの新着</string>
+    <string name="about_justwatch_credit">配信状況のデータ提供：JustWatch</string>
 </resources>

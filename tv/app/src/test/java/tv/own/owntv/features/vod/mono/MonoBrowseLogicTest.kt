@@ -4,6 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tv.own.owntv.core.metadata.MetadataType
+import tv.own.owntv.core.metadata.TmdbList
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
 import tv.own.owntv.features.live.LiveRailItem
@@ -76,10 +78,11 @@ class MonoBrowseLogicTest {
     }
 
     @Test
-    fun `the hub has five rows at most, whatever categories there are, and none without titles`() {
-        fun ui(cont: List<Int>, fav: List<Int>) = MonoHubUi<Int>(
+    fun `the hub shows its rows in order, whatever categories there are, and none without titles`() {
+        fun ui(cont: List<Int>, fav: List<Int>, tmdb: Map<TmdbList, List<Int>> = emptyMap()) = MonoHubUi<Int>(
             allLabelRes = 0, allCount = 0, heroSlides = emptyList(), heroTrailerKeys = emptyList(), trailerAllowed = false,
             continueItems = cont, favoriteItems = fav, topRatedItems = listOf(1), recentItems = listOf(1),
+            tmdbRows = tmdbRows(MetadataType.MOVIE, tmdb),
             railItems = rail(LiveKey.All, LiveKey.Folder(1), LiveKey.Folder(2)), categoryCounts = mapOf(1L to 9, 2L to 9),
             continueCards = emptyMap(), hasAnyModal = false, restoreRowKey = null, restoreCardKey = null,
         )
@@ -92,6 +95,10 @@ class MonoBrowseLogicTest {
             hubRowKeys(ui(emptyList(), emptyList())),
         )
         assertEquals(HUB_ROW_MY_LIST, hubRowKeys(ui(emptyList(), listOf(1))).first())
+        assertEquals(
+            listOf(HUB_ROW_CATEGORIES, "hub_tmdb_MOVIE_POPULAR", "hub_tmdb_MOVIE_NEW_NETFLIX", HUB_ROW_TOP_RATED, HUB_ROW_RECENT),
+            hubRowKeys(ui(emptyList(), emptyList(), mapOf(TmdbList.MOVIE_NEW_NETFLIX to listOf(2), TmdbList.MOVIE_POPULAR to listOf(1)))),
+        )
     }
 
     @Test

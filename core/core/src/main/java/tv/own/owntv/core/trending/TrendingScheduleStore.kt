@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import kotlin.random.Random
 import kotlinx.coroutines.flow.first
 import org.json.JSONArray
 import org.json.JSONObject
@@ -26,10 +25,7 @@ private val Context.trendingScheduleStore: DataStore<Preferences> by
  * list does not — and matching costs nothing once the candidates are on disk.
  *
  * Two mechanisms keep the fetch rate down:
- *  - a per-playlist deadline set a random 5–8 days out ([spanDaysFor]), re-rolled after each fetch and
- *    never repeating the previous span. The randomness matters at release time: without it every
- *    install that updates on day one would come due again on the same day forever, turning a smooth
- *    load into a weekly spike.
+ *  - a per-playlist deadline [FETCH_INTERVAL_MS] after each fetch: TMDB's list changes once a day.
  *  - a shared candidate list. A second playlist coming due within [SAME_DAY_WINDOW_MS] of the last
  *    fetch reuses what is already stored instead of asking again.
  *
@@ -39,15 +35,15 @@ private val Context.trendingScheduleStore: DataStore<Preferences> by
  */
 class TrendingScheduleStore(private val context: Context) {
 
-    /** Next time [sourceId] may hit the network, and the span that produced it (0 when never set). */
-    data class Schedule(val dueAt: Long, val spanDays: Int)
+    /** Next time a playlist may hit the network. */
+    data class Schedule(val dueAt: Long)
 
     /**
      * The Trending candidates on disk, shared by every playlist.
      *
      * [language] records which metadata language TMDB returned these titles in. It is informational
      * only: changing the metadata language deliberately does NOT invalidate the list or bring the next
-     * fetch forward, so the row keeps its old-language titles until the normal 5–8 day deadline.
+     * fetch forward, so the row keeps its old-language titles until the normal daily deadline.
      *
      * [moviePagesLoaded] / [seriesPagesLoaded] record how much of the feed was actually downloaded:
      * page 2 is only fetched when matching runs short (see TrendingRepository), so a stored list is
@@ -67,32 +63,27 @@ class TrendingScheduleStore(private val context: Context) {
     suspend fun schedule(sourceId: Long): Schedule? {
         val raw = context.trendingScheduleStore.data.first()[DEADLINES] ?: return null
         val entry = runCatching { JSONObject(raw).optJSONObject(sourceId.toString()) }.getOrNull() ?: return null
-        return Schedule(entry.optLong("at", 0L), entry.optInt("days", 0))
+        return Schedule(dueAtOf(entry.optLong("at", 0L), entry.optInt("days", 0)))
     }
 
-    /**
-     * Books the next fetch a random 5–8 days after [now], never reusing the previous span so a playlist
-     * cannot settle into a fixed weekday. Returns the chosen deadline.
-     */
+    /** Books the next fetch [FETCH_INTERVAL_MS] after [now]. Returns the chosen deadline. */
     suspend fun rollDeadline(sourceId: Long, now: Long): Long {
-        val previous = schedule(sourceId)?.spanDays ?: 0
-        val span = spanDaysFor(previous)
-        val dueAt = now + span * DAY_MS
-        writeSchedule(sourceId, dueAt, span)
+        val dueAt = now + FETCH_INTERVAL_MS
+        writeSchedule(sourceId, dueAt)
         return dueAt
     }
 
     /** Books a short retry (a below-threshold build is worth another look sooner than a full span). */
     suspend fun setRetry(sourceId: Long, dueAt: Long) {
-        writeSchedule(sourceId, dueAt, spanDays = 0)
+        writeSchedule(sourceId, dueAt)
     }
 
-    private suspend fun writeSchedule(sourceId: Long, dueAt: Long, spanDays: Int) {
+    private suspend fun writeSchedule(sourceId: Long, dueAt: Long) {
         context.trendingScheduleStore.edit { prefs ->
             val root = runCatching { JSONObject(prefs[DEADLINES] ?: "{}") }.getOrElse { JSONObject() }
             root.put(
                 sourceId.toString(),
-                JSONObject().put("at", dueAt).put("days", spanDays),
+                JSONObject().put("at", dueAt),
             )
             prefs[DEADLINES] = root.toString()
         }
@@ -113,16 +104,19 @@ class TrendingScheduleStore(private val context: Context) {
         private val CANDIDATES = stringPreferencesKey("shared_candidates")
 
         const val DAY_MS = 24L * 60 * 60 * 1000
+
+        /** Once a day, a little early so that opening the app at the same hour each day finds it due. */
+        const val FETCH_INTERVAL_MS = 20L * 60 * 60 * 1000
+
         /** A playlist coming due inside this window of the last fetch reuses the stored candidates. */
-        const val SAME_DAY_WINDOW_MS = DAY_MS
+        const val SAME_DAY_WINDOW_MS = FETCH_INTERVAL_MS
 
-        private val SPAN_DAYS = listOf(5, 6, 7, 8)
-
-        /** Picks a fresh span from [SPAN_DAYS], excluding [previous] so two runs never land alike. */
-        fun spanDaysFor(previous: Int, random: Random = Random.Default): Int {
-            val options = SPAN_DAYS.filterNot { it == previous }
-            return options[random.nextInt(options.size)]
-        }
+        /**
+         * The deadline in a stored entry. Versions up to 0.2.0 booked it [spanDays] (5–8) days after the
+         * fetch; such an entry comes due [FETCH_INTERVAL_MS] after that same fetch instead.
+         */
+        internal fun dueAtOf(at: Long, spanDays: Int): Long =
+            if (spanDays > 0) at - spanDays * DAY_MS + FETCH_INTERVAL_MS else at
 
         internal fun encodeCandidates(value: Candidates): JSONObject = JSONObject()
             .put("language", value.language)
@@ -145,7 +139,7 @@ class TrendingScheduleStore(private val context: Context) {
             seriesPagesLoaded = root.optInt("seriesPagesLoaded", 1),
         )
 
-        private fun TrendingCandidate.encode(): JSONObject = JSONObject()
+        internal fun TrendingCandidate.encode(): JSONObject = JSONObject()
             .put("id", tmdbId)
             .put("t", localizedTitle)
             .put("o", originalTitle)
@@ -157,7 +151,7 @@ class TrendingScheduleStore(private val context: Context) {
             .put("pop", popularity)
             .put("rank", trendingRank)
 
-        private fun JSONArray?.decode(type: MetadataType): List<TrendingCandidate> {
+        internal fun JSONArray?.decode(type: MetadataType): List<TrendingCandidate> {
             val array = this ?: return emptyList()
             val out = ArrayList<TrendingCandidate>(array.length())
             for (index in 0 until array.length()) {

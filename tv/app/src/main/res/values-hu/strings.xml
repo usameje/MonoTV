@@ -12,4 +12,10 @@
     <string name="browse_filter_sort_active">Szűrés és rendezés · %1$s+</string>
     <string name="browse_row_my_list">Saját lista</string>
     <string name="browse_more_options">További lehetőségek</string>
+    <string name="browse_row_popular">Népszerű</string>
+    <string name="browse_row_in_theatres">A mozikban</string>
+    <string name="browse_row_airing">Most fut</string>
+    <string name="browse_row_new_streaming">Új a streamingben</string>
+    <string name="browse_row_new_netflix">Új a Netflixen</string>
+    <string name="about_justwatch_credit">A streamingelérhetőségi adatokat a JustWatch biztosítja.</string>
 </resources>
