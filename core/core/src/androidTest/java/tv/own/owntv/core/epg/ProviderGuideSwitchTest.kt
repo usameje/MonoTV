@@ -4,9 +4,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import okhttp3.MediaType.Companion.toMediaType
@@ -68,7 +70,7 @@ class ProviderGuideSwitchTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private lateinit var app: KoinApplication
     private lateinit var db: OwnTVDatabase
-    private val scope = CoroutineScope(Dispatchers.Default)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** What the provider answers, and how often it was asked. */
     @Volatile private var answer: () -> String = { """{"epg_listings":[]}""" }
@@ -96,7 +98,12 @@ class ProviderGuideSwitchTest {
         app = koinApplication {
             allowOverride(true)
             androidContext(context)
-            modules(coreModule(), databaseModule, dataModule, module { single { db }; single { HttpClient(client) } })
+            modules(coreModule(), databaseModule, dataModule, module {
+                single { db }
+                single { HttpClient(client) }
+                // As the app builds it, but in a scope that ends with the test.
+                single { GuideSourceFilter(db.sourceDao().observeAll(), get<EpgSourceStore>().sources, { get<EpgRepository>().guideUrls(it) }, scope) }
+            })
         }
         clearFeeds()
         db.profileDao().insert(ProfileEntity(id = 1, name = "Me", avatarColor = 0))
@@ -126,7 +133,8 @@ class ProviderGuideSwitchTest {
 
     @After
     fun tearDown() = runBlocking {
-        scope.cancel()
+        // The app never closes its graph. Here the filter and the logos have to be done with it first.
+        scope.coroutineContext.job.cancelAndJoin()
         clearFeeds()
         get<SettingsRepository>().setEpgUseLogos(ownFeed, false)
         get<SettingsRepository>().setEpgUseLogos(userFeed, false)
