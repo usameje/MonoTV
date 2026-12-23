@@ -1742,4 +1742,5 @@
     <string name="settings_theintrodb_root_description">Přeskakování úvodu, shrnutí a titulků</string>
     <string name="settings_theintrodb_contribute">TheIntroDB nemá všechny filmy a seriály: časy přidávají diváci. Pokud nějaký chybí, můžete ho přidat sami – přihlaste se na theintrodb.org a odešlete časy, a všichni dostanou tlačítko přeskočení.</string>
     <string name="settings_verify_mpv_certificates">Ověřovat certifikáty v mpv</string>
+    <string name="settings_tier_built_in">Vestavěný klíč</string>
 </resources>

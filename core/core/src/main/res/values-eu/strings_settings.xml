@@ -1662,4 +1662,5 @@
     <string name="settings_theintrodb_root_description">Saltatu sarrera, laburpena eta kredituak</string>
     <string name="settings_theintrodb_contribute">TheIntroDBk ez ditu film eta serie guztiak: ikusleek gehitzen dituzte denborak. Bat falta bada, zuk zeuk gehi dezakezu: hasi saioa theintrodb.org gunean eta bidali denborak, eta denek izango dute saltatzeko botoia.</string>
     <string name="settings_verify_mpv_certificates">Egiaztatu ziurtagiriak mpv-n</string>
+    <string name="settings_tier_built_in">Gako integratua</string>
 </resources>

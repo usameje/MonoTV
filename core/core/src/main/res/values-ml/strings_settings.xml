@@ -1662,4 +1662,5 @@
     <string name="settings_theintrodb_root_description">ഇൻട്രോ, റീക്യാപ്പ്, ക്രെഡിറ്റുകൾ ഒഴിവാക്കുക</string>
     <string name="settings_theintrodb_contribute">TheIntroDB-ൽ എല്ലാ സിനിമകളും സീരീസുകളും ഇല്ല: സമയങ്ങൾ ചേർക്കുന്നത് പ്രേക്ഷകരാണ്. ഏതെങ്കിലും ഇല്ലെങ്കിൽ നിങ്ങൾക്കുതന്നെ ചേർക്കാം — theintrodb.org-ൽ സൈൻ ഇൻ ചെയ്ത് സമയം സമർപ്പിക്കുക, എല്ലാവർക്കും ഒഴിവാക്കൽ ബട്ടൺ ലഭിക്കും.</string>
     <string name="settings_verify_mpv_certificates">mpv-യിൽ സർട്ടിഫിക്കറ്റുകൾ പരിശോധിക്കുക</string>
+    <string name="settings_tier_built_in">അന്തർനിർമ്മിത കീ</string>
 </resources>

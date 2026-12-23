@@ -1742,4 +1742,5 @@
     <string name="settings_theintrodb_root_description">Pomijanie czołówki, streszczenia i napisów</string>
     <string name="settings_theintrodb_contribute">TheIntroDB nie ma wszystkich filmów i seriali: czasy dodają widzowie. Jeśli czegoś brakuje, możesz to dodać sam – zaloguj się na theintrodb.org i prześlij czasy, a wszyscy dostaną przycisk pomijania.</string>
     <string name="settings_verify_mpv_certificates">Sprawdzaj certyfikaty w mpv</string>
+    <string name="settings_tier_built_in">Wbudowany klucz</string>
 </resources>

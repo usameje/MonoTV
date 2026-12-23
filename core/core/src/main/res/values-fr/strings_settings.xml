@@ -1702,4 +1702,5 @@
     <string name="settings_theintrodb_root_description">Passer l’intro, le récap et le générique</string>
     <string name="settings_theintrodb_contribute">TheIntroDB n’a pas tous les films et séries : les temps sont ajoutés par les spectateurs. S’il en manque un, vous pouvez l’ajouter vous-même : connectez-vous sur theintrodb.org et envoyez les temps, et tout le monde aura le bouton Passer.</string>
     <string name="settings_verify_mpv_certificates">Vérifier les certificats dans mpv</string>
+    <string name="settings_tier_built_in">Clé intégrée</string>
 </resources>

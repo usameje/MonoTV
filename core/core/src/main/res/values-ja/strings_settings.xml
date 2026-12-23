@@ -1622,4 +1622,5 @@
     <string name="settings_theintrodb_root_description">イントロ、あらすじ、クレジットをスキップ</string>
     <string name="settings_theintrodb_contribute">TheIntroDB にはすべての映画やシリーズがあるわけではありません。時間は視聴者が追加しています。足りない作品は自分で追加できます。theintrodb.org にサインインして時間を送信すると、みんながスキップボタンを使えるようになります。</string>
     <string name="settings_verify_mpv_certificates">mpv で証明書を検証</string>
+    <string name="settings_tier_built_in">内蔵キー</string>
 </resources>

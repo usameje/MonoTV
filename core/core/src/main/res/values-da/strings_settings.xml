@@ -1662,4 +1662,5 @@
     <string name="settings_theintrodb_root_description">Spring intro, resumé og rulletekster over</string>
     <string name="settings_theintrodb_contribute">TheIntroDB har ikke alle film og serier: tiderne tilføjes af seere. Mangler en, kan du selv tilføje den – log ind på theintrodb.org og indsend tiderne, så får alle spring over-knappen.</string>
     <string name="settings_verify_mpv_certificates">Kontrollér certifikater i mpv</string>
+    <string name="settings_tier_built_in">Indbygget nøgle</string>
 </resources>

@@ -1622,4 +1622,5 @@
     <string name="settings_theintrodb_root_description">인트로, 요약, 크레딧 건너뛰기</string>
     <string name="settings_theintrodb_contribute">TheIntroDB에 모든 영화와 시리즈가 있는 것은 아닙니다. 시간은 시청자가 추가합니다. 빠진 작품은 직접 추가할 수 있습니다. theintrodb.org에 로그인해 시간을 제출하면 모두가 건너뛰기 버튼을 쓸 수 있습니다.</string>
     <string name="settings_verify_mpv_certificates">mpv에서 인증서 확인</string>
+    <string name="settings_tier_built_in">내장 키</string>
 </resources>

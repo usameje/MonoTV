@@ -1622,4 +1622,5 @@
     <string name="settings_theintrodb_root_description">跳过片头、前情提要和片尾</string>
     <string name="settings_theintrodb_contribute">TheIntroDB 并未收录所有电影和剧集：时间由观众添加。如有缺失，你也可以自己添加——登录 theintrodb.org 并提交时间，所有人都能用上跳过按钮。</string>
     <string name="settings_verify_mpv_certificates">在 mpv 中验证证书</string>
+    <string name="settings_tier_built_in">内置密钥</string>
 </resources>

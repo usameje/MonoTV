@@ -1702,4 +1702,5 @@
     <string name="settings_theintrodb_root_description">Saltar intro, resumen y créditos</string>
     <string name="settings_theintrodb_contribute">TheIntroDB no tiene todas las películas y series: los tiempos los añaden los espectadores. Si falta alguno, puedes añadirlo tú: inicia sesión en theintrodb.org y envía los tiempos, y todos tendrán el botón Saltar.</string>
     <string name="settings_verify_mpv_certificates">Comprobar certificados en mpv</string>
+    <string name="settings_tier_built_in">Clave integrada</string>
 </resources>

@@ -1662,4 +1662,5 @@
     <string name="settings_theintrodb_root_description">تێپەڕاندنی پێشەکی، کورتە و ناوی بەشداران</string>
     <string name="settings_theintrodb_contribute">TheIntroDB هەموو فیلم و زنجیرەیەکی تێدا نییە: کاتەکان بینەران زیادیان دەکەن. ئەگەر یەکێک نەبوو، دەتوانیت خۆت زیادی بکەیت — لە theintrodb.org بچۆ ژوورەوە و کاتەکان بنێرە، ئیتر هەمووان دوگمەی تێپەڕاندن وەردەگرن.</string>
     <string name="settings_verify_mpv_certificates">پشکنینی بڕوانامەکان لە mpv</string>
+    <string name="settings_tier_built_in">کلیلی ناوەکی</string>
 </resources>

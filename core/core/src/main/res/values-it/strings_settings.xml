@@ -1702,4 +1702,5 @@
     <string name="settings_theintrodb_root_description">Salta intro, riassunto e titoli</string>
     <string name="settings_theintrodb_contribute">TheIntroDB non ha tutti i film e le serie: i tempi li aggiungono gli spettatori. Se ne manca uno, puoi aggiungerlo tu: accedi a theintrodb.org e invia i tempi, così tutti avranno il pulsante Salta.</string>
     <string name="settings_verify_mpv_certificates">Verifica i certificati in mpv</string>
+    <string name="settings_tier_built_in">Chiave integrata</string>
 </resources>

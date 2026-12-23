@@ -1702,4 +1702,5 @@
     <string name="settings_theintrodb_root_description">Pular abertura, resumo e créditos</string>
     <string name="settings_theintrodb_contribute">O TheIntroDB não tem todos os filmes e séries: os tempos são enviados por espectadores. Se faltar algum, você mesmo pode adicionar: entre em theintrodb.org e envie os tempos, e todos terão o botão Pular.</string>
     <string name="settings_verify_mpv_certificates">Verificar certificados no mpv</string>
+    <string name="settings_tier_built_in">Chave integrada</string>
 </resources>

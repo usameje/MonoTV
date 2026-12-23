@@ -1844,4 +1844,5 @@
     <string name="settings_theintrodb_root_description">تخطي المقدمة والملخص والشارة</string>
     <string name="settings_theintrodb_contribute">لا يضم TheIntroDB كل الأفلام والمسلسلات: يضيف المشاهدون الأوقات. إن كان أحدها ناقصًا فيمكنك إضافته بنفسك — سجّل الدخول إلى theintrodb.org وأرسل الأوقات، ليحصل الجميع على زر التخطي.</string>
     <string name="settings_verify_mpv_certificates">التحقق من الشهادات في mpv</string>
+    <string name="settings_tier_built_in">مفتاح مدمج</string>
 </resources>

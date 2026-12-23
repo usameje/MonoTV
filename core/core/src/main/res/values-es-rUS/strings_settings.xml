@@ -1702,4 +1702,5 @@
     <string name="settings_theintrodb_root_description">Omitir intro, resumen y créditos</string>
     <string name="settings_theintrodb_contribute">TheIntroDB no tiene todas las películas y series: los tiempos los agregan los espectadores. Si falta alguno, puedes agregarlo tú: inicia sesión en theintrodb.org y envía los tiempos, y todos tendrán el botón Omitir.</string>
     <string name="settings_verify_mpv_certificates">Verificar certificados en mpv</string>
+    <string name="settings_tier_built_in">Clave integrada</string>
 </resources>

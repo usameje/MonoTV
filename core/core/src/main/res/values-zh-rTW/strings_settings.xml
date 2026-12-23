@@ -1622,4 +1622,5 @@
     <string name="settings_theintrodb_root_description">略過片頭、前情提要和片尾</string>
     <string name="settings_theintrodb_contribute">TheIntroDB 並未收錄所有電影和劇集：時間由觀眾新增。如有缺漏，你也可以自己新增——登入 theintrodb.org 並提交時間，所有人都能使用略過按鈕。</string>
     <string name="settings_verify_mpv_certificates">在 mpv 中驗證憑證</string>
+    <string name="settings_tier_built_in">內建金鑰</string>
 </resources>

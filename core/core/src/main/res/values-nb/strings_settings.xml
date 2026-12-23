@@ -1662,4 +1662,5 @@
     <string name="settings_theintrodb_root_description">Hopp over intro, sammendrag og rulletekst</string>
     <string name="settings_theintrodb_contribute">TheIntroDB har ikke alle filmer og serier: tidene legges inn av seere. Mangler en, kan du legge den inn selv – logg inn på theintrodb.org og send inn tidene, så får alle hopp over-knappen.</string>
     <string name="settings_verify_mpv_certificates">Kontroller sertifikater i mpv</string>
+    <string name="settings_tier_built_in">Innebygd nøkkel</string>
 </resources>

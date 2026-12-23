@@ -1662,4 +1662,5 @@
     <string name="settings_theintrodb_root_description">Giriş, özet ve jeneriği atla</string>
     <string name="settings_theintrodb_contribute">TheIntroDB’de her film ve dizi yok: süreleri izleyiciler ekliyor. Eksik biri varsa kendin ekleyebilirsin; theintrodb.org’da oturum açıp süreleri gönder, herkes atla düğmesini alsın.</string>
     <string name="settings_verify_mpv_certificates">mpv sertifikalarını doğrula</string>
+    <string name="settings_tier_built_in">Yerleşik anahtar</string>
 </resources>

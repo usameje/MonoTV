@@ -1662,4 +1662,5 @@
     <string name="settings_theintrodb_root_description">Intro, terugblik en aftiteling overslaan</string>
     <string name="settings_theintrodb_contribute">TheIntroDB heeft niet elke film en serie: de tijden worden door kijkers toegevoegd. Mist er een, dan kun je die zelf toevoegen: log in op theintrodb.org en stuur de tijden in, dan krijgt iedereen de overslaanknop.</string>
     <string name="settings_verify_mpv_certificates">Certificaten controleren in mpv</string>
+    <string name="settings_tier_built_in">Ingebouwde sleutel</string>
 </resources>

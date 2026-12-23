@@ -1742,4 +1742,5 @@
     <string name="settings_theintrodb_root_description">Пропуск заставки, переказу й титрів</string>
     <string name="settings_theintrodb_contribute">У TheIntroDB є не всі фільми й серіали: час додають глядачі. Якщо чогось бракує, ви можете додати самі — увійдіть на theintrodb.org і надішліть час, і кнопка пропуску з’явиться в усіх.</string>
     <string name="settings_verify_mpv_certificates">Перевіряти сертифікати в mpv</string>
+    <string name="settings_tier_built_in">Вбудований ключ</string>
 </resources>
