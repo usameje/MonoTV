@@ -187,10 +187,9 @@ class MonoBrowseLogicTest {
     }
 
     @Test
-    fun `every sort row has its own icon and a hint line`() {
+    fun `every sort row has its own icon`() {
         assertEquals(setOf(SortMode.DATE_ADDED, SortMode.RATING, SortMode.ALPHA, SortMode.PLAYLIST), SortChoices.map { it.mode }.toSet())
         assertEquals(SortChoices.size, SortChoices.map { it.icon }.toSet().size)
-        assertEquals(SortChoices.size, SortChoices.map { it.hint }.toSet().size)
         // Not the category picker's list mark, nor the entry point's funnel.
         assertTrue(SortChoices.none { it.icon == OwnTVIcon.LIST || it.icon == OwnTVIcon.FILTER })
     }

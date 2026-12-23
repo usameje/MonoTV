@@ -200,40 +200,25 @@ private fun MonoSidePanelHeader(title: String, count: Int?, maxLines: Int) {
 }
 
 /**
- * A section heading inside a panel, with an optional one-line [hint] under it. The label is primary text
- * (SemiBold) with an optional [icon] in the same column as the rows' icons, so label and rows line up.
- * Everything starts on the panel's start edge (right in RTL, left in LTR) whatever script the words are
- * in; the direction is the layout's, never the text's. The hint stays muted and sits under the label text.
+ * A section heading inside a panel: small and muted, so it never reads as one of the rows under it. It starts
+ * on the panel's start edge (right in RTL, left in LTR), on the rows' line, whatever script the words are in.
  */
 @Composable
-fun MonoSidePanelSection(text: String, hint: String? = null, icon: (@Composable (tint: Color) -> Unit)? = null) {
-    val spacing = MonoThemeTokens.spacing
-    val colors = MonoThemeTokens.colors
-    Column(Modifier.fillMaxWidth().padding(start = MonoSidePanelDefaults.TextInset, end = MonoSidePanelDefaults.TextInset, top = MonoSidePanelDefaults.SectionGap, bottom = spacing.xs)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            icon?.let { Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) { it(colors.onBackground) } }
-            MonoText(
-                text = text,
-                style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.SemiBold),
-                color = colors.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.weight(1f),
-            )
-        }
-        if (!hint.isNullOrBlank()) {
-            MonoText(
-                text = hint,
-                style = MonoThemeTokens.typography.meta,
-                color = colors.onSurfaceMuted,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth().padding(start = if (icon != null) 28.dp else 0.dp),
-            )
-        }
-    }
+fun MonoSidePanelSection(text: String) {
+    MonoText(
+        text = text,
+        style = MonoThemeTokens.typography.meta,
+        color = MonoThemeTokens.colors.onSurfaceMuted,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        textAlign = TextAlign.Start,
+        modifier = Modifier.fillMaxWidth().padding(
+            start = MonoSidePanelDefaults.TextInset,
+            end = MonoSidePanelDefaults.TextInset,
+            top = MonoSidePanelDefaults.SectionGap,
+            bottom = MonoThemeTokens.spacing.xs,
+        ),
+    )
 }
 
 /** A thin rule between the parts of a panel. */

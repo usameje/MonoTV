@@ -974,6 +974,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseScreen.kt	__grid__
 1	log	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseScreen.kt	highlights
 1	log	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseScreen.kt	slides
+1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoFilterSortPanel.kt	$score+
 1	uri	app/src/main/java/tv/own/owntv/features/vod/mono/MonoMoviesBrowseScreen.kt	w1280
 1	uri	app/src/main/java/tv/own/owntv/features/vod/mono/MonoSeriesBrowseScreen.kt	w1280
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoVodCategoriesStrip.kt	all_categories
