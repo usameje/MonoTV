@@ -4,7 +4,7 @@ Report of 2026-12-22 with the owner's decisions. Nothing is deleted yet: the del
 
 ## Owner's decisions
 
-1. The gaps of section C that had to be closed before the deletion are closed (2026-12-23). Gaps 5, 6 and 7 are decided for after v0.2.0 and do not hold it up.
+1. The gaps of section C that had to be closed before the deletion are closed, merged into main and tested on the TV (PR #10, 2026-12-23). Gaps 5, 6 and 7 are decided for after v0.2.0 and do not hold it up.
 2. Lock items 1–3 (section D) and the reminder/recording bug are fixed on `feature/details-rewrite`, before its merge (done).
 3. Dropped for good: list view, Cinematic / Separate, panel widths, the saved rating filter, Home row order.
 4. The Resume row (Always / Ask / Never) goes on TV. The stored value stays: mobile, downloads and Jellyfin read it.
@@ -79,7 +79,7 @@ Sizes: S small, M medium, L large. Old lines are in `LiveScreen.kt` unless named
 | 1 | Reorder a channel, move it to a category, remove it from a custom one | 1075–1088 | M | **Done** (windows shared with Movies/Series) |
 | 2 | Live categories: reorder and restore | 1169 | S | **Done** (same steps as Movies/Series) |
 | 3 | Play one channel in an external player | 1057 | S | **Done** (More options) |
-| 4 | Remove a channel from history | 1087 | S | **Done** (Home's Recently watched row) |
+| 4 | Remove a channel from history | 1087 | S | **Done** (Recently watched on Home, in the list, the cards and the guide) |
 | 5 | Auto-match EPG, one channel or all, with the review list | EpgScreen 612, 825 | M–L | After v0.2.0 |
 | 6 | Catch-up older than yesterday (the new sheet shows yesterday to +2 days) | new: MonoLiveDialogs | M | After v0.2.0 |
 | 7 | "Catch-up player" setting (Ask / External) is ignored | EpgScreen 437 | S | After v0.2.0 |
@@ -137,7 +137,7 @@ Playing a film, an episode or a channel, Continue watching, launcher links and t
 Every commit builds; undo newest first.
 
 1. `PlaybackGate` with tests, then all callers (lock items 4–7).
-2. The gaps of section C: Live channels and categories, external player, Multiview; hub hidden titles and poster marks (done on `feature/last-gaps`, 2026-12-23). EPG matching and catch-up (5, 6, 7) follow after v0.2.0.
+2. The gaps of section C: Live channels and categories, external player, Multiview; hub hidden titles and poster marks (done: merged into main and tested on the TV, PR #10, 2026-12-23). EPG matching and catch-up (5, 6, 7) follow after v0.2.0.
 3. Move the shared helpers out, no behaviour change.
 4. Always start `MonoShell`; remove the switch and `OwnTVShell`. Test on the TV here.
 5. Delete old Home, then Movies/Series and Details, then Live/Guide (one commit each).
