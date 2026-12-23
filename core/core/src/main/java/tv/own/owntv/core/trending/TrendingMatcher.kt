@@ -145,17 +145,17 @@ object TrendingMatcher {
         return TrendingMatchResult(output, exactMs, ftsMs, ftsFallbacks)
     }
 
-    /** Series are kept; the ranked movie reserve fills every remaining place up to ten. */
+    /** Up to [MAX_PER_MEDIA_TYPE] of each, interleaved: Movies and Series show their own type, Home a mix. */
     fun assemble(movies: List<TrendingSelection>, series: List<TrendingSelection>): List<TrendingSelection> {
-        val selectedSeries = series.take(MAX_TOTAL)
-        val selectedMovies = movies.take(MAX_TOTAL - selectedSeries.size)
+        val selectedSeries = series.take(MAX_PER_MEDIA_TYPE)
+        val selectedMovies = movies.take(MAX_PER_MEDIA_TYPE)
         return buildList(MAX_TOTAL) {
             val rounds = maxOf(selectedMovies.size, selectedSeries.size)
             for (index in 0 until rounds) {
                 selectedMovies.getOrNull(index)?.let(::add)
                 selectedSeries.getOrNull(index)?.let(::add)
             }
-        }.take(MAX_TOTAL)
+        }
     }
 
     private fun chooseBest(
@@ -238,7 +238,10 @@ object TrendingMatcher {
     private data class CandidateKey(val canonicalTitle: String, val signature: String, val ftsQuery: String?)
 
     const val MAX_PER_MEDIA_TYPE = 10
-    const val MAX_TOTAL = 10
+    const val MAX_TOTAL = 2 * MAX_PER_MEDIA_TYPE
+
+    /** For you's row and hero mix both types and stay at ten. */
+    const val MAX_HOME_ITEMS = 10
     private const val FTS_BUCKET_LIMIT = 40
     private const val SHORT_TITLE_LENGTH = 3
     private const val ACCEPT_THRESHOLD = 0.9

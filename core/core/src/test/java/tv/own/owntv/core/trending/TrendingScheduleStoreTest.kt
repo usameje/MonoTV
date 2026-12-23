@@ -1,8 +1,7 @@
 package tv.own.owntv.core.trending
 
-import kotlin.random.Random
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -12,22 +11,19 @@ import tv.own.owntv.core.metadata.TrendingCandidate
 class TrendingScheduleStoreTest {
 
     @Test
-    fun fetchSpan_staysInRangeAndNeverRepeatsThePreviousOne() {
-        val random = Random(1234)
-        var previous = 0
-        repeat(200) {
-            val span = TrendingScheduleStore.spanDaysFor(previous, random)
-            assertTrue("span=$span", span in 5..8)
-            assertNotEquals(previous, span)
-            previous = span
-        }
+    fun aDeadlineFromBeforeTheDailyFetchComesDueADayAfterThatFetch() {
+        val fetched = 1_700_000_000_000L
+        val old = fetched + 7 * TrendingScheduleStore.DAY_MS
+        assertEquals(fetched + TrendingScheduleStore.FETCH_INTERVAL_MS, TrendingScheduleStore.dueAtOf(old, spanDays = 7))
+        assertEquals(old, TrendingScheduleStore.dueAtOf(old, spanDays = 0))
     }
 
     @Test
-    fun fetchSpan_coversEveryValueSoReleaseDayInstallsDoNotClusterForever() {
-        val random = Random(7)
-        val seen = (1..400).map { TrendingScheduleStore.spanDaysFor(previous = 0, random = random) }.toSet()
-        assertEquals(setOf(5, 6, 7, 8), seen)
+    fun theDailyCheckAsksOnlyForPlaylistsThatAreDue() {
+        val due = TrendingScheduleStore.Schedule(dueAt = 1_000L)
+        assertTrue(TrendingConfigObserver.isDue(due, now = 1_000L))
+        assertFalse(TrendingConfigObserver.isDue(due, now = 999L))
+        assertFalse(TrendingConfigObserver.isDue(null, now = 1_000L))
     }
 
     @Test

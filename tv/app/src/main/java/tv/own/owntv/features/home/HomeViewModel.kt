@@ -34,6 +34,8 @@ import tv.own.owntv.core.database.dao.SeriesDao
 import tv.own.owntv.core.database.dao.TrendingDao
 import tv.own.owntv.core.database.dao.resolveExistingProfileId
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.database.entity.MovieEntity
+import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.home.GuideSliceState
 import tv.own.owntv.core.home.HomeFeedReader
@@ -77,6 +79,9 @@ data class HomeUiState(
     /** Movies' and Series' own longer Continue watching rows (core's per-type limit). */
     val hubContinueMovies: List<LauncherContinuationItem> = emptyList(),
     val hubContinueSeries: List<LauncherContinuationItem> = emptyList(),
+    /** What Movies' and Series' own heroes show. */
+    val hubTrendingMovies: List<MovieEntity> = emptyList(),
+    val hubTrendingSeries: List<SeriesEntity> = emptyList(),
     val recentLive: List<ChannelEntity> = emptyList(),
     val favoriteLive: List<ChannelEntity> = emptyList(),
     val config: HomeConfig = HomeConfig(),
@@ -340,6 +345,8 @@ class HomeViewModel(
             continueSeries = data.continueSeries,
             hubContinueMovies = data.hubContinueMovies,
             hubContinueSeries = data.hubContinueSeries,
+            hubTrendingMovies = data.hubTrendingMovies,
+            hubTrendingSeries = data.hubTrendingSeries,
             recentLive = data.recentLive,
             favoriteLive = data.favoriteLive,
             config = data.config,
