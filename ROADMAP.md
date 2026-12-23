@@ -107,7 +107,7 @@ Everything before the new interface is a `0.x` release, and **`v1.0.0` is the fi
 | — | Live, the rest of the guide after v0.2.0: day sheet, matching with review, older catch-up, catch-up player choice, cancel recording. | [live-rewrite-plan.md](./docs/live-rewrite-plan.md) | v0.2.0 release | ⬜ غير منجز |
 | — | First-run setup: choose which categories to load, with Skip. | — | — | ⬜ غير منجز |
 | — | 20 own profile avatars, together with the profiles rewrite. | — | profiles rewrite | ⬜ غير منجز |
-| — | 🎨 Later: hub rows with the newest films and series of Apple TV+, Prime Video and HBO Max, built like "New on Netflix" (PR #15), only titles the playlists hold. To check then: differences by country, and the JustWatch credit TMDB asks for with streaming data. The owner chooses the services (proposal, not decided). | — | PR #15 | ⬜ غير منجز |
+| — | 🎨 Later: hub rows with the newest films and series of Apple TV+, Prime Video and HBO Max, built like "New on Netflix" (PR #15), only titles the playlists hold. To check then: differences by country, and that the JustWatch credit on the About page (since v0.2.1) still fits. The owner chooses the services (proposal, not decided). | — | PR #15 | ⬜ غير منجز |
 | — | Hidden list in Library: one list of hidden movies, series and channels per profile, with Show again in one press (today only via Settings → Customize → type → category → filter Hidden). | — | — | ⬜ غير منجز |
 
 ## Phase 5 — Mobile App (same experience on phone sizes)

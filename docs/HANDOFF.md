@@ -5,8 +5,8 @@ Written 2026-12-23 for the next coding agent. Read `AGENTS.md` first; its rules 
 ## 1. Where the project stands
 
 - **v0.2.0** is published (2026-12-23): the first release with only the new TV interface. The owner tested its release build on the TV.
-- **v0.2.1** was still being built when this was written, in [PR 15](https://github.com/usameje/MonoTV/pull/15): TMDB trending in the big pictures of Movies and Series, a daily refresh, and hub rows from TMDB's lists (Popular; In theatres or On air now; New on streaming; New on Netflix) with only the titles the playlists hold. **[check]** whether it is merged and released: `gh pr view 15`, `gh release list`.
-- Database version: 64. PR 15 does not change it.
+- **v0.2.1** is published (2026-12-23, [PR 15](https://github.com/usameje/MonoTV/pull/15)): TMDB trending in the big pictures of Movies and Series, a daily refresh, and hub rows from TMDB's lists (Popular; In theatres or On air now; New on streaming; New on Netflix) with only the titles the playlists hold. **[check]** with Usame whether these rows were looked at on the TV; the PR said not yet.
+- Database version: 64. v0.2.1 did not change it.
 
 | Part of the TV app | State |
 | :-- | :-- |
@@ -49,7 +49,7 @@ Paths are under `src/main/java/tv/own/owntv/` of each module.
 | Database, sync, playlists, guide, metadata, settings, backup | `core/core/…/core/` (`database`, `sync`, `parser`, `stalker`, `epg`, `metadata`, `settings`, `backup`) |
 | Live rules: names, headings, labels, plausible guide | `core/core/…/core/live/` |
 | The one check before anything plays | `core/core/…/core/categorylock/PlaybackGate.kt` |
-| Trending | `core/core/…/core/trending/`; TMDB lists `core/core/…/core/metadata/TmdbList.kt` (PR 15) |
+| Trending | `core/core/…/core/trending/`; TMDB lists `core/core/…/core/metadata/TmdbList.kt`, rows `tv/app/…/features/vod/mono/MonoTmdbRows.kt` |
 | Player engines | `core/player-core/…/player/`: `OwnTVPlayer.kt` (6,480 lines), `LivePreviewEngine.kt` (4,327) |
 | Shared look: colours, type, badges, side panel | `ui-shared/ui-shared/…/ui/shared/` |
 | TV shell, tabs, global windows | `tv/app/…/features/shell/mono/`, `features/shell/host/` |
@@ -69,7 +69,7 @@ Longer reading, only when the task needs it: `docs/design/prime-ux-spec.md` (the
 - **Settings keys are shared with mobile.** Removing a row on TV must not remove the key in `core/`, and TV must ignore the stored value.
 - **The FFmpeg audio decoder uses libraries from the mpv package.** Removing mpv would break it, so that part must be kept or packaged separately first.
 - **Films start in mpv today, live channels in ExoPlayer** (`SettingsRepository`, the `VOD_ENGINE` and `LIVE_ENGINE` defaults).
-- **Some recent texts exist only in English and Arabic.** The rule is all translated languages (`AGENTS.md`); do not copy the shortcut.
+- **Some older texts exist only in English and Arabic.** The rule is all translated languages (`AGENTS.md`); do not copy the shortcut.
 - `verifyI18nLiterals` keeps a record of technical literals per module; new SQL or keys can make it fail (see `AGENTS.md`).
 - Maven Central sometimes answers 429 in CI. One re-run is fine.
 - An earlier trial of Qwen as reviewer gave eight remarks on PR 13, all wrong. Do not rely on it for reviews.
@@ -91,7 +91,7 @@ Nothing here is started unless `git branch` or an open PR says so. Every page re
    - One query builder for every filter and sort.
    - One card per title with all its versions on the Details page, films first (24f, 24g), then series (24h). Merge only with the same TMDB id, or the same name and year; without a year, never. The user chooses the version and can separate a wrong one.
 
-**Later:** the remaining `ROADMAP.md` rows (10e, 10c, 10d, 14b, 25, 15b, 24d, 24i), then mobile, up to v1.0.0. Also a wish of Usame's (2026-12-23): hub rows with the newest films and series of Apple TV+, Prime Video and HBO Max, built like "New on Netflix" from PR 15. To check when it is built: services and ids differ by country, and TMDB asks for a JustWatch credit with its streaming data. Proposal, not decided: Usame picks the services, so that the hubs stay short.
+**Later:** the remaining `ROADMAP.md` rows (10e, 10c, 10d, 14b, 25, 15b, 24d, 24i), then mobile, up to v1.0.0. Also a wish of Usame's (2026-12-23): hub rows with the newest films and series of Apple TV+, Prime Video and HBO Max, built like "New on Netflix" from PR 15. To check when it is built: services and ids differ by country, and the JustWatch credit, on the About page since v0.2.1, must still fit. Proposal, not decided: Usame picks the services, so that the hubs stay short.
 
 ## 6. Where the documents disagree
 
