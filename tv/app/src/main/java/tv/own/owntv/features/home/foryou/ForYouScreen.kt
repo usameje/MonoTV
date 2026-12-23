@@ -2,7 +2,6 @@ package tv.own.owntv.features.home.foryou
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -48,7 +47,6 @@ import tv.own.owntv.ui.components.mono.LocalHeroLayout
 import tv.own.owntv.ui.components.mono.LocalHeroMode
 import tv.own.owntv.ui.components.mono.RowRestore
 import tv.own.owntv.ui.components.mono.SEE_ALL_FOCUS_KEY
-import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.components.ToastKind
 import tv.own.owntv.ui.components.rememberInAppToast
 import androidx.compose.ui.platform.LocalContext
