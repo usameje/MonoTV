@@ -1,6 +1,6 @@
 # Live page rewrite, channel-first: plan
 
-Branch `feature/live-rewrite`, from `6cc8016`. **Approved on 2026-12-22 with the owner's changes, which are worked in below.** Built: stages 1 to 4, 6 part 1, 7 and 8. Not built: what is left of stage 5 and stage 6 part 2 (section 9, "What is left"). All names in the examples are invented. Findings come from reading the code; nothing was run or measured for this plan. Sizes are estimates.
+Branch `feature/live-rewrite`, from `6cc8016`. **Approved on 2026-12-22 with the owner's changes, which are worked in below.** **Merged into main (PR #9) and tested by the owner on the TV, 2026-12-23.** Built: stages 1 to 4, 6 part 1, 7 and 8. Not built: what is left of stage 5 and stage 6 part 2 (section 9, "What is left"). All names in the examples are invented. Findings come from reading the code; nothing was run or measured for this plan. Sizes are estimates.
 
 Words used here: **list** = one category, Favourites, Recently watched or All channels, **content** = Home, the card grid or search results under the pills, **heading** = a separator entry shown as a section title.
 
@@ -568,7 +568,7 @@ Complete in `prime-ux-spec.md` since 2026-12-23. §3's "Not migrated yet" note s
 
 ### Done so far, and where it differs from the plan
 
-- **Stage 1 and 2 are built**; the owner's TV test is open.
+- **Stage 1 and 2 are built**; tested on the TV by the owner.
 - *To confirm in stage 2:* Settings → Customize lists every entry of a category, headings too, and saving a name there (even the same one) makes the entry a channel again. Read in the code, to be seen on the TV.
 - Entries without a category are never headings: Customize cannot list them, so there would be no way back.
 - The current page shows a heading as a title line in the guide list. The old interface (switch "New interface" off) still shows them as channels; its CH+/- skips them.
@@ -577,7 +577,7 @@ Complete in `prime-ux-spec.md` since 2026-12-23. §3's "Not migrated yet" note s
 
 - **Fixes after the first TV test (2026-12-22):** the lock per visit (section 5), badges from the category (gone again, 3.6) and plain letters (3.2), Start and Back (section 4), and the slowness below. `prime-ux-spec.md` section 5 has the same Back rule.
 
-### Stage 3 as built (2026-12-22; the owner's TV test is open)
+### Stage 3 as built (2026-12-22; tested on the TV by the owner)
 
 **Why the first opening of Live froze** (from reading the code, not measured):
 
@@ -599,7 +599,7 @@ Complete in `prime-ux-spec.md` since 2026-12-23. §3's "Not migrated yet" note s
 
 **For the measuring round:** the log lines are the same, but a `row` is now a card's place, so one press down adds 6; a category is chosen with OK in the picker only; Down from the tabs lands on the category pill. The script needs these steps changed.
 
-### Stage 3, second round (owner, 2026-12-22; the TV test is open)
+### Stage 3, second round (owner, 2026-12-22; tested on the TV by the owner)
 
 After the first TV test the owner changed the page: section 2 and the table in section 4 are the new state.
 
@@ -609,7 +609,7 @@ After the first TV test the owner changed the page: section 2 and the table in s
 - `LivePageEffects` opens a picked category only once the panel is closed, so the panel's window cannot take focus back from the cards.
 - The full-screen failure message has its new look (spec, player section). Its reasons, buttons and keys did not change.
 
-### Stage 6, part 1 as built (2026-12-22; the owner's TV test is open)
+### Stage 6, part 1 as built (2026-12-22; tested on the TV by the owner)
 
 - **Headings are left out of the guide**, so every row has the same height; their places still count, so the switch finds the same channel among the cards.
 - **`Match guide`** opens the existing match window for the channel used last in that list, else its first. Auto-match with review is part 2.
@@ -618,7 +618,7 @@ After the first TV test the owner changed the page: section 2 and the table in s
 - **A guide that arrives while the user walks** fills the rows at once; which group a channel is in is asked again when the list is opened the next time. Only a list without any guide is split again at once.
 - No database change: `LiveRowDao` only reads.
 
-### The guide, second round (owner, 2026-12-22; the TV test is open)
+### The guide, second round (owner, 2026-12-22; tested on the TV by the owner)
 
 - **Why the timetable was empty:** the stored guide had ended days before, and the new grouping looked only at stored programmes, while the old guide went on with each provider's short guide. Not a fault in reading the stored guide. Now such channels stand in the timetable (3.4) and fill as in section 7.
 - **Refresh:** opening the guide also looks whether a feed's stored guide has ended, and starts the usual refresh when the feed's own Auto refresh setting is due (`AutoRefresh.guideOpened`), once per feed and app start. `Off` and `At start` stay what they say. A feed nobody chose anything for refreshes every 24 hours, on TV and mobile (`EpgRefresh.DEFAULT`, stage 4); a stored choice, also `Off`, stays.
@@ -677,7 +677,7 @@ The alternative without a migration is a list of playlist ids in the app setting
 3. `AGENTS.md` says one TV install at the end of a task; your stages need one per stage. I follow your prompt.
 4. `AGENTS.md` wants new screen logic in a shared place, and mobile is out of scope: rules go to core, page state stays in `tv/`.
 
-### Stage 4 as built (2026-12-23; the owner's TV test is open)
+### Stage 4 as built (2026-12-23; tested on the TV by the owner)
 
 - **Home** (`LiveHomePane`, `LiveHomeFocus`, `LiveHomeEffects`): the focused row stands at the top with its title, so the next one shows a useful part or nothing. Nothing about it is stored: which lists were watched comes from the watch history, no table and no schema change.
 - **Zapping from Home** goes through the 20 channels of the row the channel was started from.
@@ -688,7 +688,7 @@ The alternative without a migration is a list of playlist ids in the app setting
 - **CH+ and CH-** from the results go through up to 100 of them to each side.
 - The old page's filter is cleared when this page opens, because here nothing would show it.
 
-### Stage 7 as built (2026-12-23; the owner's TV test is open)
+### Stage 7 as built (2026-12-23; tested on the TV by the owner)
 
 - **`GuideSourceFilter`** gives the ids of the guide stores that are left out: a switched-off playlist's own store, its archive store, and each feed whose address belongs only to switched-off playlists. Every guide query takes that list and has no default for it, so a new reader cannot forget it.
 - **Readers:** now and next, the timetable and its groups, Home and search on Live, the old guide, player, details, global search, Sports, guide logos, matching (suggestions and automatic), filling a short or past guide, automatic refresh, recording rules, and the same places on mobile.
