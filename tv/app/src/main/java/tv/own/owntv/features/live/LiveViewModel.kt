@@ -1973,6 +1973,9 @@ class LiveViewModel(
         recordLiveHistory(channel)
     }
 
+    /** Retry while live is on mpv: a fresh tune, ExoPlayer first. False: the engine on screen retries itself. */
+    fun retryAfterMpv(): Boolean = !_catchupActive.value && !timeshift.isRewound && live.retryAfterMpv()
+
     /** HUD "compatibility mode" toggle: flip the current channel's engine and pin the choice. */
     fun toggleForceMpv() {
         // A catch-up archive is loaded, not the live stream: re-tuning here would replace the programme

@@ -388,6 +388,10 @@ internal fun BoxScope.ShellPlayerOverlay(
                     // A copy saved on this device is the exception: the other engine re-opens the same copy
                     // at the same moment, so the rewind survives the switch.
                     onToggleCompatMode = if (isTunedLive && (!timeshifted || onLocalCopy) && previewChannel?.drmConfig == null) liveVm::toggleForceMpv else null,
+                    // A channel that failed on mpv is tuned afresh, ExoPlayer first; anything else retries its own engine.
+                    onRetry = {
+                        if (!isTunedLive || !liveVm.retryAfterMpv()) (if (liveOnExo) liveVm.previewEngine else mpvEngine).retry()
+                    },
                     // VOD engine toggle (movies/series only — live and catch-up channels keep their own
                     // engine handling above): flip the current item between mpv and ExoPlayer.
                     vodOnExo = if (!isLiveStream && !isTunedLive) vodExoActive else null,

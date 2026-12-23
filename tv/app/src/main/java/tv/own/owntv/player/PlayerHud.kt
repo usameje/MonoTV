@@ -196,6 +196,7 @@ fun PlayerHud(
     // streams ExoPlayer can't handle). null = not a live channel; true = currently pinned to mpv.
     compatMode: Boolean? = null,
     onToggleCompatMode: (() -> Unit)? = null,
+    onRetry: () -> Unit = { player.retry() },
     // VOD engine toggle: switch THIS movie/episode between mpv and ExoPlayer (e.g. to reach tracks only
     // one engine exposes, or to try the other engine on a problem file). null = not a VOD;
     // true = currently playing on ExoPlayer.
@@ -766,7 +767,7 @@ fun PlayerHud(
             val named = tuned?.takeIf { it.name != zapChannel?.name } ?: zapChannel
             LiveFailureMessage(
                 liveFailure, rememberFailedChannel(player, named), LiveFailurePolicy.zapKeys(remoteOptions, canZap), retryFocus,
-                onRetry = { player.retry() }, onClose = onBack,
+                onRetry = onRetry, onClose = onBack,
             )
         }
         Column(
@@ -1016,7 +1017,7 @@ fun PlayerHud(
                         )
                     }
                 } else {
-                    tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_retry), onClick = { player.retry() }, modifier = Modifier.focusRequester(retryFocus), icon = OwnTVIcon.PLAY, tinted = true)
+                    tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_retry), onClick = onRetry, modifier = Modifier.focusRequester(retryFocus), icon = OwnTVIcon.PLAY, tinted = true)
                 }
             }
             // A provider wait looks like loading, because that is what it is: the channel is queued behind

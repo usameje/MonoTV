@@ -768,6 +768,9 @@ class LiveTuner(
             .map { LiveProgramme(it.startMs, it.stopMs, it.title) }
     }
 
+    /** Retry while live is on mpv: a fresh tune, ExoPlayer first. False: the engine on screen retries itself. */
+    fun retryAfterMpv(): Boolean = !_replaying.value && !timeshift.isRewound && live.retryAfterMpv()
+
     /**
      * The HUD's engine button on a live channel: flip this channel between ExoPlayer and mpv, and
      * remember the choice for next time.
