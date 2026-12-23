@@ -24,7 +24,7 @@ The code is not on GitHub yet, so MonoTV starts fresh: everything before the new
 | Phase 5 — واجهة الموبايل الجديدة | `v0.6.x` |
 | Phase 6 — التحويل والإصدار | **`v1.0.0`** |
 
-- **Released so far:** `v0.1.0`, `v0.1.1`, `v0.1.2`, and `v0.2.0` (2026-12-23), which already holds the new TV interface, so the numbers in the table are behind the phases.
+- **Released so far:** `v0.1.0`, `v0.1.1`, `v0.1.2`, `v0.2.0` (2026-12-23), which already holds the new TV interface, and `v0.2.1` (2026-12-23, TMDB trending and lists on the Movies and Series pages), so the numbers in the table are behind the phases.
 - Fixes between phases bump the patch number (`v0.5.1`, `v0.5.2`, …).
 - Publish `0.x` versions as normal GitHub Releases, **not** pre-releases: the in-app updater skips pre-releases.
 - `versionCode = MAJOR*10000 + MINOR*100 + PATCH` keeps working (`v0.1.0` → `100`, `v1.0.0` → `10000`), so every update installs over the previous one.
