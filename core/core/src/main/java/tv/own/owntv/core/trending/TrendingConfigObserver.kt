@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
@@ -36,6 +37,7 @@ class TrendingConfigObserver(
     private val settings: SettingsRepository,
     private val sourceDao: SourceDao,
     private val scheduler: CatalogSyncScheduler,
+    private val schedule: TrendingScheduleStore,
 ) {
     private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -45,17 +47,28 @@ class TrendingConfigObserver(
     fun start() {
         if (!started.compareAndSet(false, true)) return
         scope.launch {
-            observeTriggers(settings.metadataConfigFlow) {
-                val ids = eligibleSourceIds()
-                if (ids.isEmpty()) return@observeTriggers
-                enqueueSequentially(
-                    sourceIds = ids,
-                    enqueue = { id -> scheduler.enqueueTrendingRefresh(id, force = false) },
-                    awaitFirstFinished = ::awaitFirstFinished,
-                )
+            observeTriggers(settings.metadataConfigFlow) { enqueueAll(eligibleSourceIds()) }
+        }
+        // A playlist that is not synced every day still gets the new day's list.
+        scope.launch {
+            delay(DUE_CHECK_START_MS)
+            while (true) {
+                runCatching {
+                    if (settings.metadataConfig().enabled) {
+                        val now = System.currentTimeMillis()
+                        enqueueAll(eligibleSourceIds().filter { isDue(schedule.schedule(it), now) })
+                    }
+                }.onFailure { if (it is CancellationException) throw it }
+                delay(DUE_CHECK_INTERVAL_MS)
             }
         }
     }
+
+    private suspend fun enqueueAll(ids: List<Long>) = enqueueSequentially(
+        sourceIds = ids,
+        enqueue = { id -> scheduler.enqueueTrendingRefresh(id, force = false) },
+        awaitFirstFinished = ::awaitFirstFinished,
+    )
 
     private suspend fun eligibleSourceIds(): List<Long> =
         sourceDao.getAllOnce()
@@ -82,6 +95,14 @@ class TrendingConfigObserver(
     )
 
     companion object {
+        /** Leaves the start of the app to the screens. */
+        private const val DUE_CHECK_START_MS = 30_000L
+        private const val DUE_CHECK_INTERVAL_MS = 3L * 60 * 60 * 1000
+
+        /** Without a schedule nothing was ever fetched: the first sync asks for that. */
+        internal fun isDue(schedule: TrendingScheduleStore.Schedule?, now: Long): Boolean =
+            schedule != null && now >= schedule.dueAt
+
         internal const val DEBOUNCE_MS = 2_000L
         internal const val FIRST_SOURCE_WAIT_TIMEOUT_MS = 3L * 60 * 1000
 

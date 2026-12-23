@@ -153,6 +153,9 @@ data class HomeFeed(
     val hubContinueMovies: List<LauncherContinuationItem> = emptyList(),
     /** Series' own Continue watching row, the same way. */
     val hubContinueSeries: List<LauncherContinuationItem> = emptyList(),
+    /** Movies' and Series' own trending slides, best rank first, with the provider's names. */
+    val hubTrendingMovies: List<MovieEntity> = emptyList(),
+    val hubTrendingSeries: List<SeriesEntity> = emptyList(),
     val recentLive: List<ChannelEntity> = emptyList(),
     val favoriteLive: List<ChannelEntity> = emptyList(),
     val favoriteMovies: List<MovieEntity> = emptyList(),
@@ -214,7 +217,7 @@ class HomeFeedReader(
             val recentLiveAsync = async {
                 channelDao.recentlyWatchedWithTimestampFiltered(profileId, liveIds.toList(), RECENT_LIVE_ROW_LIMIT).first()
             }
-            val trending = buildTrendingItems(
+            val ranked = rankedTrending(
                 movieSourceIds = movieIds,
                 seriesSourceIds = seriesIds,
                 hidden = hidden,
@@ -222,6 +225,7 @@ class HomeFeedReader(
                 metadataEnabled = metadataConfig.enabled,
                 preferredLanguage = preferredLanguage,
             )
+            val trending = mixTrending(ranked.movies, ranked.series)
             val trendingSeriesIds = trending.filterIsInstance<TrendingHomeItem.Series>().map { it.series.id }
             val trendingSeasonCounts = if (trendingSeriesIds.isEmpty()) emptyMap() else {
                 seriesDao.storedSeasonCounts(trendingSeriesIds).associate { it.seriesId to it.seasonCount }
@@ -289,6 +293,8 @@ class HomeFeedReader(
                 continueSeries = series.map { names.ofContinuation(it) },
                 hubContinueMovies = hubMovies.map { names.ofContinuation(it) },
                 hubContinueSeries = hubSeries.map { names.ofContinuation(it) },
+                hubTrendingMovies = ranked.movies.map { it.movie },
+                hubTrendingSeries = ranked.series.map { it.series },
                 recentLive = live.map { names.of(it) },
                 favoriteLive = favLive.map { names.of(it) },
                 favoriteMovies = favMoviesAsync.await().map { names.of(it) },
@@ -332,19 +338,24 @@ class HomeFeedReader(
 
     private fun isChannelHidden(ch: ChannelEntity, h: HomeHiddenState): Boolean = h.hides(ch)
 
-    private suspend fun buildTrendingItems(
+    private class RankedTrending(
+        val movies: List<TrendingHomeItem.Movie> = emptyList(),
+        val series: List<TrendingHomeItem.Series> = emptyList(),
+    )
+
+    private suspend fun rankedTrending(
         movieSourceIds: Set<Long>,
         seriesSourceIds: Set<Long>,
         hidden: HomeHiddenState,
         sourceOrder: List<Long>,
         metadataEnabled: Boolean,
         preferredLanguage: String,
-    ): List<TrendingHomeItem> {
-        if (!metadataEnabled) return emptyList()
+    ): RankedTrending {
+        if (!metadataEnabled) return RankedTrending()
         val sourceIds = (movieSourceIds + seriesSourceIds).toList()
-        if (sourceIds.isEmpty()) return emptyList()
+        if (sourceIds.isEmpty()) return RankedTrending()
         val snapshots = trendingDao.getItemsForSources(sourceIds)
-        if (snapshots.isEmpty()) return emptyList()
+        if (snapshots.isEmpty()) return RankedTrending()
 
         val movieRows = movieDao.getByIds(snapshots.filter { it.mediaType == MediaType.MOVIE }.map { it.providerItemId })
             .associateBy { it.id }
@@ -375,22 +386,11 @@ class HomeFeedReader(
                         .thenBy { it.snapshot.position },
                 )
             }
-        val movies = deduplicated.filter { it.snapshot.mediaType == MediaType.MOVIE }
             .sortedBy { it.snapshot.trendingRank }
-            .take(TrendingMatcher.MAX_PER_MEDIA_TYPE)
-        val series = deduplicated.filter { it.snapshot.mediaType == MediaType.SERIES }
-            .sortedBy { it.snapshot.trendingRank }
-            .take(TrendingMatcher.MAX_PER_MEDIA_TYPE)
-        val seriesTarget = if (movies.size >= 5) 5 else TrendingMatcher.MAX_TOTAL - movies.size
-        val selectedSeries = series.take(seriesTarget)
-        val selectedMovies = movies.take(TrendingMatcher.MAX_TOTAL - selectedSeries.size)
-        val interleaved = buildList {
-            for (index in 0 until maxOf(selectedMovies.size, selectedSeries.size)) {
-                selectedMovies.getOrNull(index)?.let(::add)
-                selectedSeries.getOrNull(index)?.let(::add)
-            }
-        }.take(TrendingMatcher.MAX_TOTAL)
-        return interleaved.takeIf { it.size >= TrendingDao.MIN_ELIGIBLE_ITEMS }.orEmpty()
+        return RankedTrending(
+            movies = deduplicated.filterIsInstance<TrendingHomeItem.Movie>().take(TrendingMatcher.MAX_PER_MEDIA_TYPE),
+            series = deduplicated.filterIsInstance<TrendingHomeItem.Series>().take(TrendingMatcher.MAX_PER_MEDIA_TYPE),
+        )
     }
 
     private fun homeLanguageRank(language: String?, preferred: String): Int = when {
@@ -511,3 +511,20 @@ private const val SLICE_WINDOW_MS = 360 * 60_000L
 private const val HALF_HOUR_MS = 30 * 60_000L
 private const val RECENT_LIVE_ROW_LIMIT = 20
 private const val FAVORITE_VOD_ROW_LIMIT = 50
+
+/** For you's trending titles: films and shows in turn, up to ten; a type that runs short leaves its places to the other. */
+internal fun mixTrending(
+    movies: List<TrendingHomeItem>,
+    series: List<TrendingHomeItem>,
+): List<TrendingHomeItem> {
+    val total = TrendingMatcher.MAX_HOME_ITEMS
+    val selectedSeries = series.take(if (movies.size >= total / 2) total / 2 else total - movies.size)
+    val selectedMovies = movies.take(total - selectedSeries.size)
+    val interleaved = buildList {
+        for (index in 0 until maxOf(selectedMovies.size, selectedSeries.size)) {
+            selectedMovies.getOrNull(index)?.let(::add)
+            selectedSeries.getOrNull(index)?.let(::add)
+        }
+    }
+    return interleaved.takeIf { it.size >= TrendingDao.MIN_ELIGIBLE_ITEMS }.orEmpty()
+}

@@ -12,4 +12,10 @@
     <string name="browse_filter_sort_active">Filtrovat a řadit · %1$s+</string>
     <string name="browse_row_my_list">Můj seznam</string>
     <string name="browse_more_options">Další možnosti</string>
+    <string name="browse_row_popular">Populární</string>
+    <string name="browse_row_in_theatres">V kinech</string>
+    <string name="browse_row_airing">Právě se vysílá</string>
+    <string name="browse_row_new_streaming">Nové na streamu</string>
+    <string name="browse_row_new_netflix">Nové na Netflixu</string>
+    <string name="about_justwatch_credit">Údaje o dostupnosti streamování poskytuje JustWatch.</string>
 </resources>

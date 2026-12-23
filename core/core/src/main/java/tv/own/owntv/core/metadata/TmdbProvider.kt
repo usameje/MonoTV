@@ -55,6 +55,13 @@ class TmdbProvider(
         }
     }
 
+    override suspend fun listPage(list: TmdbList, page: Int, region: String): TrendingFeedPage? {
+        val endpoint = resolveEndpoint() ?: return null
+        val url = list.url(endpoint.baseUrl, endpoint.apiKey, endpoint.language, region, page, java.time.LocalDate.now())
+        val body = fetch(endpoint, url, "List ${list.name} page=$page") ?: return null
+        return TmdbTrendingParser.parsePage(list.type, page, body)
+    }
+
     override suspend fun searchMovie(
         title: String,
         year: Int?,

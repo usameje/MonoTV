@@ -68,6 +68,7 @@ private class SeriesBrowseModel(
     override val slides = hub.seriesSlides
     override val topRated = hub.seriesTopRated
     override val recent = hub.seriesRecent
+    override val tmdbRows = hub.seriesTmdbRows
     override val continueItems = hub.seriesContinue
     override val favorites = hub.seriesFavorites
     override val continueCards = hub.seriesContinueCards

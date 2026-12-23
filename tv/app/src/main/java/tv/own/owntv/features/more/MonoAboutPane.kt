@@ -154,6 +154,7 @@ private fun MonoTmdbCreditCard(modifier: Modifier = Modifier) {
             contentScale = ContentScale.FillHeight,
         )
         MonoText(stringResource(R.string.settings_tmdb_attribution), style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted)
+        MonoText(stringResource(R.string.about_justwatch_credit), style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted)
         MonoText(stringResource(R.string.about_tmdb_privacy), style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted)
     }
 }

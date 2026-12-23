@@ -8,6 +8,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -67,14 +68,15 @@ class BackgroundNewsTest {
         val working = MutableStateFlow(setOf(1L, 2L))
         val seen = mutableListOf<List<Long>>()
         val watch = launch { syncingUntilDone(active, working).collect { all -> seen += all.map { it.first } } }
-        delay(20)
+        // Waits for the result, not for a fixed time: a busy machine can take longer.
+        suspend fun until(ids: List<Long>) = withTimeout(10_000) { while (seen.lastOrNull() != ids) delay(5) }
+        until(listOf(1L))
         active.value = emptyMap()
-        delay(20)
+        delay(100)
         assertEquals(listOf(1L), seen.last())
         // Another playlist's job, which has not begun to sync, holds nothing back.
         working.value = setOf(2L)
-        delay(20)
-        assertEquals(emptyList<Long>(), seen.last())
+        until(emptyList())
         watch.cancel()
     }
 
