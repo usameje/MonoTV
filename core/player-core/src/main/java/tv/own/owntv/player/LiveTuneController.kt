@@ -207,6 +207,15 @@ class LiveTuneController(
     /** This tune has already offered a channel mpv lost after playing to ExoPlayer (see [watchMpv]). */
     private var mpvHandedBack = false
 
+    /** The segment lesson alone put this tune on mpv ([SegmentLessons]). */
+    private var onSegmentLesson = false
+
+    /** ExoPlayer was refused every segment in this tune: a lesson once mpv takes over. */
+    private var segmentsRefused = false
+
+    /** mpv has failed in this tune, so the tune must not teach that mpv is the way. */
+    private var mpvFailed = false
+
     /** ExoPlayer has shown this tune's channel. */
     private var exoOpened = false
 
@@ -308,6 +317,7 @@ class LiveTuneController(
             startedAtMs = budgetStartAfterFailedCopy(startedAtMs, host.nowMs(), budgetMsFor(source))
         }
         arm(channel, source, route.preference, token, startedAtMs)
+        onSegmentLesson = route.bySegmentLesson
         when {
             route.onMpv -> startOnMpv(channel, source, route.why, token, resolved = resolved)
             // The preview already found that ExoPlayer can't open this channel. Promoting it put the
@@ -388,6 +398,20 @@ class LiveTuneController(
     }
 
     /**
+     * Retry on the error screen while the channel is on mpv: tune it afresh, so the route decides the engine
+     * again (ExoPlayer, unless the user pinned or set mpv) with a whole ladder behind it. mpv's own retry
+     * reloads on mpv for good. False when there is no such channel; the engine on screen then retries itself.
+     */
+    fun retryAfterMpv(): Boolean {
+        val channel = current?.takeIf { !_liveOnExo.value } ?: return false
+        engineLog("retry #${channel.id} after mpv — tuning it afresh")
+        host.onBackToLiveEdge()
+        announce(channel)
+        tune(channel)
+        return true
+    }
+
+    /**
      * The television's preview pane: play [channel] on ExoPlayer, muted or not, with no ladder.
      *
      * Never while a channel is full screen, on either engine — a late preview would re-mute the
@@ -429,6 +453,7 @@ class LiveTuneController(
                 // Before minting, not after: a new link ends the portal's current session, which may be
                 // the stream mpv or a download is playing.
                 if (blockedBeforeMint(channel, source)) return@launch
+                awaitMpvRelease(channel, source)
                 val url = host.resolve(source!!, channel.streamUrl)
                 if (url == null) { _previewNoLink.value = true; return@launch }
                 if (_liveOnExo.value || current != null) return@launch // went full screen while resolving
@@ -444,10 +469,18 @@ class LiveTuneController(
                 engines.exoSetMuted(muted) // already previewing it (a re-focus) — just re-apply the mute
                 return@launch
             }
+            if (awaitMpvRelease(channel, source) && current != null) return@launch // went full screen meanwhile
             exoStalkerCmd = null
             setReconnect(null, null)
             exoPlay(channel, url, muted, request(channel, source))
         }
+    }
+
+    /** On a one-connection panel, let an mpv that is still stopping finish before the preview asks. True when it waited. */
+    private suspend fun awaitMpvRelease(channel: ChannelEntity, source: SourceEntity?): Boolean {
+        if (!engines.mpvReleasing || engines.mpvHasStream || !singleSessionPanel(channel, source)) return false
+        engines.mpvStopAndAwaitRelease()
+        return true
     }
 
     /**
@@ -767,7 +800,7 @@ class LiveTuneController(
     private suspend fun startOnExo(channel: ChannelEntity, source: SourceEntity?, token: Int, resolved: String? = null) {
         mpvOutcomeJob?.cancel() // ExoPlayer owns the channel now
         _liveOnExo.value = true
-        if (engines.mpvHasStream && singleSessionPanel(channel, source)) {
+        if ((engines.mpvHasStream || engines.mpvReleasing) && singleSessionPanel(channel, source)) {
             // mpv's stop is asynchronous: on a one-connection panel ExoPlayer opening while mpv still holds
             // the previous channel's socket is the app competing with itself for the only session (458).
             // Wait for mpv to let go first; bounded by mpv's release timeout, and only on such a panel.
@@ -966,7 +999,10 @@ class LiveTuneController(
                 // nobody complained about.
                 stillOurs = { isStillExo(token) },
                 // Into the ladder rather than straight to mpv: the ladder decides what "next" means.
-                handOver = { reason -> advance(channel, source, reason, token) },
+                handOver = { reason ->
+                    if (reason.segmentsRefused) segmentsRefused = true
+                    advance(channel, source, reason, token)
+                },
                 onOpened = {
                     exoOpened = true
                     standDownAlarm()
@@ -989,15 +1025,20 @@ class LiveTuneController(
     private fun watchMpv(channel: ChannelEntity, source: SourceEntity?, token: Int) {
         mpvOutcomeJob?.cancel()
         mpvOutcomeJob = scope.launch {
-            val outcome = engines.awaitMpvOutcome(MPV_OPEN_TIMEOUT_MS)
+            val limitMs = mpvOpenLimitMs()
+            val outcome = engines.awaitMpvOutcome(limitMs)
             if (!isStillMpv(token)) return@launch
             val reason = when {
-                outcome == null -> HandOver("mpv never opened it (${MPV_OPEN_TIMEOUT_MS / 1000}s, no picture and no error)")
+                outcome == null -> HandOver("mpv never opened it (${limitMs / 1000}s, no picture and no error)")
                 outcome.opened -> {
                     engineLog("#${channel.id} opened on mpv")
                     standDownAlarm()
+                    val proof = launch { proveSegmentLesson(channel, token) }
                     val failure = engines.awaitMpvFailure()
-                    if (!isStillMpv(token) || mpvHandedBack || !ladder.hasUntried(onMpv = false)) return@launch
+                    proof.cancel()
+                    if (!isStillMpv(token)) return@launch
+                    noteMpvFailed(channel)
+                    if (mpvHandedBack || !ladder.hasUntried(onMpv = false)) return@launch
                     mpvHandedBack = true
                     ladder.restartDeadline(host.nowMs(), armedBudgetMs)
                     // Not about the format: the stream played, so the other engine goes first.
@@ -1006,8 +1047,31 @@ class LiveTuneController(
                 }
                 else -> HandOver.engineError("mpv couldn't play it", outcome.error)
             }
-            advance(channel, source, reason, token)
+            // Sent here by the lesson alone: the way back is ExoPlayer, not mpv's other format.
+            val aboutFormat = !reason.refused && !onSegmentLesson
+            noteMpvFailed(channel)
+            advance(channel, source, reason, token, aboutFormat)
         }
+    }
+
+    /** How long mpv may take to open: when only the segment lesson chose it, half of "Give up after", so
+     *  ExoPlayer still gets its turn in the same tune. */
+    private fun mpvOpenLimitMs(): Long =
+        if (onSegmentLesson && armedBudgetMs != LiveLadder.NO_BUDGET) minOf(MPV_OPEN_TIMEOUT_MS, armedBudgetMs / 2)
+        else MPV_OPEN_TIMEOUT_MS
+
+    /** mpv really shows a channel ExoPlayer was refused every segment of (see [SegmentLessons]). */
+    private suspend fun proveSegmentLesson(channel: ChannelEntity, token: Int) {
+        engines.awaitMpvPicture()
+        if (isStillMpv(token) && SegmentLessons.shownOnMpv(channel.streamUrl)) {
+            engineLog("lesson: the provider of #${channel.id} refused ExoPlayer two channels mpv plays — mpv for it in this run")
+        }
+    }
+
+    /** mpv failed on [channel]: the lesson that sends it there is wrong or no longer true. */
+    private fun noteMpvFailed(channel: ChannelEntity) {
+        mpvFailed = true
+        if (SegmentLessons.forget(channel.streamUrl)) engineLog("lesson forgotten: mpv failed on #${channel.id} — it opens on ExoPlayer again")
     }
 
     // --- The ladder -------------------------------------------------------------------------------
@@ -1021,6 +1085,9 @@ class LiveTuneController(
         startedAtMs: Long = host.nowMs(),
     ) {
         forceTsFor = null
+        onSegmentLesson = false
+        segmentsRefused = false
+        mpvFailed = false
         mpvHandedBack = false
         exoOpened = false
         exoHandedOn = false
@@ -1059,6 +1126,7 @@ class LiveTuneController(
             val detail = "no picture within ${armedBudgetMs / 1000}s of tuning"
             engineLog("#${channel.id} — giving up: $detail")
             host.recordLadderEvent(_liveOnExo.value, PlayerFailureReason.LIVE_NO_FALLBACK, "'${channel.name}': $detail")
+            if (!_liveOnExo.value) noteMpvFailed(channel)
             exoWatchJob?.cancel()
             exoResolveJob?.cancel()
             mpvOutcomeJob?.cancel()
@@ -1132,6 +1200,10 @@ class LiveTuneController(
         // Before the switch, so the record still names the engine that failed.
         host.recordLadderEvent(_liveOnExo.value, PlayerFailureReason.LIVE_FALLBACK, "'${channel.name}': $label — $reason")
         if (next.onMpv) {
+            // A Stalker command has no address to remember it by.
+            if (segmentsRefused && !mpvFailed && !host.needsResolve(source) && SegmentLessons.remember(channel.streamUrl)) {
+                engineLog("lesson: #${channel.id} refuses ExoPlayer every segment — it opens on mpv in this run")
+            }
             // Detached on purpose. Every automatic rung is dispatched from inside a watcher job, and the
             // handoff cancels those watchers the moment it takes over — run inline it would cancel itself
             // at its first suspension point: mpv's surface up, mpv never asked to load, a black screen.
@@ -1207,10 +1279,10 @@ class LiveTuneController(
     private fun hasHlsAlternative(channel: ChannelEntity, source: SourceEntity?): Boolean =
         !host.needsResolve(source) && channel.playStreamUrl(source) != channel.streamUrl
 
-    /** Whether this channel's panel was caught refusing its own signed segment URLs. Stalker is excluded:
+    /** Whether this channel, or its panel, was caught refusing its own signed segment URLs. Stalker is excluded:
      *  its command has no host to key on until minted — a network call routing must not make. */
     private fun panelRefusesSegments(channel: ChannelEntity, source: SourceEntity?): Boolean =
-        !host.needsResolve(source) && LiveStreamQuirks.refusesSegments(channel.playStreamUrl(source))
+        !host.needsResolve(source) && SegmentLessons.refuses(channel.streamUrl)
 
     private fun panelCertificateUntrusted(channel: ChannelEntity, source: SourceEntity?): Boolean =
         !host.needsResolve(source) && LiveStreamQuirks.distrustsCertificate(channel.playStreamUrl(source))

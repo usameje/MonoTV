@@ -33,7 +33,8 @@ import kotlinx.coroutines.sync.withLock
  *     playlist snapshot, so once a token has aged out the channel can never recover; FFmpeg (mpv, VLC)
  *     re-reads the playlist and fetches with a fresh token, which is why the same channel plays there,
  *     lagging but alive. There is nothing to tune — the fix is to recognise the pattern quickly and
- *     hand the panel to mpv, rather than grinding ExoPlayer's reconnect ladder on a dead channel.
+ *     hand the channel to mpv, rather than grinding ExoPlayer's reconnect ladder on a dead one. What
+ *     counts as the pattern, and what is remembered of it: [SegmentRefusals], [SegmentLessons].
  *
  *  3. **A panel that blocklists the default User-Agent.** Some hosts sit behind a WAF that refuses
  *     player identities by name. Traced on a Cloudflare-fronted panel that answers every request
@@ -47,7 +48,8 @@ import kotlinx.coroutines.sync.withLock
 object LiveStreamQuirks {
 
     /**
-     * How many distinct live segments a provider must refuse before we stop trying on ExoPlayer.
+     * How many distinct live segments a provider must refuse, with none delivered, before we stop trying on
+     * ExoPlayer (see [SegmentRefusals]).
      *
      * Two, not one: a single 403 can be a genuine one-off (a segment rolled out of the window mid-flight),
      * and the load-error policy already absorbs that with one quick retry. Two *different* segments
@@ -135,7 +137,6 @@ object LiveStreamQuirks {
     private val hlsRedirectStreams = urlLessonSet()
     private val mixedHlsHosts = ConcurrentHashMap.newKeySet<String>()
     private val dashRedirectHosts = ConcurrentHashMap.newKeySet<String>()
-    private val segmentRefusingHosts = ConcurrentHashMap.newKeySet<String>()
     private val singleSessionHosts = ConcurrentHashMap.newKeySet<String>()
     private val brokenTimestampStreams = urlLessonSet()
     private val noHlsVariantStreams = urlLessonSet()
@@ -156,7 +157,6 @@ object LiveStreamQuirks {
     private fun hostSet(kind: ProviderLessons.Kind): MutableSet<String> = when (kind) {
         ProviderLessons.Kind.HLS_REDIRECT -> hlsRedirectHosts
         ProviderLessons.Kind.DASH_REDIRECT -> dashRedirectHosts
-        ProviderLessons.Kind.REFUSES_SEGMENTS -> segmentRefusingHosts
         ProviderLessons.Kind.SINGLE_SESSION -> singleSessionHosts
         ProviderLessons.Kind.BLOCKS_DEFAULT_UA -> uaBlockingHosts
         ProviderLessons.Kind.UNTRUSTED_CERTIFICATE -> untrustedCertificateHosts
@@ -195,6 +195,8 @@ object LiveStreamQuirks {
                 kept.forEach { (lesson, at) ->
                     if (learnedAt.putIfAbsent(lesson, at) == null) hostSet(lesson.kind) += lesson.host
                 }
+                // Lines that count no longer (expired, or a kind this build does not keep) leave the file too.
+                if (stored.lineSequence().count { it.isNotBlank() } > kept.size) saveLessons?.invoke()
                 if (kept.isNotEmpty()) {
                     android.util.Log.i("LiveEngine", "provider lessons kept from earlier runs: ${kept.keys.joinToString { "${it.kind.name.lowercase()} ${it.host}" }}")
                 }
@@ -395,15 +397,6 @@ object LiveStreamQuirks {
             responseCode == 503 || responseCode == 509 || isSessionLimit(responseCode)
 
     /**
-     * Record that this panel refuses its own signed segment URLs, so the *next* channel on it opens
-     * straight on mpv instead of repeating ExoPlayer's dead spinner. Panel-wide because the signing
-     * scheme is a property of the panel, not of one channel.
-     */
-    fun rememberSegmentRefusal(url: String) = learn(ProviderLessons.Kind.REFUSES_SEGMENTS, url)
-
-    fun refusesSegments(url: String): Boolean = hostKey(url) in segmentRefusingHosts
-
-    /**
      * Record that this panel allows only one session at a time (it answered [isSessionLimit]).
      *
      * On such a panel the two engines must never be connected at once: whichever one holds the session
@@ -592,7 +585,7 @@ object LiveStreamQuirks {
 
     /** Test hook — clears everything. */
     internal fun clearForTest() {
-        hlsRedirectHosts.clear(); hlsRedirectStreams.clear(); mixedHlsHosts.clear(); segmentRefusingHosts.clear(); singleSessionHosts.clear()
+        hlsRedirectHosts.clear(); hlsRedirectStreams.clear(); mixedHlsHosts.clear(); SegmentLessons.clear(); singleSessionHosts.clear()
         dashRedirectHosts.clear()
         brokenTimestampStreams.clear(); softwareArchiveChannels.clear()
         noHlsVariantStreams.clear(); noHlsVariantMpvStreams.clear(); prerollDefeatedStreams.clear()

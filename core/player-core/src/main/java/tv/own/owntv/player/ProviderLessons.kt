@@ -9,10 +9,13 @@ package tv.own.owntv.player
  *
  * Each lesson lasts [EXPIRY_MS] from when it was learned, so a provider that fixes its panel is back to
  * the normal path within a week at worst — at once where a forget path exists.
+ *
+ * That a provider refuses its segments is not among them any more: see [SegmentLessons]. A line of that kind
+ * kept by an older build is one this build cannot read, and goes at the next start.
  */
 object ProviderLessons {
 
-    enum class Kind { HLS_REDIRECT, DASH_REDIRECT, REFUSES_SEGMENTS, SINGLE_SESSION, BLOCKS_DEFAULT_UA, UNTRUSTED_CERTIFICATE }
+    enum class Kind { HLS_REDIRECT, DASH_REDIRECT, SINGLE_SESSION, BLOCKS_DEFAULT_UA, UNTRUSTED_CERTIFICATE }
 
     data class Lesson(val kind: Kind, val host: String)
 

@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.first
  *
  * - **A picture that never arrives while the audio plays.** ExoPlayer never errors, so nothing times
  *   out — the user simply watches a black screen with sound.
- * - **Signed segment URLs the provider refuses.** Media3 can only re-issue the URL it already
+ * - **Signed segment URLs the provider refuses, every one.** Media3 can only re-issue the URL it already
  *   resolved, so retrying cannot recover it; mpv re-reads the playlist with a fresh token.
  * - **A stream that opens its playlist and then delivers nothing.** No frame, no error. The engine's
  *   own stall watchdog is armed only *after* the first successful play, so nothing fires and the
@@ -74,7 +74,7 @@ class LiveExoWatchdog(
         }
         launch {
             engine.segmentsRefused.first { it }
-            if (stillOurs()) handOver(HandOver("provider refuses ExoPlayer's signed segment URLs"))
+            if (stillOurs()) handOver(HandOver("provider refuses ExoPlayer every segment (403)", segmentsRefused = true))
         }
         watchUntilSettled(channelName)
         // The two listeners above never finish on a healthy channel. Left running they keep this watch

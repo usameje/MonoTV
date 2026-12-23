@@ -17,6 +17,8 @@ object LiveRouting {
         val preference: EnginePreference,
         /** One line for the support log: which engine, and which rule chose it. */
         val why: String,
+        /** Only the lesson about refused segments put it on mpv ([SegmentLessons]); there is a way back. */
+        val bySegmentLesson: Boolean = false,
     )
 
     /**
@@ -26,8 +28,8 @@ object LiveRouting {
      *     from a licence server; handing one over can only produce a failure. It outranks the pin as
      *     well as the setting, because it is a fact about the stream.
      *  2. **The per-channel pin** ("compatibility mode") — the user saying so about this one channel.
-     *  3. **A learned lesson**: the panel was caught refusing its own signed segment URLs, which
-     *     ExoPlayer can never satisfy, or ExoPlayer refused its certificate, which mpv does not check.
+     *  3. **A learned lesson**: the channel, or its panel, was caught refusing its own signed segment URLs
+     *     ([SegmentLessons]), which ExoPlayer can never satisfy, or ExoPlayer refused its certificate, which mpv does not check.
      *     Only while the setting allows both engines and the channel is unpinned — a lesson the app
      *     taught itself may not overturn a choice the user made.
      *  4. **The setting** — this playlist's own, else the global one (resolved by the caller).
@@ -61,7 +63,10 @@ object LiveRouting {
             untrusted -> "mpv (untrusted certificate)"
             else -> "$engine (setting)"
         }
-        return Route(onMpv, preference, why)
+        return Route(
+            onMpv, preference, why,
+            bySegmentLesson = onMpv && refusing && !untrusted && !setting.startsOnMpv,
+        )
     }
 }
 

@@ -4681,7 +4681,11 @@ class OwnTVPlayer(
         errorCheckJob?.cancel()
         videoCheckJob?.cancel()
         liveStallJob?.cancel()
-        if (initialized) mpvAsync { stopWithStopClassification("stop") }
+        if (initialized) {
+            val held = hasActiveStream
+            mpvAsync { stopWithStopClassification("stop") }
+            if (held) noteRelease()
+        }
         currentUrl = null
         _livePicture.value = null
         pendingUrl = null
@@ -4721,6 +4725,17 @@ class OwnTVPlayer(
 
     /** True while mpv owns a stream (loaded or loading) — i.e. while it may still hold a provider session. */
     val hasActiveStream: Boolean get() = currentUrl != null || pendingUrl != null
+
+    private val releases = java.util.concurrent.atomic.AtomicInteger(0)
+
+    /** [stop] was asked for a stream and mpv has not carried it out yet, so the connection may still be open. */
+    val releasing: Boolean get() = releases.get() > 0
+
+    /** Runs behind the stop just queued on mpv's one thread. */
+    private fun noteRelease() {
+        releases.incrementAndGet()
+        runCatching { mpvExecutor.execute { releases.decrementAndGet() } }.onFailure { releases.decrementAndGet() }
+    }
 
     private val _active = MutableStateFlow(false)
 

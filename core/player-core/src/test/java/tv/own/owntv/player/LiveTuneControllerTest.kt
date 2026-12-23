@@ -25,7 +25,7 @@ import tv.own.owntv.core.stalker.ReconnectUrlProvider
 @OptIn(ExperimentalCoroutinesApi::class)
 class LiveTuneControllerTest {
 
-    private class FakeEngines : LiveEngines {
+    internal class FakeEngines : LiveEngines {
         val log = mutableListOf<String>()
         /** Stream opens and mpv releases in the order they happened, for the session-ordering tests. */
         val order = mutableListOf<String>()
@@ -38,10 +38,16 @@ class LiveTuneControllerTest {
         override var exoStillReconnecting = false
         override var exoContentBroken = false
         override var mpvHasStream = false
+        override var mpvReleasing = false
 
         /** Complete with a reason to fail the ExoPlayer watch, or with null for "opened". */
         var exoWatch: CompletableDeferred<String?>? = null
         var mpvWatch: CompletableDeferred<MpvOutcome>? = null
+        /** The next ExoPlayer failure is the provider refusing every segment. */
+        var segmentsRefused = false
+        /** Complete once mpv shows a picture. */
+        var mpvPicture = CompletableDeferred<Unit>()
+        override suspend fun awaitMpvPicture() = mpvPicture.await()
         /** Set before the watch opens to fail the channel later, after it has played. */
         var exoLaterFailure: CompletableDeferred<String>? = null
         /** mpv's release wait runs out with the stream still held (a core stuck in a network read). */
@@ -68,7 +74,7 @@ class LiveTuneControllerTest {
         ) {
             val d = CompletableDeferred<String?>().also { exoWatch = it }
             val reason = d.await()
-            if (reason == null) onOpened() else if (stillOurs()) handOver(HandOver(reason))
+            if (reason == null) onOpened() else if (stillOurs()) handOver(HandOver(reason, segmentsRefused = segmentsRefused))
             if (reason == null) exoLaterFailure?.let { val r = it.await(); if (stillOurs()) handOver(HandOver(r)) }
         }
 
@@ -82,8 +88,9 @@ class LiveTuneControllerTest {
         }
         override suspend fun mpvStopAndAwaitRelease() {
             if (mpvReleaseTimesOut) { delay(1_500); return }
-            if (mpvHasStream) order += "mpv-released"
+            if (mpvHasStream || mpvReleasing) order += "mpv-released"
             mpvHasStream = false
+            mpvReleasing = false
         }
         override fun mpvAbandon(reason: String) { log += "mpv-abandon" }
         override suspend fun awaitMpvOutcome(timeoutMs: Long): MpvOutcome? {
@@ -97,7 +104,7 @@ class LiveTuneControllerTest {
         override fun setReconnectProvider(provider: ReconnectUrlProvider?) {}
     }
 
-    private class FakeHost(private val scope: TestScope) : LiveTuneController.Host {
+    internal class FakeHost(private val scope: TestScope) : LiveTuneController.Host {
         var preference = EnginePreference.EXO_FIRST
         var budgetSecs = 30
         var sourceDelayMs = 0L
@@ -119,7 +126,9 @@ class LiveTuneControllerTest {
             return links.removeFirstOrNull()
         }
         override fun downloadHoldsOnlyStream(sourceId: Long) = downloadHolds
-        override suspend fun enginePin(channel: ChannelEntity): Boolean? = null
+        /** What the user pinned: true for mpv. */
+        var savedPin: Boolean? = null
+        override suspend fun enginePin(channel: ChannelEntity): Boolean? = savedPin
         override suspend fun pin(channel: ChannelEntity, onMpv: Boolean) { pins += onMpv }
         override suspend fun globalPreference() = preference
         override suspend fun globalBudgetSecs() = budgetSecs

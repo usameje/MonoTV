@@ -45,7 +45,7 @@ class ProviderLessonsTest {
 
     @Test
     fun `a line this build cannot read is skipped`() {
-        val text = "NO_SUCH_KIND\t$host\t$now\nSINGLE_SESSION\t$host\nDASH_REDIRECT\t\t$now\nREFUSES_SEGMENTS\t$host\tx\nBLOCKS_DEFAULT_UA\t$host\t$now"
+        val text = "NO_SUCH_KIND\t$host\t$now\nSINGLE_SESSION\t$host\nDASH_REDIRECT\t\t$now\nHLS_REDIRECT\t$host\tx\nBLOCKS_DEFAULT_UA\t$host\t$now"
         assertEquals(
             mapOf(ProviderLessons.Lesson(ProviderLessons.Kind.BLOCKS_DEFAULT_UA, host) to now),
             ProviderLessons.decode(text, now),
@@ -70,6 +70,27 @@ class ProviderLessonsTest {
     }
 
     @Test
+    fun `a stored segment lesson from an older build is ignored and leaves the file, the others stay`() = runTest {
+        LiveStreamQuirks.clock = { now }
+        val writes = mutableListOf<String>()
+        val stored = "REFUSES_SEGMENTS\t$host\t$now\nSINGLE_SESSION\t$host\t${now - day}"
+        LiveStreamQuirks.startPersisting(backgroundScope, read = { stored }, write = { writes += it })
+        runCurrent()
+        assertFalse(SegmentLessons.refuses(url))
+        assertTrue(LiveStreamQuirks.isSingleSession(url))
+        assertEquals("SINGLE_SESSION\t$host\t${now - day}", writes.single().trim())
+    }
+
+    @Test
+    fun `a file with nothing to drop is not written again`() = runTest {
+        LiveStreamQuirks.clock = { now }
+        val writes = mutableListOf<String>()
+        LiveStreamQuirks.startPersisting(backgroundScope, read = { "SINGLE_SESSION\t$host\t$now" }, write = { writes += it })
+        runCurrent()
+        assertTrue(writes.isEmpty())
+    }
+
+    @Test
     fun `an expired lesson is not loaded`() = runTest {
         LiveStreamQuirks.clock = { now }
         LiveStreamQuirks.startPersisting(backgroundScope, read = { "SINGLE_SESSION\t$host\t${now - 8 * day}" }, write = {})
@@ -83,13 +104,13 @@ class ProviderLessonsTest {
         val stored = CompletableDeferred<String>()
         val writes = mutableListOf<String>()
         LiveStreamQuirks.startPersisting(backgroundScope, read = { stored.await() }, write = { writes += it })
-        LiveStreamQuirks.rememberSegmentRefusal(url)
+        LiveStreamQuirks.rememberBlocksDefaultUserAgent(url)
         runCurrent()
         assertTrue("nothing is written before the load", writes.isEmpty())
         stored.complete("SINGLE_SESSION\t$host\t$now")
         runCurrent()
         val written = ProviderLessons.decode(writes.last(), now).keys.map { it.kind }.toSet()
-        assertEquals(setOf(ProviderLessons.Kind.SINGLE_SESSION, ProviderLessons.Kind.REFUSES_SEGMENTS), written)
+        assertEquals(setOf(ProviderLessons.Kind.SINGLE_SESSION, ProviderLessons.Kind.BLOCKS_DEFAULT_UA), written)
     }
 
     @Test

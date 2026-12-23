@@ -535,6 +535,14 @@ class LivePreviewEngine(
             rendererReady[rendererIndex] = rendererTrackType to isRendererReady
         }
 
+        override fun onLoadCompleted(
+            eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime,
+            loadEventInfo: androidx.media3.exoplayer.source.LoadEventInfo,
+            mediaLoadData: androidx.media3.exoplayer.source.MediaLoadData,
+        ) {
+            if (mediaLoadData.dataType == C.DATA_TYPE_MEDIA) tune.segments.onDelivered()
+        }
+
         /** Per-chunk failures, which is where a provider that won't serve its own live edge shows up —
          *  [onPlayerError] only sees the aggregate once Media3 has given up on the chunk. */
         override fun onLoadError(
@@ -587,10 +595,8 @@ class LivePreviewEngine(
     private val activeIsHls: Boolean get() = activeRoute == StreamRoute.HLS
     /** Actual media-source route for the current load, including runtime `.ts` -> HLS detection. */
     val isHlsStream: Boolean get() = activeIsHls
-    /** Distinct live segments this load has been refused — the evidence behind [segmentsRefused]. */
-    private val refusedSegments = mutableSetOf<String>()
     private val _segmentsRefused = MutableStateFlow(false)
-    /** The provider refuses its own signed segment URLs; ExoPlayer cannot recover, mpv can. One-shot
+    /** The provider refuses every one of its own signed segment URLs ([SegmentRefusals]); ExoPlayer cannot recover, mpv can. One-shot
      *  per load, collected by the ViewModel exactly like [noVideoDetected]. */
     val segmentsRefused: StateFlow<Boolean> = _segmentsRefused
     /** How many of those waits this tune has been through. The ViewModel's open deadline restarts while
@@ -1443,6 +1449,7 @@ class LivePreviewEngine(
 
         override fun onRenderedFirstFrame() {
             tune.firstFrameRendered = true
+            tune.segments.onDelivered()
             fullScreenAskedMs?.let { at ->
                 fullScreenAskedMs = null
                 LiveDiagnosticsLog.event("full screen picture ${android.os.SystemClock.elapsedRealtime() - at}ms after OK")
@@ -1928,7 +1935,7 @@ class LivePreviewEngine(
         diagnostics.start(); diagnostics.markLoad()
         this.muted = muted
         currentUrl = url
-        refusedSegments.clear(); _segmentsRefused.value = false; _audioRuns.value = false
+        _segmentsRefused.value = false; _audioRuns.value = false
         // A new tune supersedes any wait the previous channel was serving (the user zapped away).
         cancelProviderBackOff()
         mainHandler.removeCallbacks(stallWatchdog); mainHandler.removeCallbacks(progressWatchdog); mainHandler.removeCallbacks(fpsFastRefresh)
@@ -2479,7 +2486,8 @@ class LivePreviewEngine(
             error.errorCode == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED
 
     /**
-     * A live HLS segment came back 403/404/410.
+     * A live HLS segment came back 403/404/410. Only a 403 on a load that has never delivered a segment is
+     * evidence here ([SegmentRefusals]); the reconnect and the live-edge recovery handle the rest.
      *
      * The traced panel signs every segment URL with a short-lived token and then answers **all** of them
      * `403 "Invalid token 2"` while the playlist itself keeps returning 200 — not one segment of the
@@ -2490,31 +2498,28 @@ class LivePreviewEngine(
      *
      * So the moment [LiveStreamQuirks.REFUSALS_BEFORE_HANDOFF] *distinct* segments have been refused,
      * stop: flag it for the ViewModel, which hands the channel to mpv — FFmpeg re-reads the playlist and
-     * fetches with a fresh token, which is exactly why the same channel plays there. The panel is
-     * remembered so its next channel opens on mpv without the dead spinner first.
+     * fetches with a fresh token, which is exactly why the same channel plays there. What is remembered of
+     * it is the tune controller's to decide ([SegmentLessons]); the preview alone teaches nothing.
      */
     private fun noteSegmentRefusal(segmentUri: String, status: Int) {
-        val url = currentUrl ?: return
-        if (!refusedSegments.add(segmentUri)) return // same segment retried — not new evidence
-        if (refusedSegments.size == 1) logHlsPlaylist("segment HTTP $status")
+        if (currentUrl == null) return
+        val segments = tune.segments
+        if (!segments.onRefused(segmentUri, status)) return
+        if (segments.count == 1) logHlsPlaylist("segment HTTP $status")
         LiveDiagnosticsLog.event(
-            "segment refused (HTTP $status) ${refusedSegments.size}/${LiveStreamQuirks.REFUSALS_BEFORE_HANDOFF} " +
-                "distinct segments on this load",
+            "segment refused (HTTP $status) ${segments.count}/${LiveStreamQuirks.REFUSALS_BEFORE_HANDOFF} " +
+                "distinct segments on this load, none delivered",
         )
-        if (refusedSegments.size < LiveStreamQuirks.REFUSALS_BEFORE_HANDOFF) return
+        if (!segments.proved) return
         if (_segmentsRefused.value) return // already handed over
-        LiveStreamQuirks.rememberSegmentRefusal(url)
-        LiveDiagnosticsLog.event(
-            "provider refuses its own signed segment URLs — ExoPlayer cannot re-sign them; handing this " +
-                "panel to mpv",
-        )
+        LiveDiagnosticsLog.event("provider refuses its own signed segment URLs — ExoPlayer cannot re-sign them")
         _segmentsRefused.value = true
         // The user sees a channel that "just works after a pause" — this is the line that explains why,
         // and it is the one piece of evidence a provider-specific report needs.
         PlaybackErrorLog.event(
             context, "ExoPlayer", live = true,
             reason = PlayerFailureReason.MPV_HANDOFF,
-            detail = "provider refused $status on ${refusedSegments.size} signed segment URLs",
+            detail = "provider refused $status on ${segments.count} signed segment URLs",
         )
     }
 
@@ -4159,6 +4164,8 @@ internal data class AudioSel(val id: Int, val group: androidx.media3.common.Trac
 internal data class TextSel(val id: Int, val group: androidx.media3.common.TrackGroup, val trackIndex: Int)
 
 internal data class TuneState(
+    /** What this load says about the provider refusing its segments. */
+    val segments: SegmentRefusals = SegmentRefusals(),
     /** The provider answered at all. */
     @field:Volatile var answered: Boolean = false,
     /** The answer was refused by us ([SharedClips]): nothing more is asked for this tune. */
