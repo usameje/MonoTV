@@ -106,7 +106,7 @@ private fun ToastCard(message: ToastMessage, modifier: Modifier) {
         // Beside the first line, however many follow.
         val firstLine = with(LocalDensity.current) { textStyle().lineHeight.toDp() }
         OwnTVIcon(icon, tint, Modifier.size(ICON_SIZE))
-        Column(Modifier.padding(top = ((ICON_SIZE - firstLine) / 2).coerceAtLeast(0.dp)), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+        Column(Modifier.padding(top = ((ICON_SIZE - firstLine) / 2).coerceAtLeast(0.dp)), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
             MonoText(
                 text = message.text,
                 style = textStyle(),
