@@ -48,10 +48,8 @@ import tv.own.owntv.ui.components.mono.LocalHeroMode
 import tv.own.owntv.ui.components.mono.RowRestore
 import tv.own.owntv.ui.components.mono.SEE_ALL_FOCUS_KEY
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.components.ToastKind
 import tv.own.owntv.ui.components.rememberInAppToast
-import tv.own.owntv.ui.components.mono.MonoToast
-import tv.own.owntv.ui.components.mono.rememberFocusedBounds
-import tv.own.owntv.ui.components.mono.trackFocusedBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.rememberUpdatedState
 
@@ -128,11 +126,10 @@ internal fun ForYouScreen(
     }
 
     val toast = rememberInAppToast()
-    val focusedBounds = rememberFocusedBounds()
     val resources = LocalContext.current.resources
     val openSeries by rememberUpdatedState(onOpenSeries)
     val host by rememberUpdatedState(monoHome)
-    val continueWatching = remember { ForYouContinue({ host }, { openSeries(it) }, { toast.show(resources.getString(it)) }) }
+    val continueWatching = remember { ForYouContinue({ host }, { openSeries(it) }, { toast.show(resources.getString(it), kind = ToastKind.ERROR) }) }
     continueWatching.rowFocus.OnRowGone(continueItems.isEmpty()) {
         if (slides.isNotEmpty()) heroEntry() else runCatching { monoHome.heroState.firstRow.requestFocus() }
     }
@@ -187,7 +184,7 @@ internal fun ForYouScreen(
         onEntryHook = onEntryHook,
     )
 
-    Box(modifier.trackFocusedBounds(focusedBounds)) {
+    Box(modifier) {
         when {
             initialLoading -> ForYouLoadingView(monoHome, Modifier)
             isEmpty -> ForYouEmptyView(monoHome, emptyActionFocus, onSeeAllLive, Modifier)
@@ -229,7 +226,6 @@ internal fun ForYouScreen(
                 )
             }
         }
-        MonoToast(toast, avoid = focusedBounds)
     }
     continueWatching.Panel()
 }

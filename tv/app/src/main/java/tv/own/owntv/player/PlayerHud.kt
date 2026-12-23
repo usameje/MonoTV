@@ -2,9 +2,7 @@ package tv.own.owntv.player
 
 import tv.own.owntv.features.shell.host.LocalShowChannelNumbers
 import tv.own.owntv.ui.theme.hudShade
-import tv.own.owntv.ui.theme.hudInk
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -30,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -43,7 +39,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -263,8 +258,6 @@ fun PlayerHud(
     // A live channel that does not play: a message over the hidden controls, so every channel key goes on
     // working. mpv may not call itself live yet when it was given nothing to open; compatMode knows better.
     val liveFailure = rememberLiveFailure(isLive || compatMode != null, error, errorInfo?.reason)
-    val switchedToExo = stringResource(R.string.player_switch_exo)
-    val switchedToMpv = stringResource(R.string.player_switch_mpv)
     val tuneNotFound = stringResource(R.string.player_channel_not_found)
     val multipleChannels = stringResource(R.string.player_multiple_channels)
     val tuneFailed = stringResource(R.string.player_tune_failed)
@@ -331,24 +324,7 @@ fun PlayerHud(
     var showFlash by remember { mutableStateOf(false) }
     LaunchedEffect(channelFlash) { if (channelFlash > 0) { showFlash = true; delay(3000); showFlash = false } }
 
-    // Engine-switch confirmation toast: a brief "Switched to MPV/ExoPlayer" at the bottom-center when the
-    // user flips the engine via the HUD toggle. Mirrors the channel-flash pattern above.
-    var engineMsg by remember { mutableStateOf<String?>(null) }
-    var engineFlash by remember { mutableIntStateOf(0) }
-    LaunchedEffect(engineFlash) { if (engineFlash > 0) { delay(1800); engineMsg = null } }
-    var pendingCompatMode by remember { mutableStateOf<Boolean?>(null) }
-    LaunchedEffect(compatMode, pendingCompatMode) {
-        val target = pendingCompatMode ?: return@LaunchedEffect
-        if (compatMode == target) {
-            engineMsg = if (target) switchedToMpv else switchedToExo
-            engineFlash++
-            pendingCompatMode = null
-        } else {
-            delay(2_500)
-            if (pendingCompatMode == target) pendingCompatMode = null
-        }
-    }
-
+    val toast = tv.own.owntv.ui.components.rememberInAppToast()
     // The skip button: for its first seconds (and whenever the controls are up), or the whole part.
     val skipWindowOpen by remember(activeSkip, skipButtonShow) {
         derivedStateOf {
@@ -357,35 +333,16 @@ fun PlayerHud(
         }
     }
     val showSkipPill = activeSkip != null && !isLive && error == null && !showNextCard && !showNextNotice &&
-        (skipWindowOpen || controlsVisible)    // An automatic skip says so, in the same short toast the engine switch uses.
-    val skippedTexts = mapOf(
-        tv.own.owntv.core.skip.SkipKind.INTRO to stringResource(R.string.player_skipped_intro),
-        tv.own.owntv.core.skip.SkipKind.RECAP to stringResource(R.string.player_skipped_recap),
-        tv.own.owntv.core.skip.SkipKind.CREDITS to stringResource(R.string.player_skipped_credits),
-        tv.own.owntv.core.skip.SkipKind.PREVIEW to stringResource(R.string.player_skipped_preview),
-    )
-    LaunchedEffect(skip) {
-        skip.skipped.collect { kind -> engineMsg = skippedTexts[kind]; engineFlash++ }
-    }
+        (skipWindowOpen || controlsVisible)
     // A channel juddering on ExoPlayer: say once that the other engine may play it smoothly. Longer than
-    // the switch confirmation — this one has to be read.
+    // usual: it has to be read.
     val smoothnessHint by player.smoothnessHint.collectAsStateWithLifecycle()
     val smoothnessHintText = stringResource(R.string.player_smoothness_hint)
     LaunchedEffect(smoothnessHint) {
         if (smoothnessHint) {
-            engineMsg = smoothnessHintText
-            delay(6_000)
-            if (engineMsg == smoothnessHintText) engineMsg = null
+            toast.show(smoothnessHintText, durationMs = 6_000)
         }
     }
-    // Confirm the live-engine switch only after compatMode reports the new active engine.
-    val toggleCompat: (() -> Unit)? = onToggleCompatMode?.let { cb -> {
-        pendingCompatMode = compatMode?.not()
-        cb()
-    } }
-    val toggleVod: (() -> Unit)? = onToggleVodEngine?.let { cb -> {
-        engineMsg = if (vodOnExo == true) switchedToMpv else switchedToExo; engineFlash++; cb()
-    } }
 
     // ---- Direct tune (channel-number entry) ----
     var digitBuffer by remember { mutableStateOf("") }
@@ -848,8 +805,8 @@ fun PlayerHud(
                 onPreviousChannel = onPreviousChannel,
                 onOtherChannels = onOtherChannels, otherChannelsCount = otherChannelsCount,
                 hasSources = sources != null,
-                compatMode = compatMode, onToggleCompatMode = toggleCompat,
-                vodOnExo = vodOnExo, onToggleVodEngine = toggleVod,
+                compatMode = compatMode, onToggleCompatMode = onToggleCompatMode,
+                vodOnExo = vodOnExo, onToggleVodEngine = onToggleVodEngine,
                 onInfo = { showInfo = !showInfo }, infoOn = showInfo,
                 onReport = {
                     val meta = player.currentMeta.value
@@ -871,8 +828,7 @@ fun PlayerHud(
                             snapshot = snapshot,
                         )
                     }
-                    engineMsg = reportSavedMessage
-                    engineFlash++
+                    toast.show(reportSavedMessage, kind = tv.own.owntv.ui.components.ToastKind.SUCCESS)
                 },
                 favorite = favorite, onToggleFavorite = onToggleFavorite,
                 onOpenDialog = { dialog = it }, onPip = onPip, onAudioMode = onAudioMode,
@@ -919,26 +875,6 @@ fun PlayerHud(
                                 true
                             } else false
                         },
-                )
-            }
-        }
-
-        // Engine-switch confirmation toast (bottom-center, semi-transparent) — shown briefly after the
-        // user flips the engine via the HUD's MPV/EXO toggle.
-        engineMsg?.let { msg ->
-            Box(
-                Modifier.align(Alignment.BottomCenter).padding(bottom = 104.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    msg,
-                    style = tv.own.owntv.ui.theme.stageText(25, 600),
-                    color = hudInk,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(hudShade(0.55f))
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
                 )
             }
         }

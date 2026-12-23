@@ -31,6 +31,7 @@ import tv.own.owntv.ui.theme.stageText
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.core.update.UpdateManager
 import tv.own.owntv.ui.components.OwnTVSpinner
+import tv.own.owntv.ui.components.keepsToastBelow
 
 /**
  * Small semi-transparent status card (top-right corner) for the automatic startup update check:
@@ -59,6 +60,7 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
         modifier = modifier
             // The Stage glass card, as the top-right pills.
             .padding(top = 40.mpx, end = 40.mpx)
+            .keepsToastBelow()
             .widthIn(min = 460.mpx, max = 680.mpx)
             .stageGlass(26.mpx, overContent = true)
             .padding(horizontal = 26.mpx, vertical = 20.mpx)

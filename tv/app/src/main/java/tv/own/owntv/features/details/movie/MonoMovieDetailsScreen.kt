@@ -21,9 +21,6 @@ import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.mono.MonoTrailerScreen
 import tv.own.owntv.ui.components.ToastKind
-import tv.own.owntv.ui.components.mono.MonoToast
-import tv.own.owntv.ui.components.mono.rememberFocusedBounds
-import tv.own.owntv.ui.components.mono.trackFocusedBounds
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.components.mono.RestoreGiveUp
 import tv.own.owntv.ui.format.vodRuntime
@@ -60,7 +57,6 @@ internal fun MonoMovieDetailsScreen(
 ) {
     val ui = rememberMovieDetailsUi(movie, vm)
     val toast = rememberInAppToast()
-    val focused = rememberFocusedBounds()
     val scope = rememberCoroutineScope()
     val rows = rememberLazyListState()
     // Not keyed: it outlives the pages of a Related stack (A -> B -> Back -> A), so A can restore its card.
@@ -79,11 +75,10 @@ internal fun MonoMovieDetailsScreen(
     }
     val goFullscreen = { if (!ui.externalPlayerOn) onFullscreen() }
     BackHandler(enabled = page.overlay == DetailsOverlay.NONE) { if (page.collapsed) page.toHero() else onClose() }
-    Box(modifier.fillMaxSize().onLayerFocus(onChildFocused).trackFocusedBounds(focused)) {
+    Box(modifier.fillMaxSize().onLayerFocus(onChildFocused)) {
         MovieDetailsLayers(movie, vm, ui, page, toast, goFullscreen) { related ->
             vm.openMovie(related.movie, push = true) { relatedOpened[movie.id] = related.movie.id }
         }
-        MonoToast(toast, avoid = focused)
     }
     MovieDetailsOverlayHost(
         movie, vm, ui, page.overlay, toast,

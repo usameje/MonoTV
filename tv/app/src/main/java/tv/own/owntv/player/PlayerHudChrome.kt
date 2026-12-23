@@ -57,6 +57,7 @@ import tv.own.owntv.features.shell.host.LocalShowChannelNumbers
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.OwnTVTheme
 import tv.own.owntv.ui.theme.animationsOn
+import tv.own.owntv.ui.components.keepsToastBelow
 
 /**
  * The HUD's chrome: the top strip, the channel/direct-tune OSD cards, the centre transport and the
@@ -105,7 +106,7 @@ internal fun TopBar(
             meta.seasonNumber?.let { add(stringResource(R.string.player_season_number, it)) }
         }.joinToString(stringResource(R.string.content_metadata_separator)).ifBlank { null }
     }
-    Row(modifier = modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.Top) {
+    Row(modifier = modifier.fillMaxWidth().keepsToastBelow().padding(20.dp), verticalAlignment = Alignment.Top) {
       // Left half. Equal weight to the right half, so [centre] sits on the real midpoint of the screen
       // rather than the midpoint of whatever space the title happened to leave over.
       Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {

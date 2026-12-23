@@ -219,7 +219,7 @@ class OwnTVPlayer(
      */
     internal val appContext: Context get() = context
     private val toastEpoch = AtomicInteger(0)
-    private var activeToast: android.widget.Toast? = null
+    private var cancelToast: (() -> Unit)? = null
 
     /** The rungs of mpv's start-failure ladder an HTTP refusal can rule out — see [ladderRungUseful]. */
     internal enum class LadderRung { TOLERANT_DEMUX, DECODE_RESCUE, UA_RETRY }
@@ -2931,17 +2931,16 @@ class OwnTVPlayer(
             // else. Never let that stale notice appear over the new video, and replace rather than queue
             // repeated notices from the current item.
             if (epoch != toastEpoch.get()) return@launch
-            activeToast?.cancel()
-            activeToast = android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG)
-                .also { it.show() }
+            cancelToast?.invoke()
+            cancelToast = tv.own.owntv.core.ui.UserNotice.show(context, message)
         }
     }
 
     private fun clearToast() {
         toastEpoch.incrementAndGet()
         scope.launch {
-            activeToast?.cancel()
-            activeToast = null
+            cancelToast?.invoke()
+            cancelToast = null
         }
     }
 

@@ -61,8 +61,6 @@ fun MonoPopupDialog(
     scroll: Boolean = true,
     dismissOnBackPress: Boolean = true,
     buttons: (@Composable RowScope.() -> Unit)? = null,
-    /** Drawn over the whole window, above the card: the dialog's own [MonoToast]. */
-    overlay: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     OwnTVPopup(
@@ -107,7 +105,6 @@ fun MonoPopupDialog(
                     )
                 }
             }
-            overlay()
         }
     }
 }

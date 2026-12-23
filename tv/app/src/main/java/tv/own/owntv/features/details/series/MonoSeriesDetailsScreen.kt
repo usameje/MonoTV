@@ -35,10 +35,7 @@ import tv.own.owntv.features.details.shared.DetailsPageState
 import tv.own.owntv.features.details.shared.onLayerFocus
 import tv.own.owntv.features.details.shared.resumeLabel
 import tv.own.owntv.features.series.SeriesViewModel
-import tv.own.owntv.ui.components.mono.MonoToast
 import tv.own.owntv.ui.components.mono.RestoreGiveUp
-import tv.own.owntv.ui.components.mono.rememberFocusedBounds
-import tv.own.owntv.ui.components.mono.trackFocusedBounds
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.shared.details.formatSeasonEpisodeBadge
 import tv.own.owntv.ui.shared.details.progressFraction
@@ -64,7 +61,6 @@ internal fun MonoSeriesDetailsScreen(
     val episodes = rememberSeriesEpisodesUi(vm)
     val ui = rememberSeriesDetailsUi(series, episodes, vm)
     val toast = rememberInAppToast()
-    val focused = rememberFocusedBounds()
     val scope = rememberCoroutineScope()
     val rows = rememberLazyListState()
     val cards = rememberLazyListState()
@@ -88,11 +84,10 @@ internal fun MonoSeriesDetailsScreen(
     val openPlayer = { _: EpisodeEntity -> if (!ui.externalPlayerOn) onFullscreen() }
     val play = { episode: EpisodeEntity, from: Long -> vm.playEpisode(episode, from) { openPlayer(episode) } }
     BackHandler(enabled = page.overlay == DetailsOverlay.NONE) { if (page.collapsed) page.toHero() else onClose() }
-    Box(modifier.fillMaxSize().onLayerFocus(onChildFocused).trackFocusedBounds(focused)) {
+    Box(modifier.fillMaxSize().onLayerFocus(onChildFocused)) {
         SeriesDetailsLayers(series, vm, ui, episodes, page, strip, play) { related ->
             vm.openSeries(related.series, push = true) { relatedOpened[series.id] = related.series.id }
         }
-        MonoToast(toast, avoid = focused)
     }
     SeriesOverlayHost(series, vm, ui, episodes, page, strip, toast, play, openPlayer)
 }

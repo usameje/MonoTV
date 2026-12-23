@@ -30,11 +30,9 @@ import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.collectRowsOf
 import tv.own.owntv.R
 import tv.own.owntv.features.vod.mono.VodPerf.vodKeyTimes
-import tv.own.owntv.ui.components.mono.MonoToast
-import tv.own.owntv.ui.components.mono.rememberFocusedBounds
-import tv.own.owntv.ui.components.mono.trackFocusedBounds
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.RESTORE_GIVE_UP_MS
+import tv.own.owntv.ui.components.ToastKind
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.features.shell.ContinueCallbacks
@@ -121,7 +119,6 @@ internal fun <T : Any> MonoBrowseScreen(
     val selectedKey by model.selectedKey.collectAsStateWithLifecycle()
     val level by model.nav.level.collectAsStateWithLifecycle()
     val toast = rememberInAppToast()
-    val focused = rememberFocusedBounds()
     val context = MonoBrowseContext(
         model = model,
         host = host,
@@ -138,15 +135,14 @@ internal fun <T : Any> MonoBrowseScreen(
     RestoreHeroFocus(context, restoreFocus, onRestored)
     BrowseEffects(context, level, gridState)
     when (val current = level) {
-        is MonoBrowseLevel.Grid -> MonoBrowseGrid(context, current, gridState, modifier.trackFocusedBounds(focused).vodKeyTimes())
+        is MonoBrowseLevel.Grid -> MonoBrowseGrid(context, current, gridState, modifier.vodKeyTimes())
         MonoBrowseLevel.Hub -> {
             val resources = LocalContext.current.resources
-            MonoBrowseHub(context, { toast.show(resources.getString(it)) }, modifier.trackFocusedBounds(focused).vodKeyTimes())
+            MonoBrowseHub(context, { toast.show(resources.getString(it), kind = ToastKind.ERROR) }, modifier.vodKeyTimes())
         }
     }
     MonoBrowseOverlays(context, toast)
     model.Extras()
-    MonoToast(toast, avoid = focused)
 }
 
 @Composable

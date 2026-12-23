@@ -15,8 +15,6 @@ import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.ScheduleRecordingDialog
 import tv.own.owntv.features.vod.mono.MonoVodCategoryPicker
 import tv.own.owntv.ui.components.TextInputDialog
-import tv.own.owntv.ui.components.mono.FocusedBounds
-import tv.own.owntv.ui.components.mono.MonoToast
 import tv.own.owntv.ui.components.mono.rememberHiddenNote
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.features.live.LocalChannelNames
@@ -176,7 +174,7 @@ private fun LiveCategoryPicker(state: LivePageState) {
 
 /** The menus over both views. What needs the timetable opens it. */
 @Composable
-internal fun LivePageOverlays(state: LivePageState, calls: LivePageCalls, focused: FocusedBounds) {
+internal fun LivePageOverlays(state: LivePageState, calls: LivePageCalls) {
     val toast = rememberInAppToast()
     LiveChannelMoveOverlays(state)
     // Before the category menu, which opens over it.
@@ -197,5 +195,4 @@ internal fun LivePageOverlays(state: LivePageState, calls: LivePageCalls, focuse
         onPinClosed = state::pinClosed,
         onHidden = rememberHiddenNote(toast),
     )
-    MonoToast(toast, avoid = focused)
 }

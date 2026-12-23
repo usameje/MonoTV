@@ -14,12 +14,14 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.weather.WeatherInfo
+import tv.own.owntv.ui.components.LocalInAppToast
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.HeroPageState
 import tv.own.owntv.ui.components.mono.TabBar
@@ -63,6 +65,7 @@ internal fun MonoTopBar(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val toast = LocalInAppToast.current
     // A new time is read by the clock alone.
     val time = produceState(formatClock(context, System.currentTimeMillis()), context) {
         while (true) {
@@ -108,6 +111,7 @@ internal fun MonoTopBar(
         onDown = onDown,
         modifier = modifier
             .onFocusChanged { onBarFocusChanged(it.hasFocus) }
+            .onSizeChanged { toast.tabBarHeightPx = it.height }
             // A key moving along the bar is the user being on it. Focus alone is not: it
             // also falls here by itself when the focused screen is replaced.
             .onPreviewKeyEvent { e ->

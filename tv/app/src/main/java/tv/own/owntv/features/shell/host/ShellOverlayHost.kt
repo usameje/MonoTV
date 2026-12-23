@@ -45,7 +45,8 @@ import tv.own.owntv.features.update.UpdateDialog
 import tv.own.owntv.features.update.UpdateStatusToast
 import tv.own.owntv.player.MpvPlaybackEngine
 import tv.own.owntv.player.OwnTVPlayer
-import tv.own.owntv.ui.components.InAppToast
+import tv.own.owntv.ui.components.ToastKind
+import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.components.LocalRemoteShortcuts
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.RemoteShortcutEnvironment
@@ -103,7 +104,8 @@ internal fun ShellOverlayHost(
     val mpvEngine = remember(player) { MpvPlaybackEngine(player) }
     val settingsRepo = koinInject<SettingsRepository>()
     val audioBackKeepsPlaying = settingsRepo.audioBackKeepsPlaying.collectAsStateWithLifecycle(initialValue = true)
-    val state = remember { ShellOverlayState(shellVm.playerMode, latestPlaylistLabel, audioBackKeepsPlaying, mpvEngine) }
+    val toast = rememberInAppToast()
+    val state = remember { ShellOverlayState(shellVm.playerMode, latestPlaylistLabel, audioBackKeepsPlaying, mpvEngine, toast) }
     // Registered before [content], so every handler the shell and its screens add wins over it.
     BackHandler(enabled = state.isHostOverlayActive) {
         when (state.backAction) {
@@ -201,19 +203,16 @@ internal fun ShellOverlayHost(
             }
 
             ShellGuideMatchToast(state)
-            InAppToast(state.guideMatchToast)
 
             // The shell's own notices — subtitle loads, a refused recording, the remote's Favorite and Record
-            // keys, a film or catch-up that could not be opened — on this layer, which is on screen everywhere,
-            // the player included. Drawn inside the full-screen player, they were lost on every other screen.
+            // keys, a film or catch-up that could not be opened — go to the app's one toast.
             // A catch-up pick that could not be resolved. Raised from Live TV wherever an archive URL comes
             // back null — "Watch from start", "Go back to…" and the external hand-off.
             val liveVm = koinViewModel<LiveViewModel>()
             val catchupUnavailable = stringResource(R.string.content_epg_catchup_unavailable)
             LaunchedEffect(liveVm) {
-                liveVm.catchupUnavailable.collect { state.showToast(catchupUnavailable) }
+                liveVm.catchupUnavailable.collect { state.showToast(catchupUnavailable, ToastKind.ERROR) }
             }
-            InAppToast(state.toast)
             GateRefusalToast()
 
             // Interrupted restore: the marker outlives the process, so if it's still set at launch

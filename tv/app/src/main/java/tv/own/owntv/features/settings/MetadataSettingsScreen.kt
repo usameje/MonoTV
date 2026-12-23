@@ -151,15 +151,12 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 
     // A key handed over from the remote device lands straight in the field. Saving stays a deliberate act:
     // the user still presses Save, so an accidental send cannot silently replace a working key.
-    val keyReceivedMessage = stringResource(R.string.settings_metadata_key_received)
-    val toast = tv.own.owntv.ui.components.rememberInAppToast()
     LaunchedEffect(showRemoteHandover) {
         if (!showRemoteHandover) return@LaunchedEffect
         vm.remoteTmdbConfigs.collect { received ->
             key = received.apiKey
             showAdvanced = true
             showRemoteHandover = false
-            toast.show(keyReceivedMessage)
         }
     }
 
@@ -324,7 +321,6 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         )
     }
 
-    tv.own.owntv.ui.components.InAppToast(toast)
 
     if (showRemoteHandover) {
         CompanionKeyDialog(

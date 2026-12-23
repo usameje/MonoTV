@@ -39,10 +39,8 @@ import tv.own.owntv.ui.components.mono.MonoHintBar
 import tv.own.owntv.ui.components.mono.MonoHintState
 import tv.own.owntv.ui.components.mono.heroBarHeight
 import tv.own.owntv.ui.components.mono.hintBarPlace
-import tv.own.owntv.ui.components.mono.rememberFocusedBounds
 import tv.own.owntv.ui.components.mono.rememberHeroLines
 import tv.own.owntv.ui.components.mono.rememberHintRoom
-import tv.own.owntv.ui.components.mono.trackFocusedBounds
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.ownTvTween
 
@@ -89,8 +87,7 @@ internal fun MonoLiveScreen(monoLive: MonoLiveHost, calls: LivePageCalls, modifi
     }
     val hero = remember { LiveHeroState() }
     val now = rememberLiveMinute()
-    val focused = rememberFocusedBounds()
-    BoxWithConstraints(modifier.fillMaxSize().trackFocusedBounds(focused)) {
+    BoxWithConstraints(modifier.fillMaxSize()) {
         val spacing = MonoThemeTokens.spacing
         val gridWidth = maxWidth - spacing.tvSafeHorizontal * 2
         val fit = remember(gridWidth) { gridFit(gridWidth.value, CardSizes.liveChannelWidth.value, spacing.lg.value) }
@@ -100,7 +97,7 @@ internal fun MonoLiveScreen(monoLive: MonoLiveHost, calls: LivePageCalls, modifi
         LivePreviewLayer(liveVm.previewEngine, calls.previewEnabled && previewOn && (!sealed || !state.atList))
         if (state.atList) LaunchedEffect(liveVm, page) { page.equalNames.follow(liveVm.listAsk) }
         LiveFrame(state, monoLive, maxHeight)
-        LivePageOverlays(state, calls, focused)
+        LivePageOverlays(state, calls)
     }
 }
 
