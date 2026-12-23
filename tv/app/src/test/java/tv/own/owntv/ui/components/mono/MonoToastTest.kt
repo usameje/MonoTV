@@ -184,4 +184,16 @@ class MonoToastTest {
     private val longest = mutableListOf<String>()
 
     private fun inPopup() = androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.isDialog())
+
+    @Test
+    fun `a path stands under the message, in reading order`() {
+        fun left(text: String) = rule.onNodeWithText(text, substring = true).fetchSemanticsNode().boundsInRoot.left
+        open(LayoutDirection.Rtl)
+        toast.show("Hidden", path = listOf("One", "Two", "Three"))
+        advance(500)
+        val message = rule.onNodeWithText("Hidden", substring = true).fetchSemanticsNode().boundsInRoot
+        val first = rule.onNodeWithText("One", substring = true).fetchSemanticsNode().boundsInRoot
+        assertTrue("$first $message", first.top >= message.bottom)
+        assertTrue("${left("One")} ${left("Two")} ${left("Three")}", left("One") > left("Two") && left("Two") > left("Three"))
+    }
 }

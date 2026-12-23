@@ -238,8 +238,6 @@ internal fun resolveWatchingSourceId(
 internal fun shouldShowBrowseContent(playerMode: PlayerMode): Boolean =
     playerMode != PlayerMode.FULLSCREEN && playerMode != PlayerMode.AUDIO_HUD
 
-internal fun shouldShowSyncPill(playerMode: PlayerMode): Boolean = playerMode != PlayerMode.FULLSCREEN
-
 /** Where the mini player's (or audio bar's) expand goes. */
 internal fun resolveExpandMode(zapSource: MainSection?, mediaKind: MediaKind): PlayerMode =
     if (zapSource == MainSection.FILES && mediaKind == MediaKind.AUDIO) PlayerMode.AUDIO_HUD else PlayerMode.FULLSCREEN

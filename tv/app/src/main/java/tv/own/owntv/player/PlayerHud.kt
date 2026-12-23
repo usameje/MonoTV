@@ -742,7 +742,7 @@ fun PlayerHud(
 
         // The REC badge, and it is deliberately OUTSIDE `if (controlsVisible)`.
         //
-        // The shell hides the status pill during fullscreen playback, so without this a recording
+        // A toast only says that a recording started, so without this one
         // running behind the picture would be completely invisible — which is the one thing that
         // must not happen. It is drawn whenever anything is recording, HUD up or down, and it is not
         // focusable and not interactive: stopping a recording is the Recordings screen's job, and a

@@ -158,7 +158,6 @@ internal fun ShellOverlayHost(
             ShellStartupEffects(state, activeProfileId, pendingDeepLink, onDeepLinkConsumed, onSelectSection, onStartupSettled)
 
             // Over the shell, in this order: what follows later draws on top.
-            ShellSyncPill(state)
             ShellMultiview(state, directTuneEnabled)
             ShellAudioHud(state)
             // The player surface and its overlays. No video surface in Audio Mode, and none while
@@ -203,6 +202,7 @@ internal fun ShellOverlayHost(
             }
 
             ShellGuideMatchToast(state)
+            ShellBackgroundToasts(state)
 
             // The shell's own notices — subtitle loads, a refused recording, the remote's Favorite and Record
             // keys, a film or catch-up that could not be opened — go to the app's one toast.

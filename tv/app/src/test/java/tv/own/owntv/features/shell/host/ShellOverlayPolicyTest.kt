@@ -116,11 +116,10 @@ class ShellOverlayPolicyTest {
     }
 
     @Test
-    fun browseContentAndSyncPill() {
+    fun browseContentLeavesUnderAFullPlayer() {
         for (mode in PlayerMode.entries) {
             val covered = mode == PlayerMode.FULLSCREEN || mode == PlayerMode.AUDIO_HUD
             assertEquals("$mode", !covered, shouldShowBrowseContent(mode))
-            assertEquals("$mode", mode != PlayerMode.FULLSCREEN, shouldShowSyncPill(mode))
         }
     }
 

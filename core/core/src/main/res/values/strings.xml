@@ -158,6 +158,16 @@
     <string name="sync_status_failed">Sync failed \u00b7 <xliff:g id="source">%1$s</xliff:g>: <xliff:g id="reason">%2$s</xliff:g></string>
     <!-- Translators: Sync cancellation status. "source" is the source name. -->
     <string name="sync_status_cancelled">Sync cancelled \u00b7 <xliff:g id="source">%1$s</xliff:g></string>
+    <!-- Translators: Short messages in the app's toast when work in the background starts, ends or fails. The placeholder names the guides. -->
+    <string name="sync_status_trending_rebuilding">Rebuilding Now Trending…</string>
+    <string name="sync_status_epg_complete">Guide updated · <xliff:g id="source">%1$s</xliff:g></string>
+    <string name="sync_status_epg_failed">Guide update failed · <xliff:g id="source">%1$s</xliff:g></string>
+    <string name="sports_rebuild_complete">Sports updated</string>
+    <string name="settings_imdb_ratings_complete">IMDb ratings updated</string>
+    <string name="sync_status_download_complete">Download complete</string>
+    <string name="sync_status_download_failed">Download failed</string>
+    <string name="recording_status_saved">Recording saved</string>
+    <string name="recording_status_failed">Recording failed</string>
     <!-- Translators: Status pill line while a film or episode is downloading. "title" is the item name. -->
     <string name="sync_status_download">Downloading <xliff:g id="title">%1$s</xliff:g></string>
     <!-- Translators: The same download line once a size is known. "percent" is 0-100; the double percent (%%) is an XML escape. -->
