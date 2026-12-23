@@ -136,7 +136,11 @@ class LiveExoWatchdog(
         // Give the track list a moment to settle, then route silent streams to the other engine.
         delay(TRACK_SETTLE_MS)
         if (!stillOurs()) return
-        if (engine.audioUnsupported.value) {
+        val silent = ExoAudioGate.noPlayableAudio(
+            engine.audioUnsupported.value, engine.audioBeyondLimitsOnly, engine.audioRuns, SOUND_PROOF_MS,
+        )
+        if (!stillOurs()) return
+        if (silent && engine.audioUnsupported.value) {
             handOver(HandOver("no decodable audio track"))
             return
         }
@@ -254,6 +258,10 @@ class LiveExoWatchdog(
 
         /** Let the track list settle after the first frame before judging the audio. */
         private const val TRACK_SETTLE_MS = 300L
+
+        /** How long sound beyond the decoder's advertised limits gets to run before mpv has the channel. The
+         *  picture plays meanwhile. Measured: the decoder is up 0.1 s after the channel is unmuted. */
+        private const val SOUND_PROOF_MS = 1_500L
 
         /** A flapping stream must not fill the log with the same line. */
         private const val STALL_LOG_THROTTLE_MS = 5_000L

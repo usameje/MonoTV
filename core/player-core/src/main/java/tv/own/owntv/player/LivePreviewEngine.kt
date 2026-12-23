@@ -236,6 +236,12 @@ class LivePreviewEngine(
     // without that decoder) — the VM hands such a stream to mpv (FFmpeg decodes everything) so it isn't silent.
     private val _audioUnsupported = MutableStateFlow(false)
     val audioUnsupported: StateFlow<Boolean> = _audioUnsupported.asStateFlow()
+    /** With [audioUnsupported]: the device has a decoder for the sound, only its advertised limits are exceeded. */
+    var audioBeyondLimitsOnly: Boolean = false
+        private set
+    private val _audioRuns = MutableStateFlow(false)
+    /** This tune's sound has really been played by the audio output. */
+    val audioRuns: StateFlow<Boolean> = _audioRuns.asStateFlow()
     // One-shot per load: audio/position is progressing normally and a video track exists, but ExoPlayer has
     // never rendered a single frame of it — the "audio plays, no picture" case the freeze/frame watchdogs
     // below can't see (they only catch a freeze AFTER frames were once seen, or a total position stall).
@@ -490,6 +496,10 @@ class LivePreviewEngine(
                 "audio decoder: $decoderName ($kind, init ${initializationDurationMs}ms)" +
                     (" — tracks re-selected during playback".takeIf { midPlayback }.orEmpty()),
             )
+        }
+
+        override fun onAudioPositionAdvancing(eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, playoutStartSystemTimeMs: Long) {
+            if (tune.hasAudioTrack) _audioRuns.value = true // without a track of this tune, the last one's
         }
 
         override fun onAudioInputFormatChanged(eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, format: androidx.media3.common.Format, decoderReuseEvaluation: androidx.media3.exoplayer.DecoderReuseEvaluation?) {
@@ -1918,7 +1928,7 @@ class LivePreviewEngine(
         diagnostics.start(); diagnostics.markLoad()
         this.muted = muted
         currentUrl = url
-        refusedSegments.clear(); _segmentsRefused.value = false
+        refusedSegments.clear(); _segmentsRefused.value = false; _audioRuns.value = false
         // A new tune supersedes any wait the previous channel was serving (the user zapped away).
         cancelProviderBackOff()
         mainHandler.removeCallbacks(stallWatchdog); mainHandler.removeCallbacks(progressWatchdog); mainHandler.removeCallbacks(fpsFastRefresh)
@@ -3273,6 +3283,7 @@ class LivePreviewEngine(
         // Audio exists but ExoPlayer can decode none of it → the VM will route this stream to mpv.
         _audioUnsupported.value = audio.isNotEmpty() &&
             !ExoAudioGate.anyPlayableAudio(tracks, exceedingCounts = FfmpegAudio.switchedOn)
+        audioBeyondLimitsOnly = _audioUnsupported.value && ExoAudioGate.anyPlayableAudio(tracks, exceedingCounts = true)
     }
 
     /**
