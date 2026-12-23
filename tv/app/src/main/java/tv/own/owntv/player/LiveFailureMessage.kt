@@ -4,7 +4,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,6 +23,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
@@ -39,7 +40,9 @@ import tv.own.owntv.features.live.mono.LivePreviewPolicy
 import tv.own.owntv.features.live.mono.PreviewNote
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.shared.components.FAILURE_CARD_MAX
 import tv.own.owntv.ui.shared.components.FAILURE_MARK_SIZE
+import tv.own.owntv.ui.shared.components.MonoFailureCard
 import tv.own.owntv.ui.shared.components.MonoFailureMark
 import tv.own.owntv.ui.shared.components.MonoKeyHint
 import tv.own.owntv.ui.shared.components.MonoQuietChannelName
@@ -76,7 +79,7 @@ internal fun rememberFailedChannel(player: PlaybackEngine, named: DirectTuneChan
 
 /**
  * Why a live channel shows no picture in full screen: the channel, one headline, one line with the reason and
- * what to do. The engine's technical words stay in the error log. It fades in once and never moves. The keys are
+ * what to do, all in one card in the middle. The engine's technical words stay in the error log. It fades in once and never moves. The keys are
  * [PlayerHud]'s; [zapKeys] are only named, in the lower end corner.
  */
 @Composable
@@ -96,7 +99,7 @@ internal fun LiveFailureMessage(
     LaunchedEffect(Unit) { shown.animateTo(1f, fade) }
     val page = remember(colors.background) { Brush.verticalGradient(listOf(colors.background, lerp(colors.background, Color.Black, 0.45f))) }
     Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown.value }.background(page)) {
-        Column(Modifier.align(Alignment.Center).fillMaxWidth(0.7f), horizontalAlignment = Alignment.CenterHorizontally) {
+        MonoFailureCard(Modifier.align(Alignment.Center).fillMaxWidth(FAILURE_CARD_MAX).wrapContentWidth()) {
             FailedLogo(channel.logoUrl)
             channel.name?.let {
                 Spacer(Modifier.height(spacing.ml))
@@ -132,7 +135,7 @@ private fun FailedLogo(logoUrl: String?) {
             // The fade cuts at the tile's edge: room for a plate, which is a little larger than its logo.
             imageModifier = Modifier.fillMaxSize().padding(2.dp),
             fill = Color.Transparent,
-            surface = colors.background,
+            surface = colors.badgeFill.compositeOver(colors.background),
         ) { OwnTVIcon(OwnTVIcon.LIVE_TV, colors.onSurfaceMuted, Modifier.size(48.dp)) }
         MonoFailureMark(Modifier.align(Alignment.BottomEnd).offset(x = FAILURE_MARK_SIZE / 3, y = FAILURE_MARK_SIZE / 3))
     }
@@ -162,5 +165,4 @@ private fun Line(text: String, style: TextStyle, color: Color) = MonoText(
     maxLines = 2,
     overflow = TextOverflow.Ellipsis,
     textAlign = TextAlign.Center,
-    modifier = Modifier.fillMaxWidth(),
 )

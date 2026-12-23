@@ -1,15 +1,21 @@
 package tv.own.owntv.ui.shared.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -37,6 +43,42 @@ fun MonoFailureMark(modifier: Modifier = Modifier) {
         val bar = 10.4.dp.toPx()
         drawRoundRect(colors.background, Offset(center.x - thick / 2, top), Size(thick, bar), CornerRadius(thick / 2))
         drawCircle(colors.background, radius = 2.dp.toPx(), center = Offset(center.x, center.y + 6.dp.toPx()))
+    }
+}
+
+/** The most of the screen's width a [MonoFailureCard] takes. */
+const val FAILURE_CARD_MAX = 0.6f
+
+/**
+ * The one card a failure stands in: the badges' see-through fill without a border, the corners of our cards, the
+ * same padding on all sides. As wide as its content needs, up to the width it is given. It never gets smaller
+ * while it is shown: what arrives late or goes away moves nothing around it.
+ */
+@Composable
+fun MonoFailureCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Column(
+    modifier
+        .keepSize()
+        .background(MonoThemeTokens.colors.badgeFill, MonoThemeTokens.shapes.medium)
+        .padding(MonoThemeTokens.spacing.xl),
+    verticalArrangement = Arrangement.Center,
+    horizontalAlignment = Alignment.CenterHorizontally,
+    content = content,
+)
+
+/** At least as large as it has ever been, within what there is room for. */
+@Composable
+private fun Modifier.keepSize(): Modifier {
+    val largest = remember { intArrayOf(0, 0) }
+    return layout { measurable, constraints ->
+        val placeable = measurable.measure(
+            constraints.copy(
+                minWidth = largest[0].coerceIn(constraints.minWidth, constraints.maxWidth),
+                minHeight = largest[1].coerceIn(constraints.minHeight, constraints.maxHeight),
+            ),
+        )
+        largest[0] = placeable.width
+        largest[1] = placeable.height
+        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
     }
 }
 

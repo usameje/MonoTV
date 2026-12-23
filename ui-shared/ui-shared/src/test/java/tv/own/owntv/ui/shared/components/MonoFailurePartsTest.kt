@@ -1,6 +1,14 @@
 package tv.own.owntv.ui.shared.components
 
 import android.graphics.Bitmap
+import tv.own.owntv.ui.shared.text.MonoText
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -101,6 +109,58 @@ class MonoFailurePartsTest {
             val colors = MonoPalettes.of(theme)
             val ratio = (colors.error.luminance() + 0.05f) / (colors.background.luminance() + 0.05f)
             assertTrue("$theme: $ratio", ratio >= 4.5f)
+        }
+    }
+
+    private fun card(line: () -> String) = rule.setContent {
+        MonoTheme(MonoFormFactor.TV) {
+            Box(Modifier.fillMaxSize()) {
+                MonoFailureCard(Modifier.align(Alignment.Center).fillMaxWidth(FAILURE_CARD_MAX).wrapContentWidth().testTag("card")) {
+                    MonoText(line(), Modifier.testTag("line"))
+                }
+            }
+        }
+    }
+
+    private fun box(tag: String) = rule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+
+    @Test
+    fun theCardIsAsWideAsItsContentWithTheSamePaddingAllAround() {
+        card { "Short" }
+        val card = box("card")
+        val line = box("line")
+        assertEquals(line.left - card.left, line.top - card.top, 1f)
+        assertEquals(line.left - card.left, card.right - line.right, 1f)
+        assertEquals(line.left - card.left, card.bottom - line.bottom, 1f)
+        assertTrue("${card.width}", card.width < 960 * 2 * 0.3f)
+        assertEquals("in the middle", 960f, card.center.x, 1f)
+    }
+
+    @Test
+    fun aLongLineStopsAtSixtyPercent() {
+        card { "A long line that needs a lot more room than there is on this screen ".repeat(4) }
+        assertEquals(960 * 2 * FAILURE_CARD_MAX, box("card").width, 2f)
+    }
+
+    @Test
+    fun theCardKeepsItsSizeWhileItIsShown() {
+        val text = mutableStateOf("The first and longer reason")
+        card { text.value }
+        val before = box("card")
+        text.value = "Short"
+        rule.waitForIdle()
+        assertEquals(before, box("card"))
+    }
+
+    @Test
+    fun theTextsOnTheCardAreReadableInEveryPalette() {
+        for (theme in MonoThemeId.entries) {
+            val colors = MonoPalettes.of(theme)
+            val card = colors.badgeFill.compositeOver(colors.background)
+            for (ink in listOf(colors.onBackground, colors.onSurfaceMuted)) {
+                val ratio = (ink.luminance() + 0.05f) / (card.luminance() + 0.05f)
+                assertTrue("$theme: $ratio", ratio >= 4.5f)
+            }
         }
     }
 }
