@@ -97,10 +97,9 @@ internal val TvGlyphPaths: Map<OwnTVIcon, String> = mapOf(
     OwnTVIcon.FAVORITE to "M12 20Q4 15.5 4 9A4.2 4.2 0 0 1 12 7.3A4.2 4.2 0 0 1 20 9Q20 15.5 12 20Z",
     // Circle r8.5 open at the upper left, an arrowhead with a rounded corner, and clock hands.
     OwnTVIcon.HISTORY to "M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5M3.5 3.8v4.7H8.2M12 7.8V12l3.2 2",
-    // Recording: a TV screen (18 by 13, 2-unit corners) on a short stand, with a solid record dot in it.
-    OwnTVIcon.REC to "M5 4H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 20.5h8M10.1 10.5a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0zM12 10.5h.01",
-    // The same screen with a solid square: stop the running recording.
-    OwnTVIcon.REC_STOP to "M5 4H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 20.5h8M10.3 8.8h3.4v3.4h-3.4zM12 10.5h.01",
+    // Recording: a square box in the usual line, with TvGlyphFineLines inside it.
+    OwnTVIcon.REC to REC_BOX,
+    OwnTVIcon.REC_STOP to REC_BOX,
     // The panels' check disc, white in every theme: tint it StageColors.Ink.
     OwnTVIcon.CHECK to tv.own.owntv.ui.shared.components.MONO_CHECK_DISC,
     // The check alone, only for a tick box or badge that already draws the shape around it.
@@ -108,9 +107,34 @@ internal val TvGlyphPaths: Map<OwnTVIcon, String> = mapOf(
     OwnTVIcon.LANGUAGE to "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM3 12h18M12 3c2.2 2.5 3.4 5.5 3.4 9s-1.2 6.5-3.4 9c-2.2-2.5-3.4-5.5-3.4-9S9.8 5.5 12 3z",
 )
 
+/** What stands inside a recording box, in a finer line so it stays readable: REC, and the mark in the top right corner. */
+private val TvGlyphFineLines = mapOf(
+    // A solid record dot.
+    OwnTVIcon.REC to "${REC_LETTERS}M15.9 7.4a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0zM17.1 7.4h.01",
+    // A solid square: stop the running recording.
+    OwnTVIcon.REC_STOP to "${REC_LETTERS}M15.9 6.2h2.4v2.4h-2.4zM17.1 7.4h.01",
+)
+
+private const val REC_BOX = "M5.5 2.5h13a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3h-13a3 3 0 0 1-3-3v-13a3 3 0 0 1 3-3z"
+private const val REC_LETTERS = "M5.4 18v-5.2h1.3a1.5 1.5 0 0 1 0 3H5.4M6.9 15.8L8.2 18M13.3 12.8h-2.6V18h2.6M10.7 15.4h2.2" +
+    "M18.6 13.3a1.9 1.9 0 0 0-1.1-.5a1.7 1.7 0 0 0-1.7 1.7v1.8a1.7 1.7 0 0 0 1.7 1.7a1.9 1.9 0 0 0 1.1-.5"
+
+/** The fine line as a part of the box's. */
+private const val FINE_LINE = 0.7f
+
 /** Parsed once: [StageGlyphPaths] in 24-unit coordinates, with the TV's own redraws laid over it. */
 private val StagePaths: Map<OwnTVIcon, Path> by lazy {
     (StageGlyphPaths + TvGlyphPaths).mapValues { PathParser().parsePathString(it.value).toPath() }
+}
+
+private val FineLinePaths: Map<OwnTVIcon, Path> by lazy {
+    TvGlyphFineLines.mapValues { PathParser().parsePathString(it.value).toPath() }
+}
+
+/** Draws [icon]'s Stage glyph in 24-unit coordinates, lines [line] units wide. */
+private fun DrawScope.drawStagePath(icon: OwnTVIcon, path: Path, tint: Color, solid: Boolean, line: Float) {
+    drawPath(path, tint, style = if (solid) Fill else Stroke(line, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    FineLinePaths[icon]?.let { drawPath(it, tint, style = Stroke(line * FINE_LINE, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
 }
 
 /** The empty room at each side of a Stage glyph drawn with its 2-unit line, as a part of the icon's width. */
@@ -136,7 +160,7 @@ internal fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStageGlyph(
     val s = sizePx / 24f
     translate(topLeft.x, topLeft.y) {
         scale(s, s, pivot = Offset.Zero) {
-            drawPath(path, tint, style = if (icon.isSolid(filled)) Fill else Stroke(2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawStagePath(icon, path, tint, icon.isSolid(filled), 2f)
         }
     }
 }
@@ -158,15 +182,7 @@ fun OwnTVIcon(
         val stagePath = StagePaths[icon]
         if (stagePath != null) {
             scale(s, s, pivot = Offset.Zero) {
-                drawPath(
-                    stagePath,
-                    tint,
-                    style = if (icon.isSolid(filled)) {
-                        Fill
-                    } else {
-                        Stroke(strokeWidth?.let { it.toPx() / s } ?: 2f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-                    },
-                )
+                drawStagePath(icon, stagePath, tint, icon.isSolid(filled), strokeWidth?.let { it.toPx() / s } ?: 2f)
             }
             return@Canvas
         }

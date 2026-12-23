@@ -99,7 +99,7 @@ private fun ToastCard(message: ToastMessage, modifier: Modifier) {
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OwnTVIcon(icon, tint, Modifier.size(20.dp), strokeWidth = 1.25.dp)
+        OwnTVIcon(icon, tint, Modifier.size(20.dp))
         Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
             MonoText(
                 text = message.text,
@@ -129,7 +129,7 @@ private fun ToastPath(path: List<String>) {
             Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
                 MonoText(text = name, style = textStyle(), color = colors.onSurfaceMuted)
                 if (i < path.lastIndex) {
-                    OwnTVIcon(OwnTVIcon.CHEVRON, colors.onSurfaceMuted, Modifier.size(12.dp).graphicsLayer { rotationZ = if (rtl) 180f else 0f }, strokeWidth = 1.25.dp)
+                    OwnTVIcon(OwnTVIcon.CHEVRON, colors.onSurfaceMuted, Modifier.size(12.dp).graphicsLayer { rotationZ = if (rtl) 180f else 0f })
                 }
             }
         }
