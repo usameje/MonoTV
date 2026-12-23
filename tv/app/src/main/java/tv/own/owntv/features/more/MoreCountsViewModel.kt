@@ -155,8 +155,8 @@ class MoreCountsViewModel(
         sealed + AdultCategoryClassifier.hiddenCategoryIds(categories, emptySet(), isKidsProfile = kids)
     }.distinctUntilChanged()
 
-    /** Rebuilt whenever the favourite counts change, so starring or removing shows at once. */
-    val favouriteLists: StateFlow<FavouriteLists> = combine(ctx, favorites, reload, closed) { c, _, _, v -> c to v }
+    /** Rebuilt whenever the favourite counts change, so starring or removing shows at once, and when a playlist's guide is switched. */
+    val favouriteLists: StateFlow<FavouriteLists> = combine(ctx, favorites, reload, closed, guide.hiddenGuides) { c, _, _, v, _ -> c to v }
         .flatMapLatest { (c, v) -> flow { emit(loadFavourites(c, Sealed(v))) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FavouriteLists())
 

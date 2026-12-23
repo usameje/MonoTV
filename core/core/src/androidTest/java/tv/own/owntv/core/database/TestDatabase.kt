@@ -4,6 +4,10 @@ import android.content.Context
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOf
+import tv.own.owntv.core.epg.GuideSourceFilter
 
 /**
  * An in-memory database built on the engine the app actually ships.
@@ -23,3 +27,6 @@ fun ownTVTestDatabase(
         .setDriver(BundledSQLiteDriver())
         .allowMainThreadQueries()
         .build()
+
+/** A filter that leaves no guide out, as while every playlist uses its provider's guide. */
+fun everyGuideShown() = GuideSourceFilter(flowOf(emptyList()), flowOf(emptyList()), { emptyList() }, CoroutineScope(Dispatchers.Default))

@@ -208,6 +208,7 @@
 3	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	type
 4	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	u
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	url
+3	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	useProviderGuide
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	userAgent
 4	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	userData
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	username
@@ -767,6 +768,9 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/Migration62To63.kt	PRIMARY KEY(`sourceId`, `contentType`, `streamId`),
 1	sql	core/src/main/java/tv/own/owntv/core/database/Migration62To63.kt	`sourceId` INTEGER NOT NULL, `contentType` TEXT NOT NULL, `streamId` TEXT NOT NULL,
 1	sql	core/src/main/java/tv/own/owntv/core/database/Migration62To63.kt	`width` INTEGER NOT NULL, `height` INTEGER NOT NULL, `origin` TEXT NOT NULL, `measuredAt` INTEGER NOT NULL,
+1	sql	core/src/main/java/tv/own/owntv/core/database/Migration63To64.kt	ALTER TABLE `sources` ADD COLUMN `useProviderGuide` INTEGER NOT NULL DEFAULT 1
+1	room-schema	core/src/main/java/tv/own/owntv/core/database/Migration63To64.kt	sources
+1	room-schema	core/src/main/java/tv/own/owntv/core/database/Migration63To64.kt	useProviderGuide
 18	sql	core/src/main/java/tv/own/owntv/core/database/OwnTVDatabase.kt	)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/OwnTVDatabase.kt	,
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/OwnTVDatabase.kt	?
@@ -1232,7 +1236,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT COUNT(*) FROM watch_history h INNER JOIN channels c ON c.id = h.itemId WHERE h.profileId = :profileId
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT DISTINCT LOWER(TRIM(epgChannelId)) FROM channels
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT DISTINCT LOWER(TRIM(epgChannelId)) FROM channels WHERE epgChannelId IS NOT NULL AND epgChannelId != ''
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT DISTINCT epgChannelId FROM epg_programmes WHERE sourceId IN (:sourceIds)
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT DISTINCT epgChannelId FROM epg_programmes WHERE sourceId IN (:guideIds)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT EXISTS(SELECT 1 FROM channels WHERE categoryId IS NULL AND sourceId IN (:sourceIds))
 6	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT c.* FROM channels c
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT c.* FROM channels c INNER JOIN favorites f ON f.itemId = c.id AND f.mediaType = 'LIVE'
@@ -1461,10 +1465,10 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	m.effective_rating_x10 IS NOT NULL AND (
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	s.effective_rating_x10 DESC, s.nameKey ASC, s.id ASC
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EffectiveRatingSql.kt	s.effective_rating_x10 IS NOT NULL AND (
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	AND startMs > :from - 86400000 AND stopMs > :from AND startMs < :to ORDER BY epgChannelId ASC, startMs ASC
-2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	AND startMs > :from - 86400000 AND stopMs > :from AND startMs < :to ORDER BY startMs ASC
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	AND stopMs > :from ORDER BY startMs ASC
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	AND title LIKE '%' || :query || '%' ORDER BY startMs ASC LIMIT :limit
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	AND startMs > :from - 86400000 AND stopMs > :from AND startMs < :to AND sourceId NOT IN (:hidden) ORDER BY epgChannelId ASC, startMs ASC
+2	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	AND startMs > :from - 86400000 AND stopMs > :from AND startMs < :to AND sourceId NOT IN (:hidden) ORDER BY startMs ASC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	AND stopMs > :from AND sourceId NOT IN (:hidden) ORDER BY startMs ASC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	AND title LIKE '%' || :query || '%' AND sourceId NOT IN (:hidden) ORDER BY startMs ASC LIMIT :limit
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	DELETE FROM epg_channels WHERE sourceId = :sourceId
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	DELETE FROM epg_channels WHERE sourceId = :sourceId AND epgChannelId IN (:epgChannelIds)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	DELETE FROM epg_programmes WHERE epgChannelId = :epgChannelId AND sourceId IN (:sourceIds)
@@ -1477,25 +1481,25 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	FROM epg_programmes WHERE id IN (:ids) ORDER BY startMs ASC
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	FROM epg_programmes WHERE startMs > :from - 86400000 AND startMs < :to AND stopMs > :from
 4	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	NULL AS categories, NULL AS year, NULL AS rating, NULL AS lengthMin, NULL AS episode
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT (MAX(stopMs) - MIN(startMs)) / 86400000 FROM epg_programmes WHERE epgChannelId = :epgChannelId
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT * FROM epg_programmes WHERE epgChannelId = :epgChannelId AND stopMs <= :now ORDER BY stopMs DESC LIMIT 1
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT * FROM epg_programmes WHERE epgChannelId = :epgChannelId AND stopMs > :now ORDER BY startMs ASC LIMIT :limit
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT (MAX(stopMs) - MIN(startMs)) / 86400000 FROM epg_programmes WHERE epgChannelId = :epgChannelId AND sourceId NOT IN (:hidden)
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT * FROM epg_programmes WHERE epgChannelId = :epgChannelId AND stopMs <= :now AND sourceId NOT IN (:hidden) ORDER BY stopMs DESC LIMIT 1
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT * FROM epg_programmes WHERE epgChannelId = :epgChannelId AND stopMs > :now AND sourceId NOT IN (:hidden) ORDER BY startMs ASC LIMIT :limit
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT * FROM epg_programmes WHERE epgChannelId = :epgKey
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT * FROM epg_programmes WHERE id = :programmeId LIMIT 1
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT COUNT(*) FROM epg_programmes WHERE epgChannelId = :epgChannelId AND stopMs > :now
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT COUNT(*) FROM epg_programmes WHERE epgChannelId = :epgChannelId AND stopMs > :now AND sourceId NOT IN (:hidden)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT COUNT(*) FROM epg_programmes WHERE sourceId = :sourceId
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT COUNT(*) FROM epg_programmes WHERE sourceId IN (:sourceIds)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT COUNT(DISTINCT epgChannelId) FROM epg_programmes WHERE sourceId IN (:sourceIds)
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT DISTINCT epgChannelId FROM epg_programmes LIMIT :limit
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT DISTINCT epgChannelId FROM epg_programmes WHERE epgChannelId IN (:epgChannelIds)
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT DISTINCT epgChannelId FROM epg_programmes WHERE epgChannelId IN (:epgChannelIds) AND sourceId NOT IN (:hidden)
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT DISTINCT epgChannelId FROM epg_programmes WHERE sourceId NOT IN (:hidden) LIMIT :limit
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT DISTINCT sourceId FROM epg_channels WHERE epgChannelId IN (:epgChannelIds)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT DISTINCT sourceId FROM epg_channels WHERE epgChannelId IN (:epgChannelIds) AND iconUrl IS NOT NULL AND iconUrl != ''
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT EXISTS(SELECT 1 FROM epg_programmes WHERE epgChannelId = :epgChannelId AND stopMs > :from AND startMs < :to)
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT EXISTS(SELECT 1 FROM epg_programmes WHERE epgChannelId = :epgChannelId AND stopMs > :from AND startMs < :to AND sourceId NOT IN (:hidden))
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT EXISTS(SELECT 1 FROM epg_programmes WHERE stopMs > :now AND sourceId = :sourceId)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT MAX(id) FROM epg_programmes
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT description FROM epg_programmes WHERE id = :programmeId LIMIT 1
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT epgChannelId FROM epg_channels WHERE sourceId = :sourceId
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT epgChannelId, displayName, normName, normId FROM epg_channels LIMIT :limit
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT epgChannelId, displayName, normName, normId FROM epg_channels WHERE sourceId NOT IN (:hidden) LIMIT :limit
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT epgChannelId, iconUrl FROM epg_channels WHERE sourceId IN (:sourceIds) AND iconUrl IS NOT NULL AND iconUrl != ''
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT id, description FROM epg_programmes WHERE id IN (:ids) AND description IS NOT NULL
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT id, epgChannelId, displayName, normName, normId FROM epg_channels WHERE id > :afterId ORDER BY id LIMIT :limit
@@ -1504,7 +1508,7 @@
 4	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT id, sourceId, epgChannelId, startMs, stopMs, title, NULL AS description, 0 AS contentHash,
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT id, title FROM epg_programmes WHERE startMs > :from - 86400000 AND startMs < :to
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	UPDATE epg_channels SET normName = :normName, normId = :normId WHERE id = :id
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	WHERE startMs >= :from AND startMs < :to AND +stopMs > :minStop LIMIT :limit
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	WHERE startMs >= :from AND startMs < :to AND +stopMs > :minStop AND sourceId NOT IN (:hidden) LIMIT :limit
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/FavoriteDao.kt	(:type = 'LIVE' AND itemId NOT IN (SELECT id FROM channels)) OR
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/FavoriteDao.kt	(:type = 'MOVIE' AND itemId NOT IN (SELECT id FROM movies)) OR
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/FavoriteDao.kt	(:type = 'SERIES' AND itemId NOT IN (SELECT id FROM series))
@@ -1587,7 +1591,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	h.watchedAt AS at, 0 AS positionMs, 0 AS durationMs
 1	protocol	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	$sourceId:${remoteId ?: name}
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	(:key = '' OR c.nameKey LIKE '%' || :key || '%')
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	(SELECT p.title FROM epg_programmes p WHERE p.epgChannelId = k.epgChannelId AND $IN_WINDOW LIMIT 1) AS title
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	(SELECT p.title FROM epg_programmes p WHERE p.epgChannelId = k.epgChannelId AND $IN_WINDOW AND p.sourceId NOT IN (:hidden) LIMIT 1) AS title
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	AND p.startMs > :from - 86400000 AND p.startMs < :to) k) WHERE title IS NOT NULL
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	CASE WHEN :alpha THEN 0 ELSE c.sortOrder END, c.name
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	FROM (SELECT DISTINCT p.epgChannelId FROM epg_programmes p WHERE p.epgChannelId IN (:keys)
@@ -1605,8 +1609,8 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT $ROW FROM channels c WHERE c.sourceId = :sourceId AND (c.remoteId IN (:parts) OR (c.remoteId IS NULL AND c.name IN (:parts)))
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT $ROW FROM channels c WHERE c.sourceId IN (:sourceIds) AND (NOT :catchupOnly OR c.catchup = 1) AND $FOUND
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT * FROM channels WHERE id IN (:ids)
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT DISTINCT p.epgChannelId AS epgChannelId, p.title AS title FROM epg_programmes p WHERE p.epgChannelId IN (:keys) AND $IN_WINDOW
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT EXISTS(SELECT 1 FROM epg_programmes)
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT DISTINCT p.epgChannelId AS epgChannelId, p.title AS title FROM epg_programmes p WHERE p.epgChannelId IN (:keys) AND $IN_WINDOW AND p.sourceId NOT IN (:hidden)
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT EXISTS(SELECT 1 FROM epg_programmes WHERE sourceId NOT IN (:hidden))
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT epgChannelId, title FROM (SELECT k.epgChannelId AS epgChannelId,
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT m.contextKey AS contextKey, m.itemId AS itemId FROM custom_category_members m
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	UNION ALL SELECT id, ROW_NUMBER() OVER (ORDER BY CASE WHEN :alpha THEN nk END, mp, so, nm) - 1 AS slot, 1 AS grp, 0 AS tie FROM base WHERE pos IS NULL)
@@ -2006,6 +2010,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	SELECT sourceId FROM profile_source WHERE profileId = :profileId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UPDATE sources SET catchupTimezone = :mode, catchupOffsetMin = :offsetMin WHERE id = :id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UPDATE sources SET cleanChannelNames = :enabled, channelNameStrip = :strip WHERE id = :id
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UPDATE sources SET epgUrl = :url WHERE id = :id
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UPDATE sources SET hlsSupported = :hlsSupported WHERE id = :id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UPDATE sources SET ignoreConnectionLimit = :ignore WHERE id = :id
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UPDATE sources SET lastSyncAt = :timestamp WHERE id = :id
@@ -2017,6 +2022,7 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UPDATE sources SET name = :name WHERE id = :id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UPDATE sources SET password = NULL WHERE id = :id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UPDATE sources SET serverTimeZone = :zone WHERE id = :id
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UPDATE sources SET useProviderGuide = :use WHERE id = :id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UPDATE sources SET vodEnginePreference = :preference WHERE id = :id
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	WHERE ps.profileId = :profileId ORDER BY s.createdAt ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SubtitleDao.kt	DELETE FROM subtitle_cache WHERE id = :id
@@ -2127,7 +2133,7 @@
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/entity/MetadataEntities.kt	tmdbId
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/entity/MetadataEntities.kt	updatedAt
 3	room-schema	core/src/main/java/tv/own/owntv/core/database/entity/ProfileEntities.kt	0
-1	sql	core/src/main/java/tv/own/owntv/core/database/entity/ProfileEntities.kt	1
+2	room-schema	core/src/main/java/tv/own/owntv/core/database/entity/ProfileEntities.kt	1
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/entity/ProfileEntities.kt	id
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/entity/ProfileEntities.kt	profileId
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/entity/ProfileEntities.kt	profile_source

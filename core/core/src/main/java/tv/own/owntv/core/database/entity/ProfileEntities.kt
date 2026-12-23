@@ -181,6 +181,11 @@ data class SourceEntity(
      * backed up.
      */
     @ColumnInfo(defaultValue = "0") val catchupPreferHls: Boolean = false,
+    /**
+     * "Use the provider's guide" (v64): off leaves this playlist's own guide out of everything that shows one,
+     * see [tv.own.owntv.core.epg.GuideSourceFilter]. The user's choice, so it is backed up.
+     */
+    @ColumnInfo(defaultValue = "1") val useProviderGuide: Boolean = true,
 )
 
 /** Many-to-many link letting a source be shared across profiles (hybrid model). */

@@ -142,7 +142,7 @@ interface ChannelDao {
     /**
      * Channels that actually HAVE programmes in the window — so the guide never wastes its row limit
      * on channels without data. The id match is case/whitespace-insensitive: XMLTV channel ids often
-     * differ from the panel's epg_channel_id in case.
+     * differ from the panel's epg_channel_id in case. [guideIds] are the guide stores that count.
      */
     @Query(
         "SELECT * FROM channels WHERE sourceId IN (:sourceIds) AND epgChannelId IS NOT NULL AND epgChannelId != '' " +
@@ -153,10 +153,10 @@ interface ChannelDao {
             // windowed row and running LOWER(TRIM) per row (was multi-second on big guides). epg_programmes
             // ids are stored normalized, so no LOWER(TRIM) on that side either.
             "AND LOWER(TRIM(epgChannelId)) IN (" +
-            "  SELECT DISTINCT epgChannelId FROM epg_programmes WHERE sourceId IN (:sourceIds)" +
+            "  SELECT DISTINCT epgChannelId FROM epg_programmes WHERE sourceId IN (:guideIds)" +
             ") ORDER BY number ASC, name ASC LIMIT :limit",
     )
-    suspend fun channelsWithGuide(sourceIds: List<Long>, key: String, limit: Int): List<ChannelEntity>
+    suspend fun channelsWithGuide(sourceIds: List<Long>, guideIds: List<Long>, key: String, limit: Int): List<ChannelEntity>
 
     /** Every channel with or without guide data, same order — the TV Guide with Show › Channels without guide on. */
     @Query(

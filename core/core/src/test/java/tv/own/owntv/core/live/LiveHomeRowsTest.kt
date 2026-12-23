@@ -69,9 +69,9 @@ class LiveHomeRowsTest {
             override fun foundInCustom(key: String, profileId: Long, contextKey: String, sourceIds: List<Long>) = none
             override suspend fun byKey(sourceId: Long, parts: List<String>): List<LiveRow> = emptyList()
             override suspend fun channels(ids: List<Long>): List<ChannelEntity> = emptyList()
-            override suspend fun anyGuide() = false
-            override suspend fun oneTitleEach(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long): List<GuideTitle> = emptyList()
-            override suspend fun allTitles(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long): List<GuideTitle> = emptyList()
+            override suspend fun anyGuide(hidden: Collection<Long>) = false
+            override suspend fun oneTitleEach(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long, hidden: Collection<Long>): List<GuideTitle> = emptyList()
+            override suspend fun allTitles(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long, hidden: Collection<Long>): List<GuideTitle> = emptyList()
         }
     }
 

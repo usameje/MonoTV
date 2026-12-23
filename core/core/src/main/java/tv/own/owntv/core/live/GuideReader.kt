@@ -12,6 +12,7 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.epg.EpgShift
 import tv.own.owntv.core.epg.EpgSourceStore
+import tv.own.owntv.core.epg.GuideSourceFilter
 
 /** Guide rows are looked up by epg id in chunks, to stay inside SQLite's variable limit. */
 private const val KEY_CHUNK = 400
@@ -41,14 +42,19 @@ class GuideReader(
      * a channel in the window, so the grid shows what the preview pane has always shown.
      */
     private val liveEpgReader: LiveEpgReader,
+    private val guideFilter: GuideSourceFilter,
 ) {
+    /** The guides left out, now and after each change: a page that keeps what it read reads again. */
+    val hiddenGuides: kotlinx.coroutines.flow.Flow<Set<Long>> get() = guideFilter.hidden
+
     /**
      * Every playlist plus every EPG feed. Guide rows are keyed by epg id and routinely live under a
      * different source than the channel showing them — one playlist's `xmltv.php` covering another's
-     * lineup — so narrowing this to the channels' own sources loses rows that are really there.
+     * lineup — so narrowing this to the channels' own sources loses rows that are really there. Without the
+     * guides that are left out ([GuideSourceFilter]).
      */
     suspend fun guideSourceIds(): List<Long> = withContext(Dispatchers.IO) {
-        (sourceDao.allSourceIds() + epgSourceStore.getAll().map { it.id }).distinct()
+        (sourceDao.allSourceIds() + epgSourceStore.getAll().map { it.id }).distinct() - guideFilter.hidden()
     }
 
     // A `window(from, to)` used to live here: it paged the WHOLE guide window into one ArrayList and
@@ -92,8 +98,10 @@ class GuideReader(
         val startedAt = SystemClock.elapsedRealtime()
         val epgKey = epgKeyOf(channel, cust)
         val shift = EpgShift.minutesFor(cust, channel, globalShiftMinutes)
-        val read: suspend (String, Long, Long) -> List<EpgProgrammeEntity> =
-            if (withText) epgDao::programmesForChannel else epgDao::programmeSummariesForChannel
+        val hidden = guideFilter.hidden()
+        val read: suspend (String, Long, Long) -> List<EpgProgrammeEntity> = { key, start, end ->
+            if (withText) epgDao.programmesForChannel(key, start, end, hidden) else epgDao.programmeSummariesForChannel(key, start, end, hidden)
+        }
         val stored = when {
             epgKey == null -> emptyList()
             shift == 0 -> read(epgKey, from, to)
@@ -163,6 +171,7 @@ class GuideReader(
         var rowsRead = 0
         val collected = HashMap<Long, List<EpgProgrammeEntity>>()
         val priority = epgSourceStore.priority()
+        val hidden = guideFilter.hidden()
         for ((shift, group) in keyed.groupBy { it.third }) {
             val rowsByKey = group
                 .map { it.second }.distinct()
@@ -173,6 +182,7 @@ class GuideReader(
                         keys,
                         EpgShift.toStored(from, shift),
                         EpgShift.toStored(to, shift),
+                        hidden,
                     ).also { rowsRead += it.size }
                 }
                 .groupBy { it.epgChannelId }

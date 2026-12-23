@@ -1525,6 +1525,10 @@
     <string name="settings_sources_ignore_limit">Ignore connection limit</string>
     <!-- Translators: Line shown while settings_sources_ignore_limit is on. "Multiview" is the feature that plays several channels at once. -->
     <string name="settings_sources_ignore_limit_on">Connection limit ignored: Multiview and recordings may open more streams than this playlist reports. A stream the provider refuses still says so.</string>
+    <!-- Translators: On/off button of one playlist. "Guide" is the TV programme guide (EPG) the provider sends with it. -->
+    <string name="settings_sources_provider_guide">Use the provider’s guide</string>
+    <!-- Translators: Line that explains settings_sources_provider_guide. -->
+    <string name="settings_sources_provider_guide_info">Off hides the guide that comes with this playlist. A guide you added yourself keeps working for its channels.</string>
     <!-- Translators: Title of the confirmation shown before the connection measurement runs. -->
     <string name="settings_sources_probe_title">Test this playlist?</string>
     <!-- Translators: Body of that confirmation. It must be clear that playback stops and that it is slow. -->

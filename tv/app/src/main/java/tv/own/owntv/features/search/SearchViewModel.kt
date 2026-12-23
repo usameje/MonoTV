@@ -69,6 +69,7 @@ class SearchViewModel(
     private data class CachedQueryResults(
         val sources: ActiveProfileSources,
         val query: String,
+        val hiddenGuides: Set<Long>,
         val results: SearchResults,
     )
 
@@ -104,15 +105,17 @@ class SearchViewModel(
     val results: StateFlow<SearchResults> = combine(
         _query.map { it.trim() }.distinctUntilChanged(),
         ctx,
-    ) { q, sources -> q to sources }
-        .transformLatest { (q, sources) ->
+        searchReader.hiddenGuides,
+        ::Triple,
+    )
+        .transformLatest { (q, sources, hidden) ->
             if (q.length < MIN_QUERY_LENGTH) {
                 cachedQuery = null
                 _isSearching.value = false
                 emit(SearchResults())
                 return@transformLatest
             }
-            val hit = cachedQuery?.takeIf { it.sources == sources && it.query == q }
+            val hit = cachedQuery?.takeIf { it.sources == sources && it.query == q && it.hiddenGuides == hidden }
             if (hit != null) {
                 _isSearching.value = false
                 emit(hit.results)
@@ -121,7 +124,7 @@ class SearchViewModel(
             _isSearching.value = true
             delay(SEARCH_DEBOUNCE_MS)
             val found = search(q, sources)
-            cachedQuery = CachedQueryResults(sources, q, found)
+            cachedQuery = CachedQueryResults(sources, q, hidden, found)
             emit(found)
             _isSearching.value = false
         }

@@ -130,17 +130,17 @@ interface LiveRowDao {
      */
     @Query(
         "SELECT epgChannelId, title FROM (SELECT k.epgChannelId AS epgChannelId, " +
-            "(SELECT p.title FROM epg_programmes p WHERE p.epgChannelId = k.epgChannelId AND $IN_WINDOW LIMIT 1) AS title " +
+            "(SELECT p.title FROM epg_programmes p WHERE p.epgChannelId = k.epgChannelId AND $IN_WINDOW AND p.sourceId NOT IN (:hidden) LIMIT 1) AS title " +
             "FROM (SELECT DISTINCT p.epgChannelId FROM epg_programmes p WHERE p.epgChannelId IN (:keys) " +
             "AND p.startMs > :from - 86400000 AND p.startMs < :to) k) WHERE title IS NOT NULL",
     )
-    suspend fun oneTitleEach(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long): List<GuideTitle>
+    suspend fun oneTitleEach(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long, hidden: Collection<Long>): List<GuideTitle>
 
     /** Every title of [keys] in the window once: for the few whose first title says nothing. */
-    @Query("SELECT DISTINCT p.epgChannelId AS epgChannelId, p.title AS title FROM epg_programmes p WHERE p.epgChannelId IN (:keys) AND $IN_WINDOW")
-    suspend fun allTitles(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long): List<GuideTitle>
+    @Query("SELECT DISTINCT p.epgChannelId AS epgChannelId, p.title AS title FROM epg_programmes p WHERE p.epgChannelId IN (:keys) AND $IN_WINDOW AND p.sourceId NOT IN (:hidden)")
+    suspend fun allTitles(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long, hidden: Collection<Long>): List<GuideTitle>
 
-    /** Whether any guide is stored at all. */
-    @Query("SELECT EXISTS(SELECT 1 FROM epg_programmes)")
-    suspend fun anyGuide(): Boolean
+    /** Whether any guide is stored that may be shown. */
+    @Query("SELECT EXISTS(SELECT 1 FROM epg_programmes WHERE sourceId NOT IN (:hidden))")
+    suspend fun anyGuide(hidden: Collection<Long>): Boolean
 }

@@ -30,7 +30,7 @@ class GuideCandidateDaoTest {
     @Before
     fun setUp() {
         db = ownTVTestDatabase()
-        candidates = GuideCandidates(db.epgDao())
+        candidates = GuideCandidates(db.epgDao(), everyGuideShown())
     }
 
     @After

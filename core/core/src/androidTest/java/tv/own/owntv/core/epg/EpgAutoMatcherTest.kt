@@ -1,5 +1,6 @@
 package tv.own.owntv.core.epg
 
+import tv.own.owntv.core.database.everyGuideShown
 import tv.own.owntv.core.database.ownTVTestDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.runBlocking
@@ -36,7 +37,7 @@ class EpgAutoMatcherTest {
         db = ownTVTestDatabase()
         // Channels must belong to a real playlist row (channels.sourceId is a foreign key).
         runBlocking { db.sourceDao().insert(SourceEntity(id = playlist, name = "Playlist", type = SourceType.M3U, url = "http://example.invalid")) }
-        matcher = EpgAutoMatcher(db.channelDao(), GuideCandidates(db.epgDao()))
+        matcher = EpgAutoMatcher(db.channelDao(), GuideCandidates(db.epgDao(), everyGuideShown()))
     }
 
     @After

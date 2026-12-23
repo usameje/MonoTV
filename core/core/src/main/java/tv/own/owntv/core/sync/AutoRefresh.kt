@@ -9,6 +9,7 @@ import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.resolveExistingProfileId
 import tv.own.owntv.core.epg.EpgSource
 import tv.own.owntv.core.epg.EpgSourceStore
+import tv.own.owntv.core.epg.GuideSourceFilter
 import tv.own.owntv.core.repository.SourceRepository
 import tv.own.owntv.core.settings.EpgAutoRefresh
 import tv.own.owntv.core.settings.EpgRefresh
@@ -34,6 +35,8 @@ import tv.own.owntv.core.sync.work.EpgSyncScheduler
  * Manual re-syncs use REPLACE at their own call sites. A job enqueued here carries
  * [REASON], and the workers hold such a job back while something is playing ([tv.own.owntv.core.live.WatchSession]).
  *
+ * A guide left out by its playlist's "Use the provider's guide" is not refreshed ([GuideSourceFilter]).
+ *
  * A singleton, so the once-per-process rule holds even when the Activity is rebuilt.
  */
 class AutoRefresh(
@@ -46,6 +49,7 @@ class AutoRefresh(
     private val epgDao: EpgDao,
     private val importFinalizer: ImportFinalizer,
     private val vodResort: M3uVodResort,
+    private val guideFilter: GuideSourceFilter,
 ) {
     private var coldStartCheckDone = false
     private var lastResumeCheckAtElapsed = 0L
@@ -86,7 +90,7 @@ class AutoRefresh(
         }
         // --- EPG sources ---
         val epgModes = settings.epgAutoRefresh.first()
-        dueGuides(epgSourceStore.getAll(), epgModes, nowMs, includeStartup).forEach { enqueueEpg(it.id, EpgRefresh.of(epgModes, it.id)) }
+        dueGuides(shownFeeds(), epgModes, nowMs, includeStartup).forEach { enqueueEpg(it.id, EpgRefresh.of(epgModes, it.id)) }
         if (includeStartup) {
             refillGuideEmptiedByMigration()
             vodResort.runOnce()
@@ -101,12 +105,14 @@ class AutoRefresh(
     suspend fun guideOpened() {
         val nowMs = System.currentTimeMillis()
         val modes = settings.epgAutoRefresh.first()
-        for (src in epgSourceStore.getAll()) {
+        for (src in shownFeeds()) {
             val mode = EpgRefresh.of(modes, src.id)
             if (!shouldRefreshForGuide(mode, src.lastSyncAt, nowMs) { epgDao.hasGuideAfter(src.id, nowMs) }) continue
             if (synchronized(this) { refreshedForGuide.add(src.id) }) enqueueEpg(src.id, mode)
         }
     }
+
+    internal suspend fun shownFeeds(): List<EpgSource> = guideFilter.hidden().let { hidden -> epgSourceStore.getAll().filter { it.id !in hidden } }
 
     private suspend fun enqueueEpg(sourceId: Long, mode: EpgRefresh) {
         val base = epgDao.countForSources(listOf(sourceId))
@@ -133,7 +139,7 @@ class AutoRefresh(
     private suspend fun refillGuideEmptiedByMigration() {
         if (settings.epgRefillChecked.first()) return
         runCatching {
-            val sources = epgSourceStore.getAll().filter { (it.lastSyncAt ?: 0L) > 0L }
+            val sources = shownFeeds().filter { (it.lastSyncAt ?: 0L) > 0L }
             for (src in sources) {
                 if (epgDao.countForSources(listOf(src.id)) > 0) continue
                 Log.i(TAG, "epgRefill sourceId=${src.id} — synced before but guide is empty, re-fetching")

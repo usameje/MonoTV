@@ -125,10 +125,11 @@ class GuideViewModel(
     private val xtream: tv.own.owntv.core.parser.XtreamClient,
     private val reminders: tv.own.owntv.core.reminder.ReminderManager,
     private val archiveGuide: tv.own.owntv.core.epg.ArchiveGuideFiller,
+    private val guideFilter: tv.own.owntv.core.epg.GuideSourceFilter,
 ) : ViewModel() {
 
     /** The one candidate set the picker and auto-match read — filtered by no source. */
-    private val guideCandidates = GuideCandidates(epgDao)
+    private val guideCandidates = GuideCandidates(epgDao, guideFilter)
 
     /** The match scan itself — core's, so the phone and the television agree on every decision. */
     private val autoMatcher = EpgAutoMatcher(channelDao, guideCandidates)
@@ -731,6 +732,8 @@ class GuideViewModel(
                 .drop(1) // The first is the guide as it already stands on screen.
                 .collect { refreshRows() }
         }
+        // A playlist's "Use the provider's guide" changed, by a restore or a sync from the TV.
+        viewModelScope.launch { guideFilter.changes.collect { refreshRows() } }
         // A catch-up channel's past days arrived from its provider's archive (see requestArchiveGuide).
         // They are stored apart from every feed, so the count above does not move: that one row is
         // dropped and read again, and the other rows answer from the cache.
@@ -744,6 +747,7 @@ class GuideViewModel(
 
     private suspend fun loadStats() {
         val startedAt = android.os.SystemClock.elapsedRealtime()
+        val hidden = guideFilter.hidden()
         val ids = guide.guideSourceIds()
         val programmes = epgDao.countForSources(ids)
         val guideChannels = if (programmes > 0) epgDao.countGuideChannels(ids) else 0
@@ -751,15 +755,15 @@ class GuideViewModel(
             guideChannels = guideChannels,
             programmes = programmes,
             catchupChannels = channelDao.countCatchup(ctx.value.liveSourceIds),
-            hasEpgSources = epgSourceStore.getAll().isNotEmpty(),
+            hasEpgSources = epgSourceStore.getAll().any { it.id !in hidden },
             // One row is enough to answer it, and one row is all that is read.
-            mismatchedIds = programmes > 0 && channelDao.channelsWithGuide(ids, "", 1).isEmpty(),
+            mismatchedIds = programmes > 0 && channelDao.channelsWithGuide(sourceDao.allSourceIds(), ids, "", 1).isEmpty(),
         )
         _haves.value = GuideHaves(
-            epgKeys = if (programmes > 0) epgDao.guideProgrammeChannelIds(Int.MAX_VALUE).mapTo(HashSet()) { it.lowercase() } else emptySet(),
+            epgKeys = if (programmes > 0) epgDao.guideProgrammeChannelIds(Int.MAX_VALUE, hidden).mapTo(HashSet()) { it.lowercase() } else emptySet(),
             shortEpgSources = sourceDao.getAllOnce()
                 .filter { it.type == tv.own.owntv.core.model.SourceType.XTREAM || it.type == tv.own.owntv.core.model.SourceType.STALKER }
-                .mapTo(HashSet()) { it.id },
+                .mapNotNullTo(HashSet()) { s -> s.id.takeIf { it !in hidden } },
         )
         // The phone loads guide rows one at a time (see [row]) — core's own guide_row line covers
         // those. What is only measurable here is the cold-open stats pass and how much the row cache
@@ -826,7 +830,7 @@ class GuideViewModel(
     private var runApplied: List<String> = emptyList()
 
     private suspend fun includeLogosIfTicked(epgIds: List<String>) {
-        if (_includeGuideLogos.value) tv.own.owntv.core.epg.EpgLogoStore.includeLogosFor(settings, epgDao, runApplied + epgIds)
+        if (_includeGuideLogos.value) tv.own.owntv.core.epg.EpgLogoStore.includeLogosFor(settings, epgDao, guideFilter, runApplied + epgIds)
     }
 
     private suspend fun openReview(suggestions: List<EpgMatchSuggestion>) {
@@ -951,7 +955,7 @@ class GuideViewModel(
         // while a re-sync is on its way to fill it.
         if (ids.size == 1 && !fetching) {
             val upcoming = runCatching {
-                epgDao.countUpcomingForChannel(ids.first(), System.currentTimeMillis())
+                epgDao.countUpcomingForChannel(ids.first(), System.currentTimeMillis(), guideFilter.hidden())
             }.getOrDefault(1)
             if (upcoming == 0) _matchSummary.value = EpgMatchSummary.MatchedNoProgrammes
         }

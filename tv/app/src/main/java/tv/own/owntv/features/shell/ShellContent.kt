@@ -207,9 +207,10 @@ internal fun ShellContentEffects(
     val settingsRepo = koinInject<tv.own.owntv.core.settings.SettingsRepository>()
     val epgDaoForLogos = koinInject<tv.own.owntv.core.database.dao.EpgDao>()
     val customizeForLogos = koinInject<tv.own.owntv.core.customize.CustomizationStore>()
+    val guideFilterForLogos = koinInject<tv.own.owntv.core.epg.GuideSourceFilter>()
     val logoScope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
-        tv.own.owntv.core.epg.EpgLogoStore.start(logoScope, settingsRepo, epgDaoForLogos, customizeForLogos)
+        tv.own.owntv.core.epg.EpgLogoStore.start(logoScope, settingsRepo, epgDaoForLogos, customizeForLogos, guideFilterForLogos)
     }
     // Movies/Series/Live load on first open via their reactive Paging flows — their indexed first page is
     // cheap, so they need NO preloading (a Live-TV-only user pays nothing for them). The TV Guide is the ONE

@@ -249,7 +249,7 @@ val dataModule = module {
     single { tv.own.owntv.core.sports.SportsTeams(get(), get(), get()) }
     // "Where is it live": the database reads (Search's own channel ↔ guide mapping) and the cached ranking.
     single<tv.own.owntv.core.sports.WatchData> {
-        tv.own.owntv.core.sports.RoomWatchData(get(), get(), get(), get(), get(), get(), get())
+        tv.own.owntv.core.sports.RoomWatchData(get(), get(), get(), get(), get(), get(), get(), get())
     }
     single { tv.own.owntv.core.sports.WatchReader(get()) }
     single { tv.own.owntv.core.sports.SportOnChannels(get()) }
@@ -405,8 +405,20 @@ val dataModule = module {
             bulkInsertHelper = get(),
             sourceDao = get(),
             stalkerEpg = get(),
+            guideFilter = get(),
         )
     }
+    // "Use the provider's guide" of every playlist, asked by everything that shows, asks for or refreshes a guide.
+    single {
+        tv.own.owntv.core.epg.GuideSourceFilter(
+            sources = get<tv.own.owntv.core.database.dao.SourceDao>().observeAll(),
+            feeds = get<tv.own.owntv.core.epg.EpgSourceStore>().sources,
+            // Looked up when it is asked: the repository reads this filter itself.
+            guideUrls = { get<EpgRepository>().guideUrls(it) },
+            scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default),
+        )
+    }
+    single { tv.own.owntv.core.epg.GuideCandidates(get(), get()) }
     single { tv.own.owntv.core.epg.ArchiveGuideFiller(get()) }
     // channelDao, categoryDao, sourceDao, profileDao, customize, settings
     single { tv.own.owntv.core.live.ChannelVersions(get(), get(), get(), get(), get(), get(), get()) }
@@ -472,7 +484,7 @@ val dataModule = module {
     // only database read is `recordings` — a handful of rows — and it happens off the main thread.
     single(createdAtStart = true) {
         tv.own.owntv.core.recording.RecordingManager(
-            androidContext(), get(), get(), get(), get(), get(), get(), get(), get(),
+            androidContext(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
         )
     }
     // Programme reminders: context, reminderDao — then reminderDao, scheduler. Eager for the
@@ -503,10 +515,10 @@ val dataModule = module {
     single { CatalogSyncScheduler(androidContext()) }
     single { EpgSyncScheduler(androidContext()) }
     // customize, epgRepository, epgDao, epgSourceStore, epgSyncScheduler — every guide match, both apps.
-    single { tv.own.owntv.core.epg.GuideMatches(get(), get(), get(), get(), get()) }
+    single { tv.own.owntv.core.epg.GuideMatches(get(), get(), get(), get(), get(), get()) }
     // settings, sourceRepository, profileDao, catalogSyncScheduler, epgSyncScheduler, epgSourceStore,
     // epgDao, importFinalizer, vodResort — the Auto refresh settings, run by both apps on start and resume.
-    single { tv.own.owntv.core.sync.AutoRefresh(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { tv.own.owntv.core.sync.AutoRefresh(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     // settings, sourceDao, channelDao, catalogSyncScheduler, importFinalizer
     single { tv.own.owntv.core.sync.M3uVodResort(get(), get(), get(), get(), get()) }
     // profileDao, sourceDao, sourceRepository, backup, settings, connectivity, importFinalizer,

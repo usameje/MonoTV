@@ -195,6 +195,7 @@ class OwnTVMobileApp : Application(), androidx.work.Configuration.Provider {
             settings = org.koin.core.context.GlobalContext.get().get(),
             epgDao = org.koin.core.context.GlobalContext.get().get(),
             customize = org.koin.core.context.GlobalContext.get().get(),
+            guideFilter = org.koin.core.context.GlobalContext.get().get(),
         )
         // Programme reminders: a notification while no screen is open (and for Notify only). Also what
         // creates core's ReminderManager at launch, which re-arms every reminder after an update.

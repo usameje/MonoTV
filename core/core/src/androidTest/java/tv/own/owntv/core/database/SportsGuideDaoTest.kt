@@ -39,7 +39,7 @@ class SportsGuideDaoTest {
             ),
         )
 
-        val rows = db.epgDao().sportsProgrammes(from = 0, to = 10_000, minStop = 0, limit = 100)
+        val rows = db.epgDao().sportsProgrammes(from = 0, to = 10_000, minStop = 0, limit = 100, hidden = emptySet())
 
         assertEquals(listOf("sky.de", "dazn1"), rows.sortedBy { it.startMs }.map { it.epgChannelId })
         val descriptions = db.epgDao().programmeDescriptions(rows.map { it.id })

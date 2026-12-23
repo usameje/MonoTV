@@ -122,6 +122,7 @@ class EpgViewModel(
     private val reminderManager: tv.own.owntv.core.reminder.ReminderManager,
     private val archiveGuide: tv.own.owntv.core.epg.ArchiveGuideFiller,
     private val gate: tv.own.owntv.core.categorylock.PlaybackGate,
+    private val guideFilter: tv.own.owntv.core.epg.GuideSourceFilter,
 ) : ViewModel() {
 
     /** The categories' search text, held here so it survives the player (see LiveViewModel). */
@@ -130,7 +131,7 @@ class EpgViewModel(
     fun setCategoryQuery(query: String) { _categoryQuery.value = query }
 
     /** The one candidate set the picker and both auto-match paths read — see [GuideCandidates]. */
-    private val guideCandidates = GuideCandidates(epgDao)
+    private val guideCandidates = GuideCandidates(epgDao, guideFilter)
 
     /** The match scan itself — core's, so the television, the phone and the single-channel run agree. */
     private val autoMatcher = EpgAutoMatcher(channelDao, guideCandidates)
@@ -243,7 +244,7 @@ class EpgViewModel(
     /** Every windowed guide read this screen makes. The caches around it stay here — what to keep
      *  depends on how the grid scrolls, which is the screen's business, not core's. */
     private val guideReader =
-        tv.own.owntv.core.live.GuideReader(epgDao, epgSourceStore, sourceDao, liveEpgReader)
+        tv.own.owntv.core.live.GuideReader(epgDao, epgSourceStore, sourceDao, liveEpgReader, guideFilter)
 
     // This profile's customizations — shared by the Guide picker, guide rows, and manual EPG match.
     // It must be initialized before guideCategories (Kotlin property initializers run top-to-bottom).
@@ -515,6 +516,8 @@ class EpgViewModel(
             .distinctUntilChanged()
             .onEach { load() }
             .launchIn(viewModelScope)
+        // A playlist's "Use the provider's guide" was switched.
+        guideFilter.changes.onEach { load() }.launchIn(viewModelScope)
         // Reload when the guide's own data changes underneath an open screen — a feed added,
         // re-synced or deleted. Leaving the Guide and coming back already picks it up (`load()` runs
         // on every mount and compares the stored count), but a background auto-refresh finishing
@@ -774,7 +777,7 @@ class EpgViewModel(
             // succeeded — say so, instead of leaving the user staring at a blank row (the provider simply
             // hasn't published a current schedule for that channel). Not while a re-sync is on its way.
             if (ids.size == 1 && !fetching) {
-                val upcoming = runCatching { epgDao.countUpcomingForChannel(ids.first(), System.currentTimeMillis()) }.getOrDefault(1)
+                val upcoming = runCatching { epgDao.countUpcomingForChannel(ids.first(), System.currentTimeMillis(), guideFilter.hidden()) }.getOrDefault(1)
                 if (upcoming == 0) {
                     _matchSummary.value = EpgMatchSummary.MatchedNoProgrammes
                 }
@@ -816,7 +819,7 @@ class EpgViewModel(
     private var runApplied: List<String> = emptyList()
 
     private suspend fun includeLogosIfTicked(epgIds: List<String>) {
-        if (_includeGuideLogos.value) tv.own.owntv.core.epg.EpgLogoStore.includeLogosFor(settings, epgDao, runApplied + epgIds)
+        if (_includeGuideLogos.value) tv.own.owntv.core.epg.EpgLogoStore.includeLogosFor(settings, epgDao, guideFilter, runApplied + epgIds)
     }
 
     private suspend fun openReview(suggestions: List<EpgMatchSuggestion>) {
@@ -995,10 +998,12 @@ class EpgViewModel(
             return
         }
         val playlistIds = activeSourceIds(settings, sourceDao, pid, MediaType.LIVE)
-        val epgIds = epgSourceStore.getAll().map { it.id }
+        val hiddenGuides = guideFilter.hidden()
+        val epgIds = epgSourceStore.getAll().map { it.id } - hiddenGuides
         // Channels come from the playlists; guide data is matched from BOTH the playlists' own EPG
         // (kept for compatibility) and the standalone EPG sources — by epgChannelId across all ids.
-        val ids = playlistIds + epgIds
+        // Without the guides their playlist leaves out (GuideSourceFilter).
+        val ids = playlistIds - hiddenGuides + epgIds
 
         if (playlistIds.isEmpty()) {
             _state.value = EpgUiState(loading = false, message = EpgMessage.AddPlaylist)
@@ -1023,7 +1028,7 @@ class EpgViewModel(
         val cust = customize.observeVisible(pid, MediaType.LIVE).first()
         val q = _query.value.trim()
         val rawChannels = if (settings.guideShowEmpty.first()) channelDao.channelsForGuide(playlistIds, nameKeyOf(q), MAX_CHANNELS)
-            else channelDao.channelsWithGuide(ids, nameKeyOf(q), MAX_CHANNELS)
+            else channelDao.channelsWithGuide(playlistIds, ids, nameKeyOf(q), MAX_CHANNELS)
         val favoriteIds = favoriteDao.observeFavoriteIds(pid, MediaType.LIVE).first().toSet()
         val sortGuideMode = settings.sortGuide.first()
         // Hidden categories keep their channels out of the guide too (parity with Live TV), and a
@@ -1033,7 +1038,7 @@ class EpgViewModel(
         emptySet()
     } else {
         tv.own.owntv.core.content.AdultCategoryClassifier.hiddenCategoryIds(
-            categoryDao.observe(ids, MediaType.LIVE).first(),
+            categoryDao.observe(playlistIds, MediaType.LIVE).first(),
             cust.hiddenCategories,
             isKidsProfile,
         )
@@ -1131,7 +1136,7 @@ class EpgViewModel(
         // guide channels), not an empty guide; a first sync still running has nothing stored yet either,
         // and the sync pill already says so.
         val unmatchedGuide = stored == 0 && hasEpg && epgActivity.active.value.isEmpty() &&
-            epgDao.guideChannelNames(1).isNotEmpty()
+            epgDao.guideChannelNames(1, hiddenGuides).isNotEmpty()
         val message = when {
             stored == 0 && !unmatchedGuide -> null // handled by the "No EPG added" prompt (hasEpgSources=false)
             channels.isEmpty() && q.isNotBlank() -> EpgMessage.NoChannelsForQuery(q)

@@ -69,6 +69,9 @@ internal class TimetableViewModel(
     /** The list is opened again: who has a guide is looked up anew. */
     private var opened = true
 
+    /** The guides left out when the rows were read. */
+    private var hiddenRead: Set<Long>? = null
+
     /** What names and guides are read with. */
     private var with: Pair<LiveListAsk, Int>? = null
 
@@ -95,7 +98,10 @@ internal class TimetableViewModel(
     /** Reads the list [asks] names, again when it changes and when a new guide ([revision]) has arrived. */
     suspend fun follow(asks: Flow<LiveListAsk?>, revision: StateFlow<Int>) {
         viewModelScope.launch { autoRefresh.guideOpened() }
-        combine(asks, settings.epgOffsetMinutes.distinctUntilChanged(), ::Pair).collectLatest { (ask, shift) ->
+        combine(asks, settings.epgOffsetMinutes.distinctUntilChanged(), guide.hiddenGuides, ::Triple).collectLatest { (ask, shift, hidden) ->
+            // A playlist's guide was turned on or off: rows and sides alike are looked up anew.
+            if (hiddenRead != null && hiddenRead != hidden) { loader.again(); opened = true }
+            hiddenRead = hidden
             if (ask == null || list?.isOf(ask) == false) list = null
             if (ask == null) return@collectLatest
             if (with != ask to shift) loader.again()
@@ -105,10 +111,10 @@ internal class TimetableViewModel(
                 // A list on show that had no guide at all changes only for one that is really there.
                 val waiting = !opened && list?.groups?.withGuide?.isEmpty() == true
                 val mayFill = if (waiting) { _ -> false } else guide.shortGuideMayFill()
-                val split = grouping.split(ask, rows, shift, window.from, window.to, mayFill)
+                val split = grouping.split(ask, rows, shift, window.from, window.to, hidden, mayFill)
                 val before = list?.takeIf { !opened && it.sameGuides(ask, shift) && it.groups.withGuide.isNotEmpty() }
                 val groups = if (before == null) split else split.keeping(before.groups)
-                val anyGuide = groups.withGuide.isNotEmpty() || channels.anyGuide()
+                val anyGuide = groups.withGuide.isNotEmpty() || channels.anyGuide(hidden)
                 opened = false
                 // The same rows again keep their arrays, so nothing on screen is read or drawn anew.
                 list = TimetableList(ask, shift, list?.groups?.takeIf { it == groups } ?: groups, anyGuide)

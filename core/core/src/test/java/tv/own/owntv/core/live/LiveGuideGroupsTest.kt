@@ -39,15 +39,15 @@ class LiveGuideGroupsTest {
         override fun watchedInCustom(profileId: Long, since: Long) = flowOf(emptyList<CustomMember>())
         override suspend fun byKey(sourceId: Long, parts: List<String>): List<LiveRow> = emptyList()
         override suspend fun channels(ids: List<Long>): List<ChannelEntity> = emptyList()
-        override suspend fun anyGuide() = guide.isNotEmpty()
+        override suspend fun anyGuide(hidden: Collection<Long>) = guide.isNotEmpty()
 
-        override suspend fun oneTitleEach(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long): List<GuideTitle> {
+        override suspend fun oneTitleEach(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long, hidden: Collection<Long>): List<GuideTitle> {
             guideReads++
             assertTrue(keys.size <= 400)
             return keys.mapNotNull { key -> inWindow(key, from, to, shortest, longest).firstOrNull()?.let { GuideTitle(key, it.title) } }
         }
 
-        override suspend fun allTitles(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long): List<GuideTitle> {
+        override suspend fun allTitles(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long, hidden: Collection<Long>): List<GuideTitle> {
             guideReads++
             return keys.flatMap { key -> inWindow(key, from, to, shortest, longest).map { GuideTitle(key, it.title) } }.distinct()
         }
@@ -66,7 +66,7 @@ class LiveGuideGroupsTest {
     ) = LiveListAsk(key, 1, listOf(1), query, sort, cust, hidden, headings, headingsShown, context, manual)
 
     private fun split(dao: FakeDao, rows: List<LiveRow>, ask: LiveListAsk = ask(), shift: Int = 0, mayFill: (LiveRow) -> Boolean = { false }) =
-        runBlocking { LiveGuideGrouping(dao).split(ask, rows, shift, from = 10 * HOUR, to = 20 * HOUR, mayFill) }
+        runBlocking { LiveGuideGrouping(dao).split(ask, rows, shift, from = 10 * HOUR, to = 20 * HOUR, hidden = emptySet(), mayFill) }
 
     private fun assertGroups(groups: LiveGuideGroups, with: List<Long>, without: List<Long>) {
         assertArrayEquals(with.toLongArray(), groups.withGuide)

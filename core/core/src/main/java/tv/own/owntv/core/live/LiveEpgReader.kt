@@ -1,6 +1,7 @@
 package tv.own.owntv.core.live
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import tv.own.owntv.core.CorePerf
@@ -12,6 +13,7 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.epg.EpgShift
 import tv.own.owntv.core.epg.EpgSourceStore
+import tv.own.owntv.core.epg.GuideSourceFilter
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.core.parser.XtreamClient
@@ -74,8 +76,13 @@ class LiveEpgReader(
     private val sourceDao: SourceDao,
     private val xtreamClient: XtreamClient,
     private val streamUrlResolver: StreamUrlResolver,
+    private val guideFilter: GuideSourceFilter,
 ) {
-    private data class CachedEpg(val at: Long, val data: EpgNowNext)
+    /** A playlist's guide was turned on or off ([GuideSourceFilter]): a page that keeps what it read reads again. */
+    val guideChanges: Flow<Set<Long>> get() = guideFilter.changes
+
+    /** [hidden] are the guides that were left out when it was read: with others left out it is no answer. */
+    private class CachedEpg(val at: Long, val data: EpgNowNext, val hidden: Set<Long>)
 
     /** Written from the IO dispatcher (the now/next fetch) and cleared from Main (EPG mapping/shift
      *  changes), so it cannot be a plain HashMap — concurrent structural modification of one is
@@ -87,10 +94,10 @@ class LiveEpgReader(
 
     /**
      * Whether a channel's provider can fill its row: it has a short guide, and did not just answer with nothing.
-     * Asks no provider; the playlists are read once for all channels.
+     * Asks no provider; the playlists are read once for all channels. One whose guide is left out has none to give.
      */
     suspend fun shortGuideMayFill(): (LiveRow) -> Boolean {
-        val types = withContext(Dispatchers.IO) { sourceDao.getAllOnce().associate { it.id to it.type } }
+        val types = withContext(Dispatchers.IO) { sourceDao.getAllOnce().associate { it.id to it.type } } - guideFilter.hidden()
         val now = System.currentTimeMillis()
         return { row -> hasShortGuide(types[row.sourceId], row.remoteId) && !shortGuides.saidNothing(row.id, now) }
     }
@@ -110,7 +117,8 @@ class LiveEpgReader(
     suspend fun nowNext(ch: ChannelEntity, cust: SectionCustomizations, globalShiftMinutes: Int): EpgNowNext? =
         withContext(Dispatchers.IO) {
             val now = System.currentTimeMillis()
-            cache[ch.id]?.takeIf { cachedNowNextUsable(it.at, it.data, now) }?.let { return@withContext it.data }
+            val hidden = guideFilter.hidden()
+            cached(ch.id, now, hidden)?.let { return@withContext it }
 
             // 1) Bulk guide via the effective EPG id (manual match overrides the channel's own id).
             val epgKey = (cust.epgMatchResolver.epgIdFor(ch) ?: ch.epgChannelId)?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
@@ -123,18 +131,18 @@ class LiveEpgReader(
                 // the same title in Next AND at the head of Later, and Now came from whichever feed's
                 // block started last. Now is read from the same resolved rows, so it is the
                 // higher-priority feed's programme too.
-                val rows = epgSourceStore.priority().resolve(epgDao.upcoming(epgKey, at, UPCOMING_LIMIT).first())
+                val rows = epgSourceStore.priority().resolve(epgDao.upcoming(epgKey, at, UPCOMING_LIMIT, hidden).first())
                 val nowProg = rows.onAirAt(at)
                 val future = rows.filter { it.startMs > (nowProg?.startMs ?: 0) }
                 val nextProg = future.firstOrNull()
                 if (nowProg != null || nextProg != null) {
-                    val prevProg = epgDao.previousProgramme(epgKey, nowProg?.startMs ?: at)
+                    val prevProg = epgDao.previousProgramme(epgKey, nowProg?.startMs ?: at, hidden)
                     // Days of stored guide — accurate for bulk-guide channels (the short-EPG API path
                     // leaves this null, since its ~8 entries only span a few hours).
-                    val days = runCatching { epgDao.coverageDays(epgKey) }.getOrNull()?.takeIf { it > 0 }
+                    val days = runCatching { epgDao.coverageDays(epgKey, hidden) }.getOrNull()?.takeIf { it > 0 }
                     fun EpgProgrammeEntity.shifted() = EpgShift.apply(this, shift).toXt()
                     val result = EpgNowNext(nowProg?.shifted(), nextProg?.shifted(), future.drop(1).take(4).map { it.shifted() }, previous = prevProg?.shifted(), coverageDays = days, nowDetails = nowProg?.details)
-                    cache[ch.id] = CachedEpg(now, result)
+                    cache[ch.id] = CachedEpg(now, result, hidden)
                     return@withContext result
                 }
             }
@@ -151,7 +159,7 @@ class LiveEpgReader(
             // Short-EPG responses sometimes include the just-finished programme — surface it as "Before".
             val previous = entries.filter { it.stopMs <= (current?.startMs ?: now) }.maxByOrNull { it.stopMs }
             val result = EpgNowNext(current, future.firstOrNull(), future.drop(1).take(4), previous = previous)
-            cache[ch.id] = CachedEpg(now, result)
+            cache[ch.id] = CachedEpg(now, result, hidden)
             result
         }
 
@@ -164,7 +172,7 @@ class LiveEpgReader(
      * Pulled out of [nowNext] so the guide grid and the channel rows can read exactly the same answer.
      *
      * Null — as distinct from empty — means there is no provider guide to ask for at all: no stream
-     * id, no source, or a source type with no short-EPG endpoint. Callers use that to tell "the
+     * id, no source, a source type with no short-EPG endpoint, or a playlist whose guide is left out. Callers use that to tell "the
      * provider says nothing is on" from "there was nobody to ask".
      *
      * A failed request has no [ProviderAnswer.entries]: it says nothing about the channel's guide.
@@ -174,6 +182,7 @@ class LiveEpgReader(
      */
     private suspend fun providerEntries(ch: ChannelEntity, shift: Int): ProviderAnswer? {
         val streamId = ch.remoteId ?: return null
+        if (ch.sourceId in guideFilter.hidden()) return null
         val source = sourceDao.getById(ch.sourceId) ?: return null
         val raw = when (source.type) {
             SourceType.XTREAM -> askedOrNull { xtreamClient.getShortEpg(source, streamId, limit = SHORT_EPG_LIMIT) }
@@ -214,6 +223,7 @@ class LiveEpgReader(
         cust: SectionCustomizations,
         globalShiftMinutes: Int,
     ): List<EpgProgrammeEntity> = withContext(Dispatchers.IO) {
+        if (channel.sourceId in guideFilter.hidden()) return@withContext emptyList()
         val now = System.currentTimeMillis()
         shortGuides.fresh(channel.id, now)?.let { return@withContext it }
         val shift = EpgShift.minutesFor(cust, channel, globalShiftMinutes)
@@ -297,6 +307,7 @@ class LiveEpgReader(
         var chunks = 0
         val result = HashMap<Long, XtEpgEntry>()
         val byId = channels.associateBy { it.id }
+        val hidden = guideFilter.hidden()
         val priority = epgSourceStore.priority()
         for ((shift, group) in channelKeys.groupBy { it.third }) {
             val delta = shift * 60_000L
@@ -306,7 +317,7 @@ class LiveEpgReader(
                 .chunked(400)
                 .flatMap { keys ->
                     chunks++
-                    epgDao.programmeSummariesForChannels(keys, at, at + 1)
+                    epgDao.programmeSummariesForChannels(keys, at, at + 1, hidden)
                 }
                 .groupBy { it.epgChannelId }
             for ((channelId, epgKey, _) in group) {
@@ -332,7 +343,7 @@ class LiveEpgReader(
         val fromStored = result.size
         for (ch in channels) {
             if (ch.id in result) continue
-            cachedNow(ch.id, now)?.let { result[ch.id] = it }
+            cachedNow(ch, now, hidden)?.let { result[ch.id] = it }
         }
         CorePerf.log {
             "live_nowplaying channels=${channels.size} keyed=${channelKeys.size} " +
@@ -344,18 +355,31 @@ class LiveEpgReader(
     }
 
     /**
-     * The current programme already resolved for [channelId], if it is still fresh — from either
+     * The current programme already resolved for [channel], if it is still fresh — from either
      * cache, because the preview pane and the guide grid fill different ones.
      *
      * Deliberately never fetches. See the note in [nowPlayingFor] for what happened when it did.
      */
-    private fun cachedNow(channelId: Long, now: Long): XtEpgEntry? {
-        cache[channelId]?.takeIf { cachedNowNextUsable(it.at, it.data, now) }?.data?.now
+    private fun cachedNow(channel: ChannelEntity, now: Long, hidden: Set<Long>): XtEpgEntry? {
+        cached(channel.id, now, hidden)?.now
             ?.takeIf { it.title.isNotBlank() }?.let { return it.copy(description = null) }
-        return shortGuides.fresh(channelId, now)
+        if (channel.sourceId in hidden) return null
+        return shortGuides.fresh(channel.id, now)
             ?.firstOrNull { it.startMs <= now && it.stopMs > now }
             ?.takeIf { it.title.isNotBlank() }
             ?.let { XtEpgEntry(it.title, null, it.startMs, it.stopMs) }
+    }
+
+    private fun cached(channelId: Long, now: Long, hidden: Set<Long>): EpgNowNext? =
+        cache[channelId]?.takeIf { it.hidden == hidden && cachedNowNextUsable(it.at, it.data, now) }?.data
+
+    /**
+     * Whether the guide holds any programme for [ch], through a manual match or its own guide id, between
+     * [from] and [to]. One indexed lookup, cheap enough to ask when a button is pressed.
+     */
+    suspend fun hasProgrammes(ch: ChannelEntity, cust: SectionCustomizations, from: Long, to: Long): Boolean {
+        val key = epgKeyOf(ch, cust) ?: return false
+        return withContext(Dispatchers.IO) { epgDao.hasProgrammesBetween(key, from, to, guideFilter.hidden()) }
     }
 
     /**
@@ -380,7 +404,8 @@ class LiveEpgReader(
         // instant and move what comes back, or the card would disagree with the archive it describes.
         val shift = EpgShift.minutesFor(cust, ch, globalShiftMinutes)
         val at = EpgShift.toStored(atMs, shift)
-        val rows = epgSourceStore.priority().resolve(epgDao.upcoming(epgKey, at, UPCOMING_LIMIT).first())
+        val hidden = guideFilter.hidden()
+        val rows = epgSourceStore.priority().resolve(epgDao.upcoming(epgKey, at, UPCOMING_LIMIT, hidden).first())
         val playing = rows.onAirAt(at)
         val then = rows.firstOrNull { it.startMs > (playing?.startMs ?: 0) }
         if (playing == null && then == null) return@withContext null
@@ -407,7 +432,7 @@ class LiveEpgReader(
         // archive URL built from the picked programme asks for the time it really aired.
         val shift = EpgShift.minutesFor(cust, ch, globalShiftMinutes)
         val at = EpgShift.toStored(now, shift)
-        epgSourceStore.priority().resolve(epgDao.programmesForChannel(epgKey, at - windowMs, at + 60 * 60 * 1000))
+        epgSourceStore.priority().resolve(epgDao.programmesForChannel(epgKey, at - windowMs, at + 60 * 60 * 1000, guideFilter.hidden()))
             .filter { it.startMs <= at }           // already started → catch-up applies
             .sortedByDescending { it.startMs }      // most recent first
             .take(80)
@@ -435,7 +460,7 @@ class LiveEpgReader(
         val shift = EpgShift.minutesFor(cust, ch, globalShiftMinutes)
         val from = EpgShift.toStored(afterStopMs, shift)
         val ids = liveSourceIds + epgSourceStore.getAll().map { it.id }
-        epgSourceStore.priority().resolve(epgDao.programmesForChannel(epgKey, from, from + NEXT_PROGRAMME_GAP_CAP_MS))
+        epgSourceStore.priority().resolve(epgDao.programmesForChannel(epgKey, from, from + NEXT_PROGRAMME_GAP_CAP_MS, guideFilter.hidden()))
             // The query keeps anything still running at [from]; the next programme is the one that
             // starts at or after it.
             .firstOrNull { it.startMs >= from }

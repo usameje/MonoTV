@@ -67,6 +67,14 @@ interface SourceDao {
     @Query("UPDATE sources SET ignoreConnectionLimit = :ignore WHERE id = :id")
     suspend fun updateIgnoreConnectionLimit(id: Long, ignore: Boolean)
 
+    /** Per-playlist "Use the provider's guide" (see [SourceEntity.useProviderGuide]). */
+    @Query("UPDATE sources SET useProviderGuide = :use WHERE id = :id")
+    suspend fun updateUseProviderGuide(id: Long, use: Boolean)
+
+    /** The guide address a sync found. Only that column: a setting changed while the sync ran stays as it is. */
+    @Query("UPDATE sources SET epgUrl = :url WHERE id = :id")
+    suspend fun updateEpgUrl(id: Long, url: String)
+
     /** Simultaneous streams the provider allows (Xtream `user_info.max_connections`); 0 = unknown. */
     @Query("UPDATE sources SET maxConnections = :maxConnections WHERE id = :id")
     suspend fun updateMaxConnections(id: Long, maxConnections: Int)

@@ -37,9 +37,9 @@ class LiveSearchRowsTest {
         override fun inHistory(profileId: Long, sourceIds: List<Long>, key: String) = none
         override fun inCustom(profileId: Long, contextKey: String, sourceIds: List<Long>, alpha: Boolean) = none
         override fun foundInCustom(key: String, profileId: Long, contextKey: String, sourceIds: List<Long>) = none
-        override suspend fun anyGuide() = false
-        override suspend fun oneTitleEach(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long): List<GuideTitle> = emptyList()
-        override suspend fun allTitles(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long): List<GuideTitle> = emptyList()
+        override suspend fun anyGuide(hidden: Collection<Long>) = false
+        override suspend fun oneTitleEach(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long, hidden: Collection<Long>): List<GuideTitle> = emptyList()
+        override suspend fun allTitles(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long, hidden: Collection<Long>): List<GuideTitle> = emptyList()
     }
 
     private fun asks(

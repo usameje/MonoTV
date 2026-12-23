@@ -126,10 +126,11 @@ class LiveGuideGrouping(private val dao: LiveRowDao) {
     /**
      * [rows] of [ask] in two groups. A channel has a guide when at least one programme between [from] and [to]
      * can be believed (see [GuidePlausibility]); times are the user's, so each channel's shift counts. A channel
-     * without one stands with them as long as [mayFill] says its provider's short guide can fill its row.
+     * without one stands with them as long as [mayFill] says its provider's short guide can fill its row. [hidden] are
+     * the guides left out ([tv.own.owntv.core.epg.GuideSourceFilter]).
      */
     suspend fun split(
-        ask: LiveListAsk, rows: List<LiveRow>, globalShiftMinutes: Int, from: Long, to: Long, mayFill: (LiveRow) -> Boolean = { false },
+        ask: LiveListAsk, rows: List<LiveRow>, globalShiftMinutes: Int, from: Long, to: Long, hidden: Set<Long>, mayFill: (LiveRow) -> Boolean = { false },
     ): LiveGuideGroups =
         withContext(Dispatchers.Default) {
             val listed = rows.filter { ask.shows(it) && (ask.headingsShown || it.id !in ask.headings) }
@@ -139,20 +140,20 @@ class LiveGuideGrouping(private val dao: LiveRowDao) {
             val known = HashSet<GuideKey>()
             for ((shift, group) in keyed.filterNotNull().distinct().groupBy { it.shift }) {
                 for (keys in group.map { it.key }.chunked(KEY_CHUNK)) {
-                    believed(keys, EpgShift.toStored(from, shift), EpgShift.toStored(to, shift)).forEach { known += GuideKey(it, shift) }
+                    believed(keys, EpgShift.toStored(from, shift), EpgShift.toStored(to, shift), hidden).forEach { known += GuideKey(it, shift) }
                 }
             }
             LiveGuideGroups(LongArray(shown.size) { shown[it].id }, BooleanArray(shown.size) { keyed[it] in known || mayFill(shown[it]) }, places)
         }
 
     /** Which of [keys] have a programme that says something. */
-    private suspend fun believed(keys: List<String>, from: Long, to: Long): Set<String> {
+    private suspend fun believed(keys: List<String>, from: Long, to: Long, hidden: Set<Long>): Set<String> {
         val shortest = GuidePlausibility.MIN_LENGTH_MS
         val longest = GuidePlausibility.MAX_LENGTH_MS
-        val (good, fillers) = dao.oneTitleEach(keys, from, to, shortest, longest).partition { GuidePlausibility.saysSomething(it.title) }
+        val (good, fillers) = dao.oneTitleEach(keys, from, to, shortest, longest, hidden).partition { GuidePlausibility.saysSomething(it.title) }
         val found = good.mapTo(HashSet()) { it.epgChannelId }
         if (fillers.isNotEmpty()) {
-            dao.allTitles(fillers.map { it.epgChannelId }, from, to, shortest, longest)
+            dao.allTitles(fillers.map { it.epgChannelId }, from, to, shortest, longest, hidden)
                 .forEach { if (GuidePlausibility.saysSomething(it.title)) found += it.epgChannelId }
         }
         return found

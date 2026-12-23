@@ -64,7 +64,7 @@ class Migration59To60Test {
         try {
             runBlocking { db.useWriterConnection { } }
             BundledSQLiteDriver().open(context.getDatabasePath(DB_NAME).absolutePath).use { sqlite ->
-                assertEquals(63L, sqlite.scalar("PRAGMA user_version"))
+                assertEquals(64L, sqlite.scalar("PRAGMA user_version"))
                 for (table in listOf("media_external_ids", "imdb_ratings", "imdb_ratings_staging")) {
                     assertEquals(1L, sqlite.scalar("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = '$table'"))
                 }

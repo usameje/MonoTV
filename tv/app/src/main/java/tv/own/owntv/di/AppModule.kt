@@ -330,9 +330,10 @@ val appModule = module {
             fileCategories = get(),
         )
     }
-    // 23 constructor parameters — spelled out like LiveViewModel, at the edge of what viewModelOf generates.
+    // 24 constructor parameters — spelled out like LiveViewModel, past what viewModelOf generates.
     viewModel {
         EpgViewModel(
+            get(),
             get(),
             get(),
             get(),

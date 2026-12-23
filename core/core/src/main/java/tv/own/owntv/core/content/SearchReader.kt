@@ -88,7 +88,11 @@ class SearchReader(
     private val customize: CustomizationStore,
     private val epgDao: EpgDao,
     private val settings: SettingsRepository,
+    private val guideFilter: tv.own.owntv.core.epg.GuideSourceFilter,
 ) {
+    /** The guides left out, now and after each change: results that hold programmes are searched again. */
+    val hiddenGuides: kotlinx.coroutines.flow.Flow<Set<Long>> get() = guideFilter.hidden
+
 
     /**
      * Results for a typed query, already filtered and renamed for [profileId].
@@ -175,6 +179,7 @@ class SearchReader(
             now - PROGRAMME_SHIFT_SLACK_MS,
             now + PROGRAMME_HORIZON_MS + PROGRAMME_SHIFT_SLACK_MS,
             PROGRAMME_ROWS,
+            guideFilter.hidden(),
         )
         if (rows.isEmpty()) return emptyList()
         val byKey = rows.groupBy { it.epgChannelId }

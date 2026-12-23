@@ -134,7 +134,8 @@ class LiveViewModel(
     private val xtreamClient: XtreamClient,
     private val customize: CustomizationStore,
     private val launcherIntegrationRepository: LauncherIntegrationRepository,
-    private val epgDao: tv.own.owntv.core.database.dao.EpgDao,
+    /** The same candidate set the Guide's picker uses — filtered by no source. */
+    private val guideCandidates: tv.own.owntv.core.epg.GuideCandidates,
     /** Shared with the Guide: one now/next cache, so an invalidation reaches both screens. */
     private val epgReader: LiveEpgReader,
     val player: OwnTVPlayer,
@@ -498,9 +499,6 @@ class LiveViewModel(
     /** Every guide read this screen makes, and the now/next cache that used to live here — see
      *  [LiveEpgReader]. The shift it applies is passed in at each call, so this view model stays the
      *  single place that knows a customization changed. */
-
-    /** The same candidate set the Guide's picker uses — filtered by no source. */
-    private val guideCandidates = tv.own.owntv.core.epg.GuideCandidates(epgDao)
 
     /** Catch-up and live-rewind archive URL construction — see [LiveArchiveUrls]. */
     private val archiveUrls = LiveArchiveUrls(sourceDao, xtreamClient, streamUrlResolver, settings)
@@ -2120,10 +2118,8 @@ class LiveViewModel(
      * ask when a button is pressed. A channel with none keeps the "Go back to…" offsets, which need no guide.
      */
     suspend fun hasGuideData(ch: ChannelEntity): Boolean {
-        val key = (custom.value.epgMatchResolver.epgIdFor(ch) ?: ch.epgChannelId)
-            ?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: return false
         val span = tv.own.owntv.features.epg.archivePageSpan(ch, System.currentTimeMillis())
-        return runCatching { epgDao.hasProgrammesBetween(key, span.first, span.last) }.getOrDefault(false)
+        return runCatching { epgReader.hasProgrammes(ch, custom.value, span.first, span.last) }.getOrDefault(false)
     }
 
     /** Start of the archive programme on screen, so the Archive page can open on it; null while live. */
@@ -2405,6 +2401,7 @@ class LiveViewModel(
         }.filterValues { GuidePlausibility.believable(it.title, it.startMs, it.stopMs) } // some come from a cache, unchecked
 
     private val nowPlayingBoard = LiveNowPlaying(viewModelScope, ::nowPlayingFor)
+    init { viewModelScope.launch { epgReader.guideChanges.collect { epgRefresh.value++; nowPlayingBoard.clear() } } }
 
     /** Channel id to the programme airing now; a channel without a guide has no entry (see [LiveNowPlaying]). */
     val nowPlaying: StateFlow<Map<Long, String>> = nowPlayingBoard.titles
