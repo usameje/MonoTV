@@ -82,6 +82,20 @@ internal fun sectionForTab(tab: MonoTab, visible: Set<MainSection>): MainSection
 internal fun barMayTakeFocus(barHasFocus: Boolean, userOnBar: Boolean, movingUp: Boolean): Boolean =
     barHasFocus || userOnBar || movingUp
 
+/** Whether choosing [tab] does anything while [current] is open. OK on Live goes to Live's Home from inside Live too. */
+internal fun tabOpens(tab: MonoTab, current: MonoTab?): Boolean = tab != current || tab == MonoTab.LIVE
+
+/** Where a key goes while focus is parked, unseen. */
+internal enum class ParkedKey { BAR, PILLS, PAGE, NOTHING }
+
+/** Someone who was on the bar or Library's pills goes back there: the key was meant for those, not for the page. */
+internal fun parkedKey(up: Boolean, move: Boolean, userOnBar: Boolean, onPills: Boolean): ParkedKey = when {
+    up -> ParkedKey.BAR
+    !move -> ParkedKey.NOTHING
+    userOnBar -> if (onPills) ParkedKey.PILLS else ParkedKey.BAR
+    else -> ParkedKey.PAGE
+}
+
 /** What one Back press does in the top-tab shell, when no screen or overlay nearer to focus has claimed it. */
 internal sealed interface MonoBack {
     /** The same as under any shell. */

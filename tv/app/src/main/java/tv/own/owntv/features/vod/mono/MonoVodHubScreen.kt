@@ -133,9 +133,9 @@ internal fun <T : Any> MonoVodHubScreen(
     focus.row(HUB_ROW_TOP_RATED).OnRowGone(ui.topRatedItems.isEmpty()) { context.toEntry() }
     focus.row(HUB_ROW_RECENT).OnRowGone(ui.recentItems.isEmpty()) { context.toEntry() }
 
+    tv.own.owntv.features.shell.mono.BarAwayEffect(monoBrowse.barFade) { heroState.browsing }
     HeroPage(
         state = heroState,
-        topBar = monoBrowse.topBar,
         listState = listState,
         rowAreaKey = visibleRowKeys.firstOrNull(),
         restore = hubRowRestore(context, visibleRowKeys),

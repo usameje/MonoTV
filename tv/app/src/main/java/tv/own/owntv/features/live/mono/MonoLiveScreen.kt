@@ -1,6 +1,5 @@
 package tv.own.owntv.features.live.mono
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -31,6 +29,7 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.OkAction
 import tv.own.owntv.features.live.okAction
+import tv.own.owntv.features.shell.mono.BarAwayEffect
 import tv.own.owntv.features.vod.mono.gridFit
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.LocalMonoHint
@@ -42,9 +41,7 @@ import tv.own.owntv.ui.components.mono.hintBarPlace
 import tv.own.owntv.ui.components.mono.rememberHeroLines
 import tv.own.owntv.ui.components.mono.rememberHintRoom
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-import tv.own.owntv.ui.theme.ownTvTween
 
-private const val FADE_MS = 180
 
 /** The hero's share of the page's width; the rest is the picture's. */
 private const val HERO_WIDTH = 0.55f
@@ -107,7 +104,7 @@ private fun BoxScope.LiveFrame(state: LivePageState, monoLive: MonoLiveHost, hei
     val spacing = MonoThemeTokens.spacing
     val hints = remember { MonoHintState() }
     val top = height * TOP_PILLS
-    val tabs = animateFloatAsState(if (state.contentFocused) 0f else 1f, ownTvTween(FADE_MS))
+    BarAwayEffect(monoLive.barFade) { state.contentFocused }
     Box(
         Modifier.fillMaxWidth(HERO_WIDTH).height(top - spacing.lg).padding(start = spacing.tvSafeHorizontal),
         contentAlignment = Alignment.BottomStart,
@@ -143,7 +140,6 @@ private fun BoxScope.LiveFrame(state: LivePageState, monoLive: MonoLiveHost, hei
         }
     }
     LiveHintBar(state, hints, Modifier.align(Alignment.BottomEnd).hintBarPlace())
-    Box(Modifier.fillMaxWidth().padding(top = spacing.tvSafeVertical).graphicsLayer { alpha = tabs.value }) { monoLive.topBar() }
 }
 
 /** The tabs' lower edge: their icons are the tallest thing in them, unless the text is larger. */

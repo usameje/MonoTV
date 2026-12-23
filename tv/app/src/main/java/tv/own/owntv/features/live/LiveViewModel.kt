@@ -1029,7 +1029,7 @@ class LiveViewModel(
 
     /**
      * Shows [key] for the app rather than the user — a startup choice, the playing channel's category:
-     * not remembered, and it wins over a restore still waiting.
+     * not saved as the user's.
      */
     fun show(key: LiveKey) {
         categoryMemory.placed()
@@ -1042,42 +1042,7 @@ class LiveViewModel(
 
     private val categoryMemory = LiveCategoryMemory(viewModelScope) { settings.setLastLiveCategory(it.serialize()) }
 
-    /** The remembered category, or null while "Remember last category — Live TV" is off. */
-    private suspend fun rememberedCategory(): String? =
-        if (settings.rememberCategoryLiveTv.first()) settings.lastLiveCategory.first() else null
-
-    /**
-     * The category the user last chose, checked against the rail built for [c] — null when it is
-     * forgotten, gone, or the rail is still being built after [RAIL_WAIT_MS]. Callers fall back to the
-     * channel's own folder then, which is what the app did before this was remembered at all.
-     */
-    private suspend fun rememberedKey(c: Ctx): LiveKey? {
-        val stored = rememberedCategory() ?: return null
-        val rail = kotlinx.coroutines.withTimeoutOrNull(RAIL_WAIT_MS) { completeRail(c) } ?: return null
-        return LiveCategoryMemory.restoreKey(stored, rail)
-    }
-
-    /** The first category list built for [c]'s profile and playlists — not the one left from before a switch. */
-    private suspend fun completeRail(c: Ctx): List<LiveRailItem> =
-        railSnapshot.first { it.ctx?.profileId == c.profileId && it.ctx.sourceIds == c.sourceIds }.items
-
-    /**
-     * [completeRail] for a caller outside this view model: the TV Guide's restored category is checked
-     * against the rail built for the active profile and its playlists, never against the placeholder
-     * rail the state flow starts on — there a folder that still exists would look gone and the Guide
-     * would fall back to All on every open.
-     */
-    suspend fun completeRail(): List<LiveRailItem> = completeRail(ctx.first { it.profileId >= 0 })
-
     init {
-        // Bring the remembered category back at startup and after each profile or playlist switch, as this
-        // view model outlives them: each profile has its own. Gated by "Remember last category — Live TV"
-        // (Settings → Browsing & lists), off by default on the TV.
-        viewModelScope.launch {
-            ctx.filter { it.profileId >= 0 }
-                .distinctUntilChanged { a, b -> a.profileId == b.profileId && a.sourceIds == b.sourceIds }
-                .collect { c -> categoryMemory.restore({ rememberedCategory() }, { completeRail(c) }, ::place) }
-        }
         // A hidden All / Catch-up — at a cold start, from a remembered key, after a playlist switch or
         // when switched off in Settings — is never left selected: it moves to fallbackKey.
         viewModelScope.launch {
@@ -1099,8 +1064,7 @@ class LiveViewModel(
         // Persist the last focused/interacted channel (debounced), and restore it once at startup so opening
         // Live TV lands focus back on it. Restore leaves the preview disarmed (no auto-preview on launch).
         // The restore is gated by the "Remember last item — Live TV" setting so users who want each category
-        // to start at the top don't also get yanked to a saved channel on re-entry. The category restore
-        // above is a separate toggle ("Remember last category — Live TV").
+        // to start at the top don't also get yanked to a saved channel on re-entry.
         viewModelScope.launch {
             // A browse behind the mini player is not a channel watched: the playing one stays saved.
             _previewChannel.drop(1).filterNotNull().map { it.id }.debounce(800).filter { miniPlaying == null }.distinctUntilChanged()
@@ -1168,11 +1132,9 @@ class LiveViewModel(
      * too, no list holds it: the list stays where it is and only the preview changes. The category is
      * shown, not saved: it was the channel that was chosen ([show]).
      *
-     * [preferRemembered] is for the app opening a channel by itself at launch: the list the user last
-     * had Live TV on is tried first, so a restart does not replace Favorites with the channel's
-     * provider folder. Search keeps its own rule — a result is revealed in its own category.
+     * [atStart] is for the app opening a channel by itself at launch.
      */
-    fun revealChannel(channel: ChannelEntity, preferRemembered: Boolean = false) {
+    fun revealChannel(channel: ChannelEntity, atStart: Boolean = false) {
         _search.value = ""
         browseTo(channel)
         viewModelScope.launch {
@@ -1181,15 +1143,12 @@ class LiveViewModel(
             val folder = channel.categoryId?.let { LiveKey.Folder(it) }
             val inRail = folder != null &&
                 kotlinx.coroutines.withTimeoutOrNull(2_000) { railItems.first { list -> list.any { it.key == folder } } } != null
-            // The remembered list is only a candidate: `positionOf` below decides, and a list that does
-            // not hold the channel steps aside for its own folder.
-            val remembered = if (preferRemembered) rememberedKey(c) else null
-            val candidates = listOfNotNull(remembered, folder.takeIf { inRail }, fallbackKey(railItems.value)).distinct()
+            val candidates = listOfNotNull(folder.takeIf { inRail }, fallbackKey(railItems.value)).distinct()
             for (key in candidates) {
                 val position = pagingSource(key, c, "", sort).positionOf(channel.id, { it.id }) ?: continue
                 if (key == _selected.value) reopen(position) else listFrom = key to position
                 show(key)
-                _reveal.value = tv.own.owntv.features.search.Reveal(key, channel.id, position, atStart = preferRemembered)
+                _reveal.value = tv.own.owntv.features.search.Reveal(key, channel.id, position, atStart = atStart)
                 return@launch
             }
         }
@@ -2334,7 +2293,6 @@ class LiveViewModel(
         const val HISTORY_LIST_LIMIT = 30
         /** How long a remembered category may wait for the complete rail before the channel's own
          *  folder is used instead — a startup must not hold the list on a slow, large playlist. */
-        private const val RAIL_WAIT_MS = 2_000L
         val defaultRail = listOf(
             LiveRailItem(LiveKey.Favorites, icon = OwnTVIcon.FAVORITE),
             LiveRailItem(LiveKey.History, icon = OwnTVIcon.HISTORY),

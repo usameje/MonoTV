@@ -64,16 +64,14 @@ internal fun ShellStartupEffects(
             }
             // The TV Guide or Live TV on the last channel's category, the channel focused and in the preview,
             // as TiviMate opens. Live TV's list scrolls to it (revealChannel); a guide focuses its row on load.
-            // The category is shown for this run, not saved as the user's pick — but a list the user has
-            // already chosen is kept when it holds the channel, so a restart no longer replaces Favorites
-            // with the channel's provider folder.
+            // The category is shown for this run, not saved as the user's pick.
             tv.own.owntv.core.settings.StartupMode.LAST_CHANNEL_GUIDE,
             tv.own.owntv.core.settings.StartupMode.LAST_CHANNEL_LIVE -> {
                 val ch = liveVm.lastWatchedLiveChannel()?.takeIf { liveVm.isVisibleToActiveProfile(it) }
                 val toGuide = startupMode == tv.own.owntv.core.settings.StartupMode.LAST_CHANNEL_GUIDE
                 if (ch != null && playerMode == PlayerMode.NONE) {
                     // The new Live page finds the channel itself, in its cards and in its timetable.
-                    liveVm.revealChannel(ch, preferRemembered = true)
+                    liveVm.revealChannel(ch, atStart = true)
                     onSelectSection(if (toGuide) MainSection.EPG else MainSection.LIVE_TV)
                 }
             }

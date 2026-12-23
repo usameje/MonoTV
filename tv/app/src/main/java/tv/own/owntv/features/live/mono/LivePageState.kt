@@ -196,13 +196,20 @@ internal class LivePageState(
 
     /** Home's rows, on the card used last. The view the lists open in stays. */
     private fun goHome() {
+        leaveToHome()
+        home.entering = true
+    }
+
+    /** Live was pressed in the tabs: Home, and focus stays on the tabs. */
+    fun homeFromTabs() { if (!atHome) leaveToHome() }
+
+    private fun leaveToHome() {
         if (host.guideAsked) host.onGuideClosed()
         leaveLocked()
         leaveLists()
         listed.cards.reset()
         page.places.toHome()
         page.search.end()
-        home.entering = true
     }
 
     /** Out of a locked category: its channel leaves the hero with it. */

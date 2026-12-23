@@ -225,8 +225,7 @@ internal fun <T : Any> MonoVodCategoryGridScreen(
         }
         val contentTop = if (noHero) heroBarHeight(lines) + spacing.sm.value else layout.rowTop(HeroMode.Browse)
         GridHero(hero, hasTitles, layout)
-        // Always visible on this page (the hub keeps its auto-hiding bar).
-        Box(Modifier.fillMaxWidth().padding(top = spacing.tvSafeVertical)) { monoBrowse.topBar() }
+        // The shell's bar stays over this page (the hub sends it away).
         Column(
             Modifier
                 .fillMaxSize()
