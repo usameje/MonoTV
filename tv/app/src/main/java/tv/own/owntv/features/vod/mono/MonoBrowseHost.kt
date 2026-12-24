@@ -13,6 +13,7 @@ import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.displayLabel
 import tv.own.owntv.features.shell.mono.MonoBarFade
+import tv.own.owntv.ui.components.mono.FirstScreenGateMemory
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.HeroPageState
 import tv.own.owntv.ui.shared.components.RatingSource
@@ -35,6 +36,8 @@ internal data class MonoBrowseHost(
     val trailerAllowed: Boolean,
     val activeProfileId: Long?,
     val activePlaylistId: Long,
+    /** Keeps each first-screen gate open across tab switches for this profile and playlist. */
+    val gateMemory: FirstScreenGateMemory,
     /** OK on a Continue watching card: plays it at once. */
     val continueActions: ContinueActions,
 )

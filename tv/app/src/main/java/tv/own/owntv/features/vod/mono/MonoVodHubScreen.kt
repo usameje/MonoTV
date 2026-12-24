@@ -30,11 +30,14 @@ import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.shell.mono.BarAwayEffect
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.ContentRow
+import tv.own.owntv.ui.components.mono.FirstScreenGate
+import tv.own.owntv.ui.components.mono.FirstScreenGatePage
 import tv.own.owntv.ui.components.mono.HeroCarousel
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.HeroPageState
 import tv.own.owntv.ui.components.mono.HeroRows
 import tv.own.owntv.ui.components.mono.HeroPage
+import tv.own.owntv.ui.components.mono.HeroSkeleton
 import tv.own.owntv.ui.components.mono.LandscapeCard
 import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.RowRestore
@@ -119,6 +122,8 @@ internal fun <T : Any> MonoVodHubScreen(
     ui: MonoHubUi<T>,
     cards: MonoCardTraits<T>,
     actions: MonoHubActions<T>,
+    dataReady: Boolean,
+    gatePage: FirstScreenGatePage,
     onEntryHook: (((() -> Boolean)?) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -137,21 +142,29 @@ internal fun <T : Any> MonoVodHubScreen(
     focus.row(HUB_ROW_RECENT).OnRowGone(ui.recentItems.isEmpty()) { context.toEntry() }
 
     BarAwayEffect(monoBrowse.barFade) { heroState.browsing }
-    HeroPage(
-        state = heroState,
-        listState = listState,
-        rowAreaKey = visibleRowKeys.firstOrNull(),
-        restore = hubRowRestore(context, visibleRowKeys),
-        onBackFromRows = monoBrowse.onFocusBar,
-        hintHidden = ui.hasAnyModal,
-        hero = { heroMod -> HubHero(context, heroMod) },
+    FirstScreenGate(
+        dataReady = dataReady,
+        memory = monoBrowse.gateMemory,
+        memoryKey = gatePage,
+        skeleton = { HeroSkeleton() },
         modifier = modifier,
     ) {
-        continueRow(context)
-        myListRow(context)
-        row(HUB_ROW_CATEGORIES, visible = true) { CategoriesRow(context) }
-        tmdbRows(context)
-        highlightRows(context)
+        HeroPage(
+            state = heroState,
+            listState = listState,
+            rowAreaKey = visibleRowKeys.firstOrNull(),
+            restore = hubRowRestore(context, visibleRowKeys),
+            onBackFromRows = monoBrowse.onFocusBar,
+            hintHidden = ui.hasAnyModal,
+            hero = { heroMod -> HubHero(context, heroMod) },
+            modifier = Modifier,
+        ) {
+            continueRow(context)
+            myListRow(context)
+            row(HUB_ROW_CATEGORIES, visible = true) { CategoriesRow(context) }
+            tmdbRows(context)
+            highlightRows(context)
+        }
     }
 }
 

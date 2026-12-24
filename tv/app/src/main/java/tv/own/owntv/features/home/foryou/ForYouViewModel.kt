@@ -86,9 +86,13 @@ class ForYouViewModel(
     private val _fallbackGuide = MutableStateFlow(GuideSliceState())
     val fallbackGuide: StateFlow<GuideSliceState> = _fallbackGuide.asStateFlow()
 
+    private val _continueArtReady = MutableStateFlow(false)
+    val continueArtReady: StateFlow<Boolean> = _continueArtReady.asStateFlow()
+
     var lastFocus: ForYouFocusTarget = ForYouFocusTarget.Hero
 
     private var loadJob: Job? = null
+    private var continueArtJob: Job? = null
     private var prefetchJob: Job? = null
     private var movieRatingsJob: Job? = null
     private var seriesRatingsJob: Job? = null
@@ -117,6 +121,9 @@ class ForYouViewModel(
         lastProfileId = pid
         loadJob?.cancel()
         prefetchJob?.cancel()
+        _newMovies.value = ForYouRowState(loading = true)
+        _newSeries.value = ForYouRowState(loading = true)
+        _continueArtReady.value = false
         loadJob = viewModelScope.launch {
             val moviesTask = async { loadMoviesRow(pid) }
             val seriesTask = async { loadSeriesRow(pid) }
@@ -127,7 +134,6 @@ class ForYouViewModel(
 
     private suspend fun loadMoviesRow(profileId: Long): List<ForYouResolveTarget> {
         val movies = runCatching { reader.loadNewMovies(profileId) }.getOrDefault(emptyList())
-        _newMovies.value = ForYouRowState(movies, loading = false)
         watchMovieLocalRatings(movies)
         val cached = runCatching { metadata.cachedMovieArtwork(movies) }.getOrDefault(emptyMap())
         if (cached.isNotEmpty()) {
@@ -137,12 +143,12 @@ class ForYouViewModel(
         if (posters.isNotEmpty()) {
             _cachedPosters.update { it + posters.mapKeys { (id, _) -> movieMetaKey(id) } }
         }
+        _newMovies.value = ForYouRowState(movies, loading = false)
         return movies.take(PREFETCH_PER_ROW).map { ForYouResolveTarget.Movie(it) }
     }
 
     private suspend fun loadSeriesRow(profileId: Long): List<ForYouResolveTarget> {
         val series = runCatching { reader.loadNewSeries(profileId) }.getOrDefault(emptyList())
-        _newSeries.value = ForYouRowState(series, loading = false)
         watchSeriesLocalRatings(series)
         val cached = runCatching { metadata.cachedSeriesArtwork(series) }.getOrDefault(emptyMap())
         if (cached.isNotEmpty()) {
@@ -152,6 +158,7 @@ class ForYouViewModel(
         if (posters.isNotEmpty()) {
             _cachedPosters.update { it + posters.mapKeys { (id, _) -> seriesMetaKey(id) } }
         }
+        _newSeries.value = ForYouRowState(series, loading = false)
         return series.take(PREFETCH_PER_ROW).map { ForYouResolveTarget.Series(it) }
     }
 
@@ -170,28 +177,39 @@ class ForYouViewModel(
     /** Cache-only lookup for Continue watching cards (zero network). */
     fun loadContinueCachedArtwork(items: List<LauncherContinuationItem>) {
         lastContinueItems = items
-        if (items.isEmpty()) return
-        viewModelScope.launch(Dispatchers.IO) {
-            val movieIds = items.filter { it.kind == LauncherContinuationKind.MOVIE }.map { it.sourceItemId }.distinct()
-            val episodeIds = items.filter { it.kind == LauncherContinuationKind.EPISODE }.map { it.targetItemId }.distinct()
-            val movies = if (movieIds.isEmpty()) emptyList() else movieDao.getByIds(movieIds)
-            val episodes = episodeIds.mapNotNull { seriesDao.getEpisodeById(it) }
-            val seriesIds = episodes.map { it.seriesId }.distinct()
-            val seriesList = if (seriesIds.isEmpty()) emptyList() else seriesDao.getSeriesByIds(seriesIds)
-            val movieArt = if (movies.isEmpty()) emptyMap() else metadata.cachedMovieArtwork(movies)
-            val seriesArt = if (seriesList.isEmpty()) emptyMap() else metadata.cachedSeriesArtwork(seriesList)
-            val epToSeries = episodes.associate { it.id to it.seriesId }
-            val updates = buildMap {
-                for (item in items) {
-                    val art = when (item.kind) {
-                        LauncherContinuationKind.MOVIE -> movieArt[item.sourceItemId]
-                        LauncherContinuationKind.EPISODE -> epToSeries[item.targetItemId]?.let { seriesArt[it] }
-                        LauncherContinuationKind.LIVE -> null
+        continueArtJob?.cancel()
+        if (items.isEmpty()) {
+            _continueArtReady.value = true
+            return
+        }
+        _continueArtReady.value = false
+        continueArtJob = viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val movieIds = items.filter { it.kind == LauncherContinuationKind.MOVIE }.map { it.sourceItemId }.distinct()
+                val episodeIds = items.filter { it.kind == LauncherContinuationKind.EPISODE }.map { it.targetItemId }.distinct()
+                val movies = if (movieIds.isEmpty()) emptyList() else movieDao.getByIds(movieIds)
+                val episodes = episodeIds.mapNotNull { seriesDao.getEpisodeById(it) }
+                val seriesIds = episodes.map { it.seriesId }.distinct()
+                val seriesList = if (seriesIds.isEmpty()) emptyList() else seriesDao.getSeriesByIds(seriesIds)
+                val movieArt = if (movies.isEmpty()) emptyMap() else metadata.cachedMovieArtwork(movies)
+                val seriesArt = if (seriesList.isEmpty()) emptyMap() else metadata.cachedSeriesArtwork(seriesList)
+                val epToSeries = episodes.associate { it.id to it.seriesId }
+                val updates = buildMap {
+                    for (item in items) {
+                        val art = when (item.kind) {
+                            LauncherContinuationKind.MOVIE -> movieArt[item.sourceItemId]
+                            LauncherContinuationKind.EPISODE -> epToSeries[item.targetItemId]?.let { seriesArt[it] }
+                            LauncherContinuationKind.LIVE -> null
+                        }
+                        if (art != null) put(continueMetaKey(item.stableKey), art)
                     }
-                    if (art != null) put(continueMetaKey(item.stableKey), art)
                 }
+                if (updates.isNotEmpty()) _cachedArtwork.update { it + updates }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
             }
-            if (updates.isNotEmpty()) _cachedArtwork.update { it + updates }
+            _continueArtReady.value = true
         }
     }
 

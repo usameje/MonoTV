@@ -92,6 +92,7 @@ private class MovieBrowseModel(
     override val allCount = hub.movieAllCount
     override val categoryCounts = hub.movieCategoryCounts
     override val artwork = hub.movieArtwork
+    override val hubReady = hub.movieHubReady
     override val trailerKeys = hub.movieTrailerKeys
     override val marks = hub.movieMarks
 
@@ -116,6 +117,7 @@ private class MovieBrowseModel(
     override fun setSearchQuery(query: String) = vm.setSearchQuery(query)
     override fun postersWanted(items: List<MovieEntity>) = vm.onPostersWanted(items)
     override val facts = hub.movieFacts.facts
+    override val factsSettled = hub.movieFacts.settled
     override val imdbRatings = hub.movieImdbRatings
     override fun requestFacts(item: MovieEntity) = hub.movieFacts.request(item)
     override fun focusFacts(item: MovieEntity) = hub.movieFacts.requestFocused(item)

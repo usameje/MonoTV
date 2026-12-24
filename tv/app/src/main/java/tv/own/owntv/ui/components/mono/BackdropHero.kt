@@ -414,6 +414,7 @@ internal fun HeroHeading(
     val colors = MonoThemeTokens.colors
     val typography = MonoThemeTokens.typography
     val hasLogo = logo != null && (logo as? String)?.isBlank() != true
+    val picture = rememberFirstScreenPicture(if (hasLogo) logo else null)
     // A fixed slot, so the 40dp under the tab bar never shrinks: logos and titles sit at its bottom start.
     Box(Modifier.fillMaxWidth().height(slot), contentAlignment = Alignment.BottomStart) {
     if (hasLogo) {
@@ -428,7 +429,11 @@ internal fun HeroHeading(
                 contentDescription = title,
                 contentScale = ContentScale.Fit,
                 alignment = Alignment.BottomStart,
-                onError = { onLogoError() },
+                onSuccess = { picture?.done() },
+                onError = {
+                    picture?.done()
+                    onLogoError()
+                },
                 modifier = Modifier
                     .widthIn(max = logoMaxWidth)
                     .heightIn(max = slot),
@@ -508,6 +513,7 @@ private fun BackdropImage(
     var useFallback by remember(image, fallback) { mutableStateOf(false) }
     val activeImage = if (useFallback && fallback != null) fallback else image
     val activeTopCrop = topCrop || (useFallback && fallback != null)
+    val picture = rememberFirstScreenPicture(activeImage)
     val request = remember(activeImage, activeTopCrop, context) {
         ImageRequest.Builder(context)
             .data(activeImage)
@@ -522,9 +528,17 @@ private fun BackdropImage(
         contentDescription = null,
         contentScale = ContentScale.Crop,
         alignment = if (activeTopCrop) Alignment.TopCenter else Alignment.Center,
-        onSuccess = { onLoaded() },
+        onSuccess = {
+            picture?.done()
+            onLoaded()
+        },
         onError = {
-            if (!useFallback && fallback != null) useFallback = true else onLoaded()
+            if (!useFallback && fallback != null) {
+                useFallback = true
+            } else {
+                picture?.done()
+                onLoaded()
+            }
         },
         modifier = Modifier.fillMaxSize(),
     )

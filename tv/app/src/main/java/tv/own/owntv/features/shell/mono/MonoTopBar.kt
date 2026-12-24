@@ -23,6 +23,7 @@ import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.weather.WeatherInfo
 import tv.own.owntv.ui.components.LocalInAppToast
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.FirstScreenGateMemory
 import tv.own.owntv.ui.components.mono.HeroPageState
 import tv.own.owntv.ui.components.mono.TabBar
 import tv.own.owntv.ui.components.mono.TabBarIcon
@@ -43,6 +44,8 @@ internal class MonoHomeHost(
     val onFocusBar: () -> Unit,
     val activeProfileId: Long?,
     val activePlaylistId: Long,
+    /** Keeps each first-screen gate open across tab switches for this profile and playlist. */
+    val gateMemory: FirstScreenGateMemory,
     /** A Continue watching card's actions: OK, "More details" and "Remove from Continue watching". */
     val continueActions: ContinueActions,
 )

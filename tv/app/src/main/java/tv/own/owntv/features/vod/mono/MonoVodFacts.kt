@@ -43,6 +43,9 @@ internal class MonoVodFacts<T : Any>(
     private var focusJob: Job? = null
     private val _facts = MutableStateFlow<Map<Long, MetadataCacheEntity>>(emptyMap())
     val facts: StateFlow<Map<Long, MetadataCacheEntity>> = _facts.asStateFlow()
+    /** Titles whose first details read finished: found, known missing, or failed. */
+    private val _settled = MutableStateFlow<Set<Long>>(emptySet())
+    val settled: StateFlow<Set<Long>> = _settled.asStateFlow()
 
     fun request(item: T) {
         if (asked.add(idOf(item))) scope.launch { load(item, gate) }
@@ -53,13 +56,17 @@ internal class MonoVodFacts<T : Any>(
         focusJob?.cancel()
         focusJob = scope.launch {
             val id = idOf(item)
-            if (id in complete) return@launch
+            if (id in complete) {
+                markSettled(id)
+                return@launch
+            }
             lookup.beforeStored()
             val row = readStored(item)
             if (row != null) {
                 keep(id, row)
                 if (!MetadataRepository.needsDetailsFetch(row, withTrailers = false)) {
                     complete.add(id)
+                    markSettled(id)
                     return@launch
                 }
             }
@@ -87,9 +94,18 @@ internal class MonoVodFacts<T : Any>(
         } catch (_: Exception) {
             asked.remove(id) // offline: ask again the next time the title is shown
             null
-        } ?: return
+        }
+        if (row == null) {
+            markSettled(id)
+            return
+        }
         keep(id, row)
         complete.add(id)
+        markSettled(id)
+    }
+
+    private fun markSettled(id: Long) {
+        _settled.update { it + id }
     }
 
     private fun keep(id: Long, row: MetadataCacheEntity) {
@@ -97,6 +113,7 @@ internal class MonoVodFacts<T : Any>(
             _facts.value = emptyMap()
             asked.clear() // dropped titles must be able to come back
             complete.clear()
+            _settled.value = emptySet()
             asked.add(id)
         }
         _facts.update { it + (id to row) }
@@ -108,6 +125,7 @@ internal class MonoVodFacts<T : Any>(
         asked.clear()
         complete.clear()
         _facts.value = emptyMap()
+        _settled.value = emptySet()
     }
 
     private companion object {

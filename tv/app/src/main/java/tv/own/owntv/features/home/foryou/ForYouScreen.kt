@@ -45,6 +45,8 @@ import tv.own.owntv.ui.components.mono.HeroPage
 import tv.own.owntv.ui.components.mono.HeroSkeleton
 import tv.own.owntv.ui.components.mono.LocalHeroLayout
 import tv.own.owntv.ui.components.mono.LocalHeroMode
+import tv.own.owntv.ui.components.mono.FirstScreenGate
+import tv.own.owntv.ui.components.mono.FirstScreenGatePage
 import tv.own.owntv.ui.components.mono.RowRestore
 import tv.own.owntv.ui.components.mono.SEE_ALL_FOCUS_KEY
 import tv.own.owntv.ui.components.ToastKind
@@ -84,6 +86,7 @@ internal fun ForYouScreen(
     val newSeriesState by forYouVm.newSeries.collectAsStateWithLifecycle()
     val cachedArtwork by forYouVm.cachedArtwork.collectAsStateWithLifecycle()
     val cachedPosters by forYouVm.cachedPosters.collectAsStateWithLifecycle()
+    val continueArtReady by forYouVm.continueArtReady.collectAsStateWithLifecycle()
     val panelMeta by forYouVm.panelMeta.collectAsStateWithLifecycle()
     val fallbackGuide by forYouVm.fallbackGuide.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -103,7 +106,9 @@ internal fun ForYouScreen(
     val continueItems = remember(homeState.config, homeState.continueMovies, homeState.continueSeries) {
         mergeContinueItems(homeState.config, homeState.continueMovies, homeState.continueSeries)
     }
-    LaunchedEffect(continueItems) { forYouVm.loadContinueCachedArtwork(continueItems) }
+    LaunchedEffect(monoHome.activeProfileId, monoHome.activePlaylistId, continueItems) {
+        forYouVm.loadContinueCachedArtwork(continueItems)
+    }
     LaunchedEffect(homeState.favoriteLive, homeState.favoriteGuide) {
         if (homeState.favoriteLive.isNotEmpty() && homeState.favoriteGuide.programmes.isEmpty()) {
             forYouVm.ensureFavoriteGuide(homeState.favoriteLive)
@@ -138,6 +143,14 @@ internal fun ForYouScreen(
 
     var activeSlideIndex by remember { mutableIntStateOf(0) }
     val activeTrending = (slides.getOrNull(activeSlideIndex) as? HeroSlide.Trending)?.item
+    val firstSlideTarget = remember(slides) {
+        when (val first = slides.firstOrNull()) {
+            is HeroSlide.Trending -> ForYouResolveTarget.Trending(first.item)
+            is HeroSlide.FallbackMovie -> ForYouResolveTarget.Movie(first.movie)
+            else -> null
+        }
+    }
+    LaunchedEffect(firstSlideTarget) { firstSlideTarget?.let(forYouVm::onCardRested) }
     LaunchedEffect(activeTrending?.stableKey) {
         if (activeTrending != null) {
             val idx = homeState.trendingItems.indexOfFirst { it.stableKey == activeTrending.stableKey }
@@ -150,9 +163,10 @@ internal fun ForYouScreen(
     val rowCardRequesters = remember { ForYouRowId.entries.associateWith { FocusRequester() } }
     val emptyActionFocus = remember { FocusRequester() }
 
-    val initialLoading = homeState.isLoading && newMoviesState.loading && newSeriesState.loading
-    val isEmpty = !initialLoading && !newMoviesState.loading && !newSeriesState.loading &&
-        slides.isEmpty() && visibleRows.isEmpty()
+    val initialLoading = homeState.isLoading || newMoviesState.loading || newSeriesState.loading
+    val heroDetailsReady = firstSlideTarget?.let { !needsFullPanelMetadata(panelMeta, it.metaKey) } ?: true
+    val pageReady = !initialLoading && continueArtReady && heroDetailsReady
+    val isEmpty = !initialLoading && slides.isEmpty() && visibleRows.isEmpty()
 
     // Back from Details or the player to a card: HeroPage scrolls its row in, the card takes focus when placed.
     val restoreCard = (forYouVm.lastFocus as? ForYouFocusTarget.Card)?.takeIf { restoreFocus && !initialLoading }
@@ -184,10 +198,16 @@ internal fun ForYouScreen(
     )
 
     Box(modifier) {
-        when {
-            initialLoading -> ForYouLoadingView(Modifier)
-            isEmpty -> ForYouEmptyView(emptyActionFocus, onSeeAllLive, Modifier)
-            else -> {
+        FirstScreenGate(
+            dataReady = pageReady,
+            memory = monoHome.gateMemory,
+            memoryKey = FirstScreenGatePage.FOR_YOU,
+            skeleton = { ForYouLoadingView(Modifier) },
+            modifier = Modifier,
+        ) {
+            if (isEmpty) {
+                ForYouEmptyView(emptyActionFocus, onSeeAllLive, Modifier)
+            } else {
                 val guide = if (homeState.favoriteGuide.channels.isNotEmpty()) homeState.favoriteGuide else fallbackGuide
                 ForYouPopulatedView(
                     monoHome = monoHome,

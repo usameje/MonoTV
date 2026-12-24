@@ -75,6 +75,7 @@ private class SeriesBrowseModel(
     override val allCount = hub.seriesAllCount
     override val categoryCounts = hub.seriesCategoryCounts
     override val artwork = hub.seriesArtwork
+    override val hubReady = hub.seriesHubReady
     override val trailerKeys = hub.seriesTrailerKeys
     override val marks = hub.seriesMarks
 
@@ -99,6 +100,7 @@ private class SeriesBrowseModel(
     override fun setSearchQuery(query: String) = vm.setSearchQuery(query)
     override fun postersWanted(items: List<SeriesEntity>) = vm.onPostersWanted(items)
     override val facts = hub.seriesFacts.facts
+    override val factsSettled = hub.seriesFacts.settled
     override val imdbRatings = hub.seriesImdbRatings
     override fun requestFacts(item: SeriesEntity) = hub.seriesFacts.request(item)
     override val seasonCounts = hub.seasonCounts.counts

@@ -113,12 +113,14 @@ private fun PosterArtwork(
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
+    val picture = rememberFirstScreenPicture(if (hasPoster) image else null)
     Box(Modifier.fillMaxSize().clip(shape)) {
         if (hasPoster) {
             AsyncImage(
                 model = image,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
+                onSuccess = { picture?.done() },
                 onError = { onError() },
                 modifier = Modifier.fillMaxSize(),
             )

@@ -96,6 +96,8 @@ internal interface MonoVodModel<T : Any> {
     val allCount: StateFlow<Int>
     val categoryCounts: StateFlow<Map<Long, Int>>
     val artwork: StateFlow<Map<Long, CachedArtwork>>
+    /** True once the hub's first lists and cached artwork are read. */
+    val hubReady: StateFlow<Boolean>
     val trailerKeys: StateFlow<Map<Long, String>>
     /** How far each started title is, by [id]. */
     val marks: StateFlow<Map<Long, PosterMark>>
@@ -124,6 +126,8 @@ internal interface MonoVodModel<T : Any> {
     fun postersWanted(items: List<T>)
     /** TMDB details asked for on demand, by local id. */
     val facts: StateFlow<Map<Long, MetadataCacheEntity>>
+    /** Local ids whose first TMDB details lookup settled (found, missing, or failed). */
+    val factsSettled: StateFlow<Set<Long>>
     /** IMDb scores of titles without a stored rating, by local id; there before their [facts]. */
     val imdbRatings: StateFlow<Map<Long, Double>>
     fun requestFacts(item: T)
