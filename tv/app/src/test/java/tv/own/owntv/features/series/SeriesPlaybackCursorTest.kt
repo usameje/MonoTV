@@ -6,9 +6,12 @@ import org.junit.Test
 import tv.own.owntv.core.database.entity.EpisodeEntity
 
 class SeriesPlaybackCursorTest {
-    private fun ep(season: Int, number: Int, series: Long = 1L) = EpisodeEntity(
+    private fun ep(
+        season: Int, number: Int, series: Long = 1L,
+        remoteId: String? = null, streamUrl: String = "u",
+    ) = EpisodeEntity(
         id = series * 10_000 + season * 100L + number, seriesId = series, seasonNumber = season, episodeNumber = number,
-        name = "S${season}E$number", streamUrl = "u",
+        name = "S${season}E$number", streamUrl = streamUrl, remoteId = remoteId,
     )
 
     /** Two seasons with a gap in the numbers, and Specials. */
@@ -35,6 +38,33 @@ class SeriesPlaybackCursorTest {
         assertEquals(ep(3, 1), nextSeasonOpener(show, ep(1, 2)))
         assertEquals(ep(0, 1), nextSeasonOpener(show, ep(3, 2)))
         assertNull(nextSeasonOpener(show, ep(0, 1)))
+    }
+
+    @Test fun finishedEpisode_matchesStalkerByContentKey_whenThePlayedUrlIsMinted() {
+        val stalkerShow = listOf(
+            ep(1, 1, remoteId = "101", streamUrl = "cmd-season-1"),
+            ep(1, 2, remoteId = "102", streamUrl = "cmd-season-1"),
+            ep(2, 1, remoteId = "201", streamUrl = "cmd-season-2"),
+        )
+        val finished = finishedEpisode(
+            stalkerShow,
+            sourceId = 7L,
+            currentContentKey = tv.own.owntv.core.player.enginePinKey(7L, "EPISODE", "102"),
+            currentUrl = "http://portal/minted/play/token-1",
+        )
+        assertEquals(stalkerShow[1], finished)
+        assertEquals(stalkerShow[2], nextSeasonOpener(stalkerShow, finished!!))
+    }
+
+    @Test fun finishedEpisode_withoutContentKey_fallsBackToTheStreamUrl() {
+        val rows = listOf(
+            ep(1, 1, streamUrl = "ep-1"),
+            ep(1, 2, streamUrl = "ep-2"),
+            ep(2, 1, streamUrl = "ep-3"),
+        )
+        val finished = finishedEpisode(rows, sourceId = 7L, currentContentKey = null, currentUrl = "ep-2")
+        assertEquals(rows[1], finished)
+        assertEquals(rows[2], nextSeasonOpener(rows, finished!!))
     }
 
     @Test fun anotherShowPlaying_leavesTheOpenPageAlone() {

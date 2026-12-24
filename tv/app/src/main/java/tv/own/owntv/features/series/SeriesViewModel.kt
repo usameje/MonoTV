@@ -548,13 +548,16 @@ class SeriesViewModel(
     private var playingQueue: PlayingQueue? = null
 
     /** A season's last episode finished with auto-play on — start the next season's first episode, if any.
-     *  Matches the just-finished episode by its stream URL (robust to in-season auto-advance). The next
-     *  season is the next in watching order: a gap in the numbering no longer ends the show, and the
-     *  Specials follow the finale rather than leading into Season 1. */
+     *  Matches the just-finished episode by its stable content key (robust to in-season auto-advance and
+     *  Stalker's per-play URLs), falling back to the stream URL for rows with no key. The next season is
+     *  the next in watching order: a gap in the numbering no longer ends the show, and the Specials follow
+     *  the finale rather than leading into Season 1. */
     private fun continueToNextSeason() {
-        val url = player.currentMediaUrl ?: return
+        val show = _openedSeries.value ?: return
         val all = episodes.value
-        val finished = all.firstOrNull { it.streamUrl == url } ?: return // not one of this series' episodes
+        val finished = finishedEpisode(
+            all, show.sourceId, player.currentMediaContentKey, player.currentMediaUrl,
+        ) ?: return // not one of this series' episodes
         val nextEpisode = nextSeasonOpener(all, finished) ?: return // no next season — series finished
         playEpisode(nextEpisode)
     }
