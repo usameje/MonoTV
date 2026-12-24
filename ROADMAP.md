@@ -150,7 +150,7 @@ Everything before the new interface is a `0.x` release, and **`v1.0.0` is the fi
 | Check before the next release: the playback parts moved in Task 08b have no unit tests, except player Back. | ⬜ غير منجز |
 | Top-tab shell, space still wasted under the bar (left by 09b): Home with a hero and its "Loading your library" note; the full details page and the guide's day page. The long-press menus in Movies, Series and Live, and the guide's pop-up menus, still sit at their old heights. | ⬜ غير منجز |
 | TV: the logic of the 2-level Movies/Series browse lives in `tv/` (`MonoVodHubViewModel`), not in a shared place. Move it for mobile (Task 19). The dock shell's screens went with Task 16. | ⬜ غير منجز |
-| `core/tools/i18n/check_number_locale.py` is not run by CI and fails: `XtreamCatalogReader.kt:98` formats the release date without `Locale.ROOT`, so an Arabic locale could store it in Arabic digits. | ⬜ غير منجز |
+| `core/tools/i18n/check_number_locale.py` is not run by CI and fails: `XtreamCatalogReader.kt:98` formats the release date without `Locale.ROOT`, so an Arabic locale could store it in Arabic digits. Fixed in PR #17; the script is still not run by CI. | ✅ منجز |
 | Some screens still format durations directly (Guide, Live, player HUD, Settings); fix in player/Live rewrites. | ⬜ غير منجز |
 | Old database upgrade tests from schema v2/v3/v7 fail (`no such column: nameKey`): `MIGRATION_7_8` creates `nameKey` indexes before the column exists. | ⬜ غير منجز |
 | Movies/Series: the Highest-rated count badge shows the total, not the count left after the vote floor. | ⬜ غير منجز |
@@ -158,7 +158,7 @@ Everything before the new interface is a `0.x` release, and **`v1.0.0` is the fi
 | Movies/Series: a custom category's "Date added" sort lists A–Z (the custom-category query only knows A–Z and provider order). | ⬜ غير منجز |
 | Movies/Series: search inside a category sorts in provider order instead of the chosen sort (`searchInCategory`). | ⬜ غير منجز |
 | Live: the live programme page and the Guide still show raw age codes (`TV-MA`) instead of the age badge (`+18`); fix in the Live rewrite. | ⬜ غير منجز |
-| Stalker: auto-next into the next season probably never starts. `SeriesViewModel.continueToNextSeason` finds the finished episode by its stored stream URL, but a Stalker URL is minted per play and never matches; match on the content key instead. Seen in the code, not on the TV. | ⬜ غير منجز |
+| Stalker: auto-next into the next season probably never starts. `SeriesViewModel.continueToNextSeason` finds the finished episode by its stored stream URL, but a Stalker URL is minted per play and never matches; match on the content key instead. Seen in the code, not on the TV. Fixed in PR #18; confirmed on the TV. | ✅ منجز |
 | mpv does not recognise the provider's filler clip yet (ExoPlayer only): it plays the clip instead of saying that the provider is not sending the channel. Fix in the player rewrite. | ⬜ غير منجز |
 | Both apps are dark only; the remaining light code goes with the old screens. | ⬜ غير منجز |
 | Mobile's next-episode card still counts down when auto-play next is off; fix when mobile moves to the new player. | ⬜ غير منجز |
