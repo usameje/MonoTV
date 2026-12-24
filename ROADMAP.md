@@ -24,7 +24,7 @@ Everything before the new interface is a `0.x` release, and **`v1.0.0` is the fi
 | Phase 5 — واجهة الموبايل الجديدة | `v0.6.x` |
 | Phase 6 — التحويل والإصدار | **`v1.0.0`** |
 
-- **Released so far:** `v0.1.0`, `v0.1.1`, `v0.1.2`, `v0.2.0` (2026-12-23), which already holds the new TV interface, and `v0.2.1` (2026-12-23, TMDB trending and lists on the Movies and Series pages), so the numbers in the table are behind the phases.
+- **Released so far:** `v0.1.0`, `v0.1.1`, `v0.1.2`, `v0.2.0` (2026-12-23), which already holds the new TV interface, `v0.2.1` (2026-12-23, TMDB trending and lists on the Movies and Series pages) and `v0.2.2` (2026-12-24, TMDB posters first, metadata language without a restart, IBM Plex Sans Arabic for subtitles, Stalker next season), so the numbers in the table are behind the phases.
 - Fixes between phases bump the patch number (`v0.5.1`, `v0.5.2`, …).
 - Publish `0.x` versions as normal GitHub Releases, **not** pre-releases: the in-app updater skips pre-releases.
 - `versionCode = MAJOR*10000 + MINOR*100 + PATCH` keeps working (`v0.1.0` → `100`, `v1.0.0` → `10000`), so every update installs over the previous one.
@@ -140,7 +140,7 @@ Everything before the new interface is a `0.x` release, and **`v1.0.0` is the fi
 | Local sync TV <-> mobile: pairing works and changes are received, but applying them fails with "sync error". | ⬜ غير منجز |
 | Mobile MoviePage/SeriesPage: year is hardcoded provider-first. | ⬜ غير منجز |
 | Mobile: changing the TMDB language does not call `clearCacheForLanguageChange()` (TV does). | ⬜ غير منجز |
-| TV: in-memory `resolvedMeta`/`cachedPosters` are not cleared when the mode or language changes (needs an app restart). | ⬜ غير منجز |
+| TV: in-memory `resolvedMeta`/`cachedPosters` are not cleared when the mode or language changes (needs an app restart). Fixed in PR #19 and, for the For you hero, PR #20; confirmed by the owner on the TV. | ✅ منجز |
 | Trending: clearing the TMDB key does not hide the Now Trending row until Home refreshes. | ⬜ غير منجز |
 | Trending: a kids profile can drop below 4 Now Trending items after adult-category filtering. | ⬜ غير منجز |
 | TV subtitles: Arabic subtitles clip at the bottom when using the Readex Pro subtitle font (dots under final `ي` missing; tails of `و`/`ل`/`ي` and drop shadow cut horizontally) because `readex_pro_variable.ttf` declares `hhea`/`sTypo` descent `-250` while Arabic glyphs reach `-473` (and `-787` with tashkeel), and `SubtitleOverlay` clips both at `androidx.tv.material3.Text`'s `CompositingStrategy.Offscreen` layout bounds and at its outer `.clip(RoundedCornerShape(8.dp))`. | ✅ منجز |
