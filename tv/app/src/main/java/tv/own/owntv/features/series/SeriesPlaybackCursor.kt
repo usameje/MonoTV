@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import tv.own.owntv.core.content.EpisodeOrder
 import tv.own.owntv.core.database.entity.EpisodeEntity
+import tv.own.owntv.core.player.enginePinKey
 
 /**
  * Where the open series stands: the season its page shows and the episode last played, which take focus when
@@ -58,6 +59,22 @@ internal fun nextUpEpisode(episodes: List<EpisodeEntity>, lastWatched: Long?, la
 internal fun nextSeasonOpener(episodes: List<EpisodeEntity>, finished: EpisodeEntity): EpisodeEntity? {
     val season = EpisodeOrder.seasonAfter(episodes.map { it.seasonNumber }, finished.seasonNumber) ?: return null
     return episodes.filter { it.seasonNumber == season }.minByOrNull { it.episodeNumber }
+}
+
+/**
+ * The episode the player has just finished: matched by its stable content key, so a Stalker URL minted
+ * per play still matches its stored row. Rows with no `remoteId` have no such key and fall back to the
+ * stream URL, as before.
+ */
+internal fun finishedEpisode(
+    episodes: List<EpisodeEntity>,
+    sourceId: Long,
+    currentContentKey: String?,
+    currentUrl: String?,
+): EpisodeEntity? = episodes.firstOrNull { episode ->
+    val key = enginePinKey(sourceId, "EPISODE", episode.remoteId)
+    if (key != null) key == currentContentKey
+    else currentUrl != null && episode.streamUrl == currentUrl
 }
 
 /**
