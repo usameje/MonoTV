@@ -27,7 +27,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.settings.SubtitleStyle
-import tv.own.owntv.core.theme.AppFontFamily
 import tv.own.owntv.ui.theme.LocalUiFontScaleFactor
 import tv.own.owntv.ui.theme.asComposeFamily
 
@@ -71,9 +70,9 @@ fun SubtitleOverlay(
 
     val alignment = anchor.alignment()
     val textAlign = anchor.textAlign()
-    val isReadexPro = styleOn && font == AppFontFamily.READEX_PRO
+    val tallLines = styleOn && font?.needsTallLines == true
     val fontSizeSp = 24f * textScale * sizeScale * uiFontCompensation
-    val lineHeightSp = if (isReadexPro) fontSizeSp * 1.5f else 30f * textScale * sizeScale * uiFontCompensation
+    val lineHeightSp = if (tallLines) fontSizeSp * 1.5f else 30f * textScale * sizeScale * uiFontCompensation
     val baseVerticalPad = 6.dp * sizeScale
     val extraVerticalPad = if (boxColor.alpha > 0f && textScale > 1f) baseVerticalPad * (textScale - 1f) else 0.dp
     val innerVerticalPad = baseVerticalPad + extraVerticalPad

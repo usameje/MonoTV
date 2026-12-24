@@ -22,6 +22,7 @@
     <string name="settings_font_poppins" translatable="false">Poppins</string>
     <string name="settings_font_plus_jakarta_sans" translatable="false">Plus Jakarta Sans</string>
     <string name="settings_font_readex_pro" translatable="false">Readex Pro</string>
+    <string name="settings_font_ibm_plex_sans_arabic" translatable="false">IBM Plex Sans Arabic</string>
     <string name="about_upstream_attribution" translatable="false">Based on OwnTV (GPL-3.0) by ahXN00</string>
     <!-- Film reconnect attempts as a count, "3×": a number and a sign, the same in every language. -->
     <string name="settings_vod_reconnects_value" translatable="false">%1$d×</string>

@@ -16,6 +16,7 @@ val AppFontFamily.mpvFamilyName: String
         AppFontFamily.POPPINS -> "Poppins"
         AppFontFamily.PLUS_JAKARTA_SANS -> "Plus Jakarta Sans"
         AppFontFamily.READEX_PRO -> "Readex Pro"
+        AppFontFamily.IBM_PLEX_SANS_ARABIC -> "IBM Plex Sans Arabic"
     }
 
 /**

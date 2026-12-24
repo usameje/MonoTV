@@ -2302,6 +2302,7 @@ private fun subtitleFontFamilyLabel(family: AppFontFamily): String = stringResou
         AppFontFamily.POPPINS -> R.string.settings_font_poppins
         AppFontFamily.PLUS_JAKARTA_SANS -> R.string.settings_font_plus_jakarta_sans
         AppFontFamily.READEX_PRO -> R.string.settings_font_readex_pro
+        AppFontFamily.IBM_PLEX_SANS_ARABIC -> R.string.settings_font_ibm_plex_sans_arabic
     },
 )
 
@@ -2330,7 +2331,7 @@ private fun SubtitlePreview(
     val textScale = if (enabled) scale else SubtitleStyle.SCALE_DEFAULT
     val baseStyle = tv.own.owntv.ui.theme.stageText(29, 400)
     val fontSize = baseStyle.fontSize * textScale
-    val isReadexPro = enabled && font == AppFontFamily.READEX_PRO
+    val tallLines = enabled && font?.needsTallLines == true
     val baseVertPad = 3.dp
     val extraVertPad = if (boxColor.alpha > 0f && textScale > 1f) baseVertPad * (textScale - 1f) else 0.dp
     val outerVertPad = (10.dp - extraVertPad).coerceAtLeast(0.dp)
@@ -2348,7 +2349,7 @@ private fun SubtitlePreview(
             style = baseStyle.copy(
                 color = textColor,
                 fontSize = fontSize,
-                lineHeight = if (isReadexPro) fontSize * 1.5f else baseStyle.lineHeight,
+                lineHeight = if (tallLines) fontSize * 1.5f else baseStyle.lineHeight,
                 lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
                     alignment = androidx.compose.ui.text.style.LineHeightStyle.Alignment.Proportional,
                     trim = androidx.compose.ui.text.style.LineHeightStyle.Trim.Both,

@@ -66,6 +66,14 @@ private val PoppinsFamily = FontFamily(
     Font(R.font.poppins_bold, FontWeight.Bold),
 )
 
+// Static files, no variable axis: one file per weight, exactly like Poppins.
+private val IbmPlexSansArabicFamily = FontFamily(
+    Font(R.font.ibm_plex_sans_arabic_regular, FontWeight.Normal),
+    Font(R.font.ibm_plex_sans_arabic_medium, FontWeight.Medium),
+    Font(R.font.ibm_plex_sans_arabic_semibold, FontWeight.SemiBold),
+    Font(R.font.ibm_plex_sans_arabic_bold, FontWeight.Bold),
+)
+
 fun AppFontFamily.asComposeFamily(): FontFamily = when (this) {
     AppFontFamily.LORA -> LoraFamily
     AppFontFamily.SYSTEM_SANS -> FontFamily.SansSerif
@@ -75,6 +83,7 @@ fun AppFontFamily.asComposeFamily(): FontFamily = when (this) {
     AppFontFamily.POPPINS -> PoppinsFamily
     AppFontFamily.PLUS_JAKARTA_SANS -> PlusJakartaSansFamily
     AppFontFamily.READEX_PRO -> ReadexProFamily
+    AppFontFamily.IBM_PLEX_SANS_ARABIC -> IbmPlexSansArabicFamily
 }
 
 /** Android/mpv equivalents used by subtitle renderers outside Compose typography. */
@@ -93,6 +102,7 @@ val AppFontFamily.subtitleFontResource: Int
         AppFontFamily.POPPINS -> R.font.poppins_regular
         AppFontFamily.PLUS_JAKARTA_SANS -> R.font.plus_jakarta_sans_variable
         AppFontFamily.READEX_PRO -> R.font.readex_pro_variable
+        AppFontFamily.IBM_PLEX_SANS_ARABIC -> R.font.ibm_plex_sans_arabic_regular
         AppFontFamily.SYSTEM_SANS,
         AppFontFamily.MONOSPACE,
         -> 0

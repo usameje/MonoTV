@@ -9,7 +9,11 @@ enum class AppFontFamily {
     DANCING_SCRIPT,
     POPPINS,
     PLUS_JAKARTA_SANS,
-    READEX_PRO;
+    READEX_PRO,
+    IBM_PLEX_SANS_ARABIC;
+
+    /** Needs the taller 1.5× subtitle line height: its Arabic descenders are cut off otherwise. */
+    val needsTallLines: Boolean get() = this == READEX_PRO || this == IBM_PLEX_SANS_ARABIC
 
     companion object {
         fun fromStored(value: String?, fallback: AppFontFamily): AppFontFamily =
