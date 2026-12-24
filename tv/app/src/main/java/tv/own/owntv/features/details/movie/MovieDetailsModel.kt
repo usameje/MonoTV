@@ -27,6 +27,7 @@ import tv.own.owntv.features.details.SimilarMoviesReader
 import tv.own.owntv.features.details.displayRating
 import tv.own.owntv.features.live.displayLabel
 import tv.own.owntv.features.movies.MovieViewModel
+import tv.own.owntv.features.vod.mono.detailsPoster
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.details.DetailsFacts
 import tv.own.owntv.ui.shared.details.DetailsFactsInput
@@ -167,8 +168,6 @@ private fun factsInput(
 private fun readSources(movie: MovieEntity, meta: MetadataCacheEntity?, mode: MetadataMode, localImdb: Double?): MovieSources {
     val tmdbWins = mode.tmdbWins
     val cleaned = TitleNormalizer.cleanTitle(movie.canonicalTitle, movie.name)
-    val tmdbPoster = MetadataImages.poster(meta?.posterPath)
-    val provPoster = movie.posterUrl?.takeIf { it.isNotBlank() }
     val year = (if (tmdbWins) meta?.year else null)
         ?: effectiveReleaseYear(movie.year, movie.releaseDate, movie.parsedYear)
         ?: meta?.year
@@ -177,7 +176,7 @@ private fun readSources(movie: MovieEntity, meta: MetadataCacheEntity?, mode: Me
         title = resolveDetailsTitle(meta?.title, cleaned, movie.name, tmdbWins),
         logoUrl = MetadataImages.logo(meta?.logoPath),
         backdropUrl = MetadataImages.backdrop(meta?.backdropPath, size = "w1280") ?: movie.backdropUrl?.takeIf { it.isNotBlank() },
-        posterUrl = if (tmdbWins) tmdbPoster ?: provPoster else provPoster ?: tmdbPoster,
+        posterUrl = detailsPoster(mode, movie.posterUrl, MetadataImages.poster(meta?.posterPath)),
         year = year?.toString()?.westernDigits(),
         genres = parseJsonStringList(meta?.genresJson),
         rating = rating,

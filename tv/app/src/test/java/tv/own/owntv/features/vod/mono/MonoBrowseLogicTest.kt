@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.core.metadata.MetadataType
 import tv.own.owntv.core.metadata.TmdbList
 import tv.own.owntv.core.live.LiveKey
@@ -191,6 +192,39 @@ class MonoBrowseLogicTest {
         assertEquals(listOf("a", "c"), visibleLoadedItems(listOf(0, 1, 2), 3) { listOf("a", null, "c")[it] })
         assertEquals(emptyList<String>(), visibleLoadedItems(listOf(0, 1), 0) { error("must not peek") })
         assertEquals(emptyList<String>(), visibleLoadedItems(listOf(-1), 3) { error("must not peek") })
+    }
+
+    @Test
+    fun `two rows after the visible ones are read too, and never past what is loaded`() {
+        assertEquals(listOf(0, 1, 2, 3, 4, 5, 6, 7), indicesWithRowsAfter(listOf(0, 1), columns = 2, rows = 3).take(8))
+        assertEquals((0..5).toList() + (6..15).toList(), indicesWithRowsAfter((0..5).toList(), columns = 5))
+        assertEquals(emptyList<Int>(), indicesWithRowsAfter(emptyList(), columns = 5))
+        // Only loaded titles are peeked: the extra indices past the list are dropped, placeholders skipped.
+        val peeked = mutableListOf<Int>()
+        val items = listOf("a", "b", null, "d")
+        val loaded = visibleLoadedItems(indicesWithRowsAfter(listOf(0, 1), columns = 2), items.size) { peeked += it; items[it] }
+        assertEquals(listOf("a", "b", "d"), loaded)
+        assertEquals(listOf(0, 1, 2, 3), peeked)
+    }
+
+    @Test
+    fun `a full poster cache keeps the titles being read and drops the rest`() {
+        val cache = (1L..501L).associateWith { "p$it" }
+        assertEquals(mapOf(7L to "p7", 9L to "p9"), trimmedPosters(cache, setOf(7L, 9L, 900L)))
+        // Not full yet: nothing is dropped.
+        assertEquals(cache, trimmedPosters(cache, setOf(7L), max = 501))
+    }
+
+    @Test
+    fun `details posters are TMDB first in both TMDB modes and provider first only in provider mode`() {
+        for (mode in MetadataMode.values().filter { it.enrich }) {
+            assertEquals("tmdb", detailsPoster(mode, "own", "tmdb"))
+            assertEquals("own", detailsPoster(mode, "own", null))
+            assertEquals("own", detailsPoster(mode, "own", " "))
+        }
+        assertEquals("own", detailsPoster(MetadataMode.PROVIDER, "own", "tmdb"))
+        assertEquals("tmdb", detailsPoster(MetadataMode.PROVIDER, " ", "tmdb"))
+        assertNull(detailsPoster(MetadataMode.TMDB_ONLY, null, null))
     }
 
     @Test

@@ -92,6 +92,7 @@ import tv.own.owntv.core.storage.StorageAccess
 import tv.own.owntv.core.storage.MediaFolders
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.features.vod.mono.trimmedPosters
 import tv.own.owntv.features.vod.mono.vodCategoryLabels
 import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -424,18 +425,17 @@ class MovieViewModel(
     )
 
     /**
-     * Poster fallback for grid/list tiles the provider gave no artwork for. Those show a placeholder
-     * even once the detail pane has resolved and cached a TMDB poster for the same title — most
-     * visibly under Date added, which puts a whole freshly-imported batch at the front.
+     * TMDB posters for grid/list tiles: a tile shows TMDB's poster first and the provider's only when TMDB
+     * has none cached or its picture fails to load.
      *
-     * The screen reports the on-screen posterless items and gets back whatever the cache already
-     * holds. Cache-only by design: a DB read, never a TMDB call, so scrolling costs no quota.
+     * The screen reports the on-screen titles and a little after them, and gets back whatever the cache
+     * already holds. Cache-only by design: a DB read, never a TMDB call, so scrolling costs no quota.
      */
     private val _posterProbe = MutableStateFlow<List<MovieEntity>>(emptyList())
     private val _cachedPosters = MutableStateFlow<Map<Long, String>>(emptyMap())
     val cachedPosters: StateFlow<Map<Long, String>> = _cachedPosters.asStateFlow()
 
-    fun onPosterlessVisible(movies: List<MovieEntity>) { _posterProbe.value = movies }
+    fun onPostersWanted(movies: List<MovieEntity>) { _posterProbe.value = movies }
 
     /** Source mode — the detail pane uses it to flip provider/TMDB field precedence. */
     val metadataMode: StateFlow<tv.own.owntv.core.metadata.MetadataMode> = settings.metadataMode
@@ -507,7 +507,8 @@ class MovieViewModel(
                     val found = runCatching { metadata.cachedMoviePosters(wanted) }.getOrDefault(emptyMap())
                     if (found.isEmpty()) return@collectLatest
                     // Bounded: a session spent browsing a 170k catalog would otherwise grow this forever.
-                    val base = if (_cachedPosters.value.size > 500) emptyMap() else _cachedPosters.value
+                    // The titles of this probe stay, or they would flip back to the provider's picture.
+                    val base = trimmedPosters(_cachedPosters.value, probe.mapTo(HashSet()) { it.id })
                     _cachedPosters.value = base + found
                 }
         }

@@ -148,11 +148,11 @@ internal fun monoHeroBadges(
     ),
 ).heroBadges()
 
-/** A card's picture and the one to use if that fails: the provider's, then TMDB's. */
+/** A card's picture and the one to use if that fails: TMDB's, then the provider's. */
 internal fun monoCardImages(provider: String?, tmdb: String?): Pair<String?, String?> {
     val own = provider?.takeIf { it.isNotBlank() }
     val other = tmdb?.takeIf { it.isNotBlank() }
-    return if (own != null) own to other else other to null
+    return if (other != null) other to own else own to null
 }
 
 /** What makes two catalogue entries the same title: the TMDB id, else the cleaned name and year. */

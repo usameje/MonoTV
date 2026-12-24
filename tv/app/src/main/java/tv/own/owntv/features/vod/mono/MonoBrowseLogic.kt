@@ -24,6 +24,39 @@ import tv.own.owntv.ui.shared.theme.MonoSpacing
 internal fun <T : Any> visibleLoadedItems(indices: List<Int>, itemCount: Int, peek: (Int) -> T?): List<T> =
     indices.filter { it in 0 until itemCount }.mapNotNull(peek)
 
+/** How many rows after the visible ones have their cached TMDB posters read, so scrolling shows no late swap. */
+private const val POSTER_ROWS_AHEAD = 2
+
+/**
+ * The visible grid indices plus the [rows] rows of [columns] after the last one. The extra indices may be past
+ * the loaded part: [visibleLoadedItems] peeks only what is loaded and never asks the pager for a page.
+ */
+internal fun indicesWithRowsAfter(visible: List<Int>, columns: Int, rows: Int = POSTER_ROWS_AHEAD): List<Int> {
+    val last = visible.maxOrNull() ?: return emptyList()
+    return visible + ((last + 1)..(last + columns.coerceAtLeast(1) * rows))
+}
+
+/** The most TMDB posters one list keeps in memory. */
+private const val MAX_CACHED_POSTERS = 500
+
+/**
+ * [cache] as it stays before [keep]'s new entries are added: whole while it is small, else only the entries of
+ * [keep] (the titles being read now), so that a title on screen never flips back to the provider's picture.
+ */
+internal fun trimmedPosters(cache: Map<Long, String>, keep: Set<Long>, max: Int = MAX_CACHED_POSTERS): Map<Long, String> =
+    if (cache.size > max) cache.filterKeys { it in keep } else cache
+
+/**
+ * A title's poster on the Details page and its similar titles: in both modes that use TMDB ([MetadataMode.enrich])
+ * TMDB's first, the provider's as the fallback; only [MetadataMode.PROVIDER] keeps the provider's first (TMDB's
+ * still fills in when it has none). Only the poster follows this rule.
+ */
+internal fun detailsPoster(mode: MetadataMode, provider: String?, tmdb: String?): String? {
+    val own = provider?.takeIf { it.isNotBlank() }
+    val other = tmdb?.takeIf { it.isNotBlank() }
+    return if (mode.enrich) other ?: own else own ?: other
+}
+
 /** The grid's columns and its card size, in dp. */
 internal data class GridFit(val columns: Int, val cardWidth: Float) {
     /** The hub card's 2:3 shape. */

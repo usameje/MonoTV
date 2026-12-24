@@ -64,7 +64,8 @@ internal fun <T : Any> MonoVodPosterCard(
         title = facts.title,
         image = poster,
         fallbackImage = fallback,
-        onImageError = { cards.requestArtwork(item) },
+        // With a fallback to show nothing is missing; asked for only when no picture is left.
+        onImageError = { if (fallback == null) cards.requestArtwork(item) },
         year = facts.year,
         rating = rating,
         ratingSource = ratingSource,

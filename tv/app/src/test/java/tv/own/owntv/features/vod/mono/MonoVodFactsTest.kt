@@ -6,9 +6,10 @@ import org.junit.Test
 class MonoVodFactsTest {
 
     @Test
-    fun cardImages_providerFirstWithTmdbAsFallback() {
-        assertEquals("own" to "tmdb", monoCardImages("own", "tmdb"))
+    fun cardImages_tmdbFirstWithProviderAsFallback() {
+        assertEquals("tmdb" to "own", monoCardImages("own", "tmdb"))
         assertEquals("own" to null, monoCardImages("own", null))
+        assertEquals("own" to null, monoCardImages("own", "  "))
         assertEquals("tmdb" to null, monoCardImages(null, "tmdb"))
         assertEquals("tmdb" to null, monoCardImages("  ", "tmdb"))
         assertEquals(null to null, monoCardImages("", ""))

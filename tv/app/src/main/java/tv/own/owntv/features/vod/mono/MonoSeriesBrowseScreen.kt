@@ -97,7 +97,7 @@ private class SeriesBrowseModel(
     override fun setSessionRatingFilter(option: RatingFilterOption?) = vm.setSessionRatingFilter(option)
     override fun refreshFavorites() = hub.refreshFavorites()
     override fun setSearchQuery(query: String) = vm.setSearchQuery(query)
-    override fun posterlessVisible(items: List<SeriesEntity>) = vm.onPosterlessVisible(items)
+    override fun postersWanted(items: List<SeriesEntity>) = vm.onPostersWanted(items)
     override val facts = hub.seriesFacts.facts
     override val imdbRatings = hub.seriesImdbRatings
     override fun requestFacts(item: SeriesEntity) = hub.seriesFacts.request(item)
@@ -176,7 +176,7 @@ internal fun buildSeriesHeroInfo(
         title = title,
         backdropUrl = MetadataImages.backdrop(cache?.backdropPath, size = "w1280")
             ?: series.backdropUrl?.takeIf { it.isNotBlank() },
-        posterFallbackUrl = posterUrl ?: MetadataImages.poster(cache?.posterPath),
+        posterFallbackUrl = monoCardImages(posterUrl, MetadataImages.poster(cache?.posterPath)).first,
         // The logo is the title drawn: not over a name the user gave.
         logoUrl = if (series.ownName == null) MetadataImages.logo(cache?.logoPath) else null,
         year = null,
@@ -214,7 +214,7 @@ internal fun seriesHubHeroContent(
         details = monoHeroFacts(parseJsonArray(facts?.genresJson), seasonsLabel, year?.toString(), listSeparator),
         ageRating = facts?.certification,
         logo = art?.logoUrl.takeIf { series.ownName == null },
-        posterFallback = series.posterUrl?.takeIf { it.isNotBlank() } ?: art?.posterUrl,
+        posterFallback = monoCardImages(series.posterUrl, art?.posterUrl).first,
         badges = monoHeroBadges(series.name, facts?.certification, series.qualityRank, series.advertisedCapabilities, series.subtitleLang),
         genresIndex = monoHeroGenresIndex(parseJsonArray(facts?.genresJson)),
         id = MetadataRepository.seriesLocalKey(series),
