@@ -178,12 +178,15 @@ private class BackdropTransitionState(
 private fun rememberBackdropTransition(content: HeroContent): BackdropTransitionState {
     val state = remember { BackdropTransitionState(content) }
     val animate = animationsOn
+    val gate = LocalFirstScreenGate.current
     val pictureFade = ownTvTween<Float>(IMAGE_FADE_MS)
     val wordsFade = ownTvTween<Float>(TEXT_FADE_MS)
     LaunchedEffect(content) {
+        val covered = gate?.isCovered == true
+        val doAnimate = animate && !covered
         val next = content.toPicture()
         // More about the title already described: its words fill in where they are, waiting for no picture.
-        if (content.id != null && content.id == state.words.id) {
+        if (covered || (content.id != null && content.id == state.words.id)) {
             state.words = content
             state.wordsAlpha.snapTo(1f)
         }
@@ -201,16 +204,16 @@ private fun rememberBackdropTransition(content: HeroContent): BackdropTransition
         coroutineScope {
             if (state.incoming != null) {
                 launch {
-                    if (animate) state.pictureAlpha.animateTo(1f, pictureFade)
+                    if (doAnimate) state.pictureAlpha.animateTo(1f, pictureFade)
                     state.picture = next
                     state.incoming = null
                 }
             }
             if (state.words != content) {
-                if (animate) state.wordsAlpha.animateTo(0f, wordsFade)
+                if (doAnimate) state.wordsAlpha.animateTo(0f, wordsFade)
                 state.words = content
             }
-            if (animate) state.wordsAlpha.animateTo(1f, wordsFade) else state.wordsAlpha.snapTo(1f)
+            if (doAnimate) state.wordsAlpha.animateTo(1f, wordsFade) else state.wordsAlpha.snapTo(1f)
         }
     }
     return state
@@ -511,8 +514,9 @@ private fun BackdropImage(
 ) {
     val context = LocalContext.current
     var useFallback by remember(image, fallback) { mutableStateOf(false) }
-    val activeImage = if (useFallback && fallback != null) fallback else image
-    val activeTopCrop = topCrop || (useFallback && fallback != null)
+    val hasFallback = fallback != null && fallback != image
+    val activeImage = if (useFallback && hasFallback) fallback else image
+    val activeTopCrop = topCrop || (useFallback && hasFallback)
     val picture = rememberFirstScreenPicture(activeImage)
     val request = remember(activeImage, activeTopCrop, context) {
         ImageRequest.Builder(context)
@@ -533,7 +537,7 @@ private fun BackdropImage(
             onLoaded()
         },
         onError = {
-            if (!useFallback && fallback != null) {
+            if (!useFallback && hasFallback) {
                 useFallback = true
             } else {
                 picture?.done()

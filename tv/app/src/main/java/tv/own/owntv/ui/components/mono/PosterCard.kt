@@ -66,7 +66,7 @@ fun PosterCard(
     var fallbackFailed by remember(fallbackImage) { mutableStateOf(false) }
     val shown = when {
         image != null && !imageFailed -> image
-        !fallbackFailed -> fallbackImage
+        fallbackImage != null && fallbackImage != image && !fallbackFailed -> fallbackImage
         else -> null
     }
     val hasPoster = shown != null
@@ -121,7 +121,10 @@ private fun PosterArtwork(
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 onSuccess = { picture?.done() },
-                onError = { onError() },
+                onError = {
+                    picture?.done()
+                    onError()
+                },
                 modifier = Modifier.fillMaxSize(),
             )
         } else {

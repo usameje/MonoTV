@@ -129,7 +129,10 @@ fun ChannelLogoTile(
                                 pending = (state.result.image as? BitmapImage)?.bitmap
                             }
                         }
-                        is AsyncImagePainter.State.Error -> loaded = false
+                        is AsyncImagePainter.State.Error -> {
+                            gatePicture?.done()
+                            loaded = false
+                        }
                         else -> Unit
                     }
                 },

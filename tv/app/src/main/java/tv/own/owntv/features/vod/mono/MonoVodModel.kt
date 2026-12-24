@@ -15,6 +15,7 @@ import tv.own.owntv.features.live.KeyedPages
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.customize.MoveTarget
 import tv.own.owntv.ui.components.InAppToastState
+import tv.own.owntv.ui.components.mono.FirstScreenGateMemory
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.components.RatingSource
@@ -98,6 +99,8 @@ internal interface MonoVodModel<T : Any> {
     val artwork: StateFlow<Map<Long, CachedArtwork>>
     /** True once the hub's first lists and cached artwork are read. */
     val hubReady: StateFlow<Boolean>
+    /** Keeps this hub's first-screen gate open across tab switches, Details and playback. */
+    val gateMemory: FirstScreenGateMemory
     val trailerKeys: StateFlow<Map<Long, String>>
     /** How far each started title is, by [id]. */
     val marks: StateFlow<Map<Long, PosterMark>>

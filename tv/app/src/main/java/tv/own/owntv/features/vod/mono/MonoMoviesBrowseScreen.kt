@@ -39,7 +39,7 @@ internal fun MonoMoviesBrowseScreen(
 ) {
     val vm: MovieViewModel = koinViewModel()
     val hubVm: MonoVodHubViewModel = koinViewModel()
-    ContinueFeedFromHome(hubVm)
+    ContinueFeedFromHome(hubVm, monoBrowse.activeProfileId, monoBrowse.activePlaylistId)
     val model = remember(vm, hubVm) { MovieBrowseModel(vm, hubVm) }
     MonoBrowseScreen(model, monoBrowse, restoreFocus, onRestored, onEntryHook, modifier)
 }
@@ -50,14 +50,37 @@ internal fun MonoMoviesBrowseScreen(
  * where For you keeps 10 mixed. The trending titles of the heroes come the same way.
  */
 @Composable
-internal fun ContinueFeedFromHome(hubVm: MonoVodHubViewModel) {
+internal fun ContinueFeedFromHome(
+    hubVm: MonoVodHubViewModel,
+    activeProfileId: Long?,
+    activePlaylistId: Long,
+) {
     val homeVm: tv.own.owntv.features.home.HomeViewModel = koinViewModel()
     val home by homeVm.uiState.collectAsStateWithLifecycle()
-    androidx.compose.runtime.LaunchedEffect(home.hubContinueMovies, home.hubContinueSeries) {
-        hubVm.setContinueFeed(home.hubContinueMovies, home.hubContinueSeries)
+    val scope = activeProfileId to activePlaylistId
+    val feedReady = !home.isLoading &&
+        home.loadedProfileId == activeProfileId &&
+        (home.loadedPlaylistId == null || home.loadedPlaylistId == activePlaylistId)
+    androidx.compose.runtime.LaunchedEffect(scope) {
+        hubVm.setExpectedHomeScope(scope)
     }
-    androidx.compose.runtime.LaunchedEffect(home.isLoading, home.hubTrendingMovies, home.hubTrendingSeries) {
-        if (!home.isLoading) hubVm.setTrending(home.hubTrendingMovies, home.hubTrendingSeries)
+    androidx.compose.runtime.LaunchedEffect(
+        feedReady,
+        scope,
+        home.hubContinueMovies,
+        home.hubContinueSeries,
+        home.hubTrendingMovies,
+        home.hubTrendingSeries,
+    ) {
+        if (feedReady) {
+            hubVm.setHomeFeed(
+                scope = scope,
+                continueMovies = home.hubContinueMovies,
+                continueSeries = home.hubContinueSeries,
+                trendingMovies = home.hubTrendingMovies,
+                trendingSeries = home.hubTrendingSeries,
+            )
+        }
     }
 }
 
@@ -93,6 +116,7 @@ private class MovieBrowseModel(
     override val categoryCounts = hub.movieCategoryCounts
     override val artwork = hub.movieArtwork
     override val hubReady = hub.movieHubReady
+    override val gateMemory = hub.movieGate
     override val trailerKeys = hub.movieTrailerKeys
     override val marks = hub.movieMarks
 

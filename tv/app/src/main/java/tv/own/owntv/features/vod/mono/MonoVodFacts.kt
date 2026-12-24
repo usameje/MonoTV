@@ -41,6 +41,8 @@ internal class MonoVodFacts<T : Any>(
     /** Titles whose details are complete: nothing more to ask. */
     private val complete = HashSet<Long>()
     private var focusJob: Job? = null
+    /** Incremented on [clear] so stale in-flight lookups never write into a new scope. */
+    private var generation = 0L
     private val _facts = MutableStateFlow<Map<Long, MetadataCacheEntity>>(emptyMap())
     val facts: StateFlow<Map<Long, MetadataCacheEntity>> = _facts.asStateFlow()
     /** Titles whose first details read finished: found, known missing, or failed. */
@@ -48,12 +50,14 @@ internal class MonoVodFacts<T : Any>(
     val settled: StateFlow<Set<Long>> = _settled.asStateFlow()
 
     fun request(item: T) {
-        if (asked.add(idOf(item))) scope.launch { load(item, gate) }
+        val gen = generation
+        if (asked.add(idOf(item))) scope.launch { load(item, gate, gen) }
     }
 
     /** The focused title: what is stored of it shortly after focus, [request] once focus has rested on it. */
     fun requestFocused(item: T) {
         focusJob?.cancel()
+        val gen = generation
         focusJob = scope.launch {
             val id = idOf(item)
             if (id in complete) {
@@ -62,6 +66,7 @@ internal class MonoVodFacts<T : Any>(
             }
             lookup.beforeStored()
             val row = readStored(item)
+            if (gen != generation) return@launch
             if (row != null) {
                 keep(id, row)
                 if (!MetadataRepository.needsDetailsFetch(row, withTrailers = false)) {
@@ -71,9 +76,10 @@ internal class MonoVodFacts<T : Any>(
                 }
             }
             lookup.beforeNetwork()
+            if (gen != generation) return@launch
             asked.add(id)
             // Its own job: moving on must not cancel a lookup that has started.
-            if (id !in complete) scope.launch { load(item, focusGate) }
+            if (id !in complete) scope.launch { load(item, focusGate, gen) }
         }
     }
 
@@ -85,16 +91,17 @@ internal class MonoVodFacts<T : Any>(
         null // the later lookup answers
     }
 
-    private suspend fun load(item: T, permits: Semaphore) {
+    private suspend fun load(item: T, permits: Semaphore, gen: Long) {
         val id = idOf(item)
         val row = try {
             permits.withPermit { fetch(item) }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            asked.remove(id) // offline: ask again the next time the title is shown
+            if (gen == generation) asked.remove(id) // offline: ask again the next time the title is shown
             null
         }
+        if (gen != generation) return
         if (row == null) {
             markSettled(id)
             return
@@ -121,6 +128,7 @@ internal class MonoVodFacts<T : Any>(
     }
 
     fun clear() {
+        generation += 1
         focusJob?.cancel()
         asked.clear()
         complete.clear()

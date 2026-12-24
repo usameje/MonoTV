@@ -67,7 +67,6 @@ import tv.own.owntv.features.shell.host.ShellNavigationHooks
 import tv.own.owntv.features.shell.host.shouldShowBrowseContent
 import tv.own.owntv.features.shell.rememberShellContentState
 import tv.own.owntv.ui.components.mono.HeroPageState
-import tv.own.owntv.ui.components.mono.FirstScreenGateMemory
 import tv.own.owntv.ui.components.mono.PillButton
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.LocalGlass
@@ -125,7 +124,6 @@ internal fun MonoShell(
 
     val focus = remember { MonoFocus() }
     val heroState = remember { HeroPageState() }
-    val gateMemory = remember(activeProfileId, activePlaylistId) { FirstScreenGateMemory() }
     val barFade = remember { MonoBarFade() }
     val selectedTab = heroState.selectedTab
     val screen = remember { FocusRequester() }
@@ -527,7 +525,6 @@ internal fun MonoShell(
                                                 onFocusBar = { selectAndFocusBar(MainSection.HOME) },
                                                 activeProfileId = activeProfileId,
                                                 activePlaylistId = activePlaylistId,
-                                                gateMemory = gateMemory,
                                                 continueActions = content.continueActions,
                                             )
                                         } else {
@@ -563,7 +560,6 @@ internal fun MonoShell(
                                                 trailerAllowed = playerMode == PlayerMode.NONE && !detailsFullBleed,
                                                 activeProfileId = activeProfileId,
                                                 activePlaylistId = activePlaylistId,
-                                                gateMemory = gateMemory,
                                                 continueActions = content.continueActions,
                                             )
                                         } else {

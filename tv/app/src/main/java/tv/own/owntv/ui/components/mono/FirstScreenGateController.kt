@@ -10,7 +10,7 @@ class FirstScreenGateController(
     private val settleDelayMs: Long = SETTLE_DELAY_MS,
     private val maxWaitMs: Long = MAX_WAIT_MS,
 ) {
-    /** Called when data readiness or pending pictures change; the UI schedules its next check on it. */
+    /** Called when a transition can change the next open time; the UI wakes its loop on it. */
     var onChanged: (() -> Unit)? = null
 
     private val pendingPictures = HashSet<Long>()
@@ -25,7 +25,7 @@ class FirstScreenGateController(
 
     /** Marks an already-opened page (remembered for this profile and playlist) without waiting again. */
     internal fun markOpened() {
-        opened = true
+        openNow()
     }
 
     /** Starts the hard wait limit. Later calls are ignored. */
@@ -49,8 +49,9 @@ class FirstScreenGateController(
         if (opened) return NO_PICTURE_TOKEN
         val token = nextPictureToken++
         pendingPictures.add(token)
+        val wasSettling = settleStartedAtMs != null
         settleStartedAtMs = null
-        onChanged?.invoke()
+        if (wasSettling) onChanged?.invoke()
         return token
     }
 
@@ -58,7 +59,7 @@ class FirstScreenGateController(
         if (token == NO_PICTURE_TOKEN) return
         if (!pendingPictures.remove(token)) return
         settleStartedAtMs = null
-        onChanged?.invoke()
+        if (dataReady && pendingPictures.isEmpty()) onChanged?.invoke()
     }
 
     /**
@@ -70,7 +71,7 @@ class FirstScreenGateController(
         if (opened) return true
         val shownAt = shownAtMs ?: return false
         if (nowMs - shownAt >= maxWaitMs) {
-            opened = true
+            openNow()
             return true
         }
         if (!dataReady || pendingPictures.isNotEmpty()) {
@@ -79,7 +80,7 @@ class FirstScreenGateController(
         }
         val settleStart = settleStartedAtMs ?: nowMs.also { settleStartedAtMs = it }
         if (nowMs - settleStart >= settleDelayMs) {
-            opened = true
+            openNow()
             return true
         }
         return false
@@ -96,9 +97,64 @@ class FirstScreenGateController(
         return minOf(maxRemaining, settleRemaining)
     }
 
+    private fun openNow() {
+        opened = true
+        pendingPictures.clear()
+        settleStartedAtMs = null
+    }
+
     companion object {
         const val SETTLE_DELAY_MS = 100L
         const val MAX_WAIT_MS = 4_000L
         const val NO_PICTURE_TOKEN = -1L
+    }
+}
+
+/**
+ * Remembers which pages already opened for the active profile and playlist, so returning from
+ * Details or the player or switching tabs does not show the skeleton again.
+ */
+class FirstScreenGateMemory {
+    private var activeScope: Any? = null
+    private val opened = HashSet<Any>()
+
+    fun isOpened(scope: Any?, page: Any): Boolean = scope == activeScope && page in opened
+
+    fun markOpened(scope: Any?, page: Any) {
+        if (scope != activeScope) {
+            activeScope = scope
+            opened.clear()
+        }
+        opened.add(page)
+    }
+
+    fun reset() {
+        activeScope = null
+        opened.clear()
+    }
+}
+
+/**
+ * A picture's pending ticket. Registration runs only when committed to composition (never for
+ * abandoned compositions), and duplicate or early [done] calls are safe.
+ */
+internal class FirstScreenGatePicture(
+    private val controller: FirstScreenGateController,
+) {
+    private var token = FirstScreenGateController.NO_PICTURE_TOKEN
+    private var finished = false
+
+    fun begin() {
+        if (finished || token != FirstScreenGateController.NO_PICTURE_TOKEN) return
+        token = controller.beginPicture()
+    }
+
+    fun done() {
+        finished = true
+        val current = token
+        if (current != FirstScreenGateController.NO_PICTURE_TOKEN) {
+            token = FirstScreenGateController.NO_PICTURE_TOKEN
+            controller.finishPicture(current)
+        }
     }
 }

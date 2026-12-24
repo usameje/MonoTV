@@ -39,7 +39,7 @@ internal fun MonoSeriesBrowseScreen(
 ) {
     val vm: SeriesViewModel = koinViewModel()
     val hubVm: MonoVodHubViewModel = koinViewModel()
-    ContinueFeedFromHome(hubVm)
+    ContinueFeedFromHome(hubVm, monoBrowse.activeProfileId, monoBrowse.activePlaylistId)
     val model = remember(vm, hubVm) { SeriesBrowseModel(vm, hubVm) }
     MonoBrowseScreen(model, monoBrowse, restoreFocus, onRestored, onEntryHook, modifier)
 }
@@ -76,6 +76,7 @@ private class SeriesBrowseModel(
     override val categoryCounts = hub.seriesCategoryCounts
     override val artwork = hub.seriesArtwork
     override val hubReady = hub.seriesHubReady
+    override val gateMemory = hub.seriesGate
     override val trailerKeys = hub.seriesTrailerKeys
     override val marks = hub.seriesMarks
 

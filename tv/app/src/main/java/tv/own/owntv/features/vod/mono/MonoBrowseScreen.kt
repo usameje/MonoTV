@@ -382,7 +382,7 @@ private fun <T : Any> MonoBrowseHub(context: MonoBrowseContext<T>, toast: (Int) 
     LaunchedEffect(slides, continueItems, favorites, topRated, recent, tmdbRows) {
         model.requestSeasonCounts((slides + continueItems + favorites + topRated + recent + tmdbRows.flatMap { it.items }).map(model::id).distinct())
     }
-    LaunchedEffect(slides) { slides.forEach(model::requestFacts) }
+    LaunchedEffect(slides, hubReady) { slides.forEach(model::requestFacts) }
     LaunchedEffect(slides.size) {
         val first = slides.firstOrNull() ?: return@LaunchedEffect
         delay(MonoBrowseMetrics.HeroDebounceMs)
@@ -395,6 +395,7 @@ private fun <T : Any> MonoBrowseHub(context: MonoBrowseContext<T>, toast: (Int) 
         ui = hubUi(context, slides, slides.map { trailerKeys[model.id(it)] }),
         cards = context.cards,
         actions = hubActions(context, toast),
+        gateMemory = model.gateMemory,
         dataReady = hubReady && firstSlideSettled,
         gatePage = if (model.series) FirstScreenGatePage.SERIES else FirstScreenGatePage.MOVIES,
         onEntryHook = context.onEntryHook,

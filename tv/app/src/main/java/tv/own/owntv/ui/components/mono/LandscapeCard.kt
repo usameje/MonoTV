@@ -91,7 +91,10 @@ private fun LandscapeArtwork(model: Any?, alignment: Alignment, onError: () -> U
         contentScale = ContentScale.Crop,
         alignment = alignment,
         onSuccess = { picture?.done() },
-        onError = { onError() },
+        onError = {
+            picture?.done()
+            onError()
+        },
         modifier = Modifier.fillMaxSize(),
     )
 }
