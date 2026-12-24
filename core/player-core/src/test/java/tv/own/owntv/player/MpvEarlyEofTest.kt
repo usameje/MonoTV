@@ -71,7 +71,7 @@ class MpvEarlyEofTest {
         val held = CountDownLatch(1)
         h.core.holdStop = held
         earlyEof()
-        h.advance(OwnTVPlayer.MPV_READ_TIMEOUT_MS + 500)
+        h.advance(MpvTimings.MPV_READ_TIMEOUT_MS + 500)
         assertEquals("no second connection while mpv may still hold its own", 0, probes.get())
         held.countDown()
         waitFor { h.core.loads.size > 1 }

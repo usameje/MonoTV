@@ -68,15 +68,15 @@ internal object MpvLoadOptions {
         // mpv's HLS open (see below), so the learned quirk has to disqualify it here too. Scoped to live —
         // the redirect is a live-endpoint behaviour, and a catch-up `.ts` from the same host is still raw.
         val effectiveHls = lower.substringBefore('?').endsWith(".m3u8") || (i.live && i.knownHlsHost)
-        val rawTs = (OwnTVPlayer.hasTsPath(i.url) || lower.contains("/timeshift/")) && !effectiveHls
+        val rawTs = (MpvFailurePolicy.hasTsPath(i.url) || lower.contains("/timeshift/")) && !effectiveHls
         // Make FFmpeg RECONNECT when a live server closes the HTTP connection (some drop the socket every
         // few seconds; without this mpv hits EOF → the app reconnects → a black/decoder-churn loop). NOT for
         // VOD/catch-up (live=false) — those have a real end and must be allowed to finish.
         // `reconnect_at_eof` keeps a CONTINUOUS stream going across mid-stream EOFs — but it also reconnects
         // on the EOF that ends a *finite* HTTP response (an HLS .m3u8 playlist, a redirect, …), looping
-        // forever during OPEN so the stream never starts. [OwnTVPlayer.streamLavfOptionsFor] owns that
+        // forever during OPEN so the stream never starts. [MpvFailurePolicy.streamLavfOptionsFor] owns that
         // distinction and is the single place stream-lavf-o is decided, for this path and the loadfile path alike.
-        val streamLavfO = OwnTVPlayer.streamLavfOptionsFor(i.url, i.live, effectiveHls)
+        val streamLavfO = MpvFailurePolicy.streamLavfOptionsFor(i.url, i.live, effectiveHls)
         set("stream-lavf-o", streamLavfO)
         // A film's own buffer and network timeout (Settings; 0 = Auto = the values used before).
         // Set on every load, live included, so a channel after a film gets the device's values back.
@@ -85,7 +85,7 @@ internal object MpvLoadOptions {
         // after a film never inherits the film's bigger cache. A low-memory trim since this load began
         // still wins — the trim is cleared only by the next load's restore.
         val filmBuffer = if (i.live) 0 else i.filmBufferSecs
-        val networkTimeout = if (i.live) OwnTVPlayer.LIVE_NETWORK_TIMEOUT_SECS else FilmNetwork.mpvTimeoutSecs(i.filmNetworkTimeoutSecs)
+        val networkTimeout = if (i.live) MpvTimings.LIVE_NETWORK_TIMEOUT_SECS else FilmNetwork.mpvTimeoutSecs(i.filmNetworkTimeoutSecs)
         set("network-timeout", networkTimeout.toString())
         var bufferLog: String? = null
         i.budget?.let { budget ->
@@ -154,7 +154,7 @@ internal object MpvLoadOptions {
         // every catch-up on that panel ran in software. The full probe reads
         // on to the first keyframe; an archive is not zapped, so the extra second is not paid per press.
         val trim = rawTs && !i.forceFullProbe && !i.archive
-        val demuxerOptions = OwnTVPlayer.demuxerLavfOptionsFor(trimmedRawTsProbe = trim, tolerant = i.tolerant)
+        val demuxerOptions = MpvFailurePolicy.demuxerLavfOptionsFor(trimmedRawTsProbe = trim, tolerant = i.tolerant)
         if (i.archive && rawTs) {
             // An archive also needs to read further than the full probe's default 5 s of stream time: on a
             // channel whose keyframes are further apart than that (an HEVC news channel), the probe ended

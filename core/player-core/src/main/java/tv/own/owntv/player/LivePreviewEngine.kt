@@ -4072,7 +4072,7 @@ class LivePreviewEngine(
 
         /** Grace for the old MediaCodec to tear down before its replacement is built (see [rebuildDecoderAndRetry]).
          *
-         *  ESTIMATED, and deliberately the same beat as `OwnTVPlayer.SURFACE_HANDOFF_MS` — it is the
+         *  ESTIMATED, and deliberately the same beat as `MpvTimings.SURFACE_HANDOFF_MS` — it is the
          *  same physical event (one decoder releasing before another claims it), just within a single
          *  engine rather than across two. If the measured value there ever moves, this should follow. */
         private const val DECODER_REBUILD_DELAY_MS = 500L

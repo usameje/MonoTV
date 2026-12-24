@@ -35,7 +35,7 @@ class MpvEngineTest {
         h.playFilm(F2)
         val reset = h.player.surfaceResetToken.value
         repeat(2) { h.core.taggedEnd(old) }
-        h.advance(OwnTVPlayer.CORE_RESET_SETTLE_MS + 100)
+        h.advance(MpvTimings.CORE_RESET_SETTLE_MS + 100)
         assertEquals(reset, h.player.surfaceResetToken.value)
     }
 
@@ -47,7 +47,7 @@ class MpvEngineTest {
         val reset = h.player.surfaceResetToken.value
         h.core.taggedLoaded(old)
         h.core.taggedEnd(h.core.entry)
-        h.advance(OwnTVPlayer.CORE_RESET_SETTLE_MS + 100)
+        h.advance(MpvTimings.CORE_RESET_SETTLE_MS + 100)
         assertTrue(h.player.surfaceResetToken.value > reset)
     }
 
@@ -124,17 +124,17 @@ class MpvEngineTest {
     fun liveDroppingMidPlayReconnectsSixTimesThenShowsLostConnection() {
         h.playLive(A)
         h.opened()
-        repeat(OwnTVPlayer.MAX_LIVE_RECONNECTS) { attempt ->
+        repeat(MpvFailurePolicy.MAX_LIVE_RECONNECTS) { attempt ->
             h.core.endFile(MpvEndFileReason.EOF)
             h.settle() // handled on the main thread
             assertTrue(h.player.buffering.value)
-            h.advance(OwnTVPlayer.LIVE_RECONNECT_DELAY_MS)
+            h.advance(MpvTimings.LIVE_RECONNECT_DELAY_MS)
             assertEquals("reconnect ${attempt + 1}", attempt + 2, h.core.loads.size)
             h.opened(positionSecs = 2L + attempt)
         }
         h.core.endFile(MpvEndFileReason.EOF)
-        h.advance(OwnTVPlayer.LIVE_RECONNECT_DELAY_MS * 2)
-        assertEquals(1 + OwnTVPlayer.MAX_LIVE_RECONNECTS, h.core.loads.size)
+        h.advance(MpvTimings.LIVE_RECONNECT_DELAY_MS * 2)
+        assertEquals(1 + MpvFailurePolicy.MAX_LIVE_RECONNECTS, h.core.loads.size)
         assertEquals(PlaybackFailure.LostConnection, h.player.error.value)
         assertFalse(h.player.buffering.value)
     }
@@ -245,13 +245,13 @@ class MpvEngineTest {
 
         h.opened(positionSecs = 24, durationSecs = 25)
         h.core.endFile(MpvEndFileReason.EOF)
-        h.advance(OwnTVPlayer.DECODER_RELEASE_MS + 100)
+        h.advance(MpvTimings.DECODER_RELEASE_MS + 100)
         assertEquals(order[1], h.player.currentMeta.value)
 
         h.player.cycleAudioRepeat()
         h.opened(positionSecs = 24, durationSecs = 25)
         h.core.endFile(MpvEndFileReason.EOF)
-        h.advance(OwnTVPlayer.DECODER_RELEASE_MS + 100)
+        h.advance(MpvTimings.DECODER_RELEASE_MS + 100)
         assertEquals(order[1], h.player.currentMeta.value)
         assertEquals(order[1].localFile?.location, h.core.loads.last())
         assertEquals(3, h.core.loads.size)
@@ -305,7 +305,7 @@ class MpvEngineTest {
         h.opened(positionSecs = 24, durationSecs = 25)
         assertTrue(h.player.isPlaying.value)
         h.core.endFile(MpvEndFileReason.EOF)
-        h.advance(OwnTVPlayer.DECODER_RELEASE_MS + 100)
+        h.advance(MpvTimings.DECODER_RELEASE_MS + 100)
         assertFalse(h.player.isPlaying.value)
         assertEquals(25_000L, h.player.position.value)
         assertEquals(listOf(file.location), h.core.loads)
@@ -320,11 +320,11 @@ class MpvEngineTest {
         h.playFilm(F1)
         h.opened(positionSecs = 600, durationSecs = 6_000)
         h.core.endFile(MpvEndFileReason.EOF)
-        h.advance(OwnTVPlayer.DECODER_RELEASE_MS + 100)
+        h.advance(MpvTimings.DECODER_RELEASE_MS + 100)
         assertEquals(listOf(F1, F1), h.core.loads)
         h.opened(positionSecs = 601, durationSecs = 6_000)
         h.core.endFile(MpvEndFileReason.EOF)
-        h.advance(OwnTVPlayer.DECODER_RELEASE_MS + 100)
+        h.advance(MpvTimings.DECODER_RELEASE_MS + 100)
         assertEquals(listOf(F1, F1), h.core.loads)
         assertEquals(PlaybackFailure.LostConnection, h.player.error.value)
     }
@@ -336,7 +336,7 @@ class MpvEngineTest {
         val resets = h.player.surfaceResetToken.value
         // The demuxer refused the file: END_FILE before FILE_LOADED.
         first.endFile(MpvEndFileReason.ERROR, -13)
-        h.advance(OwnTVPlayer.CORE_RESET_SETTLE_MS + 100)
+        h.advance(MpvTimings.CORE_RESET_SETTLE_MS + 100)
         assertTrue("the stuck core is destroyed", first.destroyed)
         // One surface recreate from the reset, one that arms the ExoPlayer start on the fresh surface.
         assertEquals(resets + 2, h.player.surfaceResetToken.value)
@@ -351,7 +351,7 @@ class MpvEngineTest {
         h.settle()
         // Inside the reset's settle wait, the user picks another film.
         h.playFilm(F2)
-        h.advance(OwnTVPlayer.CORE_RESET_SETTLE_MS + 100)
+        h.advance(MpvTimings.CORE_RESET_SETTLE_MS + 100)
         h.recreateSurface()
         assertEquals("a fresh core opens the new film", listOf(F2), h.core.loads)
         // Only the reset's own recreate: the ExoPlayer start for the first film was dropped.
@@ -369,7 +369,7 @@ class MpvEngineTest {
         h.settle()
         // The next programme picked inside the reset, as from the catch-up list.
         h.player.play(C2, isArchive = true, vodEngineOverride = tv.own.owntv.core.player.EnginePreference.MPV_FIRST)
-        h.advance(OwnTVPlayer.CORE_RESET_SETTLE_MS + 100)
+        h.advance(MpvTimings.CORE_RESET_SETTLE_MS + 100)
         h.recreateSurface()
         assertEquals(listOf(C2), h.core.loads)
         assertEquals("the rebuilt core keeps the hardware decoder", "mediacodec", h.core.props["hwdec"])
@@ -383,7 +383,7 @@ class MpvEngineTest {
         // The timeshift server has no HLS for this programme: END_FILE before FILE_LOADED.
         val first = h.core
         h.core.endFile(MpvEndFileReason.ERROR, -13)
-        h.advance(OwnTVPlayer.FALLBACK_RETRY_DELAY_MS + 100)
+        h.advance(MpvTimings.FALLBACK_RETRY_DELAY_MS + 100)
         assertFalse("mpv answered, so it is not rebuilt", first.destroyed)
         assertEquals("the same programme as .ts", listOf(H1, H1.removeSuffix(".m3u8") + ".ts"), h.core.loads)
     }
@@ -398,7 +398,7 @@ class MpvEngineTest {
         assertEquals("past the usual ten seconds, still waiting on the playlist", listOf(H1), h.core.loads)
         assertEquals("and mpv was not rebuilt meanwhile", cores, h.cores.size)
         h.advance(FilmWatchdog.ARCHIVE_HLS_OPEN_TIMEOUT_MS - 22_000 + 2_000)
-        h.advance(OwnTVPlayer.CORE_RESET_SETTLE_MS + 100)
+        h.advance(MpvTimings.CORE_RESET_SETTLE_MS + 100)
         h.recreateSurface()
         assertEquals("a fresh core asks for the programme as .ts", listOf(H1.removeSuffix(".m3u8") + ".ts"), h.core.loads)
     }
@@ -411,7 +411,7 @@ class MpvEngineTest {
         h.core.props["vo"] = "gpu"
         h.opened(positionSecs = 0)
         h.core.property("hwdec-current", "mediacodec-copy")
-        h.advance(OwnTVPlayer.DECODE_CHECK_MS + 500)
+        h.advance(MpvTimings.DECODE_CHECK_MS + 500)
         val report = LiveDiagnosticsLog.snapshot()
         assertTrue(report, report.contains("mpv decoder: hwdec-current='mediacodec-copy'"))
         assertTrue(report, report.contains("mpv decode check: hwdec-current="))
@@ -468,7 +468,7 @@ class MpvEngineTest {
         h.opened(positionSecs = 0)
         // The direct decoder never engaged, so the programme reopens in software...
         h.core.props["hwdec-current"] = "no"
-        h.advance(OwnTVPlayer.DECODE_CHECK_MS + 500)
+        h.advance(MpvTimings.DECODE_CHECK_MS + 500)
         assertEquals("reopened in software, from the start", listOf(C1, C1), h.core.loads)
         assertEquals("no", h.core.props["hwdec"])
         // ...where it loses too many frames.
