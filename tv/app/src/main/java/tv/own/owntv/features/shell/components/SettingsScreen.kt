@@ -1968,6 +1968,7 @@ internal fun fontFamilyLabel(family: AppFontFamily): String = stringResource(
         AppFontFamily.POPPINS -> R.string.settings_font_poppins
         AppFontFamily.PLUS_JAKARTA_SANS -> R.string.settings_font_plus_jakarta_sans
         AppFontFamily.READEX_PRO -> R.string.settings_font_readex_pro
+        AppFontFamily.IBM_PLEX_SANS_ARABIC -> R.string.settings_font_ibm_plex_sans_arabic
     },
 )
 

@@ -8466,6 +8466,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/StreamInfo.kt	5.1
 1	technical	player-core/src/main/java/tv/own/owntv/player/StreamInfo.kt	7.1
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleFonts.kt	Dancing Script
+1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleFonts.kt	IBM Plex Sans Arabic
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleFonts.kt	Lora
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleFonts.kt	Playfair Display
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleFonts.kt	Plus Jakarta Sans

@@ -48,7 +48,7 @@ Both `tv/` and `mobile/` stay independent Gradle projects and permanently wire `
 
 ## Key Customizations
 
-- **Typography:** Bundled **Readex Pro** (`ReadexPro[HEXP,wght].ttf`, SIL OFL 1.1) and set it as the default UI and subtitle font across `core/`, `tv/`, and `mobile/`.
+- **Typography:** Bundled **Readex Pro** (`ReadexPro[HEXP,wght].ttf`, SIL OFL 1.1) and set it as the default UI and subtitle font across `core/`, `tv/`, and `mobile/`. **IBM Plex Sans Arabic** (SIL OFL 1.1) is bundled as a further choice, for example for subtitles.
 - **Metadata & Search:**
   - Built-in TMDB key injected at build time (`TMDB_API_KEY`), used when you set no key of your own; a refused (401/403) or throttled (429) key is paused instead of retried.
   - Third-language fallback search: if a non-English TMDB search fails `TitleMatchScorer`, a single fallback search runs with `language=en-US` and full details are fetched in the user's preferred language.
