@@ -37,6 +37,7 @@ import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.features.vod.mono.MetadataSettingsReload
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 
@@ -93,10 +94,27 @@ class ForYouViewModel(
     private var seriesRatingsJob: Job? = null
     private var focusedRatingJob: Job? = null
     private val resolvingKeys = mutableSetOf<String>()
-    private val prefetchedKeys = mutableSetOf<String>()
+    private val prefetchedKeys = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private var lastProfileId: Long? = null
+    private var lastContinueItems: List<LauncherContinuationItem> = emptyList()
+
+    init {
+        MetadataSettingsReload(settings.metadataConfigFlow, viewModelScope) {
+            val localRatings = _panelMeta.value.mapNotNull { (key, panel) ->
+                panel.localImdbRating?.let { key to PanelMetadata(localImdbRating = it) }
+            }.toMap()
+            _panelMeta.value = localRatings
+            _cachedArtwork.value = emptyMap()
+            _cachedPosters.value = emptyMap()
+            prefetchedKeys.clear()
+            lastProfileId?.let(::refresh)
+            loadContinueCachedArtwork(lastContinueItems)
+        }
+    }
 
     fun refresh(profileId: Long?) {
         val pid = profileId?.takeIf { it >= 0 } ?: return
+        lastProfileId = pid
         loadJob?.cancel()
         prefetchJob?.cancel()
         loadJob = viewModelScope.launch {
@@ -151,6 +169,7 @@ class ForYouViewModel(
 
     /** Cache-only lookup for Continue watching cards (zero network). */
     fun loadContinueCachedArtwork(items: List<LauncherContinuationItem>) {
+        lastContinueItems = items
         if (items.isEmpty()) return
         viewModelScope.launch(Dispatchers.IO) {
             val movieIds = items.filter { it.kind == LauncherContinuationKind.MOVIE }.map { it.sourceItemId }.distinct()

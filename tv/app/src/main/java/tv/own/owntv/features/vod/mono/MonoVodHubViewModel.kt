@@ -364,6 +364,28 @@ internal class MonoVodHubViewModel(
     val seriesTrailerKeys: StateFlow<Map<Long, String>> = _seriesTrailerKeys.asStateFlow()
 
     init {
+        MetadataSettingsReload(settings.metadataConfigFlow, viewModelScope) {
+            movieFacts.clear()
+            seriesFacts.clear()
+            _movieArtwork.value = emptyMap()
+            _seriesArtwork.value = emptyMap()
+            _movieTrailerKeys.value = emptyMap()
+            _seriesTrailerKeys.value = emptyMap()
+            val movies = (
+                _movieSlides.value + _movieTopRated.value + _movieRecent.value +
+                    movieFavorites.value + movieContinue.value +
+                    movieTmdbRows.value.flatMap { it.items }
+                ).distinctBy { it.id }
+            val series = (
+                _seriesSlides.value + _seriesTopRated.value + _seriesRecent.value +
+                    seriesFavorites.value + seriesContinue.value +
+                    seriesTmdbRows.value.flatMap { it.items }
+                ).distinctBy { it.id }
+            viewModelScope.launch {
+                warmMovieArtwork(movies)
+                warmSeriesArtwork(series)
+            }
+        }
         viewModelScope.launch {
             var shown: ScopeKey? = null
             movieLists.collect { lists ->

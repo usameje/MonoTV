@@ -1596,17 +1596,18 @@ class SettingsViewModel(
         settings.metadataLanguage.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
 
     /**
-     * Persist the metadata language and wipe the cached TMDB detail rows, which hold text in the *old*
-     * language under a language-agnostic key — without the wipe the change wouldn't show until the 60-day
-     * TTL expired. Runs under NonCancellable so navigating away mid-write can't leave a half-cleared cache
-     * paired with the new language. Matches are kept (title→tmdbId doesn't depend on language).
+     * Persist the metadata language. [MetadataRepository.clearCacheForLanguageChange] drops only cached
+     * negative matches, which have no language in their key; positive detail rows are keyed by language,
+     * so the new language misses and fetches on its own. The clear runs before the new language is
+     * written so open screens reload only after it finished. Runs under NonCancellable so navigating
+     * away mid-write can't leave a half-cleared cache paired with the new language.
      */
     fun setMetadataLanguage(code: String) {
         viewModelScope.launch {
             withContext(NonCancellable) {
-                settings.setMetadataLanguage(code)
                 runCatching { metadataRepository.clearCacheForLanguageChange() }
                     .onFailure { Log.w("SettingsViewModel", "Metadata cache wipe after language change failed: ${it.message}") }
+                settings.setMetadataLanguage(code)
             }
         }
     }
