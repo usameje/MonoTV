@@ -375,7 +375,8 @@ private fun <T : Any> MonoBrowseHub(context: MonoBrowseContext<T>, toast: (Int) 
     val continueItems by model.continueItems.collectAsStateWithLifecycle()
     val favorites by model.favorites.collectAsStateWithLifecycle()
     val trailerKeys by model.trailerKeys.collectAsStateWithLifecycle()
-    val hubReady by model.hubReady.collectAsStateWithLifecycle()
+    val readyScope by model.readyScope.collectAsStateWithLifecycle()
+    val hubReady = readyScope == HubScope.of(context.host.activeProfileId, context.host.activePlaylistId)
     val factsSettled by model.factsSettled.collectAsStateWithLifecycle()
     LaunchedEffect(slides.isNotEmpty()) { if (slides.isNotEmpty()) VodPerf.page(model.series, "slides", slides.size) }
     LaunchedEffect(topRated.isNotEmpty()) { if (topRated.isNotEmpty()) VodPerf.page(model.series, "highlights", topRated.size) }

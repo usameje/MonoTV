@@ -75,8 +75,8 @@ private class SeriesBrowseModel(
     override val allCount = hub.seriesAllCount
     override val categoryCounts = hub.seriesCategoryCounts
     override val artwork = hub.seriesArtwork
-    override val hubReady = hub.seriesHubReady
-    override val gateMemory = hub.seriesGate
+    override val readyScope = hub.seriesReadyScope
+    override val gateMemory = hub.gateMemory
     override val trailerKeys = hub.seriesTrailerKeys
     override val marks = hub.seriesMarks
 

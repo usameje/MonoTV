@@ -57,10 +57,11 @@ internal fun ContinueFeedFromHome(
 ) {
     val homeVm: tv.own.owntv.features.home.HomeViewModel = koinViewModel()
     val home by homeVm.uiState.collectAsStateWithLifecycle()
-    val scope = activeProfileId to activePlaylistId
+    val scope = HubScope.of(activeProfileId, activePlaylistId)
+    val loadedPlaylist = home.loadedPlaylistId?.let(HubScope::normalizePlaylist)
     val feedReady = !home.isLoading &&
         home.loadedProfileId == activeProfileId &&
-        (home.loadedPlaylistId == null || home.loadedPlaylistId == activePlaylistId)
+        (loadedPlaylist == null || loadedPlaylist == scope.playlistId)
     androidx.compose.runtime.LaunchedEffect(scope) {
         hubVm.setExpectedHomeScope(scope)
     }
@@ -115,8 +116,8 @@ private class MovieBrowseModel(
     override val allCount = hub.movieAllCount
     override val categoryCounts = hub.movieCategoryCounts
     override val artwork = hub.movieArtwork
-    override val hubReady = hub.movieHubReady
-    override val gateMemory = hub.movieGate
+    override val readyScope = hub.movieReadyScope
+    override val gateMemory = hub.gateMemory
     override val trailerKeys = hub.movieTrailerKeys
     override val marks = hub.movieMarks
 

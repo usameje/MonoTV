@@ -130,7 +130,6 @@ class ForYouViewModel(
         loadJob?.cancel()
         prefetchJob?.cancel()
         if (scopeChanged) {
-            firstScreenGate.reset()
             continueArtJob?.cancel()
             _cachedArtwork.value = emptyMap()
             _cachedPosters.value = emptyMap()
@@ -206,7 +205,7 @@ class ForYouViewModel(
         }
         val scope = lastScope
         continueArtJob = viewModelScope.launch(Dispatchers.IO) {
-            val updates = try {
+            val updates: Map<String, CachedArtwork> = try {
                 val movieIds = items.filter { it.kind == LauncherContinuationKind.MOVIE }.map { it.sourceItemId }.distinct()
                 val episodeIds = items.filter { it.kind == LauncherContinuationKind.EPISODE }.map { it.targetItemId }.distinct()
                 val movies = if (movieIds.isEmpty()) emptyList() else movieDao.getByIds(movieIds)

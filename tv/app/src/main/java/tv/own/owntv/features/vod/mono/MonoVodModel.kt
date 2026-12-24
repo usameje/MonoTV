@@ -97,8 +97,8 @@ internal interface MonoVodModel<T : Any> {
     val allCount: StateFlow<Int>
     val categoryCounts: StateFlow<Map<Long, Int>>
     val artwork: StateFlow<Map<Long, CachedArtwork>>
-    /** True once the hub's first lists and cached artwork are read. */
-    val hubReady: StateFlow<Boolean>
+    /** The (profile, playlist) whose hub lists and cached artwork are ready, or null while loading. */
+    val readyScope: StateFlow<HubScope?>
     /** Keeps this hub's first-screen gate open across tab switches, Details and playback. */
     val gateMemory: FirstScreenGateMemory
     val trailerKeys: StateFlow<Map<Long, String>>

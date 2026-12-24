@@ -213,44 +213,46 @@ internal fun ForYouScreen(
             onRestored = onRestored,
             onEntryHook = onEntryHook,
         )
-        if (isEmpty) {
-            ForYouEmptyView(emptyActionFocus, onSeeAllLive, Modifier)
-        } else {
-            val guide = if (homeState.favoriteGuide.channels.isNotEmpty()) homeState.favoriteGuide else fallbackGuide
-            ForYouPopulatedView(
-                monoHome = monoHome,
-                homeVm = homeVm,
-                forYouVm = forYouVm,
-                homeState = homeState,
-                trailerAllowed = trailerAllowed,
-                slides = slides,
-                activeSlideIndex = activeSlideIndex,
-                onSlideChanged = { activeSlideIndex = it },
-                visibleRows = visibleRows,
-                continueItems = continueItems,
-                newMovies = newMoviesState.items,
-                newSeries = newSeriesState.items,
-                guide = guide,
-                cachedArtwork = cachedArtwork,
-                cachedPosters = cachedPosters,
-                panelMeta = panelMeta,
-                heroListState = heroListState,
-                rowListStates = rowListStates,
-                rowCardRequesters = rowCardRequesters,
-                restore = rowRestore,
-                scope = scope,
-                onPlayMovie = onPlayMovie,
-                continueWatching = continueWatching,
-                onPlayChannel = onPlayChannel,
-                onOpenMovie = onOpenMovie,
-                onOpenSeries = onOpenSeries,
-                onSeeAllMovies = onSeeAllMovies,
-                onSeeAllSeries = onSeeAllSeries,
-                onSeeAllLive = onSeeAllLive,
-                onChildFocused = onChildFocused,
-                onFocusedCardChanged = { focusedCard = it },
-                modifier = Modifier,
-            )
+        when {
+            initialLoading && slides.isEmpty() && visibleRows.isEmpty() -> ForYouLoadingView(Modifier)
+            isEmpty -> ForYouEmptyView(emptyActionFocus, onSeeAllLive, Modifier)
+            else -> {
+                val guide = if (homeState.favoriteGuide.channels.isNotEmpty()) homeState.favoriteGuide else fallbackGuide
+                ForYouPopulatedView(
+                    monoHome = monoHome,
+                    homeVm = homeVm,
+                    forYouVm = forYouVm,
+                    homeState = homeState,
+                    trailerAllowed = trailerAllowed,
+                    slides = slides,
+                    activeSlideIndex = activeSlideIndex,
+                    onSlideChanged = { activeSlideIndex = it },
+                    visibleRows = visibleRows,
+                    continueItems = continueItems,
+                    newMovies = newMoviesState.items,
+                    newSeries = newSeriesState.items,
+                    guide = guide,
+                    cachedArtwork = cachedArtwork,
+                    cachedPosters = cachedPosters,
+                    panelMeta = panelMeta,
+                    heroListState = heroListState,
+                    rowListStates = rowListStates,
+                    rowCardRequesters = rowCardRequesters,
+                    restore = rowRestore,
+                    scope = scope,
+                    onPlayMovie = onPlayMovie,
+                    continueWatching = continueWatching,
+                    onPlayChannel = onPlayChannel,
+                    onOpenMovie = onOpenMovie,
+                    onOpenSeries = onOpenSeries,
+                    onSeeAllMovies = onSeeAllMovies,
+                    onSeeAllSeries = onSeeAllSeries,
+                    onSeeAllLive = onSeeAllLive,
+                    onChildFocused = onChildFocused,
+                    onFocusedCardChanged = { focusedCard = it },
+                    modifier = Modifier,
+                )
+            }
         }
     }
     continueWatching.Panel()

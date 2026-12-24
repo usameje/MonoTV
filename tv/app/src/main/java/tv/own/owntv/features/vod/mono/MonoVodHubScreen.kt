@@ -147,7 +147,7 @@ internal fun <T : Any> MonoVodHubScreen(
     FirstScreenGate(
         dataReady = dataReady,
         memory = gateMemory,
-        scopeKey = monoBrowse.activeProfileId to monoBrowse.activePlaylistId,
+        scopeKey = HubScope.of(monoBrowse.activeProfileId, monoBrowse.activePlaylistId),
         pageKey = gatePage,
         skeleton = { HeroSkeleton() },
         modifier = modifier,

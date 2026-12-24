@@ -127,11 +127,6 @@ class FirstScreenGateMemory {
         }
         opened.add(page)
     }
-
-    fun reset() {
-        activeScope = null
-        opened.clear()
-    }
 }
 
 /**

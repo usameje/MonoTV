@@ -172,8 +172,5 @@ class FirstScreenGateControllerTest {
         memory.markOpened(scopeB, FirstScreenGatePage.FOR_YOU)
         assertTrue(memory.isOpened(scopeB, FirstScreenGatePage.FOR_YOU))
         assertFalse(memory.isOpened(scopeA, FirstScreenGatePage.FOR_YOU))
-
-        memory.reset()
-        assertFalse(memory.isOpened(scopeB, FirstScreenGatePage.FOR_YOU))
     }
 }
