@@ -3,6 +3,7 @@ package tv.own.owntv.features.home.foryou
 import tv.own.owntv.ui.shared.details.pickOverview
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -38,6 +39,7 @@ import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.vod.mono.MetadataSettingsReload
+import tv.own.owntv.ui.components.mono.FirstScreenGateMemory
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 
@@ -86,16 +88,23 @@ class ForYouViewModel(
     private val _fallbackGuide = MutableStateFlow(GuideSliceState())
     val fallbackGuide: StateFlow<GuideSliceState> = _fallbackGuide.asStateFlow()
 
+    private val _continueArtKeys = MutableStateFlow<List<String>?>(null)
+    val continueArtKeys: StateFlow<List<String>?> = _continueArtKeys.asStateFlow()
+
+    /** Keeps the For you gate open across tab switches, Details and playback for one profile and playlist. */
+    val firstScreenGate = FirstScreenGateMemory()
+
     var lastFocus: ForYouFocusTarget = ForYouFocusTarget.Hero
 
     private var loadJob: Job? = null
+    private var continueArtJob: Job? = null
     private var prefetchJob: Job? = null
     private var movieRatingsJob: Job? = null
     private var seriesRatingsJob: Job? = null
     private var focusedRatingJob: Job? = null
     private val resolvingKeys = mutableSetOf<String>()
     private val prefetchedKeys = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
-    private var lastProfileId: Long? = null
+    private var lastScope: Pair<Long, Long>? = null
     private var lastContinueItems: List<LauncherContinuationItem> = emptyList()
 
     init {
@@ -107,16 +116,34 @@ class ForYouViewModel(
             _cachedArtwork.value = emptyMap()
             _cachedPosters.value = emptyMap()
             prefetchedKeys.clear()
-            lastProfileId?.let(::refresh)
+            lastScope?.let { (pid, playlistId) -> refresh(pid, playlistId) }
             loadContinueCachedArtwork(lastContinueItems)
         }
     }
 
-    fun refresh(profileId: Long?) {
+    fun refresh(profileId: Long?, playlistId: Long = 0L) {
         val pid = profileId?.takeIf { it >= 0 } ?: return
-        lastProfileId = pid
+        val scope = pid to playlistId
+        val firstLoad = lastScope == null
+        val scopeChanged = lastScope != null && lastScope != scope
+        lastScope = scope
         loadJob?.cancel()
         prefetchJob?.cancel()
+        if (scopeChanged) {
+            continueArtJob?.cancel()
+            _cachedArtwork.value = emptyMap()
+            _cachedPosters.value = emptyMap()
+            _panelMeta.value = emptyMap()
+            _fallbackGuide.value = GuideSliceState()
+            _continueArtKeys.value = null
+            prefetchedKeys.clear()
+            resolvingKeys.clear()
+            lastFocus = ForYouFocusTarget.Hero
+        }
+        if (firstLoad || scopeChanged) {
+            _newMovies.value = ForYouRowState(loading = true)
+            _newSeries.value = ForYouRowState(loading = true)
+        }
         loadJob = viewModelScope.launch {
             val moviesTask = async { loadMoviesRow(pid) }
             val seriesTask = async { loadSeriesRow(pid) }
@@ -127,7 +154,6 @@ class ForYouViewModel(
 
     private suspend fun loadMoviesRow(profileId: Long): List<ForYouResolveTarget> {
         val movies = runCatching { reader.loadNewMovies(profileId) }.getOrDefault(emptyList())
-        _newMovies.value = ForYouRowState(movies, loading = false)
         watchMovieLocalRatings(movies)
         val cached = runCatching { metadata.cachedMovieArtwork(movies) }.getOrDefault(emptyMap())
         if (cached.isNotEmpty()) {
@@ -137,12 +163,12 @@ class ForYouViewModel(
         if (posters.isNotEmpty()) {
             _cachedPosters.update { it + posters.mapKeys { (id, _) -> movieMetaKey(id) } }
         }
+        _newMovies.value = ForYouRowState(movies, loading = false)
         return movies.take(PREFETCH_PER_ROW).map { ForYouResolveTarget.Movie(it) }
     }
 
     private suspend fun loadSeriesRow(profileId: Long): List<ForYouResolveTarget> {
         val series = runCatching { reader.loadNewSeries(profileId) }.getOrDefault(emptyList())
-        _newSeries.value = ForYouRowState(series, loading = false)
         watchSeriesLocalRatings(series)
         val cached = runCatching { metadata.cachedSeriesArtwork(series) }.getOrDefault(emptyMap())
         if (cached.isNotEmpty()) {
@@ -152,6 +178,7 @@ class ForYouViewModel(
         if (posters.isNotEmpty()) {
             _cachedPosters.update { it + posters.mapKeys { (id, _) -> seriesMetaKey(id) } }
         }
+        _newSeries.value = ForYouRowState(series, loading = false)
         return series.take(PREFETCH_PER_ROW).map { ForYouResolveTarget.Series(it) }
     }
 
@@ -170,39 +197,69 @@ class ForYouViewModel(
     /** Cache-only lookup for Continue watching cards (zero network). */
     fun loadContinueCachedArtwork(items: List<LauncherContinuationItem>) {
         lastContinueItems = items
-        if (items.isEmpty()) return
-        viewModelScope.launch(Dispatchers.IO) {
-            val movieIds = items.filter { it.kind == LauncherContinuationKind.MOVIE }.map { it.sourceItemId }.distinct()
-            val episodeIds = items.filter { it.kind == LauncherContinuationKind.EPISODE }.map { it.targetItemId }.distinct()
-            val movies = if (movieIds.isEmpty()) emptyList() else movieDao.getByIds(movieIds)
-            val episodes = episodeIds.mapNotNull { seriesDao.getEpisodeById(it) }
-            val seriesIds = episodes.map { it.seriesId }.distinct()
-            val seriesList = if (seriesIds.isEmpty()) emptyList() else seriesDao.getSeriesByIds(seriesIds)
-            val movieArt = if (movies.isEmpty()) emptyMap() else metadata.cachedMovieArtwork(movies)
-            val seriesArt = if (seriesList.isEmpty()) emptyMap() else metadata.cachedSeriesArtwork(seriesList)
-            val epToSeries = episodes.associate { it.id to it.seriesId }
-            val updates = buildMap {
-                for (item in items) {
-                    val art = when (item.kind) {
-                        LauncherContinuationKind.MOVIE -> movieArt[item.sourceItemId]
-                        LauncherContinuationKind.EPISODE -> epToSeries[item.targetItemId]?.let { seriesArt[it] }
-                        LauncherContinuationKind.LIVE -> null
-                    }
-                    if (art != null) put(continueMetaKey(item.stableKey), art)
-                }
-            }
-            if (updates.isNotEmpty()) _cachedArtwork.update { it + updates }
+        continueArtJob?.cancel()
+        val keys = items.map { it.stableKey }
+        if (items.isEmpty()) {
+            _continueArtKeys.value = emptyList()
+            return
         }
+        val scope = lastScope
+        continueArtJob = viewModelScope.launch(Dispatchers.IO) {
+            val updates: Map<String, CachedArtwork> = try {
+                val movieIds = items.filter { it.kind == LauncherContinuationKind.MOVIE }.map { it.sourceItemId }.distinct()
+                val episodeIds = items.filter { it.kind == LauncherContinuationKind.EPISODE }.map { it.targetItemId }.distinct()
+                val movies = if (movieIds.isEmpty()) emptyList() else movieDao.getByIds(movieIds)
+                val episodes = episodeIds.mapNotNull { seriesDao.getEpisodeById(it) }
+                val seriesIds = episodes.map { it.seriesId }.distinct()
+                val seriesList = if (seriesIds.isEmpty()) emptyList() else seriesDao.getSeriesByIds(seriesIds)
+                val movieArt = if (movies.isEmpty()) emptyMap() else metadata.cachedMovieArtwork(movies)
+                val seriesArt = if (seriesList.isEmpty()) emptyMap() else metadata.cachedSeriesArtwork(seriesList)
+                val epToSeries = episodes.associate { it.id to it.seriesId }
+                buildMap {
+                    for (item in items) {
+                        val art = when (item.kind) {
+                            LauncherContinuationKind.MOVIE -> movieArt[item.sourceItemId]
+                            LauncherContinuationKind.EPISODE -> epToSeries[item.targetItemId]?.let { seriesArt[it] }
+                            LauncherContinuationKind.LIVE -> null
+                        }
+                        if (art != null) put(continueMetaKey(item.stableKey), art)
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                emptyMap()
+            }
+            if (lastScope != scope) return@launch
+            if (updates.isNotEmpty()) _cachedArtwork.update { it + updates }
+            _continueArtKeys.value = keys
+        }
+    }
+
+    /** Resolves the first hero slide's metadata without cancelling a focused card's rating observer. */
+    fun resolveHeroSlide(target: ForYouResolveTarget) {
+        launchResolveTarget(target)
     }
 
     /** Called after focus rests ~300 ms on a card. */
     fun onCardRested(target: ForYouResolveTarget) {
         watchFocusedLocalRating(target)
+        launchResolveTarget(target)
+    }
+
+    private fun launchResolveTarget(target: ForYouResolveTarget) {
         val key = target.metaKey
         if (!needsFullPanelMetadata(_panelMeta.value, key) || !resolvingKeys.add(key)) return
+        val scope = lastScope
         viewModelScope.launch {
             try {
                 withContext(Dispatchers.IO) { resolveTarget(target) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                if (lastScope == scope && needsFullPanelMetadata(_panelMeta.value, key)) {
+                    publishResolvedPanel(key, PanelMetadata())
+                }
             } finally {
                 resolvingKeys.remove(key)
             }

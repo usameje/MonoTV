@@ -39,7 +39,7 @@ internal fun MonoSeriesBrowseScreen(
 ) {
     val vm: SeriesViewModel = koinViewModel()
     val hubVm: MonoVodHubViewModel = koinViewModel()
-    ContinueFeedFromHome(hubVm)
+    ContinueFeedFromHome(hubVm, monoBrowse.activeProfileId, monoBrowse.activePlaylistId)
     val model = remember(vm, hubVm) { SeriesBrowseModel(vm, hubVm) }
     MonoBrowseScreen(model, monoBrowse, restoreFocus, onRestored, onEntryHook, modifier)
 }
@@ -75,6 +75,8 @@ private class SeriesBrowseModel(
     override val allCount = hub.seriesAllCount
     override val categoryCounts = hub.seriesCategoryCounts
     override val artwork = hub.seriesArtwork
+    override val readyScope = hub.seriesReadyScope
+    override val gateMemory = hub.gateMemory
     override val trailerKeys = hub.seriesTrailerKeys
     override val marks = hub.seriesMarks
 
@@ -99,6 +101,7 @@ private class SeriesBrowseModel(
     override fun setSearchQuery(query: String) = vm.setSearchQuery(query)
     override fun postersWanted(items: List<SeriesEntity>) = vm.onPostersWanted(items)
     override val facts = hub.seriesFacts.facts
+    override val factsSettled = hub.seriesFacts.settled
     override val imdbRatings = hub.seriesImdbRatings
     override fun requestFacts(item: SeriesEntity) = hub.seriesFacts.request(item)
     override val seasonCounts = hub.seasonCounts.counts

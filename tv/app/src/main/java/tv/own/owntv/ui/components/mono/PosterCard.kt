@@ -66,7 +66,7 @@ fun PosterCard(
     var fallbackFailed by remember(fallbackImage) { mutableStateOf(false) }
     val shown = when {
         image != null && !imageFailed -> image
-        !fallbackFailed -> fallbackImage
+        fallbackImage != null && fallbackImage != image && !fallbackFailed -> fallbackImage
         else -> null
     }
     val hasPoster = shown != null
@@ -113,13 +113,18 @@ private fun PosterArtwork(
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
+    val picture = rememberFirstScreenPicture(if (hasPoster) image else null)
     Box(Modifier.fillMaxSize().clip(shape)) {
         if (hasPoster) {
             AsyncImage(
                 model = image,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                onError = { onError() },
+                onSuccess = { picture?.done() },
+                onError = {
+                    picture?.done()
+                    onError()
+                },
                 modifier = Modifier.fillMaxSize(),
             )
         } else {

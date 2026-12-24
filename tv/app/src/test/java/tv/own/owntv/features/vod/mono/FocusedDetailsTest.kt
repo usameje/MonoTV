@@ -173,4 +173,32 @@ class FocusedDetailsTest {
         HeldKey.reset()
         assertTrue(stuck.isCompleted)
     }
+
+    @Test fun `settled marks found, missing and failed lookups and drops stale ones after clear`() {
+        val inFlight = CompletableDeferred<MetadataCacheEntity?>()
+        answer = { id ->
+            when (id) {
+                1L -> row(1)
+                2L -> null
+                3L -> throw IllegalStateException("offline")
+                4L -> inFlight.await()
+                else -> row(id)
+            }
+        }
+        facts.request(1)
+        facts.request(2)
+        facts.request(3)
+        assertTrue(1L in facts.settled.value)
+        assertTrue(2L in facts.settled.value)
+        assertTrue(3L in facts.settled.value)
+
+        facts.request(4)
+        assertFalse(4L in facts.settled.value)
+        facts.clear()
+        assertTrue(facts.settled.value.isEmpty())
+
+        inFlight.complete(row(4))
+        assertFalse(4L in facts.facts.value)
+        assertFalse(4L in facts.settled.value)
+    }
 }

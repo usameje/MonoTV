@@ -31,6 +31,7 @@ import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import tv.own.owntv.ui.components.mono.rememberFirstScreenPicture
 import tv.own.owntv.ui.shared.theme.MonoRadii
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.max
@@ -73,6 +74,7 @@ fun ChannelLogoTile(
     var picture by remember(logoUrl) { mutableStateOf<Size?>(null) }
     var pending by remember(logoUrl) { mutableStateOf<Bitmap?>(null) }
     val showLogo = !logoUrl.isNullOrBlank() && loaded != false
+    val gatePicture = rememberFirstScreenPicture(if (showLogo) logoUrl else null)
 
     // Measuring means reading every sampled pixel, so it happens off the main thread, once per logo
     // per run — the cache is consulted above before a row ever asks for it again.
@@ -119,6 +121,7 @@ fun ChannelLogoTile(
                 onState = { state ->
                     when (state) {
                         is AsyncImagePainter.State.Success -> {
+                            gatePicture?.done()
                             loaded = true
                             picture = Size(state.result.image.width.toFloat(), state.result.image.height.toFloat())
                             val url = logoUrl
@@ -126,7 +129,10 @@ fun ChannelLogoTile(
                                 pending = (state.result.image as? BitmapImage)?.bitmap
                             }
                         }
-                        is AsyncImagePainter.State.Error -> loaded = false
+                        is AsyncImagePainter.State.Error -> {
+                            gatePicture?.done()
+                            loaded = false
+                        }
                         else -> Unit
                     }
                 },

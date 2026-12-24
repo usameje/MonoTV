@@ -210,7 +210,8 @@ internal fun ShellContentEffects(
         if (!profileOk || playerMode != PlayerMode.NONE) return@LaunchedEffect
         if (selectedSection == MainSection.HOME || (hubTab && (playerClosed || feedLoad.loadedFor != key))) {
             feedLoad.loadedFor = key
-            if (playerClosed) homeVm.refreshAfterPlayback(activeProfileId) else homeVm.refresh(activeProfileId)
+            if (playerClosed) homeVm.refreshAfterPlayback(activeProfileId, activePlaylistId)
+            else homeVm.refresh(activeProfileId, activePlaylistId)
         }
     }
 

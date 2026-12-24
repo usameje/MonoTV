@@ -15,6 +15,7 @@ import tv.own.owntv.features.live.KeyedPages
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.customize.MoveTarget
 import tv.own.owntv.ui.components.InAppToastState
+import tv.own.owntv.ui.components.mono.FirstScreenGateMemory
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.shared.components.RatingFilterOption
 import tv.own.owntv.ui.shared.components.RatingSource
@@ -96,6 +97,10 @@ internal interface MonoVodModel<T : Any> {
     val allCount: StateFlow<Int>
     val categoryCounts: StateFlow<Map<Long, Int>>
     val artwork: StateFlow<Map<Long, CachedArtwork>>
+    /** The (profile, playlist) whose hub lists and cached artwork are ready, or null while loading. */
+    val readyScope: StateFlow<HubScope?>
+    /** Keeps this hub's first-screen gate open across tab switches, Details and playback. */
+    val gateMemory: FirstScreenGateMemory
     val trailerKeys: StateFlow<Map<Long, String>>
     /** How far each started title is, by [id]. */
     val marks: StateFlow<Map<Long, PosterMark>>
@@ -124,6 +129,8 @@ internal interface MonoVodModel<T : Any> {
     fun postersWanted(items: List<T>)
     /** TMDB details asked for on demand, by local id. */
     val facts: StateFlow<Map<Long, MetadataCacheEntity>>
+    /** Local ids whose first TMDB details lookup settled (found, missing, or failed). */
+    val factsSettled: StateFlow<Set<Long>>
     /** IMDb scores of titles without a stored rating, by local id; there before their [facts]. */
     val imdbRatings: StateFlow<Map<Long, Double>>
     fun requestFacts(item: T)

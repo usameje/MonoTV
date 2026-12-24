@@ -118,6 +118,9 @@ data class HomeUiState(
      * thereafter (refreshes don't blank it again).
      */
     val isLoading: Boolean = true,
+    /** Profile and playlist the published Home rails belong to, so a switch waits for its own read. */
+    val loadedProfileId: Long? = null,
+    val loadedPlaylistId: Long? = null,
 )
 
 /** What the shared top-bar Continue chip points at. */
@@ -161,6 +164,7 @@ class HomeViewModel(
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
     private val trendingExtrasJobs = mutableMapOf<String, Job>()
+    private var requestedPlaylistId: Long? = null
 
     /**
      * Single entry point for "rebuild the Home rails". Every trigger goes through here rather than
@@ -330,7 +334,8 @@ class HomeViewModel(
      * gate has confirmed the active id against Room's profile list. Everyone else passes nothing and
      * gets the lookup.
      */
-    fun refresh(profileId: Long? = null) {
+    fun refresh(profileId: Long? = null, playlistId: Long? = null) {
+        if (playlistId != null) requestedPlaylistId = playlistId
         reloadRequests.tryEmit(profileId?.takeIf { it >= 0 })
     }
 
@@ -338,8 +343,8 @@ class HomeViewModel(
      * [refresh] after the player closed. The last position is saved in the background while the player closes,
      * so the feed is read again if it lands after the first read: the row never shows the position before it.
      */
-    fun refreshAfterPlayback(profileId: Long) {
-        refresh(profileId)
+    fun refreshAfterPlayback(profileId: Long, playlistId: Long? = null) {
+        refresh(profileId, playlistId)
         viewModelScope.launch {
             kotlinx.coroutines.withTimeoutOrNull(LATE_SAVE_MS) {
                 combine(
@@ -347,7 +352,7 @@ class HomeViewModel(
                     progressDao.observeLatestEpisodeProgressPerSeries(profileId),
                 ) { films, shows -> films to shows }
                     .distinctUntilChanged()
-                    .collect { refresh(profileId) }
+                    .collect { refresh(profileId, playlistId) }
             }
         }
     }
@@ -358,6 +363,7 @@ class HomeViewModel(
      */
     private suspend fun loadHomeData(profileId: Long) {
         val previous = _uiState.value
+        val targetPlaylistId = requestedPlaylistId
         val data = feed.load(profileId)
         _uiState.value = HomeUiState(
             trendingItems = data.trendingItems,
@@ -375,6 +381,8 @@ class HomeViewModel(
             config = data.config,
             favoriteGuide = data.favoriteGuide,
             isLoading = false,
+            loadedProfileId = profileId,
+            loadedPlaylistId = targetPlaylistId,
         )
         tv.own.owntv.core.util.Perf.stamp("home-data")
         _uiState.value.trendingItems.getOrNull(_uiState.value.activeTrendingIndex)?.let(::resolveTrendingExtras)

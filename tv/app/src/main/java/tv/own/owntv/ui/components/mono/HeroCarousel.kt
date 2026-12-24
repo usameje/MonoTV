@@ -89,12 +89,13 @@ fun HeroCarousel(
 ) {
     val pages = remember(slides) { slides.take(MAX_SLIDES) }
     if (pages.isEmpty()) return
+    val gateCovered = LocalFirstScreenGate.current?.isCovered == true
     var index by rememberSaveable { mutableIntStateOf(0) }
     val slide = index.coerceIn(pages.indices)
     LaunchedEffect(slide) { onSlideChanged?.invoke(slide) }
     var onButtons by remember { mutableStateOf(false) }
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    val running = pages.size > 1 && !state.browsing && !onButtons && animationsOn &&
+    val running = pages.size > 1 && !state.browsing && !onButtons && animationsOn && !gateCovered &&
         lifecycle.isAtLeast(Lifecycle.State.RESUMED)
     LaunchedEffect(running, slide) {
         if (running) {
@@ -109,7 +110,7 @@ fun HeroCarousel(
     // The buttons are stacked, so Left and Right from either one turn the slide: towards the
     // carousel's end advances, mirrored in RTL. Focus stays on Play.
     fun Modifier.turnsSlides() = onPreviewKeyEvent {
-        if (pages.size < 2 || (it.key != Key.DirectionLeft && it.key != Key.DirectionRight)) {
+        if (gateCovered || pages.size < 2 || (it.key != Key.DirectionLeft && it.key != Key.DirectionRight)) {
             return@onPreviewKeyEvent false
         }
         if (it.type == KeyEventType.KeyDown) {
@@ -128,7 +129,7 @@ fun HeroCarousel(
     // The trailer is armed only in the expanded state: focused hero, no player, no overlay, and the
     // slide has a key. Every other state leaves the still backdrop.
     val trailerKey = trailerKeys.getOrNull(slide)
-    val trailerArmed = mode == HeroMode.Expanded && trailerAllowed &&
+    val trailerArmed = mode == HeroMode.Expanded && trailerAllowed && !gateCovered &&
         lifecycle.isAtLeast(Lifecycle.State.RESUMED) &&
         !trailerKey.isNullOrBlank()
     BoxWithConstraints(modifier) {
@@ -161,7 +162,7 @@ fun HeroCarousel(
                             if (pages.size >= 2) {
                                 it.onPreviewKeyEvent { e ->
                                     val towardsNext = if (rtl) Key.DirectionLeft else Key.DirectionRight
-                                    if (e.type == KeyEventType.KeyDown &&
+                                    if (!gateCovered && e.type == KeyEventType.KeyDown &&
                                         (e.key == Key.DirectionLeft || e.key == Key.DirectionRight)
                                     ) {
                                         val delta = if (e.key == towardsNext) 1 else -1
@@ -178,8 +179,8 @@ fun HeroCarousel(
                         },
                         playLabel = playLabel,
                         detailsLabel = detailsLabel,
-                        onPlay = { actionStamp += 1; onPlay(rested ?: pages[slide]) },
-                        onDetails = { actionStamp += 1; onDetails(rested ?: pages[slide]) },
+                        onPlay = { if (!gateCovered) { actionStamp += 1; onPlay(rested ?: pages[slide]) } },
+                        onDetails = { if (!gateCovered) { actionStamp += 1; onDetails(rested ?: pages[slide]) } },
                         onButtonsChanged = { onButtons = it },
                     )
                 }

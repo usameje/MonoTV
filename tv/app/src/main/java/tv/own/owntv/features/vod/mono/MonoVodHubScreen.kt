@@ -30,11 +30,16 @@ import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.shell.mono.BarAwayEffect
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.ContentRow
+import tv.own.owntv.ui.components.mono.FirstScreenGate
+import tv.own.owntv.ui.components.mono.FirstScreenGateMemory
+import tv.own.owntv.ui.components.mono.FirstScreenGatePage
+import tv.own.owntv.ui.components.mono.LocalFirstScreenGate
 import tv.own.owntv.ui.components.mono.HeroCarousel
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.HeroPageState
 import tv.own.owntv.ui.components.mono.HeroRows
 import tv.own.owntv.ui.components.mono.HeroPage
+import tv.own.owntv.ui.components.mono.HeroSkeleton
 import tv.own.owntv.ui.components.mono.LandscapeCard
 import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.RowRestore
@@ -119,6 +124,9 @@ internal fun <T : Any> MonoVodHubScreen(
     ui: MonoHubUi<T>,
     cards: MonoCardTraits<T>,
     actions: MonoHubActions<T>,
+    gateMemory: FirstScreenGateMemory,
+    dataReady: Boolean,
+    gatePage: FirstScreenGatePage,
     onEntryHook: (((() -> Boolean)?) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -127,7 +135,6 @@ internal fun <T : Any> MonoVodHubScreen(
     val focus = remember { HubFocus() }
     val context = HubRowContext(ui, cards, actions, heroState, focus)
     val visibleRowKeys = hubRowKeys(ui)
-    HubEntryHook(context, onEntryHook)
     focus.row(HUB_ROW_CONTINUE).OnRowGone(ui.continueItems.isEmpty()) { context.toEntry() }
     focus.row(HUB_ROW_MY_LIST).OnRowGone(ui.favoriteItems.isEmpty()) { context.toEntry() }
     ui.tmdbRows.forEach { tmdb ->
@@ -137,21 +144,31 @@ internal fun <T : Any> MonoVodHubScreen(
     focus.row(HUB_ROW_RECENT).OnRowGone(ui.recentItems.isEmpty()) { context.toEntry() }
 
     BarAwayEffect(monoBrowse.barFade) { heroState.browsing }
-    HeroPage(
-        state = heroState,
-        listState = listState,
-        rowAreaKey = visibleRowKeys.firstOrNull(),
-        restore = hubRowRestore(context, visibleRowKeys),
-        onBackFromRows = monoBrowse.onFocusBar,
-        hintHidden = ui.hasAnyModal,
-        hero = { heroMod -> HubHero(context, heroMod) },
+    FirstScreenGate(
+        dataReady = dataReady,
+        memory = gateMemory,
+        scopeKey = HubScope.of(monoBrowse.activeProfileId, monoBrowse.activePlaylistId),
+        pageKey = gatePage,
+        skeleton = { HeroSkeleton() },
         modifier = modifier,
     ) {
-        continueRow(context)
-        myListRow(context)
-        row(HUB_ROW_CATEGORIES, visible = true) { CategoriesRow(context) }
-        tmdbRows(context)
-        highlightRows(context)
+        HubEntryHook(context, onEntryHook)
+        HeroPage(
+            state = heroState,
+            listState = listState,
+            rowAreaKey = visibleRowKeys.firstOrNull(),
+            restore = hubRowRestore(context, visibleRowKeys),
+            onBackFromRows = monoBrowse.onFocusBar,
+            hintHidden = ui.hasAnyModal,
+            hero = { heroMod -> HubHero(context, heroMod) },
+            modifier = Modifier,
+        ) {
+            continueRow(context)
+            myListRow(context)
+            row(HUB_ROW_CATEGORIES, visible = true) { CategoriesRow(context) }
+            tmdbRows(context)
+            highlightRows(context)
+        }
     }
 }
 
@@ -167,9 +184,12 @@ internal fun <T : Any> hubRowKeys(ui: MonoHubUi<T>): List<String> = buildList {
 /** The tab-bar entry hook: the hero's Play, or the first row when there is no hero. */
 @Composable
 private fun <T : Any> HubEntryHook(context: HubRowContext<T>, onEntryHook: (((() -> Boolean)?) -> Unit)?) {
+    val gate = LocalFirstScreenGate.current
     val hasHero = context.ui.heroSlides.isNotEmpty()
-    DisposableEffect(onEntryHook, hasHero) {
-        onEntryHook?.invoke { context.toEntry(FocusDirection.Down) }
+    DisposableEffect(onEntryHook, hasHero, gate) {
+        onEntryHook?.invoke {
+            if (gate?.isCovered == true) false else context.toEntry(FocusDirection.Down)
+        }
         onDispose { onEntryHook?.invoke(null) }
     }
 }

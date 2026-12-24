@@ -84,12 +84,17 @@ fun LandscapeCard(
 
 @Composable
 private fun LandscapeArtwork(model: Any?, alignment: Alignment, onError: () -> Unit) {
+    val picture = rememberFirstScreenPicture(model)
     AsyncImage(
         model = model,
         contentDescription = null,
         contentScale = ContentScale.Crop,
         alignment = alignment,
-        onError = { onError() },
+        onSuccess = { picture?.done() },
+        onError = {
+            picture?.done()
+            onError()
+        },
         modifier = Modifier.fillMaxSize(),
     )
 }

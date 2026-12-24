@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -15,15 +16,14 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transform
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -49,11 +49,17 @@ import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.metadata.MetadataType
 import tv.own.owntv.core.metadata.toCachedArtwork
 import tv.own.owntv.core.model.MediaType
-import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.trending.TmdbListRepository
 import tv.own.owntv.features.home.ContinueCard
 import tv.own.owntv.features.home.toContinueCard
+import tv.own.owntv.ui.components.mono.FirstScreenGateMemory
+
+/** Favourites read before locked categories are dropped, so a few of them cannot empty the row. */
+private const val FAVORITE_CANDIDATES = 60
+
+/** A playlist lists a popular title once per language and quality: read enough to fill a row without them. */
+private const val RANKED_COPIES = 10
 
 /**
  * Shared Level 1 / Level 2 state and the rows of the Movies and Series hubs in `MonoShell`.
@@ -66,12 +72,6 @@ import tv.own.owntv.features.home.toContinueCard
  * - Rows warm TMDB artwork from the cache (zero bulk network calls); a focused title, or a visible
  *   card without a picture, is resolved on demand (see [MonoVodFacts]).
  */
-/** Favourites read before locked categories are dropped, so a few of them cannot empty the row. */
-private const val FAVORITE_CANDIDATES = 60
-
-/** A playlist lists a popular title once per language and quality: read enough to fill a row without them. */
-private const val RANKED_COPIES = 10
-
 internal class MonoVodHubViewModel(
     private val movieDao: MovieDao,
     private val seriesDao: SeriesDao,
@@ -92,19 +92,81 @@ internal class MonoVodHubViewModel(
 
     private data class ScopeKey(
         val profileId: Long,
+        val playlistId: Long,
         val sourceIds: List<Long>,
         val blockedCategoryIds: Set<Long>,
     ) {
-        val isEmpty: Boolean get() = profileId < 0 || sourceIds.isEmpty()
+        val isEmpty: Boolean get() = profileId < 0L || sourceIds.isEmpty()
+        val hubScope: HubScope get() = HubScope(profileId, playlistId)
     }
 
     /** What the rows read and what they leave out; a change of [rules] alone keeps the artwork and facts. */
-    private data class Lists(val scope: ScopeKey, val rules: TitleRules)
+    private data class Lists(val scope: ScopeKey, val rules: TitleRules, val epoch: Long = 0L)
 
-    private val noLists = Lists(ScopeKey(-1L, emptyList(), emptySet()), SectionCustomizations().titleRules(emptySet()))
+    /** Continue watching and trending handed over from For you's feed, tagged with its profile and playlist. */
+    private data class HomeFeedSnapshot(
+        val scope: HubScope,
+        val continueMovies: List<LauncherContinuationItem>,
+        val continueSeries: List<LauncherContinuationItem>,
+        val trendingMovies: List<MovieEntity>,
+        val trendingSeries: List<SeriesEntity>,
+    )
+
+    private val noLists = Lists(ScopeKey(-1L, -1L, emptyList(), emptySet()), SectionCustomizations().titleRules(emptySet()))
+
+    val movies = MonoBrowseNav()
+    val series = MonoBrowseNav()
+    val gateMemory = FirstScreenGateMemory()
+
+    private val movieReadiness = HubReadiness()
+    private val seriesReadiness = HubReadiness()
 
     private val _movieImdbRatings = MutableStateFlow<Map<Long, Double>>(emptyMap())
     val movieImdbRatings: StateFlow<Map<Long, Double>> = _movieImdbRatings.asStateFlow()
+
+    private val _seriesImdbRatings = MutableStateFlow<Map<Long, Double>>(emptyMap())
+    val seriesImdbRatings: StateFlow<Map<Long, Double>> = _seriesImdbRatings.asStateFlow()
+
+    private val _movieArtwork = MutableStateFlow<Map<Long, CachedArtwork>>(emptyMap())
+    val movieArtwork: StateFlow<Map<Long, CachedArtwork>> = _movieArtwork.asStateFlow()
+
+    private val _seriesArtwork = MutableStateFlow<Map<Long, CachedArtwork>>(emptyMap())
+    val seriesArtwork: StateFlow<Map<Long, CachedArtwork>> = _seriesArtwork.asStateFlow()
+
+    private val _movieTopRated = MutableStateFlow<List<MovieEntity>>(emptyList())
+    val movieTopRated: StateFlow<List<MovieEntity>> = _movieTopRated.asStateFlow()
+
+    private val _movieRecent = MutableStateFlow<List<MovieEntity>>(emptyList())
+    val movieRecent: StateFlow<List<MovieEntity>> = _movieRecent.asStateFlow()
+
+    private val _seriesTopRated = MutableStateFlow<List<SeriesEntity>>(emptyList())
+    val seriesTopRated: StateFlow<List<SeriesEntity>> = _seriesTopRated.asStateFlow()
+
+    private val _seriesRecent = MutableStateFlow<List<SeriesEntity>>(emptyList())
+    val seriesRecent: StateFlow<List<SeriesEntity>> = _seriesRecent.asStateFlow()
+
+    /** Level 1 hero slides: what is trending on TMDB (see [observeSlides]). */
+    private val _movieSlides = MutableStateFlow<List<MovieEntity>>(emptyList())
+    val movieSlides: StateFlow<List<MovieEntity>> = _movieSlides.asStateFlow()
+
+    private val _seriesSlides = MutableStateFlow<List<SeriesEntity>>(emptyList())
+    val seriesSlides: StateFlow<List<SeriesEntity>> = _seriesSlides.asStateFlow()
+
+    /** Trailer keys learned per slide item from the cache (focused-item lookup only). */
+    private val _movieTrailerKeys = MutableStateFlow<Map<Long, String>>(emptyMap())
+    val movieTrailerKeys: StateFlow<Map<Long, String>> = _movieTrailerKeys.asStateFlow()
+
+    private val _seriesTrailerKeys = MutableStateFlow<Map<Long, String>>(emptyMap())
+    val seriesTrailerKeys: StateFlow<Map<Long, String>> = _seriesTrailerKeys.asStateFlow()
+
+    /** Bumped when the hub is shown again: the Favorites grid can reorder the list without changing who is in it. */
+    private val favoritesTick = MutableStateFlow(0)
+    private val expectedHomeScope = MutableStateFlow<HubScope?>(null)
+    private val homeFeed = MutableStateFlow<HomeFeedSnapshot?>(null)
+
+    private val matchedHomeFeed: Flow<HomeFeedSnapshot?> = combine(homeFeed, expectedHomeScope) { feed, expected ->
+        feed?.takeIf { expected == null || it.scope == expected }
+    }.distinctUntilChanged()
 
     val movieFacts = MonoVodFacts<MovieEntity>(
         viewModelScope, { it.id },
@@ -113,8 +175,6 @@ internal class MonoVodHubViewModel(
     ) { id, row ->
         row.toCachedArtwork()?.let { art -> _movieArtwork.update { it + (id to art) } }
     }
-    private val _seriesImdbRatings = MutableStateFlow<Map<Long, Double>>(emptyMap())
-    val seriesImdbRatings: StateFlow<Map<Long, Double>> = _seriesImdbRatings.asStateFlow()
 
     val seriesFacts = MonoVodFacts<SeriesEntity>(
         viewModelScope, { it.id },
@@ -124,34 +184,13 @@ internal class MonoVodHubViewModel(
         row.toCachedArtwork()?.let { art -> _seriesArtwork.update { it + (id to art) } }
     }
 
-    /** The IMDb score of a title without a stored rating, before its facts show: the hero never names TMDB's first. */
-    private suspend fun noteImdb(movie: MovieEntity) {
-        if (movie.effectiveRatingX10 != null) return
-        val localKey = MetadataRepository.movieLocalKey(movie)
-        val streamId = movie.remoteId?.takeIf(String::isNotBlank) ?: localKey
-        val found = metadata.localImdbRatings(movie.sourceId, MediaType.MOVIE.name, listOf(streamId), mapOf(localKey to streamId))[streamId] ?: return
-        _movieImdbRatings.update { (if (it.size > 400) emptyMap() else it) + (movie.id to found) }
-    }
-
-    /** The IMDb score of a title without a stored rating, before its facts show: the hero never names TMDB's first. */
-    private suspend fun noteImdb(series: SeriesEntity) {
-        if (series.effectiveRatingX10 != null) return
-        val localKey = MetadataRepository.seriesLocalKey(series)
-        val streamId = series.remoteId?.takeIf(String::isNotBlank) ?: localKey
-        val found = metadata.localImdbRatings(series.sourceId, MediaType.SERIES.name, listOf(streamId), mapOf(localKey to streamId))[streamId] ?: return
-        _seriesImdbRatings.update { (if (it.size > 400) emptyMap() else it) + (series.id to found) }
-    }
-
-    val movies = MonoBrowseNav()
-    val series = MonoBrowseNav()
-
-    private val movieLists: StateFlow<Lists> = listsFlow(MediaType.MOVIE)
+    private val movieLists: StateFlow<Lists> = listsFlow(MediaType.MOVIE, movieReadiness)
         .stateIn(viewModelScope, SharingStarted.Eagerly, noLists)
 
     private val movieScope: StateFlow<ScopeKey> = movieLists.map { it.scope }
         .stateIn(viewModelScope, SharingStarted.Eagerly, noLists.scope)
 
-    private val seriesLists: StateFlow<Lists> = listsFlow(MediaType.SERIES)
+    private val seriesLists: StateFlow<Lists> = listsFlow(MediaType.SERIES, seriesReadiness)
         .stateIn(viewModelScope, SharingStarted.Eagerly, noLists)
 
     private val seriesScope: StateFlow<ScopeKey> = seriesLists.map { it.scope }
@@ -197,92 +236,302 @@ internal class MonoVodHubViewModel(
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    /** Bumped when the hub is shown again: the Favorites grid can reorder the list without changing who is in it. */
-    private val favoritesTick = MutableStateFlow(0)
+    /** "My List": this profile's favourite movies and series in their own order, minus hidden and locked categories. */
+    val movieFavorites: StateFlow<List<MovieEntity>> = favoritesFlow(
+        listsFlow = movieLists,
+        readiness = movieReadiness,
+        type = MediaType.MOVIE,
+        read = { s, limit -> movieDao.snapshotFavoritesManual(s.profileId, ContentOrderEntity.FAV_CONTEXT, s.sourceIds, limit) },
+        filterAndName = { found, rules -> found.filter { rules.shows(it) }.map { rules.named(it) } },
+        warm = ::warmMovieArtwork,
+    )
+
+    val seriesFavorites: StateFlow<List<SeriesEntity>> = favoritesFlow(
+        listsFlow = seriesLists,
+        readiness = seriesReadiness,
+        type = MediaType.SERIES,
+        read = { s, limit -> seriesDao.snapshotFavoritesManual(s.profileId, ContentOrderEntity.FAV_CONTEXT, s.sourceIds, limit) },
+        filterAndName = { found, rules -> found.filter { rules.shows(it) }.map { rules.named(it) } },
+        warm = ::warmSeriesArtwork,
+    )
+
+    /** What each Continue watching card plays and shows, by film id and by show id, from the same feed as the rows. */
+    val movieContinueCards: StateFlow<Map<Long, ContinueCard>> = matchedHomeFeed
+        .map { feed -> feed?.continueMovies.orEmpty().mapNotNull { it.toContinueCard() }.associateBy { it.playId } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    val seriesContinueCards: StateFlow<Map<Long, ContinueCard>> = matchedHomeFeed
+        .map { feed -> feed?.continueSeries.orEmpty().mapNotNull { it.toContinueCard() }.associateBy { it.showId ?: it.playId } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    val movieContinue: StateFlow<List<MovieEntity>> = continueFlow(
+        listsFlow = movieLists,
+        readiness = movieReadiness,
+        pick = { it.continueMovies },
+        resolve = ::continueMovies,
+    )
+
+    val seriesContinue: StateFlow<List<SeriesEntity>> = continueFlow(
+        listsFlow = seriesLists,
+        readiness = seriesReadiness,
+        pick = { it.continueSeries },
+        resolve = ::continueSeries,
+    )
+
+    /** The rows of TMDB's lists (see [tmdbRowsFlow]). */
+    val movieTmdbRows: StateFlow<List<MonoTmdbRow<MovieEntity>>> = tmdbRowsFlow(movieLists, movieReadiness, MediaType.MOVIE) { (_, rules), ids ->
+        movieDao.getByIds(ids).filter { rules.shows(it) }.map { rules.named(it) }.associateBy { it.id }.also { warmMovieArtwork(it.values.toList()) }
+    }
+
+    val seriesTmdbRows: StateFlow<List<MonoTmdbRow<SeriesEntity>>> = tmdbRowsFlow(seriesLists, seriesReadiness, MediaType.SERIES) { (_, rules), ids ->
+        seriesDao.getSeriesByIds(ids).filter { rules.shows(it) }.map { rules.named(it) }.associateBy { it.id }.also { warmSeriesArtwork(it.values.toList()) }
+    }
+
+    /** The (profile, playlist) whose movie or series Level 1 lists and cached artwork are ready, or null while loading. */
+    val movieReadyScope: StateFlow<HubScope?> = readyScopeFlow(movieReadiness, movieLists)
+    val seriesReadyScope: StateFlow<HubScope?> = readyScopeFlow(seriesReadiness, seriesLists)
+
+    private var movieHighlightsRead: Lists? = null
+    private var seriesHighlightsRead: Lists? = null
+
+    init {
+        observeMetadataReload()
+        observeHighlights(movieLists, movieReadiness, _movieArtwork, _movieSlides, _movieTrailerKeys, movieFacts, _movieImdbRatings, ::loadMovieHighlights)
+        observeHighlights(seriesLists, seriesReadiness, _seriesArtwork, _seriesSlides, _seriesTrailerKeys, seriesFacts, _seriesImdbRatings, ::loadSeriesHighlights)
+        observeSlides(
+            listsFlow = movieLists,
+            readiness = movieReadiness,
+            target = _movieSlides,
+            pick = { it.trendingMovies },
+            filterAndName = { titles, scope, rules ->
+                titles.filter { it.sourceId in scope.sourceIds && rules.shows(it) }.map { rules.named(it) }
+            },
+            fallback = { rankedMovie(it, MonoBrowseMetrics.HeroSlideCount) },
+            warm = ::warmMovieArtwork,
+        )
+        observeSlides(
+            listsFlow = seriesLists,
+            readiness = seriesReadiness,
+            target = _seriesSlides,
+            pick = { it.trendingSeries },
+            filterAndName = { titles, scope, rules ->
+                titles.filter { it.sourceId in scope.sourceIds && rules.shows(it) }.map { rules.named(it) }
+            },
+            fallback = { rankedSeries(it, MonoBrowseMetrics.HeroSlideCount) },
+            warm = ::warmSeriesArtwork,
+        )
+    }
+
+    private fun observeMetadataReload() {
+        MetadataSettingsReload(settings.metadataConfigFlow, viewModelScope) {
+            movieFacts.clear()
+            seriesFacts.clear()
+            _movieArtwork.value = emptyMap()
+            _seriesArtwork.value = emptyMap()
+            _movieTrailerKeys.value = emptyMap()
+            _seriesTrailerKeys.value = emptyMap()
+            val movies = (
+                _movieSlides.value + _movieTopRated.value + _movieRecent.value +
+                    movieFavorites.value + movieContinue.value +
+                    movieTmdbRows.value.flatMap { it.items }
+                ).distinctBy { it.id }
+            val series = (
+                _seriesSlides.value + _seriesTopRated.value + _seriesRecent.value +
+                    seriesFavorites.value + seriesContinue.value +
+                    seriesTmdbRows.value.flatMap { it.items }
+                ).distinctBy { it.id }
+            viewModelScope.launch {
+                warmMovieArtwork(movies)
+                warmSeriesArtwork(series)
+            }
+        }
+    }
+
+    private fun <T : Any> observeHighlights(
+        listsFlow: StateFlow<Lists>,
+        readiness: HubReadiness,
+        artwork: MutableStateFlow<Map<Long, CachedArtwork>>,
+        slides: MutableStateFlow<List<T>>,
+        trailerKeys: MutableStateFlow<Map<Long, String>>,
+        facts: MonoVodFacts<T>,
+        imdbRatings: MutableStateFlow<Map<Long, Double>>,
+        load: suspend (Lists) -> Unit,
+    ) {
+        viewModelScope.launch {
+            var shown: ScopeKey? = null
+            listsFlow.collectLatest { lists ->
+                if (lists.scope != shown) {
+                    artwork.value = emptyMap()
+                    slides.value = emptyList()
+                    trailerKeys.value = emptyMap()
+                    facts.clear()
+                    imdbRatings.value = emptyMap()
+                    shown = lists.scope
+                }
+                readiness.markReset(lists.epoch)
+                load(lists)
+            }
+        }
+    }
+
+    private fun <T> observeSlides(
+        listsFlow: StateFlow<Lists>,
+        readiness: HubReadiness,
+        target: MutableStateFlow<List<T>>,
+        pick: (HomeFeedSnapshot) -> List<T>,
+        filterAndName: (List<T>, ScopeKey, TitleRules) -> List<T>,
+        fallback: suspend (Lists) -> List<T>,
+        warm: suspend (List<T>) -> Unit,
+    ) {
+        viewModelScope.launch {
+            combine(
+                listsFlow,
+                matchedHomeFeed.map { it?.let { f -> f.scope to pick(f) } }.distinctUntilChanged(),
+                ::Pair,
+            ).collectLatest { (lists, feed) ->
+                readiness.awaitReset(lists.epoch)
+                val (scope, rules) = lists
+                if (scope.isEmpty) {
+                    if (listsFlow.value == lists) {
+                        target.value = emptyList()
+                        readiness.markDone(HubPart.SLIDES, lists.epoch)
+                    }
+                    return@collectLatest
+                }
+                if (feed == null || feed.first != scope.hubScope) return@collectLatest
+                val shown = filterAndName(feed.second, scope, rules)
+                val picked = trendingSlides(shown, MonoBrowseMetrics.HeroSlideCount) { fallback(lists) }
+                warm(picked)
+                if (listsFlow.value != lists) return@collectLatest
+                target.value = picked
+                readiness.markDone(HubPart.SLIDES, lists.epoch)
+            }
+        }
+    }
 
     fun refreshFavorites() {
         favoritesTick.update { it + 1 }
         retryTopRated()
     }
 
-    /** "My List": this profile's favourite movies in their own order, minus hidden and locked categories. */
-    val movieFavorites: StateFlow<List<MovieEntity>> = movieLists
-        .flatMapLatest { (s, rules) ->
-            if (s.isEmpty) {
-                flowOf(emptyList())
-            } else {
-                combine(favoriteDao.observeFavoriteIds(s.profileId, MediaType.MOVIE), favoritesTick) { _, _ -> }
-                    .map {
-                        hubRow(
-                            MonoBrowseMetrics.RowPreviewLimit, FAVORITE_CANDIDATES, !rules.changeNothing,
-                            read = { VodPerf.read("favorites") { movieDao.snapshotFavoritesManual(s.profileId, ContentOrderEntity.FAV_CONTEXT, s.sourceIds, it) } },
-                        ) { found -> found.filter { rules.shows(it) } }.map { rules.named(it) }
-                    }
-                    .onEach { warmMovieArtwork(it) }
+    fun setExpectedHomeScope(scope: HubScope) {
+        expectedHomeScope.value = scope
+    }
+
+    fun setHomeFeed(
+        scope: HubScope,
+        continueMovies: List<LauncherContinuationItem>,
+        continueSeries: List<LauncherContinuationItem>,
+        trendingMovies: List<MovieEntity>,
+        trendingSeries: List<SeriesEntity>,
+    ) {
+        homeFeed.value = HomeFeedSnapshot(scope, continueMovies, continueSeries, trendingMovies, trendingSeries)
+    }
+
+    private fun <T> favoritesFlow(
+        listsFlow: StateFlow<Lists>,
+        readiness: HubReadiness,
+        type: MediaType,
+        read: suspend (ScopeKey, Int) -> List<T>,
+        filterAndName: (List<T>, TitleRules) -> List<T>,
+        warm: suspend (List<T>) -> Unit,
+    ): StateFlow<List<T>> = listsFlow
+        .flatMapLatest { lists ->
+            val (s, rules) = lists
+            flow<List<T>> {
+                readiness.awaitReset(lists.epoch)
+                if (s.isEmpty) {
+                    emit(emptyList())
+                    readiness.markDone(HubPart.FAVORITES, lists.epoch)
+                } else {
+                    emitAll(
+                        combine(favoriteDao.observeFavoriteIds(s.profileId, type), favoritesTick) { _, _ -> }
+                            .transform {
+                                val out = hubRow(
+                                    MonoBrowseMetrics.RowPreviewLimit, FAVORITE_CANDIDATES, !rules.changeNothing,
+                                    read = { VodPerf.read("favorites") { read(s, it) } },
+                                ) { found -> filterAndName(found, rules) }
+                                warm(out)
+                                emit(out)
+                                readiness.markDone(HubPart.FAVORITES, lists.epoch)
+                            },
+                    )
+                }
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val seriesFavorites: StateFlow<List<SeriesEntity>> = seriesLists
-        .flatMapLatest { (s, rules) ->
-            if (s.isEmpty) {
-                flowOf(emptyList())
+    private fun <T> continueFlow(
+        listsFlow: StateFlow<Lists>,
+        readiness: HubReadiness,
+        pick: (HomeFeedSnapshot) -> List<LauncherContinuationItem>,
+        resolve: suspend (Lists, List<LauncherContinuationItem>) -> List<T>,
+    ): StateFlow<List<T>> = combine(
+        listsFlow,
+        matchedHomeFeed.map { it?.let { f -> f.scope to pick(f) } }.distinctUntilChanged(),
+    ) { lists, feed -> lists to feed }
+        .transformLatest { (lists, feed) ->
+            readiness.awaitReset(lists.epoch)
+            if (lists.scope.isEmpty) {
+                emit(emptyList<T>())
+                readiness.markDone(HubPart.CONTINUE, lists.epoch)
+            } else if (feed == null || feed.first != lists.scope.hubScope) {
+                emit(emptyList<T>())
             } else {
-                combine(favoriteDao.observeFavoriteIds(s.profileId, MediaType.SERIES), favoritesTick) { _, _ -> }
-                    .map {
-                        hubRow(
-                            MonoBrowseMetrics.RowPreviewLimit, FAVORITE_CANDIDATES, !rules.changeNothing,
-                            read = { VodPerf.read("favorites") { seriesDao.snapshotFavoritesManual(s.profileId, ContentOrderEntity.FAV_CONTEXT, s.sourceIds, it) } },
-                        ) { found -> found.filter { rules.shows(it) } }.map { rules.named(it) }
-                    }
-                    .onEach { warmSeriesArtwork(it) }
+                val out = resolve(lists, feed.second)
+                emit(out)
+                readiness.markDone(HubPart.CONTINUE, lists.epoch)
             }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
-    /**
-     * Continue watching, handed over from For you's own feed (`HomeViewModel` over core's `HomeFeedReader`):
-     * the same resume points, filters and reloads, so a title just watched is in both rows or in neither.
-     */
-    private val continueFeed = MutableStateFlow(ContinueFeed(emptyList(), emptyList()))
-
-    private data class ContinueFeed(val movies: List<LauncherContinuationItem>, val series: List<LauncherContinuationItem>)
-
-    fun setContinueFeed(movies: List<LauncherContinuationItem>, series: List<LauncherContinuationItem>) {
-        continueFeed.value = ContinueFeed(movies, series)
-    }
-
-    private data class TrendingTitles(val movies: List<MovieEntity>, val series: List<SeriesEntity>)
-
-    /** TMDB's trending titles found in the playlists, handed over like [continueFeed]; null until it was read. */
-    private val trending = MutableStateFlow<TrendingTitles?>(null)
-
-    fun setTrending(movies: List<MovieEntity>, series: List<SeriesEntity>) {
-        trending.value = TrendingTitles(movies, series)
-    }
-
-    /** What each Continue watching card plays and shows, by film id and by show id, from the same feed as the rows. */
-    val movieContinueCards: StateFlow<Map<Long, ContinueCard>> = continueFeed
-        .map { feed -> feed.movies.mapNotNull { it.toContinueCard() }.associateBy { it.playId } }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
-
-    val seriesContinueCards: StateFlow<Map<Long, ContinueCard>> = continueFeed
-        .map { feed -> feed.series.mapNotNull { it.toContinueCard() }.associateBy { it.showId ?: it.playId } }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
-
-    val movieContinue: StateFlow<List<MovieEntity>> = combine(movieLists, continueFeed.map { it.movies }.distinctUntilChanged()) { s, items -> s to items }
-        .mapLatest { (s, items) -> continueMovies(s, items) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    private val _movieTopRated = MutableStateFlow<List<MovieEntity>>(emptyList())
-    val movieTopRated: StateFlow<List<MovieEntity>> = _movieTopRated.asStateFlow()
+    private fun readyScopeFlow(
+        readiness: HubReadiness,
+        listsFlow: StateFlow<Lists>,
+    ): StateFlow<HubScope?> = combine(readiness.ready, listsFlow, matchedHomeFeed) { ready, lists, feed ->
+        val scope = lists.scope.hubScope
+        when {
+            !ready -> null
+            !lists.scope.isEmpty && feed?.scope != scope -> null
+            else -> scope
+        }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    private val _movieRecent = MutableStateFlow<List<MovieEntity>>(emptyList())
-    val movieRecent: StateFlow<List<MovieEntity>> = _movieRecent.asStateFlow()
-
-    val seriesContinue: StateFlow<List<SeriesEntity>> = combine(seriesLists, continueFeed.map { it.series }.distinctUntilChanged()) { s, items -> s to items }
-        .mapLatest { (s, items) -> continueSeries(s, items) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    /** Matched again when the hub is shown again or the trending titles change, both of which follow a sync; empty at once for a new scope. */
+    private fun <T> tmdbRowsFlow(
+        lists: StateFlow<Lists>,
+        readiness: HubReadiness,
+        type: MediaType,
+        read: suspend (Lists, List<Long>) -> Map<Long, T>,
+    ): StateFlow<List<MonoTmdbRow<T>>> {
+        val none = tmdbRows<T>(if (type == MediaType.SERIES) MetadataType.TV else MetadataType.MOVIE)
+        val trendingFeed = homeFeed.map { it?.trendingMovies to it?.trendingSeries }.distinctUntilChanged()
+        return lists.map { it.scope to it.epoch }.distinctUntilChanged().flatMapLatest { (scope, epoch) ->
+            flow {
+                readiness.awaitReset(epoch)
+                emit(0L to none)
+                if (scope.isEmpty) {
+                    emit(epoch to none)
+                } else {
+                    emitAll(
+                        combine(lists, favoritesTick, trendingFeed) { now, _, _ -> now }.flatMapLatest { now ->
+                            tmdbLists.matches(type, scope.sourceIds, scope.blockedCategoryIds, MonoBrowseMetrics.RowPreviewLimit).map { found ->
+                                val titles = read(now, found.values.flatten().distinct())
+                                val rows = none.map { row -> row.copy(items = found[row.list].orEmpty().mapNotNull(titles::get)) }
+                                epoch to rows
+                            }
+                        },
+                    )
+                }
+            }
+        }
+            .flowOn(Dispatchers.IO)
+            .transform { (epoch, rows) ->
+                emit(rows)
+                readiness.markDone(HubPart.TMDB, epoch)
+            }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, none)
+    }
 
     /** The feed's films in its order (newest first), minus anything this scope may not show. */
     private suspend fun continueMovies(lists: Lists, items: List<LauncherContinuationItem>): List<MovieEntity> {
@@ -310,122 +559,23 @@ internal class MonoVodHubViewModel(
         return out
     }
 
-    private val _seriesTopRated = MutableStateFlow<List<SeriesEntity>>(emptyList())
-    val seriesTopRated: StateFlow<List<SeriesEntity>> = _seriesTopRated.asStateFlow()
-
-    private val _seriesRecent = MutableStateFlow<List<SeriesEntity>>(emptyList())
-    val seriesRecent: StateFlow<List<SeriesEntity>> = _seriesRecent.asStateFlow()
-
-    private val _movieArtwork = MutableStateFlow<Map<Long, CachedArtwork>>(emptyMap())
-    val movieArtwork: StateFlow<Map<Long, CachedArtwork>> = _movieArtwork.asStateFlow()
-
-    private val _seriesArtwork = MutableStateFlow<Map<Long, CachedArtwork>>(emptyMap())
-    val seriesArtwork: StateFlow<Map<Long, CachedArtwork>> = _seriesArtwork.asStateFlow()
-
-    /** The rows of TMDB's lists (see [tmdbRowsFlow]). */
-    val movieTmdbRows: StateFlow<List<MonoTmdbRow<MovieEntity>>> = tmdbRowsFlow(movieLists, MediaType.MOVIE) { (_, rules), ids ->
-        movieDao.getByIds(ids).filter { rules.shows(it) }.map { rules.named(it) }.associateBy { it.id }.also { warmMovieArtwork(it.values.toList()) }
+    /** The IMDb score of a title without a stored rating, before its facts show: the hero never names TMDB's first. */
+    private suspend fun noteImdb(movie: MovieEntity) {
+        if (movie.effectiveRatingX10 != null) return
+        val localKey = MetadataRepository.movieLocalKey(movie)
+        val streamId = movie.remoteId?.takeIf(String::isNotBlank) ?: localKey
+        val found = metadata.localImdbRatings(movie.sourceId, MediaType.MOVIE.name, listOf(streamId), mapOf(localKey to streamId))[streamId] ?: return
+        _movieImdbRatings.update { (if (it.size > 400) emptyMap() else it) + (movie.id to found) }
     }
 
-    val seriesTmdbRows: StateFlow<List<MonoTmdbRow<SeriesEntity>>> = tmdbRowsFlow(seriesLists, MediaType.SERIES) { (_, rules), ids ->
-        seriesDao.getSeriesByIds(ids).filter { rules.shows(it) }.map { rules.named(it) }.associateBy { it.id }.also { warmSeriesArtwork(it.values.toList()) }
+    /** The IMDb score of a title without a stored rating, before its facts show: the hero never names TMDB's first. */
+    private suspend fun noteImdb(series: SeriesEntity) {
+        if (series.effectiveRatingX10 != null) return
+        val localKey = MetadataRepository.seriesLocalKey(series)
+        val streamId = series.remoteId?.takeIf(String::isNotBlank) ?: localKey
+        val found = metadata.localImdbRatings(series.sourceId, MediaType.SERIES.name, listOf(streamId), mapOf(localKey to streamId))[streamId] ?: return
+        _seriesImdbRatings.update { (if (it.size > 400) emptyMap() else it) + (series.id to found) }
     }
-
-    /** Matched again when the hub is shown again or the trending titles change, both of which follow a sync; empty at once for a new scope. */
-    private fun <T> tmdbRowsFlow(lists: StateFlow<Lists>, type: MediaType, read: suspend (Lists, List<Long>) -> Map<Long, T>): StateFlow<List<MonoTmdbRow<T>>> {
-        val none = tmdbRows<T>(if (type == MediaType.SERIES) MetadataType.TV else MetadataType.MOVIE)
-        return lists.map { it.scope }.distinctUntilChanged().flatMapLatest { scope ->
-            flow {
-                emit(none)
-                if (!scope.isEmpty) emitAll(
-                    combine(lists, favoritesTick, trending) { now, _, _ -> now }.flatMapLatest { now ->
-                        tmdbLists.matches(type, scope.sourceIds, scope.blockedCategoryIds, MonoBrowseMetrics.RowPreviewLimit).map { found ->
-                            val titles = read(now, found.values.flatten().distinct())
-                            none.map { row -> row.copy(items = found[row.list].orEmpty().mapNotNull(titles::get)) }
-                        }
-                    },
-                )
-            }
-        }.flowOn(Dispatchers.IO).stateIn(viewModelScope, SharingStarted.Eagerly, none)
-    }
-
-    /** Level 1 hero slides: what is trending on TMDB (see [loadMovieSlides]). */
-    private val _movieSlides = MutableStateFlow<List<MovieEntity>>(emptyList())
-    val movieSlides: StateFlow<List<MovieEntity>> = _movieSlides.asStateFlow()
-
-    private val _seriesSlides = MutableStateFlow<List<SeriesEntity>>(emptyList())
-    val seriesSlides: StateFlow<List<SeriesEntity>> = _seriesSlides.asStateFlow()
-
-    /** Trailer keys learned per slide item from the cache (focused-item lookup only). */
-    private val _movieTrailerKeys = MutableStateFlow<Map<Long, String>>(emptyMap())
-    val movieTrailerKeys: StateFlow<Map<Long, String>> = _movieTrailerKeys.asStateFlow()
-
-    private val _seriesTrailerKeys = MutableStateFlow<Map<Long, String>>(emptyMap())
-    val seriesTrailerKeys: StateFlow<Map<Long, String>> = _seriesTrailerKeys.asStateFlow()
-
-    init {
-        MetadataSettingsReload(settings.metadataConfigFlow, viewModelScope) {
-            movieFacts.clear()
-            seriesFacts.clear()
-            _movieArtwork.value = emptyMap()
-            _seriesArtwork.value = emptyMap()
-            _movieTrailerKeys.value = emptyMap()
-            _seriesTrailerKeys.value = emptyMap()
-            val movies = (
-                _movieSlides.value + _movieTopRated.value + _movieRecent.value +
-                    movieFavorites.value + movieContinue.value +
-                    movieTmdbRows.value.flatMap { it.items }
-                ).distinctBy { it.id }
-            val series = (
-                _seriesSlides.value + _seriesTopRated.value + _seriesRecent.value +
-                    seriesFavorites.value + seriesContinue.value +
-                    seriesTmdbRows.value.flatMap { it.items }
-                ).distinctBy { it.id }
-            viewModelScope.launch {
-                warmMovieArtwork(movies)
-                warmSeriesArtwork(series)
-            }
-        }
-        viewModelScope.launch {
-            var shown: ScopeKey? = null
-            movieLists.collect { lists ->
-                if (lists.scope != shown) {
-                    _movieArtwork.value = emptyMap()
-                    _movieSlides.value = emptyList()
-                    _movieTrailerKeys.value = emptyMap()
-                    movieFacts.clear()
-                    _movieImdbRatings.value = emptyMap()
-                    shown = lists.scope
-                }
-                loadMovieHighlights(lists)
-            }
-        }
-        viewModelScope.launch {
-            var shown: ScopeKey? = null
-            seriesLists.collect { lists ->
-                if (lists.scope != shown) {
-                    _seriesArtwork.value = emptyMap()
-                    _seriesSlides.value = emptyList()
-                    _seriesTrailerKeys.value = emptyMap()
-                    seriesFacts.clear()
-                    _seriesImdbRatings.value = emptyMap()
-                    shown = lists.scope
-                }
-                loadSeriesHighlights(lists)
-            }
-        }
-        viewModelScope.launch {
-            combine(movieLists, trending.filterNotNull().map { it.movies }.distinctUntilChanged(), ::Pair)
-                .collectLatest { (lists, titles) -> loadMovieSlides(lists, titles) }
-        }
-        viewModelScope.launch {
-            combine(seriesLists, trending.filterNotNull().map { it.series }.distinctUntilChanged(), ::Pair)
-                .collectLatest { (lists, titles) -> loadSeriesSlides(lists, titles) }
-        }
-    }
-
-    private var movieHighlightsRead: Lists? = null
-    private var seriesHighlightsRead: Lists? = null
 
     private suspend fun rankedMovie(lists: Lists, limit: Int, enough: Int = limit): List<MovieEntity> = withContext(Dispatchers.IO) {
         val (scope, rules) = lists
@@ -449,16 +599,18 @@ internal class MonoVodHubViewModel(
         if (lists.scope.isEmpty) {
             _movieTopRated.value = emptyList()
             _movieRecent.value = emptyList()
+            if (movieLists.value == lists) movieReadiness.markDone(HubPart.HIGHLIGHTS, lists.epoch)
             return
         }
         val limit = MonoBrowseMetrics.RowPreviewLimit
         val top = rankedMovie(lists, limit)
         val recent = recentMovie(lists, limit * 2)
+        warmMovieArtwork((top.take(10) + recent.take(10)).distinctBy { it.id })
         if (movieLists.value != lists) return
         _movieTopRated.value = top
         _movieRecent.value = recent
         movieHighlightsRead = lists
-        warmMovieArtwork((top.take(10) + recent.take(10)).distinctBy { it.id })
+        movieReadiness.markDone(HubPart.HIGHLIGHTS, lists.epoch)
     }
 
     private suspend fun rankedSeries(lists: Lists, limit: Int, enough: Int = limit): List<SeriesEntity> = withContext(Dispatchers.IO) {
@@ -483,16 +635,18 @@ internal class MonoVodHubViewModel(
         if (lists.scope.isEmpty) {
             _seriesTopRated.value = emptyList()
             _seriesRecent.value = emptyList()
+            if (seriesLists.value == lists) seriesReadiness.markDone(HubPart.HIGHLIGHTS, lists.epoch)
             return
         }
         val limit = MonoBrowseMetrics.RowPreviewLimit
         val top = rankedSeries(lists, limit)
         val recent = recentSeries(lists, limit * 2)
+        warmSeriesArtwork((top.take(10) + recent.take(10)).distinctBy { it.id })
         if (seriesLists.value != lists) return
         _seriesTopRated.value = top
         _seriesRecent.value = recent
         seriesHighlightsRead = lists
-        warmSeriesArtwork((top.take(10) + recent.take(10)).distinctBy { it.id })
+        seriesReadiness.markDone(HubPart.HIGHLIGHTS, lists.epoch)
     }
 
     private suspend fun warmMovieArtwork(items: List<MovieEntity>) {
@@ -513,50 +667,52 @@ internal class MonoVodHubViewModel(
         if (found.isNotEmpty()) _seriesArtwork.update { (if (it.size > 400) emptyMap() else it) + found }
     }
 
-    private fun listsFlow(type: MediaType) = activeProfileSources(settings, sourceDao).flatMapLatest { aps ->
-        val ids = if (type == MediaType.MOVIE) aps.movieSourceIds else aps.seriesSourceIds
-        if (aps.profileId < 0L || ids.isEmpty()) {
-            flowOf(noLists.copy(scope = ScopeKey(aps.profileId, emptyList(), emptySet())))
-        } else {
-            combine(
-                categoryDao.observe(ids, type),
-                customize.observeVisible(aps.profileId, type),
-                profileDao.observeById(aps.profileId),
-            ) { cats, cust, profile ->
-                val hidden = AdultCategoryClassifier.hiddenCategoryIds(
-                    cats,
-                    cust.hiddenCategories,
-                    profile?.isKids == true,
-                )
-                Lists(ScopeKey(aps.profileId, ids, hidden + cust.sealedCategoryIds), cust.titleRules(hidden))
+    private fun listsFlow(type: MediaType, readiness: HubReadiness): Flow<Lists> {
+        var lastScope: ScopeKey? = null
+        var epoch = 0L
+        fun withEpoch(scope: ScopeKey, rules: TitleRules): Lists {
+            if (scope != lastScope) {
+                lastScope = scope
+                epoch += 1
+                readiness.onEpoch(epoch)
             }
+            return Lists(scope, rules, epoch)
         }
-    }.distinctUntilChanged()
-
-    /**
-     * Level 1 hero slides: the titles trending on TMDB that the playlists hold, best rank first. Only when
-     * there is none (TMDB off, or nothing matched yet) the highest rated; never just the newest added.
-     */
-    private suspend fun loadMovieSlides(lists: Lists, titles: List<MovieEntity>) {
-        val (scope, rules) = lists
-        if (scope.isEmpty) return
-        val count = MonoBrowseMetrics.HeroSlideCount
-        val shown = titles.filter { it.sourceId in scope.sourceIds && rules.shows(it) }.map { rules.named(it) }
-        val picked = trendingSlides(shown, count) { rankedMovie(lists, count) }
-        if (movieLists.value != lists) return
-        _movieSlides.value = picked
-        warmMovieArtwork(picked)
-    }
-
-    private suspend fun loadSeriesSlides(lists: Lists, titles: List<SeriesEntity>) {
-        val (scope, rules) = lists
-        if (scope.isEmpty) return
-        val count = MonoBrowseMetrics.HeroSlideCount
-        val shown = titles.filter { it.sourceId in scope.sourceIds && rules.shows(it) }.map { rules.named(it) }
-        val picked = trendingSlides(shown, count) { rankedSeries(lists, count) }
-        if (seriesLists.value != lists) return
-        _seriesSlides.value = picked
-        warmSeriesArtwork(picked)
+        return settings.activeProfileId.flatMapLatest { pid ->
+            if (pid < 0L) {
+                flowOf(withEpoch(ScopeKey(pid, -1L, emptyList(), emptySet()), noLists.rules))
+            } else {
+                combine(sourceDao.observeForProfile(pid), settings.defaultSourceId) { srcs, defaultId ->
+                    val filtered = if (defaultId > 0L && srcs.any { it.id == defaultId }) {
+                        srcs.filter { it.id == defaultId }
+                    } else {
+                        srcs
+                    }
+                    val ids = filtered.filter { if (type == MediaType.MOVIE) it.syncMovies else it.syncSeries }.map { it.id }
+                    HubScope.normalizePlaylist(defaultId) to ids
+                }.distinctUntilChanged().flatMapLatest { (playlistId, ids) ->
+                    if (ids.isEmpty()) {
+                        flowOf(withEpoch(ScopeKey(pid, playlistId, emptyList(), emptySet()), noLists.rules))
+                    } else {
+                        combine(
+                            categoryDao.observe(ids, type),
+                            customize.observeVisible(pid, type),
+                            profileDao.observeById(pid),
+                        ) { cats, cust, profile ->
+                            val hidden = AdultCategoryClassifier.hiddenCategoryIds(
+                                cats,
+                                cust.hiddenCategories,
+                                profile?.isKids == true,
+                            )
+                            withEpoch(
+                                ScopeKey(pid, playlistId, ids, hidden + cust.sealedCategoryIds),
+                                cust.titleRules(hidden),
+                            )
+                        }
+                    }
+                }
+            }
+        }.distinctUntilChanged()
     }
 
     /**
@@ -618,4 +774,3 @@ internal sealed interface MonoVodRestore {
     /** A Level 2 grid card, and where it was in the whole list ([index]) in case it is gone by then. */
     data class Grid(val cardId: Long, val index: Int) : MonoVodRestore
 }
-

@@ -30,6 +30,7 @@ import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.collectRowsOf
 import tv.own.owntv.R
 import tv.own.owntv.features.vod.mono.VodPerf.vodKeyTimes
+import tv.own.owntv.ui.components.mono.FirstScreenGatePage
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.RESTORE_GIVE_UP_MS
 import tv.own.owntv.ui.components.ToastKind
@@ -374,22 +375,30 @@ private fun <T : Any> MonoBrowseHub(context: MonoBrowseContext<T>, toast: (Int) 
     val continueItems by model.continueItems.collectAsStateWithLifecycle()
     val favorites by model.favorites.collectAsStateWithLifecycle()
     val trailerKeys by model.trailerKeys.collectAsStateWithLifecycle()
+    val readyScope by model.readyScope.collectAsStateWithLifecycle()
+    val hubReady = readyScope == HubScope.of(context.host.activeProfileId, context.host.activePlaylistId)
+    val factsSettled by model.factsSettled.collectAsStateWithLifecycle()
     LaunchedEffect(slides.isNotEmpty()) { if (slides.isNotEmpty()) VodPerf.page(model.series, "slides", slides.size) }
     LaunchedEffect(topRated.isNotEmpty()) { if (topRated.isNotEmpty()) VodPerf.page(model.series, "highlights", topRated.size) }
     LaunchedEffect(slides, continueItems, favorites, topRated, recent, tmdbRows) {
         model.requestSeasonCounts((slides + continueItems + favorites + topRated + recent + tmdbRows.flatMap { it.items }).map(model::id).distinct())
     }
-    LaunchedEffect(slides) { slides.forEach(model::requestFacts) }
+    LaunchedEffect(slides, hubReady) { slides.forEach(model::requestFacts) }
     LaunchedEffect(slides.size) {
         val first = slides.firstOrNull() ?: return@LaunchedEffect
         delay(MonoBrowseMetrics.HeroDebounceMs)
         model.noteTrailer(first)
     }
+    val firstSlide = slides.firstOrNull()
+    val firstSlideSettled = firstSlide == null || model.id(firstSlide) in factsSettled
     MonoVodHubScreen(
         monoBrowse = context.host,
         ui = hubUi(context, slides, slides.map { trailerKeys[model.id(it)] }),
         cards = context.cards,
         actions = hubActions(context, toast),
+        gateMemory = model.gateMemory,
+        dataReady = hubReady && firstSlideSettled,
+        gatePage = if (model.series) FirstScreenGatePage.SERIES else FirstScreenGatePage.MOVIES,
         onEntryHook = context.onEntryHook,
         modifier = modifier,
     )
