@@ -1,5 +1,6 @@
 package tv.own.owntv.ui.components.mono
 
+import android.content.Context
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
@@ -59,7 +60,9 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
+import coil3.request.allowHardware
 import coil3.request.crossfade
+import coil3.request.transformations
 import coil3.size.Precision
 import kotlinx.coroutines.flow.first
 import tv.own.owntv.ui.shared.components.AgeRatingBox
@@ -414,12 +417,14 @@ internal fun HeroHeading(
     // A fixed slot, so the 40dp under the tab bar never shrinks: logos and titles sit at its bottom start.
     Box(Modifier.fillMaxWidth().height(slot), contentAlignment = Alignment.BottomStart) {
     if (hasLogo) {
+        val context = LocalContext.current
+        val logoRequest = remember(context, logo) { heroLogoRequest(context, logo) }
         Box(
             modifier = Modifier.monoLogoContrastHalo(colors.onBackground),
             contentAlignment = Alignment.BottomStart,
         ) {
             AsyncImage(
-                model = logo,
+                model = logoRequest,
                 contentDescription = title,
                 contentScale = ContentScale.Fit,
                 alignment = Alignment.BottomStart,
@@ -449,6 +454,22 @@ internal fun HeroHeading(
         )
     }
     }
+}
+
+private fun heroLogoRequest(context: Context, logo: Any?): ImageRequest {
+    if (logo is ImageRequest) {
+        val existing = logo.transformations
+        val updated = if (DarkLogoTransformation in existing) existing else existing + DarkLogoTransformation
+        return logo.newBuilder(context)
+            .allowHardware(false)
+            .transformations(updated)
+            .build()
+    }
+    return ImageRequest.Builder(context)
+        .data(logo)
+        .allowHardware(false)
+        .transformations(DarkLogoTransformation)
+        .build()
 }
 
 internal fun collapseWhitespace(raw: String?): String {
