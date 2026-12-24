@@ -41,7 +41,7 @@ internal class MonoCardTraits<T>(
     val poster: (T) -> String?,
     val year: (T) -> String?,
     val rating: (T) -> Pair<Double?, RatingSource>,
-    /** TMDB's poster, for when the provider's does not load. */
+    /** The provider's poster, for when TMDB has none cached or its picture does not load. */
     val posterFallback: (T) -> String?,
     val providerBackdrop: (T) -> String?,
     val art: (T) -> CachedArtwork?,
@@ -120,7 +120,8 @@ internal interface MonoVodModel<T : Any> {
     fun setSessionRatingFilter(option: RatingFilterOption?)
     fun refreshFavorites()
     fun setSearchQuery(query: String)
-    fun posterlessVisible(items: List<T>)
+    /** The visible titles and a little after them: their cached TMDB posters are read (cache only). */
+    fun postersWanted(items: List<T>)
     /** TMDB details asked for on demand, by local id. */
     val facts: StateFlow<Map<Long, MetadataCacheEntity>>
     /** IMDb scores of titles without a stored rating, by local id; there before their [facts]. */

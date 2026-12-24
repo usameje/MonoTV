@@ -26,6 +26,7 @@ import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.repository.activeSourceIds
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.features.vod.mono.detailsPoster
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.details.SimilarCandidate
 import tv.own.owntv.ui.shared.details.parseJsonStringList
@@ -227,9 +228,7 @@ class SimilarSeriesReader(
         val customName = cust.displayName(series)
         val cleaned = TitleNormalizer.cleanTitle(series.canonicalTitle, customName)
         val title = resolveDetailsTitle(cache?.title, cleaned, customName, tmdbWins)
-        val tmdbPoster = MetadataImages.poster(cache?.posterPath)
-        val provPoster = series.posterUrl?.takeIf { it.isNotBlank() }
-        val poster = if (tmdbWins) tmdbPoster ?: provPoster else provPoster ?: tmdbPoster
+        val poster = detailsPoster(mode, series.posterUrl, MetadataImages.poster(cache?.posterPath))
         val year = (if (tmdbWins) cache?.year else null)
             ?: effectiveReleaseYear(series.year, series.releaseDate, series.parsedYear)
             ?: cache?.year

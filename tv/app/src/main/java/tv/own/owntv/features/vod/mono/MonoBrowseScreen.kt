@@ -208,10 +208,13 @@ private fun <T : Any> BrowseEffects(context: MonoBrowseContext<T>, level: MonoBr
     val model = context.model
     val pager = context.pager
     LaunchedEffect(gridState, pager) {
+        // Every visible title and two rows after them: their cached TMDB posters are read (cache only).
         snapshotFlow {
-            visibleLoadedItems(gridState.layoutInfo.visibleItemsInfo.map { it.index }, pager.itemCount, pager::peek)
-                .filter { model.providerPoster(it).isNullOrBlank() }
-        }.distinctUntilChanged().collect { model.posterlessVisible(it) }
+            val shown = gridState.layoutInfo.visibleItemsInfo
+            val firstRowTop = shown.firstOrNull()?.offset?.y
+            val columns = shown.count { it.offset.y == firstRowTop }
+            visibleLoadedItems(indicesWithRowsAfter(shown.map { it.index }, columns), pager.itemCount, pager::peek)
+        }.distinctUntilChanged().collect { model.postersWanted(it) }
     }
     // A rating filter lasts one visit to the grid: it starts empty and ends with the grid. The visit
     // survives Details opened from the grid, not the hub (nothing to keep there).

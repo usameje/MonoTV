@@ -114,7 +114,7 @@ private class MovieBrowseModel(
     override fun setSessionRatingFilter(option: RatingFilterOption?) = vm.setSessionRatingFilter(option)
     override fun refreshFavorites() = hub.refreshFavorites()
     override fun setSearchQuery(query: String) = vm.setSearchQuery(query)
-    override fun posterlessVisible(items: List<MovieEntity>) = vm.onPosterlessVisible(items)
+    override fun postersWanted(items: List<MovieEntity>) = vm.onPostersWanted(items)
     override val facts = hub.movieFacts.facts
     override val imdbRatings = hub.movieImdbRatings
     override fun requestFacts(item: MovieEntity) = hub.movieFacts.request(item)
@@ -190,7 +190,7 @@ internal fun buildMovieHeroInfo(
         title = title,
         backdropUrl = MetadataImages.backdrop(cache?.backdropPath, size = "w1280")
             ?: movie.backdropUrl?.takeIf { it.isNotBlank() },
-        posterFallbackUrl = posterUrl ?: MetadataImages.poster(cache?.posterPath),
+        posterFallbackUrl = monoCardImages(posterUrl, MetadataImages.poster(cache?.posterPath)).first,
         // The logo is the title drawn: not over a name the user gave.
         logoUrl = if (movie.ownName == null) MetadataImages.logo(cache?.logoPath) else null,
         year = null,
@@ -238,7 +238,7 @@ internal fun movieHubHeroContent(
         details = monoHeroFacts(parseJsonArray(facts?.genresJson), lengthLabel, year?.toString(), listSeparator),
         ageRating = facts?.certification,
         logo = art?.logoUrl.takeIf { movie.ownName == null },
-        posterFallback = movie.posterUrl?.takeIf { it.isNotBlank() } ?: art?.posterUrl,
+        posterFallback = monoCardImages(movie.posterUrl, art?.posterUrl).first,
         badges = monoHeroBadges(movie.name, facts?.certification, qualityRank, movie.advertisedCapabilities, movie.subtitleLang),
         genresIndex = monoHeroGenresIndex(parseJsonArray(facts?.genresJson)),
         id = MetadataRepository.movieLocalKey(movie),

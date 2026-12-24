@@ -98,6 +98,7 @@ import tv.own.owntv.core.database.entity.nameKeyOf
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.features.vod.mono.trimmedPosters
 import tv.own.owntv.features.vod.mono.vodCategoryLabels
 import tv.own.owntv.player.MediaMeta
 import tv.own.owntv.player.OwnTVPlayer
@@ -420,14 +421,14 @@ class SeriesViewModel(
     )
 
     /**
-     * Poster fallback for tiles the provider gave no artwork for — see MovieViewModel.cachedPosters
-     * for the reasoning. Cache-only: a DB read, never a TMDB call.
+     * TMDB posters for tiles: shown first, the provider's only when TMDB has none cached or its picture fails —
+     * see MovieViewModel.cachedPosters for the reasoning. Cache-only: a DB read, never a TMDB call.
      */
     private val _posterProbe = MutableStateFlow<List<SeriesEntity>>(emptyList())
     private val _cachedPosters = MutableStateFlow<Map<Long, String>>(emptyMap())
     val cachedPosters: StateFlow<Map<Long, String>> = _cachedPosters.asStateFlow()
 
-    fun onPosterlessVisible(series: List<SeriesEntity>) { _posterProbe.value = series }
+    fun onPostersWanted(series: List<SeriesEntity>) { _posterProbe.value = series }
 
     /** Source mode — the pane/details use it to flip provider/TMDB precedence. */
     val metadataMode: StateFlow<tv.own.owntv.core.metadata.MetadataMode> = settings.metadataMode
@@ -520,7 +521,8 @@ class SeriesViewModel(
                     val found = runCatching { metadata.cachedSeriesPosters(wanted) }.getOrDefault(emptyMap())
                     if (found.isEmpty()) return@collectLatest
                     // Bounded: a long browse of a huge catalog would otherwise grow this forever.
-                    val base = if (_cachedPosters.value.size > 500) emptyMap() else _cachedPosters.value
+                    // The titles of this probe stay, or they would flip back to the provider's picture.
+                    val base = trimmedPosters(_cachedPosters.value, probe.mapTo(HashSet()) { it.id })
                     _cachedPosters.value = base + found
                 }
         }
