@@ -5,6 +5,7 @@ package tv.own.owntv.features.movies
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOn
 import tv.own.owntv.features.vod.mono.effectiveSort
+import tv.own.owntv.features.vod.mono.MetadataSettingsReload
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -464,6 +465,12 @@ class MovieViewModel(
     init {
         listOf(_selectedMovie, _openedMovie).forEach {
             viewModelScope.clearWhenSealed(it, sealedCategoryIds) { m -> m.categoryId }
+        }
+        MetadataSettingsReload(settings.metadataConfigFlow, viewModelScope) {
+            resolvedMeta.clear()
+            relatedFacts.clear()
+            _cachedPosters.value = emptyMap()
+            _metaRefreshTick.value++
         }
         viewModelScope.onProfileSwitch(settings.activeProfileId) {
             opening.cancel()
