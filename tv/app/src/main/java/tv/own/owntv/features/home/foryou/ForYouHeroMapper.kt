@@ -43,6 +43,20 @@ internal fun forYouDisplayTitle(
 
 private val PanelMetadata?.metadataMode: MetadataMode get() = this?.mode ?: MetadataMode.TMDB_ONLY
 
+internal fun firstNonBlankText(vararg values: String?): String? =
+    values.firstOrNull { !it.isNullOrBlank() }
+
+internal fun trendingOverviewCandidates(
+    panelOverview: String?,
+    extrasOverview: String?,
+    snapshotOverview: String?,
+    providerPlot: String?,
+    tmdbWins: Boolean,
+): List<String?> {
+    val tmdb = listOf(panelOverview, extrasOverview, snapshotOverview)
+    return if (tmdbWins) tmdb + providerPlot else listOf(providerPlot) + tmdb
+}
+
 @Composable
 internal fun slideHeroContent(
     slide: HeroSlide,
@@ -93,15 +107,24 @@ internal fun trendingHeroContent(
         is TrendingHomeItem.Series -> item.series.displayRating(panel?.localImdbRating, tmdbRating, panel.metadataMode)
     }
     return HeroContent(
-        title = forYouDisplayTitle(panel?.title ?: snap.localizedTitle, canonical, rawName),
-        backdrop = panel?.heroBackdropUrl
-            ?: panel?.backdropUrl
+        title = forYouDisplayTitle(
+            firstNonBlankText(panel?.title, extras?.title, snap.localizedTitle),
+            canonical,
+            rawName,
+        ),
+        backdrop = firstNonBlankText(panel?.heroBackdropUrl, panel?.backdropUrl, extras?.backdropUrl)
             ?: MetadataImages.backdrop(snap.backdropPath, size = "w1280")
             ?: cached?.heroBackdropUrl
             ?: cached?.backdropUrl
             ?: providerBackdrop,
         description = pickOverview(
-            listOf(panel?.overview, snap.overview).let { tmdb -> if (panel?.tmdbWins != false) tmdb + providerPlot else listOf(providerPlot) + tmdb },
+            trendingOverviewCandidates(
+                panel?.overview,
+                extras?.overview,
+                snap.overview,
+                providerPlot,
+                panel?.tmdbWins != false,
+            ),
             currentMetadataLanguage(),
         ),
         year = (panel?.year ?: snap.year)?.toString()?.westernDigits(),

@@ -4,7 +4,9 @@ import androidx.compose.runtime.Immutable
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -48,10 +50,12 @@ import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.categorylock.sealedCategoryKeys
+import tv.own.owntv.features.vod.mono.MetadataSettingsReload
 
 /**
  * What the Trending hero's info line and buttons need beyond the snapshot: TMDB genres (empty until the
- * cached details are read, or when TMDB has none), its title art and its age rating.
+ * cached details are read, or when TMDB has none), its title art, title, overview and backdrop, and its
+ * age rating.
  */
 @Immutable
 data class TrendingExtras(
@@ -60,7 +64,26 @@ data class TrendingExtras(
     val logoUrl: String? = null,
     /** The age rating from the cached TMDB details, for the hero's corner box. */
     val certification: String? = null,
+    val title: String? = null,
+    val overview: String? = null,
+    val backdropUrl: String? = null,
 )
+
+/** Maps a cached TMDB details row to what the Trending hero shows beyond its snapshot. */
+internal fun trendingExtrasFrom(cache: MetadataCacheEntity?): TrendingExtras {
+    val genres = cache?.genresJson
+        ?.let { json -> runCatching { org.json.JSONArray(json) }.getOrNull() }
+        ?.let { a -> (0 until a.length()).mapNotNull { a.optString(it).takeIf(String::isNotBlank) } }
+        .orEmpty()
+    return TrendingExtras(
+        genres = genres,
+        logoUrl = MetadataImages.logo(cache?.logoPath),
+        certification = cache?.certification?.takeIf { it.isNotBlank() },
+        title = cache?.title?.takeIf { it.isNotBlank() },
+        overview = cache?.overview?.takeIf { it.isNotBlank() },
+        backdropUrl = MetadataImages.backdrop(cache?.backdropPath, size = "w1280"),
+    )
+}
 
 @Immutable
 data class TrendingDetailsMetadata(
@@ -137,6 +160,7 @@ class HomeViewModel(
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
+    private val trendingExtrasJobs = mutableMapOf<String, Job>()
 
     /**
      * Single entry point for "rebuild the Home rails". Every trigger goes through here rather than
@@ -203,6 +227,12 @@ class HomeViewModel(
                     lastProfile = pid
                 }
         }
+        MetadataSettingsReload(settings.metadataConfigFlow, viewModelScope) {
+            trendingExtrasJobs.values.forEach { it.cancel() }
+            trendingExtrasJobs.clear()
+            _uiState.value = _uiState.value.copy(trendingExtras = emptyMap())
+            _uiState.value.trendingItems.getOrNull(_uiState.value.activeTrendingIndex)?.let(::resolveTrendingExtras)
+        }
     }
 
     // --- The single most-recent resumable item, for the shared top-bar Continue chip. ---
@@ -251,31 +281,24 @@ class HomeViewModel(
         resolveTrendingExtras(items[index])
     }
 
-    private val resolvingTrendingKeys = mutableSetOf<String>()
-
-    /** Genres, title art and age rating from the cached TMDB details. */
+    /** Genres, title art, text, backdrop and age rating from the cached TMDB details. */
     private fun resolveTrendingExtras(item: TrendingHomeItem) {
         val key = item.stableKey
-        if (_uiState.value.trendingExtras.containsKey(key) || !resolvingTrendingKeys.add(key)) return
-        viewModelScope.launch {
+        if (_uiState.value.trendingExtras.containsKey(key) || trendingExtrasJobs.containsKey(key)) return
+        val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
             try {
-                val extras = withContext(Dispatchers.IO) {
-                    val cache = runCatching { resolveTrendingDetails(item).cache }.getOrNull()
-                    val genres = cache?.genresJson
-                        ?.let { json -> runCatching { org.json.JSONArray(json) }.getOrNull() }
-                        ?.let { a -> (0 until a.length()).mapNotNull { a.optString(it).takeIf(String::isNotBlank) } }
-                        .orEmpty()
-                    TrendingExtras(
-                        genres = genres,
-                        logoUrl = MetadataImages.logo(cache?.logoPath),
-                        certification = cache?.certification?.takeIf { it.isNotBlank() },
-                    )
+                val cache = withContext(Dispatchers.IO) {
+                    runCatching { resolveTrendingDetails(item).cache }.getOrNull()
                 }
+                if (trendingExtrasJobs[key] !== coroutineContext[Job]) return@launch
+                val extras = trendingExtrasFrom(cache)
                 _uiState.value = _uiState.value.copy(trendingExtras = _uiState.value.trendingExtras + (key to extras))
             } finally {
-                resolvingTrendingKeys.remove(key)
+                if (trendingExtrasJobs[key] === coroutineContext[Job]) trendingExtrasJobs.remove(key)
             }
         }
+        trendingExtrasJobs[key] = job
+        job.start()
     }
 
     /** Re-resolve the exact saved provider row immediately before an action in case a sync replaced it. */
@@ -340,7 +363,7 @@ class HomeViewModel(
             trendingItems = data.trendingItems,
             activeTrendingIndex = previous.activeTrendingIndex
                 .coerceIn(0, (data.trendingItems.size - 1).coerceAtLeast(0)),
-            trendingExtras = previous.trendingExtras.filterKeys { key -> data.trendingItems.any { it.stableKey == key } },
+            trendingExtras = _uiState.value.trendingExtras.filterKeys { key -> data.trendingItems.any { it.stableKey == key } },
             continueMovies = data.continueMovies,
             continueSeries = data.continueSeries,
             hubContinueMovies = data.hubContinueMovies,
