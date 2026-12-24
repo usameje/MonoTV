@@ -10,6 +10,7 @@ import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.database.entity.computeContentHash
 import tv.own.owntv.core.network.HttpClient
 import java.util.Calendar
+import java.util.Locale
 
 /**
  * The year, release date, TMDB id, backdrop, original name and container of Xtream vod and series list
@@ -54,6 +55,17 @@ class XtreamCatalogFieldsTest {
         }
         assertNull(vod(row(""""releasedate":20190501""")).fields.releaseDate)
         assertNull(vod(row(""""releasedate":null""")).fields.releaseDate)
+    }
+
+    @Test
+    fun `release date uses ASCII digits under an Arabic format locale`() {
+        val previous = Locale.getDefault(Locale.Category.FORMAT)
+        try {
+            Locale.setDefault(Locale.Category.FORMAT, Locale.forLanguageTag("ar-EG-u-nu-arab"))
+            assertEquals("2019-05-01", vod(row(""""releasedate":"2019-05-01"""")).fields.releaseDate)
+        } finally {
+            Locale.setDefault(Locale.Category.FORMAT, previous)
+        }
     }
 
     @Test

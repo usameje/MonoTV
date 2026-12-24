@@ -3,6 +3,7 @@ package tv.own.owntv.core.parser
 import android.util.JsonReader
 import android.util.JsonToken
 import java.util.Calendar
+import java.util.Locale
 
 /**
  * What a vod or series list row can say about the title itself, read without ever throwing and without
@@ -95,7 +96,7 @@ internal object XtreamCatalogReader {
         if (y !in FIRST_YEAR..latestYear() || mo !in 1..12) return null
         val days = Calendar.getInstance().apply { clear(); set(y, mo - 1, 1) }.getActualMaximum(Calendar.DAY_OF_MONTH)
         if (d !in 1..days) return null
-        return "%04d-%02d-%02d".format(y, mo, d)
+        return "%04d-%02d-%02d".format(Locale.ROOT, y, mo, d)
     }
 
     /** A positive whole number: `603`, `"603"`, `603.0`. `0`, negative, `"tt0133093"`, `"abc"`, overflow → null. */
