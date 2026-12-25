@@ -45,6 +45,65 @@ import tv.own.owntv.core.network.StreamHeaders
 import tv.own.owntv.core.home.mono.LivePicture
 import tv.own.owntv.core.home.mono.LiveQualityRecorder
 import tv.own.owntv.core.timeshift.TimeshiftServer
+import tv.own.owntv.player.LivePreviewPolicies.AUDIO_ONLY_CONFIRM_MS
+import tv.own.owntv.player.LivePreviewPolicies.CLIP_SIGNATURES
+import tv.own.owntv.player.LivePreviewPolicies.CONTENT_FAILURE_LIMIT
+import tv.own.owntv.player.LivePreviewPolicies.DECODER_EXHAUSTED_REASON
+import tv.own.owntv.player.LivePreviewPolicies.DECODER_REBUILD_DELAY_MS
+import tv.own.owntv.player.LivePreviewPolicies.FAIRPLAY_REASON
+import tv.own.owntv.player.LivePreviewPolicies.FLAP_LIMIT
+import tv.own.owntv.player.LivePreviewPolicies.FLAP_MIN_PROGRESS_MS
+import tv.own.owntv.player.LivePreviewPolicies.FLAP_WINDOW_MS
+import tv.own.owntv.player.LivePreviewPolicies.FREEZE_TIMEOUT_MS
+import tv.own.owntv.player.LivePreviewPolicies.FRESH_SURFACE_WAIT_MS
+import tv.own.owntv.player.LivePreviewPolicies.FROZEN_LIMIT
+import tv.own.owntv.player.LivePreviewPolicies.HANGING_ON_SURFACE_MS
+import tv.own.owntv.player.LivePreviewPolicies.HANGING_ON_ZAP_MS
+import tv.own.owntv.player.LivePreviewPolicies.HEALTHY_MS
+import tv.own.owntv.player.LivePreviewPolicies.HEALTH_LOG_EVERY
+import tv.own.owntv.player.LivePreviewPolicies.HLS_DEADLINE_MISSES_TO_RECONNECT
+import tv.own.owntv.player.LivePreviewPolicies.HLS_TIMESTAMP_ALIGN_TIMEOUT_MS
+import tv.own.owntv.player.LivePreviewPolicies.HTTP_TOO_MANY_REQUESTS
+import tv.own.owntv.player.LivePreviewPolicies.LIVE_CONNECT_TIMEOUT_MS
+import tv.own.owntv.player.LivePreviewPolicies.LOW_RAM_TARGET_BYTES
+import tv.own.owntv.player.LivePreviewPolicies.MAX_PROVIDER_BACKOFFS
+import tv.own.owntv.player.LivePreviewPolicies.MAX_RECONNECTS
+import tv.own.owntv.player.LivePreviewPolicies.MAX_RETIRED
+import tv.own.owntv.player.LivePreviewPolicies.MAX_VOLUME
+import tv.own.owntv.player.LivePreviewPolicies.MIN_PROVIDER_SENTENCE
+import tv.own.owntv.player.LivePreviewPolicies.NO_VIDEO_TIMEOUT_MS
+import tv.own.owntv.player.LivePreviewPolicies.OPEN_STUCK_POLLS
+import tv.own.owntv.player.LivePreviewPolicies.PICTURE_SETTLE_MS
+import tv.own.owntv.player.LivePreviewPolicies.PREROLL_MIN_GROWTH_MS
+import tv.own.owntv.player.LivePreviewPolicies.PREROLL_OPEN_GRACE_MS
+import tv.own.owntv.player.LivePreviewPolicies.PREROLL_POLL_MS
+import tv.own.owntv.player.LivePreviewPolicies.PREROLL_STUCK_POLLS
+import tv.own.owntv.player.LivePreviewPolicies.PROGRESSIVE_LIVE_RETRY_MS
+import tv.own.owntv.player.LivePreviewPolicies.PROGRESS_CHECK_MS
+import tv.own.owntv.player.LivePreviewPolicies.RECENT_BYTES_MS
+import tv.own.owntv.player.LivePreviewPolicies.RECONNECT_GIVE_UP_MS
+import tv.own.owntv.player.LivePreviewPolicies.RESPONSE_DEADLINE_MS
+import tv.own.owntv.player.LivePreviewPolicies.SESSION_BUSY_RETRY_MS
+import tv.own.owntv.player.LivePreviewPolicies.SESSION_RELEASE_MS
+import tv.own.owntv.player.LivePreviewPolicies.STALL_MS
+import tv.own.owntv.player.LivePreviewPolicies.SURFACE_WAIT_MS
+import tv.own.owntv.player.LivePreviewPolicies.TARGET_BUFFER_BYTES
+import tv.own.owntv.player.LivePreviewPolicies.TUNNEL_FAILURE_CODES
+import tv.own.owntv.player.LivePreviewPolicies.edgeRefusalRetryDelayMs
+import tv.own.owntv.player.LivePreviewPolicies.hlsHttpReconnectDelayMs
+import tv.own.owntv.player.LivePreviewPolicies.httpStatusOf
+import tv.own.owntv.player.LivePreviewPolicies.isAnswerAfterOutage
+import tv.own.owntv.player.LivePreviewPolicies.isContentFailure
+import tv.own.owntv.player.LivePreviewPolicies.isDashResponse
+import tv.own.owntv.player.LivePreviewPolicies.isDecoderExhausted
+import tv.own.owntv.player.LivePreviewPolicies.isDecoderFailure
+import tv.own.owntv.player.LivePreviewPolicies.isFormatFailure
+import tv.own.owntv.player.LivePreviewPolicies.isHlsResponse
+import tv.own.owntv.player.LivePreviewPolicies.reconnectDelayMs
+import tv.own.owntv.player.LivePreviewPolicies.retriesOutageForever
+import tv.own.owntv.player.LivePreviewPolicies.retryAfterSecs
+import tv.own.owntv.player.LivePreviewPolicies.routeFor
+import tv.own.owntv.player.LivePreviewPolicies.shouldTryDirectSource
 
 /**
  * ExoPlayer (Media3) that drives the muted **in-pane Live preview**. ExoPlayer starts HLS far faster than
@@ -258,11 +317,23 @@ class LivePreviewEngine(
     // pushes borderline streams into the mpv fallback. Scoped to UHD only — SD/HD keeps the fast reuse path.
     @Volatile private var sawUhd = false
 
-    private val throughputTracker = ThroughputTracker()
-    private val fpsSample = FpsSample()
-    /** The exact rate from frame timestamps; preferred over [fpsSample], which cannot tell 59.94 from 60. */
-    private val ptsRate = PtsFrameRate()
-    private var dropsBaseline = 0
+    private val liveStreamInfo = LiveStreamInfo(
+        player = { player },
+        mainHandler = { mainHandler },
+        streamChips = { _streamChips },
+        videoFps = { _videoFps },
+        activeRoute = { activeRoute },
+        tune = { tune },
+        hwDecodingEnabled = { hwDecodingEnabled },
+        audioWatchdog = { audioWatchdog },
+        surroundMode = { surroundMode },
+        builtLoadControl = { builtLoadControl },
+        effectivePrerollSecs = ::effectivePrerollSecs,
+        prerollOverrideSecs = { prerollOverrideSecs },
+        currentUrl = { currentUrl },
+        measuredStatsEnabled = { measuredStatsEnabled },
+        autoFrameRateEnabled = { autoFrameRateEnabled },
+    )
 
     // Every field the settings collectors below write is declared ABOVE this init: a collector can run
     // during construction (the snapshot is hot), and an initializer placed after it would then reset the
@@ -295,7 +366,7 @@ class LivePreviewEngine(
 
     init {
         // Keep the escape-hatch flag current; turning it off stops any in-flight measuring immediately.
-        playbackSettings.field { it.measuredStreamStats }.onEach { measuredStatsEnabled = it; if (!it) throughputTracker.setEnabled(false) }
+        playbackSettings.field { it.measuredStreamStats }.onEach { measuredStatsEnabled = it; if (!it) liveStreamInfo.throughputTracker.setEnabled(false) }
             .launchIn(settingsScope)
         // Detailed playback logging is observed for the whole process in OwnTVApp — this engine is
         // a lazy singleton, so an observer here only started once the user opened Live TV.
@@ -438,10 +509,10 @@ class LivePreviewEngine(
     }
     private val analytics = object : androidx.media3.exoplayer.analytics.AnalyticsListener {
         override fun onVideoCodecError(eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, videoCodecError: Exception) {
-            tune.lastCodecError = codecDetail("video", videoCodecError)
+            tune.lastCodecError = LiveStreamInfo.codecDetail("video", videoCodecError)
         }
         override fun onAudioCodecError(eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, audioCodecError: Exception) {
-            tune.lastCodecError = codecDetail("audio", audioCodecError)
+            tune.lastCodecError = LiveStreamInfo.codecDetail("audio", audioCodecError)
         }
         override fun onAudioSinkError(eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, audioSinkError: Exception) {
             tune.lastCodecError = "audio: ${audioSinkError.message ?: audioSinkError.javaClass.simpleName}"
@@ -482,7 +553,7 @@ class LivePreviewEngine(
                 android.util.Log.w(LiveDiagnosticsLog.TAG, message)
                 LiveDiagnosticsLog.event(message)
             }
-            dropsBaseline = currentDroppedFrames(player) // a new decoder session may start its own counters
+            liveStreamInfo.dropsBaseline = currentDroppedFrames(player) // a new decoder session may start its own counters
         }
 
         /** Which audio decoder a channel landed on — the device's or the FFmpeg one — goes into the export,
@@ -568,29 +639,6 @@ class LivePreviewEngine(
         }
     }
 
-    /** The HTTP status behind a load failure, following the cause chain Media3 wraps it in — shared
-     *  with the other ExoPlayer engines. */
-    private fun httpStatusOf(error: Throwable?): Int? = PlayerErrors.httpStatusOf(error)
-
-    /** Semantic media details for the playback error renderer. */
-    private fun exoSpec(): MediaSpec? {
-        val f = player?.videoFormat
-        val codec = f?.sampleMimeType?.substringAfterLast('/')?.let { mimeName(it) }
-        val resolution = if (f != null && f.width > 0 && f.height > 0) "${f.width}x${f.height}" else null
-        val decoder = tune.lastVideoDecoder?.let { DecoderSpec.Named(it, hardware = tune.lastVideoDecoderHardware == true) }
-            ?: if (f != null) DecoderSpec.Hardware() else null
-        return MediaSpec(codec = codec, resolution = resolution, decoder = decoder)
-            .takeIf { it.codec != null || it.resolution != null || it.decoder != null }
-    }
-    private fun mimeName(m: String) = when (m.lowercase()) {
-        "hevc" -> "HEVC"; "avc" -> "H.264"; "av01" -> "AV1"; "x-vnd.on2.vp9", "vp9" -> "VP9"
-        "mp4v-es" -> "MPEG-4"; "mpeg2" -> "MPEG-2"; else -> m.uppercase()
-    }
-    private fun codecDetail(kind: String, e: Exception): String {
-        (e as? android.media.MediaCodec.CodecException)?.let { return "$kind codec: ${it.diagnosticInfo}" }
-        return "$kind codec: ${e.message ?: e.javaClass.simpleName}"
-    }
-
     private var activeRoute = StreamRoute.PROGRESSIVE
     private val activeIsHls: Boolean get() = activeRoute == StreamRoute.HLS
     /** Actual media-source route for the current load, including runtime `.ts` -> HLS detection. */
@@ -636,139 +684,14 @@ class LivePreviewEngine(
     @Volatile private var tunedDirectSource: String? = null
 
     /** Technical readout for the stream-info overlay, from the active ExoPlayer formats. */
-    override suspend fun streamInfo(): List<StreamInfoRow> {
-        val p = player ?: return emptyList()
-        val out = ArrayList<StreamInfoRow>()
-        out += StreamInfoRow(StreamInfoLabel.ENGINE, StreamInfoValue.Engine(StreamEngine.EXOPLAYER))
-        out += StreamInfoRow(StreamInfoLabel.FORMAT, StreamInfoValue.Format(activeRoute.formatLabel))
-        p.videoFormat?.let { f ->
-            out += StreamInfoRow(
-                StreamInfoLabel.VIDEO,
-                StreamInfoValue.Video(
-                    codec = f.sampleMimeType?.substringAfterLast('/')?.let { mimeName(it) },
-                    width = f.width.takeIf { it > 0 },
-                    height = f.height.takeIf { it > 0 },
-                    fps = displayFps(f)?.toDouble(),
-                ),
-            )
-            when (f.colorInfo?.colorTransfer) {
-                C.COLOR_TRANSFER_ST2084 -> StreamHdrMode.HDR10_PQ
-                C.COLOR_TRANSFER_HLG -> StreamHdrMode.HLG
-                else -> null
-            }?.let { out += StreamInfoRow(StreamInfoLabel.HDR, StreamInfoValue.Hdr(it)) }
-            bitrateRow(f, throughputTracker)?.let { out += it }
-        }
-        out += StreamInfoRow(
-            StreamInfoLabel.DECODER,
-            // What is decoding, not what was asked for: with decoder fallback in play these can differ,
-            // and the setting was the only thing this row ever reported.
-            tune.lastVideoDecoder?.let { name ->
-                StreamInfoValue.Decoder(
-                    DecoderKind.NAMED,
-                    name = name,
-                    hardware = tune.lastVideoDecoderHardware == true,
-                    software = tune.lastVideoDecoderHardware == false,
-                )
-            } ?: StreamInfoValue.Decoder(
-                if (hwDecodingEnabled) DecoderKind.HARDWARE else DecoderKind.SOFTWARE,
-                name = "ExoPlayer",
-            ),
-        )
-        p.audioFormat?.let { f ->
-            out += StreamInfoRow(
-                StreamInfoLabel.AUDIO,
-                StreamInfoValue.Audio(
-                    codec = f.sampleMimeType?.substringAfterLast('/')?.uppercase(),
-                    channelCount = f.channelCount.takeIf { it > 0 },
-                    sampleRateHz = f.sampleRate.takeIf { it > 0 },
-                ),
-            )
-        }
-        // Which side of the HDMI cable is decoding, and whether the safety net has already fired. This is
-        // the only way to verify a surround setup without a receiver that shows its own input format:
-        // "passthrough" means the TV/receiver is decoding, "decoded" means OwnTV is and the sink gets PCM.
-        out += StreamInfoRow(
-            StreamInfoLabel.AUDIO_OUTPUT,
-            StreamInfoValue.AudioOutput(
-                kind = if (audioWatchdog.passthrough) AudioOutputKind.PASSTHROUGH else AudioOutputKind.DECODED_IN_APP,
-                multichannelAllowed = AudioOutputPolicy.allowsMultichannel(surroundMode),
-                fallbackReason = AudioOutputPolicy.latchReason,
-            ),
-        )
-        bufferRow(p, dropsBaseline)?.let { out += it }
-        // The settings that shaped the buffer above, as this player was ACTUALLY built with them — the only
-        // way to tell "Live latency / Pre-buffer didn't apply" from "it applied and the buffer filled that
-        // fast" without a working logcat. Worded as an amount of video, never as a wait: "start after 10s"
-        // read as a ten-second countdown and made a working setting look broken.
-        builtLoadControl?.let { lc ->
-            val preroll = effectivePrerollSecs()
-            out += StreamInfoRow(
-                StreamInfoLabel.LIVE_BUFFER,
-                StreamInfoValue.LiveBuffer(
-                    prerollEnabled = preroll > 0,
-                    prerollSeconds = preroll.toDouble(),
-                    depthSeconds = lc.minBufferMs / 1000.0,
-                    playlistOverride = prerollOverrideSecs != null,
-                ),
-            )
-        }
-        currentUrl?.let { out += StreamInfoRow(StreamInfoLabel.SOURCE, StreamInfoValue.Source(HttpClient.redactUrl(it))) }
-        return out
-    }
-    /** Recompute the preview's mini chips (aspect · resolution · fps · audio · bitrate) from the active
-     *  formats. Bitrate is the declared [Format.bitrate] only — measuring live throughput on every
-     *  preview stream drags 4K playback, so the chip stays blank for raw MPEG-TS (the debug overlay
-     *  still shows a measured value when opened). */
-    private fun updateStreamChips() {
-        val p = player ?: run { _streamChips.value = emptyList(); _videoFps.value = null; return }
-        val chips = ArrayList<String>(5)
-        p.videoFormat?.let { f ->
-            if (f.width > 0 && f.height > 0) aspectLabel(f.width, f.height)?.let { chips += it }
-            qualityLabel(f.width, f.height)?.let { chips += it }
-            displayFps(f)?.let { chips += "${Math.round(it)} FPS" }
-            f.bitrate.takeIf { it > 0 }?.let { chips += "%.1f Mbps".format(Locale.ROOT, it / 1_000_000.0) }
-        }
-        p.audioFormat?.let { f ->
-            (when (f.channelCount) { 1 -> "MONO"; 2 -> "STEREO"; 6 -> "5.1"; 8 -> "7.1"; else -> null })?.let { chips += it }
-        }
-        _streamChips.value = chips
-        // Publish the frame rate for the auto-frame-rate switcher too (mpv's OwnTVPlayer has its own
-        // videoFps flow; this is the ExoPlayer live equivalent). Declared Format.frameRate when the
-        // stream carries one, otherwise the measured sample.
-        _videoFps.value = p.videoFormat?.let { displayFps(it) }?.takeIf { it > 0f }
-    }
+    override suspend fun streamInfo(): List<StreamInfoRow> = liveStreamInfo.streamInfo()
 
     private val _videoFps = MutableStateFlow<Float?>(null)
     /** Video frame rate of the current live stream, or null while unknown. */
     val videoFps: StateFlow<Float?> = _videoFps.asStateFlow()
 
-    private fun displayFps(f: Format) = f.frameRate.takeIf { it > 0 } ?: fpsSample.lastFps
-
-    override fun refreshStreamChips() = ensureFpsMeasurement()
-    override fun setBitrateTrackingEnabled(enabled: Boolean) = throughputTracker.setEnabled(enabled && measuredStatsEnabled)
-
-    private fun ensureFpsMeasurement() {
-        // "Measured stream stats" is presented as a *performance* escape hatch, but Auto frame rate
-        // depends on this measurement — raw MPEG-TS almost never declares Format.frameRate, so with the
-        // stats toggle off `videoFps` stayed null and AFR silently did nothing while appearing enabled.
-        // The measurement is cheap and bounded (FPS_MAX_ATTEMPTS samples, then it stops), so AFR keeps it
-        // alive on its own; only the continuous throughput/bitrate tracking follows the stats toggle.
-        if (!measuredStatsEnabled && !autoFrameRateEnabled) return
-        if ((player?.videoFormat?.frameRate ?: 0f) <= 0f) restartFpsMeasurement()
-    }
-
-    private fun aspectLabel(w: Int, h: Int): String? {
-        if (w <= 0 || h <= 0) return null
-        val r = w.toFloat() / h
-        return when {
-            r in 1.72f..1.82f -> "16:9"
-            r in 1.28f..1.40f -> "4:3"
-            r >= 2.15f -> "21:9"
-            r in 1.55f..1.66f -> "16:10"
-            else -> "%.2f:1".format(Locale.ROOT, r)
-        }
-    }
-    private fun qualityLabel(w: Int, h: Int): String? = classifyResolution(w, h)
+    override fun refreshStreamChips() = liveStreamInfo.ensureFpsMeasurement()
+    override fun setBitrateTrackingEnabled(enabled: Boolean) = liveStreamInfo.throughputTracker.setEnabled(enabled && measuredStatsEnabled)
 
     private val _currentMeta = MutableStateFlow(MediaMeta())
     override val currentMeta: StateFlow<MediaMeta> = _currentMeta.asStateFlow()
@@ -896,7 +819,7 @@ class LivePreviewEngine(
     private val firstFrameGate = FirstFrameGate()
     private val frameListener = VideoFrameMetadataListener { presentationTimeUs, _, _, _ ->
         frameCounter.incrementAndGet()
-        ptsRate.add(presentationTimeUs)
+        liveStreamInfo.ptsRate.add(presentationTimeUs)
         // Latched per tune by the gate, not on the counter: the counter is reset again by the surface-reset
         // and decoder-rebuild paths within one tune, which logged the same tune twice. The gate also skips
         // the previous channel's frames that still arrive right after play() on the reused player.
@@ -906,27 +829,6 @@ class LivePreviewEngine(
             val sincePress = ZapTiming.sincePress(t.pressAtMs, now)
             LiveDiagnosticsLog.event("first frame after ${now - t.startedMs}ms${ZapTiming.pressSuffix(sincePress)}")
         }
-    }
-    private var fpsAttempts = 0
-    private val fpsFastRefresh: Runnable = Runnable {
-        val exact = ptsRate.rate()
-        val fresh = exact ?: player?.let { fpsSample.peek(it) }
-        fpsAttempts++
-        // Wait for the timestamp reading — a counter reading published first would switch the display to 60
-        // for 59.94 content. The counter is the fallback, capped so an unusual stream doesn't retry forever.
-        val done = exact != null || fpsAttempts >= FPS_MAX_ATTEMPTS
-        if (done) {
-            fresh?.let { fpsSample.publish(it) }
-            updateStreamChips()
-        } else {
-            mainHandler.postDelayed(fpsFastRefresh, FPS_TICK_MS)
-        }
-    }
-    private fun restartFpsMeasurement() {
-        mainHandler.removeCallbacks(fpsFastRefresh)
-        fpsSample.resetWindow() // keeps the old reading visible until replaced
-        fpsAttempts = 0
-        mainHandler.postDelayed(fpsFastRefresh, FPS_BASELINE_MS)
     }
     private val progressWatchdog = object : Runnable {
         override fun run() {
@@ -949,7 +851,7 @@ class LivePreviewEngine(
                 // Now and then, and whenever the picture stands still: that is when the numbers matter.
                 if (LiveDiagnosticsLog.enabled && (tune.healthPolls++ % HEALTH_LOG_EVERY == 0 || (hasVideo && frames == tune.lastFrameCount))) {
                     val liveOffset = p.currentLiveOffset.takeUnless { it == C.TIME_UNSET }
-                    val dropped = (currentDroppedFrames(p) - dropsBaseline).coerceAtLeast(0)
+                    val dropped = (currentDroppedFrames(p) - liveStreamInfo.dropsBaseline).coerceAtLeast(0)
                     LiveDiagnosticsLog.event(
                         "health posMs=$pos bufferMs=${p.totalBufferedDuration} liveOffsetMs=${liveOffset ?: -1} " +
                             "frames=$frames dropped=$dropped isPlaying=${p.isPlaying}",
@@ -1025,7 +927,7 @@ class LivePreviewEngine(
                 // A slideshow: the decoder hands back frames ExoPlayer discards faster than it shows any.
                 // Same frame-hook guards as above; a tunneled decoder reports no frames to compare with.
                 if (!tunneledNow && !_audioOnly.value && tune.everRendered && hasVideo) {
-                    val dropped = (currentDroppedFrames(p) - dropsBaseline).coerceAtLeast(0).toLong()
+                    val dropped = (currentDroppedFrames(p) - liveStreamInfo.dropsBaseline).coerceAtLeast(0).toLong()
                     if (dropWatch.poll(frames.toLong(), dropped)) {
                         LiveDiagnosticsLog.event("progressWatchdog: dropping more frames than it shows (frames=$frames dropped=$dropped) — giving up on ExoPlayer for this stream")
                         failLoad("frames dropped faster than shown"); return
@@ -1086,13 +988,13 @@ class LivePreviewEngine(
             // (1) enough buffered to start, and it isn't starting.
             if (buffered >= startMs && buffered > 0L) {
                 if (++openStuckPolls >= OPEN_STUCK_POLLS) {
-                    logHlsPlaylist("open stalled")
+                    liveStreamInfo.logHlsPlaylist("open stalled")
                     val detail = "${buffered}ms buffered (needs ${startMs}ms) after ${waitedMs}ms, no frame, " +
                         rendererReadiness()
                     LiveDiagnosticsLog.event("open stalled: $detail — the stream is buffered but unplayable here")
                     android.util.Log.i(
                         LiveDiagnosticsLog.TAG,
-                        "open stalled — $detail" + (hlsShape()?.let { ", $it" } ?: ""),
+                        "open stalled — $detail" + (liveStreamInfo.hlsShape()?.let { ", $it" } ?: ""),
                     )
                     val decoderStall = LiveStartRungs.stalledOpenIsDecoder(tune.decoderRebuilds > 0, videoRendererReady())
                     // Audio Mode disables the video track on purpose, so a video renderer not ready there is no verdict.
@@ -1230,27 +1132,6 @@ class LivePreviewEngine(
     val contentBroken: Boolean get() = tune.contentBroken
 
     /**
-     * An error that is about what the stream *contains*, not about the connection to it: an extractor
-     * that crashed on the data (`UnexpectedLoaderException` — measured: Media3's AC-3 reader throwing
-     * ArrayIndexOutOfBoundsException on corrupt frames), Media3's stuck-player check (video buffered,
-     * audio never ready, loading stopped), or a container/format the renderers reject. A reconnect
-     * fetches the same content and fails the same way; mpv's demuxer skips damaged frames.
-     */
-    private fun isContentFailure(error: PlaybackException): Boolean {
-        if (error.errorCode in PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED..PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED ||
-            error.errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED
-        ) return true
-        var cause: Throwable? = error.cause
-        while (cause != null) {
-            if (cause is androidx.media3.exoplayer.upstream.Loader.UnexpectedLoaderException ||
-                cause is androidx.media3.common.util.StuckPlayerException
-            ) return true
-            cause = cause.cause
-        }
-        return false
-    }
-
-    /**
      * A channel that has played is mid-way through this engine's own reconnect ladder: it has not given
      * up and has attempts left. Abandoning it then (see [LiveTuneController]) would cut that ladder off.
      */
@@ -1272,7 +1153,7 @@ class LivePreviewEngine(
      * data is coming back, one that is not may be dead.
      */
     val receivingData: Boolean
-        get() = android.os.SystemClock.elapsedRealtime() - throughputTracker.lastBytesAtMs < RECENT_BYTES_MS
+        get() = android.os.SystemClock.elapsedRealtime() - liveStreamInfo.throughputTracker.lastBytesAtMs < RECENT_BYTES_MS
 
     /** Terminal failure of the current load that is NOT worth another reconnect: stand the watchdogs down
      *  and surface an error so the ViewModel can retry elsewhere (TS variant / mpv) immediately. */
@@ -1297,7 +1178,7 @@ class LivePreviewEngine(
         // A FairPlay channel keeps its own message through the ladder's give-up, which fails it again.
         _error.value = if (currentDrm?.scheme == tv.own.owntv.core.drm.DrmConfig.Scheme.FAIRPLAY) PlaybackFailure.FairPlay
             else failure
-        _errorInfo.value = ErrorInfo(PlayerErrors.reasonFor(reason), exoSpec(), reason)
+        _errorInfo.value = ErrorInfo(PlayerErrors.reasonFor(reason), liveStreamInfo.exoSpec(), reason)
         _state.value = State.ERROR
         // A load can fail while the picture is still running (a stall verdict, a watchdog). When the
         // ladder has no other rung, the channel would keep playing and sounding under the error screen.
@@ -1376,7 +1257,7 @@ class LivePreviewEngine(
                 _state.value = State.PLAYING; _buffering.value = false
                 tune.hasPlayed = true; deadlineArmed = true; mainHandler.removeCallbacks(stallWatchdog)
                 updateAudioOnlyClassification()
-                if (activeIsHls && !tune.playlistLogged) { tune.playlistLogged = true; logHlsPlaylist("ready") }
+                if (activeIsHls && !tune.playlistLogged) { tune.playlistLogged = true; liveStreamInfo.logHlsPlaylist("ready") }
                     // Recovery is measured, not assumed: arm the ladder reset and let it fire only if this
                     // READY actually holds (see [healthyReset]).
                     mainHandler.removeCallbacks(healthyReset); mainHandler.postDelayed(healthyReset, HEALTHY_MS)
@@ -1394,7 +1275,7 @@ class LivePreviewEngine(
                     startBuffer.onReady(tune.readySinceMs)
                     mainHandler.removeCallbacks(progressWatchdog); mainHandler.postDelayed(progressWatchdog, PROGRESS_CHECK_MS)
                     mainHandler.removeCallbacks(openWatchdog) // it opened — the pre-roll was satisfiable
-                    ensureFpsMeasurement()
+                    liveStreamInfo.ensureFpsMeasurement()
                 }
                 Player.STATE_ENDED -> {
                     // A live HLS feed shouldn't legitimately "end" — this is a stall/hiccup (e.g. a stray
@@ -1481,12 +1362,12 @@ class LivePreviewEngine(
                 _videoSize.value = videoSize.width to videoSize.height
                 updateLivePicture()
             }
-            updateStreamChips()
-            ensureFpsMeasurement()
+            liveStreamInfo.updateStreamChips()
+            liveStreamInfo.ensureFpsMeasurement()
         }
 
         override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
-            rebuildTracks(tracks); updateStreamChips(); ensureFpsMeasurement()
+            rebuildTracks(tracks); liveStreamInfo.updateStreamChips(); liveStreamInfo.ensureFpsMeasurement()
             // Emptied by our own reload or stop: that says nothing about the channel.
             if (!tracks.isEmpty) { tune.videoTracks = tracks; updateLivePicture() }
         }
@@ -1621,7 +1502,7 @@ class LivePreviewEngine(
             val raw = tune.lastCodecError ?: diagnostics.recentError()
                 ?: error.errorCodeName + ((error.cause?.message ?: error.message)?.let { ": $it" } ?: "")
             _error.value = PlayerErrors.visibleFailure(raw, currentUrl, PlaybackFailure.Channel)
-            _errorInfo.value = ErrorInfo(PlayerErrors.reasonFor(raw), exoSpec(), raw)
+            _errorInfo.value = ErrorInfo(PlayerErrors.reasonFor(raw), liveStreamInfo.exoSpec(), raw)
         }
     }
 
@@ -1821,7 +1702,7 @@ class LivePreviewEngine(
         )
         // Switching AFR on mid-channel has to start the fps measurement it needs — otherwise it only
         // takes effect on the next tune, and only if "Measured stream stats" happens to be on.
-        if (turnedOn) ensureFpsMeasurement()
+        if (turnedOn) liveStreamInfo.ensureFpsMeasurement()
     }
 
     /** Detach [s] only if it's still the surface in use. A surface-generation bump swaps one SurfaceView
@@ -1938,7 +1819,7 @@ class LivePreviewEngine(
         _segmentsRefused.value = false; _audioRuns.value = false
         // A new tune supersedes any wait the previous channel was serving (the user zapped away).
         cancelProviderBackOff()
-        mainHandler.removeCallbacks(stallWatchdog); mainHandler.removeCallbacks(progressWatchdog); mainHandler.removeCallbacks(fpsFastRefresh)
+        mainHandler.removeCallbacks(stallWatchdog); mainHandler.removeCallbacks(progressWatchdog); liveStreamInfo.cancelFpsRefresh()
         mainHandler.removeCallbacks(openWatchdog)
         mainHandler.removeCallbacks(healthyReset)
         mainHandler.removeCallbacks(audioOnlyConfirmation)
@@ -1952,7 +1833,7 @@ class LivePreviewEngine(
         _error.value = null
         _errorInfo.value = null
         frameCounter.set(0)
-        throughputTracker.reset(); fpsSample.resetAll(); ptsRate.reset(); dropWatch.reset(); smoothWatch.reset(); _smoothnessHint.value = false; dropsBaseline = currentDroppedFrames(player)
+        liveStreamInfo.throughputTracker.reset(); liveStreamInfo.fpsSample.resetAll(); liveStreamInfo.ptsRate.reset(); dropWatch.reset(); smoothWatch.reset(); _smoothnessHint.value = false; liveStreamInfo.dropsBaseline = currentDroppedFrames(player)
         audioWatchdog.reset()
         _currentMeta.value = meta
         livePicture.value = meta.contentKey?.takeIf { !TimeshiftServer.isLocal(url) }?.let { LivePicture(it) }
@@ -2022,7 +1903,7 @@ class LivePreviewEngine(
             _state.value = State.ERROR
             val raw = tune.lastCodecError ?: diagnostics.recentError() ?: it.message
             _error.value = PlayerErrors.visibleFailure(raw, url, PlaybackFailure.Channel)
-            _errorInfo.value = raw?.let { r -> ErrorInfo(PlayerErrors.reasonFor(r), exoSpec(), r) }
+            _errorInfo.value = raw?.let { r -> ErrorInfo(PlayerErrors.reasonFor(r), liveStreamInfo.exoSpec(), r) }
         }
     }
 
@@ -2246,7 +2127,7 @@ class LivePreviewEngine(
         tune.hasPlayed = false; deadlineArmed = false; tune.retryCount = 0; tune.reconnectPending = false; tune.gaveUp = false; tune.decoderRebuilds = 0
         tune.failingSinceMs = 0L; _stalledSinceMs.value = null; pendingReload = null
         cancelProviderBackOff(); tune.providerBackOffs = 0
-        mainHandler.removeCallbacks(stallWatchdog); mainHandler.removeCallbacks(progressWatchdog); mainHandler.removeCallbacks(fpsFastRefresh)
+        mainHandler.removeCallbacks(stallWatchdog); mainHandler.removeCallbacks(progressWatchdog); liveStreamInfo.cancelFpsRefresh()
         mainHandler.removeCallbacks(openWatchdog)
         mainHandler.removeCallbacks(healthyReset)
         cancelPrepareOnSurface()
@@ -2326,7 +2207,7 @@ class LivePreviewEngine(
         /** The panel refused for a session still in use: a fixed wait, not counted as an attempt. */
         sessionBusy: Boolean = false,
     ) {
-        mainHandler.removeCallbacks(stallWatchdog); mainHandler.removeCallbacks(progressWatchdog); mainHandler.removeCallbacks(fpsFastRefresh)
+        mainHandler.removeCallbacks(stallWatchdog); mainHandler.removeCallbacks(progressWatchdog); liveStreamInfo.cancelFpsRefresh()
         mainHandler.removeCallbacks(openWatchdog)
         mainHandler.removeCallbacks(healthyReset) // this attempt is a failure, not a recovery
         val p = player
@@ -2343,7 +2224,7 @@ class LivePreviewEngine(
             val raw = tune.lastCodecError ?: diagnostics.recentError()
                 ?: "no data for ${failingSecs}s; gave up after ${tune.retryCount} reconnects"
             _error.value = PlayerErrors.visibleFailure(raw, currentUrl, PlaybackFailure.LostConnection)
-            _errorInfo.value = ErrorInfo(PlayerErrors.reasonFor(raw), exoSpec(), raw)
+            _errorInfo.value = ErrorInfo(PlayerErrors.reasonFor(raw), liveStreamInfo.exoSpec(), raw)
             return
         }
         if (tune.failingSinceMs == 0L) tune.failingSinceMs = nowMs // a fresh run, or the picture came back since
@@ -2443,47 +2324,8 @@ class LivePreviewEngine(
         }
     }
 
-    // A "session still in use" answer is not the network coming back: it would cut the wait short.
-    private fun isAnswerAfterOutage(error: PlaybackException): Boolean =
-        (error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS &&
-            httpStatusOf(error)?.let { LiveStreamQuirks.isSessionLimit(it) } != true) ||
-            error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW
-
     /** The scheduled reload of a pending [reconnect], so an answer from the server can bring it forward. */
     private var pendingReload: Runnable? = null
-
-    /**
-     * Whether [error] is the video hardware decoder giving up rather than a stream/network problem.
-     * Capability mismatches (`…EXCEEDS_CAPABILITIES`) are deliberately NOT included — a decoder that
-     * genuinely can't handle the format will fail identically on a rebuild, so retrying only delays mpv.
-     */
-    /**
-     * Whether [error] is "this device has no decoder instance left" rather than "this decoder broke".
-     *
-     * Android reports it as a decoder-init failure whose diagnostic text names the resource, and the
-     * exact words differ per vendor — hence a phrase list rather than an error code. Getting it wrong
-     * in either direction is survivable: a missed one falls through to the rebuild retry as before,
-     * and a false positive shows an honest sentence about a decoder that was, in fact, unavailable.
-     */
-    private fun isDecoderExhausted(error: PlaybackException): Boolean {
-        if (error.errorCode != PlaybackException.ERROR_CODE_DECODER_INIT_FAILED &&
-            error.errorCode != PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED
-        ) {
-            return false
-        }
-        val text = generateSequence(error.cause) { it.cause }
-            .take(MAX_CAUSE_DEPTH)
-            .mapNotNull { cause ->
-                (cause as? android.media.MediaCodec.CodecException)?.diagnosticInfo ?: cause.message
-            }
-            .joinToString(" ")
-            .lowercase()
-        return DECODER_EXHAUSTED_PHRASES.any { it in text }
-    }
-
-    private fun isDecoderFailure(error: PlaybackException): Boolean =
-        error.errorCode == PlaybackException.ERROR_CODE_DECODING_FAILED ||
-            error.errorCode == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED
 
     /**
      * A live HLS segment came back 403/404/410. Only a 403 on a load that has never delivered a segment is
@@ -2505,7 +2347,7 @@ class LivePreviewEngine(
         if (currentUrl == null) return
         val segments = tune.segments
         if (!segments.onRefused(segmentUri, status)) return
-        if (segments.count == 1) logHlsPlaylist("segment HTTP $status")
+        if (segments.count == 1) liveStreamInfo.logHlsPlaylist("segment HTTP $status")
         LiveDiagnosticsLog.event(
             "segment refused (HTTP $status) ${segments.count}/${LiveStreamQuirks.REFUSALS_BEFORE_HANDOFF} " +
                 "distinct segments on this load, none delivered",
@@ -2645,78 +2487,6 @@ class LivePreviewEngine(
         mainHandler.removeCallbacks(backOffTick)
         _providerBackOff.value = null
         tune.providerRetryAfterSecs = null
-    }
-
-    /**
-     * Dump the shape of the live playlist Media3 is actually working from — the one piece of evidence
-     * that separates "the provider won't serve its newest segments" from an app-side URL/identity bug.
-     * Read from the in-memory snapshot ([Player.getCurrentManifest]); costs no extra request. Segment
-     * hosts are kept (they are the point), paths are truncated and credential-redacted.
-     */
-    private fun logHlsPlaylist(reason: String) {
-        if (!LiveDiagnosticsLog.enabled) return
-        val p = player ?: return
-        val manifest = p.currentManifest as? androidx.media3.exoplayer.hls.HlsManifest ?: return
-        val playlist = manifest.mediaPlaylist
-        val base = playlist.baseUri
-        val hosts = playlist.segments
-            .map { LiveStreamQuirks.hostKey(androidx.media3.common.util.UriUtil.resolveToUri(base, it.url).toString()) }
-        val tail = playlist.segments.takeLast(3).mapIndexed { i, seg ->
-            val abs = androidx.media3.common.util.UriUtil.resolveToUri(base, seg.url).toString()
-            val idx = playlist.mediaSequence + playlist.segments.size - minOf(3, playlist.segments.size) + i
-            "$idx@${LiveStreamQuirks.hostKey(abs)}${HttpClient.redactUrl(abs.substringAfter("://").substringAfter('/')).takeLast(28)}"
-        }
-        hlsShape()?.let { LiveDiagnosticsLog.event("hls_shape $it") }
-        LiveDiagnosticsLog.event(
-            "hls_playlist ($reason) mediaSeq=${playlist.mediaSequence} segs=${playlist.segments.size} " +
-                "targetDurSec=${playlist.targetDurationUs / 1_000_000.0} windowSec=${playlist.durationUs / 1_000_000.0} " +
-                "pdt=${playlist.hasProgramDateTime} startOffsetUs=${playlist.startOffsetUs} " +
-                "liveOffsetMs=${p.currentLiveOffset.takeUnless { it == C.TIME_UNSET } ?: -1} " +
-                "hosts=${hosts.groupingBy { it }.eachCount()} newest=$tail",
-        )
-    }
-
-    /**
-     * How the live HLS presentation is put together, or null if this isn't HLS. Decides whether a stuck
-     * open can even *be* a shared-timestamp-adjuster deadlock: that needs a separate audio or subtitle
-     * rendition, which loads on its own thread and waits to be aligned with the primary one. A single
-     * playlist of muxed audio+video has one loader and cannot deadlock that way, which would point the
-     * finger at the renderers (no usable keyframe, a decoder emitting nothing) instead.
-     */
-    private fun hlsShape(): String? {
-        val manifest = player?.currentManifest as? androidx.media3.exoplayer.hls.HlsManifest ?: return null
-        val mv = manifest.multivariantPlaylist
-        return "variants=${mv.variants.size} audios=${mv.audios.size} subs=${mv.subtitles.size} " +
-            "videos=${mv.videos.size} muxedAudio=${mv.muxedAudioFormat != null} " +
-            "muxedCaptions=${mv.muxedCaptionFormats?.size ?: 0} " +
-            "discontinuitySeq=${manifest.mediaPlaylist.discontinuitySequence}"
-    }
-
-    /**
-     * Whether this failure is about the *shape* of the stream, i.e. the only kind a `.ts`⇄`.m3u8` swap
-     * could possibly fix.
-     *
-     * The guard matters more than the retry. A refusal — 403, 429, a session limit — is the panel
-     * answering the *account*, and the identical answer waits at every other URL on it, so swapping the
-     * extension there just invents a URL that 404s. Traced on a panel that returns 429 "Channel limit
-     * has been reached": the ladder read it as a format problem, chased an invented `.ts` endpoint for
-     * ~45 s and ended on a screen blaming the channel, while the original URL worked the moment the
-     * account's other stream closed.
-     */
-    private fun isFormatFailure(error: PlaybackException): Boolean {
-        val http = httpStatusOf(error)
-        if (http != null && LiveStreamQuirks.isRequestRefusal(http)) return false
-        return when (error.errorCode) {
-            PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
-            PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
-            PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED,
-            PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED,
-            PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND,
-            -> true
-            // The endpoint simply isn't there / isn't served in this form at this address.
-            PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> http == 404 || http == 415
-            else -> false
-        }
     }
 
     /**
@@ -2871,7 +2641,7 @@ class LivePreviewEngine(
             val raw = it.message.orEmpty()
             _error.value = messageUrl?.let { u -> PlayerErrors.visibleFailure(raw, u, PlaybackFailure.Channel) }
                 ?: PlaybackFailure.Channel
-            _errorInfo.value = ErrorInfo(PlayerErrors.reasonFor(raw), exoSpec(), it.message)
+            _errorInfo.value = ErrorInfo(PlayerErrors.reasonFor(raw), liveStreamInfo.exoSpec(), it.message)
         }
     }
 
@@ -2940,7 +2710,7 @@ class LivePreviewEngine(
                 LiveDiagnosticsLog.event("decoder rebuild failed: ${it.message}")
                 _state.value = State.ERROR
                 _error.value = PlaybackFailure.Channel
-                _errorInfo.value = ErrorInfo(PlayerErrors.reasonFor(it.message ?: ""), exoSpec(), it.message ?: "")
+                _errorInfo.value = ErrorInfo(PlayerErrors.reasonFor(it.message ?: ""), liveStreamInfo.exoSpec(), it.message ?: "")
             }
         }, delayMs)
     }
@@ -3567,7 +3337,7 @@ class LivePreviewEngine(
                 )
             }
             cachedHttpDataSource = OkHttpDataSource.Factory(calls).setUserAgent(ua)
-                .setTransferListener(throughputTracker)
+                .setTransferListener(liveStreamInfo.throughputTracker)
                 .setDefaultRequestProperties(
                     currentHeaders.filterKeys { !it.equals("User-Agent", ignoreCase = true) },
                 )
@@ -3812,7 +3582,6 @@ class LivePreviewEngine(
     companion object {
         /** Channels already hinted this app session (main thread); the hint is shown once per channel. */
         private val smoothnessHinted = HashSet<String>()
-        private const val MAX_VOLUME = VolumeBoost.MAX_VOLUME // same ceiling as mpv; 100–150 comes from LoudnessEnhancer
         /** Shared by every live engine in the process, so a last good answer outlives any one client; rebuilt
          *  only if the client's resolver changes. Wraps that resolver, so the custom DNS / DoH setting applies. */
         @Volatile private var liveDns: tv.own.owntv.core.network.BoundedDns? = null
@@ -3821,319 +3590,6 @@ class LivePreviewEngine(
         private fun liveDnsOver(delegate: okhttp3.Dns): tv.own.owntv.core.network.BoundedDns =
             liveDns?.takeIf { it.delegate === delegate }
                 ?: tv.own.owntv.core.network.BoundedDns(delegate = delegate, log = LiveDiagnosticsLog::event).also { liveDns = it }
-
-        /**
-         * The reconnect ladder's length — the "~2 minutes of blind retrying" the network-restored comment
-         * in the class body already describes. That length used to come from [MAX_RECONNECTS] attempts at
-         * [RECONNECT_DELAYS_MS], which assumes each attempt fails promptly. During an upstream outage they
-         * don't: measured, one stalled DNS lookup (80s) and 15s connect timeouts left the ladder at one
-         * attempt after 2.5 minutes — so neither a verdict nor a recovery. Timing it keeps the 2 minutes
-         * true however slowly the attempts fail.
-         */
-        private const val RECONNECT_GIVE_UP_MS = 2 * 60_000L
-        /** Between asks while a panel still counts a dropped session (see the after-playing branch of onPlayerError). */
-        private const val SESSION_BUSY_RETRY_MS = 10_000L
-        /** Connect timeout for live streams. A live server answers in well under a second; 15s (the app's
-         *  default) left each reconnect during an outage waiting that long for every attempt. 5s still
-         *  allows three SYNs (0, 1 and 3s). */
-        private const val LIVE_CONNECT_TIMEOUT_MS = 5_000L
-        /** Response headers per hop (see [ResponseDeadline]). Healthy panels and media servers measured
-         *  up to 1.6 s; a silent one never answered. */
-        private const val RESPONSE_DEADLINE_MS = 4_000L
-        /** How long a [play] after a 4K release waits for its new surface before starting anyway. Measured
-         *  on the TCL: the replacement arrived 2.3 s after the release when opening full screen. */
-        private const val FRESH_SURFACE_WAIT_MS = 5_000L
-        /** What a filler clip can be: a media file, never a playlist or a page. */
-        private val CLIP_SIGNATURES = setOf("mpeg-ts", "mp4", "matroska", "mpeg-ps")
-        /** A picture this young may not be on the surface yet. */
-        private const val PICTURE_SETTLE_MS = 120L
-        /** Silence after which a player is not waited for: on a zap (a decoder may take its time to start), and
-         *  where waiting would block the main thread. */
-        private const val HANGING_ON_ZAP_MS = 1_000L
-        private const val HANGING_ON_SURFACE_MS = 500L
-        private const val SURFACE_WAIT_MS = 800L
-        /** Given-up players that may hang at the same time; more would only fill the memory. */
-        private const val MAX_RETIRED = 3
-        /** One health line in this many polls, about every 30 seconds. */
-        private const val HEALTH_LOG_EVERY = 12
-        /** Consecutive missed deadlines before a played HLS channel rejoins through the panel. */
-        private const val HLS_DEADLINE_MISSES_TO_RECONNECT = 2
-        private const val MAX_RECONNECTS = 8        // ~consecutive failures before giving up (HUD Retry then)
-        /** Content failures after playing (see [isContentFailure]) before the stream is ExoPlayer's no
-         *  longer: one may be a corrupt moment that a reconnect skips past, two is the stream. */
-        private const val CONTENT_FAILURE_LIMIT = 2
-        /** Bytes this recent mean a stream is already coming back (see [receivingData]). */
-        private const val RECENT_BYTES_MS = 2_000L
-        /** How often a played live channel retries a connection failure (see [playedLivePolicy],
-         *  [edgeRefusalPolicy]). */
-        private const val PROGRESSIVE_LIVE_RETRY_MS = 1_000L
-
-        /**
-         * Which loads [playedLivePolicy] retries through an outage once the channel has played. Raw TS: its
-         * one long request — not keyed on DATA_TYPE_MEDIA_PROGRESSIVE_LIVE alone, because Media3 only learns
-         * a stream is live once it has parsed some of it, and a reconnect that cannot connect never gets
-         * that far (measured: plain DATA_TYPE_MEDIA with the stock three retries still blanked the screen).
-         * DASH: its segments and the MPD it refreshes, whose fatal failure blanks a live channel the same way.
-         */
-        internal fun retriesOutageForever(route: StreamRoute, dataType: Int): Boolean = when (route) {
-            StreamRoute.PROGRESSIVE -> dataType == C.DATA_TYPE_MEDIA || dataType == C.DATA_TYPE_MEDIA_PROGRESSIVE_LIVE
-            StreamRoute.DASH -> dataType == C.DATA_TYPE_MEDIA || dataType == C.DATA_TYPE_MANIFEST
-            StreamRoute.HLS -> false
-        }
-        /** Playback must hold this long before the reconnect ladder is considered recovered. */
-        internal const val HEALTHY_MS = 60_000L
-
-        /**
-         * The reconnect backoff ladder, in milliseconds. The old rule — `1500 * n` capped at 4 s — hammered
-         * a dead feed eight times inside ~26 s and gave up, so a router reboot or a provider restart that
-         * takes a minute always ended in "Lost connection". These steps span the ladder over ~35 s and
-         * then hold at the last one, which comfortably outlives a typical blip.
-         */
-        private val RECONNECT_DELAYS_MS = longArrayOf(1_500L, 3_000L, 6_000L, 10_000L, 15_000L)
-
-        /**
-         * Delay before reconnect attempt [attempt] (1-based, as [TuneState.retryCount] is post-increment). Attempts
-         * past the ladder repeat its final step. Pure, so the schedule is unit-testable.
-         */
-        internal fun reconnectDelayMs(attempt: Int): Long =
-            RECONNECT_DELAYS_MS[(attempt - 1).coerceIn(0, RECONNECT_DELAYS_MS.lastIndex)]
-
-        /** HLS already performs request-level retries. Once a forbidden segment becomes fatal, fetch a
-         * fresh manifest promptly instead of adding the generic outage ladder's 3–15 second UI freeze. */
-        internal fun hlsHttpReconnectDelayMs(attempt: Int): Long =
-            reconnectDelayMs(attempt).coerceAtMost(HLS_HTTP_RECONNECT_MAX_MS)
-
-        /**
-         * Which media source opens this load — the one decision, made in one place, from everything
-         * known about the stream.
-         *
-         * Precedence, most specific evidence first:
-         *
-         *  1. **[forceHls] / [forceDash]** — a discovery made by *this very load* failing. These
-         *     outrank everything, including a declaration, because they are the only inputs backed by
-         *     an observed failure of the alternative. They are mutually exclusive in practice: each is
-         *     set by its own one-shot rung, and the rung that sets one clears the other's evidence.
-         *  2. **[declared]** — what the playlist said about this channel. More specific than anything
-         *     inferred, and more specific than a lesson learned from a *different* channel on the same
-         *     panel. `ism` deliberately falls through: `media3-exoplayer-smoothstreaming` is not a
-         *     dependency, so routing it anywhere would only swap one failure for another.
-         *  3. **[knownDashHost] / [knownHlsHost]** — a panel-wide lesson from some other channel here.
-         *     DASH is tested first: a panel caught serving MPDs is the more specific finding, since the
-         *     HLS lesson is also set by any plain `.m3u8` URL on the same host.
-         *  4. **[inferredHls]** — Media3's own guess from the URL's extension.
-         *
-         * Everything else is progressive, which is the raw-MPEG-TS path the majority of Xtream live
-         * runs on and the behaviour every channel had before v43.
-         */
-        internal fun routeFor(
-            declared: tv.own.owntv.core.player.ManifestType?,
-            forceHls: Boolean,
-            forceDash: Boolean,
-            knownHlsHost: Boolean,
-            knownDashHost: Boolean,
-            inferredHls: Boolean,
-        ): StreamRoute = when {
-            forceHls -> StreamRoute.HLS
-            forceDash -> StreamRoute.DASH
-            declared == tv.own.owntv.core.player.ManifestType.MPD -> StreamRoute.DASH
-            declared == tv.own.owntv.core.player.ManifestType.HLS -> StreamRoute.HLS
-            knownDashHost -> StreamRoute.DASH
-            knownHlsHost || inferredHls -> StreamRoute.HLS
-            else -> StreamRoute.PROGRESSIVE
-        }
-
-        internal fun isHlsResponse(url: String, contentType: String?): Boolean {
-            val type = contentType.orEmpty().substringBefore(';').trim().lowercase()
-            return type == "application/x-mpegurl" || type == "application/vnd.apple.mpegurl" ||
-                url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)
-        }
-
-        /**
-         * Whether the very last rung — the panel's own `direct_source` address — is worth one attempt.
-         *
-         * Deliberately conservative, because this field is the reason every other client ignores it:
-         * panels build it from the streaming server's configured domain and fall back to its raw IP, so
-         * a misconfigured panel or load balancer publishes an address reachable only inside their own
-         * network. It is therefore never tuned first and never replaces [ChannelEntity.streamUrl] —
-         * reached only here, once, after every other rung is spent, where the alternative is an error
-         * screen. Used that way it can only add channels, never take one away.
-         *
-         * [httpStatus] guards the same trap [isFormatFailure] documents: a panel answering 429
-         * "Channel limit has been reached" is refusing the *request*, not the address, and a different
-         * URL cannot answer it — chasing one would only burn seconds before the same error.
-         */
-        internal fun shouldTryDirectSource(
-            directSource: String?,
-            currentUrl: String?,
-            alreadyTried: Boolean,
-            httpStatus: Int?,
-        ): Boolean {
-            if (alreadyTried) return false
-            val candidate = directSource?.trim()?.takeIf { it.isNotEmpty() } ?: return false
-            if (candidate == currentUrl) return false
-            if (!candidate.startsWith("http://", ignoreCase = true) &&
-                !candidate.startsWith("https://", ignoreCase = true)
-            ) {
-                return false
-            }
-            if (httpStatus != null && LiveStreamQuirks.isRequestRefusal(httpStatus)) return false
-            return true
-        }
-
-        /**
-         * The DASH twin of [isHlsResponse], read off the response the request actually ended at.
-         *
-         * This is the only container signal available for a stream nothing declares — a Stalker portal
-         * hands back its own `cmd` and an Xtream live URL is one we build ourselves, so neither can
-         * carry a `manifest_type`. It is also what rescued the reported channel: the submitted URL was
-         * `…/live/mpd/173` with no extension, and the redirect landed on `…/render.mpd`.
-         *
-         * The path is tested before the query deliberately, the same way [isHlsResponse] does it: a
-         * signed manifest URL carries its token as a parameter after the extension.
-         */
-        internal fun isDashResponse(url: String, contentType: String?): Boolean {
-            val type = contentType.orEmpty().substringBefore(';').trim().lowercase()
-            return type == "application/dash+xml" || type == "video/vnd.mpeg.dash.mpd" ||
-                url.substringBefore('?').endsWith(".mpd", ignoreCase = true)
-        }
-
-        /** A segment URL a live playlist has already refused does not become valid by asking again at
-         *  the same URL — with a signed, expiring token it provably never can. One quick retry covers a
-         *  genuine blip, then let it go fatal so the mpv handoff can act instead of burning ~8 s on the
-         *  stock ladder while the buffer drains. */
-        internal fun edgeRefusalRetryDelayMs(errorCount: Int): Long =
-            if (errorCount <= 1) EDGE_REFUSAL_RETRY_MS else C.TIME_UNSET
-
-        private const val HLS_HTTP_RECONNECT_MAX_MS = 1_500L
-        internal const val EDGE_REFUSAL_RETRY_MS = 500L
-
-        /** "Too many requests" — a panel deferring the channel, not refusing it (see
-         *  [maybeBackOffForProvider]). */
-        internal const val HTTP_TOO_MANY_REQUESTS = 429
-
-        /** Ceiling on a `Retry-After` we will actually sit through. Past a minute a countdown reads as a
-         *  hang, and the honest error screen (with its Retry button) serves the user better. */
-        internal const val MAX_RETRY_AFTER_SECS = 60
-
-        /** Automatic 429 waits per tune, so a panel whose slot never frees can't keep the channel spinning
-         *  indefinitely. Five covers the real case — one stream released a few seconds late — many times over. */
-        internal const val MAX_PROVIDER_BACKOFFS = 5
-
-        /** Below this a provider's "first sentence" is a fragment ("Sorry.", "Error."), not an explanation,
-         *  so the whole message is kept instead. */
-        private const val MIN_PROVIDER_SENTENCE = 12
-
-        /** How far down a cause chain to read when deciding a decoder-init failure's real reason. */
-        private const val MAX_CAUSE_DEPTH = 6
-
-        /** Vendor wordings for "there is no decoder instance left on this device". */
-        private val DECODER_EXHAUSTED_PHRASES = listOf(
-            "no more instances",
-            "insufficient resource",
-            "insufficientresources",
-            "error 0xfffffff4",
-            "reclaim",
-        )
-
-        /** The diagnostics line behind [PlaybackFailure.FairPlay]; never shown to the user. */
-        private const val FAIRPLAY_REASON = "FairPlay DRM: no Android CDM"
-
-        /** The diagnostics line behind [PlaybackFailure.DecoderExhausted]; never shown to the user. */
-        internal const val DECODER_EXHAUSTED_REASON = "decoder exhausted: no MediaCodec instance available"
-
-        /**
-         * Seconds named by a numeric `Retry-After`, or null when the header is absent, an HTTP-date,
-         * nonsense, or longer than [MAX_RETRY_AFTER_SECS] — that one goes to the error screen instead.
-         * `0` means "ask again now", which is one tick of the countdown here. Pure, so the rule is
-         * unit-testable.
-         */
-        internal fun retryAfterSecs(header: String?): Int? =
-            header?.trim()?.toIntOrNull()?.takeIf { it in 0..MAX_RETRY_AFTER_SECS }?.coerceAtLeast(1)
-
-        /** How long to wait for a single-session panel to notice the other engine's socket is gone.
-         *
-         *  MEASURED on the traced panel: the handoff's own ~500 ms was never enough, and the refusal
-         *  persisted for the whole time mpv stayed connected — so this covers the release, not a poll.
-         *  Unlike the other handoff waits this one is not about local hardware at all; it is about how
-         *  long a *provider* takes to free a session, which is why it is four times the longest of them. */
-        internal const val SESSION_RELEASE_MS = 2_000L
-
-        // --- LoadControl (see [build]) ----------------------------------------------------------
-        /** Resume reading the socket once the buffer drains to this. */
-        private const val MIN_BUFFER_MS = 8_000
-        /** Stop reading at this. Only [MAX_BUFFER_MS] − [MIN_BUFFER_MS] above the resume point, so a raw-TS
-         *  socket is never parked long enough for a provider to cull it. */
-        private const val MAX_BUFFER_MS = 10_000
-        /** Binds below [MIN_BUFFER_MS] on a UHD stream (≈7s at 25 Mbps) → a continuous read there, and a
-         *  hard bound on what a 4K channel pins on the app heap. */
-        private const val TARGET_BUFFER_BYTES = 24 * 1024 * 1024
-        /** TV-class/low-RAM devices: still above ExoPlayer's ~13 MB video default. */
-        private const val LOW_RAM_TARGET_BYTES = 16 * 1024 * 1024
-
-        /** Grace for the old MediaCodec to tear down before its replacement is built (see [rebuildDecoderAndRetry]).
-         *
-         *  ESTIMATED, and deliberately the same beat as `MpvTimings.SURFACE_HANDOFF_MS` — it is the
-         *  same physical event (one decoder releasing before another claims it), just within a single
-         *  engine rather than across two. If the measured value there ever moves, this should follow. */
-        private const val DECODER_REBUILD_DELAY_MS = 500L
-
-        private const val STALL_MS = 12_000L        // buffering this long after playing == a dropped feed
-        private const val PROGRESS_CHECK_MS = 2_500L // poll interval for the silent-freeze watchdog
-        private const val FROZEN_LIMIT = 3          // picture frozen this many polls (~7.5s) == a dropped feed
-        private const val FREEZE_TIMEOUT_MS = 8_000L // zero forward progress this long while READY == dead feed
-
-        /**
-         * How long this engine takes to decide that a stream which HAS played is gone, and to have made
-         * its first reconnect attempt.
-         *
-         * The buffering stall dominates the two freeze checks (12s against 8s and 3 × 2.5s), and the
-         * first reconnect follows 1.5s after the verdict — so 13.5s in, the engine has already declared
-         * the feed dead once and tried again.
-         *
-         * Public because Live TV's handoff deadline is DERIVED from it rather than guessed: those two
-         * numbers drifted to 30s against 12s, so the ViewModel sat waiting through two of the engine's
-         * own reconnects before offering the channel to the other player.
-         */
-        val DEATH_VERDICT_MS: Long =
-            maxOf(STALL_MS, FREEZE_TIMEOUT_MS, FROZEN_LIMIT * PROGRESS_CHECK_MS) + reconnectDelayMs(1)
-        // Video track present, zero frames rendered this long == "audio plays, no picture". Measured
-        // from STATE_READY, not from the load, so it is a later starting point than the 12 s the
-        // load-armed engines use — see [NoFrameWatchdog] for the full comparison.
-        private const val NO_VIDEO_TIMEOUT_MS = 8_000L
-        /** Media3's decoder (4xxx) and audio-track (5xxx) error codes: the ones a tunnel can cause. */
-        private val TUNNEL_FAILURE_CODES = 4000..5999
-        private const val AUDIO_ONLY_CONFIRM_MS = 5_000L // allow late video-track discovery before showing radio badge
-        // Re-buffer flap (see [noteRebufferFlap]): this many re-buffers inside the window while the
-        // position crawls == the stream is oscillating, not playing. The traced case managed ~8 per
-        // second, so it trips about two seconds in; a merely choppy channel re-buffers a handful of
-        // times a minute and clears the window long before reaching the limit.
-        private const val FLAP_WINDOW_MS = 6_000L
-        private const val FLAP_LIMIT = 12
-        private const val FLAP_MIN_PROGRESS_MS = 3_000L // real playback inside the window == choppy, not flapping
-        // "Buffered but not playing" (see [openWatchdog] branch 1). Four consecutive polls == four seconds
-        // of a satisfied load control with no frame, which no healthy channel produces: once enough is
-        // buffered to start, ExoPlayer starts within a poll or two even on a slow decoder handshake.
-        private const val OPEN_STUCK_POLLS = 4
-        /** How long an HLS rendition may wait to be timestamp-aligned with the primary one before the
-         *  load fails instead of hanging (Media3's default here is "wait forever"). Generous enough for a
-         *  slow first segment on a 4K feed, short enough that the TS/mpv fallbacks still feel prompt. */
-        private const val HLS_TIMESTAMP_ALIGN_TIMEOUT_MS = 8_000L
-        // Pre-roll reachability (see [openWatchdog]). One poll a second, and three flat polls in a row
-        // means the buffer has hit the stream's ceiling — a live source that is still filling adds roughly
-        // a second of media per second even when it is pinned to the live edge, so 400 ms of growth is a
-        // deliberately generous "still moving". The grace is the backstop for a stream that dribbles.
-        private const val PREROLL_POLL_MS = 1_000L
-        private const val PREROLL_MIN_GROWTH_MS = 400L
-        private const val PREROLL_STUCK_POLLS = 3
-        private const val PREROLL_OPEN_GRACE_MS = 5_000L
-        private const val FPS_BASELINE_MS = 500L
-
-        /** One measurement window. Two seconds, not one: at 25fps a one-second window holds 25 frames, so
-         *  a single frame of slack reads 24.x, snaps to the 24 next door and shows a 25fps channel as
-         *  "24 FPS" (seen on BBC Two while the decoder was demonstrably rendering 25/s). Doubling the
-         *  window halves that error, and [FpsSample.confident] then requires two windows to agree. */
-        private const val FPS_TICK_MS = 2_000L
-        private const val FPS_MAX_ATTEMPTS = 5
     }
 }
 
@@ -4280,27 +3736,6 @@ internal data class TuneState(
     /** elapsedRealtime of the last play() call. Its first frame is timed by [FirstFrameGate]. */
     @field:Volatile var playStartedMs: Long = 0L,
 )
-
-/**
- * Which Media3 media source opens a live load, decided by [LivePreviewEngine.routeFor].
- *
- * Only three exist because only three are reachable: `media3-exoplayer-hls` and
- * `media3-exoplayer-dash` are dependencies, and everything else falls to the progressive/extractor
- * path that raw MPEG-TS live has always used. Adding a fourth means adding its Media3 module first.
- */
-enum class StreamRoute(
-    /** How this route appears in the live diagnostics log. */
-    internal val logName: String,
-    /** How it appears in the stream-info overlay's Format row. Taken from [StreamFormatLabels] so
-     *  live, VOD and mpv cannot drift into three wordings for one container. */
-    internal val formatLabel: String,
-) {
-    HLS("hls", StreamFormatLabels.HLS),
-    DASH("dash", StreamFormatLabels.DASH),
-
-    /** The extractor path: raw MPEG-TS and everything else without a manifest. */
-    PROGRESSIVE("progressive", StreamFormatLabels.MPEG_TS),
-}
 
 /**
  * Closes idle pooled connections for every live engine, on one named thread of its own. A thread per

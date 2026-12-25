@@ -5,7 +5,7 @@ import org.junit.Test
 import tv.own.owntv.core.player.ManifestType
 
 /**
- * Which media source opens a live load — [LivePreviewEngine.routeFor].
+ * Which media source opens a live load — [LivePreviewPolicies.routeFor].
  *
  * The bug this closes: routing used to be binary, HLS or progressive, with DASH having no way in at
  * all even though `media3-exoplayer-dash` was already on the classpath. A channel published at
@@ -26,7 +26,7 @@ class StreamRouteTest {
         knownHlsHost: Boolean = false,
         knownDashHost: Boolean = false,
         inferredHls: Boolean = false,
-    ) = LivePreviewEngine.routeFor(declared, forceHls, forceDash, knownHlsHost, knownDashHost, inferredHls)
+    ) = LivePreviewPolicies.routeFor(declared, forceHls, forceDash, knownHlsHost, knownDashHost, inferredHls)
 
     // --- the default, which must not have moved ---
 

@@ -237,7 +237,7 @@ class LiveExoWatchdog(
          * actually open before the channel is offered to the other player. Sitting through a SECOND
          * one is what this no longer does.
          */
-        val STALL_HANDOFF_MS = LivePreviewEngine.DEATH_VERDICT_MS + STALL_HANDOFF_GRACE_MS
+        val STALL_HANDOFF_MS = LivePreviewPolicies.DEATH_VERDICT_MS + STALL_HANDOFF_GRACE_MS
 
         /**
          * Grace on top of the engine's own verdict: room for the engine's first reconnect to open, not

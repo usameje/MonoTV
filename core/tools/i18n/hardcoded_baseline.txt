@@ -200,11 +200,7 @@
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	body="$failureText"
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	decoder rebuild failed: ${it.message}
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	default User-Agent refused — retrying once as ${HttpClient.FALLBACK_USER_AGENT}
-1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	insufficient resource
-1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	insufficientresources
-1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	no more instances
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	provider refused the default User-Agent — retrying as ${HttpClient.FALLBACK_USER_AGENT}
-1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	reclaim
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stream didn't open — trying the ${alt.substringBefore('?').substringAfterLast('.')} form of this channel
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	trying alternate format: ${HttpClient.redactUrl(alt)}
 4	player-core/src/main/java/tv/own/owntv/player/LiveStreamQuirks.kt	.m3u8

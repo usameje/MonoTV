@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * [LivePreviewEngine.shouldTryDirectSource] — the very last rung of the live ladder.
+ * [LivePreviewPolicies.shouldTryDirectSource] — the very last rung of the live ladder.
  *
  * The Xtream `direct_source` field is one every major IPTV client deliberately ignores, and for a good
  * reason: panels build it from the streaming server's configured domain and fall back to its raw IP,
@@ -25,7 +25,7 @@ class DirectSourceRungTest {
     @Test
     fun `a usable address is tried once everything else is spent`() {
         assertTrue(
-            LivePreviewEngine.shouldTryDirectSource(direct, normalUrl, alreadyTried = false, httpStatus = null),
+            LivePreviewPolicies.shouldTryDirectSource(direct, normalUrl, alreadyTried = false, httpStatus = null),
         )
     }
 
@@ -33,31 +33,31 @@ class DirectSourceRungTest {
     @Test
     fun `it is never tried twice in one tune`() {
         assertFalse(
-            LivePreviewEngine.shouldTryDirectSource(direct, normalUrl, alreadyTried = true, httpStatus = null),
+            LivePreviewPolicies.shouldTryDirectSource(direct, normalUrl, alreadyTried = true, httpStatus = null),
         )
     }
 
     /** The overwhelming majority of panels send `""`, which the reader stores as null. */
     @Test
     fun `no address means no rung`() {
-        assertFalse(LivePreviewEngine.shouldTryDirectSource(null, normalUrl, false, null))
-        assertFalse(LivePreviewEngine.shouldTryDirectSource("", normalUrl, false, null))
-        assertFalse(LivePreviewEngine.shouldTryDirectSource("   ", normalUrl, false, null))
+        assertFalse(LivePreviewPolicies.shouldTryDirectSource(null, normalUrl, false, null))
+        assertFalse(LivePreviewPolicies.shouldTryDirectSource("", normalUrl, false, null))
+        assertFalse(LivePreviewPolicies.shouldTryDirectSource("   ", normalUrl, false, null))
     }
 
     /** A panel that publishes honestly gives back the URL we already built — retrying it is pure delay. */
     @Test
     fun `an address identical to the one that just failed is not retried`() {
-        assertFalse(LivePreviewEngine.shouldTryDirectSource(normalUrl, normalUrl, false, null))
+        assertFalse(LivePreviewPolicies.shouldTryDirectSource(normalUrl, normalUrl, false, null))
     }
 
     /** Some panels put a bare host, a path, or junk in the field. Only an absolute http(s) URL is
      *  something this player can open at all. */
     @Test
     fun `a non-http address is refused`() {
-        assertFalse(LivePreviewEngine.shouldTryDirectSource("rtmp://host/live/1", normalUrl, false, null))
-        assertFalse(LivePreviewEngine.shouldTryDirectSource("cdn.example/live/1.ts", normalUrl, false, null))
-        assertFalse(LivePreviewEngine.shouldTryDirectSource("/live/u/p/1.ts", normalUrl, false, null))
+        assertFalse(LivePreviewPolicies.shouldTryDirectSource("rtmp://host/live/1", normalUrl, false, null))
+        assertFalse(LivePreviewPolicies.shouldTryDirectSource("cdn.example/live/1.ts", normalUrl, false, null))
+        assertFalse(LivePreviewPolicies.shouldTryDirectSource("/live/u/p/1.ts", normalUrl, false, null))
     }
 
     /**
@@ -71,7 +71,7 @@ class DirectSourceRungTest {
         listOf(429, 458).forEach { status ->
             assertFalse(
                 "status $status should not trigger the direct_source rung",
-                LivePreviewEngine.shouldTryDirectSource(direct, normalUrl, false, status),
+                LivePreviewPolicies.shouldTryDirectSource(direct, normalUrl, false, status),
             )
         }
     }
@@ -82,7 +82,7 @@ class DirectSourceRungTest {
         listOf(404, 500, 502).forEach { status ->
             assertTrue(
                 "status $status should reach the direct_source rung",
-                LivePreviewEngine.shouldTryDirectSource(direct, normalUrl, false, status),
+                LivePreviewPolicies.shouldTryDirectSource(direct, normalUrl, false, status),
             )
         }
     }
@@ -90,11 +90,11 @@ class DirectSourceRungTest {
     /** A failure with no HTTP status at all (a parse or decoder failure) is not a refusal. */
     @Test
     fun `an error carrying no http status still reaches the rung`() {
-        assertTrue(LivePreviewEngine.shouldTryDirectSource(direct, normalUrl, false, null))
+        assertTrue(LivePreviewPolicies.shouldTryDirectSource(direct, normalUrl, false, null))
     }
 
     @Test
     fun `an https address is accepted as readily as http`() {
-        assertTrue(LivePreviewEngine.shouldTryDirectSource("https://cdn.example/1.ts", normalUrl, false, null))
+        assertTrue(LivePreviewPolicies.shouldTryDirectSource("https://cdn.example/1.ts", normalUrl, false, null))
     }
 }

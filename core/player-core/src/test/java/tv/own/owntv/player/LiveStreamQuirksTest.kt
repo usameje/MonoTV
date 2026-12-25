@@ -395,8 +395,8 @@ class LiveStreamQuirksTest {
     @Test
     fun `the waits around a handoff are long enough to matter and short enough to feel instant`() {
         // The traced panel needed ~2 s after the other engine's socket closed before it let us back in.
-        assertTrue(LivePreviewEngine.SESSION_RELEASE_MS in 1_000L..5_000L)
+        assertTrue(LivePreviewPolicies.SESSION_RELEASE_MS in 1_000L..5_000L)
         // …but a wedged mpv core must never freeze the engine toggle for that long.
-        assertTrue(MpvTimings.MPV_RELEASE_TIMEOUT_MS < LivePreviewEngine.SESSION_RELEASE_MS)
+        assertTrue(MpvTimings.MPV_RELEASE_TIMEOUT_MS < LivePreviewPolicies.SESSION_RELEASE_MS)
     }
 }
