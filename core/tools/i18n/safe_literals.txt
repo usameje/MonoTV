@@ -8064,7 +8064,41 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/MpvStreamInfo.kt	video-params/w
 1	technical	player-core/src/main/java/tv/own/owntv/player/MpvStreamInfo.kt	width
 5	technical	player-core/src/main/java/tv/own/owntv/player/MpvStreamInfo.kt	yes
-7	empty	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	\0
+3	empty	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	\0
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	CC track selected but software decode not viable (height=${currentHeightPx}px, gl=${!glUnsupported()}) — captions may stay empty
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	aid
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	auto
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	eia
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	emb:${t.typeIndex}:${t.lang ?: ""}
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	file-format
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	file-size
+2	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	no
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	partially-seekable
+3	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	path:$path
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	path:${it.path}
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	seekable
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	select
+7	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	sid
+4	protocol	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	sub
+2	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	sub-add
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	sub-delay
+3	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	sub-visibility
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	track-list/$i/codec
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	track-list/$i/demux-h
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	track-list/$i/hls-bitrate
+3	protocol	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	track-list/$i/id
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	track-list/$i/lang
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	track-list/$i/selected
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	track-list/$i/title
+3	protocol	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	track-list/$i/type
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	track-list/$it/demux-h
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	track-list/$it/demux-w
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	track-list/$it/type
+4	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	track-list/count
+2	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	vid
+3	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	video
+3	technical	player-core/src/main/java/tv/own/owntv/player/MpvTrackManager.kt	yes
+4	empty	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	\0
 2	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	$detail — handing to ExoPlayer
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	$reason — archive rescue: reopening mid-GOP catch-up in software decode
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	$reason — rescue rung 1: hwdec=mediacodec-copy (GL compositing)
@@ -8085,7 +8119,6 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	0
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	8MiB
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	CC software-decode override ${if (on) "ON" else "OFF"} (height=${load.currentHeightPx}px)
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	CC track selected but software decode not viable (height=${load.currentHeightPx}px, gl=${!glUnsupported}) — captions may stay empty
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	DEPRECATION
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	Decode guard TRIPPED: ${h}px on software decoder
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	END_FILE STOP with no credit left — app-caused, not a failure
@@ -8121,7 +8154,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	VOD terminally failed on mpv ($mpvError) — falling back to ExoPlayer
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	af
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	af=${getPropertyString("af").orEmpty().ifEmpty { "none" }}
-2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	aid
+1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	aid
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	android-display=${androidDisplayHz()}
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	android-surface-size
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	archive didn't start on hardware
@@ -8135,7 +8168,7 @@
 2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	audio-pts
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	audio-samplerate
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	audioFormat=${getPropertyString("audio-format")}
-2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	auto
+1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	auto
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	cache=${getPropertyString("demuxer-cache-duration")}s
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	cache=${m.getPropertyString("demuxer-cache-duration")}s
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	catch-up as HLS refused — asking for MPEG-TS
@@ -8169,9 +8202,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	drops=${m.getPropertyString("frame-drop-count")}
 2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	duration
 2	protocol	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	dwidth
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	eia
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	emb:${sub.typeIndex}:${sub.lang ?: ""}
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	emb:${t.typeIndex}:${t.lang ?: ""}
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	est-vf-fps=${getPropertyString("estimated-vf-fps")}
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	estimated-display-fps
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	estimated-display-fps=${getPropertyString("estimated-display-fps")}
@@ -8183,8 +8214,6 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	fbo-format
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	fbo=${getPropertyString("fbo-format")} cache=${getPropertyString("demuxer-max-bytes")}
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	ffmpeg-version
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	file-format
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	file-size
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	film_buffer refined cache=$bytes bitrate=${bitrate ?: -1} buffer=${userSecs}s
 4	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	force-window
 3	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	frame-drop-count
@@ -8248,7 +8277,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv_load live=$isLive url=${HttpClient.redactUrl(url)}
 2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mute
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	network back — reconnecting the live channel parked on ${_error.value}
-12	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	no
+10	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	no
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	no-video (mpv, Live) — audio progressing but no video frame after ~${elapsedMs}ms
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	no-video (mpv, Live) — reconnect attempt ${item.liveStallReconnects}/$MAX_LIVE_RECONNECTS
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	no-video (mpv, Live) — reconnect budget exhausted, surfacing error
@@ -8258,10 +8287,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	on
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	panel answered HTTP 458; this panel is now opened one stream at a time
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	panscan
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	partially-seekable
-3	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	path:$path
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	path:${extSelect.path}
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	path:${it.path}
 7	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	pause
 3	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	paused-for-cache
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	paused-for-cache=${getPropertyString("paused-for-cache")}
@@ -8278,46 +8304,29 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	replace
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	replacement loadfile
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	seek
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	seekable
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	seeking
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	select
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	setSurfaceSize
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	setZoomMode: mode=$mode direct=${_directRender.value} aspect=${_videoAspect.value} live=$isLiveContent
-9	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	sid
+2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	sid
 3	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	speed
 2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	start
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	startLoad: mpv had no surface — re-attaching
 2	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	stop
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	stream-lavf-o
-5	protocol	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	sub
-2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	sub-add
+1	protocol	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	sub
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	sub-auto=no
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	sub-delay
 3	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	sub-text
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	sub-text (direct=${_directRender.value}): $line
-5	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	sub-visibility
+2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	sub-visibility
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	surround failsafe: $reason (est-vf-fps=$vfps container-fps=$cfps) — falling back to stereo
 4	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	time-pos
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	tls-ca-file
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	tls-verify
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/codec
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/demux-h
-1	protocol	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/hls-bitrate
-3	protocol	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/id
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/lang
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/selected
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/title
-3	protocol	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/type
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$it/demux-h
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$it/demux-w
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$it/type
-4	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/count
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	trimmed probe found no audio — re-probing fully
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	ua=${if (currentUserAgent.isNullOrBlank()) "default" else "custom"}
 2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	unknown
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	user-agent
-4	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	vid
-3	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	video
+2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	vid
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	video-aspect-override
 3	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	video-bitrate
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	video-bitrate=${getPropertyString("video-bitrate")}
@@ -8348,7 +8357,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	watchdog: archive decoder failed ('$decoderErr')
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	watchdog: archive loaded but produced no video
 4	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	width
-12	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	yes
+9	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	yes
 1	technical	player-core/src/main/java/tv/own/owntv/player/PlaybackEngines.kt	DEPRECATION
 1	log	player-core/src/main/java/tv/own/owntv/player/PlaybackEngines.kt	OwnTV-Memory
 1	log	player-core/src/main/java/tv/own/owntv/player/PlaybackEngines.kt	memory poll off
