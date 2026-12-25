@@ -97,6 +97,7 @@ class LiveExoLifecycleTest {
         var cancelOpenProgressStallCalls = 0
         val terminalFailures = mutableListOf<Pair<String, PlaybackFailure>>()
         var rebuildDecoderAndSurfaceCalls = 0
+        val surfaceAttachEvents = mutableListOf<String>()
 
         val dummyListener = object : Player.Listener {}
         val dummyAnalytics = object : AnalyticsListener {}
@@ -121,6 +122,7 @@ class LiveExoLifecycleTest {
             onCancelOpenProgressStall = { cancelOpenProgressStallCalls++ },
             onFailTerminally = { reason, failure -> terminalFailures += reason to failure },
             onRebuildDecoderAndSurface = { rebuildDecoderAndSurfaceCalls++ },
+            onSurfaceAttached = { surfaceAttachEvents += "onSurfaceAttached" },
         )
     }
 
@@ -277,5 +279,47 @@ class LiveExoLifecycleTest {
         h.lifecycle.setAutoFrameRateEnabled(false)
         assertEquals(C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF, fake.frameRateStrategy)
         assertEquals(1, h.fpsMeasurementCalls)
+    }
+
+    @Test
+    fun `setSurface binds player surface before notifying onSurfaceAttached`() {
+        val h = Harness()
+        val fake = FakePlayer()
+        var surfaceWhenNotified: Surface? = null
+        val lifecycle = LiveExoLifecycle(
+            context = RuntimeEnvironment.getApplication(),
+            mainHandler = h.handler,
+            fastStart = false,
+            currentUrl = { h.url },
+            currentTune = { h.tune },
+            state = { h.state },
+            buffering = { h.buffering },
+            audioOnly = { h.audioOnly },
+            pictureAt = { h.pictureAt },
+            surfaceGeneration = { h.surfaceGeneration },
+            httpStack = { error("httpStack unused in unit test") },
+            settingsAndAudio = { error("settingsAndAudio unused in unit test") },
+            healthWatchdogs = { error("healthWatchdogs unused in unit test") },
+            listener = { h.dummyListener },
+            analytics = { h.dummyAnalytics },
+            onEnsureFpsMeasurement = {},
+            onCancelOpenProgressStall = {},
+            onFailTerminally = { _, _ -> },
+            onRebuildDecoderAndSurface = {},
+            onSurfaceAttached = {
+                surfaceWhenNotified = fake.lastSurface
+                fake.calls += "onSurfaceAttached"
+            },
+        )
+        lifecycle.player = fake.proxy
+
+        val surface = newSurface()
+        try {
+            lifecycle.setSurface(surface)
+            assertSame(surface, surfaceWhenNotified)
+            assertEquals(listOf("setVideoSurface", "onSurfaceAttached"), fake.calls)
+        } finally {
+            surface.release()
+        }
     }
 }

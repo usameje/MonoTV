@@ -70,8 +70,18 @@ internal class LiveTrackControls(
     fun exitAudioOnly() {
         if (!audioOnly().value) return
         audioOnly().value = false
+        // Surface before track, always: leaving Audio Mode runs while the fullscreen SurfaceView is
+        // still unmounted, and re-enabling video with no surface can make MediaCodec initialize on a
+        // placeholder. When a surface is already attached we bind it first and re-enable immediately;
+        // otherwise [onSurfaceAttached] re-enables video once [LiveExoLifecycle.setSurface] binds it.
+        val s = surface() ?: return
+        player()?.setVideoSurface(s)
         setVideoTrackDisabled(false)
-        surface()?.let { player()?.setVideoSurface(it) }
+    }
+
+    /** Deferred half of [exitAudioOnly]: once a real surface is bound, re-enable video if not audio-only. */
+    fun onSurfaceAttached() {
+        if (!audioOnly().value) setVideoTrackDisabled(false)
     }
 
     /**

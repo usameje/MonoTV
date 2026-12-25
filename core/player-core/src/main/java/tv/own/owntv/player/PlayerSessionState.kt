@@ -93,7 +93,7 @@ internal class PlayerSessionState {
     val toastEpoch = AtomicInteger(0)
     var cancelToast: (() -> Unit)? = null
 
-    private var currentUrlField: String? = null
+    @Volatile private var currentUrlField: String? = null
     /** Every assignment also refreshes [active] — see [hasActiveStream], whose value this mirrors. */
     var currentUrl: String?
         get() = currentUrlField
@@ -114,7 +114,7 @@ internal class PlayerSessionState {
     // mpv's android video output needs a surface at loadfile time, or it deselects video (audio-only).
     // So when no surface is attached yet we defer the load until attachSurface().
     var surfaceAttached = false
-    private var pendingUrlField: String? = null
+    @Volatile private var pendingUrlField: String? = null
     var pendingUrl: String?
         get() = pendingUrlField
         set(value) {
@@ -175,7 +175,7 @@ internal class PlayerSessionState {
     var currentSubtitle: String? = null
     var currentYear: String? = null
     var currentLogoUrl: String? = null
-    var isLiveContent: Boolean = false
+    @Volatile var isLiveContent: Boolean = false
 
     /** The last title art handed in, with the [MediaMeta.artKey] it belongs to. */
     var titleLogo: Pair<String, String>? = null

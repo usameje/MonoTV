@@ -43,6 +43,7 @@ internal class LiveExoLifecycle(
     private val onCancelOpenProgressStall: () -> Unit,
     private val onFailTerminally: (reason: String, failure: PlaybackFailure) -> Unit,
     private val onRebuildDecoderAndSurface: () -> Unit,
+    private val onSurfaceAttached: () -> Unit = {},
 ) {
     val startBuffer = LiveStartBuffer(fastStart)
 
@@ -120,7 +121,11 @@ internal class LiveExoLifecycle(
             startBuffer.onOwnChange(now)
             ZapTiming.okPress.claim(now)?.let { fullScreenAskedMs = it }
         }
-        player?.let { it.setVideoSurface(s); pulse.ask(it, "the new surface", report = true) }
+        player?.let {
+            it.setVideoSurface(s)
+            onSurfaceAttached()
+            pulse.ask(it, "the new surface", report = true)
+        }
         awaitingFreshSurface = false
         prepareOnSurface?.let { start -> mainHandler.removeCallbacks(start); start.run() }
     }

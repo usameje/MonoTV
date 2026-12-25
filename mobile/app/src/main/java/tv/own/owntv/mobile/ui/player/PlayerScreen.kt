@@ -936,7 +936,7 @@ fun PlayerScreen(
                     }
                     PlaybackErrorLog.report(
                         context = context,
-                        engine = player.backendLabel.value ?: "?",
+                        engine = activeEngine.backendLabel.value ?: "?",
                         live = isLive,
                         title = meta.title,
                         snapshot = snapshot,
