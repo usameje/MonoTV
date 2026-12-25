@@ -7944,6 +7944,12 @@
 4	technical	player-core/src/main/java/tv/own/owntv/player/MpvCoreSession.kt	vo
 1	technical	player-core/src/main/java/tv/own/owntv/player/MpvCoreSession.kt	width
 4	technical	player-core/src/main/java/tv/own/owntv/player/MpvCoreSession.kt	yes
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvDecodeRescue.kt	$reason — archive rescue: reopening mid-GOP catch-up in software decode
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvDecodeRescue.kt	$reason — rescue rung 1: hwdec=mediacodec-copy (GL compositing)
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvDecodeRescue.kt	$reason — rescue rung 2: software decode
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvDecodeRescue.kt	VOD failed on BOTH engines — exo first: '$exoErr' / mpv: '$mpvMsg'
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvDecodeRescue.kt	mediacodec|omx\\.|c2\\.|hwdec|hardware decod|could not open codec|decoder|0x8000|0xfffffff
+3	protocol	player-core/src/main/java/tv/own/owntv/player/MpvDecodeRescue.kt	mpv
 2	empty	player-core/src/main/java/tv/own/owntv/player/MpvFailurePolicy.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/MpvFailurePolicy.kt	$STREAM_RECONNECT_OPTIONS,$LIVE_TS_RECONNECT_OPTIONS
 1	technical	player-core/src/main/java/tv/own/owntv/player/MpvFailurePolicy.kt	+discardcorrupt+genpts
@@ -8092,6 +8098,32 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/MpvPostOpenChecks.kt	vsync-jitter=${getPropertyString("vsync-jitter")}
 1	technical	player-core/src/main/java/tv/own/owntv/player/MpvPostOpenChecks.kt	width
 3	technical	player-core/src/main/java/tv/own/owntv/player/MpvPostOpenChecks.kt	yes
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	.m3u8
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	END_FILE before FILE_LOADED — account session in use, showing the error
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	END_FILE before FILE_LOADED — demuxer rejected file, hard-resetting
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	END_FILE for generation $gen, now ${loadGeneration()} — ignored
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	No playable data received before timeout
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	VOD ended mid-stream at ${pos}ms of ${dur}ms — reloading from position ($next/$budget)
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	VOD ended mid-stream at ${pos}ms of ${dur}ms, reconnects spent — surfacing error
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	archive didn't start on hardware
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	catch-up as HLS refused — asking for MPEG-TS
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	catch-up path URL rejected — trying timeshift.php fallback
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	hardReset thrash guard — $consecutiveHardResets consecutive resets, aborting
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	live died mid-play — reconnect attempt ${item().liveStallReconnects}/$MAX_LIVE_RECONNECTS
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	live died mid-play — reconnect budget exhausted after $MAX_LIVE_RECONNECTS attempts, surfacing error
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	live stream didn't start — trying format fallback -> ${altFormat.substringAfterLast('.')}
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	mpv
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	mpv $why — reopening with tolerant demuxing (discardcorrupt/genpts/ignore_err)
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	mpv live mid-play reconnects exhausted ($MAX_LIVE_RECONNECTS) — surfacing error
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	mpv live: network back — reconnecting
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	network back — reconnecting the live channel parked on ${error.value}
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	panel answered HTTP 458; this panel is now opened one stream at a time
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	playback didn't start after retries
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	playback didn't start on hardware
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	playback didn't start — auto-retry ${item().autoRetries}/${maxRetries()} (full probe)
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	playback didn't start — decoder failure
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	playback didn't start — offline, skipping retries
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvRecoveryCoordinator.kt	playback failed — retrying once as ${HttpClient.FALLBACK_USER_AGENT}
 2	empty	player-core/src/main/java/tv/own/owntv/player/MpvSettingsBinder.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/MpvSettingsBinder.kt	#00000000
 1	technical	player-core/src/main/java/tv/own/owntv/player/MpvSettingsBinder.kt	#FFFFFFFF
@@ -8292,19 +8324,12 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/MpvWatchdogs.kt	watchdog: archive decoder failed ('$decoderErr')
 1	log	player-core/src/main/java/tv/own/owntv/player/MpvWatchdogs.kt	watchdog: archive loaded but produced no video
 1	empty	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	\0
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	$reason — archive rescue: reopening mid-GOP catch-up in software decode
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	$reason — rescue rung 1: hwdec=mediacodec-copy (GL compositing)
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	$reason — rescue rung 2: software decode
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	$what must be called on the main thread, was ${Thread.currentThread().name}
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	${at - l.loadStartTime}ms
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	${d.refreshRate}Hz@modeId=${d.mode?.modeId}
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	(file loaded ${since(l.fileLoadedAt)}, video ${since(l.firstVideoAt)})${ZapTiming.pressSuffix(sincePress)}
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	-
-1	protocol	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	.m3u8
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	CC software-decode override ${if (on) "ON" else "OFF"} (height=${load.currentHeightPx}px)
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	END_FILE before FILE_LOADED — account session in use, showing the error
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	END_FILE before FILE_LOADED — demuxer rejected file, hard-resetting
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	END_FILE for generation $gen, now $loadGeneration — ignored
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	EXO
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	Exo codec gate: audio codec='$codec' → $verdict
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	FILE_LOADED for generation $gen, now $loadGeneration — ignored
@@ -8312,13 +8337,9 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	HUD engine toggle: ExoPlayer → mpv
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	HUD engine toggle: mpv → ExoPlayer
 2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	MPV
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	No playable data received before timeout
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	OFF
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	ON
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	OwnTVPlayer
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	VOD ended mid-stream at ${pos}ms of ${dur}ms — reloading from position ($next/$budget)
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	VOD ended mid-stream at ${pos}ms of ${dur}ms, reconnects spent — surfacing error
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	VOD failed on BOTH engines — exo first: '$exoErr' / mpv: '$mpvMsg'
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	VOD failed on BOTH engines — mpv: '$mpvFailureBeforeFallback' / exo: '$exoError'
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	VOD failed on ExoPlayer ($exoError) and the engine setting is ExoPlayer-only
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	VOD failed on mpv but audio codec unsafe for ExoPlayer — no fallback
@@ -8326,11 +8347,8 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	VOD starting on ExoPlayer (preferred engine setting)
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	VOD terminally failed on ExoPlayer ($exoError) — falling back to mpv
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	VOD terminally failed on mpv ($mpvError) — falling back to ExoPlayer
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	archive didn't start on hardware
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	attachSurface
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	auto
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	catch-up as HLS refused — asking for MPEG-TS
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	catch-up path URL rejected — trying timeshift.php fallback
 1	protocol	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	container-fps
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	custom
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	cycle
@@ -8348,42 +8366,26 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	freeze-frame skipped: bitmap alloc failed ${cw}x$ch
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	freeze-frame skipped: surface=${surface != null} size=${w}x$h sdk=${android.os.Build.VERSION.SDK_INT}
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	handoff to exo
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	hardReset thrash guard — $consecutiveHardResets consecutive resets, aborting
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	hardware decoder produced no usable video on ExoPlayer
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	height
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	hwdec-current
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	hwdec-current='$value' (height=${load.currentHeightPx}px, setting=${if (settingsBinder.hwDecoding) "on" else "off"})
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	keepaspect
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	live died mid-play — reconnect attempt ${item.liveStallReconnects}/$MAX_LIVE_RECONNECTS
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	live died mid-play — reconnect budget exhausted after $MAX_LIVE_RECONNECTS attempts, surfacing error
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	live stream didn't start — trying format fallback -> ${altFormat.substringAfterLast('.')}
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	manual engine toggle
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mediacodec|omx\\.|c2\\.|hwdec|hardware decod|could not open codec|decoder|0x8000|0xfffffff
-4	protocol	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv $why — reopening with tolerant demuxing (discardcorrupt/genpts/ignore_err)
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv decoder: hwdec-current='$value'
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv live first position after ${now - l.loadStartTime}ms
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv live mid-play reconnects exhausted ($MAX_LIVE_RECONNECTS) — surfacing error
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv live: network back — reconnecting
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv load waits for a fresh surface (previous item ${lastVideoHeightPx}p)
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv play after ${(now - pausedAt) / 1000}s paused — back to the live edge
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv_load live=$isLive url=${HttpClient.redactUrl(url)}
 2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mute
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	network back — reconnecting the live channel parked on ${_error.value}
 4	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	no
 4	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	null
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	off
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	on
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	panel answered HTTP 458; this panel is now opened one stream at a time
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	panscan
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	path:${extSelect.path}
 3	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	pause
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	paused-for-cache
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	playback didn't start after retries
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	playback didn't start on hardware
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	playback didn't start — auto-retry ${item.autoRetries}/${maxRetries()} (full probe)
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	playback didn't start — decoder failure
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	playback didn't start — offline, skipping retries
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	queue item resolve failed: ${e.message}
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	relative
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	seek
